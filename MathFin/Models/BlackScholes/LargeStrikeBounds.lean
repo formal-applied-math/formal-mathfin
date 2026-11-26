@@ -21,16 +21,15 @@ that is, when `d₁ = −(k / v − v / 2) ≤ 0`. To leading order both decay l
 `exp (−k² / (2 v²))`. That common rate is what the large-strike asymptotics of implied volatility
 rest on (`ImpliedVolLargeStrike.lean`).
 
-For the upper bound, drop the strike leg, `bsV ≤ S · Φ(d₁)`, and apply the Chernoff bound
-`Φ(−x) ≤ exp (−x² / 2)` at `x = −d₁`. The lower bound is the mean value inequality for
-`σ ↦ bsV` on `[(1 − η) σ, σ]`: the price at `(1 − η) σ` is nonnegative, and on that interval the
-vega `S · φ(d₁) · √T` is at least `S · φ(k / ((1 − η) v) + v / 2) · √T`, because `|d₁|` is at most
-that argument and `φ` decreases in `|x|`.
+For the upper bound, drop the strike leg, `bsV ≤ S · Φ(d₁)` (`bsV_le_mul_Phi_bsd1`), and apply the
+Chernoff bound `Φ(−x) ≤ exp (−x² / 2)` at `x = −d₁`. The lower bound is the mean value inequality
+for `σ ↦ bsV` on `[(1 − η) σ, σ]`: the price at `(1 − η) σ` is nonnegative, and on that interval
+the vega `S · φ(d₁) · √T` is at least `S · φ(k / ((1 − η) v) + v / 2) · √T`, because `|d₁|` is at
+most that argument and `φ` decreases in `|x|`.
 
 ## Main results
 
 * `bsd1_eq_neg_sub`: `d₁ = −(k / v − v / 2)`, the log-moneyness form of `d₁`.
-* `bsV_le_mul_Phi_bsd1`: `bsV ≤ S · Φ(d₁)`.
 * `bsV_le_mul_exp_neg_bsd1_sq`: `bsV ≤ S · exp (−d₁² / 2)` when `d₁ ≤ 0`.
 * `mul_gaussianPDFReal_le_bsV`: `S · η · v · φ(k / ((1 − η) v) + v / 2) ≤ bsV` for `k ≥ 0` and
   `0 < η < 1`.
@@ -54,22 +53,13 @@ open ProbabilityTheory Real Set
 
 /-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
 and `v = σ√T`. -/
-lemma bsd1_eq_neg_sub {S K : ℝ} (hS : 0 < S) (hK : 0 < K) (r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0)
-    (hT : 0 < T) :
+lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
     bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
-  have hlog : Real.log (S / K) = -Real.log (K / S) := by
-    rw [Real.log_div hS.ne' hK.ne', Real.log_div hK.ne' hS.ne']
-    ring
+  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
   have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
   rw [bsd1_eq_inv_add S K r hσ hT, hlog]
   field_simp
   ring
-
-/-- **Dropping the strike leg**: `bsV ≤ S · Φ(d₁)`. -/
-lemma bsV_le_mul_Phi_bsd1 (r σ S τ : ℝ) {K : ℝ} (hK : 0 ≤ K) :
-    bsV K r σ S τ ≤ S * Phi (bsd1 S K r σ τ) := by
-  unfold bsV
-  linarith [mul_nonneg (mul_nonneg hK (Real.exp_pos (-(r * τ))).le) (Phi_nonneg (bsd2 S K r σ τ))]
 
 /-- **Upper bound out of the money.** If `d₁ ≤ 0` then `bsV ≤ S · exp (−d₁² / 2)`: drop the
 strike leg and apply the Chernoff bound to `Φ(d₁)`. In log-moneyness coordinates
@@ -106,7 +96,7 @@ theorem mul_gaussianPDFReal_le_bsV {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < 
     rw [(hasDerivAt_bsV_sigma (r := r) hK hS hs0 hT).deriv]
     have hle : gaussianPDFReal 0 1 D ≤ gaussianPDFReal 0 1 (bsd1 S K r s T) := by
       refine gaussianPDFReal_zero_one_le_of_abs_le ?_
-      rw [bsd1_eq_neg_sub hS hK r hs0.ne' hT, abs_neg, abs_of_nonneg hD0, ← hk_def]
+      rw [bsd1_eq_neg_sub S K r hs0.ne' hT, abs_neg, abs_of_nonneg hD0, ← hk_def]
       have h1 : k / (s * √T) ≤ k / ((1 - η) * (σ * √T)) :=
         div_le_div_of_nonneg_left hk (by positivity) (by nlinarith [hs'.1])
       have h2 : s * √T / 2 ≤ σ * √T / 2 := by nlinarith [hs'.2]

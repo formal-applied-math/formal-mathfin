@@ -5,7 +5,7 @@ Authors: Tasqo
 -/
 module
 
-public import MathFin.Init
+public import MathFin.Probability.Laws.CallTransform
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -24,9 +24,13 @@ of `ρ` decays relative to `w`:
   `∫ (∫_0^x exp (p · w y) dy) dρ(x) < ∞`.
 
 They are the constants `p̃_w` and `p̂_w` of Gulisashvili's study of Piterbarg's conjecture, where
-`ρ` is the law of an asset price at maturity. The second one controls call prices: for a scale
-`w` that is nondecreasing on `(0, ∞)`, a finite tail integral at `p` gives
-`∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)` (`integral_call_le_mul_exp`).
+`ρ` is the law of an asset price at maturity. The second one is the rate at which call prices
+decay in the scale `w` (his Lemma 4.1). For a scale `w` that is nondecreasing on `(0, ∞)`, a
+finite tail integral at `p` gives `∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)`
+(`integral_call_le_mul_exp`). Conversely, call prices below `exp (−p · w K)` at all large strikes
+make the tail integrals below `p` finite (`lintegral_tail_lt_top_of_integral_call_le`), so for
+`p > p̂_w` the call price is at least `exp (−p · w K)` at arbitrarily large strikes
+(`frequently_exp_le_integral_call`).
 
 The first index is at most the second, and the two need not agree. For points `x n` along which
 `w` grows at least linearly, the law `expAtomLaw w x`, which puts mass proportional to
@@ -44,6 +48,9 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
 
 * `integral_call_le_mul_exp`: a finite tail integral at `p` bounds the call prices by
   `M · exp (−p · w K)`.
+* `lintegral_tail_lt_top_of_integral_call_le`, `frequently_exp_le_integral_call`: call prices
+  below `exp (−p · w K)` at all large strikes make the tail integrals below `p` finite, so above
+  the tail index the call price is frequently at least `exp (−p · w K)`.
 * `expMomentIndex_le_tailExpMomentIndex`: `p̃_w ≤ p̂_w` for a scale that is nondecreasing on
   `(0, ∞)` and dominates the logarithm.
 * `integrable_exp_expAtomLaw_iff`, `expMomentIndex_expAtomLaw`: if `n + 1 ≤ w (x n)`, then
@@ -75,7 +82,9 @@ open scoped ENNReal NNReal Topology
 /-! ### The two indices -/
 
 /-- **The exponential-moment index** `p̃_w` of a law `ρ` in the scale `w`: the supremum of the
-`p ≥ 0` for which `exp (p · w)` is `ρ`-integrable, the right end of `integrableExpSet w ρ`. -/
+`p ≥ 0` for which `exp (p · w)` is `ρ`-integrable, the right end of `integrableExpSet w ρ`. If
+`w` is not `ρ`-almost everywhere measurable no `p ≠ 0` qualifies and the index is `0`; the
+theorems that read it as a tail index take `w` monotone on the support of `ρ`. -/
 noncomputable def expMomentIndex (ρ : Measure ℝ) (w : ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (p : ℝ≥0) (_ : (p : ℝ) ∈ integrableExpSet w ρ), (p : ℝ≥0∞)
 
@@ -154,6 +163,195 @@ theorem integral_call_le_mul_exp (hw : MonotoneOn w (Ioi 0)) {p K : ℝ} (hp : 0
     (ae_of_all _ fun _ ↦ le_max_right _ _)
     ((measurable_id.sub_const K).max measurable_const).aestronglyMeasurable]
 
+/-! ### The call price bounds the tail integral -/
+
+/-- The series `∑ (n + 1)ᵏ · exp (−δ (n + 1))` converges for `δ > 0`. -/
+lemma summable_succ_pow_mul_exp_neg (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    Summable fun n : ℕ ↦ ((n : ℝ) + 1) ^ k * rexp (-δ * ((n : ℝ) + 1)) := by
+  simpa using (summable_nat_add_iff 1).2 (Real.summable_pow_mul_exp_neg_nat_mul k hδ)
+
+/-- **Call prices below `exp (−p · w)` make the tail integrals below `p` finite.** Let `w`
+be nondecreasing on `(0, ∞)` and let `ρ` be a finite measure with a finite mean. If
+`∫ (x − K)⁺ dρ ≤ exp (−p · w K)` at every strike `K ≥ K₀ > 0`, then
+`∫ (∫_0^x exp (q · w y) dy) dρ(x) < ∞` for every `0 ≤ q < p`.
+
+By Tonelli the tail integral is `∫_0^∞ exp (q · w y) · ρ (y, ∞) dy`. Cut `(K₀, ∞)` at the levels
+`C₀ e^{−i}` of the call price `C`, which is continuous and nonincreasing: where
+`C₀ e^{−(i+1)} < C ≤ C₀ e^{−i}` the hypothesis gives `exp (q · w) ≤ (e^{i+1} / C₀)^{q/p}`, and the
+integral of `ρ (y, ∞)` over that stretch is at most the call price at its left end, `C₀ e^{−i}`.
+The terms decay geometrically because `q / p < 1`. A law with bounded support needs no
+hypothesis on its call prices. -/
+theorem lintegral_tail_lt_top_of_integral_call_le [IsFiniteMeasure ρ]
+    (hmono : MonotoneOn w (Ioi 0)) (hint : Integrable (fun x : ℝ ↦ x) ρ) {p q K₀ : ℝ}
+    (hq0 : 0 ≤ q) (hqp : q < p) (hK₀ : 0 < K₀)
+    (hC : ∀ K, K₀ ≤ K → ∫ x, max (x - K) 0 ∂ρ ≤ rexp (-p * w K)) :
+    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ < ∞ := by
+  by_cases hsupp : ∃ B, ρ (Ioi B) = 0
+  · -- a law with bounded support: the inner integral is bounded
+    obtain ⟨B, hB⟩ := hsupp
+    have hB1 : 0 < max B 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
+    have hae : ∀ᵐ x ∂ρ, x ≤ max B 1 := by
+      rw [ae_iff]
+      exact measure_mono_null (fun x hx ↦ (le_max_left B 1).trans_lt (not_le.1 hx)) hB
+    calc ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ
+        ≤ ∫⁻ _, ENNReal.ofReal (max B 1 * rexp (q * w (max B 1))) ∂ρ := by
+          refine lintegral_mono_ae (hae.mono fun x hx ↦ ?_)
+          calc ∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))
+              ≤ ∫⁻ _ in Ioo 0 x, ENNReal.ofReal (rexp (q * w (max B 1))) :=
+                setLIntegral_mono' measurableSet_Ioo fun y hy ↦ ENNReal.ofReal_le_ofReal
+                  (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+                    (hmono (mem_Ioi.2 hy.1) (mem_Ioi.2 hB1) (hy.2.le.trans hx)) hq0))
+            _ = ENNReal.ofReal (x * rexp (q * w (max B 1))) := by
+                rw [setLIntegral_const, Real.volume_Ioo, sub_zero, mul_comm,
+                  ← ENNReal.ofReal_mul' (exp_pos _).le]
+            _ ≤ _ := ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hx (exp_pos _).le)
+      _ < ∞ := by
+          rw [lintegral_const]
+          exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top ρ _)
+  have hsupp' : ∀ K, ρ (Ioi K) ≠ 0 := fun K hK ↦ hsupp ⟨K, hK⟩
+  have hp0 : 0 < p := hq0.trans_lt hqp
+  set C : ℝ → ℝ := fun K ↦ ∫ x, max (x - K) 0 ∂ρ with hCdef
+  have hcall (K : ℝ) : Integrable (fun x : ℝ ↦ max (x - K) 0) ρ :=
+    (hint.sub (integrable_const K)).pos_part
+  have hCpos (K : ℝ) : 0 < C K := (integral_call_pos_iff (hcall K)).2 (hsupp' K)
+  have hCanti : Antitone C := fun K K' h ↦
+    integral_mono (hcall K') (hcall K) fun x ↦ max_le_max (by linarith) le_rfl
+  have hCcont : Continuous C := continuous_integral_call hint
+  have hClim : Tendsto C atTop (𝓝 0) := tendsto_integral_call_atTop hint
+  -- the tail integral, by Tonelli
+  have hmeas : AEMeasurable (fun y ↦ ENNReal.ofReal (rexp (q * w y)))
+      (volume.restrict (Ioi 0)) :=
+    (ENNReal.measurable_ofReal.comp measurable_exp).comp_aemeasurable
+      ((aemeasurable_restrict_of_monotoneOn measurableSet_Ioi hmono).const_mul q)
+  rw [lintegral_lintegral_Ioo ρ hmeas, ← Ioc_union_Ioi_eq_Ioi hK₀.le]
+  refine (lintegral_union_le _ _ _).trans_lt (ENNReal.add_lt_top.2 ⟨?_, ?_⟩)
+  · -- below `K₀` the integrand is bounded
+    calc ∫⁻ y in Ioc 0 K₀, ENNReal.ofReal (rexp (q * w y)) * ρ (Ioi y)
+        ≤ ∫⁻ _ in Ioc 0 K₀, ENNReal.ofReal (rexp (q * w K₀)) * ρ univ :=
+          setLIntegral_mono' measurableSet_Ioc fun y hy ↦ mul_le_mul'
+            (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+              (hmono (mem_Ioi.2 hy.1) (mem_Ioi.2 hK₀) hy.2) hq0))) (measure_mono (subset_univ _))
+      _ < ∞ := by
+          rw [setLIntegral_const, Real.volume_Ioc]
+          exact ENNReal.mul_lt_top
+            (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top ρ _)) ENNReal.ofReal_lt_top
+  · -- above `K₀`: the levels `C₀ e^{-i}` of the call price
+    set C₀ := C K₀ with hC₀
+    have hC₀pos : 0 < C₀ := hCpos K₀
+    set θ := q / p with hθ
+    have hθ0 : 0 ≤ θ := div_nonneg hq0 hp0.le
+    have hθ1 : θ < 1 := (div_lt_one hp0).2 hqp
+    -- the first strike at which the call is worth at most `C₀ e^{-i}`
+    have hBne (i : ℕ) : {u | K₀ ≤ u ∧ C u ≤ C₀ * rexp (-(i : ℝ))}.Nonempty := by
+      have h1 := hClim.eventually (ge_mem_nhds (mul_pos hC₀pos (exp_pos (-(i : ℝ)))))
+      obtain ⟨u, hu1, hu2⟩ := (h1.and (eventually_ge_atTop K₀)).exists
+      exact ⟨u, hu2, hu1⟩
+    have hBcl (i : ℕ) : IsClosed {u | K₀ ≤ u ∧ C u ≤ C₀ * rexp (-(i : ℝ))} :=
+      (isClosed_le continuous_const continuous_id).inter (isClosed_le hCcont continuous_const)
+    have hBbdd (i : ℕ) : BddBelow {u | K₀ ≤ u ∧ C u ≤ C₀ * rexp (-(i : ℝ))} := ⟨K₀, fun u hu ↦ hu.1⟩
+    set b : ℕ → ℝ := fun i ↦ sInf {u | K₀ ≤ u ∧ C u ≤ C₀ * rexp (-(i : ℝ))} with hb
+    have hbmem (i : ℕ) : K₀ ≤ b i ∧ C (b i) ≤ C₀ * rexp (-(i : ℝ)) :=
+      (hBcl i).csInf_mem (hBne i) (hBbdd i)
+    set A : ℕ → Set ℝ := fun i ↦ {u | b i ≤ u ∧ C₀ * rexp (-((i : ℝ) + 1)) < C u} with hA
+    have hAmeas (i : ℕ) : MeasurableSet (A i) :=
+      measurableSet_Ici.inter (hCcont.measurable measurableSet_Ioi)
+    -- the levels cover the strikes above `K₀`
+    have hcover : Ioi K₀ ⊆ ⋃ i, A i := by
+      intro u hu
+      have hex : ∃ n : ℕ, C₀ * rexp (-((n : ℝ) + 1)) < C u := by
+        obtain ⟨n, hn⟩ := exists_nat_gt (Real.log (C₀ / C u))
+        refine ⟨n, ?_⟩
+        have h1 : C₀ / C u < rexp ((n : ℝ) + 1) :=
+          (Real.log_lt_iff_lt_exp (div_pos hC₀pos (hCpos u))).1 (by linarith)
+        rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (exp_pos _)]
+        rwa [div_lt_iff₀ (hCpos u), mul_comm] at h1
+      classical
+      refine mem_iUnion.2 ⟨Nat.find hex, ?_, Nat.find_spec hex⟩
+      refine csInf_le (hBbdd _) ⟨hu.le, ?_⟩
+      rcases Nat.eq_zero_or_pos (Nat.find hex) with h0 | h0
+      · rw [h0]
+        simpa using hCanti hu.le
+      · have h1 := Nat.find_min hex (Nat.sub_one_lt h0.ne')
+        rw [not_lt] at h1
+        have h2 : ((Nat.find hex - 1 : ℕ) : ℝ) + 1 = (Nat.find hex : ℝ) := by
+          rw [Nat.cast_sub h0, Nat.cast_one]
+          ring
+        rwa [h2] at h1
+    -- on each level the integrand is at most a geometric term
+    set δ := 1 - θ with hδ
+    have hδ0 : 0 < δ := sub_pos.2 hθ1
+    set c₁ := C₀ * rexp (-(θ * Real.log C₀)) * rexp 1 with hc₁
+    have hterm (i : ℕ) : ∫⁻ u in A i, ENNReal.ofReal (rexp (q * w u)) * ρ (Ioi u)
+        ≤ ENNReal.ofReal (c₁ * (((i : ℝ) + 1) ^ 0 * rexp (-δ * ((i : ℝ) + 1)))) := by
+      have hD : ∀ u ∈ A i, ENNReal.ofReal (rexp (q * w u)) * ρ (Ioi u)
+          ≤ ENNReal.ofReal (rexp (θ * (((i : ℝ) + 1) - Real.log C₀))) * ρ (Ioi u) := by
+        intro u hu
+        refine mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)) le_rfl
+        have h1 : C₀ * rexp (-((i : ℝ) + 1)) < rexp (-p * w u) :=
+          hu.2.trans_le (hC u ((hbmem i).1.trans hu.1))
+        have h2 : Real.log C₀ - ((i : ℝ) + 1) < -p * w u := by
+          have := (Real.log_lt_iff_lt_exp (mul_pos hC₀pos (exp_pos _))).2 h1
+          rwa [Real.log_mul hC₀pos.ne' (exp_pos _).ne', Real.log_exp, ← sub_eq_add_neg] at this
+        have h3 : q * w u = θ * (p * w u) := by
+          rw [hθ]
+          field_simp
+        rw [h3]
+        exact mul_le_mul_of_nonneg_left (by linarith) hθ0
+      calc ∫⁻ u in A i, ENNReal.ofReal (rexp (q * w u)) * ρ (Ioi u)
+          ≤ ∫⁻ u in A i, ENNReal.ofReal (rexp (θ * (((i : ℝ) + 1) - Real.log C₀))) * ρ (Ioi u) :=
+            setLIntegral_mono' (hAmeas i) hD
+        _ = ENNReal.ofReal (rexp (θ * (((i : ℝ) + 1) - Real.log C₀))) * ∫⁻ u in A i, ρ (Ioi u) :=
+            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+        _ ≤ ENNReal.ofReal (rexp (θ * (((i : ℝ) + 1) - Real.log C₀))) *
+              ENNReal.ofReal (C₀ * rexp (-(i : ℝ))) := by
+            refine mul_le_mul' le_rfl ?_
+            calc ∫⁻ u in A i, ρ (Ioi u) ≤ ∫⁻ u in Ici (b i), ρ (Ioi u) :=
+                  lintegral_mono_set fun u hu ↦ hu.1
+              _ = ∫⁻ u in Ioi (b i), ρ (Ioi u) := setLIntegral_congr Ioi_ae_eq_Ici.symm
+              _ = ENNReal.ofReal (C (b i)) := by
+                  rw [lintegral_Ioi_measure_Ioi, ofReal_integral_eq_lintegral_ofReal (hcall _)
+                    (ae_of_all _ fun _ ↦ le_max_right _ _)]
+              _ ≤ _ := ENNReal.ofReal_le_ofReal (hbmem i).2
+        _ = ENNReal.ofReal (c₁ * (((i : ℝ) + 1) ^ 0 * rexp (-δ * ((i : ℝ) + 1)))) := by
+            rw [← ENNReal.ofReal_mul (exp_pos _).le]
+            congr 1
+            have e1 : rexp (θ * (((i : ℝ) + 1) - Real.log C₀)) * rexp (-(i : ℝ))
+                = rexp (-(θ * Real.log C₀)) * rexp 1 * rexp (-δ * ((i : ℝ) + 1)) := by
+              rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add, hδ]
+              congr 1
+              ring
+            rw [pow_zero, one_mul, hc₁]
+            linear_combination C₀ * e1
+    calc ∫⁻ y in Ioi K₀, ENNReal.ofReal (rexp (q * w y)) * ρ (Ioi y)
+        ≤ ∫⁻ y in ⋃ i, A i, ENNReal.ofReal (rexp (q * w y)) * ρ (Ioi y) := lintegral_mono_set hcover
+      _ ≤ ∑' i, ∫⁻ y in A i, ENNReal.ofReal (rexp (q * w y)) * ρ (Ioi y) := lintegral_iUnion_le _ _
+      _ ≤ ∑' i : ℕ, ENNReal.ofReal (c₁ * (((i : ℝ) + 1) ^ 0 * rexp (-δ * ((i : ℝ) + 1)))) :=
+          ENNReal.tsum_le_tsum hterm
+      _ < ∞ := by
+          rw [← ENNReal.ofReal_tsum_of_nonneg (fun i ↦ by positivity)
+            ((summable_succ_pow_mul_exp_neg 0 hδ0).mul_left c₁)]
+          exact ENNReal.ofReal_lt_top
+
+
+/-- **Above the tail index the call price is frequently large**: for a scale that is
+nondecreasing on `(0, ∞)` and a finite measure with a finite mean, if `p̂_w < p` then
+`exp (−p · w K) ≤ ∫ (x − K)⁺ dρ` at arbitrarily large strikes. With `integral_call_le_mul_exp`
+this makes `p̂_w` the exponential rate, in the scale `w`, at which the call price decays
+(Gulisashvili's Lemma 4.1, `l_w = p̂_w`). -/
+theorem frequently_exp_le_integral_call [IsFiniteMeasure ρ] (hmono : MonotoneOn w (Ioi 0))
+    (hint : Integrable (fun x : ℝ ↦ x) ρ) {p : ℝ}
+    (hp : tailExpMomentIndex ρ w < ENNReal.ofReal p) :
+    ∃ᶠ K in atTop, rexp (-p * w K) ≤ ∫ x, max (x - K) 0 ∂ρ := by
+  have hp0 : 0 < p := ENNReal.ofReal_pos.1 ((zero_le (a := tailExpMomentIndex ρ w)).trans_lt hp)
+  by_contra h
+  obtain ⟨K₁, hK₁⟩ := eventually_atTop.1 (not_frequently.1 h)
+  refine hp.not_ge (ENNReal.le_of_forall_nnreal_lt fun q hq ↦ le_iSup₂_of_le q ?_ le_rfl)
+  have hqp : (q : ℝ) < p := by
+    rwa [← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_lt_ofReal_iff hp0] at hq
+  exact lintegral_tail_lt_top_of_integral_call_le hmono hint q.2 hqp
+    (lt_of_lt_of_le one_pos (le_max_right K₁ 1)) fun K hK ↦
+      (not_le.1 (hK₁ K ((le_max_left _ _).trans hK))).le
+
 /-! ### The first index is at most the second -/
 
 /-- **The exponential-moment index is at most the tail index**, `p̃_w ≤ p̂_w`, for a scale that is
@@ -207,11 +405,6 @@ theorem expMomentIndex_le_tailExpMomentIndex [IsFiniteMeasure ρ] (hmono : Monot
 
 /-! ### Atoms weighted by `exp (−w)` -/
 
-/-- The series `∑ (n + 1)ᵏ · exp (−δ (n + 1))` converges for `δ > 0`. -/
-lemma summable_succ_pow_mul_exp_neg (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
-    Summable fun n : ℕ ↦ ((n : ℝ) + 1) ^ k * rexp (-δ * ((n : ℝ) + 1)) := by
-  simpa using (summable_nat_add_iff 1).2 (Real.summable_pow_mul_exp_neg_nat_mul k hδ)
-
 section Atoms
 
 variable (w) (x : ℕ → ℝ)
@@ -221,7 +414,9 @@ noncomputable def expAtoms : Measure ℝ :=
   Measure.sum fun n ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n)
 
 /-- The law with mass proportional to `exp (−w (x n))` at each point `x n`: `expAtoms`
-normalised by its total mass. -/
+normalised by its total mass. It is a probability measure when the masses are summable, for
+instance when `n + 1 ≤ w (x n)` (`isProbabilityMeasure_expAtomLaw`); if the total mass is infinite
+the factor is `∞⁻¹ = 0` and this is the zero measure. Points that repeat add their masses. -/
 noncomputable def expAtomLaw : Measure ℝ := (expAtoms w x univ)⁻¹ • expAtoms w x
 
 variable {w x}

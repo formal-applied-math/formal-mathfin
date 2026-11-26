@@ -35,7 +35,7 @@ each comparison of prices into a comparison of `I K` with the curve.
   `d₂ / √(w K)` tend to `−1 / (c√T)`.
 * `eventually_exp_le_bsV_curve`, `eventually_bsV_curve_le_exp`: the Black–Scholes price along
   `σ = c · log K / √(w K)` is eventually above `exp (−p · w K)` for `p > 1 / (2c²T)` and below it
-  for `0 < p < 1 / (2c²T)`.
+  for `p < 1 / (2c²T)`.
 * `eventually_impliedVol_le`: if `C K ≤ A · exp (−ℓ · w K)` eventually and `1 / (2c²T) < ℓ`, then
   `I K ≤ c · log K / √(w K)` eventually.
 * `frequently_le_impliedVol`: if `a · exp (−ℓ · w K) ≤ C K` frequently and `ℓ < 1 / (2c²T)`, then
@@ -105,18 +105,18 @@ theorem tendsto_bsd_curve_div_sqrt (hw : Tendsto (fun K ↦ w K / Real.log K) at
     filter_upwards [hW.eventually_gt_atTop 0, Real.tendsto_log_atTop.eventually_gt_atTop 0,
       eventually_gt_atTop 0] with K hK hL hK0
     have hs : 0 < √(w K) := Real.sqrt_pos.2 hK
-    rw [bsd1_eq_neg_sub hS hK0 r (by positivity) hT]
+    rw [bsd1_eq_neg_sub S K r (by positivity) hT]
     ring
   refine ⟨hd1, ?_⟩
   have h := hd1.sub hv
   rw [sub_zero] at h
   exact h.congr fun K ↦ by rw [bsd2]; ring
 
-/-- **The Black–Scholes price along the curve, from above.** For `0 < p < 1 / (2c²T)`, the
+/-- **The Black–Scholes price along the curve, from above.** For `p < 1 / (2c²T)`, the
 Black–Scholes price at the volatility `c · log K / √(w K)` is eventually at most
 `exp (−p · w K)`. -/
 theorem eventually_bsV_curve_le_exp (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
-    (hc : 0 < c) (hT : 0 < T) (hS : 0 < S) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / (2 * c ^ 2 * T)) :
+    (hc : 0 < c) (hT : 0 < T) (hS : 0 < S) {p : ℝ} (hp : p < 1 / (2 * c ^ 2 * T)) :
     ∀ᶠ K in atTop, bsV K r (c * Real.log K / √(w K)) S T ≤ Real.exp (-p * w K) := by
   have hT' : 0 < √T := Real.sqrt_pos.2 hT
   set a := 1 / (c * √T) with ha
@@ -124,9 +124,10 @@ theorem eventually_bsV_curve_le_exp (hw : Tendsto (fun K ↦ w K / Real.log K) a
   have ha2 : a ^ 2 / 2 = 1 / (2 * c ^ 2 * T) := by
     rw [ha, div_pow, mul_pow, Real.sq_sqrt hT.le]
     field_simp
-  -- an intermediate rate `p < m < a² / 2`, and `b = √(2m) < a`
-  obtain ⟨m, hm1, hm2⟩ := exists_between hp
-  have hm0 : 0 < m := hp0.trans hm1
+  -- an intermediate rate `max p 0 < m < a² / 2`, and `b = √(2m) < a`
+  obtain ⟨m, hm, hm2⟩ := exists_between (max_lt hp (by positivity))
+  have hm0 : 0 < m := (le_max_right p 0).trans_lt hm
+  have hm1 : p < m := (le_max_left p 0).trans_lt hm
   set b := √(2 * m) with hb
   have hb0 : 0 < b := Real.sqrt_pos.2 (by positivity)
   have hb2 : b ^ 2 = 2 * m := Real.sq_sqrt (by positivity)
@@ -135,8 +136,8 @@ theorem eventually_bsV_curve_le_exp (hw : Tendsto (fun K ↦ w K / Real.log K) a
   have hW := tendsto_atTop_of_tendsto_div_log hw
   filter_upwards [(tendsto_bsd_curve_div_sqrt (r := r) hw hc hT hS).1.eventually
       (gt_mem_nhds hba), hW.eventually_gt_atTop 0,
-    hW.eventually_ge_atTop (Real.log S / (m - p)), eventually_gt_atTop 0]
-    with K hdK hWK hWK2 hK0
+    (Real.tendsto_exp_atTop.comp (hW.const_mul_atTop (sub_pos.2 hm1))).eventually_ge_atTop S,
+    eventually_gt_atTop 0] with K hdK hWK hSle hK0
   have hs : 0 < √(w K) := Real.sqrt_pos.2 hWK
   have hsq : √(w K) ^ 2 = w K := Real.sq_sqrt hWK.le
   set d := bsd1 S K r (c * Real.log K / √(w K)) T with hd
@@ -151,17 +152,10 @@ theorem eventually_bsV_curve_le_exp (hw : Tendsto (fun K ↦ w K / Real.log K) a
       exact pow_le_pow_left₀ (by positivity) (by linarith) 2
     rw [mul_pow, hsq, hb2] at this
     linarith
-  have hSle : S ≤ Real.exp ((m - p) * w K) := by
-    have : Real.log S ≤ (m - p) * w K := by
-      have := (div_le_iff₀ (sub_pos.2 hm1)).1 hWK2
-      linarith
-    calc S = Real.exp (Real.log S) := (Real.exp_log hS).symm
-      _ ≤ _ := Real.exp_le_exp.2 this
   calc bsV K r (c * Real.log K / √(w K)) S T ≤ S * Real.exp (-d ^ 2 / 2) :=
         bsV_le_mul_exp_neg_bsd1_sq hS.le hK0.le hd0
-    _ ≤ Real.exp ((m - p) * w K) * Real.exp (-(m * w K)) := by
-        gcongr
-        linarith
+    _ ≤ Real.exp ((m - p) * w K) * Real.exp (-(m * w K)) :=
+        mul_le_mul hSle (Real.exp_le_exp.2 (by linarith)) (Real.exp_pos _).le (Real.exp_pos _).le
     _ = Real.exp (-p * w K) := by rw [← Real.exp_add]; ring_nf
 
 /-- **The Black–Scholes price along the curve, from below.** For `p > 1 / (2c²T)`, the
@@ -205,7 +199,7 @@ theorem eventually_exp_le_bsV_curve (hw : Tendsto (fun K ↦ w K / Real.log K) a
       Real.tendsto_log_atTop.eventually_gt_atTop 0, eventually_gt_atTop 0] with K hK hL hK0
     have hs : 0 < √(w K) := Real.sqrt_pos.2 hK
     have h1η0 : (1 - η) ≠ 0 := by rw [h1η]; positivity
-    rw [bsd2, bsd1_eq_neg_sub hS hK0 r (by positivity) hT]
+    rw [bsd2, bsd1_eq_neg_sub S K r (by positivity) hT]
     field_simp
     ring
   have hW := tendsto_atTop_of_tendsto_div_log hw
@@ -308,7 +302,7 @@ theorem eventually_impliedVol_le (hw : Tendsto (fun K ↦ w K / Real.log K) atTo
 `a · exp (−ℓ · w K) ≤ C K` frequently, with `a > 0`, and `ℓ < 1 / (2c²T)`, then
 `c · log K / √(w K) ≤ I K` frequently. -/
 theorem frequently_le_impliedVol (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
-    (hc : 0 < c) (hT : 0 < T) (hS : 0 < S) {C I : ℝ → ℝ} {a ℓ : ℝ} (ha : 0 < a) (hℓ0 : 0 < ℓ)
+    (hc : 0 < c) (hT : 0 < T) (hS : 0 < S) {C I : ℝ → ℝ} {a ℓ : ℝ} (ha : 0 < a)
     (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsV K r (I K) S T = C K)
     (hC : ∃ᶠ K in atTop, a * Real.exp (-ℓ * w K) ≤ C K) (hcℓ : ℓ < 1 / (2 * c ^ 2 * T)) :
     ∃ᶠ K in atTop, c * Real.log K / √(w K) ≤ I K := by
@@ -317,7 +311,7 @@ theorem frequently_le_impliedVol (hw : Tendsto (fun K ↦ w K / Real.log K) atTo
   have hev : ∀ᶠ K in atTop, bsV K r (c * Real.log K / √(w K)) S T ≤ Real.exp (-m * w K) ∧
       (0 < I K ∧ bsV K r (I K) S T = C K) ∧ 0 < w K ∧ -Real.log a / (m - ℓ) < w K ∧
       0 < Real.log K ∧ 0 < K := by
-    filter_upwards [eventually_bsV_curve_le_exp (r := r) hw hc hT hS (hℓ0.trans hm1) hm2, hI,
+    filter_upwards [eventually_bsV_curve_le_exp (r := r) hw hc hT hS hm2, hI,
       hW.eventually_gt_atTop 0, hW.eventually_gt_atTop (-Real.log a / (m - ℓ)),
       Real.tendsto_log_atTop.eventually_gt_atTop 0, eventually_gt_atTop 0]
       with K h1 h2 h3 h4 h5 h6 using ⟨h1, h2, h3, h4, h5, h6⟩
@@ -385,7 +379,7 @@ theorem limsup_impliedVol_eq (hw : Tendsto (fun K ↦ w K / Real.log K) atTop at
         (by nlinarith [pow_lt_pow_left₀ hc hc0.le two_ne_zero])
     obtain ⟨p, hp1, hp2⟩ := exists_between hcℓ
     obtain ⟨a, ha, hfreq⟩ := hge p hp1
-    refine ((frequently_le_impliedVol (r := r) hw hc0 hT hS ha (hℓ.trans hp1) hI hfreq
+    refine ((frequently_le_impliedVol (r := r) hw hc0 hT hS ha hI hfreq
       hp2).and_eventually hpos).mono ?_
     rintro K ⟨hK, hWK, hLK⟩
     have hs : 0 < √(w K) := Real.sqrt_pos.2 hWK

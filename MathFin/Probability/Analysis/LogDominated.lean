@@ -47,12 +47,10 @@ variable {w : ℝ → ℝ}
 
 /-- A scale that dominates the logarithm tends to infinity. -/
 theorem tendsto_atTop_of_tendsto_div_log
-    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) : Tendsto w atTop atTop := by
-  refine tendsto_atTop.2 fun M ↦ ?_
-  filter_upwards [hw.eventually_ge_atTop (max M 0),
-    Real.tendsto_log_atTop.eventually_ge_atTop 1] with x h1 h2
-  have h3 : max M 0 * Real.log x ≤ w x := (le_div_iff₀ (by linarith)).1 h1
-  nlinarith [le_max_left M 0, le_max_right M 0]
+    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) : Tendsto w atTop atTop :=
+  (hw.atTop_mul_atTop₀ Real.tendsto_log_atTop).congr' <| by
+    filter_upwards [eventually_gt_atTop 1] with x hx
+    exact div_mul_cancel₀ _ (Real.log_pos hx).ne'
 
 /-- The logarithm is negligible against a scale that dominates it: `log x / w x → 0`. -/
 theorem tendsto_log_div_of_tendsto_div_log

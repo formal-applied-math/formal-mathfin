@@ -191,7 +191,7 @@ theorem exists_impliedVol_gt_of_bsV_lt {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT 
   exact ⟨σ, hσ.1, hσC, fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS hσ' (hσ₀.trans hσ.1) (h.trans hσC.symm)⟩
 
-/-! ## Existence for every arbitrage-free price
+/-! ## Existence for every price strictly inside the no-arbitrage bounds
 
 As `σ → 0⁺`, `d₁` and `d₂` both tend to `+∞`, to `0` or to `−∞` according to the sign of
 `log(S/K) + rT`, that is, of `S − Ke^{−rT}`, and the call price tends to `(S − Ke^{−rT})⁺`. A
@@ -267,12 +267,14 @@ theorem tendsto_bsV_sigma_nhdsGT_zero {K r T S : ℝ} (hK : 0 < K) (hT : 0 < T) 
     rw [max_eq_left (by linarith [hsign.1 hm0])]
     exact h
 
-/-- **Implied volatility for every arbitrage-free price.** A price strictly between the intrinsic
-value of the forward `(S − Ke^{−rT})⁺` and the spot is the Black–Scholes price at exactly one
-positive volatility. -/
-theorem existsUnique_impliedVol {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
+/-- **Implied volatility for every price strictly inside the no-arbitrage bounds.** A price
+strictly between the intrinsic value of the forward `(S − Ke^{−rT})⁺` and the spot is the
+Black–Scholes price at exactly one positive volatility. At the two bounds, which a market can
+attain, there is none. -/
+theorem existsUnique_impliedVol {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T)
     (hlo : max (S - K * Real.exp (-(r * T))) 0 < C) (hhi : C < S) :
     ∃! σ, 0 < σ ∧ bsV K r σ S T = C := by
+  have hS : 0 < S := (le_max_right _ _).trans_lt (hlo.trans hhi)
   obtain ⟨σ₀, hlt, hσ₀⟩ := (((tendsto_bsV_sigma_nhdsGT_zero (r := r) hK hT hS).eventually
     (gt_mem_nhds hlo)).and self_mem_nhdsWithin).exists
   obtain ⟨σ, hσ, hC, huniq⟩ := exists_impliedVol_gt_of_bsV_lt hK hT hS hσ₀ hlt hhi

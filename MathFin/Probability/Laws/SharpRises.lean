@@ -150,13 +150,17 @@ theorem HasNoSharpRises.eventually_exp_le_lintegral (h57 : HasNoSharpRises w)
     have h6 : (1 - ε) * w x - q / p * w x = ε * w x := by rw [hε]; ring
     linarith
 
-/-- **Under Gulisashvili's condition the two indices agree** (his Lemma 4.3): for a scale that is
-nondecreasing on `(0, ∞)`, dominates the logarithm and has no sharp rises, and a finite measure
-on the positive reals, `p̂_w ≤ p̃_w`. -/
+/-- **Under Gulisashvili's condition the tail index is at most the exponential-moment index**
+(the half of his Lemma 4.3 that uses the condition): for a scale that is nondecreasing on
+`(0, ∞)`, dominates the logarithm and has no sharp rises, and a finite measure on the positive
+reals, `p̂_w ≤ p̃_w`. With `expMomentIndex_le_tailExpMomentIndex` the two agree. -/
 theorem tailExpMomentIndex_le_expMomentIndex [IsFiniteMeasure ρ] (hmono : MonotoneOn w (Ioi 0))
-    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (hwm : AEMeasurable w ρ)
-    (hρ : ∀ᵐ x ∂ρ, 0 < x) (h57 : HasNoSharpRises w) :
-    tailExpMomentIndex ρ w ≤ expMomentIndex ρ w := by
+    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (hρ : ∀ᵐ x ∂ρ, 0 < x)
+    (h57 : HasNoSharpRises w) : tailExpMomentIndex ρ w ≤ expMomentIndex ρ w := by
+  -- a function monotone on `(0, ∞)` is measurable for a measure carried by `(0, ∞)`
+  have hwm : AEMeasurable w ρ := by
+    have := aemeasurable_restrict_of_monotoneOn (μ := ρ) measurableSet_Ioi hmono
+    rwa [Measure.restrict_eq_self_of_ae_mem hρ] at this
   refine iSup₂_le fun p hp ↦ ENNReal.le_of_forall_nnreal_lt fun q hq ↦ le_iSup₂_of_le q ?_ le_rfl
   have hqp : (q : ℝ) < p := by exact_mod_cast hq
   obtain ⟨x₀, hx₀⟩ := eventually_atTop.1 (h57.eventually_exp_le_lintegral hmono hw hqp)
@@ -186,9 +190,10 @@ theorem tailExpMomentIndex_le_expMomentIndex [IsFiniteMeasure ρ] (hmono : Monot
 
 /-- **Atoms at sharp rises separate the two indices.** Let `w` be nondecreasing and nonnegative
 on `(0, ∞)` and dominate the logarithm. If `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` for
-arbitrarily large `x`, then there are points `x n → ∞` at which this holds and along which
+arbitrarily large `x`, then there are points `x n ≥ n + 1` with `w (x n) ≥ n + 1` along which
 `expAtomLaw w x` has all moments and tail index at least `1 + ε`, while its exponential-moment
-index is `1` (`expMomentIndex_expAtomLaw`). -/
+index is `1` (`expMomentIndex_expAtomLaw`). The proof takes each `x n` at a sharp rise; the
+statement does not record it. -/
 theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
     (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop)
     {ε : ℝ} (hε : 0 < ε)
@@ -285,9 +290,6 @@ theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (I
     rw [expMomentIndex_expAtomLaw hxw] at heq
     exact absurd (heq ▸ htail)
       (not_le.2 (ENNReal.lt_add_right ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε).ne'))
-  · have hwm : AEMeasurable w ρ := by
-      have := aemeasurable_restrict_of_monotoneOn (μ := ρ) measurableSet_Ioi hmono
-      rwa [Measure.restrict_eq_self_of_ae_mem hρ] at this
-    exact tailExpMomentIndex_le_expMomentIndex hmono hw hwm hρ h
+  · exact tailExpMomentIndex_le_expMomentIndex hmono hw hρ h
 
 end MathFin

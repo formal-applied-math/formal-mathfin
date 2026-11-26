@@ -550,10 +550,12 @@ attribute [blueprint "def:exp-moment-index"
   (statement := /-- For a law $\rho$ on the reals and a scale $w$, $\tilde p_w = \sup\{p \ge 0 :
   e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$, the right end of the set of
   integrable exponents of $w$. Its companion is the tail index $\hat p_w = \sup\{p \ge 0 :
-  \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`). For a scale that
-  is nondecreasing and nonnegative on $(0,\infty)$ with $w(x)/\log x \to \infty$, $\tilde p_w \le
-  \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`), and the two agree for every probability law
-  on the positive reals exactly when $w$ has no sharp rises, Gulisashvili's condition
+  \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
+  the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
+  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
+  $w(x)/\log x \to \infty$, $\tilde p_w \le \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),
+  and for such a scale that is nonnegative on $(0,\infty)$ the two agree for every probability
+  law on the positive reals exactly when $w$ has no sharp rises, Gulisashvili's condition
   (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
   MathFin.expMomentIndex
 
@@ -1604,32 +1606,50 @@ attribute [blueprint "thm:svi-market-realisation"
   MathFin.SVI.exists_market_of_butterflyFreeFormula
 
 attribute [blueprint "thm:implied-vol-large-strike"
-  (title := "Implied volatility at large strikes when the call decays faster than every power")
-  (statement := /-- Let $w(K)/\log K \to \infty$ and let $I(K) > 0$ be a Black--Scholes implied
-  volatility of the price $C(K)$ at all large strikes. If, for some $0 < \ell < \infty$, $C(K) =
-  O(e^{-p\,w(K)})$ for every $0 < p < \ell$, and for every $p > \ell$ there is $a > 0$ with $C(K)
-  \ge a\,e^{-p\,w(K)}$ at arbitrarily large $K$, then $\limsup_{K\to\infty}
-  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\ell}$. This is the Black--Scholes half of Gulisashvili's
-  theorem for asset prices with all moments finite: the decay rate $\ell$ of the call price is a
-  hypothesis here, and the cases $\ell = 0$ and $\ell = \infty$ are not stated. -/)]
-  MathFin.limsup_impliedVol_eq
+  (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")
+  (statement := /-- In a market with the money-market numéraire $e^{rt}$ and a pricing measure
+  $Q$ up to $T > 0$, let $\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at
+  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at
+  all large strikes. For every scale $w$ that is nondecreasing on $(0,\infty)$ with $w(K)/\log K
+  \to \infty$, $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\hat p_w}$, with $\hat
+  p_w$ the tail index of $\rho$; the identity is in $[0,\infty]$ and includes $\hat p_w = 0$ and
+  $\hat p_w = \infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\hat p_w$ in
+  place of $\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\ell
+  w(K)}$, is `limsup_impliedVol_eq`. -/)]
+  MathFin.Market.limsup_impliedVol_eq_piterbargValue
+
+attribute [blueprint "thm:piterbarg-criterion"
+  (title := "Piterbarg's formula holds in every market exactly when the scale has no sharp rises")
+  (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
+  $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
+  1/\sqrt{2T\tilde p_w}$ holds for every market with the money-market numéraire, every pricing
+  measure under which the asset at the maturity is positive, and every implied volatility $I$ of
+  its calls at large strikes, if and only if $w$ satisfies Gulisashvili's condition (57): for
+  every $\varepsilon > 0$, eventually $e^{(1-\varepsilon) w(x)} \le \int_0^x e^{w(u)}\,du$. In a
+  given market the formula holds exactly when $\tilde p_w = \hat p_w$
+  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law, and for a
+  scale that violates it some law with all moments finite refutes the formula in a one-date
+  market (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
+  MathFin.forall_piterbargFormula_iff_hasNoSharpRises
 
 attribute [blueprint "thm:piterbarg-counterexample"
-  (title := "Piterbarg's formula fails for a scale with sharp rises")
+  (title := "A law and a continuous scale for which Piterbarg's formula fails")
   (statement := /-- There are a probability law $\rho$ on the positive reals, with all moments
-  finite and unbounded support, and a scale $w$, positive on $(0,\infty)$, strictly increasing and
-  with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable exactly for $p < 1$,
-  and at every rate $r$ and maturity $T > 0$ the one-date market in which $\rho$ prices the asset
-  at $T$ has an implied volatility at large strikes, every such implied volatility $I$ has
-  $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none satisfies Gulisashvili's
-  formula (55), $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right
-  side is $1/\sqrt{2T}$. The witnesses are $w(u) = u\,3^{\lfloor u\rfloor}$ and the law with mass
-  proportional to $e^{-w(n)}$ at $n = 1, 2, \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$.
-  In any market with the money-market numéraire the formula fails whenever the law of the asset
-  at $T$ has $\tilde p_w < \hat p_w$ (`Market.not_piterbargFormula_of_lt`), and for every scale
-  with sharp rises some law refutes it (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).
-  The scale of the counterexample violates Gulisashvili's regularity condition (57); the formula
-  for scales that satisfy it is not refuted, and that it then holds is not proved here. -/)]
+  finite and unbounded support, and a scale $w$, continuous, strictly increasing, positive on
+  $(0,\infty)$ and with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable
+  exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there is a market with the
+  money-market numéraire, $\rho$ as a pricing measure up to $T$ and the coordinate of the line as
+  asset at $T$ (the witness is the one-date market of $\rho$), in which an implied volatility
+  exists at large strikes, every such implied volatility $I$ has $\limsup_{K\to\infty}
+  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none satisfies Gulisashvili's formula (55),
+  $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is
+  $1/\sqrt{2T}$. The witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump
+  replaced by a steep ramp, and the law with mass proportional to $e^{-w(n)}$ at $n = 1, 2,
+  \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$. The scale violates Gulisashvili's
+  condition (57) (`TriplingScale.not_hasNoSharpRises`); the universal claim, that the formula
+  holds for every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted.
+  The paper's class of call price functions constrains every maturity; the one-date market meets
+  it at $T$ only. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====
