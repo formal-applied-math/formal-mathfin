@@ -1016,3 +1016,11 @@ public import MathFin.Models.BlackScholes.ShoutFloorMonotonicity
 public import MathFin.Choice.Performance.MarchenkoPasturEdge
 public import MathFin.Markets.DeFi.ConcentratedLiquidityVaR
 public import MathFin.Models.ModelFree.BlackFormTail
+-- implied volatility at large strikes, the two exponential-moment indices, Piterbarg's conjecture
+public import MathFin.Probability.Analysis.LogDominated
+public import MathFin.Probability.Laws.ExpMomentIndices
+public import MathFin.Probability.Laws.TriplingScale
+public import MathFin.Probability.Laws.SharpRises
+public import MathFin.Models.BlackScholes.LargeStrikeBounds
+public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.PiterbargConjecture
