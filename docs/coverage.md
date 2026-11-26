@@ -121,7 +121,8 @@ Not covered, and not to be said:
 - "Piterbarg's conjecture is false" without the qualification, or that the counterexample is
   new. Formula (55) is Gulisashvili's adaptation; Piterbarg's 2004 working paper was not
   available; the journal version (Int. J. Theor. Appl. Finance 15(3), 2012), Gulisashvili's 2012
-  monograph and Lucic (2025), *A general moment formula*, were seen through abstracts only. The
+  monograph and Lucic (2025), *A general moment formula*, were seen only through search-result
+  summaries of their abstracts and of a few sentences of their text, and none was read. The
   preprint itself has a scale for which (57) fails, its closing example (63)–(65); what it does
   not have is a law on such a scale, or the statement that (55) fails there.
 - That every refuting market is more than a one-date market: the necessity half of the criterion

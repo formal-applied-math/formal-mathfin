@@ -168,7 +168,9 @@ lenses each (1+2, 3+4 with the prose pass, 5+6, 7+8): 88 findings, 39 to fix now
   the statement that (55) then fails, are what the preprint does not have. Said now in
   `TriplingScale.lean`, `PiterbargConjecture.lean`, four corpus scopes and `coverage.md`. No
   entry claims the counterexample is new in print: the journal version, the 2012 monograph and
-  Lucic (2025) were seen through abstracts only.
+  Lucic (2025) were seen only through search-result summaries of their abstracts, and none was
+  read. The survey record of the problem already sketches the counterexample, as unverified;
+  the scope of the counterexample entry says so.
 - "Gulisashvili's condition is necessary for Piterbarg's formula" dropped "for every law"; a
   single law can satisfy the formula on a scale with sharp rises.
 - The limits paragraph named the counterexample's market as one-date. The refuting markets of
