@@ -26,7 +26,9 @@ and is unique at every positive strike that the asset at `T` falls below and ris
 positive probability: there the call is worth more than its intrinsic value and less than the
 asset (`Market.IsPricingMeasure.existsUnique_impliedVol`). When the asset is unbounded this covers
 all large strikes (`Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`), and there the decay
-rate of the call fixes the growth of the implied volatility (`Market.limsup_impliedVol_eq`).
+rate of the call fixes the growth of the implied volatility (`Market.limsup_impliedVol_eq`; in
+terms of the law of the asset, `Market.limsup_impliedVol_eq_piterbargValue` in
+`PiterbargConjecture.lean`).
 
 Every integrable law on the line is the law of the asset at `T` in such a market, under a pricing
 measure (`Market.exists_isPricingMeasure_asset_eq`): the one-date market on the line whose asset
@@ -60,7 +62,7 @@ statement about a market.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.10
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
 * [Gulisashvili, *Asymptotic equivalence in Lee's moment formulas for the implied volatility and
-  Piterbarg's conjecture*][Gulisashvili2010], Sections 2 and 4
+  Piterbarg's conjecture*][Gulisashvili2010], Sections 1 and 4
 * [Lee, *The moment formula for implied volatility at extreme strikes*][Lee2004]
 
 ## Tags
@@ -205,20 +207,16 @@ theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure
     ∃ I, M.IsLargeStrikeImpliedVol Q r T I := by
   have := hQ.isProb
   -- a level the asset falls below with positive probability
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, Q {ω | M.asset () T ω < n} ≠ 0 := by
-    by_contra h
-    have h0 : Q (⋃ n : ℕ, {ω | M.asset () T ω < n}) = 0 :=
-      measure_iUnion_null fun n ↦ not_not.1 (not_exists.1 h n)
-    have huniv : (⋃ n : ℕ, {ω | M.asset () T ω < n}) = univ :=
-      eq_univ_of_forall fun ω ↦
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, 0 < Q {ω | M.asset () T ω < n} :=
+    exists_measure_pos_of_not_measure_iUnion_null (by
+      rw [show (⋃ n : ℕ, {ω | M.asset () T ω < n}) = univ from eq_univ_of_forall fun ω ↦
         let ⟨n, hn⟩ := exists_nat_gt (M.asset () T ω)
-        mem_iUnion.2 ⟨n, hn⟩
-    rw [huniv, measure_univ] at h0
-    exact one_ne_zero h0
+        mem_iUnion.2 ⟨n, hn⟩, measure_univ]
+      exact one_ne_zero)
   have h (K : ℝ) (hK : max (n : ℝ) 1 ≤ K) :=
     (hQ.existsUnique_impliedVol hN hnn hT (one_pos.trans_le ((le_max_right _ _).trans hK))
-      (fun h0 ↦ hn (measure_mono_null
-        (fun ω hω ↦ lt_of_lt_of_le hω ((le_max_left _ _).trans hK)) h0)) (hsupp K)).exists
+      (fun h0 ↦ hn.ne' (measure_mono_null
+        (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K)).exists
   choose! I hI using h
   exact ⟨I, (eventually_ge_atTop _).mono hI⟩
 

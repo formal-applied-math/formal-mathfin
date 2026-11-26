@@ -37,7 +37,8 @@ most that argument and `φ` decreases in `|x|`.
 ## References
 
 * [Gulisashvili, *Asymptotic equivalence in Lee's moment formulas for the implied volatility and
-  Piterbarg's conjecture*][Gulisashvili2010], Section 2
+  Piterbarg's conjecture*][Gulisashvili2010], Section 2 (the asymptotic formulas for `I(K)` in
+  terms of `log (1 / C(K))`, in whose place these two bounds stand)
 
 ## Tags
 
@@ -88,9 +89,8 @@ theorem mul_gaussianPDFReal_le_bsV {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < 
   have hab : (1 - η) * σ ≤ σ := by nlinarith
   have hD0 : 0 ≤ D := by positivity
   -- the vega on the interval is at least `S · φ(D) · √T`
-  have hderiv : ∀ s ∈ interior (Icc ((1 - η) * σ) σ),
+  have hderiv (s : ℝ) (hs' : s ∈ interior (Icc ((1 - η) * σ) σ)) :
       S * gaussianPDFReal 0 1 D * √T ≤ deriv (fun s ↦ bsV K r s S T) s := by
-    intro s hs'
     rw [interior_Icc] at hs'
     have hs0 : 0 < s := ha.trans hs'.1
     rw [(hasDerivAt_bsV_sigma (r := r) hK hS hs0 hT).deriv]
