@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
@@ -62,7 +62,8 @@ the rectangle makes the meaning explicit and the proofs trivial.
 * `noArbBox`: under `BSCallHyp`, the call and put prices lie in the rectangle
   `max(0, S₀ − K·e^{−rT}) ≤ bsV ≤ S₀` and `max(0, K·e^{−rT} − S₀) ≤ bsP ≤ K·e^{−rT}`.
 * `bsV_nonneg`, `bsP_nonneg`: the call and put prices are nonnegative under `BSCallHyp`.
-* `bsV_le_S`, `bsP_le_K_disc`: for `S, K ≥ 0`, `bsV ≤ S` and `bsP ≤ K·e^{−rτ}`.
+* `bsV_le_mul_Phi_bsd1`, `bsV_le_S`, `bsP_le_K_disc`: for `S, K ≥ 0`, `bsV ≤ S · Φ(d₁) ≤ S` and
+  `bsP ≤ K·e^{−rτ}`.
 * `bsV_ge_forward_lower_bound`, `bsP_ge_intrinsic_no_arb`: `S − K·e^{−rτ} ≤ bsV` and
   `K·e^{−rτ} − S ≤ bsP`.
 * `box_spread_identity`: `(bsV(K₁) − bsP(K₁)) − (bsV(K₂) − bsP(K₂)) = (K₂ − K₁)·e^{−rτ}`.
@@ -161,21 +162,18 @@ theorem bsP_nonneg
 
 `Phi_le_one` now lives in `Probability.Gaussian.StandardNormal` (pricing-free). -/
 
-/-- **Call upper bound**: `bsV ≤ S` for non-negative spot/strike. By
-`Phi ≤ 1`: the `S · Φ(d₁)` term is bounded by `S`, and the `−K · e^{−rτ} ·
-Φ(d₂)` term is non-positive. -/
-lemma bsV_le_S (K r σ : ℝ) (S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :
-    bsV K r σ S τ ≤ S := by
+/-- **Dropping the strike leg**: `bsV ≤ S · Φ(d₁)`, because the strike leg
+`K · e^{−rτ} · Φ(d₂)` is nonnegative. -/
+lemma bsV_le_mul_Phi_bsd1 (r σ S τ : ℝ) {K : ℝ} (hK : 0 ≤ K) :
+    bsV K r σ S τ ≤ S * Phi (bsd1 S K r σ τ) := by
   unfold bsV
-  have h_Φd1 : Phi (bsd1 S K r σ τ) ≤ 1 := Phi_le_one _
-  have h_Φd2 : 0 ≤ Phi (bsd2 S K r σ τ) := Phi_nonneg _
-  have h_exp : 0 ≤ Real.exp (-(r * τ)) := (Real.exp_pos _).le
-  have h_S_term : S * Phi (bsd1 S K r σ τ) ≤ S := by
-    have := mul_le_mul_of_nonneg_left h_Φd1 hS
-    simpa using this
-  have h_K_term : 0 ≤ K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) := by
-    positivity
-  linarith
+  linarith [mul_nonneg (mul_nonneg hK (Real.exp_pos (-(r * τ))).le) (Phi_nonneg (bsd2 S K r σ τ))]
+
+/-- **Call upper bound**: `bsV ≤ S` for non-negative spot/strike: drop the strike leg
+(`bsV_le_mul_Phi_bsd1`) and use `Φ ≤ 1`. -/
+lemma bsV_le_S (K r σ : ℝ) (S τ : ℝ) (hS : 0 ≤ S) (hK : 0 ≤ K) :
+    bsV K r σ S τ ≤ S :=
+  (bsV_le_mul_Phi_bsd1 r σ S τ hK).trans (mul_le_of_le_one_right hS (Phi_le_one _))
 
 /-- **Put upper bound**: `bsP ≤ K · e^{−rτ}`. Symmetric to `bsV_le_S` via
 `Φ(−d₂) ≤ 1`. -/

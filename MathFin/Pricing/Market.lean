@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
@@ -81,6 +81,12 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   deflator `f 0 / f t`; `Market.price_europeanCall_of_numeraire_eq_one` and
   `Market.price_europeanPut_of_numeraire_eq_one`: with unit numéraire the call and the put are the
   plain integrals of their payoffs.
+* `Market.price_pay_of_numeraire_exp`: with the money-market numéraire `e^{rt}` a payment at `T`
+  is worth the `Q`-integral of its payoff, discounted by `e^{−rT}`;
+  `Market.price_pay_obs_of_numeraire_exp`, `Market.price_europeanCall_of_numeraire_exp` and
+  `Market.price_europeanPut_of_numeraire_exp` are the asset, the call and the put;
+  `Market.price_pay_obs_eq_integral_map` and `Market.price_europeanCall_eq_integral_map` read
+  the first two off the `Q`-law of the asset at `T`.
 * `Market.stronglyMeasurable_deflator`: the deflator `N 0 / N T` is `𝓕 T`-measurable.
 * `Market.IsPricingMeasure.of_isEquivProbMeasure`: a measure equivalent to `P` everywhere that
   makes the deflated assets frozen martingales is a pricing measure.
@@ -90,7 +96,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   pricing measure equivalent to `P` everywhere.
 * `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price;
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
-  `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset.
+  `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
+  and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
 * `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
@@ -212,6 +219,54 @@ theorem price_europeanPut_of_numeraire_eq_one {M : Market Unit Ω} {T : ℝ≥0}
   simp [price, europeanPut, europeanPutPayoff, Contract.value_pay, Payoff.eval, scenarioAt,
     deflator, hN]
 
+/-- **A payment under the money-market numéraire** is worth the `Q`-integral of its payoff,
+discounted by `e^{−rT}`, under any measure `Q`. -/
+theorem price_pay_of_numeraire_exp {M : Market ι Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (T : ℝ≥0) (a : Payoff ι) :
+    M.price Q (.pay T a) = Real.exp (-r * T) * ∫ ω, a.eval (scenarioAt M.asset ω) ∂Q := by
+  rw [price, Contract.value_pay, ← integral_const_mul]
+  simp only [deflator_of_numeraire_exp hN]
+
+/-- **The asset delivered at `T`, under the money-market numéraire**, is worth the discounted mean
+`e^{−rT} 𝔼_Q[S_T]`, under any measure `Q`. -/
+theorem price_pay_obs_of_numeraire_exp {M : Market ι Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (i : ι) (T : ℝ≥0) :
+    M.price Q (.pay T (.obs i T)) = Real.exp (-r * T) * ∫ ω, M.asset i T ω ∂Q :=
+  price_pay_of_numeraire_exp hN Q T (.obs i T)
+
+/-- **The call under the money-market numéraire** is worth `e^{−rT} 𝔼_Q[(S_T − K)⁺]`, under any
+measure `Q`. -/
+theorem price_europeanCall_of_numeraire_exp {M : Market Unit Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (K : ℝ) (T : ℝ≥0) :
+    M.price Q (europeanCall K T) = Real.exp (-r * T) * ∫ ω, max (M.asset () T ω - K) 0 ∂Q :=
+  price_pay_of_numeraire_exp hN Q T (europeanCallPayoff K T)
+
+/-- **The put under the money-market numéraire** is worth `e^{−rT} 𝔼_Q[(K − S_T)⁺]`, under any
+measure `Q`. -/
+theorem price_europeanPut_of_numeraire_exp {M : Market Unit Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (K : ℝ) (T : ℝ≥0) :
+    M.price Q (europeanPut K T) = Real.exp (-r * T) * ∫ ω, max (K - M.asset () T ω) 0 ∂Q :=
+  price_pay_of_numeraire_exp hN Q T (europeanPutPayoff K T)
+
+/-- **The asset delivered at `T` is priced off its law**: under the money-market numéraire its
+price is the discounted mean of the `Q`-law of the asset at `T`. -/
+theorem price_pay_obs_eq_integral_map {M : Market ι Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (i : ι) (T : ℝ≥0) :
+    M.price Q (.pay T (.obs i T)) = Real.exp (-r * T) * ∫ x, x ∂Q.map (M.asset i T) := by
+  rw [price_pay_obs_of_numeraire_exp hN,
+    integral_map (M.measurable_asset i T).aemeasurable (f := fun x : ℝ ↦ x)
+      measurable_id.aestronglyMeasurable]
+
+/-- **The call is priced off the law of the asset at `T`**: under the money-market numéraire its
+price is `e^{−rT} ∫ (x − K)⁺ dρ`, with `ρ` the `Q`-law of the asset at `T`. -/
+theorem price_europeanCall_eq_integral_map {M : Market Unit Ω} {r : ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (Q : Measure Ω) (K : ℝ) (T : ℝ≥0) :
+    M.price Q (europeanCall K T)
+      = Real.exp (-r * T) * ∫ x, max (x - K) 0 ∂Q.map (M.asset () T) := by
+  rw [price_europeanCall_of_numeraire_exp hN,
+    integral_map (M.measurable_asset () T).aemeasurable (f := fun x : ℝ ↦ max (x - K) 0)
+      ((measurable_id'.sub_const K).max measurable_const).aestronglyMeasurable]
+
 /-- Each deflated asset is adapted. -/
 theorem stronglyAdapted_deflated (M : Market ι Ω) (i : ι) : StronglyAdapted M.𝓕 (M.deflated i) :=
   fun t ↦
@@ -313,6 +368,15 @@ theorem IsPricingMeasure.integrable_asset {M : Market Unit Ω} {T : ℝ≥0} {Q 
     (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1) :
     Integrable (M.asset () T) Q := by
   simpa [deflator, hN] using hQ.integrable_deflator_mul_asset (n₀ := 1) (hN 0) ()
+
+/-- With the money-market numéraire `e^{rt}` the asset at `T` is integrable under a pricing
+measure up to `T`: its discounted value is a `Q`-martingale. -/
+theorem IsPricingMeasure.integrable_asset_of_numeraire_exp {M : Market Unit Ω} {T : ℝ≥0}
+    {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q)
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) : Integrable (M.asset () T) Q := by
+  have h := hQ.integrable_deflator_mul_asset (hN 0) ()
+  simp only [deflator_of_numeraire_exp hN] at h
+  exact (integrable_const_mul_iff (isUnit_iff_ne_zero.2 (Real.exp_pos _).ne') _).1 h
 
 /-- **Law invariance of the price.** A fixed-dated contract has the same price in two markets, on
 two sample spaces, if what it reads has one law: the assets at its observations and the deflator at

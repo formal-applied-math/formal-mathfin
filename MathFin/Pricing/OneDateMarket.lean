@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
@@ -226,17 +226,15 @@ under any measure `Q`: the market's price is the contract value (`price`), and t
 `X`. -/
 theorem price_pay_obs_oneDate (Q : Measure Ω) :
     (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q := by
-  rw [Market.price, Contract.value_pay]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  simp only [Payoff.eval, scenarioAt, asset_oneDate_self, deflator_oneDate]
+  rw [price_pay_obs_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  simp only [asset_oneDate_self]
 
 /-- **The European call in the one-date market** is worth `𝔼_Q[e^{−rτ} (X − K)⁺]` under any
 measure `Q`. -/
 theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
-  rw [Market.price, europeanCall, Contract.value_pay]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  simp only [europeanCallPayoff, Payoff.eval, scenarioAt, asset_oneDate_self, deflator_oneDate]
+  rw [price_europeanCall_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  simp only [asset_oneDate_self]
 
 end MathFin.Market
