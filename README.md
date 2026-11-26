@@ -313,6 +313,8 @@ Raphael Coelho maintains the library, with contributions from:
   boundary.
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
+- [Tasqo](https://github.com/Tasqo): implied volatility at large strikes, existence of implied
+  volatility for every arbitrage-free price, and the counterexample to Piterbarg's conjecture.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.
