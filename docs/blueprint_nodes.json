@@ -386,18 +386,6 @@
   "label": "def:value-at-risk",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
- {"uses": [],
-  "title": "The cost-of-carry forward",
-  "text":
-  "$\\mathsf{fxForward}(S, r_d, r_f, T) = Se^{(r_d-r_f)T}$: the forward, for\n  delivery at $T$, of one unit of an asset at spot $S$ carrying a continuously compounded rate\n  $r_d$ against a carry yield $r_f$. In its FX reading (the foreign rate in the yield slot) it\n  is derived from no-arbitrage (`covered_interest_parity`) and equal to the risk-neutral\n  expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a\n  continuous convenience yield $\\delta$ is the same formula.",
-  "name": "MathFin.fxForward",
-  "module": "MathFin.Models.Forwards.FxForwardParity",
-  "line": 75,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:fx-forward",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Forwards/FxForwardParity.lean"},
  {"uses": ["def:standard-normal-cdf"],
   "title": "Merton's default probability",
   "text":
@@ -411,17 +399,17 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Credit/KMVMerton.lean"},
  {"uses": [],
-  "title": "Risk contribution",
+  "title": "The cost-of-carry forward",
   "text":
-  "The contribution $w_i(\\Sigma w)_i$ of asset $i$ to the variance $w^\\top\\Sigma w$\n  of a portfolio $w$ with covariance matrix $\\Sigma$; the contributions sum to the variance\n  (`sum_riskContribution_eq_variance`).",
-  "name": "MathFin.riskContribution",
-  "module": "MathFin.Choice.Portfolio.RiskParityFOC",
-  "line": 76,
+  "$\\mathsf{fxForward}(S, r_d, r_f, T) = Se^{(r_d-r_f)T}$: the forward, for\n  delivery at $T$, of one unit of an asset at spot $S$ carrying a continuously compounded rate\n  $r_d$ against a carry yield $r_f$. In its FX reading (the foreign rate in the yield slot) it\n  is derived from no-arbitrage (`covered_interest_parity`) and equal to the risk-neutral\n  expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a\n  continuous convenience yield $\\delta$ is the same formula.",
+  "name": "MathFin.fxForward",
+  "module": "MathFin.Models.Forwards.FxForwardParity",
+  "line": 75,
   "leanOk": true,
   "latexEnv": "definition",
-  "label": "def:risk-contribution",
+  "label": "def:fx-forward",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/RiskParityFOC.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Forwards/FxForwardParity.lean"},
  {"uses": [],
   "title": "Snell envelope",
   "text":
@@ -434,6 +422,18 @@
   "label": "def:snell-envelope",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/SnellEnvelope.lean"},
+ {"uses": [],
+  "title": "Risk contribution",
+  "text":
+  "The contribution $w_i(\\Sigma w)_i$ of asset $i$ to the variance $w^\\top\\Sigma w$\n  of a portfolio $w$ with covariance matrix $\\Sigma$; the contributions sum to the variance\n  (`sum_riskContribution_eq_variance`).",
+  "name": "MathFin.riskContribution",
+  "module": "MathFin.Choice.Portfolio.RiskParityFOC",
+  "line": 76,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:risk-contribution",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/RiskParityFOC.lean"},
  {"uses": ["def:coin-flip-measure"],
   "title": "Martingale representation in the binomial model",
   "text":
@@ -447,6 +447,18 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/MartingaleRepresentation.lean"},
  {"uses": [],
+  "title": "The exponential-moment index of a law in a scale",
+  "text":
+  "For a law $\\rho$ on the reals and a scale $w$, $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$, the right end of the set of\n  integrable exponents of $w$. Its companion is the tail index $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`). For a scale that\n  is nondecreasing and nonnegative on $(0,\\infty)$ with $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le\n  \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`), and the two agree for every probability law\n  on the positive reals exactly when $w$ has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "name": "MathFin.expMomentIndex",
+  "module": "MathFin.Probability.Laws.ExpMomentIndices",
+  "line": 77,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:exp-moment-index",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/ExpMomentIndices.lean"},
+ {"uses": [],
   "title": "Convex risk measure",
   "text":
   "A functional on the integrable losses of $(\\Omega, P)$ that is monotone,\n  translation invariant, $\\rho(X + m) = \\rho(X) + m$, and convex. Every coherent risk measure is\n  one: `IsCoherentRiskMeasure` extends it.",
@@ -458,42 +470,6 @@
   "label": "def:convex-risk-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Coherent.lean"},
- {"uses": [],
-  "title": "Sharpe ratio",
-  "text":
-  "$(\\mu - r_f)/\\sigma$, the excess return per unit of volatility, of given\n  numbers $\\mu$, $r_f$, $\\sigma$.",
-  "name": "MathFin.sharpeRatio",
-  "module": "MathFin.Choice.Performance.Ratios",
-  "line": 79,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:sharpe-ratio",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
- {"uses": [],
-  "title": "Complete mixability",
-  "text":
-  "A law $\\mu$ is $n$-completely mixable when some coupling of $n$ copies of\n  $\\mu$ has an almost surely constant sum. Measure-preserving maps whose values add up to a\n  constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$\n  vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform\n  law on a centrally symmetric set is $2k$-completely mixable for every $k \\ge 1$.",
-  "name": "MathFin.CompletelyMixable",
-  "module": "MathFin.Risk.CompleteMixability",
-  "line": 79,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:complete-mixability",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
- {"uses": [],
-  "title": "Doob decomposition",
-  "text":
-  "Every adapted integrable process $f$ with values in a Banach space, over a\n  discrete filtration, is $f = M + A$ with $M$ a martingale and $A$ predictable ($A_{n+1}$ is\n  $\\mathcal{F}_n$-measurable) with $A_0 = 0$; the decomposition is unique up to almost-sure\n  equality. It is Mathlib's `martingalePart` and `predictablePart`, packaged as the textbook\n  existence-and-uniqueness statement.",
-  "name": "MathFin.doob_decomposition",
-  "module": "MathFin.Probability.Discrete.DoobDecomposition",
-  "line": 79,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:doob-decomposition",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/DoobDecomposition.lean"},
  {"uses": ["def:value-at-risk"],
   "title": "Expected shortfall",
   "text":
@@ -506,6 +482,18 @@
   "label": "def:expected-shortfall",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ValueAtRisk.lean"},
+ {"uses": [],
+  "title": "Doob decomposition",
+  "text":
+  "Every adapted integrable process $f$ with values in a Banach space, over a\n  discrete filtration, is $f = M + A$ with $M$ a martingale and $A$ predictable ($A_{n+1}$ is\n  $\\mathcal{F}_n$-measurable) with $A_0 = 0$; the decomposition is unique up to almost-sure\n  equality. It is Mathlib's `martingalePart` and `predictablePart`, packaged as the textbook\n  existence-and-uniqueness statement.",
+  "name": "MathFin.doob_decomposition",
+  "module": "MathFin.Probability.Discrete.DoobDecomposition",
+  "line": 79,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:doob-decomposition",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/DoobDecomposition.lean"},
  {"uses":
   ["def:expected-shortfall",
    "def:coherent-risk-measure",
@@ -525,6 +513,30 @@
   "label": "thm:expected-shortfall-coherent",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/LawInvariance.lean"},
+ {"uses": [],
+  "title": "Complete mixability",
+  "text":
+  "A law $\\mu$ is $n$-completely mixable when some coupling of $n$ copies of\n  $\\mu$ has an almost surely constant sum. Measure-preserving maps whose values add up to a\n  constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$\n  vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform\n  law on a centrally symmetric set is $2k$-completely mixable for every $k \\ge 1$.",
+  "name": "MathFin.CompletelyMixable",
+  "module": "MathFin.Risk.CompleteMixability",
+  "line": 79,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:complete-mixability",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
+ {"uses": [],
+  "title": "Sharpe ratio",
+  "text":
+  "$(\\mu - r_f)/\\sigma$, the excess return per unit of volatility, of given\n  numbers $\\mu$, $r_f$, $\\sigma$.",
+  "name": "MathFin.sharpeRatio",
+  "module": "MathFin.Choice.Performance.Ratios",
+  "line": 79,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:sharpe-ratio",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
  {"uses": [],
   "title": "Quantile function",
   "text":
@@ -849,6 +861,18 @@
   "label": "thm:capm-equilibrium",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/CAPMEquilibrium.lean"},
+ {"uses": [],
+  "title": "Compound Poisson moment generating function",
+  "text":
+  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
+  "name": "MathFin.compoundPoisson_mgf",
+  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
+  "line": 108,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:compound-poisson-mgf",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
  {"uses": ["thm:change-of-numeraire"],
   "title": "Forward measure",
   "text":
@@ -873,18 +897,6 @@
   "label": "thm:jump-diffusion-incompleteness",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionIncompleteness.lean"},
- {"uses": [],
-  "title": "Compound Poisson moment generating function",
-  "text":
-  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
-  "name": "MathFin.compoundPoisson_mgf",
-  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
-  "line": 108,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:compound-poisson-mgf",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
  {"uses": ["def:sharpe-ratio"],
   "title": "The Hansen–Jagannathan bound",
   "text":
@@ -1551,18 +1563,6 @@
   "label": "thm:quantile-transform",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/Quantile.lean"},
- {"uses": [],
-  "title": "Marginal utility is a state-price density",
-  "text":
-  "In the finite-state market with payoff matrix $A$ and prices $\\pi$, let the\n  portfolio $\\theta$ cost $w_0>0$, with payoff $W = A^\\top\\theta > 0$, probabilities $p>0$ and\n  marginal utility $u'(W_\\omega)>0$, and let it be stationary for $\\sum_\\omega p_\\omega\n  u(W_\\omega)$ on the budget set: $\\sum_\\omega p_\\omega u'(W_\\omega) W^d_\\omega = 0$ for every\n  portfolio $d$ of zero cost. Then there is $\\mu>0$ with $\\sum_\\omega p_\\omega u'(W_\\omega)\n  A_{k\\omega} = \\mu\\,\\pi_k$ for every asset $k$: the normalised marginal utility\n  $p_\\omega u'(W_\\omega)/\\mu$ is a state-price vector (the Euler equation). A local maximum on the\n  budget set is stationary, and on a finite probability space charging every state the state prices\n  give an equivalent martingale measure (`exists_isEMM_of_isLocalMaxOn`).",
-  "name": "MathFin.exists_pos_smul_eq_of_stationary",
-  "module": "MathFin.Choice.Utility.StatePriceDensity",
-  "line": 176,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:utility-state-price-density",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/StatePriceDensity.lean"},
  {"uses":
   ["def:market",
    "def:gbm",
@@ -1585,6 +1585,18 @@
   "label": "thm:bs-call",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
+ {"uses": [],
+  "title": "Marginal utility is a state-price density",
+  "text":
+  "In the finite-state market with payoff matrix $A$ and prices $\\pi$, let the\n  portfolio $\\theta$ cost $w_0>0$, with payoff $W = A^\\top\\theta > 0$, probabilities $p>0$ and\n  marginal utility $u'(W_\\omega)>0$, and let it be stationary for $\\sum_\\omega p_\\omega\n  u(W_\\omega)$ on the budget set: $\\sum_\\omega p_\\omega u'(W_\\omega) W^d_\\omega = 0$ for every\n  portfolio $d$ of zero cost. Then there is $\\mu>0$ with $\\sum_\\omega p_\\omega u'(W_\\omega)\n  A_{k\\omega} = \\mu\\,\\pi_k$ for every asset $k$: the normalised marginal utility\n  $p_\\omega u'(W_\\omega)/\\mu$ is a state-price vector (the Euler equation). A local maximum on the\n  budget set is stationary, and on a finite probability space charging every state the state prices\n  give an equivalent martingale measure (`exists_isEMM_of_isLocalMaxOn`).",
+  "name": "MathFin.exists_pos_smul_eq_of_stationary",
+  "module": "MathFin.Choice.Utility.StatePriceDensity",
+  "line": 176,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:utility-state-price-density",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/StatePriceDensity.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -1603,6 +1615,18 @@
   "label": "thm:market-sdf-capm",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
+ {"uses": ["def:market", "def:brownian-motion", "def:pricing-measure"],
+  "title": "The Vasicek bond market",
+  "text":
+  "For a pre-Brownian motion $B$, the market of the bank account\n  $N_t = \\exp\\int_0^t r$ of the Vasicek short rate as numéraire and the zero-coupon bond of\n  maturity $T$ as the one asset, under the natural filtration of $B$, is priced by the reference\n  measure at the horizon $T$: the deflated bond is $\\mathbb{E}[\\exp(-\\int_0^T r) \\mid\n  \\mathcal{F}_t]$ almost surely, a martingale; and the price of a unit payment at $T$ is\n  $A(T)e^{-B(T)r_0}$. The model is specified under the pricing measure (no physical measure), the\n  market uses $\\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness\n  of the pricing measure is not proved.",
+  "name": "MathFin.Rates.isPricingMeasure_vasicekMarket",
+  "module": "MathFin.Models.Rates.VasicekMarket",
+  "line": 178,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:vasicek-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/VasicekMarket.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:quantile",
@@ -1620,18 +1644,6 @@
   "label": "thm:euler-allocation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ComponentVaR.lean"},
- {"uses": ["def:market", "def:brownian-motion", "def:pricing-measure"],
-  "title": "The Vasicek bond market",
-  "text":
-  "For a pre-Brownian motion $B$, the market of the bank account\n  $N_t = \\exp\\int_0^t r$ of the Vasicek short rate as numéraire and the zero-coupon bond of\n  maturity $T$ as the one asset, under the natural filtration of $B$, is priced by the reference\n  measure at the horizon $T$: the deflated bond is $\\mathbb{E}[\\exp(-\\int_0^T r) \\mid\n  \\mathcal{F}_t]$ almost surely, a martingale; and the price of a unit payment at $T$ is\n  $A(T)e^{-B(T)r_0}$. The model is specified under the pricing measure (no physical measure), the\n  market uses $\\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness\n  of the pricing measure is not proved.",
-  "name": "MathFin.Rates.isPricingMeasure_vasicekMarket",
-  "module": "MathFin.Models.Rates.VasicekMarket",
-  "line": 178,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:vasicek-market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/VasicekMarket.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
   "title": "A stationary log portfolio is the numéraire portfolio, one period",
   "text":
@@ -1972,18 +1984,27 @@
   "label": "thm:markowitz-lagrangian",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Bracket of the Itô integral",
+ {"uses":
+  ["def:market",
+   "def:standard-normal-cdf",
+   "def:pricing-measure",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:one-date-market",
+   "def:contract-value",
+   "thm:implied-vol-large-strike"],
+  "title": "Piterbarg's formula fails for a scale with sharp rises",
   "text":
-  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
-  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
-  "module": "MathFin.Probability.Martingales.BracketCompensator",
-  "line": 267,
+  "There are a probability law $\\rho$ on the positive reals, with all moments\n  finite and unbounded support, and a scale $w$, positive on $(0,\\infty)$, strictly increasing and\n  with $w(K)/\\log K \\to \\infty$, such that $e^{p\\,w}$ is $\\rho$-integrable exactly for $p < 1$,\n  and at every rate $r$ and maturity $T > 0$ the one-date market in which $\\rho$ prices the asset\n  at $T$ has an implied volatility at large strikes, every such implied volatility $I$ has\n  $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{6T}$, and none satisfies Gulisashvili's\n  formula (55), $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\tilde p_w}$, whose right\n  side is $1/\\sqrt{2T}$. The witnesses are $w(u) = u\\,3^{\\lfloor u\\rfloor}$ and the law with mass\n  proportional to $e^{-w(n)}$ at $n = 1, 2, \\dots$, for which $\\tilde p_w = 1$ and $\\hat p_w = 3$.\n  In any market with the money-market numéraire the formula fails whenever the law of the asset\n  at $T$ has $\\tilde p_w < \\hat p_w$ (`Market.not_piterbargFormula_of_lt`), and for every scale\n  with sharp rises some law refutes it (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).\n  The scale of the counterexample violates Gulisashvili's regularity condition (57); the formula\n  for scales that satisfy it is not refuted, and that it then holds is not proved here.",
+  "name": "MathFin.exists_not_piterbargFormula",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 266,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:bracket-compensator",
+  "label": "thm:piterbarg-counterexample",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["thm:carr-madan"],
   "title": "Breeden–Litzenberger formula",
   "text":
@@ -1996,6 +2017,18 @@
   "label": "thm:breeden-litzenberger",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/Dupire.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Bracket of the Itô integral",
+  "text":
+  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
+  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
+  "module": "MathFin.Probability.Martingales.BracketCompensator",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bracket-compensator",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
  {"uses":
   ["def:quantile",
    "def:value-at-risk",
@@ -2125,6 +2158,18 @@
   "label": "thm:complete-mix-convex-order-minimum",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
+ {"uses": ["def:brownian-motion", "def:ito-integral-clm"],
+  "title": "Martingale representation theorem",
+  "text":
+  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
+  "name": "MathFin.martingale_representation",
+  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
+  "line": 319,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:martingale-representation",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -2142,30 +2187,6 @@
   "label": "thm:key-rate-market-price",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/DeterministicMarket.lean"},
- {"uses": ["def:brownian-motion", "def:ito-integral-clm"],
-  "title": "Martingale representation theorem",
-  "text":
-  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
-  "name": "MathFin.martingale_representation",
-  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
-  "line": 319,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:martingale-representation",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
- {"uses": ["def:portfolio-variance", "thm:markowitz-lagrangian"],
-  "title": "Tangent portfolio",
-  "text":
-  "For positive semidefinite $\\Sigma$, a fully invested portfolio with\n  $\\Sigma w = \\lambda(\\mu - r_f)$ is a tangent portfolio and has the least variance among the\n  fully invested portfolios with the same expected return.",
-  "name": "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
-  "module": "MathFin.Choice.Portfolio.MarkowitzLagrangian",
-  "line": 323,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:tangent-portfolio-efficient",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Lévy's characterization of Brownian motion",
   "text":
@@ -2197,6 +2218,18 @@
   "label": "thm:market-completeness",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/MarketCompleteness.lean"},
+ {"uses": ["def:portfolio-variance", "thm:markowitz-lagrangian"],
+  "title": "Tangent portfolio",
+  "text":
+  "For positive semidefinite $\\Sigma$, a fully invested portfolio with\n  $\\Sigma w = \\lambda(\\mu - r_f)$ is a tangent portfolio and has the least variance among the\n  fully invested portfolios with the same expected return.",
+  "name": "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
+  "module": "MathFin.Choice.Portfolio.MarkowitzLagrangian",
+  "line": 323,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:tangent-portfolio-efficient",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -2252,6 +2285,19 @@
   "label": "thm:jump-diffusion-mixing",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionMixing.lean"},
+ {"uses": ["def:standard-normal-cdf"],
+  "title":
+  "Implied volatility at large strikes when the call decays faster than every power",
+  "text":
+  "Let $w(K)/\\log K \\to \\infty$ and let $I(K) > 0$ be a Black--Scholes implied\n  volatility of the price $C(K)$ at all large strikes. If, for some $0 < \\ell < \\infty$, $C(K) =\n  O(e^{-p\\,w(K)})$ for every $0 < p < \\ell$, and for every $p > \\ell$ there is $a > 0$ with $C(K)\n  \\ge a\\,e^{-p\\,w(K)}$ at arbitrarily large $K$, then $\\limsup_{K\\to\\infty}\n  I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\ell}$. This is the Black--Scholes half of Gulisashvili's\n  theorem for asset prices with all moments finite: the decay rate $\\ell$ of the call price is a\n  hypothesis here, and the cases $\\ell = 0$ and $\\ell = \\infty$ are not stated.",
+  "name": "MathFin.limsup_impliedVol_eq",
+  "module": "MathFin.Models.ModelFree.ImpliedVolLargeStrike",
+  "line": 345,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:implied-vol-large-strike",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/ImpliedVolLargeStrike.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",

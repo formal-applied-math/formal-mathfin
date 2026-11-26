@@ -68,6 +68,7 @@ graph TD
   convexRiskMeasure["Convex risk measure"]:::proved
   copula["Copula"]:::proved
   emm["Equivalent martingale measure"]:::proved
+  expMomentIndex["The exponential-moment index of a law in a scale"]:::proved
   expectedUtility["Expected utility"]:::proved
   fxForward["The cost-of-carry forward"]:::proved
   gbm["Geometric Brownian motion"]:::proved
@@ -138,6 +139,7 @@ graph TD
   girsanovBrownianCharacterisation["Girsanov's theorem"]:::proved
   hansenJagannathanBound["The Hansen–Jagannathan bound"]:::proved
   hestonPde["The explicit Heston transform solves the pricing equation"]:::proved
+  impliedVolLargeStrike["Implied volatility at large strikes when the call decays faster than every power"]:::proved
   intensityDefaultModel["Intensity model of default"]:::proved
   jumpDiffusionIncompleteness["Incompleteness of jump-diffusion markets"]:::proved
   jumpDiffusionMixing["Merton's jump-diffusion formula"]:::proved
@@ -229,6 +231,7 @@ graph TD
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   marketHansenJagannathan["The Hansen–Jagannathan bound for a market with a pricing measure"]:::proved
   marketSdfCapm["The security market line for a market with a pricing measure"]:::proved
+  piterbargCounterexample["Piterbarg's formula fails for a scale with sharp rises"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   rockafellarUryasev["Rockafellar–Uryasev formula"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
@@ -472,6 +475,7 @@ graph TD
   brownianMotion --> girsanovBrownianCharacterisation
   sharpeRatio --> hansenJagannathanBound
   hestonTransform --> hestonPde
+  standardNormalCdf --> impliedVolLargeStrike
   hazardSurvival --> intensityDefaultModel
   compoundPoissonMgf --> jumpDiffusionIncompleteness
   standardNormalCdf --> jumpDiffusionMixing
@@ -796,6 +800,15 @@ graph TD
   pricingFunctional --> marketSdfCapm
   pricingMeasure --> marketSdfCapm
   sdfCapmHansenJagannathan --> marketSdfCapm
+  contract --> piterbargCounterexample
+  contractValue --> piterbargCounterexample
+  expMomentIndex --> piterbargCounterexample
+  market --> piterbargCounterexample
+  pricingFunctional --> piterbargCounterexample
+  pricingMeasure --> piterbargCounterexample
+  standardNormalCdf --> piterbargCounterexample
+  impliedVolLargeStrike --> piterbargCounterexample
+  oneDateMarket --> piterbargCounterexample
   expectedShortfall --> quantileElicitability
   quantile --> quantileElicitability
   valueAtRisk --> quantileElicitability
@@ -1110,6 +1123,7 @@ graph TD
 | `def:convex-risk-measure` Convex risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aconvex-risk-measure%22%20in%3Abody) |
 | `def:copula` Copula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acopula%22%20in%3Abody) |
 | `def:emm` Equivalent martingale measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aemm%22%20in%3Abody) |
+| `def:exp-moment-index` The exponential-moment index of a law in a scale | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexp-moment-index%22%20in%3Abody) |
 | `def:expected-utility` Expected utility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexpected-utility%22%20in%3Abody) |
 | `def:fx-forward` The cost-of-carry forward | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Afx-forward%22%20in%3Abody) |
 | `def:gbm` Geometric Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Agbm%22%20in%3Abody) |
@@ -1180,6 +1194,7 @@ graph TD
 | `thm:girsanov-brownian-characterisation` Girsanov's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agirsanov-brownian-characterisation%22%20in%3Abody) |
 | `thm:hansen-jagannathan-bound` The Hansen–Jagannathan bound | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahansen-jagannathan-bound%22%20in%3Abody) |
 | `thm:heston-pde` The explicit Heston transform solves the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-pde%22%20in%3Abody) |
+| `thm:implied-vol-large-strike` Implied volatility at large strikes when the call decays faster than every power | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-large-strike%22%20in%3Abody) |
 | `thm:intensity-default-model` Intensity model of default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aintensity-default-model%22%20in%3Abody) |
 | `thm:jump-diffusion-incompleteness` Incompleteness of jump-diffusion markets | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-incompleteness%22%20in%3Abody) |
 | `thm:jump-diffusion-mixing` Merton's jump-diffusion formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-mixing%22%20in%3Abody) |
@@ -1271,6 +1286,7 @@ graph TD
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:market-hansen-jagannathan` The Hansen–Jagannathan bound for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-hansen-jagannathan%22%20in%3Abody) |
 | `thm:market-sdf-capm` The security market line for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-sdf-capm%22%20in%3Abody) |
+| `thm:piterbarg-counterexample` Piterbarg's formula fails for a scale with sharp rises | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:rockafellar-uryasev` Rockafellar–Uryasev formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arockafellar-uryasev%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |

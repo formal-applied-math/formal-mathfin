@@ -253,7 +253,9 @@ modules = [
   "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
   "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
   "MathFin.Markets.FxSmileQuotes", "MathFin.Models.BlackScholes.ImpliedVolatility",
-  "MathFin.Models.BlackScholes.BisectionIV",
+  "MathFin.Models.BlackScholes.BisectionIV", "MathFin.Models.BlackScholes.LargeStrikeBounds",
+  "MathFin.Models.ModelFree.ImpliedVolLargeStrike", "MathFin.Models.ModelFree.MarketImpliedVol",
+  "MathFin.Models.ModelFree.PiterbargConjecture",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
