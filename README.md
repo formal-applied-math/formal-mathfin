@@ -17,8 +17,8 @@ machine has checked, to build on them in other Lean projects, and to see what is
 stated and open, and where a new result would fit. It is written for mathematicians and for AI
 agents alike.
 
-The [corpus](docs/glossary.md#corpus) records 924 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 877 are proved in
+The [corpus](docs/glossary.md#corpus) records 932 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 885 are proved in
 full, 18 restate a lemma from Mathlib or BrownianMotion, and 29 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after.
 Each entry records its status and what it leaves out. The library contains no `sorry`, and a
@@ -313,8 +313,9 @@ Raphael Coelho maintains the library, with contributions from:
   boundary.
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
-- [Tasqo](https://github.com/Tasqo): implied volatility at large strikes, existence of implied
-  volatility for every arbitrage-free price, and the counterexample to Piterbarg's conjecture.
+- [Tasqo](https://github.com/Tasqo): implied volatility at large strikes, existence and
+  uniqueness of the implied volatility of a market's calls, and a counterexample to Piterbarg's
+  formula for scales with sharp rises.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.

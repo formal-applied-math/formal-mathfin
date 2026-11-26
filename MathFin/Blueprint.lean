@@ -58,6 +58,7 @@ import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
 import MathFin.Probability.Laws.Quantile
+import MathFin.Models.ModelFree.PiterbargConjecture
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -543,6 +544,18 @@ attribute [blueprint "thm:quantile-transform"
   pushes the uniform law on $(0,1)$ to $\mu$. Conversely, if $X$ has law $\mu$ with continuous
   distribution function $F$, then $F(X)$ is uniform on $(0,1)$ (`hasLaw_cdf`). -/)]
   MathFin.hasLaw_quantile
+
+attribute [blueprint "def:exp-moment-index"
+  (title := "The exponential-moment index of a law in a scale")
+  (statement := /-- For a law $\rho$ on the reals and a scale $w$, $\tilde p_w = \sup\{p \ge 0 :
+  e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$, the right end of the set of
+  integrable exponents of $w$. Its companion is the tail index $\hat p_w = \sup\{p \ge 0 :
+  \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`). For a scale that
+  is nondecreasing and nonnegative on $(0,\infty)$ with $w(x)/\log x \to \infty$, $\tilde p_w \le
+  \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`), and the two agree for every probability law
+  on the positive reals exactly when $w$ has no sharp rises, Gulisashvili's condition
+  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  MathFin.expMomentIndex
 
 -- ===== probability/dependence: Dependence =====
 
@@ -1589,6 +1602,35 @@ attribute [blueprint "thm:svi-market-realisation"
   numéraire, a nonnegative asset of forward one and a pricing measure: the formula makes the smile
   a normalised call price function, and Roper's converse realises it. -/)]
   MathFin.SVI.exists_market_of_butterflyFreeFormula
+
+attribute [blueprint "thm:implied-vol-large-strike"
+  (title := "Implied volatility at large strikes when the call decays faster than every power")
+  (statement := /-- Let $w(K)/\log K \to \infty$ and let $I(K) > 0$ be a Black--Scholes implied
+  volatility of the price $C(K)$ at all large strikes. If, for some $0 < \ell < \infty$, $C(K) =
+  O(e^{-p\,w(K)})$ for every $0 < p < \ell$, and for every $p > \ell$ there is $a > 0$ with $C(K)
+  \ge a\,e^{-p\,w(K)}$ at arbitrarily large $K$, then $\limsup_{K\to\infty}
+  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\ell}$. This is the Black--Scholes half of Gulisashvili's
+  theorem for asset prices with all moments finite: the decay rate $\ell$ of the call price is a
+  hypothesis here, and the cases $\ell = 0$ and $\ell = \infty$ are not stated. -/)]
+  MathFin.limsup_impliedVol_eq
+
+attribute [blueprint "thm:piterbarg-counterexample"
+  (title := "Piterbarg's formula fails for a scale with sharp rises")
+  (statement := /-- There are a probability law $\rho$ on the positive reals, with all moments
+  finite and unbounded support, and a scale $w$, positive on $(0,\infty)$, strictly increasing and
+  with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable exactly for $p < 1$,
+  and at every rate $r$ and maturity $T > 0$ the one-date market in which $\rho$ prices the asset
+  at $T$ has an implied volatility at large strikes, every such implied volatility $I$ has
+  $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none satisfies Gulisashvili's
+  formula (55), $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right
+  side is $1/\sqrt{2T}$. The witnesses are $w(u) = u\,3^{\lfloor u\rfloor}$ and the law with mass
+  proportional to $e^{-w(n)}$ at $n = 1, 2, \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$.
+  In any market with the money-market numéraire the formula fails whenever the law of the asset
+  at $T$ has $\tilde p_w < \hat p_w$ (`Market.not_piterbargFormula_of_lt`), and for every scale
+  with sharp rises some law refutes it (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).
+  The scale of the counterexample violates Gulisashvili's regularity condition (57); the formula
+  for scales that satisfy it is not refuted, and that it then holds is not proved here. -/)]
+  MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====
 

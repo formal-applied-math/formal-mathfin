@@ -1023,4 +1023,5 @@ public import MathFin.Probability.Laws.TriplingScale
 public import MathFin.Probability.Laws.SharpRises
 public import MathFin.Models.BlackScholes.LargeStrikeBounds
 public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.MarketImpliedVol
 public import MathFin.Models.ModelFree.PiterbargConjecture

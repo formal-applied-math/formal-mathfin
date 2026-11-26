@@ -85,6 +85,7 @@ label = "thm:implied-vol-existence"
 title = "Implied volatility for every arbitrage-free price"
 statement = "For every call price in the open interval allowed by no arbitrage, there is exactly one Black–Scholes volatility that reproduces it, and bisection and a safeguarded Newton iteration converge to it."
 uses = ["thm:bs-call", "thm:bs-delta"]
+core = ["mf-implied-vol-exists-unique"]
 area = "valuation/smile"
 family = "diffusions"
 

@@ -1,5 +1,5 @@
 {
-  "description": "Black–Scholes and its family: the European call and put, digitals, Bachelier, Black-76, dividends and Garman–Kohlhagen, the Greeks, the pricing PDE, static price bounds, implied volatility, convexity in spot and strike, Breeden–Litzenberger and Carr–Madan spanning, calendar arbitrage of total variance. `chapter` is the section number the entry had in the original single-file corpus, not a chapter of one book; each entry's `reference` names its source.",
+  "description": "Black–Scholes and its family: the European call and put, digitals, Bachelier, Black-76, dividends and Garman–Kohlhagen, the Greeks, the pricing PDE, static price bounds, implied volatility, convexity in spot and strike, Breeden–Litzenberger and Carr–Madan spanning, calendar arbitrage of total variance, the large-strike asymptotics of implied volatility when all moments are finite and Piterbarg's conjecture. `chapter` is the section number the entry had in the original single-file corpus, not a chapter of one book; each entry's `reference` names its source.",
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
@@ -356,7 +356,7 @@
     {
       "id": "mf-implied-vol-exists-above-reference",
       "name": "Implied Volatility Exists Above a Reference Volatility",
-      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. A volatility σ₀ with bsV(σ₀) < C is a hypothesis: existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S) would also need the σ → 0 limit, which is not proved.",
+      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. Here a volatility σ₀ with bsV(σ₀) < C is a hypothesis; existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S), which uses the σ → 0⁺ limit, is the entry mf-implied-vol-exists-unique.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\n/-- **Implied volatility above a reference volatility.** A price strictly between the\nBlack–Scholes price at `σ₀ > 0` and the spot has an implied volatility above `σ₀`, and it is the\nonly positive one. -/\ntheorem implied_vol_exists_above_reference_thm {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)\n    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : MathFin.bsV K r σ₀ S T < C) (hhi : C < S) :\n    ∃ σ, σ₀ < σ ∧ MathFin.bsV K r σ S T = C ∧\n      ∀ σ' > 0, MathFin.bsV K r σ' S T = C → σ' = σ :=\n  MathFin.exists_impliedVol_gt_of_bsV_lt hK hT hS hσ₀ hlo hhi\n"
@@ -374,7 +374,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0 limit, which would remove the hypothesis on σ₀, is not proved. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0⁺ limit, which removes the hypothesis on σ₀, is tendsto_bsV_sigma_nhdsGT_zero in the same module (entry mf-implied-vol-exists-unique). Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
       }
     },
     {
@@ -2908,6 +2908,195 @@
             "key": "Roper2010"
           }
         ]
+      }
+    },
+    {
+      "id": "mf-implied-vol-exists-unique",
+      "name": "Implied Volatility Exists and Is Unique for Every Arbitrage-Free Call Price",
+      "description": "(i) For K, S, T > 0 and any rate r, every call price C strictly between the intrinsic value of the forward and the spot, (S − Ke^{−rT})⁺ < C < S, is the Black–Scholes price bsV K r σ S T at exactly one volatility σ > 0. (ii) The market reading: in a market with one asset and the money-market numéraire e^{rt}, let Q be a pricing measure up to T > 0 under which the asset at T is positive almost surely. At every strike K > 0 that the asset at T falls below and rises above with positive Q-probability, exactly one volatility σ > 0 makes the Black–Scholes price, with the Q-price of the asset delivered at T as spot, equal to the Q-price of the call struck at K and paid at T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.MarketImpliedVol\n\nopen MathFin MeasureTheory MathFin.Contracts\nopen scoped NNReal\n\n/-- **Implied volatility for every arbitrage-free price.** A call price strictly between the\nintrinsic value of the forward `(S − Ke^{−rT})⁺` and the spot is the Black–Scholes price at\nexactly one positive volatility. -/\ntheorem implied_vol_exists_unique_thm {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)\n    (hlo : max (S - K * Real.exp (-(r * T))) 0 < C) (hhi : C < S) :\n    ∃! σ, 0 < σ ∧ bsV K r σ S T = C :=\n  MathFin.existsUnique_impliedVol hK hT hS hlo hhi\n\n/-- **The implied volatility of a market's call.** Under the money-market numéraire and a pricing\nmeasure for which the asset at `T` is positive, the call struck at a level the asset falls below\nand rises above with positive probability has exactly one implied volatility. -/\ntheorem market_call_implied_vol_exists_unique_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hpos : ∀ᵐ ω ∂Q, 0 < M.asset () T ω)\n    (hT : 0 < T) {K : ℝ} (hK : 0 < K) (hlo : Q {ω | M.asset () T ω < K} ≠ 0)\n    (hhi : Q {ω | K < M.asset () T ω} ≠ 0) :\n    ∃! σ, 0 < σ ∧\n      bsV K r σ (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T) :=\n  MathFin.Market.IsPricingMeasure.existsUnique_impliedVol hQ hN hpos hT hK hlo hhi\n"
+      },
+      "metadata": {
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface; Gulisashvili (2010), arXiv:1007.5353, Section 2 (the implied volatility of a call price function)",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          },
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements. (i) As σ → 0⁺, d₁ and d₂ both tend to +∞, to 0 or to −∞ according to the sign of log(S/K) + rT, so the call price tends to (S − Ke^{−rT})⁺ (tendsto_bsV_sigma_nhdsGT_zero); a price above that limit is above the Black–Scholes price at some small σ₀, and exists_impliedVol_gt_of_bsV_lt (the limit σ → ∞, the intermediate value theorem and strict monotonicity in σ) gives the unique positive solution. (ii) Under the money-market numéraire the asset delivered at T and the call are worth the discounted Q-integrals of their payoffs (price_pay_obs_of_numeraire_exp, price_europeanCall_of_numeraire_exp). The call is worth less than the asset because the difference of the payoffs is min(S_T, K) > 0 almost surely (price_europeanCall_lt_price_pay_obs), more than 0 because the asset exceeds K with positive probability, and more than the forward contract struck at K by put–call parity, because the put pays with positive probability. The positivity of the asset is assumed Q-almost surely at T only. Not covered: strikes outside the range of the asset, where no implied volatility exists; convergence of bisection or Newton iterations. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean and MathFin/Models/ModelFree/MarketImpliedVol.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-large-strike-limsup",
+      "name": "Large-Strike Limsup of Implied Volatility for a Call Price Decaying Like exp(−ℓ·w)",
+      "description": "Let w be a scale with w(K)/log K → ∞. (i) Let C be a function of the strike and let I(K) > 0 satisfy bsV K r (I K) S T = C K for all large K (S, T > 0, any rate r). If for some ℓ > 0 the price is O(exp(−p·w(K))) for every 0 < p < ℓ, and for every p > ℓ it is frequently at least a positive multiple of exp(−p·w(K)), then limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2Tℓ). (ii) The market reading: the same conclusion for the calls of maturity T > 0 that a measure Q prices in a market with one asset, with the Q-price of the asset delivered at T, assumed positive, as spot. This is the Black–Scholes half of Gulisashvili's Theorem 4.2, with the decay rate ℓ of the call price (his l_w, here finite and positive) as a hypothesis; nothing is assumed of w beyond the growth condition.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.MarketImpliedVol\n\nopen MathFin MeasureTheory Filter MathFin.Contracts\nopen scoped NNReal\n\n/-- If the call price decays like `exp (−ℓ · w K)` for a scale with `w K / log K → ∞`, then\n`limsup I K · √(w K) / log K = 1 / √(2 T ℓ)`. -/\ntheorem implied_vol_large_strike_limsup_thm {S T r ℓ : ℝ} {w C I : ℝ → ℝ}\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T) (hS : 0 < S) (hℓ : 0 < ℓ)\n    (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsV K r (I K) S T = C K)\n    (hle : ∀ p, 0 < p → p < ℓ → ∃ A, ∀ᶠ K in atTop, C K ≤ A * Real.exp (-p * w K))\n    (hge : ∀ p > ℓ, ∃ a > 0, ∃ᶠ K in atTop, a * Real.exp (-p * w K) ≤ C K) :\n    limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * ℓ) :=\n  MathFin.limsup_impliedVol_eq hw hT hS hℓ hI hle hge\n\n/-- The same for the calls of a market: the decay rate of the call prices fixes the growth of\ntheir implied volatility at large strikes. -/\ntheorem market_implied_vol_large_strike_limsup_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r ℓ : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) (hℓ : 0 < ℓ)\n    (hI : M.IsLargeStrikeImpliedVol Q r T I)\n    (hle : ∀ p, 0 < p → p < ℓ →\n      ∃ A, ∀ᶠ K in atTop, M.price Q (europeanCall K T) ≤ A * Real.exp (-p * w K))\n    (hge : ∀ p > ℓ, ∃ a > 0,\n      ∃ᶠ K in atTop, a * Real.exp (-p * w K) ≤ M.price Q (europeanCall K T)) :\n    limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * ℓ) :=\n  MathFin.Market.limsup_impliedVol_eq hw hT hS hℓ hI hle hge\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353, Theorem 4.2; Lee (2004), The moment formula for implied volatility at extreme strikes",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Theorem 4.2"
+          },
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements above. Along the curve σ = c·log K/√w(K), d₁ and d₂ are −√w(K)/(c√T) to leading order (tendsto_bsd_curve_div_sqrt), so by the two large-strike bounds of MathFin/Models/BlackScholes/LargeStrikeBounds.lean the Black–Scholes price is eventually below exp(−p·w) for p < 1/(2c²T) and above it for p > 1/(2c²T) (eventually_bsV_curve_le_exp, eventually_exp_le_bsV_curve); strict monotonicity in the volatility turns each comparison of prices into a comparison of I with the curve (eventually_impliedVol_le, frequently_le_impliedVol). In (ii), IsLargeStrikeImpliedVol says that I(K) > 0 solves the Black–Scholes equation for the market's call price at all large K, and the theorem is (i) at those prices. Not proved here: that the decay rate ℓ equals Gulisashvili's index p̂_w for the call prices of a law (the upper half, C = O(exp(−p·w)) for p < p̂_w, is integral_call_le_mul_exp; the lower half is not formalized), and the boundary cases ℓ = 0 and ℓ = ∞. Lives in MathFin/Models/ModelFree/ImpliedVolLargeStrike.lean and MarketImpliedVol.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-exp-moment-indices-agree-iff-no-sharp-rises",
+      "name": "The Two Exponential-Moment Indices Agree for Every Law iff the Scale Has No Sharp Rises",
+      "description": "For a law ρ on ℝ and a scale w, let p̃_w = sup{p ≥ 0 : exp(p·w) is ρ-integrable} (expMomentIndex) and p̂_w = sup{p ≥ 0 : ∫(∫_0^x exp(p·w(y))dy)dρ(x) < ∞} (tailExpMomentIndex), both in [0, ∞]. Let w be nondecreasing and nonnegative on (0, ∞) with w(x)/log x → ∞. Then p̂_w = p̃_w for every probability law ρ on the positive reals if and only if w satisfies Gulisashvili's condition (57): for every ε > 0, eventually exp((1 − ε)·w(x)) ≤ ∫_0^x exp(w(u))du. The 'if' direction is Gulisashvili's Lemma 4.3 together with p̃_w ≤ p̂_w (his Lemma 4.1); the 'only if' direction puts atoms of mass proportional to exp(−w(x_n)) at points x_n where the condition fails, which gives p̃_w = 1 < 1 + ε ≤ p̂_w.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.SharpRises\n\nopen MathFin MeasureTheory Filter Set\n\n/-- For a scale `w` that is nondecreasing and nonnegative on `(0, ∞)` and dominates the\nlogarithm, the two exponential-moment indices agree for every probability law on the positive\nreals exactly when `w` has no sharp rises (Gulisashvili's condition (57)). -/\ntheorem exp_moment_indices_agree_iff_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) :\n    (∀ ρ : Measure ℝ, IsProbabilityMeasure ρ → (∀ᵐ x ∂ρ, 0 < x) →\n      tailExpMomentIndex ρ w = expMomentIndex ρ w) ↔ HasNoSharpRises w :=\n  forall_tailExpMomentIndex_eq_expMomentIndex_iff hmono hpos hw\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353v1, Section 4: definitions (50)–(51), Lemma 4.1, condition (57) and Lemma 4.3 (sufficiency); the necessity direction is not in that preprint",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (57), Lemma 4.1, Lemma 4.3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. p̃_w ≤ p̂_w (expMomentIndex_le_tailExpMomentIndex): ∫_0^x exp(q·w) ≤ x·exp(q·w(x)) and x ≤ exp((p − q)·w(x)) for large x. Sufficiency (tailExpMomentIndex_le_expMomentIndex): under (57), ∫_0^x exp(p·w) is eventually at least exp(q·w(x)) for every q < p, for p ≤ 1 because exp((p − 1)·w) is nonincreasing and for p > 1 by Hölder's inequality on (0, x) (HasNoSharpRises.eventually_exp_le_lintegral). Necessity (exists_atoms_tailExpMomentIndex_ge): if (57) fails with some ε, atoms at points x_n with ∫_0^{x_n} exp(w) < exp((1 − ε)·w(x_n)) give expMomentIndex = 1 (expMomentIndex_expAtomLaw) and tail index at least 1 + ε. The index p̃_w is defined through Mathlib's integrableExpSet; the paper's w is called increasing and is here only assumed nondecreasing. Lives in MathFin/Probability/Laws/SharpRises.lean and ExpMomentIndices.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-tripling-scale-exp-moment-indices",
+      "name": "A Law Whose Exponential-Moment Index Is 1 and Whose Tail Index Is 3",
+      "description": "For the scale w(u) = u·3^⌊u⌋ (positive on (0, ∞), strictly increasing, w(x)/log x → ∞, tripling at every integer) and the probability law with mass proportional to exp(−w(n)) at n = 1, 2, 3, …: exp(p·w) is integrable exactly for p < 1, so p̃_w = expMomentIndex = 1, while ∫(∫_0^x exp(p·w(y))dy)dρ(x) is finite for p < 3 and infinite for p > 3, so p̂_w = tailExpMomentIndex = 3. The law has all moments and unbounded support.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.TriplingScale\n\nopen MathFin\n\n/-- For the tripling scale `u ↦ u · 3 ^ ⌊u⌋` and the law with mass proportional to\n`exp (−scale n)` at `n = 1, 2, 3, …`, the exponential-moment index is `1` and the tail\nexponential-moment index is `3`. -/\ntheorem tripling_scale_exp_moment_indices_thm :\n    expMomentIndex TriplingScale.law TriplingScale.scale = 1 ∧\n      tailExpMomentIndex TriplingScale.law TriplingScale.scale = 3 :=\n  ⟨TriplingScale.expMomentIndex_law, TriplingScale.tailExpMomentIndex_law⟩\n"
+      },
+      "metadata": {
+        "reference": "Counterexample to the equality of the constants p̃_w and p̂_w of Gulisashvili (2010), arXiv:1007.5353, Section 4, for a scale violating his condition (57)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (50)–(51)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Index 1: the mass exp(−w(n)) at n cancels exp(w(n)), so the series ∑ exp((p − 1)·w(n)) converges exactly for p < 1 (integrable_exp_expAtomLaw_iff). Tail index ≥ 3: below the atom n + 1 the scale is at most (n + 1)·3^n = w(n + 1)/3 (scale_le_of_lt), so the n-th term of the tail series is at most (n + 1)·exp(−(3 − p)(n + 1)) (lintegral_tail_law_lt_top). Tail index ≤ 3: a finite tail integral at p > 3 would bound the call price ∫(x − K)⁺dρ by A·exp(−p·w(K)) (integral_call_le_mul_exp), but at the strike n the call is at least the mass of the atom n + 1, which eventually exceeds any multiple of exp(−p'·w(n)) for 3 < p' < p (frequently_mul_exp_le_integral_call_law). Lives in MathFin/Probability/Laws/TriplingScale.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-formula-fails-of-index-gap",
+      "name": "Piterbarg's Formula Fails Whenever the Exponential-Moment Index Is Below the Tail Index",
+      "description": "In a market with one asset and the money-market numéraire e^{rt}, let Q be a measure, let ρ be the Q-law of the asset at T > 0, and suppose the asset delivered at T has a positive Q-price. Let I(K) > 0 be a Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes K, and let the scale w be nondecreasing on (0, ∞) with w(K)/log K → ∞. If p̃_w < p̂_w (expMomentIndex ρ w < tailExpMomentIndex ρ w), then Piterbarg's formula limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̃_w), read in [0, ∞] with 1/√0 = ∞, is false: the limsup is strictly smaller than the right side.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- If the exponential-moment index of the law of the asset at `T` is strictly below its tail\nindex, no implied volatility of the market's calls satisfies Piterbarg's formula. -/\ntheorem piterbarg_formula_fails_of_index_gap_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hmono : MonotoneOn w (Ioi 0))\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I)\n    (hlt : expMomentIndex (Q.map (M.asset () T)) w\n      < tailExpMomentIndex (Q.map (M.asset () T)) w) :\n    ¬M.PiterbargFormula Q w T I :=\n  MathFin.Market.not_piterbargFormula_of_lt hN hmono hw hT hS hI hlt\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353, Section 4: formula (55) and the remark after Theorem 4.2 that (55) is equivalent to p̂_w ≤ p̃_w; Piterbarg (2004), Implied volatility smile asymptotics when all moments are finite (working paper)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55), Theorem 4.2"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of one direction of the equivalence stated after Gulisashvili's Theorem 4.2: (55) implies p̂_w ≤ p̃_w. Under the money-market numéraire the call is worth e^{−rT}∫(x − K)⁺dρ (price_europeanCall_of_numeraire_exp). A finite tail integral at some q > p̃_w bounds these prices by A·exp(−q·w(K)) (integral_call_le_mul_exp), so I(K)·√w(K)/log K is eventually at most 1/√(2Tp) for every p < q (eventually_impliedVol_le); taking p̃_w < p < q puts the limsup strictly below 1/√(2T·p̃_w). PiterbargFormula is the identity in ℝ≥0∞, with expMomentIndex defined through Mathlib's integrableExpSet. Q need not be a pricing measure for this statement; the hypothesis used is the positive price of the asset. Not proved: the converse, that the formula holds when the two indices agree (Gulisashvili's Theorem 4.2 in full). Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-counterexample-limsup",
+      "name": "Counterexample to Piterbarg's Formula: the Limsup Is 1/√(6T), Not 1/√(2T)",
+      "description": "Let w(u) = u·3^⌊u⌋ and let ρ be the law with mass proportional to exp(−w(n)) at n = 1, 2, 3, …. In every market with one asset and the money-market numéraire e^{rt} whose asset at T > 0 has law ρ under a measure Q, every function I that is a positive Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes has limsup_{K→∞} I(K)·√w(K)/log K = 1/√(6T). Since p̃_w = 1 for this law, Piterbarg's formula (55) would give 1/√(2T).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter MathFin.Contracts\nopen scoped NNReal\n\n/-- In a market whose asset at `T` has the law on the jumps of the tripling scale, the normalised\nimplied volatility has `limsup` equal to `1 / √(6T)`. -/\ntheorem piterbarg_counterexample_limsup_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t))\n    (hlaw : Q.map (M.asset () T) = TriplingScale.law) (hT : 0 < T) {I : ℝ → ℝ}\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    limsup (fun K ↦ I K * √(TriplingScale.scale K) / Real.log K) atTop = 1 / √(6 * T) :=\n  MathFin.TriplingScale.limsup_impliedVol hN hlaw hT hI\n"
+      },
+      "metadata": {
+        "reference": "Counterexample to formula (55) of Gulisashvili (2010), arXiv:1007.5353 (Piterbarg's conjecture in his formulation), for a scale violating his condition (57)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55)"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The call prices of the law are O(exp(−p·w(K))) for every p < 3 (integral_call_law_le) and, at the integer strikes, at least a positive multiple of exp(−p·w(K)) for every p > 3 (frequently_mul_exp_le_integral_call_law), so Market.limsup_impliedVol_eq applies with decay rate 3. The limsup is a real limsup of a function that is eventually bounded. That such a market and such an I exist is part of the entry mf-piterbarg-conjecture-false, not of this one; the disclosures of that entry (a one-date market, atoms at the jump points of the scale, literature status) apply here too. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean and MathFin/Probability/Laws/TriplingScale.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-conjecture-false",
+      "name": "Piterbarg's Conjecture Fails in the Generality of Gulisashvili's Formula (55)",
+      "description": "There are a probability law ρ on the positive reals, with all moments finite and unbounded support, and a scale w that is positive on (0, ∞), strictly increasing and has w(K)/log K → ∞, such that exp(p·w) is ρ-integrable exactly for p < 1 (so p̃_w = 1), and for every rate r and maturity T > 0 there is a market with one asset, the money-market numéraire e^{rt} and ρ as a pricing measure up to T, whose asset at T is the coordinate of the line, in which: the calls of maturity T have a positive Black–Scholes implied volatility at all large strikes; every function I that is such an implied volatility has limsup_{K→∞} I(K)·√w(K)/log K = 1/√(6T); and none satisfies Piterbarg's formula limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̃_w) (formula (55) of Gulisashvili, arXiv:1007.5353, read in [0, ∞]), whose right side is 1/√(2T). The witnesses are w(u) = u·3^⌊u⌋ and the law with mass proportional to exp(−w(n)) at n = 1, 2, 3, …. The scale jumps at the integers, so it violates the regularity condition (57) under which Gulisashvili proves the two indices equal: what is refuted is (55) for every positive increasing w with w(K)/log K → ∞, the generality in which it is stated there, not the formula for regular scales. The market is a one-date market, with the asset quoted at its discounted mean before T, so the statement concerns the calls of maturity T only; formula numbers are those of arXiv:1007.5353v1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- There are a probability law on the positive reals with all moments and unbounded support, and\na positive strictly increasing scale `w` with `w K / log K → ∞` and `exp (p · w)` integrable\nexactly for `p < 1`, such that at every rate and maturity the market of that law has an implied\nvolatility at large strikes, with `limsup` equal to `1 / √(6T)`, and no implied volatility\nsatisfies Piterbarg's formula. -/\ntheorem piterbarg_conjecture_false_thm :\n    ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ (∀ᵐ x ∂ρ, 0 < x) ∧\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧\n      (∀ u, 0 < u → 0 < w u) ∧ StrictMono w ∧\n      Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧\n      (∀ p : ℝ, Integrable (fun x ↦ Real.exp (p * w x)) ρ ↔ p < 1) ∧\n      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ M : Market Unit ℝ,\n        (∀ t ω, M.numeraire t ω = Real.exp (r * t)) ∧ M.IsPricingMeasure T ρ ∧\n        (∀ ω, M.asset () T ω = ω) ∧ (∃ I, M.IsLargeStrikeImpliedVol ρ r T I) ∧\n        ∀ I, M.IsLargeStrikeImpliedVol ρ r T I →\n          limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(6 * T) ∧\n            ¬M.PiterbargFormula ρ w T I :=\n  MathFin.exists_not_piterbargFormula\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353, Section 4, formula (55); Piterbarg (2004), Implied volatility smile asymptotics when all moments are finite (working paper)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55)"
+          },
+          {
+            "key": "Piterbarg2004"
+          },
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The law is TriplingScale.law and the scale TriplingScale.scale. The market is the one-date market on the line whose asset at T is the coordinate, quoted before T at the discounted mean of the law (Market.exists_isPricingMeasure_asset_eq): the discounted asset is a martingale under ρ, which is also the reference measure. An implied volatility exists at all large strikes because the asset is positive and unbounded (Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol). The limsup is TriplingScale.limsup_impliedVol, and the failure of the formula is Market.not_piterbargFormula_of_lt with expMomentIndex = 1 < 3 = tailExpMomentIndex. Three things the statement does not say. (1) The paper's standing assumptions describe a price process at all dates, and its class PF_∞ asks that the calls of every maturity t > 0 be worth something at all large strikes. The one-date market meets this at the maturity T only: before T its asset is deterministic. Formula (55) at the maturity T reads only the law of the asset at T, and a process with that law at T which meets the condition at every maturity exists (let the discounted asset jump from its mean to its terminal value at an independent uniform time in (0, T)); that process is not formalized. The paper's hypothesis r ≥ 0 is not needed. (2) The atoms of the law sit at the jump points of the scale, where the scale takes its right-hand value; with the left-hand value there the two indices would agree. Continuity of w is not assumed in the paper. For continuous scales the refutation is the entry mf-piterbarg-sharp-rises-necessary, which applies to every scale that violates (57), for instance the continuous closing example of Gulisashvili's Section 4 (its violation of (57) is proved there and not formalized here). (3) Literature: (55) is Gulisashvili's adaptation of the conjecture of Piterbarg's 2004 working paper, which was not available. No counterexample was found in arXiv:1007.5353v1 or in the later arXiv literature that was searched; the journal version (Int. J. Theor. Appl. Finance 15(3), 2012), Gulisashvili's 2012 monograph and Lucic (2025), A general moment formula, were seen through abstracts only, so this entry does not claim that the counterexample is new. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-sharp-rises-necessary",
+      "name": "Gulisashvili's Regularity Condition Is Necessary for Piterbarg's Formula",
+      "description": "Let the scale w be nondecreasing and nonnegative on (0, ∞) with w(K)/log K → ∞. If w violates Gulisashvili's condition (57), that is, if for some ε > 0 there are arbitrarily large x with ∫_0^x exp(w(u))du < exp((1 − ε)·w(x)), then there is a probability law ρ on the positive reals, with all moments finite and unbounded support, such that for every rate r and maturity T > 0 there is a market with one asset, the money-market numéraire e^{rt} and ρ as a pricing measure up to T, whose asset at T is the coordinate of the line, in which the calls have a positive Black–Scholes implied volatility at all large strikes and no function I that is such an implied volatility satisfies Piterbarg's formula limsup I(K)·√w(K)/log K = 1/√(2T·p̃_w). The law has atoms of mass proportional to exp(−w(x_n)) at points x_n → ∞ where the condition fails.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- If the scale has sharp rises (it fails Gulisashvili's condition (57)), some probability law\non the positive reals with all moments and unbounded support refutes Piterbarg's formula in its\nmarket, at every rate and maturity. -/\ntheorem piterbarg_sharp_rises_necessary_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)\n    (h : ¬HasNoSharpRises w) :\n    ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ (∀ᵐ x ∂ρ, 0 < x) ∧\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧\n      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ M : Market Unit ℝ,\n        (∀ t ω, M.numeraire t ω = Real.exp (r * t)) ∧ M.IsPricingMeasure T ρ ∧\n        (∀ ω, M.asset () T ω = ω) ∧ (∃ I, M.IsLargeStrikeImpliedVol ρ r T I) ∧\n        ∀ I, M.IsLargeStrikeImpliedVol ρ r T I → ¬M.PiterbargFormula ρ w T I :=\n  MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises hmono hpos hw h\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353v1, Section 4: condition (57), Lemma 4.3 and Remark 4.5 (sufficiency of the condition); the necessity is not in that preprint",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (57), Lemma 4.3, Remark 4.5"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. exists_atoms_tailExpMomentIndex_ge chooses points x_n with a sharp rise, w(x_n) ≥ n + 1, x_n ≥ n + 1 and x_n^n ≤ exp(w(x_n)/2); the law expAtomLaw w x then has all moments, exponential-moment index 1 and tail index at least 1 + ε, and exists_market_not_piterbargFormula_of_lt builds its market: the one-date market on the line (Market.exists_isPricingMeasure_asset_eq), with an implied volatility at large strikes (Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol) that fails the formula (Market.not_piterbargFormula_of_lt). The scale may be continuous: the closing example of Gulisashvili's Section 4 is a continuous scale whose violation of (57) is proved in the paper (not formalized here). The condition is necessary for the formula to hold for every law, not for a given one: a law can satisfy the formula for a scale with sharp rises. As in mf-piterbarg-conjecture-false, the market is a one-date market, and whether the necessity is already in print (the journal version of the paper and the later literature were seen through abstracts only) was not checked. Not proved: that the formula holds for every such law when the condition is satisfied (that needs Gulisashvili's Theorem 4.2 in full). Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean and MathFin/Probability/Laws/SharpRises.lean. Axioms-clean."
       }
     }
   ]
