@@ -26,7 +26,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1193 MathFin constants, 29 upstream). Citations
+corpus (1195 MathFin constants, 29 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -1340,6 +1340,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.not_piterbargFormula_of_lt
 
+/-- info: 'MathFin.Market.piterbargFormula_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.piterbargFormula_id
+
 /-- info: 'MathFin.Market.piterbargFormula_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.piterbargFormula_iff
@@ -1592,9 +1596,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.limsup_impliedVol
 
-/-- info: 'MathFin.TriplingScale.not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.TriplingScale.not_hasNoSharpRises_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.TriplingScale.not_hasNoSharpRises
+#print axioms MathFin.TriplingScale.not_hasNoSharpRises_scale
 
 /-- info: 'MathFin.TriplingScale.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3088,6 +3092,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasLaw_quantile
 
+/-- info: 'MathFin.hasNoSharpRises_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasNoSharpRises_id
+
 /-- info: 'MathFin.hasSum_fracDiffWeight_mul_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasSum_fracDiffWeight_mul_pow
@@ -3612,9 +3620,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.lifeAnnuityDue_eq_value
 
-/-- info: 'MathFin.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.limsup_impliedVol_eq_piterbargValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.limsup_impliedVol_eq
+#print axioms MathFin.limsup_impliedVol_eq_piterbargValue
 
 /-- info: 'MathFin.lintegral_lognormalTerminalPDF_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

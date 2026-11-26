@@ -3365,6 +3365,10 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.frequently_exp_le_integral_call
 
+/-- info: 'MathFin.limsup_impliedVol_eq_piterbargValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.limsup_impliedVol_eq_piterbargValue
+
 /-- info: 'MathFin.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.limsup_impliedVol_eq
@@ -3389,6 +3393,14 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.piterbargFormula_of_hasNoSharpRises
 
+/-- info: 'MathFin.hasNoSharpRises_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasNoSharpRises_id
+
+/-- info: 'MathFin.Market.piterbargFormula_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.piterbargFormula_id
+
 /-- info: 'MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises
@@ -3401,9 +3413,9 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.continuous_scale
 
-/-- info: 'MathFin.TriplingScale.not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.TriplingScale.not_hasNoSharpRises_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.TriplingScale.not_hasNoSharpRises
+#print axioms MathFin.TriplingScale.not_hasNoSharpRises_scale
 
 /-- info: 'MathFin.TriplingScale.limsup_impliedVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

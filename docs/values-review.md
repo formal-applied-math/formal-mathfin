@@ -129,6 +129,235 @@ check "beautiful"; it can check "nobody refreshed the backlog."
 
 ## Review log
 
+## 2026-11-26 — corpus 933, modules 819 — Piterbarg's formula: Gulisashvili's theorem, the criterion and a counterexample, read before they land
+
+Scope: the answer to the survey candidate "Piterbarg's conjecture on the implied-volatility
+lim sup when all moments are finite". Nine entries (corpus 924 → 933) and ten new modules:
+`LogDominated`, `UnitCellGluing`, `CallTransform`, `ExpMomentIndices`, `SharpRises`,
+`TriplingScale`, `LargeStrikeBounds`, `ImpliedVolLargeStrike`, `MarketImpliedVol`,
+`PiterbargConjecture`. Six existing modules were edited: `Pricing/Market.lean`,
+`Pricing/OneDateMarket.lean`, `PriceBounds.lean`, `ImpliedVolatility.lean`, `NormalTail.lean`,
+`MarketCallPrice.lean`.
+
+What is proved: Gulisashvili's formula `limsup I(K)·√w(K)/log K = 1/√(2T·p̂_w)` for every scale
+nondecreasing on `(0, ∞)` with `w(K)/log K → ∞`; formula (55), his form of Piterbarg's conjecture,
+holds in a market exactly when `p̃_w = p̂_w`, and in every market whose asset has all moments
+finite exactly when the scale satisfies his condition (57); and for one continuous, strictly
+increasing scale and one law the `limsup` is `1/√(6T)` where (55) gives `1/√(2T)`.
+
+Two rounds of independent reading. Before the Lean was final, nine agents attacked the
+mathematics (numerics, the library's objects, conventions, Mathlib, the literature, fidelity to
+the source, the analysis, the theory). On the finished tree, four read-only reviewers took two
+lenses each (1+2, 3+4 with the prose pass, 5+6, 7+8): 88 findings, 39 to fix now, 30 upgrades,
+19 dissolved, adjudicated below.
+
+### The standing first pass: prose against statement
+
+- The first counterexample stood on `u·3^⌊u⌋`, a scale with jumps, with the atoms on the jumps.
+  The first round found that the two indices then depend on which value the scale takes at a
+  jump: for the left-continuous version `p̃_w = 3` and there is no gap. The scale is now
+  continuous, each jump replaced by a ramp, and `continuous_scale` is a conjunct of the
+  statement of record.
+- "This file proves his theorem and settles the conjecture" claimed Piterbarg's own conjecture.
+  What is decided is formula (55), Gulisashvili's adaptation; Piterbarg's working paper was not
+  available. The sentence now says that, and `coverage.md` lists the unqualified claim under
+  "not to be said".
+- Nothing in the tree said that the preprint itself closes Section 4 with a scale of flats and
+  ramps, (63)–(65), for which (57) fails. It is the nearest thing in the source to the
+  counterexample, so the reader must be told: the scale is a relative of his; the law on it, and
+  the statement that (55) then fails, are what the preprint does not have. Said now in
+  `TriplingScale.lean`, `PiterbargConjecture.lean`, four corpus scopes and `coverage.md`. No
+  entry claims the counterexample is new in print: the journal version, the 2012 monograph and
+  Lucic (2025) were seen through abstracts only.
+- "Gulisashvili's condition is necessary for Piterbarg's formula" dropped "for every law"; a
+  single law can satisfy the formula on a scale with sharp rises.
+- The limits paragraph named the counterexample's market as one-date. The refuting markets of
+  the necessity half are the same construction; the paragraph now says every refuting market.
+- The locator for the implied volatility of a call pricing function was "Section 2"; it is
+  Section 1 of arXiv v1. The other locators (Lemma 4.1, Theorem 4.2, Lemma 4.3, Remark 4.5,
+  (50)–(57), (63)–(65)) were counted in the TeX.
+- `HasNoSharpRises` was described as "most of the height gained on a short stretch"; any fixed
+  fraction suffices.
+- The counterexample's `limsup` was stated for any measure with that law and described as a
+  market statement. It is now derived from Gulisashvili's formula and takes a pricing measure;
+  the description says so.
+- Junk values. `piterbargValue` is `0` at `p = ∞` only for `T > 0`; the docstring says it.
+  `expMomentIndex` is `0` when `w` is not measurable for the law, and `expAtomLaw` is the zero
+  measure when the masses are not summable; both docstrings say it. `PiterbargFormula` clips
+  the quotient with `ENNReal.ofReal`, which changes nothing eventually under
+  `IsLargeStrikeImpliedVol`. The real `limsup` of the record equals a positive number, so it is
+  not the junk value of an unbounded function. `Market.not_piterbargFormula_of_lt` takes any
+  measure; its docstring says the reading is a pricing measure.
+- The entry for the tripling scale described continuity, positivity, moments and support that
+  its snippet did not state; the snippet now carries each as a conjunct. One aside that no Lean
+  statement backs (masses spread over `[n, n + 1/2]` give equal indices) is marked "not
+  formalized".
+
+### Upgrades executed
+
+- **One trunk for the `limsup`.** `limsup_impliedVol_eq_piterbargValue` is stated once, at the
+  Black–Scholes level, for a rate `ℓ ∈ [0, ∞]` and in `ℝ≥0∞`. Gulisashvili's formula for a market
+  is its reading at `ℓ = p̂_w`, and the real `limsup` for `0 < ℓ < ∞` follows through
+  `limsup_eq_of_limsup_ofReal_eq`. Before, the same theorem was assembled twice from the
+  one-sided lemmas, in two encodings. Four copies of a normalisation block and two mirrored
+  continuity arguments are gone; the latter are now `le_piterbargValue_of_forall_lt` and
+  `piterbargValue_le_of_forall_gt`.
+- **The counterexample from the theorem.** `TriplingScale.limsup_impliedVol` is Gulisashvili's
+  formula at the tail index `3`. It was proved beside the formula from the same two call
+  bounds. `integral_call_law_le` is deleted.
+- **Lemma 4.1 with both halves.** `lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`
+  is the half that sat inline in `tailExpMomentIndex_law`, whose proof is now one term. The other
+  half, `frequently_exp_le_integral_call`, replaces the paper's integration by parts by a cut of
+  the strikes at the levels of the call price, which asks no regularity of the scale.
+- **The criterion on the conjecture's class.** Both equivalences quantify over laws with all
+  moments finite, so the law that refutes a scale with sharp rises is of the class the statement
+  is about. Sufficiency without the moments stays as
+  `Market.piterbargFormula_of_hasNoSharpRises`.
+- **A scale that satisfies (57).** `hasNoSharpRises_of_eventually_le_sub_one`,
+  `hasNoSharpRises_id` and `Market.piterbargFormula_id`: the formula holds in the scale of
+  exponential tails. Before, `HasNoSharpRises` had no positive instance, and an unsatisfiable
+  condition would have left both equivalences green.
+- **Interfaces.** `not_hasNoSharpRises_iff` (two consumers unfolded the definition by hand);
+  `TriplingScale.not_hasNoSharpRises_scale`; `frequently_exp_le_integral_call` takes
+  `p : ℝ≥0` like the rest of the index API; the level-set lemma takes an eventual hypothesis;
+  `tendsto_bsd1_curve_div_sqrt` and `tendsto_bsd2_curve_div_sqrt` replace a conjunction;
+  `piterbargValue` takes `T : ℝ` as `bsV` does and sits beside the Black–Scholes lemmas.
+- **Growth facts lifted.** `eventually_pow_le_exp_mul_of_tendsto_div_log` and
+  `eventually_le_exp_mul_of_tendsto_atTop` in `LogDominated.lean` replace six inline detours
+  through a logarithm.
+- **Mathlib consumed.** `Real.summable_exp_nat_mul_of_ge` at seven sites that carried a
+  `(n + 1) ^ 0` factor; `exists_measure_pos_of_not_measure_iUnion_null`;
+  `StrictMonoOn.le_iff_le` where two proofs went by contradiction;
+  `Filter.Tendsto.atTop_mul_atTop₀`; `Contracts.integral_call_sub_put` where parity was
+  re-derived.
+- **The call transform of a law has a module.** `CallTransform.lean`: positivity, the limit at
+  large strikes (without a finite measure), Lipschitz continuity, Tonelli for a tail integral.
+  `isNormalizedCallPrice_integral_call` consumes the limit; its verbatim copy of the proof is
+  gone.
+- **Prices through the trunk.** Every price in the batch is `Market.price`
+  (`price_entries_off_trunk` unchanged). The money-market price formulas are in
+  `Pricing/Market.lean` for any payoff, with the one-date lemmas derived; `bsV_le_S` is derived
+  from the sharper `bsV_le_mul_Phi_bsd1`.
+- **Existence where it is true.** `Market.IsPricingMeasure.existsUnique_impliedVol` asks a
+  nonnegative asset, so the markets of Roper's converse are covered; the Black–Scholes
+  `existsUnique_impliedVol` lost a redundant hypothesis and is titled for the open interval.
+
+### Lens gradients
+
+1. **Inspired math.** Exemplar: `forall_tailExpMomentIndex_eq_expMomentIndex_iff` with its engine
+   `exists_atoms_tailExpMomentIndex_ge`. One idea, which the source does not have: put the atoms
+   where the scale has just risen, so that the atom cancels `exp (w)` while the inner integral
+   sees only what lies below. Next: the scale-free statement
+   `I(K) ∼ log K / √(2T·log (1 / C(K)))`, from which the paper starts (backlog 1).
+2. **Coherence.** Exemplar: `mul_gaussianPDFReal_le_bsV`, the lower bound read off the library's
+   own vega through Mathlib's mean value inequality; no Gaussian integral is recomputed. Next:
+   the Black–Scholes side in the `(k, w)` coordinates of `ForwardSmile`, and one
+   small-total-volatility limit shared with `tendsto_bsV_payoff` (backlog 2, 3).
+3. **Zero slop.** Exemplar: `Market.not_piterbargFormula_of_lt`, a two-line term from the upper
+   half and strict monotonicity of the value. Next: the level-set bound as a statement about
+   the law alone, `∫ C(u)^{−θ} ρ(u, ∞) du < ∞` for `θ < 1` (backlog 4).
+4. **Architecture.** Exemplar: `limsup_impliedVol_eq_piterbargValue`, the trunk of which the
+   market formula and the real `limsup` are readings. Next: the tail integral and the market of
+   a law as named objects, and the record stated for every market with that law (backlog 5, 6).
+5. **First principles.** Exemplar: `exists_not_piterbargFormula`. It asserts `∃ I` beside
+   `∀ I`, pins the three properties of its market, and no hypothesis contains its conclusion.
+   Next: sufficiency for a nonnegative asset, the generality in which existence is proved
+   (backlog 7).
+6. **Idiomatic register.** Exemplar: `eventually_impliedVol_le` after the pass, one `le_iff_le`
+   and a five-step `calc`. Next: `gaussianPDFReal_zero_one_apply`, for eight inline unfoldings
+   of the standard normal density library-wide (backlog 8).
+7. **Concept clarity.** Exemplar: the module docstring of `TriplingScale.lean`, two bullets that
+   each name which height of the scale an index reads. Next: the counterexample inside the
+   paper's class `PF_∞`, a price process with calls worth something at every maturity
+   (backlog 9).
+8. **Elegance.** Most beautiful: `Market.piterbargFormula_iff`. Once Gulisashvili's formula is
+   there, the conjecture is the injectivity of the value in the index, and the proof is one
+   `rw`. Next: the bound `bsV − (S − Ke^{−rT})⁺ ≤ S·σ√T` in place of the trichotomy of
+   `tendsto_bsV_sigma_nhdsGT_zero` (backlog 3).
+
+Dissolved:
+- "State the growth condition as `Real.log =o[atTop] w`": `w K / log K → ∞` is the paper's
+  condition and carries the sign; `w = −id` satisfies the little-o form.
+- "`PiterbargFormula` is only ever negated" and "the record is vacuous": the formula holds in
+  the scale `w x = x`, and the record asserts an implied volatility beside the universal claim.
+- "The nonnegativity of the scale is a dead hypothesis": only necessity uses it, and it is the
+  paper's standing assumption.
+- "`lintegral_lintegral_Ioo` re-proves Mathlib's layer cake": that lemma needs a locally
+  integrable integrand and returns a Bochner integral; the consumers need the `ℝ≥0∞` form.
+- "(57) differs from the paper's (`ε > 0` against `0 < ε < 1`), and nondecreasing weakens its
+  increasing": the two forms agree under the standing hypotheses, and the paper's own example is
+  constant on stretches.
+- "Write `Real.exp (-(r * T))` in the new lemmas of `Pricing/Market.lean`": they keep
+  `-r * T`, the form of the file's own `deflator_of_numeraire_exp` and of the one-date statements
+  they generalise. `integrable_asset_of_numeraire_exp` stays on `Market Unit` like its sibling
+  `integrable_asset`.
+
+### Ranked backlog
+
+Already tracked: an earlier smile item ("the `σ → 0` limit, then an `impliedVol` function, then
+Lee's moment formula", #317) has its first clause delivered (`tendsto_bsV_sigma_nhdsGT_zero`,
+`existsUnique_impliedVol`); the frontier node `thm:implied-vol-existence` records the entry as
+its `core`.
+
+1. The scale-free limit `I(K)·√(log (1 / C(K))) / log K → 1/√(2T)`, from the two one-sided
+   lemmas at the scale `log (1 / C)` once they are stated as eventual implications; the trunk
+   and the `liminf` dual then follow from it (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+2. The Black–Scholes side in the library's log-moneyness coordinates: `bsd1` as `dpl` at every
+   rate, with the zero-rate lemma an instance, and the two large-strike bounds on `blackForm`
+   beside `BlackFormTail.lean` (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+3. One small-total-volatility limit upstream of `tendsto_bsV_sigma_nhdsGT_zero` and
+   `tendsto_bsV_payoff`, through the time-value bound `bsV − (S − Ke^{−rT})⁺ ≤ S·σ√T`; the
+   bracket of `existsUnique_impliedVol` factored out, so that bisection converges for every
+   price strictly inside the bounds (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+4. `∫_{K₀}^∞ C(u)^{−θ} ρ(u, ∞) du < ∞` for `θ < 1` as a lemma of `CallTransform.lean`;
+   `lintegral_tail_lt_top_of_integral_call_le` is then Tonelli and one comparison (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+5. `tailExpIntegral ρ w p` as a named object (the expression is written out fourteen times),
+   and the argument order of the two indices settled against `integrableExpSet w ρ` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+6. The market of a law as an object (`Market.ofLaw`), `expAtomLaw` as Mathlib's
+   `Measure.tilted` or with its API on a finite total mass, and the statement of record for every
+   market whose asset at `T` has the law (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+7. Sufficiency of (57) for a nonnegative asset: `tailExpMomentIndex_le_expMomentIndex` with an
+   atom at `0` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+8. `gaussianPDFReal_zero_one_apply` in `StandardNormal.lean` and its eight sites; the Chernoff
+   bound of `Phi_neg_le_exp` through Mathlib's `HasSubgaussianMGF` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+9. The counterexample in the class `PF_∞`: a price process with the tripling law at `T` whose
+   calls are worth something at every maturity (the discounted asset jumps from its mean to its
+   terminal value at an independent uniform time) (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+10. `Dupire.continuous_callSurface` from `continuous_integral_call`, `abs_call_payoff_sub_le`
+    and `convexOn_integral_call` moved to `CallTransform.lean`, and Roper's
+    `lintegral_call_of_tail` through `lintegral_Ioi_measure_Ioi`: three modules of other authors
+    whose docstrings name where the lemmas live (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+11. Power scales `w x = x ^ γ` satisfy (57); `eventually_exp_le_bsV_curve` shortened by taking
+    the limit of `(d / √w)²` and one absorption lemma (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+12. The literature: read the journal version (Int. J. Theor. Appl. Finance 15(3), 2012), the
+    2012 monograph and Lucic (2025) for the necessity of (57) and a counterexample, then correct
+    the survey candidate record, which writes the formula with `√(log K)` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+
+### Evidence
+
+The mechanical floor, on the final tree: `lake build` of every default target, the blueprint
+export, the declaration index, `lake lint`, the ratchet with the index metrics and
+`decl_index check`, all in the verify image; the host tests; and the ledger, after the daemon
+re-verified the 221 rows that the edits to `Pricing/Market.lean`, `PriceBounds.lean`,
+`ImpliedVolatility.lean`, `NormalTail.lean` and `MarketCallPrice.lean` had restaled or that
+were new. No ratchet count rises, and `chain_beyond_r3_permille` goes from 284 to 282. The
+curated `AxiomAudit.lean` pins eighteen declarations of the batch at
+`[propext, Classical.choice, Quot.sound]`, and the nine snippets were checked against the final
+oleans.
+
+Not run: `blueprint_issues check`, which needs the canonical tracker, and the kernel replay, a
+monthly job. The four labels this batch tags (`def:exp-moment-index`,
+`thm:implied-vol-large-strike`, `thm:piterbarg-criterion`, `thm:piterbarg-counterexample`) need
+their `Blueprint:` lines in the pull request that delivers them.
+
+The reviewers read and did not compile; every change they proposed was compiled here before it
+was kept. Most fix-now findings were applied in the session. Those that were not (the density
+lemma, the moves in three other authors' modules, the `expAtomLaw` API, the exponent form in
+`Pricing/Market.lean`, the survey candidate record) are in the backlog or among the dissolved
+items, each with its reason. One proposal was wrong as written: dropping `with hD` in
+`mul_gaussianPDFReal_le_bsV` broke a `linarith` that reads the equation, so the scan for unused
+`set … with` names is not a test of use.
+
 ## 2026-11-25 — corpus 921, modules 808 — the recorded backlog cleared: every item done, filed or retired
 
 Scope: every ranked-backlog item recorded in this file, 326 across 57 entries. Ten workstreams

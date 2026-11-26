@@ -1615,7 +1615,7 @@ attribute [blueprint "thm:implied-vol-large-strike"
   p_w$ the tail index of $\rho$; the identity is in $[0,\infty]$ and includes $\hat p_w = 0$ and
   $\hat p_w = \infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\hat p_w$ in
   place of $\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\ell
-  w(K)}$, is `limsup_impliedVol_eq`. -/)]
+  w(K)}$ at a rate $\ell \in [0,\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`. -/)]
   MathFin.Market.limsup_impliedVol_eq_piterbargValue
 
 attribute [blueprint "thm:piterbarg-criterion"
@@ -1623,11 +1623,12 @@ attribute [blueprint "thm:piterbarg-criterion"
   (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
   $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
   1/\sqrt{2T\tilde p_w}$ holds for every market with the money-market numéraire, every pricing
-  measure under which the asset at the maturity is positive, and every implied volatility $I$ of
-  its calls at large strikes, if and only if $w$ satisfies Gulisashvili's condition (57): for
-  every $\varepsilon > 0$, eventually $e^{(1-\varepsilon) w(x)} \le \int_0^x e^{w(u)}\,du$. In a
-  given market the formula holds exactly when $\tilde p_w = \hat p_w$
-  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law, and for a
+  measure under which the asset at the maturity is positive with all moments finite, and every
+  implied volatility $I$ of its calls at large strikes, if and only if $w$ satisfies
+  Gulisashvili's condition (57): for every $\varepsilon > 0$, eventually $e^{(1-\varepsilon)
+  w(x)} \le \int_0^x e^{w(u)}\,du$. In a given market the formula holds exactly when $\tilde p_w
+  = \hat p_w$ (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law,
+  with or without moments, as for the scale $w(x) = x$ (`Market.piterbargFormula_id`); and for a
   scale that violates it some law with all moments finite refutes the formula in a one-date
   market (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
   MathFin.forall_piterbargFormula_iff_hasNoSharpRises
@@ -1646,10 +1647,11 @@ attribute [blueprint "thm:piterbarg-counterexample"
   $1/\sqrt{2T}$. The witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump
   replaced by a steep ramp, and the law with mass proportional to $e^{-w(n)}$ at $n = 1, 2,
   \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$. The scale violates Gulisashvili's
-  condition (57) (`TriplingScale.not_hasNoSharpRises`); the universal claim, that the formula
-  holds for every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted.
-  The paper's class of call price functions constrains every maturity; the one-date market meets
-  it at $T$ only. -/)]
+  condition (57) (`TriplingScale.not_hasNoSharpRises_scale`) and is a relative of the ramp scale
+  with which his paper shows that (57) can fail; the universal claim, that the formula holds for
+  every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted. The paper's
+  class of call price functions constrains every maturity; the one-date market meets it at $T$
+  only. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====

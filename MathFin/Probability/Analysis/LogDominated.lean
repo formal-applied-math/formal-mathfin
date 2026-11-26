@@ -12,7 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Scales that dominate the logarithm
 
 A scale `w` on the reals dominates the logarithm when `w x / log x → ∞` as `x → ∞`. Such a scale
-tends to infinity, and `log x / w x → 0`. The identity is one: `x / log x → ∞`.
+tends to infinity, `log x / w x → 0`, and `exp (δ · w x)` outgrows every power of `x`, for every
+`δ > 0`. The identity is one: `x / log x → ∞`.
 
 These are the growth facts behind the large-strike asymptotics of implied volatility in a scale
 `w` (`ImpliedVolLargeStrike.lean`), where the condition says that the tail decays faster than
@@ -23,6 +24,10 @@ every power.
 * `tendsto_div_log_atTop`: `x / log x → ∞`.
 * `tendsto_atTop_of_tendsto_div_log`: if `w x / log x → ∞` then `w x → ∞`.
 * `tendsto_log_div_of_tendsto_div_log`: if `w x / log x → ∞` then `log x / w x → 0`.
+* `eventually_pow_le_exp_mul_of_tendsto_div_log`: if `w x / log x → ∞` then
+  `x ^ n ≤ exp (δ · w x)` eventually, for every `n` and every `δ > 0`.
+* `eventually_le_exp_mul_of_tendsto_atTop`: if `w → ∞` then every constant is eventually at most
+  `exp (δ · w)`.
 
 ## Tags
 
@@ -34,6 +39,13 @@ logarithmic growth, growth condition, scale function, asymptotics, MSC 60E15
 namespace MathFin
 
 open Filter Topology
+
+/-- **A constant is absorbed by an exponential gap**: if `w → ∞` along a filter and `δ > 0`,
+then `A ≤ exp (δ · w)` eventually. -/
+theorem eventually_le_exp_mul_of_tendsto_atTop {α : Type*} {l : Filter α} {w : α → ℝ}
+    (hw : Tendsto w l atTop) (A : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ x in l, A ≤ Real.exp (δ * w x) :=
+  (Real.tendsto_exp_atTop.comp (hw.const_mul_atTop hδ)).eventually_ge_atTop A
 
 /-- The identity dominates the logarithm: `x / log x → ∞`. -/
 theorem tendsto_div_log_atTop : Tendsto (fun x : ℝ ↦ x / Real.log x) atTop atTop := by
@@ -57,5 +69,17 @@ theorem tendsto_log_div_of_tendsto_div_log
     (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) :
     Tendsto (fun x ↦ Real.log x / w x) atTop (𝓝 0) :=
   hw.inv_tendsto_atTop.congr fun x ↦ by simp [inv_div]
+
+/-- **A scale that dominates the logarithm outgrows every power**: `x ^ n ≤ exp (δ · w x)`
+eventually, for every `δ > 0`. -/
+theorem eventually_pow_le_exp_mul_of_tendsto_div_log
+    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (n : ℕ) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ x in atTop, x ^ n ≤ Real.exp (δ * w x) := by
+  filter_upwards [hw.eventually_ge_atTop (n / δ), eventually_gt_atTop 1] with x hx hx1
+  have h1 : n / δ * Real.log x ≤ w x := (le_div_iff₀ (Real.log_pos hx1)).1 hx
+  calc x ^ n = Real.exp (n * Real.log x) := by rw [Real.exp_nat_mul, Real.exp_log (by linarith)]
+    _ ≤ Real.exp (δ * w x) := Real.exp_le_exp.2 <|
+        calc n * Real.log x = δ * (n / δ * Real.log x) := by field_simp
+          _ ≤ δ * w x := mul_le_mul_of_nonneg_left h1 hδ.le
 
 end MathFin

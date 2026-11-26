@@ -20,16 +20,19 @@ and its expression as an integral of the tail, `∫ (x − a)⁺ dρ = ∫_a^∞
 
 The library's other facts about the call transform are stated where they are used: convexity in
 the strike (`convexOn_integral_call`, `Models/BlackScholes/StrikeConvexity.lean`), put–call
-parity (`Contracts.integral_call_sub_put`, `Pricing/Parity.lean`), differentiability in the
-strike (`Models/ModelFree/CallSpreadDigital.lean`).
+parity (`Contracts.integral_call_sub_put`, `Pricing/Parity.lean`), the pointwise Lipschitz bound
+of the payoff and differentiability in the strike (`abs_call_payoff_sub_le`,
+`hasDerivAt_integral_call`, `Models/ModelFree/CallSpreadDigital.lean`), and the call transform of
+a positive mean-one variable as a normalised call price function
+(`isNormalizedCallPrice_integral_call`, `Models/ModelFree/MarketCallPrice.lean`).
 
 ## Main results
 
 * `integral_call_pos_iff`, `integral_put_pos_iff`: the call is worth something exactly when `X`
   exceeds the strike with positive probability, and the put when `X` falls below it.
-* `lipschitzWith_integral_call`, `continuous_integral_call`: the call transform is Lipschitz in
-  the strike, with the total mass as constant.
-* `tendsto_integral_call_atTop`: it vanishes at large strikes.
+* `tendsto_integral_call_atTop`: the call transform vanishes at large strikes.
+* `lipschitzWith_integral_call`, `continuous_integral_call`: under a finite measure it is
+  Lipschitz in the strike, with the total mass as constant.
 * `lintegral_lintegral_Ioo`: Tonelli for a tail integral,
   `∫ (∫_a^x f(y) dy) dρ(x) = ∫_a^∞ f(y) · ρ (y, ∞) dy`.
 * `lintegral_Ioi_measure_Ioi`: the call payoff as an integral of the tail.
@@ -72,6 +75,23 @@ theorem integral_put_pos_iff (h : Integrable (fun ω ↦ max (K - X ω) 0) μ) :
     simp [Function.mem_support]
   rw [hs]
 
+/-- **The call transform vanishes at large strikes**: `∫ (X − K)⁺ dμ → 0` as `K → ∞`, by
+dominated convergence. -/
+theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
+    Tendsto (fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ) atTop (𝓝 0) := by
+  simpa using tendsto_integral_filter_of_dominated_convergence (μ := μ) (l := atTop)
+    (F := fun K ω ↦ max (X ω - K) 0) (f := fun _ ↦ 0) (fun ω ↦ |X ω|)
+    (.of_forall fun K ↦ ((hX.aemeasurable.sub_const K).max aemeasurable_const).aestronglyMeasurable)
+    (by
+      filter_upwards [eventually_ge_atTop 0] with K hK
+      exact .of_forall fun ω ↦ by
+        rw [Real.norm_of_nonneg (le_max_right _ _)]
+        exact max_le (by linarith [le_abs_self (X ω)]) (abs_nonneg _))
+    hX.abs
+    (.of_forall fun ω ↦ tendsto_const_nhds.congr' (by
+      filter_upwards [eventually_ge_atTop (X ω)] with K hK
+      exact (max_eq_right (by linarith)).symm))
+
 variable [IsFiniteMeasure μ]
 
 /-- **The call transform is Lipschitz in the strike**, with the total mass as constant:
@@ -84,10 +104,8 @@ theorem lipschitzWith_integral_call (hX : Integrable X μ) :
   rw [Real.dist_eq, Real.dist_eq, ← integral_sub (hcall K) (hcall K')]
   refine (abs_integral_le_integral_abs).trans ?_
   calc ∫ ω, |max (X ω - K) 0 - max (X ω - K') 0| ∂μ ≤ ∫ _, |K - K'| ∂μ :=
-        integral_mono ((hcall K).sub (hcall K')).abs (integrable_const _) fun ω ↦ by
-          have := abs_max_sub_max_le_abs (X ω - K) (X ω - K') 0
-          rw [sub_sub_sub_cancel_left] at this
-          exact this.trans_eq (abs_sub_comm _ _)
+        integral_mono ((hcall K).sub (hcall K')).abs (integrable_const _) fun ω ↦
+          (abs_max_sub_max_le_abs _ _ _).trans_eq (by rw [sub_sub_sub_cancel_left, abs_sub_comm])
     _ = ((μ univ).toNNReal : ℝ) * |K - K'| := by
         rw [integral_const, smul_eq_mul]
         rfl
@@ -95,23 +113,6 @@ theorem lipschitzWith_integral_call (hX : Integrable X μ) :
 theorem continuous_integral_call (hX : Integrable X μ) :
     Continuous fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
   (lipschitzWith_integral_call hX).continuous
-
-/-- **The call transform vanishes at large strikes**: `∫ (X − K)⁺ dμ → 0` as `K → ∞`, by
-dominated convergence. -/
-theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
-    Tendsto (fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ) atTop (𝓝 0) := by
-  simpa using tendsto_integral_filter_of_dominated_convergence (μ := μ) (l := atTop)
-    (F := fun K ω ↦ max (X ω - K) 0) (f := fun _ ↦ 0) (fun ω ↦ |X ω|)
-    (.of_forall fun K ↦ ((hX.sub (integrable_const K)).pos_part).1)
-    (by
-      filter_upwards [eventually_ge_atTop 0] with K hK
-      exact .of_forall fun ω ↦ by
-        rw [Real.norm_of_nonneg (le_max_right _ _)]
-        exact max_le (by linarith [le_abs_self (X ω)]) (abs_nonneg _))
-    hX.abs
-    (.of_forall fun ω ↦ tendsto_const_nhds.congr' (by
-      filter_upwards [eventually_ge_atTop (X ω)] with K hK
-      exact (max_eq_right (by linarith)).symm))
 
 end Variable
 

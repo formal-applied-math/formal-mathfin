@@ -27,8 +27,12 @@ sit at the top of the ramps, and the two indices of `ExpMomentIndices.lean` read
   at least the mass of the atom `n + 1`, which is not `O(exp (−p · w n))`.
 
 The law has all moments and unbounded support. It is the law behind the counterexample to
-Piterbarg's conjecture (`PiterbargConjecture.lean`). The scale is continuous, so none of this
-depends on the value of the scale at a point of discontinuity.
+Piterbarg's formula (`PiterbargConjecture.lean`).
+
+The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
+constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
+and `δ_n = exp (−a_{n+1})`, which he gives to show that his condition (57) can fail. He puts no
+law on it. The gap between the indices comes from the steep ramps and the atoms at their tops.
 
 ## Main definitions
 
@@ -47,20 +51,21 @@ depends on the value of the scale at a point of discontinuity.
   unbounded support.
 * `TriplingScale.expMomentIndex_law`: `expMomentIndex law scale = 1`.
 * `TriplingScale.tailExpMomentIndex_law`: `tailExpMomentIndex law scale = 3`.
-* `TriplingScale.not_hasNoSharpRises`: the scale fails Gulisashvili's condition (57).
-* `TriplingScale.integral_call_law_le`, `TriplingScale.frequently_mul_exp_le_integral_call_law`:
-  the call prices are `O(exp (−p · scale K))` for every `p < 3`, and frequently at least a
-  positive multiple of `exp (−p · scale K)` for every `p > 3`.
+* `TriplingScale.not_hasNoSharpRises_scale`: the scale fails Gulisashvili's condition (57).
+* `TriplingScale.lintegral_tail_law_lt_top`,
+  `TriplingScale.frequently_mul_exp_le_integral_call_law`: the tail integral of the law is finite
+  for every `0 ≤ p < 3`, and its call prices are frequently at least a positive multiple of
+  `exp (−p · scale K)` for every `p > 3`.
 
 ## References
 
 * [Gulisashvili, *Asymptotic equivalence in Lee's moment formulas for the implied volatility and
-  Piterbarg's conjecture*][Gulisashvili2010], Section 4
+  Piterbarg's conjecture*][Gulisashvili2010], Section 4, the example (63)–(65)
 
 ## Tags
 
-exponential moment, tail index, atomic law, counterexample, continuous scale, steep ramp,
-all moments finite, MSC 60E05, MSC 60E10
+exponential moment, tail exponential-moment index, call price decay rate, atomic law,
+counterexample, continuous scale, steep ramp, all moments finite, MSC 60E05, MSC 60E10
 -/
 
 @[expose] public section
@@ -232,13 +237,13 @@ theorem lintegral_tail_law_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) :
   rw [law, lintegral_expAtomLaw_lt_top_iff succ_le_scale_succ]
   have hδ : 0 < 3 - p := sub_pos.2 hp
   refine (ENNReal.tsum_le_tsum (g := fun n : ℕ ↦
-    ENNReal.ofReal (((n : ℝ) + 1) ^ 1 * rexp (-(3 - p) * ((n : ℝ) + 1)))
-      + ENNReal.ofReal (((n : ℝ) + 1) ^ 0 * rexp (-(3 - p) * ((n : ℝ) + 1))))
+    ENNReal.ofReal (((n : ℝ) + 1) * rexp (-(3 - p) * ((n : ℝ) + 1)))
+      + ENNReal.ofReal (rexp (-(3 - p) * ((n : ℝ) + 1))))
     fun n ↦ ?_).trans_lt ?_
   · set a := ((n : ℝ) + 1) * 3 ^ (n + 1) with ha
-    set b := ((n : ℝ) + 1) * 3 ^ n with hb
+    set b := ((n : ℝ) + 1) * 3 ^ n
     have hab : a = 3 * b := by
-      rw [ha, hb, pow_succ]
+      rw [ha, pow_succ]
       ring
     have hb1 : (n : ℝ) + 1 ≤ b := le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by norm_num))
     have hδn : rampWidth n = rexp (-(2 * a)) := rfl
@@ -281,23 +286,15 @@ theorem lintegral_tail_law_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) :
           rw [mul_add, ← ENNReal.ofReal_mul (exp_pos _).le, ← ENNReal.ofReal_mul (exp_pos _).le,
             hδn, mul_left_comm, ← exp_add, ← exp_add, ← exp_add, hab]
           ring_nf
-      _ ≤ _ := by
-          rw [pow_one, pow_zero, one_mul]
-          refine add_le_add (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+      _ ≤ _ :=
+          add_le_add (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
             (Real.exp_le_exp.2 (by nlinarith)) (by positivity)))
             (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (by nlinarith)))
   · rw [ENNReal.tsum_add, ← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ by positivity)
-      (summable_succ_pow_mul_exp_neg 1 hδ), ← ENNReal.ofReal_tsum_of_nonneg
-      (fun n ↦ by positivity) (summable_succ_pow_mul_exp_neg 0 hδ)]
+      (by simpa using summable_succ_pow_mul_exp_neg 1 hδ), ← ENNReal.ofReal_tsum_of_nonneg
+      (fun n ↦ (exp_pos _).le) (Real.summable_exp_nat_mul_of_ge (neg_neg_of_pos hδ)
+        fun n ↦ (lt_add_one (n : ℝ)).le)]
     exact ENNReal.add_lt_top.2 ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩
-
-/-- The call prices of the law are `O(exp (−p · scale K))` for every `p < 3`. -/
-theorem integral_call_law_le {p K : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) (hK : 0 < K) :
-    ∫ x, max (x - K) 0 ∂law ≤
-      (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * scale y))) ∂law).toReal *
-        rexp (-p * scale K) :=
-  integral_call_le_mul_exp (strictMono_scale.monotone.monotoneOn _) hp0 hK
-    (lintegral_tail_law_lt_top hp0 hp).ne
 
 /-- At the integer strike `n` the call price is at least the mass of the next atom, and for
 `p > 3` that mass eventually exceeds a constant times `exp (−p · scale n)`. -/
@@ -324,51 +321,28 @@ theorem frequently_mul_exp_le_integral_call_law {p : ℝ} (hp : 3 < p) :
         linarith
     _ ≤ ∫ x, max (x - n) 0 ∂law := mul_exp_le_integral_call_expAtomLaw hint n
 
-/-- **The tail exponential-moment index of the law is `3`.** -/
-theorem tailExpMomentIndex_law : tailExpMomentIndex law scale = 3 := by
-  refine le_antisymm (tailExpMomentIndex_le fun p hp ↦ ?_)
+/-- **The tail exponential-moment index of the law is `3`.** Below `3` the tail integrals are
+finite (`lintegral_tail_law_lt_top`); above `3` they are infinite, because the call prices stay
+above a multiple of `exp (−p · scale K)` for every `p > 3`. -/
+theorem tailExpMomentIndex_law : tailExpMomentIndex law scale = 3 :=
+  le_antisymm
+    (tailExpMomentIndex_le fun p hp ↦
+      have hp3 : (3 : ℝ) < p := by exact_mod_cast hp
+      lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call
+        (strictMono_scale.monotone.monotoneOn _)
+        (tendsto_atTop_of_tendsto_div_log tendsto_scale_div_log)
+        (toReal_inv_expAtoms_univ_pos succ_le_scale_succ) p.2
+        (show (3 + (p : ℝ)) / 2 < p by linarith)
+        (frequently_mul_exp_le_integral_call_law (by linarith)))
     (le_tailExpMomentIndex fun p hp ↦ lintegral_tail_law_lt_top p.2 (by exact_mod_cast hp))
-  have hp3 : (3 : ℝ) < p := by exact_mod_cast hp
-  by_contra hfin
-  -- a finite tail integral at `p` would make the calls `O(exp (−p · scale))`, against the
-  -- lower bound at rate `(3 + p) / 2`
-  set M := (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * scale y))) ∂law).toReal
-  set Z := (expAtoms scale (fun n ↦ (n : ℝ) + 1) univ)⁻¹.toReal
-  have hZ : 0 < Z := toReal_inv_expAtoms_univ_pos succ_le_scale_succ
-  have hW : Tendsto scale atTop atTop := tendsto_atTop_of_tendsto_div_log tendsto_scale_div_log
-  have hev : ∀ᶠ K in atTop, 0 < K ∧ Real.log (M / Z) / ((p - 3) / 2) < scale K := by
-    filter_upwards [eventually_gt_atTop 0, hW.eventually_gt_atTop _] with K h1 h2 using ⟨h1, h2⟩
-  obtain ⟨K, hK, hK0, hWK⟩ := ((frequently_mul_exp_le_integral_call_law
-    (show 3 < (3 + (p : ℝ)) / 2 by linarith)).and_eventually hev).exists
-  have hup := integral_call_le_mul_exp (strictMono_scale.monotone.monotoneOn _) p.2 hK0 hfin
-  have h1 : Z * rexp (-((3 + p) / 2) * scale K) ≤ M * rexp (-p * scale K) := hK.trans hup
-  have hM : 0 < M := by
-    by_contra hM
-    have : M * rexp (-p * scale K) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hM) (exp_pos _).le
-    linarith [mul_pos hZ (exp_pos (-((3 + (p : ℝ)) / 2) * scale K))]
-  have h2 : Real.log (M / Z) < (p - 3) / 2 * scale K := by
-    have := (div_lt_iff₀ (by linarith : (0 : ℝ) < (p - 3) / 2)).1 hWK
-    linarith
-  have h3 : M / Z < rexp ((p - 3) / 2 * scale K) := by
-    calc M / Z = rexp (Real.log (M / Z)) := (Real.exp_log (div_pos hM hZ)).symm
-      _ < _ := Real.exp_lt_exp.2 h2
-  have h4 : M * rexp (-p * scale K) < Z * rexp (-((3 + p) / 2) * scale K) := by
-    have h5 : M < Z * rexp ((p - 3) / 2 * scale K) := by
-      rwa [div_lt_iff₀ hZ, mul_comm] at h3
-    calc M * rexp (-p * scale K) < Z * rexp ((p - 3) / 2 * scale K) * rexp (-p * scale K) := by
-          gcongr
-      _ = Z * rexp (-((3 + p) / 2) * scale K) := by
-          rw [mul_assoc, ← exp_add]
-          ring_nf
-  linarith
 
 /-- **The tripling scale has sharp rises**: it fails Gulisashvili's condition (57), since its two
 indices differ for the law on its ramps. -/
-theorem not_hasNoSharpRises : ¬HasNoSharpRises scale := fun h ↦ by
+theorem not_hasNoSharpRises_scale : ¬HasNoSharpRises scale := fun h ↦ by
   have := (forall_tailExpMomentIndex_eq_expMomentIndex_iff
     (strictMono_scale.monotone.monotoneOn _) (fun u hu ↦ (scale_pos hu).le)
     tendsto_scale_div_log).2 h law inferInstance (ae_law_of_forall fun n ↦ by positivity)
+    integrable_pow_law
   rw [tailExpMomentIndex_law, expMomentIndex_law] at this
   norm_num at this
 
