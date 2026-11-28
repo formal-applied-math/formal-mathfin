@@ -293,21 +293,26 @@ Items 1 to 6, 8 and 10 to 12 of the entry of 2026-11-26 stand as recorded there;
 
 1. `integral_eq_of_isPricingMeasure_revealed`: a pricing measure at every horizon, with `D`
    integrable, has `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t` (the martingale property on
-   `{s < θ}`, then dominated convergence) (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+   `{s < θ}`, then dominated convergence) (S). [done: `Market.integral_eq_of_isPricingMeasure_revealed` and the equivalence `Market.forall_isPricingMeasure_revealed_iff` in `Pricing/RevealedMarket.lean`, later the same day]
 2. `IsPricingMeasure.congr` in `Pricing/Market.lean` for two markets with the same reference
    measure, filtration and numéraire whose assets agree up to `T`; then `isPricingMeasure_oneDate`
    from `isPricingMeasure_revealed` at a deterministic date, and `deflatedStep`,
-   `deflated_oneDate_min` deleted (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+   `deflated_oneDate_min` deleted (M). [done: `Market.IsPricingMeasure.congr` in `Pricing/Market.lean`, with `Market.isPricingMeasure_oneDate` derived through it and the date step deleted too, later the same day]
 3. `MarketSDF.integral_sdf_mul_asset` and the other inline derivations of the initial price of a
    traded asset through `IsPricingMeasure.price_pay_obs_of_ae_eq` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 4. The law at the maturity and the positivity of the calls of the revealed market under a
    product measure, as lemmas beside `isPricingMeasure_revealed_prod` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 5. The refuting market with `S_0 = x₀` in every scenario: the time of revelation clipped to
    `(0, T]`, which asks `isPricingMeasure_revealed_prod` for a measurable function of the second
-   coordinate (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+   coordinate (S). [done: `Market.exists_isPricingMeasure_forall_maturity` with `∀ ω, S_0 ω = x₀`, on `Market.isPricingMeasure_revealed_prod` for a measurable time on any second factor, later the same day]
 6. The two remarks on atoms as theorems: a law with a density on the tripling scale whose
    indices are `1` and `3`, and equal indices for the masses spread over `[n, n + 1/2]` (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 7. A `Prop` for Gulisashvili's class, if a sixth statement repeats its five conditions (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+8. The integrability hypothesis of the converse, settled in Lean. For a nonnegative value it
+   follows: a pricing measure at every horizon has `∫_{θ≤n} D dQ` bounded in `n`, so
+   `D ≥ 0` is integrable (`AECover.integrable_of_integral_bounded_of_nonneg_ae` along
+   `{θ ≤ n}`). For a value of both signs it cannot be dropped: the panel's example as a
+   theorem (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 
 ### Evidence
 
@@ -330,6 +335,78 @@ The reviewers read and did not compile; every change they proposed was compiled 
 was kept, and the `simpa` form named above did not survive. All nineteen fix-now findings were
 applied. Of the notes, those on wording were applied too; the rest, with the three upgrades, are
 in the backlog or among the dissolved items, each with its reason.
+
+### Later the same day: three items of the backlog, delivered
+
+Items 1, 2 and 5 of the backlog above, on request.
+
+- **The condition on the quote is necessary.** `Market.integral_eq_of_isPricingMeasure_revealed`:
+  a measure that prices the revealed market up to every horizon, for which `D` is integrable, has
+  `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t`. The event `{t < θ}` is known at `t`, so the price
+  at every later date `n` has the integral of the quote over it, and the price at `n` tends to
+  `D`, dominated by `|D| + |s₀|`. With `isPricingMeasure_revealed` it is an equivalence,
+  `Market.forall_isPricingMeasure_revealed_iff`, as the one-date market has.
+- **The one-date market is an instance.** `Market.IsPricingMeasure.congr` in `Pricing/Market.lean`:
+  two markets with the same reference measure and information whose deflated assets agree up to
+  the horizon have the same pricing measures up to it. `Market.isPricingMeasure_oneDate` is now
+  the theorem of the revealed market at a deterministic date, carried over by it. The information
+  of the one-date market is defined as `revealedFiltration` at the constant time, so the bridge
+  lemma for the filtrations of the review above is gone with the second construction. Deleted
+  with the old proof and the old definition: `Market.deflatedStep`, `Market.deflated_oneDate_min`,
+  `Market.dateStep` and its three lemmas; `Market.deflated_oneDate_of_lt` and
+  `Market.deflated_oneDate_self` say what the first two said. `OneDateMarket.lean` imports
+  `RevealedMarket.lean` and no longer `TimeChange.lean`.
+- **The start at `x₀` in every scenario.** `Market.isPricingMeasure_revealed_prod` takes a time of
+  revelation that is a measurable function of the second coordinate, on any second factor. The
+  refuting market reads its time on the second coordinate where that lies in `(0, T]` and takes
+  `T` elsewhere, so `∀ ω, S_0 ω = x₀`. The three existence theorems say so; the class of the
+  criterion keeps the start almost sure, which is the paper's own assumption.
+
+A panel of four read-only reviewers read the change (the mathematics of the converse; the
+transfer lemma and the one-date market; the start and the statements that carry it; the Lean):
+20 findings, no false statement, 9 to fix now, 3 upgrades, 8 notes. One reviewer built the
+example that shows the integrability of `D` is needed for a value of either sign: a time with
+values `1, 2, …` and, on `{θ = k}`, `D = s₀ ± a_k` by a fair coin with `∑ p_k a_k = ∞`.
+
+Prose against statement, from the panel: "the call pays at least where" had no object and now
+says that the call pays a positive amount there; the Fubini identity in a docstring used a `θ` it
+had not introduced; "exactly when" in the module docstring of `OneDateMarket.lean` holds for
+`τ > 0` only, which the converse's own docstring said and the paragraph did not (it predates this
+work); a docstring said "a market of Gulisashvili's class" at every real rate.
+
+Applied from the panel beyond the wording: the definition of `dateFiltration` named above, which
+two reviewers reached independently, one as a fix and one as an upgrade; the product lemma on any
+second factor; `tendsto_nhds_unique_of_eventuallyEq` and `tendsto_atTop_of_eventually_const` in
+place of a limit assembled by hand; `convert … using 2` in the transfer lemma in place of the
+market written out field by field; the clipped time named once through an `obtain`; three
+redundant imports dropped.
+
+Dissolved: "weaken the filtration hypothesis of `IsPricingMeasure.congr` to agreement up to the
+horizon". It is true, since past the horizon the frozen asset is known, but no caller has
+filtrations that differ there, and the proof would rebuild the martingale past the horizon
+instead of reusing it.
+
+The gradients move with the delivery. Inspired math: next is the converse for a nonnegative value
+without the integrability hypothesis (backlog 8). Coherence: next is backlog 3. First principles:
+next is the reviewer's example as a theorem, so that the hypothesis of the converse is shown to be
+needed and not only said to be (backlog 8 too).
+
+After the panel, on the last read of the prose: the scope of `mf-revealed-value-market` said that
+the converse "needs" an integrable value with nothing formal behind the word. It now gives the
+example and says that it is not formalized, and lists the nonnegative case under "Not covered".
+
+Evidence, on the final tree: `lake build` of every default target (9968 jobs), the blueprint
+export, the declaration index and `lake lint`, in the verify image; the ratchet with the index
+metrics and `decl_index check`, with no count rising; the host tests; `scripts/lean-check.sh` on
+the eighteen new or edited content modules; and the ledger, after the daemon re-verified the 149
+rows that the edits to `Pricing/Market.lean`, `Pricing/OneDateMarket.lean`,
+`Probability/Martingales/TimeChange.lean` and the modules of the batch had restaled, none
+failing. The curated
+`AxiomAudit.lean` pins twenty-four declarations of the batch, two of them new
+(`Market.forall_isPricingMeasure_revealed_iff`, `Market.IsPricingMeasure.congr`), and the four
+changed snippets were checked against the final oleans. Not run, as above: `blueprint_issues
+check`, the kernel replay and CI. The reviewers read and did not compile; each change they
+proposed was compiled here before it was kept.
 
 ## 2026-11-26 — corpus 933, modules 819 — Piterbarg's formula: Gulisashvili's theorem, the criterion and a counterexample, read before they land
 

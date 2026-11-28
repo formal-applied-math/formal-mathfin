@@ -183,7 +183,6 @@ graph TD
   marketFtap["The fundamental theorem of asset pricing for a market"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   mertonStructuralDefault["Merton's structural model of default"]:::proved
-  oneDateMarket["The one-date market and its pricing measures"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   potentialFutureExposure["Potential future exposure"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
@@ -218,10 +217,8 @@ graph TD
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   hoeffdingCovariance["Hoeffding's covariance identity"]:::proved
   impliedVolLargeStrike["Gulisashvili's formula: implied volatility at large strikes and the tail index"]:::proved
-  insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   interestRateParity["Covered interest-rate parity"]:::proved
   itoProductRule["Itô's product rule"]:::proved
-  jumpDiffusionMarket["The jump-diffusion market at one date"]:::proved
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
   lpPositionPrice["An AMM liquidity position is a contract"]:::proved
   marginalUtilityIsSdf["Marginal utility is the stochastic discount factor of a complete market"]:::proved
@@ -232,12 +229,11 @@ graph TD
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   marketHansenJagannathan["The Hansen–Jagannathan bound for a market with a pricing measure"]:::proved
   marketSdfCapm["The security market line for a market with a pricing measure"]:::proved
+  oneDateMarket["The one-date market and its pricing measures"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   rockafellarUryasev["Rockafellar–Uryasev formula"]:::proved
-  smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
   superhedgingDuality["Superhedging duality, one period and finitely many states"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
-  trinomialMomentMatching["Trinomial lattice step as a pricing measure"]:::proved
   vasicekPriceSolvesPde["The Vasicek market price solves the Vasicek PDE"]:::proved
   zeroCouponBondPrice["The zero-coupon bond price is a price"]:::proved
   bsArbitrageFreePrice["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
@@ -245,14 +241,18 @@ graph TD
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
   immunizationMarketPrice["Immunization for market prices"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
-  jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
+  insuredMarket["The insured market and its Esscher pricing measure"]:::proved
+  jumpDiffusionMarket["The jump-diffusion market at one date"]:::proved
   keyRateMarketPrice["Key-rate durations for market prices"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
   piterbargCounterexample["A law and a continuous scale for which Piterbarg's formula fails"]:::proved
   piterbargCriterion["Piterbarg's formula holds in every market of Gulisashvili's class exactly when the scale has no sharp rises"]:::proved
+  smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
+  trinomialMomentMatching["Trinomial lattice step as a pricing measure"]:::proved
+  jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
+  kellyIsLogOptimal["The Kelly wealth is the numéraire portfolio of the betting market"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
-  kellyIsLogOptimal["The Kelly wealth is the numéraire portfolio of the betting market"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     logOptimalNumeraire["Log-optimal portfolio is the numéraire"]:::frontier
@@ -572,8 +572,6 @@ graph TD
   itoIntegralClm --> martingaleRepresentation
   mertonDefaultProbability --> mertonStructuralDefault
   standardNormalCdf --> mertonStructuralDefault
-  market --> oneDateMarket
-  pricingMeasure --> oneDateMarket
   brownianMotion --> physicalMeasurePricing
   contract --> physicalMeasurePricing
   contractValue --> physicalMeasurePricing
@@ -734,9 +732,6 @@ graph TD
   pricingFunctional --> impliedVolLargeStrike
   pricingMeasure --> impliedVolLargeStrike
   standardNormalCdf --> impliedVolLargeStrike
-  market --> insuredMarket
-  pricingMeasure --> insuredMarket
-  oneDateMarket --> insuredMarket
   contract --> interestRateParity
   contractValue --> interestRateParity
   fxForward --> interestRateParity
@@ -744,10 +739,6 @@ graph TD
   pricingFunctional --> interestRateParity
   brownianMotion --> itoProductRule
   itoFormulaC2 --> itoProductRule
-  market --> jumpDiffusionMarket
-  pricingMeasure --> jumpDiffusionMarket
-  compoundPoissonMgf --> jumpDiffusionMarket
-  oneDateMarket --> jumpDiffusionMarket
   contract --> jumpDiffusionPrice
   contractValue --> jumpDiffusionPrice
   market --> jumpDiffusionPrice
@@ -809,6 +800,9 @@ graph TD
   pricingFunctional --> marketSdfCapm
   pricingMeasure --> marketSdfCapm
   sdfCapmHansenJagannathan --> marketSdfCapm
+  market --> oneDateMarket
+  pricingMeasure --> oneDateMarket
+  revealedMarket --> oneDateMarket
   expectedShortfall --> quantileElicitability
   quantile --> quantileElicitability
   valueAtRisk --> quantileElicitability
@@ -817,12 +811,6 @@ graph TD
   quantile --> rockafellarUryasev
   valueAtRisk --> rockafellarUryasev
   quantileTransform --> rockafellarUryasev
-  contract --> smileNoArbitrage
-  contractValue --> smileNoArbitrage
-  market --> smileNoArbitrage
-  pricingFunctional --> smileNoArbitrage
-  pricingMeasure --> smileNoArbitrage
-  oneDateMarket --> smileNoArbitrage
   coherentRiskRepresentation --> superhedgingDuality
   superhedgingCoherent --> superhedgingDuality
   superhedgingPriceLowerBound --> superhedgingDuality
@@ -831,9 +819,6 @@ graph TD
   market --> timeDependentVolMarket
   pricingMeasure --> timeDependentVolMarket
   blackScholesMarket --> timeDependentVolMarket
-  market --> trinomialMomentMatching
-  pricingMeasure --> trinomialMomentMatching
-  oneDateMarket --> trinomialMomentMatching
   brownianMotion --> vasicekPriceSolvesPde
   contract --> vasicekPriceSolvesPde
   contractValue --> vasicekPriceSolvesPde
@@ -877,15 +862,13 @@ graph TD
   pricingFunctional --> impermanentLoss
   v3PositionValue --> impermanentLoss
   lpPositionPrice --> impermanentLoss
-  contract --> jumpDiffusionMarketIncomplete
-  contractValue --> jumpDiffusionMarketIncomplete
-  market --> jumpDiffusionMarketIncomplete
-  pricingFunctional --> jumpDiffusionMarketIncomplete
-  pricingMeasure --> jumpDiffusionMarketIncomplete
-  compoundPoissonMgf --> jumpDiffusionMarketIncomplete
-  jumpDiffusionIncompleteness --> jumpDiffusionMarketIncomplete
-  jumpDiffusionMarket --> jumpDiffusionMarketIncomplete
-  oneDateMarket --> jumpDiffusionMarketIncomplete
+  market --> insuredMarket
+  pricingMeasure --> insuredMarket
+  oneDateMarket --> insuredMarket
+  market --> jumpDiffusionMarket
+  pricingMeasure --> jumpDiffusionMarket
+  compoundPoissonMgf --> jumpDiffusionMarket
+  oneDateMarket --> jumpDiffusionMarket
   contract --> keyRateMarketPrice
   market --> keyRateMarketPrice
   pricingFunctional --> keyRateMarketPrice
@@ -912,6 +895,34 @@ graph TD
   standardNormalCdf --> piterbargCriterion
   impliedVolLargeStrike --> piterbargCriterion
   revealedMarket --> piterbargCriterion
+  contract --> smileNoArbitrage
+  contractValue --> smileNoArbitrage
+  market --> smileNoArbitrage
+  pricingFunctional --> smileNoArbitrage
+  pricingMeasure --> smileNoArbitrage
+  oneDateMarket --> smileNoArbitrage
+  market --> trinomialMomentMatching
+  pricingMeasure --> trinomialMomentMatching
+  oneDateMarket --> trinomialMomentMatching
+  contract --> jumpDiffusionMarketIncomplete
+  contractValue --> jumpDiffusionMarketIncomplete
+  market --> jumpDiffusionMarketIncomplete
+  pricingFunctional --> jumpDiffusionMarketIncomplete
+  pricingMeasure --> jumpDiffusionMarketIncomplete
+  compoundPoissonMgf --> jumpDiffusionMarketIncomplete
+  jumpDiffusionIncompleteness --> jumpDiffusionMarketIncomplete
+  jumpDiffusionMarket --> jumpDiffusionMarketIncomplete
+  oneDateMarket --> jumpDiffusionMarketIncomplete
+  contract --> kellyIsLogOptimal
+  contractValue --> kellyIsLogOptimal
+  expectedUtility --> kellyIsLogOptimal
+  market --> kellyIsLogOptimal
+  pricingFunctional --> kellyIsLogOptimal
+  pricingMeasure --> kellyIsLogOptimal
+  expectedUtilityIntegral --> kellyIsLogOptimal
+  kellyCriterion --> kellyIsLogOptimal
+  logOptimalNumeraireOnePeriod --> kellyIsLogOptimal
+  oneDateMarket --> kellyIsLogOptimal
   contract --> quotesMarketRealisation
   market --> quotesMarketRealisation
   pricingFunctional --> quotesMarketRealisation
@@ -923,16 +934,6 @@ graph TD
   pricingMeasure --> sviMarketRealisation
   standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
-  contract --> kellyIsLogOptimal
-  contractValue --> kellyIsLogOptimal
-  expectedUtility --> kellyIsLogOptimal
-  market --> kellyIsLogOptimal
-  pricingFunctional --> kellyIsLogOptimal
-  pricingMeasure --> kellyIsLogOptimal
-  expectedUtilityIntegral --> kellyIsLogOptimal
-  kellyCriterion --> kellyIsLogOptimal
-  logOptimalNumeraireOnePeriod --> kellyIsLogOptimal
-  oneDateMarket --> kellyIsLogOptimal
   emm --> calibratedMartingaleMeasures
   marketCarrMadan --> calibratedMartingaleMeasures
   brownianMotion --> markovMartingale
@@ -1256,7 +1257,6 @@ graph TD
 | `thm:market-ftap` The fundamental theorem of asset pricing for a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-ftap%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:merton-structural-default` Merton's structural model of default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-structural-default%22%20in%3Abody) |
-| `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
@@ -1291,10 +1291,8 @@ graph TD
 | `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
 | `thm:hoeffding-covariance` Hoeffding's covariance identity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahoeffding-covariance%22%20in%3Abody) |
 | `thm:implied-vol-large-strike` Gulisashvili's formula: implied volatility at large strikes and the tail index | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-large-strike%22%20in%3Abody) |
-| `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:interest-rate-parity` Covered interest-rate parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainterest-rate-parity%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
-| `thm:jump-diffusion-market` The jump-diffusion market at one date | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market%22%20in%3Abody) |
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
 | `thm:lp-position-price` An AMM liquidity position is a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alp-position-price%22%20in%3Abody) |
 | `thm:marginal-utility-is-sdf` Marginal utility is the stochastic discount factor of a complete market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarginal-utility-is-sdf%22%20in%3Abody) |
@@ -1305,12 +1303,11 @@ graph TD
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:market-hansen-jagannathan` The Hansen–Jagannathan bound for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-hansen-jagannathan%22%20in%3Abody) |
 | `thm:market-sdf-capm` The security market line for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-sdf-capm%22%20in%3Abody) |
+| `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:rockafellar-uryasev` Rockafellar–Uryasev formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arockafellar-uryasev%22%20in%3Abody) |
-| `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
 | `thm:superhedging-duality` Superhedging duality, one period and finitely many states | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-duality%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
-| `thm:trinomial-moment-matching` Trinomial lattice step as a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atrinomial-moment-matching%22%20in%3Abody) |
 | `thm:vasicek-price-solves-pde` The Vasicek market price solves the Vasicek PDE | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-price-solves-pde%22%20in%3Abody) |
 | `thm:zero-coupon-bond-price` The zero-coupon bond price is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Azero-coupon-bond-price%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
@@ -1318,14 +1315,18 @@ graph TD
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
 | `thm:immunization-market-price` Immunization for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimmunization-market-price%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
-| `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
+| `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
+| `thm:jump-diffusion-market` The jump-diffusion market at one date | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market%22%20in%3Abody) |
 | `thm:key-rate-market-price` Key-rate durations for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-market-price%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
 | `thm:piterbarg-counterexample` A law and a continuous scale for which Piterbarg's formula fails | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula holds in every market of Gulisashvili's class exactly when the scale has no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
+| `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
+| `thm:trinomial-moment-matching` Trinomial lattice step as a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atrinomial-moment-matching%22%20in%3Abody) |
+| `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
+| `thm:kelly-is-log-optimal` The Kelly wealth is the numéraire portfolio of the betting market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akelly-is-log-optimal%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
-| `thm:kelly-is-log-optimal` The Kelly wealth is the numéraire portfolio of the betting market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akelly-is-log-optimal%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:markov-martingale` Markov martingales | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
