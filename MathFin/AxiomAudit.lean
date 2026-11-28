@@ -3433,6 +3433,14 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.isPricingMeasure_revealed
 
+/-- info: 'MathFin.Market.forall_isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.forall_isPricingMeasure_revealed_iff
+
+/-- info: 'MathFin.Market.IsPricingMeasure.congr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.congr
+
 /-- info: 'MathFin.Market.exists_isPricingMeasure_forall_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.exists_isPricingMeasure_forall_maturity

@@ -94,6 +94,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   one.
 * `Market.IsPricingMeasure.exists_isEquivProbMeasure`: a pricing measure agrees on `𝓕 T` with a
   pricing measure equivalent to `P` everywhere.
+* `Market.IsPricingMeasure.congr`: markets with the same reference measure and information whose
+  deflated assets agree up to the horizon have the same pricing measures up to it.
 * `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price
   (`Market.IsPricingMeasure.price_pay_obs_of_ae_eq` when that price is a known constant);
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
@@ -309,6 +311,20 @@ theorem IsPricingMeasure.of_trim_eq {M : Market ι Ω} {T : ℝ≥0} {Q Q' : Mea
     exact hQ.ac
   · rw [← h]
     exact hQ.ac'
+
+/-- **Markets that agree up to the horizon have the same pricing measures up to it.** If `M'` has
+the reference measure and the information of `M`, and its deflated assets are those of `M` at
+every date `t ≤ T`, then a measure that prices `M` up to `T` prices `M'` up to `T`: the definition
+reads nothing else of a market. -/
+theorem IsPricingMeasure.congr {M M' : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) (hP : M'.P = M.P) (h𝓕 : M'.𝓕 = M.𝓕)
+    (hdefl : ∀ i, ∀ t ≤ T, M'.deflated i t = M.deflated i t) : M'.IsPricingMeasure T Q := by
+  obtain ⟨P', 𝓕', asset', numeraire', hpos', hasset', hnum'⟩ := M'
+  obtain rfl : P' = M.P := hP
+  obtain rfl : 𝓕' = M.𝓕 := h𝓕
+  refine ⟨hQ.isProb, hQ.ac, hQ.ac', fun i ↦ ?_⟩
+  convert hQ.martingale i using 2 with t
+  exact hdefl i _ (min_le_right t T)
 
 /-- **A pricing measure agrees on `𝓕 T` with one equivalent to `P` everywhere.** Weight `P` by the
 density of `Q` with respect to `P` on `𝓕 T` (`exists_isEquivProbMeasure_trim_eq`); the deflated
