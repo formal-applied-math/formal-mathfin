@@ -531,7 +531,8 @@ Adding a common constant to a representing utility makes every coordinate positi
 theorem isVNMPreference_iff_exists_pos_statePricePricing
     {R : StdSimplex ℝ O → StdSimplex ℝ O → Prop} :
     IsVNMPreference R ↔ ∃ z : O → ℝ, (∀ i, 0 < z i) ∧ ∀ p q : StdSimplex ℝ O,
-      R p q ↔ statePricePricing Finset.univ z q.weights ≤ statePricePricing Finset.univ z p.weights := by
+      R p q ↔ statePricePricing Finset.univ z q.weights ≤
+        statePricePricing Finset.univ z p.weights := by
   classical
   constructor
   · intro hR
@@ -543,7 +544,8 @@ theorem isVNMPreference_iff_exists_pos_statePricePricing
         Finset.single_le_sum (f := fun j ↦ |u j|) (fun j _ ↦ abs_nonneg (u j)) (Finset.mem_univ i)
       dsimp [b]
       linarith [neg_le_abs (u i)]
-    · exact fun p q ↦ (hu p q).trans (prefersEU_iff_affine_statePricePricing u (b := b) zero_lt_one p q)
+    · exact fun p q ↦ (hu p q).trans
+        (prefersEU_iff_affine_statePricePricing u (b := b) zero_lt_one p q)
   · rintro ⟨z, _, hz⟩
     have hu : IsEURepresentation R z := by
       intro p q
