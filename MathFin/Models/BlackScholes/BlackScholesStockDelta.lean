@@ -122,6 +122,7 @@ theorem deltaHedgeLp_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measur
       Function.uncurry fun (s : ℝ≥0) ω ↦ deltaHedgeIntegrand K r σ S_0 T s (B s ω) :=
   MemLp.coeFn_toLp _
 
+omit mΩ in
 /-- **The delta hedge integrand has continuous paths up to every `T' < T`**: after the smooth cap
 of time `timeCap T' T` it is jointly continuous (`continuous_deltaHedgeIntegrand_comp`), and the
 cap is the identity on `[0, T']`. -/

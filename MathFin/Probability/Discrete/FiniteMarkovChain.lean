@@ -123,6 +123,7 @@ def IsStationary (P : Matrix S S ℝ) (π : Convexity.StdSimplex ℝ S) : Prop :
 noncomputable def lazyChain (P : Matrix S S ℝ) : Matrix S S ℝ :=
   (1 / 2 : ℝ) • (1 : Matrix S S ℝ) + (1 / 2 : ℝ) • P
 
+omit [DecidableEq S] in
 lemma IsStationary.sum_mul {π : Convexity.StdSimplex ℝ S} (h : IsStationary P π) (j : S) :
     ∑ i, π.weights i * P i j = π.weights j :=
   congrFun h j
@@ -134,6 +135,7 @@ lemma IsPrimitive.isIrreducible (h : IsPrimitive P) : IsIrreducible P :=
 
 /-! ### Positivity -/
 
+omit [DecidableEq S] in
 lemma pos_mul_apply {A B : Matrix S S ℝ} (hA : ∀ i j, 0 ≤ A i j) (hB : ∀ i j, 0 ≤ B i j)
     {i j l : S} (h₁ : 0 < A i j) (h₂ : 0 < B j l) : 0 < (A * B) i l := by
   rw [Matrix.mul_apply]
@@ -249,18 +251,21 @@ theorem IsStationary.eq_of_isIrreducible (hP : P ∈ rowStochastic ℝ S) (hirr 
 
 /-! ### Doeblin's contraction -/
 
+omit [DecidableEq S] in
 lemma sum_mul_le_of_le {R : Matrix S S ℝ} (hR0 : ∀ i j, 0 ≤ R i j) (hR1 : ∀ i, ∑ j, R i j = 1)
     {v : S → ℝ} {b : ℝ} (hv : ∀ k, v k ≤ b) (i : S) : ∑ k, R i k * v k ≤ b :=
   calc ∑ k, R i k * v k ≤ ∑ k, R i k * b :=
         Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hv k) (hR0 i k)
     _ = b := by rw [← Finset.sum_mul, hR1 i, one_mul]
 
+omit [DecidableEq S] in
 lemma le_sum_mul_of_le {R : Matrix S S ℝ} (hR0 : ∀ i j, 0 ≤ R i j) (hR1 : ∀ i, ∑ j, R i j = 1)
     {v : S → ℝ} {a : ℝ} (hv : ∀ k, a ≤ v k) (i : S) : a ≤ ∑ k, R i k * v k :=
   calc a = ∑ k, R i k * a := by rw [← Finset.sum_mul, hR1 i, one_mul]
     _ ≤ ∑ k, R i k * v k :=
         Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (hv k) (hR0 i k)
 
+omit [DecidableEq S] in
 /-- One Doeblin step: if every entry of the stochastic matrix `Q` is at least `ε` and the values
 of `v` lie within `δ` of each other, then the values of `Q v` lie within `(1 - |S| ε) δ`. -/
 lemma doeblin_step {Q : Matrix S S ℝ} {ε : ℝ} (hQ0 : ∀ i j, 0 ≤ Q i j)
@@ -458,6 +463,7 @@ lemma lazyChain_mem (hP : P ∈ rowStochastic ℝ S) : lazyChain P ∈ rowStocha
   exact convex_rowStochastic (R := ℝ) (n := S) h1 hP (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
 
+omit [Fintype S] in
 lemma lazyChain_apply (P : Matrix S S ℝ) (i j : S) :
     lazyChain P i j = 1 / 2 * (1 : Matrix S S ℝ) i j + 1 / 2 * P i j := by
   simp only [lazyChain, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]

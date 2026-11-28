@@ -467,6 +467,7 @@ lemma setOf_return_eq_iUnion (i : ι) :
     obtain ⟨k, hk⟩ := Set.mem_iUnion.1 hω
     exact ⟨k + 1, Nat.succ_pos k, ((mem_firstReturnAt i (k + 1) ω).1 hk).1⟩
 
+omit [Countable ι] in
 lemma measurableSet_visit (i : ι) (m : ℕ) : MeasurableSet {ω : ℕ → ι | ω m = i} := by
   change MeasurableSet ((fun ω : ℕ → ι ↦ ω m) ⁻¹' {i})
   exact (measurable_pi_apply m) (measurableSet_singleton i)
@@ -525,6 +526,7 @@ lemma mem_stepCylinder (a b : ι) (ω : ℕ → ι) : ω ∈ stepCylinder a b �
     · simpa using h0
     · simpa using h1
 
+omit [Countable ι] in
 lemma measurableSet_stepCylinder (a b : ι) : MeasurableSet (stepCylinder a b) :=
   measurableSet_pathCylinder _ 1
 
@@ -598,9 +600,11 @@ matrix to which the linear algebra of `FiniteMarkovChain.lean` applies. -/
 noncomputable def transitionMatrix [Fintype ι] (P : ι → PMF ι) : Matrix ι ι ℝ :=
   Matrix.of fun a b ↦ (P a b).toReal
 
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι] in
 lemma transitionMatrix_apply [Fintype ι] (P : ι → PMF ι) (a b : ι) :
     transitionMatrix P a b = (P a b).toReal := rfl
 
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι] in
 /-- The transition matrix of one-step laws is row-stochastic. -/
 lemma transitionMatrix_mem_rowStochastic [Fintype ι] [DecidableEq ι] (P : ι → PMF ι) :
     transitionMatrix P ∈ Matrix.rowStochastic ℝ ι := by

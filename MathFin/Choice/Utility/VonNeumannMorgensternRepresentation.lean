@@ -150,9 +150,11 @@ namespace IsVNMPreference
 
 variable {R : StdSimplex ℝ O → StdSimplex ℝ O → Prop}
 
+omit [Fintype O] in
 theorem refl (hR : IsVNMPreference R) (p : StdSimplex ℝ O) : R p p :=
   (hR.total p p).elim id id
 
+omit [Fintype O] in
 /-- Independence with the common lottery in the first slot, at a weight in `[0, 1)`. -/
 theorem independence_right (hR : IsVNMPreference R) {q q' r : StdSimplex ℝ O} {γ : ℝ}
     (h₀ : 0 ≤ γ) (h₁ : γ < 1) :
@@ -160,6 +162,7 @@ theorem independence_right (hR : IsVNMPreference R) {q q' r : StdSimplex ℝ O} 
   have h := hR.independence (p := q) (q := q') (r := r) (sub_pos.2 h₁) (sub_le_self 1 h₀)
   rwa [← StdSimplex.mix_comm h₀ h₁.le r q, ← StdSimplex.mix_comm h₀ h₁.le r q'] at h
 
+omit [Fintype O] in
 /-- Strict independence: `p ≻ q` gives `mix α p r ≻ mix α q r`. -/
 theorem strict_independence (hR : IsVNMPreference R) {p q r : StdSimplex ℝ O} {α : ℝ}
     (h₀ : 0 < α) (h₁ : α ≤ 1) (h : ¬ R q p) :

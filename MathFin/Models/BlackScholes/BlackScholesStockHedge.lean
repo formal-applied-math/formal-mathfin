@@ -79,6 +79,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-! ### The volatility `σ S` is square-integrable -/
 
+omit mΩ in
 /-- The square of the diffusion coefficient, as a constant times an exponential of the Brownian
 value. -/
 theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
@@ -90,6 +91,7 @@ theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
   rw [mul_pow, mul_pow, sq (Real.exp _), ← Real.exp_add, h, Real.exp_add]
   ring
 
+omit [IsProbabilityMeasure μ] in
 /-- **Second moment of the diffusion coefficient.** At a time `s ≤ T`, `(σ S_s)²` is integrable
 with expectation at most `σ² S₀² e^{|2r + σ²| T}`: the lognormal moment
 `𝔼 exp(2σ B_s) = exp(2σ² s)`. -/
@@ -138,6 +140,7 @@ theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
     (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) T _
     fun s hs ↦ integral_sq_diffusion_pathAssets_le hB S_0 r σ hs.2
 
+omit mΩ in
 /-- Every path of the diffusion coefficient is continuous. -/
 theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
     (S_0 r σ : ℝ) (T : ℝ≥0) (ω : Ω) :
@@ -193,6 +196,7 @@ theorem pricePath_stockVol_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, 
   rw [h3]
   exact congrArg (fun x ↦ S_0 + x) h2.symm
 
+omit mΩ in
 /-- Discounting the stock at the rate `r` removes the drift: `e^{−rt} S_t` is the path with rate
 `0`. -/
 theorem exp_neg_mul_pathAssets (S_0 r σ : ℝ) (t : ℝ≥0) (ω : Ω) :

@@ -72,6 +72,7 @@ lemma chainLaw_pair_toReal (j m : ℕ) (x y : S) :
       = chainLaw K i {ω | ω j = x} * chainLaw K x {ω | ω m = y} := h
   rw [h', ENNReal.toReal_mul, chainLaw_visit_toReal_eq_pow, chainLaw_visit_toReal_eq_pow]
 
+omit [DecidableEq S] in
 /-- A function of two coordinates of a trajectory is integrable against a finite measure: it takes
 finitely many values. -/
 lemma integrable_pair (μ : Measure (ℕ → S)) [IsFiniteMeasure μ] (φ : S → S → ℝ) (j k : ℕ) :
@@ -83,6 +84,7 @@ lemma integrable_pair (μ : Measure (ℕ → S)) [IsFiniteMeasure μ] (φ : S �
   · exact Finset.single_le_sum (f := fun p : S × S ↦ ‖φ p.1 p.2‖) (fun _ _ ↦ norm_nonneg _)
       (Finset.mem_univ (ω j, ω k))
 
+omit [DecidableEq S] in
 /-- The expectation of a function of two coordinates of a trajectory, as a double sum over the
 values of the two coordinates. -/
 lemma integral_pair (μ : Measure (ℕ → S)) [IsFiniteMeasure μ] (j k : ℕ) (φ : S → S → ℝ) :
