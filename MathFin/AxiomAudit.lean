@@ -3424,3 +3424,19 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.exists_not_piterbargFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exists_not_piterbargFormula
+
+/-- info: 'MathFin.Market.ae_eq_condExp_revealedSpace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.ae_eq_condExp_revealedSpace
+
+/-- info: 'MathFin.Market.isPricingMeasure_revealed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isPricingMeasure_revealed
+
+/-- info: 'MathFin.Market.exists_isPricingMeasure_forall_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isPricingMeasure_forall_maturity
+
+/-- info: 'MathFin.exists_market_not_piterbargFormula_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_market_not_piterbargFormula_of_lt

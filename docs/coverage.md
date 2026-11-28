@@ -28,8 +28,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### Implied volatility at large strikes; Piterbarg's formula (2026-11-26)
 
-Nine `full` entries in `benchmarks/black_scholes.json`: the corpus goes from 924 to 933 entries,
-886 of them full. The question is the survey candidate "Piterbarg's conjecture on the
+Nine `full` entries in `benchmarks/black_scholes.json` and, since the revision of 2026-11-27, one
+in `benchmarks/no_arbitrage.json`: the corpus goes from 924 to 934 entries, 887 of them full. The
+question is the survey candidate "Piterbarg's conjecture on the
 implied-volatility lim sup when all moments are finite"
 (`docs/research-problems/candidates-2026-11-19.json`), whose `residual_statement` sketched the
 counterexample that this batch proves. That record writes the conjecture with `√(log K)` in the
@@ -45,6 +46,13 @@ that inequality under a regularity condition (57) on `w`, and closes the section
 flats and steep ramps, (63)–(65), for which (57) fails. Whether (55) fails for such a scale, the
 preprint does not say. The batch proves his theorem, shows that (57) is also necessary, and
 gives an explicit law on a scale of that kind for which (55) fails.
+
+The revision of 2026-11-27 answers a review of the pull request. Sufficiency of (57) now covers a
+nonnegative asset, with an atom at `0` allowed. Every refuting market is now of Gulisashvili's
+class: his standing assumptions (a nonnegative price that starts at a constant `x₀ > 0`, with a
+pricing measure up to every horizon) and his class `PF_∞` (calls worth something at every
+maturity), where the first version used a one-date market. The criterion quantifies over the
+markets of that class.
 
 - **`mf-implied-vol-exists-unique`** (MathFin/Models/BlackScholes/ImpliedVolatility.lean,
   MathFin/Models/ModelFree/MarketImpliedVol.lean): every call price strictly inside the
@@ -79,21 +87,28 @@ gives an explicit law on a scale of that kind for which (55) fails.
 - **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFin/Probability/Laws/SharpRises.lean,
   ExpMomentIndices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
   nonnegative on `(0, ∞)` with `w(x)/log x → ∞`, `p̂_w = p̃_w` for every probability law on the
-  positive reals with all moments finite if and only if `w` satisfies Gulisashvili's condition
-  (57) (`HasNoSharpRises`). `p̃_w ≤ p̂_w` always (his Lemma 4.1), sufficiency is his Lemma 4.3
-  and needs no moments, and necessity puts atoms at the sharp rises. The condition holds for the
-  scale `w(x) = x` (`hasNoSharpRises_id`).
+  nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
+  the maturity in the setting of the conjecture) if and only if `w` satisfies Gulisashvili's
+  condition (57) (`HasNoSharpRises`). `p̃_w ≤ p̂_w` always (his Lemma 4.1), sufficiency is his
+  Lemma 4.3 and needs neither the moments nor the support, and necessity puts atoms at the sharp
+  rises. The law may charge `0`: an
+  atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
+  integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
   (MathFin/Models/ModelFree/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
-  `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market,
-  for every pricing measure under which the asset is positive with all moments finite, if and
-  only if `w` satisfies (57) (`forall_piterbargFormula_iff_hasNoSharpRises`); for a scale that
-  violates (57), some law with all moments finite refutes it in a market of that law
-  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). Under (57) it holds without the
-  moments (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the scale `w(x) = x`
-  of exponential tails (`Market.piterbargFormula_id`).
+  `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
+  of Gulisashvili's class (the money-market numéraire, a pricing measure up to every horizon, an
+  asset that starts at a constant `x₀ > 0` and is nonnegative at every date, calls of every
+  positive maturity worth something), at every maturity at which the asset has all moments
+  finite, if and only if `w` satisfies (57) (`forall_piterbargFormula_iff_hasNoSharpRises`); for
+  a scale that violates (57), some law with all moments finite refutes it, at every rate and
+  maturity, in a market of that class (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).
+  Under (57) it holds with less: a pricing measure up to `T`, an asset that is nonnegative at
+  `T` and may vanish there with positive probability, and a positive price of the asset
+  delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the scale
+  `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
   **`mf-piterbarg-formula-counterexample`** (MathFin/Probability/Laws/TriplingScale.lean,
   PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
@@ -104,17 +119,31 @@ gives an explicit law on a scale of that kind for which (55) fails.
   the index 3), not the `1/√(2T)` of (55). The scale is a relative of the paper's closing
   example (63)–(65); the law on it is what the paper does not have. The statement of
   record, `exists_not_piterbargFormula`, exhibits the law, the scale and, at every rate and
-  maturity, a market with that law as pricing measure in which an implied volatility exists at
-  large strikes.
+  maturity `T`, a market of Gulisashvili's class whose asset has that law at `T` and in which an
+  implied volatility exists at large strikes.
+- **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
+  MathFin/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
+  value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
+  `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
+  probability measure equivalent to the reference measure with `∫_{t<θ} D dQ = s₀·Q{t < θ}` for
+  every `t` prices it up to every horizon, because the discounted price is the Doob martingale
+  of `D` (`Market.ae_eq_condExp_revealedSpace`, `Market.isPricingMeasure_revealed`). With the
+  value independent of the time and quoted at its mean, the condition is Fubini's theorem
+  (`Market.isPricingMeasure_revealed_prod`). So every law on the nonnegative reals with a finite
+  mean and unbounded support is the law at `T` of a stock price of Gulisashvili's class
+  (`Market.exists_isPricingMeasure_forall_maturity`): the value is revealed at a time uniform on
+  `(0, T]`. A revelation at a deterministic date is the one-date market up to that date
+  (`Market.revealedFiltration_const`, `Market.asset_revealed_const`).
 
 Safe wording: "Gulisashvili's formula, `limsup I(K)·√w(K)/log K = 1/√(2T·p̂_w)`, is proved for
 every scale nondecreasing on (0, ∞) with `w(K)/log K → ∞`. Formula (55) of arXiv:1007.5353v1, his
 formulation of Piterbarg's conjecture with `p̃_w`, holds in a market exactly when `p̃_w = p̂_w`.
 For a scale that is nondecreasing and nonnegative on (0, ∞) with `w(K)/log K → ∞`, it holds in
-every market whose asset has all moments finite exactly when the scale satisfies his condition
-(57). It fails for a continuous,
-strictly increasing scale that violates (57): for the tripling scale and the law on its ramps the
-limsup is `1/√(6T)`, not `1/√(2T)`."
+every market of his class (his standing assumptions and `PF_∞`) whose asset has all moments finite
+at the maturity exactly when the scale satisfies his condition (57); under (57) the asset may
+vanish at the maturity with positive probability. It fails for a continuous, strictly increasing
+scale that violates (57): for the tripling scale and the law on its ramps, in a market of that
+class, the limsup is `1/√(6T)`, not `1/√(2T)`."
 
 Not covered, and not to be said:
 
@@ -125,22 +154,21 @@ Not covered, and not to be said:
   summaries of their abstracts and of a few sentences of their text, and none was read. The
   preprint itself has a scale for which (57) fails, its closing example (63)–(65); what it does
   not have is a law on such a scale, or the statement that (55) fails there.
-- That every refuting market is more than a one-date market: the necessity half of the criterion
-  uses the same one-date construction as the counterexample.
-- The paper's class `PF_∞`, which asks for calls that are worth something at every maturity. The
-  market of the counterexample is a one-date market and meets this at the maturity `T` only. A
-  price process with the same law at `T` that meets it at every maturity exists (the discounted
-  asset jumps from its mean to its terminal value at an independent uniform time before `T`); it
-  is not formalized.
-- That the counterexample is a property of the scale alone. It is a property of the pair: the
-  same masses spread over `[n, n + 1/2]` would make the two indices equal.
+- That the refuting markets are continuous or complete models. Each is the market of a value
+  revealed at an independent uniform time before `T`: its price jumps once, and nothing is
+  proved about the uniqueness of its pricing measure. The start at `x₀` and the nonnegativity of
+  the price are almost sure statements under the pricing measure.
+- That the counterexample is a property of the scale alone, or that it needs atoms. It is a
+  property of the pair of the scale and the law. In this construction the mass sits at the tops
+  of the ramps; each atom spread uniformly over a short enough interval to its right gives a law
+  with a density whose indices still differ, while the same masses spread over `[n, n + 1/2]`
+  would make the two indices equal. Neither is formalized.
 - The scale-free asymptotic equivalence `I(K) ∼ log K/√(2T·log(1/C(K)))` from which the paper
   derives its Theorem 4.2. The proof here goes through the two one-sided transfers at a given
   scale.
-- Sufficiency for a nonnegative asset (an atom at `0`), and scales other than the identity that
-  satisfy (57), such as the powers `w(x) = x^γ`.
+- Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the eighteen headline declarations. The general
+The curated `MathFin/AxiomAudit.lean` pins the twenty-two headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.
