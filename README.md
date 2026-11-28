@@ -139,7 +139,7 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 [[require]]
 name = "MathFin"
 git = "https://github.com/formal-applied-math/formal-mathfin"
-rev = "v2.0.0"
+rev = "v2.1.0"
 ```
 
 and `import MathFin`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
