@@ -40,7 +40,7 @@ shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 ## Main results
 
 The [landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html) prints
-each of these exactly as Lean states it, with what it does not prove beside it.
+the Lean statements of selected results below and describes the scope of each.
 
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for one or
@@ -89,23 +89,12 @@ each of these exactly as Lean states it, with what it does not prove beside it.
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)).
   Itô's formula in two dimensions is proved for processes driven by one Brownian motion; there is
   no multi-dimensional Brownian motion yet.
-- **Prose against statement.** The failure this library has actually met is prose that claims
-  more than its Lean proves, while the build stays green. [`docs/faithfulness.md`](docs/faithfulness.md)
-  records the 107 times it happened and what now catches it.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
   Outside the library, `sorry` appears on purpose in [`Challenge.lean`](Challenge.lean), the
   comparator's statement, and in [`MathFinFrontier/`](MathFinFrontier), which states open problems
   in Lean.
-
-## How AI is used here
-
-Much of this library was written by AI agents working for the maintainer, under the rules in
-[`CLAUDE.md`](CLAUDE.md) and the gates above. The kernel decides whether a proof is correct. The
-maintainer decides what the library contains, directs and reviews the work, and commissions the
-review of proof content that closes each working session. [`docs/ai.md`](docs/ai.md) says who did what, where AI went wrong, and how the
-library's open-problem work, the cátedra, puts its review on faithfulness rather than correctness.
 
 ## How the library is organized
 

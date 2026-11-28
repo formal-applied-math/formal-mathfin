@@ -44,11 +44,6 @@ url = "tree.html"
 text = "The whole library as one tree: probability at the roots, the pricing trunk, the model families as limbs, with what is proved and what is next."
 
 [[link]]
-title = "When the prose says more than the Lean"
-url = "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/faithfulness.md"
-text = "107 confirmed cases from the library's history where a description claimed more than its statement, and what catches them now."
-
-[[link]]
 title = "The open-problem catalogue"
 url = "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/research-problems/README.md"
 text = "Precise statements, dated sources and resolution searches, with mathematical and Lean status kept apart."
