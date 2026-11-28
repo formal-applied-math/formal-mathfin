@@ -597,11 +597,11 @@ theorem chainLaw_visit_eq_pow [Fintype ι] [DecidableEq ι] (P : ι → PMF ι) 
 
 /-- The transition matrix of the one-step laws `P` as a real matrix, `(P a b).toReal`: the
 matrix to which the linear algebra of `FiniteMarkovChain.lean` applies. -/
-noncomputable def transitionMatrix [Fintype ι] (P : ι → PMF ι) : Matrix ι ι ℝ :=
+noncomputable def transitionMatrix (P : ι → PMF ι) : Matrix ι ι ℝ :=
   Matrix.of fun a b ↦ (P a b).toReal
 
 omit [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι] in
-lemma transitionMatrix_apply [Fintype ι] (P : ι → PMF ι) (a b : ι) :
+lemma transitionMatrix_apply (P : ι → PMF ι) (a b : ι) :
     transitionMatrix P a b = (P a b).toReal := rfl
 
 omit [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι] in

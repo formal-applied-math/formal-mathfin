@@ -274,12 +274,12 @@ theorem hasDerivAt_hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ
   refine key.congr_deriv ?_
   simp only [hestonCoeff, hestonTrapD, hestonTrapE, hestonTrapG] <;> ring
 
-/-- **The `C` ODE at complex `u`.** Under the hypotheses of `hasDerivAt_hestonTrapD`, the trap-form
+/-- **The `C` ODE at complex `u`.** For `ξ ≠ 0`, `b + d ≠ 0` and `‖g E(τ)‖ < 1`, the trap-form
 `C` has derivative `r u + κθ D(τ)` at `τ` — the equation of `hasDerivAt_hestonA` with `u`
 complex, the logarithm being a genuine antiderivative because `1 − g E(τ)` lies in the right half
 plane. -/
 theorem hasDerivAt_hestonTrapC (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
-    (hd : d ^ 2 = hestonDisc κ ξ ρ u) (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
+    (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
     (hτ : ‖hestonTrapG κ ξ ρ u d * hestonTrapE d τ‖ < 1) :
     HasDerivAt (hestonTrapC r κ θ ξ ρ u d)
       (r * u + κ * θ * hestonTrapD κ ξ ρ u d τ) τ := by
@@ -309,13 +309,13 @@ theorem hasDerivAt_hestonTrapD_of_nonneg (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ)
 /-- `hasDerivAt_hestonTrapC` for `τ ≥ 0`, from the two conditions on `(b, d)`:
 `Re d ≥ 0` and `0 < Re(b · conj d)`. -/
 theorem hasDerivAt_hestonTrapC_of_nonneg (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
-    (hd : d ^ 2 = hestonDisc κ ξ ρ u) (hre : 0 ≤ d.re)
+    (hre : 0 ≤ d.re)
     (hang : 0 < (hestonCoeff κ ξ ρ u).re * d.re + (hestonCoeff κ ξ ρ u).im * d.im)
     (hτ : 0 ≤ τ) :
     HasDerivAt (hestonTrapC r κ θ ξ ρ u d)
       (r * u + κ * θ * hestonTrapD κ ξ ρ u d τ) τ :=
   have h := hestonTrapG_norm_lt_one hang
-  hasDerivAt_hestonTrapC r κ θ ξ ρ u d τ hξ hd h.1 (norm_hestonTrapG_mul_E_lt_one h.2 hre hτ)
+  hasDerivAt_hestonTrapC r κ θ ξ ρ u d τ hξ h.1 (norm_hestonTrapG_mul_E_lt_one h.2 hre hτ)
 
 /-! ### The complex exponential-affine family and the Heston generator -/
 
@@ -457,13 +457,13 @@ theorem hasDerivAt_hestonTrapDCalendar (κ ξ ρ : ℝ) (u d : ℂ) (T t : ℝ) 
 /-- **Calendar-time `C`-flow at complex `u`.** Under the same hypotheses, `w ↦ C(T − w)` has
 derivative `−r u − κθ D(T − t)` at `t`. -/
 theorem hasDerivAt_hestonTrapCCalendar (r κ θ ξ ρ : ℝ) (u d : ℂ) (T t : ℝ) (hξ : ξ ≠ 0)
-    (hd : d ^ 2 = hestonDisc κ ξ ρ u) (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
+    (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
     (hτ : ‖hestonTrapG κ ξ ρ u d * hestonTrapE d (T - t)‖ < 1) :
     HasDerivAt (fun w : ℝ ↦ hestonTrapC r κ θ ξ ρ u d (T - w))
       (-(r * u) - κ * θ * hestonTrapD κ ξ ρ u d (T - t)) t := by
   have hts : HasDerivAt (fun w : ℝ ↦ T - w) (-1) t := by
     simpa using (hasDerivAt_id t).const_sub T
-  have hcomp := (hasDerivAt_hestonTrapC r κ θ ξ ρ u d (T - t) hξ hd hbd hτ).scomp t hts
+  have hcomp := (hasDerivAt_hestonTrapC r κ θ ξ ρ u d (T - t) hξ hbd hτ).scomp t hts
   refine hcomp.congr_deriv ?_
   simp only [Complex.real_smul]
   push_cast
@@ -488,7 +488,7 @@ theorem hestonTrapTransform_pde (r κ θ ξ ρ : ℝ) (u d : ℂ) (T t x v : ℝ
   hestonProfileC_pde r κ θ ξ ρ u (fun w ↦ hestonTrapC r κ θ ξ ρ u d (T - w))
     (fun w ↦ hestonTrapD κ ξ ρ u d (T - w)) t x v
     (hasDerivAt_hestonTrapDCalendar κ ξ ρ u d T t hξ hd hbd hτ)
-    (hasDerivAt_hestonTrapCCalendar r κ θ ξ ρ u d T t hξ hd hbd hτ)
+    (hasDerivAt_hestonTrapCCalendar r κ θ ξ ρ u d T t hξ hbd hτ)
 
 /-- Terminal condition of the explicit transform: `Φ(T, x, v) = e^{u x}` (no hypothesis, since
 `C(0) = D(0) = 0`). -/

@@ -268,7 +268,7 @@ lemma le_sum_mul_of_le {R : Matrix S S ℝ} (hR0 : ∀ i j, 0 ≤ R i j) (hR1 : 
 omit [DecidableEq S] in
 /-- One Doeblin step: if every entry of the stochastic matrix `Q` is at least `ε` and the values
 of `v` lie within `δ` of each other, then the values of `Q v` lie within `(1 - |S| ε) δ`. -/
-lemma doeblin_step {Q : Matrix S S ℝ} {ε : ℝ} (hQ0 : ∀ i j, 0 ≤ Q i j)
+lemma doeblin_step {Q : Matrix S S ℝ} {ε : ℝ}
     (hQ1 : ∀ i, ∑ j, Q i j = 1) (hε : ∀ i j, ε ≤ Q i j) {v : S → ℝ} {δ : ℝ}
     (hv : ∀ k l, v k - v l ≤ δ) (i i' : S) :
     ∑ k, Q i k * v k - ∑ k, Q i' k * v k ≤ (1 - (Fintype.card S : ℝ) * ε) * δ := by
@@ -314,8 +314,8 @@ lemma spread_pow (hP : P ∈ rowStochastic ℝ S) {m : ℕ} {ε : ℝ} (hε : �
     have hmn : m ≤ n := le_trans (Nat.le_add_left m (k * m)) hn'
     have hkm : k * m ≤ n - m := Nat.le_sub_of_add_le hn'
     have hpow : P ^ n = P ^ m * P ^ (n - m) := by rw [← pow_add, Nat.add_sub_of_le hmn]
-    obtain ⟨hQ0, hQ1⟩ := Matrix.mem_rowStochastic_iff_sum.1 (pow_mem hP m)
-    have h := doeblin_step hQ0 hQ1 hε (v := fun l => (P ^ (n - m)) l j) (ih (n - m) hkm) i i'
+    have hQ1 := (Matrix.mem_rowStochastic_iff_sum.1 (pow_mem hP m)).2
+    have h := doeblin_step hQ1 hε (v := fun l => (P ^ (n - m)) l j) (ih (n - m) hkm) i i'
     rw [pow_succ', hpow]
     simpa only [Matrix.mul_apply] using h
 
@@ -473,6 +473,7 @@ lemma lazyChain_diag_pos (hP : P ∈ rowStochastic ℝ S) (i : S) : 0 < lazyChai
   have := nonneg_of_mem_rowStochastic hP (i := i) (j := i)
   linarith
 
+omit [Fintype S] in
 lemma lazyChain_pos_of_pos {i l : S} (h : 0 < P i l) :
     0 < lazyChain P i l := by
   rw [lazyChain_apply]

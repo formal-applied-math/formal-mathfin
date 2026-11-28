@@ -75,6 +75,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-! ### The delta hedge integrand as an integrand in `L²` -/
 
+omit mΩ in
 /-- **The hedge integrand is the delta times the volatility of the discounted stock**:
 `σ e^{−rs} S_s Φ(d₁) = Φ(d₁) · σ S̃_s`, with `S̃ = pathAssets S₀ 0 σ B`. -/
 theorem deltaHedgeIntegrand_eq_hedgeDelta_mul (K r σ S_0 T : ℝ) (s : ℝ≥0) (ω : Ω) :
@@ -85,6 +86,7 @@ theorem deltaHedgeIntegrand_eq_hedgeDelta_mul (K r σ S_0 T : ℝ) (s : ℝ≥0)
   simp only [deltaHedgeIntegrand, hedgeDelta, pathAssets_eq_gbmValue]
   linear_combination (σ * Phi (bsd1 (gbmValue S_0 r σ s (B s ω)) K r σ (T - s))) * h
 
+omit mΩ in
 /-- The hedge integrand is dominated by the volatility of the discounted stock: the delta is in
 `[0, 1]`. -/
 theorem abs_deltaHedgeIntegrand_le (K r σ S_0 T : ℝ) (s : ℝ≥0) (ω : Ω) :

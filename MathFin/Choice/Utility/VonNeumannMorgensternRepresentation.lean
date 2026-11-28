@@ -150,11 +150,12 @@ namespace IsVNMPreference
 
 variable {R : StdSimplex ℝ O → StdSimplex ℝ O → Prop}
 
-omit [Fintype O] in
+section
+omit [Fintype O]
+
 theorem refl (hR : IsVNMPreference R) (p : StdSimplex ℝ O) : R p p :=
   (hR.total p p).elim id id
 
-omit [Fintype O] in
 /-- Independence with the common lottery in the first slot, at a weight in `[0, 1)`. -/
 theorem independence_right (hR : IsVNMPreference R) {q q' r : StdSimplex ℝ O} {γ : ℝ}
     (h₀ : 0 ≤ γ) (h₁ : γ < 1) :
@@ -162,7 +163,6 @@ theorem independence_right (hR : IsVNMPreference R) {q q' r : StdSimplex ℝ O} 
   have h := hR.independence (p := q) (q := q') (r := r) (sub_pos.2 h₁) (sub_le_self 1 h₀)
   rwa [← StdSimplex.mix_comm h₀ h₁.le r q, ← StdSimplex.mix_comm h₀ h₁.le r q'] at h
 
-omit [Fintype O] in
 /-- Strict independence: `p ≻ q` gives `mix α p r ≻ mix α q r`. -/
 theorem strict_independence (hR : IsVNMPreference R) {p q r : StdSimplex ℝ O} {α : ℝ}
     (h₀ : 0 < α) (h₁ : α ≤ 1) (h : ¬ R q p) :
@@ -219,6 +219,8 @@ theorem worst_mix (hR : IsVNMPreference R) {x p q : StdSimplex ℝ O} {α : ℝ}
     rwa [StdSimplex.mix_self] at this
   exact hR.trans h1 h2
 
+end
+
 /-- Some lottery is weakly preferred to every lottery. -/
 theorem exists_best [Nonempty O] (hR : IsVNMPreference R) : ∃ b, ∀ p, R b p := by
   obtain ⟨o, -, ho⟩ := exists_forall_of_total_trans
@@ -244,6 +246,9 @@ theorem exists_worst [Nonempty O] (hR : IsVNMPreference R) : ∃ w, ∀ p, R p w
     StdSimplex.mem_of_mix_closed hS (fun o' ↦ ho o' (Finset.mem_univ _)) p⟩
 
 /-! ### Calibration against a best and a worst lottery -/
+
+section
+omit [Fintype O]
 
 /-- For `b ≻ w` the better the weight on `b`, the better the mixture (weak form). -/
 theorem rel_mix_weight (hR : IsVNMPreference R) {b w : StdSimplex ℝ O} (hbw : ¬ R w b)
@@ -317,6 +322,8 @@ theorem exists_indiff (hR : IsVNMPreference R) {b w p : StdSimplex ℝ O}
     obtain ⟨s, hs, hts⟩ := hlub (α' * a) hlt
     obtain ⟨hs0, hs1, hps⟩ := (hT s).1 hs
     exact hα (hR.trans hps (hR.rel_mix_weight hbw ht0 hts.le hs1))
+
+end
 
 /-- **The representation theorem** (existence). -/
 theorem exists_representation (hR : IsVNMPreference R) :

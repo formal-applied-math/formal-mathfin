@@ -139,6 +139,7 @@ lemma abs_integral_mul_shift_le (g : S → ℝ) (j m : ℕ) :
   exact (mul_le_mul hp1 (mul_le_mul_of_nonneg_right hgx (abs_nonneg _))
     (mul_nonneg (abs_nonneg _) (abs_nonneg _)) zero_le_one).trans_eq (one_mul _)
 
+omit [MeasurableSpace S] [MeasurableSingletonClass S] in
 /-- The rows of `Pᵐ` applied to a `π`-centred function tend to zero: `∑ₓ |(Pᵐ g)(x)| → 0` when
 `∑ πg = 0`. -/
 lemma tendsto_sum_abs_pow_mul (hirr : IsIrreducible (transitionMatrix K))
