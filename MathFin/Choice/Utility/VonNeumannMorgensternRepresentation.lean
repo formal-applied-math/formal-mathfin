@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
+public import MathFin.Pricing.StatePrices
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Data.Fintype.Lattice
@@ -71,6 +72,8 @@ indifferent to the degenerate lotteries `δ_o`.
   `a > 0`.
 * `isVNMPreference_iff_exists_eu`: a preference satisfies the axioms if and only if it is
   represented by expected utility.
+* `isVNMPreference_iff_exists_pos_statePricePricing`: a strictly positive state-price vector
+  represents the preference when applied to lottery weights.
 * `isVNMPreference_prefersEU`: the expected-utility preference satisfies the axioms in the form
   used here.
 * `IsEURepresentation.exists_affine`: two representations of the same preference differ by a
@@ -512,5 +515,39 @@ expected utility. -/
 theorem isVNMPreference_iff_exists_eu {R : StdSimplex ℝ O → StdSimplex ℝ O → Prop} :
     IsVNMPreference R ↔ ∃ u : O → ℝ, IsEURepresentation R u :=
   ⟨fun hR ↦ hR.exists_representation, fun ⟨_, hu⟩ ↦ hu.isVNMPreference⟩
+
+/-- On the simplex, positive affine rescaling of utility gives the same ranking when
+state-price pricing evaluates the two lottery weight vectors. -/
+theorem prefersEU_iff_affine_statePricePricing (u : O → ℝ) {a b : ℝ} (ha : 0 < a)
+    (p q : StdSimplex ℝ O) :
+    prefersEU u p q ↔ statePricePricing Finset.univ (fun i ↦ a * u i + b) q.weights ≤
+      statePricePricing Finset.univ (fun i ↦ a * u i + b) p.weights := by
+  simpa only [prefersEU, expectedUtility, statePricePricing, mul_comm] using
+    (prefersEU_affine_invariant u (b := b) ha p q).symm
+
+/-- A finite lottery preference satisfies the von Neumann–Morgenstern axioms exactly when
+one strictly positive state-price vector orders lottery weights as contingent claims.
+Adding a common constant to a representing utility makes every coordinate positive. -/
+theorem isVNMPreference_iff_exists_pos_statePricePricing
+    {R : StdSimplex ℝ O → StdSimplex ℝ O → Prop} :
+    IsVNMPreference R ↔ ∃ z : O → ℝ, (∀ i, 0 < z i) ∧ ∀ p q : StdSimplex ℝ O,
+      R p q ↔ statePricePricing Finset.univ z q.weights ≤ statePricePricing Finset.univ z p.weights := by
+  classical
+  constructor
+  · intro hR
+    obtain ⟨u, hu⟩ := hR.exists_representation
+    let b : ℝ := 1 + ∑ j, |u j|
+    refine ⟨fun i ↦ 1 * u i + b, ?_, ?_⟩
+    · intro i
+      have hi : |u i| ≤ ∑ j, |u j| :=
+        Finset.single_le_sum (f := fun j ↦ |u j|) (fun j _ ↦ abs_nonneg (u j)) (Finset.mem_univ i)
+      dsimp [b]
+      linarith [neg_le_abs (u i)]
+    · exact fun p q ↦ (hu p q).trans (prefersEU_iff_affine_statePricePricing u (b := b) zero_lt_one p q)
+  · rintro ⟨z, _, hz⟩
+    have hu : IsEURepresentation R z := by
+      intro p q
+      simpa only [prefersEU, expectedUtility, statePricePricing, mul_comm] using hz p q
+    exact hu.isVNMPreference
 
 end MathFin

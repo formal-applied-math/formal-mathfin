@@ -34,6 +34,7 @@ import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
@@ -185,6 +186,7 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Discrete.OptionalSamplingInequality
 import MathFin.Probability.Discrete.SnellEnvelope
@@ -280,6 +282,12 @@ attribute [blueprint "def:brownian-motion"
 
 -- ===== probability/discrete: Discrete time =====
 
+attribute [blueprint "def:finite-stationary-distribution"
+  (title := "Stationary distribution of a finite chain")
+  (statement := /-- A probability vector is stationary when multiplication by the transition
+  matrix on the right fixes its row of weights. -/)]
+  MathFin.FiniteMarkov.IsStationary
+
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
   (statement := /-- The law of a countable-state Markov chain, constructed on infinite
@@ -288,6 +296,12 @@ attribute [blueprint "thm:markov-path-law"
   \mathrm{init}(i_0)\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product
   recursion of the marginals (Saporito 1.1.2). -/)]
   MathFin.markovPathMeasure_cylinder
+
+attribute [blueprint "thm:finite-chain-visit-convergence"
+  (title := "Convergence of finite-chain visit probabilities")
+  (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
+  the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
+  MathFin.FiniteMarkov.tendsto_chainLaw_visit
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -324,6 +338,13 @@ attribute [blueprint "thm:snell-envelope"
   attained by the first time the envelope meets the reward. The minimality holds more generally
   for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
   MathFin.snellEnvelope_optimalStopping
+
+attribute [blueprint "thm:exponential-martingale-independent-increments"
+  (title := "Exponential martingale from independent increments")
+  (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
+  is independent of the past at $s$ and has exponential mean $e^{\psi(t)-\psi(s)}$, then
+  $e^{X_t-\psi(t)}$ is a martingale. -/)]
+  MathFin.martingale_exp_sub_of_indep_increments
 
 attribute [blueprint "thm:martingale-transform"
   (title := "Martingale transform")
@@ -446,6 +467,12 @@ attribute [blueprint "thm:martingale-representation"
   $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
   and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
   MathFin.martingale_representation
+
+attribute [blueprint "def:continuous-doleans-exponential"
+  (title := "Continuous Doléans exponential")
+  (statement := /-- For a supplied terminal stochastic integral $W$ and integrand $\theta$,
+  the terminal exponential is $\exp(-W-\tfrac12\int_0^T\theta_s^2\,ds)$. -/)]
+  MathFin.contDoleansExp
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
@@ -1125,6 +1152,12 @@ attribute [blueprint "thm:american-put-premium"
   MathFin.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation
 
 -- ===== valuation/volatility: Volatility =====
+
+attribute [blueprint "def:heston-affine-intercept"
+  (title := "Heston affine intercept")
+  (statement := /-- The real affine intercept combines the linear drift term $ru\tau$ with
+  the logarithmic primitive of the variance coefficient in the Heston Riccati system. -/)]
+  MathFin.Heston.hestonA
 
 attribute [blueprint "def:heston-transform"
   (title := "The explicit Heston transform")

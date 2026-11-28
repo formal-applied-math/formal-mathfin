@@ -42,54 +42,26 @@ namespace MathFin.Heston
 
 /-! ### Real algebra -/
 
-private theorem trapD_real (b γ ξ w e D : ℝ) (hξ : ξ ≠ 0) (hbp : b + γ ≠ 0) (he : e ≠ 0)
-    (hD : D ≠ 0) (hDdef : D = (γ + b) * e + (γ - b)) (hw : ξ ^ 2 * w = b ^ 2 - γ ^ 2) :
-    (b - γ) / ξ ^ 2 * ((1 - e⁻¹) / (1 - (b - γ) / (b + γ) * e⁻¹)) = w * (e - 1) / D := by
-  have hg : 1 - (b - γ) / (b + γ) * e⁻¹ = D / ((b + γ) * e) := by
-    rw [hDdef]
-    first
-      | (field_simp; ring)
-      | field_simp
-  have hw' : w = (b ^ 2 - γ ^ 2) / ξ ^ 2 :=
-    (eq_div_iff (pow_ne_zero 2 hξ)).2 ((mul_comm w (ξ ^ 2)).trans hw)
-  rw [hg, hw']
-  first
-    | (field_simp; ring)
-    | field_simp
-
-private theorem trapG_real (b γ e D : ℝ) (hbp : 0 < b + γ) (he : 0 < e)
-    (hDdef : D = (γ + b) * e + (γ - b)) :
-    1 - (b - γ) / (b + γ) * e⁻¹ = D / ((b + γ) * e) ∧
-      1 - (b - γ) / (b + γ) = 2 * γ / (b + γ) := by
-  have hbp' : b + γ ≠ 0 := hbp.ne'
-  have he' : e ≠ 0 := he.ne'
-  constructor
-  · rw [hDdef]
-    first
-      | (field_simp; ring)
-      | field_simp
-  · field_simp
-    ring
-
-private theorem trapLog_real (b γ e D τ : ℝ) (hbp : 0 < b + γ) (hγ : 0 < γ) (hD : 0 < D)
-    (he : e = Real.exp (γ * τ)) :
-    Real.log (D / ((b + γ) * e)) - Real.log (2 * γ / (b + γ))
-      = Real.log (D / (2 * γ)) - γ * τ := by
-  have hepos : 0 < e := he ▸ Real.exp_pos _
-  have hq1 : 0 < D / ((b + γ) * e) := div_pos hD (mul_pos hbp hepos)
-  have hq2 : 0 < 2 * γ / (b + γ) := div_pos (by linarith) hbp
-  have hq3 : 0 < D / (2 * γ) := div_pos hD (by linarith)
-  rw [← Real.log_div hq1.ne' hq2.ne']
-  have hratio : D / ((b + γ) * e) / (2 * γ / (b + γ)) = D / (2 * γ) / e := by
-    field_simp
-  rw [hratio, Real.log_div hq3.ne' hepos.ne', he, Real.log_exp]
-
 /-! ### The bridge -/
 
 /-- **The trap-form `D` at real `u` is the Möbius `b̂`.** On the strip `0 < u < 1`, `ξ ≠ 0`, with
 the root `d = γ = hestonGamma`, `hestonTrapD` at the real `u` is the cast of `hestonBv`. -/
 theorem hestonTrapD_ofReal (κ ξ ρ u τ : ℝ) (hξ : ξ ≠ 0) (hu1 : 0 < u) (hu2 : u < 1) :
     hestonTrapD κ ξ ρ (u : ℂ) (hestonGamma κ ξ ρ u : ℂ) τ = (hestonBv κ ξ ρ u τ : ℂ) := by
+  have trapD_real (b γ ξ w e D : ℝ) (hξ : ξ ≠ 0) (hbp : b + γ ≠ 0) (he : e ≠ 0)
+      (hD : D ≠ 0) (hDdef : D = (γ + b) * e + (γ - b)) (hw : ξ ^ 2 * w = b ^ 2 - γ ^ 2) :
+      (b - γ) / ξ ^ 2 * ((1 - e⁻¹) / (1 - (b - γ) / (b + γ) * e⁻¹)) = w * (e - 1) / D := by
+    have hg : 1 - (b - γ) / (b + γ) * e⁻¹ = D / ((b + γ) * e) := by
+      rw [hDdef]
+      first
+        | (field_simp; ring)
+        | field_simp
+    have hw' : w = (b ^ 2 - γ ^ 2) / ξ ^ 2 :=
+      (eq_div_iff (pow_ne_zero 2 hξ)).2 ((mul_comm w (ξ ^ 2)).trans hw)
+    rw [hg, hw']
+    first
+      | (field_simp; ring)
+      | field_simp
   obtain ⟨h1, h2⟩ := hestonGamma_abs_lt κ ξ ρ u hξ hu1 hu2
   have hDpos := hestonBvDenom_pos κ ξ ρ u τ hξ hu1 hu2
   have hγsq := hestonGamma_sq κ ξ ρ u hu1 hu2
@@ -115,6 +87,31 @@ logarithm of the trap form is that of the Möbius form shifted by `γτ`. -/
 theorem hestonTrapC_ofReal (r κ θ ξ ρ u τ : ℝ) (hξ : ξ ≠ 0) (hu1 : 0 < u) (hu2 : u < 1) :
     hestonTrapC r κ θ ξ ρ (u : ℂ) (hestonGamma κ ξ ρ u : ℂ) τ
       = (hestonA r κ θ ξ ρ u τ : ℂ) := by
+  have trapG_real (b γ e D : ℝ) (hbp : 0 < b + γ) (he : 0 < e)
+      (hDdef : D = (γ + b) * e + (γ - b)) :
+      1 - (b - γ) / (b + γ) * e⁻¹ = D / ((b + γ) * e) ∧
+        1 - (b - γ) / (b + γ) = 2 * γ / (b + γ) := by
+    have hbp' : b + γ ≠ 0 := hbp.ne'
+    have he' : e ≠ 0 := he.ne'
+    constructor
+    · rw [hDdef]
+      first
+        | (field_simp; ring)
+        | field_simp
+    · field_simp
+      ring
+  have trapLog_real (b γ e D τ : ℝ) (hbp : 0 < b + γ) (hγ : 0 < γ) (hD : 0 < D)
+      (he : e = Real.exp (γ * τ)) :
+      Real.log (D / ((b + γ) * e)) - Real.log (2 * γ / (b + γ))
+        = Real.log (D / (2 * γ)) - γ * τ := by
+    have hepos : 0 < e := he ▸ Real.exp_pos _
+    have hq1 : 0 < D / ((b + γ) * e) := div_pos hD (mul_pos hbp hepos)
+    have hq2 : 0 < 2 * γ / (b + γ) := div_pos (by linarith) hbp
+    have hq3 : 0 < D / (2 * γ) := div_pos hD (by linarith)
+    rw [← Real.log_div hq1.ne' hq2.ne']
+    have hratio : D / ((b + γ) * e) / (2 * γ / (b + γ)) = D / (2 * γ) / e := by
+      field_simp
+    rw [hratio, Real.log_div hq3.ne' hepos.ne', he, Real.log_exp]
   obtain ⟨h1, h2⟩ := hestonGamma_abs_lt κ ξ ρ u hξ hu1 hu2
   have hγpos := hestonGamma_pos κ ξ ρ u hξ hu1 hu2
   have hDpos := hestonBvDenom_pos κ ξ ρ u τ hξ hu1 hu2

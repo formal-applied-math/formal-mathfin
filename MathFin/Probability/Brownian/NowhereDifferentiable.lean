@@ -125,32 +125,28 @@ section Probabilistic
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ}
 
-/-- Consecutive grid points of mesh `1/n` are `1/n` apart. -/
-private lemma grid_sub {n : ℕ} (i : ℕ) :
-    ((i + 1 : ℕ) : ℝ≥0) / n - ((i : ℕ) : ℝ≥0) / n = (n : ℝ≥0)⁻¹ := by
-  rw [Nat.cast_succ, add_div, one_div, add_tsub_cancel_left]
-
-/-- An increment of a pre-Brownian motion over a grid step `1/n` has law `N(0, 1/n)`. -/
-private lemma hasLaw_grid_increment (hX : IsPreBrownianReal X P) (n i : ℕ) :
-    HasLaw (fun ω ↦ X (((i + 1 : ℕ) : ℝ≥0) / n) ω - X (((i : ℕ) : ℝ≥0) / n) ω)
-      (gaussianReal 0 (n : ℝ≥0)⁻¹) P := by
-  have h := hasLaw_increment hX (s := ((i : ℕ) : ℝ≥0) / n) (t := ((i + 1 : ℕ) : ℝ≥0) / n)
-    (div_le_div_of_nonneg_right (by exact_mod_cast Nat.le_succ i) zero_le)
-  rw [grid_sub] at h
-  exact h
-
 /-- One grid increment lands in the window `[-c/n, c/n]` with probability at most `c/√n`. -/
-private lemma measure_grid_increment_le (hX : IsPreBrownianReal X P) {n : ℕ} (hn : 0 < n)
+lemma BrownianGrid.measure_abs_increment_le (hX : IsPreBrownianReal X P) {n : ℕ} (hn : 0 < n)
     {c : ℝ} (hc : 0 ≤ c) (i : ℕ) :
     P {ω | |X (((i + 1 : ℕ) : ℝ≥0) / n) ω - X (((i : ℕ) : ℝ≥0) / n) ω| ≤ c / n}
-      ≤ ENNReal.ofReal (c / √n) :=
-  ((hasLaw_grid_increment hX n i).measure_eq (p := fun x ↦ |x| ≤ c / n)
+      ≤ ENNReal.ofReal (c / √n) := by
+  have hasLaw_grid_increment (hX : IsPreBrownianReal X P) (n i : ℕ) :
+      HasLaw (fun ω ↦ X (((i + 1 : ℕ) : ℝ≥0) / n) ω - X (((i : ℕ) : ℝ≥0) / n) ω)
+        (gaussianReal 0 (n : ℝ≥0)⁻¹) P := by
+    have grid_sub {n : ℕ} (i : ℕ) :
+        ((i + 1 : ℕ) : ℝ≥0) / n - ((i : ℕ) : ℝ≥0) / n = (n : ℝ≥0)⁻¹ := by
+      rw [Nat.cast_succ, add_div, one_div, add_tsub_cancel_left]
+    have h := hasLaw_increment hX (s := ((i : ℕ) : ℝ≥0) / n) (t := ((i + 1 : ℕ) : ℝ≥0) / n)
+      (div_le_div_of_nonneg_right (by exact_mod_cast Nat.le_succ i) zero_le)
+    rw [grid_sub] at h
+    exact h
+  exact ((hasLaw_grid_increment hX n i).measure_eq (p := fun x ↦ |x| ≤ c / n)
     (measurableSet_le continuous_abs.measurable measurable_const)).trans_le
     (gaussianReal_abs_le_le_inv_sqrt hn hc)
 
 /-- Three consecutive grid increments are all small with probability at most `(c/√n)³`: the
 increments are independent. -/
-private lemma measure_three_increments_le (hX : IsPreBrownianReal X P) {n : ℕ} (hn : 0 < n)
+lemma BrownianGrid.measure_three_abs_increments_le (hX : IsPreBrownianReal X P) {n : ℕ} (hn : 0 < n)
     {c : ℝ} (hc : 0 ≤ c) (k : ℕ) :
     P (⋂ m ∈ Finset.Ico k (k + 3),
         {ω | |X (((m + 1 : ℕ) : ℝ≥0) / n) ω - X (((m : ℕ) : ℝ≥0) / n) ω| ≤ c / n})
@@ -166,7 +162,7 @@ private lemma measure_three_increments_le (hX : IsPreBrownianReal X P) {n : ℕ}
         P ((fun ω ↦ X (((i + 1 : ℕ) : ℝ≥0) / n) ω - X (((i : ℕ) : ℝ≥0) / n) ω) ⁻¹'
           {x : ℝ | |x| ≤ c / n})
       ≤ ∏ i ∈ Finset.Ico k (k + 3), ENNReal.ofReal (c / √n) :=
-        Finset.prod_le_prod' fun i _ ↦ measure_grid_increment_le hX hn hc i
+        Finset.prod_le_prod' fun i _ ↦ BrownianGrid.measure_abs_increment_le hX hn hc i
     _ = ENNReal.ofReal (c / √n) ^ 3 := by simp [Finset.prod_const]
 
 /-- **The grid event.** The probability that some grid index `k ≤ nN` has three consecutive
@@ -198,20 +194,13 @@ theorem measure_exists_three_small_le (hX : IsPreBrownianReal X P) {n : ℕ} (hn
           {ω | |X (((m + 1 : ℕ) : ℝ≥0) / n) ω - X (((m : ℕ) : ℝ≥0) / n) ω| ≤ c / n}) :=
         measure_biUnion_finset_le _ _
     _ ≤ ∑ k ∈ Finset.range (N * n + 1), ENNReal.ofReal (c / √n) ^ 3 :=
-        Finset.sum_le_sum fun k _ ↦ measure_three_increments_le hX hn hc k
+        Finset.sum_le_sum fun k _ ↦ BrownianGrid.measure_three_abs_increments_le hX hn hc k
     _ = ((N * n + 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal (c / √n) ^ 3 := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     _ = ENNReal.ofReal (((N * n + 1 : ℕ) : ℝ) * (c / √n) ^ 3) := by
         rw [ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_pow hq,
           ENNReal.ofReal_natCast]
     _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
-
-/-- The grid point `m/n` of the real line, read in `ℝ≥0`. -/
-private lemma toNNReal_natCast_div (m n : ℕ) :
-    (((m : ℕ) : ℝ) / (n : ℝ)).toNNReal = (m : ℝ≥0) / (n : ℝ≥0) := by
-  apply NNReal.coe_injective
-  rw [Real.coe_toNNReal _ (by positivity)]
-  simp
 
 /-- **Brownian paths have no right derivative.** Almost surely, no path of a pre-Brownian motion
 has a right derivative at any `x ≥ 0`: for all `x : ℝ≥0` and `d : ℝ`, the extension
@@ -220,6 +209,11 @@ theorem _root_.ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
     (hX : IsPreBrownianReal X P) :
     ∀ᵐ ω ∂P, ∀ (x : ℝ≥0) (d : ℝ),
       ¬ HasDerivWithinAt (fun t : ℝ ↦ X t.toNNReal ω) d (Set.Ici (x : ℝ)) x := by
+  have toNNReal_natCast_div (m n : ℕ) :
+      (((m : ℕ) : ℝ) / (n : ℝ)).toNNReal = (m : ℝ≥0) / (n : ℝ≥0) := by
+    apply NNReal.coe_injective
+    rw [Real.coe_toNNReal _ (by positivity)]
+    simp
   rw [ae_iff]
   -- the bad set lies in a countable union of null sets `⋂_{n ≥ n₀} E_{N,M,n}`
   let E : ℕ → ℕ → ℕ → Set Ω := fun N M n ↦

@@ -218,25 +218,6 @@ theorem abs_discreteTaylorRemainder3D_le_of_osc
 
 /-! ### The remainders vanish along a continuous path -/
 
-private lemma dist_lt_of_triple {a b c a' b' c' δ : ℝ} (ha : |a - a'| < δ) (hb : |b - b'| < δ)
-    (hc : |c - c'| < δ) : dist ((a, b, c) : ℝ × ℝ × ℝ) (a', b', c') < δ := by
-  simp only [Prod.dist_eq, Real.dist_eq, max_lt_iff]
-  exact ⟨ha, hb, hc⟩
-
-/-- **Uniform oscillation bound on a compact set**: a function of three variables, continuous on
-`ℝ × ℝ × ℝ`, moves by at most `η` between two points of a compact set `K` whose coordinates are all
-within `δ` of each other, for a `δ` depending on `η` and `K` alone. -/
-private lemma exists_osc_of_continuous {g : ℝ → ℝ → ℝ → ℝ}
-    (hg : Continuous fun p : ℝ × ℝ × ℝ ↦ g p.1 p.2.1 p.2.2) {K : Set (ℝ × ℝ × ℝ)}
-    (hK : IsCompact K) {η : ℝ} (hη : 0 < η) :
-    ∃ δ > 0, ∀ a b c a' b' c' : ℝ, (a, b, c) ∈ K → (a', b', c') ∈ K → |a - a'| < δ →
-      |b - b'| < δ → |c - c'| < δ → |g a b c - g a' b' c'| ≤ η := by
-  obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.1
-    (hK.uniformContinuousOn_of_continuous hg.continuousOn) η hη
-  refine ⟨δ, hδ, fun a b c a' b' c' hp hq ha hb hc ↦ ?_⟩
-  have h' := h _ hp _ hq (dist_lt_of_triple ha hb hc)
-  simpa only [Real.dist_eq] using h'.le
-
 /-- **The remainders of `f(t, x, y)` vanish along a continuous path with bounded squared
 increments.** Let `f_t`, `f_xx`, `f_xy`, `f_yy` be jointly continuous, `x`, `y` continuous on
 `[0, T]`, and the sums of squared increments of `x` and of `y` along the uniform partitions
@@ -267,6 +248,20 @@ theorem tendsto_sum_discreteTaylorRemainder3D (T : ℝ≥0)
         (unifPart T (ν i) k) (unifPart T (ν i) (k + 1))
         (x (unifPart T (ν i) k)) (x (unifPart T (ν i) (k + 1)))
         (y (unifPart T (ν i) k)) (y (unifPart T (ν i) (k + 1)))) atTop (𝓝 0) := by
+  have exists_osc_of_continuous {g : ℝ → ℝ → ℝ → ℝ}
+      (hg : Continuous fun p : ℝ × ℝ × ℝ ↦ g p.1 p.2.1 p.2.2) {K : Set (ℝ × ℝ × ℝ)}
+      (hK : IsCompact K) {η : ℝ} (hη : 0 < η) :
+      ∃ δ > 0, ∀ a b c a' b' c' : ℝ, (a, b, c) ∈ K → (a', b', c') ∈ K → |a - a'| < δ →
+        |b - b'| < δ → |c - c'| < δ → |g a b c - g a' b' c'| ≤ η := by
+    have dist_lt_of_triple {a b c a' b' c' δ : ℝ} (ha : |a - a'| < δ) (hb : |b - b'| < δ)
+        (hc : |c - c'| < δ) : dist ((a, b, c) : ℝ × ℝ × ℝ) (a', b', c') < δ := by
+      simp only [Prod.dist_eq, Real.dist_eq, max_lt_iff]
+      exact ⟨ha, hb, hc⟩
+    obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.1
+      (hK.uniformContinuousOn_of_continuous hg.continuousOn) η hη
+    refine ⟨δ, hδ, fun a b c a' b' c' hp hq ha hb hc ↦ ?_⟩
+    have h' := h _ hp _ hq (dist_lt_of_triple ha hb hc)
+    simpa only [Real.dist_eq] using h'.le
   obtain ⟨Rx, hRx⟩ := isCompact_Icc.exists_bound_of_continuousOn hx
   obtain ⟨Ry, hRy⟩ := isCompact_Icc.exists_bound_of_continuousOn hy
   set R : ℝ := max Rx Ry with hRdef

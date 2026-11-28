@@ -140,37 +140,28 @@ theorem hestonTrapC_zero (r κ θ ξ ρ : ℝ) (u d : ℂ) : hestonTrapC r κ θ
 
 /-! ### The hypotheses `‖g E‖ < 1` -/
 
-private theorem one_sub_mem_slitPlane_of_norm_lt_one {z : ℂ} (hz : ‖z‖ < 1) :
-    1 - z ∈ Complex.slitPlane := by
-  rw [Complex.mem_slitPlane_iff]
-  left
-  have := Complex.re_le_norm z
-  simp only [Complex.sub_re, Complex.one_re]
-  linarith
-
-private theorem trap_ratio_norm_lt_one {b d : ℂ} (h : 0 < b.re * d.re + b.im * d.im) :
-    b + d ≠ 0 ∧ ‖(b - d) / (b + d)‖ < 1 := by
-  have hsq : ‖b - d‖ ^ 2 < ‖b + d‖ ^ 2 := by
-    rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
-    simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im]
-    nlinarith
-  have hlt : ‖b - d‖ < ‖b + d‖ := by
-    by_contra hge
-    push_neg at hge
-    nlinarith [mul_nonneg (sub_nonneg.2 hge)
-      (add_nonneg (norm_nonneg (b - d)) (norm_nonneg (b + d)))]
-  have hne : b + d ≠ 0 := fun h0 => by
-    have := norm_nonneg (b - d)
-    rw [h0, norm_zero] at hlt
-    linarith
-  exact ⟨hne, by rw [norm_div]; exact (div_lt_one (norm_pos_iff.mpr hne)).mpr hlt⟩
-
 /-- **The trap ratio is a contraction.** If `0 < Re(b · conj d) = b.re d.re + b.im d.im` for
 `b = κ − ρξu`, then `b + d ≠ 0` and `‖g‖ < 1`. -/
 theorem hestonTrapG_norm_lt_one {κ ξ ρ : ℝ} {u d : ℂ}
     (h : 0 < (hestonCoeff κ ξ ρ u).re * d.re + (hestonCoeff κ ξ ρ u).im * d.im) :
-    hestonCoeff κ ξ ρ u + d ≠ 0 ∧ ‖hestonTrapG κ ξ ρ u d‖ < 1 :=
-  trap_ratio_norm_lt_one h
+    hestonCoeff κ ξ ρ u + d ≠ 0 ∧ ‖hestonTrapG κ ξ ρ u d‖ < 1 := by
+  have trap_ratio_norm_lt_one {b d : ℂ} (h : 0 < b.re * d.re + b.im * d.im) :
+      b + d ≠ 0 ∧ ‖(b - d) / (b + d)‖ < 1 := by
+    have hsq : ‖b - d‖ ^ 2 < ‖b + d‖ ^ 2 := by
+      rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_apply, Complex.normSq_apply]
+      simp only [Complex.sub_re, Complex.sub_im, Complex.add_re, Complex.add_im]
+      nlinarith
+    have hlt : ‖b - d‖ < ‖b + d‖ := by
+      by_contra hge
+      push_neg at hge
+      nlinarith [mul_nonneg (sub_nonneg.2 hge)
+        (add_nonneg (norm_nonneg (b - d)) (norm_nonneg (b + d)))]
+    have hne : b + d ≠ 0 := fun h0 => by
+      have := norm_nonneg (b - d)
+      rw [h0, norm_zero] at hlt
+      linarith
+    exact ⟨hne, by rw [norm_div]; exact (div_lt_one (norm_pos_iff.mpr hne)).mpr hlt⟩
+  exact trap_ratio_norm_lt_one h
 
 /-- **The trap exponential keeps `g E` a contraction.** If `‖g‖ < 1` and `Re d ≥ 0`, then
 `‖g E(τ)‖ < 1` for every `τ ≥ 0`. -/
@@ -191,7 +182,7 @@ theorem norm_hestonTrapG_mul_E_lt_one {κ ξ ρ : ℝ} {u d : ℂ} {τ : ℝ}
 /-- The `D`-ODE in abstract variables: `b = (1 + g) s / 2`, `d = (1 − g) s / 2` encode
 `g = (b − d)/(b + d)` with `s = b + d`, and `w` stands for `u² − u`, tied to the discriminant by
 `ξ² w = b² − d²`. -/
-private theorem hasDerivAt_trapD_abstract (b d g s ξ w : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
+theorem hasDerivAt_riccati_mobius (b d g s ξ w : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
     (hb : b = (1 + g) * s / 2) (hd : d = (1 - g) * s / 2) (hw : ξ ^ 2 * w = b ^ 2 - d ^ 2)
     (hM : 1 - g * Complex.exp (-d * τ) ≠ 0) :
     HasDerivAt (fun y : ℝ ↦
@@ -219,8 +210,8 @@ private theorem hasDerivAt_trapD_abstract (b d g s ξ w : ℂ) (τ : ℝ) (hξ :
     | field_simp
 
 /-- The `C`-ODE in abstract variables (`a = r u`, `kk = κθ`), same encoding as
-`hasDerivAt_trapD_abstract`. -/
-private theorem hasDerivAt_trapC_abstract (b d g s ξ a kk : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
+`hasDerivAt_riccati_mobius`. -/
+theorem hasDerivAt_riccati_logPrimitive (b d g s ξ a kk : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
     (hb : b = (1 + g) * s / 2) (hd : d = (1 - g) * s / 2)
     (hMs : 1 - g * Complex.exp (-d * τ) ∈ Complex.slitPlane) :
     HasDerivAt (fun y : ℝ ↦ a * y + kk / ξ ^ 2 * ((b - d) * y
@@ -260,14 +251,16 @@ theorem hasDerivAt_hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ
       ((u ^ 2 - u) / 2 + (ρ * ξ * u - κ) * hestonTrapD κ ξ ρ u d τ
         + ξ ^ 2 / 2 * hestonTrapD κ ξ ρ u d τ ^ 2) τ := by
   have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
-  have hMs := one_sub_mem_slitPlane_of_norm_lt_one hτ
+  have hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane := by
+    rw [sub_eq_add_neg]
+    exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
   have hgs : hestonTrapG κ ξ ρ u d * (hestonCoeff κ ξ ρ u + d) = hestonCoeff κ ξ ρ u - d := by
     unfold hestonTrapG
     field_simp
   have hw : (ξ : ℂ) ^ 2 * (u ^ 2 - u) = hestonCoeff κ ξ ρ u ^ 2 - d ^ 2 := by
     rw [hestonDisc] at hd
     linear_combination hd
-  have key := hasDerivAt_trapD_abstract (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
+  have key := hasDerivAt_riccati_mobius (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
     (hestonCoeff κ ξ ρ u + d) (ξ : ℂ) (u ^ 2 - u) τ hξ'
     (by linear_combination (-1 / 2 : ℂ) * hgs) (by linear_combination (1 / 2 : ℂ) * hgs) hw
     (Complex.slitPlane_ne_zero hMs)
@@ -284,11 +277,13 @@ theorem hasDerivAt_hestonTrapC (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ
     HasDerivAt (hestonTrapC r κ θ ξ ρ u d)
       (r * u + κ * θ * hestonTrapD κ ξ ρ u d τ) τ := by
   have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
-  have hMs := one_sub_mem_slitPlane_of_norm_lt_one hτ
+  have hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane := by
+    rw [sub_eq_add_neg]
+    exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
   have hgs : hestonTrapG κ ξ ρ u d * (hestonCoeff κ ξ ρ u + d) = hestonCoeff κ ξ ρ u - d := by
     unfold hestonTrapG
     field_simp
-  have key := hasDerivAt_trapC_abstract (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
+  have key := hasDerivAt_riccati_logPrimitive (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
     (hestonCoeff κ ξ ρ u + d) (ξ : ℂ) ((r : ℂ) * u) ((κ : ℂ) * θ) τ hξ'
     (by linear_combination (-1 / 2 : ℂ) * hgs) (by linear_combination (1 / 2 : ℂ) * hgs) hMs
   refine key.congr_deriv ?_

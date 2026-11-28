@@ -107,19 +107,6 @@ theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable 
 
 /-! ### The clips converge in `L²` -/
 
-/-- Clipping moves a real by at most its own size. -/
-theorem abs_clampM_sub_le {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x - x| ≤ |x| := by
-  rw [clampM, abs_le]
-  rcases le_total 0 x with h | h
-  · rw [abs_of_nonneg h]
-    have h0 : 0 ≤ max (-M) (min M x) := le_max_of_le_right (le_min hM h)
-    have h1 : max (-M) (min M x) ≤ x := max_le (by linarith) (min_le_right _ _)
-    constructor <;> linarith
-  · rw [abs_of_nonpos h, min_eq_right (h.trans hM)]
-    have h0 : x ≤ max (-M) x := le_max_right _ _
-    have h1 : max (-M) x ≤ 0 := max_le (neg_nonpos.2 hM) h
-    constructor <;> linarith
-
 /-- **The classes of the clips converge to the class of the integrand.** If `φ` is a class of
 `Lp ℝ 2 (trimMeasure T)` that is almost everywhere the predictable integrand `θ`, the classes
 of `clip N θ` (bounded, hence in `L²`) converge to `φ` as `N → ∞`: dominated convergence for
@@ -144,7 +131,7 @@ theorem tendsto_processToLpPredictable_clip {T : ℝ≥0} (hBmeas : ∀ t, Measu
       intro N
       refine ae_of_all _ fun z ↦ ?_
       rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact sq_le_sq.2 (abs_clampM_sub_le (Nat.cast_nonneg N) _)
+      exact sq_le_sq.2 (clampM_sub_self_abs_le (Nat.cast_nonneg N) _)
     have hlim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
         Tendsto (fun N : ℕ ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
           atTop (𝓝 ((fun _ ↦ (0 : ℝ)) z)) := by

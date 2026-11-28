@@ -124,11 +124,6 @@ open scoped NNReal ENNReal
 
 /-! ### Real algebra -/
 
-/-- A bound on `z` gives a bound on `½ z`. -/
-private theorem abs_half_mul_le {z C : ℝ} (h : |z| ≤ C) : |1 / 2 * z| ≤ 1 / 2 * C := by
-  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-  exact mul_le_mul_of_nonneg_left h (by norm_num)
-
 /-- **The drift of `f(t, X_t, Y_t)`** at the point `(s, x, y)`, for coefficients `b`, `c` (drifts)
 and `σ`, `τ` (volatilities) of the two processes:
 `f_t + f_x b + f_y c + ½ f_xx σ² + f_xy σ τ + ½ f_yy τ²`. The term `f_xy σ τ` is the one that
@@ -356,6 +351,9 @@ theorem ito_formula_adapted_two_factor_against {Ct Cx Cy Cxx Cxy Cyy : ℝ}
           (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
           (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω)
           ∂timeMeasure := by
+  have abs_half_mul_le {z C : ℝ} (h : |z| ≤ C) : |1 / 2 * z| ≤ 1 / 2 * C := by
+    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    exact mul_le_mul_of_nonneg_left h (by norm_num)
   set φσ := processToLp (μ := μ) T hBmeas hσa hσc hσb
   set φτ := processToLp (μ := μ) T hBmeas hτa hτc hτb
   set X := adaptedItoProcess T hBmeas φσ x₀ b
