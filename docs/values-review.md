@@ -319,12 +319,12 @@ its `core`.
    `Measure.tilted` or with its API on a finite total mass, and the statement of record for every
    market whose asset at `T` has the law (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 7. Sufficiency of (57) for a nonnegative asset: `tailExpMomentIndex_le_expMomentIndex` with an
-   atom at `0` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+   atom at `0` (S). [done: `tailExpMomentIndex_le_expMomentIndex` and `Market.piterbargFormula_of_hasNoSharpRises` for a nonnegative asset, revision of 2026-11-28]
 8. `gaussianPDFReal_zero_one_apply` in `StandardNormal.lean` and its eight sites; the Chernoff
    bound of `Phi_neg_le_exp` through Mathlib's `HasSubgaussianMGF` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
 9. The counterexample in the class `PF_∞`: a price process with the tripling law at `T` whose
    calls are worth something at every maturity (the discounted asset jumps from its mean to its
-   terminal value at an independent uniform time) (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+   terminal value at an independent uniform time) (M). [done: `Market.exists_isPricingMeasure_forall_maturity` in `Pricing/RevealedMarket.lean`, and `exists_not_piterbargFormula` stated for a market of the class, revision of 2026-11-28]
 10. `Dupire.continuous_callSurface` from `continuous_integral_call`, `abs_call_payoff_sub_le`
     and `convexOn_integral_call` moved to `CallTransform.lean`, and Roper's
     `lintegral_call_of_tail` through `lintegral_Ioi_measure_Ioi`: three modules of other authors

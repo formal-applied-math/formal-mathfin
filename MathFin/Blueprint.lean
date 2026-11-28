@@ -705,13 +705,15 @@ attribute [blueprint "thm:revealed-market"
   horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
   and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
-  A revelation at a deterministic date is the one-date market up to that date
-  (`Market.revealedFiltration_const`). With the value independent of the time and quoted at its
-  mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
-  mean and unbounded support is the law at $T$ of a stock price that starts at a constant $x_0 >
-  0$, is nonnegative, has a pricing measure up to every horizon and calls worth something at
-  every maturity (`Market.exists_isPricingMeasure_forall_maturity`): Gulisashvili's standing
-  assumptions and his class $PF_\infty$. -/)]
+  A revelation at a deterministic date has the information of the one-date market and, up to
+  that date, its asset (`Market.revealedFiltration_const`,
+  `Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
+  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
+  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of a stock
+  price that starts almost surely at a constant $x_0 > 0$, is nonnegative, has a pricing measure
+  up to every horizon and calls of every positive maturity worth something
+  (`Market.exists_isPricingMeasure_forall_maturity`): Gulisashvili's standing assumptions, where
+  the rate is nonnegative, and his class $PF_\infty$. -/)]
   MathFin.Market.isPricingMeasure_revealed
 
 -- ===== valuation/general: Arbitrage pricing =====
@@ -1638,20 +1640,22 @@ attribute [blueprint "thm:implied-vol-large-strike"
   MathFin.Market.limsup_impliedVol_eq_piterbargValue
 
 attribute [blueprint "thm:piterbarg-criterion"
-  (title := "Piterbarg's formula holds in every market exactly when the scale has no sharp rises")
+  (title := "Piterbarg's formula holds in every market of Gulisashvili's class exactly when the scale has no sharp rises")
   (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
   $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
   1/\sqrt{2T\tilde p_w}$ holds for every market of Gulisashvili's class (the money-market
-  numéraire, a pricing measure up to every horizon, an asset that starts at a constant $x_0 > 0$
-  and is nonnegative at every date, calls of every positive maturity worth something), every
+  numéraire at a rate $r \ge 0$, a pricing measure up to every horizon, an asset that starts
+  almost surely at a constant $x_0 > 0$ and is nonnegative at every date, calls of every positive
+  maturity worth something), every
   maturity $T > 0$ at which the asset has all moments finite and every implied volatility $I$ of
   the calls of that maturity at large strikes, if and only if $w$ satisfies Gulisashvili's
   condition (57): for every $\varepsilon > 0$, eventually $e^{(1-\varepsilon) w(x)} \le \int_0^x
   e^{w(u)}\,du$. In a given market the formula holds exactly when $\tilde p_w = \hat p_w$
   (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law on the
   nonnegative reals, with or without moments and with or without an atom at $0$, so the formula
-  holds for a pricing measure up to $T$ and a nonnegative asset at $T$
-  (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale $w(x) = x$
+  holds for a pricing measure up to $T$, a nonnegative asset at $T$ and a positive price of the
+  asset delivered at $T$ (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale
+  $w(x) = x$
   (`Market.piterbargFormula_id`); and for a scale that violates it some law with all moments
   finite refutes the formula in a market of the class
   (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
@@ -1664,9 +1668,10 @@ attribute [blueprint "thm:piterbarg-counterexample"
   $(0,\infty)$ and with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable
   exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there are a market with the
   money-market numéraire and a measure $Q$ that prices it up to every horizon, whose asset starts
-  at a constant $x_0 > 0$, is nonnegative at every date and has the law $\rho$ at $T$, and in
-  which every call of positive maturity is worth something (the witness reveals a value of law
-  $\rho$ at an independent uniform time before $T$), such that an implied volatility exists at
+  almost surely at a constant $x_0 > 0$, is nonnegative at every date and has the law $\rho$ at
+  $T$, and in which every call of positive maturity is worth something (the witness reveals a
+  value of law $\rho$ at an independent time, uniform on $(0, T]$), such that an implied
+  volatility exists at
   large strikes, every such implied volatility $I$ has $\limsup_{K\to\infty}
   I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none satisfies Gulisashvili's formula (55),
   $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is
@@ -1675,8 +1680,9 @@ attribute [blueprint "thm:piterbarg-counterexample"
   \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$. The scale violates Gulisashvili's
   condition (57) (`TriplingScale.not_hasNoSharpRises_scale`) and is a relative of the ramp scale
   with which his paper shows that (57) can fail; the universal claim, that the formula holds for
-  every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted. The market
-  satisfies the paper's standing assumptions and is of its class $PF_\infty$. -/)]
+  every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted. For a rate
+  $r \ge 0$ the market satisfies the paper's standing assumptions and is of its class
+  $PF_\infty$. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====

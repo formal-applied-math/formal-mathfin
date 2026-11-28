@@ -21,7 +21,7 @@ struck at `K` and paid at `T` at `e^{−rT} 𝔼_Q[(S_T − K)⁺]`, and the ass
 volatility at which the Black–Scholes price, with the second as spot, is the first. Under a
 pricing measure the second is the `Q`-mean of the asset at time `0`
 (`Market.IsPricingMeasure.price_pay_obs`), the spot `x₀` when the asset is quoted at a known
-price `x₀` (`Market.IsPricingMeasure.price_pay_obs_eq_of_asset_zero`).
+price `x₀` (`Market.IsPricingMeasure.price_pay_obs_of_ae_eq`).
 
 Under a pricing measure for which the asset at `T` is nonnegative, the implied volatility exists
 and is unique at every positive strike that the asset at `T` falls below and rises above with
@@ -44,8 +44,6 @@ about the implied volatility of a terminal law is a statement about a market.
 
 ## Main results
 
-* `Market.IsPricingMeasure.price_pay_obs_eq_of_asset_zero`: an asset quoted at `x₀` at time `0`
-  is worth `x₀` when delivered at `T`.
 * `Market.IsPricingMeasure.price_pay_obs_pos`,
   `Market.IsPricingMeasure.price_europeanCall_lt_price_pay_obs`: when the asset at `T` is
   nonnegative and can be positive, it has a positive price and a call struck at `K > 0` is worth
@@ -85,18 +83,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 variable {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}
 
 /-! ### The asset and the call -/
-
-/-- **The asset delivered at `T` is worth the spot.** Under a pricing measure up to `T`, with a
-deterministic initial numéraire, an asset that is quoted at the constant `x₀` at time `0`,
-`Q`-almost surely, is worth `x₀` when delivered at `T`: its deflated price is a `Q`-martingale
-(`IsPricingMeasure.price_pay_obs`). So `x₀` is the spot of the Black–Scholes formula in
-`IsLargeStrikeImpliedVol`. -/
-theorem IsPricingMeasure.price_pay_obs_eq_of_asset_zero (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ}
-    (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {x₀ : ℝ} (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) :
-    M.price Q (.pay T (.obs () T)) = x₀ := by
-  have := hQ.isProb
-  rw [hQ.price_pay_obs hN₀ () le_rfl, integral_congr_ae h0, integral_const, probReal_univ,
-    one_smul]
 
 /-- **An asset that can be worth something has a positive price.** Under the money-market
 numéraire and a pricing measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost
