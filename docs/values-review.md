@@ -136,7 +136,9 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,
 the benchmark snippets and their public descriptions. Their assignments covered lenses 1/5/8,
 2/3/6 and 4/7. The third reviewer also checked proof clarity and Lean idiom independently.
-The candidate built all seven default targets and exported 192 proved blueprint nodes.
+The candidate built all seven default targets and exported 192 proved blueprint nodes. The follow-up
+index review connected finite lottery preferences to state-price pricing and reused the existing
+clipping bound. The rebuilt map has 197 proved nodes and no disconnected component.
 
 ### Findings and changes
 
