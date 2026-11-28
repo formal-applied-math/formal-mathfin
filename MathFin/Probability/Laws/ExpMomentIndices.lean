@@ -89,7 +89,8 @@ open scoped ENNReal NNReal Topology
 `p ≥ 0` for which `exp (p · w)` is `ρ`-integrable, the right end of `integrableExpSet w ρ`. If
 `w` is not `ρ`-almost everywhere measurable, no `p ≠ 0` qualifies and the index is `0`. The
 theorems below get the measurability from their hypotheses: `w` monotone on `(0, ∞)` with `ρ`
-carried by `(0, ∞)` (`tailExpMomentIndex_le_expMomentIndex`), or an atomic `ρ` (`expAtomLaw`). -/
+carried by `[0, ∞)`, where the point `0` is a singleton (`tailExpMomentIndex_le_expMomentIndex`),
+or an atomic `ρ` (`expAtomLaw`). -/
 noncomputable def expMomentIndex (ρ : Measure ℝ) (w : ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ (p : ℝ≥0) (_ : (p : ℝ) ∈ integrableExpSet w ρ), (p : ℝ≥0∞)
 

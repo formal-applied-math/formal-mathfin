@@ -94,7 +94,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   one.
 * `Market.IsPricingMeasure.exists_isEquivProbMeasure`: a pricing measure agrees on `𝓕 T` with a
   pricing measure equivalent to `P` everywhere.
-* `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price;
+* `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price
+  (`Market.IsPricingMeasure.price_pay_obs_of_ae_eq` when that price is a known constant);
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
@@ -349,6 +350,17 @@ theorem IsPricingMeasure.price_pay_obs {M : Market ι Ω} {T : ℝ≥0} {Q : Mea
         have hn₀ : n₀ ≠ 0 := (hN₀ ω ▸ M.numeraire_pos 0 ω).ne'
         simp only [deflated, hN₀]
         field_simp
+
+/-- **An asset with a known initial price is priced at it.** Under a pricing measure up to `T`,
+with a deterministic initial numéraire, an asset that is quoted at the constant `x₀` at time `0`,
+`Q`-almost surely, is worth `x₀` when delivered at a date `t ≤ T`
+(`IsPricingMeasure.price_pay_obs`). -/
+theorem IsPricingMeasure.price_pay_obs_of_ae_eq {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) (i : ι) {x₀ : ℝ}
+    (h0 : ∀ᵐ ω ∂Q, M.asset i 0 ω = x₀) {t : ℝ≥0} (ht : t ≤ T) :
+    M.price Q (.pay t (.obs i t)) = x₀ := by
+  have := hQ.isProb
+  rw [hQ.price_pay_obs hN₀ i ht, integral_congr_ae h0, integral_const, probReal_univ, one_smul]
 
 /-- **A deflated asset is integrable under a pricing measure.** With a deterministic initial
 numéraire `N 0 = n₀`, the asset delivered at `T` has `Q`-integrable value `(N 0 / N T) · S i T`
