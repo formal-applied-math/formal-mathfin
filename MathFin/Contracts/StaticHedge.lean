@@ -512,12 +512,8 @@ theorem eval_sup (H H' : StaticHedge) (S : ℝ) (hS : 0 ≤ S) :
 /-- **The smaller of two portfolios is worth the smaller of the values**, on `S ≥ 0`. -/
 theorem eval_inf (H H' : StaticHedge) (S : ℝ) (hS : 0 ≤ S) :
     (H.inf H').eval S = min (H.eval S) (H'.eval S) := by
-  rw [inf, eval_sub, eval_add, eval_sup _ _ _ hS]
-  rcases le_total (H.eval S) (H'.eval S) with h | h
-  · rw [min_eq_left h, max_eq_right h]
-    ring
-  · rw [min_eq_right h, max_eq_left h]
-    ring
+  rw [inf, eval_sub, eval_add, eval_sup _ _ _ hS, ← max_add_min (H.eval S) (H'.eval S),
+    add_sub_cancel_left]
 
 end StaticHedge
 

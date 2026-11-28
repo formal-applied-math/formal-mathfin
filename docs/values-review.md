@@ -131,6 +131,63 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-11-28 — corpus 935, modules 839 — RiO integration
+
+Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,
+the benchmark snippets and their public descriptions. Their assignments covered lenses 1/5/8,
+2/3/6 and 4/7. The third reviewer also checked proof clarity and Lean idiom independently.
+The candidate built all seven default targets and exported 192 proved blueprint nodes.
+
+### Findings and changes
+
+- **Mathematical quality and first principles.** The return times in `FiniteMarkovChain` form an
+  additive submonoid. Schur’s theorem at gcd one gives all sufficiently large return times, and
+  connecting paths then give a common positive matrix power. The ergodic proof bounds mixed
+  moments under the law started at a fixed state. Its centring constant is the stationary mean.
+  The von Neumann–Morgenstern proof constructs a utility from indifferent mixtures and proves
+  positive-affine uniqueness, including constant preferences.
+- **Upstream coherence and idiom.** The simplex mixture uses `convexCombPair` and exposes its
+  weights with a simplification lemma. The finite-chain module now documents how its predicates
+  compare with Mathlib’s. Its reachability test allows a zero-step diagonal return. The two
+  upstream matrix structures include nonnegativity, which the row-stochasticity assumption
+  supplies separately in this library.
+- **Proof clarity and elegance.** In `measure_three_increments_le`, independence turns the
+  three-increment probability into a product. Three one-increment estimates then give the cubic
+  bound. For static hedging, normalization preserves value before the compiler identifies the
+  two-call spread. In `StaticHedge.eval_inf` the identity for the sum of the maximum and minimum
+  replaces an order split and two polynomial calculations.
+- **Architecture and concept clarity.** `Market.IsPricingMeasure.price_pay_eq_smile` composes
+  pathwise replication with integrability supplied by the pricing measure. Its landmark now
+  links the deterministic-numéraire theorem. The benchmark fixes the payoff before stating the
+  existence of its normalized smile. The static-hedge entry names the nonnegative terminal spot
+  hypothesis. The stock hedge equals delta almost everywhere for the bracket measure, and its
+  identification with the discounted stock holds almost surely at each fixed time.
+- **Other public claims corrected.** The autocall’s title includes the maturity redemption and the
+  instrument description locates the protection test at maturity. The Dupire landmark gives the
+  interior-time and volatility regularity assumptions for pointwise recovery. An unnormalized
+  finite-measure integral is labeled weighted utility. The Lundberg zero-root docstring specifies
+  probability-law normalization. The Heston result remains an ODE/PDE statement under explicit
+  complex-root conditions. The coefficient comparison uses real moment parameters in `(0,1)`.
+
+### Ranked backlog
+
+1. Derive almost-sure time averages from excursions for irreducible positive recurrent chains,
+   including periodic chains. Reconcile the two return-time conventions when exposing the
+   finite-chain results through Mathlib’s matrix predicates. [#21]
+2. Pass the Brownian change of measure to the limit under Novikov’s condition. The terminal
+   density has unit mean, while independent increments under that density remain to prove. [#311]
+3. Derive independent exponential interarrivals from the counting-process law, then connect the
+   embedded insurance walk to ruin in continuous time. [#22]
+4. Identify the replicating holding of a general claim by Clark–Ocone. [#182]
+5. Express coherent-risk representing measures and the one-period martingale probability vectors
+   on the standard simplex. [#478]
+6. For the contract pricing trunk, express the autocall first-hit predicate directly through
+   `hittingAfter` and normalize the compiler output for the min/max form of a capped call. [#450]
+7. Prepare the renewal, primitive-matrix, localized-integral agreement, convergence-in-measure
+   and exponential-MGF lemmas for upstream use. [#315]
+8. Extend the pricing and blueprint coverage through actual theorem dependencies. The static
+   hedge priced by a market is the pattern to extend. [#450]
+
 ## 2026-11-25 — corpus 921, modules 808 — the recorded backlog cleared: every item done, filed or retired
 
 Scope: every ranked-backlog item recorded in this file, 326 across 57 entries. Ten workstreams

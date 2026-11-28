@@ -75,7 +75,7 @@ def IsLundbergAdjustmentCoefficient (lam c R : ℝ) (M : ℝ → ℝ) : Prop :=
   lam * (M R - 1) - c * R = 0
 
 /-- **Trivial root at zero**: `R = 0` always satisfies the adjustment equation
-when `M 0 = 1` (which holds for any MGF). -/
+when `M 0 = 1`, as for the MGF of a probability law. -/
 theorem lundberg_zero_at_zero (lam c : ℝ) (M : ℝ → ℝ) (hM0 : M 0 = 1) :
     IsLundbergAdjustmentCoefficient lam c 0 M := by
   unfold IsLundbergAdjustmentCoefficient

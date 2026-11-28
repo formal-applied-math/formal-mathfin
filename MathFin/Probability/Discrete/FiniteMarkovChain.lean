@@ -77,6 +77,11 @@ of the one-step laws `K : S → PMF S` of `markovPathMeasure`. Aperiodicity is s
 on return times, which is the textbook definition; no rate of convergence is part of the
 statements (the proof does give a geometric one).
 
+The reachability predicate below permits a zero-step path from a state to itself. Mathlib’s
+`Matrix.IsIrreducible` requires entrywise nonnegativity and positive-length paths between all
+pairs. Its `Matrix.IsPrimitive` includes nonnegativity alongside positivity of a power. Here the
+row-stochastic hypothesis on the convergence theorems supplies nonnegativity.
+
 ## References
 
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorems 1.4.25 and 1.4.40

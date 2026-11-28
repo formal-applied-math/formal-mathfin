@@ -14,7 +14,8 @@ An autocallable note observes an underlying `S` at the dates `t₀ < ⋯ < t_{n-
 observation `tₖ` with `S_{tₖ} ≥ B` (the autocall barrier) it redeems the notional together with
 the coupons accrued, `1 + (k+1) c` per unit of notional, and terminates. If no observation
 reaches `B`, it redeems at the maturity `T`: the notional if `S_T ≥ P` (the protection barrier),
-and the fraction `S_T / S₀` of it otherwise, a down-and-in put on the capital.
+and the fraction `S_T / S₀` otherwise. For positive initial spot, this fraction is the terminal
+spot divided by the initial spot. Only the maturity fixing is compared with the protection barrier.
 
 **The existing constructors suffice.** The contract language's spec
 (`docs/specs/2026-08-16-contracts-tower-design.md` §2.3) expected the first autocall to force a

@@ -1540,7 +1540,7 @@
     },
     {
       "id": "mf-expected-utility-integral",
-      "name": "Expected Utility Is the Integral Against the Lottery",
+      "name": "Finite Weighted Utility as an Integral",
       "description": "For non-negative weights p on a finite set s of a type with measurable singletons, the expected utility Σ_{i∈s} p_i u_i equals ∫ u dμ for the measure μ = Σ_{i∈s} p_i δ_i (Measure.ofWeights s p). The weights are not required to sum to one.",
       "domain": "mathematical_finance",
       "code": {
