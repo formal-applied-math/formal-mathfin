@@ -3445,6 +3445,46 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.exists_isPricingMeasure_forall_maturity
 
+/-- info: 'MathFin.Market.isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isPricingMeasure_revealed_iff
+
+/-- info: 'MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart
+
+/-- info: 'MathFin.Market.exists_isPricingMeasure_revealed_not_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isPricingMeasure_revealed_not_integrable
+
+/-- info: 'MathFin.Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq
+
+/-- info: 'MathFin.lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call
+
+/-- info: 'MathFin.min_le_tailExpMomentIndex_expSpreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.min_le_tailExpMomentIndex_expSpreadLaw
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex
+
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_spreadLaw
+
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_halfCellLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_halfCellLaw
+
+/-- info: 'MathFin.TriplingScale.limsup_impliedVol_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.limsup_impliedVol_spreadLaw
+
 /-- info: 'MathFin.exists_market_not_piterbargFormula_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exists_market_not_piterbargFormula_of_lt

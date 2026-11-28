@@ -393,6 +393,7 @@ public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
 public import MathFin.Pricing.RevealedMarket
+public import MathFin.Pricing.RevealedMarketNotIntegrable
 public import MathFin.Pricing.Parity
 public import MathFin.Pricing.DiscreteMarket
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
@@ -1024,6 +1025,7 @@ public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Probability.Laws.ExpMomentIndices
 public import MathFin.Probability.Laws.TriplingScale
 public import MathFin.Probability.Laws.SharpRises
+public import MathFin.Probability.Laws.SpreadAtoms
 public import MathFin.Models.BlackScholes.LargeStrikeBounds
 public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
 public import MathFin.Models.ModelFree.MarketImpliedVol
