@@ -32,7 +32,11 @@ Piterbarg's formula (`PiterbargConjecture.lean`).
 The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
 constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
 and `δ_n = exp (−a_{n+1})`, which he gives to show that his condition (57) can fail. He puts no
-law on it. The gap between the indices comes from the steep ramps and the atoms at their tops.
+law on it. In this construction the gap between the indices comes from the steep ramps and the
+mass placed at their tops. The atoms are a convenience, not a necessity: each atom spread
+uniformly over a short enough interval to its right gives a law with a density whose indices still
+differ, while the same masses spread over `[n, n + 1/2]` have equal indices (neither is
+formalized).
 
 ## Main definitions
 
@@ -217,8 +221,7 @@ lemma integrable_id_law : Integrable (fun x : ℝ ↦ x) law := by simpa using i
 
 /-- The law has unbounded support. -/
 theorem law_Ioi_ne_zero (K : ℝ) : law (Ioi K) ≠ 0 :=
-  expAtomLaw_ne_zero_of_mem succ_le_scale_succ measurableSet_Ioi (n := ⌈K⌉₊)
-    (mem_Ioi.2 ((Nat.le_ceil K).trans_lt (lt_add_one _)))
+  expAtomLaw_Ioi_ne_zero succ_le_scale_succ (fun _ ↦ le_rfl) K
 
 lemma integral_id_law_pos : 0 < ∫ x, x ∂law :=
   one_pos.trans_le (by
@@ -342,7 +345,7 @@ theorem not_hasNoSharpRises_scale : ¬HasNoSharpRises scale := fun h ↦ by
   have := (forall_tailExpMomentIndex_eq_expMomentIndex_iff
     (strictMono_scale.monotone.monotoneOn _) (fun u hu ↦ (scale_pos hu).le)
     tendsto_scale_div_log).2 h law inferInstance (ae_law_of_forall fun n ↦ by positivity)
-    integrable_pow_law
+    integrable_pow_law law_Ioi_ne_zero
   rw [tailExpMomentIndex_law, expMomentIndex_law] at this
   norm_num at this
 

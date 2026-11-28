@@ -188,6 +188,7 @@ graph TD
   potentialFutureExposure["Potential future exposure"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
   putCallParity["Put-call parity"]:::proved
+  revealedMarket["The market of a value revealed at a random time"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
   sklar["Sklar's theorem"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
@@ -585,6 +586,8 @@ graph TD
   survivalFunction --> premiumIsPrice
   contract --> putCallParity
   contractValue --> putCallParity
+  market --> revealedMarket
+  pricingMeasure --> revealedMarket
   emm --> secondFtap
   firstFtap --> secondFtap
   martingaleTransform --> secondFtap
@@ -899,7 +902,7 @@ graph TD
   pricingMeasure --> piterbargCounterexample
   standardNormalCdf --> piterbargCounterexample
   impliedVolLargeStrike --> piterbargCounterexample
-  oneDateMarket --> piterbargCounterexample
+  revealedMarket --> piterbargCounterexample
   contract --> piterbargCriterion
   contractValue --> piterbargCriterion
   expMomentIndex --> piterbargCriterion
@@ -908,7 +911,7 @@ graph TD
   pricingMeasure --> piterbargCriterion
   standardNormalCdf --> piterbargCriterion
   impliedVolLargeStrike --> piterbargCriterion
-  oneDateMarket --> piterbargCriterion
+  revealedMarket --> piterbargCriterion
   contract --> quotesMarketRealisation
   market --> quotesMarketRealisation
   pricingFunctional --> quotesMarketRealisation
@@ -1258,6 +1261,7 @@ graph TD
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
+| `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
 | `thm:sklar` Sklar's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |

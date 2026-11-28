@@ -631,7 +631,7 @@
  {"uses": [],
   "title": "The exponential-moment index of a law in a scale",
   "text":
-  "For a law $\\rho$ on the reals and a scale $w$, $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$, the right end of the set of\n  integrable exponents of $w$. Its companion is the tail index $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),\n  and for such a scale that is nonnegative on $(0,\\infty)$ the two agree for every probability\n  law on the positive reals exactly when $w$ has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "For a law $\\rho$ on the reals and a scale $w$, $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$, the right end of the set of\n  integrable exponents of $w$. Its companion is the tail index $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),\n  and for such a scale that is nonnegative on $(0,\\infty)$ the two agree for every probability\n  law on the nonnegative reals exactly when $w$ has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
   "name": "MathFin.expMomentIndex",
   "module": "MathFin.Probability.Laws.ExpMomentIndices",
   "line": 88,
@@ -1514,18 +1514,6 @@
   "label": "def:contract",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Contracts/Core.lean"},
- {"uses": [],
-  "title": "The Vasicek bond price solves the term-structure equation",
-  "text":
-  "For $\\kappa \\ne 0$, $u(\\tau, r) = A(\\tau)e^{-B(\\tau)r}$ with the Vasicek\n  loadings satisfies $-\\partial_\\tau u + \\kappa(\\theta - r)\\partial_r u +\n  \\tfrac12\\sigma^2\\partial_r^2 u - ru = 0$.",
-  "name": "MathFin.vasicekBondPrice_solves_pde",
-  "module": "MathFin.Models.Rates.AffineTermStructurePDE",
-  "line": 167,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:vasicek-bond-pde",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/AffineTermStructurePDE.lean"},
  {"uses": ["def:market", "def:contract", "def:contract-value"],
   "title": "The pricing functional",
   "text":
@@ -1538,6 +1526,18 @@
   "label": "def:pricing-functional",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
+ {"uses": [],
+  "title": "The Vasicek bond price solves the term-structure equation",
+  "text":
+  "For $\\kappa \\ne 0$, $u(\\tau, r) = A(\\tau)e^{-B(\\tau)r}$ with the Vasicek\n  loadings satisfies $-\\partial_\\tau u + \\kappa(\\theta - r)\\partial_r u +\n  \\tfrac12\\sigma^2\\partial_r^2 u - ru = 0$.",
+  "name": "MathFin.vasicekBondPrice_solves_pde",
+  "module": "MathFin.Models.Rates.AffineTermStructurePDE",
+  "line": 167,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:vasicek-bond-pde",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/AffineTermStructurePDE.lean"},
  {"uses":
   ["def:gbm", "def:brownian-motion", "def:contract", "def:contract-value"],
   "title": "Black–Scholes pricing under the physical measure",
@@ -1563,6 +1563,18 @@
   "label": "thm:quantile-transform",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/Quantile.lean"},
+ {"uses": [],
+  "title": "Marginal utility is a state-price density",
+  "text":
+  "In the finite-state market with payoff matrix $A$ and prices $\\pi$, let the\n  portfolio $\\theta$ cost $w_0>0$, with payoff $W = A^\\top\\theta > 0$, probabilities $p>0$ and\n  marginal utility $u'(W_\\omega)>0$, and let it be stationary for $\\sum_\\omega p_\\omega\n  u(W_\\omega)$ on the budget set: $\\sum_\\omega p_\\omega u'(W_\\omega) W^d_\\omega = 0$ for every\n  portfolio $d$ of zero cost. Then there is $\\mu>0$ with $\\sum_\\omega p_\\omega u'(W_\\omega)\n  A_{k\\omega} = \\mu\\,\\pi_k$ for every asset $k$: the normalised marginal utility\n  $p_\\omega u'(W_\\omega)/\\mu$ is a state-price vector (the Euler equation). A local maximum on the\n  budget set is stationary, and on a finite probability space charging every state the state prices\n  give an equivalent martingale measure (`exists_isEMM_of_isLocalMaxOn`).",
+  "name": "MathFin.exists_pos_smul_eq_of_stationary",
+  "module": "MathFin.Choice.Utility.StatePriceDensity",
+  "line": 176,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:utility-state-price-density",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/StatePriceDensity.lean"},
  {"uses":
   ["def:market",
    "def:gbm",
@@ -1585,18 +1597,6 @@
   "label": "thm:bs-call",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
- {"uses": [],
-  "title": "Marginal utility is a state-price density",
-  "text":
-  "In the finite-state market with payoff matrix $A$ and prices $\\pi$, let the\n  portfolio $\\theta$ cost $w_0>0$, with payoff $W = A^\\top\\theta > 0$, probabilities $p>0$ and\n  marginal utility $u'(W_\\omega)>0$, and let it be stationary for $\\sum_\\omega p_\\omega\n  u(W_\\omega)$ on the budget set: $\\sum_\\omega p_\\omega u'(W_\\omega) W^d_\\omega = 0$ for every\n  portfolio $d$ of zero cost. Then there is $\\mu>0$ with $\\sum_\\omega p_\\omega u'(W_\\omega)\n  A_{k\\omega} = \\mu\\,\\pi_k$ for every asset $k$: the normalised marginal utility\n  $p_\\omega u'(W_\\omega)/\\mu$ is a state-price vector (the Euler equation). A local maximum on the\n  budget set is stationary, and on a finite probability space charging every state the state prices\n  give an equivalent martingale measure (`exists_isEMM_of_isLocalMaxOn`).",
-  "name": "MathFin.exists_pos_smul_eq_of_stationary",
-  "module": "MathFin.Choice.Utility.StatePriceDensity",
-  "line": 176,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:utility-state-price-density",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/StatePriceDensity.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -1615,6 +1615,18 @@
   "label": "thm:market-sdf-capm",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
+ {"uses": ["def:market", "def:brownian-motion", "def:pricing-measure"],
+  "title": "The Vasicek bond market",
+  "text":
+  "For a pre-Brownian motion $B$, the market of the bank account\n  $N_t = \\exp\\int_0^t r$ of the Vasicek short rate as numéraire and the zero-coupon bond of\n  maturity $T$ as the one asset, under the natural filtration of $B$, is priced by the reference\n  measure at the horizon $T$: the deflated bond is $\\mathbb{E}[\\exp(-\\int_0^T r) \\mid\n  \\mathcal{F}_t]$ almost surely, a martingale; and the price of a unit payment at $T$ is\n  $A(T)e^{-B(T)r_0}$. The model is specified under the pricing measure (no physical measure), the\n  market uses $\\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness\n  of the pricing measure is not proved.",
+  "name": "MathFin.Rates.isPricingMeasure_vasicekMarket",
+  "module": "MathFin.Models.Rates.VasicekMarket",
+  "line": 178,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:vasicek-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/VasicekMarket.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:quantile",
@@ -1632,18 +1644,6 @@
   "label": "thm:euler-allocation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ComponentVaR.lean"},
- {"uses": ["def:market", "def:brownian-motion", "def:pricing-measure"],
-  "title": "The Vasicek bond market",
-  "text":
-  "For a pre-Brownian motion $B$, the market of the bank account\n  $N_t = \\exp\\int_0^t r$ of the Vasicek short rate as numéraire and the zero-coupon bond of\n  maturity $T$ as the one asset, under the natural filtration of $B$, is priced by the reference\n  measure at the horizon $T$: the deflated bond is $\\mathbb{E}[\\exp(-\\int_0^T r) \\mid\n  \\mathcal{F}_t]$ almost surely, a martingale; and the price of a unit payment at $T$ is\n  $A(T)e^{-B(T)r_0}$. The model is specified under the pricing measure (no physical measure), the\n  market uses $\\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness\n  of the pricing measure is not proved.",
-  "name": "MathFin.Rates.isPricingMeasure_vasicekMarket",
-  "module": "MathFin.Models.Rates.VasicekMarket",
-  "line": 178,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:vasicek-market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/VasicekMarket.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
   "title": "A stationary log portfolio is the numéraire portfolio, one period",
   "text":
@@ -1656,25 +1656,6 @@
   "label": "thm:log-optimal-numeraire-one-period",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/MarketMarginalUtility.lean"},
- {"uses":
-  ["def:market",
-   "def:standard-normal-cdf",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title":
-  "Gulisashvili's formula: implied volatility at large strikes and the tail index",
-  "text":
-  "In a market with the money-market numéraire $e^{rt}$ and a pricing measure\n  $Q$ up to $T > 0$, let $\\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at\n  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at\n  all large strikes. For every scale $w$ that is nondecreasing on $(0,\\infty)$ with $w(K)/\\log K\n  \\to \\infty$, $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\hat p_w}$, with $\\hat\n  p_w$ the tail index of $\\rho$; the identity is in $[0,\\infty]$ and includes $\\hat p_w = 0$ and\n  $\\hat p_w = \\infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\\hat p_w$ in\n  place of $\\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\\ell\n  w(K)}$ at a rate $\\ell \\in [0,\\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`.",
-  "name": "MathFin.Market.limsup_impliedVol_eq_piterbargValue",
-  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
-  "line": 181,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:implied-vol-large-strike",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": [],
   "title": "Change of numéraire",
   "text":
@@ -1751,6 +1732,25 @@
   "label": "thm:put-call-parity",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Parity.lean"},
+ {"uses":
+  ["def:market",
+   "def:standard-normal-cdf",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title":
+  "Gulisashvili's formula: implied volatility at large strikes and the tail index",
+  "text":
+  "In a market with the money-market numéraire $e^{rt}$ and a pricing measure\n  $Q$ up to $T > 0$, let $\\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at\n  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at\n  all large strikes. For every scale $w$ that is nondecreasing on $(0,\\infty)$ with $w(K)/\\log K\n  \\to \\infty$, $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\hat p_w}$, with $\\hat\n  p_w$ the tail index of $\\rho$; the identity is in $[0,\\infty]$ and includes $\\hat p_w = 0$ and\n  $\\hat p_w = \\infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\\hat p_w$ in\n  place of $\\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\\ell\n  w(K)}$ at a rate $\\ell \\in [0,\\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`.",
+  "name": "MathFin.Market.limsup_impliedVol_eq_piterbargValue",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 192,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:implied-vol-large-strike",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["def:coherent-risk-measure", "def:expected-utility"],
   "title": "Acceptance sets from expected utility",
   "text":
@@ -1948,6 +1948,18 @@
   "label": "thm:binomial-barrier-reflection",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/BarrierReflection.lean"},
+ {"uses": ["def:market", "def:pricing-measure"],
+  "title": "The market of a value revealed at a random time",
+  "text":
+  "The market with one asset, worth $e^{rt}D$ from a random time $\\theta$ on and\n  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at\n  $t$, the measurable events that contain $\\{t < \\theta\\}$ or miss it, is priced up to every\n  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable\n  and $\\int_{\\{t<\\theta\\}} D\\,dQ = s_0\\,Q\\{t < \\theta\\}$ for every $t \\ge 0$: the discounted\n  price is the Doob martingale $E^Q[D \\mid \\mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).\n  A revelation at a deterministic date is the one-date market up to that date\n  (`Market.revealedFiltration_const`). With the value independent of the time and quoted at its\n  mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite\n  mean and unbounded support is the law at $T$ of a stock price that starts at a constant $x_0 >\n  0$, is nonnegative, has a pricing measure up to every horizon and calls worth something at\n  every maturity (`Market.exists_isPricingMeasure_forall_maturity`): Gulisashvili's standing\n  assumptions and his class $PF_\\infty$.",
+  "name": "MathFin.Market.isPricingMeasure_revealed",
+  "module": "MathFin.Pricing.RevealedMarket",
+  "line": 245,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:revealed-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/RevealedMarket.lean"},
  {"uses": ["def:expected-utility"],
   "title": "Expected utility satisfies independence and continuity",
   "text":
@@ -2003,18 +2015,6 @@
   "label": "thm:markowitz-lagrangian",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Bracket of the Itô integral",
-  "text":
-  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
-  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
-  "module": "MathFin.Probability.Martingales.BracketCompensator",
-  "line": 267,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:bracket-compensator",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
  {"uses":
   ["def:quantile",
    "def:value-at-risk",
@@ -2045,6 +2045,18 @@
   "label": "thm:breeden-litzenberger",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/Dupire.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Bracket of the Itô integral",
+  "text":
+  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
+  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
+  "module": "MathFin.Probability.Martingales.BracketCompensator",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bracket-compensator",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:standard-normal-cdf",
@@ -2156,28 +2168,18 @@
   "label": "thm:complete-mix-convex-order-minimum",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
- {"uses":
-  ["def:market",
-   "def:standard-normal-cdf",
-   "def:pricing-measure",
-   "def:exp-moment-index",
-   "def:contract",
-   "def:pricing-functional",
-   "thm:one-date-market",
-   "def:contract-value",
-   "thm:implied-vol-large-strike"],
-  "title":
-  "Piterbarg's formula holds in every market exactly when the scale has no sharp rises",
+ {"uses": ["def:brownian-motion", "def:ito-integral-clm"],
+  "title": "Martingale representation theorem",
   "text":
-  "Let the scale $w$ be nondecreasing and nonnegative on $(0,\\infty)$ with\n  $w(K)/\\log K \\to \\infty$. Piterbarg's formula $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K =\n  1/\\sqrt{2T\\tilde p_w}$ holds for every market with the money-market numéraire, every pricing\n  measure under which the asset at the maturity is positive with all moments finite, and every\n  implied volatility $I$ of its calls at large strikes, if and only if $w$ satisfies\n  Gulisashvili's condition (57): for every $\\varepsilon > 0$, eventually $e^{(1-\\varepsilon)\n  w(x)} \\le \\int_0^x e^{w(u)}\\,du$. In a given market the formula holds exactly when $\\tilde p_w\n  = \\hat p_w$ (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law,\n  with or without moments, as for the scale $w(x) = x$ (`Market.piterbargFormula_id`); and for a\n  scale that violates it some law with all moments finite refutes the formula in a one-date\n  market (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).",
-  "name": "MathFin.forall_piterbargFormula_iff_hasNoSharpRises",
-  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
-  "line": 318,
+  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
+  "name": "MathFin.martingale_representation",
+  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
+  "line": 319,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:piterbarg-criterion",
+  "label": "thm:martingale-representation",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -2195,30 +2197,18 @@
   "label": "thm:key-rate-market-price",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/DeterministicMarket.lean"},
- {"uses": ["def:brownian-motion", "def:ito-integral-clm"],
-  "title": "Martingale representation theorem",
+ {"uses": ["def:portfolio-variance", "thm:markowitz-lagrangian"],
+  "title": "Tangent portfolio",
   "text":
-  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
-  "name": "MathFin.martingale_representation",
-  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
-  "line": 319,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:martingale-representation",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Lévy's characterization of Brownian motion",
-  "text":
-  "A continuous adapted real process $M$ with $M_0 = 0$ such that $M$ and\n  $M_t^2 - t$ are local martingales for a filtration $\\mathbb{F}$ is a Brownian motion; the\n  filtered version, with increments independent of $\\mathbb{F}$, is\n  `isFilteredPreBrownian_of_localMartingale`. The hypothesis is that $M^2 - t$ is a local\n  martingale, not that a quadratic variation process $\\langle M\\rangle$ equals $t$: no\n  quadratic variation is constructed for a general continuous local martingale.",
-  "name": "MathFin.LevyCharacterization.isBrownianReal_of_localMartingale",
-  "module": "MathFin.Probability.Brownian.LevyCharacterization",
+  "For positive semidefinite $\\Sigma$, a fully invested portfolio with\n  $\\Sigma w = \\lambda(\\mu - r_f)$ is a tangent portfolio and has the least variance among the\n  fully invested portfolios with the same expected return.",
+  "name": "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
+  "module": "MathFin.Choice.Portfolio.MarkowitzLagrangian",
   "line": 323,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:levy-characterization",
+  "label": "thm:tangent-portfolio-efficient",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/LevyCharacterization.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
  {"uses":
   ["def:market",
    "def:brownian-motion",
@@ -2238,18 +2228,18 @@
   "label": "thm:market-completeness",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/MarketCompleteness.lean"},
- {"uses": ["def:portfolio-variance", "thm:markowitz-lagrangian"],
-  "title": "Tangent portfolio",
+ {"uses": ["def:brownian-motion"],
+  "title": "Lévy's characterization of Brownian motion",
   "text":
-  "For positive semidefinite $\\Sigma$, a fully invested portfolio with\n  $\\Sigma w = \\lambda(\\mu - r_f)$ is a tangent portfolio and has the least variance among the\n  fully invested portfolios with the same expected return.",
-  "name": "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
-  "module": "MathFin.Choice.Portfolio.MarkowitzLagrangian",
+  "A continuous adapted real process $M$ with $M_0 = 0$ such that $M$ and\n  $M_t^2 - t$ are local martingales for a filtration $\\mathbb{F}$ is a Brownian motion; the\n  filtered version, with increments independent of $\\mathbb{F}$, is\n  `isFilteredPreBrownian_of_localMartingale`. The hypothesis is that $M^2 - t$ is a local\n  martingale, not that a quadratic variation process $\\langle M\\rangle$ equals $t$: no\n  quadratic variation is constructed for a general continuous local martingale.",
+  "name": "MathFin.LevyCharacterization.isBrownianReal_of_localMartingale",
+  "module": "MathFin.Probability.Brownian.LevyCharacterization",
   "line": 323,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:tangent-portfolio-efficient",
+  "label": "thm:levy-characterization",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/LevyCharacterization.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -2321,6 +2311,28 @@
   "label": "thm:glosten-milgrom-pricing-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/Microstructure/GlostenMilgromSequential.lean"},
+ {"uses":
+  ["def:market",
+   "def:standard-normal-cdf",
+   "def:pricing-measure",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value",
+   "thm:implied-vol-large-strike",
+   "thm:revealed-market"],
+  "title":
+  "Piterbarg's formula holds in every market exactly when the scale has no sharp rises",
+  "text":
+  "Let the scale $w$ be nondecreasing and nonnegative on $(0,\\infty)$ with\n  $w(K)/\\log K \\to \\infty$. Piterbarg's formula $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K =\n  1/\\sqrt{2T\\tilde p_w}$ holds for every market of Gulisashvili's class (the money-market\n  numéraire, a pricing measure up to every horizon, an asset that starts at a constant $x_0 > 0$\n  and is nonnegative at every date, calls of every positive maturity worth something), every\n  maturity $T > 0$ at which the asset has all moments finite and every implied volatility $I$ of\n  the calls of that maturity at large strikes, if and only if $w$ satisfies Gulisashvili's\n  condition (57): for every $\\varepsilon > 0$, eventually $e^{(1-\\varepsilon) w(x)} \\le \\int_0^x\n  e^{w(u)}\\,du$. In a given market the formula holds exactly when $\\tilde p_w = \\hat p_w$\n  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law on the\n  nonnegative reals, with or without moments and with or without an atom at $0$, so the formula\n  holds for a pricing measure up to $T$ and a nonnegative asset at $T$\n  (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale $w(x) = x$\n  (`Market.piterbargFormula_id`); and for a scale that violates it some law with all moments\n  finite refutes the formula in a market of the class\n  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).",
+  "name": "MathFin.forall_piterbargFormula_iff_hasNoSharpRises",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 355,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:piterbarg-criterion",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:one-date-market"],
   "title": "Trinomial lattice step as a pricing measure",
   "text":
@@ -2428,27 +2440,6 @@
   "label": "thm:coin-flip-markov",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
- {"uses":
-  ["def:market",
-   "def:standard-normal-cdf",
-   "def:pricing-measure",
-   "def:exp-moment-index",
-   "def:contract",
-   "def:pricing-functional",
-   "thm:one-date-market",
-   "def:contract-value",
-   "thm:implied-vol-large-strike"],
-  "title": "A law and a continuous scale for which Piterbarg's formula fails",
-  "text":
-  "There are a probability law $\\rho$ on the positive reals, with all moments\n  finite and unbounded support, and a scale $w$, continuous, strictly increasing, positive on\n  $(0,\\infty)$ and with $w(K)/\\log K \\to \\infty$, such that $e^{p\\,w}$ is $\\rho$-integrable\n  exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there is a market with the\n  money-market numéraire, $\\rho$ as a pricing measure up to $T$ and the coordinate of the line as\n  asset at $T$ (the witness is the one-date market of $\\rho$), in which an implied volatility\n  exists at large strikes, every such implied volatility $I$ has $\\limsup_{K\\to\\infty}\n  I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{6T}$, and none satisfies Gulisashvili's formula (55),\n  $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\tilde p_w}$, whose right side is\n  $1/\\sqrt{2T}$. The witnesses are the tripling scale, $u\\,3^{\\lfloor u\\rfloor}$ with each jump\n  replaced by a steep ramp, and the law with mass proportional to $e^{-w(n)}$ at $n = 1, 2,\n  \\dots$, for which $\\tilde p_w = 1$ and $\\hat p_w = 3$. The scale violates Gulisashvili's\n  condition (57) (`TriplingScale.not_hasNoSharpRises_scale`) and is a relative of the ramp scale\n  with which his paper shows that (57) can fail; the universal claim, that the formula holds for\n  every positive increasing scale with $w(K)/\\log K \\to \\infty$, is what is refuted. The paper's\n  class of call price functions constrains every maturity; the one-date market meets it at $T$\n  only.",
-  "name": "MathFin.exists_not_piterbargFormula",
-  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
-  "line": 371,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:piterbarg-counterexample",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["def:hazard-survival"],
   "title": "Intensity model of default",
   "text":
@@ -2512,6 +2503,27 @@
   "label": "thm:kelly-is-log-optimal",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/KellyNumeraire.lean"},
+ {"uses":
+  ["def:market",
+   "def:standard-normal-cdf",
+   "def:pricing-measure",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value",
+   "thm:implied-vol-large-strike",
+   "thm:revealed-market"],
+  "title": "A law and a continuous scale for which Piterbarg's formula fails",
+  "text":
+  "There are a probability law $\\rho$ on the positive reals, with all moments\n  finite and unbounded support, and a scale $w$, continuous, strictly increasing, positive on\n  $(0,\\infty)$ and with $w(K)/\\log K \\to \\infty$, such that $e^{p\\,w}$ is $\\rho$-integrable\n  exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there are a market with the\n  money-market numéraire and a measure $Q$ that prices it up to every horizon, whose asset starts\n  at a constant $x_0 > 0$, is nonnegative at every date and has the law $\\rho$ at $T$, and in\n  which every call of positive maturity is worth something (the witness reveals a value of law\n  $\\rho$ at an independent uniform time before $T$), such that an implied volatility exists at\n  large strikes, every such implied volatility $I$ has $\\limsup_{K\\to\\infty}\n  I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{6T}$, and none satisfies Gulisashvili's formula (55),\n  $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\tilde p_w}$, whose right side is\n  $1/\\sqrt{2T}$. The witnesses are the tripling scale, $u\\,3^{\\lfloor u\\rfloor}$ with each jump\n  replaced by a steep ramp, and the law with mass proportional to $e^{-w(n)}$ at $n = 1, 2,\n  \\dots$, for which $\\tilde p_w = 1$ and $\\hat p_w = 3$. The scale violates Gulisashvili's\n  condition (57) (`TriplingScale.not_hasNoSharpRises_scale`) and is a relative of the ramp scale\n  with which his paper shows that (57) can fail; the universal claim, that the formula holds for\n  every positive increasing scale with $w(K)/\\log K \\to \\infty$, is what is refuted. The market\n  satisfies the paper's standing assumptions and is of its class $PF_\\infty$.",
+  "name": "MathFin.exists_not_piterbargFormula",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 422,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:piterbarg-counterexample",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "The willow tree reproduces Brownian covariance",
   "text":

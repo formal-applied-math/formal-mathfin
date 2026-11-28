@@ -60,8 +60,8 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
 * `integrable_exp_expAtomLaw_iff`, `expMomentIndex_expAtomLaw`: if `n + 1 ≤ w (x n)`, then
   `exp (p · w)` is integrable for `expAtomLaw w x` exactly when `p < 1`, so the index is `1`.
 * `integrable_expAtomLaw_iff`, `lintegral_expAtomLaw_lt_top_iff`, `ae_expAtomLaw_of_forall`,
-  `expAtomLaw_ne_zero_of_mem`: integrals, almost-sure statements and the masses of sets under
-  `expAtomLaw` are series and statements about the atoms.
+  `expAtomLaw_ne_zero_of_mem`, `expAtomLaw_Ioi_ne_zero`: integrals, almost-sure statements and
+  the masses of sets under `expAtomLaw` are series and statements about the atoms.
 * `mul_exp_le_integral_call_expAtomLaw`: the call price of `expAtomLaw` is at least the
   contribution of one atom.
 
@@ -506,6 +506,12 @@ lemma expAtomLaw_ne_zero_of_mem (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {s
   refine (ENNReal.mul_pos (ENNReal.inv_ne_zero.2 (expAtoms_univ_ne_top hx)) ?_).ne'
   refine (lt_of_lt_of_le ?_ (ENNReal.le_tsum n)).ne'
   simp [hn, Real.exp_pos]
+
+/-- The atomic law has unbounded support when its atoms go to infinity, `n + 1 ≤ x n`. -/
+lemma expAtomLaw_Ioi_ne_zero (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    (hx1 : ∀ n : ℕ, (n : ℝ) + 1 ≤ x n) (K : ℝ) : expAtomLaw w x (Ioi K) ≠ 0 :=
+  expAtomLaw_ne_zero_of_mem hx measurableSet_Ioi (n := ⌈K⌉₊)
+    (mem_Ioi.2 ((Nat.le_ceil K).trans_lt ((lt_add_one _).trans_le (hx1 _))))
 
 /-- A property of every atom holds almost surely. -/
 lemma ae_expAtomLaw_of_forall {P : ℝ → Prop} (h : ∀ n, P (x n)) : ∀ᵐ y ∂expAtomLaw w x, P y := by

@@ -6,6 +6,7 @@ Authors: Tasqo
 module
 
 public import MathFin.Models.ModelFree.MarketImpliedVol
+public import MathFin.Pricing.RevealedMarket
 public import MathFin.Probability.Laws.SharpRises
 public import MathFin.Probability.Laws.TriplingScale
 
@@ -30,19 +31,19 @@ section with a scale of flats and steep ramps for which (57) fails; whether (55)
 paper does not say.
 
 This file proves his theorem and decides formula (55): it holds in a market exactly when the two
-indices agree, and in every market whose asset has all moments finite exactly when the scale
-satisfies (57).
+indices agree, and in every market of his class whose asset has all moments finite exactly when
+the scale satisfies (57).
 
 * The `limsup` is `1 / √(2 T p̂_w)` for every scale that is nondecreasing on `(0, ∞)` with
   `w K / log K → ∞` (`Market.limsup_impliedVol_eq_piterbargValue`, his Theorem 4.2): the tail
   index is the rate at which the call prices decay in the scale `w`, and the decay rate of the
   call fixes the growth of the implied volatility (`limsup_impliedVol_eq_piterbargValue`).
 * So Piterbarg's formula holds exactly when the two indices agree (`Market.piterbargFormula_iff`).
-* It holds in every market when the scale has no sharp rises, his condition (57)
-  (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the scale `w x = x` of
-  exponential tails (`Market.piterbargFormula_id`). And only then: for every scale with sharp
-  rises some law with all moments finite refutes it
-  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`,
+* It holds in every market with a nonnegative asset when the scale has no sharp rises, his
+  condition (57) (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the scale
+  `w x = x` of exponential tails (`Market.piterbargFormula_id`). The asset may vanish at the
+  maturity with positive probability. And only then: for every scale with sharp rises some law
+  with all moments finite refutes it (`exists_not_piterbargFormula_of_not_hasNoSharpRises`,
   `forall_piterbargFormula_iff_hasNoSharpRises`).
 * The universal claim, that formula (55) holds for every positive increasing `w` with
   `w K / log K → ∞`, is therefore false: for one such `w` it fails. The counterexample is
@@ -52,16 +53,23 @@ satisfies (57).
   every market with that terminal law the `limsup` is `1 / √(6T)`, not the `1 / √(2T)` the
   formula predicts (`TriplingScale.limsup_impliedVol`, `exists_not_piterbargFormula`).
 
-Two limits of what is stated. Every refuting market here, that of the counterexample and those
-of the necessity half of the criterion, is a one-date market
-(`Market.exists_isPricingMeasure_asset_eq`): before `T` its asset is quoted at its discounted
-mean, so only the calls of maturity `T` are concerned, while Gulisashvili's class `PF_∞` asks for
-calls that are worth something at every maturity. Formula (55) at `T` reads the law of the asset
-at `T` alone, and a price process with that law at `T` and such calls at every maturity exists
-(let the discounted asset jump from its mean to its terminal value at an independent uniform
-time before `T`); it is not constructed here. And formula numbers are those of
-arXiv:1007.5353v1: (55) is Gulisashvili's adaptation of the conjecture of Piterbarg's working
-paper, which was not available.
+The markets. Gulisashvili's standing assumptions are a nonnegative price process that starts at a
+constant `x₀ > 0` and whose discounted price is a martingale under the pricing measure, and his
+class `PF_∞` asks for calls with a positive price at every maturity and every large strike.
+Formula (55) at the maturity `T` reads the law of the asset at `T` alone, so the theorem and the
+equivalence with the equality of the indices are stated for a pricing measure up to `T` and a
+positive price of the asset delivered at `T` (the spot `x₀`,
+`Market.IsPricingMeasure.price_pay_obs_eq_of_asset_zero`), and the sufficiency of (57) asks in
+addition that the asset at `T` be nonnegative. Every refuting market,
+that of the counterexample and those of the necessity half of the criterion, satisfies all of
+his assumptions: the terminal value is revealed at an independent time, uniform on `(0, T]`, and
+the asset is quoted at its discounted mean before
+(`Market.exists_isPricingMeasure_forall_maturity`). The criterion quantifies over the markets of
+that class.
+
+One limit of what is stated: formula numbers are those of arXiv:1007.5353v1, and (55) is
+Gulisashvili's adaptation of the conjecture of Piterbarg's working paper, which was not
+available.
 
 ## Main definitions
 
@@ -76,18 +84,22 @@ paper, which was not available.
 * `Market.not_piterbargFormula_of_lt`: it fails when `expMomentIndex ρ w < tailExpMomentIndex ρ w`,
   under weaker hypotheses on the measure.
 * `Market.piterbargFormula_of_hasNoSharpRises`, `Market.piterbargFormula_id`: it holds for a scale
-  with no sharp rises, for instance for `w x = x`.
+  with no sharp rises, for instance for `w x = x`, when the asset at the maturity is nonnegative.
+* `exists_market_not_piterbargFormula_of_lt`: a law on the nonnegative reals with
+  `p̃_w < p̂_w` refutes the formula in a market of Gulisashvili's class.
 * `exists_not_piterbargFormula_of_not_hasNoSharpRises`: if the scale has sharp rises, some law
-  with all moments finite refutes the formula in its market.
-* `forall_piterbargFormula_iff_hasNoSharpRises`: the formula holds in every market whose asset at
-  the maturity has all moments finite if and only if the scale has no sharp rises.
+  with all moments finite refutes the formula in such a market.
+* `forall_piterbargFormula_iff_hasNoSharpRises`: the formula holds in every market of
+  Gulisashvili's class whose asset at the maturity has all moments finite if and only if the scale
+  has no sharp rises.
 * `TriplingScale.limsup_impliedVol`: in a market whose asset at `T` has the tripling law under a
   pricing measure, the normalised implied volatility has `limsup` equal to `1 / √(6T)`.
 * `exists_not_piterbargFormula`: the statement of record. There are a probability law with all
   moments finite and unbounded support, and a continuous, strictly increasing scale `w`, positive
   on `(0, ∞)` with `w K / log K → ∞`, such that `exp (p · w)` is integrable exactly for `p < 1`,
-  and at every rate and maturity the market of that law has an implied volatility at large
-  strikes, with `limsup` equal to `1 / √(6T)` and not the `1 / √(2T)` of Piterbarg's formula.
+  and at every rate and maturity `T` a market of Gulisashvili's class whose asset has that law at
+  `T` has an implied volatility at large strikes, with `limsup` equal to `1 / √(6T)` and not the
+  `1 / √(2T)` of Piterbarg's formula.
 
 ## References
 
@@ -225,118 +237,155 @@ theorem not_piterbargFormula_of_lt {w I : ℝ → ℝ} (hN : ∀ t ω, M.numerai
     (strictAnti_piterbargValue (NNReal.coe_pos.2 hT) hlt)).ne hP
 
 /-- **Piterbarg's formula holds for a scale with no sharp rises** (Gulisashvili's Remark 4.5).
-In a market with the money-market numéraire and a pricing measure `Q` up to `T > 0` under which
-the asset at `T` is positive almost surely, if the scale `w` is nondecreasing on `(0, ∞)`,
-dominates the logarithm and satisfies Gulisashvili's condition (57), then every implied
-volatility of the calls at large strikes satisfies Piterbarg's formula: under (57) the two
-indices agree (`tailExpMomentIndex_le_expMomentIndex`, which is where positivity of the asset,
-rather than the nonnegativity that suffices for the implied volatility to exist, is used). -/
+In a market with the money-market numéraire and a pricing measure `Q` up to `T > 0`, let the asset
+at `T` be nonnegative `Q`-almost surely and let the asset delivered at `T` have a positive price.
+If the scale `w` is nondecreasing on `(0, ∞)`, dominates the logarithm and satisfies
+Gulisashvili's condition (57), then every implied volatility of the calls at large strikes
+satisfies Piterbarg's formula: under (57) the two indices agree
+(`tailExpMomentIndex_le_expMomentIndex`). The asset may vanish at `T` with positive
+probability. -/
 theorem piterbargFormula_of_hasNoSharpRises {w I : ℝ → ℝ}
     (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
-    (h57 : HasNoSharpRises w) (hT : 0 < T) (hpos : ∀ᵐ ω ∂Q, 0 < M.asset () T ω)
-    (hI : M.IsLargeStrikeImpliedVol Q r T I) : M.PiterbargFormula Q w T I := by
+    (h57 : HasNoSharpRises w) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
+    M.PiterbargFormula Q w T I := by
   have := hQ.isProb
-  have hρ : ∀ᵐ x ∂Q.map (M.asset () T), 0 < x :=
-    (ae_map_iff (M.measurable_asset () T).aemeasurable measurableSet_Ioi).2 hpos
-  exact (piterbargFormula_iff hN hQ hmono hw hT (hQ.price_pay_obs_pos_of_ae_pos hN hpos) hI).2
+  have hρ : ∀ᵐ x ∂Q.map (M.asset () T), 0 ≤ x :=
+    (ae_map_iff (M.measurable_asset () T).aemeasurable measurableSet_Ici).2 hnn
+  exact (piterbargFormula_iff hN hQ hmono hw hT hS hI).2
     (le_antisymm (expMomentIndex_le_tailExpMomentIndex hmono hw)
       (tailExpMomentIndex_le_expMomentIndex hmono hw hρ h57))
 
 /-- **Piterbarg's formula holds in the scale of exponential tails**, `w x = x`: the identity has
 no sharp rises (`hasNoSharpRises_id`). In a market with the money-market numéraire and a pricing
-measure up to `T > 0` under which the asset at `T` is positive almost surely, every implied
-volatility of the calls at large strikes has `limsup I K · √K / log K = 1 / √(2 T p̃)`, where `p̃`
-is the supremum of the `p` with `𝔼_Q[exp (p · S_T)] < ∞`. -/
+measure up to `T > 0`, let the asset at `T` be nonnegative almost surely and let the asset
+delivered at `T` have a positive price. Then every implied volatility of the calls at large
+strikes has `limsup I K · √K / log K = 1 / √(2 T p̃)`, where `p̃` is the supremum of the `p` with
+`𝔼_Q[exp (p · S_T)] < ∞`. -/
 theorem piterbargFormula_id {I : ℝ → ℝ} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
-    (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) (hpos : ∀ᵐ ω ∂Q, 0 < M.asset () T ω)
-    (hI : M.IsLargeStrikeImpliedVol Q r T I) : M.PiterbargFormula Q id T I :=
+    (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
+    M.PiterbargFormula Q id T I :=
   piterbargFormula_of_hasNoSharpRises hN hQ (monotone_id.monotoneOn _) tendsto_div_log_atTop
-    hasNoSharpRises_id hT hpos hI
+    hasNoSharpRises_id hT hnn hS hI
 
 end Market
 
 /-! ### Laws with an index gap -/
 
-/-- **A law with `p̃_w < p̂_w` refutes Piterbarg's formula in its market.** Let `ρ` be a
-probability law that is positive almost surely, with a finite mean and unbounded support, and let
-`w` be nondecreasing on `(0, ∞)` with `w K / log K → ∞`. If
+/-- **A law with `p̃_w < p̂_w` refutes Piterbarg's formula in a market of Gulisashvili's class.**
+Let `ρ` be a probability law on the nonnegative reals with a finite mean and unbounded support,
+and let `w` be nondecreasing on `(0, ∞)` with `w K / log K → ∞`. If
 `expMomentIndex ρ w < tailExpMomentIndex ρ w`, then at every rate `r` and maturity `T > 0` there
-is a market with the money-market numéraire `e^{rt}` and `ρ` as a pricing measure up to `T`, whose
-asset at `T` is the coordinate of the line, in which the calls have an implied volatility at all
-large strikes and no such implied volatility satisfies Piterbarg's formula. -/
+are a market with the money-market numéraire `e^{rt}` and a measure `Q` such that
+
+* `Q` is a pricing measure up to every horizon;
+* the asset is `Q`-almost surely a constant `x₀ > 0` at time `0` and nonnegative at every date;
+* the `Q`-law of the asset at `T` is `ρ`;
+* every call of positive maturity, at every strike, has a positive price;
+* the calls of maturity `T` have an implied volatility at all large strikes, and no such implied
+  volatility satisfies Piterbarg's formula.
+
+The market is that of `Market.exists_isPricingMeasure_forall_maturity`: the upper half of
+Gulisashvili's formula puts the `limsup` at or below the value at `p̂_w`, strictly below the value
+at `p̃_w` (`Market.not_piterbargFormula_of_lt`). -/
 theorem exists_market_not_piterbargFormula_of_lt {ρ : Measure ℝ} [IsProbabilityMeasure ρ]
     {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))
     (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hint : Integrable (fun x : ℝ ↦ x) ρ)
-    (hpos : ∀ᵐ x ∂ρ, 0 < x) (hsupp : ∀ K, ρ (Ioi K) ≠ 0)
+    (hnn : ∀ᵐ x ∂ρ, 0 ≤ x) (hsupp : ∀ K, ρ (Ioi K) ≠ 0)
     (hlt : expMomentIndex ρ w < tailExpMomentIndex ρ w) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
-    ∃ M : Market Unit ℝ, (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ M.IsPricingMeasure T ρ ∧
-      M.asset () T = id ∧ (∃ I, M.IsLargeStrikeImpliedVol ρ r T I) ∧
-      ∀ I, M.IsLargeStrikeImpliedVol ρ r T I → ¬M.PiterbargFormula ρ w T I := by
-  obtain ⟨M, hN, hQ, hM⟩ := Market.exists_isPricingMeasure_asset_eq ρ hint r T
-  have hpos' : ∀ᵐ ω ∂ρ, 0 < M.asset () T ω := by simpa only [hM, id] using hpos
-  have hmap : ρ.map (M.asset () T) = ρ := by rw [hM, Measure.map_id]
-  refine ⟨M, hN, hQ, hM,
-    hQ.exists_isLargeStrikeImpliedVol hN (hpos'.mono fun _ h ↦ h.le) hT fun K ↦ ?_, fun I hI ↦
-    Market.not_piterbargFormula_of_lt hN hmono hw hT (hQ.price_pay_obs_pos_of_ae_pos hN hpos') hI
-      (by rwa [hmap])⟩
-  simp only [hM, id]
-  exact hsupp K
+    ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
+      (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
+      (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t, ∀ᵐ ω ∂Q, 0 ≤ M.asset () t ω) ∧
+      Q.map (M.asset () T) = ρ ∧
+      (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
+      (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
+      ∀ I, M.IsLargeStrikeImpliedVol Q r T I → ¬M.PiterbargFormula Q w T I := by
+  obtain ⟨M, Q, hN, hQ, ⟨x₀, hx₀, h0⟩, hnnM, hlaw, hC⟩ :=
+    Market.exists_isPricingMeasure_forall_maturity ρ hint hnn hsupp r hT
+  have hS : 0 < M.price Q (.pay T (.obs () T)) := by
+    rwa [(hQ T).price_pay_obs_eq_of_asset_zero (hN 0) h0]
+  have hsupp' (K : ℝ) : Q {ω | K < M.asset () T ω} ≠ 0 := by
+    have h := hsupp K
+    rw [← hlaw, Measure.map_apply (M.measurable_asset () T) measurableSet_Ioi] at h
+    exact h
+  exact ⟨M, Q, hN, hQ, ⟨x₀, hx₀, h0⟩, hnnM, hlaw, hC,
+    (hQ T).exists_isLargeStrikeImpliedVol hN (hnnM T) hT hsupp', fun I hI ↦
+      Market.not_piterbargFormula_of_lt hN hmono hw hT hS hI (by rwa [hlaw])⟩
 
 /-- **Gulisashvili's condition is necessary for Piterbarg's formula to hold for every law.** Let
 the scale `w` be nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. If `w` has
 sharp rises, that is, if it fails Gulisashvili's condition (57), then there is a probability law
 on the positive reals, with all moments finite and unbounded support, that refutes Piterbarg's
-formula at every rate and maturity: there is a market with that law as pricing measure in which
-the calls have an implied volatility at all large strikes, and none satisfies the formula. In the
-proof the law has its atoms at sharp rises of the scale; the statement asserts that such a law
-exists, not its form. -/
+formula at every rate `r` and maturity `T > 0` in a market of Gulisashvili's class: a market with
+the money-market numéraire `e^{rt}` and a measure `Q` that prices it up to every horizon, whose
+asset starts at a constant `x₀ > 0`, is nonnegative at every date and has that law at `T`, in
+which every call of positive maturity has a positive price, the calls of maturity `T` have an
+implied volatility at all large strikes, and none satisfies the formula. In the proof the law has
+its atoms at sharp rises of the scale; the statement asserts that such a law exists, not its
+form. -/
 theorem exists_not_piterbargFormula_of_not_hasNoSharpRises {w : ℝ → ℝ}
     (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
     (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (h : ¬HasNoSharpRises w) :
     ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
       (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
-      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ M : Market Unit ℝ,
-        (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ M.IsPricingMeasure T ρ ∧
-        M.asset () T = id ∧ (∃ I, M.IsLargeStrikeImpliedVol ρ r T I) ∧
-        ∀ I, M.IsLargeStrikeImpliedVol ρ r T I → ¬M.PiterbargFormula ρ w T I := by
+      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
+        (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
+        (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t, ∀ᵐ ω ∂Q, 0 ≤ M.asset () t ω) ∧
+        Q.map (M.asset () T) = ρ ∧
+        (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
+        (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
+        ∀ I, M.IsLargeStrikeImpliedVol Q r T I → ¬M.PiterbargFormula Q w T I := by
   obtain ⟨ε, hε, hfreq⟩ := not_hasNoSharpRises_iff.1 h
   obtain ⟨x, hxw, hx1, hmom, htail⟩ := exists_atoms_tailExpMomentIndex_ge hmono hpos hw hε hfreq
   have := isProbabilityMeasure_expAtomLaw hxw
   have hae : ∀ᵐ y ∂expAtomLaw w x, 0 < y :=
     ae_expAtomLaw_of_forall fun n ↦ (by positivity : (0 : ℝ) < n + 1).trans_le (hx1 n)
-  have hsupp (K : ℝ) : expAtomLaw w x (Ioi K) ≠ 0 :=
-    expAtomLaw_ne_zero_of_mem hxw measurableSet_Ioi (n := ⌈K⌉₊)
-      (mem_Ioi.2 ((Nat.le_ceil K).trans_lt (by linarith [hx1 ⌈K⌉₊])))
-  refine ⟨expAtomLaw w x, inferInstance, hae, hmom, hsupp, fun r T hT ↦
-    exists_market_not_piterbargFormula_of_lt hmono hw (by simpa using hmom 1) hae hsupp ?_ r hT⟩
+  refine ⟨expAtomLaw w x, inferInstance, hae, hmom, expAtomLaw_Ioi_ne_zero hxw hx1, fun r T hT ↦
+    exists_market_not_piterbargFormula_of_lt hmono hw (by simpa using hmom 1)
+      (hae.mono fun _ h ↦ h.le) (expAtomLaw_Ioi_ne_zero hxw hx1) ?_ r hT⟩
   rw [expMomentIndex_expAtomLaw hxw]
   exact (ENNReal.lt_add_right ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε).ne').trans_le htail
 
 /-! ### The criterion -/
 
-/-- **Piterbarg's formula holds in every market exactly when the scale has no sharp rises.** Let
-`w` be nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. Then the formula
-holds for every market with the money-market numéraire, every pricing measure under which the
-asset at the maturity is positive with all moments finite, and every implied volatility of its
-calls at large strikes, if and only if `w` satisfies Gulisashvili's condition (57). Sufficiency
-is `Market.piterbargFormula_of_hasNoSharpRises`, which does not need the moments; for necessity,
-a scale with sharp rises carries a law with all moments finite whose market refutes the formula
-(`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/
+/-- **Piterbarg's formula holds in every market of Gulisashvili's class exactly when the scale has
+no sharp rises.** Let `w` be nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm.
+Consider the markets with the money-market numéraire `e^{rt}` and a measure `Q` that prices them
+up to every horizon, whose asset is `Q`-almost surely a constant `x₀ > 0` at time `0` and
+nonnegative at every date, and in which every call of positive maturity has a positive price:
+Gulisashvili's standing assumptions and his class `PF_∞`. Piterbarg's formula holds for every such
+market, every maturity `T > 0` at which the asset has all moments finite and every implied
+volatility of the calls of that maturity at large strikes, if and only if `w` satisfies
+Gulisashvili's condition (57).
+
+Sufficiency is `Market.piterbargFormula_of_hasNoSharpRises`, which needs less: a pricing measure
+up to `T`, a nonnegative asset at `T` and a positive price of the asset delivered at `T`. For
+necessity, a scale with sharp rises carries a law with all moments finite that refutes the formula
+in a market of the class (`exists_not_piterbargFormula_of_not_hasNoSharpRises`); the proof takes
+the rate `0` and the maturity `1`, and that theorem gives such a market at every rate and
+maturity. -/
 theorem forall_piterbargFormula_iff_hasNoSharpRises {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))
     (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) :
     (∀ (Ω : Type) [MeasurableSpace Ω] (M : Market Unit Ω) (Q : Measure Ω) (r : ℝ) (T : ℝ≥0)
-        (I : ℝ → ℝ), (∀ t ω, M.numeraire t ω = rexp (r * t)) → M.IsPricingMeasure T Q → 0 < T →
-        (∀ᵐ ω ∂Q, 0 < M.asset () T ω) → (∀ k : ℕ, Integrable (fun ω ↦ M.asset () T ω ^ k) Q) →
+        (I : ℝ → ℝ), (∀ t ω, M.numeraire t ω = rexp (r * t)) → (∀ T', M.IsPricingMeasure T' Q) →
+        (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) → (∀ t, ∀ᵐ ω ∂Q, 0 ≤ M.asset () t ω) →
+        (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) → 0 < T →
+        (∀ k : ℕ, Integrable (fun ω ↦ M.asset () T ω ^ k) Q) →
         M.IsLargeStrikeImpliedVol Q r T I → M.PiterbargFormula Q w T I) ↔
       HasNoSharpRises w := by
-  refine ⟨fun h ↦ by_contra fun hns ↦ ?_, fun h57 Ω _ M Q r T I hN hQ hT hpos' _ hI ↦
-    Market.piterbargFormula_of_hasNoSharpRises hN hQ hmono hw h57 hT hpos' hI⟩
-  obtain ⟨ρ, _, hρpos, hmom, -, hmk⟩ :=
+  refine ⟨fun h ↦ by_contra fun hns ↦ ?_,
+    fun h57 Ω _ M Q r T I hN hQ ⟨x₀, hx₀, h0⟩ hnn _ hT _ hI ↦
+      Market.piterbargFormula_of_hasNoSharpRises hN (hQ T) hmono hw h57 hT (hnn T)
+        (by rwa [(hQ T).price_pay_obs_eq_of_asset_zero (hN 0) h0]) hI⟩
+  obtain ⟨ρ, _, -, hmom, -, hmk⟩ :=
     exists_not_piterbargFormula_of_not_hasNoSharpRises hmono hpos hw hns
-  obtain ⟨M, hN, hQ, hM, ⟨I, hI⟩, hnot⟩ := hmk 0 1 one_pos
-  exact hnot I hI (h ℝ M ρ 0 1 I hN hQ one_pos (by simpa only [hM, id] using hρpos)
-    (fun k ↦ by simpa only [hM, id] using hmom k) hI)
+  obtain ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, ⟨I, hI⟩, hnot⟩ := hmk 0 1 one_pos
+  -- the moments of the asset at the maturity are those of the law
+  exact hnot I hI (h (ℝ × ℝ) M Q 0 1 I hN hQ hx₀ hnn hC one_pos (fun k ↦
+    (integrable_map_measure (measurable_id.pow_const k).aestronglyMeasurable
+      (M.measurable_asset () 1).aemeasurable).1 (hlaw ▸ hmom k)) hI)
 
 /-! ### The counterexample -/
 
@@ -372,31 +421,43 @@ open TriplingScale in
 law `ρ` on the positive reals, with all moments finite and unbounded support, and a scale `w`,
 continuous, strictly increasing, positive on `(0, ∞)` and with `w K / log K → ∞`, such that
 `exp (p · w)` is `ρ`-integrable exactly for `p < 1`, and for every rate `r` and maturity `T > 0`
-there is a market with the money-market numéraire `e^{rt}` and `ρ` as a pricing measure up to
-`T`, whose asset at `T` is the coordinate of the line, in which: the calls have a Black–Scholes
-implied volatility at all large strikes; every such implied volatility `I` has
-`limsup I K · √(w K) / log K = 1 / √(6T)`; and none satisfies Piterbarg's formula, whose right
-side is `1 / √(2T)`. The witnesses are the tripling scale and the law on its ramps. -/
+there are a market with the money-market numéraire `e^{rt}` and a measure `Q` such that
+
+* `Q` is a pricing measure up to every horizon;
+* the asset is `Q`-almost surely a constant `x₀ > 0` at time `0` and nonnegative at every date;
+* the `Q`-law of the asset at `T` is `ρ`;
+* every call of positive maturity, at every strike, has a positive price;
+* the calls of maturity `T` have a Black–Scholes implied volatility at all large strikes, every
+  such implied volatility `I` has `limsup I K · √(w K) / log K = 1 / √(6T)`, and none satisfies
+  Piterbarg's formula, whose right side is `1 / √(2T)`.
+
+The first four are Gulisashvili's standing assumptions and his class `PF_∞`. The witnesses are the
+tripling scale, the law on its ramps, and the market in which a value of that law is revealed at
+an independent uniform time before `T`. -/
 theorem exists_not_piterbargFormula :
     ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
       (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
       Continuous w ∧ StrictMono w ∧ (∀ u, 0 < u → 0 < w u) ∧
       Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧
       (∀ p : ℝ, Integrable (fun x ↦ rexp (p * w x)) ρ ↔ p < 1) ∧
-      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ M : Market Unit ℝ,
-        (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ M.IsPricingMeasure T ρ ∧
-        M.asset () T = id ∧ (∃ I, M.IsLargeStrikeImpliedVol ρ r T I) ∧
-        ∀ I, M.IsLargeStrikeImpliedVol ρ r T I →
+      ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
+        (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
+        (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t, ∀ᵐ ω ∂Q, 0 ≤ M.asset () t ω) ∧
+        Q.map (M.asset () T) = ρ ∧
+        (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
+        (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
+        ∀ I, M.IsLargeStrikeImpliedVol Q r T I →
           limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(6 * T) ∧
-            ¬M.PiterbargFormula ρ w T I := by
+            ¬M.PiterbargFormula Q w T I := by
   have hpos : ∀ᵐ x ∂law, 0 < x := ae_law_of_forall fun n ↦ by positivity
   refine ⟨law, scale, inferInstance, hpos, integrable_pow_law, law_Ioi_ne_zero,
     continuous_scale, strictMono_scale, fun u hu ↦ scale_pos hu, tendsto_scale_div_log,
     fun p ↦ integrable_exp_expAtomLaw_iff succ_le_scale_succ, fun r T hT ↦ ?_⟩
-  obtain ⟨M, hN, hQ, hM, hex, hnot⟩ := exists_market_not_piterbargFormula_of_lt
-    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log integrable_id_law hpos
-    law_Ioi_ne_zero (by rw [expMomentIndex_law, tailExpMomentIndex_law]; norm_num) r hT
-  exact ⟨M, hN, hQ, hM, hex, fun I hI ↦
-    ⟨limsup_impliedVol hN hQ (by rw [hM, Measure.map_id]) hT hI, hnot I hI⟩⟩
+  obtain ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, hex, hnot⟩ := exists_market_not_piterbargFormula_of_lt
+    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log integrable_id_law
+    (hpos.mono fun _ h ↦ h.le) law_Ioi_ne_zero
+    (by rw [expMomentIndex_law, tailExpMomentIndex_law]; norm_num) r hT
+  exact ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, hex, fun I hI ↦
+    ⟨limsup_impliedVol hN (hQ T) hlaw hT hI, hnot I hI⟩⟩
 
 end MathFin

@@ -392,6 +392,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.RevealedMarket
 public import MathFin.Pricing.Parity
 public import MathFin.Pricing.DiscreteMarket
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account

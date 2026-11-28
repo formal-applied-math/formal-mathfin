@@ -5,8 +5,9 @@ Authors: Tasqo
 -/
 module
 
+public import MathFin.Contracts.Instruments.Options
 public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
-public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.Market
 public import MathFin.Pricing.Parity
 public import MathFin.Probability.Laws.CallTransform
 
@@ -19,7 +20,8 @@ struck at `K` and paid at `T` at `e^{−rT} 𝔼_Q[(S_T − K)⁺]`, and the ass
 `Market.price_pay_obs_of_numeraire_exp`). A Black–Scholes implied volatility of the call is a
 volatility at which the Black–Scholes price, with the second as spot, is the first. Under a
 pricing measure the second is the `Q`-mean of the asset at time `0`
-(`Market.IsPricingMeasure.price_pay_obs`), the spot when the asset is quoted at a known price.
+(`Market.IsPricingMeasure.price_pay_obs`), the spot `x₀` when the asset is quoted at a known
+price `x₀` (`Market.IsPricingMeasure.price_pay_obs_eq_of_asset_zero`).
 
 Under a pricing measure for which the asset at `T` is nonnegative, the implied volatility exists
 and is unique at every positive strike that the asset at `T` falls below and rises above with
@@ -30,10 +32,10 @@ rate of the call fixes the growth of the implied volatility (`Market.limsup_impl
 terms of the law of the asset, `Market.limsup_impliedVol_eq_piterbargValue` in
 `PiterbargConjecture.lean`).
 
-Every integrable law on the line is the law of the asset at `T` in such a market, under a pricing
-measure (`Market.exists_isPricingMeasure_asset_eq`): the one-date market on the line whose asset
-at `T` is the coordinate. So a statement about the implied volatility of a terminal law is a
-statement about a market.
+Every law on the nonnegative reals with a finite mean and unbounded support is the law of the
+asset at `T` in such a market, under a measure that prices it up to every horizon
+(`Market.exists_isPricingMeasure_forall_maturity`, `Pricing/RevealedMarket.lean`). So a statement
+about the implied volatility of a terminal law is a statement about a market.
 
 ## Main definitions
 
@@ -42,6 +44,8 @@ statement about a market.
 
 ## Main results
 
+* `Market.IsPricingMeasure.price_pay_obs_eq_of_asset_zero`: an asset quoted at `x₀` at time `0`
+  is worth `x₀` when delivered at `T`.
 * `Market.IsPricingMeasure.price_pay_obs_pos`,
   `Market.IsPricingMeasure.price_europeanCall_lt_price_pay_obs`: when the asset at `T` is
   nonnegative and can be positive, it has a positive price and a call struck at `K > 0` is worth
@@ -54,8 +58,6 @@ statement about a market.
   `limsup I K · √(w K) / log K = 1 / √(2 T ℓ)`.
 * `Market.IsLargeStrikeImpliedVol.eventuallyEq`: two implied volatilities at large strikes agree
   eventually.
-* `Market.exists_isPricingMeasure_asset_eq`: an integrable law on the line is the law of the asset
-  of a one-date market under a pricing measure.
 
 ## References
 
@@ -68,7 +70,7 @@ statement about a market.
 ## Tags
 
 implied volatility, pricing measure, call price, large strike, existence and uniqueness,
-one-date market, MSC 91G20, JEL G13
+MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -84,6 +86,18 @@ variable {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}
 
 /-! ### The asset and the call -/
 
+/-- **The asset delivered at `T` is worth the spot.** Under a pricing measure up to `T`, with a
+deterministic initial numéraire, an asset that is quoted at the constant `x₀` at time `0`,
+`Q`-almost surely, is worth `x₀` when delivered at `T`: its deflated price is a `Q`-martingale
+(`IsPricingMeasure.price_pay_obs`). So `x₀` is the spot of the Black–Scholes formula in
+`IsLargeStrikeImpliedVol`. -/
+theorem IsPricingMeasure.price_pay_obs_eq_of_asset_zero (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ}
+    (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {x₀ : ℝ} (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) :
+    M.price Q (.pay T (.obs () T)) = x₀ := by
+  have := hQ.isProb
+  rw [hQ.price_pay_obs hN₀ () le_rfl, integral_congr_ae h0, integral_const, probReal_univ,
+    one_smul]
+
 /-- **An asset that can be worth something has a positive price.** Under the money-market
 numéraire and a pricing measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost
 surely and positive with positive `Q`-probability, then the claim that delivers it at `T` is worth
@@ -95,17 +109,6 @@ theorem IsPricingMeasure.price_pay_obs_pos (hQ : M.IsPricingMeasure T Q)
   exact mul_pos (exp_pos _) ((integral_pos_iff_support_of_nonneg_ae hnn
     (hQ.integrable_asset_of_numeraire_exp hN)).2 ((pos_iff_ne_zero.2 h0).trans_le
       (measure_mono fun ω hω ↦ (ne_of_gt hω : M.asset () T ω ≠ 0))))
-
-/-- An asset that is positive at `T` almost surely has a positive price. -/
-theorem IsPricingMeasure.price_pay_obs_pos_of_ae_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hpos : ∀ᵐ ω ∂Q, 0 < M.asset () T ω) :
-    0 < M.price Q (.pay T (.obs () T)) := by
-  have := hQ.isProb
-  refine hQ.price_pay_obs_pos hN (hpos.mono fun _ h ↦ h.le) fun h ↦ ?_
-  have hu : Q univ = 0 := measure_mono_null (fun ω _ ↦ em (0 < M.asset () T ω))
-    (measure_union_null h (ae_iff.1 hpos))
-  rw [measure_univ] at hu
-  exact one_ne_zero hu
 
 /-- **The call is worth less than the asset.** Under the money-market numéraire and a pricing
 measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost surely and positive with
@@ -238,21 +241,5 @@ theorem limsup_impliedVol_eq {w I : ℝ → ℝ} {ℓ : ℝ}
       ∃ᶠ K in atTop, a * rexp (-p * w K) ≤ M.price Q (europeanCall K T)) :
     limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * ℓ) :=
   MathFin.limsup_impliedVol_eq hw (NNReal.coe_pos.2 hT) hS hℓ hI hle hge
-
-/-! ### The market of a law -/
-
-/-- **Every integrable law on the line is the law of the asset of a market under a pricing
-measure.** For a probability measure `ρ` on the line with a finite mean, a rate `r` and a date
-`T`, the one-date market on the line whose asset at `T` is the coordinate, quoted before `T` at
-the discounted mean of `ρ`, has the money-market numéraire `e^{rt}` and `ρ` as a pricing measure
-up to `T`. The `ρ`-law of its asset at `T` is then `ρ` itself (`Measure.map_id`). -/
-theorem exists_isPricingMeasure_asset_eq (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
-    (hint : Integrable (fun x : ℝ ↦ x) ρ) (r : ℝ) (T : ℝ≥0) :
-    ∃ M : Market Unit ℝ, (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ M.IsPricingMeasure T ρ ∧
-      M.asset () T = id := by
-  refine ⟨oneDate ρ measurable_id (rexp (-r * T) * ∫ x, x ∂ρ) r T, fun _ _ ↦ rfl,
-    isPricingMeasure_oneDate .rfl .rfl hint ?_, funext fun ω ↦ asset_oneDate_self ..⟩
-  rw [mul_right_comm, ← Real.exp_add]
-  simp
 
 end MathFin.Market
