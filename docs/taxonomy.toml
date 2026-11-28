@@ -152,6 +152,7 @@ blurb = "payoffs and contracts, the market and its numéraire, strategies and th
 modules = [
   "MathFin.Contracts", "MathFin.Pricing.Market", "MathFin.Pricing.Numeraire",
   "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket", "MathFin.Pricing.RevealedMarket",
+  "MathFin.Pricing.RevealedMarketNotIntegrable",
   "MathFin.Pricing.EquivMartingaleMeasure", "MathFin.Pricing.FTAP", "MathFin.Pricing.NoArbitrageCore",
   "MathFin.Pricing.ContinuousMarket", "MathFin.Pricing.DiscreteMarket",
 ]

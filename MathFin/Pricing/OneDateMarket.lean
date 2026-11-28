@@ -192,33 +192,6 @@ theorem isPricingMeasure_oneDate {Q : Measure Ω} [IsProbabilityMeasure Q] (hQP 
   · -- the deflated assets agree up to `τ`: the assets do, and the numéraires are the same
     exact congrArg (· / Real.exp (r * t)) (asset_revealed_eq_asset_oneDate P hX s₀ r τ ht ω).symm
 
-/-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
-pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated
-asset is the constant `s₀` at `0` and `X e^{−rτ}` at `τ`, and a martingale keeps its mean
-(`Martingale.setIntegral_eq`). This is the converse of `isPricingMeasure_oneDate`. For `τ = 0` the
-quote `s₀` is never read, so no such constraint holds. -/
-theorem integral_eq_of_isPricingMeasure_oneDate {Q : Measure Ω} (hτ : 0 < τ)
-    (hQ : (oneDate P hX s₀ r τ).IsPricingMeasure τ Q) :
-    Integrable X Q ∧ ∫ ω, X ω ∂Q = s₀ * Real.exp (r * τ) := by
-  have := hQ.isProb
-  have hm := hQ.martingale ()
-  have h0 (ω : Ω) : (oneDate P hX s₀ r τ).deflated () (min 0 τ) ω = s₀ := by
-    rw [min_eq_left hτ.le, deflated_oneDate_of_lt P hX s₀ r τ () hτ]
-  have hτ' (ω : Ω) :
-      (oneDate P hX s₀ r τ).deflated () (min τ τ) ω = X ω / Real.exp (r * τ) := by
-    rw [min_self, deflated_oneDate_self]
-  have hi : Integrable (fun ω ↦ X ω / Real.exp (r * τ)) Q :=
-    (hm.integrable τ).congr (.of_forall hτ')
-  refine ⟨(hi.mul_const (Real.exp (r * τ))).congr (.of_forall fun ω ↦ ?_), ?_⟩
-  · field_simp
-  · have he : ∫ ω in Set.univ, (oneDate P hX s₀ r τ).deflated () (min 0 τ) ω ∂Q
-        = ∫ ω in Set.univ, (oneDate P hX s₀ r τ).deflated () (min τ τ) ω ∂Q :=
-      hm.setIntegral_eq (i := 0) (j := τ) (zero_le (a := τ)) (s := Set.univ) MeasurableSet.univ
-    simp only [h0, hτ', Measure.restrict_univ] at he
-    have e1 : ∫ _ : Ω, s₀ ∂Q = s₀ := by simp
-    rw [e1, integral_div, eq_div_iff (Real.exp_pos _).ne'] at he
-    exact he.symm
-
 /-- **The claim paying the asset at `τ`** is worth the discounted expectation `𝔼_Q[e^{−rτ} X]`,
 under any measure `Q`: the market's price is the contract value (`price`), and the asset at `τ` is
 `X`. -/
@@ -234,5 +207,26 @@ theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
   rw [price_europeanCall_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
   simp only [asset_oneDate_self]
+
+/-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
+pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated
+asset is `X e^{−rτ}` at `τ`, a term of a martingale, and the asset delivered at `τ` is priced at
+its initial price `s₀` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). This is the converse of
+`isPricingMeasure_oneDate`. For `τ = 0` the quote `s₀` is never read, so no such constraint
+holds. -/
+theorem integral_eq_of_isPricingMeasure_oneDate {Q : Measure Ω} (hτ : 0 < τ)
+    (hQ : (oneDate P hX s₀ r τ).IsPricingMeasure τ Q) :
+    Integrable X Q ∧ ∫ ω, X ω ∂Q = s₀ * Real.exp (r * τ) := by
+  have hτ' (ω : Ω) :
+      (oneDate P hX s₀ r τ).deflated () (min τ τ) ω = X ω / Real.exp (r * τ) := by
+    rw [min_self, deflated_oneDate_self]
+  have hi : Integrable (fun ω ↦ X ω / Real.exp (r * τ)) Q :=
+    ((hQ.martingale ()).integrable τ).congr (.of_forall hτ')
+  refine ⟨(hi.mul_const (Real.exp (r * τ))).congr (.of_forall fun ω ↦ ?_), ?_⟩
+  · field_simp
+  · have h := hQ.price_pay_obs_of_ae_eq (n₀ := 1) (fun _ ↦ by simp [oneDate]) () (x₀ := s₀)
+      (.of_forall fun _ ↦ by simp [oneDate, hτ]) le_rfl
+    rw [price_pay_obs_oneDate, integral_const_mul] at h
+    rw [← h, mul_right_comm, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
 
 end MathFin.Market

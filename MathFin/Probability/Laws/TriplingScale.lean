@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Analysis.LogDominated
 public import MathFin.Probability.Analysis.UnitCellGluing
 public import MathFin.Probability.Laws.SharpRises
+public import MathFin.Probability.Laws.SpreadAtoms
 
 /-!
 # A law whose two exponential-moment indices differ
@@ -26,31 +27,42 @@ sit at the top of the ramps, and the two indices of `ExpMomentIndices.lean` read
   finite for `p < 3`; and it is infinite for `p > 3`, because the call price at the strike `n` is
   at least the mass of the atom `n + 1`, which is not `O(exp (−p · w n))`.
 
-The law has all moments and unbounded support. It is the law behind the counterexample to
-Piterbarg's formula (`PiterbargConjecture.lean`).
+The law has all moments and unbounded support. With its atoms spread over short intervals
+(`TriplingScale.spreadLaw`, below) it is the law of the counterexample to Piterbarg's formula
+(`PiterbargConjecture.lean`).
 
 The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
 constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
 and `δ_n = exp (−a_{n+1})`, which he gives to show that his condition (57) can fail. He puts no
-law on it. In this construction the gap between the indices comes from the steep ramps and the
-mass placed at their tops. The atoms are a convenience, not a necessity: each atom spread
-uniformly over a short enough interval to its right gives a law with a density whose indices still
-differ, while the same masses spread over `[n, n + 1/2]` have equal indices (neither is
-formalized).
+law on it. Here the mass sits at the tops of the steep ramps. The atoms are a convenience: spread
+the mass of each atom `n + 1` uniformly over the interval `(n + 1, n + 1 + rampWidth n]`, as short
+as the stretch that holds the ramp below the atom, and the law has a density and its indices are
+still `1` and `3` (`TriplingScale.spreadLaw`). Spread the same masses over the half cells
+`(n + 1, n + 3/2]` instead and both indices are `1` (`TriplingScale.halfCellLaw`): the intervals
+then have a fixed width, so the call struck at an atom is worth a fixed fraction of the atom's
+mass, and the tail integrals above `1` are infinite (`tailExpMomentIndex_expSpreadLaw_le_one`).
+The general statements are in `SpreadAtoms.lean`.
 
 ## Main definitions
 
 * `TriplingScale.scale`: the tripling scale; `TriplingScale.piece n` is its formula on the cell
-  `[n, n + 1]` and `TriplingScale.rampWidth n` the width of the ramp that ends at `n + 1`.
+  `[n, n + 1]` and `TriplingScale.rampWidth n` the width of the last stretch of that cell, on
+  which the ramp lies.
 * `TriplingScale.law`: the law with mass proportional to `exp (−scale n)` at `n = 1, 2, 3, …`.
+* `TriplingScale.spreadLaw`, `TriplingScale.halfCellLaw`: the same masses spread uniformly over
+  the short intervals `(n, n + rampWidth (n − 1)]`, and over the half cells `(n, n + 1/2]`.
 
 ## Main results
 
 * `TriplingScale.continuous_scale`, `TriplingScale.strictMono_scale`,
   `TriplingScale.tendsto_scale_div_log`: the scale is continuous, strictly increasing and
   dominates the logarithm.
-* `TriplingScale.scale_natCast`, `TriplingScale.scale_le_of_le_sub_rampWidth`: the scale is
-  `n · 3 ^ n` at the integer `n`, and at most `(n + 1) · 3 ^ n` up to the ramp before `n + 1`.
+* `TriplingScale.scale_natCast`, `TriplingScale.scale_eq_of_le_sub_rampWidth`,
+  `TriplingScale.scale_le_of_le_sub_rampWidth`: the scale is `n · 3 ^ n` at the integer `n`, the
+  line `u · 3 ^ n` on the cell `[n, n + 1]` up to the ramp, and so at most `(n + 1) · 3 ^ n`
+  there.
+* `TriplingScale.integrable_pow_of_integrable_exp_scale`: a law on the positive reals for which
+  `exp (p · scale)` is integrable for every `p < 1` has all moments.
 * `TriplingScale.integrable_pow_law`, `TriplingScale.law_Ioi_ne_zero`: the law has all moments and
   unbounded support.
 * `TriplingScale.expMomentIndex_law`: `expMomentIndex law scale = 1`.
@@ -60,6 +72,13 @@ formalized).
   `TriplingScale.frequently_mul_exp_le_integral_call_law`: the tail integral of the law is finite
   for every `0 ≤ p < 3`, and its call prices are frequently at least a positive multiple of
   `exp (−p · scale K)` for every `p > 3`.
+* `TriplingScale.spreadLaw_absolutelyContinuous`, `TriplingScale.integrable_exp_spreadLaw_iff`,
+  `TriplingScale.integrable_pow_spreadLaw`, `TriplingScale.spreadLaw_Ioi_ne_zero`,
+  `TriplingScale.expMomentIndex_spreadLaw`, `TriplingScale.tailExpMomentIndex_spreadLaw`: the
+  law spread over the short intervals has a density, all moments and unbounded support,
+  `exp (p · scale)` is integrable for it exactly when `p < 1`, and its indices are `1` and `3`.
+* `TriplingScale.expMomentIndex_halfCellLaw`, `TriplingScale.tailExpMomentIndex_halfCellLaw`: the
+  law spread over the half cells has both indices equal to `1`.
 
 ## References
 
@@ -69,7 +88,8 @@ formalized).
 ## Tags
 
 exponential moment, tail exponential-moment index, call price decay rate, atomic law,
-counterexample, continuous scale, steep ramp, all moments finite, MSC 60E05, MSC 60E10
+absolutely continuous law, counterexample, continuous scale, steep ramp, all moments finite,
+MSC 60E05, MSC 60E10
 -/
 
 @[expose] public section
@@ -106,10 +126,16 @@ lemma strictMono_piece (n : ℕ) : StrictMono (piece n) := fun u v huv ↦
     (mul_lt_mul_of_pos_left (sub_lt_sub_left
       (div_lt_div_of_pos_right (by linarith) (rampWidth_pos n)) _) (by positivity))
 
-lemma piece_natCast (n : ℕ) : piece n n = n * 3 ^ n := by
-  refine max_eq_left ((mul_nonpos_of_nonneg_of_nonpos (by positivity) ?_).trans (by positivity))
-  rw [add_sub_cancel_left, sub_nonpos, le_div_iff₀ (rampWidth_pos n), one_mul]
-  exact rampWidth_le_one n
+/-- Below its ramp the piece is the line `u · 3 ^ n`. -/
+lemma piece_eq_of_le_sub_rampWidth {n : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ n + 1 - rampWidth n) :
+    piece n u = u * 3 ^ n := by
+  refine max_eq_left ((mul_nonpos_of_nonneg_of_nonpos (by positivity) ?_).trans
+    (mul_nonneg hu0 (by positivity)))
+  rw [sub_nonpos, le_div_iff₀ (rampWidth_pos n), one_mul]
+  linarith
+
+lemma piece_natCast (n : ℕ) : piece n n = n * 3 ^ n :=
+  piece_eq_of_le_sub_rampWidth (Nat.cast_nonneg n) (by linarith [rampWidth_le_one n])
 
 lemma piece_succ (n : ℕ) : piece n ((n : ℝ) + 1) = ((n : ℝ) + 1) * 3 ^ (n + 1) := by
   rw [piece, sub_self, zero_div, sub_zero, mul_one]
@@ -117,10 +143,8 @@ lemma piece_succ (n : ℕ) : piece n ((n : ℝ) + 1) = ((n : ℝ) + 1) * 3 ^ (n 
     (pow_le_pow_right₀ (by norm_num) n.le_succ) (by positivity))
 
 lemma piece_sub_rampWidth (n : ℕ) :
-    piece n ((n : ℝ) + 1 - rampWidth n) = ((n : ℝ) + 1 - rampWidth n) * 3 ^ n := by
-  rw [piece, sub_sub_cancel, div_self (rampWidth_pos n).ne', sub_self, mul_zero]
-  exact max_eq_left (mul_nonneg (by linarith [rampWidth_le_one n, Nat.cast_nonneg (α := ℝ) n])
-    (by positivity))
+    piece n ((n : ℝ) + 1 - rampWidth n) = ((n : ℝ) + 1 - rampWidth n) * 3 ^ n :=
+  piece_eq_of_le_sub_rampWidth (by linarith [rampWidth_le_one n, Nat.cast_nonneg (α := ℝ) n]) le_rfl
 
 /-- **The tripling scale**: `u · 3 ^ ⌊u⌋` with each jump replaced by a steep ramp. On the cell
 `[n, n + 1]` it is `piece n`: the line `u · 3 ^ n`, then a ramp over the last stretch of the cell
@@ -140,6 +164,12 @@ lemma scale_natCast (n : ℕ) : scale n = n * 3 ^ n := by
 
 lemma scale_succ (n : ℕ) : scale ((n : ℝ) + 1) = ((n : ℝ) + 1) * 3 ^ (n + 1) := by
   simpa using scale_natCast (n + 1)
+
+/-- On the cell `[n, n + 1]`, up to the ramp, the scale is the line `u · 3 ^ n`. -/
+lemma scale_eq_of_le_sub_rampWidth {n : ℕ} {u : ℝ} (hn : (n : ℝ) ≤ u)
+    (hu : u ≤ n + 1 - rampWidth n) : scale u = u * 3 ^ n := by
+  rw [scale_eq_piece ⟨hn, hu.trans (by linarith [rampWidth_pos n])⟩,
+    piece_eq_of_le_sub_rampWidth ((Nat.cast_nonneg n).trans hn) hu]
 
 lemma le_scale {u : ℝ} (hu : 0 ≤ u) : u ≤ scale u :=
   (le_mul_of_one_le_right hu (one_le_pow₀ (by norm_num))).trans (le_max_left _ _)
@@ -198,6 +228,18 @@ lemma tendsto_scale_div_log : Tendsto (fun u ↦ scale u / Real.log u) atTop atT
 
 /-! ### The law -/
 
+/-- A law on the positive reals for which `exp (p · scale)` is integrable for every `p < 1` has
+all moments: the scale has all moments because `0` is interior to its `integrableExpSet`, and
+`y ≤ scale y`. -/
+lemma integrable_pow_of_integrable_exp_scale {ρ : Measure ℝ} (hpos : ∀ᵐ y ∂ρ, 0 < y)
+    (h : ∀ p : ℝ, p < 1 → Integrable (fun y ↦ rexp (p * scale y)) ρ) (k : ℕ) :
+    Integrable (fun y : ℝ ↦ y ^ k) ρ :=
+  (integrable_pow_of_mem_interior_integrableExpSet (X := scale) (μ := ρ)
+    (mem_interior_iff_mem_nhds.2 (mem_of_superset (Iio_mem_nhds zero_lt_one) h)) k).mono'
+    (measurable_id.pow_const k).aestronglyMeasurable (hpos.mono fun y hy ↦ by
+      rw [norm_pow, Real.norm_of_nonneg hy.le]
+      exact pow_le_pow_left₀ hy.le (le_scale hy.le) k)
+
 /-- **The law on the ramps of the tripling scale**: mass proportional to `exp (−scale n)` at each
 integer `n = 1, 2, 3, …`, the top of a ramp. -/
 noncomputable def law : Measure ℝ := expAtomLaw scale fun n ↦ (n : ℝ) + 1
@@ -211,11 +253,8 @@ lemma ae_law_of_forall {P : ℝ → Prop} (h : ∀ n : ℕ, P ((n : ℝ) + 1)) :
 
 /-- The law has all moments. -/
 theorem integrable_pow_law (k : ℕ) : Integrable (fun x : ℝ ↦ x ^ k) law :=
-  (integrable_expAtomLaw_iff succ_le_scale_succ).2
-    ((summable_succ_pow_mul_exp_neg k one_pos).of_nonneg_of_le (fun n ↦ by positivity) fun n ↦ by
-      rw [abs_of_nonneg (by positivity), mul_comm]
-      gcongr
-      linarith [succ_le_scale_succ n])
+  integrable_pow_of_integrable_exp_scale (ae_law_of_forall fun n ↦ by positivity)
+    (fun _ hp ↦ (integrable_exp_expAtomLaw_iff succ_le_scale_succ).2 hp) k
 
 lemma integrable_id_law : Integrable (fun x : ℝ ↦ x) law := by simpa using integrable_pow_law 1
 
@@ -325,8 +364,8 @@ theorem frequently_mul_exp_le_integral_call_law {p : ℝ} (hp : 3 < p) :
     _ ≤ ∫ x, max (x - n) 0 ∂law := mul_exp_le_integral_call_expAtomLaw hint n
 
 /-- **The tail exponential-moment index of the law is `3`.** Below `3` the tail integrals are
-finite (`lintegral_tail_law_lt_top`); above `3` they are infinite, because the call prices stay
-above a multiple of `exp (−p · scale K)` for every `p > 3`. -/
+finite (`lintegral_tail_law_lt_top`); above `3` they are infinite, because the call prices are
+frequently above a multiple of `exp (−p · scale K)` for every `p > 3`. -/
 theorem tailExpMomentIndex_law : tailExpMomentIndex law scale = 3 :=
   le_antisymm
     (tailExpMomentIndex_le fun p hp ↦
@@ -348,6 +387,136 @@ theorem not_hasNoSharpRises_scale : ¬HasNoSharpRises scale := fun h ↦ by
     integrable_pow_law law_Ioi_ne_zero
   rw [tailExpMomentIndex_law, expMomentIndex_law] at this
   norm_num at this
+
+/-! ### The same masses spread over intervals -/
+
+lemma rampWidth_le_half (n : ℕ) : rampWidth n ≤ 1 / 2 := by
+  have h1 : (1 : ℝ) ≤ 2 * (((n : ℝ) + 1) * 3 ^ (n + 1)) := by
+    nlinarith [one_le_pow₀ (M₀ := ℝ) (by norm_num : (1 : ℝ) ≤ 3) (n := n + 1),
+      Nat.cast_nonneg (α := ℝ) n]
+  have h2 := Real.add_one_le_exp (2 * (((n : ℝ) + 1) * 3 ^ (n + 1)))
+  rw [rampWidth, Real.exp_neg, inv_le_comm₀ (exp_pos _) (by norm_num)]
+  norm_num
+  linarith
+
+/-- Over the first half of the cell after the atom `n + 1` the scale is the line
+`u · 3 ^ (n + 1)`. -/
+lemma scale_succ_add {n : ℕ} {v : ℝ} (hv0 : 0 ≤ v) (hv : v ≤ 1 / 2) :
+    scale ((n : ℝ) + 1 + v) = ((n : ℝ) + 1 + v) * 3 ^ (n + 1) := by
+  refine scale_eq_of_le_sub_rampWidth (n := n + 1) (by push_cast; linarith) ?_
+  push_cast
+  linarith [rampWidth_le_half (n + 1)]
+
+/-- Over the stretch of width `rampWidth n` after the atom `n + 1` the scale gains at most `1`. -/
+lemma scale_succ_add_rampWidth_le (n : ℕ) :
+    scale ((n : ℝ) + 1 + rampWidth n) ≤ scale ((n : ℝ) + 1) + 1 := by
+  have ha := Real.add_one_le_exp (((n : ℝ) + 1) * 3 ^ (n + 1))
+  have hb : (3 : ℝ) ^ (n + 1) ≤ ((n : ℝ) + 1) * 3 ^ (n + 1) :=
+    le_mul_of_one_le_left (by positivity) (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hc : rampWidth n * 3 ^ (n + 1) ≤ 1 :=
+    calc rampWidth n * 3 ^ (n + 1)
+        ≤ rampWidth n * rexp (((n : ℝ) + 1) * 3 ^ (n + 1)) :=
+          mul_le_mul_of_nonneg_left (by linarith) (rampWidth_pos n).le
+      _ = rexp (-(((n : ℝ) + 1) * 3 ^ (n + 1))) := by
+          rw [rampWidth, ← exp_add]
+          ring_nf
+      _ ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+  rw [scale_succ_add (rampWidth_pos n).le (rampWidth_le_half n), scale_succ]
+  linarith
+
+/-- The half cell after the atom `n + 1` adds a vanishing fraction of the height of the scale:
+for every `ε > 0`, eventually `scale (n + 3/2) ≤ (1 + ε) · scale (n + 1)`, since
+`scale (n + 3/2) = (1 + 1 / (2 (n + 1))) · scale (n + 1)` (`scale_succ_add`). -/
+lemma eventually_scale_succ_add_half_le (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, scale ((n : ℝ) + 1 + 1 / 2) ≤ (1 + ε) * scale ((n : ℝ) + 1) := by
+  filter_upwards [eventually_ge_atTop ⌈1 / (2 * ε)⌉₊] with n hn
+  have h1 : 1 ≤ (n : ℝ) * (2 * ε) := (div_le_iff₀ (by positivity)).1 (Nat.ceil_le.1 hn)
+  rw [scale_succ_add (by norm_num) le_rfl, scale_succ]
+  nlinarith [show (0 : ℝ) < 3 ^ (n + 1) by positivity]
+
+/-- **The law just past the ramps, with a density**: the mass of each atom `n + 1` of `law` spread
+uniformly over the interval `(n + 1, n + 1 + rampWidth n]` to its right, as short as the stretch
+that holds the ramp ending at the atom. -/
+noncomputable def spreadLaw : Measure ℝ := expSpreadLaw scale (fun n ↦ (n : ℝ) + 1) rampWidth
+
+instance : IsProbabilityMeasure spreadLaw :=
+  isProbabilityMeasure_expSpreadLaw succ_le_scale_succ rampWidth_pos
+
+/-- The spread law has a density with respect to Lebesgue measure. -/
+theorem spreadLaw_absolutelyContinuous : spreadLaw ≪ volume := expSpreadLaw_absolutelyContinuous
+
+lemma ae_spreadLaw_pos : ∀ᵐ y ∂spreadLaw, 0 < y := ae_expSpreadLaw_pos fun n ↦ by positivity
+
+/-- The spread law has unbounded support. -/
+theorem spreadLaw_Ioi_ne_zero (K : ℝ) : spreadLaw (Ioi K) ≠ 0 :=
+  expSpreadLaw_Ioi_ne_zero succ_le_scale_succ rampWidth_pos (fun _ ↦ le_rfl) K
+
+/-- **`exp (p · scale)` is integrable for the spread law exactly when `p < 1`**: over each
+interval the scale gains at most `1`. -/
+theorem integrable_exp_spreadLaw_iff {p : ℝ} :
+    Integrable (fun y ↦ rexp (p * scale y)) spreadLaw ↔ p < 1 :=
+  integrable_exp_expSpreadLaw_iff succ_le_scale_succ (fun n ↦ by positivity) rampWidth_pos
+    (strictMono_scale.monotone.monotoneOn _)
+    (eventually_le_one_add_mul_of_le_add_one succ_le_scale_succ scale_succ_add_rampWidth_le)
+
+/-- The spread law has all moments. -/
+theorem integrable_pow_spreadLaw (k : ℕ) : Integrable (fun y : ℝ ↦ y ^ k) spreadLaw :=
+  integrable_pow_of_integrable_exp_scale ae_spreadLaw_pos
+    (fun _ hp ↦ integrable_exp_spreadLaw_iff.2 hp) k
+
+lemma integrable_id_spreadLaw : Integrable (fun y : ℝ ↦ y) spreadLaw := by
+  simpa using integrable_pow_spreadLaw 1
+
+lemma integral_id_spreadLaw_pos : 0 < ∫ y, y ∂spreadLaw :=
+  one_pos.trans_le (by
+    simpa using integral_mono_ae (integrable_const (1 : ℝ)) integrable_id_spreadLaw
+      (ae_expSpreadLaw_of_forall fun n y hy ↦
+        show (1 : ℝ) ≤ y by linarith [hy.1, Nat.cast_nonneg (α := ℝ) n]))
+
+/-- **The exponential-moment index of the spread law is `1`**, as for the atoms. -/
+theorem expMomentIndex_spreadLaw : expMomentIndex spreadLaw scale = 1 :=
+  expMomentIndex_eq_one_of_integrable_exp_iff fun _ ↦ integrable_exp_spreadLaw_iff
+
+/-- **The tail exponential-moment index of the spread law is `3`**, as for the atoms: a law with
+a density has the two indices `1` and `3`. Spreading to the right does not raise the tail index
+(`tailExpMomentIndex_expSpreadLaw_le`), and intervals of width `exp (−2 · scale (n + 1))`, over
+which the scale gains at most `1`, keep it up to `1 + 2`
+(`min_le_tailExpMomentIndex_expSpreadLaw`). -/
+theorem tailExpMomentIndex_spreadLaw : tailExpMomentIndex spreadLaw scale = 3 := by
+  refine le_antisymm
+    ((tailExpMomentIndex_expSpreadLaw_le rampWidth_pos).trans_eq tailExpMomentIndex_law) ?_
+  have h : min (tailExpMomentIndex law scale) (ENNReal.ofReal (1 + 2))
+      ≤ tailExpMomentIndex spreadLaw scale :=
+    min_le_tailExpMomentIndex_expSpreadLaw succ_le_scale_succ (fun n ↦ by positivity)
+      (strictMono_scale.monotone.monotoneOn _) (fun _ hu ↦ (scale_pos hu).le)
+      scale_succ_add_rampWidth_le fun n ↦ by rw [rampWidth, scale_succ, neg_mul]
+  rwa [tailExpMomentIndex_law, show (1 : ℝ) + 2 = 3 by norm_num, ENNReal.ofReal_ofNat,
+    min_self] at h
+
+/-- **The law on the half cells**: the mass of each atom `n + 1` of `law` spread uniformly over
+the half cell `(n + 1, n + 3/2]` to its right. -/
+noncomputable def halfCellLaw : Measure ℝ :=
+  expSpreadLaw scale (fun n ↦ (n : ℝ) + 1) fun _ ↦ 1 / 2
+
+instance : IsProbabilityMeasure halfCellLaw :=
+  isProbabilityMeasure_expSpreadLaw succ_le_scale_succ fun _ ↦ by norm_num
+
+/-- **The exponential-moment index of the law on the half cells is `1`**: over a half cell the
+scale gains a vanishing fraction of its height. -/
+theorem expMomentIndex_halfCellLaw : expMomentIndex halfCellLaw scale = 1 :=
+  expMomentIndex_expSpreadLaw succ_le_scale_succ (fun n ↦ by positivity) (fun _ ↦ by norm_num)
+    (strictMono_scale.monotone.monotoneOn _) eventually_scale_succ_add_half_le
+
+/-- **The tail exponential-moment index of the law on the half cells is `1` too**: with the mass
+spread over intervals of a fixed width the two indices agree
+(`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`), although the scale has sharp rises
+(`not_hasNoSharpRises_scale`). For `law` and `spreadLaw`, whose mass lies within `rampWidth n` of
+the top of each ramp, the indices are `1` and `3`. -/
+theorem tailExpMomentIndex_halfCellLaw : tailExpMomentIndex halfCellLaw scale = 1 :=
+  (tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex succ_le_scale_succ (fun n ↦ by positivity)
+    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log
+    eventually_scale_succ_add_half_le (d := 1 / 2) (by norm_num) fun _ ↦ le_rfl).trans
+    expMomentIndex_halfCellLaw
 
 end TriplingScale
 

@@ -26,7 +26,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1198 MathFin constants, 29 upstream). Citations
+corpus (1216 MathFin constants, 29 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -1324,9 +1324,29 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.exists_isPricingMeasure_forall_maturity
 
+/-- info: 'MathFin.Market.exists_isPricingMeasure_revealed_not_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isPricingMeasure_revealed_not_integrable
+
 /-- info: 'MathFin.Market.forall_isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.forall_isPricingMeasure_revealed_iff
+
+/-- info: 'MathFin.Market.forall_isPricingMeasure_revealed_iff_of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.forall_isPricingMeasure_revealed_iff_of_nonneg
+
+/-- info: 'MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart
+
+/-- info: 'MathFin.Market.integrable_of_isPricingMeasure_revealed_of_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.integrable_of_isPricingMeasure_revealed_of_nonneg
+
+/-- info: 'MathFin.Market.isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isPricingMeasure_revealed_iff
 
 /-- info: 'MathFin.Market.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1592,13 +1612,29 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.continuous_scale
 
+/-- info: 'MathFin.TriplingScale.expMomentIndex_halfCellLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.expMomentIndex_halfCellLaw
+
 /-- info: 'MathFin.TriplingScale.expMomentIndex_law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.expMomentIndex_law
 
+/-- info: 'MathFin.TriplingScale.expMomentIndex_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.expMomentIndex_spreadLaw
+
+/-- info: 'MathFin.TriplingScale.integrable_exp_spreadLaw_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.integrable_exp_spreadLaw_iff
+
 /-- info: 'MathFin.TriplingScale.integrable_pow_law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.integrable_pow_law
+
+/-- info: 'MathFin.TriplingScale.integrable_pow_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.integrable_pow_spreadLaw
 
 /-- info: 'MathFin.TriplingScale.law_Ioi_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1608,6 +1644,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.limsup_impliedVol
 
+/-- info: 'MathFin.TriplingScale.limsup_impliedVol_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.limsup_impliedVol_spreadLaw
+
 /-- info: 'MathFin.TriplingScale.not_hasNoSharpRises_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.not_hasNoSharpRises_scale
@@ -1615,6 +1655,14 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.TriplingScale.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.scale_pos
+
+/-- info: 'MathFin.TriplingScale.spreadLaw_Ioi_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.spreadLaw_Ioi_ne_zero
+
+/-- info: 'MathFin.TriplingScale.spreadLaw_absolutelyContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.spreadLaw_absolutelyContinuous
 
 /-- info: 'MathFin.TriplingScale.strictMono_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1624,9 +1672,17 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.succ_le_scale_succ
 
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_halfCellLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_halfCellLaw
+
 /-- info: 'MathFin.TriplingScale.tailExpMomentIndex_law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.TriplingScale.tailExpMomentIndex_law
+
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_spreadLaw
 
 /-- info: 'MathFin.TriplingScale.tendsto_scale_div_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2471,6 +2527,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.exists_replicating_strategy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exists_replicating_strategy
+
+/-- info: 'MathFin.expSpreadLaw_absolutelyContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expSpreadLaw_absolutelyContinuous
 
 /-- info: 'MathFin.expectedShortfall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3824,6 +3884,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.minPortfolioVarTwo_perfect_anticorr
 
+/-- info: 'MathFin.min_le_tailExpMomentIndex_expSpreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.min_le_tailExpMomentIndex_expSpreadLaw
+
 /-- info: 'MathFin.minimum_survival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.minimum_survival
@@ -4359,6 +4423,14 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.swaption_payer_receiver_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.swaption_payer_receiver_parity
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_le
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_le_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_le_one
 
 /-- info: 'MathFin.tendsto_bgkDownOutCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -378,6 +378,17 @@ theorem IsPricingMeasure.price_pay_obs_of_ae_eq {M : Market ι Ω} {T : ℝ≥0}
   have := hQ.isProb
   rw [hQ.price_pay_obs hN₀ i ht, integral_congr_ae h0, integral_const, probReal_univ, one_smul]
 
+/-- **The discounted asset has the mean of its known initial price.** Under a pricing measure up
+to `T`, with a deterministic initial numéraire, an asset quoted at the constant `x₀` at time `0`,
+`Q`-almost surely, has `𝔼_Q[(N 0 / N t) · S i t] = x₀` at every date `t ≤ T`: the integral is
+the price of the asset delivered at `t` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
+theorem IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq {M : Market ι Ω} {T : ℝ≥0}
+    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀)
+    (i : ι) {x₀ : ℝ} (h0 : ∀ᵐ ω ∂Q, M.asset i 0 ω = x₀) {t : ℝ≥0} (ht : t ≤ T) :
+    ∫ ω, M.deflator t ω * M.asset i t ω ∂Q = x₀ := by
+  simpa [price, Contract.value_pay, Payoff.eval, scenarioAt] using
+    hQ.price_pay_obs_of_ae_eq hN₀ i h0 ht
+
 /-- **A deflated asset is integrable under a pricing measure.** With a deterministic initial
 numéraire `N 0 = n₀`, the asset delivered at `T` has `Q`-integrable value `(N 0 / N T) · S i T`
 at `0`: it is `n₀` times the deflated asset, a `Q`-martingale. -/

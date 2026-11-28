@@ -28,9 +28,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### Implied volatility at large strikes; Piterbarg's formula (2026-11-26)
 
-Nine `full` entries in `benchmarks/black_scholes.json` and, since the revision of 2026-11-28, one
-in `benchmarks/no_arbitrage.json`: the corpus goes from 924 to 934 entries, 887 of them full. The
-question is the survey candidate "Piterbarg's conjecture on the
+Ten `full` entries in `benchmarks/black_scholes.json` and two in `benchmarks/no_arbitrage.json`
+(one of each added with the rest of the backlog, below): the corpus goes from 924 to 936 entries,
+889 of them full. The question is the survey candidate "Piterbarg's conjecture on the
 implied-volatility lim sup when all moments are finite"
 (`docs/research-problems/candidates-2026-11-19.json`), whose `residual_statement` sketched the
 counterexample that this batch proves. That record writes the conjecture with `√(log K)` in the
@@ -63,6 +63,23 @@ that of a revelation at its date; `Market.deflatedStep`, `Market.deflated_oneDat
 date step (`Market.dateStep` with its three lemmas), which carried the old proof and the old
 definition, are deleted. And the refuting markets start at `x₀` in every scenario, where they
 did almost surely.
+
+Four more items of that backlog are closed there (3, 4, 6 and 8); item 7, a `Prop` for
+Gulisashvili's class, waits for a sixth statement that repeats its conditions. The integrability
+of the revealed value is settled: a criterion for the pricing measures up to each horizon that
+asks nothing of the value as a whole, the integrability of a value whose negative part is
+integrable, in particular of a nonnegative one, under a measure that prices the market at every
+horizon, and an example of a value that is not integrable (entry
+`mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
+the atoms spread uniformly over short intervals give a law with a density and the same indices
+`1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
+`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/SpreadAtoms.lean`, which has
+the general bounds for short intervals and for intervals of a width bounded below); the statement
+of record is now for the law with a density, and says that the scale violates (57). The law at
+the maturity and the positive calls of a value revealed at an independent time are lemmas of
+their own, and four inline derivations of the initial price of a traded asset go through
+`Market.IsPricingMeasure.price_pay_obs_of_ae_eq`, two of them in its integral form
+`Market.IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq`.
 
 - **`mf-implied-vol-exists-unique`** (MathFin/Models/BlackScholes/ImpliedVolatility.lean,
   MathFin/Models/ModelFree/MarketImpliedVol.lean): every call price strictly inside the
@@ -125,13 +142,33 @@ did almost surely.
   PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
-  `p̃_w = 1` and `p̂_w = 3`. In every market whose asset at `T` has that law under a pricing
-  measure the limsup is `1/√(6T)` (`TriplingScale.limsup_impliedVol`, Gulisashvili's formula at
-  the index 3), not the `1/√(2T)` of (55). The scale is a relative of the paper's closing
-  example (63)–(65); the law on it is what the paper does not have. The statement of
-  record, `exists_not_piterbargFormula`, exhibits the law, the scale and, at every real rate and
-  maturity `T > 0`, a market with the properties of Gulisashvili's class whose asset has that law
-  at `T` and in which an implied volatility exists at large strikes.
+  `p̃_w = 1` and `p̂_w = 3`. In every market with the money-market numéraire whose asset at
+  `T > 0` has that law under a pricing measure, every implied volatility at large strikes has
+  limsup `1/√(6T)` (`TriplingScale.limsup_impliedVol`, Gulisashvili's formula at the index 3;
+  `TriplingScale.limsup_impliedVol_spreadLaw` for the law with a density), not the `1/√(2T)` of
+  (55). The scale is a relative of the paper's closing example (63)–(65); the law on it is what
+  the paper does not have. The statement of record, `exists_not_piterbargFormula`, is for a law
+  with a density, the same masses spread over short intervals (next entry). Its proof exhibits
+  the law, the scale and, at every real rate and maturity `T > 0`, a market with the properties
+  of Gulisashvili's class whose asset has that law at `T` and in which an implied volatility
+  exists at large strikes; the statement asserts that they exist, and that the scale violates
+  (57).
+- **`mf-tripling-scale-spread-laws`** (MathFin/Probability/Laws/SpreadAtoms.lean,
+  TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
+  spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
+  `(x_n, x_n + δ_n]`, which gives a law with a density
+  (`expSpreadLaw_absolutelyContinuous`). For positive widths the tail index of the spread law is
+  at most that of the atoms (`tailExpMomentIndex_expSpreadLaw_le`). For a scale nondecreasing on
+  `(0, ∞)` and positive atoms with `w(x_n) ≥ n + 1`: if the scale is nonnegative on `(0, ∞)`,
+  gains at most `1` over each interval and `δ_n ≤ exp(−c·w(x_n))`, the tail index is at least
+  the smaller of that of the atoms and `max(1 + c, 0)`
+  (`min_le_tailExpMomentIndex_expSpreadLaw`); if `δ_n ≥ d > 0`, it is at most `1`
+  (`tailExpMomentIndex_expSpreadLaw_le_one`), and it equals the exponential-moment index when
+  moreover the scale dominates the logarithm and gains a vanishing fraction of its height over
+  each interval (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). On the tripling scale, the masses spread
+  uniformly over the intervals `(n, n + exp(−2·w(n))]` have indices `1` and `3`
+  (`TriplingScale.spreadLaw`), all moments and unbounded support, and spread uniformly over the
+  half cells `(n, n + 1/2]` they have both indices `1` (`TriplingScale.halfCellLaw`).
 - **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
   MathFin/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
@@ -156,6 +193,20 @@ did almost surely.
   theorem of the revealed market carried over by `Market.IsPricingMeasure.congr`: a pricing
   measure up to a horizon reads only the reference measure, the information and the deflated
   assets up to it.
+- **`mf-revealed-value-market-integrability`** (`benchmarks/no_arbitrage.json`;
+  MathFin/Pricing/RevealedMarket.lean, RevealedMarketNotIntegrable.lean): the pricing measures of
+  the revealed market with no integrability hypothesis on the value. A probability measure
+  equivalent to the reference measure prices the market up to `T` if and only if `D` is
+  integrable on `{θ ≤ T}` and `∫_{t<θ≤T} D dQ = s₀·Q{t < θ ≤ T}` for `0 ≤ t ≤ T`
+  (`Market.isPricingMeasure_revealed_iff`): up to `T` the market is that of the value frozen at
+  `T`, which the previous entry prices, and `Market.IsPricingMeasure.congr` carries the measure
+  over. Under a measure that prices the market at all horizons, a value whose negative part is
+  integrable is integrable (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`), in
+  particular a value that is nonnegative almost surely, for which the integrability is then part
+  of the criterion (`Market.forall_isPricingMeasure_revealed_iff_of_nonneg`). Without such a
+  hypothesis the value need not be integrable: with a time `θ = 1/|u|` of infinite mean, `u`
+  uniform on `(0, 1]`, and the value `s₀ ± θ` by an independent fair coin, the measure prices its
+  own market at every horizon (`Market.exists_isPricingMeasure_revealed_not_integrable`).
 
 Safe wording: "Gulisashvili's formula, `limsup I(K)·√w(K)/log K = 1/√(2T·p̂_w)`, is proved for
 every scale nondecreasing on (0, ∞) with `w(K)/log K → ∞`. Formula (55) of arXiv:1007.5353v1, his
@@ -164,8 +215,8 @@ For a scale that is nondecreasing and nonnegative on (0, ∞) with `w(K)/log K �
 every market of his class (his standing assumptions, with `r ≥ 0`, and `PF_∞`) whose asset has all
 moments finite at the maturity exactly when the scale satisfies his condition (57); under (57) the
 asset may vanish at the maturity with positive probability. It fails for a continuous, strictly
-increasing scale that violates (57): for the tripling scale and the law on its ramps, in a market
-of that class, the limsup is `1/√(6T)`, not `1/√(2T)`."
+increasing scale that violates (57): for the tripling scale and a law with a density on it, in a
+market of that class, the limsup is `1/√(6T)`, not `1/√(2T)`."
 
 Not covered, and not to be said:
 
@@ -179,21 +230,21 @@ Not covered, and not to be said:
 - That the refuting markets are continuous or complete models. Each is the market of a value
   revealed at an independent time, uniform on `(0, T]`: its price jumps once, and nothing is
   proved about the uniqueness of its pricing measure.
-- The converse for the revealed market without the integrability of the value. For a value of
-  either sign the martingale property alone gives the condition on the quote only on the events
-  `{s < θ ≤ t}`; for a nonnegative value integrability would follow by monotone convergence,
-  which is not proved.
+- That the identity `∫_{t<θ} D dQ = s₀·Q{t < θ}` fails for the non-integrable example. The
+  integral does not exist there, and Lean's integral of a non-integrable function is `0`; what
+  the example shows is that a pricing measure need not make the value integrable.
 - That the counterexample is a property of the scale alone, or that it needs atoms. It is a
-  property of the pair of the scale and the law. In this construction the mass sits at the tops
-  of the ramps; each atom spread uniformly over a short enough interval to its right gives a law
-  with a density whose indices still differ, while the same masses spread over `[n, n + 1/2]`
-  would make the two indices equal. Neither is formalized.
+  property of the pair of the scale and the law: on the tripling scale the same masses give the
+  indices `1` and `3` when they sit at the tops of the ramps or are spread uniformly over the
+  intervals `(n, n + exp(−2·w(n))]`, and both indices `1` when they are spread uniformly over
+  half cells. Widths in between, and a law with a density for an arbitrary scale with sharp
+  rises, are not covered.
 - The scale-free asymptotic equivalence `I(K) ∼ log K/√(2T·log(1/C(K)))` from which the paper
   derives its Theorem 4.2. The proof here goes through the two one-sided transfers at a given
   scale.
 - Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the twenty-four headline declarations. The general
+The curated `MathFin/AxiomAudit.lean` pins the thirty-four headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.

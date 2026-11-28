@@ -52,9 +52,12 @@ exactly when the scale satisfies (57).
   explicit. The tripling scale is continuous and strictly increasing, with steep ramps, and it
   fails (57) (`TriplingScale.not_hasNoSharpRises_scale`). For the law with mass proportional to
   `exp (−w n)` at `n = 1, 2, 3, …` the two indices are `1` and `3` (`TriplingScale.lean`), and in
-  every market with the money-market numéraire whose asset has that law at `T` under a pricing
-  measure the `limsup` is `1 / √(6T)`, not the `1 / √(2T)` the formula predicts
-  (`TriplingScale.limsup_impliedVol`, `exists_not_piterbargFormula`).
+  every market with the money-market numéraire whose asset has that law at `T > 0` under a
+  pricing measure the `limsup` is `1 / √(6T)`, not the `1 / √(2T)` the formula predicts
+  (`TriplingScale.limsup_impliedVol`). The same masses spread over short intervals give a law
+  with a density and the same two indices (`TriplingScale.spreadLaw`,
+  `TriplingScale.limsup_impliedVol_spreadLaw`), and that is the law of the statement of record
+  (`exists_not_piterbargFormula`).
 
 The markets. Gulisashvili's standing assumptions are a nonnegative price process that starts at a
 constant `x₀ > 0`, almost surely, and whose discounted price is a martingale under the pricing
@@ -83,6 +86,8 @@ available.
 
 * `Market.limsup_impliedVol_eq_piterbargValue`: Gulisashvili's formula, the `limsup` is the value
   at the tail index.
+* `Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq`: as a real number, `1 / √(2 T p)`, when
+  the tail index is a finite positive `p`.
 * `Market.piterbargFormula_iff`: Piterbarg's formula holds if and only if
   `expMomentIndex ρ w = tailExpMomentIndex ρ w`.
 * `Market.not_piterbargFormula_of_lt`: it fails when `expMomentIndex ρ w < tailExpMomentIndex ρ w`,
@@ -99,13 +104,18 @@ available.
 * `forall_piterbargFormula_iff_hasNoSharpRises`: the formula holds in every market of
   Gulisashvili's class whose asset at the maturity has all moments finite if and only if the scale
   has no sharp rises.
-* `TriplingScale.limsup_impliedVol`: in a market whose asset at `T` has the tripling law under a
-  pricing measure, the normalised implied volatility has `limsup` equal to `1 / √(6T)`.
-* `exists_not_piterbargFormula`: the statement of record. There are a probability law with all
-  moments finite and unbounded support, and a continuous, strictly increasing scale `w`, positive
-  on `(0, ∞)` with `w K / log K → ∞`, such that `exp (p · w)` is integrable exactly for `p < 1`,
-  and at every rate and maturity `T > 0` there is a market of Gulisashvili's class whose asset has
-  that law at `T`, with an implied volatility at large strikes; every such implied volatility has
+* `TriplingScale.limsup_impliedVol_of_tailExpMomentIndex_eq`, `TriplingScale.limsup_impliedVol`,
+  `TriplingScale.limsup_impliedVol_spreadLaw`: in a market with the money-market numéraire whose
+  asset at `T > 0` has, under a pricing measure up to `T`, a law of tail index `3` in the tripling
+  scale and a positive price when delivered at `T`, the normalised implied volatility has `limsup`
+  equal to `1 / √(6T)`; so it does for the law on the ramps and for the same masses spread over
+  short intervals.
+* `exists_not_piterbargFormula`: the statement of record. There are a probability law with a
+  density, all moments finite and unbounded support, and a continuous, strictly increasing scale
+  `w`, positive on `(0, ∞)` with `w K / log K → ∞` and with sharp rises, such that `exp (p · w)`
+  is integrable exactly for `p < 1`, and at every rate and maturity `T > 0` there is a market
+  with the properties of Gulisashvili's class (of the class when `r ≥ 0`) whose asset has that
+  law at `T`, with an implied volatility at large strikes; every such implied volatility has
   `limsup` equal to `1 / √(6T)` and not the `1 / √(2T)` of Piterbarg's formula.
 
 ## References
@@ -214,6 +224,23 @@ theorem limsup_impliedVol_eq_piterbargValue {w I : ℝ → ℝ}
       = piterbargValue T (tailExpMomentIndex (Q.map (M.asset () T)) w) :=
   le_antisymm (limsup_impliedVol_le_piterbargValue hN hmono hw hT hS hI)
     (piterbargValue_le_limsup_impliedVol hN hQ hmono hw hT hS hI)
+
+/-- **Gulisashvili's formula as a real number.** Under the hypotheses of
+`limsup_impliedVol_eq_piterbargValue`, if the tail index of the law of the asset at `T` is a
+finite positive number `p`, then `limsup_{K → ∞} I K · √(w K) / log K = 1 / √(2 T p)`, a `limsup`
+of real numbers. -/
+theorem limsup_impliedVol_eq_of_tailExpMomentIndex_eq {w I : ℝ → ℝ}
+    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
+    (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
+    (hI : M.IsLargeStrikeImpliedVol Q r T I) {p : ℝ≥0} (hp : 0 < p)
+    (hidx : tailExpMomentIndex (Q.map (M.asset () T)) w = p) :
+    limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * p) := by
+  have hT' : (0 : ℝ) < T := NNReal.coe_pos.2 hT
+  have hp' : (0 : ℝ) < p := NNReal.coe_pos.2 hp
+  have h := limsup_impliedVol_eq_piterbargValue hN hQ hmono hw hT hS hI
+  rw [hidx, piterbargValue_coe hT' hp] at h
+  exact limsup_eq_of_limsup_ofReal_eq (by positivity) h
 
 /-! ### Piterbarg's formula holds exactly when the two indices agree -/
 
@@ -401,35 +428,60 @@ theorem forall_piterbargFormula_iff_hasNoSharpRises {w : ℝ → ℝ} (hmono : M
 
 namespace TriplingScale
 
-/-- **The `limsup` of the counterexample.** In a market with the money-market numéraire `e^{rt}`
-whose asset at `T > 0` has, under a pricing measure `Q`, the law on the ramps of the tripling
-scale, the normalised implied volatility of the calls has `limsup` equal to `1 / √(6T)`, as a
-real number: Gulisashvili's formula at the tail index `3` of that law
+/-- **The `limsup` at the tail index `3`.** In a market with the money-market numéraire `e^{rt}`
+and a pricing measure `Q` up to `T > 0`, in which the asset delivered at `T` has a positive
+price, if the law of the asset at `T` has tail index `3` in the tripling scale, then the
+normalised implied volatility of the calls has `limsup` equal to `1 / √(6T)`, as a real number:
+Gulisashvili's formula at `p̂ = 3` (`Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq`). -/
+theorem limsup_impliedVol_of_tailExpMomentIndex_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}
+    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)
+    (hS : 0 < M.price Q (.pay T (.obs () T)))
+    (hidx : tailExpMomentIndex (Q.map (M.asset () T)) scale = 3) {I : ℝ → ℝ}
+    (hI : M.IsLargeStrikeImpliedVol Q r T I) :
+    limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) := by
+  rw [Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq hN hQ
+    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log hT hS hI (p := 3)
+    (by norm_num) (by rw [hidx]; rfl)]
+  congr 2
+  push_cast
+  ring
+
+/-- **The `limsup` of the counterexample, for the atoms.** In a market with the money-market
+numéraire `e^{rt}` whose asset at `T > 0` has, under a pricing measure `Q`, the law on the ramps
+of the tripling scale, the normalised implied volatility of the calls has `limsup` equal to
+`1 / √(6T)`, as a real number: Gulisashvili's formula at the tail index `3` of that law
 (`tailExpMomentIndex_law`). -/
 theorem limsup_impliedVol {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}
     {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
     (hQ : M.IsPricingMeasure T Q) (hlaw : Q.map (M.asset () T) = law) (hT : 0 < T) {I : ℝ → ℝ}
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
-    limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) := by
-  have hT' : (0 : ℝ) < T := NNReal.coe_pos.2 hT
-  have hS : 0 < M.price Q (.pay T (.obs () T)) := by
-    rw [Market.price_pay_obs_eq_integral_map hN, hlaw]
-    exact mul_pos (exp_pos _) integral_id_law_pos
-  have h := Market.limsup_impliedVol_eq_piterbargValue hN hQ
-    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log hT hS hI
-  rw [hlaw, tailExpMomentIndex_law, show (3 : ℝ≥0∞) = ((3 : ℝ≥0) : ℝ≥0∞) from rfl,
-    piterbargValue_coe hT' (by norm_num)] at h
-  rw [limsup_eq_of_limsup_ofReal_eq (by positivity) h]
-  congr 2
-  push_cast
-  ring
+    limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) :=
+  limsup_impliedVol_of_tailExpMomentIndex_eq hN hQ hT
+    (by rw [Market.price_pay_obs_eq_integral_map hN, hlaw]
+        exact mul_pos (exp_pos _) integral_id_law_pos)
+    (by rw [hlaw, tailExpMomentIndex_law]) hI
+
+/-- **The `limsup` of the counterexample, for the law with a density.** The same conclusion when
+the asset at `T` has the law `spreadLaw`, the masses of the law on the ramps spread over short
+intervals to the right of the atoms: its tail index is `3` too (`tailExpMomentIndex_spreadLaw`). -/
+theorem limsup_impliedVol_spreadLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}
+    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
+    (hQ : M.IsPricingMeasure T Q) (hlaw : Q.map (M.asset () T) = spreadLaw) (hT : 0 < T)
+    {I : ℝ → ℝ} (hI : M.IsLargeStrikeImpliedVol Q r T I) :
+    limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) :=
+  limsup_impliedVol_of_tailExpMomentIndex_eq hN hQ hT
+    (by rw [Market.price_pay_obs_eq_integral_map hN, hlaw]
+        exact mul_pos (exp_pos _) integral_id_spreadLaw_pos)
+    (by rw [hlaw, tailExpMomentIndex_spreadLaw]) hI
 
 end TriplingScale
 
 open TriplingScale in
 /-- **Piterbarg's conjecture fails in the generality of formula (55).** There are a probability
-law `ρ` on the positive reals, with all moments finite and unbounded support, and a scale `w`,
-continuous, strictly increasing, positive on `(0, ∞)` and with `w K / log K → ∞`, such that
+law `ρ` on the positive reals, with a density with respect to Lebesgue measure, all moments finite
+and unbounded support, and a scale `w`, continuous, strictly increasing, positive on `(0, ∞)`,
+with `w K / log K → ∞` and with sharp rises (it fails Gulisashvili's condition (57)), such that
 `exp (p · w)` is `ρ`-integrable exactly for `p < 1`, and for every rate `r` and maturity `T > 0`
 there are a market with the money-market numéraire `e^{rt}` and a measure `Q` such that
 
@@ -443,13 +495,16 @@ there are a market with the money-market numéraire `e^{rt}` and a measure `Q` s
 
 The first, second and fourth, with the money-market numéraire, are Gulisashvili's standing
 assumptions and his class `PF_∞` when `r ≥ 0`; the third says which law the market realises. The
-witnesses are the tripling scale, the law on its ramps, and the market in which a value of that
-law is revealed at an independent time, uniform on `(0, T]`. -/
+witnesses are the tripling scale, the masses of the law on its ramps, each spread over a short
+interval to the right of its atom (`TriplingScale.spreadLaw`, with indices `1` and `3` like the
+atomic `TriplingScale.law`), and the market in which the discounted value `e^{−rT} X`, for `X` of
+that law, is revealed at an independent time, uniform on `(0, T]`. The statement asserts that such
+a law and scale exist, not their form. -/
 theorem exists_not_piterbargFormula :
-    ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
+    ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
       (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
       Continuous w ∧ StrictMono w ∧ (∀ u, 0 < u → 0 < w u) ∧
-      Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧
+      Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧ ¬HasNoSharpRises w ∧
       (∀ p : ℝ, Integrable (fun x ↦ rexp (p * w x)) ρ ↔ p < 1) ∧
       ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
         (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
@@ -460,15 +515,16 @@ theorem exists_not_piterbargFormula :
         ∀ I, M.IsLargeStrikeImpliedVol Q r T I →
           limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(6 * T) ∧
             ¬M.PiterbargFormula Q w T I := by
-  have hpos : ∀ᵐ x ∂law, 0 < x := ae_law_of_forall fun n ↦ by positivity
-  refine ⟨law, scale, inferInstance, hpos, integrable_pow_law, law_Ioi_ne_zero,
-    continuous_scale, strictMono_scale, fun u hu ↦ scale_pos hu, tendsto_scale_div_log,
-    fun p ↦ integrable_exp_expAtomLaw_iff succ_le_scale_succ, fun r T hT ↦ ?_⟩
-  obtain ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, hex, hnot⟩ := exists_market_not_piterbargFormula_of_lt
-    (strictMono_scale.monotone.monotoneOn _) tendsto_scale_div_log integrable_id_law
-    (hpos.mono fun _ h ↦ h.le) law_Ioi_ne_zero
-    (by rw [expMomentIndex_law, tailExpMomentIndex_law]; norm_num) r hT
+  refine ⟨spreadLaw, scale, inferInstance, spreadLaw_absolutelyContinuous, ae_spreadLaw_pos,
+    integrable_pow_spreadLaw, spreadLaw_Ioi_ne_zero, continuous_scale, strictMono_scale,
+    fun u hu ↦ scale_pos hu, tendsto_scale_div_log, not_hasNoSharpRises_scale,
+    fun p ↦ integrable_exp_spreadLaw_iff, fun r T hT ↦ ?_⟩
+  obtain ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, hex, hnot⟩ :=
+    exists_market_not_piterbargFormula_of_lt (strictMono_scale.monotone.monotoneOn _)
+      tendsto_scale_div_log integrable_id_spreadLaw (ae_spreadLaw_pos.mono fun _ h ↦ h.le)
+      spreadLaw_Ioi_ne_zero
+      (by rw [expMomentIndex_spreadLaw, tailExpMomentIndex_spreadLaw]; norm_num) r hT
   exact ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, hex, fun I hI ↦
-    ⟨limsup_impliedVol hN (hQ T) hlaw hT hI, hnot I hI⟩⟩
+    ⟨limsup_impliedVol_spreadLaw hN (hQ T) hlaw hT hI, hnot I hI⟩⟩
 
 end MathFin

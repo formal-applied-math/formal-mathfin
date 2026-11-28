@@ -27,10 +27,12 @@ of `ρ` decays relative to `w`:
 They are the constants `p̃_w` and `p̂_w` of Gulisashvili's study of Piterbarg's conjecture, where
 `ρ` is the law of an asset price at maturity. The second one is the rate at which call prices
 decay in the scale `w` (his Lemma 4.1). For a scale `w` that is nondecreasing on `(0, ∞)`, a
-finite tail integral at `p` gives `∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)`
-(`integral_call_le_mul_exp`), so call prices that are frequently above a multiple of
-`exp (−p · w K)` make the tail integrals above `p` infinite
-(`lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`). Conversely, call prices below
+finite tail integral at `p ≥ 0` gives `∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)` at every strike
+`K > 0` (`integral_call_le_mul_exp`), so, for a scale that tends to infinity, call prices that
+are frequently above a multiple of `exp (−p · w K)` make the tail integrals at every `q ≥ 0`
+above `p` infinite (`lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`, and
+`lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call` for call prices written as lower
+integrals, along any strikes along which the scale tends to infinity). Conversely, call prices below
 `exp (−p · w K)` at all large strikes make the tail integrals below `p` finite
 (`lintegral_tail_lt_top_of_integral_call_le`), so for `p > p̂_w` the call price is at least
 `exp (−p · w K)` at arbitrarily large strikes (`frequently_exp_le_integral_call`).
@@ -49,9 +51,16 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
 
 ## Main results
 
-* `integral_call_le_mul_exp`, `lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`: a
-  finite tail integral at `p` bounds the call prices by `M · exp (−p · w K)`, so call prices that
-  stay above a multiple of `exp (−p · w K)` make the tail integrals above `p` infinite.
+* `lintegral_tail_mono`, `lintegral_tail_lt_top_of_lt_tailExpMomentIndex`: for a scale that is
+  nonnegative on `(0, ∞)` the tail integrals grow with the exponent, so they are finite below the
+  tail index.
+* `expMomentIndex_eq_one_of_integrable_exp_iff`, `aemeasurable_of_monotoneOn_Ioi`: an index read
+  from the exponents with a finite moment, and the measurability of a monotone scale.
+* `lintegral_call_le_mul_lintegral_tail`, `integral_call_le_mul_exp`,
+  `lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call`,
+  `lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`: a finite tail integral at `p`
+  bounds the call prices by `M · exp (−p · w K)`, so call prices that are frequently above a
+  multiple of `exp (−p · w K)` make the tail integrals above `p` infinite.
 * `lintegral_tail_lt_top_of_integral_call_le`, `frequently_exp_le_integral_call`: call prices
   below `exp (−p · w K)` at all large strikes make the tail integrals below `p` finite, so above
   the tail index the call price is frequently at least `exp (−p · w K)`.
@@ -113,6 +122,20 @@ theorem expMomentIndex_le {c : ℝ≥0∞}
     expMomentIndex ρ w ≤ c :=
   iSup₂_le fun p hint ↦ not_lt.1 fun hp ↦ h p hp hint
 
+/-- If `exp (p · w)` is integrable exactly for `p < 1`, the exponential-moment index is `1`. -/
+theorem expMomentIndex_eq_one_of_integrable_exp_iff
+    (h : ∀ p : ℝ, Integrable (fun x ↦ rexp (p * w x)) ρ ↔ p < 1) : expMomentIndex ρ w = 1 :=
+  le_antisymm
+    (expMomentIndex_le fun p hp hint ↦ absurd ((h p).1 hint) (not_lt.2 (by exact_mod_cast hp.le)))
+    (le_expMomentIndex fun p hp ↦ (h p).2 (by exact_mod_cast hp))
+
+/-- A scale that is nondecreasing on `(0, ∞)` is almost everywhere measurable for a measure
+carried by `(0, ∞)`. -/
+lemma aemeasurable_of_monotoneOn_Ioi (hmono : MonotoneOn w (Ioi 0)) (hρ : ∀ᵐ x ∂ρ, 0 < x) :
+    AEMeasurable w ρ := by
+  have h := aemeasurable_restrict_of_monotoneOn (μ := ρ) measurableSet_Ioi hmono
+  rwa [Measure.restrict_eq_self_of_ae_mem hρ] at h
+
 /-- If the tail integrals of order `p < c` are finite, then `c ≤ tailExpMomentIndex`. -/
 theorem le_tailExpMomentIndex {c : ℝ≥0∞}
     (h : ∀ p : ℝ≥0, (p : ℝ≥0∞) < c →
@@ -126,6 +149,22 @@ theorem tailExpMomentIndex_le {c : ℝ≥0∞}
       ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ = ∞) :
     tailExpMomentIndex ρ w ≤ c :=
   iSup₂_le fun p hfin ↦ not_lt.1 fun hp ↦ hfin.ne (h p hp)
+
+/-- The tail integrals grow with the exponent, for a scale that is nonnegative on `(0, ∞)`. -/
+theorem lintegral_tail_mono (hpos : ∀ u, 0 < u → 0 ≤ w u) {p q : ℝ} (hpq : p ≤ q) :
+    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
+      ≤ ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ :=
+  lintegral_mono fun _ ↦ setLIntegral_mono' measurableSet_Ioo fun y hy ↦
+    ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hpq (hpos y hy.1)))
+
+/-- **Below the tail index the tail integrals are finite**, for a scale that is nonnegative on
+`(0, ∞)`. -/
+theorem lintegral_tail_lt_top_of_lt_tailExpMomentIndex (hpos : ∀ u, 0 < u → 0 ≤ w u) {p : ℝ≥0}
+    (hp : (p : ℝ≥0∞) < tailExpMomentIndex ρ w) :
+    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ < ∞ := by
+  obtain ⟨q, hq⟩ := lt_iSup_iff.1 hp
+  obtain ⟨hqfin, hq⟩ := lt_iSup_iff.1 hq
+  exact (lintegral_tail_mono hpos (by exact_mod_cast hq.le)).trans_lt hqfin
 
 /-! ### The tail integral bounds the call price -/
 
@@ -169,28 +208,50 @@ theorem integral_call_le_mul_exp (hw : MonotoneOn w (Ioi 0)) {p K : ℝ} (hp : 0
     (ae_of_all _ fun _ ↦ le_max_right _ _)
     ((measurable_id.sub_const K).max measurable_const).aestronglyMeasurable]
 
-/-- **Call prices that stay large make the tail integral infinite.** For a scale `w` that is
-nondecreasing on `(0, ∞)` and tends to infinity, if `a · exp (−p · w K) ≤ ∫ (x − K)⁺ dρ` at
-arbitrarily large strikes, with `a > 0`, then the tail integral at every `q > p` with `q ≥ 0` is
-infinite: a finite one would bound the call prices by a multiple of `exp (−q · w K)`
-(`integral_call_le_mul_exp`). -/
+/-- **Call prices that are frequently large make the tail integral infinite**, in terms of lower
+integrals. Let `w` be nondecreasing on `(0, ∞)` and let `K i` be strikes along which `w (K i)`
+tends to infinity. If frequently `K i > 0` and `a · exp (−p · w (K i)) ≤ ∫⁻ (x − K i)⁺ dρ`, with
+`a > 0`, then the tail integral at every `q > p` with `q ≥ 0` is infinite: a finite one would
+bound the call prices by a multiple of `exp (−q · w K)` (`lintegral_call_le_mul_lintegral_tail`).
+Nothing is asked of the mean of `ρ`. -/
+theorem lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call {ι : Type*} {l : Filter ι}
+    {K : ι → ℝ} (hmono : MonotoneOn w (Ioi 0)) (hK : Tendsto (fun i ↦ w (K i)) l atTop)
+    {a p q : ℝ} (ha : 0 < a) (hq : 0 ≤ q) (hpq : p < q)
+    (h : ∃ᶠ i in l, 0 < K i ∧
+      ENNReal.ofReal (a * rexp (-p * w (K i))) ≤ ∫⁻ x, ENNReal.ofReal (max (x - K i) 0) ∂ρ) :
+    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ = ∞ := by
+  by_contra hfin
+  set M := (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ).toReal
+  obtain ⟨i, ⟨hK0, hi⟩, hMK⟩ := (h.and_eventually
+    (eventually_le_exp_mul_of_tendsto_atTop hK (M / a + 1) (sub_pos.2 hpq))).exists
+  have hup := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
+    (hi.trans (lintegral_call_le_mul_lintegral_tail ρ hmono hq hK0))
+  rw [ENNReal.toReal_ofReal (mul_pos ha (exp_pos _)).le, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (exp_pos _).le] at hup
+  have h1 : M < a * rexp ((q - p) * w (K i)) := by
+    have := (div_lt_iff₀' ha).1 ((lt_add_one _).trans_le hMK)
+    linarith
+  have h2 : a * rexp ((q - p) * w (K i)) * rexp (-q * w (K i)) = a * rexp (-p * w (K i)) := by
+    rw [mul_assoc, ← exp_add]
+    ring_nf
+  nlinarith [mul_lt_mul_of_pos_right h1 (exp_pos (-q * w (K i)))]
+
+/-- **Call prices that are frequently large make the tail integral infinite.** For a scale `w`
+that is nondecreasing on `(0, ∞)` and tends to infinity, if `a · exp (−p · w K) ≤ ∫ (x − K)⁺ dρ`
+at arbitrarily large strikes, with `a > 0`, then the tail integral at every `q > p` with `q ≥ 0`
+is infinite. A call price that is positive is the integral of an integrable payoff, so this is
+`lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call` along all strikes. -/
 theorem lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call
     (hmono : MonotoneOn w (Ioi 0)) (hW : Tendsto w atTop atTop) {a p q : ℝ} (ha : 0 < a)
     (hq : 0 ≤ q) (hpq : p < q)
     (h : ∃ᶠ K in atTop, a * rexp (-p * w K) ≤ ∫ x, max (x - K) 0 ∂ρ) :
     ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ = ∞ := by
-  by_contra hfin
-  set M := (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ).toReal
-  obtain ⟨K, hK, hK0, hMK⟩ := (h.and_eventually ((eventually_gt_atTop 0).and
-    (eventually_le_exp_mul_of_tendsto_atTop hW (M / a + 1) (sub_pos.2 hpq)))).exists
-  have hup := integral_call_le_mul_exp hmono hq hK0 hfin
-  have h1 : M < a * rexp ((q - p) * w K) := by
-    have := (div_lt_iff₀' ha).1 ((lt_add_one _).trans_le hMK)
-    linarith
-  have h2 : a * rexp ((q - p) * w K) * rexp (-q * w K) = a * rexp (-p * w K) := by
-    rw [mul_assoc, ← exp_add]
-    ring_nf
-  nlinarith [mul_lt_mul_of_pos_right h1 (exp_pos (-q * w K)), hK.trans hup]
+  refine lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call (K := id) hmono hW ha hq
+    hpq ((h.and_eventually (eventually_gt_atTop 0)).mono fun K hK ↦ ⟨hK.2, ?_⟩)
+  have hint : Integrable (fun x : ℝ ↦ max (x - K) 0) ρ :=
+    Not.imp_symm integral_undef ((mul_pos ha (exp_pos _)).trans_le hK.1).ne'
+  rw [id, ← ofReal_integral_eq_lintegral_ofReal hint (.of_forall fun _ ↦ le_max_right _ _)]
+  exact ENNReal.ofReal_le_ofReal hK.1
 
 /-! ### The call price bounds the tail integral -/
 
@@ -543,10 +604,7 @@ theorem integrable_exp_expAtomLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x 
 /-- **The exponential-moment index of `expAtomLaw` is `1`.** -/
 theorem expMomentIndex_expAtomLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
     expMomentIndex (expAtomLaw w x) w = 1 :=
-  le_antisymm
-    (expMomentIndex_le fun p hp h ↦
-      absurd ((integrable_exp_expAtomLaw_iff hx).1 h) (not_lt.2 (by exact_mod_cast hp.le)))
-    (le_expMomentIndex fun p hp ↦ (integrable_exp_expAtomLaw_iff hx).2 (by exact_mod_cast hp))
+  expMomentIndex_eq_one_of_integrable_exp_iff fun _ ↦ integrable_exp_expAtomLaw_iff hx
 
 /-- **The call price of `expAtomLaw` is at least the contribution of one atom.** -/
 theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}

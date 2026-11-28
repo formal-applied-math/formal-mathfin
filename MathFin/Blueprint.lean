@@ -708,6 +708,14 @@ attribute [blueprint "thm:revealed-market"
   and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
   The condition is also necessary (`Market.forall_isPricingMeasure_revealed_iff`).
+  With no integrability hypothesis on $D$, a probability measure $Q$ equivalent to the reference
+  measure prices the market up to a horizon $T$ exactly when $D$ is integrable on
+  $\{\theta \le T\}$ and
+  $\int_{\{t<\theta\le T\}} D\,dQ = s_0\,Q\{t < \theta \le T\}$ for $0 \le t \le T$
+  (`Market.isPricingMeasure_revealed_iff`). Under a measure that prices the market at every
+  horizon, a value whose negative part is integrable is integrable, in particular a nonnegative
+  one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that hypothesis it
+  need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
   The one-date market is the case of a deterministic date: its information is defined as that
   of a revelation at the date, and up to that date its asset is this market's
   (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
@@ -1643,7 +1651,7 @@ attribute [blueprint "thm:implied-vol-large-strike"
   MathFin.Market.limsup_impliedVol_eq_piterbargValue
 
 attribute [blueprint "thm:piterbarg-criterion"
-  (title := "Piterbarg's formula holds in every market of Gulisashvili's class exactly when the scale has no sharp rises")
+  (title := "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises")
   (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
   $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
   1/\sqrt{2T\tilde p_w}$ holds for every market of Gulisashvili's class (the money-market
@@ -1658,34 +1666,37 @@ attribute [blueprint "thm:piterbarg-criterion"
   nonnegative reals, with or without moments and with or without an atom at $0$, so the formula
   holds for a pricing measure up to $T$, a nonnegative asset at $T$ and a positive price of the
   asset delivered at $T$ (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale
-  $w(x) = x$
-  (`Market.piterbargFormula_id`); and for a scale that violates it some law with all moments
-  finite refutes the formula in a market of the class
+  $w(x) = x$ (`Market.piterbargFormula_id`); and for a scale that violates it some law with all
+  moments finite refutes the formula in a market of the class
   (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
   MathFin.forall_piterbargFormula_iff_hasNoSharpRises
 
 attribute [blueprint "thm:piterbarg-counterexample"
   (title := "A law and a continuous scale for which Piterbarg's formula fails")
-  (statement := /-- There are a probability law $\rho$ on the positive reals, with all moments
-  finite and unbounded support, and a scale $w$, continuous, strictly increasing, positive on
-  $(0,\infty)$ and with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable
-  exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there are a market with the
-  money-market numéraire and a measure $Q$ that prices it up to every horizon, whose asset starts
-  at a constant $x_0 > 0$, is nonnegative at every date and has the law $\rho$ at
-  $T$, and in which every call of positive maturity is worth something (the witness reveals a
-  value of law $\rho$ at an independent time, uniform on $(0, T]$), such that an implied
-  volatility exists at
-  large strikes, every such implied volatility $I$ has $\limsup_{K\to\infty}
-  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none satisfies Gulisashvili's formula (55),
-  $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is
-  $1/\sqrt{2T}$. The witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump
-  replaced by a steep ramp, and the law with mass proportional to $e^{-w(n)}$ at $n = 1, 2,
-  \dots$, for which $\tilde p_w = 1$ and $\hat p_w = 3$. The scale violates Gulisashvili's
-  condition (57) (`TriplingScale.not_hasNoSharpRises_scale`) and is a relative of the ramp scale
-  with which his paper shows that (57) can fail; the universal claim, that the formula holds for
-  every positive increasing scale with $w(K)/\log K \to \infty$, is what is refuted. For a rate
-  $r \ge 0$ the market satisfies the paper's standing assumptions and is of its class
-  $PF_\infty$. -/)]
+  (statement := /-- There are a probability law $\rho$ on the positive reals, with a density,
+  all moments finite and unbounded support, and a scale $w$, continuous, strictly increasing,
+  positive on $(0,\infty)$, with $w(K)/\log K \to \infty$ and violating Gulisashvili's condition
+  (57), such that $e^{p\,w}$ is $\rho$-integrable exactly for $p < 1$, and at every rate $r$ and
+  maturity $T > 0$ there are a market with the money-market numéraire and a measure $Q$ that
+  prices it up to every horizon, whose asset starts at a constant $x_0 > 0$, is nonnegative at
+  every date and has the law $\rho$ at $T$, and in which every call of positive maturity is worth
+  something (the witness reveals the discounted value $e^{-rT}X$, for $X$ of law $\rho$, at an
+  independent time, uniform on $(0, T]$), such that an implied volatility exists at large strikes, every such implied
+  volatility $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none
+  satisfies Piterbarg's formula in Gulisashvili's form (55), $\limsup_{K\to\infty}
+  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is $1/\sqrt{2T}$. The
+  witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump replaced by a steep
+  ramp (`TriplingScale.not_hasNoSharpRises_scale`), and the law with mass proportional to
+  $e^{-w(n)}$ spread uniformly over the interval $(n, n + e^{-2w(n)}]$, $n = 1, 2, \dots$, for
+  which $\tilde p_w = 1$ and $\hat p_w = 3$ (`TriplingScale.expMomentIndex_spreadLaw`,
+  `TriplingScale.tailExpMomentIndex_spreadLaw`), as for the same masses at the points $n$
+  (`TriplingScale.expMomentIndex_law`, `TriplingScale.tailExpMomentIndex_law`); spread over the
+  half cells $(n, n + 1/2]$ instead, they give $\tilde p_w = \hat p_w = 1$
+  (`TriplingScale.expMomentIndex_halfCellLaw`, `TriplingScale.tailExpMomentIndex_halfCellLaw`).
+  The scale is a relative of the ramp scale with which Gulisashvili's paper shows that (57) can
+  fail; the universal claim, that the formula holds for every positive increasing scale with
+  $w(K)/\log K \to \infty$, is what is refuted. For a rate $r \ge 0$ the market satisfies the
+  paper's standing assumptions and is of its class $PF_\infty$. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====

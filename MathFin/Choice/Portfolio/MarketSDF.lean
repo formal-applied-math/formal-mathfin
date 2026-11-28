@@ -136,12 +136,8 @@ theorem IsPricingMeasure.sdf_mul_real_singleton [IsFiniteMeasure M.P] [Measurabl
 theorem IsPricingMeasure.integral_sdf_mul_asset [IsFiniteMeasure M.P] (hQ : M.IsPricingMeasure T Q)
     {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) (i : ι) {c : ℝ} (hc : ∀ ω, M.asset i 0 ω = c) :
     ∫ ω, M.sdf Q T ω * M.asset i T ω ∂M.P = c := by
-  have := hQ.isProb
-  have h : ∫ ω, M.deflator T ω * M.asset i T ω ∂Q = ∫ ω, M.asset i 0 ω ∂Q := by
-    rw [← hQ.price_pay_obs hN₀ i le_rfl, Market.price, Contract.value_pay]
-    simp [Payoff.eval, scenarioAt]
-  rw [hQ.integral_sdf_mul (M.asset_adapted i T), h]
-  simp [hc]
+  rw [hQ.integral_sdf_mul (M.asset_adapted i T),
+    hQ.integral_deflator_mul_asset_of_ae_eq hN₀ i (.of_forall hc) le_rfl]
 
 /-- **The `sdf` prices the gross return of an asset with a deterministic initial price**:
 `E_P[sdf * R_i] = 1` for `R_i = S_i(T) / S_i(0)` with `S_i(0) = c ≠ 0`. -/
