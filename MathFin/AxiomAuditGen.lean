@@ -1324,9 +1324,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Market.exists_isPricingMeasure_forall_maturity
 
-/-- info: 'MathFin.Market.isPricingMeasure_revealed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Market.forall_isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.Market.isPricingMeasure_revealed
+#print axioms MathFin.Market.forall_isPricingMeasure_revealed_iff
 
 /-- info: 'MathFin.Market.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

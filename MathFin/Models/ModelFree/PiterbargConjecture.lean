@@ -67,8 +67,9 @@ that the asset at `T` be nonnegative, almost surely. Every refuting market, that
 counterexample and those of the necessity half of the criterion, satisfies all of his assumptions
 at every rate `r ≥ 0`, and the same conditions at a negative rate: the positive part of the
 terminal value is revealed at an independent time, uniform on `(0, T]`, and the asset is quoted at
-its discounted mean before (`Market.exists_isPricingMeasure_forall_maturity`). The criterion
-quantifies over the markets of his class, with `r ≥ 0`.
+its discounted mean before (`Market.exists_isPricingMeasure_forall_maturity`); its price starts at
+`x₀` and is nonnegative in every scenario. The criterion quantifies over the markets of his class,
+with `r ≥ 0` and the start at `x₀` almost sure, as he has it.
 
 One limit of what is stated: formula numbers are those of arXiv:1007.5353v1, and (55) is
 Gulisashvili's adaptation of the conjecture of Piterbarg's working paper, which was not
@@ -288,7 +289,7 @@ and let `w` be nondecreasing on `(0, ∞)` with `w K / log K → ∞`. If
 are a market with the money-market numéraire `e^{rt}` and a measure `Q` such that
 
 * `Q` is a pricing measure up to every horizon;
-* the asset is `Q`-almost surely a constant `x₀ > 0` at time `0`, and nonnegative at every date;
+* the asset is a constant `x₀ > 0` at time `0` and nonnegative at every date, in every scenario;
 * the `Q`-law of the asset at `T` is `ρ`;
 * every call of positive maturity, at every strike, has a positive price;
 * the calls of maturity `T` have an implied volatility at all large strikes, and no such implied
@@ -304,7 +305,7 @@ theorem exists_market_not_piterbargFormula_of_lt {ρ : Measure ℝ} [IsProbabili
     (hlt : expMomentIndex ρ w < tailExpMomentIndex ρ w) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
     ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
       (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
-      (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
+      (∃ x₀, 0 < x₀ ∧ ∀ ω, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
       Q.map (M.asset () T) = ρ ∧
       (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
       (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
@@ -312,7 +313,7 @@ theorem exists_market_not_piterbargFormula_of_lt {ρ : Measure ℝ} [IsProbabili
   obtain ⟨M, Q, hN, hQ, ⟨x₀, hx₀, h0⟩, hnnM, hlaw, hC⟩ :=
     Market.exists_isPricingMeasure_forall_maturity ρ hint hnn hsupp r hT
   have hS : 0 < M.price Q (.pay T (.obs () T)) := by
-    rwa [(hQ T).price_pay_obs_of_ae_eq (hN 0) () h0 le_rfl]
+    rwa [(hQ T).price_pay_obs_of_ae_eq (hN 0) () (.of_forall h0) le_rfl]
   have hsupp' (K : ℝ) : Q (M.asset () T ⁻¹' Ioi K) ≠ 0 := by
     rw [← Measure.map_apply (M.measurable_asset () T) measurableSet_Ioi, hlaw]
     exact hsupp K
@@ -324,11 +325,12 @@ theorem exists_market_not_piterbargFormula_of_lt {ρ : Measure ℝ} [IsProbabili
 the scale `w` be nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. If `w` has
 sharp rises, that is, if it fails Gulisashvili's condition (57), then there is a probability law
 on the positive reals, with all moments finite and unbounded support, that refutes Piterbarg's
-formula at every rate `r` and maturity `T > 0` in a market of Gulisashvili's class: a market with
-the money-market numéraire `e^{rt}` and a measure `Q` that prices it up to every horizon, whose
-asset is `Q`-almost surely a constant `x₀ > 0` at time `0`, is nonnegative at every date and has
-that law at `T`, in which every call of positive maturity has a positive price, the calls of
-maturity `T` have an implied volatility at all large strikes, and none satisfies the formula. In
+formula at every rate `r` and maturity `T > 0` in a market with the properties of Gulisashvili's
+class, and of the class when `r ≥ 0`: a market with the money-market numéraire `e^{rt}` and a
+measure `Q` that prices it up to every horizon, whose asset is a constant `x₀ > 0` at time `0`,
+is nonnegative at every date and has that law at `T`, in which every call of positive maturity
+has a positive price, the calls of maturity `T` have an implied volatility at all large strikes,
+and none satisfies the formula. In
 the proof the law has its atoms at sharp rises of the scale; the statement asserts that such a
 law exists, not its form. -/
 theorem exists_not_piterbargFormula_of_not_hasNoSharpRises {w : ℝ → ℝ}
@@ -338,7 +340,7 @@ theorem exists_not_piterbargFormula_of_not_hasNoSharpRises {w : ℝ → ℝ}
       (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
       ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
         (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
-        (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
+        (∃ x₀, 0 < x₀ ∧ ∀ ω, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
         Q.map (M.asset () T) = ρ ∧
         (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
         (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
@@ -390,7 +392,8 @@ theorem forall_piterbargFormula_iff_hasNoSharpRises {w : ℝ → ℝ} (hmono : M
     exists_not_piterbargFormula_of_not_hasNoSharpRises hmono hpos hw hns
   obtain ⟨M, Q, hN, hQ, hx₀, hnn, hlaw, hC, ⟨I, hI⟩, hnot⟩ := hmk 0 1 one_pos
   -- the moments of the asset at the maturity are those of the law
-  exact hnot I hI (h (ℝ × ℝ) M Q 0 1 I le_rfl hN hQ hx₀ hnn hC one_pos (fun k ↦
+  exact hnot I hI (h (ℝ × ℝ) M Q 0 1 I le_rfl hN hQ
+    (hx₀.imp fun _ hx ↦ ⟨hx.1, .of_forall hx.2⟩) hnn hC one_pos (fun k ↦
     (integrable_map_measure (measurable_id.pow_const k).aestronglyMeasurable
       (M.measurable_asset () 1).aemeasurable).1 (hlaw ▸ hmom k)) hI)
 
@@ -431,7 +434,7 @@ continuous, strictly increasing, positive on `(0, ∞)` and with `w K / log K �
 there are a market with the money-market numéraire `e^{rt}` and a measure `Q` such that
 
 * `Q` is a pricing measure up to every horizon;
-* the asset is `Q`-almost surely a constant `x₀ > 0` at time `0`, and nonnegative at every date;
+* the asset is a constant `x₀ > 0` at time `0` and nonnegative at every date, in every scenario;
 * the `Q`-law of the asset at `T` is `ρ`;
 * every call of positive maturity, at every strike, has a positive price;
 * the calls of maturity `T` have a Black–Scholes implied volatility at all large strikes, every
@@ -450,7 +453,7 @@ theorem exists_not_piterbargFormula :
       (∀ p : ℝ, Integrable (fun x ↦ rexp (p * w x)) ρ ↔ p < 1) ∧
       ∀ (r : ℝ) (T : ℝ≥0), 0 < T → ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
         (∀ t ω, M.numeraire t ω = rexp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
-        (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
+        (∃ x₀, 0 < x₀ ∧ ∀ ω, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
         Q.map (M.asset () T) = ρ ∧
         (∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)) ∧
         (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧

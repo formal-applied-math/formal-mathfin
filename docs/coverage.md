@@ -55,6 +55,15 @@ almost surely at a constant `x₀ > 0`, with a pricing measure up to every horiz
 something at every positive maturity), where the first version used a one-date market. The
 criterion quantifies over the markets of that class, with `r ≥ 0`.
 
+Three items of the backlog of that revision are closed in the same pull request. The condition
+on the quote of the revealed market is necessary as well as sufficient. The pricing-measure
+theorem of the one-date market is derived from the revealed market, through a transfer lemma for
+markets that agree up to the horizon, and the information of the one-date market is defined as
+that of a revelation at its date; `Market.deflatedStep`, `Market.deflated_oneDate_min` and the
+date step (`Market.dateStep` with its three lemmas), which carried the old proof and the old
+definition, are deleted. And the refuting markets start at `x₀` in every scenario, where they
+did almost surely.
+
 - **`mf-implied-vol-exists-unique`** (MathFin/Models/BlackScholes/ImpliedVolatility.lean,
   MathFin/Models/ModelFree/MarketImpliedVol.lean): every call price strictly inside the
   no-arbitrage bounds `((S − Ke^{−rT})⁺, S)` is the Black–Scholes price at exactly one `σ > 0`
@@ -127,17 +136,26 @@ criterion quantifies over the markets of that class, with `r ≥ 0`.
   MathFin/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
   `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
-  probability measure equivalent to the reference measure with `∫_{t<θ} D dQ = s₀·Q{t < θ}` for
-  every `t` prices it up to every horizon, because the discounted price is the Doob martingale
-  of `D` (`Market.ae_eq_condExp_revealedSpace`, `Market.isPricingMeasure_revealed`). With the
-  value independent of the time and quoted at its mean, the condition is Fubini's theorem
+  probability measure equivalent to the reference measure, with `D` integrable, prices it up to
+  every horizon if and only if `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t`
+  (`Market.forall_isPricingMeasure_revealed_iff`): under the condition the discounted price is
+  the Doob martingale of `D` (`Market.ae_eq_condExp_revealedSpace`,
+  `Market.isPricingMeasure_revealed`), and conversely the martingale property on the event
+  `{t < θ}`, which is known at `t`, gives the condition in the limit of late dates
+  (`Market.integral_eq_of_isPricingMeasure_revealed`). With the value independent of the time
+  and quoted at its mean, the condition is Fubini's theorem
   (`Market.isPricingMeasure_revealed_prod`). So every law on the nonnegative reals with a finite
   mean and unbounded support is, for every `T > 0` and every real rate, the law at `T` of a
   stock price with the properties of Gulisashvili's class
   (`Market.exists_isPricingMeasure_forall_maturity`): the positive part of the value is revealed
-  at a time uniform on `(0, T]`, so the price is nonnegative in every scenario. A revelation at
-  a deterministic date has the information of the one-date market and, up to that date, its
-  asset (`Market.revealedFiltration_const`, `Market.asset_revealed_eq_asset_oneDate`).
+  at a time that is uniform on `(0, T]` and takes its values there, so the price starts at the
+  quote and is nonnegative in every scenario. The one-date market is the case of a deterministic
+  date: its information is defined as that of a revelation at the date (`Market.dateFiltration`),
+  up to that date its asset is the asset of this market
+  (`Market.asset_revealed_eq_asset_oneDate`), and `Market.isPricingMeasure_oneDate` is now the
+  theorem of the revealed market carried over by `Market.IsPricingMeasure.congr`: a pricing
+  measure up to a horizon reads only the reference measure, the information and the deflated
+  assets up to it.
 
 Safe wording: "Gulisashvili's formula, `limsup I(K)·√w(K)/log K = 1/√(2T·p̂_w)`, is proved for
 every scale nondecreasing on (0, ∞) with `w(K)/log K → ∞`. Formula (55) of arXiv:1007.5353v1, his
@@ -160,11 +178,11 @@ Not covered, and not to be said:
   not have is a law on such a scale, or the statement that (55) fails there.
 - That the refuting markets are continuous or complete models. Each is the market of a value
   revealed at an independent time, uniform on `(0, T]`: its price jumps once, and nothing is
-  proved about the uniqueness of its pricing measure. The start at `x₀` is an almost sure
-  statement under the pricing measure, as in the paper.
-- The converse for the revealed market, that a pricing measure at every horizon forces the
-  condition on the quote, and the pricing-measure theorem of the one-date market as an instance
-  of the revealed one: the two theorems are proved separately.
+  proved about the uniqueness of its pricing measure.
+- The converse for the revealed market without the integrability of the value. For a value of
+  either sign the martingale property alone gives the condition on the quote only on the events
+  `{s < θ ≤ t}`; for a nonnegative value integrability would follow by monotone convergence,
+  which is not proved.
 - That the counterexample is a property of the scale alone, or that it needs atoms. It is a
   property of the pair of the scale and the law. In this construction the mass sits at the tops
   of the ramps; each atom spread uniformly over a short enough interval to its right gives a law
@@ -175,7 +193,7 @@ Not covered, and not to be said:
   scale.
 - Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the twenty-two headline declarations. The general
+The curated `MathFin/AxiomAudit.lean` pins the twenty-four headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.

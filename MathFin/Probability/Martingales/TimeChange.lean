@@ -26,7 +26,7 @@ binomial tree become markets indexed by `ℝ≥0` this way (`Pricing/DiscreteMar
 
 * `MeasureTheory.Filtration.comp`: the filtration `t ↦ 𝓕 (φ t)` along a monotone `φ`.
 * `MeasureTheory.Filtration.twoStep`: trivial at date `0`, everything from date `1` on; a
-  one-period market's information, which a one-date market reads along its date step.
+  one-period market's information.
 
 ## Main results
 

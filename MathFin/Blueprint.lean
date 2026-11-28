@@ -694,7 +694,9 @@ attribute [blueprint "thm:one-date-market"
   information before $\tau$, is priced up to $\tau$ by every probability measure $Q$ equivalent
   to the reference measure with $X$ integrable and $E^Q[X] = s_0e^{r\tau}$. The claim paying $X$
   at $\tau$ is worth $E^Q[e^{-r\tau}X]$. The model has no dynamics before $\tau$; the
-  jump-diffusion and insured markets are its instances. -/)]
+  jump-diffusion and insured markets are its instances. Up to $\tau$ it is the market of a value
+  revealed at the deterministic date $\tau$, and its pricing measures are that market's
+  (`Market.IsPricingMeasure.congr`). -/)]
   MathFin.Market.isPricingMeasure_oneDate
 
 attribute [blueprint "thm:revealed-market"
@@ -705,12 +707,13 @@ attribute [blueprint "thm:revealed-market"
   horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
   and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
-  A revelation at a deterministic date has the information of the one-date market and, up to
-  that date, its asset (`Market.revealedFiltration_const`,
-  `Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
+  The condition is also necessary (`Market.forall_isPricingMeasure_revealed_iff`).
+  The one-date market is the case of a deterministic date: its information is defined as that
+  of a revelation at the date, and up to that date its asset is this market's
+  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
   its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
   mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of a stock
-  price that starts almost surely at a constant $x_0 > 0$, is nonnegative, has a pricing measure
+  price that starts at a constant $x_0 > 0$, is nonnegative, has a pricing measure
   up to every horizon and calls of every positive maturity worth something
   (`Market.exists_isPricingMeasure_forall_maturity`): Gulisashvili's standing assumptions, where
   the rate is nonnegative, and his class $PF_\infty$. -/)]
@@ -1668,7 +1671,7 @@ attribute [blueprint "thm:piterbarg-counterexample"
   $(0,\infty)$ and with $w(K)/\log K \to \infty$, such that $e^{p\,w}$ is $\rho$-integrable
   exactly for $p < 1$, and at every rate $r$ and maturity $T > 0$ there are a market with the
   money-market numéraire and a measure $Q$ that prices it up to every horizon, whose asset starts
-  almost surely at a constant $x_0 > 0$, is nonnegative at every date and has the law $\rho$ at
+  at a constant $x_0 > 0$, is nonnegative at every date and has the law $\rho$ at
   $T$, and in which every call of positive maturity is worth something (the witness reveals a
   value of law $\rho$ at an independent time, uniform on $(0, T]$), such that an implied
   volatility exists at

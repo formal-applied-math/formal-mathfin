@@ -5,7 +5,7 @@ Authors: Tasqo
 -/
 module
 
-public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.Market
 public import MathFin.Probability.Laws.CallTransform
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Probability.ConditionalProbability
@@ -34,29 +34,38 @@ surely (`Market.ae_eq_condExp_revealedSpace`). An event `A` known at `t` splits 
 pricing measure up to every horizon (`Market.isPricingMeasure_revealed`). The condition on the
 quote holds when the value is independent of the time of revelation and quoted at its mean: on a
 product space, with the value read on the first coordinate and the time on the second, it is
-Fubini's theorem (`Market.isPricingMeasure_revealed_prod`). The condition is sufficient; that it
-is also necessary is not proved here.
+Fubini's theorem (`Market.isPricingMeasure_revealed_prod`).
 
-The one-date market (`Market.oneDate`) is the case of a deterministic date: a revelation at the
-date `τ` has its information (`Market.revealedFiltration_const`) and, up to `τ`, its asset
-(`Market.asset_revealed_eq_asset_oneDate`). After `τ` the two differ when `r ≠ 0`: the revealed
-asset goes on
-accruing interest, which keeps its discounted price a martingale at every horizon, and the
-one-date asset stays at its value, so that its pricing measures are stated up to `τ`. The two
-pricing-measure theorems are proved separately; the one-date theorem is not derived from this one.
+The condition on the quote is also necessary. If `Q` prices the market up to every horizon and `D`
+is `Q`-integrable, then `∫_{t<θ} D dQ = s₀ Q{t < θ}` for every `t ≥ 0`
+(`Market.integral_eq_of_isPricingMeasure_revealed`): the event `{t < θ}` is known at `t`, so the
+martingale property gives the identity for the price at every later date `n`, and the price at
+`n` tends to `D`, dominated by `|D| + |s₀|`. So for `Q` equivalent to the reference measure with
+`D` integrable, pricing up to every horizon is the condition on the quote
+(`Market.forall_isPricingMeasure_revealed_iff`).
+
+The one-date market (`Market.oneDate`, `Pricing/OneDateMarket.lean`) is the case of a
+deterministic date: its information is defined as that of a revelation at the date `τ`, its asset
+is, up to `τ`, the asset of this market, and its pricing-measure theorem is the one of this
+module, carried over by `Market.IsPricingMeasure.congr`. After `τ` the two differ when `r ≠ 0`:
+the revealed asset goes on accruing interest, which keeps its discounted price a martingale at
+every horizon, and the one-date asset stays at its value, so that its pricing measures are stated
+up to `τ`.
 
 A value that may be revealed at any time gives calls that are worth something at every positive
 maturity, which the one-date market does not. Gulisashvili's standing assumptions on a stock price
 are: a nonnegative process that starts at a constant `x₀ > 0`, almost surely, whose discounted
 price is a martingale under the pricing measure, at a rate `r ≥ 0`; his class `PF_∞` asks in
 addition for calls with a positive price at every positive maturity and every large strike. Every
-law `ρ` on the nonnegative reals with a finite mean and unbounded support is the law at `T` of the
-asset of such a market, at every real rate (`Market.exists_isPricingMeasure_forall_maturity`). The
-market of the proof is on the plane under `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the
-positive part of the first coordinate is the value at `T`, the second coordinate is the time at
-which it is revealed, and the quote is the discounted mean of `ρ`. The call of maturity `t` struck
-at `K` pays at least where the value is revealed by `t` and exceeds `K e^{r(T−t)}`, an event of
-probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
+law `ρ` on the nonnegative reals with a finite mean and unbounded support is, for every `T > 0`,
+the law at `T` of the asset of a market with these properties, at every real rate
+(`Market.exists_isPricingMeasure_forall_maturity`). The market of the proof is on the plane under
+`ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the positive part of the first coordinate is the
+value at `T`, the time at which it is revealed is the second coordinate where that lies in
+`(0, T]` and `T` elsewhere, and the quote is the discounted mean of `ρ`. So the asset starts at
+the quote and is nonnegative in every scenario, not only almost surely. The call of maturity `t`
+struck at `K` pays a positive amount where the value is revealed by `t` and exceeds
+`K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
 
 ## Main definitions
 
@@ -78,16 +87,18 @@ probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
 * `Market.martingale_deflated_revealed`: the deflated asset is a `Q`-martingale.
 * `Market.isPricingMeasure_revealed`: a probability measure equivalent to `P`, with `D` integrable
   and `∫_{t<θ} D dQ = s₀ Q{t < θ}` for every `t ≥ 0`, is a pricing measure up to every horizon.
-* `Market.revealedFiltration_const`, `Market.asset_revealed_eq_asset_oneDate`: a revelation at a
-  deterministic date has the information of the one-date market and, up to that date, its asset.
-* `Market.isPricingMeasure_revealed_prod`: a value revealed at an independent time and quoted at
-  its mean is priced, up to every horizon, by the product `μ ⊗ ν` of the measure under which the
-  value is drawn and the law of the time.
+* `Market.integral_eq_of_isPricingMeasure_revealed`,
+  `Market.forall_isPricingMeasure_revealed_iff`: the converse when `D` is integrable, and the
+  equivalence.
+* `Market.isPricingMeasure_revealed_prod`: on a product space, a value of the first coordinate
+  revealed at a time that is a measurable function of the second, and quoted at its mean, is
+  priced up to every horizon by the product `μ ⊗ ν` of the measure under which the value is drawn
+  and the measure of the second coordinate.
 * `Market.exists_isPricingMeasure_forall_maturity`: for every `T > 0`, a law on the nonnegative
   reals with a finite mean and unbounded support is the law at `T` of the asset of a market with a
-  pricing measure up to every horizon, whose asset is nonnegative at every date and starts at a
-  positive constant almost surely, and whose calls are worth something at every positive
-  maturity.
+  pricing measure up to every horizon, whose asset starts at a positive constant and is
+  nonnegative at every date, in every scenario, and whose calls are worth something at every
+  positive maturity.
 
 ## References
 
@@ -264,56 +275,73 @@ theorem isPricingMeasure_revealed {Q : Measure Ω} [IsProbabilityMeasure Q] (hQP
   .of_isEquivProbMeasure ⟨inferInstance, hQP, hPQ⟩ fun i ↦
     martingale_min_of_martingale (martingale_deflated_revealed hint hmean i) T
 
+/-- **A pricing measure of the revealed market has the quoted mean.** If `Q` prices the revealed
+market up to every horizon and `D` is `Q`-integrable, then `∫_{t<θ} D dQ = s₀ Q{t < θ}` for every
+`t ≥ 0`. The event `{t < θ}` is known at `t` and the deflated asset frozen at a date `n ≥ t` is a
+martingale, so its integral over `{t < θ}` at the date `n` is `s₀ Q{t < θ}`; and it tends to `D`
+as `n → ∞`, dominated by `|D| + |s₀|`. This is the converse of `isPricingMeasure_revealed`. The
+integrability of `D` is needed for a value of either sign: the martingale property alone gives the
+identity only on the events `{s < θ ≤ t}`, where `D` is integrable. For a nonnegative value it
+would follow by monotone convergence, which is not proved here. -/
+theorem integral_eq_of_isPricingMeasure_revealed {Q : Measure Ω}
+    (hQ : ∀ T, (revealed P hD hθ s₀ r).IsPricingMeasure T Q) (hint : Integrable D Q) (t : ℝ≥0) :
+    ∫ ω in {ω | (t : ℝ) < θ ω}, D ω ∂Q = s₀ * Q.real {ω | (t : ℝ) < θ ω} := by
+  have := (hQ 0).isProb
+  have hU : MeasurableSet {ω | (t : ℝ) < θ ω} := measurableSet_lt measurable_const hθ
+  -- at every date `n ≥ t`, the deflated asset has the integral of the quote over `{t < θ}`
+  have hconst : ∀ᶠ n : ℕ in Filter.atTop,
+      ∫ ω in {ω | (t : ℝ) < θ ω}, (if θ ω ≤ (n : ℝ) then D ω else s₀) ∂Q
+        = s₀ * Q.real {ω | (t : ℝ) < θ ω} := by
+    filter_upwards [Filter.eventually_ge_atTop ⌈t⌉₊] with n hn
+    have htn : t ≤ (n : ℝ≥0) := (Nat.le_ceil t).trans (Nat.cast_le.2 hn)
+    have h := ((hQ n).martingale ()).setIntegral_eq htn (s := {ω | (t : ℝ) < θ ω})
+      (measurableSet_revealedSpace_iff.2 ⟨hU, .inl subset_rfl⟩)
+    simp only [min_eq_left htn, min_self, deflated_revealed, NNReal.coe_natCast] at h
+    rw [← h, setIntegral_congr_fun hU fun ω (hω : (t : ℝ) < θ ω) ↦ ite_eq_right (not_le.2 hω),
+      setIntegral_const, smul_eq_mul, mul_comm]
+  -- and it tends to the integral of `D`
+  refine tendsto_nhds_unique_of_eventuallyEq
+    (tendsto_integral_of_dominated_convergence (fun ω ↦ |D ω| + |s₀|) (fun n ↦ ?_)
+      (hint.abs.add (integrable_const _)).integrableOn (fun n ↦ .of_forall fun ω ↦ ?_)
+      (.of_forall fun ω ↦ tendsto_atTop_of_eventually_const (i₀ := ⌈θ ω⌉₊) fun n hn ↦
+        ite_eq_left ((Nat.le_ceil _).trans (Nat.cast_le.2 hn))))
+    tendsto_const_nhds hconst
+  · exact (Measurable.ite (measurableSet_le hθ measurable_const) hD
+      measurable_const).aestronglyMeasurable
+  · rw [Real.norm_eq_abs]
+    split_ifs
+    exacts [le_add_of_nonneg_right (abs_nonneg s₀), le_add_of_nonneg_left (abs_nonneg (D ω))]
+
+/-- **The pricing measures of the revealed market.** For a probability measure `Q` equivalent to
+`P` for which `D` is integrable, `Q` prices the revealed market up to every horizon if and only if
+the quote is the mean of `D` over each event on which nothing is revealed yet:
+`∫_{t<θ} D dQ = s₀ Q{t < θ}` for every `t ≥ 0`. -/
+theorem forall_isPricingMeasure_revealed_iff {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQP : Q ≪ P) (hPQ : P ≪ Q) (hint : Integrable D Q) :
+    (∀ T, (revealed P hD hθ s₀ r).IsPricingMeasure T Q) ↔
+      ∀ t : ℝ≥0, ∫ ω in {ω | (t : ℝ) < θ ω}, D ω ∂Q = s₀ * Q.real {ω | (t : ℝ) < θ ω} :=
+  ⟨fun hQ ↦ integral_eq_of_isPricingMeasure_revealed hQ hint,
+    isPricingMeasure_revealed hQP hPQ hint⟩
+
 end Revealed
-
-/-! ### A deterministic date: the one-date market -/
-
-/-- **A revelation at a deterministic date has the information of the one-date market**: nothing
-is known before `τ` and everything from `τ` on. -/
-theorem revealedFiltration_const (τ : ℝ≥0) :
-    revealedFiltration (fun _ : Ω ↦ (τ : ℝ)) = dateFiltration Ω τ := by
-  refine Filtration.ext (funext fun t ↦ ?_)
-  by_cases h : t < τ
-  · rw [dateFiltration_of_lt h]
-    ext A
-    rw [revealedFiltration_apply, measurableSet_revealedSpace_iff]
-    simp only [NNReal.coe_lt_coe, h, Set.ofPred_true, Set.univ_subset_iff, Set.disjoint_univ,
-      MeasurableSpace.measurableSet_bot_iff]
-    exact ⟨fun hA ↦ hA.2.symm, fun hA ↦ ⟨by rcases hA with rfl | rfl <;> simp, hA.symm⟩⟩
-  · rw [dateFiltration_of_not_lt h]
-    ext A
-    rw [revealedFiltration_apply, measurableSet_revealedSpace_iff]
-    simp only [NNReal.coe_lt_coe, h, Set.ofPred_false, Set.empty_subset, true_or, and_true]
-
-/-- **Up to a deterministic date of revelation, the revealed market quotes the asset of the
-one-date market**: with the discounted value `e^{−rτ} X` revealed at `τ`, the asset is
-`s₀ e^{rt}` before `τ` and `X` at `τ`. After `τ` the two markets differ when `r ≠ 0`: the
-revealed asset accrues interest, which keeps its discounted price a martingale, and the one-date
-asset stays at `X`. -/
-theorem asset_revealed_eq_asset_oneDate (P : Measure Ω) {X : Ω → ℝ} (hX : Measurable X) (s₀ r : ℝ)
-    {t τ : ℝ≥0} (ht : t ≤ τ) (ω : Ω) :
-    (revealed P (hX.const_mul (Real.exp (-(r * τ)))) (measurable_const (a := (τ : ℝ)))
-      s₀ r).asset () t ω = (oneDate P hX s₀ r τ).asset () t ω := by
-  rcases ht.lt_or_eq with h | rfl
-  · rw [asset_revealed_of_lt (θ := fun _ ↦ (τ : ℝ)) (ω := ω) (NNReal.coe_lt_coe.2 h), mul_comm]
-    exact (ite_eq_left h).symm
-  · rw [asset_revealed_of_le (θ := fun _ ↦ (t : ℝ)) (ω := ω) le_rfl, asset_oneDate_self,
-      ← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
 
 /-! ### A value revealed at an independent time -/
 
 /-- **A value revealed at an independent time.** On a product space take a value `X` of the first
-coordinate, integrable for the probability measure `μ`, reveal it at the second coordinate, of law
-`ν`, and quote it at its mean `𝔼_μ[X]` before. The product measure `μ ⊗ ν` prices this market up
-to every horizon: by Fubini, `∫_{t<θ} X d(μ ⊗ ν) = 𝔼_μ[X] · ν (t, ∞)`. Here `μ` is the measure
-under which the value is drawn, not the law of `X`. -/
-theorem isPricingMeasure_revealed_prod (μ : Measure Ω) [IsProbabilityMeasure μ] (ν : Measure ℝ)
-    [IsProbabilityMeasure ν] {X : Ω → ℝ} (hX : Measurable X) (hint : Integrable X μ) (r : ℝ)
+coordinate, integrable for the probability measure `μ`, reveal it at a time `g` of the second
+coordinate, which has the probability measure `ν`, and quote it at its mean `𝔼_μ[X]` before. The
+product measure `μ ⊗ ν` prices this market up to every horizon: by Fubini, the integral of `X` of
+the first coordinate over the event `{t < g}` of the second is `𝔼_μ[X] · ν {u | t < g u}`. Here
+`μ` is the measure under which the value is drawn, not the law of `X`. -/
+theorem isPricingMeasure_revealed_prod {Ω' : Type*} [MeasurableSpace Ω'] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (ν : Measure Ω') [IsProbabilityMeasure ν] {X : Ω → ℝ}
+    (hX : Measurable X) (hint : Integrable X μ) {g : Ω' → ℝ} (hg : Measurable g) (r : ℝ)
     (T : ℝ≥0) :
-    (revealed (μ.prod ν) (D := fun ω ↦ X ω.1) (θ := Prod.snd) (hX.comp measurable_fst)
-      measurable_snd (∫ x, X x ∂μ) r).IsPricingMeasure T (μ.prod ν) := by
+    (revealed (μ.prod ν) (D := fun ω ↦ X ω.1) (θ := fun ω ↦ g ω.2) (hX.comp measurable_fst)
+      (hg.comp measurable_snd) (∫ x, X x ∂μ) r).IsPricingMeasure T (μ.prod ν) := by
   refine isPricingMeasure_revealed .rfl .rfl (hint.comp_fst ν) (fun t ↦ ?_) T
-  have hset : {ω : Ω × ℝ | (t : ℝ) < ω.2} = Set.univ ×ˢ Set.Ioi (t : ℝ) := by ext; simp
+  have hset : {ω : Ω × Ω' | (t : ℝ) < g ω.2} = Set.univ ×ˢ (g ⁻¹' Set.Ioi (t : ℝ)) := by
+    ext; simp
   rw [hset, measureReal_prod_prod, probReal_univ, one_mul, ← Measure.prod_restrict,
     Measure.restrict_univ, integral_fun_fst, measureReal_restrict_apply_univ, smul_eq_mul,
     mul_comm]
@@ -325,15 +353,16 @@ probability law `ρ` on the line with `x ≥ 0` for `ρ`-almost every `x`, a fin
 the money-market numéraire `e^{rt}` and a measure `Q` such that
 
 * `Q` is a pricing measure up to every horizon, so the discounted asset is a `Q`-martingale;
-* the asset at time `0` is `Q`-almost surely a constant `x₀ > 0`;
+* the asset at time `0` is a constant `x₀ > 0`, in every scenario;
 * the asset is nonnegative at every date, in every scenario;
 * the `Q`-law of the asset at `T` is `ρ`;
 * every call of maturity `t > 0`, at every strike, has a positive price under `Q`.
 
-These are Gulisashvili's standing assumptions on a stock price, with his class `PF_∞`; his rate is
-nonnegative, and the statement holds at every real rate. In the proof the discounted value
-`e^{−rT} x⁺` of the first coordinate is revealed at the second coordinate, a time independent of
-the value and uniform on `(0, T]`, and quoted at the discounted mean of `ρ` before
+The first, second, third and fifth are Gulisashvili's standing assumptions on a stock price, with
+his class `PF_∞`; his rate is nonnegative, and the statement holds at every real rate. The fourth
+realises `ρ`. In the proof the discounted value `e^{−rT} x⁺` of the first coordinate is revealed
+at a time read on the second coordinate, independent of the value, uniform on `(0, T]` and with
+values in `(0, T]` in every scenario, and quoted at the discounted mean of `ρ` before
 (`isPricingMeasure_revealed_prod`). The statement asserts that such a market and measure exist,
 not their form. -/
 theorem exists_isPricingMeasure_forall_maturity (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
@@ -341,17 +370,22 @@ theorem exists_isPricingMeasure_forall_maturity (ρ : Measure ℝ) [IsProbabilit
     (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
     ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)),
       (∀ t ω, M.numeraire t ω = Real.exp (r * t)) ∧ (∀ T', M.IsPricingMeasure T' Q) ∧
-      (∃ x₀, 0 < x₀ ∧ ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
+      (∃ x₀, 0 < x₀ ∧ ∀ ω, M.asset () 0 ω = x₀) ∧ (∀ t ω, 0 ≤ M.asset () t ω) ∧
       Q.map (M.asset () T) = ρ ∧
       ∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t) := by
-  -- the time of revelation: uniform on `(0, T]`
+  -- the law of the time of revelation: uniform on `(0, T]`
   have hvol : volume (Set.Ioc 0 (T : ℝ)) ≠ 0 := by simpa using hT.ne'
   have := cond_isProbabilityMeasure_of_finite hvol measure_Ioc_lt_top.ne
-  have hν : ∀ᵐ u ∂volume[|Set.Ioc 0 (T : ℝ)], u ∈ Set.Ioc 0 (T : ℝ) :=
-    ae_cond_mem measurableSet_Ioc
   have hνt (t : ℝ≥0) (ht : 0 < t) : volume[|Set.Ioc 0 (T : ℝ)] (Set.Iic (t : ℝ)) ≠ 0 := by
     rw [cond_apply measurableSet_Ioc, Set.Ioc_inter_Iic]
     simpa using ⟨hT.ne', ht.ne'⟩
+  -- the time of revelation: the second coordinate where it lies in `(0, T]`, and `T` elsewhere
+  obtain ⟨g, hgm, hg0, hgT, hg⟩ : ∃ g : ℝ → ℝ, Measurable g ∧ (∀ u, 0 < g u) ∧ (∀ u, g u ≤ T) ∧
+      ∀ u ∈ Set.Ioc 0 (T : ℝ), g u = u :=
+    ⟨fun u ↦ if u ∈ Set.Ioc 0 (T : ℝ) then u else T,
+      .ite measurableSet_Ioc measurable_id measurable_const,
+      fun u ↦ by dsimp only; split_ifs with h; exacts [h.1, NNReal.coe_pos.2 hT],
+      fun u ↦ by dsimp only; split_ifs with h; exacts [h.2, le_rfl], fun _ h ↦ ite_eq_left h⟩
   -- the value: the positive part of the coordinate, discounted from `T`; the quote is its mean,
   -- positive because `ρ` charges `(0, ∞)`
   have hx₀ : 0 < ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ := by
@@ -361,37 +395,38 @@ theorem exists_isPricingMeasure_forall_maturity (ρ : Measure ℝ) [IsProbabilit
         (measure_mono_null (fun x hx ↦ (lt_max_of_lt_left (Set.mem_Ioi.1 hx)).ne') h)))
   have hQ (T' : ℝ≥0) := isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)]
     (X := fun x ↦ Real.exp (-(r * T)) * max x 0)
-    ((measurable_id.max measurable_const).const_mul _) (hint.pos_part.const_mul _) r T'
-  refine ⟨_, _, fun _ _ ↦ rfl, hQ, ⟨_, hx₀, ?_⟩, fun t ω ↦ ?_, ?_, fun t K ht ↦ ?_⟩
+    ((measurable_id.max measurable_const).const_mul _) (hint.pos_part.const_mul _) hgm r T'
+  refine ⟨_, _, fun _ _ ↦ rfl, hQ, ⟨_, hx₀, fun ω ↦ ?_⟩, fun t ω ↦ ?_, ?_, fun t K ht ↦ ?_⟩
   · -- nothing is revealed at time `0`
-    filter_upwards [Measure.quasiMeasurePreserving_snd.ae hν] with ω hω
-    rw [asset_revealed_of_lt (by simpa using hω.1), NNReal.coe_zero, mul_zero, Real.exp_zero,
-      one_mul]
+    rw [asset_revealed_of_lt (ω := ω) (by simpa using hg0 ω.2), NNReal.coe_zero, mul_zero,
+      Real.exp_zero, one_mul]
   · -- the value and the quote are nonnegative
-    rcases le_or_gt ω.2 (t : ℝ) with h | h
-    · rw [asset_revealed_of_le h]
+    rcases le_or_gt (g ω.2) (t : ℝ) with h | h
+    · rw [asset_revealed_of_le (ω := ω) h]
       exact mul_nonneg (Real.exp_pos _).le (mul_nonneg (Real.exp_pos _).le (le_max_right _ _))
-    · rw [asset_revealed_of_lt h]
+    · rw [asset_revealed_of_lt (ω := ω) h]
       exact mul_nonneg (Real.exp_pos _).le hx₀.le
-  · -- the value is revealed by `T` almost surely, and the asset at `T` is then the first coordinate
+  · -- the value is revealed by `T`, and the asset at `T` is then the positive part of the first
+    -- coordinate, which is the coordinate itself almost surely
     refine (Measure.map_congr ?_).trans measurePreserving_fst.map_eq
-    filter_upwards [Measure.quasiMeasurePreserving_snd.ae hν,
-      Measure.quasiMeasurePreserving_fst.ae hnn] with ω hω hω1
-    rw [asset_revealed_of_le hω.2, ← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero,
-      one_mul, max_eq_left hω1]
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hnn] with ω hω
+    rw [asset_revealed_of_le (ω := ω) (hgT ω.2), ← mul_assoc, ← Real.exp_add, add_neg_cancel,
+      Real.exp_zero, one_mul, max_eq_left hω]
   · -- the call pays where the value is revealed by `t` and large, a rectangle of positive mass
     have hc : 0 < Real.exp (r * t) * Real.exp (-(r * T)) :=
       mul_pos (Real.exp_pos _) (Real.exp_pos _)
     have hpos : ρ.prod volume[|Set.Ioc 0 (T : ℝ)]
-        (Set.Ioi (K / (Real.exp (r * t) * Real.exp (-(r * T)))) ×ˢ Set.Iic (t : ℝ)) ≠ 0 := by
-      rw [Measure.prod_prod]
+        (Set.Ioi (K / (Real.exp (r * t) * Real.exp (-(r * T))))
+          ×ˢ (Set.Ioc 0 (T : ℝ) ∩ Set.Iic (t : ℝ))) ≠ 0 := by
+      rw [Measure.prod_prod, cond_inter_self measurableSet_Ioc]
       exact mul_ne_zero (hsupp _) (hνt t ht)
     rw [price_europeanCall_of_numeraire_exp fun _ _ ↦ rfl]
     refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
       (((hQ t).integrable_asset_of_numeraire_exp fun _ _ ↦ rfl).sub
         (integrable_const K)).pos_part).2
       (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
-    rw [Set.mem_ofPred_eq, asset_revealed_of_le hω.2, ← mul_assoc]
+    rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) ((hg _ hω.2.1).trans_le hω.2.2),
+      ← mul_assoc]
     exact (div_lt_iff₀' hc).1 (hω.1.trans_le (le_max_left _ _))
 
 end MathFin.Market
