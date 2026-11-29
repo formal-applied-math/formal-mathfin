@@ -4318,9 +4318,9 @@
     "mf-mc-greeks-euler-step": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 2.6,
-      "input_hash": "2b0d1cdd79764b4441a53185f7497c5d21521195a8f147e0667e63afcdeeaf40",
-      "verified_at_commit": "7497a3b"
+      "elapsed_s": 4.0,
+      "input_hash": "e0418299e2c4f97c1ce8713a95c79fd4633a12285717404681da50f401829526",
+      "verified_at_commit": "926d71e"
     },
     "mf-mean-variance-kkt-mean-sd-tradeoff": {
       "benchmark_file": "portfolio_and_performance.json",
