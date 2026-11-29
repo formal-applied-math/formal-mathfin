@@ -16,7 +16,8 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 # The arbitrage pricing theory decomposition, exact factor model
 
 The exact-factor arbitrage pricing theory of Ross: in a market whose assets follow the exact
-factor model, the expected payoffs are an affine function of the factor loadings. The content
+factor model, the constant (factor-free) parts `a i` of the payoffs are an affine function of the
+factor loadings. The content
 is one hypothesis, the pricing-measure bridge that delivers it
 (`exactFactorNoArbitrage_of_pricingMeasure`), and its consequence, the premia decomposition,
 in two forms with two corollaries.
@@ -24,7 +25,10 @@ in two forms with two corollaries.
 The hypothesis `ExactFactorNoArbitrage s t p a β` is the exact-factor no-arbitrage condition:
 every portfolio `w` on the assets `s` that costs nothing (`∑ i ∈ s, w i * p i = 0`) and
 carries no factor exposure (`∑ i ∈ s, w i * β i k = 0` for every factor `k ∈ t`) has zero
-expected payoff (`∑ i ∈ s, w i * a i = 0`). In the pairing `∑ w i * f i` over `s` this says
+constant payoff part (`∑ i ∈ s, w i * a i = 0`), where `a i` is the factor-free part of asset `i`'s
+payoff. This equals the expected payoff only when the factors have mean zero, a hypothesis not
+made here: the proof cancels the factor terms pathwise. In the pairing `∑ w i * f i` over `s`
+this says
 that the payoffs are orthogonal to every portfolio orthogonal to the price vector and to the
 loading columns.
 
@@ -83,7 +87,8 @@ variable {ι κ : Type*}
 /-- The **exact-factor no-arbitrage condition** on assets `i ∈ s` with prices `p`, payoffs `a`
 and factor loadings `β` over factors `k ∈ t`: every portfolio `w` that costs nothing
 (`∑ i ∈ s, w i * p i = 0`) and carries no factor exposure (`∑ i ∈ s, w i * β i k = 0` for every
-`k ∈ t`) has zero expected payoff (`∑ i ∈ s, w i * a i = 0`). At unit prices `p = fun _ => 1`
+`k ∈ t`) has zero constant payoff part (`∑ i ∈ s, w i * a i = 0`). At unit prices
+`p = fun _ => 1`
 this is the condition of Ross's arbitrage pricing theory: a portfolio orthogonal to the price
 vector and to every loading column is orthogonal to the payoffs. -/
 def ExactFactorNoArbitrage (s : Finset ι) (t : Finset κ) (p a : ι → ℝ) (β : ι → κ → ℝ) :
@@ -159,7 +164,8 @@ private lemma exists_coeffs_of_exactFactorNoArbitrage {ι κ : Type*}
 
 /-- **The arbitrage pricing theory decomposition** (Ross 1976, exact factor model). If every
 portfolio on the assets `s` that costs nothing (the assets are priced at one) and carries no
-factor exposure has zero expected payoff, the expected payoffs are affine in the loadings:
+factor exposure has zero constant payoff part, the constant parts `a i` are affine in the
+loadings:
 there is an intercept `lam₀` and factor premia `lam k` with `a i = lam₀ + ∑ k ∈ t, lam k * β i k`
 for every asset `i ∈ s`. The hypothesis is the exact-factor no-arbitrage condition
 (`ExactFactorNoArbitrage`) at unit prices: a portfolio orthogonal to the price vector and to
@@ -176,8 +182,9 @@ theorem exists_premia_of_exactFactorNoArbitrage {ι κ : Type*}
 /-- **A pricing measure delivers the exact-factor no-arbitrage condition.** In a market whose
 assets `i ∈ s` pay `a i + ∑ k ∈ t, β i k * F k` at `T`, with a deterministic numéraire and a
 pricing measure `Q` up to `T`, every portfolio that costs nothing at the prices
-`M.price Q (.pay T (.obs i T))` and carries no factor exposure has zero expected
-payoff: the cost is the discounted expected payoff by the martingale property, the factor
+`M.price Q (.pay T (.obs i T))` and carries no factor exposure has zero constant
+payoff part (`∑ i ∈ s, w i * a i = 0`): the cost is the discounted expected payoff by the
+martingale property, the factor
 terms cancel by the zero-exposure condition, and the deflator is the positive constant
 `f 0 / f T`. This is the no-arbitrage step of the arbitrage pricing theory in the library's
 pricing vocabulary: a pricing measure certifies the condition that
