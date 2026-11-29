@@ -18,8 +18,92 @@ public import Mathlib.Probability.Independence.InfinitePi
 /-!
 # The two-asset binomial tree with correlated moves
 
-Work in progress: the correlated Bernoulli pair, the joint law on paths, the pricing measure,
-and the price of an option on the joint moves.
+Two assets on the same step grid, each moving up or down by its own factors, with the joint
+one-step law carrying their correlation. The joint move of one step is the **correlated
+Bernoulli pair** `pairMass q1 q2 rho`: the four cell masses with Bernoulli marginals `q1`, `q2`
+and joint up-and-up mass exceeding the independent product by the correlation term
+`rho * pairSd q1 q2` (`pairCov`). The table is the unique one with those marginals and joint
+up mass (`pairMass_unique`), so naming `rho` the correlation coefficient is forced: the
+covariance of the two move indicators is exactly `pairCov` (`pairMass_covariance`), and `rho`
+is that covariance divided by the product of the indicator standard deviations whenever both
+marginals lie strictly inside `[0, 1]`. A correlated pair exists exactly when `pairCov` lies
+between the two sharp bounds of `pairMass_nonneg_iff`: at the upper bound the joint law is
+comonotone (up-up mass `min q1 q2`) and at the lower bound countermonotone, the two-point grid
+instance of the classical sharp bounds on a joint law with given marginals (Tankov, eq. (2)).
+
+On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that pair
+(`pairFlipMeasure`), each asset's own moves are i.i.d. Bernoulli: pushing the joint law forward
+under either asset's move sequence gives the one-asset coin-flip measure
+`coinFlipMeasure q1`, `coinFlipMeasure q2` (`pairFlipMeasure_map_fst`,
+`pairFlipMeasure_map_snd`), which is what makes the marginals of the two-asset tree the
+one-asset tree's marginals. The **two-asset market** `twoAssetMarket` trades both spots
+(`twoSpot1`, `twoSpot2`, each a `spotPath` read off one flip of each step-pair) against the
+money market `e^{r n}`. Under no-arbitrage for each asset, the joint law with marginals the two
+risk-neutral up-probabilities `crrUpProb (u i) (d i) r` and a strictly feasible correlation is a
+pricing measure of the market at every horizon
+(`isPricingMeasure_pairFlipMeasure`): each deflated spot is a pair-filtration martingale
+(`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`), because the four-cell
+node average of one asset's discounted spot collapses to that asset's two-cell average
+(`pairMass_firstCoordMoment`, `pairMass_secondCoordMoment`), and the joint law and the physical
+law are equivalent on the information of the horizon
+(`pairFlipMeasure_trim_equiv`).
+
+An option on the joint moves is priced by the finite sum over the `2^N` step-pair patterns
+weighted by the products of the one-step masses (`integral_comp_pairFlips`,
+`price_twoAssetMarket_pay`), and at one step the discounted price is the discounted four-cell
+table (`twoAssetPrice_oneStep`). Incompleteness is visible in the statement: the pricing measure
+is a one-parameter family indexed by the feasible correlation, so options on the joint moves
+have a correlation spread the single-asset tree does not.
+
+Hull's three approaches to modeling two correlated variables on a tree are transforming to
+uncorrelated variables, adjusting the node positions, and adjusting the probabilities
+(OFOD 11th ed., §27.7); this module formalizes the third: the marginals stay the CRR
+one-asset probabilities and the correlation enters the joint probabilities.
+
+## Main definitions
+
+* `pairMass q1 q2 rho`: the one-step joint mass table of the two assets' moves.
+* `pairSd`, `pairCov`: the covariance scale and the correlation term of a Bernoulli pair.
+* `pairPMF`, `pairFlipMeasure`: the pair as a mass function on `Bool × Bool`, and its i.i.d.
+  product as the joint law on the step-pair paths.
+* `pairFiltration`, `PairAdaptedAt`: the pair-step filtration and adaptedness on it.
+* `twoSpot1`, `twoSpot2`: the two assets' spot paths along the step-pairs.
+* `twoAssetMarket`: the two-asset binomial market as a `Market (Fin 2)`.
+
+## Main results
+
+* `pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`: marginals are Bernoulli,
+  for any parameters.
+* `pairMass_unique`: the table is the unique one with its marginals and joint up mass.
+* `pairMass_covariance`: the move indicators' covariance is `pairCov`, so `rho` is the
+  correlation coefficient for marginals strictly inside `[0, 1]`.
+* `pairMass_nonneg_iff`: feasibility ↔ `rho` between the comonotone and countermonotone
+  bounds (Fréchet–Hoeffding on the two-point grid).
+* `pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`: each asset's moves alone are the
+  one-asset coin-flip law.
+* `martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`: each deflated spot is a
+  joint-law martingale.
+* `isPricingMeasure_pairFlipMeasure`: the joint law with CRR marginals prices the two-asset
+  market.
+* `integral_comp_pairFlips`, `twoAssetPrice_oneStep`, `price_twoAssetMarket_pay`: the price of
+  an option on the joint moves.
+
+## References
+
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §27.7 (Modeling Two
+  Correlated Variables Using a 3-Dimensional Tree; the deck carries the three approaches, not
+  the formulas, and the joint probabilities here are derived, not transcribed)
+* [P. Tankov, *Improved Frechet bounds and model-free pricing of multi-asset options*][Tankov2010],
+  eq. (2) (the classical Fréchet–Hoeffding bounds this feasibility theorem instantiates)
+* [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified
+  approach*][CoxRossRubinstein1979]
+* [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI],
+  ch. 1-2
+
+## Tags
+
+two-asset tree, correlated Bernoulli pair, Fréchet–Hoeffding bounds, joint move,
+pricing measure, multi-asset binomial, MSC 91G20, MSC 60G42, JEL G13
 -/
 
 @[expose] public section
@@ -787,8 +871,8 @@ theorem pairFlipMeasure_trim_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
 /-- **The joint law with the CRR marginals prices the two-asset market.** Under no-arbitrage
 for each asset, i.i.d. step-pairs drawn from the correlated Bernoulli pair whose marginals are
 the two risk-neutral up-probabilities and whose correlation is strictly feasible are a pricing
-measure of the two-asset market at every horizon, for a physical law of i.i.d. step-pairs with
-marginals any `0 < p1 < 1`, `0 < p2 < 1` and any strictly feasible correlation: the deflated
+measure of the two-asset market at every horizon, for a physical law of i.i.d. step-pairs drawn
+from any correlated Bernoulli pair with strictly positive masses: the deflated
 spot of each asset is the discounted spot along the step count, a martingale of the pair
 filtration (`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`) and so of its
 time change, and the two laws are equivalent on the step-pairs made by the horizon
@@ -799,7 +883,6 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
     (hq1crr : crrUpProb (u 0) (d 0) r = (q1 : ℝ))
     (hq2crr : crrUpProb (u 1) (d 1) r = (q2 : ℝ))
     (hposQ : ∀ b, 0 < pairMass q1 q2 rho b)
-    (hp1 : 0 < p1) (hp2 : 0 < p2)
     (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b)
     (T : ℝ≥0) :
     (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).IsPricingMeasure T
@@ -875,8 +958,7 @@ theorem twoAssetPrice_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2
         (S₀ 1 * (if x.2 = true then u 1 else d 1)))
       (measurable_of_countable _).aestronglyMeasurable, hmap,
     integral_fintype Integrable.of_finite]
-  simp only [measureReal_def, PMF.toMeasure_apply_singleton, Fintype.sum_prod_type,
-    Fintype.prod_bool]
+  simp only [measureReal_def, Fintype.sum_prod_type]
   simp [pairPMF_apply, ENNReal.toReal_ofReal (h _), pairMass_tt, pairMass_tf, pairMass_ft,
     pairMass_ff]
   ring
@@ -895,7 +977,68 @@ theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : 
   obtain ⟨n, hn⟩ := hgrid t ht
   simp [Market.deflator, twoAssetMarket, hn, Real.exp_neg]
 
+
+/-- **The two-asset market prices an option on the joint moves at its tree sum.** A cash flow at
+`T` on step `N` paying `g` of the two spots is priced by the market, under the joint law with the
+CRR marginals, at the discounted sum over the `2^N` step-pair patterns of the product of the
+one-step masses times the payoff at the joint node. -/
+theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
+    (r h : ℝ) (hh : 0 ≤ h) {q1 q2 rho : ℝ} (hpos : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+    {T : ℝ≥0} {N : ℕ} (hTN : (T : ℝ) / h = N) {a : Payoff (Fin 2)} {g : ℝ → ℝ → ℝ}
+    (hg : ∀ s : Scenario (Fin 2), a.eval s = g (s 0 T) (s 1 T)) :
+    (twoAssetMarket P S₀ u d r h hh).price (pairFlipMeasure q1 q2 rho hpos) (.pay T a)
+      = Real.exp (-(r * N)) * ∑ x : Fin N → Bool × Bool,
+          (∏ i, pairMass q1 q2 rho (x i))
+            * g (spotPath (S₀ 0) (u 0) (d 0) N
+                  (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).1 else true))
+                (spotPath (S₀ 1) (u 1) (d 1) N
+                  (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).2 else true)) := by
+  rw [price_twoAssetMarket P _ S₀ u d r h hh (c := .pay T a) trivial
+    (fun t ht ↦ ⟨N, by rw [show t = T by simpa [Contract.dates] using ht]; exact hTN⟩),
+    Contract.value_pay]
+  have hfl : ⌊(T : ℝ) / h⌋₊ = N := by rw [hTN, Nat.floor_natCast]
+  have hassets : ∀ ω : ℕ → Bool × Bool,
+      g ((fun i t ω ↦ if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
+            else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) 0 T ω)
+        ((fun i t ω ↦ if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
+            else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) 1 T ω)
+        = g (twoSpot1 S₀ u d N ω) (twoSpot2 S₀ u d N ω) := by
+    intro ω
+    simp only [hfl]
+    congr 2
+  have hint : ∫ ω, Real.exp (-(r * ((T : ℝ) / h))) *
+        g (twoSpot1 S₀ u d N ω) (twoSpot2 S₀ u d N ω) ∂pairFlipMeasure q1 q2 rho hpos
+      = Real.exp (-(r * N)) * ∑ x : Fin N → Bool × Bool,
+          (∏ i, pairMass q1 q2 rho (x i))
+            * g (spotPath (S₀ 0) (u 0) (d 0) N
+                  (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).1 else true))
+                (spotPath (S₀ 1) (u 1) (d 1) N
+                  (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).2 else true)) := by
+    have hsum := integral_comp_pairFlips hpos N
+      (F := fun x : Fin N → Bool × Bool ↦
+        g (spotPath (S₀ 0) (u 0) (d 0) N
+              (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).1 else true))
+            (spotPath (S₀ 1) (u 1) (d 1) N
+              (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).2 else true)))
+    rw [hTN, integral_const_mul]
+    refine congrArg (fun y : ℝ ↦ Real.exp (-(r * N)) * y) ?_
+    refine Eq.trans (integral_congr_ae (ae_of_all _ fun ω ↦ ?_)) hsum
+    simp only [twoSpot1, twoSpot2]
+    rw [pathAdaptedAt_spotPath (S₀ 0) (u 0) (d 0) N
+        (fun n ↦ (ω n).1)
+        (fun n ↦ if hn : n < N then ((pairFlips N ω) ⟨n, hn⟩).1 else true)
+        (fun m hm ↦ by simp [pairFlips, hm]),
+      pathAdaptedAt_spotPath (S₀ 1) (u 1) (d 1) N
+        (fun n ↦ (ω n).2)
+        (fun n ↦ if hn : n < N then ((pairFlips N ω) ⟨n, hn⟩).2 else true)
+        (fun m hm ↦ by simp [pairFlips, hm])]
+  rw [hTN] at hint
+  simp only [hg, scenarioAt, show ((T : ℝ) / h : ℝ) = N from hTN, Nat.floor_natCast,
+    Fin.isValue, one_ne_zero, reduceIte]
+  exact hint
+
 end MathFin
+
 
 
 
