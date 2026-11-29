@@ -5078,6 +5078,13 @@
       "input_hash": "f188a7a405fa9b22b2d50990ddc4e6c854f75a5a874d8d3688a04e96e8cc8c0b",
       "verified_at_commit": "c047ee3"
     },
+    "mf-strike-strip-tail-bounds": {
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "date": "2026-11-29",
+      "elapsed_s": 3.4,
+      "input_hash": "17beecf0ae2d01904c174a5fb490ee7ba50ce97804e5312a39a1a7aa8156860b",
+      "verified_at_commit": "22d9cf3"
+    },
     "mf-stulz-call-max-zero-strike": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-11-28",
