@@ -63,7 +63,8 @@ theorem does not give.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.8 (limits of the pricing formula),
+  §15.11 (implied volatilities) (11th ed.)
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
 * [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
 * [S. E. Shreve, *Stochastic Calculus for Finance II*][ShreveSCFII], 4.5
