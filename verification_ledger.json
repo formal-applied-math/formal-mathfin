@@ -1105,9 +1105,9 @@
     "mf-bisection-straddle": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 2.8,
-      "input_hash": "edc19429e5f4f8b8c8e072039c0b4d904dad23b9dcc93f87a1c3123b9a427c78",
-      "verified_at_commit": "8876e46"
+      "elapsed_s": 2.3,
+      "input_hash": "5f1f3c70d275e8b18f51971be99f09b5b5d82851105a4446fb43de4a1b6eff57",
+      "verified_at_commit": "a4105aa"
     },
     "mf-bivariate-normal-gaussian-characterization": {
       "benchmark_file": "stochastic_foundations.json",
@@ -1693,9 +1693,9 @@
     "mf-bsV-sigma-zero-limit": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.8,
-      "input_hash": "9e1edcf4fe9c658c79e42f1f0458e81eba3e4494ec6d21eea9a33009b49f7389",
-      "verified_at_commit": "8876e46"
+      "elapsed_s": 3.3,
+      "input_hash": "7da2ad4f02573c80c7dbc18d9af0423669bf745a761b3d54390de8b3a0311c82",
+      "verified_at_commit": "a4105aa"
     },
     "mf-bsd1-K-deriv": {
       "benchmark_file": "black_scholes.json",
@@ -3471,9 +3471,9 @@
     "mf-implied-vol-existence": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 4.4,
-      "input_hash": "c4ccdb3e3870110d5fed7e1794f37cbd6195828b8df83d420f424297943984e3",
-      "verified_at_commit": "e1623d2"
+      "elapsed_s": 2.3,
+      "input_hash": "be82f07a353f4a0b074aca3b49fafb22976ace7a5e9f96a646bd9ef5acd40f38",
+      "verified_at_commit": "a4105aa"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
