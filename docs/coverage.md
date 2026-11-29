@@ -2421,11 +2421,12 @@ iterates and the limit `impliedVol` from the bracket alone): the proposal is the
 justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
 not use it. The nested-bracket limit argument of
 `bisect_tendsto_root` is generalized to a sequence of straddling brackets
-(`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use, and
-the bracket step is one `splitStep` (`bisectStep_eq_splitStep`), and the invariant and monotone
-endpoints of both iterations are one lemma (`iterate_straddle_invariant`). The guaranteed rate is one halving
-per step; a step uses up to three evaluations of `f` (midpoint for the Newton step, the proposal,
-the new midpoint), so per evaluation the guarantee is weaker than bisection's. Not derived: the
+(`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use. The
+bracket step of both is one `splitStep` (`bisectStep_eq_splitStep`), and the invariant and
+monotone endpoints of both are `iterate_straddle_invariant`, `monotone_iterate_fst`,
+`antitone_iterate_snd`. The guaranteed rate is one halving per step; a step uses up to three
+evaluations of `f` (midpoint for the Newton step, the proposal, the new midpoint), so per
+evaluation the guarantee is weaker than bisection's. Not derived: the
 local quadratic rate of Newton's method for the iteration (`newtonStep_quadratic_error` stays the
 only quadratic-rate statement), so the entry is `reduced_core`: what is proved is the bisection
 rate and the enclosure. The rename: `impliedVol_bracket_exists` is now
