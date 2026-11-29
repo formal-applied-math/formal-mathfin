@@ -2387,7 +2387,7 @@ section above records as open; the threshold theorem of
 `marketCallPrice_bisect_threshold_root`, which transfers the theorem to the Girsanov price of
 the Black–Scholes market through `price_europeanCall_constGirsanovMeasure`; the existence entry
 restates `exists_impliedVol_of_lt` and the market corollary `impliedVol_eq_model_vol` (whose
-`hC` is implied by `hCprice`); the limit entry restates the market corollary
+`hC` is kept as a hypothesis; it follows from `hCprice` by strict monotonicity and the σ → 0⁺ limit, which the module does not prove); the limit entry restates the market corollary
 `tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration and the rename of the
 generic bracket lemma moved to a follow-up issue (#661), delivered in the section below.
 
@@ -2395,7 +2395,7 @@ generic bracket lemma moved to a follow-up issue (#661), delivered in the sectio
 |---|---|---|---|
 | `mf-bsV-sigma-zero-limit` | `bsV K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFin.tendsto_bsV_sigma_zero` | `full` |
 | `mf-implied-vol-existence` | `C ∈ ((S − K·e^{−rT})⁺, S)` admits a unique positive implied volatility, realized by `impliedVol` | Same module, `MathFin.exists_impliedVol_of_lt` (existence and uniqueness) and the market corollary `MathFin.impliedVol_eq_model_vol`, both pinned by the snippet; `impliedVol_defining_eq` module-only | `full` |
-| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.bsV_bisect_threshold_root` | `full` |
+| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.marketCallPrice_bisect_threshold_root` (pinned); `MathFin.bsV_bisect_threshold_root` (module-only) | `full` |
 
 The blueprint node
 `thm:implied-vol-existence` is delivered (frontier entry removed,
@@ -2440,7 +2440,7 @@ tagged).
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega` | `reduced_core` |
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, whose range hypothesis `hC` stays a hypothesis) | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.
