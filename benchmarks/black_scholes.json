@@ -429,7 +429,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The price C is assumed in the open no-arbitrage range; non-attainment at the range endpoints is not formalized (the strict lower bound bsV > (S - K e^{-rT})^+ at positive sigma is not proved here; the strict upper bound bsV < S is bsV_lt_S). Where no positive volatility both prices to C and is unique the function returns the junk 0, characterized by impliedVol_eq_zero_iff. The snippet restates exists_impliedVol_of_lt (existence and uniqueness on the whole range) and the market-level corollary impliedVol_eq_model_vol, whose proof consumes impliedVol_defining_eq and price_europeanCall_constGirsanovMeasure; the function impliedVol and impliedVol_eq_zero_iff are module-only; a safeguarded Newton iteration is not formalized. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The price C is assumed in the open no-arbitrage range; non-attainment at the range endpoints is not formalized (the strict lower bound bsV > (S - K e^{-rT})^+ at positive sigma is not proved here; the strict upper bound bsV < S is bsV_lt_S). Where no positive volatility both prices to C and is unique the function returns the junk 0, characterized by impliedVol_eq_zero_iff. The snippet restates exists_impliedVol_of_lt (existence and uniqueness on the whole range) and the market-level corollary impliedVol_eq_model_vol, whose proof consumes impliedVol_defining_eq and price_europeanCall_constGirsanovMeasure; the function impliedVol and impliedVol_eq_zero_iff are module-only; the safeguarded Newton iteration is mf-implied-vol-safeguarded-newton. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
       }
     },
     {
@@ -455,7 +455,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The threshold hypothesis (the biconditional on the bracket) is assumed, and the bracket must lie inside the positive-volatility region (0 < sigma_lo). The generic engine is the straddle-form theorem bisect_tendsto_root of MathFin/Probability/Analysis/BisectionStraddle.lean (continuity plus an initial straddle; the threshold case bisect_threshold_root derives f sigma = C); the snippet restates bisect_tendsto_root itself and the market-level specialization marketCallPrice_bisect_threshold_root, which transfers it through price_europeanCall_constGirsanovMeasure. A safeguarded Newton iteration is not formalized. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The threshold hypothesis (the biconditional on the bracket) is assumed, and the bracket must lie inside the positive-volatility region (0 < sigma_lo). The generic engine is the straddle-form theorem bisect_tendsto_root of MathFin/Probability/Analysis/BisectionStraddle.lean (continuity plus an initial straddle; the threshold case bisect_threshold_root derives f sigma = C); the snippet restates bisect_tendsto_root itself and the market-level specialization marketCallPrice_bisect_threshold_root, which transfers it through price_europeanCall_constGirsanovMeasure. The safeguarded Newton iteration is mf-implied-vol-safeguarded-newton. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
       }
     },
     {
@@ -1837,15 +1837,15 @@
         "lean": "import MathFin.Models.BlackScholes.ImpliedVolNewton\n\nopen Filter Set Topology\nopen MathFin\n\ntheorem impliedVol_safeguardedNewton_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)\n    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (f' : ℝ → ℝ) :\n    ∃ σ ∈ Icc σ_lo σ_hi, bsV K r σ S T = C ∧ (∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧\n        (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧\n        impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n ∈\n          Icc (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1\n            (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).1 ≤\n        ((impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1) / 2) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ≤ (σ_hi - σ_lo) / 2 ^ n) ∧\n      Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 σ) ∧\n      ∀ n, |impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n :=\n  impliedVol_safeguardedNewton_converges hK hT hS h_lo h_lo_hi h_brkt f'\n\ntheorem impliedVol_safeguardedNewton_limit_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)\n    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T)\n    (hC : C ∈ Ioo (max (S - K * Real.exp (-(r * T))) 0) S) (f' : ℝ → ℝ) :\n    Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) :=\n  impliedVol_safeguardedNewton_tendsto_impliedVol hK hT hS h_lo h_lo_hi h_brkt hC f'\n"
       },
       "metadata": {
-        "reference": "Safeguarded Newton (bracketed root finding); Press et al., Numerical Recipes, section 9.4",
+        "reference": "Safeguarded Newton (bracketed root finding); the safeguard idea follows Press et al., Numerical Recipes, section 9.4 (rtsafe); Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11",
         "citations": [
           {
             "key": "PressEtAlNumericalRecipes",
-            "locator": "§9.4"
+            "locator": "9.4"
           },
           {
             "key": "Hull",
-            "locator": "11th ed., §15.11"
+            "locator": "15.11"
           }
         ],
         "difficulty": "intermediate",
