@@ -699,9 +699,9 @@
     "mf-apt-pricing": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.0,
-      "input_hash": "5b833b0c2c485941e71cb62ec485da798248099f37c1fd34df29badbf7a4e1e0",
-      "verified_at_commit": "da3f7fd"
+      "elapsed_s": 3.3,
+      "input_hash": "aed86899fb02371c6fd8f0a41284249f301c43796936f919bf3ae93874cd8da3",
+      "verified_at_commit": "b1999cc"
     },
     "mf-ar1-ou-one-step-residual": {
       "benchmark_file": "commodities.json",
