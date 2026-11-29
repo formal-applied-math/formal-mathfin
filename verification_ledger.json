@@ -3471,9 +3471,9 @@
     "mf-implied-vol-existence": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.5,
-      "input_hash": "d1f13aeb3e3e0a0c46c2f5e3013ef235d9578e6d84df3c090d72059cb82ead3d",
-      "verified_at_commit": "cbbb2c9"
+      "elapsed_s": 5.1,
+      "input_hash": "12b40b8997217d8f33d44a026820127c80a155af89dcad0066044a4609de96c2",
+      "verified_at_commit": "91e09b0"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
@@ -3485,9 +3485,9 @@
     "mf-implied-vol-safeguarded-newton": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.7,
-      "input_hash": "3ee049fa18015e7fc3d21bc87d84669c2c47ba26b994d9ab8f3cb190575f1b6c",
-      "verified_at_commit": "cbbb2c9"
+      "elapsed_s": 3.5,
+      "input_hash": "01a6fc44ae32d30291d8dea3eab6a8f50d4281a2511ca3f8cafcfc8067c467b4",
+      "verified_at_commit": "91e09b0"
     },
     "mf-implied-vol-unique": {
       "benchmark_file": "black_scholes.json",
