@@ -3064,10 +3064,10 @@
     },
     "mf-gamma-swap-replication": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-11-28",
-      "elapsed_s": 2.6,
-      "input_hash": "0dbc3548098b6d85c33e91a22c3b6d7daf922d6a753829d10324a50ca24780ed",
-      "verified_at_commit": "13d01ab"
+      "date": "2026-11-29",
+      "elapsed_s": 3.3,
+      "input_hash": "4f3627e5697811ad4b9667ab680b2e902c12bd75abbb4a2d4f90f5ceec1184a9",
+      "verified_at_commit": "54de331"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
