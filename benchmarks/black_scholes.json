@@ -1812,7 +1812,7 @@
       "description": "For f continuous and strictly increasing on [σ_lo, σ_hi], any target strictly between f(σ_lo) and f(σ_hi) is attained at a unique σ ∈ (σ_lo, σ_hi): the IVT gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.BisectionIV\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem impliedVol_bracket_exists_thm {f : ℝ → ℝ} {σ_lo σ_hi C_obs : ℝ}\n    (h_lo_lt_hi : σ_lo < σ_hi)\n    (h_cont : ContinuousOn f (Set.Icc σ_lo σ_hi))\n    (h_mono : StrictMonoOn f (Set.Icc σ_lo σ_hi))\n    (h_brkt : f σ_lo < C_obs ∧ C_obs < f σ_hi) :\n    ∃! σ : ℝ, σ ∈ Set.Ioo σ_lo σ_hi ∧ f σ = C_obs :=\n  MathFin.impliedVol_bracket_exists h_lo_lt_hi h_cont h_mono h_brkt\n"
+        "lean": "import MathFin.Models.BlackScholes.BisectionIV\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem existsUnique_root_Ioo_of_strictMonoOn_thm {f : ℝ → ℝ} {σ_lo σ_hi C_obs : ℝ}\n    (h_lo_lt_hi : σ_lo < σ_hi)\n    (h_cont : ContinuousOn f (Set.Icc σ_lo σ_hi))\n    (h_mono : StrictMonoOn f (Set.Icc σ_lo σ_hi))\n    (h_brkt : f σ_lo < C_obs ∧ C_obs < f σ_hi) :\n    ∃! σ : ℝ, σ ∈ Set.Ioo σ_lo σ_hi ∧ f σ = C_obs :=\n  MathFin.existsUnique_root_Ioo_of_strictMonoOn h_lo_lt_hi h_cont h_mono h_brkt\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1826,6 +1826,31 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-safeguarded-newton",
+      "name": "Safeguarded Newton Iteration for the Implied Volatility",
+      "description": "For K, S, T > 0, a volatility bracket 0 < sigma_lo < sigma_hi with bsV(sigma_lo) < C <= bsV(sigma_hi) and any derivative function f', the iteration that takes the Newton step of bsV - C from the bracket midpoint, replaces it by the midpoint when it leaves the open bracket, and then takes one bisection step keeps every bracket and every iterate inside [sigma_lo, sigma_hi], at least halves the bracket at every step (so the width after n steps is at most (sigma_hi - sigma_lo)/2^n), and its iterates converge to the unique positive volatility pricing to C, within (sigma_hi - sigma_lo)/2^n after n steps; on the no-arbitrage range that volatility is impliedVol. The guarantees are those of bisection and hold for any f'. The local quadratic convergence of Newton's method is not derived for the safeguarded iteration, and the iteration is a definition over the reals: floating-point rounding and stopping rules are not modelled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolNewton\n\nopen Filter Set Topology\nopen MathFin\n\ntheorem impliedVol_safeguardedNewton_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)\n    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (f' : ℝ → ℝ) :\n    ∃ σ ∈ Icc σ_lo σ_hi, bsV K r σ S T = C ∧ (∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧\n        (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧\n        impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n ∈\n          Icc (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1\n            (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).1 ≤\n        ((impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1) / 2) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -\n          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ≤ (σ_hi - σ_lo) / 2 ^ n) ∧\n      Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 σ) ∧\n      ∀ n, |impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n :=\n  impliedVol_safeguardedNewton_converges hK hT hS h_lo h_lo_hi h_brkt f'\n\ntheorem impliedVol_safeguardedNewton_limit_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)\n    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T)\n    (hC : C ∈ Ioo (max (S - K * Real.exp (-(r * T))) 0) S) (f' : ℝ → ℝ) :\n    Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) :=\n  impliedVol_safeguardedNewton_tendsto_impliedVol hK hT hS h_lo h_lo_hi h_brkt hC f'\n"
+      },
+      "metadata": {
+        "reference": "Safeguarded Newton (bracketed root finding); Press et al., Numerical Recipes, section 9.4",
+        "citations": [
+          {
+            "key": "PressEtAlNumericalRecipes",
+            "locator": "§9.4"
+          },
+          {
+            "key": "Hull",
+            "locator": "11th ed., §15.11"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Enclosure, per-step halving and convergence to the unique positive implied volatility for the safeguarded Newton iteration on the Black-Scholes call price, proved for an arbitrary proposal (impliedVol_safeguardedNewton_converges, in MathFin/Models/BlackScholes/ImpliedVolNewton.lean, on the generic safeguarded bisection of MathFin/Probability/Analysis/SafeguardedBisection.lean), with the limit identified as impliedVol on the no-arbitrage range (impliedVol_safeguardedNewton_tendsto_impliedVol). The speed of Newton's method itself, its local quadratic rate (newtonStep_quadratic_error), is not derived for the iteration, so the textbook claim that the safeguarded method is fast is not formalized; the guarantee proved is the bisection rate. The bracket must straddle C, bsV(sigma_lo) < C <= bsV(sigma_hi), and sigma_lo > 0."
       }
     },
     {

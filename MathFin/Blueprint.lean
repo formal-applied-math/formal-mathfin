@@ -26,6 +26,7 @@ import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.BlackScholes.Call
 import MathFin.Models.BlackScholes.PDE
 import MathFin.Models.BlackScholes.ImpliedVolExistence
+import MathFin.Models.BlackScholes.ImpliedVolNewton
 import MathFin.Models.Binomial.WillowTree
 import MathFin.Models.BlackScholes.PDEFromIto
 import MathFin.Models.BlackScholes.PDEFromFeynmanKac
@@ -989,6 +990,20 @@ attribute [blueprint "thm:implied-vol-existence"
   option (`bsV_bisect_threshold_root`). A safeguarded Newton iteration is the separate frontier
   node `thm:implied-vol-newton`. -/)]
   MathFin.exists_impliedVol_of_lt
+
+attribute [blueprint "thm:implied-vol-newton"
+  (title := "Safeguarded Newton iteration for the implied volatility")
+  (uses := ["thm:implied-vol-existence"])
+  (statement := /-- For $S, K, T > 0$ and a volatility bracket $0 < \sigma_{lo} < \sigma_{hi}$ with
+  $V(\sigma_{lo}) < C \le V(\sigma_{hi})$, the iteration that takes the Newton step of $V - C$ from
+  the midpoint of the bracket, replaces it by the midpoint when it leaves the open bracket, and then
+  takes one bisection step keeps every bracket and every iterate inside $[\sigma_{lo},
+  \sigma_{hi}]$, at least halves the bracket at every step, and has iterates converging to the
+  unique positive volatility pricing to $C$, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$
+  steps; on the no-arbitrage range that volatility is `impliedVol`. The guarantees are those of
+  bisection and hold for any derivative function in place of the vega; the local quadratic rate of
+  Newton's method is not derived for the safeguarded iteration. -/)]
+  MathFin.impliedVol_safeguardedNewton_converges
 
 attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")

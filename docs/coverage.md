@@ -2388,10 +2388,8 @@ section above records as open; the threshold theorem of
 the Black–Scholes market through `price_europeanCall_constGirsanovMeasure`; the existence entry
 restates `exists_impliedVol_of_lt` and the market corollary `impliedVol_eq_model_vol` (whose
 `hC` is implied by `hCprice`); the limit entry restates the market corollary
-`tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration is not formalized
-(issue #317's third task); `impliedVol_bracket_exists` is not renamed (the
-issue scopes that rename to its corpus entry's next touch, and that entry is
-not touched here).
+`tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration and the rename of the
+generic bracket lemma moved to a follow-up issue (#661), delivered in the section below.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
@@ -2403,6 +2401,32 @@ The blueprint node
 `thm:implied-vol-existence` is delivered (frontier entry removed,
 `MathFin.exists_impliedVol_of_lt` tagged). `lake build` and `lake lint` pass;
 the ledger rows come from the hosted sweep on the branch.
+
+### Safeguarded Newton iteration for the implied volatility; the generic bracket lemma renamed (2026-11-29)
+
+One new entry, `mf-implied-vol-safeguarded-newton`, with `formalization_status: reduced_core`:
+the iteration takes the Newton step of `bsV − C` from the midpoint of a straddling volatility
+bracket, replaces it by the midpoint when it leaves the open bracket, then takes one bisection
+step. Proved (`MathFin.impliedVol_safeguardedNewton_converges`,
+`MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
+`MathFin/Probability/Analysis/SafeguardedBisection.lean`): for any derivative function, every
+bracket and iterate stays in `[σ_lo, σ_hi]`, every step at least halves the bracket, the width
+after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, and the iterates converge to the unique positive
+volatility pricing to `C`, within the same bound; on the no-arbitrage range it is `impliedVol`
+(`impliedVol_safeguardedNewton_tendsto_impliedVol`). The nested-bracket limit argument of
+`bisect_tendsto_root` is generalized to a sequence of straddling brackets
+(`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use.
+Not derived: the local quadratic rate of Newton's method for the safeguarded iteration
+(`newtonStep_quadratic_error` stays the only quadratic-rate statement), so the entry is
+`reduced_core`: what is proved is the bisection rate and the enclosure. The rename:
+`impliedVol_bracket_exists` is now `existsUnique_root_Ioo_of_strictMonoOn` (generic in `f`; its
+corpus entry `mf-impliedvol-bracket` moves with it, and no alias is left). The blueprint node
+`thm:implied-vol-newton` is delivered (frontier entry removed,
+`MathFin.impliedVol_safeguardedNewton_converges` tagged).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the safeguarded Newton iteration (pinned: both theorems of the snippet) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.impliedVol_safeguardedNewton_converges` and `MathFin.impliedVol_safeguardedNewton_tendsto_impliedVol` | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.

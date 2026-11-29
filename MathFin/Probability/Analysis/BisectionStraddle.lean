@@ -37,6 +37,8 @@ straddles, so the general theorem applies: the limit is the threshold and
   `{I | f I.1 < C ∧ C ≤ f I.2}`.
 * `monotone_bisect_fst_of_straddle`, `antitone_bisect_snd_of_straddle`: under a
   straddled ordered starting bracket the endpoint sequences are monotone.
+* `exists_root_of_nested_straddle`: the nested endpoints of any sequence of straddling brackets
+  whose widths vanish converge to a root of a continuous `f`.
 * `bisect_tendsto_root`: continuity plus an initial straddle converge the
   nested endpoints and midpoints to a root `r` with `f r = C`, the midpoints
   within `(b − a)/2ⁿ⁺¹` after `n` steps.
@@ -116,6 +118,47 @@ theorem antitone_bisect_snd_of_straddle (f : ℝ → ℝ) (C a b : ℝ) (hab : a
     rw [bisect_succ]
     exact (bisectStep_mem_Icc_of_le f C h5).2.1.2
 
+/-- **A nested sequence of straddling brackets converges to a root.** Let `f` be continuous on
+`[a, b]` and `(Lₙ, Rₙ)` brackets in `[a, b]` with `f Lₙ < C ≤ f Rₙ`, the left endpoints
+increasing, the right endpoints decreasing and the widths tending to `0`. Then both endpoint
+sequences converge to a root `r ∈ [a, b]` of `f`, and `Lₙ ≤ r ≤ Rₙ` for every `n`. The bisection
+brackets (`bisect_tendsto_root`) and the safeguarded brackets
+(`safeguarded_tendsto_root`) are two such sequences. -/
+theorem exists_root_of_nested_straddle {f : ℝ → ℝ} {C a b : ℝ} (hcont : ContinuousOn f (Icc a b))
+    {L R : ℕ → ℝ} (hL : ∀ n, L n ∈ Icc a b) (hR : ∀ n, R n ∈ Icc a b)
+    (hlo : ∀ n, f (L n) < C) (hhi : ∀ n, C ≤ f (R n))
+    (hLm : Monotone L) (hRm : Antitone R) (hw : Tendsto (fun n ↦ R n - L n) atTop (𝓝 0)) :
+    ∃ r ∈ Icc a b, f r = C ∧ Tendsto L atTop (𝓝 r) ∧ Tendsto R atTop (𝓝 r) ∧
+      ∀ n, L n ≤ r ∧ r ≤ R n := by
+  have hbd_a : BddAbove (range L) :=
+    ⟨b, fun x hx ↦ by obtain ⟨n, rfl⟩ := mem_range.1 hx; exact (hL n).2⟩
+  have hbd_b : BddBelow (range R) :=
+    ⟨a, fun x hx ↦ by obtain ⟨n, rfl⟩ := mem_range.1 hx; exact (hR n).1⟩
+  have ha_lim : Tendsto L atTop (𝓝 (⨆ n, L n)) := tendsto_atTop_ciSup hLm hbd_a
+  have hb_lim : Tendsto R atTop (𝓝 (⨅ n, R n)) := tendsto_atTop_ciInf hRm hbd_b
+  have hr_eq : ⨅ n, R n = ⨆ n, L n := by
+    have h1 : Tendsto (fun n ↦ R n - L n) atTop (𝓝 ((⨅ n, R n) - ⨆ n, L n)) :=
+      hb_lim.sub ha_lim
+    exact eq_of_sub_eq_zero (tendsto_nhds_unique h1 hw)
+  have hr_ab : ⨆ n, L n ∈ Icc a b :=
+    ⟨le_trans (hL 0).1 (le_ciSup hbd_a 0), le_trans (hr_eq ▸ ciInf_le hbd_b 0) (hR 0).2⟩
+  have hcw : ContinuousWithinAt f (Icc a b) (⨆ n, L n) := hcont _ hr_ab
+  have hain : Tendsto L atTop (𝓝[Icc a b] (⨆ n, L n)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ha_lim
+      (Eventually.of_forall hL)
+  have hbin : Tendsto R atTop (𝓝[Icc a b] (⨆ n, L n)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (hr_eq ▸ hb_lim)
+      (Eventually.of_forall hR)
+  have hfa_lim : Tendsto (fun n ↦ f (L n)) atTop (𝓝 (f (⨆ n, L n))) :=
+    Filter.Tendsto.comp hcw.tendsto hain
+  have hfb_lim : Tendsto (fun n ↦ f (R n)) atTop (𝓝 (f (⨆ n, L n))) :=
+    Filter.Tendsto.comp hcw.tendsto hbin
+  have hC1 : C ≤ f (⨆ n, L n) := le_of_tendsto_of_tendsto' tendsto_const_nhds hfb_lim hhi
+  have hC2 : f (⨆ n, L n) ≤ C :=
+    le_of_tendsto_of_tendsto' hfa_lim tendsto_const_nhds fun n ↦ (hlo n).le
+  exact ⟨⨆ n, L n, hr_ab, le_antisymm hC2 hC1, ha_lim, hr_eq ▸ hb_lim,
+    fun n ↦ ⟨le_ciSup hbd_a n, hr_eq ▸ ciInf_le hbd_b n⟩⟩
+
 /-- **The textbook bisection theorem**: if `a ≤ b`, the bracket `(a, b)` straddles `C`
 (`f a < C ≤ f b`) and `f` is continuous on `[a, b]`, the endpoint sequences and the
 midpoint estimates of the bisection all converge to a root: there is `r ∈ [a, b]` with
@@ -130,56 +173,21 @@ theorem bisect_tendsto_root {f : ℝ → ℝ} {C a b : ℝ} (hab : a ≤ b) (hlo
       ∀ n, |bisectMid f C a b n - r| ≤ (b - a) / 2 ^ (n + 1) := by
   have hstr : f a < C ∧ C ≤ f b := ⟨hlo, hhi⟩
   have hinv := bisect_straddle_invariant f C a b hab hstr
-  have ham : Monotone fun n ↦ (bisect f C a b n).1 :=
-    monotone_bisect_fst_of_straddle f C a b hab hstr
-  have hbm : Antitone fun n ↦ (bisect f C a b n).2 :=
-    antitone_bisect_snd_of_straddle f C a b hab hstr
-  have hbd_a : BddAbove (range fun n ↦ (bisect f C a b n).1) :=
-    ⟨b, fun x hx ↦ by obtain ⟨n, rfl⟩ := mem_range.1 hx; exact (hinv n).1.2⟩
-  have hbd_b : BddBelow (range fun n ↦ (bisect f C a b n).2) :=
-    ⟨a, fun x hx ↦ by obtain ⟨n, rfl⟩ := mem_range.1 hx; exact (hinv n).2.1.1⟩
-  have ha_lim : Tendsto (fun n ↦ (bisect f C a b n).1) atTop
-      (𝓝 (⨆ n, (bisect f C a b n).1)) := tendsto_atTop_ciSup ham hbd_a
-  have hb_lim : Tendsto (fun n ↦ (bisect f C a b n).2) atTop
-      (𝓝 (⨅ n, (bisect f C a b n).2)) := tendsto_atTop_ciInf hbm hbd_b
   have hwid : Tendsto (fun n ↦ (bisect f C a b n).2 - (bisect f C a b n).1) atTop (𝓝 0) := by
     refine (tendsto_const_div_atTop_nhds_zero_nat (b - a)).comp
       (tendsto_pow_atTop_atTop_of_one_lt one_lt_two) |>.congr' ?_
     filter_upwards with n
     rw [bisect_snd_sub_fst f C a b n]
     simp
-  have hr_eq : ⨅ n, (bisect f C a b n).2 = ⨆ n, (bisect f C a b n).1 := by
-    have h1 : Tendsto (fun n ↦ (bisect f C a b n).2 - (bisect f C a b n).1) atTop
-        (𝓝 ((⨅ n, (bisect f C a b n).2) - ⨆ n, (bisect f C a b n).1)) := hb_lim.sub ha_lim
-    exact eq_of_sub_eq_zero (tendsto_nhds_unique h1 hwid)
-  have hr_ab : ⨆ n, (bisect f C a b n).1 ∈ Icc a b :=
-    ⟨le_trans (hinv 0).1.1 (le_ciSup hbd_a 0),
-      le_trans (hr_eq ▸ ciInf_le hbd_b 0) (hinv 0).2.1.2⟩
-  have hcw : ContinuousWithinAt f (Icc a b) (⨆ n, (bisect f C a b n).1) := hcont _ hr_ab
-  have hain : Tendsto (fun n ↦ (bisect f C a b n).1) atTop
-      (𝓝[Icc a b] (⨆ n, (bisect f C a b n).1)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ha_lim
-      (Eventually.of_forall fun n ↦ (hinv n).1)
-  have hbin : Tendsto (fun n ↦ (bisect f C a b n).2) atTop
-      (𝓝[Icc a b] (⨆ n, (bisect f C a b n).1)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (hr_eq ▸ hb_lim)
-      (Eventually.of_forall fun n ↦ (hinv n).2.1)
-  have hfa_lim : Tendsto (fun n ↦ f ((bisect f C a b n).1)) atTop
-      (𝓝 (f (⨆ n, (bisect f C a b n).1))) :=
-    Filter.Tendsto.comp hcw.tendsto hain
-  have hfb_lim : Tendsto (fun n ↦ f ((bisect f C a b n).2)) atTop
-      (𝓝 (f (⨆ n, (bisect f C a b n).1))) :=
-    Filter.Tendsto.comp hcw.tendsto hbin
-  have hC1 : C ≤ f (⨆ n, (bisect f C a b n).1) :=
-    le_of_tendsto_of_tendsto' tendsto_const_nhds hfb_lim fun n ↦ (hinv n).2.2.2.1
-  have hC2 : f (⨆ n, (bisect f C a b n).1) ≤ C :=
-    le_of_tendsto_of_tendsto' hfa_lim tendsto_const_nhds fun n ↦ le_of_lt (hinv n).2.2.1
-  have hrate : ∀ n, |bisectMid f C a b n - (⨆ n, (bisect f C a b n).1)| ≤
-      (b - a) / 2 ^ (n + 1) := by
+  obtain ⟨r, hr, hfr, hL, hR, hLR⟩ := exists_root_of_nested_straddle hcont
+    (fun n ↦ (hinv n).1) (fun n ↦ (hinv n).2.1) (fun n ↦ (hinv n).2.2.1)
+    (fun n ↦ (hinv n).2.2.2.1) (monotone_bisect_fst_of_straddle f C a b hab hstr)
+    (antitone_bisect_snd_of_straddle f C a b hab hstr) hwid
+  have hrate : ∀ n, |bisectMid f C a b n - r| ≤ (b - a) / 2 ^ (n + 1) := by
     intro n
     rw [bisectMid, abs_sub_le_iff, pow_succ, ← div_div, ← bisect_snd_sub_fst f C a b n]
-    constructor <;> linarith [le_ciSup hbd_a n, hr_eq ▸ ciInf_le hbd_b n]
-  refine ⟨⨆ n, (bisect f C a b n).1, hr_ab, le_antisymm hC2 hC1, ha_lim, hr_eq ▸ hb_lim,
+    constructor <;> linarith [(hLR n).1, (hLR n).2]
+  exact ⟨r, hr, hfr, hL, hR,
     tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero (fun _ ↦ dist_nonneg) hrate <|
       tendsto_const_nhds.div_atTop <| (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).comp
         (tendsto_add_atTop_nat 1),

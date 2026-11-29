@@ -81,14 +81,6 @@ area = "valuation/smile"
 family = "volatility"
 
 [[node]]
-label = "thm:implied-vol-newton"
-title = "Safeguarded Newton iteration for the implied volatility"
-statement = "On a volatility bracket whose Black–Scholes prices straddle the market price, a Newton step from the midpoint, replaced by the midpoint when it leaves the open bracket and followed by one bisection step, keeps every iterate inside its bracket and inside the starting bracket, at least halves the bracket at every step, and converges to the unique positive implied volatility."
-uses = ["thm:implied-vol-existence"]
-area = "valuation/smile"
-family = "diffusions"
-
-[[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
 statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."

@@ -21,7 +21,7 @@ bisection method (`Probability/Analysis/Bisection.lean`) needs to converge to it
 
 ## Main results
 
-* `impliedVol_bracket_exists`: for `f` continuous and strictly increasing on
+* `existsUnique_root_Ioo_of_strictMonoOn`: for `f` continuous and strictly increasing on
   `[σ_lo, σ_hi]`, a target strictly between `f σ_lo` and `f σ_hi` is attained
   at a unique `σ ∈ (σ_lo, σ_hi)`.
 * `impliedVol_bisection_converges`: bisection on the BS call price converges to
@@ -50,7 +50,7 @@ open Filter Topology
 between `f σ_lo` and `f σ_hi` is attained at a unique `σ ∈ (σ_lo, σ_hi)`. The
 intermediate value theorem gives a root strictly inside the bracket; strict
 monotonicity makes it unique. -/
-lemma impliedVol_bracket_exists
+lemma existsUnique_root_Ioo_of_strictMonoOn
     {f : ℝ → ℝ} {σ_lo σ_hi C_obs : ℝ}
     (h_lo_lt_hi : σ_lo < σ_hi)
     (h_cont : ContinuousOn f (Set.Icc σ_lo σ_hi))
@@ -76,7 +76,7 @@ theorem impliedVol_bisection_converges {K r T S σ_lo σ_hi C_obs : ℝ}
       Tendsto (bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) := by
   have hpos : Set.Icc σ_lo σ_hi ⊆ Set.Ioi 0 := fun v hv ↦ h_lo.trans_le hv.1
   have hmono := (bsV_strictMonoOn_sigma (r := r) hK hT hS).mono hpos
-  obtain ⟨σ, ⟨hσ, rfl⟩, -⟩ := impliedVol_bracket_exists h_lo_hi
+  obtain ⟨σ, ⟨hσ, rfl⟩, -⟩ := existsUnique_root_Ioo_of_strictMonoOn h_lo_hi
     ((bsV_continuousOn_sigma hK hT hS).mono hpos) hmono h_brkt
   have hσ' := Set.Ioo_subset_Icc_self hσ
   have hC (x : ℝ) (hx : x ∈ Set.Icc σ_lo σ_hi) := hmono.lt_iff_lt hx hσ'
