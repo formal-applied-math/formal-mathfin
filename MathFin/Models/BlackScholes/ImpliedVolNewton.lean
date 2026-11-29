@@ -9,46 +9,51 @@ public import MathFin.Models.BlackScholes.ImpliedVolExistence
 public import MathFin.Probability.Analysis.SafeguardedBisection
 
 /-!
-# Safeguarded Newton iteration for the implied volatility
+# Bracketed iteration with a Newton proposal for the implied volatility
 
-`NewtonConvergence.lean` proves that Newton's method converges quadratically from a starting
-point inside a basin around the root, and nothing about a start outside it. For the implied
-volatility the other tool is a bracket: `0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi`.
-This file runs Newton's method inside such a bracket with the safeguard of
-`Probability/Analysis/SafeguardedBisection.lean`: the Newton step of `bsV − C` from the bracket
-midpoint, replaced by the midpoint when it leaves the open bracket (`newtonProposal`), then
-one bisection step.
+`NewtonConvergence.lean` is local: it assumes a start inside a basin around the root. For the
+implied volatility the other tool is a bracket: `0 < σ_lo < σ_hi` with
+`bsV σ_lo < C ≤ bsV σ_hi`. Every iteration that splits the bracket at a proposed point and keeps
+the half that still straddles `C` (`splitStep`), with a proposal outside the open bracket replaced
+by the midpoint and one bisection step per iteration (`safeguardedStep`), keeps the enclosure.
+`bsV_safeguarded_tendsto_root` states this for the Black–Scholes price and an arbitrary proposal
+`g : ℝ × ℝ → ℝ`: every bracket contains the unique positive root `σ`, every step at least halves
+the bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the estimate `safeguardedMid`
+is within half the current width of `σ` (an a posteriori bound), and the iterates converge to `σ`.
 
-The guarantees do not depend on the proposal. For any derivative function `f'` at all, even a
-wrong one, every iterate stays in its bracket and in `[σ_lo, σ_hi]`, every step at least halves
-the bracket, so the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, and the brackets,
-iterates and midpoints converge to the unique positive implied volatility
-(`impliedVol_safeguardedNewton_converges`), which on the no-arbitrage range is `impliedVol`
-(`impliedVol_safeguardedNewton_tendsto_impliedVol`). What is not stated is the speed of
-Newton's method itself: the local quadratic rate of `NewtonConvergence.lean` is not carried
-over to the safeguarded iteration, and no claim is made that the iteration beats bisection by
-more than its extra splitting step.
+The Newton case takes as proposal the Newton step of `bsV − C` from the bracket midpoint, with the
+derivative the Black–Scholes vega (`hasDerivAt_bsV_sub_bsVega`, from `hasDerivAt_bsV_sigma`). It
+is a corollary: `impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
+Nothing is stated about the speed of Newton's method itself: the local quadratic rate of
+`NewtonConvergence.lean` is not carried over, and the guarantee is that of bisection.
+
+The guaranteed rate is one halving per step. A step uses up to three evaluations of `f` (the
+midpoint for the Newton step, the proposal, the new midpoint), so per evaluation the guarantee is
+weaker than bisection's.
 
 ## Main definitions
 
 * `newtonProposal`: the Newton step of `f − C` from the midpoint of a bracket.
+* `bsVega`: the Black–Scholes vega `S · ϕ(d₁) · √T` as a function of the volatility.
 * `impliedVolNewtonBracket`, `impliedVolNewtonPoint`: the `n`-th bracket and iterate of the
-  safeguarded Newton iteration on the Black–Scholes price.
+  safeguarded iteration with the vega Newton proposal on the Black–Scholes price. The generic
+  statement also uses `safeguardedMid`, the midpoint estimate.
 
 ## Main results
 
-* `safeguarded_newtonProposal_of_mem`: a Newton step strictly inside the bracket is the iterate.
-* `impliedVol_safeguardedNewton_converges`: enclosure, halving and convergence to the unique
-  positive implied volatility.
-* `impliedVol_safeguardedNewton_tendsto_impliedVol`: on the no-arbitrage range the limit is
-  `impliedVol`.
+* `bsV_safeguarded_tendsto_root`: for any proposal, enclosure of the unique positive implied
+  volatility, per-step halving, a posteriori and a priori bounds, convergence.
+* `hasDerivAt_bsV_sub_bsVega`: `bsVega` is the derivative of `bsV − C`, so `newtonProposal` is the
+  Newton step.
+* `impliedVol_safeguardedNewton_converges`: the Newton case, with limit `impliedVol`, on the
+  bracket alone (no hypothesis on `C` beyond the bracket).
 
 ## References
 
 * [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes],
-  §9.4 (`rtsafe`): the safeguard idea follows `rtsafe`; the implemented scheme differs (its
-  Newton step is always taken from the bracket midpoint), so the local quadratic rate is not
-  available for it
+  3rd ed. (Cambridge University Press, 2007), §9.4 (`rtsafe`): the safeguard idea follows
+  `rtsafe`; the implemented scheme differs (its Newton step is always taken from the bracket
+  midpoint), so the local quadratic rate is not available for it
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
 
 ## Tags
@@ -60,81 +65,108 @@ implied volatility, Newton method, safeguarded Newton, bisection, bracketing, MS
 
 namespace MathFin
 
-open Filter Set Topology
+open Filter Set Topology ProbabilityTheory
 
 /-- The **Newton proposal** of a bracket for `f x = C`: the Newton step of `f − C` with
 derivative `f'`, taken from the midpoint of the bracket. -/
 noncomputable def newtonProposal (f f' : ℝ → ℝ) (C : ℝ) (I : ℝ × ℝ) : ℝ :=
   newtonStep (fun x ↦ f x - C) f' ((I.1 + I.2) / 2)
 
-/-- The `n`-th bracket of the safeguarded Newton iteration for `bsV K r σ S T = C` on
-`[a, b]`. -/
-noncomputable def impliedVolNewtonBracket (K r S T C : ℝ) (f' : ℝ → ℝ) (a b : ℝ) (n : ℕ) :
-    ℝ × ℝ :=
-  safeguardedBracket (fun v ↦ bsV K r v S T) C (newtonProposal (fun v ↦ bsV K r v S T) f' C)
-    a b n
+/-- The Black–Scholes **vega** as a function of the volatility: `S · ϕ(d₁) · √T`. -/
+noncomputable def bsVega (K r S T v : ℝ) : ℝ :=
+  S * gaussianPDFReal 0 1 (bsd1 S K r v T) * Real.sqrt T
 
-/-- The `n`-th iterate of the safeguarded Newton iteration for `bsV K r σ S T = C` on
-`[a, b]`: the Newton step from the midpoint of the `n`-th bracket when it lies strictly inside,
-the midpoint otherwise. -/
-noncomputable def impliedVolNewtonPoint (K r S T C : ℝ) (f' : ℝ → ℝ) (a b : ℝ) (n : ℕ) : ℝ :=
-  safeguardedPoint (fun v ↦ bsV K r v S T) C (newtonProposal (fun v ↦ bsV K r v S T) f' C)
-    a b n
+/-- The Black–Scholes price minus the level `C` has derivative `bsVega` in the volatility, so
+the Newton step of `bsV − C` uses the actual derivative. -/
+lemma hasDerivAt_bsV_sub_bsVega {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
+    (hσ : 0 < σ) (C : ℝ) :
+    HasDerivAt (fun v ↦ bsV K r v S T - C) (bsVega K r S T σ) σ :=
+  (hasDerivAt_bsV_sigma hK hS hσ hT).sub_const C
 
-/-- A Newton step that lands strictly inside the bracket is the iterate. -/
-lemma safeguarded_newtonProposal_of_mem {f f' : ℝ → ℝ} {C : ℝ} {I : ℝ × ℝ}
-    (h : I.1 < newtonProposal f f' C I ∧ newtonProposal f f' C I < I.2) :
-    safeguarded I (newtonProposal f f' C I) =
-      newtonStep (fun x ↦ f x - C) f' ((I.1 + I.2) / 2) :=
-  safeguarded_of_mem h
+/-- The `n`-th bracket of the safeguarded iteration with the vega Newton proposal for
+`bsV K r σ S T = C` on `[a, b]`. -/
+noncomputable def impliedVolNewtonBracket (K r S T C a b : ℝ) (n : ℕ) : ℝ × ℝ :=
+  safeguardedBracket (fun v ↦ bsV K r v S T) C
+    (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C) a b n
 
-/-- **The safeguarded Newton iteration converges to the implied volatility.** For `K, S, T > 0`,
-a bracket `0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi` and any derivative function `f'`: there
-is a positive volatility `σ ∈ [σ_lo, σ_hi]` pricing to `C`, the only positive one; every bracket
-of the iteration lies in `[σ_lo, σ_hi]`, every iterate lies in its bracket, every step at least
-halves the bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, and the iterates
-converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. -/
-theorem impliedVol_safeguardedNewton_converges {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)
-    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
-    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (f' : ℝ → ℝ) :
+/-- The `n`-th iterate of the safeguarded iteration with the vega Newton proposal for
+`bsV K r σ S T = C` on `[a, b]`: the Newton step from the midpoint of the `n`-th bracket when it
+lies strictly inside, the midpoint otherwise. -/
+noncomputable def impliedVolNewtonPoint (K r S T C a b : ℝ) (n : ℕ) : ℝ :=
+  safeguardedPoint (fun v ↦ bsV K r v S T) C
+    (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C) a b n
+
+/-- **The bracketed iteration converges to the implied volatility, for any proposal.** For
+`K, S, T > 0`, a bracket `0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi` and any proposal
+`g : ℝ × ℝ → ℝ`, there is a positive volatility `σ ∈ [σ_lo, σ_hi]` pricing to `C`, the only
+positive one. Every bracket of the safeguarded iteration lies in `[σ_lo, σ_hi]` and contains `σ`,
+every iterate lies in its bracket, every step at least halves the bracket, the width after `n`
+steps is at most `(σ_hi − σ_lo)/2ⁿ`, the estimate `safeguardedMid` is within half the current
+width of `σ`, and the iterates converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. -/
+theorem bsV_safeguarded_tendsto_root {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) (hT : 0 < T)
+    (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
+    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (g : ℝ × ℝ → ℝ) :
     ∃ σ ∈ Icc σ_lo σ_hi, bsV K r σ S T = C ∧ (∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) ∧
-      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧
-        (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧
-        impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n ∈
-          Icc (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1
-            (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2) ∧
-      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).2 -
-          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi (n + 1)).1 ≤
-        ((impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -
-          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1) / 2) ∧
-      (∀ n, (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).2 -
-          (impliedVolNewtonBracket K r S T C f' σ_lo σ_hi n).1 ≤ (σ_hi - σ_lo) / 2 ^ n) ∧
-      Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 σ) ∧
-      ∀ n, |impliedVolNewtonPoint K r S T C f' σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n := by
+      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧
+        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧
+        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤ σ ∧
+        σ ≤ (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∧
+        safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n ∈
+          Icc (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1
+            (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2) ∧
+      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).2 -
+          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).1 ≤
+        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
+      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤
+        (σ_hi - σ_lo) / 2 ^ n) ∧
+      (∀ n, |safeguardedMid (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤
+        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -
+          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧
+      Tendsto (safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi) atTop (𝓝 σ) ∧
+      ∀ n, |safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤
+        (σ_hi - σ_lo) / 2 ^ n := by
   have hpos : Icc σ_lo σ_hi ⊆ Ioi 0 := fun v hv ↦ h_lo.trans_le hv.1
   have hab := h_lo_hi.le
-  obtain ⟨σ, hσ, hfσ, -, -, hpt, -, hrate, -⟩ := safeguarded_tendsto_root
-    (g := newtonProposal (fun v ↦ bsV K r v S T) f' C) hab h_brkt.1 h_brkt.2
-    ((bsV_continuousOn_sigma hK hT hS).mono hpos)
+  obtain ⟨σ, hσ, hfσ, -, -, hpt, -, hLR, hrate, -⟩ := safeguarded_tendsto_root
+    (g := g) hab h_brkt.1 h_brkt.2 ((bsV_continuousOn_sigma hK hT hS).mono hpos)
   have hσpos : 0 < σ := h_lo.trans_le hσ.1
   refine ⟨σ, hσ, hfσ,
     fun σ' hσ' h ↦ implied_volatility_unique hK hT hS hσ' hσpos (h.trans hfσ.symm),
     fun n ↦ ⟨(safeguardedBracket_mem hab h_brkt n).1, (safeguardedBracket_mem hab h_brkt n).2,
-      safeguardedPoint_mem hab h_brkt n⟩,
+      (hLR n).1, (hLR n).2, safeguardedPoint_mem hab h_brkt n⟩,
     safeguardedBracket_succ_snd_sub_fst_le hab h_brkt,
-    safeguardedBracket_snd_sub_fst_le hab h_brkt, hpt, hrate⟩
+    safeguardedBracket_snd_sub_fst_le hab h_brkt,
+    fun n ↦ abs_safeguardedMid_sub_le (hLR n), hpt, hrate⟩
 
-/-- **On the no-arbitrage range the limit is `impliedVol`.** If moreover `C` lies in the
-no-arbitrage range `((S − K·e^{−rT})⁺, S)`, the iterates of the safeguarded Newton iteration
-converge to `impliedVol K r S T C`. -/
-theorem impliedVol_safeguardedNewton_tendsto_impliedVol {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)
+/-- A positive volatility that prices to `C` and is the only positive one is `impliedVol`. -/
+lemma impliedVol_eq_of_existsUnique {K r T S C σ : ℝ} (hσ : 0 < σ) (h : bsV K r σ S T = C)
+    (huniq : ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) : impliedVol K r S T C = σ := by
+  have h' : ∃ σ, 0 < σ ∧ bsV K r σ S T = C ∧ ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ :=
+    ⟨σ, hσ, h, huniq⟩
+  unfold impliedVol
+  split_ifs
+  exact huniq _ h'.choose_spec.1 h'.choose_spec.2.1
+
+/-- **The Newton case: convergence to `impliedVol`.** For `K, S, T > 0` and a bracket
+`0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi`, the safeguarded iteration with the vega Newton
+proposal has every bracket in `[σ_lo, σ_hi]` containing `impliedVol K r S T C`, width at most
+`(σ_hi − σ_lo)/2ⁿ` after `n` steps, and iterates converging to `impliedVol`, within
+`(σ_hi − σ_lo)/2ⁿ` after `n` steps. -/
+theorem impliedVol_safeguardedNewton_converges {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)
     (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
-    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T)
-    (hC : C ∈ Ioo (max (S - K * Real.exp (-(r * T))) 0) S) (f' : ℝ → ℝ) :
-    Tendsto (impliedVolNewtonPoint K r S T C f' σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) := by
-  obtain ⟨σ, -, -, huniq, -, -, -, ht, -⟩ :=
-    impliedVol_safeguardedNewton_converges hK hT hS h_lo h_lo_hi h_brkt f'
-  obtain ⟨hpos, heq, -⟩ := impliedVol_defining_eq hK hT hS hC
-  rwa [huniq _ hpos heq]
+    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) :
+    (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).1 ≤ impliedVol K r S T C ∧
+        impliedVol K r S T C ≤ (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2) ∧
+      (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2 -
+          (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).1 ≤ (σ_hi - σ_lo) / 2 ^ n) ∧
+      Tendsto (impliedVolNewtonPoint K r S T C σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) ∧
+      ∀ n, |impliedVolNewtonPoint K r S T C σ_lo σ_hi n - impliedVol K r S T C| ≤
+        (σ_hi - σ_lo) / 2 ^ n := by
+  obtain ⟨σ, hσ, hfσ, huniq, hmem, -, hwid, -, ht, hrate⟩ := bsV_safeguarded_tendsto_root hK hT hS
+    h_lo h_lo_hi h_brkt (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C)
+  rw [impliedVol_eq_of_existsUnique (h_lo.trans_le hσ.1) hfσ huniq]
+  exact ⟨fun n ↦ ⟨(hmem n).2.2.1, (hmem n).2.2.2.1⟩, hwid, ht, hrate⟩
 
 end MathFin

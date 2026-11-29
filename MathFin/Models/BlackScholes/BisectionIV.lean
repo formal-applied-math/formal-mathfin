@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.ImpliedVolatility
 public import MathFin.Probability.Analysis.Bisection
+public import MathFin.Probability.Analysis.BisectionStraddle
 
 /-!
 # Implied volatility by bisection
@@ -21,9 +22,6 @@ bisection method (`Probability/Analysis/Bisection.lean`) needs to converge to it
 
 ## Main results
 
-* `existsUnique_root_Ioo_of_strictMonoOn`: for `f` continuous and strictly increasing on
-  `[σ_lo, σ_hi]`, a target strictly between `f σ_lo` and `f σ_hi` is attained
-  at a unique `σ ∈ (σ_lo, σ_hi)`.
 * `impliedVol_bisection_converges`: bisection on the BS call price converges to
   the implied volatility, within `(σ_hi − σ_lo) / 2ⁿ⁺¹` after `n` steps.
 
@@ -44,22 +42,6 @@ MSC 91G20, JEL G13
 namespace MathFin
 
 open Filter Topology
-
-/-- **Bracket existence and uniqueness** (the existence half of bisection): for
-`f` continuous and strictly increasing on `[σ_lo, σ_hi]`, any target strictly
-between `f σ_lo` and `f σ_hi` is attained at a unique `σ ∈ (σ_lo, σ_hi)`. The
-intermediate value theorem gives a root strictly inside the bracket; strict
-monotonicity makes it unique. -/
-lemma existsUnique_root_Ioo_of_strictMonoOn
-    {f : ℝ → ℝ} {σ_lo σ_hi C_obs : ℝ}
-    (h_lo_lt_hi : σ_lo < σ_hi)
-    (h_cont : ContinuousOn f (Set.Icc σ_lo σ_hi))
-    (h_mono : StrictMonoOn f (Set.Icc σ_lo σ_hi))
-    (h_brkt : f σ_lo < C_obs ∧ C_obs < f σ_hi) :
-    ∃! σ : ℝ, σ ∈ Set.Ioo σ_lo σ_hi ∧ f σ = C_obs := by
-  obtain ⟨σ, hσ, rfl⟩ := intermediate_value_Ioo h_lo_lt_hi.le h_cont h_brkt
-  exact ⟨σ, ⟨hσ, rfl⟩, fun σ' ⟨hσ', h⟩ ↦
-    h_mono.injOn (Set.Ioo_subset_Icc_self hσ') (Set.Ioo_subset_Icc_self hσ) h⟩
 
 /-- **Bisection converges to the implied volatility.** For `K, S, T > 0`, any
 rate `r`, and a bracket `0 < σ_lo < σ_hi` whose Black–Scholes call prices

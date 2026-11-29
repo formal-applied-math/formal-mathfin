@@ -987,22 +987,23 @@ attribute [blueprint "thm:implied-vol-existence"
   $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
   result, a separate theorem not part of the tagged statement: at an interior threshold of
   the price against $C$ the bisection estimates converge to that threshold, which prices the
-  option (`bsV_bisect_threshold_root`). The safeguarded Newton iteration is the separate node
-  `thm:implied-vol-newton`. -/)]
+  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
+  separate node `thm:implied-vol-newton`. -/)]
   MathFin.exists_impliedVol_of_lt
 
 attribute [blueprint "thm:implied-vol-newton"
-  (title := "Safeguarded Newton iteration for the implied volatility")
+  (title := "Bracketed iteration with a Newton proposal: enclosure and bisection rate")
   (uses := ["thm:implied-vol-existence"])
   (statement := /-- For $S, K, T > 0$ and a volatility bracket $0 < \sigma_{lo} < \sigma_{hi}$ with
-  $V(\sigma_{lo}) < C \le V(\sigma_{hi})$, the iteration that takes the Newton step of $V - C$ from
-  the midpoint of the bracket, replaces it by the midpoint when it leaves the open bracket, and then
-  takes one bisection step keeps every bracket and every iterate inside $[\sigma_{lo},
-  \sigma_{hi}]$, at least halves the bracket at every step, and has iterates converging to the
-  unique positive volatility pricing to $C$, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$
-  steps; on the no-arbitrage range that volatility is `impliedVol`. The guarantees are those of
-  bisection and hold for any derivative function in place of the vega; the local quadratic rate of
-  Newton's method is not derived for the safeguarded iteration. -/)]
+  $V(\sigma_{lo}) < C \le V(\sigma_{hi})$, an iteration that splits the bracket at a proposed
+  point, replaces a proposal outside the open bracket by the midpoint and then takes one bisection
+  step keeps every bracket inside $[\sigma_{lo}, \sigma_{hi}]$ and around the unique positive
+  volatility pricing to $C$, at least halves the bracket at every step, and has iterates
+  converging to that volatility, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$ steps. This
+  holds for any proposal (`bsV_safeguarded_tendsto_root`); the tagged statement is the case where
+  the proposal is the Newton step of $V - C$ from the bracket midpoint with the vega as
+  derivative, and the limit is `impliedVol`. The guarantee is that of bisection: the local
+  quadratic rate of Newton's method is not derived for the iteration. -/)]
   MathFin.impliedVol_safeguardedNewton_converges
 
 attribute [blueprint "thm:bs-pde"

@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Probability.Analysis.Bisection
+public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
@@ -31,8 +32,16 @@ setting `Bisection.lean` analyses) with `lo < σ ≤ hi`, the initial bracket
 straddles, so the general theorem applies: the limit is the threshold and
 `f σ = C`.
 
+## Main definitions
+
+* `splitStep`: split a bracket at a chosen point, keeping the half that still straddles; the
+  midpoint gives `bisectStep` (`bisectStep_eq_splitStep`).
+
 ## Main results
 
+* `mapsTo_splitStep_straddle`: splitting at any point preserves the straddle.
+* `existsUnique_root_Ioo_of_strictMonoOn`: for `f` continuous and strictly increasing on `[a, b]`,
+  a level strictly between `f a` and `f b` is attained at a unique point of `(a, b)`.
 * `mapsTo_bisectStep_straddle`: a step preserves the straddle
   `{I | f I.1 < C ∧ C ≤ f I.2}`.
 * `monotone_bisect_fst_of_straddle`, `antitone_bisect_snd_of_straddle`: under a
@@ -48,6 +57,8 @@ straddles, so the general theorem applies: the limit is the threshold and
 ## References
 
 * [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
+* [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes],
+  3rd ed. (Cambridge University Press, 2007), §9.1
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
 
 ## Tags
@@ -62,26 +73,58 @@ namespace MathFin
 
 open Filter Set Topology
 
+/-- Split the bracket `I = (a, b)` at the point `t`: keep `(t, b)` if `f t < C` and `(a, t)`
+otherwise. The midpoint gives `bisectStep`. -/
+noncomputable def splitStep (f : ℝ → ℝ) (C t : ℝ) (I : ℝ × ℝ) : ℝ × ℝ :=
+  if f t < C then (t, I.2) else (I.1, t)
+
+/-- Bisection is splitting at the midpoint. -/
+lemma bisectStep_eq_splitStep (f : ℝ → ℝ) (C : ℝ) (I : ℝ × ℝ) :
+    bisectStep f C I = splitStep f C ((I.1 + I.2) / 2) I := rfl
+
+/-- Splitting keeps a straddling bracket straddling, at any point and for any `f`. -/
+theorem mapsTo_splitStep_straddle (f : ℝ → ℝ) (C t : ℝ) :
+    MapsTo (splitStep f C t) {I | f I.1 < C ∧ C ≤ f I.2} {I | f I.1 < C ∧ C ≤ f I.2} := by
+  intro I hI
+  simp only [splitStep]
+  split_ifs with h
+  · exact ⟨h, hI.2⟩
+  · exact ⟨hI.1, not_lt.1 h⟩
+
+/-- Splitting an ordered bracket at a point of it gives an ordered sub-bracket. -/
+lemma splitStep_mem_Icc (f : ℝ → ℝ) (C : ℝ) {I : ℝ × ℝ} {t : ℝ} (ht : t ∈ Icc I.1 I.2) :
+    (splitStep f C t I).1 ∈ Icc I.1 I.2 ∧ (splitStep f C t I).2 ∈ Icc I.1 I.2 ∧
+      (splitStep f C t I).1 ≤ (splitStep f C t I).2 := by
+  simp only [splitStep]
+  split_ifs
+  · exact ⟨ht, ⟨ht.1.trans ht.2, le_rfl⟩, ht.2⟩
+  · exact ⟨⟨le_rfl, ht.1.trans ht.2⟩, ht, ht.1⟩
+
 /-- One bisection step keeps a straddling bracket straddling, whatever `f` and `C` are. -/
 theorem mapsTo_bisectStep_straddle (f : ℝ → ℝ) (C : ℝ) :
     MapsTo (bisectStep f C) {I | f I.1 < C ∧ C ≤ f I.2} {I | f I.1 < C ∧ C ≤ f I.2} := by
   intro I hI
-  simp only [bisectStep]
-  split_ifs with h
-  · exact ⟨h, hI.2⟩
-  · exact ⟨hI.1, not_lt.1 h⟩
+  rw [bisectStep_eq_splitStep]
+  exact mapsTo_splitStep_straddle f C _ hI
 
 /-- One bisection step keeps both endpoints of an ordered bracket inside it, and keeps the
 new endpoints ordered. -/
 private lemma bisectStep_mem_Icc_of_le (f : ℝ → ℝ) (C : ℝ) {I : ℝ × ℝ} (hI : I.1 ≤ I.2) :
     (bisectStep f C I).1 ∈ Icc I.1 I.2 ∧ (bisectStep f C I).2 ∈ Icc I.1 I.2 ∧
       (bisectStep f C I).1 ≤ (bisectStep f C I).2 := by
-  have hm : (I.1 + I.2) / 2 ∈ Icc I.1 I.2 ∧ I.1 ≤ (I.1 + I.2) / 2 ∧
-      (I.1 + I.2) / 2 ≤ I.2 := ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-  simp only [bisectStep]
-  split_ifs with h
-  · exact ⟨hm.1, ⟨hI, le_rfl⟩, hm.2.2⟩
-  · exact ⟨⟨le_rfl, hI⟩, hm.1, hm.2.1⟩
+  rw [bisectStep_eq_splitStep]
+  exact splitStep_mem_Icc f C ⟨by linarith, by linarith⟩
+
+/-- **Bracket existence and uniqueness**: for `f` continuous and strictly increasing on `[a, b]`,
+a level `c` strictly between `f a` and `f b` is attained at a unique `x ∈ (a, b)`. The
+intermediate value theorem gives a root strictly inside the bracket; strict monotonicity makes
+it unique. -/
+lemma existsUnique_root_Ioo_of_strictMonoOn {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b)
+    (hcont : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))
+    (hc : f a < c ∧ c < f b) : ∃! x : ℝ, x ∈ Ioo a b ∧ f x = c := by
+  obtain ⟨x, hx, rfl⟩ := intermediate_value_Ioo hab.le hcont hc
+  exact ⟨x, ⟨hx, rfl⟩, fun y ⟨hy, h⟩ ↦
+    hmono.injOn (Ioo_subset_Icc_self hy) (Ioo_subset_Icc_self hx) h⟩
 
 /-- Under a straddled starting bracket `(a, b)` with `a ≤ b`, every endpoint of every
 bracket stays in `[a, b]`, every bracket straddles, and stays ordered. -/
