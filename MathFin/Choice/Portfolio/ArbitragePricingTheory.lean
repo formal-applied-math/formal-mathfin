@@ -49,7 +49,9 @@ loading columns.
   payoff, the factor terms cancel by the zero-exposure condition, and the deflator is the
   positive constant `f 0 / f T`.
 * `exists_premia_of_isPricingMeasure`: the decomposition with general prices, packaged from
-  the two steps.
+  the two steps. The premia come from the
+  duality route, so integrability of the factors under the pricing measure is not assumed;
+  no explicit formula for the premia in terms of the factors is given.
 * `lam0_eq_of_zeroLoadingAsset`: the intercept `lam₀` of any unit-price premia decomposition
   is the payoff of an asset with zero loadings on the set, the risk-free return of the
   market.
