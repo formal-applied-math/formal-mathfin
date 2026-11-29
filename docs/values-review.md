@@ -131,6 +131,30 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-11-29 — corpus 939, modules 906 — reconcile Heston with v2.1.0
+
+Three independent read-only reviewers examined the merged tree against upstream `f8477b53`.
+The two upstream benchmark files retain their released entries alongside the four PR entries.
+
+* **Mathematical quality and first principles.** The release proves a guarded complex Riccati
+  solution and its real-strip specialization. The candidate constructs the state and identifies
+  its terminal law. Agreement on the open real moment strip does not identify the complex
+  logarithm for every characteristic frequency. The PDE entry now describes its own scope.
+* **Elegance.** The linear denominator is controlled by a Gram barrier. The trap proof instead
+  controls a branch of the logarithm. The strict unit-disk bound on the trap ratio is sufficient
+  for the right-half-plane argument. It need not hold for all admissible Heston parameters.
+* **Library coherence and architecture.** Upstream treats a pair of processes with one driver,
+  continuous coefficients and time-dependent tests. The candidate's mixed variation is for two
+  independent drivers on a common filtration. The filtration lift and the extra covariance
+  argument have distinct consumers. A next integration task is to factor shared deterministic
+  derivative and convergence lemmas.
+* **Economy and idiom.** The shared stochastic-integral uniqueness proof is used on both
+  filtrations. The older scalar time-measure and continuous-version helpers are candidates for
+  migration to the canonical time measure and Hausdorff-valued version agreement theorem.
+* **Concept clarity.** The coverage row and module descriptions now distinguish the guarded trap
+  coefficients, the stochastic transform, and the two Itô scopes. The characteristic-function
+  blueprint tag is reserved for the merge as requested by the maintainer.
+
 ## 2026-11-28 — corpus 935, modules 839 — RiO integration
 
 Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,

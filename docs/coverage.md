@@ -39,8 +39,10 @@ allows both endpoint correlations. The volatility of volatility is positive.
 | `sc-stochastic-integral-filtration-lift` | The continuous modification after lifting a natural-filtration kernel represents the same integrator for BrownianMotion's stochastic-integral characterization. |
 
 The characteristic function uses a quotient of a linear flow for D and a time integral
-for C. Choosing a complex logarithm on the characteristic axis, Fourier inversion, and
-the unrestricted two-process Itô formula are separate obligations.
+for C. The library also verifies little-trap coefficients on a guarded complex domain and
+identifies them with the real-strip coefficients at the positive real root. Comparing the trap
+with the stochastic transform over the full characteristic axis remains open. The one-driver
+time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
