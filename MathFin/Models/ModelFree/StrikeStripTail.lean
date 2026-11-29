@@ -12,7 +12,6 @@ public import Mathlib.Analysis.Calculus.LHopital
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Tail bounds of the strike strip
@@ -26,8 +25,9 @@ payoff in market prices, cut at `A`, errs by at most the market's call price at 
 
 Near strike zero the roles reverse. The put companion `K ↦ C K + K − 1` (the put–call parity
 companion of `C` at unit forward) satisfies a first-order limit: `(C K + K − 1)/K` tends to
-`1 + d₀`, where `d₀` is the right derivative of `C` at `0`; `1 + d₀` is exactly the mass of the
-terminal law at strike zero (`IsNormalizedCallPrice.putRatio_tendsto`). With second-order data —
+`1 + d₀`, where `d₀` is the right derivative of `C` at `0`; when `C` prices a terminal law,
+`1 + d₀` is the mass that law holds at strike zero
+(`IsNormalizedCallPrice.putRatio_tendsto`). With second-order data —
 `C` differentiable on the positive strikes with derivative `D`, and `(D t + 1)/t → c` — the ratio
 `(C K + K − 1)/K²` tends to `c / 2` (`IsNormalizedCallPrice.putRatioSq_tendsto`), the `c / 2` of
 White's eq. (16) with `c` the density of the terminal law at zero. A positive atom makes the
@@ -41,8 +41,8 @@ small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` 
 * `Market.IsPricingMeasure.expectedLogStripTail_le`: replicating the expected log payoff of a
   bounded terminal by the Carr–Madan strip cut at `A` errs by at most the market's call price at
   `A` over `A`.
-* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`, the atom of the terminal
-  law at zero.
+* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
+  terminal law, the limit is the mass that law holds at strike zero.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c / 2`, half the density of the
   terminal law at zero, from `(D t + 1)/t → c`.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: a positive atom makes the small-strike
@@ -68,8 +68,8 @@ open MathFin.Contracts
 
 namespace MathFin
 
-/-- **The tail bound behind the strip bound**: an antitone nonnegative function's mass divided by
-`K²` beyond `A` is at most `f A / A`, the integral of `1/K²`. -/
+/-- **The tail bound behind the strip bound**: for an antitone function, the integral of
+`f K / K²` over `(A, ∞)` is at most `f A / A`, the integral of `1/K²`. -/
 theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
     (hant : AntitoneOn f (Set.Ioi 0))
     (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
@@ -172,8 +172,8 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
     exact integral_nonneg fun x ↦ le_max_right _ _
   have hant : AntitoneOn (fun K : ℝ ↦ M.price Q (europeanCall K T)) (Set.Ioi 0) := by
     intro x hx y hy hxy
-    show M.price Q (europeanCall y T) ≤ M.price Q (europeanCall x T)
-    rw [hrep x, hrep y]
+    simp only
+    rw [hrep y, hrep x]
     exact integral_mono ((hY.sub (integrable_const y)).pos_part)
       ((hY.sub (integrable_const x)).pos_part)
       (fun ω ↦ max_le_max (sub_le_sub_left hxy (M.asset () T ω)) le_rfl)
@@ -280,7 +280,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
         + (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)))
       = -∫ K in A..U, (K ^ 2)⁻¹ * M.price Q (europeanCall K T) := by
     rw [hcM, hsplit]
-    ring
+    ring_nf
     rw [intervalIntegral.integral_neg]
   rw [hdiff]
   have hnnI : 0 ≤ ∫ K in A..U, (K ^ 2)⁻¹ * M.price Q (europeanCall K T) := by
@@ -292,7 +292,6 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
       (K ^ 2)⁻¹ * M.price Q (europeanCall K T) = M.price Q (europeanCall K T) / K ^ 2 :=
     Eventually.of_forall fun K hK => by
       have hK0 : (0 : ℝ) < K := hA0.trans hK.1
-      show (K ^ 2)⁻¹ * M.price Q (europeanCall K T) = M.price Q (europeanCall K T) / K ^ 2
       rw [div_eq_mul_inv, mul_comm]
   have hmono : 0 ≤ᵐ[volume.restrict (Set.Ioi A)]
       (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) :=
@@ -306,9 +305,9 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
 /-- **The put companion's first-order small-strike limit.** For a normalised call price function
 `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` — `K⁻¹` times the
 put–call parity companion of `C` at unit forward, the undiscounted put price divided by the
-strike when `C` is a market's normalised call price function — tends to `1 + d₀`. The limit is
-the mass of the terminal law at strike zero: the right derivative of the call price function at
-zero is `−1` plus that atom. -/
+strike when `C` is a market's normalised call price function — tends to `1 + d₀`. When `C`
+prices a terminal law, the limit is the mass that law holds at strike zero: the right
+derivative of the call price function at zero is `−1` plus that atom. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
@@ -384,7 +383,7 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     (fun x hx => ((hD x (mem_Ioi.2 hx.1)).add (hasDerivAt_id x)).sub_const
       (1 : ℝ))
     (fun x _hx => ((hasDerivAt_id x).pow 2).congr_deriv
-      (by simp only [Nat.cast_ofNat, id_eq, pow_one]; ring))
+      (by simp only [Nat.cast_ofNat, id_eq]; ring))
     (fun x hx => mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (ne_of_gt (mem_Ioi.2 hx.1)))
     hP hg
     hdiv

@@ -37,7 +37,8 @@ module `MathFin/Models/ModelFree/StrikeStripTail.lean`. Five theorems around the
   `C(A)/A` (White eq. 15), by antitonicity of the call in the strike.
 * `Market.IsPricingMeasure.expectedLogStripTail_le`: the truncated log strip in a market errs by
   at most the market's call price at `A` over `A`.
-* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`, the atom at strike zero.
+* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
+  terminal law, the limit is the mass that law holds at strike zero.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2`, half the density at
   zero (White eq. 16), by l'Hôpital.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: a positive atom makes the small-strike
