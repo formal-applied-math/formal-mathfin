@@ -78,10 +78,14 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Gamma swap replication and fair strike (Jacquier-Slaoui 2010; Demeterfi-Derman-Kamal 1999)",
+        "reference": "Gamma swap replication and fair strike (Jacquier-Slaoui 2010, section 2; Carr-Madan 1998 for the option-strip replication of a general payoff; Demeterfi-Derman-Kamal-Zou 1999 only as the variance-swap strip, for contrast)",
         "citations": [
           {
-            "key": "JacquierSlaoui"
+            "key": "JacquierSlaoui",
+            "locator": "section 2"
+          },
+          {
+            "key": "CarrMadan1998"
           },
           {
             "key": "DemeterfiDermanKamalZou1999"

@@ -16,6 +16,8 @@ price level: with notional `N` it pays `N·(T⁻¹∫₀ᵀ σ_t²·(S_t/S₀) d
 §2). Its static replication runs through the payoff
 `φ(x) = x·log(x/κ) − x + κ`, whose convexity is `φ″(K) = 1/K`: where the log payoff's
 Carr–Madan weight is `−1/K²` (the variance swap's strip), the gamma swap's is `1/K`.
+The option-strip replication of a general payoff is Carr–Madan (1998); the log payoff's `−1/K²`
+strip is the variance swap of Demeterfi–Derman–Kamal–Zou (1999), cited here only for contrast.
 
 We prove the replication and the fair strike in the market form of
 `Market.IsPricingMeasure.integral_eq_carrMadan` (compact strike range, unit numéraire).
@@ -64,9 +66,9 @@ assembled.
 ## References
 
 * [Jacquier and Slaoui, *Variance dispersion and correlation swaps*][JacquierSlaoui], §2
-* [Carr and Madan (2001)][CarrMadan2001]
-* [Demeterfi et al., *More than you ever wanted to know about volatility
-  swaps*][DemeterfiDermanKamalZou1999]
+* [Carr and Madan, *Towards a theory of volatility trading*, in *Volatility* (1998)][CarrMadan1998]
+* [Demeterfi, Derman, Kamal and Zou, *More than you ever wanted to know about volatility
+  swaps* (1999)][DemeterfiDermanKamalZou1999], the variance-swap strip, for contrast
 
 ## Tags
 
