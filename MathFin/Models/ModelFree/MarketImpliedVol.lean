@@ -34,8 +34,8 @@ rate of the call fixes the growth of the implied volatility (`Market.limsup_impl
 terms of the law of the asset, `Market.limsup_impliedVol_eq_piterbargValue` in
 `PiterbargConjecture.lean`).
 
-Every law on the nonnegative reals with a finite mean and unbounded support is the law of the
-asset at `T` in such a market, under a measure that prices it up to every horizon
+Every law on the nonnegative reals with a finite mean and unbounded support is, for every `T > 0`
+and every rate, the law of the asset at `T` in a stock-price model
 (`Market.exists_isStockPriceModel_map_asset_eq`, `Pricing/RevealedMarket.lean`). So a statement
 about the implied volatility of a terminal law is a statement about a market.
 

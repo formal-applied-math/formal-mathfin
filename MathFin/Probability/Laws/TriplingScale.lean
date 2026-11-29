@@ -71,8 +71,9 @@ the tail index is `1 + c`. The general statements are in `SpreadAtoms.lean`.
   for every `0 ≤ p < 3`, and its call prices are frequently at least a positive multiple of
   `exp (−p · scale K)` for every `p > 3`.
 * `TriplingScale.width_two`, `TriplingScale.width_of_nonpos`,
-  `TriplingScale.scale_succ_add_width_le`, `TriplingScale.eventually_scale_succ_add_width_le`:
-  the width at `c = 2` is `rampWidth`, and at `c ≤ 0` it is `1/2`; over the interval after an
+  `TriplingScale.spreadLaw_of_nonpos`, `TriplingScale.scale_succ_add_width_le`,
+  `TriplingScale.eventually_scale_succ_add_width_le`: the width at `c = 2` is `rampWidth`, and at
+  `c ≤ 0` it is `1/2`, so the laws with `c ≤ 0` are `spreadLaw 0`; over the interval after an
   atom the scale gains at most `e⁻¹ / c` when `c > 0`, and for every `c` a vanishing fraction of
   its height.
 * `TriplingScale.spreadLaw_absolutelyContinuous`, `TriplingScale.integrable_exp_spreadLaw_iff`,
@@ -479,12 +480,19 @@ lemma eventually_scale_succ_add_width_le (c ε : ℝ) (hε : 0 < ε) :
 spread uniformly over the interval `(n + 1, n + 1 + width c n]` to its right, of width
 `min (1/2) (exp (−c · scale (n + 1)))`. At `c = 2` the interval is as short as the stretch that
 holds the ramp ending at the atom (`width_two`); for `c ≤ 0` it is the half cell
-`(n + 1, n + 3/2]` (`width_of_nonpos`), so the laws with `c ≤ 0` are one law. -/
+`(n + 1, n + 3/2]` (`width_of_nonpos`), so the laws with `c ≤ 0` are one law
+(`spreadLaw_of_nonpos`). -/
 noncomputable def spreadLaw (c : ℝ) : Measure ℝ :=
   expSpreadLaw scale (fun n ↦ (n : ℝ) + 1) (width c)
 
 instance (c : ℝ) : IsProbabilityMeasure (spreadLaw c) :=
   isProbabilityMeasure_expSpreadLaw succ_le_scale_succ (width_pos c)
+
+/-- For `c ≤ 0` the law is `spreadLaw 0`: the widths are `1/2` for every `c ≤ 0`
+(`width_of_nonpos`). -/
+lemma spreadLaw_of_nonpos {c : ℝ} (hc : c ≤ 0) : spreadLaw c = spreadLaw 0 :=
+  congrArg (expSpreadLaw scale fun n : ℕ ↦ (n : ℝ) + 1) <| funext fun n ↦
+    (width_of_nonpos hc n).trans (width_of_nonpos le_rfl n).symm
 
 /-- The spread laws have a density with respect to Lebesgue measure. -/
 theorem spreadLaw_absolutelyContinuous (c : ℝ) : spreadLaw c ≪ volume :=
@@ -527,8 +535,8 @@ theorem expMomentIndex_spreadLaw (c : ℝ) : expMomentIndex (spreadLaw c) scale 
 /-- **The tail exponential-moment index of `spreadLaw c` is `min (3, 1 + c)`**, for `c ≥ 0`:
 the tail index `3` of the atoms, capped by `1 + c`, where `c` is the exponential rate at which
 the widths decay (`tailExpMomentIndex_expSpreadLaw_eq_min`). It runs from `1` at the half cells
-(`c = 0`) to `3` from `c = 2` on. For `c < 0` the law is that of `c = 0`, and its tail index is
-`1`, not `1 + c`. -/
+(`c = 0`) to `3` from `c = 2` on. For `c < 0` the law is `spreadLaw 0` (`spreadLaw_of_nonpos`),
+whose tail index is `1` (`tailExpMomentIndex_spreadLaw_zero`), not `1 + c`. -/
 theorem tailExpMomentIndex_spreadLaw {c : ℝ} (hc : 0 ≤ c) :
     tailExpMomentIndex (spreadLaw c) scale = min 3 (ENNReal.ofReal (1 + c)) := by
   rw [← tailExpMomentIndex_law]

@@ -36,19 +36,24 @@ Throughout, the scale `w` is nondecreasing on `(0, ∞)`, the atoms are positive
   `exp (−(c + ε) · w (x n))` for infinitely many `n`, the tail index is at most `1 + c`
   (`tailExpMomentIndex_expSpreadLaw_le_ofReal`). The call struck at `x n` is worth at least a
   quarter of the width times the mass of the atom (`mul_le_lintegral_call_expSpreadLaw`), and
-  `w (x n)` tends to infinity, so every tail integral above `1 + c` is infinite
-  (`lintegral_tail_expSpreadLaw_eq_top`).
+  `w (x n)` tends to infinity, so every tail integral at an exponent `q ≥ 0` above `1 + c` is
+  infinite (`lintegral_tail_expSpreadLaw_eq_top`).
 
 Together: for positive widths that satisfy both conditions with one `c`, on a scale that is
 nonnegative on `(0, ∞)` and gains a vanishing fraction of its height over each interval, the tail
 index of the spread law is `min (p̂, 1 + c)` (`tailExpMomentIndex_expSpreadLaw_eq_min`). Widths
-between two multiples of `exp (−c · w (x n))` satisfy both
-(`eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le`). At
-`c = 0` these are widths between two positive constants, and for widths frequently above one
-positive constant the tail index is at most `1` (`tailExpMomentIndex_expSpreadLaw_le_one`); for a
-scale that dominates the logarithm and widths bounded below the two indices then agree
-(`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). `TriplingScale.lean` has the family
-`min (1/2) (exp (−c · w (x n)))` on the tripling scale.
+eventually below a multiple and frequently above a positive multiple of `exp (−c · w (x n))`
+satisfy both (`eventually_le_exp_of_eventually_le_mul_exp`,
+`frequently_exp_le_of_frequently_mul_exp_le`). At `c = 0` the second condition is that the widths
+are frequently above a positive constant, and the tail index is then at most `1`
+(`tailExpMomentIndex_expSpreadLaw_le_one`); for a scale that dominates the logarithm and gains a
+vanishing fraction of its height over each interval, with every width at least a positive
+constant, the two indices agree (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). At the
+other end, on a scale that is nonnegative on `(0, ∞)` and gains a vanishing fraction of its
+height over each interval, positive widths that are eventually below `exp (−c · w (x n))` for
+every `c` keep the tail index `p̂` of the atoms
+(`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`).
+`TriplingScale.lean` has the family `min (1/2) (exp (−c · w (x n)))` on the tripling scale.
 
 ## Main definitions
 
@@ -63,17 +68,19 @@ scale that dominates the logarithm and widths bounded below the two indices then
   of any lower and upper bounds of the integrand on them.
 * `expSpread_univ`, `isProbabilityMeasure_expSpreadLaw`, `lintegral_expSpreadLaw_lt_top_iff`,
   `expSpreadLaw_absolutelyContinuous`, `ae_expSpreadLaw_of_forall`, `expSpreadLaw_Ioi_ne_zero`,
-  `integrable_expSpreadLaw_of_abs_le`: the spread law is a probability measure with a density,
-  carried by the intervals, with unbounded support when `x n ≥ n + 1`, and it integrates what a
-  summable sequence dominates on the intervals.
-* `integrable_exp_expSpreadLaw_iff`, `expMomentIndex_expSpreadLaw`: `exp (p · w)` is integrable
-  exactly for `p < 1`, and the exponential-moment index is `1`.
+  `integrable_expSpreadLaw_of_abs_le`: the spread law has a density, is carried by the intervals
+  and integrates what a summable sequence dominates on them; for positive widths it is a
+  probability measure, with unbounded support when `x n ≥ n + 1`.
+* `integrable_exp_expSpreadLaw_iff`, `expMomentIndex_expSpreadLaw`: for positive widths over
+  which the scale gains a vanishing fraction of its height, `exp (p · w)` is integrable exactly
+  for `p < 1`, and the exponential-moment index is `1`.
 * `tailExpMomentIndex_expSpreadLaw_le`, `lintegral_tail_expSpreadLaw_lt_top`,
   `min_le_tailExpMomentIndex_expSpreadLaw`, `mul_le_lintegral_call_expSpreadLaw`,
   `lintegral_tail_expSpreadLaw_eq_top`, `tailExpMomentIndex_expSpreadLaw_le_ofReal`,
-  `tailExpMomentIndex_expSpreadLaw_eq_min`, `tailExpMomentIndex_expSpreadLaw_le_one`,
-  `tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`: the tail index of the spread law, as
-  described above.
+  `tailExpMomentIndex_expSpreadLaw_eq_min`,
+  `tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`,
+  `tailExpMomentIndex_expSpreadLaw_le_one`, `tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`:
+  the tail index of the spread law, as described above.
 
 ## References
 
@@ -144,7 +151,8 @@ lemma tsum_mul_le_lintegral_expSpread (hδ : ∀ n, 0 < δ n) {f : ℝ → ℝ�
 lemma lintegral_expSpread_le_tsum_mul {f : ℝ → ℝ≥0∞} {c : ℕ → ℝ≥0∞}
     (hf : ∀ n, ∀ y ∈ Ioc (x n) (x n + δ n), f y ≤ c n) :
     ∫⁻ y, f y ∂expSpread w x δ ≤ ∑' n, ENNReal.ofReal (rexp (-w (x n))) * c n :=
-  lintegral_expMixture_le_tsum_mul fun n ↦ ae_cond_of_forall_mem measurableSet_Ioc (hf n)
+  lintegral_expMixture_le_tsum_mul (fun _ ↦ prob_le_one)
+    fun n ↦ ae_cond_of_forall_mem measurableSet_Ioc (hf n)
 
 /-- For positive widths, spreading does not change the total mass. -/
 lemma expSpread_univ (hδ : ∀ n, 0 < δ n) : expSpread w x δ univ = expAtoms w x univ :=
@@ -152,7 +160,8 @@ lemma expSpread_univ (hδ : ∀ n, 0 < δ n) : expSpread w x δ univ = expAtoms 
 
 lemma isProbabilityMeasure_expSpreadLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
     (hδ : ∀ n, 0 < δ n) : IsProbabilityMeasure (expSpreadLaw w x δ) :=
-  isProbabilityMeasure_expMixtureLaw hx fun n ↦ isProbabilityMeasure_cond_Ioc (hδ n)
+  isProbabilityMeasure_expMixtureLaw (tsum_ofReal_exp_neg_ne_top hx)
+    fun n ↦ isProbabilityMeasure_cond_Ioc (hδ n)
 
 lemma lintegral_expSpreadLaw (f : ℝ → ℝ≥0∞) :
     ∫⁻ y, f y ∂expSpreadLaw w x δ = (expAtoms w x univ)⁻¹ * ∫⁻ y, f y ∂expSpread w x δ := by
@@ -167,7 +176,7 @@ lemma lintegral_expSpreadLaw_lt_top {f : ℝ → ℝ≥0∞} (h : ∫⁻ y, f y 
 /-- A lower integral against the spread law is finite exactly when it is against `expSpread`. -/
 lemma lintegral_expSpreadLaw_lt_top_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (f : ℝ → ℝ≥0∞) :
     ∫⁻ y, f y ∂expSpreadLaw w x δ < ∞ ↔ ∫⁻ y, f y ∂expSpread w x δ < ∞ :=
-  lintegral_expMixtureLaw_lt_top_iff hx f
+  lintegral_expMixtureLaw_lt_top_iff (tsum_ofReal_exp_neg_ne_top hx) f
 
 /-- **The spread law has a density**: it is a countable mixture of uniform laws on intervals. -/
 theorem expSpreadLaw_absolutelyContinuous : expSpreadLaw w x δ ≪ volume :=
@@ -182,14 +191,14 @@ lemma ae_expSpreadLaw_of_forall {p : ℝ → Prop} (h : ∀ n, ∀ y ∈ Ioc (x 
 lemma ae_expSpreadLaw_pos (hx0 : ∀ n, 0 < x n) : ∀ᵐ y ∂expSpreadLaw w x δ, 0 < y :=
   ae_expSpreadLaw_of_forall fun n _ hy ↦ (hx0 n).trans hy.1
 
-/-- The spread law has unbounded support when its atoms go to infinity, `n + 1 ≤ x n`: the
-interval after an atom beyond `K` lies in `(K, ∞)`. -/
+/-- For positive widths the spread law has unbounded support when its atoms go to infinity,
+`n + 1 ≤ x n`: the interval after an atom beyond `K` lies in `(K, ∞)`. -/
 lemma expSpreadLaw_Ioi_ne_zero (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hδ : ∀ n, 0 < δ n)
     (hx1 : ∀ n : ℕ, (n : ℝ) + 1 ≤ x n) (K : ℝ) : expSpreadLaw w x δ (Ioi K) ≠ 0 := by
   have hK : K < x ⌈K⌉₊ := (Nat.le_ceil K).trans_lt ((lt_add_one _).trans_le (hx1 _))
   have h1 : volume[|Ioc (x ⌈K⌉₊) (x ⌈K⌉₊ + δ ⌈K⌉₊)] (Ioc (x ⌈K⌉₊) (x ⌈K⌉₊ + δ ⌈K⌉₊)) = 1 :=
     cond_apply_self (by simp [hδ _]) measure_Ioc_lt_top.ne
-  exact expMixtureLaw_ne_zero hx (n := ⌈K⌉₊) fun h ↦
+  exact expMixtureLaw_ne_zero (tsum_ofReal_exp_neg_ne_top hx) (n := ⌈K⌉₊) fun h ↦
     one_ne_zero (h1.symm.trans (measure_mono_null (fun y hy ↦ hK.trans hy.1) h))
 
 /-- **The spread law integrates what a summable sequence dominates on the intervals**: if
@@ -199,7 +208,7 @@ lemma integrable_expSpreadLaw_of_abs_le {f : ℝ → ℝ}
     (hf : AEStronglyMeasurable f (expSpreadLaw w x δ))
     {c : ℕ → ℝ} (hc : ∀ n, ∀ y ∈ Ioc (x n) (x n + δ n), |f y| ≤ c n)
     (hsum : Summable fun n ↦ rexp (-w (x n)) * c n) : Integrable f (expSpreadLaw w x δ) :=
-  integrable_expMixtureLaw_of_abs_le hf
+  integrable_expMixtureLaw_of_abs_le (fun _ ↦ prob_le_one) hf
     (fun n ↦ ae_cond_of_forall_mem measurableSet_Ioc (hc n)) hsum
 
 /-! ### The exponential-moment index -/
@@ -282,9 +291,9 @@ theorem expMomentIndex_expSpreadLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)
 
 /-! ### The tail index: narrow intervals -/
 
-/-- **Spreading the atoms to the right does not raise the tail index**: the inner integral
-`∫_0^y exp (q · w u) du` grows with `y`, so each tail integral of the spread law is at least that
-of the atoms. -/
+/-- **For positive widths, spreading the atoms to the right does not raise the tail index**: the
+inner integral `∫_0^y exp (q · w u) du` grows with `y`, so each tail integral of the spread law
+is at least that of the atoms. -/
 theorem tailExpMomentIndex_expSpreadLaw_le (hδ : ∀ n, 0 < δ n) :
     tailExpMomentIndex (expSpreadLaw w x δ) w ≤ tailExpMomentIndex (expAtomLaw w x) w := by
   refine iSup₂_le fun p hp ↦ le_iSup₂_of_le p (lt_of_le_of_lt ?_ hp) le_rfl
@@ -506,6 +515,24 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_min (hx : ∀ n : ℕ, (n : ℝ) + 1 
       (tailExpMomentIndex_expSpreadLaw_le_ofReal hx hx0 hmono hwide))
     (min_le_tailExpMomentIndex_expSpreadLaw hx hx0 hmono hpos hratio hnarrow)
 
+/-- **Widths below every exponential keep the tail index of the atoms.** For positive atoms with
+`w (x n) ≥ n + 1` and positive widths, let the scale be nondecreasing and nonnegative on `(0, ∞)`
+and gain only a vanishing fraction of its height over each interval. If for every real `c` the
+widths are eventually at most `exp (−c · w (x n))`, the tail index of the spread law is the tail
+index `p̂` of the atoms: it is at least `min (p̂, 1 + c)` for every `c`
+(`min_le_tailExpMomentIndex_expSpreadLaw`) and at most `p̂`
+(`tailExpMomentIndex_expSpreadLaw_le`). -/
+theorem tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp
+    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n)
+    (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
+    (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n))
+    (hnarrow : ∀ c : ℝ, ∀ᶠ n in atTop, δ n ≤ rexp (-c * w (x n))) :
+    tailExpMomentIndex (expSpreadLaw w x δ) w = tailExpMomentIndex (expAtomLaw w x) w := by
+  refine le_antisymm (tailExpMomentIndex_expSpreadLaw_le hδ) (le_of_forall_lt fun q hq ↦ ?_)
+  exact (lt_min hq ((ENNReal.lt_ofReal_iff_toReal_lt hq.ne_top).2 (lt_one_add _))).trans_le
+    (min_le_tailExpMomentIndex_expSpreadLaw hx hx0 hmono hpos hratio (c := q.toReal)
+      fun ε _ ↦ hnarrow (q.toReal - ε))
+
 /-- **Intervals that are frequently wider than a positive constant bring the tail index down to
 `1`.** For positive atoms with `w (x n) ≥ n + 1` and a scale that is nondecreasing on `(0, ∞)`,
 if `δ n ≥ d > 0` for infinitely many `n`, the tail index of the spread law is at most `1`:
@@ -517,10 +544,10 @@ theorem tailExpMomentIndex_expSpreadLaw_le_one (hx : ∀ n : ℕ, (n : ℝ) + 1 
     (frequently_exp_le_of_frequently_mul_exp_le hx hd (c := 0)
       (hδ.mono fun n hn ↦ by simpa using hn))
 
-/-- **For intervals of a width bounded below the two indices agree.** Under the hypotheses of
-`expMomentIndex_expSpreadLaw`, for a scale that dominates the logarithm and widths `δ n ≥ d > 0`,
-the tail index of the spread law is its exponential-moment index, which is `1`
-(`tailExpMomentIndex_expSpreadLaw_le_one`, `expMomentIndex_expSpreadLaw`). -/
+/-- **For intervals of a width bounded below by a positive constant the two indices agree.**
+Under the hypotheses of `expMomentIndex_expSpreadLaw`, for a scale that dominates the logarithm
+and widths `δ n ≥ d > 0`, the tail index of the spread law is its exponential-moment index, which
+is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`, `expMomentIndex_expSpreadLaw`). -/
 theorem tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex
     (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun y ↦ w y / Real.log y) atTop atTop)

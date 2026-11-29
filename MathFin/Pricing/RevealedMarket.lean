@@ -42,8 +42,8 @@ is `Q`-integrable, then `∫_{t<θ} D dQ = s₀ Q{t < θ}` for every `t ≥ 0`
 (`Market.integral_eq_of_isPricingMeasure_revealed`): the event `{t < θ}` is known at `t`, so the
 martingale property gives the identity for the price at every later date `n`, and the price at
 `n` tends to `D`, dominated by `|D| + |s₀|`. The equivalence is necessary too: a measure that
-prices the market up to every horizon has the null events of the reference measure among the
-events known at each date, and every measurable event is a countable union of such events
+prices the market up to every horizon has the same null events as the reference measure among
+the events known at each date, and every measurable event is a countable union of such events
 (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`). So a measure `Q` for which
 `D` is integrable prices the market up to every horizon exactly when it is a probability measure
 equivalent to the reference measure that satisfies the condition on the quote
@@ -51,8 +51,8 @@ equivalent to the reference measure that satisfies the condition on the quote
 
 At a single horizon `T` the criterion asks neither the integrability of `D` nor the equivalence
 on the whole σ-algebra. A measure `Q` prices the market up to `T` exactly when it is a
-probability measure with the null events of the reference measure among the events known at `T`,
-`D` is `Q`-integrable on `{θ ≤ T}`, and `D` has the quoted mean on every event on which it is
+probability measure with the same null events as the reference measure among the events known at
+`T`, `D` is `Q`-integrable on `{θ ≤ T}`, and `D` has the quoted mean on every event on which it is
 revealed between a date and the horizon, `∫_{t<θ≤T} D dQ = s₀ Q{t < θ ≤ T}` for `0 ≤ t ≤ T`
 (`Market.isPricingMeasure_revealed_iff`). The condition on the null events is the one in the
 definition of a pricing measure; here it says that `Q` and the reference measure have the same
@@ -116,7 +116,7 @@ struck at `K` pays a positive amount where the value is revealed by `t` and exce
 * `Market.absolutelyContinuous_trim_revealedSpace_iff`,
   `Market.absolutelyContinuous_of_forall_trim_revealedSpace`: a measure has the null events of
   another among the events known at `t` exactly when it does inside `{θ ≤ t}` and `{t < θ}` is
-  null for it whenever it is for the other; having them at every date is absolute continuity.
+  null for it whenever it is for the other; having them at every date gives absolute continuity.
 * `Market.asset_revealed_of_le`, `Market.asset_revealed_of_lt`, `Market.asset_revealed_zero_of_pos`,
   `Market.asset_revealed_nonneg`, `Market.deflated_revealed`: the asset from the revelation on
   and before it, at time `0`, its sign, and the deflated asset.
@@ -131,9 +131,10 @@ struck at `K` pays a positive amount where the value is revealed by `t` and exce
   `Market.integrable_ite_of_isPricingMeasure_revealed`,
   `Market.integrableOn_of_isPricingMeasure_revealed`,
   `Market.setIntegral_Ioc_eq_of_isPricingMeasure_revealed`, `Market.isPricingMeasure_revealed_iff`:
-  the measures that price the market up to a horizon `T`, with no hypothesis on the measure and
-  no integrability hypothesis on `D`: a probability measure with the null events of `P` among the
-  events known at `T`, integrability on `{θ ≤ T}` and the quoted mean on the events
+  the measures that price the market up to a horizon `T`, characterised with no hypothesis on
+  the measure and no integrability of `D` on the whole space
+  (`Market.isPricingMeasure_revealed_iff`): a probability measure with the same null events as
+  `P` among the events known at `T`, integrability on `{θ ≤ T}` and the quoted mean on the events
   `{t < θ ≤ T}`, `0 ≤ t ≤ T`.
 * `Market.integrable_of_isPricingMeasure_revealed_of_negPart`,
   `Market.integrable_of_isPricingMeasure_revealed_of_nonneg`,
@@ -275,9 +276,9 @@ theorem absolutelyContinuous_trim_revealedSpace_iff {μ ν : Measure Ω} {θ : �
     rcases le_or_gt (θ ω) t with h | h
     exacts [.inl ⟨hω, h⟩, .inr ⟨hω, h⟩]
 
-/-- **Null events at every date are null events.** If every event known at some date `T ≥ 0`
-that is `ν`-null is `μ`-null, then `μ ≪ ν`: a measurable event `A` is the union of its parts in
-`{θ ≤ n}`, each known at the date `n`. -/
+/-- **Null events at every date are null events.** If, at every date `T ≥ 0`, every event known
+at `T` that is `ν`-null is `μ`-null, then `μ ≪ ν`: a measurable event `A` is the union of its
+parts in `{θ ≤ n}`, each known at the date `n`. -/
 theorem absolutelyContinuous_of_forall_trim_revealedSpace {μ ν : Measure Ω} {θ : Ω → ℝ}
     (hθ : Measurable θ)
     (h : ∀ T : ℝ≥0, μ.trim (revealedSpace_le θ T) ≪ ν.trim (revealedSpace_le θ T)) : μ ≪ ν := by
@@ -476,8 +477,8 @@ theorem integral_eq_of_isPricingMeasure_revealed {Q : Measure Ω}
     exacts [le_add_of_nonneg_right (abs_nonneg s₀), le_add_of_nonneg_left (abs_nonneg (D ω))]
 
 /-- **A measure that prices the revealed market at every horizon is equivalent to the reference
-measure**, on the whole σ-algebra: it has the null events of `P` among the events known at each
-date, and every measurable event is a countable union of such events
+measure**, on the whole σ-algebra: it has the same null events as `P` among the events known at
+each date, and every measurable event is a countable union of such events
 (`absolutelyContinuous_of_forall_trim_revealedSpace`). So the equivalence asked by
 `isPricingMeasure_revealed` is necessary. -/
 theorem isEquivProbMeasure_of_forall_isPricingMeasure_revealed {Q : Measure Ω}
@@ -501,8 +502,8 @@ theorem forall_isPricingMeasure_revealed_iff {Q : Measure Ω} (hint : Integrable
 /-! ### Without the integrability of the value -/
 
 /-- **A pricing measure of the revealed market up to a horizon, read on the events
-`{t < θ ≤ T}`.** Let `Q` be a probability measure with the null events of `P` among the events
-known at `T`: `Q` and `P`, restricted to those events, are mutually absolutely continuous
+`{t < θ ≤ T}`.** Let `Q` be a probability measure with the same null events as `P` among the
+events known at `T`: `Q` and `P`, restricted to those events, are mutually absolutely continuous
 (`absolutelyContinuous_trim_revealedSpace_iff` says what that asks). If `D` is `Q`-integrable on
 the event `{θ ≤ T}` and has the quoted mean on every event on which it is revealed between a date
 and the horizon, `∫_{t<θ≤T} D dQ = s₀ Q{t < θ ≤ T}` for `0 ≤ t ≤ T`, then `Q` prices the revealed
@@ -572,14 +573,15 @@ theorem setIntegral_Ioc_eq_of_isPricingMeasure_revealed {Q : Measure Ω} {T : �
   linarith
 
 /-- **The pricing measures of the revealed market up to a horizon.** A measure `Q` prices the
-revealed market up to `T` if and only if it is a probability measure with the null events of `P`
-among the events known at `T` (`Q` and `P`, restricted to those events, are mutually absolutely
-continuous), `D` is `Q`-integrable on `{θ ≤ T}`, and `D` has the quoted mean on every event on
-which it is revealed between a date and the horizon: `∫_{t<θ≤T} D dQ = s₀ Q{t < θ ≤ T}` for
-`0 ≤ t ≤ T`. Nothing is assumed of `Q`, and no integrability of `D`. The condition on the null
-events is that of `Market.IsPricingMeasure`; `absolutelyContinuous_trim_revealedSpace_iff` reads
-it on `{θ ≤ T}` and on `{T < θ}`. When `D` is integrable, the conditions at every horizon amount
-to those of `forall_isPricingMeasure_revealed_iff`, by the two equivalences. -/
+revealed market up to `T` if and only if it is a probability measure with the same null events
+as `P` among the events known at `T` (`Q` and `P`, restricted to those events, are mutually
+absolutely continuous), `D` is `Q`-integrable on `{θ ≤ T}`, and `D` has the quoted mean on every
+event on which it is revealed between a date and the horizon:
+`∫_{t<θ≤T} D dQ = s₀ Q{t < θ ≤ T}` for `0 ≤ t ≤ T`. Nothing is assumed of `Q`, and no
+integrability of `D`. The condition on the null events is that of `Market.IsPricingMeasure`;
+`absolutelyContinuous_trim_revealedSpace_iff` reads it on `{θ ≤ T}` and on `{T < θ}`. When `D` is
+integrable, the conditions at every horizon amount to those of
+`forall_isPricingMeasure_revealed_iff`, by the two equivalences. -/
 theorem isPricingMeasure_revealed_iff {Q : Measure Ω} {T : ℝ≥0} :
     (revealed P hD hθ s₀ r).IsPricingMeasure T Q ↔
       IsProbabilityMeasure Q ∧
@@ -751,7 +753,7 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
     (hint : Integrable (fun x : ℝ ↦ x) ρ) (hnn : ∀ᵐ x ∂ρ, 0 ≤ x) (hsupp : ∀ K, ρ (Set.Ioi K) ≠ 0)
     (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
     ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),
-      M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧ Q.map (M.asset () T) = ρ := by
+      M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧ Q.map (M.asset () T) = ρ :=
   -- the law of the time of revelation: uniform on `(0, T]`
   have : IsProbabilityMeasure volume[|Set.Ioc 0 (T : ℝ)] :=
     cond_isProbabilityMeasure_of_finite (by simpa using hT.ne') measure_Ioc_lt_top.ne
@@ -772,7 +774,7 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
   have hx₀ : 0 < ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ := by
     rw [integral_const_mul]
     exact mul_pos (Real.exp_pos _) ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
-  exact ⟨_, _, _,
+  ⟨_, _, _,
     ⟨fun _ _ ↦ rfl, isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
       hx₀, .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
       fun _ ω ↦ asset_revealed_nonneg

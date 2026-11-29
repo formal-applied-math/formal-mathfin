@@ -686,9 +686,12 @@ attribute [blueprint "def:stock-price-model"
   $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
   a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
   standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
-  large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. In such a
-  market the asset delivered at any date is worth $x_0$, and at every positive date it exceeds
-  every level with positive probability (`Market.IsStockPriceModel.price_pay_obs`,
+  large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
+  every strike asks no more: with the other conditions, calls of every positive maturity that
+  are worth something at arbitrarily large strikes are worth something at every strike
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
+  positive probability (`Market.IsStockPriceModel.price_pay_obs`,
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
   MathFin.Market.IsStockPriceModel
 
@@ -720,20 +723,21 @@ attribute [blueprint "thm:revealed-market"
   horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
   and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
-  The condition is also necessary, and so is the equivalence: a measure that prices the market
-  at every horizon is a probability measure equivalent to the reference measure
-  (`Market.forall_isPricingMeasure_revealed_iff`).
+  For a measure under which $D$ is integrable the condition on the quote is also necessary
+  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every
+  measure: a measure that prices the market at every horizon is a probability measure equivalent
+  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).
   With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the
-  market up to a horizon $T$ exactly when it is a probability measure with the null events of the
-  reference measure among the events known at $T$, $D$ is integrable on $\{\theta \le T\}$ and
-  $\int_{\{t<\theta\le T\}} D\,dQ = s_0\,Q\{t < \theta \le T\}$ for $0 \le t \le T$
-  (`Market.isPricingMeasure_revealed_iff`); the condition on the null events says that the two
-  measures have the same null events inside $\{\theta \le T\}$ and that $\{T < \theta\}$ is
-  null for both or for neither (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a
-  measure that prices the market at every
-  horizon, a value whose negative part is integrable is integrable, in particular a nonnegative
-  one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that hypothesis it
-  need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
+  market up to a horizon $T$ exactly when it is a probability measure with the same null events
+  as the reference measure among the events known at $T$, $D$ is integrable on
+  $\{\theta \le T\}$ and $\int_{\{t<\theta\le T\}} D\,dQ = s_0\,Q\{t < \theta \le T\}$ for
+  $0 \le t \le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events
+  says that the two measures have the same null events inside $\{\theta \le T\}$ and that
+  $\{T < \theta\}$ is null for both or for neither
+  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market
+  at every horizon, a value whose negative part is integrable is integrable, in particular a
+  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that
+  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
   The one-date market is the case of a deterministic date: its information is defined as that
   of a revelation at the date, and up to that date its asset is this market's
   (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
@@ -1710,7 +1714,10 @@ attribute [blueprint "thm:piterbarg-counterexample"
   intervals of width $\min(1/2, e^{-c\,w(n)})$ with $c \ge 0$, the masses give $\tilde p_w = 1$
   and $\hat p_w = \min(3, 1 + c)$ (`TriplingScale.tailExpMomentIndex_spreadLaw`), and the
   $\limsup$ is $1/\sqrt{2T\min(3, 1 + c)}$ (`TriplingScale.limsup_impliedVol_spreadLaw`); at
-  $c = 0$, the half cells $(n, n + 1/2]$, both indices are $1$ and the formula holds.
+  $c = 0$, the half cells $(n, n + 1/2]$, both indices are $1$, so the formula holds, for every
+  implied volatility at large strikes, in a stock-price model whose asset has that law at
+  $T > 0$ (`TriplingScale.expMomentIndex_spreadLaw`,
+  `TriplingScale.tailExpMomentIndex_spreadLaw_zero`, `Market.piterbargFormula_iff`).
   The scale is a relative of the ramp scale with which Gulisashvili's paper shows that (57) can
   fail; the universal claim, that the formula holds for every positive increasing scale with
   $w(K)/\log K \to \infty$, is what is refuted. For a rate $r \ge 0$ the market satisfies the

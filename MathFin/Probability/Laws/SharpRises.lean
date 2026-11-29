@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 Let `w` be a scale that is nondecreasing and nonnegative on `(0, ∞)` and dominates the
 logarithm. Gulisashvili proved that the two indices of `ExpMomentIndices.lean` agree, for every
-law, when for each `ε > 0` eventually
+law on the nonnegative reals, when for each `ε > 0` eventually
 
 `exp ((1 − ε) · w x) ≤ ∫_0^x exp (w u) du`
 
@@ -51,14 +51,16 @@ The condition holds when the scale loses no fixed fraction of its height over a 
   identity is one.
 * `HasNoSharpRises.eventually_exp_le_lintegral`: under the condition, `∫_0^x exp (p · w u) du`
   is eventually at least `exp (q · w x)` for every `q < p`.
-* `tailExpMomentIndex_le_expMomentIndex`: under the condition, `p̂_w ≤ p̃_w` (his Lemma 4.3).
+* `tailExpMomentIndex_le_expMomentIndex`: under the condition, for a finite measure on the
+  nonnegative reals, `p̂_w ≤ p̃_w` (the half of his Lemma 4.3 that uses it).
 * `exists_forall_lintegral_exp_lt`, `exists_forall_le_add_one_of_monotoneOn`,
   `frequently_lintegral_exp_lt_and_exists_le_add_one`: for `ε ≤ 1` a sharp rise persists over a
   stretch to the right, so sharp rises occur at points after which the scale gains at most `1`
   over a short stretch.
 * `exists_atoms_tailExpMomentIndex_ge`: if `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` together
   with a property `P x` for arbitrarily large `x`, some `expAtomLaw w x` with atoms where `P`
-  holds has all moments, exponential-moment index `1` and tail index at least `1 + ε`.
+  holds has all moments, exponential-moment index `1` (`expMomentIndex_expAtomLaw`) and tail
+  index at least `1 + ε`.
 * `exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`: a scale with sharp rises
   has a probability law with a density, carried by `(0, ∞)`, with all moments and unbounded
   support, whose exponential-moment index is `1` and whose tail index is greater than `1`.
@@ -399,11 +401,12 @@ theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
 nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. If `w` has sharp rises,
 there is a probability law with a density, carried by `(0, ∞)`, with all moments finite and
 unbounded support, whose exponential-moment index is `1` and whose tail index is greater than
-`1`. The law is a spread law (`expSpreadLaw`): atoms at sharp rises after which the scale gains
-at most `1` over a short stretch (`frequently_lintegral_exp_lt_and_exists_le_add_one`,
-`exists_atoms_tailExpMomentIndex_ge`), each spread over an interval within that stretch of width
-at most `exp (−ε · w (x n))`, which keeps the tail index above `1`
-(`min_le_tailExpMomentIndex_expSpreadLaw`). -/
+`1`. In the proof the law is a spread law (`expSpreadLaw`): atoms at sharp rises after which the
+scale gains at most `1` over a short stretch
+(`frequently_lintegral_exp_lt_and_exists_le_add_one`, `exists_atoms_tailExpMomentIndex_ge`), each
+spread over an interval within that stretch of width at most `exp (−ε · w (x n))`, which keeps
+the tail index above `1` (`min_le_tailExpMomentIndex_expSpreadLaw`). The statement asserts that
+such a law exists, not its form. -/
 theorem exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
     (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
     (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (h : ¬HasNoSharpRises w) :
@@ -453,8 +456,8 @@ reals with all moments finite and unbounded support, `ρ (K, ∞) ≠ 0` for eve
 `w` satisfies Gulisashvili's condition. These are the laws of the conjecture: an asset price at
 the maturity that is nonnegative, has all moments and makes every call worth something. Under the
 condition the indices agree without the moments and without the support
-(`tailExpMomentIndex_le_expMomentIndex`); the statement keeps both so that the law which separates
-the indices of a scale with sharp rises
+(`tailExpMomentIndex_le_expMomentIndex`, `expMomentIndex_le_tailExpMomentIndex`); the statement
+keeps both so that the law which separates the indices of a scale with sharp rises
 (`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`) is of the class the
 equivalence is about. -/
 theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (Ioi 0))

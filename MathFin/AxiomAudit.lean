@@ -3516,3 +3516,11 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.integrable_pow_of_integrable_exp_mul_of_tendsto_div_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.integrable_pow_of_integrable_exp_mul_of_tendsto_div_log
+
+/-- info: 'MathFin.Market.IsStockPriceModel.of_frequently_price_europeanCall_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsStockPriceModel.of_frequently_price_europeanCall_pos
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp

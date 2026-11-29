@@ -29,13 +29,14 @@ They are the constants `p̃_w` and `p̂_w` of Gulisashvili's study of Piterbarg'
 decay in the scale `w` (his Lemma 4.1). For a scale `w` that is nondecreasing on `(0, ∞)`, a
 finite tail integral at `p ≥ 0` gives `∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)` at every strike
 `K > 0` (`integral_call_le_mul_exp`), so, for a scale that tends to infinity, call prices that
-are frequently above a multiple of `exp (−p · w K)` make the tail integrals at every `q ≥ 0`
-above `p` infinite (`lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`, and
+are frequently above a positive multiple of `exp (−p · w K)` make the tail integrals at every
+`q ≥ 0` above `p` infinite (`lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`, and
 `lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call` for call prices written as lower
-integrals, along any strikes along which the scale tends to infinity). Conversely, call prices below
-`exp (−p · w K)` at all large strikes make the tail integrals below `p` finite
-(`lintegral_tail_lt_top_of_integral_call_le`), so for `p > p̂_w` the call price is at least
-`exp (−p · w K)` at arbitrarily large strikes (`frequently_exp_le_integral_call`).
+integrals, along any strikes along which the scale tends to infinity). Conversely, for a finite
+measure with a finite mean, call prices below `exp (−p · w K)` at all large strikes make the tail
+integrals at every `0 ≤ q < p` finite (`lintegral_tail_lt_top_of_integral_call_le`), so for
+`p > p̂_w` the call price is at least `exp (−p · w K)` at arbitrarily large strikes
+(`frequently_exp_le_integral_call`).
 
 The first index is at most the second, and the two need not agree. For points `x n` along which
 `w` grows at least linearly, the law `expAtomLaw w x`, which puts mass proportional to
@@ -67,18 +68,20 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
   `lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call`,
   `lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`: a finite tail integral at `p`
   bounds the call prices by `M · exp (−p · w K)`, so call prices that are frequently above a
-  multiple of `exp (−p · w K)` make the tail integrals above `p` infinite.
-* `lintegral_tail_lt_top_of_integral_call_le`, `frequently_exp_le_integral_call`: call prices
-  below `exp (−p · w K)` at all large strikes make the tail integrals below `p` finite, so above
-  the tail index the call price is frequently at least `exp (−p · w K)`.
+  positive multiple of `exp (−p · w K)` make the tail integrals at every `q ≥ 0` above `p`
+  infinite.
+* `lintegral_tail_lt_top_of_integral_call_le`, `frequently_exp_le_integral_call`: for a finite
+  measure with a finite mean, call prices below `exp (−p · w K)` at all large strikes make the
+  tail integrals at every `0 ≤ q < p` finite, so above the tail index the call price is
+  frequently at least `exp (−p · w K)`.
 * `expMomentIndex_le_tailExpMomentIndex`: `p̃_w ≤ p̂_w` for a scale that is nondecreasing on
   `(0, ∞)` and dominates the logarithm.
 * `lintegral_expMixture`, `tsum_mul_le_lintegral_expMixture`, `lintegral_expMixture_le_tsum_mul`,
   `expMixture_univ`, `isProbabilityMeasure_expMixtureLaw`, `lintegral_expMixtureLaw_lt_top_iff`,
   `ae_expMixtureLaw_of_forall`, `expMixtureLaw_absolutelyContinuous`, `expMixtureLaw_ne_zero`,
   `integrable_expMixtureLaw_of_abs_le`: a lower integral against the mixture is the series of
-  the masses times the integrals against the family; for probability measures `κ n` and
-  `n + 1 ≤ w (x n)` the mixture law is a probability measure, and what holds almost everywhere
+  the masses times the integrals against the family; for probability measures `κ n` and a finite
+  total of the masses the mixture law is a probability measure, and what holds almost everywhere
   for every `κ n` holds almost surely.
 * `integrable_exp_expAtomLaw_iff`, `expMomentIndex_expAtomLaw`: if `n + 1 ≤ w (x n)`, then
   `exp (p · w)` is integrable for `expAtomLaw w x` exactly when `p < 1`, so the index is `1`.
@@ -538,10 +541,11 @@ noncomputable def expMixture : Measure α :=
   Measure.sum fun n ↦ ENNReal.ofReal (rexp (-w (x n))) • κ n
 
 /-- `expMixture w x κ` divided by the total of the masses, `∑ₙ exp (−w (x n))`, which does not
-depend on `κ`. It is a probability measure when every `κ n` is one and `n + 1 ≤ w (x n)`, which
-makes the masses summable (`isProbabilityMeasure_expMixtureLaw`). If the masses sum to `∞` the
-factor is `∞⁻¹ = 0` and this is the zero measure; a `κ n` of total mass below `1` keeps its share
-of the normaliser, and the total mass is then below `1`. -/
+depend on `κ`. It is a probability measure when every `κ n` is one and the total of the masses is
+finite (`isProbabilityMeasure_expMixtureLaw`), for instance when `n + 1 ≤ w (x n)`
+(`tsum_ofReal_exp_neg_ne_top`). If the masses sum to `∞` the factor is `∞⁻¹ = 0` and this is the
+zero measure; a `κ n` that is not a probability measure, the zero measure say, keeps its share of
+the normaliser, and the result need not be a probability measure. -/
 noncomputable def expMixtureLaw : Measure α :=
   (∑' n, ENNReal.ofReal (rexp (-w (x n))))⁻¹ • expMixture w x κ
 
@@ -578,7 +582,7 @@ lemma tsum_mul_le_lintegral_expMixture (hκ : ∀ n, IsProbabilityMeasure (κ n)
 
 /-- **An upper bound of the integrand, `κ n`-almost everywhere for each `n`, bounds the integral
 from above**, for a family of measures of total mass at most `1`. -/
-lemma lintegral_expMixture_le_tsum_mul [∀ n, IsZeroOrProbabilityMeasure (κ n)] {f : α → ℝ≥0∞}
+lemma lintegral_expMixture_le_tsum_mul (hκ : ∀ n, κ n univ ≤ 1) {f : α → ℝ≥0∞}
     {c : ℕ → ℝ≥0∞} (hf : ∀ n, ∀ᵐ y ∂κ n, f y ≤ c n) :
     ∫⁻ y, f y ∂expMixture w x κ ≤ ∑' n, ENNReal.ofReal (rexp (-w (x n))) * c n := by
   rw [lintegral_expMixture]
@@ -586,7 +590,7 @@ lemma lintegral_expMixture_le_tsum_mul [∀ n, IsZeroOrProbabilityMeasure (κ n)
   calc ∫⁻ y, f y ∂κ n ≤ ∫⁻ _, c n ∂κ n := lintegral_mono_ae (hf n)
     _ ≤ c n := by
         rw [lintegral_const]
-        exact mul_le_of_le_one_right' prob_le_one
+        exact mul_le_of_le_one_right' (hκ n)
 
 /-- For a family of probability measures the total mass is the total of the masses. -/
 lemma expMixture_univ (hκ : ∀ n, IsProbabilityMeasure (κ n)) :
@@ -594,10 +598,12 @@ lemma expMixture_univ (hκ : ∀ n, IsProbabilityMeasure (κ n)) :
   rw [← lintegral_one, lintegral_expMixture]
   simp [fun n ↦ (hκ n).measure_univ]
 
-lemma isProbabilityMeasure_expMixtureLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+/-- The mixture law of a family of probability measures is a probability measure, once the total
+of the masses is finite. -/
+lemma isProbabilityMeasure_expMixtureLaw (hsum : ∑' n, ENNReal.ofReal (rexp (-w (x n))) ≠ ∞)
     (hκ : ∀ n, IsProbabilityMeasure (κ n)) : IsProbabilityMeasure (expMixtureLaw w x κ) :=
   ⟨by simp [expMixtureLaw, expMixture_univ hκ,
-    ENNReal.inv_mul_cancel tsum_ofReal_exp_neg_ne_zero (tsum_ofReal_exp_neg_ne_top hx)]⟩
+    ENNReal.inv_mul_cancel tsum_ofReal_exp_neg_ne_zero hsum]⟩
 
 lemma lintegral_expMixtureLaw (f : α → ℝ≥0∞) :
     ∫⁻ y, f y ∂expMixtureLaw w x κ
@@ -611,12 +617,12 @@ lemma lintegral_expMixtureLaw_lt_top {f : α → ℝ≥0∞} (h : ∫⁻ y, f y 
   exact ENNReal.mul_lt_top (ENNReal.inv_lt_top.2 (pos_iff_ne_zero.2 tsum_ofReal_exp_neg_ne_zero)) h
 
 /-- A lower integral against the law is finite exactly when it is against `expMixture`, once the
-masses are summable. -/
-lemma lintegral_expMixtureLaw_lt_top_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (f : α → ℝ≥0∞) :
+total of the masses is finite. -/
+lemma lintegral_expMixtureLaw_lt_top_iff (hsum : ∑' n, ENNReal.ofReal (rexp (-w (x n))) ≠ ∞)
+    (f : α → ℝ≥0∞) :
     ∫⁻ y, f y ∂expMixtureLaw w x κ < ∞ ↔ ∫⁻ y, f y ∂expMixture w x κ < ∞ := by
   refine ⟨fun h ↦ lt_top_iff_ne_top.2 fun hcon ↦ ?_, lintegral_expMixtureLaw_lt_top⟩
-  rw [lintegral_expMixtureLaw, hcon,
-    ENNReal.mul_top (ENNReal.inv_ne_zero.2 (tsum_ofReal_exp_neg_ne_top hx))] at h
+  rw [lintegral_expMixtureLaw, hcon, ENNReal.mul_top (ENNReal.inv_ne_zero.2 hsum)] at h
   exact lt_irrefl _ h
 
 /-- A property that holds `κ n`-almost everywhere for every `n` holds almost surely. -/
@@ -629,12 +635,12 @@ theorem expMixtureLaw_absolutelyContinuous {μ : Measure α} (hκ : ∀ n, κ n 
     expMixtureLaw w x κ ≪ μ :=
   (Measure.absolutelyContinuous_sum_left fun n ↦ (hκ n).smul_left _).smul_left _
 
-/-- A set that one measure of the family charges has positive mass, once the masses are
-summable. -/
-lemma expMixtureLaw_ne_zero (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {s : Set α} {n : ℕ}
-    (hn : κ n s ≠ 0) : expMixtureLaw w x κ s ≠ 0 := by
+/-- A set that one measure of the family charges has positive mass, once the total of the masses
+is finite. -/
+lemma expMixtureLaw_ne_zero (hsum : ∑' n, ENNReal.ofReal (rexp (-w (x n))) ≠ ∞) {s : Set α}
+    {n : ℕ} (hn : κ n s ≠ 0) : expMixtureLaw w x κ s ≠ 0 := by
   rw [expMixtureLaw, Measure.smul_apply, smul_eq_mul]
-  refine mul_ne_zero (ENNReal.inv_ne_zero.2 (tsum_ofReal_exp_neg_ne_top hx)) fun h ↦ ?_
+  refine mul_ne_zero (ENNReal.inv_ne_zero.2 hsum) fun h ↦ ?_
   have h1 := Measure.sum_apply_eq_zero.1 h n
   rw [Measure.smul_apply, smul_eq_mul, mul_eq_zero] at h1
   exact h1.elim (ENNReal.ofReal_pos.2 (exp_pos _)).ne' hn
@@ -642,13 +648,13 @@ lemma expMixtureLaw_ne_zero (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {s : S
 /-- **The law integrates what a summable sequence dominates**: if `|f| ≤ c n` holds
 `κ n`-almost everywhere for each `n` and `∑ exp (−w (x n)) · c n` converges, then `f` is
 integrable, for a family of measures of total mass at most `1`. -/
-lemma integrable_expMixtureLaw_of_abs_le [∀ n, IsZeroOrProbabilityMeasure (κ n)] {f : α → ℝ}
+lemma integrable_expMixtureLaw_of_abs_le (hκ : ∀ n, κ n univ ≤ 1) {f : α → ℝ}
     (hf : AEStronglyMeasurable f (expMixtureLaw w x κ)) {c : ℕ → ℝ}
     (hc : ∀ n, ∀ᵐ y ∂κ n, |f y| ≤ c n) (hsum : Summable fun n ↦ rexp (-w (x n)) * c n) :
     Integrable f (expMixtureLaw w x κ) := by
   refine ⟨hf, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
-  refine lintegral_expMixtureLaw_lt_top ((lintegral_expMixture_le_tsum_mul
+  refine lintegral_expMixtureLaw_lt_top ((lintegral_expMixture_le_tsum_mul hκ
     (c := fun n ↦ ENNReal.ofReal (c n)) fun n ↦ (hc n).mono fun y hy ↦ ?_).trans_lt ?_)
   · rw [Real.enorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal hy
@@ -668,7 +674,7 @@ noncomputable def expAtoms : Measure ℝ := expMixture w x fun n ↦ Measure.dir
 
 /-- The law with mass proportional to `exp (−w (x n))` at each point `x n`: `expAtoms`
 normalised by its total mass, the mixture law of the Dirac masses at the points. It is a
-probability measure when the masses are summable, for instance when `n + 1 ≤ w (x n)`
+probability measure when `n + 1 ≤ w (x n)`, which makes the masses summable
 (`isProbabilityMeasure_expAtomLaw`); if the total mass is infinite the factor is `∞⁻¹ = 0` and
 this is the zero measure. Points that repeat add their masses. -/
 noncomputable def expAtomLaw : Measure ℝ := expMixtureLaw w x fun n ↦ Measure.dirac (x n)
@@ -692,7 +698,7 @@ lemma expAtoms_univ_ne_zero : expAtoms w x univ ≠ 0 :=
 
 lemma isProbabilityMeasure_expAtomLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
     IsProbabilityMeasure (expAtomLaw w x) :=
-  isProbabilityMeasure_expMixtureLaw hx fun _ ↦ inferInstance
+  isProbabilityMeasure_expMixtureLaw (tsum_ofReal_exp_neg_ne_top hx) fun _ ↦ inferInstance
 
 /-- The normalising constant of `expAtomLaw` is positive. -/
 lemma toReal_inv_expAtoms_univ_pos (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
@@ -706,15 +712,16 @@ lemma lintegral_expAtomLaw (f : ℝ → ℝ≥0∞) :
   rw [expAtoms_univ, ← lintegral_expAtoms (w := w) (x := x) f]
   exact lintegral_expMixtureLaw f
 
-/-- A lower integral against `expAtomLaw` is finite exactly when the series over the atoms is. -/
+/-- A lower integral against `expAtomLaw` is finite exactly when the series over the atoms is,
+for atoms with `n + 1 ≤ w (x n)`. -/
 lemma lintegral_expAtomLaw_lt_top_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (f : ℝ → ℝ≥0∞) :
     ∫⁻ y, f y ∂expAtomLaw w x < ∞ ↔
       ∑' n, ENNReal.ofReal (rexp (-w (x n))) * f (x n) < ∞ := by
   rw [← lintegral_expAtoms (w := w) (x := x) f]
-  exact lintegral_expMixtureLaw_lt_top_iff hx f
+  exact lintegral_expMixtureLaw_lt_top_iff (tsum_ofReal_exp_neg_ne_top hx) f
 
 /-- **Integrability against `expAtomLaw` is summability over the atoms**, with the weights
-`exp (−w (x n))`. -/
+`exp (−w (x n))`, for atoms with `n + 1 ≤ w (x n)`. -/
 lemma integrable_expAtomLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {f : ℝ → ℝ} :
     Integrable f (expAtomLaw w x) ↔ Summable fun n ↦ rexp (-w (x n)) * |f (x n)| := by
   rw [expAtomLaw, expMixtureLaw, integrable_smul_measure
@@ -723,12 +730,14 @@ lemma integrable_expAtomLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {f
     integrable_sum_dirac_iff fun _ ↦ ENNReal.ofReal_ne_top]
   simp [ENNReal.toReal_ofReal (exp_pos _).le]
 
-/-- A set that contains an atom has positive mass. -/
+/-- A set that contains an atom has positive mass, for atoms with `n + 1 ≤ w (x n)`. -/
 lemma expAtomLaw_ne_zero_of_mem (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {s : Set ℝ} {n : ℕ}
     (hn : x n ∈ s) : expAtomLaw w x s ≠ 0 :=
-  expMixtureLaw_ne_zero hx (n := n) ((Measure.dirac_apply_of_mem hn).trans_ne one_ne_zero)
+  expMixtureLaw_ne_zero (tsum_ofReal_exp_neg_ne_top hx) (n := n)
+    ((Measure.dirac_apply_of_mem hn).trans_ne one_ne_zero)
 
-/-- The atomic law has unbounded support when its atoms go to infinity, `n + 1 ≤ x n`. -/
+/-- The atomic law has unbounded support when its atoms go to infinity, `n + 1 ≤ x n`, with
+`n + 1 ≤ w (x n)`. -/
 lemma expAtomLaw_Ioi_ne_zero (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
     (hx1 : ∀ n : ℕ, (n : ℝ) + 1 ≤ x n) (K : ℝ) : expAtomLaw w x (Ioi K) ≠ 0 :=
   expAtomLaw_ne_zero_of_mem hx (n := ⌈K⌉₊)
@@ -740,8 +749,8 @@ lemma ae_expAtomLaw_of_forall {P : ℝ → Prop} (h : ∀ n, P (x n)) : ∀ᵐ y
     rw [ae_dirac_eq]
     exact h n
 
-/-- **`exp (p · w)` is integrable for `expAtomLaw` exactly when `p < 1`**: the mass
-`exp (−w (x n))` cancels the integrand `exp (w (x n))` at `p = 1`. -/
+/-- **`exp (p · w)` is integrable for `expAtomLaw` exactly when `p < 1`**, for atoms with
+`n + 1 ≤ w (x n)`: the mass `exp (−w (x n))` cancels the integrand `exp (w (x n))` at `p = 1`. -/
 theorem integrable_exp_expAtomLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {p : ℝ} :
     Integrable (fun y ↦ rexp (p * w y)) (expAtomLaw w x) ↔ p < 1 := by
   have hterm (n : ℕ) : rexp (-w (x n)) * |rexp (p * w (x n))| = rexp ((p - 1) * w (x n)) := by
@@ -756,7 +765,8 @@ theorem integrable_exp_expAtomLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x 
       (le_trans (by positivity) (hx n)))))
   · exact Real.summable_exp_nat_mul_of_ge (sub_neg.2 hp) fun n ↦ by linarith [hx n]
 
-/-- **The exponential-moment index of `expAtomLaw` is `1`.** -/
+/-- **The exponential-moment index of `expAtomLaw` is `1`**, for atoms with
+`n + 1 ≤ w (x n)`. -/
 theorem expMomentIndex_expAtomLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
     expMomentIndex (expAtomLaw w x) w = 1 :=
   expMomentIndex_eq_one_of_integrable_exp_iff fun _ ↦ integrable_exp_expAtomLaw_iff hx
