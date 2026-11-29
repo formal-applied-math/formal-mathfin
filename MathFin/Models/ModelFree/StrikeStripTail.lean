@@ -215,6 +215,24 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     Tendsto (fun k ↦ (C k + k - 1) / k ^ 2) (𝓝[>] 0) (𝓝 (c / 2)) := by
   sorry
 
+/-- `θ · (c − log a)` tends to infinity along `a → 0⁺` for `θ > 0`. -/
+private theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
+    Tendsto (fun a : ℝ ↦ θ * (c - Real.log a)) (𝓝[>] 0) Filter.atTop := by
+  refine tendsto_atTop.2 fun R ↦ ?_
+  set B := Real.exp (c - R / θ) with hB
+  have hBpos : 0 < B := Real.exp_pos _
+  filter_upwards [mem_nhdsWithin_of_mem_nhds
+    (Iio_mem_nhds (lt_min (by linarith : (0 : ℝ) < 1) hBpos)), self_mem_nhdsWithin] with a ha ha'
+  have ha2 : a < B := lt_of_lt_of_le ha (min_le_right _ _)
+  have hlog : Real.log a ≤ c - R / θ := by
+    have h := Real.log_le_log ha' (le_of_lt ha2)
+    rwa [hB, Real.log_exp] at h
+  have h1 : R ≤ θ * (R / θ) := by
+    field_simp
+    linarith
+  refine le_trans h1 ?_
+  exact mul_le_mul_of_nonneg_left (by linarith : R / θ ≤ c - Real.log a) hθ.le
+
 /-- **A positive atom makes the small-strike strip diverge.** For a normalised call price
 function `C` with right derivative `d₀` at `0` and `1 + d₀ > 0` — a terminal law holding
 positive mass at strike zero — the small-strike strip integral of the put companion over
@@ -225,6 +243,100 @@ theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     (hC : IsNormalizedCallPrice C) {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0)
     (hθ : 0 < 1 + d₀) {A : ℝ} (hA : 0 < A) :
     Tendsto (fun a : ℝ ↦ ∫ K in Set.Ioc a A, (C K + K - 1) / K ^ 2) (𝓝[>] 0) Filter.atTop := by
-  sorry
-
+  have hg := putRatio_tendsto hC hd₀
+  have hθ' : (0 : ℝ) < (1 + d₀) / 2 := by linarith
+  obtain ⟨δ, hδpos, hδ⟩ : ∃ δ > 0, ∀ k ∈ Set.Ioo (0 : ℝ) δ,
+      (1 + d₀) / 2 < (C k + k - 1) / k := by
+    have hge := hg.eventually (eventually_gt_nhds (by linarith : (1 + d₀) / 2 < 1 + d₀))
+    rw [eventually_nhdsWithin_iff] at hge
+    obtain ⟨t, ht, ht'⟩ := Filter.eventually_iff_exists_mem.1 hge
+    obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.1 ht
+    refine ⟨ε, hε, fun k hk ↦ ht' k (hsub ?_) (mem_Ioi.2 (mem_Ioo.1 hk).1)⟩
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero]
+    have h1 : 0 < k := (mem_Ioo.1 hk).1
+    rw [abs_of_pos h1]
+    exact hk.2
+  set m := min (δ / 2) A with hm
+  have hmA : m ≤ A := min_le_right _ _
+  have hmδ2 : m ≤ δ / 2 := min_le_left _ _
+  have hmpos : 0 < m := lt_min (by linarith) hA
+  have hminor : ∀ᶠ a in 𝓝[>] (0 : ℝ),
+      ((1 + d₀) / 2) * (Real.log m - Real.log a)
+        ≤ ∫ K in Set.Ioc a A, (C K + K - 1) / K ^ 2 := by
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hmpos),
+      self_mem_nhdsWithin] with a ha ha'
+    have haa : a ≤ A := le_of_lt (lt_of_lt_of_le ha hmA)
+    have ham : a ≤ m := le_of_lt ha
+    have hconv : ConvexOn ℝ (Set.Ioi 0) C := hC.convexOn
+    have hCcont : ContinuousOn (fun K : ℝ ↦ C K) (Set.Ioi 0) :=
+      ConvexOn.continuousOn (C := Set.Ioi 0) isOpen_Ioi hconv
+    have hsum : ContinuousOn (fun K : ℝ ↦ C K + K - 1) (Set.Ioi 0) :=
+      ContinuousOn.congr
+        (hCcont.add (by fun_prop : ContinuousOn (fun K : ℝ ↦ K - 1) (Set.Ioi 0)))
+        (fun K _hK ↦ by simp only [Pi.add_apply]; ring)
+    have hcont : ContinuousOn (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) (Set.Ioi 0) :=
+      ContinuousOn.div hsum (continuousOn_pow 2)
+        (fun (K : ℝ) (hK : K ∈ Set.Ioi (0 : ℝ)) ↦ pow_ne_zero 2 (mem_Ioi.1 hK).ne')
+    have hsub : Set.uIcc a A ⊆ Set.Ioi 0 := fun K hK ↦
+      mem_Ioi.2 (lt_of_lt_of_le (lt_min ha' hA) hK.1)
+    have hinta : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume a A :=
+      (hcont.mono hsub).intervalIntegrable
+    have hintm : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume a m :=
+      (hcont.mono (show Set.uIcc a m ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
+        (lt_of_lt_of_le (lt_min ha' hmpos) hK.1))).intervalIntegrable
+    have hintm2 : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume m A :=
+      (hcont.mono (show Set.uIcc m A ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
+        (lt_of_lt_of_le hmpos (le_trans (le_of_eq (min_eq_left hmA).symm) hK.1)))).intervalIntegrable
+    have hintw : IntervalIntegrable (fun K : ℝ ↦ ((1 + d₀) / 2) * K⁻¹) volume a m :=
+      ((((continuousOn_id (α := ℝ)).inv₀ fun K hK ↦ (mem_Ioi.1 hK).ne').const_mul
+        ((1 + d₀) / 2)).mono (show Set.uIcc a m ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
+          (lt_of_lt_of_le (lt_min ha' hmpos) hK.1))).intervalIntegrable
+    have hsplit : (∫ K in a..A, (C K + K - 1) / K ^ 2)
+        = (∫ K in a..m, (C K + K - 1) / K ^ 2) + (∫ K in m..A, (C K + K - 1) / K ^ 2) :=
+      (intervalIntegral.integral_add_adjacent_intervals hintm hintm2).symm
+    have hpos2 : 0 ≤ ∫ K in m..A, (C K + K - 1) / K ^ 2 := by
+      refine intervalIntegral.integral_nonneg hmA ?_
+      intro K hK
+      have hK0 : (0 : ℝ) < K := lt_of_lt_of_le hmpos hK.1
+      have hnum : 0 ≤ C K + K - 1 := by
+        rcases le_or_gt K 1 with hK1 | hK1
+        · have hb := hC.intrinsic_le K (mem_Ioi.2 hK0)
+          rw [max_eq_left (by linarith : (0 : ℝ) ≤ 1 - K)] at hb
+          linarith
+        · have hb := hC.intrinsic_le K (mem_Ioi.2 hK0)
+          rw [max_eq_right (by linarith : (1 - K : ℝ) ≤ 0)] at hb
+          linarith
+      exact div_nonneg hnum (by positivity)
+    have hbnd : ∀ K ∈ Set.uIcc a m,
+        ((1 + d₀) / 2) * K⁻¹ ≤ (C K + K - 1) / K ^ 2 := by
+      intro K hK
+      have hK0 : (0 : ℝ) < K := lt_of_lt_of_le (lt_min ha' hmpos) hK.1
+      have hKm : K ≤ m := hK.2.trans (le_of_eq (max_eq_right ham))
+      have hb := hδ K ⟨hK0, lt_of_le_of_lt (hKm.trans hmδ2)
+        (show (δ : ℝ) / 2 < δ from by linarith)⟩
+      rw [show (C K + K - 1) / K ^ 2 = (C K + K - 1) / K * K⁻¹ from by
+        field_simp]
+      exact mul_le_mul_of_nonneg_right (le_of_lt hb)
+        (inv_nonneg.2 (le_of_lt hK0))
+    have hmono : (∫ K in a..m, ((1 + d₀) / 2) * K⁻¹)
+        ≤ ∫ K in a..m, (C K + K - 1) / K ^ 2 :=
+      intervalIntegral.integral_mono_on ham hintw hintm
+        (fun (K : ℝ) (hK : K ∈ Set.Icc a m) ↦ hbnd K (mem_uIcc_of_le hK.1 hK.2))
+    have hintinv : IntervalIntegrable (fun K : ℝ ↦ (K : ℝ)⁻¹) volume a m :=
+      (((continuousOn_id (α := ℝ)).inv₀
+        fun (K : ℝ) (hK : K ∈ Set.Ioi (0 : ℝ)) ↦ (mem_Ioi.1 hK).ne').mono
+        (show Set.uIcc a m ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
+          (lt_of_lt_of_le (lt_min ha' hmpos) hK.1))).intervalIntegrable
+    have hval : (∫ K in a..m, ((1 + d₀) / 2) * K⁻¹)
+        = ((1 + d₀) / 2) * (Real.log m - Real.log a) := by
+      rw [intervalIntegral.integral_const_mul]
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+        (f := fun K : ℝ ↦ Real.log K) (f' := fun K : ℝ ↦ (K : ℝ)⁻¹)
+        (fun (K : ℝ) (hK : K ∈ Set.uIcc a m) ↦
+          Real.hasDerivAt_log (ne_of_gt (lt_of_lt_of_le (lt_min ha' hmpos) hK.1)))
+        hintinv]
+    rw [← intervalIntegral.integral_of_le haa]
+    linarith [hmono, hval, hsplit, hpos2]
+  exact tendsto_atTop_mono' (𝓝[>] (0 : ℝ)) hminor
+    (tendsto_const_sub_log (by linarith) (c := Real.log m))
 end MathFin
