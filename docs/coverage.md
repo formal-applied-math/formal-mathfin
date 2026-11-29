@@ -335,6 +335,31 @@ takes to 782/747.
   admissible transition matrices is disclosed out of scope; nothing is claimed about
   lattice prices. Axioms-clean, `full`.
 
+### Change-of-numeraire drift rule, one Wiener direction (2026-11-29)
+
+One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
+
+- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
+  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
+  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
+  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
+  Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
+  (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
+  Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
+  Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
+  (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
+  `W_u − ∫_0^u h` is Brownian on `[0, T]` (`numeraireMeasure_wiener_isBrownianOn`), by the
+  bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
+  Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
+  with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
+  unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
+  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). At `u = T` with the bond as the
+  second numeraire this generalizes the one-time law
+  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`). Not
+  proved: the general Itô-process form with adapted coefficients, multi-dimensional drivers,
+  and past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
+
 ### Natural cubic spline pillar interpolation: the moment system is a unit (2026-11-05)
 
 One `full` entry in `benchmarks/black_scholes.json`. Corpus 779 → 780.
