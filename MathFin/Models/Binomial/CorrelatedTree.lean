@@ -25,7 +25,8 @@ and the price of an option on the joint moves.
 
 namespace MathFin
 
-open MeasureTheory Finset
+open MeasureTheory ProbabilityTheory Finset
+open scoped ENNReal NNReal
 
 /-! ### The correlated Bernoulli pair -/
 
@@ -172,4 +173,183 @@ noncomputable def pairPMF (q1 q2 rho : ℝ) (h : ∀ b, 0 ≤ pairMass q1 q2 rho
 /-- The point masses of the pair mass function. -/
 lemma pairPMF_apply (q1 q2 rho : ℝ) (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) (b : Bool × Bool) :
     pairPMF q1 q2 rho h b = ENNReal.ofReal (pairMass q1 q2 rho b) := rfl
+
+/-! ### The joint law on paths -/
+
+/-- The joint law of the two assets' step moves: every step draws a pair from the correlated
+Bernoulli pair `pairPMF`, independently across steps. -/
+noncomputable def pairFlipMeasure (q1 q2 rho : ℝ) (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) :
+    Measure (ℕ → Bool × Bool) :=
+  Measure.infinitePi fun _ ↦ (pairPMF q1 q2 rho h).toMeasure
+
+instance (q1 q2 rho : ℝ) (h : ∀ b, 0 ≤ pairMass q1 q2 rho b) :
+    IsProbabilityMeasure (pairFlipMeasure q1 q2 rho h) := by
+  unfold pairFlipMeasure
+  infer_instance
+
+/-- The one-step row sum of the pair mass function: the first asset's move under the pair
+mass function has total mass `q1`, its Bernoulli marginal. -/
+private lemma pairPMF_row_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) (x : Bool) :
+    (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {(x, true)}
+        + (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {(x, false)}
+      = if x then (q1 : ℝ≥0∞) else 1 - (q1 : ℝ≥0∞) := by
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    pairPMF_apply, pairPMF_apply]
+  cases x
+  · simp only [pairMass_ft, pairMass_ff]
+    have e1 : 0 ≤ (1 - (q1 : ℝ)) * (q2 : ℝ) - pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (false, true)
+    have e2 : 0 ≤ (1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (false, false)
+    rw [← ENNReal.ofReal_add e1 e2,
+      show (1 - (q1 : ℝ)) * (q2 : ℝ) - pairCov (q1 : ℝ) (q2 : ℝ) rho
+          + ((1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho)
+        = 1 - (q1 : ℝ) by ring]
+    show ((1 : ℝ≥0) : ℝ≥0∞) - (q1 : ℝ≥0∞) = ENNReal.ofReal (1 - (q1 : ℝ))
+    rw [← ENNReal.coe_sub, ENNReal.coe_nnreal_eq (1 - q1), NNReal.coe_sub hq1]
+    rfl
+  · simp only [pairMass_tt, pairMass_tf]
+    have e1 : 0 ≤ (q1 : ℝ) * (q2 : ℝ) + pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (true, true)
+    have e2 : 0 ≤ (q1 : ℝ) * (1 - (q2 : ℝ)) - pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (true, false)
+    rw [← ENNReal.ofReal_add e1 e2,
+      show (q1 : ℝ) * (q2 : ℝ) + pairCov (q1 : ℝ) (q2 : ℝ) rho
+          + ((q1 : ℝ) * (1 - (q2 : ℝ)) - pairCov (q1 : ℝ) (q2 : ℝ) rho) = (q1 : ℝ) by ring]
+    simp
+
+/-- The one-step column sum of the pair mass function: the second asset's move under the pair
+mass function has total mass `q2`, its Bernoulli marginal. -/
+private lemma pairPMF_col_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) (y : Bool) :
+    (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {(true, y)}
+        + (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {(false, y)}
+      = if y then (q2 : ℝ≥0∞) else 1 - (q2 : ℝ≥0∞) := by
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    pairPMF_apply, pairPMF_apply]
+  cases y
+  · simp only [pairMass_tf, pairMass_ff]
+    have e1 : 0 ≤ (q1 : ℝ) * (1 - (q2 : ℝ)) - pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (true, false)
+    have e2 : 0 ≤ (1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (false, false)
+    rw [← ENNReal.ofReal_add e1 e2,
+      show (q1 : ℝ) * (1 - (q2 : ℝ)) - pairCov (q1 : ℝ) (q2 : ℝ) rho
+          + ((1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho)
+        = 1 - (q2 : ℝ) by ring]
+    show ((1 : ℝ≥0) : ℝ≥0∞) - (q2 : ℝ≥0∞) = ENNReal.ofReal (1 - (q2 : ℝ))
+    rw [← ENNReal.coe_sub, ENNReal.coe_nnreal_eq (1 - q2), NNReal.coe_sub hq2]
+    rfl
+  · simp only [pairMass_tt, pairMass_ft]
+    have e1 : 0 ≤ (q1 : ℝ) * (q2 : ℝ) + pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (true, true)
+    have e2 : 0 ≤ (1 - (q1 : ℝ)) * (q2 : ℝ) - pairCov (q1 : ℝ) (q2 : ℝ) rho := by
+      simpa using h (false, true)
+    rw [← ENNReal.ofReal_add e1 e2,
+      show (q1 : ℝ) * (q2 : ℝ) + pairCov (q1 : ℝ) (q2 : ℝ) rho
+          + ((1 - (q1 : ℝ)) * (q2 : ℝ) - pairCov (q1 : ℝ) (q2 : ℝ) rho) = (q2 : ℝ) by ring]
+    simp
+
+/-- The one-step law of the first asset under the pair mass function is `Bernoulli(q1)`. -/
+theorem pairPMF_toMeasure_map_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
+    (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map (fun b : Bool × Bool ↦ b.1)
+      = coinMeasure q1 hq1 := by
+  refine Measure.ext_of_singleton fun b ↦ ?_
+  show (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.fst {b} = coinMeasure q1 hq1 {b}
+  rw [Measure.map_apply (by fun_prop) (measurableSet_singleton b),
+    measure_preimage_fst_singleton_eq_sum, coinMeasure_singleton q1 hq1 b]
+  simpa using pairPMF_row_fst q1 q2 rho hq1 h b
+
+/-- The one-step law of the second asset under the pair mass function is `Bernoulli(q2)`. -/
+theorem pairPMF_toMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
+    (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map (fun b : Bool × Bool ↦ b.2)
+      = coinMeasure q2 hq2 := by
+  refine Measure.ext_of_singleton fun b ↦ ?_
+  show (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.snd {b} = coinMeasure q2 hq2 {b}
+  rw [Measure.map_apply (by fun_prop) (measurableSet_singleton b),
+    measure_preimage_snd_singleton_eq_sum, coinMeasure_singleton q2 hq2 b]
+  simpa using pairPMF_col_snd q1 q2 rho hq2 h b
+
+/-- The first `N` step-pairs of a path. -/
+def pairFlips (N : ℕ) (ω : ℕ → Bool × Bool) : Fin N → Bool × Bool := fun i ↦ ω i
+
+lemma measurable_pairFlips (N : ℕ) : Measurable (pairFlips N) :=
+  .of_eval fun i ↦ measurable_pi_apply (i : ℕ)
+
+/-- **The marginals are the coin-flip laws.** The first asset's moves along the joint law are
+i.i.d. `Bernoulli(q1)` flips: pushing the joint law forward under the first asset's move
+sequence gives the one-asset coin-flip measure `coinFlipMeasure q1`. -/
+theorem pairFlipMeasure_map_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
+    (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map (fun ω n ↦ (ω n).1)
+      = coinFlipMeasure q1 hq1 := by
+  have hind : iIndepFun (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ (ω n).1)
+      (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h) :=
+    iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.1) (fun _ ↦ by fun_prop)
+  rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
+  refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
+  show (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
+      (Function.comp (fun x : Bool × Bool ↦ x.1) (fun ω : ℕ → Bool × Bool ↦ ω n))
+    = coinMeasure q1 hq1
+  rw [← Measure.map_map
+      (by fun_prop : Measurable (fun x : Bool × Bool ↦ x.1))
+      (by fun_prop : Measurable (fun ω : ℕ → Bool × Bool ↦ ω n)), pairFlipMeasure]
+  rw [congrArg (Measure.map (fun x : Bool × Bool ↦ x.1)) (Measure.infinitePi_map_eval _ n)]
+  exact pairPMF_toMeasure_map_fst q1 q2 rho hq1 h
+
+/-- The marginals are the coin-flip laws, second asset: the second asset's moves along the
+joint law are i.i.d. `Bernoulli(q2)` flips. -/
+theorem pairFlipMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
+    (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map (fun ω n ↦ (ω n).2)
+      = coinFlipMeasure q2 hq2 := by
+  have hind : iIndepFun (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ (ω n).2)
+      (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h) :=
+    iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.2) (fun _ ↦ by fun_prop)
+  rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
+  refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
+  show (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
+      (Function.comp (fun x : Bool × Bool ↦ x.2) (fun ω : ℕ → Bool × Bool ↦ ω n))
+    = coinMeasure q2 hq2
+  rw [← Measure.map_map
+      (by fun_prop : Measurable (fun x : Bool × Bool ↦ x.2))
+      (by fun_prop : Measurable (fun ω : ℕ → Bool × Bool ↦ ω n)), pairFlipMeasure]
+  rw [congrArg (Measure.map (fun x : Bool × Bool ↦ x.2)) (Measure.infinitePi_map_eval _ n)]
+  exact pairPMF_toMeasure_map_snd q1 q2 rho hq2 h
+
+/-- The joint mass of the first `N` step-pairs is the product of the one-step masses. -/
+theorem pairFlipMeasure_flips_preimage (q1 q2 : ℝ≥0) (rho : ℝ)
+    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b)
+    (N : ℕ) (x : Fin N → Bool × Bool) :
+    pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h (pairFlips N ⁻¹' {x})
+      = ∏ i, ENNReal.ofReal (pairMass (q1 : ℝ) (q2 : ℝ) rho (x i)) := by
+  set xext : ℕ → Bool × Bool := fun k ↦ if hh : k < N then x ⟨k, hh⟩ else (true, true)
+    with hxext
+  have hpi : pairFlips N ⁻¹' {x} = Set.pi (Finset.range N : Finset ℕ) fun k ↦ {xext k} := by
+    ext ω
+    constructor
+    · intro hall k hk
+      refine Set.mem_singleton_iff.2 ?_
+      simp only [hxext]
+      rw [dite_eq_left (mem_range.1 hk)]
+      exact congrFun (Set.mem_singleton_iff.1 hall) ⟨k, mem_range.1 hk⟩
+    · intro hall
+      refine Set.mem_singleton_iff.2 (funext fun i ↦ ?_)
+      have hp := hall i.1 (mem_range.2 i.2)
+      rw [Set.mem_singleton_iff] at hp
+      simp only [hxext] at hp
+      rw [dite_eq_left i.2] at hp
+      exact hp
+  rw [pairFlipMeasure, hpi, Measure.infinitePi_pi _ (fun _ _ ↦ measurableSet_singleton _),
+    Finset.prod_range
+      (fun k : ℕ ↦ (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {xext k})]
+  exact prod_congr rfl fun i _ ↦ by
+    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
+    simp only [hxext]
+    rw [dite_eq_left i.2]
 end MathFin
