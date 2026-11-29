@@ -827,7 +827,7 @@
       "description": "The squared Sharpe ratio Sh²(w) has a critical point (HasDerivAt = 0) at weight w iff the cross-product condition r₂·(Σw)₁ = r₁·(Σw)₂ holds — the genuine first-order condition derived from HasDerivAt of Sh² (not an algebraic identity). Non-degeneracy: variance ≠ 0, expected excess return ≠ 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Choice.Portfolio.SharpeFOCDerivation\n\nopen Real\nopen MathFin\n\ntheorem sharpe_foc_via_calculus_thm\n    (w r₁ r₂ σ₁ σ₂ ρ : ℝ)\n    (hV : MathFin.portfolioVarTwo σ₁ σ₂ ρ w ≠ 0)\n    (hE : MathFin.expectedReturnTwo w r₁ r₂ ≠ 0) :\n    HasDerivAt (fun w' => MathFin.sharpeSqTwo w' r₁ r₂ σ₁ σ₂ ρ) 0 w ↔\n      r₂ * MathFin.marginalVarOne w σ₁ σ₂ ρ = r₁ * MathFin.marginalVarTwo w σ₁ σ₂ ρ :=\n  MathFin.sharpeSqTwo_critical_iff_crossProduct_FOC w r₁ r₂ σ₁ σ₂ ρ hV hE\n"
+        "lean": "import MathFin.Choice.Portfolio.SharpeFOCDerivation\n\nopen Real\nopen MathFin\n\ntheorem sharpe_foc_via_calculus_thm\n    (w r₁ r₂ σ₁ σ₂ ρ : ℝ)\n    (hV : MathFin.portfolioVarTwo σ₁ σ₂ ρ w ≠ 0)\n    (hE : MathFin.expectedReturnTwo w r₁ r₂ ≠ 0) :\n    HasDerivAt (fun w' => MathFin.sharpeSqTwo w' r₁ r₂ σ₁ σ₂ ρ) 0 w ↔\n      r₂ * MathFin.marginalVariance Finset.univ (MathFin.covTwo σ₁ σ₂ ρ) ![w, 1 - w] 0 =\n        r₁ * MathFin.marginalVariance Finset.univ (MathFin.covTwo σ₁ σ₂ ρ) ![w, 1 - w] 1 :=\n  MathFin.sharpeSqTwo_critical_iff_crossProduct_FOC w r₁ r₂ σ₁ σ₂ ρ hV hE\n"
       },
       "metadata": {
         "chapter": 10,
@@ -1487,7 +1487,7 @@
       "description": "In a market on a finite sample space Fin N with a pricing measure Q up to T, a probability measure P charging every state, deterministic initial prices pr and terminal payoffs spanning the states (no nonzero x has Σ_ω x_ω S_k(T)(ω) = 0 for every asset k): at a portfolio θ of cost w₀ > 0 with terminal wealth W > 0, u'(W) > 0 and Σ_ω P{ω} u'(W_ω) W^d_ω = 0 for every budget-neutral d, there is μ > 0 with μ w₀ = E_P[u'(W) W] and u'(W_ω) = μ·sdf(ω) in every state. Local maxima of ∫ u(W) dP on the budget set are stationary (a sibling theorem). The Euler equation is the library's finite one; completeness is a hypothesis; global optimality and incomplete markets are not covered.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Choice.Utility.MarketMarginalUtility\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\ntheorem marginal_utility_is_sdf\n    {N K : ℕ} [NeZero N] (M : Market (Fin K) (Fin N)) {T : ℝ≥0} {Q : Measure (Fin N)}\n    [IsProbabilityMeasure M.P] (hP : ∀ ω, 0 < M.P.real {ω}) (hQ : M.IsPricingMeasure T Q)\n    {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {pr : Fin K → ℝ}\n    (hpr : ∀ k ω, M.asset k 0 ω = pr k)\n    (hcomplete : ∀ x : Fin N → ℝ, (∀ k, ∑ ω, x ω * M.asset k T ω = 0) → x = 0)\n    {u : ℝ → ℝ} {w₀ : ℝ} {θ : Fin K → ℝ} (hθ : portfolioCost pr θ = w₀) (hw₀ : 0 < w₀)\n    (hW : ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) θ ω)\n    (hu : ∀ ω, 0 < deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω))\n    (hfoc : ∀ d, portfolioCost pr d = 0 →\n      ∑ ω, M.P.real {ω} * deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) *\n        portfolioPayoff (fun j ↦ M.asset j T) d ω = 0) :\n    ∃ μ : ℝ, 0 < μ ∧\n      μ * w₀ = ∑ ω, M.P.real {ω} * deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) *\n        portfolioPayoff (fun j ↦ M.asset j T) θ ω ∧\n      ∀ ω, deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) = μ * M.sdf Q T ω :=\n  MathFin.Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary hP hQ hN₀ hpr hcomplete hθ\n    hw₀ hW hu hfoc\n"
+        "lean": "import MathFin.Choice.Utility.MarketMarginalUtility\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\ntheorem marginal_utility_is_sdf\n    {N K : ℕ} [NeZero N] (M : Market (Fin K) (Fin N)) {T : ℝ≥0} {Q : Measure (Fin N)}\n    [IsProbabilityMeasure M.P] (hP : ∀ ω, 0 < M.P.real {ω}) (hQ : M.IsPricingMeasure T Q)\n    {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {pr : Fin K → ℝ}\n    (hpr : ∀ k ω, M.asset k 0 ω = pr k)\n    (hcomplete : ∀ x : Fin N → ℝ, (∀ k, ∑ ω, x ω * M.asset k T ω = 0) → x = 0)\n    {u : ℝ → ℝ} {w₀ : ℝ} {θ : Fin K → ℝ} (hθ : portfolioCost pr θ = w₀) (hw₀ : 0 < w₀)\n    (hW : ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) θ ω)\n    (hu : ∀ ω, 0 < deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω))\n    (hfoc : ∀ d, portfolioCost pr d = 0 →\n      ∑ ω, M.P.real {ω} * deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) *\n        portfolioPayoff (fun j ↦ M.asset j T) d ω = 0) :\n    ∃ μ : ℝ, 0 < μ ∧\n      μ * w₀ = ∑ ω, M.P.real {ω} * deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) *\n        portfolioPayoff (fun j ↦ M.asset j T) θ ω ∧\n      ∀ ω, deriv u (portfolioPayoff (fun j ↦ M.asset j T) θ ω) = μ * M.sdf Q T ω :=\n  MathFin.Market.IsPricingMeasure.exists_deriv_eq_mul_sdf_of_stationary hQ ⟨hP, hN₀, hpr, hcomplete⟩ hθ\n    hw₀ hW hu hfoc\n"
       },
       "metadata": {
         "chapter": 10,
@@ -1516,7 +1516,7 @@
       "description": "In the complete finite market of mf-marginal-utility-is-sdf, a portfolio θ of cost w₀ > 0 and terminal wealth W > 0 whose expected log-wealth is stationary on the budget set (Σ_ω P{ω} W_ω⁻¹ W^d_ω = 0 for every budget-neutral d) has sdf(ω) = w₀ / W_ω in every state. The stochastic discount factor is w₀ over that wealth. A sibling theorem gives E_P[S_k(T)/W] = S_k(0)/w₀: prices deflated by that wealth are P-martingales over the one period. The hypothesis is the first-order condition; that the portfolio maximises expected log-wealth is not proved. One period, finite sample space and complete market; the continuous-time numéraire-portfolio theorem is not covered.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Choice.Utility.MarketMarginalUtility\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\ntheorem log_optimal_sdf_numeraire\n    {N K : ℕ} [NeZero N] (M : Market (Fin K) (Fin N)) {T : ℝ≥0} {Q : Measure (Fin N)}\n    [IsProbabilityMeasure M.P] (hP : ∀ ω, 0 < M.P.real {ω}) (hQ : M.IsPricingMeasure T Q)\n    {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {pr : Fin K → ℝ}\n    (hpr : ∀ k ω, M.asset k 0 ω = pr k)\n    (hcomplete : ∀ x : Fin N → ℝ, (∀ k, ∑ ω, x ω * M.asset k T ω = 0) → x = 0)\n    {w₀ : ℝ} {θ : Fin K → ℝ} (hθ : portfolioCost pr θ = w₀) (hw₀ : 0 < w₀)\n    (hW : ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) θ ω)\n    (hfoc : ∀ d, portfolioCost pr d = 0 →\n      ∑ ω, M.P.real {ω} * (portfolioPayoff (fun j ↦ M.asset j T) θ ω)⁻¹ *\n        portfolioPayoff (fun j ↦ M.asset j T) d ω = 0) (ω : Fin N) :\n    M.sdf Q T ω = w₀ / portfolioPayoff (fun j ↦ M.asset j T) θ ω :=\n  MathFin.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal hP hQ hN₀ hpr hcomplete hθ hw₀ hW hfoc ω\n"
+        "lean": "import MathFin.Choice.Utility.MarketMarginalUtility\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\ntheorem log_optimal_sdf_numeraire\n    {N K : ℕ} [NeZero N] (M : Market (Fin K) (Fin N)) {T : ℝ≥0} {Q : Measure (Fin N)}\n    [IsProbabilityMeasure M.P] (hP : ∀ ω, 0 < M.P.real {ω}) (hQ : M.IsPricingMeasure T Q)\n    {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) {pr : Fin K → ℝ}\n    (hpr : ∀ k ω, M.asset k 0 ω = pr k)\n    (hcomplete : ∀ x : Fin N → ℝ, (∀ k, ∑ ω, x ω * M.asset k T ω = 0) → x = 0)\n    {w₀ : ℝ} {θ : Fin K → ℝ} (hθ : portfolioCost pr θ = w₀) (hw₀ : 0 < w₀)\n    (hW : ∀ ω, 0 < portfolioPayoff (fun j ↦ M.asset j T) θ ω)\n    (hfoc : ∀ d, portfolioCost pr d = 0 →\n      ∑ ω, M.P.real {ω} * (portfolioPayoff (fun j ↦ M.asset j T) θ ω)⁻¹ *\n        portfolioPayoff (fun j ↦ M.asset j T) d ω = 0) (ω : Fin N) :\n    M.sdf Q T ω = w₀ / portfolioPayoff (fun j ↦ M.asset j T) θ ω :=\n  MathFin.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal hQ ⟨hP, hN₀, hpr, hcomplete⟩ hθ hw₀ hW hfoc ω\n"
       },
       "metadata": {
         "chapter": 10,
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "mf-expected-utility-integral",
-      "name": "Expected Utility Is the Integral Against the Lottery",
+      "name": "Finite Weighted Utility as an Integral",
       "description": "For non-negative weights p on a finite set s of a type with measurable singletons, the expected utility Σ_{i∈s} p_i u_i equals ∫ u dμ for the measure μ = Σ_{i∈s} p_i δ_i (Measure.ofWeights s p). The weights are not required to sum to one.",
       "domain": "mathematical_finance",
       "code": {
@@ -1548,11 +1548,11 @@
       },
       "metadata": {
         "chapter": 10,
-        "reference": "Föllmer and Schied, Stochastic Finance, §1.1",
+        "reference": "Föllmer and Schied, Stochastic Finance, §2.3",
         "citations": [
           {
             "key": "FollmerSchied",
-            "locator": "§1.1"
+            "locator": "§2.3"
           }
         ],
         "difficulty": "advanced",
@@ -1592,6 +1592,31 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFin/Choice/Performance/MarchenkoPasturEdge.lean: the width identity (mpUpperEdge_sub_mpLowerEdge), the ordering (mpLowerEdge_le_mpUpperEdge, le_mpUpperEdge), the degeneracy characterization (mpUpperEdge_eq_variance_iff), the c <= 1 sandwich side (mpLowerEdge_le_variance_of_le_one), the rank-boundary characterization (mpLowerEdge_eq_zero_iff), the product formula (mpUpperEdge_mul_mpLowerEdge), strict monotonicity (mpUpperEdge_lt_of_lt), continuity of both edge maps (continuous_mpUpperEdge, continuous_mpLowerEdge), the limits (tendsto_mpUpperEdge_zero, tendsto_mpLowerEdge_zero, tendsto_mpLowerEdge_one, tendsto_mpUpperEdge_atTop), the de Prado reciprocal form (mpUpperEdge_inv, mpLowerEdge_inv), and the quadratic scaling (mpUpperEdge_const_mul, mpLowerEdge_const_mul), plus an equicorrelation matrix's trace being its dimension (trace_equicorrelationMatrix_eq_card, importing Choice/Portfolio/Equicorrelation.lean); the benchmark snippet additionally states, side by side with no logical link, the existing equal-weight diversification floor of QRM Ex. 6.16 (portfolioVarN_equicorrelation_equal_weights) and the c <= 1 sandwich at sigma = 1. SCOPE: the closed forms and their algebra only. The Marchenko-Pastur theorem itself - almost-sure weak convergence of the empirical spectral distribution of a sample covariance matrix to the law these endpoints support - is NOT proved; no probabilistic object appears; the atom at zero for c > 1 and the density on the support interval are not treated. Axioms-clean. The spectral bridge (sum_eigenvalues_eq_card, average_eigenvalue_mem_Icc_mpEdges, sum_eigenvalues_equicorrelationMatrix) uses Matrix.IsHermitian.trace_eq_sum_eigenvalues and places only the average eigenvalue (1) in the edge interval; it is not a statement about the spectral distribution."
+      }
+    },
+    {
+      "id": "mf-vnm-representation",
+      "name": "von Neumann–Morgenstern Representation Theorem",
+      "description": "A preference R on the lotteries over a finite outcome type, the points of Mathlib's standard simplex, that is complete and transitive, satisfies independence at every weight in (0,1] and the textbook continuity axiom (p ≻ q ≻ r gives weights α, β in (0,1) with mix α p r ≻ q ≻ mix β p r) is represented by expected utility: there is u with R p q ↔ Σ q_i u_i ≤ Σ p_i u_i, and the representing utilities are exactly the a·u + b with a > 0. Finitely many outcomes only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation\n\nopen MathFin\n\ntheorem vnm_representation' {O : Type*} [Fintype O]\n    {R : Convexity.StdSimplex ℝ O → Convexity.StdSimplex ℝ O → Prop}\n    (hR : IsVNMPreference R) :\n    ∃ u : O → ℝ, IsEURepresentation R u ∧\n      ∀ v : O → ℝ, IsEURepresentation R v ↔\n        ∃ a b : ℝ, 0 < a ∧ ∀ o, v o = a * u o + b :=\n  vnm_representation hR\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "von Neumann and Morgenstern 1944; Föllmer and Schied, Stochastic Finance, §2.2",
+        "citations": [
+          {
+            "key": "VonNeumannMorgenstern1944"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFin.vnm_representation in MathFin/Choice/Utility/VonNeumannMorgensternRepresentation.lean), by the Herstein–Milnor calibration against a best and a worst degenerate lottery. Scope: finitely many outcomes (Fintype O); lotteries are the points of Mathlib's standard simplex StdSimplex ℝ O and the preference is a relation on them, with the mixture StdSimplex.mix; independence is the iff form at weights in (0,1]; continuity is the textbook strict form (α, β ∈ (0,1)). The converse (expected-utility preferences satisfy the axioms) is isVNMPreference_prefersEU / isVNMPreference_iff_exists_eu in the same module. Axioms-clean."
       }
     }
   ]
