@@ -8,6 +8,7 @@ module
 public import MathFin.Init
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.CarrMadanMarket
+public import Mathlib.Analysis.Calculus.LHopital
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -49,7 +50,8 @@ small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` 
 
 ## References
 
-* [R. White, *Equity Variance Swap with Dividends*][White2012EquityVarianceSwaps], §1, eqs. (15)–(17)
+* [R. White, *Equity Variance Swap with Dividends*][White2012EquityVarianceSwaps],
+  §1, eqs. (15)–(17)
 * [Carr and Madan][CarrMadan2001]
 
 ## Tags
@@ -359,7 +361,38 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     {D : ℝ → ℝ} {c : ℝ} (hD : ∀ t ∈ Set.Ioi (0 : ℝ), HasDerivAt C (D t) t)
     (hc : Tendsto (fun t ↦ (D t + 1) / t) (𝓝[>] 0) (𝓝 c)) :
     Tendsto (fun k ↦ (C k + k - 1) / k ^ 2) (𝓝[>] 0) (𝓝 (c / 2)) := by
-  sorry
+  have hP : Tendsto (fun k : ℝ ↦ C k + k - 1) (𝓝[>] 0) (𝓝 0) := by
+    have h1 : Tendsto (fun k : ℝ ↦ C k - 1) (𝓝[>] 0) (𝓝 0) := by
+      have := hC.tendsto_one.sub_const (1 : ℝ)
+      simpa using this
+    have h2 : Tendsto (fun k : ℝ ↦ k) (𝓝[>] 0) (𝓝 0) :=
+      ((continuous_id (X := ℝ)).continuousAt (x := (0 : ℝ))).tendsto.mono_left
+        nhdsWithin_le_nhds
+    have h3 : Tendsto (fun k : ℝ ↦ (C k - 1) + k) (𝓝[>] 0) (𝓝 (0 + 0)) := h1.add h2
+    have h3' : Tendsto (fun k : ℝ ↦ (C k - 1) + k) (𝓝[>] 0) (𝓝 0) := by
+      simpa using h3
+    exact h3'.congr' (Eventually.of_forall fun k ↦
+      show (C k - 1) + k = C k + k - 1 from by ring)
+  have hdiv : Tendsto (fun x : ℝ ↦ (D x + 1) / (2 * x)) (𝓝[>] 0) (𝓝 (c / 2)) := by
+    have h : Tendsto (fun x : ℝ ↦ (D x + 1) / x / 2) (𝓝[>] 0) (𝓝 (c / 2)) :=
+      hc.div_const (2 : ℝ)
+    refine h.congr' (Eventually.of_forall fun x ↦ ?_)
+    field_simp
+  have hg : Tendsto (fun x : ℝ ↦ x ^ 2) (𝓝[>] 0) (𝓝 0) := by
+    have h := (continuous_pow 2).tendsto (0 : ℝ)
+    simpa using h.mono_left nhdsWithin_le_nhds
+  exact HasDerivAt.lhopital_zero_right_on_Ioo
+    (a := (0 : ℝ)) (b := (1 : ℝ)) (l := 𝓝 (c / 2))
+    (f := fun x : ℝ ↦ C x + x - 1) (f' := fun x : ℝ ↦ D x + 1)
+    (g := fun x : ℝ ↦ x ^ 2) (g' := fun x : ℝ ↦ 2 * x)
+    (by norm_num)
+    (fun x hx => ((hD x (mem_Ioi.2 hx.1)).add (hasDerivAt_id x)).sub_const
+      (1 : ℝ))
+    (fun x _hx => ((hasDerivAt_id x).pow 2).congr_deriv
+      (by simp only [Nat.cast_ofNat, id_eq, pow_one]; ring))
+    (fun x hx => mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (ne_of_gt (mem_Ioi.2 hx.1)))
+    hP hg
+    hdiv
 
 /-- `θ · (c − log a)` tends to infinity along `a → 0⁺` for `θ > 0`. -/
 private theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
@@ -432,7 +465,8 @@ theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
         (lt_of_lt_of_le (lt_min ha' hmpos) hK.1))).intervalIntegrable
     have hintm2 : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume m A :=
       (hcont.mono (show Set.uIcc m A ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
-        (lt_of_lt_of_le hmpos (le_trans (le_of_eq (min_eq_left hmA).symm) hK.1)))).intervalIntegrable
+        (lt_of_lt_of_le hmpos
+          (le_trans (le_of_eq (min_eq_left hmA).symm) hK.1)))).intervalIntegrable
     have hintw : IntervalIntegrable (fun K : ℝ ↦ ((1 + d₀) / 2) * K⁻¹) volume a m :=
       ((((continuousOn_id (α := ℝ)).inv₀ fun K hK ↦ (mem_Ioi.1 hK).ne').const_mul
         ((1 + d₀) / 2)).mono (show Set.uIcc a m ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
