@@ -28,8 +28,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### APT exact-factor pricing (2026-11-25)
 
-One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus 935 → 936 (891 full
-before, 892 after).
+One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
 - **`mf-apt-pricing`** (MathFin/Choice/Portfolio/ArbitragePricingTheory.lean): the exact-factor
   no-arbitrage condition `ExactFactorNoArbitrage` and Ross's premia decomposition
