@@ -124,8 +124,9 @@ coefficient `rho`: $\rho \sqrt{q_1 (1 - q_1) q_2 (1 - q_2)}$. -/
 noncomputable def pairCov (q1 q2 rho : ℝ) : ℝ := rho * pairSd q1 q2
 
 /-- The one-step joint mass table of the two-asset tree. Asset `1` moves up with probability
-`q1` and asset `2` with probability `q2` (the marginals are Bernoulli, `pairMass_marginal`),
-and the joint up-and-up mass carries the correlation term `pairCov q1 q2 rho`
+`q1` and asset `2` with probability `q2` (the marginals are Bernoulli,
+`pairMass_marginal_row`, `pairMass_marginal_col`), and the joint up-and-up mass carries the
+correlation term `pairCov q1 q2 rho`
 (`pairMass_unique`: this is the unique table with those marginals and joint up-mass). -/
 noncomputable def pairMass (q1 q2 rho : ℝ) : Bool × Bool → ℝ
   | (true, true) => q1 * q2 + pairCov q1 q2 rho
@@ -292,7 +293,7 @@ private lemma pairPMF_row_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
       show (1 - (q1 : ℝ)) * (q2 : ℝ) - pairCov (q1 : ℝ) (q2 : ℝ) rho
           + ((1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho)
         = 1 - (q1 : ℝ) by ring]
-    show ((1 : ℝ≥0) : ℝ≥0∞) - (q1 : ℝ≥0∞) = ENNReal.ofReal (1 - (q1 : ℝ))
+    change ((1 : ℝ≥0) : ℝ≥0∞) - (q1 : ℝ≥0∞) = ENNReal.ofReal (1 - (q1 : ℝ))
     rw [← ENNReal.coe_sub, ENNReal.coe_nnreal_eq (1 - q1), NNReal.coe_sub hq1]
     rfl
   · simp only [pairMass_tt, pairMass_tf]
@@ -325,7 +326,7 @@ private lemma pairPMF_col_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
       show (q1 : ℝ) * (1 - (q2 : ℝ)) - pairCov (q1 : ℝ) (q2 : ℝ) rho
           + ((1 - (q1 : ℝ)) * (1 - (q2 : ℝ)) + pairCov (q1 : ℝ) (q2 : ℝ) rho)
         = 1 - (q2 : ℝ) by ring]
-    show ((1 : ℝ≥0) : ℝ≥0∞) - (q2 : ℝ≥0∞) = ENNReal.ofReal (1 - (q2 : ℝ))
+    change ((1 : ℝ≥0) : ℝ≥0∞) - (q2 : ℝ≥0∞) = ENNReal.ofReal (1 - (q2 : ℝ))
     rw [← ENNReal.coe_sub, ENNReal.coe_nnreal_eq (1 - q2), NNReal.coe_sub hq2]
     rfl
   · simp only [pairMass_tt, pairMass_ft]
@@ -344,7 +345,7 @@ theorem pairPMF_toMeasure_map_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
     (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map (fun b : Bool × Bool ↦ b.1)
       = coinMeasure q1 hq1 := by
   refine Measure.ext_of_singleton fun b ↦ ?_
-  show (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.fst {b} = coinMeasure q1 hq1 {b}
+  change (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.fst {b} = coinMeasure q1 hq1 {b}
   rw [Measure.map_apply (by fun_prop) (measurableSet_singleton b),
     measure_preimage_fst_singleton_eq_sum, coinMeasure_singleton q1 hq1 b]
   simpa using pairPMF_row_fst q1 q2 rho hq1 h b
@@ -355,7 +356,7 @@ theorem pairPMF_toMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
     (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map (fun b : Bool × Bool ↦ b.2)
       = coinMeasure q2 hq2 := by
   refine Measure.ext_of_singleton fun b ↦ ?_
-  show (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.snd {b} = coinMeasure q2 hq2 {b}
+  change (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure.map Prod.snd {b} = coinMeasure q2 hq2 {b}
   rw [Measure.map_apply (by fun_prop) (measurableSet_singleton b),
     measure_preimage_snd_singleton_eq_sum, coinMeasure_singleton q2 hq2 b]
   simpa using pairPMF_col_snd q1 q2 rho hq2 h b
@@ -378,7 +379,7 @@ theorem pairFlipMeasure_map_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
     iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.1) (fun _ ↦ by fun_prop)
   rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
   refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
-  show (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
+  change (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
       (Function.comp (fun x : Bool × Bool ↦ x.1) (fun ω : ℕ → Bool × Bool ↦ ω n))
     = coinMeasure q1 hq1
   rw [← Measure.map_map
@@ -398,7 +399,7 @@ theorem pairFlipMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
     iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.2) (fun _ ↦ by fun_prop)
   rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
   refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
-  show (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
+  change (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
       (Function.comp (fun x : Bool × Bool ↦ x.2) (fun ω : ℕ → Bool × Bool ↦ ω n))
     = coinMeasure q2 hq2
   rw [← Measure.map_map
@@ -460,10 +461,10 @@ lemma PairAdaptedAt.mono {m n : ℕ} {X : (ℕ → Bool × Bool) → ℝ} (hmn :
     PairAdaptedAt m X → PairAdaptedAt n X :=
   fun h ω ω' hω ↦ h ω ω' fun i hi ↦ hω i (hi.trans_le hmn)
 
-/-- A function depending on one path pointwise scales is adapted when the function is. -/
+/-- A pointwise scalar multiple of an adapted function is adapted. -/
 lemma PairAdaptedAt.const_mul {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (c : ℝ) (hf : PairAdaptedAt n f) :
     PairAdaptedAt n fun ω ↦ c * f ω := fun ω ω' h ↦ by
-  show c * f ω = c * f ω'
+  change c * f ω = c * f ω'
   rw [hf ω ω' h]
 
 /-- The natural filtration of the step-pairs, `𝓕ₙ = σ(ω₀, …, ω_{n−1})`. -/
@@ -616,7 +617,7 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
     filter_upwards [hind_cond b] with ω hω
     exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
   · refine Filter.Eventually.of_forall fun ω ↦ ?_
-    show (∑ i : Bool × Bool,
+    change (∑ i : Bool × Bool,
       fun ω' ↦ f (Function.update ω' n i) * pairMass q1 q2 rho i) ω
         = ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b)
     rw [Finset.sum_apply]
@@ -685,14 +686,14 @@ lemma projSnd_update (ω : ℕ → Bool × Bool) (n : ℕ) (b : Bool × Bool) :
 lemma twoSpot1_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot1 S₀ u d n ω * (if b.1 then u 0 else d 0) := by
-  show spotPath (S₀ 0) (u 0) (d 0) (n + 1) (fun m ↦ (Function.update ω n b m).1)
+  change spotPath (S₀ 0) (u 0) (d 0) (n + 1) (fun m ↦ (Function.update ω n b m).1)
       = spotPath (S₀ 0) (u 0) (d 0) n (fun m ↦ (ω m).1) * (if b.1 then u 0 else d 0)
   rw [projFst_update, spotPath_update_succ]
 
 lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot2 S₀ u d n ω * (if b.2 then u 1 else d 1) := by
-  show spotPath (S₀ 1) (u 1) (d 1) (n + 1) (fun m ↦ (Function.update ω n b m).2)
+  change spotPath (S₀ 1) (u 1) (d 1) (n + 1) (fun m ↦ (Function.update ω n b m).2)
       = spotPath (S₀ 1) (u 1) (d 1) n (fun m ↦ (ω m).2) * (if b.2 then u 1 else d 1)
   rw [projSnd_update, spotPath_update_succ]
 
@@ -950,7 +951,7 @@ theorem twoAssetPrice_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2
   have hφ : AEMeasurable (fun ω : ℕ → Bool × Bool ↦ ω 0) (pairFlipMeasure q1 q2 rho h) :=
     (measurable_pi_apply 0).aemeasurable
   simp only [twoSpot1_one, twoSpot2_one]
-  show Real.exp (-r) * ∫ ω,
+  change Real.exp (-r) * ∫ ω,
       (fun x : Bool × Bool ↦ g (S₀ 0 * (if x.1 = true then u 0 else d 0))
         (S₀ 1 * (if x.2 = true then u 1 else d 1))) (ω 0)
     ∂pairFlipMeasure q1 q2 rho h = _
@@ -1039,10 +1040,3 @@ theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d 
   exact hint
 
 end MathFin
-
-
-
-
-
-
-

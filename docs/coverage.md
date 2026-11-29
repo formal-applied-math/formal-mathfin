@@ -29,8 +29,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 ### Two-asset binomial tree with correlated moves (2026-11-29)
 
 Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
-`MathFin/Models/Binomial/CorrelatedTree.lean`. The equity scan's row B16 (3-D correlated
-trees, Hull OFOD 11th ed. section 27.7) is closed at `full`: the correlated Bernoulli pair
+`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree (Hull OFOD 11th ed.
+section 27.7, Modeling Two Correlated Variables Using a 3-Dimensional Tree) is closed at
+`full`. The correlated Bernoulli pair
 `pairMass q1 q2 rho` has Bernoulli marginals for any parameters
 (`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`) and is the unique table
 with its marginals and joint up mass (`pairMass_unique`); its move indicators' covariance is
@@ -49,7 +50,6 @@ discounted sum over the `2^N` step-pair patterns (`integral_comp_pairFlips`,
 across steps, monitoring off the grid, and the correlation-spread comparison between pricing
 measures (the market is incomplete; the pricing measure is a one-parameter family indexed by
 the feasible correlation).
-
 
 ### The 2026-11-25 merge
 
