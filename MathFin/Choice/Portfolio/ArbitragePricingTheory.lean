@@ -52,10 +52,13 @@ loading columns.
 * `factorPremium_eq_marketPremium`: the one-factor case prices exactly as the CAPM
   equilibrium. With the loading equal to the CAPM beta (`MathFin.beta`) and the market
   portfolio tangent (`CAPM_from_market_equilibrium`), every premia decomposition is
-  determined: any pair `lam₀, lam` reproducing the returns on `s` has `lam₀ = 0` and
+  determined: any pair `lam₀, lam` reproducing the excess returns on `s` has `lam₀ = 0` and
   `lam` the market's expected excess return, so the decomposition takes the security
   market line's form. Existence is the exact-factor condition's job
-  (`exists_premia_of_exactFactorNoArbitrage`). This does not derive the CAPM: the
+  (`exists_premia_of_exactFactorNoArbitrage`). The bridge from the gross payoff `a` of the
+  decomposition to the excess return `μ_excess` is not formalised: the statement takes the
+  excess-return decomposition as its hypothesis (the link runs through
+  `lam0_eq_of_zeroLoadingAsset`). This does not derive the CAPM: the
   equilibrium hypothesis is assumed, exactly as in `Choice.Portfolio.CAPMEquilibrium`.
 
 ## References
@@ -313,7 +316,10 @@ exact-factor no-arbitrage condition supplies them at unit prices,
 μ_excess`, the market's expected excess return, so the decomposition takes the security
 market line's form `μ i = lam * β i`. The hypotheses include a zero-loading asset and a
 nonzero-loading asset on `s`: they pin the intercept and identify the premium in this proof's
-argument. The equilibrium relation is `CAPM_from_market_equilibrium`. -/
+argument. The decomposition is stated for excess returns `μ_excess`; the bridge from the gross
+payoff `a` of `exists_premia_of_isPricingMeasure` to `μ_excess` is not formalised here (the link
+goes through `lam0_eq_of_zeroLoadingAsset`). The equilibrium relation is
+`CAPM_from_market_equilibrium`. -/
 theorem factorPremium_eq_marketPremium {ι : Type*} {s : Finset ι}
     {Sg : ι → ι → ℝ} {w_M μ_excess β : ι → ℝ}
     (h_FOC : ∀ j ∈ s, ∀ k ∈ s, μ_excess k * marginalVariance s Sg w_M j =
