@@ -44,7 +44,7 @@ quanto forward itself, making the price Black's formula on `quantoForward` liter
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 17 §17.2
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 30.3
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 30.4
 * [Reiner (1992)][Reiner1992]
 
 ## Tags

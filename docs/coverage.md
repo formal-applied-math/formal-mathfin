@@ -47,7 +47,7 @@ corpus goes from 935 entries to 936 (full: 891 → 892, library wrappers 18, red
   `log(F_quanto/K) = log(S₀/K) + (r_dom − ρ σ_S σ_FX)·T`), so the shift changed the drift and not
   the diffusion coefficient and no FX volatility enters. Cited: Bagaria ch. 17 §17.2 (the
   exercise stating that the quanto option prices as the ordinary Black formula on the quanto
-  forward, volatility unchanged), Reiner (1992) as the sibling grounding cites it, Hull §30.3.
+  forward, volatility unchanged), Reiner (1992) as the sibling grounding cites it, Hull §30.4.
   Disclosed out of scope: the price is the FX-density-weighted expectation at one date in the
   joint-Gaussian terminal model, as in `quantoForward_of_gaussian`; the density is not derived
   from an exchange-rate dynamics pair and the numéraire identity of the tilt (that the tilt is
