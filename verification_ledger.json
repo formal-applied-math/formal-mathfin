@@ -2582,9 +2582,9 @@
     "mf-correlated-asset-trees": {
       "benchmark_file": "binomial.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.7,
-      "input_hash": "05df410998e564aa7836acd6448a6871c4e221c2f889dceab2ccbf9907f1a8cb",
-      "verified_at_commit": "ffe55c3"
+      "elapsed_s": 4.0,
+      "input_hash": "91f39926b928c29884e4e53851c6e45b88441b0c92f516b4c03e2a92eb9ce60a",
+      "verified_at_commit": "bfec479"
     },
     "mf-coupon-bond-strict-anti": {
       "benchmark_file": "interest_rates.json",
