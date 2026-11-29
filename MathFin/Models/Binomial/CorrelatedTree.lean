@@ -153,8 +153,10 @@ theorem pairMass_sum (q1 q2 rho : ℝ) : ∑ b : Bool × Bool, pairMass q1 q2 rh
   simp
   ring
 
-/-- **The marginals are Bernoulli**: each row of the table sums to `q1` (the first asset's
-up-probability) and each column to `q2`, for any parameters. -/
+/-- **The row/column sums.** Each row of the table sums to `q1` and each column to `q2`, for
+any parameters; for `q1, q2 ∈ [0, 1]` these are the Bernoulli marginals of the two assets'
+moves (outside that range the sums are the same identities, but no longer marginals of
+anything). -/
 theorem pairMass_marginal_row (q1 q2 rho : ℝ) (x : Bool) :
     ∑ b : Bool, pairMass q1 q2 rho (x, b) = if x then q1 else 1 - q1 := by
   cases x <;> simp <;> ring
@@ -667,35 +669,33 @@ noncomputable def twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bo
 noncomputable def twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bool × Bool) : ℝ :=
   spotPath (S₀ 1) (u 1) (d 1) k (fun n ↦ (ω n).2)
 
-lemma projFst_update (ω : ℕ → Bool × Bool) (n : ℕ) (b : Bool × Bool) :
-    (fun m ↦ (Function.update ω n b m).1) = Function.update (fun m ↦ (ω m).1) n b.1 := by
-  funext m
-  by_cases h : m = n
-  · subst h
-    simp
-  · simp [Function.update_of_ne h]
-
-lemma projSnd_update (ω : ℕ → Bool × Bool) (n : ℕ) (b : Bool × Bool) :
-    (fun m ↦ (Function.update ω n b m).2) = Function.update (fun m ↦ (ω m).2) n b.2 := by
-  funext m
-  by_cases h : m = n
-  · subst h
-    simp
-  · simp [Function.update_of_ne h]
-
 lemma twoSpot1_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot1 S₀ u d n ω * (if b.1 then u 0 else d 0) := by
+  have hproj : (fun m ↦ (Function.update ω n b m).1)
+      = Function.update (fun m ↦ (ω m).1) n b.1 := by
+    funext m
+    by_cases h : m = n
+    · subst h
+      simp
+    · simp [Function.update_of_ne h]
   change spotPath (S₀ 0) (u 0) (d 0) (n + 1) (fun m ↦ (Function.update ω n b m).1)
       = spotPath (S₀ 0) (u 0) (d 0) n (fun m ↦ (ω m).1) * (if b.1 then u 0 else d 0)
-  rw [projFst_update, spotPath_update_succ]
+  rw [hproj, spotPath_update_succ]
 
 lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot2 S₀ u d n ω * (if b.2 then u 1 else d 1) := by
+  have hproj : (fun m ↦ (Function.update ω n b m).2)
+      = Function.update (fun m ↦ (ω m).2) n b.2 := by
+    funext m
+    by_cases h : m = n
+    · subst h
+      simp
+    · simp [Function.update_of_ne h]
   change spotPath (S₀ 1) (u 1) (d 1) (n + 1) (fun m ↦ (Function.update ω n b m).2)
       = spotPath (S₀ 1) (u 1) (d 1) n (fun m ↦ (ω m).2) * (if b.2 then u 1 else d 1)
-  rw [projSnd_update, spotPath_update_succ]
+  rw [hproj, spotPath_update_succ]
 
 lemma pairAdaptedAt_twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
     PairAdaptedAt k (twoSpot1 S₀ u d k) := by
@@ -981,9 +981,10 @@ theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : 
 
 
 /-- **The two-asset market prices an option on the joint moves at its tree sum.** A cash flow at
-`T` on step `N` paying `g` of the two spots is priced by the market, under the joint law with the
-CRR marginals, at the discounted sum over the `2^N` step-pair patterns of the product of the
-one-step masses times the payoff at the joint node. -/
+`T` on step `N` paying `g` of the two spots is priced by the market, under any feasible joint
+law (in particular the one with the CRR marginals, `isPricingMeasure_pairFlipMeasure`), at the
+discounted sum over the `2^N` step-pair patterns of the product of the one-step masses times
+the payoff at the joint node. -/
 theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
     (r h : ℝ) (hh : 0 ≤ h) {q1 q2 rho : ℝ} (hpos : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     {T : ℝ≥0} {N : ℕ} (hTN : (T : ℝ) / h = N) {a : Payoff (Fin 2)} {g : ℝ → ℝ → ℝ}
