@@ -45,10 +45,11 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
 The one-step Euler–Maruyama scheme for the GBM
 `dS = r·S dt + σ·S dW` discretizes one step of length `Δ` to
 `S₀(1 + rΔ + σ√Δ·z)` (`eulerGbmStep`): its mean is the linearization `S₀(1 + rΔ)` and its
-variance `σ²S₀²Δ` (module-internal lemmas). The mean is at most the exact GBM step's mean
-`S₀e^{rΔ}` for `0 ≤ S₀` and `0 ≤ Δ` (`eulerGbmStep_mean_le_exact`), and the variance is at
-most the exact step's `S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for `0 ≤ rΔ` and `0 ≤ Δ`
-(`eulerGbmStep_variance_le_exact`). Only these one-step moment comparisons are proved; no
+variance `σ²S₀²Δ` (`eulerGbmStep_mean_eq`, `eulerGbmStep_variance_eq`). The mean is at most
+the exact GBM step's mean `S₀e^{rΔ}` for `0 ≤ S₀` and `0 ≤ Δ`
+(`eulerGbmStep_mean_le_exact`), and the variance is at most the exact step's
+`S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for `0 ≤ rΔ` and `0 ≤ Δ` (`eulerGbmStep_variance_le_exact`).
+Only these one-step moment results are proved; no
 statement about the bias of an Euler-scheme price, nor any convergence of the scheme, is.
 
 ## Main definitions
@@ -64,6 +65,8 @@ statement about the bias of an Euler-scheme price, nor any convergence of the sc
 * `pathwiseDelta_deriv`: the derivative under the expectation is the pathwise estimator's
   mean.
 * `hasDerivAt_marketPrice_S`: the market price's spot-derivative is `Φ(d₁)`.
+* `eulerGbmStep_mean_eq`, `eulerGbmStep_variance_eq`: the Euler step's mean `S₀(1 + rΔ)` and
+  variance `σ²S₀²Δ` (second-moment form, for `0 ≤ Δ`).
 * `eulerGbmStep_mean_le_exact`, `eulerGbmStep_variance_le_exact`: the Euler step's mean and
   variance are at most the exact GBM step's (mean for `0 ≤ S₀`, `0 ≤ Δ`; variance for
   `0 ≤ rΔ`, `0 ≤ Δ`).
@@ -124,14 +127,14 @@ private lemma eulerGbmStep_hasLaw (hZ : HasLaw Z (gaussianReal 0 1) Q) :
 
 omit [IsProbabilityMeasure Q] in
 /-- The Euler step's mean is the linearized drift `S₀(1 + rΔ)`. -/
-private lemma eulerGbmStep_mean_eq (hZ : HasLaw Z (gaussianReal 0 1) Q) :
+lemma eulerGbmStep_mean_eq (hZ : HasLaw Z (gaussianReal 0 1) Q) :
     ∫ ω, eulerGbmStep S r σ Δ (Z ω) ∂Q = S * (1 + r * Δ) := by
   rw [(eulerGbmStep_hasLaw hZ).integral_eq, integral_id_gaussianReal]
 
 omit [IsProbabilityMeasure Q] in
 /-- The Euler step's variance is `σ²S₀²Δ` for a nonnegative step, in the second-moment form
 `𝔼[X²] − 𝔼[X]²`. -/
-private lemma eulerGbmStep_variance_eq (hZ : HasLaw Z (gaussianReal 0 1) Q) (hΔ : 0 ≤ Δ) :
+lemma eulerGbmStep_variance_eq (hZ : HasLaw Z (gaussianReal 0 1) Q) (hΔ : 0 ≤ Δ) :
     ∫ ω, eulerGbmStep S r σ Δ (Z ω) ^ 2 ∂Q
         - (∫ ω, eulerGbmStep S r σ Δ (Z ω) ∂Q) ^ 2
       = σ ^ 2 * S ^ 2 * Δ := by
@@ -505,7 +508,9 @@ theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q
     sqrtT_add_bsd2_eq_bsd1 S K r σ T,
     show (gaussianPDFReal (σ * Real.sqrt T) 1 (-bsd2 S K r σ T)
           = gaussianPDFReal 0 1 (-(bsd1 S K r σ T))) from by
-      rw [gaussianPDFReal_sub_center]; congr 1; simp only [bsd2]; ring,
+      rw [show σ * Real.sqrt T = 0 + σ * Real.sqrt T from (zero_add _).symm,
+        ← gaussianPDFReal_sub]
+      congr 1; simp only [bsd2]; ring,
     gaussianPDFReal_zero_one_neg,
     show (gaussianPDFReal 0 1 (-bsd2 S K r σ T) = gaussianPDFReal 0 1 (bsd2 S K r σ T)) from
       gaussianPDFReal_zero_one_neg _]

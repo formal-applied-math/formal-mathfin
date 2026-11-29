@@ -79,6 +79,14 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.hasDerivAt_marketPrice_S
 
+/-- info: 'MathFin.eulerGbmStep_mean_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.eulerGbmStep_mean_eq
+
+/-- info: 'MathFin.eulerGbmStep_variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.eulerGbmStep_variance_eq
+
 /-- info: 'MathFin.eulerGbmStep_mean_le_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.eulerGbmStep_mean_le_exact

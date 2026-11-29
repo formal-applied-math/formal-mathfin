@@ -86,10 +86,10 @@ lemma hasDerivAt_neg_gaussianPDFReal_at (m x : ℝ) :
         = (fun z' : ℝ ↦ -gaussianPDFReal 0 1 (z' - m)) from rfl,
     show (fun z' : ℝ ↦ -gaussianPDFReal 0 1 (z' - m))
         = (fun z' : ℝ ↦ -gaussianPDFReal m 1 z') from
-      funext fun z' ↦ by rw [← gaussianPDFReal_sub_center],
+      funext fun z' ↦ by rw [gaussianPDFReal_sub, zero_add],
     mul_one,
     show (x - m) * gaussianPDFReal 0 1 (x - m)
-        = (x - m) * gaussianPDFReal m 1 x from by rw [← gaussianPDFReal_sub_center]] at h1
+        = (x - m) * gaussianPDFReal m 1 x from by rw [gaussianPDFReal_sub, zero_add]] at h1
   exact h1
 
 /-- **Standard normal CDF derivative**: `Phi'(x) = gaussianPDFReal 0 1 x`. -/
