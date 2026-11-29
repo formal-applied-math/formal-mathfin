@@ -28,9 +28,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### Implied correlation and dispersion (2026-11-26)
 
-One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus 935 → 936 on the
-merged tree (891 full before, 892 after; 909 → 910 delivery-ready) — the delta is measured
-after main's merges through the von Neumann–Morgenstern representation.
+One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
 - **`mf-implied-correlation-dispersion`** (MathFin/Choice/Portfolio/Dispersion.lean): the
   dispersion identities of an index over its components, read off the equicorrelation quadratic
