@@ -1604,11 +1604,14 @@
       },
       "metadata": {
         "chapter": 0,
-        "reference": "Jacquier and Slaoui, Variance Dispersion and Correlation Swaps, arXiv:1004.0125 (2010), §3.1–§3.2 (the implied correlation, its Bossu proxy and the correlation swap), §3.1 (also the static dispersion P&L identity, rearranged), §5.1–§5.4 and Appendix D (the dynamic P&L and the weighting schemes, out of scope)",
+        "reference": "Jacquier and Slaoui, Variance Dispersion and Correlation Swaps, arXiv:1004.0125 (2010), §3.1–§3.2 (the implied correlation, its Bossu proxy and the correlation swap); S. Bossu, A new approach for modelling and pricing correlation swaps in equity derivatives, Global Derivatives Trading & Risk Management, May 2006 (the origin of the proxy, cited as reference [1] of Jacquier and Slaoui), §3.1 (also the static dispersion P&L identity, rearranged), §5.1–§5.4 and Appendix D (the dynamic P&L and the weighting schemes, out of scope)",
         "citations": [
           {
             "key": "JacquierSlaoui",
             "locator": "§3.1–§3.2"
+          },
+          {
+            "key": "Bossu2006"
           }
         ],
         "difficulty": "intermediate",

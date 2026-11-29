@@ -24,9 +24,10 @@ identity and what it lets one solve for.
   uniquely (`indexVar_impliedCorrelation`, `impliedCorrelation_unique`). Where the two agree,
   every common correlation reproduces the same variance and the observation identifies none
   (`indexVar_const_of_sq_sum_eq`); there the solved value carries no meaning.
-* The **Bossu proxy** `bossuProxy` divides the observed variance by the squared weighted sum of
-  volatilities. It is not the implied correlation: for the equicorrelated index at a nonzero
-  squared weighted-volatility sum it is the common correlation plus
+* The **Bossu proxy** `bossuProxy` (after Bossu 2006, as printed by Jacquier–Slaoui) divides the
+  observed variance by the squared weighted sum of volatilities. It is not the implied
+  correlation: for the equicorrelated index at a nonzero squared weighted-volatility sum it is
+  the common correlation plus
   `(1 − ρ)·∑ wᵢ²σᵢ² / (∑ wᵢσᵢ)²` (`bossuProxy_eq_add_gap`), the idiosyncratic share, and at
   nonnegative weights and volatilities with `ρ ≤ 1` it sits between the correlation and one
   (`bossuProxy_between`). The
@@ -67,6 +68,8 @@ identity and what it lets one solve for.
 
 ## References
 
+* [S. Bossu, *A new approach for modelling and pricing correlation swaps in equity
+  derivatives*][Bossu2006], the origin of the proxy (cited through Jacquier–Slaoui, reference [1])
 * [A. Jacquier and S. Slaoui, *Variance Dispersion and Correlation Swaps*][JacquierSlaoui],
   §3.1, §3.2 (the static identities; the dynamic P&L and weighting schemes of §5.1–§5.4 and
   Appendix D are out of scope)
@@ -223,7 +226,8 @@ theorem bossuProxy_between (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ 
   exact key
 
 /-- **The variance-denominated proxy is a lower bound**: at nonnegative weights summing to
-one, nonnegative volatilities and a nonnegative observed variance, the observed variance
+one (the hypothesis `hflat` is the sum-to-one condition `∑ wᵢ = 1`; it does not make the weights
+equal), nonnegative volatilities and a nonnegative observed variance, the observed variance
 divided by the weighted variance sum `∑ wᵢσᵢ²` understates the Bossu proxy, which divides by
 the squared weighted-volatility sum instead. The source prints this
 variant for the realised correlation and notes the bound is Jensen's. When every `wᵢσᵢ`
