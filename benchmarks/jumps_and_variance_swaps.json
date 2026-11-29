@@ -1968,6 +1968,30 @@
         "formalization_status": "full",
         "formalization_scope": "MathFin/Models/ModelFree/VolatilitySwapLognormal.lean proves the conditional statements via sqrt_bsTerminal (MathFin/Models/BlackScholes/Forward.lean: sqrt of a lognormal factor is lognormal with half the log-volatility) and expected_terminal_eq_forward; the value is volSwapValue_forwardMeasure, through forwardMeasure_price. Scope: the lognormal law of the realized variance, with mean the fair variance strike and a supplied log-volatility s, is assumed (hypothesis VolSwapHyp) and not derived from any price process; the Brockhaus-Long agreement to first order is not proved. The fair strikes are undiscounted, unseasoned and annualized; discounting enters through the bond-numéraire change of measure, with the law of V assumed under the forward measure."
       }
+    },
+    {
+      "id": "mf-strike-strip-tail-bounds",
+      "name": "Strike-Strip Tail Bounds (Cut-Off and Small-Strike Limits)",
+      "description": "For a normalised call price function C, the mass of the variance strip C(K)/K^2 beyond a cut-off A is at most C(A)/A (White eq. 15); in a market with unit numeraire, replicating the expected log payoff of a terminal bounded in [L, U] by the Carr-Madan strip cut at A errs by at most C(A)/A; the put companion (C K + K - 1)/K tends to 1 + d0 (the atom at zero), (C K + K - 1)/K^2 tends to c/2 (half the density at zero, White eq. 16), and a positive atom makes the small-strike integral diverge.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.StrikeStripTail\n\nopen MeasureTheory Set MathFin Contracts\nopen scoped NNReal\n\n/-- The truncated strike strip is bounded by `C(A)/A`. -/\ntheorem strike_strip_tail_thm {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) {A : ℝ} (hA : 0 < A) :\n    ∫ K in Set.Ioi A, C K / K ^ 2 ≤ C A / A :=\n  IsNormalizedCallPrice.stripTail_le hC hA\n\n/-- The truncated log strip in a market errs by at most the market's call price at `A` over `A`. -/\ntheorem expected_log_strip_tail_thm\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)\n    {L U κ A : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hκA : κ ≤ A) (hAU : A ≤ U)\n    (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Set.Icc L U) :\n    |∫ x, Real.log (M.asset () T x) ∂Q\n        - (Real.log κ + κ⁻¹ * (∫ x, M.asset () T x ∂Q - κ)\n          + (∫ K in L..κ, -(K ^ 2)⁻¹ * M.price Q (europeanPut K T))\n          + (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)))|\n      ≤ M.price Q (europeanCall A T) / A :=\n  MathFin.Market.IsPricingMeasure.expectedLogStripTail_le hQ hN hL hLκ hκU hκA hAU hS\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Strike-strip tail bounds via call-price antitonicity (White 2012, eqs. 15-17)",
+        "citations": [
+          {
+            "key": "White2012EquityVarianceSwaps"
+          },
+          {
+            "key": "CarrMadan2001"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. IsNormalizedCallPrice.stripTail_le in MathFin/Models/ModelFree/StrikeStripTail.lean: for a normalised call price function (Roper's single-maturity conditions, forward normalised to one), the Lebesgue integral of C K / K^2 over (A, infinity) is at most C A / A, by antitonicity in the strike; the market statement expectedLogStripTail_le composes the market Carr-Madan decomposition (MathFin.Market.IsPricingMeasure.integral_eq_carrMadan) with that bound on a compact strike range holding the terminal a.s. The small-strike limits putRatio_tendsto, putRatioSq_tendsto and smallStrikeIntegral_diverge are proved in the same module; White's eq. 17 as printed (the approximation int_0^A P/k^2 ~ P(A)/(2A) + theta) is not formalized as stated because under a positive atom the small-strike integral diverges, which the module proves instead."
+      }
     }
   ]
 }

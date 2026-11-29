@@ -26,6 +26,27 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### Strike-strip tail bounds (2026-11-29)
+
+One `full` entry `mf-strike-strip-tail-bounds` in `benchmarks/jumps_and_variance_swaps.json`,
+module `MathFin/Models/ModelFree/StrikeStripTail.lean`. Five theorems around the variance strip's
+`1/K²` weight, stated on `IsNormalizedCallPrice` and on a `Market` with unit numéraire
+(`expectedLogStripTail_le`, composed with the tagged `thm:market-carr-madan` decomposition):
+
+* `IsNormalizedCallPrice.stripTail_le`: the strip's mass beyond a cut-off `A` is at most
+  `C(A)/A` (White eq. 15), by antitonicity of the call in the strike.
+* `Market.IsPricingMeasure.expectedLogStripTail_le`: the truncated log strip in a market errs by
+  at most the market's call price at `A` over `A`.
+* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`, the atom at strike zero.
+* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2`, half the density at
+  zero (White eq. 16), by l'Hôpital.
+* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: a positive atom makes the small-strike
+  strip diverge. White's eq. 17 as printed (an approximation of the small-strike integral by
+  `P(A)/(2A) + θ`) is not formalized as stated: under a positive atom the integral diverges,
+  and the module proves that instead.
+
+Corpus counts before and after: 935 → 936 entries; 891 → 892 full.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
