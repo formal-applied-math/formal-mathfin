@@ -45,10 +45,11 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
 The one-step Euler–Maruyama scheme for the GBM
 `dS = r·S dt + σ·S dW` discretizes one step of length `Δ` to
 `S₀(1 + rΔ + σ√Δ·z)` (`eulerGbmStep`): its mean is the linearization `S₀(1 + rΔ)` and its
-variance `σ²S₀²Δ` (module-internal lemmas), and both underestimate the exact GBM step's
-mean `S₀e^{rΔ}` and variance `S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for a nonnegative rate times step
-(`eulerGbmStep_mean_le_exact`, `eulerGbmStep_variance_le_exact`) — the bias every
-Euler-scheme price carries at the first step.
+variance `σ²S₀²Δ` (module-internal lemmas). The mean is at most the exact GBM step's mean
+`S₀e^{rΔ}` for `0 ≤ S₀` and `0 ≤ Δ` (`eulerGbmStep_mean_le_exact`), and the variance is at
+most the exact step's `S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for `0 ≤ rΔ` and `0 ≤ Δ`
+(`eulerGbmStep_variance_le_exact`). Only these one-step moment comparisons are proved; no
+statement about the bias of an Euler-scheme price, nor any convergence of the scheme, is.
 
 ## Main definitions
 
@@ -64,13 +65,16 @@ Euler-scheme price carries at the first step.
   mean.
 * `hasDerivAt_marketPrice_S`: the market price's spot-derivative is `Φ(d₁)`.
 * `eulerGbmStep_mean_le_exact`, `eulerGbmStep_variance_le_exact`: the Euler step's mean and
-  variance underestimate the exact GBM step's.
+  variance are at most the exact GBM step's (mean for `0 ≤ S₀`, `0 ≤ Δ`; variance for
+  `0 ≤ rΔ`, `0 ≤ Δ`).
 
 ## References
 
 * [S. Burgos and M. B. Giles, *The computation of Greeks with multilevel Monte
-  Carlo*][BurgosGiles2010], §1.2; §2.1
-* [P. Glasserman, *Monte Carlo Methods in Financial Engineering*][Glasserman2003]
+  Carlo*][BurgosGiles2010], §1.2 and §2.1, for the pathwise and likelihood-ratio delta only
+  (their §2.1 discretizes with the Milstein scheme, not the Euler scheme used here)
+* [P. Glasserman, *Monte Carlo Methods in Financial Engineering*][Glasserman2003], §6.1.1
+  (the Euler scheme)
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21
 
 ## Tags

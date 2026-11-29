@@ -64,8 +64,9 @@ the corpus.
   with the two moment equalities module-internal and the general-mean Gaussian helpers
   public in the Probability area. Cited: Hull 11th ed. ch. 21 (the discrete
   step and the bump-and-revalue recipe with common random streams); Burgos & Giles,
-  arXiv:1102.1348, §1.2 (the pathwise and likelihood-ratio methods) and §2.1 (the GBM one-step
-  scheme). Disclosed out of scope: delta only (not vega, gamma or the other Greeks); one Euler
+  arXiv:1102.1348, §1.2 and §2.1 (the pathwise and likelihood-ratio delta; their §2.1 uses the Milstein
+  scheme, not the Euler scheme this entry proves things about); Glasserman, *Monte Carlo
+  Methods in Financial Engineering*, §6.1.1 (the Euler scheme). Disclosed out of scope: delta only (not vega, gamma or the other Greeks); one Euler
   step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
   Malliavin weights); the two Euler moment equalities are module-internal lemmas and the entry
   certifies the two comparisons. Axioms-clean, `full`.
