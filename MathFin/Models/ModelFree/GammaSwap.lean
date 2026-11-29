@@ -19,7 +19,7 @@ Carr–Madan weight is `−1/K²` (the variance swap's strip), the gamma swap's 
 The option-strip replication of a general payoff is Carr–Madan (1998); the log payoff's `−1/K²`
 strip is the variance swap of Demeterfi–Derman–Kamal–Zou (1999), cited here only for contrast.
 
-We prove the replication and the fair strike in the market form of
+We prove the replication and the fair-strike normalization of the strip in the market form of
 `Market.IsPricingMeasure.integral_eq_carrMadan` (compact strike range, unit numéraire).
 The payoff `φ` vanishes with its first derivative at the reference level `κ`, so its
 spanning identity has no cash or forward leg at all:
@@ -32,9 +32,10 @@ spanning identity has no cash or forward leg at all:
   per `κ·T` — Jacquier–Slaoui's `K_Γ = (2e^{2rT}/(T S₀))[∫ P/K + ∫ C/K]` at the zero-rate,
   numéraire-discounted instance where the factor collapses to `2` (reference level `κ`
   in the `S₀` slot, compact range).
-* `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the fair strike is also
-  twice the expected replication payoff per `κ·T`, `K_Γ = 2𝔼_Q[φ(S_T)]/(κT)` — the
-  expectation-level reading of the floating leg.
+* `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the normalized strip equals
+  twice the expected replication payoff per `κ·T`, `2𝔼_Q[φ(S_T)]/(κT)`. Identifying this
+  with the floating leg `𝔼[T⁻¹∫σ²S/S₀ dt]` is the source's Itô step, not formalized here
+  (no stochastic process appears).
 
 The mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the
 source's §5 need the forward dynamics of `S` and a multi-asset index; they are not treated
@@ -49,7 +50,8 @@ assembled.
   carries no financial meaning).
 * `Market.gammaSwapFairStrike M T Q κ L U`: twice the market price of the `1/K` strip
   per `κ·T`; under a pricing measure with the unit numéraire and `S_T ∈ [L, U]` a.s., and
-  `0 < κ`, `0 < T`, `0 < L ≤ κ ≤ U`, it is the fair strike. The division is junk at
+  `0 < κ`, `0 < T`, `0 < L ≤ κ ≤ U`, it equals `2𝔼_Q[φ(S_T)]/(κT)`; the source's Itô
+  argument, not formalized here, identifies this with the fair strike. The division is junk at
   `κ = 0` or `T = 0`; at `κ < 0` with a range crossing `K = 0` the totalized value is junk
   (the `1/K` weight diverges there); otherwise, or outside the ordering, it is well defined
   but is not a fair strike.
@@ -60,7 +62,7 @@ assembled.
   the strike range.
 * `Market.IsPricingMeasure.integral_eq_gammaSwap`: the expected payoff is the market
   price of the `1/K` strip.
-* `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the fair strike equals
+* `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the normalized strip equals
   twice the expected payoff per `κ·T`.
 
 ## References
@@ -180,8 +182,9 @@ maturity `T`. This is Jacquier–Slaoui's `K_Γ^{0,T} = (2e^{2rT}/(T S₀))[∫�
 factor is `2`; the reference level `κ` in the `S₀` slot, at the at-the-money forward
 `κ = F₀`); the unbounded strip of the source is cut to the compact range. Under a pricing
 measure of the market with the unit numéraire and `S_T ∈ [L, U]` almost surely, and with
-`0 < κ`, `0 < T` and `0 < L ≤ κ ≤ U`, the value is the fair strike
-(`gammaSwapFairStrike_eq_integral`); the division is junk at `κ = 0` or `T = 0`; at
+`0 < κ`, `0 < T` and `0 < L ≤ κ ≤ U`, the value equals `2𝔼_Q[φ(S_T)]/(κT)`
+(`gammaSwapFairStrike_eq_integral`); the source's Itô argument, not formalized here,
+identifies this with the fair strike. The division is junk at `κ = 0` or `T = 0`; at
 `κ < 0` with a strike range crossing `K = 0` the strip's `1/K` weight diverges there and
 the totalized value is junk; otherwise, or outside the ordering, it is well defined but is
 not a fair strike. -/

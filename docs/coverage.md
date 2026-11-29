@@ -28,7 +28,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### Gamma swap replication and fair strike (2026-11-28)
 
-One `full` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file).
+One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file). It is `reduced_core` because the Itô identification of the strip with the floating leg is not derived and no stochastic process appears; the three public theorems instantiate `carrMadan_spanning` / `integral_eq_carrMadan` at one payoff.
 
 - **`mf-gamma-swap-replication`** (MathFin/Models/ModelFree/GammaSwap.lean): the gamma swap
   (Jacquier–Slaoui arXiv:1004.0125, section 2) runs on the payoff
@@ -40,19 +40,19 @@ One `full` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in th
   remains. `Market.IsPricingMeasure.integral_eq_gammaSwap` lifts it to a market with unit
   numeraire: under a pricing measure `Q` with `S_T` in the range almost surely, the expected
   payoff is the market price of that strip (`Market.IsPricingMeasure.integral_eq_carrMadan`
-  instantiated at the payoff). `Market.gammaSwapFairStrike` is the fair strike as
+  instantiated at the payoff). `Market.gammaSwapFairStrike` is the normalized strip as
   twice the strip per `kappa * T` — the source's printed
   `K_Gamma = (2e^{2rT}/(T S_0))[integral P/K + integral C/K]` at the zero-rate,
   numeraire-discounted instance where the factor collapses to `2` (reference level in the
   `S_0` slot, compact range) — and `gammaSwapFairStrike_eq_integral` proves
-  `K_Gamma = 2 E_Q[phi(S_T)]/(kappa T)`, the level the source's floating leg reads at under
-  its zero-rate Itô dynamics at the at-the-money-forward instance `kappa = F_0` (the
-  dynamics step is the source's, not proved here).
+  `2 E_Q[phi(S_T)]/(kappa T)`, the level the source's floating leg reads at under
+  its zero-rate Itô dynamics at the at-the-money-forward instance `kappa = F_0` (that
+  Itô identification is the source's and is not proved here).
 
   Disclosed out of scope: the unbounded strip, the nonzero-rate factor `e^{2rT}`, the
   mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the source's
   §5 (they need the forward dynamics of `S` and a multi-asset index), and the static
-  dispersion decomposition of the source's §3.1. Axioms-clean, `full`.
+  dispersion decomposition of the source's §3.1. Axioms-clean, `reduced_core`.
 
 ### The 2026-11-25 merge
 
