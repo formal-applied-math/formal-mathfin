@@ -3485,9 +3485,9 @@
     "mf-implied-vol-safeguarded-newton": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.7,
-      "input_hash": "a6c7025cd362c8f43514a29be4cf4e32612ce3dc137979d182b6cb03419ed7f2",
-      "verified_at_commit": "455a56c"
+      "elapsed_s": 4.6,
+      "input_hash": "acd20353a54f751049635e7169940b23ad9b3bf726c3bbc6fd8b71a6415375e2",
+      "verified_at_commit": "6760a1a"
     },
     "mf-implied-vol-unique": {
       "benchmark_file": "black_scholes.json",
