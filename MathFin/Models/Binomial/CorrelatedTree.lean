@@ -23,13 +23,19 @@ one-step law carrying their correlation. The joint move of one step is the **cor
 Bernoulli pair** `pairMass q1 q2 rho`: the four cell masses with Bernoulli marginals `q1`, `q2`
 and joint up-and-up mass exceeding the independent product by the correlation term
 `rho * pairSd q1 q2` (`pairCov`). The table is the unique one with those marginals and joint
-up mass (`pairMass_unique`), so naming `rho` the correlation coefficient is forced: the
-covariance of the two move indicators is exactly `pairCov` (`pairMass_covariance`), and `rho`
-is that covariance divided by the product of the indicator standard deviations whenever both
-marginals lie strictly inside `[0, 1]`. A correlated pair exists exactly when `pairCov` lies
-between the two sharp bounds of `pairMass_nonneg_iff`: at the upper bound the joint law is
-comonotone (up-up mass `min q1 q2`) and at the lower bound countermonotone, the two-point grid
-instance of the classical sharp bounds on a joint law with given marginals (Tankov, eq. (2)).
+up mass (`pairMass_unique`: for a free joint up-mass the marginals determine the other three
+cells). The covariance of the two move indicators is exactly `pairCov` (`pairMass_covariance`),
+and `rho` is defined as that covariance over `pairSd`, the product of the indicator standard
+deviations for marginals strictly inside `[0, 1]`. A correlated pair exists exactly when
+`pairCov` lies between the two sharp bounds of `pairMass_nonneg_iff`: at the upper bound the
+joint law is comonotone (up-up mass `min q1 q2`) and at the lower bound countermonotone, the
+two-point grid instance of the classical sharp bounds on a joint law with given marginals
+(Tankov).
+
+The path machinery for the step-pair alphabet `Bool × Bool` (`PairAdaptedAt`, `pairFiltration`,
+`condExp_pairFiltration_succ`, `martingale_pair_of_oneStep`) parallels `PathAdaptedAt`,
+`flipFiltration` and `martingale_of_oneStep` of the one-asset tree; generalising both to a
+finite alphabet is a follow-up.
 
 On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that pair
 (`pairFlipMeasure`), each asset's own moves are i.i.d. Bernoulli: pushing the joint law forward
@@ -75,8 +81,8 @@ one-asset probabilities and the correlation enters the joint probabilities.
 * `pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`: marginals are Bernoulli,
   for any parameters.
 * `pairMass_unique`: the table is the unique one with its marginals and joint up mass.
-* `pairMass_covariance`: the move indicators' covariance is `pairCov`, so `rho` is the
-  correlation coefficient for marginals strictly inside `[0, 1]`.
+* `pairMass_covariance`: the move indicators' covariance is `pairCov`, that is `rho` times
+  `pairSd`.
 * `pairMass_nonneg_iff`: feasibility ↔ `rho` between the comonotone and countermonotone
   bounds (Fréchet–Hoeffding on the two-point grid).
 * `pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`: each asset's moves alone are the
@@ -91,10 +97,11 @@ one-asset probabilities and the correlation enters the joint probabilities.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §27.7 (Modeling Two
-  Correlated Variables Using a 3-Dimensional Tree; the deck carries the three approaches, not
-  the formulas, and the joint probabilities here are derived, not transcribed)
+  Correlated Variables Using a 3-Dimensional Tree; cited for the three-approaches framing only,
+  the formulas of that section were not consulted and the joint probabilities here are derived
+  in this module)
 * [P. Tankov, *Improved Frechet bounds and model-free pricing of multi-asset options*][Tankov2010],
-  eq. (2) (the classical Fréchet–Hoeffding bounds this feasibility theorem instantiates)
+  (the classical Fréchet–Hoeffding bounds this feasibility theorem instantiates)
 * [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified
   approach*][CoxRossRubinstein1979]
 * [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI],
@@ -127,7 +134,7 @@ noncomputable def pairCov (q1 q2 rho : ℝ) : ℝ := rho * pairSd q1 q2
 `q1` and asset `2` with probability `q2` (the marginals are Bernoulli,
 `pairMass_marginal_row`, `pairMass_marginal_col`), and the joint up-and-up mass carries the
 correlation term `pairCov q1 q2 rho`
-(`pairMass_unique`: this is the unique table with those marginals and joint up-mass). -/
+(`pairMass_unique`: the marginals and a free joint up-mass determine the table). -/
 noncomputable def pairMass (q1 q2 rho : ℝ) : Bool × Bool → ℝ
   | (true, true) => q1 * q2 + pairCov q1 q2 rho
   | (true, false) => q1 * (1 - q2) - pairCov q1 q2 rho
@@ -161,6 +168,7 @@ theorem pairMass_marginal_row (q1 q2 rho : ℝ) (x : Bool) :
     ∑ b : Bool, pairMass q1 q2 rho (x, b) = if x then q1 else 1 - q1 := by
   cases x <;> simp <;> ring
 
+/-- The column sums of the table are the Bernoulli marginal of the second asset. -/
 theorem pairMass_marginal_col (q1 q2 rho : ℝ) (y : Bool) :
     ∑ b : Bool, pairMass q1 q2 rho (b, y) = if y then q2 else 1 - q2 := by
   cases y <;> simp <;> ring
@@ -236,9 +244,9 @@ theorem pairMass_nonneg_iff (q1 q2 rho : ℝ) :
 /-- **The covariance of the move indicators.** Over the table, the joint moment of the two
 up-moves exceeds the product of the marginals by exactly the correlation term: with the
 indicator convention $E[\mathbb{1}_1 \mathbb{1}_2] - E[\mathbb{1}_1] E[\mathbb{1}_2]
-= \rho \sqrt{q_1 (1 - q_1) q_2 (1 - q_2)}$, so `rho` is the correlation coefficient whenever
-both marginals lie strictly inside `[0, 1]` (where `pairSd` is the product of the indicator
-standard deviations, `pairSd_pos`). -/
+= \rho \sqrt{q_1 (1 - q_1) q_2 (1 - q_2)}$. For marginals strictly inside `[0, 1]`, `pairSd` is
+the product of the indicator standard deviations (`pairSd_pos`), and `rho` is defined as the
+covariance over that product. -/
 theorem pairMass_covariance (q1 q2 rho : ℝ) :
     (∑ b : Bool × Bool, pairMass q1 q2 rho b * ((if b.1 then 1 else 0) * (if b.2 then 1 else 0)))
       - (∑ b : Bool × Bool, pairMass q1 q2 rho b * if b.1 then 1 else 0)
@@ -366,6 +374,7 @@ theorem pairPMF_toMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
 /-- The first `N` step-pairs of a path. -/
 def pairFlips (N : ℕ) (ω : ℕ → Bool × Bool) : Fin N → Bool × Bool := fun i ↦ ω i
 
+/-- The first-`N`-step-pairs map is measurable. -/
 lemma measurable_pairFlips (N : ℕ) : Measurable (pairFlips N) :=
   .of_eval fun i ↦ measurable_pi_apply (i : ℕ)
 
@@ -481,6 +490,7 @@ def pairFiltration : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → Bo
     exact MeasurableSpace.comap_mono (Measurable.comap_le (by fun_prop))
   le' n := (measurable_pairFlips n).comap_le
 
+/-- An `n`-adapted function factors through the first `n` step-pairs. -/
 lemma PairAdaptedAt.eq_comp_pairFlips {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt n f) :
     f = (fun x : Fin n → Bool × Bool ↦
           f fun k : ℕ ↦ if hk : k < n then x ⟨k, hk⟩ else (true, true)) ∘ pairFlips n :=
@@ -561,6 +571,8 @@ lemma eventualSum_congr {ι : Type*} {s : Finset ι} {Ω : Type*}
     exact (h i (Finset.mem_insert_self i s)).add
       (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
 
+/-- The conditional expectation given the first `n` step-pairs of an `(n + 1)`-adapted function
+is the four-cell node average of its children under the joint law. -/
 theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ}
     (hf : PairAdaptedAt (n + 1) f) :
     (pairFlipMeasure q1 q2 rho h)[f | pairFiltration n] =ᵐ[pairFlipMeasure q1 q2 rho h]
@@ -669,6 +681,7 @@ noncomputable def twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bo
 noncomputable def twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bool × Bool) : ℝ :=
   spotPath (S₀ 1) (u 1) (d 1) k (fun n ↦ (ω n).2)
 
+/-- Updating step `n` of the path changes the first asset's spot at step `n + 1` by one factor. -/
 lemma twoSpot1_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot1 S₀ u d n ω * (if b.1 then u 0 else d 0) := by
@@ -683,6 +696,7 @@ lemma twoSpot1_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bo
       = spotPath (S₀ 0) (u 0) (d 0) n (fun m ↦ (ω m).1) * (if b.1 then u 0 else d 0)
   rw [hproj, spotPath_update_succ]
 
+/-- Updating step `n` of the path changes the second asset's spot at step `n + 1` by one factor. -/
 lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
     twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
       = twoSpot2 S₀ u d n ω * (if b.2 then u 1 else d 1) := by
@@ -697,12 +711,14 @@ lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bo
       = spotPath (S₀ 1) (u 1) (d 1) n (fun m ↦ (ω m).2) * (if b.2 then u 1 else d 1)
   rw [hproj, spotPath_update_succ]
 
+/-- The first asset's spot at step `k` is `k`-adapted. -/
 lemma pairAdaptedAt_twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
     PairAdaptedAt k (twoSpot1 S₀ u d k) := by
   intro ω ω' hω
   exact pathAdaptedAt_spotPath (S₀ 0) (u 0) (d 0) k (fun n ↦ (ω n).1) (fun n ↦ (ω' n).1)
     (fun m hm ↦ by simp [hω m hm])
 
+/-- The second asset's spot at step `k` is `k`-adapted. -/
 lemma pairAdaptedAt_twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
     PairAdaptedAt k (twoSpot2 S₀ u d k) := by
   intro ω ω' hω
@@ -806,6 +822,8 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
   interval_cases i <;> funext ω <;>
     simp [Market.deflated, twoAssetMarket, div_eq_inv_mul, Real.exp_neg]
 
+/-- With every cell mass positive, each pattern of the first `N` step-pairs has positive
+probability under the joint law. -/
 theorem pairFlipMeasure_flips_preimage_pos {q1 q2 rho : ℝ}
     (hpos : ∀ b, 0 < pairMass q1 q2 rho b) (N : ℕ) (x : Fin N → Bool × Bool) :
     0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (pairFlips N ⁻¹' {x}) := by
@@ -926,10 +944,12 @@ theorem integral_comp_pairFlips {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 
   congr 1
   exact prod_congr rfl fun i _ ↦ ENNReal.toReal_ofReal (h (x i))
 
+/-- The first asset's spot after one step. -/
 lemma twoSpot1_one (S₀ u d : Fin 2 → ℝ) (ω : ℕ → Bool × Bool) :
     twoSpot1 S₀ u d 1 ω = S₀ 0 * (if (ω 0).1 then u 0 else d 0) := by
   simp [twoSpot1, spotPath]
 
+/-- The second asset's spot after one step. -/
 lemma twoSpot2_one (S₀ u d : Fin 2 → ℝ) (ω : ℕ → Bool × Bool) :
     twoSpot2 S₀ u d 1 ω = S₀ 1 * (if (ω 0).2 then u 1 else d 1) := by
   simp [twoSpot2, spotPath]
