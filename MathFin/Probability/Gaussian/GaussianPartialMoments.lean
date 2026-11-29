@@ -156,8 +156,8 @@ lemma integral_sub_id_mul_gaussianPDFReal_Ioi (m a : ℝ) :
       HasDerivAt (fun z' : ℝ ↦ -gaussianPDFReal m 1 z') ((x - m) * gaussianPDFReal m 1 x) x :=
     fun x _ ↦ hasDerivAt_neg_gaussianPDFReal_at m x
   have hcont : ContinuousWithinAt (fun z' : ℝ ↦ -gaussianPDFReal m 1 z') (Set.Ici a) a := by
-    have hc : Continuous fun z' : ℝ ↦ -gaussianPDFReal m 1 z' := by
-      unfold gaussianPDFReal; fun_prop
+    have hc : Continuous fun z' : ℝ ↦ -gaussianPDFReal m 1 z' :=
+      (continuous_gaussianPDFReal m 1).neg
     exact hc.continuousWithinAt
   have hint : IntegrableOn (fun z' : ℝ ↦ (z' - m) * gaussianPDFReal m 1 z') (Set.Ioi a)
       volume := by
