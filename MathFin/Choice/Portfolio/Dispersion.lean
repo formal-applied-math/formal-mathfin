@@ -92,7 +92,8 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 observed index variance `V`: the common correlation that reproduces `V` in the equicorrelation
 identity (`indexVar_impliedCorrelation`). It is junk when the squared weighted sum
 `∑ wᵢσᵢ` squared equals the weighted variance sum `∑ wᵢ²σᵢ²`: there the observation identifies no
-correlation (`indexVar_const_of_sq_sum_eq`). -/
+correlation (`indexVar_const_of_sq_sum_eq`). The denominator
+`(∑ wᵢσᵢ)² − ∑ wᵢ²σᵢ²` is the source's `∑_{i≠j} wᵢwⱼσᵢσⱼ` rearranged (Jacquier–Slaoui §3.1). -/
 noncomputable def impliedCorrelation (w σ : n → ℝ) (V : ℝ) : ℝ :=
   (V - ∑ i, w i ^ 2 * σ i ^ 2) / ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2)
 
@@ -226,14 +227,14 @@ theorem bossuProxy_between (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ 
   exact key
 
 /-- **The variance-denominated proxy is a lower bound**: at nonnegative weights summing to
-one (the hypothesis `hflat` is the sum-to-one condition `∑ wᵢ = 1`; it does not make the weights
+one (the hypothesis `hsum` is the sum-to-one condition `∑ wᵢ = 1`; it does not make the weights
 equal), nonnegative volatilities and a nonnegative observed variance, the observed variance
 divided by the weighted variance sum `∑ wᵢσᵢ²` understates the Bossu proxy, which divides by
 the squared weighted-volatility sum instead. The source prints this
 variant for the realised correlation and notes the bound is Jensen's. When every `wᵢσᵢ`
 vanishes both denominators are zero and both sides are the junk `0`; no correlation is at
 issue there. -/
-theorem jensenProxy_le_bossuProxy (w σ : n → ℝ) (ρ : ℝ) (hflat : ∑ i, w i = 1)
+theorem jensenProxy_le_bossuProxy (w σ : n → ℝ) (ρ : ℝ) (hsum : ∑ i, w i = 1)
     (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i)
     (hV : 0 ≤ portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)) :
     portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)
@@ -242,14 +243,14 @@ theorem jensenProxy_le_bossuProxy (w σ : n → ℝ) (ρ : ℝ) (hflat : ∑ i, 
         (portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)) := by
   have hJ : (∑ i, w i * σ i) ^ 2 ≤ ∑ i, w i * σ i ^ 2 := by
     have h := ConvexOn.map_sum_le (p := σ) (convexOn_pow (𝕜 := ℝ) 2)
-      (fun i _ ↦ hw i) hflat (fun i _ ↦ Set.mem_Ici.2 (hσ i))
+      (fun i _ ↦ hw i) hsum (fun i _ ↦ Set.mem_Ici.2 (hσ i))
     simpa using h
   by_cases hS : (∑ i, w i * σ i) ^ 2 = 0
-  · have hsum : ∑ j, w j * σ j = 0 := sq_eq_zero_iff.1 hS
+  · have hzero : ∑ j, w j * σ j = 0 := sq_eq_zero_iff.1 hS
     have h0 : ∀ i, w i * σ i = 0 := fun i ↦ le_antisymm (by
       have := Finset.single_le_sum (f := fun j ↦ w j * σ j)
         (fun j _ ↦ mul_nonneg (hw j) (hσ j)) (Finset.mem_univ i)
-      rw [hsum] at this
+      rw [hzero] at this
       linarith)
       (mul_nonneg (hw i) (hσ i))
     have hQ : ∑ i, w i * σ i ^ 2 = 0 :=
