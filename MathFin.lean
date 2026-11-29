@@ -601,6 +601,7 @@ public import MathFin.Models.ModelFree.RoperConverse
 -- Phase 13 additions:
 -- Quanto correction derived from a joint-Gaussian FX model (Girsanov-grounded)
 public import MathFin.Models.BlackScholes.QuantoGrounding
+public import MathFin.Models.BlackScholes.QuantoOption
 public import MathFin.Models.BlackScholes.NewtonConvergence
 public import MathFin.Models.Forwards.Black76
 public import MathFin.Models.Forwards.Black76Greeks

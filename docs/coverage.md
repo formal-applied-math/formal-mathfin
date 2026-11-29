@@ -26,6 +26,33 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### The quanto option on the quanto forward (2026-11-29)
+
+One `full` entry in `benchmarks/exotic_options.json`, next to the quanto-forward grounding. The
+corpus goes from 935 entries to 936 (full: 891 → 892, library wrappers 18, reduced cores 26).
+
+- **`mf-quanto-option`** (MathFin/Models/BlackScholes/QuantoOption.lean): the quanto call — the
+  payoff `max(S_T − K, 0)` of a foreign asset paid in domestic currency — prices in the
+  joint-Gaussian model of `quantoForward_of_gaussian` as Black's formula on the quanto forward,
+  at the volatility `σ_S` alone. `quantoOption_of_gaussian`: the FX-density-weighted discounted
+  expectation of the payoff equals `e^{−r_dom·T}·(F_quanto·Φ(d₁) − K·Φ(d₂))` with
+  `F_quanto = quantoForward S₀ r_dom ρ σ_S σ_FX T` and `d₁, d₂` at
+  `S₀ K (r_dom − ρ σ_S σ_FX) σ_S T`. The FX density splits into an Esscher factor in the asset
+  driver `Z_S` of shift `c = −ρ σ_FX √T` and a residual factor in the orthogonal driver `Z_⊥` of
+  mean `1`; `BSCallHyp.exists_of_physical` (static Girsanov) turns the Esscher factor into the
+  measure under which `Z_S − c` carries `BSCallHyp` at the quanto-adjusted drift, and
+  `bs_dividends_call_formula` prices the payoff there with the quanto adjustment in the dividend
+  slot. `quantoOption_eq_blackOnQuantoForward` restates the closed form with the `d`'s evaluated
+  on the quanto forward itself (`quantoBsds_eq_blackOnQuantoForward`:
+  `log(F_quanto/K) = log(S₀/K) + (r_dom − ρ σ_S σ_FX)·T`), so the shift changed the drift and not
+  the diffusion coefficient and no FX volatility enters. Cited: Bagaria ch. 17 §17.2 (the
+  exercise stating that the quanto option prices as the ordinary Black formula on the quanto
+  forward, volatility unchanged), Reiner (1992) as the sibling grounding cites it, Hull §30.3.
+  Disclosed out of scope: the price is the FX-density-weighted expectation at one date in the
+  joint-Gaussian terminal model, as in `quantoForward_of_gaussian`; the density is not derived
+  from an exchange-rate dynamics pair and the numéraire identity of the tilt (that the tilt is
+  the foreign-to-domestic measure change) is not proved. Axioms-clean, `full`.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
