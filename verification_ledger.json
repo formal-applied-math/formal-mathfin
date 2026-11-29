@@ -3500,8 +3500,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
       "elapsed_s": 4.2,
-      "input_hash": "aa26be30d35629245f43039d1d6e5208c92dbb8a2946b90b84a645f09dd727fd",
-      "verified_at_commit": "cbbb2c9"
+      "input_hash": "abb64d84cb37bf6c01fff7636d18ce9cfc6864262ff8b0f543c24e4aa53d82c4",
+      "verified_at_commit": "3314ddc"
     },
     "mf-impliedvol-bracket": {
       "benchmark_file": "black_scholes.json",
