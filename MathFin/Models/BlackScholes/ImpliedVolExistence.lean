@@ -28,7 +28,8 @@ forward). So a call price `C` strictly inside the no-arbitrage range
 volatilities, and `exists_impliedVol_gt_of_bsV_lt` applies: every arbitrage-free
 price has a unique positive implied volatility (`exists_impliedVol_of_lt`),
 packaged as the function `impliedVol` with its defining equation
-(`impliedVol_defining_eq`) and its junk disclosure (`impliedVol_eq_zero_iff`).
+(`impliedVol_defining_eq`) and its junk disclosure (`impliedVol_eq_zero_iff`,
+`impliedVol_eq_zero_iff_not_mem_Ioo`).
 
 The threshold bisection of `BisectionStraddle.lean` specializes to the
 Black–Scholes price: at a threshold volatility inside the bracket, the
@@ -48,12 +49,17 @@ theorem does not give.
 
 * `tendsto_bsV_sigma_zero`: the call price tends to `(S − K·e^{−rT})⁺` as
   `σ → 0⁺`.
+* `bsV_gt_intrinsic`: the price sits strictly above `(S − K·e^{−rT})⁺` for `σ > 0`.
 * `bsV_lt_S`: the price sits strictly below the spot, for `K, S > 0` and any `σ, r, T`.
 * `exists_impliedVol_of_lt`: every price in the no-arbitrage range has a unique
   positive implied volatility.
 * `impliedVol_defining_eq`: the defining equation of `impliedVol`.
 * `impliedVol_eq_zero_iff`: `impliedVol` vanishes exactly when no positive
   volatility both prices to `C` and is the only one.
+* `impliedVol_eq_zero_iff_not_mem_Ioo`: `impliedVol` vanishes exactly outside the
+  no-arbitrage range.
+* `impliedVol_eq_of_existsUnique`: a positive volatility that prices to `C` and is the
+  only one is `impliedVol`.
 * `bsV_bisect_threshold_root`: bisection on the Black–Scholes price converges
   to an interior threshold and the threshold prices the option.
 * `tendsto_marketCallPrice_sigma_zero`, `impliedVol_eq_model_vol`,
@@ -241,6 +247,22 @@ theorem tendsto_bsV_sigma_zero {S K r : ℝ} (hS : 0 < S) (hK : 0 < K) {T : ℝ}
     rw [max_eq_right (by linarith : S - K * Real.exp (-(r * T)) ≤ 0)]
     exact hp
 
+/-- **The call price sits strictly above the discounted intrinsic value**: for `K, S, T > 0`
+and `σ > 0`, `(S − K·e^{−rT})⁺ < bsV K r σ S T`. The price is strictly increasing in `σ`
+(`bsV_strictMonoOn_sigma`) and tends to `(S − K·e^{−rT})⁺` as `σ → 0⁺`
+(`tendsto_bsV_sigma_zero`), so it exceeds its value at `σ/2`, which is at least the limit. -/
+theorem bsV_gt_intrinsic {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
+    (hσ : 0 < σ) :
+    max (S - K * Real.exp (-(r * T))) 0 < bsV K r σ S T := by
+  have hm := bsV_strictMonoOn_sigma (K := K) (r := r) hK hT hS
+  have h1 : bsV K r (σ / 2) S T < bsV K r σ S T :=
+    hm (Set.mem_Ioi.2 (half_pos hσ)) (Set.mem_Ioi.2 hσ) (half_lt_self hσ)
+  have h2 : max (S - K * Real.exp (-(r * T))) 0 ≤ bsV K r (σ / 2) S T :=
+    le_of_tendsto (tendsto_bsV_sigma_zero hS hK hT) (by
+      filter_upwards [Ioo_mem_nhdsGT (half_pos hσ)] with s hs
+      exact (hm hs.1 (half_pos hσ) hs.2).le)
+  exact h2.trans_lt h1
+
 /-- **The call price sits strictly below the spot**: the strict form of `bsV_le_S`,
 through `Φ(d₂) > 0` and `Φ(d₁) < 1`. -/
 theorem bsV_lt_S (K r σ S T : ℝ) (hK : 0 < K) (hS : 0 < S) :
@@ -301,6 +323,15 @@ lemma impliedVol_eq_zero_iff (K r : ℝ) (S T C : ℝ) :
   · rw [impliedVol, dite_eq_right h]
     exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
 
+/-- A positive volatility that prices to `C` and is the only positive one is `impliedVol`. -/
+lemma impliedVol_eq_of_existsUnique {K r T S C σ : ℝ} (hσ : 0 < σ) (h : bsV K r σ S T = C)
+    (huniq : ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) : impliedVol K r S T C = σ := by
+  have h' : ∃ σ, 0 < σ ∧ bsV K r σ S T = C ∧ ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ :=
+    ⟨σ, hσ, h, huniq⟩
+  unfold impliedVol
+  split_ifs
+  exact huniq _ h'.choose_spec.1 h'.choose_spec.2.1
+
 /-- **The defining equation of the implied volatility.** For `S, K, T > 0` and a price
 `C` in the no-arbitrage range, `impliedVol K r S T C` is positive, prices the call, and
 is the only positive volatility that does. -/
@@ -311,6 +342,22 @@ theorem impliedVol_defining_eq {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS :
   have hex := exists_impliedVol_of_lt hK hT hS hC
   rw [impliedVol, dite_eq_left hex]
   exact hex.choose_spec
+
+/-- **`impliedVol` is `0` exactly outside the no-arbitrage range.** For `S, K, T > 0`, a price
+`C` has a positive implied volatility iff `C ∈ ((S − K·e^{−rT})⁺, S)`: inside the range
+`impliedVol_defining_eq` gives a positive value, and a positive volatility `σ` that prices to
+`C` forces `C` into the range by `bsV_gt_intrinsic` and `bsV_lt_S`. -/
+theorem impliedVol_eq_zero_iff_not_mem_Ioo {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T)
+    (hS : 0 < S) :
+    impliedVol K r S T C = 0 ↔ C ∉ Ioo (max (S - K * Real.exp (-(r * T))) 0) S := by
+  constructor
+  · intro h hC
+    exact (impliedVol_defining_eq hK hT hS hC).1.ne' h
+  · intro hC
+    rw [impliedVol_eq_zero_iff]
+    rintro ⟨σ, hσ, hσC, -⟩
+    exact hC ⟨by rw [← hσC]; exact bsV_gt_intrinsic hK hT hS hσ,
+      by rw [← hσC]; exact bsV_lt_S K r σ S T hK hS⟩
 
 /-! ### Bisection at a Black–Scholes threshold -/
 
@@ -356,8 +403,9 @@ theorem tendsto_marketCallPrice_sigma_zero {Ω : Type*} [mΩ : MeasurableSpace �
 
 /-- **The implied volatility of the market's call price is the model's volatility.** The
 Girsanov pricing measure prices the European call at the formula value
-(`price_europeanCall_constGirsanovMeasure`), so if that price lies in the formula's
-no-arbitrage range, the price's implied volatility is the model's own `σ`. -/
+(`price_europeanCall_constGirsanovMeasure`), and `σ > 0` is then the only positive volatility
+pricing to `C` (`implied_volatility_unique`), so the price's implied volatility is the model's
+own `σ`. -/
 theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r σ K : ℝ)
@@ -365,8 +413,7 @@ theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {C : ℝ}
     (hCprice : (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-        (Contracts.europeanCall K T) = C)
-    (hC : C ∈ Ioo (max (S_0 - K * Real.exp (-(r * (T : ℝ)))) 0) S_0) :
+        (Contracts.europeanCall K T) = C) :
     impliedVol K r S_0 (T : ℝ) C = σ := by
   have key := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
     (S_0 := S_0) (m := m) (r := r) (σ := σ) (K := K) (T := T) (H := H)
@@ -376,7 +423,8 @@ theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
     unfold bsV
     rw [← hCprice]
     simp only [neg_mul]
-  exact ((impliedVol_defining_eq hK hT hS₀ hC).2.2 σ hσ hσC).symm
+  exact impliedVol_eq_of_existsUnique hσ hσC fun σ' hσ' h ↦
+    implied_volatility_unique hK hT hS₀ hσ' hσ (h.trans hσC.symm)
 
 /-- **Bisection on the market's call price at a threshold**: at an interior threshold
 volatility the estimates of the Girsanov price converge to it, and it prices the option.

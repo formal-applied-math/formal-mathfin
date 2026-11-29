@@ -143,15 +143,6 @@ theorem bsV_safeguarded_tendsto_root {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) 
     safeguardedBracket_snd_sub_fst_le hab h_brkt,
     fun n ↦ abs_safeguardedMid_sub_le (hLR n), hpt, hrate⟩
 
-/-- A positive volatility that prices to `C` and is the only positive one is `impliedVol`. -/
-lemma impliedVol_eq_of_existsUnique {K r T S C σ : ℝ} (hσ : 0 < σ) (h : bsV K r σ S T = C)
-    (huniq : ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) : impliedVol K r S T C = σ := by
-  have h' : ∃ σ, 0 < σ ∧ bsV K r σ S T = C ∧ ∀ σ' > 0, bsV K r σ' S T = C → σ' = σ :=
-    ⟨σ, hσ, h, huniq⟩
-  unfold impliedVol
-  split_ifs
-  exact huniq _ h'.choose_spec.1 h'.choose_spec.2.1
-
 /-- **The Newton case: convergence to `impliedVol`.** For `K, S, T > 0` and a bracket
 `0 < σ_lo < σ_hi` with `bsV σ_lo < C ≤ bsV σ_hi`, the safeguarded iteration with the vega Newton
 proposal has every bracket in `[σ_lo, σ_hi]` containing `impliedVol K r S T C`, width at most
