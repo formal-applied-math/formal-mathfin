@@ -3996,9 +3996,9 @@
     "mf-kyle-equilibrium": {
       "benchmark_file": "market_microstructure.json",
       "date": "2026-11-29",
-      "elapsed_s": 4.5,
-      "input_hash": "c3fd4ae6e58fea010f9554323b933f3f7fbfa8348cb3a0ad1b3cfa5521a8e209",
-      "verified_at_commit": "0466152"
+      "elapsed_s": 2.8,
+      "input_hash": "df2238c08ac74c66e9f929dc45b0a167a94e7b86724828289f4fdc95f74da842",
+      "verified_at_commit": "f92aa0b"
     },
     "mf-last-survivor-annuity-value": {
       "benchmark_file": "actuarial.json",
