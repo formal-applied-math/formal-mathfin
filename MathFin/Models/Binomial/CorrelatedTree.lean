@@ -822,7 +822,81 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
   obtain ⟨hac, hac'⟩ := pairFlipMeasure_trim_equiv hposP hposQ ⌊(T : ℝ) / h⌋₊
   exact ⟨inferInstance, hac, hac', fun i ↦ martingale_min_of_martingale (hM i) T⟩
 
+
+/-! ### The price of an option on the joint moves -/
+
+open MathFin.Contracts
+
+/-- The joint-move expectation as a finite sum over the `2^N` step-pair patterns, weighted by
+the product of the one-step masses. -/
+theorem integral_comp_pairFlips {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+    (N : ℕ) (F : (Fin N → Bool × Bool) → ℝ) :
+    ∫ ω, F (pairFlips N ω) ∂pairFlipMeasure q1 q2 rho h
+      = ∑ x, (∏ i, pairMass q1 q2 rho (x i)) * F x := by
+  rw [← integral_map (measurable_pairFlips N).aemeasurable
+      (measurable_of_countable F).aestronglyMeasurable, integral_fintype Integrable.of_finite]
+  refine sum_congr rfl fun x _ ↦ ?_
+  rw [smul_eq_mul, measureReal_def, Measure.map_apply (measurable_pairFlips N)
+    (measurableSet_singleton x), pairFlipMeasure_flips_preimage h N x, ENNReal.toReal_prod]
+  congr 1
+  exact prod_congr rfl fun i _ ↦ ENNReal.toReal_ofReal (h (x i))
+
+lemma twoSpot1_one (S₀ u d : Fin 2 → ℝ) (ω : ℕ → Bool × Bool) :
+    twoSpot1 S₀ u d 1 ω = S₀ 0 * (if (ω 0).1 then u 0 else d 0) := by
+  simp [twoSpot1, spotPath]
+
+lemma twoSpot2_one (S₀ u d : Fin 2 → ℝ) (ω : ℕ → Bool × Bool) :
+    twoSpot2 S₀ u d 1 ω = S₀ 1 * (if (ω 0).2 then u 1 else d 1) := by
+  simp [twoSpot2, spotPath]
+
+/-- **The price of an option on the first joint move is the discounted four-cell table.** For
+a payoff `g` of the two spots after one step, the discounted expectation under the joint law is
+the discounted sum of the four joint-move masses times the payoff at the four joint nodes. -/
+theorem twoAssetPrice_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+    (S₀ u d : Fin 2 → ℝ) (r : ℝ) (g : ℝ → ℝ → ℝ) :
+    Real.exp (-r) * ∫ ω, g (twoSpot1 S₀ u d 1 ω) (twoSpot2 S₀ u d 1 ω)
+        ∂pairFlipMeasure q1 q2 rho h
+      = Real.exp (-r) * (pairMass q1 q2 rho (true, true) * g (S₀ 0 * u 0) (S₀ 1 * u 1)
+          + pairMass q1 q2 rho (true, false) * g (S₀ 0 * u 0) (S₀ 1 * d 1)
+          + pairMass q1 q2 rho (false, true) * g (S₀ 0 * d 0) (S₀ 1 * u 1)
+          + pairMass q1 q2 rho (false, false) * g (S₀ 0 * d 0) (S₀ 1 * d 1)) := by
+  have hmap : (pairFlipMeasure q1 q2 rho h).map (fun ω ↦ ω 0)
+      = (pairPMF q1 q2 rho h).toMeasure :=
+    Measure.infinitePi_map_eval _ 0
+  have hφ : AEMeasurable (fun ω : ℕ → Bool × Bool ↦ ω 0) (pairFlipMeasure q1 q2 rho h) :=
+    (measurable_pi_apply 0).aemeasurable
+  simp only [twoSpot1_one, twoSpot2_one]
+  show Real.exp (-r) * ∫ ω,
+      (fun x : Bool × Bool ↦ g (S₀ 0 * (if x.1 = true then u 0 else d 0))
+        (S₀ 1 * (if x.2 = true then u 1 else d 1))) (ω 0)
+    ∂pairFlipMeasure q1 q2 rho h = _
+  rw [← integral_map hφ
+      (f := fun x : Bool × Bool ↦ g (S₀ 0 * (if x.1 = true then u 0 else d 0))
+        (S₀ 1 * (if x.2 = true then u 1 else d 1)))
+      (measurable_of_countable _).aestronglyMeasurable, hmap,
+    integral_fintype Integrable.of_finite]
+  simp only [measureReal_def, PMF.toMeasure_apply_singleton, Fintype.sum_prod_type,
+    Fintype.prod_bool]
+  simp [pairPMF_apply, ENNReal.toReal_ofReal (h _), pairMass_tt, pairMass_tf, pairMass_ft,
+    pairMass_ff]
+  ring
+
+/-- **The two-asset market's price of a fixed-dated contract** is the contract's value with the
+step discount and the two spot processes. -/
+theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ) (r h : ℝ)
+    (hh : 0 ≤ h) {c : Contract (Fin 2)} (hc : c.FixedDated)
+    (hgrid : ∀ t ∈ c.dates, ∃ n : ℕ, (t : ℝ) / h = n) :
+    (twoAssetMarket P S₀ u d r h hh).price Q c
+      = c.value Q (fun t _ ↦ Real.exp (-(r * (t / h))))
+          (fun i t ω ↦ if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
+            else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
+  simp only [Market.price, Contract.value]
+  refine integral_congr_ae (.of_forall fun ω ↦ c.pathPV_congr hc (fun t ht ↦ ?_) fun _ _ ↦ rfl)
+  obtain ⟨n, hn⟩ := hgrid t ht
+  simp [Market.deflator, twoAssetMarket, hn, Real.exp_neg]
+
 end MathFin
+
 
 
 
