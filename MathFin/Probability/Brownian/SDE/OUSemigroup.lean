@@ -237,4 +237,109 @@ theorem eval_ouGen_X_pow (κ σ : ℝ) (n : ℕ) (x : ℝ) :
     rw [h1, hp1]
     ring
 
+/-! ### The monomial cases and the first rungs of the moment ladder (eq. (14.2)) -/
+
+/-- The first moment against the shifted kernel: `∫ y, y · K(v, y - m) = m` — the mean of
+`N(m, v)`. -/
+private lemma integral_id_mul_heatKernel_shift_eq {v m : ℝ} (hv : 0 < v) :
+    ∫ y, y * heatKernel v (y - m) ∂volume = m := by
+  have hvN : (v.toNNReal : ℝ≥0) ≠ 0 := (Real.toNNReal_pos.mpr hv).ne'
+  refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_))
+    ((integral_gaussianReal_eq_integral_smul (μ := m) (v := v.toNNReal)
+      (f := fun y : ℝ ↦ y) hvN).symm.trans
+      (integral_id_gaussianReal (μ := m) (v := v.toNNReal)))
+  show y * heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y • y
+  rw [heatKernel_shift_eq_gaussianPDFReal hv m y, smul_eq_mul, mul_comm]
+
+/-- The second moment against the shifted kernel: `∫ y, y² · K(v, y - m) = m² + v` — the
+second moment of `N(m, v)`. -/
+private lemma integral_sq_mul_heatKernel_shift_eq {v m : ℝ} (hv : 0 < v) :
+    ∫ y, y ^ 2 * heatKernel v (y - m) ∂volume = m ^ 2 + v := by
+  have hvN : (v.toNNReal : ℝ≥0) ≠ 0 := (Real.toNNReal_pos.mpr hv).ne'
+  have h1 := integral_sq_of_hasLaw_gaussianReal (μ := gaussianReal m v.toNNReal)
+    (X := (id : ℝ → ℝ)) (ProbabilityTheory.HasLaw.id)
+  rw [Real.coe_toNNReal _ hv.le] at h1
+  refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_))
+    ((integral_gaussianReal_eq_integral_smul (μ := m) (v := v.toNNReal)
+      (f := fun y : ℝ ↦ y ^ 2) hvN).symm.trans h1)
+  show y ^ 2 * heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y • y ^ 2
+  rw [heatKernel_shift_eq_gaussianPDFReal hv m y, smul_eq_mul, mul_comm]
+
+/-- The semigroup on the identity: `P_t (fun y ↦ y) (x) = e^{-κt}·x` — the first rung of the
+moment ladder (14.2): the mean decays at `κ`. -/
+theorem ouSemigroup_id_eq {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    ouSemigroup (fun y ↦ y) σ κ t x = Real.exp (-(κ * t)) * x := by
+  rw [ouSemigroup_eq_integral]
+  exact integral_id_mul_heatKernel_shift_eq (ouVar_pos hσ hκ ht)
+
+/-- The semigroup on the square: `P_t (fun y ↦ y²) (x) = (e^{-κt}·x)² + ouVar σ κ t` — the
+second rung: the second moment `x₀² e^{-2κt} + (σ²/2κ)(1 - e^{-2κt})` of calculation 14.4. -/
+theorem ouSemigroup_sq_eq {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    ouSemigroup (fun y ↦ y ^ 2) σ κ t x
+      = (Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t := by
+  rw [ouSemigroup_eq_integral]
+  exact integral_sq_mul_heatKernel_shift_eq (ouVar_pos hσ hκ ht)
+
+/-- The derivative of the moving coordinate `s ↦ e^{-κs}·x`. -/
+private lemma hasDerivAt_exp_mul_const (κ x t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * s)) * x)
+      (-(κ * Real.exp (-(κ * t)) * x)) t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ -(κ * s)) (-(κ)) t := by
+    simpa using (hasDerivAt_id t).const_mul (-(κ))
+  have h2 := ((Real.hasDerivAt_exp (-(κ * t))).comp t h1).mul (hasDerivAt_const (c := x) (x := t))
+  simp only [Function.comp_def] at h2
+  convert h2 using 1
+  ring
+
+/-- **The first ladder rung as a differential equation** (14.2's `m₁` line): the mean of the OU
+flow satisfies `d/dt P_t(id) = -κ · P_t(id)` — it decays at `κ`, the slowest relaxation rate of
+the ladder. -/
+theorem hasDerivAt_ouSemigroup_id {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s ↦ ouSemigroup (fun y ↦ y) σ κ s x)
+      (-(κ * Real.exp (-(κ * t)) * x)) t := by
+  refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_exp_mul_const κ x t)
+    (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
+      (fun s hs ↦ ouSemigroup_id_eq hσ hκ (Set.mem_Ioi.mp hs)))
+
+/-- **The second ladder rung as a differential equation** (14.2's `m₂` line):
+`d/dt P_t(y²) = -2κ · P_t(y²) + σ²` — the second moment decays at `2κ` (rung `n` of the ladder
+relaxes at `κn`) under the constant forcing `σ²` that becomes the stationary variance
+`σ²/(2κ)`. -/
+theorem hasDerivAt_ouSemigroup_sq {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s ↦ ouSemigroup (fun y ↦ y ^ 2) σ κ s x)
+      (-(2 * κ) * ((Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t) + σ ^ 2) t := by
+  have hu := hasDerivAt_exp_mul_const κ x t
+  have hsq : HasDerivAt (fun s : ℝ ↦ (Real.exp (-(κ * s)) * x) ^ 2)
+      (-(2 * κ) * (Real.exp (-(κ * t)) * x) ^ 2) t := by
+    convert hu.pow 2 using 1
+    ring
+  have hv : HasDerivAt (fun s : ℝ ↦ ouVar σ κ s) (σ ^ 2 * Real.exp (-(2 * κ * t))) t := by
+    unfold ouVar ouHeatTime
+    have h3 : HasDerivAt (fun s : ℝ ↦ Real.exp (-(2 * κ * s)))
+        (-(2 * κ) * Real.exp (-(2 * κ * t))) t := by
+      have h4 : HasDerivAt (fun s : ℝ ↦ -(2 * κ * s)) (-(2 * κ)) t := by
+        simpa using (hasDerivAt_id t).const_mul (-(2 * κ))
+      convert (Real.hasDerivAt_exp (-(2 * κ * t))).comp t h4 using 1
+      · simp only [Function.comp_def]
+      · ring
+    have h5 : HasDerivAt (fun s : ℝ ↦ (1 - Real.exp (-(2 * κ * s))) / (2 * κ))
+        (Real.exp (-(2 * κ * t))) t := by
+      have h6 := ((hasDerivAt_const (c := (1 : ℝ)) (x := t)).sub h3).div_const (2 * κ)
+      have hval : ((0 : ℝ) - -(2 * κ) * Real.exp (-(2 * κ * t))) / (2 * κ)
+          = Real.exp (-(2 * κ * t)) := by
+        field_simp
+        ring
+      rw [hval] at h6
+      exact h6
+    exact h5.const_mul (σ ^ 2)
+  have hval : (-(2 * κ) * (Real.exp (-(κ * t)) * x) ^ 2 + σ ^ 2 * Real.exp (-(2 * κ * t)))
+      = -(2 * κ) * ((Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t) + σ ^ 2 := by
+    unfold ouVar ouHeatTime
+    field_simp
+    ring
+  have hsum := hsq.add hv
+  rw [hval] at hsum
+  exact hsum.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
+    (fun s hs ↦ ouSemigroup_sq_eq hσ hκ (Set.mem_Ioi.mp hs)))
+
 end MathFin.OUSemigroup
