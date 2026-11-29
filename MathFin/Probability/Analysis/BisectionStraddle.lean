@@ -44,8 +44,11 @@ straddles, so the general theorem applies: the limit is the threshold and
   a level strictly between `f a` and `f b` is attained at a unique point of `(a, b)`.
 * `mapsTo_bisectStep_straddle`: a step preserves the straddle
   `{I | f I.1 < C ∧ C ≤ f I.2}`.
-* `monotone_bisect_fst_of_straddle`, `antitone_bisect_snd_of_straddle`: under a
-  straddled ordered starting bracket the endpoint sequences are monotone.
+* `iterate_straddle_invariant`, `monotone_iterate_fst`, `antitone_iterate_snd`: the invariant and
+  the monotone endpoints of any iterated bracket step that preserves the straddle and shrinks an
+  ordered bracket.
+* `monotone_bisect_fst_of_straddle`, `antitone_bisect_snd_of_straddle`: the bisection instances,
+  under a straddled ordered starting bracket the endpoint sequences are monotone.
 * `exists_root_of_nested_straddle`: the nested endpoints of any sequence of straddling brackets
   whose widths vanish converge to a root of a continuous `f`.
 * `bisect_tendsto_root`: continuity plus an initial straddle converge the
@@ -126,40 +129,63 @@ lemma existsUnique_root_Ioo_of_strictMonoOn {f : ℝ → ℝ} {a b c : ℝ} (hab
   exact ⟨x, ⟨hx, rfl⟩, fun y ⟨hy, h⟩ ↦
     hmono.injOn (Ioo_subset_Icc_self hy) (Ioo_subset_Icc_self hx) h⟩
 
-/-- Under a straddled starting bracket `(a, b)` with `a ≤ b`, every endpoint of every
-bracket stays in `[a, b]`, every bracket straddles, and stays ordered. -/
-private lemma bisect_straddle_invariant (f : ℝ → ℝ) (C a b : ℝ) (hab : a ≤ b)
-    (hstr : f a < C ∧ C ≤ f b) (n : ℕ) :
-    (bisect f C a b n).1 ∈ Icc a b ∧ (bisect f C a b n).2 ∈ Icc a b ∧
-      f (bisect f C a b n).1 < C ∧ C ≤ f (bisect f C a b n).2 ∧
-      (bisect f C a b n).1 ≤ (bisect f C a b n).2 := by
+/-- **The invariant of an iterated bracket step.** Let `s` map straddling brackets to straddling
+brackets and, from an ordered bracket, give an ordered bracket whose endpoints lie in it. Then
+from a straddled ordered bracket `(a, b)` every `s^[n] (a, b)` has both endpoints in `[a, b]`,
+straddles, and is ordered. Bisection (`bisectStep`) and the safeguarded step
+(`safeguardedStep`) are two such steps. -/
+theorem iterate_straddle_invariant (f : ℝ → ℝ) (C : ℝ) {s : ℝ × ℝ → ℝ × ℝ}
+    (hs : MapsTo s {I | f I.1 < C ∧ C ≤ f I.2} {I | f I.1 < C ∧ C ≤ f I.2})
+    (hord : ∀ I : ℝ × ℝ, I.1 ≤ I.2 → (s I).1 ∈ Icc I.1 I.2 ∧ (s I).2 ∈ Icc I.1 I.2 ∧
+      (s I).1 ≤ (s I).2)
+    (a b : ℝ) (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) (n : ℕ) :
+    (s^[n] (a, b)).1 ∈ Icc a b ∧ (s^[n] (a, b)).2 ∈ Icc a b ∧ f (s^[n] (a, b)).1 < C ∧
+      C ≤ f (s^[n] (a, b)).2 ∧ (s^[n] (a, b)).1 ≤ (s^[n] (a, b)).2 := by
   induction n with
-  | zero => rw [bisect_zero]; exact ⟨⟨le_rfl, hab⟩, ⟨hab, le_rfl⟩, hstr.1, hstr.2, hab⟩
+  | zero => exact ⟨⟨le_rfl, hab⟩, ⟨hab, le_rfl⟩, hstr.1, hstr.2, hab⟩
   | succ n ih =>
     obtain ⟨h1, h2, h3, h4, h5⟩ := ih
-    obtain ⟨m1, m2, m3⟩ := bisectStep_mem_Icc_of_le f C h5
-    have hstr' := mapsTo_bisectStep_straddle f C ⟨h3, h4⟩
-    rw [bisect_succ]
+    obtain ⟨m1, m2, m3⟩ := hord _ h5
+    have hstr' := hs ⟨h3, h4⟩
+    rw [Function.iterate_succ_apply']
     exact ⟨⟨le_trans h1.1 m1.1, le_trans m1.2 h2.2⟩, ⟨le_trans h1.1 m2.1, le_trans m2.2 h2.2⟩,
       hstr'.1, hstr'.2, m3⟩
 
-/-- Under a straddled ordered starting bracket the left endpoints increase. -/
+/-- Under the hypotheses of `iterate_straddle_invariant` the left endpoints increase. -/
+theorem monotone_iterate_fst (f : ℝ → ℝ) (C : ℝ) {s : ℝ × ℝ → ℝ × ℝ}
+    (hs : MapsTo s {I | f I.1 < C ∧ C ≤ f I.2} {I | f I.1 < C ∧ C ≤ f I.2})
+    (hord : ∀ I : ℝ × ℝ, I.1 ≤ I.2 → (s I).1 ∈ Icc I.1 I.2 ∧ (s I).2 ∈ Icc I.1 I.2 ∧
+      (s I).1 ≤ (s I).2)
+    (a b : ℝ) (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) :
+    Monotone fun n ↦ (s^[n] (a, b)).1 :=
+  monotone_nat_of_le_succ fun n ↦ by
+    rw [Function.iterate_succ_apply']
+    exact (hord _ (iterate_straddle_invariant f C hs hord a b hab hstr n).2.2.2.2).1.1
+
+/-- Under the hypotheses of `iterate_straddle_invariant` the right endpoints decrease. -/
+theorem antitone_iterate_snd (f : ℝ → ℝ) (C : ℝ) {s : ℝ × ℝ → ℝ × ℝ}
+    (hs : MapsTo s {I | f I.1 < C ∧ C ≤ f I.2} {I | f I.1 < C ∧ C ≤ f I.2})
+    (hord : ∀ I : ℝ × ℝ, I.1 ≤ I.2 → (s I).1 ∈ Icc I.1 I.2 ∧ (s I).2 ∈ Icc I.1 I.2 ∧
+      (s I).1 ≤ (s I).2)
+    (a b : ℝ) (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) :
+    Antitone fun n ↦ (s^[n] (a, b)).2 :=
+  antitone_nat_of_succ_le fun n ↦ by
+    rw [Function.iterate_succ_apply']
+    exact (hord _ (iterate_straddle_invariant f C hs hord a b hab hstr n).2.2.2.2).2.1.2
+
+/-- Under a straddled ordered starting bracket the left bisection endpoints increase. -/
 theorem monotone_bisect_fst_of_straddle (f : ℝ → ℝ) (C a b : ℝ) (hab : a ≤ b)
     (hstr : f a < C ∧ C ≤ f b) :
     Monotone fun n ↦ (bisect f C a b n).1 :=
-  monotone_nat_of_le_succ fun n ↦ by
-    have h5 := (bisect_straddle_invariant f C a b hab hstr n).2.2.2.2
-    rw [bisect_succ]
-    exact (bisectStep_mem_Icc_of_le f C h5).1.1
+  monotone_iterate_fst f C (mapsTo_bisectStep_straddle f C)
+    (fun _ hI ↦ bisectStep_mem_Icc_of_le f C hI) a b hab hstr
 
-/-- Under a straddled ordered starting bracket the right endpoints decrease. -/
+/-- Under a straddled ordered starting bracket the right bisection endpoints decrease. -/
 theorem antitone_bisect_snd_of_straddle (f : ℝ → ℝ) (C a b : ℝ) (hab : a ≤ b)
     (hstr : f a < C ∧ C ≤ f b) :
     Antitone fun n ↦ (bisect f C a b n).2 :=
-  antitone_nat_of_succ_le fun n ↦ by
-    have h5 := (bisect_straddle_invariant f C a b hab hstr n).2.2.2.2
-    rw [bisect_succ]
-    exact (bisectStep_mem_Icc_of_le f C h5).2.1.2
+  antitone_iterate_snd f C (mapsTo_bisectStep_straddle f C)
+    (fun _ hI ↦ bisectStep_mem_Icc_of_le f C hI) a b hab hstr
 
 /-- **A nested sequence of straddling brackets converges to a root.** Let `f` be continuous on
 `[a, b]` and `(Lₙ, Rₙ)` brackets in `[a, b]` with `f Lₙ < C ≤ f Rₙ`, the left endpoints
@@ -215,7 +241,8 @@ theorem bisect_tendsto_root {f : ℝ → ℝ} {C a b : ℝ} (hab : a ≤ b) (hlo
       Tendsto (bisectMid f C a b) atTop (𝓝 r) ∧
       ∀ n, |bisectMid f C a b n - r| ≤ (b - a) / 2 ^ (n + 1) := by
   have hstr : f a < C ∧ C ≤ f b := ⟨hlo, hhi⟩
-  have hinv := bisect_straddle_invariant f C a b hab hstr
+  have hinv := iterate_straddle_invariant f C (mapsTo_bisectStep_straddle f C)
+    (fun _ hI ↦ bisectStep_mem_Icc_of_le f C hI) a b hab hstr
   have hwid : Tendsto (fun n ↦ (bisect f C a b n).2 - (bisect f C a b n).1) atTop (𝓝 0) := by
     refine (tendsto_const_div_atTop_nhds_zero_nat (b - a)).comp
       (tendsto_pow_atTop_atTop_of_one_lt one_lt_two) |>.congr' ?_
@@ -226,10 +253,11 @@ theorem bisect_tendsto_root {f : ℝ → ℝ} {C a b : ℝ} (hab : a ≤ b) (hlo
     (fun n ↦ (hinv n).1) (fun n ↦ (hinv n).2.1) (fun n ↦ (hinv n).2.2.1)
     (fun n ↦ (hinv n).2.2.2.1) (monotone_bisect_fst_of_straddle f C a b hab hstr)
     (antitone_bisect_snd_of_straddle f C a b hab hstr) hwid
+  have hLR' : ∀ n, (bisect f C a b n).1 ≤ r ∧ r ≤ (bisect f C a b n).2 := hLR
   have hrate : ∀ n, |bisectMid f C a b n - r| ≤ (b - a) / 2 ^ (n + 1) := by
     intro n
     rw [bisectMid, abs_sub_le_iff, pow_succ, ← div_div, ← bisect_snd_sub_fst f C a b n]
-    constructor <;> linarith [(hLR n).1, (hLR n).2]
+    constructor <;> linarith [(hLR' n).1, (hLR' n).2]
   exact ⟨r, hr, hfr, hL, hR,
     tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero (fun _ ↦ dist_nonneg) hrate <|
       tendsto_const_nhds.div_atTop <| (tendsto_pow_atTop_atTop_of_one_lt one_lt_two).comp

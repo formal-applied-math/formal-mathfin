@@ -22,8 +22,10 @@ the bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the 
 is within half the current width of `σ` (an a posteriori bound), and the iterates converge to `σ`.
 
 The Newton case takes as proposal the Newton step of `bsV − C` from the bracket midpoint, with the
-derivative the Black–Scholes vega (`hasDerivAt_bsV_sub_bsVega`, from `hasDerivAt_bsV_sigma`). It
-is a corollary: `impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
+derivative the Black–Scholes vega. `hasDerivAt_bsV_sub_bsVega` (from `hasDerivAt_bsV_sigma`)
+justifies that the proposal is the Newton step with the actual vega; the convergence guarantee
+does not use it. The Newton case is a corollary of the general statement:
+`impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
 Nothing is stated about the speed of Newton's method itself: the local quadratic rate of
 `NewtonConvergence.lean` is not carried over, and the guarantee is that of bisection.
 
@@ -44,7 +46,7 @@ weaker than bisection's.
 * `bsV_safeguarded_tendsto_root`: for any proposal, enclosure of the unique positive implied
   volatility, per-step halving, a posteriori and a priori bounds, convergence.
 * `hasDerivAt_bsV_sub_bsVega`: `bsVega` is the derivative of `bsV − C`, so `newtonProposal` is the
-  Newton step.
+  Newton step with the actual vega (not used by the convergence proofs).
 * `impliedVol_safeguardedNewton_converges`: the Newton case, with limit `impliedVol`, on the
   bracket alone (no hypothesis on `C` beyond the bracket).
 
@@ -77,7 +79,8 @@ noncomputable def bsVega (K r S T v : ℝ) : ℝ :=
   S * gaussianPDFReal 0 1 (bsd1 S K r v T) * Real.sqrt T
 
 /-- The Black–Scholes price minus the level `C` has derivative `bsVega` in the volatility, so
-the Newton step of `bsV − C` uses the actual derivative. -/
+the Newton step of `bsV − C` uses the actual derivative. The convergence statements below hold for
+every proposal and do not use this lemma. -/
 lemma hasDerivAt_bsV_sub_bsVega {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
     (hσ : 0 < σ) (C : ℝ) :
     HasDerivAt (fun v ↦ bsV K r v S T - C) (bsVega K r S T σ) σ :=

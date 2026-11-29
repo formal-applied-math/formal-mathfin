@@ -2415,12 +2415,15 @@ and contains the unique positive volatility `σ` pricing to `C`, every step at l
 bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the midpoint estimate is within
 half the current width of `σ` (an a posteriori bound, `abs_safeguardedMid_sub_le`), and the iterates
 converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. The Newton case is a corollary
-(`MathFin.impliedVol_safeguardedNewton_converges`): the proposal is the Newton step of `bsV − C`
-from the bracket midpoint with the vega as derivative (`hasDerivAt_bsV_sub_bsVega`), and the limit
-is `impliedVol`, from the bracket alone. The nested-bracket limit argument of
+(`MathFin.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
+iterates and the limit `impliedVol` from the bracket alone): the proposal is the Newton step of
+`bsV − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsV_sub_bsVega`
+justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
+not use it. The nested-bracket limit argument of
 `bisect_tendsto_root` is generalized to a sequence of straddling brackets
 (`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use, and
-the bracket step is one `splitStep` (`bisectStep_eq_splitStep`). The guaranteed rate is one halving
+the bracket step is one `splitStep` (`bisectStep_eq_splitStep`), and the invariant and monotone
+endpoints of both iterations are one lemma (`iterate_straddle_invariant`). The guaranteed rate is one halving
 per step; a step uses up to three evaluations of `f` (midpoint for the Newton step, the proposal,
 the new midpoint), so per evaluation the guarantee is weaker than bisection's. Not derived: the
 local quadratic rate of Newton's method for the iteration (`newtonStep_quadratic_error` stays the
@@ -2436,7 +2439,7 @@ tagged).
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges` | `reduced_core` |
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega` | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.

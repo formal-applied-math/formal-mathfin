@@ -147,7 +147,7 @@ theorem safeguardedStep_snd_sub_fst_le (f : ℝ → ℝ) (C : ℝ) (g : ℝ × �
   linarith [h1.1, h2.2]
 
 /-- Under a straddled ordered starting bracket, every safeguarded bracket stays inside it,
-straddles and is ordered, and its width is at most `(b − a)/2ⁿ`. -/
+straddles and is ordered (`iterate_straddle_invariant`), and its width is at most `(b − a)/2ⁿ`. -/
 private lemma safeguardedBracket_invariant (f : ℝ → ℝ) (C : ℝ) (g : ℝ × ℝ → ℝ) (a b : ℝ)
     (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) (n : ℕ) :
     (safeguardedBracket f C g a b n).1 ∈ Icc a b ∧ (safeguardedBracket f C g a b n).2 ∈ Icc a b ∧
@@ -155,19 +155,16 @@ private lemma safeguardedBracket_invariant (f : ℝ → ℝ) (C : ℝ) (g : ℝ 
       (safeguardedBracket f C g a b n).1 ≤ (safeguardedBracket f C g a b n).2 ∧
       (safeguardedBracket f C g a b n).2 - (safeguardedBracket f C g a b n).1 ≤
         (b - a) / 2 ^ n := by
+  have hinv := iterate_straddle_invariant f C (mapsTo_safeguardedStep_straddle f C g)
+    (fun _ hI ↦ safeguardedStep_mem_Icc f C g hI) a b hab hstr
+  refine ⟨(hinv n).1, (hinv n).2.1, (hinv n).2.2.1, (hinv n).2.2.2.1, (hinv n).2.2.2.2, ?_⟩
   induction n with
-  | zero =>
-    rw [safeguardedBracket_zero]
-    exact ⟨⟨le_rfl, hab⟩, ⟨hab, le_rfl⟩, hstr.1, hstr.2, hab, by simp⟩
+  | zero => simp
   | succ n ih =>
-    obtain ⟨h1, h2, h3, h4, h5, h6⟩ := ih
-    obtain ⟨m1, m2, m3⟩ := safeguardedStep_mem_Icc f C g h5
-    have hstr' := mapsTo_safeguardedStep_straddle f C g ⟨h3, h4⟩
+    have h5 : (safeguardedBracket f C g a b n).1 ≤ (safeguardedBracket f C g a b n).2 :=
+      (hinv n).2.2.2.2
     have hw := safeguardedStep_snd_sub_fst_le f C g h5
-    rw [safeguardedBracket_succ]
-    refine ⟨⟨h1.1.trans m1.1, m1.2.trans h2.2⟩, ⟨h1.1.trans m2.1, m2.2.trans h2.2⟩,
-      hstr'.1, hstr'.2, m3, ?_⟩
-    rw [pow_succ, ← div_div]
+    rw [safeguardedBracket_succ, pow_succ, ← div_div]
     linarith
 
 /-- Every safeguarded bracket lies inside the starting bracket. -/
@@ -219,19 +216,15 @@ theorem safeguardedPoint_mem_Icc {f : ℝ → ℝ} {C : ℝ} {g : ℝ × ℝ →
 theorem monotone_safeguardedBracket_fst {f : ℝ → ℝ} {C : ℝ} {g : ℝ × ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) :
     Monotone fun n ↦ (safeguardedBracket f C g a b n).1 :=
-  monotone_nat_of_le_succ fun n ↦ by
-    rw [safeguardedBracket_succ]
-    exact (safeguardedStep_mem_Icc f C g
-      (safeguardedBracket_invariant f C g a b hab hstr n).2.2.2.2.1).1.1
+  monotone_iterate_fst f C (mapsTo_safeguardedStep_straddle f C g)
+    (fun _ hI ↦ safeguardedStep_mem_Icc f C g hI) a b hab hstr
 
 /-- The right endpoints of the safeguarded brackets decrease. -/
 theorem antitone_safeguardedBracket_snd {f : ℝ → ℝ} {C : ℝ} {g : ℝ × ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hstr : f a < C ∧ C ≤ f b) :
     Antitone fun n ↦ (safeguardedBracket f C g a b n).2 :=
-  antitone_nat_of_succ_le fun n ↦ by
-    rw [safeguardedBracket_succ]
-    exact (safeguardedStep_mem_Icc f C g
-      (safeguardedBracket_invariant f C g a b hab hstr n).2.2.2.2.1).2.1.2
+  antitone_iterate_snd f C (mapsTo_safeguardedStep_straddle f C g)
+    (fun _ hI ↦ safeguardedStep_mem_Icc f C g hI) a b hab hstr
 
 /-- **A posteriori bound for the estimate.** A root `r` inside the `n`-th bracket `[Lₙ, Rₙ]` is
 within `(Rₙ − Lₙ)/2` of the midpoint estimate. -/

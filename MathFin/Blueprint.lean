@@ -1000,9 +1000,10 @@ attribute [blueprint "thm:implied-vol-newton"
   step keeps every bracket inside $[\sigma_{lo}, \sigma_{hi}]$ and around the unique positive
   volatility pricing to $C$, at least halves the bracket at every step, and has iterates
   converging to that volatility, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$ steps. This
-  holds for any proposal (`bsV_safeguarded_tendsto_root`); the tagged statement is the case where
-  the proposal is the Newton step of $V - C$ from the bracket midpoint with the vega as
-  derivative, and the limit is `impliedVol`. The guarantee is that of bisection: the local
+  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);
+  the tagged statement is the case where the proposal is the Newton step of $V - C$ from the
+  bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'
+  convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
   quadratic rate of Newton's method is not derived for the iteration. -/)]
   MathFin.impliedVol_safeguardedNewton_converges
 
