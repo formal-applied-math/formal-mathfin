@@ -11,7 +11,6 @@ public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Pricing.DiscreteMarket
 public import MathFin.Markets.Microstructure.GlostenMilgromMarket
 public import Mathlib.Probability.ConditionalExpectation
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Gaussian.Real
