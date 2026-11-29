@@ -403,6 +403,7 @@ graph TD
   subgraph frontier_valuationSmile["⏳ frontier · Valuation · The smile"]
     sabrModel["The SABR model"]:::frontier
     carrLeeMoment["Carr–Lee moment formula"]:::frontier
+    impliedVolNewton["Safeguarded Newton iteration for the implied volatility"]:::frontier
     sabrRightTailCorrection["SABR right tail: the k^{3/2} correction"]:::frontier
   end
   subgraph frontier_valuationTerm["⏳ frontier · Valuation · Interest rates"]
@@ -1021,6 +1022,7 @@ graph TD
   hjmModel --> hjmLogBondDynamics
   hjmDriftCondition --> hjmMusiela
   hjmDriftCondition --> hjmShortRate
+  impliedVolExistence --> impliedVolNewton
   itoFormulaC2 --> itoFormula2d
   itoProductRule --> itoFormula2d
   itoIntegralClm --> itoIntegralHorizonFree
@@ -1379,6 +1381,7 @@ graph TD
 | `thm:hjm-log-bond-dynamics` HJM log-bond dynamics | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahjm-log-bond-dynamics%22%20in%3Abody) |
 | `thm:hjm-musiela` HJM Musiela parametrization | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahjm-musiela%22%20in%3Abody) |
 | `thm:hjm-short-rate` HJM induces a short-rate model | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahjm-short-rate%22%20in%3Abody) |
+| `thm:implied-vol-newton` Safeguarded Newton iteration for the implied volatility | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-newton%22%20in%3Abody) |
 | `thm:ito-formula-2d` Two-process Itô formula | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-formula-2d%22%20in%3Abody) |
 | `thm:ito-integral-horizon-free` The Itô integral of a continuous integrand on every horizon at once | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-integral-horizon-free%22%20in%3Abody) |
 | `thm:ito-integral-martingale` General-integrand Itô process is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-integral-martingale%22%20in%3Abody) |
