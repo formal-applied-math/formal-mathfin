@@ -3471,9 +3471,9 @@
     "mf-implied-vol-existence": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
-      "elapsed_s": 2.8,
-      "input_hash": "4781de23c7f3d5927922bc0b4c0f98710b5594bad8d0ee15c00e32f1833acb4d",
-      "verified_at_commit": "8876e46"
+      "elapsed_s": 4.4,
+      "input_hash": "c4ccdb3e3870110d5fed7e1794f37cbd6195828b8df83d420f424297943984e3",
+      "verified_at_commit": "e1623d2"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
