@@ -2567,10 +2567,10 @@
     },
     "mf-contract-value-order": {
       "benchmark_file": "contracts.json",
-      "date": "2026-11-26",
-      "elapsed_s": 4.3,
-      "input_hash": "3ee6548f884b15778e504f1ca017d994076bc319debc73b59529f770204c124f",
-      "verified_at_commit": "169bd32"
+      "date": "2026-11-29",
+      "elapsed_s": 4.1,
+      "input_hash": "289fa189bfeb75a5799725dddbd2d9b190559ad5bc59f65ac3cbfa2f68050bca",
+      "verified_at_commit": "6da9a28"
     },
     "mf-convex-duality-root": {
       "benchmark_file": "no_arbitrage.json",
