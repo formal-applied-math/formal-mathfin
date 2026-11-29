@@ -324,11 +324,11 @@ theorem pairFlipMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
   exact pairPMF_toMeasure_map_snd q1 q2 rho hq2 h
 
 /-- The joint mass of the first `N` step-pairs is the product of the one-step masses. -/
-theorem pairFlipMeasure_flips_preimage (q1 q2 : ℝ≥0) (rho : ℝ)
-    (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b)
+theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
+    (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     (N : ℕ) (x : Fin N → Bool × Bool) :
-    pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h (pairFlips N ⁻¹' {x})
-      = ∏ i, ENNReal.ofReal (pairMass (q1 : ℝ) (q2 : ℝ) rho (x i)) := by
+    pairFlipMeasure q1 q2 rho h (pairFlips N ⁻¹' {x})
+      = ∏ i, ENNReal.ofReal (pairMass q1 q2 rho (x i)) := by
   set xext : ℕ → Bool × Bool := fun k ↦ if hh : k < N then x ⟨k, hh⟩ else (true, true)
     with hxext
   have hpi : pairFlips N ⁻¹' {x} = Set.pi (Finset.range N : Finset ℕ) fun k ↦ {xext k} := by
@@ -348,7 +348,7 @@ theorem pairFlipMeasure_flips_preimage (q1 q2 : ℝ≥0) (rho : ℝ)
       exact hp
   rw [pairFlipMeasure, hpi, Measure.infinitePi_pi _ (fun _ _ ↦ measurableSet_singleton _),
     Finset.prod_range
-      (fun k : ℕ ↦ (pairPMF (q1 : ℝ) (q2 : ℝ) rho h).toMeasure {xext k})]
+      (fun k : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure {xext k})]
   exact prod_congr rfl fun i _ ↦ by
     rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
     simp only [hxext]
@@ -540,6 +540,251 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
 
 end NodeAverage
 
+
+/-- **One-step node averages make a pair-space martingale.** A path process adapted to the
+step-pairs whose node averages close up,
+`∑_b pairMass(b) · M_{n+1}(ω with flip n replaced by b) = M_n(ω)`, is a Mathlib `Martingale` for
+the pair filtration under the joint law. -/
+theorem martingale_pair_of_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+    {M : ℕ → (ℕ → Bool × Bool) → ℝ}
+    (hM : ∀ n, PairAdaptedAt n (M n))
+    (hstep : ∀ n ω, ∑ b : Bool × Bool, pairMass q1 q2 rho b * M (n + 1) (Function.update ω n b)
+      = M n ω) :
+    Martingale M pairFiltration (pairFlipMeasure q1 q2 rho h) :=
+  martingale_nat (fun n ↦ stronglyMeasurable_pairFiltration_iff.2 (hM n))
+    (fun n ↦ (hM n).integrable h) fun n ↦
+      ((condExp_pairFiltration_succ h (hM (n + 1))).trans
+        (ae_of_all _ (hstep n))).symm
+
+/-! ### The two-asset tree -/
+
+/-- The weighted one-step moment of the first asset's move. -/
+lemma pairMass_firstCoordMoment (q1 q2 rho a b : ℝ) :
+    ∑ x : Bool × Bool, pairMass q1 q2 rho x * (if x.1 then a else b)
+      = q1 * a + (1 - q1) * b := by
+  simp only [Fintype.sum_prod_type]
+  simp
+  ring
+
+/-- The weighted one-step moment of the second asset's move. -/
+lemma pairMass_secondCoordMoment (q1 q2 rho a b : ℝ) :
+    ∑ x : Bool × Bool, pairMass q1 q2 rho x * (if x.2 then a else b)
+      = q2 * a + (1 - q2) * b := by
+  simp only [Fintype.sum_prod_type]
+  simp
+  ring
+
+/-- The spot of the first asset (reading the first flip of each step-pair) after `k` steps. -/
+noncomputable def twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bool × Bool) : ℝ :=
+  spotPath (S₀ 0) (u 0) (d 0) k (fun n ↦ (ω n).1)
+
+/-- The spot of the second asset (reading the second flip of each step-pair). -/
+noncomputable def twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) (ω : ℕ → Bool × Bool) : ℝ :=
+  spotPath (S₀ 1) (u 1) (d 1) k (fun n ↦ (ω n).2)
+
+lemma projFst_update (ω : ℕ → Bool × Bool) (n : ℕ) (b : Bool × Bool) :
+    (fun m ↦ (Function.update ω n b m).1) = Function.update (fun m ↦ (ω m).1) n b.1 := by
+  funext m
+  by_cases h : m = n
+  · subst h
+    simp
+  · simp [Function.update_of_ne h]
+
+lemma projSnd_update (ω : ℕ → Bool × Bool) (n : ℕ) (b : Bool × Bool) :
+    (fun m ↦ (Function.update ω n b m).2) = Function.update (fun m ↦ (ω m).2) n b.2 := by
+  funext m
+  by_cases h : m = n
+  · subst h
+    simp
+  · simp [Function.update_of_ne h]
+
+lemma twoSpot1_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
+    twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
+      = twoSpot1 S₀ u d n ω * (if b.1 then u 0 else d 0) := by
+  show spotPath (S₀ 0) (u 0) (d 0) (n + 1) (fun m ↦ (Function.update ω n b m).1)
+      = spotPath (S₀ 0) (u 0) (d 0) n (fun m ↦ (ω m).1) * (if b.1 then u 0 else d 0)
+  rw [projFst_update, spotPath_update_succ]
+
+lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bool × Bool) (b : Bool × Bool) :
+    twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
+      = twoSpot2 S₀ u d n ω * (if b.2 then u 1 else d 1) := by
+  show spotPath (S₀ 1) (u 1) (d 1) (n + 1) (fun m ↦ (Function.update ω n b m).2)
+      = spotPath (S₀ 1) (u 1) (d 1) n (fun m ↦ (ω m).2) * (if b.2 then u 1 else d 1)
+  rw [projSnd_update, spotPath_update_succ]
+
+lemma pairAdaptedAt_twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
+    PairAdaptedAt k (twoSpot1 S₀ u d k) := by
+  intro ω ω' hω
+  exact pathAdaptedAt_spotPath (S₀ 0) (u 0) (d 0) k (fun n ↦ (ω n).1) (fun n ↦ (ω' n).1)
+    (fun m hm ↦ by simp [hω m hm])
+
+lemma pairAdaptedAt_twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
+    PairAdaptedAt k (twoSpot2 S₀ u d k) := by
+  intro ω ω' hω
+  exact pathAdaptedAt_spotPath (S₀ 1) (u 1) (d 1) k (fun n ↦ (ω n).2) (fun n ↦ (ω' n).2)
+    (fun m hm ↦ by simp [hω m hm])
+
+
+/-! ### The two-asset martingale property -/
+
+section NodeAverage
+
+variable {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+
+/-- **The discounted spot of the first asset is a martingale** of the pair filtration under the
+joint law, when `q1` is the first asset's risk-neutral up-probability: the node average over the
+four joint moves collapses to the first asset's node average (`pairMass_firstCoordMoment`,
+`crrUpProb_mul_up_add`). -/
+theorem martingale_pair_discountedSpot1 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
+    (hna : BinomialNoArb (u 0) (d 0) r) (hqcrr : crrUpProb (u 0) (d 0) r = (q1 : ℝ)) :
+    Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot1 S₀ u d n ω)
+      pairFiltration (pairFlipMeasure q1 q2 rho h) := by
+  refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
+    (pairAdaptedAt_twoSpot1 S₀ u d n)) (fun n ω ↦ ?_)
+  have hspot : ∀ b : Bool × Bool,
+      twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
+        = twoSpot1 S₀ u d n ω * (if b.1 then u 0 else d 0) := twoSpot1_update_succ S₀ u d n ω
+  have hstep : ∀ b : Bool × Bool,
+      pairMass q1 q2 rho b * (Real.exp (-(r * ((n + 1 : ℕ) : ℝ))) * twoSpot1 S₀ u d (n + 1)
+          (Function.update ω n b))
+        = Real.exp (-(r * ((n + 1 : ℕ) : ℝ))) * twoSpot1 S₀ u d n ω
+          * (pairMass q1 q2 rho b * (if b.1 then u 0 else d 0)) := by
+    intro b
+    rw [hspot b]
+    ring
+  refine Eq.trans (Finset.sum_congr rfl fun b _ ↦ hstep b) ?_
+  rw [← Finset.mul_sum, pairMass_firstCoordMoment (q1 : ℝ) (q2 : ℝ) rho (u 0) (d 0), ← hqcrr,
+    crrUpProb_mul_up_add (u 0) (d 0) r hna]
+  rw [show -(r * (n + 1 : ℕ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
+  have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
+  linear_combination Real.exp (-(r * n)) * (twoSpot1 S₀ u d n ω * he)
+
+/-- **The discounted spot of the second asset is a martingale** of the pair filtration under the
+joint law, when `q2` is the second asset's risk-neutral up-probability. -/
+theorem martingale_pair_discountedSpot2 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
+    (hna : BinomialNoArb (u 1) (d 1) r) (hqcrr : crrUpProb (u 1) (d 1) r = (q2 : ℝ)) :
+    Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot2 S₀ u d n ω)
+      pairFiltration (pairFlipMeasure q1 q2 rho h) := by
+  refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
+    (pairAdaptedAt_twoSpot2 S₀ u d n)) (fun n ω ↦ ?_)
+  have hspot : ∀ b : Bool × Bool,
+      twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
+        = twoSpot2 S₀ u d n ω * (if b.2 then u 1 else d 1) := twoSpot2_update_succ S₀ u d n ω
+  have hstep : ∀ b : Bool × Bool,
+      pairMass q1 q2 rho b * (Real.exp (-(r * ((n + 1 : ℕ) : ℝ))) * twoSpot2 S₀ u d (n + 1)
+          (Function.update ω n b))
+        = Real.exp (-(r * ((n + 1 : ℕ) : ℝ))) * twoSpot2 S₀ u d n ω
+          * (pairMass q1 q2 rho b * (if b.2 then u 1 else d 1)) := by
+    intro b
+    rw [hspot b]
+    ring
+  refine Eq.trans (Finset.sum_congr rfl fun b _ ↦ hstep b) ?_
+  rw [← Finset.mul_sum, pairMass_secondCoordMoment (q1 : ℝ) (q2 : ℝ) rho (u 1) (d 1), ← hqcrr,
+    crrUpProb_mul_up_add (u 1) (d 1) r hna]
+  rw [show -(r * (n + 1 : ℕ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
+  have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
+  linear_combination Real.exp (-(r * n)) * (twoSpot2 S₀ u d n ω * he)
+
+end NodeAverage
+
+/-! ### The two-asset market and its pricing measure -/
+
+/-- **The two-asset binomial market**: both spots move along the step-pairs of the same path,
+asset `0` reading the first flip of each pair and asset `1` the second, discounted at `r` per
+step. -/
+noncomputable def twoAssetMarket (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
+    (r h : ℝ) (hh : 0 ≤ h) : Market (Fin 2) (ℕ → Bool × Bool) where
+  P := P
+  𝓕 := pairFiltration.comp (Contracts.Binomial.monotone_floor_div hh)
+  asset := fun i t ω ↦
+    if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
+  numeraire t _ := Real.exp (r * ⌊(t : ℝ) / h⌋₊)
+  numeraire_pos _ _ := Real.exp_pos _
+  asset_adapted i t := by
+    rcases i with ⟨i, hi⟩
+    interval_cases i
+    · exact stronglyMeasurable_pairFiltration_iff.2
+        (pairAdaptedAt_twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊)
+    · exact stronglyMeasurable_pairFiltration_iff.2
+        (pairAdaptedAt_twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊)
+  numeraire_adapted _ := stronglyMeasurable_const
+
+/-- The deflated spot of each asset of the two-asset market is the discounted spot along the
+step count. -/
+theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ) (r h : ℝ)
+    (hh : 0 ≤ h) (i : Fin 2) (t : ℝ≥0) :
+    (twoAssetMarket P S₀ u d r h hh).deflated i t
+      = fun ω ↦ Real.exp (-(r * ⌊(t : ℝ) / h⌋₊)) *
+          (if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
+            else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
+  rcases i with ⟨i, hi⟩
+  interval_cases i <;> funext ω <;>
+    simp [Market.deflated, twoAssetMarket, div_eq_inv_mul, Real.exp_neg]
+
+theorem pairFlipMeasure_flips_preimage_pos {q1 q2 rho : ℝ}
+    (hpos : ∀ b, 0 < pairMass q1 q2 rho b) (N : ℕ) (x : Fin N → Bool × Bool) :
+    0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (pairFlips N ⁻¹' {x}) := by
+  rw [pairFlipMeasure_flips_preimage,
+    ← ENNReal.ofReal_prod_of_nonneg (fun i (_ : i ∈ Finset.univ) ↦ le_of_lt (hpos (x i)))]
+  exact ENNReal.ofReal_pos.2 (prod_pos fun i _ ↦ hpos (x i))
+
+/-- **Strictly positive pairs are equivalent on the flips made by the horizon.** When every
+one-step mass is strictly positive under both pairs, the laws of the first `n` step-pairs are
+mutually absolutely continuous. -/
+theorem map_pairFlips_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
+    (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b) (hposQ : ∀ b, 0 < pairMass q1 q2 rho b) (n : ℕ) :
+    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n)
+        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n)
+      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n)
+        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n) := by
+  have hs1 : ∀ x : Fin n → Bool × Bool,
+      0 < (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n) {x} := by
+    intro x
+    rw [Measure.map_apply (measurable_pairFlips n) (measurableSet_singleton x)]
+    exact pairFlipMeasure_flips_preimage_pos hposP n x
+  have hs2 : ∀ x : Fin n → Bool × Bool,
+      0 < (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n) {x} := by
+    intro x
+    rw [Measure.map_apply (measurable_pairFlips n) (measurableSet_singleton x)]
+    exact pairFlipMeasure_flips_preimage_pos hposQ n x
+  have hempty (S : Set (Fin n → Bool × Bool)) (nu : Measure (ℕ → Bool × Bool))
+      (hpos : ∀ x : Fin n → Bool × Bool, 0 < nu.map (pairFlips n) {x})
+      (h0 : nu.map (pairFlips n) S = 0) : S = ∅ := by
+    by_contra hne
+    obtain ⟨x, hx⟩ : S.Nonempty := Set.nonempty_iff_ne_empty.2 hne
+    have hxpos : 0 < nu.map (pairFlips n) {x} := hpos x
+    have hle : nu.map (pairFlips n) {x} ≤ nu.map (pairFlips n) S :=
+      measure_mono (Set.singleton_subset_iff.2 hx)
+    rw [h0] at hle
+    have hzx : nu.map (pairFlips n) {x} = 0 := le_antisymm hle (by positivity)
+    rw [hzx] at hxpos
+    exact absurd hxpos (by simp)
+  refine ⟨Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ ?_,
+    Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ ?_⟩
+  · rw [hempty S _ hs1 h0, measure_empty]
+  · rw [hempty S _ hs2 h0, measure_empty]
+
+/-- **Strictly positive pairs are mutually absolutely continuous on the information of the
+first `n` step-pairs.** -/
+theorem pairFlipMeasure_trim_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
+    (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b) (hposQ : ∀ b, 0 < pairMass q1 q2 rho b) (n : ℕ) :
+    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (pairFiltration.le n)
+        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (pairFiltration.le n)
+      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (pairFiltration.le n)
+        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (pairFiltration.le n) := by
+  have key {mu nu : Measure (ℕ → Bool × Bool)}
+      (hmx : mu.map (pairFlips n) ≪ nu.map (pairFlips n)) :
+      mu.trim (pairFiltration.le n) ≪ nu.trim (pairFiltration.le n) := by
+    refine Measure.AbsolutelyContinuous.mk fun A hA h0 ↦ ?_
+    obtain ⟨S, hS, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hA
+    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_pairFlips n) hS] at h0
+    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_pairFlips n) hS]
+    exact hmx h0
+  obtain ⟨h₁, h₂⟩ := map_pairFlips_equiv hposP hposQ n
+  exact ⟨key h₁, key h₂⟩
+
 end MathFin
+
+
 
 
