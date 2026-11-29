@@ -342,4 +342,197 @@ theorem hasDerivAt_ouSemigroup_sq {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ
   exact hsum.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
     (fun s hs ↦ ouSemigroup_sq_eq hσ hκ (Set.mem_Ioi.mp hs)))
 
+/-! ### The semigroup law (proposition 3.5, eq. (3.5)) -/
+
+/-- The OU variance composes like a variance: `ouVar σ κ s + e^{-2κs}·ouVar σ κ t
+= ouVar σ κ (t + s)` — the deterministic bookkeeping behind Chapman–Kolmogorov. -/
+private lemma ouVar_add {σ κ t s : ℝ} (hκ : κ ≠ 0) :
+    ouVar σ κ s + Real.exp (-(κ * s)) ^ 2 * ouVar σ κ t = ouVar σ κ (t + s) := by
+  unfold ouVar ouHeatTime
+  have hexp : Real.exp (-(2 * κ * (t + s)))
+      = Real.exp (-(2 * κ * s)) * Real.exp (-(2 * κ * t)) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [hexp]
+  have he2 : Real.exp (-(κ * s)) ^ 2 = Real.exp (-(κ * s * 2)) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  rw [he2]
+  field_simp
+  ring
+
+/-- **The scaled heat-kernel convolution** (the Chapman–Kolmogorov kernel identity for the
+moving coordinate): for `0 < a`, `0 < b`, `0 < β`,
+`∫ z, K(a, w - βz)·K(b, z - m) dz = K(β²b + a, w - βm)` — the density of `N(βm, β²b + a)`,
+the law of `β·N(m, b) + N(0, a)`. The pointwise identity is the completing of the square: the
+product of the two kernels equals the marginal kernel times a Gaussian density in `z`
+(`K(a)(w-βz)·K(b)(z-m) = K(β²b+a)(w-βm)·pdf_{y*,s}(z)` with `s = ab/(β²b+a)`,
+`y* = (βwb + am)/(β²b+a)`), and that density integrates to one. -/
+private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hβ : 0 < β) :
+    ∫ z, heatKernel a (w - β * z) * heatKernel b (z - m) ∂volume
+      = heatKernel (β * β * b + a) (w - β * m) := by
+  have hab : (0 : ℝ) < β * β * b + a := by positivity
+  set sz : ℝ := a * b / (β * β * b + a) with hszdef
+  set ystar : ℝ := (β * w * b + a * m) / (β * β * b + a) with hystardef
+  have hsz : (0 : ℝ) < sz := by rw [hszdef]; positivity
+  have hne : (sz.toNNReal : ℝ≥0) ≠ 0 := (Real.toNNReal_pos.mpr hsz).ne'
+  have hcoef : (Real.sqrt (2 * Real.pi * a))⁻¹ * (Real.sqrt (2 * Real.pi * b))⁻¹
+      = (Real.sqrt (2 * Real.pi * (β * β * b + a)))⁻¹ * (Real.sqrt (2 * Real.pi * sz))⁻¹ := by
+    have h1 : 0 ≤ 2 * Real.pi * a := by positivity
+    have h2 : 0 ≤ 2 * Real.pi * b := by positivity
+    have h3 : 0 ≤ 2 * Real.pi * (β * β * b + a) := by positivity
+    have h4 : 0 ≤ 2 * Real.pi * sz := by positivity
+    rw [← mul_inv (Real.sqrt (2 * Real.pi * a)) (Real.sqrt (2 * Real.pi * b)),
+      ← mul_inv (Real.sqrt (2 * Real.pi * (β * β * b + a))) (Real.sqrt (2 * Real.pi * sz)),
+      ← Real.sqrt_mul h1 (2 * Real.pi * b), ← Real.sqrt_mul h3 (2 * Real.pi * sz)]
+    congr 1
+    rw [hszdef]
+    field_simp
+  have hpt : ∀ z : ℝ, heatKernel a (w - β * z) * heatKernel b (z - m)
+      = heatKernel (β * β * b + a) (w - β * m) * gaussianPDFReal ystar sz.toNNReal z := by
+    intro z
+    have h1 : heatKernel a (w - β * z) * heatKernel b (z - m)
+        = ((Real.sqrt (2 * Real.pi * a))⁻¹ * (Real.sqrt (2 * Real.pi * b))⁻¹)
+          * (Real.exp (-(w - β * z) ^ 2 / (2 * a)) * Real.exp (-(z - m) ^ 2 / (2 * b))) := by
+      rw [heatKernel, heatKernel]
+      ring
+    have h2 : heatKernel (β * β * b + a) (w - β * m) * gaussianPDFReal ystar sz.toNNReal z
+        = ((Real.sqrt (2 * Real.pi * (β * β * b + a)))⁻¹ * (Real.sqrt (2 * Real.pi * sz))⁻¹)
+          * (Real.exp (-(w - β * m) ^ 2 / (2 * (β * β * b + a)))
+            * Real.exp (-(z - ystar) ^ 2 / (2 * sz))) := by
+      rw [heatKernel, gaussianPDFReal_def, Real.coe_toNNReal _ hsz.le]
+      simp only []
+      ring
+    have hquad : -(w - β * z) ^ 2 / (2 * a) + (-(z - m) ^ 2 / (2 * b))
+        = -(w - β * m) ^ 2 / (2 * (β * β * b + a)) + (-(z - ystar) ^ 2 / (2 * sz)) := by
+      rw [hszdef, hystardef]
+      have hane : a ≠ 0 := ha.ne'
+      have hbne : b ≠ 0 := hb.ne'
+      have habne : β * β * b + a ≠ 0 := hab.ne'
+      field_simp
+      ring
+    rw [h1, h2, hcoef, ← Real.exp_add, ← Real.exp_add, hquad]
+  rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_const_mul,
+    integral_gaussianPDFReal_eq_one ystar hne, mul_one]
+
+/-- A bounded payoff times the shifted kernel is integrable (the slice integrability of the
+composition proof). -/
+private lemma integrable_slice {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
+    {v z : ℝ} (hv : 0 < v) :
+    Integrable (fun w ↦ f w * heatKernel v (w - z)) volume :=
+  (((integrable_heatKernel hv).comp_sub_right z).mul_bdd
+    hfc.aestronglyMeasurable
+    (ae_of_all _ fun w ↦ by rw [Real.norm_eq_abs]; exact hf w)).congr
+    (Filter.Eventually.of_forall fun w ↦ mul_comm _ _)
+
+/-- **The semigroup law** (proposition 3.5, eq. (3.5)): `P_{t+s} = P_t ∘ P_s`. For the OU flow
+this is the Markov property written as composition of operators: the increment added between
+`t` and `t+s` is Gaussian with variance `ouVar σ κ s`, scaled by `e^{-κs}` when composed with
+the earlier increment — `ouVar_add` books the variances and the scaled convolution does the
+integration. -/
+theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
+    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
+    ouSemigroup (fun z ↦ ouSemigroup f σ κ s z) σ κ t x = ouSemigroup f σ κ (t + s) x := by
+  set vs := ouVar σ κ s with hvsdef
+  set vt := ouVar σ κ t with hvtdef
+  set βs := Real.exp (-(κ * s)) with hβsdef
+  have hvs : 0 < vs := ouVar_pos hσ hκ hs
+  have hvt : 0 < vt := ouVar_pos hσ hκ ht
+  have hβs : 0 < βs := Real.exp_pos _
+  have hmean : βs * (Real.exp (-(κ * t)) * x) = Real.exp (-(κ * (t + s))) * x := by
+    rw [hβsdef, ← mul_assoc, ← Real.exp_add]
+    congr 1
+    ring
+  have hvar : βs * βs * vt + vs = ouVar σ κ (t + s) := by
+    rw [hvsdef, hvtdef, hβsdef, add_comm, ← pow_two]
+    exact ouVar_add hκ.ne'
+  -- the LHS as a double integral
+  have hinner : ∀ z : ℝ, ouSemigroup f σ κ s z * heatKernel vt (z - Real.exp (-(κ * t)) * x)
+      = ∫ w, f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume := by
+    intro z
+    rw [ouSemigroup_eq_integral]
+    have hswap : ∫ w : ℝ, f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume
+        = (∫ w : ℝ, f w * heatKernel vs (w - βs * z) ∂volume)
+          * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
+      rw [show (fun w : ℝ ↦ f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)))
+          = (fun w : ℝ ↦ heatKernel vt (z - Real.exp (-(κ * t)) * x)
+            • (f w * heatKernel vs (w - βs * z))) from by
+        funext w
+        simp only [smul_eq_mul]
+        rw [← mul_assoc, mul_comm (f w * heatKernel vs (w - βs * z))
+          (heatKernel vt (z - Real.exp (-(κ * t)) * x))],
+        integral_smul]
+      simp only [smul_eq_mul]
+      ring
+    rw [hswap]
+  rw [ouSemigroup_eq_integral, integral_congr_ae (Filter.Eventually.of_forall hinner)]
+  -- Fubini: the joint integrability
+  have hc1 : Continuous fun p : ℝ × ℝ ↦ p.2 - βs * p.1 := by fun_prop
+  have hc2 : Continuous fun p : ℝ × ℝ ↦ p.1 - Real.exp (-(κ * t)) * x := by fun_prop
+  have h1 := ((continuous_heatKernel vs).comp hc1).aestronglyMeasurable (μ := volume.prod volume)
+  have h2 := ((continuous_heatKernel vt).comp hc2).aestronglyMeasurable (μ := volume.prod volume)
+  have h3 := (hfc.comp (continuous_snd (X := ℝ) (Y := ℝ))).aestronglyMeasurable
+    (μ := volume.prod volume)
+  have hmeas : AEStronglyMeasurable
+      (fun p : ℝ × ℝ ↦ f p.2 * (heatKernel vs (p.2 - βs * p.1)
+        * heatKernel vt (p.1 - Real.exp (-(κ * t)) * x))) (volume.prod volume) := by
+    refine AEStronglyMeasurable.mul h3 ?_
+    exact AEStronglyMeasurable.mul h1 h2
+  have hint : Integrable
+      (fun p : ℝ × ℝ ↦ f p.2 * (heatKernel vs (p.2 - βs * p.1)
+        * heatKernel vt (p.1 - Real.exp (-(κ * t)) * x))) (volume.prod volume) := by
+    rw [integrable_prod_iff hmeas]
+    refine ⟨Filter.Eventually.of_forall fun z ↦ ?_, ?_⟩
+    · -- every z-slice is integrable: a bounded-payoff kernel integral times a constant
+      refine (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
+        (heatKernel vt (z - Real.exp (-(κ * t)) * x)) |>.congr
+        (Filter.Eventually.of_forall fun w ↦ mul_assoc _ _ _)
+    · -- the slice-mass function decays: ∫ w ‖G(z, w)‖ ≤ C · K(vt, z - βt·x), integrable in z
+      have hbound : ∀ z : ℝ, ∫ w : ℝ,
+          ‖f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖ ∂volume
+          ≤ C * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
+        intro z
+        have hI := (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
+          (heatKernel vt (z - Real.exp (-(κ * t)) * x))
+        have hInorm : Integrable (fun w : ℝ ↦
+            ‖f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖) volume := by
+          refine hI.congr (Filter.Eventually.of_forall fun w ↦ mul_assoc _ _ _) |>.abs.congr ?_
+          refine Filter.Eventually.of_forall fun w ↦ ?_
+          simp only [Real.norm_eq_abs]
+        have hinteg : Integrable (fun w : ℝ ↦
+            C * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))) volume :=
+          Integrable.const_mul
+            (((integrable_heatKernel hvs).comp_sub_right (βs * z)).mul_const
+              (heatKernel vt (z - Real.exp (-(κ * t)) * x))) C
+        have hmass : ∫ w : ℝ,
+            C * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume
+            = C * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
+          rw [integral_const_mul,
+            show (fun w : ℝ ↦ heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))
+                = (fun w : ℝ ↦ heatKernel vt (z - Real.exp (-(κ * t)) * x) • heatKernel vs (w - βs * z)) from by
+              funext w; simp only [smul_eq_mul, mul_comm], integral_smul, smul_eq_mul,
+              integral_heatKernel_shift_eq_one hvs, mul_one]
+        refine le_trans (integral_mono hInorm hinteg ?_) ?_
+        · intro w
+          show ‖f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖
+            ≤ C * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))
+          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (heatKernel_nonneg hvs _),
+            abs_of_nonneg (heatKernel_nonneg hvt _)]
+          exact mul_le_mul_of_nonneg_right (hf w)
+            (mul_nonneg (heatKernel_nonneg hvs _) (heatKernel_nonneg hvt _))
+        · rw [hmass]
+      refine ((((integrable_heatKernel hvt).comp_sub_right (Real.exp (-(κ * t)) * x)).const_mul C).mono'
+        (hmeas.norm.integral_prod_right') (Filter.Eventually.of_forall ?_))
+      intro z
+      refine le_trans abs_integral_le_integral_abs ?_
+      simpa using hbound z
+  rw [integral_integral_swap hint, ouSemigroup_eq_integral]
+  -- the inner z-integral is the scaled convolution
+  refine integral_congr_ae (Filter.Eventually.of_forall fun w ↦ ?_)
+  simp only []
+  rw [← hvar, ← hmean, integral_const_mul, ← heatKernel_convolution_smul hvs hvt hβs]
+
 end MathFin.OUSemigroup
