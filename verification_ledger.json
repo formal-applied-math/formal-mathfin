@@ -1102,13 +1102,6 @@
       "input_hash": "73aea6c652c5fd9f37966052018d43e3ff9c7a0b17a6e6087a5a0fb628638203",
       "verified_at_commit": "f7773e9"
     },
-    "mf-bisection-straddle": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 3.5,
-      "input_hash": "84ab6c94727ef00dca512d0e281837977a41eb3e39ddd2e1f4d50c8815094730",
-      "verified_at_commit": "cbbb2c9"
-    },
     "mf-bivariate-normal-gaussian-characterization": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-11-16",
@@ -1689,13 +1682,6 @@
       "elapsed_s": 3.1,
       "input_hash": "f0cb1394b6d8a42dfe9aa1828ff324a2f693761d3e40afa8dbf8c89a6a80b572",
       "verified_at_commit": "e8b31ae"
-    },
-    "mf-bsV-sigma-zero-limit": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 3.5,
-      "input_hash": "c0ceedbfae43e821ed9ef157f4b641121c670e080c6e30a9423d86a34516523e",
-      "verified_at_commit": "cbbb2c9"
     },
     "mf-bsd1-K-deriv": {
       "benchmark_file": "black_scholes.json",
@@ -3468,13 +3454,6 @@
       "input_hash": "1de65f27b9aabb68268fc1f4d2fe1c58d4bb626294b753b56181844738b49cdb",
       "verified_at_commit": "e8b31ae"
     },
-    "mf-implied-vol-existence": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 5.1,
-      "input_hash": "12b40b8997217d8f33d44a026820127c80a155af89dcad0066044a4609de96c2",
-      "verified_at_commit": "91e09b0"
-    },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-29",
@@ -3495,20 +3474,6 @@
       "elapsed_s": 2.5,
       "input_hash": "0ed351ab17616e291a8e510cab62761d1abec88712496c8d8cf1b18e34c7c7a6",
       "verified_at_commit": "deca27c"
-    },
-    "mf-impliedvol-bisection": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 4.2,
-      "input_hash": "abb64d84cb37bf6c01fff7636d18ce9cfc6864262ff8b0f543c24e4aa53d82c4",
-      "verified_at_commit": "3314ddc"
-    },
-    "mf-impliedvol-bracket": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 2.5,
-      "input_hash": "f8d8c94f49cf31c203843794395cd1887edd78e69bbda1529fa5a2608feb3e0b",
-      "verified_at_commit": "cbbb2c9"
     },
     "mf-inflation-hw-reconstitution-normaliser": {
       "benchmark_file": "interest_rates.json",
