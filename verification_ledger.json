@@ -3457,9 +3457,9 @@
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.6,
-      "input_hash": "1a91f6629dd7b47808d57e7ca8d35b61f195c15c90f95251a8ba50b931f9a903",
-      "verified_at_commit": "65a2994"
+      "elapsed_s": 4.0,
+      "input_hash": "c8f94c4ebe32abf16a36a44d4ea3c4979ab43b221ece09c4670de6bbbf65acfd",
+      "verified_at_commit": "1728dac"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
