@@ -27,14 +27,16 @@ Under a pricing measure for which the asset at `T` is nonnegative, the implied v
 and is unique at every positive strike that the asset at `T` falls below and rises above with
 positive probability: there the call is worth more than its intrinsic value and less than the
 asset (`Market.IsPricingMeasure.existsUnique_impliedVol`). When the asset is unbounded this covers
-all large strikes (`Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`), and there the decay
+all large strikes (`Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`), in particular in a
+stock-price model at every positive maturity
+(`Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol`), and there the decay
 rate of the call fixes the growth of the implied volatility (`Market.limsup_impliedVol_eq`; in
 terms of the law of the asset, `Market.limsup_impliedVol_eq_piterbargValue` in
 `PiterbargConjecture.lean`).
 
 Every law on the nonnegative reals with a finite mean and unbounded support is the law of the
 asset at `T` in such a market, under a measure that prices it up to every horizon
-(`Market.exists_isPricingMeasure_forall_maturity`, `Pricing/RevealedMarket.lean`). So a statement
+(`Market.exists_isStockPriceModel_map_asset_eq`, `Pricing/RevealedMarket.lean`). So a statement
 about the implied volatility of a terminal law is a statement about a market.
 
 ## Main definitions
@@ -50,8 +52,10 @@ about the implied volatility of a terminal law is a statement about a market.
   less than it.
 * `Market.IsPricingMeasure.existsUnique_impliedVol`: existence and uniqueness of the implied
   volatility of a call struck inside the range of the asset.
-* `Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`: an unbounded nonnegative asset has an
-  implied volatility at all large strikes.
+* `Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`,
+  `Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol`: an unbounded nonnegative asset has
+  an implied volatility at all large strikes; so does the asset of a stock-price model, at every
+  positive maturity.
 * `Market.limsup_impliedVol_eq`: if the call prices decay like `exp (−ℓ · w K)`, then
   `limsup I K · √(w K) / log K = 1 / √(2 T ℓ)`.
 * `Market.IsLargeStrikeImpliedVol.eventuallyEq`: two implied volatilities at large strikes agree
@@ -208,6 +212,15 @@ theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure
         (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K)).exists
   choose! I hI using h
   exact ⟨I, (eventually_ge_atTop _).mono hI⟩
+
+/-- **A stock-price model has an implied volatility at all large strikes, at every positive
+maturity.** Its asset is nonnegative, and at the maturity it exceeds every level with positive
+probability, because every call is worth something
+(`IsStockPriceModel.measure_lt_asset_ne_zero`). -/
+theorem IsStockPriceModel.exists_isLargeStrikeImpliedVol {x₀ : ℝ}
+    (h : M.IsStockPriceModel Q r x₀) (hT : 0 < T) : ∃ I, M.IsLargeStrikeImpliedVol Q r T I :=
+  (h.isPricingMeasure T).exists_isLargeStrikeImpliedVol h.numeraire_eq
+    (.of_forall (h.asset_nonneg T)) hT (h.measure_lt_asset_ne_zero hT)
 
 /-- **The large-strike `limsup` of the implied volatility of a market's calls.** Let
 `w K / log K → ∞`, let the asset delivered at `T > 0` have a positive price, and let `I` be an

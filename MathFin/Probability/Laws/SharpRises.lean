@@ -6,7 +6,7 @@ Authors: Tasqo
 module
 
 public import MathFin.Probability.Analysis.LogDominated
-public import MathFin.Probability.Laws.ExpMomentIndices
+public import MathFin.Probability.Laws.SpreadAtoms
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
@@ -26,9 +26,12 @@ proportional to `exp (−w (x n))` at points `x n` where the integral falls belo
 `exp ((1 − ε) · w (x n))`: the exponential-moment index of that law is `1`, since each atom
 cancels `exp (w (x n))`, while its tail integral at any `p < 1 + ε` is finite: for
 `1 ≤ p < 1 + ε`, `∫_0^{x n} exp (p · w) ≤ exp ((p − 1) · w (x n)) · ∫_0^{x n} exp (w)`, and for
-`0 ≤ p < 1` the integral is at most the one at `p = 1`, because `w ≥ 0`. So for a given scale the
-two indices agree for every law on the nonnegative reals with all moments finite and unbounded
-support exactly when the scale has no sharp rises
+`0 ≤ p < 1` the integral is at most the one at `p = 1`, because `w ≥ 0`. The atoms can be taken
+where the scale gains at most `1` over a short stretch to the right, and each then spread over a
+short interval inside that stretch (`SpreadAtoms.lean`): the law that separates the indices has a
+density (`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`). So for a given
+scale the two indices agree for every law on the nonnegative reals with all moments finite and
+unbounded support exactly when the scale has no sharp rises
 (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).
 
 The condition holds when the scale loses no fixed fraction of its height over a unit step back
@@ -49,9 +52,16 @@ The condition holds when the scale loses no fixed fraction of its height over a 
 * `HasNoSharpRises.eventually_exp_le_lintegral`: under the condition, `∫_0^x exp (p · w u) du`
   is eventually at least `exp (q · w x)` for every `q < p`.
 * `tailExpMomentIndex_le_expMomentIndex`: under the condition, `p̂_w ≤ p̃_w` (his Lemma 4.3).
-* `exists_atoms_tailExpMomentIndex_ge`: if `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` for
-  arbitrarily large `x`, some `expAtomLaw w x` has all moments, exponential-moment index `1` and
-  tail index at least `1 + ε`.
+* `exists_forall_lintegral_exp_lt`, `exists_forall_le_add_one_of_monotoneOn`,
+  `frequently_lintegral_exp_lt_and_exists_le_add_one`: for `ε ≤ 1` a sharp rise persists over a
+  stretch to the right, so sharp rises occur at points after which the scale gains at most `1`
+  over a short stretch.
+* `exists_atoms_tailExpMomentIndex_ge`: if `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` together
+  with a property `P x` for arbitrarily large `x`, some `expAtomLaw w x` with atoms where `P`
+  holds has all moments, exponential-moment index `1` and tail index at least `1 + ε`.
+* `exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`: a scale with sharp rises
+  has a probability law with a density, carried by `(0, ∞)`, with all moments and unbounded
+  support, whose exponential-moment index is `1` and whose tail index is greater than `1`.
 * `forall_tailExpMomentIndex_eq_expMomentIndex_iff`: the two indices agree for every probability
   law on the nonnegative reals with all moments finite and unbounded support exactly when the
   scale has no sharp rises.
@@ -64,7 +74,7 @@ The condition holds when the scale loses no fixed fraction of its height over a 
 ## Tags
 
 exponential moment, tail exponential-moment index, call price decay rate, regularity condition,
-Hölder inequality, atomic law, counterexample, MSC 60E05, MSC 60E15
+Hölder inequality, atomic law, absolutely continuous law, counterexample, MSC 60E05, MSC 60E15
 -/
 
 @[expose] public section
@@ -238,86 +248,203 @@ theorem tailExpMomentIndex_le_expMomentIndex [IsFiniteMeasure ρ] (hmono : Monot
         ⟨ENNReal.mul_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩)
           (measure_lt_top ρ _), hp⟩
 
-/-! ### Sharp rises: atoms separate the indices -/
+/-! ### Sharp rises: a law with a density separates the indices -/
 
-/-- **Atoms at sharp rises separate the two indices.** Let `w` be nondecreasing and nonnegative
-on `(0, ∞)` and dominate the logarithm. If `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` for
-arbitrarily large `x`, then there are points `x n ≥ n + 1` with `w (x n) ≥ n + 1` along which
-`expAtomLaw w x` has all moments and tail index at least `1 + ε`, while its exponential-moment
-index is `1` (`expMomentIndex_expAtomLaw`). The proof takes each `x n` at a sharp rise; the
-statement does not record it. -/
-theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
-    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop)
-    {ε : ℝ} (hε : 0 < ε)
+/-- **A sharp rise persists to the right.** Let `w` be nondecreasing on `(0, ∞)` and `ε ≤ 1`. If
+`∫_0^x exp (w u) du < exp ((1 − ε) · w x)` at a point `x > 0`, the same holds at every point of
+a stretch `[x, x + η)`: up to `x + 1` the integrand is at most `exp (w (x + 1))`, so the integral
+grows by less than the gap over a short enough stretch, and the right-hand side does not
+decrease. -/
+lemma exists_forall_lintegral_exp_lt (hmono : MonotoneOn w (Ioi 0)) {ε : ℝ} (hε : ε ≤ 1)
+    {x : ℝ} (hx : 0 < x)
+    (h : ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u)) < ENNReal.ofReal (rexp ((1 - ε) * w x))) :
+    ∃ η > 0, ∀ y, x ≤ y → y < x + η →
+      ∫⁻ u in Ioo 0 y, ENNReal.ofReal (rexp (w u)) < ENNReal.ofReal (rexp ((1 - ε) * w y)) := by
+  obtain ⟨r, hr, hlt⟩ := ENNReal.lt_iff_exists_add_pos_lt.1 h
+  refine ⟨min 1 (r / rexp (w (x + 1))), lt_min one_pos (div_pos (NNReal.coe_pos.2 hr) (exp_pos _)),
+    fun y hxy hy ↦ ?_⟩
+  have hy1 : y < x + 1 := hy.trans_le (add_le_add le_rfl (min_le_left _ _))
+  have hyr : (y - x) * rexp (w (x + 1)) ≤ r :=
+    ((lt_div_iff₀ (exp_pos _)).1 ((sub_lt_iff_lt_add'.2 hy).trans_le (min_le_right _ _))).le
+  calc ∫⁻ u in Ioo 0 y, ENNReal.ofReal (rexp (w u))
+      ≤ ∫⁻ u in Ioo 0 x ∪ Ico x y, ENNReal.ofReal (rexp (w u)) :=
+        lintegral_mono_set fun u hu ↦ (lt_or_ge u x).elim (fun h ↦ .inl ⟨hu.1, h⟩)
+          fun h ↦ .inr ⟨h, hu.2⟩
+    _ ≤ (∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u)))
+          + ∫⁻ u in Ico x y, ENNReal.ofReal (rexp (w u)) := lintegral_union_le _ _ _
+    _ ≤ (∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))) + r := by
+        gcongr
+        calc ∫⁻ u in Ico x y, ENNReal.ofReal (rexp (w u))
+            ≤ ∫⁻ _ in Ico x y, ENNReal.ofReal (rexp (w (x + 1))) :=
+              setLIntegral_mono' measurableSet_Ico fun u hu ↦ ENNReal.ofReal_le_ofReal
+                (Real.exp_le_exp.2 (hmono (mem_Ioi.2 (hx.trans_le hu.1))
+                  (mem_Ioi.2 (by linarith)) (hu.2.le.trans hy1.le)))
+          _ = ENNReal.ofReal ((y - x) * rexp (w (x + 1))) := by
+              rw [setLIntegral_const, Real.volume_Ico, mul_comm (ENNReal.ofReal (rexp _)),
+                ← ENNReal.ofReal_mul' (exp_pos _).le]
+          _ ≤ r := (ENNReal.ofReal_le_ofReal hyr).trans_eq (ENNReal.ofReal_coe_nnreal)
+    _ < ENNReal.ofReal (rexp ((1 - ε) * w x)) := hlt
+    _ ≤ ENNReal.ofReal (rexp ((1 - ε) * w y)) :=
+        ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left
+          (hmono (mem_Ioi.2 hx) (mem_Ioi.2 (hx.trans_le hxy)) hxy) (sub_nonneg.2 hε)))
+
+/-- A scale that is nondecreasing on `(0, ∞)` gains at most `1` between any two points of a
+short enough stretch `(x, y₀]` to the right of a point `x > 0`: `y₀` is a point of `(x, x + 1)`
+where the scale is within `1` of its infimum there. -/
+lemma exists_forall_le_add_one_of_monotoneOn (hmono : MonotoneOn w (Ioi 0)) {x : ℝ}
+    (hx : 0 < x) : ∃ y₀ > x, ∀ y y', x < y → y ≤ y' → y' ≤ y₀ → w y' ≤ w y + 1 := by
+  have hne : (w '' Ioo x (x + 1)).Nonempty :=
+    ⟨w (x + 1 / 2), mem_image_of_mem w ⟨by linarith, by linarith⟩⟩
+  have hbdd : BddBelow (w '' Ioo x (x + 1)) := ⟨w x, by
+    rintro _ ⟨y, hy, rfl⟩
+    exact hmono (mem_Ioi.2 hx) (mem_Ioi.2 (hx.trans hy.1)) hy.1.le⟩
+  obtain ⟨_, ⟨y₀, hy₀, rfl⟩, hlt⟩ :=
+    exists_lt_of_csInf_lt hne (lt_add_one (sInf (w '' Ioo x (x + 1))))
+  refine ⟨y₀, hy₀.1, fun y y' hy hyy' hy' ↦ ?_⟩
+  have h1 : sInf (w '' Ioo x (x + 1)) ≤ w y :=
+    csInf_le hbdd (mem_image_of_mem w ⟨hy, (hyy'.trans hy').trans_lt hy₀.2⟩)
+  have h2 : w y' ≤ w y₀ :=
+    hmono (mem_Ioi.2 (hx.trans (hy.trans_le hyy'))) (mem_Ioi.2 (hx.trans hy₀.1)) hy'
+  linarith
+
+/-- **Sharp rises occur at points after which the scale gains at most `1`.** Let `w` be
+nondecreasing on `(0, ∞)` and `ε ≤ 1`. If `∫_0^x exp (w u) du < exp ((1 − ε) · w x)` at
+arbitrarily large `x`, then it holds at arbitrarily large `x` that also have a stretch
+`(x, x + δ]` over which the scale gains at most `1`: a sharp rise persists to the right
+(`exists_forall_lintegral_exp_lt`), and a nondecreasing scale gains little over short stretches
+away from the point itself (`exists_forall_le_add_one_of_monotoneOn`). -/
+theorem frequently_lintegral_exp_lt_and_exists_le_add_one (hmono : MonotoneOn w (Ioi 0))
+    {ε : ℝ} (hε : ε ≤ 1)
     (h : ∃ᶠ x in atTop,
       ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u)) < ENNReal.ofReal (rexp ((1 - ε) * w x))) :
-    ∃ x : ℕ → ℝ, (∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) ∧ (∀ n : ℕ, (n : ℝ) + 1 ≤ x n) ∧
+    ∃ᶠ x in atTop, ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
+        < ENNReal.ofReal (rexp ((1 - ε) * w x)) ∧ ∃ δ > 0, w (x + δ) ≤ w x + 1 := by
+  refine frequently_atTop.2 fun a ↦ ?_
+  obtain ⟨x, hxa, hx⟩ := frequently_atTop.1 h (max a 1)
+  have hx0 : 0 < x := one_pos.trans_le ((le_max_right a 1).trans hxa)
+  obtain ⟨η, hη, hsharp⟩ := exists_forall_lintegral_exp_lt hmono hε hx0 hx
+  obtain ⟨y₀, hy₀, hgain⟩ := exists_forall_le_add_one_of_monotoneOn hmono hx0
+  have hm : 0 < min η (y₀ - x) := lt_min hη (sub_pos.2 hy₀)
+  exact ⟨x + min η (y₀ - x) / 2, ((le_max_left a 1).trans hxa).trans (by linarith),
+    hsharp _ (by linarith) (by linarith [min_le_left η (y₀ - x)]), min η (y₀ - x) / 2,
+    half_pos hm, hgain _ _ (by linarith) (by linarith) (by linarith [min_le_right η (y₀ - x)])⟩
+
+/-- **Atoms at sharp rises separate the two indices.** Let `w` be nondecreasing and nonnegative
+on `(0, ∞)` and dominate the logarithm. If, at arbitrarily large `x`,
+`∫_0^x exp (w u) du < exp ((1 − ε) · w x)` and a property `P x` holds, then there are points
+`x n ≥ n + 1` with `P (x n)` and `w (x n) ≥ n + 1` along which `expAtomLaw w x` has all moments
+and tail index at least `1 + ε`, while its exponential-moment index is `1`
+(`expMomentIndex_expAtomLaw`). The proof takes each `x n` at a sharp rise; of that the statement
+records only `P`. -/
+theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
+    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop)
+    {ε : ℝ} (hε : 0 < ε) {P : ℝ → Prop}
+    (h : ∃ᶠ x in atTop, ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
+      < ENNReal.ofReal (rexp ((1 - ε) * w x)) ∧ P x) :
+    ∃ x : ℕ → ℝ, (∀ n, P (x n)) ∧ (∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) ∧
+      (∀ n : ℕ, (n : ℝ) + 1 ≤ x n) ∧
       (∀ k : ℕ, Integrable (fun y : ℝ ↦ y ^ k) (expAtomLaw w x)) ∧
       1 + ENNReal.ofReal ε ≤ tailExpMomentIndex (expAtomLaw w x) w := by
   have hW := tendsto_atTop_of_tendsto_div_log hw
-  -- choose the atoms: a sharp rise at `x n`, with `w (x n) ≥ n + 1`, `x n ≥ n + 1` and
-  -- `(x n) ^ n ≤ exp (w (x n) / 2)`
-  have hex (n : ℕ) : ∃ x, ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
-      < ENNReal.ofReal (rexp ((1 - ε) * w x)) ∧ (n : ℝ) + 1 ≤ w x ∧ (n : ℝ) + 1 ≤ x ∧
-      x ^ n ≤ rexp (w x / 2) := by
-    have hev : ∀ᶠ x in atTop, (n : ℝ) + 1 ≤ w x ∧ (n : ℝ) + 1 ≤ x ∧ x ^ n ≤ rexp (w x / 2) := by
-      filter_upwards [hW.eventually_ge_atTop ((n : ℝ) + 1), eventually_ge_atTop ((n : ℝ) + 1),
-        eventually_pow_le_exp_mul_of_tendsto_div_log hw n (half_pos one_pos)] with x h1 h2 h3
-      exact ⟨h1, h2, by rwa [show (1 / 2 : ℝ) * w x = w x / 2 by ring] at h3⟩
-    obtain ⟨x, hx1, hx2⟩ := (h.and_eventually hev).exists
-    exact ⟨x, hx1, hx2⟩
+  -- choose the atoms: a sharp rise at `x n` where `P` holds, with `w (x n) ≥ n + 1`, `x n ≥ n + 1`
+  have hex (n : ℕ) : ∃ x, (∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
+      < ENNReal.ofReal (rexp ((1 - ε) * w x)) ∧ P x) ∧ (n : ℝ) + 1 ≤ w x ∧ (n : ℝ) + 1 ≤ x :=
+    (h.and_eventually ((hW.eventually_ge_atTop ((n : ℝ) + 1)).and
+      (eventually_ge_atTop ((n : ℝ) + 1)))).exists
   choose x hx using hex
   have hxw (n : ℕ) : (n : ℝ) + 1 ≤ w (x n) := (hx n).2.1
-  have hx0 (n : ℕ) : 0 < x n := (by positivity : (0 : ℝ) < n + 1).trans_le (hx n).2.2.1
-  refine ⟨x, hxw, fun n ↦ (hx n).2.2.1, fun k ↦ ?_, ?_⟩
-  · -- moments: for `n ≥ k`, `(x n) ^ k ≤ (x n) ^ n ≤ exp (w (x n) / 2)`
-    rw [integrable_expAtomLaw_iff hxw]
-    refine Summable.of_norm_bounded_eventually_nat
-      (Real.summable_exp_nat_mul_of_ge (c := -(1 / 2)) (by norm_num)
-        (f := fun n ↦ (n : ℝ) + 1) fun n ↦ (lt_add_one (n : ℝ)).le) ?_
-    filter_upwards [eventually_ge_atTop k] with n hn
-    have h1 : (1 : ℝ) ≤ x n := le_trans (by linarith [Nat.cast_nonneg (α := ℝ) n]) (hx n).2.2.1
-    have hpow : x n ^ k ≤ rexp (w (x n) / 2) :=
-      (pow_le_pow_right₀ h1 hn).trans (hx n).2.2.2
-    rw [Real.norm_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
-    calc rexp (-w (x n)) * x n ^ k ≤ rexp (-w (x n)) * rexp (w (x n) / 2) := by gcongr
-      _ = rexp (-(w (x n) / 2)) := by rw [← exp_add]; ring_nf
-      _ ≤ rexp (-(1 / 2) * ((n : ℝ) + 1)) := Real.exp_le_exp.2 (by linarith [hxw n])
-  · -- the tail integral is finite for every `q < 1 + ε`
-    refine le_tailExpMomentIndex fun q hq ↦ ?_
-    have hq' : (q : ℝ) < 1 + ε := by
-      have : (q : ℝ≥0∞) < ENNReal.ofReal (1 + ε) := by
-        rwa [ENNReal.ofReal_add zero_le_one hε.le, ENNReal.ofReal_one]
-      exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).1 (by rwa [ENNReal.ofReal_coe_nnreal])
-    set p := max (q : ℝ) 1
-    have hp1 : 1 ≤ p := le_max_right _ _
-    have hpε : p < 1 + ε := max_lt hq' (by linarith)
-    rw [lintegral_expAtomLaw_lt_top_iff hxw]
-    refine (ENNReal.tsum_le_tsum fun n ↦ ?_).trans_lt
-      ((ENNReal.ofReal_tsum_of_nonneg (fun n ↦ (exp_pos _).le)
-        (Real.summable_exp_nat_mul_of_ge (c := -(1 + ε - p)) (by linarith)
-          (f := fun n ↦ w (x n)) fun n ↦ by linarith [hxw n])).symm.trans_lt
-            ENNReal.ofReal_lt_top)
-    have hinner : ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (q * w u))
-        ≤ ENNReal.ofReal (rexp ((p - 1) * w (x n))) *
-          ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (w u)) := by
-      rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      refine setLIntegral_mono' measurableSet_Ioo fun u hu ↦ ?_
-      rw [← ENNReal.ofReal_mul (exp_pos _).le, ← exp_add]
-      refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
-      have hwu : 0 ≤ w u := hpos u hu.1
-      have hmon : w u ≤ w (x n) := hmono (mem_Ioi.2 hu.1) (mem_Ioi.2 (hx0 n)) hu.2.le
-      have h1 : (q : ℝ) * w u ≤ p * w u := mul_le_mul_of_nonneg_right (le_max_left _ _) hwu
-      nlinarith
-    calc ENNReal.ofReal (rexp (-w (x n))) * ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (q * w u))
-        ≤ ENNReal.ofReal (rexp (-w (x n))) * (ENNReal.ofReal (rexp ((p - 1) * w (x n))) *
-            ENNReal.ofReal (rexp ((1 - ε) * w (x n)))) := by
-          gcongr
-          exact hinner.trans (by gcongr; exact (hx n).1.le)
-      _ = ENNReal.ofReal (rexp (-(1 + ε - p) * w (x n))) := by
-          rw [← ENNReal.ofReal_mul (exp_pos _).le, ← ENNReal.ofReal_mul (exp_pos _).le,
-            ← exp_add, ← exp_add]
-          ring_nf
+  have hx0 (n : ℕ) : 0 < x n := (by positivity : (0 : ℝ) < n + 1).trans_le (hx n).2.2
+  have := isProbabilityMeasure_expAtomLaw hxw
+  refine ⟨x, fun n ↦ (hx n).1.2, hxw, fun n ↦ (hx n).2.2, fun k ↦
+    integrable_pow_of_integrable_exp_mul_of_tendsto_div_log hw
+      (ae_expAtomLaw_of_forall fun n ↦ (hx0 n).le) (half_pos one_pos)
+      ((integrable_exp_expAtomLaw_iff hxw).2 (by norm_num)) k, ?_⟩
+  -- the tail integral is finite for every `q < 1 + ε`
+  refine le_tailExpMomentIndex fun q hq ↦ ?_
+  have hq' : (q : ℝ) < 1 + ε := by
+    have : (q : ℝ≥0∞) < ENNReal.ofReal (1 + ε) := by
+      rwa [ENNReal.ofReal_add zero_le_one hε.le, ENNReal.ofReal_one]
+    exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).1 (by rwa [ENNReal.ofReal_coe_nnreal])
+  set p := max (q : ℝ) 1
+  have hp1 : 1 ≤ p := le_max_right _ _
+  have hpε : p < 1 + ε := max_lt hq' (by linarith)
+  rw [lintegral_expAtomLaw_lt_top_iff hxw]
+  refine (ENNReal.tsum_le_tsum fun n ↦ ?_).trans_lt
+    ((ENNReal.ofReal_tsum_of_nonneg (fun n ↦ (exp_pos _).le)
+      (Real.summable_exp_nat_mul_of_ge (c := -(1 + ε - p)) (by linarith)
+        (f := fun n ↦ w (x n)) fun n ↦ by linarith [hxw n])).symm.trans_lt
+          ENNReal.ofReal_lt_top)
+  have hinner : ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (q * w u))
+      ≤ ENNReal.ofReal (rexp ((p - 1) * w (x n))) *
+        ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (w u)) := by
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    refine setLIntegral_mono' measurableSet_Ioo fun u hu ↦ ?_
+    rw [← ENNReal.ofReal_mul (exp_pos _).le, ← exp_add]
+    refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)
+    have hwu : 0 ≤ w u := hpos u hu.1
+    have hmon : w u ≤ w (x n) := hmono (mem_Ioi.2 hu.1) (mem_Ioi.2 (hx0 n)) hu.2.le
+    have h1 : (q : ℝ) * w u ≤ p * w u := mul_le_mul_of_nonneg_right (le_max_left _ _) hwu
+    nlinarith
+  calc ENNReal.ofReal (rexp (-w (x n))) * ∫⁻ u in Ioo 0 (x n), ENNReal.ofReal (rexp (q * w u))
+      ≤ ENNReal.ofReal (rexp (-w (x n))) * (ENNReal.ofReal (rexp ((p - 1) * w (x n))) *
+          ENNReal.ofReal (rexp ((1 - ε) * w (x n)))) := by
+        gcongr
+        exact hinner.trans (by gcongr; exact (hx n).1.1.le)
+    _ = ENNReal.ofReal (rexp (-(1 + ε - p) * w (x n))) := by
+        rw [← ENNReal.ofReal_mul (exp_pos _).le, ← ENNReal.ofReal_mul (exp_pos _).le,
+          ← exp_add, ← exp_add]
+        ring_nf
+
+/-- **A law with a density separates the two indices of a scale with sharp rises.** Let `w` be
+nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. If `w` has sharp rises,
+there is a probability law with a density, carried by `(0, ∞)`, with all moments finite and
+unbounded support, whose exponential-moment index is `1` and whose tail index is greater than
+`1`. The law is a spread law (`expSpreadLaw`): atoms at sharp rises after which the scale gains
+at most `1` over a short stretch (`frequently_lintegral_exp_lt_and_exists_le_add_one`,
+`exists_atoms_tailExpMomentIndex_ge`), each spread over an interval within that stretch of width
+at most `exp (−ε · w (x n))`, which keeps the tail index above `1`
+(`min_le_tailExpMomentIndex_expSpreadLaw`). -/
+theorem exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
+    (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
+    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (h : ¬HasNoSharpRises w) :
+    ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
+      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
+      expMomentIndex ρ w = 1 ∧ 1 < tailExpMomentIndex ρ w := by
+  obtain ⟨ε₀, hε₀, hfreq₀⟩ := not_hasNoSharpRises_iff.1 h
+  -- a sharp rise for `ε₀` is one for `ε = min ε₀ 1`
+  obtain ⟨ε, hε, hε1, hεε₀⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε ≤ ε₀ :=
+    ⟨min ε₀ 1, lt_min hε₀ one_pos, min_le_right _ _, min_le_left _ _⟩
+  have hfreq : ∃ᶠ x in atTop, ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
+      < ENNReal.ofReal (rexp ((1 - ε) * w x)) :=
+    (hfreq₀.and_eventually (eventually_gt_atTop 0)).mono fun x hx ↦ hx.1.trans_le
+      (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right
+        (by linarith) (hpos x hx.2))))
+  -- atoms at sharp rises, each followed by a stretch of width `δ' n` over which `w` gains `≤ 1`
+  obtain ⟨x, hgain, hxw, hx1, -, htail⟩ := exists_atoms_tailExpMomentIndex_ge hmono hpos hw hε
+    (frequently_lintegral_exp_lt_and_exists_le_add_one hmono hε1 hfreq)
+  choose δ' hδ'0 hδ' using hgain
+  have hx0 (n : ℕ) : 0 < x n := (by positivity : (0 : ℝ) < n + 1).trans_le (hx1 n)
+  -- the widths: within that stretch, and at most `exp (−ε · w (x n))`
+  obtain ⟨δ, hδ0, hδδ', hδexp⟩ : ∃ δ : ℕ → ℝ, (∀ n, 0 < δ n) ∧ (∀ n, δ n ≤ δ' n) ∧
+      ∀ n, δ n ≤ rexp (-ε * w (x n)) :=
+    ⟨fun n ↦ min (δ' n) (rexp (-ε * w (x n))), fun n ↦ lt_min (hδ'0 n) (exp_pos _),
+      fun n ↦ min_le_left _ _, fun n ↦ min_le_right _ _⟩
+  have hratio := eventually_le_one_add_mul_of_le_add (δ := δ) hxw (G := 1)
+    (.of_forall fun n ↦ (hmono (mem_Ioi.2 (by linarith [hx0 n, hδ0 n]))
+      (mem_Ioi.2 (by linarith [hx0 n, hδ'0 n])) (add_le_add le_rfl (hδδ' n))).trans (hδ' n))
+  have := isProbabilityMeasure_expSpreadLaw hxw hδ0
+  refine ⟨expSpreadLaw w x δ, this, expSpreadLaw_absolutelyContinuous, ae_expSpreadLaw_pos hx0,
+    integrable_pow_of_integrable_exp_mul_of_tendsto_div_log hw
+      ((ae_expSpreadLaw_pos hx0).mono fun _ h ↦ h.le) (half_pos one_pos)
+      ((integrable_exp_expSpreadLaw_iff hxw hx0 hδ0 hmono hratio).2 (by norm_num)),
+    expSpreadLaw_Ioi_ne_zero hxw hδ0 hx1,
+    expMomentIndex_expSpreadLaw hxw hx0 hδ0 hmono hratio, ?_⟩
+  -- the tail index is at least `min (p̂, 1 + ε)`, and the tail index `p̂` of the atoms is `≥ 1 + ε`
+  refine lt_of_lt_of_le ?_ (min_le_tailExpMomentIndex_expSpreadLaw hxw hx0 hmono hpos hratio
+    (c := ε) (eventually_le_exp_of_eventually_le_mul_exp hxw (A := 1)
+      (.of_forall fun n ↦ (hδexp n).trans_eq (one_mul _).symm)))
+  rw [ENNReal.ofReal_add zero_le_one hε.le, ENNReal.ofReal_one, min_eq_right htail]
+  exact ENNReal.lt_add_right ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε).ne'
 
 /-- **The two indices agree for every law exactly when the scale has no sharp rises.** For a
 scale that is nondecreasing and nonnegative on `(0, ∞)` and dominates the logarithm,
@@ -327,7 +454,9 @@ reals with all moments finite and unbounded support, `ρ (K, ∞) ≠ 0` for eve
 the maturity that is nonnegative, has all moments and makes every call worth something. Under the
 condition the indices agree without the moments and without the support
 (`tailExpMomentIndex_le_expMomentIndex`); the statement keeps both so that the law which separates
-the indices of a scale with sharp rises is of the class the equivalence is about. -/
+the indices of a scale with sharp rises
+(`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`) is of the class the
+equivalence is about. -/
 theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (Ioi 0))
     (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) :
     (∀ ρ : Measure ℝ, IsProbabilityMeasure ρ → (∀ᵐ x ∂ρ, 0 ≤ x) →
@@ -336,14 +465,9 @@ theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (I
   refine ⟨fun h ↦ ?_,
     fun h ρ _ hρ _ _ ↦ le_antisymm ?_ (expMomentIndex_le_tailExpMomentIndex hmono hw)⟩
   · by_contra hns
-    obtain ⟨ε, hε, hfreq⟩ := not_hasNoSharpRises_iff.1 hns
-    obtain ⟨x, hxw, hx1, hmom, htail⟩ := exists_atoms_tailExpMomentIndex_ge hmono hpos hw hε hfreq
-    have heq := h (expAtomLaw w x) (isProbabilityMeasure_expAtomLaw hxw)
-      (ae_expAtomLaw_of_forall fun n ↦ (by positivity : (0 : ℝ) ≤ n + 1).trans (hx1 n)) hmom
-      (expAtomLaw_Ioi_ne_zero hxw hx1)
-    rw [expMomentIndex_expAtomLaw hxw] at heq
-    exact absurd (heq ▸ htail)
-      (not_le.2 (ENNReal.lt_add_right ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε).ne'))
+    obtain ⟨ρ, hρ, -, hρ0, hmom, hsupp, hidx, htail⟩ :=
+      exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises hmono hpos hw hns
+    exact htail.ne' ((h ρ hρ (hρ0.mono fun _ h ↦ h.le) hmom hsupp).trans hidx)
   · exact tailExpMomentIndex_le_expMomentIndex hmono hw hρ h
 
 end MathFin

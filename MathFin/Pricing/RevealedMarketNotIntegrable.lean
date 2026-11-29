@@ -20,9 +20,9 @@ coin. The time of revelation is `θ = 1 / |u|` for the first coordinate `u`, whi
 mean, and the value is the quote plus or minus the time, by the coin: `D = s₀ ± θ`. On the event
 `{θ ≤ T}` the value is within `T` of the quote, so it is integrable there. Over each event
 `{t < θ ≤ T}`, an event of the first coordinate on which the time is bounded, it has the quoted
-mean, because the coin is independent of the first coordinate and has mean zero. These are the
-two conditions of `Market.isPricingMeasure_revealed_iff`, so `P` prices its own revealed market up
-to every horizon; and `|D − s₀| = θ` is not integrable.
+mean, because the coin is independent of the first coordinate and has mean zero. For the
+reference measure itself these are the conditions of `Market.isPricingMeasure_revealed_iff`, so
+`P` prices its own revealed market up to every horizon; and `|D − s₀| = θ` is not integrable.
 
 So the integrability of the value in `Market.integral_eq_of_isPricingMeasure_revealed` and
 `Market.forall_isPricingMeasure_revealed_iff` is a hypothesis, not a consequence of the
