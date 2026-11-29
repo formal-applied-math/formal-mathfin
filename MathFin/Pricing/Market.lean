@@ -73,9 +73,9 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   deflated asset a martingale up to the horizon `T`.
 * `Market.price`: the value of a contract under a measure, deflated by the numéraire.
 * `Market.IsStockPriceModel`: one asset under the money-market numéraire and a measure that
-  prices it at every horizon, with a positive initial price, a nonnegative asset and calls that
-  are worth something at every positive maturity (Gulisashvili's standing assumptions and his
-  class `PF_∞`).
+  prices it at every horizon, with a positive initial price at which the asset starts almost
+  surely, a nonnegative asset and calls that are worth something at every positive maturity and
+  every strike (Gulisashvili's standing assumptions and his class `PF_∞`, without his `r ≥ 0`).
 * `Market.priceAt`: the price at an intermediate date, a random variable.
 * `Market.withNumeraire`: the same market with another numéraire.
 
@@ -105,6 +105,11 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
+* `Market.IsPricingMeasure.antitone_price_europeanCall`,
+  `Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`: under the money-market
+  numéraire and a pricing measure a call struck lower is worth at least as much, so calls that
+  are worth something at arbitrarily large strikes are worth something at every strike, which is
+  what a stock-price model asks.
 * `Market.IsStockPriceModel.price_pay_obs`, `Market.IsStockPriceModel.measure_lt_asset_ne_zero`:
   in a stock-price model the stock delivered at any date is worth its initial price, and at every
   positive date it exceeds every level with positive probability.
@@ -427,6 +432,21 @@ theorem IsPricingMeasure.integrable_asset_of_numeraire_exp {M : Market Unit Ω} 
   simp only [deflator_of_numeraire_exp hN] at h
   exact (integrable_const_mul_iff (isUnit_iff_ne_zero.2 (Real.exp_pos _).ne') _).1 h
 
+/-- **A call struck lower is worth at least as much.** Under the money-market numéraire and a
+pricing measure up to `T`, the price of the call paid at `T` is nonincreasing in the strike: its
+payoff is (`antitone_call_payoff`), and the payoffs are integrable
+(`IsPricingMeasure.integrable_asset_of_numeraire_exp`). -/
+theorem IsPricingMeasure.antitone_price_europeanCall {M : Market Unit Ω} {T : ℝ≥0}
+    {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q)
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) :
+    Antitone fun K ↦ M.price Q (europeanCall K T) := fun K K' hK ↦ by
+  have := hQ.isProb
+  have hint (L : ℝ) : Integrable (fun ω ↦ max (M.asset () T ω - L) 0) Q :=
+    ((hQ.integrable_asset_of_numeraire_exp hN).sub (integrable_const L)).pos_part
+  simp only [price_europeanCall_of_numeraire_exp hN]
+  exact mul_le_mul_of_nonneg_left (integral_mono (hint K') (hint K) fun ω ↦
+    antitone_call_payoff (M.asset () T ω) hK) (Real.exp_pos _).le
+
 /-! ### A stock under a constant rate -/
 
 /-- **A stock-price model at the rate `r` with the initial price `x₀`**: a market with one asset
@@ -438,10 +458,13 @@ price under `Q`.
 These are Gulisashvili's standing assumptions on a stock price (a nonnegative process that starts
 at a constant `x₀ > 0`, almost surely, whose discounted price is a martingale under the pricing
 measure) together with his class `PF_∞`, which asks for calls with a positive price at every
-positive maturity and every large strike. The bundle asks every strike, and it does not ask
-`r ≥ 0`, which his rate satisfies: a statement about his class adds that hypothesis. It gives the
-start almost surely, as he has it; a market that starts at `x₀` in every scenario says so
-beside the bundle. -/
+positive maturity and every large strike. The bundle asks every strike, which asks no more: a
+call struck lower is worth at least as much, so calls that are worth something at arbitrarily
+large strikes are worth something at every strike
+(`IsStockPriceModel.of_frequently_price_europeanCall_pos`, which also derives `x₀ > 0` from
+them). It does not ask `r ≥ 0`, which his rate satisfies: a statement about his class adds that
+hypothesis. It gives the start almost surely, as he has it; a market that starts at `x₀` in
+every scenario says so beside the bundle. -/
 structure IsStockPriceModel (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ) : Prop where
   /-- The numéraire is the money market at the rate `r`. -/
   numeraire_eq : ∀ t ω, M.numeraire t ω = Real.exp (r * t)
@@ -459,6 +482,37 @@ structure IsStockPriceModel (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ)
 namespace IsStockPriceModel
 
 variable {M : Market Unit Ω} {Q : Measure Ω} {r x₀ : ℝ}
+
+/-- **A stock-price model from calls that are worth something at arbitrarily large strikes.**
+Let the numéraire be `e^{rt}`, let `Q` price the market up to every horizon, and let the asset
+start at a constant `x₀`, `Q`-almost surely, and be nonnegative. The bundle asks in addition a
+positive price of every call of positive maturity, and `x₀ > 0`. It is enough that at every
+positive maturity the calls have a positive price at arbitrarily large strikes, in particular at
+all large strikes: a call struck lower is worth at least as much
+(`IsPricingMeasure.antitone_price_europeanCall`), and a call struck at a nonnegative level is
+worth at most the asset, whose price is `x₀` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
+theorem of_frequently_price_europeanCall_pos
+    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : ∀ T, M.IsPricingMeasure T Q)
+    (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) (hnn : ∀ t ω, 0 ≤ M.asset () t ω)
+    (hC : ∀ t : ℝ≥0, 0 < t → ∃ᶠ K in Filter.atTop, 0 < M.price Q (europeanCall K t)) :
+    M.IsStockPriceModel Q r x₀ where
+  numeraire_eq := hN
+  isPricingMeasure := hQ
+  initial_pos := by
+    -- a call of maturity `1` struck at some `K ≥ 0` is worth something, and at most the asset
+    obtain ⟨K, hK, hK0⟩ := ((hC 1 one_pos).and_eventually (Filter.eventually_ge_atTop 0)).exists
+    have := (hQ 1).isProb
+    have hS := (hQ 1).integrable_asset_of_numeraire_exp hN
+    rw [← (hQ 1).price_pay_obs_of_ae_eq (hN 0) () h0 le_rfl, price_pay_obs_of_numeraire_exp hN]
+    rw [price_europeanCall_of_numeraire_exp hN] at hK
+    exact hK.trans_le (mul_le_mul_of_nonneg_left (integral_mono
+      (hS.sub (integrable_const K)).pos_part hS fun ω ↦
+        max_le (sub_le_self _ hK0) (hnn 1 ω)) (Real.exp_pos _).le)
+  ae_asset_zero_eq := h0
+  asset_nonneg := hnn
+  price_europeanCall_pos t K ht := by
+    obtain ⟨K', hK', hK⟩ := ((hC t ht).and_eventually (Filter.eventually_ge_atTop K)).exists
+    exact hK'.trans_le ((hQ t).antitone_price_europeanCall hN hK)
 
 theorem isProbabilityMeasure (h : M.IsStockPriceModel Q r x₀) : IsProbabilityMeasure Q :=
   (h.isPricingMeasure 0).isProb

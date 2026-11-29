@@ -44,8 +44,10 @@ exactly when the scale satisfies (57).
   and the asset delivered at `T` has a positive price
   (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the scale `w x = x` of
   exponential tails (`Market.piterbargFormula_id`). The asset may vanish at the maturity with
-  positive probability. And only then: for every scale with sharp rises some law with a density
-  and all moments finite refutes it (`exists_not_piterbargFormula_of_not_hasNoSharpRises`,
+  positive probability. And only then: if a scale that is nondecreasing and nonnegative on
+  `(0, ∞)` with `w K / log K → ∞` has sharp rises, some law with a density and all moments
+  finite refutes the formula in a stock-price model
+  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`,
   `forall_piterbargFormula_iff_hasNoSharpRises`).
 * The universal claim, that formula (55) holds for every positive increasing `w` with
   `w K / log K → ∞`, is therefore false: for one such `w` it fails. The counterexample is
@@ -63,16 +65,17 @@ exactly when the scale satisfies (57).
 
 The markets. Gulisashvili's standing assumptions are a nonnegative price process that starts at a
 constant `x₀ > 0`, almost surely, and whose discounted price is a martingale under the pricing
-measure, at a rate `r ≥ 0`; his class `PF_∞` asks for calls with a positive price at every
-positive maturity and every large strike. `Market.IsStockPriceModel` is the bundle of these
-conditions, without the sign of the rate and with the calls at every strike. Formula (55) at the
+measure, at a rate `r ≥ 0`; his class `PF_∞` asks for calls with a positive price at every positive
+maturity and every large strike. `Market.IsStockPriceModel` is the bundle of these conditions,
+without the sign of the rate; it asks the calls at every strike, which asks no more than arbitrarily
+large strikes (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). Formula (55) at the
 maturity `T` reads the law of the asset at `T` alone, so the theorem and the equivalence with the
-equality of the indices are stated for a pricing measure up to `T` and a positive price of the
-asset delivered at `T` (the spot `x₀`, `Market.IsStockPriceModel.price_pay_obs`), and the
-sufficiency of (57) asks in addition that the asset at `T` be nonnegative, almost surely. Every
-refuting market, that of the counterexample and those of the necessity half of the criterion, is
-a stock-price model, at every real rate: the positive part of the terminal value is revealed at an
-independent time, uniform on `(0, T]`, and the asset is quoted at its discounted mean before
+equality of the indices are stated for a pricing measure up to `T` and a positive price of the asset
+delivered at `T` (the spot `x₀`, `Market.IsStockPriceModel.price_pay_obs`), and the sufficiency of
+(57) asks in addition that the asset at `T` be nonnegative, almost surely. Every refuting market,
+that of the counterexample and those of the necessity half of the criterion, is a stock-price model,
+at every real rate: the positive part of the terminal value is revealed at an independent time,
+uniform on `(0, T]`, and the asset is quoted at its discounted mean before
 (`Market.exists_isStockPriceModel_map_asset_eq`); its price starts at `x₀` in every scenario. The
 criterion quantifies over the stock-price models with `r ≥ 0`, the markets of his class.
 
@@ -97,15 +100,17 @@ available.
 * `Market.piterbargFormula_of_hasNoSharpRises`, `Market.piterbargFormula_id`: it holds for a scale
   with no sharp rises, for instance for `w x = x`, when the asset at the maturity is nonnegative
   and, delivered at the maturity, has a positive price.
-* `exists_market_not_piterbargFormula_of_lt`: a law on the nonnegative reals with a finite mean,
-  unbounded support and `p̃_w < p̂_w` refutes the formula, at every rate and maturity `T > 0`, in a
-  stock-price model whose asset has that law at `T`.
-* `exists_not_piterbargFormula_of_not_hasNoSharpRises`: if the scale has sharp rises, some law
-  with a density and all moments finite refutes the formula in such a market, at every rate and
-  maturity `T > 0`.
-* `forall_piterbargFormula_iff_hasNoSharpRises`: the formula holds in every stock-price model at
-  a rate `r ≥ 0` (the markets of Gulisashvili's class) whose asset at the maturity has all moments
-  finite if and only if the scale has no sharp rises.
+* `exists_market_not_piterbargFormula_of_lt`: for a scale that is nondecreasing on `(0, ∞)` with
+  `w K / log K → ∞`, a law on the nonnegative reals with a finite mean, unbounded support and
+  `p̃_w < p̂_w` refutes the formula, at every rate and maturity `T > 0`, in a stock-price model
+  whose asset has that law at `T`.
+* `exists_not_piterbargFormula_of_not_hasNoSharpRises`: if a scale that is nondecreasing and
+  nonnegative on `(0, ∞)` with `w K / log K → ∞` has sharp rises, some law with a density and all
+  moments finite refutes the formula in such a market, at every rate and maturity `T > 0`.
+* `forall_piterbargFormula_iff_hasNoSharpRises`: for a scale that is nondecreasing and
+  nonnegative on `(0, ∞)` with `w K / log K → ∞`, the formula holds in every stock-price model at
+  a rate `r ≥ 0` (the markets of Gulisashvili's class), at every maturity `T > 0` at which the
+  asset has all moments finite, if and only if the scale has no sharp rises.
 * `TriplingScale.limsup_impliedVol_of_tailExpMomentIndex_eq`, `TriplingScale.limsup_impliedVol`:
   in a market with the money-market numéraire whose asset at `T > 0` has, under a pricing measure
   up to `T`, a law of tail index `3` in the tripling scale and a positive price when delivered at
@@ -314,15 +319,15 @@ end Market
 
 /-! ### Laws with an index gap -/
 
-/-- **A law with `p̃_w < p̂_w` refutes Piterbarg's formula in a market of Gulisashvili's class.**
+/-- **A law with `p̃_w < p̂_w` refutes Piterbarg's formula in a stock-price model.**
 Let `ρ` be a probability law on the nonnegative reals with a finite mean and unbounded support,
 and let `w` be nondecreasing on `(0, ∞)` with `w K / log K → ∞`. If
 `expMomentIndex ρ w < tailExpMomentIndex ρ w`, then at every rate `r` and maturity `T > 0` there
 are a market, a measure `Q` and a number `x₀` such that
 
 * the market is a stock-price model at the rate `r` with the initial price `x₀` under `Q`
-  (`Market.IsStockPriceModel`: Gulisashvili's standing assumptions and his class `PF_∞`, at a
-  rate of any sign);
+  (`Market.IsStockPriceModel`; Gulisashvili's standing assumptions and his class `PF_∞` when
+  `r ≥ 0`);
 * the asset is `x₀` at time `0` in every scenario;
 * the `Q`-law of the asset at `T` is `ρ`;
 * the calls of maturity `T` have an implied volatility at all large strikes, and no such implied

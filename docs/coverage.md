@@ -65,7 +65,8 @@ definition, are deleted. And the refuting markets start at `x₀` in every scena
 did almost surely.
 
 Four more items of that backlog are closed there (3, 4, 6 and 8); item 7, a `Prop` for
-Gulisashvili's class, waits for a sixth statement that repeats its conditions. The integrability
+Gulisashvili's class, waited for a sixth statement that repeats its conditions (it is closed in
+the round of 2026-11-29, below). The integrability
 of the revealed value is settled: a criterion for the pricing measures up to each horizon that
 asks nothing of the value as a whole, the integrability of a value whose negative part is
 integrable, in particular of a nonnegative one, under a measure that prices the market at every
@@ -84,18 +85,30 @@ their own, and four inline derivations of the initial price of a traded asset go
 The round of 2026-11-29 closes what was left, item 7 and the six items that the round before
 recorded, in the same pull request and with no new entry or module. Gulisashvili's class is a
 structure, `Market.IsStockPriceModel` (`Pricing/Market.lean`), and the five statements that spelled
-its conditions out are stated through it. The criterion for the pricing measures of the revealed
-market up to a horizon no longer assumes a measure equivalent to the reference measure: it asks
-the null events of the reference measure among the events known at the horizon, which is all the
-definition of a pricing measure asks, and pricing at every horizon is shown to force equivalence
-on the whole σ-algebra. The tail index of atoms spread over intervals is computed for widths that
-decay at an exponential rate `c`, `min(p̂, 1 + c)`, which fills the gap between the two ranges of
-the round before; on the tripling scale the laws `TriplingScale.spreadLaw c` have tail index
-`min(3, 1 + c)`. A scale with sharp rises now carries a law with a density that separates the two
-indices, so the refuting law of the criterion has a density. `expAtomLaw` and `expSpreadLaw` are
-instances of one mixture, `expMixtureLaw`; `MathFin.rademacher` is Mathlib's `bernoulliMeasure`;
-and the existence theorem of the revealed market, now `Market.exists_isStockPriceModel_map_asset_eq`,
-is a term over lemmas for the start and the sign of the revealed asset.
+its conditions out are stated through it. The structure asks the calls at every strike, which
+asks no more than his large strikes: under the money-market numéraire and a pricing measure a
+call struck lower is worth at least as much
+(`Market.IsPricingMeasure.antitone_price_europeanCall`), so a market that meets the conditions
+on the numéraire, the measure, the start and the sign of the asset, and whose calls of every
+positive maturity are worth something at arbitrarily large strikes, is a stock-price model
+(`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`; `x₀ > 0` follows as well). The
+criterion for the pricing measures of the revealed market up to a horizon no longer assumes a
+measure equivalent to the reference measure: it asks the same null events as the reference
+measure among the events known at the horizon, which is all the definition of a pricing measure
+asks, and pricing at every horizon is shown to force equivalence on the whole σ-algebra. The
+tail index of atoms spread
+over intervals is computed for positive widths that decay at an exponential rate `c`, positive
+atoms with `w(x_n) ≥ n + 1` and a scale that is nondecreasing and nonnegative on `(0, ∞)` and
+gains a vanishing fraction of its height over the intervals: `min(p̂, max(1 + c, 0))`, which
+fills the gap between the two ranges of the round before, and under the same conditions widths
+below every exponential keep the tail index of the atoms; on the tripling scale the laws
+`TriplingScale.spreadLaw c` have tail index `min(3, 1 + c)` for `c ≥ 0`. A scale that is
+nondecreasing and nonnegative on `(0, ∞)`, dominates the logarithm and has sharp rises now
+carries a law with a density that separates the two indices, so the refuting law of the
+criterion has a density. `expAtomLaw` and `expSpreadLaw` are instances of one mixture,
+`expMixtureLaw`; `MathFin.rademacher` is Mathlib's `bernoulliMeasure`; and the existence theorem
+of the revealed market, now `Market.exists_isStockPriceModel_map_asset_eq`, is a term over lemmas
+for the start and the sign of the revealed asset.
 
 - **`mf-implied-vol-exists-unique`** (MathFin/Models/BlackScholes/ImpliedVolatility.lean,
   MathFin/Models/ModelFree/MarketImpliedVol.lean): every call price strictly inside the
@@ -187,10 +200,14 @@ is a term over lemmas for the start and the sign of the revealed asset.
   `max(1 + c, 0)` (`min_le_tailExpMomentIndex_expSpreadLaw`); if for every `ε > 0` the width is
   at least `exp(−(c + ε)·w(x_n))` for infinitely many `n`, it is at most `max(1 + c, 0)`
   (`tailExpMomentIndex_expSpreadLaw_le_ofReal`); with both, and positive widths, it is the
-  smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`). For widths frequently above a
+  smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`); and positive widths that are
+  eventually below `exp(−c·w(x_n))` for every `c`, under the same conditions on the scale, keep
+  the tail index of the atoms
+  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). For widths frequently above a
   positive constant the bound is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`), the
-  exponential-moment index when moreover the scale dominates the logarithm and the widths are
-  bounded below (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). On the tripling scale, the
+  exponential-moment index when moreover the scale dominates the logarithm and gains a vanishing
+  fraction of its height over each interval, and every width is at least a positive constant
+  (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). On the tripling scale, the
   masses spread uniformly over the intervals `(n, n + min(1/2, exp(−c·w(n)))]` have a density,
   all moments, unbounded support and exponential-moment index `1` for every `c`, and tail index
   `min(3, 1 + c)` for `c ≥ 0` (`TriplingScale.spreadLaw`,
@@ -218,8 +235,12 @@ is a term over lemmas for the start and the sign of the revealed asset.
   quote and is nonnegative in every scenario. In a stock-price model the asset delivered at any
   date is worth the initial price, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
-  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). The one-date market is the case of a deterministic
-  date: its information is defined as that of a revelation at the date (`Market.dateFiltration`),
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`); and, with the other conditions, calls of
+  every positive maturity that are worth something at arbitrarily large strikes give the calls at
+  every strike, and the positive initial price, that the bundle asks
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The one-date market is the
+  case of a deterministic date: its information is defined as that of a revelation at the date
+  (`Market.dateFiltration`),
   up to that date its asset is the asset of this market
   (`Market.asset_revealed_eq_asset_oneDate`), and `Market.isPricingMeasure_oneDate` is now the
   theorem of the revealed market carried over by `Market.IsPricingMeasure.congr`: a pricing
@@ -228,15 +249,15 @@ is a term over lemmas for the start and the sign of the revealed asset.
 - **`mf-revealed-value-market-integrability`** (`benchmarks/no_arbitrage.json`;
   MathFin/Pricing/RevealedMarket.lean, RevealedMarketNotIntegrable.lean): the pricing measures of
   the revealed market with no integrability hypothesis on the value. A measure prices the market
-  up to `T` if and only if it is a probability measure with the null events of the reference
-  measure among the events known at `T`, `D` is integrable on `{θ ≤ T}` and
+  up to `T` if and only if it is a probability measure with the same null events as the
+  reference measure among the events known at `T`, `D` is integrable on `{θ ≤ T}` and
   `∫_{t<θ≤T} D dQ = s₀·Q{t < θ ≤ T}` for `0 ≤ t ≤ T` (`Market.isPricingMeasure_revealed_iff`):
   up to `T` the market is that of the value frozen at `T`, whose discounted asset is a
   martingale, and `Market.IsPricingMeasure.congr` carries the measure over. The condition on the
   null events says that the two measures have the same null events inside `{θ ≤ T}` and that
   `{T < θ}` is null for both or for neither
-  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market at all horizons, a value whose negative part is
-  integrable is integrable (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`), in
+  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the
+  market at all horizons, a value whose negative part is integrable is integrable (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`), in
   particular a value that is nonnegative almost surely, for which the integrability is then part
   of the criterion (`Market.forall_isPricingMeasure_revealed_iff_of_nonneg`). Without such a
   hypothesis the value need not be integrable: with a time `θ = 1/|u|` of infinite mean, `u`
@@ -279,7 +300,7 @@ Not covered, and not to be said:
   scale.
 - Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the forty-one headline declarations. The general
+The curated `MathFin/AxiomAudit.lean` pins the forty-three headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.
