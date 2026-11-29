@@ -460,7 +460,7 @@ theorem existsKyleEquilibrium (h : KyleModel P v u p₀ σ_v σ_u) :
 
 /-- The model bundle from the laws of the value and the noise: `V ∼ N(m, τ²)` and `U ∼ N(0, σ²)`
 independent, as the integral-form statement of the equilibrium states them. -/
-theorem kyleModel_of_laws {μ : Measure Ω} [IsProbabilityMeasure μ] {m : ℝ} {τ σ : ℝ≥0}
+theorem kyleModel_of_laws {μ : Measure Ω} {m : ℝ} {τ σ : ℝ≥0}
     (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
     (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))
     (hindep : IndepFun V U μ) : KyleModel μ V U m τ σ where
