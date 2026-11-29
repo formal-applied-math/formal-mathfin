@@ -228,6 +228,7 @@ graph TD
   itoProductRule["Itô's product rule"]:::proved
   jumpDiffusionMarket["The jump-diffusion market at one date"]:::proved
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
+  kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
   lpPositionPrice["An AMM liquidity position is a contract"]:::proved
   marginalUtilityIsSdf["Marginal utility is the stochastic discount factor of a complete market"]:::proved
   marketCallPriceNormalized["A pricing measure gives a normalised call price function"]:::proved
@@ -767,6 +768,9 @@ graph TD
   standardNormalCdf --> jumpDiffusionPrice
   compoundPoissonMgf --> jumpDiffusionPrice
   jumpDiffusionMixing --> jumpDiffusionPrice
+  market --> kyleMarketPricingMeasure
+  pricingMeasure --> kyleMarketPricingMeasure
+  conditionalExpectationPricingMeasure --> kyleMarketPricingMeasure
   contract --> lpPositionPrice
   contractValue --> lpPositionPrice
   market --> lpPositionPrice
@@ -1295,6 +1299,7 @@ graph TD
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:jump-diffusion-market` The jump-diffusion market at one date | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market%22%20in%3Abody) |
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
+| `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
 | `thm:lp-position-price` An AMM liquidity position is a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alp-position-price%22%20in%3Abody) |
 | `thm:marginal-utility-is-sdf` Marginal utility is the stochastic discount factor of a complete market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarginal-utility-is-sdf%22%20in%3Abody) |
 | `thm:market-call-price-normalized` A pricing measure gives a normalised call price function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-call-price-normalized%22%20in%3Abody) |
