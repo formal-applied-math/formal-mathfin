@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Binomial.Model
 public import MathFin.Models.Binomial.PathMeasure
+public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.Binomial.SnellEnvelope
 public import MathFin.Pricing.DiscreteMarket
 public import MathFin.Pricing.Market
@@ -352,4 +353,193 @@ theorem pairFlipMeasure_flips_preimage (q1 q2 : ℝ≥0) (rho : ℝ)
     rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
     simp only [hxext]
     rw [dite_eq_left i.2]
+
+/-! ### The pair filtration and the martingale property -/
+
+/-- A real function of a two-asset flip path is **`n`-adapted** when it depends only on the
+first `n` step-pairs. -/
+def PairAdaptedAt (n : ℕ) (X : (ℕ → Bool × Bool) → ℝ) : Prop :=
+  ∀ ω ω' : ℕ → Bool × Bool, (∀ i, i < n → ω i = ω' i) → X ω = X ω'
+
+/-- Fixing the `n`-th step-pair of a function of the first `n + 1` leaves a function of the
+first `n`. -/
+lemma PairAdaptedAt.fixFlip {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt (n + 1) f)
+    (b : Bool × Bool) : PairAdaptedAt n fun ω ↦ f (Function.update ω n b) := fun ω ω' h ↦
+  hf _ _ fun i hi ↦ by
+    rcases eq_or_ne i n with rfl | hin
+    · simp
+    · rw [Function.update_of_ne hin, Function.update_of_ne hin]
+      exact h i (by omega)
+
+/-- A function of the first `m` step-pairs is a function of the first `n`, for `m ≤ n`. -/
+lemma PairAdaptedAt.mono {m n : ℕ} {X : (ℕ → Bool × Bool) → ℝ} (hmn : m ≤ n) :
+    PairAdaptedAt m X → PairAdaptedAt n X :=
+  fun h ω ω' hω ↦ h ω ω' fun i hi ↦ hω i (hi.trans_le hmn)
+
+/-- A function depending on one path pointwise scales is adapted when the function is. -/
+lemma PairAdaptedAt.const_mul {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (c : ℝ) (hf : PairAdaptedAt n f) :
+    PairAdaptedAt n fun ω ↦ c * f ω := fun ω ω' h ↦ by
+  show c * f ω = c * f ω'
+  rw [hf ω ω' h]
+
+/-- The natural filtration of the step-pairs, `𝓕ₙ = σ(ω₀, …, ω_{n−1})`. -/
+def pairFiltration : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → Bool × Bool)) where
+  seq n := MeasurableSpace.comap (pairFlips n) inferInstance
+  mono' m n hmn := by
+    have : pairFlips m
+        = (fun x : Fin n → Bool × Bool ↦ fun i : Fin m ↦ x (Fin.castLE hmn i)) ∘ pairFlips n :=
+      rfl
+    dsimp only
+    rw [this, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono (Measurable.comap_le (by fun_prop))
+  le' n := (measurable_pairFlips n).comap_le
+
+lemma PairAdaptedAt.eq_comp_pairFlips {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt n f) :
+    f = (fun x : Fin n → Bool × Bool ↦
+          f fun k : ℕ ↦ if hk : k < n then x ⟨k, hk⟩ else (true, true)) ∘ pairFlips n :=
+  funext fun ω ↦ hf _ _ fun i hi ↦ by simp [pairFlips, hi]
+
+/-- **The measurable functions of the pair filtration are the adapted ones.** -/
+theorem stronglyMeasurable_pairFiltration_iff {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} :
+    StronglyMeasurable[pairFiltration n] f ↔ PairAdaptedAt n f := by
+  constructor
+  · intro hf ω ω' h
+    obtain ⟨t, -, ht⟩ := hf.measurable (measurableSet_singleton (f ω))
+    have hω : pairFlips n ω ∈ t := by
+      have : ω ∈ f ⁻¹' {f ω} := rfl
+      rwa [← ht] at this
+    have hfl : pairFlips n ω' = pairFlips n ω := funext fun i ↦ (h i i.2).symm
+    have hω' : ω' ∈ f ⁻¹' {f ω} := by
+      rw [← ht]
+      exact (show pairFlips n ω' ∈ t by rw [hfl]; exact hω)
+    exact hω'.symm
+  · intro hf
+    rw [hf.eq_comp_pairFlips]
+    exact ((measurable_of_countable _).comp (comap_measurable (pairFlips n))).stronglyMeasurable
+
+
+/-! ### The node average -/
+
+section NodeAverage
+
+variable {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
+
+/-- An adapted function of the step-pairs is integrable: it takes finitely many values. -/
+lemma PairAdaptedAt.integrable {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt n f) :
+    Integrable f (pairFlipMeasure q1 q2 rho h) := by
+  rw [hf.eq_comp_pairFlips]
+  exact Integrable.of_finite.comp_measurable (measurable_pairFlips n)
+
+/-- The `n`-th step-pair is independent of the first `n` step-pairs. -/
+lemma indep_pairFlip_pairFiltration (n : ℕ) :
+    Indep (MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance) (pairFiltration n)
+      (pairFlipMeasure q1 q2 rho h) := by
+  have hInd : iIndepFun (fun (i : ℕ) (ω : ℕ → Bool × Bool) ↦ ω i)
+      (pairFlipMeasure q1 q2 rho h) :=
+    iIndepFun_infinitePi (P := fun _ : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure)
+      (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x) (fun _ ↦ by fun_prop)
+  exact (hInd.indepFun_finset {n} (range n) (by simp) fun i ↦ measurable_pi_apply i).comp
+    (φ := fun x : ↥({n} : Finset ℕ) → Bool × Bool ↦ x (Subtype.mk n (mem_singleton_self n)))
+    (ψ := fun x : ↥(range n) → Bool × Bool ↦ fun i : Fin n ↦
+      x (Subtype.mk (i : ℕ) (mem_range.2 i.2)))
+    (measurable_pi_apply (X := fun _ : ↥({n} : Finset ℕ) ↦ Bool × Bool)
+      ⟨n, mem_singleton_self n⟩)
+    (by fun_prop)
+
+/-- The expected value of the `n`-th step-pair's indicator is its one-step mass. -/
+lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
+    ∫ ω, (if ω n = b then (1 : ℝ) else 0) ∂pairFlipMeasure q1 q2 rho h
+      = pairMass q1 q2 rho b := by
+  have hmap : (pairFlipMeasure q1 q2 rho h).map (fun ω ↦ ω n)
+      = (pairPMF q1 q2 rho h).toMeasure :=
+    Measure.infinitePi_map_eval _ n
+  have hI := integral_map (μ := pairFlipMeasure q1 q2 rho h)
+    (φ := fun ω : ℕ → Bool × Bool ↦ ω n)
+    (f := fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0)
+    (measurable_pi_apply n).aemeasurable (measurable_of_countable _).aestronglyMeasurable
+  rw [hmap] at hI
+  refine hI.symm.trans ?_
+  rw [integral_fintype Integrable.of_finite]
+  simp [measureReal_def, pairPMF_apply, ENNReal.toReal_ofReal (h b), Finset.sum_ite_eq']
+
+/-- Finitely many almost-sure equalities add up to one between the sums. -/
+private lemma eventualSum_congr {ι : Type*} [Countable ι] {s : Finset ι} {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {f g : ι → Ω → ℝ} (h : ∀ i ∈ s, f i =ᵐ[μ] g i) :
+    (∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, g i := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact Filter.EventuallyEq.rfl
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    exact (h i (Finset.mem_insert_self i s)).add
+      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
+theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ}
+    (hf : PairAdaptedAt (n + 1) f) :
+    (pairFlipMeasure q1 q2 rho h)[f | pairFiltration n] =ᵐ[pairFlipMeasure q1 q2 rho h]
+      fun ω ↦ ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b) := by
+  set μ := pairFlipMeasure q1 q2 rho h with hμ
+  have hA (b : Bool × Bool) : PairAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
+  have hdec : f = ∑ b : Bool × Bool,
+      (fun ω ↦ f (Function.update ω n b)) *
+        (fun ω ↦ (if ω n = b then (1 : ℝ) else 0)) := by
+    funext ω
+    rw [Finset.sum_apply]
+    rcases hωn : ω n with ⟨c1, c2⟩
+    have hup : Function.update ω n ⟨c1, c2⟩ = ω := by
+      rw [← hωn]
+      simp
+    simp only [Pi.mul_apply, mul_ite, mul_one, mul_zero, hωn]
+    have hzero : ∀ b ∈ (Finset.univ : Finset (Bool × Bool)), b ≠ (c1, c2) →
+        ((if (c1, c2) = b then f (Function.update ω n b) else (0 : ℝ)) = 0) := by
+      intro b _ hb
+      have hnb : ¬((c1, c2) = b) := fun hc ↦ hb hc.symm
+      simp [hnb]
+    rw [Finset.sum_eq_single (c1, c2) hzero (by simp)]
+    simp [hup]
+  have hind_sm (b : Bool × Bool) :
+      StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance]
+        (fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) :=
+    ((measurable_of_countable
+        (fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0)).comp
+      (comap_measurable fun ω : ℕ → Bool × Bool ↦ ω n)).stronglyMeasurable
+  have hind_int (b : Bool × Bool) :
+      Integrable (fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) μ :=
+    Integrable.of_finite.comp_measurable
+      (g := fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0) (measurable_pi_apply n)
+  have hind_cond (b : Bool × Bool) :
+      μ[(fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) | pairFiltration n]
+        =ᵐ[μ] fun _ ↦ pairMass q1 q2 rho b :=
+      (condExp_indep_eq (measurable_pi_apply n).comap_le (pairFiltration.le n) (hind_sm b)
+        (indep_pairFlip_pairFiltration h n)).trans
+        (by rw [integral_pairFlip_indicator h n b])
+  have hterm_adapted (b : Bool × Bool) :
+      PairAdaptedAt (n + 1)
+        ((fun ω ↦ f (Function.update ω n b)) *
+          (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
+    intro ω ω' hω
+    have heq := PairAdaptedAt.mono (n.le_succ) (hf.fixFlip b) ω ω' hω
+    simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
+  refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
+  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable h) _).trans ?_
+  refine (eventualSum_congr
+    (g := fun b ω ↦ f (Function.update ω n b) * pairMass q1 q2 rho b)
+    (fun b _ ↦ ?_)).trans ?_
+  · refine (condExp_mul_of_stronglyMeasurable_left
+        (stronglyMeasurable_pairFiltration_iff.2 (hA b))
+        ((hterm_adapted b).integrable h) (hind_int b)
+        (m := pairFiltration n)).trans ?_
+    filter_upwards [hind_cond b] with ω hω
+    exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
+  · refine Filter.Eventually.of_forall fun ω ↦ ?_
+    show (∑ i : Bool × Bool,
+      fun ω' ↦ f (Function.update ω' n i) * pairMass q1 q2 rho i) ω
+        = ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b)
+    rw [Finset.sum_apply]
+    exact Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
+
+end NodeAverage
+
 end MathFin
+
+
