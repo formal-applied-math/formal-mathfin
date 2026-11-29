@@ -155,6 +155,15 @@ The two upstream benchmark files retain their released entries alongside the fou
   coefficients, the stochastic transform, and the two Itô scopes. The characteristic-function
   blueprint tag is reserved for the merge as requested by the maintainer.
 
+Local disposition and ranked follow-up: the merge preserves both upstream trap entries and
+the candidate's stochastic-transform entries, reconciles their descriptions, and rebuilds
+the affected targets. (1) For stochastic-calculus maintenance, consolidate continuous-version
+agreement against the Hausdorff-valued lemma and migrate its callers. (2) For probability
+maintenance, assess a shared time measure and filtered weighted-variation API.
+(3) For the Heston analytic layer, compare the trap and linear flow on specified complex
+branch domains if a consumer needs this representation; this is outside the requested
+characteristic-function review.
+
 ## 2026-11-28 — corpus 935, modules 839 — RiO integration
 
 Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,

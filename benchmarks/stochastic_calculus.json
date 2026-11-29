@@ -220,7 +220,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core (special case): the shared-driver case, proved in full in MathFin/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean (ito_formula_adapted_two_factor_process), with the hypotheses of the one-dimensional ito_formula_adapted_unbounded_process. The textbook theorem covers general Itô processes, including those driven by independent Brownian motions; neither this library nor BrownianMotion at the pinned version defines a multi-dimensional Brownian motion. Fixed horizon T, deterministic starting points, stochastic integral predItoIntegral; no local-martingale statement for two factors."
+        "formalization_scope": "Reduced core (special case): the shared-driver case, proved in full in MathFin/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean (ito_formula_adapted_two_factor_process), with the hypotheses of the one-dimensional ito_formula_adapted_unbounded_process. The textbook theorem covers general Itô processes, including those driven by independent Brownian motions; the separate entry sc-ito-two-state-two-drivers uses an independent pair on a common filtration with bounded spatial derivatives. Fixed horizon T, deterministic starting points, stochastic integral predItoIntegral; no local-martingale statement for two factors."
       }
     },
     {

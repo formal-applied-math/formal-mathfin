@@ -26,10 +26,11 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Heston characteristic function
 
-The Heston state is constructed on a supplied common Brownian filtration. Its terminal
-log-spot law has a complex characteristic function at every real frequency. The initial
-state and horizon are deterministic, variance is initially nonnegative, and the model
-allows both endpoint correlations. The volatility of volatility is positive.
+An independent pair of continuous Brownian drivers is supplied on a common filtration,
+with joint future increments independent of its past. At a finite deterministic horizon,
+the constructed log-spot law has an explicit characteristic function at every real frequency.
+The initial state is deterministic, the initial variance, mean reversion and long-run variance
+are nonnegative, volatility of volatility is positive, and both endpoint correlations are allowed.
 
 | Entry | Mathematical scope |
 | --- | --- |
