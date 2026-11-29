@@ -3258,6 +3258,14 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.kyleEquilibriumCoefficients
 
+/-- info: 'MathFin.kyleMaxCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleMaxCoefficients
+
+/-- info: 'MathFin.kyleFlow_hasLaw_prod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleFlow_hasLaw_prod
+
 /-- info: 'MathFin.measurable_kyleFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.measurable_kyleFlow

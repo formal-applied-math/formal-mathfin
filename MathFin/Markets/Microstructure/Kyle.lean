@@ -57,8 +57,12 @@ equilibrium among all demands is a separate open problem and is not claimed here
   is efficient has `λ = σ_v/(2σ_u)` and `β = σ_u/σ_v`. `kyleEquilibriumCoefficients_of_profit` is
   the same statement with the best response stated as the expected-profit integral, reduced to
   the quadratic by `kyleProfit_integral`.
-* `existsKyleEquilibrium`: the pair `β = σ_u/σ_v, λ = σ_v/(2σ_u)` satisfies both conditions: the
-  linear equilibrium exists.
+* `existsKyleEquilibrium`: the pair `β = σ_u/σ_v, λ = σ_v/(2σ_u)` satisfies both conditions, in the
+  reduced quadratic form: the linear equilibrium exists.
+* `kyleEquilibrium_exists`: the same pair as an equilibrium in the frontier form: `φ v` maximises
+  the expected-profit integral `E[(v − p(x + U))·x]` over every order `x` at every value `v`, and
+  the pricing rule is efficient, `p(φ(V) + U) = E[V | φ(V) + U]` almost surely (the blueprint node
+  `thm:kyle-equilibrium`).
 * `kyleFlow_hasLaw_prod`: in the witnessed model the order flow is Gaussian,
   `β·(v − p₀) + u ~ N(0, β²·σ_v² + σ_u²)`; a supplementary fact, not used by the equilibrium
   results.

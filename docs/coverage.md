@@ -45,7 +45,7 @@ beta^2*sigma_v^2 + sigma_u^2 (kyleFlow_hasLaw_prod, via hasLaw_linear_gaussianPa
 model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
 
 Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope (kyleEquilibrium_exists), necessity of the coefficients (kyleEquilibriumCoefficients, reduced quadratic best response); the other results above, including kyleProfit_integral,
-kyleEquilibriumCoefficients_of_profit, measurable_kyleFlow and kyleFlow_hasLaw_prod, are axiom-pinned in MathFin/AxiomAudit.lean.
+kyleEquilibriumCoefficients_of_profit, kyleMaxCoefficients, measurable_kyleFlow and kyleFlow_hasLaw_prod, are axiom-pinned in MathFin/AxiomAudit.lean.
 kyleMarket_isPricingMeasure has a generic pricing-measure conjunct (any integrable value and filtration); its Kyle content is kyleMarketEfficiency.
 
 Not proved: uniqueness among all demands (upstream open problem #537, frontier node
