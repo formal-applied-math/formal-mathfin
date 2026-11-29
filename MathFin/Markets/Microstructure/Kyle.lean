@@ -59,13 +59,10 @@ equilibrium among all demands is a separate open problem and is not claimed here
   the quadratic by `kyleProfit_integral`.
 * `existsKyleEquilibrium`: the pair `β = σ_u/σ_v, λ = σ_v/(2σ_u)` satisfies both conditions, in the
   reduced quadratic form: the linear equilibrium exists.
-* `kyleEquilibrium_exists`: the same pair as an equilibrium in the frontier form: `φ v` maximises
-  the expected-profit integral `E[(v − p(x + U))·x]` over every order `x` at every value `v`, and
-  the pricing rule is efficient, `p(φ(V) + U) = E[V | φ(V) + U]` almost surely (the blueprint node
-  `thm:kyle-equilibrium`).
-* `kyleFlow_hasLaw_prod`: in the witnessed model the order flow is Gaussian,
-  `β·(v − p₀) + u ~ N(0, β²·σ_v² + σ_u²)`; a supplementary fact, not used by the equilibrium
-  results.
+* `kyleEquilibrium_exists`: the same pair as an equilibrium in the expected-profit form: `φ v`
+  maximises the expected-profit integral `E[(v − p(x + U))·x]` over every order `x` at every
+  value `v`, and the pricing rule is efficient, `p(φ(V) + U) = E[V | φ(V) + U]` almost surely
+  (the blueprint node `thm:kyle-equilibrium`).
 * `kyleMarket_isPricingMeasure`: the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the
   flow filtration is priced by `P` (a generic fact about any integrable value and filtration), and
   the market maker's rule with the projection slope is the conditional expectation of the value
@@ -323,7 +320,8 @@ end BestResponse
 /-- **The Kyle equilibrium coefficients.** A pair `(β, lam)` whose linear demand is an
 unrestricted best response at every signal, with the payoff stated as the reduced quadratic
 `c·t − lam·t²`, and whose pricing rule is efficient satisfies `lam = σ_v/(2σ_u)` and
-`β = σ_u/σ_v`. The expected-profit integral form is `kyleEquilibriumCoefficients_of_profit`. -/
+`β = σ_u/σ_v`. The rule is anchored at `p₀`: that the intercept of an affine pair is forced to be
+`p₀` is not proved. The expected-profit integral form is `kyleEquilibriumCoefficients_of_profit`. -/
 theorem kyleEquilibriumCoefficients (h : KyleModel P v u p₀ σ_v σ_u) {β lam : ℝ}
     (hb : ∀ c t : ℝ, c * (β * c) - lam * (β * c) ^ 2 ≥ c * t - lam * t ^ 2)
     (he : P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
@@ -387,7 +385,8 @@ theorem kyleEquilibriumCoefficients (h : KyleModel P v u p₀ σ_v σ_u) {β lam
 /-- **The Kyle equilibrium coefficients, from the profit integral.** The same conclusion as
 `kyleEquilibriumCoefficients`, with the best response stated as the expected-profit integral:
 at every value `v'` the demand `β·(v' − p₀)` maximises `E[(v' − (p₀ + lam·(x + u)))·x]` over
-every order `x`. The integral is reduced to the quadratic by `kyleProfit_integral`. -/
+every order `x`. The integral is reduced to the quadratic by `kyleProfit_integral`. The rule is
+anchored at `p₀`, as in `kyleEquilibriumCoefficients`. -/
 theorem kyleEquilibriumCoefficients_of_profit (h : KyleModel P v u p₀ σ_v σ_u) {β lam : ℝ}
     (hb : ∀ v' x : ℝ, ∫ ω, (v' - (p₀ + lam * (x + u ω))) * x ∂P
       ≤ ∫ ω, (v' - (p₀ + lam * (β * (v' - p₀) + u ω))) * (β * (v' - p₀)) ∂P)
@@ -470,8 +469,8 @@ private theorem kyleModel_of_laws {μ : Measure Ω} {m : ℝ} {τ σ : ℝ≥0}
 rule `p(y) = m + (τ/(2σ)) y` form an equilibrium in the sense of the one-period model:
 `φ v` maximises the expected profit `E[(v − p(x + U))·x]` over every order `x`, at every value `v`,
 and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely; the order flow `φ(V) + U` is
-`kyleFlow (σ/τ) V U m`. This is the converse of the uniqueness statement
-`MathFinFrontier.kyle_equilibrium_unique`, which states the same two conditions. In the notation
+`kyleFlow (σ/τ) V U m`. Uniqueness among all equilibria is an open
+problem and is not claimed. In the notation
 of `KyleModel`, `τ = σ_v` is the standard deviation of the value and `σ = σ_u` that of the
 noise; the profit integral is reduced to the quadratic by `kyleProfit_integral`. -/
 theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0}
@@ -586,105 +585,6 @@ theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 
         (gaussianReal 0 (σ_u ^ 2).toNNReal)] = σ_u ^ 2
     rw [← variance_map (X := id) (Y := Prod.snd) (by fun_prop) (by fun_prop), hmap]
     simp [hcoeu, variance_id_gaussianReal]
-
-/-- **The order flow of the witnessed model is Gaussian.** The standardized coordinates
-`σ_v⁻¹·(v − p₀), σ_u⁻¹·u` of the witnessed model are independent standard Gaussians
-(`kyleModel_prod` gives the two Gaussian laws; the independence of the standardized
-coordinates comes from the product-measure preimage computation, and independence gives the
-zero covariance), and `hasLaw_linear_gaussianPair` gives the law of the
-flow `β·(v − p₀) + u ~ N(0, β²·σ_v² + σ_u²)`. -/
-theorem kyleFlow_hasLaw_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 0 < σ_u) (β : ℝ) :
-    HasLaw (kyleFlow β Prod.fst Prod.snd p₀)
-      (gaussianReal 0 (β ^ 2 * σ_v ^ 2 + σ_u ^ 2).toNNReal)
-      ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)) := by
-  have hmodel := kyleModel_prod p₀ hσv hσu
-  have hcoev : ((σ_v ^ 2).toNNReal : ℝ) = σ_v ^ 2 := Real.coe_toNNReal _ (sq_nonneg _)
-  have hcoeu : ((σ_u ^ 2).toNNReal : ℝ) = σ_u ^ 2 := Real.coe_toNNReal _ (sq_nonneg _)
-  have hvs : (σ_v⁻¹ : ℝ) ≠ 0 := inv_ne_zero (ne_of_gt hσv)
-  have hus : (σ_u⁻¹ : ℝ) ≠ 0 := inv_ne_zero (ne_of_gt hσu)
-  have hnnv : NNReal.mk (σ_v⁻¹ ^ 2) (sq_nonneg _) * (σ_v ^ 2).toNNReal = 1 := by
-    have hc : ((NNReal.mk (σ_v⁻¹ ^ 2) (sq_nonneg _) : ℝ) * ((σ_v ^ 2).toNNReal : ℝ)) = 1 := by
-      rw [NNReal.coe_mk, Real.coe_toNNReal _ (sq_nonneg _)]
-      field_simp
-    exact_mod_cast hc
-  have hnnu : NNReal.mk (σ_u⁻¹ ^ 2) (sq_nonneg _) * (σ_u ^ 2).toNNReal = 1 := by
-    have hc : ((NNReal.mk (σ_u⁻¹ ^ 2) (sq_nonneg _) : ℝ) * ((σ_u ^ 2).toNNReal : ℝ)) = 1 := by
-      rw [NNReal.coe_mk, Real.coe_toNNReal _ (sq_nonneg _)]
-      field_simp
-    exact_mod_cast hc
-  have hU : HasLaw (fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀)) (gaussianReal 0 1)
-      ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)) := by
-    have hv0 : HasLaw (fun ω : ℝ × ℝ ↦ Prod.fst ω)
-        (gaussianReal p₀ (σ_v ^ 2).toNNReal) _ :=
-      ⟨hmodel.v_gaussian.aemeasurable, by
-        rw [hmodel.v_gaussian.map_eq_gaussianReal, hmodel.mean_v, hmodel.var_v]⟩
-    have h1 := gaussianReal_sub_const hv0 p₀
-    rw [sub_self] at h1
-    have h2 := gaussianReal_const_mul h1 σ_v⁻¹
-    rw [mul_zero, hnnv] at h2
-    exact h2
-  have hV : HasLaw (fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω) (gaussianReal 0 1)
-      ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)) := by
-    have hu0 : HasLaw (fun ω : ℝ × ℝ ↦ Prod.snd ω)
-        (gaussianReal 0 (σ_u ^ 2).toNNReal) _ :=
-      ⟨hmodel.u_gaussian.aemeasurable, by
-        rw [hmodel.u_gaussian.map_eq_gaussianReal, hmodel.mean_u, hmodel.var_u]⟩
-    have h2 := gaussianReal_const_mul hu0 σ_u⁻¹
-    rw [mul_zero, hnnu] at h2
-    exact h2
-  have hUVindep : (fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀)) ⟂ᵢ[(
-      (gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))]
-      (fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω) := by
-    rw [indepFun_iff_measure_inter_preimage_eq_mul]
-    intro s t hs ht
-    have hgm : Measurable (fun x : ℝ ↦ σ_v⁻¹ * (x - p₀)) := by
-      fun_prop
-    have hgn : Measurable (fun x : ℝ ↦ σ_u⁻¹ * x) := by
-      fun_prop
-    have hT : MeasurableSet ((fun x : ℝ ↦ σ_v⁻¹ * (x - p₀)) ⁻¹' s) :=
-      MeasurableSet.preimage hs hgm
-    have hS : MeasurableSet ((fun x : ℝ ↦ σ_u⁻¹ * x) ⁻¹' t) :=
-      MeasurableSet.preimage ht hgn
-    have h1 : (fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀)) ⁻¹' s
-        ∩ (fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω) ⁻¹' t
-        = ((fun x : ℝ ↦ σ_v⁻¹ * (x - p₀)) ⁻¹' s) ×ˢ ((fun x : ℝ ↦ σ_u⁻¹ * x) ⁻¹' t) := by
-      ext ω
-      simp [Set.mem_prod]
-    rw [h1, Measure.prod_prod _ _,
-      show ((fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀)) ⁻¹' s)
-        = Prod.fst ⁻¹' ((fun x : ℝ ↦ σ_v⁻¹ * (x - p₀)) ⁻¹' s) from rfl,
-      show ((fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω) ⁻¹' t)
-        = Prod.snd ⁻¹' ((fun x : ℝ ↦ σ_u⁻¹ * x) ⁻¹' t) from rfl,
-      ← Measure.map_apply measurable_fst hT, Measure.map_fst_prod, measure_univ, one_smul,
-      ← Measure.map_apply measurable_snd hS, Measure.map_snd_prod, measure_univ, one_smul]
-  have hUV : HasGaussianLaw (fun ω : ℝ × ℝ ↦ (σ_v⁻¹ * (Prod.fst ω - p₀),
-      σ_u⁻¹ * Prod.snd ω)) ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
-      (gaussianReal 0 (σ_u ^ 2).toNNReal)) :=
-    hUVindep.hasGaussianLaw hU.hasGaussianLaw hV.hasGaussianLaw
-  have hintU : AEStronglyMeasurable (fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀))
-      ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)) :=
-    hU.hasGaussianLaw.integrable.aestronglyMeasurable
-  have hintV : AEStronglyMeasurable (fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω)
-      ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)) :=
-    hV.hasGaussianLaw.integrable.aestronglyMeasurable
-  have hcov : cov[(fun ω : ℝ × ℝ ↦ σ_v⁻¹ * (Prod.fst ω - p₀)),
-      fun ω : ℝ × ℝ ↦ σ_u⁻¹ * Prod.snd ω;
-      (gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal)] = 0 := by
-    rw [covariance_eq_sub hU.hasGaussianLaw.memLp_two hV.hasGaussianLaw.memLp_two]
-    simp only [Pi.mul_apply]
-    rw [hUVindep.integral_fun_mul_eq_mul_integral hintU hintV]
-    ring
-  have hlaw := hasLaw_linear_gaussianPair hUV hU hV hcov (β * σ_v) σ_u
-  have hnn : (gaussianReal 0
-      (((β * σ_v) ^ 2 + 2 * (β * σ_v) * σ_u * 0 + σ_u ^ 2).toNNReal))
-      = gaussianReal 0 (β ^ 2 * σ_v ^ 2 + σ_u ^ 2).toNNReal := by
-    congr 1
-    rw [mul_zero, add_zero, mul_pow]
-  rw [hnn] at hlaw
-  refine HasLaw.congr hlaw ?_
-  refine Filter.Eventually.of_forall fun ω => ?_
-  field_simp [kyleFlow, hσv.ne', hσu.ne']
-  rfl
 
 /-- The flow filtration: `⊥` before the order flow is observed, `σ(flow)` after. -/
 noncomputable def kyleFiltration (f : Ω → ℝ) (hf : Measurable f) : Filtration ℕ mΩ where

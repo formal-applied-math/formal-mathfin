@@ -31,26 +31,40 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
 `MathFin/Markets/Microstructure/Kyle.lean`.
 
-Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2),
-independent Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and
-linear pricing p = p0 + lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v
-and lam = sigma_v/(2*sigma_u) (necessity, kyleEquilibriumCoefficients; there the best response is stated for the reduced quadratic payoff (v - p0)*x - lam*x^2, and the same conclusion from the expected-profit integral is kyleEquilibriumCoefficients_of_profit, through the public lemma kyleProfit_integral; the pair itself satisfying both conditions in the reduced form is existsKyleEquilibrium, proved in the module). In the expected-profit form of the frontier statement (V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; the form of MathFinFrontier.kyle_equilibrium_unique) the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium (kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U] = 0 (kyleProfit_integral), and efficiency is kyleMarketEfficiency (the model bundle is built from the laws by a private helper); the order flow phi(V) + U is kyleFlow (sigma/tau) V U m. The market-maker half (kyleMarketEfficiency) is the bivariate
-Gaussian projection of v on the order flow, via
-BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleProfit_integral)
-reduces the expected profit against the linear rule to the quadratic (v - p0)*x - lam*x^2 because E[u] = 0; the best response at every signal forces lam > 0 and beta = 1/(2*lam)
-(kyleMaxCoefficients); the fixed point gives the coefficients
-(kyleEquilibriumCoefficients) and the pair itself satisfies both conditions
-(existsKyleEquilibrium). The order flow of the witnessed model is Gaussian with variance
-beta^2*sigma_v^2 + sigma_u^2 (kyleFlow_hasLaw_prod, via hasLaw_linear_gaussianPair; a supplementary fact, not used by the equilibrium results), and the
-model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
+Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2), independent
+Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and linear pricing p = p0 +
+lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v and lam = sigma_v/(2*sigma_u).
+Necessity is kyleEquilibriumCoefficients, which states the best response for the reduced quadratic
+payoff (v - p0)*x - lam*x^2; the same conclusion from the expected-profit integral is
+kyleEquilibriumCoefficients_of_profit, through the public lemma kyleProfit_integral. The pair itself
+satisfying both conditions in the reduced form is existsKyleEquilibrium. In the expected-profit form
+(V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; tau = sigma_v, sigma = sigma_u)
+the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium
+(kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U]
+= 0 (kyleProfit_integral), and efficiency is kyleMarketEfficiency; the order flow phi(V) + U is
+kyleFlow (sigma/tau) V U m. The model bundle behind kyleEquilibrium_exists is built from the laws by
+a private helper. The market-maker half (kyleMarketEfficiency) is the bivariate Gaussian projection
+of v on the order flow, via BivariateGaussianHyp.conditional_expectation_formula; the informed half
+(kyleProfit_integral) reduces the expected profit against the linear rule to the quadratic (v -
+p0)*x - lam*x^2 because E[u] = 0; the best response at every signal forces lam > 0 and beta =
+1/(2*lam) (kyleMaxCoefficients); the fixed point gives the coefficients
+(kyleEquilibriumCoefficients), and the model bundle is witnessed by independent Gaussian coordinates
+(kyleModel_prod). kyleMarket_isPricingMeasure has a generic pricing-measure conjunct (any integrable
+value and filtration); its Kyle content is kyleMarketEfficiency.
 
-Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope (kyleEquilibrium_exists), necessity of the coefficients (kyleEquilibriumCoefficients, reduced quadratic best response); the other results above, including kyleProfit_integral,
-kyleEquilibriumCoefficients_of_profit, kyleMaxCoefficients, measurable_kyleFlow and kyleFlow_hasLaw_prod, are axiom-pinned in MathFin/AxiomAudit.lean.
-kyleMarket_isPricingMeasure has a generic pricing-measure conjunct (any integrable value and filtration); its Kyle content is kyleMarketEfficiency.
+Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope
+(kyleEquilibrium_exists), and necessity of the coefficients from the expected-profit integral
+(kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
+kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
+kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
+every theorem of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+MathFin/AxiomAuditGen.lean.
 
-Not proved: uniqueness among all demands (upstream open problem #537, frontier node
-thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the
-best response against pricing rules that are not linear.
+Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
+thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the best response
+against pricing rules that are not linear; necessity for rules not anchored at p0 (that the
+intercepts of an affine pair are forced is not proved); other consequences of Kyle's Theorem 1, such
+as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
 
 Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
 
