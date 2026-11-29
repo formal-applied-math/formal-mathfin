@@ -547,7 +547,7 @@ lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
   simp [measureReal_def, pairPMF_apply, ENNReal.toReal_ofReal (h b), Finset.sum_ite_eq']
 
 /-- Finitely many almost-sure equalities add up to one between the sums. -/
-lemma eventualSum_congr {ι : Type*} [Countable ι] {s : Finset ι} {Ω : Type*}
+lemma eventualSum_congr {ι : Type*} {s : Finset ι} {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {f g : ι → Ω → ℝ} (h : ∀ i ∈ s, f i =ᵐ[μ] g i) :
     (∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, g i := by
   classical
