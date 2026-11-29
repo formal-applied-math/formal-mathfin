@@ -68,14 +68,9 @@ open MathFin.Contracts
 
 namespace MathFin
 
-/-- A constant function is integrable under a probability measure on `ℝ`. -/
-private theorem integrable_const_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] (c : ℝ) :
-    Integrable (fun _ : ℝ ↦ c) μ :=
-  integrableOn_univ.mp (integrableOn_const (μ := μ) (s := Set.univ) (C := c))
-
 /-- **The tail bound behind the strip bound**: an antitone nonnegative function's mass divided by
 `K²` beyond `A` is at most `f A / A`, the integral of `1/K²`. -/
-private theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
+theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
     (hant : AntitoneOn f (Set.Ioi 0))
     (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
     ∫ K in Set.Ioi A, f K / K ^ 2 ≤ f A / A := by
@@ -395,7 +390,7 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     hdiv
 
 /-- `θ · (c − log a)` tends to infinity along `a → 0⁺` for `θ > 0`. -/
-private theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
+theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun a : ℝ ↦ θ * (c - Real.log a)) (𝓝[>] 0) Filter.atTop := by
   refine tendsto_atTop.2 fun R ↦ ?_
   set B := Real.exp (c - R / θ) with hB
