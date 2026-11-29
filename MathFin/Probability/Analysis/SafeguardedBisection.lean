@@ -45,8 +45,9 @@ proposal's own local rate is not part of these statements.
 
 * [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
 * [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes],
-  §9.4 (`rtsafe`): the safeguard idea follows `rtsafe`; the implemented scheme differs (its Newton step is always taken from the
-  bracket midpoint), so the local quadratic rate is not available for it
+  §9.4 (`rtsafe`): the safeguard idea follows `rtsafe`; the implemented scheme differs (its
+  Newton step is always taken from the bracket midpoint), so the local quadratic rate is not
+  available for it
 
 ## Tags
 
