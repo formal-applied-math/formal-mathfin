@@ -9,6 +9,7 @@ public import MathFin.Pricing.Numeraire
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 /-!
 # The change-of-numeraire drift rule, one Wiener direction
@@ -51,7 +52,7 @@ forward measure, covariance rate, MSC 91G20, MSC 60H05, JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto
+open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto ItoIntegralCLM
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -59,7 +60,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 theorem numeraireMeasure_wienerExp_eq_withDensity
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
-    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)))
+    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (A₀ : ℝ) (hA₀ : A₀ ≠ 0) (B₀ : ℝ)
     (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀) :
@@ -70,7 +71,7 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
             - ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2))) := by
   have hks : c_B • g_B - c_A • g_A = c_B • g_B + (-c_A) • g_A := by
     rw [sub_eq_add_neg, neg_smul]
-  set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)) := c_B • g_B - c_A • g_A with hhLp
+  set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
   -- the a.e. linearity of the Wiener integral across the kernel combination
   have hlin : ∀ᵐ ω ∂μ, c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω
       = wienerIntegralLp W hW T hLp ω := by
@@ -140,5 +141,253 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
           / (B₀ * Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)))) := rfl
   rw [hmeas]
   exact withDensity_congr_ae hdens
+
+
+/-- `timeMeasure` and Lebesgue measure agree under the coercion `ℝ≥0 → ℝ`: the time integral of
+`(h (s : ℝ))²` over `(0, T]` is the `L²` norm-square of the kernel `h`. -/
+private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
+    (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    ∫ s in Set.Ioc (0 : ℝ≥0) T, (h (s : ℝ)) ^ 2 ∂ItoIntegralL2.timeMeasure
+      = ‖MemLp.toLp h hmem‖ ^ 2 := by
+  rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval,
+    intervalIntegral.integral_of_le (show (0 : ℝ) ≤ (T : ℝ) from by exact_mod_cast T.2),
+    lp_two_norm_sq]
+  have hcongr : ∀ᵐ x ∂(volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))),
+      (h (Real.toNNReal x)) ^ 2 = (⇑(MemLp.toLp h hmem) x) ^ 2 := by
+    filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioc,
+      hmem.coeFn_toLp] with x hx0 hx
+    rw [hx, Real.coe_toNNReal', max_eq_left hx0.1.le]
+  exact integral_congr_ae hcongr
+
+/-- A predicate that holds off a `volume.restrict`-null set of kernels holds at the time
+coordinate of `trimMeasure`-almost every point: the disagreement set pulled back through
+`coe ∘ fst` is predictable-measurable and product-null. -/
+private lemma ae_slice_of_null {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t)) {Q : ℝ → Prop}
+    (hDm : MeasurableSet {x : ℝ | ¬ Q x})
+    (hD0 : volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)) {x : ℝ | ¬ Q x} = 0) :
+    ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas), Q (p.1 : ℝ) := by
+  have hpre : timeMeasureHorizon T (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) = 0 := by
+    rw [(measurePreserving_coe_timeMeasureHorizon T).measure_preimage hDm.nullMeasurableSet]
+    exact hD0
+  set S : Set (ℝ≥0 × Ω) :=
+    (((↑) : ℝ≥0 → ℝ) ∘ (Prod.fst : ℝ≥0 × Ω → ℝ≥0)) ⁻¹' {x : ℝ | ¬ Q x} with hSdef
+  have hSm : MeasurableSet[(ItoIntegralL2.natFiltration hWmeas).predictable] S :=
+    hDm.preimage ((measurable_coe_nnreal_real).comp
+      (measurable_fst_predictable (ItoIntegralL2.natFiltration hWmeas)))
+  have hSmProd : MeasurableSet S :=
+    hDm.preimage ((measurable_coe_nnreal_real).comp measurable_fst)
+  have hA0 : trimMeasure (μ := μ) T hWmeas S = 0 := by
+    rw [trimMeasure, trim_measurableSet_eq
+      (ItoIntegralL2.natFiltration hWmeas).predictable_le_prod hSm,
+      Measure.prod_apply hSmProd]
+    have hslicemeas : ∀ x : ℝ≥0, μ ((Prod.mk x) ⁻¹' S)
+        = (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}).indicator (fun _ => (1 : ℝ≥0∞)) x := by
+      intro x
+      by_cases h : x ∈ ((↑) : ℝ≥0 → ℝ) ⁻¹' {y : ℝ | ¬ Q y}
+      · have hfull : (Prod.mk x) ⁻¹' S = (Set.univ : Set Ω) := by
+          ext ω
+          simpa [hSdef, Set.mem_preimage, Function.comp_apply] using h
+        rw [hfull, measure_univ]
+        exact (Set.indicator_of_mem (f := fun _ : ℝ≥0 => (1 : ℝ≥0∞)) h).symm
+      · have hempty : (Prod.mk x) ⁻¹' S = (∅ : Set Ω) := by
+          ext ω
+          simpa [hSdef, Set.mem_preimage, Function.comp_apply] using h
+        rw [hempty, measure_empty]
+        exact (Set.indicator_of_notMem (f := fun _ : ℝ≥0 => (1 : ℝ≥0∞)) h).symm
+    have hinner : MeasurableSet (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) :=
+      hDm.preimage measurable_coe_nnreal_real
+    simp_rw [hslicemeas]
+    rw [lintegral_indicator hinner, lintegral_one, Measure.restrict_apply_univ, hpre]
+  refine (ae_iff).mpr ?_
+  have hseq : {p : ℝ≥0 × Ω | ¬ Q (p.1 : ℝ)} = S := by
+    ext p
+    simp only [hSdef, Set.mem_preimage, Function.comp_apply]
+    rfl
+  rw [hseq]
+  exact hA0
+
+/-- The `Lp` realization of the deterministic bounded continuous process `(s, ω) ↦ -h (s : ℝ)` is
+the embedded kernel `-h`: the Itô side of the Girsanov density reads the Wiener kernel. -/
+private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t))
+    {h : ℝ → ℝ} (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)
+    (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
+        (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+        (fun t _ ↦ by simpa using hbdd (t : ℝ))
+      = detEmbed (μ := μ) T hWmeas (-(MemLp.toLp h hmem)) := by
+  refine Lp.ext ?_
+  set D' : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
+    -(MemLp.toLp h hmem) with hD'def
+  have hp : ⇑(processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
+        (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+        (fun t _ ↦ by simpa using hbdd (t : ℝ)))
+      =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ -h (p.1 : ℝ)) :=
+    processToLp_coeFn T hWmeas (fun t ↦ stronglyMeasurable_const)
+      (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg) (fun t _ ↦ by simpa using hbdd (t : ℝ))
+  -- the embedded kernel's coeFn reads back the kernel: `⇑(detEmbed D') p = ⇑D' (p.1 : ℝ)`
+  -- up to the trimMeasure-null disagreement of the composed representative
+  have hdet : ⇑(detEmbed (μ := μ) T hWmeas D')
+      =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ ⇑D' (p.1 : ℝ)) := by
+    have h1 : ⇑(detEmbed (μ := μ) T hWmeas D')
+        =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦
+          ⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+            (measurePreserving_coe_timeMeasureHorizon T) D') (p.1 : ℝ≥0)) :=
+      Lp.coeFn_compMeasurePreserving _ (measurePreserving_fst_trimMeasure (μ := μ) T hWmeas)
+    -- the composed representative reads `⇑D'` off the kernel a.e. on the time axis
+    have hBm : MeasurableSet {s : ℝ≥0 |
+        ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+              (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
+            = ⇑D' ((s : ℝ≥0) : ℝ))} :=
+      measurableSet_eq_fun
+        (Lp.stronglyMeasurable (Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+          (measurePreserving_coe_timeMeasureHorizon T) D')).measurable
+        ((Lp.stronglyMeasurable D').measurable.comp
+          measurable_coe_nnreal_real) |>.compl
+    have hB0 : timeMeasureHorizon T {s : ℝ≥0 |
+        ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+              (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
+            = ⇑D' ((s : ℝ≥0) : ℝ))} = 0 :=
+      (ae_iff).mp (Lp.coeFn_compMeasurePreserving D'
+        (measurePreserving_coe_timeMeasureHorizon T))
+    have hDpm : MeasurableSet {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
+            = ⇑D' ((Real.toNNReal x : ℝ)))} := hBm.preimage (Measurable.real_toNNReal measurable_id)
+    have hd0 : volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))
+        {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
+            = ⇑D' ((Real.toNNReal x : ℝ)))} = 0 := by
+      have hsub : {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
+            = ⇑D' ((Real.toNNReal x : ℝ)))} ∩ Set.Ioc (0 : ℝ) (T : ℝ)
+          ⊆ ((Real.toNNReal) ⁻¹' {s : ℝ≥0 |
+              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
+                  = ⇑D' ((s : ℝ≥0) : ℝ))}) := by
+        intro x hx
+        obtain ⟨hx1, hx2⟩ := hx
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage] at hx1 ⊢
+        have hx0 : (0 : ℝ) ≤ x := hx2.1.le
+        rw [Real.toNNReal_of_nonneg hx0] at hx1 ⊢
+        exact hx1
+      rw [Measure.restrict_apply hDpm]
+      refine measure_mono_null (fun x hx => Set.mem_inter (hsub hx) hx.2) ?_
+      have h2 : volume ((Real.toNNReal ⁻¹' {s : ℝ≥0 |
+              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
+                  = ⇑D' ((s : ℝ≥0) : ℝ))}) ∩ Set.Ioc (0 : ℝ) (T : ℝ)) = 0 := by
+        have htp : MeasurableSet (Real.toNNReal ⁻¹' {s : ℝ≥0 |
+              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
+                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
+                  = ⇑D' ((s : ℝ≥0) : ℝ))}) := by
+          exact hBm.preimage (Measurable.real_toNNReal measurable_id)
+        rw [← Measure.restrict_apply htp,
+          ← (measurePreserving_coe_timeMeasureHorizon T).measure_preimage
+            htp.nullMeasurableSet]
+        simpa [Real.toNNReal_coe] using hB0
+      exact h2
+    have h4 := ae_slice_of_null (μ := μ) hWmeas hDpm hd0
+    filter_upwards [h1, h4] with p h1' h4'
+    rw [h1']
+    rw [Real.toNNReal_coe] at h4'
+    exact h4'
+  -- the kernel and its negation read off the coeFn a.e., transported to the time coordinate
+  have hs : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
+      ⇑(MemLp.toLp h hmem) (p.1 : ℝ) = h (p.1 : ℝ) := by
+    refine ae_slice_of_null hWmeas
+      (measurableSet_eq_fun (Lp.stronglyMeasurable (MemLp.toLp h hmem)).measurable
+        hcont.measurable |>.compl) ?_
+    exact (ae_iff).mp hmem.coeFn_toLp
+  have hsneg : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
+      ⇑D' (p.1 : ℝ) = -h (p.1 : ℝ) := by
+    refine ae_slice_of_null hWmeas
+      (measurableSet_eq_fun (Lp.stronglyMeasurable D').measurable
+        hcont.measurable.neg |>.compl) ?_
+    have hneg : ⇑(MemLp.toLp (fun x : ℝ ↦ -h x) hmem.neg)
+        =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] (fun x : ℝ ↦ -h x) := hmem.neg.coeFn_toLp
+    rw [hD'def, ← MemLp.toLp_neg]
+    exact (ae_iff).mp hneg
+  filter_upwards [hp, hdet, hsneg] with p h1 h2 h3
+  rw [h1, h2, h3]
+
+/-- **The change-of-numeraire drift rule: the compensated driver is Brownian.** Under the
+numeraire measure of two Wiener-represented numeraires (the log-ratio kernel
+`h = c_B g_B - c_A g_A` under the numeraire normalization), the compensated driver
+`B_u - ∫_0^u h` (the library's `BthetaCont W θ` at the deterministic `θ = -h`, i.e.
+`W_u + ∫_0^u θ`) is Brownian on `[0, T]`: zero start, `N(0, t - s)` increments, independent
+increments. This is the Girsanov step of Bagaria ch. 6, Theorem 6.8: `W^B = W^A - ∫ν` is a
+Brownian motion under `Q^B`, with `ν = h` the Wiener coefficient of `ln (B/A)`. The Girsanov
+horizon is `[0, T]`; the density lives at `T`, and past `T` the statement is not made. -/
+theorem numeraireMeasure_wiener_isBrownianOn
+    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0)
+    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
+    (A₀ : ℝ) (hA₀ : A₀ ≠ 0) (B₀ : ℝ)
+    (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
+    (h : ℝ → ℝ) (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)
+    (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
+    (hkernel : c_B • g_B - c_A • g_A = MemLp.toLp h hmem) :
+    IsBrownianOn
+      (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
+        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀) T
+      (BthetaCont W (fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ))) := by
+  rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀ B₀ hnorm,
+    hkernel]
+  set θ : ℝ≥0 → Ω → ℝ := fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ) with hθdef
+  have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) hW hWmeas
+    (fun t ↦ stronglyMeasurable_const)
+    (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+    (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
+  -- the Girsanov density is a.e. the Wiener-form Doléans exponential of the kernel
+  have hP := processToLp_eq_detEmbed_neg (μ := μ) hWmeas hcont hbdd hmem
+  have hbridge := wienerIntegralLp_eq_itoIntegralCLM hW T hWmeas
+  have hsmul := wienerIntegralLp_smul_ae hW T (-1) (MemLp.toLp h hmem)
+  have hint : ∀ ω : Ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (θ s ω) ^ 2
+        ∂ItoIntegralL2.timeMeasure
+      = ‖MemLp.toLp h hmem‖ ^ 2 := by
+    intro ω
+    have hEq : ∀ s : ℝ≥0, (θ s ω) ^ 2 = (h (s : ℝ)) ^ 2 := by
+      intro s
+      simp only [hθdef]
+      ring
+    rw [integral_congr_ae (ae_of_all _ hEq)]
+    exact integral_timeMeasure_sq_eq_norm hmem
+  have hito : (itoIntCont hW hWmeas (θ := θ) (fun t ↦ stronglyMeasurable_const)
+        (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+        (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T)
+      =ᵐ[μ] (fun ω ↦ -wienerIntegralLp W hW T (MemLp.toLp h hmem) ω) := by
+    have h1 : ⇑(itoIntegralCLM hW T hWmeas (processToLp (μ := μ) (σ := θ) T hWmeas
+          (fun t ↦ stronglyMeasurable_const) (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+          (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ))))
+        = ⇑((itoIntegralCLM hW T hWmeas).comp
+            (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
+          (-(MemLp.toLp h hmem)) := by
+      rw [hP]
+      rfl
+    have h2f : wienerIntegralLp W hW T (-(MemLp.toLp h hmem))
+        = ⇑((itoIntegralCLM hW T hWmeas).comp
+            (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
+          (-(MemLp.toLp h hmem)) :=
+      DFunLike.congr_fun hbridge (-(MemLp.toLp h hmem))
+    filter_upwards [hsmul] with ω h2'
+    have h2ω : wienerIntegralLp W hW T (-(MemLp.toLp h hmem)) ω
+        = ⇑((itoIntegralCLM hW T hWmeas).comp
+            (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
+          (-(MemLp.toLp h hmem)) ω := by
+      rw [h2f]
+    simp only [itoIntCont]
+    rw [congrFun h1 ω, ← h2ω, ← neg_one_smul ℝ (MemLp.toLp h hmem), h2', neg_one_mul]
+  have hZ : (fun ω ↦ ENNReal.ofReal (contDoleansExp
+        (itoIntCont hW hWmeas (θ := θ) (fun t ↦ stronglyMeasurable_const)
+          (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+          (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T) θ T ω))
+      =ᵐ[μ] (fun ω ↦ ENNReal.ofReal (Real.exp
+        (wienerIntegralLp W hW T (MemLp.toLp h hmem) ω - ‖MemLp.toLp h hmem‖ ^ 2 / 2))) := by
+    filter_upwards [hito] with ω hω
+    simp only [contDoleansExp]
+    rw [hω, neg_neg, hint ω]
+    congr 2
+    ring
+  rw [withDensity_congr_ae hZ] at hBrown
+  exact hBrown
 
 end MathFin
