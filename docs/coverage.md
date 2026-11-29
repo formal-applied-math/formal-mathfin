@@ -26,6 +26,31 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### Two-asset binomial tree with correlated moves (2026-11-29)
+
+Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
+`MathFin/Models/Binomial/CorrelatedTree.lean`. The equity scan's row B16 (3-D correlated
+trees, Hull OFOD 11th ed. section 27.7) is closed at `full`: the correlated Bernoulli pair
+`pairMass q1 q2 rho` has Bernoulli marginals for any parameters
+(`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`) and is the unique table
+with its marginals and joint up mass (`pairMass_unique`); its move indicators' covariance is
+`pairCov` (`pairMass_covariance`), so `rho` is the correlation coefficient for marginals
+strictly inside `[0, 1]`; a pair exists exactly when `pairCov` lies between the comonotone and
+countermonotone bounds (`pairMass_nonneg_iff`, the two-point-grid instance of the
+Frechet-Hoeffding sharp bounds, Tankov arXiv:1004.4153 eq. (2)). On the step-pair paths
+`pairFlipMeasure`, each asset's own moves are the one-asset coin-flip law
+(`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each deflated spot is a
+pair-filtration martingale (`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`),
+the joint law with CRR marginals prices the two-asset market
+(`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
+discounted sum over the `2^N` step-pair patterns (`integral_comp_pairFlips`,
+`price_twoAssetMarket_pay`), the one-step case being the discounted four-cell table
+(`twoAssetPrice_oneStep`). Not proved: the five-node Boyle lattice, correlation that varies
+across steps, monitoring off the grid, and the correlation-spread comparison between pricing
+measures (the market is incomplete; the pricing measure is a one-parameter family indexed by
+the feasible correlation).
+
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to

@@ -211,6 +211,32 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.bermudanCallPrice_eq_binomialPrice
 
+/-! ## Two-asset binomial tree with correlated moves -/
+
+/-- info: 'MathFin.pairMass_nonneg_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.pairMass_nonneg_iff
+
+/-- info: 'MathFin.pairMass_covariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.pairMass_covariance
+
+/-- info: 'MathFin.pairFlipMeasure_map_fst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.pairFlipMeasure_map_fst
+
+/-- info: 'MathFin.isPricingMeasure_pairFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.isPricingMeasure_pairFlipMeasure
+
+/-- info: 'MathFin.twoAssetPrice_oneStep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.twoAssetPrice_oneStep
+
+/-- info: 'MathFin.price_twoAssetMarket_pay' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.price_twoAssetMarket_pay
+
 /-! ## Variance swap (QV limit) -/
 
 /-- info: 'MathFin.tendsto_expected_bsLogPrice_equipartition_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/

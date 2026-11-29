@@ -547,7 +547,7 @@ lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
   simp [measureReal_def, pairPMF_apply, ENNReal.toReal_ofReal (h b), Finset.sum_ite_eq']
 
 /-- Finitely many almost-sure equalities add up to one between the sums. -/
-private lemma eventualSum_congr {ι : Type*} [Countable ι] {s : Finset ι} {Ω : Type*}
+lemma eventualSum_congr {ι : Type*} [Countable ι] {s : Finset ι} {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {f g : ι → Ω → ℝ} (h : ∀ i ∈ s, f i =ᵐ[μ] g i) :
     (∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, g i := by
   classical
@@ -885,7 +885,8 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
     (hposQ : ∀ b, 0 < pairMass q1 q2 rho b)
     (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b)
     (T : ℝ≥0) :
-    (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).IsPricingMeasure T
+    (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b)))
+        S₀ u d r h hh).IsPricingMeasure T
       (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))) := by
   have hM : ∀ i : Fin 2,
       Martingale
