@@ -4766,9 +4766,9 @@
     "mf-quanto-option": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-11-29",
-      "elapsed_s": 4.4,
-      "input_hash": "1b5451644984b215756b994ccc41a25e4f6bc78eb7ce8b5781752c8c7af093b2",
-      "verified_at_commit": "c64744c"
+      "elapsed_s": 4.5,
+      "input_hash": "7248377005c25013786ff81776665619cb7857ea6267eb6774ecdad9587fa71b",
+      "verified_at_commit": "1044271"
     },
     "mf-quotes-market-realisation": {
       "benchmark_file": "no_arbitrage.json",
