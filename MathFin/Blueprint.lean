@@ -983,9 +983,10 @@ attribute [blueprint "thm:implied-vol-existence"
   $V(K, r, \sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function
   `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the
   reference-volatility hypothesis of the earlier existence result is the
-  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`); and at an
-  interior threshold of the price against $C$ the bisection estimates converge to that
-  threshold, which prices the option (`bsV_bisect_threshold_root`). -/)]
+  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
+  result, a separate theorem not part of the tagged statement: at an interior threshold of
+  the price against $C$ the bisection estimates converge to that threshold, which prices the
+  option (`bsV_bisect_threshold_root`). -/)]
   MathFin.exists_impliedVol_of_lt
 
 attribute [blueprint "thm:bs-pde"

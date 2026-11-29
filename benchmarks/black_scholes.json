@@ -438,7 +438,7 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Burden and Faires, Numerical Analysis (the bisection method); Hull, Options, Futures, and Other Derivatives (implied volatility)",
+        "reference": "Burden and Faires, Numerical Analysis (the bisection method); Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11 (implied volatility)",
         "citations": [
           {
             "key": "BurdenFaires2011",
@@ -446,7 +446,7 @@
           },
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           }
         ],
         "difficulty": "intermediate",
