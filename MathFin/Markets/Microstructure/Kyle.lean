@@ -458,6 +458,92 @@ theorem existsKyleEquilibrium (h : KyleModel P v u p₀ σ_v σ_u) :
       ring
     rw [hcoef]
 
+/-- The model bundle from the laws of the value and the noise: `V ∼ N(m, τ²)` and `U ∼ N(0, σ²)`
+independent, as the integral-form statement of the equilibrium states them. -/
+theorem kyleModel_of_laws {μ : Measure Ω} [IsProbabilityMeasure μ] {m : ℝ} {τ σ : ℝ≥0}
+    (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
+    (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))
+    (hindep : IndepFun V U μ) : KyleModel μ V U m τ σ where
+  σ_v_pos := NNReal.coe_pos.mpr hτ
+  σ_u_pos := NNReal.coe_pos.mpr hσ
+  v_meas := hV
+  u_meas := hU
+  v_gaussian := HasLaw.hasGaussianLaw (μ := gaussianReal m (τ ^ 2)) ⟨hV.aemeasurable, hVlaw⟩
+  u_gaussian := HasLaw.hasGaussianLaw (μ := gaussianReal 0 (σ ^ 2)) ⟨hU.aemeasurable, hUlaw⟩
+  indep := hindep
+  mean_v := by
+    change ∫ ω, id (V ω) ∂μ = m
+    rw [← integral_map (φ := V) (f := id) hV.aemeasurable aestronglyMeasurable_id, hVlaw]
+    simp
+  var_v := by
+    change Var[id ∘ V; μ] = (τ : ℝ) ^ 2
+    rw [← variance_map (X := id) (Y := V) aemeasurable_id hV.aemeasurable, hVlaw]
+    simp [variance_id_gaussianReal]
+  mean_u := by
+    change ∫ ω, id (U ω) ∂μ = 0
+    rw [← integral_map (φ := U) (f := id) hU.aemeasurable aestronglyMeasurable_id, hUlaw]
+    simp
+  var_u := by
+    change Var[id ∘ U; μ] = (σ : ℝ) ^ 2
+    rw [← variance_map (X := id) (Y := U) aemeasurable_id hU.aemeasurable, hUlaw]
+    simp [variance_id_gaussianReal]
+
+/-- **Expected profit against a linear price.** Against the pricing rule `p y = m + k·y` and
+zero-mean noise `U`, the expected profit `E[(v − p(x + U))·x]` of the order `x` at the value `v`
+is the quadratic `(v − m)·x − k·x²`: the noise term has mean zero. -/
+theorem kyle_profit_integral {μ : Measure Ω} [IsProbabilityMeasure μ] {U : Ω → ℝ}
+    (hUint : Integrable U μ) (hU0 : ∫ ω, U ω ∂μ = 0) (m k v x : ℝ) :
+    ∫ ω, (v - (m + k * (x + U ω))) * x ∂μ = (v - m) * x - k * x ^ 2 := by
+  have h : (fun ω ↦ (v - (m + k * (x + U ω))) * x)
+      = fun ω ↦ ((v - m) * x - k * x ^ 2) - (k * x) * U ω := by
+    ext ω; ring
+  rw [h, integral_sub (integrable_const _) (hUint.const_mul _), integral_const_mul, hU0]
+  simp
+
+/-- **The Kyle linear equilibrium exists, in the integral form.** Let `V ∼ N(m, τ²)` and
+`U ∼ N(0, σ²)` be independent with `τ, σ > 0`. Kyle's strategy `φ(v) = (σ/τ)(v − m)` and pricing
+rule `p(y) = m + (τ/(2σ)) y` form an equilibrium in the sense of the one-period model:
+`φ v` maximises the expected profit `E[(v − p(x + U))·x]` over every order `x`, at every value `v`,
+and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely. This is the converse of the uniqueness
+statement `MathFinFrontier.kyle_equilibrium_unique`, which states the same two conditions. -/
+theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0}
+    (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
+    (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))
+    (hindep : IndepFun V U μ) :
+    ∃ φ p : ℝ → ℝ, Measurable φ ∧ Measurable p ∧ (∀ v, φ v = σ / τ * (v - m)) ∧
+      (∀ y, p y = m + τ / (2 * σ) * y) ∧
+      (∀ v x : ℝ,
+        ∫ ω, (v - p (x + U ω)) * x ∂μ ≤ ∫ ω, (v - p (φ v + U ω)) * φ v ∂μ) ∧
+      (fun ω ↦ p (φ (V ω) + U ω)) =ᵐ[μ]
+        μ[V | MeasurableSpace.comap (fun ω ↦ φ (V ω) + U ω) inferInstance] := by
+  have h := kyleModel_of_laws hτ hσ hV hU hVlaw hUlaw hindep
+  have hτ' : (0 : ℝ) < τ := NNReal.coe_pos.mpr hτ
+  have hσ' : (0 : ℝ) < σ := NNReal.coe_pos.mpr hσ
+  have hk : (0 : ℝ) < τ / (2 * σ) := by positivity
+  -- the product of the two slopes is `1/2`
+  have hkb : (τ / (2 * σ) : ℝ) * (σ / τ) = 1 / 2 := by field_simp
+  refine ⟨fun v ↦ σ / τ * (v - m), fun y ↦ m + τ / (2 * σ) * y, by fun_prop, by fun_prop,
+    fun _ ↦ rfl, fun _ ↦ rfl, ?_, ?_⟩
+  · intro v x
+    simp only
+    rw [kyle_profit_integral h.u_gaussian.integrable h.mean_u,
+      kyle_profit_integral h.u_gaussian.integrable h.mean_u]
+    have hsq := mul_nonneg hk.le (sq_nonneg (x - σ / τ * (v - m)))
+    have key : ∀ k β c y : ℝ, k * β = 1 / 2 →
+        (c * (β * c) - k * (β * c) ^ 2) - (c * y - k * y ^ 2) = k * (y - β * c) ^ 2 := by
+      intro k β c y hkβ
+      linear_combination (2 * c * y - 2 * c ^ 2 * β) * hkβ
+    have hk2 := key _ _ (v - m) x hkb
+    linarith
+  · have heff := kyleMarketEfficiency h (σ / τ)
+    change _ =ᵐ[μ] μ[V | MeasurableSpace.comap (kyleFlow (σ / τ) V U m) inferInstance]
+    refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω => ?_) heff.symm
+    have hcoef : (σ / τ : ℝ) * τ ^ 2 / ((σ / τ) ^ 2 * τ ^ 2 + σ ^ 2) = τ / (2 * σ) := by
+      field_simp
+      ring
+    simp only [kyleFlow_apply]
+    rw [hcoef]
+
 /-- The model hypotheses are satisfiable: independent Gaussian coordinates on a product space,
 for every admissible parameter value. -/
 theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 0 < σ_u) :

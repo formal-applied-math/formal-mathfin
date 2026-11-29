@@ -1902,6 +1902,18 @@ attribute [blueprint "thm:glosten-milgrom-pricing-measure"
   the quote process. -/)]
   MathFin.Execution.gmQuote_isPricingMeasure
 
+attribute [blueprint "thm:kyle-equilibrium"
+  (title := "Kyle single-period equilibrium")
+  (uses := ["thm:kyle-market-pricing-measure"])
+  (statement := /-- In the one-period Kyle model with Gaussian fundamental value $V \sim N(m, \tau^2)$
+  and independent Gaussian noise trading $U \sim N(0, \sigma^2)$, the strategy $\varphi(v) =
+  (\sigma/\tau)(v - m)$ and the pricing rule $p(y) = m + (\tau/(2\sigma))\,y$ form an
+  equilibrium: $\varphi(v)$ maximises the expected profit $\mathbb E[(v - p(x + U))\,x]$ over the
+  orders $x$ at every value $v$, and $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$
+  almost surely; the price impact is $\lambda = \tau/(2\sigma)$. That no other equilibrium
+  exists is the frontier node `thm:kyle-equilibrium-unique`. -/)]
+  MathFin.kyleEquilibrium_exists
+
 attribute [blueprint "thm:kyle-market-pricing-measure"
   (title := "The Kyle market is priced by its own measure")
   (statement := /-- In the one-period Kyle model with Gaussian fundamental value and noise trading, $P$ is a
@@ -1911,7 +1923,7 @@ attribute [blueprint "thm:kyle-market-pricing-measure"
   $\lambda = \beta\sigma_v^2/(\beta^2\sigma_v^2 + \sigma_u^2)$ is almost surely the conditional
   expectation of the value given the order flow, for every demand coefficient $\beta$. That
   the equilibrium coefficients $\beta = \sigma_u/\sigma_v$ and $\lambda = \sigma_v/(2\sigma_u)$
-  exist is the frontier node `thm:kyle-equilibrium`. -/)]
+  exist is `thm:kyle-equilibrium`. -/)]
   MathFin.kyleMarket_isPricingMeasure
 
 -- ===== risk/measures: Risk measures =====

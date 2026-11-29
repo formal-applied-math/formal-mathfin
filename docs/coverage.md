@@ -34,7 +34,7 @@ Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
 Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2),
 independent Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and
 linear pricing p = p0 + lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v
-and lam = sigma_v/(2*sigma_u) (necessity; the pair itself satisfying both conditions is existsKyleEquilibrium, proved in the module). The market-maker half (kyleMarketEfficiency) is the bivariate
+and lam = sigma_v/(2*sigma_u) (necessity; the pair itself satisfying both conditions is existsKyleEquilibrium, proved in the module). In the expected-profit form of the frontier statement (V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; the form of MathFinFrontier.kyle_equilibrium_unique) the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium (kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U] = 0 (kyle_profit_integral), and efficiency is kyleMarketEfficiency (the model bundle is built from the laws by kyleModel_of_laws). The market-maker half (kyleMarketEfficiency) is the bivariate
 Gaussian projection of v on the order flow, via
 BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleConditionalProfit)
 reduces the conditional expected profit to the quadratic (v - p0)*x - lam*x^2 under
@@ -45,16 +45,15 @@ independence; the best response at every signal forces lam > 0 and beta = 1/(2*l
 beta^2*sigma_v^2 + sigma_u^2 (kyleFlow_hasLaw_prod, via hasLaw_linear_gaussianPair), and the
 model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
 
-Corpus example pins: necessity of the coefficients (kyleEquilibriumCoefficients) and the flow law
+Corpus example pins: existence in the expected-profit form with efficiency for every slope (kyleEquilibrium_exists, kyleMarketEfficiency), necessity of the coefficients (kyleEquilibriumCoefficients) and the flow law
 (kyleFlow_hasLaw_prod); the other results above are proved and axiom-audited in the module only.
 
 Not proved: uniqueness among all demands (upstream open problem #537, frontier node
 thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the
 conditional-profit reduction for demands that are not measurable with respect to the signal.
 
-Frontier node thm:kyle-equilibrium stays open with the entry id in its core list; the module
-carries no blueprint tag (its proof stands on the Gaussian projection substrate, which has no
-node), so the node is advanced, not delivered.
+Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
