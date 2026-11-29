@@ -169,7 +169,40 @@ zero is `−1` plus that atom. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
-  sorry
+  have hslope : Tendsto (slope C 0) (𝓝[Set.Ioi 0] (0 : ℝ)) (𝓝 d₀) :=
+    (hasDerivWithinAt_iff_tendsto_slope' (s := Set.Ioi (0 : ℝ)) (x := (0 : ℝ))
+      (by simp)).mp hd₀
+  have hC0 : C 0 = 1 := by
+    have hto : Tendsto (fun k : ℝ ↦ C k) (𝓝[Set.Ioi 0] 0) (𝓝 (C 0)) := by
+      have hid : Tendsto (fun k : ℝ ↦ k) (𝓝[Set.Ioi 0] (0 : ℝ)) (𝓝 (0 : ℝ)) :=
+        ((continuous_id (X := ℝ)).continuousAt (x := (0 : ℝ))).tendsto.mono_left
+          nhdsWithin_le_nhds
+      have h1 : Tendsto (fun k : ℝ ↦ slope C 0 k * k) (𝓝[Set.Ioi 0] 0) (𝓝 (0 : ℝ)) := by
+        simpa using hslope.mul hid
+      have h2 : (fun k : ℝ ↦ C k) = fun k : ℝ ↦ slope C 0 k * k + C 0 := by
+        funext k
+        by_cases hk : k = 0
+        · subst hk
+          rw [slope_def_field]
+          simp
+        · rw [slope_def_field]
+          field_simp
+          ring
+      rw [h2]
+      simpa using h1.add (tendsto_const_nhds (f := 𝓝[Set.Ioi 0] (0 : ℝ)) (x := C 0))
+    exact tendsto_nhds_unique hto hC.tendsto_one
+  have hev : (fun k : ℝ ↦ (C k + k - 1) / k)
+      =ᶠ[𝓝[Set.Ioi 0] (0 : ℝ)] (fun k : ℝ ↦ slope C 0 k + 1) := by
+    filter_upwards [self_mem_nhdsWithin] with k hk
+    have hs : slope C 0 k = (C k - C 0) / k := by
+      rw [slope_def_field, sub_zero]
+    have hk0 : k ≠ 0 := (mem_Ioi.1 hk).ne'
+    rw [hs, hC0]
+    field_simp
+    ring
+  have hres := Tendsto.congr' hev.symm
+    (hslope.add (tendsto_const_nhds (f := 𝓝[Set.Ioi 0] (0 : ℝ)) (x := (1 : ℝ))))
+  rwa [add_comm] at hres
 
 /-- **The put companion's second-order small-strike limit** (White eq. (16)). For a normalised
 call price function `C`, differentiable on the positive strikes with derivative `D`, whose
