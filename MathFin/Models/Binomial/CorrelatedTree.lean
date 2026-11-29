@@ -783,7 +783,47 @@ theorem pairFlipMeasure_trim_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
   obtain ⟨h₁, h₂⟩ := map_pairFlips_equiv hposP hposQ n
   exact ⟨key h₁, key h₂⟩
 
+
+/-- **The joint law with the CRR marginals prices the two-asset market.** Under no-arbitrage
+for each asset, i.i.d. step-pairs drawn from the correlated Bernoulli pair whose marginals are
+the two risk-neutral up-probabilities and whose correlation is strictly feasible are a pricing
+measure of the two-asset market at every horizon, for a physical law of i.i.d. step-pairs with
+marginals any `0 < p1 < 1`, `0 < p2 < 1` and any strictly feasible correlation: the deflated
+spot of each asset is the discounted spot along the step count, a martingale of the pair
+filtration (`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`) and so of its
+time change, and the two laws are equivalent on the step-pairs made by the horizon
+(`pairFlipMeasure_trim_equiv`). -/
+theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
+    (S₀ u d : Fin 2 → ℝ) (r h : ℝ) (hh : 0 ≤ h)
+    (hna1 : BinomialNoArb (u 0) (d 0) r) (hna2 : BinomialNoArb (u 1) (d 1) r)
+    (hq1crr : crrUpProb (u 0) (d 0) r = (q1 : ℝ))
+    (hq2crr : crrUpProb (u 1) (d 1) r = (q2 : ℝ))
+    (hposQ : ∀ b, 0 < pairMass q1 q2 rho b)
+    (hp1 : 0 < p1) (hp2 : 0 < p2)
+    (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b)
+    (T : ℝ≥0) :
+    (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).IsPricingMeasure T
+      (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))) := by
+  have hM : ∀ i : Fin 2,
+      Martingale
+        (fun t ↦ (twoAssetMarket (pairFlipMeasure p1 p2 rhoP
+              (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).deflated i t)
+        (twoAssetMarket (pairFlipMeasure p1 p2 rhoP
+            (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).𝓕
+        (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))) := by
+    intro i
+    simp only [twoAssetMarket_deflated]
+    rcases i with ⟨i, hi⟩
+    interval_cases i
+    · exact (martingale_pair_discountedSpot1 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna1 hq1crr).comp
+        (Contracts.Binomial.monotone_floor_div hh)
+    · exact (martingale_pair_discountedSpot2 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna2 hq2crr).comp
+        (Contracts.Binomial.monotone_floor_div hh)
+  obtain ⟨hac, hac'⟩ := pairFlipMeasure_trim_equiv hposP hposQ ⌊(T : ℝ) / h⌋₊
+  exact ⟨inferInstance, hac, hac', fun i ↦ martingale_min_of_martingale (hM i) T⟩
+
 end MathFin
+
 
 
 
