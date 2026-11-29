@@ -3065,9 +3065,9 @@
     "mf-gamma-swap-replication": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-11-29",
-      "elapsed_s": 3.3,
-      "input_hash": "4f3627e5697811ad4b9667ab680b2e902c12bd75abbb4a2d4f90f5ceec1184a9",
-      "verified_at_commit": "54de331"
+      "elapsed_s": 3.7,
+      "input_hash": "14dcad05102160b872e08c382bcdb1079ce1794c2f7b4609e9142f5248230a03",
+      "verified_at_commit": "ed2e6ff"
     },
     "mf-garman-kohlhagen": {
       "benchmark_file": "black_scholes.json",
