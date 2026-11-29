@@ -52,9 +52,10 @@ the corpus.
   `MathFin/Probability/Gaussian/GaussianPartialMoments.lean` beside its zero-mean sibling)
   to `Φ(d₁)`
   plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the magic identity
-  `bs_identity`. The derivative-under-the-expectation headline `pathwiseDelta_deriv` states the
+  `bs_identity`. The pathwise-delta derivative `pathwiseDelta_deriv` states the
   discounted expected payoff as differentiable in the spot with the pathwise estimator's mean as
-  its derivative. The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
+  its derivative, as two closed forms agreeing through `hasDerivAt_bsV_S` (no interchange of
+  derivative and expectation). The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
   the Black–Scholes market's call price through the pricing theorem
   `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. The Euler part defines the
   one-step Euler–Maruyama terminal `eulerGbmStep S₀ r σ Δ z = S₀(1 + rΔ + σ√Δ·z)` and proves the

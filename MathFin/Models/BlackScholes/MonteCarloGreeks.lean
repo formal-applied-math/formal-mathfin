@@ -353,8 +353,10 @@ theorem pathwiseDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q]
 
 /-- **The pathwise delta as a derivative under the expectation.** The discounted expected
 payoff `S ↦ e^{−rT}·𝔼[(S_T − K)⁺]` is differentiable in the spot, and its derivative at `S`
-is the pathwise estimator's mean — the differentiated payoff does not need the kink at `K`
-handled separately. -/
+is the pathwise estimator's mean. This is two closed forms agreeing: the expected payoff
+equals `bsV` near `S`, whose spot-derivative is `Φ(d₁)` (`hasDerivAt_bsV_S`), and `Φ(d₁)` is
+the estimator's mean (`pathwiseDeltaPayoff_mean`); no interchange of derivative and
+expectation is proved. -/
 theorem pathwiseDelta_deriv {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) :
     HasDerivAt (fun S' : ℝ ↦ ∫ ω, Real.exp (-r * T) * max (bsTerminal S' r σ T (Z ω) - K) 0 ∂Q)
