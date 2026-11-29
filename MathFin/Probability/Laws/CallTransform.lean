@@ -28,8 +28,10 @@ a positive mean-one variable as a normalised call price function
 
 ## Main results
 
-* `integral_call_pos_iff`, `integral_put_pos_iff`: the call is worth something exactly when `X`
-  exceeds the strike with positive probability, and the put when `X` falls below it.
+* `integral_call_pos_iff`, `integral_max_zero_pos_iff`, `integral_put_pos_iff`: the call is
+  worth something exactly when `X` exceeds the strike with positive probability (at the strike
+  `0`: the positive part has a positive mean exactly when `X` can be positive), and the put when
+  `X` falls below it.
 * `tendsto_integral_call_atTop`: the call transform vanishes at large strikes.
 * `lipschitzWith_integral_call`, `continuous_integral_call`: under a finite measure it is
   Lipschitz in the strike, with the total mass as constant.
@@ -63,6 +65,13 @@ theorem integral_call_pos_iff (h : Integrable (fun ω ↦ max (X ω - K) 0) μ) 
     ext ω
     simp [Function.mem_support]
   rw [hs]
+
+/-- **The positive part has a positive mean exactly when `X` is positive with positive
+probability**: the call struck at `0` (`integral_call_pos_iff`). -/
+theorem integral_max_zero_pos_iff (h : Integrable (fun ω ↦ max (X ω) 0) μ) :
+    0 < ∫ ω, max (X ω) 0 ∂μ ↔ μ {ω | 0 < X ω} ≠ 0 := by
+  simpa only [sub_zero] using
+    integral_call_pos_iff (μ := μ) (X := X) (K := 0) (by simpa only [sub_zero] using h)
 
 /-- **The put is worth something exactly when `X` falls below the strike with positive
 probability.** -/

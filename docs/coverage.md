@@ -81,6 +81,22 @@ their own, and four inline derivations of the initial price of a traded asset go
 `Market.IsPricingMeasure.price_pay_obs_of_ae_eq`, two of them in its integral form
 `Market.IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq`.
 
+The round of 2026-11-29 closes what was left, item 7 and the six items that the round before
+recorded, in the same pull request and with no new entry or module. Gulisashvili's class is a
+structure, `Market.IsStockPriceModel` (`Pricing/Market.lean`), and the five statements that spelled
+its conditions out are stated through it. The criterion for the pricing measures of the revealed
+market up to a horizon no longer assumes a measure equivalent to the reference measure: it asks
+the null events of the reference measure among the events known at the horizon, which is all the
+definition of a pricing measure asks, and pricing at every horizon is shown to force equivalence
+on the whole σ-algebra. The tail index of atoms spread over intervals is computed for widths that
+decay at an exponential rate `c`, `min(p̂, 1 + c)`, which fills the gap between the two ranges of
+the round before; on the tripling scale the laws `TriplingScale.spreadLaw c` have tail index
+`min(3, 1 + c)`. A scale with sharp rises now carries a law with a density that separates the two
+indices, so the refuting law of the criterion has a density. `expAtomLaw` and `expSpreadLaw` are
+instances of one mixture, `expMixtureLaw`; `MathFin.rademacher` is Mathlib's `bernoulliMeasure`;
+and the existence theorem of the revealed market, now `Market.exists_isStockPriceModel_map_asset_eq`,
+is a term over lemmas for the start and the sign of the revealed asset.
+
 - **`mf-implied-vol-exists-unique`** (MathFin/Models/BlackScholes/ImpliedVolatility.lean,
   MathFin/Models/ModelFree/MarketImpliedVol.lean): every call price strictly inside the
   no-arbitrage bounds `((S − Ke^{−rT})⁺, S)` is the Black–Scholes price at exactly one `σ > 0`
@@ -117,8 +133,11 @@ their own, and four inline derivations of the initial price of a traded asset go
   nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
   the maturity in the setting of the conjecture) if and only if `w` satisfies Gulisashvili's
   condition (57) (`HasNoSharpRises`). `p̃_w ≤ p̂_w` always (his Lemma 4.1), sufficiency is his
-  Lemma 4.3 and needs neither the moments nor the support, and necessity puts atoms at the sharp
-  rises. The law may charge `0`: an
+  Lemma 4.3 and needs neither the moments nor the support, and for necessity a scale with sharp
+  rises carries a law with a density, all moments and unbounded support whose indices are `1` and
+  more than `1` (`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`: atoms at
+  sharp rises after which the scale gains at most `1` over a short stretch, each spread uniformly
+  over a short interval inside that stretch). In the first statement the law may charge `0`: an
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
@@ -126,13 +145,14 @@ their own, and four inline derivations of the initial price of a traded asset go
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
-  of Gulisashvili's class (the money-market numéraire at a rate `r ≥ 0`, a pricing measure up to
-  every horizon, an asset that starts almost surely at a constant `x₀ > 0` and is nonnegative at
-  every date, calls of every positive maturity worth something), at every maturity `T > 0` at
-  which the asset has all moments finite, if and only if `w` satisfies (57)
-  (`forall_piterbargFormula_iff_hasNoSharpRises`); for a scale that violates (57), some law with
-  all moments finite refutes it, at every real rate and every maturity `T > 0`, in a market with
-  those properties (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). Under (57) it holds
+  of Gulisashvili's class (a stock-price model, `Market.IsStockPriceModel`, at a rate `r ≥ 0`:
+  the money-market numéraire, a pricing measure up to every horizon, an asset that starts almost
+  surely at a constant `x₀ > 0` and is nonnegative at every date, calls of every positive
+  maturity worth something), at every maturity `T > 0` at which the asset has all moments
+  finite, if and only if `w` satisfies (57) (`forall_piterbargFormula_iff_hasNoSharpRises`); for
+  a scale that violates (57), some law with a density and all moments finite refutes it, at
+  every real rate and every maturity `T > 0`, in a stock-price model whose asset has that law at
+  `T` (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). Under (57) it holds
   with less: any real rate, a pricing measure up to `T`, an asset that is almost surely
   nonnegative at `T` and may vanish there with positive probability, and a positive price of the
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
@@ -144,49 +164,61 @@ their own, and four inline derivations of the initial price of a traded asset go
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
   `p̃_w = 1` and `p̂_w = 3`. In every market with the money-market numéraire whose asset at
   `T > 0` has that law under a pricing measure, every implied volatility at large strikes has
-  limsup `1/√(6T)` (`TriplingScale.limsup_impliedVol`, Gulisashvili's formula at the index 3;
-  `TriplingScale.limsup_impliedVol_spreadLaw` for the law with a density), not the `1/√(2T)` of
-  (55). The scale is a relative of the paper's closing example (63)–(65); the law on it is what
-  the paper does not have. The statement of record, `exists_not_piterbargFormula`, is for a law
-  with a density, the same masses spread over short intervals (next entry). Its proof exhibits
-  the law, the scale and, at every real rate and maturity `T > 0`, a market with the properties
-  of Gulisashvili's class whose asset has that law at `T` and in which an implied volatility
-  exists at large strikes; the statement asserts that they exist, and that the scale violates
-  (57).
+  limsup `1/√(6T)` (`TriplingScale.limsup_impliedVol`, Gulisashvili's formula at the index 3),
+  not the `1/√(2T)` of (55); for the laws with a density `TriplingScale.spreadLaw c`, `c ≥ 0`,
+  the limsup is `1/√(2T·min(3, 1 + c))` (`TriplingScale.limsup_impliedVol_spreadLaw`). The scale
+  is a relative of the paper's closing example (63)–(65); the law on it is what the paper does
+  not have. The statement of record, `exists_not_piterbargFormula`, is for a law with a density,
+  the same masses spread over short intervals (`spreadLaw 2`, next entry). Its proof exhibits
+  the law, the scale and, at every real rate and maturity `T > 0`, a stock-price model whose
+  asset starts at its initial price in every scenario and has that law at `T`, and in which an
+  implied volatility exists at large strikes; the statement asserts that they exist, and that
+  the scale violates (57).
 - **`mf-tripling-scale-spread-laws`** (MathFin/Probability/Laws/SpreadAtoms.lean,
   TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
   spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
   `(x_n, x_n + δ_n]`, which gives a law with a density
-  (`expSpreadLaw_absolutelyContinuous`). For positive widths the tail index of the spread law is
-  at most that of the atoms (`tailExpMomentIndex_expSpreadLaw_le`). For a scale nondecreasing on
-  `(0, ∞)` and positive atoms with `w(x_n) ≥ n + 1`: if the scale is nonnegative on `(0, ∞)`,
-  gains at most `1` over each interval and `δ_n ≤ exp(−c·w(x_n))`, the tail index is at least
-  the smaller of that of the atoms and `max(1 + c, 0)`
-  (`min_le_tailExpMomentIndex_expSpreadLaw`); if `δ_n ≥ d > 0`, it is at most `1`
-  (`tailExpMomentIndex_expSpreadLaw_le_one`), and it equals the exponential-moment index when
-  moreover the scale dominates the logarithm and gains a vanishing fraction of its height over
-  each interval (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). On the tripling scale, the masses spread
-  uniformly over the intervals `(n, n + exp(−2·w(n))]` have indices `1` and `3`
-  (`TriplingScale.spreadLaw`), all moments and unbounded support, and spread uniformly over the
-  half cells `(n, n + 1/2]` they have both indices `1` (`TriplingScale.halfCellLaw`).
+  (`expSpreadLaw_absolutelyContinuous`); both are instances of the mixture `expMixtureLaw`. For
+  positive widths the tail index of the spread law is at most that of the atoms
+  (`tailExpMomentIndex_expSpreadLaw_le`). For a scale nondecreasing on `(0, ∞)` and positive
+  atoms with `w(x_n) ≥ n + 1`: if the scale is nonnegative on `(0, ∞)` and gains a vanishing
+  fraction of its height over each interval, and for every `ε > 0` eventually
+  `δ_n ≤ exp(−(c − ε)·w(x_n))`, the tail index is at least the smaller of that of the atoms and
+  `max(1 + c, 0)` (`min_le_tailExpMomentIndex_expSpreadLaw`); if for every `ε > 0` the width is
+  at least `exp(−(c + ε)·w(x_n))` for infinitely many `n`, it is at most `max(1 + c, 0)`
+  (`tailExpMomentIndex_expSpreadLaw_le_ofReal`); with both, and positive widths, it is the
+  smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`). For widths frequently above a
+  positive constant the bound is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`), the
+  exponential-moment index when moreover the scale dominates the logarithm and the widths are
+  bounded below (`tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`). On the tripling scale, the
+  masses spread uniformly over the intervals `(n, n + min(1/2, exp(−c·w(n)))]` have a density,
+  all moments, unbounded support and exponential-moment index `1` for every `c`, and tail index
+  `min(3, 1 + c)` for `c ≥ 0` (`TriplingScale.spreadLaw`,
+  `TriplingScale.tailExpMomentIndex_spreadLaw`): `3` at `c = 2`, where the intervals are
+  `(n, n + exp(−2·w(n))]`, and `1` over the half cells, `c = 0`.
 - **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
   MathFin/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
   `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
-  probability measure equivalent to the reference measure, with `D` integrable, prices it up to
-  every horizon if and only if `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t`
-  (`Market.forall_isPricingMeasure_revealed_iff`): under the condition the discounted price is
-  the Doob martingale of `D` (`Market.ae_eq_condExp_revealedSpace`,
-  `Market.isPricingMeasure_revealed`), and conversely the martingale property on the event
-  `{t < θ}`, which is known at `t`, gives the condition in the limit of late dates
-  (`Market.integral_eq_of_isPricingMeasure_revealed`). With the value independent of the time
-  and quoted at its mean, the condition is Fubini's theorem
-  (`Market.isPricingMeasure_revealed_prod`). So every law on the nonnegative reals with a finite
-  mean and unbounded support is, for every `T > 0` and every real rate, the law at `T` of a
-  stock price with the properties of Gulisashvili's class
-  (`Market.exists_isPricingMeasure_forall_maturity`): the positive part of the value is revealed
+  measure for which `D` is integrable prices it up to every horizon if and only if it is a
+  probability measure equivalent to the reference measure with `∫_{t<θ} D dQ = s₀·Q{t < θ}` for
+  every `t` (`Market.forall_isPricingMeasure_revealed_iff`): under the conditions the discounted
+  price is the Doob martingale of `D` (`Market.ae_eq_condExp_revealedSpace`,
+  `Market.isPricingMeasure_revealed`); conversely the martingale property on the event
+  `{t < θ}`, which is known at `t`, gives the condition on the quote in the limit of late dates
+  (`Market.integral_eq_of_isPricingMeasure_revealed`), and the null events known at every date
+  are all the null events (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).
+  With the value independent of the time and quoted at its mean, the condition is Fubini's
+  theorem (`Market.isPricingMeasure_revealed_prod`). So every law on the nonnegative reals with
+  a finite mean and unbounded support is, for every `T > 0` and every real rate, the law at `T`
+  of the asset of a stock-price model, the bundle `Market.IsStockPriceModel` of the conditions
+  of Gulisashvili's class without the sign of the rate
+  (`Market.exists_isStockPriceModel_map_asset_eq`): the positive part of the value is revealed
   at a time that is uniform on `(0, T]` and takes its values there, so the price starts at the
-  quote and is nonnegative in every scenario. The one-date market is the case of a deterministic
+  quote and is nonnegative in every scenario. In a stock-price model the asset delivered at any
+  date is worth the initial price, and at every positive date it exceeds every level with
+  positive probability (`Market.IsStockPriceModel.price_pay_obs`,
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). The one-date market is the case of a deterministic
   date: its information is defined as that of a revelation at the date (`Market.dateFiltration`),
   up to that date its asset is the asset of this market
   (`Market.asset_revealed_eq_asset_oneDate`), and `Market.isPricingMeasure_oneDate` is now the
@@ -195,12 +227,15 @@ their own, and four inline derivations of the initial price of a traded asset go
   assets up to it.
 - **`mf-revealed-value-market-integrability`** (`benchmarks/no_arbitrage.json`;
   MathFin/Pricing/RevealedMarket.lean, RevealedMarketNotIntegrable.lean): the pricing measures of
-  the revealed market with no integrability hypothesis on the value. A probability measure
-  equivalent to the reference measure prices the market up to `T` if and only if `D` is
-  integrable on `{θ ≤ T}` and `∫_{t<θ≤T} D dQ = s₀·Q{t < θ ≤ T}` for `0 ≤ t ≤ T`
-  (`Market.isPricingMeasure_revealed_iff`): up to `T` the market is that of the value frozen at
-  `T`, which the previous entry prices, and `Market.IsPricingMeasure.congr` carries the measure
-  over. Under a measure that prices the market at all horizons, a value whose negative part is
+  the revealed market with no integrability hypothesis on the value. A measure prices the market
+  up to `T` if and only if it is a probability measure with the null events of the reference
+  measure among the events known at `T`, `D` is integrable on `{θ ≤ T}` and
+  `∫_{t<θ≤T} D dQ = s₀·Q{t < θ ≤ T}` for `0 ≤ t ≤ T` (`Market.isPricingMeasure_revealed_iff`):
+  up to `T` the market is that of the value frozen at `T`, whose discounted asset is a
+  martingale, and `Market.IsPricingMeasure.congr` carries the measure over. The condition on the
+  null events says that the two measures have the same null events inside `{θ ≤ T}` and that
+  `{T < θ}` is null for both or for neither
+  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market at all horizons, a value whose negative part is
   integrable is integrable (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`), in
   particular a value that is nonnegative almost surely, for which the integrability is then part
   of the criterion (`Market.forall_isPricingMeasure_revealed_iff_of_nonneg`). Without such a
@@ -237,14 +272,14 @@ Not covered, and not to be said:
   property of the pair of the scale and the law: on the tripling scale the same masses give the
   indices `1` and `3` when they sit at the tops of the ramps or are spread uniformly over the
   intervals `(n, n + exp(−2·w(n))]`, and both indices `1` when they are spread uniformly over
-  half cells. Widths in between, and a law with a density for an arbitrary scale with sharp
-  rises, are not covered.
+  half cells; over the intervals `(n, n + min(1/2, exp(−c·w(n)))]`, `c ≥ 0`, the tail index is
+  `min(3, 1 + c)`.
 - The scale-free asymptotic equivalence `I(K) ∼ log K/√(2T·log(1/C(K)))` from which the paper
   derives its Theorem 4.2. The proof here goes through the two one-sided transfers at a given
   scale.
 - Scales other than the identity that satisfy (57), such as the powers `w(x) = x^γ`.
 
-The curated `MathFin/AxiomAudit.lean` pins the thirty-four headline declarations. The general
+The curated `MathFin/AxiomAudit.lean` pins the forty-one headline declarations. The general
 price formulas under the money-market numéraire moved to `MathFin/Pricing/Market.lean`
 (`Market.price_pay_of_numeraire_exp` and its instances), with the one-date lemmas derived from
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.

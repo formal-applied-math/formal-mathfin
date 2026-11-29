@@ -72,6 +72,10 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.IsPricingMeasure`: a probability measure equivalent to `P` on `𝓕 T` making every
   deflated asset a martingale up to the horizon `T`.
 * `Market.price`: the value of a contract under a measure, deflated by the numéraire.
+* `Market.IsStockPriceModel`: one asset under the money-market numéraire and a measure that
+  prices it at every horizon, with a positive initial price, a nonnegative asset and calls that
+  are worth something at every positive maturity (Gulisashvili's standing assumptions and his
+  class `PF_∞`).
 * `Market.priceAt`: the price at an intermediate date, a random variable.
 * `Market.withNumeraire`: the same market with another numéraire.
 
@@ -101,6 +105,9 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
+* `Market.IsStockPriceModel.price_pay_obs`, `Market.IsStockPriceModel.measure_lt_asset_ne_zero`:
+  in a stock-price model the stock delivered at any date is worth its initial price, and at every
+  positive date it exceeds every level with positive probability.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
 * `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
@@ -117,11 +124,14 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   §5.2
 * [F. Delbaen and W. Schachermayer, *The Mathematics of Arbitrage*][DelbaenSchachermayer]
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
+* [Gulisashvili, *Asymptotic equivalence in Lee's moment formulas for the implied volatility and
+  Piterbarg's conjecture*][Gulisashvili2010], Section 1 (the standing assumptions and the class
+  `PF_∞`)
 
 ## Tags
 
 market, numéraire, deflator, pricing measure, equivalent martingale measure, risk-neutral
-pricing, law invariance, state prices, MSC 91G20, MSC 60G44, JEL G12, JEL G13
+pricing, law invariance, state prices, stock-price model, MSC 91G20, MSC 60G44, JEL G12, JEL G13
 -/
 
 @[expose] public section
@@ -416,6 +426,67 @@ theorem IsPricingMeasure.integrable_asset_of_numeraire_exp {M : Market Unit Ω} 
   have h := hQ.integrable_deflator_mul_asset (hN 0) ()
   simp only [deflator_of_numeraire_exp hN] at h
   exact (integrable_const_mul_iff (isUnit_iff_ne_zero.2 (Real.exp_pos _).ne') _).1 h
+
+/-! ### A stock under a constant rate -/
+
+/-- **A stock-price model at the rate `r` with the initial price `x₀`**: a market with one asset
+and the money-market numéraire `e^{rt}`, and a measure `Q` that prices it up to every horizon,
+such that the asset starts at the constant `x₀ > 0`, `Q`-almost surely, is nonnegative at every
+date and in every scenario, and every call of positive maturity, at every strike, has a positive
+price under `Q`.
+
+These are Gulisashvili's standing assumptions on a stock price (a nonnegative process that starts
+at a constant `x₀ > 0`, almost surely, whose discounted price is a martingale under the pricing
+measure) together with his class `PF_∞`, which asks for calls with a positive price at every
+positive maturity and every large strike. The bundle asks every strike, and it does not ask
+`r ≥ 0`, which his rate satisfies: a statement about his class adds that hypothesis. It gives the
+start almost surely, as he has it; a market that starts at `x₀` in every scenario says so
+beside the bundle. -/
+structure IsStockPriceModel (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ) : Prop where
+  /-- The numéraire is the money market at the rate `r`. -/
+  numeraire_eq : ∀ t ω, M.numeraire t ω = Real.exp (r * t)
+  /-- `Q` prices the market up to every horizon: the discounted asset is a `Q`-martingale. -/
+  isPricingMeasure : ∀ T, M.IsPricingMeasure T Q
+  /-- The initial price is positive. -/
+  initial_pos : 0 < x₀
+  /-- The asset starts at `x₀`, `Q`-almost surely. -/
+  ae_asset_zero_eq : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀
+  /-- The asset is nonnegative at every date, in every scenario. -/
+  asset_nonneg : ∀ t ω, 0 ≤ M.asset () t ω
+  /-- Every call of positive maturity, at every strike, has a positive price under `Q`. -/
+  price_europeanCall_pos : ∀ (t : ℝ≥0) (K : ℝ), 0 < t → 0 < M.price Q (europeanCall K t)
+
+namespace IsStockPriceModel
+
+variable {M : Market Unit Ω} {Q : Measure Ω} {r x₀ : ℝ}
+
+theorem isProbabilityMeasure (h : M.IsStockPriceModel Q r x₀) : IsProbabilityMeasure Q :=
+  (h.isPricingMeasure 0).isProb
+
+/-- **The stock delivered at any date is worth its initial price** `x₀`
+(`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
+theorem price_pay_obs (h : M.IsStockPriceModel Q r x₀) (t : ℝ≥0) :
+    M.price Q (.pay t (.obs () t)) = x₀ :=
+  (h.isPricingMeasure t).price_pay_obs_of_ae_eq (h.numeraire_eq 0) () h.ae_asset_zero_eq le_rfl
+
+/-- The stock delivered at any date has a positive price. -/
+theorem price_pay_obs_pos (h : M.IsStockPriceModel Q r x₀) (t : ℝ≥0) :
+    0 < M.price Q (.pay t (.obs () t)) :=
+  (h.price_pay_obs t).symm ▸ h.initial_pos
+
+/-- **The stock exceeds every level with positive probability at every positive date**: the call
+struck at that level is worth something, and it pays nothing where the stock is at or below the
+level. -/
+theorem measure_lt_asset_ne_zero (h : M.IsStockPriceModel Q r x₀) {t : ℝ≥0} (ht : 0 < t)
+    (K : ℝ) : Q {ω | K < M.asset () t ω} ≠ 0 := fun h0 ↦ by
+  have hpos := h.price_europeanCall_pos t K ht
+  rw [price_europeanCall_of_numeraire_exp h.numeraire_eq, integral_eq_zero_of_ae, mul_zero]
+    at hpos
+  · exact lt_irrefl _ hpos
+  · filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with ω hω
+    exact max_eq_right (sub_nonpos.2 (not_lt.1 hω))
+
+end IsStockPriceModel
 
 /-- **Law invariance of the price.** A fixed-dated contract has the same price in two markets, on
 two sample spaces, if what it reads has one law: the assets at its observations and the deflator at
