@@ -137,6 +137,7 @@ theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedC
     exact Integrable.mono' hint' hmeas hbdd
   refine antitone_tailIntegral_le hA hC.antitoneOn hint
 
+
 /-- **The truncated log strip in a market** (White eq. (15) as an error bound). In a market with
 unit numéraire, let `Q` price the market up to `T` with the terminal bounded a.s. in `[L, U]` and
 `0 < L ≤ κ ≤ A ≤ U`. The Carr–Madan decomposition of the expected log payoff in market prices,
@@ -158,7 +159,152 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
           + (∫ K in L..κ, -(K ^ 2)⁻¹ * M.price Q (europeanPut K T))
           + (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)))|
       ≤ M.price Q (europeanCall A T) / A := by
-  sorry
+  have := hQ.isProb
+  have hY : Integrable (M.asset () T) Q := hQ.integrable_asset hN
+  have hSω : ∀ᵐ x ∂Q, L ≤ M.asset () T x ∧ M.asset () T x ≤ U := by
+    filter_upwards [hS] with x hx using ⟨hx.1, hx.2⟩
+  have hA0 : (0 : ℝ) < A := lt_of_lt_of_le hL (le_trans hLκ (le_trans hκA le_rfl))
+  have hU0 : (0 : ℝ) < U := lt_of_lt_of_le hL (le_trans hLκ hκU)
+  -- the call price function in payoff form
+  have hrep : ∀ K : ℝ, M.price Q (europeanCall K T) = ∫ x, max (M.asset () T x - K) 0 ∂Q :=
+    fun K ↦ price_europeanCall_of_numeraire_eq_one hN K
+  -- the price is nonnegative and antitone in the strike
+  have hnn : ∀ K : ℝ, 0 ≤ M.price Q (europeanCall K T) := by
+    intro K
+    rw [hrep K]
+    exact integral_nonneg fun x ↦ le_max_right _ _
+  have hant : AntitoneOn (fun K : ℝ ↦ M.price Q (europeanCall K T)) (Set.Ioi 0) := by
+    intro x hx y hy hxy
+    show M.price Q (europeanCall y T) ≤ M.price Q (europeanCall x T)
+    rw [hrep x, hrep y]
+    exact integral_mono ((hY.sub (integrable_const y)).pos_part)
+      ((hY.sub (integrable_const x)).pos_part)
+      (fun ω ↦ max_le_max (sub_le_sub_left hxy (M.asset () T ω)) le_rfl)
+  -- the price is bounded by the upper terminal value
+  have hpriceB : ∀ K ∈ Set.Ioi 0, M.price Q (europeanCall K T) ≤ U := by
+    intro K hK
+    have hK0 : (0 : ℝ) ≤ K := le_of_lt hK
+    have hle : ∀ᵐ x ∂Q, max (M.asset () T x - K) 0 ≤ U := by
+      filter_upwards [hSω] with x hx
+      exact max_le (by linarith [hx.2, hK0]) (by linarith [hx.2, hU0.le])
+    rw [hrep K]
+    have hb := integral_mono_ae ((hY.sub (integrable_const K)).pos_part)
+      (integrable_const U) hle
+    rw [integral_const, probReal_univ, smul_eq_mul, one_mul] at hb
+    exact hb
+  -- measurability of the price in the strike, through the payoff integral
+  have hpriceVol : AEStronglyMeasurable
+      (fun K : ℝ ↦ M.price Q (europeanCall K T)) volume := by
+    have hjoint : AEStronglyMeasurable
+        (fun p : ℝ × Ω ↦ max (M.asset () T p.2 - p.1) 0) (volume.prod Q) :=
+      (show Continuous fun q : ℝ × ℝ ↦ max (q.1 - q.2) 0 from by fun_prop).comp_aestronglyMeasurable
+        ((hY.aestronglyMeasurable.comp_snd).prodMk measurable_fst.aestronglyMeasurable)
+    have hsec2 : AEStronglyMeasurable
+        (fun K : ℝ ↦ ∫ x, max (M.asset () T x - K) 0 ∂Q) volume :=
+      hjoint.integral_prod_right' (μ := volume) (ν := Q)
+    exact hsec2.congr (Eventually.of_forall fun K ↦ (hrep K).symm)
+  -- the tail integrability, bounded by the terminal's upper value over K²
+  have hint : IntegrableOn (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) (Set.Ioi A) := by
+    have hint' : IntegrableOn (fun K : ℝ ↦ U * K ^ (-2 : ℝ)) (Set.Ioi A) :=
+      Integrable.const_mul
+        (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
+          (show (-2 : ℝ) < -1 by norm_num) hA0) U
+    refine Integrable.mono' hint' ?_ ?_
+    · exact (hpriceVol.mono_measure (Measure.restrict_le_self)).mul
+        (ContinuousOn.aestronglyMeasurable
+          (ContinuousOn.inv₀ (continuousOn_pow 2)
+            (fun (K : ℝ) (hK : K ∈ Set.Ioi A) ↦
+              pow_ne_zero 2 (hA0.trans (mem_Ioi.1 hK)).ne'))
+          measurableSet_Ioi)
+    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with K hK
+      have hK0 : (0 : ℝ) < K := hA0.trans (mem_Ioi.1 hK)
+      have hpos : 0 ≤ M.price Q (europeanCall K T) := hnn K
+      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hpos (by positivity))]
+      calc M.price Q (europeanCall K T) / K ^ 2
+          = M.price Q (europeanCall K T) * K ^ (-2 : ℝ) := by
+            rw [div_eq_mul_inv, Real.rpow_neg hK0.le (2 : ℝ), Real.rpow_ofNat]
+        _ ≤ U * K ^ (-2 : ℝ) :=
+            mul_le_mul_of_nonneg_right (hpriceB K (hA0.trans (mem_Ioi.1 hK)))
+              (Real.rpow_nonneg hK0.le (-2 : ℝ))
+  -- the tail bound
+  have htail : ∫ K in Set.Ioi A, M.price Q (europeanCall K T) / K ^ 2
+      ≤ M.price Q (europeanCall A T) / A :=
+    antitone_tailIntegral_le hA0 hant hint
+  -- Carr–Madan at the log payoff
+  have hcM := hQ.integral_eq_carrMadan hN (f := Real.log) (f' := fun t ↦ t⁻¹)
+      (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ hκU hS
+      (fun t ht ↦ Real.hasDerivAt_log (by linarith [hL, ht.1]))
+      (fun t ht ↦ by simpa using hasDerivAt_inv (by linarith [hL, ht.1]))
+      (((continuousOn_id.pow 2).inv₀
+        (fun (K : ℝ) (hK : K ∈ Set.Icc L U) ↦ pow_ne_zero 2 ((lt_of_lt_of_le hL hK.1).ne'))).neg)
+  -- the weight integrand is a.e.-measurable on the whole line and bounded on compact
+  -- positive strike ranges
+  have hinvAe : AEStronglyMeasurable (fun K : ℝ ↦ ((K : ℝ) ^ 2)⁻¹) volume :=
+    (by fun_prop : Measurable fun K : ℝ ↦ ((K : ℝ) ^ 2)⁻¹) |>.aestronglyMeasurable
+  have hwAe : AEStronglyMeasurable
+      (fun K : ℝ ↦ -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)) volume :=
+    hinvAe.neg.mul hpriceVol
+  have hgen : ∀ b c : ℝ, 0 < b → b ≤ c → IntervalIntegrable
+      (fun K : ℝ ↦ -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)) volume b c := by
+    intro b c hb0 hbc
+    have hmeasIoc : AEStronglyMeasurable
+        (fun K : ℝ ↦ -(K ^ 2)⁻¹ * M.price Q (europeanCall K T))
+        (volume.restrict (Set.Ioc b c)) :=
+      hwAe.mono_measure (Measure.restrict_le_self (s := Set.Ioc b c))
+    have hbdd : ∀ᵐ K ∂(volume.restrict (Set.Ioc b c)),
+        ‖-(K ^ 2)⁻¹ * M.price Q (europeanCall K T)‖ ≤ U / b ^ 2 := by
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with K hK
+      have hKb : b ≤ K := le_of_lt hK.1
+      have hK0 : (0 : ℝ) < K := hb0.trans_le hKb
+      have hinv : (K ^ 2)⁻¹ ≤ (b ^ 2)⁻¹ :=
+        inv_anti₀ (show (0 : ℝ) < b ^ 2 from by positivity)
+          (pow_le_pow_left₀ (le_of_lt hb0) hKb 2)
+      calc ‖-(K ^ 2)⁻¹ * M.price Q (europeanCall K T)‖
+          = M.price Q (europeanCall K T) * (K ^ 2)⁻¹ := by
+            rw [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg (by positivity),
+              abs_of_nonneg (hnn K), mul_comm]
+        _ ≤ U * (K ^ 2)⁻¹ :=
+            mul_le_mul_of_nonneg_right (hpriceB K (hb0.trans_le hKb))
+              (show (0 : ℝ) ≤ (K ^ 2)⁻¹ from by positivity)
+        _ ≤ U * (b ^ 2)⁻¹ := mul_le_mul_of_nonneg_left hinv (le_of_lt hU0)
+        _ = U / b ^ 2 := rfl
+    refine ⟨Integrable.mono' (integrableOn_const (μ := volume) (s := Set.Ioc b c)
+      (by simp [Real.volume_Ioc])) hmeasIoc hbdd, ?_⟩
+    exact (Set.Ioc_eq_empty_of_le hbc) ▸ integrableOn_empty
+  have hintw1 := hgen κ A (lt_of_lt_of_le hL (le_trans hLκ le_rfl)) (le_trans hκA le_rfl)
+  have hintw2 := hgen A U hA0 hAU
+  have hsplit : (∫ K in κ..U, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T))
+      = (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T))
+        + (∫ K in A..U, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)) :=
+    (intervalIntegral.integral_add_adjacent_intervals hintw1 hintw2).symm
+  have hdiff : ∫ x, Real.log (M.asset () T x) ∂Q
+      - (Real.log κ + κ⁻¹ * (∫ x, M.asset () T x ∂Q - κ)
+        + (∫ K in L..κ, -(K ^ 2)⁻¹ * M.price Q (europeanPut K T))
+        + (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)))
+      = -∫ K in A..U, (K ^ 2)⁻¹ * M.price Q (europeanCall K T) := by
+    rw [hcM, hsplit]
+    ring
+    rw [intervalIntegral.integral_neg]
+  rw [hdiff]
+  have hnnI : 0 ≤ ∫ K in A..U, (K ^ 2)⁻¹ * M.price Q (europeanCall K T) := by
+    refine intervalIntegral.integral_nonneg hAU ?_
+    intro K hK
+    exact mul_nonneg (by positivity) (hnn K)
+  rw [abs_neg, abs_of_nonneg hnnI, intervalIntegral.integral_of_le hAU]
+  have hpt : ∀ᵐ K : ℝ ∂volume, K ∈ Set.Ioc A U →
+      (K ^ 2)⁻¹ * M.price Q (europeanCall K T) = M.price Q (europeanCall K T) / K ^ 2 :=
+    Eventually.of_forall fun K hK => by
+      have hK0 : (0 : ℝ) < K := hA0.trans hK.1
+      show (K ^ 2)⁻¹ * M.price Q (europeanCall K T) = M.price Q (europeanCall K T) / K ^ 2
+      rw [div_eq_mul_inv, mul_comm]
+  have hmono : 0 ≤ᵐ[volume.restrict (Set.Ioi A)]
+      (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) :=
+    Eventually.of_forall fun K ↦ mul_nonneg (hnn K) (inv_nonneg.2 (sq_nonneg K))
+  have hsub : Set.Ioc A U ≤ᵐ[volume] Set.Ioi A :=
+    Eventually.of_forall fun K hK ↦ Set.mem_Ioi.2 hK.1
+  exact le_trans (le_trans
+    (le_of_eq (MeasureTheory.setIntegral_congr_ae measurableSet_Ioc hpt))
+    (MeasureTheory.setIntegral_mono_set hint hmono hsub)) htail
 
 /-- **The put companion's first-order small-strike limit.** For a normalised call price function
 `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` — `K⁻¹` times the
