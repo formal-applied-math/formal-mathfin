@@ -29,8 +29,6 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 ### Gamma swap replication and fair strike (2026-11-28)
 
 One `full` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file).
-Corpus 924 → 925 (877 full before, 878 after; 895 → 896 delivery-ready): the one entry this
-topic adds over the branch's base, upstream `main` at the fork point.
 
 - **`mf-gamma-swap-replication`** (MathFin/Models/ModelFree/GammaSwap.lean): the gamma swap
   (Jacquier–Slaoui arXiv:1004.0125, section 2) runs on the payoff
