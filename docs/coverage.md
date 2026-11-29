@@ -28,8 +28,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### The order on contract values (2026-11-26)
 
-One `full` entry in `benchmarks/contracts.json`. Corpus 935 → 936 (891 full before, 892 after;
-909 → 910 delivery-ready): the one entry this topic adds over the tree it lands on.
+One `library_wrapper` entry in `benchmarks/contracts.json`. Corpus 935 → 936 (891 full, unchanged;
+18 → 19 library wrappers; 909 → 910 delivery-ready): the one entry this topic adds over the tree
+it lands on.
 
 - **`mf-contract-value-order`** (MathFin/Pricing/ValueOrder.lean): the order properties of
   `Contract.value`, stated at the `pathPV` level the file's lemmas use. Proved: a contract whose
@@ -47,8 +48,11 @@ One `full` entry in `benchmarks/contracts.json`. Corpus 935 → 936 (891 full be
   the integral in place of the state-price sum). Not proved: no order relation, `LE` instance or
   dominance predicate on `Contract` is introduced (the statements compare two contracts'
   `pathPV`s directly); no strict-convexity or strict-monotonicity form; the convexity hypothesis
-  is almost everywhere, not pointwise. Each proof is the matching order property of the Bochner
-  integral applied to `Contract.value`; no new machinery.
+  is almost everywhere, not pointwise. Each proof unfolds `Contract.value` to its Bochner
+  integral and applies the matching Mathlib lemma (`integral_nonneg_of_ae`,
+  `integral_mono_of_nonneg`, `integral_mono_ae`, `integral_convexOn_of_integrand_ae`); no new
+  machinery, so the entry is a `library_wrapper` and what it adds is only the statement at the
+  `Contract.value` level.
 
 ### The 2026-11-25 merge
 

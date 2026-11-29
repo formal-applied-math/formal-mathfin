@@ -105,6 +105,10 @@ UPSTREAM_CITATIONS: dict[str, tuple[str, ...]] = {
     "mart-thm-2.4.3": ("MeasureTheory.maximal_ineq",),
     "mart-thm-2.5.3": ("MeasureTheory.Submartingale.ae_tendsto_limitProcess",),
     "mf-carr-madan-log": ("Eq.symm", "LT.lt.ne'", "Real.log_div"),
+    "mf-contract-value-order": ("MeasureTheory.integral_nonneg_of_ae",
+                                "MeasureTheory.integral_mono_of_nonneg",
+                                "MeasureTheory.integral_mono_ae",
+                                "MeasureTheory.integral_convexOn_of_integrand_ae"),
 }
 
 def collect_proof_position_names() -> list[str]:

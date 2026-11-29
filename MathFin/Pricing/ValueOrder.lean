@@ -21,10 +21,12 @@ These are what let a spread, a floor or a dominance relation proved on `pathPV` 
 (`statePricePricing_nonneg` in `StatePrices.lean`, `statePricePricing_convexOn` in
 `ConvexPricingFunctional.lean`), which price by summing non-negative state prices.
 
-The proofs add no machinery: each statement is the corresponding order property of the
+The proofs add no machinery: each statement is the corresponding Mathlib order property of the
 Bochner integral (`integral_nonneg_of_ae`, `integral_mono_of_nonneg`, `integral_mono_ae`,
-`integral_convexOn_of_integrand_ae`) applied to `Contract.value`, which *is* the integral
-of `pathPV` against `Q`.
+`integral_convexOn_of_integrand_ae`) after unfolding `Contract.value`, which *is* the integral
+of `pathPV` against `Q`. The module is therefore a thin wrapper of those four lemmas (the
+corpus entry `mf-contract-value-order` is a `library_wrapper`); its value is the statement at
+the `Contract.value` level, not a new argument.
 
 ## Main results
 
