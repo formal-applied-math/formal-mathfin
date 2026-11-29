@@ -34,13 +34,12 @@ identity and what it lets one solve for.
   is a lower bound for it at nonnegative weights summing to one, nonnegative volatilities and a
   nonnegative observed variance, by Jensen's inequality (`jensenProxy_le_bossuProxy`).
 * A **correlation swap** pays the pairwise correlations averaged over the pairwise weight
-  products `wᵢwⱼ` (an average where the normalisation is positive — nonnegative at nonnegative
-  index weights, and the theorem's gate excludes the zero case). The source's §3.2
-  payoff normalises over the unordered pairs, half this mass; the factor cancels in the
-  average, and both read the common correlation under equicorrelation. Under equicorrelation
-  that ratio, read off the dispersion identity as the off-diagonal share of the portfolio
-  variance, is the common correlation
-  (`realisedCorrelation_equicorrelation`).
+  products `wᵢwⱼ`. The source's §3.2 payoff normalises over the unordered pairs, half the
+  off-diagonal weight mass `(∑ wᵢ)² − ∑ wᵢ²`; the factor cancels in the ratio. The theorem
+  states only that ratio: the off-diagonal share of the equicorrelated portfolio variance over
+  the off-diagonal weight mass, which is the common correlation where the mass is nonzero
+  (`realisedCorrelation_equicorrelation`). It is not a statement about a pairwise average of
+  correlations.
 * The **dispersion P&L** of holding the components' variance at weight `wᵢ²` against the index
   variance is `ρ·(∑ wᵢ²σᵢ² − (∑ wᵢσᵢ)²)` (`dispersionPnL_eq`): its sign is that of the common
   correlation times the negative of the off-diagonal share. At the flat weights `wᵢ = 1/d` the index
@@ -298,9 +297,8 @@ theorem indexVar_equicorrelation_flat_weights (σ : n → ℝ) (ρ : ℝ) :
 
 /-- **The correlation swap's floating leg under equicorrelation**: the ratio of the
 off-diagonal share of the equicorrelated portfolio variance to the off-diagonal weight mass
-`∑ wᵢwⱼ` — the pairwise correlations averaged over the weight products where that
-normalisation is positive (nonnegative at nonnegative index weights, and the theorem's gate
-excludes the zero case) — realises the common correlation. The source's printed payoff
+`(∑ wᵢ)² − ∑ wᵢ²` (the gate excludes the zero case) equals the common correlation; this is the
+ratio only, a rearrangement of `portfolioVarN_equicorrelation`. The source's printed payoff
 normalises over the unordered pairs, half this mass; the factor cancels in the average. A
 swap struck at the common correlation therefore pays nothing. -/
 theorem realisedCorrelation_equicorrelation (w : n → ℝ) (ρ : ℝ)
