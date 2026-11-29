@@ -488,18 +488,6 @@ private theorem kyleModel_of_laws {μ : Measure Ω} {m : ℝ} {τ σ : ℝ≥0}
     rw [← variance_map (X := id) (Y := U) aemeasurable_id hU.aemeasurable, hUlaw]
     simp [variance_id_gaussianReal]
 
-/-- **Expected profit against a linear price.** Against the pricing rule `p y = m + k·y` and
-zero-mean noise `U`, the expected profit `E[(v − p(x + U))·x]` of the order `x` at the value `v`
-is the quadratic `(v − m)·x − k·x²`: the noise term has mean zero. -/
-private theorem kyle_profit_integral {μ : Measure Ω} [IsProbabilityMeasure μ] {U : Ω → ℝ}
-    (hUint : Integrable U μ) (hU0 : ∫ ω, U ω ∂μ = 0) (m k v x : ℝ) :
-    ∫ ω, (v - (m + k * (x + U ω))) * x ∂μ = (v - m) * x - k * x ^ 2 := by
-  have h : (fun ω ↦ (v - (m + k * (x + U ω))) * x)
-      = fun ω ↦ ((v - m) * x - k * x ^ 2) - (k * x) * U ω := by
-    ext ω; ring
-  rw [h, integral_sub (integrable_const _) (hUint.const_mul _), integral_const_mul, hU0]
-  simp
-
 /-- **The Kyle linear equilibrium exists, in the integral form.** Let `V ∼ N(m, τ²)` and
 `U ∼ N(0, σ²)` be independent with `τ, σ > 0`. Kyle's strategy `φ(v) = (σ/τ)(v − m)` and pricing
 rule `p(y) = m + (τ/(2σ)) y` form an equilibrium in the sense of the one-period model:
@@ -522,14 +510,24 @@ theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : 
   have hτ' : (0 : ℝ) < τ := NNReal.coe_pos.mpr hτ
   have hσ' : (0 : ℝ) < σ := NNReal.coe_pos.mpr hσ
   have hk : (0 : ℝ) < τ / (2 * σ) := by positivity
+  -- against the price `m + k·y` and zero-mean noise, the expected profit is the quadratic
+  -- `(v − m)·x − k·x²`: the noise term has mean zero
+  have hprofit : ∀ k v x : ℝ,
+      ∫ ω, (v - (m + k * (x + U ω))) * x ∂μ = (v - m) * x - k * x ^ 2 := by
+    intro k v x
+    have hfun : (fun ω ↦ (v - (m + k * (x + U ω))) * x)
+        = fun ω ↦ ((v - m) * x - k * x ^ 2) - (k * x) * U ω := by
+      ext ω; ring
+    rw [hfun, integral_sub (integrable_const _) (h.u_gaussian.integrable.const_mul _),
+      integral_const_mul, h.mean_u]
+    simp
   -- the product of the two slopes is `1/2`
   have hkb : (τ / (2 * σ) : ℝ) * (σ / τ) = 1 / 2 := by field_simp
   refine ⟨fun v ↦ σ / τ * (v - m), fun y ↦ m + τ / (2 * σ) * y, by fun_prop, by fun_prop,
     fun _ ↦ rfl, fun _ ↦ rfl, ?_, ?_, rfl⟩
   · intro v x
     simp only
-    rw [kyle_profit_integral h.u_gaussian.integrable h.mean_u,
-      kyle_profit_integral h.u_gaussian.integrable h.mean_u]
+    rw [hprofit, hprofit]
     have hsq := mul_nonneg hk.le (sq_nonneg (x - σ / τ * (v - m)))
     have key : ∀ k β c y : ℝ, k * β = 1 / 2 →
         (c * (β * c) - k * (β * c) ^ 2) - (c * y - k * y ^ 2) = k * (y - β * c) ^ 2 := by
