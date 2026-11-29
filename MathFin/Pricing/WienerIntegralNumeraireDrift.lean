@@ -23,7 +23,7 @@ direction deterministic-kernel form; the one-time law `hasLaw_forwardMeasure_wie
 
 ## Main definitions
 
-* (none — the module proves theorems about `numeraireMeasure`)
+* `truncKernel`: the rate kernel `f` stopped at `u`, its `L²` class on `(0, T]`.
 
 ## Main results
 
@@ -58,6 +58,14 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}
 
+/-- **The numeraire measure of two Wiener-represented numeraires is the Doléans measure of
+the log-ratio kernel.** With reference numeraire `exp(m_A + c_A·∫g_A dB)` and second numeraire
+`exp(m_B + c_B·∫g_B dB)` (kernels in `L²((0, T])`), under the numeraire normalization
+`E[B_T/A_T] = B₀/A₀` (equivalently `exp(m_B − m_A + ‖hLp‖²/2) = B₀/A₀` with the log-ratio
+kernel `hLp = c_B•g_B − c_A•g_A`), the numeraire measure equals the with-density measure of
+the exponential Doléans form `exp(∫hLp dB − ‖hLp‖²/2)`: the Girsanov density the compensated
+driver is read against. Needs only `A₀ ≠ 0` (the ratio `B₀/A₀` is forced positive by the
+normalization). -/
 theorem numeraireMeasure_wienerExp_eq_withDensity
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
