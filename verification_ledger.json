@@ -3456,10 +3456,10 @@
     },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-11-27",
-      "elapsed_s": 4.1,
-      "input_hash": "6534e5bf3cbcd4a54b4774d3bf51b835768594481d8572e77b0cf524f87fb5be",
-      "verified_at_commit": "006b63e"
+      "date": "2026-11-29",
+      "elapsed_s": 3.0,
+      "input_hash": "2bff1387f392728c1aa86966e78f472bd80e21c620c2a2c07a4bdc75c999316a",
+      "verified_at_commit": "ba8f6c3"
     },
     "mf-implied-vol-exists-above-reference": {
       "benchmark_file": "black_scholes.json",
