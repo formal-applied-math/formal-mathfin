@@ -45,8 +45,8 @@ more than its extra splitting step.
 
 ## References
 
-* [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes], §9.4 (`rtsafe`): the safeguard idea
-  follows `rtsafe`; the implemented scheme differs (its Newton step is always taken from the
+* [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes],
+  §9.4 (`rtsafe`): the safeguard idea follows `rtsafe`; the implemented scheme differs (its Newton step is always taken from the
   bracket midpoint), so the local quadratic rate is not available for it
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
 
