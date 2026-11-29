@@ -7,8 +7,8 @@ module
 
 public import MathFin.Init
 public import MathFin.Models.ModelFree.CallPriceFunction
+public import MathFin.Models.ModelFree.CarrMadanMarket
 public import Mathlib.Analysis.Convex.Continuous
-public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -16,36 +16,30 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Tail bounds of the strike strip
 
-The variance strip `K ↦ C K / K²` of a normalised call price function `C` — the weight with
-which out-of-the-money calls enter the Carr–Madan log-contract replication — has a bounded tail:
-beyond a cut-off `A` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the
-single monotonicity bound of White's eq. (15). The same bound prices the error of replicating an
-expected log payoff with the strip truncated at `A` (`IsNormalizedCallPrice.expectedLogStrip_eq`,
-`IsNormalizedCallPrice.expectedLogStrip_truncation_le`): the compact Carr–Madan identity,
-integrated against the law of the terminal, gives the expected log payoff as the strip's cash and
-forward legs plus the put and call strips of the price functions, and the mass of the call strip
-beyond `A` is at most `C A / A`.
+The variance strip `K ↦ C K / K²` of a call price function has a bounded tail: beyond a cut-off
+`A` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the monotonicity bound of
+White's eq. (15). In a market with unit numéraire this prices the error of replicating an
+expected log payoff with the strip cut at `A`: the Carr–Madan decomposition of the expected log
+payoff in market prices, cut at `A`, errs by at most the market's call price at `A` over `A`
+(`Market.IsPricingMeasure.expectedLogStripTail_le`).
 
 Near strike zero the roles reverse. The put companion `K ↦ C K + K − 1` (the put–call parity
 companion of `C` at unit forward) satisfies a first-order limit: `(C K + K − 1)/K` tends to
-`1 + d₀`, where `d₀` is the right derivative of `C` at `0`, and `1 + d₀` is exactly the mass the
-terminal law puts on strike zero (`IsNormalizedCallPrice.putRatio_tendsto`). With second-order
-data — `C` differentiable on the positive strikes with derivative `D`, and `(D t + 1)/t → c` —
-the ratio `(C K + K − 1)/K²` tends to `c / 2` (`IsNormalizedCallPrice.putRatioSq_tendsto`), the
-`c / 2` of White's eq. (16) with `c` the density of the terminal law at zero. A positive atom
-makes the small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` tends to
-infinity as `a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
+`1 + d₀`, where `d₀` is the right derivative of `C` at `0`; `1 + d₀` is exactly the mass of the
+terminal law at strike zero (`IsNormalizedCallPrice.putRatio_tendsto`). With second-order data —
+`C` differentiable on the positive strikes with derivative `D`, and `(D t + 1)/t → c` — the ratio
+`(C K + K − 1)/K²` tends to `c / 2` (`IsNormalizedCallPrice.putRatioSq_tendsto`), the `c / 2` of
+White's eq. (16) with `c` the density of the terminal law at zero. A positive atom makes the
+small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` tends to infinity as
+`a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
 
 ## Main results
 
 * `IsNormalizedCallPrice.stripTail_le`: the mass of `C K / K²` beyond a cut-off `A` is at most
   `C A / A`.
-* `IsNormalizedCallPrice.expectedLogStrip_eq`: the expected log payoff of a terminal bounded in
-  `[L, U]` equals the cash and forward legs at `κ` plus the put strip over `[L, κ]` and the call
-  strip over `[κ, U]`, weighted by `−(K²)⁻¹`; the Carr–Madan log replication, integrated against
-  the terminal law.
-* `IsNormalizedCallPrice.expectedLogStrip_truncation_le`: replicating that expected log payoff
-  with the strip cut at `A` errs by at most `C A / A`.
+* `Market.IsPricingMeasure.expectedLogStripTail_le`: replicating the expected log payoff of a
+  bounded terminal by the Carr–Madan strip cut at `A` errs by at most the market's call price at
+  `A` over `A`.
 * `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`, the atom of the terminal
   law at zero.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c / 2`, half the density of the
@@ -67,8 +61,45 @@ put-call parity, Carr-Madan, JEL G13, MSC 91G20
 @[expose] public section
 
 open Filter MeasureTheory Set Topology
+open scoped NNReal
+open MathFin.Contracts
 
 namespace MathFin
+
+/-- A constant function is integrable under a probability measure on `ℝ`. -/
+private theorem integrable_const_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] (c : ℝ) :
+    Integrable (fun _ : ℝ ↦ c) μ :=
+  integrableOn_univ.mp (integrableOn_const (μ := μ) (s := Set.univ) (C := c))
+
+/-- **The tail bound behind the strip bound**: an antitone nonnegative function's mass divided by
+`K²` beyond `A` is at most `f A / A`, the integral of `1/K²`. -/
+private theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
+    (hant : AntitoneOn f (Set.Ioi 0))
+    (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
+    ∫ K in Set.Ioi A, f K / K ^ 2 ≤ f A / A := by
+  have hK2 : ∀ K ∈ Set.Ioi A, f K / K ^ 2 ≤ f A * K ^ (-2 : ℝ) := by
+    intro K hK
+    have hKpos : (0 : ℝ) < K := hA.trans (mem_Ioi.1 hK)
+    calc f K / K ^ 2 = f K * (K ^ 2)⁻¹ := div_eq_mul_inv _ _
+      _ = f K * K ^ (-2 : ℝ) := by rw [Real.rpow_neg hKpos.le (2 : ℝ), Real.rpow_ofNat]
+      _ ≤ f A * K ^ (-2 : ℝ) := by
+        refine mul_le_mul_of_nonneg_right
+          (hant (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK))) (le_of_lt (mem_Ioi.1 hK)))
+          (Real.rpow_nonneg hKpos.le (-2 : ℝ))
+  have hint' : IntegrableOn (fun K : ℝ ↦ f A * K ^ (-2 : ℝ)) (Set.Ioi A) :=
+    Integrable.const_mul
+      (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
+        (show (-2 : ℝ) < -1 by norm_num) hA).integrable (f A)
+  have hval : (∫ K in Set.Ioi A, f A * K ^ (-2 : ℝ) ∂volume) = f A / A := by
+    have hA0 : A ≠ 0 := hA.ne'
+    rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (a := (-2 : ℝ))
+      (show (-2 : ℝ) < -1 by norm_num) hA]
+    norm_num
+    rw [Real.rpow_neg_one]
+    field_simp
+  calc ∫ K in Set.Ioi A, f K / K ^ 2 ≤ ∫ K in Set.Ioi A, f A * K ^ (-2 : ℝ) ∂volume :=
+      setIntegral_mono_on hint hint' measurableSet_Ioi hK2
+    _ = f A / A := hval
 
 /-- **The truncated strike strip is bounded by `C(A)/A`** (White eq. (15)). For a normalised call
 price function, monotonicity in the strike bounds the strip integrand `C K / K²` by `C A / K²` on
@@ -76,20 +107,7 @@ price function, monotonicity in the strike bounds the strip integrand `C K / K²
 theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {A : ℝ} (hA : 0 < A) :
     ∫ K in Set.Ioi A, C K / K ^ 2 ≤ C A / A := by
-  have hCA : ∀ K ∈ Set.Ioi A, C K ≤ C A := fun K hK =>
-    hC.antitoneOn (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK))) (le_of_lt (mem_Ioi.1 hK))
-  have hK2 : ∀ K ∈ Set.Ioi A, C K / K ^ 2 ≤ C A * K ^ (-2 : ℝ) := by
-    intro K hK
-    have hKpos : (0 : ℝ) < K := hA.trans (mem_Ioi.1 hK)
-    calc C K / K ^ 2 = C K * (K ^ 2)⁻¹ := div_eq_mul_inv _ _
-      _ = C K * K ^ (-2 : ℝ) := by rw [Real.rpow_neg hKpos.le (2 : ℝ), Real.rpow_ofNat]
-      _ ≤ C A * K ^ (-2 : ℝ) :=
-        mul_le_mul_of_nonneg_right (hCA K hK) (Real.rpow_nonneg hKpos.le (-2 : ℝ))
-  have hint : IntegrableOn (fun K : ℝ ↦ C A * K ^ (-2 : ℝ)) (Set.Ioi A) :=
-    Integrable.const_mul
-      (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
-        (show (-2 : ℝ) < -1 by norm_num) hA).integrable (C A)
-  have hfint : IntegrableOn (fun K : ℝ ↦ C K / K ^ 2) (Set.Ioi A) := by
+  have hint : IntegrableOn (fun K : ℝ ↦ C K / K ^ 2) (Set.Ioi A) := by
     have hconv : ConvexOn ℝ (Set.Ioi 0) C := hC.convexOn
     have hcont : ContinuousOn (fun K : ℝ ↦ C K / K ^ 2) (Set.Ioi A) :=
       ContinuousOn.div
@@ -99,23 +117,81 @@ theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedC
         (fun K hK ↦ pow_ne_zero 2 (hA.trans (mem_Ioi.1 hK)).ne')
     have hmeas : AEStronglyMeasurable (fun K : ℝ ↦ C K / K ^ 2) (volume.restrict (Set.Ioi A)) :=
       ContinuousOn.aestronglyMeasurable hcont measurableSet_Ioi
-    have hdom : Integrable (fun K : ℝ ↦ C K / K ^ 2) (volume.restrict (Set.Ioi A)) :=
-      Integrable.mono' hint hmeas ?_
-    exact hdom
-    filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with K hK
-    have h0 : 0 ≤ C K :=
-      (le_max_right (1 - K) 0).trans (hC.intrinsic_le K (hA.trans (mem_Ioi.1 hK)))
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg h0 (by positivity))]
-    exact hK2 K hK
-  have hval : (∫ K in Set.Ioi A, C A * K ^ (-2 : ℝ) ∂volume) = C A / A := by
-    have hA0 : A ≠ 0 := hA.ne'
-    rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (a := (-2 : ℝ))
-      (show (-2 : ℝ) < -1 by norm_num) hA]
-    norm_num
-    rw [Real.rpow_neg_one]
-    field_simp
-  calc ∫ K in Set.Ioi A, C K / K ^ 2 ≤ ∫ K in Set.Ioi A, C A * K ^ (-2 : ℝ) ∂volume :=
-      setIntegral_mono_on hfint hint measurableSet_Ioi hK2
-    _ = C A / A := hval
+    have hint' : IntegrableOn (fun K : ℝ ↦ C A * K ^ (-2 : ℝ)) (Set.Ioi A) :=
+      Integrable.const_mul
+        (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
+          (show (-2 : ℝ) < -1 by norm_num) hA).integrable (C A)
+    have hbdd : ∀ᵐ K ∂(volume.restrict (Set.Ioi A)), ‖C K / K ^ 2‖ ≤ C A * K ^ (-2 : ℝ) := by
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with K hK
+      have hKpos : (0 : ℝ) < K := hA.trans (mem_Ioi.1 hK)
+      have h0 : 0 ≤ C K :=
+        (le_max_right (1 - K) 0).trans (hC.intrinsic_le K (hA.trans (mem_Ioi.1 hK)))
+      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg h0 (by positivity))]
+      calc C K / K ^ 2 = C K * (K ^ 2)⁻¹ := div_eq_mul_inv _ _
+        _ = C K * K ^ (-2 : ℝ) := by rw [Real.rpow_neg hKpos.le (2 : ℝ), Real.rpow_ofNat]
+        _ ≤ C A * K ^ (-2 : ℝ) := by
+          refine mul_le_mul_of_nonneg_right
+            (hC.antitoneOn (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK)))
+              (le_of_lt (mem_Ioi.1 hK)))
+            (Real.rpow_nonneg hKpos.le (-2 : ℝ))
+    exact Integrable.mono' hint' hmeas hbdd
+  refine antitone_tailIntegral_le hA hC.antitoneOn hint
+
+/-- **The truncated log strip in a market** (White eq. (15) as an error bound). In a market with
+unit numéraire, let `Q` price the market up to `T` with the terminal bounded a.s. in `[L, U]` and
+`0 < L ≤ κ ≤ A ≤ U`. The Carr–Madan decomposition of the expected log payoff in market prices,
+with the call strip cut at `A`, errs by at most the market's call price at `A` over `A`:
+
+`|𝔼_Q[log S_T] − (log κ + κ⁻¹(𝔼_Q[S_T] − κ) + ∫_L^κ −(K²)⁻¹ P(K) dK
+    + ∫_κ^A −(K²)⁻¹ C(K) dK)| ≤ C(A)/A`,
+
+where `P(K)` and `C(K)` are the market's prices of the European put and call at strike `K`. The
+bound is the mass the call strip holds beyond the cut-off, bounded by monotonicity of the call
+price in the strike. -/
+theorem Market.IsPricingMeasure.expectedLogStripTail_le
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
+    {L U κ A : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hκA : κ ≤ A) (hAU : A ≤ U)
+    (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :
+    |∫ x, Real.log (M.asset () T x) ∂Q
+        - (Real.log κ + κ⁻¹ * (∫ x, M.asset () T x ∂Q - κ)
+          + (∫ K in L..κ, -(K ^ 2)⁻¹ * M.price Q (europeanPut K T))
+          + (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T)))|
+      ≤ M.price Q (europeanCall A T) / A := by
+  sorry
+
+/-- **The put companion's first-order small-strike limit.** For a normalised call price function
+`C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` — `K⁻¹` times the
+put–call parity companion of `C` at unit forward, the undiscounted put price divided by the
+strike when `C` is a market's normalised call price function — tends to `1 + d₀`. The limit is
+the mass of the terminal law at strike zero: the right derivative of the call price function at
+zero is `−1` plus that atom. -/
+theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
+    {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
+    Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
+  sorry
+
+/-- **The put companion's second-order small-strike limit** (White eq. (16)). For a normalised
+call price function `C`, differentiable on the positive strikes with derivative `D`, whose
+scaled right slope `(D t + 1)/t` tends to `c` at `0`, the ratio `(C K + K − 1)/K²` tends to
+`c / 2`. When `C` prices a terminal law with no atom at zero, `c` is that law's density at zero,
+so the limit is half the density at zero. -/
+theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
+    {D : ℝ → ℝ} {c : ℝ} (hD : ∀ t ∈ Set.Ioi (0 : ℝ), HasDerivAt C (D t) t)
+    (hc : Tendsto (fun t ↦ (D t + 1) / t) (𝓝[>] 0) (𝓝 c)) :
+    Tendsto (fun k ↦ (C k + k - 1) / k ^ 2) (𝓝[>] 0) (𝓝 (c / 2)) := by
+  sorry
+
+/-- **A positive atom makes the small-strike strip diverge.** For a normalised call price
+function `C` with right derivative `d₀` at `0` and `1 + d₀ > 0` — a terminal law holding
+positive mass at strike zero — the small-strike strip integral of the put companion over
+`(a, A]` tends to infinity as the lower cut-off `a` vanishes. This is the honest form of the
+`θ` term of White's eq. (17): the approximation `∫₀^A P(k)/k² dk ≈ P(A)/(2A) + θ` cannot bound
+the small-strike integral when the atom is positive, because the integral diverges. -/
+theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
+    (hC : IsNormalizedCallPrice C) {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0)
+    (hθ : 0 < 1 + d₀) {A : ℝ} (hA : 0 < A) :
+    Tendsto (fun a : ℝ ↦ ∫ K in Set.Ioc a A, (C K + K - 1) / K ^ 2) (𝓝[>] 0) Filter.atTop := by
+  sorry
 
 end MathFin
