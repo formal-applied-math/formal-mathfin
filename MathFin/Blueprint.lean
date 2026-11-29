@@ -986,8 +986,7 @@ attribute [blueprint "thm:implied-vol-existence"
   $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
   result, a separate theorem not part of the tagged statement: at an interior threshold of
   the price against $C$ the bisection estimates converge to that threshold, which prices the
-  option (`bsV_bisect_threshold_root`). A safeguarded Newton iteration is the separate frontier
-  node `thm:implied-vol-newton`. -/)]
+  option (`bsV_bisect_threshold_root`). -/)]
   MathFin.exists_impliedVol_of_lt
 
 attribute [blueprint "thm:bs-pde"
