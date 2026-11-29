@@ -354,11 +354,16 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
   Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
-  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). At `u = T` with the bond as the
-  second numeraire this generalizes the one-time law
-  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`). Not
-  proved: the general Itô-process form with adapted coefficients, multi-dimensional drivers,
-  and past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
+  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). The normalization hypothesis is
+  satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`). At `u = T`
+  with the bond as the second numeraire the setting overlaps the one-time law
+  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`), whose
+  shift `-c₁c₂⟪f, g⟫` is the corresponding one-time quantity; the two statements hold
+  simultaneously in that overlap (the prior law there is hypothesized, so neither subsumes
+  the other); at the constant kernel the law statement reduces to
+  `wienerIntegralLp_hasLaw_girsanov`. Not proved: the general Itô-process form with adapted
+  coefficients, multi-dimensional drivers, and past-horizon statements (the Girsanov density
+  lives at `T`). Axioms-clean, `full`.
 
 ### Natural cubic spline pillar interpolation: the moment system is a unit (2026-11-05)
 

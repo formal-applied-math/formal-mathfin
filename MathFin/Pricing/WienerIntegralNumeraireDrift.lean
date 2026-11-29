@@ -33,6 +33,8 @@ direction deterministic-kernel form; the one-time law `hasLaw_forwardMeasure_wie
   is Brownian on `[0, T]`.
 * `hasLaw_numeraireMeasure_wienerIntegralLp` — the drift rule in law form at every horizon.
 * `integral_numeraireMeasure_wienerIntegralLp` — the mean form (integrated eq. 6.13).
+* `exists_numeraireMeasure_wienerIntegralLp_hnorm` — the normalization hypothesis is
+  satisfiable, as a theorem.
 
 ## References
 
@@ -416,6 +418,46 @@ private lemma truncKernel_coeFn (u : ℝ≥0) (T : ℝ≥0)
   MemLp.coeFn_toLp ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet
     measurableSet_Ioc)).trans_lt (Lp.eLpNorm_lt_top f))
 
+/-- **The normalization hypothesis of the drift rule is satisfiable, as a theorem.** For any
+base measure with pre-Brownian driver, horizon, kernels and positive `A₀`, there is a `B₀ > 0`
+(the Gaussian moment of the log-ratio kernel) for which the numeraire normalization
+`∫ B_T/A_T = B₀/A₀` of `hasLaw_numeraireMeasure_wienerIntegralLp` holds — the drift rule's
+joint hypotheses are witnessed by construction, not by prose. -/
+theorem exists_numeraireMeasure_wienerIntegralLp_hnorm
+    (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
+    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
+    (A₀ : ℝ) (hA₀ : 0 < A₀) :
+    ∃ B₀ : ℝ, 0 < B₀ ∧ (∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀) := by
+  refine ⟨A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2), by positivity, ?_⟩
+  have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω
+      = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
+    filter_upwards [wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A] with ω hω
+    rw [show (c_B • g_B - c_A • g_A) = c_B • g_B + (-c_A) • g_A from by
+      rw [sub_eq_add_neg, neg_smul], hω]
+    ring
+  have hcongr : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+        / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
+      = Real.exp (m_B - m_A)
+          * ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ := by
+    have hpt : ∀ᵐ ω ∂μ, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
+        = Real.exp (m_B - m_A)
+            * Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) := by
+      filter_upwards [hlin] with ω hω
+      rw [hω, ← Real.exp_sub, ← Real.exp_add]
+      congr 1
+      ring
+    rw [integral_congr_ae hpt, integral_const_mul]
+  have hE : ∫ ω, Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω) ∂μ
+      = Real.exp (‖c_B • g_B - c_A • g_A‖ ^ 2 / 2) := by
+    simpa using integral_exp_mul_wienerIntegralLp hW T (c_B • g_B - c_A • g_A) (1 : ℝ)
+  rw [hcongr, hE]
+  field_simp
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
 /-- **The change-of-numeraire drift rule in law form, one Wiener direction.** Under the numeraire
 measure of two Wiener-represented numeraires (the log-ratio kernel `h = c_B g_B - c_A g_A`, the
 numeraire normalization as in `numeraireMeasure_wienerExp_eq_withDensity`), a Wiener-represented
@@ -426,11 +468,17 @@ its variance unchanged, `d²·∫_0^u f²`:
   `drift_B(X)(u) = drift_A(X)(u) + ∫_0^u d⟨X, ln (B/A)⟩`,
 
 the integrated form of Bagaria ch. 6, Theorem 6.8 / eq. 6.13. At `u = T` with the bond as the
-second numeraire this generalizes `hasLaw_forwardMeasure_wienerIntegralLp`
-(`Pricing/WienerIntegralForwardMeasure`), whose shift `-c₁ c₂ ⟪f, g⟫` is the `u = T` instance
-(hypotheses satisfiable: the bank-account/bond pair of that instance satisfies them here). The
-kernels are deterministic and the driver is a single pre-Brownian motion; the general Itô-process
-form with adapted coefficients is not derived. -/
+second numeraire the setting overlaps `hasLaw_forwardMeasure_wienerIntegralLp`
+(`Pricing/WienerIntegralForwardMeasure`), whose shift `-c₁ c₂ ⟪f, g⟫` is the corresponding
+one-time quantity; the two statements hold simultaneously in that overlap (the prior law there
+is hypothesized, so neither statement subsumes the other). At the constant kernel
+`h = λ·𝟙` the statement reduces to `wienerIntegralLp_hasLaw_girsanov`
+(`Probability/Brownian/Girsanov/WienerIntegralGirsanov`), whose constant-shift
+moment-generating-function computation is the constant-kernel instance of the identity proved
+here. The normalization hypothesis is satisfiable
+(`exists_numeraireMeasure_wienerIntegralLp_hnorm`). The kernels are deterministic and the
+driver is a single pre-Brownian motion; the general Itô-process form with adapted coefficients
+is not derived. -/
 theorem hasLaw_numeraireMeasure_wienerIntegralLp
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
@@ -515,9 +563,6 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
   rw [integral_congr_ae hpt, integral_const_mul,
     integral_congr_ae ((wienerIntegralLp_smul_add_smul_ae hW T (t * d) 1 fU hLp).mono
       fun ω hω ↦ by
-        show Real.exp (t * d * wienerIntegralLp W hW T fU ω
-            + wienerIntegralLp W hW T hLp ω)
-          = Real.exp (wienerIntegralLp W hW T ((t * d) • fU + (1 : ℝ) • hLp) ω)
         rw [← one_mul (wienerIntegralLp W hW T hLp ω), hω.symm]),
     one_smul ℝ hLp]
   have hEmul : ∫ ω, Real.exp (wienerIntegralLp W hW T ((t * d) • fU + hLp) ω) ∂μ
