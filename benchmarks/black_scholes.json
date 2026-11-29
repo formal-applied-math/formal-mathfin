@@ -387,11 +387,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility and the no-arbitrage range); Shreve, Stochastic Calculus for Finance II",
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11 (implied volatility and the no-arbitrage range); Shreve, Stochastic Calculus for Finance II",
         "citations": [
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           },
           {
             "key": "ShreveSCFII",
@@ -406,18 +406,18 @@
     {
       "id": "mf-implied-vol-existence",
       "name": "Implied Volatility for Every Arbitrage-Free Price",
-      "description": "For S, K, T > 0, every call price C in the open no-arbitrage range (S - K e^{-rT})^+ < C < S has an implied volatility: a unique sigma > 0 with bsV K r sigma S T = C. The function impliedVol K r S T C realizes it, positive and pricing under the range hypothesis; where no positive volatility prices to C it returns the junk 0 (impliedVol_eq_zero_iff). The sigma -> 0+ limit (mf-bsV-sigma-zero-limit) and the sigma -> infinity route remove any reference volatility. The snippet restates the market face: the Girsanov measure of the Black-Scholes market prices the call at the formula value, so the market price's implied volatility is the model's own sigma.",
+      "description": "For S, K, T > 0, every call price C in the open no-arbitrage range (S - K e^{-rT})^+ < C < S has an implied volatility: a unique sigma > 0 with bsV K r sigma S T = C. The function impliedVol K r S T C realizes it, positive and pricing under the range hypothesis; where no positive volatility both prices to C and is the only one that does (so also where the price is non-injective in sigma) it returns the junk 0 (impliedVol_eq_zero_iff). The sigma -> 0+ limit (mf-bsV-sigma-zero-limit) and the sigma -> infinity route remove any reference volatility. The snippet restates the market face: the Girsanov measure of the Black-Scholes market prices the call at the formula value, so the market price's implied volatility is the model's own sigma.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.ImpliedVolExistence\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology Set\nopen scoped NNReal ENNReal Topology\n\n/-- **The implied volatility of the market's call price is the model's volatility.** If the\nGirsanov measure of the Black-Scholes market prices the call at `C` and `C` is in the\nno-arbitrage range, the price's implied volatility is the model's own `σ`. -/\ntheorem implied_vol_every_price_thm {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {C : ℝ}\n    (hCprice : (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall K T) = C)\n    (hC : C ∈ Ioo (max (S₀ - K * Real.exp (-(r * (T : ℝ)))) 0) S₀) :\n    MathFin.impliedVol K r S₀ (T : ℝ) C = σ :=\n  MathFin.impliedVol_eq_model_vol hW hWmeas S₀ m r σ K hTH hS₀ hK hσ hT hCprice hC\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral, The Volatility Surface",
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11 (implied volatility); Gatheral, The Volatility Surface",
         "citations": [
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           },
           {
             "key": "Gatheral2006"

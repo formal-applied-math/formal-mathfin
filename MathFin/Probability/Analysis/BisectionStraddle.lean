@@ -46,12 +46,12 @@ straddles, so the general theorem applies: the limit is the threshold and
 ## References
 
 * [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.10
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
 
 ## Tags
 
 bisection method, root finding, straddle, bracketing, intermediate value,
-implied volatility solver, MSC 65M06, JEL C63
+implied volatility solver, MSC 65H05, JEL C63
 -/
 
 @[expose] public section
