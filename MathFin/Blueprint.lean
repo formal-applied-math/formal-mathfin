@@ -34,6 +34,7 @@ import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
@@ -186,6 +187,7 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Discrete.OptionalSamplingInequality
 import MathFin.Probability.Discrete.SnellEnvelope
@@ -222,6 +224,7 @@ import MathFin.Models.Binomial.AmericanPutPremium
 import MathFin.Models.Rates.VasicekMarketPDE
 import MathFin.Choice.Performance.KellyNumeraire
 import MathFin.Risk.JointElicitability
+import MathFin.Risk.CompleteMixability
 import MathFin.Risk.ConvexOrderSums
 import MathFin.Models.Binomial.PathMeasure
 import MathFin.Probability.Brownian.BrownianDoobMaximal
@@ -229,6 +232,9 @@ import MathFin.Probability.Discrete.SnellDoobDecomposition
 import MathFin.Models.Credit.HazardCurve
 import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Models.StochVol.HestonSmallVolOfVol
+import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.NowhereDifferentiable
+import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -277,6 +283,12 @@ attribute [blueprint "def:brownian-motion"
 
 -- ===== probability/discrete: Discrete time =====
 
+attribute [blueprint "def:finite-stationary-distribution"
+  (title := "Stationary distribution of a finite chain")
+  (statement := /-- A probability vector is stationary when multiplication by the transition
+  matrix on the right fixes its row of weights. -/)]
+  MathFin.FiniteMarkov.IsStationary
+
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
   (statement := /-- The law of a countable-state Markov chain, constructed on infinite
@@ -285,6 +297,12 @@ attribute [blueprint "thm:markov-path-law"
   \mathrm{init}(i_0)\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product
   recursion of the marginals (Saporito 1.1.2). -/)]
   MathFin.markovPathMeasure_cylinder
+
+attribute [blueprint "thm:finite-chain-visit-convergence"
+  (title := "Convergence of finite-chain visit probabilities")
+  (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
+  the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
+  MathFin.FiniteMarkov.tendsto_chainLaw_visit
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -321,6 +339,13 @@ attribute [blueprint "thm:snell-envelope"
   attained by the first time the envelope meets the reward. The minimality holds more generally
   for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
   MathFin.snellEnvelope_optimalStopping
+
+attribute [blueprint "thm:exponential-martingale-independent-increments"
+  (title := "Exponential martingale from independent increments")
+  (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
+  is independent of the past at $s$ and has exponential mean $e^{\psi(t)-\psi(s)}$, then
+  $e^{X_t-\psi(t)}$ is a martingale. -/)]
+  MathFin.martingale_exp_sub_of_indep_increments
 
 attribute [blueprint "thm:martingale-transform"
   (title := "Martingale transform")
@@ -383,6 +408,24 @@ attribute [blueprint "thm:bracket-compensator"
 
 -- ===== probability/brownian: Brownian calculus =====
 
+attribute [blueprint "thm:reflection-principle"
+  (title := "Reflection principle for Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For a Brownian motion $B$, $t \ge 0$ and $a > 0$,
+  $P(B_s \ge a \text{ for some } s \le t) = 2P(B_t \ge a)$. Proved without the strong Markov
+  property: first passages on finite grids, the Markov property at fixed times and Gaussian
+  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
+  joint law of the maximum and the endpoint is not stated. -/)]
+  ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:brownian-nowhere-differentiable"
+  (title := "Brownian paths are nowhere differentiable")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- Almost surely, a pre-Brownian path has no right derivative at any time $x \ge 0$.
+  Three consecutive increments of size at most $c/n$ have probability $O(n^{-3/2})$ at a fixed
+  grid position. Summing over the grid on a bounded interval gives $O(n^{-1/2})$. -/)]
+  ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
+
 attribute [blueprint "thm:quadratic-variation"
   (title := "Quadratic variation of Brownian motion")
   (statement := /-- Along the uniform partition of $[0,T]$ into $n$ pieces, $\sum_k
@@ -425,6 +468,12 @@ attribute [blueprint "thm:martingale-representation"
   $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
   and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
   MathFin.martingale_representation
+
+attribute [blueprint "def:continuous-doleans-exponential"
+  (title := "Continuous Doléans exponential")
+  (statement := /-- For a supplied terminal stochastic integral $W$ and integrand $\theta$,
+  the terminal exponential is $\exp(-W-\tfrac12\int_0^T\theta_s^2\,ds)$. -/)]
+  MathFin.contDoleansExp
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
@@ -1105,6 +1154,12 @@ attribute [blueprint "thm:american-put-premium"
 
 -- ===== valuation/volatility: Volatility =====
 
+attribute [blueprint "def:heston-affine-intercept"
+  (title := "Heston affine intercept")
+  (statement := /-- The real affine intercept combines the linear drift term $ru\tau$ with
+  the logarithmic primitive of the variance coefficient in the Heston Riccati system. -/)]
+  MathFin.Heston.hestonA
+
 attribute [blueprint "def:heston-transform"
   (title := "The explicit Heston transform")
   (statement := /-- For $0 < u < 1$, $\Phi(t, x, v) = \exp(\hat a(T - t) + ux + \hat b(T - t)v)$,
@@ -1505,10 +1560,13 @@ attribute [blueprint "thm:balancer-invariant"
   (`constantMeanPayoff`, `eval_constantMeanPayoff`); at the pool's own spot price the mark is
   the reserves $xP + y$, the constant value distribution $B_Y/W_Y$
   (`eval_constantMeanPayoff_eq_reserves`); paying it at $T$ is worth the discounted
-  expectation of the mark (`price_constantMeanPayoff`, the tagged statement, the market's price
-  of a payment unfolded); and at $w = 1/2$ the position is the constant-product payoff of
-  invariant $V^2$ (`constantMeanPayoff_one_half_eq_constantProductPayoff`, for $V > 0$). -/)]
-  MathFin.DeFi.price_constantMeanPayoff
+  expectation of the mark (`price_constantMeanPayoff`, the market's price of a payment
+  unfolded); in a market whose price of $X$ in $Y$ at $T$ is the pool's own spot price almost
+  surely, the position is priced as its reserves, the claim paying $xP_T + y$
+  (`price_constantMeanPayoff_eq_hodl`, the tagged statement); and at $w = 1/2$ the position is
+  the constant-product payoff of invariant $V^2$
+  (`constantMeanPayoff_one_half_eq_constantProductPayoff`, for $V > 0$). -/)]
+  MathFin.DeFi.price_constantMeanPayoff_eq_hodl
 
 attribute [blueprint "def:v3-position-value"
   (title := "Value of a concentrated-liquidity position")
@@ -1593,11 +1651,22 @@ attribute [blueprint "thm:expected-utility-axioms"
   (title := "Expected utility satisfies independence and continuity")
   (statement := /-- A preference defined by finite expected utility, $p \succeq q$ iff $\sum_i
   p_iu_i \ge \sum_i q_iu_i$, satisfies independence: if $p \succeq q$ then $\alpha p +
-  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \ge 0$; it also
-  satisfies continuity (`prefersEU_continuity`). Only this easy direction is proved: the
-  representation theorem, that the axioms imply an expected-utility representation, is the
-  frontier node `thm:von-neumann-morgenstern`. -/)]
+  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \in [0,1]$; it also
+  satisfies continuity (`prefersEU_continuity`). This is the easy direction of the
+  representation theorem `thm:von-neumann-morgenstern`. -/)]
   MathFin.prefersEU_independence
+
+attribute [blueprint "thm:von-neumann-morgenstern"
+  (title := "von Neumann–Morgenstern representation theorem")
+  (uses := ["thm:expected-utility-axioms", "def:expected-utility"])
+  (statement := /-- A preference on the probability vectors over a finite set of outcomes that is
+  complete, transitive, satisfies independence at every weight in $(0,1]$ and continuity ($p \succ
+  q \succ r$ gives $\alpha, \beta \in (0,1)$ with $\alpha p + (1-\alpha) r \succ q \succ \beta p +
+  (1-\beta) r$) is represented by expected utility: there is $u$ with $p \succeq q$ iff
+  $\sum_i p_iu_i \ge \sum_i q_iu_i$, and the representing utilities are exactly the $au + b$ with
+  $a > 0$. Finitely many outcomes; the proof calibrates against a best and a worst point mass
+  (Herstein–Milnor). -/)]
+  MathFin.vnm_representation
 
 attribute [blueprint "def:expected-utility"
   (title := "Expected utility")
@@ -1802,19 +1871,21 @@ attribute [blueprint "thm:kelly-criterion"
   growth of one bet, $g(f) = p\log(1+fb) + (1-p)\log(1-f)$, has derivative zero at the Kelly
   fraction $f^* = (pb - q)/b$, $q = 1-p$: the first-order condition of growth-optimal betting.
   Over $n$ repeated bets the growth is $n\,g$, with the same stationary fraction
-  (`kelly_n_periods_deriv_at_kelly`). First order only: global optimality and the
-  continuous-time case are not proved (`thm:log-optimal-numeraire`). -/)]
+  (`kelly_n_periods_deriv_at_kelly`). With $\log x \le x - 1$ the condition gives the global
+  form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
+  states (`kelly_log_le`). The continuous-time case is not proved
+  (`thm:log-optimal-numeraire`). -/)]
   MathFin.kellyGrowth_deriv_at_kelly
 
 attribute [blueprint "thm:kelly-is-log-optimal"
   (title := "The Kelly wealth is the numéraire portfolio of the betting market")
   (statement := /-- In the two-state market of a bond (price $1$) and a bet of odds $b > 0$ won with
   probability $p \in (0,1)$, the portfolio of one bond and the fraction $f^* = (pb - q)/b$ on the
-  bet is stationary for the expected log wealth (its derivative along the bet is
-  $g'(f^*) = 0$, `thm:kelly-criterion`), so by `thm:log-optimal-numeraire-one-period` its terminal
-  wealth $W$ satisfies $\mathrm{sdf} = 1/W$ under the fair-odds pricing measure
-  $q_+ = 1/(b+1)$, $q_- = b/(b+1)$, and $E_P[S_k(1)/W] = S_k(0)$ for the bond and the bet (price
-  $0$). The market is complete; first order only, global optimality is not proved. -/)]
+  bet is a local maximum of the expected log wealth on the budget set (`kelly_isLocalMaxOn`, from
+  Kelly's inequality, the global form of `thm:kelly-criterion`), hence stationary, so by
+  `thm:log-optimal-numeraire-one-period` its terminal wealth $W$ satisfies $\mathrm{sdf} = 1/W$
+  under the fair-odds pricing measure $q_+ = 1/(b+1)$, $q_- = b/(b+1)$, and
+  $E_P[S_k(1)/W] = S_k(0)$ for the bond and the bet (price $0$). The market is complete. -/)]
   MathFin.kellyMarket_numeraire_portfolio
 
 -- ===== choice/trading: Strategic trading =====
@@ -1992,6 +2063,23 @@ attribute [blueprint "thm:es-convex-order"
   $\mathrm{ES}_\alpha(X) \le \mathrm{ES}_\alpha(Y)$ for every $\alpha \in (0,1)$: the
   Rockafellar–Uryasev objective of $X$ at $c = \mathrm{VaR}_\alpha(Y)$ is below that of $Y$. -/)]
   MathFin.expectedShortfall_le_of_convexOrder
+
+attribute [blueprint "def:complete-mixability"
+  (title := "Complete mixability")
+  (statement := /-- A law $\mu$ is $n$-completely mixable when some coupling of $n$ copies of
+  $\mu$ has an almost surely constant sum. Measure-preserving maps whose values add up to a
+  constant give such a coupling, and mixes concatenate. The uniform law on a simplex with $n$
+  vertices is $n$-completely mixable through the cyclic shifts of its vertices, and the uniform
+  law on a centrally symmetric set is $2k$-completely mixable for every $k \ge 1$. -/)]
+  MathFin.CompletelyMixable
+
+attribute [blueprint "thm:complete-mix-convex-order-minimum"
+  (title := "A complete mix is the convex-order minimum of the sum")
+  (statement := /-- If an integrable law $\mu$ on $\mathbb R$ is $n$-completely mixable, the
+  complete mix's sum is below, in convex order, the sum under every coupling of $n$ copies of
+  $\mu$ (`convexOrder_sum_of_completelyMixable`): the constant is the common mean, and Jensen's
+  inequality (`ConvexOrder.dirac_integral_le`) compares it with any law of that mean. -/)]
+  MathFin.CompletelyMixable.exists_convexOrder_min
 
 attribute [blueprint "thm:expected-shortfall-coherent"
   (title := "Expected shortfall is a law-invariant coherent risk measure")
