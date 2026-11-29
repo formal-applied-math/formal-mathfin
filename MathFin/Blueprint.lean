@@ -34,6 +34,7 @@ import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
@@ -185,6 +186,7 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Discrete.OptionalSamplingInequality
 import MathFin.Probability.Discrete.SnellEnvelope
@@ -229,6 +231,9 @@ import MathFin.Probability.Discrete.SnellDoobDecomposition
 import MathFin.Models.Credit.HazardCurve
 import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Models.StochVol.HestonSmallVolOfVol
+import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.NowhereDifferentiable
+import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -277,6 +282,12 @@ attribute [blueprint "def:brownian-motion"
 
 -- ===== probability/discrete: Discrete time =====
 
+attribute [blueprint "def:finite-stationary-distribution"
+  (title := "Stationary distribution of a finite chain")
+  (statement := /-- A probability vector is stationary when multiplication by the transition
+  matrix on the right fixes its row of weights. -/)]
+  MathFin.FiniteMarkov.IsStationary
+
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
   (statement := /-- The law of a countable-state Markov chain, constructed on infinite
@@ -285,6 +296,12 @@ attribute [blueprint "thm:markov-path-law"
   \mathrm{init}(i_0)\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product
   recursion of the marginals (Saporito 1.1.2). -/)]
   MathFin.markovPathMeasure_cylinder
+
+attribute [blueprint "thm:finite-chain-visit-convergence"
+  (title := "Convergence of finite-chain visit probabilities")
+  (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
+  the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
+  MathFin.FiniteMarkov.tendsto_chainLaw_visit
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -321,6 +338,13 @@ attribute [blueprint "thm:snell-envelope"
   attained by the first time the envelope meets the reward. The minimality holds more generally
   for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
   MathFin.snellEnvelope_optimalStopping
+
+attribute [blueprint "thm:exponential-martingale-independent-increments"
+  (title := "Exponential martingale from independent increments")
+  (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
+  is independent of the past at $s$ and has exponential mean $e^{\psi(t)-\psi(s)}$, then
+  $e^{X_t-\psi(t)}$ is a martingale. -/)]
+  MathFin.martingale_exp_sub_of_indep_increments
 
 attribute [blueprint "thm:martingale-transform"
   (title := "Martingale transform")
@@ -383,6 +407,24 @@ attribute [blueprint "thm:bracket-compensator"
 
 -- ===== probability/brownian: Brownian calculus =====
 
+attribute [blueprint "thm:reflection-principle"
+  (title := "Reflection principle for Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For a Brownian motion $B$, $t \ge 0$ and $a > 0$,
+  $P(B_s \ge a \text{ for some } s \le t) = 2P(B_t \ge a)$. Proved without the strong Markov
+  property: first passages on finite grids, the Markov property at fixed times and Gaussian
+  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
+  joint law of the maximum and the endpoint is not stated. -/)]
+  ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:brownian-nowhere-differentiable"
+  (title := "Brownian paths are nowhere differentiable")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- Almost surely, a pre-Brownian path has no right derivative at any time $x \ge 0$.
+  Three consecutive increments of size at most $c/n$ have probability $O(n^{-3/2})$ at a fixed
+  grid position. Summing over the grid on a bounded interval gives $O(n^{-1/2})$. -/)]
+  ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
+
 attribute [blueprint "thm:quadratic-variation"
   (title := "Quadratic variation of Brownian motion")
   (statement := /-- Along the uniform partition of $[0,T]$ into $n$ pieces, $\sum_k
@@ -425,6 +467,12 @@ attribute [blueprint "thm:martingale-representation"
   $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
   and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
   MathFin.martingale_representation
+
+attribute [blueprint "def:continuous-doleans-exponential"
+  (title := "Continuous Doléans exponential")
+  (statement := /-- For a supplied terminal stochastic integral $W$ and integrand $\theta$,
+  the terminal exponential is $\exp(-W-\tfrac12\int_0^T\theta_s^2\,ds)$. -/)]
+  MathFin.contDoleansExp
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
@@ -1105,6 +1153,12 @@ attribute [blueprint "thm:american-put-premium"
 
 -- ===== valuation/volatility: Volatility =====
 
+attribute [blueprint "def:heston-affine-intercept"
+  (title := "Heston affine intercept")
+  (statement := /-- The real affine intercept combines the linear drift term $ru\tau$ with
+  the logarithmic primitive of the variance coefficient in the Heston Riccati system. -/)]
+  MathFin.Heston.hestonA
+
 attribute [blueprint "def:heston-transform"
   (title := "The explicit Heston transform")
   (statement := /-- For $0 < u < 1$, $\Phi(t, x, v) = \exp(\hat a(T - t) + ux + \hat b(T - t)v)$,
@@ -1596,11 +1650,22 @@ attribute [blueprint "thm:expected-utility-axioms"
   (title := "Expected utility satisfies independence and continuity")
   (statement := /-- A preference defined by finite expected utility, $p \succeq q$ iff $\sum_i
   p_iu_i \ge \sum_i q_iu_i$, satisfies independence: if $p \succeq q$ then $\alpha p +
-  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \ge 0$; it also
-  satisfies continuity (`prefersEU_continuity`). Only this easy direction is proved: the
-  representation theorem, that the axioms imply an expected-utility representation, is the
-  frontier node `thm:von-neumann-morgenstern`. -/)]
+  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \in [0,1]$; it also
+  satisfies continuity (`prefersEU_continuity`). This is the easy direction of the
+  representation theorem `thm:von-neumann-morgenstern`. -/)]
   MathFin.prefersEU_independence
+
+attribute [blueprint "thm:von-neumann-morgenstern"
+  (title := "von Neumann–Morgenstern representation theorem")
+  (uses := ["thm:expected-utility-axioms", "def:expected-utility"])
+  (statement := /-- A preference on the probability vectors over a finite set of outcomes that is
+  complete, transitive, satisfies independence at every weight in $(0,1]$ and continuity ($p \succ
+  q \succ r$ gives $\alpha, \beta \in (0,1)$ with $\alpha p + (1-\alpha) r \succ q \succ \beta p +
+  (1-\beta) r$) is represented by expected utility: there is $u$ with $p \succeq q$ iff
+  $\sum_i p_iu_i \ge \sum_i q_iu_i$, and the representing utilities are exactly the $au + b$ with
+  $a > 0$. Finitely many outcomes; the proof calibrates against a best and a worst point mass
+  (Herstein–Milnor). -/)]
+  MathFin.vnm_representation
 
 attribute [blueprint "def:expected-utility"
   (title := "Expected utility")

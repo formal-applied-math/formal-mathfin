@@ -28,9 +28,14 @@ public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
+public import MathFin.Probability.Brownian.NowhereDifferentiable
+public import MathFin.Probability.Brownian.ReflectionPrinciple
 -- Markov-chain path law derived from the pin's Ionescu–Tulcea trajectory
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFin.Probability.Discrete.FiniteMarkovChain
+public import MathFin.Probability.Discrete.MarkovPathSpace
+public import MathFin.Probability.Discrete.MarkovErgodic
 public import MathFin.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
 -- first-interarrival law (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
@@ -62,6 +67,7 @@ public import MathFin.Probability.Jumps.PoissonCompensatedIntegralOperator
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFin.Probability.Brownian.Ito.ItoProcessQV
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Gaussian.GaussianSmallBall
 public import MathFin.Probability.Gaussian.BivariateGaussian
 public import MathFin.Probability.Gaussian.BivariateNormalCDF
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
@@ -90,6 +96,7 @@ public import MathFin.Probability.Brownian.BrownianQuadraticVariation
 public import MathFin.Probability.Brownian.UnifPart
 public import MathFin.Probability.Brownian.QuadraticVariationL2
 public import MathFin.Probability.Laws.ExpMin
+public import MathFin.Probability.Laws.ExponentialMGF
 public import MathFin.Probability.Discrete.OptionalSamplingInequality
 public import MathFin.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
@@ -172,6 +179,7 @@ public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFin.Probability.Analysis.StdSimplexMix
 public import MathFin.Probability.Analysis.StdSimplexProd
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
@@ -238,10 +246,16 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
 public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableRiemann
 -- The Itô integral of a predictable integrand with almost surely continuous paths
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableL2
 -- Itô's formula as an identity of processes; its stochastic term is a local martingale
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 -- The product rule for two Itô processes driven by one Brownian motion
 public import MathFin.Probability.Brownian.Ito.ItoProductRule
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactor
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorCutoff
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFin.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFin.Probability.Brownian.Ito.DriftPath
@@ -255,6 +269,9 @@ public import MathFin.Probability.Brownian.SimpleProcessPartition
 public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
 public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
+-- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
+public import MathFin.Probability.Brownian.Girsanov.NovikovCore
+public import MathFin.Probability.Brownian.Girsanov.NovikovIto
 public import MathFin.Probability.Brownian.Ito.ItoFormulaCLM
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
@@ -332,7 +349,9 @@ public import MathFin.Contracts.Instruments.CallPayoff
 public import MathFin.Contracts.Core
 public import MathFin.Contracts.Adapted
 public import MathFin.Contracts.Instruments.Options
+public import MathFin.Contracts.StaticHedge
 public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFin.Contracts.Instruments.Autocall
 public import MathFin.Contracts.Instruments.Credit
 public import MathFin.Risk.Credit.TrancheLeg
 
@@ -359,6 +378,7 @@ public import MathFin.Pricing.Duality.ConvexDuality
 -- duality, and uniqueness of the pricing measure on the Brownian filtration
 public import MathFin.Pricing.MarketCompleteness
 public import MathFin.Pricing.MarketCompletenessInPrice
+public import MathFin.Pricing.ContractHedge
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFin.Pricing.PricePathDrift
 public import MathFin.Pricing.PricingMeasureL2Density
@@ -393,6 +413,8 @@ public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
 public import MathFin.Pricing.Parity
+public import MathFin.Pricing.StaticHedge
+public import MathFin.Pricing.AutocallValue
 public import MathFin.Pricing.DiscreteMarket
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFin.Pricing.WienerIntegralForwardMeasure
@@ -549,6 +571,10 @@ public import MathFin.Models.StochVol.Heston
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance
 public import MathFin.Models.StochVol.HestonSmallVolOfVol
+-- The Heston Riccati system at complex u in the little-Heston-trap branch (D, C and the PDE for
+-- the characteristic-function transform), and its agreement with the real Möbius closed forms
+public import MathFin.Models.StochVol.HestonCharacteristic
+public import MathFin.Models.StochVol.HestonCharacteristicReal
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
@@ -571,6 +597,7 @@ public import MathFin.Models.BlackScholes.SpotConvexity
 public import MathFin.Models.ModelFree.PriceBounds
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.MarketCallPrice
+public import MathFin.Models.ModelFree.StaticHedgeMarket
 public import MathFin.Models.ModelFree.RoperConverse
 -- Phase 13 additions:
 -- Quanto correction derived from a joint-Gaussian FX model (Girsanov-grounded)
@@ -726,11 +753,15 @@ public import MathFin.Models.BlackScholes.BlackScholesAsian
 public import MathFin.Models.BlackScholes.BlackScholesSDE
 public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.BlackScholesHedge
+public import MathFin.Models.BlackScholes.BlackScholesContractHedge
+public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PricingMeasureUnique
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
+-- The replicating holding in the stock is the delta
+public import MathFin.Models.BlackScholes.BlackScholesStockDelta
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.Binomial.BinomialCompleteMarket
 public import MathFin.Models.Binomial.BinomialLimit
@@ -952,6 +983,7 @@ public import MathFin.Choice.Performance.PurgedCV
 -- the mixture, and the vNM axioms verified for the induced preference (the soundness half,
 -- plus invariance of the preference under positive affine rescaling of the utility)
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
+public import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
@@ -974,6 +1006,10 @@ public import MathFin.Insurance.BuhlmannCredibility
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFin.Insurance.ChainLadder
 public import MathFin.Insurance.EsscherPremium
+-- Collective risk theory: Lundberg's inequality for a random-walk surplus, and the Cramér–Lundberg
+-- adjustment equation of the embedded walk
+public import MathFin.Insurance.Lundberg
+public import MathFin.Insurance.CramerLundberg
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss

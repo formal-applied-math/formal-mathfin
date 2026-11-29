@@ -1,7 +1,7 @@
 # The curated headline results shown on the docs site's Landmarks page (landmarks.html).
-# One [[landmark]] per bullet of the README's "Main results". The page prints the exact Lean
+# The headline results the README's "Main results" summarise. The page prints the exact Lean
 # statement from the declaration index; `summary` and `scope` are prose and must never claim more
-# than that statement. `scope` is what is NOT proved, taken from the README's "Limitations".
+# than that statement. `scope` is what is NOT proved.
 #
 #   decl    the full Lean name (a name missing from the index renders a "not in this build" card)
 #   title   short heading
@@ -42,11 +42,12 @@ summary = """For bounded predictable θ and a horizon T, under the measure with 
 exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² dt), an adapted modification of B_t + ∫₀^{t∧T} θ_s ds is a Brownian motion \
 for the Brownian filtration F: it starts at 0, has N(0,t−s) increments, and each increment is independent of F_s, \
 on all of [0,∞). If B has continuous paths so does the new process."""
-scope = """Only bounded θ, for an adapted modification of the process. The measure is that of the \
-fixed horizon T and changes with T; past T the process is B plus the drift frozen at T. Unbounded \
-θ, Novikov's condition and the general form of Girsanov's theorem are reduced cores, not \
-derived."""
+scope = """The Brownian change of measure uses bounded θ and an adapted modification. Its density \
+depends on the horizon T and the drift stays fixed after T. For predictable θ with almost surely \
+finite energy satisfying Novikov's exponential moment condition, the density has unit mean at T. \
+The Brownian change of measure for this wider class remains open."""
 also = [
+  "MathFin.exists_integral_contDoleansExp_eq_one_of_novikov",
   "MathFin.Btheta_isBrownianReal_predictable_of_bdd",
   "MathFin.Btheta_isBrownianOn_predictable_of_bdd",
 ]
@@ -151,14 +152,53 @@ alters the jump rate or the jump law is not covered."""
 also = ["MathFin.JumpDiffusionProcess.condExp_call_eq_mertonCallPrice"]
 
 [[landmark]]
-decl = "MathFin.BlackScholes.AmericanPut.Stopping.value_eq_of_attained"
-title = "The American put"
-summary = """A bounded continuous supermartingale dominating the discounted reward bounds the \
-value, and a stopping rule whose expected reward equals its initial value attains it."""
-scope = """This is a verification principle: the supermartingale is a hypothesis, not \
-constructed. Separately, convexity of the early-exercise boundary in the time to expiry is \
-proved for the value defined over stopping times of the completed Brownian filtration, with \
-r > 0 and dividend yield 0 ≤ q ≤ r (see the PhysicalBoundaryConvexity module)."""
+decl = "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn"
+title = "The American put exercise boundary"
+summary = """For K, r, σ > 0 and dividend yield 0 ≤ q ≤ r, the early-exercise boundary of the \
+American put, defined from its value over stopping times of the completed Brownian filtration, is \
+strictly convex in the time to expiry on (0, ∞), and the logarithm of the strike-normalised \
+boundary is convex. This settled an open question (MF-OP-006), proved by Robert Martin."""
+scope = """Convexity is in the chord sense: no second derivative of the boundary is asserted. For \
+q > r the boundary is known not to be convex, and that case is not treated."""
+also = ["MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn"]
+
+[[landmark]]
+decl = "MathFin.binomialPrice_call_tendsto_bs_closed"
+title = "Cox–Ross–Rubinstein to Black–Scholes"
+summary = """For σ, T, S₀, K > 0, if the n-step Cox–Ross–Rubinstein tree is free of arbitrage for \
+every n ≥ 1, its call price converges as n → ∞ to the Black–Scholes price \
+S₀Φ(d₁) − Ke^(−rT)Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ."""
+scope = """The convergence is for the European call, with no rate of convergence. The tree's no-arbitrage \
+condition is a hypothesis of the limit theorem, discharged by the companion lemma only when \
+|r|√T < σ."""
+also = ["MathFin.binomialNoArb_crr"]
+
+[[landmark]]
+decl = "MathFin.calendar_free_iff"
+title = "Calendar arbitrage"
+summary = """For a total-variance surface w(k, t) > 0 priced by the zero-rate Black–Scholes \
+formula, call prices are non-decreasing in maturity at every strike exactly when total variance \
+t ↦ w(k, t) is non-decreasing at every log-moneyness k. If the prices are those of a martingale, \
+total variance is non-decreasing."""
+scope = """The prices are zero-rate Black–Scholes prices with the forward as spot; rates and \
+dividends enter only through that normalisation. Butterfly arbitrage within a slice is a \
+separate condition (see Raw SVI)."""
+also = ["MathFin.monotone_totalVariance_of_martingale", "MathFin.SVI.bsSmile_calendar_free_iff"]
+
+[[landmark]]
+decl = "MathFin.Dupire.dupire_weak"
+title = "Dupire's equation"
+summary = """For a driftless Itô process X = c + ∫δ dB, with δ bounded, adapted and \
+path-continuous, and call surface C(T, K) = E[(X_T − K)⁺], the equation \
+∂_T C = ½ b̂²(T, K) ∂²_K C holds in the sense of distributions in the strike at every strictly positive time before \
+the horizon, where b̂²(T, ·) is a version of E[δ_T² | X_T = ·]. No regularity of C is assumed. \
+When C has the stated maturity and strike derivatives on a window, δ_s = v(s, X_s), and \
+v(t, ·) is measurable and continuous on the window, the pointwise formula gives v(t, K)² = 2 ∂_T C / ∂²_K C wherever ∂²_K C > 0."""
+scope = """Zero rates and bounded coefficients: the lognormal model is outside this class. The \
+local-volatility diffusion that reproduces C is assumed in the pointwise form, not constructed. \
+The classical proof tests the forward equation against (x − K)⁺, which is not C²; the library \
+smears the strike with Carr–Madan spanning instead."""
+also = ["MathFin.Dupire.dupire_localVol"]
 
 [[landmark]]
 decl = "MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex"
@@ -219,4 +259,49 @@ also = [
   "MathFin.Contracts.value_payerSwaption",
   "MathFin.Contracts.SwapModel.value_cmsSwaplet_eq",
   "MathFin.Contracts.value_fixedFlows_hjm",
+]
+
+[[landmark]]
+decl = "MathFin.Contracts.Payoff.IsPiecewiseLinear.pathPV_staticHedge"
+title = "A compiler from payoffs to static hedges"
+summary = """A payoff built from one terminal observation, constants, sums, differences, maxima, \
+minima and constant multiples compiles to a bond, a forward and finitely many calls. Its path \
+value agrees with the hedge for every nonnegative terminal price and any discount. In the \
+normalised hedge, each call weight is the jump in the slope of the portfolio value at its strike. \
+A lower-strike call less a higher-strike call compiles to those two positions. With a deterministic \
+numéraire, a pricing measure gives the payoff's price from the bond, forward and call prices."""
+scope = """The correctness theorem covers expressions in the stated fragment on one underlying at T. \
+Products of two prices and path-dependent observations fall outside its scope. The theorem gives a \
+replicating hedge. Optimality and uniqueness are separate questions."""
+also = [
+  "MathFin.Contracts.staticHedge_cappedCall_normalize",
+  "MathFin.Contracts.StaticHedge.jump_eval_of_mem_normalize",
+  "MathFin.Market.IsPricingMeasure.price_pay_eq_smile",
+  "MathFin.Market.IsPricingMeasure.exists_isNormalizedCallPrice_price_pay",
+]
+
+[[landmark]]
+decl = "MathFin.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta"
+title = "The replicating holding of the call is its delta"
+summary = """In Black–Scholes, the discounted call payoff is its Black–Scholes value plus the gains \
+of a unique square-integrable holding in the discounted stock, and that holding equals the delta \
+Φ(d₁) almost everywhere for the stock's bracket measure. Every fixed-date contract observing and \
+paying by T with a square-integrable total discounted payoff has a unique such holding at its value."""
+scope = """Wealth is in discounted units. The identification with a formula is for the European \
+call only; for a general contract the holding exists and is unique but is not given by a formula \
+(Clark–Ocone). One stock with positive initial price and constant nonzero volatility. The call result assumes positive strike, maturity and volatility."""
+also = [
+  "MathFin.Contracts.BlackScholes.exists_unique_hedge_in_stock",
+]
+
+[[landmark]]
+decl = "ProbabilityTheory.IsBrownianReal.reflection_principle"
+title = "The reflection principle"
+summary = """For a Brownian motion, t ≥ 0 and a > 0, the probability that the path reaches a by \
+time t is twice the probability that its value at t is at least a. Almost surely, the path has no \
+derivative, not even a right derivative, at any time."""
+scope = """Proved without a strong Markov property, from first passages on finite grids and path \
+continuity, so the joint law of the maximum and the endpoint is not stated."""
+also = [
+  "ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici",
 ]
