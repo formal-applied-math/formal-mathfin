@@ -33,8 +33,8 @@ Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
 
 Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2),
 independent Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and
-linear pricing p = p0 + lam*(x + u) form an equilibrium exactly at beta = sigma_u/sigma_v
-and lam = sigma_v/(2*sigma_u). The market-maker half (kyleMarketEfficiency) is the bivariate
+linear pricing p = p0 + lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v
+and lam = sigma_v/(2*sigma_u) (necessity; the pair itself satisfying both conditions is existsKyleEquilibrium, proved in the module). The market-maker half (kyleMarketEfficiency) is the bivariate
 Gaussian projection of v on the order flow, via
 BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleConditionalProfit)
 reduces the conditional expected profit to the quadratic (v - p0)*x - lam*x^2 under
@@ -44,6 +44,9 @@ independence; the best response at every signal forces lam > 0 and beta = 1/(2*l
 (existsKyleEquilibrium). The order flow of the witnessed model is Gaussian with variance
 beta^2*sigma_v^2 + sigma_u^2 (kyleFlow_hasLaw_prod, via hasLaw_linear_gaussianPair), and the
 model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
+
+Corpus example pins: necessity of the coefficients (kyleEquilibriumCoefficients) and the flow law
+(kyleFlow_hasLaw_prod); the other results above are proved and axiom-audited in the module only.
 
 Not proved: uniqueness among all demands (upstream open problem #537, frontier node
 thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the
