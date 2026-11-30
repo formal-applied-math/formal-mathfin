@@ -41,23 +41,22 @@ satisfying both conditions in the reduced form is existsKyleEquilibrium. In the 
 (V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; tau = sigma_v, sigma = sigma_u)
 the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium
 (kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U]
-= 0 (kyleProfit_integral), and efficiency is kyleMarketEfficiency; the order flow phi(V) + U is
-kyleFlow (sigma/tau) V U m. The model bundle behind kyleEquilibrium_exists is built from the laws by
-a private helper. The market-maker half (kyleMarketEfficiency) is the bivariate Gaussian projection
-of v on the order flow, via BivariateGaussianHyp.conditional_expectation_formula; the informed half
-(kyleProfit_integral) reduces the expected profit against the linear rule to the quadratic (v -
-p0)*x - lam*x^2 because E[u] = 0; the best response at every signal forces lam > 0 and beta =
-1/(2*lam) (kyleMaxCoefficients); the fixed point gives the coefficients
-(kyleEquilibriumCoefficients), and the model bundle is witnessed by independent Gaussian coordinates
-(kyleModel_prod). kyleMarket_isPricingMeasure has a generic pricing-measure conjunct (any integrable
-value and filtration); its Kyle content is kyleMarketEfficiency.
-
-Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope
-(kyleEquilibrium_exists), and necessity of the coefficients from the expected-profit integral
-(kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
-kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
-kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
-every theorem of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+= 0 (kyleProfit_integral), and efficiency is kyleMarket_isPricingMeasure (date 1, via
+kyleMarketEfficiency); the order flow phi(V) + U is kyleFlow (sigma/tau) V U m. The model bundle
+behind kyleEquilibrium_exists is built from the laws by a private helper. The market-maker half
+(kyleMarketEfficiency) is the bivariate Gaussian projection of v on the order flow, via
+BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleProfit_integral)
+reduces the expected profit against the linear rule to the quadratic (v - p0)*x - lam*x^2 because
+E[u] = 0; the best response at every signal forces lam > 0 and beta = 1/(2*lam)
+(kyleMaxCoefficients); the fixed point gives the coefficients (kyleEquilibriumCoefficients), and the
+model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
+kyleMarket_isPricingMeasure shows that the market maker's price process (p0, then p0 + lam*flow with
+the projection slope) is almost surely the conditional-expectation process E[v | order flow] and
+that P is a pricing measure of the market whose traded asset is that price; kyleEquilibrium_exists
+takes its efficiency conjunct from it, and the date-1 case is kyleMarketEfficiency. The other
+results above, including kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients,
+existsKyleEquilibrium, kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure,
+are module-only results; every theorem of the module is axiom-pinned in MathFin/AxiomAudit.lean or
 MathFin/AxiomAuditGen.lean.
 
 Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node

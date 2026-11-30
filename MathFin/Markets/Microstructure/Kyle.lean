@@ -9,7 +9,6 @@ public import MathFin.Init
 public import MathFin.Probability.Gaussian.BivariateGaussian
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Pricing.DiscreteMarket
-public import MathFin.Markets.Microstructure.GlostenMilgromMarket
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
@@ -42,6 +41,7 @@ equilibrium among all demands is a separate open problem and is not claimed here
   independence.
 * `kyleFlow`: the order flow `β · (v − p₀) + u` of the linear demand against the noise.
 * `kyleFiltration`: the flow filtration — `⊥` before the order flow is observed, `σ(flow)` after.
+* `kylePrice`: the market maker's price process — `p₀` at date `0`, `p₀ + λ·flow` from date `1`.
 
 ## Main results
 
@@ -62,10 +62,10 @@ equilibrium among all demands is a separate open problem and is not claimed here
   maximises the expected-profit integral `E[(v − p(x + U))·x]` over every order `x` at every
   value `v`, and the pricing rule is efficient, `p(φ(V) + U) = E[V | φ(V) + U]` almost surely
   (the blueprint node `thm:kyle-equilibrium`).
-* `kyleMarket_isPricingMeasure`: the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the
-  flow filtration is priced by `P` (a generic fact about any integrable value and filtration), and
-  the market maker's rule with the projection slope is the conditional expectation of the value
-  (`kyleMarketEfficiency`, the Kyle content).
+* `kyleMarket_isPricingMeasure`: the market maker's price process `kylePrice` with the projection
+  slope is almost surely the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the flow
+  filtration (date `1` is `kyleMarketEfficiency`, date `0` is `E[v] = p₀`), hence a `P`-martingale,
+  and `P` is a pricing measure of the discrete market whose traded asset is that price process.
 * `kyleMaxCoefficients`: the best-response condition alone pins the coefficients: a demand slope
   whose linear demand is an unrestricted maximizer at every signal has `λ > 0` and `β = 1/(2λ)`.
 * `measurable_kyleFlow`: the order flow is measurable.
@@ -268,6 +268,84 @@ theorem kyleProfit_integral (h : KyleModel P v u p₀ σ_v σ_u) (lam v' x : ℝ
   rw [hfun, integral_sub (integrable_const _) (h.u_gaussian.integrable.const_mul _),
     integral_const_mul, h.mean_u]
   simp
+
+/-- The flow filtration: `⊥` before the order flow is observed, `σ(flow)` after. -/
+noncomputable def kyleFiltration (f : Ω → ℝ) (hf : Measurable f) : Filtration ℕ mΩ where
+  seq n := if n = 0 then ⊥ else MeasurableSpace.comap f inferInstance
+  mono' := by
+    intro i j hij
+    by_cases hi : i = 0
+    · have hi' : (fun n : ℕ ↦ if n = 0 then (⊥ : MeasurableSpace Ω) else
+        MeasurableSpace.comap f inferInstance) i = ⊥ := by simp [hi]
+      rw [hi']
+      exact bot_le
+    · have hj : j ≠ 0 := fun h0 => hi (Nat.le_zero.mp (h0 ▸ hij))
+      simp [hi, hj]
+  le' n := by
+    split
+    · exact bot_le
+    · exact hf.comap_le
+
+/-- The market maker's price process: the prior mean `p₀` before the order flow is observed, then
+the linear rule `p₀ + lam·(order flow)`. -/
+def kylePrice (lam : ℝ) (f : Ω → ℝ) (p₀ : ℝ) : ℕ → Ω → ℝ :=
+  fun n ω ↦ if n = 0 then p₀ else p₀ + lam * f ω
+
+omit [IsProbabilityMeasure P] in
+/-- The price process is adapted to the flow filtration. -/
+lemma kylePrice_adapted (lam : ℝ) {f : Ω → ℝ} (hf : Measurable f) (p₀ : ℝ) (n : ℕ) :
+    StronglyMeasurable[kyleFiltration f hf n] (kylePrice lam f p₀ n) := by
+  by_cases hn : n = 0
+  · have hP : kylePrice lam f p₀ n = fun _ ↦ p₀ := by
+      funext ω
+      simp [kylePrice, hn]
+    rw [hP]
+    exact stronglyMeasurable_const
+  · have hF : kyleFiltration f hf n = MeasurableSpace.comap f inferInstance := by
+      simp [kyleFiltration, hn]
+    have hP : kylePrice lam f p₀ n = fun ω ↦ p₀ + lam * f ω := by
+      funext ω
+      simp [kylePrice, hn]
+    rw [hF, hP]
+    exact (measurable_const.add ((comap_measurable f).const_mul lam)).stronglyMeasurable
+
+/-- **The Kyle market maker's price process is priced and efficient.** Let `lam` be the projection
+slope `β·σ_v²/(β²·σ_v² + σ_u²)`. The price process `kylePrice lam flow p₀` (`p₀` before the order
+flow is observed, `p₀ + lam·flow` after) is almost surely the conditional-expectation process
+`n ↦ P[v | 𝓖 n]` along the flow filtration, which at date `1` is the efficiency identity
+`kyleMarketEfficiency` and at date `0` is `E[v] = p₀`. Consequently the price process is a
+`P`-martingale, and `P` is a pricing measure, at every horizon `T`, of the discrete market whose
+traded asset is the market maker's own price. -/
+theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) (T : ℕ) :
+    (Contracts.DiscreteMarket.toMarket P
+        (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β))
+        (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) T
+        fun n _ ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n).IsPricingMeasure T P
+      ∧ ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n
+        =ᵐ[P] P[v | kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n] := by
+  have heff : ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n
+      =ᵐ[P] P[v | kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n] := by
+    intro n
+    by_cases hn : n = 0
+    · have hF : kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n = ⊥ := by
+        simp [kyleFiltration, hn]
+      rw [hF, condExp_bot, h.mean_v]
+      exact Filter.Eventually.of_forall fun ω ↦ by simp [kylePrice, hn]
+    · have hF : kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n
+          = MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance := by
+        simp [kyleFiltration, hn]
+      rw [hF]
+      refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω ↦ ?_)
+        (kyleMarketEfficiency h β).symm
+      simp [kylePrice, hn]
+  set F := kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) with hFdef
+  have hmart : Martingale
+      (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) F P := by
+    refine ⟨fun n ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n, fun i j hij ↦ ?_⟩
+    exact (condExp_congr_ae (heff j)).trans
+      ((condExp_condExp_of_le (F.mono hij) (F.le j)).trans (heff i).symm)
+  exact ⟨Contracts.DiscreteMarket.isPricingMeasure_toMarket_of_isEMM
+    (.of_martingale hmart .rfl .rfl T), heff⟩
 
 section BestResponse
 
@@ -501,13 +579,17 @@ theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : 
       linear_combination (2 * c * y - 2 * c ^ 2 * β) * hkβ
     have hk2 := key _ _ (v - m) x hkb
     linarith
-  · have heff := kyleMarketEfficiency h (σ / τ)
+  · have hmk := (kyleMarket_isPricingMeasure h (σ / τ) 1).2 1
+    have hF : kyleFiltration (kyleFlow (σ / τ) V U m) (measurable_kyleFlow h (σ / τ)) 1
+        = MeasurableSpace.comap (kyleFlow (σ / τ) V U m) inferInstance := by
+      simp [kyleFiltration]
+    rw [hF] at hmk
     change _ =ᵐ[μ] μ[V | MeasurableSpace.comap (kyleFlow (σ / τ) V U m) inferInstance]
-    refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω => ?_) heff.symm
+    refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω => ?_) hmk
     have hcoef : (σ / τ : ℝ) * τ ^ 2 / ((σ / τ) ^ 2 * τ ^ 2 + σ ^ 2) = τ / (2 * σ) := by
       field_simp
       ring
-    simp only [kyleFlow_apply]
+    simp only [kyleFlow_apply, kylePrice, one_ne_zero, ite_false]
     rw [hcoef]
 
 /-- The model hypotheses are satisfiable: independent Gaussian coordinates on a product space,
@@ -584,40 +666,5 @@ theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 
         (gaussianReal 0 (σ_u ^ 2).toNNReal)] = σ_u ^ 2
     rw [← variance_map (X := id) (Y := Prod.snd) (by fun_prop) (by fun_prop), hmap]
     simp [hcoeu, variance_id_gaussianReal]
-
-/-- The flow filtration: `⊥` before the order flow is observed, `σ(flow)` after. -/
-noncomputable def kyleFiltration (f : Ω → ℝ) (hf : Measurable f) : Filtration ℕ mΩ where
-  seq n := if n = 0 then ⊥ else MeasurableSpace.comap f inferInstance
-  mono' := by
-    intro i j hij
-    by_cases hi : i = 0
-    · have hi' : (fun n : ℕ ↦ if n = 0 then (⊥ : MeasurableSpace Ω) else
-        MeasurableSpace.comap f inferInstance) i = ⊥ := by simp [hi]
-      rw [hi']
-      exact bot_le
-    · have hj : j ≠ 0 := fun h0 => hi (Nat.le_zero.mp (h0 ▸ hij))
-      simp [hi, hj]
-  le' n := by
-    split
-    · exact bot_le
-    · exact hf.comap_le
-
-/-- **The Kyle market is priced.** The first conjunct is generic: `P` prices the one-date discrete
-market whose asset is the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the flow
-filtration `σ(order flow)`, which holds for any integrable value and any filtration
-(`isPricingMeasure_toMarket_condExp`). The Kyle content is the second conjunct: the market
-maker's rule with the projection slope `lam = β·σ_v²/(β²·σ_v² + σ_u²)` is the conditional
-expectation of the value given the order flow, which is `kyleMarketEfficiency`. -/
-theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
-    (Contracts.DiscreteMarket.toMarket P
-        (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β))
-        (fun n ↦ P[v |
-            kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n]) 1
-        fun _ _ ↦ stronglyMeasurable_condExp).IsPricingMeasure ((1 : ℕ) : ℝ≥0) P
-      ∧ P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
-          =ᵐ[P] fun ω ↦ p₀ + (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) * kyleFlow β v u p₀ ω :=
-  ⟨MathFin.Execution.isPricingMeasure_toMarket_condExp P
-      (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β)) v 1,
-    kyleMarketEfficiency h β⟩
 
 end MathFin
