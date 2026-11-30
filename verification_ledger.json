@@ -698,10 +698,10 @@
     },
     "mf-apt-pricing": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-11-29",
-      "elapsed_s": 3.2,
-      "input_hash": "4c14b27ccc2b70c01f54338f7a510dab074229829e40b4b972f2513c6835761f",
-      "verified_at_commit": "577e5b9"
+      "date": "2026-11-30",
+      "elapsed_s": 4.1,
+      "input_hash": "56b644a9a44cbee917bb4482f889be8e987b480d9cbf5888ff97de82f6f65529",
+      "verified_at_commit": "b7e098d"
     },
     "mf-ar1-ou-one-step-residual": {
       "benchmark_file": "commodities.json",
