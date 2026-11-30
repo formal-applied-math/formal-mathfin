@@ -28,8 +28,8 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ### The spot-derivative ladder of the Black-Scholes call (2026-11-30)
 
-Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivative of the Black-Scholes PDE,
-Gocsei-Sahel Appendix A). New module
+Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
+price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
 `MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Corpus goes from 935 to 936
 entries. Proved: the closed-form ladder for every k-th spot derivative
 (`iteratedDeriv_add_two_bsV_eq_spotPoly`: `phi(d1) P_{k-2}(d1, sigma sqrt tau) /
