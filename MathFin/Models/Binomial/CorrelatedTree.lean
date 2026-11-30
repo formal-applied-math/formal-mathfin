@@ -27,7 +27,7 @@ standard deviations) is positive, that is for marginals strictly inside `[0, 1]`
 pair exists exactly when `pairCov` lies between the two sharp bounds of
 `pairMass_nonneg_iff`: at the upper bound the joint law is comonotone (up-up mass `min q1 q2`)
 and at the lower bound countermonotone, the two-point grid instance of the classical sharp
-bounds on a joint law with given marginals (Tankov).
+bounds on a joint law with given marginals (recalled as eq. (2) of Tankov).
 
 The path machinery for the step-pair alphabet `Bool × Bool` (`PairAdaptedAt`, `pairFiltration`,
 `stronglyMeasurable_pairFiltration_iff`, `indep_pairFlip_pairFiltration`,
@@ -98,7 +98,8 @@ probabilities: the tree adjusts the probabilities, not the node positions.
 ## References
 
 * [P. Tankov, *Improved Frechet bounds and model-free pricing of multi-asset options*][Tankov2010],
-  (the classical Fréchet–Hoeffding bounds this feasibility theorem instantiates)
+  (recalls the classical Fréchet–Hoeffding bounds, eq. (2), that this feasibility theorem
+  instantiates; his improved bounds are not used)
 * [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified
   approach*][CoxRossRubinstein1979]
 * [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI],
@@ -213,7 +214,7 @@ Every cell of the table is nonnegative exactly when the correlation term
 `min (q1 (1-q2)) ((1-q1) q2)`. For marginals strictly inside `[0, 1]`, `pairSd_pos` makes
 `pairCov` a nonzero multiple of `rho`. The upper end is the comonotone joint law (up-up mass
 `min (q1, q2)`) and the lower end the countermonotone one: the classical sharp bounds on a
-joint law with given marginals (Tankov). -/
+joint law with given marginals (recalled as eq. (2) of Tankov). -/
 theorem pairMass_nonneg_iff (q1 q2 rho : ℝ) :
     (∀ b, 0 ≤ pairMass q1 q2 rho b) ↔
       pairCov q1 q2 rho ∈ Set.Icc (-(min (q1 * q2) ((1 - q1) * (1 - q2))))

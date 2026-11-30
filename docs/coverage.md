@@ -37,7 +37,8 @@ marginals determine the table (`pairMass_unique`). Its move indicators' covarian
 (`pairMass_covariance`), and `rho` is the indicator correlation when `pairSd` is positive. A
 pair exists exactly when `pairCov` lies between the comonotone and countermonotone bounds
 (`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
-Tankov arXiv:1004.4153); for `q1` different from `q2` the feasible `rho` range is a strict
+recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for `q1`
+different from `q2` the feasible `rho` range is a strict
 subinterval of `[-1, 1]`. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
 the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
 deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
