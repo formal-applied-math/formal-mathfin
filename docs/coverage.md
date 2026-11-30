@@ -3762,3 +3762,28 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
+
+Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
+`MathFin/Models/Rates/GaussianShortRateSDE.lean`. The honest Itô-process version of the
+Gaussian short rate — `Rates.gaussRatePath`: the deterministic part `HullWhite.deterministic`
+plus `σ·e^{−κt}` times the driver integral `∫₀ᵗ e^{κu} dB_u` (`Rates.gaussDriver`) — solves its
+SDE as an identity of processes (`Rates.gaussRatePath_solves_sde`, drift `θ(t) − κ·r`, diffusion
+`σ`, via `ito_formula_adapted_unbounded_process`), and the Vasicek affine bond price at remaining
+maturity `T − t` along that path satisfies the bond-price SDE `Rates.vasicekBondPrice_sde`:
+`dP/P = r·dt − vasicekBondB κ (T−t)·σ·dB`, the drift being the Vasicek pricing PDE restated in
+calendar time and the diffusion coefficient `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. The
+Vasicek market's price of the unit payment is the affine form (`Rates.price_pay_vasicekMarket`,
+existing); at each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek discount
+factor is almost surely the affine price at the library's short rate
+(`Rates.contracts_bondPrice_eq`), and on the Wiener side the library's Vasicek and Hull–White
+short rates are almost surely their deterministic part plus the rescaled driver-kernel integral
+(`Rates.vasicekShortRate_ae_eq_driver`, `Rates.integratedRate_ae_eq_driver`,
+`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936 entries; 76 in `interest_rates.json`.
+
+Not proved: the pathwise identification of the two integral notions — the Wiener integral
+`wienerIntegralLp` vs the localised Itô integral `localItoIntegral` — so the SDE is stated for
+the honest Itô-process path and tied to the library's Wiener-representation rates at each fixed
+time; the CIR volatility case `dP/P = r dt − B σ √r dz`; the Hull–White bond SDE at `t > 0`
+(its shifted `θ` forcing needs the `A(t, T)` affine coefficient at remaining maturity).

@@ -715,6 +715,8 @@ public import MathFin.Models.Rates.VasicekMarket
 -- risk-neutral terminal law
 public import MathFin.Models.Rates.VasicekMarketPDE
 public import MathFin.Models.Rates.VasicekMarketPriceOfRisk
+-- The Gaussian short rate solves its SDE, and the bond price satisfies dP/P = r dt - B sigma dB
+public import MathFin.Models.Rates.GaussianShortRateSDE
 -- Vasicek bond price as κ → 0⁺: the three-term cancellation limit to the driftless model
 public import MathFin.Models.Rates.VasicekZeroMeanReversionLimit
 -- The Nelson–Siegel/Svensson zero-rate at vanishing decay: the loading tends

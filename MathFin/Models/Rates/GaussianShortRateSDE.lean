@@ -65,7 +65,7 @@ process.
 
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   §3.2.1, §3.3
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][HullOFOD], ch. 31, eqs. (31.11), (31.12)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 31, eqs. (31.11), (31.12)
 * [O. Vasicek, *An equilibrium characterization of the term structure*][Vasicek1977]
 
 ## Tags
@@ -218,6 +218,16 @@ theorem gaussRatePath_solves_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, 
   refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
   simp only [mul_zero, zero_mul, add_zero]
   rw [← heqS s]
+
+/-- **The time-0 bond price is the market price**: the Vasicek market's price of one unit
+paid at `T` is the affine form `vasicekBondPrice θ σ κ T r₀` (re-export of
+`price_pay_vasicekMarket`, the trunk-facing price the corpus entry cites through this
+module). -/
+theorem payPrice_eq_bondPrice (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+    (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (.pay T (.const 1))
+      = vasicekBondPrice θ σ κ (T : ℝ) r₀ :=
+  price_pay_vasicekMarket hB hBm r₀ θ σ hκ T
 
 /-! ### The bond-price SDE -/
 
@@ -613,10 +623,10 @@ theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s
   rw [h1, vasicekDiffusionTerm, h2]
   ring
 
+omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate is the honest path, on the Wiener side**: at each time `t`,
 `HullWhite.integratedRate` is almost surely its deterministic part plus `e^{−κt}` times the
 Wiener integral of the driver's kernel. -/
-omit [IsProbabilityMeasure μ] in
 theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
     ∀ᵐ ω ∂μ, HullWhite.integratedRate hB θ κ σ r₀ hκ t ω
