@@ -3174,6 +3174,13 @@
       "input_hash": "35a6a2e1b469467a38a8ab16e0fa57c205ed44a3c3f89251a1561e115022391b",
       "verified_at_commit": "c047ee3"
     },
+    "mf-gaussian-short-rate-sde": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-11-30",
+      "elapsed_s": 4.7,
+      "input_hash": "9e0410042bc1143840546c601d89168f70b14159ab3e1f77d976297c90a127be",
+      "verified_at_commit": "a2f3846"
+    },
     "mf-gaussian-var-additive-rho-one": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-11-16",
