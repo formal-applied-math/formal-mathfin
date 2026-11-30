@@ -1866,7 +1866,7 @@
         "reference": "Bisection method: Burden & Faires, Numerical Analysis, §2.1; Press et al., Numerical Recipes, §9.1. Implied volatility by iterative search: Hull, Options, Futures, and Other Derivatives (implied volatilities)",
         "citations": [
           {
-            "key": "BurdenFaires",
+            "key": "BurdenFaires2011",
             "locator": "§2.1"
           },
           {

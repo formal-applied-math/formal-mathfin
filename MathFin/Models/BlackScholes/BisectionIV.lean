@@ -27,9 +27,9 @@ bisection method (`Probability/Analysis/Bisection.lean`) needs to converge to it
 
 ## References
 
-* [Burden and Faires, *Numerical Analysis*][BurdenFaires], §2.1
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull]
-* [Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes], §9.1
+* [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
+* [W. H. Press and others, *Numerical Recipes*][PressEtAlNumericalRecipes], 3rd ed., §9.1
 
 ## Tags
 
