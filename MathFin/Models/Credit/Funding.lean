@@ -37,9 +37,9 @@ deterministic instance, not the recursion.
 ## References
 
 * [A. Pallavicini, D. Perini and D. Brigo, *Funding Valuation Adjustment: a consistent framework
-  including CVA, DVA, collateral, netting rules and re-hypothecation*]
-  [PallaviciniPeriniBrigo2011], §4.3.2 (the continuous-funding limit; the stream identity
-  below states its printed form at `t = 0` in the deterministic case)
+  including CVA, DVA, collateral, netting rules and re-hypothecation*][PallaviciniPeriniBrigo2011],
+  §4.3.2 (the continuous-funding limit; the stream identity below states its printed form at
+  `t = 0` in the deterministic case)
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 9 (FVA and MVA defined
   narratively; no formula is taken from it)
 
