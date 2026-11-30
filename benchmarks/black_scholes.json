@@ -288,11 +288,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Implied volatility uniqueness (Hull 19.10, Shreve 4.5)",
+        "reference": "Implied volatility uniqueness (Hull 15.11, Shreve 4.5)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           },
           {
             "key": "ShreveSCFII",
@@ -387,7 +387,7 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.8 (Black-Scholes-Merton pricing formulas, including the limit as the volatility vanishes); Shreve, Stochastic Calculus for Finance II",
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.8 (Black-Scholes-Merton pricing formulas); Shreve, Stochastic Calculus for Finance II",
         "citations": [
           {
             "key": "Hull",
@@ -413,7 +413,7 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), sections 15.8 (limits of the pricing formula) and 15.11 (implied volatilities); Gatheral, The Volatility Surface",
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), sections 15.8 (Black-Scholes-Merton pricing formulas) and 15.11 (implied volatilities); Gatheral, The Volatility Surface",
         "citations": [
           {
             "key": "Hull",

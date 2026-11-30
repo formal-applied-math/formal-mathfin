@@ -51,8 +51,9 @@ and with it every price in the range has an implied volatility
 ## References
 
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.10
-* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.5
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
+* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII],
+  §4.5 (Black-Scholes-Merton Equation)
 
 ## Tags
 
