@@ -30,15 +30,14 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
 `MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree (Hull OFOD 11th ed.
-section 27.7, Modeling Two Correlated Variables Using a 3-Dimensional Tree) is closed at
+section 27.7 for the three-approaches framing only; the derivation is in the module) is closed at
 `full`. The correlated Bernoulli pair
 `pairMass q1 q2 rho` has Bernoulli marginals for any parameters
 (`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`) and is the unique table
 with its marginals and joint up mass (`pairMass_unique`); its move indicators' covariance is
-`pairCov` (`pairMass_covariance`), so `rho` is the correlation coefficient for marginals
-strictly inside `[0, 1]`; a pair exists exactly when `pairCov` lies between the comonotone and
+`pairCov` (`pairMass_covariance`), with `rho` defined as that covariance over `pairSd`; a pair exists exactly when `pairCov` lies between the comonotone and
 countermonotone bounds (`pairMass_nonneg_iff`, the two-point-grid instance of the
-Frechet-Hoeffding sharp bounds, Tankov arXiv:1004.4153 eq. (2)). On the step-pair paths
+Frechet-Hoeffding sharp bounds, Tankov arXiv:1004.4153). On the step-pair paths
 `pairFlipMeasure`, each asset's own moves are the one-asset coin-flip law
 (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each deflated spot is a
 pair-filtration martingale (`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`),
