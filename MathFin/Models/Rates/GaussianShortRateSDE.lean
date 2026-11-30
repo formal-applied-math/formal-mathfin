@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Models.Rates.AffineTermStructurePDE
 public import MathFin.Models.Rates.VasicekMarket
 public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
@@ -216,5 +217,329 @@ theorem gaussRatePath_solves_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, 
   refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
   simp only [mul_zero, zero_mul, add_zero]
   rw [← heqS s]
+
+/-! ### The bond-price SDE -/
+
+/-- The bond-price SDE's diffusion integrand `vasicekBondB κ (T − s)·σ·P(s)` is predictable: it
+is a jointly continuous deterministic function of the time and of the driver. -/
+lemma isStronglyPredictable_bondIntegrand (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    (T : ℝ≥0) (r₀ θ σ : ℝ) (κ : ℝ) :
+    IsStronglyPredictable (natFiltration hBmeas) fun s ω ↦
+      -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+        (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) := by
+  have harg : Continuous fun p : ℝ × ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1
+      + σ * Real.exp (-(κ * p.1)) * p.2 :=
+    ((continuous_deterministic (fun _ ↦ κ * θ) continuous_const κ r₀).comp continuous_fst).add
+      ((continuous_const.mul (by fun_prop : Continuous fun p : ℝ × ℝ ↦
+        Real.exp (-(κ * p.1)))).mul continuous_snd)
+  have hAb : Continuous fun p : ℝ × ℝ ↦ vasicekBondA θ σ κ ((T : ℝ) - p.1) := by
+    simp only [vasicekBondA, vasicekBondV, vasicekBondB]
+    fun_prop
+  have hBb : Continuous fun p : ℝ × ℝ ↦ vasicekBondB κ ((T : ℝ) - p.1) := by
+    simp only [vasicekBondB]
+    fun_prop
+  have hAc : Continuous fun p : ℝ × ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+      (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) := by
+    simp only [vasicekBondPrice]
+    exact hAb.mul (Real.continuous_exp.comp ((hBb.mul harg).neg))
+  exact comp_time_localItoProcess_isStronglyPredictable hB T hBmeas hBcont
+    (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) (fun _ ↦ stronglyMeasurable_const)
+    (fun _ ↦ (by fun_prop : Continuous fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ))))
+    (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) 0
+    (g := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)))
+    (hg := (hBb.mul (continuous_const : Continuous fun _ : ℝ × ℝ ↦ σ) |>.mul hAc).neg)
+
+/-- **The Vasicek bond price satisfies the bond-price SDE `dP/P = r·dt − B(T−t)·σ·dB`.** For a
+pre-Brownian motion `B` with continuous paths and `κ ≠ 0`, almost surely, for every `t ∈ [0, T]`
+at once, the Vasicek affine price at remaining maturity `T − t` along the honest rate path
+(forcing `κ·θ`),
+
+  `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − s)·σ·P dB)_t`,
+
+where `P(0) = vasicekBondPrice θ σ κ T r₀` and the stochastic integral is `predItoIntegral` of
+the predictable integrand `vasicekBondB κ (T − ·)·σ·P` (`isStronglyPredictable_bondIntegrand`).
+The drift is the Vasicek pricing PDE (`vasicekBondPrice_solves_pde`) restated in calendar time
+through the chain rule on the remaining maturity; the diffusion coefficient is
+`∂_r P = −vasicekBondB κ (T − t)·P` times `σ`. -/
+theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
+      vasicekBondPrice θ σ κ ((T : ℝ) - (t : ℝ))
+          (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T t ω)
+        = vasicekBondPrice θ σ κ (T : ℝ) r₀
+          + ∫ s in Ioc 0 t,
+              (vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+                  (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)
+                * gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω) ∂timeMeasure
+          + predItoIntegral (μ := μ) T hBmeas
+              (isStronglyPredictable_bondIntegrand hB hBmeas hBcont T r₀ θ σ κ) t ω := by
+  have hdetv : Continuous (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀) :=
+    continuous_deterministic (fun _ ↦ κ * θ) continuous_const κ r₀
+  have hexpform : ∀ τ r : ℝ, vasicekBondPrice θ σ κ τ r
+      = Real.exp (Real.log (vasicekBondA θ σ κ τ) - vasicekBondB κ τ * r) := by
+    intro τ r
+    rw [vasicekBondPrice, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
+    rfl
+  -- the rate partial derivative and the exponential-driver scaffolding
+  have hrr : ∀ s x : ℝ, HasDerivAt
+      (fun u : ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
+        + σ * Real.exp (-(κ * u)) * x)
+      (κ * θ - κ * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+        + σ * Real.exp (-(κ * s)) * x)) s := by
+    intro s x
+    have hd := HullWhite.deterministic_solves_ODE (fun _ ↦ κ * θ) continuous_const κ r₀ s
+    have he : HasDerivAt (fun u : ℝ ↦ Real.exp (-(κ * u))) (Real.exp (-(κ * s)) * (-κ)) s := by
+      simpa using (((hasDerivAt_id s).const_mul κ).neg).exp
+    have key : HasDerivAt
+        (fun u : ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
+          + σ * Real.exp (-(κ * u)) * x)
+        (κ * θ - κ * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+          + σ * Real.exp (-(κ * s)) * x)) s :=
+      (hd.add (he.const_mul (σ * x))).congr_of_eventuallyEq (by
+        filter_upwards with u
+        simp only [Pi.add_apply]
+        ring) |>.congr_deriv (by ring)
+    exact key
+  have hτs : ∀ s : ℝ, HasDerivAt (fun u : ℝ ↦ (T : ℝ) - u) (-1) s := by
+    intro s
+    exact (hasDerivAt_id s).const_sub (T : ℝ)
+  -- the log-price composite φ(s, x) = log A(T−s) − B(T−s)·r(s, x) and its s-derivative
+  have hφ : ∀ s x : ℝ, HasDerivAt
+      (fun u : ℝ ↦ Real.log (vasicekBondA θ σ κ ((T : ℝ) - u))
+        - vasicekBondB κ ((T : ℝ) - u)
+          * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
+            + σ * Real.exp (-(κ * u)) * x))
+      (κ * θ * vasicekBondB κ ((T : ℝ) - s)
+        - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2
+        + (1 - κ * vasicekBondB κ ((T : ℝ) - s))
+          * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+            + σ * Real.exp (-(κ * s)) * x)
+        - vasicekBondB κ ((T : ℝ) - s)
+          * (κ * θ - κ * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+            + σ * Real.exp (-(κ * s)) * x))) s := by
+    intro s x
+    have hLA : HasDerivAt (fun t : ℝ ↦ Real.log (vasicekBondA θ σ κ t))
+        (-(κ * θ) * vasicekBondB κ ((T : ℝ) - s)
+          + σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2) ((T : ℝ) - s) :=
+      hasDerivAt_log_vasicekBondA θ σ hκ ((T : ℝ) - s)
+    have hB : HasDerivAt (vasicekBondB κ) (1 - κ * vasicekBondB κ ((T : ℝ) - s))
+        ((T : ℝ) - s) := hasDerivAt_vasicekBondB hκ ((T : ℝ) - s)
+    have hlogcomp : HasDerivAt (fun u : ℝ ↦ Real.log (vasicekBondA θ σ κ ((T : ℝ) - u)))
+        (κ * θ * vasicekBondB κ ((T : ℝ) - s)
+          - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2) s := by
+      exact (HasDerivAt.comp s hLA (hτs s)).congr_deriv (by ring)
+    have hBcomp : HasDerivAt (fun u : ℝ ↦ vasicekBondB κ ((T : ℝ) - u))
+        (-(1 - κ * vasicekBondB κ ((T : ℝ) - s))) s := by
+      exact (HasDerivAt.comp s hB (hτs s)).congr_deriv (by ring)
+    exact (hlogcomp.sub (hBcomp.mul (hrr s x))).congr_deriv (by ring)
+  -- x-derivatives of the price composite
+  have hf_x : ∀ s x : ℝ, HasDerivAt
+      (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * u))
+      (-(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
+        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+            + σ * Real.exp (-(κ * s)) * x)) x := by
+    intro s x
+    have hcomp : HasDerivAt
+        (fun u : ℝ ↦ Real.log (vasicekBondA θ σ κ ((T : ℝ) - s))
+          - vasicekBondB κ ((T : ℝ) - s)
+            * (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
+              + σ * Real.exp (-(κ * s)) * u))
+        (-(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))) x := by
+      refine (((hasDerivAt_const x (Real.log (vasicekBondA θ σ κ ((T : ℝ) - s)))).sub
+        ((hasDerivAt_const x (vasicekBondB κ ((T : ℝ) - s))).mul
+          ((hasDerivAt_const x (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s)).add
+            ((hasDerivAt_id x).const_mul (σ * Real.exp (-(κ * s)))))))).congr_deriv (by ring)
+    refine (hcomp.exp).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun u ↦ (hexpform _ _)) |>.congr_deriv (by
+        rw [hexpform]
+        ring)
+  -- the price composite, its partials, and their regularity
+  have hf_t : ∀ s x : ℝ, HasDerivAt
+      (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - u)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u + σ * Real.exp (-(κ * u)) * x))
+      (vasicekBondPrice θ σ κ ((T : ℝ) - s)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
+        * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
+          - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2)) s := by
+    intro s x
+    have h1 := (hφ s x).exp
+    refine h1.congr_of_eventuallyEq (Filter.Eventually.of_forall fun u ↦
+      hexpform ((T : ℝ) - u) (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
+        + σ * Real.exp (-(κ * u)) * x)) |>.congr_deriv ?_
+    rw [hexpform]
+    ring
+  have hf_xx : ∀ s x : ℝ, HasDerivAt
+      (fun u : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
+        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * u))
+      ((vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s))) ^ 2
+        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)) x := by
+    intro s x
+    exact (hf_x s x).const_mul
+      (-(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))) |>.congr_deriv (by ring)
+  have hcontargs : Continuous fun p : ℝ × ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1
+      + σ * Real.exp (-(κ * p.1)) * p.2 :=
+    (hdetv.comp continuous_fst).add ((continuous_const.mul
+      (by fun_prop : Continuous fun p : ℝ × ℝ ↦ Real.exp (-(κ * p.1)))).mul continuous_snd)
+  have hcontB : Continuous fun p : ℝ × ℝ ↦ vasicekBondB κ ((T : ℝ) - p.1) := by
+    simp only [vasicekBondB]
+    fun_prop
+  have hnegBse : Continuous fun p : ℝ × ℝ ↦
+      -(vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1))) :=
+    ((hcontB.mul (continuous_const : Continuous fun _ : ℝ × ℝ ↦ σ)).mul
+      (by fun_prop : Continuous fun p : ℝ × ℝ ↦ Real.exp (-(κ * p.1)))).neg
+  have hBse2 : Continuous fun p : ℝ × ℝ ↦
+      (vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1))) ^ 2 :=
+    ((hcontB.mul (continuous_const : Continuous fun _ : ℝ × ℝ ↦ σ)).mul
+      (by fun_prop : Continuous fun p : ℝ × ℝ ↦ Real.exp (-(κ * p.1)))).pow 2
+  have hcontprice : Continuous fun p : ℝ × ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+      (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) := by
+    have hcontA : Continuous fun p : ℝ × ℝ ↦ vasicekBondA θ σ κ ((T : ℝ) - p.1) := by
+      simp only [vasicekBondA, vasicekBondV, vasicekBondB]
+      fun_prop
+    simp only [vasicekBondPrice]
+    exact hcontA.mul (Real.continuous_exp.comp ((hcontB.mul hcontargs).neg))
+  have hf_t_cont : Continuous fun p : ℝ × ℝ ↦
+      vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2)
+        * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2)
+          - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - p.1) ^ 2) :=
+    hcontprice.mul (hcontargs.sub ((continuous_const :
+      Continuous fun _ : ℝ × ℝ ↦ σ ^ 2 / 2).mul (hcontB.pow 2)))
+  have hf_x_cont : Continuous fun p : ℝ × ℝ ↦
+      -(vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1)))
+        * vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) :=
+    hnegBse.mul hcontprice
+  have hf_xx_cont : Continuous fun p : ℝ × ℝ ↦
+      (vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1))) ^ 2
+        * vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) :=
+    hBse2.mul hcontprice
+  -- the Itô formula along the driver
+  have hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
+      ((fun s _ ↦ Real.exp (κ * (s : ℝ))) t) := fun _ ↦ stronglyMeasurable_const
+  have hscont : ∀ ω : Ω, Continuous (fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ))) :=
+    fun _ ↦ by fun_prop
+  have hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
+      ((fun _ _ ↦ (0 : ℝ)) t) := fun _ ↦ stronglyMeasurable_const
+  have hb_cont : ∀ ω : Ω, Continuous fun s : ℝ≥0 ↦ (0 : ℝ) := fun _ ↦ continuous_const
+  have hIto := ito_formula_adapted_unbounded_process hB T hBmeas hBcont
+    (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) hadap hscont
+    (b := fun _ _ ↦ (0 : ℝ)) hb_adap hb_cont 0
+    (f := fun s x : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
+    (f_t := fun s x : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
+      * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
+        - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2))
+    (f_x := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
+      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
+    (f_xx := fun s x : ℝ ↦ (vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s))) ^ 2
+      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
+    hf_t hf_x hf_xx hf_t_cont hf_x_cont hf_xx_cont
+  have hXc := ae_continuousOn_localItoProcess hB T hBmeas hBcont hadap hscont hb_cont 0
+  have hθX := itoIntegrand_isStronglyPredictable hB T hBmeas hBcont hadap hscont hb_adap hb_cont 0
+    (f_x := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
+      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
+    hf_x_cont
+  -- the driver-path continuities of the deterministic composites
+  have hXcontP : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+      (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) (Icc 0 T) := by
+    filter_upwards [hXc] with ω h
+    exact hcontprice.comp_continuousOn (NNReal.continuous_coe.continuousOn.prodMk h)
+  have hθXc : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦
+      (fun t x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - t) * σ * Real.exp (-(κ * t)))
+        * vasicekBondPrice θ σ κ ((T : ℝ) - t)
+          (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ t + σ * Real.exp (-(κ * t)) * x))
+        (s : ℝ) (localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) s ω)
+      * Real.exp (κ * (s : ℝ))) (Icc 0 T) := by
+    filter_upwards [hXc] with ω h
+    exact ((hnegBse.comp_continuousOn
+      (NNReal.continuous_coe.continuousOn.prodMk h)).mul (hcontprice.comp_continuousOn
+        (NNReal.continuous_coe.continuousOn.prodMk h))).mul
+      (by fun_prop : ContinuousOn (fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ))) (Icc 0 T))
+  have hcongr := ae_predItoIntegral_congr hB T hBmeas hBcont hθX hθXc
+    (isStronglyPredictable_bondIntegrand hB hBmeas hBcont T r₀ θ σ κ)
+    (hXcontP.mono fun ω h ↦ by
+      have hBs : ContinuousOn (fun s : ℝ≥0 ↦
+          vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ) (Icc 0 T) :=
+        ((hcontB.comp (NNReal.continuous_coe.prodMk NNReal.continuous_coe)).mul
+          (continuous_const : Continuous fun _ : ℝ≥0 ↦ σ)).continuousOn
+      exact (hBs.mul h).neg)
+    (ae_of_all μ fun ω s (_ : s ∈ Icc (0 : ℝ≥0) T) ↦ by
+      have hexp1 : Real.exp (-(κ * (s : ℝ))) * Real.exp (κ * (s : ℝ)) = 1 := by
+        rw [← Real.exp_add]
+        simp
+      show -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * Real.exp (-(κ * (s : ℝ))))
+          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+            (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)
+        * Real.exp (κ * (s : ℝ))
+        = -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ
+          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+            (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω))
+      rw [show (-(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * Real.exp (-(κ * (s : ℝ))))
+          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+            (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω))
+        * Real.exp (κ * (s : ℝ))
+        = -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ
+          * (Real.exp (-(κ * (s : ℝ))) * Real.exp (κ * (s : ℝ)))
+          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+            (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) from by ring]
+      rw [hexp1]
+      ring)
+  filter_upwards [hIto, hcongr] with ω hIto hcongr t ht
+  rw [← hcongr t ht]
+  have heq : ∀ u : ℝ≥0, vasicekBondPrice θ σ κ ((T : ℝ) - (u : ℝ))
+      (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T u ω)
+      = vasicekBondPrice θ σ κ ((T : ℝ) - (u : ℝ))
+        (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (u : ℝ) + σ * Real.exp (-(κ * u))
+          * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) u ω) :=
+    fun _ ↦ rfl
+  rw [heq t, hIto t ht, HullWhite.deterministic_at_zero, mul_zero, add_zero, sub_zero]
+  congr 2
+  refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+  have hexp1 : Real.exp (-(κ * (s : ℝ))) * Real.exp (κ * (s : ℝ)) = 1 := by
+    rw [← Real.exp_add]
+    simp
+  have hee : Real.exp (-(κ * (s : ℝ))) ^ 2 = Real.exp (-(2 * κ * (s : ℝ))) := by
+    rw [pow_two, ← Real.exp_add]
+    congr 1
+    ring
+  have he2 : Real.exp (κ * (s : ℝ)) ^ 2 = Real.exp (2 * κ * (s : ℝ)) := by
+    rw [pow_two, ← Real.exp_add]
+    congr 1
+    ring
+  have hsq : (vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * Real.exp (-(κ * (s : ℝ)))) ^ 2
+      = vasicekBondB κ ((T : ℝ) - (s : ℝ)) ^ 2 * σ ^ 2
+        * Real.exp (-(2 * κ * (s : ℝ))) := by
+    rw [mul_pow, mul_pow, hee]
+  have hx2 : Real.exp (-(2 * κ * (s : ℝ))) * Real.exp (2 * κ * (s : ℝ)) = 1 := by
+    rw [← Real.exp_add]
+    simp
+  simp only [mul_zero, add_zero]
+  rw [heq s]
+  have heqS : ∀ u : ℝ≥0, gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T u ω
+      = HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (u : ℝ) + σ * Real.exp (-(κ * u))
+        * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) u ω := fun _ ↦ rfl
+  rw [heqS s]
+  set Pp : ℝ := vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+    (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (s : ℝ) + σ * Real.exp (-(κ * (s : ℝ)))
+      * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) s ω) with hPp
+  rw [he2, hsq]
+  rw [show (vasicekBondB κ ((T : ℝ) - (s : ℝ)) ^ 2 * σ ^ 2
+        * Real.exp (-(2 * κ * (s : ℝ))) * Pp * Real.exp (2 * κ * (s : ℝ)))
+      = Pp * (vasicekBondB κ ((T : ℝ) - (s : ℝ)) ^ 2 * σ ^ 2)
+        * (Real.exp (-(2 * κ * (s : ℝ))) * Real.exp (2 * κ * (s : ℝ))) from by ring]
+  rw [hx2]
+  ring
 
 end MathFin.Rates
