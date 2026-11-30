@@ -31,7 +31,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
 - **`mf-apt-pricing`** (MathFin/Choice/Portfolio/ArbitragePricingTheory.lean): the exact-factor
-  no-arbitrage condition `ExactFactorNoArbitrage` and Ross's premia decomposition
+  no-arbitrage condition `ExactFactorNoArbitrage` and the premia decomposition (the
+  exact-factor relation of Ross 1976, introduction, eqs. (2)-(5), footnote 4; his Theorems I and
+  II are asymptotic)
   `exists_premia_of_exactFactorNoArbitrage` (`a i = lam₀ + ∑ k ∈ t, lam k * β i k` on a finite
   asset set from finite-dimensional duality), the pricing-measure bridge
   `exactFactorNoArbitrage_of_pricingMeasure` (a `Market.IsPricingMeasure` with a deterministic

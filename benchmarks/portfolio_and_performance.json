@@ -1629,7 +1629,7 @@
       },
       "metadata": {
         "chapter": 10,
-        "reference": "Ross arbitrage pricing theory, exact factor model (Ross 1976)",
+        "reference": "Ross arbitrage pricing theory, exact factor model (Ross 1976, introduction, eqs. (2)-(5) and footnote 4; the paper's Theorems I and II are the asymptotic version)",
         "citations": [
           {
             "key": "Ross1976"
@@ -1637,7 +1637,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Exact factor model only: no idiosyncratic residuals and no asymptotics, as in Ross's exact-factor case. Stated over finite asset and factor sets; the premia are not asserted unique in general (existence only), with the one-factor CAPM identification the exception — there the premia are unique. The pricing-measure form assumes a deterministic numeraire and one-period claims paying the factor structure at T. The CAPM identification assumes the tangency first-order condition (as in CAPMEquilibrium, which this module reuses), the loading hypothesis that the single factor's loading is the CAPM beta (the asset's marginal variance in the market portfolio over the market variance), and a zero-loading asset and a nonzero-loading asset; under those it states that every premia decomposition of the excess returns (not of the gross payoff a; that bridge is not formalised, the link goes through lam0_eq_of_zeroLoadingAsset) takes the security market line's form (intercept 0, premium the market excess return). Existence is the exact-factor condition's job, not the identification's."
+        "formalization_scope": "Exact factor model only: no idiosyncratic residuals and no asymptotics, as in the exact-factor relation of Ross (1976), introduction (eqs. (2)-(5), footnote 4); his Theorems I and II are asymptotic. Stated over finite asset and factor sets; the premia are not asserted unique in general (existence only), with the one-factor CAPM identification the exception — there the premia are unique. The pricing-measure form assumes a deterministic numeraire and one-period claims paying the factor structure at T. The CAPM identification assumes the tangency first-order condition (as in CAPMEquilibrium, which this module reuses), the loading hypothesis that the single factor's loading is the CAPM beta (the asset's marginal variance in the market portfolio over the market variance), and a zero-loading asset and a nonzero-loading asset; under those it states that every premia decomposition of the excess returns (not of the gross payoff a; that bridge is not formalised, the link goes through lam0_eq_of_zeroLoadingAsset) takes the security market line's form (intercept 0, premium the market excess return). Existence is the exact-factor condition's job, not the identification's."
       }
     }
   ]

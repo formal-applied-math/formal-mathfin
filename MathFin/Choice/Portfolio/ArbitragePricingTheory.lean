@@ -40,7 +40,8 @@ loading columns.
 
 * `exists_premia_of_exactFactorNoArbitrage`: the decomposition `a i = lam₀ + ∑ k ∈ t,
   lam k * β i k` from the condition at unit prices, over a finite asset set and a finite
-  factor set (Ross 1976, the exact-factor case). The proof is the finite-dimensional
+  factor set (the exact-factor relation of Ross 1976, introduction, eqs. (2)-(5) and
+  footnote 4; his Theorems I and II are asymptotic). The proof is the finite-dimensional
   duality `(Uᗮ)ᗮ = U` for the span `U` of the price vector and the loading columns in the
   Euclidean space of portfolios on `s`, consumed as a private lemma.
 * `exactFactorNoArbitrage_of_pricingMeasure`: a pricing measure (`MathFin.Market.
@@ -69,7 +70,8 @@ loading columns.
 
 ## References
 
-* [S. A. Ross, *The arbitrage theory of capital asset pricing*][Ross1976]
+* [S. A. Ross, *The arbitrage theory of capital asset pricing*][Ross1976], introduction (the
+  exact relation, eqs. (2)-(5), footnote 4; Theorems I and II are the asymptotic version)
 
 ## Tags
 
@@ -164,7 +166,8 @@ private lemma exists_coeffs_of_exactFactorNoArbitrage {ι κ : Type*}
   rw [← hcoord, hcoord', mul_comm (p ↑i) (c none), coeSumT (fun k => lam k * β ↑i k),
     Finset.sum_congr rfl fun k (_ : k ∈ (Finset.univ : Finset ↥t)) => by rw [← hlamcoe k]]
 
-/-- **The arbitrage pricing theory decomposition** (Ross 1976, exact factor model). If every
+/-- **The arbitrage pricing theory decomposition** (exact factor model, the relation of Ross
+1976, introduction). If every
 portfolio on the assets `s` that costs nothing (the assets are priced at one) and carries no
 factor exposure has zero constant payoff part, the constant parts `a i` are affine in the
 loadings:
@@ -273,8 +276,9 @@ theorem exactFactorNoArbitrage_of_pricingMeasure
   have hfne : f 0 / f T ≠ 0 := div_ne_zero (hfpos 0).ne' (hfpos T).ne'
   exact (mul_eq_zero.mp (by rw [← hval]; exact hinteg)).resolve_left hfne
 
-/-- **The arbitrage pricing theory decomposition from a pricing measure** (Ross 1976, exact
-factor model): if a market with deterministic numéraire `f` and a pricing measure `Q` up to `T`
+/-- **The arbitrage pricing theory decomposition from a pricing measure** (exact factor model,
+the relation of Ross 1976, introduction): if a market with deterministic numéraire `f` and a
+pricing measure `Q` up to `T`
 has assets `i ∈ s` paying `a i + ∑ k ∈ t, β i k * F k` at `T`, then there is an intercept `lam₀`
 and factor premia `lam k` with, for every asset `i ∈ s`,
 
