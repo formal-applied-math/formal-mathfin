@@ -4317,10 +4317,10 @@
     },
     "mf-mc-greeks-euler-step": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-11-29",
-      "elapsed_s": 2.5,
-      "input_hash": "2063eafc3ac544d5d66a2385da0af554292281aba894285cfd40e51f775acf50",
-      "verified_at_commit": "10d36e6"
+      "date": "2026-11-30",
+      "elapsed_s": 4.2,
+      "input_hash": "4bed1e6beab65856c6276868d5357ea92e6d783f08c2bd7d8ccaffe791957c2c",
+      "verified_at_commit": "d1be8fc"
     },
     "mf-mean-variance-kkt-mean-sd-tradeoff": {
       "benchmark_file": "portfolio_and_performance.json",
