@@ -64,8 +64,9 @@ equilibrium among all demands is a separate open problem and is not claimed here
   (the blueprint node `thm:kyle-equilibrium`).
 * `kyleMarket_isPricingMeasure`: the market maker's price process `kylePrice` with the projection
   slope is almost surely the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the flow
-  filtration (date `1` is `kyleMarketEfficiency`, date `0` is `E[v] = p₀`), hence a `P`-martingale,
-  and `P` is a pricing measure of the discrete market whose traded asset is that price process.
+  filtration (date `1` is `kyleMarketEfficiency`, date `0` is `E[v] = p₀`), and `P` prices the
+  discrete market whose traded asset is that price process (the price process being a
+  `P`-martingale, as a step of the proof).
 * `kyleMaxCoefficients`: the best-response condition alone pins the coefficients: a demand slope
   whose linear demand is an unrestricted maximizer at every signal has `λ > 0` and `β = 1/(2λ)`.
 * `measurable_kyleFlow`: the order flow is measurable.
@@ -313,9 +314,9 @@ lemma kylePrice_adapted (lam : ℝ) {f : Ω → ℝ} (hf : Measurable f) (p₀ :
 slope `β·σ_v²/(β²·σ_v² + σ_u²)`. The price process `kylePrice lam flow p₀` (`p₀` before the order
 flow is observed, `p₀ + lam·flow` after) is almost surely the conditional-expectation process
 `n ↦ P[v | 𝓖 n]` along the flow filtration, which at date `1` is the efficiency identity
-`kyleMarketEfficiency` and at date `0` is `E[v] = p₀`. Consequently the price process is a
-`P`-martingale, and `P` is a pricing measure, at every horizon `T`, of the discrete market whose
-traded asset is the market maker's own price. -/
+`kyleMarketEfficiency` and at date `0` is `E[v] = p₀`. Hence `P` is a pricing measure, at every
+horizon `T`, of the discrete market whose traded asset is the market maker's own price: `P` prices
+the market it trades (the price process being a `P`-martingale, as a step of the proof). -/
 theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) (T : ℕ) :
     (Contracts.DiscreteMarket.toMarket P
         (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β))
@@ -338,7 +339,7 @@ theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : �
       refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω ↦ ?_)
         (kyleMarketEfficiency h β).symm
       simp [kylePrice, hn]
-  set F := kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) with hFdef
+  set F := kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β)
   have hmart : Martingale
       (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) F P := by
     refine ⟨fun n ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n, fun i j hij ↦ ?_⟩

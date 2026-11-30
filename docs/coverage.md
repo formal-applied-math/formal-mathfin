@@ -52,11 +52,16 @@ E[u] = 0; the best response at every signal forces lam > 0 and beta = 1/(2*lam)
 model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
 kyleMarket_isPricingMeasure shows that the market maker's price process (p0, then p0 + lam*flow with
 the projection slope) is almost surely the conditional-expectation process E[v | order flow] and
-that P is a pricing measure of the market whose traded asset is that price; kyleEquilibrium_exists
-takes its efficiency conjunct from it, and the date-1 case is kyleMarketEfficiency. The other
-results above, including kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients,
-existsKyleEquilibrium, kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure,
-are module-only results; every theorem of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+that P prices the market whose traded asset is that price (the price process being a P-martingale,
+as a step of the proof); kyleEquilibrium_exists takes its efficiency conjunct from it, and the
+date-1 case is kyleMarketEfficiency.
+
+Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope
+(kyleEquilibrium_exists), and necessity of the coefficients from the expected-profit integral
+(kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
+kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
+kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
+every theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
 MathFin/AxiomAuditGen.lean.
 
 Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
