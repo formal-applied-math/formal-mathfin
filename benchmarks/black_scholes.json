@@ -288,11 +288,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Implied volatility uniqueness (Hull 19.10, Shreve 4.5)",
+        "reference": "Implied volatility uniqueness (Hull 15.11, Shreve 4.5)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           },
           {
             "key": "ShreveSCFII",
@@ -2207,11 +2207,11 @@
       },
       "metadata": {
         "chapter": 21,
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed. (2021), ch. 21; S. Burgos and M. B. Giles, The computation of Greeks with multilevel Monte Carlo, technical report, December 2010; arXiv:1102.1348, 2011, sections 1.2 and 2.1 (pathwise and likelihood-ratio delta only; their section 2.1 discretizes with the Milstein scheme); P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), section 6.1.1 (the Euler scheme)",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed. (2021), ch. 21 (Basic Numerical Procedures), section 21.6 (Monte Carlo Simulation); S. Burgos and M. B. Giles, The computation of Greeks with multilevel Monte Carlo, technical report, December 2010; arXiv:1102.1348, 2011, sections 1.2 and 2.1 (pathwise and likelihood-ratio delta only; their section 2.1 discretizes with the Milstein scheme); P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), section 6.1.1 (the Euler scheme)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 21"
+            "locator": "21.6"
           },
           {
             "key": "BurgosGiles2010",

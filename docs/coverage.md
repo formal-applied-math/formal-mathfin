@@ -63,8 +63,8 @@ the corpus.
   exact step's mean `S₀e^{rΔ}`, underestimates it) and `eulerGbmStep_variance_le_exact` (the
   Euler variance `σ²S₀²Δ` is at most the exact step's `S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for `0 ≤ rΔ`),
   with the two moment equalities `eulerGbmStep_mean_eq` and `eulerGbmStep_variance_eq` public module results and the general-mean Gaussian helpers
-  public in the Probability area. Cited: Hull 11th ed. ch. 21 (the discrete
-  step and the bump-and-revalue recipe with common random streams); Burgos & Giles,
+  public in the Probability area. Cited: Hull 11th ed. ch. 21 (Basic
+  Numerical Procedures; §21.6 Monte Carlo Simulation); Burgos & Giles,
   arXiv:1102.1348, §1.2 and §2.1 (the pathwise and likelihood-ratio delta; their §2.1 uses the Milstein
   scheme, not the Euler scheme this entry proves things about); Glasserman, *Monte Carlo
   Methods in Financial Engineering*, §6.1.1 (the Euler scheme). Disclosed out of scope: delta only (not vega, gamma or the other Greeks); one Euler

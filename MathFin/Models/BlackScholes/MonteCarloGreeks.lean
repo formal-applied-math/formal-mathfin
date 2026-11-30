@@ -79,6 +79,7 @@ statement about the bias of an Euler-scheme price, nor any convergence of the sc
 * [P. Glasserman, *Monte Carlo Methods in Financial Engineering*][Glasserman2003], §6.1.1
   (the Euler scheme)
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21
+  (Basic Numerical Procedures), §21.6 (Monte Carlo Simulation)
 
 ## Tags
 
