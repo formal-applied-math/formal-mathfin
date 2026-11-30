@@ -8,12 +8,9 @@ module
 public import MathFin.Models.Binomial.Model
 public import MathFin.Models.Binomial.PathMeasure
 public import MathFin.Models.Binomial.Binomial
-public import MathFin.Models.Binomial.SnellEnvelope
-public import MathFin.Pricing.DiscreteMarket
 public import MathFin.Pricing.Market
 public import MathFin.Probability.Martingales.TimeChange
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Probability.Independence.InfinitePi
 
 /-!
 # The two-asset binomial tree with correlated moves
@@ -25,17 +22,23 @@ and joint up-and-up mass exceeding the independent product by the correlation te
 `rho * pairSd q1 q2` (`pairCov`). The table is the unique one with those marginals and joint
 up mass (`pairMass_unique`: for a free joint up-mass the marginals determine the other three
 cells). The covariance of the two move indicators is exactly `pairCov` (`pairMass_covariance`),
-and `rho` is defined as that covariance over `pairSd`, the product of the indicator standard
-deviations for marginals strictly inside `[0, 1]`. A correlated pair exists exactly when
-`pairCov` lies between the two sharp bounds of `pairMass_nonneg_iff`: at the upper bound the
-joint law is comonotone (up-up mass `min q1 q2`) and at the lower bound countermonotone, the
-two-point grid instance of the classical sharp bounds on a joint law with given marginals
-(Tankov).
+and `rho` is the indicator correlation whenever `pairSd` (the product of the indicator
+standard deviations) is positive, that is for marginals strictly inside `[0, 1]`. A correlated
+pair exists exactly when `pairCov` lies between the two sharp bounds of
+`pairMass_nonneg_iff`: at the upper bound the joint law is comonotone (up-up mass `min q1 q2`)
+and at the lower bound countermonotone, the two-point grid instance of the classical sharp
+bounds on a joint law with given marginals (Tankov).
 
 The path machinery for the step-pair alphabet `Bool × Bool` (`PairAdaptedAt`, `pairFiltration`,
-`condExp_pairFiltration_succ`, `martingale_pair_of_oneStep`) parallels `PathAdaptedAt`,
-`flipFiltration` and `martingale_of_oneStep` of the one-asset tree; generalising both to a
-finite alphabet is a follow-up.
+`stronglyMeasurable_pairFiltration_iff`, `indep_pairFlip_pairFiltration`,
+`integral_pairFlip_indicator`, `condExp_pairFiltration_succ`, `martingale_pair_of_oneStep`)
+parallels `PathAdaptedAt`, `flipFiltration` and `martingale_of_oneStep` of the one-asset tree.
+Likewise `pairFlipMeasure_flips_preimage` (and `_pos`) and `integral_comp_pairFlips` copy
+`coinFlipMeasure_flips_preimage` (and `_pos`) and `integral_comp_flips`,
+`pairFlipMeasure_trim_equiv` repeats the `key` argument of `Girsanov.coinFlipMeasure_trim_equiv`,
+and `twoAssetMarket` and `price_twoAssetMarket` build a `Market` by hand beside
+`DiscreteMarket.ofTimeChange` and `Binomial.price_market`. Generalising these to a finite
+alphabet is a follow-up.
 
 On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that pair
 (`pairFlipMeasure`), each asset's own moves are i.i.d. Bernoulli: pushing the joint law forward
@@ -54,17 +57,15 @@ node average of one asset's discounted spot collapses to that asset's two-cell a
 law are equivalent on the information of the horizon
 (`pairFlipMeasure_trim_equiv`).
 
-An option on the joint moves is priced by the finite sum over the `2^N` step-pair patterns
+An option on the joint moves is priced by the finite sum over the `4^N` step-pair patterns
 weighted by the products of the one-step masses (`integral_comp_pairFlips`,
 `price_twoAssetMarket_pay`), and at one step the discounted price is the discounted four-cell
-table (`twoAssetPrice_oneStep`). Incompleteness is visible in the statement: the pricing measure
-is a one-parameter family indexed by the feasible correlation, so options on the joint moves
-have a correlation spread the single-asset tree does not.
+table (`twoAssetPrice_oneStep`). The i.i.d. pricing measures proved here form a
+one-parameter family indexed by the feasible correlation; non-uniqueness and the full set of
+pricing measures are not proved.
 
-Hull's three approaches to modeling two correlated variables on a tree are transforming to
-uncorrelated variables, adjusting the node positions, and adjusting the probabilities
-(OFOD 11th ed., §27.7); this module formalizes the third: the marginals stay the CRR
-one-asset probabilities and the correlation enters the joint probabilities.
+The marginals stay the one-asset CRR up-probabilities and the correlation enters the joint
+probabilities: the tree adjusts the probabilities, not the node positions.
 
 ## Main definitions
 
@@ -83,7 +84,7 @@ one-asset probabilities and the correlation enters the joint probabilities.
 * `pairMass_unique`: the table is the unique one with its marginals and joint up mass.
 * `pairMass_covariance`: the move indicators' covariance is `pairCov`, that is `rho` times
   `pairSd`.
-* `pairMass_nonneg_iff`: feasibility ↔ `rho` between the comonotone and countermonotone
+* `pairMass_nonneg_iff`: feasibility ↔ `pairCov` between the comonotone and countermonotone
   bounds (Fréchet–Hoeffding on the two-point grid).
 * `pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`: each asset's moves alone are the
   one-asset coin-flip law.
@@ -96,10 +97,6 @@ one-asset probabilities and the correlation enters the joint probabilities.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §27.7 (Modeling Two
-  Correlated Variables Using a 3-Dimensional Tree; cited for the three-approaches framing only,
-  the formulas of that section were not consulted and the joint probabilities here are derived
-  in this module)
 * [P. Tankov, *Improved Frechet bounds and model-free pricing of multi-asset options*][Tankov2010],
   (the classical Fréchet–Hoeffding bounds this feasibility theorem instantiates)
 * [J. C. Cox, S. A. Ross and M. Rubinstein, *Option pricing: a simplified
@@ -184,13 +181,13 @@ theorem pairMass_unique {q1 q2 : ℝ} {c : ℝ} {m : Bool × Bool → ℝ}
     m (true, false) = q1 * (1 - q2) - c
       ∧ m (false, true) = (1 - q1) * q2 - c
       ∧ m (false, false) = (1 - q1) * (1 - q2) + c := by
-  have hcol1 : m (true, true) + m (true, false) = q1 := by simpa using h1 true
-  have hcol2 : m (true, true) + m (false, true) = q2 := by simpa using h2 true
-  have hrow2 : m (true, false) + m (false, false) = 1 - q2 := by simpa using h2 false
-  rw [hj] at hcol1 hcol2
+  have hrow1 : m (true, true) + m (true, false) = q1 := by simpa using h1 true
+  have hcol1 : m (true, true) + m (false, true) = q2 := by simpa using h2 true
+  have hcol2 : m (true, false) + m (false, false) = 1 - q2 := by simpa using h2 false
+  rw [hj] at hrow1 hcol1
   have htf' : m (true, false) = q1 - (q1 * q2 + c) := by linarith
   have hft' : m (false, true) = q2 - (q1 * q2 + c) := by linarith
-  rw [htf'] at hrow2
+  rw [htf'] at hcol2
   constructor
   · rw [htf']; ring
   constructor
@@ -213,10 +210,10 @@ lemma pairSd_pos {q1 q2 : ℝ} (h1 : 0 < q1) (h1' : q1 < 1) (h2 : 0 < q2) (h2' :
 /-- **Feasibility of the correlated Bernoulli pair (Fréchet–Hoeffding on the two-point grid).**
 Every cell of the table is nonnegative exactly when the correlation term
 `pairCov q1 q2 rho` lies between the two bounds `-min (q1 q2) ((1-q1) (1-q2))` and
-`min (q1 (1-q2)) ((1-q1) q2)`. For marginals strictly inside `[0, 1]` (`pairSd_pos`, so the
-bounds are nonzero multiples of `rho`), the upper end is the comonotone joint law (up-up mass
+`min (q1 (1-q2)) ((1-q1) q2)`. For marginals strictly inside `[0, 1]`, `pairSd_pos` makes
+`pairCov` a nonzero multiple of `rho`. The upper end is the comonotone joint law (up-up mass
 `min (q1, q2)`) and the lower end the countermonotone one: the classical sharp bounds on a
-joint law with given marginals (Tankov, eq. (2)). -/
+joint law with given marginals (Tankov). -/
 theorem pairMass_nonneg_iff (q1 q2 rho : ℝ) :
     (∀ b, 0 ≤ pairMass q1 q2 rho b) ↔
       pairCov q1 q2 rho ∈ Set.Icc (-(min (q1 * q2) ((1 - q1) * (1 - q2))))
@@ -245,8 +242,8 @@ theorem pairMass_nonneg_iff (q1 q2 rho : ℝ) :
 up-moves exceeds the product of the marginals by exactly the correlation term: with the
 indicator convention $E[\mathbb{1}_1 \mathbb{1}_2] - E[\mathbb{1}_1] E[\mathbb{1}_2]
 = \rho \sqrt{q_1 (1 - q_1) q_2 (1 - q_2)}$. For marginals strictly inside `[0, 1]`, `pairSd` is
-the product of the indicator standard deviations (`pairSd_pos`), and `rho` is defined as the
-covariance over that product. -/
+the product of the indicator standard deviations (`pairSd_pos`), and `rho` is the indicator
+correlation. -/
 theorem pairMass_covariance (q1 q2 rho : ℝ) :
     (∑ b : Bool × Bool, pairMass q1 q2 rho b * ((if b.1 then 1 else 0) * (if b.2 then 1 else 0)))
       - (∑ b : Bool × Bool, pairMass q1 q2 rho b * if b.1 then 1 else 0)
@@ -559,18 +556,6 @@ lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
   rw [integral_fintype Integrable.of_finite]
   simp [measureReal_def, pairPMF_apply, ENNReal.toReal_ofReal (h b), Finset.sum_ite_eq']
 
-/-- Finitely many almost-sure equalities add up to one between the sums. -/
-lemma eventualSum_congr {ι : Type*} {s : Finset ι} {Ω : Type*}
-    {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {f g : ι → Ω → ℝ} (h : ∀ i ∈ s, f i =ᵐ[μ] g i) :
-    (∑ i ∈ s, f i) =ᵐ[μ] ∑ i ∈ s, g i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact Filter.EventuallyEq.rfl
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self i s)).add
-      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
-
 /-- The conditional expectation given the first `n` step-pairs of an `(n + 1)`-adapted function
 is the four-cell node average of its children under the joint law. -/
 theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ}
@@ -621,7 +606,7 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
     simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
   refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
   refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable h) _).trans ?_
-  refine (eventualSum_congr
+  refine (eventuallyEq_sum
     (g := fun b ω ↦ f (Function.update ω n b) * pairMass q1 q2 rho b)
     (fun b _ ↦ ?_)).trans ?_
   · refine (condExp_mul_of_stronglyMeasurable_left
@@ -737,7 +722,7 @@ joint law, when `q1` is the first asset's risk-neutral up-probability: the node 
 four joint moves collapses to the first asset's node average (`pairMass_firstCoordMoment`,
 `crrUpProb_mul_up_add`). -/
 theorem martingale_pair_discountedSpot1 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
-    (hna : BinomialNoArb (u 0) (d 0) r) (hqcrr : crrUpProb (u 0) (d 0) r = (q1 : ℝ)) :
+    (hna : BinomialNoArb (u 0) (d 0) r) (hqcrr : crrUpProb (u 0) (d 0) r = q1) :
     Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot1 S₀ u d n ω)
       pairFiltration (pairFlipMeasure q1 q2 rho h) := by
   refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
@@ -754,7 +739,7 @@ theorem martingale_pair_discountedSpot1 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
     rw [hspot b]
     ring
   refine Eq.trans (Finset.sum_congr rfl fun b _ ↦ hstep b) ?_
-  rw [← Finset.mul_sum, pairMass_firstCoordMoment (q1 : ℝ) (q2 : ℝ) rho (u 0) (d 0), ← hqcrr,
+  rw [← Finset.mul_sum, pairMass_firstCoordMoment q1 q2 rho (u 0) (d 0), ← hqcrr,
     crrUpProb_mul_up_add (u 0) (d 0) r hna]
   rw [show -(r * (n + 1 : ℕ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
   have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
@@ -763,7 +748,7 @@ theorem martingale_pair_discountedSpot1 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
 /-- **The discounted spot of the second asset is a martingale** of the pair filtration under the
 joint law, when `q2` is the second asset's risk-neutral up-probability. -/
 theorem martingale_pair_discountedSpot2 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
-    (hna : BinomialNoArb (u 1) (d 1) r) (hqcrr : crrUpProb (u 1) (d 1) r = (q2 : ℝ)) :
+    (hna : BinomialNoArb (u 1) (d 1) r) (hqcrr : crrUpProb (u 1) (d 1) r = q2) :
     Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot2 S₀ u d n ω)
       pairFiltration (pairFlipMeasure q1 q2 rho h) := by
   refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
@@ -780,7 +765,7 @@ theorem martingale_pair_discountedSpot2 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
     rw [hspot b]
     ring
   refine Eq.trans (Finset.sum_congr rfl fun b _ ↦ hstep b) ?_
-  rw [← Finset.mul_sum, pairMass_secondCoordMoment (q1 : ℝ) (q2 : ℝ) rho (u 1) (d 1), ← hqcrr,
+  rw [← Finset.mul_sum, pairMass_secondCoordMoment q1 q2 rho (u 1) (d 1), ← hqcrr,
     crrUpProb_mul_up_add (u 1) (d 1) r hna]
   rw [show -(r * (n + 1 : ℕ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
   have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
@@ -899,8 +884,8 @@ time change, and the two laws are equivalent on the step-pairs made by the horiz
 theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
     (S₀ u d : Fin 2 → ℝ) (r h : ℝ) (hh : 0 ≤ h)
     (hna1 : BinomialNoArb (u 0) (d 0) r) (hna2 : BinomialNoArb (u 1) (d 1) r)
-    (hq1crr : crrUpProb (u 0) (d 0) r = (q1 : ℝ))
-    (hq2crr : crrUpProb (u 1) (d 1) r = (q2 : ℝ))
+    (hq1crr : crrUpProb (u 0) (d 0) r = q1)
+    (hq2crr : crrUpProb (u 1) (d 1) r = q2)
     (hposQ : ∀ b, 0 < pairMass q1 q2 rho b)
     (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b)
     (T : ℝ≥0) :
@@ -930,7 +915,7 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
 
 open MathFin.Contracts
 
-/-- The joint-move expectation as a finite sum over the `2^N` step-pair patterns, weighted by
+/-- The joint-move expectation as a finite sum over the `4^N` step-pair patterns, weighted by
 the product of the one-step masses. -/
 theorem integral_comp_pairFlips {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     (N : ℕ) (F : (Fin N → Bool × Bool) → ℝ) :
@@ -1003,7 +988,7 @@ theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : 
 /-- **The two-asset market prices an option on the joint moves at its tree sum.** A cash flow at
 `T` on step `N` paying `g` of the two spots is priced by the market, under any feasible joint
 law (in particular the one with the CRR marginals, `isPricingMeasure_pairFlipMeasure`), at the
-discounted sum over the `2^N` step-pair patterns of the product of the one-step masses times
+discounted sum over the `4^N` step-pair patterns of the product of the one-step masses times
 the payoff at the joint node. -/
 theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
     (r h : ℝ) (hh : 0 ≤ h) {q1 q2 rho : ℝ} (hpos : ∀ b, 0 ≤ pairMass q1 q2 rho b)

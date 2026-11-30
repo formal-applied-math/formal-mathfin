@@ -29,26 +29,26 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 ### Two-asset binomial tree with correlated moves (2026-11-29)
 
 Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
-`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree (Hull OFOD 11th ed.
-section 27.7 for the three-approaches framing only; the derivation is in the module) is closed at
-`full`. The correlated Bernoulli pair
-`pairMass q1 q2 rho` has Bernoulli marginals for any parameters
-(`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`) and is the unique table
-with its marginals and joint up mass (`pairMass_unique`); its move indicators' covariance is
-`pairCov` (`pairMass_covariance`), with `rho` defined as that covariance over `pairSd`; a pair exists exactly when `pairCov` lies between the comonotone and
-countermonotone bounds (`pairMass_nonneg_iff`, the two-point-grid instance of the
-Frechet-Hoeffding sharp bounds, Tankov arXiv:1004.4153). On the step-pair paths
-`pairFlipMeasure`, each asset's own moves are the one-asset coin-flip law
-(`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each deflated spot is a
-pair-filtration martingale (`martingale_pair_discountedSpot1`, `martingale_pair_discountedSpot2`),
-the joint law with CRR marginals prices the two-asset market
-(`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
-discounted sum over the `2^N` step-pair patterns (`integral_comp_pairFlips`,
+`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
+correlation carried by the joint one-step probabilities, is closed at `full`. The correlated
+Bernoulli pair `pairMass q1 q2 rho` has Bernoulli marginals for any parameters
+(`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`); for a free joint up mass the
+marginals determine the table (`pairMass_unique`). Its move indicators' covariance is `pairCov`
+(`pairMass_covariance`), and `rho` is the indicator correlation when `pairSd` is positive. A
+pair exists exactly when `pairCov` lies between the comonotone and countermonotone bounds
+(`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
+Tankov arXiv:1004.4153); for `q1` different from `q2` the feasible `rho` range is a strict
+subinterval of `[-1, 1]`. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
+the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
+deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
+`martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
+market (`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
+discounted sum over the `4^N` step-pair patterns (`integral_comp_pairFlips`,
 `price_twoAssetMarket_pay`), the one-step case being the discounted four-cell table
 (`twoAssetPrice_oneStep`). Not proved: the five-node Boyle lattice, correlation that varies
-across steps, monitoring off the grid, and the correlation-spread comparison between pricing
-measures (the market is incomplete; the pricing measure is a one-parameter family indexed by
-the feasible correlation).
+across steps, monitoring off the grid, and incompleteness (that distinct `rho` give distinct
+prices, and the full set of pricing measures); the i.i.d. pricing measures proved here form a
+one-parameter family indexed by the feasible correlation.
 
 ### The 2026-11-25 merge
 
