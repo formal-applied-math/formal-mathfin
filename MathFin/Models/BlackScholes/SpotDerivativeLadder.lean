@@ -173,9 +173,8 @@ theorem iteratedDeriv_one_bsV_eq_delta {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 <
 
 /-- **The spot-derivative ladder**: for every `k ≥ 2`, the `k`-th spot derivative of the
 Black–Scholes call is the closed form `ϕ(d₁) P_{k−2}(d₁, w) / (s w)^{k−1}` with `w = σ√τ` and
-`P` the coefficient polynomials `bsSpotPoly`. The first values agree with the Greeks on
-`main`: `P_1 x w = −(x + w)` gives the speed of `HigherGreeks`, and the rung `k = 1` is the
-delta. -/
+`P` the coefficient polynomials `bsSpotPoly`. The first values are the Greeks of
+`HigherGreeks`: `P_1 x w = −(x + w)` gives the speed, and the rung `k = 1` is the delta. -/
 theorem iteratedDeriv_add_two_bsV_eq_spotPoly (k : ℕ) {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) :
     iteratedDeriv (k + 2) (fun u ↦ bsV K r σ u τ) s
