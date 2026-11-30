@@ -61,7 +61,7 @@ Corpus example pins: existence in the expected-profit form with efficiency at th
 (kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
 kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
 kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
-every theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+every public theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
 MathFin/AxiomAuditGen.lean.
 
 Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
