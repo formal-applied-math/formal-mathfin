@@ -1624,8 +1624,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-30",
       "elapsed_s": 4.4,
-      "input_hash": "384259e106b50cfbb284b02a990822ae335c64055ef7edefea39ed9038981765",
-      "verified_at_commit": "1a7e233"
+      "input_hash": "3f9fa79fa0564be13953bd3bab83a3fc7aacde2f714204ddfc338e555b2bf8f0",
+      "verified_at_commit": "f340fce"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
