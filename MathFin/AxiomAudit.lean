@@ -62,6 +62,11 @@ Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.iteratedDeriv_add_two_bsV_eq_spotPoly
 
+/-- info: 'MathFin.hasDerivAt_delta_bsV_pde' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_delta_bsV_pde
+
 /-- info: 'MathFin.hasDerivAt_gamma_bsV_pde' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs in

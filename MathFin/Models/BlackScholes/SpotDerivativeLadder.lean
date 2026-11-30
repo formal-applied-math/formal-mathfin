@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Models.BlackScholes.HigherGreeks
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -29,7 +30,7 @@ maturity-time form of Gocsei–Sahel's eq. (17)); the delta and gamma levels are
   `∂_τ ∂_S²V = ½σ²s² ∂_S⁴V + (r + 2σ²)s ∂_S³V + (r + σ²) ∂_S²V` (`hasDerivAt_gamma_bsV_pde`).
 
 Through the Black–Scholes market the same ladder is the ladder of the call's market price as a
-function of the spot (`iteratedDeriv_price_eq_spotPoly`).
+function of the spot (`iteratedDeriv_add_two_price_eq_spotPoly`).
 
 Not proved here: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives
 of `bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the martingale
@@ -48,8 +49,8 @@ property of the discounted derivative processes.
 * `hasDerivAt_spotPolyLadder`: the ladder step, the derivative of one closed form is the next.
 * `hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`: the differentiated PDE at the delta and
   gamma levels.
-* `iteratedDeriv_price_eq_spotPoly`: the ladder for the call's market price in the Black–Scholes
-  market.
+* `iteratedDeriv_add_two_price_eq_spotPoly`: the ladder for the call's market price in the
+  Black–Scholes market.
 
 ## References
 
@@ -216,13 +217,14 @@ theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
   rw [Real.sq_sqrt hτ.le]
   ring
 
-/-- The first coefficient polynomial: `P_1 x w = −(x + w)`. -/
-private lemma bsSpotPoly_one (x w : ℝ) : bsSpotPoly 1 x w = -(x + w) := by
+/-- The first coefficient polynomial: `P_1 x w = −(x + w)`, so the third spot derivative
+(the speed of `HigherGreeks`) reads `−ϕ(d₁)(d₁ + w) / (s w)²`. -/
+lemma bsSpotPoly_one (x w : ℝ) : bsSpotPoly 1 x w = -(x + w) := by
   simp only [bsSpotPoly]
   simp
 
 /-- The second coefficient polynomial: `P_2 x w = (x + w)(x + 2 w) − 1`. -/
-private lemma bsSpotPoly_two (x w : ℝ) : bsSpotPoly 2 x w = (x + w) * (x + 2 * w) - 1 := by
+lemma bsSpotPoly_two (x w : ℝ) : bsSpotPoly 2 x w = (x + w) * (x + 2 * w) - 1 := by
   simp only [bsSpotPoly]
   simp
   ring
