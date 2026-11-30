@@ -56,14 +56,11 @@ namespace MathFin.Funding
 open Real MeasureTheory intervalIntegral
 
 /-- The funded discount of a deterministic stream: with funding rate `f` and intensity `lam`
-integrable on `[0, T]`, `exp{−∫₀ˢ(f+lam)} = e^{−fs}·hazardSurvival lam s` for `s ∈ [0, T]`. -/
+integrable on `[0, T]`, `exp{−∫₀ˢ(f+lam)} = e^{−fs}·hazardSurvival lam s` for every `s` in the
+span of `0` and `T`. -/
 private theorem fundedDiscount_eq {f : ℝ} {lam : ℝ → ℝ} {T : ℝ}
-    (hT : 0 ≤ T) (hlam : IntervalIntegrable lam volume 0 T) {s : ℝ}
-    (hs : s ∈ Set.uIcc (0 : ℝ) T) :
+    (hlam : IntervalIntegrable lam volume 0 T) {s : ℝ} (hs : s ∈ Set.uIcc (0 : ℝ) T) :
     rexp (-(∫ u in (0:ℝ)..s, f + lam u)) = rexp (-(f * s)) * hazardSurvival lam s := by
-  have hsT : s ≤ T := by
-    have h := hs.2
-    rwa [max_eq_right hT] at h
   have hlams : IntervalIntegrable lam volume 0 s :=
     hlam.mono_set (Set.uIcc_subset_uIcc (by simp) hs)
   have hexp : ∫ u in (0:ℝ)..s, f + lam u = f * s + ∫ u in (0:ℝ)..s, lam u := by
@@ -78,33 +75,23 @@ continuously at the deterministic rate `f` against the deterministic default int
 prices as the same stream read against the risky annuity kernel at rate `f`,
 `∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`. -/
 theorem stream_eq_riskyAnnuityWeighted {c lam : ℝ → ℝ} {f T : ℝ}
-    (hT : 0 ≤ T) (hlam : IntervalIntegrable lam volume 0 T) :
+    (hlam : IntervalIntegrable lam volume 0 T) :
     ∫ s in (0:ℝ)..T, c s * rexp (-(∫ u in (0:ℝ)..s, f + lam u))
       = ∫ s in (0:ℝ)..T, c s * rexp (-(f * s)) * hazardSurvival lam s := by
   refine intervalIntegral.integral_congr fun s hs => ?_
-  rw [fundedDiscount_eq hT hlam hs]
+  rw [fundedDiscount_eq hlam hs]
   ring
 
 /-- **The continuous-funding limit for the unit stream**: a unit payoff stream funded
 continuously at the rate `f` against intensity `lam` prices as the risky annuity at the
 funding rate, `∫₀ᵀ exp{−∫₀ˢ(f+lam)} ds = Cox.cdsAnnuity f lam T`. -/
 theorem unitStream_eq_cdsAnnuity {lam : ℝ → ℝ} {f T : ℝ}
-    (hT : 0 ≤ T) (hlam : IntervalIntegrable lam volume 0 T) :
+    (hlam : IntervalIntegrable lam volume 0 T) :
     ∫ s in (0:ℝ)..T, rexp (-(∫ u in (0:ℝ)..s, f + lam u)) = Cox.cdsAnnuity f lam T := by
-  have h := stream_eq_riskyAnnuityWeighted (c := fun _ : ℝ ↦ 1) (f := f) hT hlam
+  have h := stream_eq_riskyAnnuityWeighted (c := fun _ : ℝ ↦ 1) (f := f) hlam
   simp only [one_mul] at h
   rw [Cox.cdsAnnuity]
   exact h
-
-/-- At flat intensity `lam`, the survival factor is the flat discount `e^{−lam·s}`. -/
-private theorem hazardSurvival_const_rexp (f lam s : ℝ) :
-    rexp (-(f * s)) * hazardSurvival (fun _ ↦ lam) s = rexp (-((f + lam) * s)) := by
-  have hS : hazardSurvival (fun _ ↦ lam) s = rexp (-(lam * s)) := by
-    change rexp (-(∫ u in (0:ℝ)..s, lam)) = rexp (-(lam * s))
-    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm]
-  rw [hS, ← Real.exp_add]
-  congr 1
-  ring
 
 /-- **Flat funding and flat intensity**: with funding rate `f` and intensity `lam` constant,
 the funded discount collapses to one flat rate and the funded unit stream is the risky annuity
@@ -112,7 +99,7 @@ at the funding rate, `∫₀ᵀ e^{−(f+lam)·s} ds = Cox.cdsAnnuity f (fun _ �
 horizon `T`. -/
 theorem unitStream_const_eq_cdsAnnuity (f lam T : ℝ) :
     ∫ s in (0:ℝ)..T, rexp (-((f + lam) * s)) = Cox.cdsAnnuity f (fun _ ↦ lam) T := by
-  rw [Cox.cdsAnnuity]
-  exact intervalIntegral.integral_congr fun s _ => (hazardSurvival_const_rexp f lam s).symm
+  rw [Cox.cdsAnnuity_eq_riskyAnnuity]
+  rfl
 
 end MathFin.Funding
