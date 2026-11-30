@@ -2581,10 +2581,10 @@
     },
     "mf-correlated-asset-trees": {
       "benchmark_file": "binomial.json",
-      "date": "2026-11-29",
-      "elapsed_s": 4.0,
-      "input_hash": "91f39926b928c29884e4e53851c6e45b88441b0c92f516b4c03e2a92eb9ce60a",
-      "verified_at_commit": "bfec479"
+      "date": "2026-11-30",
+      "elapsed_s": 6.3,
+      "input_hash": "28701bef9a5f5443c08294909dc85860df3d0e07e00aef09feb83d186b248597",
+      "verified_at_commit": "74df8e5"
     },
     "mf-coupon-bond-strict-anti": {
       "benchmark_file": "interest_rates.json",
