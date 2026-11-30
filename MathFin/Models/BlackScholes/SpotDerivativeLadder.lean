@@ -46,7 +46,6 @@ property of the discounted derivative processes.
 * `iteratedDeriv_add_two_bsV_eq_spotPoly`: the closed form of the `k`-th spot derivative, for
   every `k ≥ 2`.
 * `iteratedDeriv_one_bsV_eq_delta`: the first rung, `∂_S V = Φ(d₁)`.
-* `hasDerivAt_spotPolyLadder`: the ladder step, the derivative of one closed form is the next.
 * `hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`: the differentiated PDE at the delta and
   gamma levels.
 * `iteratedDeriv_add_two_price_eq_spotPoly`: the ladder for the call's market price in the
@@ -270,8 +269,8 @@ theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
     have hden : HasDerivAt (fun t ↦ s * σ * Real.sqrt t) (s * σ / (2 * Real.sqrt τ)) τ := by
       have h := (Real.hasDerivAt_sqrt hτ.ne').const_mul σ
       convert h.const_mul s using 1
-      field_simp
-      ring
+      · field_simp
+      · ring
     have hquot := hphi.div hden (by positivity)
     have hrel1 : bsd1 s K r σ τ * (σ * Real.sqrt τ)
         = Real.log (s / K) + (r + σ ^ 2 / 2) * τ := by
@@ -318,7 +317,7 @@ theorem iteratedDeriv_add_two_price_eq_spotPoly {Ω : Type*} [MeasurableSpace Ω
         (Contracts.europeanCall K T)) S
       = bsV K r σ S T := by
     intro S hS
-    show (Contracts.BlackScholes.market μ hWmeas S m r σ).price
+    change (Contracts.BlackScholes.market μ hWmeas S m r σ).price
       (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
       (Contracts.europeanCall K T) = bsV K r σ S T
     rw [bsV, ← neg_mul]
