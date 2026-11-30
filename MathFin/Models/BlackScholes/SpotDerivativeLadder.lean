@@ -241,13 +241,13 @@ theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
     (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ iteratedDeriv 2 (fun u ↦ bsV K r σ u t) s)
       (σ ^ 2 / 2 * s ^ 2
-          * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) * bsSpotPoly 2 (bsd1 s K r σ τ)
-              (σ * Real.sqrt τ) / (s * σ * Real.sqrt τ) ^ 3)
+          * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) * ((bsd1 s K r σ τ + σ * Real.sqrt τ)
+              * (bsd1 s K r σ τ + 2 * (σ * Real.sqrt τ)) - 1)
+            / (s * σ * Real.sqrt τ) ^ 3)
         + (r + 2 * σ ^ 2) * s
           * (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
             / (s * σ * Real.sqrt τ) ^ 2)
         + (r + σ ^ 2) * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
-  rw [bsSpotPoly_two]
   have hw0 : σ * Real.sqrt τ ≠ 0 :=
     mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
   have hs0 : s ≠ 0 := hs.ne'

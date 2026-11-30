@@ -26,6 +26,25 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### The spot-derivative ladder of the Black-Scholes call (2026-11-30)
+
+Entry `mf-bs-spot-derivative-ladder` (was the equity scan's row E17: the k-th spot
+derivative of the Black-Scholes PDE, Gocsei-Sahel Appendix A). New module
+`MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Corpus goes from 919 to 920
+entries. Proved: the closed-form ladder for every k-th spot derivative
+(`iteratedDeriv_add_two_bsV_eq_spotPoly`: `phi(d1) P_{k-2}(d1, sigma sqrt tau) /
+(s sigma sqrt tau)^(k+1)` with `bsSpotPoly` the recursion `P_0 = 1`,
+`P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`), the same ladder for the call's market price in
+the Black-Scholes market as a function of the spot
+(`iteratedDeriv_add_two_price_eq_spotPoly`, through
+`price_europeanCall_constGirsanovMeasure`), and the differentiated Black-Scholes PDE of
+Gocsei-Sahel eq. (17) at the delta and gamma levels (`hasDerivAt_delta_bsV_pde`,
+`hasDerivAt_gamma_bsV_pde`, in maturity time). Not proved, disclosed in the entry's
+scope: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of
+`bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the
+martingale property of the discounted derivative processes (Lemma A.2 / Corollary A.3 of
+the source).
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
