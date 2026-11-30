@@ -181,4 +181,38 @@ theorem iteratedDeriv_add_two_bsV_eq_spotPoly (k : ℕ) {K r σ τ : ℝ} (hK : 
           (σ * Real.sqrt τ) / (s * σ * Real.sqrt τ) ^ (k + 1) :=
   iteratedDeriv_add_two_eq_form hK hσ hτ (fun _y hy ↦ hasDerivAt_bsV_S (r := r) hK hσ hy hτ) k s hs
 
+/-! ### The differentiated Black–Scholes PDE at the delta and the gamma -/
+
+/-- **The differentiated Black–Scholes PDE at the delta**: differentiating the Black–Scholes PDE
+once in the spot and reading it in the time to maturity, the map `t ↦ ∂_S V(·, t)(s)` solves
+
+  `∂_τ ∂_S V = ½σ²s² ∂_S³V + (r + σ²)s ∂_S²V`,
+
+the right-hand side in the closed forms of the ladder (the speed and the gamma). This is the
+maturity-time form of the differentiated equation of Gocsei–Sahel (eq. (17) of Appendix A) at
+`k = 1`; the source states it in the calendar time `t`, where the left-hand side reads
+`−∂_t ∂_S V`. -/
+theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ} (hs : 0 < s)
+    (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ deriv (fun u ↦ bsV K r σ u t) s)
+      (σ ^ 2 / 2 * s ^ 2 *
+          (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
+            / (s * σ * Real.sqrt τ) ^ 2)
+        + (r + σ ^ 2) * s
+          * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
+  have hcharm : HasDerivAt (fun t ↦ Phi (bsd1 s K r σ t))
+      (gaussianPDFReal 0 1 (bsd1 s K r σ τ)
+        * (((r + σ ^ 2 / 2) * τ - Real.log (s / K)) / (2 * σ * τ * Real.sqrt τ))) τ :=
+    (hasDerivAt_Phi (bsd1 s K r σ τ)).comp τ (hasDerivAt_bsd1_tau s K r σ hσ hτ)
+  refine (hasDerivAt_deriv_param_of_eventually
+    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsV_S (r := r) hK hσ hs ht)
+    hcharm).congr_deriv ?_
+  have hsw : σ * Real.sqrt τ ≠ 0 :=
+    mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
+  have hs0 : s ≠ 0 := hs.ne'
+  rw [bsd1]
+  field_simp
+  rw [Real.sq_sqrt hτ.le]
+  ring
+
 end MathFin
