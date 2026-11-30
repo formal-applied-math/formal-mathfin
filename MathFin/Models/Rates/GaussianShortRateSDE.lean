@@ -47,6 +47,7 @@ process.
 * `MathFin.Rates.gaussDriver`: the Itô process `X_t = ∫₀ᵗ e^{κu} dB_u` (deterministic diffusion
   `e^{κ·}`, zero drift).
 * `MathFin.Rates.gaussRatePath`: the honest short-rate path `α(t) + σ·e^{−κt}·X_t`.
+* `MathFin.Rates.expKernelLp`: the driver kernel `u ↦ e^{κ·u}` on `(0, t]` as an `L²` element.
 
 ## Main results
 
@@ -55,10 +56,17 @@ process.
 * `MathFin.Rates.vasicekBondPrice_sde`: almost surely, for all `t ∈ [0, T]` at once,
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − ·)·σ·P dB)_t`, for `P(t)` the Vasicek
   affine price at remaining maturity `T − t` along the honest rate path.
+* `MathFin.Rates.payPrice_eq_bondPrice`: the Vasicek market's price of one unit paid at `T` is
+  the affine form `vasicekBondPrice θ σ κ T r₀` (restate of `price_pay_vasicekMarket`).
+* `MathFin.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
+  `vasicekBondB κ (T − ·)·σ·P` is predictable.
 * `MathFin.Rates.wienerIntegralLp_kernel_eq`: the Vasicek diffusion kernel integral is
   `e^{−κt}` times the driver kernel integral.
-* `MathFin.Rates.contracts_bondPrice_eq_bondPriceRep`: at each `t ≤ T`, `Contracts.bondPrice` of
-  the Vasicek discount factor equals the affine price `vasicekBondPrice θ σ κ (T − t)` at the
+* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.integratedRate_ae_eq_driver`:
+  at each time `t`, the library's Vasicek (respectively Hull–White) short rate is almost surely
+  its deterministic part plus the rescaled driver kernel integral.
+* `MathFin.Rates.contracts_bondPrice_eq`: at each `t ≤ T`, `Contracts.bondPrice` of the Vasicek
+  discount factor equals the affine price `vasicekBondPrice θ σ κ (T − t)` at the
   Wiener-representation short rate.
 
 ## References
