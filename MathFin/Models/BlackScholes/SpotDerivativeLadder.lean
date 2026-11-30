@@ -45,7 +45,6 @@ property of the discounted derivative processes.
 
 * `iteratedDeriv_add_two_bsV_eq_spotPoly`: the closed form of the `k`-th spot derivative, for
   every `k ≥ 2`.
-* `iteratedDeriv_one_bsV_eq_delta`: the first rung, `∂_S V = Φ(d₁)`.
 * `hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`: the differentiated PDE at the delta and
   gamma levels.
 * `iteratedDeriv_add_two_price_eq_spotPoly`: the ladder for the call's market price in the
@@ -164,17 +163,11 @@ private lemma iteratedDeriv_add_two_eq_form {K r σ τ : ℝ} (hK : 0 < K) (hσ 
     rw [iteratedDeriv_succ, Filter.EventuallyEq.deriv_eq hfd,
       (hasDerivAt_spotPolyForm_succ hK hσ hτ j hy).deriv]
 
-/-- **The first rung of the ladder**: the first spot derivative of the call is the delta. -/
-theorem iteratedDeriv_one_bsV_eq_delta {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
-    {s : ℝ} (hs : 0 < s) :
-    iteratedDeriv 1 (fun u ↦ bsV K r σ u τ) s = Phi (bsd1 s K r σ τ) := by
-  rw [iteratedDeriv_one]
-  exact (hasDerivAt_bsV_S (r := r) hK hσ hs hτ).deriv
-
 /-- **The spot-derivative ladder**: for every `k ≥ 2`, the `k`-th spot derivative of the
 Black–Scholes call is the closed form `ϕ(d₁) P_{k−2}(d₁, w) / (s w)^{k−1}` with `w = σ√τ` and
 `P` the coefficient polynomials `bsSpotPoly`. The first values are the Greeks of
-`HigherGreeks`: `P_1 x w = −(x + w)` gives the speed, and the rung `k = 1` is the delta. -/
+`HigherGreeks`: `P_1 x w = −(x + w)` gives the speed, and the first rung is the delta
+`Φ(d₁)` (`hasDerivAt_bsV_S`). -/
 theorem iteratedDeriv_add_two_bsV_eq_spotPoly (k : ℕ) {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) :
     iteratedDeriv (k + 2) (fun u ↦ bsV K r σ u τ) s
@@ -201,13 +194,7 @@ theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
             / (s * σ * Real.sqrt τ) ^ 2)
         + (r + σ ^ 2) * s
           * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
-  have hcharm : HasDerivAt (fun t ↦ Phi (bsd1 s K r σ t))
-      (gaussianPDFReal 0 1 (bsd1 s K r σ τ)
-        * (((r + σ ^ 2 / 2) * τ - Real.log (s / K)) / (2 * σ * τ * Real.sqrt τ))) τ :=
-    (hasDerivAt_Phi (bsd1 s K r σ τ)).comp τ (hasDerivAt_bsd1_tau s K r σ hσ hτ)
-  refine (hasDerivAt_deriv_param_of_eventually
-    ((eventually_gt_nhds hτ).mono fun _ ht ↦ hasDerivAt_bsV_S (r := r) hK hσ hs ht)
-    hcharm).congr_deriv ?_
+  refine (hasDerivAt_tau_deriv_bsV_S hK hσ hs hτ).congr_deriv ?_
   have hsw : σ * Real.sqrt τ ≠ 0 :=
     mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
   have hs0 : s ≠ 0 := hs.ne'
