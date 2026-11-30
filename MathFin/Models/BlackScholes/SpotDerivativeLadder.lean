@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -67,6 +68,7 @@ MSC 91G20, MSC 35K10, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
+open scoped NNReal
 
 /-! ### The coefficient polynomials -/
 
@@ -214,5 +216,119 @@ theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
   field_simp
   rw [Real.sq_sqrt hτ.le]
   ring
+
+/-- The first coefficient polynomial: `P_1 x w = −(x + w)`. -/
+private lemma bsSpotPoly_one (x w : ℝ) : bsSpotPoly 1 x w = -(x + w) := by
+  simp only [bsSpotPoly]
+  simp
+
+/-- The second coefficient polynomial: `P_2 x w = (x + w)(x + 2 w) − 1`. -/
+private lemma bsSpotPoly_two (x w : ℝ) : bsSpotPoly 2 x w = (x + w) * (x + 2 * w) - 1 := by
+  simp only [bsSpotPoly]
+  simp
+  ring
+
+/-- **The differentiated Black–Scholes PDE at the gamma**: differentiating the Black–Scholes PDE
+twice in the spot and reading it in the time to maturity, the map
+`t ↦ ∂_S² V(·, t)(s)` solves
+
+  `∂_τ ∂_S²V = ½σ²s² ∂_S⁴V + (r + 2σ²)s ∂_S³V + (r + σ²) ∂_S²V`,
+
+the right-hand side in the closed forms of the ladder (the fourth derivative through
+`P_2 x w = (x + w)(x + 2 w) − 1`, the speed and the gamma). This is the maturity-time form of the
+differentiated equation of Gocsei–Sahel (eq. (17) of Appendix A) at `k = 2`. -/
+theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ} (hs : 0 < s)
+    (hτ : 0 < τ) :
+    HasDerivAt (fun t ↦ iteratedDeriv 2 (fun u ↦ bsV K r σ u t) s)
+      (σ ^ 2 / 2 * s ^ 2
+          * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) * bsSpotPoly 2 (bsd1 s K r σ τ)
+              (σ * Real.sqrt τ) / (s * σ * Real.sqrt τ) ^ 3)
+        + (r + 2 * σ ^ 2) * s
+          * (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
+            / (s * σ * Real.sqrt τ) ^ 2)
+        + (r + σ ^ 2) * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
+  rw [bsSpotPoly_two]
+  have hw0 : σ * Real.sqrt τ ≠ 0 :=
+    mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
+  have hs0 : s ≠ 0 := hs.ne'
+  have hgam : HasDerivAt (fun t ↦ gaussianPDFReal 0 1 (bsd1 s K r σ t)
+        / (s * σ * Real.sqrt t))
+      (σ ^ 2 / 2 * s ^ 2
+          * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) * ((bsd1 s K r σ τ + σ * Real.sqrt τ)
+              * (bsd1 s K r σ τ + 2 * (σ * Real.sqrt τ)) - 1)
+            / (s * σ * Real.sqrt τ) ^ 3)
+        + (r + 2 * σ ^ 2) * s
+          * (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
+            / (s * σ * Real.sqrt τ) ^ 2)
+        + (r + σ ^ 2) * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
+    have hphi : HasDerivAt (fun t ↦ gaussianPDFReal 0 1 (bsd1 s K r σ t))
+        (-(bsd1 s K r σ τ * gaussianPDFReal 0 1 (bsd1 s K r σ τ))
+          * (((r + σ ^ 2 / 2) * τ - Real.log (s / K)) / (2 * σ * τ * Real.sqrt τ))) τ :=
+      (hasDerivAt_gaussianPDFReal_zero_one (bsd1 s K r σ τ)).comp τ
+        (hasDerivAt_bsd1_tau s K r σ hσ hτ)
+    have hden : HasDerivAt (fun t ↦ s * σ * Real.sqrt t) (s * σ / (2 * Real.sqrt τ)) τ := by
+      have h := (Real.hasDerivAt_sqrt hτ.ne').const_mul σ
+      convert h.const_mul s using 1
+      field_simp
+      ring
+    have hquot := hphi.div hden (by positivity)
+    have hrel1 : bsd1 s K r σ τ * (σ * Real.sqrt τ)
+        = Real.log (s / K) + (r + σ ^ 2 / 2) * τ := by
+      rw [bsd1]
+      field_simp
+    have hrel2 : (σ * Real.sqrt τ) ^ 2 = σ ^ 2 * τ := by
+      rw [mul_pow, Real.sq_sqrt hτ.le]
+    convert hquot using 1
+    · rw [bsd1]
+      field_simp
+      rw [show Real.sqrt τ ^ 4 = (Real.sqrt τ ^ 2) ^ 2 from by ring, Real.sq_sqrt hτ.le]
+      ring
+  have hF : ∀ᶠ t in 𝓝 τ, HasDerivAt (fun u ↦ iteratedDeriv 1 (fun v ↦ bsV K r σ v t) u)
+      (gaussianPDFReal 0 1 (bsd1 s K r σ t) / (s * σ * Real.sqrt t)) s := by
+    filter_upwards [(eventually_gt_nhds hτ)] with t ht
+    have h := hasDerivAt_deriv_of_eventually
+      ((eventually_gt_nhds hs).mono fun _ hz ↦ hasDerivAt_bsV_S (r := r) hK hσ hz ht)
+      (hasDerivAt_Phi_bsd1_S (r := r) hK hσ hs ht)
+    rw [← iteratedDeriv_one] at h
+    exact h
+  refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_deriv_param_of_eventually hF hgam) ?_
+  filter_upwards [(eventually_gt_nhds hτ)] with t ht
+  rw [iteratedDeriv_succ]
+/-! ### The ladder for the call's market price -/
+
+/-- **The ladder for the market price**: in the Black–Scholes market of a pre-Brownian motion `W`
+with physical drift `m`, the `k+2`-th spot derivative of the European call's market price — its
+price under the Girsanov pricing measure of `θ = (m − r)/σ`, read as a function of the spot — is
+the same closed form as the ladder for the formula (`iteratedDeriv_add_two_bsV_eq_spotPoly`):
+the price is the Black–Scholes formula at the horizon `T` at every positive spot
+(`price_europeanCall_constGirsanovMeasure`), so the ladder transports to the price verbatim. -/
+theorem iteratedDeriv_add_two_price_eq_spotPoly {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) {m r σ K : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    {T H : ℝ≥0} (hTH : T ≤ H) (hT : 0 < (T : ℝ)) (k : ℕ) {S₀ : ℝ} (hS₀ : 0 < S₀) :
+    iteratedDeriv (k + 2)
+        (fun S ↦ (Contracts.BlackScholes.market μ hWmeas S m r σ).price
+          (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+          (Contracts.europeanCall K T)) S₀
+      = gaussianPDFReal 0 1 (bsd1 S₀ K r σ T) * bsSpotPoly k (bsd1 S₀ K r σ T)
+          (σ * Real.sqrt T) / (S₀ * σ * Real.sqrt T) ^ (k + 1) := by
+  have hpoint : ∀ S : ℝ, 0 < S → (fun S' ↦ (Contracts.BlackScholes.market μ hWmeas S' m r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (Contracts.europeanCall K T)) S
+      = bsV K r σ S T := by
+    intro S hS
+    show (Contracts.BlackScholes.market μ hWmeas S m r σ).price
+      (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+      (Contracts.europeanCall K T) = bsV K r σ S T
+    rw [bsV, ← neg_mul]
+    exact Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure hW hWmeas (m := m)
+      (r := r) hTH hS hK hσ hT
+  have hf : ∀ y : ℝ, 0 < y → HasDerivAt
+      (fun S ↦ (Contracts.BlackScholes.market μ hWmeas S m r σ).price
+        (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (Contracts.europeanCall K T)) (Phi (bsd1 y K r σ T)) y := fun y hy ↦
+    (hasDerivAt_bsV_S (r := r) hK hσ hy hT).congr_of_eventuallyEq
+      ((eventually_gt_nhds hy).mono fun z hz ↦ hpoint z hz)
+  exact iteratedDeriv_add_two_eq_form hK hσ hT hf k S₀ hS₀
 
 end MathFin
