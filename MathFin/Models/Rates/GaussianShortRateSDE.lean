@@ -81,6 +81,7 @@ namespace MathFin.Rates
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
 open ItoIntegralL2 ItoIntegralLocalised ItoFormulaAdapted ItoIntegralProcessContinuousModification
+  WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -541,5 +542,119 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
         * (Real.exp (-(2 * κ * (s : ℝ))) * Real.exp (2 * κ * (s : ℝ))) from by ring]
   rw [hx2]
   ring
+
+/-! ### The Wiener representation is the honest path, on the Wiener side
+
+The rate's diffusion term is the Wiener integral of the kernel `e^{−κ(t−u)}`; rescaling by
+`e^{κt}` turns it into the Wiener integral of `e^{κu}`, the deterministic integrand of the
+driver, because `e^{−κ(t−u)} = e^{−κt}·e^{κu}` pointwise. -/
+
+/-- The driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`: it is continuous and bounded by
+`e^{|κ|·t}` on the support. -/
+theorem expKernel_memLp (κ : ℝ) (t : ℝ≥0) :
+    MemLp (fun u : ℝ ↦ Real.exp (κ * u)) 2 (volume.restrict (Set.Ioc (0 : ℝ) (t : ℝ))) := by
+  refine (memLp_top_of_bound (by fun_prop) (Real.exp (abs κ * (t : ℝ))) ?_).mono_exponent le_top
+  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ ?_)
+  intro u hu
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  refine Real.exp_le_exp.mpr ?_
+  rcases le_or_gt 0 κ with h | h
+  · rw [abs_of_nonneg h]
+    exact mul_le_mul_of_nonneg_left (by exact_mod_cast hu.2) h
+  · rw [abs_of_neg h]
+    have h1 : κ * u ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg h.le (by exact_mod_cast hu.1.le)
+    have h2 : 0 ≤ -κ * (t : ℝ) := mul_nonneg (neg_nonneg.mpr h.le) (by positivity)
+    linarith
+
+/-- The driver kernel `u ↦ e^{κ·u}` on `(0, t]`, as an `L²` element: the deterministic integrand
+of the exponential driver `gaussDriver`. -/
+noncomputable def expKernelLp (κ : ℝ) (t : ℝ≥0) :
+    Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (t : ℝ))) :=
+  (expKernel_memLp κ t).toLp _
+
+/-! ### The kernel identity and the rate identifications
+
+The rate's diffusion term is the Wiener integral of the kernel `e^{−κ(t−u)}`; rescaling by
+`e^{κt}` turns it into the Wiener integral of `e^{κu}`, the deterministic integrand of the
+driver, because `e^{−κ(t−u)} = e^{−κt}·e^{κu}` pointwise. -/
+omit [IsProbabilityMeasure μ] in
+theorem wienerIntegralLp_kernel_eq (hB : IsPreBrownianReal B μ) {κ : ℝ} (hκ : 0 ≤ κ) (t : ℝ≥0) :
+    ∀ᵐ ω ∂μ, wienerIntegralLp B hB t (vasicekKernelLp κ hκ t) ω
+      = Real.exp (-(κ * (t : ℝ))) * wienerIntegralLp B hB t (expKernelLp κ t) ω := by
+  have hLp : vasicekKernelLp κ hκ t = (Real.exp (-(κ * (t : ℝ)))) • expKernelLp κ t := by
+    refine Lp.ext ?_
+    simp only [vasicekKernelLp, expKernelLp]
+    filter_upwards [(vasicekKernel_memLp κ hκ t).coeFn_toLp,
+      (expKernel_memLp κ t).coeFn_toLp,
+      Lp.coeFn_smul (Real.exp (-(κ * (t : ℝ)))) (MemLp.toLp (fun u : ℝ ↦ Real.exp (κ * u))
+        (expKernel_memLp κ t))] with z hz1 hz2 hz3
+    rw [hz3, Pi.smul_apply, smul_eq_mul, hz1, hz2, vasicekKernel]
+    rw [show Real.exp (-(κ * ((t : ℝ) - z)))
+        = Real.exp (-(κ * (t : ℝ))) * Real.exp (κ * z) from by
+      rw [← Real.exp_add]
+      congr 1
+      ring]
+  filter_upwards [wienerIntegralLp_smul_ae hB t (Real.exp (-(κ * (t : ℝ)))) (expKernelLp κ t)]
+    with ω h1
+  rw [hLp, h1]
+
+/-- **The Vasicek short rate is the honest path, on the Wiener side**: at each time `t`, the
+library's short rate (its `𝓕_t`-measurable representative) is almost surely the deterministic
+part plus `e^{−κt}` times the Wiener integral of the driver's kernel — the Wiener form of the
+diffusion term of `gaussRatePath` at constant forcing `κ·θ`. -/
+theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
+    ∀ᵐ ω ∂μ, vasicekShortRate hB hBm r₀ θ σ hκ t ω
+      = vasicekSDEMean r₀ θ κ (t : ℝ)
+        + σ * Real.exp (-(κ * (t : ℝ))) * wienerIntegralLp B hB t (expKernelLp κ t) ω := by
+  filter_upwards [vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t,
+    wienerIntegralLp_kernel_eq hB hκ.le t] with ω h1 h2
+  rw [h1, vasicekDiffusionTerm, h2]
+  ring
+
+/-- **The Hull–White short rate is the honest path, on the Wiener side**: at each time `t`,
+`HullWhite.integratedRate` is almost surely its deterministic part plus `e^{−κt}` times the
+Wiener integral of the driver's kernel. -/
+omit [IsProbabilityMeasure μ] in
+theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+    (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
+    ∀ᵐ ω ∂μ, HullWhite.integratedRate hB θ κ σ r₀ hκ t ω
+      = HullWhite.deterministic θ κ r₀ (t : ℝ)
+        + σ * Real.exp (-(κ * (t : ℝ))) * wienerIntegralLp B hB t (expKernelLp κ t) ω := by
+  filter_upwards [wienerIntegralLp_kernel_eq hB hκ.le t] with ω h2
+  show HullWhite.deterministic θ κ r₀ (t : ℝ)
+      + σ * (wienerIntegralLp B hB t (vasicekKernelLp κ hκ.le t) ω)
+    = _
+  rw [h2]
+  ring
+
+/-- **The contract-value bridge**: at each time `t ≤ T`, the zero-coupon bond price
+`Contracts.bondPrice` of the Vasicek discount factor `exp(−∫₀ᵗ r)` is almost surely the Vasicek
+affine price at the remaining maturity `T − t`, at the library's short rate — the value of the
+unit payment whose SDE `vasicekBondPrice_sde` derives. -/
+theorem contracts_bondPrice_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
+    ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)
+        (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω
+      = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ)
+        (vasicekShortRate hB hBm r₀ θ σ hκ t ω) := by
+  filter_upwards [vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t,
+    vasicekBondPrice_condExp hB hBm r₀ θ σ hκ htT] with ω h1 h2
+  have hcond : Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω) ≠ 0 :=
+    Real.exp_ne_zero _
+  simp only [Contracts.bondPrice, natFiltration]
+  rw [h2]
+  rw [h1]
+  simp only [vasicekBondPrice]
+  rw [show Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω)
+        * (vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
+          * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
+            * (vasicekSDEMean r₀ θ κ (t : ℝ) + vasicekDiffusionTerm hB κ σ hκ.le t ω))))
+      / Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω)
+      = vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
+        * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
+          * (vasicekSDEMean r₀ θ κ (t : ℝ) + vasicekDiffusionTerm hB κ σ hκ.le t ω))) from by
+    field_simp]
 
 end MathFin.Rates
