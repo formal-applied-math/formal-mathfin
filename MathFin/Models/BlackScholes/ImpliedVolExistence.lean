@@ -70,10 +70,11 @@ theorem does not give.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull],
-  §15.8 (limits of the pricing formula), §15.11 (implied volatilities) (11th ed.)
+  §15.8 (Black-Scholes-Merton Pricing Formulas), §15.11 (Implied Volatilities) (11th ed.)
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
 * [R. L. Burden and J. D. Faires, *Numerical Analysis*][BurdenFaires2011], §2.1
-* [S. E. Shreve, *Stochastic Calculus for Finance II*][ShreveSCFII], 4.5
+* [S. E. Shreve, *Stochastic Calculus for Finance II*][ShreveSCFII],
+  §4.5 (Black-Scholes-Merton Equation)
 
 ## Tags
 
