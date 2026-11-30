@@ -2124,6 +2124,13 @@
       "input_hash": "d33e8bfdd9b97fda415bd4c67283708bf5bd67d3eacd3c2fba32250e70559e90",
       "verified_at_commit": "f7773e9"
     },
+    "mf-continuous-funding-limit": {
+      "benchmark_file": "credit.json",
+      "date": "2026-11-30",
+      "elapsed_s": 3.6,
+      "input_hash": "6f3e90b7bf1015b9cee53da3fcd066a4205aa16c25924fd73f9a3c07a12ed0c8",
+      "verified_at_commit": "7e007d7"
+    },
     "mf-continuous-lookback-floating-strike": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-11-28",
