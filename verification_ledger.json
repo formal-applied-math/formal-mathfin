@@ -1917,9 +1917,9 @@
     "mf-cds-grid-accrual-cs01": {
       "benchmark_file": "credit.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.0,
-      "input_hash": "10882ff8940f126c47e479d95144dd048457fbbf7abe9f656be78236f7f5fc90",
-      "verified_at_commit": "c1c892d"
+      "elapsed_s": 4.0,
+      "input_hash": "0c3698ac218c752c83255093c40d78c35cbfdd8b3be690dac4e069b34aeb2bc9",
+      "verified_at_commit": "98c4276"
     },
     "mf-cds-protection-leg-expectation": {
       "benchmark_file": "credit.json",
