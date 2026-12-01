@@ -34,13 +34,15 @@ Two flat hazard curves carry the same CDS fair spread at tenor `T` iff
 `Cox.cdsFairSpreadTV_const`), and any admissible flat pair with `lam1 != lam2` and
 `lam1 * (1 - R1) <= lam2` admits a distinct admissible mate at the same spread
 (`exists_cdsFlatPair_distinct`) — Bagaria ch. 16, the remark after Calculation 16.6,
-and Hull OFOD 11e eq. 24.2. The bootstrap layer: for a hazard constant on each segment
-of a quoted grid, the cumulative hazard at quoted maturity is the running sum of segment
-hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
+and Hull OFOD 11e eq. 24.2. The bootstrap layer: for a hazard equal to `lam i` on the open segment between the
+quoted maturities `t i` and `t (i+1)` of a grid, the cumulative hazard at quoted maturity
+is the running sum of segment hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
 `survival_product_eq_exp_sum` (`hazardSurvival_piecewise_const`), the segment recursion
 is multiplicative (`hazardSurvival_segment_mul`), and the forward default probability of
 a segment is the survival at its start times the flat segment probability
-(`defaultProb_segment_eq`) — Bagaria ch. 16, §16.4, the rates-credit dictionary.
+(`defaultProb_segment_eq`) — Bagaria ch. 16, §16.4, the rates-credit dictionary. A
+genuine two-rate curve satisfies the segment hypotheses with distinct rates
+(`hazardSurvival_twoSegments_apply`), so the recursion is not confined to flat curves.
 Corpus counts: 935 to 936 entries, 891 to 892 full, 26 reduced cores unchanged. Not
 proved: the repricing bootstrap proper (each segment solved from a quoted spread through
 the par-spread balance — transcendental in the new segment hazard even at a zero rate),

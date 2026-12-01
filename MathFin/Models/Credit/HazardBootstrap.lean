@@ -17,17 +17,18 @@ at every tenor, and conversely. This is why recovery is fixed by convention rath
 calibrated (Bagaria ch. 16, remark after Calculation 16.6; Hull eq. 24.2, where the
 average hazard `s(T)/(1 − R)` is the same product read from a quote).
 
-The bootstrap side of the dictionary (Bagaria ch. 16, §16.4): with the hazard piecewise
-constant between quoted maturities of a grid starting at `t 0 = 0`, the cumulative hazard
-at quoted maturity `t n` is the running sum `∑ λ i · (t (i+1) − t i)` — one quote fixes
-one segment outward, as in the rates bootstrap. The survival curve factorises over the
-segments (restating `survival_product_eq_exp_sum` at the curve), the segment hazard acts
-multiplicatively (`S(t (i+1)) = S(t i) · e^(−λ_i δ_i)` — the forward hazard of the
-dictionary's last row), and the forward default probability of a segment is the survival
-at its start times the flat segment probability. The repricing bootstrap proper (solving
-each segment from a quoted spread through the par-spread balance) is numerical: the
-balance is transcendental in the new segment's hazard even at a zero rate, and is not
-covered here.
+The bootstrap side of the dictionary (Bagaria ch. 16, §16.4): with the hazard equal to
+`λ i` on the open segment between the quoted maturities `t i` and `t (i+1)` of a grid
+starting at `t 0 = 0` — piecewise constant *between* quoted maturities, so the shared
+nodes carry no constraint — the cumulative hazard at quoted maturity `t n` is the running
+sum `∑ λ i · (t (i+1) − t i)`. The survival curve factorises over the segments (restating
+`survival_product_eq_exp_sum` at the curve), the segment hazard acts multiplicatively
+(`S(t (i+1)) = S(t i) · e^(−λ_i δ_i)` — the forward hazard of the dictionary's last
+row), and the forward default probability of a segment is the survival at its start
+times the flat segment probability. A genuine two-rate curve shows the hypotheses apply.
+The repricing bootstrap proper (determining each segment from a quoted spread through
+the par-spread balance) is numerical: the balance is transcendental in the new segment's
+hazard even at a zero rate, and is not covered here.
 
 ## Main results
 
@@ -43,6 +44,8 @@ covered here.
 * `hazardSurvival_segment_mul`: the segment recursion `S(t (i+1)) = S(t i) · S(λ i, δ i)`
   with `S(λ i, δ i)` the flat-hazard survival over the segment.
 * `defaultProb_segment_eq`: the forward default probability of a segment.
+* `hazardSurvival_twoSegments_apply`: a genuine two-rate curve satisfies the segment
+  hypotheses with `λ 0 ≠ λ 1`, and the factorisation prices its survival.
 
 ## References
 
@@ -63,39 +66,54 @@ open Real Set Finset intervalIntegral MeasureTheory
 
 /-! ### The piecewise-constant curve: the bootstrap recursion -/
 
-/-- The bootstrap step: the hazard is the flat rate `lam i` on the segment through
-`t i` and `t (i+1)`, so the cumulative hazard at the segment's end is the cumulative
-hazard at its start plus `lam i * (t (i+1) - t i)`. The segment integral and the
-prefix integrability the split needs are discharged in the proof: the hazard is
-constant on each segment, hence integrable on every prefix of the grid. -/
+/-- The bootstrap step: the hazard equals the flat rate `lam i` on the open segment
+between `t i` and `t (i+1)`, so the cumulative hazard at the segment's end is the
+cumulative hazard at its start plus `lam i * (t (i+1) - t i)`. The proof discharges
+everything the split needs: on each segment the hazard agrees with the flat rate off
+the endpoints (which are null), hence is integrable there and integrates to the flat
+rate times the duration; the prefix integrability chains the segments. -/
 private theorem cumHazard_step {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
+    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
     cumHazard h (t (i + 1)) = cumHazard h (t i) + lam i * (t (i+1) - t i) := by
+  have hae : ∀ k : ℕ, h =ᵐ[volume.restrict (Set.uIoc (t k) (t (k + 1)))] (fun _ : ℝ ↦ lam k) := by
+    intro k
+    have hsub : {x : ℝ | x ∈ Set.uIoc (t k) (t (k + 1)) ∧ h x ≠ lam k}
+        ⊆ {max (t k) (t (k + 1))} := by
+      intro x hx
+      obtain ⟨hmem, hne⟩ := hx
+      have hIoc : min (t k) (t (k + 1)) < x ∧ x ≤ max (t k) (t (k + 1)) := Set.mem_Ioc.mp hmem
+      by_contra hxc
+      exact hne (hh k x ⟨hIoc.1, lt_of_le_of_ne hIoc.2 hxc⟩)
+    change ∀ᵐ x ∂volume.restrict (Set.uIoc (t k) (t (k + 1))), h x = lam k
+    rw [Filter.eventually_iff, mem_ae_iff,
+      Measure.restrict_apply' (measurableSet_uIoc : MeasurableSet (Set.uIoc (t k) (t (k + 1))))]
+    rw [show ({x : ℝ | h x = lam k})ᶜ ∩ Set.uIoc (t k) (t (k + 1))
+          = {x : ℝ | x ∈ Set.uIoc (t k) (t (k + 1)) ∧ h x ≠ lam k} from by
+          ext x
+          simp [Set.mem_compl_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, and_comm]]
+    exact measure_mono_null hsub volume_singleton
   have hint : ∀ k : ℕ, IntervalIntegrable h volume 0 (t k) := by
     intro k
     induction k with
     | zero => rw [ht0]
     | succ k ih =>
-      exact ih.trans (IntervalIntegrable.congr_uIoo intervalIntegrable_const
-        (f := fun _ : ℝ ↦ lam k) (g := h)
-        fun s hs ↦ (hh k s (Set.uIoo_subset_uIcc_self hs)).symm)
-  have hsegint : IntervalIntegrable h volume (t i) (t (i + 1)) :=
-    IntervalIntegrable.congr_uIoo intervalIntegrable_const
-      (f := fun _ : ℝ ↦ lam i) (g := h)
-      fun s hs ↦ (hh i s (Set.uIoo_subset_uIcc_self hs)).symm
+      exact ih.trans (IntervalIntegrable.congr_ae intervalIntegrable_const (hae k).symm)
   simp only [cumHazard, cumulativeIntensity]
-  rw [← integral_add_adjacent_intervals (hint i) hsegint,
-    integral_congr (f := h) (g := fun _ : ℝ ↦ lam i)
-      (show EqOn h (fun _ : ℝ ↦ lam i) (uIcc (t i) (t (i + 1))) from fun s hs ↦ hh i s hs),
+  rw [← integral_add_adjacent_intervals (hint i)
+      (IntervalIntegrable.congr_ae intervalIntegrable_const (hae i).symm),
+    integral_congr_ae (f := h) (g := fun _ : ℝ ↦ lam i)
+      ((ae_restrict_iff'
+          (measurableSet_uIoc : MeasurableSet (Set.uIoc (t i) (t (i + 1))))).mp (hae i)),
     intervalIntegral.integral_const, smul_eq_mul, mul_comm]
 
 /-- **The bootstrap recursion for the cumulative hazard.** On a quoted grid
-`t 0 = 0, t 1, …, t n` with the hazard equal to `λ i` on the segment through `t i` and
-`t (i+1)`, the cumulative hazard at quoted maturity `t n` is the running sum
-`∑ i < n, λ i · (t (i+1) − t i)`: segment by segment outward, one quote fixes one
-segment. Bagaria ch. 16, §16.4. -/
+`t 0 = 0, t 1, …, t n` with the hazard equal to `λ i` on the open segment between
+`t i` and `t (i+1)` for every `i`, the cumulative hazard at quoted maturity `t n` is
+the running sum `∑ i < n, λ i · (t (i+1) − t i)` over the segments. Bagaria ch. 16,
+§16.4: the hazard is piecewise constant *between* quoted maturities, so the shared
+nodes carry no constraint and the rates of distinct segments may differ. -/
 theorem cumHazard_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)
-    (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) :
+    (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) :
     cumHazard h (t n) = ∑ i ∈ Finset.range n, lam i * (t (i+1) - t i) := by
   have key : ∀ k : ℕ, cumHazard h (t k) = ∑ i ∈ Finset.range k, lam i * (t (i+1) - t i) := by
     intro k
@@ -111,7 +129,7 @@ theorem cumHazard_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) 
 the segments**, restating `survival_product_eq_exp_sum` at the curve:
 `S(t n) = ∏ i < n, e^(−λ i · (t (i+1) − t i))`. -/
 theorem hazardSurvival_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)
-    (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) :
+    (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) :
     hazardSurvival h (t n)
       = ∏ i ∈ Finset.range n, rexp (-(lam i * (t (i+1) - t i))) := by
   have key := survival_product_eq_exp_sum n
@@ -129,7 +147,7 @@ survival at the current one times the flat-hazard survival over the segment, wit
 the segment hazard `λ i` — the forward hazard acts on the curve multiplicatively
 (Bagaria ch. 16, §16.4, the dictionary's last row). -/
 theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
+    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
     hazardSurvival h (t (i+1))
       = hazardSurvival h (t i) * hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
@@ -145,7 +163,7 @@ theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : �
 the segment is the survival at its start times the flat segment default probability
 `1 − e^(−λ i δ i)` — what a forward-starting protection prices off. -/
 theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
+    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
     hazardSurvival h (t i) - hazardSurvival h (t (i+1))
       = hazardSurvival h (t i) * (1 - rexp (-(lam i * (t (i+1) - t i)))) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
@@ -153,6 +171,66 @@ theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ �
     simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
   rw [hazardSurvival_segment_mul ht0 hh i, hflat]
   ring
+
+/-- **The segment hypotheses apply to a genuine two-rate curve.** The hazard equal
+to `2%` on the open segment between `0` and `1` and to `5%` on the open segment
+between `1` and `3` satisfies the hypotheses of `hazardSurvival_piecewise_const` on
+the quoted grid `0, 1, 3` with distinct segment rates `λ 0 ≠ λ 1`, and the survival at
+the last quoted maturity factorises as `e^(−0.02 · 1) · e^(−0.05 · 2)` — the
+hypotheses of the piecewise-constant theorems are satisfiable, with rates a bootstrap
+would have to distinguish. -/
+theorem hazardSurvival_twoSegments_apply :
+    ∃ h : ℝ → ℝ, (∀ s : ℝ, s ∈ Set.uIoo 0 1 → h s = 0.02) ∧
+      (∀ s : ℝ, s ∈ Set.uIoo 1 3 → h s = 0.05) ∧
+      hazardSurvival h 3 = rexp (-(0.02 * 1)) * rexp (-(0.05 * 2)) := by
+  have h01 : Set.uIoo (0 : ℝ) 1 = Set.Ioo 0 1 := Set.uIoo_of_lt (by norm_num)
+  have h13 : Set.uIoo (1 : ℝ) 3 = Set.Ioo 1 3 := Set.uIoo_of_lt (by norm_num)
+  refine ⟨fun s ↦ if s < 1 then 0.02 else 0.05, ?_, ?_, ?_⟩
+  · intro s hs
+    rw [h01, Set.mem_Ioo] at hs
+    simp [hs.2]
+  · intro s hs
+    rw [h13, Set.mem_Ioo] at hs
+    simp [le_of_lt hs.1]
+  · have hh : ∀ i : ℕ, ∀ s : ℝ,
+        s ∈ Set.uIoo ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i)
+          ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)) →
+        (fun s ↦ if s < 1 then 0.02 else 0.05) s
+          = (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i := by
+      intro i s hs
+      rcases i with _ | _ | k
+      · have e0 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) 0 = 0 := by
+          simp
+        have e1 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (0 + 1) = 1 := by
+          simp
+        rw [e0, e1, h01, Set.mem_Ioo] at hs
+        simp [hs.2]
+      · have e1 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) 1 = 1 := by
+          simp
+        have e2 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (1 + 1) = 3 := by
+          simp
+        rw [e1, e2, h13, Set.mem_Ioo] at hs
+        simp [le_of_lt hs.1]
+      · have h3 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (k + 2) = 3 := by
+          simp
+        have h4 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3)
+            (k + 2 + 1) = 3 := by
+          simp
+        rw [h3, h4, Set.uIoo_self] at hs
+        exact absurd hs (by simp)
+    have hstep : cumulativeIntensity (fun s ↦ if s < 1 then 0.02 else 0.05) 3
+        = ∑ i ∈ Finset.range 2,
+            (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i *
+              ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)
+                - (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i) :=
+      cumHazard_piecewise_const (n := 2) _ rfl _ hh
+    have harg : -(∑ i ∈ Finset.range 2,
+            (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i *
+              ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)
+                - (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i))
+        = -(0.02 * 1) + -(0.05 * 2) := by
+      norm_num [Finset.sum_range_succ, Finset.sum_range_zero]
+    rw [hazardSurvival, survivalFromIntensity, hstep, harg, Real.exp_add]
 
 /-! ### Recovery is not identifiable -/
 
