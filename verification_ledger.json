@@ -5001,6 +5001,13 @@
       "input_hash": "2adc2978eebca6ab4236d95091dbfc68d5536d00c01eaded265e17263f3e69a0",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-snell-duality": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-01",
+      "elapsed_s": 3.4,
+      "input_hash": "4f78ac7590e727d2e32bb55423749088e35fe24a4216a5e63d4515f83c4e4ceb",
+      "verified_at_commit": "18c7eb7"
+    },
     "mf-snell-optional-sampling": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-01",
