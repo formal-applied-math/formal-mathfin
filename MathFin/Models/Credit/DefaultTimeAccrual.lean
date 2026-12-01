@@ -30,8 +30,8 @@ the change in value for a spread move `Δ` is `−Δ` times the risky annuity
 (`value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual` — CS01 is the annuity times a
 basis point), the mark of a contract struck at `K` against the par spread is
 `(par − K) · annuity` (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and jump to
-default — the recovery complement less the marked value — splits into the survival-weighted
-protection reserve plus the premium mark (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+default — the recovery complement less the marked value — splits into the protection reserve
+plus the premium mark (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
 Cox default time the value theorems apply with the hypotheses discharged
 (`value_cdsBuyerAccrual_coxDefaultTime`).
 
@@ -40,8 +40,9 @@ mesh at most `δ` under a continuous nonnegative hazard, the grid legs stay with
 constant times `δ` of the continuous legs (`abs_cdsLossesGrid_sub_le`,
 `abs_cdsAnnuityGrid_sub_le`, from the Riemann–Stieltjes error bound of
 `Models/Credit/DefaultTimeMesh.lean`) and the accrual correction stays within `(δ/2)` times the
-grid losses (`abs_cdsAccrualGrid_le`, a termwise sum bound). The text's spread-level leading constant `rδ/2` for the
-relative error under the accrual convention is an approximation these bounds do not derive.
+grid losses (`abs_cdsAccrualGrid_le`, a termwise sum bound). The text's spread-level leading
+constant `rδ/2` for the relative error under the accrual convention is an approximation these
+bounds do not derive.
 
 ## Main definitions
 
@@ -271,8 +272,9 @@ theorem value_cdsBuyerAccrual_mark (hτ : Measurable τ)
   field_simp
 
 /-- **Jump to default of the protection buyer, against the marked contract value** (Bagaria
-ch. 16, Def. 16.9): the recovery complement less the marked value is the survival-weighted
-protection reserve `(1 − R) · (1 − losses)` plus the premium mark `s · risky annuity`. The
+ch. 16, Def. 16.9): the recovery complement less the marked value is the protection reserve
+`(1 − R) · (1 − losses)` plus the premium mark `s · risky annuity` (the reserve's
+survival-weighted reading is the constant-discount case). The
 protection received at immediate default is the contract `cdsProtectionAtDefault` paying at the
 hit: its path value along a scenario with default at `0` is `(1 − R) · D 0`
 (`pathPV_cdsProtectionAtDefault`). -/
