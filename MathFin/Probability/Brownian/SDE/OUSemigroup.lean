@@ -225,7 +225,6 @@ theorem eval_ouGen_X_pow (κ σ : ℝ) (n : ℕ) (x : ℝ) :
   rcases n with _ | k
   · rw [ouGen]
     simp
-  · -- n = k + 1
     have e1 : ((k + 1 : ℕ) - 1 : ℕ) = k := by omega
     have e2 : ((k + 1 : ℕ) - 2 : ℕ) = k - 1 := by omega
     have h1 : (((k + 1 : ℕ) : ℝ) - 1) = ((k : ℕ) : ℝ) := by push_cast; ring

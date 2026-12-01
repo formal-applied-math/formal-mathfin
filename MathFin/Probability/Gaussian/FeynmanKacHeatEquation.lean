@@ -52,7 +52,7 @@ This proof does **not** use Itô calculus. The mechanism is:
   bound). These make the heat flow load-bearing for the Black–Scholes PDE
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`, benchmark `sc-bs-pde-feynman-kac`).
 * `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero`,
-  `hasDerivAt_heatKernel_x` / `_x_x` — the translation identity
+  `hasDerivAt_heatKernel_x` / `_x_x`, `integral_heatKernel_shift_eq_one` — the translation identity
   `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by parts
   `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
   `ε → 0⁺` for bounded continuous `g`, the first two derivatives of the shifted kernel
