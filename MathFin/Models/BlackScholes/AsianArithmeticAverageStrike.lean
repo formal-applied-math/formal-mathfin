@@ -1041,6 +1041,48 @@ theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {
   rw [sum_avgStrikeWeight_mul (N := N)
     (fun k ↦ S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))]
 
+
+/-- With one fixing the weights are `(−1, 1)`. -/
+lemma avgStrikeWeight_one : avgStrikeWeight 1 = ![-1, 1] := by
+  funext k
+  fin_cases k <;> simp [avgStrikeWeight]
+
+/-- **The one-fixing case of `condBoundCall_le_avgStrike_call`.** With `N = 1` and dates
+`(t, T)`, `t < T`, the unconditional bound reads
+`S · bsV 1 r σ 1 (T − t) ≤ e^{−rT} E[(S_T − S_t)⁺]`: the closed form of
+`condBoundCall_one_fixing` is a lower bound for the discounted forward-start payoff under the
+Brownian model, with the conditional mean derived. -/
+theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)
+    (htT : t < T) :
+    S * bsV 1 r σ 1 (T - t) ≤ Real.exp (-(r * T)) * ∫ ω, max
+      (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * W T ω)
+        - S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) 0 ∂P := by
+  obtain ⟨zs, hpos, hb⟩ := condBoundCall_le_avgStrike_call hW hWmeas S r σ hS hσ 1
+    ![t, T] (fun i ↦ by fin_cases i; exact htT.le) ⟨0, htT⟩ (Real.exp (-(r * T)))
+    (Real.exp_pos _).le
+  have hF : (fun k : Fin 2 ↦ S * Real.exp (r * (![t, T] k : ℝ≥0))) =
+      ![S * Real.exp (r * t), S * Real.exp (r * T)] := by
+    funext k; fin_cases k <;> simp
+  have hts : (fun j : Fin 2 ↦ ((![t, T] j : ℝ≥0) : ℝ)) = ![(t : ℝ), T] := by
+    funext k; fin_cases k <;> simp
+  rw [avgStrikeWeight_one, hF, hts] at hpos hb
+  obtain ⟨hpos1, hval⟩ := condBoundCall_one_fixing S r σ t T hS hσ (by exact_mod_cast htT)
+  have hzs : zs = σ * Real.sqrt (T - t) / 2 - r * (T - t) / (σ * Real.sqrt (T - t)) := by
+    set z1 := σ * Real.sqrt (T - t) / 2 - r * (T - t) / (σ * Real.sqrt (T - t))
+    refine le_antisymm ?_ ?_
+    · by_contra h
+      rw [not_le] at h
+      have h1 := (hpos1 zs).2 h
+      exact lt_irrefl _ ((hpos zs).1 h1)
+    · by_contra h
+      rw [not_le] at h
+      have h1 := (hpos z1).2 h
+      exact lt_irrefl _ ((hpos1 z1).1 h1)
+  rw [hzs, hval] at hb
+  simpa [Fin.sum_univ_one] using hb
+
 end AsianAverageStrike
 
 end MathFin
