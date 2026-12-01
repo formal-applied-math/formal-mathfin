@@ -35,6 +35,28 @@ request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into 
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
 
+### The OU semigroup (2026-12-01)
+
+One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry to the corpus:
+935 to 936, reduced cores 26 to 27.
+
+- **`mf-ou-semigroup`** (MathFin/Probability/Brownian/SDE/OUSemigroup.lean and
+  MathFin/Probability/Brownian/SDE/OUSemigroupGenerator.lean): for the
+  Ornstein–Uhlenbeck process `dX = −κX dt + σ dW` started at `x`, the semigroup
+  `P_t f(x) = 𝔼[f(X_t)]` is the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
+  centred at `e^{−κt}·x` (`ouSemigroup_eq_expectation_of_hasLaw`). For a bounded continuous `f`
+  it composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5), and at `t > 0`
+  it solves the backward equation `∂_t P_t f = −κx·∂_x P_t f + (σ²/2)·∂²_x P_t f`
+  (`ouSemigroup_backward_eq`, the heat equation `feynmanU_heat_equation` in moving coordinates;
+  proposition 3.6). For `f` with bounded derivatives up to order two, `∂_t P_t f = P_t (Lf)` and
+  `L P_t f = P_t (Lf)` (`ouSemigroup_deriv_eq_generator`, `ouSemigroup_commute`). Also in the
+  module: the identity at `t = 0`, the contraction, `P_t f(x) → f(x)` as `t → 0⁺`, and the
+  generator on monomials, `L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻²` for every `n`
+  (`eval_ouGen_X_pow`, calculation 14.4). Cited: Bagaria, Notes on Fixed Income Derivative
+  Pricing, ch. 3 and ch. 14. Disclosed out of scope: the generator as a limit,
+  `(P_t f − f)/t → Lf`; Dynkin's formula in expectation; the moment ladder beyond its first
+  two rungs; the `L²(π)` theory. Axioms-clean, `reduced_core`.
+
 ### The Ho–Lee bond price (2026-11-24)
 
 One `full` entry in `benchmarks/interest_rates.json`. It adds one

@@ -326,6 +326,10 @@ public import MathFin.Probability.Martingales.EquivMeasure
 public import MathFin.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFin.Probability.Brownian.SDE.OUSpectral
+-- OU semigroup: the heat flow in moving coordinates
+public import MathFin.Probability.Brownian.SDE.OUSemigroup
+-- its derivatives, the backward equation and the generator on the payoff
+public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:

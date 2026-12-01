@@ -51,11 +51,12 @@ This proof does **not** use Itô calculus. The mechanism is:
   `∂_t u = ½ ∂_xx u` (every derivative falls on the kernel; `h` needs only the growth
   bound). These make the heat flow load-bearing for the Black–Scholes PDE
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`, benchmark `sc-bs-pde-feynman-kac`).
-* `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero` — the
-  translation identity `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by
-  parts `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, and the approximate-identity limit
-  `∫ g·K(ε, ·) → g 0` as `ε → 0⁺` for bounded continuous `g`: kernel facts that other heat
-  flows build on.
+* `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero`,
+  `hasDerivAt_heatKernel_x` / `_x_x` — the translation identity
+  `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by parts
+  `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
+  `ε → 0⁺` for bounded continuous `g`, and the first two derivatives of the shifted kernel
+  `x ↦ K(t, z − x)`: kernel facts that other heat flows build on.
 
 ## References
 
@@ -94,7 +95,7 @@ private lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
   ring_nf
 
 /-- First `y`-derivative of the heat kernel: `∂_y K = -(y/t) K`. -/
-private lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
+lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
     HasDerivAt (fun z ↦ heatKernel t z) (-(y / t) * heatKernel t y) y := by
   have h_neg_y_sq : HasDerivAt (fun z : ℝ ↦ -(z ^ 2)) (-(2 * y)) y := by
     convert (hasDerivAt_pow 2 y).neg using 1; push_cast; ring
@@ -198,7 +199,7 @@ private lemma hasDerivAt_heatKernel_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
 `∂_x K(t, z − x) = ((z − x)/t)·K(t, z − x)`. Chain rule on `hasDerivAt_heatKernel_y`
 through the inner map `x ↦ z − x`. Building block for the shifted-integral heat
 equation `∂_t u = ½ ∂_xx u` (benchmark `sc-thm-9.2.1`). -/
-private lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
     HasDerivAt (fun x' ↦ heatKernel t (z - x'))
       ((z - x) / t * heatKernel t (z - x)) x := by
   have h := (hasDerivAt_heatKernel_y ht (z - x)).comp x ((hasDerivAt_id x).const_sub z)
@@ -208,7 +209,7 @@ private lemma hasDerivAt_heatKernel_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
 `∂_xx K(t, z − x) = ∂_x [((z − x)/t)·K(t, z − x)] = K(t, z − x)·((z − x)² − t)/t²`.
 Chain rule on `hasDerivAt_heatKernel_y_y` through `x ↦ z − x`, then a sign flip
 (`(z − x)/t · K = −(−(z − x)/t · K)`). Building block for `sc-thm-9.2.1`. -/
-private lemma hasDerivAt_heatKernel_x_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+lemma hasDerivAt_heatKernel_x_x {t : ℝ} (ht : 0 < t) (z x : ℝ) :
     HasDerivAt (fun x' ↦ (z - x') / t * heatKernel t (z - x'))
       (heatKernel t (z - x) * ((z - x) ^ 2 - t) / t ^ 2) x := by
   have hfun : (fun x' ↦ (z - x') / t * heatKernel t (z - x'))
