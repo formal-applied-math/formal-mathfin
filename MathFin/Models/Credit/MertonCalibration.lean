@@ -251,16 +251,6 @@ theorem calibration_curve (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T)
 
 /-! ### Existence of a zero of the residual -/
 
-private theorem tendsto_add_const_atBot (c : ℝ) :
-    Filter.Tendsto (fun x : ℝ ↦ x + c) Filter.atBot Filter.atBot := by
-  intro u hu
-  obtain ⟨a, ha⟩ := Filter.mem_atBot_sets.1 hu
-  have hev : (∀ᶠ x : ℝ in Filter.atBot, x + c ∈ u) := by
-    rw [Filter.eventually_atBot]
-    exact ⟨a - c, fun b hb ↦ ha (b + c) (by linarith)⟩
-  exact Filter.mem_map.2 hev
-
-
 private theorem continuous_calibrationResidual (σ_E E₀ F r T : ℝ) (hE : 0 < E₀) (hF : 0 < F) :
     Continuous (calibrationResidual σ_E E₀ F r T) := by
   have h : Continuous (impliedFirmVol σ_E E₀ F r T) := by
@@ -311,10 +301,17 @@ private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE 
       F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
           + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x)
         - (E₀ + F * Real.exp (-r * T) * Phi x) := rfl
+  have hshift : Tendsto (fun x : ℝ ↦ x + γ) atBot atBot := by
+    intro u hu
+    obtain ⟨a, ha⟩ := Filter.mem_atBot_sets.1 hu
+    have hev : (∀ᶠ x : ℝ in Filter.atBot, x + γ ∈ u) := by
+      rw [Filter.eventually_atBot]
+      exact ⟨a - γ, fun b hb ↦ ha (b + γ) (by linarith)⟩
+    exact Filter.mem_map.2 hev
   have hupper : Tendsto (fun x ↦ F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2)
         * Phi (x + γ)) atBot (𝓝 0) := by
     rw [← mul_zero (F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2))]
-    exact (tendsto_Phi_atBot.comp (tendsto_add_const_atBot γ)).const_mul _
+    exact (tendsto_Phi_atBot.comp hshift).const_mul _
   have hterm1 : Tendsto (fun x ↦ F * Real.exp (-r * T)
         * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
           + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x))

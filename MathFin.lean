@@ -688,6 +688,8 @@ public import MathFin.Models.Rates.ConvexitySensitivity
 -- Phase 27: KMV-Merton structural derivation (probabilistic content of `kmvPD`)
 public import MathFin.Models.Credit.KMVMertonStructural
 public import MathFin.Models.Credit.MertonMarket
+-- The two-equation calibration of the Merton model
+public import MathFin.Models.Credit.MertonCalibration
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
 public import MathFin.Models.Credit.Cox
