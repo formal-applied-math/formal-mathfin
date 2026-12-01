@@ -93,6 +93,13 @@ theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0) 
   show σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₂ ^ 2 * h ^ 2 ≥ σ₁ ^ 2 * (1 - ρ ^ 2)
   linarith [hexp, hsq]
 
+/-- The minimum-variance hedge weight is the beta of the spot change against the futures
+change. -/
+theorem hedgeWeight_eq_beta (σ₁ σ₂ ρ : ℝ) (hσ₂ : σ₂ ≠ 0) :
+    ρ * σ₁ / σ₂ = beta (ρ * σ₁ * σ₂) (σ₂ ^ 2) := by
+  unfold beta
+  field_simp
+
 /-! ### The probability shape (`Var` of the hedged random variable) -/
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {Y X : Ω → ℝ}
