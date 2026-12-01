@@ -93,19 +93,6 @@ lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset
   | empty => funext ω; simp [itoSimple]
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, itoSimple_add, ih]
 
-/-- Random multiplier switched on strictly after its observation time. -/
-noncomputable def afterFactor (a : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
-  fun p ↦ if a < p.1 then Z p.2 else 0
-
-omit mΩ in
-
-lemma abs_afterFactor_le {a : ℝ≥0} {Z : Ω → ℝ} {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C)
-    (p : ℝ≥0 × Ω) : |afterFactor a Z p| ≤ max C 0 := by
-  simp only [afterFactor]
-  split_ifs with h
-  · exact (hZb p.2).trans (le_max_left _ _)
-  · simp
-
 lemma measurable_afterFactor {a : ℝ≥0} (_hBmeas : ∀ t, Measurable (B t)) {Z : Ω → ℝ}
     (hZm : Measurable[ℱ a] Z) :
     Measurable[(ℱ).predictable] (afterFactor a Z) := by
@@ -225,7 +212,7 @@ lemma ae_fst_ne_zero (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
   have htime : timeMeasureT T ({(⊥ : ℝ≥0)} : Set ℝ≥0) = 0 :=
     nonpos_iff_eq_zero.mp
       ((Measure.restrict_apply_le _ _).trans
-        (CommonL2.timeMeasure_singleton (⊥ : ℝ≥0)).le)
+        (ItoIntegralL2.timeMeasure_singleton (⊥ : ℝ≥0)).le)
   have hnull : (trimMeasureT (μ := μ) T ℱ)
       (({(⊥ : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) = 0 := by
     unfold trimMeasureT

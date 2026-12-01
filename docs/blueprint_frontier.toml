@@ -594,14 +594,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:heston-cf"
-title = "Heston characteristic function"
-statement = "In the Heston model the characteristic function of the log-price has the affine form exp(C(τ,u) + D(τ,u)v₀ + iu log S₀) where C and D solve the Heston Riccati ordinary differential equations."
-uses = ["thm:heston-pde"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:model-free-variance"
 title = "Model-free implied variance replication"
 statement = "The model-free implied variance, the quantity behind the VIX, is a strip of out-of-the-money options with weights proportional to 1/K², independently of the volatility model."

@@ -153,6 +153,7 @@ import MathFin.Models.Rates.HJM
 import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.StochVol.Heston
+import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -1192,6 +1193,15 @@ attribute [blueprint "thm:heston-pde"
   0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). This node verifies the deterministic profile. The companion
   characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFin.Heston.hestonTransform_pde
+
+attribute [blueprint "thm:heston-cf"
+  (title := "Heston log-price characteristic function")
+  (statement := /-- On a supplied pair of continuous Brownian drivers with independent joint
+  increments relative to their common filtration, there is a Heston state on every finite
+  deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
+  positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
+  log-price at each real frequency is the affine transform given by the global Riccati flow. -/)]
+  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")

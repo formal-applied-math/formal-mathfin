@@ -33,6 +33,7 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFin.FilteredIto
+open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology MathFin
 open scoped NNReal ENNReal
 open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcess

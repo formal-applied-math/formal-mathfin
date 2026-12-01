@@ -53,28 +53,28 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
     (V : TBoundedSP T ℱ) :
     eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
-          ((CommonL2.timeMeasure.prod μ).trim
+          ((ItoIntegralL2.timeMeasure.prod μ).trim
             ℱ.predictable_le_prod) := by
   let 𝓕 := ℱ
 
   have hS_pred : MeasurableSet[𝓕.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
 
-  have hnull : ((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)
+  have hnull : ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)
       ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) = 0 := by
     have hbot_meas : MeasurableSet[𝓕.predictable] ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) :=
       MeasureTheory.measurableSet_predictable_singleton_bot_prod
         (𝓕 := 𝓕) (s := (Set.univ : Set Ω)) MeasurableSet.univ
     rw [MeasureTheory.trim_measurableSet_eq 𝓕.predictable_le_prod hbot_meas,
-        Measure.prod_prod, CommonL2.timeMeasure_singleton, zero_mul]
+        Measure.prod_prod, ItoIntegralL2.timeMeasure_singleton, zero_mul]
 
   have hae : {z : ℝ≥0 × Ω | z.1 ≠ 0} ∈ MeasureTheory.ae
-      ((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) := by
+      ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) := by
     rw [show {z : ℝ≥0 × Ω | z.1 ≠ 0} = ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω))ᶜ by
           ext ⟨t, ω⟩; simp]
     exact compl_mem_ae_iff.mpr hnull
   have h_ae_eq : (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ⇑V.val)
-      =ᵐ[((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)]
+      =ᵐ[((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)]
         Function.uncurry ⇑V.val := by
     filter_upwards [hae] with z hz
 
@@ -90,13 +90,13 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
 
   calc eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
-          (((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod).restrict
+          (((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod).restrict
             (Set.Ioc 0 T ×ˢ Set.univ)) := by rw [trimMeasure_T_eq_restrict]; rfl
     _ = eLpNorm ((Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ⇑V.val)) 2
-          ((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
+          ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
         (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred.nullMeasurableSet).symm
     _ = eLpNorm (Function.uncurry ⇑V.val) 2
-          ((CommonL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
+          ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
         MeasureTheory.eLpNorm_congr_ae h_ae_eq
 
 private lemma simpleProcessL2_T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))

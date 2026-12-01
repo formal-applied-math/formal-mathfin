@@ -448,7 +448,7 @@ lemma coeFn_stepKernel (T : ℝ≥0) (N : ℕ) (hBmeas : ∀ u, Measurable (B u)
       (band T (gridPt T N k) (gridPt T N (k + 1)) hBmeas φ),
       coeFn_band T (gridPt T N k) (gridPt T N (k + 1)) hBmeas φ] with p h1 h2
     rw [h1, h2]
-    simp only [CommonLocality.afterFactor, gridFactor, bandInd]
+    simp only [MathFin.afterFactor, gridFactor, bandInd]
     by_cases ha : gridPt T N k < p.1
     · by_cases hb : gridPt T N (k + 1) < p.1
       · simp only [ha, hb, ite_true]; ring

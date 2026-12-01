@@ -43,6 +43,7 @@ set_option linter.unusedSectionVars false
 
 noncomputable section
 namespace MathFin.FilteredIto
+open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM

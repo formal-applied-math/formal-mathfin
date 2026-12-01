@@ -104,8 +104,8 @@ lemma ae_ae_of_ae_trim' {T : ℝ≥0} {P : ℝ≥0 × Ω → Prop}
 /-- The frozen step factor `∑ₖ w(tₖ)·𝟙_{(tₖ,tₖ₊₁]}(s)`, written with switched-on factors so
 that it is visibly predictable. -/
 def frozenFactor (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : ℝ≥0 × Ω) : ℝ :=
-  ∑ k ∈ Finset.range n, (CommonLocality.afterFactor (unifPart T n k) (w (unifPart T n k)) p
-    - CommonLocality.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p)
+  ∑ k ∈ Finset.range n, (MathFin.afterFactor (unifPart T n k) (w (unifPart T n k)) p
+    - MathFin.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p)
 
 omit mΩ in
 lemma frozenFactor_eq (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : ℝ≥0 × Ω) :
@@ -113,7 +113,7 @@ lemma frozenFactor_eq (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : 
       w (unifPart T n k) p.2 * bandInd (gridPt T n k) (gridPt T n (k + 1)) p.1 := by
   unfold frozenFactor
   refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [CommonLocality.afterFactor, bandInd, ← unifPart_eq_gridPt]
+  simp only [MathFin.afterFactor, bandInd, ← unifPart_eq_gridPt]
   split_ifs <;> ring
 
 lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
@@ -232,8 +232,8 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B 
           (fun ω ↦ hC _ ω)
         (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦
-        (CommonLocality.afterFactor (unifPart T n k) (w (unifPart T n k)) p
-          - CommonLocality.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
+        (MathFin.afterFactor (unifPart T n k) (w (unifPart T n k)) p
+          - MathFin.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
     intro k _
     have hmono := upart_mono T n (Nat.le_succ k)
     filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k) hBmeas
@@ -241,7 +241,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B 
       (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ),
       coeFn_band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ] with p h1 h2
     rw [h1, h2]
-    simp only [CommonLocality.afterFactor]
+    simp only [MathFin.afterFactor]
     by_cases ha : unifPart T n k < p.1
     · by_cases hb : unifPart T n (k + 1) < p.1
       · simp only [ha, hb, ite_true]; ring

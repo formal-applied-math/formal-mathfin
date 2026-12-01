@@ -173,7 +173,7 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (
         (fun ω ↦ hhb _ ω)
       (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
   rw [h1, Pi.sub_apply, h2, h3, h4, h5]
-  simp only [CommonLocality.afterFactor, bandInd, ← unifPart_eq_gridPt]
+  simp only [MathFin.afterFactor, bandInd, ← unifPart_eq_gridPt]
   by_cases ha : unifPart T n j < p.1
   · by_cases hb : unifPart T n (j + 1) < p.1
     · simp only [ha, hb, ite_true]; ring

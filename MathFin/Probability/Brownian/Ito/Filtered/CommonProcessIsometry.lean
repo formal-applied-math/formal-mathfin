@@ -37,6 +37,7 @@ noncomputable section
 namespace MathFin.FilteredIto
 namespace CommonProcessGeneral
 
+open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory CommonL2 CommonPredictable CommonIntegral CommonProcess
 open MathFin.FilteredIto.CommonNoise
 open scoped NNReal ENNReal

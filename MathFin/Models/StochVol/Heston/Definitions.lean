@@ -16,17 +16,15 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 
 /-!
-# Explicit Heston Riccati closed forms
+# Parameters of the Heston stochastic volatility model
 
-These definitions give the principal-log candidates at complex time. The characteristic-function
-theorem uses the linear flow and its time integral. Identifying that flow with these candidates
-on the characteristic axis requires a further branch argument.
+The variance and log-price processes share the same mean reversion, volatility,
+correlation and carry parameters with their affine Riccati equations.
 
 ## Main definitions
 
-* `hestonD`
-* `hestonC`
-* `affineCandidate`
+* `Parameters` records the six model coefficients.
+* `rhsD` is the characteristic-frequency Riccati vector field.
 
 ## References
 
@@ -42,35 +40,8 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 noncomputable section
 namespace MathFin.Heston
 
-/-- A branch-explicit square root, with a separate value at zero. -/
-def principalRoot (z : Complex) : Complex :=
-  if z = 0 then 0 else Complex.exp (Complex.log z / 2)
-
-/-- Polynomial denominator before substitution of the exponential. -/
-def qValue (b d e : Complex) : Complex := (b + d) - (b - d) * e
-
-/-- Decaying exponential used in the little-Heston-trap form. -/
-def decay (d t : Complex) : Complex := Complex.exp (-d * t)
-
-/-- Denominator of the Möbius representation of the Riccati coefficient. -/
-def denominator (b d t : Complex) : Complex := qValue b d (decay d t)
-
-/-- Normalized logarithm argument. It equals one at time zero when d is nonzero. -/
-def logArgument (b d t : Complex) : Complex := denominator b d t / (2 * d)
-
-/-- Explicit D, without a quotient by b+d or by the variance coefficient. -/
-def closedD (b d h t : Complex) : Complex :=
-  -h * (1 - decay d t) / denominator b d t
-
-/-- Candidate constant coefficient, evaluated with the principal complex logarithm. -/
-def closedC (b d a s m t : Complex) : Complex :=
-  m * t + (a / s) * ((b - d) * t - 2 * Complex.log (logArgument b d t))
-
 /-- Quadratic vector field for the variance coefficient at characteristic frequency. -/
 def rhsD (b s h z : Complex) : Complex := s / 2 * z ^ 2 - b * z - h / 2
-
-/-- Ratio of the two root factors in the little-trap representation. -/
-def trapG (b d : Complex) : Complex := (b - d) / (b + d)
 
 /-- Actual model coefficients, not a record of assumed conclusions. -/
 structure Parameters where
@@ -99,30 +70,5 @@ def modelS (p : Parameters) : Complex := (p.xi : Complex) ^ 2
 
 /-- Constant variance drift, equal to the mean reversion speed times the long-run level. -/
 def modelA (p : Parameters) : Complex := (p.kappa : Complex) * (p.theta : Complex)
-
-/-- Log-spot carry multiplied by the imaginary frequency. -/
-def modelM (p : Parameters) (u : Real) : Complex :=
-  Complex.I * (u : Complex) * ((p.r : Complex) - (p.q : Complex))
-
-/-- Discriminant of the characteristic-frequency Riccati polynomial. -/
-def discriminant (p : Parameters) (u : Real) : Complex :=
-  modelB p u ^ 2 + modelS p * modelH u
-
-/-- Chosen square root of the characteristic-frequency discriminant. -/
-def modelRoot (p : Parameters) (u : Real) : Complex := principalRoot (discriminant p u)
-
-/-- Zero frequency is defined separately; no 0/0 convention is used there. -/
-def hestonD (p : Parameters) (u t : Real) : Complex :=
-  if u = 0 then 0 else closedD (modelB p u) (modelRoot p u) (modelH u) (t : Complex)
-
-/-- Time coefficient of the complex closed form at a real characteristic frequency. -/
-def hestonC (p : Parameters) (u t : Real) : Complex :=
-  if u = 0 then 0 else
-    closedC (modelB p u) (modelRoot p u) (modelA p) (modelS p) (modelM p u) (t : Complex)
-
-/-- This is deliberately named a candidate, not a characteristic function. -/
-def affineCandidate (p : Parameters) (u x v t : Real) : Complex :=
-  Complex.exp (hestonC p u t + hestonD p u t * (v : Complex) +
-    Complex.I * (u : Complex) * (x : Complex))
 
 end MathFin.Heston
