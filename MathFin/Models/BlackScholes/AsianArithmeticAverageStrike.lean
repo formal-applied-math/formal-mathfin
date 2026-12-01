@@ -402,6 +402,169 @@ theorem condBoundCall_one_fixing_eq_marketPrice {Ω : Type*} [MeasurableSpace Ω
   rw [sub_self, zero_div] at key
   rw [key, (condBoundCall_one_fixing S r σ t₁ T hS hσ htT).2, one_mul]
 
+/-! ### The conditional mean from Gaussian regression -/
+
+section Discharge
+
+variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+
+/-- **The residual of a Gaussian regression.** For `(V, Z)` jointly Gaussian with `Z ~ N(0,1)`
+and `c = cov[V, Z]`, the residual `R = V − c Z` is Gaussian, independent of `Z`, and
+`E[exp R] = exp(E V + (Var V − c²)/2)`. -/
+lemma integral_exp_sub_mul_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → ℝ}
+    (hVZ : HasGaussianLaw (fun ω ↦ (V ω, Z ω)) P) (hZ : HasLaw Z (gaussianReal 0 1) P) :
+    HasGaussianLaw (fun ω ↦ V ω - cov[V, Z; P] * Z ω) P ∧
+    IndepFun (fun ω ↦ V ω - cov[V, Z; P] * Z ω) Z P ∧
+    ∫ ω, Real.exp (V ω - cov[V, Z; P] * Z ω) ∂P
+      = Real.exp (P[V] + (Var[V; P] - cov[V, Z; P] ^ 2) / 2) := by
+  set c := cov[V, Z; P] with hc
+  have hV : MemLp V 2 P := hVZ.fst.memLp_two
+  have hZ2 : MemLp Z 2 P := hZ.hasGaussianLaw.memLp_two
+  have hZ1 : Var[Z; P] = 1 := by
+    rw [hZ.variance_eq, variance_id_gaussianReal, NNReal.coe_one]
+  have hZ0 : P[Z] = 0 := by rw [hZ.integral_eq, integral_id_gaussianReal]
+  let L : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+    (ContinuousLinearMap.fst ℝ ℝ ℝ - c • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
+      (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  have hRZ : HasGaussianLaw (fun ω ↦ (V ω - c * Z ω, Z ω)) P := by
+    have := hVZ.map_fun L
+    simpa [L] using this
+  have hcov0 : cov[fun ω ↦ V ω - c * Z ω, Z; P] = 0 := by
+    rw [covariance_fun_sub_left hV (hZ2.const_mul c) hZ2, covariance_const_mul_left,
+      covariance_self hZ2.aemeasurable, hZ1, ← hc]
+    ring
+  have hind := hRZ.indepFun_of_covariance_eq_zero hcov0
+  have hR : HasGaussianLaw (fun ω ↦ V ω - c * Z ω) P := hRZ.fst
+  refine ⟨hR, hind, ?_⟩
+  have hmean : P[fun ω ↦ V ω - c * Z ω] = P[V] := by
+    rw [integral_sub (hV.integrable one_le_two) ((hZ2.const_mul c).integrable one_le_two),
+      integral_const_mul, hZ0]
+    simp
+  have hvar : Var[fun ω ↦ V ω - c * Z ω; P] = Var[V; P] - c ^ 2 := by
+    rw [variance_fun_sub hV (hZ2.const_mul c), covariance_const_mul_right, variance_const_mul,
+      hZ1, ← hc]
+    ring
+  have hlaw : HasLaw (fun ω ↦ V ω - c * Z ω)
+      (gaussianReal P[V] (Var[V; P] - c ^ 2).toNNReal) P := by
+    refine ⟨hR.aemeasurable, ?_⟩
+    rw [hR.map_eq_gaussianReal, hmean, hvar]
+  have hnn : 0 ≤ Var[V; P] - c ^ 2 := by rw [← hvar]; exact variance_nonneg _ _
+  have := mgf_gaussianReal hlaw 1
+  simp only [mgf, one_mul, Real.coe_toNNReal _ hnn, one_pow, mul_one] at this
+  rw [this]
+
+/-- **Set integrals of a lognormal factor over `σ(Z)`-sets.** For `(V, Z)` jointly Gaussian with
+`Z ~ N(0,1)`, over every `σ(Z)`-measurable set `s`,
+`∫_s exp V = ∫_s exp(E V + c Z + (Var V − c²)/2)` with `c = cov[V, Z]`: the conditional mean of
+`exp V` given `Z` is `exp(E V + c Z + (Var V − c²)/2)`. -/
+lemma setIntegral_exp_eq_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → ℝ}
+    (hVZ : HasGaussianLaw (fun ω ↦ (V ω, Z ω)) P) (hZ : HasLaw Z (gaussianReal 0 1) P)
+    (hZm : Measurable Z)
+    {s : Set Ω} (hs : MeasurableSet[MeasurableSpace.comap Z inferInstance] s) :
+    ∫ ω in s, Real.exp (V ω) ∂P
+      = ∫ ω in s, Real.exp (P[V] + cov[V, Z; P] * Z ω + (Var[V; P] - cov[V, Z; P] ^ 2) / 2) ∂P := by
+  obtain ⟨B, hB, rfl⟩ := hs
+  obtain ⟨hR, hind, hE⟩ := integral_exp_sub_mul_of_gaussianPair hVZ hZ
+  set c := cov[V, Z; P] with hc
+  set g : ℝ → ℝ := B.indicator fun z ↦ Real.exp (c * z) with hg
+  have hgm : Measurable g :=
+    (Real.measurable_exp.comp (measurable_const.mul measurable_id)).indicator hB
+  have hRm : AEMeasurable (fun ω ↦ V ω - c * Z ω) P := hR.aemeasurable
+  have hpre : MeasurableSet (Z ⁻¹' B) := hZm hB
+  rw [← integral_indicator hpre, ← integral_indicator hpre]
+  have h1 : (Z ⁻¹' B).indicator (fun ω ↦ Real.exp (V ω))
+      = fun ω ↦ Real.exp (V ω - c * Z ω) * g (Z ω) := by
+    funext ω
+    by_cases h : Z ω ∈ B
+    · simp only [Set.indicator_of_mem (show ω ∈ Z ⁻¹' B from h), hg, Set.indicator_of_mem h,
+        ← Real.exp_add]
+      congr 1; ring
+    · simp [Set.indicator_of_notMem (show ω ∉ Z ⁻¹' B from h), hg, Set.indicator_of_notMem h]
+  have h2 : (Z ⁻¹' B).indicator
+        (fun ω ↦ Real.exp (P[V] + c * Z ω + (Var[V; P] - c ^ 2) / 2))
+      = fun ω ↦ Real.exp (P[V] + (Var[V; P] - c ^ 2) / 2) * g (Z ω) := by
+    funext ω
+    by_cases h : Z ω ∈ B
+    · simp only [Set.indicator_of_mem (show ω ∈ Z ⁻¹' B from h), hg, Set.indicator_of_mem h,
+        ← Real.exp_add]
+      congr 1; ring
+    · simp [Set.indicator_of_notMem (show ω ∉ Z ⁻¹' B from h), hg, Set.indicator_of_notMem h]
+  rw [h1, h2, integral_const_mul, ← hE]
+  exact hind.comp Real.measurable_exp hgm |>.integral_fun_mul_eq_mul_integral
+    (Real.measurable_exp.comp_aemeasurable hRm).aestronglyMeasurable
+    (hgm.comp_aemeasurable hZ.aemeasurable).aestronglyMeasurable
+
+/-- A Gaussian variable has an integrable exponential. -/
+lemma integrable_exp_of_hasGaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P) :
+    Integrable (fun ω ↦ Real.exp (X ω)) P := by
+  have := hX.isProbabilityMeasure
+  have h : Integrable (fun x : ℝ ↦ Real.exp x) (gaussianReal P[X] Var[X; P].toNNReal) := by
+    simpa using integrable_exp_mul_gaussianReal (μ := P[X]) (v := Var[X; P].toNNReal) 1
+  rw [← hX.map_eq_gaussianReal] at h
+  exact h.comp_aemeasurable hX.aemeasurable
+
+/-- **The conditional-mean property of `expSum`, for lognormal factors.** Let `Z ~ N(0,1)` be
+jointly Gaussian with each `Vₖ`, with `cₖ = cov[Vₖ, Z]`. Then over every `σ(Z)`-measurable set
+`s`, `∫_s expSum a d c (Z) = ∫_s ∑ₖ aₖ exp(κₖ + Vₖ)`, where
+`dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`. That is, `expSum a d c (Z)` is the conditional mean of
+`∑ₖ aₖ exp(κₖ + Vₖ)` given `Z`, which is the hypothesis `hcond` of
+`condBoundCall_le_integral_max`. -/
+theorem setIntegral_expSum_eq_of_gaussianPairs [IsProbabilityMeasure P] {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) P) (hZm : Measurable Z) {n : ℕ} (V : Fin n → Ω → ℝ)
+    (κ a : Fin n → ℝ) (hVZ : ∀ k, HasGaussianLaw (fun ω ↦ (V k ω, Z ω)) P)
+    {s : Set Ω} (hs : MeasurableSet[MeasurableSpace.comap Z inferInstance] s) :
+    ∫ ω in s, expSum a (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) (Z ω) ∂P
+      = ∫ ω in s, ∑ k, a k * Real.exp (κ k + V k ω) ∂P := by
+  have hcZ : ∀ k, Integrable (fun ω ↦ Real.exp (P[V k] + cov[V k, Z; P] * Z ω
+      + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)) P := by
+    intro k
+    have h := integrable_exp_of_hasGaussianLaw (hZ.hasGaussianLaw.fun_smul (cov[V k, Z; P]))
+    have h2 := (h.const_mul (Real.exp (P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)))
+    refine h2.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
+    simp only [smul_eq_mul, ← Real.exp_add]; congr 1; ring
+  have e1 : ∀ k ω, a k * Real.exp (κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2
+      + cov[V k, Z; P] * Z ω)
+      = (a k * Real.exp (κ k)) * Real.exp (P[V k] + cov[V k, Z; P] * Z ω
+        + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2) := by
+    intro k ω; rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+  have e2 : ∀ k ω, a k * Real.exp (κ k + V k ω) = (a k * Real.exp (κ k)) * Real.exp (V k ω) := by
+    intro k ω; rw [mul_assoc, ← Real.exp_add]
+  have i1 : ∀ k, Integrable (fun ω ↦ a k * Real.exp (κ k + P[V k]
+      + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2 + cov[V k, Z; P] * Z ω)) P := fun k ↦ by
+    simp only [e1 k]; exact (hcZ k).const_mul _
+  have i2 : ∀ k, Integrable (fun ω ↦ a k * Real.exp (κ k + V k ω)) P := fun k ↦ by
+    simp only [e2 k]; exact (integrable_exp_of_hasGaussianLaw (hVZ k).fst).const_mul _
+  unfold expSum
+  beta_reduce
+  rw [integral_finsetSum _ fun k _ ↦ (i1 k).integrableOn,
+    integral_finsetSum _ fun k _ ↦ (i2 k).integrableOn]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simp only [e1 k, e2 k, integral_const_mul]
+  rw [setIntegral_exp_eq_of_gaussianPair (hVZ k) hZ hZm hs]
+
+/-- **The conditioning bound with the conditional mean derived.** For `Z ~ N(0,1)` jointly
+Gaussian with each `Vₖ`, and `expSum a d c` positive exactly to the right of `zs`
+(`dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`, `cₖ = cov[Vₖ, Z]`), the closed form is at most
+`D · E[(∑ₖ aₖ exp(κₖ + Vₖ))⁺]`. -/
+theorem condBoundCall_le_integral_max_of_gaussianPairs [IsProbabilityMeasure P] {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) P) (hZm : Measurable Z) {n : ℕ} (V : Fin n → Ω → ℝ)
+    (κ a : Fin n → ℝ) (hVZ : ∀ k, HasGaussianLaw (fun ω ↦ (V k ω, Z ω)) P) (zs D : ℝ)
+    (hD : 0 ≤ D)
+    (hpos : ∀ z, 0 < expSum a
+        (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) z ↔ zs < z) :
+    condBoundCall D a (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+        (fun k ↦ cov[V k, Z; P]) zs
+      ≤ D * ∫ ω, max (∑ k, a k * Real.exp (κ k + V k ω)) 0 ∂P := by
+  refine condBoundCall_le_integral_max hZm hZ ?_ _ _ _ zs D hD hpos
+    (fun s hs ↦ setIntegral_expSum_eq_of_gaussianPairs hZ hZm V κ a hVZ hs)
+  refine integrable_finsetSum _ fun k _ ↦ ?_
+  have := (integrable_exp_of_hasGaussianLaw (hVZ k).fst).const_mul (a k * Real.exp (κ k))
+  refine this.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
+  simp only [mul_assoc, ← Real.exp_add]
+end Discharge
+
 end AsianAverageStrike
 
 end MathFin
