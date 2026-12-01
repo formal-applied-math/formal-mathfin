@@ -701,7 +701,8 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
     condBoundCall D u
         (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u))
         (condRate σ (fun j ↦ (ts j : ℝ)) u) zs
-      ≤ D * ∫ ω, max (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
+      ≤ D * ∫ ω, max
+          (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
   obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
   set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) with hsd
   set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω with hZ
@@ -735,6 +736,310 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
 end Brownian
 
 end Discharge
+
+/-- The weights of `S_T − A`: `−1/N` at each of the `N` fixings and `1` at the last date `T`. -/
+noncomputable def avgStrikeWeight (N : ℕ) (k : Fin (N + 1)) : ℝ :=
+  if k = Fin.last N then 1 else -(1 / (N : ℝ))
+
+/-- The last weight is `1`. -/
+@[simp] lemma avgStrikeWeight_last (N : ℕ) : avgStrikeWeight N (Fin.last N) = 1 := by
+  simp [avgStrikeWeight]
+
+/-- Each fixing weight is `−1/N`. -/
+@[simp] lemma avgStrikeWeight_castSucc (N : ℕ) (i : Fin N) :
+    avgStrikeWeight N i.castSucc = -(1 / (N : ℝ)) := by
+  simp [avgStrikeWeight, Fin.castSucc_ne_last]
+
+/-- Splitting off the last date: `∑ⱼ uⱼ f(j) = f(T) − (1/N) ∑ᵢ f(i)`. -/
+lemma sum_avgStrikeWeight_mul (N : ℕ) (f : Fin (N + 1) → ℝ) :
+    ∑ j, avgStrikeWeight N j * f j
+      = f (Fin.last N) - (1 / (N : ℝ)) * ∑ i : Fin N, f i.castSucc := by
+  rw [Fin.sum_univ_castSucc]
+  simp [Finset.mul_sum, Finset.sum_neg_distrib]
+  ring
+
+/-- The gap `φ(T) − φ(tᵢ) ≥ (T − tᵢ)/N` for `φ(t) = ∑ⱼ uⱼ min(t, tⱼ)`. -/
+lemma phi_gap (N : ℕ) (ts : Fin (N + 1) → ℝ) (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (i : Fin N) :
+    (ts (Fin.last N) - ts i.castSucc) / N ≤
+      ∑ j, avgStrikeWeight N j * min (ts (Fin.last N)) (ts j)
+        - ∑ j, avgStrikeWeight N j * min (ts i.castSucc) (ts j) := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero fun h ↦ by subst h; exact i.elim0)
+  rw [sum_avgStrikeWeight_mul, sum_avgStrikeWeight_mul]
+  set T := ts (Fin.last N)
+  set s := ts i.castSucc
+  have hsT : s ≤ T := hle i
+  simp only [min_self, min_eq_left hsT]
+  have hg : ∀ l : Fin N, min T (ts l.castSucc) - min s (ts l.castSucc) ≤ T - s := by
+    intro l
+    have := hle l
+    rcases le_total s (ts l.castSucc) with h | h
+    · rw [min_eq_left h, min_eq_right this]; linarith
+    · rw [min_eq_right h, min_eq_right this]; linarith
+  have hgi : min T (ts i.castSucc) - min s (ts i.castSucc) = 0 := by
+    simp [s, min_eq_right hsT]
+  have hsum : ∑ l : Fin N, (min T (ts l.castSucc) - min s (ts l.castSucc)) ≤ (N - 1) * (T - s) := by
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), hgi, zero_add]
+    calc _ ≤ ∑ l ∈ Finset.univ.erase i, (T - s) := Finset.sum_le_sum fun l _ ↦ hg l
+      _ = (N - 1) * (T - s) := by
+        rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i)]
+        simp [Nat.cast_sub (Fin.pos i)]
+  rw [Finset.sum_sub_distrib] at hsum
+  have h1 := mul_le_mul_of_nonneg_left hsum (one_div_nonneg.2 hN.le)
+  have e : (1 / (N : ℝ)) * ((N - 1) * (T - s)) = (T - s) - (T - s) / N := by
+    field_simp
+  nlinarith [h1, e]
+
+/-- `uᵀ(min(tᵢ,tⱼ))u = (1/N) ∑ᵢ (φ(T) − φ(tᵢ))` for `φ(t) = ∑ⱼ uⱼ min(t, tⱼ)`. -/
+lemma sum_phi (N : ℕ) (hN : (N : ℝ) ≠ 0) (ts : Fin (N + 1) → ℝ) :
+    ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i) (ts j)
+      = (1 / (N : ℝ)) * ∑ i : Fin N,
+          ((∑ j, avgStrikeWeight N j * min (ts (Fin.last N)) (ts j))
+            - ∑ j, avgStrikeWeight N j * min (ts i.castSucc) (ts j)) := by
+  have : ∀ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i) (ts j)
+      = avgStrikeWeight N i * ∑ j, avgStrikeWeight N j * min (ts i) (ts j) := fun i ↦ by
+    rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by ring
+  simp only [this]
+  rw [sum_avgStrikeWeight_mul]
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, mul_sub]
+  field_simp
+
+/-- The variance `uᵀCu` of the conditioning variable is positive. -/
+lemma avgStrike_var_pos (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) :
+    0 < ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j)) := by
+  obtain ⟨i0, hi0⟩ := hlt
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+  have hle' : ∀ i : Fin N, (ts i.castSucc : ℝ) ≤ ts (Fin.last N) := fun i ↦ by exact_mod_cast hle i
+  have h1 : ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * (σ ^ 2 * min (ts i : ℝ) (ts j))
+      = σ ^ 2 * ∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j * min (ts i : ℝ) (ts j) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [h1, sum_phi N hN.ne']
+  have hgap := fun i ↦ phi_gap N (fun j ↦ (ts j : ℝ)) hle' i
+  have hpos : 0 < ∑ i : Fin N, ((ts (Fin.last N) : ℝ) - ts i.castSucc) / N := by
+    refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨i0, Finset.mem_univ _, ?_⟩
+    · exact div_nonneg (sub_nonneg.2 (hle' i)) hN.le
+    · exact div_pos (sub_pos.2 (by exact_mod_cast hi0)) hN
+  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hgap i
+  have h2 : 0 < (1 / (N : ℝ)) * ∑ i : Fin N,
+      ((∑ j, avgStrikeWeight N j * min ((ts (Fin.last N) : ℝ)) (ts j))
+        - ∑ j, avgStrikeWeight N j * min ((ts i.castSucc : ℝ)) (ts j)) :=
+    mul_pos (one_div_pos.2 hN) (lt_of_lt_of_le hpos this)
+  exact mul_pos (by positivity) h2
+
+/-- The rate difference `cₖ − c_T` as `σ²/√(uᵀCu)` times `φ(tₖ) − φ(T)`. -/
+lemma condRate_avgStrike_sub (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (k : Fin (N + 1)) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) k
+        - condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N)
+      = σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+          (σ ^ 2 * min (ts i : ℝ) (ts j)))
+        * (∑ j, avgStrikeWeight N j * min (ts k : ℝ) (ts j)
+          - ∑ j, avgStrikeWeight N j * min (ts (Fin.last N) : ℝ) (ts j)) := by
+  unfold condRate
+  rw [← sub_div]
+  have : ∀ l : Fin (N + 1), ∑ j, avgStrikeWeight N j * (σ ^ 2 * min (ts j : ℝ) (ts l))
+      = σ ^ 2 * ∑ j, avgStrikeWeight N j * min (ts l : ℝ) (ts j) := fun l ↦ by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [min_comm]; ring
+  simp only [this]
+  ring
+
+/-- A fixing strictly before `T` has a rate strictly below `c_T`. -/
+lemma avgStrike_rate_lt (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (i : Fin N)
+    (hi : ts i.castSucc < ts (Fin.last N)) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) i.castSucc
+      < condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N) := by
+  have hvar := avgStrike_var_pos N ts σ hσ hle hlt
+  have hsd : 0 < Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) := Real.sqrt_pos.2 hvar
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i)
+  have hgap := phi_gap N (fun j ↦ (ts j : ℝ)) (fun l ↦ by exact_mod_cast hle l) i
+  have h0 : 0 < (ts (Fin.last N) : ℝ) - ts i.castSucc := sub_pos.2 (by exact_mod_cast hi)
+  have h5 := lt_of_lt_of_le (div_pos h0 hN) hgap
+  have hcoef : 0 < σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) := div_pos (by positivity) hsd
+  have := condRate_avgStrike_sub N ts σ i.castSucc
+  have h6 : 0 < σ ^ 2 / Real.sqrt (∑ i, ∑ j, avgStrikeWeight N i * avgStrikeWeight N j *
+      (σ ^ 2 * min (ts i : ℝ) (ts j))) *
+        ((∑ j, avgStrikeWeight N j * min (ts (Fin.last N) : ℝ) (ts j))
+          - ∑ j, avgStrikeWeight N j * min (ts i.castSucc : ℝ) (ts j)) := mul_pos hcoef h5
+  nlinarith [this, h6]
+
+/-- Every fixing has a rate at most `c_T`. -/
+lemma avgStrike_rate_le (N : ℕ) (ts : Fin (N + 1) → ℝ≥0) (σ : ℝ) (hσ : 0 < σ)
+    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (i : Fin N) :
+    condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) i.castSucc
+      ≤ condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) (Fin.last N) := by
+  rcases (hle i).lt_or_eq with h | h
+  · exact (avgStrike_rate_lt N ts σ hσ hle hlt i h).le
+  · simp only [condRate, h]; exact le_rfl
+
+open Filter Topology in
+/-- **A root of `expSum` for the average-strike weights.** If the fixing rates are at most `c_T`,
+strictly below it for one fixing, and fixings with rate `c_T` have the shift of `T`, then
+`expSum (avgStrikeWeight N) d c` has a root: `expSum z · e^{−c_T z}` is continuous, tends to
+`−∞` at `−∞` and to a positive limit at `+∞`. -/
+lemma exists_root_avgStrike (N : ℕ) (d c : Fin (N + 1) → ℝ)
+    (hc : ∀ i : Fin N, c i.castSucc ≤ c (Fin.last N)) (i0 : Fin N)
+    (hi0 : c i0.castSucc < c (Fin.last N))
+    (hd : ∀ i : Fin N, c i.castSucc = c (Fin.last N) → d i.castSucc = d (Fin.last N)) :
+    ∃ zs, expSum (avgStrikeWeight N) d c zs = 0 := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+  set p := c (Fin.last N) with hp
+  set E := Real.exp (d (Fin.last N)) with hE
+  have hEpos : 0 < E := Real.exp_pos _
+  let g : Fin N → ℝ → ℝ := fun i z ↦ Real.exp (d i.castSucc + (c i.castSucc - p) * z)
+  let h : ℝ → ℝ := fun z ↦ E - (1 / (N : ℝ)) * ∑ i, g i z
+  have hexp : ∀ z, expSum (avgStrikeWeight N) d c z = h z * Real.exp (p * z) := by
+    intro z
+    unfold expSum
+    rw [sum_avgStrikeWeight_mul (N := N) (fun j ↦ Real.exp (d j + c j * z))]
+    have e1 : Real.exp (d (Fin.last N) + c (Fin.last N) * z) = E * Real.exp (p * z) := by
+      rw [hE, hp, ← Real.exp_add]
+    have e2 : ∀ i : Fin N, Real.exp (d i.castSucc + c i.castSucc * z)
+        = g i z * Real.exp (p * z) := fun i ↦ by
+      simp only [g]; rw [← Real.exp_add]; congr 1; ring
+    simp only [e1, e2, ← Finset.sum_mul, h]
+    ring
+  have hcont : Continuous h := by
+    simp only [h, g]; fun_prop
+  -- below
+  obtain ⟨z1, hz1⟩ : ∃ z1, h z1 < 0 := by
+    have hlim : Tendsto (fun z : ℝ ↦ g i0 z) atBot atTop := by
+      have h1 : Tendsto (fun z : ℝ ↦ (c i0.castSucc - p) * z) atBot atTop :=
+        tendsto_id.const_mul_atBot_of_neg (sub_neg.2 hi0)
+      exact Real.tendsto_exp_atTop.comp (tendsto_atTop_add_const_left _ _ h1)
+    obtain ⟨z, hz⟩ := (hlim.eventually_gt_atTop (N * E)).exists
+    refine ⟨z, ?_⟩
+    have hle : g i0 z ≤ ∑ i, g i z :=
+      Finset.single_le_sum (f := fun i ↦ g i z) (fun i _ ↦ (Real.exp_pos _).le)
+        (Finset.mem_univ i0)
+    simp only [h]
+    have : (N : ℝ) * E < ∑ i, g i z := lt_of_lt_of_le hz hle
+    have h2 : E < (1 / (N : ℝ)) * ∑ i, g i z := by
+      rw [one_div, inv_mul_eq_div, lt_div_iff₀ hN]; linarith
+    linarith
+  -- above
+  obtain ⟨z2, hz2⟩ : ∃ z2, 0 < h z2 ∧ z1 ≤ z2 := by
+    let L : ℝ := E - (1 / (N : ℝ)) *
+      ∑ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)
+    have hg : ∀ i : Fin N, Tendsto (g i) atTop
+        (𝓝 (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)) := by
+      intro i
+      by_cases hi : c i.castSucc = p
+      · simp [g, hi]
+      · have hlt : c i.castSucc - p < 0 := sub_neg.2 (lt_of_le_of_ne (hc i) hi)
+        have h1 : Tendsto (fun z : ℝ ↦ d i.castSucc + (c i.castSucc - p) * z) atTop atBot :=
+          tendsto_atBot_add_const_left _ _ (tendsto_id.const_mul_atTop_of_neg hlt)
+        have hite : (if c i.castSucc = p then Real.exp (d i.castSucc) else 0) = 0 := by
+          simp [hi]
+        rw [hite]
+        exact Real.tendsto_exp_atBot.comp h1
+    have hT : Tendsto h atTop (𝓝 L) :=
+      tendsto_const_nhds.sub ((tendsto_finsetSum _ fun i _ ↦ hg i).const_mul _)
+    have hLpos : 0 < L := by
+      have hterm : ∀ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0) ≤ E := by
+        intro i
+        by_cases hi : c i.castSucc = p
+        · simp [hi, hd i hi, hE]
+        · simpa [hi] using hEpos.le
+      have h0 : (if c i0.castSucc = p then Real.exp (d i0.castSucc) else 0) = 0 := by
+        simp [hi0.ne]
+      have hsum : ∑ i : Fin N, (if c i.castSucc = p then Real.exp (d i.castSucc) else 0)
+          ≤ (N - 1) * E := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i0), h0, zero_add]
+        calc _ ≤ ∑ l ∈ Finset.univ.erase i0, E := Finset.sum_le_sum fun l _ ↦ hterm l
+          _ = (N - 1) * E := by
+            rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0)]
+            simp [Nat.cast_sub (Fin.pos i0)]
+      have := mul_le_mul_of_nonneg_left hsum (one_div_nonneg.2 hN.le)
+      have e : (1 / (N : ℝ)) * ((N - 1) * E) = E - E / N := by field_simp
+      have : 0 < E / N := div_pos hEpos hN
+      simp only [L]; nlinarith
+    obtain ⟨z, hz, hz'⟩ := ((hT.eventually (lt_mem_nhds hLpos)).and
+      (eventually_ge_atTop z1)).exists
+    exact ⟨z, hz, hz'⟩
+  have hsign1 : expSum (avgStrikeWeight N) d c z1 < 0 := by
+    rw [hexp]; exact mul_neg_of_neg_of_pos hz1 (Real.exp_pos _)
+  have hsign2 : 0 < expSum (avgStrikeWeight N) d c z2 := by
+    rw [hexp]; exact mul_pos hz2.1 (Real.exp_pos _)
+  obtain ⟨zs, -, hzs⟩ := intermediate_value_Icc hz2.2 (continuous_expSum _ d c).continuousOn
+    ⟨hsign1.le, hsign2.le⟩
+  exact ⟨zs, hzs⟩
+
+
+/-- **The discrete average-strike conditioning bound, unconditional.** Let `W` be a pre-Brownian
+motion with measurable coordinates (the Brownian motion of the pricing measure),
+`Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and `N` fixing dates `tᵢ ≤ T` of which at least one is before
+`T`; `T` is the last date of `ts`. With the rates `cₖ = condRate σ t u k`, the shifts
+`dₖ = condShift F c k` (`Fₖ = S e^{r tₖ}`) and `u = avgStrikeWeight N`, the exponential sum
+`expSum u d c` has a unique root `zs`, is positive exactly to its right, and for a discount
+`D ≥ 0`, `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`. The conditional mean,
+the single crossing and the root are all derived, none is assumed. -/
+theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (N : ℕ)
+    (ts : Fin (N + 1) → ℝ≥0) (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))
+    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (D : ℝ) (hD : 0 ≤ D) :
+    ∃ zs, (∀ z, 0 < expSum (avgStrikeWeight N)
+          (condShift (fun k ↦ S * Real.exp (r * ts k))
+            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))
+          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) z ↔ zs < z) ∧
+      condBoundCall D (avgStrikeWeight N)
+          (condShift (fun k ↦ S * Real.exp (r * ts k))
+            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))
+          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) zs
+        ≤ D * ∫ ω, max (S * Real.exp ((r - σ ^ 2 / 2) * ts (Fin.last N)
+              + σ * W (ts (Fin.last N)) ω)
+            - (1 / (N : ℝ)) * ∑ i : Fin N, S * Real.exp ((r - σ ^ 2 / 2) * ts i.castSucc
+              + σ * W (ts i.castSucc) ω)) 0 ∂P := by
+  set c := condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) with hc
+  set d := condShift (fun k ↦ S * Real.exp (r * ts k)) c with hd
+  have hvar := avgStrike_var_pos N ts σ hσ hle hlt
+  obtain ⟨i0, hi0⟩ := hlt
+  have hlt' : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N) := ⟨i0, hi0⟩
+  have hroot : ∃ zs, expSum (avgStrikeWeight N) d c zs = 0 := by
+    refine exists_root_avgStrike N d c (avgStrike_rate_le N ts σ hσ hle hlt') i0
+      (avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0 ) fun i hi ↦ ?_
+    have hti : ts i.castSucc = ts (Fin.last N) := by
+      by_contra hne
+      exact (avgStrike_rate_lt N ts σ hσ hle hlt' i ((hle i).lt_of_ne hne)).ne hi
+    simp only [hd, condShift, hi, hti]
+  obtain ⟨zs, hzs⟩ := hroot
+  have hsign : ∀ k, 0 ≤ avgStrikeWeight N k * (c k - c (Fin.last N)) := by
+    intro k
+    induction k using Fin.lastCases with
+    | last => simp
+    | cast i =>
+      rw [avgStrikeWeight_castSucc]
+      have := avgStrike_rate_le N ts σ hσ hle hlt' i
+      have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i)
+      nlinarith [one_div_pos.2 hN]
+  have hstrict : ∃ k, 0 < avgStrikeWeight N k * (c k - c (Fin.last N)) := by
+    refine ⟨i0.castSucc, ?_⟩
+    rw [avgStrikeWeight_castSucc]
+    have := avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0
+    have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Fin.pos i0)
+    nlinarith [one_div_pos.2 hN]
+  have hpos := expSum_pos_iff_of_root hsign hstrict hzs
+  refine ⟨zs, hpos, ?_⟩
+  have key := condBoundCall_le_integral_max_of_preBrownian hW hWmeas S r σ hS ts
+    (avgStrikeWeight N) hvar zs D hD hpos
+  refine key.trans (le_of_eq ?_)
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+  beta_reduce
+  rw [sum_avgStrikeWeight_mul (N := N)
+    (fun k ↦ S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))]
 
 end AsianAverageStrike
 
