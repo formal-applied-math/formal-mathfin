@@ -1794,21 +1794,17 @@
     {
       "id": "mf-ou-semigroup",
       "name": "The OU Semigroup: The Semigroup Law and the Backward Equation",
-      "description": "For the Ornstein–Uhlenbeck process dX = −κX dt + σ dW started at x, P_t f(x) is the heat-kernel integral ouSemigroup f σ κ t x: the kernel at variance σ²(1 − e^{−2κt})/(2κ) centred at e^{−κt}·x, which the module identifies with 𝔼[f(X_t)] under the OU terminal law (not in this snippet). For a bounded continuous f and s, t > 0 the semigroup composes, P_{t+s} f(x) = P_s (P_t f)(x), and for t > 0 it solves the backward equation ∂_t P_t f(x) = −κx·∂_x P_t f(x) + (σ²/2)·∂²_x P_t f(x). The generator as a limit, (P_t f − f)/t, and Dynkin's formula in expectation are not proved.",
+      "description": "For the Ornstein–Uhlenbeck process dX = −κX dt + σ dW started at x, P_t f(x) is the heat-kernel integral ouSemigroup f σ κ t x: the kernel at variance σ²(1 − e^{−2κt})/(2κ) centred at e^{−κt}·x, which the module identifies with 𝔼[f(X_t)] under the OU terminal law (not in this snippet). For a bounded continuous f, σ ≠ 0 and κ > 0, the semigroup composes at s, t > 0, P_{t+s} f(x) = P_s (P_t f)(x), and for t > 0 it solves the backward equation ∂_t P_t f(x) = −κx·∂_x P_t f(x) + (σ²/2)·∂²_x P_t f(x) (σ ≠ 0, κ > 0, t > 0). The generator as a limit, (P_t f − f)/t, and Dynkin's formula in expectation are not proved.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator\n\nopen MeasureTheory\nopen MathFin.OUSemigroup\n\n/-- The OU semigroup composes (proposition 3.5). -/\ntheorem ou_semigroup_law {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)\n    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :\n    ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x :=\n  ouSemigroup_comp hfc hf hσ hκ ht hs\n\n/-- The OU semigroup solves the backward equation (proposition 3.6). -/\ntheorem ou_backward_equation {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)\n    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :\n    deriv (fun s ↦ ouSemigroup f σ κ s x) t\n      = -(κ * x) * deriv (fun x' ↦ ouSemigroup f σ κ t x') x\n        + σ ^ 2 / 2 * deriv (fun x' ↦ deriv (fun x'' ↦ ouSemigroup f σ κ t x'') x') x :=\n  ouSemigroup_backward_eq hfc hf hσ hκ ht\n"
       },
       "metadata": {
-        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 3 (proposition 3.5, the semigroup law; proposition 3.6 and eq. 3.6, the backward equation) and ch. 14 (calculation 14.4)",
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 3 (proposition 3.5, the semigroup law; proposition 3.6 and eq. 3.6, the backward equation); the module also proves ch. 14 (calculation 14.4)",
         "citations": [
           {
             "key": "BagariaFIDP",
             "locator": "ch. 3, Prop 3.5 and Prop 3.6"
-          },
-          {
-            "key": "BagariaFIDP",
-            "locator": "ch. 14, Calculation 14.4"
           }
         ],
         "difficulty": "advanced",

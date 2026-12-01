@@ -25,10 +25,11 @@ with `eval_ouGen_X_pow` the action of the generator on monomials. Its derivative
 equation and the generator on the payoff are in `OUSemigroupGenerator.lean`. The polynomial side
 (`ouGen`, the Hermite eigenfunctions) stays in `OUSpectral.lean`.
 
-Junk values. `ouHeatTime κ t = (1 - e^{-2κt})/(2κ)` returns `0` at `κ = 0` and is negative for
-`t < 0`, where it is not a variance: the statements assume `0 < κ`. `ouSemigroup f σ κ t x` is
-the heat-kernel integral for `t ≠ 0`, which is junk for `t < 0`: the statements that use the
-kernel assume `0 < t`. With `0 < κ`, `0 < t` and `σ ≠ 0` the variance is positive.
+Junk values. `ouHeatTime κ t = (1 - e^{-2κt})/(2κ)` returns `0` at `κ = 0`, and is negative for
+`t < 0` whenever `κ ≠ 0`, where it is not a variance: the statements assume `0 < κ`.
+`ouSemigroup f σ κ t x` is the heat-kernel integral for `t ≠ 0`, which is junk for `t < 0`: the
+statements that use the kernel assume `0 < t`. With `0 < κ`, `0 < t` and `σ ≠ 0` the variance
+is positive.
 
 The terminal variance `ouVar σ κ t` is the number `vasicekSDEVariance σ κ t` of
 `Models/Rates/VasicekSDE.lean`. This module sits below the `Models/` layer and cannot import
@@ -139,7 +140,8 @@ private lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : 
 the semigroup: `∫ f(X) ∂μ = P_t f(x)` for `f` continuous. This is the bridge
 from the kernel representation to the process: the Wiener-representation terminal value
 `e^{-κt}·x + σ∫₀ᵗ e^{-κ(t-s)} dB_s` has exactly this Gaussian law, so its expectation is
-`P_t f(x)`. -/
+`P_t f(x)`. Junk edge: `f` carries no growth bound, and for a continuous `f` whose integral
+does not exist, both sides are the Bochner integral's default `0`. -/
 theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : Ω → ℝ} {f : ℝ → ℝ}
     (hfc : Continuous f) {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)
@@ -358,10 +360,10 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
   rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_const_mul,
     integral_gaussianPDFReal_eq_one ystar hne, mul_one]
 
-/-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. The
-increment over `t` has variance `ouVar σ κ t` and is scaled by `e^{-κs}` when the time `s` is
-put in front of it: `ouVar_add` books the variances and the scaled convolution does the
-integration. -/
+/-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. Here `t`
+is the first time step (its increment has variance `ouVar σ κ t`) and `s` the second: the
+increment over `s` has variance `ouVar σ κ s` and is scaled by `e^{-κs}`. `ouVar_add` books the
+variances and the scaled convolution does the integration. -/
 private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
     {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
     ouSemigroup (fun z ↦ ouSemigroup f σ κ s z) σ κ t x = ouSemigroup f σ κ (t + s) x := by

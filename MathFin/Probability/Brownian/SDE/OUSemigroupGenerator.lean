@@ -674,8 +674,9 @@ theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ
 `σ ≠ 0`, `0 < κ` and every `t > 0`,
 `d(P_t f)(x)/dt = -κx·d(P_t f)(x)/dx + (σ²/2)·d²(P_t f)(x)/dx²`.
 The OU semigroup solves its own backward equation: the heat equation in moving coordinates,
-where `-κx` is the velocity of the centre `e^{-κt}·x` and `σ²e^{-2κt}` the growth rate of the
-variance `ouVar σ κ t`. -/
+where the centre `e^{-κt}·x` moves at velocity `-κ·e^{-κt}·x` (that factor sits inside the
+space derivative, as `σ²e^{-2κt}` — the growth rate of the variance `ouVar σ κ t` — sits
+inside the second one). -/
 theorem ouSemigroup_backward_eq {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     deriv (fun s ↦ ouSemigroup f σ κ s x) t
