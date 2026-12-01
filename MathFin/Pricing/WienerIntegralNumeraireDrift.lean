@@ -302,12 +302,6 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
     rw [h1']
     rw [Real.toNNReal_coe] at h4'
     exact h4'
-  have hs : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
-      ⇑(MemLp.toLp h hmem) (p.1 : ℝ) = h (p.1 : ℝ) := by
-    refine ae_slice_of_null hWmeas
-      (measurableSet_eq_fun (Lp.stronglyMeasurable (MemLp.toLp h hmem)).measurable
-        hcont.measurable |>.compl) ?_
-    exact (ae_iff).mp hmem.coeFn_toLp
   have hsneg : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
       ⇑D' (p.1 : ℝ) = -h (p.1 : ℝ) := by
     refine ae_slice_of_null hWmeas
@@ -483,7 +477,7 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
   rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'
     B₀ hnorm]
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
-  set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := truncKernel u T f with hfU
+  set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := truncKernel u T f
   have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T hLp ω
       = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
     rw [hhLp]
