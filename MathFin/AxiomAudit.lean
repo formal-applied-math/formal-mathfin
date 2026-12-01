@@ -3401,6 +3401,50 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Execution.gmQuote_one_ae_eq_quote
 
+/-- info: 'MathFin.kyleMarket_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleMarket_isPricingMeasure
+
+/-- info: 'MathFin.kyleMarketEfficiency' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleMarketEfficiency
+
+/-- info: 'MathFin.existsKyleEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsKyleEquilibrium
+
+/-- info: 'MathFin.kyleEquilibrium_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibrium_exists
+
+/-- info: 'MathFin.kyleEquilibriumCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibriumCoefficients
+
+/-- info: 'MathFin.kylePrice_adapted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kylePrice_adapted
+
+/-- info: 'MathFin.kyleFlow_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleFlow_apply
+
+/-- info: 'MathFin.kyleMaxCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleMaxCoefficients
+
+/-- info: 'MathFin.measurable_kyleFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.measurable_kyleFlow
+
+/-- info: 'MathFin.kyleProfit_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleProfit_integral
+
+/-- info: 'MathFin.kyleEquilibriumCoefficients_of_profit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibriumCoefficients_of_profit
+
 /-- info: 'MathFin.buhlmann_mse_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.buhlmann_mse_le

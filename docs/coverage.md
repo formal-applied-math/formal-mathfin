@@ -27,45 +27,48 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 ## Current Audit
 
 
-### The backtest: the binomial count of exceptions and their independence (2026-12-02)
+### Kyle single-period equilibrium (2026-11-25)
 
-Four `full` entries. `qrm-backtest-exceptions-binomial`
-(`benchmarks/quantitative_risk_management.json`) adds `MathFin/Risk/Backtest.lean`: a loss with
-continuous cdf exceeds its alpha-value-at-risk with probability exactly `1 - alpha`
-(`MathFin.probability_of_exception`, resting on `MathFin.valueAtRisk` as the alpha-quantile of
-the loss law), so under the model's hypothesis the count of i.i.d. exceptions over n days has
-the binomial law `Bin(R, n, 1 - alpha)` (`MathFin.exceptionCount_binomial`, on
-`MathFin.bernoulliCount` from `MathFin/Probability/Laws/BernoulliCount.lean`). The tail
-probability of the count test is not derived. `qrm-backtest-exceptions-clustering`
-(`MathFin/Probability/Discrete/ExceptionClustering.lean`) states independence of exceptions at
-the level of cylinder probabilities of the two-state path law: the independence benchmark
-`MathFin.constTransition` factors per day, two chains agree on all cylinders exactly when their
-transition laws agree (`MathFin.markovPathMeasure_cylinders_eq_iff`, on
-`MathFin.markovPathMeasure_cylinder`), and the cluster likelihood ratio
-(`MathFin.clusterLikelihoodRatio_eq_prod`, `MathFin.clusterLikelihoodRatio_eq_one_iff`) is
-identically 1 exactly under transition-independence; the chi-square law of the test statistic
-is not derived. `qrm-es-splitting-first-fall` (in `MathFin/Risk/Backtest.lean`) proves the
-fall of expected shortfall at the two-half-bond split at the 95% level:
-`MathFin.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
-(`MathFin.finiteES_two_halves_lt_one_bond`), the window where value-at-risk's subadditivity
-already fails (`MathFin.DiscreteVaR.finiteVaR_subadditivity_fails`); the general-alpha window
-and the monotone fall in the number of names are not derived. Corpus 935 to 939 entries (895 full, from 891).
-All four axiom-clean.
+Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
+`MathFin/Markets/Microstructure/Kyle.lean`.
 
-### The minimum-variance futures hedge ratio (2026-12-02)
+Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2), independent
+Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and linear pricing p = p0 +
+lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v and lam = sigma_v/(2*sigma_u).
+Necessity is kyleEquilibriumCoefficients, which states the best response for the reduced quadratic
+payoff (v - p0)*x - lam*x^2; the same conclusion from the expected-profit integral is
+kyleEquilibriumCoefficients_of_profit, through the public lemma kyleProfit_integral. The pair itself
+satisfying both conditions in the reduced form is existsKyleEquilibrium. In the expected-profit form
+(V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; tau = sigma_v, sigma = sigma_u)
+the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium
+(kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U]
+= 0 (kyleProfit_integral), and efficiency is kyleMarket_isPricingMeasure (date 1, via
+kyleMarketEfficiency); the order flow phi(V) + U is kyleFlow (sigma/tau) V U m. The model bundle
+behind kyleEquilibrium_exists is built from the laws by a private helper. The market-maker half
+(kyleMarketEfficiency) is the bivariate Gaussian projection of v on the order flow, via
+BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleProfit_integral)
+reduces the expected profit against the linear rule to the quadratic (v - p0)*x - lam*x^2 because
+E[u] = 0; the best response at every signal forces lam > 0 and beta = 1/(2*lam)
+(kyleMaxCoefficients); the fixed point gives the coefficients (kyleEquilibriumCoefficients), and the
+model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
+kyleMarket_isPricingMeasure shows that the market maker's price process (p0, then p0 + lam*flow with
+the projection slope) is almost surely the conditional-expectation process E[v | order flow] and
+that P prices the market whose traded asset is that price (the price process being a P-martingale,
+as a step of the proof); kyleEquilibrium_exists takes its efficiency conjunct from it, and the
+date-1 case is kyleMarketEfficiency.
 
-One `full` entry, `mf-futures-hedge-min-var` (`benchmarks/portfolio_and_performance.json`),
-in `MathFin/Choice/Portfolio/FuturesHedge.lean`. The hedged position `(1, -h)` under `covTwo`
-has `portfolioVarN` quadratic in the hedge ratio (`MathFin.portfolioVarN_hedged`); the weight
-`h* = rho*sigma1/sigma2` minimises it (`MathFin.portfolioVarN_hedge_min`) at
-`sigma1^2 (1 - rho^2)` (`MathFin.portfolioVarN_hedge_min_eq`), and `h*` is the beta of the
-spot change against the futures change (`MathFin.hedgeWeight_eq_beta`, on `MathFin.beta`). In
-the probability shape the quadratic is `Var[Y - h X]` (`MathFin.variance_hedged`), minimised
-at the regression slope `beta cov[Y, X] Var[X]`
-(`MathFin.variance_hedged_min_eq_beta`), with minimum `Var Y - Cov^2/Var X`
-(`MathFin.variance_hedged_min_eq`). This is a different family from the budget-constrained
-two-asset minimum of `mf-markowitz-min-var-value` (the spot weight is pinned at 1 and the
-futures weight is free). The daily-settlement refinement and tailing the hedge are not
-derived. Axiom-clean.
+Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope
+(kyleEquilibrium_exists), and necessity of the coefficients from the expected-profit integral
+(kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
+kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
+kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
+every public theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+MathFin/AxiomAuditGen.lean.
 
-### The 2026-11-25 merge
+Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
+thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the best response
+against pricing rules that are not linear; necessity for rules not anchored at p0 (that the
+intercepts of an affine pair are forced is not proved); other consequences of Kyle's Theorem 1, such
+as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
+
+Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.

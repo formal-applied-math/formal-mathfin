@@ -195,15 +195,6 @@ area = "risk/credit"
 family = "mechanisms"
 
 [[node]]
-label = "thm:kyle-equilibrium"
-title = "Kyle single-period equilibrium"
-statement = "In the one-period Kyle model with Gaussian fundamental value (variance σ_v²) and Gaussian noise trading (variance σ_u²), there is a linear equilibrium in which the market maker's price impact is λ = σ_v/(2σ_u)."
-uses = []
-ground = "Mathlib: Gaussian conditional expectation"
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "thm:affine-term-structure"
 title = "Affine term structure"
 statement = "A short-rate model whose bond prices have the form P(t,T) = exp(A(T−t) − B(T−t)r_t) is an affine term structure, a single abstraction of which the Vasicek, Ho–Lee and Hull–White models are instances."
