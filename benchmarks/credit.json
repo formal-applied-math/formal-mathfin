@@ -718,6 +718,32 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of condDefault_eq_oneFactorPD in MathFin/Risk/Credit/OneFactorMerton.lean: the default event is {sqrt(rho) M + sqrt(1 - rho) eps < -d2} (bsTerminal_lt_iff), -d2 = PhiInv(kmvPD), and the conditional freezing lemma condExp_comp_prodMk_of_indep integrates out eps. SCOPE: a single name, M assumed measurable (not only a.e. measurable), the identity is almost sure; no portfolio loss or tranche statement."
       }
+    },
+    {
+      "id": "mf-continuous-funding-limit",
+      "name": "The Continuous-Funding Limit: the Funded Deterministic Stream Is the Risky Annuity at the Funding Rate",
+      "description": "At a deterministic funding rate f and a deterministic default intensity lam (integrable on [0,T]), the continuously funded unit stream ∫₀ᵀ exp{−∫₀ˢ(f+lam) du} ds equals MathFin.Cox.cdsAnnuity f lam T, the risky annuity at the funding rate; more generally a deterministic payoff stream c funded continuously prices as ∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds (MathFin.Funding.stream_eq_riskyAnnuityWeighted), and at flat funding and flat intensity ∫₀ᵀ e^{−(f+lam)·s} ds = Cox.cdsAnnuity f (fun _ ↦ lam) T with no hypotheses. This is the deterministic instance, at t = 0, of the uncollateralised continuous-funding limit of Pallavicini–Perini–Brigo §4.3.2; the recursive funding pricing equation and the funding valuation adjustment FVA = V̄(C;0) − V̄(C;F) are not modelled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The continuously funded unit deterministic stream prices as the risky annuity at the\nfunding rate: the continuous-funding limit, without collateral and without the recursion. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment: a consistent framework including CVA, DVA, collateral, netting rules and re-hypothecation (2011), §4.3.2; J. C. Hull, Options, Futures, and Other Derivatives, ch. 9 (FVA defined narratively)",
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§4.3.2"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 9"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the deterministic continuous-funding limit: the funding rate f, the default intensity lam and the payoff stream c are deterministic, with lam integrable on [0,T]; the identity holds for every real horizon T (the oriented interval integral covers a negative horizon). The funded discount exp{−∫₀ˢ(f+lam)} is proved equal to e^{−fs}·hazardSurvival lam s, so the funded stream is the risky annuity kernel at rate f and the funded unit stream is MathFin.Cox.cdsAnnuity f lam T. Not covered: stochastic funding rates or intensities, the recursive funding pricing equation under discrete funding dates, the on-default close-out term, and the funding valuation adjustment FVA = V̄(C;0) − V̄(C;F) of PPB §5; the source's conditional default intensity λ^{C<I} is modelled as a plain deterministic intensity."
+      }
     }
   ]
 }

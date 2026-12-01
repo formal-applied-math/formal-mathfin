@@ -27,27 +27,29 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 ## Current Audit
 
 
-### Two-asset binomial tree with correlated moves (2026-11-29)
+### The continuous-funding limit (2026-11-30)
 
-Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
-`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
-correlation carried by the joint one-step probabilities, is closed at `full`. The correlated
-Bernoulli pair `pairMass q1 q2 rho` has Bernoulli marginals for any parameters
-(`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`); for a free joint up mass the
-marginals determine the table (`pairMass_unique`). Its move indicators' covariance is `pairCov`
-(`pairMass_covariance`), and `rho` is the indicator correlation when `pairSd` is positive. A
-pair exists exactly when `pairCov` lies between the comonotone and countermonotone bounds
-(`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
-recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for `q1`
-different from `q2` the feasible `rho` range is a strict
-subinterval of `[-1, 1]`. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
-the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
-deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
-`martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
-market (`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
-discounted sum over the `4^N` step-pair patterns (`integral_comp_pairFlips`,
-`price_twoAssetMarket_pay`), the one-step case being the discounted four-cell table
-(`twoAssetPrice_oneStep`). Not proved: the five-node Boyle lattice, correlation that varies
-across steps, monitoring off the grid, and incompleteness (that distinct `rho` give distinct
-prices, and the full set of pricing measures); the i.i.d. pricing measures proved here form a
-one-parameter family indexed by the feasible correlation.
+One `full` entry in `benchmarks/credit.json`. Corpus 935 → 936 (891 full before, 892 after;
+909 → 910 delivery-ready).
+
+- **`mf-continuous-funding-limit`** (`MathFin/Models/Credit/Funding.lean`): the deterministic
+  continuous-funding limit — a payoff stream funded continuously at deterministic rate `f`
+  against deterministic default intensity `lam` prices as the same stream read against the
+  risky annuity kernel at rate `f`: `∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·
+  hazardSurvival lam s ds` (`MathFin.Funding.stream_eq_riskyAnnuityWeighted`), the funded
+  unit stream is the risky annuity at the funding rate `∫₀ᵀ exp{−∫₀ˢ(f+lam)} ds =
+  Cox.cdsAnnuity f lam T` (`MathFin.Funding.unitStream_eq_cdsAnnuity`), and at flat funding
+  and flat intensity the funded discount collapses to one rate with no hypotheses,
+  `∫₀ᵀ e^{−(f+lam)s} ds = Cox.cdsAnnuity f (fun _ ↦ lam) T`
+  (`MathFin.Funding.unitStream_const_eq_cdsAnnuity`). The funded discount lemma is
+  `exp{−∫₀ˢ(f+lam)} = e^{−fs}·hazardSurvival lam s` (`Funding.fundedDiscount_eq`, private).
+  This is the deterministic instance, at `t = 0`, of the funding-without-collateral limit
+  `V̄_t(0;F) = E_t[∫_t^T Π(u,u+du)·exp{−∫_t^u (f⁺_v + λ^{C<I}_v) dv}]` printed in
+  Pallavicini–Perini–Brigo §4.3.2; Hull ch. 9 defines FVA narratively and supplies no formula.
+  Disclosed out of scope: stochastic funding rates or intensities, the recursive funding
+  pricing equation under discrete funding dates, the on-default close-out term, and the
+  funding valuation adjustment `FVA = V̄(C;0) − V̄(C;F)` (PPB §5); the source's conditional
+  default intensity `λ^{C<I}` is modelled as a plain deterministic intensity. Axioms-clean,
+  `full`.
+
+### The 2026-11-25 merge

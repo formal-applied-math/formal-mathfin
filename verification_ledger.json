@@ -3,6 +3,13 @@
     "description": "benchmark verification ledger; see tools/verify/ledger.py"
   },
   "entries": {
+    "mf-continuous-funding-limit": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-01",
+      "elapsed_s": 3.4,
+      "input_hash": "253b22b989541eae9c412033eccdbad716b4024651cb3caa5a8f20b836b01070",
+      "verified_at_commit": "fe6a1f8"
+    },
     "mf-correlated-asset-trees": {
       "benchmark_file": "binomial.json",
       "date": "2026-11-30",
