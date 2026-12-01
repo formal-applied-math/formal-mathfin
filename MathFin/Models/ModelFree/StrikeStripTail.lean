@@ -322,25 +322,8 @@ theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormali
   have hslope : Tendsto (slope C 0) (𝓝[Set.Ioi 0] (0 : ℝ)) (𝓝 d₀) :=
     (hasDerivWithinAt_iff_tendsto_slope' (s := Set.Ioi (0 : ℝ)) (x := (0 : ℝ))
       (by simp)).mp hd₀
-  have hC0 : C 0 = 1 := by
-    have hto : Tendsto (fun k : ℝ ↦ C k) (𝓝[Set.Ioi 0] 0) (𝓝 (C 0)) := by
-      have hid : Tendsto (fun k : ℝ ↦ k) (𝓝[Set.Ioi 0] (0 : ℝ)) (𝓝 (0 : ℝ)) :=
-        ((continuous_id (X := ℝ)).continuousAt (x := (0 : ℝ))).tendsto.mono_left
-          nhdsWithin_le_nhds
-      have h1 : Tendsto (fun k : ℝ ↦ slope C 0 k * k) (𝓝[Set.Ioi 0] 0) (𝓝 (0 : ℝ)) := by
-        simpa using hslope.mul hid
-      have h2 : (fun k : ℝ ↦ C k) = fun k : ℝ ↦ slope C 0 k * k + C 0 := by
-        funext k
-        by_cases hk : k = 0
-        · subst hk
-          rw [slope_def_field]
-          simp
-        · rw [slope_def_field]
-          field_simp
-          ring
-      rw [h2]
-      simpa using h1.add (tendsto_const_nhds (f := 𝓝[Set.Ioi 0] (0 : ℝ)) (x := C 0))
-    exact tendsto_nhds_unique hto hC.tendsto_one
+  have hC0 : C 0 = 1 :=
+    tendsto_nhds_unique hd₀.continuousWithinAt.tendsto hC.tendsto_one
   have hev : (fun k : ℝ ↦ (C k + k - 1) / k)
       =ᶠ[𝓝[Set.Ioi 0] (0 : ℝ)] (fun k : ℝ ↦ slope C 0 k + 1) := by
     filter_upwards [self_mem_nhdsWithin] with k hk
@@ -399,20 +382,9 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
 /-- `θ · (c − log a)` tends to infinity along `a → 0⁺` for `θ > 0`. -/
 theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
     Tendsto (fun a : ℝ ↦ θ * (c - Real.log a)) (𝓝[>] 0) Filter.atTop := by
-  refine tendsto_atTop.2 fun R ↦ ?_
-  set B := Real.exp (c - R / θ) with hB
-  have hBpos : 0 < B := Real.exp_pos _
-  filter_upwards [mem_nhdsWithin_of_mem_nhds
-    (Iio_mem_nhds (lt_min (by linarith : (0 : ℝ) < 1) hBpos)), self_mem_nhdsWithin] with a ha ha'
-  have ha2 : a < B := lt_of_lt_of_le ha (min_le_right _ _)
-  have hlog : Real.log a ≤ c - R / θ := by
-    have h := Real.log_le_log ha' (le_of_lt ha2)
-    rwa [hB, Real.log_exp] at h
-  have h1 : R ≤ θ * (R / θ) := by
-    field_simp
-    linarith
-  refine le_trans h1 ?_
-  exact mul_le_mul_of_nonneg_left (by linarith : R / θ ≤ c - Real.log a) hθ.le
+  exact (tendsto_const_mul_atTop_of_pos hθ).mpr <|
+    tendsto_atTop_add_const_left _ c <| tendsto_neg_atBot_atTop.comp
+      Real.tendsto_log_nhdsGT_zero
 
 /-- **A positive first-order limit makes the small-strike strip diverge.** For a normalised
 call price function `C` with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral
