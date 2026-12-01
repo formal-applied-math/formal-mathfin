@@ -40,7 +40,8 @@ entries (892 full).
   `MathFin.forwardMeasure Q B` against its base being `(1/B)/𝔼[1/B]`. Proved by
   `MathFin.forwardMeasure_price` — the `thm:forward-measure` route `forwardIndex_eq` takes —
   and field algebra; no integrability hypothesis (the numerator is the honest covariance
-  `Cov^Q(1/B, X)` under integrability, spelled as a difference of integrals otherwise).
+  `Cov^Q(1/B, X)` when `Q` is a probability measure and both integrals are integrable,
+  spelled as a difference of integrals otherwise).
   Disclosed out of scope: the chapter's eq. 17.8 identity is not restated here — its
   unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio` (landed
   2026-11-25) and its conditional form remains open; the chapter's kernel folds two numéraire

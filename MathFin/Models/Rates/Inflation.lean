@@ -39,7 +39,8 @@ Hull–White model (`Models/Rates/HullWhiteCalibration`) by `integral_exp_hwD_fo
 ## Scope
 
 Out of scope, and not claimed: eq. (17.8)'s conditional identity as a named lemma (the
-landed anchor is `MathFin.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
+conditional form's nearest landed anchor is
+`MathFin.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
 drift-shift derivation `δ = −ρ_{rI}σ_rσ_I`; the two-correlated-Hull–White dynamics (the
 means, variances and covariance of the rate deviations are explicit inputs here); and the
 chapter's numeric tables. The Jarrow–Yildirim identification is a hypothesis (`hident`),
@@ -156,12 +157,12 @@ with `M_T` "the discount factor times the density that reweights the paths". At 
 forward measure the identity is a numéraire-change algebra statement, stated for any base
 measure: `forwardMeasure_mean_eq_add_cov` lifts `MathFin.forwardMeasure_price` (the
 `thm:forward-measure` route `forwardIndex_eq` takes) by one field-algebra step. The numerator
-is the base-measure covariance of the reciprocal numéraire with the payoff — `Cov^P(M_T, I_T)`
-at the chapter's reading, where the base measure is the physical one — and the denominator the
-kernel's mean; it is spelled as the difference of integrals because the covariance reading
-needs integrability (not hypothesized), the identity itself needing none, exactly as
-`forwardIndex_eq` needs none. The chapter's eq. (17.8) identity — the index cancelling under
-the tower inside the one T-forward measure — is landed as
+is the base-measure covariance of the numéraire reciprocal with the payoff — `Cov^P(M_T, I_T)`
+at the chapter's reading, where the base measure is the physical one, a probability measure —
+and the denominator the kernel's mean; it is spelled as the difference of integrals because
+the covariance reading needs integrability (not hypothesized), the identity itself needing
+none, exactly as `forwardIndex_eq` needs none. The chapter's eq. (17.8) identity — the index
+cancelling under the tower inside the one T-forward measure — is landed as
 `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
 from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
 namespace MathFin.Inflation.KernelGap
@@ -176,7 +177,8 @@ and any payoff `X`,
 
 where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)` — the covariance of the payoff
 with the numéraire reciprocal, the density of `MathFin.forwardMeasure Q B` up to its mean —
-when both integrals are the honest ones (integrability, not hypothesized); in general it is
+when `Q` is a probability measure and both integrals are the honest ones (integrability, not
+hypothesized); in general it is
 that difference of integrals, and the identity needs no integrability. Reading the base
 measure as the physical one and the numéraire reciprocal as the chapter's kernel — the
 discount factor times the density — this is the chapter's display: the gap between the
