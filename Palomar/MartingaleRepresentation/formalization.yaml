@@ -131,9 +131,9 @@ alignment:
       status: full 41 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 129 statements
+      lean: 130 statements
       module: benchmarks/black_scholes.json
-      status: full 128 · wrapper 1 · reduced 0 · placeholder 0
+      status: full 129 · wrapper 1 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: brownian_motion (Saporito, Stochastic Processes)
       lean: 11 statements
