@@ -5004,9 +5004,9 @@
     "mf-snell-duality": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-01",
-      "elapsed_s": 5.0,
-      "input_hash": "6f988f2cc52ab0e210a38d3be47145e89e4a871b3b0e325a41bf142a6ee5d014",
-      "verified_at_commit": "64935a7"
+      "elapsed_s": 4.5,
+      "input_hash": "ea90fbf16cbdf5ff8e2a4af980e9fe8b150100a4631bf8c365df4a6f5b4982a9",
+      "verified_at_commit": "2175cba"
     },
     "mf-snell-optional-sampling": {
       "benchmark_file": "stochastic_foundations.json",
