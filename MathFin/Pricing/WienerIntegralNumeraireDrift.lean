@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFin.Pricing.ForwardMeasure
 public import MathFin.Pricing.Numeraire
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
@@ -18,8 +19,9 @@ For two numeraires whose logarithms are Wiener integrals (the Gaussian short-rat
 change-of-numeraire drift rule: under the numeraire measure the compensated driver is a Brownian
 motion, and the drift of a Wiener-represented rate shifts by its covariance rate with the
 log-ratio of the numeraires. This is Bagaria ch. 6, Theorem 6.8 / eq. 6.13, in the one-Wiener-
-direction deterministic-kernel form; the one-time law `hasLaw_forwardMeasure_wienerIntegralLp`
-(`Pricing/WienerIntegralForwardMeasure`) is the `u = T` forward-measure instance.
+direction deterministic-kernel form. Read at the bank account against the unit-paying bond, the
+rule is a statement about the library's `T`-forward measure
+(`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
 
 ## Main definitions
 
@@ -35,14 +37,14 @@ direction deterministic-kernel form; the one-time law `hasLaw_forwardMeasure_wie
 * `integral_numeraireMeasure_wienerIntegralLp` — the mean form (integrated eq. 6.13).
 * `exists_numeraireMeasure_wienerIntegralLp_hnorm` — the normalization hypothesis is
   satisfiable, as a theorem.
+* `hasLaw_forwardMeasure_wienerIntegralLp_stopped` — the drift rule under the library's
+  `T`-forward measure of a Wiener-represented bank account; the normalization is discharged.
 
 ## References
 
-* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 6 (Theorem 6.8,
-  eq. 6.13)
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §28.8
-* [H. Geman, N. El Karoui and J. C. Rochet, *Changes of numéraire, changes of probability measure
-  and option pricing*][GemanElKarouiRochet1995]
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 6, Theorem 6.8
+  and eq. 6.13: the printed form of the statement.
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §28.8: the change of numeraire.
 
 ## Tags
 
@@ -400,23 +402,14 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [withDensity_congr_ae hZ] at hBrown
   exact hBrown
 
-/-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}`,
-whose Wiener integral is the rate's position up to time `u`. Under the numeraire measure its
-mean is the accumulated covariance rate with the log-ratio kernel (the drift rule), and its
-`L²` norm-square is the stopped variance. -/
+/-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}`. Its
+Wiener integral is the rate's position at time `u`. -/
 noncomputable def truncKernel (u : ℝ≥0) (T : ℝ≥0)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
   MemLp.toLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
     ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
       (Lp.eLpNorm_lt_top f))
-
-private lemma truncKernel_coeFn (u : ℝ≥0) (T : ℝ≥0)
-    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
-    ⇑(truncKernel u T f)
-      =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] (Set.Ioc (0 : ℝ) (u : ℝ)).indicator ⇑f :=
-  MemLp.coeFn_toLp ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet
-    measurableSet_Ioc)).trans_lt (Lp.eLpNorm_lt_top f))
 
 /-- **The normalization hypothesis of the drift rule is satisfiable, as a theorem.** For any
 base measure with pre-Brownian driver, horizon, kernels and positive `A₀`, there is a `B₀ > 0`
@@ -471,11 +464,12 @@ the integrated form of Bagaria ch. 6, Theorem 6.8 / eq. 6.13. At `u = T` with th
 second numeraire the setting overlaps `hasLaw_forwardMeasure_wienerIntegralLp`
 (`Pricing/WienerIntegralForwardMeasure`), whose shift `-c₁ c₂ ⟪f, g⟫` is the corresponding
 one-time quantity; the two statements hold simultaneously in that overlap (the prior law there
-is hypothesized, so neither statement subsumes the other). At the constant kernel
-`h = λ·𝟙` the statement reduces to `wienerIntegralLp_hasLaw_girsanov`
-(`Probability/Brownian/Girsanov/WienerIntegralGirsanov`), whose constant-shift
-moment-generating-function computation is the constant-kernel instance of the identity proved
-here. The normalization hypothesis is satisfiable
+is hypothesized, so neither statement subsumes the other). The bond-numeraire case, written on
+the library's `forwardMeasure` and with the normalization discharged, is
+`hasLaw_forwardMeasure_wienerIntegralLp_stopped`. The constant-kernel case corresponds to the
+constant-`λ` Girsanov law `wienerIntegralLp_hasLaw_girsanov`
+(`Probability/Brownian/Girsanov/WienerIntegralGirsanov`); that law is not derived from this
+statement here. The normalization hypothesis is satisfiable
 (`exists_numeraireMeasure_wienerIntegralLp_hnorm`). The kernels are deterministic and the
 driver is a single pre-Brownian motion; the general Itô-process form with adapted coefficients
 is not derived. -/
@@ -516,7 +510,7 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
           =ᵐ[μ] (fun x ↦ Real.exp (m_B - m_A)
             * Real.exp (1 * wienerIntegralLp W hW T hLp x)) :=
         hlin.mono fun ω hω ↦ by
-          show Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+          change Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
               / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
             = Real.exp (m_B - m_A) * Real.exp (1 * wienerIntegralLp W hW T hLp ω)
           rw [hω, ← Real.exp_add, ← Real.exp_sub]
@@ -579,9 +573,9 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
 
 /-- **The drift rule in mean form.** The mean of the stopped Wiener integral under the numeraire
 measure is its accumulated covariance rate with the log-ratio kernel:
-`E^{Q^B}[∫_0^u f dB] = ⟪f stopped at u, h⟫`. The integrated drift shift `d⟨X, ln (B/A)⟩/dt` of
-Bagaria ch. 6, eq. 6.13; the `u = T` forward-measure instance is
-`HullWhite.integral_shortRate_forwardMeasure` (`Models/Rates/TimingAdjustment`). -/
+`E^{Q^B}[∫_0^u f dB] = ⟪f stopped at u, h⟫`: the integrated drift shift `d⟨X, ln (B/A)⟩/dt` of
+Bagaria ch. 6, eq. 6.13. The same shift under the library's `T`-forward measure, with the
+normalization discharged, is `hasLaw_forwardMeasure_wienerIntegralLp_stopped`. -/
 theorem integral_numeraireMeasure_wienerIntegralLp
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
@@ -601,5 +595,44 @@ theorem integral_numeraireMeasure_wienerIntegralLp
   rw [integral_congr_ae hcongr4, (hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A m_B c_A c_B
     g_A g_B A₀ hA₀ B₀ hB₀ hnorm 0 1 f u).integral_eq, integral_id_gaussianReal,
     zero_add, one_mul]
+
+/-- **The drift rule under the library's forward measure.** For the bank account
+`exp(m_A + c_A·∫₀ᵀ g_A dB)` of a Wiener-represented cumulative rate, the `T`-forward measure
+`forwardMeasure μ B` is the numeraire measure of the unit-paying bond against the account, so
+here the drift rule carries no normalization hypothesis: the discount factor `1/B_T` is
+integrable, and the normalization is the bond price `E[1/B_T]`. Under `Q^T`, a
+Wiener-represented rate `x₀ + d·∫₀^u f dB` stopped at `u` is Gaussian with mean
+`x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance `d²·∫₀^u f²`: the mean shifts by minus `d`
+times the covariance rate of the rate with the account's exponent
+`∫₀ᵀ r = m_A + c_A·∫g_A dB`. For a rate whose law under `μ` is hypothesized instead, the
+one-time shift `-c₁c₂⟪f, g⟫` is `hasLaw_forwardMeasure_wienerIntegralLp`
+(`Pricing/WienerIntegralForwardMeasure`). -/
+theorem hasLaw_forwardMeasure_wienerIntegralLp_stopped
+    (hW : IsPreBrownianReal W μ) (T : ℝ≥0) (m_A c_A : ℝ)
+    (g_A f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (x₀ d : ℝ) (u : ℝ≥0) :
+    HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (truncKernel u T f) ω)
+      (gaussianReal (x₀ - d * c_A * ⟪truncKernel u T f, g_A⟫_ℝ)
+        ((d ^ 2 * ‖truncKernel u T f‖ ^ 2).toNNReal))
+      (forwardMeasure μ fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)) := by
+  obtain ⟨B₀, hB₀, hB₀eq⟩ :=
+    exists_numeraireMeasure_wienerIntegralLp_hnorm hW T m_A 0 c_A 0 g_A g_A 1 one_pos
+  have hP0 : (∫ ω, 1 / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ) = B₀ := by
+    simpa only [zero_mul, add_zero, Real.exp_zero, one_div, div_one] using hB₀eq
+  have hlaw := hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A 0 c_A 0 g_A g_A 1 one_pos B₀ hB₀
+    hB₀eq x₀ d f u
+  have hNT : (fun ω ↦ Real.exp (0 + 0 * wienerIntegralLp W hW T g_A ω)) = fun _ ↦ (1 : ℝ) :=
+    funext fun _ ↦ by simp
+  rw [hNT] at hlaw
+  have hfm : (forwardMeasure μ fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
+      = numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
+          (fun _ ↦ (1 : ℝ)) 1 B₀ :=
+    congrArg (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
+      (fun _ ↦ (1 : ℝ)) 1) hP0
+  have hmean : x₀ + d * ⟪truncKernel u T f, (0 : ℝ) • g_A - c_A • g_A⟫_ℝ
+      = x₀ - d * c_A * ⟪truncKernel u T f, g_A⟫_ℝ := by
+    rw [zero_smul, zero_sub, inner_neg_right, real_inner_smul_right]
+    ring
+  rw [hfm, ← hmean]
+  exact hlaw
 
 end MathFin

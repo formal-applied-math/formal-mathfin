@@ -343,6 +343,7 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
   `MathFin.numeraireMeasure_wiener_isBrownianOn`,
   `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
   `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
   `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
   Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
   (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
@@ -354,16 +355,18 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
   Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
-  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). The normalization hypothesis is
-  satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`). At `u = T`
-  with the bond as the second numeraire the setting overlaps the one-time law
-  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`), whose
-  shift `-c₁c₂⟪f, g⟫` is the corresponding one-time quantity; the two statements hold
-  simultaneously in that overlap (the prior law there is hypothesized, so neither subsumes
-  the other); at the constant kernel the law statement reduces to
-  `wienerIntegralLp_hasLaw_girsanov`. Not proved: the general Itô-process form with adapted
-  coefficients, multi-dimensional drivers, and past-horizon statements (the Girsanov density
-  lives at `T`). Axioms-clean, `full`.
+  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
+  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  bank account against the unit-paying bond it is discharged: under the library's `T`-forward
+  measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
+  `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
+  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The one-time law
+  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
+  the prior law of the rate, so it and the statements here do not contain one another; the
+  constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
+  (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
+  the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
+  past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
 
 ### Natural cubic spline pillar interpolation: the moment system is a unit (2026-11-05)
 

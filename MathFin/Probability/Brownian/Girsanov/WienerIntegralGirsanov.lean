@@ -22,8 +22,9 @@ with a filtration,
 deterministic kernel: the measure change shifts its mean by `−λ∫₀ᵀ f` and keeps its variance,
 
   under `Q_λ`, `∫₀ᵀ f dB ~ N(−λ∫₀ᵀ f, ∫₀ᵀ f²)`   (`wienerIntegralLp_hasLaw_girsanov`).
-The general-kernel version (deterministic `h ∈ L²` in place of the constant `λ`) is
-`hasLaw_numeraireMeasure_wienerIntegralLp` (`Pricing/WienerIntegralNumeraireDrift`).
+A general-kernel form of the same shift (deterministic `h ∈ L²` in place of the constant `λ`,
+under a numeraire normalization) is `hasLaw_numeraireMeasure_wienerIntegralLp`
+(`Pricing/WienerIntegralNumeraireDrift`); the constant-`λ` law here is not derived from it.
 
 This is the Cameron–Martin shift of a Wiener integral: `dB = dB^λ − λ dt` with `B^λ` the
 `Q_λ`-Brownian motion.
