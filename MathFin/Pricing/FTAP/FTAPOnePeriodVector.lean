@@ -316,9 +316,9 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
 
 /-- `softplus` is `1`-Lipschitz (its derivative `σ` lies in `(0,1)`). -/
 lemma lipschitzWith_softplus : LipschitzWith 1 softplus := by
-  refine lipschitzWith_of_nnnorm_deriv_le
+  refine lipschitzWith_of_nnNorm_deriv_le
     (fun x ↦ (hasDerivAt_softplus x).differentiableAt) fun x ↦ ?_
-  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one,
+  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one,
     Real.norm_eq_abs, abs_of_pos (logistic_pos x)]
   exact (logistic_lt_one x).le
 

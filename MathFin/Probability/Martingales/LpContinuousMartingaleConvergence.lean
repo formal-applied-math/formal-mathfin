@@ -427,7 +427,7 @@ lemma integral_norm_increment_tendsto_zero
   have h_eq : (fun n : ℕ ↦ ∫ ω, ‖M ((n : ℝ) + 1) ω - M (n : ℝ) ω‖ ∂μ) =
       (fun n : ℕ ↦ (eLpNorm (fun ω ↦ M ((n : ℝ) + 1) ω - M (n : ℝ) ω) 1 μ).toReal) := by
     funext n
-    rw [integral_norm_eq_lintegral_enorm (h_meas n), eLpNorm_one_eq_lintegral_enorm (h_meas n)]
+    rw [integral_norm_eq_lintegral_eNorm (h_meas n), eLpNorm_one_eq_lintegral_eNorm (h_meas n)]
   rw [h_eq]
   have h_toReal :
       Tendsto (fun n : ℕ ↦ (eLpNorm (fun ω ↦ M ((n : ℝ) + 1) ω - M (n : ℝ) ω) 1 μ).toReal)

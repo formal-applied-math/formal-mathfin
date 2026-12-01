@@ -56,8 +56,8 @@ theorem exists_subseq_gap_tendsto_zero {Ω : Type*} [MeasurableSpace Ω] {P : Me
     (he : Tendsto (fun n => ∫ ω, G n ω ∂P) atTop (𝓝 0)) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ ω ∂P, Tendsto (fun n => G (ns n) ω) atTop (𝓝 0) := by
   have hnorm (n : ℕ) : eLpNorm (G n) 1 P = ENNReal.ofReal (∫ ω, G n ω ∂P) := by
-    rw [eLpNorm_one_eq_lintegral_enorm (hi n).aestronglyMeasurable,
-      ← ofReal_integral_norm_eq_lintegral_enorm (hi n)]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hi n).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
     congr 1
     apply integral_congr_ae
     exact Eventually.of_forall (fun ω => by
