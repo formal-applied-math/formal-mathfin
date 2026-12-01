@@ -60,7 +60,7 @@ at zero. When `1 + d₀ > 0`, the integral of `(C K + K − 1)/K²` over `(a, A]
 ## Tags
 
 strike strip, variance swap replication, truncation error, small-strike limit,
-put-call parity, Carr-Madan, JEL G13, MSC 91G20
+put-call parity, Carr–Madan, JEL G13, MSC 91G20
 -/
 
 @[expose] public section
@@ -165,10 +165,8 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
     filter_upwards [hS] with x hx using ⟨hx.1, hx.2⟩
   have hA0 : (0 : ℝ) < A := lt_of_lt_of_le hL (le_trans hLκ (le_trans hκA le_rfl))
   have hU0 : (0 : ℝ) < U := lt_of_lt_of_le hL (le_trans hLκ hκU)
-  -- the call price function in payoff form
   have hrep : ∀ K : ℝ, M.price Q (europeanCall K T) = ∫ x, max (M.asset () T x - K) 0 ∂Q :=
     fun K ↦ price_europeanCall_of_numeraire_eq_one hN K
-  -- the price is nonnegative and antitone in the strike
   have hnn : ∀ K : ℝ, 0 ≤ M.price Q (europeanCall K T) := by
     intro K
     rw [hrep K]
@@ -180,7 +178,6 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
     exact integral_mono ((hY.sub (integrable_const y)).pos_part)
       ((hY.sub (integrable_const x)).pos_part)
       (fun ω ↦ max_le_max (sub_le_sub_left hxy (M.asset () T ω)) le_rfl)
-  -- the price is bounded by the upper terminal value
   have hpriceB : ∀ K ∈ Set.Ioi 0, M.price Q (europeanCall K T) ≤ U := by
     intro K hK
     have hK0 : (0 : ℝ) ≤ K := le_of_lt hK
@@ -226,11 +223,9 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
         _ ≤ U * K ^ (-2 : ℝ) :=
             mul_le_mul_of_nonneg_right (hpriceB K (hA0.trans (mem_Ioi.1 hK)))
               (Real.rpow_nonneg hK0.le (-2 : ℝ))
-  -- the tail bound
   have htail : ∫ K in Set.Ioi A, M.price Q (europeanCall K T) / K ^ 2
       ≤ M.price Q (europeanCall A T) / A :=
     antitone_tailIntegral_le hA0 hant hint
-  -- Carr–Madan at the log payoff
   have hcM := hQ.integral_eq_carrMadan hN (f := Real.log) (f' := fun t ↦ t⁻¹)
       (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ hκU hS
       (fun t ht ↦ Real.hasDerivAt_log (by linarith [hL, ht.1]))
