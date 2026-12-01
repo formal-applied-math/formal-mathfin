@@ -18,8 +18,9 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 The strip `K ↦ C K / K²` of a normalised call price function `C` has a bounded tail: beyond a
 cut-off `A > 0` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the
-monotonicity bound of White's eq. (15). In a market with unit numéraire the same number bounds a
-truncation error (`Market.IsPricingMeasure.expectedLogStripTail_le`): for a terminal that stays
+monotonicity bound of White's eq. (15). In a market with unit numéraire the market's call price
+at `A` over `A` bounds a truncation error (`Market.IsPricingMeasure.expectedLogStripTail_le`):
+for a terminal that stays
 in `[L, U]` almost surely under a pricing measure, with `0 < L ≤ κ ≤ A ≤ U`, the Carr–Madan
 decomposition of the expected log payoff in market prices, with its call strip cut at `A`, errs
 by at most the market's call price at `A` over `A`.
