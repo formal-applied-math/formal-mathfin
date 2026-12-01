@@ -164,6 +164,36 @@
       }
     },
     {
+      "id": "mf-crr-bs-digital-convergence",
+      "name": "CRR to Black–Scholes: Cash-or-Nothing Call Price Convergence",
+      "description": "For positive spot, strike, volatility and maturity, the n-step Cox–Ross–Rubinstein price of the payoff 1 on strict exercise S_T > K converges to e^{−rT} Φ(d₂) as n tends to infinity, assuming no arbitrage for every n ≥ 1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.CRRDigital\n\nopen MathFin Filter\nopen scoped Topology\n\n/-- The no-arbitrage CRR price of the unit cash-or-nothing call\nconverges to its Black–Scholes value. -/\ntheorem binomial_digital_call_price_tendsto_black_scholes {r σ T S₀ K : ℝ}\n    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)\n        (crrPerStepRate r T n) ((Set.Ioi K).indicator (fun _ ↦ (1 : ℝ))) n S₀) atTop\n      (𝓝 (Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T))) :=\n  MathFin.binomialPrice_cash_or_nothing_tendsto_bs hσ hT hS₀ hK hna\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "CRR convergence and Black–Scholes cash-or-nothing call (Cox–Ross–Rubinstein 1979; Hull 26.1)",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Hull",
+            "locator": "26.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value.",
+        "provenance": {
+          "source": "mathfin",
+          "issue": 618,
+          "note": "The formalization was substantially AI-assisted using OpenAI Codex, following the proof route proposed in issue #618."
+        }
+      }
+    },
+    {
       "id": "mf-american-intrinsic-bound",
       "name": "American Option ≥ Intrinsic",
       "description": "Along every coin-flip path the discounted intrinsic payoff is dominated by the discounted American value: e^(−rk)·g(S_k(ω)) ≤ e^(−rk)·americanPrice(N−k, S_k(ω)) — the dominance clause of the Snell-envelope characterization at path level, routed through the identification theorem rather than the scalar Bellman max (the American case E = univ of the exercise-set statement discounted_intrinsic_le_bermudanPrice).",
