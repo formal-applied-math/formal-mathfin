@@ -202,9 +202,9 @@ alignment:
       status: full 26 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 75 statements
+      lean: 76 statements
       module: benchmarks/interest_rates.json
-      status: full 70 · wrapper 0 · reduced 5 · placeholder 0
+      status: full 71 · wrapper 0 · reduced 5 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 84 statements

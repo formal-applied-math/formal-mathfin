@@ -24,6 +24,13 @@
       "input_hash": "466995ccb2ef6ae80d2695b9554d7c2e9e651f682a2217bbaac5432a15f52268",
       "verified_at_commit": "ec17279"
     },
+    "mf-gaussian-short-rate-sde": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-01",
+      "elapsed_s": 4.3,
+      "input_hash": "0fdd9221a90855ca197f1f17bb1664f651d75a42c2edf00ed69bc12e8a629e16",
+      "verified_at_commit": "33f28dc"
+    },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-11-29",

@@ -1790,6 +1790,36 @@
         "formalization_status": "reduced_core",
         "formalization_scope": "Proves the damping-time integral by splitting at max(tau0, 0) and the power-rule substitution, and composes it with the Black call formula. Conditional on the lognormal law of the compounded rate with variance sigma^2 Theta, which is a hypothesis. Not derived: the Ito isometry for the damped diffusion, and that the compounded rate is a martingale under the accrual-end forward measure. Constant volatility."
       }
+    },
+    {
+      "id": "mf-gaussian-short-rate-sde",
+      "name": "The Bond-Price SDE of the Gaussian Short Rate",
+      "description": "The Vasicek affine form A(T-t) exp(-B(T-t) r_t), the library's vasicekBondPrice, at remaining maturity T - t, along the Ito-process form of the Gaussian short rate at constant forcing (the Vasicek case), satisfies for kappa != 0 the bond-price SDE dP/P = r dt - vasicekBondB(kappa, T-t) sigma dB as an identity of processes: P(t) = P(0) + integral_0^t P(s) r_s ds - (integral B(T-s) sigma P dB)_t. P(0) is the Vasicek market's price of one unit paid at T (that price reading is proved for 0 < kappa), and for 0 < kappa and each t <= T the zero-coupon contract value Contracts.bondPrice of the Vasicek discount factor equals the affine form at the library's short rate.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.GaussianShortRateSDE\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Rates\nopen MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised\nopen scoped NNReal\n\n-- P(0) is the Vasicek market's price of one unit paid at T.\ntheorem pay_price_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (.pay T (.const 1))\n      = vasicekBondPrice θ σ κ (T : ℝ) r₀ :=\n  price_pay_vasicekMarket hB hBm r₀ θ σ hκ T\n\n-- The Vasicek affine form along the honest short-rate path satisfies\n-- dP/P = r dt - vasicekBondB κ (T - t) σ dB.\ntheorem bond_price_sde_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (T : ℝ≥0) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T,\n      vasicekBondPrice θ σ κ ((T : ℝ) - (t : ℝ))\n          (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBm T t ω)\n        = vasicekBondPrice θ σ κ (T : ℝ) r₀\n          + ∫ s in Set.Ioc (0 : ℝ≥0) t, (vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))\n              (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBm T s ω)\n            * gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBm T s ω) ∂timeMeasure\n          + predItoIntegral (μ := μ) T hBm\n              (isStronglyPredictable_bondIntegrand hB hBm hBc T r₀ θ σ κ) t ω :=\n  vasicekBondPrice_sde hB hBm hBc T r₀ θ σ hκ\n\n-- At each t ≤ T the zero-coupon contract value of the Vasicek discount factor is the affine\n-- form at the library's short rate.\ntheorem bond_price_contract_value_thm {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :\n    ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)\n        (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω\n      = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ) (vasicekShortRate hB hBm r₀ θ σ hκ t ω) :=\n  contracts_bondPrice_eq hB hBm r₀ θ σ hκ htT\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (2021), ch. 31, section 31.3, eq. (31.11) (the bond-price process in a risk-neutral world, Vasicek); Bagaria, Notes on Fixed Income Derivative Pricing, ch. 8, eq. (8.1) and section 8.3; Vasicek 1977, section 5",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 31, §31.3, eq. (31.11)"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 8, eq. (8.1), §8.3"
+          },
+          {
+            "key": "Vasicek1977",
+            "locator": "§5, p. 185"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the stated identities: for kappa != 0 in the bond-price SDE (vasicekBondB and vasicekBondV divide by kappa, so the affine form is not given by these formulas at kappa = 0), and for 0 < kappa in the market-price reading and in the contract value. The bond price is the Vasicek affine form A(T-t) exp(-B(T-t) r_t) along the Ito-process form of the Gaussian short rate at constant forcing equal to kappa*theta_v, where theta_v is the Vasicek long-run level (the Vasicek case): the deterministic part alpha(t), with alpha' = kappa*theta_v - kappa*alpha, plus sigma e^{-kappa t} times the driver integral int_0^t e^{kappa u} dB_u. The drift comes from the Vasicek pricing PDE (the Riccati facts behind vasicekBondPrice_solves_pde: B' = 1 - kappa B, V' = B^2) read in calendar time through the chain rule on the remaining maturity; the diffusion coefficient is dP/dr = -vasicekBondB(kappa, T-t) P times sigma. SCOPE: the SDEs are stated along the Ito-process form of the rate. The library's short rates are Wiener integrals; the module relates them to the same decomposition at each fixed time on the Wiener side, and for 0 < kappa the contract value Contracts.bondPrice equals the affine form at the library's short rate. The pathwise identification of the Wiener integral with the localised Ito integral is not proved, so the SDE is not stated for vasicekShortRate itself. The Hull-White bond SDE with time-dependent theta(t) and the CIR volatility case dP/P = r dt - B sigma sqrt(r) dz are not covered."
+      }
     }
   ]
 }
