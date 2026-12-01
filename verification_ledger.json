@@ -3415,9 +3415,9 @@
     "mf-holee-bond-price": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.6,
-      "input_hash": "b1d62b800c6a14b0b937e1f59e794a0450ceb51ac97fb886b1be3c32255490a2",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.6,
+      "input_hash": "bd8f4bc53f4e5704580a6ec2797224b520c4096dab3e23e93cb54f41e17027a5",
+      "verified_at_commit": "3343565"
     },
     "mf-hull-white-forward-measure-short-rate": {
       "benchmark_file": "interest_rates.json",
@@ -3548,16 +3548,16 @@
     "mf-ju-zhong-raw-eq-stable": {
       "benchmark_file": "american_put_boundary.json",
       "date": "2026-12-01",
-      "elapsed_s": 4.1,
-      "input_hash": "62824928553475e4713af2d0260a8396b715c733a1a36d0361c9af55f199ed72",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 3.6,
+      "input_hash": "b287f593ddbdc7fa6f72e7228408d3a2ef9fff0a947c9e6238609a70760101d8",
+      "verified_at_commit": "3343565"
     },
     "mf-ju-zhong-zero-rate-limit": {
       "benchmark_file": "american_put_boundary.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.7,
-      "input_hash": "3c71a0eb35ed1ed23a9820de1a5667c07d4d677e82f4260cac1fed6eba3cbcbb",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.8,
+      "input_hash": "9f4136fb725df867efdec0faa786bd8aaa34b27739277b8b75983dc1f6ec9767",
+      "verified_at_commit": "3343565"
     },
     "mf-jump-diffusion-brownian-no-jumps": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -4584,9 +4584,9 @@
     "mf-numeraire-drift-wiener": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 4.0,
-      "input_hash": "d876f421d36ea38b1ac4e169d743778f318302a3447a5164f7eb0a413e6ed644",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.8,
+      "input_hash": "29660c4dde910f9c56eb24ad185360eaf0c5e7685343e3c6adcf324d7d3cbe2c",
+      "verified_at_commit": "3343565"
     },
     "mf-on-backward-caplet-black": {
       "benchmark_file": "interest_rates.json",
@@ -5417,16 +5417,16 @@
     "mf-vasicek-girsanov-bond-price": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.6,
-      "input_hash": "6173d47a66282c3866707c6cc66d604b9e96ff50022412d1acdb0f47880672e3",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.7,
+      "input_hash": "c1db3aa7151c284b8b8bd04b5e33e44b0c21965172c321216767be5997c2d47d",
+      "verified_at_commit": "3343565"
     },
     "mf-vasicek-girsanov-short-rate-law": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.5,
-      "input_hash": "fa9ebd93b012b024b543aeadb223ecc107e8a2fcddf2116b4d89762b188cc6f2",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.8,
+      "input_hash": "45147c016d102446c8de9cf8fd210b59e305e798b352b46999a58a595c55fbca",
+      "verified_at_commit": "3343565"
     },
     "mf-vasicek-half-life": {
       "benchmark_file": "interest_rates.json",
@@ -5473,16 +5473,16 @@
     "mf-vasicek-zero-meanreversion-crosscheck": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.5,
-      "input_hash": "ef24e075b76cf68c8ba580accc025b6d2862b001b89b4f35c290badf80c0adee",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.9,
+      "input_hash": "d3892d13bc99620d0c64568d841b1b684ac3240ca9b3240e0262527f66fa9a3f",
+      "verified_at_commit": "3343565"
     },
     "mf-vasicek-zero-meanreversion-limit": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.5,
-      "input_hash": "28a5ab70d12af8310803c8b0e021dbf6457d79ef6d972b35823af2374fda382a",
-      "verified_at_commit": "d0084e9"
+      "elapsed_s": 2.7,
+      "input_hash": "dff7b706baf1c0b44d8d10905eaf42d09487843c743e324ff272afc63a75e85c",
+      "verified_at_commit": "3343565"
     },
     "mf-vega": {
       "benchmark_file": "black_scholes.json",
