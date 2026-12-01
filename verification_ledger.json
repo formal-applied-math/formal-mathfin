@@ -4633,9 +4633,9 @@
     "mf-ou-semigroup": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.3,
-      "input_hash": "8c8b03f4f0440ccddeb0fcb9b7c35ec177bce14a39bcdcefb716e2ce6516b93b",
-      "verified_at_commit": "9d1911f"
+      "elapsed_s": 4.9,
+      "input_hash": "2c22f176ddf8fdbec722aad7836880ad6611c78e6b7653fe90af43c9a5949a1d",
+      "verified_at_commit": "5bb55b5"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
