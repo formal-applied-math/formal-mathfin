@@ -3485,16 +3485,16 @@
     "mf-inflation-hw-reconstitution-normaliser": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.0,
-      "input_hash": "18ac78e121570b00f189d221efebbd6e446c791e10858729bcbf5f6c905e5fae",
-      "verified_at_commit": "ffac1ae"
+      "elapsed_s": 3.7,
+      "input_hash": "5059ff5068e6edf032a1c0c2be460dc50046e70955a7968699a07881664bd521",
+      "verified_at_commit": "93d729d"
     },
     "mf-inflation-two-measures": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.1,
-      "input_hash": "2519a12b13beae11f7aaa5729d9fae7a8bb214bd133af42d6a0c8c4702174b01",
-      "verified_at_commit": "ffac1ae"
+      "elapsed_s": 2.8,
+      "input_hash": "09b85883d7b12c95324e70eec6e3960410e301230eee539c4d58d275540eea2e",
+      "verified_at_commit": "93d729d"
     },
     "mf-information-ratio-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -3534,16 +3534,16 @@
     "mf-jarrow-yildirim-yoy-forward-convexity": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.2,
-      "input_hash": "25f492929005003e6d1a2d9235a13fa658f11195dd3023c6527e4038a216341d",
-      "verified_at_commit": "ffac1ae"
+      "elapsed_s": 2.9,
+      "input_hash": "ec14b844cddc47bee4b228338a6fb851c69b1474321deb143546e03d1b6929ba",
+      "verified_at_commit": "93d729d"
     },
     "mf-jarrow-yildirim-zc-inflation-caplet": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.2,
-      "input_hash": "394083418abe28d4809b48c23c4433d580ae2a406f54bc247a203e99ccac88f5",
-      "verified_at_commit": "ffac1ae"
+      "elapsed_s": 2.8,
+      "input_hash": "f1ff700b33f831a78dd7eaa300434153c45a856aab6a9e92872079b7420ef514",
+      "verified_at_commit": "93d729d"
     },
     "mf-joint-stdev-triangle": {
       "benchmark_file": "risk_measures.json",
