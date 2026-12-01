@@ -785,7 +785,7 @@ theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f 
           ≤ Cf' * ‖Real.exp (-(κ * t)) * x + u - (x + u)‖ := hlip _ _
         _ = Cf' * ‖Real.exp (-(κ * t)) * x - x‖ := by
             congr 1
-            ring
+            ring_nf
     have hstep : ∫ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u))
         * heatKernel (ouVar σ κ t) u‖ ∂volume ≤ Cf' * ‖Real.exp (-(κ * t)) * x - x‖ := by
       have hmono : (∫ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u))
@@ -911,12 +911,12 @@ private lemma ibp_shift {g g' g'' : ℝ → ℝ} (hg : ∀ y, HasDerivAt g (g' y
       = ∫ u, g'' (m + u) * heatKernel v u ∂volume := by
     rw [← MeasureTheory.integral_sub_right_eq_self
       (fun z ↦ g'' (m + z) * heatKernel v z) m]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by ring_nf)
   have hR : (∫ y, g y * (heatKernel v (y - m) * ((y - m) ^ 2 - v) / v ^ 2) ∂volume)
       = ∫ u, g (m + u) * (heatKernel v u * (u ^ 2 - v) / v ^ 2) ∂volume := by
     rw [← MeasureTheory.integral_sub_right_eq_self
       (fun z ↦ g (m + z) * (heatKernel v z * (z ^ 2 - v) / v ^ 2)) m]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by ring_nf)
   rw [hL, hR]
   exact hlib.symm
 
@@ -934,7 +934,7 @@ private lemma integrable_mul_y_shift {g : ℝ → ℝ} (hgc : Continuous g) {C :
   refine henv.mono' hmeas (Filter.Eventually.of_forall fun y ↦ ?_)
   have hKnn : 0 ≤ heatKernel v (y - m) := heatKernel_nonneg hv _
   have hy : |y| ≤ |y - m| + |m| := by
-    calc |y| = |(y - m) + m| := by ring
+    calc |y| = |(y - m) + m| := by ring_nf
       _ ≤ |y - m| + |m| := abs_add_le _ _
   have hsq : |y - m| ≤ (y - m) ^ 2 + 1 := by
     nlinarith [sq_nonneg (|y - m| - 1), sq_abs (y - m), abs_nonneg (y - m)]

@@ -157,10 +157,10 @@ theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {
     (B := fun (_ : ℝ) (ω : Ω) ↦ X ω - Real.exp (-(κ * t)) * x)
     (t := ouVar σ κ t) hYm hY.map_eq hfc hpos (Real.exp (-(κ * t)) * x)).symm
 
-/-- **The canonical instance** of the expectation form: on the Gaussian measure itself,
-`∫ w, f(e^{-κt}·x + w) ∂N(0, ouVar σ κ t) = P_t f(x)`. This discharges the hypotheses of
-`ouSemigroup_eq_expectation_of_hasLaw` — the OU law class is inhabited by the canonical
-Gaussian measure with `X_t = e^{-κt}·x + W`, `W ~ N(0, ouVar σ κ t)`. -/
+/-- **The canonical instance** of the expectation form: the integration is against the
+Gaussian measure itself, and `∫ w, f(e^{-κt}·x + w) ∂N(0, ouVar σ κ t) = P_t f(x)` — the
+identity the variable `X_t = e^{-κt}·x + W`, `W ~ N(0, ouVar σ κ t)`, makes concrete. That
+`X_t` has the OU terminal law under this measure is not recorded here. -/
 theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Continuous f)
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)
@@ -378,7 +378,7 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
   have hmean : βs * (Real.exp (-(κ * t)) * x) = Real.exp (-(κ * (t + s))) * x := by
     rw [hβsdef, ← mul_assoc, ← Real.exp_add]
     congr 1
-    ring
+    ring_nf
   have hvar : βs * βs * vt + vs = ouVar σ κ (t + s) := by
     rw [hvsdef, hvtdef, hβsdef, add_comm, ← pow_two]
     exact ouVar_add hκ.ne'
