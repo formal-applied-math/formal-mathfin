@@ -49,11 +49,8 @@ Mathlib's CLT (`ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum_sub`) i
 *classic fixed-i.i.d.* one-dimensional theorem: for a single fixed law shared by every
 `Xₖ` (`iIndepFun` + `IdentDistrib (X i) (X 0)`), `(√n)⁻¹·∑ₖ(Xₖ − μ) ⇒ N(0, v)`. CRR is a
 **triangular array** — the step law `crrStepMeasure r σ T n` *depends on `n`* (support
-`±σ√(T/n)`, probability `pₙ` carrying the risk-neutral drift), so it is not the sum of a
-fixed i.i.d. sequence and the upstream CLT does not apply. Mathlib (pin `c5ea003`) has no
-triangular-array / Lindeberg CLT and no measure-convolution power, so this CRR limit is a
-genuinely distinct result, not a re-proof. It *does* consume the shared characteristic-
-function layer the upstream CLT is itself built on: `charFun`, `charFun_conv`,
+`±σ√(T/n)`, probability `pₙ` carrying the risk-neutral drift). The proof therefore works
+with the characteristic function of each row. It uses Mathlib's `charFun`, `charFun_conv`,
 `charFun_dirac`, `charFun_gaussianReal`, Lévy continuity
 (`ProbabilityMeasure.tendsto_of_tendsto_charFun`), and `tendsto_one_add_pow_exp_of_tendsto`
 (the same `(1+aₙ)ⁿ → exp` lemma Mathlib's own `Poisson/PoissonLimitThm` uses).

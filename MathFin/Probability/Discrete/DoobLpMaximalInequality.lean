@@ -1114,7 +1114,7 @@ lemma lintegral_enormSup_rpow_le [IsFiniteMeasure μ] (hp : 1 < p) (hf : Marting
     ((ENNReal.continuous_rpow_const.measurable.comp
       (measurable_runMaxNorm hf n).ennreal_ofReal)).aemeasurable
   rw [show (fun ω ↦ enormSup f ω ^ p) = fun ω ↦ ⨆ n, g n ω ^ p from
-    funext fun ω ↦ by rw [← iSup_ofReal_runMaxNorm, ENNReal.iSup_rpow_of_nonneg hp_pos.le]]
+    funext fun ω ↦ by rw [← iSup_ofReal_runMaxNorm, ENNReal.iSup_rpow_of_pos hp_pos]]
   rw [lintegral_iSup' h_meas (Filter.Eventually.of_forall fun ω _ _ hmn ↦
       ENNReal.monotone_rpow_of_nonneg hp_pos.le (hg_mono ω hmn))]
   refine iSup_le fun n ↦ ?_

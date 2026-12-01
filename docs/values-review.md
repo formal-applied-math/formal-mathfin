@@ -150,6 +150,20 @@ preimages and their intersections with events in the past.
 3. Record the provenance of the stable BrownianMotion and LeanArchitect revisions and update
    the finite-sum integral citation. [done: dependency pins, pin history and variance-swap bridge]
 
+### Public name changes after the 4.36 upstream review
+
+| Retired MathFin declaration | Mathlib replacement |
+| --- | --- |
+| `MeasureTheory.LpDominator.iSup_rpow_of_monotone` | `ENNReal.iSup_rpow_of_nonneg hp g` for a nonnegative exponent, or `ENNReal.iSup_rpow_of_pos hp g` for a positive exponent |
+| `MathFin.tendsto_sin_div_one` | `Real.tendsto_sin_div_nhdsNE_zero` |
+| `MathFin.OnePeriodVector.lipschitzWith_posPart` | `MeasureTheory.Lp.lipschitzWith_pos_part` |
+
+Three reviewers checked the four callers and their surviving statements. In the Doob proof,
+`1 < p` gives `0 < p` for the power of a supremum. Monotonicity of the running maximum
+enters at the next step, when `lintegral_iSup'` interchanges the supremum and the integral.
+The CRR characteristic-function proof uses Mathlib’s punctured sine limit twice. The
+one-period FTAP uses Mathlib’s Lipschitz bound for the positive part inside its integral.
+
 ## 2026-11-28 — corpus 935, modules 839 — RiO integration
 
 Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,
@@ -321,7 +335,7 @@ pass, 5+6, 7+8), on the merged tree; adjudicated below.
 Dissolved:
 - "Rename the `Horizon` suffix": each suffixed object has an all-times twin with the bare name,
   and the docstrings now state the convention.
-- "Remove `iSup_rpow_of_monotone`": it waits on upstream `ENNReal.rpow_iSup` (#315).
+- "Remove `iSup_rpow_of_monotone`" was deferred at this pin. Mathlib 4.36 supplied the replacement (see the December 1 review).
 - "`exists_seq_tendsto_ae_comp` is a thin wrapper": it has five consumers.
 
 ### Ranked backlog
@@ -1522,7 +1536,7 @@ merge, and the `TwoState`/`MultiState`/`Horizon` renames.
    `Martingale.submartingale_norm` and `ENNReal.rpow_iSup` once `DoobLpMaximalInequality` imports
    it; the four `Lp.const` helpers in `MartingaleRepresentation` vanish if constants are written
    `Lp.const 2 μ c`; `convexOn_inv_shift` is `convexOn_zpow (-1)` after a translation. Each needs
-   Lean in the loop. [done: `hf.submartingale_norm`, `convexOn_zpow`; `iSup_rpow_of_monotone` waits on `ENNReal.rpow_iSup` upstream (#315)]
+   Lean in the loop. [done: `hf.submartingale_norm`, `convexOn_zpow`; the December 1 review records the Mathlib replacement for `iSup_rpow_of_monotone`]
 4. **`IsEMM.sampled` and `sampledFiltration` at a monotone `t : κ → ι`**, beside the already
    general `IsEMM.increment`; and the vector, general-`Ω` form of `isEMM_one_iff_onePeriod`, which
    retires the hand-built two-step filtration in `noArbitrage_of_isEMM`. [done: `sampledFiltration` over monotone times; `OnePeriodVector.isEMM_one_iff`; `OnePeriodVector.twoStep`]
