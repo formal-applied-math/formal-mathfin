@@ -440,10 +440,6 @@ theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     have hcont : ContinuousOn (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) (Set.Ioi 0) :=
       ContinuousOn.div hsum (continuousOn_pow 2)
         (fun (K : ℝ) (hK : K ∈ Set.Ioi (0 : ℝ)) ↦ pow_ne_zero 2 (mem_Ioi.1 hK).ne')
-    have hsub : Set.uIcc a A ⊆ Set.Ioi 0 := fun K hK ↦
-      mem_Ioi.2 (lt_of_lt_of_le (lt_min ha' hA) hK.1)
-    have hinta : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume a A :=
-      (hcont.mono hsub).intervalIntegrable
     have hintm : IntervalIntegrable (fun K : ℝ ↦ (C K + K - 1) / K ^ 2) volume a m :=
       (hcont.mono (show Set.uIcc a m ⊆ Set.Ioi 0 from fun K hK ↦ mem_Ioi.2
         (lt_of_lt_of_le (lt_min ha' hmpos) hK.1))).intervalIntegrable
