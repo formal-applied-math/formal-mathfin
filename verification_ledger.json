@@ -3377,13 +3377,6 @@
       "input_hash": "6353502d87a5c05089ee9ac509b4495fba7fca56ffe0a762687bbf45f79389d3",
       "verified_at_commit": "5a0ae0b"
     },
-    "mf-heston-zero-vol-of-vol-integrated-variance": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-01",
-      "elapsed_s": 5.5,
-      "input_hash": "cdf84ef422cb7791e65a41d8e81e2a0fa64c172b58d6c5ddaefdda65eb1d140b",
-      "verified_at_commit": "4672813"
-    },
     "mf-heynen-kat-independent-bs-factor": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-01",
@@ -4532,13 +4525,6 @@
       "input_hash": "f0fb623bc0ec853e7c75343b1750485822c193f86210ae8917e19eaa0ab395dd",
       "verified_at_commit": "5a0ae0b"
     },
-    "mf-nelson-siegel-zero-rate-zero-decay-limit": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-11-17",
-      "elapsed_s": 1.7,
-      "input_hash": "d76a5fecedc5dfbf6e9705986a726acf1064f928ea3d7a72e550653b5b962838",
-      "verified_at_commit": "5ce8af3"
-    },
     "mf-netting-exposure-subadditivity": {
       "benchmark_file": "credit.json",
       "date": "2026-12-01",
@@ -4587,20 +4573,6 @@
       "elapsed_s": 2.6,
       "input_hash": "61ca1356f26321cba29540989d8e60c74c4e2b535ac77802ca2dfc4ac15cefbc",
       "verified_at_commit": "5a0ae0b"
-    },
-    "mf-on-caplet-jensen-ordering": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-19",
-      "elapsed_s": 2.2,
-      "input_hash": "e0e715e56e3ef8d0eee816a4836fcbd5d934efd2d574d7f01dd5c2c51827e12b",
-      "verified_at_commit": "d6c59e4c"
-    },
-    "mf-on-damping-variance-time": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-19",
-      "elapsed_s": 1.9,
-      "input_hash": "0852b5e63730f238d3cae1514aff2467ec8e357e9ed3d036f9c78c38ac4217a6",
-      "verified_at_commit": "d6c59e4c"
     },
     "mf-one-factor-copula-joint-default": {
       "benchmark_file": "credit.json",
@@ -4713,13 +4685,6 @@
       "elapsed_s": 2.5,
       "input_hash": "c8d5d9961c4e58e3fac8cd90722b231d9b73f565fee68e3ce3300d19b309e152",
       "verified_at_commit": "5a0ae0b"
-    },
-    "mf-psd-cauchy-schwarz": {
-      "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-10-29",
-      "elapsed_s": 5.3,
-      "input_hash": "777e62bfda2b519d0487077cc59fc952e26a0400bc92dcaa363fcf92086d366b",
-      "verified_at_commit": "cc9286a"
     },
     "mf-purged-cv-no-leakage-brownian": {
       "benchmark_file": "portfolio_and_performance.json",

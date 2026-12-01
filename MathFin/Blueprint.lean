@@ -90,6 +90,7 @@ import MathFin.Choice.Portfolio.TangentPortfolio
 import MathFin.Choice.Performance.Kelly
 import MathFin.Choice.Performance.Ratios
 import MathFin.Choice.Portfolio.CAPMEquilibrium
+import MathFin.Choice.Portfolio.ArbitragePricingTheory
 import MathFin.Choice.Portfolio.ConvexQPKKT
 import MathFin.Choice.Portfolio.MarkowitzLagrangian
 import MathFin.Choice.Portfolio.MarkowitzNAsset
@@ -1843,6 +1844,25 @@ attribute [blueprint "thm:capm-equilibrium"
   The tangency condition is the hypothesis: that it follows from market clearing of optimising
   investors is not proved. -/)]
   MathFin.CAPM_from_market_equilibrium
+
+attribute [blueprint "thm:apt-pricing"
+  (title := "APT exact-factor pricing")
+  (statement := /-- In a market with $K$ factors whose assets $i$ pay $a_i + \sum_k
+  \beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant
+  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are
+  $\lambda_0$ and $\lambda_k$ with
+  $a_i = p_i \lambda_0 + \sum_k \beta_{ik} \lambda_k$ on the asset set, where $p_i$ is the
+  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor
+  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition
+  yields the decomposition by finite-dimensional duality. Companion results, proved as
+  separate theorems and not part of the tagged statement: at unit prices the decomposition is
+  `exists_premia_of_exactFactorNoArbitrage`, with $\lambda_0$ the payoff of a zero-loading
+  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the
+  market portfolio as the factor, the loading the CAPM beta, the tangency first-order
+  condition, and a zero-loading and a nonzero-loading asset on the set, every premia
+  decomposition of the excess returns takes the security market line's form
+  (`factorPremium_eq_marketPremium`). -/)]
+  MathFin.exists_premia_of_isPricingMeasure
 
 -- ===== choice/dynamic: Dynamic choice =====
 

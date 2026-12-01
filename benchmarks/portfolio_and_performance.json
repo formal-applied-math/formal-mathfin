@@ -1618,6 +1618,27 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof (MathFin.vnm_representation in MathFin/Choice/Utility/VonNeumannMorgensternRepresentation.lean), by the Herstein–Milnor calibration against a best and a worst degenerate lottery. Scope: finitely many outcomes (Fintype O); lotteries are the points of Mathlib's standard simplex StdSimplex ℝ O and the preference is a relation on them, with the mixture StdSimplex.mix; independence is the iff form at weights in (0,1]; continuity is the textbook strict form (α, β ∈ (0,1)). The converse (expected-utility preferences satisfy the axioms) is isVNMPreference_prefersEU / isVNMPreference_iff_exists_eu in the same module. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-apt-pricing",
+      "name": "APT Exact-Factor Pricing",
+      "description": "Exact-factor arbitrage pricing theory (Ross 1976): in a market whose assets pay a_i + sum_k beta_ik F_k at T under a pricing measure with a deterministic numeraire, the payoffs are affine in the factor loadings at the asset prices — there are lam0 and lam_k with a_i = p_i lam0 + sum_k lam_k beta_ik, p_i the price of the claim paying asset i. The pure no-arbitrage form exists_premia_of_exactFactorNoArbitrage derives the same at unit prices from the hypothesis ExactFactorNoArbitrage; in the one-factor case with the loading hypothesis (the loading is the CAPM beta, the asset's marginal variance in the market portfolio over the market variance) and a zero-loading asset and a nonzero-loading asset on the set, the tangency condition pins every premia decomposition of the excess returns mu_excess to the security market line's form: lam0 = 0 and lam the market excess return (the bridge from the gross payoff a to mu_excess is not formalised; the link goes through lam0_eq_of_zeroLoadingAsset). The snippet pins the pricing-measure decomposition (exists_premia_of_isPricingMeasure) and the unit-price form from the hypothesis (exists_premia_of_exactFactorNoArbitrage); the CAPM identification (factorPremium_eq_marketPremium) and lam0_eq_of_zeroLoadingAsset are module-only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.ArbitragePricingTheory\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n-- Ross's exact-factor decomposition, delivered from a pricing measure:\nexample {ι κ Ω : Type*} [MeasurableSpace Ω] [Nonempty Ω] {M : MathFin.Market ι Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)\n    (f : ℝ≥0 → ℝ) (hN : ∀ τ ω, M.numeraire τ ω = f τ)\n    {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ} {F : κ → Ω → ℝ}\n    (hR : ∀ i ∈ s, ∀ ω, M.asset i T ω = a i + ∑ k ∈ t, β i k * F k ω) :\n    ∃ lam₀ : ℝ, ∃ lam : κ → ℝ, ∀ i ∈ s,\n      a i = M.price Q (.pay T (.obs i T)) * lam₀ + ∑ k ∈ t, lam k * β i k :=\n  MathFin.exists_premia_of_isPricingMeasure hQ f hN hR\n\n-- The same decomposition at unit prices, from the hypothesis ExactFactorNoArbitrage:\nexample {ι κ : Type*} {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ}\n    (h : ExactFactorNoArbitrage s t (fun _ => 1) a β) :\n    ∃ lam₀ : ℝ, ∃ lam : κ → ℝ, ∀ i ∈ s, a i = lam₀ + ∑ k ∈ t, lam k * β i k :=\n  MathFin.exists_premia_of_exactFactorNoArbitrage h\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "Ross arbitrage pricing theory, exact factor model (Ross 1976, introduction, eqs. (2)-(5) and footnote 4; the paper's Theorems I and II are the asymptotic version)",
+        "citations": [
+          {
+            "key": "Ross1976"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Exact factor model only: no idiosyncratic residuals and no asymptotics, as in the exact-factor relation of Ross (1976), introduction (eqs. (2)-(5), footnote 4); his Theorems I and II are asymptotic. Stated over finite asset and factor sets; the premia are not asserted unique in general (existence only), with the one-factor CAPM identification the exception — there the premia are unique. The pricing-measure form assumes a deterministic numeraire and one-period claims paying the factor structure at T. The CAPM identification assumes the tangency first-order condition (as in CAPMEquilibrium, which this module reuses), the loading hypothesis that the single factor's loading is the CAPM beta (the asset's marginal variance in the market portfolio over the market variance), and a zero-loading asset and a nonzero-loading asset; under those it states that every premia decomposition of the excess returns (not of the gross payoff a; that bridge is not formalised, the link goes through lam0_eq_of_zeroLoadingAsset) takes the security market line's form (intercept 0, premium the market excess return). Existence is the exact-factor condition's job, not the identification's."
+      }
     }
   ]
 }
