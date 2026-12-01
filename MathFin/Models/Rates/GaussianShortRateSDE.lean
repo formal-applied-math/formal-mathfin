@@ -64,7 +64,7 @@ the affine form at the library's short rate.
 * `MathFin.Rates.vasicekBondPrice_sde`: almost surely, for all `t ∈ [0, T]` at once,
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − ·)·σ·P dB)_t`, for `P(t)` the Vasicek
   affine form at remaining maturity `T − t` along `gaussRatePath` at constant forcing
-  `θ ≡ κ·θ`, for `κ ≠ 0`.
+  `θ ≡ κ·θ_v`, for `κ ≠ 0`.
 * `MathFin.Rates.expKernel_memLp`: the driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`, bounded
   by `e^{|κ|t}`.
 * `MathFin.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
