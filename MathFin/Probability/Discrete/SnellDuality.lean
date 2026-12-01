@@ -61,8 +61,8 @@ section Aux
 variable {N : ℕ}
 
 omit [IsProbabilityMeasure P] in
-/-- The maximum of `Z k - M k` over `k ≤ N` is integrable: it is at most the sum of the absolute
-values, each integrable. -/
+/-- The maximum of `Z k - M k` over `k ≤ N` is integrable: its absolute value is at most the
+sum of the absolute values, each integrable. -/
 theorem integrable_sup_sub_martingale (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (hM : Martingale M 𝓕 P) :
     Integrable (fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))

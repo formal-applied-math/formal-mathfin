@@ -42,9 +42,9 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 > `SnellDoobDecomposition.lean` records. Corollary `stoppingValue_le_integral_sup` at the zero
 > martingale: the value is at most the expected running maximum of the reward (the
 > perfect-foresight bound). Both headline theorems axiom-clean (curated guards in
-> `AxiomAudit.lean`), mutation-tested, and numerically checked against a two-step binomial
-> model at three strikes and two degenerate points (`checks/snell-duality.py` in the build
-> workspace). Net: corpus 935 → **936**, **892 full** + 18 = 910/936 delivery-ready, 26
+> `AxiomAudit.lean`), mutation-tested, and numerically checked against a two-step
+> binomial model at three strikes and two degenerate points (the stopping value by enumeration
+> of the rules, the recursion, and both duality statements agreeing to 1e-10). Net: corpus 935 → **936**, **892 full** + 18 = 910/936 delivery-ready, 26
 > reduced, 0 placeholders. Not proved: the Andersen–Broadie inner-simulation estimator of the
 > dual martingale (Calculation 19.6 of the source) and any continuous-time form.
 >
