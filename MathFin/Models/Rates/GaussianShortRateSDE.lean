@@ -80,8 +80,8 @@ form at the library's short rate.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 31, §31.3, eq. (31.11)
-  (the slide text carries the equation number; the printed form is read against the notes
-  below, eq. (8.1))
+  (the bond-price SDE of the Vasicek model; its differential form `dP/P = r·dt + ν·dW` is
+  eq. (8.1) of the notes below)
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 8, eq. (8.1)
   (the bond-price process with drift `r`), and §8.3 (the short-rate diffusion)
 * [O. Vasicek, *An equilibrium characterization of the term structure*][Vasicek1977], §5, p. 185
