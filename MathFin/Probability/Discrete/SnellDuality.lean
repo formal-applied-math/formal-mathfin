@@ -165,11 +165,12 @@ theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Int
   exact Finset.le_sup' (f := fun k ↦ Z k ω - M k ω)
     (Finset.mem_range.2 (Nat.lt_succ_of_le (θ.le_horizon ω)))
 
-/-- **Strong duality** (eq. 19.5 of the cited source): at the martingale part of the Doob
-decomposition of the Snell envelope `U = snellEnvelope P 𝓕 Set.univ Z N`, recentered to start at
-`0`, the expected maximum of `Z k - M k` over `k ≤ N` equals the expected envelope at the initial
-time. With `stoppingValue_eq_integral_snellEnvelope` this is the equality case of the
-weak-duality bound. -/
+/-- **Strong duality** (Thm 19.5 of the cited source, the equality case of eq. 19.4): at the
+martingale part of the Doob decomposition of the Snell envelope
+`U = snellEnvelope P 𝓕 Set.univ Z N`, recentered to start at `0`, the expected maximum of
+`Z k - M k` over `k ≤ N` equals the expected envelope at the initial time. With
+`stoppingValue_eq_integral_snellEnvelope` this is the equality case of the weak-duality
+bound. -/
 theorem integral_sup_sub_martingalePart_eq (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (N : ℕ) :
     ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
