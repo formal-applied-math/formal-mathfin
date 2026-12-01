@@ -29,10 +29,10 @@ Solving the two equations in the two unknowns `V₀, σ_V` reduces to one equati
 `calibrationResidual σ_E E₀ F r T z = 0` (`calibration_of_residual_eq_zero`). The residual is
 continuous, tends to `−E₀ < 0`
 at `−∞` and to `+∞` at `+∞`, so a zero exists for every admissible parameter set
-(`calibration_exists`, `calibration_exists_market`). The residual is not monotone, and the
-uniqueness of its zero — the standard claim that the two-equation calibration has one solution —
-is not proved here; Hull's numerical example (ch. 24) is recovered by the reduction, and the
-solution set is described exactly by the zeros of the residual.
+(`calibration_exists`, `calibration_exists_market`). The monotonicity of the residual is not
+established here, and with it the uniqueness of its zero — the standard claim that the
+two-equation calibration has one solution; Hull's numerical example (ch. 24) is recovered by
+the reduction, and the solution set is described exactly by the zeros of the residual.
 
 ## Main definitions
 
@@ -82,7 +82,7 @@ namespace MathFin.Contracts.Merton
 /-- The **firm volatility implied by the equity volatility** in Merton's two-equation calibration,
 at the firm's `d₂ = z`: every calibrated pair has `σ_V √T` equal to this value at its own `z`
 (`calibration_curve`). Total function; it is positive, and is the implied volatility in the
-financial sense, only for `0 < σ_E`, `0 < E₀`, `0 < F`. -/
+financial sense, only for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
 noncomputable def impliedFirmVol (σ_E E₀ F r T z : ℝ) : ℝ :=
   σ_E * Real.sqrt T / (1 + F * Real.exp (-r * T) / E₀ * Phi z)
 

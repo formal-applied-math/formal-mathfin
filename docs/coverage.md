@@ -46,13 +46,14 @@ equations at `z = d₂`), and proves
   `merton_market`'s Girsanov pricing measure (`price_europeanCall_constGirsanovMeasure`),
   with the volatility relation.
 
-What is **not** proved: the uniqueness of the solution. The reduced residual is not monotone
-in `d₂` (its derivative dips negative in the volatility-transition band), so the standard
-"the two-equation calibration has exactly one solution" claim is not established here; the
-solution set is described exactly by the zeros of the residual. The entry is `reduced_core`
+What is **not** proved: the uniqueness of the solution. The monotonicity of the reduced
+residual is not established here (in general it is not monotone — the derivative dips negative
+at large equity-volatility regimes), so the standard "the two-equation calibration has exactly
+one solution" claim is not established; the solution set is described exactly by the zeros of
+the residual. The entry is `reduced_core`
 and says so. The equity-volatility relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is stated as the
 calibration equation in the delta-elasticity form; its derivation from the claim's dynamics is
-not proved. Corpus: 918 → 919 entries, 29 reduced cores.
+not proved. Corpus: 935 → 936 entries, 27 reduced cores.
 
 ### The 2026-11-25 merge
 
