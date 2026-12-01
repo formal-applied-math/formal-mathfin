@@ -26,8 +26,8 @@ Solving the two equations in the two unknowns `V₀, σ_V` reduces to one equati
 `d₂`. Every calibrated pair satisfies `σ_V √T = impliedFirmVol σ_E E₀ F r T z` and
 `V₀ = F e^{−rT} exp(σ_V √T · (z + σ_V √T / 2))` at its own `z = d₂`
 (`calibration_curve`), and a pair satisfies both calibration equations exactly when
-`calibrationResidual σ_E E₀ F r T z = 0` (`calibration_of_residual_eq_zero`,
-`calibration_residual_eq_zero_of_calibration`). The residual is continuous, tends to `−E₀ < 0`
+`calibrationResidual σ_E E₀ F r T z = 0` (`calibration_of_residual_eq_zero`). The residual is
+continuous, tends to `−E₀ < 0`
 at `−∞` and to `+∞` at `+∞`, so a zero exists for every admissible parameter set
 (`calibration_exists`, `calibration_exists_market`). The residual is not monotone, and the
 uniqueness of its zero — the standard claim that the two-equation calibration has one solution —
@@ -45,10 +45,8 @@ solution set is described exactly by the zeros of the residual.
 
 * `MathFin.Contracts.Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a
   calibrated pair, `0 < V₀`, `0 < σ_V`, with the equity price and the volatility relation.
-* `MathFin.Contracts.Merton.calibration_residual_eq_zero_of_calibration`: every calibrated pair
-  arises this way, at its own `z = d₂`.
-* `MathFin.Contracts.Merton.calibration_curve`: the curve form of a calibrated pair: the implied
-  volatility, the firm value, and a zero residual, all at `z = d₂`.
+* `MathFin.Contracts.Merton.calibration_curve`: every calibrated pair arises on the curve at its
+  own `z = d₂`: the implied volatility, the firm value, and a zero residual.
 * `MathFin.Contracts.Merton.calibration_exists`: the calibration equations have a solution for
   every `E₀ > 0`, `σ_E > 0`, face `F > 0`, rate `r` and maturity `T > 0`.
 * `MathFin.Contracts.Merton.calibration_exists_market`: the market-level form: the equity priced
