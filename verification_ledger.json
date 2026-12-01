@@ -3051,9 +3051,9 @@
     "mf-futures-hedge-min-var": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.3,
-      "input_hash": "21d35a9cd704698052aee05156ed67454dd0d828911f6aaa2cdb305bcf152feb",
-      "verified_at_commit": "ab8b614"
+      "elapsed_s": 2.4,
+      "input_hash": "881f5ca67a24b775ff2ff40911b91a97a1fb83ed3abc83b05e941e688b7f5917",
+      "verified_at_commit": "f27ac6c"
     },
     "mf-fx-smile-quotes": {
       "benchmark_file": "exotic_options.json",
@@ -5627,16 +5627,16 @@
     "qrm-backtest-exceptions-binomial": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.3,
-      "input_hash": "fdad462c677849dd9222a51958c517fc9a8ba2d0e332b98b484c2f59a8cfdebd",
-      "verified_at_commit": "ab8b614"
+      "elapsed_s": 1.8,
+      "input_hash": "67043cba79b348991f4c1b05c4a77bc02300e4e498b1e195c52c60064435bdd6",
+      "verified_at_commit": "f27ac6c"
     },
     "qrm-backtest-exceptions-clustering": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.7,
-      "input_hash": "3407dddb2f59714ca2aacf9eafe6aa60c45f5847a03a6d5eb0fd94b98b7510e5",
-      "verified_at_commit": "cd67a0e"
+      "elapsed_s": 1.7,
+      "input_hash": "3bdcc9262e6779c4323ffd4f26830d0464764de8ea245ed9d64918c92f24b3af",
+      "verified_at_commit": "f27ac6c"
     },
     "qrm-basel-irb-formula": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -5788,9 +5788,9 @@
     "qrm-es-splitting-first-fall": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-01",
-      "elapsed_s": 2.8,
-      "input_hash": "70991f944482b466936dc6fb4d13292dd2c705247a8dbfcd0209f17eadfc7c54",
-      "verified_at_commit": "cd67a0e"
+      "elapsed_s": 1.7,
+      "input_hash": "985ff1bea3483bd2c287a48e62873f00cbf41bd0e7376ae89e223ebaa03ab828",
+      "verified_at_commit": "f27ac6c"
     },
     "qrm-es-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",
