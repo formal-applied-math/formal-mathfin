@@ -97,7 +97,7 @@ hypothesis. -/
 theorem signVariations_pair_bound (P : ℝ[X]) :
     P.signVariations + (P.comp (-X)).signVariations + P.natTrailingDegree ≤ P.natDegree := by
   induction hn : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     by_cases hp : P = 0
     · simp [hp]
     by_cases he : P.eraseLead = 0

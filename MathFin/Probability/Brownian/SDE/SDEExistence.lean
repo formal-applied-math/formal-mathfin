@@ -248,7 +248,7 @@ theorem monotone_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     Monotone fun s ↦ bandEnergy T s hBmeas Z :=
   fun _ _ h ↦ setIntegral_mono_set (Lp.memLp Z).integrable_sq.integrableOn
     (ae_of_all _ fun _ ↦ sq_nonneg _)
-    (Set.prod_mono (Set.Ioc_subset_Ioc_right h) subset_rfl).eventuallyLE
+    (Set.prod_mono (Set.Ioc_subset_Ioc_right h) subset_rfl).eventuallySubset
 
 omit [IsProbabilityMeasure μ] in
 theorem bandEnergy_le_norm_sq (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))

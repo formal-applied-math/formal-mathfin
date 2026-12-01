@@ -16,7 +16,8 @@ tool here. Given the ``decl-index.json`` of the base and of the head:
 
 Exit status 1 under ``--no-statement-changes`` when any public statement changed.
 Statement hashes are stable within a toolchain; across a pin bump every hash may move,
-so the diff refuses to compare indexes built on different toolchains.
+so the diff refuses to compare indexes built on different toolchains. CI uses
+``--names-on-toolchain-change`` to report added and removed public names in that case.
 """
 
 from __future__ import annotations
@@ -84,14 +85,25 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m tools.verify.decl_diff")
     ap.add_argument("base")
     ap.add_argument("head")
-    ap.add_argument("--no-statement-changes", action="store_true",
-                    help="exit 1 if any public statement changed (golf/refactor gate)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--no-statement-changes", action="store_true",
+                      help="exit 1 if any public statement changed (golf/refactor gate)")
+    mode.add_argument("--names-on-toolchain-change", action="store_true",
+                      help="report public name changes when statement hashes are incomparable")
     args = ap.parse_args(argv)
     base, head = DeclIndex.load(args.base), DeclIndex.load(args.head)
     if base.toolchain != head.toolchain:
         print(f"toolchains differ ({base.toolchain} vs {head.toolchain}): statement hashes "
               "are not comparable across a pin bump.")
-        return 2
+        if not args.names_on_toolchain_change:
+            return 2
+        before = {d.name for d in _public(base.decls.values())}
+        after = {d.name for d in _public(head.decls.values())}
+        print(f"\nPublic declaration names: {len(after - before)} added, {len(before - after)} removed.")
+        for label, names in (("Added", after - before), ("Removed", before - after)):
+            for name in sorted(names):
+                print(f"- {label} `{name}`")
+        return 0
     added, removed, renamed, changed = diff(base, head)
     print(render(added, removed, renamed, changed), end="")
     if args.no_statement_changes and any(not n.private for _, n in changed):
