@@ -21,7 +21,7 @@ For every `k`, the `k`-th spot derivative of the Black–Scholes call price is e
 
 where `P_0 = 1` and `P_{j+1} = ∂_x P_j − (x + (j+1) w) P_j` (`bsSpotPoly`). The ladder is built by
 one induction: the derivative of the `k`-th closed form is the `(k+1)`-th, the recursion for `P`
-absorbing both the chain rule through `d₁` and the derivative of the power `(s w)^{−k}`.
+absorbing both the chain rule through `d₁` and the derivative of the power `(s w)^{−(k−1)}`.
 
 Differentiating the Black–Scholes PDE `k` times in the spot gives the differentiated PDE (eq. (17)
 of Gocsei–Sahel's Appendix A, with the theta term moved to the right of the equation); the delta
@@ -80,20 +80,20 @@ noncomputable def bsSpotPoly : ℕ → ℝ → ℝ → ℝ
   | j + 1, x, w =>
       deriv (fun y ↦ bsSpotPoly j y w) x - (x + (j + 1) * w) * bsSpotPoly j x w
 
-/-- The coefficient polynomials are smooth in the spot argument at every order from four up: the
-recursion consumes one order per rung and the base is constant, so the tower closes. -/
-private lemma contDiff_bsSpotPoly (j : ℕ) : ∀ (n : ℕ), 4 ≤ n → ∀ {w : ℝ},
+/-- The coefficient polynomials are smooth in the first argument at every order: the recursion
+consumes one order per rung and the base is constant, so the tower closes. -/
+private lemma contDiff_bsSpotPoly (j : ℕ) : ∀ (n : ℕ) {w : ℝ},
     ContDiff ℝ n (fun y ↦ bsSpotPoly j y w) := by
   induction j with
-  | zero => intro n _ w; simpa [bsSpotPoly] using contDiff_const (c := (1 : ℝ))
+  | zero => intro n w; simpa [bsSpotPoly] using contDiff_const (c := (1 : ℝ))
   | succ j ih =>
-    intro n hn w
-    refine ContDiff.sub (ContDiff.deriv' (ih (n + 1) (Nat.le_succ_of_le hn) (w := w))) ?_
-    exact (contDiff_id.add contDiff_const).mul (ih n hn (w := w))
+    intro n w
+    refine ContDiff.sub (ContDiff.deriv' (ih (n + 1) (w := w))) ?_
+    exact (contDiff_id.add contDiff_const).mul (ih n (w := w))
 
 private lemma differentiable_bsSpotPoly (j : ℕ) {w : ℝ} :
     Differentiable ℝ (fun y ↦ bsSpotPoly j y w) :=
-  (contDiff_bsSpotPoly j 5 (by norm_num) (w := w)).differentiable (by norm_num)
+  (contDiff_bsSpotPoly j 5 (w := w)).differentiable (by norm_num)
 
 /-- The ladder step: the derivative of the `j`-th closed form `ϕ(d₁) P_j(d₁, w) / (s w)^{j+1}`
 is the `(j+1)`-th closed form. The recursion `P_{j+1} = ∂_x P_j − (x + (j+1) w) P_j` collects the
@@ -105,10 +105,6 @@ private lemma hasDerivAt_spotPolyForm_succ {K r σ τ : ℝ} (hK : 0 < K) (hσ :
           / (u * σ * Real.sqrt τ) ^ (j + 1))
       (gaussianPDFReal 0 1 (bsd1 s K r σ τ) * bsSpotPoly (j + 1) (bsd1 s K r σ τ)
           (σ * Real.sqrt τ) / (s * σ * Real.sqrt τ) ^ (j + 2)) s := by
-  have hw0 : σ * Real.sqrt τ ≠ 0 :=
-    mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
-  have hsw : s * σ * Real.sqrt τ ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hs.ne' hσ.ne') (Real.sqrt_pos.mpr hτ).ne'
   have hx : HasDerivAt (fun u ↦ bsd1 u K r σ τ) (1 / (s * σ * Real.sqrt τ)) s :=
     hasDerivAt_bsd1_S (r := r) hK hσ hτ hs
   have hphi : HasDerivAt (fun u ↦ gaussianPDFReal 0 1 (bsd1 u K r σ τ))
@@ -196,9 +192,6 @@ theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
         + (r + σ ^ 2) * s
           * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
   refine (hasDerivAt_tau_deriv_bsV_S hK hσ hs hτ).congr_deriv ?_
-  have hsw : σ * Real.sqrt τ ≠ 0 :=
-    mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
-  have hs0 : s ≠ 0 := hs.ne'
   rw [bsd1]
   field_simp
   rw [Real.sq_sqrt hτ.le]
@@ -236,9 +229,6 @@ theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
           * (-(gaussianPDFReal 0 1 (bsd1 s K r σ τ) * (bsd1 s K r σ τ + σ * Real.sqrt τ))
             / (s * σ * Real.sqrt τ) ^ 2)
         + (r + σ ^ 2) * (gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))) τ := by
-  have hw0 : σ * Real.sqrt τ ≠ 0 :=
-    mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
-  have hs0 : s ≠ 0 := hs.ne'
   have hgam : HasDerivAt (fun t ↦ gaussianPDFReal 0 1 (bsd1 s K r σ t)
         / (s * σ * Real.sqrt t))
       (σ ^ 2 / 2 * s ^ 2
@@ -260,28 +250,21 @@ theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s �
       · field_simp
       · ring
     have hquot := hphi.div hden (by positivity)
-    have hrel1 : bsd1 s K r σ τ * (σ * Real.sqrt τ)
-        = Real.log (s / K) + (r + σ ^ 2 / 2) * τ := by
-      rw [bsd1]
-      field_simp
-    have hrel2 : (σ * Real.sqrt τ) ^ 2 = σ ^ 2 * τ := by
-      rw [mul_pow, Real.sq_sqrt hτ.le]
     convert hquot using 1
-    · rw [bsd1]
-      field_simp
-      rw [show Real.sqrt τ ^ 4 = (Real.sqrt τ ^ 2) ^ 2 from by ring, Real.sq_sqrt hτ.le]
-      ring
+    rw [bsd1]
+    field_simp
+    rw [show Real.sqrt τ ^ 4 = (Real.sqrt τ ^ 2) ^ 2 from by ring, Real.sq_sqrt hτ.le]
+    ring
   have hF : ∀ᶠ t in 𝓝 τ, HasDerivAt (fun u ↦ iteratedDeriv 1 (fun v ↦ bsV K r σ v t) u)
       (gaussianPDFReal 0 1 (bsd1 s K r σ t) / (s * σ * Real.sqrt t)) s := by
     filter_upwards [(eventually_gt_nhds hτ)] with t ht
-    have h := hasDerivAt_deriv_of_eventually
-      ((eventually_gt_nhds hs).mono fun _ hz ↦ hasDerivAt_bsV_S (r := r) hK hσ hz ht)
-      (hasDerivAt_Phi_bsd1_S (r := r) hK hσ hs ht)
-    rw [← iteratedDeriv_one] at h
-    exact h
+    rw [show iteratedDeriv 1 (fun v ↦ bsV K r σ v t) = deriv fun v ↦ bsV K r σ v t from
+      iteratedDeriv_one]
+    exact hasDerivAt_deriv_bsV_S hK hσ hs ht
   refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_deriv_param_of_eventually hF hgam) ?_
   filter_upwards [(eventually_gt_nhds hτ)] with t ht
   rw [iteratedDeriv_succ]
+
 /-! ### The ladder for the call's market price -/
 
 /-- **The ladder for the market price**: in the Black–Scholes market of a pre-Brownian motion `W`

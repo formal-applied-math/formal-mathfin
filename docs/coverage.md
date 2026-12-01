@@ -31,7 +31,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
 price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
 `MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Corpus goes from 935 to 936
-entries. Proved: the closed-form ladder for every k-th spot derivative
+entries. Proved: the closed-form ladder for every k >= 2 spot derivative
 (`iteratedDeriv_add_two_bsV_eq_spotPoly`: `phi(d1) P_{k-2}(d1, sigma sqrt tau) /
 (s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the recursion `P_0 = 1`,
 `P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`), the same ladder for the call's market price in
