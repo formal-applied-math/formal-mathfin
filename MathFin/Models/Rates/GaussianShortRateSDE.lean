@@ -14,10 +14,10 @@ public import MathFin.Pricing.BondPrice
 /-!
 # The Gaussian short-rate and bond-price stochastic differential equations
 
-The Gaussian short-rate modules carry the rate and the bond price in their Wiener
-representations; that the rate solves its stochastic differential equation, and that the bond
-price satisfies the bond-price SDE, are stated in their docstrings as the modelling bridge. This
-file proves both, as identities of processes, for an Itô-process form of the rate, and relates
+The Gaussian short-rate modules carry the rate in its Wiener representation, and their
+docstrings state that it solves its stochastic differential equation only as a modelling bridge
+(`VasicekSDEGaussian.lean`, `HullWhiteCalibration.lean`). This file proves the short-rate SDE and
+the bond-price SDE, as identities of processes, for an Itô-process form of the rate, and relates
 that form to the library's Wiener representations at each fixed time.
 
 The rate path `gaussRatePath θ κ σ r₀ t` is `α(t) + σ·e^{−κt}·X_t` with `α` the
@@ -64,6 +64,8 @@ form at the library's short rate.
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − ·)·σ·P dB)_t`, for `P(t)` the Vasicek
   affine form at remaining maturity `T − t` along `gaussRatePath` at constant forcing
   `θ ≡ κ·θ`.
+* `MathFin.Rates.expKernel_memLp`: the driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`, bounded
+  by `e^{|κ|t}`.
 * `MathFin.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
   `−vasicekBondB κ (T − ·)·σ·P` is predictable.
 * `MathFin.Rates.wienerIntegralLp_kernel_eq`: for `0 ≤ κ`, the Vasicek kernel's Wiener integral
@@ -302,7 +304,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
     intro τ r
     rw [vasicekBondPrice, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
     rfl
-  -- the rate partial derivative and the exponential-driver scaffolding
   have hrr : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
         + σ * Real.exp (-(κ * u)) * x)
@@ -325,7 +326,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
   have hτs : ∀ s : ℝ, HasDerivAt (fun u : ℝ ↦ (T : ℝ) - u) (-1) s := by
     intro s
     exact (hasDerivAt_id s).const_sub (T : ℝ)
-  -- the log-price composite φ(s, x) = log A(T−s) − B(T−s)·r(s, x) and its s-derivative
   have hφ : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ Real.log (vasicekBondA θ σ κ ((T : ℝ) - u))
         - vasicekBondB κ ((T : ℝ) - u)
@@ -354,7 +354,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
         (-(1 - κ * vasicekBondB κ ((T : ℝ) - s))) s := by
       exact (HasDerivAt.comp s hB (hτs s)).congr_deriv (by ring)
     exact (hlogcomp.sub (hBcomp.mul (hrr s x))).congr_deriv (by ring)
-  -- x-derivatives of the price composite
   have hf_x : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * u))
@@ -377,7 +376,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       (Filter.Eventually.of_forall fun u ↦ (hexpform _ _)) |>.congr_deriv (by
         rw [hexpform]
         ring)
-  -- the price composite, its partials, and their regularity
   have hf_t : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - u)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u + σ * Real.exp (-(κ * u)) * x))
@@ -441,7 +439,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
         * vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) :=
     hBse2.mul hcontprice
-  -- the Itô formula along the driver
   have hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
       ((fun s _ ↦ Real.exp (κ * (s : ℝ))) t) := fun _ ↦ stronglyMeasurable_const
   have hscont : ∀ ω : Ω, Continuous (fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ))) :=
@@ -471,7 +468,6 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       * vasicekBondPrice θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
     hf_x_cont
-  -- the driver-path continuities of the deterministic composites
   have hXcontP : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
       (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) (Icc 0 T) := by
     filter_upwards [hXc] with ω h
