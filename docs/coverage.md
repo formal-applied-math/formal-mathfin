@@ -3770,17 +3770,18 @@ Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
 rate, `Rates.gaussRatePath` (the deterministic part `HullWhite.deterministic` plus `σ·e^{−κt}`
 times the driver integral `∫₀ᵗ e^{κu} dB_u` of `Rates.gaussDriver`), solves its SDE as an
 identity of processes (`Rates.gaussRatePath_solves_sde`: drift `θ(t) − κ·r`, diffusion `σ`, by
-`ito_formula_adapted_unbounded_process`). At constant forcing `θ ≡ κθ` the Vasicek affine form
-at remaining maturity `T − t` satisfies the bond-price SDE (`Rates.vasicekBondPrice_sde`):
+`ito_formula_adapted_unbounded_process`). At constant forcing `θ ≡ κθ` and `κ ≠ 0` the Vasicek
+affine form at remaining maturity `T − t` satisfies the bond-price SDE (`Rates.vasicekBondPrice_sde`):
 `dP/P = r·dt − vasicekBondB κ (T−t)·σ·dB`. The drift is the Vasicek pricing PDE read in calendar
-time, and the diffusion coefficient is `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. The Vasicek
-market's price of the unit payment is the affine form (`Rates.price_pay_vasicekMarket`,
-existing). At each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek discount
-factor is almost surely the affine form at the library's short rate
-(`Rates.contracts_bondPrice_eq`). On the Wiener side, the library's Vasicek and Hull–White short
-rates are almost surely their deterministic part plus `σ·e^{−κt}` times the driver kernel's
-Wiener integral (`Rates.wienerIntegralLp_kernel_eq`, `Rates.vasicekShortRate_ae_eq_driver`,
-`Rates.integratedRate_ae_eq_driver`). Corpus: 935 → 936 entries; 76 in `interest_rates.json`.
+time, and the diffusion coefficient is `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. For `0 < κ`
+the Vasicek market's price of the unit payment is the affine form
+(`Rates.price_pay_vasicekMarket`, existing). For `0 < κ` and each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek
+discount factor is almost surely the affine form at the library's short rate
+(`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
+Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
+driver kernel's Wiener integral (`Rates.wienerIntegralLp_kernel_eq`,
+`Rates.vasicekShortRate_ae_eq_driver`, `Rates.integratedRate_ae_eq_driver`). Corpus: 935 → 936
+entries; 76 in `interest_rates.json`.
 
 Not proved: the pathwise identification of the Wiener integral `wienerIntegralLp` with the
 localised Itô integral `localItoIntegral`. The SDEs are stated along the Itô-process form of the

@@ -24,7 +24,7 @@ The rate path `gaussRatePath θ κ σ r₀ t` is `α(t) + σ·e^{−κt}·X_t` w
 deterministic part `HullWhite.deterministic θ κ r₀` (so `α' = θ − κα` for continuous `θ`) and
 `X = gaussDriver` the Itô process `∫₀ᵗ e^{κu} dB_u`. Itô's formula as an identity of processes
 (`ito_formula_adapted_unbounded_process`) applied to `f(t, x) = α(t) + σ·e^{−κt}·x` along `X`
-gives the short-rate SDE `gaussRatePath_solves_sde`:
+gives the short-rate SDE `gaussRatePath_solves_sde`, for a continuous forcing `θ` and any `κ`, `σ`:
 
   `dr = (θ(t) − κ·r) dt + σ dB`,
 
@@ -36,18 +36,18 @@ with constant forcing `θ ≡ κ·θ_v` the Vasicek form `dr = κ(θ_v − r) dt
 
 the drift being the Vasicek pricing PDE (`vasicekBondPrice_solves_pde`) restated in calendar time
 through the chain rule on `τ = T − t`. The bond SDE holds at the constant forcing
-`θ ≡ κ·θ_v`, the Vasicek case.
+`θ ≡ κ·θ_v`, the Vasicek case, and for `κ ≠ 0`.
 
 On the Wiener side, the pointwise kernel identity `e^{−κ(t−u)} = e^{−κt}·e^{κu}` makes the
-Vasicek kernel's Wiener integral `e^{−κt}` times the driver kernel's (`wienerIntegralLp_kernel_eq`).
-So at each time the library's Vasicek and Hull–White short rates are almost surely their
-deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral
+Vasicek kernel's Wiener integral `e^{−κt}` times the driver kernel's (`wienerIntegralLp_kernel_eq`,
+for `0 ≤ κ`). For `0 < κ`, at each time the library's Vasicek and Hull–White short rates are
+almost surely their deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral
 (`vasicekShortRate_ae_eq_driver`, `integratedRate_ae_eq_driver`): the decomposition of
 `gaussRatePath` with a Wiener integral in place of the Itô integral `X_t`. The pathwise
 identification of that Wiener integral with `X_t` is not proved. The conditional-expectation
-bond-price lemma gives the contract-value bridge `contracts_bondPrice_eq`: the zero-coupon bond
-price `Contracts.bondPrice` of the Vasicek discount factor is, at each time `t ≤ T`, the affine
-form at the library's short rate.
+bond-price lemma gives the contract-value bridge `contracts_bondPrice_eq`: for `0 < κ` and each
+time `t ≤ T`, the zero-coupon bond price `Contracts.bondPrice` of the Vasicek discount factor is
+the affine form at the library's short rate.
 
 ## Main definitions
 
@@ -58,12 +58,13 @@ form at the library's short rate.
 
 ## Main results
 
-* `MathFin.Rates.gaussRatePath_solves_sde`: almost surely, for all `t ∈ [0, T]` at once,
+* `MathFin.Rates.gaussRatePath_solves_sde`: for a continuous forcing `θ` and any `κ`, `σ`,
+  almost surely, for all `t ∈ [0, T]` at once,
   `r_t = r₀ + ∫₀ᵗ (θ s − κ·r_s) ds + (∫ σ dB)_t`.
 * `MathFin.Rates.vasicekBondPrice_sde`: almost surely, for all `t ∈ [0, T]` at once,
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − ·)·σ·P dB)_t`, for `P(t)` the Vasicek
   affine form at remaining maturity `T − t` along `gaussRatePath` at constant forcing
-  `θ ≡ κ·θ`.
+  `θ ≡ κ·θ`, for `κ ≠ 0`.
 * `MathFin.Rates.expKernel_memLp`: the driver kernel `u ↦ e^{κ·u}` is in `L²((0, t])`, bounded
   by `e^{|κ|t}`.
 * `MathFin.Rates.isStronglyPredictable_bondIntegrand`: the bond-price SDE's diffusion integrand
@@ -73,8 +74,8 @@ form at the library's short rate.
 * `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.integratedRate_ae_eq_driver`:
   for `0 < κ`, at each time `t` the library's Vasicek (respectively Hull–White) short rate is
   almost surely its deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral.
-* `MathFin.Rates.contracts_bondPrice_eq`: at each `t ≤ T`, `Contracts.bondPrice` of the Vasicek
-  discount factor equals the affine form `vasicekBondPrice θ σ κ (T − t)` at the
+* `MathFin.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
+  the Vasicek discount factor equals the affine form `vasicekBondPrice θ σ κ (T − t)` at the
   Wiener-representation short rate.
 
 ## References
@@ -119,8 +120,8 @@ noncomputable def gaussDriver (μ : Measure Ω) [IsProbabilityMeasure μ]
 /-- **The Gaussian short-rate path in Itô-process form**:
 `r_t = α(t) + σ·e^{−κt}·X_t`, with `α = HullWhite.deterministic θ κ r₀` the deterministic part
 (`α(0) = r₀`, `α' = θ − κα` for continuous `θ`) and `X = gaussDriver` the exponential driver.
-On the Wiener side, the diffusion term of the library's Vasicek short rate is `σ·e^{−κt}` times
-the Wiener integral of the same kernel `e^{κu}` (`wienerIntegralLp_kernel_eq`,
+For `0 < κ`, the diffusion term of the library's Vasicek short rate is `σ·e^{−κt}` times the
+Wiener integral of the same kernel `e^{κu}` (`wienerIntegralLp_kernel_eq`,
 `vasicekShortRate_ae_eq_driver`); the pathwise identification of that Wiener integral with `X_t`
 is not proved. -/
 noncomputable def gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -612,10 +613,11 @@ theorem wienerIntegralLp_kernel_eq (hB : IsPreBrownianReal B μ) {κ : ℝ} (hκ
     with ω h1
   rw [hLp, h1]
 
-/-- **The Vasicek short rate in driver form**: at each time `t`, the library's short rate (its
-`𝓕_t`-measurable representative) is almost surely `vasicekSDEMean r₀ θ κ t` plus `σ·e^{−κt}`
-times the Wiener integral of the driver kernel `e^{κu}`. This is the decomposition of
-`gaussRatePath (fun _ ↦ κ·θ) κ σ r₀` with a Wiener integral in place of the Itô integral. -/
+/-- **The Vasicek short rate in driver form**: for `0 < κ`, at each time `t`, the library's
+short rate (its `𝓕_t`-measurable representative) is almost surely `vasicekSDEMean r₀ θ κ t`
+plus `σ·e^{−κt}` times the Wiener integral of the driver kernel `e^{κu}`. This is the
+decomposition of `gaussRatePath (fun _ ↦ κ·θ) κ σ r₀` with a Wiener integral in place of the
+Itô integral. -/
 theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
     ∀ᵐ ω ∂μ, vasicekShortRate hB hBm r₀ θ σ hκ t ω
@@ -627,10 +629,10 @@ theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s
   ring
 
 omit [IsProbabilityMeasure μ] in
-/-- **The Hull–White short rate in driver form**: at each time `t`, `HullWhite.integratedRate` is
-almost surely its deterministic part plus `σ·e^{−κt}` times the Wiener integral of the driver
-kernel `e^{κu}`. This is the decomposition of `gaussRatePath θ κ σ r₀` with a Wiener integral in
-place of the Itô integral. -/
+/-- **The Hull–White short rate in driver form**: for `0 < κ`, at each time `t`,
+`HullWhite.integratedRate` is almost surely its deterministic part plus `σ·e^{−κt}` times the
+Wiener integral of the driver kernel `e^{κu}`. This is the decomposition of
+`gaussRatePath θ κ σ r₀` with a Wiener integral in place of the Itô integral. -/
 theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
     ∀ᵐ ω ∂μ, HullWhite.integratedRate hB θ κ σ r₀ hκ t ω
@@ -643,10 +645,11 @@ theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → 
   rw [h2]
   ring
 
-/-- **The contract-value bridge**: at each time `t ≤ T`, the zero-coupon bond price
-`Contracts.bondPrice` of the Vasicek discount factor `exp(−∫₀ᵗ r)` is almost surely the Vasicek
-affine form at the remaining maturity `T − t`, at the library's short rate. The affine form is
-the object whose SDE `vasicekBondPrice_sde` is proved along `gaussRatePath` at constant forcing. -/
+/-- **The contract-value bridge**: for `0 < κ` and each time `t ≤ T`, the zero-coupon bond
+price `Contracts.bondPrice` of the Vasicek discount factor `exp(−∫₀ᵗ r)` is almost surely the
+Vasicek affine form at the remaining maturity `T − t`, at the library's short rate. The affine
+form is the object whose SDE `vasicekBondPrice_sde` is proved along `gaussRatePath` at constant
+forcing. -/
 theorem contracts_bondPrice_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)
