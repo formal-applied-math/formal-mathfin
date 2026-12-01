@@ -159,8 +159,9 @@ is the base-measure covariance of the reciprocal numéraire with the payoff — 
 at the chapter's reading, where the base measure is the physical one — and the denominator the
 kernel's mean; it is spelled as the difference of integrals because the covariance reading
 needs integrability (not hypothesized), the identity itself needing none, exactly as
-`forwardIndex_eq` needs none. The chapter's eq. (17.8) identity — the index cancelling between
-the two measures — is landed as `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
+`forwardIndex_eq` needs none. The chapter's eq. (17.8) identity — the index cancelling under
+the tower inside the one T-forward measure — is landed as
+`MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
 from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
 namespace MathFin.Inflation.KernelGap
 
@@ -178,9 +179,10 @@ when both integrals are the honest ones (integrability, not hypothesized); in ge
 that difference of integrals, and the identity needs no integrability. Reading the base
 measure as the physical one and the numéraire as the discount factor, this is the chapter's
 display: the gap between the T-forward and the physical mean of the same payoff is the
-covariance of the payoff with the normalised kernel, over the kernel's mean. Instantiating
-`X := I_T` puts `forwardIndex_eq`'s forward index on the left, so the breakeven
-`Pʳ(0,T)/Pⁿ(0,T)` is `𝔼^T[I_T]`, not `𝔼^P[I_T]`. The proof is `MathFin.forwardMeasure_price`
+covariance of the payoff with the numéraire reciprocal, over the reciprocal's mean. Instantiating
+`X := I_T/I₀` puts the zero-coupon swap's floating leg on the left, so the breakeven
+factor `Pʳ(0,T)/Pⁿ(0,T)` is its T-forward mean (`forwardIndex_eq`:
+`𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`), not its physical mean. The proof is `MathFin.forwardMeasure_price`
 and field algebra. -/
 theorem forwardMeasure_mean_eq_add_cov {B X : Ω → ℝ}
     (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :
