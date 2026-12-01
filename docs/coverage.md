@@ -48,7 +48,7 @@ fall of expected shortfall at the two-half-bond split at the 95% level:
 `MathFin.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
 (`MathFin.finiteES_two_halves_lt_one_bond`), the window where value-at-risk's subadditivity
 already fails (`MathFin.DiscreteVaR.finiteVaR_subadditivity_fails`); the general-alpha window
-and the monotone fall in the number of names are not derived. Corpus 1093 to 1097 entries.
+and the monotone fall in the number of names are not derived. Corpus 935 to 939 entries (895 full, from 891).
 All four axiom-clean.
 
 ### The minimum-variance futures hedge ratio (2026-12-02)
