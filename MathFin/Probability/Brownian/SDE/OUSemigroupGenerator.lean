@@ -28,14 +28,17 @@ statements below assume `0 < κ`, `0 < t` and, through the variance, `σ ≠ 0`.
 
 ## Main results
 
-* `hasDerivAt_ouSemigroup_id`, `hasDerivAt_ouSemigroup_sq`: the first two moments and their
-  differential equations.
+* `hasDerivAt_ouSemigroup_id`, `hasDerivAt_ouSemigroup_sq`: differential equations for the
+  first two moments; their closed forms are `ouSemigroup_id_eq` and `ouSemigroup_sq_eq` in
+  `OUSemigroup.lean`.
 * `hasDerivAt_ouSemigroup_x`, `hasDerivAt_ouSemigroup_xx`, `hasDerivAt_ouSemigroup_t`: the
   space and time derivatives of `P_t f`, for bounded continuous `f` and `t > 0`.
 * `ouSemigroup_backward_eq`: the backward equation `∂_t(P_t f)(x) = -κx·∂_x(P_t f)(x) +
   (σ²/2)·∂²_x(P_t f)(x)` (proposition 3.6).
 * `ouSemigroup_tendsto_zero`: `P_t f(x) → f(x)` as `t → 0⁺` when `f` is bounded with a
   bounded derivative.
+* `eval_ouGen_eq_ouGenerator`: the polynomial operator `ouGen κ σ` of `OUSpectral.lean` is
+  the generator `ouGenerator` on a polynomial's derivatives.
 * `ouSemigroup_deriv_eq_generator`, `ouSemigroup_commute`: for `f ∈ C²_b` the time derivative is
   `P_t (Lf)(x)`, so the generator commutes with its semigroup.
 
@@ -154,7 +157,7 @@ private lemma measurable_dK {f : ℝ → ℝ} (hfc : Continuous f) {v x : ℝ} :
   (hfc.mul (((continuous_id.sub continuous_const).div_const v).mul
     continuous_heatKernel_shift)).aestronglyMeasurable
 
-/-- The first-derivative integrand `h z·((z − x)/v)·K(v, z − x)` is integrable for a bounded
+/-- The first-derivative integrand `f z·((z − x)/v)·K(v, z − x)` is integrable for a bounded
 payoff (`v > 0`). -/
 private lemma integrable_dK_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
     {v x : ℝ} (hv : 0 < v) :
@@ -240,7 +243,7 @@ private theorem hasDerivAt_feynmanU_x_bdd {t : ℝ} (ht : 0 < t) {h : ℝ → �
           * (C * ((z - x) ^ 2 * heatKernel (2 * t) (z - x)
               + 2 * heatKernel (2 * t) (z - x))) := by ring
 
-/-- The time-derivative integrand `h z·K(v, z − w)·((z − w)² − v)/(2v²)` is integrable for a
+/-- The time-derivative integrand `f z·K(v, z − w)·((z − w)² − v)/(2v²)` is integrable for a
 bounded payoff (`v > 0`). -/
 private lemma integrable_tK_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
     {v w : ℝ} (hv : 0 < v) :
@@ -620,8 +623,6 @@ theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ
         abs_of_nonneg (Real.exp_nonneg _), abs_of_nonneg hvs.le, abs_of_nonneg hKs]
       ring
     rw [hn1, hn2]
-    have hK3 : 0 ≤ heatKernel (3 * v₀) (z - w₀) := heatKernel_nonneg (by linarith) _
-    have hCKnn : 0 ≤ Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀))) := by positivity
     have hQ1 : (0 : ℝ) ≤ 2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2 := by
       positivity
     have hQ2 : (0 : ℝ) ≤ 2 * ((z - w₀) ^ 2 + 1 + d) / v₀ := by positivity
@@ -822,8 +823,8 @@ derivative `f'` and second derivative `f''` of `f`. For a polynomial `p` this is
 noncomputable def ouGenerator (κ σ : ℝ) (f' f'' : ℝ → ℝ) : ℝ → ℝ :=
   fun y ↦ -(κ * y) * f' y + σ ^ 2 / 2 * f'' y
 
-/-- `ouGen` is the generator applied to a polynomial: `(ouGen κ σ p).eval y` is the
-generator at `p`, `p'` and `p''`. -/
+/-- `ouGen` is the generator applied to a polynomial: `(ouGen κ σ p).eval y` is the value of
+the generator at the polynomial, computed from its first and second derivatives. -/
 theorem eval_ouGen_eq_ouGenerator (κ σ : ℝ) (p : Polynomial ℝ) (y : ℝ) :
     (ouGen κ σ p).eval y = ouGenerator κ σ (fun x ↦ p.derivative.eval x)
       (fun x ↦ p.derivative.derivative.eval x) y := by

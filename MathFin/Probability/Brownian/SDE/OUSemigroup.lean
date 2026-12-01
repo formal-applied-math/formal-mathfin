@@ -324,9 +324,7 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
   have hcoef : (Real.sqrt (2 * Real.pi * a))⁻¹ * (Real.sqrt (2 * Real.pi * b))⁻¹
       = (Real.sqrt (2 * Real.pi * (β * β * b + a)))⁻¹ * (Real.sqrt (2 * Real.pi * sz))⁻¹ := by
     have h1 : 0 ≤ 2 * Real.pi * a := by positivity
-    have h2 : 0 ≤ 2 * Real.pi * b := by positivity
     have h3 : 0 ≤ 2 * Real.pi * (β * β * b + a) := by positivity
-    have h4 : 0 ≤ 2 * Real.pi * sz := by positivity
     rw [← mul_inv (Real.sqrt (2 * Real.pi * a)) (Real.sqrt (2 * Real.pi * b)),
       ← mul_inv (Real.sqrt (2 * Real.pi * (β * β * b + a))) (Real.sqrt (2 * Real.pi * sz)),
       ← Real.sqrt_mul h1 (2 * Real.pi * b), ← Real.sqrt_mul h3 (2 * Real.pi * sz)]
