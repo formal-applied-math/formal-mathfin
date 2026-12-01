@@ -48,6 +48,24 @@ derived here. Rogers and Shi's paper itself was not read.
   conditional mean `g(Z)` as a hypothesis (`hcond`; it is not derived from the Brownian model
   here).
 * `condBoundCall_sub_mean_le_integral_max_neg`: the put form, via parity.
+* `setIntegral_expSum_eq_of_gaussianPairs`, `condBoundCall_le_integral_max_of_gaussianPairs`:
+  **the conditional mean, derived.** If `Z ~ N(0,1)` is jointly Gaussian with each `Vₖ`, then
+  `expSum a d c (Z)` (`cₖ = cov[Vₖ, Z]`, `dₖ = κₖ + E Vₖ + (Var Vₖ − cₖ²)/2`) has the same
+  integral as `∑ₖ aₖ exp(κₖ + Vₖ)` over every `σ(Z)`-set. The proof regresses `Vₖ` on `Z`: the
+  residual is Gaussian and independent of `Z` (`HasGaussianLaw.indepFun_of_covariance_eq_zero`),
+  and its exponential moment is the Gaussian moment generating function.
+* `brownian_regression`, `condBoundCall_le_integral_max_of_preBrownian`: for a pre-Brownian `W`
+  the data above are `Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}`, `cₖ = condRate σ t u k`, and the bound holds
+  for any weights `u` with `uᵀCu > 0`, given the single crossing.
+* `avgStrike_var_pos`, `avgStrike_rate_lt`, `avgStrike_rate_le`, `exists_root_avgStrike`: for the
+  weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
+  are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
+  intermediate value theorem.
+* `condBoundCall_le_avgStrike_call`: **unconditional.** For the Black–Scholes model with `N`
+  fixings (one before `T`), `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`, with
+  the conditional mean, the single crossing and the root all derived.
+  `condBoundCall_one_fixing_le` specialises it to `N = 1`, where the bound is
+  `S · bsV 1 r σ 1 (T − t)`.
 * `condBoundCall_one_fixing`: with one fixing `t < T` the bound is `S₀ · bsV 1 r σ 1 (T − t)`,
   the forward-start call struck at the fixing; `condBoundCall_one_fixing_eq_marketPrice` states
   it as `S` times the Black–Scholes market's price of `forwardStartCall 1 t₁ T`.
@@ -60,8 +78,12 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 
 The closeness of the bound to the price is *not* a theorem here; the bound is below the price by
 Jensen, and how far below is a numerical question this file does not address.
-The identification of `E[S_T − A | Z]` with `g(Z)` from the Brownian model, and the monotone sign
-pattern of `g` for general fixing dates, are hypotheses of the general statements.
+`condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
+`condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
+The price of the call as a market price functional is grounded only for `N = 1`
+(`condBoundCall_one_fixing_eq_marketPrice`); for `N > 1` the bound is stated against the
+expectation of the payoff under the pricing-measure Brownian motion, with the discount a stated
+constant.
 
 ## References
 

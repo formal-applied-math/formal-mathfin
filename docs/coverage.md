@@ -882,8 +882,9 @@ split by area. What each bridge proves, by area:
   property, and the one-fixing case as the forward-start call at the Black–Scholes price
   (`mf-asian-avgstrike-expsum-gaussian-positive-part`,
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`,
-  all `reduced_core`: the conditional-mean identification under Brownian motion and the
-  closeness of the bound to the price are not proved).
+  `mf-asian-avgstrike-bs-conditioning-bound`, all `reduced_core`: the last derives the
+  conditional mean, the single crossing and the root for `N` fixings under Brownian motion, so
+  the bound is unconditional there; the closeness of the bound to the price is not proved).
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; the early-exercise premium's
   positivity is not proved); its value is unchanged by null-set horizon changes
