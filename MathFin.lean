@@ -632,6 +632,8 @@ public import MathFin.Models.Binomial.Bermudan
 public import MathFin.Models.Binomial.MartingaleRepresentation
 public import MathFin.Models.Binomial.EuropeanReplication
 public import MathFin.Models.Binomial.FlipPaths
+-- The two-asset binomial tree with correlated moves
+public import MathFin.Models.Binomial.CorrelatedTree
 -- Phase 13 additions:
 public import MathFin.Models.Binomial.Girsanov
 public import MathFin.Models.Binomial.SecondFTAP

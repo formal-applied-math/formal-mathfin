@@ -3,6 +3,13 @@
     "description": "benchmark verification ledger; see tools/verify/ledger.py"
   },
   "entries": {
+    "mf-correlated-asset-trees": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-11-30",
+      "elapsed_s": 4.1,
+      "input_hash": "e6891b747b19f1f1f47f236243eebc9828956fe6b57bdc3e328d7b91f6532ac1",
+      "verified_at_commit": "3ad09f1"
+    },
     "mf-gamma-swap-replication": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-11-29",
