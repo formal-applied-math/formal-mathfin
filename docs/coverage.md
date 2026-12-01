@@ -335,7 +335,7 @@ takes to 782/747.
   admissible transition matrices is disclosed out of scope; nothing is claimed about
   lattice prices. Axioms-clean, `full`.
 
-### Change-of-numeraire drift rule, one Wiener direction (2026-11-29)
+### Change-of-numeraire drift rule, one Wiener direction (2026-11-29, extended 2026-12-01)
 
 One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
 
