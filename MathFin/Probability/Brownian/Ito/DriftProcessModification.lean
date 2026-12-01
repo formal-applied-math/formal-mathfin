@@ -471,8 +471,8 @@ theorem driftContinuousMod_eq_setIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measura
       have hlint : (∫⁻ ω, ‖D n ω‖ₑ ∂μ) = ∫⁻ ω, ENNReal.ofReal (D n ω) ∂μ := by
         refine lintegral_congr_ae ?_
         filter_upwards [hDnn n] with ω hω
-        rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hω]
-      rw [hsub, eLpNorm_one_eq_lintegral_enorm (hDint n).aestronglyMeasurable, hlint,
+        rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hω]
+      rw [hsub, eLpNorm_one_eq_lintegral_eNorm (hDint n).aestronglyMeasurable, hlint,
         ← ofReal_integral_eq_lintegral_ofReal (hDint n) (hDnn n)]
     rw [tendsto_congr hrw, ← ENNReal.ofReal_zero]
     exact (ENNReal.continuous_ofReal.tendsto 0).comp hD0
