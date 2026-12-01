@@ -803,5 +803,317 @@ theorem hasDerivAt_ouSemigroup_xx {f : ℝ → ℝ} (hfc : Continuous f) {C : �
   have h := (hasDerivAt_feynmanU_xx_bdd hv hfc hf (Real.exp (-(κ * t)) * x)).comp x hscale
   exact ((h.const_mul (Real.exp (-(κ * t)))).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun x' ↦ rfl)).congr_deriv (by ring)
+/-! ### The time derivative and the backward equation (proposition 3.6, eq. (3.6)) -/
+
+/-- The OU variance is increasing in `t` (for `0 < κ`). -/
+private lemma ouVar_mono_le {σ κ s t : ℝ} (hκ : 0 < κ) (hst : s ≤ t) :
+    ouVar σ κ s ≤ ouVar σ κ t := by
+  have hκ2 : 2 * κ * s ≤ 2 * κ * t := mul_le_mul_of_nonneg_left hst (by positivity)
+  have hexp : Real.exp (-(2 * κ * t)) ≤ Real.exp (-(2 * κ * s)) :=
+    Real.exp_le_exp.mpr (by linarith)
+  have hs : (1 - Real.exp (-(2 * κ * s))) / (2 * κ) ≤ (1 - Real.exp (-(2 * κ * t))) / (2 * κ) :=
+    (div_le_div_iff₀ (by linarith) (by linarith)).2
+      (mul_le_mul_of_nonneg_right
+        (show (1:ℝ) - Real.exp (-(2 * κ * s)) ≤ 1 - Real.exp (-(2 * κ * t)) from by linarith)
+        (by positivity))
+  unfold ouVar ouHeatTime
+  exact mul_le_mul_of_nonneg_left hs (by positivity)
+
+/-- The OU variance is strictly increasing in `t` (for `σ ≠ 0`, `0 < κ`). -/
+private lemma ouVar_mono_lt {σ κ s t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (hst : s < t) :
+    ouVar σ κ s < ouVar σ κ t := by
+  have hκ2 : 2 * κ * s < 2 * κ * t := mul_lt_mul_of_pos_left hst (by positivity)
+  have hexp : Real.exp (-(2 * κ * t)) < Real.exp (-(2 * κ * s)) :=
+    Real.exp_lt_exp.mpr (by linarith)
+  have hs : (1 - Real.exp (-(2 * κ * s))) / (2 * κ) < (1 - Real.exp (-(2 * κ * t))) / (2 * κ) :=
+    (div_lt_div_iff₀ (by linarith) (by linarith)).2
+      (mul_lt_mul_of_pos_right
+        (show (1:ℝ) - Real.exp (-(2 * κ * s)) < 1 - Real.exp (-(2 * κ * t)) from by linarith)
+        (by positivity))
+  unfold ouVar ouHeatTime
+  exact mul_lt_mul_of_pos_left hs (sq_pos_of_ne_zero hσ)
+
+
+set_option maxHeartbeats 1600000 in
+/-- **The time-derivative of the OU semigroup.** For `f` continuous with `|f| ≤ C`, `σ ≠ 0`,
+`0 < κ` and `t > 0`, the map `s ↦ P_s f(x)` is differentiable at `t`, with
+`d(P_t f)(x)/dt = σ²e^{-2κt}·I_t + (-κ·e^{-κt}·x)·I_x` for
+`I_t = ∫ z, f z·K(v, z-m)·((z-m)²-v)/(2v²)` and `I_x = ∫ z, f z·((z-m)/v)·K(v, z-m)`,
+where `v = ouVar σ κ t` and `m = e^{-κt}·x`: the curve `s ↦ (ouVar σ κ s, e^{-κs}·x)` is
+differentiated under the integral, dominated uniformly on a time-neighbourhood of `t`. -/
+theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    HasDerivAt (fun s ↦ ouSemigroup f σ κ s x)
+      (σ ^ 2 * Real.exp (-(2 * κ * t)) * ∫ z, f z * (heatKernel (ouVar σ κ t)
+            (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+            - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2)) ∂volume
+        + (-(κ * Real.exp (-(κ * t)) * x)) * ∫ z, f z * ((z - Real.exp (-(κ * t)) * x)
+            / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)) ∂volume) t := by
+  have hC : (0 : ℝ) ≤ C := (abs_nonneg (f 0)).trans (hf 0)
+  have hκ0 : κ ≠ 0 := hκ.ne'
+  have hvt : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
+  have hv2 : 0 < ouVar σ κ (t / 2) := ouVar_pos hσ hκ (by linarith)
+  obtain ⟨v₀, hv₀def⟩ : ∃ v₀, v₀ = 2 * ouVar σ κ (t / 2) := ⟨_, rfl⟩
+  have hv0 : 0 < v₀ := by rw [hv₀def]; positivity
+  have h3v0 : 0 < 3 * v₀ := by positivity
+  obtain ⟨w₀, hw₀def⟩ : ∃ w₀, w₀ = Real.exp (-(κ * t)) * x := ⟨_, rfl⟩
+  obtain ⟨d, hddef⟩ : ∃ d, d = |x| * Real.exp (-(κ * t / 2)) + 1 := ⟨_, rfl⟩
+  have hd0 : 0 < d := by rw [hddef]; positivity
+  obtain ⟨VDB, hVDBdef⟩ : ∃ VDB, VDB = σ ^ 2 * Real.exp (-(κ * t)) := ⟨_, rfl⟩
+  have hVDB0 : 0 < VDB := by
+    rw [hVDBdef]; exact mul_pos (sq_pos_of_ne_zero hσ) (Real.exp_pos _)
+  obtain ⟨WDB, hWDBdef⟩ : ∃ WDB, WDB = κ * |x| * Real.exp (-(κ * t / 2)) := ⟨_, rfl⟩
+  have hWDB0 : 0 ≤ WDB := by rw [hWDBdef]; positivity
+  obtain ⟨A1, hA1def⟩ : ∃ A1, A1 = 4 * VDB / v₀ ^ 2 + 2 * WDB / v₀ := ⟨_, rfl⟩
+  obtain ⟨E, hEdef⟩ : ∃ E, E = VDB * (4 * d ^ 2 + 3 * v₀) / v₀ ^ 2
+      + 2 * WDB * (1 + d) / v₀ := ⟨_, rfl⟩
+  -- on the time-ball, the moving centre stays within `d` of its base point `w₀`
+  have hcenter : ∀ s ∈ Metric.ball t (t / 2), |Real.exp (-(κ * s)) * x - w₀| < d := by
+    intro s hs
+    rw [hw₀def, hddef]
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
+    have hκs : κ * t / 2 < κ * s := by
+      rw [mul_div_assoc]
+      exact mul_lt_mul_of_pos_left (show (t : ℝ) / 2 < s from by linarith) hκ
+    have hκt2 : κ * t / 2 < κ * t := div_lt_self (mul_pos hκ ht) (by norm_num)
+    have hA : Real.exp (-(κ * s)) < Real.exp (-(κ * t / 2)) := Real.exp_lt_exp.mpr (by linarith)
+    have hB : Real.exp (-(κ * t)) < Real.exp (-(κ * t / 2)) := Real.exp_lt_exp.mpr (by linarith)
+    have hA0 : 0 ≤ Real.exp (-(κ * s)) := Real.exp_nonneg _
+    have hB0 : 0 ≤ Real.exp (-(κ * t)) := Real.exp_nonneg _
+    rw [show Real.exp (-(κ * s)) * x - Real.exp (-(κ * t)) * x
+        = (Real.exp (-(κ * s)) - Real.exp (-(κ * t))) * x from by ring, abs_mul]
+    have hdiff : |Real.exp (-(κ * s)) - Real.exp (-(κ * t))| < Real.exp (-(κ * t / 2)) := by
+      rw [abs_lt]; constructor <;> linarith
+    calc |Real.exp (-(κ * s)) - Real.exp (-(κ * t))| * |x|
+        ≤ Real.exp (-(κ * t / 2)) * |x| :=
+          mul_le_mul hdiff.le (le_refl |x|) (abs_nonneg _) (Real.exp_nonneg (-(κ * t / 2)))
+      _ < |x| * Real.exp (-(κ * t / 2)) + 1 := by linarith
+  have hKct : Continuous (fun z ↦ heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)) :=
+    continuous_heatKernel_shift
+  have hkey := hasDerivAt_integral_mul_kernelFamily hfc (by positivity)
+    (φ := fun s z ↦ heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x))
+    (φ' := fun s z ↦ σ ^ 2 * Real.exp (-(2 * κ * s)) * (heatKernel (ouVar σ κ s)
+          (z - Real.exp (-(κ * s)) * x) * ((z - Real.exp (-(κ * s)) * x) ^ 2
+          - ouVar σ κ s) / (2 * ouVar σ κ s ^ 2))
+        + (-(κ * Real.exp (-(κ * s)) * x)) * ((z - Real.exp (-(κ * s)) * x)
+          / ouVar σ κ s * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x)))
+    (p₀ := t) (r := t / 2)
+    (fun s ↦ continuous_heatKernel_shift (x := Real.exp (-(κ * s)) * x))
+    (by fun_prop)
+    (integrable_bdd_mul_shift hfc hf hvt)
+    (((((((integrable_sq_shift (x := w₀) h3v0).const_mul A1).add
+        (((integrable_heatKernel h3v0).comp_sub_right w₀).const_mul E)).const_mul C).const_mul
+      (Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))))))
+    ?_ (fun z s hs ↦ by
+      rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
+      exact hasDerivAt_heatKernel_comp (hasDerivAt_ouVar (σ := σ) (κ := κ) hκ0)
+        (hasDerivAt_exp_mul_const κ x s) (ouVar_pos hσ hκ (by linarith : (0 : ℝ) < s)) z)
+  have hval : σ ^ 2 * Real.exp (-(2 * κ * t)) * (∫ z, f z * (heatKernel (ouVar σ κ t)
+        (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+        - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2)) ∂volume)
+      + (-(κ * Real.exp (-(κ * t)) * x)) * (∫ z, f z * ((z - Real.exp (-(κ * t)) * x)
+        / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)) ∂volume)
+      = ∫ z, f z * (σ ^ 2 * Real.exp (-(2 * κ * t)) * (heatKernel (ouVar σ κ t)
+          (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+          - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2))
+        + (-(κ * Real.exp (-(κ * t)) * x)) * ((z - Real.exp (-(κ * t)) * x)
+          / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x))) ∂volume := by
+    have h1 : Integrable (fun z ↦ σ ^ 2 * Real.exp (-(2 * κ * t)) * (f z * (heatKernel (ouVar σ κ t)
+        (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+        - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2)))) volume :=
+      (integrable_tK_shift hfc hf hvt).const_mul _
+    have h2 : Integrable (fun z ↦ (-(κ * Real.exp (-(κ * t)) * x)) * (f z * ((z
+        - Real.exp (-(κ * t)) * x) / ouVar σ κ t
+        * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)))) volume :=
+      (integrable_dK_shift hfc hf hvt).const_mul _
+    calc σ ^ 2 * Real.exp (-(2 * κ * t)) * (∫ z, f z * (heatKernel (ouVar σ κ t)
+          (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+          - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2)) ∂volume)
+        + (-(κ * Real.exp (-(κ * t)) * x)) * (∫ z, f z * ((z - Real.exp (-(κ * t)) * x)
+          / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)) ∂volume)
+        = (∫ z, σ ^ 2 * Real.exp (-(2 * κ * t)) * (f z * (heatKernel (ouVar σ κ t)
+            (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+            - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2))) ∂volume)
+          + (∫ z, (-(κ * Real.exp (-(κ * t)) * x)) * (f z * ((z - Real.exp (-(κ * t)) * x)
+            / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x))) ∂volume) := by
+          rw [integral_const_mul, integral_const_mul]
+      _ = ∫ z, (σ ^ 2 * Real.exp (-(2 * κ * t)) * (f z * (heatKernel (ouVar σ κ t)
+            (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+            - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2)))
+          + (-(κ * Real.exp (-(κ * t)) * x)) * (f z * ((z - Real.exp (-(κ * t)) * x)
+            / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)))) ∂volume :=
+        (integral_add h1 h2).symm
+      _ = ∫ z, f z * (σ ^ 2 * Real.exp (-(2 * κ * t)) * (heatKernel (ouVar σ κ t)
+          (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2
+          - ouVar σ κ t) / (2 * ouVar σ κ t ^ 2))
+          + (-(κ * Real.exp (-(κ * t)) * x)) * ((z - Real.exp (-(κ * t)) * x)
+            / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x))) ∂volume := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+        ring
+  rw [hval]
+  refine hkey.congr_of_eventuallyEq ?_
+  · filter_upwards [Ioi_mem_nhds (show t / 2 < t by linarith)] with s hs
+    have hspos : (0 : ℝ) < s := by linarith [Set.mem_Ioi.mp hs]
+    rw [ouSemigroup, ite_eq_right (ne_of_gt hspos), feynmanU]
+  · -- uniform domination on the time-ball
+    refine Filter.Eventually.of_forall fun z s hs ↦ ?_
+    have hsball := hs
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
+    have hvs : 0 < ouVar σ κ s := ouVar_pos hσ hκ (by linarith [hs.2])
+    have hmono : ouVar σ κ (t / 2) < ouVar σ κ s := ouVar_mono_lt hσ hκ (by linarith)
+    have hvlo : v₀ / 2 < ouVar σ κ s := by
+      rw [hv₀def]
+      linarith
+    have hvhi : ouVar σ κ s < 3 * v₀ / 2 := by
+      have hle : ouVar σ κ s ≤ ouVar σ κ (3 * t / 2) := ouVar_mono_le hκ (by linarith)
+      refine lt_of_le_of_lt hle ?_
+      have hy0 : (0 : ℝ) < Real.exp (-(κ * t)) := Real.exp_pos _
+      have hy1 : Real.exp (-(κ * t)) < 1 := by
+        have := mul_pos hκ ht
+        exact Real.exp_lt_one_iff.mpr (by linarith)
+      have hfac : (1 - Real.exp (-(κ * t))) ^ 2 * (Real.exp (-(κ * t)) + 2) > 0 :=
+        mul_pos (sq_pos_of_ne_zero (by linarith)) (by linarith)
+      have h1 : (1 : ℝ) - Real.exp (-(κ * t)) ^ 3 < 3 * (1 - Real.exp (-(κ * t))) := by
+        nlinarith [hfac]
+      have hcub : Real.exp (-(2 * κ * (3 * t / 2))) = Real.exp (-(κ * t)) ^ 3 := by
+        rw [← Real.exp_nat_mul]; congr 1; ring
+      have hcub2 : Real.exp (-(2 * κ * (t / 2))) = Real.exp (-(κ * t)) := by congr 1; ring
+      have ha : (0 : ℝ) < σ ^ 2 / (2 * κ) := div_pos (sq_pos_of_ne_zero hσ) (by linarith)
+      have hlt : σ ^ 2 / (2 * κ) * (1 - Real.exp (-(κ * t)) ^ 3)
+          < σ ^ 2 / (2 * κ) * (3 * (1 - Real.exp (-(κ * t)))) :=
+        mul_lt_mul_of_pos_left h1 ha
+      have h3 : 3 * (2 * ouVar σ κ (t / 2)) / 2 = 3 * ouVar σ κ (t / 2) := by ring
+      rw [hv₀def, h3]
+      unfold ouVar ouHeatTime
+      rw [hcub, hcub2]
+      convert hlt using 1 <;> ring
+    have hKs : 0 ≤ heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x) :=
+      heatKernel_nonneg hvs _
+    have hVDBub : σ ^ 2 * Real.exp (-(2 * κ * s)) ≤ VDB := by
+      rw [hVDBdef]
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+      have h2 : t ≤ 2 * s := by linarith
+      have hk2 : κ * t ≤ 2 * κ * s := by
+        have := mul_le_mul_of_nonneg_left h2 hκ.le
+        linarith
+      linarith
+    have hWDBub : κ * |x| * Real.exp (-(κ * s)) ≤ WDB := by
+      rw [hWDBdef]
+      have hks : κ * t / 2 ≤ κ * s := by
+        rw [mul_div_assoc]
+        exact mul_le_mul_of_nonneg_left (by linarith) hκ.le
+      have hE : |x| * Real.exp (-(κ * s)) ≤ |x| * Real.exp (-(κ * t / 2)) :=
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (abs_nonneg x)
+      calc κ * |x| * Real.exp (-(κ * s)) = κ * (|x| * Real.exp (-(κ * s))) := by ring
+        _ ≤ κ * (|x| * Real.exp (-(κ * t / 2))) := mul_le_mul_of_nonneg_left hE hκ.le
+        _ = κ * |x| * Real.exp (-(κ * t / 2)) := by ring
+    have hloc := heatKernel_loc_le (v₀ := v₀) (v := ouVar σ κ s)
+      (x := Real.exp (-(κ * s)) * x) (x₀ := w₀) (δ := d) hv0 hvlo hvhi (hcenter s hsball) z
+    have hW : |(z - Real.exp (-(κ * s)) * x) - (z - w₀)| ≤ d := by
+      rw [show z - Real.exp (-(κ * s)) * x - (z - w₀) = w₀ - Real.exp (-(κ * s)) * x from by
+        ring, abs_sub_comm]
+      exact (hcenter s hsball).le
+    have hr1 := curve_sq_ratio_le (v₀ := v₀) (v := ouVar σ κ s)
+      (W := z - Real.exp (-(κ * s)) * x) (W₀ := z - w₀) (d := d) hv0 hvlo hvhi hW hd0.le
+    have hr2 := curve_abs_ratio_le (v₀ := v₀) (v := ouVar σ κ s)
+      (W := z - Real.exp (-(κ * s)) * x) (W₀ := z - w₀) (d := d) hv0 hvlo hW hd0.le
+    have hid : VDB * (2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2)
+        + WDB * (2 * ((z - w₀) ^ 2 + 1 + d) / v₀) = A1 * (z - w₀) ^ 2 + E := by
+      rw [hA1def, hEdef]
+      field_simp [hv0.ne']
+      ring
+    rw [Real.norm_eq_abs, abs_mul]
+    refine le_trans (mul_le_mul_of_nonneg_left (abs_add_le _ _) (abs_nonneg (f z))) ?_
+    have hn1 : |σ ^ 2 * Real.exp (-(2 * κ * s)) * (heatKernel (ouVar σ κ s)
+          (z - Real.exp (-(κ * s)) * x) * ((z - Real.exp (-(κ * s)) * x) ^ 2
+          - ouVar σ κ s) / (2 * ouVar σ κ s ^ 2))|
+        = σ ^ 2 * Real.exp (-(2 * κ * s)) * (heatKernel (ouVar σ κ s)
+            (z - Real.exp (-(κ * s)) * x) * (|(z - Real.exp (-(κ * s)) * x) ^ 2
+            - ouVar σ κ s| / (2 * ouVar σ κ s ^ 2))) := by
+      rw [abs_mul, abs_mul, abs_div, abs_mul, abs_of_nonneg (sq_nonneg σ),
+        abs_of_nonneg (Real.exp_nonneg _), abs_of_nonneg hKs,
+        abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * ouVar σ κ s ^ 2)]
+      ring
+    have hn2 : |(-(κ * Real.exp (-(κ * s)) * x)) * ((z - Real.exp (-(κ * s)) * x)
+          / ouVar σ κ s * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x))|
+        = κ * |x| * Real.exp (-(κ * s)) * (|z - Real.exp (-(κ * s)) * x| / ouVar σ κ s
+            * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x)) := by
+      rw [abs_mul, abs_neg, abs_mul, abs_mul, abs_mul, abs_div, abs_of_nonneg hκ.le,
+        abs_of_nonneg (Real.exp_nonneg _), abs_of_nonneg hvs.le, abs_of_nonneg hKs]
+      ring
+    rw [hn1, hn2]
+    have hK3 : 0 ≤ heatKernel (3 * v₀) (z - w₀) := heatKernel_nonneg (by linarith) _
+    have hCKnn : 0 ≤ Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀))) := by positivity
+    have hQ1 : (0 : ℝ) ≤ 2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2 := by
+      positivity
+    have hQ2 : (0 : ℝ) ≤ 2 * ((z - w₀) ^ 2 + 1 + d) / v₀ := by positivity
+    calc |f z| * (σ ^ 2 * Real.exp (-(2 * κ * s)) * (heatKernel (ouVar σ κ s)
+            (z - Real.exp (-(κ * s)) * x) * (|(z - Real.exp (-(κ * s)) * x) ^ 2
+            - ouVar σ κ s| / (2 * ouVar σ κ s ^ 2)))
+          + κ * |x| * Real.exp (-(κ * s)) * (|z - Real.exp (-(κ * s)) * x| / ouVar σ κ s
+            * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x)))
+        ≤ C * (σ ^ 2 * Real.exp (-(2 * κ * s)) * (heatKernel (ouVar σ κ s)
+            (z - Real.exp (-(κ * s)) * x) * (|(z - Real.exp (-(κ * s)) * x) ^ 2
+            - ouVar σ κ s| / (2 * ouVar σ κ s ^ 2)))
+          + κ * |x| * Real.exp (-(κ * s)) * (|z - Real.exp (-(κ * s)) * x| / ouVar σ κ s
+            * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x))) := by
+          refine mul_le_mul_of_nonneg_right (hf z) (by positivity)
+      _ ≤ C * (VDB * (heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x)
+            * (2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2))
+          + WDB * (2 * ((z - w₀) ^ 2 + 1 + d) / v₀
+            * heatKernel (ouVar σ κ s) (z - Real.exp (-(κ * s)) * x))) := by
+          refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) hC
+          · refine le_trans (mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hr1 hKs) (by positivity)) ?_
+            exact mul_le_mul_of_nonneg_right hVDBub (mul_nonneg hKs hQ1)
+          · refine le_trans (mul_le_mul_of_nonneg_right hWDBub (by positivity)) ?_
+            exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right hr2 hKs) hWDB0
+      _ ≤ C * (VDB * ((Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))
+              * heatKernel (3 * v₀) (z - w₀))
+            * (2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2))
+          + WDB * (2 * ((z - w₀) ^ 2 + 1 + d) / v₀
+            * (Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))
+              * heatKernel (3 * v₀) (z - w₀)))) := by
+          refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) hC
+          · exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right hloc hQ1) hVDB0.le
+          · exact mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hloc hQ2) hWDB0
+      _ = Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))
+          * (C * ((VDB * (2 * (2 * (z - w₀) ^ 2 + 2 * d ^ 2 + 3 * v₀ / 2) / v₀ ^ 2)
+            + WDB * (2 * ((z - w₀) ^ 2 + 1 + d) / v₀)) * heatKernel (3 * v₀) (z - w₀))) := by
+          ring
+      _ = Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))
+          * (C * ((A1 * (z - w₀) ^ 2 + E) * heatKernel (3 * v₀) (z - w₀))) := by
+          rw [hid]
+      _ = Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))
+          * (C * (A1 * ((z - w₀) ^ 2 * heatKernel (3 * v₀) (z - w₀))
+            + E * heatKernel (3 * v₀) (z - w₀))) := by ring
+
+/-- **The backward equation** (proposition 3.6, eq. (3.6)). For `f` continuous with `|f| ≤ C`,
+`σ ≠ 0`, `0 < κ` and every `t > 0`,
+`d(P_t f)(x)/dt = -κx·d(P_t f)(x)/dx + (σ²/2)·d²(P_t f)(x)/dx²`.
+The OU semigroup solves its own backward equation: the heat equation in moving coordinates,
+where `-κx` is the velocity of the centre `e^{-κt}·x` and `σ²e^{-2κt}` the growth rate of the
+variance `ouVar σ κ t`. -/
+theorem ouSemigroup_backward_eq {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    deriv (fun s ↦ ouSemigroup f σ κ s x) t
+      = -(κ * x) * deriv (fun x' ↦ ouSemigroup f σ κ t x') x
+        + σ ^ 2 / 2 * deriv (fun x' ↦ deriv (fun x'' ↦ ouSemigroup f σ κ t x'') x') x := by
+  have hv : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
+  have hx : ∀ y : ℝ, deriv (fun x' ↦ ouSemigroup f σ κ t x') y
+      = Real.exp (-(κ * t)) * ∫ z, f z * ((z - Real.exp (-(κ * t)) * y) / ouVar σ κ t
+        * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * y)) ∂volume :=
+    fun y ↦ (hasDerivAt_ouSemigroup_x hfc hf hσ hκ ht (x := y)).deriv
+  simp only [hx]
+  rw [(hasDerivAt_ouSemigroup_xx hfc hf hσ hκ ht).deriv,
+    (hasDerivAt_ouSemigroup_t hfc hf hσ hκ ht).deriv,
+    feynmanU_heat_equation (t := ouVar σ κ t) hv f (Real.exp (-(κ * t)) * x)]
+  have hexp : Real.exp (-(2 * κ * t)) = Real.exp (-(κ * t)) * Real.exp (-(κ * t)) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [hexp]
+  ring
 
 end MathFin.OUSemigroup
