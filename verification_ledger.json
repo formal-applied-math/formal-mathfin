@@ -2126,10 +2126,10 @@
     },
     "mf-continuous-funding-limit": {
       "benchmark_file": "credit.json",
-      "date": "2026-11-30",
-      "elapsed_s": 4.3,
-      "input_hash": "7b7a8a1500268c9f82f5d4172ad996b2ab09a2f6dd0e63c55dc369b3d87ec620",
-      "verified_at_commit": "9b57947"
+      "date": "2026-12-01",
+      "elapsed_s": 3.4,
+      "input_hash": "253b22b989541eae9c412033eccdbad716b4024651cb3caa5a8f20b836b01070",
+      "verified_at_commit": "fe6a1f8"
     },
     "mf-continuous-lookback-floating-strike": {
       "benchmark_file": "exotic_options.json",
