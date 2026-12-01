@@ -563,6 +563,125 @@ theorem condBoundCall_le_integral_max_of_gaussianPairs [IsProbabilityMeasure P] 
   have := (integrable_exp_of_hasGaussianLaw (hVZ k).fst).const_mul (a k * Real.exp (κ k))
   refine this.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
   simp only [mul_assoc, ← Real.exp_add]
+
+section Brownian
+
+/-- **A pair of Brownian linear functionals is jointly Gaussian.** For a pre-Brownian `W`,
+`(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian, being a linear image of finitely many
+coordinates of a Gaussian process. -/
+lemma brownian_pair_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) {m : ℕ}
+    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (α β : ℝ) (k : Fin m) :
+    HasGaussianLaw (fun ω ↦ (α * W (ts k) ω, β * ∑ j, u j * W (ts j) ω)) P := by
+  classical
+  let I : Finset ℝ≥0 := Finset.univ.image ts
+  have hmem : ∀ j, ts j ∈ I := fun j ↦ Finset.mem_image_of_mem _ (Finset.mem_univ j)
+  let L : (I → ℝ) →L[ℝ] ℝ × ℝ :=
+    (α • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts k, hmem k⟩).prod
+      (β • ∑ j, u j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts j, hmem j⟩)
+  have := (hW.isGaussianProcess.hasGaussianLaw I).map_fun L
+  convert this using 2 with ω
+  simp [L, I]
+
+/-- `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`, from `cov[W_s, W_t] = min(s, t)`. -/
+lemma brownian_cov_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) [IsProbabilityMeasure P]
+    {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (k : Fin m) :
+    cov[W (ts k), fun ω ↦ ∑ j, u j * W (ts j) ω; P] = ∑ j, u j * min (ts k : ℝ) (ts j) := by
+  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+  rw [covariance_fun_sum_right (fun j ↦ (hm (ts j)).const_mul (u j)) (hm (ts k))]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [covariance_const_mul_right]
+  have := hW.covariance_eval (ts k) (ts j)
+  simp only [NNReal.coe_min] at this ⊢
+  rw [this]
+
+/-- `Var[∑ⱼ uⱼ W_{tⱼ}] = ∑ᵢ ∑ⱼ uᵢ uⱼ min(tᵢ, tⱼ)`. -/
+lemma brownian_var_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) [IsProbabilityMeasure P]
+    {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) :
+    Var[fun ω ↦ ∑ j, u j * W (ts j) ω; P] = ∑ i, ∑ j, u i * u j * min (ts i : ℝ) (ts j) := by
+  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+  have hS : MemLp (fun ω ↦ ∑ j, u j * W (ts j) ω) 2 P :=
+    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ (hm (ts j)).const_mul (u j)
+  rw [← covariance_self hS.aemeasurable,
+    covariance_fun_sum_fun_sum (fun i ↦ (hm (ts i)).const_mul (u i))
+      (fun j ↦ (hm (ts j)).const_mul (u j))]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [covariance_const_mul_left, covariance_const_mul_right]
+  have := hW.covariance_eval (ts i) (ts j)
+  simp only [NNReal.coe_min] at this
+  rw [this]
+  ring
+
+/-- **The Brownian regression data.** For a pre-Brownian `W` with measurable coordinates and a
+positive variance `uᵀCu` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`), the variable
+`Z = (σ/√(uᵀCu)) ∑ⱼ uⱼ W_{tⱼ}` is `N(0,1)`, each `(σ W_{tₖ}, Z)` is jointly Gaussian, and
+`cov[σ W_{tₖ}, Z] = condRate σ t u k`, with `σ W_{tₖ}` centred of variance `σ² tₖ`. -/
+theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    [IsProbabilityMeasure P] (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (ts : Fin m → ℝ≥0)
+    (u : Fin m → ℝ) (σ : ℝ)
+    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :
+    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    let Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
+    HasLaw Z (gaussianReal 0 1) P ∧ Measurable Z ∧
+      ∀ k, HasGaussianLaw (fun ω ↦ (σ * W (ts k) ω, Z ω)) P ∧
+        cov[fun ω ↦ σ * W (ts k) ω, Z; P] = condRate σ (fun j ↦ (ts j : ℝ)) u k ∧
+        P[fun ω ↦ σ * W (ts k) ω] = 0 ∧ Var[fun ω ↦ σ * W (ts k) ω; P] = σ ^ 2 * ts k := by
+  intro sd Z
+  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+  have hsd : 0 < sd := Real.sqrt_pos.2 hvar
+  have hsd2 : sd ^ 2 = ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)) :=
+    Real.sq_sqrt hvar.le
+  have hfac : ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))
+      = σ ^ 2 * ∑ i, ∑ j, u i * u j * min (ts i : ℝ) (ts j) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    ring
+  have : Nonempty (Fin m) := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp at hvar
+  obtain ⟨k0⟩ := this
+  have hU : MemLp (fun ω ↦ ∑ j, u j * W (ts j) ω) 2 P :=
+    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ (hm (ts j)).const_mul (u j)
+  have hZG : HasGaussianLaw Z P := (brownian_pair_gaussian hW ts u 1 (σ / sd) k0).snd
+  have hmeasZ : Measurable Z := by
+    refine measurable_const.mul (Finset.measurable_sum _ fun j _ ↦ ?_)
+    exact (hWmeas _).const_mul _
+  have hZ0 : P[Z] = 0 := by
+    change ∫ ω, σ / sd * ∑ j, u j * W (ts j) ω ∂P = 0
+    rw [integral_const_mul, integral_finsetSum _ fun j _ ↦
+      ((hm (ts j)).integrable one_le_two).const_mul (u j)]
+    simp [integral_const_mul, hW.integral_eval]
+  have hZ1 : Var[Z; P] = 1 := by
+    change Var[fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = 1
+    rw [variance_const_mul, brownian_var_sum hW ts u]
+    have h3 := hsd2.trans hfac
+    field_simp
+    linarith
+  have hlaw : HasLaw Z (gaussianReal 0 1) P := by
+    refine ⟨hZG.aemeasurable, ?_⟩
+    rw [hZG.map_eq_gaussianReal, hZ0, hZ1]; simp
+  refine ⟨hlaw, hmeasZ, fun k ↦ ⟨brownian_pair_gaussian hW ts u σ (σ / sd) k, ?_, ?_, ?_⟩⟩
+  · have hk : cov[W (ts k), fun ω ↦ ∑ j, u j * W (ts j) ω; P]
+        = ∑ j, u j * min (ts k : ℝ) (ts j) := brownian_cov_sum hW ts u k
+    change cov[fun ω ↦ σ * W (ts k) ω, fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω; P] = _
+    rw [covariance_const_mul_left, covariance_const_mul_right, hk]
+    have h4 : ∑ j, u j * (σ ^ 2 * min (ts j : ℝ) (ts k))
+        = σ ^ 2 * ∑ j, u j * min (ts k : ℝ) (ts j) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [min_comm]; ring
+    unfold condRate
+    rw [h4]
+    change σ * (σ / sd * _) = σ ^ 2 * _ / sd
+    ring
+  · rw [integral_const_mul, hW.integral_eval, mul_zero]
+  · have hk : Var[W (ts k); P] = ts k := by
+      rw [← covariance_self (hm (ts k)).aemeasurable, hW.covariance_eval, min_self]
+    rw [variance_const_mul, hk]
+end Brownian
+
 end Discharge
 
 end AsianAverageStrike
