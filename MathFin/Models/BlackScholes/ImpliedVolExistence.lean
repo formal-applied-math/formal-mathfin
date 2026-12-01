@@ -455,7 +455,8 @@ theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpac
     simp only [neg_mul] at hp
     unfold bsV
     rw [← hp]
-  exact bisect_threshold_root hloσ hσhi hC
-    (((bsV_continuousOn_sigma (r := r) hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1).congr hkey)
+  have hcont : ContinuousOn (fun v ↦ bsV K r v S_0 (T : ℝ)) (Icc σ_lo σ_hi) :=
+    (bsV_continuousOn_sigma hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1
+  exact bisect_threshold_root hloσ hσhi hC (hcont.congr hkey)
 
 end MathFin

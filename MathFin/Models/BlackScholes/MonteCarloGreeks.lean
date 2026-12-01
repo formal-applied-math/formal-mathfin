@@ -238,8 +238,10 @@ noncomputable def pathwiseDeltaPayoff (S K r σ T z : ℝ) : ℝ :=
 theorem pathwiseDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) :
     ∫ ω, pathwiseDeltaPayoff S K r σ T (Z ω) ∂Q = Phi (bsd1 S K r σ T) := by
-  simp only [pathwiseDeltaPayoff, integral_div, id_eq, bs_asset_or_nothing_formula h,
-    mul_div_cancel_left₀ _ h.S_0_pos.ne']
+  unfold pathwiseDeltaPayoff
+  rw [integral_div, show (∫ ω, Real.exp (-r * T) *
+    (Set.Ioi K).indicator id (bsTerminal S r σ T (Z ω)) ∂Q) = S * Phi (bsd1 S K r σ T) from
+    bs_asset_or_nothing_formula h, mul_div_cancel_left₀ _ h.S_0_pos.ne']
 
 /-- **The pathwise delta as a derivative under the expectation.** The discounted expected
 payoff `S ↦ e^{−rT}·𝔼[(S_T − K)⁺]` is differentiable in the spot, and its derivative at `S`

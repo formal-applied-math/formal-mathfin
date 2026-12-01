@@ -521,7 +521,7 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
         ((fun ω ↦ f (Function.update ω n b)) *
           (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
     intro ω ω' hω
-    have heq := PathAdaptedAt.mono (n.le_succ) (hf.fixFlip b) ω ω' hω
+    have heq := (hf.fixFlip b).mono n.le_succ ω ω' hω
     simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
   refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
   refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable μ) _).trans ?_
@@ -699,7 +699,7 @@ asset `0` reading the first flip of each pair and asset `1` the second, discount
 step. -/
 noncomputable def twoAssetMarket (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
     (r h : ℝ) (hh : 0 ≤ h) : Market (Fin 2) (ℕ → Bool × Bool) :=
-  DiscreteMarket.ofTimeChange P flipFiltration (Contracts.Binomial.monotone_floor_div hh)
+  Contracts.DiscreteMarket.ofTimeChange P flipFiltration (Contracts.Binomial.monotone_floor_div hh)
     (fun i ↦ if i = 0 then twoSpot1 S₀ u d else twoSpot2 S₀ u d)
     (fun n ↦ Real.exp (r * n)) (fun _ ↦ Real.exp_pos _) fun i n ↦ by
       split_ifs
@@ -716,7 +716,7 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
             else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
   rcases i with ⟨i, hi⟩
   interval_cases i <;> funext ω <;>
-    simp [Market.deflated, twoAssetMarket, div_eq_inv_mul, Real.exp_neg]
+    simp [Market.deflated, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange, div_eq_inv_mul, Real.exp_neg]
 
 /-- With every cell mass positive, each pattern of the first `N` step-pairs has positive
 probability under the joint law. -/

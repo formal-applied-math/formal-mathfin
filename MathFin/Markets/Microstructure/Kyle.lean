@@ -588,9 +588,13 @@ theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 
   let τ : ℝ≥0 := ⟨σ_v, hσv.le⟩
   let σ : ℝ≥0 := ⟨σ_u, hσu.le⟩
   have hτ : (σ_v ^ 2).toNNReal = τ ^ 2 := by
-    ext; simp [τ, Real.coe_toNNReal, sq_nonneg]
+    apply NNReal.eq
+    rw [NNReal.coe_pow, Real.coe_toNNReal _ (sq_nonneg _)]
+    rfl
   have hσ : (σ_u ^ 2).toNNReal = σ ^ 2 := by
-    ext; simp [σ, Real.coe_toNNReal, sq_nonneg]
+    apply NNReal.eq
+    rw [NNReal.coe_pow, Real.coe_toNNReal _ (sq_nonneg _)]
+    rfl
   rw [hτ, hσ]
   exact kyleModel_of_laws (τ := τ) (σ := σ) hσv hσu measurable_fst measurable_snd
     (by rw [Measure.map_fst_prod, measure_univ, one_smul])
