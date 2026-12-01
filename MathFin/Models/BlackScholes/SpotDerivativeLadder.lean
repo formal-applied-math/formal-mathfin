@@ -23,8 +23,9 @@ where `P_0 = 1` and `P_{j+1} = ∂_x P_j − (x + (j+1) w) P_j` (`bsSpotPoly`). 
 one induction: the derivative of the `k`-th closed form is the `(k+1)`-th, the recursion for `P`
 absorbing both the chain rule through `d₁` and the derivative of the power `(s w)^{−k}`.
 
-Differentiating the Black–Scholes PDE `k` times in the spot gives the differentiated PDE (the
-maturity-time form of Gocsei–Sahel's eq. (17)); the delta and gamma levels are proved here:
+Differentiating the Black–Scholes PDE `k` times in the spot gives the differentiated PDE (eq. (17)
+of Gocsei–Sahel's Appendix A, with the theta term moved to the right of the equation); the delta
+and gamma levels are proved here:
 
   `∂_τ ∂_S V = ½σ²s² ∂_S³V + (r + σ²)s ∂_S²V` (`hasDerivAt_delta_bsV_pde`),
   `∂_τ ∂_S²V = ½σ²s² ∂_S⁴V + (r + 2σ²)s ∂_S³V + (r + σ²) ∂_S²V` (`hasDerivAt_gamma_bsV_pde`).
@@ -182,10 +183,10 @@ once in the spot and reading it in the time to maturity, the map `t ↦ ∂_S V(
 
   `∂_τ ∂_S V = ½σ²s² ∂_S³V + (r + σ²)s ∂_S²V`,
 
-the right-hand side in the closed forms of the ladder (the speed and the gamma). This is the
-maturity-time form of the differentiated equation of Gocsei–Sahel (eq. (17) of Appendix A) at
-`k = 1`; the source states it in the calendar time `t`, where the left-hand side reads
-`−∂_t ∂_S V`. -/
+the right-hand side in the closed forms of the ladder (the speed and the gamma). This is eq. (17)
+of Gocsei–Sahel's Appendix A at `k = 1`, with the theta term moved to the right of the equation;
+the source writes the differentiated equation with the theta term on the left of `= 0`, its `t`
+being the maturity argument of the price. -/
 theorem hasDerivAt_delta_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ} (hs : 0 < s)
     (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ deriv (fun u ↦ bsV K r σ u t) s)
@@ -222,8 +223,8 @@ twice in the spot and reading it in the time to maturity, the map
   `∂_τ ∂_S²V = ½σ²s² ∂_S⁴V + (r + 2σ²)s ∂_S³V + (r + σ²) ∂_S²V`,
 
 the right-hand side in the closed forms of the ladder (the fourth derivative through
-`P_2 x w = (x + w)(x + 2 w) − 1`, the speed and the gamma). This is the maturity-time form of the
-differentiated equation of Gocsei–Sahel (eq. (17) of Appendix A) at `k = 2`. -/
+`P_2 x w = (x + w)(x + 2 w) − 1`, the speed and the gamma). This is eq. (17) of Gocsei–Sahel's
+Appendix A at `k = 2`, with the theta term moved to the right of the equation. -/
 theorem hasDerivAt_gamma_bsV_pde {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {s τ : ℝ} (hs : 0 < s)
     (hτ : 0 < τ) :
     HasDerivAt (fun t ↦ iteratedDeriv 2 (fun u ↦ bsV K r σ u t) s)
