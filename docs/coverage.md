@@ -34,7 +34,8 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
   tree with at least one step is arbitrage-free. The nondegenerate limiting Gaussian
   assigns zero mass to the boundary of the log-return exercise half-line. Portmanteau
   gives convergence of exercise probabilities, and the Black–Scholes cash-or-nothing
-  formula identifies the discounted limit. The entry is `full`.
+  formula identifies the discounted limit. The entry compares the valuations of the same digital call
+  in both models via `Contracts.tendsto_binomial_value_digitalCall`. Its status is `full`.
 
 ### The 2026-11-25 merge
 

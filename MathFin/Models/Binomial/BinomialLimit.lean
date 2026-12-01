@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.BlackScholes.BlackScholes
+public import MathFin.Models.Binomial.CRRDigital
 public import MathFin.Models.Binomial.CRRClosedForm
 
 /-!
@@ -33,6 +34,7 @@ contract (`BlackScholes.value_europeanCall`). This file only composes the three.
 
 * `tendsto_binomial_value_europeanCall` — the call's value in the `n`-step CRR tree tends to its
   Black–Scholes value.
+* `tendsto_binomial_value_digitalCall` proves the same limit for strict cash-or-nothing exercise.
 
 ## References
 
@@ -76,5 +78,25 @@ theorem tendsto_binomial_value_europeanCall {Q : Measure Ω} [IsProbabilityMeasu
   exact (binomialPrice_call_tendsto_bs_closed hbs.σ_pos hbs.T_pos hbs.S_0_pos hbs.K_pos hna).congr
     fun n ↦ (Binomial.value_europeanCall _
       (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm S₀ K (hTN n)).symm
+
+/-- The value of one strict digital call in arbitrage-free CRR trees tends to the value
+of the same contract in the Black–Scholes model. -/
+theorem tendsto_binomial_value_digitalCall {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {S₀ K r σ : ℝ} {T : ℝ≥0} {Z : Ω → ℝ} (hbs : BSCallHyp Q S₀ K r σ T Z)
+    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :
+    Tendsto (fun n : ℕ ↦ (digitalCall K T).value
+        (coinFlipMeasure (crrProb r σ T n).toNNReal (Real.toNNReal_le_one.mpr
+          (crrProb_mem_Icc hna n).2))
+        (fun t _ ↦ Binomial.discount (crrPerStepRate r T n) (crrStep T n) t)
+        (Binomial.assets S₀ (crrUp σ T n) (crrDown σ T n) (crrStep T n))) atTop
+      (𝓝 ((digitalCall K T).value Q (fun _ _ ↦ Real.exp (-r * T))
+        (BlackScholes.assets S₀ r σ T Z))) := by
+  have hTN (n : ℕ) : (T : ℝ) / crrStep T n = n := div_div_cancel₀ hbs.T_pos.ne'
+  rw [BlackScholes.value_digitalCall hbs, neg_mul]
+  refine (binomialPrice_cash_or_nothing_tendsto_bs hbs.σ_pos hbs.T_pos hbs.S_0_pos
+    hbs.K_pos hna).congr fun n ↦ ?_
+  simpa only [Set.indicator_apply, Set.mem_Ioi] using
+    (Binomial.value_digitalCall _ (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm
+      S₀ K (hTN n)).symm
 
 end MathFin.Contracts

@@ -169,7 +169,7 @@
       "description": "For positive spot, strike, volatility and maturity, the n-step Cox–Ross–Rubinstein price of the payoff 1 on strict exercise S_T > K converges to e^{−rT} Φ(d₂) as n tends to infinity, assuming no arbitrage for every n ≥ 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Binomial.CRRDigital\n\nopen MathFin Filter\nopen scoped Topology\n\n/-- The no-arbitrage CRR price of the unit cash-or-nothing call\nconverges to its Black–Scholes value. -/\ntheorem binomial_digital_call_price_tendsto_black_scholes {r σ T S₀ K : ℝ}\n    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)\n        (crrPerStepRate r T n) ((Set.Ioi K).indicator (fun _ ↦ (1 : ℝ))) n S₀) atTop\n      (𝓝 (Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T))) :=\n  MathFin.binomialPrice_cash_or_nothing_tendsto_bs hσ hT hS₀ hK hna\n"
+        "lean": "import MathFin.Models.Binomial.BinomialLimit\n\nopen MathFin MathFin.Contracts MeasureTheory Filter\nopen scoped NNReal Topology\n\n/-- Strict digital call values converge across the CRR and Black–Scholes model maps. -/\ntheorem binomial_digital_call_price_tendsto_black_scholes {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S₀ K r σ : ℝ} {T : ℝ≥0} {Z : Ω → ℝ} (hbs : BSCallHyp Q S₀ K r σ T Z)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ (digitalCall K T).value\n        (coinFlipMeasure (crrProb r σ T n).toNNReal (Real.toNNReal_le_one.mpr\n          (crrProb_mem_Icc hna n).2))\n        (fun t _ ↦ Binomial.discount (crrPerStepRate r T n) (crrStep T n) t)\n        (Binomial.assets S₀ (crrUp σ T n) (crrDown σ T n) (crrStep T n))) atTop\n      (𝓝 ((digitalCall K T).value Q (fun _ _ ↦ Real.exp (-r * T))\n        (BlackScholes.assets S₀ r σ T Z))) :=\n  MathFin.Contracts.tendsto_binomial_value_digitalCall hbs hna\n"
       },
       "metadata": {
         "chapter": 9,
@@ -185,7 +185,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value.",
+        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value. MathFin.Contracts.tendsto_binomial_value_digitalCall composes both model valuations of the same digitalCall contract.",
         "provenance": {
           "source": "mathfin",
           "issue": 618,

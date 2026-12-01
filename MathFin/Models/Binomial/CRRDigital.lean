@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Adam Benenson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Adam Benenson
+Authors: Adam Benenson, Raphael Coelho
 -/
 module
 
@@ -41,17 +41,19 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
-private lemma integral_cash_or_nothing_logReturn {S₀ K : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K)
-    (μ : Measure ℝ) :
-    (∫ x, (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S₀ * Real.exp x) ∂μ)
-      = μ.real (Set.Ioi (Real.log (K / S₀))) := by
+/-- Under any measurable log return, the undiscounted unit digital payoff integrates to the
+mass above the log strike-to-spot ratio. The exercise inequality is strict. -/
+theorem integral_cash_or_nothing_logReturn {Ω : Type*} [MeasurableSpace Ω] {S₀ K : ℝ}
+    (hS₀ : 0 < S₀) (hK : 0 < K) {X : Ω → ℝ} (hX : Measurable X) (μ : Measure Ω) :
+    (∫ ω, (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S₀ * Real.exp (X ω)) ∂μ)
+      = μ.real (X ⁻¹' Set.Ioi (Real.log (K / S₀))) := by
   have exercise (x : ℝ) : K < S₀ * Real.exp x ↔ Real.log (K / S₀) < x := by
     rw [mul_comm S₀, ← div_lt_iff₀ hS₀, Real.log_lt_iff_lt_exp (div_pos hK hS₀)]
-  have payoff (x : ℝ) : (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S₀ * Real.exp x) =
-      (Set.Ioi (Real.log (K / S₀))).indicator (fun _ ↦ (1 : ℝ)) x := by
-    simp only [Set.indicator, Set.mem_Ioi, exercise]
+  have payoff (ω : Ω) : (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) (S₀ * Real.exp (X ω)) =
+      (X ⁻¹' Set.Ioi (Real.log (K / S₀))).indicator (fun _ ↦ (1 : ℝ)) ω := by
+    simp only [Set.indicator, Set.mem_preimage, Set.mem_Ioi, exercise]
   simp only [payoff]
-  exact integral_indicator_one measurableSet_Ioi
+  exact integral_indicator_one (hX measurableSet_Ioi)
 
 private lemma discounted_bsLimit_exercise {r σ T S₀ K : ℝ}
     (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K) :
@@ -72,7 +74,8 @@ private lemma discounted_bsLimit_exercise {r σ T S₀ K : ℝ}
     rw [← mul_div_assoc, mul_div_cancel_left₀ _ hs.ne']
     congr 2
     abel
-  simpa only [terminal, integral_const_mul, integral_cash_or_nothing_logReturn hS₀ hK,
+  simpa only [terminal, integral_const_mul, integral_cash_or_nothing_logReturn hS₀ hK measurable_id,
+    Set.preimage_id,
     neg_mul, bsLimitProbMeasure, ProbabilityMeasure.coe_mk, μ, v]
     using bs_cash_or_nothing_formula hbs
 
@@ -112,7 +115,7 @@ theorem binomialPrice_cash_or_nothing_tendsto_bs {r σ T S₀ K : ℝ}
     have hn₀ : (n : ℝ) ≠ 0 := by positivity
     rw [neg_mul, crrPerStepRate, crrStep, mul_assoc, div_mul_cancel₀ _ hn₀]
   rw [binomialPrice_eq_integral_convPow (hp n).1 (hp n).2 hmeas hbound n S₀ hS₀,
-    hdiscount, integral_cash_or_nothing_logReturn hS₀ hK]
+    hdiscount, integral_cash_or_nothing_logReturn hS₀ hK measurable_id]
   rfl
 
 end MathFin

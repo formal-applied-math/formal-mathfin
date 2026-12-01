@@ -2173,13 +2173,6 @@
       "input_hash": "2fdcbcbe465eeafce93d81f4e24f30cfe5c88045fdbaef0ad136258fab6a17b2",
       "verified_at_commit": "5a0ae0b"
     },
-    "mf-contract-binomial-to-black-scholes": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.2,
-      "input_hash": "e8471ab4a752d05b3aa8ee26188e3def4f05d6e6d96ec6db0e4f0f7a6b3d4c24",
-      "verified_at_commit": "dc6fbd8"
-    },
     "mf-contract-bond-price-gsr": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-01",
