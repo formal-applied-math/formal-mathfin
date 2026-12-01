@@ -3339,8 +3339,8 @@
       "benchmark_file": "credit.json",
       "date": "2026-12-01",
       "elapsed_s": 4.4,
-      "input_hash": "9d9735fae8206f7e502b14df6dc0b5b659fe4f867d2e3b51a20afc20ffbe7307",
-      "verified_at_commit": "fa2b79d"
+      "input_hash": "c223c9ac23f07dfbda5c2494e215b170f641f79c90b211609f7a95db096d771a",
+      "verified_at_commit": "fb99a7e"
     },
     "mf-hazard-survival-const": {
       "benchmark_file": "credit.json",
