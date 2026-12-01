@@ -55,8 +55,9 @@ This proof does **not** use Itô calculus. The mechanism is:
   `hasDerivAt_heatKernel_x` / `_x_x` — the translation identity
   `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by parts
   `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
-  `ε → 0⁺` for bounded continuous `g`, and the first two derivatives of the shifted kernel
-  `x ↦ K(t, z − x)`: kernel facts that other heat flows build on.
+  `ε → 0⁺` for bounded continuous `g`, the first two derivatives of the shifted kernel
+  `x ↦ K(t, z − x)`, and the mass of the shifted kernel, `∫ K(v, ·−m) = 1` at every centre:
+  kernel facts that other heat flows build on.
 
 ## References
 
@@ -766,6 +767,14 @@ private lemma integral_heatKernel_eq_one {s : ℝ} (hs : 0 < s) :
     ∫ y, heatKernel s y ∂volume = 1 := by
   rw [integral_congr_ae (Filter.Eventually.of_forall (heatKernel_eq_gaussianPDFReal hs))]
   exact integral_gaussianPDFReal_eq_one 0 (Real.toNNReal_pos.mpr hs).ne'
+
+/-- The shifted heat kernel integrates to `1` as well, at every centre: `∫ y, K(v, y - m)
+∂volume = 1` for `v > 0`. The unshifted mass carried around by the translation invariance of
+the integral; kernel fact for the semigroup of `Probability/Brownian/SDE/OUSemigroup.lean`. -/
+theorem integral_heatKernel_shift_eq_one {v m : ℝ} (hv : 0 < v) :
+    ∫ y, heatKernel v (y - m) ∂volume = 1 := by
+  rw [MeasureTheory.integral_sub_right_eq_self (fun y : ℝ ↦ heatKernel v y) m]
+  exact integral_heatKernel_eq_one hv
 
 /-- Uniform bound on the time-derivative `φ′(s) = ½∫f″·K(s,·)`: `|φ′(s)| ≤ ½·Cf″` for `s > 0` (since
 `∫ K(s,·) = 1` and `|f″| ≤ Cf″`). The majorant making `φ′` interval-integrable on `[0, t]`. -/

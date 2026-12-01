@@ -995,7 +995,6 @@ theorem ouSemigroup_deriv_eq_generator {f f' f'' : ℝ → ℝ} (hf : ∀ y, Has
   have hI2 : Integrable (fun y ↦ f'' y
       * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x)) volume :=
     integrable_bdd_mul_shift (x := Real.exp (-(κ * t)) * x) hf''c hC'' hv
-  -- `y·f'(y) = f'(y)·(y − m) + m·f'(y)`
   have hfy : (∫ y, f' y * y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)
       = (∫ y, f' y * (y - Real.exp (-(κ * t)) * x)
         * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)
@@ -1011,7 +1010,6 @@ theorem ouSemigroup_deriv_eq_generator {f f' f'' : ℝ → ℝ} (hf : ∀ y, Has
         + (Real.exp (-(κ * t)) * x)
           * (f' y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x))
     ring
-  -- Stein's identity at `f'`, scaled by the variance
   have hS2' : (∫ y, f' y * (y - Real.exp (-(κ * t)) * x)
       * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)
       = ouVar σ κ t

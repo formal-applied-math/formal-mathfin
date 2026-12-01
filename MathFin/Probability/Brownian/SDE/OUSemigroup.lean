@@ -20,11 +20,10 @@ mean `e^{-κt}·x` and variance `σ²(1 − e^{-2κt})/(2κ)`. Its semigroup `P_
 therefore the heat flow `feynmanU` of `Probability/Gaussian/FeynmanKacHeatEquation.lean`, taken
 at the OU-intrinsic time `ouVar σ κ t` and started at the moving coordinate `e^{-κt}·x`.
 This file develops that semigroup: the kernel and expectation forms, the identity at time
-zero, the contraction, the semigroup law, and the first rungs of the polynomial moment ladder.
-Its derivatives, the backward equation and the generator on the payoff are in
-`OUSemigroupGenerator.lean`. The polynomial side (`ouGen`, the Hermite eigenfunctions) stays in
-`OUSpectral.lean`: there `ouGen κ σ` is the generator on polynomials, and `eval_ouGen_X_pow` is
-its action on monomials.
+zero, the contraction, the semigroup law, and the first rungs of the polynomial moment ladder,
+with `eval_ouGen_X_pow` the action of the generator on monomials. Its derivatives, the backward
+equation and the generator on the payoff are in `OUSemigroupGenerator.lean`. The polynomial side
+(`ouGen`, the Hermite eigenfunctions) stays in `OUSpectral.lean`.
 
 Junk values. `ouHeatTime κ t = (1 - e^{-2κt})/(2κ)` returns `0` at `κ = 0` and is negative for
 `t < 0`, where it is not a variance: the statements assume `0 < κ`. `ouSemigroup f σ κ t x` is
@@ -45,9 +44,9 @@ it, and the equality of the two is not proved here.
 ## Main results
 
 * `ouSemigroup_zero`, `ouSemigroup_eq_integral`, `ouSemigroup_eq_expectation_of_hasLaw`,
-  `integral_gaussianReal_shift_eq_ouSemigroup`, `integral_heatKernel_shift_eq_one`: the identity
-  at time zero, the kernel form, the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the
-  OU terminal law, and the mass of the shifted kernel.
+  `integral_gaussianReal_shift_eq_ouSemigroup`: the identity at time zero, the kernel form, and
+  the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the OU terminal law. The mass of
+  the shifted kernel is `FeynmanKacHeatEquation.integral_heatKernel_shift_eq_one`.
 * `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `|f| ≤ C`.
 * `ouSemigroup_comp`: the semigroup law `P_{t+s} f = P_s (P_t f)` (proposition 3.5), for
   bounded continuous `f` and `s, t > 0`.
@@ -129,13 +128,6 @@ theorem ouVar_pos {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
 private lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : ℝ) :
     heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y := by
   simp only [heatKernel, gaussianPDFReal_def, Real.coe_toNNReal _ hv.le]
-
-/-- The shifted heat kernel integrates to `1`: `∫ y, K(v, y - m) ∂volume = 1` for `v > 0`. -/
-theorem integral_heatKernel_shift_eq_one {v m : ℝ} (hv : 0 < v) :
-    ∫ y, heatKernel v (y - m) ∂volume = 1 := by
-  have hvN : (v.toNNReal : ℝ≥0) ≠ 0 := (Real.toNNReal_pos.mpr hv).ne'
-  simp only [heatKernel_shift_eq_gaussianPDFReal hv m]
-  exact integral_gaussianPDFReal_eq_one m hvN
 
 /-! ### The expectation form: `P_t f(x) = 𝔼[f(X_t)]` -/
 
@@ -390,7 +382,6 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
   have hvar : βs * βs * vt + vs = ouVar σ κ (t + s) := by
     rw [hvsdef, hvtdef, hβsdef, add_comm, ← pow_two]
     exact ouVar_add hκ.ne'
-  -- the LHS as a double integral
   have hinner : ∀ z : ℝ, ouSemigroup f σ κ s z * heatKernel vt (z - Real.exp (-(κ * t)) * x)
       = ∫ w, f w
         * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume := by
@@ -413,7 +404,6 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
       ring
     rw [hswap]
   rw [ouSemigroup_eq_integral (ht := ht), integral_congr_ae (Filter.Eventually.of_forall hinner)]
-  -- Fubini: the joint integrability
   have hc1 : Continuous fun p : ℝ × ℝ ↦ p.2 - βs * p.1 := by fun_prop
   have hc2 : Continuous fun p : ℝ × ℝ ↦ p.1 - Real.exp (-(κ * t)) * x := by fun_prop
   have h1 := ((continuous_heatKernel vs).comp hc1).aestronglyMeasurable (μ := volume.prod volume)
@@ -430,12 +420,10 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
         * heatKernel vt (p.1 - Real.exp (-(κ * t)) * x))) (volume.prod volume) := by
     rw [integrable_prod_iff hmeas]
     refine ⟨Filter.Eventually.of_forall fun z ↦ ?_, ?_⟩
-    · -- every z-slice is integrable: a bounded-payoff kernel integral times a constant
-      refine (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
+    · refine (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
         (heatKernel vt (z - Real.exp (-(κ * t)) * x)) |>.congr
         (Filter.Eventually.of_forall fun w ↦ mul_assoc _ _ _)
-    · -- the slice-mass function decays: ∫ w ‖G(z, w)‖ ≤ C · K(vt, z - βt·x), integrable in z
-      have hbound : ∀ z : ℝ, ∫ w : ℝ,
+    · have hbound : ∀ z : ℝ, ∫ w : ℝ,
           ‖f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖ ∂volume
           ≤ C * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
         intro z

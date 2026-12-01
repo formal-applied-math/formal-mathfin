@@ -50,7 +50,8 @@ One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry 
   (`ouSemigroup_backward_eq`, the heat equation `feynmanU_heat_equation` in moving coordinates;
   proposition 3.6). For `f` with bounded derivatives up to order two, `∂_t P_t f = P_t (Lf)` and
   `L P_t f = P_t (Lf)` (`ouSemigroup_deriv_eq_generator`, `ouSemigroup_commute`). Also in the
-  module: the identity at `t = 0`, the contraction, `P_t f(x) → f(x)` as `t → 0⁺`, and the
+  module: the identity at `t = 0`, the contraction for bounded continuous `f`,
+  `P_t f(x) → f(x)` as `t → 0⁺` for `f` with a bounded derivative, and the
   generator on monomials, `L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻²` for every `n`
   (`eval_ouGen_X_pow`, calculation 14.4). Cited: Bagaria, Notes on Fixed Income Derivative
   Pricing, ch. 3 and ch. 14. Disclosed out of scope: the generator as a limit,
