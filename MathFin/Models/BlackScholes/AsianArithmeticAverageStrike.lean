@@ -680,6 +680,58 @@ theorem brownian_regression {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal
   · have hk : Var[W (ts k); P] = ts k := by
       rw [← covariance_self (hm (ts k)).aemeasurable, hW.covariance_eval, min_self]
     rw [variance_const_mul, hk]
+
+/-- **The conditioning bound for discrete fixings under Black–Scholes, with the conditional mean
+derived.** Let `W` be a pre-Brownian motion with measurable coordinates (the Brownian motion of
+the pricing measure), `Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and fixing dates `tₖ` with weights `uₖ`
+such that `uᵀCu > 0` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`). With `cₖ = condRate σ t u k` and
+`dₖ = condShift F c k` for `Fₖ = S e^{r tₖ}`, if `expSum u d c` is positive exactly to the right
+of `zs`, then `condBoundCall D u d c zs ≤ D · E[(∑ₖ uₖ S_{tₖ})⁺]`. For `u = (−1/N, …, −1/N, 1)`
+at the fixing dates and `T` this is the average-strike call `(S_T − A)⁺`. The identification of
+`expSum u d c (Z)` with `E[∑ₖ uₖ S_{tₖ} | Z]` is proved here (`brownian_regression`,
+`setIntegral_expSum_eq_of_gaussianPairs`), not assumed. -/
+theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
+    (hWmeas : ∀ s, Measurable (W s)) {m : ℕ} (S r σ : ℝ) (hS : 0 < S) (ts : Fin m → ℝ≥0)
+    (u : Fin m → ℝ) (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+    (zs D : ℝ) (hD : 0 ≤ D)
+    (hpos : ∀ z, 0 < expSum u
+        (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u))
+        (condRate σ (fun j ↦ (ts j : ℝ)) u) z ↔ zs < z) :
+    condBoundCall D u
+        (condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u))
+        (condRate σ (fun j ↦ (ts j : ℝ)) u) zs
+      ≤ D * ∫ ω, max (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
+  obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
+  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) with hsd
+  set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω with hZ
+  let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
+  let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
+  have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
+    funext fun k ↦ (hk k).2.1
+  have hd : (fun k ↦ κ k + P[V k] + (Var[V k; P] - cov[V k, Z; P] ^ 2) / 2)
+      = condShift (fun k ↦ S * Real.exp (r * ts k)) (condRate σ (fun j ↦ (ts j : ℝ)) u) := by
+    funext k
+    have h1 := (hk k).2.2.1
+    have h2 := (hk k).2.2.2
+    have h3 := (hk k).2.1
+    simp only [V, κ, condShift] at h1 h2 h3 ⊢
+    rw [h1, h2, h3, Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  have key := condBoundCall_le_integral_max_of_gaussianPairs hlaw hZm V κ u
+    (fun k ↦ (hk k).1) zs D hD (by rw [hd, hc]; exact hpos)
+  rw [hd, hc] at key
+  refine key.trans (le_of_eq ?_)
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+  beta_reduce
+  have : ∑ k, u k * Real.exp (κ k + V k ω)
+      = ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω)) := by
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [V, κ]
+    rw [add_assoc, Real.exp_add, Real.exp_log hS]
+  rw [this]
+
 end Brownian
 
 end Discharge
