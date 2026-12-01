@@ -42,8 +42,9 @@ the Vasicek market's price of the unit payment is the affine form
 discount factor is almost surely the affine form at the library's short rate
 (`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
 Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
-driver kernel's Wiener integral (`Rates.wienerIntegralLp_kernel_eq`,
-`Rates.vasicekShortRate_ae_eq_driver`, `Rates.integratedRate_ae_eq_driver`). Corpus: 935 → 936
+driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
+`Rates.integratedRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
+`e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
 entries; 76 in `interest_rates.json`.
 
 Not proved: the pathwise identification of the Wiener integral `wienerIntegralLp` with the
