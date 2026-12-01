@@ -11,7 +11,7 @@ public import MathFin.Models.Credit.Cox
 # The bootstrapped hazard curve: recovery is not identifiable
 
 The credit triangle (`MathFin.Cox.cdsFairSpreadTV_const`: the flat-curve par spread is
-`λ · (1 − R)` for any rate curve) pins down the product `λ · (1 − R)` and not its two
+`λ · (1 − R)` at any constant discount rate) pins down the product `λ · (1 − R)` and not its two
 factors: two flat curves with `λ₁ · (1 − R₁) = λ₂ · (1 − R₂)` carry the same fair spread
 at every tenor, and conversely. This is why recovery is fixed by convention rather than
 calibrated (Bagaria ch. 16, remark after Calculation 16.6; Hull eq. 24.2, where the

@@ -45,7 +45,8 @@ Corpus counts: 935 to 936 entries, 891 to 892 full, 26 reduced cores unchanged. 
 proved: the repricing bootstrap proper (each segment solved from a quoted spread through
 the par-spread balance — transcendental in the new segment hazard even at a zero rate),
 the payment-convention error of Calculation 16.6, and the average-hazard comparison on a
-non-flat curve (the scan's S8 row, dropped as the definition itself states it).
+non-flat curve, which is already stated by `Cox.cdsFairSpreadTV`'s definition (the spread
+is the survival-weighted mean of `(1 - R) * h` over the discount-and-survival weight).
 
 ### The 2026-11-25 merge
 
