@@ -32,7 +32,7 @@ One `full` entry in `benchmarks/interest_rates.json`. The corpus goes from 935 t
 entries (892 full).
 
 - **`mf-inflation-two-measures`** (MathFin/Models/Rates/Inflation.lean): the pricing-kernel
-  gap, Bagaria ch. 17's remark after eq. 17.7 (p. 294). For any base measure, a positive
+  gap, Bagaria ch. 17's remark after eq. 17.7 (p. 293). For any base measure, a positive
   measurable numéraire terminal `B` with `0 < 𝔼[1/B]` and any payoff `X`
   (`forwardMeasure_mean_eq_add_cov`), the forward measure's mean of `X` is the base mean plus
   the covariance numerator over the kernel mean:

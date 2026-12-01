@@ -58,8 +58,9 @@ either: only its normalisation under the `S`-forward measure is.
 * `breakeven_eq`: for `I₀ > 0`, if a zero-coupon inflation swap is fair under the nominal
   `T`-forward measure, then `(1+b)^T = Pʳ(0,T) / Pⁿ(0,T)`.
 * `forwardMeasure_mean_eq_add_cov`: the pricing-kernel gap. The `T`-forward measure's mean of
-  a payoff minus the base measure's mean is the covariance of the payoff with the numéraire
-  reciprocal, over the kernel mean (the chapter's remark after eq. 17.7).
+  a payoff minus the base measure's mean is the covariance numerator — the covariance of the
+  payoff with the numéraire reciprocal under integrability — over the kernel mean (the
+  chapter's remark after eq. 17.7, p. 293).
 * `yoyRatioExp_gaussian`: for independent standard normals `Z₁, Z₂`, `Vⁿ, Vʳ ≥ 0` and `ρ² ≤ 1`,
   the closed form of `𝔼[exp(Bⁿ·yⁿ − Bʳ·yʳ)]` for the two correlated Gaussian rate deviations.
 * `yoyRatioExp_gaussian_cov`: the same closed form with the correlation replaced by a covariance
@@ -147,7 +148,7 @@ end MathFin.Inflation.ZCSwap
 
 The chapter's remark after eq. (17.7): the breakeven is "the expectation under the nominal
 T-forward measure, which differs from the real-world expectation by the covariance of
-inflation with the pricing kernel" (p. 294),
+inflation with the pricing kernel" (p. 293),
 
   `𝔼^T[I_T] = 𝔼^P[I_T] + Cov^P(M_T, I_T) / 𝔼^P[M_T]`,
 
@@ -167,7 +168,7 @@ namespace MathFin.Inflation.KernelGap
 
 variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
 
-/-- **The pricing-kernel gap** (the chapter's remark after eq. 17.7, p. 294). For any base
+/-- **The pricing-kernel gap** (the chapter's remark after eq. 17.7, p. 293). For any base
 measure `Q`, a positive measurable numéraire terminal `B` whose reciprocal has positive mean,
 and any payoff `X`,
 
@@ -177,8 +178,9 @@ where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)` — the co
 with the numéraire reciprocal, the density of `MathFin.forwardMeasure Q B` up to its mean —
 when both integrals are the honest ones (integrability, not hypothesized); in general it is
 that difference of integrals, and the identity needs no integrability. Reading the base
-measure as the physical one and the numéraire as the discount factor, this is the chapter's
-display: the gap between the T-forward and the physical mean of the same payoff is the
+measure as the physical one and the numéraire reciprocal as the chapter's kernel — the
+discount factor times the density — this is the chapter's display: the gap between the
+T-forward and the physical mean of the same payoff is the
 covariance of the payoff with the numéraire reciprocal, over the reciprocal's mean. Instantiating
 `X := I_T/I₀` puts the zero-coupon swap's floating leg on the left, so the breakeven
 factor `Pʳ(0,T)/Pⁿ(0,T)` is its T-forward mean (`forwardIndex_eq`:
