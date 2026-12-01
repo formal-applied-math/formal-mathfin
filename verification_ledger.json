@@ -3,20 +3,6 @@
     "description": "benchmark verification ledger; see tools/verify/ledger.py"
   },
   "entries": {
-    "mf-bisection-straddle": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-30",
-      "elapsed_s": 3.9,
-      "input_hash": "61c802502fbcef0eee793cf4bf7a38df90a916a1bfbc3a5b5d36e5b94ddcdf43",
-      "verified_at_commit": "429419c"
-    },
-    "mf-bsV-sigma-zero-limit": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-11-30",
-      "elapsed_s": 2.8,
-      "input_hash": "dcfa0b7647f518f0bd6c2608f6c2f3b1402ae98d13f043144b65b7ce55e38e28",
-      "verified_at_commit": "429419c"
-    },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-11-29",
@@ -24,12 +10,12 @@
       "input_hash": "48152e8c64755261e47add20049314bf03c4326260301bdd54433b4dbe6c1572",
       "verified_at_commit": "806e08c"
     },
-    "mf-implied-vol-existence": {
+    "mf-implied-vol-safeguarded-newton": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-11-30",
-      "elapsed_s": 3.0,
-      "input_hash": "aa38cd68d73db0a256bce4e0ca5f29a47e81610114eb5cc5c7558cd2fd3fbfd1",
-      "verified_at_commit": "429419c"
+      "elapsed_s": 2.3,
+      "input_hash": "9daa26cf6f8c81b7cda8ee52093fe0652bc4d18a08c5459aff1833be5a6e3449",
+      "verified_at_commit": "da6f763"
     }
   }
 }

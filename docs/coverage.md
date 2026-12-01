@@ -2390,10 +2390,8 @@ the Black–Scholes market through `price_europeanCall_constGirsanovMeasure`; th
 restates `exists_impliedVol_of_lt`, the market corollary `impliedVol_eq_model_vol` (which needs no
 range hypothesis: the model volatility is the only positive volatility pricing to the call) and
 `impliedVol_eq_zero_iff_not_mem_Ioo`; the limit entry restates the market corollary
-`tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration is not formalized
-(issue #317's third task); `impliedVol_bracket_exists` is not renamed (the
-issue scopes that rename to its corpus entry's next touch, and that entry is
-not touched here).
+`tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration and the rename of the
+generic bracket lemma moved to a follow-up issue (#661), delivered in the section below.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
@@ -2405,6 +2403,46 @@ The blueprint node
 `thm:implied-vol-existence` is delivered (frontier entry removed,
 `MathFin.exists_impliedVol_of_lt` tagged). `lake build` and `lake lint` pass;
 the ledger rows come from the hosted sweep on the branch.
+
+### Bracketed iteration with a Newton proposal; the generic bracket lemma moved and renamed (2026-11-29)
+
+One new entry, `mf-implied-vol-safeguarded-newton` ("Bracketed Iteration with a Newton Proposal:
+Enclosure and Bisection Rate"), with `formalization_status: reduced_core`. The iteration splits a
+straddling volatility bracket at a proposed point (`splitStep`), replaces a proposal outside the
+open bracket by the midpoint, then takes one bisection step. Proved for an arbitrary proposal
+`g : ℝ × ℝ → ℝ` (`MathFin.bsV_safeguarded_tendsto_root`,
+`MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
+`MathFin/Probability/Analysis/SafeguardedBisection.lean`): every bracket stays in `[σ_lo, σ_hi]`
+and contains the unique positive volatility `σ` pricing to `C`, every step at least halves the
+bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the midpoint estimate is within
+half the current width of `σ` (an a posteriori bound, `abs_safeguardedMid_sub_le`), and the iterates
+converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. The Newton case is a corollary
+(`MathFin.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
+iterates and the limit `impliedVol` from the bracket alone): the proposal is the Newton step of
+`bsV − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsV_sub_bsVega`
+justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
+not use it. The nested-bracket limit argument of
+`bisect_tendsto_root` is generalized to a sequence of straddling brackets
+(`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use. The
+bracket step of both is one `splitStep` (`bisectStep_eq_splitStep`), and the invariant and
+monotone endpoints of both are `iterate_straddle_invariant`, `monotone_iterate_fst`,
+`antitone_iterate_snd`. The guaranteed rate is one halving per step; a step uses up to three
+evaluations of `f` (midpoint for the Newton step, the proposal, the new midpoint), so per
+evaluation the guarantee is weaker than bisection's. Not derived: the
+local quadratic rate of Newton's method for the iteration (`newtonStep_quadratic_error` stays the
+only quadratic-rate statement), so the entry is `reduced_core`: what is proved is the bisection
+rate and the enclosure. The rename: `impliedVol_bracket_exists` is now
+`existsUnique_root_Ioo_of_strictMonoOn` (generic in `f`, with neutral binders `a b c`, in
+`MathFin/Probability/Analysis/BisectionStraddle.lean` next to `exists_root_of_nested_straddle`);
+its corpus entry `mf-impliedvol-bracket` is retitled "Unique Root in a Bracket for a Continuous
+Strictly Increasing Function" and moves with it, and no alias is left. The blueprint node
+`thm:implied-vol-newton` ("Bracketed iteration with a Newton proposal: enclosure and bisection
+rate") is delivered (frontier entry removed, `MathFin.impliedVol_safeguardedNewton_converges`
+tagged).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.

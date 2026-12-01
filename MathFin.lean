@@ -117,6 +117,9 @@ public import MathFin.Probability.Analysis.Bisection
 -- The straddle form of the bisection method: a step preserves the straddle, and continuity
 -- plus an initial straddle converge the nested endpoints to a root
 public import MathFin.Probability.Analysis.BisectionStraddle
+-- Safeguarded bisection: any proposal point split at, kept inside the bracket, with the
+-- enclosure, the halving and the convergence of bisection
+public import MathFin.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
 public import MathFin.Probability.Laws.Quantile
@@ -472,6 +475,9 @@ public import MathFin.Models.BlackScholes.ImpliedVolatility
 -- Implied volatility for every arbitrage-free price: the sigma -> 0+ limit, existence on
 -- the whole no-arbitrage range, the impliedVol function, and bisection at a threshold
 public import MathFin.Models.BlackScholes.ImpliedVolExistence
+-- Bracketed iteration with a Newton proposal for the implied volatility: the proposal kept
+-- inside a straddling bracket, with the enclosure, the halving and the convergence of bisection
+public import MathFin.Models.BlackScholes.ImpliedVolNewton
 -- SABR (Hagan-Kumar-Lesniewski-Woodward 2002) lognormal implied-vol asymptotic
 -- approximation: eq. 2.17 -> eq. 2.18 as K -> f, backbone law, ATM Black-76 price
 public import MathFin.Models.StochVol.SABRImpliedVol
