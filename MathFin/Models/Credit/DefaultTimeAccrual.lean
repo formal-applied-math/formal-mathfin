@@ -325,7 +325,7 @@ private theorem abs_sub_le_of_hasDeriv {g g' : ℝ → ℝ} {K a b x y : ℝ}
       (fun z hz ↦ hb z (hmem z (hIco z hz))) w hw
     simpa [Real.norm_eq_abs] using hbound
   rcases le_total x y with hxy | hxy
-  · rw [abs_of_nonneg (show (0:ℝ) ≤ y - x by linarith)]
+  · rw [abs_of_nonneg (show (0 : ℝ) ≤ y - x by linarith)]
     exact hseg x y hxy hx hy y ⟨hxy, le_refl _⟩
   · have h1 := hseg y x hxy hy hx x ⟨hxy, le_refl _⟩
     rw [abs_sub_comm (g y) (g x), abs_of_nonpos (sub_nonpos.2 hxy)]
@@ -341,8 +341,8 @@ private theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (h
   have hint : IntervalIntegrable h volume u v := hh.intervalIntegrable u v
   have hint0 : IntervalIntegrable h volume 0 u := hh.intervalIntegrable 0 u
   have hsplit : cumulativeIntensity h u + ∫ x in u..v, h x = cumulativeIntensity h v := by
-    rw [show cumulativeIntensity h u = ∫ x in (0:ℝ)..u, h x from rfl,
-      show cumulativeIntensity h v = ∫ x in (0:ℝ)..v, h x from rfl]
+    rw [show cumulativeIntensity h u = ∫ x in (0 : ℝ)..u, h x from rfl,
+      show cumulativeIntensity h v = ∫ x in (0 : ℝ)..v, h x from rfl]
     exact intervalIntegral.integral_add_adjacent_intervals hint0 hint
   have hge : cumulativeIntensity h u ≤ cumulativeIntensity h v := by
     rw [← hsplit]
@@ -351,24 +351,25 @@ private theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (h
     linarith
   have hform : hazardSurvival h = fun t ↦ Real.exp (-(cumulativeIntensity h t)) := rfl
   rw [hform]
-  show Real.exp (-cumulativeIntensity h v) ≤ Real.exp (-cumulativeIntensity h u)
+  change Real.exp (-cumulativeIntensity h v) ≤ Real.exp (-cumulativeIntensity h u)
   exact Real.exp_monotone (neg_le_neg_iff.2 hge)
 
 /-- The derivative of the flat discount curve. -/
 private theorem hasDerivAt_flat {r : ℝ} (z : ℝ) :
-    HasDerivAt (fun y : ℝ ↦ Real.exp (-(r * y))) (Real.exp (-(r * z)) * -(r * 1)) z :=
+    HasDerivAt (fun y : ℝ ↦ Real.exp (-(r * y)))
+        (Real.exp (-(r * z)) * -(r * 1)) z :=
   (((hasDerivAt_id z).const_mul r).neg).exp
 
 private theorem osc_flat_le {r T δ K : ℝ} {t : ℕ → ℝ≥0} {n : ℕ}
     (hgrid : IsGridOfMesh t n T δ)
-    (hb : ∀ z ∈ Set.Icc (0:ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K)
+    (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K)
     (i : ℕ) (hi : i < n) (s : ℝ) (hs : s ∈ Set.Icc (t i : ℝ) (t (i + 1) : ℝ)) :
     |Real.exp (-(r * (t (i + 1) : ℝ))) - Real.exp (-(r * s))| ≤ K * δ := by
   have hTend : (t (i + 1) : ℝ) ≤ T :=
     hgrid.2.2.1 ▸ NNReal.coe_le_coe.2 (hgrid.1 (Nat.succ_le_of_lt hi))
   obtain ⟨hs1, hs2⟩ := hs
   have hsub : |(t (i + 1) : ℝ) - s| ≤ δ := by
-    rw [abs_of_nonneg (show (0:ℝ) ≤ (t (i + 1) : ℝ) - s by linarith)]
+    rw [abs_of_nonneg (show (0 : ℝ) ≤ (t (i + 1) : ℝ) - s by linarith)]
     calc (t (i + 1) : ℝ) - s ≤ (t (i + 1) : ℝ) - t i := by linarith
     _ ≤ δ := hgrid.2.2.2 i hi
   have hK : 0 ≤ K := le_trans (abs_nonneg _) (hb s
@@ -380,7 +381,7 @@ private theorem osc_flat_le {r T δ K : ℝ} {t : ℕ → ℝ≥0} {n : ℕ}
 
 private theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (r T δ K : ℝ) (hT : 0 ≤ T) (hδ : 0 ≤ δ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
-    (hb : ∀ z ∈ Set.Icc (0:ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K) :
+    (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K) :
     |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsLosses r h T| ≤ K * δ := by
   have key := abs_sum_mul_integral_sub_integral_le (g := fun s : ℝ ↦ Real.exp (-(r * s)))
@@ -406,23 +407,23 @@ private theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (
       DefaultDensity.integral_defaultDensity_zero hh]
     linarith [hazardSurvival_pos h T]
   have hK0 : 0 ≤ K := le_trans (abs_nonneg _)
-    (hb 0 ⟨(by norm_num : (0:ℝ) ≤ 0), hT⟩)
+    (hb 0 ⟨(by norm_num : (0 : ℝ) ≤ 0), hT⟩)
   calc |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsLosses r h T|
       = |(∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
           * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), DefaultDensity.defaultDensity h s)
         - (∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * DefaultDensity.defaultDensity h s)| := by
         rw [hsum, hint]
-    _ ≤ K * δ * ∫ s in (0:ℝ)..T, |DefaultDensity.defaultDensity h s| := key
+    _ ≤ K * δ * ∫ s in (0 : ℝ)..T, |DefaultDensity.defaultDensity h s| := key
     _ ≤ K * δ := (mul_le_mul_of_nonneg_left hbound (mul_nonneg hK0 hδ)).trans_eq (by ring)
 
 private theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (r T δ K : ℝ)
     (hT : 0 ≤ T) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
-    (hb : ∀ z ∈ Set.Icc (0:ℝ) T, |(Real.exp (-(r * z)) * -(r * 1)) * hazardSurvival h z
+    (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |(Real.exp (-(r * z)) * -(r * 1)) * hazardSurvival h z
         + Real.exp (-(r * z)) * (-defaultDensity h z)| ≤ K) :
     |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsAnnuity r h T| ≤ K * δ * T := by
-  have hg : ∀ z ∈ Set.Icc (0:ℝ) T,
+  have hg : ∀ z ∈ Set.Icc (0 : ℝ) T,
       HasDerivAt (fun y : ℝ ↦ Real.exp (-(r * y)) * hazardSurvival h y)
         ((Real.exp (-(r * z)) * -(r * 1)) * hazardSurvival h z
           + Real.exp (-(r * z)) * (-defaultDensity h z)) z := fun z _ ↦
@@ -446,7 +447,7 @@ private theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) 
           le_trans hz.2 (hTend i hi)⟩)).trans
       (mul_le_mul_of_nonneg_left (by
         obtain ⟨hs1, hs2⟩ := hs
-        rw [abs_of_nonneg (show (0:ℝ) ≤ (t (i + 1) : ℝ) - s by linarith)]
+        rw [abs_of_nonneg (show (0 : ℝ) ≤ (t (i + 1) : ℝ) - s by linarith)]
         calc (t (i + 1) : ℝ) - s ≤ (t (i + 1) : ℝ) - t i := by linarith
         _ ≤ δ := hgrid.2.2.2 i hi) hK))
   beta_reduce at key
@@ -467,7 +468,7 @@ private theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) 
           * hazardSurvival h (t (i + 1) : ℝ) * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), (1 : ℝ))
         - (∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * hazardSurvival h s * (1 : ℝ))| := by
         rw [hsum, hint]
-    _ ≤ K * δ * ∫ s in (0:ℝ)..T, |(1 : ℝ)| := key
+    _ ≤ K * δ * ∫ s in (0 : ℝ)..T, |(1 : ℝ)| := key
     _ = K * δ * T := by rw [hone]
 
 private theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
@@ -482,7 +483,8 @@ private theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hpo
   have hnonneg : 0 ≤ cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u)))
       (hazardSurvival h) t n :=
     Finset.sum_nonneg fun i hi ↦ mul_nonneg (Real.exp_pos _).le
-      (mul_nonneg (div_nonneg (hD0 i) (by norm_num : (0:ℝ) ≤ 2)) (hSneg i (Finset.mem_range.1 hi)))
+      (mul_nonneg (div_nonneg (hD0 i) (by norm_num : (0 : ℝ) ≤ 2))
+        (hSneg i (Finset.mem_range.1 hi)))
   have hterm : ∀ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
       * (((t (i + 1) : ℝ) - t i) / 2 * (hazardSurvival h (t i : ℝ)
         - hazardSurvival h (t (i + 1) : ℝ)))
@@ -493,8 +495,8 @@ private theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hpo
     rw [← mul_assoc, mul_comm (Real.exp (-(r * (t (i + 1) : ℝ))))
       (((t (i + 1) : ℝ) - t i) / 2), mul_assoc]
     exact mul_le_mul_of_nonneg_right
-      ((div_le_div_iff₀ (by norm_num : (0:ℝ) < 2) (by norm_num : (0:ℝ) < 2)).2
-        (mul_le_mul_of_nonneg_right (hgrid.2.2.2 i hin) (by norm_num : (0:ℝ) ≤ 2)))
+      ((div_le_div_iff₀ (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 2)).2
+        (mul_le_mul_of_nonneg_right (hgrid.2.2.2 i hin) (by norm_num : (0 : ℝ) ≤ 2)))
       (mul_nonneg (Real.exp_pos _).le (hSneg i hin))
   have hle : cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
@@ -561,7 +563,7 @@ open Cox DefaultDensity
 
 variable {h : ℝ → ℝ}
 
-private theorem flatDeriv_bound {r T z : ℝ} (hz : z ∈ Set.Icc (0:ℝ) T) :
+private theorem flatDeriv_bound {r T z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) T) :
     |Real.exp (-(r * z)) * -(r * 1)| ≤ |r| * Real.exp (|r| * T) := by
   have hrz : -(r * z) ≤ |r| * T := by
     have h1 : |r * z| ≤ |r| * T := by
@@ -573,7 +575,7 @@ private theorem flatDeriv_bound {r T z : ℝ} (hz : z ∈ Set.Icc (0:ℝ) T) :
   exact mul_le_mul_of_nonneg_left (Real.exp_monotone hrz) (abs_nonneg r)
 
 private theorem annDeriv_bound {h : ℝ → ℝ} (hnn : ∀ s, 0 ≤ h s) {r T hbar z : ℝ}
-    (hz : z ∈ Set.Icc (0:ℝ) T) (hbdd : ∀ s ∈ Set.Icc (0:ℝ) T, h s ≤ hbar) (hbar0 : 0 ≤ hbar) :
+    (hz : z ∈ Set.Icc (0 : ℝ) T) (hbdd : ∀ s ∈ Set.Icc (0 : ℝ) T, h s ≤ hbar) (hbar0 : 0 ≤ hbar) :
     |(Real.exp (-(r * z)) * -(r * 1)) * hazardSurvival h z
         + Real.exp (-(r * z)) * (-defaultDensity h z)|
       ≤ (|r| + hbar) * Real.exp (|r| * T) := by
@@ -623,20 +625,22 @@ private theorem cdsAnnuity_ge_a0 {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
     (r T : ℝ) (hT : 0 ≤ T) :
     Real.exp (-(|r| * T)) * hazardSurvival h T * T ≤ Cox.cdsAnnuity r h T := by
   have h1 : Cox.cdsAnnuity r h T
-      = ∫ s in (0:ℝ)..T, Real.exp (-(r * s)) * hazardSurvival h s := rfl
+      = ∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * hazardSurvival h s := rfl
   rw [h1]
-  have hexp : ∀ s ∈ Set.Icc (0:ℝ) T, Real.exp (-(|r| * T)) ≤ Real.exp (-(r * s)) := by
+  have hexp : ∀ s ∈ Set.Icc (0 : ℝ) T, Real.exp (-(|r| * T)) ≤ Real.exp (-(r * s)) := by
     intro s hs
     refine Real.exp_monotone ?_
     have h2 : |r * s| ≤ |r| * T := by
       rw [abs_mul, abs_of_nonneg hs.1]
       exact mul_le_mul_of_nonneg_left hs.2 (abs_nonneg r)
     linarith [abs_le.1 h2]
+  have hInt : IntervalIntegrable (fun s : ℝ ↦ Real.exp (-(r * s)) * hazardSurvival h s)
+      volume (0 : ℝ) T :=
+    ((by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-(r * s))).mul
+      (continuous_iff_continuousAt.2 fun t ↦ (hasDerivAt_hazardSurvival
+        hh.locallyIntegrable hh.continuousAt).continuousAt)).intervalIntegrable 0 T
   refine le_trans (le_of_eq ?_) (intervalIntegral.integral_mono_on hT
-    (continuous_const.intervalIntegrable (μ := volume) 0 T)
-    (((by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-(r * s))).mul
-      (continuous_iff_continuousAt.2 fun _ ↦
-        (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt)).intervalIntegrable (μ := volume) 0 T)
+    (continuous_const.intervalIntegrable (μ := volume) 0 T) hInt
     (fun s hs ↦ mul_le_mul (hexp s hs) (hazardSurvival_antitone hh hnn hs.2)
       (hazardSurvival_pos h T).le (Real.exp_pos _).le))
   · rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
