@@ -63,30 +63,31 @@ open Real Set Finset intervalIntegral MeasureTheory
 
 /-! ### The piecewise-constant curve: the bootstrap recursion -/
 
-/-- The hazard integral over one quoted segment: `h` constant `λ i` on the segment
-through `t i` and `t (i+1)` integrates to `λ i · (t (i+1) − t i)`, in either order of
-the endpoints. -/
-private theorem segment_hazard_integral {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
-    ∫ s in t i..t (i+1), h s = lam i * (t (i+1) - t i) := by
-  rw [integral_congr (f := h) (g := fun _ : ℝ ↦ lam i)
+/-- The bootstrap step: the hazard is the flat rate `lam i` on the segment through
+`t i` and `t (i+1)`, so the cumulative hazard at the segment's end is the cumulative
+hazard at its start plus `lam i * (t (i+1) - t i)`. The segment integral and the
+prefix integrability the split needs are discharged in the proof: the hazard is
+constant on each segment, hence integrable on every prefix of the grid. -/
+private theorem cumHazard_step {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
+    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
+    cumHazard h (t (i + 1)) = cumHazard h (t i) + lam i * (t (i+1) - t i) := by
+  have hint : ∀ k : ℕ, IntervalIntegrable h volume 0 (t k) := by
+    intro k
+    induction k with
+    | zero => rw [ht0]
+    | succ k ih =>
+      exact ih.trans (IntervalIntegrable.congr_uIoo intervalIntegrable_const
+        (f := fun _ : ℝ ↦ lam k) (g := h)
+        fun s hs ↦ (hh k s (Set.uIoo_subset_uIcc_self hs)).symm)
+  have hsegint : IntervalIntegrable h volume (t i) (t (i + 1)) :=
+    IntervalIntegrable.congr_uIoo intervalIntegrable_const
+      (f := fun _ : ℝ ↦ lam i) (g := h)
+      fun s hs ↦ (hh i s (Set.uIoo_subset_uIcc_self hs)).symm
+  simp only [cumHazard, cumulativeIntensity]
+  rw [← integral_add_adjacent_intervals (hint i) hsegint,
+    integral_congr (f := h) (g := fun _ : ℝ ↦ lam i)
       (show EqOn h (fun _ : ℝ ↦ lam i) (uIcc (t i) (t (i + 1))) from fun s hs ↦ hh i s hs),
     intervalIntegral.integral_const, smul_eq_mul, mul_comm]
-
-/-- The hazard is interval integrable on one quoted segment. -/
-private theorem segmentIntegrable {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
-    IntervalIntegrable h volume (t i) (t (i + 1)) :=
-  IntervalIntegrable.congr_uIoo intervalIntegrable_const
-    (f := fun _ : ℝ ↦ lam i) (g := h) fun s hs ↦ (hh i s (Set.uIoo_subset_uIcc_self hs)).symm
-
-/-- The hazard is interval integrable on every prefix of the quoted grid. -/
-private theorem intervalIntegrable_prefix {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
-    (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIcc (t i) (t (i + 1)) → h s = lam i) (k : ℕ) :
-    IntervalIntegrable h volume 0 (t k) := by
-  induction k with
-  | zero => rw [ht0]
-  | succ k ih => exact ih.trans (segmentIntegrable hh k)
 
 /-- **The bootstrap recursion for the cumulative hazard.** On a quoted grid
 `t 0 = 0, t 1, …, t n` with the hazard equal to `λ i` on the segment through `t i` and
@@ -103,12 +104,7 @@ theorem cumHazard_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) 
       rw [ht0]
       simp only [cumHazard, cumulativeIntensity, intervalIntegral.integral_same,
         Finset.range_zero, Finset.sum_empty]
-    | succ k ih =>
-      have hsplit : cumHazard h (t (k+1)) = cumHazard h (t k) + lam k * (t (k+1) - t k) := by
-        simp only [cumHazard, cumulativeIntensity]
-        rw [← integral_add_adjacent_intervals (intervalIntegrable_prefix ht0 hh k)
-          (segmentIntegrable hh k), segment_hazard_integral hh k]
-      rw [hsplit, ih, Finset.sum_range_succ]
+    | succ k ih => rw [cumHazard_step ht0 hh k, ih, Finset.sum_range_succ]
   exact key n
 
 /-- **The survival curve of a bootstrapped piecewise-constant hazard factorises over
@@ -140,10 +136,8 @@ theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : �
       = rexp (-(lam i * (t (i+1) - t i))) := by
     simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
   have hsplit : cumulativeIntensity h (t (i+1))
-      = cumulativeIntensity h (t i) + lam i * (t (i+1) - t i) := by
-    simp only [cumulativeIntensity]
-    rw [← integral_add_adjacent_intervals (intervalIntegrable_prefix ht0 hh i)
-      (segmentIntegrable hh i), segment_hazard_integral hh i]
+      = cumulativeIntensity h (t i) + lam i * (t (i+1) - t i) :=
+    cumHazard_step ht0 hh i
   rw [hflat]
   simp only [hazardSurvival, survivalFromIntensity, hsplit, neg_add, Real.exp_add]
 

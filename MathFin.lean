@@ -693,6 +693,8 @@ public import MathFin.Models.Credit.CDSTimeVarying
 public import MathFin.Models.Credit.Cox
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFin.Models.Credit.DefaultDensity
+-- Recovery is not identifiable from the CDS spread; the piecewise-constant hazard bootstrap
+public import MathFin.Models.Credit.HazardBootstrap
 -- CVA under exposure independent of default (Fubini reduction; Gaussian expected exposure in
 -- closed form)
 public import MathFin.Models.Credit.CVA

@@ -26,6 +26,27 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### Recovery is not identifiable; the piecewise-constant hazard bootstrap (2026-12-01)
+
+`mf-hazard-curve-bootstrap`, `MathFin/Models/Credit/HazardBootstrap.lean` (new module).
+Two flat hazard curves carry the same CDS fair spread at tenor `T` iff
+`lam1 * (1 - R1) = lam2 * (1 - R2)` (`cdsFairSpreadTV_flat_eq_iff`, through
+`Cox.cdsFairSpreadTV_const`), and any admissible flat pair with `lam1 != lam2` and
+`lam1 * (1 - R1) <= lam2` admits a distinct admissible mate at the same spread
+(`exists_cdsFlatPair_distinct`) — Bagaria ch. 16, the remark after Calculation 16.6,
+and Hull OFOD 11e eq. 24.2. The bootstrap layer: for a hazard constant on each segment
+of a quoted grid, the cumulative hazard at quoted maturity is the running sum of segment
+hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
+`survival_product_eq_exp_sum` (`hazardSurvival_piecewise_const`), the segment recursion
+is multiplicative (`hazardSurvival_segment_mul`), and the forward default probability of
+a segment is the survival at its start times the flat segment probability
+(`defaultProb_segment_eq`) — Bagaria ch. 16, §16.4, the rates-credit dictionary.
+Corpus counts: 935 to 936 entries, 891 to 892 full, 26 reduced cores unchanged. Not
+proved: the repricing bootstrap proper (each segment solved from a quoted spread through
+the par-spread balance — transcendental in the new segment hazard even at a zero rate),
+the payment-convention error of Calculation 16.6, and the average-hazard comparison on a
+non-flat curve (the scan's S8 row, dropped as the definition itself states it).
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
