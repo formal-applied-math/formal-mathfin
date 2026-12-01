@@ -177,8 +177,8 @@ and any payoff `X`,
 
 where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)` — the covariance of the payoff
 with the numéraire reciprocal, the density of `MathFin.forwardMeasure Q B` up to its mean —
-when `Q` is a probability measure and both integrals are the honest ones (integrability, not
-hypothesized); in general it is
+when `Q` is a probability measure and `1/B`, `X`, `X/B` are integrable (not hypothesized); in
+general it is
 that difference of integrals, and the identity needs no integrability. Reading the base
 measure as the physical one and the numéraire reciprocal as the chapter's kernel — the
 discount factor times the density — this is the chapter's display: the gap between the
