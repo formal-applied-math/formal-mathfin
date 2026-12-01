@@ -26,6 +26,27 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### The pricing-kernel gap (2026-12-02)
+
+One `full` entry in `benchmarks/interest_rates.json`. The corpus goes from 935 to 936
+entries (892 full).
+
+- **`mf-inflation-two-measures`** (MathFin/Models/Rates/Inflation.lean): the pricing-kernel
+  gap, Bagaria ch. 17's remark after eq. 17.7 (p. 294). For any base measure, a positive
+  measurable numéraire terminal `B` with `0 < 𝔼[1/B]` and any payoff `X`
+  (`forwardMeasure_mean_eq_add_cov`), the forward measure's mean of `X` is the base mean plus
+  the covariance numerator over the kernel mean:
+  `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`, the density of
+  `MathFin.forwardMeasure Q B` against its base being `(1/B)/𝔼[1/B]`. Proved by
+  `MathFin.forwardMeasure_price` — the `thm:forward-measure` route `forwardIndex_eq` takes —
+  and field algebra; no integrability hypothesis (the numerator is the honest covariance
+  `Cov^Q(1/B, X)` under integrability, spelled as a difference of integrals otherwise).
+  Disclosed out of scope: the chapter's eq. 17.8 identity is not restated here — its
+  unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio` (landed
+  2026-11-25) and its conditional form remains open; the chapter's kernel folds two numéraire
+  changes into one, the library states the identity per change of numéraire with the base
+  slot free. Axioms-clean, `full`.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
