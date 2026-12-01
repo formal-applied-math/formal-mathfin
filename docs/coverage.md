@@ -3772,14 +3772,16 @@ corrected annuity carries.
   (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)).
 - Jump to default (Def. 16.9): the recovery complement less the marked value splits into the
   survival-weighted protection reserve plus the premium mark
-  (`jumpToDefaultBuyer_value_cdsBuyerAccrual`).
+  (`jumpToDefaultBuyer_value_cdsBuyerAccrual`); under the Cox default time the value theorems
+  apply with the hypotheses discharged (`value_cdsBuyerAccrual_coxDefaultTime`).
 - The payment-convention cost is first order in the mesh: on grids of mesh at most `δ` under a
-  continuous positive hazard, `|cdsLossesGrid − Cox.cdsLosses| ≤ |r|e^{|r|T} δ`
-  and `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄)e^{|r|T} δ T` (all three are public
-  theorems — `abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le` —
-  proved from `abs_sum_mul_integral_sub_integral_le` with general-K statements; the constants
-  quoted here are the docstrings' instantiation guidance for `K`, not the proved statements),
-  and the grid accrual is at most `(δ/2)` times the grid losses.
+  continuous nonnegative hazard, `|cdsLossesGrid − Cox.cdsLosses| ≤ |r|e^{|r|T} δ`
+  and `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄)e^{|r|T} δ T` — the first two are public
+  theorems (`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`) proved from
+  `abs_sum_mul_integral_sub_integral_le` with general-K statements, the constants quoted here
+  being the docstrings' instantiation guidance for `K`, not the proved statements — and the
+  grid accrual is at most `(δ/2)` times the grid losses (`abs_cdsAccrualGrid_le`, public, a
+  termwise sum bound).
 
 Not proved: the exact `τ`-dated accrual (not expressible as a fixed-observation payoff); the
 spread-level leading constant `rδ/2` of eq. (16.5) (an approximation — the bounds above carry

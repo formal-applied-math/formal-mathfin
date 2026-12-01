@@ -31,10 +31,12 @@ the change in value for a spread move `Δ` is `−Δ` times the risky annuity
 basis point), the mark of a contract struck at `K` against the par spread is
 `(par − K) · annuity` (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and jump to
 default — the recovery complement less the marked value — splits into the survival-weighted
-protection reserve plus the premium mark (`jumpToDefaultBuyer_value_cdsBuyerAccrual`).
+protection reserve plus the premium mark (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+Cox default time the value theorems apply with the hypotheses discharged
+(`value_cdsBuyerAccrual_coxDefaultTime`).
 
 The first-order cost of the payment convention (Calc. 16.6, eq. (16.5)): on grids of `[0, T]` of
-mesh at most `δ` under a continuous positive hazard, the grid legs stay within an explicit
+mesh at most `δ` under a continuous nonnegative hazard, the grid legs stay within an explicit
 constant times `δ` of the continuous legs (`abs_cdsLossesGrid_sub_le`,
 `abs_cdsAnnuityGrid_sub_le`) and the accrual correction stays within `(δ/2)` times the grid
 losses (`abs_cdsAccrualGrid_le`), from the Riemann–Stieltjes error bound of
@@ -53,6 +55,8 @@ relative error under the accrual convention is an approximation these bounds do 
 * `value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`,
   `value_cdsBuyerAccrual_mark` — CS01 and the upfront mark of eq. (16.6).
 * `jumpToDefaultBuyer_value_cdsBuyerAccrual` — Def. 16.9 against the marked contract value.
+* `value_cdsBuyerAccrual_coxDefaultTime` — the value theorems instantiated at the Cox default
+  time.
 * `abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le` — the
   payment-convention cost is first order in the mesh.
 
@@ -203,6 +207,30 @@ theorem value_cdsBuyerAccrual_eq_zero_iff (hτ : Measurable τ)
       ↔ s = cdsParSpreadGridAccrual D S t R n := by
   rw [value_cdsBuyerAccrual hτ hS, cdsParSpreadGridAccrual, eq_div_iff hA, sub_eq_zero, eq_comm]
 
+section Cox
+
+open MathFin.Cox
+
+variable {μ : Measure Ω} [IsProbabilityMeasure μ] {h : ℝ → ℝ}
+
+/-- **The buyer's accrual CDS under the Cox default time**: the protection buyer's CDS with the
+accrual convention on the grid `t`, priced against the default time built from a unit-exponential
+clock `ξ` by inverting the cumulative hazard of a continuous positive intensity `h` with divergent
+cumulative hazard, is worth `(1 − R)` times the grid losses of the hazard curve less `s` times
+its grid risky annuity — the accrual-convention counterpart of `value_cdsBuyer_coxDefaultTime`,
+and the instantiation that discharges the value section's `hτ`/`hS` hypotheses. -/
+theorem value_cdsBuyerAccrual_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
+    (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (D : ℝ≥0 → ℝ)
+    (t : ℕ → ℝ≥0) (s R : ℝ) (n : ℕ) :
+    (cdsBuyerAccrual t s R n).value μ (fun t _ ↦ D t) (defaultIndicator (coxDefaultTime h ξ))
+      = (1 - R) * cdsLossesGrid D (hazardSurvival h) t n
+        - s * cdsRiskyAnnuityGrid D (hazardSurvival h) t n :=
+  value_cdsBuyerAccrual (measurable_coxDefaultTime hh hpos hξmeas)
+    (measureReal_coxDefaultTime_le hh hpos hdiv hξmeas hξlaw) D t s R n
+
+end Cox
+
 /-- **The buyer's accrual CDS is affine in the spread**: moving the spread from `s` to `s'`
 changes the value by `−(s' − s)` times the grid risky annuity. This is the formal content behind
 CS01 (Bagaria ch. 16, Def. 16.8): for a one-basis-point move, `Δ = 1/10000`, the value changes by
@@ -272,11 +300,6 @@ open Cox DefaultDensity
 
 variable {h : ℝ → ℝ}
 
-private theorem hazardSurvival_le_one {h : ℝ → ℝ} (hnn : ∀ s, 0 ≤ h s) {t : ℝ} (ht : 0 ≤ t) :
-    hazardSurvival h t ≤ 1 :=
-  Real.exp_le_one_iff.2 (neg_nonpos.2
-    (intervalIntegral.integral_nonneg ht fun s _ ↦ hnn s))
-
 private theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     {u v : ℝ} (huv : u ≤ v) : hazardSurvival h v ≤ hazardSurvival h u := by
   have hint : IntervalIntegrable h volume u v := hh.intervalIntegrable u v
@@ -341,7 +364,7 @@ private theorem abs_sub_le_of_osc {g g' : ℝ → ℝ} {K T δ : ℝ} {t : ℕ �
 at most `δ`, for a flat discount derivative bounded by `K` on `[0, T]`: the discretisation error
 of the Riemann–Stieltjes sum is first order in the mesh (Bagaria ch. 16, Calc. 16.6). With
 `K = |r| · e^{|r| T}` this is `|cdsLossesGrid − Cox.cdsLosses| ≤ |r| e^{|r| T} δ`. -/
-theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     (r T δ K : ℝ) (hT : 0 ≤ T) (hδ : 0 ≤ δ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
     (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K) :
     |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
@@ -370,7 +393,7 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : �
     ring
   have hbound : ∫ s in (0 : ℝ)..T, |DefaultDensity.defaultDensity h s| ≤ 1 := by
     rw [intervalIntegral.integral_congr (g := DefaultDensity.defaultDensity h) fun s _ ↦
-        abs_of_nonneg (DefaultDensity.defaultDensity_nonneg (fun s ↦ (hpos s).le) s),
+        abs_of_nonneg (DefaultDensity.defaultDensity_nonneg hnn s),
       DefaultDensity.integral_defaultDensity_zero hh]
     linarith [hazardSurvival_pos h T]
   have hK0 : 0 ≤ K := le_trans (abs_nonneg _)
@@ -438,12 +461,12 @@ theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
 at most `δ`, `|cdsAccrualGrid| ≤ (δ/2) · cdsLossesGrid` for a nonincreasing survival function —
 the accrual correction is first order in the mesh, one half-period's spread on the defaulting
 path. -/
-theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     (r T δ : ℝ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ) :
     |cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n|
       ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
   have hSneg : ∀ i < n, 0 ≤ hazardSurvival h (t i : ℝ) - hazardSurvival h (t (i + 1) : ℝ) :=
-    fun i hi ↦ sub_nonneg.2 (hazardSurvival_antitone hh (fun s ↦ (hpos s).le)
+    fun i hi ↦ sub_nonneg.2 (hazardSurvival_antitone hh hnn
       (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i))))
   have hD0 : ∀ i, 0 ≤ (t (i + 1) : ℝ) - t i :=
     fun i ↦ sub_nonneg.2 (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i)))
