@@ -1622,10 +1622,10 @@
     },
     "mf-bs-spot-derivative-ladder": {
       "benchmark_file": "black_scholes.json",
-      "date": "2026-11-30",
-      "elapsed_s": 4.3,
-      "input_hash": "2bf0758b9b8cfc4fc487d099f8131470190ee7e74dc635d8d777ccf7460b8fc0",
-      "verified_at_commit": "f8683e9"
+      "date": "2026-12-01",
+      "elapsed_s": 3.9,
+      "input_hash": "596f9282694771e3bef222a4bebda892134cbbc348a655e28529cf3fa27aa9a6",
+      "verified_at_commit": "4ed1b5b"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
