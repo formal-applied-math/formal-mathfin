@@ -512,7 +512,7 @@ theorem driftContinuousMod_eq_setIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measura
             refine mul_le_mul (by exact_mod_cast ht) ?_ (integral_nonneg fun s ↦ sq_nonneg _)
               T.coe_nonneg
             exact setIntegral_mono_set hfT.integrable_sq (ae_of_all _ fun s ↦ sq_nonneg _)
-              (Set.Ioc_subset_Ioc_right ht).eventuallyLE
+              (Set.Ioc_subset_Ioc_right ht).eventuallySubset
     · rw [← Real.sqrt_zero, ← mul_zero (T : ℝ)]
       exact (Real.continuous_sqrt.tendsto _).comp (tendsto_const_nhds.mul hωD)
   exact tendsto_nhds_unique hlim_sub hlim_int

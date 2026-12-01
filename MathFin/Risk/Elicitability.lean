@@ -246,7 +246,7 @@ lemma setIntegral_pos_of_ge_on_Ioo {f : ℝ → ℝ} {s : Set ℝ} (hf : Integra
     _ ≤ ∫ u in Ioo a b, f u :=
         setIntegral_mono_on (integrableOn_const (by simp)) (hf.mono_set hsub) measurableSet_Ioo hfδ
     _ ≤ ∫ u in s, f u :=
-        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallyLE
+        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallySubset
 
 /-- **VaR is the unique minimizer of the Rockafellar–Uryasev objective** when the `α`-quantile is
 unique, i.e. the distribution function exceeds `α` right after `VaR_α(X)`. Below VaR the levels
