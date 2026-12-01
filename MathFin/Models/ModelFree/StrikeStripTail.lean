@@ -16,40 +16,48 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Tail bounds of the strike strip
 
-The variance strip `K ↦ C K / K²` of a call price function has a bounded tail: beyond a cut-off
-`A` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the monotonicity bound of
-White's eq. (15). In a market with unit numéraire, for a terminal that stays in `[L, U]`
-almost surely with `0 < L`, and a cut-off `A ≤ U`, this bounds the error of replicating an
-expected log payoff with the strip cut at `A`: the Carr–Madan decomposition of the expected log
-payoff in market prices, cut at `A`, errs by at most the market's call price at `A` over `A`
-(`Market.IsPricingMeasure.expectedLogStripTail_le`).
+The strip `K ↦ C K / K²` of a normalised call price function `C` has a bounded tail: beyond a
+cut-off `A > 0` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the
+monotonicity bound of White's eq. (15). In a market with unit numéraire the same number bounds a
+truncation error (`Market.IsPricingMeasure.expectedLogStripTail_le`): for a terminal that stays
+in `[L, U]` almost surely under a pricing measure, with `0 < L ≤ κ ≤ A ≤ U`, the Carr–Madan
+decomposition of the expected log payoff in market prices, with its call strip cut at `A`, errs
+by at most the market's call price at `A` over `A`.
 
-Near strike zero the roles reverse. The put companion `K ↦ C K + K − 1` (the put–call parity
-companion of `C` at unit forward) satisfies a first-order limit: `(C K + K − 1)/K` tends to
-`1 + d₀`, where `d₀` is the right derivative of `C` at `0`; when `C` prices a terminal law,
-`1 + d₀` is the mass that law holds at strike zero
-(`IsNormalizedCallPrice.putRatio_tendsto`). With second-order data —
-`C` differentiable on the positive strikes with derivative `D`, and `(D t + 1)/t → c` — the ratio
-`(C K + K − 1)/K²` tends to `c / 2` (`IsNormalizedCallPrice.putRatioSq_tendsto`), the `c / 2` of
-White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is that law's density
-at zero. When `1 + d₀ > 0`, the integral of `(C K + K − 1)/K²` over `(a, A]` tends to infinity as
-`a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
+Near strike zero the put companion `K ↦ C K + K − 1`, the put–call parity companion of `C` at
+unit forward, has two limits. With `d₀` the right derivative of `C` at `0`, `(C K + K − 1)/K`
+tends to `1 + d₀` as `K → 0⁺` (`IsNormalizedCallPrice.putRatio_tendsto`); when `C` prices a
+terminal law, `1 + d₀` is the mass that law holds at strike zero. With `C` differentiable on the
+positive strikes with derivative `D` and `(D t + 1)/t → c` as `t → 0⁺`, the ratio
+`(C K + K − 1)/K²` tends to `c / 2` as `K → 0⁺` (`IsNormalizedCallPrice.putRatioSq_tendsto`),
+the `c / 2` of White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is that
+law's density at zero. When `1 + d₀ > 0` and `A > 0`, the integral of `(C K + K − 1)/K²` over
+`(a, A]` tends to infinity as `a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
 
 ## Main results
 
-* `IsNormalizedCallPrice.stripTail_le`: the mass of `C K / K²` beyond a cut-off `A` is at most
-  `C A / A`.
-* `Market.IsPricingMeasure.expectedLogStripTail_le`: replicating the expected log payoff of a
-  bounded terminal by the Carr–Madan strip cut at `A` errs by at most the market's call price at
-  `A` over `A`.
-* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
-  terminal law, the limit is the mass that law holds at strike zero.
-* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c / 2` from `(D t + 1)/t → c`;
-  when `C` prices a terminal law with no atom at zero, the limit is half that law's density at
-  zero.
-* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0`, the integral of
+* `IsNormalizedCallPrice.stripTail_le`: for a normalised call price function `C` and `A > 0`,
+  the integral of `C K / K²` over `(A, ∞)` is at most `C A / A`.
+* `Market.IsPricingMeasure.expectedLogStripTail_le`: in a market with unit numéraire, for a
+  terminal in `[L, U]` almost surely under a pricing measure, with `0 < L ≤ κ ≤ A ≤ U`, the
+  Carr–Madan decomposition of the expected log payoff with its call strip cut at `A` errs by at
+  most the market's call price at `A` over `A`.
+* `IsNormalizedCallPrice.putRatio_tendsto`: for a normalised call price function `C` with right
+  derivative `d₀` at `0`, `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; when `C` prices a terminal
+  law, the limit is the mass that law holds at strike zero.
+* `IsNormalizedCallPrice.putRatioSq_tendsto`: for a normalised call price function `C`
+  differentiable on the positive strikes with derivative `D`, if `(D t + 1)/t → c` as
+  `t → 0⁺`, then `(C K + K − 1)/K² → c / 2` as `K → 0⁺`; when `C` prices a terminal law with
+  no atom at zero, the limit is half that law's density at zero.
+* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: for a normalised call price function `C`
+  with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral of
   `(C K + K − 1)/K²` over `(a, A]` tends to infinity as `a → 0⁺`; when `C` prices a terminal
   law, the hypothesis says the law puts positive mass on strike zero.
+* `antitone_tailIntegral_le`: for `A > 0` and an antitone function `f` with `f K / K²`
+  integrable on `(A, ∞)`, that integral is at most `f A / A`. The bound behind both strip
+  bounds.
+* `tendsto_const_sub_log`: `θ · (c − log a)` tends to infinity as `a → 0⁺` for `θ > 0`. The
+  comparison behind the divergence.
 
 ## References
 
@@ -71,8 +79,9 @@ open MathFin.Contracts
 
 namespace MathFin
 
-/-- **The tail bound behind the strip bound**: for an antitone function, the integral of
-`f K / K²` over `(A, ∞)` is at most `f A / A`, the integral of `1/K²`. -/
+/-- **The tail bound behind the strip bound**: for `A > 0` and an antitone function `f` whose
+strip `f K / K²` is integrable on `(A, ∞)`, that integral is at most `f A / A`: the integrand is
+at most `f A / K²` there, and the integral of `1/K²` over `(A, ∞)` is `1 / A`. -/
 theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
     (hant : AntitoneOn f (Set.Ioi 0))
     (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
@@ -101,9 +110,9 @@ theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
       setIntegral_mono_on hint hint' measurableSet_Ioi hK2
     _ = f A / A := hval
 
-/-- **The truncated strike strip is bounded by `C(A)/A`** (White eq. (15)). For a normalised call
-price function, monotonicity in the strike bounds the strip integrand `C K / K²` by `C A / K²` on
-`(A, ∞)`, whose integral is `C A / A`. -/
+/-- **The tail of the strike strip is bounded by `C A / A`** (White eq. (15)). For a normalised
+call price function `C` and `A > 0`, monotonicity in the strike bounds the strip integrand
+`C K / K²` by `C A / K²` on `(A, ∞)`, whose integral is `C A / A`. -/
 theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {A : ℝ} (hA : 0 < A) :
     ∫ K in Set.Ioi A, C K / K ^ 2 ≤ C A / A := by
@@ -146,9 +155,10 @@ with the call strip cut at `A`, errs by at most the market's call price at `A` o
 `|𝔼_Q[log S_T] − (log κ + κ⁻¹(𝔼_Q[S_T] − κ) + ∫_L^κ −(K²)⁻¹ P(K) dK
     + ∫_κ^A −(K²)⁻¹ C(K) dK)| ≤ C(A)/A`,
 
-where `P(K)` and `C(K)` are the market's prices of the European put and call at strike `K`. The
-bound is the mass the call strip holds beyond the cut-off, bounded by monotonicity of the call
-price in the strike. -/
+where `P(K)` and `C(K)` denote the market's prices of the European put and the European call at
+strike `K` and maturity `T` (a market price, not the normalised function `C` of the other
+statements). The error is the mass the call strip holds beyond the cut-off, and monotonicity of
+the call price in the strike bounds that mass by the price at `A` over `A`. -/
 theorem Market.IsPricingMeasure.expectedLogStripTail_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
     (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
@@ -300,12 +310,12 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
     (le_of_eq (MeasureTheory.setIntegral_congr_ae measurableSet_Ioc hpt))
     (MeasureTheory.setIntegral_mono_set hint hmono hsub)) htail
 
-/-- **The put companion's first-order small-strike limit.** For a normalised call price function
-`C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` — `K⁻¹` times the
-put–call parity companion of `C` at unit forward, the undiscounted put price divided by the
-strike when `C` is a market's normalised call price function — tends to `1 + d₀`. When `C`
-prices a terminal law, the limit is the mass that law holds at strike zero: the right
-derivative of the call price function at zero is `−1` plus that atom. -/
+/-- **The put companion's first-order small-strike limit.** For a normalised call price
+function `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` tends to
+`1 + d₀` as `K → 0⁺`. The numerator is the put–call parity companion of `C` at unit forward:
+when `C` is a market's normalised call price function, it is the undiscounted put price divided
+by the strike. When `C` prices a terminal law, the limit is the mass that law holds at strike
+zero: the right derivative of the call price function at zero is `−1` plus that atom. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
@@ -346,9 +356,9 @@ theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormali
 
 /-- **The put companion's second-order small-strike limit** (White eq. (16)). For a normalised
 call price function `C`, differentiable on the positive strikes with derivative `D`, whose
-scaled right slope `(D t + 1)/t` tends to `c` at `0`, the ratio `(C K + K − 1)/K²` tends to
-`c / 2`. When `C` prices a terminal law with no atom at zero, `c` is that law's density at zero,
-so the limit is half the density at zero. -/
+scaled right slope `(D t + 1)/t` tends to `c` as `t → 0⁺`, the ratio `(C K + K − 1)/K²` tends
+to `c / 2` as `K → 0⁺`. When `C` prices a terminal law with no atom at zero, `c` is that law's
+density at zero, so the limit is half the density at zero. -/
 theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {D : ℝ → ℝ} {c : ℝ} (hD : ∀ t ∈ Set.Ioi (0 : ℝ), HasDerivAt C (D t) t)
     (hc : Tendsto (fun t ↦ (D t + 1) / t) (𝓝[>] 0) (𝓝 c)) :
@@ -405,12 +415,12 @@ theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
   exact mul_le_mul_of_nonneg_left (by linarith : R / θ ≤ c - Real.log a) hθ.le
 
 /-- **A positive first-order limit makes the small-strike strip diverge.** For a normalised
-call price function `C` with right derivative `d₀` at `0` and `1 + d₀ > 0`, the integral of the
-put companion `(C K + K − 1)/K²` over `(a, A]` tends to infinity as the lower cut-off `a` tends
-to `0`. When `C` prices a terminal law, the hypothesis says the law puts positive mass on strike
-zero. White's eq. (17) approximates the small-strike integral `∫₀^A P(k)/k² dk` by
-`P(A)/(2A) + θ`, with `θ` that mass; this theorem shows the integral has no finite value in that
-case. -/
+call price function `C` with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral
+of the put companion `(C K + K − 1)/K²` over `(a, A]` tends to infinity as the lower cut-off `a`
+tends to `0`. When `C` prices a terminal law, the hypothesis says the law puts positive mass on
+strike zero. White's eq. (17) approximates the small-strike integral `∫₀^A P(k)/k² dk` by
+`P(A)/(2A) + θ`, with `θ` that mass: when `C` prices a law the put companion is that put price,
+and by this theorem the integral has no finite value. -/
 theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     (hC : IsNormalizedCallPrice C) {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0)
     (hθ : 0 < 1 + d₀) {A : ℝ} (hA : 0 < A) :

@@ -31,22 +31,27 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 One `full` entry `mf-strike-strip-tail-bounds` in `benchmarks/jumps_and_variance_swaps.json`,
 module `MathFin/Models/ModelFree/StrikeStripTail.lean`. Five theorems around the variance strip's
 `1/K²` weight, stated on `IsNormalizedCallPrice` and on a `Market` with unit numéraire
-(`expectedLogStripTail_le`, composed with the tagged `thm:market-carr-madan` decomposition):
+(`expectedLogStripTail_le`, composed with the tagged `thm:market-carr-madan` decomposition), and
+two public supporting lemmas:
 
-* `IsNormalizedCallPrice.stripTail_le`: the strip's mass beyond a cut-off `A` is at most
-  `C(A)/A` (White eq. 15), by antitonicity of the call in the strike.
+* `IsNormalizedCallPrice.stripTail_le`: for a normalised call price function `C` and `A > 0`, the
+  strip's integral over `(A, ∞)` is at most `C A / A` (White eq. 15), by antitonicity of the
+  call in the strike.
 * `Market.IsPricingMeasure.expectedLogStripTail_le`: in a market with unit numéraire, for a
-  terminal in `[L, U]` almost surely with `0 < L ≤ κ ≤ A ≤ U`, the log strip truncated at `A`
-  errs by at most the market's call price at `A` over `A`.
-* `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
-  terminal law, the limit is the mass that law holds at strike zero.
-* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2` from `(D t + 1)/t → c`
-  (White eq. 16), by l'Hôpital; when `C` prices a terminal law with no atom at zero, the limit
-  is half that law's density at zero.
-* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0`, the small-strike strip
-  integral tends to infinity as the lower cut-off vanishes. White's eq. 17 approximates that
-  integral by `P(A)/(2A) + θ`; it is not formalized, because with positive mass at strike zero
-  the integral has no finite value, and this theorem proves the divergence.
+  terminal in `[L, U]` almost surely under a pricing measure, with `0 < L ≤ κ ≤ A ≤ U`, the log
+  strip cut at `A` errs by at most the market's call price at `A` over `A`.
+* `IsNormalizedCallPrice.putRatio_tendsto`: for a normalised call price function `C` with right
+  derivative `d₀` at `0`, `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; when `C` prices a terminal
+  law, the limit is the mass that law holds at strike zero.
+* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2` as `K → 0⁺` when
+  `(D t + 1)/t → c` as `t → 0⁺` (White eq. 16), by l'Hôpital; when `C` prices a terminal law
+  with no atom at zero, the limit is half that law's density at zero.
+* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0` and `A > 0`, the
+  small-strike strip integral over `(a, A]` tends to infinity as `a → 0⁺`. White's eq. 17
+  approximates that integral by `P(A)/(2A) + θ`; it is not formalized, because with positive
+  mass at strike zero the integral has no finite value, and this theorem proves the divergence.
+* `antitone_tailIntegral_le` and `tendsto_const_sub_log`: the tail bound behind both strip
+  bounds, and the comparison behind the divergence.
 
 Corpus counts before and after: 935 → 936 entries; 891 → 892 full.
 
