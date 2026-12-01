@@ -312,8 +312,8 @@ theorem condBoundCall_eq_forward {m : ℕ} (D : ℝ) (a F c : Fin m → ℝ) (hF
 `(t, T)` and forwards `(S e^{rt}, S e^{rT})`. Then `expSum` is positive exactly to the right of
 `z* = s/2 − rτ/s` (`τ = T − t`, `s = σ√τ`), and the conditioning bound with discount `e^{−rT}`
 equals `S · bsV 1 r σ 1 (T − t)`: the forward-start call `(S_T − S_t)⁺`, priced by the
-Black–Scholes formula at unit spot and strike. The identity uses only `τ = T − t > 0`; for
-`0 ≤ t` it is the forward-start price, and no past fixings enter. -/
+Black–Scholes formula at unit spot and strike. The identity itself uses only `τ = T − t > 0`;
+it is the forward-start price when also `0 ≤ t`, and no past fixings enter. -/
 theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     (htT : t < T) :
     let ts : Fin 2 → ℝ := ![t, T]
@@ -998,13 +998,12 @@ lemma exists_root_avgStrike (N : ℕ) (d c : Fin (N + 1) → ℝ)
     ⟨hsign1.le, hsign2.le⟩
   exact ⟨zs, hzs⟩
 
-
 /-- **The discrete average-strike conditioning bound, unconditional.** Let `W` be a pre-Brownian
 motion with measurable coordinates (the Brownian motion of the pricing measure),
 `Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and `N` fixing dates `tᵢ ≤ T` of which at least one is before
 `T`; `T` is the last date of `ts`. With the rates `cₖ = condRate σ t u k`, the shifts
 `dₖ = condShift F c k` (`Fₖ = S e^{r tₖ}`) and `u = avgStrikeWeight N`, the exponential sum
-`expSum u d c` has a unique root `zs`, is positive exactly to its right, and for a discount
+`expSum u d c` is positive exactly to the right of some point `zs`, and for a discount
 `D ≥ 0`, `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`. The conditional mean,
 the single crossing and the root are all derived, none is assumed. -/
 theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
@@ -1031,7 +1030,7 @@ theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {
   have hlt' : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N) := ⟨i0, hi0⟩
   have hroot : ∃ zs, expSum (avgStrikeWeight N) d c zs = 0 := by
     refine exists_root_avgStrike N d c (avgStrike_rate_le N ts σ hσ hle hlt') i0
-      (avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0 ) fun i hi ↦ ?_
+      (avgStrike_rate_lt N ts σ hσ hle hlt' i0 hi0) fun i hi ↦ ?_
     have hti : ts i.castSucc = ts (Fin.last N) := by
       by_contra hne
       exact (avgStrike_rate_lt N ts σ hσ hle hlt' i ((hle i).lt_of_ne hne)).ne hi
@@ -1062,7 +1061,6 @@ theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {
   beta_reduce
   rw [sum_avgStrikeWeight_mul (N := N)
     (fun k ↦ S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))]
-
 
 /-- With one fixing the weights are `(−1, 1)`. -/
 lemma avgStrikeWeight_one : avgStrikeWeight 1 = ![-1, 1] := by
