@@ -191,7 +191,7 @@ theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι] (hP : Indepen
             i).pred (goodProcess_pd hY.proc hf i).bdd (φB i)) t ω
       + ∑ i, itoContinuousMod T hP.right.measurable_eval (mulKernel T (goodProcess_pd hY.proc hf
             i).pred (goodProcess_pd hY.proc hf i).bdd (φZ i)) t ω := by
-  refine ae_forall_eq_of_continuousOn' (X := fun t ω ↦ f (fun i ↦ Y i t ω))
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (X := fun t ω ↦ f (fun i ↦ Y i t ω))
     (Y := fun t ω ↦ f y + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * (b i s ω * b k s ω + c i s ω * c k s ω)) ∂leb

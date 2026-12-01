@@ -9,6 +9,7 @@ import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFin.Probability.Discrete.DiscreteIto
@@ -443,6 +444,13 @@ attribute [blueprint "def:ito-integral-clm"
   the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
   Wiener integral of a deterministic integrand is the special case. -/)]
   MathFin.ItoIntegralCovariation.itoIsometry
+
+attribute [blueprint "def:common-filtration-ito-integral"
+  (title := "Itô integral on a common filtration")
+  (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
+  integral extends the elementary increment sums to a continuous linear map from the
+  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
+  MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")

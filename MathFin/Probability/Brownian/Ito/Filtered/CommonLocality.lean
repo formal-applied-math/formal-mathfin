@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
 
 /-!
 # Common Locality
@@ -91,53 +92,6 @@ lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset
   induction s using Finset.induction with
   | empty => funext ω; simp [itoSimple]
   | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, itoSimple_add, ih]
-
-section MulBdd
-
-variable {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
-
-theorem memLp_mul_of_bdd {g : α → ℝ} (hg : Measurable g) {C : ℝ} (hgC : ∀ x, |g x| ≤ C)
-    (f : Lp ℝ 2 ν) : MemLp (fun x ↦ g x * f x) 2 ν := by
-  refine MemLp.mono ((Lp.memLp f).const_mul C)
-    (hg.stronglyMeasurable.aestronglyMeasurable.mul (Lp.aestronglyMeasurable f)) ?_
-  filter_upwards with x
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
-  exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _)
-
-/-- Continuous linear operator multiplying an L² function by a bounded factor. -/
-noncomputable def mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
-    (hgC : ∀ x, |g x| ≤ C) : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν :=
-  LinearMap.mkContinuous
-    { toFun := fun f ↦ (memLp_mul_of_bdd hg hgC f).toLp _
-      map_add' := fun f₁ f₂ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (f₁ + f₂)).coeFn_toLp,
-          Lp.coeFn_add ((memLp_mul_of_bdd hg hgC f₁).toLp (fun x ↦ g x * f₁ x))
-            ((memLp_mul_of_bdd hg hgC f₂).toLp (fun x ↦ g x * f₂ x)),
-          (memLp_mul_of_bdd hg hgC f₁).coeFn_toLp, (memLp_mul_of_bdd hg hgC f₂).coeFn_toLp,
-          Lp.coeFn_add f₁ f₂] with x e0 e1 e2 e3 e4
-        simp only [e0, e1, e2, e3, e4, Pi.add_apply]
-        ring
-      map_smul' := fun c f ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (c • f)).coeFn_toLp,
-          Lp.coeFn_smul c ((memLp_mul_of_bdd hg hgC f).toLp (fun x ↦ g x * f x)),
-          (memLp_mul_of_bdd hg hgC f).coeFn_toLp, Lp.coeFn_smul c f] with x e0 e1 e2 e3
-        simp only [e0, e1, e2, e3, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
-        ring }
-    |C| (fun f ↦ by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-      filter_upwards [(memLp_mul_of_bdd hg hgC f).coeFn_toLp] with x hx
-      rw [hx, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-      exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _))
-
-theorem coeFn_mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
-    (hgC : ∀ x, |g x| ≤ C) (f : Lp ℝ 2 ν) :
-    ⇑(mulBddCLM ν hg hgC f) =ᵐ[ν] fun x ↦ g x * f x :=
-  (memLp_mul_of_bdd hg hgC f).coeFn_toLp
-
-end MulBdd
 
 /-- Random multiplier switched on strictly after its observation time. -/
 noncomputable def afterFactor (a : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
@@ -283,16 +237,6 @@ lemma ae_fst_ne_zero (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
   rw [ae_iff, hset]
   exact hnull
 
-private lemma coe_simpleProcess_sum {ι' : Type*} (_hBmeas : ∀ t, Measurable (B t))
-    (s : Finset ι') (W : ι' → SimpleProcess ℝ (ℱ))
-    (t : ℝ≥0) (ω : Ω) : ⇑(∑ i ∈ s, W i) t ω = ∑ i ∈ s, ⇑(W i) t ω := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert i s hi ih =>
-      rw [Finset.sum_insert hi, Finset.sum_insert hi, SimpleProcess.coe_add]
-      simp [ih]
-
 lemma coe_stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a' b : ℝ≥0}
     (hab : a' ≤ b) (hbT : b ≤ T) {ψ : Ω → ℝ}
     (hψm : Measurable[ℱ a'] ψ) {M : ℝ} (hψM : ∀ ω, |ψ ω| ≤ M)
@@ -340,7 +284,8 @@ private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       = ∑ p ∈ V.val.value.support,
           (Set.Ioc p.1 p.2).indicator (fun _ ↦ V.val.value p ω) t := by
     rw [SimpleProcess.apply_eq, Set.indicator_of_notMem htbot, zero_add, Finsupp.sum]
-  rw [afterStepSP, AddSubmonoidClass.coe_finsetSum, coe_simpleProcess_sum hBmeas, hV,
+  rw [afterStepSP, AddSubmonoidClass.coe_finsetSum, SimpleProcess.coe_finset_sum,
+    Finset.sum_apply, Finset.sum_apply, hV,
         Finset.mul_sum,
     ← Finset.sum_attach V.val.value.support
       (fun q ↦ afterFactor a Z (t, ω) * (Set.Ioc q.1 q.2).indicator
@@ -600,14 +545,6 @@ section TimeLocality
 
 open CommonProcessGeneral
 
-omit [IsProbabilityMeasure μ] in
-
-private lemma measurableSet_timeBand (u : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
-    MeasurableSet[(ℱ).predictable]
-      (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω)) :=
-  MeasureTheory.measurableSet_predictable_Ioc_prod
-    (𝓕 := ℱ) 0 u MeasurableSet.univ
-
 theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → φ p = 0) :
@@ -616,7 +553,7 @@ theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
       ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
     have hae : ∀ᵐ z ∂((trimMeasureT (μ := μ) T ℱ).restrict
         (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω))), (φ z) ^ 2 = 0 := by
-      rw [ae_restrict_iff' (measurableSet_timeBand u hBmeas)]
+      rw [ae_restrict_iff' (measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 u .univ)]
       filter_upwards [hφ] with z hz hzmem
       rw [hz hzmem.1.2]
       ring

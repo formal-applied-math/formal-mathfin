@@ -144,9 +144,6 @@ theorem itoSimpleLp_norm_sq (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ 
   filter_upwards [(memLp_itoSimple hB hBmeas V).coeFn_toLp] with ω hω
   rw [show (itoSimpleLp hB hBmeas V : Ω → ℝ) ω = itoSimple hBmeas V ω from hω]
 
-lemma measurableEmbedding_nnrealCoe : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
-  NNReal.isClosedEmbedding_coe.measurableEmbedding
-
 /-- Lebesgue time measure on the nonnegative reals. -/
 noncomputable def timeMeasure : Measure ℝ≥0 := Measure.comap ((↑) : ℝ≥0 → ℝ) volume
 
@@ -161,7 +158,8 @@ lemma timeMeasure_Ioc (a b : ℝ≥0) :
     · rintro ⟨hax, hxb⟩
       have hx0 : 0 ≤ x := le_of_lt (lt_of_le_of_lt a.coe_nonneg hax)
       exact ⟨⟨x, hx0⟩, ⟨by exact_mod_cast hax, by exact_mod_cast hxb⟩, rfl⟩
-  rw [timeMeasure, measurableEmbedding_nnrealCoe.comap_apply, himg, Real.volume_Ioc]
+  rw [timeMeasure, NNReal.isClosedEmbedding_coe.measurableEmbedding.comap_apply,
+     himg, Real.volume_Ioc]
 
 lemma timeMeasure_Ioc_inter (a b c d : ℝ≥0) :
     timeMeasure (Set.Ioc a b ∩ Set.Ioc c d)
@@ -169,12 +167,14 @@ lemma timeMeasure_Ioc_inter (a b c d : ℝ≥0) :
   rw [Set.Ioc_inter_Ioc, timeMeasure_Ioc, NNReal.coe_min, NNReal.coe_max]
 
 instance : IsFiniteMeasureOnCompacts timeMeasure :=
-  IsFiniteMeasureOnCompacts.comap' volume NNReal.continuous_coe measurableEmbedding_nnrealCoe
+  IsFiniteMeasureOnCompacts.comap' volume NNReal.continuous_coe
+    NNReal.isClosedEmbedding_coe.measurableEmbedding
 
 instance : SigmaFinite timeMeasure := inferInstance
 
 lemma timeMeasure_singleton (a : ℝ≥0) : timeMeasure {a} = 0 := by
-  rw [timeMeasure, measurableEmbedding_nnrealCoe.comap_apply, Set.image_singleton,
+  rw [timeMeasure, NNReal.isClosedEmbedding_coe.measurableEmbedding.comap_apply,
+     Set.image_singleton,
     Real.volume_singleton]
 
 /-- A random coefficient supported on one deterministic time interval. -/

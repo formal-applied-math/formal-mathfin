@@ -49,13 +49,6 @@ theorem common_adapted_increment_sq_sub (hB : IsFilteredPreBrownian B ℱ μ)
 
 variable (hB : IsFilteredPreBrownian B ℱ μ)
 include hB
-omit hB in
-private theorem unifPart_le {T : ℝ≥0} {n k : ℕ} (hk : k ≤ n) : unifPart T n k ≤ T := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [unifPart]
-  · exact mul_le_of_le_one_left zero_le
-      ((div_le_one (Nat.cast_pos.2 hn)).2 (Nat.cast_le.2 hk))
-
 private theorem integral_adapted_mul_centered_sq
     (hBmeas : ∀ t, Measurable (B t)) {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
     {χ : Ω → ℝ} (hχ : CommonPairing.AdaptedAt ℱ t₀ χ) :
@@ -220,7 +213,7 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
       - ∫ s in Set.Ioc 0 T, v s ω ∂ItoIntegralL2.timeMeasure) ^ 2 = (Rsum n ω - Ipath ω) ^ 2 := by
     filter_upwards [hv] with ω hω n
     rw [Finset.sum_congr rfl fun k hk ↦ by
-        rw [hω _ (unifPart_le (Finset.mem_range.mp hk).le)],
+        rw [hω _ (unifPart_le_T (Finset.mem_range.mp hk).le)],
       setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ hω s hs.2]
   have hTermII : Tendsto (fun n ↦ ∫ ω, (Rsum n ω - Ipath ω) ^ 2 ∂μ) atTop (𝓝 0) :=
     (tendsto_riemann_L2_process hv_meas hv_cont hC0 hv_bdd T).congr fun n ↦

@@ -163,7 +163,8 @@ lemma itoContinuousMod_sub_ae (hW : IsFilteredPreBrownian W ℱ μ)
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (φ - ψ) t ω
       = itoContinuousMod T hW.measurable_eval φ t ω - itoContinuousMod T hW.measurable_eval ψ t
             ω := by
-  refine ae_forall_eq_of_continuousOn' (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hW T hW.measurable_eval hWc φ,
       itoContinuousMod_continuousOn hW T hW.measurable_eval hWc ψ] with ω h1 h2
@@ -180,7 +181,7 @@ lemma itoContinuousMod_zero_kernel (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       itoContinuousMod T hW.measurable_eval (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
-  refine ae_forall_eq_of_continuousOn' (Y := fun _ _ ↦ (0 : ℝ))
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
     (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     (Eventually.of_forall fun _ => continuousOn_const) fun t ht => ?_
   filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc 0 ht,
@@ -372,7 +373,7 @@ theorem pathwise_unique_common (hP : IndependentPair ℱ B Z μ)
   have hdiff' : ∀ᵐ ω ∂μ, ∀ s ≤ T, (b₁ s ω - b₂ s ω) ^ 2 ≤ A * |X₁ s ω - X₂ s ω| + 0 := by
     filter_upwards [hdiff] with ω hω s hs
     rw [add_zero]; exact hω s hs
-  refine ae_forall_eq_of_continuousOn' hX₁.cont hX₂.cont fun t htT => ?_
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ hX₁.cont hX₂.cont fun t htT => ?_
   have hest : ∀ n : ℕ, ∫ ω, |X₁ t ω - X₂ t ω| ∂μ ≤ (1 + A * t) * (1 / ((n : ℝ) + 1)) := by
     intro n
     have hb : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity

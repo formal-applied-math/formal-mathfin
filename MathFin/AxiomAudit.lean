@@ -2925,6 +2925,10 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.expectedUtility_eq_integral
 
+/-- info: 'MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
+
 /-- info: 'MathFin.FilteredIto.CommonIntegral.isStochasticIntegral_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.FilteredIto.CommonIntegral.isStochasticIntegral_stopped
@@ -2944,6 +2948,14 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun
+
+/-- info: 'MathFin.Heston.CommonAffineTransform.IsHestonState.restrict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Heston.CommonAffineTransform.IsHestonState.restrict
+
+/-- info: 'MathFin.Heston.CommonAffineTransform.IsHestonState.hasDerivWithinAt_charFun_logAsset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Heston.CommonAffineTransform.IsHestonState.hasDerivWithinAt_charFun_logAsset
 
 /-- info: 'MathFin.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/

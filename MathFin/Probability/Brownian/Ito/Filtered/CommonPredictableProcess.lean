@@ -16,7 +16,6 @@ Common-filtration extension of ItoProcessPredictable, 2026-10-18.
 
 ## Main results
 
-* `itoSimpleProcess_continuous`
 * `itoSimpleProcess_isStronglyPredictable`
 * `itoContinuousMod_isStronglyPredictable`
 
@@ -43,24 +42,13 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   (hB : IsFilteredPreBrownian B ℱ μ)
 include hB
 
-omit [IsProbabilityMeasure μ] hB in
-theorem itoSimpleProcess_continuous (hm : ∀ t, Measurable (B t))
-    (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
-    (V : SimpleProcess ℝ ℱ) (ω : Ω) :
-    Continuous (fun t : ℝ≥0 => itoSimpleProcess hm V t ω) := by
-  simp_rw [itoSimpleProcess_apply hm V, Finsupp.sum]
-  refine continuous_finsetSum _ (fun p _ => ?_)
-  refine Continuous.const_mul ?_ _
-  exact ((hc ω).comp (continuous_const.min continuous_id)).sub
-    ((hc ω).comp (continuous_const.min continuous_id))
-
 omit [IsProbabilityMeasure μ] in
 theorem itoSimpleProcess_isStronglyPredictable (hm : ∀ t, Measurable (B t))
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω) (V : SimpleProcess ℝ ℱ) :
     IsStronglyPredictable ℱ (itoSimpleProcess hm V) := by
   apply StronglyAdapted.isStronglyPredictable_of_leftContinuous
   · exact (itoSimpleProcess_isMartingale hB hm V).1
-  · exact fun ω _ => (itoSimpleProcess_continuous hm hc V ω).continuousWithinAt
+  · exact fun ω _ => (CommonProcess.itoSimpleProcess_pathContinuous hm hc V ω).continuousWithinAt
 
 theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hm : ∀ t, Measurable (B t))
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)

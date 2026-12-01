@@ -736,7 +736,7 @@ common domain at a process having a predictable version. Truncating a predictabl
 height and time `n` gives bounded
 processes on which they agree; the version itself dominates the truncations, so both integrals
 pass to the limit. -/
-private theorem ae_eq_of_predictable_version
+theorem ae_eq_of_predictable_version
     (hI : IsRiemannStieltjesExtension μ Y ℱ I S) (hI' : IsRiemannStieltjesExtension μ Y ℱ I' S')
           {X : ℝ≥0 → Ω → ℝ}
     (hX : X ∈ S) (hX' : X ∈ S')

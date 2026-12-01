@@ -56,9 +56,6 @@ noncomputable def itoSimpleProcess (_hBmeas : ∀ t, Measurable (B t))
     (t : ℝ≥0) : Ω → ℝ :=
   SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V B t
 
-private lemma stoppedProcess_const_coe (u s : ℝ≥0) (ω : Ω) :
-    stoppedProcess B (fun _ : Ω ↦ u) s ω = B (min s u) ω := rfl
-
 lemma itoSimpleProcess_apply (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) (ω : Ω) :
@@ -66,7 +63,7 @@ lemma itoSimpleProcess_apply (hBmeas : ∀ t, Measurable (B t))
       = V.value.sum fun p v ↦ v ω * (B (min p.2 t) ω - B (min p.1 t) ω) := by
   simp only [itoSimpleProcess, SimpleProcess.integral, ContinuousLinearMap.mul_apply']
   refine Finsupp.sum_congr fun p _ ↦ ?_
-  rw [stoppedProcess_const_coe, stoppedProcess_const_coe]
+  rfl
 
 lemma itoSimpleProcess_add (hBmeas : ∀ t, Measurable (B t))
     (V W : SimpleProcess ℝ ℱ)

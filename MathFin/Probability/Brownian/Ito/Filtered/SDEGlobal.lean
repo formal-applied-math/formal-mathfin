@@ -66,12 +66,6 @@ theorem setIntegral_timeMeasure_Ioc_eq (g : ℝ → ℝ) (t : ℝ≥0) :
     exact ⟨⟨x, hx.le⟩, rfl⟩
   rw [Set.inter_eq_left.mpr hsub]
 
-/-- `∫_{(0,t]} s^n ds = t^{n+1}/(n+1)` for the time measure. -/
-theorem setIntegral_timeMeasure_pow (n : ℕ) (t : ℝ≥0) :
-    ∫ s in Set.Ioc (0 : ℝ≥0) t, (s : ℝ) ^ n ∂timeMeasure = (t : ℝ) ^ (n + 1) / (n + 1) := by
-  rw [setIntegral_timeMeasure_Ioc_eq (fun x => x ^ n) t, integral_pow]
-  simp
-
 /-! ### Band energy on the predictable `L²` space -/
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -330,31 +324,13 @@ theorem integrableOn_bandEnergy (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
     rw [Real.norm_eq_abs, abs_of_nonneg (bandEnergy_nonneg T hBmeas Z s)]
     exact bandEnergy_le_norm_sq T hBmeas Z s
 
-theorem picardMap_sub_eq (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    picardMap hB T hBmeas hBcont hb hσ η_E X - picardMap hB T hBmeas hBcont hb hσ η_E Y
-      = driftProcessAssembled (μ := μ) T hBmeas
-          (lipComp T hBmeas b Lb hb X - lipComp T hBmeas b Lb hb Y)
-        + itoProcessAssembled hB T hBmeas hBcont
-          (lipComp T hBmeas σ Lσ hσ X - lipComp T hBmeas σ Lσ hσ Y) := by
-  have hdrift : driftProcessAssembled (μ := μ) T hBmeas (lipComp T hBmeas b Lb hb X)
-      - driftProcessAssembled (μ := μ) T hBmeas (lipComp T hBmeas b Lb hb Y)
-      = driftProcessAssembled (μ := μ) T hBmeas
-          (lipComp T hBmeas b Lb hb X - lipComp T hBmeas b Lb hb Y) :=
-    (map_sub (driftProcessAssembled (μ := μ) T hBmeas) _ _).symm
-  have hito : itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ X)
-      - itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ Y)
-      = itoProcessAssembled hB T hBmeas hBcont
-          (lipComp T hBmeas σ Lσ hσ X - lipComp T hBmeas σ Lσ hσ Y) :=
-    (itoProcessAssembled_sub hB T hBmeas hBcont _ _).symm
-  rw [picardMap, picardMap, ← hdrift, ← hito]; abel
-
 /-- **Time-resolved Picard estimate**: `E_{ΦX-ΦY}(t) ≤ C·∫₀ᵗ E_{X-Y}(s) ds`. -/
 theorem bandEnergy_picardMap_sub_le (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
     {t : ℝ≥0} (htT : t ≤ T) :
     bandEnergy T hBmeas (picardMap hB T hBmeas hBcont hb hσ η_E X
         - picardMap hB T hBmeas hBcont hb hσ η_E Y) t
       ≤ picardRate T Lb Lσ * ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas (X - Y) s ∂timeMeasure := by
-  rw [picardMap_sub_eq hB T hBmeas hBcont hb hσ η_E X Y]
+  rw [picardMap_sub hB T hBmeas hBcont hb hσ η_E X Y]
   set ΔG := lipComp T hBmeas b Lb hb X - lipComp T hBmeas b Lb hb Y
   set ΔH := lipComp T hBmeas σ Lσ hσ X - lipComp T hBmeas σ Lσ hσ Y
   set J := ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas (X - Y) s ∂timeMeasure
@@ -420,7 +396,7 @@ theorem bandEnergy_iterate_sub_le (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBme
       have hfun : (fun s : ℝ≥0 => M * (C * s) ^ n / (n.factorial : ℝ))
           = fun s : ℝ≥0 => (M * C ^ n / (n.factorial : ℝ)) * (s : ℝ) ^ n := by
         funext s; rw [mul_pow]; ring
-      rw [hfun, integral_const_mul, setIntegral_timeMeasure_pow]
+      rw [hfun, integral_const_mul, MathFin.SDEExistence.setIntegral_pow_Ioc_timeMeasure]
     calc C * ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas (Φ^[n] X - Φ^[n] Y) s ∂timeMeasure
         ≤ C * (M * C ^ n / (n.factorial : ℝ) * ((t : ℝ) ^ (n + 1) / (n + 1))) :=
           mul_le_mul_of_nonneg_left (hint.trans hcomp.le) hC
@@ -460,13 +436,6 @@ theorem exists_contractingWith_iterate :
   · refine LipschitzWith.of_dist_le_mul fun X Y => ?_
     rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (Real.sqrt_nonneg _)]
     exact norm_iterate_sub_le hB T hBmeas hBcont hb hσ η_E X Y n
-
-/-- **Global existence and uniqueness** of the Picard fixed point (no smallness condition). -/
-theorem picardMap_exists_unique_fixedPoint_global :
-    ∃! X, picardMap hB T hBmeas hBcont hb hσ η_E X = X := by
-  obtain ⟨n, K, hK⟩ := exists_contractingWith_iterate hB T hBmeas hBcont hb hσ η_E
-  refine ⟨hK.fixedPoint _, hK.isFixedPt_fixedPoint_iterate, fun Y hY => ?_⟩
-  exact hK.fixedPoint_unique (Function.IsFixedPt.iterate hY n)
 
 /-- Pathwise decomposition of an arbitrary Picard fixed point. -/
 theorem fixedPoint_pathwise_decomposition {Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
@@ -514,7 +483,7 @@ theorem exists_lipschitz_sde_solution
         X t ω = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
           + itoContinuousMod T hBmeas H t ω) := by
   let η := Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀
-  obtain ⟨Z, hZfix, -⟩ := picardMap_exists_unique_fixedPoint_global hB T hBmeas hBcont hb hσ η
+  obtain ⟨Z, hZfix, -⟩ := picardMap_exists_unique_fixedPoint_any_horizon hB T hBmeas hBcont hb hσ η
   let G := lipComp T hBmeas b Lb hb Z
   let H := lipComp T hBmeas σ Lσ hσ Z
   let X : ℝ≥0 → Ω → ℝ := fun t ω =>

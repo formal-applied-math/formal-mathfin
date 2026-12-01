@@ -65,21 +65,12 @@ lemma unifPart_eq_gridPt (T : ℝ≥0) (n k : ℕ) : unifPart T n k = gridPt T n
   unfold unifPart gridPt
   rw [div_mul_eq_mul_div, mul_div_assoc]
 
-lemma upart_zero (T : ℝ≥0) (n : ℕ) : unifPart T n 0 = 0 := by
-  rw [unifPart_eq_gridPt, gridPt_zero]
-
 lemma upart_self (T : ℝ≥0) {n : ℕ} (hn : 0 < n) : unifPart T n n = T := by
   rw [unifPart_eq_gridPt, gridPt_self T hn]
 
 lemma upart_mono (T : ℝ≥0) (n : ℕ) {j k : ℕ} (h : j ≤ k) : unifPart T n j ≤ unifPart T n k := by
   rw [unifPart_eq_gridPt, unifPart_eq_gridPt]
   exact gridPt_mono T n h
-
-lemma upart_le (T : ℝ≥0) {n k : ℕ} (hk : k ≤ n) : unifPart T n k ≤ T := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [unifPart]
-  · rw [unifPart_eq_gridPt]
-    exact gridPt_le T hn hk
 
 lemma upart_succ (T : ℝ≥0) (n k : ℕ) : unifPart T n (k + 1) = unifPart T n k + T / n := by
   rw [unifPart_eq_gridPt, unifPart_eq_gridPt, gridPt_succ]
@@ -113,8 +104,8 @@ lemma ae_ae_of_ae_trim' {T : ℝ≥0} {P : ℝ≥0 × Ω → Prop}
 /-- The frozen step factor `∑ₖ w(tₖ)·𝟙_{(tₖ,tₖ₊₁]}(s)`, written with switched-on factors so
 that it is visibly predictable. -/
 def frozenFactor (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : ℝ≥0 × Ω) : ℝ :=
-  ∑ k ∈ Finset.range n, (afterFactor (unifPart T n k) (w (unifPart T n k)) p
-    - afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p)
+  ∑ k ∈ Finset.range n, (CommonLocality.afterFactor (unifPart T n k) (w (unifPart T n k)) p
+    - CommonLocality.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p)
 
 omit mΩ in
 lemma frozenFactor_eq (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : ℝ≥0 × Ω) :
@@ -122,7 +113,7 @@ lemma frozenFactor_eq (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : 
       w (unifPart T n k) p.2 * bandInd (gridPt T n k) (gridPt T n (k + 1)) p.1 := by
   unfold frozenFactor
   refine Finset.sum_congr rfl fun k _ => ?_
-  simp only [afterFactor, bandInd, ← unifPart_eq_gridPt]
+  simp only [CommonLocality.afterFactor, bandInd, ← unifPart_eq_gridPt]
   split_ifs <;> ring
 
 lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
@@ -130,8 +121,9 @@ lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurabl
     Measurable[ℱ.predictable] (frozenFactor T n w) := by
   unfold frozenFactor
   refine Finset.measurable_sum _ fun k _ => ?_
-  exact (measurable_afterFactor hBmeas (hw _)).sub
-    (measurable_afterFactor hBmeas ((hw _).mono (ℱ.mono (upart_mono T n (Nat.le_succ k))) le_rfl))
+  exact (CommonLocality.measurable_afterFactor hBmeas (hw _)).sub
+    (CommonLocality.measurable_afterFactor hBmeas ((hw _).mono (ℱ.mono (upart_mono T n
+        (Nat.le_succ k))) le_rfl))
 
 omit mΩ in
 lemma abs_frozenFactor_le (T : ℝ≥0) {n : ℕ} (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {C : ℝ}
@@ -188,7 +180,7 @@ lemma tendsto_frozenFactor (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {s : ℝ�
     by_cases hband : gridPt T n k < s ∧ ¬ gridPt T n (k + 1) < s
     · refine mul_le_mul_of_nonneg_right ?_ (hb k)
       have hk' : unifPart T n k ∈ Set.Icc 0 T :=
-        ⟨zero_le, upart_le T (Nat.le_of_lt_succ (Nat.lt_succ_of_lt (Finset.mem_range.mp hk)))⟩
+        ⟨zero_le, unifPart_le_T (Nat.le_of_lt_succ (Nat.lt_succ_of_lt (Finset.mem_range.mp hk)))⟩
       have hdist : dist (unifPart T n k) s < δ := by
         rw [unifPart_eq_gridPt]
         have h1 : gridPt T n k < s := hband.1
@@ -226,7 +218,7 @@ lemma tendsto_frozenFactor (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {s : ℝ�
 noncomputable def frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  ∑ k ∈ Finset.range n, smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k))
+  ∑ k ∈ Finset.range n, CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k))
     (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ)
 
 omit [IsProbabilityMeasure μ] in
@@ -236,19 +228,20 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B 
     ⇑(frozenKernel T n hBmeas w hw C hC φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun p ↦ frozenFactor T n w p * φ p := by
   have hterm : ∀ k ∈ Finset.range n,
-      ⇑(smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
+      ⇑(CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C
+          (fun ω ↦ hC _ ω)
         (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦
-        (afterFactor (unifPart T n k) (w (unifPart T n k)) p
-          - afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
+        (CommonLocality.afterFactor (unifPart T n k) (w (unifPart T n k)) p
+          - CommonLocality.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
     intro k _
     have hmono := upart_mono T n (Nat.le_succ k)
-    filter_upwards [coeFn_smulAdapted_afterFactor T (unifPart T n k) hBmeas
+    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k) hBmeas
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
       (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ),
       coeFn_band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ] with p h1 h2
     rw [h1, h2]
-    simp only [afterFactor]
+    simp only [CommonLocality.afterFactor]
     by_cases ha : unifPart T n k < p.1
     · by_cases hb : unifPart T n (k + 1) < p.1
       · simp only [ha, hb, ite_true]; ring
@@ -256,7 +249,8 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B 
     · have hb : ¬ unifPart T n (k + 1) < p.1 := fun hb => ha (lt_of_le_of_lt hmono hb)
       simp only [ha, hb, ite_false]; ring
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ smulAdapted T (unifPart T n k)
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ CommonLocality.smulAdapted T
+      (unifPart T n k)
       hBmeas (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
       (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ)), hall] with p h1 h2
   rw [frozenKernel, h1, Finset.sum_apply, frozenFactor, Finset.sum_mul]
@@ -351,7 +345,8 @@ theorem itoIntegralCLM_T_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, M
           - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) := by
   rw [← itoProcessCLM_terminal_eq hB T hBmeas, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
-      (itoProcessCLM hB T T hBmeas (smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k))
+      (itoProcessCLM hB T T hBmeas (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w
+          (unifPart T n k))
         (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
         : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
@@ -359,14 +354,15 @@ theorem itoIntegralCLM_T_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, M
           - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) := by
     intro k hk
     have hk1 : k + 1 ≤ n := Nat.succ_le_of_lt (Finset.mem_range.mp hk)
-    have hbT := upart_le T hk1
+    have hbT := unifPart_le_T (T := T) hk1
     have hab := upart_mono T n (Nat.le_succ k)
     have h := itoProcessCLM_smulAdapted_band hB T _ _ T hab hbT le_rfl hBmeas
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω) φ
     rwa [min_eq_left hbT, min_eq_left (hab.trans hbT)] at h
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T hBmeas
-      (smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
+      (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C
+          (fun ω ↦ hC _ ω)
         (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))), hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
@@ -384,7 +380,7 @@ theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measur
       (fun ω ↦ itoContinuousMod T hBmeas φ (unifPart T n k) ω)
         =ᵐ[μ] itoProcessCLM hB T (unifPart T n k) hBmeas φ :=
     fun k hk ↦ itoContinuousMod_modification hB T hBmeas hBcont φ
-      (upart_le T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
+      (unifPart_le_T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
   have hall := (Filter.eventually_all_finset (Finset.range (n + 1))).mpr hmod
   filter_upwards [hall, itoIntegralCLM_T_frozenKernel hB T n hBmeas w hw C hC φ] with ω h1 h2
   rw [h2]

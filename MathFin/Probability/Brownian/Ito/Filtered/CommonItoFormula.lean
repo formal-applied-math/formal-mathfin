@@ -110,24 +110,6 @@ lemma exists_subseq_ae_of_integral_abs_fintype {κ : Type*} [Fintype κ] {F : κ
 
 /-! ### Grid increments of continuous paths -/
 
-lemma eventually_small_incr {T : ℝ≥0} {g : ℝ≥0 → ℝ} (hg : ContinuousOn g (Set.Icc 0 T))
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n : ℕ in atTop, ∀ j < n, |g (unifPart T n (j + 1)) - g (unifPart T n j)| < ε := by
-  have huc := isCompact_Icc.uniformContinuousOn_of_continuous hg
-  rw [Metric.uniformContinuousOn_iff] at huc
-  obtain ⟨δ, hδ, hδε⟩ := huc ε hε
-  have hT : Tendsto (fun n : ℕ ↦ (T : ℝ) / n) atTop (𝓝 0) :=
-    tendsto_const_div_atTop_nhds_zero_nat (T : ℝ)
-  filter_upwards [hT.eventually (gt_mem_nhds hδ)] with n hn j hj
-  have h1 : unifPart T n (j + 1) ∈ Set.Icc 0 T := ⟨zero_le, upart_le T (by omega)⟩
-  have h2 : unifPart T n j ∈ Set.Icc 0 T := ⟨zero_le, upart_le T hj.le⟩
-  have hd : dist (unifPart T n (j + 1)) (unifPart T n j) < δ := by
-    rw [upart_succ, NNReal.dist_eq]
-    simp only [NNReal.coe_add, add_sub_cancel_left, NNReal.coe_div, NNReal.coe_natCast]
-    rwa [abs_of_nonneg (by positivity)]
-  have := hδε _ h1 _ h2 hd
-  rwa [Real.dist_eq] at this
-
 /-! ### Drift integrals over the grid -/
 
 lemma integrableOn_of_continuousOn {T : ℝ≥0} {g : ℝ≥0 → ℝ} (hg : ContinuousOn g (Set.Icc 0 T)) :
@@ -152,7 +134,7 @@ lemma setIntegral_Ioc_sub {T x y : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : Integrab
 
 lemma sum_grid_sub {T : ℝ≥0} {n : ℕ} (hn : 0 < n) (G : ℝ≥0 → ℝ) :
     ∑ j ∈ Finset.range n, (G (unifPart T n (j + 1)) - G (unifPart T n j)) = G T - G 0 := by
-  rw [Finset.sum_range_sub (fun j ↦ G (unifPart T n j)), upart_self T hn, upart_zero]
+  rw [Finset.sum_range_sub (fun j ↦ G (unifPart T n j)), upart_self T hn, unifPart_zero]
 
 lemma sum_abs_incr_le {T : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : IntegrableOn a (Set.Ioc 0 T) leb) (n : ℕ) :
     ∑ j ∈ Finset.range n, |∫ s in Set.Ioc 0 (unifPart T n (j + 1)), a s ∂leb
@@ -166,8 +148,8 @@ lemma sum_abs_incr_le {T : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : IntegrableOn a (
           - ∫ s in Set.Ioc 0 (unifPart T n j), |a s| ∂leb := by
     intro j hj
     have hj' := Finset.mem_range.mp hj
-    rw [setIntegral_Ioc_sub ha (upart_mono T n (Nat.le_succ j)) (upart_le T hj'),
-      setIntegral_Ioc_sub (Integrable.abs ha) (upart_mono T n (Nat.le_succ j)) (upart_le T hj')]
+    rw [setIntegral_Ioc_sub ha (upart_mono T n (Nat.le_succ j)) (unifPart_le_T hj'),
+      setIntegral_Ioc_sub (Integrable.abs ha) (upart_mono T n (Nat.le_succ j)) (unifPart_le_T hj')]
     exact abs_integral_le_integral_abs
   refine (Finset.sum_le_sum key).trans (le_of_eq ?_)
   rw [sum_grid_sub hn (fun t ↦ ∫ s in Set.Ioc 0 t, |a s| ∂leb)]
@@ -209,7 +191,7 @@ lemma tendsto_drift_riemann {T : ℝ≥0} {g a : ℝ≥0 → ℝ} (hg : Continuo
     intro j hj
     have hj' := Finset.mem_range.mp hj
     have hle : unifPart T n j ≤ unifPart T n (j + 1) := upart_mono T n (Nat.le_succ j)
-    have hT1 : unifPart T n (j + 1) ≤ T := upart_le T hj'
+    have hT1 : unifPart T n (j + 1) ≤ T := unifPart_le_T hj'
     rw [setIntegral_Ioc_sub ha hle hT1, setIntegral_Ioc_sub hga hle hT1,
       setIntegral_Ioc_sub (Integrable.abs ha) hle hT1]
     have hsub : Set.Ioc (unifPart T n j) (unifPart T n (j + 1)) ⊆ Set.Ioc 0 T :=
@@ -282,7 +264,7 @@ lemma tendsto_drift_cross {T : ℝ≥0} {g u a : ℝ≥0 → ℝ} {C : ℝ} (hgb
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hη : 0 < ε / (C * K + 1) := by positivity
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (eventually_small_incr hu hη)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp (eventually_abs_sub_unifPart_lt T hu hη)
   refine ⟨N, fun n hn => ?_⟩
   rw [Real.dist_eq, sub_zero]
   have hsum := sum_abs_incr_le ha n
@@ -556,7 +538,7 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
         + (gridIncr T n j (MB i) + gridIncr T n j (MZ i)) := by
     intro n j hj i
     simp only [gridIncr]
-    rw [hYeq i _ (upart_le T (Nat.succ_le_of_lt hj)), hYeq i _ (upart_le T hj.le)]
+    rw [hYeq i _ (unifPart_le_T (Nat.succ_le_of_lt hj)), hYeq i _ (unifPart_le_T hj.le)]
     ring
   have hY0 : Y 0 = y := by
     funext i
@@ -639,7 +621,8 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     intro n hn
     have htel : f (Y T) - f y
         = ∑ j ∈ Finset.range n, (f (Y (unifPart T n (j + 1))) - f (Y (unifPart T n j))) := by
-      rw [Finset.sum_range_sub (fun j ↦ f (Y (unifPart T n j))), upart_self T hn, upart_zero, hY0]
+      rw [Finset.sum_range_sub (fun j ↦ f (Y (unifPart T n j))), upart_self T hn,
+        unifPart_zero, hY0]
     rw [htel, Finset.sum_congr rfl fun j hj => hstep n j (Finset.mem_range.mp hj)]
     exact sum_reorg n _ _ _ _ _ _
   -- pathwise drift limits
@@ -697,7 +680,7 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     obtain ⟨δ, hδ, hδR⟩ := taylor_two_uniform hf.contDiff hf.unif
       (ε := ε / (2 * K)) (by positivity)
     have hsmall : ∀ᶠ n in atTop, ∀ i, ∀ j < n, |gridIncr T n j (fun t ↦ Y t i)| < δ :=
-      Filter.eventually_all.mpr fun i => eventually_small_incr (hYc i) hδ
+      Filter.eventually_all.mpr fun i => eventually_abs_sub_unifPart_lt T (hYc i) hδ
     obtain ⟨M₁, hM₁⟩ := Filter.eventually_atTop.mp (hns.tendsto_atTop.eventually hsmall)
     refine ⟨max M₀ M₁, fun m hm => ?_⟩
     have hsm := hM₁ m (le_of_max_le_right hm)
@@ -768,7 +751,7 @@ lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, itoContinuousMod T hW.measurable_eval φ 0 ω = 0 := by
   have h1 := itoContinuousMod_modification hW T hW.measurable_eval hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
-  rw [CommonStopping.itoProcessCLM_zero_time hW T hW.measurable_eval φ] at h1
+  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T hW.measurable_eval φ] at h1
   filter_upwards [h1, Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, e2, Pi.zero_apply]
 

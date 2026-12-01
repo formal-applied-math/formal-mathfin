@@ -6,6 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaL2
+public import MathFin.Probability.Martingales.LocalisationInMeasure
 
 /-!
 # Itô's formula at every intermediate time, and in expectation form
@@ -60,19 +61,8 @@ theorem ae_forall_eq_of_continuousOn {X Y : ℝ≥0 → Ω → ℝ}
     (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t => Y t ω) (Set.Icc 0 T))
     (h : ∀ t ≤ T, X t =ᵐ[μ] Y t) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
-  obtain ⟨D, hDc, hDd⟩ := TopologicalSpace.exists_countable_dense (Set.Icc (0 : ℝ≥0) T)
-  have hD : ∀ᵐ ω ∂μ, ∀ d ∈ D, X d.1 ω = Y d.1 ω := by
-    rw [ae_ball_iff hDc]
-    intro d _
-    exact h d.1 d.2.2
-  filter_upwards [hX, hY, hD] with ω hXω hYω hDω
-  intro t ht
-  have hcX : Continuous fun s : Set.Icc (0 : ℝ≥0) T => X s.1 ω :=
-    hXω.comp_continuous continuous_subtype_val (fun s => s.2)
-  have hcY : Continuous fun s : Set.Icc (0 : ℝ≥0) T => Y s.1 ω :=
-    hYω.comp_continuous continuous_subtype_val (fun s => s.2)
-  have heq := Continuous.ext_on hDd hcX hcY (fun d hd => hDω d hd)
-  exact congrFun heq ⟨t, zero_le, ht⟩
+  exact (LocalisationInMeasure.ae_forall_eq_of_continuousOn hX hY
+    fun t ht ↦ h t ht.2).mono fun ω hω t ht ↦ hω t ⟨zero_le, ht⟩
 
 /-- A trim-a.e. property holds, for a.e. `ω`, at a.e. time. -/
 theorem ae_ae_of_ae_trim {p : ℝ≥0 × Ω → Prop}

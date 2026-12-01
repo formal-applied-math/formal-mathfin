@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 
 /-!
 # Common Process Isometry
@@ -79,29 +80,6 @@ private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurab
   push_cast
   rw [max_eq_left (le_max_of_le_left (by positivity))]
   exact max_comm _ _
-
-omit hB in
-
-private lemma band_overlap_real (P1 P2 Q1 Q2 T : ℝ) :
-    max 0 (min (min P2 T) (min Q2 T) - max (min P1 T) (min Q1 T))
-      = max 0 (min (min P2 Q2) T - max P1 Q1) := by
-
-  have hR : min (min P2 T) (min Q2 T) = min (min P2 Q2) T := by
-    rw [min_min_min_comm, min_self]
-  rw [hR]
-  rcases le_total (max P1 Q1) T with hLT | hLT
-  ·
-    rw [min_eq_left ((le_max_left P1 Q1).trans hLT),
-        min_eq_left ((le_max_right P1 Q1).trans hLT)]
-  ·
-    have hRle : min (min P2 Q2) T ≤ T := min_le_right _ _
-    have hL : max (min P1 T) (min Q1 T) = T := by
-      apply le_antisymm (max_le (min_le_right _ _) (min_le_right _ _))
-      rcases le_total P1 Q1 with h | h
-      · rw [max_eq_right h] at hLT; exact le_max_of_le_right (le_min hLT le_rfl)
-      · rw [max_eq_left h] at hLT; exact le_max_of_le_left (le_min hLT le_rfl)
-    rw [hL, max_eq_left (by linarith : min (min P2 Q2) T - T ≤ 0),
-        max_eq_left (by linarith : min (min P2 Q2) T - max P1 Q1 ≤ 0)]
 
 omit hB in
 
@@ -180,43 +158,33 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   push_cast
-  exact band_overlap_real _ _ _ _ _
-
-omit hB in
-
-private lemma measurableSet_band (t : ℝ≥0) (_hBmeas : ∀ u, Measurable (B u)) :
-    MeasurableSet[ℱ.predictable] (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)) :=
-  MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t
-    MeasurableSet.univ
+  exact MathFin.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
 omit hB in
 
 private noncomputable def truncCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ]
       Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  have hband := measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω))
   LinearMap.mkContinuous
-    { toFun := fun φ ↦ ((Lp.memLp φ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).toLp
+    { toFun := fun φ ↦ ((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp
         ((Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ))
       map_add' := fun φ ψ ↦ by
         refine Lp.ext ?_
-        filter_upwards [((Lp.memLp (φ + ψ)).indicator (measurableSet_band t
-              hBmeas).nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_add (((Lp.memLp φ).indicator (measurableSet_band t
-                hBmeas).nullMeasurableSet).toLp _)
-            (((Lp.memLp ψ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).toLp _),
-          ((Lp.memLp φ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).coeFn_toLp,
-          ((Lp.memLp ψ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).coeFn_toLp,
+        filter_upwards [((Lp.memLp (φ + ψ)).indicator hband.nullMeasurableSet).coeFn_toLp,
+          Lp.coeFn_add (((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp _)
+            (((Lp.memLp ψ).indicator hband.nullMeasurableSet).toLp _),
+          ((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp,
+          ((Lp.memLp ψ).indicator hband.nullMeasurableSet).coeFn_toLp,
           Lp.coeFn_add φ ψ] with z e_sum e_radd e_φ e_ψ h_φψ
         rw [e_sum, e_radd, Pi.add_apply, e_φ, e_ψ]
         simp only [Set.indicator_apply, h_φψ, Pi.add_apply]
         split_ifs <;> ring
       map_smul' := fun c φ ↦ by
         refine Lp.ext ?_
-        filter_upwards [((Lp.memLp (c • φ)).indicator (measurableSet_band t
-              hBmeas).nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_smul c (((Lp.memLp φ).indicator (measurableSet_band t
-                hBmeas).nullMeasurableSet).toLp _),
-          ((Lp.memLp φ).indicator (measurableSet_band t hBmeas).nullMeasurableSet).coeFn_toLp,
+        filter_upwards [((Lp.memLp (c • φ)).indicator hband.nullMeasurableSet).coeFn_toLp,
+          Lp.coeFn_smul c (((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp _),
+          ((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp,
           Lp.coeFn_smul c φ] with z e_sm e_rsmul e_φ h_φ
         rw [e_sm, RingHom.id_apply, e_rsmul, Pi.smul_apply, e_φ]
         simp only [Set.indicator_apply, h_φ, Pi.smul_apply, smul_eq_mul]
@@ -225,7 +193,7 @@ private noncomputable def truncCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
       simp only [LinearMap.coe_mk, AddHom.coe_mk]
       rw [one_mul, Lp.norm_toLp, Lp.norm_def]
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top φ)
-        (eLpNorm_indicator_le _ (measurableSet_band t hBmeas).nullMeasurableSet))
+        (eLpNorm_indicator_le _ hband.nullMeasurableSet))
 
 omit [IsProbabilityMeasure μ] hB in
 
@@ -234,10 +202,10 @@ private lemma truncCLM_norm_sq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)
     ‖truncCLM (μ := μ) T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
-  rw [MathFin.lp_two_norm_sq, ← integral_indicator (measurableSet_band t hBmeas)]
+  have hband := measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω))
+  rw [MathFin.lp_two_norm_sq, ← integral_indicator hband]
   refine integral_congr_ae ?_
-  filter_upwards [((Lp.memLp φ).indicator (measurableSet_band t
-        hBmeas).nullMeasurableSet).coeFn_toLp] with z hz
+  filter_upwards [((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp] with z hz
   rw [show (truncCLM (μ := μ) T t hBmeas φ : ℝ≥0 × Ω → ℝ) z
         = (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ) z from hz]
   by_cases hzm : z ∈ (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))

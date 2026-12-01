@@ -98,7 +98,8 @@ theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (c • φ) t ω
       = c * itoContinuousMod T hW.measurable_eval φ t ω := by
-  refine ae_forall_eq_of_continuousOn' (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
+    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
     ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hW T hW.measurable_eval hWc φ] with ω h
     exact continuousOn_const.mul h
@@ -118,7 +119,7 @@ theorem itoContinuousMod_correlated (hP : IndependentPair ℱ B Z μ)
         + orthogonalWeight ρ * itoContinuousMod T hP.right.measurable_eval φ t ω := by
   have hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ correlatedNoise ρ B Z u ω := fun ω =>
     ((hBc ω).const_mul ρ).add ((hZc ω).const_mul (orthogonalWeight ρ))
-  refine ae_forall_eq_of_continuousOn'
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn (hP.correlated_brownian hρ) T
       (hP.correlated_brownian hρ).measurable_eval hWc φ) ?_ fun t ht => ?_
   · filter_upwards [itoContinuousMod_continuousOn hP.left T hP.left.measurable_eval hBc φ,

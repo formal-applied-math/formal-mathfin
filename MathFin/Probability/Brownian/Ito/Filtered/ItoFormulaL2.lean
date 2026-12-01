@@ -188,20 +188,14 @@ section Slices
 variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
 
-omit [IsProbabilityMeasure μ] in
-/-- The product-measure version of an `E`-element is square integrable. -/
-theorem memLp_prod_coeFn (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    MemLp (⇑φ) 2 ((timeMeasureHorizon T).prod μ) :=
-  memLp_prod_of_trim T hBmeas (Lp.stronglyMeasurable φ) (Lp.memLp φ)
-
 theorem integrable_prod_coeFn (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     Integrable (⇑φ) ((timeMeasureHorizon T).prod μ) :=
-  (memLp_prod_coeFn T hBmeas φ).integrable one_le_two
+  (MathFin.ItoIntegralCLM.memLp_prod_of_lp T hBmeas φ).integrable one_le_two
 
 omit [IsProbabilityMeasure μ] in
 theorem integrable_prod_coeFn_sq (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     Integrable (fun z => (φ z) ^ 2) ((timeMeasureHorizon T).prod μ) :=
-  (memLp_prod_coeFn T hBmeas φ).integrable_sq
+  (MathFin.ItoIntegralCLM.memLp_prod_of_lp T hBmeas φ).integrable_sq
 
 /-- Time slices of the drift are square integrable. -/
 theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))

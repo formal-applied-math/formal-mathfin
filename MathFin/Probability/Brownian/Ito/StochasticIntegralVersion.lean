@@ -42,7 +42,8 @@ variable {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
   {φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
 
 omit [IsProbabilityMeasure μ] in
-private theorem extension_congr_integrator {ι : Type*} [LinearOrder ι] [OrderBot ι]
+/-- An extension for one integrator also integrates any modification of it. -/
+theorem extension_congr_integrator {ι : Type*} [LinearOrder ι] [OrderBot ι]
     {Y Z : ι → Ω → ℝ} {ℱ : Filtration ι mΩ} {I : SIntegral} {S : Domain}
     (h : IsRiemannStieltjesExtension μ Y ℱ I S) (hYZ : ∀ t, Y t =ᵐ[μ] Z t) :
     IsRiemannStieltjesExtension μ Z ℱ I S where

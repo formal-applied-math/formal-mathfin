@@ -131,6 +131,26 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-01 — corpus 939, modules 905 — shared stochastic integrals and the Heston generator
+
+Three independent source reviews examined the declaration-index duplicates, the two stochastic
+calculus entries outside the program map, and the relation between the Heston state and a traded
+asset. Comparing the elaborated types identified three Picard results already available on the
+same predictable space. The callers now use those results from `SDEExistence`. The common
+filtration still needs its own stochastic hypotheses. The energy estimates used by the CIR
+construction retain their original domain.
+
+The two-driver Itô formula and the filtration lift both depend on the terminal Itô operator for
+the supplied filtration. That operator is the shared blueprint definition. For the market
+connection, restrict the two integral kernels of a Heston state to each shorter horizon. When
+a traded asset realizes the exponential of its log-spot, the maturity derivative of the
+log-asset characteristic function is the library's backward generator applied to the affine
+transform. This identifies a distribution under the given law. A pricing-measure result would
+also require the market's deflated-asset martingale condition.
+
+One remaining opportunity is to factor the deterministic band-energy estimates shared by
+the CIR stability and Picard arguments while preserving the different stochastic operators.
+
 ## 2026-11-29 — corpus 939, modules 906 — reconcile Heston with v2.1.0
 
 Three independent read-only reviewers examined the merged tree against upstream `f8477b53`.

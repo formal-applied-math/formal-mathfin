@@ -207,7 +207,7 @@ theorem itoIntegralCLM_T_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s
       ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with p h1 h2 h3 h4 hps
     have hmem : p ∈ band0 s := ⟨⟨h4.1, hps⟩, Set.mem_univ _⟩
     rw [h1, Pi.sub_apply, h2, h3, Set.indicator_of_mem hmem, sub_self]
-  have h0 := itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT hBmeas _ hbefore
+  have h0 := CommonLocality.itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT hBmeas _ hbefore
   rw [map_sub, sub_eq_zero] at h0
   exact h0.symm
 
@@ -217,7 +217,7 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ s ≤ t, itoContinuousMod t hB.measurable_eval (restrictKernel htT φ) s ω
       = itoContinuousMod T hB.measurable_eval φ s ω := by
-  refine ae_forall_eq_of_continuousOn'
+  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _
     (itoContinuousMod_continuousOn hB t hB.measurable_eval hBc _)
     (by
       filter_upwards [itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ] with ω hω

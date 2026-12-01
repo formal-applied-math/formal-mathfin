@@ -106,21 +106,6 @@ lemma coeFn_oneKernel (T : ℝ≥0) :
     ⇑(oneKernel (μ := μ) (ℱ := ℱ) T) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun _ ↦ (1 : ℝ) :=
   (memLp_const (1 : ℝ)).coeFn_toLp
 
-omit [IsProbabilityMeasure μ] in
-lemma coe_stepSP' {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t)) {a b : ℝ≥0}
-    (hab : a ≤ b) (hbT : b ≤ T) {φ : Ω → ℝ} (hφ : Measurable[ℱ a] φ) {M : ℝ}
-    (hφM : ∀ ω, |φ ω| ≤ M) (t : ℝ≥0) (ω : Ω) :
-    ⇑(stepSP hWmeas hab hbT hφ hφM : TBoundedSP T ℱ).val t ω
-      = (Set.Ioc a b).indicator (fun _ ↦ φ ω) t := by
-  rw [SimpleProcess.apply_eq]
-  have hbot : ({(⊥ : ℝ≥0)} : Set ℝ≥0).indicator
-      (fun _ ↦ (stepSP hWmeas hab hbT hφ hφM : TBoundedSP T ℱ).val.valueBot ω) t = 0 := by
-    simp [stepSP]
-  rw [hbot, zero_add]
-  show (Finsupp.single (a, b) φ).sum
-      (fun p v ↦ (Set.Ioc p.1 p.2).indicator (fun _ ↦ v ω) t) = _
-  rw [Finsupp.sum_single_index (by simp)]
-
 lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
     oneKernel (μ := μ) (ℱ := ℱ) T = simpleAssemblyT (μ := μ) T ℱ
       (stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
@@ -137,7 +122,7 @@ lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
   rw [h2]
   show (1 : ℝ) = ⇑(stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
       measurable_const (M := 1) (fun _ ↦ by simp) : TBoundedSP T ℱ).val p.1 p.2
-  rw [coe_stepSP', Set.indicator_of_mem h3]
+  rw [CommonLocality.coe_stepSP, Set.indicator_of_mem h3]
 
 /-- `∫₀ᵗ 1 dW = W_t − W_0`. -/
 theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ≥0) (htT : t ≤ T) :
@@ -160,7 +145,8 @@ noncomputable def defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measur
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-    - smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω)
+    - CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+        (fun ω ↦ hhb _ ω)
       (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))
 
 lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (W u))
@@ -170,10 +156,12 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (
       fun p ↦ bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1 * (φ p - h (unifPart T n j) p.2) := by
   have hmono := upart_mono T n (Nat.le_succ j)
   have e1 := Lp.coeFn_sub (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ)
-      (smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω)
+      (CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+          (fun ω ↦ hhb _ ω)
         (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T)))
   have e2 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-  have e3 := coeFn_smulAdapted_afterFactor T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+  have e3 := CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n j) hWmeas (h
+      (unifPart T n j)) (hha _) C
       (fun ω ↦ hhb _ ω) (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ :=
             μ) (ℱ := ℱ) T))
   have e4 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas
@@ -181,10 +169,11 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (
   have e5 := coeFn_oneKernel (μ := μ) (ℱ := ℱ) T
   filter_upwards [e1, e2, e3, e4, e5] with p h1 h2 h3 h4 h5
   show ⇑(band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-    - smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω)
+    - CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+        (fun ω ↦ hhb _ ω)
       (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
   rw [h1, Pi.sub_apply, h2, h3, h4, h5]
-  simp only [afterFactor, bandInd, ← unifPart_eq_gridPt]
+  simp only [CommonLocality.afterFactor, bandInd, ← unifPart_eq_gridPt]
   by_cases ha : unifPart T n j < p.1
   · by_cases hb : unifPart T n (j + 1) < p.1
     · simp only [ha, hb, ite_true]; ring
@@ -201,7 +190,7 @@ theorem itoIntegralCLM_T_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
       =ᵐ[μ] fun ω ↦ (itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
           - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
         - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) := by
-  have hbT := upart_le T (Nat.succ_le_of_lt hj)
+  have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have hab := upart_mono T n (Nat.le_succ j)
   have haT := hab.trans hbT
   have hband := itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval φ
@@ -210,7 +199,8 @@ theorem itoIntegralCLM_T_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
   rw [min_eq_left hbT, min_eq_left haT, itoProcessCLM_terminal_eq] at hsm
   filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hW T
       (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval φ))
-      (itoIntegralCLMT hW T (smulAdapted T (unifPart T n j) hW.measurable_eval (h (unifPart T n j))
+      (itoIntegralCLMT hW T (CommonLocality.smulAdapted T (unifPart T n j) hW.measurable_eval (h
+          (unifPart T n j))
         (hha _) C (fun ω ↦ hhb _ ω)
         (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval (oneKernel (μ := μ) (ℱ :=
               ℱ) T)))),
@@ -500,7 +490,7 @@ lemma incrW_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) {n j : ℕ
     (fun ω ↦ W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) =ᵐ[μ]
       ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval
         (oneKernel (μ := μ) (ℱ := ℱ) T))) := by
-  have hbT := upart_le T (Nat.succ_le_of_lt hj)
+  have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
   rw [itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval
@@ -520,9 +510,9 @@ lemma sum_integral_incrW_sq_le (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
       ≤ T := by
   rw [Finset.sum_congr rfl fun j _ => MathFin.ItoIsometryAdapted.integral_increment_sq
         hW.toIsPreBrownianReal (upart_mono T n (Nat.le_succ j)),
-    Finset.sum_range_sub (fun j ↦ ((unifPart T n j : ℝ≥0) : ℝ)) n, upart_zero, NNReal.coe_zero,
+    Finset.sum_range_sub (fun j ↦ ((unifPart T n j : ℝ≥0) : ℝ)) n, unifPart_zero, NNReal.coe_zero,
     sub_zero]
-  exact_mod_cast upart_le T le_rfl
+  exact_mod_cast unifPart_le_T (T := T) le_rfl
 
 /-- The increment of the continuous integral over a band. -/
 lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω)
@@ -531,7 +521,7 @@ lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuou
         - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω) =ᵐ[μ]
       ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval φ))
             := by
-  have hbT := upart_le T (Nat.succ_le_of_lt hj)
+  have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
   rw [itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval φ)

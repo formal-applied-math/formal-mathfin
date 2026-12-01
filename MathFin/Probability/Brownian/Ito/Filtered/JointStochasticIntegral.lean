@@ -134,17 +134,6 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
     filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω hω
     simp [min_eq_right (le_of_not_ge hi), min_eq_right ((le_of_not_ge hi).trans hij)]
 
-omit mΩ in
-/-- The initial band `1_{[0,i]}(t)·X(ω)` is the elementary integrand on `(0, i]` away from the time
-origin. -/
-theorem uncurry_bottomBand_of_ne_zero (i : ℝ≥0) (X : Ω → ℝ) {z : ℝ≥0 × Ω} (hz : z.1 ≠ 0) :
-    Function.uncurry (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0) z =
-          MathFin.ItoIntegralL2.elemIntegrand 0 i X z := by
-  simp only [Function.uncurry, MathFin.ItoIntegralL2.elemIntegrand, Set.indicator_apply,
-        Set.mem_Iic, Set.mem_Ioc,
-    pos_iff_ne_zero.2 hz, true_and]
-  split_ifs <;> simp
-
 /-- The initial band, with an `𝓕_0`-measurable coefficient, is predictable. Unlike the later bands
 it charges the time origin, through `{0} × Ω`. -/
 theorem measurable_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
@@ -188,7 +177,8 @@ theorem sIntegral_bottomBand (hB : IsFilteredPreBrownian B ℱ μ) (i : ℝ≥0)
   have hclass : hv.2.1.toLp _ = hv'.2.1.toLp _ := by
     refine MemLp.toLp_congr _ _ ?_
     filter_upwards [ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with z hz
-    rw [MathFin.StochasticIntegralCharacterisation.uncurry_band, uncurry_bottomBand_of_ne_zero i
+    rw [MathFin.StochasticIntegralCharacterisation.uncurry_band,
+      MathFin.StochasticIntegralCharacterisation.uncurry_bottomBand_of_ne_zero i
           X hz.1.ne']
   have hband := sIntegral_band (T := T) (ℱ := ℱ) hB (zero_le : (0 : ℝ≥0) ≤ i) hXm hC
   simp only [sIntegral, integrandLp_eq hv, integrandLp_eq hv'] at hband ⊢
