@@ -39,12 +39,13 @@ module `MathFin/Models/ModelFree/StrikeStripTail.lean`. Five theorems around the
   at most the market's call price at `A` over `A`.
 * `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
   terminal law, the limit is the mass that law holds at strike zero.
-* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2`, half the density at
-  zero (White eq. 16), by l'Hôpital.
-* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: a positive atom makes the small-strike
-  strip diverge. White's eq. 17 as printed (an approximation of the small-strike integral by
-  `P(A)/(2A) + θ`) is not formalized as stated: under a positive atom the integral diverges,
-  and the module proves that instead.
+* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2` from `(D t + 1)/t → c`
+  (White eq. 16), by l'Hôpital; when `C` prices a terminal law with no atom at zero, the limit
+  is half that law's density at zero.
+* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0`, the small-strike strip
+  integral tends to infinity as the lower cut-off vanishes. White's eq. 17 approximates that
+  integral by `P(A)/(2A) + θ`; it is not formalized, because with positive mass at strike zero
+  the integral has no finite value, and this theorem proves the divergence.
 
 Corpus counts before and after: 935 → 936 entries; 891 → 892 full.
 

@@ -30,8 +30,8 @@ companion of `C` at unit forward) satisfies a first-order limit: `(C K + K − 1
 (`IsNormalizedCallPrice.putRatio_tendsto`). With second-order data —
 `C` differentiable on the positive strikes with derivative `D`, and `(D t + 1)/t → c` — the ratio
 `(C K + K − 1)/K²` tends to `c / 2` (`IsNormalizedCallPrice.putRatioSq_tendsto`), the `c / 2` of
-White's eq. (16) with `c` the density of the terminal law at zero. A positive atom makes the
-small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` tends to infinity as
+White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is that law's density
+at zero. When `1 + d₀ > 0`, the integral of `(C K + K − 1)/K²` over `(a, A]` tends to infinity as
 `a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
 
 ## Main results
@@ -43,10 +43,12 @@ small-strike strip diverge: the integral of `(C K + K − 1)/K²` over `(a, A]` 
   `A` over `A`.
 * `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
   terminal law, the limit is the mass that law holds at strike zero.
-* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c / 2`, half the density of the
-  terminal law at zero, from `(D t + 1)/t → c`.
-* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: a positive atom makes the small-strike
-  strip integral tend to infinity as the lower cut-off vanishes.
+* `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c / 2` from `(D t + 1)/t → c`;
+  when `C` prices a terminal law with no atom at zero, the limit is half that law's density at
+  zero.
+* `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0`, the integral of
+  `(C K + K − 1)/K²` over `(a, A]` tends to infinity as `a → 0⁺`; when `C` prices a terminal
+  law, the hypothesis says the law puts positive mass on strike zero.
 
 ## References
 
@@ -406,12 +408,13 @@ theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
   refine le_trans h1 ?_
   exact mul_le_mul_of_nonneg_left (by linarith : R / θ ≤ c - Real.log a) hθ.le
 
-/-- **A positive atom makes the small-strike strip diverge.** For a normalised call price
-function `C` with right derivative `d₀` at `0` and `1 + d₀ > 0` — a terminal law holding
-positive mass at strike zero — the small-strike strip integral of the put companion over
-`(a, A]` tends to infinity as the lower cut-off `a` vanishes. This is the honest form of the
-`θ` term of White's eq. (17): the approximation `∫₀^A P(k)/k² dk ≈ P(A)/(2A) + θ` cannot bound
-the small-strike integral when the atom is positive, because the integral diverges. -/
+/-- **A positive first-order limit makes the small-strike strip diverge.** For a normalised
+call price function `C` with right derivative `d₀` at `0` and `1 + d₀ > 0`, the integral of the
+put companion `(C K + K − 1)/K²` over `(a, A]` tends to infinity as the lower cut-off `a` tends
+to `0`. When `C` prices a terminal law, the hypothesis says the law puts positive mass on strike
+zero. White's eq. (17) approximates the small-strike integral `∫₀^A P(k)/k² dk` by
+`P(A)/(2A) + θ`, with `θ` that mass; this theorem shows the integral has no finite value in that
+case. -/
 theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     (hC : IsNormalizedCallPrice C) {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0)
     (hθ : 0 < 1 + d₀) {A : ℝ} (hA : 0 < A) :
