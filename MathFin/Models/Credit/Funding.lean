@@ -19,7 +19,7 @@ the conditional expectation collapses and the value of the stream funded continu
 `∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds`. This file proves that the funded value is the same stream read
 against the risky annuity kernel at rate `f`, `∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`, so
 the unit stream is exactly `Cox.cdsAnnuity f lam T` — the risky annuity at the funding rate.
-The recursive funding pricing equation itself (§4.1, §4.4) and the funding valuation adjustment
+The recursive funding pricing equation itself (§4.3, §4.4) and the funding valuation adjustment
 `FVA = V̄(C;0) − V̄(C;F)` (§5) are not modelled: no stochastic exposure, no discrete funding
 dates, no close-out default term. What is derived is the limit the recursion reaches in this
 deterministic instance, not the recursion.
