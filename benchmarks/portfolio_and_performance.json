@@ -1637,6 +1637,7 @@
      }
     ],
     "difficulty": "intermediate",
+    "formalization_status": "full",
     "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset portfolioVarN under covTwo with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Risk/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
    }
   }
