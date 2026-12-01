@@ -27,6 +27,12 @@ Bump when BrownianMotion's `master` has moved to a newer Lean release, preferrin
 to a release candidate, and when a full re-verification (below) can be run. Do not bump for its
 own sake: a bump restales the whole corpus.
 
+For 4.36.0, BrownianMotion's upstream revision [`8fd8dc52`](https://github.com/RemyDegenne/brownian-motion/commit/8fd8dc52830cdd07cf9cc8eadd533e284425fa6f)
+used the second release candidate. The [stable port](https://github.com/raphaelrrcoelho/brownian-motion/commit/5c2a915460b5616089741b52c1d7fe9ed1b37b23)
+on the maintainer's fork adapts six modules to stable Mathlib. Its upstream base had already
+removed the separate Kolmogorov extension package after Mathlib absorbed it. A subsequent pin can return to upstream when it
+includes a compatible port.
+
 ## What has to be true before it merges
 
 The order is the one described in the header of

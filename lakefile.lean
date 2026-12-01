@@ -113,7 +113,7 @@ lean_exe mathfin_shake where
 -- `@[blueprint]`-annotated (or post-hoc `attribute [blueprint]`-tagged)
 -- declarations are exported with auto-inferred dependency edges via the
 -- `blueprintJson` lake facet; `docs/blueprint.md`'s graph is GENERATED from
--- that JSON (no hand-maintained DAG). Tag tracks our exact toolchain; its
+-- that JSON (no hand-maintained DAG). The revision tracks our exact toolchain; its
 -- own deps are batteries + Cli only. Declared BEFORE mathlib: Lake gives
 -- later requires precedence on transitive conflicts, so mathlib-last keeps
 -- batteries/Cli at *Mathlib's* pinned revs (LeanArchitect builds against
@@ -130,7 +130,7 @@ require LeanArchitect from git
 -- lean-toolchain are authoritative (mathfin.toml just sets local_project = ".").
 require BrownianMotion from git
   "https://github.com/raphaelrrcoelho/brownian-motion.git" @
-  "7634d092504049db7ab5824d03bc0661cea03164"
+  "5c2a915460b5616089741b52c1d7fe9ed1b37b23"
 
 -- Pin Mathlib to the stable release tested with the BrownianMotion revision above.
 -- KEEP LAST: Lake resolves transitive-dependency conflicts in favor of later
