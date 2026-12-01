@@ -17,6 +17,13 @@
       "input_hash": "e6891b747b19f1f1f47f236243eebc9828956fe6b57bdc3e328d7b91f6532ac1",
       "verified_at_commit": "3ad09f1"
     },
+    "mf-futures-hedge-min-var": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-01",
+      "elapsed_s": 2.4,
+      "input_hash": "881f5ca67a24b775ff2ff40911b91a97a1fb83ed3abc83b05e941e688b7f5917",
+      "verified_at_commit": "f27ac6c"
+    },
     "mf-gamma-swap-replication": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-11-29",
@@ -51,6 +58,27 @@
       "elapsed_s": 4.2,
       "input_hash": "4bed1e6beab65856c6276868d5357ea92e6d783f08c2bd7d8ccaffe791957c2c",
       "verified_at_commit": "d1be8fc"
+    },
+    "qrm-backtest-exceptions-binomial": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-01",
+      "elapsed_s": 1.8,
+      "input_hash": "67043cba79b348991f4c1b05c4a77bc02300e4e498b1e195c52c60064435bdd6",
+      "verified_at_commit": "f27ac6c"
+    },
+    "qrm-backtest-exceptions-clustering": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-01",
+      "elapsed_s": 1.7,
+      "input_hash": "3bdcc9262e6779c4323ffd4f26830d0464764de8ea245ed9d64918c92f24b3af",
+      "verified_at_commit": "f27ac6c"
+    },
+    "qrm-es-splitting-first-fall": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-01",
+      "elapsed_s": 1.7,
+      "input_hash": "985ff1bea3483bd2c287a48e62873f00cbf41bd0e7376ae89e223ebaa03ab828",
+      "verified_at_commit": "f27ac6c"
     }
   }
 }

@@ -33,6 +33,7 @@ public import MathFin.Probability.Brownian.ReflectionPrinciple
 -- Markov-chain path law derived from the pin's Ionescu–Tulcea trajectory
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFin.Probability.Discrete.ExceptionClustering
 public import MathFin.Probability.Discrete.FiniteMarkovChain
 public import MathFin.Probability.Discrete.MarkovPathSpace
 public import MathFin.Probability.Discrete.MarkovErgodic
@@ -131,6 +132,7 @@ public import MathFin.Probability.Laws.StudentT
 -- identity, Marshall–Olkin common shocks, correlation fallacies, extreme value theory (GEV, GPD,
 -- maxima of Poisson-many losses)
 public import MathFin.Probability.Laws.QuantileConvergence
+public import MathFin.Probability.Laws.BernoulliCount
 public import MathFin.Probability.Dependence.Copula
 public import MathFin.Probability.Dependence.Sklar
 public import MathFin.Probability.Dependence.CopulaFamilies
@@ -939,6 +941,7 @@ public import MathFin.Risk.ValueAtRiskBisection
 public import MathFin.Risk.VaRSuperadditivity
 public import MathFin.Risk.DependenceUncertainty
 public import MathFin.Risk.DiscreteVaR
+public import MathFin.Risk.Backtest
 public import MathFin.Risk.RiskClosedForms
 public import MathFin.Risk.StudentTValueAtRisk
 public import MathFin.Risk.Elicitability
@@ -1017,6 +1020,7 @@ public import MathFin.Choice.Portfolio.Equicorrelation
 public import MathFin.Choice.Portfolio.Dispersion
 public import MathFin.Choice.Portfolio.SingleIndexModel
 public import MathFin.Choice.Portfolio.RegressionBeta
+public import MathFin.Choice.Portfolio.FuturesHedge
 
 -- Insurance
 public import MathFin.Insurance.StandardDeviationPrinciple
