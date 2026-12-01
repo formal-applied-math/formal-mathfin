@@ -3,6 +3,13 @@
     "description": "benchmark verification ledger; see tools/verify/ledger.py"
   },
   "entries": {
+    "mf-gamma-swap-replication": {
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "date": "2026-11-29",
+      "elapsed_s": 3.2,
+      "input_hash": "466995ccb2ef6ae80d2695b9554d7c2e9e651f682a2217bbaac5432a15f52268",
+      "verified_at_commit": "ec17279"
+    },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-11-29",
