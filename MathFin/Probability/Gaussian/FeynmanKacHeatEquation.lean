@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -51,6 +51,11 @@ This proof does **not** use Itô calculus. The mechanism is:
   `∂_t u = ½ ∂_xx u` (every derivative falls on the kernel; `h` needs only the growth
   bound). These make the heat flow load-bearing for the Black–Scholes PDE
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`, benchmark `sc-bs-pde-feynman-kac`).
+* `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero` — the
+  translation identity `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by
+  parts `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, and the approximate-identity limit
+  `∫ g·K(ε, ·) → g 0` as `ε → 0⁺` for bounded continuous `g`: kernel facts that other heat
+  flows build on.
 
 ## References
 
@@ -349,7 +354,7 @@ For `f ∈ C²_b`, two improper integrations by parts over `ℝ` move both deriv
 onto `f`: `∫ f(y)·∂²_y K(t,y) dy = ∫ f″(y)·K(t,y) dy`. The boundary terms vanish (`f, f′` bounded,
 `K, ∂_y K` Gaussian-decaying), which is encoded by `integral_mul_deriv_eq_deriv_mul_of_integrable`
 (the integrable-product form needs no explicit boundary hypothesis). -/
-private lemma ibp_heatKernel {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → ℝ}
+lemma ibp_heatKernel {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf''c : Continuous f'') {Cf Cf' Cf'' : ℝ}
     (hCf : ∀ x, |f x| ≤ Cf) (hCf' : ∀ x, |f' x| ≤ Cf') (hCf'' : ∀ x, |f'' x| ≤ Cf'') :
@@ -698,7 +703,7 @@ private lemma hasDerivAt_phi_heatEq {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → �
 integral into `∫ f(√ε·u)·φ(u) du` against the *fixed* standard-normal density
 `φ(u) = (2π)^{-1/2} e^{-u²/2}`, followed by dominated convergence (`f(√ε·u) → f(0)` pointwise,
 dominated by the integrable `Cf·φ`). This supplies the `ε → 0` boundary value for the FTC. -/
-private lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
+lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
     {Cf : ℝ} (hCf : ∀ x, |f x| ≤ Cf) :
     Tendsto (fun ε ↦ ∫ y, f y * heatKernel ε y ∂volume) (nhdsWithin 0 (Set.Ioi 0))
       (nhds (f 0)) := by
@@ -855,7 +860,7 @@ noncomputable def feynmanU (g : ℝ → ℝ) (t x : ℝ) : ℝ :=
 /-! ### Equivalence of forms: `∫ y, g(x+y) · K(t, y) dy = ∫ z, g(z) · K(t, z-x) dz` -/
 
 /-- Lebesgue translation invariance: `∫ y, g(x+y) · K(t, y) dy = feynmanU g t x`. -/
-private lemma integral_shift_eq_feynmanU (g : ℝ → ℝ) (t x : ℝ) :
+lemma integral_shift_eq_feynmanU (g : ℝ → ℝ) (t x : ℝ) :
     ∫ y, g (x + y) * heatKernel t y ∂volume = feynmanU g t x := by
   rw [feynmanU]
   have h_fun_eq : (fun z ↦ g z * heatKernel t (z - x))

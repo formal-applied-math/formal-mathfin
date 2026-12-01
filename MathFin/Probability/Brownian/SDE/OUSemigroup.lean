@@ -7,6 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Analysis.Calculus.MeanValue
 public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 public import MathFin.Probability.Gaussian.GaussianMoments
 public import MathFin.Probability.Brownian.SDE.OUSpectral
@@ -83,8 +84,8 @@ JEL E43
 
 namespace MathFin.OUSemigroup
 
-open MeasureTheory ProbabilityTheory Polynomial Real FeynmanKacHeatEquation OUSpectral
-open scoped NNReal ENNReal
+open MeasureTheory ProbabilityTheory Polynomial Real FeynmanKacHeatEquation OUSpectral Filter
+open scoped NNReal ENNReal Topology
 
 /-! ### The OU time, variance and semigroup -/
 
@@ -1114,6 +1115,131 @@ theorem ouSemigroup_backward_eq {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
   have hexp : Real.exp (-(2 * κ * t)) = Real.exp (-(κ * t)) * Real.exp (-(κ * t)) := by
     rw [← Real.exp_add]; congr 1; ring
   rw [hexp]
+  ring
+
+/-! ### Continuity at time zero -/
+
+/-- A bounded function times the (centred) heat kernel is integrable (`v > 0`). -/
+private lemma integrable_bdd_mul_heatKernel {g : ℝ → ℝ} (hgc : Continuous g) {C : ℝ}
+    (hg : ∀ y, |g y| ≤ C) {v : ℝ} (hv : 0 < v) :
+    Integrable (fun u ↦ g u * heatKernel v u) volume :=
+  (((integrable_heatKernel hv).mul_bdd hgc.aestronglyMeasurable
+    (ae_of_all _ fun u ↦ by rw [Real.norm_eq_abs]; exact hg u)).congr
+      (Filter.Eventually.of_forall fun u ↦ mul_comm _ _))
+
+/-- The OU variance tends to `0` as `t → 0⁺`, staying positive. -/
+private lemma ouVar_tendsto_zero {σ κ : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) :
+    Tendsto (ouVar σ κ) (𝓝[>] 0) (𝓝[>] 0) := by
+  have hcont : Continuous (fun t : ℝ ↦ σ ^ 2 / (2 * κ) * (1 - Real.exp (-(2 * κ * t)))) := by
+    fun_prop
+  have h0 : Tendsto (fun t : ℝ ↦ σ ^ 2 / (2 * κ) * (1 - Real.exp (-(2 * κ * t)))) (𝓝[>] 0)
+      (𝓝 0) := by
+    simpa using (hcont.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · refine h0.congr' (Filter.Eventually.of_forall fun t ↦ ?_)
+    unfold ouVar ouHeatTime
+    ring
+  · exact Filter.eventually_of_mem self_mem_nhdsWithin
+      fun t ht ↦ Set.mem_Ioi.mpr (ouVar_pos hσ hκ (Set.mem_Ioi.mp ht))
+
+/-- **The semigroup tends to the identity.** For `f` differentiable with `|f'| ≤ Cf'` and
+`|f| ≤ C`, `P_t f(x) → f(x)` as `t → 0⁺`: the moving centre `e^{-κt}·x` tends to `x` (and `f`
+is Lipschitz), while the kernel is an approximate identity
+(`tendsto_integral_heatKernel_zero`). -/
+theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y)
+    {C Cf' : ℝ} (hC : ∀ y, |f y| ≤ C) (hCf' : ∀ y, |f' y| ≤ Cf')
+    {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) :
+    Tendsto (fun t ↦ ouSemigroup f σ κ t x) (𝓝[>] 0) (𝓝 (f x)) := by
+  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun y ↦ (hf y).continuousAt
+  have hlip : ∀ a b, ‖f b - f a‖ ≤ Cf' * ‖b - a‖ := fun a b ↦
+    (convex_univ : Convex ℝ (Set.univ : Set ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (f' := f') (fun y _ ↦ (hf y).hasDerivWithinAt) (fun y _ ↦ hCf' y) (Set.mem_univ a) (Set.mem_univ b)
+  have hform : ∀ t ∈ Set.Ioi (0 : ℝ), ouSemigroup f σ κ t x
+      = ∫ u, f (Real.exp (-(κ * t)) * x + u) * heatKernel (ouVar σ κ t) u ∂volume := by
+    intro t ht
+    rw [ouSemigroup_eq_integral f σ κ t x (Set.mem_Ioi.mp ht)]
+    exact (integral_shift_eq_feynmanU f (ouVar σ κ t) (Real.exp (-(κ * t)) * x)).symm
+  have hm : Continuous (fun t : ℝ ↦ Real.exp (-(κ * t)) * x) := by fun_prop
+  have hmtend : Tendsto (fun t : ℝ ↦ Real.exp (-(κ * t)) * x) (𝓝[>] 0) (𝓝 x) := by
+    simpa using (hm.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+  have hcx : Continuous (fun u ↦ f (x + u)) := hfc.comp (continuous_const.add continuous_id)
+  have hAx : Tendsto (fun t : ℝ ↦ ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+      (𝓝[>] 0) (𝓝 (f x)) := by
+    have h := (tendsto_integral_heatKernel_zero (f := fun u ↦ f (x + u)) hcx
+      (fun u ↦ hC (x + u))).comp (ouVar_tendsto_zero hσ hκ)
+    simpa only [add_zero] using
+      (show Tendsto (fun t : ℝ ↦ ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+        (𝓝[>] 0) (𝓝 (f (x + 0))) from h)
+  have hsqt : Tendsto (fun t : ℝ ↦ Cf' * ‖Real.exp (-(κ * t)) * x - x‖) (𝓝[>] 0) (𝓝 0) := by
+    have h1 : Tendsto (fun t : ℝ ↦ ‖Real.exp (-(κ * t)) * x - x‖) (𝓝[>] 0) (𝓝 ‖x - x‖) :=
+      (hmtend.sub tendsto_const_nhds).norm
+    simpa using (tendsto_const_nhds (x := Cf')).mul h1
+  have hbound : ∀ ⦃t : ℝ⦄, 0 < t →
+      ‖(∫ u, f (Real.exp (-(κ * t)) * x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+        - ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume‖
+        ≤ Cf' * ‖Real.exp (-(κ * t)) * x - x‖ := by
+    intro t ht
+    have hv : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
+    have hcm : Continuous (fun u ↦ f (Real.exp (-(κ * t)) * x + u)) :=
+      hfc.comp (continuous_const.add continuous_id)
+    have hIm : Integrable (fun u ↦ f (Real.exp (-(κ * t)) * x + u)
+        * heatKernel (ouVar σ κ t) u) volume :=
+      integrable_bdd_mul_heatKernel hcm (fun u ↦ hC _) hv
+    have hIa : Integrable (fun u ↦ f (x + u) * heatKernel (ouVar σ κ t) u) volume :=
+      integrable_bdd_mul_heatKernel hcx (fun u ↦ hC _) hv
+    have hId : Integrable (fun u ↦ (f (Real.exp (-(κ * t)) * x + u) - f (x + u))
+        * heatKernel (ouVar σ κ t) u) volume :=
+      (hIm.sub hIa).congr (Filter.Eventually.of_forall fun u ↦ (sub_mul _ _ _).symm)
+    have hK0 : ∀ u, 0 ≤ heatKernel (ouVar σ κ t) u := fun u ↦ heatKernel_nonneg hv u
+    have h1 : ∀ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u)) * heatKernel (ouVar σ κ t) u‖
+        ≤ Cf' * ‖Real.exp (-(κ * t)) * x - x‖ * heatKernel (ouVar σ κ t) u := by
+      intro u
+      rw [norm_mul, Real.norm_of_nonneg (hK0 u)]
+      refine mul_le_mul_of_nonneg_right ?_ (hK0 u)
+      calc ‖f (Real.exp (-(κ * t)) * x + u) - f (x + u)‖
+          ≤ Cf' * ‖Real.exp (-(κ * t)) * x + u - (x + u)‖ := hlip _ _
+        _ = Cf' * ‖Real.exp (-(κ * t)) * x - x‖ := by
+            congr 1
+            ring
+    have hstep : ∫ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u))
+        * heatKernel (ouVar σ κ t) u‖ ∂volume ≤ Cf' * ‖Real.exp (-(κ * t)) * x - x‖ := by
+      have hmono : (∫ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u))
+            * heatKernel (ouVar σ κ t) u‖ ∂volume)
+          ≤ ∫ u, Cf' * ‖Real.exp (-(κ * t)) * x - x‖ * heatKernel (ouVar σ κ t) u ∂volume :=
+        integral_mono hId.abs
+          ((integrable_heatKernel hv).const_mul (Cf' * ‖Real.exp (-(κ * t)) * x - x‖))
+          (fun u ↦ h1 u)
+      refine le_trans hmono ?_
+      rw [integral_const_mul, show (∫ u, heatKernel (ouVar σ κ t) u ∂volume) = 1 from by
+        simpa using integral_heatKernel_shift_eq_one (m := 0) hv, mul_one]
+    rw [show (∫ u, f (Real.exp (-(κ * t)) * x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+        - ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume
+        = ∫ u, (f (Real.exp (-(κ * t)) * x + u) - f (x + u))
+            * heatKernel (ouVar σ κ t) u ∂volume from
+      (integral_sub hIm hIa).symm.trans
+        (integral_congr_ae (Filter.Eventually.of_forall fun u ↦ by ring))]
+    exact le_trans abs_integral_le_integral_abs hstep
+  have hD : Tendsto (fun t : ℝ ↦ (∫ u, f (Real.exp (-(κ * t)) * x + u)
+        * heatKernel (ouVar σ κ t) u ∂volume)
+        - ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume) (𝓝[>] 0) (𝓝 0) := by
+    have hsqn : Tendsto (fun t : ℝ ↦ -(Cf' * ‖Real.exp (-(κ * t)) * x - x‖)) (𝓝[>] 0)
+        (𝓝 0) := by simpa using hsqt.neg
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hsqn hsqt ?_ ?_
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      have h := hbound (Set.mem_Ioi.mp ht)
+      rw [Real.norm_eq_abs] at h
+      exact (abs_le.mp h).1
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      have h := hbound (Set.mem_Ioi.mp ht)
+      rw [Real.norm_eq_abs] at h
+      exact (abs_le.mp h).2
+  have hH : Tendsto (fun t : ℝ ↦ (∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+      + ((∫ u, f (Real.exp (-(κ * t)) * x + u) * heatKernel (ouVar σ κ t) u ∂volume)
+        - ∫ u, f (x + u) * heatKernel (ouVar σ κ t) u ∂volume)) (𝓝[>] 0) (𝓝 (f x)) := by
+    simpa using hAx.add hD
+  refine hH.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  rw [hform t ht]
   ring
 
 end MathFin.OUSemigroup
