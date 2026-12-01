@@ -130,7 +130,7 @@ require LeanArchitect from git
 -- lean-toolchain are authoritative (mathfin.toml just sets local_project = ".").
 require BrownianMotion from git
   "https://github.com/raphaelrrcoelho/brownian-motion.git" @
-  "9a9e019f6e306b5b9a57aaca079507316002d9b3"
+  "7634d092504049db7ab5824d03bc0661cea03164"
 
 -- Pin Mathlib to the stable release tested with the BrownianMotion revision above.
 -- KEEP LAST: Lake resolves transitive-dependency conflicts in favor of later
