@@ -26,30 +26,31 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
-> **Martingale duality of the Snell envelope (2026-12-02, corpus 935→936).** The dual
-> formulation of optimal stopping: `mf-snell-duality`
-> (`MathFin/Probability/Discrete/SnellDuality.lean`). Weak duality
-> (`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward `Z` with horizon `N`,
-> every martingale `M` adapted to the same filtration with `M 0 = 0` bounds the stopping value
-> above by `E[max_{k≤N} (Z_k − M_k)]` — the proof transports the reward at each stopping rule
-> by the optional-stopping expectation `∫ M_τ = 0` and dominates pathwise by the finite
-> maximum. Strong duality (`integral_sup_sub_martingalePart_eq`): at the canonical martingale
-> part of the Doob decomposition of the Snell envelope `U`, recentered by its value at `0`,
-> the bound is exact, `E[max_{k≤N} (Z_k − (martingalePart_k − martingalePart_0))] = E[U_0]`;
-> `doob_decomposition_unique` identifies the decomposition's witness with the canonical parts
-> a.e., and `stoppingValue_eq_integral_snellEnvelope` reads `E[U_0]` as the value. The pathwise
-> step is the compensator's nonincrease, which the decomposition of
-> `SnellDoobDecomposition.lean` records. Corollary `stoppingValue_le_integral_sup` at the zero
-> martingale: the value is at most the expected running maximum of the reward (the
-> perfect-foresight bound). Both headline theorems axiom-clean (curated guards in
-> `AxiomAudit.lean`); each was mutation-tested by flipping once its inequality direction, its
-> zero-initial hypothesis, and (for the strong form) the recentering of the dual martingale and
-> the value side, every flip breaking the proof; and numerically checked against a two-step
-> binomial model at three strikes and two degenerate points (the stopping value by enumeration
-> of the rules, the recursion, and both duality statements agreeing to 1e-10). Net: corpus 935 → **936**, **892 full** + 18 = 910/936 delivery-ready, 26
-> reduced, 0 placeholders. Not proved: the Andersen–Broadie inner-simulation estimator of the
-> dual martingale (Calculation 19.6 of the source) and any continuous-time form.
->
+### Martingale duality of the Snell envelope (2026-12-02, corpus 935→936)
+
+Entry `mf-snell-duality` (`MathFin/Probability/Discrete/SnellDuality.lean`). Weak duality
+(`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward `Z` with horizon `N`,
+every martingale `M` adapted to the same filtration with `M 0 = 0` bounds the stopping value
+above by `E[max_{k≤N} (Z_k − M_k)]`; the proof transports the reward at each stopping rule by
+the optional-stopping expectation `∫ M_τ = 0` and dominates pathwise by the finite maximum.
+Strong duality (`integral_sup_sub_martingalePart_eq`): at the canonical martingale part of the
+Doob decomposition of the Snell envelope `U`, recentered by its value at `0`, the bound is
+exact, `E[max_{k≤N} (Z_k − (martingalePart_k − martingalePart_0))] = E[U_0]`;
+`doob_decomposition_unique` identifies the decomposition's witness with the canonical parts
+a.e., and `stoppingValue_eq_integral_snellEnvelope` reads `E[U_0]` as the value. The pathwise
+step is the compensator's nonincrease, which the decomposition of
+`SnellDoobDecomposition.lean` records. Corollary `stoppingValue_le_integral_sup` at the zero
+martingale: the value is at most the expected running maximum of the reward (the
+perfect-foresight bound). Both headline theorems axiom-clean (curated guards in
+`AxiomAudit.lean`); each was mutation-tested by flipping once its inequality direction, its
+zero-initial hypothesis, and (for the strong form) the recentering of the dual martingale and
+the value side, every flip breaking the proof; and numerically checked against a two-step
+binomial model at three strikes and two degenerate points (the stopping value by enumeration
+of the rules, the recursion, and both duality statements agreeing to 1e-10). Net: corpus 935
+→ **936**, **892 full** + 18 = 910/936 delivery-ready, 26 reduced, 0 placeholders. Not proved:
+the Andersen–Broadie inner-simulation estimator of the dual martingale (Calculation 19.6 of
+the source) and any continuous-time form.
+
 
 ### The 2026-11-25 merge
 
