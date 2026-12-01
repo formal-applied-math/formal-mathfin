@@ -5617,6 +5617,13 @@
       "input_hash": "e82ee9aeba5d467b9a0c7ef9965abd2d1c37bfb1874b7b0888351faeeacc1a81",
       "verified_at_commit": "5a0ae0b"
     },
+    "qrm-backtest-exceptions-clustering": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-01",
+      "elapsed_s": 2.7,
+      "input_hash": "3407dddb2f59714ca2aacf9eafe6aa60c45f5847a03a6d5eb0fd94b98b7510e5",
+      "verified_at_commit": "cd67a0e"
+    },
     "qrm-basel-irb-formula": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-01",
@@ -5763,6 +5770,13 @@
       "elapsed_s": 2.0,
       "input_hash": "fa453fb2c59392bcab58df26b4e247c6e42ffe9773cc0bd529edfcec3fac1eb6",
       "verified_at_commit": "5a0ae0b"
+    },
+    "qrm-es-splitting-first-fall": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-01",
+      "elapsed_s": 2.8,
+      "input_hash": "70991f944482b466936dc6fb4d13292dd2c705247a8dbfcd0209f17eadfc7c54",
+      "verified_at_commit": "cd67a0e"
     },
     "qrm-es-subadditive": {
       "benchmark_file": "quantitative_risk_management.json",
