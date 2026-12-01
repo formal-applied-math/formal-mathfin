@@ -90,7 +90,7 @@ theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0) 
   have hexp : (σ₂ * h - ρ * σ₁) ^ 2
       = σ₂ ^ 2 * h ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₁ ^ 2 * ρ ^ 2 := by ring
   have hsq : (0 : ℝ) ≤ (σ₂ * h - ρ * σ₁) ^ 2 := sq_nonneg _
-  show σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₂ ^ 2 * h ^ 2 ≥ σ₁ ^ 2 * (1 - ρ ^ 2)
+  change σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₂ ^ 2 * h ^ 2 ≥ σ₁ ^ 2 * (1 - ρ ^ 2)
   linarith [hexp, hsq]
 
 /-- The minimum-variance hedge weight is the beta of the spot change against the futures
@@ -109,7 +109,7 @@ Var Y − 2h·Cov + h²·Var X`. -/
 theorem variance_hedged (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (h : ℝ) :
     Var[fun ω ↦ Y ω - h * X ω; P]
       = Var[Y; P] - 2 * h * cov[Y, X; P] + h * h * Var[X; P] := by
-  show Var[Y - fun x : Ω ↦ h * X x; P] = _
+  change Var[(Y : Ω → ℝ) - fun x : Ω ↦ h * X x; P] = _
   rw [variance_sub hY (hX.const_mul h),
     show ((fun x : Ω ↦ h * X x) = h • X) from rfl,
     covariance_smul_right h, variance_smul h X P]

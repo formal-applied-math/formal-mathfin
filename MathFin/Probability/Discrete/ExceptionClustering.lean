@@ -155,14 +155,13 @@ theorem clusterLikelihoodRatio_eq_one_iff {init : PMF Bool} {P : Bool → PMF Bo
     rw [clusterLikelihoodRatio, hPQ, markovPathMeasure_constTransition_cylinder]
     have hne : init (path 0) * ∏ k ∈ Finset.range n, ν (path (k + 1)) ≠ 0 :=
       mul_ne_zero (hinit (path 0)) (Finset.prod_ne_zero_iff.2 fun k _ ↦ hν _)
+    have hprod1 : ∏ x ∈ Finset.range n, ν (path (x + 1)) ≤ 1 :=
+      Finset.prod_le_one (fun k _ ↦ PMF.coe_le_one ν _)
     have hnt : init (path 0) * ∏ k ∈ Finset.range n, ν (path (k + 1)) ≠ ∞ := by
       intro hc
       rw [ENNReal.mul_eq_top] at hc
       rcases hc with hc | hc
-      · exact absurd hc.2 (by
-          have hle : ∏ x ∈ Finset.range n, ν (path (x + 1)) ≤ 1 :=
-            Finset.prod_le_one (fun k _ ↦ PMF.coe_le_one ν _)
-          exact ne_of_lt (lt_of_le_of_lt hle (by norm_num)))
+      · exact absurd hc.2 (ne_of_lt (lt_of_le_of_lt hprod1 (by norm_num)))
       · exact PMF.apply_ne_top init (path 0) hc.1
     refine ENNReal.div_self hne hnt
 

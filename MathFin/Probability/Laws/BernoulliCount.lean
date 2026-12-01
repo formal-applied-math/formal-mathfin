@@ -106,57 +106,6 @@ theorem map_eq_bernoulliMeasure {e : Ω → Bool} (he : Measurable e) (p : I)
       | rw [Set.empty_union, hfltop]
       | simp
 
-/-! ### The counting lemma -/
-
-private lemma filter_decide_mem_eq (s : Finset (Fin n)) :
-    Finset.univ.filter (fun i : Fin n ↦ decide (i ∈ s) = true) = s := by
-  ext i
-  simp [decide_eq_true_eq]
-
-private lemma card_filter_choose :
-    (Finset.univ.filter (fun b : Fin n → Bool ↦ (Finset.univ.filter fun i ↦ b i).card = k)).card
-      = Nat.choose n k := by
-  classical
-  have hcs : Fintype.card {b : Fin n → Bool // (Finset.univ.filter fun i ↦ b i).card = k}
-      = (Finset.univ.filter (fun b : Fin n → Bool ↦ (Finset.univ.filter fun i ↦ b i).card = k)).card :=
-    Fintype.card_subtype _
-  have hsub : Fintype.card {s : Finset (Fin n) // s.card = k}
-      = ((Finset.univ : Finset (Fin n)).powersetCard k).card :=
-    Fintype.card_of_subtype (Finset.univ.powersetCard k) (fun s ↦
-      (Finset.mem_powersetCard (t := Finset.univ) (n := k)).trans
-        ⟨fun h ↦ h.2, fun h ↦ ⟨Finset.subset_univ _, h⟩⟩)
-  have hpow : (((Finset.univ : Finset (Fin n)).powersetCard k).card) = Nat.choose n k := by
-    rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
-  have hsub : Fintype.card {s : Finset (Fin n) // s.card = k}
-      = ((Finset.univ : Finset (Fin n)).powersetCard k).card :=
-    Fintype.card_of_subtype (Finset.univ.powersetCard k) (fun s ↦
-      (Finset.mem_powersetCard (t := Finset.univ) (n := k)).trans
-        ⟨fun h ↦ h.2, fun h ↦ ⟨Finset.subset_univ _, h⟩⟩)
-  have hpow : (((Finset.univ : Finset (Fin n)).powersetCard k).card) = Nat.choose n k := by
-    rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
-  have hbij : Function.Bijective
-      (fun f : {g : Fin n → Bool // (Finset.univ.filter fun i ↦ g i).card = k} ↦
-        (⟨Finset.univ.filter fun i ↦ f.1 i, f.2⟩ :
-          {s : Finset (Fin n) // s.card = k})) := by
-    refine ⟨?_, ?_⟩
-    · rintro ⟨f, hf⟩ ⟨f', hf'⟩ h
-      have hval : (Finset.univ.filter fun i ↦ f i) = Finset.univ.filter fun i ↦ f' i :=
-        congrArg Subtype.val h
-      have hpt : ∀ i : Fin n, f i = f' i := by
-        intro i
-        have e1 : f i = decide (i ∈ Finset.univ.filter (fun j : Fin n ↦ f j = true)) := by
-          cases hb : f i <;> simp [hb, Finset.mem_filter]
-        have e2 : f' i = decide (i ∈ Finset.univ.filter (fun j : Fin n ↦ f' j = true)) := by
-          cases hb' : f' i <;> simp [hb', Finset.mem_filter]
-        rw [e1, e2, hval]
-      exact Subtype.ext (funext hpt)
-    · rintro ⟨s, hs⟩
-      refine ⟨⟨fun i ↦ decide (i ∈ s), ?_⟩, ?_⟩
-      · rw [filter_decide_mem_eq s, hs]
-      · dsimp only
-        exact Subtype.ext (filter_decide_mem_eq s)
-  exact hcs.symm.trans ((Fintype.card_of_bijective hbij).trans (hsub.trans hpow))
-
 /-! ### The count law -/
 
 /-- **The count of i.i.d. Bernoulli indicators is binomial**: if `e 0, …, e (n-1)` are
@@ -211,7 +160,47 @@ theorem map_bernoulliCount_eq_binomial (he : ∀ i, Measurable (e i))
   rw [Finset.sum_congr rfl (fun b hb ↦ by
     have hb2 : countFn b = k := (Finset.mem_filter.1 hb).2
     rw [hpi b, hb2])]
-  rw [Finset.sum_const, nsmul_eq_mul, card_filter_choose]
+  have hfdm : ∀ s : Finset (Fin n),
+      Finset.univ.filter (fun i : Fin n ↦ decide (i ∈ s) = true) = s := by
+    intro s
+    ext i
+    simp [decide_eq_true_eq]
+  have hcard : (Finset.univ.filter (fun b : Fin n → Bool ↦
+        (Finset.univ.filter fun i ↦ b i).card = k)).card
+      = Nat.choose n k := by
+    have hcs : Fintype.card {b : Fin n → Bool // (Finset.univ.filter fun i ↦ b i).card = k}
+        = (Finset.univ.filter (fun b : Fin n → Bool ↦
+            (Finset.univ.filter fun i ↦ b i).card = k)).card :=
+      Fintype.card_subtype _
+    have hsub : Fintype.card {s : Finset (Fin n) // s.card = k}
+        = ((Finset.univ : Finset (Fin n)).powersetCard k).card :=
+      Fintype.card_of_subtype (Finset.univ.powersetCard k) (fun s ↦
+        (Finset.mem_powersetCard (t := Finset.univ) (n := k)).trans
+          ⟨fun h ↦ h.2, fun h ↦ ⟨Finset.subset_univ _, h⟩⟩)
+    have hpow : (((Finset.univ : Finset (Fin n)).powersetCard k).card) = Nat.choose n k := by
+      rw [Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
+    have hbij : Function.Bijective
+        (fun f : {g : Fin n → Bool // (Finset.univ.filter fun i ↦ g i).card = k} ↦
+          (⟨Finset.univ.filter fun i ↦ f.1 i, f.2⟩ :
+            {s : Finset (Fin n) // s.card = k})) := by
+      refine ⟨?_, ?_⟩
+      · rintro ⟨f, hf⟩ ⟨f', hf'⟩ hEq
+        have hval : (Finset.univ.filter fun i ↦ f i) = Finset.univ.filter fun i ↦ f' i :=
+          congrArg Subtype.val hEq
+        have hpt : ∀ i : Fin n, f i = f' i := by
+          intro i
+          have e1 : f i = decide (i ∈ Finset.univ.filter (fun j : Fin n ↦ f j = true)) := by
+            cases hb : f i <;> simp [hb, Finset.mem_filter]
+          have e2 : f' i = decide (i ∈ Finset.univ.filter (fun j : Fin n ↦ f' j = true)) := by
+            cases hb' : f' i <;> simp [hb', Finset.mem_filter]
+          rw [e1, e2, hval]
+        exact Subtype.ext (funext hpt)
+      · rintro ⟨s, hs⟩
+        refine ⟨⟨fun i ↦ decide (i ∈ s), ?_⟩, ?_⟩
+        · rw [hfdm s, hs]
+        · exact Subtype.ext (hfdm s)
+    exact hcs.symm.trans ((Fintype.card_of_bijective hbij).trans (hsub.trans hpow))
+  rw [Finset.sum_const, nsmul_eq_mul, hcard]
   rw [mul_assoc]
 
 end MathFin

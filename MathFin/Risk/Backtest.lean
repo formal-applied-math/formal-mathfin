@@ -96,7 +96,10 @@ exceptions over `n` days has the real binomial law `Bin(ℝ, n, 1 − α)`. -/
 theorem exceptionCount_binomial {e : Fin n → Ω → Bool} (hα : α ∈ Set.Ioo 0 1)
     (he : ∀ i, Measurable (e i)) (hm : ∀ i, P.real ((e i) ⁻¹' {true}) = 1 - α)
     (hind : iIndepFun e P) :
-    HasLaw (fun ω ↦ ((bernoulliCount e ω : ℕ) : ℝ)) Bin(ℝ, n, ⟨1 - α, hpI⟩) P := by
+    HasLaw (fun ω ↦ ((bernoulliCount e ω : ℕ) : ℝ))
+      Bin(ℝ, n, ⟨1 - α, by
+        obtain ⟨h1, h2⟩ := hα
+        exact ⟨by linarith, by linarith⟩⟩) P := by
   have h1 : 0 < α := hα.1
   have h2 : α < 1 := hα.2
   have hpI : (1 - α) ∈ unitInterval := ⟨by linarith, by linarith⟩
@@ -194,12 +197,20 @@ theorem finiteES_two_halves : finiteES jointQ (halfL₁ + halfL₂) (19 / 20) = 
   rw [← intervalIntegral.integral_add_adjacent_intervals hI2.1 hI3.1, hI2.2, hI3.2]
   norm_num
 
-/-- **Expected shortfall falls at the split while value-at-risk jumps.** At the 95% level the
-two half-bonds' expected shortfall is strictly below the single bond's (`80`,
-`finiteES_one_bond`), in the same window where the value-at-risk of the split position exceeds
-the sum of the halves' (`finiteVaR_counterexample_window`, `Risk/DiscreteVaR.lean`): the
-subadditivity failure of value-at-risk and the fall of expected shortfall are the two sides of
-the same split. -/
+/-- The same fall stated through the library's expected shortfall: at the 95% level the
+split position's expected shortfall (the quantile average `MathFin.expectedShortfall` at the
+joint law of the two half-bonds) is `258/5`, strictly below the single bond's `80`
+(`finiteES_one_bond`), in the same window where the value-at-risk of the split position
+exceeds the sum of the halves' (`finiteVaR_counterexample_window`, `Risk/DiscreteVaR.lean`):
+the subadditivity failure of value-at-risk and the fall of expected shortfall are the two
+sides of the same split. -/
+theorem expectedShortfall_two_halves :
+    expectedShortfall (halfL₁ + halfL₂)
+        (Measure.ofWeights Finset.univ jointQ.weights) (19 / 20)
+      = 258 / 5 := by
+  rw [← DiscreteVaR.finiteES_eq_expectedShortfall (α := 19 / 20) (by norm_num)]
+  exact finiteES_two_halves
+
 theorem finiteES_two_halves_lt_one_bond :
     finiteES jointQ (halfL₁ + halfL₂) (19 / 20) < finiteES oneQ oneL (19 / 20) := by
   rw [finiteES_two_halves, finiteES_one_bond]
