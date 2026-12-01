@@ -52,11 +52,10 @@ At the PDE level, for complex `u` the transform `Φ(t, x, v) = exp(C(T − t) + 
 satisfies `∂_t Φ + L Φ = 0` for the Heston generator `L` (`hestonGenerator`, on complex-valued test
 functions), at every `(t, x, v)` for which the derivative hypothesis holds at `T − t`.
 
-**Not proved.** That `Φ(0, log S₀, v₀)` at `u = iω` is the characteristic function
-`E[e^{iω log S_T}]` of a Heston process is **not** proved. It needs a Heston process (existence of
-the square-root SDE, unbounded coefficients) and a two-dimensional Itô formula for a correlated
-pair, neither of which the library has (`Probability/Brownian/Ito/ItoLemma2D` is the one-factor
-time-dependent formula). This module is the generator/PDE level and the ODE level only.
+This module verifies the Riccati equations and the generator PDE for the trap coefficients
+under the stated branch conditions. The companion `Heston.LogSpotCharacteristic` identifies
+the terminal log-spot law using a linear flow. Equality of these two representations on the
+full characteristic axis needs a separate branch comparison.
 
 ## Main definitions
 
@@ -122,7 +121,7 @@ noncomputable def hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) : ℂ :=
 
 /-- The trap-form solution
 `C(τ) = r u τ + (κθ/ξ²) [ (b − d) τ − 2 (log(1 − g E(τ)) − log(1 − g)) ]` of `C' = r u + κθ D`,
-`C(0) = 0`. The two logarithms are of numbers in the right half plane exactly when
+`C(0) = 0`. The two logarithms are of numbers in the right half plane whenever
 `‖g E(τ)‖ < 1` and `‖g‖ < 1`; the constant `log(1 − g)` makes `C(0) = 0` without a quotient. -/
 noncomputable def hestonTrapC (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) : ℂ :=
   r * u * τ + κ * θ / ξ ^ 2

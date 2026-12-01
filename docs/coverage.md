@@ -24,6 +24,27 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Heston characteristic function
+
+An independent pair of continuous Brownian drivers is supplied on a common filtration,
+with joint future increments independent of its past. At a finite deterministic horizon,
+the constructed log-spot law has an explicit characteristic function at every real frequency.
+The initial state is deterministic, the initial variance, mean reversion and long-run variance
+are nonnegative, volatility of volatility is positive, and both endpoint correlations are allowed.
+
+| Entry | Mathematical scope |
+| --- | --- |
+| `mf-heston-characteristic-function` | Existence of a Heston state and the characteristic function of its terminal log-spot law. |
+| `mf-heston-linear-flow-real-moment` | At zero terminal variance weight and real exponent strictly between 0 and 1, the constructed transform agrees with `hestonTransform` at carry `r - q`. |
+| `sc-ito-two-state-two-drivers` | A two-coordinate Itô formula at a fixed finite horizon, with the stochastic terms given by the integral on the common filtration. The test function has bounded first and second derivatives and uniformly continuous Hessian. Drift and diffusion coefficients have almost surely continuous paths. |
+| `sc-stochastic-integral-filtration-lift` | The continuous modification after lifting a natural-filtration kernel represents the same integrator for BrownianMotion's stochastic-integral characterization. |
+
+The characteristic function uses a quotient of a linear flow for D and a time integral
+for C. The library also verifies little-trap coefficients on a guarded complex domain and
+identifies them with the real-strip coefficients at the positive real root. Comparing the trap
+with the stochastic transform over the full characteristic axis remains open. The one-driver
+time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
+
 ## Current Audit
 
 ### The 2026-11-25 merge

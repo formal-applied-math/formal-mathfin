@@ -9,6 +9,7 @@ import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFin.Probability.Discrete.DiscreteIto
@@ -443,6 +444,13 @@ attribute [blueprint "def:ito-integral-clm"
   the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
   Wiener integral of a deterministic integrand is the special case. -/)]
   MathFin.ItoIntegralCovariation.itoIsometry
+
+attribute [blueprint "def:common-filtration-ito-integral"
+  (title := "Itô integral on a common filtration")
+  (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
+  integral extends the elementary increment sums to a continuous linear map from the
+  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
+  MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")
@@ -1181,8 +1189,8 @@ attribute [blueprint "thm:heston-pde"
   (statement := /-- For $0 < u < 1$ and $\xi \ne 0$, the profile $\Phi(t,x,v) = \exp(A(t) + ux +
   B(t)v)$ built from the explicit solutions $A(t) = \hat a(T-t)$, $B(t) = \hat b(T-t)$ of the
   Heston Riccati system satisfies the backward Heston pricing equation $\partial_t\Phi + L\Phi =
-  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). The Heston variance process is
-  not constructed, so the link from $\Phi$ to a market's prices is not proved. -/)]
+  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). This node verifies the deterministic profile. The companion
+  characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFin.Heston.hestonTransform_pde
 
 attribute [blueprint "thm:dupire-zero-rates"
