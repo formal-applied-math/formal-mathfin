@@ -297,6 +297,18 @@
   "label": "def:convex-order",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/ConvexOrder.lean"},
+ {"uses": [],
+  "title": "Brownian motion (Mathlib, upstream)",
+  "text":
+  "The driving noise: independent stationary Gaussian increments, $B_t \\sim\n  N(0,t)$ — `IsPreBrownianReal`, now in Mathlib. Rémy Degenne's `brownian-motion` package, on\n  which this library also builds, supplies the continuous modification and the filtered\n  versions.",
+  "name": "ProbabilityTheory.IsPreBrownianReal",
+  "module": "Mathlib.Probability.BrownianMotion.Basic",
+  "line": 68,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:brownian-motion",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Itô integral and Itô isometry",
   "text":
@@ -309,18 +321,6 @@
   "label": "def:ito-integral-clm",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/ItoIntegralCovariation.lean"},
- {"uses": [],
-  "title": "Brownian motion (Mathlib, upstream)",
-  "text":
-  "The driving noise: independent stationary Gaussian increments, $B_t \\sim\n  N(0,t)$ — `IsPreBrownianReal`, now in Mathlib. Rémy Degenne's `brownian-motion` package, on\n  which this library also builds, supplies the continuous modification and the filtered\n  versions.",
-  "name": "ProbabilityTheory.IsPreBrownianReal",
-  "module": "Mathlib.Probability.BrownianMotion.Basic",
-  "line": 69,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:brownian-motion",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
  {"uses": ["def:snell-envelope"],
   "title": "Snell's theorem: the envelope is the value of optimal stopping",
   "text":
@@ -2652,7 +2652,7 @@
   "For a Brownian motion $B$, $t \\ge 0$ and $a > 0$,\n  $P(B_s \\ge a \\text{ for some } s \\le t) = 2P(B_t \\ge a)$. Proved without the strong Markov\n  property: first passages on finite grids, the Markov property at fixed times and Gaussian\n  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The\n  joint law of the maximum and the endpoint is not stated.",
   "name": "ProbabilityTheory.IsBrownianReal.reflection_principle",
   "module": "MathFin.Probability.Brownian.ReflectionPrinciple",
-  "line": 613,
+  "line": 625,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:reflection-principle",

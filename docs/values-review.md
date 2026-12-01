@@ -131,6 +131,25 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0
+
+Three reviewers examined the martingale bounds and event proofs, their use of the stable Mathlib
+API, and the dependency manifests. The discrete martingale convergence entry retains the given
+pointwise bound by a finite constant. Taking the supremum supplies Mathlib's new hypothesis.
+The continuous-time result uses the same argument on the discrete sample. For a Brownian
+modification, equality almost everywhere at the two fixed times gives equality of increment
+preimages and their intersections with events in the past.
+
+### Ranked backlog
+
+1. Keep the Hölder factor in `ℝ≥0∞` throughout the finite-supremum proof. The domination
+   theorem retains the direct restricted-norm bound because its two families take values in
+   different normed groups. [done: BrownianMotion's `UniformIntegrable`]
+2. Derive equality or inclusion of events almost everywhere directly from the corresponding
+   pointwise relation. [done: `IsFilteredPreBrownian.congr`, `not_indepFun_mul` and the Doob–Meyer mesh bound]
+3. Record the provenance of the stable BrownianMotion and LeanArchitect revisions and update
+   the finite-sum integral citation. [done: dependency pins, pin history and variance-swap bridge]
+
 ## 2026-11-28 — corpus 935, modules 839 — RiO integration
 
 Three independent read-only reviewers examined proof candidate `9442b533`, its Lean statements,
