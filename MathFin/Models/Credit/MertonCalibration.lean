@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.Credit.MertonMarket
+public import MathFin.Probability.Gaussian.NormalTail
 
 /-!
 # Merton's two-equation calibration
@@ -56,8 +57,10 @@ solution set is described exactly by the zeros of the residual.
 
 ## References
 
-* [R. C. Merton, *On the pricing of corporate debt: the risk structure of interest rates*][Merton1974]
-* [E. I. Ronn and A. K. Verma, *Pricing Risk-Adjusted Deposit Insurance: An Option-Based Model*][RonnVerma1986]
+* [R. C. Merton, *On the pricing of corporate debt: the risk structure of interest
+  rates*][Merton1974]
+* [E. I. Ronn and A. K. Verma, *Pricing Risk-Adjusted Deposit Insurance: An Option-Based
+  Model*][RonnVerma1986]
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24: the calibration example
   there (`E₀ = 3`, `σ_E = 80%`, `r = 5%`, `F = 10`, `T = 1` giving `V₀ = 12.40`, `σ_V = 21.23%`)
   is reproduced by the reduction of this module; the printed volatilities slide carries the
@@ -72,7 +75,7 @@ Black-Scholes inversion, MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Real
+open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
 open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
 
@@ -245,5 +248,207 @@ theorem calibration_curve (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T)
   simp only [calibrationResidual]
   rw [← hza, ← hVb, hprod]
   ring
+
+/-! ### Existence of a zero of the residual -/
+
+private theorem tendsto_add_const_atBot (c : ℝ) :
+    Filter.Tendsto (fun x : ℝ ↦ x + c) Filter.atBot Filter.atBot := by
+  intro u hu
+  obtain ⟨a, ha⟩ := Filter.mem_atBot_sets.1 hu
+  have hev : (∀ᶠ x : ℝ in Filter.atBot, x + c ∈ u) := by
+    rw [Filter.eventually_atBot]
+    exact ⟨a - c, fun b hb ↦ ha (b + c) (by linarith)⟩
+  exact Filter.mem_map.2 hev
+
+
+private theorem continuous_calibrationResidual (σ_E E₀ F r T : ℝ) (hE : 0 < E₀) (hF : 0 < F) :
+    Continuous (calibrationResidual σ_E E₀ F r T) := by
+  have h : Continuous (impliedFirmVol σ_E E₀ F r T) := by
+    have hden : Continuous fun z : ℝ ↦ (1 : ℝ) + F * Real.exp (-r * T) / E₀ * Phi z :=
+      continuous_const.add (continuous_const.mul continuous_Phi)
+    refine continuous_const.div hden fun z ↦ ?_
+    have h3 : 0 ≤ F * Real.exp (-r * T) / E₀ * Phi z :=
+      mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg z)
+    linarith
+  refine (((continuous_const.mul
+    (Real.continuous_exp.comp ((h.mul continuous_id).add
+      ((h.pow 2).div continuous_const (fun _ => two_ne_zero))))).mul
+    (continuous_Phi.comp (continuous_id.add h)))).sub
+    (continuous_const.add (continuous_const.mul continuous_Phi))
+
+private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE : 0 < σ_E)
+    (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
+    Tendsto (calibrationResidual σ_E E₀ F r T) atBot (𝓝 (-E₀)) := by
+  have hc : ∀ x : ℝ, 0 ≤ F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦
+    mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg x)
+  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦ by
+    have := hc x; linarith
+  have hspos : ∀ x, 0 < impliedFirmVol σ_E E₀ F r T x :=
+    fun x ↦ impliedFirmVol_pos σ_E E₀ F r T hσE hE hF hT x
+  have hsγ : ∀ x, impliedFirmVol σ_E E₀ F r T x ≤ σ_E * Real.sqrt T := by
+    intro x
+    rw [impliedFirmVol, div_le_iff₀ (hdenpos x), mul_add, mul_one]
+    exact le_add_of_nonneg_right
+      (mul_nonneg (mul_nonneg hσE.le (Real.sqrt_pos.2 hT).le) (hc x))
+  set γ := σ_E * Real.sqrt T with hγdef
+  have hbound : ∀ x ≤ 0, F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+        + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x)
+      ≤ F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2) * Phi (x + γ) := by
+    intro x hx
+    have hxx : impliedFirmVol σ_E E₀ F r T x * x ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (hspos x).le hx
+    have hsq : impliedFirmVol σ_E E₀ F r T x ^ 2 ≤ γ ^ 2 := by
+      nlinarith [hsγ x, (hspos x).le, mul_pos hσE (Real.sqrt_pos.2 hT)]
+    have hexp : Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+        + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) ≤ Real.exp (γ ^ 2 / 2) :=
+      Real.exp_le_exp.2 (by linarith)
+    have hPhi : Phi (x + impliedFirmVol σ_E E₀ F r T x) ≤ Phi (x + γ) :=
+      strictMono_Phi.monotone (by linarith [hsγ x])
+    exact mul_le_mul (mul_le_mul_of_nonneg_left hexp
+      (mul_nonneg hF.le (Real.exp_pos (-r * T)).le)) hPhi (Phi_nonneg _)
+      (mul_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) (Real.exp_pos _).le)
+  have hsplit : calibrationResidual σ_E E₀ F r T = fun x ↦
+      F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+          + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x)
+        - (E₀ + F * Real.exp (-r * T) * Phi x) := rfl
+  have hupper : Tendsto (fun x ↦ F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2)
+        * Phi (x + γ)) atBot (𝓝 0) := by
+    rw [← mul_zero (F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2))]
+    exact (tendsto_Phi_atBot.comp (tendsto_add_const_atBot γ)).const_mul _
+  have hterm1 : Tendsto (fun x ↦ F * Real.exp (-r * T)
+        * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+          + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x))
+      atBot (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (show Tendsto (fun _ : ℝ => (0 : ℝ)) Filter.atBot (𝓝 0) from tendsto_const_nhds) hupper
+      (Filter.Eventually.of_forall fun x ↦ mul_nonneg
+        (mul_nonneg (mul_nonneg hF.le (Real.exp_pos _).le) (Real.exp_pos _).le)
+        (Phi_nonneg _))
+      (Filter.eventually_atBot.mpr ⟨0, fun b hb ↦ hbound b hb⟩)
+  have hterm2 : Tendsto (fun x ↦ (E₀ : ℝ) + F * Real.exp (-r * T) * Phi x) atBot
+      (𝓝 (E₀ + F * Real.exp (-r * T) * 0)) :=
+    tendsto_const_nhds.add (tendsto_Phi_atBot.const_mul _)
+  rw [hsplit]
+  simpa using hterm1.sub hterm2
+
+private theorem eventually_calibrationResidual_pos (σ_E E₀ F r T : ℝ) (hσE : 0 < σ_E)
+    (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
+    ∀ᶠ x in Filter.atTop, 0 < calibrationResidual σ_E E₀ F r T x := by
+  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦ by
+    have h : 0 ≤ F * Real.exp (-r * T) / E₀ * Phi x :=
+      mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg x)
+    linarith
+  have hκpos : (0 : ℝ) < F * Real.exp (-r * T) / E₀ :=
+    div_pos (mul_pos hF (Real.exp_pos (-r * T))) hE
+  have hγpos : (0 : ℝ) < σ_E * Real.sqrt T := mul_pos hσE (Real.sqrt_pos.2 hT)
+  set κ := F * Real.exp (-r * T) / E₀ with hκdef
+  set γ := σ_E * Real.sqrt T with hγdef
+  have hdpos : (0 : ℝ) < 1 + κ := by linarith
+  have hsev : ∀ x, γ / (1 + κ) ≤ impliedFirmVol σ_E E₀ F r T x := by
+    intro x
+    rw [impliedFirmVol, div_le_iff₀ hdpos, div_mul_eq_mul_div,
+      le_div_iff₀ (hdenpos x)]
+    have hκΦ : κ * Phi x ≤ κ := by
+      have h2 := mul_le_mul_of_nonneg_left (Phi_le_one x) hκpos.le
+      rwa [mul_one] at h2
+    nlinarith [hκΦ, hγpos.le]
+  set M := 4 * (E₀ + F * Real.exp (-r * T)) / (F * Real.exp (-r * T)) with hMdef
+  have hMpos : (0 : ℝ) < M := by rw [hMdef]; positivity
+  have hΦ2 : ∀ᶠ x in Filter.atTop, (1 : ℝ) / 2 < Phi (x + impliedFirmVol σ_E E₀ F r T x) :=
+    tendsto_const_nhds.eventually_lt
+      (tendsto_Phi_atTop.comp (tendsto_atTop_mono' Filter.atTop
+        (Filter.Eventually.of_forall fun x ↦ le_add_of_nonneg_right
+          (impliedFirmVol_pos σ_E E₀ F r T hσE hE hF hT x).le) tendsto_id)) (by norm_num)
+  refine ((hΦ2.and (Filter.eventually_ge_atTop (0 : ℝ))).and
+    (Filter.eventually_ge_atTop (Real.log M / (γ / (1 + κ))))).mono fun x hx ↦ ?_
+  obtain ⟨⟨hΦ, hxn⟩, hX⟩ := hx
+  simp only [calibrationResidual]
+  have hprod : (γ / (1 + κ)) * x ≤ impliedFirmVol σ_E E₀ F r T x * x :=
+    mul_le_mul_of_nonneg_right (hsev x) hxn
+  have hexp : (γ / (1 + κ)) * x ≤ impliedFirmVol σ_E E₀ F r T x * x
+      + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2 := by
+    have h2 : 0 ≤ impliedFirmVol σ_E E₀ F r T x ^ 2 / 2 := by
+      have := mul_self_nonneg (impliedFirmVol σ_E E₀ F r T x)
+      linarith
+    linarith
+  have hFt : (0 : ℝ) ≤ F * Real.exp (-r * T) := (mul_pos hF (Real.exp_pos (-r * T))).le
+  have hPlow : F * Real.exp (-r * T) * Real.exp ((γ / (1 + κ)) * x)
+      ≥ 4 * (E₀ + F * Real.exp (-r * T)) := by
+    have h1 : M ≤ Real.exp ((γ / (1 + κ)) * x) := by
+      have hγ2 : (0 : ℝ) < γ / (1 + κ) := div_pos hγpos hdpos
+      have hstep : (γ / (1 + κ)) * (Real.log M / (γ / (1 + κ)))
+          ≤ (γ / (1 + κ)) * x := mul_le_mul_of_nonneg_left hX (le_of_lt hγ2)
+      rw [mul_div_cancel₀ (Real.log M) (ne_of_gt hγ2)] at hstep
+      rw [← Real.exp_log hMpos]
+      exact Real.exp_le_exp.2 hstep
+    calc F * Real.exp (-r * T) * Real.exp ((γ / (1 + κ)) * x)
+        ≥ F * Real.exp (-r * T) * M := mul_le_mul_of_nonneg_left h1 hFt
+      _ = 4 * (E₀ + F * Real.exp (-r * T)) := by
+        rw [hMdef]
+        have hFne : F * Real.exp (-r * T) ≠ 0 :=
+          ne_of_gt (mul_pos hF (Real.exp_pos (-r * T)))
+        field_simp [hFne]
+  have hterm : F * Real.exp (-r * T) * Real.exp ((γ / (1 + κ)) * x) * (1 / 2)
+      ≤ F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+          + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x) := by
+    exact mul_le_mul (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hexp) hFt)
+      (le_of_lt hΦ) (by norm_num)
+      (mul_nonneg hFt (Real.exp_pos _).le)
+  have hΦxle : F * Real.exp (-r * T) * Phi x ≤ F * Real.exp (-r * T) := by
+    have hmul := mul_le_mul_of_nonneg_left (Phi_le_one x)
+      (mul_nonneg hF.le (Real.exp_pos (-r * T)).le)
+    rwa [mul_one] at hmul
+  calc (0 : ℝ)
+      < F * Real.exp (-r * T) * Real.exp ((γ / (1 + κ)) * x) * (1 / 2)
+          - (E₀ + F * Real.exp (-r * T)) := by linarith
+    _ ≤ F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
+          + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x)
+        - (E₀ + F * Real.exp (-r * T) * Phi x) := by linarith
+
+/-- **The two-equation Merton calibration has a solution**: for every equity value `E₀ > 0`,
+equity volatility `σ_E > 0`, debt face `F > 0`, rate `r` and maturity `T > 0` there are a firm
+value `V₀ > 0` and volatility `σ_V > 0` whose equity is worth `E₀` at the Black–Scholes call
+price and whose volatility relation `σ_V V₀ Φ(d₁) = σ_E E₀` holds. Uniqueness of the pair is
+not claimed; every solution is described by `calibration_curve`. -/
+theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
+    ∃ V₀ σ_V : ℝ, 0 < V₀ ∧ 0 < σ_V ∧
+      V₀ * Phi (bsd1 V₀ F r σ_V T) - F * Real.exp (-r * T) * Phi (bsd2 V₀ F r σ_V T) = E₀ ∧
+      σ_V * V₀ * Phi (bsd1 V₀ F r σ_V T) = σ_E * E₀ := by
+  have hcont := continuous_calibrationResidual σ_E E₀ F r T hE hF
+  have hneg : ∀ᶠ x in Filter.atBot, calibrationResidual σ_E E₀ F r T x < -E₀ / 2 :=
+    (calibrationResidual_tendsto_atBot σ_E E₀ F r T hσE hE hF hT).eventually_lt
+      (show Tendsto (fun _ : ℝ => -E₀ / 2) Filter.atBot (𝓝 (-E₀ / 2)) from tendsto_const_nhds)
+      (by linarith)
+  obtain ⟨a, ha⟩ := Filter.eventually_atBot.1 hneg
+  obtain ⟨b, hb⟩ := Filter.eventually_atTop.1
+    (eventually_calibrationResidual_pos σ_E E₀ F r T hσE hE hF hT)
+  have hab : a ≤ b := by
+    rcases le_total a b with h | h
+    · exact h
+    · linarith [ha b h, hb b le_rfl]
+  have h0 : (0 : ℝ) ∈ Set.Icc (calibrationResidual σ_E E₀ F r T a)
+      (calibrationResidual σ_E E₀ F r T b) :=
+    ⟨by linarith [ha a le_rfl, hE], by linarith [hb b le_rfl]⟩
+  obtain ⟨z, -, hz0⟩ := intermediate_value_Icc hab hcont.continuousOn h0
+  exact calibration_of_residual_eq_zero σ_E E₀ F r T hσE hE hF hT z hz0
+
+/-- **The market-level calibration**: the firm pair of `calibration_exists` prices the equity at
+`E₀` in the Merton market itself — `merton_market` prices the equity at the Black-Scholes call
+price (`price_europeanCall_constGirsanovMeasure`), so the constructed firm value and volatility
+are the ones the market's pricing measure reads the given equity value off, with the volatility
+relation holding. -/
+theorem calibration_exists_market {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0}
+    (hTH : T ≤ H) (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :
+    ∃ V₀ σ : ℝ, 0 < V₀ ∧ 0 < σ ∧
+      (market μ hWmeas V₀ m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+          (europeanCall F T) = E₀ ∧
+      σ * V₀ * Phi (bsd1 V₀ F r σ T) = σ_E * E₀ := by
+  obtain ⟨V₀, σ, hV₀, hσ, h1, h2⟩ :=
+    calibration_exists σ_E E₀ F r (T : ℝ) hσE hE hF hT
+  refine ⟨V₀, σ, hV₀, hσ, ?_, h2⟩
+  rw [(merton_market hW hWmeas hTH hV₀ hF hσ hT).2.1]
+  exact h1
 
 end MathFin.Contracts.Merton
