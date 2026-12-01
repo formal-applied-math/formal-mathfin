@@ -216,7 +216,7 @@ theorem cir_regularized_diffusion_cauchy {N n k : ℕ} (hn : N ≤ n) (hk : N �
   have hξ : 0 ≤ p.xi ^ 2 := sq_nonneg _
   have hK : (0 : ℝ) ≤ (2 * p.xi ^ 2 * (1 + 10 * p.xi ^ 2 * T) + 8 * p.xi ^ 2)
       * (1 / ((N : ℝ) + 1)) := by positivity
-  rw [← bandEnergy_self, bandEnergy_eq_slices T hBmeas hf hHf le_rfl,
+  rw [SDEExistence.norm_sq_eq_bandEnergy, bandEnergy_eq_slices T hBmeas hf hHf le_rfl,
     show (T : ℝ) * (2 * p.xi ^ 2 * (1 + 10 * p.xi ^ 2 * T) + 8 * p.xi ^ 2) * (1 / ((N : ℝ) + 1))
       = (2 * p.xi ^ 2 * (1 + 10 * p.xi ^ 2 * T) + 8 * p.xi ^ 2) * (1 / ((N : ℝ) + 1)) * T by ring]
   refine setIntegral_le_of_ae_le_const hK ?_

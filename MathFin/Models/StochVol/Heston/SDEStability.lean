@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu
+Authors: Granville Gu, Raphael Coelho
 -/
 module
 
@@ -42,7 +42,7 @@ set_option linter.unusedSectionVars false
 
 noncomputable section
 namespace MathFin.Heston
-open MathFin.FilteredIto
+open MathFin.FilteredIto MathFin.SDEExistence
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
@@ -167,7 +167,7 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 omit [IsProbabilityMeasure μ] in
 theorem bandEnergy_smul (c : ℝ) (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) :
-    bandEnergy T hBmeas (c • Z) t = c ^ 2 * bandEnergy T hBmeas Z t := by
+    bandEnergy T t hBmeas (c • Z) = c ^ 2 * bandEnergy T t hBmeas Z := by
   unfold bandEnergy
   rw [← integral_const_mul]
   refine integral_congr_ae ?_
@@ -192,42 +192,45 @@ theorem norm_sq_l2ItoProcessLp_sub_le (x₀ : ℝ)
     with hΔ
   have hdecomp := l2ItoProcessLp_sub hB T hBmeas hBcont x₀ β γ β' γ'
   rw [← hΔ] at hdecomp
-  have hu : ∀ t ≤ T, bandEnergy T hBmeas Δ t
-      ≤ 2 * T * ‖γ - γ'‖ ^ 2 + 2 * T * c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas Δ s
+  have hu : ∀ t ≤ T, bandEnergy T t hBmeas Δ
+      ≤ 2 * T * ‖γ - γ'‖ ^ 2 + 2 * T * c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T s hBmeas Δ
         ∂timeMeasure := by
     intro t ht
-    have h1 := bandEnergy_add_le T hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β'))
-      (itoProcessAssembled hB T hBmeas hBcont (γ - γ')) t
-    have h2 := bandEnergy_driftProcessAssembled T hBmeas (β - β') ht
+    have h1 := bandEnergy_add_le T t hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β'))
+      (itoProcessAssembled hB T hBmeas hBcont (γ - γ'))
+    have h2 := bandEnergy_driftProcessAssembled_le hB T hBmeas hBcont ht (β - β')
+    rw [bandEnergy_itoProcessAssembled hB T hBmeas hBcont _ ht] at h2
+    have h2T := h2.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast ht : (t : ℝ) ≤ T)
+      (integral_nonneg fun s ↦ bandEnergy_nonneg T s hBmeas (β - β')))
     have h3 := bandEnergy_itoProcessAssembled hB T hBmeas hBcont (γ - γ') ht
-    have h4 : ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas (γ - γ') s ∂timeMeasure
+    have h4 : ∫ s in Set.Ioc 0 t, bandEnergy T s hBmeas (γ - γ') ∂timeMeasure
         ≤ ‖γ - γ'‖ ^ 2 * t :=
       setIntegral_le_of_ae_le_const (sq_nonneg _)
-        (ae_of_all _ fun s => bandEnergy_le_norm_sq T hBmeas _ s)
-    have h5 : ∀ s, bandEnergy T hBmeas (β - β') s = c ^ 2 * bandEnergy T hBmeas Δ s := by
+        (ae_of_all _ fun s => bandEnergy_le_norm_sq T s hBmeas _)
+    have h5 : ∀ s, bandEnergy T s hBmeas (β - β') = c ^ 2 * bandEnergy T s hBmeas Δ := by
       intro s; rw [hβ, bandEnergy_smul]
-    simp only [h5, integral_const_mul] at h2
+    simp only [h5, integral_const_mul] at h2T
     have hT0 : (0 : ℝ) ≤ T := T.coe_nonneg
     have htT : (t : ℝ) ≤ T := by exact_mod_cast ht
-    have hI0 : 0 ≤ ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas Δ s ∂timeMeasure :=
-      setIntegral_nonneg measurableSet_Ioc fun s _ => bandEnergy_nonneg T hBmeas Δ s
+    have hI0 : 0 ≤ ∫ s in Set.Ioc 0 t, bandEnergy T s hBmeas Δ ∂timeMeasure :=
+      setIntegral_nonneg measurableSet_Ioc fun s _ => bandEnergy_nonneg T s hBmeas Δ
     have hg0 : 0 ≤ ‖γ - γ'‖ ^ 2 := sq_nonneg _
-    calc bandEnergy T hBmeas Δ t
-        = bandEnergy T hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β')
-          + itoProcessAssembled hB T hBmeas hBcont (γ - γ')) t := by rw [hdecomp]
-      _ ≤ 2 * bandEnergy T hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β')) t
-          + 2 * bandEnergy T hBmeas (itoProcessAssembled hB T hBmeas hBcont (γ - γ')) t := h1
-      _ ≤ 2 * (T * (c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas Δ s ∂timeMeasure))
+    calc bandEnergy T t hBmeas Δ
+        = bandEnergy T t hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β')
+          + itoProcessAssembled hB T hBmeas hBcont (γ - γ')) := by rw [hdecomp]
+      _ ≤ 2 * bandEnergy T t hBmeas (driftProcessAssembled (μ := μ) T hBmeas (β - β'))
+          + 2 * bandEnergy T t hBmeas (itoProcessAssembled hB T hBmeas hBcont (γ - γ')) := h1
+      _ ≤ 2 * (T * (c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T s hBmeas Δ ∂timeMeasure))
           + 2 * (‖γ - γ'‖ ^ 2 * t) := by
           rw [h3]; linarith
-      _ ≤ 2 * T * ‖γ - γ'‖ ^ 2 + 2 * T * c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T hBmeas Δ s
+      _ ≤ 2 * T * ‖γ - γ'‖ ^ 2 + 2 * T * c ^ 2 * ∫ s in Set.Ioc 0 t, bandEnergy T s hBmeas Δ
           ∂timeMeasure := by
           have : ‖γ - γ'‖ ^ 2 * t ≤ ‖γ - γ'‖ ^ 2 * T := mul_le_mul_of_nonneg_left htT hg0
           nlinarith
-  have hg := gronwall_timeMeasure (u := bandEnergy T hBmeas Δ) (A := 2 * T * ‖γ - γ'‖ ^ 2)
+  have hg := gronwall_timeMeasure (u := (fun t ↦ bandEnergy T t hBmeas Δ)) (A := 2 * T * ‖γ - γ'‖ ^ 2)
     (C := 2 * T * c ^ 2) (M := ‖Δ‖ ^ 2) (by positivity) (by positivity)
-    (integrableOn_bandEnergy T hBmeas Δ) (fun t _ => bandEnergy_le_norm_sq T hBmeas Δ t) hu T le_rfl
-  rwa [bandEnergy_self] at hg
+    (integrable_bandEnergy T hBmeas Δ) (fun t _ => bandEnergy_le_norm_sq T t hBmeas Δ) hu T le_rfl
+  rwa [← norm_sq_eq_bandEnergy] at hg
 
 end Stability
 

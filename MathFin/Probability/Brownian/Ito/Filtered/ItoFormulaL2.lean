@@ -297,7 +297,7 @@ theorem integral_abs_terminal_sub_le (x₀ : ℝ)
         gcongr
         · refine (integral_abs_le_sqrt_integral_sq hDmem).trans ?_
           have h := integral_driftSlice_sq_le T hBmeas (β - β') (le_refl T)
-          rw [bandEnergy_self] at h
+          rw [← SDEExistence.norm_sq_eq_bandEnergy] at h
           calc Real.sqrt (∫ ω, D ω ^ 2 ∂μ) ≤ Real.sqrt ((T : ℝ) * ‖β - β'‖ ^ 2) :=
                 Real.sqrt_le_sqrt h
             _ = Real.sqrt T * ‖β - β'‖ := by
