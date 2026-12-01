@@ -164,7 +164,10 @@ theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : �
 
 /-- **The forward default probability of a segment**: the drop in survival across
 the segment is the survival at its start times the flat segment default probability
-`1 − e^(−λ i δ i)` — what a forward-starting protection prices off. -/
+`1 − e^(−λ i δ i)` — what a forward-starting protection prices off. The identity holds
+for every sign of `λ i · δ i`; when that product is negative the named quantity is not
+a probability of anything (the hypotheses leave the segment rate's sign free, as
+`hazardSurvival` itself does). -/
 theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
     (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
     hazardSurvival h (t i) - hazardSurvival h (t (i+1))

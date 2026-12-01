@@ -36,8 +36,8 @@ Two flat hazard curves carry the same CDS fair spread at tenor `T` iff
 same spread (`exists_cdsFlatPair_distinct`); the remark's own example is an instance
 (`cdsFairSpreadTV_twoRecoveryPairs_eq`, 2% at 40% vs 3% at 60%) — Bagaria ch. 16, the remark after Calculation 16.6,
 and Hull OFOD 11e eq. 24.2. The bootstrap layer: for a hazard equal to `lam i` on the open segment between the
-quoted maturities `t i` and `t (i+1)` of a grid, the cumulative hazard at quoted maturity
-is the running sum of segment hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
+quoted maturities `t i` and `t (i+1)` of a grid with `t 0 = 0`, the cumulative hazard at
+quoted maturity is the running sum of segment hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
 `survival_product_eq_exp_sum` (`hazardSurvival_piecewise_const`), the segment recursion
 is multiplicative (`hazardSurvival_segment_mul`), and the forward default probability of
 a segment is the survival at its start times the flat segment probability
