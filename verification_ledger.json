@@ -4584,9 +4584,9 @@
     "mf-numeraire-drift-wiener": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
-      "elapsed_s": 4.5,
-      "input_hash": "475b09f3ddef61bea416daf80baa197c1c61264a25776cd7f0bd1733fbcd9697",
-      "verified_at_commit": "8058587"
+      "elapsed_s": 3.0,
+      "input_hash": "3cb55afc4d3fdef01088b72800209155046418f149fbd4b535f084640ef2213a",
+      "verified_at_commit": "83d6658"
     },
     "mf-on-backward-caplet-black": {
       "benchmark_file": "interest_rates.json",
