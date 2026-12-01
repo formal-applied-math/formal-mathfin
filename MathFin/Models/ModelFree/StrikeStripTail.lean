@@ -80,9 +80,10 @@ open MathFin.Contracts
 
 namespace MathFin
 
-/-- **The tail bound behind the strip bound**: for `A > 0` and an antitone function `f` whose
-strip `f K / K²` is integrable on `(A, ∞)`, that integral is at most `f A / A`: the integrand is
-at most `f A / K²` there, and the integral of `1/K²` over `(A, ∞)` is `1 / A`. -/
+/-- **The tail bound behind the strip bound**: for `A > 0` and a function `f` antitone on the
+positive reals whose strip `f K / K²` is integrable on `(A, ∞)`, that integral is at most
+`f A / A`: the integrand is at most `f A / K²` there, and the integral of `1/K²` over
+`(A, ∞)` is `1 / A`. -/
 theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
     (hant : AntitoneOn f (Set.Ioi 0))
     (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
