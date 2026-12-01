@@ -25,6 +25,7 @@ public import MathFin.Init
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Discrete.DoobDecomposition
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
+public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov

@@ -3250,6 +3250,18 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.chainPrediction
 
+/-! ### Martingale duality of the Snell envelope (2026-12-02) -/
+
+/-- info: 'MathFin.stoppingValue_le_integral_sup_sub' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.stoppingValue_le_integral_sup_sub
+
+/-- info: 'MathFin.integral_sup_sub_martingalePart_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_sup_sub_martingalePart_eq
+
 /-! ## The Ho–Lee bond price, continued — the zero-drift identification and the bridge
 
 `HoLeeBondPrice.lean`: at zero drift the Ho–Lee price is the driftless price of

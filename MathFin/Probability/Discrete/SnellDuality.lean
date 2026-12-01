@@ -31,6 +31,10 @@ the value of stopping with perfect foresight.
 * `integral_sup_sub_martingalePart_eq`: the strong-duality equality at the recentered Doob
   martingale of the Snell envelope.
 * `stoppingValue_le_integral_sup`: the perfect-foresight bound (`M ≡ 0`).
+* `integral_stoppedValue_eq_zero`: the expectation of a martingale with `M 0 = 0` at a bounded
+  stopping time is `0`.
+* `martingale_sub_initial`: a martingale minus its initial value is a martingale.
+* `integrable_sup_sub_martingale`: the maximum of `Z k - M k` over `k ≤ N` is integrable.
 
 ## References
 
@@ -59,7 +63,7 @@ variable {N : ℕ}
 omit [IsProbabilityMeasure P] in
 /-- The maximum of `Z k - M k` over `k ≤ N` is integrable: it is at most the sum of the absolute
 values, each integrable. -/
-private theorem integrable_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
+theorem integrable_sup_sub_martingale (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (hM : Martingale M 𝓕 P) :
     Integrable (fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
       fun k ↦ Z k ω - M k ω) P := by
@@ -94,7 +98,7 @@ private theorem integrable_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable
 /-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`: the
 expectation form of optional sampling, from `expected_stoppedValue_mono` applied to `M` and to
 `-M`. -/
-private theorem integral_stoppedValue_eq_zero (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0)
+theorem integral_stoppedValue_eq_zero (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0)
     {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
     ∫ ω, M (τ ω) ω ∂P = 0 := by
   have hcoeq : stoppedValue M (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ M (τ ω) ω := by
@@ -117,7 +121,7 @@ private theorem integral_stoppedValue_eq_zero (hM : Martingale M 𝓕 P) (hM0 : 
   linarith
 
 /-- Recentering a martingale by its initial value is a martingale. -/
-private theorem martingale_sub_zero (hM : Martingale M 𝓕 P) :
+theorem martingale_sub_initial (hM : Martingale M 𝓕 P) :
     Martingale (fun k ω ↦ M k ω - M 0 ω) 𝓕 P := by
   refine ⟨fun k ↦ (hM.1 k).sub ((hM.1 0).mono (𝓕.mono (Nat.zero_le k))),
     fun i j hij ↦ ?_⟩
@@ -157,7 +161,7 @@ theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Int
   have hsplit := integral_sub hintZ hintM
   rw [integral_stoppedValue_eq_zero hM hM0 θ.stopping θ.le_horizon, sub_zero] at hsplit
   rw [← hsplit]
-  refine integral_mono (hintZ.sub hintM) (integrable_sup_sub ha hi hM) fun ω ↦ ?_
+  refine integral_mono (hintZ.sub hintM) (integrable_sup_sub_martingale ha hi hM) fun ω ↦ ?_
   exact Finset.le_sup' (f := fun k ↦ Z k ω - M k ω)
     (Finset.mem_range.2 (Nat.lt_succ_of_le (θ.le_horizon ω)))
 
@@ -192,14 +196,15 @@ theorem integral_sup_sub_martingalePart_eq (ha : Adapted 𝓕 Z) (hi : ∀ i, In
     refine Finset.sup'_congr (nonempty_range_add_one (n := N)) rfl fun k _ ↦ ?_
     rw [hall k, hall 0]
   rw [integral_congr_ae hcongr]
-  have hMr : Martingale (fun k ω ↦ Mp k ω - Mp 0 ω) 𝓕 P := martingale_sub_zero hMpm
+  have hMr : Martingale (fun k ω ↦ Mp k ω - Mp 0 ω) 𝓕 P := martingale_sub_initial hMpm
   have hMr0 : (fun k ω ↦ Mp k ω - Mp 0 ω) 0 = 0 := by
     funext ω
     simp
   have hlow := stoppingValue_le_integral_sup_sub ha hi hMr hMr0 N
   rw [stoppingValue_eq_integral_snellEnvelope ha hi N] at hlow
   refine le_antisymm ?_ hlow
-  refine integral_mono_ae (integrable_sup_sub ha hi hMr) (snellEnvelope_integrable hi N 0) ?_
+  refine integral_mono_ae (integrable_sup_sub_martingale ha hi hMr)
+    (snellEnvelope_integrable hi N 0) ?_
   filter_upwards [hAnti] with ω hanti
   change (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
       (fun k ↦ Z k ω - (Mp k ω - Mp 0 ω)) ≤ snellEnvelope P 𝓕 Set.univ Z N 0 ω
