@@ -162,7 +162,7 @@ the call price in the strike bounds that mass by the price at `A` over `A`. -/
 theorem Market.IsPricingMeasure.expectedLogStripTail_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
     (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
-    {L U κ A : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hκA : κ ≤ A) (hAU : A ≤ U)
+    {L U κ A : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκA : κ ≤ A) (hAU : A ≤ U)
     (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :
     |∫ x, Real.log (M.asset () T x) ∂Q
         - (Real.log κ + κ⁻¹ * (∫ x, M.asset () T x ∂Q - κ)
@@ -174,7 +174,8 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
   have hSω : ∀ᵐ x ∂Q, L ≤ M.asset () T x ∧ M.asset () T x ≤ U := by
     filter_upwards [hS] with x hx using ⟨hx.1, hx.2⟩
   have hA0 : (0 : ℝ) < A := lt_of_lt_of_le hL (le_trans hLκ (le_trans hκA le_rfl))
-  have hU0 : (0 : ℝ) < U := lt_of_lt_of_le hL (le_trans hLκ hκU)
+  have hU0 : (0 : ℝ) < U :=
+    lt_of_lt_of_le hL (le_trans (le_trans hLκ hκA) hAU)
   have hrep : ∀ K : ℝ, M.price Q (europeanCall K T) = ∫ x, max (M.asset () T x - K) 0 ∂Q :=
     fun K ↦ price_europeanCall_of_numeraire_eq_one hN K
   have hnn : ∀ K : ℝ, 0 ≤ M.price Q (europeanCall K T) := by
@@ -237,7 +238,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
       ≤ M.price Q (europeanCall A T) / A :=
     antitone_tailIntegral_le hA0 hant hint
   have hcM := hQ.integral_eq_carrMadan hN (f := Real.log) (f' := fun t ↦ t⁻¹)
-      (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ hκU hS
+      (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ (hκA.trans hAU) hS
       (fun t ht ↦ Real.hasDerivAt_log (by linarith [hL, ht.1]))
       (fun t ht ↦ by simpa using hasDerivAt_inv (by linarith [hL, ht.1]))
       (((continuousOn_id.pow 2).inv₀
