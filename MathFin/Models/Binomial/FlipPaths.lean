@@ -75,7 +75,8 @@ lemma PathAdaptedAt.mono {α : Type*} {m n : ℕ} {X : (ℕ → α) → ℝ} (h 
   fun ω ω' hω ↦ h ω ω' fun i hi ↦ hω i (hi.trans_le hmn)
 
 /-- Multiplying by a scalar preserves dependence on the first `n` observations. -/
-lemma PathAdaptedAt.const_mul {α : Type*} {n : ℕ} {f : (ℕ → α) → ℝ} (c : ℝ) (hf : PathAdaptedAt n f) :
+lemma PathAdaptedAt.const_mul {α : Type*} {n : ℕ} {f : (ℕ → α) → ℝ} (c : ℝ)
+    (hf : PathAdaptedAt n f) :
     PathAdaptedAt n fun ω ↦ c * f ω := fun ω ω' h ↦ by
   change c * f ω = c * f ω'
   rw [hf ω ω' h]

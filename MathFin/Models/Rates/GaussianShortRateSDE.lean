@@ -17,8 +17,8 @@ public import MathFin.Models.Rates.VasicekBond
 The Gaussian short-rate modules carry the rate in its Wiener representation, and their
 docstrings state that it solves its stochastic differential equation only as a modelling bridge
 (`VasicekSDEGaussian.lean`, `HullWhiteCalibration.lean`). This file proves the short-rate SDE and
-the bond-price SDE, as identities of processes, for the rate constructed from the Itô integral. A separate fixed-time identity compares
-the two deterministic kernels in the Wiener representation.
+the bond-price SDE, as identities of processes, for the rate constructed from the Itô integral.
+A separate fixed-time identity compares the two deterministic kernels in the Wiener representation.
 
 The rate path `gaussRatePath θ κ σ r₀ t` is `α(t) + σ·e^{−κt}·X_t` with `α` the
 deterministic part `HullWhite.deterministic θ κ r₀` (so `α' = θ − κα` for continuous `θ`) and

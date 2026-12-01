@@ -125,7 +125,8 @@ theorem valueAtRisk_exceptionCount_binomial {X : Fin n → Ω → ℝ}
   let g (i : Fin n) (v : ℝ) : Bool := if valueAtRisk (X i) P α < v then true else false
   have hg (i : Fin n) : Measurable (g i) :=
     Measurable.ite measurableSet_Ioi measurable_const measurable_const
-  apply exceptionCount_binomial (e := fun i ↦ g i ∘ X i) hα (fun i ↦ (hg i).comp (hX i)) _ (hind.comp g hg)
+  apply exceptionCount_binomial (e := fun i ↦ g i ∘ X i) hα (fun i ↦ (hg i).comp (hX i)) _
+    (hind.comp g hg)
   intro i
   convert probability_of_exception (hX i) (hF i) hα using 2
   ext ω

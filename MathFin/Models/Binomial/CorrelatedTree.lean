@@ -524,13 +524,13 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
     have heq := PathAdaptedAt.mono (n.le_succ) (hf.fixFlip b) ω ω' hω
     simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
   refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
-  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable (pairFlipMeasure q1 q2 rho h)) _).trans ?_
+  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable μ) _).trans ?_
   refine (eventuallyEq_sum
     (g := fun b ω ↦ f (Function.update ω n b) * pairMass q1 q2 rho b)
     (fun b _ ↦ ?_)).trans ?_
   · refine (condExp_mul_of_stronglyMeasurable_left
         (stronglyMeasurable_flipFiltration_iff.2 (hA b))
-        ((hterm_adapted b).integrable (pairFlipMeasure q1 q2 rho h)) (hind_int b)
+        ((hterm_adapted b).integrable μ) (hind_int b)
         (m := flipFiltration n)).trans ?_
     filter_upwards [hind_cond b] with ω hω
     exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω

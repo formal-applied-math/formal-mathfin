@@ -722,7 +722,7 @@
     {
       "id": "mf-continuous-funding-limit",
       "name": "Deterministic Funding Discount and the Risky Annuity",
-      "description": "With a constant funding rate and an interval-integrable deterministic intensity, the exponential discount for their sum factors into the funding discount and the hazard kernel. Integrating the unit stream gives Cox.cdsAnnuity at the funding rate. This reduced core starts with the continuous-funding integral; it does not derive it as the limit of a discrete funding recursion.",
+      "description": "With a constant funding rate and an interval-integrable deterministic intensity, the exponential discount for their sum factors into the funding discount and the hazard kernel. Integrating the unit stream gives Cox.cdsAnnuity at the funding rate. This reduced core starts with the continuous-funding integral; convergence of a discrete funding recursion is not derived here.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The deterministic unit-stream integral equals the risky annuity at the funding rate. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\n"

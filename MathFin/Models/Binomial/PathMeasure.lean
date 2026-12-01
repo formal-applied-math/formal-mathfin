@@ -144,7 +144,8 @@ lemma measurable_flips {α : Type*} [MeasurableSpace α] (N : ℕ) : Measurable 
   .of_eval fun i ↦ measurable_pi_apply (i : ℕ)
 
 /-- A function of the first `n` flips factors through `flips n`. -/
-lemma PathAdaptedAt.eq_comp_flips {α : Type*} [Inhabited α] {n : ℕ} {f : (ℕ → α) → ℝ} (hf : PathAdaptedAt n f) :
+lemma PathAdaptedAt.eq_comp_flips {α : Type*} [Inhabited α] {n : ℕ} {f : (ℕ → α) → ℝ}
+    (hf : PathAdaptedAt n f) :
     f = (fun x : Fin n → α ↦ f fun k ↦ if h : k < n then x ⟨k, h⟩ else default) ∘ flips n :=
   funext fun ω ↦ hf _ _ fun i hi ↦ by simp [flips, hi]
 
@@ -152,10 +153,12 @@ lemma PathAdaptedAt.eq_comp_flips {α : Type*} [Inhabited α] {n : ℕ} {f : (�
 first `n` flips, the information revealed by time `n`. (Mathlib's `Filtration.natural` of the
 coordinate process is indexed one step ahead, `ℱₙ ∋ ωₙ`; the trees here reveal flip `n` at time
 `n + 1`.) -/
-def flipFiltration {α : Type*} [MeasurableSpace α] : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → α)) where
+def flipFiltration {α : Type*} [MeasurableSpace α] :
+    Filtration ℕ (inferInstance : MeasurableSpace (ℕ → α)) where
   seq n := MeasurableSpace.comap (flips n) inferInstance
   mono' m n hmn := by
-    have : flips (α := α) m = (fun x : Fin n → α ↦ fun i : Fin m ↦ x (Fin.castLE hmn i)) ∘ flips n :=
+    have : flips (α := α) m =
+        (fun x : Fin n → α ↦ fun i : Fin m ↦ x (Fin.castLE hmn i)) ∘ flips n :=
       rfl
     dsimp only
     rw [this, ← MeasurableSpace.comap_comp]
@@ -558,7 +561,8 @@ first `k` flips. Past `N` the pathwise `snell` is the payoff again, so the freez
 theorem supermartingale_snell (hZ : ∀ n, PathAdaptedAt n (Z n)) (N : ℕ) :
     Supermartingale (fun k ↦ snell E (q : ℝ) Z N (min k N)) flipFiltration
       (coinFlipMeasure q hq) := by
-  have hZ' : ∀ i, Integrable (Z i) (coinFlipMeasure q hq) := fun i ↦ (hZ i).integrable (coinFlipMeasure q hq)
+  have hZ' : ∀ i, Integrable (Z i) (coinFlipMeasure q hq) :=
+    fun i ↦ (hZ i).integrable (coinFlipMeasure q hq)
   have key (k : ℕ) : snell E (q : ℝ) Z N (min k N) =ᵐ[coinFlipMeasure q hq]
       snellEnvelope (coinFlipMeasure q hq) flipFiltration {i | N - i ∈ E} Z N k := by
     rcases le_total k N with hk | hk
