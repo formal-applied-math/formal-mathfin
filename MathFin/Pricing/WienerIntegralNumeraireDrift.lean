@@ -16,12 +16,12 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 # The change-of-numeraire drift rule, one Wiener direction
 
 For two numeraires whose logarithms are Wiener integrals (the Gaussian short-rate world), the
-change-of-numeraire drift rule: under the numeraire measure the compensated driver is a Brownian
-motion, and the drift of a Wiener-represented rate shifts by its covariance rate with the
-log-ratio of the numeraires. This is Bagaria ch. 6, Theorem 6.8 / eq. 6.13, in the one-Wiener-
-direction deterministic-kernel form. Read at the bank account against the unit-paying bond, the
-rule is a statement about the library's `T`-forward measure
-(`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
+change-of-numeraire drift rule: under the numeraire measure the compensated driver is Brownian
+on the horizon, and the mean of a Wiener-represented rate picks up its accumulated covariance
+with the log-ratio of the numeraires. This is Bagaria ch. 6, Theorem 6.8 / eq. 6.13, integrated
+over time and taken in the one-Wiener-direction deterministic-kernel form. Read at the bank
+account against the unit-paying bond, the rule is a statement about the library's `T`-forward
+measure (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
 
 ## Main definitions
 
@@ -84,13 +84,11 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
   have hks : c_B • g_B - c_A • g_A = c_B • g_B + (-c_A) • g_A := by
     rw [sub_eq_add_neg, neg_smul]
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
-  -- the a.e. linearity of the Wiener integral across the kernel combination
   have hlin : ∀ᵐ ω ∂μ, c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω
       = wienerIntegralLp W hW T hLp ω := by
     filter_upwards [wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A] with ω h
     rw [hks, h]
     ring
-  -- the normalization fixes the constant: `exp (m_B - m_A) * (A₀ / B₀) = exp (-(‖hLp‖²/2))`
   have hnorm' : Real.exp (m_B - m_A) * Real.exp (‖hLp‖ ^ 2 / 2) = B₀ / A₀ := by
     have hdiv : ∀ ω : Ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
@@ -121,7 +119,6 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
       field_simp [hA₀]
     rw [h2, Real.exp_neg]
     field_simp [hA₀]
-  -- the numeraire measure's density is a.e. the Doléans exponential of the log-ratio kernel
   have hdens : (fun ω ↦ ENNReal.ofReal (Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           * A₀ / (B₀ * Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))))
       =ᵐ[μ] (fun ω ↦ ENNReal.ofReal
@@ -245,7 +242,6 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
           ⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
             (measurePreserving_coe_timeMeasureHorizon T) D') (p.1 : ℝ≥0)) :=
       Lp.coeFn_compMeasurePreserving _ (measurePreserving_fst_trimMeasure (μ := μ) T hWmeas)
-    -- the composed representative reads `⇑D'` off the kernel a.e. on the time axis
     have hBm : MeasurableSet {s : ℝ≥0 |
         ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
               (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
@@ -302,7 +298,6 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
     rw [h1']
     rw [Real.toNNReal_coe] at h4'
     exact h4'
-  -- the kernel and its negation read off the coeFn a.e., transported to the time coordinate
   have hs : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
       ⇑(MemLp.toLp h hmem) (p.1 : ℝ) = h (p.1 : ℝ) := by
     refine ae_slice_of_null hWmeas
@@ -324,7 +319,7 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
 /-- **The change-of-numeraire drift rule: the compensated driver is Brownian.** Under the
 numeraire measure of two Wiener-represented numeraires (the log-ratio kernel
 `h = c_B g_B - c_A g_A` under the numeraire normalization), the compensated driver
-`B_u - ∫_0^u h` (the library's `BthetaCont W θ` at the deterministic `θ = -h`, i.e.
+`W_u - ∫_0^u h` (the library's `BthetaCont W θ` at the deterministic `θ = -h`, i.e.
 `W_u + ∫_0^u θ`) is Brownian on `[0, T]`: zero start, `N(0, t - s)` increments, independent
 increments. This is the Girsanov step of Bagaria ch. 6, Theorem 6.8: `W^B = W^A - ∫ν` is a
 Brownian motion under `Q^B`, with `ν = h` the Wiener coefficient of `ln (B/A)`. The Girsanov
@@ -349,7 +344,6 @@ theorem numeraireMeasure_wiener_isBrownianOn
     (fun t ↦ stronglyMeasurable_const)
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
-  -- the Girsanov density is a.e. the Wiener-form Doléans exponential of the kernel
   have hP := processToLp_eq_detEmbed_neg (μ := μ) hWmeas hcont hbdd hmem
   have hbridge := wienerIntegralLp_eq_itoIntegralCLM hW T hWmeas
   have hsmul := wienerIntegralLp_smul_ae hW T (-1) (MemLp.toLp h hmem)
@@ -411,11 +405,12 @@ noncomputable def truncKernel (u : ℝ≥0) (T : ℝ≥0)
     ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
       (Lp.eLpNorm_lt_top f))
 
-/-- **The normalization hypothesis of the drift rule is satisfiable, as a theorem.** For any
-base measure with pre-Brownian driver, horizon, kernels and positive `A₀`, there is a `B₀ > 0`
-(the Gaussian moment of the log-ratio kernel) for which the numeraire normalization
-`∫ B_T/A_T = B₀/A₀` of `hasLaw_numeraireMeasure_wienerIntegralLp` holds — the drift rule's
-joint hypotheses are witnessed by construction, not by prose. -/
+/-- **The normalization hypothesis of the drift rule is satisfiable.** For any probability
+space with a pre-Brownian driver, any horizon, any kernels and any `A₀ > 0`, the value
+`B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)`, where `h = c_B•g_B − c_A•g_A` is the log-ratio kernel,
+is positive and satisfies the numeraire normalization `∫ B_T/A_T = B₀/A₀` that
+`hasLaw_numeraireMeasure_wienerIntegralLp` and `numeraireMeasure_wiener_isBrownianOn` take as a
+hypothesis. -/
 theorem exists_numeraireMeasure_wienerIntegralLp_hnorm
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0)
     (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
