@@ -39,7 +39,7 @@ the value of stopping with perfect foresight.
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 19, Thm 19.4
-  (eq. 19.4) and Thm 19.5 (eq. 19.5)
+  (eq. 19.4) and Thm 19.5 (the equality case of eq. 19.4)
 
 ## Tags
 
