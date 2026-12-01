@@ -167,7 +167,7 @@
       "description": "An L1-bounded submartingale converges almost surely to limitProcess (Mathlib Submartingale.ae_tendsto_limitProcess). Integrability of the limit is not separately wrapped here.",
       "domain": "martingales",
       "code": {
-        "lean": "import Mathlib.Probability.Martingale.Convergence\n\nopen MeasureTheory ProbabilityTheory Filter\n\n-- Direct wrapper: Mathlib's L1-bounded submartingale a.s. convergence theorem.\nexample {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ]\n    {ℱ : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {R : NNReal}\n    (hf : Submartingale f ℱ μ)\n    (hbdd : ∀ n, eLpNorm (f n) 1 μ ≤ R) :\n    ∀ᵐ ω ∂μ, Tendsto (fun n => f n ω) atTop (nhds (ℱ.limitProcess f μ ω)) :=\n  hf.ae_tendsto_limitProcess hbdd\n"
+        "lean": "import Mathlib.Probability.Martingale.Convergence\n\nopen MeasureTheory ProbabilityTheory Filter\n\n-- Direct wrapper: Mathlib's L1-bounded submartingale a.s. convergence theorem.\nexample {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ]\n    {ℱ : Filtration ℕ m0} {f : ℕ → Ω → ℝ} {R : NNReal}\n    (hf : Submartingale f ℱ μ)\n    (hbdd : ∀ n, eLpNorm (f n) 1 μ ≤ R) :\n    ∀ᵐ ω ∂μ, Tendsto (fun n => f n ω) atTop (nhds (ℱ.limitProcess f μ ω)) :=\n  hf.ae_tendsto_limitProcess ((iSup_le hbdd).trans_lt ENNReal.coe_lt_top)\n"
       },
       "metadata": {
         "chapter": 2,

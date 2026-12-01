@@ -281,8 +281,8 @@ theorem tendstoInMeasure_of_tendsto_integral_abs {Ω : Type*} [MeasurableSpace �
   have h' := ENNReal.tendsto_ofReal h
   rw [ENNReal.ofReal_zero] at h'
   refine h'.congr fun n ↦ ?_
-  exact (ofReal_integral_norm_eq_lintegral_enorm (hint n)).trans
-    (eLpNorm_one_eq_lintegral_enorm (hint n).aestronglyMeasurable).symm
+  exact (ofReal_integral_norm_eq_lintegral_eNorm (hint n)).trans
+    (eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable).symm
 
 end LocalisationInMeasure
 end MathFin

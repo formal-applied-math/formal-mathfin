@@ -112,9 +112,9 @@ theorem tendsto_eLpNorm_sub_of_dominated_convergence {p : ℝ≥0∞} (hp : p �
       fun x ↦ (2 * ‖bound x‖ₑ) ^ p.toReal := by
     filter_upwards [h_lim, ae_all_iff.2 h_bound] with x hx hall
     have hle (y : E) (hy : ‖y‖ ≤ bound x) : ‖y‖ₑ ≤ ‖bound x‖ₑ :=
-      enorm_le_iff_norm_le.2 (hy.trans (Real.le_norm_self _))
+      eNorm_le_iff_norm_le.2 (hy.trans (Real.le_norm_self _))
     gcongr
-    calc ‖(F n - f) x‖ₑ ≤ ‖F n x‖ₑ + ‖f x‖ₑ := enorm_sub_le
+    calc ‖(F n - f) x‖ₑ ≤ ‖F n x‖ₑ + ‖f x‖ₑ := eNorm_sub_le
       _ ≤ ‖bound x‖ₑ + ‖bound x‖ₑ :=
         add_le_add (hle _ (hall n)) (hle _ (le_of_tendsto' hx.norm hall))
       _ = 2 * ‖bound x‖ₑ := (two_mul _).symm
@@ -122,15 +122,15 @@ theorem tendsto_eLpNorm_sub_of_dominated_convergence {p : ℝ≥0∞} (hp : p �
     simp_rw [ENNReal.mul_rpow_of_nonneg _ _ hp_pos.le]
     rw [lintegral_const_mul' _ _ (by simp)]
     exact ENNReal.mul_ne_top (by simp)
-      (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp bound_memLp.eLpNorm_lt_top).ne
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hp bound_memLp.eLpNorm_lt_top).ne
   have hzero : ∀ᵐ x ∂ν, Tendsto (fun n ↦ ‖(F n - f) x‖ₑ ^ p.toReal) atTop (𝓝 0) := by
     filter_upwards [h_lim] with x hx
     simpa [ENNReal.zero_rpow_of_pos hp_pos] using
-      (tendsto_sub_nhds_zero_iff.2 hx).enorm.ennrpow_const p.toReal
+      (tendsto_sub_nhds_zero_iff.2 hx).eNorm.ennrpow_const p.toReal
   have hlin := tendsto_lintegral_of_dominated_convergence' _
-    (fun n ↦ ((F_measurable n).sub hfm).enorm.pow_const _) hdom hfin hzero
+    (fun n ↦ ((F_measurable n).sub hfm).eNorm.pow_const _) hdom hfin hzero
   refine Tendsto.congr
-    (fun n ↦ (eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp ((F_measurable n).sub hfm)).symm) ?_
+    (fun n ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ((F_measurable n).sub hfm)).symm) ?_
   simpa [ENNReal.zero_rpow_of_pos (inv_pos.2 hp_pos)] using hlin.ennrpow_const (1 / p.toReal)
 
 end DominatedLp

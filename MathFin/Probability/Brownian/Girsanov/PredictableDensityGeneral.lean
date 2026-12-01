@@ -127,7 +127,7 @@ lemma isFiniteMeasure_sqWeight (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   refine ⟨?_⟩
   have hlt : ∫⁻ z, ‖f z‖ₑ ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) < ⊤ := by
     have h := hfL2.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       hfL2.aestronglyMeasurable] at h
     have h2 : (∫⁻ z, ‖f z‖ₑ ^ ((2 : ℝ≥0∞).toReal) ∂(trimMeasure (μ := μ) T hBmeas)) ≠ ⊤ := by
       intro htop
@@ -218,7 +218,7 @@ theorem simpleAssembly_sqWeight_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measur
       = ∫⁻ z, ‖(g : ℝ≥0 × Ω → ℝ) z‖ₑ ∂(sqWeight (trimMeasure (μ := μ) T hBmeas) f) := by
     rw [lintegral_sqWeight hf]
     refine lintegral_congr fun z ↦ ?_
-    rw [enorm_mul, enorm_pow]
+    rw [eNorm_mul, eNorm_pow]
   have hh_int : Integrable (fun z ↦ f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z)
       (trimMeasure (μ := μ) T hBmeas) := by
     refine ⟨hh_meas, ?_⟩

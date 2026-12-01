@@ -128,7 +128,7 @@ jobs:
             note="(base: main's latest green build, not the PR's base commit)"
           fi
           if [ -n "$run_id" ] && gh run download "$run_id" --name decl-index --dir base-index; then
-            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json
+            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json --names-on-toolchain-change
               echo "${note:-}"; } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No declaration index from the base yet; skipping the diff." >> "$GITHUB_STEP_SUMMARY"

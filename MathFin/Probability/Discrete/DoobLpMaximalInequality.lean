@@ -846,13 +846,13 @@ lemma eLpNorm_eq_lintegral_ofReal_pow
   have hp_ne_zero : (ENNReal.ofReal p) ≠ 0 := by
     simp [hp_pos]
   have hp_ne_top : (ENNReal.ofReal p) ≠ ⊤ := ENNReal.ofReal_ne_top
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne_zero hp_ne_top hf]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp_ne_zero hp_ne_top hf]
   rw [ENNReal.toReal_ofReal hp_pos.le]
   congr 1
   apply lintegral_congr_ae
   filter_upwards with ω
   have : ‖f ω‖ₑ = ENNReal.ofReal (f ω) := by
-    rw [Real.enorm_eq_ofReal (hf_nn ω)]
+    rw [Real.eNorm_eq_ofReal (hf_nn ω)]
   rw [this, ENNReal.ofReal_rpow_of_nonneg (hf_nn ω) hp_pos.le]
 
 /-- Auxiliary finiteness lemma: if `∫⁻ (f n)^p ∂μ < ∞` for a non-negative submartingale
@@ -1059,7 +1059,7 @@ private lemma runMaxNorm_mono (f : ℕ → Ω → ℝ) (ω : Ω) : Monotone (fun
 noncomputable def enormSup (f : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ := ⨆ k : ℕ, ‖f k ω‖ₑ
 
 lemma measurable_enormSup (hf : ∀ k, Measurable (f k)) : Measurable (enormSup f) :=
-  Measurable.iSup fun k ↦ (hf k).enorm
+  Measurable.iSup fun k ↦ (hf k).eNorm
 
 /-- A nonnegative real power commutes with the supremum of a monotone sequence in `ℝ≥0∞`.
 Kept until `ENNReal.rpow_iSup` lands upstream (absent at the pinned Mathlib); that lemma will
@@ -1102,13 +1102,13 @@ private lemma lintegral_ofReal_runMaxNorm_rpow_le [IsFiniteMeasure μ] (hp : 1 <
   have hDoob : eLpNorm (fun ω ↦ runMaxNorm f n ω) (ENNReal.ofReal p) μ
       ≤ ENNReal.ofReal (p / (p - 1)) * ENNReal.ofReal R :=
     (Martingale.eLpNorm_norm_runMax_le hf hp n).trans (by gcongr; exact hbound _)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
       (measurable_runMaxNorm hf n).aestronglyMeasurable,
     ENNReal.toReal_ofReal hp_pos.le] at hDoob
   have hpow := ENNReal.rpow_le_rpow hDoob hp_pos.le
   rw [← ENNReal.rpow_mul, one_div, inv_mul_cancel₀ hp_pos.ne', ENNReal.rpow_one] at hpow
   refine le_trans (le_of_eq <| lintegral_congr fun ω ↦ ?_) hpow
-  rw [Real.enorm_of_nonneg (runMaxNorm_nonneg f n ω),
+  rw [Real.eNorm_of_nonneg (runMaxNorm_nonneg f n ω),
       ENNReal.ofReal_rpow_of_nonneg (runMaxNorm_nonneg f n ω) hp_pos.le]
 
 /-- Monotone-convergence bound on `∫⁻ (enormSup f ω)^p ∂μ`. -/
@@ -1161,12 +1161,12 @@ lemma dominator_memLp [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f 𝒢 
   have hmeas : AEStronglyMeasurable (dominator f) μ :=
     (measurable_dominator fun k ↦
       ((hf.stronglyMeasurable k).mono (𝒢.le k)).measurable).aestronglyMeasurable
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_enorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
+  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp [hp_pos]) ENNReal.ofReal_ne_top
     hmeas, ENNReal.toReal_ofReal hp_pos.le]
   refine ENNReal.rpow_lt_top_of_nonneg (by positivity) (lt_of_le_of_lt ?_
     (enormSup_rpow_lintegral_lt_top hp hf hbound)).ne
   refine lintegral_mono fun ω ↦ ENNReal.rpow_le_rpow ?_ hp_pos.le
-  rw [dominator, Real.enorm_of_nonneg ENNReal.toReal_nonneg]
+  rw [dominator, Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
   exact ENNReal.ofReal_toReal_le
 
 lemma norm_le_dominator [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f 𝒢 μ)
@@ -1174,7 +1174,7 @@ lemma norm_le_dominator [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f �
     ∀ᵐ ω ∂μ, ‖f n ω‖ ≤ dominator f ω := by
   filter_upwards [enormSup_lt_top_ae hp hf hbound] with ω hlt
   rw [show ‖f n ω‖ = (‖f n ω‖ₑ).toReal by
-    rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
+    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
   exact ENNReal.toReal_mono hlt.ne <| le_iSup (fun k : ℕ ↦ ‖f k ω‖ₑ) n
 
 end LpDominator
