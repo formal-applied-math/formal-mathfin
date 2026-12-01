@@ -6,7 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
-public import MathFin.Probability.Brownian.Ito.Filtered.MartingaleLimit
+public import BrownianMotion.StochasticIntegral.UniformIntegrable
 
 /-!
 # Optional times and stopped Itô integrals on the common filtration
@@ -174,8 +174,8 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
         ⟨(zero_le : (0 : ℝ≥0) ≤ _), dyadicUpper_le T k σ ω⟩⟩
     exact hcw.tendsto.comp ht
   have hGmeas : AEStronglyMeasurable G μ := aestronglyMeasurable_of_tendsto_ae atTop hFmeas hlim
-  have hUI := uniformIntegrable_one_of_eLpNorm_bdd (p := 2) ENNReal.one_lt_two ENNReal.ofNat_ne_top
-    hFmeas ‖φ‖₊ hFbd
+  have hUI := uniformIntegrable_of_eLpNorm_le 2 1 ENNReal.one_lt_two le_rfl
+    ‖φ‖₊ ENNReal.coe_ne_top hFbd
   have hGint : Integrable G μ := memLp_one_iff_integrable.1 (hUI.memLp_of_ae_tendsto hlim)
   have hL1 := tendsto_Lp_finite_of_tendsto_ae (p := 1) le_rfl ENNReal.one_ne_top hFmeas
     (hUI.memLp_of_ae_tendsto hlim) hUI.unifIntegrable hlim
