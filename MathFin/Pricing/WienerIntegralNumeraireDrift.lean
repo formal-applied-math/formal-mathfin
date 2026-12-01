@@ -449,8 +449,8 @@ theorem exists_numeraireMeasure_wienerIntegralLp_hnorm
 measure of two Wiener-represented numeraires (the log-ratio kernel `h = c_B g_B - c_A g_A`, the
 numeraire normalization as in `numeraireMeasure_wienerExp_eq_withDensity`), a Wiener-represented
 rate `x₀ + d·∫_0^u f dB` (its kernel stopped at `u`) is Gaussian under `Q^B` with its mean shifted
-by the accumulated covariance rate with the log-ratio, `d·⟪f stopped at u, h⟫ = d·∫_0^u f h`, and
-its variance unchanged, `d²·∫_0^u f²`:
+by the accumulated covariance rate with the log-ratio, `d·⟪f stopped at u, h⟫ = d·∫₀^{u ⊓ T} f h`,
+and its variance unchanged, `d²·∫₀^{u ⊓ T} f²`:
 
   `drift_B(X)(u) = drift_A(X)(u) + ∫_0^u d⟨X, ln (B/A)⟩`,
 
@@ -566,7 +566,7 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
 
 /-- **The drift rule in mean form.** The mean of the stopped Wiener integral under the numeraire
 measure is its accumulated covariance rate with the log-ratio kernel:
-`E^{Q^B}[∫_0^u f dB] = ⟪f stopped at u, h⟫`: the integrated drift shift `d⟨X, ln (B/A)⟩/dt` of
+`E^{Q^B}[∫₀^{u ⊓ T} f dB] = ⟪f stopped at u, h⟫`: the integrated drift shift `d⟨X, ln (B/A)⟩/dt` of
 Bagaria ch. 6, eq. 6.13. The same shift under the library's `T`-forward measure, with the
 normalization discharged, is `hasLaw_forwardMeasure_wienerIntegralLp_stopped`. -/
 theorem integral_numeraireMeasure_wienerIntegralLp
@@ -595,8 +595,8 @@ theorem integral_numeraireMeasure_wienerIntegralLp
 here the drift rule carries no normalization hypothesis: the discount factor `1/B_T` is
 integrable, and the normalization is the bond price `E[1/B_T]`. Under `Q^T`, a
 Wiener-represented rate `x₀ + d·∫₀^u f dB` stopped at `u` is Gaussian with mean
-`x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance `d²·∫₀^u f²`: the mean shifts by minus `d`
-times the covariance rate of the rate with the account's exponent
+`x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance `d²·∫₀^{u ⊓ T} f²`: the mean shifts by minus the
+covariance of the rate with the account's exponent
 `∫₀ᵀ r = m_A + c_A·∫g_A dB`. For a rate whose law under `μ` is hypothesized instead, the
 one-time shift `-c₁c₂⟪f, g⟫` is `hasLaw_forwardMeasure_wienerIntegralLp`
 (`Pricing/WienerIntegralForwardMeasure`). -/
