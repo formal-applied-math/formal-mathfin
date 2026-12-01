@@ -38,9 +38,9 @@ Cox default time the value theorems apply with the hypotheses discharged
 The first-order cost of the payment convention (Calc. 16.6, eq. (16.5)): on grids of `[0, T]` of
 mesh at most `δ` under a continuous nonnegative hazard, the grid legs stay within an explicit
 constant times `δ` of the continuous legs (`abs_cdsLossesGrid_sub_le`,
-`abs_cdsAnnuityGrid_sub_le`) and the accrual correction stays within `(δ/2)` times the grid
-losses (`abs_cdsAccrualGrid_le`), from the Riemann–Stieltjes error bound of
-`Models/Credit/DefaultTimeMesh.lean`. The text's spread-level leading constant `rδ/2` for the
+`abs_cdsAnnuityGrid_sub_le`, from the Riemann–Stieltjes error bound of
+`Models/Credit/DefaultTimeMesh.lean`) and the accrual correction stays within `(δ/2)` times the
+grid losses (`abs_cdsAccrualGrid_le`, a termwise sum bound). The text's spread-level leading constant `rδ/2` for the
 relative error under the accrual convention is an approximation these bounds do not derive.
 
 ## Main definitions

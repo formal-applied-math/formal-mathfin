@@ -3771,7 +3771,8 @@ corrected annuity carries.
   the mark of a contract struck at `K` is `(par − K) · annuity`
   (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)).
 - Jump to default (Def. 16.9): the recovery complement less the marked value splits into the
-  survival-weighted protection reserve plus the premium mark
+  protection reserve plus the premium mark (the reserve term `(1 − R)(1 − losses)` is the
+  undiscounted survival reading, exact when the discount curve is constant)
   (`jumpToDefaultBuyer_value_cdsBuyerAccrual`); under the Cox default time the value theorems
   apply with the hypotheses discharged (`value_cdsBuyerAccrual_coxDefaultTime`).
 - The payment-convention cost is first order in the mesh: on grids of mesh at most `δ` under a
@@ -3786,13 +3787,12 @@ corrected annuity carries.
 Not proved: the exact `τ`-dated accrual (not expressible as a fixed-observation payoff); the
 spread-level leading constant `rδ/2` of eq. (16.5) (an approximation — the bounds above carry
 explicit, larger constants); protection paid at `τ` combined with the accrual premium (the
-hybrid contract); and the CDS-index rows of the same scan group (they need a multi-name index
-object the Unit-indexed tower cannot express, and the O'Kane source for the intrinsic spread
-was not reachable on this machine).
+hybrid contract); and the index-level intrinsic-spread rows, which need a multi-name index
+object the Unit-indexed tower cannot express.
 
-Corpus counts before and after: 935 → 936 (891 → 892 full). The six public headline theorems
-are pinned axioms-clean in `MathFin/AxiomAudit.lean` (and regenerated in
-`MathFin/AxiomAuditGen.lean`, 1219 guards). Ledger rows for the new entry are re-verified by
+Corpus counts before and after: 935 → 936 (891 → 892 full). Seven public theorems (the six
+headline rows above plus the Cox instantiation) are pinned axioms-clean in
+`MathFin/AxiomAudit.lean` (and regenerated in `MathFin/AxiomAuditGen.lean`, 1219 guards). Ledger rows for the new entry are re-verified by
 the hosted `ledger-sweep.yml` (`scope: stale`).
 
 The line below is the pre-re-audit historical record (kept for provenance):

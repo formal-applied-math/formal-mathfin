@@ -723,17 +723,17 @@
       "id": "mf-cds-grid-accrual-cs01",
       "name": "The Accrual-Convention CDS on the Payment Grid: CS01 and Jump to Default",
       "domain": "mathematical_finance",
-      "description": "The half-period accrual convention of Bagaria ch. 16, Calc. 16.3, priced on the CDS payment grid: the accrual leg pays s (t_(i+1) - t_i)/2 times the default-indicator jump over each period and is worth s times the grid accrual; the premium leg with the convention is worth s times the grid risky annuity (grid annuity plus grid accrual); and the protection buyer's value under the convention is affine in the spread - the value difference between spreads s and K is (K - s) times the grid risky annuity, which is CS01 (the annuity times a basis point, Def. 16.8) and, reading s as the accrual-grid par spread, the mark (par - K) annuity of eq. (16.6).",
+      "description": "The half-period accrual convention of Bagaria ch. 16, Calc. 16.3, priced on the CDS payment grid: the accrual leg pays s (t_(i+1) - t_i)/2 times the default-indicator jump over each period and is worth s times the grid accrual; the premium leg with the convention is worth s times the grid risky annuity (grid annuity plus grid accrual); and the protection buyer's value under the convention is affine in the spread - the value difference between spreads s and K is (K - s) times the grid risky annuity, which is CS01 (the annuity times a basis point, Def. 16.8) and, reading s as the accrual-grid par spread, the mark (par - K) annuity of eq. (16.6); and jump to default - the recovery complement less the marked value - equals (1 - R)(1 - losses) + s times the risky annuity (Def. 16.9).",
       "code": {
         "lean": "import MathFin.Models.Credit.DefaultTimeAccrual\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- The accrual-convention CDS on the payment grid: the premium leg with the half-period\naccrual convention is worth s times the grid risky annuity, and the buyer's value is affine in\nthe spread with slope minus the grid risky annuity (CS01 is the annuity times a basis point,\nand a contract struck at K against the par spread s is worth (s - K) annuity). -/\ntheorem value_cdsBuyerAccrual_affine {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {τ : Ω → ℝ} {S : ℝ → ℝ} (hτ : Measurable τ)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (s K R : ℝ) (n : ℕ) :\n    (cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n      - (cdsBuyerAccrual t K R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n      = (K - s) * cdsRiskyAnnuityGrid D S t n := by\n  rw [value_cdsBuyerAccrual hτ hS, value_cdsBuyerAccrual hτ hS]\n  ring\n\n"
       },
       "metadata": {
         "chapter": 16,
-        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8; D. Lando, Credit Risk Modeling (2004), ch. 5",
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9; D. Lando, Credit Risk Modeling (2004), ch. 5",
         "citations": [
           {
             "key": "BagariaFIDP",
-            "locator": "ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8"
+            "locator": "ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9"
           },
           {
             "key": "Lando2004",
