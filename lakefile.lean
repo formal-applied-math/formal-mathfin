@@ -122,14 +122,15 @@ require LeanArchitect from git
   "https://github.com/hanwenzhu/LeanArchitect.git" @
   "4b28c63de73395e13f36f4e4af598964c1d6eeae"
 
--- RemyDegenne/brownian-motion: Brownian motion construction, multivariate
+-- Port of RemyDegenne/brownian-motion on the maintainer fork for Lean 4.36.0.
+-- Upstream library: Brownian motion construction, multivariate
 -- Gaussian, Kolmogorov-Chentsov continuity, Doob's L^p inequality, stochastic
 -- integral approximation. Pinned to a specific commit so toolchain bumps stay
 -- deterministic. The repo-root lakefile.lean + lake-manifest.json +
 -- lean-toolchain are authoritative (mathfin.toml just sets local_project = ".").
 require BrownianMotion from git
-  "https://github.com/RemyDegenne/brownian-motion.git" @
-  "8fd8dc52830cdd07cf9cc8eadd533e284425fa6f"
+  "https://github.com/raphaelrrcoelho/brownian-motion.git" @
+  "b18c6364206ae3e73ad9dfcf462955cc9557a25c"
 
 -- Pin Mathlib to the stable release tested with the BrownianMotion revision above.
 -- KEEP LAST: Lake resolves transitive-dependency conflicts in favor of later
