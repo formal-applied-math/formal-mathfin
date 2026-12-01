@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 935 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 891 are proved in
+The [corpus](docs/glossary.md#corpus) records 936 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 892 are proved in
 full, 18 restate a lemma from Mathlib or BrownianMotion, and 26 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -150,6 +150,7 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 Raphael Coelho maintains the library, with contributions from:
 
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
+- [Adam Benenson](https://github.com/abenenson) contributed the CRR cash-or-nothing call price limit.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price and the CIR bond loadings.
 - [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise

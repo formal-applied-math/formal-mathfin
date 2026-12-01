@@ -26,6 +26,16 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### CRR cash-or-nothing call convergence (2026-12-01)
+
+- **`mf-crr-bs-digital-convergence`** (`MathFin/Models/Binomial/CRRDigital.lean`) proves
+  that the CRR price of a unit cash-or-nothing call with strict exercise `S_T > K` tends
+  to `e^{−rT} Φ(d₂)`. The spot, strike, volatility and maturity are positive, and every
+  tree with at least one step is arbitrage-free. The nondegenerate limiting Gaussian
+  assigns zero mass to the boundary of the log-return exercise half-line. Portmanteau
+  gives convergence of exercise probabilities, and the Black–Scholes cash-or-nothing
+  formula identifies the discounted limit. The entry is `full`.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
