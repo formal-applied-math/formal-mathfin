@@ -5081,9 +5081,9 @@
     "mf-strike-strip-tail-bounds": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.5,
-      "input_hash": "5f9f8f2891e2be68674b8c05ad44fec53b6de0cf210cdf8548b2e71de9516cfc",
-      "verified_at_commit": "8c88fc5"
+      "elapsed_s": 4.6,
+      "input_hash": "42528f1849bc558fadebe8aaec1839e80a0df1d0daeec7e33e74cbd16464d394",
+      "verified_at_commit": "536856f"
     },
     "mf-stulz-call-max-zero-strike": {
       "benchmark_file": "exotic_options.json",
