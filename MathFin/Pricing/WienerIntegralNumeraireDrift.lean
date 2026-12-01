@@ -163,7 +163,7 @@ private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (h (s : ℝ)) ^ 2 ∂ItoIntegralL2.timeMeasure
       = ‖MemLp.toLp h hmem‖ ^ 2 := by
   rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval,
-    intervalIntegral.integral_of_le (show (0 : ℝ) ≤ (T : ℝ) from by exact_mod_cast T.2),
+    intervalIntegral.integral_of_le T.coe_nonneg,
     lp_two_norm_sq]
   have hcongr : ∀ᵐ x ∂(volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))),
       (h (Real.toNNReal x)) ^ 2 = (⇑(MemLp.toLp h hmem) x) ^ 2 := by
@@ -290,8 +290,8 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
         have htp : MeasurableSet (Real.toNNReal ⁻¹' {s : ℝ≥0 |
               ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
                     (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-                  = ⇑D' ((s : ℝ≥0) : ℝ))}) := by
-          exact hBm.preimage (Measurable.real_toNNReal measurable_id)
+                  = ⇑D' ((s : ℝ≥0) : ℝ))}) :=
+          hBm.preimage (Measurable.real_toNNReal measurable_id)
         rw [← Measure.restrict_apply htp,
           ← (measurePreserving_coe_timeMeasureHorizon T).measure_preimage
             htp.nullMeasurableSet]
@@ -394,8 +394,8 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [withDensity_congr_ae hZ] at hBrown
   exact hBrown
 
-/-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}`. Its
-Wiener integral is the rate's position at time `u`. -/
+/-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}` (the
+indicator saturates at `T`). Its Wiener integral is the rate's position at time `u ⊓ T`. -/
 noncomputable def truncKernel (u : ℝ≥0) (T : ℝ≥0)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
