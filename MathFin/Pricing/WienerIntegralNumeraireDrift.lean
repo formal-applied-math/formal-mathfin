@@ -62,6 +62,19 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
+/-- The Wiener integral of the log-ratio kernel `c_B•g_B − c_A•g_A` is the difference of the
+two numeraires' Wiener integrals, almost surely. -/
+private lemma wienerIntegralLp_logRatio (hW : IsPreBrownianReal W μ) (T : ℝ≥0) (c_A c_B : ℝ)
+    (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    ∀ᵐ ω ∂μ, wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω
+      = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
+  have hks : c_B • g_B - c_A • g_A = c_B • g_B + (-c_A) • g_A := by
+    rw [sub_eq_add_neg, neg_smul]
+  filter_upwards [wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A] with ω h
+  rw [hks, h]
+  ring
+
 /-- **The numeraire measure of two Wiener-represented numeraires is the Doléans measure of
 the log-ratio kernel.** With reference numeraire `exp(m_A + c_A·∫g_A dB)` and second numeraire
 `exp(m_B + c_B·∫g_B dB)` (kernels in `L²((0, T])`), under the numeraire normalization
@@ -81,23 +94,21 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
       = μ.withDensity (fun ω ↦ ENNReal.ofReal
           (Real.exp (wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω
             - ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2))) := by
-  have hks : c_B • g_B - c_A • g_A = c_B • g_B + (-c_A) • g_A := by
-    rw [sub_eq_add_neg, neg_smul]
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
-  have hlin : ∀ᵐ ω ∂μ, c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω
-      = wienerIntegralLp W hW T hLp ω := by
-    filter_upwards [wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A] with ω h
-    rw [hks, h]
+  have hdiv : ∀ ω : Ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
+        / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
+      = Real.exp (m_B - m_A + (c_B * wienerIntegralLp W hW T g_B ω
+          - c_A * wienerIntegralLp W hW T g_A ω)) := by
+    intro ω
+    rw [← Real.exp_sub]
+    congr 1
     ring
+  have hlin : ∀ᵐ ω ∂μ, c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω
+      = wienerIntegralLp W hW T hLp ω :=
+    (wienerIntegralLp_logRatio hW T c_A c_B g_A g_B).mono fun ω hω ↦ by
+      rw [hhLp]
+      exact hω.symm
   have hnorm' : Real.exp (m_B - m_A) * Real.exp (‖hLp‖ ^ 2 / 2) = B₀ / A₀ := by
-    have hdiv : ∀ ω : Ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
-        = Real.exp (m_B - m_A + (c_B * wienerIntegralLp W hW T g_B ω
-            - c_A * wienerIntegralLp W hW T g_A ω)) := by
-      intro ω
-      rw [← Real.exp_sub]
-      congr 1
-      ring
     have hE : ∫ ω, Real.exp (wienerIntegralLp W hW T hLp ω) ∂μ
         = Real.exp (‖hLp‖ ^ 2 / 2) := by
       simpa using integral_exp_mul_wienerIntegralLp hW T hLp (1 : ℝ)
@@ -107,31 +118,24 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
       hlin.mono fun ω hω ↦ by rw [← Real.exp_add, hω]
     rw [← hnorm, integral_congr_ae (ae_of_all _ hdiv), integral_congr_ae hexp,
       integral_const_mul, hE]
+  have hBval : B₀ = A₀ * (Real.exp (m_B - m_A) * Real.exp (‖hLp‖ ^ 2 / 2)) := by
+    rw [hnorm']
+    field_simp [hA₀]
   have hB₀ : B₀ ≠ 0 := by
-    have h2 : B₀ = A₀ * (Real.exp (m_B - m_A) * Real.exp (‖hLp‖ ^ 2 / 2)) := by
-      rw [hnorm']
-      field_simp [hA₀]
-    rw [h2]
+    rw [hBval]
     exact mul_ne_zero hA₀ (mul_ne_zero (Real.exp_pos _).ne' (Real.exp_pos _).ne')
   have hconst : Real.exp (m_B - m_A) * (A₀ / B₀) = Real.exp (-(‖hLp‖ ^ 2 / 2)) := by
-    have h2 : B₀ = A₀ * (Real.exp (m_B - m_A) * Real.exp (‖hLp‖ ^ 2 / 2)) := by
-      rw [hnorm']
-      field_simp [hA₀]
-    rw [h2, Real.exp_neg]
+    rw [hBval, Real.exp_neg]
     field_simp [hA₀]
   have hdens : (fun ω ↦ ENNReal.ofReal (Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           * A₀ / (B₀ * Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))))
       =ᵐ[μ] (fun ω ↦ ENNReal.ofReal
         (Real.exp (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2))) := by
     filter_upwards [hlin] with ω hω
-    have hsub : (m_B + c_B * wienerIntegralLp W hW T g_B ω)
-          - (m_A + c_A * wienerIntegralLp W hW T g_A ω)
-        = m_B - m_A + wienerIntegralLp W hW T hLp ω := by
-      linear_combination hω
     have hratio : Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)
         = Real.exp (m_B - m_A + wienerIntegralLp W hW T hLp ω) := by
-      rw [← Real.exp_sub, hsub]
+      rw [hdiv ω, hω]
     have hfull : Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω) * A₀
           / (B₀ * Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
         = Real.exp (m_B - m_A + wienerIntegralLp W hW T hLp ω) * (A₀ / B₀) := by
@@ -418,12 +422,7 @@ theorem exists_numeraireMeasure_wienerIntegralLp_hnorm
     ∃ B₀ : ℝ, 0 < B₀ ∧ (∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀) := by
   refine ⟨A₀ * Real.exp (m_B - m_A + ‖c_B • g_B - c_A • g_A‖ ^ 2 / 2), by positivity, ?_⟩
-  have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T (c_B • g_B - c_A • g_A) ω
-      = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
-    filter_upwards [wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A] with ω hω
-    rw [show (c_B • g_B - c_A • g_A) = c_B • g_B + (-c_A) • g_A from by
-      rw [sub_eq_add_neg, neg_smul], hω]
-    ring
+  have hlin := wienerIntegralLp_logRatio hW T c_A c_B g_A g_B
   have hcongr : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
         / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ
       = Real.exp (m_B - m_A)
@@ -486,10 +485,9 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
   set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := truncKernel u T f with hfU
   have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T hLp ω
-      = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω :=
-    (wienerIntegralLp_smul_add_smul_ae hW T c_B (-c_A) g_B g_A).mono fun ω hω ↦ by
-      rw [hhLp, show (c_B • g_B - c_A • g_A) = c_B • g_B + (-c_A) • g_A from by
-        rw [sub_eq_add_neg, neg_smul], hω, sub_eq_add_neg, neg_mul]
+      = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
+    rw [hhLp]
+    exact wienerIntegralLp_logRatio hW T c_A c_B g_A g_B
   have hZm : AEMeasurable (fun ω ↦ Real.exp
       (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2)) μ := by
     have := (Lp.aestronglyMeasurable (wienerIntegralLp W hW T hLp)).aemeasurable
