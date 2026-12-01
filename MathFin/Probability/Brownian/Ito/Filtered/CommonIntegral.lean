@@ -56,10 +56,8 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
           ((ItoIntegralL2.timeMeasure.prod μ).trim
             ℱ.predictable_le_prod) := by
   let 𝓕 := ℱ
-
   have hS_pred : MeasurableSet[𝓕.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
-
   have hnull : ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)
       ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) = 0 := by
     have hbot_meas : MeasurableSet[𝓕.predictable] ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω)) :=
@@ -67,7 +65,6 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
         (𝓕 := 𝓕) (s := (Set.univ : Set Ω)) MeasurableSet.univ
     rw [MeasureTheory.trim_measurableSet_eq 𝓕.predictable_le_prod hbot_meas,
         Measure.prod_prod, ItoIntegralL2.timeMeasure_singleton, zero_mul]
-
   have hae : {z : ℝ≥0 × Ω | z.1 ≠ 0} ∈ MeasureTheory.ae
       ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) := by
     rw [show {z : ℝ≥0 × Ω | z.1 ≠ 0} = ({(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω))ᶜ by
@@ -77,7 +74,6 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
       =ᵐ[((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod)]
         Function.uncurry ⇑V.val := by
     filter_upwards [hae] with z hz
-
     by_cases htT : z.1 ≤ T
     · rw [Set.indicator_of_mem]
       refine ⟨⟨?_, htT⟩, Set.mem_univ _⟩
@@ -87,7 +83,6 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
       · exact (uncurry_eq_zero_of_lt V htT z.2).symm
       · intro ⟨⟨_, hle⟩, _⟩
         exact absurd hle (not_le.mpr htT)
-
   calc eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
           (((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod).restrict

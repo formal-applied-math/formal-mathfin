@@ -44,7 +44,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 include hB
 
 omit hB in
-
 theorem itoSimpleProcess_pathContinuous (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :

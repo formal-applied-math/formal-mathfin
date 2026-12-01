@@ -104,11 +104,9 @@ theorem generateFrom_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
     · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
   ·
     apply MeasureTheory.measurableSpace_le_predictable_of_measurableSet
-
     · intro A hA
       exact MeasurableSpace.measurableSet_generateFrom
         (MeasureTheory.Filtration.singletonBot_prod_mem_predictableRectangles _ hA)
-
     · intro i A hA
       obtain ⟨seq, _hmono, htends⟩ :=
         Filter.exists_seq_monotone_tendsto_atTop_atTop ℝ≥0

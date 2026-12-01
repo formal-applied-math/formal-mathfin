@@ -101,7 +101,7 @@ theorem bandEnergy_mono (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {t t' :
     (h : t ≤ t') : bandEnergy T hBmeas Z t ≤ bandEnergy T hBmeas Z t' :=
   setIntegral_mono_set (integrable_sq_of_Lp Z).integrableOn
     (ae_of_all _ fun _ => sq_nonneg _)
-    (Set.prod_mono (Set.Ioc_subset_Ioc_right h) le_rfl).eventuallyLE
+    (Filter.Eventually.of_forall fun _ hs => Set.prod_mono (Set.Ioc_subset_Ioc_right h) le_rfl hs)
 
 omit [IsProbabilityMeasure μ] in
 theorem monotone_bandEnergy (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :

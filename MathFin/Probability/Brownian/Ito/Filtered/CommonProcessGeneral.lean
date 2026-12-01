@@ -59,18 +59,15 @@ theorem itoSimpleProcessLp_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
     (V : SimpleProcess ℝ ℱ) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
     ‖itoSimpleProcessLp hB hBmeas V t‖ ≤ ‖simpleProcessL2T (μ := μ) T ℱ V‖ := by
   have : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
-
   have hnorm_eq : ‖simpleProcessL2T (μ := μ) T ℱ V‖ = ‖itoSimpleLp hB hBmeas V‖ :=
     (assembly_isometry_T hB T ⟨V, hVT⟩).symm
   rw [hnorm_eq]
-
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
   have hcond : (μ[fun ω ↦ itoSimpleProcess hBmeas V (max t T) ω | ℱ t])
       =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω :=
     (itoSimpleProcess_isMartingale hB hBmeas V).2 t (max t T) (le_max_left t T)
   simp only [hT'eq] at hcond
-
   simp only [itoSimpleProcessLp, itoSimpleLp, Lp.norm_toLp]
   refine ENNReal.toReal_mono (memLp_itoSimple hB hBmeas V).eLpNorm_lt_top.ne ?_
   calc eLpNorm (itoSimpleProcess hBmeas V t) 2 μ
@@ -121,7 +118,6 @@ theorem itoProcessCLM_simpleAssembly_T (T t : ℝ≥0) (hBmeas : ∀ u, Measurab
   exact (Lp.coeFn_zero ℝ 2 μ).symm
 
 omit [IsProbabilityMeasure μ] in
-
 theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ ℱ) (hVT : ∀ p ∈ V.value.support, p.2 ≤ T) :
     μ[itoSimple hBmeas V | ℱ t]
@@ -164,7 +160,6 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measur
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {i j : ℝ≥0} (hij : i ≤ j) :
     μ[(itoProcessCLM hB T j hBmeas φ : Ω → ℝ) | ℱ i]
       =ᵐ[μ] (itoProcessCLM hB T i hBmeas φ : Ω → ℝ) := by
-
   have hbridge : ∀ k : ℝ≥0,
       ((condExpL2 ℝ ℝ (ℱ.le k)
           (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) : Ω → ℝ)
@@ -224,15 +219,12 @@ theorem integral_itoIntegralCLM_T (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
 theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) := by
-
   obtain ⟨g, hg_range, hg_lim⟩ := mem_closure_iff_seq_limit.mp
     ((simpleAssembly_T_denseRange (μ := μ) T ℱ).closure_range.ge (Set.mem_univ φ))
   choose V hV using hg_range
-
   have hcont_n : ∀ n, Continuous (fun t ↦ itoProcessCLM hB T t hBmeas (g n)) := fun n ↦ by
     simp only [← hV n, itoProcessCLM_simpleAssembly_T]
     exact itoSimpleProcessLp_l2_continuous hB hBmeas (V n).val
-
   have huniform : TendstoUniformly (fun n t ↦ itoProcessCLM hB T t hBmeas (g n))
       (fun t ↦ itoProcessCLM hB T t hBmeas φ) Filter.atTop := by
     rw [Metric.tendstoUniformly_iff]

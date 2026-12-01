@@ -50,7 +50,6 @@ theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas
       (B t))
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
     Measurable[ℱ t] (itoSimpleProcess hBmeas V t) := by
-
   have hBmeas_le : ∀ {u : ℝ≥0}, u ≤ t →
       Measurable[ℱ t] (B u) := by
     intro u hu

@@ -94,7 +94,6 @@ theorem itoSimpleProcess_maximal_prob (hBmeas : ∀ t, Measurable (B t))
         mul_le_mul_of_nonneg_left hchain (inv_nonneg.mpr hε.le)
 
 omit hB in
-
 theorem approxSeq (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ V : ℕ → TBoundedSP T ℱ,
@@ -109,7 +108,6 @@ theorem approxSeq (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
   exact ⟨V, hV⟩
 
 omit hB in
-
 lemma itoSimpleProcess_sub (hBmeas : ∀ t, Measurable (B t))
     (V W : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
     itoSimpleProcess hBmeas (V - W) t
@@ -124,7 +122,6 @@ theorem summable_maximal_tail (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       ⨆ i : Set.Iic T, ‖itoSimpleProcess hBmeas (V n - V (n + 1)).val i ω‖}) := by
   refine Summable.of_nonneg_of_le (fun n ↦ measureReal_nonneg) (fun n ↦ ?_)
     ((summable_geometric_of_lt_one (r := 2 / 3) (by norm_num) (by norm_num)).mul_left 2)
-
   refine (itoSimpleProcess_maximal_prob hB hBmeas hBcont T (V n - V (n + 1))
     (ε := (3 / 4 : ℝ) ^ n) (by positivity)).trans ?_
   have hnorm : ‖simpleAssemblyT (μ := μ) T ℱ (V n - V (n + 1))‖ ≤ 2 * (2⁻¹ : ℝ) ^ n := by
@@ -168,7 +165,6 @@ theorem ae_eventually_sup_lt (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   rwa [hA, Set.mem_ofPred_eq, not_le] at hn
 
 omit hB in
-
 lemma norm_le_iSup_Iic (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (W : SimpleProcess ℝ ℱ) (ω : Ω) {i : ℝ≥0} (hi : i ≤ T) :
@@ -183,7 +179,6 @@ lemma norm_le_iSup_Iic (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   exact le_ciSup (isCompact_range hcont).bddAbove ⟨i, hi⟩
 
 omit hB in
-
 /-- Continuous modification obtained from the approximating simple integrals. -/
 noncomputable def itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
@@ -229,11 +224,9 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
   set F : ℕ → Ω → ℝ := fun n ω ↦ itoSimpleProcess hBmeas (V n).val t ω
   have hFmeas : ∀ n, AEStronglyMeasurable (F n) μ :=
     fun n ↦ (memLp_itoSimpleProcess hB hBmeas (V n).val t).aestronglyMeasurable
-
   have hmeasG : TendstoInMeasure μ F atTop (fun ω ↦ itoContinuousMod T hBmeas φ t ω) := by
     refine tendstoInMeasure_of_tendsto_ae hFmeas ?_
     filter_upwards [itoContinuousMod_tendsto hB T hBmeas hBcont φ] with ω hω using hω t ht
-
   have hsa : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop (𝓝 φ) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun n ↦ norm_nonneg _) hV
@@ -257,7 +250,6 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
   exact tendstoInMeasure_ae_unique hmeasG hmeasH
 
 omit hB in
-
 lemma consecutive_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (V : ℕ → TBoundedSP T ℱ)
     (ω : Ω) {t : ℝ≥0} (ht : t ≤ T) (a : ℕ) :
@@ -292,7 +284,6 @@ theorem itoContinuousMod_continuousOn (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     intro t ht
     rw [Set.mem_Iic] at ht
     rw [dist_comm]
-
     have htendsto : Tendsto (fun k ↦ itoSimpleProcess hBmeas (V (k + n)).val t ω) atTop
         (𝓝 (itoContinuousMod T hBmeas φ t ω)) := (htends t ht).comp (tendsto_add_atTop_nat n)
     have hstep : ∀ k, dist (itoSimpleProcess hBmeas (V (k + n)).val t ω)

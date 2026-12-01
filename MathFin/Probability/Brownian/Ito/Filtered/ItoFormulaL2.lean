@@ -232,7 +232,7 @@ theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasure (μ := μ) T 
   refine hCS.trans (mul_le_mul (by exact_mod_cast htT) ?_
     (integral_nonneg fun _ => sq_nonneg _) T.coe_nonneg)
   exact setIntegral_mono_set hsl (ae_of_all _ fun _ => sq_nonneg _)
-    (Set.Ioc_subset_Ioc_right htT).eventuallyLE
+    (Filter.Eventually.of_forall fun _ hs => Set.Ioc_subset_Ioc_right htT hs)
 
 /-- The drift is linear at a fixed time, almost surely. -/
 theorem driftContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))

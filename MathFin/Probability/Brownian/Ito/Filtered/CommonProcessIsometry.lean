@@ -83,7 +83,6 @@ private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurab
   exact max_comm _ _
 
 omit hB in
-
 private lemma trimMeasure_T_restrict_band {t T : ℝ≥0} (htT : t ≤ T)
     (_hBmeas : ∀ u, Measurable (B u)) :
     (trimMeasureT (μ := μ) T ℱ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
@@ -105,7 +104,7 @@ private lemma integral_trimMeasure_T {t : ℝ≥0} (_hBmeas : ∀ u, Measurable 
       integral_trim ℱ.predictable_le_prod hf,
       show ((timeMeasureT t).prod μ : Measure (ℝ≥0 × Ω))
           = (timeMeasure.prod μ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)) from by
-        rw [timeMeasureT, Measure.restrict_prod_eq_prod_univ]; rfl]
+        rw [timeMeasureT, Measure.restrict_prod_eq_prod_univ]]
 
 omit [IsProbabilityMeasure μ] in
 
@@ -142,7 +141,6 @@ private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
   exact Finset.sum_congr rfl fun q _ ↦ integral_rectTerm_mul_band hB t hBmeas V p q
 
 omit [IsProbabilityMeasure μ] in
-
 private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ ℱ) :
     ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
@@ -197,7 +195,6 @@ private noncomputable def truncCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
         (eLpNorm_indicator_le _ hband.nullMeasurableSet))
 
 omit [IsProbabilityMeasure μ] hB in
-
 private lemma truncCLM_norm_sq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖truncCLM (μ := μ) T t hBmeas φ‖ ^ 2
