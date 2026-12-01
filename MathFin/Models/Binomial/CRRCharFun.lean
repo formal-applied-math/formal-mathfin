@@ -110,17 +110,6 @@ open scoped Topology
 
 /-! ### Real second-order trig limits at `0` -/
 
-/-- `sin u / u → 1` as `u → 0` (`u ≠ 0`): the value at `0` of Mathlib's continuous
-`Real.sinc` (`sinc u = sin u / u` off `0`, `sinc 0 = 1`). -/
-lemma tendsto_sin_div_one :
-    Tendsto (fun u : ℝ ↦ Real.sin u / u) (𝓝[≠] 0) (𝓝 1) := by
-  have h : Tendsto Real.sinc (𝓝[≠] (0 : ℝ)) (𝓝 (Real.sinc 0)) :=
-    (Real.continuous_sinc.tendsto 0).mono_left nhdsWithin_le_nhds
-  rw [Real.sinc_zero] at h
-  refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with u hu
-  exact Real.sinc_of_ne_zero hu
-
 /-- `(1 − cos u)/u² → 1/2` as `u → 0` (`u ≠ 0`), via the half-angle identity
 `1 − cos u = 2 sin²(u/2)` and `sin v / v → 1`. -/
 lemma tendsto_one_sub_cos_div_sq :
@@ -133,7 +122,7 @@ lemma tendsto_one_sub_cos_div_sq :
     · filter_upwards [self_mem_nhdsWithin] with u hu
       exact div_ne_zero hu (by norm_num)
   have h_s : Tendsto (fun u : ℝ ↦ Real.sin (u / 2) / (u / 2)) (𝓝[≠] 0) (𝓝 1) :=
-    tendsto_sin_div_one.comp h_half
+    Real.tendsto_sin_div_nhdsNE_zero.comp h_half
   have h_sq : Tendsto (fun u : ℝ ↦ (1 / 2) * (Real.sin (u / 2) / (u / 2)) ^ 2)
       (𝓝[≠] 0) (𝓝 ((1 / 2) * 1 ^ 2)) := (h_s.pow 2).const_mul (1 / 2)
   rw [show ((1 : ℝ) / 2 * 1 ^ 2) = 1 / 2 from by norm_num] at h_sq
@@ -231,7 +220,7 @@ private lemma tendsto_n_mul_two_p_sub_one_mul_sin
   have hθ := tendsto_crrAngle_punctured hσ hT ht
   have h_sin : Tendsto (fun n : ℕ ↦
       Real.sin (σ * Real.sqrt (T / n) * t) / (σ * Real.sqrt (T / n) * t))
-      atTop (𝓝 1) := tendsto_sin_div_one.comp hθ
+      atTop (𝓝 1) := Real.tendsto_sin_div_nhdsNE_zero.comp hθ
   have h_dt : Tendsto (fun n : ℕ ↦
       (n : ℝ) * (2 * crrProb r σ T n - 1) * σ * Real.sqrt (T / n) * t)
       atTop (𝓝 ((r - σ ^ 2 / 2) * T * t)) := (crr_drift_limit_n (r := r) hσ hT).mul_const t

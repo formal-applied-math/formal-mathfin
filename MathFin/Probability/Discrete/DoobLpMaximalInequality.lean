@@ -1061,15 +1061,6 @@ noncomputable def enormSup (f : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ := �
 lemma measurable_enormSup (hf : ∀ k, Measurable (f k)) : Measurable (enormSup f) :=
   Measurable.iSup fun k ↦ (hf k).eNorm
 
-/-- A nonnegative real power commutes with the supremum of a monotone sequence in `ℝ≥0∞`.
-Kept until `ENNReal.rpow_iSup` lands upstream (absent at the pinned Mathlib); that lemma will
-then replace this one. -/
-lemma iSup_rpow_of_monotone {g : ℕ → ℝ≥0∞} (hg : Monotone g) (hp : 0 ≤ p) :
-    (⨆ n, g n) ^ p = ⨆ n, (g n) ^ p :=
-  tendsto_nhds_unique
-    ((ENNReal.continuous_rpow_const.tendsto _).comp (tendsto_atTop_iSup hg))
-    (tendsto_atTop_iSup fun _ _ hmn ↦ ENNReal.monotone_rpow_of_nonneg hp (hg hmn))
-
 /-- `ENNReal.ofReal` commutes with the supremum over a nonempty finset. -/
 lemma ofReal_finset_sup' {ι : Type*} {s : Finset ι} (hs : s.Nonempty) (g : ι → ℝ) :
     ENNReal.ofReal (s.sup' hs g) = s.sup' hs (fun i ↦ ENNReal.ofReal (g i)) :=
@@ -1123,7 +1114,7 @@ lemma lintegral_enormSup_rpow_le [IsFiniteMeasure μ] (hp : 1 < p) (hf : Marting
     ((ENNReal.continuous_rpow_const.measurable.comp
       (measurable_runMaxNorm hf n).ennreal_ofReal)).aemeasurable
   rw [show (fun ω ↦ enormSup f ω ^ p) = fun ω ↦ ⨆ n, g n ω ^ p from
-    funext fun ω ↦ by rw [← iSup_ofReal_runMaxNorm, iSup_rpow_of_monotone (hg_mono ω) hp_pos.le]]
+    funext fun ω ↦ by rw [← iSup_ofReal_runMaxNorm, ENNReal.iSup_rpow_of_nonneg hp_pos.le]]
   rw [lintegral_iSup' h_meas (Filter.Eventually.of_forall fun ω _ _ hmn ↦
       ENNReal.monotone_rpow_of_nonneg hp_pos.le (hg_mono ω hmn))]
   refine iSup_le fun n ↦ ?_
