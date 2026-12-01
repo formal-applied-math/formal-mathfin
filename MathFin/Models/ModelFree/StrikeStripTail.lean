@@ -313,9 +313,10 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
 /-- **The put companion's first-order small-strike limit.** For a normalised call price
 function `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` tends to
 `1 + d₀` as `K → 0⁺`. The numerator is the put–call parity companion of `C` at unit forward:
-when `C` is a market's normalised call price function, it is the undiscounted put price divided
-by the strike. When `C` prices a terminal law, the limit is the mass that law holds at strike
-zero: the right derivative of the call price function at zero is `−1` plus that atom. -/
+when `C` is a market's normalised call price function, the numerator is the undiscounted put
+price, and the ratio is that price over the strike. When `C` prices a terminal law, the limit is
+the mass that law holds at strike zero: the right derivative of the call price function at zero
+is `−1` plus that atom. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
