@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -199,7 +199,7 @@ noncomputable def gammaSwapFairStrike (M : Market Unit Ω) (T : ℝ≥0) (Q : Me
 is the fair strike: `K_Γ = 2𝔼_Q[φ(S_T)]/(κT)`. Under the zero-rate Itô dynamics of the
 source's §2, at the at-the-money-forward instance `κ = F₀`, this is the level its floating
 leg `T⁻¹𝔼[∫₀ᵀ σ_t²·(S_t/κ) dt]` reads at; the dynamics step is the source's, not proved
-here (this module has no process). -/
+here (this module has no process).  The annualized interpretation requires positive maturity. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_integral {M : Market Unit Ω} {T : ℝ≥0}
     {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
     {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U)

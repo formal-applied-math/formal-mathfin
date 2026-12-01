@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -205,19 +205,7 @@ theorem exactFactorNoArbitrage_of_pricingMeasure
   have hfpos : ∀ τ, 0 < f τ := fun τ => by
     simpa [hN τ] using M.numeraire_pos τ (Classical.arbitrary Ω)
   -- each deflated asset at `T` is integrable, hence so is the product with the deflator
-  have hint : ∀ i ∈ s, Integrable (fun ω => M.deflator T ω * M.asset i T ω) Q := by
-    intro i _
-    have hd := (hQ.martingale i).integrable T
-    have hd' : Integrable (fun ω => M.deflated i T ω) Q := by
-      refine hd.congr ?_
-      exact MeasureTheory.ae_of_all _ fun ω => by rw [min_eq_left (le_refl T)]
-    have hdet : (fun ω => M.deflator T ω * M.asset i T ω)
-        = fun ω => f 0 * M.deflated i T ω := by
-      funext ω
-      rw [hD T ω, Market.deflated, hN T ω]
-      field_simp
-    rw [hdet]
-    simpa only [smul_eq_mul] using Integrable.const_mul hd' (f 0)
+  have hint (i : ι) (_ : i ∈ s) := hQ.integrable_deflator_mul_asset (hN 0) i
   intro w hw_cost hw_expo
   -- the price of each claim is the integral of the deflated payoff
   have hprice : ∀ i ∈ s, M.price Q (.pay T (.obs i T))

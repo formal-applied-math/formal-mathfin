@@ -719,7 +719,7 @@ public import MathFin.Models.Credit.CVA
 -- DVA from CVA: negate the exposure, swap in the bank's own default time; DVA as the integral
 -- of the expected negative exposure
 public import MathFin.Models.Credit.DVA
--- The continuous-funding limit: a funded deterministic stream prices as the risky annuity
+-- Deterministic funding discount: the unit-stream integral factors through the risky annuity
 -- at the funding rate (uncollateralised, continuous funding, no recursion)
 public import MathFin.Models.Credit.Funding
 -- Phase 41: Vasicek SDE closed-form (full SDE, mean + variance)

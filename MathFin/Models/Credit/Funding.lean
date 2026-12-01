@@ -1,28 +1,22 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFin.Models.Credit.Cox
 
 /-!
-# The continuous-funding limit
+# Deterministic funding and the risky annuity
 
-The funding-without-collateral limit of the funding pricing equation at continuous funding
-(Pallavicini–Perini–Brigo §4.3.2): `V̄_t(0;F) = E_t[∫_t^T Π(u,u+du)·exp{−∫_t^u (f⁺_v +
-λ^{C<I}_v) dv}]`. At a deterministic funding rate `f` (the source's borrowing rate `f⁺`, read
-positive), a deterministic default intensity `lam` (the source's conditional intensity
-`λ^{C<I}`, modelled here as a plain deterministic rate) and a deterministic payoff stream `c`,
-the conditional expectation collapses and the value of the stream funded continuously is
-`∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds`. This file proves that the funded value is the same stream read
-against the risky annuity kernel at rate `f`, `∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`, so
-the unit stream is exactly `Cox.cdsAnnuity f lam T` — the risky annuity at the funding rate.
-The recursive funding pricing equation itself (§4.3, §4.4) and the funding valuation adjustment
-`FVA = V̄(C;0) − V̄(C;F)` (§5) are not modelled: no stochastic exposure, no discrete funding
-dates, no close-out default term. What is derived is the limit the recursion reaches in this
-deterministic instance, not the recursion.
+Pallavicini, Perini and Brigo give a continuous-funding valuation formula in §4.3.2.
+For a constant funding rate and an interval-integrable function `lam`, its deterministic
+discount kernel factors into the funding discount and `hazardSurvival lam`.
+Integrating the unit stream gives the existing `Cox.cdsAnnuity`. The algebra works for
+signed `lam` and oriented horizons. A survival interpretation assumes a nonnegative
+intensity and a nonnegative horizon. The proof starts with the displayed integral;
+convergence of discrete funding dates remains open here.
 
 ## Main results
 
@@ -70,7 +64,7 @@ private theorem fundedDiscount_eq {f : ℝ} {lam : ℝ → ℝ} {T : ℝ}
   rw [hexp, neg_add, Real.exp_add]
   congr 1
 
-/-- **The continuous-funding limit for a deterministic stream**: a payoff stream `c` funded
+/-- **Factorization for a deterministic stream**: a payoff stream `c` funded
 continuously at the deterministic rate `f` against the deterministic default intensity `lam`
 prices as the same stream read against the risky annuity kernel at rate `f`,
 `∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`. -/
@@ -82,7 +76,7 @@ theorem stream_eq_riskyAnnuityWeighted {c lam : ℝ → ℝ} {f T : ℝ}
   rw [fundedDiscount_eq hlam hs]
   ring
 
-/-- **The continuous-funding limit for the unit stream**: a unit payoff stream funded
+/-- **The unit stream with deterministic funding**: a unit payoff stream funded
 continuously at the rate `f` against intensity `lam` prices as the risky annuity at the
 funding rate, `∫₀ᵀ exp{−∫₀ˢ(f+lam)} ds = Cox.cdsAnnuity f lam T`. -/
 theorem unitStream_eq_cdsAnnuity {lam : ℝ → ℝ} {f T : ℝ}

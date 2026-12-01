@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -367,31 +367,17 @@ theorem kyleMaxCoefficients {β lam : ℝ}
     have := h1 (β + 1)
     simp at this
     linarith
-  by_cases hlampos : 0 < lam
-  · refine ⟨hlampos, ?_⟩
-    have hkey := h1 (1 / (2 * lam))
-    have hsq : (2 * lam * β - 1) ^ 2 ≤ 0 := by
-      have h4 : 0 < 4 * lam := by linarith
-      field_simp at hkey ⊢
-      nlinarith
-    have heq : 2 * lam * β - 1 = 0 := sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _))
-    field_simp
-    linarith
-  · have hlamle : lam ≤ 0 := not_lt.mp hlampos
-    have hlamneg : lam < 0 := lt_of_le_of_ne hlamle hlam0
-    have hpair : ∀ t : ℝ, β - lam * β ^ 2 ≥ -lam * t ^ 2 := by
-      intro t
-      have h2 := h1 t
-      have h3 := h1 (-t)
-      linarith
-    set k := -lam with hk_def
-    have hkpos : 0 < k := by linarith
-    set s := (β - lam * β ^ 2) / k with hs_def
-    have hcontr := hpair (s + 1)
-    have hks : k * s = β - lam * β ^ 2 := by rw [hs_def]; field_simp [hk_def]
-    rw [← hks] at hcontr
-    have hstep : (s + 1) ^ 2 ≤ s := le_of_mul_le_mul_left hcontr hkpos
-    nlinarith [sq_nonneg (s + 1 / 2)]
+  have hlampos : 0 < lam := lt_of_le_of_ne
+    (by nlinarith [h1 (β + 1), h1 (β - 1)]) (Ne.symm hlam0)
+  refine ⟨hlampos, ?_⟩
+  have hkey := h1 (1 / (2 * lam))
+  have hsq : (2 * lam * β - 1) ^ 2 ≤ 0 := by
+    have h4 : 0 < 4 * lam := by linarith
+    field_simp at hkey ⊢
+    nlinarith
+  have heq : 2 * lam * β - 1 = 0 := sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _))
+  field_simp
+  linarith
 
 end BestResponse
 
@@ -599,73 +585,16 @@ theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 
     KyleModel ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
         (gaussianReal 0 (σ_u ^ 2).toNNReal))
       (Prod.fst : ℝ × ℝ → ℝ) Prod.snd p₀ σ_v σ_u := by
-  have hpos1 : (0 : ℝ) ≤ σ_v ^ 2 := sq_nonneg _
-  have hpos2 : (0 : ℝ) ≤ σ_u ^ 2 := sq_nonneg _
-  have hcoev : ((σ_v ^ 2).toNNReal : ℝ) = σ_v ^ 2 := Real.coe_toNNReal _ hpos1
-  have hcoeu : ((σ_u ^ 2).toNNReal : ℝ) = σ_u ^ 2 := Real.coe_toNNReal _ hpos2
-  refine
-    { σ_v_pos := hσv
-      σ_u_pos := hσu
-      v_meas := measurable_fst
-      u_meas := measurable_snd
-      v_gaussian := ?_
-      u_gaussian := ?_
-      indep := ?_
-      mean_v := ?_
-      var_v := ?_
-      mean_u := ?_
-      var_u := ?_ }
-  · have hmap : Measure.map Prod.fst
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal p₀ (σ_v ^ 2).toNNReal := by
-      rw [Measure.map_fst_prod, measure_univ, one_smul]
-    exact HasLaw.hasGaussianLaw (μ := gaussianReal p₀ (σ_v ^ 2).toNNReal)
-      ⟨by fun_prop, hmap⟩
-  · have hmap : Measure.map Prod.snd
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal 0 (σ_u ^ 2).toNNReal := by
-      rw [Measure.map_snd_prod, measure_univ, one_smul]
-    exact HasLaw.hasGaussianLaw (μ := gaussianReal 0 (σ_u ^ 2).toNNReal)
-      ⟨by fun_prop, hmap⟩
-  · rw [indepFun_iff_measure_inter_preimage_eq_mul]
-    intro s t hs ht
-    have h1 : Prod.fst ⁻¹' s ∩ Prod.snd ⁻¹' t = s ×ˢ t := by
-      ext p
-      simp
-    rw [h1, Measure.prod_prod s t]
-    rw [← Measure.map_apply measurable_fst hs, Measure.map_fst_prod, measure_univ, one_smul]
-    rw [← Measure.map_apply measurable_snd ht, Measure.map_snd_prod, measure_univ, one_smul]
-  · have hmap : Measure.map Prod.fst
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal p₀ (σ_v ^ 2).toNNReal := by
-      rw [Measure.map_fst_prod, measure_univ, one_smul]
-    change ∫ (x : ℝ × ℝ), id x.1 ∂(gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
-        (gaussianReal 0 (σ_u ^ 2).toNNReal) = p₀
-    rw [← integral_map (φ := Prod.fst) (f := id) (by fun_prop) (by fun_prop), hmap]
-    simp
-  · have hmap : Measure.map Prod.fst
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal p₀ (σ_v ^ 2).toNNReal := by
-      rw [Measure.map_fst_prod, measure_univ, one_smul]
-    change Var[id ∘ Prod.fst; (gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
-        (gaussianReal 0 (σ_u ^ 2).toNNReal)] = σ_v ^ 2
-    rw [← variance_map (X := id) (Y := Prod.fst) (by fun_prop) (by fun_prop), hmap]
-    simp [hcoev, variance_id_gaussianReal]
-  · have hmap : Measure.map Prod.snd
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal 0 (σ_u ^ 2).toNNReal := by
-      rw [Measure.map_snd_prod, measure_univ, one_smul]
-    change ∫ (x : ℝ × ℝ), id x.2 ∂(gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
-        (gaussianReal 0 (σ_u ^ 2).toNNReal) = 0
-    rw [← integral_map (φ := Prod.snd) (f := id) (by fun_prop) (by fun_prop), hmap]
-    simp
-  · have hmap : Measure.map Prod.snd
-        ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod (gaussianReal 0 (σ_u ^ 2).toNNReal))
-        = gaussianReal 0 (σ_u ^ 2).toNNReal := by
-      rw [Measure.map_snd_prod, measure_univ, one_smul]
-    change Var[id ∘ Prod.snd; (gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
-        (gaussianReal 0 (σ_u ^ 2).toNNReal)] = σ_u ^ 2
-    rw [← variance_map (X := id) (Y := Prod.snd) (by fun_prop) (by fun_prop), hmap]
-    simp [hcoeu, variance_id_gaussianReal]
+  let τ : ℝ≥0 := ⟨σ_v, hσv.le⟩
+  let σ : ℝ≥0 := ⟨σ_u, hσu.le⟩
+  have hτ : (σ_v ^ 2).toNNReal = τ ^ 2 := by
+    ext; simp [τ, Real.coe_toNNReal, sq_nonneg]
+  have hσ : (σ_u ^ 2).toNNReal = σ ^ 2 := by
+    ext; simp [σ, Real.coe_toNNReal, sq_nonneg]
+  rw [hτ, hσ]
+  exact kyleModel_of_laws (τ := τ) (σ := σ) hσv hσu measurable_fst measurable_snd
+    (by rw [Measure.map_fst_prod, measure_univ, one_smul])
+    (by rw [Measure.map_snd_prod, measure_univ, one_smul])
+    (indepFun_prod (X := id) (Y := id) measurable_id measurable_id)
 
 end MathFin

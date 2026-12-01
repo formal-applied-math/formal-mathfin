@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -114,6 +114,23 @@ theorem exceptionCount_binomial {e : Fin n → Ω → Bool} (hα : α ∈ Set.Io
       = (Nat.cast : ℕ → ℝ) ∘ (bernoulliCount e) from rfl, ← Measure.map_map
       (by fun_prop : Measurable (Nat.cast : ℕ → ℝ)) (measurable_bernoulliCount he), hcount]
 
+/-- The count of actual VaR exceedances for independent losses with continuous marginal CDFs
+has the binomial law. Each day may have its own marginal loss distribution. -/
+theorem valueAtRisk_exceptionCount_binomial {X : Fin n → Ω → ℝ}
+    (hX : ∀ i, Measurable (X i)) (hF : ∀ i, Continuous (cdf (P.map (X i))))
+    (hind : iIndepFun X P) (hα : α ∈ Set.Ioo 0 1) :
+    HasLaw (fun ω ↦ (bernoulliCount
+      (fun i v ↦ if valueAtRisk (X i) P α < X i v then true else false) ω : ℝ))
+      Bin(ℝ, n, ⟨1 - α, ⟨by linarith [hα.2], by linarith [hα.1]⟩⟩) P := by
+  let g (i : Fin n) (v : ℝ) : Bool := if valueAtRisk (X i) P α < v then true else false
+  have hg (i : Fin n) : Measurable (g i) :=
+    Measurable.ite measurableSet_Ioi measurable_const measurable_const
+  apply exceptionCount_binomial (e := fun i ↦ g i ∘ X i) hα (fun i ↦ (hg i).comp (hX i)) _ (hind.comp g hg)
+  intro i
+  convert probability_of_exception (hX i) (hF i) hα using 2
+  ext ω
+  simp [g, Set.mem_Ioi]
+
 /-! ### Expected shortfall under splitting (the two half-bonds) -/
 
 open DiscreteVaR
@@ -132,7 +149,7 @@ private lemma integral_window {ι : Type*} [Fintype ι] (q : Convexity.StdSimple
   simp
   ring
 
-/-- The expected shortfall of the single bond as a function of the level `α ∈ (0, 1]`:
+/-- The expected shortfall of the single bond as a function of the level `α ∈ (0, 1)`:
 `4/(1−α)` on `α ≤ 24/25`, where the quantile is `0` on `(α, 24/25]` and `100` above, and `100`
 itself once `α` passes the default mass. -/
 theorem finiteES_one_bond_window (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :

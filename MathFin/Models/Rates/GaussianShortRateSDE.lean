@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -9,7 +9,7 @@ public import MathFin.Models.Rates.AffineTermStructurePDE
 public import MathFin.Models.Rates.VasicekMarket
 public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-public import MathFin.Pricing.BondPrice
+public import MathFin.Models.Rates.VasicekBond
 
 /-!
 # The Gaussian short-rate and bond-price stochastic differential equations
@@ -17,8 +17,8 @@ public import MathFin.Pricing.BondPrice
 The Gaussian short-rate modules carry the rate in its Wiener representation, and their
 docstrings state that it solves its stochastic differential equation only as a modelling bridge
 (`VasicekSDEGaussian.lean`, `HullWhiteCalibration.lean`). This file proves the short-rate SDE and
-the bond-price SDE, as identities of processes, for an Itô-process form of the rate, and relates
-that form to the library's Wiener representations at each fixed time.
+the bond-price SDE, as identities of processes, for the rate constructed from the Itô integral. A separate fixed-time identity compares
+the two deterministic kernels in the Wiener representation.
 
 The rate path `gaussRatePath θ κ σ r₀ t` is `α(t) + σ·e^{−κt}·X_t` with `α` the
 deterministic part `HullWhite.deterministic θ κ r₀` (so `α' = θ − κα` for continuous `θ`) and
@@ -656,22 +656,9 @@ theorem contracts_bondPrice_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
         (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω
       = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ)
         (vasicekShortRate hB hBm r₀ θ σ hκ t ω) := by
-  filter_upwards [vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t,
-    vasicekBondPrice_condExp hB hBm r₀ θ σ hκ htT] with ω h1 h2
-  have hcond : Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω) ≠ 0 :=
-    Real.exp_ne_zero _
-  simp only [Contracts.bondPrice, natFiltration]
-  rw [h2]
-  rw [h1]
-  simp only [vasicekBondPrice]
-  rw [show Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω)
-        * (vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
-          * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-            * (vasicekSDEMean r₀ θ κ (t : ℝ) + vasicekDiffusionTerm hB κ σ hκ.le t ω))))
-      / Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ t ω)
-      = vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
-        * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-          * (vasicekSDEMean r₀ θ κ (t : ℝ) + vasicekDiffusionTerm hB κ σ hκ.le t ω))) from by
-    field_simp]
+  filter_upwards [Contracts.bondPrice_vasicek hB hBm r₀ θ σ hκ htT,
+    vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t] with ω hprice hrate
+  rw [hrate]
+  exact hprice
 
 end MathFin.Rates

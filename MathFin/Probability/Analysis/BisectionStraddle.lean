@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -279,11 +279,7 @@ theorem bisect_threshold_root {f : ℝ → ℝ} {C lo hi σ : ℝ} (hloσ : lo <
       not_lt.1 fun hlt ↦ absurd ((hC hi hmemhi).1 hlt) (not_lt.2 hσhi)⟩
   obtain ⟨r, hr_ab, hr_eq, -, -, hmids, -⟩ :=
     bisect_tendsto_root (le_trans (le_of_lt hloσ) hσhi) hstr.1 hstr.2 hcont
-  have hσlim : Tendsto (bisectMid f C lo hi) atTop (𝓝 σ) := by
-    rw [tendsto_iff_dist_tendsto_zero]
-    refine squeeze_zero (fun _ ↦ dist_nonneg) (abs_bisectMid_sub_le hC hmemσ) ?_
-    exact tendsto_const_nhds.div_atTop ((tendsto_pow_atTop_atTop_of_one_lt one_lt_two).comp
-      (tendsto_add_atTop_nat 1))
+  have hσlim := tendsto_bisectMid hC hmemσ
   rw [← tendsto_nhds_unique hmids hσlim]
   exact ⟨hr_eq, hmids⟩
 

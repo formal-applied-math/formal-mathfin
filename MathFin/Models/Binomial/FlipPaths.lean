@@ -55,13 +55,13 @@ namespace MathFin
 
 /-- A real function of an infinite coin-flip path is **`n`-adapted** when it depends only on the
 first `n` flips `ω 0, …, ω (n−1)`. -/
-def PathAdaptedAt (n : ℕ) (X : (ℕ → Bool) → ℝ) : Prop :=
-  ∀ ω ω' : ℕ → Bool, (∀ i, i < n → ω i = ω' i) → X ω = X ω'
+def PathAdaptedAt {α : Type*} (n : ℕ) (X : (ℕ → α) → ℝ) : Prop :=
+  ∀ ω ω' : ℕ → α, (∀ i, i < n → ω i = ω' i) → X ω = X ω'
 
 /-- Fixing the `n`-th flip of a function of the first `n + 1` flips leaves a function of the
 first `n`. -/
-lemma PathAdaptedAt.fixFlip {n : ℕ} {f : (ℕ → Bool) → ℝ} (hf : PathAdaptedAt (n + 1) f)
-    (b : Bool) :
+lemma PathAdaptedAt.fixFlip {α : Type*} {n : ℕ} {f : (ℕ → α) → ℝ} (hf : PathAdaptedAt (n + 1) f)
+    (b : α) :
     PathAdaptedAt n fun ω ↦ f (Function.update ω n b) := fun ω ω' h ↦
   hf _ _ fun i hi ↦ by
     rcases eq_or_ne i n with rfl | hin
@@ -70,9 +70,15 @@ lemma PathAdaptedAt.fixFlip {n : ℕ} {f : (ℕ → Bool) → ℝ} (hf : PathAda
       exact h i (by omega)
 
 /-- A function of the first `m` flips is a function of the first `n`, for `m ≤ n`. -/
-lemma PathAdaptedAt.mono {m n : ℕ} {X : (ℕ → Bool) → ℝ} (h : PathAdaptedAt m X)
+lemma PathAdaptedAt.mono {α : Type*} {m n : ℕ} {X : (ℕ → α) → ℝ} (h : PathAdaptedAt m X)
     (hmn : m ≤ n) : PathAdaptedAt n X :=
   fun ω ω' hω ↦ h ω ω' fun i hi ↦ hω i (hi.trans_le hmn)
+
+/-- Multiplying by a scalar preserves dependence on the first `n` observations. -/
+lemma PathAdaptedAt.const_mul {α : Type*} {n : ℕ} {f : (ℕ → α) → ℝ} (c : ℝ) (hf : PathAdaptedAt n f) :
+    PathAdaptedAt n fun ω ↦ c * f ω := fun ω ω' h ↦ by
+  change c * f ω = c * f ω'
+  rw [hf ω ω' h]
 
 variable {q : ℝ} {M S : ℕ → (ℕ → Bool) → ℝ}
 

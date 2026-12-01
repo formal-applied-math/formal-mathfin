@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -301,7 +301,7 @@ theorem exists_impliedVol_of_lt {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS 
 
 open scoped Classical in
 /-- The **implied volatility** of a call price `C` at spot `S`, strike `K`, rate `r` and
-maturity `T`: a positive volatility whose Black–Scholes price is `C`, chosen when one
+maturity `T`: a positive volatility whose Black–Scholes price is `C`, chosen when exactly one
 exists. On the no-arbitrage range `C ∈ ((S − K·e^{−rT})⁺, S)` it exists and is unique
 (`impliedVol_defining_eq`); where no positive volatility prices to `C` the value is the
 junk `0` (`impliedVol_eq_zero_iff`). -/
@@ -455,27 +455,7 @@ theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpac
     simp only [neg_mul] at hp
     unfold bsV
     rw [← hp]
-  have hmemσ : σ ∈ Icc σ_lo σ_hi := ⟨le_of_lt hloσ, hσhi⟩
-  have hC' : ∀ x ∈ Icc σ_lo σ_hi, bsV K r x S_0 (T : ℝ) < C ↔ x < σ := fun x hx ↦ by
-    rw [← hkey x hx]; exact hC x hx
-  obtain ⟨heq, hconv⟩ := bsV_bisect_threshold_root hK hT hS₀ hσlo hloσ hσhi hC'
-  refine ⟨(hkey σ hmemσ).trans heq, hconv.congr' ?_⟩
-  have hstep : ∀ I : ℝ × ℝ, σ_lo ≤ I.1 → I.1 ≤ σ_hi → σ_lo ≤ I.2 → I.2 ≤ σ_hi → I.1 ≤ I.2 →
-      bisectStep mp C I = bisectStep (fun v ↦ bsV K r v S_0 (T : ℝ)) C I := by
-    intro I h1lo h1hi h2lo h2hi hle
-    simp only [bisectStep]
-    rw [hkey _ ⟨by linarith, by linarith⟩]
-  have hag : ∀ n, bisect mp C σ_lo σ_hi n =
-      bisect (fun v ↦ bsV K r v S_0 (T : ℝ)) C σ_lo σ_hi n := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      obtain ⟨⟨h1lo, h1σ⟩, h2σ, h2hi⟩ := bisect_mem hC' hmemσ n
-      rw [bisect_succ, bisect_succ, ih]
-      exact hstep _ h1lo (le_trans (le_trans h1σ h2σ) h2hi)
-        (le_trans h1lo (le_trans h1σ h2σ)) h2hi (le_trans h1σ h2σ)
-  filter_upwards with n
-  rw [bisectMid, bisectMid, hag n]
+  exact bisect_threshold_root hloσ hσhi hC
+    (((bsV_continuousOn_sigma (r := r) hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1).congr hkey)
 
 end MathFin

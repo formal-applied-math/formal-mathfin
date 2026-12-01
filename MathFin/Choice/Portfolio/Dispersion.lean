@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -92,7 +92,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 observed index variance `V`: the common correlation that reproduces `V` in the equicorrelation
 identity (`indexVar_impliedCorrelation`). It is junk when the squared weighted sum
 `∑ wᵢσᵢ` squared equals the weighted variance sum `∑ wᵢ²σᵢ²`: there the observation identifies no
-correlation (`indexVar_const_of_sq_sum_eq`). The denominator
+correlation (`indexVar_const_of_sq_sum_eq`). For an arbitrary observation the solution is real.
+Admissibility as a correlation matrix requires the bounds in `posSemidef_equicorrelationMatrix_iff`.
+The denominator
 `(∑ wᵢσᵢ)² − ∑ wᵢ²σᵢ²` is the source's `∑_{i≠j} wᵢwⱼσᵢσⱼ` rearranged (Jacquier–Slaoui §3.1). -/
 noncomputable def impliedCorrelation (w σ : n → ℝ) (V : ℝ) : ℝ :=
   (V - ∑ i, w i ^ 2 * σ i ^ 2) / ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2)
@@ -156,12 +158,7 @@ theorem impliedCorrelation_unique (w σ : n → ℝ) {ρ ρ' : ℝ}
       = portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ' i j))
     (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) : ρ = ρ' := by
   rw [indexVar_eq_add_mul_sub, indexVar_eq_add_mul_sub] at h
-  have hsub : (∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2 ≠ 0 := sub_ne_zero.2 hSW
-  have h2 : ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2) * ρ
-      = ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2) * ρ' := by
-    linarith [h, mul_comm ρ ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2),
-      mul_comm ρ' ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2)]
-  exact mul_left_cancel₀ hsub h2
+  exact mul_right_cancel₀ (sub_ne_zero.mpr hSW) (add_left_cancel h)
 
 /-- **The boundary**: when the squared weighted-volatility sum equals the weighted variance sum,
 every common correlation reproduces the same index variance, and the observation identifies no
@@ -199,20 +196,8 @@ theorem bossuProxy_between (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ 
   refine ⟨le_add_of_nonneg_right
     (div_nonneg (mul_nonneg (by linarith) hWpos) hSpos.le), ?_⟩
   have hWS : ∑ i, w i ^ 2 * σ i ^ 2 ≤ (∑ i, w i * σ i) ^ 2 := by
-    have hle : ∀ i, w i * σ i ≤ ∑ j, w j * σ j :=
-      fun i ↦ Finset.single_le_sum (f := fun j ↦ w j * σ j)
-        (fun j _ ↦ mul_nonneg (hw j) (hσ j)) (Finset.mem_univ i)
-    have hstep : ∑ i, w i ^ 2 * σ i ^ 2 ≤ ∑ i, (w i * σ i) * ∑ j, w j * σ j := by
-      refine Finset.sum_le_sum fun i _ ↦ ?_
-      have h2 : w i ^ 2 * σ i ^ 2 = (w i * σ i) * (w i * σ i) := by ring
-      rw [h2]
-      exact mul_le_mul_of_nonneg_left (hle i) (mul_nonneg (hw i) (hσ i))
-    have hfin : ∑ i, (w i * σ i) * ∑ j, w j * σ j
-        = (∑ j, w j * σ j) * ∑ i, w i * σ i := by
-      rw [Finset.mul_sum]
-      exact sum_congr rfl fun i _ ↦ mul_comm _ _
-    calc ∑ i, w i ^ 2 * σ i ^ 2 ≤ ∑ i, (w i * σ i) * ∑ j, w j * σ j := hstep
-      _ = (∑ i, w i * σ i) ^ 2 := by rw [hfin, sq, mul_comm]
+    simpa only [mul_pow] using Finset.sum_sq_le_sq_sum_of_nonneg
+      (s := Finset.univ) (f := fun i ↦ w i * σ i) (fun i _ ↦ mul_nonneg (hw i) (hσ i))
   have hgap : 0 ≤ (1 - ρ) * ((∑ i, w i * σ i) ^ 2 - ∑ i, w i ^ 2 * σ i ^ 2) :=
     mul_nonneg (by linarith) (sub_nonneg.2 hWS)
   have key : ρ * (∑ i, w i * σ i) ^ 2 + (1 - ρ) * ∑ i, w i ^ 2 * σ i ^ 2

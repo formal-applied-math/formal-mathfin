@@ -131,6 +131,31 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-01 — corpus 951, modules 855 — the December contributed results
+
+Three independent readers compared the statements and their public descriptions, then traced
+the proofs to the objects and results already used by the library. The correlated Bernoulli
+table earns its place through its two CRR marginals. Both markets now use the same time change,
+finite-prefix observation map and notion of adaptedness. The guarded Newton proposal earns
+its enclosure through the bisection step. Its guaranteed rate remains linear per iteration.
+
+### Ranked upgrades
+
+1. Connect risk backtesting to the losses that generate the observations. Independent daily
+   losses generate the exception indicators by thresholding at each marginal quantile.
+   [done: `valueAtRisk_exceptionCount_binomial`]
+2. Consume the pricing and analysis results at the point where their hypotheses suffice.
+   The APT proof obtains integrability from the pricing measure, Monte Carlo delta consumes
+   the asset-or-nothing valuation, and market bisection consumes the continuous threshold
+   theorem. [done: `ArbitragePricingTheory`, `MonteCarloGreeks` and `ImpliedVolExistence`]
+3. State what the model identifies. An arbitrary variance observation solves a real affine
+   equation, and the specified independence benchmark fixes a particular transition law.
+   The funding result factors a deterministic kernel. [done: dispersion and backtest descriptions
+   and the reduced-core funding entry]
+4. Extend the shared finite-prefix path law to the remaining product-measure pricing
+   calculations in the two trees. [#663]
+
+
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0
 
 Three reviewers examined the martingale bounds and event proofs, their use of the stable Mathlib

@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFin.Models.Binomial.Model
 public import MathFin.Models.Binomial.PathMeasure
 public import MathFin.Models.Binomial.Binomial
-public import MathFin.Pricing.Market
+public import MathFin.Pricing.DiscreteMarket
 public import MathFin.Probability.Martingales.TimeChange
 public import Mathlib.Analysis.Real.Sqrt
 
@@ -29,16 +29,10 @@ pair exists exactly when `pairCov` lies between the two sharp bounds of
 and at the lower bound countermonotone, the two-point grid instance of the classical sharp
 bounds on a joint law with given marginals (recalled as eq. (2) of Tankov).
 
-The path machinery for the step-pair alphabet `Bool × Bool` (`PairAdaptedAt`, `pairFiltration`,
-`stronglyMeasurable_pairFiltration_iff`, `indep_pairFlip_pairFiltration`,
-`integral_pairFlip_indicator`, `condExp_pairFiltration_succ`, `martingale_pair_of_oneStep`)
-parallels `PathAdaptedAt`, `flipFiltration` and `martingale_of_oneStep` of the one-asset tree.
-Likewise `pairFlipMeasure_flips_preimage` (and `_pos`) and `integral_comp_pairFlips` copy
-`coinFlipMeasure_flips_preimage` (and `_pos`) and `integral_comp_flips`,
-`pairFlipMeasure_trim_equiv` repeats the `key` argument of `Girsanov.coinFlipMeasure_trim_equiv`,
-and `twoAssetMarket` and `price_twoAssetMarket` build a `Market` by hand beside
-`DiscreteMarket.ofTimeChange` and `Binomial.price_market`. Generalising these to a finite
-alphabet is a follow-up.
+Both trees use `PathAdaptedAt` and `flipFiltration` for observations revealed before a
+step. A single asset observes a Boolean move, while the joint market observes a pair.
+The common finite-prefix measurability and integrability theorems apply to both.
+`DiscreteMarket.ofTimeChange` reads each adapted spot and the money market on the same clock.
 
 On the paths `omega : Nat → Bool × Bool` of step-pairs drawn i.i.d. from that pair
 (`pairFlipMeasure`), each asset's own moves are i.i.d. Bernoulli: pushing the joint law forward
@@ -73,7 +67,7 @@ probabilities: the tree adjusts the probabilities, not the node positions.
 * `pairSd`, `pairCov`: the covariance scale and the correlation term of a Bernoulli pair.
 * `pairPMF`, `pairFlipMeasure`: the pair as a mass function on `Bool × Bool`, and its i.i.d.
   product as the joint law on the step-pair paths.
-* `pairFiltration`, `PairAdaptedAt`: the pair-step filtration and adaptedness on it.
+* `flipFiltration`, `PathAdaptedAt`: the pair-step filtration and adaptedness on it.
 * `twoSpot1`, `twoSpot2`: the two assets' spot paths along the step-pairs.
 * `twoAssetMarket`: the two-asset binomial market as a `Market (Fin 2)`.
 
@@ -369,13 +363,6 @@ theorem pairPMF_toMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
     measure_preimage_snd_singleton_eq_sum, coinMeasure_singleton q2 hq2 b]
   simpa using pairPMF_col_snd q1 q2 rho hq2 h b
 
-/-- The first `N` step-pairs of a path. -/
-def pairFlips (N : ℕ) (ω : ℕ → Bool × Bool) : Fin N → Bool × Bool := fun i ↦ ω i
-
-/-- The first-`N`-step-pairs map is measurable. -/
-lemma measurable_pairFlips (N : ℕ) : Measurable (pairFlips N) :=
-  .of_eval fun i ↦ measurable_pi_apply (i : ℕ)
-
 /-- **The marginals are the coin-flip laws.** The first asset's moves along the joint law are
 i.i.d. `Bernoulli(q1)` flips: pushing the joint law forward under the first asset's move
 sequence gives the one-asset coin-flip measure `coinFlipMeasure q1`. -/
@@ -421,11 +408,11 @@ theorem pairFlipMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
 theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
     (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     (N : ℕ) (x : Fin N → Bool × Bool) :
-    pairFlipMeasure q1 q2 rho h (pairFlips N ⁻¹' {x})
+    pairFlipMeasure q1 q2 rho h (flips N ⁻¹' {x})
       = ∏ i, ENNReal.ofReal (pairMass q1 q2 rho (x i)) := by
   set xext : ℕ → Bool × Bool := fun k ↦ if hh : k < N then x ⟨k, hh⟩ else (true, true)
     with hxext
-  have hpi : pairFlips N ⁻¹' {x} = Set.pi (Finset.range N : Finset ℕ) fun k ↦ {xext k} := by
+  have hpi : flips N ⁻¹' {x} = Set.pi (Finset.range N : Finset ℕ) fun k ↦ {xext k} := by
     ext ω
     constructor
     · intro hall k hk
@@ -450,84 +437,15 @@ theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
 
 /-! ### The pair filtration and the martingale property -/
 
-/-- A real function of a two-asset flip path is **`n`-adapted** when it depends only on the
-first `n` step-pairs. -/
-def PairAdaptedAt (n : ℕ) (X : (ℕ → Bool × Bool) → ℝ) : Prop :=
-  ∀ ω ω' : ℕ → Bool × Bool, (∀ i, i < n → ω i = ω' i) → X ω = X ω'
-
-/-- Fixing the `n`-th step-pair of a function of the first `n + 1` leaves a function of the
-first `n`. -/
-lemma PairAdaptedAt.fixFlip {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt (n + 1) f)
-    (b : Bool × Bool) : PairAdaptedAt n fun ω ↦ f (Function.update ω n b) := fun ω ω' h ↦
-  hf _ _ fun i hi ↦ by
-    rcases eq_or_ne i n with rfl | hin
-    · simp
-    · rw [Function.update_of_ne hin, Function.update_of_ne hin]
-      exact h i (by omega)
-
-/-- A function of the first `m` step-pairs is a function of the first `n`, for `m ≤ n`. -/
-lemma PairAdaptedAt.mono {m n : ℕ} {X : (ℕ → Bool × Bool) → ℝ} (hmn : m ≤ n) :
-    PairAdaptedAt m X → PairAdaptedAt n X :=
-  fun h ω ω' hω ↦ h ω ω' fun i hi ↦ hω i (hi.trans_le hmn)
-
-/-- A pointwise scalar multiple of an adapted function is adapted. -/
-lemma PairAdaptedAt.const_mul {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (c : ℝ) (hf : PairAdaptedAt n f) :
-    PairAdaptedAt n fun ω ↦ c * f ω := fun ω ω' h ↦ by
-  change c * f ω = c * f ω'
-  rw [hf ω ω' h]
-
-/-- The natural filtration of the step-pairs, `𝓕ₙ = σ(ω₀, …, ω_{n−1})`. -/
-def pairFiltration : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → Bool × Bool)) where
-  seq n := MeasurableSpace.comap (pairFlips n) inferInstance
-  mono' m n hmn := by
-    have : pairFlips m
-        = (fun x : Fin n → Bool × Bool ↦ fun i : Fin m ↦ x (Fin.castLE hmn i)) ∘ pairFlips n :=
-      rfl
-    dsimp only
-    rw [this, ← MeasurableSpace.comap_comp]
-    exact MeasurableSpace.comap_mono (Measurable.comap_le (by fun_prop))
-  le' n := (measurable_pairFlips n).comap_le
-
-/-- An `n`-adapted function factors through the first `n` step-pairs. -/
-lemma PairAdaptedAt.eq_comp_pairFlips {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt n f) :
-    f = (fun x : Fin n → Bool × Bool ↦
-          f fun k : ℕ ↦ if hk : k < n then x ⟨k, hk⟩ else (true, true)) ∘ pairFlips n :=
-  funext fun ω ↦ hf _ _ fun i hi ↦ by simp [pairFlips, hi]
-
-/-- **The measurable functions of the pair filtration are the adapted ones.** -/
-theorem stronglyMeasurable_pairFiltration_iff {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} :
-    StronglyMeasurable[pairFiltration n] f ↔ PairAdaptedAt n f := by
-  constructor
-  · intro hf ω ω' h
-    obtain ⟨t, -, ht⟩ := hf.measurable (measurableSet_singleton (f ω))
-    have hω : pairFlips n ω ∈ t := by
-      have : ω ∈ f ⁻¹' {f ω} := rfl
-      rwa [← ht] at this
-    have hfl : pairFlips n ω' = pairFlips n ω := funext fun i ↦ (h i i.2).symm
-    have hω' : ω' ∈ f ⁻¹' {f ω} := by
-      rw [← ht]
-      exact (show pairFlips n ω' ∈ t by rw [hfl]; exact hω)
-    exact hω'.symm
-  · intro hf
-    rw [hf.eq_comp_pairFlips]
-    exact ((measurable_of_countable _).comp (comap_measurable (pairFlips n))).stronglyMeasurable
-
-
 /-! ### The node average -/
 
 section NodeAverage
 
 variable {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
 
-/-- An adapted function of the step-pairs is integrable: it takes finitely many values. -/
-lemma PairAdaptedAt.integrable {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ} (hf : PairAdaptedAt n f) :
-    Integrable f (pairFlipMeasure q1 q2 rho h) := by
-  rw [hf.eq_comp_pairFlips]
-  exact Integrable.of_finite.comp_measurable (measurable_pairFlips n)
-
 /-- The `n`-th step-pair is independent of the first `n` step-pairs. -/
 lemma indep_pairFlip_pairFiltration (n : ℕ) :
-    Indep (MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance) (pairFiltration n)
+    Indep (MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance) (flipFiltration n)
       (pairFlipMeasure q1 q2 rho h) := by
   have hInd : iIndepFun (fun (i : ℕ) (ω : ℕ → Bool × Bool) ↦ ω i)
       (pairFlipMeasure q1 q2 rho h) :=
@@ -560,11 +478,11 @@ lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
 /-- The conditional expectation given the first `n` step-pairs of an `(n + 1)`-adapted function
 is the four-cell node average of its children under the joint law. -/
 theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ}
-    (hf : PairAdaptedAt (n + 1) f) :
-    (pairFlipMeasure q1 q2 rho h)[f | pairFiltration n] =ᵐ[pairFlipMeasure q1 q2 rho h]
+    (hf : PathAdaptedAt (n + 1) f) :
+    (pairFlipMeasure q1 q2 rho h)[f | flipFiltration n] =ᵐ[pairFlipMeasure q1 q2 rho h]
       fun ω ↦ ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b) := by
   set μ := pairFlipMeasure q1 q2 rho h with hμ
-  have hA (b : Bool × Bool) : PairAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
+  have hA (b : Bool × Bool) : PathAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
   have hdec : f = ∑ b : Bool × Bool,
       (fun ω ↦ f (Function.update ω n b)) *
         (fun ω ↦ (if ω n = b then (1 : ℝ) else 0)) := by
@@ -593,27 +511,27 @@ theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → �
     Integrable.of_finite.comp_measurable
       (g := fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0) (measurable_pi_apply n)
   have hind_cond (b : Bool × Bool) :
-      μ[(fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) | pairFiltration n]
+      μ[(fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) | flipFiltration n]
         =ᵐ[μ] fun _ ↦ pairMass q1 q2 rho b :=
-      (condExp_indep_eq (measurable_pi_apply n).comap_le (pairFiltration.le n) (hind_sm b)
+      (condExp_indep_eq (measurable_pi_apply n).comap_le (flipFiltration.le n) (hind_sm b)
         (indep_pairFlip_pairFiltration h n)).trans
         (by rw [integral_pairFlip_indicator h n b])
   have hterm_adapted (b : Bool × Bool) :
-      PairAdaptedAt (n + 1)
+      PathAdaptedAt (n + 1)
         ((fun ω ↦ f (Function.update ω n b)) *
           (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
     intro ω ω' hω
-    have heq := PairAdaptedAt.mono (n.le_succ) (hf.fixFlip b) ω ω' hω
+    have heq := PathAdaptedAt.mono (n.le_succ) (hf.fixFlip b) ω ω' hω
     simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
   refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
-  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable h) _).trans ?_
+  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable (pairFlipMeasure q1 q2 rho h)) _).trans ?_
   refine (eventuallyEq_sum
     (g := fun b ω ↦ f (Function.update ω n b) * pairMass q1 q2 rho b)
     (fun b _ ↦ ?_)).trans ?_
   · refine (condExp_mul_of_stronglyMeasurable_left
-        (stronglyMeasurable_pairFiltration_iff.2 (hA b))
-        ((hterm_adapted b).integrable h) (hind_int b)
-        (m := pairFiltration n)).trans ?_
+        (stronglyMeasurable_flipFiltration_iff.2 (hA b))
+        ((hterm_adapted b).integrable (pairFlipMeasure q1 q2 rho h)) (hind_int b)
+        (m := flipFiltration n)).trans ?_
     filter_upwards [hind_cond b] with ω hω
     exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
   · refine Filter.Eventually.of_forall fun ω ↦ ?_
@@ -632,12 +550,12 @@ step-pairs whose node averages close up,
 the pair filtration under the joint law. -/
 theorem martingale_pair_of_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     {M : ℕ → (ℕ → Bool × Bool) → ℝ}
-    (hM : ∀ n, PairAdaptedAt n (M n))
+    (hM : ∀ n, PathAdaptedAt n (M n))
     (hstep : ∀ n ω, ∑ b : Bool × Bool, pairMass q1 q2 rho b * M (n + 1) (Function.update ω n b)
       = M n ω) :
-    Martingale M pairFiltration (pairFlipMeasure q1 q2 rho h) :=
-  martingale_nat (fun n ↦ stronglyMeasurable_pairFiltration_iff.2 (hM n))
-    (fun n ↦ (hM n).integrable h) fun n ↦
+    Martingale M (flipFiltration (α := Bool × Bool)) (pairFlipMeasure q1 q2 rho h) :=
+  martingale_nat (fun n ↦ stronglyMeasurable_flipFiltration_iff.2 (hM n))
+    (fun n ↦ (hM n).integrable (pairFlipMeasure q1 q2 rho h)) fun n ↦
       ((condExp_pairFiltration_succ h (hM (n + 1))).trans
         (ae_of_all _ (hstep n))).symm
 
@@ -699,14 +617,14 @@ lemma twoSpot2_update_succ (S₀ u d : Fin 2 → ℝ) (n : ℕ) (ω : ℕ → Bo
 
 /-- The first asset's spot at step `k` is `k`-adapted. -/
 lemma pairAdaptedAt_twoSpot1 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
-    PairAdaptedAt k (twoSpot1 S₀ u d k) := by
+    PathAdaptedAt k (twoSpot1 S₀ u d k) := by
   intro ω ω' hω
   exact pathAdaptedAt_spotPath (S₀ 0) (u 0) (d 0) k (fun n ↦ (ω n).1) (fun n ↦ (ω' n).1)
     (fun m hm ↦ by simp [hω m hm])
 
 /-- The second asset's spot at step `k` is `k`-adapted. -/
 lemma pairAdaptedAt_twoSpot2 (S₀ u d : Fin 2 → ℝ) (k : ℕ) :
-    PairAdaptedAt k (twoSpot2 S₀ u d k) := by
+    PathAdaptedAt k (twoSpot2 S₀ u d k) := by
   intro ω ω' hω
   exact pathAdaptedAt_spotPath (S₀ 1) (u 1) (d 1) k (fun n ↦ (ω n).2) (fun n ↦ (ω' n).2)
     (fun m hm ↦ by simp [hω m hm])
@@ -725,8 +643,8 @@ four joint moves collapses to the first asset's node average (`pairMass_firstCoo
 theorem martingale_pair_discountedSpot1 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
     (hna : BinomialNoArb (u 0) (d 0) r) (hqcrr : crrUpProb (u 0) (d 0) r = q1) :
     Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot1 S₀ u d n ω)
-      pairFiltration (pairFlipMeasure q1 q2 rho h) := by
-  refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
+      (flipFiltration (α := Bool × Bool)) (pairFlipMeasure q1 q2 rho h) := by
+  refine martingale_pair_of_oneStep h (fun n ↦ PathAdaptedAt.const_mul _
     (pairAdaptedAt_twoSpot1 S₀ u d n)) (fun n ω ↦ ?_)
   have hspot : ∀ b : Bool × Bool,
       twoSpot1 S₀ u d (n + 1) (Function.update ω n b)
@@ -751,8 +669,8 @@ joint law, when `q2` is the second asset's risk-neutral up-probability. -/
 theorem martingale_pair_discountedSpot2 (S₀ u d : Fin 2 → ℝ) (r : ℝ)
     (hna : BinomialNoArb (u 1) (d 1) r) (hqcrr : crrUpProb (u 1) (d 1) r = q2) :
     Martingale (fun (n : ℕ) ω ↦ Real.exp (-(r * n)) * twoSpot2 S₀ u d n ω)
-      pairFiltration (pairFlipMeasure q1 q2 rho h) := by
-  refine martingale_pair_of_oneStep h (fun n ↦ PairAdaptedAt.const_mul _
+      (flipFiltration (α := Bool × Bool)) (pairFlipMeasure q1 q2 rho h) := by
+  refine martingale_pair_of_oneStep h (fun n ↦ PathAdaptedAt.const_mul _
     (pairAdaptedAt_twoSpot2 S₀ u d n)) (fun n ω ↦ ?_)
   have hspot : ∀ b : Bool × Bool,
       twoSpot2 S₀ u d (n + 1) (Function.update ω n b)
@@ -780,21 +698,13 @@ end NodeAverage
 asset `0` reading the first flip of each pair and asset `1` the second, discounted at `r` per
 step. -/
 noncomputable def twoAssetMarket (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
-    (r h : ℝ) (hh : 0 ≤ h) : Market (Fin 2) (ℕ → Bool × Bool) where
-  P := P
-  𝓕 := pairFiltration.comp (Contracts.Binomial.monotone_floor_div hh)
-  asset := fun i t ω ↦
-    if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
-  numeraire t _ := Real.exp (r * ⌊(t : ℝ) / h⌋₊)
-  numeraire_pos _ _ := Real.exp_pos _
-  asset_adapted i t := by
-    rcases i with ⟨i, hi⟩
-    interval_cases i
-    · exact stronglyMeasurable_pairFiltration_iff.2
-        (pairAdaptedAt_twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊)
-    · exact stronglyMeasurable_pairFiltration_iff.2
-        (pairAdaptedAt_twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊)
-  numeraire_adapted _ := stronglyMeasurable_const
+    (r h : ℝ) (hh : 0 ≤ h) : Market (Fin 2) (ℕ → Bool × Bool) :=
+  DiscreteMarket.ofTimeChange P flipFiltration (Contracts.Binomial.monotone_floor_div hh)
+    (fun i ↦ if i = 0 then twoSpot1 S₀ u d else twoSpot2 S₀ u d)
+    (fun n ↦ Real.exp (r * n)) (fun _ ↦ Real.exp_pos _) fun i n ↦ by
+      split_ifs
+      · exact stronglyMeasurable_flipFiltration_iff.2 (pairAdaptedAt_twoSpot1 S₀ u d n)
+      · exact stronglyMeasurable_flipFiltration_iff.2 (pairAdaptedAt_twoSpot2 S₀ u d n)
 
 /-- The deflated spot of each asset of the two-asset market is the discounted spot along the
 step count. -/
@@ -812,7 +722,7 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
 probability under the joint law. -/
 theorem pairFlipMeasure_flips_preimage_pos {q1 q2 rho : ℝ}
     (hpos : ∀ b, 0 < pairMass q1 q2 rho b) (N : ℕ) (x : Fin N → Bool × Bool) :
-    0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (pairFlips N ⁻¹' {x}) := by
+    0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (flips N ⁻¹' {x}) := by
   rw [pairFlipMeasure_flips_preimage,
     ← ENNReal.ofReal_prod_of_nonneg (fun i (_ : i ∈ Finset.univ) ↦ le_of_lt (hpos (x i)))]
   exact ENNReal.ofReal_pos.2 (prod_pos fun i _ ↦ hpos (x i))
@@ -822,30 +732,30 @@ one-step mass is strictly positive under both pairs, the laws of the first `n` s
 mutually absolutely continuous. -/
 theorem map_pairFlips_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
     (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b) (hposQ : ∀ b, 0 < pairMass q1 q2 rho b) (n : ℕ) :
-    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n)
-        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n)
-      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n)
-        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n) := by
+    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (flips n)
+        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n)
+      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n)
+        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (flips n) := by
   have hs1 : ∀ x : Fin n → Bool × Bool,
-      0 < (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (pairFlips n) {x} := by
+      0 < (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n) {x} := by
     intro x
-    rw [Measure.map_apply (measurable_pairFlips n) (measurableSet_singleton x)]
+    rw [Measure.map_apply (measurable_flips n) (measurableSet_singleton x)]
     exact pairFlipMeasure_flips_preimage_pos hposP n x
   have hs2 : ∀ x : Fin n → Bool × Bool,
-      0 < (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (pairFlips n) {x} := by
+      0 < (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (flips n) {x} := by
     intro x
-    rw [Measure.map_apply (measurable_pairFlips n) (measurableSet_singleton x)]
+    rw [Measure.map_apply (measurable_flips n) (measurableSet_singleton x)]
     exact pairFlipMeasure_flips_preimage_pos hposQ n x
   have hempty (S : Set (Fin n → Bool × Bool)) (nu : Measure (ℕ → Bool × Bool))
-      (hpos : ∀ x : Fin n → Bool × Bool, 0 < nu.map (pairFlips n) {x})
-      (h0 : nu.map (pairFlips n) S = 0) : S = ∅ := by
+      (hpos : ∀ x : Fin n → Bool × Bool, 0 < nu.map (flips n) {x})
+      (h0 : nu.map (flips n) S = 0) : S = ∅ := by
     by_contra hne
     obtain ⟨x, hx⟩ : S.Nonempty := Set.nonempty_iff_ne_empty.2 hne
-    have hxpos : 0 < nu.map (pairFlips n) {x} := hpos x
-    have hle : nu.map (pairFlips n) {x} ≤ nu.map (pairFlips n) S :=
+    have hxpos : 0 < nu.map (flips n) {x} := hpos x
+    have hle : nu.map (flips n) {x} ≤ nu.map (flips n) S :=
       measure_mono (Set.singleton_subset_iff.2 hx)
     rw [h0] at hle
-    have hzx : nu.map (pairFlips n) {x} = 0 := le_antisymm hle (by positivity)
+    have hzx : nu.map (flips n) {x} = 0 := le_antisymm hle (by positivity)
     rw [hzx] at hxpos
     exact absurd hxpos (by simp)
   refine ⟨Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ ?_,
@@ -857,17 +767,17 @@ theorem map_pairFlips_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
 first `n` step-pairs.** -/
 theorem pairFlipMeasure_trim_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
     (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b) (hposQ : ∀ b, 0 < pairMass q1 q2 rho b) (n : ℕ) :
-    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (pairFiltration.le n)
-        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (pairFiltration.le n)
-      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (pairFiltration.le n)
-        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (pairFiltration.le n) := by
+    (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (flipFiltration.le n)
+        ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (flipFiltration.le n)
+      ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (flipFiltration.le n)
+        ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (flipFiltration.le n) := by
   have key {mu nu : Measure (ℕ → Bool × Bool)}
-      (hmx : mu.map (pairFlips n) ≪ nu.map (pairFlips n)) :
-      mu.trim (pairFiltration.le n) ≪ nu.trim (pairFiltration.le n) := by
+      (hmx : mu.map (flips n) ≪ nu.map (flips n)) :
+      mu.trim (flipFiltration.le n) ≪ nu.trim (flipFiltration.le n) := by
     refine Measure.AbsolutelyContinuous.mk fun A hA h0 ↦ ?_
     obtain ⟨S, hS, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hA
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_pairFlips n) hS] at h0
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_pairFlips n) hS]
+    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS] at h0
+    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS]
     exact hmx h0
   obtain ⟨h₁, h₂⟩ := map_pairFlips_equiv hposP hposQ n
   exact ⟨key h₁, key h₂⟩
@@ -920,12 +830,12 @@ open MathFin.Contracts
 the product of the one-step masses. -/
 theorem integral_comp_pairFlips {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
     (N : ℕ) (F : (Fin N → Bool × Bool) → ℝ) :
-    ∫ ω, F (pairFlips N ω) ∂pairFlipMeasure q1 q2 rho h
+    ∫ ω, F (flips N ω) ∂pairFlipMeasure q1 q2 rho h
       = ∑ x, (∏ i, pairMass q1 q2 rho (x i)) * F x := by
-  rw [← integral_map (measurable_pairFlips N).aemeasurable
+  rw [← integral_map (measurable_flips N).aemeasurable
       (measurable_of_countable F).aestronglyMeasurable, integral_fintype Integrable.of_finite]
   refine sum_congr rfl fun x _ ↦ ?_
-  rw [smul_eq_mul, measureReal_def, Measure.map_apply (measurable_pairFlips N)
+  rw [smul_eq_mul, measureReal_def, Measure.map_apply (measurable_flips N)
     (measurableSet_singleton x), pairFlipMeasure_flips_preimage h N x, ENNReal.toReal_prod]
   congr 1
   exact prod_congr rfl fun i _ ↦ ENNReal.toReal_ofReal (h (x i))
@@ -1035,12 +945,12 @@ theorem price_twoAssetMarket_pay (P : Measure (ℕ → Bool × Bool)) (S₀ u d 
     simp only [twoSpot1, twoSpot2]
     rw [pathAdaptedAt_spotPath (S₀ 0) (u 0) (d 0) N
         (fun n ↦ (ω n).1)
-        (fun n ↦ if hn : n < N then ((pairFlips N ω) ⟨n, hn⟩).1 else true)
-        (fun m hm ↦ by simp [pairFlips, hm]),
+        (fun n ↦ if hn : n < N then ((flips N ω) ⟨n, hn⟩).1 else true)
+        (fun m hm ↦ by simp [flips, hm]),
       pathAdaptedAt_spotPath (S₀ 1) (u 1) (d 1) N
         (fun n ↦ (ω n).2)
-        (fun n ↦ if hn : n < N then ((pairFlips N ω) ⟨n, hn⟩).2 else true)
-        (fun m hm ↦ by simp [pairFlips, hm])]
+        (fun n ↦ if hn : n < N then ((flips N ω) ⟨n, hn⟩).2 else true)
+        (fun m hm ↦ by simp [flips, hm])]
   rw [hTN] at hint
   simp only [hg, scenarioAt, show ((T : ℝ) / h : ℝ) = N from hTN, Nat.floor_natCast,
     Fin.isValue, one_ne_zero, reduceIte]
