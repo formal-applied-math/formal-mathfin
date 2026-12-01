@@ -174,4 +174,76 @@ theorem calibration_of_residual_eq_zero (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 
     rw [hstep]
     field_simp [hneT]
 
+/-- Every calibrated pair lies on the calibration curve: at its own `z = d₂`, the volatility is
+the implied one, the firm value is the curve value, and the residual vanishes. This is the
+reduction of the two-equation calibration to the single equation
+`calibrationResidual σ_E E₀ F r T z = 0`. -/
+theorem calibration_curve (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T)
+    {V₀ σ_V : ℝ} (hV₀ : 0 < V₀) (hσV : 0 < σ_V)
+    (h1 : V₀ * Phi (bsd1 V₀ F r σ_V T) - F * Real.exp (-r * T) * Phi (bsd2 V₀ F r σ_V T) = E₀)
+    (h2 : σ_V * V₀ * Phi (bsd1 V₀ F r σ_V T) = σ_E * E₀) :
+    ∃ z : ℝ, bsd2 V₀ F r σ_V T = z ∧
+      σ_V * Real.sqrt T = impliedFirmVol σ_E E₀ F r T z ∧
+      V₀ = F * Real.exp (-r * T)
+          * Real.exp (σ_V * Real.sqrt T * z + (σ_V * Real.sqrt T) ^ 2 / 2) ∧
+      calibrationResidual σ_E E₀ F r T z = 0 := by
+  set z := bsd2 V₀ F r σ_V T with hzdef
+  have hwpos : 0 < σ_V * Real.sqrt T := mul_pos hσV (Real.sqrt_pos.2 hT)
+  have hwne : σ_V * Real.sqrt T ≠ 0 := ne_of_gt hwpos
+  have hprod : V₀ * Phi (bsd1 V₀ F r σ_V T)
+      = E₀ + F * Real.exp (-r * T) * Phi z := by
+    linarith [h1]
+  have hvol : σ_V * (E₀ + F * Real.exp (-r * T) * Phi z) = σ_E * E₀ := by
+    rw [← hprod, ← mul_assoc]
+    exact h2
+  have hza : σ_V * Real.sqrt T = impliedFirmVol σ_E E₀ F r T z := by
+    have hden : 1 + F * Real.exp (-r * T) / E₀ * Phi z ≠ 0 :=
+      impliedFirmVol_denom_ne_zero E₀ F r T hE hF z
+    have h6 : (1 + F * Real.exp (-r * T) / E₀ * Phi z) * E₀
+        = E₀ + F * Real.exp (-r * T) * Phi z := by
+      field_simp [hE.ne']
+    have h7 : σ_V * ((1 + F * Real.exp (-r * T) / E₀ * Phi z) * E₀) = σ_E * E₀ := by
+      rw [h6, hvol]
+    rw [← mul_assoc] at h7
+    rw [impliedFirmVol, ← mul_right_cancel₀ hE.ne' h7]
+    field_simp [hden]
+  have hb2 : bsd2 V₀ F r σ_V T
+      = (Real.log (V₀ / F) + (r + σ_V ^ 2 / 2) * T) / (σ_V * Real.sqrt T)
+        - σ_V * Real.sqrt T := rfl
+  have hlog' : Real.log (V₀ / F)
+      = z * (σ_V * Real.sqrt T) + σ_V ^ 2 * T / 2 - r * T := by
+    have h9 : z * (σ_V * Real.sqrt T)
+        = Real.log (V₀ / F) + (r + σ_V ^ 2 / 2) * T - (σ_V * Real.sqrt T) ^ 2 := by
+      rw [hzdef, hb2, sub_mul]
+      field_simp [hwne]
+    have h10 : (r + σ_V ^ 2 / 2) * T = r * T + σ_V ^ 2 * T / 2 := by
+      rw [add_mul, div_mul_eq_mul_div]
+    have hw2 : (σ_V * Real.sqrt T) ^ 2 = σ_V ^ 2 * T := by
+      rw [mul_pow, Real.sq_sqrt hT.le]
+    rw [h9, hw2, h10]
+    ring
+  have hVb : V₀ = F * Real.exp (-r * T)
+      * Real.exp (σ_V * Real.sqrt T * z + (σ_V * Real.sqrt T) ^ 2 / 2) := by
+    have hV0 : V₀ / F
+        = Real.exp (z * (σ_V * Real.sqrt T) + σ_V ^ 2 * T / 2 - r * T) := by
+      rw [← hlog', Real.exp_log (by positivity : (0 : ℝ) < V₀ / F)]
+    have hsq : (σ_V * Real.sqrt T) ^ 2 = σ_V ^ 2 * T := by
+      rw [mul_pow, Real.sq_sqrt hT.le]
+    have hstep : V₀ = F * (V₀ / F) := by field_simp
+    rw [hsq, hstep, hV0, Real.exp_sub, Real.exp_add]
+    field_simp [Real.exp_neg, hF.ne']
+    have hB : Real.exp (σ_V * (z * Real.sqrt T * 2 + σ_V * T) / 2)
+        = Real.exp (z * σ_V * Real.sqrt T + σ_V ^ 2 * T / 2) := by
+      rw [exp_injective.eq_iff]; ring
+    rw [hB, ← Real.exp_add, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+  refine ⟨z, rfl, hza, hVb, ?_⟩
+  have hd1z : bsd1 V₀ F r σ_V T = z + σ_V * Real.sqrt T := by
+    rw [hzdef]
+    simp only [bsd2]
+    ring
+  rw [hd1z] at hprod
+  simp only [calibrationResidual]
+  rw [← hza, ← hVb, hprod]
+  ring
+
 end MathFin.Contracts.Merton
