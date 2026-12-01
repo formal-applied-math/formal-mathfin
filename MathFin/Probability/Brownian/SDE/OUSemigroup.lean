@@ -47,8 +47,9 @@ it, and the equality of the two is not proved here.
   `integral_gaussianReal_shift_eq_ouSemigroup`: the identity at time zero, the kernel form, and
   the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the OU terminal law. The mass of
   the shifted kernel is `FeynmanKacHeatEquation.integral_heatKernel_shift_eq_one`.
-* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `|f| ≤ C`; `integrable_bdd_mul_shift`: a bounded
-  payoff times the shifted kernel is integrable.
+* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `f` is continuous with `|f| ≤ C`, at `t > 0`;
+  `integrable_bdd_mul_shift`: a continuous bounded payoff times the shifted kernel is
+  integrable.
 * `ouSemigroup_comp`: the semigroup law `P_{t+s} f = P_s (P_t f)` (proposition 3.5), for
   bounded continuous `f` and `s, t > 0`.
 * `eval_ouGen_X_pow`: `L(xⁿ) = -nκ·xⁿ + (σ²/2)·n(n-1)·xⁿ⁻²` for every `n` (calculation 14.4).
@@ -98,8 +99,9 @@ noncomputable def ouVar (σ κ t : ℝ) : ℝ := σ ^ 2 * ouHeatTime κ t
 /-- **The OU semigroup**: for `t ≠ 0`, `P_t f(x) = feynmanU f (ouVar σ κ t) (e^{-κt}·x)` — the
 heat flow at the OU-intrinsic time started at the moving coordinate `e^{-κt}·x`; at `t = 0`
 it is `f x`, the identity (`ouSemigroup_zero`). This is `𝔼[f(X_t)]` for the OU process started
-at `x` (`ouSemigroup_eq_expectation_of_hasLaw`). For `t < 0` or `κ = 0` the kernel
-representation is junk: the statements gate on `0 < κ`, `0 < t`. -/
+at `x` (`ouSemigroup_eq_expectation_of_hasLaw`). For `t < 0`, `κ = 0` or `σ = 0` the kernel
+representation is junk (at `σ = 0` the variance is `0`, and the kernel form there is not the
+deterministic flow): the statements gate on `σ ≠ 0`, `0 < κ`, `0 < t`. -/
 noncomputable def ouSemigroup (f : ℝ → ℝ) (σ κ t x : ℝ) : ℝ :=
   if t = 0 then f x else feynmanU f (ouVar σ κ t) (Real.exp (-(κ * t)) * x)
 
@@ -132,22 +134,20 @@ private lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : 
 
 /-! ### The expectation form: `P_t f(x) = 𝔼[f(X_t)]` -/
 
-/-- **The expectation form against the terminal law.** Let `X` be measurable on a measure
-space `(Ω, μ)` and carry the OU terminal law `N(e^{-κt}·x, ouVar σ κ t)` under `μ`. Then it
-integrates like the semigroup: `∫ f(X) ∂μ = P_t f(x)` for `f` continuous. This is the bridge
+/-- **The expectation form against the terminal law.** Let `X` carry the OU terminal law
+`N(e^{-κt}·x, ouVar σ κ t)` under `μ`, on a measure space `(Ω, μ)`. Then it integrates like
+the semigroup: `∫ f(X) ∂μ = P_t f(x)` for `f` continuous. This is the bridge
 from the kernel representation to the process: the Wiener-representation terminal value
 `e^{-κt}·x + σ∫₀ᵗ e^{-κ(t-s)} dB_s` has exactly this Gaussian law, so its expectation is
 `P_t f(x)`. -/
 theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    {X : Ω → ℝ} {f : ℝ → ℝ} (hXm : Measurable X)
+    {X : Ω → ℝ} {f : ℝ → ℝ}
     (hfc : Continuous f) {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)
     (hX : HasLaw X (gaussianReal (Real.exp (-(κ * t)) * x) (ouVar σ κ t).toNNReal) μ) :
     ∫ ω, f (X ω) ∂μ = ouSemigroup f σ κ t x := by
   have hpos : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
   have hY := gaussianReal_sub_const hX (Real.exp (-(κ * t)) * x)
   rw [sub_self] at hY
-  have hYm : AEMeasurable (fun ω : Ω ↦ X ω - Real.exp (-(κ * t)) * x) μ :=
-    (hXm.sub (measurable_const (a := Real.exp (-(κ * t)) * x))).aemeasurable
   have key : ∫ ω : Ω, f (X ω) ∂μ
       = ∫ ω : Ω, f (Real.exp (-(κ * t)) * x
           + (X ω - Real.exp (-(κ * t)) * x)) ∂μ := by
@@ -156,7 +156,7 @@ theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {
   rw [ouSemigroup, ite_eq_right ht.ne', key]
   exact (feynmanU_eq_integral_of_map
     (B := fun (_ : ℝ) (ω : Ω) ↦ X ω - Real.exp (-(κ * t)) * x)
-    (t := ouVar σ κ t) hYm hY.map_eq hfc hpos (Real.exp (-(κ * t)) * x)).symm
+    (t := ouVar σ κ t) hY.aemeasurable hY.map_eq hfc hpos (Real.exp (-(κ * t)) * x)).symm
 
 /-- **The canonical instance** of the expectation form: the integration is against the
 Gaussian measure itself, and `∫ w, f(e^{-κt}·x + w) ∂N(0, ouVar σ κ t) = P_t f(x)` — the
@@ -173,17 +173,19 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
 
 /-! ### The contraction -/
 
-/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). Public because
-both files of the semigroup need it: the contraction below, the slice integrability of the
-composition proof, and the derivative integrals of `OUSemigroupGenerator.lean`. -/
+/-- A continuous bounded payoff times the shifted heat kernel is integrable (`v > 0`).
+Public because both files of the semigroup need it: the contraction below, the slice
+integrability of the composition proof, and the derivative integrals of
+`OUSemigroupGenerator.lean`. -/
 theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
     (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
     Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
   ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
     (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
 
-/-- **The contraction.** The semigroup is a contraction on the sup norm: if `|f| ≤ C`
-everywhere then `|P_t f(x)| ≤ C` — averaging against the (positive, mass-one) Gaussian
+/-- **The contraction.** The semigroup is a contraction on the sup norm: if `f` is
+continuous with `|f| ≤ C` everywhere, then `|P_t f(x)| ≤ C` at every `t > 0` — averaging
+against the (positive, mass-one) Gaussian
 kernel cannot overshoot the bound. -/
 theorem abs_ouSemigroup_le {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ y, |f y| ≤ C)
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
@@ -359,7 +361,7 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
     integral_gaussianPDFReal_eq_one ystar hne, mul_one]
 
 /-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. The
-increment over `s` has variance `ouVar σ κ s` and is scaled by `e^{-κt}` when the time `t` is
+increment over `t` has variance `ouVar σ κ t` and is scaled by `e^{-κs}` when the time `s` is
 put in front of it: `ouVar_add` books the variances and the scaled convolution does the
 integration. -/
 private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
@@ -461,7 +463,6 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
       refine le_trans abs_integral_le_integral_abs ?_
       simpa using hbound z
   rw [integral_integral_swap hint, ouSemigroup_eq_integral (ht := add_pos ht hs)]
-  -- the inner z-integral is the scaled convolution
   refine integral_congr_ae (Filter.Eventually.of_forall fun w ↦ ?_)
   simp only []
   rw [← hvar, ← hmean, integral_const_mul, ← heatKernel_convolution_smul hvs hvt hβs]

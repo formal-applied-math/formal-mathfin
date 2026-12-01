@@ -478,7 +478,6 @@ theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ
   obtain ⟨A1, hA1def⟩ : ∃ A1, A1 = 4 * VDB / v₀ ^ 2 + 2 * WDB / v₀ := ⟨_, rfl⟩
   obtain ⟨E, hEdef⟩ : ∃ E, E = VDB * (4 * d ^ 2 + 3 * v₀) / v₀ ^ 2
       + 2 * WDB * (1 + d) / v₀ := ⟨_, rfl⟩
-  -- on the time-ball, the moving centre stays within `d` of its base point `w₀`
   have hcenter : ∀ s ∈ Metric.ball t (t / 2), |Real.exp (-(κ * s)) * x - w₀| < d := by
     intro s hs
     rw [hw₀def, hddef]
