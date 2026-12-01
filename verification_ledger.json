@@ -5080,10 +5080,10 @@
     },
     "mf-strike-strip-tail-bounds": {
       "benchmark_file": "jumps_and_variance_swaps.json",
-      "date": "2026-11-29",
-      "elapsed_s": 4.6,
-      "input_hash": "694c0de5c1b97cb855e2f6c49179da07e03aa006632f0f0d0313fd5ed55df488",
-      "verified_at_commit": "4766f4c"
+      "date": "2026-12-01",
+      "elapsed_s": 3.7,
+      "input_hash": "5df41fad033dc80825a2ca061eb3e3ae9cd891d2cfd5c81f7322fbf1ca3ff754",
+      "verified_at_commit": "08ff346"
     },
     "mf-stulz-call-max-zero-strike": {
       "benchmark_file": "exotic_options.json",
