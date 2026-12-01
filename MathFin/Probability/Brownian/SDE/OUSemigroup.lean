@@ -100,18 +100,24 @@ noncomputable def ouHeatTime (κ t : ℝ) : ℝ := (1 - Real.exp (-(2 * κ * t))
 the point mass at the start. -/
 noncomputable def ouVar (σ κ t : ℝ) : ℝ := σ ^ 2 * ouHeatTime κ t
 
-/-- **The OU semigroup**: `P_t f(x) = feynmanU f (ouVar σ κ t) (e^{-κt}·x)` — the heat flow
-at the OU-intrinsic time started at the moving coordinate `e^{-κt}·x`. This is
-`𝔼[f(X_t)]` for the OU process started at `x` (`ouSemigroup_eq_expectation_of_hasLaw`).
-At `t ≤ 0` or `κ = 0` the kernel representation is junk; the statements gate on `0 < κ`,
-`0 < t`. -/
+/-- **The OU semigroup**: for `t ≠ 0`, `P_t f(x) = feynmanU f (ouVar σ κ t) (e^{-κt}·x)` — the
+heat flow at the OU-intrinsic time started at the moving coordinate `e^{-κt}·x`; at `t = 0`
+it is `f x`, the identity (`ouSemigroup_zero`). This is `𝔼[f(X_t)]` for the OU process started
+at `x` (`ouSemigroup_eq_expectation_of_hasLaw`). For `t < 0` or `κ = 0` the kernel
+representation is junk: the statements gate on `0 < κ`, `0 < t`. -/
 noncomputable def ouSemigroup (f : ℝ → ℝ) (σ κ t x : ℝ) : ℝ :=
-  feynmanU f (ouVar σ κ t) (Real.exp (-(κ * t)) * x)
+  if t = 0 then f x else feynmanU f (ouVar σ κ t) (Real.exp (-(κ * t)) * x)
 
-/-- The kernel form of the semigroup: `P_t f(x) = ∫ y, f y · K(ouVar σ κ t, y - e^{-κt}x)`. -/
-theorem ouSemigroup_eq_integral (f : ℝ → ℝ) (σ κ t x : ℝ) :
+/-- The identity of the semigroup: `P_0 f = f`. -/
+theorem ouSemigroup_zero (f : ℝ → ℝ) (σ κ x : ℝ) : ouSemigroup f σ κ 0 x = f x := by
+  simp [ouSemigroup]
+
+/-- The kernel form of the semigroup for `t > 0`:
+`P_t f(x) = ∫ y, f y · K(ouVar σ κ t, y - e^{-κt}x)`. -/
+theorem ouSemigroup_eq_integral (f : ℝ → ℝ) (σ κ t x : ℝ) (ht : 0 < t) :
     ouSemigroup f σ κ t x
-      = ∫ y, f y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume := rfl
+      = ∫ y, f y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume := by
+  simp [ouSemigroup, ht.ne', feynmanU]
 
 /-- The OU variance is positive for `σ ≠ 0`, `0 < κ`, `0 < t`. -/
 theorem ouVar_pos {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) : 0 < ouVar σ κ t := by
@@ -158,7 +164,7 @@ theorem ouSemigroup_eq_expectation_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {
           + (X ω - Real.exp (-(κ * t)) * x)) ∂μ := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
     simp
-  rw [key]
+  rw [ouSemigroup, ite_eq_right ht.ne', key]
   exact (feynmanU_eq_integral_of_map
     (B := fun (_ : ℝ) (ω : Ω) ↦ X ω - Real.exp (-(κ * t)) * x)
     (t := ouVar σ κ t) hYm hY.map_eq hfc hpos (Real.exp (-(κ * t)) * x)).symm
@@ -171,6 +177,7 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
     {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ∫ w, f (Real.exp (-(κ * t)) * x + w) ∂(gaussianReal 0 (ouVar σ κ t).toNNReal)
       = ouSemigroup f σ κ t x := by
+  rw [ouSemigroup, ite_eq_right ht.ne']
   exact (feynmanU_eq_integral_of_map (B := fun (s : ℝ) (w : ℝ) ↦ w) (t := ouVar σ κ t)
     measurable_id.aemeasurable Measure.map_id hfc (ouVar_pos hσ hκ ht)
     (Real.exp (-(κ * t)) * x)).symm
@@ -198,7 +205,7 @@ theorem abs_ouSemigroup_le {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf 
     fun y ↦ heatKernel_nonneg hpos _
   calc |ouSemigroup f σ κ t x|
       = |∫ y, f y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume| :=
-        by rw [ouSemigroup_eq_integral]
+        by rw [ouSemigroup_eq_integral (ht := ht)]
     _ ≤ ∫ y, |f y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x)| ∂volume :=
         abs_integral_le_integral_abs
     _ ≤ ∫ y, C * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume :=
@@ -269,7 +276,7 @@ private lemma integral_sq_mul_heatKernel_shift_eq {v m : ℝ} (hv : 0 < v) :
 moment ladder (14.2): the mean decays at `κ`. -/
 theorem ouSemigroup_id_eq {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ouSemigroup (fun y ↦ y) σ κ t x = Real.exp (-(κ * t)) * x := by
-  rw [ouSemigroup_eq_integral]
+  rw [ouSemigroup_eq_integral (ht := ht)]
   exact integral_id_mul_heatKernel_shift_eq (ouVar_pos hσ hκ ht)
 
 /-- The semigroup on the square: `P_t (fun y ↦ y²) (x) = (e^{-κt}·x)² + ouVar σ κ t` — the
@@ -277,7 +284,7 @@ second rung: the second moment `x₀² e^{-2κt} + (σ²/2κ)(1 - e^{-2κt})` of
 theorem ouSemigroup_sq_eq {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
     ouSemigroup (fun y ↦ y ^ 2) σ κ t x
       = (Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t := by
-  rw [ouSemigroup_eq_integral]
+  rw [ouSemigroup_eq_integral (ht := ht)]
   exact integral_sq_mul_heatKernel_shift_eq (ouVar_pos hσ hκ ht)
 
 /-- The derivative of the moving coordinate `s ↦ e^{-κs}·x`. -/
@@ -301,6 +308,28 @@ theorem hasDerivAt_ouSemigroup_id {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ
     (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
       (fun s hs ↦ ouSemigroup_id_eq hσ hκ (Set.mem_Ioi.mp hs)))
 
+/-- The OU variance moves at `σ²e^{-2κt}`: `d/dt ouVar σ κ t = σ²·e^{-2κt}`. -/
+private lemma hasDerivAt_ouVar {σ κ : ℝ} (hκ : κ ≠ 0) {t : ℝ} :
+    HasDerivAt (fun s : ℝ ↦ ouVar σ κ s) (σ ^ 2 * Real.exp (-(2 * κ * t))) t := by
+  unfold ouVar ouHeatTime
+  have h3 : HasDerivAt (fun s : ℝ ↦ Real.exp (-(2 * κ * s)))
+      (-(2 * κ) * Real.exp (-(2 * κ * t))) t := by
+    have h4 : HasDerivAt (fun s : ℝ ↦ -(2 * κ * s)) (-(2 * κ)) t := by
+      simpa using (hasDerivAt_id t).const_mul (-(2 * κ))
+    convert (Real.hasDerivAt_exp (-(2 * κ * t))).comp t h4 using 1
+    · simp only [Function.comp_def]
+    · ring
+  have h5 : HasDerivAt (fun s : ℝ ↦ (1 - Real.exp (-(2 * κ * s))) / (2 * κ))
+      (Real.exp (-(2 * κ * t))) t := by
+    have h6 := ((hasDerivAt_const (c := (1 : ℝ)) (x := t)).sub h3).div_const (2 * κ)
+    have hval : ((0 : ℝ) - -(2 * κ) * Real.exp (-(2 * κ * t))) / (2 * κ)
+        = Real.exp (-(2 * κ * t)) := by
+      field_simp
+      ring
+    rw [hval] at h6
+    exact h6
+  exact h5.const_mul (σ ^ 2)
+
 /-- **The second ladder rung as a differential equation** (14.2's `m₂` line):
 `d/dt P_t(y²) = -2κ · P_t(y²) + σ²` — the second moment decays at `2κ` (rung `n` of the ladder
 relaxes at `κn`) under the constant forcing `σ²` that becomes the stationary variance
@@ -313,25 +342,7 @@ theorem hasDerivAt_ouSemigroup_sq {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ
       (-(2 * κ) * (Real.exp (-(κ * t)) * x) ^ 2) t := by
     convert hu.pow 2 using 1
     ring
-  have hv : HasDerivAt (fun s : ℝ ↦ ouVar σ κ s) (σ ^ 2 * Real.exp (-(2 * κ * t))) t := by
-    unfold ouVar ouHeatTime
-    have h3 : HasDerivAt (fun s : ℝ ↦ Real.exp (-(2 * κ * s)))
-        (-(2 * κ) * Real.exp (-(2 * κ * t))) t := by
-      have h4 : HasDerivAt (fun s : ℝ ↦ -(2 * κ * s)) (-(2 * κ)) t := by
-        simpa using (hasDerivAt_id t).const_mul (-(2 * κ))
-      convert (Real.hasDerivAt_exp (-(2 * κ * t))).comp t h4 using 1
-      · simp only [Function.comp_def]
-      · ring
-    have h5 : HasDerivAt (fun s : ℝ ↦ (1 - Real.exp (-(2 * κ * s))) / (2 * κ))
-        (Real.exp (-(2 * κ * t))) t := by
-      have h6 := ((hasDerivAt_const (c := (1 : ℝ)) (x := t)).sub h3).div_const (2 * κ)
-      have hval : ((0 : ℝ) - -(2 * κ) * Real.exp (-(2 * κ * t))) / (2 * κ)
-          = Real.exp (-(2 * κ * t)) := by
-        field_simp
-        ring
-      rw [hval] at h6
-      exact h6
-    exact h5.const_mul (σ ^ 2)
+  have hv := hasDerivAt_ouVar (σ := σ) (κ := κ) hκ.ne' (t := t)
   have hval : (-(2 * κ) * (Real.exp (-(κ * t)) * x) ^ 2 + σ ^ 2 * Real.exp (-(2 * κ * t)))
       = -(2 * κ) * ((Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t) + σ ^ 2 := by
     unfold ouVar ouHeatTime
@@ -453,7 +464,7 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : 
   have hinner : ∀ z : ℝ, ouSemigroup f σ κ s z * heatKernel vt (z - Real.exp (-(κ * t)) * x)
       = ∫ w, f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume := by
     intro z
-    rw [ouSemigroup_eq_integral]
+    rw [ouSemigroup_eq_integral (ht := hs)]
     have hswap : ∫ w : ℝ, f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x)) ∂volume
         = (∫ w : ℝ, f w * heatKernel vs (w - βs * z) ∂volume)
           * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
@@ -468,7 +479,7 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : 
       simp only [smul_eq_mul]
       ring
     rw [hswap]
-  rw [ouSemigroup_eq_integral, integral_congr_ae (Filter.Eventually.of_forall hinner)]
+  rw [ouSemigroup_eq_integral (ht := ht), integral_congr_ae (Filter.Eventually.of_forall hinner)]
   -- Fubini: the joint integrability
   have hc1 : Continuous fun p : ℝ × ℝ ↦ p.2 - βs * p.1 := by fun_prop
   have hc2 : Continuous fun p : ℝ × ℝ ↦ p.1 - Real.exp (-(κ * t)) * x := by fun_prop
@@ -529,10 +540,268 @@ theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : 
       intro z
       refine le_trans abs_integral_le_integral_abs ?_
       simpa using hbound z
-  rw [integral_integral_swap hint, ouSemigroup_eq_integral]
+  rw [integral_integral_swap hint, ouSemigroup_eq_integral (ht := add_pos ht hs)]
   -- the inner z-integral is the scaled convolution
   refine integral_congr_ae (Filter.Eventually.of_forall fun w ↦ ?_)
   simp only []
   rw [← hvar, ← hmean, integral_const_mul, ← heatKernel_convolution_smul hvs hvt hβs]
+
+/-! ### Space derivatives of the semigroup -/
+
+/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). -/
+private lemma integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
+    (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
+  ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
+    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
+
+/-- The second moment of the shifted heat kernel is integrable (`v > 0`). -/
+private lemma integrable_sq_shift {v x : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ (z - x) ^ 2 * heatKernel v (z - x)) volume :=
+  (integrable_sq_mul_heatKernel hv).comp_sub_right x
+
+/-- The shifted heat kernel is continuous. -/
+private lemma continuous_heatKernel_shift {v x : ℝ} :
+    Continuous (fun z ↦ heatKernel v (z - x)) :=
+  (continuous_heatKernel v).comp (continuous_id.sub continuous_const)
+
+/-- Measurability of the first-derivative integrand. -/
+private lemma measurable_dK {f : ℝ → ℝ} (hfc : Continuous f) {v x : ℝ} :
+    AEStronglyMeasurable (fun z ↦ f z * ((z - x) / v * heatKernel v (z - x))) volume :=
+  (hfc.mul (((continuous_id.sub continuous_const).div_const v).mul
+    continuous_heatKernel_shift)).aestronglyMeasurable
+
+/-- `|y| ≤ y² + 1`. -/
+private lemma abs_le_sq_add_one (y : ℝ) : |y| ≤ y ^ 2 + 1 := by
+  nlinarith [sq_nonneg (|y| - 1), sq_abs y, abs_nonneg y]
+
+/-- First space derivative of the shifted kernel. -/
+private lemma hasDerivAt_heatKernel_sub {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+    HasDerivAt (fun x' ↦ heatKernel t (z - x')) ((z - x) / t * heatKernel t (z - x)) x := by
+  have h := hasDerivAt_heatKernel_comp (v := fun _ : ℝ ↦ t) (w := fun x' : ℝ ↦ x')
+    (hasDerivAt_const x t)
+    (hasDerivAt_id x) ht z
+  exact h.congr_deriv (by ring)
+
+/-- Second space derivative of the shifted kernel. -/
+private lemma hasDerivAt_heatKernel_sub_sub {t : ℝ} (ht : 0 < t) (z x : ℝ) :
+    HasDerivAt (fun x' ↦ (z - x') / t * heatKernel t (z - x'))
+      (heatKernel t (z - x) * ((z - x) ^ 2 - t) / t ^ 2) x := by
+  have h1 : HasDerivAt (fun x' : ℝ ↦ (z - x') / t) (-(1 / t)) x :=
+    (((hasDerivAt_const x z).sub (hasDerivAt_id x)).div_const t).congr_deriv (by ring)
+  exact (h1.mul (hasDerivAt_heatKernel_sub ht z x)).congr_deriv (by field_simp [ht.ne']; ring)
+
+/-- The first-derivative integrand `h z·((z − x)/v)·K(v, z − x)` is integrable for a bounded
+payoff (`v > 0`). -/
+private lemma integrable_dK_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {v x : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ f z * ((z - x) / v * heatKernel v (z - x))) volume := by
+  have hC : (0 : ℝ) ≤ C := (abs_nonneg (f 0)).trans (hf 0)
+  refine ((((integrable_sq_shift (x := x) hv).add
+      (((integrable_heatKernel hv).comp_sub_right x).const_mul 1)).const_mul C).const_mul
+        (1 / v)).mono' (measurable_dK hfc) (Filter.Eventually.of_forall fun z ↦ ?_)
+  have hKnn : 0 ≤ heatKernel v (z - x) := heatKernel_nonneg hv _
+  rw [show ‖f z * ((z - x) / v * heatKernel v (z - x))‖
+      = 1 / v * (|f z| * (|z - x| * heatKernel v (z - x))) from by
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_of_nonneg hKnn, abs_of_nonneg hv.le]
+    ring]
+  calc 1 / v * (|f z| * (|z - x| * heatKernel v (z - x)))
+      ≤ 1 / v * (C * (|z - x| * heatKernel v (z - x))) := by
+        refine mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right (hf z) (mul_nonneg (abs_nonneg _) hKnn)) (by positivity)
+    _ ≤ 1 / v * (C * (((z - x) ^ 2 + 1) * heatKernel v (z - x))) := by
+        refine mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (abs_le_sq_add_one (z - x)) hKnn) hC)
+          (by positivity)
+    _ = (1 / v) * (C * ((z - x) ^ 2 * heatKernel v (z - x)
+        + 1 * heatKernel v (z - x))) := by ring
+
+/-- **Space derivative of the heat flow for a bounded payoff.** For `h` continuous with
+`|h| ≤ C` and `t > 0`, `x' ↦ feynmanU h t x'` is differentiable with derivative
+`∫ z, h z·((z − x)/t)·K(t, z − x)`: the bounded-payoff counterpart of `hasDerivAt_feynmanU_x`,
+which assumes the one-sided bound `|h z| ≤ eᶻ`. The derivative falls on the kernel. -/
+private theorem hasDerivAt_feynmanU_x_bdd {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    {C : ℝ} (hh : ∀ z, |h z| ≤ C) (x : ℝ) :
+    HasDerivAt (fun x' ↦ feynmanU h t x')
+      (∫ z, h z * ((z - x) / t * heatKernel t (z - x)) ∂volume) x := by
+  change HasDerivAt (fun x' ↦ ∫ z, h z * heatKernel t (z - x') ∂volume)
+      (∫ z, h z * ((z - x) / t * heatKernel t (z - x)) ∂volume) x
+  have h2t : (0 : ℝ) < 2 * t := by positivity
+  have hC : (0 : ℝ) ≤ C := (abs_nonneg (h 0)).trans (hh 0)
+  refine hasDerivAt_integral_mul_kernelFamily (φ := fun x' z ↦ heatKernel t (z - x'))
+    (φ' := fun x' z ↦ (z - x') / t * heatKernel t (z - x'))
+    (p₀ := x) (r := 1) hhc (by norm_num)
+    (fun _ ↦ continuous_heatKernel_shift)
+    (((continuous_id.sub continuous_const).div_const t).mul continuous_heatKernel_shift)
+    (integrable_bdd_mul_shift hhc hh ht)
+    ((((integrable_sq_shift (x := x) h2t).add
+        (((integrable_heatKernel h2t).comp_sub_right x).const_mul 2)).const_mul C).const_mul
+      (Real.sqrt 2 * Real.exp (1 / (2 * t)) / t))
+    ?_ (fun z x' _ ↦ hasDerivAt_heatKernel_sub ht z x')
+  · refine Filter.Eventually.of_forall fun z x' hx' ↦ ?_
+    rw [Metric.mem_ball, Real.dist_eq] at hx'
+    have hKsnn : 0 ≤ heatKernel t (z - x') := heatKernel_nonneg ht _
+    have hKshift : heatKernel t (z - x')
+        ≤ Real.sqrt 2 * Real.exp (1 / (2 * t)) * heatKernel (2 * t) (z - x) := by
+      simpa [one_pow] using heatKernel_shift_le ht hx' z
+    have htri : |z - x'| ≤ |z - x| + |x - x'| := by
+      have hsplit : z - x' = (z - x) + (x - x') := by ring
+      rw [hsplit]; exact abs_add_le _ _
+    have hxx : |x - x'| ≤ 1 := by rw [abs_sub_comm]; linarith [hx']
+    have habs2 : |z - x'| ≤ (z - x) ^ 2 + 2 := by
+      have hsq : |z - x| ≤ (z - x) ^ 2 + 1 := abs_le_sq_add_one (z - x)
+      linarith
+    have hsq : (0 : ℝ) ≤ (z - x) ^ 2 + 2 := by positivity
+    rw [show ‖h z * ((z - x') / t * heatKernel t (z - x'))‖
+        = 1 / t * (|h z| * (|z - x'| * heatKernel t (z - x'))) from by
+      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_div, abs_of_nonneg hKsnn, abs_of_nonneg ht.le]
+      ring]
+    calc 1 / t * (|h z| * (|z - x'| * heatKernel t (z - x')))
+        ≤ 1 / t * (C * (|z - x'| * heatKernel t (z - x'))) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (hh z) (mul_nonneg (abs_nonneg _) hKsnn)) (by positivity)
+      _ ≤ 1 / t * (C * (((z - x) ^ 2 + 2) * heatKernel t (z - x'))) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right habs2 hKsnn) hC)
+            (by positivity)
+      _ ≤ 1 / t * (C * (((z - x) ^ 2 + 2)
+          * (Real.sqrt 2 * Real.exp (1 / (2 * t)) * heatKernel (2 * t) (z - x)))) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hKshift hsq) hC)
+            (by positivity)
+      _ = (Real.sqrt 2 * Real.exp (1 / (2 * t)) / t)
+          * (C * ((z - x) ^ 2 * heatKernel (2 * t) (z - x)
+              + 2 * heatKernel (2 * t) (z - x))) := by ring
+
+/-- The time-derivative integrand `h z·K(v, z − w)·((z − w)² − v)/(2v²)` is integrable for a
+bounded payoff (`v > 0`). -/
+private lemma integrable_tK_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {v w : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ f z * (heatKernel v (z - w) * ((z - w) ^ 2 - v) / (2 * v ^ 2))) volume := by
+  have hC : (0 : ℝ) ≤ C := (abs_nonneg (f 0)).trans (hf 0)
+  have hk : Continuous (fun z ↦ heatKernel v (z - w)) := continuous_heatKernel_shift
+  have hq : Continuous (fun z ↦ (z - w) ^ 2 - v) :=
+    ((continuous_id.sub continuous_const).pow 2).sub continuous_const
+  have hmeas : AEStronglyMeasurable
+      (fun z ↦ f z * (heatKernel v (z - w) * ((z - w) ^ 2 - v) / (2 * v ^ 2))) volume :=
+    (hfc.mul ((hk.mul hq).div_const (2 * v ^ 2))).aestronglyMeasurable
+  refine ((((integrable_sq_shift (x := w) hv).add
+      (((integrable_heatKernel hv).comp_sub_right w).const_mul v)).const_mul C).const_mul
+        (1 / (2 * v ^ 2))).mono' hmeas (Filter.Eventually.of_forall fun z ↦ ?_)
+  have hKnn : 0 ≤ heatKernel v (z - w) := heatKernel_nonneg hv _
+  have hab : |(z - w) ^ 2 - v| ≤ (z - w) ^ 2 + v := by
+    rw [abs_le]; constructor <;> linarith [sq_nonneg (z - w)]
+  rw [show ‖f z * (heatKernel v (z - w) * ((z - w) ^ 2 - v) / (2 * v ^ 2))‖
+      = (1 / (2 * v ^ 2)) * (|f z| * (heatKernel v (z - w) * |(z - w) ^ 2 - v|)) from by
+    rw [Real.norm_eq_abs, abs_mul, abs_div, abs_mul, abs_of_nonneg hKnn,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2 * v ^ 2)]
+    ring]
+  calc (1 / (2 * v ^ 2)) * (|f z| * (heatKernel v (z - w) * |(z - w) ^ 2 - v|))
+      ≤ (1 / (2 * v ^ 2)) * (C * (heatKernel v (z - w) * |(z - w) ^ 2 - v|)) := by
+        refine mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right (hf z) (mul_nonneg hKnn (abs_nonneg _))) (by positivity)
+    _ ≤ (1 / (2 * v ^ 2)) * (C * (heatKernel v (z - w) * ((z - w) ^ 2 + v))) := by
+        refine mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hab hKnn) hC)
+          (by positivity)
+    _ = (1 / (2 * v ^ 2)) * (C * ((z - w) ^ 2 * heatKernel v (z - w)
+        + v * heatKernel v (z - w))) := by ring
+
+/-- **Second space derivative of the heat flow for a bounded payoff.** For `h` continuous
+with `|h| ≤ C` and `t > 0`, the first-derivative integral is differentiable with derivative
+`∫ z, h z·K(t, z − x)·((z − x)² − t)/t²`: the bounded-payoff counterpart of
+`hasDerivAt_feynmanU_xx`. -/
+private theorem hasDerivAt_feynmanU_xx_bdd {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ} (hhc : Continuous h)
+    {C : ℝ} (hh : ∀ z, |h z| ≤ C) (x : ℝ) :
+    HasDerivAt (fun x' ↦ ∫ z, h z * ((z - x') / t * heatKernel t (z - x')) ∂volume)
+      (∫ z, h z * (heatKernel t (z - x) * ((z - x) ^ 2 - t) / t ^ 2) ∂volume) x := by
+  have h2t : (0 : ℝ) < 2 * t := by positivity
+  have hC : (0 : ℝ) ≤ C := (abs_nonneg (h 0)).trans (hh 0)
+  refine hasDerivAt_integral_mul_kernelFamily
+    (φ := fun x' z ↦ (z - x') / t * heatKernel t (z - x'))
+    (φ' := fun x' z ↦ heatKernel t (z - x') * ((z - x') ^ 2 - t) / t ^ 2)
+    (p₀ := x) (r := 1) hhc (by norm_num)
+    (fun _ ↦ ((continuous_id.sub continuous_const).div_const t).mul
+      continuous_heatKernel_shift)
+    ((continuous_heatKernel_shift (x := x)).mul
+        (((continuous_id.sub continuous_const).pow 2).sub continuous_const) |>.div_const
+      (t ^ 2))
+    (integrable_dK_shift hhc hh ht)
+    ((((integrable_sq_shift (x := x) h2t).add
+        (((integrable_heatKernel h2t).comp_sub_right x).const_mul (3 + t))).const_mul C).const_mul
+      (3 * Real.sqrt 2 * Real.exp (1 / (2 * t)) / t ^ 2))
+    ?_ (fun z x' _ ↦ hasDerivAt_heatKernel_sub_sub ht z x')
+  · refine Filter.Eventually.of_forall fun z x' hx' ↦ ?_
+    rw [Metric.mem_ball, Real.dist_eq] at hx'
+    have hKsnn : 0 ≤ heatKernel t (z - x') := heatKernel_nonneg ht _
+    have hKshift : heatKernel t (z - x')
+        ≤ Real.sqrt 2 * Real.exp (1 / (2 * t)) * heatKernel (2 * t) (z - x) := by
+      simpa [one_pow] using heatKernel_shift_le ht hx' z
+    have hb : (x - x') ^ 2 ≤ 1 := by
+      have hxx : |x - x'| ≤ 1 := by rw [abs_sub_comm]; linarith [hx']
+      nlinarith [sq_abs (x - x'), hxx, abs_nonneg (x - x')]
+    have habs2 : |(z - x') ^ 2 - t| ≤ 3 * ((z - x) ^ 2 + (3 + t)) := by
+      rw [abs_le]
+      refine ⟨?_, ?_⟩ <;>
+        nlinarith [sq_nonneg (z - x), sq_nonneg (z - 2 * x + x'),
+          sq_nonneg (2 * (z - x) + (x - x')), hb, ht.le, sq_nonneg (z - x')]
+    have hP : (0 : ℝ) ≤ 3 * ((z - x) ^ 2 + (3 + t)) := by positivity
+    rw [show ‖h z * (heatKernel t (z - x') * ((z - x') ^ 2 - t) / t ^ 2)‖
+        = 1 / t ^ 2 * (|h z| * (heatKernel t (z - x') * |(z - x') ^ 2 - t|)) from by
+      rw [Real.norm_eq_abs, abs_mul, abs_div, abs_mul, abs_of_nonneg hKsnn,
+        abs_of_nonneg (by positivity : (0 : ℝ) ≤ t ^ 2)]
+      ring]
+    calc 1 / t ^ 2 * (|h z| * (heatKernel t (z - x') * |(z - x') ^ 2 - t|))
+        ≤ 1 / t ^ 2 * (C * (heatKernel t (z - x') * |(z - x') ^ 2 - t|)) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_right (hh z) (mul_nonneg hKsnn (abs_nonneg _)))
+            (by positivity)
+      _ ≤ 1 / t ^ 2 * (C * (heatKernel t (z - x') * (3 * ((z - x) ^ 2 + (3 + t))))) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left habs2 hKsnn) hC)
+            (by positivity)
+      _ ≤ 1 / t ^ 2 * (C * ((Real.sqrt 2 * Real.exp (1 / (2 * t)) * heatKernel (2 * t) (z - x))
+            * (3 * ((z - x) ^ 2 + (3 + t))))) := by
+          refine mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hKshift hP) hC)
+            (by positivity)
+      _ = (3 * Real.sqrt 2 * Real.exp (1 / (2 * t)) / t ^ 2)
+          * (C * ((z - x) ^ 2 * heatKernel (2 * t) (z - x)
+              + (3 + t) * heatKernel (2 * t) (z - x))) := by ring
+
+/-- **Space derivative of the OU semigroup.** For `f` continuous with `|f| ≤ C`, `σ ≠ 0`,
+`0 < κ` and `t > 0`, `P_t f` is differentiable in the start point, with
+`∂_x(P_t f)(x) = e^{-κt}·∫ z, f z·((z − m)/v)·K(v, z − m)` for `v = ouVar σ κ t`,
+`m = e^{-κt}·x`: the chain rule through the moving coordinate, on top of the kernel
+derivative. -/
+theorem hasDerivAt_ouSemigroup_x {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    HasDerivAt (fun x' ↦ ouSemigroup f σ κ t x')
+      (Real.exp (-(κ * t)) * ∫ z, f z * ((z - Real.exp (-(κ * t)) * x) / ouVar σ κ t
+        * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x)) ∂volume) x := by
+  have hv : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
+  have hscale : HasDerivAt (fun x' : ℝ ↦ Real.exp (-(κ * t)) * x') (Real.exp (-(κ * t))) x := by
+    simpa using (hasDerivAt_id x).const_mul (Real.exp (-(κ * t)))
+  have h := (hasDerivAt_feynmanU_x_bdd hv hfc hf (Real.exp (-(κ * t)) * x)).comp x hscale
+  simp only [ouSemigroup, ite_eq_right ht.ne']
+  exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x' ↦ rfl) |>.congr_deriv (by ring)
+
+/-- **Second space derivative of the OU semigroup.** For `f` continuous with `|f| ≤ C`,
+`σ ≠ 0`, `0 < κ` and `t > 0`, the first-derivative integral is differentiable in the start
+point, with `∂²_x(P_t f)(x) = e^{-2κt}·∫ z, f z·K(v, z − m)·((z − m)² − v)/v²`. -/
+theorem hasDerivAt_ouSemigroup_xx {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)
+    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
+    HasDerivAt (fun x' ↦ Real.exp (-(κ * t)) * ∫ z, f z * ((z - Real.exp (-(κ * t)) * x')
+        / ouVar σ κ t * heatKernel (ouVar σ κ t) (z - Real.exp (-(κ * t)) * x')) ∂volume)
+      (Real.exp (-(κ * t)) * (Real.exp (-(κ * t)) * ∫ z, f z * (heatKernel (ouVar σ κ t)
+        (z - Real.exp (-(κ * t)) * x) * ((z - Real.exp (-(κ * t)) * x) ^ 2 - ouVar σ κ t)
+        / ouVar σ κ t ^ 2) ∂volume)) x := by
+  have hv : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
+  have hscale : HasDerivAt (fun x' : ℝ ↦ Real.exp (-(κ * t)) * x') (Real.exp (-(κ * t))) x := by
+    simpa using (hasDerivAt_id x).const_mul (Real.exp (-(κ * t)))
+  have h := (hasDerivAt_feynmanU_xx_bdd hv hfc hf (Real.exp (-(κ * t)) * x)).comp x hscale
+  exact ((h.const_mul (Real.exp (-(κ * t)))).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun x' ↦ rfl)).congr_deriv (by ring)
 
 end MathFin.OUSemigroup
