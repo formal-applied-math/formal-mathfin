@@ -18,7 +18,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 The variance strip `K ↦ C K / K²` of a call price function has a bounded tail: beyond a cut-off
 `A` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the monotonicity bound of
-White's eq. (15). In a market with unit numéraire this prices the error of replicating an
+White's eq. (15). In a market with unit numéraire, for a terminal that stays in `[L, U]`
+almost surely with `0 < L`, and a cut-off `A ≤ U`, this bounds the error of replicating an
 expected log payoff with the strip cut at `A`: the Carr–Madan decomposition of the expected log
 payoff in market prices, cut at `A`, errs by at most the market's call price at `A` over `A`
 (`Market.IsPricingMeasure.expectedLogStripTail_le`).

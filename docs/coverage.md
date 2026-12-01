@@ -35,8 +35,9 @@ module `MathFin/Models/ModelFree/StrikeStripTail.lean`. Five theorems around the
 
 * `IsNormalizedCallPrice.stripTail_le`: the strip's mass beyond a cut-off `A` is at most
   `C(A)/A` (White eq. 15), by antitonicity of the call in the strike.
-* `Market.IsPricingMeasure.expectedLogStripTail_le`: the truncated log strip in a market errs by
-  at most the market's call price at `A` over `A`.
+* `Market.IsPricingMeasure.expectedLogStripTail_le`: in a market with unit numéraire, for a
+  terminal in `[L, U]` almost surely with `0 < L ≤ κ ≤ A ≤ U`, the log strip truncated at `A`
+  errs by at most the market's call price at `A` over `A`.
 * `IsNormalizedCallPrice.putRatio_tendsto`: `(C K + K − 1)/K → 1 + d₀`; when `C` prices a
   terminal law, the limit is the mass that law holds at strike zero.
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: `(C K + K − 1)/K² → c/2` from `(D t + 1)/t → c`
