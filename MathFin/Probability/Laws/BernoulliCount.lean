@@ -15,12 +15,10 @@ public import Mathlib.Probability.Independence.Basic
 A backtest watches a model's predictions over `n` days and counts the days on which the loss
 exceeded the reported quantile. Under the model's own hypothesis those exception indicators are
 i.i.d. Bernoulli, so the count has the binomial law: this file states the count of a family of
-i.i.d. Bernoulli indicators and proves that law (`map_bernoulliCount_eq_binomial`), gives the
-real-valued form of the same statement, and computes the tail probability the count test reads —
-the mass `Bin(n, p) {k | K ≤ k}` of at least `K` exceptions
-(`binomial_real_tail`). A `Bool`-valued variable is Bernoulli exactly when its `true`-mass is
-`p` (`map_eq_bernoulliMeasure`); the backtest corollary in `Risk/Backtest.lean` feeds exception
-indicators of that shape into the count law.
+i.i.d. Bernoulli indicators and proves that law (`map_bernoulliCount_eq_binomial`). A
+`Bool`-valued variable whose `true`-mass is `p` has the Bernoulli law
+(`map_eq_bernoulliMeasure`); the backtest corollary in `Risk/Backtest.lean` feeds exception
+indicators of that shape into the count law and states the real-valued form of the count law.
 
 ## Main definitions
 
@@ -30,16 +28,13 @@ indicators of that shape into the count law.
 
 * `map_eq_bernoulliMeasure`: a `Bool`-valued variable with `true`-mass `p` has the Bernoulli law.
 * `map_bernoulliCount_eq_binomial`: the count of i.i.d. Bernoulli indicators has the binomial
-  law `Bin(n, p)`; `hasLaw_bernoulliCount_real` is the real-valued form.
-* `binomial_real_tail`: the tail probability `Bin(ℝ, n, p) {k | K ≤ k}` as the binomial sum over
-  `j ∈ Ico K (n + 1)`.
+  law `Bin(n, p)`.
 
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 24 §24.9 (the count
   of exceptions is `Binomial(n, 1 − α)`; the traffic light)
 * [P. Kupiec, *Techniques for Verifying the Accuracy of Risk Measurement Models*][Kupiec1995]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 22 (counting exceptions)
 
 ## Tags
 

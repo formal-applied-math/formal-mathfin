@@ -83,10 +83,14 @@ theorem portfolioVarN_hedge_min_eq (σ₁ σ₂ ρ : ℝ) (hσ₂ : σ₂ ≠ 0)
 `h* = ρ·σ₁/σ₂` minimises the hedged position's `portfolioVarN` over all hedge ratios `h` --
 the bridge form "the weight `h` minimising `portfolioVarN` of the hedged position is
 Cov/Var", with Cov `= ρ·σ₁·σ₂` and Var `= σ₂²`. -/
-theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0) :
+theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} :
     portfolioVarN Finset.univ ![1, -(ρ * σ₁ / σ₂)] (covTwo σ₁ σ₂ ρ)
       ≤ portfolioVarN Finset.univ ![1, -h] (covTwo σ₁ σ₂ ρ) := by
-  rw [portfolioVarN_hedge_min_eq σ₁ σ₂ ρ hσ₂, portfolioVarN_hedged]
+  by_cases hσ₂ : σ₂ = 0
+  · subst hσ₂
+    rw [portfolioVarN_hedged, portfolioVarN_hedged]
+    simp
+  rw [portfolioVarN_hedge_min_eq σ₁ σ₂ ρ (by exact hσ₂), portfolioVarN_hedged]
   have hexp : (σ₂ * h - ρ * σ₁) ^ 2
       = σ₂ ^ 2 * h ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₁ ^ 2 * ρ ^ 2 := by ring
   have hsq : (0 : ℝ) ≤ (σ₂ * h - ρ * σ₁) ^ 2 := sq_nonneg _
@@ -95,10 +99,12 @@ theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0) 
 
 /-- The minimum-variance hedge weight is the beta of the spot change against the futures
 change. -/
-theorem hedgeWeight_eq_beta (σ₁ σ₂ ρ : ℝ) (hσ₂ : σ₂ ≠ 0) :
+theorem hedgeWeight_eq_beta (σ₁ σ₂ ρ : ℝ) :
     ρ * σ₁ / σ₂ = beta (ρ * σ₁ * σ₂) (σ₂ ^ 2) := by
   unfold beta
-  field_simp
+  by_cases hσ₂ : σ₂ = 0
+  · simp [hσ₂]
+  · field_simp
 
 /-! ### The probability shape (`Var` of the hedged random variable) -/
 
@@ -125,12 +131,6 @@ theorem variance_hedged_min_eq_beta (hY : MemLp Y 2 P) (hX : MemLp X 2 P)
   rw [variance_hedged hY hX (beta cov[Y, X; P] Var[X; P]), variance_hedged hY hX h]
   have hβ : beta cov[Y, X; P] Var[X; P] = cov[Y, X; P] / Var[X; P] := rfl
   rw [hβ]
-  have hd : Var[Y; P] - 2 * (cov[Y, X; P] / Var[X; P]) * cov[Y, X; P]
-        + (cov[Y, X; P] / Var[X; P] * (cov[Y, X; P] / Var[X; P]) * Var[X; P])
-      - (Var[Y; P] - 2 * h * cov[Y, X; P] + h * h * Var[X; P])
-      = -(cov[Y, X; P] - h * Var[X; P]) ^ 2 / Var[X; P] := by
-    field_simp
-    ring
   have hV : (0 : ℝ) < Var[X; P] :=
     lt_of_le_of_ne (variance_nonneg X P) (Ne.symm hvar)
   refine le_trans (le_add_of_nonneg_right

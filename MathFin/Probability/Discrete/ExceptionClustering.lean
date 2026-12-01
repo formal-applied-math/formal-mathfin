@@ -111,8 +111,9 @@ theorem markovPathMeasure_cylinders_eq_iff {init : PMF Bool} {P Q : Bool → PMF
 /-! ### The cluster likelihood ratio -/
 
 /-- The **cluster likelihood ratio** of a path: the chain's cylinder probability at `path`
-divided by the independence benchmark's cylinder probability. A ratio above `1` on a clustered
-path — several `true` in a row — is the model's clustering signature. -/
+divided by the independence benchmark's cylinder probability. The value is junk where the
+benchmark's cylinder mass is `0` — that is, where `init (path 0) = 0` or some `ν (path (k+1))`
+is `0` — and the theorems about it carry the corresponding positivity hypotheses. -/
 noncomputable def clusterLikelihoodRatio (init : PMF Bool) (P : Bool → PMF Bool) (ν : PMF Bool)
     (path : ℕ → Bool) (n : ℕ) : ℝ≥0∞ :=
   markovPathMeasure init P (pathCylinder path n)
