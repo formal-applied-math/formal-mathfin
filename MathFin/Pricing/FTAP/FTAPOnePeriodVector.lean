@@ -354,10 +354,6 @@ lemma continuous_potential (hYint : Integrable Y P) : Continuous (potential P Y)
   (lipschitzWith_integral_inner P Y lipschitzWith_softplus
     (integrable_softplus_inner P Y hYint) hYint).continuous
 
-/-- `s ↦ max s 0` (positive part) is `1`-Lipschitz. -/
-lemma lipschitzWith_posPart : LipschitzWith 1 (fun s : ℝ ↦ max s 0) :=
-  LipschitzWith.id.max_const 0
-
 omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- `max⟪θ,Y⟫ 0` is `P`-integrable (dominated by `‖θ‖‖Y‖`). -/
 lemma integrable_posPart_inner (hYint : Integrable Y P) (θ : F) :
@@ -374,7 +370,7 @@ omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [Bor
 potential (`softplus s ≥ s⁺`) and drives the coercivity argument. -/
 lemma continuous_gainsPos (hYint : Integrable Y P) :
     Continuous (fun θ ↦ ∫ ω, max (inner ℝ θ (Y ω)) 0 ∂P) :=
-  (lipschitzWith_integral_inner P Y lipschitzWith_posPart
+  (lipschitzWith_integral_inner P Y Lp.lipschitzWith_pos_part
     (integrable_posPart_inner P Y hYint) hYint).continuous
 
 /-! ### The gains kernel and coercivity over its complement
