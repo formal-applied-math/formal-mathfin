@@ -72,7 +72,7 @@ private theorem integrable_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable
     (integrable_finsetSum (Finset.range (N + 1)) fun k _ ↦ ((hi k).sub (hM.integrable k)).abs)
     hsup.aestronglyMeasurable ?_
   filter_upwards with ω
-  show ‖(Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
+  change ‖(Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
     (fun k ↦ Z k ω - M k ω)‖ ≤ ∑ j ∈ Finset.range (N + 1), |Z j ω - M j ω|
   rw [Real.norm_eq_abs]
   have hmem : ∀ k ∈ Finset.range (N + 1), |Z k ω - M k ω| ≤
@@ -121,7 +121,7 @@ private theorem martingale_sub_zero (hM : Martingale M 𝓕 P) :
     Martingale (fun k ω ↦ M k ω - M 0 ω) 𝓕 P := by
   refine ⟨fun k ↦ (hM.1 k).sub ((hM.1 0).mono (𝓕.mono (Nat.zero_le k))),
     fun i j hij ↦ ?_⟩
-  show P[M j - M 0 | 𝓕 i] =ᵐ[P] M i - M 0
+  change P[M j - M 0 | 𝓕 i] =ᵐ[P] M i - M 0
   trans
   · exact condExp_sub (hM.integrable j) (hM.integrable 0) (𝓕 i)
   · have h0 : P[M 0 | 𝓕 i] = M 0 :=
@@ -201,7 +201,7 @@ theorem integral_sup_sub_martingalePart_eq (ha : Adapted 𝓕 Z) (hi : ∀ i, In
   refine le_antisymm ?_ hlow
   refine integral_mono_ae (integrable_sup_sub ha hi hMr) (snellEnvelope_integrable hi N 0) ?_
   filter_upwards [hAnti] with ω hanti
-  show (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
+  change (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
       (fun k ↦ Z k ω - (Mp k ω - Mp 0 ω)) ≤ snellEnvelope P 𝓕 Set.univ Z N 0 ω
   refine Finset.sup'_le (nonempty_range_add_one (n := N))
     (fun k ↦ Z k ω - (Mp k ω - Mp 0 ω)) fun k hk ↦ ?_
