@@ -3338,9 +3338,9 @@
     "mf-hazard-curve-bootstrap": {
       "benchmark_file": "credit.json",
       "date": "2026-12-01",
-      "elapsed_s": 3.7,
-      "input_hash": "f22493e637d4de208eaf10807b9699655ccf59390bb2ed155c900137b2bb9f6f",
-      "verified_at_commit": "f469633"
+      "elapsed_s": 2.8,
+      "input_hash": "ea49bf09f3dcd6d5bddef63ae9da18962889ae88514b0fe005c8c477476baac9",
+      "verified_at_commit": "f47e140"
     },
     "mf-hazard-survival-const": {
       "benchmark_file": "credit.json",
