@@ -360,10 +360,10 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
   rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_const_mul,
     integral_gaussianPDFReal_eq_one ystar hne, mul_one]
 
-/-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. Here `t`
-is the first time step (its increment has variance `ouVar σ κ t`) and `s` the second: the
-increment over `s` has variance `ouVar σ κ s` and is scaled by `e^{-κs}`. `ouVar_add` books the
-variances and the scaled convolution does the integration. -/
+/-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. Over the
+second step of length `s` (variance `ouVar σ κ s`), the first increment — variance
+`ouVar σ κ t` — is scaled by `e^{-κs}` in its mean and `e^{-2κs}` in its variance:
+`ouVar_add` books the variances and the scaled convolution does the integration. -/
 private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
     {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
     ouSemigroup (fun z ↦ ouSemigroup f σ κ s z) σ κ t x = ouSemigroup f σ κ (t + s) x := by
