@@ -173,6 +173,15 @@ theorem integral_gaussianReal_shift_eq_ouSemigroup (f : ℝ → ℝ) (hfc : Cont
 
 /-! ### The contraction -/
 
+/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). Public because
+both files of the semigroup need it: the contraction below, the slice integrability of the
+composition proof, and the derivative integrals of `OUSemigroupGenerator.lean`. -/
+theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
+    (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
+  ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
+    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
+
 /-- **The contraction.** The semigroup is a contraction on the sup norm: if `|f| ≤ C`
 everywhere then `|P_t f(x)| ≤ C` — averaging against the (positive, mass-one) Gaussian
 kernel cannot overshoot the bound. -/
@@ -183,10 +192,7 @@ theorem abs_ouSemigroup_le {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf 
   have hC : (0 : ℝ) ≤ C := le_trans (abs_nonneg (f 0)) (hf 0)
   have hI1 : Integrable (fun y ↦ f y * heatKernel (ouVar σ κ t)
       (y - Real.exp (-(κ * t)) * x)) volume :=
-    (((integrable_heatKernel hpos).comp_sub_right (Real.exp (-(κ * t)) * x)).mul_bdd
-      hfc.aestronglyMeasurable (ae_of_all _ fun y ↦ by
-        rw [Real.norm_eq_abs]; exact hf y)).congr
-      (Filter.Eventually.of_forall fun y ↦ mul_comm _ _)
+    integrable_bdd_mul_shift hfc hf hpos
   have hI2 : Integrable (fun y ↦ C * heatKernel (ouVar σ κ t)
       (y - Real.exp (-(κ * t)) * x)) volume :=
     ((integrable_heatKernel hpos).comp_sub_right (Real.exp (-(κ * t)) * x)).const_mul C
@@ -352,15 +358,6 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
     rw [h1, h2, hcoef, ← Real.exp_add, ← Real.exp_add, hquad]
   rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_const_mul,
     integral_gaussianPDFReal_eq_one ystar hne, mul_one]
-
-/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). Public because
-both files of the semigroup need it: the slice integrability of the composition proof here,
-and the derivative integrals of `OUSemigroupGenerator.lean`. -/
-theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
-    (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
-    Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
-  ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
-    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
 
 /-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. The
 increment over `s` has variance `ouVar σ κ s` and is scaled by `e^{-κt}` when the time `t` is

@@ -697,14 +697,6 @@ theorem ouSemigroup_backward_eq {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
 
 /-! ### Continuity at time zero -/
 
-/-- A bounded function times the (centred) heat kernel is integrable (`v > 0`). -/
-private lemma integrable_bdd_mul_heatKernel {g : ℝ → ℝ} (hgc : Continuous g) {C : ℝ}
-    (hg : ∀ y, |g y| ≤ C) {v : ℝ} (hv : 0 < v) :
-    Integrable (fun u ↦ g u * heatKernel v u) volume :=
-  (((integrable_heatKernel hv).mul_bdd hgc.aestronglyMeasurable
-    (ae_of_all _ fun u ↦ by rw [Real.norm_eq_abs]; exact hg u)).congr
-      (Filter.Eventually.of_forall fun u ↦ mul_comm _ _))
-
 /-- The OU variance tends to `0` as `t → 0⁺`, staying positive. -/
 private lemma ouVar_tendsto_zero {σ κ : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) :
     Tendsto (ouVar σ κ) (𝓝[>] 0) (𝓝[>] 0) := by
@@ -763,9 +755,11 @@ theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f 
       hfc.comp (continuous_const.add continuous_id)
     have hIm : Integrable (fun u ↦ f (Real.exp (-(κ * t)) * x + u)
         * heatKernel (ouVar σ κ t) u) volume :=
-      integrable_bdd_mul_heatKernel hcm (fun u ↦ hC _) hv
+      (integrable_bdd_mul_shift (x := 0) hcm (fun u ↦ hC _) hv).congr
+        (Filter.Eventually.of_forall fun u ↦ by simp only [sub_zero])
     have hIa : Integrable (fun u ↦ f (x + u) * heatKernel (ouVar σ κ t) u) volume :=
-      integrable_bdd_mul_heatKernel hcx (fun u ↦ hC _) hv
+      (integrable_bdd_mul_shift (x := 0) hcx (fun u ↦ hC _) hv).congr
+        (Filter.Eventually.of_forall fun u ↦ by simp only [sub_zero])
     have hId : Integrable (fun u ↦ (f (Real.exp (-(κ * t)) * x + u) - f (x + u))
         * heatKernel (ouVar σ κ t) u) volume :=
       (hIm.sub hIa).congr (Filter.Eventually.of_forall fun u ↦ (sub_mul _ _ _).symm)
