@@ -47,7 +47,8 @@ it, and the equality of the two is not proved here.
   `integral_gaussianReal_shift_eq_ouSemigroup`: the identity at time zero, the kernel form, and
   the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the OU terminal law. The mass of
   the shifted kernel is `FeynmanKacHeatEquation.integral_heatKernel_shift_eq_one`.
-* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `|f| ≤ C`.
+* `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `|f| ≤ C`; `integrable_bdd_mul_shift`: a bounded
+  payoff times the shifted kernel is integrable.
 * `ouSemigroup_comp`: the semigroup law `P_{t+s} f = P_s (P_t f)` (proposition 3.5), for
   bounded continuous `f` and `s, t > 0`.
 * `eval_ouGen_X_pow`: `L(xⁿ) = -nκ·xⁿ + (σ²/2)·n(n-1)·xⁿ⁻²` for every `n` (calculation 14.4).
@@ -352,15 +353,14 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
   rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_const_mul,
     integral_gaussianPDFReal_eq_one ystar hne, mul_one]
 
-/-- A bounded payoff times the shifted kernel is integrable (the slice integrability of the
-composition proof). -/
-private lemma integrable_slice {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
-    {v z : ℝ} (hv : 0 < v) :
-    Integrable (fun w ↦ f w * heatKernel v (w - z)) volume :=
-  (((integrable_heatKernel hv).comp_sub_right z).mul_bdd
-    hfc.aestronglyMeasurable
-    (ae_of_all _ fun w ↦ by rw [Real.norm_eq_abs]; exact hf w)).congr
-    (Filter.Eventually.of_forall fun w ↦ mul_comm _ _)
+/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). Public because
+both files of the semigroup need it: the slice integrability of the composition proof here,
+and the derivative integrals of `OUSemigroupGenerator.lean`. -/
+theorem integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
+    (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
+    Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
+  ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
+    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
 
 /-- The semigroup law with the extra time added in front: `P_t (P_s f) = P_{t+s} f`. The
 increment over `s` has variance `ouVar σ κ s` and is scaled by `e^{-κt}` when the time `t` is
@@ -420,14 +420,14 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
         * heatKernel vt (p.1 - Real.exp (-(κ * t)) * x))) (volume.prod volume) := by
     rw [integrable_prod_iff hmeas]
     refine ⟨Filter.Eventually.of_forall fun z ↦ ?_, ?_⟩
-    · refine (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
+    · refine (integrable_bdd_mul_shift (v := vs) (x := βs * z) hfc hf hvs).mul_const
         (heatKernel vt (z - Real.exp (-(κ * t)) * x)) |>.congr
         (Filter.Eventually.of_forall fun w ↦ mul_assoc _ _ _)
     · have hbound : ∀ z : ℝ, ∫ w : ℝ,
           ‖f w * (heatKernel vs (w - βs * z) * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖ ∂volume
           ≤ C * heatKernel vt (z - Real.exp (-(κ * t)) * x) := by
         intro z
-        have hI := (integrable_slice (v := vs) (z := βs * z) hfc hf hvs).mul_const
+        have hI := (integrable_bdd_mul_shift (v := vs) (x := βs * z) hfc hf hvs).mul_const
           (heatKernel vt (z - Real.exp (-(κ * t)) * x))
         have hInorm : Integrable (fun w : ℝ ↦ ‖f w * (heatKernel vs (w - βs * z)
             * heatKernel vt (z - Real.exp (-(κ * t)) * x))‖) volume := by

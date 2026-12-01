@@ -34,7 +34,8 @@ statements below assume `0 < κ`, `0 < t` and, through the variance, `σ ≠ 0`.
   space and time derivatives of `P_t f`, for bounded continuous `f` and `t > 0`.
 * `ouSemigroup_backward_eq`: the backward equation `∂_t(P_t f)(x) = -κx·∂_x(P_t f)(x) +
   (σ²/2)·∂²_x(P_t f)(x)` (proposition 3.6).
-* `ouSemigroup_tendsto_zero`: `P_t f(x) → f(x)` as `t → 0⁺` when `f` has a bounded derivative.
+* `ouSemigroup_tendsto_zero`: `P_t f(x) → f(x)` as `t → 0⁺` when `f` is bounded with a
+  bounded derivative.
 * `ouSemigroup_deriv_eq_generator`, `ouSemigroup_commute`: for `f ∈ C²_b` the time derivative is
   `P_t (Lf)(x)`, so the generator commutes with its semigroup.
 
@@ -136,13 +137,6 @@ theorem hasDerivAt_ouSemigroup_sq {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ
     (fun s hs ↦ ouSemigroup_sq_eq hσ hκ (Set.mem_Ioi.mp hs)))
 
 /-! ### Space derivatives of the semigroup -/
-
-/-- A bounded payoff times the shifted heat kernel is integrable (`v > 0`). -/
-private lemma integrable_bdd_mul_shift {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
-    (hf : ∀ z, |f z| ≤ C) {v x : ℝ} (hv : 0 < v) :
-    Integrable (fun z ↦ f z * heatKernel v (z - x)) volume :=
-  ((integrable_heatKernel hv).comp_sub_right x).bdd_mul hfc.aestronglyMeasurable
-    (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hf z)
 
 /-- The second moment of the shifted heat kernel is integrable (`v > 0`). -/
 private lemma integrable_sq_shift {v x : ℝ} (hv : 0 < v) :
