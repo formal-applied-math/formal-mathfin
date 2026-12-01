@@ -3775,9 +3775,11 @@ corrected annuity carries.
   (`jumpToDefaultBuyer_value_cdsBuyerAccrual`).
 - The payment-convention cost is first order in the mesh: on grids of mesh at most `δ` under a
   continuous positive hazard, `|cdsLossesGrid − Cox.cdsLosses| ≤ |r|e^{|r|T} δ`
-  and `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄)e^{|r|T} δ T` (private bounds from
-  `abs_sum_mul_integral_sub_integral_le`), and the grid accrual is at most `(δ/2)` times the
-  grid losses (`abs_cdsAccrualGrid_le` is public; the leg bounds are private helpers).
+  and `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄)e^{|r|T} δ T` (all three are public
+  theorems — `abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le` —
+  proved from `abs_sum_mul_integral_sub_integral_le` with general-K statements; the constants
+  quoted here are the docstrings' instantiation guidance for `K`, not the proved statements),
+  and the grid accrual is at most `(δ/2)` times the grid losses.
 
 Not proved: the exact `τ`-dated accrual (not expressible as a fixed-observation payoff); the
 spread-level leading constant `rδ/2` of eq. (16.5) (an approximation — the bounds above carry

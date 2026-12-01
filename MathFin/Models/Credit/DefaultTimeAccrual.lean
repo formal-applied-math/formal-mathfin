@@ -387,7 +387,8 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hpos : �
 /-- **The grid annuity is within `K · δ · T` of the continuous annuity** on a grid of `[0, T]` of
 mesh at most `δ`, for a discount-times-survival derivative bounded by `K` on `[0, T]`: the same
 first-order discretisation error, for the premium leg's kernel. With
-`K = (|r| + h̄) e^{|r| T}` (the derivative bound of `e^{−rs} S(s)` for `h ≤ h̄` on `[0, T]`) this
+`K = (|r| + h̄) e^{|r| T}` (the derivative bound of `e^{−rs} S(s)` for `0 ≤ h ≤ h̄` on
+`[0, T]`) this
 is `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄) e^{|r| T} δ T`. -/
 theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
     (r T δ K : ℝ) (hT : 0 ≤ T) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
