@@ -34,9 +34,12 @@ hazard even at a zero rate, and is not covered here.
 
 * `cdsFairSpreadTV_flat_eq_iff`: two flat curves have the same fair spread iff
   `λ₁ · (1 − R₁) = λ₂ · (1 − R₂)` — recovery is not identifiable from the spread.
-* `exists_cdsFlatPair_distinct`: the pairing is not vacuous: for any admissible flat pair
-  with `λ₁ ≠ λ₂` and `λ₁ · (1 − R₁) ≤ λ₂` there is a distinct admissible mate carrying
-  the same spread.
+* `cdsFairSpreadTV_twoRecoveryPairs_eq`: the remark's own example applies — a
+  two-percent hazard at forty-percent recovery reprices at the same fair spread as a
+  three-percent hazard at sixty-percent recovery.
+* `exists_cdsFlatPair_distinct`: the pairing is not vacuous: for any admissible flat
+  pair (`0 < λ₁`, `R₁ < 1`) with `λ₁ ≠ λ₂` and `λ₁ · (1 − R₁) ≤ λ₂` there is a distinct
+  admissible mate carrying the same spread.
 * `cumHazard_piecewise_const`: the cumulative hazard at quoted maturity is the running
   sum over segments (the bootstrap recursion).
 * `hazardSurvival_piecewise_const`: the survival curve factorises over the segments,
@@ -44,7 +47,7 @@ hazard even at a zero rate, and is not covered here.
 * `hazardSurvival_segment_mul`: the segment recursion `S(t (i+1)) = S(t i) · S(λ i, δ i)`
   with `S(λ i, δ i)` the flat-hazard survival over the segment.
 * `defaultProb_segment_eq`: the forward default probability of a segment.
-* `hazardSurvival_twoSegments_apply`: a genuine two-rate curve satisfies the segment
+* `hazardSurvival_twoSegments`: a genuine two-rate curve satisfies the segment
   hypotheses with `λ 0 ≠ λ 1`, and the factorisation prices its survival.
 
 ## References
@@ -179,7 +182,7 @@ the quoted grid `0, 1, 3` with distinct segment rates `λ 0 ≠ λ 1`, and the s
 the last quoted maturity factorises as `e^(−0.02 · 1) · e^(−0.05 · 2)` — the
 hypotheses of the piecewise-constant theorems are satisfiable, with rates a bootstrap
 would have to distinguish. -/
-theorem hazardSurvival_twoSegments_apply :
+theorem hazardSurvival_twoSegments :
     ∃ h : ℝ → ℝ, (∀ s : ℝ, s ∈ Set.uIoo 0 1 → h s = 0.02) ∧
       (∀ s : ℝ, s ∈ Set.uIoo 1 3 → h s = 0.05) ∧
       hazardSurvival h 3 = rexp (-(0.02 * 1)) * rexp (-(0.05 * 2)) := by
@@ -246,8 +249,9 @@ theorem cdsFairSpreadTV_flat_eq_iff {r T lam₁ lam₂ R₁ R₂ : ℝ} (hT : 0 
   rw [Cox.cdsFairSpreadTV_const r lam₁ R₁ T hT, Cox.cdsFairSpreadTV_const r lam₂ R₂ T hT]
   rfl
 
-/-- **Distinct admissible flat pairs carry the same spread.** For a flat pair
-`(λ₁, R₁)` with `0 < λ₁`, `R₁ < 1` and `λ₁ ≠ λ₂` and `λ₁ · (1 − R₁) ≤ λ₂`, the mate
+/-- **Distinct admissible flat pairs carry the same spread.** For an admissible flat
+pair `(λ₁, R₁)` — meaning `0 < λ₁` and `R₁ < 1` — with `λ₁ ≠ λ₂` and
+`λ₁ · (1 − R₁) ≤ λ₂`, the mate
 `R₂ = 1 − λ₁ · (1 − R₁) / λ₂` is again an admissible recovery (`0 ≤ R₂ < 1`,
 `R₂ ≠ R₁`), has `λ₂ · (1 − R₂) = λ₁ · (1 − R₁)`, and reprices at the same spread —
 no observation of the spread separates the pairs (Bagaria ch. 16, the remark after
@@ -279,5 +283,15 @@ theorem exists_cdsFlatPair_distinct {r T lam₁ lam₂ R₁ : ℝ} (hT : 0 < T) 
   · rw [cdsFairSpreadTV_flat_eq_iff hT]
     field_simp
     ring
+
+/-- **The remark's own example applies** (Bagaria ch. 16, the remark after
+Calculation 16.6): a two-percent hazard at forty-percent recovery reprices at the same
+fair spread as a three-percent hazard at sixty-percent recovery. The pairs are distinct
+(`0.02 ≠ 0.03`, `0.4 ≠ 0.6`), both admissible, and the products agree:
+`0.02 · (1 − 0.4) = 0.03 · (1 − 0.6)`. -/
+theorem cdsFairSpreadTV_twoRecoveryPairs_eq {r T : ℝ} (hT : 0 < T) :
+    Cox.cdsFairSpreadTV r (fun _ ↦ 0.02) 0.4 T = Cox.cdsFairSpreadTV r (fun _ ↦ 0.03) 0.6 T := by
+  rw [cdsFairSpreadTV_flat_eq_iff hT]
+  norm_num
 
 end MathFin
