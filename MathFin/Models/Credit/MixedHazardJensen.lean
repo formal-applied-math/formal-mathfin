@@ -81,6 +81,23 @@ namespace MathFin.Cox
 open MeasureTheory ProbabilityTheory Real MathFin
 open scoped NNReal ENNReal
 
+/-- The survival curve of the mean-intensity hazard is the exponential of the negative mean
+integrated intensity, in `ENNReal` form: the `rfl`-unfolding of `hazardSurvival` composed with
+`runningIntegral_mean_eq`. Both mixed-survival theorems below identify their bound this way. -/
+private theorem ofReal_hazardSurvival_mean_eq
+    {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
+    {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1)
+    (hnn : ∀ s ω, 0 ≤ h s ω)
+    (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)
+    (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :
+    ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
+      = ENNReal.ofReal (rexp (-(∫ ω : Ω₁, (∫ s in (0)..T, h s ω) ∂μ₁))) := by
+  have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
+  have hrfl : hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
+      = rexp (-(∫ s in (0)..T, ∫ ω : Ω₁, h s ω ∂μ₁)) := rfl
+  rw [hrfl, ← hmean]
+
 /-- **Jensen's inequality for the mixed survival** — Bagaria ch. 16, eq. 16.7 and Calc. 16.10:
 under a probability mixing law `μ₁` at a horizon `T ≥ 0`, for a random hazard rate `h` with
 nonnegative sections, jointly measurable in `(s, ω)`, whose paths are interval-integrable on
@@ -100,13 +117,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ runningIntegral_nonneg hnn hT ω
-  have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
-  have hident : ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
-      = ENNReal.ofReal (rexp (-(∫ ω : Ω₁, (∫ s in (0)..T, h s ω) ∂μ₁))) := by
-    have hrfl : hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
-        = rexp (-(∫ s in (0)..T, ∫ ω : Ω₁, h s ω ∂μ₁)) := rfl
-    rw [hrfl, ← hmean]
-  rw [hident]
+  rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
   exact exp_jensen_of_nonneg hΛmeas hΛnn hΛint
 
 /-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
@@ -128,17 +139,12 @@ theorem cox_mixingSurvival_gt_or_intensityConst
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ runningIntegral_nonneg hnn hT ω
   have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
-  have hident : ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
-      = ENNReal.ofReal (rexp (-(∫ ω : Ω₁, (∫ s in (0)..T, h s ω) ∂μ₁))) := by
-    have hrfl : hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
-        = rexp (-(∫ s in (0)..T, ∫ ω : Ω₁, h s ω ∂μ₁)) := rfl
-    rw [hrfl, ← hmean]
   rcases exp_jensen_strict_of_nonneg hΛmeas hΛnn hΛint with hconst | hstrict
   · left
     filter_upwards [hconst] with ω hω
     rw [hω, ← hmean]
   · right
-    rw [hident]
+    rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
     exact hstrict
 
 /-- **The survival probability of a Cox default time against the mean-intensity hazard** —
