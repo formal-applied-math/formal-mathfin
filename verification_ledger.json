@@ -4199,9 +4199,9 @@
     "mf-lvr-constant-product": {
       "benchmark_file": "defi.json",
       "date": "2026-12-02",
-      "elapsed_s": 4.2,
-      "input_hash": "df34f856fe5994f2ba6671f9172fd5896ecfbd1afc5a9838162a3dcdac53a737",
-      "verified_at_commit": "cbf340c"
+      "elapsed_s": 4.4,
+      "input_hash": "d2c9a63748881e42a38a787c54432f4929476c29f3df2d9ef80b0fe50d5c3eb7",
+      "verified_at_commit": "85016dd"
     },
     "mf-macaulay-modified-discrete": {
       "benchmark_file": "interest_rates.json",
