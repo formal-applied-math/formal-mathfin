@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 public import MathFin.Probability.Brownian.Ito.ItoProductRule
 public import MathFin.Markets.DeFi.UniswapMechanics
+public import MathFin.Markets.DeFi.LPContract
 
 /-!
 # Loss-versus-rebalancing for a pool with a smooth value function
@@ -49,9 +50,12 @@ states the absolute loss `LVH_t ≥ 0`, the library states the signed relative r
 `impermanentLoss r ≤ 0` (`impermanentLoss_nonpos`) — the finance content is the same, the pool
 never runs ahead of holding. `R_t` rebalances continuously and is self-financing instead.
 `losses_nonneg` proves both benchmarks nonnegative along the same GBM price. No identity
-between the two losses is proved here, and the source proves none: its §8 shows the benchmarks
-behave differently, loss-versus-holding not being cumulative over subintervals while the loss
-proved here is a nonnegative time integral.
+between the two losses is formalized here. The source does relate them: its §5.2 Corollary 1
+proves the Doob–Meyer decomposition `LVH_t = LVR_t + ∫₀ᵗ [x*(P₀) − x*(P_s)] dP_s` and the
+equal risk-neutral expectations `E_Q[LVH_t] = E_Q[LVR_t]`, and its §8 shows the benchmarks
+differ pathwise — loss-versus-holding is not cumulative over subintervals (eq. (28)) while the
+loss proved here is a nonnegative time integral. Neither identity of Corollary 1 is proved in
+this module.
 
 ## Main definitions
 
@@ -74,8 +78,9 @@ proved here is a nonnegative time integral.
   (the library's signed relative convention) — the two benchmarks of the paper's §8, with no
   identity between them.
 * `cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`: the constant-product value
-  function and hedge holding are the library's static reserves objects (`lpPortfolioValue`,
-  `impermanentLossReservesX`), proved equal at the deposit-price normalization.
+  function and hedge holding are the library's static reserves objects (proved through the
+  theorem `lpPortfolioValue_eq`, the reserves `impermanentLossReservesX`), at the
+  deposit-price normalization.
 * `lvr_constantProduct`: the constant-product pool loses `(σ²/4)·L·∫₀ᵗ √P_s ds`.
 * `lvr_constantProduct_eq_sigma_sq_over_eight`: the same loss as
   `(σ²/8)·∫₀ᵗ V(P_s) ds`.
@@ -375,31 +380,20 @@ theorem hasDerivAt_cpPoolHedge (L p : ℝ) (hp : 0 < p) :
 /-- **The constant-product value function is the library's static LP portfolio value**: a
 deposit `(x₀, y₀)` at the pool price `y₀/x₀` has liquidity `L = √(x₀·y₀)`, and marking it at
 the absolute price `P` (the price factor `P·x₀/y₀` from the deposit price) is worth exactly
-`cpPoolValue L P` — the same curve `lpPortfolioValue_eq` gives, so the two encodings are proved
-equal and `losses_nonneg`'s two benchmarks share one parameterization. -/
+`cpPoolValue L P` — the same curve `lpPortfolioValue_eq` gives, proved through the library's
+`eval_constantProductPayoff`, so the two encodings share one proof and `losses_nonneg`'s two
+benchmarks share one parameterization. -/
 theorem cpPoolValue_eq_lpPortfolioValue (x0 y0 P : ℝ) (hx0 : 0 < x0) (hy0 : 0 < y0)
     (hP : 0 < P) :
     cpPoolValue (Real.sqrt (x0 * y0)) P
       = impermanentLossReservesX x0 y0 (P * x0 / y0)
           * ((P * x0 / y0) * y0 / x0)
         + impermanentLossReservesY x0 y0 (P * x0 / y0) := by
-  have hrpos : 0 < P * x0 / y0 := div_pos (mul_pos hP hx0) hy0
-  rw [cpPoolValue, lpPortfolioValue_eq x0 y0 (P * x0 / y0) hx0 hy0 hrpos]
-  calc 2 * Real.sqrt (x0 * y0) * Real.sqrt P
-      = 2 * (Real.sqrt (x0 * y0) * Real.sqrt P) := by rw [← mul_assoc]
-    _ = 2 * Real.sqrt ((x0 * y0) * P) := by
-          rw [← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ x0 * y0)]
-    _ = 2 * Real.sqrt (P * x0 * y0) := by
-          have hcomm : (x0 * y0) * P = P * x0 * y0 := by ring
-          rw [hcomm]
-    _ = 2 * (y0 * Real.sqrt (P * x0 / y0)) := by
-          have hmsd : y0 * Real.sqrt (P * x0 / y0) = Real.sqrt (P * x0 * y0) := by
-            nth_rewrite 1 [show y0 = Real.sqrt (y0 * y0) from (Real.sqrt_mul_self hy0.le).symm]
-            rw [← Real.sqrt_mul (by positivity : (0 : ℝ) ≤ y0 * y0)]
-            congr 1
-            field_simp
-          rw [hmsd]
-    _ = 2 * y0 * Real.sqrt (P * x0 / y0) := by rw [mul_assoc]
+  rw [show (P * x0 / y0) * y0 / x0 = P from by field_simp]
+  have h := eval_constantProductPayoff hx0 hy0 (0 : ℝ≥0) (fun _ _ => P) hP
+  simp only [constantProductPayoff, Contracts.Payoff.eval, eval_sqrtObs] at h
+  show 2 * Real.sqrt (x0 * y0) * Real.sqrt P = _
+  exact h
 
 /-- **The constant-product hedge holding is the pool's X reserve**: at the absolute price `P`,
 the deposit `(x₀, y₀)` at the pool price holds `x*(P) = L/√P` with `L = √(x₀·y₀)`, exactly the
@@ -435,8 +429,8 @@ for the constant-product pool `V(P) = 2L√P` along the GBM price, the dynamic l
 `0 ≤ R_t − V(P_t)`, and the static loss against holding the initial reserves reads, in the
 library's signed relative convention, `impermanentLoss (P_t/P₀) ≤ 0` — the paper's absolute
 `LVH_t ≥ 0` in the convention of `impermanentLoss_nonpos`. Almost surely, at every
-`t ∈ [0, T]` at once. The benchmarks differ, and no identity between the two losses is proved
-here. -/
+`t ∈ [0, T]` at once. The benchmarks differ pathwise (the source's §8); the identities its
+§5.2 Corollary 1 proves between them are not formalized here. -/
 theorem losses_nonneg {σ m L : ℝ} (hL : 0 ≤ L) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
       0 ≤ rebalancingValue (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) T hBmeas

@@ -315,9 +315,12 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   paper's instantaneous rate `ℓ = −(σ²P²/2)·x*′(P)`); nonnegativity of the loss for concave `V`
   (`lvr_nonneg`, Lemma 1 Part 3); `losses_nonneg` proves the dynamic loss nonnegative and the
   static `impermanentLoss` at the realized price factor nonpositive, the library's signed
-  relative convention (the two benchmarks of the paper's §8, no identity between them); the
-  constant-product value function and hedge holding
-  are proved equal to the library's static reserves objects
+  relative convention (the two benchmarks of the paper's §8; no identity between them is
+  formalized here — the source's §5.2 Corollary 1 proves two, a Doob–Meyer decomposition
+  `LVH_t = LVR_t + ∫[x*(P₀) − x*(P_s)]dP_s` and `E_Q[LVH_t] = E_Q[LVR_t]`, neither proved in
+  the module); the constant-product value function and hedge holding
+  are proved equal to the library's static reserves objects, through the library's existing
+  `eval_constantProductPayoff`
   (`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`); and the constant-product
   specialization
   `V(P) = 2L√P` (`cpPoolValue`, with `cpPoolHedge L P = L/√P` and
@@ -325,12 +328,15 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   `R_t − V(P_t) = (σ²/4)·L·∫₀ᵗ √P_s ds` (`lvr_constantProduct`) and
   `= (σ²/8)·∫₀ᵗ V(P_s) ds` (`lvr_constantProduct_eq_sigma_sq_over_eight`) — the signed
   identities of the paper's eq. (19) (no sign hypothesis; for a pool, `0 ≤ L`, they read as a
-  loss of `σ²/8` of pool value per unit time). Disclosed out of scope:
-  fees (the paper's Theorem 1 P&L decomposition is not transcribed), concentrated liquidity,
-  stochastic volatility in the constant-product specialization (the general theorem carries
-  adapted continuous `σ_t`), and any identity with the static `impermanentLoss` — the module
-  states plainly that its benchmark is the rebalancing strategy while `impermanentLoss`
-  compares against holding the initial reserves, and that no link is proved. The sign of
+  loss of `σ²/8` of pool value per unit time against the rebalancing strategy). Disclosed out
+  of scope: fees (the paper's Theorem 1 P&L decomposition is not transcribed), concentrated
+  liquidity, stochastic volatility in the constant-product specialization (the general theorem
+  carries adapted continuous `σ_t`), Lemma 2's arbitrageur-profit identification (the
+  discrete-rebalancing limit `ARB_T = LVR_T` of the paper's Appendix A.2 — the loss is stated
+  against the rebalancing strategy only), and any identity with the static `impermanentLoss` —
+  the module states plainly that its benchmark is the rebalancing strategy while
+  `impermanentLoss` compares against holding the initial reserves, and that no identity
+  between them is formalized here. The sign of
   eq. (8) is stated in the module docstring: the equation as printed (PDF and text layer
   alike) omits the minus sign (Lemma 1.3 and eq. (19) fix it). Axioms-clean, `full`.
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
