@@ -3982,9 +3982,9 @@
     "mf-jy-inflation-identification": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-02",
-      "elapsed_s": 2.0,
-      "input_hash": "86aa1208044d4c5ce562b782c7b42fbdaf56acc72a8e3e547227c884e49780cc",
-      "verified_at_commit": "840b9c2"
+      "elapsed_s": 6.2,
+      "input_hash": "677c721e22f1af29be5c0c50aaaa6bb0a6962ff41595d1c4b73c8b83d06191c7",
+      "verified_at_commit": "739ecdb"
     },
     "mf-kelly-foc": {
       "benchmark_file": "portfolio_and_performance.json",
