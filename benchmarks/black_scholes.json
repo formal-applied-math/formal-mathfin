@@ -2589,7 +2589,7 @@
     {
       "id": "mf-heston-affine-pde",
       "name": "Heston Affine-Transform Pricing PDE",
-      "description": "The 2D exponential-affine ansatz for the Heston model satisfies the pricing PDE: with Bx constant and Bv, A the explicit rho-shifted Riccati closed forms, d/ds Phi(s,x,v) + L Phi(s,x,v) = 0 at every (s,x,v), where L is the Heston generator (r - v/2) d_x + kappa(theta - v) d_v + (v/2) d_xx + rho xi v d_xv + (xi^2 v/2) d_vv. Strip: 0 < u < 1, xi != 0. That this profile equals E[e^{u log S_T}] is not proved; the Heston process is not constructed.",
+      "description": "The 2D exponential-affine ansatz for the Heston model satisfies the pricing PDE: with Bx constant and Bv, A the explicit rho-shifted Riccati closed forms, d/ds Phi(s,x,v) + L Phi(s,x,v) = 0 at every (s,x,v), where L is the Heston generator (r - v/2) d_x + kappa(theta - v) d_v + (v/2) d_xx + rho xi v d_xv + (xi^2 v/2) d_vv. Strip: 0 < u < 1, xi != 0. This entry proves a PDE for a deterministic real-strip profile. The separate stochastic characteristic-function theorem identifies the terminal law at imaginary exponents.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.StochVol.Heston\n\nopen scoped NNReal\n\nnamespace MathFin\nopen Heston\n\n/-- The Heston pricing PDE at the explicit affine transform: the calendar-time\nprofile built from the rho-shifted Riccati closed forms solves\n`d/ds Phi + L Phi = 0` against the Heston generator. -/\ntheorem heston_affine_pde (r κ θ ξ ρ u T : ℝ) (hξ : ξ ≠ 0) (hu1 : 0 < u)\n    (hu2 : u < 1) (t x v : ℝ) :\n    deriv (fun s => hestonProfile u (fun w => hestonA r κ θ ξ ρ u (T - w))\n        (fun w => hestonBv κ ξ ρ u (T - w)) s x v) t\n      + hestonGenerator r κ θ ξ ρ (hestonProfile u (fun w => hestonA r κ θ ξ ρ u (T - w))\n          (fun w => hestonBv κ ξ ρ u (T - w)) t) x v = 0 :=\n  MathFin.Heston.hestonTransform_pde r κ θ ξ ρ u T hξ hu1 hu2 t x v\n\nend MathFin\n"
@@ -2608,7 +2608,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, MathFin/Models/StochVol/Heston.lean. The 2D exponential-affine family, the Heston generator with the correlated cross term, the rho-shifted Riccati closed forms (Moebius denominator, admissible strip 0 < u < 1 forcing gamma > |k - rho xi u|), and the calendar-time PDE verification. The expectation form of the transform (that the profile is E[e^{u log S_T}]) is not proved: it needs the Heston process and a 2D correlated Ito formula, which the library does not have. Axioms-clean."
+        "formalization_scope": "Full formal proof, MathFin/Models/StochVol/Heston.lean. The 2D exponential-affine family, the Heston generator with the correlated cross term, the rho-shifted Riccati closed forms (Moebius denominator, admissible strip 0 < u < 1 forcing gamma > |k - rho xi u|), and the calendar-time PDE verification. This entry identifies a deterministic PDE solution on the real strip. The companion characteristic-function theorem identifies the terminal law on the imaginary axis. An expectation identity for arbitrary positive real exponents is outside both statements. Axioms-clean."
       }
     },
     {
@@ -3119,6 +3119,48 @@
         ],
         "formalization_status": "full",
         "formalization_scope": "Algebraic agreement of the two coefficient formulas on the real strip. The identification with a stochastic expectation would require a separate argument."
+      }
+    },
+    {
+      "id": "mf-heston-characteristic-function",
+      "name": "Heston terminal log-spot characteristic function",
+      "domain": "mathematical_finance",
+      "description": "Construct a Heston state with variance almost surely nonnegative throughout [0,T] on the given Brownian basis and identify the characteristic function of terminal log-spot at all real frequencies.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Heston.LogSpotCharacteristic\n\nnamespace MathFin.Heston.CommonAffineTransform\nopen MathFin.FilteredIto\nopen MeasureTheory ProbabilityTheory Filter Topology\nopen MathFin.Heston.CommonAffineStopped\nopen MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonStopping MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine\nopen scoped NNReal\n\n\ntheorem benchmark_exists_hestonState_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)\n    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))\n    (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)\n    (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :\n    ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V ∧\n      ∀ k : ℝ, charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T :=\n  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun hP hBc hZc T p hκ hθ hξ hρ x₀ v₀ hv\n\nend MathFin.Heston.CommonAffineTransform\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Heston1993",
+        "citations": [
+          {
+            "key": "Heston1993"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite deterministic horizon and deterministic initial state, nonnegative initial variance, nonnegative mean reversion and long-run variance, positive volatility of volatility and absolute correlation at most one. The supplied independent Brownian pair has continuous paths and joint future increments independent of the common past. The branch-independent coefficients are constructed by a linear flow and a time integral."
+      }
+    },
+    {
+      "id": "mf-heston-linear-flow-real-moment",
+      "name": "Identification of real-strip Heston coefficients",
+      "domain": "mathematical_finance",
+      "description": "For a real exponent strictly between zero and one and zero terminal variance weight, identify the deterministic complex linear-flow transform with the existing Heston real Möbius and logarithmic profile.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Heston.RiccatiIdentification\n\nnamespace MathFin.Heston\n\ntheorem benchmark_heston_real_moment_bridge (p : Parameters) {u t : ℝ} (ht : 0 ≤ t)\n    (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hu : 0 < u) (hu' : u < 1) (x v : ℝ) :\n    globalAffineTransform p u 0 x v t =\n      (MathFin.Heston.hestonTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u t 0 x v : ℂ) :=\n  MathFin.Heston.globalAffineTransform_eq_hestonTransform p ht hξ hρ hu hu' x v\n\nend MathFin.Heston\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Heston1993",
+        "citations": [
+          {
+            "key": "Heston1993"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Real exponent strictly between zero and one, zero terminal variance weight, nonnegative maturity, positive volatility of volatility and absolute correlation at most one. The rate argument of the existing profile is the carry r minus q."
       }
     }
   ]

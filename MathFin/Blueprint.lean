@@ -9,6 +9,7 @@ import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFin.Probability.Discrete.DiscreteIto
@@ -156,6 +157,7 @@ import MathFin.Models.Rates.HJM
 import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.StochVol.Heston
+import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -447,6 +449,13 @@ attribute [blueprint "def:ito-integral-clm"
   the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
   Wiener integral of a deterministic integrand is the special case. -/)]
   MathFin.ItoIntegralCovariation.itoIsometry
+
+attribute [blueprint "def:common-filtration-ito-integral"
+  (title := "Itô integral on a common filtration")
+  (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
+  integral extends the elementary increment sums to a continuous linear map from the
+  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
+  MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")
@@ -1215,9 +1224,18 @@ attribute [blueprint "thm:heston-pde"
   (statement := /-- For $0 < u < 1$ and $\xi \ne 0$, the profile $\Phi(t,x,v) = \exp(A(t) + ux +
   B(t)v)$ built from the explicit solutions $A(t) = \hat a(T-t)$, $B(t) = \hat b(T-t)$ of the
   Heston Riccati system satisfies the backward Heston pricing equation $\partial_t\Phi + L\Phi =
-  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). The Heston variance process is
-  not constructed, so the link from $\Phi$ to a market's prices is not proved. -/)]
+  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). This node verifies the deterministic profile. The companion
+  characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFin.Heston.hestonTransform_pde
+
+attribute [blueprint "thm:heston-cf"
+  (title := "Heston log-price characteristic function")
+  (statement := /-- On a supplied pair of continuous Brownian drivers with independent joint
+  increments relative to their common filtration, there is a Heston state on every finite
+  deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
+  positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
+  log-price at each real frequency is the affine transform given by the global Riccati flow. -/)]
+  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
