@@ -1021,6 +1021,18 @@
   "label": "def:finite-stationary-distribution",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Discrete/FiniteMarkovChain.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Itô integral on a common filtration",
+  "text":
+  "For a Brownian driver relative to a given filtration, the terminal Itô\n  integral extends the elementary increment sums to a continuous linear map from the\n  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables.",
+  "name": "MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT",
+  "module": "MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral",
+  "line": 117,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:common-filtration-ito-integral",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/Filtered/CommonIntegral.lean"},
  {"uses":
   ["def:standard-normal-cdf",
    "def:coin-flip-measure",
@@ -1085,18 +1097,6 @@
   "label": "thm:sklar",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Dependence/Sklar.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Itô integral on a common filtration",
-  "text":
-  "For a Brownian driver relative to a given filtration, the terminal Itô\n  integral extends the elementary increment sums to a continuous linear map from the\n  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables.",
-  "name": "MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT",
-  "module": "MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral",
-  "line": 122,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:common-filtration-ito-integral",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/Filtered/CommonIntegral.lean"},
  {"uses": [],
   "title": "Market",
   "text":
@@ -1308,6 +1308,19 @@
   "label": "thm:bachelier-call",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Bachelier/BachelierMarket.lean"},
+ {"uses": ["thm:implied-vol-existence", "def:standard-normal-cdf"],
+  "title":
+  "Bracketed iteration with a Newton proposal: enclosure and bisection rate",
+  "text":
+  "For $S, K, T > 0$ and a volatility bracket $0 < \\sigma_{lo} < \\sigma_{hi}$ with\n  $V(\\sigma_{lo}) < C \\le V(\\sigma_{hi})$, an iteration that splits the bracket at a proposed\n  point, replaces a proposal outside the open bracket by the midpoint and then takes one bisection\n  step keeps every bracket inside $[\\sigma_{lo}, \\sigma_{hi}]$ and around the unique positive\n  volatility pricing to $C$, at least halves the bracket at every step, and has iterates\n  converging to that volatility, within $(\\sigma_{hi} - \\sigma_{lo})/2^n$ after $n$ steps. This\n  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);\n  the tagged statement is the case where the proposal is the Newton step of $V - C$ from the\n  bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'\n  convergence and the limit `impliedVol`. The guarantee is that of bisection: the local\n  quadratic rate of Newton's method is not derived for the iteration.",
+  "name": "MathFin.impliedVol_safeguardedNewton_converges",
+  "module": "MathFin.Models.BlackScholes.ImpliedVolNewton",
+  "line": 146,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:implied-vol-newton",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/ImpliedVolNewton.lean"},
  {"uses":
   ["def:continuous-doleans-exponential",
    "def:market",
@@ -1380,6 +1393,23 @@
   "label": "def:pricing-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:sde-strong-solution",
+   "def:ito-integral-clm"],
+  "title": "Heston log-price characteristic function",
+  "text":
+  "On a supplied independent pair of continuous Brownian drivers whose joint\n  future increments are independent of their common past, there is a Heston state on every finite\n  deterministic horizon. For nonnegative initial variance and mean-reversion parameters,\n  positive volatility of variance and $|\\rho| \\le 1$, the characteristic function of the terminal\n  log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula.",
+  "name":
+  "MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap",
+  "module": "MathFin.Models.StochVol.Heston.LogSpotCharacteristic",
+  "line": 152,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:heston-cf",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/StochVol/Heston/LogSpotCharacteristic.lean"},
  {"uses": ["def:standard-normal-cdf", "def:hazard-survival"],
   "title": "Credit valuation adjustment",
   "text":
@@ -1520,18 +1550,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ExpectedShortfall.lean"},
  {"uses": [],
-  "title": "CAPM from a discount factor affine in the market return",
-  "text":
-  "If $m = a - bR_m$ prices a return $R_i$, the market return $R_m$ and the\n  riskless return $r_f$ ($E[mR_i] = E[mR_m] = 1$, $r_f E[m] = 1$) and\n  $\\operatorname{Var}R_m \\ne 0$, then $E[R_i] = r_f + \\beta_i (E[R_m] - r_f)$ with\n  $\\beta_i = \\operatorname{Cov}(R_i, R_m) / \\operatorname{Var} R_m$.",
-  "name": "MathFin.capm_of_affine_discountFactor",
-  "module": "MathFin.Choice.Portfolio.StochasticDiscountFactor",
-  "line": 164,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:sdf-capm-hansen-jagannathan",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/StochasticDiscountFactor.lean"},
- {"uses": [],
   "title": "The Kelly fraction is a critical point of the growth rate",
   "text":
   "For win probability $p \\in (0,1)$ and odds $b > 0$, the expected log\n  growth of one bet, $g(f) = p\\log(1+fb) + (1-p)\\log(1-f)$, has derivative zero at the Kelly\n  fraction $f^* = (pb - q)/b$, $q = 1-p$: the first-order condition of growth-optimal betting.\n  Over $n$ repeated bets the growth is $n\\,g$, with the same stationary fraction\n  (`kelly_n_periods_deriv_at_kelly`). With $\\log x \\le x - 1$ the condition gives the global\n  form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both\n  states (`kelly_log_le`). The continuous-time case is not proved\n  (`thm:log-optimal-numeraire`).",
@@ -1543,6 +1561,18 @@
   "label": "thm:kelly-criterion",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
+ {"uses": [],
+  "title": "CAPM from a discount factor affine in the market return",
+  "text":
+  "If $m = a - bR_m$ prices a return $R_i$, the market return $R_m$ and the\n  riskless return $r_f$ ($E[mR_i] = E[mR_m] = 1$, $r_f E[m] = 1$) and\n  $\\operatorname{Var}R_m \\ne 0$, then $E[R_i] = r_f + \\beta_i (E[R_m] - r_f)$ with\n  $\\beta_i = \\operatorname{Cov}(R_i, R_m) / \\operatorname{Var} R_m$.",
+  "name": "MathFin.capm_of_affine_discountFactor",
+  "module": "MathFin.Choice.Portfolio.StochasticDiscountFactor",
+  "line": 164,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:sdf-capm-hansen-jagannathan",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/StochasticDiscountFactor.lean"},
  {"uses": ["def:market", "def:pricing-measure"],
   "title": "The one-date market and its pricing measures",
   "text":
@@ -1754,18 +1784,6 @@
   "label": "thm:zero-coupon-bond-price",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/DeterministicMarket.lean"},
- {"uses": ["def:expected-utility"],
-  "title": "Expected utility satisfies independence and continuity",
-  "text":
-  "A preference defined by finite expected utility, $p \\succeq q$ iff $\\sum_i\n  p_iu_i \\ge \\sum_i q_iu_i$, satisfies independence: if $p \\succeq q$ then $\\alpha p +\n  (1-\\alpha)r \\succeq \\alpha q + (1-\\alpha)r$ for every weight $\\alpha \\in [0,1]$; it also\n  satisfies continuity (`prefersEU_continuity`). This is the easy direction of the\n  representation theorem `thm:von-neumann-morgenstern`.",
-  "name": "MathFin.prefersEU_independence",
-  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
-  "line": 188,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:expected-utility-axioms",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses": ["thm:compound-poisson-mgf"],
   "title": "Variance swap and the log contract",
   "text":
@@ -1778,6 +1796,18 @@
   "label": "thm:variance-swap-jump-bias",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionVarianceSwap.lean"},
+ {"uses": ["def:expected-utility"],
+  "title": "Expected utility satisfies independence and continuity",
+  "text":
+  "A preference defined by finite expected utility, $p \\succeq q$ iff $\\sum_i\n  p_iu_i \\ge \\sum_i q_iu_i$, satisfies independence: if $p \\succeq q$ then $\\alpha p +\n  (1-\\alpha)r \\succeq \\alpha q + (1-\\alpha)r$ for every weight $\\alpha \\in [0,1]$; it also\n  satisfies continuity (`prefersEU_continuity`). This is the easy direction of the\n  representation theorem `thm:von-neumann-morgenstern`.",
+  "name": "MathFin.prefersEU_independence",
+  "module": "MathFin.Choice.Utility.VonNeumannMorgenstern",
+  "line": 188,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:expected-utility-axioms",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/VonNeumannMorgenstern.lean"},
  {"uses": ["def:contract", "def:contract-value"],
   "title": "Put-call parity",
   "text":
@@ -2033,30 +2063,6 @@
   "label": "thm:superhedging-duality",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Superhedging.lean"},
- {"uses": ["def:standard-normal-cdf"],
-  "title": "Implied volatility for every arbitrage-free price",
-  "text":
-  "For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range\n  $(S - Ke^{-rT})^+ < C < S$ has an implied volatility: a unique $\\sigma > 0$ with\n  $V(K, r, \\sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function\n  `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the\n  reference-volatility hypothesis of the earlier existence result is the\n  $\\sigma \\to 0^+$ limit $V \\to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion\n  result, a separate theorem not part of the tagged statement: at an interior threshold of\n  the price against $C$ the bisection estimates converge to that threshold, which prices the\n  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the\n  separate node `thm:implied-vol-newton`.",
-  "name": "MathFin.exists_impliedVol_of_lt",
-  "module": "MathFin.Models.BlackScholes.ImpliedVolExistence",
-  "line": 253,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:implied-vol-existence",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/ImpliedVolExistence.lean"},
- {"uses": ["thm:implied-vol-existence"],
-  "title": "Bracketed iteration with a Newton proposal: enclosure and bisection rate",
-  "text":
-  "For $S, K, T > 0$ and a volatility bracket $0 < \\sigma_{lo} < \\sigma_{hi}$ with\n  $V(\\sigma_{lo}) < C \\le V(\\sigma_{hi})$, an iteration that splits the bracket at a proposed\n  point, replaces a proposal outside the open bracket by the midpoint and then takes one bisection\n  step keeps every bracket inside $[\\sigma_{lo}, \\sigma_{hi}]$ and around the unique positive\n  volatility pricing to $C$, at least halves the bracket at every step, and has iterates\n  converging to that volatility, within $(\\sigma_{hi} - \\sigma_{lo})/2^n$ after $n$ steps. This\n  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);\n  the tagged statement is the case where the proposal is the Newton step of $V - C$ from the\n  bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'\n  convergence and the limit `impliedVol`. The guarantee is that of bisection: the local\n  quadratic rate of Newton's method is not derived for the iteration.",
-  "name": "MathFin.impliedVol_safeguardedNewton_converges",
-  "module": "MathFin.Models.BlackScholes.ImpliedVolNewton",
-  "line": 152,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:implied-vol-newton",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/ImpliedVolNewton.lean"},
  {"uses": ["def:portfolio-variance", "thm:kkt-sufficiency"],
   "title": "Markowitz mean–variance optimality",
   "text":
@@ -2069,35 +2075,6 @@
   "label": "thm:markowitz-lagrangian",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title": "APT exact-factor pricing",
-  "text":
-  "In a market with $K$ factors whose assets $i$ pay $a_i + \\sum_k\n  \\beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant\n  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are\n  $\\lambda_0$ and $\\lambda_k$ with\n  $a_i = p_i \\lambda_0 + \\sum_k \\beta_{ik} \\lambda_k$ on the asset set, where $p_i$ is the\n  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor\n  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition\n  yields the decomposition by finite-dimensional duality. Companion results, proved as\n  separate theorems and not part of the tagged statement: at unit prices the decomposition is\n  `exists_premia_of_exactFactorNoArbitrage`, with $\\lambda_0$ the payoff of a zero-loading\n  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the\n  market portfolio as the factor, the loading the CAPM beta, the tangency first-order\n  condition, and a zero-loading and a nonzero-loading asset on the set, every premia\n  decomposition of the excess returns takes the security market line's form\n  (`factorPremium_eq_marketPremium`).",
-  "name": "MathFin.exists_premia_of_isPricingMeasure",
-  "module": "MathFin.Choice.Portfolio.ArbitragePricingTheory",
-  "line": 264,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:apt-pricing",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/ArbitragePricingTheory.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Bracket of the Itô integral",
-  "text":
-  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
-  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
-  "module": "MathFin.Probability.Martingales.BracketCompensator",
-  "line": 267,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:bracket-compensator",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
  {"uses":
   ["def:quantile",
    "def:value-at-risk",
@@ -2116,6 +2093,35 @@
   "label": "thm:fissler-ziegel",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/JointElicitability.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Bracket of the Itô integral",
+  "text":
+  "$M^2 - \\langle M\\rangle$ is a martingale: $\\mathbb{E}[M_b^2 - \\langle\n  M\\rangle_b \\mid \\mathcal{F}_a] = M_a^2 - \\langle M\\rangle_a$ for $a \\le b \\le T$. Expanding\n  $(M_b-M_a)^2$, the cross term collapses by the martingale property of $M$, and the bracket\n  increment splits off the conditional expectation because $\\langle M\\rangle_a$ is adapted —\n  which holds because the predictable $\\sigma$-algebra, traced onto a band\n  $(a,b]\\times\\Omega$, is $\\mathcal{B}(\\mathbb{R}_{\\ge 0})\\otimes \\mathcal{F}_b$-measurable.\n  The bracket is the pathwise integral $\\int\\varphi^2\\,dt$; that it is the limit of the\n  realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`.",
+  "name": "MathFin.BracketCompensator.condExp_sq_sub_bracket",
+  "module": "MathFin.Probability.Martingales.BracketCompensator",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bracket-compensator",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/BracketCompensator.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title": "APT exact-factor pricing",
+  "text":
+  "In a market with $K$ factors whose assets $i$ pay $a_i + \\sum_k\n  \\beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant\n  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are\n  $\\lambda_0$ and $\\lambda_k$ with\n  $a_i = p_i \\lambda_0 + \\sum_k \\beta_{ik} \\lambda_k$ on the asset set, where $p_i$ is the\n  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor\n  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition\n  yields the decomposition by finite-dimensional duality. Companion results, proved as\n  separate theorems and not part of the tagged statement: at unit prices the decomposition is\n  `exists_premia_of_exactFactorNoArbitrage`, with $\\lambda_0$ the payoff of a zero-loading\n  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the\n  market portfolio as the factor, the loading the CAPM beta, the tangency first-order\n  condition, and a zero-loading and a nonzero-loading asset on the set, every premia\n  decomposition of the excess returns takes the security market line's form\n  (`factorPremium_eq_marketPremium`).",
+  "name": "MathFin.exists_premia_of_isPricingMeasure",
+  "module": "MathFin.Choice.Portfolio.ArbitragePricingTheory",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:apt-pricing",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/ArbitragePricingTheory.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:standard-normal-cdf",
@@ -2158,6 +2164,18 @@
   "label": "thm:continuous-ftap",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/ContinuousMarket.lean"},
+ {"uses": ["def:standard-normal-cdf"],
+  "title": "Implied volatility for every arbitrage-free price",
+  "text":
+  "For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range\n  $(S - Ke^{-rT})^+ < C < S$ has an implied volatility: a unique $\\sigma > 0$ with\n  $V(K, r, \\sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function\n  `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the\n  reference-volatility hypothesis of the earlier existence result is the\n  $\\sigma \\to 0^+$ limit $V \\to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion\n  result, a separate theorem not part of the tagged statement: at an interior threshold of\n  the price against $C$ the bisection estimates converge to that threshold, which prices the\n  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the\n  separate node `thm:implied-vol-newton`.",
+  "name": "MathFin.exists_impliedVol_of_lt",
+  "module": "MathFin.Models.BlackScholes.ImpliedVolExistence",
+  "line": 282,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:implied-vol-existence",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/ImpliedVolExistence.lean"},
  {"uses": ["def:emm", "def:chain-ladder-prediction"],
   "title": "Mack's model: the chain-ladder predictions are a martingale",
   "text":
@@ -2182,6 +2200,18 @@
   "label": "thm:first-ftap",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/FTAPDiscrete.lean"},
+ {"uses": ["def:coin-flip-measure", "thm:markov-path-law"],
+  "title": "The coin-flip law is a Markov chain's path law",
+  "text":
+  "The infinite product of Bernoulli$(q)$ measures on $\\{0,1\\}^{\\mathbb N}$ is the\n  Ionescu–Tulcea path law of the Markov chain on $\\{0,1\\}$ whose initial law and every\n  transition row are Bernoulli$(q)$: both give each cylinder $\\{X_0 = x_0, \\dots, X_n = x_n\\}$\n  the probability $\\prod_k \\mathrm{Bernoulli}(q)(x_k)$, and the cylinders form a $\\pi$-system\n  generating the product $\\sigma$-algebra.",
+  "name": "MathFin.coinFlipMeasure_eq_markovPathMeasure",
+  "module": "MathFin.Models.Binomial.PathMeasure",
+  "line": 293,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:coin-flip-markov",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -2215,6 +2245,18 @@
   "label": "thm:quantile-elicitability",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/Elicitability.lean"},
+ {"uses": ["def:market", "def:pricing-measure", "def:emm"],
+  "title": "The Kyle market is priced by its own measure",
+  "text":
+  "In the one-period Kyle model with Gaussian fundamental value and noise trading, let\n  $\\lambda = \\beta\\sigma_v^2/(\\beta^2\\sigma_v^2 + \\sigma_u^2)$. The market maker's price\n  process, $p_0$ before the order flow is observed and $p_0 + \\lambda\\,(\\text{order flow})$\n  after, is almost surely the conditional-expectation process\n  $n \\mapsto \\mathbb E_P[v \\mid \\mathcal G_n]$ along the filtration generated by the order\n  flow (at the first date this is the efficiency identity). Hence $P$ is a pricing measure of the\n  discrete market whose traded asset is the market maker's own price: $P$ prices the market it\n  trades. That the equilibrium coefficients $\\beta = \\sigma_u/\\sigma_v$ and\n  $\\lambda = \\sigma_v/(2\\sigma_u)$ exist is `thm:kyle-equilibrium`.",
+  "name": "MathFin.kyleMarket_isPricingMeasure",
+  "module": "MathFin.Markets.Microstructure.Kyle",
+  "line": 313,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:kyle-market-pricing-measure",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/Microstructure/Kyle.lean"},
  {"uses": ["def:complete-mixability", "def:convex-order"],
   "title": "A complete mix is the convex-order minimum of the sum",
   "text":
@@ -2227,21 +2269,6 @@
   "label": "thm:complete-mix-convex-order-minimum",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/CompleteMixability.lean"},
- {"uses":
-  ["def:brownian-motion",
-   "def:ito-integral-clm",
-   "thm:exponential-martingale-independent-increments"],
-  "title": "Martingale representation theorem",
-  "text":
-  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
-  "name": "MathFin.martingale_representation",
-  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
-  "line": 319,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:martingale-representation",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -2260,25 +2287,20 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/DeterministicMarket.lean"},
  {"uses":
-  ["def:market",
-   "def:brownian-motion",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value",
+  ["def:brownian-motion",
    "def:ito-integral-clm",
    "thm:exponential-martingale-independent-increments"],
-  "title": "Brownian market: the superreplication price is the market price",
+  "title": "Martingale representation theorem",
   "text":
-  "In a market on the Brownian information $\\mathcal{F}^B$ for which the reference\n  measure $\\mu$ is a pricing measure up to $T$, every measure $Q \\ll \\mu$ that prices the\n  traded gains at zero is a pricing measure, and a contract whose deflated present value is\n  square-integrable and known at $T$ has under $Q$ its superreplication price — the least initial\n  wealth from which an Itô-integrable strategy in the driver $B$ dominates it — as its market\n  price. The underlying fact is the representation theorem: every square-integrable\n  $\\mathcal{F}^B_T$-claim is replicated from initial wealth $E_\\mu[H]$ by a unique predictable\n  $L^2$ integrand (`exists_replicating_strategy`). The traded gain is the integral against $B$\n  itself; the integral against a general price is not used here. In the Bachelier market\n  `Bachelier.superReplicationPrice_europeanCall` is the instance for the call.",
-  "name": "MathFin.Market.superReplicationPrice_eq_price",
-  "module": "MathFin.Pricing.MarketCompleteness",
-  "line": 323,
+  "Let $B$ be a Brownian motion with continuous paths and $\\mathbb{F}^B$ its\n  natural filtration. Every square-integrable martingale $M$ of $\\mathbb{F}^B$ is, up to a\n  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\\varphi\\cdot\n  B)_t$ almost surely for $t \\le T$, for a predictable $L^2$ integrand $\\varphi$. That $M_0$\n  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,\n  every $F \\in L^2(\\mathcal{F}^B_T)$ is $F = E[F] + \\int_0^T \\varphi\\,dB$ for a *unique*\n  $\\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,\n  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only.",
+  "name": "MathFin.martingale_representation",
+  "module": "MathFin.Probability.Brownian.MartingaleRepresentation",
+  "line": 319,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:market-completeness",
+  "label": "thm:martingale-representation",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/MarketCompleteness.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/MartingaleRepresentation.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Lévy's characterization of Brownian motion",
   "text":
@@ -2303,6 +2325,26 @@
   "label": "thm:tangent-portfolio-efficient",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarkowitzLagrangian.lean"},
+ {"uses":
+  ["def:market",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value",
+   "def:ito-integral-clm",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Brownian market: the superreplication price is the market price",
+  "text":
+  "In a market on the Brownian information $\\mathcal{F}^B$ for which the reference\n  measure $\\mu$ is a pricing measure up to $T$, every measure $Q \\ll \\mu$ that prices the\n  traded gains at zero is a pricing measure, and a contract whose deflated present value is\n  square-integrable and known at $T$ has under $Q$ its superreplication price — the least initial\n  wealth from which an Itô-integrable strategy in the driver $B$ dominates it — as its market\n  price. The underlying fact is the representation theorem: every square-integrable\n  $\\mathcal{F}^B_T$-claim is replicated from initial wealth $E_\\mu[H]$ by a unique predictable\n  $L^2$ integrand (`exists_replicating_strategy`). The traded gain is the integral against $B$\n  itself; the integral against a general price is not used here. In the Bachelier market\n  `Bachelier.superReplicationPrice_europeanCall` is the instance for the call.",
+  "name": "MathFin.Market.superReplicationPrice_eq_price",
+  "module": "MathFin.Pricing.MarketCompleteness",
+  "line": 323,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:market-completeness",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/MarketCompleteness.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -2485,18 +2527,6 @@
   "label": "thm:girsanov-brownian-characterisation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Girsanov/GirsanovFiltered.lean"},
- {"uses": ["def:coin-flip-measure", "thm:markov-path-law"],
-  "title": "The coin-flip law is a Markov chain's path law",
-  "text":
-  "The infinite product of Bernoulli$(q)$ measures on $\\{0,1\\}^{\\mathbb N}$ is the\n  Ionescu–Tulcea path law of the Markov chain on $\\{0,1\\}$ whose initial law and every\n  transition row are Bernoulli$(q)$: both give each cylinder $\\{X_0 = x_0, \\dots, X_n = x_n\\}$\n  the probability $\\prod_k \\mathrm{Bernoulli}(q)(x_k)$, and the cylinders form a $\\pi$-system\n  generating the product $\\sigma$-algebra.",
-  "name": "MathFin.coinFlipMeasure_eq_markovPathMeasure",
-  "module": "MathFin.Models.Binomial.PathMeasure",
-  "line": 366,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:coin-flip-markov",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
  {"uses": ["thm:carr-madan"],
   "title": "Breeden–Litzenberger formula",
   "text":
@@ -2675,6 +2705,19 @@
   "label": "thm:american-put-premium",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/AmericanPutPremium.lean"},
+ {"uses":
+  ["def:market", "def:pricing-measure", "thm:kyle-market-pricing-measure"],
+  "title": "Kyle single-period equilibrium",
+  "text":
+  "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, the strategy $\\varphi(v) =\n  (\\sigma/\\tau)(v - m)$ and the pricing rule $p(y) = m + (\\tau/(2\\sigma))\\,y$ form an\n  equilibrium: $\\varphi(v)$ maximises the expected profit $\\mathbb E[(v - p(x + U))\\,x]$ over the\n  orders $x$ at every value $v$, and $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$\n  almost surely; the price impact is $\\lambda = \\tau/(2\\sigma)$. That no other equilibrium\n  exists is the frontier node `thm:kyle-equilibrium-unique`.",
+  "name": "MathFin.kyleEquilibrium_exists",
+  "module": "MathFin.Markets.Microstructure.Kyle",
+  "line": 531,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:kyle-equilibrium",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/Microstructure/Kyle.lean"},
  {"uses": ["def:standard-normal-cdf"],
   "title": "The Black–Scholes formula solves the Black–Scholes equation",
   "text":
@@ -2783,29 +2826,4 @@
   "latexEnv": "theorem",
   "label": "thm:dupire-zero-rates",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/Dupire.lean"},
- {"uses":
-  ["def:market", "def:pricing-measure", "thm:kyle-market-pricing-measure"],
-  "title": "Kyle single-period equilibrium",
-  "text":
-  "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, the strategy $\\varphi(v) =\n  (\\sigma/\\tau)(v - m)$ and the pricing rule $p(y) = m + (\\tau/(2\\sigma))\\,y$ form an\n  equilibrium: $\\varphi(v)$ maximises the expected profit $\\mathbb E[(v - p(x + U))\\,x]$ over the\n  orders $x$ at every value $v$, and $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$\n  almost surely; the price impact is $\\lambda = \\tau/(2\\sigma)$. That no other equilibrium\n  exists is the frontier node `thm:kyle-equilibrium-unique`.",
-  "name": "MathFin.kyleEquilibrium_exists",
-  "module": "MathFin.Markets.Microstructure.Kyle",
-  "line": 545,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:kyle-equilibrium",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/Microstructure/Kyle.lean"},
- {"uses": ["def:market", "def:pricing-measure", "def:emm"],
-  "title": "The Kyle market is priced by its own measure",
-  "text":
-  "In the one-period Kyle model with Gaussian fundamental value and noise trading, let\n  $\\lambda = \\beta\\sigma_v^2/(\\beta^2\\sigma_v^2 + \\sigma_u^2)$. The market maker's price\n  process, $p_0$ before the order flow is observed and $p_0 + \\lambda\\,(\\text{order flow})$\n  after, is almost surely the conditional-expectation process\n  $n \\mapsto \\mathbb E_P[v \\mid \\mathcal G_n]$ along the filtration generated by the order\n  flow (at the first date this is the efficiency identity). Hence $P$ is a pricing measure of the\n  discrete market whose traded asset is the market maker's own price: $P$ prices the market it\n  trades. That the equilibrium coefficients $\\beta = \\sigma_u/\\sigma_v$ and\n  $\\lambda = \\sigma_v/(2\\sigma_u)$ exist is `thm:kyle-equilibrium`.",
-  "name": "MathFin.kyleMarket_isPricingMeasure",
-  "module": "MathFin.Markets.Microstructure.Kyle",
-  "line": 313,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:kyle-market-pricing-measure",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/Microstructure/Kyle.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/Dupire.lean"}]

@@ -159,69 +159,21 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
   push_cast
   exact MathFin.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
-omit hB in
-
-private noncomputable def truncCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ]
-      Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  have hband := measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω))
-  LinearMap.mkContinuous
-    { toFun := fun φ ↦ ((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp
-        ((Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ))
-      map_add' := fun φ ψ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [((Lp.memLp (φ + ψ)).indicator hband.nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_add (((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp _)
-            (((Lp.memLp ψ).indicator hband.nullMeasurableSet).toLp _),
-          ((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp,
-          ((Lp.memLp ψ).indicator hband.nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_add φ ψ] with z e_sum e_radd e_φ e_ψ h_φψ
-        rw [e_sum, e_radd, Pi.add_apply, e_φ, e_ψ]
-        simp only [Set.indicator_apply, h_φψ, Pi.add_apply]
-        split_ifs <;> ring
-      map_smul' := fun c φ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [((Lp.memLp (c • φ)).indicator hband.nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_smul c (((Lp.memLp φ).indicator hband.nullMeasurableSet).toLp _),
-          ((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp,
-          Lp.coeFn_smul c φ] with z e_sm e_rsmul e_φ h_φ
-        rw [e_sm, RingHom.id_apply, e_rsmul, Pi.smul_apply, e_φ]
-        simp only [Set.indicator_apply, h_φ, Pi.smul_apply, smul_eq_mul]
-        split_ifs <;> ring }
-    1 (fun φ ↦ by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [one_mul, Lp.norm_toLp, Lp.norm_def]
-      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top φ)
-        (eLpNorm_indicator_le _ hband.nullMeasurableSet))
-
-omit [IsProbabilityMeasure μ] hB in
-private lemma truncCLM_norm_sq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖truncCLM (μ := μ) T t hBmeas φ‖ ^ 2
-      = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-          ∂(trimMeasureT (μ := μ) T ℱ) := by
-  have hband := measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω))
-  rw [MathFin.lp_two_norm_sq, ← integral_indicator hband]
-  refine integral_congr_ae ?_
-  filter_upwards [((Lp.memLp φ).indicator hband.nullMeasurableSet).coeFn_toLp] with z hz
-  rw [show (truncCLM (μ := μ) T t hBmeas φ : ℝ≥0 × Ω → ℝ) z
-        = (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ) z from hz]
-  by_cases hzm : z ∈ (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
-  · rw [Set.indicator_of_mem hzm, Set.indicator_of_mem hzm]
-  · rw [Set.indicator_of_notMem hzm, Set.indicator_of_notMem hzm]; norm_num
-
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
-  rw [← truncCLM_norm_sq T t hBmeas φ]
+  letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+  have hband := (measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω)))
+  rw [← indicatorLpTwoCLM_norm_sq hband φ]
   refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
     ((continuous_pow 2).comp (itoProcessCLM hB T t hBmeas).continuous.norm)
-    ((continuous_pow 2).comp (truncCLM (μ := μ) T t hBmeas).continuous.norm)
+    ((continuous_pow 2).comp
+      (indicatorLpTwoCLM (μ := trimMeasureT (μ := μ) T ℱ) hband).continuous.norm)
     (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
-  rw [itoProcessCLM_simpleAssembly_T, truncCLM_norm_sq,
+  rw [itoProcessCLM_simpleAssembly_T, indicatorLpTwoCLM_norm_sq,
       itoSimpleProcessLp_band_isometry hB htT hBmeas V.val]
   refine integral_congr_ae ?_
   filter_upwards [ae_restrict_of_ae (memLp_uncurry_trim_T T ℱ V.val).coeFn_toLp] with z hz
