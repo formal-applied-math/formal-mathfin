@@ -136,8 +136,8 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 Three independent readers compared the statements and their public descriptions, then traced
 the proofs to the objects and results already used by the library. The correlated Bernoulli
 table earns its place through its two CRR marginals. Both markets now use the same time change,
-finite-prefix observation map and notion of adaptedness. Both the conditional expectation recursion and the finite-prefix pricing law now apply to any
-finite alphabet. The guarded Newton proposal earns
+finite-prefix observation map and notion of adaptedness. For independent draws from a fixed law on a nonempty finite discrete alphabet, the
+probability-weighted node sum is a version of the conditional expectation. The guarded Newton proposal earns
 its enclosure through the bisection step. Its guaranteed rate remains linear per iteration.
 
 The Monte Carlo payoff has the stated derivative almost surely and an integrable Lipschitz
@@ -145,6 +145,17 @@ bound justifies differentiation under expectation. The gamma swap uses the same 
 and the constructed Itô drift identity to price its bounded-forward floating leg. The Vasicek
 contract price uses the same Itô rate path as its SDE at each fixed time. The Heston proof
 compares the principal logarithm with the global Riccati flow at every characteristic frequency.
+
+| Review lens | Example from the integrated proofs | Improvement made in this review |
+| --- | --- | --- |
+| Mathematical quality | The gamma curvature `1/S` gives both the option-strip weights and the Itô drift. | Identified the normalized strip with the expected floating leg of a bounded driftless forward. |
+| Upstream coherence | Mathlib's product-law projection gives the finite-prefix distribution. | Both CRR models now use that projection. |
+| Proof economy | Uniqueness of the Riemann-sum limit identifies the Wiener and Itô drivers. | The finite funding error estimate now requires only a nonnegative intensity. |
+| Architecture | The probability layer supplies one filtration and node average for both trees. | Both asset markets use the same time-change construction. |
+| First principles | The funding recursion telescopes and its mesh error is bounded by discounted defaults. | Proved convergence to the existing Cox annuity and gave the coupon's default convention. |
+| Lean conventions | `eqOn_of_quadratic_riccati` uses derivative hypotheses and `Set.EqOn`. | Used it for both the real-strip coefficients and the characteristic-axis coefficients. |
+| Claim clarity | `exists_admissible_impliedCorrelation_iff` gives the sharp admissible interval. | Distinguished signed pair sums from convex averages and specified the clustering benchmark. |
+| Mathematical elegance | One integrable unit-stock payoff controls all spot perturbations. | Used it to differentiate under expectation after removing the null strike event. |
 
 ### Ranked upgrades
 

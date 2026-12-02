@@ -233,6 +233,30 @@ theorem pairMass_nonneg_iff (q1 q2 rho : ℝ) :
     cases x <;> cases y <;> simp only [pairMass_tt, pairMass_tf, pairMass_ft, pairMass_ff]
       <;> linarith
 
+/-- Unequal interior Bernoulli marginals exclude perfect positive correlation, even when a cell
+of their joint law can have zero mass. -/
+theorem rho_lt_one_of_pairMass_nonneg {q1 q2 ρ : ℝ} (h1 : 0 < q1) (h1' : q1 < 1)
+    (h2 : 0 < q2) (h2' : q2 < 1) (hne : q1 ≠ q2) (h : ∀ b, 0 ≤ pairMass q1 q2 ρ b) :
+    ρ < 1 := by
+  let a := q1 * (1 - q2)
+  let b := (1 - q1) * q2
+  have ha : 0 < a := mul_pos h1 (sub_pos.mpr h2')
+  have hb : 0 < b := mul_pos (sub_pos.mpr h1') h2
+  have hab : a ≠ b := by dsimp [a, b]; intro heq; apply hne; linarith
+  have hs := pairSd_pos h1 h1' h2 h2'
+  have hs2 : pairSd q1 q2 ^ 2 = a * b := by
+    rw [pairSd, Real.sq_sqrt (by positivity : 0 ≤ q1 * (1-q1) * q2 * (1-q2))]
+    dsimp [a, b]; ring
+  have hmin : min a b < pairSd q1 q2 := by
+    rcases lt_or_gt_of_ne hab with hk | hk
+    · rw [min_eq_left hk.le]
+      nlinarith [mul_pos ha (sub_pos.mpr hk), sq_nonneg (a - pairSd q1 q2)]
+    · rw [min_eq_right hk.le]
+      nlinarith [mul_pos hb (sub_pos.mpr hk), sq_nonneg (b - pairSd q1 q2)]
+  have hu : ρ * pairSd q1 q2 ≤ min a b := ((pairMass_nonneg_iff _ _ _).mp h).2
+  by_contra! hρ
+  nlinarith only [hu.trans_lt hmin, mul_nonneg (sub_nonneg.mpr hρ) hs.le]
+
 /-- **The covariance of the move indicators.** Over the table, the joint moment of the two
 up-moves exceeds the product of the marginals by exactly the correlation term: with the
 indicator convention $E[\mathbb{1}_1 \mathbb{1}_2] - E[\mathbb{1}_1] E[\mathbb{1}_2]

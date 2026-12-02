@@ -244,7 +244,7 @@ private theorem exists_gammaSwap_test {κ L U : ℝ} (hL : 0 < L) (hLκ : L ≤ 
     filter_upwards [χ.eventuallyEq_one_of_mem_ball hi] with y hy
     rw [show χ y = 1 from hy, one_mul]
 
-/-- In a unit-numéraire market the strip pays the annualized floating gamma leg in expectation
+/-- The normalized option-strip price equals the expected annualized floating gamma leg
 for a driftless Itô forward confined to the strike band. Here δ is the absolute diffusion of
 the forward, so δ²/S is the spot-weighted instantaneous relative variance. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance

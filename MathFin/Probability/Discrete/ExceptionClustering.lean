@@ -11,9 +11,8 @@ public import MathFin.Probability.Discrete.MarkovPathMeasure
 /-!
 # The clustering test: exceptions of a two-state chain
 
-The count test of a backtest is not allowed to stop at the count: the exceptions must also be
-independent — four exceptions in one week with the right yearly total is inconsistent with the
-model, because it says the model is missing the volatility clustering that produced them. This
+A count of exceptions discards their order. Several exceptions in the same week can provide
+evidence against an independent benchmark even when the yearly count is typical. This
 file states the independence of exceptions at the level of path laws on two states: the
 independence null is the chain whose next-state law does not depend on the current state
 (`constTransition`); its cylinder probabilities factor per day
@@ -77,11 +76,9 @@ theorem markovPathMeasure_constTransition_cylinder (init : PMF Bool) (ν : PMF B
   rw [markovPathMeasure_cylinder init (constTransition ν) path n]
   exact congrArg _ (Finset.prod_congr rfl fun k _ ↦ rfl)
 
-/-- **Independence of exceptions is transition-independence.** Two chains over the same initial
-law, charging both states, have the same cylinder probabilities on all paths exactly when their
-transition laws agree. For a two-state chain the agreement of the transitions is the statement
-that the next-exception probability does not depend on whether the current day was an
-exception. -/
+/-- For two chains sharing an initial law that charges both states, all cylinder probabilities
+agree exactly when the transition kernels agree. Choosing a specified constant-row kernel
+for the second chain compares the first chain to that independent benchmark. -/
 theorem markovPathMeasure_cylinders_eq_iff {init : PMF Bool} {P Q : Bool → PMF Bool}
     (hinit : ∀ i : Bool, init i ≠ 0) :
     (∀ (path : ℕ → Bool) (n : ℕ),

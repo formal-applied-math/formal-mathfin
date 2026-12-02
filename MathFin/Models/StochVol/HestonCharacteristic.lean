@@ -17,9 +17,9 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 characteristic function `E[e^{iω log S_T}]` is the same system at `u = iω`, a complex argument,
 where the Möbius form with the principal complex logarithm is the known trap of the literature
 (Albrecher et al.): the principal `log` of the denominator can jump as `τ` grows, so the formula
-need not be a solution. This file solves the system at **any complex `u`** in the form of
-Albrecher–Mayer–Schoutens–Tistaert (the "little Heston trap"), which keeps the logarithm in the
-right half plane, and proves that this is a genuine solution.
+need not be a solution. This file verifies the decaying-exponential form of
+Albrecher–Mayer–Schoutens–Tistaert at complex arguments for which the denominator is defined
+and the logarithm argument lies in the slit plane.
 
 With `b = κ − ρξu` and `d` a square root of `b² + ξ²(u − u²)`, put `g = (b − d)/(b + d)` and
 `E(τ) = e^{−dτ}`. The maturity-time system (the one of `Heston.lean`)
@@ -38,24 +38,20 @@ under
 * `d² = b² + ξ²(u − u²)` (`d` is *a* square root of the discriminant; nothing is assumed about
   which one beyond the hypotheses below);
 * `b + d ≠ 0` (so that `g` is a quotient and not a junk value);
-* `‖g E(τ)‖ < 1` (`hτ`). This is what keeps `1 − g E(τ)` in the right half plane,
-  where `Complex.log`
-  is holomorphic: the logarithm is then a genuine antiderivative at `τ`, not a branch accident.
+* `1 − g E(τ) ∈ Complex.slitPlane` for the principal logarithm. The sufficient bound
+  `‖g E(τ)‖ < 1` puts the argument in the open right half-plane.
 
-For `τ ≥ 0` the last two follow from two conditions on `(b, d)`, proved here: `Re d ≥ 0` gives
-`‖E(τ)‖ ≤ 1`, and `0 < Re(b · conj d)` gives `b + d ≠ 0` and `‖g‖ < 1`
-(`hestonTrapG_norm_lt_one`). **That these two conditions hold for the principal square root, for all
-Heston parameters and all `u = iω`, is not proved here**; they are carried as hypotheses. In
-particular the existence of a root `d` with `Re d ≥ 0` and `0 < Re(b · conj d)` is not established.
+For `τ ≥ 0`, the sufficient bound follows from `Re d ≥ 0` and `0 < Re(b · conj d)`.
+The characteristic axis has a separate slit-plane proof for the principal root in
+`Heston.CharacteristicBranch`.
 
 At the PDE level, for complex `u` the transform `Φ(t, x, v) = exp(C(T − t) + D(T − t) v + u x)`
 satisfies `∂_t Φ + L Φ = 0` for the Heston generator `L` (`hestonGenerator`, on complex-valued test
 functions), at every `(t, x, v)` for which the derivative hypothesis holds at `T − t`.
 
-This module verifies the Riccati equations and the generator PDE for the trap coefficients
-under the stated branch conditions. The companion `Heston.LogSpotCharacteristic` identifies
-the terminal log-spot law using a linear flow. Equality of these two representations on the
-full characteristic axis needs a separate branch comparison.
+On the characteristic axis, `Heston.LogSpotCharacteristic` uses Riccati uniqueness and this
+branch result to identify the explicit formula with the terminal log-spot characteristic
+function for all real frequencies, including zero by normalization.
 
 ## Main definitions
 

@@ -33,10 +33,10 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
 * **The likelihood-ratio estimator** `e^{-rT}·(S_T − K)⁺·(log(S_T/S₀) − (r−σ²/2)T)/(S₀σ²T)`
   (`likelihoodRatioDeltaPayoff`), the payoff times the score of the terminal's lognormal
   density: the completing-the-square shift turns the weight into the `N(σ√T, 1)` density,
-  whose centered truncated first moment splits into the shifted mass and the density value
+  whose uncentered truncated first moment is its mean times the tail mass plus a density term
   (`integral_sub_id_mul_gaussianPDFReal_Ioi`,
   `integral_exp_mul_gaussianPDFReal_id_Ioi`), and the residual
-  `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)` vanishes by the magic identity `bs_identity`
+  `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)` vanishes by the density identity `bs_identity`
   (`likelihoodRatioDeltaPayoff_mean`).
 * **The market bridge.** `hasDerivAt_marketPrice_S`: the Black–Scholes market's call price
   under the Girsanov pricing measure is differentiable in the initial spot, with derivative
@@ -372,7 +372,7 @@ private lemma integral_exp_mul_gaussianPDFReal_id_Ioi (a c : ℝ) :
     integral_const_mul, integral_id_mul_gaussianPDFReal_m_Ioi]
 
 /-- **The likelihood-ratio delta estimator's integrand**: the discounted payoff times the
-score of the terminal's lognormal density — the standardized log-return
+score of the terminal's lognormal density — the centered log return divided by `S₀σ²T`
 `(log(S_T/S₀) − (r−σ²/2)T)/(S₀σ²T)` — on the exercise region, zero off it. -/
 noncomputable def likelihoodRatioDeltaPayoff (S K r σ T z : ℝ) : ℝ :=
   Real.exp (-r * T) *

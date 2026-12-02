@@ -72,7 +72,8 @@ private theorem fundedDiscount_eq {f : ℝ} {lam : ℝ → ℝ} {T : ℝ}
 
 /-- **Factorization for a deterministic stream**: a payoff stream `c` funded
 continuously at the deterministic rate `f` against the deterministic default intensity `lam`
-prices as the same stream read against the risky annuity kernel at rate `f`,
+has the same weighted integral under the risky annuity kernel at rate `f`. For an integrable
+weighted stream this gives its deterministic valuation,
 `∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`. -/
 theorem stream_eq_riskyAnnuityWeighted {c lam : ℝ → ℝ} {f T : ℝ}
     (hlam : IntervalIntegrable lam volume 0 T) :
@@ -106,7 +107,7 @@ open Contracts Filter Topology
 open scoped NNReal
 
 /-- Value alive at grid date i, with m periods left. Each unit coupon accrues over one
-period and is paid at its end if the borrower was alive at its start. The continuation
+period and is paid at its end if the modeled default had not occurred by its start. The continuation
 is multiplied by the conditional probability of surviving that period. -/
 noncomputable def fundedUnitRoll (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ≥0) : ℕ → ℕ → ℝ
   | 0, _ => 0
@@ -149,7 +150,7 @@ theorem fundedUnitRoll_eq_sum (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ≥0
 
 /-- The opening-survival coupon recursion differs from the closing-survival CDS premium leg by
 at most one mesh width times the discounted default losses. -/
-theorem fundedUnitRoll_grid_bounds {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos : ∀ s, 0 < lam s)
+theorem fundedUnitRoll_grid_bounds {lam : ℝ → ℝ} (hlam : Continuous lam) (hnonneg : ∀ s, 0 ≤ lam s)
     (f : ℝ) {t : ℕ → ℝ≥0} {n : ℕ} {T δ : ℝ} (hgrid : IsGridOfMesh t n T δ) :
     let D := fun u : ℝ≥0 ↦ Real.exp (-(f * u))
     let S := hazardSurvival lam
@@ -162,7 +163,7 @@ theorem fundedUnitRoll_grid_bounds {lam : ℝ → ℝ} (hlam : Continuous lam) (
   have hS (i : ℕ) : 0 ≤ S (t i) - S (t (i + 1)) := by
     rw [show S = hazardSurvival lam from rfl, ← DefaultDensity.integral_defaultDensity hlam]
     exact intervalIntegral.integral_nonneg (by exact_mod_cast hgrid.1 (Nat.le_succ i))
-      (fun _ _ ↦ DefaultDensity.defaultDensity_nonneg (fun s ↦ (hpos s).le) _)
+      (fun _ _ ↦ DefaultDensity.defaultDensity_nonneg hnonneg _)
   change cdsAnnuityGrid D S t n ≤ _ ∧ _ ≤ cdsAnnuityGrid D S t n + δ * cdsLossesGrid D S t n
   rw [fundedUnitRoll_eq_sum f lam t n hgrid.2.1]
   unfold cdsAnnuityGrid cdsLossesGrid
@@ -188,7 +189,7 @@ theorem tendsto_fundedUnitRoll {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos
   have ha := tendsto_cdsAnnuityGrid hlam f hT hgrid hδ
   have hL := tendsto_cdsLossesGrid hlam hpos f T hgrid hδ
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le ha (by simpa using ha.add (hδ.mul hL))
-    (fun k ↦ (fundedUnitRoll_grid_bounds hlam hpos f (hgrid k)).1)
-    (fun k ↦ (fundedUnitRoll_grid_bounds hlam hpos f (hgrid k)).2)
+    (fun k ↦ (fundedUnitRoll_grid_bounds hlam (fun s ↦ (hpos s).le) f (hgrid k)).1)
+    (fun k ↦ (fundedUnitRoll_grid_bounds hlam (fun s ↦ (hpos s).le) f (hgrid k)).2)
 
 end MathFin.Funding

@@ -105,7 +105,9 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
 For nondegenerate dispersion observations, `exists_admissible_impliedCorrelation_iff`
 gives the positive-semidefinite fit criterion. With at least two assets the solved
 parameter must lie between `−1/(d−1)` and one. `realisedCorrelation_eq_pairAverage`
-identifies the unit-diagonal variance ratio with the off-diagonal weighted pair average.
+identifies the unit-diagonal variance ratio with the off-diagonal pair sum divided by its
+weight mass. When that mass is nonzero and the normalized weights are nonnegative, this gives
+a convex average.
 
 ### Gamma swap replication and fair strike (2026-11-28)
 
@@ -143,15 +145,14 @@ finite-band proof includes both static replication and the Itô floating-leg ide
 Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
 `MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
 correlation carried by the joint one-step probabilities, is closed at `full`. The correlated
-Bernoulli pair `pairMass q1 q2 rho` has Bernoulli marginals for any parameters
+Bernoulli pair `pairMass q1 q2 rho` has the stated algebraic row and column sums for any real parameters
 (`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`); for a free joint up mass the
 marginals determine the table (`pairMass_unique`). Its move indicators' covariance is `pairCov`
 (`pairMass_covariance`), and `rho` is the indicator correlation when `pairSd` is positive. A
 pair exists exactly when `pairCov` lies between the comonotone and countermonotone bounds
 (`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
-recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for `q1`
-different from `q2` the feasible `rho` range is a strict
-subinterval of `[-1, 1]`. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
+recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for unequal interior marginals every feasible indicator correlation is strictly below one
+(`rho_lt_one_of_pairMass_nonneg`). With a degenerate marginal the covariance scale is zero. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
 the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
 deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
 `martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
@@ -214,7 +215,8 @@ the level of cylinder probabilities of the two-state path law: the independence 
 transition laws agree (`MathFin.markovPathMeasure_cylinders_eq_iff`, on
 `MathFin.markovPathMeasure_cylinder`), and the cluster likelihood ratio
 (`MathFin.clusterLikelihoodRatio_eq_prod`, `MathFin.clusterLikelihoodRatio_eq_one_iff`) is
-identically 1 exactly under transition-independence; the chi-square law of the test statistic
+identically 1 precisely when both transition rows equal the specified benchmark law,
+assuming full support of the initial and benchmark laws; the chi-square law of the test statistic
 is not derived. `qrm-es-splitting-first-fall` (in `MathFin/Risk/Backtest.lean`) proves the
 fall of expected shortfall at the two-half-bond split at the 95% level:
 `MathFin.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
@@ -302,14 +304,14 @@ the corpus.
 - **`mf-mc-greeks-euler-step`** (MathFin/Models/BlackScholes/MonteCarloGreeks.lean): in the
   lognormal setting `BSCallHyp`, the two delta estimators of Monte Carlo sensitivity analysis
   have mean equal to the Black–Scholes delta `Φ(d₁)`. The pathwise estimator
-  `e^{-rT}·𝔼[1{S_T>K}·S_T/S₀]` (`pathwiseDeltaPayoff_mean`) has mean given by the asset-or-nothing price; the likelihood-ratio estimator
-  `e^{-rT}·𝔼[(S_T−K)⁺·(log(S_T/S₀)−(r−σ²/2)T)/(S₀σ²T)]` (`likelihoodRatioDeltaPayoff_mean`)
-  reduces through the exp-weighted truncated first moment of the standard normal
+  `e^{-rT}·1{S_T>K}·S_T/S₀` (`pathwiseDeltaPayoff_mean`) has mean given by the asset-or-nothing price; the likelihood-ratio estimator
+  `e^{-rT}·(S_T−K)⁺·(log(S_T/S₀)−(r−σ²/2)T)/(S₀σ²T)` (`likelihoodRatioDeltaPayoff_mean`)
+  has mean computed through the exp-weighted truncated first moment of the standard normal
   (`integral_exp_mul_gaussianPDFReal_id_Ioi`, module-internal) over the centered truncated
   first moment of the normal (`integral_sub_id_mul_gaussianPDFReal_Ioi`, public in
   `MathFin/Probability/Gaussian/GaussianPartialMoments.lean` beside its zero-mean sibling)
   to `Φ(d₁)`
-  plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the magic identity
+  plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the Black–Scholes density identity
   `bs_identity`. The pathwise-delta derivative `pathwiseDelta_deriv` states the
   discounted expected payoff as differentiable in the spot with the pathwise estimator's mean as
   its derivative, by differentiation under the expectation. The payoff has that spot derivative

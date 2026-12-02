@@ -15,8 +15,8 @@ public import Mathlib.Analysis.Convex.Mul
 
 An index replicates its components: with weights `w`, component volatilities `σ` and a common
 pairwise correlation `ρ`, the replicated index's variance is the equicorrelation quadratic form
-`(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`). Everything in this module is that
-identity and what it lets one solve for.
+`(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`). The module relates this fit to positive
+semidefiniteness and expresses a general unit-diagonal quadratic form as a weighted sum over distinct pairs.
 
 * The **implied correlation** `impliedCorrelation` is the common correlation that reproduces an
   observed index variance: the equicorrelation identity is affine in `ρ`, so for a squared
@@ -322,8 +322,9 @@ theorem portfolioVarN_sub_diag_eq_pairSum (w : n → ℝ) (R : n → n → ℝ) 
   rw [hd, mul_one, ← sq] at h
   linarith
 
-/-- The variance-ratio representation of the weighted mean of the off-diagonal correlations
-for an arbitrary unit-diagonal matrix of observed correlations. -/
+/-- Removing the unit diagonal gives an identity between two ratios for arbitrary real weights.
+Nonzero pair mass gives a normalized pair sum. Nonnegative normalized weights make it a convex
+average when the entries of the matrix are observed correlations. -/
 theorem realisedCorrelation_eq_pairAverage (w : n → ℝ) (R : n → n → ℝ) (hd : ∀ i, R i i = 1) :
     (portfolioVarN univ w R - ∑ i, w i ^ 2) / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) =
       (∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j) /
