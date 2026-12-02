@@ -24,6 +24,27 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Heston characteristic function
+
+An independent pair of continuous Brownian drivers is supplied on a common filtration,
+with joint future increments independent of its past. At a finite deterministic horizon,
+the constructed log-spot law has an explicit characteristic function at every real frequency.
+The initial state is deterministic, the initial variance, mean reversion and long-run variance
+are nonnegative, volatility of volatility is positive, and both endpoint correlations are allowed.
+
+| Entry | Mathematical scope |
+| --- | --- |
+| `mf-heston-characteristic-function` | Existence of a Heston state and the characteristic function of its terminal log-spot law. |
+| `mf-heston-linear-flow-real-moment` | At zero terminal variance weight and real exponent strictly between 0 and 1, the constructed transform agrees with `hestonTransform` at carry `r - q`. |
+| `sc-ito-two-state-two-drivers` | A two-coordinate Itô formula at a fixed finite horizon, with the stochastic terms given by the integral on the common filtration. The test function has bounded first and second derivatives and uniformly continuous Hessian. Drift and diffusion coefficients have almost surely continuous paths. |
+| `sc-stochastic-integral-filtration-lift` | The continuous modification after lifting a natural-filtration kernel represents the same integrator for BrownianMotion's stochastic-integral characterization. |
+
+The linear-flow construction and the explicit little-trap formula give the same characteristic
+function. At nonzero frequency the principal square root has positive real part and the
+logarithm argument stays in the slit plane for all nonnegative maturities. Riccati uniqueness
+identifies both coefficients. At zero frequency both sides equal one. The one-driver
+time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
+
 ## Current Audit
 
 ### Martingale duality of the Snell envelope (2026-12-02, corpus 935→936)
@@ -51,6 +72,245 @@ of the rules, the recursion, and both duality statements agreeing to 1e-10). Net
 the Andersen–Broadie inner-simulation estimator of the dual martingale (Calculation 19.6 of
 the source) and any continuous-time form.
 
+### APT exact-factor pricing (2026-11-25)
+
+One `full` entry in `benchmarks/portfolio_and_performance.json`.
+
+- **`mf-apt-pricing`** (MathFin/Choice/Portfolio/ArbitragePricingTheory.lean): the exact-factor
+  no-arbitrage condition `ExactFactorNoArbitrage` and the premia decomposition (the
+  exact-factor relation of Ross 1976, introduction, eqs. (2)-(5), footnote 4; his Theorems I and
+  II are asymptotic)
+  `exists_premia_of_exactFactorNoArbitrage` (`a i = lam₀ + ∑ k ∈ t, lam k * β i k` on a finite
+  asset set from finite-dimensional duality), the pricing-measure bridge
+  `exactFactorNoArbitrage_of_pricingMeasure` (a `Market.IsPricingMeasure` with a deterministic
+  numéraire delivers the condition at the prices of the claims paying each asset), the packaged
+  `exists_premia_of_isPricingMeasure`, the intercept corollary `lam0_eq_of_zeroLoadingAsset`,
+  and the one-factor CAPM identification `factorPremium_eq_marketPremium` (over
+  `CAPM_from_market_equilibrium`): the factor premium is the market excess return and the
+  intercept is zero. What is not proved: the noisy and asymptotic APT with idiosyncratic
+  residuals, uniqueness of the premia in general (the one-factor CAPM identification above is
+  the exception — there the premia are unique), and the derivation of the tangency condition
+  from market clearing (assumed, as in CAPMEquilibrium).
+
+### Implied correlation and dispersion (2026-11-26)
+
+One `full` entry in `benchmarks/portfolio_and_performance.json`.
+
+- **`mf-implied-correlation-dispersion`** (MathFin/Choice/Portfolio/Dispersion.lean): the
+  dispersion identities of an index over its components, read off the equicorrelation quadratic
+  form `portfolioVarN` (`def:portfolio-variance`). Proved: the equicorrelated index variance
+  `(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`), the implied correlation
+  `ρ_imp = (V − ∑ wᵢ²σᵢ²)/((∑ wᵢσᵢ)² − ∑ wᵢ²σᵢ²)` with its defining equation
+  (`indexVar_impliedCorrelation`), uniqueness of the solve while the squared weighted-volatility
+  sum differs from the weighted variance sum (`impliedCorrelation_unique`), and the boundary
+  where the two agree: only the diagonal variance is attainable and every parameter fits it
+  (`exists_correlation_of_sq_sum_eq`). The Bossu proxy `V/(∑ wᵢσᵢ)²` and its exact
+  gap `(1 − ρ)·∑ wᵢ²σᵢ²/(∑ wᵢσᵢ)²` over the common correlation at a nonzero squared
+  weighted-volatility sum (`bossuProxy_eq_add_gap`), the proxy sitting between the correlation
+  and one at nonnegative weights and volatilities with `ρ ≤ 1` (`bossuProxy_between`), and the
+  variance-denominated variant `V/∑ wᵢσᵢ²` as a Jensen lower bound at nonnegative weights
+  summing to one, nonnegative volatilities and a nonnegative observed variance
+  (`jensenProxy_le_bossuProxy`). The dispersion P&L
+  identity `ρ·(∑ wᵢ²σᵢ² − (∑ wᵢσᵢ)²)` (`dispersionPnL_eq`), the flat-weight index variance
+  `((1 − ρ)·∑ σᵢ² + ρ·(∑ σᵢ)²)/d²` (`indexVar_equicorrelation_flat_weights`; at an empty index
+  both sides read `0`, the right side as the junk `0/0`, disclosed), and the
+  correlation swap's floating leg realising the common correlation at index weights whose
+  off-diagonal weight mass `(∑ wᵢ)² − ∑ wᵢ²` is nonzero
+  (`realisedCorrelation_equicorrelation`). Cited: Jacquier & Slaoui, arXiv:1004.0125 (2010),
+  §3.1–§3.2 (the implied correlation, its Bossu proxy, the correlation swap; the proxy originates in
+  Bossu, Global Derivatives, May 2006, their reference [1]; the static P&L
+  identity is §3.1's decomposition rearranged), with §5.1–§5.4 and Appendix D (the dynamic P&L
+  and the weighting schemes) out of scope. Scope: the static, deterministic identities only —
+  no stochastic process, expectation or pricing measure. Disclosed out of scope: the dynamic
+  P&L decompositions of the source's section 5 (the vega/volga/vanna volatility terms and the
+  implied-vs-fair-strike correlation spread under stochastic volatility), the
+  vega/gamma/theta-flat weighting strategies, and the realised correlation as a random
+  variable. Axioms-clean, `full`.
+
+For nondegenerate dispersion observations, `exists_admissible_impliedCorrelation_iff`
+gives the positive-semidefinite fit criterion. With at least two assets the solved
+parameter must lie between `−1/(d−1)` and one. `realisedCorrelation_eq_pairAverage`
+identifies the unit-diagonal variance ratio with the off-diagonal pair sum divided by its
+weight mass. When that mass is nonzero and the normalized weights are nonnegative, this gives
+a convex average.
+
+### Gamma swap replication and fair strike (2026-11-28)
+
+One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file). The complete strike range and nonzero-rate formula in the source are outside this entry. The
+finite-band proof includes both static replication and the Itô floating-leg identity.
+
+- **`mf-gamma-swap-replication`** (MathFin/Models/ModelFree/GammaSwap.lean): the gamma swap
+  (Jacquier–Slaoui arXiv:1004.0125, section 2) runs on the payoff
+  `phi(x) = x log(x/kappa) - x + kappa`, whose convexity `phi'' = 1/K` is the gamma swap's
+  strip weight — where the log payoff's Carr–Madan weight is `-1/K^2` (the variance swap's
+  strip), the gamma swap's is `1/K`. `gammaSwapPayoff_eq_strip` proves the payoff equals its
+  own `1/K`-weighted strip of OTM puts on `[L, kappa]` and calls on `[kappa, U]`, pathwise on
+  a positive compact strike range: `phi(kappa) = phi'(kappa) = 0`, so no cash or forward leg
+  remains. `Market.IsPricingMeasure.integral_eq_gammaSwap` lifts it to a market with unit
+  numeraire: under a pricing measure `Q` with `S_T` in the range almost surely, the expected
+  payoff is the market price of that strip (`Market.IsPricingMeasure.integral_eq_carrMadan`
+  instantiated at the payoff). `Market.gammaSwapFairStrike` is the normalized strip as
+  twice the strip per `kappa * T` — the source's printed
+  `K_Gamma = (2e^{2rT}/(T S_0))[integral P/K + integral C/K]` at the zero-rate,
+  numeraire-discounted instance where the factor collapses to `2` (reference level in the
+  `S_0` slot, compact range) — and `gammaSwapFairStrike_eq_integral` proves
+  `2 E_Q[phi(S_T)]/(kappa T)`. For a driftless Itô forward confined throughout the horizon
+  to the positive strike band, `gammaSwapFairStrike_eq_weightedVariance` equates that value
+  to the expected floating leg. Its absolute diffusion is bounded, adapted and continuous
+  along paths. The proof uses the existing Itô drift identity on a smooth localization of
+  the payoff, then Fubini to recover the expected path integral.
+
+  Disclosed out of scope: the unbounded strip, the nonzero-rate factor `e^{2rT}`, the
+  mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the source's
+  §5 (they need the forward dynamics of `S` and a multi-asset index), and the static
+  dispersion decomposition of the source's §3.1. Axioms-clean, `reduced_core`.
+
+### Two-asset binomial tree with correlated moves (2026-11-29)
+
+Entry `mf-correlated-asset-trees` (benchmarks/binomial.json), module
+`MathFin/Models/Binomial/CorrelatedTree.lean`. The two-asset correlated tree, with the
+correlation carried by the joint one-step probabilities, is closed at `full`. The correlated
+Bernoulli pair `pairMass q1 q2 rho` has the stated algebraic row and column sums for any real parameters
+(`pairMass_marginal_row`, `pairMass_marginal_col`, `pairMass_sum`); for a free joint up mass the
+marginals determine the table (`pairMass_unique`). Its move indicators' covariance is `pairCov`
+(`pairMass_covariance`), and `rho` is the indicator correlation when `pairSd` is positive. A
+pair exists exactly when `pairCov` lies between the comonotone and countermonotone bounds
+(`pairMass_nonneg_iff`, the two-point-grid instance of the Frechet-Hoeffding sharp bounds,
+recalled as eq. (2) of Tankov, J. Appl. Probab. 48(2) (2011), arXiv:1004.4153); for unequal interior marginals every feasible indicator correlation is strictly below one
+(`rho_lt_one_of_pairMass_nonneg`). With a degenerate marginal the covariance scale is zero. On the step-pair paths `pairFlipMeasure`, each asset's own moves are
+the one-asset coin-flip law (`pairFlipMeasure_map_fst`, `pairFlipMeasure_map_snd`), each
+deflated spot is a pair-filtration martingale (`martingale_pair_discountedSpot1`,
+`martingale_pair_discountedSpot2`), the joint law with CRR marginals prices the two-asset
+market (`isPricingMeasure_pairFlipMeasure`), and an option on the joint moves is priced at the
+discounted sum over the `4^N` step-pair patterns (`integral_comp_pairFlips`,
+`price_twoAssetMarket_pay`), the one-step case being the discounted four-cell table
+(`twoAssetPrice_oneStep`). Not proved: the five-node Boyle lattice, correlation that varies
+across steps, monitoring off the grid, and incompleteness (that distinct `rho` give distinct
+prices, and the full set of pricing measures); the i.i.d. pricing measures proved here form a
+one-parameter family indexed by the feasible correlation.
+
+### Deterministic funding and the risky annuity
+
+The full entry `mf-continuous-funding-limit` rolls a deterministic unit stream between funding
+dates. The discounted gap between the finite roll and the right-endpoint annuity is bounded by
+the mesh times the discounted grid losses. For a constant funding rate and continuous strictly
+positive intensity the rolls converge to the funded integral, equal to `Cox.cdsAnnuity`.
+The integral factorization holds separately for interval-integrable signed intensities.
+
+### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
+
+Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
+`MathFin/Models/Rates/GaussianShortRateSDE.lean`. The Itô-process form of the Gaussian short
+rate, `Rates.gaussRatePath` (the deterministic part `HullWhite.deterministic` plus `σ·e^{−κt}`
+times the driver integral `∫₀ᵗ e^{κu} dB_u` of `Rates.gaussDriver`), solves its SDE as an
+identity of processes (`Rates.gaussRatePath_solves_sde`: drift `θ(t) − κ·r`, diffusion `σ`, by
+`ito_formula_adapted_unbounded_process`). At constant forcing `θ ≡ κθ_v` and `κ ≠ 0` the Vasicek
+affine form at remaining maturity `T − t` satisfies the bond-price SDE (`Rates.vasicekBondPrice_sde`):
+`dP/P = r·dt − vasicekBondB κ (T−t)·σ·dB`. The drift is the Vasicek pricing PDE read in calendar
+time, and the diffusion coefficient is `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. For `0 < κ`
+the Vasicek market's price of the unit payment is the affine form
+(`Rates.price_pay_vasicekMarket`, existing). For `0 < κ` and each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek
+discount factor is almost surely the affine form at the library's short rate
+(`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
+Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
+driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
+`Rates.integratedRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
+`e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
+entries; 76 in `interest_rates.json`.
+
+`Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
+surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
+`Rates.integratedRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
+For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
+of the proved SDE. The fixed-time identification permits a different null set at each time.
+The Hull–White bond SDE with a
+time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the CIR volatility case
+`dP/P = r dt − B σ √r dz` are not treated.
+
+### The backtest: the binomial count of exceptions and their independence (2026-12-02)
+
+Four `full` entries. `qrm-backtest-exceptions-binomial` proves the binomial count for
+independent losses with continuous marginal CDFs. Each day uses its own VaR threshold.
+`valueAtRisk_exceptionCount_binomial` derives the daily exceedance probability and transports
+independence to these indicators before applying the count law. The tail
+probability of the count test is not derived. `qrm-backtest-exceptions-clustering`
+(`MathFin/Probability/Discrete/ExceptionClustering.lean`) states independence of exceptions at
+the level of cylinder probabilities of the two-state path law: the independence benchmark
+`MathFin.constTransition` factors per day, two chains agree on all cylinders exactly when their
+transition laws agree (`MathFin.markovPathMeasure_cylinders_eq_iff`, on
+`MathFin.markovPathMeasure_cylinder`), and the cluster likelihood ratio
+(`MathFin.clusterLikelihoodRatio_eq_prod`, `MathFin.clusterLikelihoodRatio_eq_one_iff`) is
+identically 1 precisely when both transition rows equal the specified benchmark law,
+assuming full support of the initial and benchmark laws; the chi-square law of the test statistic
+is not derived. `qrm-es-splitting-first-fall` (in `MathFin/Risk/Backtest.lean`) proves the
+fall of expected shortfall at the two-half-bond split at the 95% level:
+`MathFin.finiteES_two_halves = 258/5 < 80 = finiteES oneQ oneL`
+(`MathFin.finiteES_two_halves_lt_one_bond`), the window where value-at-risk's subadditivity
+already fails (`MathFin.DiscreteVaR.finiteVaR_subadditivity_fails`); the general-alpha window
+and the monotone fall in the number of names are not derived. Corpus 935 to 939 entries (895 full, from 891).
+All four axiom-clean.
+
+### The minimum-variance futures hedge ratio (2026-12-02)
+
+One `full` entry, `mf-futures-hedge-min-var` (`benchmarks/portfolio_and_performance.json`),
+in `MathFin/Choice/Portfolio/FuturesHedge.lean`. The hedged position `(1, -h)` under `covTwo`
+has `portfolioVarN` quadratic in the hedge ratio (`MathFin.portfolioVarN_hedged`); the weight
+`h* = rho*sigma1/sigma2` minimises it (`MathFin.portfolioVarN_hedge_min`) at
+`sigma1^2 (1 - rho^2)` (`MathFin.portfolioVarN_hedge_min_eq`), and `h*` is the beta of the
+spot change against the futures change (`MathFin.hedgeWeight_eq_beta`, on `MathFin.beta`). In
+the probability shape the quadratic is `Var[Y - h X]` (`MathFin.variance_hedged`), minimised
+at the regression slope `beta cov[Y, X] Var[X]`
+(`MathFin.variance_hedged_min_eq_beta`), with minimum `Var Y - Cov^2/Var X`
+(`MathFin.variance_hedged_min_eq`). This is a different family from the budget-constrained
+two-asset minimum of `mf-markowitz-min-var-value` (the spot weight is pinned at 1 and the
+futures weight is free). The daily-settlement refinement and tailing the hedge are not
+derived. Axiom-clean.
+
+### Kyle single-period equilibrium (2026-11-25)
+
+Entry `mf-kyle-equilibrium` (benchmarks/market_microstructure.json), module
+`MathFin/Markets/Microstructure/Kyle.lean`.
+
+Proved: in the one-period Kyle model (KyleModel: Gaussian value v ~ N(p0, sigma_v^2), independent
+Gaussian noise u ~ N(0, sigma_u^2)), the linear demand x = beta*(v - p0) and linear pricing p = p0 +
+lam*(x + u) can form an equilibrium only at beta = sigma_u/sigma_v and lam = sigma_v/(2*sigma_u).
+Necessity is kyleEquilibriumCoefficients, which states the best response for the reduced quadratic
+payoff (v - p0)*x - lam*x^2; the same conclusion from the expected-profit integral is
+kyleEquilibriumCoefficients_of_profit, through the public lemma kyleProfit_integral. The pair itself
+satisfying both conditions in the reduced form is existsKyleEquilibrium. In the expected-profit form
+(V ~ N(m, tau^2), U ~ N(0, sigma^2) independent, Borel strategies; tau = sigma_v, sigma = sigma_u)
+the pair phi(v) = (sigma/tau)(v - m), p(y) = m + tau/(2*sigma)*y is an equilibrium
+(kyleEquilibrium_exists): the profit integral E[(v - p(x + U))*x] is (v - m)*x - k*x^2 because E[U]
+= 0 (kyleProfit_integral), and efficiency is kyleMarket_isPricingMeasure (date 1, via
+kyleMarketEfficiency); the order flow phi(V) + U is kyleFlow (sigma/tau) V U m. The model bundle
+behind kyleEquilibrium_exists is built from the laws by a private helper. The market-maker half
+(kyleMarketEfficiency) is the bivariate Gaussian projection of v on the order flow, via
+BivariateGaussianHyp.conditional_expectation_formula; the informed half (kyleProfit_integral)
+reduces the expected profit against the linear rule to the quadratic (v - p0)*x - lam*x^2 because
+E[u] = 0; the best response at every signal forces lam > 0 and beta = 1/(2*lam)
+(kyleMaxCoefficients); the fixed point gives the coefficients (kyleEquilibriumCoefficients), and the
+model bundle is witnessed by independent Gaussian coordinates (kyleModel_prod).
+kyleMarket_isPricingMeasure shows that the market maker's price process (p0, then p0 + lam*flow with
+the projection slope) is almost surely the conditional-expectation process E[v | order flow] and
+that P prices the market whose traded asset is that price (the price process being a P-martingale,
+as a step of the proof); kyleEquilibrium_exists takes its efficiency conjunct from it, and the
+date-1 case is kyleMarketEfficiency.
+
+Corpus example pins: existence in the expected-profit form with efficiency at the equilibrium slope
+(kyleEquilibrium_exists), and necessity of the coefficients from the expected-profit integral
+(kyleEquilibriumCoefficients_of_profit, through kyleModel_prod). The other results above, including
+kyleEquilibriumCoefficients, kyleProfit_integral, kyleMaxCoefficients, existsKyleEquilibrium,
+kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are module-only results;
+every public theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
+MathFin/AxiomAuditGen.lean.
+
+Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
+thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the best response
+against pricing rules that are not linear; necessity for rules not anchored at p0 (that the
+intercepts of an affine pair are forced is not proved); other consequences of Kyle's Theorem 1, such
+as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
+
+Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
 
 ### The 2026-11-25 merge
 
@@ -60,6 +320,43 @@ delivery-ready (`full` + `library_wrapper`). The dated sections below record wha
 request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
+
+### Monte Carlo Greeks and the Euler step (2026-11-28)
+
+One `full` entry in `benchmarks/black_scholes.json`. It adds one entry to
+the corpus.
+
+- **`mf-mc-greeks-euler-step`** (MathFin/Models/BlackScholes/MonteCarloGreeks.lean): in the
+  lognormal setting `BSCallHyp`, the two delta estimators of Monte Carlo sensitivity analysis
+  have mean equal to the Black–Scholes delta `Φ(d₁)`. The pathwise estimator
+  `e^{-rT}·1{S_T>K}·S_T/S₀` (`pathwiseDeltaPayoff_mean`) has mean given by the asset-or-nothing price; the likelihood-ratio estimator
+  `e^{-rT}·(S_T−K)⁺·(log(S_T/S₀)−(r−σ²/2)T)/(S₀σ²T)` (`likelihoodRatioDeltaPayoff_mean`)
+  has mean computed through the exp-weighted truncated first moment of the standard normal
+  (`integral_exp_mul_gaussianPDFReal_id_Ioi`, module-internal) over the centered truncated
+  first moment of the normal (`integral_sub_id_mul_gaussianPDFReal_Ioi`, public in
+  `MathFin/Probability/Gaussian/GaussianPartialMoments.lean` beside its zero-mean sibling)
+  to `Φ(d₁)`
+  plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the Black–Scholes density identity
+  `bs_identity`. The pathwise-delta derivative `pathwiseDelta_deriv` states the
+  discounted expected payoff as differentiable in the spot with the pathwise estimator's mean as
+  its derivative, by differentiation under the expectation. The payoff has that spot derivative
+  almost surely and the discounted unit stock provides an integrable Lipschitz bound.
+  The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
+  the Black–Scholes market's call price through the pricing theorem
+  `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. The Euler part defines the
+  one-step Euler–Maruyama terminal `eulerGbmStep S₀ r σ Δ z = S₀(1 + rΔ + σ√Δ·z)` and proves the
+  comparisons `eulerGbmStep_mean_le_exact` (the Euler mean `S₀(1 + rΔ)`, the linearization of the
+  exact step's mean `S₀e^{rΔ}`, underestimates it) and `eulerGbmStep_variance_le_exact` (the
+  Euler variance `σ²S₀²Δ` is at most the exact step's `S₀²e^{2rΔ}(e^{σ²Δ} − 1)` for `0 ≤ rΔ`),
+  with the two moment equalities `eulerGbmStep_mean_eq` and `eulerGbmStep_variance_eq` public module results and the general-mean Gaussian helpers
+  public in the Probability area. Cited: Hull 11th ed. ch. 21 (Basic
+  Numerical Procedures; §21.6 Monte Carlo Simulation); Burgos & Giles,
+  arXiv:1102.1348, §1.2 and §2.1 (the pathwise and likelihood-ratio delta; their §2.1 uses the Milstein
+  scheme, not the Euler scheme this entry proves things about); Glasserman, *Monte Carlo
+  Methods in Financial Engineering*, §6.1.1 (the Euler scheme). Disclosed out of scope: delta only (not vega, gamma or the other Greeks); one Euler
+  step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
+  Malliavin weights); the two Euler moment equalities are public module results (not snippet-pinned) and the entry
+  certifies the two comparisons. Axioms-clean, `full`.
 
 ### The Ho–Lee bond price (2026-11-24)
 
@@ -93,6 +390,7 @@ entry to the corpus.
   at level `0` the limit is the driftless price instead (`tendsto_vasicekBondPrice_brownianBondPrice`),
   so the level, not the limit, carries the drift. The two added theorems carry curated
   `#print axioms` guards in `MathFin/AxiomAudit.lean`.
+
 ### The numéraire density is the Radon–Nikodym derivative (2026-11-23)
 
 Three additive lemmas on `MathFin/Pricing/Numeraire.lean`. No corpus entry: the issue asks for
@@ -114,6 +412,7 @@ instance, the Hull–White `S`-forward measure of `Models/Rates/TimingAdjustment
 (`HullWhite.shortRate_hasLaw_forwardMeasure`,
 `HullWhite.forwardMeasure_shortRate_mean_eq_forwardCurve`). Not delivered here: a change of
 numéraire between two numéraire measures; the lemmas are named for that reuse.
+
 ### Contango, backwardation and basis convergence (2026-11-23)
 
 One `full` entry in `benchmarks/commodities.json`. It adds one
@@ -142,6 +441,7 @@ entry to the corpus.
   second-maturity basis-risk decomposition of hedging, which needs a contract object the
   library does not have. Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23 and 26
   of the respective chapter files), Kaldor (1939), Working (1949).
+
 ### American put early-exercise premium, strict (2026-11-24)
 
 One `full` entry in `benchmarks/binomial.json`. It adds one
@@ -169,6 +469,7 @@ entry to the corpus.
   statement, the superhedging characterization, and a CRR limit of the premium; the market-level
   statement takes the physical law to be i.i.d. flips with `0 < p < 1` and prices at time 0
   only.
+
 ### Forward-start call: Rubinstein's factorization (2026-11-24)
 
 One `full` entry in `benchmarks/exotic_options.json`, delivering the frontier node
@@ -192,6 +493,7 @@ One `full` entry in `benchmarks/exotic_options.json`, delivering the frontier no
   pp. 44–47 as Hull's bibliography gives it, not checked against the original; the delivered closed form at
   `q = 0` coincides with what the reference implementation `ql/pricingengines/forward/forwardengine.hpp`
   computes.
+
 ### Balancer constant-mean invariant and spot price (2026-11-23)
 
 One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
@@ -237,6 +539,7 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   trunk through the contract-pricing definitions. Disclosed out of scope: the n-token mark
   (the payoff language has one underlying), fees, per-LP-token pricing, liquidity provision.
   Axioms-clean, `full`.
+
 ### Jarrow–Yildirim: the ZC inflation caplet and the YoY forward (2026-11-20)
 
 Two `reduced_core` entries in `benchmarks/interest_rates.json` (module
@@ -295,6 +598,7 @@ tree (767 full before, 768 after; 785 → 786 delivery-ready).
   probabilistic — no random matrix, sample covariance, eigenvalue, or convergence of the
   empirical spectral distribution; the atom at zero for `c > 1` and the support density are
   not treated. Axioms-clean, `full`.
+
 ### Trinomial lattice branch weights: moment matching and a variance bound (2026-11-08)
 
 One `full` entry in `benchmarks/binomial.json`. Corpus 781 → 782 (746 full before, 747 after;
@@ -323,6 +627,7 @@ One `full` entry in `benchmarks/binomial.json`. Corpus 781 → 782 (746 full bef
   Hull–White and Clewlow). Disclosed out of scope: no multi-period tree object, no lattice
   prices, no convergence; outside the window the same formulas produce signed weights (the
   tradeoff the transcribed source documents). Axioms-clean, `full`.
+
 ### The willow tree: the beta identity and moment/marginal preservation (2026-11-06)
 
 One `full` entry in `benchmarks/binomial.json`. Corpus 781 → 782 (746 full before this
@@ -1758,7 +2063,8 @@ Safe wording: "for a compensated jump-diffusion whose jump part is not almost su
 any jump law, the call has a unique Black–Scholes implied volatility, and it is strictly above the
 diffusion volatility, at every strike and maturity". Not covered: how the implied volatility
 varies with the strike (the shape of the smile); the `σ → 0` limit of the Black–Scholes price,
-and with it implied-volatility existence across the whole no-arbitrage range; the put's implied
+and with it implied-volatility existence across the whole no-arbitrage range — now formalized,
+see the straddle section below (2026-11-26); the put's implied
 volatility (parity holds for the price functions, `jumpDiffusionCallPrice_eq_of_compensated`, but
 the put's implied volatility is not stated).
 
@@ -2346,7 +2652,8 @@ contains exactly one root, so the description now says that and points here
 for convergence. Its proof now consumes Mathlib's `intermediate_value_Ioo` for
 existence and uses strict monotonicity only for uniqueness; the statement is
 unchanged. The textbook bisection theorem for a merely continuous `f` with a
-sign change (convergence to *some* root) is not formalized.
+sign change (convergence to *some* root) is now formalized — see the
+straddle section below (2026-11-26).
 
 The native default `lake build` passed, including `AxiomAuditGen.lean` (now
 333 guards), and `lake lint` passed. Both bisection entries re-verified through
@@ -2375,6 +2682,98 @@ support the formal statements, not independent mathematical peer review. No `C²
 boundary regularity, classical curvature, strict log-convexity, or `q > r`
 result is claimed by these entries. The dated baseline below records the
 prior corpus audit, not a verification of this addition.
+
+### Implied volatility for every arbitrage-free price; the straddle form of bisection (2026-11-26)
+
+Three new entries carry `formalization_status: full`, closing issue #317's first
+two acceptance criteria. (1) **The `σ → 0⁺` limit** (`mf-bsV-sigma-zero-limit`,
+`MathFin/Models/BlackScholes/ImpliedVolExistence.lean`,
+`MathFin.tendsto_bsV_sigma_zero`): for `S, K, T > 0` the call price tends to
+`max(S − K·e^{−rT}, 0)` as `σ → 0⁺`, by three cases on the forward offset
+`log(S/K) + rT` — positive (both `Φ` terms tend to 1), negative (both tend to
+0), zero (both tend to `1/2`, and the price vanishes with the forward). This is
+the missing piece the module docstring of `ImpliedVolatility.lean` and the
+`mf-implied-vol-exists-above-reference` entry named as unproved; both now scope
+the sentence to themselves and point here. `BisectionIV.lean`'s
+`impliedVol_bisection_converges` already converged the estimates on a straddled
+bracket through strict monotonicity; the threshold form adds the endpoint case
+`σ = σ_hi` and the root equation at the named threshold. (2) **Existence on the whole range** (`mf-implied-vol-existence`,
+`MathFin.exists_impliedVol_of_lt`, the function `MathFin.impliedVol` with its
+defining equation `impliedVol_defining_eq` and the junk disclosure
+`impliedVol_eq_zero_iff`, sharpened to `impliedVol_eq_zero_iff_not_mem_Ioo`): every price in `((S − K·e^{−rT})⁺, S)` has a unique
+positive implied volatility. The limit supplies a volatility pricing below `C`;
+above it is the `σ → ∞` route of `exists_impliedVol_gt_of_bsV_lt`. Outside the range no
+positive volatility prices to `C`: the strict lower bound `bsV_gt_intrinsic`
+(`bsV > (S − K·e^{−rT})⁺` for `σ > 0`, from strict monotonicity and the `σ → 0⁺` limit) and
+the strict upper bound `bsV_lt_S` make `impliedVol` the junk `0` exactly outside
+the range for `S, K, T > 0`. (3) **The straddle form of bisection**
+(`mf-bisection-straddle`; generic engine in
+`MathFin/Probability/Analysis/BisectionStraddle.lean`): a step preserves the
+straddle `{I | f I.1 < C ∧ C ≤ f I.2}`, and with `f` continuous on the bracket
+the nested endpoints converge to a root `f r = C` at rate `(b − a)/2ⁿ⁺¹`, no
+monotonicity (`bisect_tendsto_root`) — the textbook theorem the 2026-09-18
+section above records as open; the threshold theorem of
+`Probability/Analysis/Bisection.lean` becomes the corollary
+`bisect_threshold_root` (continuity makes the limit an actual solution:
+`f σ = C`). The bisection entry restates `bisect_tendsto_root` itself and the market-level specialization
+`marketCallPrice_bisect_threshold_root`, which transfers the theorem to the Girsanov price of
+the Black–Scholes market through `price_europeanCall_constGirsanovMeasure`; the existence entry
+restates `exists_impliedVol_of_lt`, the market corollary `impliedVol_eq_model_vol` (which needs no
+range hypothesis: the model volatility is the only positive volatility pricing to the call) and
+`impliedVol_eq_zero_iff_not_mem_Ioo`; the limit entry restates the market corollary
+`tendsto_marketCallPrice_sigma_zero`. A safeguarded Newton iteration and the rename of the
+generic bracket lemma moved to a follow-up issue (#661), delivered in the section below.
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-bsV-sigma-zero-limit` | `bsV K r σ S T → max(S − K·e^{−rT}, 0)` as `σ → 0⁺` (`S, K, T > 0`) | `MathFin/Models/BlackScholes/ImpliedVolExistence.lean`, `MathFin.tendsto_bsV_sigma_zero` | `full` |
+| `mf-implied-vol-existence` | `C ∈ ((S − K·e^{−rT})⁺, S)` admits a unique positive implied volatility, realized by `impliedVol` | Same module, `MathFin.exists_impliedVol_of_lt` (existence and uniqueness) the market corollary `MathFin.impliedVol_eq_model_vol` and `MathFin.impliedVol_eq_zero_iff_not_mem_Ioo` (zero exactly outside the range), all pinned by the snippet; `impliedVol_defining_eq` module-only | `full` |
+| `mf-bisection-straddle` | continuity plus an initial straddle converge bisection to a root at rate `(b−a)/2ⁿ⁺¹` (pinned: `bisect_tendsto_root`); at a Black–Scholes interior threshold the limit prices the option (pinned: `marketCallPrice_bisect_threshold_root`, the market specialization) | `MathFin/Probability/Analysis/BisectionStraddle.lean`, `MathFin.bisect_tendsto_root`; specialization in `ImpliedVolExistence.lean`, `MathFin.marketCallPrice_bisect_threshold_root` (pinned); `MathFin.bsV_bisect_threshold_root` (module-only) | `full` |
+
+The blueprint node
+`thm:implied-vol-existence` is delivered (frontier entry removed,
+`MathFin.exists_impliedVol_of_lt` tagged). `lake build` and `lake lint` pass;
+the ledger rows come from the hosted sweep on the branch.
+
+### Bracketed iteration with a Newton proposal; the generic bracket lemma moved and renamed (2026-11-29)
+
+One new entry, `mf-implied-vol-safeguarded-newton` ("Bracketed Iteration with a Newton Proposal:
+Enclosure and Bisection Rate"), with `formalization_status: reduced_core`. The iteration splits a
+straddling volatility bracket at a proposed point (`splitStep`), replaces a proposal outside the
+open bracket by the midpoint, then takes one bisection step. Proved for an arbitrary proposal
+`g : ℝ × ℝ → ℝ` (`MathFin.bsV_safeguarded_tendsto_root`,
+`MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, on the generic
+`MathFin/Probability/Analysis/SafeguardedBisection.lean`): every bracket stays in `[σ_lo, σ_hi]`
+and contains the unique positive volatility `σ` pricing to `C`, every step at least halves the
+bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the midpoint estimate is within
+half the current width of `σ` (an a posteriori bound, `abs_safeguardedMid_sub_le`), and the iterates
+converge to `σ`, within `(σ_hi − σ_lo)/2ⁿ` after `n` steps. The Newton case is a corollary
+(`MathFin.impliedVol_safeguardedNewton_converges`, giving the width bound, the convergence of the
+iterates and the limit `impliedVol` from the bracket alone): the proposal is the Newton step of
+`bsV − C` from the bracket midpoint with the vega as derivative. `hasDerivAt_bsV_sub_bsVega`
+justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does
+not use it. The nested-bracket limit argument of
+`bisect_tendsto_root` is generalized to a sequence of straddling brackets
+(`exists_root_of_nested_straddle`), which bisection and the safeguarded iteration both use. The
+bracket step of both is one `splitStep` (`bisectStep_eq_splitStep`), and the invariant and
+monotone endpoints of both are `iterate_straddle_invariant`, `monotone_iterate_fst`,
+`antitone_iterate_snd`. The guaranteed rate is one halving per step; a step uses up to three
+evaluations of `f` (midpoint for the Newton step, the proposal, the new midpoint), so per
+evaluation the guarantee is weaker than bisection's. Not derived: the
+local quadratic rate of Newton's method for the iteration (`newtonStep_quadratic_error` stays the
+only quadratic-rate statement), so the entry is `reduced_core`: what is proved is the bisection
+rate and the enclosure. The rename: `impliedVol_bracket_exists` is now
+`existsUnique_root_Ioo_of_strictMonoOn` (generic in `f`, with neutral binders `a b c`, in
+`MathFin/Probability/Analysis/BisectionStraddle.lean` next to `exists_root_of_nested_straddle`);
+its corpus entry `mf-impliedvol-bracket` is retitled "Unique Root in a Bracket for a Continuous
+Strictly Increasing Function" and moves with it, and no alias is left. The blueprint node
+`thm:implied-vol-newton` ("Bracketed iteration with a Newton proposal: enclosure and bisection
+rate") is delivered (frontier entry removed, `MathFin.impliedVol_safeguardedNewton_converges`
+tagged).
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-implied-vol-safeguarded-newton` | enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration, for any proposal (pinned: `bsV_safeguarded_tendsto_root`) and for the vega Newton proposal with limit `impliedVol` (pinned: `impliedVol_safeguardedNewton_converges`) | `MathFin/Models/BlackScholes/ImpliedVolNewton.lean`, `MathFin.bsV_safeguarded_tendsto_root` and `MathFin.impliedVol_safeguardedNewton_converges`; the snippet also pins `hasDerivAt_bsV_sub_bsVega`, and a market-price corollary (`impliedVol_safeguardedNewton_market_thm`, through `MathFin.impliedVol_eq_model_vol`, which needs no range hypothesis on the price) | `reduced_core` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.

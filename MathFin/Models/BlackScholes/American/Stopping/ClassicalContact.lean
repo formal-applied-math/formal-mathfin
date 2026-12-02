@@ -140,17 +140,24 @@ theorem classicalContactRule_gap (hp : PutEnvelope p)
   (firstContactTime_mem (classicalGap_continuous (r := r) (q := q) (σ := σ) hp hpaths T)
     (classicalGap_terminal hp hK hS T) ω).2
 
+omit [MeasurableSpace Ω] in
+private theorem candidate_eq_putReward_of_gap {T : ℝ≥0} (θ : Ω → ℝ≥0) (ω : Ω)
+    (ht : θ ω ≤ T) (hg : classicalGap W K r q σ S p T (θ ω) ω = 0) :
+    classicalCandidate W K r q σ S p T (θ ω) ω = putReward W K r q σ S θ ω := by
+  have he : frozenPutReward W K r q σ S T (θ ω) ω = putReward W K r q σ S θ ω := by
+    unfold frozenPutReward
+    rw [min_eq_left ht]
+    rfl
+  exact (sub_eq_zero.mp hg).trans he
+
 theorem classicalContactRule_contact (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) (ω : Ω) :
     let θ := classicalContactRule r q σ hp hadapt hpaths hK hS T
     classicalCandidate W K r q σ S p T (θ.time ω) ω = putReward W K r q σ S θ.time ω := by
   let θ := classicalContactRule r q σ hp hadapt hpaths hK hS T
-  have hh := classicalContactRule_gap (r := r) (q := q) (σ := σ) hp hadapt hpaths hK hS T ω
-  change classicalGap W K r q σ S p T (θ.time ω) ω = 0 at hh
-  have ht := θ.le_horizon ω
-  simp only [classicalGap,frozenPutReward,min_eq_left ht,sub_eq_zero] at hh
-  exact hh
+  exact candidate_eq_putReward_of_gap θ.time ω (θ.le_horizon ω)
+    (classicalContactRule_gap hp hadapt hpaths hK hS T ω)
 
 omit [MeasurableSpace Ω] in
 /-- The gap is the discounted `K * (p - payoff)` along the log spot, before maturity. -/
