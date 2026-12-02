@@ -2712,6 +2712,13 @@
       "input_hash": "5b088da286829b0852f9ce885a60295717fbac61871e214b5d918788fad23d11",
       "verified_at_commit": "e3d0f16"
     },
+    "mf-crr-bs-digital-convergence": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-12-02",
+      "elapsed_s": 4.0,
+      "input_hash": "856fa7fdc5965fc55f0bbdae34a0fd824e4adc0c97704f803d3b28033617a5bd",
+      "verified_at_commit": "0804cdc4"
+    },
     "mf-crr-drift-limit": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-01",
