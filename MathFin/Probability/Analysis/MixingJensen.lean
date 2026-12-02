@@ -28,9 +28,9 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
 * **The running integral.** For a family `h : ℝ → α → ℝ` of nonnegative functions, the
   pathwise integral `ω ↦ ∫ s in (0)..T, h s ω` is nonnegative (`runningIntegral_nonneg`);
   for a jointly measurable family it is measurable (`runningIntegral_measurable`) and — under
-  a σ-finite measure on the outcome space and interval-integrable paths — its mean is the running
-  integral of the means (`runningIntegral_mean_eq`, Fubini–Tonelli on the product with the
-  restricted Lebesgue measure).
+  a σ-finite measure on the outcome space, interval-integrable paths, and an integrable running
+  integral at `T` — its mean is the running integral of the means (`runningIntegral_mean_eq`,
+  Fubini–Tonelli on the product with the restricted Lebesgue measure).
 
 ## Main definitions
 
@@ -47,7 +47,8 @@ identifications.
 * `runningIntegral_nonneg`: the pathwise running integral of a nonnegative family is
   nonnegative (no measurability needed); `runningIntegral_measurable`: for a jointly
   measurable family it is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
-  the outcome space at a horizon `T ≥ 0`, its mean is the running integral of the means.
+  the outcome space at a horizon `T ≥ 0`, with interval-integrable paths and an integrable
+  running integral, its mean is the running integral of the means.
 
 ## References
 
