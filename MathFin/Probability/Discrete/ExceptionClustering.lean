@@ -22,7 +22,8 @@ exactly when their transition laws agree (`markovPathMeasure_cylinders_eq_iff`),
 likelihood ratio of a path — the chain's cylinder probability divided by the independence
 benchmark's — is the product of the per-day transition ratios
 (`clusterLikelihoodRatio_eq_prod`) and, for full-support initial and benchmark laws, equals `1`
-on every path exactly when every transition equals that specified benchmark law (`clusterLikelihoodRatio_eq_one_iff`).
+on every path exactly when every transition equals that specified benchmark law
+(`clusterLikelihoodRatio_eq_one_iff`).
 
 ## Main definitions
 
