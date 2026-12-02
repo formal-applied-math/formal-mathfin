@@ -103,36 +103,6 @@ private lemma cgf_compoundSum_eventuallyEq
   filter_upwards [mem_interior_iff_mem_nhds.1 hX] with θ hθ
   rw [cgf, compoundPoisson_mgf_of_indepFun lam θ X hN hindep hident hNX hθ, Real.log_exp]
 
-omit [IsProbabilityMeasure μ] in
-/-- The first derivative of the compound-Poisson exponent at the origin is the intensity times the
-mean claim size (Mathlib's `deriv_mgf_zero`). -/
-private lemma deriv_compoundExponent_zero
-    (hX : 0 ∈ interior (integrableExpSet (X 0) μ)) :
-    deriv (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1)) 0 = (lam : ℝ) * ∫ ω, X 0 ω ∂μ := by
-  have hf : HasDerivAt (fun θ ↦ mgf (X 0) μ θ - 1)
-      (∫ ω, X 0 ω * rexp ((0 : ℝ) * X 0 ω) ∂μ - 0) 0 :=
-    (hasDerivAt_mgf hX).fun_sub (hasDerivAt_const _ 1)
-  have h : HasDerivAt (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1))
-      ((lam : ℝ) * (∫ ω, X 0 ω * rexp ((0 : ℝ) * X 0 ω) ∂μ - 0)) 0 := hf.const_mul (lam : ℝ)
-  rw [h.deriv]
-  simp
-
-omit [IsProbabilityMeasure μ] in
-/-- The second derivative of the compound-Poisson exponent at the origin is the intensity times
-the second claim moment (`hasDerivAt_iteratedDeriv_mgf` at the first iterated derivative). -/
-private lemma iteratedDeriv_two_compoundExponent_zero
-    (hX : 0 ∈ interior (integrableExpSet (X 0) μ)) :
-    iteratedDeriv 2 (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1)) 0
-      = (lam : ℝ) * ∫ ω, X 0 ω ^ 2 ∂μ := by
-  have h2 := hasDerivAt_iteratedDeriv_mgf hX 1
-  rw [iteratedDeriv_one] at h2
-  have hd : deriv (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1)) =ᶠ[𝓝 0]
-      fun θ ↦ (lam : ℝ) * deriv (mgf (X 0) μ) θ := by
-    filter_upwards [isOpen_interior.mem_nhds hX] with θ hθ
-    simp
-  rw [iteratedDeriv_succ, iteratedDeriv_one, hd.deriv_eq, (h2.const_mul (lam : ℝ)).deriv]
-  simp
-
 /-- **The aggregate claims' mean** (the first Lundberg moment): for a Poisson(`λ`) claim count
 independent of i.i.d. claim sizes whose moment generating function is finite near `0`,
 `𝔼[∑_{i<N} Xᵢ] = λ·𝔼[X₀]`. With `N` the count up to time `t` of a Poisson process of rate `λ`,
@@ -144,8 +114,12 @@ theorem integral_id_compoundPoisson
     ∫ ω, compoundSum N X ω ∂μ = (lam : ℝ) * ∫ ω, X 0 ω ∂μ := by
   have h := deriv_cgf_zero
     (zero_mem_interior_integrableExpSet_compoundSum X lam hN hindep hident hNX hX)
-  rw [(cgf_compoundSum_eventuallyEq X lam hN hindep hident hNX hX).deriv_eq,
-    deriv_compoundExponent_zero X lam hX] at h
+  rw [(cgf_compoundSum_eventuallyEq X lam hN hindep hident hNX hX).deriv_eq] at h
+  have hd : HasDerivAt (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1))
+      ((lam : ℝ) * (∫ ω, X 0 ω * rexp ((0 : ℝ) * X 0 ω) ∂μ - 0)) 0 :=
+    ((hasDerivAt_mgf hX).fun_sub (hasDerivAt_const _ 1)).const_mul (lam : ℝ)
+  rw [hd.deriv] at h
+  simp at h
   simpa using h.symm
 
 /-- **The aggregate claims' variance** (the second Lundberg moment): for a Poisson(`λ`) claim
@@ -159,8 +133,16 @@ theorem variance_id_compoundPoisson
     variance (compoundSum N X) μ = (lam : ℝ) * ∫ ω, X 0 ω ^ 2 ∂μ := by
   have h := variance_tilted_mul
     (zero_mem_interior_integrableExpSet_compoundSum X lam hN hindep hident hNX hX)
-  rw [(cgf_compoundSum_eventuallyEq X lam hN hindep hident hNX hX).iteratedDeriv_eq 2,
-    iteratedDeriv_two_compoundExponent_zero X lam hX] at h
+  rw [(cgf_compoundSum_eventuallyEq X lam hN hindep hident hNX hX).iteratedDeriv_eq 2] at h
+  have h2 := hasDerivAt_iteratedDeriv_mgf hX 1
+  rw [iteratedDeriv_one] at h2
+  have hd : deriv (fun θ ↦ (lam : ℝ) * (mgf (X 0) μ θ - 1)) =ᶠ[𝓝 0]
+      fun θ ↦ (lam : ℝ) * deriv (mgf (X 0) μ) θ := by
+    filter_upwards [isOpen_interior.mem_nhds hX] with θ hθ
+    simp
+  rw [iteratedDeriv_succ, iteratedDeriv_one] at h
+  rw [hd.deriv_eq, (h2.const_mul (lam : ℝ)).deriv] at h
+  simp at h
   simpa using h
 
 end MathFin
