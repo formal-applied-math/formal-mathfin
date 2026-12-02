@@ -321,8 +321,7 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   the module); the constant-product value function is proved equal to the library's static
   LP portfolio value through the library's existing `eval_constantProductPayoff`
   (`cpPoolValue_eq_lpPortfolioValue`), and the hedge holding to the pool's X reserve directly
-  (`cpPoolHedge_eq_reservesX`); and the constant-product
-  specialization
+  (`cpPoolHedge_eq_reservesX`); and the constant-product specialization
   `V(P) = 2L√P` (`cpPoolValue`, with `cpPoolHedge L P = L/√P` and
   `cpPoolCurvature L P = −L/(2P√P)` as named defs with their derivative facts):
   `R_t − V(P_t) = (σ²/4)·L·∫₀ᵗ √P_s ds` (`lvr_constantProduct`) and
