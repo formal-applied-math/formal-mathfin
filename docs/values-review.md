@@ -150,10 +150,11 @@ its enclosure through the bisection step. Its guaranteed rate remains linear per
    theorem. [done: `ArbitragePricingTheory`, `MonteCarloGreeks` and `ImpliedVolExistence`]
 3. State what the model identifies. An arbitrary variance observation solves a real affine
    equation, and the specified independence benchmark fixes a particular transition law.
-   The funding result factors a deterministic kernel. [done: dispersion and backtest descriptions
-   and the reduced-core funding entry]
+   The dispersion theorem handles zero correlation exposure explicitly. The finite funding roll
+   converges to the existing Cox annuity. [done: `exists_correlation_of_sq_sum_eq` and
+   `tendsto_fundedUnitRoll`]
 4. Extend the shared finite-prefix path law to the remaining product-measure pricing
-   calculations in the two trees. [#663]
+   calculations in the two trees. [done: `Probability.Discrete.FiniteProductPaths`]
 
 
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0

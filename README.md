@@ -13,8 +13,8 @@ no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk me
 actuarial mathematics.
 
 The [corpus](docs/glossary.md#corpus) records 951 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 904 are proved in
-full, 18 restate a lemma from Mathlib or BrownianMotion, and 29 are
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 905 are proved in
+full, 18 restate a lemma from Mathlib or BrownianMotion, and 28 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,7 +79,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-nine of the results prove less than the theorem they are named after.
+- **Reduced cores.** Twenty-eight of the results prove less than the theorem they are named after.
   Two assume a structure whose fields include the textbook conclusion, seven rest on a named
   hypothesis that is not proved, and seventeen prove a special case or part of the theorem. Each
   is listed in [`docs/coverage.md`](docs/coverage.md).

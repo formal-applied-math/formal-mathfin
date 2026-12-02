@@ -136,11 +136,11 @@ one-parameter family indexed by the feasible correlation.
 
 ### Deterministic funding and the risky annuity
 
-The `reduced_core` entry `mf-continuous-funding-limit` identifies the deterministic unit-stream
-integral at a constant funding rate with `Cox.cdsAnnuity`. The kernel factors for any
-interval-integrable signed intensity. The actuarial interpretation uses a nonnegative intensity
-and horizon. The proof starts with the continuous integral. A convergence theorem for
-discrete funding dates and the stochastic valuation adjustment remain open.
+The full entry `mf-continuous-funding-limit` rolls a deterministic unit stream between funding
+dates. The discounted gap between the finite roll and the right-endpoint annuity is bounded by
+the mesh times the discounted grid losses. For a constant funding rate and continuous strictly
+positive intensity the rolls converge to the funded integral, equal to `Cox.cdsAnnuity`.
+The integral factorization holds separately for interval-integrable signed intensities.
 
 ### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
 
@@ -163,10 +163,12 @@ driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
 `e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
 entries; 76 in `interest_rates.json`.
 
-Not proved: the pathwise identification of the Wiener integral `wienerIntegralLp` with the
-localised Itô integral `localItoIntegral`. The SDEs are stated along the Itô-process form of the
-rate, and the library's Wiener-representation rates are related to it at each fixed time only,
-so the SDE is not stated for `vasicekShortRate` itself. The Hull–White bond SDE with a
+`Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
+surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
+`Rates.integratedRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
+For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
+of the proved SDE. The fixed-time identification permits a different null set at each time.
+The Hull–White bond SDE with a
 time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the CIR volatility case
 `dP/P = r dt − B σ √r dz` are not treated.
 
@@ -271,8 +273,7 @@ the corpus.
 - **`mf-mc-greeks-euler-step`** (MathFin/Models/BlackScholes/MonteCarloGreeks.lean): in the
   lognormal setting `BSCallHyp`, the two delta estimators of Monte Carlo sensitivity analysis
   have mean equal to the Black–Scholes delta `Φ(d₁)`. The pathwise estimator
-  `e^{-rT}·𝔼[1{S_T>K}·S_T/S₀]` (`pathwiseDeltaPayoff_mean`) is the completing-the-square tail
-  integral on the exercise region; the likelihood-ratio estimator
+  `e^{-rT}·𝔼[1{S_T>K}·S_T/S₀]` (`pathwiseDeltaPayoff_mean`) has mean given by the asset-or-nothing price; the likelihood-ratio estimator
   `e^{-rT}·𝔼[(S_T−K)⁺·(log(S_T/S₀)−(r−σ²/2)T)/(S₀σ²T)]` (`likelihoodRatioDeltaPayoff_mean`)
   reduces through the exp-weighted truncated first moment of the standard normal
   (`integral_exp_mul_gaussianPDFReal_id_Ioi`, module-internal) over the centered truncated
@@ -282,8 +283,9 @@ the corpus.
   plus the residual `(S₀ϕ(d₁) − Ke^{-rT}ϕ(d₂))/(S₀σ√T)`, which vanishes by the magic identity
   `bs_identity`. The pathwise-delta derivative `pathwiseDelta_deriv` states the
   discounted expected payoff as differentiable in the spot with the pathwise estimator's mean as
-  its derivative, as two closed forms agreeing through `hasDerivAt_bsV_S` (no interchange of
-  derivative and expectation). The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
+  its derivative, by differentiation under the expectation. The payoff has that spot derivative
+  almost surely and the discounted unit stock provides an integrable Lipschitz bound.
+  The market bridge `hasDerivAt_marketPrice_S` computes the spot-derivative of
   the Black–Scholes market's call price through the pricing theorem
   `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. The Euler part defines the
   one-step Euler–Maruyama terminal `eulerGbmStep S₀ r σ Δ z = S₀(1 + rΔ + σ√Δ·z)` and proves the

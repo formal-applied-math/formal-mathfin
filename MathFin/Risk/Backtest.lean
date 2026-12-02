@@ -234,4 +234,13 @@ theorem finiteES_two_halves_lt_one_bond :
   rw [finiteES_two_halves, finiteES_one_bond]
   norm_num
 
+/-- At the 95% level, the quantile-average expected shortfall strictly falls when the fixed
+notional is split between the two independent half-bonds. -/
+theorem expectedShortfall_two_halves_lt_one_bond :
+    expectedShortfall (halfL₁ + halfL₂) (Measure.ofWeights Finset.univ jointQ.weights) (19 / 20)
+      < expectedShortfall oneL (Measure.ofWeights Finset.univ oneQ.weights) (19 / 20) := by
+  rw [← DiscreteVaR.finiteES_eq_expectedShortfall (α := 19 / 20) (by norm_num),
+    ← DiscreteVaR.finiteES_eq_expectedShortfall (α := 19 / 20) (by norm_num)]
+  exact finiteES_two_halves_lt_one_bond
+
 end MathFin

@@ -6,6 +6,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Models.Rates.AffineTermStructurePDE
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFin.Models.Rates.VasicekMarket
 public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
@@ -18,7 +19,7 @@ The Gaussian short-rate modules carry the rate in its Wiener representation, and
 docstrings state that it solves its stochastic differential equation only as a modelling bridge
 (`VasicekSDEGaussian.lean`, `HullWhiteCalibration.lean`). This file proves the short-rate SDE and
 the bond-price SDE, as identities of processes, for the rate constructed from the Itô integral.
-A separate fixed-time identity compares the two deterministic kernels in the Wiener representation.
+At each fixed time the Wiener representation agrees almost surely with this Itô rate.
 
 The rate path `gaussRatePath θ κ σ r₀ t` is `α(t) + σ·e^{−κt}·X_t` with `α` the
 deterministic part `HullWhite.deterministic θ κ r₀` (so `α' = θ − κα` for continuous `θ`) and
@@ -43,11 +44,10 @@ Vasicek kernel's Wiener integral `e^{−κt}` times the driver kernel's (`wiener
 for `0 ≤ κ`). For `0 < κ`, at each time the library's Vasicek and Hull–White short rates are
 almost surely their deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral
 (`vasicekShortRate_ae_eq_driver`, `integratedRate_ae_eq_driver`): the decomposition of
-`gaussRatePath` with a Wiener integral in place of the Itô integral `X_t`. The pathwise
-identification of that Wiener integral with `X_t` is not proved. The conditional-expectation
-bond-price lemma gives the contract-value bridge `contracts_bondPrice_eq`: for `0 < κ` and each
-time `t ≤ T`, the zero-coupon bond price `Contracts.bondPrice` of the Vasicek discount factor is
-the affine form at the library's short rate.
+`gaussRatePath`. For continuous Brownian paths the two stochastic integrals agree almost
+surely at each fixed time: their deterministic kernels yield the same Riemann sums.
+Consequently `contracts_bondPrice_eq_gaussRatePath` values the bond on the very Itô path
+along which `vasicekBondPrice_sde` proves the process equation.
 
 ## Main definitions
 
@@ -77,6 +77,8 @@ the affine form at the library's short rate.
 * `MathFin.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
   the Vasicek discount factor equals the affine form `vasicekBondPrice θ σ κ (T − t)` at the
   Wiener-representation short rate.
+* `gaussDriver_ae_eq_wienerIntegralLp` identifies the two integrals at each fixed time.
+* `contracts_bondPrice_eq_gaussRatePath` gives the contract value along the Itô rate.
 
 ## References
 
@@ -122,8 +124,8 @@ noncomputable def gaussDriver (μ : Measure Ω) [IsProbabilityMeasure μ]
 (`α(0) = r₀`, `α' = θ − κα` for continuous `θ`) and `X = gaussDriver` the exponential driver.
 For `0 < κ`, the diffusion term of the library's Vasicek short rate is `σ·e^{−κt}` times the
 Wiener integral of the same kernel `e^{κu}` (`wienerIntegralLp_kernel_eq`,
-`vasicekShortRate_ae_eq_driver`); the pathwise identification of that Wiener integral with `X_t`
-is not proved. -/
+`vasicekShortRate_ae_eq_driver`); at each fixed time the Itô driver agrees almost surely with that
+Wiener integral for continuous Brownian paths (`gaussDriver_ae_eq_wienerIntegralLp`). -/
 noncomputable def gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (μ : Measure Ω) [IsProbabilityMeasure μ]
     (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   HullWhite.deterministic θ κ r₀ (t : ℝ)
@@ -660,5 +662,75 @@ theorem contracts_bondPrice_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
     vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t] with ω hprice hrate
   rw [hrate]
   exact hprice
+
+open ItoIntegralCLM ItoIntegralRiemannBridge WienerIntegralIto
+
+/-- At each time up to the horizon, the continuous local Itô driver represents the Wiener
+integral of the deterministic exponential kernel. -/
+theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
+    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
+    {κ : ℝ} (hκ : 0 ≤ κ) {t T : ℝ≥0} (ht : t ≤ T) :
+    gaussDriver μ hBm κ T t =ᵐ[μ] wienerIntegralLp B hB t (expKernelLp κ t) := by
+  let g (s : ℝ≥0) (_ : Ω) := Real.exp (κ * min (s : ℝ) (t : ℝ))
+  have hg (s) : StronglyMeasurable[(natFiltration hBm s : MeasurableSpace Ω)] (g s) :=
+    stronglyMeasurable_const
+  have hc (ω) : Continuous (fun s ↦ g s ω) := by dsimp [g]; fun_prop
+  have hb (s ω) : |g s ω| ≤ Real.exp (κ * (t : ℝ)) := by
+    dsimp only [g]
+    rw [abs_of_pos (Real.exp_pos _)]
+    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (min_le_right _ _) hκ)
+  have hemb : detEmbed (μ := μ) t hBm (expKernelLp κ t) =
+      processToLp (μ := μ) t hBm hg hc hb := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration (mΩ := mΩ) hBm).predictable
+    let m := measurePreserving_coe_timeMeasureHorizon t
+    let f := measurePreserving_fst_trimMeasure (μ := μ) t hBm
+    have h1 := (Lp.coeFn_compMeasurePreserving (p := 2) (expKernelLp κ t) m).trans
+      (m.quasiMeasurePreserving.ae_eq_comp (expKernel_memLp κ t).coeFn_toLp)
+    have h2 := Lp.coeFn_compMeasurePreserving (p := 2)
+      ((Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) m) (expKernelLp κ t)) f
+    refine Lp.ext ((h2.trans (f.quasiMeasurePreserving.ae_eq_comp h1)).trans ?_)
+    filter_upwards [processToLp_coeFn (μ := μ) t hBm hg hc hb,
+      ae_fst_mem_Ioc_trimMeasure (μ := μ) t hBm] with z hz hzt
+    rw [hz]
+    exact congrArg (fun x ↦ Real.exp (κ * x))
+      (min_eq_left (show (z.1 : ℝ) ≤ (t : ℝ) from hzt.2)).symm
+  have hloc := tendstoInMeasure_riemannσ_localItoIntegral hB T hBm hBc
+    (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) (fun _ ↦ stronglyMeasurable_const)
+    (fun _ ↦ by fun_prop) ht
+  have hsum (n) : riemannσ (B := B) g t n =
+      riemannσ (B := B) (fun s _ ↦ Real.exp (κ * (s : ℝ))) t n := by
+    funext ω
+    exact riemannσ_congr (fun s hs ↦ by simp [g, min_eq_left (show (s : ℝ) ≤ t from hs.2)]) n
+  have he := tendstoInMeasure_ae_unique hloc
+    ((tendstoInMeasure_riemannσ hB hBm hg hc hb t).congr
+      (fun n ↦ Filter.Eventually.of_forall (congrFun (hsum n))) Filter.EventuallyEq.rfl)
+  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
+  filter_upwards [he] with ω hω
+  simpa [gaussDriver, localItoProcess, AdaptedDrift.driftPath, hemb] using hω
+
+/-- At each fixed time the Hull–White Wiener short rate has the Itô rate as a version. -/
+theorem integratedRate_ae_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
+    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
+    (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (ht : t ≤ T) :
+    HullWhite.integratedRate hB θ κ σ r₀ hκ t =ᵐ[μ]
+      gaussRatePath θ κ σ r₀ μ hBm T t := by
+  filter_upwards [integratedRate_ae_eq_driver hB θ κ σ r₀ hκ t,
+    gaussDriver_ae_eq_wienerIntegralLp hB hBm hBc hκ.le ht] with ω hr hd
+  rw [hr, gaussRatePath, hd]
+
+/-- The zero-coupon contract is priced on the same Itô short-rate path that satisfies the
+Vasicek rate and bond-price differential equations, almost surely at each fixed time. -/
+theorem contracts_bondPrice_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
+    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (ht : t ≤ T) :
+    ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)
+        (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω
+      = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ)
+        (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBm T t ω) := by
+  filter_upwards [contracts_bondPrice_eq hB hBm r₀ θ σ hκ ht,
+    vasicekShortRate_ae_eq_driver hB hBm r₀ θ σ hκ t,
+    gaussDriver_ae_eq_wienerIntegralLp hB hBm hBc hκ.le ht] with ω hp hr hd
+  rw [hp, hr, gaussRatePath, hd, HullWhite.deterministic_const _ _ _ _ hκ.ne',
+    mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
 
 end MathFin.Rates

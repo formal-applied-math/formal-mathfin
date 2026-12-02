@@ -370,19 +370,10 @@ theorem pairFlipMeasure_map_fst (q1 q2 : ℝ≥0) (rho : ℝ) (hq1 : q1 ≤ 1)
     (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
     (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map (fun ω n ↦ (ω n).1)
       = coinFlipMeasure q1 hq1 := by
-  have hind : iIndepFun (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ (ω n).1)
-      (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h) :=
-    iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.1) (fun _ ↦ by fun_prop)
-  rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
-  refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
-  change (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
-      (Function.comp (fun x : Bool × Bool ↦ x.1) (fun ω : ℕ → Bool × Bool ↦ ω n))
-    = coinMeasure q1 hq1
-  rw [← Measure.map_map
-      (by fun_prop : Measurable (fun x : Bool × Bool ↦ x.1))
-      (by fun_prop : Measurable (fun ω : ℕ → Bool × Bool ↦ ω n)), pairFlipMeasure]
-  rw [congrArg (Measure.map (fun x : Bool × Bool ↦ x.1)) (Measure.infinitePi_map_eval _ n)]
-  exact pairPMF_toMeasure_map_fst q1 q2 rho hq1 h
+  unfold pairFlipMeasure coinFlipMeasure
+  rw [Measure.infinitePi_map_pi (fun _ : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure)
+    (fun _ ↦ measurable_fst)]
+  simp only [pairPMF_toMeasure_map_fst q1 q2 rho hq1 h]
 
 /-- The marginals are the coin-flip laws, second asset: the second asset's moves along the
 joint law are i.i.d. `Bernoulli(q2)` flips. -/
@@ -390,19 +381,10 @@ theorem pairFlipMeasure_map_snd (q1 q2 : ℝ≥0) (rho : ℝ) (hq2 : q2 ≤ 1)
     (h : ∀ b, 0 ≤ pairMass (q1 : ℝ) (q2 : ℝ) rho b) :
     (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map (fun ω n ↦ (ω n).2)
       = coinFlipMeasure q2 hq2 := by
-  have hind : iIndepFun (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ (ω n).2)
-      (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h) :=
-    iIndepFun_infinitePi (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x.2) (fun _ ↦ by fun_prop)
-  rw [iIndepFun.map_fun_eq_infinitePi_map (fun _ ↦ by fun_prop) hind, coinFlipMeasure]
-  refine congrArg Measure.infinitePi (funext fun n ↦ ?_)
-  change (pairFlipMeasure (q1 : ℝ) (q2 : ℝ) rho h).map
-      (Function.comp (fun x : Bool × Bool ↦ x.2) (fun ω : ℕ → Bool × Bool ↦ ω n))
-    = coinMeasure q2 hq2
-  rw [← Measure.map_map
-      (by fun_prop : Measurable (fun x : Bool × Bool ↦ x.2))
-      (by fun_prop : Measurable (fun ω : ℕ → Bool × Bool ↦ ω n)), pairFlipMeasure]
-  rw [congrArg (Measure.map (fun x : Bool × Bool ↦ x.2)) (Measure.infinitePi_map_eval _ n)]
-  exact pairPMF_toMeasure_map_snd q1 q2 rho hq2 h
+  unfold pairFlipMeasure coinFlipMeasure
+  rw [Measure.infinitePi_map_pi (fun _ : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure)
+    (fun _ ↦ measurable_snd)]
+  simp only [pairPMF_toMeasure_map_snd q1 q2 rho hq2 h]
 
 /-- The joint mass of the first `N` step-pairs is the product of the one-step masses. -/
 theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
@@ -410,139 +392,10 @@ theorem pairFlipMeasure_flips_preimage {q1 q2 rho : ℝ}
     (N : ℕ) (x : Fin N → Bool × Bool) :
     pairFlipMeasure q1 q2 rho h (flips N ⁻¹' {x})
       = ∏ i, ENNReal.ofReal (pairMass q1 q2 rho (x i)) := by
-  set xext : ℕ → Bool × Bool := fun k ↦ if hh : k < N then x ⟨k, hh⟩ else (true, true)
-    with hxext
-  have hpi : flips N ⁻¹' {x} = Set.pi (Finset.range N : Finset ℕ) fun k ↦ {xext k} := by
-    ext ω
-    constructor
-    · intro hall k hk
-      refine Set.mem_singleton_iff.2 ?_
-      simp only [hxext]
-      rw [dite_eq_left (mem_range.1 hk)]
-      exact congrFun (Set.mem_singleton_iff.1 hall) ⟨k, mem_range.1 hk⟩
-    · intro hall
-      refine Set.mem_singleton_iff.2 (funext fun i ↦ ?_)
-      have hp := hall i.1 (mem_range.2 i.2)
-      rw [Set.mem_singleton_iff] at hp
-      simp only [hxext] at hp
-      rw [dite_eq_left i.2] at hp
-      exact hp
-  rw [pairFlipMeasure, hpi, Measure.infinitePi_pi _ (fun _ _ ↦ measurableSet_singleton _),
-    Finset.prod_range
-      (fun k : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure {xext k})]
-  exact prod_congr rfl fun i _ ↦ by
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
-    simp only [hxext]
-    rw [dite_eq_left i.2]
+  simpa only [pairFlipMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
+    pairPMF_apply] using infinitePi_flips_preimage (pairPMF q1 q2 rho h).toMeasure N x
 
-/-! ### The pair filtration and the martingale property -/
-
-/-! ### The node average -/
-
-section NodeAverage
-
-variable {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 q2 rho b)
-
-/-- The `n`-th step-pair is independent of the first `n` step-pairs. -/
-lemma indep_pairFlip_pairFiltration (n : ℕ) :
-    Indep (MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance) (flipFiltration n)
-      (pairFlipMeasure q1 q2 rho h) := by
-  have hInd : iIndepFun (fun (i : ℕ) (ω : ℕ → Bool × Bool) ↦ ω i)
-      (pairFlipMeasure q1 q2 rho h) :=
-    iIndepFun_infinitePi (P := fun _ : ℕ ↦ (pairPMF q1 q2 rho h).toMeasure)
-      (X := fun (_ : ℕ) (x : Bool × Bool) ↦ x) (fun _ ↦ by fun_prop)
-  exact (hInd.indepFun_finset {n} (range n) (by simp) fun i ↦ measurable_pi_apply i).comp
-    (φ := fun x : ↥({n} : Finset ℕ) → Bool × Bool ↦ x (Subtype.mk n (mem_singleton_self n)))
-    (ψ := fun x : ↥(range n) → Bool × Bool ↦ fun i : Fin n ↦
-      x (Subtype.mk (i : ℕ) (mem_range.2 i.2)))
-    (measurable_pi_apply (X := fun _ : ↥({n} : Finset ℕ) ↦ Bool × Bool)
-      ⟨n, mem_singleton_self n⟩)
-    (by fun_prop)
-
-/-- The expected value of the `n`-th step-pair's indicator is its one-step mass. -/
-lemma integral_pairFlip_indicator (n : ℕ) (b : Bool × Bool) :
-    ∫ ω, (if ω n = b then (1 : ℝ) else 0) ∂pairFlipMeasure q1 q2 rho h
-      = pairMass q1 q2 rho b := by
-  have hmap : (pairFlipMeasure q1 q2 rho h).map (fun ω ↦ ω n)
-      = (pairPMF q1 q2 rho h).toMeasure :=
-    Measure.infinitePi_map_eval _ n
-  have hI := integral_map (μ := pairFlipMeasure q1 q2 rho h)
-    (φ := fun ω : ℕ → Bool × Bool ↦ ω n)
-    (f := fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0)
-    (measurable_pi_apply n).aemeasurable (measurable_of_countable _).aestronglyMeasurable
-  rw [hmap] at hI
-  refine hI.symm.trans ?_
-  rw [integral_fintype Integrable.of_finite]
-  simp [measureReal_def, pairPMF_apply, ENNReal.toReal_ofReal (h b), Finset.sum_ite_eq']
-
-/-- The conditional expectation given the first `n` step-pairs of an `(n + 1)`-adapted function
-is the four-cell node average of its children under the joint law. -/
-theorem condExp_pairFiltration_succ {n : ℕ} {f : (ℕ → Bool × Bool) → ℝ}
-    (hf : PathAdaptedAt (n + 1) f) :
-    (pairFlipMeasure q1 q2 rho h)[f | flipFiltration n] =ᵐ[pairFlipMeasure q1 q2 rho h]
-      fun ω ↦ ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b) := by
-  set μ := pairFlipMeasure q1 q2 rho h with hμ
-  have hA (b : Bool × Bool) : PathAdaptedAt n fun ω ↦ f (Function.update ω n b) := hf.fixFlip b
-  have hdec : f = ∑ b : Bool × Bool,
-      (fun ω ↦ f (Function.update ω n b)) *
-        (fun ω ↦ (if ω n = b then (1 : ℝ) else 0)) := by
-    funext ω
-    rw [Finset.sum_apply]
-    rcases hωn : ω n with ⟨c1, c2⟩
-    have hup : Function.update ω n ⟨c1, c2⟩ = ω := by
-      rw [← hωn]
-      simp
-    simp only [Pi.mul_apply, mul_ite, mul_one, mul_zero, hωn]
-    have hzero : ∀ b ∈ (Finset.univ : Finset (Bool × Bool)), b ≠ (c1, c2) →
-        ((if (c1, c2) = b then f (Function.update ω n b) else (0 : ℝ)) = 0) := by
-      intro b _ hb
-      have hnb : ¬((c1, c2) = b) := fun hc ↦ hb hc.symm
-      simp [hnb]
-    rw [Finset.sum_eq_single (c1, c2) hzero (by simp)]
-    simp [hup]
-  have hind_sm (b : Bool × Bool) :
-      StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → Bool × Bool ↦ ω n) inferInstance]
-        (fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) :=
-    ((measurable_of_countable
-        (fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0)).comp
-      (comap_measurable fun ω : ℕ → Bool × Bool ↦ ω n)).stronglyMeasurable
-  have hind_int (b : Bool × Bool) :
-      Integrable (fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) μ :=
-    Integrable.of_finite.comp_measurable
-      (g := fun x : Bool × Bool ↦ if x = b then (1 : ℝ) else 0) (measurable_pi_apply n)
-  have hind_cond (b : Bool × Bool) :
-      μ[(fun ω : ℕ → Bool × Bool ↦ (if ω n = b then (1 : ℝ) else 0)) | flipFiltration n]
-        =ᵐ[μ] fun _ ↦ pairMass q1 q2 rho b :=
-      (condExp_indep_eq (measurable_pi_apply n).comap_le (flipFiltration.le n) (hind_sm b)
-        (indep_pairFlip_pairFiltration h n)).trans
-        (by rw [integral_pairFlip_indicator h n b])
-  have hterm_adapted (b : Bool × Bool) :
-      PathAdaptedAt (n + 1)
-        ((fun ω ↦ f (Function.update ω n b)) *
-          (fun ω ↦ (if ω n = b then (1 : ℝ) else 0))) := by
-    intro ω ω' hω
-    have heq := (hf.fixFlip b).mono n.le_succ ω ω' hω
-    simp only [Pi.mul_apply, heq, hω n (Nat.lt_succ_self n)]
-  refine (condExp_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hdec ω)).trans ?_
-  refine (condExp_finsetSum (fun b _ ↦ (hterm_adapted b).integrable μ) _).trans ?_
-  refine (eventuallyEq_sum
-    (g := fun b ω ↦ f (Function.update ω n b) * pairMass q1 q2 rho b)
-    (fun b _ ↦ ?_)).trans ?_
-  · refine (condExp_mul_of_stronglyMeasurable_left
-        (stronglyMeasurable_flipFiltration_iff.2 (hA b))
-        ((hterm_adapted b).integrable μ) (hind_int b)
-        (m := flipFiltration n)).trans ?_
-    filter_upwards [hind_cond b] with ω hω
-    exact congrArg (fun c : ℝ ↦ f (Function.update ω n b) * c) hω
-  · refine Filter.Eventually.of_forall fun ω ↦ ?_
-    change (∑ i : Bool × Bool,
-      fun ω' ↦ f (Function.update ω' n i) * pairMass q1 q2 rho i) ω
-        = ∑ b : Bool × Bool, pairMass q1 q2 rho b * f (Function.update ω n b)
-    rw [Finset.sum_apply]
-    exact Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
-
-end NodeAverage
-
+/-! ### The joint node average and its martingale -/
 
 /-- **One-step node averages make a pair-space martingale.** A path process adapted to the
 step-pairs whose node averages close up,
@@ -553,11 +406,10 @@ theorem martingale_pair_of_oneStep {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass 
     (hM : ∀ n, PathAdaptedAt n (M n))
     (hstep : ∀ n ω, ∑ b : Bool × Bool, pairMass q1 q2 rho b * M (n + 1) (Function.update ω n b)
       = M n ω) :
-    Martingale M (flipFiltration (α := Bool × Bool)) (pairFlipMeasure q1 q2 rho h) :=
-  martingale_nat (fun n ↦ stronglyMeasurable_flipFiltration_iff.2 (hM n))
-    (fun n ↦ (hM n).integrable (pairFlipMeasure q1 q2 rho h)) fun n ↦
-      ((condExp_pairFiltration_succ h (hM (n + 1))).trans
-        (ae_of_all _ (hstep n))).symm
+    Martingale M flipFiltration (pairFlipMeasure q1 q2 rho h) := by
+  apply martingale_infinitePi_of_oneStep (pairPMF q1 q2 rho h).toMeasure hM
+  simpa [measureReal_def, PMF.toMeasure_apply_singleton, pairPMF_apply, ENNReal.toReal_ofReal (h _)]
+    using hstep
 
 /-! ### The two-asset tree -/
 
@@ -772,16 +624,8 @@ theorem pairFlipMeasure_trim_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
         ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (flipFiltration.le n)
       ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).trim (flipFiltration.le n)
         ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).trim (flipFiltration.le n) := by
-  have key {mu nu : Measure (ℕ → Bool × Bool)}
-      (hmx : mu.map (flips n) ≪ nu.map (flips n)) :
-      mu.trim (flipFiltration.le n) ≪ nu.trim (flipFiltration.le n) := by
-    refine Measure.AbsolutelyContinuous.mk fun A hA h0 ↦ ?_
-    obtain ⟨S, hS, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hA
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS] at h0
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS]
-    exact hmx h0
   obtain ⟨h₁, h₂⟩ := map_pairFlips_equiv hposP hposQ n
-  exact ⟨key h₁, key h₂⟩
+  exact ⟨trim_flipFiltration_absolutelyContinuous h₁, trim_flipFiltration_absolutelyContinuous h₂⟩
 
 
 /-- **The joint law with the CRR marginals prices the two-asset market.** Under no-arbitrage
@@ -833,13 +677,9 @@ theorem integral_comp_pairFlips {q1 q2 rho : ℝ} (h : ∀ b, 0 ≤ pairMass q1 
     (N : ℕ) (F : (Fin N → Bool × Bool) → ℝ) :
     ∫ ω, F (flips N ω) ∂pairFlipMeasure q1 q2 rho h
       = ∑ x, (∏ i, pairMass q1 q2 rho (x i)) * F x := by
-  rw [← integral_map (measurable_flips N).aemeasurable
-      (measurable_of_countable F).aestronglyMeasurable, integral_fintype Integrable.of_finite]
-  refine sum_congr rfl fun x _ ↦ ?_
-  rw [smul_eq_mul, measureReal_def, Measure.map_apply (measurable_flips N)
-    (measurableSet_singleton x), pairFlipMeasure_flips_preimage h N x, ENNReal.toReal_prod]
-  congr 1
-  exact prod_congr rfl fun i _ ↦ ENNReal.toReal_ofReal (h (x i))
+  simpa only [pairFlipMeasure, measureReal_def,
+    PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply,
+    ENNReal.toReal_ofReal (h _)] using integral_infinitePi_flips (pairPMF q1 q2 rho h).toMeasure N F
 
 /-- The first asset's spot after one step. -/
 lemma twoSpot1_one (S₀ u d : Fin 2 → ℝ) (ω : ℕ → Bool × Bool) :
