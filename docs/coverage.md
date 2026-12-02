@@ -339,6 +339,7 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   between them is formalized here. The sign of
   eq. (8) is stated in the module docstring: the equation as printed (PDF and text layer
   alike) omits the minus sign (Lemma 1.3 and eq. (19) fix it). Axioms-clean, `full`.
+
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
 
 One `full` entry in `benchmarks/black_scholes.json`. It adds one entry to
@@ -375,6 +376,7 @@ the corpus.
   step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
   Malliavin weights); the two Euler moment equalities are public module results (not snippet-pinned) and the entry
   certifies the two comparisons. Axioms-clean, `full`.
+
 ### The Ho–Lee bond price (2026-11-24)
 
 One `full` entry in `benchmarks/interest_rates.json`. It adds one
