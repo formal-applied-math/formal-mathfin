@@ -15,8 +15,9 @@ public import Mathlib.Analysis.Convex.Mul
 
 An index replicates its components: with weights `w`, component volatilities `σ` and a common
 pairwise correlation `ρ`, the replicated index's variance is the equicorrelation quadratic form
-`(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`). The module relates this fit to positive
-semidefiniteness and expresses a general unit-diagonal quadratic form as a weighted sum over distinct pairs.
+`(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`). The fit is subject to
+positive semidefiniteness. A general unit-diagonal quadratic form also gives a weighted sum
+over distinct pairs.
 
 * The **implied correlation** `impliedCorrelation` is the common correlation that reproduces an
   observed index variance: the equicorrelation identity is affine in `ρ`, so for a squared
