@@ -3378,3 +3378,12 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.Heston.hestonA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.hestonA
+/-! ### Jarrow–Yildirim: the identification and the real-rate drift shift (2026-12-02) -/
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.realRate_hasLaw_realMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.realRate_hasLaw_realMeasure
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price

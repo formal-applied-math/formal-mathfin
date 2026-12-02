@@ -1767,6 +1767,39 @@
         "formalization_scope": "Reduced core. jyYoyPayment_price in MathFin/Models/Rates/JarrowYildirim.lean adds only forwardMeasure_price to the forward identity jyYoyForward_eq_convexity, whose tower step (condExp_mul_of_stronglyMeasurable_left, integral_condExp) is the conditional-expectation pull-out; the Gaussian closed form is Inflation.Convexity.yoyConvexity_eq unchanged. Not derived: the martingale property of the forward index under Q^T (the conditional-expectation hypothesis), the Hull-White reconstitution form hR of the bond ratio, the means, variances and covariance of the rate deviations and the Hull-White loadings B^n, B^r (free inputs), their SDE-level derivation, and the real-rate drift shift."
       }
     },
+        {
+      "id": "mf-jy-inflation-identification",
+      "name": "Jarrow-Yildirim Identification and the Real-Rate Drift Shift (delta = -rho_rI*sigma_r*sigma_I)",
+      "domain": "mathematical_finance",
+      "description": "Two model-level Jarrow-Yildirim facts, stated as one-time laws at a horizon S on one pre-Brownian motion. Drift shift (eq. 17.9): the real short rate r = m + sigma_r*Integral f dB under the nominal measure Qn, with the index riding the driver kernel g, has under the real economy's measure Qr = forwardMeasure Qn (jyRealMeasureAccount hB S g) -- the S-forward measure of the reciprocal of the normalized index-driver exponential eps = exp(Integral g dB - |g|^2/2) -- the same variance and a mean higher by sigma_r*<f,g>; with the drivers' covariance tied to the correlation and the index volatility by <f,g> = rho_rI*sigma_I*S, the mean shift is rho_rI*sigma_r*sigma_I*S, i.e. the nominal-measure drift of the real short rate carries delta = -rho_rI*sigma_r*sigma_I per unit time (Bagaria ch. 17, Calculation 17.7, eq. 17.9). Identification (the hident of ZCSwap.forwardIndex_eq / breakeven_eq, derived): with the index the exchange rate I = I0*eps*Bn/Br and Bn, Br the nominal and real bank-account terminals, the discounted index-linked bond is priced on the real curve, E^Qn[I/Bn] = I0*E^Qr[1/Br].",
+      "code": {
+        "lean": "import MathFin.Models.Rates.JarrowYildirimDynamics\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Inflation.JarrowYildirim\nopen MathFin.WienerIntegralL2\nopen scoped NNReal InnerProductSpace\n\n/-- **The real rate under the real economy's measure** (the drift shift of eq. 17.9). -/\ntheorem jy_real_rate_drift_shift\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Qn : Measure Ω} [IsProbabilityMeasure Qn]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)\n    (m σr ρrI σI : ℝ) (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ))))\n    (hρ : ⟪f, g⟫_ℝ = ρrI * σI * S) :\n    HasLaw (fun ω ↦ m + σr * wienerIntegralLp B hB S f ω)\n      (gaussianReal (m + ρrI * σr * σI * S)\n        ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal))\n      (forwardMeasure Qn (jyRealMeasureAccount hB S g)) :=\n  realRate_hasLaw_realMeasure hB S m σr ρrI σI f g hρ\n\n/-- **The identification**: the index-linked bond is priced on the real curve. -/\ntheorem jy_identification\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Qn : Measure Ω} [IsProbabilityMeasure Qn]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)\n    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ : ℝ) (Bn Br : Ω → ℝ)\n    (hBnpos : ∀ ω, 0 < Bn ω) :\n    ∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω / Bn ω ∂Qn\n      = I₀ * ∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g)) :=\n  indexLinkedBond_realCurve_price hB S g I₀ Bn Br hBnpos\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 17 sec. 17.3 (Calculation 17.5, eqs. 17.6/17.7) and sec. 17.4, Calculation 17.7 (eq. 17.9); D. Brigo & F. Mercurio, Interest Rate Models - Theory and Practice, 2nd ed. (Springer, 2006), sec. 15.3 (the JY model, the drift shift of the real rate under the nominal measure); H. Dam, A. Macrina, D. Skovmand and D. Sloth, Rational Models for Inflation-Linked Derivatives, SIAM J. Financial Mathematics 11(4) (2020), 974-1006, sec. 2.2 of the arXiv version 1801.08804; R. Jarrow and Y. Yildirim, Pricing Treasury Inflation Protected Securities and Related Derivatives using an HJM Model, Journal of Financial and Quantitative Analysis 38(2) (2003), 337-358 (the model; not consulted)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.3, Calculation 17.5, eqs. 17.6/17.7; §17.4, Calculation 17.7, eq. 17.9"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§15.3 (the JY model)"
+          },
+          {
+            "key": "DamMacrinaSkovmandSloth2020",
+            "locator": "§2.2 of the arXiv version 1801.08804"
+          },
+          {
+            "key": "JarrowYildirim2003",
+            "locator": "pp. 337-358 (the model; not consulted)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full, in one-time-law form. Both statements are terminal-distribution facts at the horizon S, not SDE statements: the drift shift keeps the variance and moves the mean of the rate at S (that the rate follows an SDE with the shifted drift at every t, and the Ito product rule on I*P^r(t,T) with two correlated drivers, are not claimed -- the library's Ito product rule is single-driver); the identification is the terminal-slice form of the tradability of I*P^r(t,T) (E^Qn[I*B^r/B^n] = I0, the process-level martingale property in t is not claimed). Only the positivity of Bn is assumed (the proof cancels it); no hypothesis on Br -- the identity holds verbatim at Br = 0, where both sides are the junk value 0. The drift-shift statement needs no |rho_rI| <= 1 bound (the convention of Models/Rates/TimingAdjustment); the hypotheses hold jointly with f of squared integral sigma_r^2*S and g = sigma_I*(rho_rI*f/sigma_r + sqrt(1-rho_rI^2)*h) for any kernel h orthogonal to f with |h|^2 = S, so rho_rI is genuinely the drivers' correlation there. The forward-index martingale with V(0,T) and the exact year-on-year caplet of the frontier node are not here."
+      }
+    },
     {
       "id": "mf-on-backward-caplet-black",
       "name": "Backward-looking caplet: Black formula at the integrated damping variance",

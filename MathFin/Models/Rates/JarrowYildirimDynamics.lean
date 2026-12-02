@@ -153,16 +153,6 @@ theorem integral_jyExchangeDensity_eq_one (hB : IsPreBrownianReal B Qn) (S : ℝ
   rw [hint, hnorm, h, show ((-1 : ℝ) ^ 2) = 1 from by norm_num, one_mul, neg_add_cancel,
     Real.exp_zero]
 
-/-- The `NNReal` variance of a scaled law: `⟨c², _⟩ · wᵐ⁺ = (c²·w)ᵐ⁺`. -/
-private theorem nnreal_mk_mul_toNNReal {a w : ℝ} (ha : 0 ≤ a) :
-    NNReal.mk a ha * w.toNNReal = (a * w).toNNReal := by
-  apply NNReal.eq
-  rw [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal', Real.coe_toNNReal']
-  rcases le_or_gt w 0 with h | h
-  · have haw : a * w ≤ 0 := by nlinarith
-    rw [max_eq_right h, mul_zero, max_eq_right haw]
-  · rw [max_eq_left h.le, max_eq_left (mul_nonneg ha h.le)]
-
 /-- **The real rate under the real economy's measure** — the drift shift `δ = −ρ_{rI}σ_rσ_I`
 (Bagaria ch. 17 §17.4, Calculation 17.7, eq. (17.9)), in one-time-law form. The real short rate
 is `r = m + σ_r·∫₀ˢ f dB` under the nominal measure `Qn` (`f` its driver kernel), and the price
@@ -193,7 +183,16 @@ theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
       (gaussianReal m ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal)) Qn := by
     have h1 := gaussianReal_const_mul (wienerIntegralLp_hasLaw_gaussian hB S f) σr
     have h2 := gaussianReal_const_add h1 m
-    rw [show ((σr * 0 : ℝ) + m) = m from by ring, nnreal_mk_mul_toNNReal (sq_nonneg σr)] at h2
+    have hvar : NNReal.mk (σr ^ 2) (sq_nonneg σr)
+        * ((∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal)
+        = ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2)).toNNReal := by
+      apply NNReal.eq
+      rw [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal', Real.coe_toNNReal']
+      rcases le_or_gt (∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2) 0 with h | h
+      · have haw : σr ^ 2 * (∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2) ≤ 0 := by nlinarith
+        rw [max_eq_right h, mul_zero, max_eq_right haw]
+      · rw [max_eq_left h.le, max_eq_left (mul_nonneg (sq_nonneg σr) h.le)]
+    rw [show ((σr * 0 : ℝ) + m) = m from by ring, hvar] at h2
     refine ⟨h2.aemeasurable.congr (Filter.Eventually.of_forall fun ω ↦ ?_), ?_⟩
     · simp
     · refine (Measure.map_congr (Filter.Eventually.of_forall fun ω ↦ ?_)).trans h2.map_eq

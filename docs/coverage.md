@@ -26,6 +26,31 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Current Audit
 
+### Jarrow–Yildirim: the identification and the real-rate drift shift (2026-12-02)
+
+One `full` entry, `mf-jy-inflation-identification`, in `benchmarks/interest_rates.json`; module
+`MathFin/Models/Rates/JarrowYildirimDynamics.lean`. Two model-level facts the landed inflation
+layer carries as hypotheses, both as one-time laws at a horizon `S` on one pre-Brownian motion:
+
+* the real-rate drift shift of eq. (17.9) (`realRate_hasLaw_realMeasure`): under the real
+  economy's measure `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` — the `S`-forward
+  measure of the reciprocal of the normalized index-driver exponential, through
+  `hasLaw_forwardMeasure_wienerIntegralLp` — the real rate `m + σ_r·∫f dB` keeps its variance and
+  its mean shifts by `ρ_{rI}σ_rσ_I·S`; read from the nominal side, the drift carries
+  `δ = −ρ_{rI}σ_rσ_I` per unit time (Bagaria ch. 17, Calculation 17.7, eq. 17.9);
+* the identification (`indexLinkedBond_realCurve_price`), the `hident` of
+  `ZCSwap.forwardIndex_eq`/`breakeven_eq` derived: with the index the exchange rate
+  `I = I₀·ε·Bⁿ/Bʳ` (`jyIndexTerminal`, `ε` the normalized index-driver exponential), the
+  discounted index-linked bond prices on the real curve, `𝔼^{Qn}[I/Bⁿ] = I₀·𝔼^{Qʳ}[1/Bʳ]`;
+  the corollaries `forwardIndex_eq_of_realCurve_price` and `breakeven_eq_of_realCurve_price`
+  run eqs. (17.6)/(17.7) without the hypothesis.
+
+Not proved: the SDE-level statements (the shifted-drift SDE at every `t`, the Itô product rule on
+`I·Pʳ(t,T)` with two correlated drivers), the process-level martingale property of the exchange
+rate in `t`, the forward-index martingale with `V(0,T)`, and the exact year-on-year caplet —
+the frontier node `thm:jarrow-yildirim-index-sde` stays open, with the entry in its `core` list.
+The corpus goes from 935 entries (891 full) to 936 (892 full); reduced cores unchanged at 26.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
