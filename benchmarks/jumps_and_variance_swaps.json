@@ -69,6 +69,34 @@
       }
     },
     {
+      "id": "mf-gamma-swap-replication",
+      "name": "Gamma Swap Replication in a Market",
+      "description": "On a positive compact strike band, the payoff x log(x/κ) − x + κ is replicated by a 1/K strip of puts and calls. In a unit-numéraire pricing market the strip equals the expected payoff. If the forward starts at κ, is a driftless Itô process and stays in the band, the normalized strip equals the expected annualized floating leg, the integral of the squared absolute diffusion divided by the forward, normalized by κT.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.GammaSwap\n\nopen MeasureTheory MathFin MathFin.Contracts Set\nopen scoped NNReal\n\n/-- **Gamma swap replication in a market.** Under a pricing measure of a market with unit\nnumeraire, with `S_T ∈ [L, U]` almost surely and `0 < L ≤ κ ≤ U`, the expected gamma-swap\nreplication payoff is the market price of the gamma swap's `1/K` strip. -/\ntheorem gammaSwap_market_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)\n    {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U)\n    (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :\n    ∫ x, gammaSwapPayoff κ (M.asset () T x) ∂Q\n      = (∫ K in L..κ, K⁻¹ * M.price Q (europeanPut K T))\n        + ∫ K in κ..U, K⁻¹ * M.price Q (europeanCall K T) :=\n  MathFin.Market.IsPricingMeasure.integral_eq_gammaSwap hQ hN hL hLκ hκU hS\n\nopen MathFin.ItoIntegralL2 MathFin.ItoFormulaAdapted\n\n/-- The bounded-forward floating leg and its replicating strip have the same value. -/\ntheorem gamma_swap_weighted_variance {Ω : Type*} [MeasurableSpace Ω]\n    {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} [IsProbabilityMeasure Q]\n    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)\n    {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hT : 0 < T)\n    {B : ℝ≥0 → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B Q)\n    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)\n    {δ : ℝ≥0 → Ω → ℝ} (ha : ∀ s, StronglyMeasurable[natFiltration hBm s] (δ s))\n    (hc : ∀ ω, Continuous fun s ↦ δ s ω) {D : ℝ} (hb : ∀ s ω, |δ s ω| ≤ D)\n    (hX : ∀ s ≤ T, M.asset () s =ᵐ[Q]\n      adaptedItoProcess T hBm (processToLp (μ := Q) T hBm ha hc hb) κ (fun _ _ ↦ 0) s)\n    (hSm : Measurable (Function.uncurry (M.asset ())))\n    (hband : ∀ᵐ ω ∂Q, ∀ s ≤ T, M.asset () s ω ∈ Icc L U) :\n    M.gammaSwapFairStrike T Q κ L U =\n      (∫ ω, (∫ s in Ioc (0 : ℝ≥0) T, (δ s ω) ^ 2 / M.asset () s ω ∂timeMeasure) ∂Q) /\n        (κ * (T : ℝ)) :=\n  MathFin.Market.IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance hQ hN hL hLκ hκU hT hB hBm hBc ha hc hb hX hSm hband\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gamma swap replication and fair strike (Jacquier-Slaoui 2010, section 2; Carr-Madan 1998 for the option-strip replication of a general payoff; Demeterfi-Derman-Kamal-Zou 1999 only as the variance-swap strip, for contrast)",
+        "citations": [
+          {
+            "key": "JacquierSlaoui",
+            "locator": "section 2"
+          },
+          {
+            "key": "CarrMadan1998"
+          },
+          {
+            "key": "DemeterfiDermanKamalZou1999"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "The static replication uses Carr–Madan and only needs the terminal price in the band. The floating-leg identification assumes positive maturity, a jointly measurable asset confined almost surely throughout the horizon to a positive compact band, and a fixed-time version of the constructed driftless Itô process driven by a continuous-path pre-Brownian motion under the pricing law. The absolute diffusion is bounded, adapted and path-continuous. A smooth localization of the payoff supplies its 1/S curvature to the Itô drift identity, and Fubini gives the expected path integral. The general unbounded, nonzero-rate formula, mark-to-market value and Greeks are outside this reduced core."
+      }
+    },
+    {
       "id": "mf-variance-swap-drift-immunity",
       "name": "Variance Swap Fair Strike Is Drift-Immune (L² Realized Variance)",
       "description": "Realized variance of GBM log-returns along the uniform partition converges in mean-square to σ²T for ANY drift parameter μd: the variance-swap fair strike is a quadratic-variation functional, immune to the physical-vs-risk-neutral drift.",
