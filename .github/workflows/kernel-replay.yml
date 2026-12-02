@@ -28,6 +28,9 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
+      - '.github/workflows/kernel-replay.yml'
+      - 'scripts/kernel-replay.sh'
+      - 'scripts/replay-module.lean'
   workflow_dispatch:
   schedule:
     - cron: "17 5 1 * *"   # the 1st of each month, 05:17 UTC

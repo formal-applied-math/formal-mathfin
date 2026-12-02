@@ -25,10 +25,12 @@ for module in "${modules[@]}"; do
   index=$((index + 1))
   echo "::group::$module ($index/$total)"
   start=$SECONDS
-  if timeout --kill-after=10s 3m leanchecker "$module" < /dev/null; then
+  if output=$(MATHFIN_REPLAY_MODULE="$module" timeout --kill-after=10s 3m \
+      lean scripts/replay-module.lean < /dev/null) && [[ "$output" == "Kernel accepted $module" ]]; then
     echo "$module ok in $((SECONDS - start))s"
   else
     status=$?
+    printf '%s\n' "$output"
     echo "::error::$module failed kernel replay (exit $status, $((SECONDS - start))s)"
     failed+=("$module")
   fi
