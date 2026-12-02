@@ -19,8 +19,8 @@ intensity, by an amount that is a pure convexity.
 
 Here the mixing law is a probability measure `μ₁` and the horizon satisfies `0 ≤ T`; the random
 intensity is a hazard rate `h` with nonnegative sections, jointly measurable in `(s, ω)`, whose
-paths are interval-integrable on `[0, T]` almost surely and whose integrated intensity has an
-integrable mean. The mixed survival is the Cox mixing integral of
+paths are interval-integrable on `[0, T]` almost surely and whose integrated intensity is
+integrable. The mixed survival is the Cox mixing integral of
 `Models/Credit/Cox.lean`,
 and the survival of the mean-intensity hazard is
 `hazardSurvival (fun s ↦ ∫ ω, h s ω dμ₁) T` (`Models/Credit/HazardCurve.lean`). The measure
@@ -111,9 +111,9 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
 
 /-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
 `cox_mixingSurvival_ge_meanIntensitySurvival`, either the integrated intensity equals its own
-mean almost surely (the deterministic case), or the mixed survival integral is strictly greater
-than the survival curve of the mean-intensity hazard: a random intensity survives strictly
-better than its own average. -/
+mean almost surely, or the mixed survival integral is strictly greater than the survival curve
+of the mean-intensity hazard: a random intensity survives strictly better than its own average.
+A deterministic intensity is one case of the equality branch. -/
 theorem cox_mixingSurvival_gt_or_intensityConst
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -142,9 +142,10 @@ theorem cox_mixingSurvival_gt_or_intensityConst
     exact hstrict
 
 /-- **The survival probability of a Cox default time against the mean-intensity hazard** —
-through `cox_mixed_survival`, a default time on the product of the path space with the
-unit-exponential clock whose survival event is the clock beating the integrated intensity has
-survival probability at least `hazardSurvival` of the mean-intensity hazard. -/
+under the hypotheses of `cox_mixingSurvival_ge_meanIntensitySurvival`, through
+`cox_mixed_survival`: a default time on the product of the path space with the unit-exponential
+clock whose survival event is the clock beating the integrated intensity has survival
+probability at least `hazardSurvival` of the mean-intensity hazard. -/
 theorem cox_mixedSurvival_ge_meanIntensitySurvival
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)

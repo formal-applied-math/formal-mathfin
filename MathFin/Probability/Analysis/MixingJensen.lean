@@ -16,8 +16,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 Two measure-theoretic facts used by convexity arguments on expectations of exponentials, in
 `ENNReal` form so that survival integrals need no integrability of the exponentiated side.
 
-* **Jensen for the exponential.** For a probability measure, a measurable `Λ ≥ 0` with
-  integrable mean, the exponential of the negative mean is at most the mean of the
+* **Jensen for the exponential.** For a probability measure and an integrable random
+  variable `Λ ≥ 0`, the exponential of the negative mean is at most the mean of the
   exponentials: `ENNReal.ofReal (rexp (-∫ ω, Λ ω ∂μ)) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ`
   (`exp_jensen_of_nonneg`, Jensen's inequality `ConvexOn.map_integral_le` of `Real.exp`
   plus the conversion of a real integral of a nonnegative function into an `ENNReal`
@@ -39,11 +39,11 @@ identifications.
 
 ## Main results
 
-* `integrable_exp_neg_of_nonneg`: the exponential of the negative of a nonnegative random
-  variable is integrable (bounded by 1).
+* `integrable_exp_neg_of_nonneg`: under a finite measure, the exponential of the negative of
+  a measurable nonnegative random variable is integrable (bounded by 1).
 * `exp_jensen_of_nonneg`, `exp_jensen_strict_of_nonneg`, `exp_jensen_eq_of_ae_const`: the
   Jensen inequality, its strict dichotomy, and its equality case for an a.s. constant
-  intensity, for `exp ∘ (−·)`, in `ENNReal` form.
+  random variable, for `exp ∘ (−·)`, in `ENNReal` form.
 * `runningIntegral_nonneg`: the pathwise running integral of a nonnegative family is
   nonnegative (no measurability needed); `runningIntegral_measurable`: for a jointly
   measurable family it is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
@@ -81,8 +81,8 @@ theorem integrable_exp_neg_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ :
   exact (Real.exp_le_exp.2 (neg_nonpos.2 (hnn ω))).trans (by rw [Real.exp_zero])
 
 /-- **Jensen's inequality for the exponential, in `ENNReal` form**: for a probability measure
-and a measurable `Λ ≥ 0` with integrable mean, the exponential of the negative mean is at
-most the mean of the exponentials. -/
+and an integrable random variable `Λ ≥ 0`, the exponential of the negative mean is at most
+the mean of the exponentials. -/
 theorem exp_jensen_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ)
     (hnn : ∀ ω, 0 ≤ Λ ω) (hint : Integrable Λ μ) :
@@ -137,9 +137,9 @@ theorem exp_jensen_strict_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : 
     rw [hident, ← hconv, ← havg2]
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.exp_nonneg _)).2 hstrict
 
-/-- **Equality in `exp_jensen_of_nonneg` for an a.s. constant intensity**: if `Λ` equals its
-own mean almost surely, the two sides of `exp_jensen_of_nonneg` are equal — the degenerate
-branch of `exp_jensen_strict_of_nonneg`. -/
+/-- **Equality in `exp_jensen_of_nonneg` for an a.s. constant random variable**: if `Λ`
+equals its own mean almost surely, the two sides of `exp_jensen_of_nonneg` are equal — the
+degenerate branch of `exp_jensen_strict_of_nonneg`. -/
 theorem exp_jensen_eq_of_ae_const {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {Λ : Ω → ℝ}
     (hconst : ∀ᵐ ω ∂μ, Λ ω = ∫ ω' : Ω, Λ ω' ∂μ) :

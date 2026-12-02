@@ -42,8 +42,9 @@ dichotomy — strict unless the integrated intensity equals its own mean almost 
 (`StrictConvexOn.ae_eq_const_or_map_average_lt`); `cox_mixedSurvival_ge_meanIntensitySurvival`
 carries the bound to the survival probability of a Cox default time through `cox_mixed_survival`.
 The corpus goes from 924 to 925 entries: 878 full, 18 library wrappers, 29 reduced cores. Not
-proved: an unconditional strict inequality (the dichotomy's degenerate branch is the deterministic
-case) and any lower bound on the strictness gap.
+proved: an unconditional strict inequality (the dichotomy's degenerate branch is an a.s.
+constant integrated intensity — a deterministic intensity is one case of it) and any lower
+bound on the strictness gap.
 
 ### The 2026-11-25 merge
 
