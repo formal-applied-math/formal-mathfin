@@ -3378,3 +3378,15 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.Heston.hestonA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.hestonA
+
+/-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
+
+The first two Lundberg moments of the compound-Poisson aggregate claims
+(`Insurance/AggregateClaims.lean`). -/
+/-- info: 'MathFin.integral_id_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_id_compoundPoisson
+
+/-- info: 'MathFin.variance_id_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.variance_id_compoundPoisson

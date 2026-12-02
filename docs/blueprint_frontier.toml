@@ -32,14 +32,6 @@
 # `blueprint_issues check` enforces this.
 
 [[node]]
-label = "thm:cramer-lundberg-claims"
-title = "Cramér–Lundberg claims"
-statement = "In the Cramér–Lundberg model, with claims arriving as a Poisson process of rate λ and i.i.d. claim sizes of mean μ₁, the aggregate claims satisfy E[S_t] = λtμ₁, and the claims process compensated by λμ₁t is a martingale."
-uses = ["thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:lundberg-ruin-bound"
 title = "Lundberg ruin bound"
 statement = "In the Cramér–Lundberg model with an adjustment coefficient R, the ruin probability satisfies ψ(u) ≤ e^{−Ru} for every initial capital u, proved from the Lundberg exponential martingale."
