@@ -287,15 +287,6 @@ as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit 
 
 Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
 
-### The 2026-11-25 merge
-
-Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
-917 entries: 871 full (from 866), 18 library wrappers, 28 reduced cores (from 22); 889 are
-delivery-ready (`full` + `library_wrapper`). The dated sections below record what each pull
-request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
-scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
-entries, 29 reduced cores).
-
 ### The OU semigroup (2026-12-01)
 
 One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry to the corpus:
@@ -356,6 +347,15 @@ the corpus.
   step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
   Malliavin weights); the two Euler moment equalities are public module results (not snippet-pinned) and the entry
   certifies the two comparisons. Axioms-clean, `full`.
+
+### The 2026-11-25 merge
+
+Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
+917 entries: 871 full (from 866), 18 library wrappers, 28 reduced cores (from 22); 889 are
+delivery-ready (`full` + `library_wrapper`). The dated sections below record what each pull
+request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
+scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
+entries, 29 reduced cores).
 
 ### The Ho–Lee bond price (2026-11-24)
 

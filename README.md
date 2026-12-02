@@ -80,8 +80,8 @@ the Lean statements of selected results below and describes the scope of each.
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
 - **Reduced cores.** Twenty-nine of the results prove less than the theorem they are named after.
-  Two assume a structure whose fields include the textbook conclusion, eight rest on a named
-  hypothesis that is not proved, and nineteen prove a special case or part of the theorem. Each
+  Two assume a structure whose fields include the textbook conclusion, seven rest on a named
+  hypothesis that is not proved, and twenty prove a special case or part of the theorem. Each
   is listed in [`docs/coverage.md`](docs/coverage.md).
 - **Known gaps.** Girsanov is proved for bounded θ only; under Novikov's condition only
   E[Z_T] = 1 is proved. In the Brownian market only completeness ⇒ uniqueness of the pricing
