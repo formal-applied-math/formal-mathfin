@@ -47,7 +47,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
-### Martingale duality of the Snell envelope (2026-12-02, corpus 935→936)
+### Martingale duality of the Snell envelope (2026-12-02, corpus 955→956)
 
 Entry `mf-snell-duality` (`MathFin/Probability/Discrete/SnellDuality.lean`). Weak duality
 (`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward `Z` with horizon `N`,
@@ -67,8 +67,10 @@ perfect-foresight bound). Both headline theorems axiom-clean (curated guards in
 zero-initial hypothesis, and (for the strong form) the recentering of the dual martingale and
 the value side, every flip breaking the proof; and numerically checked against a two-step
 binomial model at three strikes and two degenerate points (the stopping value by enumeration
-of the rules, the recursion, and both duality statements agreeing to 1e-10). Net: corpus 935
-→ **936**, **892 full** + 18 = 910/936 delivery-ready, 26 reduced, 0 placeholders. Not proved:
+of the rules, the recursion, and both duality statements agreeing to 1e-10). Net: corpus 955
+→ **956**, **909 → 910 full** + 18 = 928/956 delivery-ready, 28 reduced, 0 placeholders
+(the entry was first delivered on a 936-entry corpus; the counts here are against the
+branch's base, the merged 955-entry main). Not proved:
 the Andersen–Broadie inner-simulation estimator of the dual martingale (Calculation 19.6 of
 the source) and any continuous-time form.
 
