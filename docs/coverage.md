@@ -2766,9 +2766,7 @@ compound-Poisson MGF is `compoundPoisson_mgf_of_indepFun`. The exponential-momen
 stronger than the moments need (`𝔼|X₀| < ∞` and `𝔼[X₀²] < ∞` suffice); the weaker forms are not
 formalized. Not proved: the compensated claims process `S_t − λμ₁t` as a martingale of the
 count's filtration, which needs the counting process's independent increments — the library's
-`PoissonCounting.map_count_eq_poissonMeasure` is the one-time marginal law only. A new
-a.e.-measurability lemma for the compound sum (`aemeasurable_compoundSum`) lands in the sum's
-own module. Corpus 955 → **956**, **910 full** + 18 = 928/956 delivery-ready, 28 reduced,
+`PoissonCounting.map_count_eq_poissonMeasure` is the one-time marginal law only. Corpus 955 → **956**, **910 full** + 18 = 928/956 delivery-ready, 28 reduced,
 0 placeholders.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |

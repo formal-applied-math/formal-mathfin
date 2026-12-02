@@ -92,18 +92,6 @@ def compoundSum {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω)
 theorem compoundSum_apply {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) :
     compoundSum N X ω = ∑ i ∈ Finset.range (N ω), X i ω := rfl
 
-/-- The compound sum is a.e.-measurable wherever the count and the claim sizes are: it is the
-range sum as a function of the count and the claims, composed with `(N, X)`. -/
-lemma aemeasurable_compoundSum {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (hN : AEMeasurable N μ)
-    (hX : AEMeasurable (fun ω i ↦ X i ω) μ) :
-    AEMeasurable (compoundSum N X) μ := by
-  change AEMeasurable (fun ω ↦ ∑ i ∈ Finset.range (N ω), X i ω) μ
-  have hprod : Measurable fun p : ℕ × (ℕ → ℝ) ↦ ∑ i ∈ Finset.range p.1, p.2 i :=
-    measurable_from_prod_countable_right fun n ↦
-      show Measurable fun j : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, j i by fun_prop
-  exact hprod.comp_aemeasurable (hN.prodMk hX)
-
 /-- **A block of claims has the MGF of the common claim MGF to the block's size.** For i.i.d.
 claim sizes `X`, the MGF of the aggregate `∑_{i∈S} Xᵢ` over any finite set `S` of claims is
 `M_X(t)^{|S|}`. -/
