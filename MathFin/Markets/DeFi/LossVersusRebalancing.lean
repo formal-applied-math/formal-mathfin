@@ -393,7 +393,7 @@ theorem cpPoolValue_eq_lpPortfolioValue (x0 y0 P : ℝ) (hx0 : 0 < x0) (hy0 : 0 
   rw [show (P * x0 / y0) * y0 / x0 = P from by field_simp]
   have h := eval_constantProductPayoff hx0 hy0 (0 : ℝ≥0) (fun _ _ => P) hP
   simp only [constantProductPayoff, Contracts.Payoff.eval, eval_sqrtObs] at h
-  show 2 * Real.sqrt (x0 * y0) * Real.sqrt P = _
+  change 2 * Real.sqrt (x0 * y0) * Real.sqrt P = _
   exact h
 
 /-- **The constant-product hedge holding is the pool's X reserve**: at the absolute price `P`,
