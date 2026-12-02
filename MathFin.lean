@@ -28,9 +28,15 @@ public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
+public import MathFin.Probability.Brownian.NowhereDifferentiable
+public import MathFin.Probability.Brownian.ReflectionPrinciple
 -- Markov-chain path law derived from the pin's Ionescu–Tulcea trajectory
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
+public import MathFin.Probability.Discrete.ExceptionClustering
+public import MathFin.Probability.Discrete.FiniteMarkovChain
+public import MathFin.Probability.Discrete.MarkovPathSpace
+public import MathFin.Probability.Discrete.MarkovErgodic
 public import MathFin.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
 -- first-interarrival law (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
@@ -62,6 +68,7 @@ public import MathFin.Probability.Jumps.PoissonCompensatedIntegralOperator
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFin.Probability.Brownian.Ito.ItoProcessQV
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Gaussian.GaussianSmallBall
 public import MathFin.Probability.Gaussian.BivariateGaussian
 public import MathFin.Probability.Gaussian.BivariateNormalCDF
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
@@ -90,6 +97,7 @@ public import MathFin.Probability.Brownian.BrownianQuadraticVariation
 public import MathFin.Probability.Brownian.UnifPart
 public import MathFin.Probability.Brownian.QuadraticVariationL2
 public import MathFin.Probability.Laws.ExpMin
+public import MathFin.Probability.Laws.ExponentialMGF
 public import MathFin.Probability.Discrete.OptionalSamplingInequality
 public import MathFin.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
@@ -107,6 +115,12 @@ public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Analysis.ExponentialDiscount
 public import MathFin.Probability.Analysis.Bisection
+-- The straddle form of the bisection method: a step preserves the straddle, and continuity
+-- plus an initial straddle converge the nested endpoints to a root
+public import MathFin.Probability.Analysis.BisectionStraddle
+-- Safeguarded bisection: any proposal point split at, kept inside the bracket, with the
+-- enclosure, the halving and the convergence of bisection
+public import MathFin.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
 public import MathFin.Probability.Laws.Quantile
@@ -118,6 +132,7 @@ public import MathFin.Probability.Laws.StudentT
 -- identity, Marshall–Olkin common shocks, correlation fallacies, extreme value theory (GEV, GPD,
 -- maxima of Poisson-many losses)
 public import MathFin.Probability.Laws.QuantileConvergence
+public import MathFin.Probability.Laws.BernoulliCount
 public import MathFin.Probability.Dependence.Copula
 public import MathFin.Probability.Dependence.Sklar
 public import MathFin.Probability.Dependence.CopulaFamilies
@@ -147,6 +162,8 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
 -- `IsStochasticIntegral` (Riemann–Stieltjes values, dominated convergence, uniqueness)
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
+public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
 public import MathFin.Probability.Martingales.BracketCompensator
@@ -172,6 +189,7 @@ public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFin.Probability.Analysis.StdSimplexMix
 public import MathFin.Probability.Analysis.StdSimplexProd
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
@@ -238,10 +256,16 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
 public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableRiemann
 -- The Itô integral of a predictable integrand with almost surely continuous paths
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFin.Probability.Brownian.Ito.ItoIntegralPredictableL2
 -- Itô's formula as an identity of processes; its stochastic term is a local martingale
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 -- The product rule for two Itô processes driven by one Brownian motion
 public import MathFin.Probability.Brownian.Ito.ItoProductRule
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactor
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorCutoff
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
+public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFin.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFin.Probability.Brownian.Ito.DriftPath
@@ -255,6 +279,9 @@ public import MathFin.Probability.Brownian.SimpleProcessPartition
 public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
 public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
+-- Novikov's criterion, analytic core: unit mean of the limit exponential (Hölder + truncation)
+public import MathFin.Probability.Brownian.Girsanov.NovikovCore
+public import MathFin.Probability.Brownian.Girsanov.NovikovIto
 public import MathFin.Probability.Brownian.Ito.ItoFormulaCLM
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
@@ -332,7 +359,9 @@ public import MathFin.Contracts.Instruments.CallPayoff
 public import MathFin.Contracts.Core
 public import MathFin.Contracts.Adapted
 public import MathFin.Contracts.Instruments.Options
+public import MathFin.Contracts.StaticHedge
 public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFin.Contracts.Instruments.Autocall
 public import MathFin.Contracts.Instruments.Credit
 public import MathFin.Risk.Credit.TrancheLeg
 
@@ -359,6 +388,7 @@ public import MathFin.Pricing.Duality.ConvexDuality
 -- duality, and uniqueness of the pricing measure on the Brownian filtration
 public import MathFin.Pricing.MarketCompleteness
 public import MathFin.Pricing.MarketCompletenessInPrice
+public import MathFin.Pricing.ContractHedge
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFin.Pricing.PricePathDrift
 public import MathFin.Pricing.PricingMeasureL2Density
@@ -393,6 +423,8 @@ public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
 public import MathFin.Pricing.Parity
+public import MathFin.Pricing.StaticHedge
+public import MathFin.Pricing.AutocallValue
 public import MathFin.Pricing.DiscreteMarket
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFin.Pricing.WienerIntegralForwardMeasure
@@ -419,6 +451,7 @@ public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Models.Rates.HullWhiteBondPriceAt
 public import MathFin.Models.Rates.HoLeeBondPrice
 public import MathFin.Models.BlackScholes.MonteCarloPricer
+public import MathFin.Models.BlackScholes.MonteCarloGreeks
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence
 public import MathFin.Models.ModelFree.VarianceSwapEquivalence
 public import MathFin.Models.BlackScholes.Call
@@ -444,6 +477,12 @@ public import MathFin.Models.BlackScholes.AsianGeometric
 -- Geometric-average Asian: n-date driver law + closed-form price via effective-BS reduction
 public import MathFin.Models.BlackScholes.AsianGeometricN
 public import MathFin.Models.BlackScholes.ImpliedVolatility
+-- Implied volatility for every arbitrage-free price: the sigma -> 0+ limit, existence on
+-- the whole no-arbitrage range, the impliedVol function, and bisection at a threshold
+public import MathFin.Models.BlackScholes.ImpliedVolExistence
+-- Bracketed iteration with a Newton proposal for the implied volatility: the proposal kept
+-- inside a straddling bracket, with the enclosure, the halving and the convergence of bisection
+public import MathFin.Models.BlackScholes.ImpliedVolNewton
 -- SABR (Hagan-Kumar-Lesniewski-Woodward 2002) lognormal implied-vol asymptotic
 -- approximation: eq. 2.17 -> eq. 2.18 as K -> f, backbone law, ATM Black-76 price
 public import MathFin.Models.StochVol.SABRImpliedVol
@@ -452,6 +491,9 @@ public import MathFin.Models.StochVol.SABRImpliedVol
 public import MathFin.Models.StochVol.SABRFlochKennedyLimits
 public import MathFin.Models.BlackScholes.LognormalMoments
 public import MathFin.Models.ModelFree.VarianceSwap
+-- gamma swap: replication payoff, its 1/K strip in a market, fair strike
+-- (consumes CarrMadanMarket; a sibling of the variance swap's 1/K^2 log strip)
+public import MathFin.Models.ModelFree.GammaSwap
 -- the volatility-swap fair strike under an assumed lognormal law of realized variance
 public import MathFin.Models.ModelFree.VolatilitySwapLognormal
 -- Merton (1976) jump-diffusion: Poisson-mixture price, compensation
@@ -543,11 +585,16 @@ public import MathFin.Models.ModelFree.CallSpreadDigital
 public import MathFin.Models.BlackScholes.DeltaHedge
 public import MathFin.Models.LocalVol.Dupire
 -- The Heston 2D affine transform at the generator/PDE level: the rho-shifted Riccati
--- closed forms, the pricing PDE, and the gated real-moment expectation
+-- closed forms, the pricing PDE, and the gated real-moment profile
 public import MathFin.Models.StochVol.Heston
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated
 -- deterministic variance
 public import MathFin.Models.StochVol.HestonSmallVolOfVol
+-- The Heston Riccati system at complex u in the little-Heston-trap branch (D, C and the PDE for
+-- the characteristic-function transform), and its agreement with the real Möbius closed forms
+public import MathFin.Models.StochVol.HestonCharacteristic
+public import MathFin.Models.StochVol.HestonCharacteristicReal
+public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
@@ -570,6 +617,7 @@ public import MathFin.Models.BlackScholes.SpotConvexity
 public import MathFin.Models.ModelFree.PriceBounds
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.MarketCallPrice
+public import MathFin.Models.ModelFree.StaticHedgeMarket
 public import MathFin.Models.ModelFree.RoperConverse
 -- Phase 13 additions:
 -- Quanto correction derived from a joint-Gaussian FX model (Girsanov-grounded)
@@ -589,6 +637,8 @@ public import MathFin.Models.Binomial.Bermudan
 public import MathFin.Models.Binomial.MartingaleRepresentation
 public import MathFin.Models.Binomial.EuropeanReplication
 public import MathFin.Models.Binomial.FlipPaths
+-- The two-asset binomial tree with correlated moves
+public import MathFin.Models.Binomial.CorrelatedTree
 -- Phase 13 additions:
 public import MathFin.Models.Binomial.Girsanov
 public import MathFin.Models.Binomial.SecondFTAP
@@ -672,6 +722,9 @@ public import MathFin.Models.Credit.CVA
 -- DVA from CVA: negate the exposure, swap in the bank's own default time; DVA as the integral
 -- of the expected negative exposure
 public import MathFin.Models.Credit.DVA
+-- Deterministic funding discount: the unit-stream integral factors through the risky annuity
+-- at the funding rate (uncollateralised, continuous funding, no recursion)
+public import MathFin.Models.Credit.Funding
 -- Phase 41: Vasicek SDE closed-form (full SDE, mean + variance)
 public import MathFin.Models.Rates.VasicekSDE
 -- Itô→pricing bridge: Vasicek terminal law derived (Wiener integral is Gaussian)
@@ -688,6 +741,8 @@ public import MathFin.Models.Rates.VasicekMarket
 -- risk-neutral terminal law
 public import MathFin.Models.Rates.VasicekMarketPDE
 public import MathFin.Models.Rates.VasicekMarketPriceOfRisk
+-- The Gaussian short rate solves its SDE, and the bond price satisfies dP/P = r dt - B sigma dB
+public import MathFin.Models.Rates.GaussianShortRateSDE
 -- Vasicek bond price as κ → 0⁺: the three-term cancellation limit to the driftless model
 public import MathFin.Models.Rates.VasicekZeroMeanReversionLimit
 -- The Nelson–Siegel/Svensson zero-rate at vanishing decay: the loading tends
@@ -725,11 +780,15 @@ public import MathFin.Models.BlackScholes.BlackScholesAsian
 public import MathFin.Models.BlackScholes.BlackScholesSDE
 public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.BlackScholesHedge
+public import MathFin.Models.BlackScholes.BlackScholesContractHedge
+public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PricingMeasureUnique
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
+-- The replicating holding in the stock is the delta
+public import MathFin.Models.BlackScholes.BlackScholesStockDelta
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.Binomial.BinomialCompleteMarket
 public import MathFin.Models.Binomial.BinomialLimit
@@ -885,6 +944,7 @@ public import MathFin.Risk.ValueAtRiskBisection
 public import MathFin.Risk.VaRSuperadditivity
 public import MathFin.Risk.DependenceUncertainty
 public import MathFin.Risk.DiscreteVaR
+public import MathFin.Risk.Backtest
 public import MathFin.Risk.RiskClosedForms
 public import MathFin.Risk.StudentTValueAtRisk
 public import MathFin.Risk.Elicitability
@@ -926,6 +986,9 @@ public import MathFin.Choice.Portfolio.SharpeFOCDerivation
 public import MathFin.Choice.Portfolio.CAPMEquilibrium
 public import MathFin.Choice.Portfolio.StochasticDiscountFactor
 public import MathFin.Choice.Portfolio.MarketSDF
+-- Ross's exact-factor arbitrage pricing theory: the no-arbitrage condition, the premia
+-- decomposition, and the CAPM equilibrium identifying the factor premium
+public import MathFin.Choice.Portfolio.ArbitragePricingTheory
 -- Phase 23: N-asset Markowitz Lagrangian FOC (forward direction)
 public import MathFin.Choice.Portfolio.MarkowitzLagrangian
 -- Phase 26: N-asset risk parity from log-barrier Lagrangian FOC
@@ -951,13 +1014,16 @@ public import MathFin.Choice.Performance.PurgedCV
 -- the mixture, and the vNM axioms verified for the induced preference (the soundness half,
 -- plus invariance of the preference under positive affine rescaling of the utility)
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
+public import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFin.Choice.Portfolio.Equicorrelation
+public import MathFin.Choice.Portfolio.Dispersion
 public import MathFin.Choice.Portfolio.SingleIndexModel
 public import MathFin.Choice.Portfolio.RegressionBeta
+public import MathFin.Choice.Portfolio.FuturesHedge
 
 -- Insurance
 public import MathFin.Insurance.StandardDeviationPrinciple
@@ -973,6 +1039,10 @@ public import MathFin.Insurance.BuhlmannCredibility
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFin.Insurance.ChainLadder
 public import MathFin.Insurance.EsscherPremium
+-- Collective risk theory: Lundberg's inequality for a random-walk surplus, and the Cramér–Lundberg
+-- adjustment equation of the embedded walk
+public import MathFin.Insurance.Lundberg
+public import MathFin.Insurance.CramerLundberg
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
@@ -1003,6 +1073,7 @@ public import MathFin.Markets.DeFi.LPContract
 public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 public import MathFin.Markets.Microstructure.GlostenMilgromMarket
 public import MathFin.Markets.Microstructure.GlostenMilgromSequential
+public import MathFin.Markets.Microstructure.Kyle
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFin.Models.Binomial.TrinomialMomentMatching

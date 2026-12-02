@@ -360,6 +360,7 @@ blurb = "CAPM, factor models, the stochastic discount factor"
 modules = [
   "MathFin.Choice.Portfolio.CAPM", "MathFin.Choice.Portfolio.CAPMEquilibrium",
   "MathFin.Choice.Portfolio.SingleIndexModel",
+  "MathFin.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
 landmarks = ["MathFin.CAPM_from_market_equilibrium"]
@@ -463,7 +464,8 @@ landmarks = ["MathFin.CVA.potentialFutureExposure_gaussian"]
 key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
-modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance"]
+modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance",
+  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────

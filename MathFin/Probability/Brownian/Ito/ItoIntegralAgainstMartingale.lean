@@ -510,7 +510,7 @@ theorem norm_sq_eq_toReal_lintegral_enorm_sq {α : Type*} {mα : MeasurableSpace
     ‖W‖ ^ 2 = (∫⁻ x, ‖(W : α → ℝ) x‖ₑ ^ 2 ∂ν).toReal := by
   have hrpow : eLpNorm (W : α → ℝ) 2 ν
       = (∫⁻ x, ‖(W : α → ℝ) x‖ₑ ^ ((2 : ℝ≥0∞).toReal) ∂ν) ^ (1 / ((2 : ℝ≥0∞).toReal)) :=
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num) (Lp.aestronglyMeasurable W)
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) (Lp.aestronglyMeasurable W)
   have hIeq : (∫⁻ x, ‖(W : α → ℝ) x‖ₑ ^ ((2 : ℝ≥0∞).toReal) ∂ν)
       = (∫⁻ x, ‖(W : α → ℝ) x‖ₑ ^ 2 ∂ν) :=
     lintegral_congr fun x ↦ by
@@ -556,7 +556,7 @@ theorem norm_sq_increment_eq_bracket (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
         · rw [hz, Set.indicator_of_mem hmem, one_mul,
             Set.indicator_of_mem (show z ∈ Set.Ioc a b ×ˢ (Set.univ : Set Ω) from
               ⟨hmem, Set.mem_univ _⟩)]
-        · rw [hz, Set.indicator_of_notMem hmem, zero_mul, enorm_zero, zero_pow two_ne_zero,
+        · rw [hz, Set.indicator_of_notMem hmem, zero_mul, eNorm_zero, zero_pow two_ne_zero,
             Set.indicator_of_notMem
               (show z ∉ Set.Ioc a b ×ˢ (Set.univ : Set Ω) from fun hprod ↦ hmem hprod.1)]
     _ = ∫⁻ z in Set.Ioc a b ×ˢ (Set.univ : Set Ω), ‖(φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2

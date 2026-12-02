@@ -81,14 +81,20 @@ theorem gridValue_eq_integral_snellEnvelope (hW : Measurable W.uncurry) (ha : Ad
   exact stoppingValue_eq_integral_snellEnvelope (gridReward_adapted ha K r q σ S T δ)
     (gridReward_integrable hW hK hr hS T δ) _
 
+omit [IsProbabilityMeasure P] in
+private theorem integral_toPhysicalRule_eq_gridReward
+    (η : StoppingRule (cappedGridFiltration 𝓕 T δ) ⌈T / δ⌉₊) (hδ : 0 < δ) :
+    (∫ ω, putReward W K r q σ S (η.toPhysicalRule hδ).time ω ∂P) =
+      ∫ ω, gridReward W K r q σ S T δ (η.time ω) ω ∂P := rfl
+
 theorem optimalGridRule_attains_value (hW : Measurable W.uncurry) (ha : Adapted 𝓕 W)
     (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S) (hδ : 0 < δ) :
     (∫ ω, putReward W K r q σ S (optimalGridRule P ha K r q σ S T hδ).time ω ∂P) =
       gridAmericanPutValue P 𝓕 W K r q σ S T δ := by
-  rw [gridValue_eq_discreteValue P W K r q σ S hδ]
-  have he := snellRule_attains_value (P := P) (gridReward_adapted ha K r q σ S T δ)
-    (gridReward_integrable hW hK hr hS T δ) ⌈T/δ⌉₊
-  convert! he using 1
+  let ha' := gridReward_adapted ha K r q σ S T δ
+  exact (integral_toPhysicalRule_eq_gridReward (P := P) (snellRule (P := P) ha' _) hδ).trans
+    ((snellRule_attains_value ha' (gridReward_integrable hW hK hr hS T δ) _).trans
+      (gridValue_eq_discreteValue P W K r q σ S hδ).symm)
 
 theorem optimalGridRule_payoffs_tendsto (hW : Measurable W.uncurry) (ha : Adapted 𝓕 W)
     (hpaths : ∀ ω, Continuous (fun t => W t ω))

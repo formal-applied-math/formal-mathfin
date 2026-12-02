@@ -38,7 +38,7 @@ theorem exists_sq_neg_one_of_nilpotent {A : Type*} [CommRing A] [Nontrivial A]
     ∃ u : A, u^2 = -1 := by
   obtain ⟨r, hr⟩ := hx
   induction r using Nat.strong_induction_on generalizing x with
-  | h r ih =>
+  | ind r ih =>
     rcases r with _ | (_ | n)
     · norm_num at hr
     · exact ⟨x, by simpa only [Nat.zero_add, pow_one, add_eq_zero_iff_eq_neg] using hr⟩
