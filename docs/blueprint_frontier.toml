@@ -81,14 +81,6 @@ area = "valuation/smile"
 family = "volatility"
 
 [[node]]
-label = "thm:implied-vol-existence"
-title = "Implied volatility for every arbitrage-free price"
-statement = "For every call price in the open interval allowed by no arbitrage, there is exactly one Black–Scholes volatility that reproduces it, and bisection and a safeguarded Newton iteration converge to it."
-uses = ["thm:bs-call", "thm:bs-delta"]
-area = "valuation/smile"
-family = "diffusions"
-
-[[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
 statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."
@@ -200,15 +192,6 @@ title = "Liquidation before maturity as first passage"
 statement = "The probability that a lending position is liquidated before time T equals the Black–Cox first-passage probability of its collateral ratio through the liquidation threshold."
 uses = ["thm:black-cox-default", "thm:aave-liquidation-kmv"]
 area = "risk/credit"
-family = "mechanisms"
-
-[[node]]
-label = "thm:kyle-equilibrium"
-title = "Kyle single-period equilibrium"
-statement = "In the one-period Kyle model with Gaussian fundamental value (variance σ_v²) and Gaussian noise trading (variance σ_u²), there is a linear equilibrium in which the market maker's price impact is λ = σ_v/(2σ_u)."
-uses = []
-ground = "Mathlib: Gaussian conditional expectation"
-area = "choice/trading"
 family = "mechanisms"
 
 [[node]]
@@ -468,13 +451,6 @@ area = "valuation/forwards"
 family = "term"
 
 [[node]]
-label = "thm:apt-pricing"
-title = "APT exact-factor pricing"
-statement = "In a market with K factors and no arbitrage, the expected excess return of each asset is E[Rᵢ] − r = Σₖ βᵢₖλₖ, where βᵢₖ are the factor loadings and λₖ the factor risk premia (exact-factor arbitrage pricing)."
-uses = ["def:emm", "thm:capm-equilibrium"]
-area = "choice/equilibrium"
-
-[[node]]
 label = "thm:log-optimal-numeraire"
 title = "Log-optimal portfolio is the numéraire"
 statement = "Prices deflated by the growth-optimal (log-optimal) portfolio are martingales under the physical measure, so an equivalent martingale measure is identified with the change of numéraire to that portfolio."
@@ -590,14 +566,6 @@ title = "Dupire local volatility"
 statement = "If call prices C(T,K) are sufficiently smooth in the maturity T and the strike K, then the local volatility consistent with them is determined by σ²(T,K) = (∂_T C + rK ∂_K C)/(½K² ∂²_K C)."
 uses = ["thm:bs-pde", "thm:feynman-kac-variable-coefficient", "thm:dupire-zero-rates"]
 core = ["mf-dupire-local-vol"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
-label = "thm:heston-cf"
-title = "Heston characteristic function"
-statement = "In the Heston model the characteristic function of the log-price has the affine form exp(C(τ,u) + D(τ,u)v₀ + iu log S₀) where C and D solve the Heston Riccati ordinary differential equations."
-uses = ["thm:heston-pde"]
 area = "valuation/volatility"
 family = "volatility"
 

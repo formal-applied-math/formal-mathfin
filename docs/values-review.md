@@ -131,6 +131,54 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-01 — corpus 955, modules 923 — the December contributed results
+
+Three independent readers compared the statements and their public descriptions, then traced
+the proofs to the objects and results already used by the library. The correlated Bernoulli
+table earns its place through its two CRR marginals. Both markets now use the same time change,
+finite-prefix observation map and notion of adaptedness. For independent draws from a fixed law on a nonempty finite discrete alphabet, the
+probability-weighted node sum is a version of the conditional expectation. The guarded Newton proposal earns
+its enclosure through the bisection step. Its guaranteed rate remains linear per iteration.
+
+The Monte Carlo payoff has the stated derivative almost surely and an integrable Lipschitz
+bound justifies differentiation under expectation. The gamma swap uses the same market strip
+and the constructed Itô drift identity to price its bounded-forward floating leg. The Vasicek
+contract price uses the same Itô rate path as its SDE at each fixed time. The Heston proof
+compares the principal logarithm with the global Riccati flow at every characteristic frequency.
+
+| Review lens | Example from the integrated proofs | Improvement made in this review |
+| --- | --- | --- |
+| Mathematical quality | The gamma curvature `1/S` gives both the option-strip weights and the Itô drift. | Identified the normalized strip with the expected floating leg of a bounded driftless forward. |
+| Upstream coherence | Mathlib's product-law projection gives the finite-prefix distribution. | Both CRR models now use that projection. |
+| Proof economy | Uniqueness of the Riemann-sum limit identifies the Wiener and Itô drivers. | The finite funding error estimate now requires only a nonnegative intensity. |
+| Architecture | The probability layer supplies one filtration and node average for both trees. | Both asset markets use the same time change, and both Itô filtrations use the same L² restriction operator. |
+| First principles | The funding recursion telescopes and its mesh error is bounded by discounted defaults. | Proved convergence to the existing Cox annuity and gave the coupon's default convention. |
+| Lean conventions | `eqOn_of_quadratic_riccati` uses derivative hypotheses and `Set.EqOn`. | Used it for both the real-strip coefficients and the characteristic-axis coefficients. |
+| Claim clarity | `exists_admissible_impliedCorrelation_iff` gives the sharp admissible interval. | Distinguished signed pair sums from convex averages and specified the clustering benchmark. |
+| Mathematical elegance | One integrable unit-stock payoff controls all spot perturbations. | Used it to differentiate under expectation after removing the null strike event. |
+
+### Ranked upgrades
+
+1. Connect risk backtesting to the losses that generate the observations. Independent daily
+   losses generate the exception indicators by thresholding at each marginal quantile.
+   [done: `valueAtRisk_exceptionCount_binomial`]
+2. Consume the pricing and analysis results at the point where their hypotheses suffice.
+   The APT proof obtains integrability from the pricing measure, Monte Carlo delta consumes
+   the asset-or-nothing valuation, and market bisection consumes the continuous threshold
+   theorem. [done: `ArbitragePricingTheory`, `MonteCarloGreeks` and `ImpliedVolExistence`]
+3. State what the model identifies. An arbitrary variance observation solves a real affine
+   equation, and the specified independence benchmark fixes a particular transition law.
+   The dispersion theorem handles zero correlation exposure explicitly. The finite funding roll
+   converges to the existing Cox annuity. [done: `exists_correlation_of_sq_sum_eq` and
+   `tendsto_fundedUnitRoll`]
+4. Use the same band energy for the Heston stability estimate and the arbitrary-horizon Picard
+   theorem. Removing the second construction also removed its repeated iteration bounds.
+   [done: `SDEExistence.bandEnergy` and `picardMap_exists_unique_fixedPoint_any_horizon`]
+5. Extend the shared finite-prefix path law to the remaining product-measure pricing
+   calculations in the two trees. [done: `Probability.Discrete.FiniteProductPaths`]
+
+
+
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0
 
 Three reviewers examined the martingale bounds and event proofs, their use of the stable Mathlib
@@ -149,6 +197,59 @@ preimages and their intersections with events in the past.
    pointwise relation. [done: `IsFilteredPreBrownian.congr`, `not_indepFun_mul` and the Doob–Meyer mesh bound]
 3. Record the provenance of the stable BrownianMotion and LeanArchitect revisions and update
    the finite-sum integral citation. [done: dependency pins, pin history and variance-swap bridge]
+
+## 2026-12-01 — corpus 939, modules 905 — shared stochastic integrals and the Heston generator
+
+Three independent source reviews examined the declaration-index duplicates, the two stochastic
+calculus entries outside the program map, and the relation between the Heston state and a traded
+asset. Comparing the elaborated types identified three Picard results already available on the
+same predictable space. The callers now use those results from `SDEExistence`. The common
+filtration still needs its own stochastic hypotheses. The energy estimates used by the CIR
+construction retain their original domain.
+
+The two-driver Itô formula and the filtration lift both depend on the terminal Itô operator for
+the supplied filtration. That operator is the shared blueprint definition. For the market
+connection, restrict the two integral kernels of a Heston state to each shorter horizon. When
+a traded asset realizes the exponential of its log-spot, the maturity derivative of the
+log-asset characteristic function is the library's backward generator applied to the affine
+transform. This identifies a distribution under the given law. A pricing-measure result would
+also require the market's deflated-asset martingale condition.
+
+The December integration above subsequently connected CIR stability to the same band energy
+and the arbitrary-horizon Picard theorem.
+
+## 2026-11-29 — corpus 939, modules 906 — reconcile Heston with v2.1.0
+
+Three independent read-only reviewers examined the merged tree against upstream `f8477b53`.
+The two upstream benchmark files retain their released entries alongside the four PR entries.
+
+* **Mathematical quality and first principles.** The release proves a guarded complex Riccati
+  solution and its real-strip specialization. The candidate constructs the state and identifies
+  its terminal law. Agreement on the open real moment strip does not identify the complex
+  logarithm for every characteristic frequency. The PDE entry now describes its own scope.
+* **Elegance.** The linear denominator is controlled by a Gram barrier. The trap proof instead
+  controls a branch of the logarithm. The strict unit-disk bound on the trap ratio is sufficient
+  for the right-half-plane argument. It need not hold for all admissible Heston parameters.
+* **Library coherence and architecture.** Upstream treats a pair of processes with one driver,
+  continuous coefficients and time-dependent tests. The candidate's mixed variation is for two
+  independent drivers on a common filtration. The filtration lift and the extra covariance
+  argument have distinct consumers. A next integration task is to factor shared deterministic
+  derivative and convergence lemmas.
+* **Economy and idiom.** The shared stochastic-integral uniqueness proof is used on both
+  filtrations. The older scalar time-measure and continuous-version helpers are candidates for
+  migration to the canonical time measure and Hausdorff-valued version agreement theorem.
+* **Concept clarity.** The coverage row and module descriptions now distinguish the guarded trap
+  coefficients, the stochastic transform, and the two Itô scopes. The characteristic-function
+  blueprint tag is reserved for the merge as requested by the maintainer.
+
+Local disposition and ranked follow-up: the merge preserves both upstream trap entries and
+the candidate's stochastic-transform entries, reconciles their descriptions, and rebuilds
+the affected targets. (1) For stochastic-calculus maintenance, consolidate continuous-version
+agreement against the Hausdorff-valued lemma and migrate its callers. (2) For probability
+maintenance, assess a shared time measure and filtered weighted-variation API.
+(3) For the Heston analytic layer, compare the trap and linear flow on specified complex
+branch domains if a consumer needs this representation; this is outside the requested
+characteristic-function review.
 
 ### Public name changes after the 4.36 upstream review
 
@@ -222,6 +323,34 @@ clipping bound. The rebuilt map has 197 proved nodes and no disconnected compone
    and exponential-MGF lemmas for upstream use. [#315]
 8. Extend the pricing and blueprint coverage through actual theorem dependencies. The static
    hedge priced by a market is the pattern to extend. [#450]
+
+## 2026-11-28 — corpus 928, modules 876 — Heston on the updated main branch
+
+Three independent read-only reviewers examined the combination of the Heston candidate with
+main at `9f1c0ab5`, focusing on the changed stochastic dependencies, prior review scope,
+and the descriptions published with the benchmarks.
+
+* **First principles and mathematical quality.** The state predicate records the SDE, and the
+  construction supplies a witness before identifying its law. The natural-filtration CIR integral
+  lifts to the common past by density. Continuity gives a single event for all times, which matters
+  when stopping. A useful subsequent interface would expose common-filtration pathwise uniqueness
+  directly for two state witnesses.
+* **Elegance.** The Gram-barrier proof prevents the denominator from vanishing even at endpoint
+  correlations. A continuous logarithm along the flow would be the next step toward a specific
+  complex little-trap branch. The maintainer identified the existing characteristic function as
+  the intended contribution to issue 99 and indicated blueprint tagging at merge.
+* **Coherence, architecture and economy.** Joint kernels use the upstream stochastic-integral
+  predicate. The new main also has a Hausdorff-valued continuous-version agreement lemma in
+  `LocalisationInMeasure` and a convergence-in-measure lemma for L¹ differences. Candidates for
+  consolidation include the two scalar continuous-version lemmas, the copy of Lebesgue time on
+  the nonnegative reals, and the weighted quadratic variation proofs for the two filtrations.
+  These findings concern proof reuse; the common-filtration lift has mathematical consumers.
+* **Concept clarity and idiom.** The two-state benchmark needs pathwise time continuity of drift
+  and diffusion; the published description and coverage row now include that condition. The
+  deterministic PDE node and the principal-log candidate module now distinguish the proved
+  characteristic function from the remaining logarithm comparison. The ordinary CIR construction
+  leaves the rough Volterra problem MF-OP-001 open. The unrestricted time-dependent two-state
+  blueprint is also open.
 
 ## 2026-11-25 — corpus 921, modules 808 — the recorded backlog cleared: every item done, filed or retired
 
@@ -502,6 +631,50 @@ custom syntax, `unsafe`, `extern` or new axiom in any added Lean or snippet; eve
 is MathFin or Mathlib; no bidirectional-text or zero-width characters. Ledger rows restored only
 where the recorded input hash equals the merged tree's; the rest re-verified on runners. One
 umbrella `lake build` and the blueprint export on a runner, then `build.yml`.
+
+## 2026-11-24 — corpus 910, modules 858 — Heston characteristic function
+
+Three independent read-only reviewers examined the stochastic integration, transform and
+corpus interfaces in the local issue 99 candidate. The following decisions concern this branch.
+
+* **Mathematical quality.** The stopped characteristic function has an integrable unit bound.
+  The next analytic step is to compare its coefficients with a specified complex logarithm
+  along the characteristic axis, including the degenerate-root cases.
+* **Library coherence.** The terminal integral of joint predictable kernels satisfies
+  BrownianMotion's stochastic-integral characterization. The review found a second scalar
+  driver record at the input. The revision uses the library's filtered scalar driver directly;
+  joint future independence remains an input of the Brownian pair.
+* **Proof economy.** The curry-to-L² identity has a consumer in the two-state formula.
+  The natural and common filtrations previously repeated the same monotone-class uniqueness
+  argument. The candidate now specializes one generic proof and retains the old public
+  statements. The next cleanup is to audit the remaining elementary-process convenience lemmas.
+* **Architecture.** The CIR construction uses the isometry for lifting kernels to a larger
+  filtration. The process-domain and class-selector generalization lets the native bracket
+  integral and the joint integral share the same representation. The L² and pathwise layers
+  should continue to be compared at the level of their actual kernel domains.
+* **First principles.** The characteristic-function theorem constructs an SDE state and
+  identifies its law at all real frequencies. The existing common-filtration uniqueness theorem
+  could also be exposed on the state predicate once a caller needs it.
+* **Idiomatic interfaces.** The all-time spatial formula places every time inside the
+  almost-sure event. A future general two-process formula should reuse the predictable product
+  kernel and identify its representative directly.
+* **Concept clarity.** The two-state benchmark now spells out the function and coefficient
+  restrictions. The real-strip comparison concerns deterministic transforms at zero terminal
+  variance weight. The unrestricted time-dependent two-process formula remains a frontier item.
+* **Elegance.** The Gram-barrier argument rules out zeros of the linear-flow denominator at
+  endpoint correlations as well. A continuous logarithm of that denominator is a natural
+  intermediate result for the classical little-trap representation.
+
+A read-only follow-up on the revised stochastic layer found one shared uniqueness argument and
+no remaining scalar driver object alongside `IsFilteredPreBrownian`. A baseline-to-candidate
+Lean comparison checked the 41 original public declarations of the natural-filtration module.
+Forty expanded types printed identically. For the remaining type, the displayed compiler-generated
+proof of a numeral instance changed; the exact original statement elaborated with the new theorem.
+
+The two-state benchmark names the bounded-derivative, two-driver theorem it actually derives.
+Its full status applies to that restricted result. The one-driver frontier theorem with general
+time-dependent testing and the specific complex-axis little-trap branch are separate tasks.
+This local review does not record an upstream maintainer decision.
 
 ## 2026-11-19 — corpus 903, modules 790 — one concept, one object: the seven duplicates of the trunk table tied or removed
 
