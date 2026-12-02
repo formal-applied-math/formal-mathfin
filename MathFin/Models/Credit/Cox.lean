@@ -363,7 +363,7 @@ private theorem coxDefaultTime_survSet {h : ℝ → ℝ} (hh : Continuous h)
       rw [hinv_eq] at hle
       linarith
   filter_upwards [expClock_nonneg_ae hξmeas hξlaw] with ω hω
-  exact propext (hpt ω hω)
+  exact hpt ω hω
 
 /-- The clock CDF event, a.e.: `{τ ≤ a} = {ξ ≤ Λ a}` (for every `a`). -/
 private theorem coxDefaultTime_cdfSet {h : ℝ → ℝ} (hh : Continuous h)
@@ -386,7 +386,7 @@ private theorem coxDefaultTime_cdfSet {h : ℝ → ℝ} (hh : Continuous h)
       rw [hinv_eq] at hlt
       linarith
   filter_upwards [expClock_nonneg_ae hξmeas hξlaw] with ω hω
-  exact propext (hpt ω hω)
+  exact hpt ω hω
 
 /-- **The Cox survival identity, deterministic-intensity layer.** With `h`
 continuous, strictly positive, and `∫₀ᵗ h → ∞`, the default time built by

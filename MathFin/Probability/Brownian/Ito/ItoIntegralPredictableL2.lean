@@ -85,7 +85,7 @@ theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable 
   have hmeasP : Measurable[(natFiltration hBmeas).predictable]
       fun z ↦ ‖Function.uncurry θ z ^ 2‖ₑ := by
     letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
-    exact hg.measurable.enorm
+    exact hg.measurable.eNorm
   rw [lintegral_trim hm hmeasP,
     lintegral_prod _ (hmeasP.mono hm le_rfl).aemeasurable]
   have hle : ∫⁻ s, ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ ∂(timeMeasureHorizon T)
@@ -98,7 +98,7 @@ theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable 
     obtain ⟨hint, hbound⟩ := hC s hs
     calc ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ
         = ENNReal.ofReal (∫ ω, ‖θ s ω ^ 2‖ ∂μ) :=
-          (ofReal_integral_norm_eq_lintegral_enorm hint).symm
+          (ofReal_integral_norm_eq_lintegral_eNorm hint).symm
       _ = ENNReal.ofReal (∫ ω, θ s ω ^ 2 ∂μ) := by
           simp only [norm_pow, Real.norm_eq_abs, sq_abs]
       _ ≤ ENNReal.ofReal C := ENNReal.ofReal_le_ofReal hbound

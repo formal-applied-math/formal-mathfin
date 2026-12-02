@@ -88,8 +88,8 @@ information of the flips made by `t`, the spot after them, and the money market 
 `n` steps as numéraire. -/
 noncomputable def market (P : Measure (ℕ → Bool)) (S₀ u d ρ : ℝ) (hh : 0 ≤ h) :
     Market Unit (ℕ → Bool) :=
-  DiscreteMarket.ofTimeChange P flipFiltration (monotone_floor_div hh) (spotPath S₀ u d)
-    (fun n ↦ Real.exp (ρ * n)) (fun _ ↦ Real.exp_pos _) fun n ↦
+  DiscreteMarket.ofTimeChange P flipFiltration (monotone_floor_div hh) (fun _ ↦ spotPath S₀ u d)
+    (fun n ↦ Real.exp (ρ * n)) (fun _ ↦ Real.exp_pos _) fun _ n ↦
       stronglyMeasurable_flipFiltration_iff.2 (pathAdaptedAt_spotPath S₀ u d n)
 
 /-- The deflated spot of the binomial market is the discounted spot after the steps made. -/

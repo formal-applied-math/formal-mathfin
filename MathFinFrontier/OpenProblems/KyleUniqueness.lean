@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -19,8 +19,8 @@ Whether another equilibrium exists among all Borel strategies was a long-standin
 Monteiro–Tourky (ANU Working Paper 708, August 2026, Theorem 1.1) report that it is unique.
 Their proof has not been checked here, and the catalogue records the problem as
 `resolution_reported` (`docs/research-problems/problems.json`). Proving this statement settles
-it. The converse, that Kyle's pair is an equilibrium, is the frontier node
-`thm:kyle-equilibrium`.
+it. The converse, that Kyle's pair is an equilibrium in this sense, is
+`MathFin.kyleEquilibrium_exists` (blueprint node `thm:kyle-equilibrium`).
 
 The statement follows the paper's definition of equilibrium (§1, conditions 1 and 2):
 the value `V ~ N(m, τ²)` and the noise demand `U ~ N(0, σ²)` are independent; the insider's
