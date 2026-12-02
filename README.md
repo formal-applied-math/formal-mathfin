@@ -149,6 +149,7 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 Raphael Coelho maintains the library, with contributions from:
 
+- [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price and the CIR bond loadings.

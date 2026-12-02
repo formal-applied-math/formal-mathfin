@@ -16,7 +16,10 @@ The two model-level facts that the landed inflation layer
 are stated here as one-time laws at a horizon `S` (terminal distributions of Wiener integrals
 against one pre-Brownian motion), not as SDE statements: the drift shift keeps its variance and
 moves its mean; the identification is a change-of-measure transport. The SDE shape of Bagaria's
-Calculation 17.7 (the Itô product rule on `I·Pʳ` with two correlated drivers) is not claimed.
+Calculation 17.7 is not claimed: the library's Itô formulae cover one Brownian driver
+(`MathFin.ItoFormulaAdapted`) and an independent Brownian pair with bounded spatial derivatives
+(`MathFin.FilteredIto.CommonIto.ito_formula`), while the product `I·Pʳ` rides correlated drivers
+with unbounded (linear) tests.
 
 Write `ε = exp(∫₀ˢ g dB − ⟪g,g⟫/2)` for the normalized exponential of the index driver kernel
 `g` (the Doléans exponential of the index's driving Brownian motion), `Bⁿ` and `Bʳ` for the
@@ -65,8 +68,9 @@ with the price index in the place of the exchange rate.
 
 One-time laws only. The drift shift is a statement about the terminal distribution of the real
 rate at `S`; that the rate follows an SDE with the shifted drift at every `t`, and the Itô
-product rule on `I·Pʳ(t,T)` with two correlated drivers, are not claimed (the library's Itô
-product rule is single-driver). The identification is the terminal-slice form of the tradability
+product rule on `I·Pʳ(t,T)`, are not claimed: the library's Itô formulae cover one Brownian
+driver and an independent pair with bounded spatial derivatives, while `I·Pʳ` rides correlated
+drivers with unbounded (linear) tests. The identification is the terminal-slice form of the tradability
 of `I·Pʳ(t,T)`: the exchange rate `I·Bʳ/Bⁿ = I₀·ε` is a normalized exponential martingale at the
 horizon, which is what `𝔼^{Qn}[I·Bʳ/Bⁿ] = I₀` says; the process-level martingale property in `t`
 is not claimed. The forward-index martingale with `V(0,T)` and the exact year-on-year caplet of

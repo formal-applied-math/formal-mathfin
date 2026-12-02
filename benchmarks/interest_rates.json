@@ -1767,7 +1767,7 @@
         "formalization_scope": "Reduced core. jyYoyPayment_price in MathFin/Models/Rates/JarrowYildirim.lean adds only forwardMeasure_price to the forward identity jyYoyForward_eq_convexity, whose tower step (condExp_mul_of_stronglyMeasurable_left, integral_condExp) is the conditional-expectation pull-out; the Gaussian closed form is Inflation.Convexity.yoyConvexity_eq unchanged. Not derived: the martingale property of the forward index under Q^T (the conditional-expectation hypothesis), the Hull-White reconstitution form hR of the bond ratio, the means, variances and covariance of the rate deviations and the Hull-White loadings B^n, B^r (free inputs), their SDE-level derivation, and the real-rate drift shift."
       }
     },
-        {
+    {
       "id": "mf-jy-inflation-identification",
       "name": "Jarrow-Yildirim Identification and the Real-Rate Drift Shift (delta = -rho_rI*sigma_r*sigma_I)",
       "domain": "mathematical_finance",
@@ -1797,7 +1797,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full, in one-time-law form. Both statements are terminal-distribution facts at the horizon S, not SDE statements: the drift shift keeps the variance and moves the mean of the rate at S (that the rate follows an SDE with the shifted drift at every t, and the Ito product rule on I*P^r(t,T) with two correlated drivers, are not claimed -- the library's Ito product rule is single-driver); the identification is the terminal-slice form of the tradability of I*P^r(t,T) (E^Qn[I*B^r/B^n] = I0, the process-level martingale property in t is not claimed). Only the positivity of Bn is assumed (the proof cancels it); no hypothesis on Br -- the identity holds verbatim at Br = 0, where both sides are the junk value 0. The drift-shift statement needs no |rho_rI| <= 1 bound (the convention of Models/Rates/TimingAdjustment); the hypotheses hold jointly with f of squared integral sigma_r^2*S and g = sigma_I*(rho_rI*f/sigma_r + sqrt(1-rho_rI^2)*h) for any kernel h orthogonal to f with |h|^2 = S, so rho_rI is genuinely the drivers' correlation there. The forward-index martingale with V(0,T) and the exact year-on-year caplet of the frontier node are not here."
+        "formalization_scope": "Full, in one-time-law form. Both statements are terminal-distribution facts at the horizon S, not SDE statements: the drift shift keeps the variance and moves the mean of the rate at S (that the rate follows an SDE with the shifted drift at every t, and the Ito product rule on I*P^r(t,T), are not claimed -- the library's Ito formulae cover one Brownian driver and an independent pair with bounded spatial derivatives, while I*P^r rides correlated drivers with unbounded (linear) tests); the identification is the terminal-slice form of the tradability of I*P^r(t,T) (E^Qn[I*B^r/B^n] = I0, the process-level martingale property in t is not claimed). Only the positivity of Bn is assumed (the proof cancels it); no hypothesis on Br -- the identity holds verbatim at Br = 0, where both sides are the junk value 0. The drift-shift statement needs no |rho_rI| <= 1 bound (the convention of Models/Rates/TimingAdjustment); the hypotheses hold jointly with f of squared integral sigma_r^2*S and g = sigma_I*(rho_rI*f/sigma_r + sqrt(1-rho_rI^2)*h) for any kernel h orthogonal to f with |h|^2 = S, so rho_rI is genuinely the drivers' correlation there. The forward-index martingale with V(0,T) and the exact year-on-year caplet of the frontier node are not here."
       }
     },
     {
