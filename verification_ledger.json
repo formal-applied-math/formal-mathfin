@@ -4577,9 +4577,9 @@
     "mf-mixed-hazard-jensen": {
       "benchmark_file": "credit.json",
       "date": "2026-12-02",
-      "elapsed_s": 3.3,
-      "input_hash": "f32cc4cdb990e36915862397d03af897f26fdf857d67d975ea258f99ebab6503",
-      "verified_at_commit": "4c690cb"
+      "elapsed_s": 3.7,
+      "input_hash": "6e771e5918f3f1e36fa61d11613c94c4f98a7f7819022d35e39e5ffbbc652889",
+      "verified_at_commit": "6b721d9"
     },
     "mf-mm-matrix-riccati": {
       "benchmark_file": "market_microstructure.json",
