@@ -98,7 +98,7 @@ lemma aemeasurable_compoundSum {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Mea
     {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (hN : AEMeasurable N μ)
     (hX : AEMeasurable (fun ω i ↦ X i ω) μ) :
     AEMeasurable (compoundSum N X) μ := by
-  show AEMeasurable (fun ω ↦ ∑ i ∈ Finset.range (N ω), X i ω) μ
+  change AEMeasurable (fun ω ↦ ∑ i ∈ Finset.range (N ω), X i ω) μ
   have hprod : Measurable fun p : ℕ × (ℕ → ℝ) ↦ ∑ i ∈ Finset.range p.1, p.2 i :=
     measurable_from_prod_countable_right fun n ↦
       show Measurable fun j : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, j i by fun_prop

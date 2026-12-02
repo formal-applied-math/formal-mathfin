@@ -1009,6 +1009,8 @@ public import MathFin.Insurance.EsscherPremium
 -- adjustment equation of the embedded walk
 public import MathFin.Insurance.Lundberg
 public import MathFin.Insurance.CramerLundberg
+-- The first two Lundberg moments of the aggregate claims
+public import MathFin.Insurance.AggregateClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
