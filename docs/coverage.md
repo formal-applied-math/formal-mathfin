@@ -57,8 +57,8 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
   `ρ_imp = (V − ∑ wᵢ²σᵢ²)/((∑ wᵢσᵢ)² − ∑ wᵢ²σᵢ²)` with its defining equation
   (`indexVar_impliedCorrelation`), uniqueness of the solve while the squared weighted-volatility
   sum differs from the weighted variance sum (`impliedCorrelation_unique`), and the boundary
-  where the two agree: every common correlation reproduces the same variance and the observation
-  identifies none (`indexVar_const_of_sq_sum_eq`). The Bossu proxy `V/(∑ wᵢσᵢ)²` and its exact
+  where the two agree: only the diagonal variance is attainable and every parameter fits it
+  (`exists_correlation_of_sq_sum_eq`). The Bossu proxy `V/(∑ wᵢσᵢ)²` and its exact
   gap `(1 − ρ)·∑ wᵢ²σᵢ²/(∑ wᵢσᵢ)²` over the common correlation at a nonzero squared
   weighted-volatility sum (`bossuProxy_eq_add_gap`), the proxy sitting between the correlation
   and one at nonnegative weights and volatilities with `ρ ≤ 1` (`bossuProxy_between`), and the
@@ -81,9 +81,15 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
   vega/gamma/theta-flat weighting strategies, and the realised correlation as a random
   variable. Axioms-clean, `full`.
 
+For nondegenerate dispersion observations, `exists_admissible_impliedCorrelation_iff`
+gives the positive-semidefinite fit criterion. With at least two assets the solved
+parameter must lie between `−1/(d−1)` and one. `realisedCorrelation_eq_pairAverage`
+identifies the unit-diagonal variance ratio with the off-diagonal weighted pair average.
+
 ### Gamma swap replication and fair strike (2026-11-28)
 
-One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file). It is `reduced_core` because the Itô identification of the strip with the floating leg is not derived and no stochastic process appears; the three public theorems instantiate `carrMadan_spanning` / `integral_eq_carrMadan` at one payoff.
+One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entries in that file). The complete strike range and nonzero-rate formula in the source are outside this entry. The
+finite-band proof includes both static replication and the Itô floating-leg identity.
 
 - **`mf-gamma-swap-replication`** (MathFin/Models/ModelFree/GammaSwap.lean): the gamma swap
   (Jacquier–Slaoui arXiv:1004.0125, section 2) runs on the payoff
@@ -100,9 +106,11 @@ One `reduced_core` entry in `benchmarks/jumps_and_variance_swaps.json` (85 entri
   `K_Gamma = (2e^{2rT}/(T S_0))[integral P/K + integral C/K]` at the zero-rate,
   numeraire-discounted instance where the factor collapses to `2` (reference level in the
   `S_0` slot, compact range) — and `gammaSwapFairStrike_eq_integral` proves
-  `2 E_Q[phi(S_T)]/(kappa T)`, the level the source's floating leg reads at under
-  its zero-rate Itô dynamics at the at-the-money-forward instance `kappa = F_0` (that
-  Itô identification is the source's and is not proved here).
+  `2 E_Q[phi(S_T)]/(kappa T)`. For a driftless Itô forward confined throughout the horizon
+  to the positive strike band, `gammaSwapFairStrike_eq_weightedVariance` equates that value
+  to the expected floating leg. Its absolute diffusion is bounded, adapted and continuous
+  along paths. The proof uses the existing Itô drift identity on a smooth localization of
+  the payoff, then Fubini to recover the expected path integral.
 
   Disclosed out of scope: the unbounded strip, the nonzero-rate factor `e^{2rT}`, the
   mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the source's

@@ -23,7 +23,9 @@ identity and what it lets one solve for.
   weighted-volatility sum different from the weighted variance sum the observation determines `ρ`
   uniquely (`indexVar_impliedCorrelation`, `impliedCorrelation_unique`). Where the two agree,
   every common correlation reproduces the same variance and the observation identifies none
-  (`indexVar_const_of_sq_sum_eq`); there the solved value carries no meaning.
+  (`exists_correlation_of_sq_sum_eq`). With nonzero exposure,
+  `exists_admissible_impliedCorrelation_iff` characterizes observations that fit a
+  positive-semidefinite equicorrelation matrix.
 * The **Bossu proxy** `bossuProxy` (after Bossu 2006, as printed by Jacquier–Slaoui) divides the
   observed variance by the squared weighted sum of volatilities. It is not the implied
   correlation: for the equicorrelated index at a nonzero squared weighted-volatility sum it is
@@ -36,11 +38,11 @@ identity and what it lets one solve for.
   nonnegative observed variance, by Jensen's inequality (`jensenProxy_le_bossuProxy`).
 * A **correlation swap** pays the pairwise correlations averaged over the pairwise weight
   products `wᵢwⱼ`. The source's §3.2 payoff normalises over the unordered pairs, half the
-  off-diagonal weight mass `(∑ wᵢ)² − ∑ wᵢ²`; the factor cancels in the ratio. The theorem
-  states only that ratio: the off-diagonal share of the equicorrelated portfolio variance over
-  the off-diagonal weight mass, which is the common correlation where the mass is nonzero
-  (`realisedCorrelation_equicorrelation`). It is not a statement about a pairwise average of
-  correlations.
+  off-diagonal weight mass `(∑ wᵢ)² − ∑ wᵢ²`; the factor cancels in the ratio. For any
+  unit-diagonal matrix of observed correlations,
+  `realisedCorrelation_eq_pairAverage` identifies the variance ratio with the weighted mean
+  over distinct ordered pairs. Under equicorrelation it gives the common correlation when
+  the weight mass is nonzero (`realisedCorrelation_equicorrelation`).
 * The **dispersion P&L** of holding the components' variance at weight `wᵢ²` against the index
   variance is `ρ·(∑ wᵢ²σᵢ² − (∑ wᵢσᵢ)²)` (`dispersionPnL_eq`): its sign is that of the common
   correlation times the negative of the off-diagonal share. At the flat weights `wᵢ = 1/d` the index
@@ -292,6 +294,46 @@ theorem indexVar_equicorrelation_flat_weights (σ : n → ℝ) (ρ : ℝ) :
   have hinv : ((Fintype.card n : ℝ)⁻¹) ^ 2 = 1 / (Fintype.card n : ℝ) ^ 2 := by
     rw [inv_pow, inv_eq_one_div]
   rw [hinv, div_mul_eq_mul_div, one_mul]
+
+/-- A fitted parameter represents a positive-semidefinite equicorrelation matrix exactly
+when it lies in the admissible interval for the number of assets. -/
+theorem exists_admissible_impliedCorrelation_iff (w σ : n → ℝ) (V : ℝ)
+    (hn : 2 ≤ Fintype.card n) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :
+    (∃ ρ : ℝ, (equicorrelationMatrix n ρ).PosSemidef ∧
+      portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) = V) ↔
+      -1 / ((Fintype.card n : ℝ) - 1) ≤ impliedCorrelation w σ V ∧
+        impliedCorrelation w σ V ≤ 1 := by
+  have fit := indexVar_impliedCorrelation w σ V hSW
+  constructor
+  · rintro ⟨ρ, hp, hfit⟩
+    rw [← impliedCorrelation_unique w σ (hfit.trans fit.symm) hSW]
+    exact (posSemidef_equicorrelationMatrix_iff hn).mp hp
+  · exact fun h ↦ ⟨_, (posSemidef_equicorrelationMatrix_iff hn).mpr h, fit⟩
+
+/-- Removing the unit diagonal from a correlation quadratic form leaves the weighted pair
+correlations. Each unordered pair occurs twice in the symmetric case. -/
+theorem portfolioVarN_sub_diag_eq_pairSum (w : n → ℝ) (R : n → n → ℝ) (hd : ∀ i, R i i = 1) :
+    portfolioVarN univ w R - ∑ i, w i ^ 2 =
+      ∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j := by
+  rw [portfolioVarN, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro i _
+  have h := sum_erase_add (s := univ) (fun j ↦ w i * w j * R i j) (mem_univ i)
+  rw [hd, mul_one, ← sq] at h
+  linarith
+
+/-- The variance-ratio representation of the weighted mean of the off-diagonal correlations
+for an arbitrary unit-diagonal matrix of observed correlations. -/
+theorem realisedCorrelation_eq_pairAverage (w : n → ℝ) (R : n → n → ℝ) (hd : ∀ i, R i i = 1) :
+    (portfolioVarN univ w R - ∑ i, w i ^ 2) / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) =
+      (∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j) /
+        (∑ i, ∑ j ∈ univ.erase i, w i * w j) := by
+  rw [portfolioVarN_sub_diag_eq_pairSum w R hd]
+  congr 1
+  have h := portfolioVarN_sub_diag_eq_pairSum w (fun _ _ ↦ 1) (fun _ ↦ rfl)
+  simp only [portfolioVarN, mul_one] at h
+  rw [← h, sq, sum_mul]
+  simp only [mul_sum]
 
 /-- **The correlation swap's floating leg under equicorrelation**: the ratio of the
 off-diagonal share of the equicorrelated portfolio variance to the off-diagonal weight mass
