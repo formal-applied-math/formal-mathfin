@@ -28,8 +28,8 @@ by at most the market's call price at `A` over `A`.
 Near strike zero the put companion `K ↦ C K + K − 1`, the put–call parity companion of `C` at
 unit forward, has two limits. With `d₀` the right derivative of `C` at `0`, `(C K + K − 1)/K`
 tends to `1 + d₀` as `K → 0⁺` (`IsNormalizedCallPrice.putRatio_tendsto`); when `C` prices a
-terminal law, `1 + d₀` is the mass that law holds at strike zero. With `C` differentiable on the
-positive strikes with derivative `D` and `(D t + 1)/t → c` as `t → 0⁺`, the ratio
+terminal law, `1 + d₀` is the mass that law holds at strike zero. With `C` differentiable on
+some interval `(0, b)`, `b > 0`, with derivative `D`, if `(D t + 1)/t → c` as `t → 0⁺`, the ratio
 `(C K + K − 1)/K²` tends to `c / 2` as `K → 0⁺` (`IsNormalizedCallPrice.putRatioSq_tendsto`),
 the `c / 2` of White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is that
 law's density at zero. When `1 + d₀ > 0` and `A > 0`, the integral of `(C K + K − 1)/K²` over
@@ -208,7 +208,6 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
       (integrable_const U') hle
     rw [integral_const, probReal_univ, smul_eq_mul, one_mul] at hb
     exact hb
-  -- measurability of the price in the strike, through the payoff integral
   have hpriceVol : AEStronglyMeasurable
       (fun K : ℝ ↦ M.price Q (europeanCall K T)) volume := by
     have hjoint : AEStronglyMeasurable
@@ -219,7 +218,6 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
         (fun K : ℝ ↦ ∫ x, max (M.asset () T x - K) 0 ∂Q) volume :=
       hjoint.integral_prod_right' (μ := volume) (ν := Q)
     exact hsec2.congr (Eventually.of_forall fun K ↦ (hrep K).symm)
-  -- the tail integrability, bounded by the terminal's upper value over K²
   have hint : IntegrableOn (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) (Set.Ioi A) := by
     have hint' : IntegrableOn (fun K : ℝ ↦ U' * K ^ (-2 : ℝ)) (Set.Ioi A) :=
       Integrable.const_mul
@@ -251,8 +249,6 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
       (fun t ht ↦ by simpa using hasDerivAt_inv (by linarith [hL, ht.1]))
       (((continuousOn_id.pow 2).inv₀
         (fun (K : ℝ) (hK : K ∈ Set.Icc L U') ↦ pow_ne_zero 2 ((lt_of_lt_of_le hL hK.1).ne'))).neg)
-  -- the weight integrand is a.e.-measurable on the whole line and bounded on compact
-  -- positive strike ranges
   have hinvAe : AEStronglyMeasurable (fun K : ℝ ↦ ((K : ℝ) ^ 2)⁻¹) volume :=
     (by fun_prop : Measurable fun K : ℝ ↦ ((K : ℝ) ^ 2)⁻¹) |>.aestronglyMeasurable
   have hwAe : AEStronglyMeasurable
@@ -320,10 +316,10 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
 /-- **The put companion's first-order small-strike limit.** For a normalised call price
 function `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/K` tends to
 `1 + d₀` as `K → 0⁺`. The numerator is the put–call parity companion of `C` at unit forward:
-when `C` is a market's normalised call price function, the numerator is the undiscounted put
-price, and the ratio is that price over the strike. When `C` prices a terminal law, the limit is
-the mass that law holds at strike zero: the right derivative of the call price function at zero
-is `−1` plus that atom. -/
+when `C` is a market's normalised call price function for a forward `F`, the numerator is the
+undiscounted put price in units of the forward, and the ratio is that price over the strike.
+When `C` prices a terminal law, the limit is the mass that law holds at strike zero: the right
+derivative of the call price function at zero is `−1` plus that atom. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
