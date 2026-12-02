@@ -70,7 +70,7 @@
     },
     {
       "id": "mf-gamma-swap-replication",
-      "name": "Gamma Swap Replication in a Market",
+      "name": "Gamma-swap floating leg and option strip on a bounded forward",
       "description": "On a positive compact strike band, the payoff x log(x/κ) − x + κ is replicated by a 1/K strip of puts and calls. In a unit-numéraire pricing market the strip equals the expected payoff. If the forward starts at κ, is a driftless Itô process and stays in the band, the normalized strip equals the expected annualized floating leg, the integral of the squared absolute diffusion divided by the forward, normalized by κT. The unbounded-strike, nonzero-rate formula is not derived here.",
       "domain": "mathematical_finance",
       "code": {
