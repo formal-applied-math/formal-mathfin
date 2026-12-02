@@ -49,8 +49,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### The quanto option on the quanto forward (2026-11-29)
 
-One `full` entry in `benchmarks/exotic_options.json`, next to the quanto-forward grounding. The
-corpus goes from 935 entries to 936 (full: 891 → 892, library wrappers 18, reduced cores 26).
+One `full` entry in `benchmarks/exotic_options.json`, next to the quanto-forward grounding.
 
 - **`mf-quanto-option`** (MathFin/Models/BlackScholes/QuantoOption.lean): the quanto call — the
   payoff `max(S_T − K, 0)` of a foreign asset paid in domestic currency — prices in the
@@ -73,6 +72,7 @@ corpus goes from 935 entries to 936 (full: 891 → 892, library wrappers 18, red
   joint-Gaussian terminal model, as in `quantoForward_of_gaussian`; the density is not derived
   from an exchange-rate dynamics pair and the numéraire identity of the tilt (that the tilt is
   the foreign-to-domestic measure change) is not proved. Axioms-clean, `full`.
+
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
