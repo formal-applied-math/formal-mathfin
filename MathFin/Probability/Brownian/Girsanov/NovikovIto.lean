@@ -293,9 +293,9 @@ theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {
   have hmeasP : Measurable[(natFiltration hBmeas).predictable]
       fun z ↦ ‖Function.uncurry θ z ^ 2‖ₑ := by
     letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
-    exact hg.measurable.enorm
+    exact hg.measurable.eNorm
   have hmeasF : Measurable fun z : ℝ≥0 × Ω ↦ ‖Function.uncurry θ z ^ 2‖ₑ :=
-    ((stronglyMeasurable_uncurry_of_predictable hBmeas hpred).pow 2).measurable.enorm
+    ((stronglyMeasurable_uncurry_of_predictable hBmeas hpred).pow 2).measurable.eNorm
   rw [lintegral_trim hm hmeasP, lintegral_prod_symm' _ hmeasF]
   have hle : ∫⁻ ω, ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureHorizon T) ∂μ
       ≤ ∫⁻ ω, 2 * ENNReal.ofReal (Real.exp (2⁻¹ *
@@ -305,7 +305,7 @@ theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {
     have hω' : Integrable (fun s ↦ θ s ω ^ 2) (timeMeasureHorizon T) := hω
     calc ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureHorizon T)
         = ENNReal.ofReal (∫ s, ‖θ s ω ^ 2‖ ∂(timeMeasureHorizon T)) :=
-          (ofReal_integral_norm_eq_lintegral_enorm hω').symm
+          (ofReal_integral_norm_eq_lintegral_eNorm hω').symm
       _ = ENNReal.ofReal (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure) :=
           congrArg ENNReal.ofReal (integral_congr_ae
             (ae_of_all _ fun s ↦ Real.norm_of_nonneg (sq_nonneg (θ s ω))))

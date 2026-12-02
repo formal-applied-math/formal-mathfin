@@ -400,7 +400,7 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
             NNReal.coe_zero, sub_zero]
           exact mul_le_mul_of_nonneg_left
             (setIntegral_mono_set hfT.integrable_sq (ae_of_all _ fun s ↦ sq_nonneg _)
-              (Set.Ioc_subset_Ioc_right huT).eventuallyLE) u.coe_nonneg
+              (Set.Ioc_subset_Ioc_right huT).eventuallySubset) u.coe_nonneg
   refine tendstoInMeasure_of_ae_dist_le_sqrt (Real.sqrt_nonneg (u : ℝ)) hDnn hDint hD0 (fun n ↦ ?_)
   filter_upwards [hdom n] with ω hω
   rwa [Real.sqrt_mul u.coe_nonneg] at hω
