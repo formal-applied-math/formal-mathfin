@@ -37,8 +37,8 @@ spanning identity has no cash or forward leg at all:
   in the `S₀` slot, compact range).
 * `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the normalized strip equals
   twice the expected replication payoff per `κ·T`, `2𝔼_Q[φ(S_T)]/(κT)`. For a driftless Itô forward
-  staying in the band, `gammaSwapFairStrike_eq_weightedVariance` proves equality to the expected floating
-  leg by applying the Itô drift identity and Fubini.
+  staying in the band, `gammaSwapFairStrike_eq_weightedVariance` gives the expected
+  floating leg by applying the Itô drift identity and Fubini.
 
 The mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the
 source's §5 need the forward dynamics of `S` and a multi-asset index; they are not treated
@@ -54,8 +54,7 @@ assembled.
 * `Market.gammaSwapFairStrike M T Q κ L U`: twice the market price of the `1/K` strip
   per `κ·T`; under a pricing measure with the unit numéraire and `S_T ∈ [L, U]` a.s., and
   `0 < κ`, `0 < T`, `0 < L ≤ κ ≤ U`, it equals `2𝔼_Q[φ(S_T)]/(κT)`; the Itô theorem below
-  identifies this value with the floating leg for a band-confined driftless forward. The division is junk
-  at
+  identifies this value with the floating leg of the bounded forward. The division is junk at
   `κ = 0` or `T = 0`; at `κ < 0` with a range crossing `K = 0` the totalized value is junk
   (the `1/K` weight diverges there); otherwise, or outside the ordering, it is well defined
   but is not a fair strike.

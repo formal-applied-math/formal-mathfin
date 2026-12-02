@@ -502,4 +502,3 @@ theorem hasDerivAt_marketPrice_S {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : M
   exact (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq hEq
 
 end MathFin
-
