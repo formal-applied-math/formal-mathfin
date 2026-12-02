@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Analysis.LpMulIsometry
+public import MathFin.Probability.Analysis.LpIndicator
 public import Mathlib.Probability.CondVar
 
 /-! # The time-indexed Itô isometry for the general Itô integral (B1b)
@@ -225,74 +225,9 @@ lemma measurableSet_band (t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
   MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) 0 t
     MeasurableSet.univ
 
-omit [IsProbabilityMeasure μ] hB in
-/-- Truncation to the `(0,t]`-band keeps `L²`. -/
-private lemma memLp_truncBand (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    MemLp ((Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ)) 2
-      (trimMeasure (μ := μ) T hBmeas) :=
-  (Lp.memLp φ).indicator (measurableSet_band t hBmeas).nullMeasurableSet
-
-omit [IsProbabilityMeasure μ] hB in
-/-- **Band truncation as a norm-`≤1` CLM** on the predictable `L²` space: pointwise
-indicator multiplication `φ ↦ 𝟙_{(0,t]×Ω} · φ` (on `L²` this is the orthogonal projection
-onto the `(0,t]`-band, but it is formalised here only as a norm-`≤1` CLM — `mkContinuous`
-via `eLpNorm_indicator_le`). The general time-indexed isometry reads
-`‖itoProcessCLM T t φ‖² = ‖truncCLM T t φ‖²` — both sides continuous in `φ`, equal on the
-dense simple processes. -/
-private noncomputable def truncCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →L[ℝ]
-      Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-  LinearMap.mkContinuous
-    { toFun := fun φ ↦ (memLp_truncBand T t hBmeas φ).toLp
-        ((Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ))
-      map_add' := fun φ ψ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_truncBand T t hBmeas (φ + ψ)).coeFn_toLp,
-          Lp.coeFn_add ((memLp_truncBand T t hBmeas φ).toLp _)
-            ((memLp_truncBand T t hBmeas ψ).toLp _),
-          (memLp_truncBand T t hBmeas φ).coeFn_toLp,
-          (memLp_truncBand T t hBmeas ψ).coeFn_toLp,
-          Lp.coeFn_add φ ψ] with z e_sum e_radd e_φ e_ψ h_φψ
-        rw [e_sum, e_radd, Pi.add_apply, e_φ, e_ψ]
-        simp only [Set.indicator_apply, h_φψ, Pi.add_apply]
-        split_ifs <;> ring
-      map_smul' := fun c φ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_truncBand T t hBmeas (c • φ)).coeFn_toLp,
-          Lp.coeFn_smul c ((memLp_truncBand T t hBmeas φ).toLp _),
-          (memLp_truncBand T t hBmeas φ).coeFn_toLp,
-          Lp.coeFn_smul c φ] with z e_sm e_rsmul e_φ h_φ
-        rw [e_sm, RingHom.id_apply, e_rsmul, Pi.smul_apply, e_φ]
-        simp only [Set.indicator_apply, h_φ, Pi.smul_apply, smul_eq_mul]
-        split_ifs <;> ring }
-    1 (fun φ ↦ by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [one_mul, Lp.norm_toLp, Lp.norm_def]
-      exact ENNReal.toReal_mono (Lp.memLp φ).eLpNorm_ne_top
-        (eLpNorm_indicator_le _ (measurableSet_band t hBmeas).nullMeasurableSet))
-
-omit [IsProbabilityMeasure μ] hB in
-/-- **The truncation CLM realises the band energy.** `‖truncCLM T t φ‖² = ∫_{(0,t]×Ω} φ²`:
-its value is `𝟙_{(0,t]} · φ`, whose squared `L²`-norm integrates `φ²` over the band. This is
-the continuous RHS the general isometry equalises against. -/
-private lemma truncCLM_norm_sq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    ‖truncCLM (μ := μ) T t hBmeas φ‖ ^ 2
-      = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
-  rw [lp_two_norm_sq, ← integral_indicator (measurableSet_band t hBmeas)]
-  refine integral_congr_ae ?_
-  filter_upwards [(memLp_truncBand T t hBmeas φ).coeFn_toLp] with z hz
-  rw [show (truncCLM (μ := μ) T t hBmeas φ : ℝ≥0 × Ω → ℝ) z
-        = (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).indicator (φ : ℝ≥0 × Ω → ℝ) z from hz]
-  by_cases hzm : z ∈ (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
-  · rw [Set.indicator_of_mem hzm, Set.indicator_of_mem hzm]
-  · rw [Set.indicator_of_notMem hzm, Set.indicator_of_notMem hzm]; norm_num
-
 /-- **The time-indexed Itô isometry (B1b, general integrand).** For `t ≤ T` and any predictable
 `φ ∈ L²([0,T])`, `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(predictable measure)` (`= ∫₀ᵗ E[φ_s²] ds`).
-Both `φ ↦ ‖(φ●B)_t‖²` (a CLM norm) and `φ ↦ ∫_{(0,t]} φ²` (`= ‖truncCLM T t φ‖²`) are continuous,
+The squared norm of the stochastic integral and the squared norm after restriction are continuous,
 and they agree on the dense simple processes (`itoSimpleProcessLp_band_isometry`), so they agree
 everywhere (`DenseRange.equalizer`). This is the deferred L²-energy law completing B1b's isometry
 — the per-`t` refinement of the terminal `itoProcessCLM_norm_terminal`. -/
@@ -301,13 +236,16 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, M
     ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
           ∂(trimMeasure (μ := μ) T hBmeas) := by
-  rw [← truncCLM_norm_sq T t hBmeas φ]
+  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  have hband := (measurableSet_band t hBmeas)
+  rw [← indicatorLpTwoCLM_norm_sq hband φ]
   refine congrFun (DenseRange.equalizer (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas)
     ((continuous_pow 2).comp (itoProcessCLM hB T t hBmeas).continuous.norm)
-    ((continuous_pow 2).comp (truncCLM (μ := μ) T t hBmeas).continuous.norm)
+    ((continuous_pow 2).comp
+      (indicatorLpTwoCLM (μ := trimMeasure (μ := μ) T hBmeas) hband).continuous.norm)
     (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
-  rw [itoProcessCLM_simpleAssemblyHorizon, truncCLM_norm_sq,
+  rw [itoProcessCLM_simpleAssemblyHorizon, indicatorLpTwoCLM_norm_sq,
       itoSimpleProcessLp_band_isometry hB htT hBmeas V.val]
   refine integral_congr_ae ?_
   filter_upwards [ae_restrict_of_ae (memLp_uncurry_trimMeasure T hBmeas V.val).coeFn_toLp] with z hz
