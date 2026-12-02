@@ -81,14 +81,6 @@ area = "valuation/smile"
 family = "volatility"
 
 [[node]]
-label = "thm:implied-vol-existence"
-title = "Implied volatility for every arbitrage-free price"
-statement = "For every call price in the open interval allowed by no arbitrage, there is exactly one Black–Scholes volatility that reproduces it, and bisection and a safeguarded Newton iteration converge to it."
-uses = ["thm:bs-call", "thm:bs-delta"]
-area = "valuation/smile"
-family = "diffusions"
-
-[[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
 statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."
@@ -203,15 +195,6 @@ area = "risk/credit"
 family = "mechanisms"
 
 [[node]]
-label = "thm:kyle-equilibrium"
-title = "Kyle single-period equilibrium"
-statement = "In the one-period Kyle model with Gaussian fundamental value (variance σ_v²) and Gaussian noise trading (variance σ_u²), there is a linear equilibrium in which the market maker's price impact is λ = σ_v/(2σ_u)."
-uses = []
-ground = "Mathlib: Gaussian conditional expectation"
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "thm:affine-term-structure"
 title = "Affine term structure"
 statement = "A short-rate model whose bond prices have the form P(t,T) = exp(A(T−t) − B(T−t)r_t) is an affine term structure, a single abstraction of which the Vasicek, Ho–Lee and Hull–White models are instances."
@@ -322,13 +305,6 @@ label = "thm:bracket-quadratic-variation"
 title = "Bracket is the quadratic variation of an Itô integral"
 statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."
 uses = ["thm:bracket-compensator", "thm:quadratic-variation", "thm:ito-integral-martingale"]
-area = "probability/brownian"
-
-[[node]]
-label = "thm:brownian-nowhere-differentiable"
-title = "Brownian paths are nowhere differentiable"
-statement = "Almost every path of the canonical continuous Brownian motion is differentiable at no time t ≥ 0."
-uses = ["def:brownian-motion"]
 area = "probability/brownian"
 
 [[node]]
@@ -446,13 +422,6 @@ area = "choice/trading"
 family = "mechanisms"
 
 [[node]]
-label = "thm:reflection-principle"
-title = "Reflection principle for Brownian motion"
-statement = "On the canonical continuous Brownian path space, P(max_{s≤t} B_s ≥ a) = 2P(B_t ≥ a) for every a ≥ 0, proved by reflecting the path at the hitting time of a by the strong Markov property."
-uses = ["def:brownian-motion"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:second-ftap-converse"
 title = "Second FTAP: uniqueness implies completeness"
 statement = "If a discrete-time market has a unique equivalent martingale measure, then it is complete, so that the market is complete if and only if the measure is unique."
@@ -480,13 +449,6 @@ statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] 
 uses = ["thm:ito-formula-c2"]
 area = "valuation/forwards"
 family = "term"
-
-[[node]]
-label = "thm:apt-pricing"
-title = "APT exact-factor pricing"
-statement = "In a market with K factors and no arbitrage, the expected excess return of each asset is E[Rᵢ] − r = Σₖ βᵢₖλₖ, where βᵢₖ are the factor loadings and λₖ the factor risk premia (exact-factor arbitrage pricing)."
-uses = ["def:emm", "thm:capm-equilibrium"]
-area = "choice/equilibrium"
 
 [[node]]
 label = "thm:log-optimal-numeraire"
@@ -608,14 +570,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:heston-cf"
-title = "Heston characteristic function"
-statement = "In the Heston model the characteristic function of the log-price has the affine form exp(C(τ,u) + D(τ,u)v₀ + iu log S₀) where C and D solve the Heston Riccati ordinary differential equations."
-uses = ["thm:heston-pde"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:model-free-variance"
 title = "Model-free implied variance replication"
 statement = "The model-free implied variance, the quantity behind the VIX, is a strip of out-of-the-money options with weights proportional to 1/K², independently of the volatility model."
@@ -671,16 +625,6 @@ statement = "Unilateral CVA is the price, under a pricing measure with a default
 uses = ["def:pricing-functional", "thm:unilateral-cva"]
 area = "valuation/default"
 family = "default"
-
-[[node]]
-label = "thm:von-neumann-morgenstern"
-title = "von Neumann–Morgenstern representation theorem"
-statement = """A preference on finite lotteries that is complete, transitive, continuous and \
-satisfies independence is represented by expected utility: there is a utility u, unique up to a \
-positive affine map, with p ⪰ q iff E_p[u] ≥ E_q[u]. The library proves the converse, that \
-expected-utility preferences satisfy the axioms (thm:expected-utility-axioms)."""
-uses = ["thm:expected-utility-axioms", "def:expected-utility"]
-area = "choice/preferences"
 
 [[node]]
 label = "thm:delbaen-representation"

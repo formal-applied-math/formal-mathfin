@@ -9,6 +9,7 @@ import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFin.Probability.Discrete.DiscreteIto
@@ -27,6 +28,8 @@ import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.BlackScholes.Call
 import MathFin.Models.BlackScholes.PDE
+import MathFin.Models.BlackScholes.ImpliedVolExistence
+import MathFin.Models.BlackScholes.ImpliedVolNewton
 import MathFin.Models.Binomial.WillowTree
 import MathFin.Models.BlackScholes.PDEFromIto
 import MathFin.Models.BlackScholes.PDEFromFeynmanKac
@@ -36,6 +39,7 @@ import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Forwards.SchwartzSmith
@@ -92,6 +96,7 @@ import MathFin.Choice.Portfolio.TangentPortfolio
 import MathFin.Choice.Performance.Kelly
 import MathFin.Choice.Performance.Ratios
 import MathFin.Choice.Portfolio.CAPMEquilibrium
+import MathFin.Choice.Portfolio.ArbitragePricingTheory
 import MathFin.Choice.Portfolio.ConvexQPKKT
 import MathFin.Choice.Portfolio.MarkowitzLagrangian
 import MathFin.Choice.Portfolio.MarkowitzNAsset
@@ -109,6 +114,7 @@ import MathFin.Markets.DeFi.UniswapMechanics
 import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
+import MathFin.Markets.Microstructure.Kyle
 import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.CRRClosedForm
@@ -155,6 +161,7 @@ import MathFin.Models.Rates.HJM
 import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.StochVol.Heston
+import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -189,6 +196,7 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Discrete.MarkovPathMeasure
+import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Discrete.OptionalSamplingInequality
 import MathFin.Probability.Discrete.SnellEnvelope
@@ -233,6 +241,9 @@ import MathFin.Probability.Discrete.SnellDoobDecomposition
 import MathFin.Models.Credit.HazardCurve
 import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Models.StochVol.HestonSmallVolOfVol
+import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.NowhereDifferentiable
+import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -281,6 +292,12 @@ attribute [blueprint "def:brownian-motion"
 
 -- ===== probability/discrete: Discrete time =====
 
+attribute [blueprint "def:finite-stationary-distribution"
+  (title := "Stationary distribution of a finite chain")
+  (statement := /-- A probability vector is stationary when multiplication by the transition
+  matrix on the right fixes its row of weights. -/)]
+  MathFin.FiniteMarkov.IsStationary
+
 attribute [blueprint "thm:markov-path-law"
   (title := "Ionescu–Tulcea theorem: the law of a Markov chain")
   (statement := /-- The law of a countable-state Markov chain, constructed on infinite
@@ -289,6 +306,12 @@ attribute [blueprint "thm:markov-path-law"
   \mathrm{init}(i_0)\prod_k P(i_k,i_{k+1})$ is derived by induction through the comp-product
   recursion of the marginals (Saporito 1.1.2). -/)]
   MathFin.markovPathMeasure_cylinder
+
+attribute [blueprint "thm:finite-chain-visit-convergence"
+  (title := "Convergence of finite-chain visit probabilities")
+  (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
+  the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
+  MathFin.FiniteMarkov.tendsto_chainLaw_visit
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -325,6 +348,13 @@ attribute [blueprint "thm:snell-envelope"
   attained by the first time the envelope meets the reward. The minimality holds more generally
   for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
   MathFin.snellEnvelope_optimalStopping
+
+attribute [blueprint "thm:exponential-martingale-independent-increments"
+  (title := "Exponential martingale from independent increments")
+  (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
+  is independent of the past at $s$ and has exponential mean $e^{\psi(t)-\psi(s)}$, then
+  $e^{X_t-\psi(t)}$ is a martingale. -/)]
+  MathFin.martingale_exp_sub_of_indep_increments
 
 attribute [blueprint "thm:martingale-transform"
   (title := "Martingale transform")
@@ -387,6 +417,24 @@ attribute [blueprint "thm:bracket-compensator"
 
 -- ===== probability/brownian: Brownian calculus =====
 
+attribute [blueprint "thm:reflection-principle"
+  (title := "Reflection principle for Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For a Brownian motion $B$, $t \ge 0$ and $a > 0$,
+  $P(B_s \ge a \text{ for some } s \le t) = 2P(B_t \ge a)$. Proved without the strong Markov
+  property: first passages on finite grids, the Markov property at fixed times and Gaussian
+  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
+  joint law of the maximum and the endpoint is not stated. -/)]
+  ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:brownian-nowhere-differentiable"
+  (title := "Brownian paths are nowhere differentiable")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- Almost surely, a pre-Brownian path has no right derivative at any time $x \ge 0$.
+  Three consecutive increments of size at most $c/n$ have probability $O(n^{-3/2})$ at a fixed
+  grid position. Summing over the grid on a bounded interval gives $O(n^{-1/2})$. -/)]
+  ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
+
 attribute [blueprint "thm:quadratic-variation"
   (title := "Quadratic variation of Brownian motion")
   (statement := /-- Along the uniform partition of $[0,T]$ into $n$ pieces, $\sum_k
@@ -405,6 +453,13 @@ attribute [blueprint "def:ito-integral-clm"
   the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
   Wiener integral of a deterministic integrand is the special case. -/)]
   MathFin.ItoIntegralCovariation.itoIsometry
+
+attribute [blueprint "def:common-filtration-ito-integral"
+  (title := "Itô integral on a common filtration")
+  (statement := /-- For a Brownian driver relative to a given filtration, the terminal Itô
+  integral extends the elementary increment sums to a continuous linear map from the
+  predictable square-integrable kernels on $[0,T]$ to square-integrable random variables. -/)]
+  MathFin.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")
@@ -429,6 +484,12 @@ attribute [blueprint "thm:martingale-representation"
   $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
   and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
   MathFin.martingale_representation
+
+attribute [blueprint "def:continuous-doleans-exponential"
+  (title := "Continuous Doléans exponential")
+  (statement := /-- For a supplied terminal stochastic integral $W$ and integrand $\theta$,
+  the terminal exponential is $\exp(-W-\tfrac12\int_0^T\theta_s^2\,ds)$. -/)]
+  MathFin.contDoleansExp
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
@@ -931,6 +992,36 @@ attribute [blueprint "thm:bs-delta"
   `HasDerivAt` derivation through `bs_identity`. -/)]
   MathFin.hasDerivAt_bsV_S
 
+attribute [blueprint "thm:implied-vol-existence"
+  (title := "Implied volatility for every arbitrage-free price")
+  (statement := /-- For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range
+  $(S - Ke^{-rT})^+ < C < S$ has an implied volatility: a unique $\sigma > 0$ with
+  $V(K, r, \sigma, S, T) = C$ (`exists_impliedVol_of_lt`, packaged as the function
+  `impliedVol` with its defining equation `impliedVol_defining_eq`). What removes the
+  reference-volatility hypothesis of the earlier existence result is the
+  $\sigma \to 0^+$ limit $V \to (S - Ke^{-rT})^+$ (`tendsto_bsV_sigma_zero`). Companion
+  result, a separate theorem not part of the tagged statement: at an interior threshold of
+  the price against $C$ the bisection estimates converge to that threshold, which prices the
+  option (`bsV_bisect_threshold_root`). The bracketed iteration with a Newton proposal is the
+  separate node `thm:implied-vol-newton`. -/)]
+  MathFin.exists_impliedVol_of_lt
+
+attribute [blueprint "thm:implied-vol-newton"
+  (title := "Bracketed iteration with a Newton proposal: enclosure and bisection rate")
+  (uses := ["thm:implied-vol-existence"])
+  (statement := /-- For $S, K, T > 0$ and a volatility bracket $0 < \sigma_{lo} < \sigma_{hi}$ with
+  $V(\sigma_{lo}) < C \le V(\sigma_{hi})$, an iteration that splits the bracket at a proposed
+  point, replaces a proposal outside the open bracket by the midpoint and then takes one bisection
+  step keeps every bracket inside $[\sigma_{lo}, \sigma_{hi}]$ and around the unique positive
+  volatility pricing to $C$, at least halves the bracket at every step, and has iterates
+  converging to that volatility, within $(\sigma_{hi} - \sigma_{lo})/2^n$ after $n$ steps. This
+  holds for any proposal (`bsV_safeguarded_tendsto_root`, which also gives the per-step halving);
+  the tagged statement is the case where the proposal is the Newton step of $V - C$ from the
+  bracket midpoint with the vega as derivative, and it gives the width bound, the iterates'
+  convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
+  quadratic rate of Newton's method is not derived for the iteration. -/)]
+  MathFin.impliedVol_safeguardedNewton_converges
+
 attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")
   (statement := /-- The closed-form price satisfies $\theta + rS\delta +
@@ -1109,6 +1200,12 @@ attribute [blueprint "thm:american-put-premium"
 
 -- ===== valuation/volatility: Volatility =====
 
+attribute [blueprint "def:heston-affine-intercept"
+  (title := "Heston affine intercept")
+  (statement := /-- The real affine intercept combines the linear drift term $ru\tau$ with
+  the logarithmic primitive of the variance coefficient in the Heston Riccati system. -/)]
+  MathFin.Heston.hestonA
+
 attribute [blueprint "def:heston-transform"
   (title := "The explicit Heston transform")
   (statement := /-- For $0 < u < 1$, $\Phi(t, x, v) = \exp(\hat a(T - t) + ux + \hat b(T - t)v)$,
@@ -1131,9 +1228,18 @@ attribute [blueprint "thm:heston-pde"
   (statement := /-- For $0 < u < 1$ and $\xi \ne 0$, the profile $\Phi(t,x,v) = \exp(A(t) + ux +
   B(t)v)$ built from the explicit solutions $A(t) = \hat a(T-t)$, $B(t) = \hat b(T-t)$ of the
   Heston Riccati system satisfies the backward Heston pricing equation $\partial_t\Phi + L\Phi =
-  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). The Heston variance process is
-  not constructed, so the link from $\Phi$ to a market's prices is not proved. -/)]
+  0$, and $\Phi(T,x,v) = e^{ux}$ (`hestonTransform_terminal`). This node verifies the deterministic profile. The companion
+  characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFin.Heston.hestonTransform_pde
+
+attribute [blueprint "thm:heston-cf"
+  (title := "Heston log-price characteristic function")
+  (statement := /-- On a supplied independent pair of continuous Brownian drivers whose joint
+  future increments are independent of their common past, there is a Heston state on every finite
+  deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
+  positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
+  log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
+  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
@@ -1600,11 +1706,22 @@ attribute [blueprint "thm:expected-utility-axioms"
   (title := "Expected utility satisfies independence and continuity")
   (statement := /-- A preference defined by finite expected utility, $p \succeq q$ iff $\sum_i
   p_iu_i \ge \sum_i q_iu_i$, satisfies independence: if $p \succeq q$ then $\alpha p +
-  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \ge 0$; it also
-  satisfies continuity (`prefersEU_continuity`). Only this easy direction is proved: the
-  representation theorem, that the axioms imply an expected-utility representation, is the
-  frontier node `thm:von-neumann-morgenstern`. -/)]
+  (1-\alpha)r \succeq \alpha q + (1-\alpha)r$ for every weight $\alpha \in [0,1]$; it also
+  satisfies continuity (`prefersEU_continuity`). This is the easy direction of the
+  representation theorem `thm:von-neumann-morgenstern`. -/)]
   MathFin.prefersEU_independence
+
+attribute [blueprint "thm:von-neumann-morgenstern"
+  (title := "von Neumann–Morgenstern representation theorem")
+  (uses := ["thm:expected-utility-axioms", "def:expected-utility"])
+  (statement := /-- A preference on the probability vectors over a finite set of outcomes that is
+  complete, transitive, satisfies independence at every weight in $(0,1]$ and continuity ($p \succ
+  q \succ r$ gives $\alpha, \beta \in (0,1)$ with $\alpha p + (1-\alpha) r \succ q \succ \beta p +
+  (1-\beta) r$) is represented by expected utility: there is $u$ with $p \succeq q$ iff
+  $\sum_i p_iu_i \ge \sum_i q_iu_i$, and the representing utilities are exactly the $au + b$ with
+  $a > 0$. Finitely many outcomes; the proof calibrates against a best and a worst point mass
+  (Herstein–Milnor). -/)]
+  MathFin.vnm_representation
 
 attribute [blueprint "def:expected-utility"
   (title := "Expected utility")
@@ -1783,6 +1900,25 @@ attribute [blueprint "thm:capm-equilibrium"
   investors is not proved. -/)]
   MathFin.CAPM_from_market_equilibrium
 
+attribute [blueprint "thm:apt-pricing"
+  (title := "APT exact-factor pricing")
+  (statement := /-- In a market with $K$ factors whose assets $i$ pay $a_i + \sum_k
+  \beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant
+  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are
+  $\lambda_0$ and $\lambda_k$ with
+  $a_i = p_i \lambda_0 + \sum_k \beta_{ik} \lambda_k$ on the asset set, where $p_i$ is the
+  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor
+  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition
+  yields the decomposition by finite-dimensional duality. Companion results, proved as
+  separate theorems and not part of the tagged statement: at unit prices the decomposition is
+  `exists_premia_of_exactFactorNoArbitrage`, with $\lambda_0$ the payoff of a zero-loading
+  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the
+  market portfolio as the factor, the loading the CAPM beta, the tangency first-order
+  condition, and a zero-loading and a nonzero-loading asset on the set, every premia
+  decomposition of the excess returns takes the security market line's form
+  (`factorPremium_eq_marketPremium`). -/)]
+  MathFin.exists_premia_of_isPricingMeasure
+
 -- ===== choice/dynamic: Dynamic choice =====
 
 attribute [blueprint "thm:kelly-criterion"
@@ -1839,6 +1975,30 @@ attribute [blueprint "thm:glosten-milgrom-pricing-measure"
   order directions; hence $P$ is a pricing measure of the discrete market whose asset is
   the quote process. -/)]
   MathFin.Execution.gmQuote_isPricingMeasure
+
+attribute [blueprint "thm:kyle-equilibrium"
+  (title := "Kyle single-period equilibrium")
+  (statement := /-- In the one-period Kyle model with Gaussian fundamental value $V \sim N(m, \tau^2)$
+  and independent Gaussian noise trading $U \sim N(0, \sigma^2)$, the strategy $\varphi(v) =
+  (\sigma/\tau)(v - m)$ and the pricing rule $p(y) = m + (\tau/(2\sigma))\,y$ form an
+  equilibrium: $\varphi(v)$ maximises the expected profit $\mathbb E[(v - p(x + U))\,x]$ over the
+  orders $x$ at every value $v$, and $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$
+  almost surely; the price impact is $\lambda = \tau/(2\sigma)$. That no other equilibrium
+  exists is the frontier node `thm:kyle-equilibrium-unique`. -/)]
+  MathFin.kyleEquilibrium_exists
+
+attribute [blueprint "thm:kyle-market-pricing-measure"
+  (title := "The Kyle market is priced by its own measure")
+  (statement := /-- In the one-period Kyle model with Gaussian fundamental value and noise trading, let
+  $\lambda = \beta\sigma_v^2/(\beta^2\sigma_v^2 + \sigma_u^2)$. The market maker's price
+  process, $p_0$ before the order flow is observed and $p_0 + \lambda\,(\text{order flow})$
+  after, is almost surely the conditional-expectation process
+  $n \mapsto \mathbb E_P[v \mid \mathcal G_n]$ along the filtration generated by the order
+  flow (at the first date this is the efficiency identity). Hence $P$ is a pricing measure of the
+  discrete market whose traded asset is the market maker's own price: $P$ prices the market it
+  trades. That the equilibrium coefficients $\beta = \sigma_u/\sigma_v$ and
+  $\lambda = \sigma_v/(2\sigma_u)$ exist is `thm:kyle-equilibrium`. -/)]
+  MathFin.kyleMarket_isPricingMeasure
 
 -- ===== risk/measures: Risk measures =====
 

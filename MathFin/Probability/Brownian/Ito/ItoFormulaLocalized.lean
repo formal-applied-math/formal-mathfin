@@ -682,18 +682,18 @@ theorem pathIntegral_expGrowth_memLp (hBmeas : ∀ t, Measurable (B t)) (T : ℝ
   -- Fatou: lift the uniform bound to the limit `P`
   refine (memLp_two_iff_integrable_sq hP_meas.aestronglyMeasurable).mpr ?_
   refine ⟨(hP_meas.pow_const 2).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have hconv : ∀ ω, Tendsto (fun n ↦ ‖(Rsum n ω) ^ 2‖ₑ) atTop (𝓝 (‖(P ω) ^ 2‖ₑ)) := fun ω ↦
-    (continuous_enorm.tendsto _).comp ((hpath ω).pow 2)
+    (continuous_eNorm.tendsto _).comp ((hpath ω).pow 2)
   calc ∫⁻ ω, ‖(P ω) ^ 2‖ₑ ∂μ
       = ∫⁻ ω, liminf (fun n ↦ ‖(Rsum n ω) ^ 2‖ₑ) atTop ∂μ :=
         lintegral_congr fun ω ↦ (hconv ω).liminf_eq.symm
     _ ≤ liminf (fun n ↦ ∫⁻ ω, ‖(Rsum n ω) ^ 2‖ₑ ∂μ) atTop :=
-        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).enorm
+        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).eNorm
     _ ≤ liminf (fun _ : ℕ ↦ ENNReal.ofReal Bnd) atTop := by
         refine liminf_le_liminf (Eventually.of_forall fun n ↦ ?_)
         have hee : (fun ω ↦ ‖(Rsum n ω) ^ 2‖ₑ) = fun ω ↦ ENNReal.ofReal ((Rsum n ω) ^ 2) :=
-          funext fun ω ↦ Real.enorm_eq_ofReal (sq_nonneg _)
+          funext fun ω ↦ Real.eNorm_eq_ofReal (sq_nonneg _)
         rw [hee,
             ← ofReal_integral_eq_lintegral_ofReal (hRsq_int n) (ae_of_all _ fun ω ↦ sq_nonneg _)]
         exact ENNReal.ofReal_le_ofReal (hRbound n)

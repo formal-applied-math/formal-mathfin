@@ -75,15 +75,15 @@ theorem unifIntegrable_one_of_sq_integral_le (hf : ∀ i, MemLp (f i) 2 μ)
   -- `∫⁻ ‖f i‖ₑ² = ofReal (∫ (f i)²) ≤ ofReal M`.
   have hlint_sq : ∫⁻ x, ‖f i x‖ₑ ^ 2 ∂μ ≤ ENNReal.ofReal M := by
     have hpt : ∀ x, ‖f i x‖ₑ ^ 2 = ENNReal.ofReal ((f i x) ^ 2) := fun x ↦ by
-      rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
     calc ∫⁻ x, ‖f i x‖ₑ ^ 2 ∂μ = ∫⁻ x, ENNReal.ofReal ((f i x) ^ 2) ∂μ := by simp_rw [hpt]
       _ = ENNReal.ofReal (∫ x, (f i x) ^ 2 ∂μ) :=
           (ofReal_integral_eq_lintegral_ofReal ((hf i).integrable_sq)
             (ae_of_all _ fun x ↦ sq_nonneg _)).symm
       _ ≤ ENNReal.ofReal M := ENNReal.ofReal_le_ofReal (hM i)
   -- `eLpNorm (indicator …) 1 = ∫⁻ over the truncation set of `‖f i‖ₑ`.
-  rw [eLpNorm_one_eq_lintegral_enorm ((hf i).aestronglyMeasurable.indicator₀
-    (nullMeasurableSet_le aemeasurable_const (hf i).aestronglyMeasurable.nnnorm.aemeasurable))]
+  rw [eLpNorm_one_eq_lintegral_eNorm ((hf i).aestronglyMeasurable.indicator₀
+    (nullMeasurableSet_le aemeasurable_const (hf i).aestronglyMeasurable.nnNorm.aemeasurable))]
   set S : Set α := {x | C ≤ ‖f i x‖₊}
   have henorm_ind : ∀ x, ‖S.indicator (f i) x‖ₑ = S.indicator (fun x ↦ ‖f i x‖ₑ) x := fun x ↦ by
     by_cases hx : x ∈ S <;> simp [hx]
@@ -93,9 +93,9 @@ theorem unifIntegrable_one_of_sq_integral_le (hf : ∀ i, MemLp (f i) 2 μ)
     by_cases hx : x ∈ S
     · rw [Set.indicator_of_mem hx, sq]
       have hCx : (C : ℝ≥0∞) ≤ ‖f i x‖ₑ := by
-        rw [Real.enorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal]
+        rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_coe_nnreal]
         refine ENNReal.ofReal_le_ofReal ?_
-        rw [← Real.norm_eq_abs, ← coe_nnnorm]
+        rw [← Real.norm_eq_abs, ← coe_nnNorm]
         exact_mod_cast hx
       exact mul_le_mul' hCx le_rfl
     · rw [Set.indicator_of_notMem hx, mul_zero]; exact zero_le
@@ -135,7 +135,7 @@ theorem tendsto_setIntegral_of_tendstoInMeasure_of_sq_bound [IsFiniteMeasure μ]
   refine tendsto_setIntegral_of_L1 g hg.aestronglyMeasurable
     (Filter.Eventually.of_forall fun n ↦ (hf n).integrable (by norm_num)) ?_ A
   exact hL1.congr fun n ↦
-    eLpNorm_one_eq_lintegral_enorm ((hf n).aestronglyMeasurable.sub hg.aestronglyMeasurable)
+    eLpNorm_one_eq_lintegral_eNorm ((hf n).aestronglyMeasurable.sub hg.aestronglyMeasurable)
 
 /-- **Set-integral limit from the a.e.-subsequence principle + an `L²` bound.** On a finite measure,
 a family `f : ℕ → α → ℝ` with `f n ∈ L²`, a uniform second-moment bound `∫ (f n)² ≤ M`, a limit
@@ -180,21 +180,21 @@ theorem memLp_two_of_subseq_ae_of_sq_bound {f : ℕ → α → ℝ} {g : α → 
     aestronglyMeasurable_of_tendsto_ae atTop (fun k ↦ (hmeas (ms k)).aestronglyMeasurable) hae
   rw [memLp_two_iff_integrable_sq hgmeas]
   refine ⟨hgmeas.pow 2, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have hsqbnd : ∀ k, ∫⁻ x, ‖(f (ms k) x) ^ 2‖ₑ ∂μ ≤ ENNReal.ofReal M := fun k ↦ by
     have hint_sq := (memLp_two_iff_integrable_sq (hf (ms k)).aestronglyMeasurable).mp (hf (ms k))
     calc ∫⁻ x, ‖(f (ms k) x) ^ 2‖ₑ ∂μ
         = ∫⁻ x, ENNReal.ofReal ((f (ms k) x) ^ 2) ∂μ :=
-          lintegral_congr fun x ↦ by rw [Real.enorm_eq_ofReal (sq_nonneg _)]
+          lintegral_congr fun x ↦ by rw [Real.eNorm_eq_ofReal (sq_nonneg _)]
       _ = ENNReal.ofReal (∫ x, (f (ms k) x) ^ 2 ∂μ) :=
           (ofReal_integral_eq_lintegral_ofReal hint_sq (ae_of_all _ fun x ↦ sq_nonneg _)).symm
       _ ≤ ENNReal.ofReal M := ENNReal.ofReal_le_ofReal (hM (ms k))
   have hlim : (fun x ↦ ‖(g x) ^ 2‖ₑ)
       =ᵐ[μ] fun x ↦ Filter.liminf (fun k ↦ ‖(f (ms k) x) ^ 2‖ₑ) atTop := by
     filter_upwards [hae] with x hx
-    exact ((hx.pow 2).enorm.liminf_eq).symm
+    exact ((hx.pow 2).eNorm.liminf_eq).symm
   rw [lintegral_congr_ae hlim]
-  exact ((lintegral_liminf_le (fun k ↦ ((hmeas (ms k)).pow_const 2).enorm)).trans
+  exact ((lintegral_liminf_le (fun k ↦ ((hmeas (ms k)).pow_const 2).eNorm)).trans
     ((liminf_le_liminf (Filter.Eventually.of_forall hsqbnd)).trans (liminf_const _).le)).trans_lt
     ENNReal.ofReal_lt_top
 
