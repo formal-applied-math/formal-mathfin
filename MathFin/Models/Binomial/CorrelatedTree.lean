@@ -716,7 +716,8 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
             else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
   rcases i with ⟨i, hi⟩
   interval_cases i <;> funext ω <;>
-    simp [Market.deflated, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange, div_eq_inv_mul, Real.exp_neg]
+    simp [Market.deflated, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange,
+      div_eq_inv_mul, Real.exp_neg]
 
 /-- With every cell mass positive, each pattern of the first `N` step-pairs has positive
 probability under the joint law. -/
@@ -891,9 +892,12 @@ theorem price_twoAssetMarket (P Q : Measure (ℕ → Bool × Bool)) (S₀ u d : 
           (fun i t ω ↦ if i = 0 then twoSpot1 S₀ u d ⌊(t : ℝ) / h⌋₊ ω
             else twoSpot2 S₀ u d ⌊(t : ℝ) / h⌋₊ ω) := by
   simp only [Market.price, Contract.value]
-  refine integral_congr_ae (.of_forall fun ω ↦ c.pathPV_congr hc (fun t ht ↦ ?_) fun _ _ ↦ rfl)
+  refine integral_congr_ae (.of_forall fun ω ↦ c.pathPV_congr hc (fun t ht ↦ ?_)
+    fun ⟨i, t⟩ _ ↦ by
+      by_cases hi : i = 0 <;>
+        simp [scenarioAt, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange, hi])
   obtain ⟨n, hn⟩ := hgrid t ht
-  simp [Market.deflator, twoAssetMarket, hn, Real.exp_neg]
+  simp [Market.deflator, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange, hn, Real.exp_neg]
 
 
 /-- **The two-asset market prices an option on the joint moves at its tree sum.** A cash flow at
