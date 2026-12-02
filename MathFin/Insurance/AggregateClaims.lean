@@ -17,9 +17,8 @@ claims. Where the claim-size moment generating function is finite near `0`, both
 Lundberg moments are read off the compound-Poisson cumulant generating function
 `θ ↦ λ(M(θ) − 1)` at the origin, the route of the jump-diffusion log-return moments:
 
-* `integral_compoundSum_of_poissonCount`: `𝔼[S] = λ·𝔼[X₀]` — with `N` the count of a Poisson
-  process of
-  rate `λ` up to time `t`, i.e. `λ := λt`, the aggregate-claims mean `E[S_t] = λtμ₁`;
+* `integral_compoundSum_of_poissonCount`: `𝔼[S] = λ·𝔼[X₀]` — with `N` the count up to time `t`
+  of a Poisson process of rate `λ`, i.e. `λ := λt`, the aggregate-claims mean `E[S_t] = λtμ₁`;
 * `variance_compoundSum_of_poissonCount`: `Var[S] = λ·𝔼[X₀²]` — at a Poisson(`λt`) count, the second
   Lundberg moment `Var[S_t] = λtμ₂`, the premium-loading input to ruin theory.
 
@@ -30,12 +29,10 @@ is the one-time marginal law only).
 
 ## Main results
 
-* `integral_compoundSum_of_poissonCount`: the aggregate claims' mean is the intensity times the
-  mean claim
-  size.
+* `integral_compoundSum_of_poissonCount`: the aggregate claims' mean is the intensity times
+  the mean claim size.
 * `variance_compoundSum_of_poissonCount`: the aggregate claims' variance is the intensity times
-  the second
-  claim moment.
+  the second claim moment.
 
 ## References
 
