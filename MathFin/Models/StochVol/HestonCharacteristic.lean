@@ -238,21 +238,15 @@ theorem hasDerivAt_riccati_logPrimitive (b d g s ξ a kk : ℂ) (τ : ℝ) (hξ 
     | (field_simp; ring)
     | field_simp
 
-/-- **The `D` Riccati ODE at complex `u`.** Let `d` be a square root of the discriminant
-(`d² = b² + ξ²(u − u²)`) with `b + d ≠ 0`, and let `τ` be such that `‖g E(τ)‖ < 1`. Then the
-trap-form `D` has derivative
-`½(u² − u) + (ρξu − κ) D(τ) + ½ξ² D(τ)²` at `τ`, the equation of `hasDerivAt_hestonBv` with `u`
-complex. -/
-theorem hasDerivAt_hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
+/-- The trap D coefficient satisfies its Riccati equation wherever the logarithm argument
+belongs to the principal slit plane. -/
+theorem hasDerivAt_hestonTrapD_of_mem_slitPlane (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
     (hd : d ^ 2 = hestonDisc κ ξ ρ u) (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
-    (hτ : ‖hestonTrapG κ ξ ρ u d * hestonTrapE d τ‖ < 1) :
+    (hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane) :
     HasDerivAt (hestonTrapD κ ξ ρ u d)
       ((u ^ 2 - u) / 2 + (ρ * ξ * u - κ) * hestonTrapD κ ξ ρ u d τ
         + ξ ^ 2 / 2 * hestonTrapD κ ξ ρ u d τ ^ 2) τ := by
   have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
-  have hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane := by
-    rw [sub_eq_add_neg]
-    exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
   have hgs : hestonTrapG κ ξ ρ u d * (hestonCoeff κ ξ ρ u + d) = hestonCoeff κ ξ ρ u - d := by
     unfold hestonTrapG
     field_simp
@@ -266,6 +260,39 @@ theorem hasDerivAt_hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ
   refine key.congr_deriv ?_
   simp only [hestonCoeff, hestonTrapD, hestonTrapE, hestonTrapG] <;> ring
 
+/-- **The `D` Riccati ODE at complex `u`.** Let `d` be a square root of the discriminant
+(`d² = b² + ξ²(u − u²)`) with `b + d ≠ 0`, and let `τ` be such that `‖g E(τ)‖ < 1`. Then the
+trap-form `D` has derivative
+`½(u² − u) + (ρξu − κ) D(τ) + ½ξ² D(τ)²` at `τ`, the equation of `hasDerivAt_hestonBv` with `u`
+complex. -/
+theorem hasDerivAt_hestonTrapD (κ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
+    (hd : d ^ 2 = hestonDisc κ ξ ρ u) (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
+    (hτ : ‖hestonTrapG κ ξ ρ u d * hestonTrapE d τ‖ < 1) :
+    HasDerivAt (hestonTrapD κ ξ ρ u d)
+      ((u ^ 2 - u) / 2 + (ρ * ξ * u - κ) * hestonTrapD κ ξ ρ u d τ
+        + ξ ^ 2 / 2 * hestonTrapD κ ξ ρ u d τ ^ 2) τ := by
+  have hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane := by
+    rw [sub_eq_add_neg]
+    exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
+  exact hasDerivAt_hestonTrapD_of_mem_slitPlane κ ξ ρ u d τ hξ hd hbd hMs
+
+/-- The trap C coefficient satisfies its Riccati equation wherever the logarithm argument
+belongs to the principal slit plane. -/
+theorem hasDerivAt_hestonTrapC_of_mem_slitPlane (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ : ξ ≠ 0)
+    (hbd : hestonCoeff κ ξ ρ u + d ≠ 0)
+    (hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane) :
+    HasDerivAt (hestonTrapC r κ θ ξ ρ u d)
+      (r * u + κ * θ * hestonTrapD κ ξ ρ u d τ) τ := by
+  have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
+  have hgs : hestonTrapG κ ξ ρ u d * (hestonCoeff κ ξ ρ u + d) = hestonCoeff κ ξ ρ u - d := by
+    unfold hestonTrapG
+    field_simp
+  have key := hasDerivAt_riccati_logPrimitive (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
+    (hestonCoeff κ ξ ρ u + d) (ξ : ℂ) ((r : ℂ) * u) ((κ : ℂ) * θ) τ hξ'
+    (by linear_combination (-1 / 2 : ℂ) * hgs) (by linear_combination (1 / 2 : ℂ) * hgs) hMs
+  refine key.congr_deriv ?_
+  simp only [hestonCoeff, hestonTrapD, hestonTrapE, hestonTrapG] <;> ring
+
 /-- **The `C` ODE at complex `u`.** For `ξ ≠ 0`, `b + d ≠ 0` and `‖g E(τ)‖ < 1`, the trap-form
 `C` has derivative `r u + κθ D(τ)` at `τ` — the equation of `hasDerivAt_hestonA` with `u`
 complex, the logarithm being a genuine antiderivative because `1 − g E(τ)` lies in the right half
@@ -275,18 +302,10 @@ theorem hasDerivAt_hestonTrapC (r κ θ ξ ρ : ℝ) (u d : ℂ) (τ : ℝ) (hξ
     (hτ : ‖hestonTrapG κ ξ ρ u d * hestonTrapE d τ‖ < 1) :
     HasDerivAt (hestonTrapC r κ θ ξ ρ u d)
       (r * u + κ * θ * hestonTrapD κ ξ ρ u d τ) τ := by
-  have hξ' : (ξ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hξ
   have hMs : 1 - hestonTrapG κ ξ ρ u d * hestonTrapE d τ ∈ Complex.slitPlane := by
     rw [sub_eq_add_neg]
     exact Complex.mem_slitPlane_of_norm_lt_one (by rwa [norm_neg])
-  have hgs : hestonTrapG κ ξ ρ u d * (hestonCoeff κ ξ ρ u + d) = hestonCoeff κ ξ ρ u - d := by
-    unfold hestonTrapG
-    field_simp
-  have key := hasDerivAt_riccati_logPrimitive (hestonCoeff κ ξ ρ u) d (hestonTrapG κ ξ ρ u d)
-    (hestonCoeff κ ξ ρ u + d) (ξ : ℂ) ((r : ℂ) * u) ((κ : ℂ) * θ) τ hξ'
-    (by linear_combination (-1 / 2 : ℂ) * hgs) (by linear_combination (1 / 2 : ℂ) * hgs) hMs
-  refine key.congr_deriv ?_
-  simp only [hestonCoeff, hestonTrapD, hestonTrapE, hestonTrapG] <;> ring
+  exact hasDerivAt_hestonTrapC_of_mem_slitPlane r κ θ ξ ρ u d τ hξ hbd hMs
 
 /-- `hasDerivAt_hestonTrapD` for `τ ≥ 0`, from the two conditions on `(b, d)`:
 `Re d ≥ 0` and `0 < Re(b · conj d)`. -/

@@ -33,6 +33,32 @@ Heston model, Riccati equation, MSC 91G20, JEL G13
 
 namespace MathFin.Heston
 
+/-- Two complex solutions of the same scalar quadratic equation with the same initial value
+agree on the finite time interval. The linearized difference has bounded coefficient there. -/
+theorem eqOn_of_quadratic_riccati {A B C : ℂ} {f g : ℝ → ℂ} {T : ℝ} (h₀ : f 0 = g 0)
+    (hf : ∀ t ∈ Set.Icc 0 T, HasDerivAt f (A * f t ^ 2 + B * f t + C) t)
+    (hg : ∀ t ∈ Set.Icc 0 T, HasDerivAt g (A * g t ^ 2 + B * g t + C) t) :
+    Set.EqOn f g (Set.Icc 0 T) := by
+  let L (t : ℝ) := B + A * (f t + g t)
+  have hf' : ContinuousOn f (Set.Icc 0 T) := fun t ht ↦ (hf t ht).continuousAt.continuousWithinAt
+  have hg' : ContinuousOn g (Set.Icc 0 T) := fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt
+  have hL : ContinuousOn L (Set.Icc 0 T) := continuousOn_const.add (continuousOn_const.mul
+    (hf'.add hg'))
+  obtain ⟨K, hK⟩ := isCompact_Icc.bddAbove_image hL.norm
+  have hd (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
+      HasDerivAt (fun s ↦ f s - g s) (L t * (f t - g t)) t := by
+    apply ((hf t ht).sub (hg t ht)).congr_deriv
+    dsimp [L]
+    ring
+  have hbound (t : ℝ) (ht : t ∈ Set.Ico 0 T) : ‖L t * (f t - g t)‖ ≤ K * ‖f t - g t‖ := by
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_right (hK (Set.mem_image_of_mem _ ⟨ht.1, ht.2.le⟩)) (norm_nonneg _)
+  intro t ht
+  apply sub_eq_zero.mp
+  exact eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (f := fun s ↦ f s - g s)
+    (hf'.sub hg') (fun s hs ↦ (hd s ⟨hs.1, hs.2.le⟩).hasDerivWithinAt)
+    (by simp [h₀]) hbound t ht
+
 /-- On the open real moment strip the complex Riccati initial value problem selects the
 real Möbius solution. The estimate only uses boundedness of its linearized coefficient
 on the compact time interval in question. -/
@@ -42,31 +68,17 @@ theorem eq_hestonBv_of_riccati {κ ξ ρ u T : ℝ} (hξ : ξ ≠ 0) (hu : 0 < u
       (((u ^ 2 - u) / 2 : ℝ) + ((ρ * ξ * u - κ : ℝ) : ℂ) * D t +
         ((ξ ^ 2 / 2 : ℝ) : ℂ) * D t ^ 2) t) :
     ∀ t ∈ Set.Icc 0 T, D t = (hestonBv κ ξ ρ u t : ℂ) := by
-  let B (t : ℝ) : ℂ := hestonBv κ ξ ρ u t
-  let L (t : ℝ) : ℂ := ((ρ * ξ * u - κ : ℝ) : ℂ) + ((ξ ^ 2 / 2 : ℝ) : ℂ) * (D t + B t)
-  have hb (t : ℝ) := (hasDerivAt_hestonBv κ ξ ρ u t hξ hu hu').ofReal_comp
-  have hc : ContinuousOn D (Set.Icc 0 T) :=
-    fun t ht ↦ (hD t ht).continuousAt.continuousWithinAt
-  have hbc : Continuous B := continuous_iff_continuousAt.mpr fun t ↦ (hb t).continuousAt
-  have hl : ContinuousOn L (Set.Icc 0 T) :=
-    continuousOn_const.add (continuousOn_const.mul (hc.add hbc.continuousOn))
-  obtain ⟨K, hK⟩ := isCompact_Icc.bddAbove_image hl.norm
-  have hd (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
-      HasDerivAt (fun s ↦ D s - B s) (L t * (D t - B t)) t := by
-    apply ((hD t ht).sub (hb t)).congr_deriv
-    dsimp [L, B]
+  intro t ht
+  apply eqOn_of_quadratic_riccati (A := ((ξ ^ 2 / 2 : ℝ) : ℂ)) (B := ((ρ * ξ * u - κ : ℝ) : ℂ))
+    (C := (((u ^ 2 - u) / 2 : ℝ) : ℂ)) (g := fun s ↦ (hestonBv κ ξ ρ u s : ℂ))
+    (by simp [h₀, hestonBv_at_zero]) _ _ ht
+  · intro s hs
+    exact (hD s hs).congr_deriv (by ring)
+  · intro s _
+    apply (hasDerivAt_hestonBv κ ξ ρ u s hξ hu hu').ofReal_comp.congr_deriv
     push_cast
     ring
-  intro t ht
-  apply sub_eq_zero.mp
-  exact eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right
-    (hc.sub hbc.continuousOn)
-    (fun s hs ↦ (hd s ⟨hs.1, hs.2.le⟩).hasDerivWithinAt)
-    (by simp [B, h₀, hestonBv_at_zero])
-    (fun s hs ↦ by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right
-        (hK (Set.mem_image_of_mem _ ⟨hs.1, hs.2.le⟩)) (norm_nonneg _)) t ht
+
 
 /-- Once the variance coefficient is identified, integrating its contribution to the
 constant coefficient recovers the real logarithmic formula with the same initial value. -/

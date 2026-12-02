@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.StochVol.Heston.CommonAffineTransform
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import MathFin.Models.StochVol.Heston.RiccatiIdentification
+public import MathFin.Models.StochVol.Heston.CharacteristicBranch
 public import MathFin.Pricing.Market
 public import MathFin.Models.StochVol.Heston.LaplaceGenerator
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
@@ -18,6 +18,8 @@ public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 ## Main results
 
 * `IsHestonState.charFun_logSpot`
+* `exists_hestonState_charFun_trap` constructs the state and evaluates the principal-log formula
+  at every real frequency.
 * `exists_hestonState_charFun`
 * `IsHestonState.hasDerivWithinAt_charFun_logAsset`
 
@@ -109,6 +111,32 @@ theorem IsHestonState.charFun_logSpot
   have he := (tendsto_nhds_unique hconv tendsto_const_nhds)
   simpa [affST, hestonY0, u, mul_comm, mul_left_comm, mul_assoc] using he
 
+/-- The characteristic function of terminal log-spot equals the little-Heston-trap transform
+with its principal square root and the difference of its two principal logarithms. -/
+theorem IsHestonState.charFun_logSpot_trap
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z μ}
+    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
+    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
+    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
+    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀) (k : ℝ) :
+    let u := Complex.I * (k : ℂ)
+    charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u
+      (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ := by
+  by_cases hk : k = 0
+  · subst k
+    have hd : (hestonDisc p.kappa p.xi p.rho 0).sqrt = (p.kappa : ℂ) := by
+      simp only [hestonDisc, hestonCoeff, mul_zero, sub_zero, zero_pow (by decide : 2 ≠ 0),
+        sub_self, add_zero]
+      rcases hκ.eq_or_lt with h | h
+      · rw [← h]
+        simp
+      · exact Complex.sq_cpow_two_inv h
+    simp [hd, hestonTrapTransform, hestonProfileC, hestonTrapC, hestonTrapD, hestonTrapG,
+      hestonCoeff, charFun_zero]
+  · rw [hS.charFun_logSpot hBc hZc hξ hκ hθ hv]
+    exact globalAffineTransform_eq_trap_characteristic p hk T.coe_nonneg hξ hκ hρ x₀ v₀
+
 /-- Construct the state and identify its terminal log-spot law for every real frequency. -/
 theorem exists_hestonState_charFun
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -120,6 +148,21 @@ theorem exists_hestonState_charFun
       ∀ k : ℝ, charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
   obtain ⟨X, V, hS⟩ := exists_isHestonState hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv
   exact ⟨X, V, hS, fun k ↦ hS.charFun_logSpot hBc hZc hξ hκ hθ hv k⟩
+
+/-- Construct a Heston state and identify its characteristic function at every frequency
+with the explicit principal-log trap formula. -/
+theorem exists_hestonState_charFun_trap
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)
+    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
+    (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
+    (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :
+    ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V ∧
+      ∀ k : ℝ, let u := Complex.I * (k : ℂ)
+        charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u
+          (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ := by
+  obtain ⟨X, V, hS⟩ := exists_isHestonState hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv
+  exact ⟨X, V, hS, fun k ↦ hS.charFun_logSpot_trap hBc hZc hξ hκ hθ hv k⟩
 
 /-- The maturity derivative of the characteristic function of a traded Heston log-price
 within the model horizon is the Heston generator applied to the affine continuation
