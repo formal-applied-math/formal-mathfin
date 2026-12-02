@@ -171,11 +171,12 @@ eq. (17.9)'s printed direction — the real rate's drift under `Qn` is its own-m
 `δ = −ρ_{rI}σ_rσ_I` per unit time: the quanto adjustment with the real rate in the place of the
 foreign asset and the price index in the place of the exchange rate.
 
-The hypotheses hold jointly with `f` of squared integral `σ_r²·S` and `g = σ_I·(ρ_{rI}·f/σ_r +
-√(1−ρ_{rI}²)·h)` for any kernel `h` orthogonal to `f` with `‖h‖² = S`, so `ρ_{rI}` is genuinely
-the drivers' correlation there; the algebra needs no `|ρ_{rI}| ≤ 1` bound (the convention of
-`MathFin.HullWhite` in `Models/Rates/TimingAdjustment`). The measure `Qʳ` is a probability
-measure by `forwardMeasure_isProbabilityMeasure` (the normalisation is
+The hypotheses hold jointly with `f` the unit kernel (`⟪f, f⟫ = S`, so the variance is
+`σ_r²·S`) and `g = σ_I·(ρ_{rI}·1 + √(1−ρ_{rI}²)·h)` for any kernel `h` orthogonal to `1` with
+`‖h‖² = S` (e.g. the centred half–half kernel over `(0,S]`), so `ρ_{rI}` is genuinely the
+drivers' correlation there; the algebra needs no `|ρ_{rI}| ≤ 1` bound (the convention of
+`MathFin.integral_mul_exp_neg_gaussian` in `Models/Rates/TimingAdjustment`). The measure `Qʳ`
+is a probability measure by `forwardMeasure_isProbabilityMeasure` (the normalisation is
 `integral_jyExchangeDensity_eq_one`). -/
 theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
     (m σr ρrI σI : ℝ) (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ))))
@@ -204,10 +205,12 @@ theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
       simp
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB S m (⟪g, g⟫_ℝ / 2) σr (-1) m f g hlaw
   simp only [hρ, mul_neg_one, neg_mul, one_mul] at h
-  rw [show m + ρrI * σr * σI * S = m - -(σr * (ρrI * σI * S)) from by ring,
-    show jyRealMeasureAccount hB S g
-      = fun ω ↦ Real.exp (⟪g, g⟫_ℝ / 2 + -wienerIntegralLp B hB S g ω) from by
-      funext ω; simp only [jyRealMeasureAccount]; ring]
+  have hAcc : jyRealMeasureAccount hB S g
+      = fun ω ↦ Real.exp (⟪g, g⟫_ℝ / 2 + -wienerIntegralLp B hB S g ω) := by
+    funext ω
+    simp only [jyRealMeasureAccount]
+    ring_nf
+  rw [show m + ρrI * σr * σI * S = m - -(σr * (ρrI * σI * S)) from by ring, hAcc]
   exact h
 
 /-! ### The identification -/
