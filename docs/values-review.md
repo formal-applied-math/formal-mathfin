@@ -140,6 +140,12 @@ finite-prefix observation map and notion of adaptedness. Both the conditional ex
 finite alphabet. The guarded Newton proposal earns
 its enclosure through the bisection step. Its guaranteed rate remains linear per iteration.
 
+The Monte Carlo payoff has the stated derivative almost surely and an integrable Lipschitz
+bound justifies differentiation under expectation. The gamma swap uses the same market strip
+and the constructed Itô drift identity to price its bounded-forward floating leg. The Vasicek
+contract price uses the same Itô rate path as its SDE at each fixed time. The Heston proof
+compares the principal logarithm with the global Riccati flow at every characteristic frequency.
+
 ### Ranked upgrades
 
 1. Connect risk backtesting to the losses that generate the observations. Independent daily
