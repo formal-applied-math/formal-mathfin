@@ -318,10 +318,10 @@ One `full` entry in `benchmarks/defi.json`. It adds one entry to the corpus.
   relative convention (the two benchmarks of the paper's §8; no identity between them is
   formalized here — the source's §5.2 Corollary 1 proves two, a Doob–Meyer decomposition
   `LVH_t = LVR_t + ∫[x*(P₀) − x*(P_s)]dP_s` and `E_Q[LVH_t] = E_Q[LVR_t]`, neither proved in
-  the module); the constant-product value function and hedge holding
-  are proved equal to the library's static reserves objects, through the library's existing
-  `eval_constantProductPayoff`
-  (`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`); and the constant-product
+  the module); the constant-product value function is proved equal to the library's static
+  LP portfolio value through the library's existing `eval_constantProductPayoff`
+  (`cpPoolValue_eq_lpPortfolioValue`), and the hedge holding to the pool's X reserve directly
+  (`cpPoolHedge_eq_reservesX`); and the constant-product
   specialization
   `V(P) = 2L√P` (`cpPoolValue`, with `cpPoolHedge L P = L/√P` and
   `cpPoolCurvature L P = −L/(2P√P)` as named defs with their derivative facts):

@@ -89,7 +89,8 @@ this module.
 
 * [J. Milionis, C. C. Moallemi, T. Roughgarden and A. L. Zhang, *Automated market making and
   loss-versus-rebalancing*][MilionisMoallemiRoughgardenZhang2022], §3–4 (Lemma 1, Lemma 2,
-  eq. (8)), Example 3 (eq. (19)), §8
+  eq. (8)), Example 3 (eq. (19)), §8. The numbering follows arXiv v6 (2026-08-20); the 2022
+  versions number this material differently (the loss characterization is Theorem 1 there).
 
 ## Tags
 
