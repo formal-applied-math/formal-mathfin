@@ -2173,6 +2173,13 @@
       "input_hash": "2fdcbcbe465eeafce93d81f4e24f30cfe5c88045fdbaef0ad136258fab6a17b2",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-contract-binomial-to-black-scholes": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-02",
+      "elapsed_s": 2.4,
+      "input_hash": "5f1654ff42ae026ac3866bd2c76f23d980520a4e8a8c5b2ac8b3b0a067b18f23",
+      "verified_at_commit": "8c61a8e"
+    },
     "mf-contract-bond-price-gsr": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-01",
@@ -2669,6 +2676,13 @@
       "elapsed_s": 2.5,
       "input_hash": "f8d0f945c1a5f4b9ccd7a20713c3904f85a973014b1da17a8d025551d3badf22",
       "verified_at_commit": "dc6fbd8"
+    },
+    "mf-crr-bs-digital-convergence": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-12-02",
+      "elapsed_s": 3.0,
+      "input_hash": "c7cf039c0ae26947221a3c2924575908b61d8244586f06aa8cbb2399b9977ee6",
+      "verified_at_commit": "8c61a8e"
     },
     "mf-crr-drift-limit": {
       "benchmark_file": "binomial.json",
