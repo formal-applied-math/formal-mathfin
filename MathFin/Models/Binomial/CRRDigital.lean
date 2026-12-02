@@ -74,8 +74,9 @@ private lemma discounted_bsLimit_exercise {r σ T S₀ K : ℝ}
     rw [← mul_div_assoc, mul_div_cancel_left₀ _ hs.ne']
     congr 2
     abel
-  simpa only [terminal, integral_const_mul, integral_cash_or_nothing_logReturn hS₀ hK measurable_id,
-    Set.preimage_id,
+  have hex := integral_cash_or_nothing_logReturn hS₀ hK measurable_id (gaussianReal μ v)
+  simp only [id_eq, Set.preimage_id] at hex
+  simpa only [terminal, integral_const_mul, hex,
     neg_mul, bsLimitProbMeasure, ProbabilityMeasure.coe_mk, μ, v]
     using bs_cash_or_nothing_formula hbs
 
@@ -114,8 +115,11 @@ theorem binomialPrice_cash_or_nothing_tendsto_bs {r σ T S₀ K : ℝ}
   have hdiscount : -(crrPerStepRate r T n) * (n : ℝ) = -(r * T) := by
     have hn₀ : (n : ℝ) ≠ 0 := by positivity
     rw [neg_mul, crrPerStepRate, crrStep, mul_assoc, div_mul_cancel₀ _ hn₀]
+  have hex := integral_cash_or_nothing_logReturn hS₀ hK measurable_id
+    (convPow (crrStepMeasure r σ T n) n)
+  simp only [id_eq, Set.preimage_id] at hex
   rw [binomialPrice_eq_integral_convPow (hp n).1 (hp n).2 hmeas hbound n S₀ hS₀,
-    hdiscount, integral_cash_or_nothing_logReturn hS₀ hK measurable_id]
+    hdiscount, hex]
   rfl
 
 end MathFin

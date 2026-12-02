@@ -95,7 +95,10 @@ theorem tendsto_binomial_value_digitalCall {Q : Measure Ω} [IsProbabilityMeasur
   rw [BlackScholes.value_digitalCall hbs, neg_mul]
   refine (binomialPrice_cash_or_nothing_tendsto_bs hbs.σ_pos hbs.T_pos hbs.S_0_pos
     hbs.K_pos hna).congr fun n ↦ ?_
-  simpa only [Set.indicator_apply, Set.mem_Ioi] using
+  rw [show (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) = (fun S ↦ if K < S then 1 else 0) by
+    funext S
+    by_cases h : K < S <;> simp [Set.indicator_apply, Set.mem_Ioi, h]]
+  exact
     (Binomial.value_digitalCall _ (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm
       S₀ K (hTN n)).symm
 
