@@ -131,12 +131,13 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-01 — corpus 955, modules 920 — the December contributed results
+## 2026-12-01 — corpus 955, modules 922 — the December contributed results
 
 Three independent readers compared the statements and their public descriptions, then traced
 the proofs to the objects and results already used by the library. The correlated Bernoulli
 table earns its place through its two CRR marginals. Both markets now use the same time change,
-finite-prefix observation map and notion of adaptedness. The guarded Newton proposal earns
+finite-prefix observation map and notion of adaptedness. Both the conditional expectation recursion and the finite-prefix pricing law now apply to any
+finite alphabet. The guarded Newton proposal earns
 its enclosure through the bisection step. Its guaranteed rate remains linear per iteration.
 
 ### Ranked upgrades
@@ -150,13 +151,15 @@ its enclosure through the bisection step. Its guaranteed rate remains linear per
    theorem. [done: `ArbitragePricingTheory`, `MonteCarloGreeks` and `ImpliedVolExistence`]
 3. State what the model identifies. An arbitrary variance observation solves a real affine
    equation, and the specified independence benchmark fixes a particular transition law.
-   The funding result factors a deterministic kernel. [done: dispersion and backtest descriptions
-   and the reduced-core funding entry]
+   The dispersion theorem handles zero correlation exposure explicitly. The finite funding roll
+   converges to the existing Cox annuity. [done: `exists_correlation_of_sq_sum_eq` and
+   `tendsto_fundedUnitRoll`]
 4. Use the same band energy for the Heston stability estimate and the arbitrary-horizon Picard
    theorem. Removing the second construction also removed its repeated iteration bounds.
    [done: `SDEExistence.bandEnergy` and `picardMap_exists_unique_fixedPoint_any_horizon`]
 5. Extend the shared finite-prefix path law to the remaining product-measure pricing
-   calculations in the two trees. [#663]
+   calculations in the two trees. [done: `Probability.Discrete.FiniteProductPaths`]
+
 
 
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0

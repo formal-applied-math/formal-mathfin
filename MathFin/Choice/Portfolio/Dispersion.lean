@@ -170,6 +170,14 @@ theorem indexVar_const_of_sq_sum_eq (w σ : n → ℝ) (ρ : ℝ)
   rw [indexVar_eq_add_mul_sub, h]
   ring
 
+/-- At zero slope a common correlation fits the observation exactly when the observation is
+the weighted variance sum. In that case every real correlation fits it. -/
+theorem exists_correlation_of_sq_sum_eq (w σ : n → ℝ) (V : ℝ)
+    (h : (∑ i, w i * σ i) ^ 2 = ∑ i, w i ^ 2 * σ i ^ 2) :
+    (∃ ρ : ℝ, portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) = V)
+      ↔ V = ∑ i, w i ^ 2 * σ i ^ 2 := by
+  simp only [indexVar_const_of_sq_sum_eq w σ _ h, exists_const, eq_comm]
+
 /-- **The Bossu proxy and its exact gap**: for the equicorrelated index at a nonzero squared
 weighted-volatility sum, the proxy equals the common correlation plus
 `(1 − ρ)·∑ wᵢ²σᵢ² / (∑ wᵢσᵢ)²` — the idiosyncratic share. -/

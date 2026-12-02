@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -162,5 +162,26 @@ theorem impliedVol_safeguardedNewton_converges {K r T S σ_lo σ_hi C : ℝ} (hK
     h_lo h_lo_hi h_brkt (newtonProposal (fun v ↦ bsV K r v S T) (bsVega K r S T) C)
   rw [impliedVol_eq_of_existsUnique (h_lo.trans_le hσ.1) hfσ huniq]
   exact ⟨fun n ↦ ⟨(hmem n).2.2.1, (hmem n).2.2.2.1⟩, hwid, ht, hrate⟩
+
+open MeasureTheory
+open scoped NNReal
+
+/-- For a call priced by the Black–Scholes market, the safeguarded iterates recover the model
+volatility, with error bounded by the initial bracket width divided by two to the step count. -/
+theorem impliedVol_safeguardedNewton_market {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)
+    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {C σ_lo σ_hi : ℝ}
+    (hCprice : (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price
+        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (MathFin.Contracts.europeanCall K T) = C)
+    (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)
+    (h_brkt : bsV K r σ_lo S₀ (T : ℝ) < C ∧ C ≤ bsV K r σ_hi S₀ (T : ℝ)) :
+    Tendsto (impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi) atTop (𝓝 σ) ∧
+      ∀ n, |impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n := by
+  have hσC := impliedVol_eq_model_vol hW hWmeas S₀ m r σ K hTH hS₀ hK hσ hT hCprice
+  have key := impliedVol_safeguardedNewton_converges hK hT hS₀ h_lo h_lo_hi h_brkt
+  rw [hσC] at key
+  exact ⟨key.2.2.1, key.2.2.2⟩
 
 end MathFin

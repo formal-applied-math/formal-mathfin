@@ -721,11 +721,11 @@
     },
     {
       "id": "mf-continuous-funding-limit",
-      "name": "Deterministic Funding Discount and the Risky Annuity",
-      "description": "With a constant funding rate and an interval-integrable deterministic intensity, the exponential discount for their sum factors into the funding discount and the hazard kernel. Integrating the unit stream gives Cox.cdsAnnuity at the funding rate. This reduced core starts with the continuous-funding integral; convergence of a discrete funding recursion is not derived here.",
+      "name": "Continuous-funding limit of a deterministic unit stream",
+      "description": "A unit stream rolls forward over discrete funding periods at a constant rate, with the coupon earned on survival to the period start and continuation conditional on survival to its end. With continuous positive deterministic intensity, its initial value converges as the mesh vanishes to the continuously funded integral, equal to the Cox risky annuity.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The deterministic unit-stream integral equals the risky annuity at the funding rate. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\n"
+        "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The deterministic unit-stream integral equals the risky annuity at the funding rate. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\nopen MathFin.Funding MathFin.Contracts Filter Topology\nopen scoped NNReal\n\n/-- Convergence of the finite rollover on deterministic grids of vanishing mesh. -/\ntheorem continuousFundingUnitRollLimit {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos : ∀ s, 0 < lam s)\n    (f : ℝ) {T : ℝ} (hT : 0 ≤ T) {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ}\n    (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k)) (hδ : Tendsto δ atTop (𝓝 0)) :\n    Tendsto (fun k ↦ fundedUnitRoll f lam (t k) (n k) 0) atTop\n      (𝓝 (∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)))) :=\n  MathFin.Funding.tendsto_fundedUnitRoll hlam hpos f hT hgrid hδ\n"
       },
       "metadata": {
         "chapter": 16,
@@ -741,8 +741,8 @@
           }
         ],
         "difficulty": "intermediate",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "The theorem identifies two oriented interval integrals for every real horizon and interval-integrable signed intensity. Positive maturity, nonnegative intensity and integrability of the weighted payoff give the financial interpretation. Convergence of a discrete funding recursion and stochastic funding valuation are outside this statement."
+        "formalization_status": "full",
+        "formalization_scope": "The finite rollover telescopes to a survival-weighted sum. Its excess over the right-endpoint risky annuity is bounded by the mesh times the discounted grid losses. The limit holds on a nonnegative finite horizon for deterministic meshes tending to zero and a constant real funding rate. The integral factorization also holds for interval-integrable signed intensity. Stochastic funding, collateral and netting are outside this result."
       }
     }
   ]
