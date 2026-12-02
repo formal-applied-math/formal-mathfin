@@ -1230,12 +1230,12 @@ attribute [blueprint "thm:heston-pde"
 
 attribute [blueprint "thm:heston-cf"
   (title := "Heston log-price characteristic function")
-  (statement := /-- On a supplied pair of continuous Brownian drivers with independent joint
-  increments relative to their common filtration, there is a Heston state on every finite
+  (statement := /-- On a supplied independent pair of continuous Brownian drivers whose joint
+  future increments are independent of their common past, there is a Heston state on every finite
   deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
   positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
-  log-price at each real frequency is the affine transform given by the global Riccati flow. -/)]
-  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun
+  log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
+  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
