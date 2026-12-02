@@ -3895,6 +3895,13 @@
       "input_hash": "97681dcfe95cbf8ba89f5c6f798d5e9c90be2c77d413f4a41fb20c416f72a397",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-jy-inflation-identification": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-02",
+      "elapsed_s": 6.5,
+      "input_hash": "38f9bc8dd5a7cb8a4ab54965cd2c383313f56aada760530bbda8fb05e50e68cb",
+      "verified_at_commit": "93d24c9"
+    },
     "mf-kelly-foc": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-01",
