@@ -21,8 +21,9 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
   exponentials: `ENNReal.ofReal (rexp (-∫ ω, Λ ω ∂μ)) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ`
   (`exp_jensen_of_nonneg`, Jensen's inequality `ConvexOn.map_integral_le` of `Real.exp`
   plus the conversion of a real integral of a nonnegative function into an `ENNReal`
-  lintegral). Since `exp` is strictly convex, the dichotomy
-  `exp_jensen_strict_of_nonneg` gives equality exactly when `Λ` is a.s. its own mean.
+  lintegral). Since `exp` is strictly convex, the dichotomy `exp_jensen_strict_of_nonneg`
+  gives strictness unless `Λ` is a.s. its own mean, and `exp_jensen_eq_of_ae_const` proves
+  the equality in that case.
 
 * **The running integral.** For a family `h : ℝ → α → ℝ` of nonnegative functions, the
   pathwise integral `ω ↦ ∫ s in (0)..T, h s ω` is nonnegative (`runningIntegral_nonneg`);
@@ -43,9 +44,10 @@ identifications.
 * `exp_jensen_of_nonneg`, `exp_jensen_strict_of_nonneg`, `exp_jensen_eq_of_ae_const`: the
   Jensen inequality, its strict dichotomy, and its equality case for an a.s. constant
   intensity, for `exp ∘ (−·)`, in `ENNReal` form.
-* `runningIntegral_nonneg`, `runningIntegral_measurable`, `runningIntegral_mean_eq`: the
-  pathwise running integral of a jointly measurable nonnegative family is nonnegative,
-  measurable, and its mean is the running integral of the means.
+* `runningIntegral_nonneg`: the pathwise running integral of a nonnegative family is
+  nonnegative (no measurability needed); `runningIntegral_measurable`: for a jointly
+  measurable family it is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
+  the outcome space at a horizon `T ≥ 0`, its mean is the running integral of the means.
 
 ## References
 
@@ -68,9 +70,9 @@ open scoped NNReal ENNReal
 /-! ### Jensen for the exponential, in `ENNReal` form -/
 
 /-- The exponential of the negative of a nonnegative random variable is integrable under a
-probability measure: `rexp (-Λ)` is measurable and bounded by `1`. -/
+finite measure: `rexp (-Λ)` is measurable and bounded by `1`. -/
 theorem integrable_exp_neg_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ) (hnn : ∀ ω, 0 ≤ Λ ω) :
+    [IsFiniteMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ) (hnn : ∀ ω, 0 ≤ Λ ω) :
     Integrable (fun ω ↦ rexp (-Λ ω)) μ := by
   refine Integrable.mono' (integrable_const (1 : ℝ))
     (Real.measurable_exp.comp hmeas.neg |>.aestronglyMeasurable) ?_
@@ -151,7 +153,7 @@ theorem exp_jensen_eq_of_ae_const {Ω : Type*} {m : MeasurableSpace Ω} {μ : Me
 
 /-- **The pathwise running integral is nonnegative**: for any family `h : ℝ → Ω → ℝ` with
 `0 ≤ h s ω`, the integral over `(0)..T` is nonnegative for every `T ≥ 0` and every path. -/
-theorem runningIntegral_nonneg {Ω : Type*} {_m : MeasurableSpace Ω} {h : ℝ → Ω → ℝ}
+theorem runningIntegral_nonneg {Ω : Type*} {h : ℝ → Ω → ℝ}
     (hnn : ∀ s ω, 0 ≤ h s ω) {T : ℝ} (hT : 0 ≤ T) (ω : Ω) :
     0 ≤ ∫ s in (0)..T, h s ω := by
   rw [intervalIntegral.integral_of_le hT]
@@ -172,8 +174,8 @@ theorem runningIntegral_measurable {Ω : Type*} {m : MeasurableSpace Ω}
   exact hsm.measurable
 
 /-- **The mean of the running integral is the running integral of the means** (Fubini–Tonelli):
-for a σ-finite measure `μ`, a jointly measurable nonnegative family `h` with
-interval-integrable paths and an integrable running integral at `T`,
+for a σ-finite measure `μ` at a horizon `T ≥ 0`, a jointly measurable nonnegative family `h`
+with interval-integrable paths and an integrable running integral at `T`,
 `∫ ω, (∫ s in (0)..T, h s ω) dμ = ∫ s in (0)..T, (∫ ω, h s ω dμ) ds`. -/
 theorem runningIntegral_mean_eq {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [SigmaFinite μ] {h : ℝ → Ω → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -207,7 +209,7 @@ theorem runningIntegral_mean_eq {Ω : Type*} {m : MeasurableSpace Ω} {μ : Meas
       = ENNReal.ofReal (∫ ω : Ω, (∫ s in (0)..T, h s ω) ∂μ) := by
     rw [lintegral_congr_ae h2]
     exact (ofReal_integral_eq_lintegral_ofReal hΛint
-      (Filter.Eventually.of_forall fun ω ↦ runningIntegral_nonneg (_m := m) hnn hT ω)).symm
+      (Filter.Eventually.of_forall fun ω ↦ runningIntegral_nonneg hnn hT ω)).symm
   have hfin : ∫⁻ p : Ω × ℝ, ENNReal.ofReal (h p.2 p.1)
       ∂(μ.prod (volume.restrict (Set.Ioc 0 T))) < ⊤ := by
     rw [hstep, hstep2]
