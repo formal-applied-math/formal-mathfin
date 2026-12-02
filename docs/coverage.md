@@ -47,6 +47,16 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### CRR cash-or-nothing call convergence (2026-12-01)
+
+- **`mf-crr-bs-digital-convergence`** (`MathFin/Models/Binomial/CRRDigital.lean`) proves
+  that the CRR price of a unit cash-or-nothing call with strict exercise `S_T > K` tends
+  to `e^{−rT} Φ(d₂)`. The spot, strike, volatility and maturity are positive, and every
+  tree with at least one step is arbitrage-free. The nondegenerate limiting Gaussian
+  assigns zero mass to the boundary of the log-return exercise half-line. Portmanteau
+  gives convergence of exercise probabilities, and the Black–Scholes cash-or-nothing
+  formula identifies the discounted limit. The entry is `full`.
+
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
