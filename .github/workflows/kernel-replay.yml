@@ -20,15 +20,20 @@ name: kernel-replay
 # Excluded: modules that re-export the whole library and declare no proof content (`Examples`,
 # `AxiomAudit*`, `Blueprint`). Every theorem they mention is replayed in its declaring module.
 #
-# Runs monthly and on demand, on GitHub runners by the memory doctrine (CLAUDE.md).
+# Run on dependency updates, monthly, and on demand.
 
 on:
+  pull_request:
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
   workflow_dispatch:
   schedule:
     - cron: "17 5 1 * *"   # the 1st of each month, 05:17 UTC
 
 concurrency:
-  group: kernel-replay
+  group: kernel-replay-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -63,18 +68,4 @@ jobs:
           ( while true; do free -m | awk '/^Mem/{print strftime("%T"), "avail:", $7, "MB"}'; sleep 15; done ) &
           TICKER=$!
           trap 'kill "$TICKER" 2>/dev/null || true' EXIT
-          find MathFin -name '*.lean' | LC_ALL=C sort | sed 's|/|.|g; s|\.lean$||' \
-            | grep -v -E '^MathFin\.(Examples|AxiomAudit|Blueprint)' \
-            | awk -v n="$SHARDS" -v k="$SHARD" 'NR % n == k' > /tmp/modules.txt
-          total=$(wc -l < /tmp/modules.txt)
-          echo "shard $SHARD/$SHARDS: checking $total modules"
-          checked=0
-          while IFS= read -r module; do
-            echo "::group::$module ($((checked+1))/$total)"
-            t0=$(date +%s)
-            lake env leanchecker "$module" < /dev/null
-            checked=$((checked+1))
-            echo "$module ok in $(( $(date +%s) - t0 ))s"
-            echo "::endgroup::"
-          done < /tmp/modules.txt
-          echo "shard $SHARD: $checked modules replayed"
+          git ls-files -z -- 'MathFin/*.lean' | lake env bash scripts/kernel-replay.sh

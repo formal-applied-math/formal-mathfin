@@ -118,9 +118,8 @@ theorem delayedGridPrice_le_american {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤
     (∫ ω, Real.exp (-r*(u : ℝ))*brownianGridPrice K r q σ T δ
       (logState brownian (r-q-σ^2/2) σ x u ω) ∂gaussianLimit) ≤
       brownianAmericanPut K r q σ (Real.exp x) (u+T) := by
-  have hsT : delayedGridTime u T δ ⌈T/δ⌉₊ = u+T := by
-    have hh : T ≤ (⌈T/δ⌉₊ : ℝ≥0)*δ := (div_le_iff₀ hδ).mp (Nat.le_ceil (T/δ))
-    simp only [delayedGridTime,cappedGridTime,min_eq_right hh]
+  have hsT : delayedGridTime u T δ ⌈T/δ⌉₊ = u+T :=
+    congrArg (u + ·) (cappedGridTime_ceil T hδ)
   rw [← integral_congr_ae (delayedGrid_snellEnvelope_ae_eq (q := q) (σ := σ) hK hr u T δ x),
     ← stoppingValue_eq_integral_snellEnvelope (delayedGridReward_adapted K r q σ x u T δ)
       (delayedGridReward_integrable hK hr u T δ)]
