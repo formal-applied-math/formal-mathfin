@@ -131,6 +131,20 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-02 — corpus 955, modules 923 — American stopping rules under kernel replay
+
+The 4.36 replay stalled on three proofs that unfolded concrete stopping rules.
+For `classicalContactRule_contact`, the pointwise argument now takes a time
+function, a bound by maturity, and the zero-gap hypothesis. It applies to the
+first-contact rule as a single step. For `delayedGridPrice_le_american`,
+the Snell value identity turns the goal into an upper bound on the supremum.
+Every sampled rule satisfies the bound by `expectedReward_le_value`, and
+`cappedGridTime_ceil` identifies the common horizon. In `optimalGridRule_attains_value`,
+the physical and discrete payoffs agree by definition for an arbitrary grid rule.
+Applying that equality to the Snell rule preserves the public statement and keeps
+the kernel from expanding the rule under the integral. The three public theorems
+retain their hypotheses and conclusions.
+
 ## 2026-12-01 — corpus 955, modules 923 — the December contributed results
 
 Three independent readers compared the statements and their public descriptions, then traced
