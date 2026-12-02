@@ -128,8 +128,6 @@ theorem cox_mixingSurvival_gt_or_intensityConst
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ runningIntegral_nonneg (_m := _m₁) hnn hT ω
   have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
-  have hgi : Integrable (fun ω ↦ rexp (-(∫ s in (0)..T, h s ω))) μ₁ :=
-    integrable_exp_neg_of_nonneg hΛmeas hΛnn
   have hident : ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
       = ENNReal.ofReal (rexp (-(∫ ω : Ω₁, (∫ s in (0)..T, h s ω) ∂μ₁))) := by
     have hrfl : hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
