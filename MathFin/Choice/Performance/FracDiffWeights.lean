@@ -126,7 +126,7 @@ theorem fracDiffWeight_eq_choose (d : ℝ) (k : ℕ) :
 theorem hasSum_fracDiffWeight_mul_pow (d : ℝ) {x : ℝ} (hx : |x| < 1) :
     HasSum (fun k ↦ fracDiffWeight d k * x ^ k) ((1 - x) ^ d) := by
   have h := (Real.one_add_rpow_hasFPowerSeriesOnBall_zero (a := d)).hasSum (y := -x)
-    (by rw [mem_eball_zero_iff, Real.enorm_eq_ofReal_abs, abs_neg, ENNReal.ofReal_lt_one]
+    (by rw [mem_eball_zero_iff, Real.eNorm_eq_ofReal_abs, abs_neg, ENNReal.ofReal_lt_one]
         exact hx)
   simp only [zero_add, binomialSeries_apply, List.ofFn_const, List.prod_replicate,
     smul_eq_mul] at h

@@ -195,7 +195,7 @@ lemma integrable_exp_mul_secondDifferenceMeasure (σ : ℝ) (Λ : ℝ≥0) {ν :
     (hp : Integrable (fun x ↦ rexp ((u + s) * x)) ν)
     (hm : Integrable (fun x ↦ rexp ((u - s) * x)) ν) (h0 : Integrable (fun x ↦ rexp (u * x)) ν) :
     Integrable (fun x ↦ rexp (u * x)) (secondDifferenceMeasure σ s Λ ν) :=
-  (integrable_dirac (f := fun x : ℝ ↦ rexp (u * x)) (a := 0) enorm_lt_top).smul_measure_nnreal
+  (integrable_dirac (f := fun x : ℝ ↦ rexp (u * x)) (a := 0) eNorm_lt_top).smul_measure_nnreal
     |>.add_measure (integrable_exp_mul_withDensity_coshKernel Λ hp hm h0)
 
 /-- **The second difference of the Laplace exponent is a moment-generating function**:
@@ -214,7 +214,7 @@ lemma mgf_id_secondDifferenceMeasure (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure �
     mgf_id_withDensity_coshKernel Λ hp hm h0
   change ∫ x, rexp (u * x) ∂(secondDifferenceMeasure σ s Λ ν) = _
   rw [secondDifferenceMeasure, integral_add_measure
-      (integrable_dirac (f := fun x : ℝ ↦ rexp (u * x)) (a := 0) enorm_lt_top).smul_measure_nnreal
+      (integrable_dirac (f := fun x : ℝ ↦ rexp (u * x)) (a := 0) eNorm_lt_top).smul_measure_nnreal
       (integrable_exp_mul_withDensity_coshKernel Λ hp hm h0),
     integral_smul_nnreal_measure, integral_dirac, hW, mul_zero, Real.exp_zero, NNReal.smul_def,
     smul_eq_mul, mul_one, Real.coe_toNNReal _ (by positivity)]

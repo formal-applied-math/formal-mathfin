@@ -544,6 +544,9 @@ boundary is sharp and worth internalizing.
 `a ≤ b → 0 ≤ z → az ≤ bz`). This is exactly the FRO's in-progress Year-3
 nonlinear-arithmetic workstream — re-test on future toolchain bumps.
 
+On stable Lean 4.36.0 (2026-12-01), bare `grind` still failed on all four examples named
+above. The third test assumed `0 ≤ t` in addition to `t/2 < s`.
+
 Passing the nlinarith certificates as grind parameters
 (`grind [sq_nonneg (e - f), …]`) recovers *some* of these (the power-mean
 closes), but fails where nlinarith multiplies hypotheses *together*

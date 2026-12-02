@@ -1540,7 +1540,7 @@
     },
     {
       "id": "mf-expected-utility-integral",
-      "name": "Expected Utility Is the Integral Against the Lottery",
+      "name": "Finite Weighted Utility as an Integral",
       "description": "For non-negative weights p on a finite set s of a type with measurable singletons, the expected utility Σ_{i∈s} p_i u_i equals ∫ u dμ for the measure μ = Σ_{i∈s} p_i δ_i (Measure.ofWeights s p). The weights are not required to sum to one.",
       "domain": "mathematical_finance",
       "code": {
@@ -1548,11 +1548,11 @@
       },
       "metadata": {
         "chapter": 10,
-        "reference": "Föllmer and Schied, Stochastic Finance, §1.1",
+        "reference": "Föllmer and Schied, Stochastic Finance, §2.3",
         "citations": [
           {
             "key": "FollmerSchied",
-            "locator": "§1.1"
+            "locator": "§2.3"
           }
         ],
         "difficulty": "advanced",
@@ -1592,6 +1592,99 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFin/Choice/Performance/MarchenkoPasturEdge.lean: the width identity (mpUpperEdge_sub_mpLowerEdge), the ordering (mpLowerEdge_le_mpUpperEdge, le_mpUpperEdge), the degeneracy characterization (mpUpperEdge_eq_variance_iff), the c <= 1 sandwich side (mpLowerEdge_le_variance_of_le_one), the rank-boundary characterization (mpLowerEdge_eq_zero_iff), the product formula (mpUpperEdge_mul_mpLowerEdge), strict monotonicity (mpUpperEdge_lt_of_lt), continuity of both edge maps (continuous_mpUpperEdge, continuous_mpLowerEdge), the limits (tendsto_mpUpperEdge_zero, tendsto_mpLowerEdge_zero, tendsto_mpLowerEdge_one, tendsto_mpUpperEdge_atTop), the de Prado reciprocal form (mpUpperEdge_inv, mpLowerEdge_inv), and the quadratic scaling (mpUpperEdge_const_mul, mpLowerEdge_const_mul), plus an equicorrelation matrix's trace being its dimension (trace_equicorrelationMatrix_eq_card, importing Choice/Portfolio/Equicorrelation.lean); the benchmark snippet additionally states, side by side with no logical link, the existing equal-weight diversification floor of QRM Ex. 6.16 (portfolioVarN_equicorrelation_equal_weights) and the c <= 1 sandwich at sigma = 1. SCOPE: the closed forms and their algebra only. The Marchenko-Pastur theorem itself - almost-sure weak convergence of the empirical spectral distribution of a sample covariance matrix to the law these endpoints support - is NOT proved; no probabilistic object appears; the atom at zero for c > 1 and the density on the support interval are not treated. Axioms-clean. The spectral bridge (sum_eigenvalues_eq_card, average_eigenvalue_mem_Icc_mpEdges, sum_eigenvalues_equicorrelationMatrix) uses Matrix.IsHermitian.trace_eq_sum_eigenvalues and places only the average eigenvalue (1) in the edge interval; it is not a statement about the spectral distribution."
+      }
+    },
+    {
+      "id": "mf-vnm-representation",
+      "name": "von Neumann–Morgenstern Representation Theorem",
+      "description": "A preference R on the lotteries over a finite outcome type, the points of Mathlib's standard simplex, that is complete and transitive, satisfies independence at every weight in (0,1] and the textbook continuity axiom (p ≻ q ≻ r gives weights α, β in (0,1) with mix α p r ≻ q ≻ mix β p r) is represented by expected utility: there is u with R p q ↔ Σ q_i u_i ≤ Σ p_i u_i, and the representing utilities are exactly the a·u + b with a > 0. Finitely many outcomes only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation\n\nopen MathFin\n\ntheorem vnm_representation' {O : Type*} [Fintype O]\n    {R : Convexity.StdSimplex ℝ O → Convexity.StdSimplex ℝ O → Prop}\n    (hR : IsVNMPreference R) :\n    ∃ u : O → ℝ, IsEURepresentation R u ∧\n      ∀ v : O → ℝ, IsEURepresentation R v ↔\n        ∃ a b : ℝ, 0 < a ∧ ∀ o, v o = a * u o + b :=\n  vnm_representation hR\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "von Neumann and Morgenstern 1944; Föllmer and Schied, Stochastic Finance, §2.2",
+        "citations": [
+          {
+            "key": "VonNeumannMorgenstern1944"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFin.vnm_representation in MathFin/Choice/Utility/VonNeumannMorgensternRepresentation.lean), by the Herstein–Milnor calibration against a best and a worst degenerate lottery. Scope: finitely many outcomes (Fintype O); lotteries are the points of Mathlib's standard simplex StdSimplex ℝ O and the preference is a relation on them, with the mixture StdSimplex.mix; independence is the iff form at weights in (0,1]; continuity is the textbook strict form (α, β ∈ (0,1)). The converse (expected-utility preferences satisfy the axioms) is isVNMPreference_prefersEU / isVNMPreference_iff_exists_eu in the same module. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-correlation-dispersion",
+      "name": "Implied Correlation and Dispersion",
+      "description": "The equicorrelation quadratic form is affine in the common correlation. Nonzero exposure gives the unique fitted parameter. At zero exposure exactly the diagonal variance is attainable. For d ≥ 2 assets with nonzero exposure, the fit is positive semidefinite exactly when the parameter belongs to [−1/(d−1), 1]. The Bossu proxy differs from the common correlation by the idiosyncratic variance share, with bounds under the stated sign and normalization conditions. For a unit-diagonal matrix the variance ratio equals the normalized sum over distinct pairs when their total weight is nonzero. With nonnegative normalized weights this is a weighted average.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.Dispersion\nopen MathFin Finset\ntheorem index_variance_equicorrelation_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) :\n    portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)\n      = (1 - ρ) * ∑ i, w i ^ 2 * σ i ^ 2 + ρ * (∑ i, w i * σ i) ^ 2 :=\n  indexVar_equicorrelation w σ ρ\ntheorem implied_correlation_defines_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (V : ℝ) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    portfolioVarN Finset.univ w\n        (fun i j ↦ σ i * σ j * equicorrelationMatrix n (impliedCorrelation w σ V) i j) = V ∧\n      ∀ ρ : ℝ, portfolioVarN Finset.univ w\n          (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) = V → ρ = impliedCorrelation w σ V :=\n  ⟨indexVar_impliedCorrelation w σ V hSW, fun _ρ h =>\n    impliedCorrelation_unique w σ\n      (h.trans (indexVar_impliedCorrelation w σ V hSW).symm) hSW⟩\ntheorem bossu_proxy_gap_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) :\n    bossuProxy w σ (portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j))\n      = ρ + (1 - ρ) * (∑ i, w i ^ 2 * σ i ^ 2) / (∑ i, w i * σ i) ^ 2 :=\n  bossuProxy_eq_add_gap w σ ρ hS\ntheorem bossu_proxy_between_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) (hρ : ρ ≤ 1)\n    (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i) :\n    ρ ≤ bossuProxy w σ (portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j))\n      ∧ bossuProxy w σ (portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)) ≤ 1 :=\n  bossuProxy_between w σ ρ hS hρ hw hσ\ntheorem jensen_proxy_le_bossu_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hsum : ∑ i, w i = 1) (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i)\n    (hV : 0 ≤ portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)) :\n    portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) / (∑ i, w i * σ i ^ 2)\n      ≤ bossuProxy w σ (portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j)) :=\n  jensenProxy_le_bossuProxy w σ ρ hsum hw hσ hV\ntheorem correlation_swap_leg_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w : n → ℝ) (ρ : ℝ) (hW : (∑ i, w i) ^ 2 ≠ ∑ i, w i ^ 2) :\n    (portfolioVarN Finset.univ w (equicorrelationMatrix n ρ) - ∑ i, w i ^ 2)\n        / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) = ρ := realisedCorrelation_equicorrelation w ρ hW\n/-- A degenerate index fits exactly one variance observation. -/\ntheorem indexVariance_degenerate_fit {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (h : (∑ i, w i * σ i) ^ 2 = ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, portfolioVarN Finset.univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) = V)\n      ↔ V = ∑ i, w i ^ 2 * σ i ^ 2 :=\n  MathFin.exists_correlation_of_sq_sum_eq w σ V h\n\nopen Finset in\ntheorem benchmark_exists_admissible_impliedCorrelation_iff {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (hn : 2 ≤ Fintype.card n) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, (equicorrelationMatrix n ρ).PosSemidef ∧\n      portfolioVarN univ w (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) = V) ↔\n      -1 / ((Fintype.card n : ℝ) - 1) ≤ impliedCorrelation w σ V ∧\n        impliedCorrelation w σ V ≤ 1 :=\n  MathFin.exists_admissible_impliedCorrelation_iff w σ V hn hSW\n\nopen Finset in\ntheorem benchmark_realisedCorrelation_eq_pairAverage {n : Type*} [Fintype n] [DecidableEq n] (w : n → ℝ) (R : n → n → ℝ) (hd : ∀ i, R i i = 1) :\n    (portfolioVarN univ w R - ∑ i, w i ^ 2) / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) =\n      (∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j) /\n        (∑ i, ∑ j ∈ univ.erase i, w i * w j) :=\n  MathFin.realisedCorrelation_eq_pairAverage w R hd\n"
+      },
+      "metadata": {
+        "chapter": 0,
+        "reference": "Jacquier and Slaoui, Variance Dispersion and Correlation Swaps, arXiv:1004.0125 (2010), §3.1–§3.2 (the implied correlation, its Bossu proxy and the correlation swap); S. Bossu, A new approach for modelling and pricing correlation swaps in equity derivatives, Global Derivatives Trading & Risk Management, May 2006 (the origin of the proxy, cited as reference [1] of Jacquier and Slaoui), §3.1 (also the static dispersion P&L identity, rearranged), §5.1–§5.4 and Appendix D (the dynamic P&L and the weighting schemes, out of scope)",
+        "citations": [
+          {
+            "key": "JacquierSlaoui",
+            "locator": "§3.1–§3.2"
+          },
+          {
+            "key": "Bossu2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The deterministic portfolio identities use arbitrary real weights and volatilities. A nondegenerate observation fixes a unique real affine parameter. The positive-semidefinite fit also requires the bounds −1/(d−1) ≤ ρ ≤ 1 for d ≥ 2 assets. At zero exposure an observation fits exactly when it equals the diagonal variance. The swap-leg identity expands the weighted off-diagonal sum of the observed correlation matrix. The Bossu gap and Jensen bounds retain their stated sign and normalization assumptions. Stochastic volatility and dynamic dispersion P&L are outside this entry."
+      }
+    },
+    {
+      "id": "mf-apt-pricing",
+      "name": "APT Exact-Factor Pricing",
+      "description": "Exact-factor arbitrage pricing theory (Ross 1976): in a market whose assets pay a_i + sum_k beta_ik F_k at T under a pricing measure with a deterministic numeraire, the payoffs are affine in the factor loadings at the asset prices — there are lam0 and lam_k with a_i = p_i lam0 + sum_k lam_k beta_ik, p_i the price of the claim paying asset i. The pure no-arbitrage form exists_premia_of_exactFactorNoArbitrage derives the same at unit prices from the hypothesis ExactFactorNoArbitrage; in the one-factor case with the loading hypothesis (the loading is the CAPM beta, the asset's marginal variance in the market portfolio over the market variance) and a zero-loading asset and a nonzero-loading asset on the set, the tangency condition pins every premia decomposition of the excess returns mu_excess to the security market line's form: lam0 = 0 and lam the market excess return (the bridge from the gross payoff a to mu_excess is not formalised; the link goes through lam0_eq_of_zeroLoadingAsset). The snippet pins the pricing-measure decomposition (exists_premia_of_isPricingMeasure) and the unit-price form from the hypothesis (exists_premia_of_exactFactorNoArbitrage); the CAPM identification (factorPremium_eq_marketPremium) and lam0_eq_of_zeroLoadingAsset are module-only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.ArbitragePricingTheory\n\nopen MeasureTheory MathFin\nopen scoped NNReal\n\n-- Ross's exact-factor decomposition, delivered from a pricing measure:\nexample {ι κ Ω : Type*} [MeasurableSpace Ω] [Nonempty Ω] {M : MathFin.Market ι Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)\n    (f : ℝ≥0 → ℝ) (hN : ∀ τ ω, M.numeraire τ ω = f τ)\n    {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ} {F : κ → Ω → ℝ}\n    (hR : ∀ i ∈ s, ∀ ω, M.asset i T ω = a i + ∑ k ∈ t, β i k * F k ω) :\n    ∃ lam₀ : ℝ, ∃ lam : κ → ℝ, ∀ i ∈ s,\n      a i = M.price Q (.pay T (.obs i T)) * lam₀ + ∑ k ∈ t, lam k * β i k :=\n  MathFin.exists_premia_of_isPricingMeasure hQ f hN hR\n\n-- The same decomposition at unit prices, from the hypothesis ExactFactorNoArbitrage:\nexample {ι κ : Type*} {s : Finset ι} {t : Finset κ} {a : ι → ℝ} {β : ι → κ → ℝ}\n    (h : ExactFactorNoArbitrage s t (fun _ => 1) a β) :\n    ∃ lam₀ : ℝ, ∃ lam : κ → ℝ, ∀ i ∈ s, a i = lam₀ + ∑ k ∈ t, lam k * β i k :=\n  MathFin.exists_premia_of_exactFactorNoArbitrage h\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "Ross arbitrage pricing theory, exact factor model (Ross 1976, introduction, eqs. (2)-(5) and footnote 4; the paper's Theorems I and II are the asymptotic version)",
+        "citations": [
+          {
+            "key": "Ross1976"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Exact factor model only: no idiosyncratic residuals and no asymptotics, as in the exact-factor relation of Ross (1976), introduction (eqs. (2)-(5), footnote 4); his Theorems I and II are asymptotic. Stated over finite asset and factor sets; the premia are not asserted unique in general (existence only), with the one-factor CAPM identification the exception — there the premia are unique. The pricing-measure form assumes a deterministic numeraire and one-period claims paying the factor structure at T. The CAPM identification assumes the tangency first-order condition (as in CAPMEquilibrium, which this module reuses), the loading hypothesis that the single factor's loading is the CAPM beta (the asset's marginal variance in the market portfolio over the market variance), and a zero-loading asset and a nonzero-loading asset; under those it states that every premia decomposition of the excess returns (not of the gross payoff a; that bridge is not formalised, the link goes through lam0_eq_of_zeroLoadingAsset) takes the security market line's form (intercept 0, premium the market excess return). Existence is the exact-factor condition's job, not the identification's."
+      }
+    },
+    {
+      "id": "mf-futures-hedge-min-var",
+      "name": "The Minimum-Variance Futures Hedge Ratio",
+      "description": "The hedged position (1, -h) under the two-asset covariance kernel has portfolio variance sigma1^2 - 2 rho sigma1 sigma2 h + sigma2^2 h^2, minimised for nonzero futures volatility sigma2 at h* = rho sigma1 / sigma2. For spot and futures price changes with positive futures variance this is Cov(ΔS, ΔF)/Var(ΔF). At the optimum the minimised variance is sigma1^2 (1 - rho^2) and h* is the beta of the spot change against the futures change. In the probability shape the same quadratic is Var(Y - h X), minimised at the regression slope beta cov[Y, X] Var[X], with minimum Var Y - Cov^2 / Var X: the minimum-variance hedge ratio is the least-squares slope.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.FuturesHedge\n\nopen MeasureTheory ProbabilityTheory MathFin\n\ntheorem futuresHedgeMinVar_thm {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] {Y X : Ω → ℝ} {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0)\n    (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :\n    MathFin.portfolioVarN Finset.univ ![1, -(ρ * σ₁ / σ₂)] (MathFin.covTwo σ₁ σ₂ ρ)\n      ≤ MathFin.portfolioVarN Finset.univ ![1, -h] (MathFin.covTwo σ₁ σ₂ ρ)\n    ∧ MathFin.portfolioVarN Finset.univ ![1, -(ρ * σ₁ / σ₂)] (MathFin.covTwo σ₁ σ₂ ρ)\n      = σ₁ ^ 2 * (1 - ρ ^ 2)\n    ∧ ρ * σ₁ / σ₂ = MathFin.beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)\n    ∧ Var[fun ω ↦ Y ω - MathFin.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      ≤ Var[fun ω ↦ Y ω - h * X ω; P] :=\n  ⟨MathFin.portfolioVarN_hedge_min, MathFin.portfolioVarN_hedge_min_eq σ₁ σ₂ ρ hσ₂,\n    MathFin.hedgeWeight_eq_beta σ₁ σ₂ ρ, MathFin.variance_hedged_min_eq_beta hY hX hvar h⟩\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 3 (the optimal hedge ratio; the ratio is derived here, not transcribed from the deck)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset portfolioVarN under covTwo with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Risk/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
       }
     }
   ]

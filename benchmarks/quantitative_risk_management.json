@@ -1828,6 +1828,78 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFin/Risk/StopLossGap.lean (contributed in #513, generalized from the natural-number lattice with a nonnegativity hypothesis to any gap in the law). The expected-shortfall part rests on isLeast_rockafellarUryasev: the objective is affine on each lattice cell, so its least value over the line is taken at a lattice point. Axioms-clean."
       }
+    },
+    {
+      "id": "qrm-backtest-exceptions-binomial",
+      "name": "The Backtest Count: Exceptions Are Binomial(n, 1 - alpha)",
+      "description": "For independent daily losses with continuous marginal CDFs and a common level between zero and one, the number of days on which loss strictly exceeds its own value-at-risk has the binomial law with success probability one minus the level.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.Backtest\n\nopen MeasureTheory ProbabilityTheory Set MathFin\n\ntheorem backtestExceptionsCount_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {n : ℕ} {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1)\n    {X : Fin n → Ω → ℝ} (hX : ∀ i, Measurable (X i)) (hF : ∀ i, Continuous (cdf (P.map (X i))))\n    (hind : iIndepFun X P) :\n    HasLaw (fun ω ↦ (bernoulliCount\n      (fun i v ↦ if valueAtRisk (X i) P α < X i v then true else false) ω : ℝ))\n      Bin(ℝ, n, ⟨1 - α, ⟨by linarith [hα.2], by linarith [hα.1]⟩⟩) P :=\n  MathFin.valueAtRisk_exceptionCount_binomial hX hF hind hα\n"
+      },
+      "metadata": {
+        "chapter": 24,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 24 §24.9; Kupiec, Techniques for Verifying the Accuracy of Risk Measurement Models (1995)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 24 §24.9"
+          },
+          {
+            "key": "Kupiec1995"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Each loss is measurable and has a continuous marginal CDF. The proof derives each exceedance probability from the quantile and transports independence from the losses to their indicators."
+      }
+    },
+    {
+      "id": "qrm-backtest-exceptions-clustering",
+      "name": "Identification of the Specified Independent Exception Law from Cylinder Ratios",
+      "description": "For a two-state Markov chain, fix a full-support initial law and a full-support one-step benchmark law. The ratio of the chain and benchmark cylinder probabilities equals one on every finite path exactly when each transition equals that specified law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.ExceptionClustering\n\nopen ProbabilityTheory MathFin\n\ntheorem backtestClustering_thm {init : PMF Bool} {P : Bool → PMF Bool} {ν : PMF Bool}\n    (hν : ∀ j : Bool, ν j ≠ 0) (hinit : ∀ i : Bool, init i ≠ 0) :\n    (∀ (path : ℕ → Bool) (n : ℕ), MathFin.clusterLikelihoodRatio init P ν path n = 1)\n      ↔ ∀ i j : Bool, P i j = ν j :=\n  MathFin.clusterLikelihoodRatio_eq_one_iff hν hinit\n"
+      },
+      "metadata": {
+        "chapter": 24,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 24 §24.9 (the clustering passage); Christoffersen, Evaluating Interval Forecasts (1998)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 24 §24.9"
+          },
+          {
+            "key": "Christoffersen1998"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the two-state (Bool) statement at the level of cylinder probabilities of the Ionescu-Tulcea path law. The benchmark mass nu is hypothesised everywhere-positive and the initial law everywhere-positive (both states charged), which the cancellation steps use. The likelihood-ratio test statistic, its asymptotic chi-square law, and the mixing of the ratio over path lengths are not derived. Axioms-clean."
+      }
+    },
+    {
+      "id": "qrm-es-splitting-first-fall",
+      "name": "Expected Shortfall Falls at the Split Where Value-at-Risk Jumps",
+      "description": "At the 95% level, a fixed notional split into two independent half-bonds (each defaulting with probability 1/25) has expected shortfall 258/5 = 51.6 at the joint law - the quantile average MathFin.expectedShortfall - strictly below the single bond's 80, while the value-at-risk of the split position (50) exceeds the sum of the halves' (0 + 0): the subadditivity failure of value-at-risk and the fall of expected shortfall under diversification are the two sides of the same split.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.Backtest\n\nopen MeasureTheory MathFin\n\ntheorem esSplittingFirstFall_thm :\n    MathFin.expectedShortfall (MathFin.DiscreteVaR.halfL₁ + MathFin.DiscreteVaR.halfL₂)\n        (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.jointQ.weights) (19 / 20)\n      = 258 / 5\n    ∧ MathFin.expectedShortfall (MathFin.DiscreteVaR.halfL₁ + MathFin.DiscreteVaR.halfL₂)\n        (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.jointQ.weights) (19 / 20)\n      < MathFin.expectedShortfall MathFin.DiscreteVaR.oneL\n        (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.oneQ.weights) (19 / 20)\n    ∧ MathFin.valueAtRisk (MathFin.DiscreteVaR.halfL₁ + MathFin.DiscreteVaR.halfL₂)\n        (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.jointQ.weights) (19 / 20)\n      > MathFin.valueAtRisk MathFin.DiscreteVaR.halfL₁\n          (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.jointQ.weights) (19 / 20)\n        + MathFin.valueAtRisk MathFin.DiscreteVaR.halfL₂\n            (Measure.ofWeights Finset.univ MathFin.DiscreteVaR.jointQ.weights) (19 / 20) :=\n  ⟨MathFin.expectedShortfall_two_halves, MathFin.expectedShortfall_two_halves_lt_one_bond,\n    MathFin.DiscreteVaR.valueAtRisk_ofWeights_subadditivity_fails⟩\n"
+      },
+      "metadata": {
+        "chapter": 24,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 24 §24.5 fig. 24.1 and §24.3 example 24.1",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 24 §24.5 fig. 24.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof at the fixed 95% level (alpha = 19/20) for the two-half-bond position of Risk/DiscreteVaR.lean; expected shortfall is MathFin.expectedShortfall at the joint law of the weights, bridged from the quantile-average finiteES. The fall is stated at that level only: the general-alpha window and the monotone fall in the number of names (fig. 24.1's full curve) are not derived. Axioms-clean."
+      }
     }
   ]
 }
