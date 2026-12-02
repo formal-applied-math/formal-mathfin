@@ -126,23 +126,13 @@ theorem itoSimple_sq_integral (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
           (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound q ω)
           (V.le_of_mem_support_value p hp) (V.le_of_mem_support_value q hq)
 
-lemma lp_two_norm_sq {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
-    (g : Lp ℝ 2 ν) : ‖g‖ ^ 2 = ∫ a, (g a) ^ 2 ∂ν := by
-  have h : ⟪g, g⟫_ℝ = ‖g‖ ^ 2 := real_inner_self_eq_norm_sq g
-  rw [L2.inner_def] at h
-  rw [← h]
-  refine integral_congr_ae ?_
-  filter_upwards with a
-  show (g a) * (g a) = (g a) ^ 2
-  ring
-
 theorem itoSimpleLp_norm_sq (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) :
     ‖(itoSimpleLp hB hBmeas V : Lp ℝ 2 μ)‖ ^ 2
       = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support,
           (∫ ω, V.value p ω * V.value q ω ∂μ)
             * max 0 ((min (p.2 : ℝ) q.2) - (max (p.1 : ℝ) q.1)) := by
-  rw [lp_two_norm_sq, ← itoSimple_sq_integral hB hBmeas V]
+  rw [MathFin.lp_two_norm_sq, ← itoSimple_sq_integral hB hBmeas V]
   refine integral_congr_ae ?_
   filter_upwards [(memLp_itoSimple hB hBmeas V).coeFn_toLp] with ω hω
   rw [show (itoSimpleLp hB hBmeas V : Ω → ℝ) ω = itoSimple hBmeas V ω from hω]
@@ -245,7 +235,7 @@ theorem simpleProcessL2_norm_sq (hBmeas : ∀ t, Measurable (B t))
 
   have hStepA : ‖simpleProcessL2 (μ := μ) hBmeas V‖ ^ 2
       = ∫ z, (Function.uncurry ⇑V z) ^ 2 ∂(timeMeasure.prod μ) := by
-    rw [lp_two_norm_sq (simpleProcessL2 (μ := μ) hBmeas V)]
+    rw [MathFin.lp_two_norm_sq (simpleProcessL2 (μ := μ) hBmeas V)]
     have hco : (fun z ↦ (simpleProcessL2 (μ := μ) hBmeas V z) ^ 2)
         =ᵐ[(timeMeasure.prod μ).trim ℱ.predictable_le_prod]
           fun z ↦ (Function.uncurry ⇑V z) ^ 2 := by
