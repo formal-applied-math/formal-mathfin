@@ -206,4 +206,106 @@ theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
       funext ω; simp only [jyRealMeasureAccount]; ring]
   exact h
 
+/-! ### The identification -/
+
+omit [IsProbabilityMeasure Qn] in
+/-- The reciprocal of the real-measure account is the normalized index-driver exponential:
+`1 / jyRealMeasureAccount hB S g ω = ε ω = exp(∫₀ˢ g dB − ⟪g,g⟫_ℝ/2)`. -/
+private theorem one_div_jyRealMeasureAccount (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
+    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (ω : Ω) :
+    1 / jyRealMeasureAccount hB S g ω
+      = Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) := by
+  simp only [jyRealMeasureAccount, one_div, ← Real.exp_neg]
+  congr 1
+  ring
+
+/-- **The identification: the index-linked bond is priced on the real curve** (Bagaria ch. 17
+§17.3, Calculation 17.5; this is the `hident` hypothesis of
+`MathFin.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, derived). With the index the
+exchange rate `jyIndexTerminal hB S g I₀ Bn Br = I₀·ε·Bⁿ/Bʳ` (`ε` the normalized index-driver
+exponential) and `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` — the numéraire measure
+of `I·Bʳ`, since its density is `I·Bʳ/(I₀·Bⁿ) = ε` — the discounted index-linked bond is priced
+on the real discount curve:
+
+  `𝔼^{Qn}[I / Bⁿ] = I₀ · 𝔼^{Qʳ}[1 / Bʳ]`.
+
+`Bⁿ` is the nominal money-market terminal, `Bʳ` the real one; only the positivity of `Bⁿ` is
+assumed, which the proof cancels. The statement carries no hypothesis on `Bʳ`: the identity
+holds verbatim at `Bʳ = 0`, where both sides are the junk value `0`. The content is the
+change-of-measure transport of `MathFin.forwardMeasure_price` at the normalized driver, whose
+normalisation `𝔼[1/(1/ε)] = 1` is `integral_jyExchangeDensity_eq_one`. -/
+theorem indexLinkedBond_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
+    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ : ℝ) (Bn Br : Ω → ℝ)
+    (hBnpos : ∀ ω, 0 < Bn ω) :
+    ∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω / Bn ω ∂Qn
+      = I₀ * ∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g)) := by
+  have hXmeas : Measurable fun ω ↦ (wienerIntegralLp B hB S g) ω :=
+    (Lp.stronglyMeasurable (wienerIntegralLp B hB S g)).measurable
+  have hAm : Measurable (jyRealMeasureAccount hB S g) :=
+    Measurable.exp (measurable_const.sub hXmeas)
+  have hP0 : (∫ ω, 1 / jyRealMeasureAccount hB S g ω ∂Qn) = 1 := by
+    have hint : (∫ ω, 1 / jyRealMeasureAccount hB S g ω ∂Qn)
+        = ∫ ω, Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) ∂Qn := by
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      simp only []
+      rw [one_div_jyRealMeasureAccount]
+    rw [hint, integral_jyExchangeDensity_eq_one]
+  have hfp := forwardMeasure_price (Q := Qn) (B := jyRealMeasureAccount hB S g)
+    (fun ω ↦ 1 / Br ω) hAm (fun ω ↦ Real.exp_pos _) (by rw [hP0]; exact zero_lt_one)
+  rw [hP0, one_mul] at hfp
+  have hlhs : (∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω / Bn ω ∂Qn)
+      = I₀ * (∫ ω, Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω ∂Qn) := by
+    have h1 : (∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω / Bn ω ∂Qn)
+        = (∫ ω, I₀ * Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω ∂Qn) := by
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      simp only [jyIndexTerminal]
+      field_simp [(hBnpos ω).ne']
+    have h2 : (∫ ω, I₀ * Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω ∂Qn)
+        = (∫ ω, I₀ * (Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω) ∂Qn) := by
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      simp only []
+      exact mul_div_assoc I₀ _ _
+    rw [h1, h2, integral_const_mul]
+  have hrhs : (∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g)))
+      = ∫ ω, Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω ∂Qn := by
+    rw [hfp]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    simp only []
+    rw [show (1 : ℝ) / Br ω / jyRealMeasureAccount hB S g ω
+        = Real.exp (wienerIntegralLp B hB S g ω - ⟪g, g⟫_ℝ / 2) / Br ω from
+      by rw [← one_div_jyRealMeasureAccount]; ring]
+  rw [hlhs, hrhs]
+
+/-- **The forward index in the model** (eq. (17.6) without the identification hypothesis):
+`MathFin.Inflation.ZCSwap.forwardIndex_eq` at the model index `jyIndexTerminal`, its `hident`
+discharged by `indexLinkedBond_realCurve_price`. `Pn0T` is the nominal bond price
+(`hP`), `Pr0T` the real bond price `𝔼^{Qʳ}[1/Bʳ]` (`hPr0T`). -/
+theorem forwardIndex_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
+    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ Pn0T Pr0T : ℝ) (Bn Br : Ω → ℝ)
+    (hBnpos : ∀ ω, 0 < Bn ω) (hBnmeas : Measurable Bn) (hPn0T : 0 < Pn0T)
+    (hP : Pn0T = ∫ ω, 1 / Bn ω ∂Qn)
+    (hPr0T : Pr0T = ∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g))) :
+    ∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω ∂(forwardMeasure Qn Bn) = I₀ * Pr0T / Pn0T := by
+  have hident := indexLinkedBond_realCurve_price hB S g I₀ Bn Br hBnpos
+  rw [← hPr0T] at hident
+  exact ZCSwap.forwardIndex_eq Bn Pn0T Pr0T I₀ (jyIndexTerminal hB S g I₀ Bn Br) hBnpos
+    hBnmeas hPn0T hP hident
+
+/-- **The breakeven inflation rate in the model** (eq. (17.7) without the identification
+hypothesis): `MathFin.Inflation.ZCSwap.breakeven_eq` at the model index, its `hident`
+discharged by `indexLinkedBond_realCurve_price`; only the fairness of the quoted swap
+(`hfair`) remains a hypothesis. -/
+theorem breakeven_eq_of_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
+    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ Pn0T Pr0T b : ℝ) (T : ℕ)
+    (Bn Br : Ω → ℝ) (hBnpos : ∀ ω, 0 < Bn ω) (hBnmeas : Measurable Bn) (hPn0T : 0 < Pn0T)
+    (hI0 : 0 < I₀) (hP : Pn0T = ∫ ω, 1 / Bn ω ∂Qn)
+    (hPr0T : Pr0T = ∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g)))
+    (hfair : ∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω ∂(forwardMeasure Qn Bn)
+      = I₀ * (1 + b) ^ T) :
+    (1 + b) ^ T = Pr0T / Pn0T := by
+  have hident := indexLinkedBond_realCurve_price hB S g I₀ Bn Br hBnpos
+  rw [← hPr0T] at hident
+  exact ZCSwap.breakeven_eq Bn Pn0T Pr0T I₀ b T (jyIndexTerminal hB S g I₀ Bn Br) hBnpos
+    hBnmeas hPn0T hI0 hP hident hfair
+
 end MathFin.Inflation.JarrowYildirim
