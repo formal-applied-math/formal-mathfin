@@ -70,14 +70,15 @@ One-time laws only. The drift shift is a statement about the terminal distributi
 rate at `S`; that the rate follows an SDE with the shifted drift at every `t`, and the Itô
 product rule on `I·Pʳ(t,T)`, are not claimed: the library's Itô formulae cover one Brownian
 driver and an independent pair with bounded spatial derivatives, while `I·Pʳ` rides correlated
-drivers with unbounded (linear) tests. The identification is the terminal-slice form of the tradability
-of `I·Pʳ(t,T)`: the exchange rate `I·Bʳ/Bⁿ = I₀·ε` is a normalized exponential martingale at the
-horizon, which is what `𝔼^{Qn}[I·Bʳ/Bⁿ] = I₀` says; the process-level martingale property in `t`
-is not claimed. The forward-index martingale with `V(0,T)` and the exact year-on-year caplet of
-the frontier node are not here. Junk corners: `jyIndexTerminal` at `Bⁿ = 0` or `Bʳ = 0` is
-junk (`I₀·ε·Bⁿ/Bʳ` by Lean's division convention); the identification is stated with `Bⁿ`
-positive, which is what its proof consumes, and carries no hypothesis on `Bʳ` — the identity
-holds verbatim at `Bʳ = 0`, where both sides are the junk value. `realRate_hasLaw_realMeasure`
+drivers with unbounded (linear) tests. The identification is the terminal-slice form of the
+tradability of `I·Pʳ(t,T)`: the exchange rate `I·Bʳ/Bⁿ = I₀·ε` is a normalized exponential
+martingale at the horizon, which is what `𝔼^{Qn}[I·Bʳ/Bⁿ] = I₀` says; the process-level
+martingale property in `t` is not claimed. The forward-index martingale with `V(0,T)` and the
+exact year-on-year caplet of the frontier node are not here. Junk corners: `jyIndexTerminal`
+at `Bⁿ = 0` or `Bʳ = 0` is junk (`I₀·ε·Bⁿ/Bʳ` by Lean's division convention); the
+identification is stated with `Bⁿ` positive, which is what its proof consumes, and carries no
+hypothesis on `Bʳ` — the identity holds verbatim at `Bʳ = 0`, where both sides are the junk
+value. `realRate_hasLaw_realMeasure`
 needs no `|ρ_{rI}| ≤ 1` bound (the convention of `Models/Rates/TimingAdjustment`); the
 hypotheses hold jointly with `f` the unit kernel and `g = σ_I·(ρ_{rI}·1 + √(1−ρ_{rI}²)·h)` for
 any `h` orthogonal to `1` of squared norm `S` (e.g. the centred half–half kernel over `(0,S]`),
