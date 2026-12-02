@@ -17,9 +17,9 @@ claims. Where the claim-size moment generating function is finite near `0`, both
 Lundberg moments are read off the compound-Poisson cumulant generating function
 `θ ↦ λ(M(θ) − 1)` at the origin, the route of the jump-diffusion log-return moments:
 
-* `integral_id_compoundPoisson`: `𝔼[S] = λ·𝔼[X₀]` — with `N` the count of a Poisson process of
+* `integral_compoundSum_of_poissonCount`: `𝔼[S] = λ·𝔼[X₀]` — with `N` the count of a Poisson process of
   rate `λ` up to time `t`, i.e. `λ := λt`, the aggregate-claims mean `E[S_t] = λtμ₁`;
-* `variance_id_compoundPoisson`: `Var[S] = λ·𝔼[X₀²]` — at a Poisson(`λt`) count, the second
+* `variance_compoundSum_of_poissonCount`: `Var[S] = λ·𝔼[X₀²]` — at a Poisson(`λt`) count, the second
   Lundberg moment `Var[S_t] = λtμ₂`, the premium-loading input to ruin theory.
 
 The compensated claims process `S_t − λμ₁t` of the continuous-time model, a martingale in the
@@ -29,9 +29,9 @@ is the one-time marginal law only).
 
 ## Main results
 
-* `integral_id_compoundPoisson`: the aggregate claims' mean is the intensity times the mean claim
+* `integral_compoundSum_of_poissonCount`: the aggregate claims' mean is the intensity times the mean claim
   size.
-* `variance_id_compoundPoisson`: the aggregate claims' variance is the intensity times the second
+* `variance_compoundSum_of_poissonCount`: the aggregate claims' variance is the intensity times the second
   claim moment.
 
 ## References
@@ -107,7 +107,7 @@ private lemma cgf_compoundSum_eventuallyEq
 independent of i.i.d. claim sizes whose moment generating function is finite near `0`,
 `𝔼[∑_{i<N} Xᵢ] = λ·𝔼[X₀]`. With `N` the count up to time `t` of a Poisson process of rate `λ`,
 this is the classical `E[S_t] = λtμ₁`. -/
-theorem integral_id_compoundPoisson
+theorem integral_compoundSum_of_poissonCount
     (hN : HasLaw N (poissonMeasure lam) μ) (hindep : iIndepFun X μ)
     (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)
     (hX : 0 ∈ interior (integrableExpSet (X 0) μ)) :
@@ -126,7 +126,7 @@ theorem integral_id_compoundPoisson
 count independent of i.i.d. claim sizes whose moment generating function is finite near `0`,
 `Var[∑_{i<N} Xᵢ] = λ·𝔼[X₀²]`. With `N` the count up to time `t` of a Poisson process of rate
 `λ`, this is the classical `Var[S_t] = λtμ₂`. -/
-theorem variance_id_compoundPoisson
+theorem variance_compoundSum_of_poissonCount
     (hN : HasLaw N (poissonMeasure lam) μ) (hindep : iIndepFun X μ)
     (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)
     (hX : 0 ∈ interior (integrableExpSet (X 0) μ)) :

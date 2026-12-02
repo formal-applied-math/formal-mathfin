@@ -65,6 +65,7 @@ import MathFin.Probability.Laws.Quantile
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
+import MathFin.Insurance.AggregateClaims
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Dependence.GaussianCopula
 import MathFin.Risk.ValueAtRisk
@@ -200,7 +201,6 @@ import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFin.Probability.Gaussian.NormalQuantile
 import MathFin.Probability.Gaussian.StandardNormal
 import MathFin.Probability.Jumps.CompoundPoissonMGF
-import MathFin.Insurance.AggregateClaims
 import MathFin.Probability.Laws.Quantile
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.BracketCompensator
@@ -2255,9 +2255,9 @@ attribute [blueprint "thm:cramer-lundberg-claims"
   whose moment generating function is finite near $0$, the aggregate claims
   $S = \sum_{i<N} X_i$ satisfy $\mathbb E[S] = \lambda\,\mathbb E[X_0]$ and
   $\mathrm{Var}[S] = \lambda\,\mathbb E[X_0^2]$: the first two Lundberg moments
-  (`integral_id_compoundPoisson`, `variance_id_compoundPoisson`). At the count up to time $t$
+  (`integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`). At the count up to time $t$
   of a Poisson process of rate $\lambda$ this is the classical $\mathbb E[S_t] =
   \lambda t\mu_1$ and $\mathrm{Var}[S_t] = \lambda t\mu_2$. The compensated claims process
   $S_t - \lambda\mu_1 t$, a martingale in the filtration of the count, is not covered: it
   needs the counting process's independent increments. -/)]
-  MathFin.integral_id_compoundPoisson
+  MathFin.integral_compoundSum_of_poissonCount

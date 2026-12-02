@@ -2754,10 +2754,10 @@ tagged).
 
 One new entry, `mf-aggregate-claims` ("The Aggregate Claims' Mean and Variance"), with
 `formalization_status: full`, and the frontier node `thm:cramer-lundberg-claims` delivered
-(frontier entry removed, `MathFin.integral_id_compoundPoisson` tagged). For a Poisson(`λ·t`)
+(frontier entry removed, `MathFin.integral_compoundSum_of_poissonCount` tagged). For a Poisson(`λ·t`)
 claim count `N` independent of i.i.d. claim sizes whose moment generating function is finite
 near `0`, the aggregate claims `∑_{i<N} Xᵢ` have mean `λt·𝔼[X₀]`
-(`integral_id_compoundPoisson`) and variance `λt·𝔼[X₀²]` (`variance_id_compoundPoisson`) — the
+(`integral_compoundSum_of_poissonCount`) and variance `λt·𝔼[X₀²]` (`variance_compoundSum_of_poissonCount`) — the
 first two Lundberg moments of the Cramér–Lundberg aggregate-claims process
 (`MathFin/Insurance/AggregateClaims.lean`). Both are read off the compound-Poisson cumulant
 generating function `λ(M(θ) − 1)` at the origin (Mathlib's `deriv_cgf_zero` and
@@ -2771,7 +2771,7 @@ count's filtration, which needs the counting process's independent increments �
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-aggregate-claims` | mean `λt·𝔼[X₀]` and variance `λt·𝔼[X₀²]` of the aggregate claims of a Poisson(`λ·t`) count independent of i.i.d. claim sizes with a claim MGF finite near `0` (pinned: `integral_id_compoundPoisson`, `variance_id_compoundPoisson`) | `MathFin/Insurance/AggregateClaims.lean`, `MathFin.integral_id_compoundPoisson` and `MathFin.variance_id_compoundPoisson` | `full` |
+| `mf-aggregate-claims` | mean `λt·𝔼[X₀]` and variance `λt·𝔼[X₀²]` of the aggregate claims of a Poisson(`λ·t`) count independent of i.i.d. claim sizes with a claim MGF finite near `0` (pinned: `integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`) | `MathFin/Insurance/AggregateClaims.lean`, `MathFin.integral_compoundSum_of_poissonCount` and `MathFin.variance_compoundSum_of_poissonCount` | `full` |
 
 > **Live status (2026-09-18):** corpus
 > **373**, **342 full + 18 wrappers = 360/373 delivery-ready**, 13 reduced cores, 0 placeholders.

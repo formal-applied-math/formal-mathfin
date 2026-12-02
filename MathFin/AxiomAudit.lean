@@ -3715,10 +3715,10 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 
 The first two Lundberg moments of the compound-Poisson aggregate claims
 (`Insurance/AggregateClaims.lean`). -/
-/-- info: 'MathFin.integral_id_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.integral_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_id_compoundPoisson
+#print axioms MathFin.integral_compoundSum_of_poissonCount
 
-/-- info: 'MathFin.variance_id_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.variance_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.variance_id_compoundPoisson
+#print axioms MathFin.variance_compoundSum_of_poissonCount

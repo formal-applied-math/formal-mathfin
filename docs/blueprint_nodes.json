@@ -853,8 +853,8 @@
  {"uses": ["thm:compound-poisson-mgf"],
   "title": "Cramér–Lundberg claims",
   "text":
-  "For a Poisson($\\lambda$) claim count $N$ independent of i.i.d. claim sizes\n  whose moment generating function is finite near $0$, the aggregate claims\n  $S = \\sum_{i<N} X_i$ satisfy $\\mathbb E[S] = \\lambda\\,\\mathbb E[X_0]$ and\n  $\\mathrm{Var}[S] = \\lambda\\,\\mathbb E[X_0^2]$: the first two Lundberg moments\n  (`integral_id_compoundPoisson`, `variance_id_compoundPoisson`). At the count up to time $t$\n  of a Poisson process of rate $\\lambda$ this is the classical $\\mathbb E[S_t] =\n  \\lambda t\\mu_1$ and $\\mathrm{Var}[S_t] = \\lambda t\\mu_2$. The compensated claims process\n  $S_t - \\lambda\\mu_1 t$, a martingale in the filtration of the count, is not covered: it\n  needs the counting process's independent increments.",
-  "name": "MathFin.integral_id_compoundPoisson",
+  "For a Poisson($\\lambda$) claim count $N$ independent of i.i.d. claim sizes\n  whose moment generating function is finite near $0$, the aggregate claims\n  $S = \\sum_{i<N} X_i$ satisfy $\\mathbb E[S] = \\lambda\\,\\mathbb E[X_0]$ and\n  $\\mathrm{Var}[S] = \\lambda\\,\\mathbb E[X_0^2]$: the first two Lundberg moments\n  (`integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`). At the count up to time $t$\n  of a Poisson process of rate $\\lambda$ this is the classical $\\mathbb E[S_t] =\n  \\lambda t\\mu_1$ and $\\mathrm{Var}[S_t] = \\lambda t\\mu_2$. The compensated claims process\n  $S_t - \\lambda\\mu_1 t$, a martingale in the filtration of the count, is not covered: it\n  needs the counting process's independent increments.",
+  "name": "MathFin.integral_compoundSum_of_poissonCount",
   "module": "MathFin.Insurance.AggregateClaims",
   "line": 106,
   "leanOk": true,
