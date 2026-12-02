@@ -27,9 +27,11 @@ nominal and real bank-account terminals, and
 
   `Qʳ := forwardMeasure Qn (fun ω ↦ Real.exp (⟪g,g⟫_ℝ / 2 − ∫₀ˢ g dB))`,
 
-the `S`-forward measure of `1/ε`. Its density is `dQʳ/dQn = ε`, so `Qʳ` is the numéraire
-measure of `I·Bʳ` when the index is `I = I₀·ε·Bⁿ/Bʳ` — the change of country of Bagaria §17.3,
-with the price index in the place of the exchange rate.
+the `S`-forward measure of `1/ε`. Its density is `dQʳ/dQn = ε`. Reading `Qʳ` as the numéraire
+measure of `I·Bʳ` for the index `I = I₀·ε·Bⁿ/Bʳ` — the change of country of Bagaria §17.3,
+with the price index in the place of the exchange rate — is an informal identification, exact
+for `I₀ > 0` and `Bʳ > 0` and not proved here; the theorems below price through
+`forwardMeasure_price` directly.
 
 * **The identification** (`indexLinkedBond_realCurve_price`, the `hident` of `Inflation.lean`):
   with the index `I` so defined, the index-linked bond is priced on the real curve,
@@ -129,10 +131,11 @@ noncomputable def jyRealMeasureAccount (hB : IsPreBrownianReal B Qn) (S : ℝ≥
 /-- The **index as an exchange rate** (Bagaria ch. 17 §17.3): the normalized exponential of the
 index driver, `ε = exp(∫₀ˢ g dB − ⟪g,g⟫_ℝ/2)`, scaled by today's index `I₀` and the accounts,
 `I = I₀·ε·Bⁿ/Bʳ` — the terminal value of the index in the Jarrow–Yildirim model, with `Bⁿ` the
-nominal and `Bʳ` the real bank-account terminals. Then `I·Bʳ/Bⁿ = I₀·ε`, and `Qʳ =
-forwardMeasure Qn (jyRealMeasureAccount hB S g)` is the numéraire measure of `I·Bʳ`
-(`numeraireMeasure Qn Bⁿ (fun ω ↦ I ω * Bʳ ω) 1 I₀` — the densities are `I·Bʳ/(I₀·Bⁿ) = ε` and
-`1/(1/ε) = ε`, both times normalized by `𝔼[ε] = 1`). -/
+nominal and `Bʳ` the real bank-account terminals. Then `I·Bʳ/Bⁿ = I₀·ε`. For `I₀ > 0` and
+`Bʳ > 0`, `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` reads as the numéraire measure
+of `I·Bʳ` (`numeraireMeasure Qn Bⁿ (fun ω ↦ I ω * Bʳ ω) 1 I₀`, densities `I·Bʳ/(I₀·Bⁿ) = ε` and
+`1/(1/ε) = ε`, both normalized by `𝔼[ε] = 1`) — an informal reading, not proved here;
+`indexLinkedBond_realCurve_price` derives the price identity from `forwardMeasure_price`. -/
 noncomputable def jyIndexTerminal (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ : ℝ) (Bn Br : Ω → ℝ) :
     Ω → ℝ :=
@@ -230,9 +233,10 @@ private theorem one_div_jyRealMeasureAccount (hB : IsPreBrownianReal B Qn) (S : 
 §17.3, Calculation 17.5; this is the `hident` hypothesis of
 `MathFin.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, derived). With the index the
 exchange rate `jyIndexTerminal hB S g I₀ Bn Br = I₀·ε·Bⁿ/Bʳ` (`ε` the normalized index-driver
-exponential) and `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` — the numéraire measure
-of `I·Bʳ`, since its density is `I·Bʳ/(I₀·Bⁿ) = ε` — the discounted index-linked bond is priced
-on the real discount curve:
+exponential) and `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` — read informally as the
+numéraire measure of `I·Bʳ` (its density there is `I·Bʳ/(I₀·Bⁿ) = ε`, at `I₀ > 0`, `Bʳ > 0`;
+the proof itself goes through `forwardMeasure_price`) — the discounted index-linked bond is
+priced on the real discount curve:
 
   `𝔼^{Qn}[I / Bⁿ] = I₀ · 𝔼^{Qʳ}[1 / Bʳ]`.
 

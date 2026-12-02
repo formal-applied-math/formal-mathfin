@@ -70,7 +70,7 @@ Not proved: the SDE-level statements (the shifted-drift SDE at every `t`, the It
 `I·Pʳ(t,T)` with two correlated drivers), the process-level martingale property of the exchange
 rate in `t`, the forward-index martingale with `V(0,T)`, and the exact year-on-year caplet —
 the frontier node `thm:jarrow-yildirim-index-sde` stays open, with the entry in its `core` list.
-The corpus goes from 935 entries (891 full) to 936 (892 full); reduced cores unchanged at 26.
+The corpus goes from 955 entries (909 full) to 956 (910 full); reduced cores unchanged at 28.
 
 ### APT exact-factor pricing (2026-11-25)
 
