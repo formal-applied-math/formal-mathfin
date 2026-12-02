@@ -227,7 +227,8 @@ theorem norm_sq_l2ItoProcessLp_sub_le (x₀ : ℝ)
           ∂timeMeasure := by
           have : ‖γ - γ'‖ ^ 2 * t ≤ ‖γ - γ'‖ ^ 2 * T := mul_le_mul_of_nonneg_left htT hg0
           nlinarith
-  have hg := gronwall_timeMeasure (u := (fun t ↦ bandEnergy T t hBmeas Δ)) (A := 2 * T * ‖γ - γ'‖ ^ 2)
+  have hg := gronwall_timeMeasure (u := fun t ↦ bandEnergy T t hBmeas Δ)
+    (A := 2 * T * ‖γ - γ'‖ ^ 2)
     (C := 2 * T * c ^ 2) (M := ‖Δ‖ ^ 2) (by positivity) (by positivity)
     (integrable_bandEnergy T hBmeas Δ) (fun t _ => bandEnergy_le_norm_sq T t hBmeas Δ) hu T le_rfl
   rwa [← norm_sq_eq_bandEnergy] at hg
