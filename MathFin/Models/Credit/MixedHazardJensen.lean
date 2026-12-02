@@ -40,7 +40,7 @@ theory is the exponential-Jensen pair and the running-integral exchange of
 Scope: the inequality at a single horizon `T`. A deterministic intensity (every path's integrated
 intensity equal to its mean) reaches the equality case, which is the degenerate branch of the
 dichotomy; Bagaria's strict reading is the other branch, and a lower bound on the strictness gap
-is not derived. Per-time integrability of `h` follows almost surely from the hypotheses, so the
+is not derived. Per-time integrability of `h` holds off a null set of times, so the
 mean hazard's junk on a null set of times does not reach the time integral.
 
 ## Main definitions
