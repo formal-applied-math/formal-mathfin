@@ -99,3 +99,16 @@ def test_diff_gate_and_toolchain_guard(tmp_path: Path) -> None:
     assert decl_diff.main([b, h]) == 0
     assert decl_diff.main([b, h, "--no-statement-changes"]) == 1
     assert decl_diff.main([b, o]) == 2
+    assert decl_diff.main([b, o, "--no-statement-changes"]) == 2
+
+
+def test_pin_bump_report_compares_public_names(tmp_path: Path, capsys) -> None:
+    _index(tmp_path, [_rec("MathFin.old"), _rec("MathFin.same", h="1")], "base.json")
+    _index(tmp_path, [_rec("MathFin.new"), _rec("MathFin.same", h="2"),
+                      _rec("helper", private=True)], "head.json", toolchain="v4.36.0")
+    args = [str(tmp_path / name) for name in ("base.json", "head.json")]
+    assert decl_diff.main([*args, "--names-on-toolchain-change"]) == 0
+    report = capsys.readouterr().out
+    assert "1 added, 1 removed" in report
+    assert "- Added `MathFin.new`" in report and "- Removed `MathFin.old`" in report
+    assert "helper" not in report and "MathFin.same" not in report
