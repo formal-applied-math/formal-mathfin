@@ -168,6 +168,7 @@ private lemma bsTerminal_variance_eq (hZ : HasLaw Z (gaussianReal 0 1) Q) (hΔ :
   rw [h2, bsTerminal_mean_eq hZ hΔ, Real.exp_add, mul_pow, ← Real.exp_nat_mul]
   ring_nf
 
+omit [IsProbabilityMeasure Q] in
 /-- **The Euler step's mean underestimates the exact GBM step's mean.** The one-step
 Euler–Maruyama terminal has mean `S₀(1 + rΔ)` — the linearization of the exact step's mean
 `𝔼[S_Δ] = S₀e^{rΔ}` — so it underestimates it for a nonnegative spot and step. (The measure
