@@ -573,9 +573,9 @@
     "mf-aggregate-claims": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-02",
-      "elapsed_s": 3.3,
-      "input_hash": "d3e7aa57588775bffa40e1292162e68f5f954e9b399bd94826884fd1b1b950f0",
-      "verified_at_commit": "f891b94"
+      "elapsed_s": 3.5,
+      "input_hash": "022b4d739107471768d7ff014a994b22ece4ca98c377b753d0f35dec35dbf081",
+      "verified_at_commit": "3db8979"
     },
     "mf-almgren-chriss-EL": {
       "benchmark_file": "market_microstructure.json",
