@@ -146,6 +146,7 @@ table of what the open problems need.
 | the hypothesis `hna` holds when `\|r\|√T < σ` | `binomialNoArb_crr` in `MathFin/Models/Binomial/CRRConvergence.lean` |
 | MathFin #502, QuantLib #3097 | the two pull requests, merged 19 and 20 November 2026; the Lean theorem is `MathFin.tendsto_nssYield_decay_atTop` |
 | the L² isometry was an axiom of LevyStochCalc | the module docstrings of `MathFin/Probability/Jumps/`; that the project now calls the theorem is from the earlier draft of this deck |
+| MindFormal builds its Itô integral on ours (frame 12) | the README of `github.com/anoopmenon9/mindformal`, read 3 December 2026: seven libraries are carried in `vendor/`, among them "MathFin (Coelho) for the Itô integral and Itô's formula". It is a copy ported to its pins, not a package dependency |
 | 9 contributors | `## Contributors` in the repository README |
 | 1,400 downloads last month | the Hugging Face API for `formal-applied-math/formal-mathfin-theorems`: 1,429 on 3 December 2026 |
 | 955 results, 204 landmarks | the corpus is 955 benchmark entries, each a statement of its own proved by citing the library; the tree draws 204 declarations of the library, tagged in `MathFin/Blueprint.lean` (landmarks, joints, shared definitions: 166 theorems and 38 definitions by `latexEnv` in `docs/blueprint_nodes.json`). The docs site's `tree-numbers.html` gives the relation: the library proves 7,612 public theorems; 647 of the 955 entries rest on a result of the tree or are used by one, 281 cite library results in no relation the tree records, 27 cite Mathlib alone |
