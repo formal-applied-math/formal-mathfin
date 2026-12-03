@@ -33,6 +33,7 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condBoundCall`: the closed form `D · ∑ₖ aₖ exp(dₖ + cₖ²/2) · Φ(cₖ − z*)`.
 * `condRate`: the rate `cₖ` of the conditional mean of `ln Sₖ` given `Z`, junk `0` at zero variance.
 * `condShift`: the log-shift `dₖ = ln Fₖ − cₖ²/2`, junk for `Fₖ ≤ 0`.
+* `avgStrikeWeight`: the weights `(−1/N, …, −1/N, 1)` of the fixings and `S_T` in `S_T − A`.
 
 ## Main results
 
