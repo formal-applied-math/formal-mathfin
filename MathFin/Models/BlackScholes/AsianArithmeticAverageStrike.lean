@@ -15,8 +15,8 @@ public import MathFin.Probability.Martingales.CondExpCallJensen
 /-!
 # Discrete arithmetic average-strike Asian option: a conditioning lower bound
 
-The payoff `(S_T − A)⁺` with `A = (1/N) ∑ᵢ S_{tᵢ}` has no exact closed form under geometric
-Brownian motion. This file proves the pieces of a lower bound obtained by conditioning
+The payoff `(S_T − A)⁺` with `A = (1/N) ∑ᵢ S_{tᵢ}` is not priced in closed form here under
+geometric Brownian motion. This file proves the pieces of a lower bound obtained by conditioning
 in the manner of Rogers and Shi (1995): for a Gaussian variable `Z`, Jensen's inequality gives
 
   `E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺]`.
@@ -78,8 +78,9 @@ The exact first and second moments of the fixings `S_{tᵢ}` (hence of `A` and `
 from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 `MathFin.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
 
-The closeness of the bound to the price is *not* a theorem here; the bound is below the price by
-Jensen, and how far below is a numerical question this file does not address.
+The closeness of the bound to the price is *not* a theorem here for `N > 1`; the bound is below
+the price by Jensen, and how far below is a numerical question this file does not address. For
+`N = 1` the price is the forward-start call's (`value_forwardStartCall`), which the bound attains.
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
 The closed form is identified with the market price of the forward-start call only for `N = 1`
