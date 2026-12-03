@@ -30,6 +30,15 @@ quanto-adjusted drift `r_dom − ρ σ_S σ_FX` (`BSCallHyp.exists_of_physical`)
 `ρ σ_S σ_FX` in the dividend slot. The shift changes the drift and not the diffusion
 coefficient, so no FX volatility enters the `d`'s.
 
+**Scope.** The module inherits the single-rate parametrization of `quantoForward` and
+`quantoForward_of_gaussian`: one rate `r_dom` plays both the foreign asset's pre-tilt drift
+and the domestic discounting — the specialization with equal foreign and domestic rates of
+the two-rate source (there `S` drifts at the foreign rate `r_f` pre-tilt and the payoff is
+discounted at the domestic rate `r_d`; in general `r_d − r_f + ρ σ_S σ_FX` sits in the
+dividend slot). The exchange rate is quoted domestic per foreign, which is what fixes the
+minus sign of the `−ρ σ_S σ_FX` adjustment (the source's own convention; Hull §30.4 quotes
+foreign per domestic and writes the same adjustment with a plus sign).
+
 `quantoOption_eq_blackOnQuantoForward` restates the closed form with the `d`'s evaluated on the
 quanto forward itself, making the price Black's formula on `quantoForward` literally.
 

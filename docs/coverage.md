@@ -71,7 +71,13 @@ One `full` entry in `benchmarks/exotic_options.json`, next to the quanto-forward
   Disclosed out of scope: the price is the FX-density-weighted expectation at one date in the
   joint-Gaussian terminal model, as in `quantoForward_of_gaussian`; the density is not derived
   from an exchange-rate dynamics pair and the numéraire identity of the tilt (that the tilt is
-  the foreign-to-domestic measure change) is not proved. Axioms-clean, `full`.
+  the foreign-to-domestic measure change) is not proved. Also disclosed: the module inherits
+  the single-rate parametrization of `quantoForward` and `quantoForward_of_gaussian` — one
+  rate `r_dom` plays both the pre-tilt drift and the discounting, the equal-rates
+  (`r_f = r_d`) specialization of the source's two-rate §17.2, whose general form puts
+  `r_d − r_f + ρ σ_S σ_FX` in the dividend slot; and the FX rate is quoted domestic per
+  foreign, which fixes the minus sign of the adjustment (Hull §30.4 quotes the other way and
+  writes it with a plus). Axioms-clean, `full`.
 
 ### APT exact-factor pricing (2026-11-25)
 
