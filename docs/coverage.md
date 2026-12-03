@@ -3792,7 +3792,8 @@ object the Unit-indexed tower cannot express.
 
 Corpus counts before and after: 935 → 936 (891 → 892 full). Seven public theorems (the six
 headline rows above plus the Cox instantiation) are pinned axioms-clean in
-`MathFin/AxiomAudit.lean` (and regenerated in `MathFin/AxiomAuditGen.lean`, 1219 guards). Ledger rows for the new entry are re-verified by
+`MathFin/AxiomAudit.lean`; `MathFin/AxiomAuditGen.lean` regenerates the benchmark-cited audit
+(1219 guards). Ledger rows for the new entry are re-verified by
 the hosted `ledger-sweep.yml` (`scope: stale`).
 
 The line below is the pre-re-audit historical record (kept for provenance):

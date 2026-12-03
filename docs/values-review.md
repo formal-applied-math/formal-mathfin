@@ -138,9 +138,10 @@ integrability lemmas of `Models/Credit/DefaultTime.lean`, the `mf-cds-grid-accru
 entry, and the coverage prose, under the stable Lean and Mathlib 4.36.0 pin. An independent
 derivation pass recomputed the grid risky annuity against Calculation 16.3's RiskyAnn (premium sum
 with the half-period correction, index-shifted; identical to ten decimals at r = 3%, λ = 2.5%,
-T = 5 quarterly) and reproduced eq. (16.5)'s printed numbers (0.376% quarterly, 1.516% annual,
-zero-rate error ≈ 0, spread-independence confirmed). The three leg bounds hold on 2,000 valid
-random meshes at the docstrings' instantiated K constants, the worst case exactly tight. The
+T = 5 quarterly) and reproduced eq. (16.5)'s numbers (0.376% quarterly as printed; 1.5162% annual
+against the printed 1.517%; zero-rate error ≈ 0, spread-independence confirmed). The three leg
+bounds hold on 2,000 valid random meshes at the docstrings' instantiated K constants, the worst
+case exactly tight. The
 hypotheses are load-bearing where stated: hA is consumed by `value_cdsBuyerAccrual_eq_zero_iff`
 and `_mark` (A = 0 with L ≠ 0 is a counterexample without it), hb falsifies at K = 0 in both RS
 bounds, and hnn is needed by `abs_cdsAccrualGrid_le` (negative hazard gives losses −0.2508 against
@@ -154,10 +155,11 @@ in `MathFin/`. `formalization_yaml --check`, `axiom_audit_gen --check` and `pyte
 
 ### Ranked backlog
 
-1. Complete the `pathPV_cdsAccrualLeg` docstring's Main results list. [disclosed: the PR's Known
-   gap section; the fix lands with the merge commit, since the branch is sweep-capped]
+1. Complete the `pathPV_cdsAccrualLeg` docstring's Main results list; the fix lands with the
+   merge commit (the PR's Known-gap section; the branch is sweep-capped).
+   [retired: lands with the merge commit]
 2. Derive the rδ/2 accrual-correction term of eq. (16.5) rather than disclosing it as assumed.
-   [disclosed in docstring, corpus and coverage]
+   [retired: disclosed in docstring, corpus and coverage; rδ/2 stays assumed]
 
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0
 
