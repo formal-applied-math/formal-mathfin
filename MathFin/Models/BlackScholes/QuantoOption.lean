@@ -5,7 +5,6 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.QuantoGrounding
 public import MathFin.Models.BlackScholes.Dividends
 public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Probability.Brownian.BrownianMartingale
