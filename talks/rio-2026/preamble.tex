@@ -1,0 +1,115 @@
+% Preamble of the RiO 2026 deck: a stock Beamer theme (Madrid), pdfLaTeX, TeX Live only.
+
+\usetheme{Madrid}
+\definecolor{mfblue}{HTML}{1B3A5C}
+\definecolor{mfred}{HTML}{B03A2E}
+\definecolor{mfgreen}{HTML}{1E7B4A}
+\definecolor{mfgray}{HTML}{5F6B76}
+\usecolortheme[named=mfblue]{structure}
+\setbeamercolor{alerted text}{fg=mfred}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\usefonttheme[onlymath]{serif}
+\frenchspacing
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries, size=\normalsize}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.82]{DejaVuSansMono}
+\usepackage[final]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyvrb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{qrcode}
+\usepackage{graphicx}
+\usepackage{appendixnumberbeamer}
+
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\soft}[1]{{\color{mfgray}#1}}
+\newcommand{\good}[1]{{\color{mfgreen}#1}}
+\newcommand{\src}[1]{{\par\vspace{1mm}\ttfamily\fontsize{6.4}{8}\selectfont\color{mfgray}\detokenize{#1}\par}}
+
+% The outline returns at the start of each section.
+\AtBeginSection[]{%
+  \begin{frame}{Outline}
+    \tableofcontents[currentsection]
+  \end{frame}}
+
+% ---------------------------------------------------------------- Lean listings
+% Lean source is Unicode. Each symbol it uses is set from the mathematics font in a box one
+% monospaced cell wide, or at its own width when it is wider.
+\newsavebox{\Lbox}
+\newcommand{\Lsym}[1]{\sbox{\Lbox}{#1}%
+  \ifdim\wd\Lbox>\fontcharwd\font`0 \kern0.02em\usebox{\Lbox}\kern0.02em%
+  \else\makebox[\fontcharwd\font`0][c]{\usebox{\Lbox}}\fi}
+\newcommand{\Lsub}[1]{\Lsym{\raisebox{-0.35ex}{\scalebox{0.72}{#1}}}}
+\DeclareUnicodeCharacter{211D}{\Lsym{$\mathbb{R}$}}
+\DeclareUnicodeCharacter{2115}{\Lsym{$\mathbb{N}$}}
+\DeclareUnicodeCharacter{21A6}{\Lsym{$\mapsto$}}
+\DeclareUnicodeCharacter{2192}{\Lsym{$\rightarrow$}}
+\DeclareUnicodeCharacter{2194}{\Lsym{$\leftrightarrow$}}
+\DeclareUnicodeCharacter{2200}{\Lsym{$\forall$}}
+\DeclareUnicodeCharacter{2203}{\Lsym{$\exists$}}
+\DeclareUnicodeCharacter{2264}{\Lsym{$\le$}}
+\DeclareUnicodeCharacter{2265}{\Lsym{$\ge$}}
+\DeclareUnicodeCharacter{2227}{\Lsym{$\wedge$}}
+\DeclareUnicodeCharacter{03C3}{\Lsym{$\sigma$}}
+\DeclareUnicodeCharacter{03C4}{\Lsym{$\tau$}}
+\DeclareUnicodeCharacter{03BC}{\Lsym{$\mu$}}
+\DeclareUnicodeCharacter{2080}{\Lsub{0}}
+\DeclareUnicodeCharacter{2081}{\Lsub{1}}
+\DeclareUnicodeCharacter{2082}{\Lsub{2}}
+\DeclareUnicodeCharacter{1D4DD}{\Lsym{$\mathcal{N}$}}
+\DeclareUnicodeCharacter{27E8}{\Lsym{$\langle$}}
+\DeclareUnicodeCharacter{27E9}{\Lsym{$\rangle$}}
+\DeclareUnicodeCharacter{03C8}{\Lsym{$\psi$}}
+\DeclareUnicodeCharacter{03C9}{\Lsym{$\omega$}}
+\DeclareUnicodeCharacter{03A9}{\Lsym{$\Omega$}}
+\DeclareUnicodeCharacter{1D50}{\Lsym{\raisebox{0.55ex}{\scalebox{0.72}{m}}}}
+\DeclareUnicodeCharacter{21D1}{\Lsym{$\Uparrow$}}
+
+% Verbatim with three command characters that never occur in the Lean shown:
+%   \LK~theorem&  keyword        \LN~name&  declaration name       \LC~...&  comment
+%   \LH~...&      a hypothesis picked out in red      \LG~...&  a conclusion picked out in green
+\newcommand{\LK}[1]{{\color{mfblue}\bfseries #1}}
+\newcommand{\LN}[1]{{\bfseries #1}}
+\newcommand{\LC}[1]{{\color{mfgray}#1}}
+\newcommand{\LH}[1]{{\color{mfred}\bfseries #1}}
+\newcommand{\LG}[1]{{\color{mfgreen}\bfseries #1}}
+\DefineVerbatimEnvironment{LeanHuge}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{11}{14.5}\selectfont}
+\DefineVerbatimEnvironment{LeanBig}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{10}{13}\selectfont}
+\DefineVerbatimEnvironment{Lean}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{8}{10.6}\selectfont}
+\newtcolorbox{codebox}[1][]{colback=black!4, colframe=black!22, boxrule=0.3pt, arc=0.8mm,
+  left=2mm, right=1.5mm, top=1mm, bottom=1mm, boxsep=0pt, before skip=1.5mm, after skip=1.5mm, #1}
+
+% ---------------------------------------------------------------- figures
+% TikZ sets centred text with plain TeX's fixed \spaceskip; restore the font's own word space.
+\tikzset{every node/.append style={execute at begin node={%
+  \spaceskip=0pt\xspaceskip=0pt\hyphenpenalty=10000\exhyphenpenalty=10000
+  \ifdim\gluestretch\leftskip>0pt \leftskip=0pt plus 1fil\fi
+  \ifdim\gluestretch\rightskip>0pt \rightskip=0pt plus 1fil\fi\relax}}}
+\tikzset{
+  flow/.style={-{Stealth[length=2mm]}, line width=0.6pt, color=mfgray},
+  stepbox/.style={draw=mfblue, line width=0.5pt, rounded corners=0.8mm, fill=mfblue!8, align=center,
+    inner sep=1.4mm, font=\small},
+  callout/.style={font=\footnotesize, align=left, text=black}}
+\pgfplotsset{
+  talk/.style={
+    axis lines=left, axis line style={mfgray, line width=0.4pt},
+    tick style={mfgray, line width=0.3pt}, tick align=outside,
+    tick label style={font=\tiny, color=mfgray},
+    label style={font=\scriptsize, color=mfgray},
+    every axis plot/.append style={line width=0.9pt},
+    clip=false}}

@@ -2,8 +2,8 @@
 
     python3 talks/rio-2026/counts.py          (from the repository root; standard library only)
 
-The Mathlib figures on slides 4 and 6 are not computed here: they count the pinned sources in
-the verify image (see README.md).
+The Mathlib line count on the slides is not computed here: it counts the pinned sources in the
+verify image (see README.md).
 """
 import collections
 import json

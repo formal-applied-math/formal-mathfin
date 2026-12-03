@@ -1,8 +1,8 @@
 #!/bin/sh
 # Build the RiO 2026 deck: two pdfLaTeX passes in a scratch directory, PDF beside the source.
 #   ./build.sh            writes rio-2026.pdf
-# Needs TeX Live with beamer, pgfplots, tcolorbox, fancyvrb, qrcode, microtype and the font
-# packages XCharter, newtx, inter and dejavu (all in texlive-fonts-extra).
+# Needs TeX Live with beamer, pgfplots, tcolorbox, fancyvrb, qrcode, microtype,
+# appendixnumberbeamer and the dejavu font package (texlive-fonts-extra).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=${TALK_BUILD_DIR:-"$here/.build"}
