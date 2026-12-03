@@ -81,8 +81,8 @@ namespace MathFin.Contracts.Merton
 /-- The **total firm volatility `σ_V √T` implied by the equity volatility** in Merton's
 two-equation calibration, at the firm's `d₂ = z`: every calibrated pair has `σ_V √T` equal to
 this value at its own `z` (`calibration_curve`). The value is the maturity-scaled total
-volatility `σ_V √T`, not `σ_V` itself. Total function; it is positive, and is the implied volatility in the
-financial sense, only for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
+volatility `σ_V √T`, not `σ_V` itself. Total function; it is positive, and is the implied
+volatility in the financial sense, only for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
 noncomputable def impliedFirmVol (σ_E E₀ F r T z : ℝ) : ℝ :=
   σ_E * Real.sqrt T / (1 + F * Real.exp (-r * T) / E₀ * Phi z)
 
