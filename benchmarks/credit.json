@@ -720,6 +720,32 @@
       }
     },
     {
+      "id": "mf-continuous-funding-limit",
+      "name": "Continuous-funding limit of a deterministic unit stream",
+      "description": "A unit stream rolls forward over discrete funding periods at a constant rate, with the coupon earned when the modeled default has not occurred by the period start and continuation conditional on survival to its end. With continuous positive deterministic intensity, its initial value converges as the mesh vanishes to the continuously funded integral, equal to the Cox risky annuity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The deterministic unit-stream integral equals the risky annuity at the funding rate. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\nopen MathFin.Funding MathFin.Contracts Filter Topology\nopen scoped NNReal\n\n/-- Convergence of the finite rollover on deterministic grids of vanishing mesh. -/\ntheorem continuousFundingUnitRollLimit {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos : ∀ s, 0 < lam s)\n    (f : ℝ) {T : ℝ} (hT : 0 ≤ T) {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ}\n    (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k)) (hδ : Tendsto δ atTop (𝓝 0)) :\n    Tendsto (fun k ↦ fundedUnitRoll f lam (t k) (n k) 0) atTop\n      (𝓝 (∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)))) :=\n  MathFin.Funding.tendsto_fundedUnitRoll hlam hpos f hT hgrid hδ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment: a consistent framework including CVA, DVA, collateral, netting rules and re-hypothecation (2011), §4.3.2; J. C. Hull, Options, Futures, and Other Derivatives, ch. 9 (FVA defined narratively)",
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§4.3.2"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 9"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The finite rollover telescopes to a survival-weighted sum. Its excess over the right-endpoint risky annuity is bounded by the mesh times the discounted grid losses. The limit holds on a nonnegative finite horizon for deterministic meshes tending to zero and a constant real funding rate. The integral factorization also holds for interval-integrable signed intensity. Stochastic funding, collateral and netting are outside this result."
+      }
+    },
+    {
       "id": "mf-merton-two-equation-calibration",
       "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Determine a Firm Value and Volatility",
       "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",

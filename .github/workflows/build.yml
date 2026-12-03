@@ -17,11 +17,8 @@ on:
 # (resolved by declaration: tools/verify/mathfin_index.py) — so `lake build`
 # fails if any of them drifts.
 #
-# The kernel-replay layer (toolchain `leanchecker` over every content module)
-# lives in kernel-replay.yml — nightly + workflow_dispatch, deliberately not
-# per-push: it is 30-120 min of hosted-runner flake territory (see that
-# file's header for the six-round 2026-06-06 diagnosis), while THIS workflow
-# is the per-push soundness floor.
+# PR builds also replay the compiled proofs in changed modules. kernel-replay.yml
+# checks the entire library monthly and on dependency or toolchain updates.
 
 jobs:
   build:
@@ -83,6 +80,15 @@ jobs:
         with:
           use-mathlib-cache: "false"
 
+      - name: Replay changed MathFin modules
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git diff --no-renames --name-only -z --diff-filter=ACMT "$BASE_SHA" HEAD -- 'MathFin/*.lean' |
+            lake env bash scripts/kernel-replay.sh
+
       # The declaration index (MathFinTools/Index.lean): the environment's own account of
       # every MathFin declaration — statement, docstring, uses, attributes. It is built here
       # because the environment is already built; its gates (the ratchet's index metrics)
@@ -128,7 +134,7 @@ jobs:
             note="(base: main's latest green build, not the PR's base commit)"
           fi
           if [ -n "$run_id" ] && gh run download "$run_id" --name decl-index --dir base-index; then
-            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json
+            { python3 -m tools.verify.decl_diff base-index/decl-index.json decl-index.json --names-on-toolchain-change
               echo "${note:-}"; } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No declaration index from the base yet; skipping the diff." >> "$GITHUB_STEP_SUMMARY"
