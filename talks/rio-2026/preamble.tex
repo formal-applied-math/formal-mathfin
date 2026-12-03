@@ -1,28 +1,59 @@
-% Preamble of the RiO 2026 deck: a stock Beamer theme (Madrid), pdfLaTeX, TeX Live only.
+% Preamble of the RiO 2026 deck: the Metropolis Beamer theme, restyled; pdfLaTeX, TeX Live only.
 
-\usetheme{Madrid}
+\usetheme[progressbar=none, sectionpage=none, numbering=none, block=fill]{metropolis}
+\usefonttheme{professionalfonts}
+
+% The page takes the paper colour of the program tree (docs site), so its pictures sit in the slide.
+\definecolor{paper}{HTML}{FBFAF7}
+\definecolor{ink}{HTML}{1E2430}
 \definecolor{mfblue}{HTML}{1B3A5C}
 \definecolor{mfred}{HTML}{B03A2E}
 \definecolor{mfgreen}{HTML}{1E7B4A}
-\definecolor{mfgray}{HTML}{5F6B76}
-\usecolortheme[named=mfblue]{structure}
+\definecolor{mfgray}{HTML}{66707A}
+\definecolor{mfgold}{HTML}{B8860B}
+\definecolor{mfring}{HTML}{3A7BD5}
+\definecolor{wood}{HTML}{43362A}
+\definecolor{litband}{HTML}{A9C4EA}
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{structure}{fg=mfblue}
+\setbeamercolor{frametitle}{fg=mfblue, bg=}
 \setbeamercolor{alerted text}{fg=mfred}
+\setbeamercolor{block title}{fg=mfblue, bg=mfblue!10!paper}
+\setbeamercolor{block body}{fg=ink, bg=mfblue!4!paper}
+\setbeamercolor{block title alerted}{fg=mfred, bg=mfred!11!paper}
+\setbeamercolor{block body alerted}{fg=ink, bg=mfred!4!paper}
+\setbeamercolor{bibliography entry author}{fg=ink}
+\setbeamercolor{bibliography entry note}{fg=mfgray}
+\setbeamersize{text margin left=8mm, text margin right=8mm}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{blocks}[rounded][shadow=false]
-\setbeamertemplate{itemize items}[circle]
 \setbeamertemplate{section in toc}[sections numbered]
 \setbeamertemplate{bibliography item}{\insertbiblabel}
-\usefonttheme[onlymath]{serif}
-\frenchspacing
-\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
 \setbeamerfont{block title}{series=\bfseries, size=\normalsize}
+\frenchspacing
+
+% Frame title: plain text on the page, a short rule under it.
+\defbeamertemplate{frametitle}{talk}{%
+  \nointerlineskip\vskip 5.2mm
+  \hbox to \textwidth{\vbox{\hsize=\textwidth\raggedright
+    \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\strut\insertframetitle\strut\par
+    \vskip 0.9mm{\color{mfgold}\hrule height 1.3pt width 13mm}}\hss}\vskip 1.2mm}
+% Footline: the section at the left, the frame number at the right.
+\defbeamertemplate{footline}{talk}{%
+  \hbox to \paperwidth{\hskip 8mm
+    {\fontsize{6.5}{8}\selectfont\color{ink!60}\insertsectionhead}\hfill
+    {\fontsize{7}{8}\selectfont\color{ink!60}\insertframenumber\,/\,\inserttotalframenumber}\hskip 8mm}\vskip 2.4mm}
+% Metropolis resets both at \appendix, so the deck sets them again there.
+\newcommand{\talktemplates}{\setbeamertemplate{frametitle}[talk]\setbeamertemplate{footline}[talk]}
+\talktemplates
 
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[scaled=0.82]{DejaVuSansMono}
+\usepackage[sfdefault, scaled=0.97]{FiraSans}
+\usepackage[scaled=0.84]{FiraMono}
+\usepackage{newtxsf}
 \usepackage[final]{microtype}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc, fit}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, shapes.geometric}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage[most]{tcolorbox}
@@ -40,12 +71,7 @@
 \newcommand{\soft}[1]{{\color{mfgray}#1}}
 \newcommand{\good}[1]{{\color{mfgreen}#1}}
 \newcommand{\src}[1]{{\par\vspace{1mm}\ttfamily\fontsize{6.4}{8}\selectfont\color{mfgray}\detokenize{#1}\par}}
-
-% The outline returns at the start of each section.
-\AtBeginSection[]{%
-  \begin{frame}{Outline}
-    \tableofcontents[currentsection]
-  \end{frame}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 % ---------------------------------------------------------------- Lean listings
 % Lean source is Unicode. Each symbol it uses is set from the mathematics font in a box one
@@ -88,11 +114,19 @@
 \newcommand{\LC}[1]{{\color{mfgray}#1}}
 \newcommand{\LH}[1]{{\color{mfred}\bfseries #1}}
 \newcommand{\LG}[1]{{\color{mfgreen}\bfseries #1}}
-\DefineVerbatimEnvironment{LeanHuge}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{11}{14.5}\selectfont}
-\DefineVerbatimEnvironment{LeanBig}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{10}{13}\selectfont}
-\DefineVerbatimEnvironment{Lean}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{8}{10.6}\selectfont}
-\newtcolorbox{codebox}[1][]{colback=black!4, colframe=black!22, boxrule=0.3pt, arc=0.8mm,
-  left=2mm, right=1.5mm, top=1mm, bottom=1mm, boxsep=0pt, before skip=1.5mm, after skip=1.5mm, #1}
+\DefineVerbatimEnvironment{LeanBig}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{10}{13.4}\selectfont}
+\DefineVerbatimEnvironment{LeanMid}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{9}{12.2}\selectfont}
+\DefineVerbatimEnvironment{Lean}{Verbatim}{commandchars=\\\~\&, fontsize=\fontsize{8}{10.8}\selectfont}
+\newtcolorbox{codebox}[1][]{colback=white, colframe=ink!16, boxrule=0.3pt, arc=1mm,
+  left=2.4mm, right=1.6mm, top=1.3mm, bottom=1.3mm, boxsep=0pt, before skip=1.6mm, after skip=1.6mm, #1}
+% A picture on a white card, a caption under a picture, and a card with a heading.
+\newtcbox{\figcard}{colback=white, colframe=ink!14, boxrule=0.3pt, arc=1mm,
+  left=1mm, right=1mm, top=1mm, bottom=1mm, boxsep=0pt}
+\newcommand{\capt}[1]{{\par\vspace{0.8mm}\fontsize{7}{8.8}\selectfont\color{mfgray}#1\par}}
+\newtcolorbox{card}[2][]{colback=white, colframe=ink!14, boxrule=0.3pt, arc=1mm,
+  left=2.4mm, right=2.2mm, top=1.9mm, bottom=1.9mm, boxsep=0pt, before skip=0pt, after skip=2.2mm,
+  valign=top, halign=flush left, fontupper=\small,
+  before upper={{\bfseries\color{mfblue}#2}\par\vspace{0.7mm}}, #1}
 
 % ---------------------------------------------------------------- figures
 % TikZ sets centred text with plain TeX's fixed \spaceskip; restore the font's own word space.
@@ -102,9 +136,17 @@
   \ifdim\gluestretch\rightskip>0pt \rightskip=0pt plus 1fil\fi\relax}}}
 \tikzset{
   flow/.style={-{Stealth[length=2mm]}, line width=0.6pt, color=mfgray},
-  stepbox/.style={draw=mfblue, line width=0.5pt, rounded corners=0.8mm, fill=mfblue!8, align=center,
-    inner sep=1.4mm, font=\small},
-  callout/.style={font=\footnotesize, align=left, text=black}}
+  stepbox/.style={draw=mfblue!55, line width=0.5pt, rounded corners=1mm, fill=white, align=center,
+    inner sep=1.5mm, font=\small},
+  chip/.style={draw=mfblue!45, line width=0.5pt, rounded corners=1mm, fill=white, align=center,
+    text width=31.3mm, minimum height=10.6mm, inner sep=1.3mm, font=\small},
+  % the marks of the program tree
+  gproved/.pic={\fill[wood] (0,0) circle (1.3mm);},
+  gstated/.pic={\draw[mfring, line width=0.75pt, fill=white] (0,0) circle (1.25mm);
+    \fill[mfring] (0,0) circle (0.42mm);},
+  gopen/.pic={\fill[mfgold!28] (0,0) circle (1.9mm);
+    \node[star, star points=5, star point ratio=2.3, fill=mfgold, inner sep=0.85pt, minimum size=0pt] at (0,0) {};},
+  glit/.pic={\fill[litband, rounded corners=0.4mm] (-1.25mm,-1.9mm) rectangle (1.25mm,1.9mm);}}
 \pgfplotsset{
   talk/.style={
     axis lines=left, axis line style={mfgray, line width=0.4pt},
@@ -113,3 +155,16 @@
     label style={font=\scriptsize, color=mfgray},
     every axis plot/.append style={line width=0.9pt},
     clip=false}}
+
+% A scene: the program tree as the whole slide, the tree at the right (fig/tree_figs.py).
+\newcommand{\scene}[1]{\usebackgroundtemplate{%
+  \includegraphics[width=\paperwidth,height=\paperheight]{fig/scene-#1.jpg}}}
+% Text pinned on the page: \pin{x mm}{y mm from the top}{width}{text}
+\newcommand{\pin}[4]{\node[anchor=north west, inner sep=0pt, text width=#3, align=left]
+  at ([xshift=#1mm, yshift=-#2mm]current page.north west) {#4};}
+% A legend row of the tree: \legendrow[text colour]{y mm}{pic}{opacity}{number}{label}
+\newcommand{\legendrow}[6][ink]{%
+  \pic[opacity=#4] at ([xshift=10.5mm, yshift=-#2mm]current page.north west) {#3};
+  \node[anchor=west, inner sep=0pt, text=#1, text width=64mm, align=left]
+    at ([xshift=15.5mm, yshift=-#2mm]current page.north west)
+    {{\fontsize{17}{17}\selectfont\bfseries #5}\enspace{\small #6}};}

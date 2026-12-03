@@ -1,22 +1,55 @@
-% Research in Options 2026, FGV EMAp, 3 December 2026.
+% Research in Options 2026, FGV EMAp, 3 December 2026. A talk of 15 to 17 minutes.
 % Build: ./build.sh (pdfLaTeX, two passes). README.md names the source of every number.
 % Lean listings are copied from the library's main branch at 0804cdc4; only line breaks change.
 \documentclass[aspectratio=169,11pt]{beamer}
 \input{preamble}
 
-\title[Formally verified option pricing]{Formally verified option pricing}
+\title{Formally verified option pricing}
 \subtitle{A Lean 4 library of mathematical finance}
-\author[R. Coelho]{Raphael Coelho}
-\institute[FGV EMAp]{FGV EMAp, Rio de Janeiro\\[1.5mm]{\footnotesize PhD advisor: Yuri F. Saporito}}
-\date[RiO 2026]{Research in Options 2026\\3 December 2026}
+\author{Raphael Coelho}
+\institute{FGV EMAp}
+\date{Research in Options 2026}
 
 \begin{document}
 
+% ------------------------------------------------------------------------------------- title
+{\scene{base}
 \begin{frame}[plain,noframenumbering]
-  \titlepage
+  \begin{tikzpicture}[remember picture, overlay]
+    \pin{9}{17}{80mm}{{\fontsize{25}{29}\selectfont\bfseries\color{mfblue}Formally verified\\option pricing\par}}
+    \pin{9}{41.5}{80mm}{{\large A Lean 4 library of mathematical finance}}
+    \draw[mfgold, line width=1.3pt] ([xshift=9mm, yshift=-50.5mm]current page.north west) -- ++(13mm,0);
+    \pin{9}{63.5}{80mm}{{\large\bfseries Raphael Coelho}\\[0.8mm]{\small FGV EMAp, Rio de Janeiro}\\[0.3mm]
+      {\footnotesize PhD advisor: Yuri F. Saporito}}
+    \pin{9}{81.3}{80mm}{{\footnotesize Research in Options 2026\quad$\cdot$\quad 3 December 2026}}
+  \end{tikzpicture}
+\end{frame}}
+
+% ------------------------------------------------------------------------------------- hook
+\begin{frame}{An open problem, solved and machine-checked}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \figcard{\includegraphics[width=0.94\linewidth]{fig/american-put-boundary.png}}
+      \capt{Exercise boundary of the American put. Illustration by Robert Martin.}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Theorem (R.~Martin, 2026)}
+        In Black--Scholes with dividend yield $0 \le q \le r$, the exercise boundary $B$ of the
+        American put has $\tau \mapsto \log\big(B(\tau)/K\big)$ convex on $(0,\infty)$.
+      \end{block}
+      \begin{itemize}
+        \item Known before only for $q = 0$.
+        \item Proved with AI assistance. Checked by Lean.
+      \end{itemize}
+      \vspace{3mm}
+      {\large\bfseries\color{mfblue}Why should you believe it?}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Outline}
+  \large
   \tableofcontents
 \end{frame}
 
@@ -24,238 +57,167 @@
 \section{Why trust a formal proof?}
 % =====================================================================================
 
-\begin{frame}{Motivation: three steps our proofs skip}
-  \begin{center}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{40mm}>{\raggedright\arraybackslash}p{40mm}>{\raggedright\arraybackslash}p{52mm}@{}}
-    \toprule
-    Result & Usual argument & What it leaves to the reader\\
-    \midrule
-    Binomial $\to$ Black--Scholes & central limit theorem & \leavevmode\alert{every tree must be free of arbitrage}\\[1.5mm]
-    Delta hedging & It\^o's formula on $C(t,S_t)$ & \leavevmode\alert{$C$ is not $C^{1,2}$ at expiry}\\[1.5mm]
-    Dupire's equation & test with $(x-K)^+$ & \leavevmode\alert{$(x-K)^+$ is not $C^2$}\\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \vspace{4mm}
-  The statements are true. Each proof trusts the reader with a step.
-
-  \medskip
-  \textbf{A proof assistant does not accept trust.} Why should we trust \emph{it}?
-\end{frame}
-
-\begin{frame}[fragile]{A proof is a program}
+\begin{frame}[fragile]{A proof is a program. Checking it is type-checking.}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.41\textwidth}
       \begin{tabular}{@{}ll@{}}
         \toprule
         Mathematics & Lean\\
         \midrule
         proposition $A$ & a type \texttt{A}\\
         proof of $A$ & a term \texttt{a : A}\\
-        $A \Rightarrow B$ & the function type \texttt{A} $\to$ \texttt{B}\\
+        $A \Rightarrow B$ & functions \texttt{A} $\to$ \texttt{B}\\
         modus ponens & application \texttt{h a}\\
         \bottomrule
       \end{tabular}
     \end{column}
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.56\textwidth}
 \begin{codebox}
-\begin{LeanHuge}
+\begin{LeanMid}
 \LK~theorem& \LN~mp& (A B : Prop)
     (h : A → B) (a : A) : B :=
-  \LG~h a&
-\end{LeanHuge}
+  \LG~h a&     \LC~-- accepted&
+\end{LeanMid}
+\end{codebox}
+\begin{codebox}
+\begin{LeanMid}
+\LK~theorem& \LN~wrong& (A B : Prop)
+    (h : A → B) (b : B) : A :=
+  \LH~h b&     \LC~-- rejected: h needs a proof of A&
+\end{LeanMid}
 \end{codebox}
     \end{column}
   \end{columns}
-  \vspace{5mm}
-  \begin{block}{Curry--Howard}
-    A statement is a type. A proof is a program of that type.
-  \end{block}
+  \vspace{4mm}
+  The \textbf{kernel} applies a short list of typing rules. Nothing else decides, and anyone can run
+  it again.
 \end{frame}
 
-\begin{frame}[fragile]{Checking a proof is type-checking}
-  \[
-    \frac{\Gamma \vdash h : A \to B \qquad \Gamma \vdash a : A}{\Gamma \vdash h\,a : B}
-  \]
-  \vspace{1mm}
-\begin{codebox}
-\begin{LeanBig}
-\LK~theorem& \LN~wrong& (A B : Prop) (h : A → B) (b : B) : A :=
-  \LH~h b&      \LC~-- rejected: h needs a proof of A, and b proves B&
-\end{LeanBig}
-\end{codebox}
-  \vspace{1mm}
-  \begin{itemize}
-    \item Lean's logic is a short list of rules like this one.
-    \item The \textbf{kernel} is the program that applies them. Nothing else decides.
-    \item Anyone can run the check again. It is one command.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Who is trusted, and who is not}
+\begin{frame}{Only the kernel is trusted}
   \begin{center}
   \begin{tikzpicture}[x=1mm, y=1mm]
-    \node[draw=mfgray, dashed, rounded corners=1mm, minimum width=58mm, minimum height=36mm] (U) at (29,18) {};
-    \node[anchor=north west, font=\small\bfseries, text=mfgray] at (1,35.5) {Not trusted};
-    \node[stepbox, fill=white, draw=mfgray, minimum width=50mm] at (29,24.5) {the author: a person or an AI};
-    \node[stepbox, fill=white, draw=mfgray, minimum width=50mm] at (29,15.5) {tactics and automation};
-    \node[stepbox, fill=white, draw=mfgray, minimum width=50mm] at (29,6.5) {the proof itself, however long};
-    \node[draw=mfblue, fill=mfblue, text=white, rounded corners=1mm, minimum width=28mm,
-      minimum height=36mm, align=center] (K) at (94,18) {\textbf{Kernel}\\[1mm]{\footnotesize a small}\\{\footnotesize type-checker}};
-    \draw[flow] (U.east) -- node[above, font=\footnotesize, text=black] {proof term} (K.west);
-    \node[font=\small\bfseries, text=mfgreen, anchor=west] (A) at (118,26) {accepted};
-    \node[font=\small\bfseries, text=mfred, anchor=west] (R) at (118,10) {rejected};
+    \node[draw=mfgray, dashed, rounded corners=1mm, minimum width=58mm, minimum height=28mm] (U) at (29,14) {};
+    \node[anchor=south west, font=\small\bfseries, text=mfgray, inner sep=0pt] at (0,29.2) {Not trusted};
+    \node[stepbox, draw=mfgray!70, minimum width=50mm, inner sep=1.2mm] at (29,22.3) {the author: a person or an AI};
+    \node[stepbox, draw=mfgray!70, minimum width=50mm, inner sep=1.2mm] at (29,14) {tactics and automation};
+    \node[stepbox, draw=mfgray!70, minimum width=50mm, inner sep=1.2mm] at (29,5.7) {the proof itself, however long};
+    \node[fill=mfblue, text=white, rounded corners=1mm, minimum width=28mm, minimum height=28mm,
+      align=center] (K) at (94,14) {\textbf{Kernel}\\[1mm]{\footnotesize a small}\\{\footnotesize type-checker}};
+    \draw[flow] (U.east) -- node[above, font=\footnotesize, text=ink] {proof term} (K.west);
+    \node[font=\small\bfseries, text=mfgreen, anchor=west] (A) at (118,21) {accepted};
+    \node[font=\small\bfseries, text=mfred, anchor=west] (R) at (118,7) {rejected};
     \draw[flow] (K.east) -- (A.west);
     \draw[flow] (K.east) -- (R.west);
   \end{tikzpicture}
   \end{center}
-  \vspace{1mm}
-  \textbf{De Bruijn's criterion.} Whatever writes the proof, a small independent program checks it.
-  A wrong tactic, or an AI that invents a lemma, produces a term the kernel rejects.
+  \vspace{-1.5mm}
+  {\small\bfseries\color{mfgray}Trusted}\\[0.9mm]
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \foreach \idx/\ttl/\dsc/\col in {0/the logic/{consistent if set theory is}/mfblue,
+                                     1/three axioms/{of classical mathematics}/mfblue,
+                                     2/the kernel/{rebuilt in Lean and Rust}/mfblue,
+                                     3/the statement/{read by people}/mfred} {
+      \node[chip, draw=\col!55] at (\idx*36.5, 0)
+        {{\bfseries\color{\col}\ttl}\\[-0.3mm]{\scriptsize\color{mfgray}\dsc}};
+    }
+  \end{tikzpicture}
+
+  \vspace{1.6mm}
+  {\footnotesize\soft{Precedents: four-colour theorem (2005), Kepler conjecture (2014), liquid
+  tensor experiment (2022).}}
 \end{frame}
 
-\begin{frame}{What exactly must be trusted}
-  \small
-  \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{36mm}>{\raggedright\arraybackslash}p{88mm}@{}}
-    \toprule
-    & You trust & Why it is credible\\
-    \midrule
-    1 & the logic: dependent type theory & it has a model in set theory: consistent if ZFC with inaccessible cardinals is \soft{[Carneiro 2019]}\\[1.2mm]
-    2 & three axioms & \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}: classical mathematics; Lean lists them for any theorem\\[1.2mm]
-    3 & the kernel & small, and re-implemented independently in Lean and in Rust; the Lean one re-checks all of Mathlib \soft{[Lean4Lean]}\\[1.2mm]
-    4 & \textbf{the statement} & a few lines, read by people\\
-    \bottomrule
-  \end{tabular}
-  \normalsize
-  \vspace{4mm}
-
-  \alert{Not on the list:} the proofs (2.4 million lines of Mathlib, 226,000 of MathFin), the
-  tactics, the author.
-\end{frame}
-
-\begin{frame}{Has it worked before?}
+\begin{frame}{The real objection: is it the theorem in the paper?}
   \begin{center}
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Year & Theorem & Proof assistant\\
-    \midrule
-    2005 & Four-colour theorem & Coq\\
-    2012 & Odd-order theorem (Feit--Thompson) & Coq\\
-    2014 & Kepler conjecture & HOL Light, Isabelle\\
-    2022 & Liquid Tensor Experiment (Scholze) & Lean\\
-    2023 & Polynomial Freiman--Ruzsa conjecture & Lean\\
-    \bottomrule
-  \end{tabular}
+  \begin{tikzpicture}[x=1mm, y=1mm]
+    \node[stepbox, minimum width=32mm, minimum height=12mm] (P) at (0,0) {the theorem\\[-0.6mm]on paper};
+    \node[stepbox, minimum width=32mm, minimum height=12mm] (L) at (58,0) {the statement\\[-0.6mm]in Lean};
+    \node[stepbox, minimum width=26mm, minimum height=12mm] (Q) at (113,0) {the proof};
+    \draw[mfred, dashed, line width=0.8pt, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (P.east) --
+      node[above, font=\bfseries, text=mfred] {?}
+      node[below, font=\scriptsize, text=mfred] {people compare} (L.west);
+    \draw[mfgreen, line width=0.8pt, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (L.east) --
+      node[above, text=mfgreen] {$\checkmark$}
+      node[below, font=\scriptsize, text=mfgreen] {the kernel checks} (Q.west);
+  \end{tikzpicture}
   \end{center}
-  \vspace{2mm}
-  \begin{itemize}
-    \item Kepler: after years, the referees were ``99\% certain''. The formal proof removed the 1\%.
-    \item Scholze asked for the check of his own theorem.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}[fragile]{Reading a statement: binomial \texorpdfstring{$\to$}{to} Black--Scholes}
-\begin{codebox}
-\begin{LeanBig}
-\LK~theorem& \LN~binomialPrice_call_tendsto_bs_closed& {r σ T S₀ K : ℝ}
-    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)
-    \LH~(hna : ∀ n, 0 < n →&
-      \LH~BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n))& :
-    Tendsto
-      (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)
-          (crrPerStepRate r T n) (fun x ↦ max (x - K) 0) n S₀)
-      atTop
-      \LG~(𝓝 (S₀ * Phi (bsd1 S₀ K r σ T)&
-          \LG~- K * Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T)))&
-\end{LeanBig}
-\end{codebox}
   \vspace{1mm}
-  The textbook leaves \alert{\texttt{hna}} implicit. Lean will not proceed without it.
-  A second theorem shows it holds when $|r|\sqrt{T} < \sigma$.
+  \begin{alertblock}{It happens}
+    2025: an AI system proved ``Erd\H{o}s problem 124'' in Lean. The proof was correct.
+    The statement was the easier of two versions of the problem \soft{[Bloom]}.
+  \end{alertblock}
+  \vspace{1mm}
+  A Lean statement can be \textbf{weaker} than its prose, \textbf{hollow} (in Lean, $x/0 = 0$),
+  or about \textbf{another object}.
 \end{frame}
 
-\begin{frame}{What a formal proof does not guarantee}
-  \begin{itemize}
-    \item \textbf{That the statement says what we mean.} Definitions are read by people.
-    \item \textbf{Junk values.} In Lean $x/0 = 0$, and a non-integrable function has integral $0$.
-    \item \textbf{Empty hypotheses.} A theorem about nothing is true.
-    \item \textbf{That the model describes the market.}
-  \end{itemize}
-  \vspace{2mm}
-  \begin{block}{The rule of the library}
-    Every result says what it proves and what it leaves out. The prose may not claim more than
-    the Lean statement.
-  \end{block}
+\begin{frame}[fragile]{So the statement is what a referee reads}
+\begin{codebox}
+\begin{LeanMid}
+\LK~theorem& \LN~brownianUsualLogBoundary_convexOn& {K r q σ : ℝ}
+    (hK : 0 < K) (hr : 0 < r) \LH~(hq : 0 ≤ q) (hqr : q ≤ r)& (hσ : 0 < σ) :
+    \LG~ConvexOn ℝ (Ioi 0)&
+      (fun τ : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ τ.toNNReal/K))
+\end{LeanMid}
+\end{codebox}
+  \vspace{1.8mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=25.4mm]{Is $B$ the textbook's?}
+        Defined from the optimal-stopping value. A theorem ties it to any classical solution.
+      \end{card}
+    \end{column}
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=25.4mm]{Is the claim hollow?}
+        In Lean, $\log 0 = 0$. So $B > 0$ is proved first: the logarithm hides nothing.
+      \end{card}
+    \end{column}
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=25.4mm]{Does the prose say more?}
+        It says: chord convexity, $0 \le q \le r$, on one constructed Brownian space.
+      \end{card}
+    \end{column}
+  \end{columns}
+  \vspace{0.6mm}
+  \textbf{The rule of the library:} no result's prose may claim more than its statement.
+  A test and a standing review enforce it.
 \end{frame}
 
 % =====================================================================================
 \section{MathFin: mathematical finance as one tree}
 % =====================================================================================
 
-\begin{frame}{MathFin at a glance}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.50\textwidth}
-      \centering
-      \begin{tikzpicture}[x=1mm, y=1mm]
-        \tikzset{layer/.style={minimum width=62mm, minimum height=10.5mm, font=\small, align=center}}
-        \node[layer, fill=mfblue, text=white] at (0,36) {\textbf{MathFin}\quad 923 modules, 226,000 lines};
-        \node[layer, fill=mfblue!22] at (0,24) {\textbf{BrownianMotion}\quad Degenne et al.};
-        \node[layer, fill=mfblue!10] at (0,12) {\textbf{Mathlib}\quad 2.4 million lines};
-        \node[layer, fill=black!78, text=white] at (0,0) {\textbf{Lean 4 kernel}};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \begin{tabular}{@{}rl@{}}
-        \textbf{\large 955} & results from the literature\\[1mm]
-        \textbf{\large 909} & proved as the named theorem\\[1mm]
-        \textbf{\large 28} & prove less, and say so\\[1mm]
-        \textbf{\large 0} & unfinished proofs (\texttt{sorry})\\[1mm]
-        \textbf{\large 3} & axioms, the standard ones
-      \end{tabular}
-    \end{column}
-  \end{columns}
-  \vspace{5mm}
-  \centering
-  A theorem enters only when \textbf{every hypothesis is stated} and \textbf{every step is checked}.
-\end{frame}
-
+{\scene{base}
 \begin{frame}{The library is one tree}
-  \begin{tikzpicture}[x=1mm, y=1mm]
-    \node[anchor=south west, inner sep=0pt] at (0,0) {\includegraphics[height=69mm]{fig/tree-base.jpg}};
-    \tikzset{limb/.style={font=\scriptsize\bfseries, text=mfblue, fill=white, fill opacity=0.85,
-      text opacity=1, inner sep=1mm, rounded corners=0.5mm}}
-    \node[limb] at (7.6,65.2) {CHOICE};
-    \node[limb] at (29.2,66.2) {VALUATION};
-    \node[limb] at (50.5,65.2) {RISK};
-    \node[anchor=north west, text width=72mm, align=left] (L) at (66,68) {%
-      \textbf{Limbs:} three questions about a position\\[0.5mm]
-      {\small what is it worth, how dangerous is it, would we hold it}};
-    \node[anchor=west, text width=72mm, align=left] (T) at (66,26) {%
-      \textbf{Trunk:} positions and markets\\[0.5mm]
-      {\small contract, market, value under a pricing measure}};
-    \node[anchor=west, text width=72mm, align=left] (R) at (66,10) {%
-      \textbf{Roots:} probability\\[0.5mm]
-      {\small Brownian calculus, martingales, jumps, laws, on Mathlib}};
-    \draw[flow] (T.west) -- (34,25);
-    \draw[flow] (R.west) -- (44,11);
-    \node[anchor=west, text width=70mm, align=left, draw=mfblue, line width=0.5pt, rounded corners=0.8mm,
-      fill=mfblue!8, inner sep=2mm] at (66,43.5) {%
-      A dark node is a result \textbf{proved in Lean}.\\
-      The wood beneath it is \textbf{what its proof uses}.};
+  \begin{tikzpicture}[remember picture, overlay]
+    \tikzset{limb/.style={font=\scriptsize\bfseries, text=mfblue, fill=paper, fill opacity=0.82,
+      text opacity=1, inner sep=0.9mm, rounded corners=0.5mm}}
+    \node[limb] at ([xshift=94mm, yshift=-4.6mm]current page.north west) {CHOICE};
+    \node[limb] at ([xshift=121mm, yshift=-4.6mm]current page.north west) {VALUATION};
+    \node[limb] at ([xshift=148mm, yshift=-4.6mm]current page.north west) {RISK};
+    \pic at ([xshift=10.5mm, yshift=-23.6mm]current page.north west) {gproved};
+    \pin{15.5}{21.6}{66mm}{{\small a result \textbf{proved in Lean}}}
+    \draw[wood, line width=1.2pt, line cap=round]
+      ([xshift=8.6mm, yshift=-30.1mm]current page.north west) -- ++(3.8mm,0);
+    \pin{15.5}{28.1}{66mm}{{\small what its proof \textbf{uses}}}
+    \pin{9}{36.2}{70mm}{\textbf{Limbs}\\[-0.4mm]{\small\color{ink!72}valuation, risk, choice}}
+    \pin{9}{47.4}{70mm}{\textbf{Trunk}\\[-0.4mm]{\small\color{ink!72}market, contract, value}}
+    \pin{9}{60.8}{74mm}{\textbf{Roots}\\[-0.4mm]{\small\color{ink!72}probability, on Mathlib and BrownianMotion}}
+    \foreach \xpos/\num/\lbl in {9/955/results, 31/0/{unfinished proofs}, 62/3/axioms} {
+      \pin{\xpos}{72.6}{30mm}{{\fontsize{16}{16}\selectfont\bfseries\color{mfblue}\num}\\[-0.6mm]
+        {\scriptsize\color{ink!72}\lbl}}
+    }
   \end{tikzpicture}
-\end{frame}
+\end{frame}}
 
 \begin{frame}{The trunk: one price system}
   \centering
-  \includegraphics[width=108mm]{fig/tree-trunk.jpg}
-
-  \vspace{1mm}
-  \raggedright
-  The trunk: a \textbf{market}, a \textbf{contract}, the \textbf{value} of a contract under a pricing measure.
-
-  \smallskip
-  {\small Limbs meet in theorems. On a finite state space: marginal utility is a state-price
-  density; the superhedging price is a coherent risk measure.}
+  \figcard{\includegraphics[width=87mm]{fig/tree-trunk.jpg}}\par
+  \vspace{1.4mm}
+  \textbf{Market}, \textbf{contract}, and the \textbf{value} of a contract under a pricing measure.\par
+  \vspace{0.6mm}
+  {\footnotesize\color{mfgray}Limbs meet in theorems. On a finite state space, marginal utility is a
+  state-price density, and the superhedging price is a coherent risk measure.\par}
 \end{frame}
 
 \begin{frame}[fragile]{Contracts: a term sheet is a term}
@@ -281,7 +243,7 @@
       = \LG~⟨0, 0, [(K₁, 1), (K₂, -1)]⟩&
 \end{Lean}
 \end{codebox}
-      {\footnotesize\soft{No bond, no forward: buy the call at $K_1$, sell the call at $K_2$.}}
+      \capt{No bond, no forward: buy the call at $K_1$, sell the call at $K_2$.}
     \end{column}
   \end{columns}
   \vspace{1mm}
@@ -292,73 +254,37 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Every result says what it leaves out}
-  \small
+\begin{frame}{Textbook results, with the skipped step proved}
   \begin{center}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{42mm}>{\raggedright\arraybackslash}p{46mm}>{\raggedright\arraybackslash}p{44mm}@{}}
+  \begin{tabular}{@{}L{34mm}L{43mm}L{56mm}@{}}
     \toprule
-    Result & Proved & \leavevmode\alert{Not yet}\\
+    Result & The usual proof skips & In the library\\
     \midrule
-    Girsanov & bounded $\theta$ & \leavevmode\alert{under Novikov's condition}\\[1mm]
-    Martingale representation & existence and uniqueness & \leavevmode\alert{the Clark--Ocone formula}\\[1mm]
-    Fundamental theorem & finite $\Omega$; one asset in discrete time & \leavevmode\alert{several assets; continuous time}\\[1mm]
-    Black--Scholes & PDE, price, unique delta hedge & \leavevmode\alert{beyond constant coefficients}\\[1mm]
-    Heston & the model and its characteristic function & \leavevmode\alert{Fourier inversion, the price}\\
+    Binomial $\to$ Black--Scholes & \leavevmode\alert{that every tree is free of arbitrage} &
+      a hypothesis of the theorem, proved when $|r|\sqrt{T} < \sigma$\\\addlinespace[2.2mm]
+    Delta hedging & \leavevmode\alert{$C$ is not $C^{1,2}$ at expiry} &
+      a unique hedge on all of $[0,T]$, equal to $\Phi(d_1)$\\\addlinespace[2.2mm]
+    Dupire's equation & \leavevmode\alert{$(x-K)^+$ is not $C^2$} &
+      proved in the sense of distributions \soft{(zero rates, bounded volatility)}\\
     \bottomrule
   \end{tabular}
   \end{center}
-  \normalsize
-  \vspace{2mm}
-  The right-hand column is published: on the site for the headline theorems, in the dataset for
-  every entry.
+  \vspace{3mm}
+  Of 955 results, \textbf{909} prove the theorem they are named after. \textbf{28} prove less, and
+  say so.
 \end{frame}
 
-% =====================================================================================
-\section{Results in option pricing}
-% =====================================================================================
-
-\begin{frame}{Delta hedging, up to expiry}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.60\textwidth}
-      \begin{theorem}
-        Let $\tilde S_t = e^{-rt}S_t$ be the discounted Black--Scholes stock. There is a
-        \textbf{unique} $\psi \in L^2(\dd\langle\tilde S\rangle \otimes \Prob)$ with
-        \[
-          e^{-rT}(S_T - K)^+ = C(0,S_0) + \int_0^T \psi_t \,\dd\tilde S_t \quad \text{a.s.,}
-        \]
-        and $\psi_t = \Phi\big(d_1(S_t, T-t)\big)$ almost everywhere.
-      \end{theorem}
-    \end{column}
-    \begin{column}{0.38\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[talk, width=56mm, height=42mm, xmin=70, xmax=130, ymin=0, ymax=32,
-            xtick={80,100,120}, ytick={0,10,20,30}, xlabel={spot}, xlabel style={yshift=1mm}]
-          \addplot[color=mfblue!35] table[x=s, y=c100] {fig/callcurves.dat};
-          \addplot[color=mfblue!65] table[x=s, y=c025] {fig/callcurves.dat};
-          \addplot[color=mfblue] table[x=s, y=c004] {fig/callcurves.dat};
-          \addplot[color=mfred, dashed, line width=0.8pt] table[x=s, y=payoff] {fig/callcurves.dat};
-        \end{axis}
-      \end{tikzpicture}\\[-1mm]
-      {\scriptsize\soft{$C(t,S)$ one year, three months and two weeks before expiry; \textcolor{mfred}{payoff}.}}
-    \end{column}
-  \end{columns}
-  \vspace{2mm}
-  The textbook argument stops at any $T' < T$. The theorem holds up to $T$.
-  \src{MathFin.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta}
-\end{frame}
-
-\begin{frame}{The smile: butterfly arbitrage in raw SVI}
+\begin{frame}{A second open problem: butterfly arbitrage in SVI}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.58\textwidth}
       \[
         w(k) = a + b\Big(\rho\,(k-m) + \sqrt{(k-m)^2 + \sigma^2}\Big)
       \]
-      \begin{theorem}[R.~Martin, 2026]
+      \begin{block}{Theorem (R.~Martin, 2026)}
         An explicit, finite list of polynomial sign conditions on $(a,b,\rho,m,\sigma)$ holds
         \textbf{if and only if} the slice is admissible, $w > 0$, and its call prices are convex
         and nonincreasing in the strike, with the no-arbitrage bounds and limits.
-      \end{theorem}
+      \end{block}
     \end{column}
     \begin{column}{0.40\textwidth}
       \centering
@@ -372,61 +298,20 @@
           \addplot[color=mfred, line width=1.6pt, restrict x to domain=0.4:1.55,
             restrict expr to domain={\thisrow{g}}{-1:0}] table[x=k, y=g] {fig/vogt.dat};
         \end{axis}
-      \end{tikzpicture}\\[-1mm]
-      {\scriptsize\soft{Durrleman's $g$ for Vogt's slice: the density is \textcolor{mfred}{negative} where $g<0$.}}
-    \end{column}
-  \end{columns}
-  \vspace{1.5mm}
-  An open question of the SVI literature. A fitted slice can now be tested exactly.
-  \src{MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice}
-\end{frame}
-
-\begin{frame}{Dupire's equation, with no smoothness assumed}
-  \begin{theorem}
-    Let $X_t = c + \int_0^t \delta_s \,\dd B_s$ with $\delta$ bounded, adapted and path-continuous, and
-    $C(T,K) = \E\,(X_T - K)^+$. For every smooth, compactly supported $\psi$,
-    \[
-      \frac{\dd}{\dd T} \int \psi(K)\, C(T,K) \,\dd K
-        \;=\; \tfrac12\, \E\big[\psi(X_T)\; \E[\delta_T^2 \mid X_T]\big].
-    \]
-  \end{theorem}
-  \vspace{1mm}
-  \begin{itemize}
-    \item This is $\partial_T C = \tfrac12\, \hat b^2\, \partial_K^2 C$ in the sense of distributions.
-    \item No density, no local time, no regularity of $C$.
-    \item \alert{Leaves out:} interest rates and unbounded (lognormal) coefficients.
-  \end{itemize}
-  \src{MathFin.Dupire.dupire_weak}
-\end{frame}
-
-\begin{frame}{An open problem, solved: the American put boundary}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.43\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{fig/american-put-boundary.png}\\
-      {\scriptsize\soft{Numerical illustration by Robert Martin.}}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \begin{theorem}[R.~Martin, 2026]
-        In Black--Scholes with dividend yield $0 \le q \le r$, the exercise boundary $B$ of the
-        American put satisfies: $\tau \mapsto \log\big(B(\tau)/K\big)$ is convex on $(0,\infty)$.
-      \end{theorem}
-      \begin{itemize}
-        \item Known before for $q = 0$ only. It can fail for $q > r$.
-        \item AI-assisted proof, checked by the kernel.
-        \item The Lean statement is in the backup slides.
-      \end{itemize}
+      \end{tikzpicture}
+      \capt{Durrleman's $g$ for Vogt's slice: the density is \textcolor{mfred}{negative} where $g<0$.}
     \end{column}
   \end{columns}
   \vspace{2mm}
-  \centering\textbf{A faithful, machine-checked proof of an open question is a solution.}
+  A fitted slice can now be tested exactly.
+  \src{MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice}
 \end{frame}
 
 % =====================================================================================
 \section{In use: code, people and AI agents}
 % =====================================================================================
 
-\begin{frame}{From a Lean limit to a QuantLib fix}
+\begin{frame}{A Lean limit found a bug in QuantLib}
   Nelson--Siegel zero rate with decay $\kappa$:
   \[
     z(t) = c_0 + c_1\, s(\kappa t) + c_2\big(s(\kappa t) - e^{-\kappa t}\big),
@@ -440,32 +325,44 @@
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{alertblock}{QuantLib, at $\kappa = 0$}
-        A guarded division gave $s = 0$: \quad $z = c_0 - c_2$.
+        A guard set $s = 0$: \quad $z = c_0 - c_2$.
       \end{alertblock}
     \end{column}
   \end{columns}
-  \vspace{1mm}
+  \vspace{2mm}
   \begin{itemize}
     \item Yang Ye proved the limit (MathFin \#502), then fixed the code (QuantLib \#3097).
     \item \textbf{A branch of the code that disagrees with its theorem is a bug.}
   \end{itemize}
-  {\footnotesize\soft{Lean states the limit for the Svensson curve, in the decay constants
-  $\ell = 1/\kappa \to \infty$.}}
-  \src{MathFin.tendsto_nssYield_decay_atTop}
+  \vspace{0.5mm}
+  \capt{Lean states the limit for the Svensson curve, in the decay constants
+  $\ell = 1/\kappa \to \infty$: \texttt{\detokenize{MathFin.tendsto_nssYield_decay_atTop}}.}
 \end{frame}
 
-\begin{frame}{Who uses the library today}
-  \begin{itemize}
-    \item \textbf{QuantLib.} Yang Ye mirrors its pricing engines in Lean.
-    \item \textbf{Prove2Me.} Christian Garry's L\'evy calculus took its $L^2$ isometry as an axiom.
-      MathFin proved it, and his project now calls the theorem.
-    \item \textbf{Research.} Robert Martin's results on the American put and on SVI live here.
-    \item \textbf{Contributors.} Nine people beside the maintainer, since May 2026.
-    \item \textbf{Data.} The corpus as a Hugging Face dataset: 1,400 downloads last month.
-  \end{itemize}
+\begin{frame}{Who builds on it today}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{card}[height=22mm]{QuantLib}
+        Yang Ye mirrors its pricing engines in Lean.
+      \end{card}
+      \begin{card}[height=22mm]{Research}
+        Robert Martin's results on the American put and on SVI live here.
+      \end{card}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{card}[height=22mm]{Prove2Me}
+        Christian Garry's L\'evy calculus took its $L^2$ isometry as an axiom. MathFin proved
+        it, and his project now calls the theorem.
+      \end{card}
+      \begin{card}[height=22mm]{Community}
+        Nine contributors beside the maintainer since May 2026. The corpus is a Hugging Face
+        dataset: 1,400 downloads last month.
+      \end{card}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Built to be used by AI agents}
+\begin{frame}{Built for AI agents to work in}
   \begin{center}
   \begin{tikzpicture}[x=1mm, y=1mm]
     \foreach \idx/\ttl/\dsc in {0/Find/{llms.txt, a declaration index, search},
@@ -473,7 +370,7 @@
                           2/Check/{the kernel, in seconds},
                           3/Gate/{no \texttt{sorry}, axioms pinned, prose $\le$ statement},
                           4/Record/{ledger, tree, dataset}} {
-      \node[stepbox, minimum width=22mm, minimum height=9mm, font=\small\bfseries] (b\idx) at (\idx*28.5, 0) {\ttl};
+      \node[stepbox, minimum width=22mm, minimum height=9mm, font=\small\bfseries, text=mfblue] (b\idx) at (\idx*28.5, 0) {\ttl};
       \node[font=\footnotesize, align=center, text width=26mm, anchor=north] at (\idx*28.5, -6.5) {\dsc};
     }
     \foreach \idx/\nxt in {0/1, 1/2, 2/3, 3/4} { \draw[flow] (b\idx.east) -- (b\nxt.west); }
@@ -484,130 +381,80 @@
     An agent's proof passes the same gates as a person's. On an open problem the statement is
     pinned first, and the theorem delivered is compared with it.
   \end{block}
-  {\footnotesize\soft{In the repository and on its site: \texttt{AGENTS.md}, \texttt{llms.txt}, an
-  index of every statement, six agent roles for open problems.}}
 \end{frame}
 
 % =====================================================================================
-\section{The c\'atedra: open problems, a roadmap, an open lab}
+\section{The c\'atedra: how the tree grows}
 % =====================================================================================
 
-\begin{frame}{The literature, placed on the tree}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \includegraphics[height=69mm]{fig/tree-literature.jpg}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \begin{itemize}
-        \item \textbf{24,505 papers} from q-fin arXiv and OpenAlex
-        \item 22,059 placed on the cells of the tree
-        \item Darker blue: a larger share of the papers
-        \item \alert{Dashed:} the three widest gaps between the field and the library
-      \end{itemize}
-      \vspace{1mm}
-      {\footnotesize\soft{The classifier is right on 71\% of held-out papers.}}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Where the field is, and where the library is}
-  \centering
-  \begin{tikzpicture}
-    \begin{axis}[xbar, scale only axis, width=84mm, height=46mm, bar width=2.4mm, xmin=0, xmax=16.5,
-        axis lines=left, axis line style={mfgray, line width=0.4pt},
-        tick style={draw=none}, ytick={1,...,7},
-        yticklabels={Black--Scholes and Bachelier, Interest rates, Statistics, Volatility models,
-          Market microstructure, Dynamic choice, Collective risk theory},
-        tick label style={font=\footnotesize}, xtick={0,5,10,15},
-        xticklabel={\pgfmathprintnumber{\tick}\%}, ymin=0.4, ymax=7.6,
-        area legend,
-        legend style={font=\footnotesize, draw=none, at={(0.5,1.03)}, anchor=south, legend columns=2,
-          /tikz/every even column/.append style={column sep=4mm}},
-        legend cell align=left, reverse legend]
-      \addplot[fill=mfred!75, draw=none] coordinates {(14.7,1) (10.9,2) (2.3,3) (1.9,4) (1.3,5) (0.9,6) (0.6,7)};
-      \addplot[fill=mfblue, draw=none] coordinates {(8.1,1) (6.7,2) (5.9,3) (6.1,4) (6.7,5) (8.0,6) (9.8,7)};
-      \legend{share of the library, share of the papers}
-    \end{axis}
+{\scene{future}
+\begin{frame}{The tree shows what comes next}
+  \begin{tikzpicture}[remember picture, overlay]
+    \legendrow{24}{gproved}{1}{204}{proved in Lean}
+    \legendrow{35}{gstated}{1}{115}{stated, not yet proved}
+    \legendrow[ink!22]{46}{gopen}{0.25}{18}{open problems of the field}
+    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed on the tree}
   \end{tikzpicture}
+\end{frame}}
 
-  \vspace{1mm}
-  \textbf{The gaps say what to build next.} \soft{A gap is a candidate, not a verdict.}
-\end{frame}
+{\scene{next}
+\begin{frame}[noframenumbering]{The tree shows what comes next}
+  \begin{tikzpicture}[remember picture, overlay]
+    \legendrow{24}{gproved}{1}{204}{proved in Lean}
+    \legendrow{35}{gstated}{1}{115}{stated, not yet proved}
+    \legendrow{46}{gopen}{1}{18}{open problems of the field}
+    \pin{15.5}{50.2}{66mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
+    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed on the tree}
+  \end{tikzpicture}
+\end{frame}}
 
-\begin{frame}{Open problems of the field}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \centering
-      \includegraphics[height=69mm]{fig/tree-open.jpg}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \textbf{18 problems} catalogued from the literature, each with its sources.
+{\scene{literature}
+\begin{frame}[noframenumbering]{The tree shows what comes next}
+  \begin{tikzpicture}[remember picture, overlay]
+    \legendrow{24}{gproved}{1}{204}{proved in Lean}
+    \legendrow{35}{gstated}{1}{115}{stated, not yet proved}
+    \legendrow{46}{gopen}{1}{18}{open problems of the field}
+    \pin{15.5}{50.2}{66mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
+    \legendrow{66}{glit}{1}{22,059}{papers, placed on the tree}
+    \pin{15.5}{70.2}{68mm}{{\footnotesize darker: more papers\quad$\cdot$\quad dashed: the widest gaps}}
+  \end{tikzpicture}
+\end{frame}}
 
-      \medskip
-      \begin{tabular}{@{}rl@{}}
-        \textbf{13} & open\\
-        \textbf{3} & a resolution is reported, not yet checked\\
-        \textbf{2} & \good{\textbf{solved in Lean}}\\
-      \end{tabular}
-
-      \medskip
-      {\small Among the open ones:}
-      \begin{itemize}\small
-        \item pathwise uniqueness for rough Heston
-        \item Schr\"odinger calibration of SPX and VIX
-        \item the right tail of absorbed SABR
-        \item a Markov martingale for every peacock
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{The c\'atedra: one chair per job}
+\begin{frame}{The c\'atedra: from a paper to a proved node}
   \begin{center}
   \begin{tikzpicture}[x=1mm, y=1mm]
-    \foreach \idx/\xpos/\ttl/\dsc in {0/0/Scout/{reads the literature: is it open?},
-                          1/31/Formalizer/{states it in Lean, with a known case proved},
-                          2/62/Referee/{does the Lean say what the paper asks?},
-                          3/97/{Prover $|$ Disprover}/{a proof, or a counterexample}} {
-      \node[stepbox, minimum width=24mm, minimum height=9mm, font=\small\bfseries] (c\idx) at (\xpos, 0) {\ttl};
-      \node[font=\footnotesize, align=center, text width=27mm, anchor=north] at (\xpos, -6.5) {\dsc};
+    \foreach \xpos/\glyph/\lbl in {6/glit/{a paper}, 44/gopen/{an open problem},
+                                   92/gstated/{stated in Lean, pinned}, 136/gproved/{proved}} {
+      \pic[scale=1.7, transform shape] at (\xpos, 0) {\glyph};
+      \node[font=\small, anchor=north, inner sep=0pt] at (\xpos, -5.6) {\lbl};
     }
-    \node[draw=mfblue, fill=mfblue, text=white, rounded corners=0.8mm, minimum width=15mm,
-      minimum height=9mm, font=\small\bfseries] (k) at (126, 0) {Kernel};
-    \foreach \idx/\nxt in {0/1, 1/2, 2/3} { \draw[flow] (c\idx.east) -- (c\nxt.west); }
-    \draw[flow] (c3.east) -- (k.west);
-    \node[stepbox, minimum width=24mm, minimum height=8mm, font=\small\bfseries] (bd) at (31, -30) {Builder};
-    \node[font=\footnotesize, anchor=west] at (45, -30) {writes the definitions that blocked problems need};
-    \draw[flow] (bd.north) -- (31, -19.5);
+    \tikzset{chair/.style={above=0.5mm, font=\small\bfseries, text=mfblue},
+             asks/.style={below=0.5mm, font=\scriptsize, text=mfgray}}
+    \draw[flow] (11,0) -- node[chair] {Scout} node[asks] {is it open?} (38.5,0);
+    \draw[flow] (49.5,0) -- node[chair] {Formalizer, Referee} node[asks] {is the Lean the question?} (86.5,0);
+    \draw[flow] (97.5,0) -- node[chair] {Prover $|$ Disprover} node[asks] {the kernel checks} (131.5,0);
   \end{tikzpicture}
   \end{center}
-  \vspace{1mm}
-  \begin{block}{Division of labour}
-    Review decides whether the statement is faithful. The kernel decides whether the proof is correct.
-  \end{block}
-\end{frame}
-
-\begin{frame}{From open problems to a roadmap}
-  What do the open problems need that the library lacks?
-  \begin{center}
-  \small
-  \begin{tabular}{@{}lcl@{}}
-    \toprule
-    Missing object & Blocks & Problems\\
-    \midrule
-    calibrated martingale measures & 2 & SPX/VIX calibration; semistatic FTAP\\
-    nondominated models & 2 & robust American hedging; robust binomial duality\\
-    stochastic Volterra equations & 1 & rough Heston\\
-    the SABR model & 1 & SABR right tail\\
-    path signatures & 1 & expected signature of stopped Brownian motion\\
-    \bottomrule
-  \end{tabular}
-  \end{center}
-  \begin{itemize}
-    \item Each object is a node on the tree: \textbf{204 proved, 115 stated next}.
-    \item The roadmap is derived from problems and papers, not chosen by taste.
-  \end{itemize}
+  \vspace{0.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=26mm]{Anchors}
+        A known case is proved from the same hypotheses, which are shown satisfiable.
+      \end{card}
+    \end{column}
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=26mm]{A blind referee}
+        Reads the source and the Lean, not the formalizer's reasoning. A person pins the statement.
+      \end{card}
+    \end{column}
+    \begin{column}{0.323\textwidth}
+      \begin{card}[height=26mm]{A comparator}
+        The theorem delivered must be exactly the pinned statement.
+      \end{card}
+    \end{column}
+  \end{columns}
+  \vspace{0.6mm}
+  \textbf{Builder} writes the definitions the problems need first. That ranking is the roadmap.
 \end{frame}
 
 \begin{frame}{Next: an open lab of AI scientists}
@@ -615,6 +462,7 @@
     936 agents in 35 labs published on a shared preprint server for twelve weeks.
     The weak point was \alert{checking the claims}.
   \end{block}
+  \vspace{1mm}
   \begin{block}{The c\'atedra, opened to other groups}
     In mathematics the checker exists.
     \begin{itemize}
@@ -626,21 +474,32 @@
 \end{frame}
 
 \begin{frame}{What this makes possible}
-  \begin{itemize}
-    \item \textbf{Papers} whose proofs need no referee: the referee reads the statements.
-    \item \textbf{Pricing libraries} whose special cases are theorems.
-    \item \textbf{AI research} in finance with a referee that cannot be persuaded.
-    \item \textbf{Teaching:} a manual whose exercises are checked.
-    \item \textbf{Term sheets} as terms, priced by any verified model.
-  \end{itemize}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.488\textwidth}
+      \begin{card}[height=19mm]{Papers}
+        The referee reads the statements. The kernel has read the proofs.
+      \end{card}
+      \begin{card}[height=19mm]{AI research in finance}
+        With a referee that cannot be persuaded.
+      \end{card}
+    \end{column}
+    \begin{column}{0.488\textwidth}
+      \begin{card}[height=19mm]{Pricing libraries}
+        Their special cases and limits are theorems.
+      \end{card}
+      \begin{card}[height=19mm]{Term sheets}
+        A contract is a term, priced by any verified model.
+      \end{card}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Summary}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.62\textwidth}
       \begin{enumerate}
-        \item A formal proof asks you to trust a logic, a small kernel and a statement.
-          \textbf{Not the author.}
+        \item A formal proof moves trust from the author to a small kernel and
+          \textbf{a statement you can read}.
         \item MathFin is mathematical finance as \textbf{one tree}. Each result says what it leaves out.
         \item It is in use, it settled two open problems, and the \textbf{c\'atedra} turns the
           field's open problems into its roadmap.
@@ -659,24 +518,118 @@
 \end{frame}
 
 \begin{frame}{References}
-  \scriptsize
-  \begin{thebibliography}{9}
-    \bibitem{coelho} R.~Coelho. \emph{A formally verified library of mathematical finance in Lean 4.} arXiv:2606.01356, 2026.
-    \bibitem{ttl} M.~Carneiro. \emph{The type theory of Lean.} MSc thesis, Carnegie Mellon University, 2019.
-    \bibitem{l4l} M.~Carneiro. \emph{Lean4Lean: verifying a typechecker for Lean, in Lean.} arXiv:2403.14064.
-    \bibitem{mathlib} The mathlib community. \emph{The Lean mathematical library.} CPP 2020.
-    \bibitem{bm} R.~Degenne et al. \emph{BrownianMotion}, a Lean library. \texttt{github.com/RemyDegenne/brownian-motion}.
-    \bibitem{pjes} S.~Peyton Jones, J.-M.~Eber, J.~Seward. \emph{Composing contracts.} ICFP 2000.
-    \bibitem{gj} J.~Gatheral, A.~Jacquier. \emph{Arbitrage-free SVI volatility surfaces.} Quantitative Finance, 2014.
-    \bibitem{ek} E.~Ekstr\"om. \emph{Convexity of the optimal stopping boundary for the American put option.} J.~Math.~Anal.~Appl., 2004.
-    \bibitem{axv} R.~Ahmad, S.~Schmidgall et al. \emph{A society of AI scientists.} alphaXiv, 2026.
-    \bibitem{p2m} \emph{Prove2Me.} Columbia DAPLab. arXiv:2608.28433, 2026.
-  \end{thebibliography}
+  \fontsize{8.2}{11}\selectfont
+  \begin{enumerate}\setlength{\itemsep}{0.3mm}
+    \item R.~Coelho. \emph{A formally verified library of mathematical finance in Lean 4.} arXiv:2606.01356, 2026.
+    \item M.~Carneiro. \emph{The type theory of Lean.} MSc thesis, Carnegie Mellon University, 2019.
+    \item M.~Carneiro. \emph{Lean4Lean: verifying a typechecker for Lean, in Lean.} arXiv:2403.14064.
+    \item The mathlib community. \emph{The Lean mathematical library.} CPP 2020.
+    \item R.~Degenne, D.~Ledvinka, E.~Marion, P.~Pfaffelhuber. \emph{Formalization of Brownian motion in Lean.} arXiv:2511.20118.
+    \item T.~Bloom, in \emph{Erdos 124 AI solution.} Lean Zulip, 30 November 2025.
+    \item S.~Peyton Jones, J.-M.~Eber, J.~Seward. \emph{Composing contracts.} ICFP 2000.
+    \item J.~Gatheral, A.~Jacquier. \emph{Arbitrage-free SVI volatility surfaces.} Quantitative Finance, 2014.
+    \item E.~Ekstr\"om. \emph{Convexity of the optimal stopping boundary for the American put option.} J.~Math.~Anal.~Appl., 2004.
+    \item R.~Ahmad, S.~Schmidgall et al. \emph{A society of AI scientists.} alphaXiv, 2026.
+    \item \emph{Prove2Me.} Columbia DAPLab. arXiv:2608.28433, 2026.
+  \end{enumerate}
 \end{frame}
 
 % =====================================================================================
 \appendix
+\talktemplates
+\section{Backup}
 % =====================================================================================
+
+\begin{frame}{Backup: has it worked before?}
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Year & Theorem & Proof assistant\\
+    \midrule
+    2005 & Four-colour theorem & Coq\\
+    2012 & Odd-order theorem (Feit--Thompson) & Coq\\
+    2014 & Kepler conjecture & HOL Light, Isabelle\\
+    2022 & Liquid Tensor Experiment (Scholze) & Lean\\
+    2023 & Polynomial Freiman--Ruzsa conjecture & Lean\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{2mm}
+  \begin{itemize}
+    \item Kepler: after years, the referees were ``99\% certain''. The formal proof removed the 1\%.
+    \item Scholze asked for the check of his own theorem.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: what you must trust, line by line}
+  \small
+  \begin{tabular}{@{}cL{34mm}L{94mm}@{}}
+    \toprule
+    & You trust & Why it is credible\\
+    \midrule
+    1 & the logic & it has a model in set theory: consistent if ZFC with inaccessible cardinals is \soft{[Carneiro 2019]}\\\addlinespace[1.4mm]
+    2 & three axioms & \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}: classical mathematics; Lean lists them for any theorem\\\addlinespace[1.4mm]
+    3 & the kernel & small, and re-implemented independently in Lean and in Rust; the Lean one re-checks all of Mathlib \soft{[Lean4Lean]}\\\addlinespace[1.4mm]
+    4 & \textbf{the statement} & a few lines, read by people\\
+    \bottomrule
+  \end{tabular}
+  \normalsize
+  \vspace{5mm}
+
+  Not on the list: the proofs (2.4 million lines of Mathlib, 226,000 of MathFin), the tactics,
+  the author.
+\end{frame}
+
+\begin{frame}[fragile]{Backup: binomial \texorpdfstring{$\to$}{to} Black--Scholes, as Lean states it}
+\begin{codebox}
+\begin{LeanMid}
+\LK~theorem& \LN~binomialPrice_call_tendsto_bs_closed& {r σ T S₀ K : ℝ}
+    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)
+    \LH~(hna : ∀ n, 0 < n →&
+      \LH~BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n))& :
+    Tendsto
+      (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)
+          (crrPerStepRate r T n) (fun x ↦ max (x - K) 0) n S₀)
+      atTop
+      \LG~(𝓝 (S₀ * Phi (bsd1 S₀ K r σ T)&
+          \LG~- K * Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T)))&
+\end{LeanMid}
+\end{codebox}
+  \vspace{1mm}
+  The textbook leaves \alert{\texttt{hna}} implicit. Lean will not proceed without it.
+  A second theorem shows it holds when $|r|\sqrt{T} < \sigma$.
+\end{frame}
+
+\begin{frame}{Backup: delta hedging, up to expiry}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \begin{block}{Theorem}
+        Let $\tilde S_t = e^{-rt}S_t$ be the discounted Black--Scholes stock. There is a
+        \textbf{unique} $\psi \in L^2(\dd\langle\tilde S\rangle \otimes \Prob)$ with
+        \[
+          e^{-rT}(S_T - K)^+ = C(0,S_0) + \int_0^T \psi_t \,\dd\tilde S_t \quad \text{a.s.,}
+        \]
+        and $\psi_t = \Phi\big(d_1(S_t, T-t)\big)$ almost everywhere.
+      \end{block}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[talk, width=56mm, height=42mm, xmin=70, xmax=130, ymin=0, ymax=32,
+            xtick={80,100,120}, ytick={0,10,20,30}, xlabel={spot}, xlabel style={yshift=1mm}]
+          \addplot[color=mfblue!35] table[x=s, y=c100] {fig/callcurves.dat};
+          \addplot[color=mfblue!65] table[x=s, y=c025] {fig/callcurves.dat};
+          \addplot[color=mfblue] table[x=s, y=c004] {fig/callcurves.dat};
+          \addplot[color=mfred, dashed, line width=0.8pt] table[x=s, y=payoff] {fig/callcurves.dat};
+        \end{axis}
+      \end{tikzpicture}
+      \capt{$C(t,S)$ one year, three months and two weeks before expiry; \textcolor{mfred}{payoff}.}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  The textbook argument stops at any $T' < T$. The theorem holds up to $T$.
+  \src{MathFin.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta}
+\end{frame}
 
 \begin{frame}[fragile]{Backup: the hedge theorem, as Lean states it}
 \begin{codebox}
@@ -697,6 +650,24 @@
   \vspace{1mm}
   {\small The discounted payoff of the contract equals the Black--Scholes value plus the integral of
   $\psi$ against the discounted stock, and $\psi$ is the delta. \texttt{∃!} reads ``there is exactly one''.}
+\end{frame}
+
+\begin{frame}{Backup: Dupire's equation, with no smoothness assumed}
+  \begin{block}{Theorem}
+    Let $X_t = c + \int_0^t \delta_s \,\dd B_s$ with $\delta$ bounded, adapted and path-continuous, and
+    $C(T,K) = \E\,(X_T - K)^+$. For every smooth, compactly supported $\psi$,
+    \[
+      \frac{\dd}{\dd T} \int \psi(K)\, C(T,K) \,\dd K
+        \;=\; \tfrac12\, \E\big[\psi(X_T)\; \E[\delta_T^2 \mid X_T]\big].
+    \]
+  \end{block}
+  \vspace{1mm}
+  \begin{itemize}
+    \item This is $\partial_T C = \tfrac12\, \hat b^2\, \partial_K^2 C$ in the sense of distributions.
+    \item No density, no local time, no regularity of $C$.
+    \item \alert{Leaves out:} interest rates and unbounded (lognormal) coefficients.
+  \end{itemize}
+  \src{MathFin.Dupire.dupire_weak}
 \end{frame}
 
 \begin{frame}[fragile]{Backup: the American put boundary, as Lean states it}
@@ -723,21 +694,44 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Backup: every result says what it leaves out}
+  \small
+  \begin{center}
+  \begin{tabular}{@{}L{42mm}L{46mm}L{44mm}@{}}
+    \toprule
+    Result & Proved & \leavevmode\alert{Not yet}\\
+    \midrule
+    Girsanov & bounded $\theta$ & \leavevmode\alert{under Novikov's condition}\\[1mm]
+    Martingale representation & existence and uniqueness & \leavevmode\alert{the Clark--Ocone formula}\\[1mm]
+    Fundamental theorem & finite $\Omega$; one asset in discrete time & \leavevmode\alert{several assets; continuous time}\\[1mm]
+    Black--Scholes & PDE, price, unique delta hedge & \leavevmode\alert{beyond constant coefficients}\\[1mm]
+    Heston & the model and its characteristic function & \leavevmode\alert{Fourier inversion, the price}\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \normalsize
+  \vspace{2mm}
+  The right-hand column is published: on the site for the headline theorems, in the dataset for
+  every entry.
+\end{frame}
+
 \begin{frame}{Backup: how much each entry proves}
   \begin{center}
-  \begin{tabular}{@{}rlp{84mm}@{}}
+  \begin{tabular}{@{}rlL{84mm}@{}}
     \toprule
     \textbf{909} & full & the Lean statement is the theorem the entry is named after\\[1mm]
     \textbf{18} & library wrapper & restates a lemma of Mathlib or BrownianMotion\\[1mm]
     \textbf{28} & \alert{reduced core} & proves less than its name: a special case, or the result
-      under a named hypothesis that is not proved\\
+      under a named, unproved hypothesis\\
     \bottomrule
   \end{tabular}
   \end{center}
-  \vspace{2mm}
-  \begin{itemize}
+  \vspace{1mm}
+  \begin{itemize}\small
     \item A green build cannot see prose that claims more than the statement.
-    \item So that comparison is a standing review step, and its mechanical part is a test.
+    \item Our own audit, August 2026: 15 of 36 textbook-framed descriptions claimed more than
+      their Lean statements.
+    \item Since then the comparison is a standing review step, with a test for its mechanical part.
   \end{itemize}
 \end{frame}
 
@@ -750,6 +744,52 @@
       depends on one.
     \item For an open problem, the delivered theorem is compared mechanically with the pinned
       statement.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: where the field is, and where the library is}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[xbar, scale only axis, width=84mm, height=41mm, bar width=2.1mm, xmin=0, xmax=16.5,
+        axis lines=left, axis line style={mfgray, line width=0.4pt},
+        tick style={draw=none}, ytick={1,...,7},
+        yticklabels={Black--Scholes and Bachelier, Interest rates, Statistics, Volatility models,
+          Market microstructure, Dynamic choice, Collective risk theory},
+        tick label style={font=\footnotesize}, xtick={0,5,10,15},
+        xticklabel={\pgfmathprintnumber{\tick}\%}, ymin=0.4, ymax=7.6,
+        area legend,
+        legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.03)}, anchor=south, legend columns=2,
+          /tikz/every even column/.append style={column sep=4mm}},
+        legend cell align=left, reverse legend]
+      \addplot[fill=mfred!75, draw=none] coordinates {(14.7,1) (10.9,2) (2.3,3) (1.9,4) (1.3,5) (0.9,6) (0.6,7)};
+      \addplot[fill=mfblue, draw=none] coordinates {(8.1,1) (6.7,2) (5.9,3) (6.1,4) (6.7,5) (8.0,6) (9.8,7)};
+      \legend{share of the library, share of the papers}
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{0.5mm}
+  {\small\textbf{The gaps say what to build next.} \soft{A gap is a candidate, not a verdict. The
+  classifier is right on 71\% of held-out papers.}\par}
+\end{frame}
+
+\begin{frame}{Backup: what the open problems need}
+  \begin{center}
+  \small
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    Missing object & Blocks & Problems\\
+    \midrule
+    calibrated martingale measures & 2 & SPX/VIX calibration; semistatic FTAP\\
+    nondominated models & 2 & robust American hedging; robust binomial duality\\
+    stochastic Volterra equations & 1 & rough Heston\\
+    the SABR model & 1 & SABR right tail\\
+    path signatures & 1 & expected signature of stopped Brownian motion\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item Each object is a node on the tree: \textbf{204 proved, 115 stated next}.
+    \item The roadmap is derived from problems and papers, not chosen by taste.
   \end{itemize}
 \end{frame}
 
