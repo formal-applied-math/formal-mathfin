@@ -290,7 +290,8 @@ Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its 
 ### The OU semigroup (2026-12-01)
 
 One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry to the corpus:
-935 to 936, reduced cores 26 to 27.
+936 to 937, reduced cores 28 to 29 (the merged tree's totals; the entry landed on a tree that
+then stood at 935 entries).
 
 - **`mf-ou-semigroup`** (MathFin/Probability/Brownian/SDE/OUSemigroup.lean and
   MathFin/Probability/Brownian/SDE/OUSemigroupGenerator.lean): for the
