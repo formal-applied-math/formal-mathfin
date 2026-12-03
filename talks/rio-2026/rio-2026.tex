@@ -34,15 +34,15 @@
       \capt{Exercise boundary of the American put. Illustration by Robert Martin.}
     \end{column}
     \begin{column}{0.54\textwidth}
-      \begin{block}{Theorem (R.~Martin, 2026)}
+      \begin{block}{Theorem (Robert Martin, 2026)}
         In Black--Scholes with dividend yield $0 \le q \le r$, the exercise boundary $B$ of the
         American put has $\tau \mapsto \log\big(B(\tau)/K\big)$ convex on $(0,\infty)$.
       \end{block}
       \begin{itemize}
-        \item Known before only for $q = 0$.
-        \item Proved with AI assistance. Checked by Lean.
+        \item Known before only for $q = 0$ \soft{[Ekstr\"om 2004]}. It fails for $q$ slightly above $r$.
+        \item Proved and formalized in Lean by Martin, substantially AI-assisted by his account.
       \end{itemize}
-      \vspace{3mm}
+      \vspace{1.5mm}
       {\large\bfseries\color{mfblue}Why should you believe it?}
     \end{column}
   \end{columns}
@@ -114,8 +114,8 @@
   {\small\bfseries\color{mfgray}Trusted}\\[0.9mm]
   \begin{tikzpicture}[x=1mm, y=1mm]
     \foreach \idx/\ttl/\dsc/\col in {0/the logic/{consistent if set theory is}/mfblue,
-                                     1/three axioms/{of classical mathematics}/mfblue,
-                                     2/the kernel/{rebuilt in Lean and Rust}/mfblue,
+                                     1/three axioms/{choice and two others}/mfblue,
+                                     2/the kernel/{re-implemented twice}/mfblue,
                                      3/the statement/{read by people}/mfred} {
       \node[chip, draw=\col!55] at (\idx*36.5, 0)
         {{\bfseries\color{\col}\ttl}\\[-0.3mm]{\scriptsize\color{mfgray}\dsc}};
@@ -160,27 +160,18 @@
       (fun τ : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ τ.toNNReal/K))
 \end{LeanMid}
 \end{codebox}
-  \vspace{1.8mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=25.4mm]{Is $B$ the textbook's?}
-        Defined from the optimal-stopping value. A theorem ties it to any classical solution.
-      \end{card}
-    \end{column}
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=25.4mm]{Is the claim hollow?}
-        In Lean, $\log 0 = 0$. So $B > 0$ is proved first: the logarithm hides nothing.
-      \end{card}
-    \end{column}
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=25.4mm]{Does the prose say more?}
-        It says: chord convexity, $0 \le q \le r$, on one constructed Brownian space.
-      \end{card}
-    \end{column}
-  \end{columns}
-  \vspace{0.6mm}
-  \textbf{The rule of the library:} no result's prose may claim more than its statement.
-  A test and a standing review enforce it.
+  \vspace{2mm}
+  {\small
+  \begin{tabular}{@{}L{40mm}L{99mm}@{}}
+    \textbf{\color{mfblue}Is $B$ the textbook's?} & The highest price, up to $K$, at which the value
+      equals the payoff. The value is a supremum over all stopping times.\\\addlinespace[1.5mm]
+    \textbf{\color{mfblue}Is the claim hollow?} & In Lean, $\log 0 = 0$. So $B > 0$ is proved first,
+      and the logarithm hides nothing.\\\addlinespace[1.5mm]
+    \textbf{\color{mfblue}Does the prose say more?} & It says: convexity along chords,
+      $0 \le q \le r$, for one explicit construction of Brownian motion.\\
+  \end{tabular}\par}
+  \vspace{1.5mm}
+  \textbf{Library rule,} tested and reviewed: no prose may claim more than its statement.
 \end{frame}
 
 % =====================================================================================
@@ -203,22 +194,18 @@
     \pin{9}{36.2}{70mm}{\textbf{Limbs}\\[-0.4mm]{\small\color{ink!72}valuation, risk, choice}}
     \pin{9}{47.4}{70mm}{\textbf{Trunk}\\[-0.4mm]{\small\color{ink!72}market, contract, value}}
     \pin{9}{60.8}{74mm}{\textbf{Roots}\\[-0.4mm]{\small\color{ink!72}probability, on Mathlib and BrownianMotion}}
-    \foreach \xpos/\num/\lbl in {9/955/{results proved}, 34/204/{landmarks drawn}, 61/0/{unfinished proofs}} {
+    \tikzset{tag/.style={font=\footnotesize\bfseries, text=mfblue, fill=paper, fill opacity=0.92,
+      text opacity=1, inner sep=0.7mm, rounded corners=0.5mm, draw=mfblue!30, line width=0.25pt}}
+    \node[tag, anchor=south] at ([xshift=146.4mm, yshift=-21.8mm]current page.north west) {Expected shortfall};
+    \node[tag, anchor=east] at ([xshift=109.0mm, yshift=-44.55mm]current page.north west) {Black--Scholes call price};
+    \node[tag, anchor=west] at ([xshift=125.2mm, yshift=-54.15mm]current page.north west) {Value of a contract};
+    \node[tag, anchor=west] at ([xshift=112.8mm, yshift=-86.2mm]current page.north west) {Brownian motion};
+    \foreach \xpos/\num/\lbl in {9/955/{results proved}, 34/204/{landmarks drawn}, 61/0/{unfinished proofs used}} {
       \pin{\xpos}{72.6}{30mm}{{\fontsize{16}{16}\selectfont\bfseries\color{mfblue}\num}\\[-0.6mm]
         {\scriptsize\color{ink!72}\lbl}}
     }
   \end{tikzpicture}
 \end{frame}}
-
-\begin{frame}{The trunk: one price system}
-  \centering
-  \figcard{\includegraphics[width=87mm]{fig/tree-trunk.jpg}}\par
-  \vspace{1.4mm}
-  \textbf{Market}, \textbf{contract}, and the \textbf{value} of a contract under a pricing measure.\par
-  \vspace{0.6mm}
-  {\footnotesize\color{mfgray}Limbs meet in theorems. On a finite state space, marginal utility is a
-  state-price density, and the superhedging price is a coherent risk measure.\par}
-\end{frame}
 
 \begin{frame}[fragile]{Contracts: a term sheet is a term}
   \emph{``Pay the gain above 100, capped at 20.''}
@@ -249,7 +236,7 @@
   \vspace{1mm}
   \begin{itemize}
     \item A payoff is a term of a small language. It names no model.
-    \item A \textbf{verified compiler} turns a piecewise-linear payoff into a bond, a forward and calls.
+    \item A function, \textbf{proved correct}, turns a piecewise-linear payoff into a bond, a forward and calls.
     \item Any model with a pricing measure then prices it.
   \end{itemize}
 \end{frame}
@@ -261,17 +248,17 @@
     Result & The usual proof skips & In the library\\
     \midrule
     Binomial $\to$ Black--Scholes & \leavevmode\alert{that every tree is free of arbitrage} &
-      a hypothesis of the theorem, proved when $|r|\sqrt{T} < \sigma$\\\addlinespace[2.2mm]
+      a hypothesis of the theorem, proved when $|r|\sqrt{T} < \sigma$\\\addlinespace[1.2mm]
     Delta hedging & \leavevmode\alert{$C$ is not $C^{1,2}$ at expiry} &
-      a unique hedge on all of $[0,T]$, equal to $\Phi(d_1)$\\\addlinespace[2.2mm]
+      a unique hedge on all of $[0,T]$, equal to $\Phi(d_1)$\\\addlinespace[1.2mm]
     Dupire's equation & \leavevmode\alert{$(x-K)^+$ is not $C^2$} &
       proved in the sense of distributions \soft{(zero rates, bounded volatility)}\\
     \bottomrule
   \end{tabular}
   \end{center}
-  \vspace{3mm}
-  Of 955 results, \textbf{909} prove the theorem they are named after. \textbf{28} prove less, and
-  say so.
+  \vspace{0.3mm}
+  Of 955 results, \textbf{909} prove the theorem they are named after, \textbf{18} restate one from
+  Mathlib or BrownianMotion, and \textbf{28} prove less, and say so.
 \end{frame}
 
 \begin{frame}{A second open problem: butterfly arbitrage in SVI}
@@ -280,8 +267,8 @@
       \[
         w(k) = a + b\Big(\rho\,(k-m) + \sqrt{(k-m)^2 + \sigma^2}\Big)
       \]
-      \begin{block}{Theorem (R.~Martin, 2026)}
-        An explicit, finite list of polynomial sign conditions on $(a,b,\rho,m,\sigma)$ holds
+      \begin{block}{Theorem (Robert Martin, 2026)}
+        An explicit formula in the signs of finitely many polynomials in $(a,b,\rho,m,\sigma)$ holds
         \textbf{if and only if} the slice is admissible, $w > 0$, and its call prices are convex
         and nonincreasing in the strike, with the no-arbitrage bounds and limits.
       \end{block}
@@ -325,38 +312,38 @@
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{alertblock}{QuantLib, at $\kappa = 0$}
-        A guard set $s = 0$: \quad $z = c_0 - c_2$.
+        Its guard set $s = 0$: \quad $z = c_0 - c_2$.
       \end{alertblock}
     \end{column}
   \end{columns}
   \vspace{2mm}
   \begin{itemize}
-    \item Yang Ye proved the limit (MathFin \#502), then fixed the code (QuantLib \#3097).
-    \item \textbf{A branch of the code that disagrees with its theorem is a bug.}
+    \item Yang Ye proved the limit (MathFin \#502). QuantLib merged his fix (\#3097).
+    \item \textbf{The special case in the code must be the limit of the general case.}
   \end{itemize}
   \vspace{0.5mm}
-  \capt{Lean states the limit for the Svensson curve, in the decay constants
+  \capt{Lean states it for the Svensson extension of the curve, in the decay constants
   $\ell = 1/\kappa \to \infty$: \texttt{\detokenize{MathFin.tendsto_nssYield_decay_atTop}}.}
 \end{frame}
 
 \begin{frame}{Who builds on it today}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.488\textwidth}
-      \begin{card}[height=22mm]{QuantLib}
-        Yang Ye mirrors its pricing engines in Lean.
+      \begin{card}[height=23mm]{QuantLib}
+        Yang Ye is mirroring its pricing engines in Lean. One bug found and fixed so far.
       \end{card}
-      \begin{card}[height=22mm]{Research}
-        Robert Martin's results on the American put and on SVI live here.
+      \begin{card}[height=23mm]{Research}
+        Robert Martin's two solved open problems are maintained here, under his name.
       \end{card}
     \end{column}
     \begin{column}{0.488\textwidth}
-      \begin{card}[height=22mm]{Prove2Me}
+      \begin{card}[height=23mm]{Prove2Me}
         Christian Garry's L\'evy calculus took its $L^2$ isometry as an axiom. MathFin proved
         it, and his project now calls the theorem.
       \end{card}
-      \begin{card}[height=22mm]{Community}
-        Nine contributors beside the maintainer since May 2026. The corpus is a Hugging Face
-        dataset: 1,400 downloads last month.
+      \begin{card}[height=23mm]{Community}
+        Nine contributors beside the maintainer since May 2026. The 955 statements are a public
+        dataset.
       \end{card}
     \end{column}
   \end{columns}
@@ -365,11 +352,11 @@
 \begin{frame}{Built for AI agents to work in}
   \begin{center}
   \begin{tikzpicture}[x=1mm, y=1mm]
-    \foreach \idx/\ttl/\dsc in {0/Find/{llms.txt, a declaration index, search},
+    \foreach \idx/\ttl/\dsc in {0/Find/{an index of all 7,612 theorems},
                           1/Write/{Lean, by a person or an agent},
                           2/Check/{the kernel, in seconds},
-                          3/Gate/{no \texttt{sorry}, axioms pinned, prose $\le$ statement},
-                          4/Record/{ledger, tree, dataset}} {
+                          3/Gate/{no gaps, three axioms, prose $\le$ statement},
+                          4/Record/{each result re-checked when its inputs change}} {
       \node[stepbox, minimum width=22mm, minimum height=9mm, font=\small\bfseries, text=mfblue] (b\idx) at (\idx*28.5, 0) {\ttl};
       \node[font=\footnotesize, align=center, text width=26mm, anchor=north] at (\idx*28.5, -6.5) {\dsc};
     }
@@ -378,13 +365,13 @@
   \end{center}
   \vspace{2mm}
   \begin{block}{One standard}
-    An agent's proof passes the same gates as a person's. On an open problem the statement is
-    pinned first, and the theorem delivered is compared with it.
+    An agent's proof passes the same gates as a person's. Nothing is trusted because of who,
+    or what, wrote it.
   \end{block}
 \end{frame}
 
 % =====================================================================================
-\section{The c\'atedra: how the tree grows}
+\section{The c\'atedra: AI agents that grow the tree}
 % =====================================================================================
 
 {\scene{future}
@@ -395,7 +382,7 @@
     \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow[ink!22]{47.5}{gopen}{0.25}{18}{open problems of the field}
-    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed on the tree}
+    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed by subject}
   \end{tikzpicture}
 \end{frame}}
 
@@ -407,8 +394,8 @@
     \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow{47.5}{gopen}{1}{18}{open problems of the field}
-    \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
-    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed on the tree}
+    \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 claimed solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
+    \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed by subject}
   \end{tikzpicture}
 \end{frame}}
 
@@ -420,59 +407,65 @@
     \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow{47.5}{gopen}{1}{18}{open problems of the field}
-    \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
-    \legendrow{66}{glit}{1}{22,059}{papers, placed on the tree}
-    \pin{15.5}{70.2}{69mm}{{\footnotesize darker: more papers\quad$\cdot$\quad dashed: the widest gaps}}
+    \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 claimed solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
+    \legendrow{66}{glit}{1}{22,059}{papers, placed by subject}
+    \pin{15.5}{70.2}{69mm}{{\footnotesize dark: many papers\quad$\cdot$\quad dashed: the library lags}}
   \end{tikzpicture}
 \end{frame}}
 
 \begin{frame}{The c\'atedra: from a paper to a proved node}
+  \small A \emph{c\'atedra} is a university chair: here, six AI agents with one job each, and a person.\par
+  \normalsize
+  \vspace{-2.8mm}
   \begin{center}
   \begin{tikzpicture}[x=1mm, y=1mm]
     \foreach \xpos/\glyph/\lbl in {6/glit/{a paper}, 44/gopen/{an open problem},
-                                   92/gpinned/{stated in Lean, pinned}, 136/gproved/{proved}} {
+                                   92/gpinned/{a statement in Lean}, 136/gproved/{proved}} {
       \pic[scale=1.7, transform shape] at (\xpos, 0) {\glyph};
       \node[font=\small, anchor=north, inner sep=0pt] at (\xpos, -5.6) {\lbl};
     }
     \tikzset{chair/.style={above=0.5mm, font=\small\bfseries, text=mfblue},
              asks/.style={below=0.5mm, font=\scriptsize, text=mfgray}}
-    \draw[flow] (11,0) -- node[chair] {Scout} node[asks] {is it open?} (38.5,0);
-    \draw[flow] (49.5,0) -- node[chair] {Formalizer, Referee} node[asks] {is the Lean the question?} (86.5,0);
-    \draw[flow] (97.5,0) -- node[chair] {Prover $|$ Disprover} node[asks] {the kernel checks} (131.5,0);
+    \draw[flow] (11,0) -- node[chair] {find} node[asks] {Scout} (38.5,0);
+    \draw[flow] (49.5,0) -- node[chair] {state} node[asks] {Formalizer, Referee} (86.5,0);
+    \draw[flow] (97.5,0) -- node[chair] {prove or refute} node[asks] {Prover, Disprover} (131.5,0);
   \end{tikzpicture}
   \end{center}
-  \vspace{0.5mm}
+  \vspace{-2mm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=26mm]{Anchors}
-        A known case is proved from the same hypotheses, which are shown satisfiable.
+    \begin{column}{0.27\textwidth}
+      \begin{card}[height=27mm]{Is it open?}
+        An agent reads the papers for questions stated as open, and for solutions.
       \end{card}
     \end{column}
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=26mm]{A blind referee}
-        Reads the source and the Lean, not the formalizer's reasoning. A person pins the statement.
+    \begin{column}{0.40\textwidth}
+      \begin{card}[height=27mm]{Is the Lean the question?}
+        One agent states it and proves a known case. A second, shown only the source, compares.
+        A person signs off.
       \end{card}
     \end{column}
-    \begin{column}{0.323\textwidth}
-      \begin{card}[height=26mm]{A comparator}
-        The theorem delivered must be exactly the pinned statement.
+    \begin{column}{0.305\textwidth}
+      \begin{card}[height=27mm]{Is it true?}
+        Agents try to prove it and to refute it. The kernel decides. No other statement counts.
       \end{card}
     \end{column}
   \end{columns}
-  \vspace{0.6mm}
-  \textbf{Builder} writes the definitions the problems need first. That ranking is the roadmap.
+  \vspace{0.4mm}
+  {\small\textbf{Today:} 3 of 18 problems stated in Lean, special cases of one proved, 8 waiting for
+  objects the library lacks. A sixth agent builds those, most-needed first: that order is the roadmap.\par}
 \end{frame}
 
 \begin{frame}{Next: an open lab of AI scientists}
   \begin{block}{alphaXiv, \emph{A Society of AI Scientists} (2026)}
     936 agents in 35 labs published on a shared preprint server for twelve weeks.
-    The weak point was \alert{checking the claims}.
+    The weak point was \alert{checking}: reviewers flagged 11 of 16 flawed drafts, and 10 of 16
+    that had fixed the flaw.
   \end{block}
   \vspace{1mm}
   \begin{block}{The c\'atedra, opened to other groups}
-    In mathematics the checker exists.
+    In mathematics a checker of proofs exists: the kernel.
     \begin{itemize}
-      \item Anyone's agents attack statements that are pinned in Lean.
+      \item Anyone's agents attack statements that are fixed in Lean.
       \item Referees judge the statement. The kernel judges the proof.
       \item Failed attempts are published with the successes.
     \end{itemize}
@@ -482,22 +475,26 @@
 \begin{frame}{What this makes possible}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.488\textwidth}
-      \begin{card}[height=19mm]{Papers}
-        The referee reads the statements. The kernel has read the proofs.
+      \begin{card}[height=23mm]{Papers}
+        A machine-checked appendix. The referee reads the statements; the kernel has read the proofs.
       \end{card}
-      \begin{card}[height=19mm]{AI research in finance}
-        With a referee that cannot be persuaded.
+      \begin{card}[height=23mm]{AI research in finance}
+        Agents can work on open problems, because nothing they write is trusted until the
+        kernel accepts it.
       \end{card}
     \end{column}
     \begin{column}{0.488\textwidth}
-      \begin{card}[height=19mm]{Pricing libraries}
-        Their special cases and limits are theorems.
+      \begin{card}[height=23mm]{Pricing libraries}
+        Each special case and limit in the code, tested against its theorem. First case: QuantLib.
       \end{card}
-      \begin{card}[height=19mm]{Term sheets}
-        A contract is a term, priced by any verified model.
+      \begin{card}[height=23mm]{Term sheets}
+        A contract written once, as a term, and priced by any model with a pricing measure.
       \end{card}
     \end{column}
   \end{columns}
+  \vspace{1.5mm}
+  \textbf{What it is not:} a pricing engine. A theorem says a formula follows from its hypotheses,
+  not that the model fits the market.
 \end{frame}
 
 \begin{frame}{Summary}
@@ -507,8 +504,8 @@
         \item A formal proof moves trust from the author to a small kernel and
           \textbf{a statement you can read}.
         \item MathFin is mathematical finance as \textbf{one tree}. Each result says what it leaves out.
-        \item It is in use, it settled two open problems, and the \textbf{c\'atedra} turns the
-          field's open problems into its roadmap.
+        \item It is in use, two open problems were settled in it, and the \textbf{c\'atedra}, its
+          team of AI agents, turns the field's open problems into the roadmap.
       \end{enumerate}
       \vspace{3mm}
       \textbf{Which assumption would you want checked?}
@@ -535,6 +532,7 @@
     \item S.~Peyton Jones, J.-M.~Eber, J.~Seward. \emph{Composing contracts.} ICFP 2000.
     \item J.~Gatheral, A.~Jacquier. \emph{Arbitrage-free SVI volatility surfaces.} Quantitative Finance, 2014.
     \item E.~Ekstr\"om. \emph{Convexity of the optimal stopping boundary for the American put option.} J.~Math.~Anal.~Appl., 2004.
+    \item R.~Martin. \emph{Log-convexity of the exercise boundary of an American put option} (manuscript); \emph{ButterflyFreeSVI}. Lean developments, 2026. \texttt{github.com/robertmartin8}
     \item R.~Ahmad, S.~Schmidgall et al. \emph{A society of AI scientists.} alphaXiv, 2026.
     \item \emph{Prove2Me.} Columbia DAPLab. arXiv:2608.28433, 2026.
   \end{enumerate}
@@ -584,6 +582,16 @@
 
   Not on the list: the proofs (2.4 million lines of Mathlib, 226,000 of MathFin), the tactics,
   the author.
+\end{frame}
+
+\begin{frame}{Backup: the trunk, one price system}
+  \centering
+  \figcard{\includegraphics[width=87mm]{fig/tree-trunk.jpg}}\par
+  \vspace{1.4mm}
+  \textbf{Market}, \textbf{contract}, and the \textbf{value} of a contract under a pricing measure.\par
+  \vspace{0.6mm}
+  {\footnotesize\color{mfgray}Limbs meet in theorems. On a finite state space, marginal utility is a
+  state-price density, and the superhedging price is a coherent risk measure.\par}
 \end{frame}
 
 \begin{frame}[fragile]{Backup: binomial \texorpdfstring{$\to$}{to} Black--Scholes, as Lean states it}
@@ -700,6 +708,21 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Backup: the American put boundary, idea of the proof}
+  \begin{itemize}
+    \item Work in $x = \log(S/K)$ and $t = \sigma^2\tau/2$.
+    \item For each decreasing straight line in $(t,x)$, build an explicit solution of the pricing
+      equation, with value matching and smooth fit on the line.
+    \item It dominates the payoff below the strike. This is where $q \le r$ enters.
+    \item A three-point maximum argument keeps the positive superlevel sets of the difference
+      intervals. A barrier then excludes a contact between two times when the boundary lies below
+      the line.
+    \item With the near-expiry estimate and monotonicity, this gives the chord inequality for
+      $\log B$. Strict convexity of $B$ follows from that of the exponential.
+  \end{itemize}
+  \src{docs/american-put-boundary.md, after R. Martin's manuscript}
+\end{frame}
+
 \begin{frame}{Backup: every result says what it leaves out}
   \small
   \begin{center}
@@ -794,7 +817,7 @@
   \end{tabular}
   \end{center}
   \begin{itemize}
-    \item Each object is one of the \textbf{115 planned nodes} of the tree.
+    \item Each object is one of the \textbf{115 planned landmarks} of the tree.
     \item The roadmap is derived from problems and papers, not chosen by taste.
   \end{itemize}
 \end{frame}
