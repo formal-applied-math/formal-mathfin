@@ -9,6 +9,7 @@ public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Probability.Brownian.BrownianLinearFunctionals
+public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Martingales.CondExpCallJensen
 
@@ -48,7 +49,7 @@ derived here. Rogers and Shi's paper itself was not read.
 * `condBoundCall_eq_forward`: the closed form rewritten as `D · ∑ₖ aₖ Fₖ Φ(cₖ − z*)`.
 * `condBoundCall_le_integral_max`: the conditioning bound, given the defining property of the
   conditional mean `g(Z)` as a hypothesis (`hcond`; it is not derived from the Brownian model
-  here).
+  in that theorem).
 * `condBoundCall_sub_mean_le_integral_max_neg`: the put form, via parity.
 * `setIntegral_expSum_eq_of_gaussianPairs`, `condBoundCall_le_integral_max_of_gaussianPairs`:
   **the conditional mean, derived.** If `Z ~ N(0,1)` is jointly Gaussian with each `Vₖ`, then
@@ -64,8 +65,8 @@ derived here. Rogers and Shi's paper itself was not read.
   are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
   intermediate value theorem.
 * `condBoundCall_le_avgStrike_call`: **unconditional.** For the Black–Scholes model with `N`
-  fixings (one before `T`), `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`, with
-  the conditional mean, the single crossing and the root all derived.
+  fixings (at least one before `T`), `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`,
+  with the conditional mean, the single crossing and the root all derived.
   `condBoundCall_one_fixing_le` specialises it to `N = 1`, where the bound is
   `S · bsV 1 r σ 1 (T − t)`.
 * `condBoundCall_one_fixing`: with one fixing `t < T` the bound is `S₀ · bsV 1 r σ 1 (T − t)`,
@@ -93,7 +94,7 @@ constant.
 
 * [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds], §3
 * [L. C. G. Rogers and Z. Shi, *The value of an Asian option*, Journal of Applied Probability
-  32 (1995)][RogersShi1995]
+  32 (4) (1995) 1077–1088][RogersShi1995]
 
 ## Tags
 
@@ -113,7 +114,8 @@ namespace AsianAverageStrike
 /-! ### Exponential sums and their single crossing -/
 
 /-- The exponential sum `z ↦ ∑ₖ aₖ exp(dₖ + cₖ z)`. With `aₖ` the signed weights of `S_{tₖ}` in
-`S_T − A`, it is the conditional mean of `S_T − A` given the Gaussian variable `Z = z`. -/
+`S_T − A`, it is the conditional mean of `S_T − A` given the Gaussian variable `Z = z`, for the
+rates `condRate` and shifts `condShift`. -/
 noncomputable def expSum {n : ℕ} (a d c : Fin n → ℝ) (z : ℝ) : ℝ :=
   ∑ k, a k * Real.exp (d k + c k * z)
 
@@ -164,16 +166,6 @@ theorem expSum_pos_iff_of_root {n : ℕ} {a d c : Fin n → ℝ} {p zs : ℝ}
   exact hmono.lt_iff_lt
 
 /-! ### The Gaussian closed form -/
-
-/-- `exp(c z)` is integrable against the standard normal density: Mathlib's
-`integrable_exp_mul_gaussianReal`, read through the density. -/
-lemma integrable_exp_mul_gaussianPDFReal (c : ℝ) :
-    Integrable (fun z ↦ Real.exp (c * z) * gaussianPDFReal 0 1 z) := by
-  have h := integrable_exp_mul_gaussianReal (μ := 0) (v := 1) c
-  rw [gaussianReal_of_var_ne_zero _ one_ne_zero,
-    integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF 0 1)
-      (ae_of_all _ fun _ ↦ gaussianPDF_lt_top)] at h
-  simpa [toReal_gaussianPDF, mul_comm] using h
 
 /-- The closed form: `E[(expSum Z)⁺]` for a standard normal density, when the sum is positive
 exactly to the right of `zs`. -/
