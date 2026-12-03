@@ -148,7 +148,6 @@ theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedC
     exact Integrable.mono' hint' hmeas hbdd
   refine antitone_tailIntegral_le hA hC.antitoneOn hint
 
-
 /-- **The truncated log strip in a market** (White eq. (15) as an error bound). In a market with
 unit numéraire, let `Q` price the market up to `T` with the terminal bounded a.s. in `[L, U]` and
 `0 < L ≤ κ ≤ A`. The Carr–Madan decomposition of the expected log payoff in market prices,
@@ -376,7 +375,7 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     (a := (0 : ℝ)) (b := min b 1) (l := 𝓝 (c / 2))
     (f := fun x : ℝ ↦ C x + x - 1) (f' := fun x : ℝ ↦ D x + 1)
     (g := fun x : ℝ ↦ x ^ 2) (g' := fun x : ℝ ↦ 2 * x)
-    (by exact lt_min hb (by norm_num))
+    (lt_min hb (by norm_num))
     (fun x hx => ((hD x (mem_Ioo.2 ⟨hx.1, hx.2.trans_le (min_le_left b 1)⟩)).add
       (hasDerivAt_id x)).sub_const (1 : ℝ))
     (fun x _hx => ((hasDerivAt_id x).pow 2).congr_deriv

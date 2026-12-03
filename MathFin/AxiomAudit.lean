@@ -663,6 +663,7 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFin.IsNormalizedCallPrice.smallStrikeIntegral_diverge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.IsNormalizedCallPrice.smallStrikeIntegral_diverge
+
 /-! ## Gamma swap replication and fair strike -/
 
 /-- info: 'MathFin.gammaSwapPayoff_eq_strip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
