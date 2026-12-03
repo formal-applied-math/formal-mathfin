@@ -113,28 +113,28 @@ lean_exe mathfin_shake where
 -- `@[blueprint]`-annotated (or post-hoc `attribute [blueprint]`-tagged)
 -- declarations are exported with auto-inferred dependency edges via the
 -- `blueprintJson` lake facet; `docs/blueprint.md`'s graph is GENERATED from
--- that JSON (no hand-maintained DAG). Tag tracks our exact toolchain; its
+-- that JSON (no hand-maintained DAG). The revision tracks our exact toolchain; its
 -- own deps are batteries + Cli only. Declared BEFORE mathlib: Lake gives
 -- later requires precedence on transitive conflicts, so mathlib-last keeps
 -- batteries/Cli at *Mathlib's* pinned revs (LeanArchitect builds against
 -- them; a batteries drift would invalidate the entire baked Mathlib build).
 require LeanArchitect from git
   "https://github.com/hanwenzhu/LeanArchitect.git" @
-  "v4.35.0"
+  "4b28c63de73395e13f36f4e4af598964c1d6eeae"
 
--- RemyDegenne/brownian-motion: Brownian motion construction, multivariate
+-- Port of RemyDegenne/brownian-motion on the maintainer fork for Lean 4.36.0.
+-- Upstream library: Brownian motion construction, multivariate
 -- Gaussian, Kolmogorov-Chentsov continuity, Doob's L^p inequality, stochastic
 -- integral approximation. Pinned to a specific commit so toolchain bumps stay
 -- deterministic. The repo-root lakefile.lean + lake-manifest.json +
 -- lean-toolchain are authoritative (mathfin.toml just sets local_project = ".").
 require BrownianMotion from git
-  "https://github.com/RemyDegenne/brownian-motion.git" @
-  "497e5e2a60450796f75ab920e6c33addae4d644d"
+  "https://github.com/raphaelrrcoelho/brownian-motion.git" @
+  "5c2a915460b5616089741b52c1d7fe9ed1b37b23"
 
--- Pinned to Degenne brownian-motion's lake-manifest commit (so all transitive
--- versions resolve consistently). Bump together with the BrownianMotion pin.
+-- Pin Mathlib to the stable release tested with the BrownianMotion revision above.
 -- KEEP LAST: Lake resolves transitive-dependency conflicts in favor of later
 -- requires, so mathlib-last pins batteries/Cli/etc. at Mathlib's revs.
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4" @
-  "e91b128082cc221d6432a6a5aadcd3243af8e76c"
+  "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
