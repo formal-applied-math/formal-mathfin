@@ -17,7 +17,7 @@ public import MathFin.Probability.Martingales.CondExpCallJensen
 # Discrete arithmetic average-strike Asian option: a conditioning lower bound
 
 The payoff `(S_T − A)⁺` with `A = (1/N) ∑ᵢ S_{tᵢ}` is not priced in closed form here under
-geometric Brownian motion. This file proves the pieces of a lower bound obtained by conditioning
+geometric Brownian motion. This file proves a lower bound obtained by conditioning
 in the manner of Rogers and Shi (1995): for a Gaussian variable `Z`, Jensen's inequality gives
 
   `E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺]`.
@@ -80,8 +80,8 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 `MathFin.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
 
 The closeness of the bound to the price is *not* a theorem here for `N > 1`; the bound is below
-the price by Jensen, and how far below is a numerical question this file does not address. For
-`N = 1` and `0 < t₁` the bound equals the market price of the forward-start call
+`D · E[(S_T − A)⁺]` by Jensen, and how far below is a numerical question this file does not
+address. For `N = 1` and `0 < t₁` the bound equals the market price of the forward-start call
 (`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`).
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
@@ -486,7 +486,7 @@ lemma setIntegral_exp_eq_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → 
       = ∫ ω in s, Real.exp (P[V] + cov[V, Z; P] * Z ω + (Var[V; P] - cov[V, Z; P] ^ 2) / 2) ∂P := by
   obtain ⟨B, hB, rfl⟩ := hs
   obtain ⟨hR, hind, hE⟩ := integral_exp_sub_mul_of_gaussianPair hVZ hZ
-  set c := cov[V, Z; P] with hc
+  set c := cov[V, Z; P]
   set g : ℝ → ℝ := B.indicator fun z ↦ Real.exp (c * z) with hg
   have hgm : Measurable g :=
     (Real.measurable_exp.comp (measurable_const.mul measurable_id)).indicator hB
@@ -1016,7 +1016,9 @@ lemma avgStrikeWeight_one : avgStrikeWeight 1 = ![-1, 1] := by
 `(t, T)`, `t < T`, the unconditional bound reads
 `S · bsV 1 r σ 1 (T − t) ≤ e^{−rT} E[(S_T − S_t)⁺]`: the closed form of
 `condBoundCall_one_fixing` is a lower bound for the discounted forward-start payoff under the
-Brownian model, with the conditional mean derived. -/
+Brownian model, with the conditional mean derived. For `0 < t` this is an equality
+(`value_forwardStartCall`), so the lemma checks the `N`-fixing theorem at `N = 1` and adds no
+new information there. -/
 theorem condBoundCall_one_fixing_le {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
     [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
     (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (t T : ℝ≥0)

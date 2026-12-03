@@ -1191,7 +1191,8 @@ split by area. What each bridge proves, by area:
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`,
   `mf-asian-avgstrike-bs-conditioning-bound`, all `reduced_core`: the last derives the
   conditional mean, the single crossing and the root for `N` fixings under Brownian motion, so
-  the bound needs no conditional-mean hypothesis there; the closeness of the bound to the price is not proved).
+  the bound needs no conditional-mean hypothesis there; the closeness of the bound to the price
+  is not proved).
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; the early-exercise premium's
   positivity is not proved); its value is unchanged by null-set horizon changes
