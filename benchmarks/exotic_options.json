@@ -748,7 +748,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): condBoundCall_one_fixing (the crossing and the Black-Scholes form for N = 1) composed with price_forwardStartCall_constGirsanovMeasure (MathFin/Models/BlackScholes/ForwardStart.lean). SCOPE: an identity between closed forms for N = 1. That the closed form is a lower bound for the discounted expected payoff, with the conditional mean derived, is in mf-asian-avgstrike-bs-conditioning-bound for N fixings, at the single crossing there; its specialisation to N = 1 is condBoundCall_one_fixing_le in the library."
+        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): condBoundCall_one_fixing (the crossing and the Black-Scholes form for N = 1) composed with price_forwardStartCall_constGirsanovMeasure (MathFin/Models/BlackScholes/ForwardStart.lean). SCOPE: an identity between closed forms for N = 1. That the closed form is a lower bound for the discounted expected payoff, with the conditional mean derived, is in mf-asian-avgstrike-bs-conditioning-bound, derived there for N fixings together with the single crossing; its specialisation to N = 1 is condBoundCall_one_fixing_le in the library."
       }
     },
     {

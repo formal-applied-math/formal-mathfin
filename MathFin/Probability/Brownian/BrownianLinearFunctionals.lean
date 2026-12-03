@@ -36,7 +36,8 @@ section LinearFunctionals
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- A Gaussian variable has an integrable exponential. -/
+/-- A Gaussian variable has an integrable exponential: the pushforward form of
+`integrable_exp_mul_gaussianReal`, read along `HasGaussianLaw.map_eq_gaussianReal`. -/
 lemma integrable_exp_of_hasGaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P) :
     Integrable (fun ω ↦ Real.exp (X ω)) P := by
   have := hX.isProbabilityMeasure
