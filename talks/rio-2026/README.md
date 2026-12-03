@@ -101,7 +101,7 @@ for finance. What all or most of them reported, and what the deck does about it:
 | the tree's labels cannot be read, and a landmark is not explained | four landmarks named on frame 7; the trunk close-up moved to the backup |
 | the three cards of frame 6 were cramped and cut off | three questions in rows |
 | "proved with AI assistance" says too little, and nothing cites Martin | frame 1 says who proved and formalized it and on whose account the AI assistance rests; the references cite his manuscript |
-| "0 unfinished proofs" against BrownianMotion's own unfinished proofs | "0 unfinished proofs used"; the backup frame on the trust base has the argument |
+| "0 unfinished proofs" against BrownianMotion's own unfinished proofs | the figure is off frame 7; the backup frame on the trust base has the argument |
 | "a verified compiler", "a referee that cannot be persuaded", "the checker exists" read as overselling | reworded to what is proved |
 | "reported solved", and why the papers matter | "claimed solved"; "dashed: the library lags" |
 | what the project does not do | frame 17: not a pricing engine |
