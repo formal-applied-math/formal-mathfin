@@ -4989,10 +4989,10 @@
     },
     "mf-schwartz-smith-two-factor": {
       "benchmark_file": "commodities.json",
-      "date": "2026-12-02",
-      "elapsed_s": 2.0,
-      "input_hash": "7ff1115a639b632a061465e7c305dd640b13b0df12ed58f40441e638b50e7711",
-      "verified_at_commit": "295e580"
+      "date": "2026-12-03",
+      "elapsed_s": 4.0,
+      "input_hash": "9d2f920922e62991ba24ee7e4119528cf879638c8b2ee8091e97836c1d2618a3",
+      "verified_at_commit": "d3f305a"
     },
     "mf-sd-principle-gaussian-var-es": {
       "benchmark_file": "risk_measures.json",
