@@ -210,7 +210,8 @@ private lemma integral_vasicekKernel_eq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0
     have hmul : HasDerivAt (fun v : ℝ ↦ -((κ : ℝ) * ((T : ℝ) - v))) κ u := by
       simpa using hh.const_mul (-(κ : ℝ))
     have hexp := ((Real.hasDerivAt_exp _).comp u hmul).div_const κ
-    rw [show ∀ x : ℝ, Real.exp x * κ / κ = Real.exp x from fun x ↦ by field_simp] at hexp
+    rw [show ∀ x : ℝ, Real.exp x * κ / κ = Real.exp x
+      from fun x ↦ by rw [mul_div_assoc, div_self hκ, mul_one]] at hexp
     rw [vasicekKernel]
     exact hexp
   have hinteg : IntervalIntegrable (vasicekKernel κ (T : ℝ)) volume 0 (T : ℝ) := by
@@ -753,6 +754,8 @@ theorem schwartzSmithGsDrift {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
   have h2 : HasDerivAt (fun s : ℝ ↦ ξ₀ + ν * s) ν t := by
     simpa using (hasDerivAt_id t).const_mul ν
   have h12 := h1.add h2
-  refine h12.congr_deriv (by ring)
+  have hring : x₀ * (-(κ * Real.exp (-(κ * t)))) + ν
+      = ν - κ * (x₀ * Real.exp (-(κ * t))) := by ring
+  refine h12.congr_deriv hring
 
 end MathFin
