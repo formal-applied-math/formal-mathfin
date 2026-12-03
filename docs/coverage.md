@@ -75,7 +75,8 @@ two public supporting lemmas:
 * `antitone_tailIntegral_le` and `tendsto_const_sub_log`: the tail bound behind both strip
   bounds, and the comparison behind the divergence.
 
-Corpus counts before and after: 935 → 936 entries; 891 → 892 full.
+Corpus counts before and after: 955 → 956 entries; 909 → 910 full.
+
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.

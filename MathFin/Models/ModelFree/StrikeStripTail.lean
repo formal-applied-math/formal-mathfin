@@ -64,7 +64,7 @@ law's density at zero. When `1 + d₀ > 0` and `A > 0`, the integral of `(C K + 
 
 * [R. White, *Equity Variance Swap with Dividends*][White2012EquityVarianceSwaps],
   §1, eqs. (15)–(17)
-* [Carr and Madan][CarrMadan2001]
+* [Carr and Madan (2001)][CarrMadan2001]
 
 ## Tags
 
