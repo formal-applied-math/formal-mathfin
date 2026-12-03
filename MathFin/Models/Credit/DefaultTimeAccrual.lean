@@ -51,6 +51,8 @@ bounds do not derive.
 
 ## Main results
 
+* `pathPV_cdsAccrualLeg` — the accrual leg's pathwise PV: the discounted half-period spread
+  at each jump of the default indicator.
 * `value_cdsAccrualLeg`, `value_cdsPremiumLegAccrual`, `value_cdsBuyerAccrual`,
   `value_cdsBuyerAccrual_eq_zero_iff` — the accrual convention priced.
 * `value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`,
