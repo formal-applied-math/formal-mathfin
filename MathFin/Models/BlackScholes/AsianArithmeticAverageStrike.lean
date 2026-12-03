@@ -8,6 +8,7 @@ module
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Probability.Brownian.BrownianLinearFunctionals
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Martingales.CondExpCallJensen
 
@@ -81,14 +82,14 @@ The closeness of the bound to the price is *not* a theorem here; the bound is be
 Jensen, and how far below is a numerical question this file does not address.
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
-The price of the call as a market price functional is grounded only for `N = 1`
+The closed form is identified with the market price of the forward-start call only for `N = 1`
 (`condBoundCall_one_fixing_eq_marketPrice`); for `N > 1` the bound is stated against the
 expectation of the payoff under the pricing-measure Brownian motion, with the discount a stated
 constant.
 
 ## References
 
-* [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds]
+* [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds], §3
 * [L. C. G. Rogers and Z. Shi, *The value of an Asian option*][RogersShi1995]
 
 ## Tags
@@ -133,7 +134,7 @@ is strictly increasing, so for any root `z*` the sum is positive exactly to the 
 theorem expSum_pos_iff_of_root {n : ℕ} {a d c : Fin n → ℝ} {p zs : ℝ}
     (hsign : ∀ k, 0 ≤ a k * (c k - p)) (hstrict : ∃ k, 0 < a k * (c k - p))
     (hroot : expSum a d c zs = 0) (z : ℝ) : 0 < expSum a d c z ↔ zs < z := by
-  set h : ℝ → ℝ := fun z ↦ ∑ k, a k * Real.exp (d k + (c k - p) * z) with hh
+  set h : ℝ → ℝ := fun z ↦ ∑ k, a k * Real.exp (d k + (c k - p) * z)
   have hder : ∀ x, HasDerivAt h (∑ k, a k * (c k - p) * Real.exp (d k + (c k - p) * x)) x := by
     intro x
     refine HasDerivAt.fun_sum fun k _ ↦ ?_
@@ -431,7 +432,8 @@ section Discharge
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- **The residual of a Gaussian regression.** For `(V, Z)` jointly Gaussian with `Z ~ N(0,1)`
+/-- **The residual of a Gaussian regression** (the general-variance companion of
+`conditional_expectation_formula`). For `(V, Z)` jointly Gaussian with `Z ~ N(0,1)`
 and `c = cov[V, Z]`, the residual `R = V − c Z` is Gaussian, independent of `Z`, and
 `E[exp R] = exp(E V + (Var V − c²)/2)`. -/
 lemma integral_exp_sub_mul_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → ℝ}
@@ -517,15 +519,6 @@ lemma setIntegral_exp_eq_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω → 
     (Real.measurable_exp.comp_aemeasurable hRm).aestronglyMeasurable
     (hgm.comp_aemeasurable hZ.aemeasurable).aestronglyMeasurable
 
-/-- A Gaussian variable has an integrable exponential. -/
-lemma integrable_exp_of_hasGaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P) :
-    Integrable (fun ω ↦ Real.exp (X ω)) P := by
-  have := hX.isProbabilityMeasure
-  have h : Integrable (fun x : ℝ ↦ Real.exp x) (gaussianReal P[X] Var[X; P].toNNReal) := by
-    simpa using integrable_exp_mul_gaussianReal (μ := P[X]) (v := Var[X; P].toNNReal) 1
-  rw [← hX.map_eq_gaussianReal] at h
-  exact h.comp_aemeasurable hX.aemeasurable
-
 /-- **The conditional-mean property of `expSum`, for lognormal factors.** Let `Z ~ N(0,1)` be
 jointly Gaussian with each `Vₖ`, with `cₖ = cov[Vₖ, Z]`. Then over every `σ(Z)`-measurable set
 `s`, `∫_s expSum a d c (Z) = ∫_s ∑ₖ aₖ exp(κₖ + Vₖ)`, where
@@ -588,51 +581,6 @@ theorem condBoundCall_le_integral_max_of_gaussianPairs [IsProbabilityMeasure P] 
   simp only [mul_assoc, ← Real.exp_add]
 
 section Brownian
-
-/-- **A pair of Brownian linear functionals is jointly Gaussian.** For a pre-Brownian `W`,
-`(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian, being a linear image of finitely many
-coordinates of a Gaussian process. -/
-lemma brownian_pair_gaussian {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) {m : ℕ}
-    (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (α β : ℝ) (k : Fin m) :
-    HasGaussianLaw (fun ω ↦ (α * W (ts k) ω, β * ∑ j, u j * W (ts j) ω)) P := by
-  classical
-  let I : Finset ℝ≥0 := Finset.univ.image ts
-  have hmem : ∀ j, ts j ∈ I := fun j ↦ Finset.mem_image_of_mem _ (Finset.mem_univ j)
-  let L : (I → ℝ) →L[ℝ] ℝ × ℝ :=
-    (α • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts k, hmem k⟩).prod
-      (β • ∑ j, u j • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : I ↦ ℝ) ⟨ts j, hmem j⟩)
-  have := (hW.isGaussianProcess.hasGaussianLaw I).map_fun L
-  convert this using 2 with ω
-  simp [L, I]
-
-/-- `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`, from `cov[W_s, W_t] = min(s, t)`. -/
-lemma brownian_cov_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) [IsProbabilityMeasure P]
-    {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) (k : Fin m) :
-    cov[W (ts k), fun ω ↦ ∑ j, u j * W (ts j) ω; P] = ∑ j, u j * min (ts k : ℝ) (ts j) := by
-  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
-  rw [covariance_fun_sum_right (fun j ↦ (hm (ts j)).const_mul (u j)) (hm (ts k))]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [covariance_const_mul_right]
-  have := hW.covariance_eval (ts k) (ts j)
-  simp only [NNReal.coe_min] at this ⊢
-  rw [this]
-
-/-- `Var[∑ⱼ uⱼ W_{tⱼ}] = ∑ᵢ ∑ⱼ uᵢ uⱼ min(tᵢ, tⱼ)`. -/
-lemma brownian_var_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P) [IsProbabilityMeasure P]
-    {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ) :
-    Var[fun ω ↦ ∑ j, u j * W (ts j) ω; P] = ∑ i, ∑ j, u i * u j * min (ts i : ℝ) (ts j) := by
-  have hm : ∀ t, MemLp (W t) 2 P := fun t ↦ (hW.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
-  have hS : MemLp (fun ω ↦ ∑ j, u j * W (ts j) ω) 2 P :=
-    memLp_finsetSum (Finset.univ : Finset (Fin m)) fun j _ ↦ (hm (ts j)).const_mul (u j)
-  rw [← covariance_self hS.aemeasurable,
-    covariance_fun_sum_fun_sum (fun i ↦ (hm (ts i)).const_mul (u i))
-      (fun j ↦ (hm (ts j)).const_mul (u j))]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [covariance_const_mul_left, covariance_const_mul_right]
-  have := hW.covariance_eval (ts i) (ts j)
-  simp only [NNReal.coe_min] at this
-  rw [this]
-  ring
 
 /-- **The Brownian regression data.** For a pre-Brownian `W` with measurable coordinates and a
 positive variance `uᵀCu` (`Cᵢⱼ = σ² min(tᵢ, tⱼ)`), the variable
@@ -727,8 +675,8 @@ theorem condBoundCall_le_integral_max_of_preBrownian {Ω : Type*} {m0 : Measurab
       ≤ D * ∫ ω, max
           (∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * ts k + σ * W (ts k) ω))) 0 ∂P := by
   obtain ⟨hlaw, hZm, hk⟩ := brownian_regression hW hWmeas ts u σ hvar
-  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) with hsd
-  set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω with hZ
+  set sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))
+  set Z : Ω → ℝ := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω
   let V : Fin m → Ω → ℝ := fun k ω ↦ σ * W (ts k) ω
   let κ : Fin m → ℝ := fun k ↦ Real.log S + (r - σ ^ 2 / 2) * ts k
   have hc : (fun k ↦ cov[V k, Z; P]) = condRate σ (fun j ↦ (ts j : ℝ)) u :=
@@ -1024,7 +972,7 @@ theorem condBoundCall_le_avgStrike_call {Ω : Type*} {m0 : MeasurableSpace Ω} {
               + σ * W (ts (Fin.last N)) ω)
             - (1 / (N : ℝ)) * ∑ i : Fin N, S * Real.exp ((r - σ ^ 2 / 2) * ts i.castSucc
               + σ * W (ts i.castSucc) ω)) 0 ∂P := by
-  set c := condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N) with hc
+  set c := condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)
   set d := condShift (fun k ↦ S * Real.exp (r * ts k)) c with hd
   have hvar := avgStrike_var_pos N ts σ hσ hle hlt
   obtain ⟨i0, hi0⟩ := hlt

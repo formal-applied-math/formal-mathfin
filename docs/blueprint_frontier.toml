@@ -850,6 +850,7 @@ label = "thm:asian-conditioning-bound"
 title = "Asian average-strike call: the conditioning bound and its gap"
 statement = "For the discrete arithmetic average-strike call (S_T − A)⁺ in the Black–Scholes market and a Gaussian linear functional Z of the Brownian path at the fixing dates, the conditional mean E[S_T − A | Z] is a signed sum of exponentials in Z, so that E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺] with a closed-form right side, and the gap is at most the L¹ distance of S_T − A from its conditional mean."
 uses = ["thm:forward-start-call", "def:gbm"]
+core = ["mf-asian-avgstrike-bs-conditioning-bound"]
 area = "valuation/diffusions"
 family = "diffusions"
 

@@ -289,6 +289,7 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
 public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeTD
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
 public import MathFin.Probability.Brownian.BrownianExpMoment
+public import MathFin.Probability.Brownian.BrownianLinearFunctionals
 public import MathFin.Probability.Brownian.Ito.ItoFormulaLocalized
 public import MathFin.Probability.Brownian.Ito.ItoFormulaItoProcess
 public import MathFin.Probability.Brownian.Ito.ItoFormulaGBM
