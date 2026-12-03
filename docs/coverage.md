@@ -73,7 +73,7 @@ one solution" claim is not established; the solution set is described exactly by
 the residual. The entry is `reduced_core`
 and says so. The equity-volatility relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is stated as the
 calibration equation in the delta-elasticity form; its derivation from the claim's dynamics is
-not proved. Corpus: 935 → 936 entries, 27 reduced cores.
+not proved. Corpus: 955 → 956 entries, 28 → 29 reduced cores.
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
