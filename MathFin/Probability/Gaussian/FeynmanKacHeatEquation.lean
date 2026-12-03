@@ -56,9 +56,10 @@ This proof does **not** use Itô calculus. The mechanism is:
   translation identity
   `∫ y, g (x + y)·K(t, y) dy = feynmanU g t x`, the double integration by parts
   `∫ f″·K = ∫ f·∂²_y K` for `f ∈ C²_b`, the approximate-identity limit `∫ g·K(ε, ·) → g 0` as
-  `ε → 0⁺` for bounded continuous `g`, the first two derivatives of the shifted kernel
-  `x ↦ K(t, z − x)`, and the mass of the shifted kernel, `∫ K(v, ·−m) = 1` at every centre:
-  kernel facts that other heat flows build on.
+  `ε → 0⁺` for bounded continuous `g`, the kernel's `y`-derivative and, by the chain rule
+  through `x ↦ z − x`, the first two derivatives of the shifted kernel, and the mass of the
+  shifted kernel, `∫ K(v, ·−m) = 1` at every centre: kernel facts that other heat flows build
+  on.
 
 ## References
 

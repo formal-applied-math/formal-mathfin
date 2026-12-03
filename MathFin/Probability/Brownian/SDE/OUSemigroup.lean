@@ -32,8 +32,11 @@ statements that use the kernel assume `0 < t`. With `0 < κ`, `0 < t` and `σ �
 is positive.
 
 The terminal variance `ouVar σ κ t` is the number `vasicekSDEVariance σ κ t` of
-`Models/Rates/VasicekSDE.lean`. This module sits below the `Models/` layer and cannot import
-it, and the equality of the two is not proved here.
+`Models/Rates/VasicekSDE.lean`; `ouHeatTime` is likewise the value of that file's
+`vasicekKernel_integral_sq` (`Models/Rates/VasicekSDEGaussian.lean`), and the second moment
+`ouSemigroup_sq_eq` is the closed form of `ouProcess_integral_sq`
+(`Models/Rates/CIRSquaredOU.lean`) under its κ = k/2 parametrization. This module sits below
+the `Models/` layer and cannot import these, and the equalities are not proved here.
 
 ## Main definitions
 
@@ -100,8 +103,10 @@ noncomputable def ouVar (σ κ t : ℝ) : ℝ := σ ^ 2 * ouHeatTime κ t
 
 /-- **The OU semigroup**: for `t ≠ 0`, `P_t f(x) = feynmanU f (ouVar σ κ t) (e^{-κt}·x)` — the
 heat flow at the OU-intrinsic time started at the moving coordinate `e^{-κt}·x`; at `t = 0`
-it is `f x`, the identity (`ouSemigroup_zero`). This is `𝔼[f(X_t)]` for the OU process started
-at `x` (`ouSemigroup_eq_expectation_of_hasLaw`). For `t < 0`, `κ = 0` or `σ = 0` the kernel
+it is `f x`, the identity (`ouSemigroup_zero`). It is `𝔼[f(X_t)]` for any variable carrying
+the OU terminal law (`ouSemigroup_eq_expectation_of_hasLaw`); that the process itself carries
+that law is recorded in `Models/Rates/VasicekSDEGaussian.lean`. For `t < 0`, `κ = 0` or
+`σ = 0` the kernel
 representation is junk (at `σ = 0` the variance is `0`, and the kernel form there is not the
 deterministic flow): the statements gate on `σ ≠ 0`, `0 < κ`, `0 < t`. -/
 noncomputable def ouSemigroup (f : ℝ → ℝ) (σ κ t x : ℝ) : ℝ :=
