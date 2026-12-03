@@ -20,9 +20,9 @@ The strip `K ↦ C K / K²` of a normalised call price function `C` has a bounde
 cut-off `A > 0` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the
 monotonicity bound of White's eq. (15). In a market with unit numéraire the market's call price
 at `A` over `A` bounds a truncation error (`Market.IsPricingMeasure.expectedLogStripTail_le`):
-for a terminal that stays
-in `[L, U]` almost surely under a pricing measure, with `0 < L ≤ κ ≤ A`, the Carr–Madan
-decomposition of the expected log payoff in market prices, with its call strip cut at `A`, errs
+for a terminal that stays in `[L, U]` almost surely under a pricing measure, with
+`0 < L ≤ κ ≤ A`, the Carr–Madan decomposition of the expected log payoff in market prices,
+with its call strip cut at `A`, errs
 by at most the market's call price at `A` over `A`.
 
 Near strike zero the put companion `K ↦ C K + K − 1`, the put–call parity companion of `C` at
@@ -341,10 +341,10 @@ theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormali
   rwa [add_comm] at hres
 
 /-- **The put companion's second-order small-strike limit** (White eq. (16)). For a normalised
-call price function `C` differentiable on some interval `(0, b)`, `b > 0`, with derivative `D`,
-whose
-scaled right slope `(D t + 1)/t` tends to `c` as `t → 0⁺`, the ratio `(C K + K − 1)/K²` tends
-to `c / 2` as `K → 0⁺`. When `C` prices a terminal law with no atom at zero, `c` is that law's
+call price function `C` differentiable on some interval `(0, b)`, `b > 0`, with derivative `D`
+whose scaled right slope `(D t + 1)/t` tends to `c` as `t → 0⁺`, the ratio
+`(C K + K − 1)/K²` tends to `c / 2` as `K → 0⁺`. When `C` prices a terminal law with no atom
+at zero, `c` is that law's
 density at zero, so the limit is half the density at zero. -/
 theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {D : ℝ → ℝ} {c b : ℝ} (hb : 0 < b)
