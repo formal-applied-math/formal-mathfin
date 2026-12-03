@@ -50,22 +50,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### Schwartz–Smith two-factor commodity model (2026-11-27)
 
 `mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
-`MathFin/Models/Forwards/SchwartzSmith.lean`. Corpus counts before/after: 924 → 925 entries
-(878 full, 18 library wrappers, 29 reduced cores). For the constant-parameter Schwartz–Smith
+`MathFin/Models/Forwards/SchwartzSmith.lean`. This pull request adds one `full` entry on top
+of the corpus it merges from (955 → 956 entries; the tree counts 910 full, 18 library
+wrappers, 28 reduced cores). For the constant-parameter Schwartz–Smith
 model (κ > 0, ρ² ≤ 1, two independent pre-Brownian motions, the short-term deviation
 `schwartzSmithChi` carried as `HullWhite.integratedRate` at zero forcing and the equilibrium
 level `schwartzSmithXi` a drifted two-Brownian sum), proved with theorem names: the Gaussian
 laws of both factors and of the log spot `schwartzSmithLogSpot_hasLaw` (mean
-`schwartzSmithLogSpot_mean`, eq. 5; total variance `schwartzSmithLogSpot_variance`, eqs. 3/10);
-the factor covariance `schwartzSmithChiXi_covariance` (eq. 3b); joint Gaussianity
-`schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot` (eq. 6); the
+`schwartzSmithLogSpot_mean`; total variance `schwartzSmithLogSpot_variance`); the factor
+covariance `schwartzSmithChiXi_covariance`; joint Gaussianity
+`schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`; the
 futures-price closed form and its law-shape identity
-`schwartzSmithFuturesPrice_eq_expectedSpot` (eq. 9 at zero rate); the log-futures identity
-`schwartzSmithLnFuturesPrice_eq`, its detrended form
-`schwartzSmithLnFuturesPrice_detrended` and the long-run intercept
-`schwartzSmithLnFuturesPrice_tendsto`; the independent-Gaussian sum law
-`hasLaw_add_of_indepFun`; the Gibson–Schwartz drift reading `schwartzSmithGsDrift`
-(eqs. 12–13). Not proved: the option on the futures (eq. 15) and the
+`schwartzSmithFuturesPrice_eq_expectedSpot` (zero interest rate); the log-futures identity
+`schwartzSmithLnFuturesPrice_eq` and the long-run intercept
+`schwartzSmithLnFuturesPrice_tendsto` (the detrended closed form is proved in the module);
+the independent-Gaussian sum law `hasLaw_add_of_indepFun`
+(`Probability/Gaussian/HasLawSum.lean`); the Gibson–Schwartz drift reading
+`schwartzSmithGsDrift`. Not proved: the option on the futures and the
 stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures price is the
 textbook zero-cost-of-carry identification, not proved (disclosed in the corpus
 `formalization_scope`).

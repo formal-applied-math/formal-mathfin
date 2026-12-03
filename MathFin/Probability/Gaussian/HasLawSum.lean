@@ -43,7 +43,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **Sum of independent Gaussian variables**: with `X ~ N(m₁, v₁)`, `Y ~ N(m₂, v₂)`
 independent, `X + Y ~ N(m₁ + m₂, v₁ + v₂)` — the closure of the Gaussian laws under
-independent convolution. -/
+independent convolution. The i.i.d. n-fold sum law
+`hasLaw_sum_range_gaussianReal` (`GaussianMoments.lean`) is the special case with
+`m₁ = m₂, v₁ = v₂`; its induction step is an instance of this lemma. -/
 theorem hasLaw_add_of_indepFun {X Y : Ω → ℝ} {m₁ m₂ : ℝ} {v₁ v₂ : ℝ≥0}
     (hX : HasLaw X (gaussianReal m₁ v₁) μ) (hY : HasLaw Y (gaussianReal m₂ v₂) μ)
     (hind : IndepFun X Y μ) :

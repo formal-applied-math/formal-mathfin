@@ -19,7 +19,6 @@ import MathFin.Probability.Brownian.Ito.ItoFormulaTD
 import MathFin.Probability.Brownian.Ito.ItoLemma2D
 import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFin.Probability.Gaussian.HasLawSum
-import MathFin.Probability.Gaussian.HasLawSum
 import MathFin.Models.BlackScholes.GaussianGirsanov
 import MathFin.Models.BlackScholes.BSCallHypFromBrownian
 import MathFin.Pricing.FTAP.ContinuousFTAP

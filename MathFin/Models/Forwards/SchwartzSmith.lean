@@ -70,8 +70,8 @@ Wiener integrals against independent motions are independent.
 
 ## References
 
-* [E. Schwartz, J. E. Smith, *Short-Term Derivatives and Long-Term Fundamentals and Their
-  Applications in Commodity Markets*][SchwartzSmith2000]
+* [E. Schwartz, J. E. Smith, *Short-Term Variations and Long-Term Dynamics in Commodity
+  Prices*][SchwartzSmith2000]
 * [E. S. Schwartz, *The Stochastic Behavior of Commodity Prices: Implications for Valuation
   and Hedging*][Schwartz1997] (the one-factor predecessor)
 * [K. Binkowski, P. He, N. Kordzakhia, P. Shevchenko, *On the Parameter Estimation in the
@@ -515,7 +515,7 @@ theorem schwartzSmithLogSpot_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ :
     simp only [schwartzSmithLogSpot]
     ring))
 
-/-- **The expected log spot** (eq. 5): `𝔼[ln S_t] = χ₀e^{−κt} + ξ₀ + νt`. -/
+/-- **The expected log spot**: `𝔼[ln S_t] = χ₀e^{−κt} + ξ₀ + νt`. -/
 theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
@@ -525,8 +525,8 @@ theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
   (schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t).integral_eq.trans
     integral_id_gaussianReal
 
-/-- **The total variance of the log spot** — the squared term-structure volatility `v_T`
-(eqs. 3 and 10): `v_T = σ_χ²(1−e^{−2κT})/(2κ) + σ_ξ²T + 2ρσ_χσ_ξ(1−e^{−κT})/κ`. -/
+/-- **The total variance of the log spot** — the squared term-structure volatility `v_T`:
+`v_T = σ_χ²(1−e^{−2κT})/(2κ) + σ_ξ²T + 2ρσ_χσ_ξ(1−e^{−κT})/κ`. -/
 noncomputable def schwartzSmithTotalVariance (κ σ₁ σ₂ ρ : ℝ) (t : ℝ≥0) : ℝ :=
   vasicekSDEVariance σ₁ κ (t : ℝ)
     + 2 * (ρ * σ₁ * σ₂ * (1 - Real.exp (-(κ * (t : ℝ)))) / κ) + σ₂ ^ 2 * (t : ℝ)
@@ -547,7 +547,7 @@ theorem schwartzSmithLogSpot_variance (hB₁ : IsPreBrownianReal B₁ μ)
       have hq := ssQuadratic_nonneg 1 1 (σ₁ := σ₁) (σ₂ := σ₂) hκ t.coe_nonneg hρ
       simpa using hq)]
 
-/-- **The cross-covariance of the two factors** (eq. 3b):
+/-- **The cross-covariance of the two factors**:
 `cov(χ_t, ξ_t) = ρσ_χσ_ξ(1 − e^{−κt})/κ`, by polarizing the variance of the sum. -/
 theorem schwartzSmithChiXi_covariance (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
@@ -586,7 +586,7 @@ theorem schwartzSmithChiXi_covariance (hB₁ : IsPreBrownianReal B₁ μ)
   simp only [schwartzSmithTotalVariance] at hvaradd
   linear_combination -(hvaradd / 2)
 
-/-- **The two factors are jointly Gaussian** with the covariance of eq. 3b — every linear
+/-- **The two factors are jointly Gaussian** with the covariance above — every linear
 functional `a·χ_t + b·ξ_t` is Gaussian (the workhorse). -/
 theorem schwartzSmithChiXi_hasGaussianLaw (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
@@ -633,7 +633,7 @@ theorem schwartzSmithChiXi_hasGaussianLaw (hB₁ : IsPreBrownianReal B₁ μ)
 
 /-! ### The expected spot, the futures price and the long-run intercept -/
 
-/-- **The expected spot** (eq. 6): `ln 𝔼[S_t] = 𝔼[ln S_t] + v_t/2` — the Gaussian
+/-- **The expected spot**: `ln 𝔼[S_t] = 𝔼[ln S_t] + v_t/2` — the Gaussian
 moment-generating function at 1, with the total variance nonnegative. -/
 theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
@@ -655,7 +655,7 @@ theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
   rw [← Real.coe_toNNReal _ hpos, ← hmgf]
   exact hL.integral_comp (f := Real.exp) Real.continuous_exp.aestronglyMeasurable
 
-/-- **The futures price** (eq. 9 at zero interest rate): the closed form
+/-- **The futures price** (zero interest rate): the closed form
 `exp(χ₀e^{−κT} + ξ₀ + νT + v_T/2)`. `schwartzSmithFuturesPrice_eq_expectedSpot` shows it is
 `𝔼[S_T]`, the law-shape statement; the identification of `𝔼[S_T]` with the quoted futures
 price is the textbook zero-cost-of-carry reading, not proved here. -/
@@ -663,7 +663,7 @@ noncomputable def schwartzSmithFuturesPrice (κ σ₁ σ₂ x₀ ξ₀ ν ρ : �
   Real.exp (x₀ * Real.exp (-(κ * (T : ℝ))) + (ξ₀ + ν * (T : ℝ))
     + schwartzSmithTotalVariance κ σ₁ σ₂ ρ T / 2)
 
-/-- **The futures price is the expected terminal spot** (eq. 9's law shape, zero rate). -/
+/-- **The futures price is the expected terminal spot** (zero rate). -/
 theorem schwartzSmithFuturesPrice_eq_expectedSpot (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
@@ -738,7 +738,7 @@ private theorem schwartzSmithLnFuturesPrice_detrended {κ σ₁ σ₂ x₀ ξ₀
 
 /-! ### The Gibson–Schwartz change of variables -/
 
-/-- **The Gibson–Schwartz drift reading** (eqs. 12–13): with the convenience yield
+/-- **The Gibson–Schwartz drift reading**: with the convenience yield
 `δ_t := κχ_t`, the expected log spot drifts at the Gibson–Schwartz rate `ν − δ_t`:
 `d/dt 𝔼[ln S_t] = ν − κ𝔼[χ_t]` with `𝔼[χ_t] = χ₀e^{−κt}`. The change of variables
 itself, `ξ_t = ln S_t − χ_t`, holds by `schwartzSmithLogSpot`. -/
