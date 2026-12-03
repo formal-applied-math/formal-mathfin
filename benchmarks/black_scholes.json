@@ -288,11 +288,11 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "Implied volatility uniqueness (Hull 19.10, Shreve 4.5)",
+        "reference": "Implied volatility uniqueness (Hull 15.11, Shreve 4.5)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "19.10"
+            "locator": "15.11"
           },
           {
             "key": "ShreveSCFII",
@@ -356,7 +356,7 @@
     {
       "id": "mf-implied-vol-exists-above-reference",
       "name": "Implied Volatility Exists Above a Reference Volatility",
-      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. A volatility σ₀ with bsV(σ₀) < C is a hypothesis: existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S) would also need the σ → 0 limit, which is not proved.",
+      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. A volatility σ₀ with bsV(σ₀) < C is a hypothesis: existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S) needs in addition the σ → 0 limit, which this entry does not prove — it is mf-bsV-sigma-zero-limit, and with it every price in the range has an implied volatility (mf-implied-vol-existence).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\n/-- **Implied volatility above a reference volatility.** A price strictly between the\nBlack–Scholes price at `σ₀ > 0` and the spot has an implied volatility above `σ₀`, and it is the\nonly positive one. -/\ntheorem implied_vol_exists_above_reference_thm {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)\n    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : MathFin.bsV K r σ₀ S T < C) (hhi : C < S) :\n    ∃ σ, σ₀ < σ ∧ MathFin.bsV K r σ S T = C ∧\n      ∀ σ' > 0, MathFin.bsV K r σ' S T = C → σ' = σ :=\n  MathFin.exists_impliedVol_gt_of_bsV_lt hK hT hS hσ₀ hlo hhi\n"
@@ -374,7 +374,88 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0 limit, which would remove the hypothesis on σ₀, is not proved. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0 limit, which would remove the hypothesis on σ₀, is not proved here; it is mf-bsV-sigma-zero-limit. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bsV-sigma-zero-limit",
+      "name": "The Black-Scholes Price at Vanishing Volatility",
+      "description": "For S, K > 0 and T > 0, the Black-Scholes call price tends to the positive part of the discounted intrinsic value, max(S - K e^{-rT}, 0), as sigma -> 0+: above the discounted strike both Phi(d1) and Phi(d2) tend to 1, below it both tend to 0, and at equality both tend to 1/2 so the two terms cancel against the vanishing forward. Through the market statement price_europeanCall_constGirsanovMeasure the same limit holds for the price the Black-Scholes market's Girsanov measure assigns the call, which is what the snippet restates.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolExistence\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal ENNReal Topology\n\n/-- **The Black-Scholes market's call price at vanishing volatility**: as the market's model\nvolatility `σ → 0⁺`, the Girsanov price of the European call tends to\n`max(S₀ - K e^{-rT}, 0)`, the positive part of the discounted intrinsic value. The formula\nprice has the same limit (`MathFin.tendsto_bsV_sigma_zero`). -/\ntheorem bsV_sigma_zero_limit_thm {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hT : 0 < (T : ℝ)) :\n    Tendsto (fun σ : ℝ ↦ (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall K T))\n      (𝓝[>] 0) (𝓝 (max (S₀ - K * Real.exp (-(r * (T : ℝ)))) 0)) :=\n  MathFin.tendsto_marketCallPrice_sigma_zero hW hWmeas S₀ m r K hTH hS₀ hK hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.8 (Black-Scholes-Merton pricing formulas); Shreve, Stochastic Calculus for Finance II",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "15.8"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "4.5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The three cases are handled separately: the forward offset log(S/K) + rT positive, negative, and zero, with d1 = (log(S/K) + (r + sigma^2/2)T)/(sigma sqrt T) and d2 = d1 - sigma sqrt T driven by its 1/sigma term. The snippet restates the market-level form (tendsto_marketCallPrice_sigma_zero); the formula-level limit is tendsto_bsV_sigma_zero in the same module. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-existence",
+      "name": "Implied Volatility for Every Arbitrage-Free Price",
+      "description": "For S, K, T > 0, every call price C in the open no-arbitrage range (S - K e^{-rT})^+ < C < S has an implied volatility: a unique sigma > 0 with bsV K r sigma S T = C. The function impliedVol K r S T C realizes it, positive and pricing under the range hypothesis; where no positive volatility both prices to C and is the only one that does (so also where the price is non-injective in sigma) it returns the junk 0 (impliedVol_eq_zero_iff); for S, K, T > 0 that is exactly outside the range. The sigma -> 0+ limit (mf-bsV-sigma-zero-limit) and the sigma -> infinity route remove any reference volatility. The snippet pins three statements: existence and uniqueness of the positive volatility for every price in the range (exists_impliedVol_of_lt), the market corollary impliedVol_eq_model_vol, which says that when the Girsanov measure prices the call at C the implied volatility is the model's own sigma (it needs no range hypothesis: the model volatility is a positive volatility pricing to C, and implied_volatility_unique makes it the only one). The third statement, impliedVol_eq_zero_iff_not_mem_Ioo, says impliedVol is 0 exactly outside the no-arbitrage range, through bsV_gt_intrinsic (strict lower bound for sigma > 0) and bsV_lt_S. The function impliedVol and impliedVol_eq_zero_iff are module-only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolExistence\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology Set\nopen scoped NNReal ENNReal Topology\n\n/-- **The implied volatility of the market's call price is the model's volatility.** If the\nGirsanov measure of the Black-Scholes market prices the call at `C`, the price's implied volatility is the model's own `σ`; the model volatility is the only positive\nvolatility pricing to `C`, so no range hypothesis is needed. -/\ntheorem implied_vol_every_price_thm {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {C : ℝ}\n    (hCprice : (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall K T) = C) :\n    MathFin.impliedVol K r S₀ (T : ℝ) C = σ :=\n  MathFin.impliedVol_eq_model_vol hW hWmeas S₀ m r σ K hTH hS₀ hK hσ hT hCprice\n\n/-- **Existence and uniqueness of the implied volatility on the whole no-arbitrage range**: for\n`S, K, T > 0` every call price `C` in `((S - K e^{-rT})⁺, S)` is the Black-Scholes price of a\nunique positive volatility. -/\ntheorem exists_impliedVol_thm {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)\n    (hC : C ∈ Ioo (max (S - K * Real.exp (-(r * T))) 0) S) :\n    ∃ σ, 0 < σ ∧ MathFin.bsV K r σ S T = C ∧\n      ∀ σ' > 0, MathFin.bsV K r σ' S T = C → σ' = σ :=\n  MathFin.exists_impliedVol_of_lt hK hT hS hC\n\n/-- **`impliedVol` is `0` exactly outside the no-arbitrage range**: for `S, K, T > 0`, a call\nprice `C` has a positive implied volatility iff `C ∈ ((S - K e^{-rT})⁺, S)`. -/\ntheorem impliedVol_eq_zero_iff_thm {K r T S C : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) :\n    MathFin.impliedVol K r S T C = 0 ↔\n      C ∉ Ioo (max (S - K * Real.exp (-(r * T))) 0) S :=\n  MathFin.impliedVol_eq_zero_iff_not_mem_Ioo hK hT hS\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), sections 15.8 (Black-Scholes-Merton pricing formulas) and 15.11 (implied volatilities); Gatheral, The Volatility Surface",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "15.11"
+          },
+          {
+            "key": "Hull",
+            "locator": "15.8"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Existence is for C in the open no-arbitrage range; outside it no positive volatility prices to C, by the strict lower bound bsV_gt_intrinsic (bsV > (S - K e^{-rT})^+ for sigma > 0) and the strict upper bound bsV_lt_S, so for S, K, T > 0 the function returns the junk 0 exactly outside the range (impliedVol_eq_zero_iff_not_mem_Ioo); in general it returns 0 where no positive volatility both prices to C and is unique (impliedVol_eq_zero_iff). The snippet restates exists_impliedVol_of_lt (existence and uniqueness on the whole range), the market-level corollary impliedVol_eq_model_vol, whose proof consumes implied_volatility_unique and price_europeanCall_constGirsanovMeasure, and impliedVol_eq_zero_iff_not_mem_Ioo; the function impliedVol and impliedVol_eq_zero_iff are module-only; the safeguarded Newton iteration is mf-implied-vol-safeguarded-newton. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bisection-straddle",
+      "name": "The Straddle Form of Bisection, at a Black-Scholes Threshold",
+      "description": "The textbook bisection theorem: a bracket (a, b) with f a < C <= f b keeps straddling under a bisection step, and with f continuous on [a, b] the nested endpoints and the midpoint estimates converge to a root r with f r = C, the midpoints within (b - a)/2^(n+1) after n steps, no monotonicity of f assumed (bisect_tendsto_root). Under the existing threshold hypotheses, continuity on the bracket additionally proves that the threshold sigma solves f sigma = C (bisect_threshold_root). The snippet pins two statements: the straddle form itself (bisect_tendsto_root: continuity and an initial straddle give a root, convergence of endpoints and midpoints, and the (b - a)/2^(n+1) midpoint rate), and the Black-Scholes specialization (marketCallPrice_bisect_threshold_root): at a threshold volatility of the market's Girsanov price, the estimates converge to it and it prices the option. The corollary bisect_threshold_root is module-only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolExistence\nimport MathFin.Probability.Analysis.BisectionStraddle\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology Set\nopen scoped NNReal ENNReal Topology\n\n/-- **Bisection on the market's call price at a threshold**: at an interior threshold\nvolatility the estimates of the Girsanov price converge to it, and it prices the option. -/\ntheorem bsV_bisect_threshold_thm {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hT : 0 < (T : ℝ)) {σ_lo σ_hi σ C : ℝ}\n    (hσlo : 0 < σ_lo) (hloσ : σ_lo < σ) (hσhi : σ ≤ σ_hi)\n    (hC : ∀ x ∈ Icc σ_lo σ_hi, (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r x).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / x) H)\n        (MathFin.Contracts.europeanCall K T) < C ↔ x < σ) :\n    (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall K T) = C ∧\n      Tendsto (MathFin.bisectMid (fun v : ℝ ↦ (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r v).price\n          (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / v) H)\n          (MathFin.Contracts.europeanCall K T)) C σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFin.marketCallPrice_bisect_threshold_root hW hWmeas S₀ m r K hTH hS₀ hK hT hσlo hloσ hσhi hC\n\n/-- **The straddle form of bisection**: if `f` is continuous on `[a, b]` with `f a < C ≤ f b`,\nthe bisection endpoints and midpoints converge to a root `r ∈ [a, b]` of `f r = C`, with the\nmidpoints within `(b - a) / 2 ^ (n + 1)` of `r`. No monotonicity of `f` is assumed. -/\ntheorem bisect_tendsto_root_thm {f : ℝ → ℝ} {C a b : ℝ} (hab : a ≤ b) (hlo : f a < C)\n    (hhi : C ≤ f b) (hcont : ContinuousOn f (Icc a b)) :\n    ∃ r ∈ Icc a b, f r = C ∧\n      Tendsto (fun n ↦ (MathFin.bisect f C a b n).1) atTop (𝓝 r) ∧\n      Tendsto (fun n ↦ (MathFin.bisect f C a b n).2) atTop (𝓝 r) ∧\n      Tendsto (MathFin.bisectMid f C a b) atTop (𝓝 r) ∧\n      ∀ n, |MathFin.bisectMid f C a b n - r| ≤ (b - a) / 2 ^ (n + 1) :=\n  MathFin.bisect_tendsto_root hab hlo hhi hcont\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Burden and Faires, Numerical Analysis (the bisection method); Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11 (implied volatility)",
+        "citations": [
+          {
+            "key": "BurdenFaires2011",
+            "locator": "2.1"
+          },
+          {
+            "key": "Hull",
+            "locator": "15.11"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The threshold hypothesis (the biconditional on the bracket) is assumed, and the bracket must lie inside the positive-volatility region (0 < sigma_lo). The generic engine is the straddle-form theorem bisect_tendsto_root of MathFin/Probability/Analysis/BisectionStraddle.lean (continuity plus an initial straddle; the threshold case bisect_threshold_root derives f sigma = C); the snippet restates bisect_tendsto_root itself and the market-level specialization marketCallPrice_bisect_threshold_root, which transfers it through price_europeanCall_constGirsanovMeasure. The safeguarded Newton iteration is mf-implied-vol-safeguarded-newton. Lives in MathFin/Models/BlackScholes/ImpliedVolExistence.lean. Axioms-clean."
       }
     },
     {
@@ -1727,15 +1808,15 @@
     },
     {
       "id": "mf-impliedvol-bracket",
-      "name": "Bisection Bracket Existence for Implied Volatility",
-      "description": "For f continuous and strictly increasing on [σ_lo, σ_hi], any target strictly between f(σ_lo) and f(σ_hi) is attained at a unique σ ∈ (σ_lo, σ_hi): the IVT gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
+      "name": "Unique Root in a Bracket for a Continuous Strictly Increasing Function",
+      "description": "For f continuous and strictly increasing on [a, b], any level c strictly between f(a) and f(b) is attained at a unique x in (a, b): the intermediate value theorem gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method, for example for the implied volatility. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.BisectionIV\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem impliedVol_bracket_exists_thm {f : ℝ → ℝ} {σ_lo σ_hi C_obs : ℝ}\n    (h_lo_lt_hi : σ_lo < σ_hi)\n    (h_cont : ContinuousOn f (Set.Icc σ_lo σ_hi))\n    (h_mono : StrictMonoOn f (Set.Icc σ_lo σ_hi))\n    (h_brkt : f σ_lo < C_obs ∧ C_obs < f σ_hi) :\n    ∃! σ : ℝ, σ ∈ Set.Ioo σ_lo σ_hi ∧ f σ = C_obs :=\n  MathFin.impliedVol_bracket_exists h_lo_lt_hi h_cont h_mono h_brkt\n"
+        "lean": "import MathFin.Probability.Analysis.BisectionStraddle\n\nopen Set\nopen MathFin\n\ntheorem existsUnique_root_Ioo_of_strictMonoOn_thm {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b)\n    (hcont : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))\n    (hc : f a < c ∧ c < f b) : ∃! x : ℝ, x ∈ Ioo a b ∧ f x = c :=\n  MathFin.existsUnique_root_Ioo_of_strictMonoOn hab hcont hmono hc\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "Intermediate value theorem; bracketing for bisection (Press et al., Numerical Recipes, §9.1)",
+        "reference": "Intermediate value theorem; bracketing for bisection (Press et al., Numerical Recipes, 3rd ed. (Cambridge University Press, 2007), section 9.1)",
         "citations": [
           {
             "key": "PressEtAlNumericalRecipes",
@@ -1745,6 +1826,31 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-safeguarded-newton",
+      "name": "Bracketed Iteration with a Newton Proposal: Enclosure and Bisection Rate",
+      "description": "For K, S, T > 0 and a volatility bracket 0 < sigma_lo < sigma_hi with bsV(sigma_lo) < C <= bsV(sigma_hi), an iteration that splits the bracket at a proposed point, replaces a proposal outside the open bracket by the midpoint, and then takes one bisection step keeps every bracket inside [sigma_lo, sigma_hi] and around the unique positive volatility pricing to C, at least halves the bracket at every step (so the width after n steps is at most (sigma_hi - sigma_lo)/2^n), keeps every iterate in its bracket, and has iterates converging to that volatility, within (sigma_hi - sigma_lo)/2^n after n steps, with the midpoint estimate within half the current width. This holds for an arbitrary proposal (bsV_safeguarded_tendsto_root). With the Newton step of bsV - C from the bracket midpoint as proposal, the derivative being the Black-Scholes vega (hasDerivAt_bsV_sub_bsVega; the vega lemma justifies that the proposal is the Newton step with the actual vega, and the convergence guarantee does not use it), the limit is impliedVol, and no hypothesis on C beyond the bracket is needed. On the call price of the Black-Scholes market under the Girsanov pricing measure, the iteration's points converge to the model's own volatility (the snippet pins this through impliedVol_eq_model_vol, which needs no range hypothesis on C). The guarantee is that of bisection. The local quadratic convergence of Newton's method is not derived for the iteration, and the iteration is a definition over the reals: floating-point rounding and stopping rules are not modelled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolNewton\n\nopen MeasureTheory ProbabilityTheory Filter Set Topology\nopen scoped NNReal\nopen MathFin\n\ntheorem bsV_safeguarded_tendsto_root_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K) (hT : 0 < T)\n    (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) (g : ℝ × ℝ → ℝ) :\n    ∃ σ ∈ Icc σ_lo σ_hi, bsV K r σ S T = C ∧ (∀ σ' > 0, bsV K r σ' S T = C → σ' = σ) ∧\n      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ∈ Icc σ_lo σ_hi ∧\n        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∈ Icc σ_lo σ_hi ∧\n        (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤ σ ∧\n        σ ≤ (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 ∧\n        safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n ∈\n          Icc (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1\n            (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2) ∧\n      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).2 -\n          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi (n + 1)).1 ≤\n        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -\n          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧\n      (∀ n, (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -\n          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1 ≤\n        (σ_hi - σ_lo) / 2 ^ n) ∧\n      (∀ n, |safeguardedMid (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤\n        ((safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).2 -\n          (safeguardedBracket (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n).1) / 2) ∧\n      Tendsto (safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi) atTop (𝓝 σ) ∧\n      ∀ n, |safeguardedPoint (fun v ↦ bsV K r v S T) C g σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ n :=\n  bsV_safeguarded_tendsto_root hK hT hS h_lo h_lo_hi h_brkt g\n\ntheorem impliedVol_safeguardedNewton_thm {K r T S σ_lo σ_hi C : ℝ} (hK : 0 < K)\n    (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C ∧ C ≤ bsV K r σ_hi S T) :\n    (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).1 ≤ impliedVol K r S T C ∧\n        impliedVol K r S T C ≤ (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2) ∧\n      (∀ n, (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).2 -\n          (impliedVolNewtonBracket K r S T C σ_lo σ_hi n).1 ≤ (σ_hi - σ_lo) / 2 ^ n) ∧\n      Tendsto (impliedVolNewtonPoint K r S T C σ_lo σ_hi) atTop (𝓝 (impliedVol K r S T C)) ∧\n      ∀ n, |impliedVolNewtonPoint K r S T C σ_lo σ_hi n - impliedVol K r S T C| ≤\n        (σ_hi - σ_lo) / 2 ^ n :=\n  impliedVol_safeguardedNewton_converges hK hT hS h_lo h_lo_hi h_brkt\n\ntheorem hasDerivAt_bsV_sub_bsVega_thm {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)\n    (hσ : 0 < σ) (C : ℝ) :\n    HasDerivAt (fun v ↦ bsV K r v S T - C) (bsVega K r S T σ) σ :=\n  hasDerivAt_bsV_sub_bsVega hK hT hS hσ C\n\n/-- **The Newton-proposal iteration on the market's call price**: when the Girsanov measure of\nthe Black-Scholes market prices the call at `C`, the iteration's points converge to the model's\nown `σ`, within `(σ_hi - σ_lo) / 2 ^ n` after `n` steps. -/\ntheorem impliedVol_safeguardedNewton_market_thm {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (S₀ m r σ K : ℝ) {T H : ℝ≥0} (hTH : T ≤ H)\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {C σ_lo σ_hi : ℝ}\n    (hCprice : (MathFin.Contracts.BlackScholes.market μ hWmeas S₀ m r σ).price\n        (MathFin.Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (MathFin.Contracts.europeanCall K T) = C)\n    (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S₀ (T : ℝ) < C ∧ C ≤ bsV K r σ_hi S₀ (T : ℝ)) :\n    Tendsto (impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi) atTop (𝓝 σ) ∧\n      ∀ n, |impliedVolNewtonPoint K r S₀ (T : ℝ) C σ_lo σ_hi n - σ| ≤ (σ_hi - σ_lo) / 2 ^ n :=\n  MathFin.impliedVol_safeguardedNewton_market hW hWmeas S₀ m r σ K hTH hS₀ hK hσ hT hCprice\n    h_lo h_lo_hi h_brkt\n"
+      },
+      "metadata": {
+        "reference": "Bracketed root finding with a safeguarded proposal; the safeguard idea follows Press et al., Numerical Recipes, 3rd ed. (Cambridge University Press, 2007), section 9.4 (rtsafe); Hull, Options, Futures, and Other Derivatives, 11th ed. (Pearson, 2021), section 15.11",
+        "citations": [
+          {
+            "key": "PressEtAlNumericalRecipes",
+            "locator": "9.4"
+          },
+          {
+            "key": "Hull",
+            "locator": "15.11"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Enclosure, per-step halving and convergence to the unique positive implied volatility for the bracketed iteration on the Black-Scholes call price, proved for an arbitrary proposal (bsV_safeguarded_tendsto_root, in MathFin/Models/BlackScholes/ImpliedVolNewton.lean, on the generic safeguarded bisection of MathFin/Probability/Analysis/SafeguardedBisection.lean), with the Newton proposal (the vega as derivative, hasDerivAt_bsV_sub_bsVega, which justifies that the proposal is the Newton step with the actual vega; the convergence guarantee does not use it) and the limit identified as impliedVol on the bracket alone (impliedVol_safeguardedNewton_converges). The guaranteed rate is one halving per step; a step uses up to three evaluations of f (midpoint for the Newton step, the proposal, the new midpoint), so per evaluation the guarantee is weaker than bisection's. The speed of Newton's method itself, its local quadratic rate (newtonStep_quadratic_error), is not derived for the iteration, so the textbook claim that the safeguarded method is fast is not formalized. The bracket must straddle C, bsV(sigma_lo) < C <= bsV(sigma_hi), and sigma_lo > 0."
       }
     },
     {
@@ -1760,7 +1866,7 @@
         "reference": "Bisection method: Burden & Faires, Numerical Analysis, §2.1; Press et al., Numerical Recipes, §9.1. Implied volatility by iterative search: Hull, Options, Futures, and Other Derivatives (implied volatilities)",
         "citations": [
           {
-            "key": "BurdenFaires",
+            "key": "BurdenFaires2011",
             "locator": "§2.1"
           },
           {
@@ -1773,7 +1879,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsV_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; bsV_strictMonoOn_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is not formalized here."
+        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsV_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; bsV_strictMonoOn_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
       }
     },
     {
@@ -2198,6 +2304,36 @@
       }
     },
     {
+      "id": "mf-mc-greeks-euler-step",
+      "name": "Monte Carlo Greeks for the European Call and the Euler Step for GBM",
+      "domain": "mathematical_finance",
+      "description": "Under the Black–Scholes terminal lognormal law, the pathwise delta payoff and the likelihood-ratio delta payoff each have expectation Φ(d₁). Almost surely the pathwise payoff is the spot derivative of the realized discounted call. Its expectation is the spot derivative of the expected discounted call. The call price in the Black–Scholes market has this same derivative under its Girsanov pricing measure. For nonnegative step duration and initial spot, the one-step Euler mean is at most the exact GBM mean. Its variance is at most the exact variance when the rate times the duration is nonnegative.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.MonteCarloGreeks\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin MathFin.Contracts.BlackScholes\n\n/-- **Monte Carlo Greeks and the Euler step.** Both delta estimators' means are the\nBlack-Scholes delta, the spot-derivative of the discounted expected payoff is the pathwise\nestimator's mean, and the one-step Euler-Maruyama terminal underestimates the exact GBM\nstep's mean, and (for `0 ≤ r Δ`) the Euler step's variance `𝔼[X²] − 𝔼[X]²` is at most the exact\nstep's. -/\ntheorem mc_greeks_euler_step {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {S K r σ T Δ : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z)\n    (hΔ : 0 ≤ Δ) (hrΔ : 0 ≤ r * Δ) :\n    (∫ ω, pathwiseDeltaPayoff S K r σ T (Z ω) ∂Q = Phi (bsd1 S K r σ T)) ∧\n      (∫ ω, likelihoodRatioDeltaPayoff S K r σ T (Z ω) ∂Q = Phi (bsd1 S K r σ T)) ∧\n      (HasDerivAt (fun S' : ℝ ↦ ∫ ω, Real.exp (-r * T) *\n          max (bsTerminal S' r σ T (Z ω) - K) 0 ∂Q)\n        (∫ ω, pathwiseDeltaPayoff S K r σ T (Z ω) ∂Q) S) ∧\n      (∫ ω, eulerGbmStep S r σ Δ (Z ω) ∂Q ≤ ∫ ω, bsTerminal S r σ Δ (Z ω) ∂Q) ∧\n      (∫ ω, eulerGbmStep S r σ Δ (Z ω) ^ 2 ∂Q - (∫ ω, eulerGbmStep S r σ Δ (Z ω) ∂Q) ^ 2\n        ≤ ∫ ω, bsTerminal S r σ Δ (Z ω) ^ 2 ∂Q - (∫ ω, bsTerminal S r σ Δ (Z ω) ∂Q) ^ 2) :=\n  ⟨pathwiseDeltaPayoff_mean h, likelihoodRatioDeltaPayoff_mean h, pathwiseDelta_deriv h,\n    eulerGbmStep_mean_le_exact h.Z_law h.S_0_pos.le hΔ,\n    eulerGbmStep_variance_le_exact h.Z_law hrΔ hΔ⟩\n\n/-- **The delta of the Black-Scholes market price**, the derivative the estimators\nestimate: re-export of `hasDerivAt_marketPrice_S`. -/\ntheorem mc_greeks_market_delta {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {m r : ℝ} {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    {S : ℝ} (hS : 0 < S) (hK : 0 < K) {σ : ℝ} (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :\n    HasDerivAt (fun S' : ℝ ↦ (market μ hWmeas S' m r σ).price\n        (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (MathFin.Contracts.europeanCall K T))\n      (Phi (bsd1 S K r σ T)) S :=\n  hasDerivAt_marketPrice_S hW hWmeas hTH hS hK hσ hT\n\n/-- Almost-sure spot derivative of the discounted realized call payoff. -/\ntheorem mc_greeks_realized_delta {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) :\n    ∀ᵐ ω ∂Q, HasDerivAt (fun s ↦ Real.exp (-r * T) * max (bsTerminal s r σ T (Z ω) - K) 0)\n      (pathwiseDeltaPayoff S K r σ T (Z ω)) S :=\n  MathFin.ae_hasDerivAt_discountedCall_spot h\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed. (2021), ch. 21 (Basic Numerical Procedures), section 21.6 (Monte Carlo Simulation); S. Burgos and M. B. Giles, The computation of Greeks with multilevel Monte Carlo, technical report, December 2010; arXiv:1102.1348, 2011, sections 1.2 and 2.1 (pathwise and likelihood-ratio delta only; their section 2.1 discretizes with the Milstein scheme); P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), section 6.1.1 (the Euler scheme)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "21.6"
+          },
+          {
+            "key": "BurgosGiles2010",
+            "locator": "sections 1.2 and 2.1"
+          },
+          {
+            "key": "Glasserman2003",
+            "locator": "section 6.1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The lognormal law assigns zero mass to the strike. Away from it, differentiating the realized call gives the pathwise estimator. An integrable discounted unit-stock payoff bounds the spot Lipschitz constant, justifying differentiation under the expectation. The asset-or-nothing price evaluates the pathwise mean. Truncated Gaussian first moments and the Black–Scholes density identity evaluate the likelihood-ratio mean. The market derivative uses the Girsanov call-pricing theorem. The Euler comparisons concern one step with nonnegative duration and initial spot, with nonnegative rate times duration for the variance comparison."
+      }
+    },
+    {
       "id": "mf-dupire-tilted-smile-local-skew",
       "name": "First-Order Local-Volatility Skew of a Tilted Smile and the Rule of Two",
       "domain": "mathematical_finance",
@@ -2453,7 +2589,7 @@
     {
       "id": "mf-heston-affine-pde",
       "name": "Heston Affine-Transform Pricing PDE",
-      "description": "The 2D exponential-affine ansatz for the Heston model satisfies the pricing PDE: with Bx constant and Bv, A the explicit rho-shifted Riccati closed forms, d/ds Phi(s,x,v) + L Phi(s,x,v) = 0 at every (s,x,v), where L is the Heston generator (r - v/2) d_x + kappa(theta - v) d_v + (v/2) d_xx + rho xi v d_xv + (xi^2 v/2) d_vv. Strip: 0 < u < 1, xi != 0. That this profile equals E[e^{u log S_T}] is not proved; the Heston process is not constructed.",
+      "description": "The 2D exponential-affine ansatz for the Heston model satisfies the pricing PDE: with Bx constant and Bv, A the explicit rho-shifted Riccati closed forms, d/ds Phi(s,x,v) + L Phi(s,x,v) = 0 at every (s,x,v), where L is the Heston generator (r - v/2) d_x + kappa(theta - v) d_v + (v/2) d_xx + rho xi v d_xv + (xi^2 v/2) d_vv. Strip: 0 < u < 1, xi != 0. This entry proves a PDE for a deterministic real-strip profile. The separate stochastic characteristic-function theorem identifies the terminal law at imaginary exponents.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.StochVol.Heston\n\nopen scoped NNReal\n\nnamespace MathFin\nopen Heston\n\n/-- The Heston pricing PDE at the explicit affine transform: the calendar-time\nprofile built from the rho-shifted Riccati closed forms solves\n`d/ds Phi + L Phi = 0` against the Heston generator. -/\ntheorem heston_affine_pde (r κ θ ξ ρ u T : ℝ) (hξ : ξ ≠ 0) (hu1 : 0 < u)\n    (hu2 : u < 1) (t x v : ℝ) :\n    deriv (fun s => hestonProfile u (fun w => hestonA r κ θ ξ ρ u (T - w))\n        (fun w => hestonBv κ ξ ρ u (T - w)) s x v) t\n      + hestonGenerator r κ θ ξ ρ (hestonProfile u (fun w => hestonA r κ θ ξ ρ u (T - w))\n          (fun w => hestonBv κ ξ ρ u (T - w)) t) x v = 0 :=\n  MathFin.Heston.hestonTransform_pde r κ θ ξ ρ u T hξ hu1 hu2 t x v\n\nend MathFin\n"
@@ -2472,7 +2608,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, MathFin/Models/StochVol/Heston.lean. The 2D exponential-affine family, the Heston generator with the correlated cross term, the rho-shifted Riccati closed forms (Moebius denominator, admissible strip 0 < u < 1 forcing gamma > |k - rho xi u|), and the calendar-time PDE verification. The expectation form of the transform (that the profile is E[e^{u log S_T}]) is not proved: it needs the Heston process and a 2D correlated Ito formula, which the library does not have. Axioms-clean."
+        "formalization_scope": "Full formal proof, MathFin/Models/StochVol/Heston.lean. The 2D exponential-affine family, the Heston generator with the correlated cross term, the rho-shifted Riccati closed forms (Moebius denominator, admissible strip 0 < u < 1 forcing gamma > |k - rho xi u|), and the calendar-time PDE verification. This entry identifies a deterministic PDE solution on the real strip. The companion characteristic-function theorem identifies the terminal law on the imaginary axis. An expectation identity for arbitrary positive real exponents is outside both statements. Axioms-clean."
       }
     },
     {
@@ -2983,6 +3119,48 @@
         ],
         "formalization_status": "full",
         "formalization_scope": "Algebraic agreement of the two coefficient formulas on the real strip. The identification with a stochastic expectation would require a separate argument."
+      }
+    },
+    {
+      "id": "mf-heston-characteristic-function",
+      "name": "Heston terminal log-spot characteristic function",
+      "domain": "mathematical_finance",
+      "description": "On a supplied common Brownian basis, construct a Heston state with almost surely nonnegative variance and identify its terminal log-spot characteristic function with the little-Heston-trap formula at every real frequency.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Heston.LogSpotCharacteristic\n\nnamespace MathFin.Heston.CommonAffineTransform\nopen MathFin.FilteredIto\nopen MeasureTheory ProbabilityTheory Filter Topology\nopen MathFin.Heston.CommonAffineStopped\nopen MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonStopping MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine\nopen scoped NNReal\n\n\ntheorem benchmark_exists_hestonState_charFun_trap\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)\n    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))\n    (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)\n    (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :\n    ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V ∧\n      ∀ k : ℝ, let u := Complex.I * (k : ℂ)\n        charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u\n          (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ :=\n  MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap hP hBc hZc T p hκ hθ hξ hρ x₀ v₀ hv\n\nend MathFin.Heston.CommonAffineTransform\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Heston1993",
+        "citations": [
+          {
+            "key": "Heston1993"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite deterministic horizon and deterministic initial state, nonnegative initial variance, nonnegative mean reversion and long-run variance, positive volatility of volatility and absolute correlation at most one. The supplied independent Brownian pair has continuous paths and joint future increments independent of the common past. The principal square root and the difference of principal logarithms give the explicit transform. The proof establishes the logarithm branch along the characteristic axis and treats zero frequency by normalization. Fourier inversion and option prices are outside this entry."
+      }
+    },
+    {
+      "id": "mf-heston-linear-flow-real-moment",
+      "name": "Identification of real-strip Heston coefficients",
+      "domain": "mathematical_finance",
+      "description": "For a real exponent strictly between zero and one and zero terminal variance weight, identify the deterministic complex linear-flow transform with the existing Heston real Möbius and logarithmic profile.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Heston.RiccatiIdentification\n\nnamespace MathFin.Heston\n\ntheorem benchmark_heston_real_moment_bridge (p : Parameters) {u t : ℝ} (ht : 0 ≤ t)\n    (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hu : 0 < u) (hu' : u < 1) (x v : ℝ) :\n    globalAffineTransform p u 0 x v t =\n      (MathFin.Heston.hestonTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u t 0 x v : ℂ) :=\n  MathFin.Heston.globalAffineTransform_eq_hestonTransform p ht hξ hρ hu hu' x v\n\nend MathFin.Heston\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Heston1993",
+        "citations": [
+          {
+            "key": "Heston1993"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Real exponent strictly between zero and one, zero terminal variance weight, nonnegative maturity, positive volatility of volatility and absolute correlation at most one. The rate argument of the existing profile is the carry r minus q."
       }
     }
   ]

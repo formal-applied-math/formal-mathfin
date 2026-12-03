@@ -302,7 +302,7 @@ theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   refine hCS.trans (mul_le_mul (by exact_mod_cast htT) ?_ (integral_nonneg fun s ↦ sq_nonneg _)
     T.coe_nonneg)
   exact setIntegral_mono_set ((memLp_slice T hBmeas V ω).integrable_sq)
-    (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallyLE
+    (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallySubset
 
 /-- **Additivity** of the elementary drift in the simple process (`Finsupp.sum_add_index'`,
 the summand being linear in the coefficient). -/

@@ -148,15 +148,15 @@ asset, and the numéraire after them as the numéraire. It is the one constructi
 a discrete one: `toMarket` is the step count `⌊t⌋₊` with the price frozen at the horizon and the
 unit numéraire, and the binomial market (`Binomial.market`) is the step count `⌊t / h⌋₊` with the
 spot and the money market `e^{ρ n}`. -/
-noncomputable def ofTimeChange (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) {φ : ℝ≥0 → ℕ}
-    (hφ : Monotone φ) (S : ℕ → Ω → ℝ) (B : ℕ → ℝ) (hB : ∀ n, 0 < B n)
-    (hS : StronglyAdapted 𝓕 S) : Market Unit Ω where
+noncomputable def ofTimeChange {ι : Type*} (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) {φ : ℝ≥0 → ℕ}
+    (hφ : Monotone φ) (S : ι → ℕ → Ω → ℝ) (B : ℕ → ℝ) (hB : ∀ n, 0 < B n)
+    (hS : ∀ i, StronglyAdapted 𝓕 (S i)) : Market ι Ω where
   P := P
   𝓕 := 𝓕.comp hφ
-  asset _ t := S (φ t)
+  asset i t := S i (φ t)
   numeraire t _ := B (φ t)
   numeraire_pos _ _ := hB _
-  asset_adapted _ t := hS (φ t)
+  asset_adapted i t := hS i (φ t)
   numeraire_adapted _ := stronglyMeasurable_const
 
 /-- **The discrete market as a `Market`**: the price frozen at the horizon (`discreteAssets`), the
@@ -164,8 +164,8 @@ floor filtration, and the unit numéraire, since the price is already quoted in 
 price need only be adapted up to the horizon. It is `ofTimeChange` along the step count `⌊t⌋₊`. -/
 noncomputable def toMarket (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) (S : ℕ → Ω → ℝ) (T : ℕ)
     (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) : Market Unit Ω :=
-  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun n ↦ S (min n T)) (fun _ ↦ 1)
-    (fun _ ↦ one_pos) fun n ↦ (hS (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
+  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun _ n ↦ S (min n T)) (fun _ ↦ 1)
+    (fun _ ↦ one_pos) fun _ n ↦ (hS (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
 
 variable {hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)}
 

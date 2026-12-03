@@ -316,9 +316,9 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
 
 /-- `softplus` is `1`-Lipschitz (its derivative `σ` lies in `(0,1)`). -/
 lemma lipschitzWith_softplus : LipschitzWith 1 softplus := by
-  refine lipschitzWith_of_nnnorm_deriv_le
+  refine lipschitzWith_of_nnNorm_deriv_le
     (fun x ↦ (hasDerivAt_softplus x).differentiableAt) fun x ↦ ?_
-  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one,
+  rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one,
     Real.norm_eq_abs, abs_of_pos (logistic_pos x)]
   exact (logistic_lt_one x).le
 
@@ -354,10 +354,6 @@ lemma continuous_potential (hYint : Integrable Y P) : Continuous (potential P Y)
   (lipschitzWith_integral_inner P Y lipschitzWith_softplus
     (integrable_softplus_inner P Y hYint) hYint).continuous
 
-/-- `s ↦ max s 0` (positive part) is `1`-Lipschitz. -/
-lemma lipschitzWith_posPart : LipschitzWith 1 (fun s : ℝ ↦ max s 0) :=
-  LipschitzWith.id.max_const 0
-
 omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- `max⟪θ,Y⟫ 0` is `P`-integrable (dominated by `‖θ‖‖Y‖`). -/
 lemma integrable_posPart_inner (hYint : Integrable Y P) (θ : F) :
@@ -374,7 +370,7 @@ omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [Bor
 potential (`softplus s ≥ s⁺`) and drives the coercivity argument. -/
 lemma continuous_gainsPos (hYint : Integrable Y P) :
     Continuous (fun θ ↦ ∫ ω, max (inner ℝ θ (Y ω)) 0 ∂P) :=
-  (lipschitzWith_integral_inner P Y lipschitzWith_posPart
+  (lipschitzWith_integral_inner P Y Lp.lipschitzWith_pos_part
     (integrable_posPart_inner P Y hYint) hYint).continuous
 
 /-! ### The gains kernel and coercivity over its complement
