@@ -310,7 +310,8 @@ theorem condBoundCall_eq_forward {m : ℕ} (D : ℝ) (a F c : Fin m → ℝ) (hF
 `z* = s/2 − rτ/s` (`τ = T − t`, `s = σ√τ`), and the conditioning bound with discount `e^{−rT}`
 equals `S · bsV 1 r σ 1 (T − t)`: the forward-start call `(S_T − S_t)⁺`, priced by the
 Black–Scholes formula at unit spot and strike. The identity itself uses only `τ = T − t > 0`;
-it is the forward-start price when also `0 ≤ t`, and no past fixings enter. -/
+it is the forward-start price when also `0 < t` (`condBoundCall_one_fixing_eq_marketPrice`),
+and no past fixings enter. -/
 theorem condBoundCall_one_fixing (S r σ t T : ℝ) (hS : 0 < S) (hσ : 0 < σ)
     (htT : t < T) :
     let ts : Fin 2 → ℝ := ![t, T]

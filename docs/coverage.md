@@ -1185,12 +1185,13 @@ split by area. What each bridge proves, by area:
   (`mf-continuous-lookback-floating-strike`, `reduced_core`). For the discrete arithmetic
   average-strike Asian call, the Gaussian positive part of a single-crossing exponential sum,
   the Jensen conditioning lower bound for an integrable payoff given the conditional-mean
-  property, and the one-fixing case as the forward-start call at the Black–Scholes price
+  property, the one-fixing case as the forward-start call at the Black–Scholes price, and the
+  same bound under Black–Scholes with `N` fixings, the conditional mean, crossing and root derived
   (`mf-asian-avgstrike-expsum-gaussian-positive-part`,
   `mf-asian-avgstrike-conditioning-lower-bound`, `mf-asian-avgstrike-one-fixing-market-price`,
   `mf-asian-avgstrike-bs-conditioning-bound`, all `reduced_core`: the last derives the
   conditional mean, the single crossing and the root for `N` fixings under Brownian motion, so
-  the bound is unconditional there; the closeness of the bound to the price is not proved).
+  the bound needs no conditional-mean hypothesis there; the closeness of the bound to the price is not proved).
 - **Structural** (`black_scholes.json`, `binomial.json`). The American put is at least the
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; the early-exercise premium's
   positivity is not proved); its value is unchanged by null-set horizon changes
