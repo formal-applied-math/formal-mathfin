@@ -131,6 +131,34 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-04 — corpus 936, modules 840 — the CDS grid accrual and CS01 module
+
+Eight read-only reviewer rounds examined `Models/Credit/DefaultTimeAccrual.lean`, the five promoted
+integrability lemmas of `Models/Credit/DefaultTime.lean`, the `mf-cds-grid-accrual-cs01` corpus
+entry, and the coverage prose, under the stable Lean and Mathlib 4.36.0 pin. An independent
+derivation pass recomputed the grid risky annuity against Calculation 16.3's RiskyAnn (premium sum
+with the half-period correction, index-shifted; identical to ten decimals at r = 3%, λ = 2.5%,
+T = 5 quarterly) and reproduced eq. (16.5)'s printed numbers (0.376% quarterly, 1.516% annual,
+zero-rate error ≈ 0, spread-independence confirmed). The three leg bounds hold on 2,000 valid
+random meshes at the docstrings' instantiated K constants, the worst case exactly tight. The
+hypotheses are load-bearing where stated: hA is consumed by `value_cdsBuyerAccrual_eq_zero_iff`
+and `_mark` (A = 0 with L ≠ 0 is a counterexample without it), hb falsifies at K = 0 in both RS
+bounds, and hnn is needed by `abs_cdsAccrualGrid_le` (negative hazard gives losses −0.2508 against
+a bound of −0.0376). The prose-vs-statement check found one gap: the `pathPV_cdsAccrualLeg`
+docstring's Main results list is missing one bullet — no Lean statement, proof or corpus claim is
+affected. Eq. (16.5)'s rδ/2 correction is disclosed as not derived in all three places it appears
+(docstring, corpus, coverage). The Cox instantiation discharges hτ/hS in-module, and the module
+consumes the promoted `DefaultTime` lemmas rather than restating them — no duplicate declarations
+in `MathFin/`. `formalization_yaml --check`, `axiom_audit_gen --check` and `pytest tests/ -q`
+(158 passed) are green; `ledger status` is fresh at 936/0/0.
+
+### Ranked backlog
+
+1. Complete the `pathPV_cdsAccrualLeg` docstring's Main results list. [disclosed: the PR's Known
+   gap section; the fix lands with the merge commit, since the branch is sweep-capped]
+2. Derive the rδ/2 accrual-correction term of eq. (16.5) rather than disclosing it as assumed.
+   [disclosed in docstring, corpus and coverage]
+
 ## 2026-12-01 — corpus 935, modules 839 — stable Lean and Mathlib 4.36.0
 
 Three reviewers examined the martingale bounds and event proofs, their use of the stable Mathlib
