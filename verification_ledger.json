@@ -713,30 +713,30 @@
     "mf-asian-avgstrike-bs-conditioning-bound": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-03",
-      "elapsed_s": 3.3,
-      "input_hash": "000be7c49c79165fda90f1c134b383a8577461ad4fd7e48d85a9fbc38ab2432a",
-      "verified_at_commit": "d3febd5"
+      "elapsed_s": 3.7,
+      "input_hash": "13fe087e8a5ecb72471d56c29a5f0517b05c906745ebefb332ab0006806d95e1",
+      "verified_at_commit": "ec33430"
     },
     "mf-asian-avgstrike-conditioning-lower-bound": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-03",
-      "elapsed_s": 2.4,
-      "input_hash": "a18e62690b973701ff1fa455be58a6e77264e4960c30ab0e071a7702c34dd10f",
-      "verified_at_commit": "d3febd5"
+      "elapsed_s": 2.3,
+      "input_hash": "69a7eb2b2bffcbf9429f43b638d0c4488ffab4e8dcace2b06ad05949a9010daa",
+      "verified_at_commit": "ec33430"
     },
     "mf-asian-avgstrike-expsum-gaussian-positive-part": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-03",
-      "elapsed_s": 2.4,
-      "input_hash": "c8159f65c5986a3a8efb03a40118f3124264099730a37491b844800ded63bec2",
-      "verified_at_commit": "d3febd5"
+      "elapsed_s": 2.3,
+      "input_hash": "a65b2aab85b3739f796aad3cc21e364aec6dccfec2aa6be99c153947a601664b",
+      "verified_at_commit": "ec33430"
     },
     "mf-asian-avgstrike-one-fixing-market-price": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-03",
-      "elapsed_s": 2.5,
-      "input_hash": "4b24c6dbecb882359afc9e790e2ce2c0d468ee9bdc5d4f50aaa2e172fd033ba4",
-      "verified_at_commit": "d3febd5"
+      "elapsed_s": 2.3,
+      "input_hash": "4ca2624d217bc048635c73e2e19f6b8860f3bf597d4a4d2124aa616a4804dfac",
+      "verified_at_commit": "ec33430"
     },
     "mf-asian-geom-driver-gaussian": {
       "benchmark_file": "exotic_options.json",
