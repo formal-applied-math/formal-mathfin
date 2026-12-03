@@ -67,7 +67,7 @@ described exactly by the zeros of the residual.
 ## Tags
 
 Merton model, structural credit model, calibration, equity volatility, implied asset value,
-Black-Scholes inversion, MSC 91G40, MSC 91G20, JEL G12, JEL G33
+Black–Scholes inversion, MSC 91G40, MSC 91G20, JEL G12, JEL G33
 -/
 
 @[expose] public section
@@ -78,9 +78,10 @@ open MathFin MathFin.Contracts MathFin.Contracts.BlackScholes
 
 namespace MathFin.Contracts.Merton
 
-/-- The **firm volatility implied by the equity volatility** in Merton's two-equation calibration,
-at the firm's `d₂ = z`: every calibrated pair has `σ_V √T` equal to this value at its own `z`
-(`calibration_curve`). Total function; it is positive, and is the implied volatility in the
+/-- The **total firm volatility `σ_V √T` implied by the equity volatility** in Merton's
+two-equation calibration, at the firm's `d₂ = z`: every calibrated pair has `σ_V √T` equal to
+this value at its own `z` (`calibration_curve`). The value is the maturity-scaled total
+volatility `σ_V √T`, not `σ_V` itself. Total function; it is positive, and is the implied volatility in the
 financial sense, only for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
 noncomputable def impliedFirmVol (σ_E E₀ F r T z : ℝ) : ℝ :=
   σ_E * Real.sqrt T / (1 + F * Real.exp (-r * T) / E₀ * Phi z)
@@ -434,7 +435,7 @@ theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 
   exact ⟨V₀, σ_V, hV₀, hσV, h1, h2⟩
 
 /-- **The market-level calibration**: the firm pair of `calibration_exists` prices the equity at
-`E₀` in the Merton market itself — `merton_market` prices the equity at the Black-Scholes call
+`E₀` in the Merton market itself — `merton_market` prices the equity at the Black–Scholes call
 price (`price_europeanCall_constGirsanovMeasure`), so the constructed firm value and volatility
 are the ones the market's pricing measure reads the given equity value off, with the volatility
 relation holding. -/
