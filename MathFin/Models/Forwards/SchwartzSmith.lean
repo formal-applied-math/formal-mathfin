@@ -41,9 +41,11 @@ The module derives, from that Wiener representation and for $\kappa > 0$, $\rho^
   ($\xi_t = \ln S_t - \chi_t$; the convenience-yield reading $\delta_t = \kappa\chi_t$
   turns the expected log-spot drift into $\nu - \delta_t$).
 
-The two Gaussian tools the derivation needs are proved here as private helpers: two Wiener
-integrals against one motion are jointly Gaussian with covariance the $L^2$ inner product, and
-Wiener integrals against independent motions are independent.
+The two Gaussian tools the derivation needs are proved here as private helpers: linear
+combinations of the two factors are Gaussian, by merging the drift-adjusted kernels into one
+integral per motion (the covariance entering through the $L^2$ inner products of the Vasicek
+kernel and the window indicator), and Wiener integrals against independent motions are
+independent, factored through the path $\sigma$-algebra and the Doob–Dynkin lemma.
 
 ## Main definitions
 
@@ -62,10 +64,9 @@ Wiener integrals against independent motions are independent.
 * `schwartzSmithChiXi_hasGaussianLaw` — the two factors are jointly Gaussian.
 * `schwartzSmithLogSpot_hasLaw` — the Gaussian law of the log spot.
 * `schwartzSmithExpectedSpot` — $\mathbb{E}[S_t]$, the lognormal mean.
-* `schwartzSmithLnExpectedSpot_tendsto` — the long-run intercept of $\ln\mathbb{E}[S_t]$.
 * `schwartzSmithFuturesPrice_eq_expectedSpot` — the futures price is the expected terminal spot.
-* `schwartzSmithLnFuturesPrice_eq`, `schwartzSmithLnFuturesPrice_tendsto` — the log
-  futures closed form and the long-run intercept limit.
+* `schwartzSmithLnFuturesPrice_eq`, `schwartzSmithLnFuturesPrice_detrended_tendsto` — the log
+  futures closed form and the long-run intercept limit of the detrended log price.
 * `schwartzSmithGsDrift` — the convenience-yield drift reading of the expected log spot.
 
 ## References
@@ -109,7 +110,7 @@ step increments are, and `mem_lpMeas_of_stepIndicator` closes), so the Doob–Dy
 
 /-- The σ-algebra a process `B` generates, as the pullback of the product σ-algebra on the
 path space. -/
-abbrev processSigma (B : ℝ≥0 → Ω → ℝ) : MeasurableSpace Ω :=
+private abbrev processSigma (B : ℝ≥0 → Ω → ℝ) : MeasurableSpace Ω :=
   MeasurableSpace.comap (fun ω s' ↦ B s' ω) (inferInstanceAs (MeasurableSpace (ℝ≥0 → ℝ)))
 
 private lemma processSigma_eq (B : ℝ≥0 → Ω → ℝ) :
@@ -687,7 +688,7 @@ theorem schwartzSmithLnFuturesPrice_eq {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (
 converges to `ξ₀ + σ_χ²/(4κ) + ρσ_χσ_ξ/κ`: the short-term deviation's contributions
 (the `e^{−κT}`-terms) vanish, leaving the long-run level inflated by half the saturated
 OU variance and the covariance term. -/
-theorem schwartzSmithLnFuturesPrice_tendsto {κ σ₁ σ₂ x₀ ξ₀ _ν ρ : ℝ} (hκ : 0 < κ) :
+theorem schwartzSmithLnFuturesPrice_detrended_tendsto {κ σ₁ σ₂ x₀ ξ₀ ρ : ℝ} (hκ : 0 < κ) :
     Tendsto (fun T : ℝ ↦ x₀ * Real.exp (-(κ * T)) + ξ₀
         + σ₁ ^ 2 / (4 * κ) * (1 - Real.exp (-(2 * κ * T)))
         + ρ * σ₁ * σ₂ / κ * (1 - Real.exp (-(κ * T))))

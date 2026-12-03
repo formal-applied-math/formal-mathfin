@@ -63,7 +63,8 @@ covariance `schwartzSmithChiXi_covariance`; joint Gaussianity
 futures-price closed form and its law-shape identity
 `schwartzSmithFuturesPrice_eq_expectedSpot` (zero interest rate); the log-futures identity
 `schwartzSmithLnFuturesPrice_eq` and the long-run intercept
-`schwartzSmithLnFuturesPrice_tendsto` (the detrended closed form is proved in the module);
+`schwartzSmithLnFuturesPrice_detrended_tendsto` (the detrended closed form is proved in the
+module);
 the independent-Gaussian sum law `hasLaw_add_of_indepFun`
 (`Probability/Gaussian/HasLawSum.lean`); the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift`. Not proved: the option on the futures and the
