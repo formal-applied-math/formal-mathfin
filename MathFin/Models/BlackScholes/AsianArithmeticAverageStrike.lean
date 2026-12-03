@@ -80,7 +80,8 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 
 The closeness of the bound to the price is *not* a theorem here for `N > 1`; the bound is below
 the price by Jensen, and how far below is a numerical question this file does not address. For
-`N = 1` the price is the forward-start call's (`value_forwardStartCall`), which the bound attains.
+`N = 1` and `0 < t₁` the bound equals the market price of the forward-start call
+(`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`).
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
 The closed form is identified with the market price of the forward-start call only for `N = 1`
@@ -91,7 +92,8 @@ constant.
 ## References
 
 * [G. W. P. Thompson, *Fast narrow bounds on the value of Asian options*][ThompsonAsianBounds], §3
-* [L. C. G. Rogers and Z. Shi, *The value of an Asian option*][RogersShi1995]
+* [L. C. G. Rogers and Z. Shi, *The value of an Asian option*, Journal of Applied Probability
+  32 (1995)][RogersShi1995]
 
 ## Tags
 
