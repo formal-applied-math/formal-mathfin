@@ -303,7 +303,9 @@ One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry 
   proposition 3.6). For `f ∈ C²_b` (`f`, `f'` and `f''` bounded, and `f''` continuous),
   `∂_t P_t f = P_t (Lf)` and `L P_t f = P_t (Lf)` (`ouSemigroup_deriv_eq_generator`,
   `ouSemigroup_commute`). Also in the module: the identity at `t = 0`, the contraction for
-  bounded continuous `f`, `P_t f(x) → f(x)` as `t → 0⁺` for `f` bounded with a bounded
+  bounded continuous `f`, the first two moment rungs and their differential equations
+  (`ouSemigroup_id_eq`, `ouSemigroup_sq_eq`, `hasDerivAt_ouSemigroup_id`,
+  `hasDerivAt_ouSemigroup_sq`), `P_t f(x) → f(x)` as `t → 0⁺` for `f` bounded with a bounded
   derivative, and the
   generator on monomials, `L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻²` for every `n`
   (`eval_ouGen_X_pow`, calculation 14.4). Cited: Bagaria, Notes on Fixed Income Derivative

@@ -48,6 +48,7 @@ it, and the equality of the two is not proved here.
   `integral_gaussianReal_shift_eq_ouSemigroup`: the identity at time zero, the kernel form, and
   the expectation form `P_t f(x) = 𝔼[f(X)]` for any `X` with the OU terminal law. The mass of
   the shifted kernel is `FeynmanKacHeatEquation.integral_heatKernel_shift_eq_one`.
+* `ouVar_pos`: the terminal variance is positive for `σ ≠ 0`, `0 < κ`, `0 < t`.
 * `abs_ouSemigroup_le`: `|P_t f| ≤ C` when `f` is continuous with `|f| ≤ C`, at `t > 0`;
   `integrable_bdd_mul_shift`: a continuous bounded payoff times the shifted kernel is
   integrable.
