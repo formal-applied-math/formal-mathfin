@@ -69,9 +69,11 @@ objection that it may not be the theorem of the paper (frame 5). Frame 6 reads o
 way a referee would, and frame 16 shows how the cátedra keeps the statement of an open problem
 faithful before anyone proves it.
 
-Frame 15 is three steps on one frame number: the proved tree with the results stated next, then
-the open problems, then the literature behind them. Frame 16 uses the same four marks for the
-states a result passes through.
+Frame 15 is three steps on one frame number: the nodes in Lean with the nodes planned next, then
+the open problems, then the literature behind them. The counts are not disjoint: each open
+problem still open is one of the planned nodes, and the two solved ones are among the nodes in
+Lean. A planned node is stated in words, in `docs/blueprint_frontier.toml`; frame 16 shows the
+step that turns such a sentence into a Lean statement, and gives that state its own mark.
 
 The backup frames hold what the longer version showed in full: the theorems checked this way since
 2005, the trust base line by line, the binomial, hedge and American put statements as Lean prints
@@ -105,7 +107,8 @@ table of what the open problems need.
 | the L² isometry was an axiom of LevyStochCalc | the module docstrings of `MathFin/Probability/Jumps/`; that the project now calls the theorem is from the earlier draft of this deck |
 | 9 contributors | `## Contributors` in the repository README |
 | 1,400 downloads last month | the Hugging Face API for `formal-applied-math/formal-mathfin-theorems`: 1,429 on 3 December 2026 |
-| 204 proved, 115 stated next | `docs/blueprint_nodes.json`, `docs/blueprint_frontier.toml` |
+| 204 nodes in Lean: 166 theorems, 38 definitions | `docs/blueprint_nodes.json`: the declarations tagged in `MathFin/Blueprint.lean` (landmarks, joints, shared definitions), by `latexEnv` |
+| 115 nodes planned, stated in words, 3 of them in Lean | `docs/blueprint_frontier.toml`: each node is one sentence of mathematics with what it uses and an open issue; 3 carry a `lean` field naming a statement in `MathFinFrontier/`. 16 of the 115 are the open problems not yet solved |
 | 18 problems: 13 open, 3 resolution reported, 2 solved | `docs/research-problems/problems.json` |
 | 22,059 papers placed, of 24,505; 71% | `docs/atlas.json` (`corpus`, `classifier.heldout.top1`) |
 | anchors, the blind referee, the pin, the comparator (frame 16) | `docs/specs/2026-11-20-catedra-design.md`, the Formalizer and Referee chairs and `lake comparator` |
@@ -118,7 +121,7 @@ table of what the open problems need.
 * `fig/scene-base.jpg`, `fig/scene-future.jpg`, `fig/scene-next.jpg`, `fig/scene-literature.jpg`
   and `fig/tree-trunk.jpg`: the program tree of the docs site (`tree.html`), captured on
   3 December 2026 by `fig/tree_figs.py`. A scene is a whole slide with the tree at the right: the
-  proved tree; the same with the results stated and not yet proved (hollow rings, dashed edges);
+  proved tree; the same with the planned nodes of the frontier (hollow rings, dashed edges);
   the same with the open problems (stars); the same over the literature, where a darker band is a
   larger share of the papers and a dashed outline marks the three cells with the widest gap
   between the field's share and the library's. The trunk figure is a close-up of the proved tree.

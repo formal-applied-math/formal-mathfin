@@ -6,7 +6,7 @@ It downloads tree.html, switches the layers of each view on, screenshots the dra
 headless Chrome and writes
 
     scene-base.jpg         the proved tree
-    scene-future.jpg       the same with the results stated and not yet proved
+    scene-future.jpg       the same with the planned nodes of the frontier
     scene-next.jpg         the same with the open problems as well
     scene-literature.jpg   the same over the literature, cell by cell
     tree-trunk.jpg         the trunk of the proved tree, close up
