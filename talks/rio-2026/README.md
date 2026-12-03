@@ -103,14 +103,14 @@ for finance. What all or most of them reported, and what the deck does about it:
 | "proved with AI assistance" says too little, and nothing cites Martin | frame 1 says who proved and formalized it and on whose account the AI assistance rests; the references cite his manuscript |
 | "0 unfinished proofs" against BrownianMotion's own unfinished proofs | "0 unfinished proofs used"; the backup frame on the trust base has the argument |
 | "a verified compiler", "a referee that cannot be persuaded", "the checker exists" read as overselling | reworded to what is proved |
-| 1,400 downloads is weak evidence | removed |
 | "reported solved", and why the papers matter | "claimed solved"; "dashed: the library lags" |
 | what the project does not do | frame 17: not a pricing engine |
 | why the convexity holds | a backup frame with the idea of the proof |
 
 Left as it is: the title of the talk, which three readers took as a promise of a pricing engine;
-and the absence of any measurement of how well agents do on the library, which the researcher in
-machine learning asked for and the deck cannot give.
+the download count on frame 12, which four readers called weak evidence and which stays; and the
+absence of any measurement of how well agents do on the library, which the researcher in machine
+learning asked for and the deck cannot give.
 
 The backup frames hold what the longer version showed in full: the theorems checked this way since
 2005, the trust base line by line, the trunk of the tree, the binomial, hedge and American put statements as Lean
@@ -147,6 +147,7 @@ table of what the open problems need.
 | MathFin #502, QuantLib #3097 | the two pull requests, merged 19 and 20 November 2026; the Lean theorem is `MathFin.tendsto_nssYield_decay_atTop` |
 | the L² isometry was an axiom of LevyStochCalc | the module docstrings of `MathFin/Probability/Jumps/`; that the project now calls the theorem is from the earlier draft of this deck |
 | 9 contributors | `## Contributors` in the repository README |
+| 1,400 downloads last month | the Hugging Face API for `formal-applied-math/formal-mathfin-theorems`: 1,429 on 3 December 2026 |
 | 955 results, 204 landmarks | the corpus is 955 benchmark entries, each a statement of its own proved by citing the library; the tree draws 204 declarations of the library, tagged in `MathFin/Blueprint.lean` (landmarks, joints, shared definitions: 166 theorems and 38 definitions by `latexEnv` in `docs/blueprint_nodes.json`). The docs site's `tree-numbers.html` gives the relation: the library proves 7,612 public theorems; 647 of the 955 entries rest on a result of the tree or are used by one, 281 cite library results in no relation the tree records, 27 cite Mathlib alone |
 | 115 landmarks planned, stated in words, 3 of them in Lean | `docs/blueprint_frontier.toml`: each node is one sentence of mathematics with what it uses and an open issue; 3 carry a `lean` field naming a statement in `MathFinFrontier/`. 16 of the 115 are the open problems not yet solved |
 | 18 problems: 13 open, 3 claimed solved, 2 solved | `docs/research-problems/problems.json`; "claimed solved" is its `resolution_reported`: a proposed resolution was located and has not been independently checked |
