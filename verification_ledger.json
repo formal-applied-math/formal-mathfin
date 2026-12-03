@@ -4570,9 +4570,9 @@
     "mf-merton-two-equation-calibration": {
       "benchmark_file": "credit.json",
       "date": "2026-12-03",
-      "elapsed_s": 8.1,
-      "input_hash": "2e6348ae9a826a4f6d862bc62160507c9d3493bb6fb30c30dec9ad5542151846",
-      "verified_at_commit": "abdc9ce"
+      "elapsed_s": 2.6,
+      "input_hash": "8eaa00f3ae7232c9e81ee0be7da3fe61acac1511608f8c3abf8682743ed78732",
+      "verified_at_commit": "a2573f5"
     },
     "mf-merton-vega": {
       "benchmark_file": "jumps_and_variance_swaps.json",
