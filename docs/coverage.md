@@ -31,7 +31,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 One `reduced_core` entry in `benchmarks/credit.json` (`mf-merton-two-equation-calibration`),
 module `MathFin/Models/Credit/MertonCalibration.lean`, beside `MertonMarket.lean`. The module
 defines `Merton.impliedFirmVol` (the firm volatility the equity volatility implies at the
-firm's `d₂ = z`) and `Merton.calibrationResidual` (the residual of the two calibration
+firm's `d₂ = z`, as a total volatility `σ_V √T` over `[0, T]`) and `Merton.calibrationResidual` (the residual of the two calibration
 equations at `z = d₂`), and proves
 
 * `Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a calibrated pair
@@ -41,14 +41,13 @@ equations at `z = d₂`), and proves
 * `Merton.calibration_exists`: a zero exists for every `E₀ > 0`, `σ_E > 0`, `F > 0`, `r`,
   `T > 0` (the residual is continuous, tends to `−E₀` at `−∞`, and is eventually positive at
   `+∞` through the implied-volatility floor `σ_E √T/(1 + κ)` with `κ = F e^{−rT}/E₀`; the
-  intermediate value theorem on an explicit bracket);
+  intermediate value theorem);
 * `Merton.calibration_exists_market`: the constructed pair prices the equity at `E₀` under
   `merton_market`'s Girsanov pricing measure (`price_europeanCall_constGirsanovMeasure`),
   with the volatility relation.
 
 What is **not** proved: the uniqueness of the solution. The monotonicity of the reduced
-residual is not established here (in general it is not monotone — the derivative dips negative
-at large equity-volatility regimes), so the standard "the two-equation calibration has exactly
+residual is not established here, so the standard "the two-equation calibration has exactly
 one solution" claim is not established; the solution set is described exactly by the zeros of
 the residual. The entry is `reduced_core`
 and says so. The equity-volatility relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is stated as the

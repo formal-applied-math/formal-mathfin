@@ -25,14 +25,13 @@ module.
 Solving the two equations in the two unknowns `V₀, σ_V` reduces to one equation in the firm's
 `d₂`. Every calibrated pair satisfies `σ_V √T = impliedFirmVol σ_E E₀ F r T z` and
 `V₀ = F e^{−rT} exp(σ_V √T · (z + σ_V √T / 2))` at its own `z = d₂`
-(`calibration_curve`), and a pair satisfies both calibration equations exactly when
-`calibrationResidual σ_E E₀ F r T z = 0` (`calibration_of_residual_eq_zero`). The residual is
-continuous, tends to `−E₀ < 0`
-at `−∞` and to `+∞` at `+∞`, so a zero exists for every admissible parameter set
-(`calibration_exists`, `calibration_exists_market`). The monotonicity of the residual is not
-established here, and with it the uniqueness of its zero — the standard claim that the
-two-equation calibration has one solution; Hull's numerical example (ch. 24) is recovered by
-the reduction, and the solution set is described exactly by the zeros of the residual.
+(`calibration_curve`), and the calibrated pairs are exactly the curve points whose `z = d₂` is
+a zero of the residual (`calibration_of_residual_eq_zero`, `calibration_curve`). The residual is
+continuous, tends to `−E₀ < 0` at `−∞` and is eventually positive at `+∞`, so a zero exists for
+every admissible parameter set (`calibration_exists`, `calibration_exists_market`). The
+monotonicity of the residual is not established here, and with it the uniqueness of its zero —
+the standard claim that the two-equation calibration has one solution; the solution set is
+described exactly by the zeros of the residual.
 
 ## Main definitions
 
@@ -43,6 +42,7 @@ the reduction, and the solution set is described exactly by the zeros of the res
 
 ## Main results
 
+* `MathFin.Contracts.Merton.impliedFirmVol_pos`: the implied firm volatility is positive.
 * `MathFin.Contracts.Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a
   calibrated pair, `0 < V₀`, `0 < σ_V`, with the equity price and the volatility relation.
 * `MathFin.Contracts.Merton.calibration_curve`: every calibrated pair arises on the curve at its
@@ -59,11 +59,10 @@ the reduction, and the solution set is described exactly by the zeros of the res
   rates*][Merton1974]
 * [E. I. Ronn and A. K. Verma, *Pricing Risk-Adjusted Deposit Insurance: An Option-Based
   Model*][RonnVerma1986]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24: the calibration example
-  there (`E₀ = 3`, `σ_E = 80%`, `r = 5%`, `F = 10`, `T = 1` giving `V₀ = 12.40`, `σ_V = 21.23%`)
-  is reproduced by the reduction of this module; the printed volatilities slide carries the
-  equity-volatility relation as an image, and the relation here is stated in the delta-elasticity
-  form checked numerically against that example.
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24: the two-equation
+  calibration of the model and its worked example there (`E₀ = 3`, `σ_E = 80%`, `r = 5%`,
+  `F = 10`, `T = 1` giving `V₀ = 12.40`, `σ_V = 21.23%`); the equity-volatility relation is
+  stated here in the delta-elasticity form Hull prints.
 
 ## Tags
 
@@ -87,12 +86,13 @@ noncomputable def impliedFirmVol (σ_E E₀ F r T z : ℝ) : ℝ :=
   σ_E * Real.sqrt T / (1 + F * Real.exp (-r * T) / E₀ * Phi z)
 
 /-- The **residual of Merton's two-equation calibration** at the firm's `d₂ = z`: the difference
-between the firm value the volatility equation demands and the balance-sheet value the equity
-price equation demands, `F e^{−rT} exp(s z + s²/2) Φ(z + s) − (E₀ + F e^{−rT} Φ(z))` with
-`s = impliedFirmVol σ_E E₀ F r T z`. A pair `(V₀, σ_V)` satisfies both calibration equations
-exactly when this vanishes at `z = d₂` (`calibration_of_residual_eq_zero`,
-`calibration_residual_eq_zero_of_calibration`). Total function; the zero-set reading is the
-financial one for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
+between the asset-or-nothing value `F e^{−rT} exp(s z + s²/2) Φ(z + s)` that the volatility
+equation's curve firm value carries and the asset-or-nothing value `E₀ + F e^{−rT} Φ(z)` that
+the equity-price equation demands, with `s = impliedFirmVol σ_E E₀ F r T z` (in these terms
+`σ_V V₀ Φ(d₁) = σ_E E₀` reads `V₀ Φ(d₁) = E₀ + F e^{−rT} Φ(z)`). The calibrated pairs are
+exactly the curve points whose `z = d₂` is a zero of the residual
+(`calibration_of_residual_eq_zero`, `calibration_curve`). Total function; the zero-set reading
+is the financial one for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T`. -/
 noncomputable def calibrationResidual (σ_E E₀ F r T z : ℝ) : ℝ :=
   F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T z * z
       + impliedFirmVol σ_E E₀ F r T z ^ 2 / 2)
@@ -101,18 +101,22 @@ noncomputable def calibrationResidual (σ_E E₀ F r T z : ℝ) : ℝ :=
 
 variable (σ_E E₀ F r T : ℝ)
 
-theorem impliedFirmVol_denom_ne_zero (hE : 0 < E₀) (hF : 0 < F) (z : ℝ) :
-    1 + F * Real.exp (-r * T) / E₀ * Phi z ≠ 0 := by
+private theorem impliedFirmVol_denom_pos (hE : 0 < E₀) (hF : 0 < F) (z : ℝ) :
+    (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi z := by
   have h : 0 ≤ F * Real.exp (-r * T) / E₀ * Phi z :=
     mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg z)
   linarith
 
+private theorem impliedFirmVol_denom_ne_zero (hE : 0 < E₀) (hF : 0 < F) (z : ℝ) :
+    1 + F * Real.exp (-r * T) / E₀ * Phi z ≠ 0 :=
+  ne_of_gt (impliedFirmVol_denom_pos E₀ F r T hE hF z)
+
+/-- The implied firm volatility is positive: for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T` the
+denominator `1 + (F e^{−rT}/E₀) Φ(z)` is positive at every `z`, so
+`impliedFirmVol σ_E E₀ F r T z > 0`. -/
 theorem impliedFirmVol_pos (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) (z : ℝ) :
     0 < impliedFirmVol σ_E E₀ F r T z := by
-  have hden : (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi z := by
-    have h : 0 ≤ F * Real.exp (-r * T) / E₀ * Phi z :=
-      mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg z)
-    linarith
+  have hden := impliedFirmVol_denom_pos E₀ F r T hE hF z
   exact div_pos (mul_pos hσE (Real.sqrt_pos.2 hT)) hden
 
 /-- A zero of the calibration residual at the firm's `d₂ = z` produces a calibrated pair: a firm
@@ -124,7 +128,8 @@ theorem calibration_of_residual_eq_zero (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 
     (z : ℝ) (hres : calibrationResidual σ_E E₀ F r T z = 0) :
     ∃ V₀ σ_V : ℝ, 0 < V₀ ∧ 0 < σ_V ∧
       V₀ * Phi (bsd1 V₀ F r σ_V T) - F * Real.exp (-r * T) * Phi (bsd2 V₀ F r σ_V T) = E₀ ∧
-      σ_V * V₀ * Phi (bsd1 V₀ F r σ_V T) = σ_E * E₀ := by
+      σ_V * V₀ * Phi (bsd1 V₀ F r σ_V T) = σ_E * E₀ ∧
+      bsd2 V₀ F r σ_V T = z := by
   simp only [calibrationResidual] at hres
   set s := impliedFirmVol σ_E E₀ F r T z with hs
   have hspos : 0 < s := impliedFirmVol_pos σ_E E₀ F r T hσE hE hF hT z
@@ -163,7 +168,7 @@ theorem calibration_of_residual_eq_zero (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 
   have hkey : V₀ * Phi (z + s) = E₀ + F * Real.exp (-r * T) * Phi z := by
     rw [hV₀def]
     linarith [hres]
-  refine ⟨V₀, σ_V, hV₀pos, hσVpos, ?_, ?_⟩
+  refine ⟨V₀, σ_V, hV₀pos, hσVpos, ?_, ?_, ?_⟩
   · rw [hbsd1, hbsd2, hkey]
     ring
   · rw [hbsd1, mul_assoc, hkey, hσVdef, div_mul_eq_mul_div]
@@ -174,6 +179,7 @@ theorem calibration_of_residual_eq_zero (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 
       rw [← h5, ← mul_assoc, hsdef]
     rw [hstep]
     field_simp [hneT]
+  · exact hbsd2
 
 /-- Every calibrated pair lies on the calibration curve: at its own `z = d₂`, the volatility is
 the implied one, the firm value is the curve value, and the residual vanishes. This is the
@@ -260,7 +266,7 @@ private theorem continuous_calibrationResidual (σ_E E₀ F r T : ℝ) (hE : 0 <
     linarith
   refine (((continuous_const.mul
     (Real.continuous_exp.comp ((h.mul continuous_id).add
-      ((h.pow 2).div continuous_const (fun _ => two_ne_zero))))).mul
+      ((h.pow 2).div continuous_const (fun _ ↦ two_ne_zero))))).mul
     (continuous_Phi.comp (continuous_id.add h)))).sub
     (continuous_const.add (continuous_const.mul continuous_Phi))
 
@@ -269,8 +275,8 @@ private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE 
     Tendsto (calibrationResidual σ_E E₀ F r T) atBot (𝓝 (-E₀)) := by
   have hc : ∀ x : ℝ, 0 ≤ F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦
     mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg x)
-  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦ by
-    have := hc x; linarith
+  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x :=
+    fun x ↦ impliedFirmVol_denom_pos E₀ F r T hE hF x
   have hspos : ∀ x, 0 < impliedFirmVol σ_E E₀ F r T x :=
     fun x ↦ impliedFirmVol_pos σ_E E₀ F r T hσE hE hF hT x
   have hsγ : ∀ x, impliedFirmVol σ_E E₀ F r T x ≤ σ_E * Real.sqrt T := by
@@ -315,7 +321,7 @@ private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE 
           + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x))
       atBot (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le'
-      (show Tendsto (fun _ : ℝ => (0 : ℝ)) Filter.atBot (𝓝 0) from tendsto_const_nhds) hupper
+      (show Tendsto (fun _ : ℝ ↦ (0 : ℝ)) Filter.atBot (𝓝 0) from tendsto_const_nhds) hupper
       (Filter.Eventually.of_forall fun x ↦ mul_nonneg
         (mul_nonneg (mul_nonneg hF.le (Real.exp_pos _).le) (Real.exp_pos _).le)
         (Phi_nonneg _))
@@ -329,10 +335,8 @@ private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE 
 private theorem eventually_calibrationResidual_pos (σ_E E₀ F r T : ℝ) (hσE : 0 < σ_E)
     (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
     ∀ᶠ x in Filter.atTop, 0 < calibrationResidual σ_E E₀ F r T x := by
-  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x := fun x ↦ by
-    have h : 0 ≤ F * Real.exp (-r * T) / E₀ * Phi x :=
-      mul_nonneg (div_nonneg (mul_nonneg hF.le (Real.exp_pos (-r * T)).le) hE.le) (Phi_nonneg x)
-    linarith
+  have hdenpos : ∀ x : ℝ, (0 : ℝ) < 1 + F * Real.exp (-r * T) / E₀ * Phi x :=
+    fun x ↦ impliedFirmVol_denom_pos E₀ F r T hE hF x
   have hκpos : (0 : ℝ) < F * Real.exp (-r * T) / E₀ :=
     div_pos (mul_pos hF (Real.exp_pos (-r * T))) hE
   have hγpos : (0 : ℝ) < σ_E * Real.sqrt T := mul_pos hσE (Real.sqrt_pos.2 hT)
@@ -412,7 +416,7 @@ theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 
   have hcont := continuous_calibrationResidual σ_E E₀ F r T hE hF
   have hneg : ∀ᶠ x in Filter.atBot, calibrationResidual σ_E E₀ F r T x < -E₀ / 2 :=
     (calibrationResidual_tendsto_atBot σ_E E₀ F r T hσE hE hF hT).eventually_lt
-      (show Tendsto (fun _ : ℝ => -E₀ / 2) Filter.atBot (𝓝 (-E₀ / 2)) from tendsto_const_nhds)
+      (show Tendsto (fun _ : ℝ ↦ -E₀ / 2) Filter.atBot (𝓝 (-E₀ / 2)) from tendsto_const_nhds)
       (by linarith)
   obtain ⟨a, ha⟩ := Filter.eventually_atBot.1 hneg
   obtain ⟨b, hb⟩ := Filter.eventually_atTop.1
@@ -425,7 +429,9 @@ theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 
       (calibrationResidual σ_E E₀ F r T b) :=
     ⟨by linarith [ha a le_rfl, hE], by linarith [hb b le_rfl]⟩
   obtain ⟨z, -, hz0⟩ := intermediate_value_Icc hab hcont.continuousOn h0
-  exact calibration_of_residual_eq_zero σ_E E₀ F r T hσE hE hF hT z hz0
+  obtain ⟨V₀, σ_V, hV₀, hσV, h1, h2, -⟩ :=
+    calibration_of_residual_eq_zero σ_E E₀ F r T hσE hE hF hT z hz0
+  exact ⟨V₀, σ_V, hV₀, hσV, h1, h2⟩
 
 /-- **The market-level calibration**: the firm pair of `calibration_exists` prices the equity at
 `E₀` in the Merton market itself — `merton_market` prices the equity at the Black-Scholes call
