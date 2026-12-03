@@ -69,10 +69,12 @@ objection that it may not be the theorem of the paper (frame 5). Frame 6 reads o
 way a referee would, and frame 16 shows how the cátedra keeps the statement of an open problem
 faithful before anyone proves it.
 
-Frame 15 is three steps on one frame number: the nodes in Lean with the nodes planned next, then
-the open problems, then the literature behind them. The counts are not disjoint: each open
-problem still open is one of the planned nodes, and the two solved ones are among the nodes in
-Lean. A planned node is stated in words, in `docs/blueprint_frontier.toml`; frame 16 shows the
+Frame 15 is three steps on one frame number: the landmarks in Lean with the landmarks planned
+next, then the open problems, then the literature behind them. The 955 results of frames 7 and 10
+and the 204 landmarks are two counts of one library: the tree draws the landmarks, and the
+results hang on them as leaves (the site's Corpus layer). The other counts are not disjoint
+either: each open problem still open is one of the planned landmarks, and the two solved ones
+are among the landmarks in Lean. A planned node is stated in words, in `docs/blueprint_frontier.toml`; frame 16 shows the
 step that turns such a sentence into a Lean statement, and gives that state its own mark.
 
 The backup frames hold what the longer version showed in full: the theorems checked this way since
@@ -107,8 +109,8 @@ table of what the open problems need.
 | the L² isometry was an axiom of LevyStochCalc | the module docstrings of `MathFin/Probability/Jumps/`; that the project now calls the theorem is from the earlier draft of this deck |
 | 9 contributors | `## Contributors` in the repository README |
 | 1,400 downloads last month | the Hugging Face API for `formal-applied-math/formal-mathfin-theorems`: 1,429 on 3 December 2026 |
-| 204 nodes in Lean: 166 theorems, 38 definitions | `docs/blueprint_nodes.json`: the declarations tagged in `MathFin/Blueprint.lean` (landmarks, joints, shared definitions), by `latexEnv` |
-| 115 nodes planned, stated in words, 3 of them in Lean | `docs/blueprint_frontier.toml`: each node is one sentence of mathematics with what it uses and an open issue; 3 carry a `lean` field naming a statement in `MathFinFrontier/`. 16 of the 115 are the open problems not yet solved |
+| 955 results, 204 landmarks | the corpus is 955 benchmark entries, each a statement of its own proved by citing the library; the tree draws 204 declarations of the library, tagged in `MathFin/Blueprint.lean` (landmarks, joints, shared definitions: 166 theorems and 38 definitions by `latexEnv` in `docs/blueprint_nodes.json`). The docs site's `tree-numbers.html` gives the relation: the library proves 7,612 public theorems; 647 of the 955 entries rest on a result of the tree or are used by one, 281 cite library results in no relation the tree records, 27 cite Mathlib alone |
+| 115 landmarks planned, stated in words, 3 of them in Lean | `docs/blueprint_frontier.toml`: each node is one sentence of mathematics with what it uses and an open issue; 3 carry a `lean` field naming a statement in `MathFinFrontier/`. 16 of the 115 are the open problems not yet solved |
 | 18 problems: 13 open, 3 resolution reported, 2 solved | `docs/research-problems/problems.json` |
 | 22,059 papers placed, of 24,505; 71% | `docs/atlas.json` (`corpus`, `classifier.heldout.top1`) |
 | anchors, the blind referee, the pin, the comparator (frame 16) | `docs/specs/2026-11-20-catedra-design.md`, the Formalizer and Referee chairs and `lake comparator` |

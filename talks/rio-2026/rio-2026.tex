@@ -196,14 +196,14 @@
     \node[limb] at ([xshift=121mm, yshift=-4.6mm]current page.north west) {VALUATION};
     \node[limb] at ([xshift=148mm, yshift=-4.6mm]current page.north west) {RISK};
     \pic at ([xshift=10.5mm, yshift=-23.6mm]current page.north west) {gproved};
-    \pin{15.5}{21.6}{66mm}{{\small a theorem or a definition, \textbf{in Lean}}}
+    \pin{15.5}{21.6}{66mm}{{\small a \textbf{landmark}: a theorem or definition}}
     \draw[wood, line width=1.2pt, line cap=round]
       ([xshift=8.6mm, yshift=-30.1mm]current page.north west) -- ++(3.8mm,0);
     \pin{15.5}{28.1}{66mm}{{\small what its proof \textbf{uses}}}
     \pin{9}{36.2}{70mm}{\textbf{Limbs}\\[-0.4mm]{\small\color{ink!72}valuation, risk, choice}}
     \pin{9}{47.4}{70mm}{\textbf{Trunk}\\[-0.4mm]{\small\color{ink!72}market, contract, value}}
     \pin{9}{60.8}{74mm}{\textbf{Roots}\\[-0.4mm]{\small\color{ink!72}probability, on Mathlib and BrownianMotion}}
-    \foreach \xpos/\num/\lbl in {9/955/results, 31/0/{unfinished proofs}, 62/3/axioms} {
+    \foreach \xpos/\num/\lbl in {9/955/{results proved}, 34/204/{landmarks drawn}, 61/0/{unfinished proofs}} {
       \pin{\xpos}{72.6}{30mm}{{\fontsize{16}{16}\selectfont\bfseries\color{mfblue}\num}\\[-0.6mm]
         {\scriptsize\color{ink!72}\lbl}}
     }
@@ -390,9 +390,9 @@
 {\scene{future}
 \begin{frame}{The tree shows what comes next}
   \begin{tikzpicture}[remember picture, overlay]
-    \legendrow{22.5}{gproved}{1}{204}{nodes in Lean}
-    \pin{15.5}{26.6}{69mm}{{\footnotesize 166 theorems proved\quad$\cdot$\quad 38 definitions}}
-    \legendrow{35}{gstated}{1}{115}{nodes planned}
+    \legendrow{22.5}{gproved}{1}{955}{results proved in Lean}
+    \pin{15.5}{26.6}{69mm}{{\footnotesize the tree draws their 204 landmarks}}
+    \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow[ink!22]{47.5}{gopen}{0.25}{18}{open problems of the field}
     \legendrow[ink!30]{66}{glit}{0.3}{22,059}{papers, placed on the tree}
@@ -402,9 +402,9 @@
 {\scene{next}
 \begin{frame}[noframenumbering]{The tree shows what comes next}
   \begin{tikzpicture}[remember picture, overlay]
-    \legendrow{22.5}{gproved}{1}{204}{nodes in Lean}
-    \pin{15.5}{26.6}{69mm}{{\footnotesize 166 theorems proved\quad$\cdot$\quad 38 definitions}}
-    \legendrow{35}{gstated}{1}{115}{nodes planned}
+    \legendrow{22.5}{gproved}{1}{955}{results proved in Lean}
+    \pin{15.5}{26.6}{69mm}{{\footnotesize the tree draws their 204 landmarks}}
+    \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow{47.5}{gopen}{1}{18}{open problems of the field}
     \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
@@ -415,9 +415,9 @@
 {\scene{literature}
 \begin{frame}[noframenumbering]{The tree shows what comes next}
   \begin{tikzpicture}[remember picture, overlay]
-    \legendrow{22.5}{gproved}{1}{204}{nodes in Lean}
-    \pin{15.5}{26.6}{69mm}{{\footnotesize 166 theorems proved\quad$\cdot$\quad 38 definitions}}
-    \legendrow{35}{gstated}{1}{115}{nodes planned}
+    \legendrow{22.5}{gproved}{1}{955}{results proved in Lean}
+    \pin{15.5}{26.6}{69mm}{{\footnotesize the tree draws their 204 landmarks}}
+    \legendrow{35}{gstated}{1}{115}{landmarks planned}
     \pin{15.5}{39.1}{69mm}{{\footnotesize stated in words\quad$\cdot$\quad 3 of them in Lean so far}}
     \legendrow{47.5}{gopen}{1}{18}{open problems of the field}
     \pin{15.5}{51.6}{69mm}{{\footnotesize 13 open\quad$\cdot$\quad 3 reported solved\quad$\cdot$\quad\good{\textbf{2 solved here}}}}
