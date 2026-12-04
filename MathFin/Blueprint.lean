@@ -65,6 +65,7 @@ import MathFin.Probability.Laws.Quantile
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
+import MathFin.Insurance.AggregateClaims
 import MathFin.Probability.Discrete.MartingaleTransform
 import MathFin.Probability.Dependence.GaussianCopula
 import MathFin.Risk.ValueAtRisk
@@ -377,18 +378,20 @@ attribute [blueprint "thm:optional-sampling"
 
 attribute [blueprint "thm:doob-maximal-inequality"
   (title := "Doob's $L^p$ maximal inequality")
-  (statement := /-- For a nonnegative submartingale $f$ on a finite measure space, $p > 1$ and
-  $n \ge 0$, $\|\max_{k \le n} f_k\|_p \le \tfrac{p}{p-1}\|f_n\|_p$. -/)]
-  MeasureTheory.maximal_ineq_Lp
+  (statement := /-- For a nonnegative submartingale $Y$ with right-continuous paths on a finite
+  measure space, indexed by a second-countable linear order ($\mathbb N$, $\mathbb R_{\ge 0}$,
+  $\mathbb R$), $p > 1$ and a time $T$,
+  $E\bigl[(\sup_{t \le T} Y_t)^p\bigr] \le \bigl(\tfrac{p}{p-1}\bigr)^p E[Y_T^p]$, in
+  $[0, \infty]$. In discrete time this is
+  $\|\max_{k \le n} f_k\|_p \le \tfrac{p}{p-1}\|f_n\|_p$. -/)]
+  MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le
 
 attribute [blueprint "thm:brownian-doob-maximal"
-  (title := "Doob's maximal inequality for Brownian motion on a grid")
-  (statement := /-- For a filtered pre-Brownian motion $B$ and times $t_0 \le t_1 \le \cdots$,
-  $\bigl\|\max_{k \le n} |B_{t_k}|\bigr\|_{L^2} \le 2\sqrt{t_n}$ for every $n$: Doob's $L^2$
-  maximal inequality for the discrete martingale $k \mapsto B_{t_k}$ of the sampled filtration,
-  with $\|B_t\|_{L^2} = \sqrt t$. A finite grid only; the continuous-time supremum is not
-  treated. -/)]
-  ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le
+  (title := "Doob's maximal inequality for Brownian motion")
+  (statement := /-- For a filtered pre-Brownian motion $B$ with continuous paths and $t \ge 0$,
+  $E\bigl[\sup_{s \le t} |B_s|^2\bigr] \le 4t$: Doob's $L^2$ maximal inequality for the
+  martingale $B$, with $E[B_t^2] = t$. -/)]
+  ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le
 
 attribute [blueprint "thm:martingale-convergence"
   (title := "Convergence of L²-bounded martingales")
@@ -1427,6 +1430,15 @@ attribute [blueprint "thm:bond-immunization"
   agree at the rate $r$, the derivative in $r$ of their net value is zero there. -/)]
   MathFin.bondPortfolio_immunization_first_order
 
+attribute [blueprint "thm:vasicek-short-rate-law"
+  (title := "The Vasicek short rate is Gaussian")
+  (statement := /-- For a pre-Brownian motion $B$ and $\kappa > 0$, the short rate in its Wiener
+  representation $r_T = r_0e^{-\kappa T} + \theta(1 - e^{-\kappa T}) +
+  \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
+  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. That this representation solves
+  the Vasicek equation is cited, not proved. -/)]
+  MathFin.vasicekShortRate_hasLaw_gaussian
+
 attribute [blueprint "thm:vasicek-bond-pde"
   (title := "The Vasicek bond price solves the term-structure equation")
   (statement := /-- For $\kappa \ne 0$, $u(\tau, r) = A(\tau)e^{-B(\tau)r}$ with the Vasicek
@@ -2245,3 +2257,14 @@ attribute [blueprint "thm:potential-future-exposure"
   \sigma\sqrt{s}\,\Phi^{-1}(\alpha), 0)$. Gaussian exposure profile only: no exposure
   dynamics, netting or collateral. -/)]
   MathFin.CVA.potentialFutureExposure_gaussian
+
+-- ===== risk/insurance: Collective risk =====
+
+attribute [blueprint "thm:cramer-lundberg-claims"
+  (title := "Cramér–Lundberg claims")
+  (statement := /-- For a Poisson($\lambda t$) claim count $N$ independent of i.i.d. claim sizes
+  $X_i$ whose moment generating function is finite near $0$, the aggregate claims
+  $S = \sum_{i<N} X_i$ at the fixed date $t$ have mean $\mathbb E[S] = \lambda t\,\mathbb E[X_0]$;
+  the companion `variance_compoundSum_of_poissonCount` gives
+  $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$. -/)]
+  MathFin.integral_compoundSum_of_poissonCount

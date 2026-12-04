@@ -1309,6 +1309,28 @@
       }
     },
     {
+      "id": "mf-inflation-two-measures",
+      "name": "The Pricing-Kernel Gap: Forward-Measure Mean Minus Base Mean Is the Covariance Numerator over the Kernel Mean",
+      "domain": "mathematical_finance",
+      "description": "For any base measure Q, a positive measurable numeraire terminal B with 0 < E^Q[1/B], and any payoff X: E^{forwardMeasure Q B}[X] = E^Q[X] + (E^Q[X/B] - (E^Q[1/B])*E^Q[X]) / E^Q[1/B]. The forward measure's density against Q is (1/B)/E^Q[1/B]; the gap between the two measures' means of the same payoff is the covariance numerator E^Q[X/B] - E^Q[1/B]E^Q[X] over the kernel mean E^Q[1/B]. This is the library-measure form of Bagaria's ch. 17 remark after eq. 17.7 (p. 293), whose display is E^T[I_T] = E^P[I_T] + Cov^P(M_T, I_T)/E^P[M_T] with M_T the pricing kernel (the discount factor times the density); the covariance has no fixed sign. The statement itself contains no covariance. The breakeven P^r(0,T)/P^n(0,T) is the T-forward mean of the index ratio I_T/I_0 (forwardIndex_eq: E^T[I_T] = I_0 P^r(0,T)/P^n(0,T)), so, at the chapter's reading, the breakeven differs from the physical mean of the same ratio by Cov^P(M_T, I_T)/(I_0 E^P[M_T]); the Lean statement is the identity for a base measure Q and a numeraire B, not this instance. No integrability hypothesis is carried: the identity holds unconditionally, and the numerator is the honest covariance Cov^Q(1/B, X) when Q is a probability measure and 1/B, X and X/B are integrable. The chapter's eq. 17.8 identity is not restated here: its unconditional form is MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio; its conditional form remains open.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Inflation\n\nopen MeasureTheory\nopen MathFin\n\n/-- **The pricing-kernel gap**: the forward measure's mean of a payoff is the base\nmeasure's mean plus the covariance numerator over the kernel mean. -/\ntheorem inflation_pricing_kernel_gap\n    {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} {B X : Ω → ℝ}\n    (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :\n    ∫ ω, X ω ∂(forwardMeasure Q B)\n      = ∫ ω, X ω ∂Q\n        + (∫ ω, X ω / B ω ∂Q - (∫ ω, 1 / B ω ∂Q) * ∫ ω, X ω ∂Q)\n          / ∫ ω, 1 / B ω ∂Q :=\n  Inflation.KernelGap.forwardMeasure_mean_eq_add_cov hBmeas hB hP0\n"
+      },
+      "metadata": {
+        "chapter": 17,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 17 §17.3 (the pricing-kernel remark after eq. 17.7) and §17.4 Calculation 17.6 (eq. 17.8)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov (MathFin/Models/Rates/Inflation.lean), proved by MathFin.forwardMeasure_price plus field algebra. SCOPE: the identity is stated at the library's one-step forward measure MathFin.forwardMeasure Q B (density (1/B)/E^Q[1/B] against its base Q); the chapter's display reads the base measure as the physical measure and the kernel as the discount factor times the nominal-measure density, which folds two numeraire changes into one — at the library's object the same algebra holds per change of numeraire, base slot free. The covariance appears spelled as the difference of integrals: Mathlib's covariance primitive (ProbabilityTheory.covariance) states its subtraction identity only under a probability-measure hypothesis and MemLp-2 hypotheses on both variables, which this identity deliberately does not carry. The numerator is Cov^Q(1/B, X) when Q is a probability measure and 1/B, X and X/B are integrable (integrability of the factors alone does not make the cross moment honest), none of it carried as a hypothesis. The eq. 17.8 conditional identity is not claimed."
+      }
+    },
+    {
       "id": "mf-key-rate-partials-sum-to-yield-derivative",
       "name": "Key-Rate Partial Derivatives Sum to dP/dy",
       "domain": "mathematical_finance",
@@ -1768,6 +1790,39 @@
       }
     },
     {
+      "id": "mf-jy-inflation-identification",
+      "name": "Jarrow-Yildirim Identification and the Real-Rate Mean Shift rho_rI*sigma_r*sigma_I*S at One Horizon",
+      "domain": "mathematical_finance",
+      "description": "Two model-level Jarrow-Yildirim facts, stated as one-time laws at a horizon S on one pre-Brownian motion. Mean shift: the real short rate r = m + sigma_r*Integral f dB under the nominal measure Qn, with the index riding the driver kernel g, has under the real economy's measure Qr = forwardMeasure Qn (jyRealMeasureAccount hB S g) -- the S-forward measure of the reciprocal of the normalized index-driver exponential eps = exp(Integral g dB - |g|^2/2) -- the same variance and a mean higher by sigma_r*<f,g>; with the drivers' covariance tied to the correlation and the index volatility by <f,g> = rho_rI*sigma_I*S, the mean shift is rho_rI*sigma_r*sigma_I*S, the one-horizon law behind Bagaria's eq. 17.9 (Calculation 17.7). The SDE-level statement that the nominal-measure drift of the real short rate is -rho_rI*sigma_r*sigma_I per unit time is not proved, and hypothesis hρ does not bound |rho_rI| <= 1. Identification (the hident of ZCSwap.forwardIndex_eq / breakeven_eq): the index is defined as I = I0*eps*Bn/Br, with Bn and Br arbitrary account terminals (Br is not tied to a real short rate), and Qr is the forward measure of 1/eps, so the discounted index-linked bond is priced on the real curve, E^Qn[I/Bn] = I0*E^Qr[1/Br], by the change-of-measure identity forwardMeasure_price. It holds by construction of the index, not by dynamics.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.JarrowYildirimDynamics\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Inflation.JarrowYildirim\nopen MathFin.WienerIntegralL2\nopen scoped NNReal InnerProductSpace\n\n/-- **The real rate under the real economy's measure** (the drift shift of eq. 17.9). -/\ntheorem jy_real_rate_drift_shift\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Qn : Measure Ω} [IsProbabilityMeasure Qn]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)\n    (m σr ρrI σI : ℝ) (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ))))\n    (hρ : ⟪f, g⟫_ℝ = ρrI * σI * S) :\n    HasLaw (fun ω ↦ m + σr * wienerIntegralLp B hB S f ω)\n      (gaussianReal (m + ρrI * σr * σI * S)\n        ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal))\n      (forwardMeasure Qn (jyRealMeasureAccount hB S g)) :=\n  realRate_hasLaw_realMeasure hB S m σr ρrI σI f g hρ\n\n/-- **The identification**: the index-linked bond is priced on the real curve. -/\ntheorem jy_identification\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {Qn : Measure Ω} [IsProbabilityMeasure Qn]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)\n    (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ : ℝ) (Bn Br : Ω → ℝ)\n    (hBnpos : ∀ ω, 0 < Bn ω) :\n    ∫ ω, jyIndexTerminal hB S g I₀ Bn Br ω / Bn ω ∂Qn\n      = I₀ * ∫ ω, 1 / Br ω ∂(forwardMeasure Qn (jyRealMeasureAccount hB S g)) :=\n  indexLinkedBond_realCurve_price hB S g I₀ Bn Br hBnpos\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 17 sec. 17.3 (Calculation 17.5, eqs. 17.6/17.7) and sec. 17.4, Calculation 17.7 (eq. 17.9); D. Brigo & F. Mercurio, Interest Rate Models - Theory and Practice, 2nd ed. (Springer, 2006), sec. 15.3 (the JY model, the drift shift of the real rate under the nominal measure); H. Dam, A. Macrina, D. Skovmand and D. Sloth, Rational Models for Inflation-Linked Derivatives, SIAM J. Financial Mathematics 11(4) (2020), 974-1006, sec. 2.2 of the arXiv version 1801.08804; R. Jarrow and Y. Yildirim, Pricing Treasury Inflation Protected Securities and Related Derivatives using an HJM Model, Journal of Financial and Quantitative Analysis 38(2) (2003), 337-358 (the model; not consulted)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.3, Calculation 17.5, eqs. 17.6/17.7; §17.4, Calculation 17.7, eq. 17.9"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§15.3 (the JY model)"
+          },
+          {
+            "key": "DamMacrinaSkovmandSloth2020",
+            "locator": "§2.2 of the arXiv version 1801.08804"
+          },
+          {
+            "key": "JarrowYildirim2003",
+            "locator": "pp. 337-358 (the model; not consulted)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full, in one-time-law form. Both statements are terminal-distribution facts at the horizon S, not SDE statements: the drift shift keeps the variance and moves the mean of the rate at S (that the rate follows an SDE with the shifted drift at every t, and the Ito product rule on I*P^r(t,T), are not claimed -- the library's Ito formulae cover one Brownian driver and an independent pair with bounded spatial derivatives, while I*P^r rides correlated drivers with unbounded (linear) tests); the identification holds by construction (jyIndexTerminal is defined as I0*eps*Bn/Br and Qr is the forward measure of 1/eps, so it is forwardMeasure_price; Br is an arbitrary account, not the real short rate) and is the terminal-slice form of the tradability of I*P^r(t,T) (E^Qn[I*B^r/B^n] = I0, the process-level martingale property in t is not claimed). Only the positivity of Bn is assumed (the proof cancels it); no hypothesis on Br -- the identity holds verbatim at Br = 0, where both sides are the junk value 0. The nominal-measure drift -rho_rI*sigma_r*sigma_I per unit time (the SDE form of eq. 17.9) is not proved, only the one-horizon mean shift. The drift-shift statement needs no |rho_rI| <= 1 bound (hρ does not constrain it) (the convention of Models/Rates/TimingAdjustment); the hypotheses hold jointly with f the unit kernel (Integral f^2 = S, so the variance is sigma_r^2*S) and g = sigma_I*(rho_rI*1 + sqrt(1-rho_rI^2)*h) for any kernel h orthogonal to 1 with |h|^2 = S (e.g. the centred half-half kernel over (0,S]), so rho_rI is genuinely the drivers' correlation there. The forward-index martingale with V(0,T) and the exact year-on-year caplet of the frontier node are not here."
+      }
+    },
+    {
       "id": "mf-on-backward-caplet-black",
       "name": "Backward-looking caplet: Black formula at the integrated damping variance",
       "description": "A caplet on a compounded overnight rate over [tau0, tau1], with the rate lognormal at total variance sigma^2 Theta under the payment measure, where Theta is the integral from 0 to tau1 of psi(t)^2 and psi(t) = min(1, ((tau1 - t)/(tau1 - tau0))^q) is the volatility damping, has expected undiscounted payoff equal to the Black formula R0 Phi(d1) - K Phi(d2) at that variance. The identification of Theta with s + (tau1 - s) x^(2q)/(2q + 1), s = max(tau0, 0), x = (tau1 - s)/(tau1 - tau0), is proved. The lognormal law of the compounded rate (the Ito isometry for dR = psi sigma R dB) and the martingale property of the rate are hypotheses, not derived; the entry is an expectation under that law, not a contract-level price.",
@@ -1789,6 +1844,51 @@
         "difficulty": "intermediate",
         "formalization_status": "reduced_core",
         "formalization_scope": "Proves the damping-time integral by splitting at max(tau0, 0) and the power-rule substitution, and composes it with the Black call formula. Conditional on the lognormal law of the compounded rate with variance sigma^2 Theta, which is a hypothesis. Not derived: the Ito isometry for the damped diffusion, and that the compounded rate is a martingale under the accrual-end forward measure. Constant volatility."
+      }
+    },
+    {
+      "id": "mf-ou-semigroup",
+      "name": "The OU Semigroup: The Semigroup Law and the Backward Equation",
+      "description": "The Ornstein–Uhlenbeck semigroup P_t f(x) of dX = −κX dt + σ dW is defined as the heat-kernel integral ouSemigroup f σ κ t x: the kernel at variance σ²(1 − e^{−2κt})/(2κ) centred at e^{−κt}·x, which the module identifies with 𝔼[f(X)] for any X carrying that Gaussian law (not in this snippet); no OU process is constructed. For a bounded continuous f, σ ≠ 0 and κ > 0, the semigroup composes at s, t > 0, P_{t+s} f(x) = P_s (P_t f)(x), and for t > 0 it is differentiable in t and in x and solves the backward equation ∂_t P_t f(x) = −κx·∂_x P_t f(x) + (σ²/2)·∂²_x P_t f(x) (σ ≠ 0, κ > 0, t > 0). The terminal variance is vasicekSDEVariance, and for the Vasicek short rate E[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ) (MathFin.OUSemigroup.integral_vasicekShortRate_eq_ouSemigroup, in MathFin/Models/Rates/VasicekOUSemigroup.lean, not in this snippet). The second x-derivative is not asserted differentiable in the snippet. The generator as a limit, (P_t f − f)/t, and Dynkin's formula in expectation are not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator\n\nopen MeasureTheory\nopen MathFin.OUSemigroup\n\n/-- The OU semigroup composes (proposition 3.5). -/\ntheorem ou_semigroup_law {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)\n    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :\n    ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x :=\n  ouSemigroup_comp hfc hf hσ hκ ht hs\n\n/-- The OU semigroup solves the backward equation (proposition 3.6). -/\ntheorem ou_backward_equation {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)\n    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :\n    DifferentiableAt ℝ (fun s ↦ ouSemigroup f σ κ s x) t\n      ∧ DifferentiableAt ℝ (fun x' ↦ ouSemigroup f σ κ t x') x\n      ∧ deriv (fun s ↦ ouSemigroup f σ κ s x) t\n        = -(κ * x) * deriv (fun x' ↦ ouSemigroup f σ κ t x') x\n          + σ ^ 2 / 2 * deriv (fun x' ↦ deriv (fun x'' ↦ ouSemigroup f σ κ t x'') x') x :=\n  ⟨(MathFin.OUSemigroup.hasDerivAt_ouSemigroup_t hfc hf hσ hκ ht).differentiableAt,\n    (MathFin.OUSemigroup.hasDerivAt_ouSemigroup_x hfc hf hσ hκ ht).differentiableAt,\n    ouSemigroup_backward_eq hfc hf hσ hκ ht⟩\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 3 (proposition 3.5, the semigroup law; proposition 3.6 and eq. 3.6, the backward equation); the module also proves ch. 14 (calculation 14.4)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 3, Prop 3.5 and Prop 3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Reduced core. Proved in MathFin/Probability/Brownian/SDE/OUSemigroup.lean and in MathFin/Probability/Brownian/SDE/OUSemigroupGenerator.lean: the kernel form and the expectation form under the OU terminal law; the identity at t = 0; the contraction on the sup norm for bounded continuous f; the semigroup law P_{t+s} f = P_s (P_t f) for bounded continuous f and s, t > 0; the space and time derivatives of P_t f for bounded continuous f and t > 0; the backward equation in both of its readings, ∂_t P_t f = L P_t f for bounded continuous f and ∂_t P_t f = P_t (Lf), L P_t f = P_t (Lf) for f in C²_b (f, f' and f'' bounded, and f'' continuous), with Lf = −κx·f' + (σ²/2)·f''; P_t f(x) → f(x) as t → 0⁺ for f bounded with a bounded derivative; the generator on monomials, L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻² for every n; and the first two moments. Not proved: the generator as a limit, (P_t f − f)/t → Lf; Dynkin's formula in expectation; the moment ladder beyond its first two rungs; the L²(π) theory; the second x-derivative's differentiability is not conjoined in the snippet (the equation is stated with `deriv`). The equality of the variance with vasicekSDEVariance and the identification of the semigroup with the Vasicek short rate's expectation are in MathFin/Models/Rates/VasicekOUSemigroup.lean (ouVar_eq_vasicekSDEVariance, integral_vasicekShortRate_eq_ouSemigroup)."
+      }
+    },
+    {
+      "id": "mf-vasicek-ou-semigroup",
+      "name": "The Vasicek Short Rate Carries the Ornstein–Uhlenbeck Semigroup",
+      "description": "For the Vasicek short rate at a time T > 0 in its Wiener representation, r_T = vasicekSDEMean r₀ θ κ T + σ ∫₀ᵀ e^{−κ(T−s)} dB_s on a pre-Brownian motion under a probability measure, with σ ≠ 0 and κ > 0, and every continuous f: E[f(r_T − θ)] = P_T f(r₀ − θ), where P_T is the Ornstein–Uhlenbeck semigroup ouSemigroup (the heat-kernel integral at variance σ²(1 − e^{−2κT})/(2κ) centred at e^{−κT}(r₀ − θ)); and the OU terminal variance ouVar is the Vasicek SDE variance. f is assumed only continuous: when it is not integrable against that Gaussian law, both sides are integrals of a non-integrable function, which Lean sets to 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.VasicekOUSemigroup\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.OUSemigroup WienerIntegralL2\nopen scoped NNReal\n\n/-- The Vasicek short rate carries the OU semigroup: `𝔼[f(r_T − θ)] = P_T f(r₀ − θ)` for\ncontinuous `f`, and the OU terminal variance is the Vasicek SDE variance. -/\ntheorem vasicek_ou_semigroup {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ)\n    {σ κ : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {T : ℝ≥0} (hT : 0 < (T : ℝ)) {f : ℝ → ℝ}\n    (hfc : Continuous f) :\n    ∫ ω, f (vasicekSDEMean r₀ θ κ T\n        + σ * wienerIntegralLp B hB T (vasicekKernelLp κ hκ.le T) ω - θ) ∂μ\n      = ouSemigroup f σ κ T (r₀ - θ) ∧\n    ouVar σ κ T = vasicekSDEVariance σ κ T :=\n  ⟨MathFin.OUSemigroup.integral_vasicekShortRate_eq_ouSemigroup hB r₀ θ hσ hκ hT hfc,\n    MathFin.OUSemigroup.ouVar_eq_vasicekSDEVariance σ κ T⟩\n"
+      },
+      "metadata": {
+        "reference": "Vasicek (1977); Pavliotis (2014), ch. 4",
+        "citations": [
+          {
+            "key": "Vasicek1977"
+          },
+          {
+            "key": "Pavliotis2014",
+            "locator": "ch. 4"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof: MathFin.OUSemigroup.integral_vasicekShortRate_eq_ouSemigroup and MathFin.OUSemigroup.ouVar_eq_vasicekSDEVariance (MathFin/Models/Rates/VasicekOUSemigroup.lean). The centred Vasicek rate r_T − θ is Gaussian with mean e^{−κT}(r₀ − θ) and variance vasicekSDEVariance (vasicekShortRate_hasLaw_gaussian, shifted by θ), and ouSemigroup_eq_expectation_of_hasLaw identifies the expectation of f under that law with the OU semigroup. The short rate is its Wiener representation at the fixed time T, not a solution process of the SDE in t; the semigroup law and the backward equation of P_t are entry mf-ou-semigroup."
       }
     },
     {

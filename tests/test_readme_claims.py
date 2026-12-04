@@ -25,10 +25,14 @@ def _statuses() -> Counter:
     return counts
 
 
+TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
+
+
 def _spelled(text: str) -> int:
-    parts = text.lower().split("-")
-    return sum(20 if p == "twenty" else WORDS[p] for p in parts) if parts[0] == "twenty" \
-        else WORDS[text.lower()]
+    tens, _, unit = text.lower().partition("-")
+    if tens in TENS:
+        return TENS[tens] + (WORDS[unit] if unit else 0)
+    return WORDS[tens]
 
 
 def test_readme_counts_match_the_corpus() -> None:
