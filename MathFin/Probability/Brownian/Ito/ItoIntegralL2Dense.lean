@@ -302,11 +302,11 @@ omit hB in
 Orthogonal-complement argument: a `g` orthogonal to the range is a.e. zero
 (`aezeroOfOrth`). -/
 theorem simpleAssembly_denseRange (hBmeas : ∀ t, Measurable (B t)) :
-    DenseRange (simpleAssembly (μ := μ) hBmeas) := by
+    DenseRange (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas) := by
   suffices h_orth_bot :
-      (LinearMap.range (simpleAssembly (μ := μ) hBmeas))ᗮ = ⊥ by
+      (LinearMap.range (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas))ᗮ = ⊥ by
     rw [denseRange_iff_closure_range,
-        ← LinearMap.coe_range (simpleAssembly (μ := μ) hBmeas),
+        ← LinearMap.coe_range (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas),
         ← Submodule.topologicalClosure_coe,
         Submodule.topologicalClosure_eq_top_iff.mpr h_orth_bot, Submodule.top_coe]
   rw [Submodule.eq_bot_iff]
