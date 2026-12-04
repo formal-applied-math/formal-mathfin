@@ -9,6 +9,9 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFin.Probability.Analysis.LpIndicator
 public import Mathlib.Probability.CondVar
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-! # The time-indexed Itô isometry for the general Itô integral (B1b)
 
@@ -21,7 +24,7 @@ L² martingale, with the contraction `‖(φ●B)_t‖ ≤ ‖φ‖` and the ter
 the L²-energy law that B1b deferred. On a simple process `V` the LHS is B1a's
 `itoSimpleProcess_isometry_time` (the t-capped predictable-rectangle double sum);
 the RHS is the same double sum, via a **band-restricted** version of
-`ItoIntegralL2.integral_rectTerm_mul` (the time integral picks up an `∩ (0,t]`).
+`FilteredIto.CommonL2.integral_rectTerm_mul` (the time integral picks up an `∩ (0,t]`).
 The general case follows by density.
 
 ## Main results
@@ -48,7 +51,10 @@ MSC 60H05, MSC 60G44
 namespace MathFin
 namespace ItoIntegralProcessGeneral
 
-open MeasureTheory ProbabilityTheory ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess
+open MeasureTheory ProbabilityTheory ItoIntegralL2 ItoIntegralCLM
+open MathFin.FilteredIto.CommonL2 (memLp_rectTerm rectTerm uncurry_ae_eq_sum_rectTerm)
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcessLp
+    itoSimpleProcess_isometry_time memLp_itoSimpleProcess)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -57,7 +63,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 include hB
 
 omit [IsProbabilityMeasure μ] in
-/-- **Band-restricted rectangle cross-integral.** The `ItoIntegralL2.integral_rectTerm_mul`
+/-- **Band-restricted rectangle cross-integral.** The `FilteredIto.CommonL2.integral_rectTerm_mul`
 identity with the time integral restricted to `(0,t]`: the overlap factor gains an
 `∩ (0,t]`, capping the right endpoint at `t`. (Fubini over the restricted product
 `(timeMeasure.restrict (Ioc 0 t)) ⊗ μ`, then `timeMeasure` of the triple interval
@@ -132,7 +138,7 @@ predictable `L²`-energy of `uncurry V` over the `(0,t]` band equals the truncat
 predictable-rectangle double sum: collapse band+trim to the horizon-`t` measure
 (`trimMeasure_restrict_band`), drop the trim (`integral_trimMeasure`), then expand the
 square and Fubini-factorise each cross-term (`integral_rectTerm_mul_band`). Mirrors
-`ItoIntegralL2.simpleProcessL2_norm_sq` with the band cap. -/
+`FilteredIto.CommonL2.simpleProcessL2_norm_sq` with the band cap. -/
 private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ (natFiltration hBmeas)) :
     ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
@@ -173,17 +179,17 @@ for `t ≤ T`: the LHS is B1a's `itoSimpleProcess_isometry_time` (the per-endpoi
 `overlap_truncate_eq_truncate_overlap`. -/
 private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ (natFiltration hBmeas)) :
-    ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
+    ‖itoSimpleProcessLp (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas V t‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
           (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) := by
   rw [band_integral_uncurry_sq hB htT hBmeas V]
-  have hLHS : ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
+  have hLHS : ‖itoSimpleProcessLp (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas V t‖ ^ 2
       = ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ := by
-    rw [lp_two_norm_sq (itoSimpleProcessLp hB hBmeas V t)]
+    rw [lp_two_norm_sq (itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V t)]
     refine integral_congr_ae ?_
-    filter_upwards [(memLp_itoSimpleProcess hB hBmeas V t).coeFn_toLp] with ω hω
-    rw [show (itoSimpleProcessLp hB hBmeas V t : Ω → ℝ) ω = itoSimpleProcess hBmeas V t ω from hω]
-  rw [hLHS, itoSimpleProcess_isometry_time hB hBmeas V t]
+    filter_upwards [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V t).coeFn_toLp] with ω hω
+    rw [show (itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V t : Ω → ℝ) ω = itoSimpleProcess hBmeas V t ω from hω]
+  rw [hLHS, itoSimpleProcess_isometry_time (hB.isFilteredPreBrownian hBmeas) hBmeas V t]
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   push_cast

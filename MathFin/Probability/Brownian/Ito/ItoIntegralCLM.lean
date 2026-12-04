@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The horizon-`T` Itô integral is the infinite-horizon one on the band `(0,T]`
@@ -54,6 +55,7 @@ namespace MathFin
 namespace ItoIntegralCLM
 
 open ItoIntegralL2
+open MathFin.FilteredIto.CommonL2 (memLp_uncurry_trim simpleAssembly)
 
 /-! ### The `Lp` inclusion for `ν ≤ μ` (generic) -/
 
@@ -286,7 +288,7 @@ crosses to get back to the finite increment sum `∑ V(p)·(B_{p.2} − B_{p.1})
 theorem itoIntegralCLM_simpleAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP T hBmeas) :
     itoIntegralCLM hB T hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V)
-      = ItoIntegralL2.itoSimpleLp hB hBmeas V.val := by
+      = FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val := by
   rw [itoIntegralCLM_apply, bandExtend_simpleAssemblyHorizon, itoIntegralL2_simpleAssembly]
 
 /-- **The continuous-time Itô isometry on `[0,T]`.** For every

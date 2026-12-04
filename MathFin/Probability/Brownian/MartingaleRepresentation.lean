@@ -84,7 +84,7 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 

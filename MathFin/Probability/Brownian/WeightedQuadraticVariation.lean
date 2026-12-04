@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.QuadraticVariationL2
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-! # Weighted quadratic variation — `∑ wₜₖ(ΔBₖ)² → ∫₀ᵀ w_s ds` in `L²`
 

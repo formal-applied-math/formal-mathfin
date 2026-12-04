@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.MartingaleRepresentation
 public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
 # Uniqueness of the martingale measure on the Brownian filtration
@@ -55,9 +56,11 @@ Itô integral, market completeness, MSC 60H05, MSC 60G44, MSC 91G20
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonLocality (coeFn_restrictAfterCLM coeFn_smulAdapted restrictAfterCLM
+    smulAdapted)
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 

@@ -62,7 +62,7 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal Topology
-open ItoIntegralL2 ItoIntegralBrownian ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralBrownian ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral
 
 /-- **The drift primitive is continuous.** `t ↦ ∫_{(0,t]} h dτ` for continuous `h` and

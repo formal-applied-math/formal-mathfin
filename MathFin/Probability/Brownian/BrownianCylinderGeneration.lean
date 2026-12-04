@@ -5,7 +5,6 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 
 /-! # Countable generation of the Brownian σ-algebra
 

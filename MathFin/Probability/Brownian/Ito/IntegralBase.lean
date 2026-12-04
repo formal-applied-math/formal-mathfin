@@ -40,8 +40,6 @@ cite. This module imports no Itô-integral module, so each stack can import it w
 * `timeMeasure_Ioc`, `timeMeasure_Ioc_inter`, `timeMeasure_singleton` — the measure of a band, of
   the overlap of two bands, and of a time point.
 * `ae_fst_ne_zero_prod` — the time origin is `timeMeasure.prod μ`-null.
-* `clamped_increment_eq` — the increment of a clamped single-band contribution is a Brownian
-  increment over a shifted band (pure `min`/`max` algebra).
 * `overlap_truncate_eq_truncate_overlap` — truncating two bands at `T` and then overlapping them
   is overlapping and then truncating (pure `ℝ`).
 * `coeFn_mulBddCLM`, `abs_afterFactor_le` — the characterising a.e. identity of `mulBddCLM`, and
@@ -160,27 +158,6 @@ lemma ae_fst_ne_zero_prod (μ : Measure Ω) [SFinite μ] :
 
 
 end ItoIntegralL2
-
-namespace ItoIntegralProcess
-
-open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal
-
-variable {Ω : Type*} {B : ℝ≥0 → Ω → ℝ}
-
-/-- **Clamped-increment identity.** For `u ≤ v` and `i ≤ j`, the increment between
-times `i` and `j` of the single-interval contribution `t ↦ B_{v∧t} − B_{u∧t}` is
-the Brownian increment over `[u∨i, (u∨i)∨(v∧j)]` — so it is a martingale
-difference past `𝓕_i`. (`B` is an arbitrary path here; pure `min`/`max` algebra.) -/
-lemma clamped_increment_eq {u v i j : ℝ≥0} (huv : u ≤ v) (hij : i ≤ j)
-    (ω : Ω) :
-    (B (min v j) ω - B (min u j) ω) - (B (min v i) ω - B (min u i) ω)
-      = B (max (max u i) (min v j)) ω - B (max u i) ω := by
-  rcases le_total i u with h1 | h1 <;> rcases le_total j u with h2 | h2 <;>
-    rcases le_total i v with h3 | h3 <;> rcases le_total j v with h4 | h4 <;>
-      simp_all <;> grind
-
-end ItoIntegralProcess
 
 namespace ItoIntegralProcessGeneral
 

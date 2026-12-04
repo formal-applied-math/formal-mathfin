@@ -8,6 +8,8 @@ module
 public import MathFin.Probability.Brownian.BrownianMartingale
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-! # The pointwise bracket and the conditional second moment
 
@@ -116,6 +118,8 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted
+open MathFin.FilteredIto.CommonL2 (memLp_itoSimple)
+open MathFin.FilteredIto.CommonLocality (coeFn_smulAdapted itoSimple_stepSP smulAdapted stepSP)
 open ItoIntegralAgainstMartingale LpMulIsometry ItoIntegralBrownian
 open ItoIntegralProcessGeneral
 
@@ -297,7 +301,7 @@ theorem eval_bandGen (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t
       =ᵐ[μ] fun ω ↦ Z ω * (B d ω - B c ω) := by
   rw [bandGen, itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas
     (stepSP hBmeas hcd hdT hZm hZb)]
-  refine (MemLp.coeFn_toLp (memLp_itoSimple hB hBmeas
+  refine (MemLp.coeFn_toLp (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas
     (stepSP hBmeas hcd hdT hZm hZb).val)).trans
     (Filter.Eventually.of_forall fun ω ↦ ?_)
   rw [itoSimple_stepSP hBmeas hcd hdT hZm hZb]

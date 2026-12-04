@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.Rates.VasicekBondPriceAt
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import MathFin.Pricing.Market
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # The Vasicek bond market

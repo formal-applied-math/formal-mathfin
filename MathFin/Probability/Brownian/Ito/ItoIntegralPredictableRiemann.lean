@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Riemann sums of a predictable integrand with almost surely continuous paths
 
@@ -52,6 +53,7 @@ MSC 60H05, MSC 60G07
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace ItoIntegralPredictable
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
