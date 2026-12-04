@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.ExitTime
+public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalised
 
 /-! # The Itô integral of an unbounded continuous adapted integrand is a local martingale

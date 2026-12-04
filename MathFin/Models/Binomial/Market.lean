@@ -17,16 +17,17 @@ public import MathFin.Probability.Martingales.TimeChange
 
 The binomial model of `Models/Binomial/Binomial.lean` as a `Market` (`Binomial.market`): coin-flip
 paths `ω : ℕ → Bool` under a physical law `P`, the information of the flips made by `t`
-(`flipFiltration` along the step count `t ↦ ⌊t / h⌋₊`, `Filtration.comp`), the spot after those
-flips as the traded asset, and the money market `e^{ρ n}` after `n` steps as numéraire.
+(`flipFiltration` along the step count `t ↦ ⌊t / h⌋₊`, `Filtration.indexComap`), the spot after
+those flips as the traded asset, and the money market `e^{ρ n}` after `n` steps as numéraire.
 
 * **The risk-neutral law prices it.** Under no-arbitrage, i.i.d. flips that go up with the
   probability `crrUpProb u d ρ` are a pricing measure of the market at every horizon, for a
   physical law of i.i.d. flips going up with any probability `0 < p < 1`
   (`isPricingMeasure_coinFlipMeasure`): the deflated spot is the discounted spot after the steps
   made (`deflated_market`), a martingale for the flip filtration (`martingale_discountedSpot`) and
-  so along the step count (`Martingale.comp`), and the two laws are equivalent on the flips made by
-  the horizon (`coinFlipMeasure_trim_equiv`), though not on the whole path space when `p ≠ q`.
+  so along the step count (`Martingale.indexComap`), and the two laws are equivalent on the flips
+  made by the horizon (`coinFlipMeasure_trim_equiv`), though not on the whole path space when
+  `p ≠ q`.
 * **Its price is the binomial value.** On contracts paying at whole numbers of steps the
   deflator `e^{−ρ ⌊t/h⌋}` is the binomial discount `e^{−ρ t/h}`, so the market's price is the
   `Contract.value` of `Binomial.lean` (`price_market`), and a European payoff is priced at its
@@ -118,7 +119,7 @@ theorem isPricingMeasure_coinFlipMeasure (hna : BinomialNoArb u d ρ)
   have hM : Martingale (fun t ↦ (market (coinFlipMeasure p hp.le) S₀ u d ρ hh).deflated () t)
       (market (coinFlipMeasure p hp.le) S₀ u d ρ hh).𝓕 (coinFlipMeasure q hq) := by
     simp only [deflated_market]
-    exact (martingale_discountedSpot hna S₀ hq hqcrr).comp (monotone_floor_div hh)
+    exact (martingale_discountedSpot hna S₀ hq hqcrr).indexComap (monotone_floor_div hh)
   obtain ⟨hac, hac'⟩ := coinFlipMeasure_trim_equiv hp0 hp hq01.1 hq01.2 ⌊(T : ℝ) / h⌋₊
   exact ⟨inferInstance, hac, hac', fun ⟨⟩ ↦ martingale_min_of_martingale hM T⟩
 
@@ -163,13 +164,13 @@ variable {P Q : Measure (ℕ → Bool)} {S₀ : ℝ} {T : ℝ≥0} {N : ℕ}
 
 /-- **Under a pricing measure the discounted spot frozen at the horizon is a martingale for the
 flip filtration**: the deflated spot is one along the step count, and the step count has the right
-inverse `n ↦ n h` (`Martingale.of_comp`). -/
+inverse `n ↦ n h` (`Martingale.of_indexComap`). -/
 theorem martingale_discountedSpot_of_isPricingMeasure (hh : 0 < h) (hTN : (T : ℝ) / h = N)
     (hQ : (market P S₀ u d ρ hh.le).IsPricingMeasure T Q) :
     Martingale (fun n ↦ discountedSpot S₀ u d ρ (min n N)) flipFiltration Q := by
   have hM := hQ.martingale ()
   simp only [deflated_market_min P S₀ hh.le hTN] at hM
-  refine Martingale.of_comp (f := fun n ↦ discountedSpot S₀ u d ρ (min n N))
+  refine Martingale.of_indexComap (f := fun n ↦ discountedSpot S₀ u d ρ (min n N))
     (monotone_floor_div hh.le) (ψ := fun n : ℕ ↦ ⟨n * h, by positivity⟩)
     (fun a b hab ↦ NNReal.coe_le_coe.1 (mul_le_mul_of_nonneg_right (Nat.cast_le.2 hab) hh.le))
     (fun n ↦ ?_) hM

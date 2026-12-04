@@ -195,7 +195,6 @@ import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Discrete.MartingaleTransform
-import MathFin.Probability.Discrete.OptionalSamplingInequality
 import MathFin.Probability.Discrete.SnellEnvelope
 import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFin.Probability.Gaussian.NormalQuantile
@@ -368,13 +367,6 @@ attribute [blueprint "thm:doob-decomposition"
   equality. It is Mathlib's `martingalePart` and `predictablePart`, packaged as the textbook
   existence-and-uniqueness statement. -/)]
   MathFin.doob_decomposition
-
-attribute [blueprint "thm:optional-sampling"
-  (title := "Optional sampling theorem")
-  (statement := /-- For a real submartingale $f$ on a discrete filtration and stopping times
-  $\sigma \le \tau \le n$, $f_\sigma \le E[f_\tau \mid \mathcal{F}_\sigma]$ almost surely: the
-  conditional form, for stopping times bounded by a constant. -/)]
-  MathFin.submartingale_optional_sampling
 
 attribute [blueprint "thm:doob-maximal-inequality"
   (title := "Doob's $L^p$ maximal inequality")

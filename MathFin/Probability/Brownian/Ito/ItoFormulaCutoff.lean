@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoFormulaLocalized
 public import MathFin.Probability.Brownian.ExitTime
+public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-! # The double cutoff of Summit C, and the capped exit-time localizer
 
@@ -20,6 +21,9 @@ apply to it. This file holds that cutoff and the capped exit-time localizer that
   bounded (`fTruncT_bdd`, …), jointly continuous, and equal to the partials of `f` where
   `|t|, |x| ≤ N` (`fTrunc_eq_of`, …). The adapted Itô formula
   `ito_formula_adapted_td_local` (`ItoFormulaAdaptedTD`) localises in space with it.
+* `isStoppingTime_exitTime`, `isLocalizingSequence_exitTime`: the exit time is a stopping time for
+  the raw Brownian filtration, and the exit times `exitTime B N` of a continuous process with
+  measurable sections form a localizing sequence for the null-augmented Brownian filtration.
 * `sigmaSeq B N = min(τ_N, N)`, the exit time of `B` from `[−N, N]` capped at the level, and
   `isLocalizingSequence_sigma`: a localizing sequence for the null-augmented Brownian filtration.
   On `{t ≤ σ_N}` both the space cut and the time cut are inert.
@@ -264,6 +268,25 @@ lemma fTruncXX_eq_of (S : SmoothTrunc) {N : ℕ} {s y : ℝ} (hs : |s| ≤ (N : 
 end SummitC
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+
+/-- **The exit time is a stopping time for the raw Brownian filtration.** -/
+theorem isStoppingTime_exitTime (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (N : ℕ) :
+    IsStoppingTime (ItoIntegralL2.natFiltration hBmeas) (exitTime B N) :=
+  isStoppingTime_exitTime_of_measurable
+      (fun t ↦ (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable) hBcont N
+
+/-- **The Brownian exit times form a localizing sequence** for the null-augmented filtration:
+each `exitTime N` is a stopping time (closed-set route, no right-continuity), the sequence is
+a.s. monotone, and it escapes to `⊤` a.s. (continuous paths are bounded on compacts). This is the
+repo's first genuine `IsLocalizingSequence` — the localization engine that lifts the
+bounded-derivative Itô formula to unbounded coefficients. -/
+theorem isLocalizingSequence_exitTime (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
+    IsLocalizingSequence (augFiltration (μ := μ) hBmeas) (fun N ↦ exitTime B N) μ :=
+  isLocalizingSequence_exitTime_of_measurable (fun t ↦
+    (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable.mono le_sup_left le_rfl)
+        hBcont
 
 /-- The exit time capped at the level: `σ_N = min(τ_N, N)`. Capping the **time** keeps `t ≤ N` on
 `{t ≤ σ_N}`, where the truncation's time cut is inert; still a genuine localizing sequence (the
