@@ -27,15 +27,16 @@ annuity (`value_cdsBuyerAccrual`), zero exactly at the **accrual-grid par spread
 `(1 − R) · losses / risky annuity` (`value_cdsBuyerAccrual_eq_zero_iff`). Because the value is
 affine in the spread, the desk numbers of Calc. 16.7, Def. 16.8 and Def. 16.9 drop out:
 the change in value for a spread move `Δ` is `−Δ` times the risky annuity
-(`value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual` — CS01 is the annuity times a
-basis point), the mark of a contract struck at `K` against the par spread is
-`(par − K) · annuity` (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and jump to
-default — the recovery complement less the marked value — splits into the protection reserve
-plus the premium mark (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+(`value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`; CS01 is this finite
+difference in the spread, with `Δ = 1/10000` one instance), for a nonzero risky annuity the mark
+of a contract struck at `K` against the par spread is `(par − K) · annuity`
+(`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and jump to default — the recovery
+complement less the marked value — equals `(1 − R) · (1 − losses) + s · annuity`
+(`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
 Cox default time the value theorems apply with the hypotheses discharged
 (`value_cdsBuyerAccrual_coxDefaultTime`).
 
-The first-order cost of the payment convention (Calc. 16.6, eq. (16.5)): on grids of `[0, T]` of
+The discretisation error of the payment grid (Calc. 16.6, eq. (16.5)): on grids of `[0, T]` of
 mesh at most `δ` under a continuous nonnegative hazard, the grid legs stay within an explicit
 constant times `δ` of the continuous legs (`abs_cdsLossesGrid_sub_le`,
 `abs_cdsAnnuityGrid_sub_le`, from the Riemann–Stieltjes error bound of
@@ -61,7 +62,7 @@ bounds do not derive.
 * `value_cdsBuyerAccrual_coxDefaultTime` — the value theorems instantiated at the Cox default
   time.
 * `abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le` — the
-  payment-convention cost is first order in the mesh.
+  discretisation error of the grid legs is first order in the mesh.
 
 ## References
 
@@ -236,8 +237,8 @@ end Cox
 
 /-- **The buyer's accrual CDS is affine in the spread**: moving the spread from `s` to `s'`
 changes the value by `−(s' − s)` times the grid risky annuity. This is the formal content behind
-CS01 (Bagaria ch. 16, Def. 16.8): for a one-basis-point move, `Δ = 1/10000`, the value changes by
-the annuity scaled by a basis point. -/
+CS01 (Bagaria ch. 16, Def. 16.8): CS01 is this finite difference in the spread, and `Δ = 1/10000`
+(one basis point) is one instance. -/
 theorem value_cdsBuyerAccrual_sub (hτ : Measurable τ)
     (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (s s' R : ℝ)
     (n : ℕ) :
@@ -264,7 +265,8 @@ theorem hasDerivAt_value_cdsBuyerAccrual (hτ : Measurable τ)
 
 /-- **The mark of an off-market contract** (Bagaria ch. 16, Calc. 16.7, eq. (16.6)): a buyer
 paying `K` when the accrual-grid par spread is `s` holds a position worth `(s − K)` times the
-grid risky annuity — the upfront that settles against the running spread. -/
+grid risky annuity — the upfront that settles against the running spread. The hypothesis `hA`
+(a nonzero grid risky annuity) is needed because the par spread divides by it. -/
 theorem value_cdsBuyerAccrual_mark (hτ : Measurable τ)
     (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (K R : ℝ)
     (n : ℕ) (hA : cdsRiskyAnnuityGrid D S t n ≠ 0) :
@@ -275,9 +277,8 @@ theorem value_cdsBuyerAccrual_mark (hτ : Measurable τ)
 
 /-- **Jump to default of the protection buyer, against the marked contract value** (Bagaria
 ch. 16, Def. 16.9): the recovery complement less the marked value is the protection reserve
-`(1 − R) · (1 − losses)` plus the premium mark `s · risky annuity` (the reserve's
-survival-weighted reading is the constant-discount case). The
-protection received at immediate default is the contract `cdsProtectionAtDefault` paying at the
+`(1 − R) · (1 − losses) + s · risky annuity`. The protection received at immediate default is the
+contract `cdsProtectionAtDefault` paying at the
 hit: its path value along a scenario with default at `0` is `(1 − R) · D 0`
 (`pathPV_cdsProtectionAtDefault`). -/
 theorem jumpToDefaultBuyer_value_cdsBuyerAccrual (hτ : Measurable τ)
@@ -291,12 +292,13 @@ theorem jumpToDefaultBuyer_value_cdsBuyerAccrual (hτ : Measurable τ)
 
 end Value
 
-/-! ### The first-order cost of the payment convention
+/-! ### The discretisation error of the payment grid
 
 Bagaria ch. 16, Calc. 16.6 (eq. (16.5)) reads the cost of paying quarterly against the
-continuous fair spread as first order in the accrual period. On the library's grid legs the same
-order follows from the Riemann–Stieltjes error bound of `DefaultTimeMesh.lean`: the grid legs
-stay within an explicit constant times the mesh `δ` of the continuous legs. -/
+continuous fair spread as first order in the accrual period. On the library's grid legs the
+discretisation error is first order in the mesh, by the Riemann–Stieltjes error bound of
+`DefaultTimeMesh.lean`: the grid legs stay within an explicit constant times the mesh `δ` of the
+continuous legs. -/
 
 section ConventionCost
 

@@ -60,9 +60,9 @@ described exactly by the zeros of the residual.
 * [E. I. Ronn and A. K. Verma, *Pricing Risk-Adjusted Deposit Insurance: An Option-Based
   Model*][RonnVerma1986]
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24: the two-equation
-  calibration of the model and its worked example there (`E₀ = 3`, `σ_E = 80%`, `r = 5%`,
-  `F = 10`, `T = 1` giving `V₀ = 12.40`, `σ_V = 21.23%`); the equity-volatility relation is
-  stated here in the delta-elasticity form Hull prints.
+  calibration of the model; the equity-volatility relation is stated here in the
+  delta-elasticity form Hull prints. Hull's worked example there (`E₀ = 3`, `σ_E = 80%`,
+  `r = 5%`, `F = 10`, `T = 1` giving `V₀ = 12.40`, `σ_V = 21.23%`) is not checked here.
 
 ## Tags
 
@@ -110,7 +110,7 @@ private theorem impliedFirmVol_denom_pos (hE : 0 < E₀) (hF : 0 < F) (z : ℝ) 
 
 private theorem impliedFirmVol_denom_ne_zero (hE : 0 < E₀) (hF : 0 < F) (z : ℝ) :
     1 + F * Real.exp (-r * T) / E₀ * Phi z ≠ 0 :=
-  ne_of_gt (impliedFirmVol_denom_pos E₀ F r T hE hF z)
+  (impliedFirmVol_denom_pos E₀ F r T hE hF z).ne'
 
 /-- The implied firm volatility is positive: for `0 < σ_E`, `0 < E₀`, `0 < F`, `0 < T` the
 denominator `1 + (F e^{−rT}/E₀) Φ(z)` is positive at every `z`, so
@@ -197,7 +197,7 @@ theorem calibration_curve (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T)
       calibrationResidual σ_E E₀ F r T z = 0 := by
   set z := bsd2 V₀ F r σ_V T with hzdef
   have hwpos : 0 < σ_V * Real.sqrt T := mul_pos hσV (Real.sqrt_pos.2 hT)
-  have hwne : σ_V * Real.sqrt T ≠ 0 := ne_of_gt hwpos
+  have hwne : σ_V * Real.sqrt T ≠ 0 := hwpos.ne'
   have hprod : V₀ * Phi (bsd1 V₀ F r σ_V T)
       = E₀ + F * Real.exp (-r * T) * Phi z := by
     linarith [h1]
@@ -285,7 +285,7 @@ private theorem calibrationResidual_tendsto_atBot (σ_E E₀ F r T : ℝ) (hσE 
     rw [impliedFirmVol, div_le_iff₀ (hdenpos x), mul_add, mul_one]
     exact le_add_of_nonneg_right
       (mul_nonneg (mul_nonneg hσE.le (Real.sqrt_pos.2 hT).le) (hc x))
-  set γ := σ_E * Real.sqrt T with hγdef
+  set γ := σ_E * Real.sqrt T
   have hbound : ∀ x ≤ 0, F * Real.exp (-r * T) * Real.exp (impliedFirmVol σ_E E₀ F r T x * x
         + impliedFirmVol σ_E E₀ F r T x ^ 2 / 2) * Phi (x + impliedFirmVol σ_E E₀ F r T x)
       ≤ F * Real.exp (-r * T) * Real.exp (γ ^ 2 / 2) * Phi (x + γ) := by
@@ -341,8 +341,8 @@ private theorem eventually_calibrationResidual_pos (σ_E E₀ F r T : ℝ) (hσE
   have hκpos : (0 : ℝ) < F * Real.exp (-r * T) / E₀ :=
     div_pos (mul_pos hF (Real.exp_pos (-r * T))) hE
   have hγpos : (0 : ℝ) < σ_E * Real.sqrt T := mul_pos hσE (Real.sqrt_pos.2 hT)
-  set κ := F * Real.exp (-r * T) / E₀ with hκdef
-  set γ := σ_E * Real.sqrt T with hγdef
+  set κ := F * Real.exp (-r * T) / E₀
+  set γ := σ_E * Real.sqrt T
   have hdpos : (0 : ℝ) < 1 + κ := by linarith
   have hsev : ∀ x, γ / (1 + κ) ≤ impliedFirmVol σ_E E₀ F r T x := by
     intro x

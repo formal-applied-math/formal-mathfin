@@ -28,12 +28,14 @@ by at most the market's call price at `A` over `A`.
 Near strike zero the put companion `K ↦ C K + K − 1`, the put–call parity companion of `C` at
 unit forward, has two limits. With `d₀` the right derivative of `C` at `0`, `(C K + K − 1)/K`
 tends to `1 + d₀` as `K → 0⁺` (`IsNormalizedCallPrice.putRatio_tendsto`); when `C` prices a
-terminal law, `1 + d₀` is the mass that law holds at strike zero. With `C` differentiable on
+terminal law, `1 + d₀` is read as the mass that law holds at strike zero (that identification is
+not proved). With `C` differentiable on
 some interval `(0, b)`, `b > 0`, with derivative `D`, if `(D t + 1)/t → c` as `t → 0⁺`, the ratio
 `(C K + K − 1)/K²` tends to `c / 2` as `K → 0⁺` (`IsNormalizedCallPrice.putRatioSq_tendsto`),
-the `c / 2` of White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is that
-law's density at zero. When `1 + d₀ > 0` and `A > 0`, the integral of `(C K + K − 1)/K²` over
-`(a, A]` tends to infinity as `a → 0⁺` (`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
+the `c / 2` of White's eq. (16); when `C` prices a terminal law with no atom at zero, `c` is read
+as that law's density at zero (not proved). When `1 + d₀ > 0` and `A > 0`, the integral of
+`(C K + K − 1)/K²` over `(a, A]` tends to infinity as `a → 0⁺`
+(`IsNormalizedCallPrice.smallStrikeIntegral_diverge`).
 
 ## Main results
 
@@ -45,19 +47,20 @@ law's density at zero. When `1 + d₀ > 0` and `A > 0`, the integral of `(C K + 
   most the market's call price at `A` over `A`.
 * `IsNormalizedCallPrice.putRatio_tendsto`: for a normalised call price function `C` with right
   derivative `d₀` at `0`, `(C K + K − 1)/K → 1 + d₀` as `K → 0⁺`; when `C` prices a terminal
-  law, the limit is the mass that law holds at strike zero.
+  law, the limit is read as the mass that law holds at strike zero (not proved).
 * `IsNormalizedCallPrice.putRatioSq_tendsto`: for a normalised call price function `C`
   differentiable on some interval `(0, b)`, `b > 0`, with derivative `D`, if `(D t + 1)/t → c` as
   `t → 0⁺`, then `(C K + K − 1)/K² → c / 2` as `K → 0⁺`; when `C` prices a terminal law with
-  no atom at zero, the limit is half that law's density at zero.
+  no atom at zero, the limit is read as half that law's density at zero (not proved).
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: for a normalised call price function `C`
   with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral of
   `(C K + K − 1)/K²` over `(a, A]` tends to infinity as `a → 0⁺`; when `C` prices a terminal
-  law, the hypothesis says the law puts positive mass on strike zero.
-* `antitone_tailIntegral_le`: for `A > 0` and an antitone function `f` with `f K / K²`
+  law, the hypothesis is read as positive mass of the law at strike zero (not proved).
+* `StripTail.antitone_tailIntegral_le`: for `A > 0` and an antitone function `f` with `f K / K²`
   integrable on `(A, ∞)`, that integral is at most `f A / A`. The bound behind both strip
   bounds.
-* `tendsto_const_sub_log`: `θ · (c − log a)` tends to infinity as `a → 0⁺` for `θ > 0`. The
+* `StripTail.tendsto_const_sub_log`: `θ · (c − log a)` tends to infinity as `a → 0⁺` for `θ > 0`.
+  The
   comparison behind the divergence.
 
 ## References
@@ -84,7 +87,7 @@ namespace MathFin
 positive reals whose strip `f K / K²` is integrable on `(A, ∞)`, that integral is at most
 `f A / A`: the integrand is at most `f A / K²` there, and the integral of `1/K²` over
 `(A, ∞)` is `1 / A`. -/
-theorem antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
+theorem StripTail.antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
     (hant : AntitoneOn f (Set.Ioi 0))
     (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
     ∫ K in Set.Ioi A, f K / K ^ 2 ≤ f A / A := by
@@ -146,7 +149,7 @@ theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedC
               (le_of_lt (mem_Ioi.1 hK)))
             (Real.rpow_nonneg hKpos.le (-2 : ℝ))
     exact Integrable.mono' hint' hmeas hbdd
-  refine antitone_tailIntegral_le hA hC.antitoneOn hint
+  exact StripTail.antitone_tailIntegral_le hA hC.antitoneOn hint
 
 /-- **The truncated log strip in a market** (White eq. (15) as an error bound). In a market with
 unit numéraire, let `Q` price the market up to `T` with the terminal bounded a.s. in `[L, U]` and
@@ -180,13 +183,12 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
   have hY : Integrable (M.asset () T) Q := hQ.integrable_asset hN
   have hSω : ∀ᵐ x ∂Q, L ≤ M.asset () T x ∧ M.asset () T x ≤ U' := by
     filter_upwards [hS'] with x hx using ⟨hx.1, hx.2⟩
-  have hA0 : (0 : ℝ) < A := lt_of_lt_of_le hL (le_trans hLκ (le_trans hκA le_rfl))
+  have hA0 : (0 : ℝ) < A := hL.trans_le (hLκ.trans hκA)
   have hU0 : (0 : ℝ) < U' :=
-    lt_of_lt_of_le hL (le_trans (le_trans hLκ hκA) hAU')
+    hL.trans_le ((hLκ.trans hκA).trans hAU')
   have hrep : ∀ K : ℝ, M.price Q (europeanCall K T) = ∫ x, max (M.asset () T x - K) 0 ∂Q :=
     fun K ↦ price_europeanCall_of_numeraire_eq_one hN K
-  have hnn : ∀ K : ℝ, 0 ≤ M.price Q (europeanCall K T) := by
-    intro K
+  have hnn (K : ℝ) : 0 ≤ M.price Q (europeanCall K T) := by
     rw [hrep K]
     exact integral_nonneg fun x ↦ le_max_right _ _
   have hant : AntitoneOn (fun K : ℝ ↦ M.price Q (europeanCall K T)) (Set.Ioi 0) := by
@@ -241,7 +243,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
               (Real.rpow_nonneg hK0.le (-2 : ℝ))
   have htail : ∫ K in Set.Ioi A, M.price Q (europeanCall K T) / K ^ 2
       ≤ M.price Q (europeanCall A T) / A :=
-    antitone_tailIntegral_le hA0 hant hint
+    StripTail.antitone_tailIntegral_le hA0 hant hint
   have hcM := hQ.integral_eq_carrMadan hN (f := Real.log) (f' := fun t ↦ t⁻¹)
       (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ (hκA.trans hAU') hS'
       (fun t ht ↦ Real.hasDerivAt_log (by linarith [hL, ht.1]))
@@ -279,7 +281,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
     refine ⟨Integrable.mono' (integrableOn_const (μ := volume) (s := Set.Ioc b c)
       (by simp [Real.volume_Ioc])) hmeasIoc hbdd, ?_⟩
     exact (Set.Ioc_eq_empty_of_le hbc) ▸ integrableOn_empty
-  have hintw1 := hgen κ A (lt_of_lt_of_le hL (le_trans hLκ le_rfl)) (le_trans hκA le_rfl)
+  have hintw1 := hgen κ A (hL.trans_le hLκ) hκA
   have hintw2 := hgen A U' hA0 hAU'
   have hsplit : (∫ K in κ..U', -(K ^ 2)⁻¹ * M.price Q (europeanCall K T))
       = (∫ K in κ..A, -(K ^ 2)⁻¹ * M.price Q (europeanCall K T))
@@ -317,8 +319,9 @@ function `C` with right derivative `d₀` at `0`, the function `(C K + K − 1)/
 `1 + d₀` as `K → 0⁺`. The numerator is the put–call parity companion of `C` at unit forward:
 when `C` is a market's normalised call price function for a forward `F`, the numerator is the
 undiscounted put price in units of the forward, and the ratio is that price over the strike.
-When `C` prices a terminal law, the limit is the mass that law holds at strike zero: the right
-derivative of the call price function at zero is `−1` plus that atom. -/
+When `C` prices a terminal law, the limit is read as the mass that law holds at strike zero (the
+right derivative of the call price function at zero as `−1` plus that atom); the theorem does not
+prove that reading. -/
 theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0) :
     Tendsto (fun k ↦ (C k + k - 1) / k) (𝓝[>] 0) (𝓝 (1 + d₀)) := by
@@ -344,8 +347,8 @@ theorem IsNormalizedCallPrice.putRatio_tendsto {C : ℝ → ℝ} (hC : IsNormali
 call price function `C` differentiable on some interval `(0, b)`, `b > 0`, with derivative `D`
 whose scaled right slope `(D t + 1)/t` tends to `c` as `t → 0⁺`, the ratio
 `(C K + K − 1)/K²` tends to `c / 2` as `K → 0⁺`. When `C` prices a terminal law with no atom
-at zero, `c` is that law's
-density at zero, so the limit is half the density at zero. -/
+at zero, `c` is read as that law's density at zero and the limit as half of it; the theorem does
+not prove that reading. -/
 theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {D : ℝ → ℝ} {c b : ℝ} (hb : 0 < b)
     (hD : ∀ t ∈ Set.Ioo 0 b, HasDerivAt C (D t) t)
@@ -385,19 +388,19 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     hdiv
 
 /-- `θ · (c − log a)` tends to infinity along `a → 0⁺` for `θ > 0`. -/
-theorem tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
-    Tendsto (fun a : ℝ ↦ θ * (c - Real.log a)) (𝓝[>] 0) Filter.atTop := by
-  exact (tendsto_const_mul_atTop_of_pos hθ).mpr <|
+theorem StripTail.tendsto_const_sub_log {c θ : ℝ} (hθ : 0 < θ) :
+    Tendsto (fun a : ℝ ↦ θ * (c - Real.log a)) (𝓝[>] 0) Filter.atTop :=
+  (tendsto_const_mul_atTop_of_pos hθ).mpr <|
     tendsto_atTop_add_const_left _ c <| tendsto_neg_atBot_atTop.comp
       Real.tendsto_log_nhdsGT_zero
 
 /-- **A positive first-order limit makes the small-strike strip diverge.** For a normalised
 call price function `C` with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral
 of the put companion `(C K + K − 1)/K²` over `(a, A]` tends to infinity as the lower cut-off `a`
-tends to `0`. When `C` prices a terminal law, the hypothesis says the law puts positive mass on
-strike zero. White's eq. (17) approximates the small-strike integral `∫₀^A P(k)/k² dk` by
-`P(A)/(2A) + θ`, with `θ` that mass: when `C` prices a law the put companion is that put price,
-and by this theorem the integral has no finite value. -/
+tends to `0`. When `C` prices a terminal law, the hypothesis is read as positive mass of the law at
+strike zero (not proved here). White's eq. (17) approximates the small-strike integral
+`∫₀^A P(k)/k² dk` by `P(A)/(2A) + θ`, with `θ` that mass; read with the put companion as the put
+price, this theorem says the integral has no finite value, but that reading is not proved. -/
 theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     (hC : IsNormalizedCallPrice C) {d₀ : ℝ} (hd₀ : HasDerivWithinAt C d₀ (Set.Ioi 0) 0)
     (hθ : 0 < 1 + d₀) {A : ℝ} (hA : 0 < A) :
@@ -493,5 +496,5 @@ theorem IsNormalizedCallPrice.smallStrikeIntegral_diverge {C : ℝ → ℝ}
     rw [← intervalIntegral.integral_of_le haa]
     linarith [hmono, hval, hsplit, hpos2]
   exact tendsto_atTop_mono' (𝓝[>] (0 : ℝ)) hminor
-    (tendsto_const_sub_log (by linarith) (c := Real.log m))
+    (StripTail.tendsto_const_sub_log (by linarith) (c := Real.log m))
 end MathFin

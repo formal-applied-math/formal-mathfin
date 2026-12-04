@@ -13,9 +13,7 @@ public import MathFin.Probability.Analysis.MixingJensen
 
 Bagaria ch. 16, Calculation 16.10: under a random intensity the survival curve (16.7),
 `Q(0, T) = E[exp(−∫₀ᵀ λₛ ds)]`, is a convex function of the integrated intensity, so
-`E[e⁻ˣ] > e⁻ᴱ[ˣ]` and "a random intensity survives better than its own average" — a desk
-bootstrapping a deterministic curve from quotes is recovering something below the mean
-intensity, by an amount that is a pure convexity.
+`E[e⁻ˣ] > e⁻ᴱ[ˣ]` and "a random intensity survives better than its own average".
 
 Here the mixing law is a probability measure `μ₁` and the horizon satisfies `0 ≤ T`; the random
 intensity is a hazard rate `h` with nonnegative sections, jointly measurable in `(s, ω)`, whose
@@ -28,8 +26,9 @@ theory is the exponential-Jensen pair and the running-integral exchange of
 `Probability/Analysis/MixingJensen.lean`:
 
 * `cox_mixingSurvival_ge_meanIntensitySurvival` — the mixed survival integral is at least
-  `ENNReal.ofReal (hazardSurvival …)` (`exp_jensen_of_nonneg` plus Fubini moving the mean of
-  the integrated intensity inside the time integral, `runningIntegral_mean_eq`).
+  `ENNReal.ofReal (hazardSurvival …)` (`MixingJensen.exp_jensen_of_nonneg` plus Fubini moving
+  the mean of the integrated intensity inside the time integral,
+  `MixingJensen.runningIntegral_mean_eq`).
 * `cox_mixingSurvival_gt_or_intensityConst` — the strict dichotomy of Calculation 16.10: either
   the integrated intensity equals its mean almost surely, or the mixed survival integral is
   strictly greater (`exp_jensen_strict_of_nonneg`).
@@ -37,11 +36,11 @@ theory is the exponential-Jensen pair and the running-integral exchange of
   probability of a default time tied to the clock's crossing of the integrated intensity is at
   least the survival curve of the mean-intensity hazard.
 
-Scope: the inequality at a single horizon `T`. A deterministic intensity (every path's integrated
-intensity equal to its mean) reaches the equality case, which is the degenerate branch of the
-dichotomy; Bagaria's strict reading is the other branch, and a lower bound on the strictness gap
-is not derived. Per-time integrability of `h` holds off a null set of times, so the
-mean hazard's junk on a null set of times does not reach the time integral.
+Scope: the inequality at a single horizon `T`. The dichotomy's first branch (the integrated
+intensity equals its mean almost surely) is the degenerate case; Bagaria's strict reading is the
+other branch, and a lower bound on the strictness gap is not derived. Per-time integrability of
+`h` holds off a null set of times, so the mean hazard's junk on a null set of times does not
+reach the time integral.
 
 ## Main definitions
 
@@ -78,7 +77,7 @@ convexity, default probability, MSC 91G40, MSC 60G55, JEL G12
 
 namespace MathFin.Cox
 
-open MeasureTheory ProbabilityTheory Real MathFin
+open MeasureTheory ProbabilityTheory Real MathFin MathFin.MixingJensen
 open scoped NNReal ENNReal
 
 /-- The survival curve of the mean-intensity hazard is the exponential of the negative mean
@@ -103,8 +102,7 @@ under a probability mixing law `μ₁` at a horizon `T ≥ 0`, for a random haza
 nonnegative sections, jointly measurable in `(s, ω)`, whose paths are interval-integrable on
 `[0, T]` almost surely and whose integrated intensity is integrable in the mean, the mixed
 survival integral `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least the survival curve of the
-mean-intensity hazard, `hazardSurvival (fun s ↦ ∫ ω, h s ω) T`; the dichotomy's equality branch
-(`exp_jensen_eq_of_ae_const`) covers the deterministic case. -/
+mean-intensity hazard, `hazardSurvival (fun s ↦ ∫ ω, h s ω) T`. -/
 theorem cox_mixingSurvival_ge_meanIntensitySurvival
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -123,8 +121,8 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
 /-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
 `cox_mixingSurvival_ge_meanIntensitySurvival`, either the integrated intensity equals its own
 mean almost surely, or the mixed survival integral is strictly greater than the survival curve
-of the mean-intensity hazard: a random intensity survives strictly better than its own average.
-A deterministic intensity is one case of the equality branch. -/
+of the mean-intensity hazard: an intensity whose integrated value is not almost surely constant
+survives strictly better than the mean-intensity hazard. -/
 theorem cox_mixingSurvival_gt_or_intensityConst
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)

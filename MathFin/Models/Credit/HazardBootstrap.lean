@@ -245,7 +245,8 @@ after Calculation 16.6): at `T > 0` two flat curves carry the same fair spread e
 when the products `λ₁ · (1 − R₁)` and `λ₂ · (1 − R₂)` agree. A quoted spread pins down
 the product `λ · (1 − R)` and neither factor — which is why recovery is fixed by
 convention, not calibrated (Hull eq. 24.2 reads the product off a quote as the average
-hazard `s(T)/(1 − R)`). -/
+hazard `s(T)/(1 − R)`). A corollary of the credit triangle (`Cox.cdsFairSpreadTV_const`),
+which gives both fair spreads as `λ · (1 − R)`. -/
 theorem cdsFairSpreadTV_flat_eq_iff {r T lam₁ lam₂ R₁ R₂ : ℝ} (hT : 0 < T) :
     Cox.cdsFairSpreadTV r (fun _ ↦ lam₁) R₁ T = Cox.cdsFairSpreadTV r (fun _ ↦ lam₂) R₂ T
       ↔ lam₁ * (1 - R₁) = lam₂ * (1 - R₂) := by

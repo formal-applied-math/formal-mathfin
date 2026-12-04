@@ -183,10 +183,10 @@ that difference of integrals, and the identity needs no integrability. Reading t
 measure as the physical one and the numéraire reciprocal as the chapter's kernel — the
 discount factor times the density — this is the chapter's display: the gap between the
 T-forward and the physical mean of the same payoff is the
-covariance of the payoff with the numéraire reciprocal, over the reciprocal's mean. Instantiating
-`X := I_T/I₀` puts the zero-coupon swap's floating leg on the left, so the breakeven
-factor `Pʳ(0,T)/Pⁿ(0,T)` is its T-forward mean (`forwardIndex_eq`:
-`𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`), not its physical mean. The proof is `MathFin.forwardMeasure_price`
+covariance of the payoff with the numéraire reciprocal, over the reciprocal's mean. One may
+instantiate `X := I_T/I₀`, the zero-coupon swap's floating leg, whose T-forward mean is the
+breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` (`forwardIndex_eq`: `𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`); the
+theorem itself is stated for every `X`. The proof is `MathFin.forwardMeasure_price`
 and field algebra. -/
 theorem forwardMeasure_mean_eq_add_cov {B X : Ω → ℝ}
     (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :

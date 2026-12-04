@@ -36,10 +36,9 @@ is the one-time marginal law only).
 
 ## References
 
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3, the compound-Poisson
-  generating function these moments are differentiated from (the locus the aggregate-loss MGF entry
-  `MathFin/Probability/Jumps/CompoundPoissonMGF.lean` cites; the book itself was not consulted for
-  this contribution)
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], the compound-Poisson
+  generating function these moments are differentiated from (cited, without a locator, by the
+  aggregate-loss MGF entry `MathFin/Probability/Jumps/CompoundPoissonMGF.lean`)
 * [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], Ch. I, the classical
   risk process and its first two moments (cited at chapter level)
 

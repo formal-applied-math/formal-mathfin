@@ -88,7 +88,11 @@ private lemma discounted_bsLimit_exercise {r σ T S₀ K : ℝ}
         (BlackScholes.value_digitalCall (T := t) hbs)
 
 /-- For positive spot, strike, volatility and maturity, the CRR cash-or-nothing call price
-converges to `e^{−rT} Φ(d₂)` if every positive-step tree is arbitrage-free. -/
+converges to `e^{−rT} Φ(d₂)` if every positive-step tree is arbitrage-free.
+
+The hypothesis `hna` holds whenever `|r| √T < σ`: `binomialNoArb_crr` gives `BinomialNoArb` for
+every `n > 0` under that bound (it fails for fixed `n` once `|r|` is large enough that `e^{rΔt}`
+leaves `[d, u]`, so the bound is a sufficient condition, not a necessary one). -/
 theorem binomialPrice_cash_or_nothing_tendsto_bs {r σ T S₀ K : ℝ}
     (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)
     (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :

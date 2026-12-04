@@ -2253,13 +2253,9 @@ attribute [blueprint "thm:potential-future-exposure"
 
 attribute [blueprint "thm:cramer-lundberg-claims"
   (title := "Cramér–Lundberg claims")
-  (statement := /-- For a Poisson($\lambda$) claim count $N$ independent of i.i.d. claim sizes
-  whose moment generating function is finite near $0$, the aggregate claims
-  $S = \sum_{i<N} X_i$ satisfy $\mathbb E[S] = \lambda\,\mathbb E[X_0]$ and
-  $\mathrm{Var}[S] = \lambda\,\mathbb E[X_0^2]$: the first two Lundberg moments
-  (`integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`). At the count up to time $t$
-  of a Poisson process of rate $\lambda$ this is the classical $\mathbb E[S_t] =
-  \lambda t\mu_1$ and $\mathrm{Var}[S_t] = \lambda t\mu_2$. The compensated claims process
-  $S_t - \lambda\mu_1 t$, a martingale in the filtration of the count, is not covered: it
-  needs the counting process's independent increments. -/)]
+  (statement := /-- For a Poisson($\lambda t$) claim count $N$ independent of i.i.d. claim sizes
+  $X_i$ whose moment generating function is finite near $0$, the aggregate claims
+  $S = \sum_{i<N} X_i$ satisfy $\mathbb E[S] = \lambda t\,\mathbb E[X_0]$ and
+  $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$
+  (`integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`). -/)]
   MathFin.integral_compoundSum_of_poissonCount

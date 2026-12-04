@@ -36,7 +36,9 @@ The terminal variance `ouVar σ κ t` is the number `vasicekSDEVariance σ κ t`
 `vasicekKernel_integral_sq` (`Models/Rates/VasicekSDEGaussian.lean`), and the second moment
 `ouSemigroup_sq_eq` is the closed form of `ouProcess_integral_sq`
 (`Models/Rates/CIRSquaredOU.lean`) under its κ = k/2 parametrization. This module sits below
-the `Models/` layer and cannot import these, and the equalities are not proved here.
+the `Models/` layer and cannot import these; the join is `Models/Rates/VasicekOUSemigroup.lean`
+(`ouVar_eq_vasicekSDEVariance`, and `𝔼[f(r_T − θ)] = ouSemigroup f σ κ T (r₀ − θ)` for the
+Vasicek short rate).
 
 ## Main definitions
 

@@ -564,7 +564,7 @@
       },
       "metadata": {
         "chapter": 11,
-        "reference": "Aggregate claims moments (collective risk theory; Klugman-Panjer-Willmot, Loss Models, Thm 9.3; Asmussen and Albrecher, Ruin Probabilities, Ch. I)",
+        "reference": "Aggregate claims moments (collective risk theory; Klugman-Panjer-Willmot, Loss Models; Asmussen and Albrecher, Ruin Probabilities, Ch. I)",
         "citations": [
           {
             "key": "KlugmanPanjerWillmot"

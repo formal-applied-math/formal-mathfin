@@ -11,9 +11,11 @@ public import MathFin.Models.Rates.Inflation
 /-!
 # Jarrow–Yildirim: the identification and the real-rate drift shift
 
-The two model-level facts that the landed inflation layer
-(`Models/Rates/Inflation.lean`, `Models/Rates/JarrowYildirim.lean`) carries as hypotheses. Both
-are stated here as one-time laws at a horizon `S` (terminal distributions of Wiener integrals
+This is not the SDE statement of Bagaria's eq. (17.9). Two model-level facts that the landed
+inflation layer (`Models/Rates/Inflation.lean`, `Models/Rates/JarrowYildirim.lean`) carries as
+hypotheses are stated here: one is a change-of-measure identity that holds by the definition of
+the index, the other a one-horizon Gaussian law. Both are stated here as one-time laws at a horizon
+`S` (terminal distributions of Wiener integrals
 against one pre-Brownian motion), not as SDE statements: the drift shift keeps its variance and
 moves its mean; the identification is a change-of-measure transport. The SDE shape of Bagaria's
 Calculation 17.7 is not claimed: the library's Itô formulae cover one Brownian driver
@@ -29,12 +31,16 @@ nominal and real bank-account terminals, and
 
 the `S`-forward measure of `1/ε`. Its density is `dQʳ/dQn = ε`. Reading `Qʳ` as the numéraire
 measure of `I·Bʳ` for the index `I = I₀·ε·Bⁿ/Bʳ` — the change of country of Bagaria §17.3,
-with the price index in the place of the exchange rate — is an informal identification, exact
+with the price index in the place of the exchange rate — is an informal reading, exact
 for `I₀ > 0` and `Bʳ > 0` and not proved here; the theorems below price through
-`forwardMeasure_price` directly.
+`forwardMeasure_price` directly. `Bʳ` is an arbitrary positive account, not tied to the real
+short rate.
 
 * **The identification** (`indexLinkedBond_realCurve_price`, the `hident` of `Inflation.lean`):
-  with the index `I` so defined, the index-linked bond is priced on the real curve,
+  it holds by construction. `jyIndexTerminal` is defined as `I₀·ε·Bⁿ/Bʳ` and `Qʳ` is the forward
+  measure of `1/ε`, so the identity is `forwardMeasure_price`, the change-of-measure identity;
+  nothing ties `Bʳ` to a real short rate. With the index `I` so defined, the index-linked bond is
+  priced on the real curve,
 
   `𝔼^{Qn}[I / Bⁿ] = I₀ · Pʳ`,  where `Pʳ = 𝔼^{Qʳ}[1/Bʳ]`,
 
@@ -46,9 +52,10 @@ for `I₀ > 0` and `Bʳ > 0` and not proved here; the theorems below price throu
 * **The real-rate drift shift** (`realRate_hasLaw_realMeasure`, eq. (17.9)): the real short rate
   `r = m + σ_r·∫₀ˢ f dB` under `Qn` has, under `Qʳ`, the same variance and a mean higher by
   `σ_r·⟪f, g⟫`; with the drivers' covariance tied to the correlation and the index volatility by
-  `⟪f, g⟫ = ρ_{rI}·σ_I·S`, the shift is `ρ_{rI}σ_rσ_I·S`. Read from the nominal side — eq.
-  (17.9)'s printed direction — the real rate's drift under `Qn` is its own-measure drift plus
-  `δ = −ρ_{rI}σ_rσ_I` per unit time.
+  `⟪f, g⟫ = ρ_{rI}·σ_I·S`, the shift is `ρ_{rI}σ_rσ_I·S`. This is the one-horizon law only; that the
+  drift under `Qn`
+  carries `δ = −ρ_{rI}σ_rσ_I` per unit time (eq. (17.9)'s printed SDE form) is not proved. The
+  hypothesis `hρ` does not constrain `|ρ_{rI}| ≤ 1`.
 
 ## Main definitions
 
@@ -60,8 +67,8 @@ for `I₀ > 0` and `Bʳ > 0` and not proved here; the theorems below price throu
 
 * `integral_jyExchangeDensity_eq_one`: `𝔼[ε] = 1` — the Doléans normalization that makes `Qʳ` a
   probability measure with `P = 𝔼[1/(1/ε)] = 1`.
-* `realRate_hasLaw_realMeasure`: the real rate under `Qʳ`; the drift shift
-  `δ = −ρ_{rI}σ_rσ_I` of eq. (17.9).
+* `realRate_hasLaw_realMeasure`: the real rate under `Qʳ`; the one-horizon mean shift
+  `σ_r·⟪f, g⟫` (`ρ_{rI}σ_rσ_I·S` under `hρ`), the terminal-law form of eq. (17.9).
 * `indexLinkedBond_realCurve_price`: the identification, `𝔼^{Qn}[I/Bⁿ] = I₀·𝔼^{Qʳ}[1/Bʳ]`.
 * `forwardIndex_eq_of_realCurve_price`, `breakeven_eq_of_realCurve_price`: eqs. (17.6)/(17.7)
   hold in the model without the identification hypothesis.
@@ -161,18 +168,20 @@ theorem integral_jyExchangeDensity_eq_one (hB : IsPreBrownianReal B Qn) (S : ℝ
   rw [hint, hnorm, h, show ((-1 : ℝ) ^ 2) = 1 from by norm_num, one_mul, neg_add_cancel,
     Real.exp_zero]
 
-/-- **The real rate under the real economy's measure** — the drift shift `δ = −ρ_{rI}σ_rσ_I`
-(Bagaria ch. 17 §17.4, Calculation 17.7, eq. (17.9)), in one-time-law form. The real short rate
+/-- **The real rate under the real economy's measure** — the one-horizon mean shift
+`σ_r·⟪f, g⟫`, i.e. `ρ_{rI}σ_rσ_I·S` under `hρ` (Bagaria ch. 17 §17.4, Calculation 17.7,
+eq. (17.9)), in one-time-law form; the SDE-level drift `−ρ_{rI}σ_rσ_I` is not proved. The real short
+rate
 is `r = m + σ_r·∫₀ˢ f dB` under the nominal measure `Qn` (`f` its driver kernel), and the price
 index rides the driver kernel `g`. The measure `Qʳ := forwardMeasure Qn (jyRealMeasureAccount
 hB S g)` — the `S`-forward measure of `1/ε`, `ε` the normalized index-driver exponential, the
 numéraire measure of the index-linked real account (`indexLinkedBond_realCurve_price`) — is the
 real economy's own measure. Under it the rate keeps its variance and its mean shifts by
 `σ_r·⟪f, g⟫`; with the drivers' covariance tied to the correlation and the index volatility by
-`hρ : ⟪f, g⟫_ℝ = ρ_{rI}·σ_I·S`, the shift is `ρ_{rI}σ_rσ_I·S`. Read from the nominal side —
-eq. (17.9)'s printed direction — the real rate's drift under `Qn` is its own-measure drift plus
-`δ = −ρ_{rI}σ_rσ_I` per unit time: the quanto adjustment with the real rate in the place of the
-foreign asset and the price index in the place of the exchange rate.
+`hρ : ⟪f, g⟫_ℝ = ρ_{rI}·σ_I·S`, the shift is `ρ_{rI}σ_rσ_I·S`: the quanto adjustment with the
+real rate in the place of the foreign asset and the price index in the place of the exchange
+rate, at one horizon. That the drift under `Qn` is `−ρ_{rI}σ_rσ_I` per unit time at every `t`
+is not proved. `hρ` is a constraint on `⟪f, g⟫` only; it does not bound `|ρ_{rI}| ≤ 1`.
 
 The hypotheses hold jointly with `f` the unit kernel (`⟪f, f⟫ = S`, so the variance is
 `σ_r²·S`) and `g = σ_I·(ρ_{rI}·1 + √(1−ρ_{rI}²)·h)` for any kernel `h` orthogonal to `1` with
@@ -231,7 +240,8 @@ private theorem one_div_jyRealMeasureAccount (hB : IsPreBrownianReal B Qn) (S : 
 
 /-- **The identification: the index-linked bond is priced on the real curve** (Bagaria ch. 17
 §17.3, Calculation 17.5; this is the `hident` hypothesis of
-`MathFin.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, derived). With the index the
+`MathFin.Inflation.ZCSwap.forwardIndex_eq` and `breakeven_eq`, discharged by the model's
+definition of the index, not derived from dynamics). With the index the
 exchange rate `jyIndexTerminal hB S g I₀ Bn Br = I₀·ε·Bⁿ/Bʳ` (`ε` the normalized index-driver
 exponential) and `Qʳ = forwardMeasure Qn (jyRealMeasureAccount hB S g)` — read informally as the
 numéraire measure of `I·Bʳ` (its density there is `I·Bʳ/(I₀·Bⁿ) = ε`, at `I₀ > 0`, `Bʳ > 0`;
@@ -242,8 +252,10 @@ priced on the real discount curve:
 
 `Bⁿ` is the nominal money-market terminal, `Bʳ` the real one; only the positivity of `Bⁿ` is
 assumed, which the proof cancels. The statement carries no hypothesis on `Bʳ`: the identity
-holds verbatim at `Bʳ = 0`, where both sides are the junk value `0`. The content is the
-change-of-measure transport of `MathFin.forwardMeasure_price` at the normalized driver, whose
+holds verbatim at `Bʳ = 0`, where both sides are the junk value `0`. The index is defined so that
+this
+holds, and the statement reduces to the change-of-measure identity
+`MathFin.forwardMeasure_price` at the normalized driver, whose
 normalisation `𝔼[1/(1/ε)] = 1` is `integral_jyExchangeDensity_eq_one`. -/
 theorem indexLinkedBond_realCurve_price (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ)))) (I₀ : ℝ) (Bn Br : Ω → ℝ)

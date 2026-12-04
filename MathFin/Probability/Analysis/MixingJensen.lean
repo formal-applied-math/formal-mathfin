@@ -39,6 +39,8 @@ identifications.
 
 ## Main results
 
+All declarations live in the namespace `MathFin.MixingJensen`.
+
 * `integrable_exp_neg_of_nonneg`: under a finite measure, the exponential of the negative of
   a measurable nonnegative random variable is integrable (bounded by 1).
 * `exp_jensen_of_nonneg`, `exp_jensen_strict_of_nonneg`, `exp_jensen_eq_of_ae_const`: the
@@ -63,7 +65,7 @@ MSC 60E15, MSC 28A25
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFin.MixingJensen
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -111,31 +113,25 @@ theorem exp_jensen_strict_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : 
         < ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ := by
   have hgi : Integrable (fun ω ↦ rexp (-Λ ω)) μ := integrable_exp_neg_of_nonneg hmeas hnn
   have hsc : StrictConvexOn ℝ (Set.univ : Set ℝ) rexp := strictConvexOn_exp
+  have havg : (⨍ (x : Ω), (-Λ) x ∂μ) = -(∫ ω' : Ω, Λ ω' ∂μ) := by
+    rw [average_neg (f := Λ), average_eq_integral]
   rcases StrictConvexOn.ae_eq_const_or_map_average_lt hsc
       Real.continuous_exp.continuousOn isClosed_univ
       (Filter.Eventually.of_forall fun ω ↦ Set.mem_univ _)
       hint.neg hgi with hconst | hstrict
   · left
-    have havg : (⨍ (x : Ω), (-Λ) x ∂μ) = -(∫ ω' : Ω, Λ ω' ∂μ) := by
-      rw [average_neg (f := Λ), average_eq_integral]
     filter_upwards [hconst] with ω hω
     simp only [Pi.neg_apply, Function.const_apply] at hω
-    have h3 : -(Λ ω) = -(∫ ω' : Ω, Λ ω' ∂μ) := hω.trans havg
-    linarith
+    linarith [hω.trans havg]
   · right
     have havg2 : (⨍ (x : Ω), rexp ((-Λ) x) ∂μ)
         = ∫ ω' : Ω, rexp (-Λ ω') ∂μ :=
       average_eq_integral (f := fun x : Ω ↦ rexp ((-Λ) x)) (μ := μ)
-    have hident : ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ)))
-        = ENNReal.ofReal (rexp (⨍ (x : Ω), (-Λ) x ∂μ)) := by
-      have havg' : ⨍ (x : Ω), (-fun ω : Ω ↦ Λ ω) x ∂μ = -(∫ ω' : Ω, Λ ω' ∂μ) := by
-        rw [average_neg (f := Λ), average_eq_integral]
-      rw [havg']
     have hconv : ENNReal.ofReal (∫ ω' : Ω, rexp (-Λ ω') ∂μ)
         = ∫⁻ ω' : Ω, ENNReal.ofReal (rexp (-Λ ω')) ∂μ :=
       ofReal_integral_eq_lintegral_ofReal hgi
         (Filter.Eventually.of_forall fun ω ↦ Real.exp_nonneg _)
-    rw [hident, ← hconv, ← havg2]
+    rw [← havg, ← hconv, ← havg2]
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.exp_nonneg _)).2 hstrict
 
 /-- **Equality in `exp_jensen_of_nonneg` for an a.s. constant random variable**: if `Λ`
@@ -224,4 +220,4 @@ theorem runningIntegral_mean_eq {Ω : Type*} {m : MeasurableSpace Ω} {μ : Meas
   simp only [intervalIntegral.integral_of_le hT] at hmean ⊢
   rw [← hmean]
 
-end MathFin
+end MathFin.MixingJensen
