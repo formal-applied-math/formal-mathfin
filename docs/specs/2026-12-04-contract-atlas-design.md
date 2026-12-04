@@ -610,3 +610,60 @@ Scope of the 100. The list favours breadth across the field and the contracts th
 name. Some rows (TARN, cliquet, swing) are desk products whose theorems are value bounds and
 parities rather than landmarks. They are on the list because the language should be able to
 write them, not because each needs a blueprint node.
+
+---
+
+## 7. Progress
+
+### 2026-12-04, the first pass
+
+**The atlas as data** (M8, first step). `docs/contracts.toml` holds the hundred rows and the eleven
+classes; `python3 -m tools.verify.contract_atlas check` holds them against the library (every name
+resolves, every `Contract` or `Payoff` definition sits in a row or the helper list) and
+`… matrix <decl-index.json>` draws the contract × family matrix, which the docs site renders as
+`contracts.html`. After this pass: W 34, E 20, U 26, V 7, X 8, P 12, A 2, H 7.
+
+**Wave R, begun** (M1). `zeroCouponBond T` (`Contracts/Instruments/FixedIncome.lean`) pays 1 at
+`T`. `bondPriceDisc` and `bondPriceKeyRate` are defined as sums of its `Contract.value`s on the
+yield's discount curve `(1 + y)^{−⌊u⌋}`, and their sums of discounted cash flows are theorems
+(`bondPriceDisc_eq_sum`, `bondPriceKeyRate_eq_sum`); `dirtyPrice` and `cleanPrice` inherit the
+foundation. The statements that wrote the bond as `.pay T (.const 1)` (the conditional bond price,
+the deterministic and Vasicek bond prices, the FX forward's domestic bond, the static hedge's bond
+leg) now name `zeroCouponBond`, so the atlas places them on row 1; `value_pay_const_one` is renamed
+`value_zeroCouponBond`. M9: `vasicekBondV` is the variance of the integrated short rate, not a
+price; the trunk table lists `vasicekBondPrice` in its place. Not yet re-founded: `zcb` (a
+function of a rate and two real dates, where `Contract` dates are `ℝ≥0`, so it waits for the
+short-rate market's `priceAt` form, `priceAt_pay_eq_zcb`, to become its definition),
+`vasicekBondPrice` and `bondForwardPrice`.
+
+**Wave N** (M2). Nodes for the natural Brownian filtration, the Wiener integral, state-price
+pricing, the CRR risk-neutral probability, the Black–Scholes law, the jump-diffusion log-return,
+Gaussian VaR and ES, and the Gaussian expected-shortfall theorem. CAPM beta and the Kelly fraction
+are not re-tagged: `docs/blueprint_retired.toml` folded them into `thm:capm-equilibrium` and
+`thm:kelly-criterion` as waypoints, and that decision stands. Deferred: `survivalProbability`
+(tagging it needs an import restructure first; five entries wait on it) and
+`minPortfolioVarTwo` (no theorem ties it to the portfolio node yet).
+
+**Wave P** (M4). Static equivalence is a `Setoid` on `Contract` rather than a bare
+`Contract.Equiv`: `a ≈ b` reads as the mathematics does, and `Setoid.trans`/`Setoid.symm` chain
+parities (the call is the gap call at its own strike, which is an asset-or-nothing call less
+digitals). `Contract.value_congr` is the node `thm:static-parity`, `Market.price_congr` its market
+form, and put–call parity now proves through it. Written: the asset-or-nothing and gap calls, the
+straddle and strangle, the butterfly, the box spread, the up-and-out barrier, the floorlet and the
+floor (rows 15, 16, 18, 19, 20, 36, 60). The parities as equivalences: call = put + forward,
+call = AoN − K·CoN, gap = AoN − K₁·CoN, box = (K₂ − K₁) bonds, in + out = vanilla,
+cap − floor = swaplets; in every model the box needs no hypothesis and the others the
+integrability of their legs; the butterfly's price is nonnegative in every market. Five corpus
+entries publish them. Left for later waves: the parities of rows 3, 5, 11, 28, 39, 51, 55, 63,
+78, 80, 86 and 96, which need U or V rows (an observed rate tied by a bundle, a value node) or a
+payment at a hitting time.
+
+**Not started.** M3 (one home for instruments), M5–M7, and waves B, D, Q, J.
+
+**A finding for wave B.** `bsV` cannot simply become a market price with the closed form as a
+theorem: at `σ = 0` or `T = 0` the closed form divides by `σ√T`, which Lean evaluates to `0`, so
+`bsV` there is a junk value and differs from the market price of the call, which at `σ = 0` is
+`(S₀ − K e^{−rT})⁺`. Re-founding it by definition changes its value at the degenerate parameters, and
+every theorem stated without `0 < σ` and `0 < T` has to be read again. The wave should first list
+the `bsV` theorems that hold at the degenerate parameters and decide, for each, whether it keeps
+the closed form's value or the price's.

@@ -2254,15 +2254,17 @@ attribute [blueprint "thm:hedged-position-risk"
 
 attribute [blueprint "def:gaussian-value-at-risk"
   (title := "Gaussian value at risk")
-  (statement := /-- The value at risk $\mu + \sigma z$ of a loss $L \sim N(\mu, \sigma^2)$ at the
-  quantile $z = \Phi^{-1}(\alpha)$. -/)]
+  (statement := /-- The value at risk $\mu + \sigma z$ of a loss $L \sim N(\mu, \sigma^2)$,
+  $\sigma \ge 0$, at the level $\alpha \in (0,1)$ and the quantile $z = \Phi^{-1}(\alpha)$
+  (`valueAtRisk_of_hasLaw_gaussianReal`). -/)]
   MathFin.gaussianVaR
 
 attribute [blueprint "def:gaussian-expected-shortfall"
   (title := "Gaussian expected shortfall")
   (statement := /-- The expected shortfall $\mu + \sigma\,\varphi(z)/(1 - \alpha)$ of a loss
-  $L \sim N(\mu, \sigma^2)$ at the level $\alpha$ and the quantile $z = \Phi^{-1}(\alpha)$,
-  $\varphi$ the standard normal density. -/)]
+  $L \sim N(\mu, \sigma^2)$, $\sigma > 0$, at the level $\alpha \in (0,1)$ and the quantile
+  $z = \Phi^{-1}(\alpha)$, $\varphi$ the standard normal density
+  (`expectedShortfall_of_hasLaw_gaussianReal`). -/)]
   MathFin.gaussianCVaR
 
 attribute [blueprint "thm:gaussian-expected-shortfall"

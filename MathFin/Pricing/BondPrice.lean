@@ -69,7 +69,7 @@ noncomputable def bondPrice (Q : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (D 
 /-- **The bond price is the price at `t` of one unit paid at `T`**: in a market whose deflator
 `N 0 / N t` is the discount factor, `P(t, T)` is `Market.priceAt` of the payment of `1` at `T`. -/
 theorem bondPrice_deflator_eq_priceAt (M : Market ι Ω) (Q : Measure Ω) (t T : ℝ≥0) :
-    bondPrice Q M.𝓕 M.deflator t T = M.priceAt Q t (.pay T (.const 1)) := by
+    bondPrice Q M.𝓕 M.deflator t T = M.priceAt Q t (zeroCouponBond T) := by
   funext ω
   simp [Market.priceAt, bondPrice, Contract.pathPV, Contract.cashflows, Payoff.eval]
 
@@ -108,7 +108,7 @@ deterministic `f`, then under any finite measure the market's price at `t` of on
 `bondPrice_deterministic`). -/
 theorem priceAt_pay_one_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
     (hf : ∀ t ω, M.numeraire t ω = f t) (Q : Measure Ω) [IsFiniteMeasure Q] (t T : ℝ≥0) :
-    M.priceAt Q t (.pay T (.const 1)) = fun _ ↦ f t / f T := by
+    M.priceAt Q t (zeroCouponBond T) = fun _ ↦ f t / f T := by
   rw [← bondPrice_deflator_eq_priceAt, funext₂ (deflator_of_numeraire hf),
     bondPrice_deterministic]
   funext ω

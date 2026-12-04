@@ -178,8 +178,8 @@ theorem integral_call_sub_put {μ : Measure Ω} [IsProbabilityMeasure μ] {f : �
 /-! ### The other static parities, in every model -/
 
 /-- **A box spread is worth `K₂ − K₁` zero-coupon bonds**, under every measure, deflator and
-model, with no hypothesis: it pays `K₂ − K₁` at `T` on every path (`boxSpread_equiv`), and `value`
-is homogeneous unconditionally. -/
+model, with no hypothesis: on every path its payments at `T` sum to `K₂ − K₁`
+(`boxSpread_equiv`), and `value` is homogeneous unconditionally. -/
 theorem value_boxSpread (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ)
     (K₁ K₂ : ℝ) (T : ℝ≥0) :
     (boxSpread K₁ K₂ T).value Q D X

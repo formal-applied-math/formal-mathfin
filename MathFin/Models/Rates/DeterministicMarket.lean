@@ -218,7 +218,7 @@ money market `e^{rt}`, under any finite measure, the price at `t` of one unit pa
 `zcb r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
 theorem priceAt_pay_eq_zcb (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
     (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (t T : ℝ≥0) :
-    M.priceAt Q t (.pay T (.const 1)) = fun _ ↦ MathFin.zcb r t T := by
+    M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcb r t T := by
   rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
   funext ω
   rw [MathFin.zcb, ← Real.exp_sub]

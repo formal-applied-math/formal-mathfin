@@ -27,8 +27,9 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 The static parities are statically equivalent contracts (`a ≈ b`, `Contract.setoid`): the call is a
 put plus a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
 asset-or-nothing call less `K₁` cash-or-nothing calls; the box spread is `K₂ − K₁` zero-coupon
-bonds; the knock-in and the knock-out together are the vanilla. Each therefore holds for values in
-every model (`Contract.value_congr`).
+bonds; the knock-in and the knock-out together are the vanilla. So each contract has the value of
+its equivalent in every model (`Contract.value_congr`); splitting that value over the legs needs
+only their integrability (`Pricing/Parity.lean`).
 
 ## Main definitions
 
@@ -288,8 +289,8 @@ and short the put at `K₁`), all maturing at `T`. -/
 noncomputable def boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
   .both (cappedCall K₁ K₂ T) (.both (europeanPut K₂ T) (.scale (-1) (europeanPut K₁ T)))
 
-/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically: on every path it pays `K₂ − K₁`
-at `T`, the put–call parities at `K₁` and at `K₂` subtracted. -/
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically: on every path its payments at `T`
+sum to `K₂ − K₁`, the put–call parities at `K₁` and at `K₂` subtracted. -/
 theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
     boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) := fun D s ↦ by
   simp only [boxSpread, cappedCall, europeanCall, europeanCallPayoff, europeanPut,

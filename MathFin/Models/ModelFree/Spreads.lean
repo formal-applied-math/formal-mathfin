@@ -101,8 +101,9 @@ theorem Contracts.pathPV_butterfly_nonneg {D : ℝ≥0 → ℝ} {T : ℝ≥0} (h
   nlinarith [mul_nonneg hD hb]
 
 /-- **A butterfly has a nonnegative price in every market**, under every measure: the deflator is
-positive and the butterfly pays a nonnegative amount on every path. Equivalently, prices of calls
-are midpoint-convex in the strike wherever the three calls are integrable. -/
+positive and the butterfly pays a nonnegative amount on every path. With the three calls
+integrable, `Contract.value_both` would turn this into the midpoint convexity of call prices in the
+strike, which is not stated here. -/
 theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
     (Q : Measure Ω) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) (T : ℝ≥0) :
     0 ≤ M.price Q (butterfly K h T) :=

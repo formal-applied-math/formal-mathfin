@@ -86,8 +86,8 @@ class = "linear"
 pays = "1 at T"
 status = ["W"]
 lean = ["MathFin.Contracts.zeroCouponBond"]
-library = ["MathFin.Contracts.bondPrice", "MathFin.zcb"]
-have = "`bondPrice`, `zcb` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
+library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcb", "MathFin.zcb"]
+have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcb`; `zcb` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
 targets = "`zcb` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
 nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "frontier:thm:cir-bond-loadings"]
 
@@ -99,8 +99,8 @@ class = "linear"
 pays = "cδ at tᵢ, and 1 at T"
 status = ["W"]
 lean = ["MathFin.Contracts.fixedFlows"]
-library = ["MathFin.Rates.price_fixedFlows_deterministicMarket", "MathFin.Contracts.value_fixedFlows_vasicek", "MathFin.cleanPrice_eq_dirty_sub_accrued", "MathFin.balance_levelPayment"]
-have = "`price_fixedFlows_deterministicMarket`, `value_fixedFlows_vasicek`, `cleanPrice_eq_dirty_sub_accrued`, `balance_levelPayment`"
+library = ["MathFin.Rates.price_fixedFlows_deterministicMarket", "MathFin.Contracts.value_fixedFlows_vasicek", "MathFin.bondPriceDisc_eq_sum", "MathFin.bondPriceKeyRate_eq_sum", "MathFin.cleanPrice_eq_dirty_sub_accrued", "MathFin.balance_levelPayment"]
+have = "`price_fixedFlows_deterministicMarket`, `value_fixedFlows_vasicek`, `bondPriceDisc` and `bondPriceKeyRate` (defined as sums of zero-coupon bond values), `cleanPrice_eq_dirty_sub_accrued`, `balance_levelPayment`"
 targets = "price = Σ cδP(0,tᵢ) + P(0,T) in every market; duration and convexity as derivatives of the price; a loan balance is the `priceAt` of the remaining flows"
 nodes = ["thm:bond-immunization", "thm:key-rate-market-price"]
 

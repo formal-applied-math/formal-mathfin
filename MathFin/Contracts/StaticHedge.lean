@@ -581,7 +581,7 @@ noncomputable def callPortfolio (T : ℝ≥0) : List (ℝ × ℝ) → Contract U
 /-- **The compiled contract** of a static hedge at the date `T`: the bond amount of
 `pay T (const 1)`, the forward amount of `pay T (obs () T)`, and the calls. -/
 noncomputable def StaticHedge.contract (H : StaticHedge) (T : ℝ≥0) : Contract Unit :=
-  .both (.scale H.bondAmount (.pay T (.const 1)))
+  .both (.scale H.bondAmount (zeroCouponBond T))
     (.both (.scale H.forwardAmount (.pay T (.obs () T))) (callPortfolio T H.calls))
 
 /-- **The compiler is correct on the fragment**: the payoff is the value of its portfolio at the
