@@ -443,6 +443,7 @@ public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Forwards.TriangleArbitrage
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFin.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
 -- Phase 31: Pricing entry points from IsPreBrownian (composite corollaries)

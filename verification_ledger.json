@@ -4014,6 +4014,13 @@
       "input_hash": "ab9589f5902734c4230838a3b9d32910deb273e728bfa80a9e5e87c8df3807df",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-strike-strip-tail-bounds": {
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "date": "2026-12-03",
+      "elapsed_s": 3.7,
+      "input_hash": "2202efb85d1763d486cbc1b252a7c78041ab38bc7c332030433ce61c73549191",
+      "verified_at_commit": "848f045"
+    },
     "mf-superhedging-bounded-below": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-01",
