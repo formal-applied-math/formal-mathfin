@@ -163,7 +163,8 @@ theorem isStronglyPredictable_localItoIntegral :
         ((eventually_pathLevel_eq (hcont ω) a).mono fun _ h ↦ h.symm)
   exact (measurable_apply_countable (mΩ := (natFiltration hBmeas).predictable)
     (f := fun N p ↦ clipItoMod (μ := μ) T hBmeas hadap hcont N p.1 p.2)
-    (fun _ ↦ (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _).measurable)
+    (fun _ ↦ (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont _).measurable)
     hL.measurable).stronglyMeasurable
 
 end ItoIntegralLocalised

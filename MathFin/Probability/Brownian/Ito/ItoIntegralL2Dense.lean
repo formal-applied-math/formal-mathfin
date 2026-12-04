@@ -321,7 +321,8 @@ along the (now dense) `simpleAssembly` via `LinearMap.extendOfNorm`. Its domain
 noncomputable def itoIntegralL2 (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
-  (itoAssembly (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas).extendOfNorm (simpleAssembly (μ := μ) hBmeas)
+  (itoAssembly (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas).extendOfNorm
+      (simpleAssembly (μ := μ) hBmeas)
 
 /-- **The unbounded-horizon Itô isometry.** For every `f ∈ Lp 2 trim_full`,
 `‖itoIntegralL2 f‖ = ‖f‖`. -/
@@ -331,15 +332,18 @@ theorem itoIntegralL2_norm (hBmeas : ∀ t, Measurable (B t))
     ‖itoIntegralL2 (μ := μ) hB hBmeas f‖ = ‖f‖ := by
   rw [itoIntegralL2]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
-    (simpleAssembly_denseRange (μ := μ) hBmeas) (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas) f
+    (simpleAssembly_denseRange (μ := μ) hBmeas)
+        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas) f
 
 /-- **The `[0,∞)` integral of a simple process is its explicit simple integral**
 `itoSimpleLp V` (`extendOfNorm` on the dense embedding). -/
 lemma itoIntegralL2_simpleAssembly (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-    itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) = itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas V := by
+    itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) = itoSimpleLp
+        (hB.isFilteredPreBrownian hBmeas) hBmeas V := by
   rw [itoIntegralL2, LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hBmeas)
-    ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩]
+    ⟨1, fun W ↦ by rw [one_mul]; exact
+        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩]
   rfl
 
 end ItoIntegralL2

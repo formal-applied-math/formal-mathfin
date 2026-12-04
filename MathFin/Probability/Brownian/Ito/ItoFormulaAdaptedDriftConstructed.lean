@@ -400,11 +400,13 @@ theorem itoDrift_expectation_identity_adapted_at_adaptedItoProcess (hB : IsPreBr
   -- the hypotheses of the discrete route, for `M t = itoContinuousMod φ (t ∧ T)`
   have hMadap (t : ℝ≥0) :
       StronglyMeasurable[natFiltration hBmeas t] (itoContinuousMod T hBmeas φ (min t T)) :=
-    ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).stronglyAdapted
+    ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+        φ).stronglyAdapted
       (min t T)).mono ((natFiltration hBmeas).mono (min_le_left t T))
   have hXcont : ∀ᵐ ω ∂μ, Continuous fun s ↦
       c + AdaptedDrift.driftPath β s ω + itoContinuousMod T hBmeas φ (min s T) ω :=
-    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).mono fun ω hω ↦
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).mono fun ω
+        hω ↦
       (continuous_const.add (AdaptedDrift.continuous_driftPath hβcont hβbdd ω)).add
         (hω.comp_continuous (continuous_id.min continuous_const)
           fun s ↦ ⟨zero_le, min_le_right s T⟩)

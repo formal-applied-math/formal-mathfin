@@ -82,7 +82,8 @@ of the augmentation; its martingale identity is `condExp_itoLocalMod`. -/
 theorem martingale_itoLocalMod {G : Set Ω} (hG : MeasurableSet[nullsAlg mΩ μ] G) (hGc : μ Gᶜ = 0)
     (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     Martingale (fun t ω ↦ itoLocalMod G T t hBmeas φ ω) (augFiltration (μ := μ) hBmeas) μ :=
-  ⟨fun i ↦ (((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).stronglyAdapted
+  ⟨fun i ↦ (((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+      hBcont φ).stronglyAdapted
       (min i T)).mono (((natFiltration hBmeas).mono (min_le_left i T)).trans le_sup_left)).indicator
       (le_sup_right (b := nullsAlg mΩ μ) _ hG),
     fun _ _ hij ↦ condExp_itoLocalMod hB T hBmeas hBcont hGc φ hij⟩
@@ -116,7 +117,8 @@ theorem exists_continuous_localMartingale_localItoIntegral :
       ∧ ∀ N : ℕ, ∀ t ∈ Icc 0 T, (∀ s ∈ Icc 0 t, |σ s ω| ≤ N) →
         localItoIntegral (μ := μ) T hBmeas hadap hcont t ω
           = clipItoMod (μ := μ) T hBmeas hadap hcont N t ω) <| by
-    filter_upwards [ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+    filter_upwards [ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn
+        (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
         (processToLp (μ := μ) T hBmeas (clip_adapted hadap N) (clip_continuous hcont N)
           (abs_clip_le N σ)),
       ae_continuousOn_localItoIntegral hB T hBmeas hBcont hadap hcont,

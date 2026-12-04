@@ -106,8 +106,10 @@ theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Mea
   rw [itoProcessCLM_eq_condExpL2, itoIntegralCLM_simpleAssemblyHorizon]
   refine Lp.ext ?_
   simp only [itoSimpleProcessLp, itoSimpleLp]
-  filter_upwards [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t).coeFn_toLp,
-    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas V.val).condExpL2_ae_eq_condExp (𝕜 := ℝ)
+  filter_upwards
+      [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t).coeFn_toLp,
+    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas V.val).condExpL2_ae_eq_condExp
+        (𝕜 := ℝ)
         ((natFiltration hBmeas).le t),
     condExp_itoSimple_eq hB T t hBmeas V.val V.property] with ω hω1 hω2 hω3
   rw [hω2, hω3, hω1]

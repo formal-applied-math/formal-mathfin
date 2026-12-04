@@ -240,7 +240,8 @@ include hB hBcont in
 theorem stronglyAdapted_localItoIntegral :
     StronglyAdapted (natFiltration hBmeas) (localItoIntegral (μ := μ) T hBmeas hadap hcont) :=
   fun t ↦ (measurable_apply_countable (f := fun N ↦ clipItoMod (μ := μ) T hBmeas hadap hcont N t)
-    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _).stronglyAdapted
+    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont _).stronglyAdapted
       t).measurable)
     (measurable_pathLevel
       (fun s hs ↦ ((hadap s).mono ((natFiltration hBmeas).mono hs.2)).measurable)
@@ -252,7 +253,8 @@ theorem ae_continuousOn_localItoIntegral :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoIntegral (μ := μ) T hBmeas hadap hcont t ω)
       (Icc 0 T) := by
   filter_upwards [ae_localItoIntegral_eq hB T hBmeas hBcont hadap hcont,
-    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont
       (processToLp (μ := μ) T hBmeas (clip_adapted hadap N) (clip_continuous hcont N)
         (abs_clip_le N σ))] with ω hω hc
   exact (hc (pathLevel T fun s ↦ σ s ω)).congr fun t ht ↦

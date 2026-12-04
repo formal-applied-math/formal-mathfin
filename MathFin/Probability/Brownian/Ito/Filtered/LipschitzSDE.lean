@@ -104,7 +104,8 @@ theorem exists_continuous_lipschitz_sde_on_small_horizon
   · exact (stronglyMeasurable_const.add (driftContinuousMod_isStronglyPredictable T hBmeas G)).add
       (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H)
   · filter_upwards [driftContinuousMod_continuousOn T hBmeas G,
-      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H] with ω hd hi
+      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H] with ω hd
+          hi
     exact (continuousOn_const.add hd).add hi
   · have hGprod : ⇑G =ᵐ[(timeMeasureHorizon T).prod μ] fun z => b (X z.1 z.2) :=
       ae_eq_of_ae_eq_trim hG

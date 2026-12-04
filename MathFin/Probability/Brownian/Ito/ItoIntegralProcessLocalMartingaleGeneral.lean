@@ -260,7 +260,8 @@ theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
         (𝓝 (itoContinuousMod T hBmeas φ t ω)))
       ∧ ContinuousOn (fun t ↦ itoContinuousMod T hBmeas φ t ω) (Set.Icc 0 T)) <| by
     filter_upwards [itoContinuousMod_tendsto (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ,
-      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ] with ω h1 h2 using ⟨h1, h2⟩
+      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ] with ω h1
+          h2 using ⟨h1, h2⟩
   -- adaptedness to the augmented filtration: a pointwise limit of `G.indicator` of the simple
   -- integrals, each `natFiltration`-measurable
   have hadapt : ∀ i : ℝ≥0, StronglyMeasurable[natFiltration hBmeas i ⊔ nullsAlg m0 μ]

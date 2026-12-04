@@ -448,7 +448,8 @@ automatically lives in `[0,T]`. -/
 noncomputable def itoAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     TBoundedSP T hBmeas →ₗ[ℝ] Lp ℝ 2 μ :=
-  (FilteredIto.CommonL2.itoAssembly (hB.isFilteredPreBrownian hBmeas) hBmeas).comp (TBoundedSP T hBmeas).subtype
+  (FilteredIto.CommonL2.itoAssembly (hB.isFilteredPreBrownian hBmeas) hBmeas).comp
+      (TBoundedSP T hBmeas).subtype
 
 /-- **The T-restricted Itô isometry on simple processes.** Inherits the full
 isometry (`FilteredIto.CommonL2.assembly_isometry`) via the trim-norm equality. -/

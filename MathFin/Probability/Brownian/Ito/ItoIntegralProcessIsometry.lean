@@ -187,8 +187,10 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
       = ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ := by
     rw [lp_two_norm_sq (itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V t)]
     refine integral_congr_ae ?_
-    filter_upwards [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V t).coeFn_toLp] with ω hω
-    rw [show (itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V t : Ω → ℝ) ω = itoSimpleProcess hBmeas V t ω from hω]
+    filter_upwards
+        [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V t).coeFn_toLp] with ω hω
+    rw [show (itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V t : Ω → ℝ) ω =
+        itoSimpleProcess hBmeas V t ω from hω]
   rw [hLHS, itoSimpleProcess_isometry_time (hB.isFilteredPreBrownian hBmeas) hBmeas V t]
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1

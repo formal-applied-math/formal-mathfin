@@ -67,17 +67,20 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
   have hV := (approxSeq T hBmeas φ).choose_spec
   set F : ℕ → Ω → ℝ := fun n ω ↦ itoSimpleProcess hBmeas (V n).val t ω
   have hFmeas : ∀ n, AEStronglyMeasurable (F n) μ :=
-    fun n ↦ (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t).aestronglyMeasurable
+    fun n ↦ (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val
+        t).aestronglyMeasurable
   -- (a) F → itoContinuousMod a.e. ⟹ in measure
   have hmeasG : TendstoInMeasure μ F atTop (fun ω ↦ itoContinuousMod T hBmeas φ t ω) := by
     refine tendstoInMeasure_of_tendsto_ae hFmeas ?_
-    filter_upwards [itoContinuousMod_tendsto (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ] with ω hω using hω t ht
+    filter_upwards [itoContinuousMod_tendsto (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ]
+        with ω hω using hω t ht
   -- (b) F → ⇑(itoProcessCLM T t φ) in measure, from L² convergence
   have hsa : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop (𝓝 φ) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun n ↦ norm_nonneg _) hV
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
-  have hLp : Tendsto (fun n ↦ itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t) atTop
+  have hLp : Tendsto
+      (fun n ↦ itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t) atTop
       (𝓝 (itoProcessCLM hB T t hBmeas φ)) := by
     have hrw : (fun n ↦ itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t)
         = fun n ↦ itoProcessCLM hB T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) :=

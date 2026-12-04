@@ -188,7 +188,8 @@ theorem itoContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T h
         = itoContinuousMod T hBmeas φ (min s t) ω := by
   refine ae_forall_eq_of_continuousOn T
     (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _) ?_ ?_
-  · filter_upwards [itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ] with ω hω
+  · filter_upwards [itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+      φ] with ω hω
     exact hω.comp (continuous_id.min continuous_const).continuousOn
       (fun s hs => ⟨zero_le, (min_le_left s t).trans hs.2⟩)
   · intro s hs

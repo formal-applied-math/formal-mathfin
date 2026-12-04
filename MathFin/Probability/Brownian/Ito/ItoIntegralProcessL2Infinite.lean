@@ -226,7 +226,8 @@ lemma itoProcessCLM_simpleProcessL2Horizon (T t : ℝ≥0) (hBmeas : ∀ u, Meas
     (clampSP_simpleProcessL2Horizon T hBmeas V).symm
   rw [hP1, itoProcessCLM_simpleAssemblyHorizon]
   exact clampSP_itoSimpleProcess T t hBmeas V ht ▸
-    (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (clampSP T hBmeas V) t).coeFn_toLp
+    (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (clampSP T hBmeas V)
+        t).coeFn_toLp
 
 /-! ## Step 2 — horizon consistency
 

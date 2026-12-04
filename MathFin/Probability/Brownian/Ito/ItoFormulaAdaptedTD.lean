@@ -310,8 +310,10 @@ theorem ae_itoContinuousMod_eq_of_le {t : ℝ≥0} (ht : t ≤ T) :
       (Eventually.of_forall fun ω ↦ ?_)).trans
       (itoContinuousMod_modification hB T hBmeas hBcont φT (hs.trans ht)).symm
     rw [hLp]
-  exact ae_forall_eq_of_continuousOn (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) t hBmeas hBcont φt)
-    ((itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φT).mono fun ω h ↦
+  exact ae_forall_eq_of_continuousOn
+      (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) t hBmeas hBcont φt)
+    ((itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φT).mono fun ω
+        h ↦
       h.mono (Icc_subset_Icc_right ht))
     fun s hs ↦ hmod s hs.2
 

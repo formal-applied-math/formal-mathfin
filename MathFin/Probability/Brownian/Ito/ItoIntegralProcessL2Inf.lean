@@ -138,7 +138,8 @@ theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
-  simpa only [hT'eq] using (itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas V).2 t (max t T)
+  simpa only [hT'eq] using
+      (itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas V).2 t (max t T)
       (le_max_left t T)
 
 /-- **Simple-process increment-independence.** For a simple

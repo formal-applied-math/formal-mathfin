@@ -235,7 +235,8 @@ theorem stronglyAdapted_predItoIntegral :
     StronglyAdapted (natFiltration hBmeas) (predItoIntegral (μ := μ) T hBmeas hpred) :=
   fun t ↦ (measurable_apply_countable
     (f := fun N ↦ clipPredMod (μ := μ) T hBmeas hpred N t)
-    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _).stronglyAdapted
+    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont _).stronglyAdapted
       t).measurable)
     (measurable_denseLevel fun s hs ↦ ((hpred.stronglyAdapted s).mono
       ((natFiltration hBmeas).mono hs.2)).measurable)).stronglyMeasurable
@@ -245,7 +246,8 @@ include hB hBcont hσc in
 theorem ae_continuousOn_predItoIntegral :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ predItoIntegral (μ := μ) T hBmeas hpred t ω) (Icc 0 T) := by
   filter_upwards [ae_predItoIntegral_eq hB T hBmeas hBcont hpred hσc, hσc,
-    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont
       (processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
         (abs_clip_le N σ))] with ω hω hc hM
   exact (hM (denseLevel T fun s ↦ σ s ω)).congr fun t ht ↦
@@ -400,7 +402,8 @@ theorem exists_continuous_localMartingale_predItoIntegral :
       ∧ ∀ N : ℕ, ∀ t ∈ Icc 0 T, (∀ s ∈ Icc 0 t, |σ s ω| ≤ N) →
         predItoIntegral (μ := μ) T hBmeas hpred t ω
           = clipPredMod (μ := μ) T hBmeas hpred N t ω) <| by
-    filter_upwards [hσc, ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+    filter_upwards [hσc, ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn
+        (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
         (processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
           (abs_clip_le N σ)),
       ae_continuousOn_predItoIntegral hB T hBmeas hBcont hpred hσc,

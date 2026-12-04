@@ -181,7 +181,8 @@ theorem coeFn_freezingDefect (n : ℕ) (k : {x // x ∈ Finset.range n}) :
     Lp.coeFn_sub (itoProcessCLM hB T (unifPart T n (k.1 + 1)) hBmeas
       (processToLp T hBmeas hadap hcont hbdd)) (itoProcessCLM hB T (unifPart T n k.1) hBmeas
       (processToLp T hBmeas hadap hcont hbdd)),
-    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas (cellStep T hBmeas hadap hbdd n k).val).coeFn_toLp]
+    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas (cellStep T hBmeas hadap hbdd n
+        k).val).coeFn_toLp]
     with ω h1 h2 h3
   rw [h1, Pi.sub_apply, h2, Pi.sub_apply]
   congr 1

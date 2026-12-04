@@ -167,12 +167,16 @@ theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (
     refine Lp.ext ?_
     filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas
         (afterStepSP T a hBmeas Z hZm C hZb V).val).coeFn_toLp,
-      coeFn_mulBddCLM μ hZmΩ hZb (FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas U.val),
-      (FilteredIto.CommonL2.memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas U.val).coeFn_toLp] with ω f1 f2 f3
+      coeFn_mulBddCLM μ hZmΩ hZb
+          (FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas U.val),
+      (FilteredIto.CommonL2.memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas
+          U.val).coeFn_toLp] with ω f1 f2 f3
     rw [show (FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas
           (afterStepSP T a hBmeas Z hZm C hZb V).val : Ω → ℝ) ω
-        = FilteredIto.CommonL2.itoSimple hBmeas (afterStepSP T a hBmeas Z hZm C hZb V).val ω from f1,
-      f2, show (FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas U.val : Ω → ℝ) ω
+        = FilteredIto.CommonL2.itoSimple hBmeas
+          (afterStepSP T a hBmeas Z hZm C hZb V).val ω from f1,
+      f2, show (FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas U.val : Ω
+          → ℝ) ω
         = FilteredIto.CommonL2.itoSimple hBmeas U.val ω from f3]
     exact itoSimple_afterStepSP_smul T a hBmeas Z hZm C hZb V ω
   have h1 := DFunLike.congr_fun hEq φ

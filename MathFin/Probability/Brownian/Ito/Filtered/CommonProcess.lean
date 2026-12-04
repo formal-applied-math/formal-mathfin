@@ -28,6 +28,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## References
 
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 
 ## Tags
 

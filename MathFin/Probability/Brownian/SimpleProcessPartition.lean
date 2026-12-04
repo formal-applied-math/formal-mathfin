@@ -16,8 +16,9 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 The simple-θ Girsanov theorem `MathFin.isExpQMartingale_BthetaSimple` consumes a **single monotone
 partition** `s : ℕ → ℝ≥0` with `𝓕_{s i}`-measurable multipliers `c : ℕ → Ω → ℝ`. The Itô-integral
-density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssemblyHorizon_denseRange`) is
-indexed by `ProbabilityTheory.SimpleProcess`, whose `value : (ℝ≥0 × ℝ≥0) →₀ (Ω → ℝ)` is a `Finsupp`
+density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssemblyHorizon_denseRange`)
+is indexed by `ProbabilityTheory.SimpleProcess`, whose `value : (ℝ≥0 × ℝ≥0) →₀ (Ω → ℝ)` is a
+`Finsupp`
 over **arbitrary overlapping intervals**. This file marshals the latter into the former: sort all
 interval endpoints into a common partition, and read the per-cell multiplier off the process value.
 
@@ -661,7 +662,8 @@ theorem tendstoInMeasure_marshalStochSum (hB : IsPreBrownianReal B μ) (T : ℝ�
   refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
     (tendstoInMeasure_of_tendsto_Lp
       (tendsto_itoAssembly_marshalStepSP hB T hBmeas hpred hC hbdd V hV))
-  exact (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas (marshalStepSP hBmeas T (V n).val (V n).property hC
+  exact (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas (marshalStepSP hBmeas T (V n).val
+      (V n).property hC
     ((marshalEndpoints hBmeas T (V n).val).card - 1)).val).coeFn_toLp
 
 /-- **The stochastic-exponent a.e.-subsequence extraction.** Every subsequence `ns` of the clamped

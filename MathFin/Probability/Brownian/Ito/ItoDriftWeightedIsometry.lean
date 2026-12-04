@@ -193,7 +193,8 @@ theorem stepIncr_stepCLM_ae (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
         =ᵐ[μ] itoSimpleProcess hBmeas (stepσ hBmeas hδadap hδbdd T n).val t := by
     intro t
     rw [itoProcessCLM_simpleAssemblyHorizon hB T t hBmeas (stepσ hBmeas hδadap hδbdd T n)]
-    exact (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (stepσ hBmeas hδadap hδbdd T n).val t).coeFn_toLp
+    exact (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (stepσ hBmeas hδadap
+        hδbdd T n).val t).coeFn_toLp
   filter_upwards [hcoe (unifPart T n (k + 1)), hcoe (unifPart T n k)] with ω h2 h3
   show (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas
         (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω
