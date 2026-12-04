@@ -102,7 +102,9 @@ theorem hasDerivAt_bondPriceDisc
     (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) {y : ℝ} (hy : 1 + y ≠ 0) :
     HasDerivAt (bondPriceDisc s t c)
                (-modifiedNumerator s t c y) y := by
-  unfold bondPriceDisc modifiedNumerator
+  rw [show bondPriceDisc s t c = fun y ↦ ∑ i ∈ s, c i / (1 + y) ^ t i from
+    funext (bondPriceDisc_eq_sum s t c)]
+  unfold modifiedNumerator
   rw [show -∑ i ∈ s, (t i : ℝ) * c i / (1 + y) ^ (t i + 1) =
       ∑ i ∈ s, (-((t i : ℝ) * c i / (1 + y) ^ (t i + 1))) from by
     rw [← Finset.sum_neg_distrib]]

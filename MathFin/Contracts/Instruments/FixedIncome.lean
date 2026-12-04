@@ -13,18 +13,22 @@ public import MathFin.Contracts.Core
 A schedule of payments is a contract: `payFlows t a n` pays the payoff `a i` at `t i` for each
 `i < n`, and along a scenario it is worth `∑ D(tᵢ) · aᵢ` (`pathPV_payFlows`); `fixedFlows t c n`
 is the case of constant payoffs, `c i` at `t i`, worth `∑ D(tᵢ) cᵢ` (`pathPV_fixedFlows`). These
-are the legs of bonds, annuities, swaps and credit default swaps. Nothing here assumes a model or
-a pricing measure: the value of a schedule in every model is `value_fixedFlows_deterministic`
+are the legs of bonds, annuities, swaps and credit default swaps. The simplest of them is the
+zero-coupon bond `zeroCouponBond T`, one unit at `T`, worth the discount factor `D(T)`. Nothing
+here assumes a model or a pricing measure: the value of a schedule in every model is
+`value_fixedFlows_deterministic`
 (`Pricing/Value.lean`), and the bonds and swaps of a deterministic curve are in
 `Models/Rates/DeterministicCurve.lean`.
 
 ## Main definitions
 
+* `zeroCouponBond` — one unit paid at a maturity.
 * `payFlows` — a schedule of payments; `fixedFlows` — the schedule of fixed cash flows.
 
 ## Main results
 
-* `pathPV_payFlows`, `pathPV_fixedFlows` — what a schedule pays along a scenario.
+* `pathPV_zeroCouponBond`, `pathPV_payFlows`, `pathPV_fixedFlows` — what a bond and a schedule
+  pay along a scenario.
 * `cashflows_payFlows`, `payFlows_fixedDated` — the cash flow list of a schedule, and that it
   pays at fixed dates.
 
@@ -61,6 +65,17 @@ open scoped NNReal
 namespace MathFin.Contracts
 
 variable {ι : Type*}
+
+/-- The **zero-coupon bond** maturing at `T`: pays `1` at `T`. The conditional bond price
+`Contracts.bondPrice` is its market price at an intermediate date
+(`Contracts.bondPrice_deflator_eq_priceAt`), and the coupon-bond prices `bondPriceDisc` and
+`bondPriceKeyRate` are defined as sums of its values. -/
+abbrev zeroCouponBond (T : ℝ≥0) : Contract ι := .pay T (.const 1)
+
+/-- Along every scenario, the zero-coupon bond is worth the discount factor of its maturity. -/
+theorem pathPV_zeroCouponBond (D : ℝ≥0 → ℝ) (s : Scenario ι) (T : ℝ≥0) :
+    (zeroCouponBond T : Contract ι).pathPV D s = D T := by
+  simp [Contract.pathPV, Contract.cashflows, Payoff.eval]
 
 /-- A **schedule of payments**: for each `i < n`, pay the payoff `a i` at time `t i`. -/
 noncomputable def payFlows (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) : ℕ → Contract ι
