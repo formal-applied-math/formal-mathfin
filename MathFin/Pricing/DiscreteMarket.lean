@@ -115,7 +115,7 @@ the floor filtration. -/
 theorem martingale_discreteAssets (hQ : IsEMM 𝓕 P S T Q) :
     Martingale (fun t ω ↦ (fun _ : ℝ≥0 ↦ (1 : ℝ)) t * discreteAssets S T () t ω)
       (floorFiltration 𝓕) Q := by
-  simpa only [one_mul, discreteAssets] using
+  simpa only [one_mul, discreteAssets, Function.comp_def] using
     hQ.martingale.indexComap (Nat.floor_mono (R := ℝ≥0))
 
 /-- **The forward's value under an equivalent martingale measure**: the forward struck at `K`, at
