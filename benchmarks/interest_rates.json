@@ -1309,6 +1309,28 @@
       }
     },
     {
+      "id": "mf-inflation-two-measures",
+      "name": "The Pricing-Kernel Gap: Forward-Measure Mean Minus Base Mean Is Covariance over Kernel Mean",
+      "domain": "mathematical_finance",
+      "description": "For any base measure Q, a positive measurable numeraire terminal B with 0 < E^Q[1/B], and any payoff X: E^{forwardMeasure Q B}[X] = E^Q[X] + (E^Q[X/B] - (E^Q[1/B])*E^Q[X]) / E^Q[1/B]. The forward measure's density against Q is (1/B)/E^Q[1/B], so the numerator is the covariance of the payoff with the numeraire reciprocal (the kernel up to normalisation) and the denominator the kernel's mean: the gap between the two measures' means of the same payoff is the covariance of the payoff with the kernel, over the kernel's mean. This is Bagaria's ch. 17 remark after eq. 17.7 (p. 293), whose display is E^T[I_T] = E^P[I_T] + Cov^P(M_T, I_T)/E^P[M_T] with M_T the pricing kernel (the discount factor times the density); the covariance has no fixed sign. The breakeven P^r(0,T)/P^n(0,T) is the T-forward mean of the index ratio I_T/I_0 (forwardIndex_eq: E^T[I_T] = I_0 P^r(0,T)/P^n(0,T)), so the breakeven differs from the physical mean of the same ratio by Cov^P(M_T, I_T)/(I_0 E^P[M_T]). No integrability hypothesis is carried: the identity holds unconditionally, and the numerator is the honest covariance Cov^Q(1/B, X) when Q is a probability measure and 1/B, X and X/B are integrable. The chapter's eq. 17.8 identity is not restated here: its unconditional form is MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio; its conditional form remains open.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Inflation\n\nopen MeasureTheory\nopen MathFin\n\n/-- **The pricing-kernel gap**: the forward measure's mean of a payoff is the base\nmeasure's mean plus the covariance numerator over the kernel mean. -/\ntheorem inflation_pricing_kernel_gap\n    {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} {B X : Ω → ℝ}\n    (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :\n    ∫ ω, X ω ∂(forwardMeasure Q B)\n      = ∫ ω, X ω ∂Q\n        + (∫ ω, X ω / B ω ∂Q - (∫ ω, 1 / B ω ∂Q) * ∫ ω, X ω ∂Q)\n          / ∫ ω, 1 / B ω ∂Q :=\n  Inflation.KernelGap.forwardMeasure_mean_eq_add_cov hBmeas hB hP0\n"
+      },
+      "metadata": {
+        "chapter": 17,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 17 §17.3 (the pricing-kernel remark after eq. 17.7) and §17.4 Calculation 17.6 (eq. 17.8)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov (MathFin/Models/Rates/Inflation.lean), proved by MathFin.forwardMeasure_price plus field algebra. SCOPE: the identity is stated at the library's one-step forward measure MathFin.forwardMeasure Q B (density (1/B)/E^Q[1/B] against its base Q); the chapter's display reads the base measure as the physical measure and the kernel as the discount factor times the nominal-measure density, which folds two numeraire changes into one — at the library's object the same algebra holds per change of numeraire, base slot free. The covariance appears spelled as the difference of integrals: Mathlib's covariance primitive (ProbabilityTheory.covariance) states its subtraction identity only under a probability-measure hypothesis and MemLp-2 hypotheses on both variables, which this identity deliberately does not carry, and MathFin's covariance lemmas live in Choice (Models may not import Choice). The numerator is Cov^Q(1/B, X) when Q is a probability measure and 1/B, X and X/B are integrable (integrability of the factors alone does not make the cross moment honest), none of it carried as a hypothesis. The eq. 17.8 conditional identity is not claimed."
+      }
+    },
+    {
       "id": "mf-key-rate-partials-sum-to-yield-derivative",
       "name": "Key-Rate Partial Derivatives Sum to dP/dy",
       "domain": "mathematical_finance",

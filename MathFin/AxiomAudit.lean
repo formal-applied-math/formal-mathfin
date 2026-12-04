@@ -3673,6 +3673,11 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.cumHazard_piecewise_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.cumHazard_piecewise_const
+/-! ### The pricing-kernel gap (2026-12-02) -/
+
+/-- info: 'MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov
 /-! ### The continuous-funding limit (2026-11-30) -/
 
 /-- info: 'MathFin.Funding.stream_eq_riskyAnnuityWeighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/

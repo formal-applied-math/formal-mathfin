@@ -130,6 +130,26 @@ the par-spread balance — transcendental in the new segment hazard even at a ze
 the payment-convention error of Calculation 16.6, and the average-hazard comparison on a
 non-flat curve, which is already stated by `Cox.cdsFairSpreadTV`'s definition (the spread
 is the survival-weighted mean of `(1 - R) * h` over the discount-and-survival weight).
+### The pricing-kernel gap (2026-12-02)
+
+One `full` entry in `benchmarks/interest_rates.json`. It adds one entry to the corpus.
+
+- **`mf-inflation-two-measures`** (MathFin/Models/Rates/Inflation.lean): the pricing-kernel
+  gap, Bagaria ch. 17's remark after eq. 17.7 (p. 293). For any base measure, a positive
+  measurable numéraire terminal `B` with `0 < 𝔼[1/B]` and any payoff `X`
+  (`forwardMeasure_mean_eq_add_cov`), the forward measure's mean of `X` is the base mean plus
+  the covariance numerator over the kernel mean:
+  `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`, the density of
+  `MathFin.forwardMeasure Q B` against its base being `(1/B)/𝔼[1/B]`. Proved by
+  `MathFin.forwardMeasure_price` — the `thm:forward-measure` route `forwardIndex_eq` takes —
+  and field algebra; no integrability hypothesis (the numerator is the honest covariance
+  `Cov^Q(1/B, X)` when `Q` is a probability measure and `1/B`, `X` and `X/B` are integrable,
+  spelled as a difference of integrals otherwise).
+  Disclosed out of scope: the chapter's eq. 17.8 identity is not restated here — its
+  unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio` (landed
+  2026-11-25) and its conditional form remains open; the chapter's kernel folds two numéraire
+  changes into one, the library states the identity per change of numéraire with the base
+  slot free. Axioms-clean, `full`.
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
