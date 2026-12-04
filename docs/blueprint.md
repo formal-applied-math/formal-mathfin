@@ -123,7 +123,7 @@ graph TD
   binomialRepresentation["Martingale representation in the binomial model"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
   breedenLitzenberger["Breeden–Litzenberger formula"]:::proved
-  brownianDoobMaximal["Doob's maximal inequality for Brownian motion on a grid"]:::proved
+  brownianDoobMaximal["Doob's maximal inequality for Brownian motion"]:::proved
   brownianNowhereDifferentiable["Brownian paths are nowhere differentiable"]:::proved
   bsDelta["Black–Scholes Greeks"]:::proved
   bsPde["The Black–Scholes formula solves the Black–Scholes equation"]:::proved
@@ -1215,7 +1215,7 @@ graph TD
 | `thm:binomial-representation` Martingale representation in the binomial model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-representation%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
 | `thm:breeden-litzenberger` Breeden–Litzenberger formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abreeden-litzenberger%22%20in%3Abody) |
-| `thm:brownian-doob-maximal` Doob's maximal inequality for Brownian motion on a grid | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-doob-maximal%22%20in%3Abody) |
+| `thm:brownian-doob-maximal` Doob's maximal inequality for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-doob-maximal%22%20in%3Abody) |
 | `thm:brownian-nowhere-differentiable` Brownian paths are nowhere differentiable | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abrownian-nowhere-differentiable%22%20in%3Abody) |
 | `thm:bs-delta` Black–Scholes Greeks | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta%22%20in%3Abody) |
 | `thm:bs-pde` The Black–Scholes formula solves the Black–Scholes equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-pde%22%20in%3Abody) |

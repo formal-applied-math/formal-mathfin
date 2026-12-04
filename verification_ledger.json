@@ -4822,9 +4822,9 @@
     "mf-ou-semigroup": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-04",
-      "elapsed_s": 2.3,
-      "input_hash": "cea6f1a08d17f4990bbef25dafa0d3d4ca08c92e940bdb0402b5fde601c531f7",
-      "verified_at_commit": "96cf53b"
+      "elapsed_s": 8.2,
+      "input_hash": "c75921d905a88e22d9f650a2045e047a783bc1a8957155d1c5fc1520fa296ae3",
+      "verified_at_commit": "bebb971f"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
