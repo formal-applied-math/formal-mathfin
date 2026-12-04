@@ -14,6 +14,8 @@ actuarial mathematics.
 
 The [corpus](docs/glossary.md#corpus) records 957 results from the literature in
 [`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 911 are proved in
+The [corpus](docs/glossary.md#corpus) records 956 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 910 are proved in
 full, 18 restate a lemma from Mathlib or BrownianMotion, and 28 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -151,6 +153,7 @@ Raphael Coelho maintains the library, with contributions from:
 
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
+- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price and the CIR bond loadings.
 - [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise

@@ -65,6 +65,15 @@ is gone. `bm-doob-maximal-continuous` (`benchmarks/brownian_motion.json`) proves
 `E[sup_{s ≤ t} |B_s|²] ≤ 4t` for a filtered pre-Brownian motion with continuous paths
 (`ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le`); the continuity of the
 paths is a hypothesis. Axiom-clean.
+### CRR cash-or-nothing call convergence (2026-12-01)
+
+- **`mf-crr-bs-digital-convergence`** (`MathFin/Models/Binomial/CRRDigital.lean`) proves
+  that the CRR price of a unit cash-or-nothing call with strict exercise `S_T > K` tends
+  to `e^{−rT} Φ(d₂)`. The spot, strike, volatility and maturity are positive, and every
+  tree with at least one step is arbitrage-free. The nondegenerate limiting Gaussian
+  assigns zero mass to the boundary of the log-return exercise half-line. Portmanteau
+  gives convergence of exercise probabilities, and the Black–Scholes cash-or-nothing
+  formula identifies the discounted limit. The entry is `full`.
 
 ### APT exact-factor pricing (2026-11-25)
 
