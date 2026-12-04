@@ -1985,12 +1985,6 @@ attribute [blueprint "thm:apt-pricing"
   (`factorPremium_eq_marketPremium`). -/)]
   MathFin.exists_premia_of_isPricingMeasure
 
-attribute [blueprint "def:capm-beta"
-  (title := "CAPM beta")
-  (statement := /-- The beta $\beta = c/v$ of an asset: its covariance $c$ with the market
-  return over the market return's variance $v$. -/)]
-  MathFin.beta
-
 -- ===== choice/dynamic: Dynamic choice =====
 
 attribute [blueprint "thm:kelly-criterion"
@@ -2015,12 +2009,6 @@ attribute [blueprint "thm:kelly-is-log-optimal"
   under the fair-odds pricing measure $q_+ = 1/(b+1)$, $q_- = b/(b+1)$, and
   $E_P[S_k(1)/W] = S_k(0)$ for the bond and the bet (price $0$). The market is complete. -/)]
   MathFin.kellyMarket_numeraire_portfolio
-
-attribute [blueprint "def:kelly-fraction"
-  (title := "Kelly fraction")
-  (statement := /-- The Kelly fraction $f^* = (pb - (1 - p))/b$ of a bet that pays $b$ per unit
-  staked with probability $p$ and loses the stake otherwise. -/)]
-  MathFin.kellyFraction
 
 -- ===== choice/trading: Strategic trading =====
 

@@ -9,7 +9,7 @@ public import MathFin.Pricing.Value
 public import MathFin.Contracts.Instruments.Options
 
 /-!
-# The forward and put–call parity in every risk-neutral model
+# The forward, put–call parity and the static parities in every model
 
 `Contracts/Instruments/Options.lean` proves that a call is statically a put plus a forward
 (`europeanCall_equiv_put_add_forward`), so in every model the call's value is the put's plus the
@@ -61,7 +61,10 @@ written for this library. See `docs/specs/2026-08-16-contracts-tower-design.md`
 ## References
 
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11; ch. 5
+* [E. G. Haug, *The Complete Guide to Option Pricing Formulas*][Haug2007]
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11; ch. 5; ch. 12; ch. 26
+* [R. C. Merton, *Theory of rational option pricing*][Merton1973]
+* [E. Reiner and M. Rubinstein, *Breaking down the barriers*][ReinerRubinstein1991]
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], Section
   5.6.2
 * [Stoll, *The relationship between put and call option prices*][Stoll1969]
@@ -69,7 +72,8 @@ written for this library. See `docs/specs/2026-08-16-contracts-tower-design.md`
 ## Tags
 
 put–call parity, forward price, risk-neutral pricing, discounted martingale, model-free pricing,
-call minus put, MSC 91G20, JEL G13
+call minus put, static parity, box spread, asset-or-nothing call, knock-in knock-out parity,
+MSC 91G20, JEL G13
 -/
 
 @[expose] public section

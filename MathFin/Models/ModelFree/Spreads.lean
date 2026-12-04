@@ -40,7 +40,9 @@ i.e. the Breeden-Litzenberger implied PDF.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11.5
+* [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11.5; ch. 12
+* [R. C. Merton, *Theory of rational option pricing*][Merton1973]
 
 ## Tags
 
