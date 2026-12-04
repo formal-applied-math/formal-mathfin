@@ -35,7 +35,8 @@ function of the spot (`iteratedDeriv_add_two_price_eq_spotPoly`).
 
 Not proved here: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives
 of `bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the martingale
-property of the discounted derivative processes.
+property of the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its
+expectation form).
 
 ## Main definitions
 

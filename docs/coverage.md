@@ -63,8 +63,8 @@ Gocsei-Sahel eq. (17) at the delta and gamma levels (`hasDerivAt_delta_bsV_pde`,
 `hasDerivAt_gamma_bsV_pde`, in maturity time). Not proved, disclosed in the entry's
 scope: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of
 `bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the
-martingale property of the discounted derivative processes (Lemma A.2 / Corollary A.3 of
-the source).
+martingale property of the exponentially adjusted derivative processes of Lemma A.2
+(Corollary A.3 is its expectation form).
 
 ### APT exact-factor pricing (2026-11-25)
 
