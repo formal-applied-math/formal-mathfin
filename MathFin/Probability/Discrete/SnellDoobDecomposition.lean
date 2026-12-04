@@ -130,8 +130,8 @@ given `𝓕_σ` is at most the Snell envelope at `σ`:
   `𝔼[Z_τ | 𝓕_σ] ≤ U_σ`  almost surely, `U = snellEnvelope P 𝓕 Set.univ Z N`.
 
 The optional sampling inequality `Submartingale.stoppedValue_min_ae_le_condExp_nat` for the
-submartingale `−U`, at `τ ⊓ σ = σ`, gives `𝔼[U_τ | 𝓕_σ] ≤ U_σ`, and `Z_τ ≤ U_τ` pathwise (`snellEnvelope_dominates`,
-`τ ≤ N`). -/
+submartingale `−U`, at `τ ⊓ σ = σ`, gives `𝔼[U_τ | 𝓕_σ] ≤ U_σ`, and `Z_τ ≤ U_τ` pathwise
+(`snellEnvelope_dominates`, `τ ≤ N`). -/
 theorem condExp_stoppedValue_le_snellEnvelope (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     {N : ℕ} {σ τ : Ω → ℕ∞} (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) (hστ : σ ≤ τ)
     (hτN : ∀ ω, τ ω ≤ N) :

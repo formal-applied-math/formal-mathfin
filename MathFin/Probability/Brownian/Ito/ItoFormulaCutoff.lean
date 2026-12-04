@@ -21,9 +21,6 @@ apply to it. This file holds that cutoff and the capped exit-time localizer that
   bounded (`fTruncT_bdd`, …), jointly continuous, and equal to the partials of `f` where
   `|t|, |x| ≤ N` (`fTrunc_eq_of`, …). The adapted Itô formula
   `ito_formula_adapted_td_local` (`ItoFormulaAdaptedTD`) localises in space with it.
-* `isStoppingTime_exitTime`, `isLocalizingSequence_exitTime`: the exit time is a stopping time for
-  the raw Brownian filtration, and the exit times `exitTime B N` of a continuous process with
-  measurable sections form a localizing sequence for the null-augmented Brownian filtration.
 * `sigmaSeq B N = min(τ_N, N)`, the exit time of `B` from `[−N, N]` capped at the level, and
   `isLocalizingSequence_sigma`: a localizing sequence for the null-augmented Brownian filtration.
   On `{t ≤ σ_N}` both the space cut and the time cut are inert.
@@ -45,6 +42,9 @@ cutoff.
 
 ## Main results
 
+* `isStoppingTime_exitTime`, `isLocalizingSequence_exitTime`: the exit time is a stopping time for
+  the raw Brownian filtration, and the exit times `exitTime B N` of a continuous process with
+  measurable sections form a localizing sequence for the null-augmented Brownian filtration.
 * `fTrunc_hasDerivAt_t`, `fTrunc_hasDerivAt_x`, `fTrunc_hasDerivAt_xx`: `fTruncT`, `fTruncX`
   and `fTruncXX` are the partials of `fTrunc`.
 * `fTruncT_bdd`, `fTruncX_bdd`, `fTruncXX_bdd`: for jointly continuous partials of `f`, each of
@@ -53,6 +53,10 @@ cutoff.
 * `isLocalizingSequence_sigma`: for `B` with continuous paths, `sigmaSeq B` is a localizing
   sequence for the null-augmented Brownian filtration.
 * `continuous_timeMeasure_primitive`: for continuous `h`, `t ↦ ∫_{(0,t]} h` is continuous.
+
+## References
+
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Prop. 4.3.6
 
 ## Tags
 
