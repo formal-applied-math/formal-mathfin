@@ -346,6 +346,40 @@ as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit 
 
 Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
 
+### Higher-order Greeks: color, zomma, veta, ultima (2026-11-26)
+
+Four `full` entries in `benchmarks/black_scholes.json`, all stated for the Black–Scholes call
+price `bsV K r σ S τ` with `K, σ, S, τ > 0`, in
+`MathFin/Models/BlackScholes/HigherGreeks.lean`. The corpus goes from 924 to 928 entries, all
+four `full` (881 full, 18 library wrappers, 29 reduced cores).
+
+- **`mf-higher-greeks-color`**: the τ-decay of gamma, `∂/∂τ (∂²V/∂S²) =
+  −ϕ(d₁)(1 + (2rτ − d₂σ√τ)·d₁/(σ√τ))/(2Sτσ√τ)` (`hasDerivAt_tau_deriv_deriv_bsV_S`). The private
+  formula lemma `hasDerivAt_bsV_color` is one quotient rule on the gamma formula
+  `ϕ(d₁)/(Sσ√τ)` (`hasDerivAt_Phi_bsd1_S`) through the clean `∂_τ d₁` (`hasDerivAt_bsd1_tau`);
+  `hasDerivAt_deriv_param_of_eventually` transports it to the price, the gamma formula being
+  the second S-derivative at every `τ > 0` (`hasDerivAt_deriv_bsV_S`).
+- **`mf-higher-greeks-zomma`**: the sensitivity of gamma to volatility, `∂/∂σ (∂²V/∂S²) =
+  ϕ(d₁)(d₁d₂ − 1)/(Sσ²√τ)` (`hasDerivAt_sigma_deriv_deriv_bsV_S`), one quotient rule through the
+  clean shortcut `∂_σ d₁ = −d₂/σ` (`hasDerivAt_bsd1_sigma_clean`).
+- **`mf-higher-greeks-veta`**: the time-decay of vega, `∂/∂τ (∂V/∂σ) =
+  −S·ϕ(d₁)·√τ·(r·d₁/(σ√τ) − (1 + d₁d₂)/(2τ))` (`hasDerivAt_tau_deriv_bsV_sigma`), one product
+  rule on the vega formula `S·ϕ(d₁)·√τ` (`hasDerivAt_bsV_sigma`) through the clean `∂_τ d₁`.
+- **`mf-higher-greeks-ultima`**: the sensitivity of volga to volatility, `∂/∂σ (∂²V/∂σ²) =
+  −S·ϕ(d₁)·√τ·(d₁d₂(1 − d₁d₂) + d₁² + d₂²)/σ²` (`hasDerivAt_deriv_deriv_bsV_sigma`), one product
+  rule plus the quotient by σ on the volga formula (`hasDerivAt_bsV_volga`) through `∂_σ d₁ = −d₂/σ`
+  and its companion `∂_σ d₂ = −d₂/σ − √τ`; `hasDerivAt_deriv_of_eventually` transports it to the
+  price, the volga
+  formula being the second σ-derivative at every `σ > 0` (`hasDerivAt_deriv_bsV_sigma`).
+
+Color, zomma, veta and ultima are market-convention names, not carried by Hull's Greek-letters
+chapter; the closed forms are derived in Lean and match Haug's (2007) printed brackets as
+reproduced on Wikipedia's "Greeks (finance)" page, the opened secondary source. Central-difference
+checks at four points (one with `r = 0`, one with `τ < 1`) agree with the derivations to 3e-10 or
+better, and the printed-form comparisons to 1e-15. Not proved: the corresponding Greeks of the
+put, dividends (`q`), and the σ-sensitivities beyond zomma (of vanna, of charm). Axioms-clean,
+`full`.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
