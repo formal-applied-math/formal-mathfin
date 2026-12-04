@@ -341,10 +341,9 @@ lemma itoIntegralL2_simpleAssembly (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
     itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) = itoSimpleLp
         (hB.isFilteredPreBrownian hBmeas) hBmeas V := by
-  rw [itoIntegralL2, LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hBmeas)
+  exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hBmeas)
     ⟨1, fun W ↦ by rw [one_mul]; exact
-        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩]
-  rfl
+        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩ V
 
 end ItoIntegralL2
 end MathFin
