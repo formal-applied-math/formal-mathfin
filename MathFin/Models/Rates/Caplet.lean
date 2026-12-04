@@ -27,7 +27,9 @@ underlying `b` is `P(T₀, T₁)` at `T₀` (a.e.) and `ℓ` is the simple forwa
   expiring at `T₀` (`value_caplet_eq_bondPut`): the tower property turns the discount factor
   `D T₁` into `D T₀ · P(T₀, T₁)`, and `P · δ (L − K)⁺ = (1 − (1 + δK) P)⁺`.
 * A **cap** is its schedule of caplets (`cap`), worth their sum (`value_cap`), hence
-  `(1 + δK)` times a strip of bond puts (`value_cap_eq_bondPuts`).
+  `(1 + δK)` times a strip of bond puts (`value_cap_eq_bondPuts`). A **floor** is the schedule of
+  floorlets `δ (K − L)⁺` (`floor`), and a cap less a floor is statically the schedule of swaplets
+  `δ (L − K)` (`cap_sub_floor_equiv`), with no model.
 * **Black-76.** If `L(T₀, T₁)` is lognormal under the `T₁`-forward measure
   (`forwardMeasure`), the caplet is worth `P(0, T₁) · blackCaplet F K σ T δ`
   (`value_caplet_black76`), consuming `black_futures_formula` and the change of numéraire
@@ -49,13 +51,13 @@ hypothesis.
 ## Main definitions
 
 * `HasBondPrice` (the bond price alone), `BondModel` (with the forward rate),
-  `capletPayoff`, `caplet`, `bondPut`, `cap`.
+  `capletPayoff`, `caplet`, `bondPut`, `cap`, `floorletPayoff`, `floorlet`, `floor`.
 
 ## Main results
 
 * `integral_discount_mul_eq_forward` (pricing at the forward measure),
   `HasBondPrice.integral_discount` and `HasBondPrice.integral_discount_mul` (the tower property),
-  `bond_mul_capletPayoff`, `value_caplet_eq_bondPut`, `value_cap`,
+  `bond_mul_capletPayoff`, `value_caplet_eq_bondPut`, `value_cap`, `cap_sub_floor_equiv`,
   `value_cap_eq_bondPuts`, `value_caplet_black76`, `BondModel.integral_libor_forward`,
   `value_caplet_black76_forwardRate`.
 
@@ -103,6 +105,35 @@ noncomputable def bondPut (b : ι) (T : ℝ≥0) (k : ℝ) : Contract ι :=
 `δ (Lᵢ − K)⁺` at `T (i + 1)`, where `ℓ i` carries the rate `L(T i, T (i + 1))`. -/
 noncomputable def cap (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) : Contract ι :=
   payFlows (fun i ↦ T (i + 1)) (fun i ↦ capletPayoff (ℓ i) (T i) δ K) n
+
+/-- The payoff of a **floorlet**: `δ (K − L)⁺`, where the underlying `ℓ` carries the
+simply-compounded forward rate `L(T₀, T₁)`, observed at its reset date `T₀`. -/
+noncomputable def floorletPayoff (ℓ : ι) (T₀ : ℝ≥0) (δ K : ℝ) : Payoff ι :=
+  .mul (.const δ) (.max (.sub (.const K) (.obs ℓ T₀)) (.const 0))
+
+/-- A **floorlet**: pays `δ (K − L(T₀, T₁))⁺` at `T₁`, with accrual `δ` and rate `L` observed at
+`T₀`. -/
+noncomputable def floorlet (ℓ : ι) (T₀ T₁ : ℝ≥0) (δ K : ℝ) : Contract ι :=
+  .pay T₁ (floorletPayoff ℓ T₀ δ K)
+
+/-- A **floor**: the schedule of floorlets with reset dates `T 0, …, T (n − 1)`, floorlet `i`
+paying `δ (K − Lᵢ)⁺` at `T (i + 1)`, where `ℓ i` carries the rate `L(T i, T (i + 1))`. -/
+noncomputable def floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) : Contract ι :=
+  payFlows (fun i ↦ T (i + 1)) (fun i ↦ floorletPayoff (ℓ i) (T i) δ K) n
+
+/-- **A cap less a floor is a schedule of swaplets**, statically: caplet `i` less floorlet `i` pays
+`δ (Lᵢ − K)` at `T (i + 1)`, since `(L − K)⁺ − (K − L)⁺ = L − K`. -/
+theorem cap_sub_floor_equiv (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :
+    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))
+      ≈ payFlows (fun i ↦ T (i + 1))
+          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n := fun D s ↦ by
+  rw [Contract.pathPV_both, Contract.pathPV_scale, cap, floor, pathPV_payFlows, pathPV_payFlows,
+    pathPV_payFlows, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp only [capletPayoff, floorletPayoff, Payoff.eval]
+  have h := max_zero_sub_max_neg_zero_eq_self (s (ℓ i) (T i) - K)
+  rw [neg_sub] at h
+  linear_combination D (T (i + 1)) * δ * h
 
 /-- **A model with a bond price.** The underlying `b` carries the bond price `P(T₀, T₁)` at `T₀`,
 the conditional expectation `bondPrice` of the stochastic discount factor `D` given the

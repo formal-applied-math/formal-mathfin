@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.StrikeConvexity
+public import MathFin.Pricing.Market
 
 /-!
 # Static spread no-arbitrage relations (bull-call, butterfly)
@@ -33,6 +34,9 @@ i.e. the Breeden-Litzenberger implied PDF.
 * `bull_call_spread_payoff_le`: for `K₁ ≤ K₂`, `max (S - K₂) 0 ≤ max (S - K₁) 0`.
 * `butterfly_payoff_nonneg`: `0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0`.
   Both are payoff inequalities at expiry, not statements about prices.
+* `Contracts.pathPV_butterfly_nonneg`, `Market.price_butterfly_nonneg`: the butterfly contract
+  (`Contracts.butterfly`) pays a nonnegative amount on every path, so it has a nonnegative price in
+  every market, under every measure.
 
 ## References
 
@@ -77,5 +81,31 @@ lemma butterfly_payoff_nonneg (S K₁ K₃ : ℝ) (_h : K₁ ≤ K₃) :
   -- h_conv: max(S − midpoint, 0) ≤ (1/2)·max(S−K₁, 0) + (1/2)·max(S−K₃, 0)
   -- Multiply by 2 and rearrange.
   linarith
+
+section Contracts
+
+open Contracts MeasureTheory
+open scoped NNReal
+
+/-- **A butterfly pays a nonnegative amount**, along every scenario under a discount that is
+nonnegative at its maturity: what it pays is the second difference of the convex call payoff
+(`butterfly_payoff_nonneg`). -/
+theorem Contracts.pathPV_butterfly_nonneg {D : ℝ≥0 → ℝ} {T : ℝ≥0} (hD : 0 ≤ D T)
+    (s : Scenario Unit) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) : 0 ≤ (butterfly K h T).pathPV D s := by
+  have hb := butterfly_payoff_nonneg (s () T) (K - h) (K + h) (by linarith)
+  rw [show (K - h + (K + h)) / 2 = K by ring] at hb
+  simp only [butterfly, europeanCall, europeanCallPayoff, Contract.pathPV_both,
+    Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+  nlinarith [mul_nonneg hD hb]
+
+/-- **A butterfly has a nonnegative price in every market**, under every measure: the deflator is
+positive and the butterfly pays a nonnegative amount on every path. Equivalently, prices of calls
+are midpoint-convex in the strike wherever the three calls are integrable. -/
+theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
+    (Q : Measure Ω) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) (T : ℝ≥0) :
+    0 ≤ M.price Q (butterfly K h T) :=
+  integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K hh
+
+end Contracts
 
 end MathFin

@@ -3944,3 +3944,39 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.Merton.calibration_curve
+
+/-- info: 'MathFin.ItoIntegralL2.natFiltration' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ItoIntegralL2.natFiltration
+
+/-- info: 'MathFin.WienerIntegralL2.wienerIntegralLp' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.WienerIntegralL2.wienerIntegralLp
+
+/-- info: 'MathFin.statePricePricing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.statePricePricing
+
+/-- info: 'MathFin.crrUpProb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.crrUpProb
+
+/-- info: 'MathFin.jumpDiffusionLogReturn' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.jumpDiffusionLogReturn
+
+/-- info: 'MathFin.gaussianVaR' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianVaR
+
+/-- info: 'MathFin.gaussianCVaR' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianCVaR
+
+/-- info: 'MathFin.Contracts.Contract.value_congr' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Contract.value_congr

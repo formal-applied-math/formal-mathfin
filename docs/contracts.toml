@@ -112,7 +112,7 @@ class = "linear"
 pays = "Lᵢδᵢ at Tᵢ, and 1 at Tₙ"
 status = ["U"]
 targets = "the floater is worth par at every reset date, in every market whose bundle ties `L` to bond prices"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 4
@@ -137,7 +137,7 @@ lean = ["MathFin.Contracts.floatingLeg", "MathFin.Contracts.fixedLeg", "MathFin.
 library = ["MathFin.Contracts.value_payerSwap_eq_zero_iff"]
 have = "`value_payerSwap_eq_zero_iff`"
 targets = "swap = FRN − coupon bond (parity); par rate = (P(0,T₀) − P(0,Tₙ)) / annuity"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 6
@@ -206,7 +206,7 @@ class = "linear"
 pays = "(Rᵢ − Lᵢ − s)δᵢ at Tᵢ"
 status = ["U"]
 targets = "the fair spread is 0 when funding is at the numéraire's rate, in every market"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 12
@@ -253,11 +253,12 @@ id = "asset-or-nothing-digital"
 name = "Asset-or-nothing digital"
 class = "european"
 pays = "S_T·1{S_T > K}"
-status = ["E"]
-library = ["MathFin.bs_asset_or_nothing_formula"]
-have = "`bs_asset_or_nothing_formula` (formula)"
-targets = "call = AoN − K·CoN (parity); AoN = S₀·Q^S(S_T > K) under the stock numéraire"
-nodes = ["thm:change-of-numeraire"]
+status = ["W"]
+lean = ["MathFin.Contracts.assetOrNothingCall"]
+library = ["MathFin.Contracts.europeanCall_equiv_assetOrNothing_sub_digital", "MathFin.Contracts.value_europeanCall_eq_assetOrNothing_sub_digital", "MathFin.bs_asset_or_nothing_formula"]
+have = "`europeanCall_equiv_assetOrNothing_sub_digital` (static), `value_europeanCall_eq_assetOrNothing_sub_digital`; `bs_asset_or_nothing_formula` (formula)"
+targets = "AoN = S₀·Q^S(S_T > K) under the stock numéraire"
+nodes = ["thm:static-parity", "thm:change-of-numeraire"]
 
 [[contract]]
 n = 16
@@ -265,9 +266,12 @@ id = "gap-option"
 name = "Gap option"
 class = "european"
 pays = "(S_T − K₁)·1{S_T > K₂}"
-status = ["E"]
-targets = "= AoN(K₂) − K₁·CoN(K₂) (parity)"
-nodes = ["new:thm:static-parity"]
+status = ["W"]
+lean = ["MathFin.Contracts.gapCall"]
+library = ["MathFin.Contracts.gapCall_equiv_assetOrNothing_sub_digital", "MathFin.Contracts.gapCall_self_equiv"]
+have = "`gapCall_equiv_assetOrNothing_sub_digital` (static)"
+targets = "the Black–Scholes gap call as a `Market.price` theorem, through the parity"
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 17
@@ -288,10 +292,11 @@ id = "butterfly"
 name = "Butterfly"
 class = "european"
 pays = "C(K−h) − 2C(K) + C(K+h)"
-status = ["E"]
-library = ["MathFin.butterfly_payoff_nonneg"]
-have = "`butterfly_payoff_nonneg` (on ℝ)"
-targets = "price ≥ 0 in every market, equivalently call prices are convex in K"
+status = ["W"]
+lean = ["MathFin.Contracts.butterfly"]
+library = ["MathFin.Market.price_butterfly_nonneg", "MathFin.Contracts.pathPV_butterfly_nonneg", "MathFin.butterfly_payoff_nonneg"]
+have = "`Market.price_butterfly_nonneg` (every market), `butterfly_payoff_nonneg` (on ℝ)"
+targets = "call prices are convex in K, as a `Market.price` theorem over strikes"
 nodes = ["thm:smile-no-arbitrage"]
 
 [[contract]]
@@ -300,11 +305,12 @@ id = "straddle-strangle-risk-reversal"
 name = "Straddle, strangle, risk reversal"
 class = "european"
 pays = "(S−K)⁺ + (K−S)⁺, …"
-status = ["E"]
-library = ["MathFin.fxRiskReversal"]
-have = "`fxRiskReversal` (volatility quotes only)"
-targets = "Black–Scholes vega > 0; the risk reversal as skew"
-nodes = ["thm:implied-vol-existence"]
+status = ["W", "E"]
+lean = ["MathFin.Contracts.straddle", "MathFin.Contracts.strangle"]
+library = ["MathFin.Contracts.straddle_equiv", "MathFin.fxRiskReversal"]
+have = "`straddle_equiv` (pays |S_T − K|); `fxRiskReversal` (volatility quotes only)"
+targets = "the risk reversal as a contract; Black–Scholes vega > 0; the risk reversal as skew"
+nodes = ["thm:implied-vol-existence", "thm:static-parity"]
 
 [[contract]]
 n = 20
@@ -312,11 +318,12 @@ id = "box-spread"
 name = "Box spread"
 class = "european"
 pays = "bull call spread − bull put spread"
-status = ["E"]
-library = ["MathFin.box_spread_identity"]
-have = "`box_spread_identity` (on ℝ)"
-targets = "= (K₂ − K₁)P(0,T) in every market"
-nodes = ["new:thm:static-parity"]
+status = ["W"]
+lean = ["MathFin.Contracts.boxSpread"]
+library = ["MathFin.Contracts.boxSpread_equiv", "MathFin.Contracts.value_boxSpread", "MathFin.box_spread_identity"]
+have = "`boxSpread_equiv` (static), `value_boxSpread` (every model, no hypothesis); `box_spread_identity` (on ℝ)"
+targets = "—"
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 21
@@ -506,11 +513,11 @@ name = "Discretely monitored barrier (up or down, in or out)"
 class = "discrete-path"
 pays = "f·1{max_k S_{t_k} ≥ B}, …"
 status = ["W", "E"]
-lean = ["MathFin.Contracts.upAndIn", "MathFin.Contracts.upAndInPayoff"]
-library = ["MathFin.Contracts.Binomial.price_upAndIn_market", "MathFin.knockIn_add_knockOut_eq_vanilla", "MathFin.bgkDownOutCall"]
-have = "`price_upAndIn_market`, `knockIn_add_knockOut_eq_vanilla` (on Ω), `bgkDownOutCall`"
-targets = "in + out = vanilla as `Contract.Equiv`; the BGK shift as a limit theorem"
-nodes = ["thm:binomial-knock-in-market", "thm:binomial-barrier-reflection"]
+lean = ["MathFin.Contracts.upAndIn", "MathFin.Contracts.upAndInPayoff", "MathFin.Contracts.upAndOut", "MathFin.Contracts.upAndOutPayoff"]
+library = ["MathFin.Contracts.Binomial.price_upAndIn_market", "MathFin.Contracts.upAndIn_add_upAndOut_equiv", "MathFin.Contracts.value_upAndIn_add_upAndOut", "MathFin.knockIn_add_knockOut_eq_vanilla", "MathFin.bgkDownOutCall"]
+have = "`price_upAndIn_market`, `upAndIn_add_upAndOut_equiv` (static), `value_upAndIn_add_upAndOut`, `knockIn_add_knockOut_eq_vanilla` (on Ω), `bgkDownOutCall`"
+targets = "the down barriers as contracts; the BGK shift as a limit theorem"
+nodes = ["thm:binomial-knock-in-market", "thm:binomial-barrier-reflection", "thm:static-parity"]
 
 [[contract]]
 n = 37
@@ -543,7 +550,7 @@ class = "discrete-path"
 pays = "coupon + 1 − (1/K)(K − S_T)⁺·1{min_k S_{t_k} ≤ B}"
 status = ["E"]
 targets = "= bond − down-and-in put (parity)"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 40
@@ -768,9 +775,12 @@ id = "floorlet-and-floor"
 name = "Floorlet and floor"
 class = "rates"
 pays = "δ(K − L)⁺ at Tᵢ"
-status = ["E"]
-targets = "cap − floor = swap (parity)"
-nodes = ["new:thm:static-parity"]
+status = ["W"]
+lean = ["MathFin.Contracts.floorlet", "MathFin.Contracts.floorletPayoff", "MathFin.Contracts.floor"]
+library = ["MathFin.Contracts.cap_sub_floor_equiv"]
+have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets)"
+targets = "the swaplet schedule priced as the swap in every `BondModel`"
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 61
@@ -978,7 +988,7 @@ class = "credit"
 pays = "coupon bond paid while τ > t, recovery at τ"
 status = ["E", "H"]
 targets = "CLN = bond − CDS protection (parity)"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 79
@@ -1073,7 +1083,7 @@ status = ["E", "H"]
 library = ["MathFin.wholeLife_add_endowment_eq_annuityDue"]
 have = "`wholeLife_add_endowment_eq_annuityDue` (formula)"
 targets = "ä = (1 − A)/d as a contract identity (parity)"
-nodes = ["new:thm:static-parity"]
+nodes = ["thm:static-parity"]
 
 [[contract]]
 n = 87

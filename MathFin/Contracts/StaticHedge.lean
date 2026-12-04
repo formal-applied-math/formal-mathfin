@@ -620,11 +620,6 @@ theorem Payoff.IsPiecewiseLinear.exists_hedge {T : ℝ≥0} {e : Payoff Unit}
 
 /-! ### What the compiled contract pays -/
 
-/-- The present value of a single payment is the discount factor times the payoff. -/
-theorem Contract.pathPV_pay {ι : Type*} (D : ℝ≥0 → ℝ) (s : Scenario ι) (t : ℝ≥0)
-    (a : Payoff ι) : (Contract.pay t a).pathPV D s = D t * a.eval s := by
-  simp [Contract.pathPV, Contract.cashflows]
-
 /-- The present value of the call along a scenario: the discount factor at maturity times the call
 payoff of the observation. -/
 theorem pathPV_europeanCall (D : ℝ≥0 → ℝ) (s : Scenario Unit) (K : ℝ) (T : ℝ≥0) :
