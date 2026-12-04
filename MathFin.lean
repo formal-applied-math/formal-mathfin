@@ -154,6 +154,7 @@ public import MathFin.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
 public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration

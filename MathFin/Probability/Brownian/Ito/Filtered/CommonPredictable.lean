@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Common Predictable

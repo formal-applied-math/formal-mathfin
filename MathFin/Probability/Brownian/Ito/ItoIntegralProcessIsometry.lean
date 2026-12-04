@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFin.Probability.Analysis.LpIndicator
 public import Mathlib.Probability.CondVar
@@ -92,36 +93,6 @@ private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurab
   push_cast
   rw [max_eq_left (le_max_of_le_left (by positivity))]
   exact max_comm _ _
-
-omit hB in
-/-- **Band-overlap reconciliation (pure ℝ).** B1a's time-indexed isometry expresses the
-overlap of two predictable rectangles as `max 0 (min(p.2∧t, q.2∧t) − max(p.1∧t, q.1∧t))`
-(each endpoint individually truncated at `t`), whereas the band-restricted cross-integral
-(`integral_rectTerm_mul_band`) produces `max 0 (min(p.2∧q.2, t) − max(p.1, q.1))` (the joint
-overlap intersected with `(0,t]`). These are equal: both measure the length of
-`(p.1,p.2] ∩ (q.1,q.2] ∩ (0,t]`. When the joint overlap is nonempty its left endpoint
-`max p.1 q.1 < t`, so the individual `∧t`-truncations on the left are inert; when empty,
-both clamp to `0`. -/
-lemma overlap_truncate_eq_truncate_overlap (P1 P2 Q1 Q2 T : ℝ) :
-    max 0 (min (min P2 T) (min Q2 T) - max (min P1 T) (min Q1 T))
-      = max 0 (min (min P2 Q2) T - max P1 Q1) := by
-  -- The right endpoints coincide unconditionally: `(P2∧T)∧(Q2∧T) = (P2∧Q2)∧T`.
-  have hR : min (min P2 T) (min Q2 T) = min (min P2 Q2) T := by
-    rw [min_min_min_comm, min_self]
-  rw [hR]
-  rcases le_total (max P1 Q1) T with hLT | hLT
-  · -- Overlap can be nonempty: the left `∧t`-truncations are inert.
-    rw [min_eq_left ((le_max_left P1 Q1).trans hLT),
-        min_eq_left ((le_max_right P1 Q1).trans hLT)]
-  · -- `max P1 Q1 ≥ T ≥` right endpoint: both differences are `≤ 0`, both clamp to `0`.
-    have hRle : min (min P2 Q2) T ≤ T := min_le_right _ _
-    have hL : max (min P1 T) (min Q1 T) = T := by
-      apply le_antisymm (max_le (min_le_right _ _) (min_le_right _ _))
-      rcases le_total P1 Q1 with h | h
-      · rw [max_eq_right h] at hLT; exact le_max_of_le_right (le_min hLT le_rfl)
-      · rw [max_eq_left h] at hLT; exact le_max_of_le_left (le_min hLT le_rfl)
-    rw [hL, max_eq_left (by linarith : min (min P2 Q2) T - T ≤ 0),
-        max_eq_left (by linarith : min (min P2 Q2) T - max P1 Q1 ≤ 0)]
 
 omit hB in
 /-- **Restricting the horizon-`T` predictable measure to the `(0,t]` band gives the

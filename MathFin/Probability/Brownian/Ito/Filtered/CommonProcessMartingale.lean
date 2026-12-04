@@ -6,7 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Common Process Martingale

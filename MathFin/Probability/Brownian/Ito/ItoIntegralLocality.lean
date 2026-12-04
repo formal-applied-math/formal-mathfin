@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 
@@ -146,81 +147,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-
-/-! ### Multiplication by a bounded measurable function on `L²`
-
-The one reusable abstraction of this file. Both scalings we need — by
-`afterFactor a Z` on the predictable `L²(trim_T)`, and by `Z` itself on `L²(μ)`
-— are instances. -/
-
-section MulBdd
-
-variable {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
-
-/-- `g·f` is `L²` whenever `f` is and `g` is measurable and bounded. -/
-theorem memLp_mul_of_bdd {g : α → ℝ} (hg : Measurable g) {C : ℝ} (hgC : ∀ x, |g x| ≤ C)
-    (f : Lp ℝ 2 ν) : MemLp (fun x ↦ g x * f x) 2 ν := by
-  refine MemLp.mono ((Lp.memLp f).const_mul C)
-    (hg.stronglyMeasurable.aestronglyMeasurable.mul (Lp.aestronglyMeasurable f)) ?_
-  filter_upwards with x
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
-  exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _)
-
-/-- **Multiplication by a bounded measurable function is a continuous operator on `L²`**,
-of operator norm at most `|C|`. Pointwise multiplication descends to `Lp` classes
-because the pointwise bound `|g·f| ≤ |C|·|f|` survives the a.e. quotient. -/
-noncomputable def mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
-    (hgC : ∀ x, |g x| ≤ C) : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν :=
-  LinearMap.mkContinuous
-    { toFun := fun f ↦ (memLp_mul_of_bdd hg hgC f).toLp _
-      map_add' := fun f₁ f₂ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (f₁ + f₂)).coeFn_toLp,
-          Lp.coeFn_add ((memLp_mul_of_bdd hg hgC f₁).toLp (fun x ↦ g x * f₁ x))
-            ((memLp_mul_of_bdd hg hgC f₂).toLp (fun x ↦ g x * f₂ x)),
-          (memLp_mul_of_bdd hg hgC f₁).coeFn_toLp, (memLp_mul_of_bdd hg hgC f₂).coeFn_toLp,
-          Lp.coeFn_add f₁ f₂] with x e0 e1 e2 e3 e4
-        simp only [e0, e1, e2, e3, e4, Pi.add_apply]
-        ring
-      map_smul' := fun c f ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (c • f)).coeFn_toLp,
-          Lp.coeFn_smul c ((memLp_mul_of_bdd hg hgC f).toLp (fun x ↦ g x * f x)),
-          (memLp_mul_of_bdd hg hgC f).coeFn_toLp, Lp.coeFn_smul c f] with x e0 e1 e2 e3
-        simp only [e0, e1, e2, e3, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
-        ring }
-    |C| (fun f ↦ by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-      filter_upwards [(memLp_mul_of_bdd hg hgC f).coeFn_toLp] with x hx
-      rw [hx, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-      exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _))
-
-/-- The characterising a.e. identity for `mulBddCLM`. -/
-theorem coeFn_mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
-    (hgC : ∀ x, |g x| ≤ C) (f : Lp ℝ 2 ν) :
-    ⇑(mulBddCLM ν hg hgC f) =ᵐ[ν] fun x ↦ g x * f x :=
-  (memLp_mul_of_bdd hg hgC f).coeFn_toLp
-
-end MulBdd
-
-/-! ### The `𝓕_a`-measurable factor, switched on after `a` -/
-
-/-- A `𝓕_a`-measurable factor `Z`, switched on strictly after time `a`:
-`(t, ω) ↦ 𝟙_{a < t}·Z ω`. The switch is not cosmetic — `(t, ω) ↦ Z ω` is not a
-predictable process, and this is the smallest correction that makes it one. -/
-noncomputable def afterFactor (a : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
-  fun p ↦ if a < p.1 then Z p.2 else 0
-
-omit mΩ in
-/-- `afterFactor` inherits a bound on `Z` (the `max … 0` covers the switched-off
-region without assuming `Ω` nonempty). -/
-lemma abs_afterFactor_le {a : ℝ≥0} {Z : Ω → ℝ} {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C)
-    (p : ℝ≥0 × Ω) : |afterFactor a Z p| ≤ max C 0 := by
-  simp only [afterFactor]
-  split_ifs with h
-  · exact (hZb p.2).trans (le_max_left _ _)
-  · simp
 
 /-- **`afterFactor` is predictable.** The two-case preimage computation: on
 `{a < t}` the level set is the predictable rectangle `Ioi a ×ˢ Z⁻¹(S)`

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcess
 public import Mathlib.Tactic.Polynomial.Basic
 
@@ -123,19 +124,6 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
     exact (ItoIsometryAdapted.integral_adapted_mul_increment
       (hB.isFilteredPreBrownian hBmeas) ht (hφ.indicator hs)).symm
   · exact stronglyMeasurable_const.aestronglyMeasurable
-
-omit hB in
-/-- **Clamped-increment identity.** For `u ≤ v` and `i ≤ j`, the increment between
-times `i` and `j` of the single-interval contribution `t ↦ B_{v∧t} − B_{u∧t}` is
-the Brownian increment over `[u∨i, (u∨i)∨(v∧j)]` — so it is a martingale
-difference past `𝓕_i`. (`B` is an arbitrary path here; pure `min`/`max` algebra.) -/
-lemma clamped_increment_eq {u v i j : ℝ≥0} (huv : u ≤ v) (hij : i ≤ j)
-    (ω : Ω) :
-    (B (min v j) ω - B (min u j) ω) - (B (min v i) ω - B (min u i) ω)
-      = B (max (max u i) (min v j)) ω - B (max u i) ω := by
-  rcases le_total i u with h1 | h1 <;> rcases le_total j u with h2 | h2 <;>
-    rcases le_total i v with h3 | h3 <;> rcases le_total j v with h4 | h4 <;>
-      simp_all <;> grind
 
 /-- **The Itô integral process is an `L²` martingale.** `t ↦ (V●B)_t` is adapted
 (`itoSimpleProcess_adaptedAt`), `L¹` (`memLp_itoSimpleProcess`, `L²⟹L¹` on a
