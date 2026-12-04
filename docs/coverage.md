@@ -242,6 +242,33 @@ rate in `t`, the forward-index martingale with `V(0,T)`, and the exact year-on-y
 the frontier node `thm:jarrow-yildirim-index-sde` stays open, with the entry in its `core` list.
 The corpus goes from 955 entries (909 full) to 956 (910 full); reduced cores unchanged at 28.
 
+### The two-equation Merton calibration: existence and reduction to one equation (2026-12-01)
+
+One `reduced_core` entry in `benchmarks/credit.json` (`mf-merton-two-equation-calibration`),
+module `MathFin/Models/Credit/MertonCalibration.lean`, beside `MertonMarket.lean`. The module
+defines `Merton.impliedFirmVol` (the firm volatility the equity volatility implies at the
+firm's `d₂ = z`, as a total volatility `σ_V √T` over `[0, T]`) and `Merton.calibrationResidual` (the residual of the two calibration
+equations at `z = d₂`), and proves
+
+* `Merton.calibration_of_residual_eq_zero`: a zero of the residual produces a calibrated pair
+  (`0 < V₀`, `0 < σ_V`, equity price = `E₀`, `σ_V V₀ Φ(d₁) = σ_E E₀`);
+* `Merton.calibration_curve`: every calibrated pair lies on the curve at its own `z = d₂` —
+  the reduction of the two-equation system to the single equation `calibrationResidual = 0`;
+* `Merton.calibration_exists`: a zero exists for every `E₀ > 0`, `σ_E > 0`, `F > 0`, `r`,
+  `T > 0` (the residual is continuous, tends to `−E₀` at `−∞`, and is eventually positive at
+  `+∞` through the implied-volatility floor `σ_E √T/(1 + κ)` with `κ = F e^{−rT}/E₀`; the
+  intermediate value theorem);
+* `Merton.calibration_exists_market`: the constructed pair prices the equity at `E₀` under
+  `merton_market`'s Girsanov pricing measure (`price_europeanCall_constGirsanovMeasure`),
+  with the volatility relation.
+
+What is **not** proved: the uniqueness of the solution. The monotonicity of the reduced
+residual is not established here, so the standard "the two-equation calibration has exactly
+one solution" claim is not established; the solution set is described exactly by the zeros of
+the residual. The entry is `reduced_core`
+and says so. The equity-volatility relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is stated as the
+calibration equation in the delta-elasticity form; its derivation from the claim's dynamics is
+not proved. Corpus: 955 → 956 entries, 28 → 29 reduced cores.
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.

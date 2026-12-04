@@ -3454,6 +3454,13 @@
       "input_hash": "4ad0bf095385cffa6620184b0ab8cfaceb4d7c789634613ceda21976176c40cd",
       "verified_at_commit": "b5ebad5"
     },
+    "mf-merton-two-equation-calibration": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-03",
+      "elapsed_s": 2.6,
+      "input_hash": "8eaa00f3ae7232c9e81ee0be7da3fe61acac1511608f8c3abf8682743ed78732",
+      "verified_at_commit": "a2573f5"
+    },
     "mf-merton-vega": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-02",

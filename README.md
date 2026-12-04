@@ -93,6 +93,9 @@ the Lean statements of selected results below and describes the scope of each.
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. Each
   hypothesis that is not proved, and twenty prove a special case or part of the theorem. Each
   is listed in [`docs/coverage.md`](docs/coverage.md).
+  hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
+  kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
+  or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
 - **Known gaps.** Girsanov is proved for bounded θ only; under Novikov's condition only
   E[Z_T] = 1 is proved. In the Brownian market only completeness ⇒ uniqueness of the pricing
   measure is proved, and the hedge of a general claim is not identified with a formula

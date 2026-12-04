@@ -3901,3 +3901,24 @@ The first two Lundberg moments of the compound-Poisson aggregate claims
 /-- info: 'MathFin.variance_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_compoundSum_of_poissonCount
+/-! ### The two-equation Merton calibration (2026-12-01) -/
+
+/-- info: 'MathFin.Contracts.Merton.calibration_exists' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_exists
+
+/-- info: 'MathFin.Contracts.Merton.calibration_exists_market' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_exists_market
+
+/-- info: 'MathFin.Contracts.Merton.calibration_of_residual_eq_zero' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_of_residual_eq_zero
+
+/-- info: 'MathFin.Contracts.Merton.calibration_curve' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_curve
