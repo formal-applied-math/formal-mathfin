@@ -158,8 +158,9 @@ lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas
       (iocSPHorizon hBmeas i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
-  MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦ by
-    rw [itoSimple_iocSPHorizon, Set.indicator_univ])
+  MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
+    (congrFun (itoSimple_iocSPHorizon hBmeas i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ) ω).trans
+      (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 ItoIntegralCLM in
 /-- **The Wiener integral is the Itô integral of the deterministic integrand.** On `L²((0, T])`

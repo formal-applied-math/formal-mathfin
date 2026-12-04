@@ -142,7 +142,8 @@ lemma abs_clampPath_le (m : ℕ) (s : ℝ≥0) (ω : Ω) : |clampPath B m s ω| 
 `𝓕_{tₖ}`-measurable (adaptedness) and bounded by `C`. -/
 noncomputable def stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
-    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T hBmeas :=
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
+    FilteredIto.CommonPredictable.TBoundedSP T (natFiltration hBmeas) :=
   ∑ k ∈ (Finset.range n).attach,
     stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1))
@@ -246,7 +247,6 @@ lemma itoIntegralCLM_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 →
         (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hadap hbdd T n))
       = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
   rw [itoIntegralCLM_simpleAssemblyHorizon]
-  rw [itoSimpleLp]
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
     (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hBmeas hadap hbdd T n ω)
 

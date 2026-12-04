@@ -138,9 +138,11 @@ theorem condExp_itoSimple_eq (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       =ᵐ[μ] fun ω ↦ itoSimpleProcess hBmeas V t ω := by
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
-  simpa only [hT'eq] using
-      (itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas V).2 t (max t T)
+  have h : μ[itoSimpleProcess hBmeas V (max t T) | natFiltration hBmeas t]
+      =ᵐ[μ] itoSimpleProcess hBmeas V t :=
+    (itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas V).2 t (max t T)
       (le_max_left t T)
+  rwa [hT'eq] at h
 
 /-- **Simple-process increment-independence.** For a simple
 process `V`, the conditional expectation of its `[0,∞)` integral onto `𝓕_t` is the
