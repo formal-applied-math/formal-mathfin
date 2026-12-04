@@ -150,9 +150,9 @@ theorem condExp_stoppedValue_le_snellEnvelope (ha : Adapted 𝓕 Z) (hi : ∀ i,
         (Or.inl (Set.mem_univ _)) ω
       rw [min_eq_left (hτk ω)] at h
       exact h
-  have hos := (snellEnvelope_supermartingale (X := Set.univ) ha hi N).neg
-    |>.stoppedValue_min_ae_le_condExp_nat 𝓕 (ae_of_all _ hτN) hσ hτ
-  rw [inf_eq_right.2 hστ] at hos
+  have hos := ((snellEnvelope_supermartingale (X := Set.univ) ha hi N).neg
+    |>.stoppedValue_min_ae_le_condExp_nat 𝓕 (ae_of_all _ hτN) hσ hτ).congr
+      (.of_eq (congrArg _ (inf_eq_right.2 hστ))) .rfl
   have hneg (ρ : Ω → ℕ∞) : stoppedValue (-snellEnvelope P 𝓕 Set.univ Z N) ρ
       = -stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) ρ := rfl
   rw [hneg, hneg] at hos

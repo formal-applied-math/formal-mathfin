@@ -57,12 +57,13 @@ theorem Martingale.of_indexComap {𝓕 : Filtration ι m} {f : ι → Ω → E} 
     (hφ : Monotone φ) {ψ : ι → κ} (hψ : Monotone ψ) (hφψ : ∀ i, φ (ψ i) = i)
     (hf : Martingale (f ∘ φ) (𝓕.indexComap hφ) μ) : Martingale f 𝓕 μ := by
   refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩
-  · have h := hf.1 (ψ i)
-    simp only [Filtration.indexComap_seq, Function.comp_apply, hφψ] at h
-    exact h
-  · have h := hf.2 (ψ i) (ψ j) (hψ hij)
-    simp only [Filtration.indexComap_seq, Function.comp_apply, hφψ] at h
-    exact h
+  · suffices ∀ k, φ (ψ i) = k → StronglyMeasurable[𝓕 k] (f k) from this i (hφψ i)
+    rintro k rfl
+    exact hf.1 (ψ i)
+  · suffices ∀ k l, φ (ψ i) = k → φ (ψ j) = l → μ[f l | 𝓕 k] =ᵐ[μ] f k from
+      this i j (hφψ i) (hφψ j)
+    rintro k l rfl rfl
+    exact hf.2 (ψ i) (ψ j) (hψ hij)
 
 /-- **The two-step filtration** of `ℕ`: nothing is known at date `0`, everything from date `1`
 on. It is the information of a one-period market with trivial initial information. -/
