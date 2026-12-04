@@ -553,6 +553,30 @@
         "formalization_status": "reduced_core",
         "formalization_scope": "Reduced core: the embedded-walk bound in MathFin/Insurance/CramerLundberg.lean, composed from lundberg_inequality and the equivalence of the walk's adjustment equation with the Cramér–Lundberg equation. The Exp(λ) Laplace transform E[exp(−a·T_0)] = λ/(λ + a) is proved (MathFin/Probability/Laws/ExponentialMGF.lean) from the law of T_0, which is assumed only for the first waiting time. Not proved: the Poisson process producing the i.i.d. waiting times, and the equality of the embedded walk's ruin probability with that of the continuous-time surplus process."
       }
+    },
+    {
+      "id": "mf-aggregate-claims",
+      "name": "The Aggregate Claims' Mean and Variance",
+      "description": "For a Poisson(λ·t) claim count N independent of i.i.d. claim sizes whose moment generating function is finite near 0, the aggregate claims Σ_{i<N} Xᵢ have mean λt·E[X₀] and variance λt·E[X₀²] — the first two moments of the aggregate claims S_t at the fixed date t; the claims process in t and its compensated martingale are not stated. Both are read off the compound-Poisson cumulant generating function λ(M(θ) − 1) at the origin.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Insurance.AggregateClaims\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\n/-- The aggregate claims of a Poisson process of rate `lam` up to time `t`: the compound sum\nof i.i.d. claim sizes of a Poisson(`lam * t`) count. -/\ntheorem aggregate_claims_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    ∫ ω, compoundSum N X ω ∂P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ∂P :=\n  integral_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n\ntheorem aggregate_claims_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    variance (compoundSum N X) P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ^ 2 ∂P :=\n  variance_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Aggregate claims moments (collective risk theory; Klugman-Panjer-Willmot, Loss Models; Asmussen and Albrecher, Ruin Probabilities, Ch. I)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot"
+          },
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Insurance/AggregateClaims.lean, stated at one fixed date: the moments are read off the cumulant generating function near 0 (Mathlib's deriv_cgf_zero and variance_tilted_mul at 0), the route of the jump-diffusion log-return moments. The exponential-moment hypothesis (claim MGF finite near 0) is stronger than the moments need: E|X_0| < ∞ and E[X_0^2] < ∞ suffice, and those weaker forms are not formalized. The compensated claims process S_t − λμ₁t, a martingale in the filtration of the count, is not covered: it needs the counting process's independent increments, which the library does not have (PoissonCounting.map_count_eq_poissonMeasure is the one-time marginal law only)."
+      }
     }
   ]
 }

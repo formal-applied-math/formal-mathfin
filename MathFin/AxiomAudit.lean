@@ -53,6 +53,22 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.hasDerivAt_bsV_S
 
+/-- info: 'MathFin.hasDerivAt_tau_deriv_deriv_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_tau_deriv_deriv_bsV_S
+
+/-- info: 'MathFin.hasDerivAt_sigma_deriv_deriv_bsV_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_sigma_deriv_deriv_bsV_S
+
+/-- info: 'MathFin.hasDerivAt_tau_deriv_bsV_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_tau_deriv_bsV_sigma
+
+/-- info: 'MathFin.hasDerivAt_deriv_deriv_bsV_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_deriv_deriv_bsV_sigma
+
 /-- info: 'MathFin.bs_pde_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.bs_pde_holds
@@ -661,6 +677,28 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFin.carrMadan_log_spanning' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.carrMadan_log_spanning
+
+/-! ## Strike-strip tail bounds -/
+
+/-- info: 'MathFin.IsNormalizedCallPrice.stripTail_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsNormalizedCallPrice.stripTail_le
+
+/-- info: 'MathFin.Market.IsPricingMeasure.expectedLogStripTail_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.expectedLogStripTail_le
+
+/-- info: 'MathFin.IsNormalizedCallPrice.putRatio_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsNormalizedCallPrice.putRatio_tendsto
+
+/-- info: 'MathFin.IsNormalizedCallPrice.putRatioSq_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsNormalizedCallPrice.putRatioSq_tendsto
+
+/-- info: 'MathFin.IsNormalizedCallPrice.smallStrikeIntegral_diverge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsNormalizedCallPrice.smallStrikeIntegral_diverge
 
 /-! ## Gamma swap replication and fair strike -/
 
@@ -2867,6 +2905,10 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.doob_decomposition
 
+/-- info: 'MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le
+
 /-- info: 'MeasureTheory.maximal_ineq_Lp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.maximal_ineq_Lp
@@ -2926,6 +2968,18 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFin.Cox.cox_survival_timeVarying' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Cox.cox_survival_timeVarying
+
+/-- info: 'MathFin.Cox.cox_mixingSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Cox.cox_mixingSurvival_ge_meanIntensitySurvival
+
+/-- info: 'MathFin.Cox.cox_mixingSurvival_gt_or_intensityConst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Cox.cox_mixingSurvival_gt_or_intensityConst
+
+/-- info: 'MathFin.Cox.cox_mixedSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Cox.cox_mixedSurvival_ge_meanIntensitySurvival
 
 /-- info: 'MathFin.sum_componentVaR_eq_valueAtRisk_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3426,6 +3480,10 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.condExp_stoppedValue_le_snellEnvelope
 
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le
+
 /-- info: 'ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le
@@ -3517,6 +3575,18 @@ end MathFin.AxiomAudit
 /-- info: 'MathFin.chainPrediction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.chainPrediction
+
+/-! ### Martingale duality of the Snell envelope (2026-12-02) -/
+
+/-- info: 'MathFin.stoppingValue_le_integral_sup_sub' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.stoppingValue_le_integral_sup_sub
+
+/-- info: 'MathFin.integral_sup_sub_martingalePart_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_sup_sub_martingalePart_eq
 
 /-! ## The Ho–Lee bond price, continued — the zero-drift identification and the bridge
 
@@ -3631,6 +3701,40 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.constantMeanPayoff_one_half_eq_constantProductPayoff
 
+/-! ### Loss-versus-rebalancing (2026-11-27) -/
+
+/-- info: 'MathFin.DeFi.poolValue_eq_rebalancingValue_add_correction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.poolValue_eq_rebalancingValue_add_correction
+
+/-- info: 'MathFin.DeFi.rebalancingValue_sub_poolValue_eq_lvr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.rebalancingValue_sub_poolValue_eq_lvr
+
+/-- info: 'MathFin.DeFi.lvr_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.lvr_nonneg
+
+/-- info: 'MathFin.DeFi.lvr_constantProduct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.lvr_constantProduct
+
+/-- info: 'MathFin.DeFi.lvr_constantProduct_eq_sigma_sq_over_eight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.lvr_constantProduct_eq_sigma_sq_over_eight
+
+/-- info: 'MathFin.DeFi.losses_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.losses_nonneg
+
+/-- info: 'MathFin.DeFi.cpPoolValue_eq_lpPortfolioValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.cpPoolValue_eq_lpPortfolioValue
+
+/-- info: 'MathFin.DeFi.cpPoolHedge_eq_reservesX' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.cpPoolHedge_eq_reservesX
+
 /-- info: 'MathFin.FiniteMarkov.IsStationary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.FiniteMarkov.IsStationary
@@ -3646,7 +3750,93 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.Heston.hestonA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.hestonA
+/-! ### The quanto option on the quanto forward (2026-11-29) -/
 
+/-- info: 'MathFin.quantoOption_of_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.quantoOption_of_gaussian
+
+/-- info: 'MathFin.quantoOption_eq_blackOnQuantoForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.quantoOption_eq_blackOnQuantoForward
+
+/-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
+
+/-- info: 'MathFin.cdsFairSpreadTV_flat_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.cdsFairSpreadTV_flat_eq_iff
+
+/-- info: 'MathFin.exists_cdsFlatPair_distinct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_cdsFlatPair_distinct
+
+/-- info: 'MathFin.cumHazard_piecewise_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.cumHazard_piecewise_const
+/-! ### The pricing-kernel gap (2026-12-02) -/
+
+/-- info: 'MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov
+/-! ## The OU semigroup: the heat flow in moving coordinates -/
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_eq_expectation_of_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_eq_expectation_of_hasLaw
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_comp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_comp
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_backward_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_backward_eq
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_deriv_eq_generator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_deriv_eq_generator
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_commute' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_commute
+
+/-- info: 'MathFin.OUSemigroup.ouSemigroup_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.ouSemigroup_tendsto_zero
+
+/-- info: 'MathFin.OUSemigroup.eval_ouGen_X_pow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.OUSemigroup.eval_ouGen_X_pow
+
+/-! ## CDS accrual convention: the risky annuity, CS01 and jump to default -/
+
+/-- info: 'MathFin.Contracts.value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsBuyerAccrual
+
+/-- info: 'MathFin.Contracts.value_cdsPremiumLegAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsPremiumLegAccrual
+
+/-- info: 'MathFin.Contracts.value_cdsBuyerAccrual_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsBuyerAccrual_sub
+
+/-- info: 'MathFin.Contracts.hasDerivAt_value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.hasDerivAt_value_cdsBuyerAccrual
+
+/-- info: 'MathFin.Contracts.value_cdsBuyerAccrual_mark' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsBuyerAccrual_mark
+
+/-- info: 'MathFin.Contracts.jumpToDefaultBuyer_value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.jumpToDefaultBuyer_value_cdsBuyerAccrual
+
+/-- info: 'MathFin.Contracts.value_cdsBuyerAccrual_coxDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsBuyerAccrual_coxDefaultTime
 /-! ### The continuous-funding limit (2026-11-30) -/
 
 /-- info: 'MathFin.Funding.stream_eq_riskyAnnuityWeighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -3673,6 +3863,17 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.Rates.contracts_bondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Rates.contracts_bondPrice_eq
+
+/-! ### Jarrow–Yildirim: the identification and the real-rate drift shift (2026-12-02) -/
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.realRate_hasLaw_realMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.realRate_hasLaw_realMeasure
+
+/-- info: 'MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Inflation.JarrowYildirim.indexLinkedBond_realCurve_price
+
 /-! ## The backtest: the binomial count of exceptions and their independence; the futures hedge ratio -/
 
 /-- info: 'MathFin.probability_of_exception' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -3730,3 +3931,36 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.variance_hedged_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_hedged_min_eq
+
+/-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
+
+The first two Lundberg moments of the compound-Poisson aggregate claims
+(`Insurance/AggregateClaims.lean`). -/
+/-- info: 'MathFin.integral_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_compoundSum_of_poissonCount
+
+/-- info: 'MathFin.variance_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.variance_compoundSum_of_poissonCount
+/-! ### The two-equation Merton calibration (2026-12-01) -/
+
+/-- info: 'MathFin.Contracts.Merton.calibration_exists' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_exists
+
+/-- info: 'MathFin.Contracts.Merton.calibration_exists_market' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_exists_market
+
+/-- info: 'MathFin.Contracts.Merton.calibration_of_residual_eq_zero' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_of_residual_eq_zero
+
+/-- info: 'MathFin.Contracts.Merton.calibration_curve' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.Merton.calibration_curve

@@ -131,6 +131,105 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-03 — corpus 976, modules 940 — fifteen contributed results and the continuous Doob inequality
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read the integrated tree: main with the fifteen
+pull requests #670 and #674–#687, already fixed once after per-PR reviews, and Anoop R. Menon's
+continuous-time Doob Lᵖ inequality from MindFormal. Their findings were checked against the sources
+before anything changed. One reading was accepted in a different form. The `Haug2007` line in
+`Market.lean`'s References is there because the higher-Greek snippets import `Market` for the market
+price, and the citation gate assigns an entry's sources to every module it imports. The line now says
+so, and #693's market-price corollary removes the reason for it.
+
+### The standing first pass
+
+Fifteen places said more than their statement, and all were fixed.
+- **Names (3).** `mf-merton-two-equation-calibration` is existence only, so "Determine" became
+  "Admit". `mf-mixed-hazard-jensen` proves the weak inequality with a strictness dichotomy, not
+  "survives better". `mf-jy-inflation-identification` proves a one-horizon mean shift, not a drift.
+- **Descriptions and scope (3).**
+  - `mf-aggregate-claims` gives the moments at a fixed date, not of the process.
+  - `mf-ou-semigroup` constructs no OU process. The semigroup is a kernel integral equal to `𝔼 f(X)` for
+    any `X` with the law.
+  - The scope of `mf-inflation-two-measures` gave a wrong reason for avoiding the covariance.
+    Mathlib's `covariance` needs no import from `Choice`.
+- **Docstrings (7).**
+  - `jumpToDefaultBuyer` is a definition unfolded, not derived from a contract.
+  - The opening of `MixedHazardJensen` claimed a strict inequality.
+  - `ouSemigroup_comp` is Chapman–Kolmogorov for the kernel, not the Markov property.
+  - Merton's closed form is separate from its market form.
+  - `hazardSurvival_twoSegments` is a worked curve.
+  - In Jarrow–Yildirim, `Pr0T` is the `Qʳ`-mean of `1/Bʳ`, not "the real bond price".
+  - The Cramér–Lundberg blueprint statement named a variance that its tagged declaration does not
+    prove.
+- **`coverage.md` (2).** The OU opening, and "Not proved: the put's Greeks", which read as if
+  nothing in the library proved them.
+
+### Upgrades executed
+
+1. The discrete Doob inequality is now the ℕ instance of the continuous one. `maximal_ineq_Lp` and the
+   Lᵖ dominator rest on `Submartingale.lintegral_iSup_le_rpow_le`, Anoop R. Menon's proof, ported,
+   which proves BrownianMotion's two `sorry`ed statements. The discrete module went from 1174 lines
+   to 204. `IsFilteredPreBrownian.lintegral_iSup_le_sq_le` gives `𝔼[sup_{s≤t} |B_s|²] ≤ 4t`.
+2. The OU semigroup of #683 now meets a process. `VasicekOUSemigroup.lean` (entry
+   `mf-vasicek-ou-semigroup`) proves `𝔼 f(r_T − θ) = P_T f(r₀ − θ)` for the Vasicek short rate, and
+   proves that `ouVar` is `vasicekSDEVariance`.
+3. #680's martingale half was claimed in prose but never stated. It returns to the frontier as
+   `thm:compensated-claims-martingale`. MindFormal's Brownian family, reflected SDEs and reflected OU law
+   join it as `def:brownian-family`, `thm:reflected-sde-solution` and `thm:reflected-ou-half-normal`.
+4. Register fixes:
+   - one heat-kernel shift lemma, public in `FeynmanKacHeatEquation`, with the OU copy deleted;
+   - `hasDerivAt_ouMean` in place of three copies;
+   - `ouVar` monotonicity by `gcongr`;
+   - `beta_reduce` for six `simp only []`;
+   - `Real.toNNReal_mul` for a ten-line case split;
+   - `integrable_exp_of_hasGaussianLaw` moved beside the Gaussian MGF;
+   - generic names moved into namespaces (`Martingale.integral_stoppedValue_eq_zero`, `MixingJensen`,
+     `StripTail`);
+   - `↦` throughout.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `Submartingale.lintegral_iSup_le_rpow_le`: weak type to strong type `p` by layer cake, Tonelli and Hölder; one proof gives discrete and continuous Doob and the Lᵖ dominator. | The Snell duality as one min–max theorem (#690). |
+| Upstream coherence | `integral_vasicekShortRate_eq_ouSemigroup` joins the new semigroup to the Vasicek law in six lines. | The OU semigroup on Mathlib's `gaussianReal` (#688). |
+| Zero slop | `MertonCalibration.lean` says what it does not prove and is recorded as `reduced_core`. | One setup bundle for the LVR statements (#697). |
+| Architecture | `hasDerivAt_deriv_of_eventually` turns each higher Greek into a formula lemma plus a three-line transport. | `bsGamma` and `bsVolga` beside `bsVega` (#693). |
+| First principles | `value_cdsBuyerAccrual_eq_zero_iff`: the par spread is a ratio of legs, and the contract's value vanishes exactly there. | Posited objects derived: jump to default (#692), the Merton volatility relation (#691), the quanto tilt (#694). |
+| Lean conventions | `brownian_var_sum` and `brownian_cov_sum` come straight from Mathlib's covariance lemmas. | The OU `calc` chains under one domination lemma (#688). |
+| Claim clarity | `StrikeStripTail.lean` pairs every statement with what is only a reading of it. | The strip-tail description as one headline claim (#699). |
+| Mathematical elegance | `IsFilteredPreBrownian.lintegral_iSup_le_sq_le`: `p = 2`, constant `4`, `𝔼B_t² = t`. | One Doob statement shape for the grid and the continuum (#690). |
+
+### Ranked backlog
+
+1. The OU semigroup on Mathlib's Gaussian measure: Chapman–Kolmogorov from
+   `gaussianReal_conv_gaussianReal`, the FeynmanKac lemmas under a growth hypothesis in place of the
+   `_bdd` copies, and one generator. [#688]
+2. One Itô integral per filtration, with the natural-filtration and common-filtration integrals as
+   instances. This is MindFormal's shape. [#700]
+3. Doob and Snell: one maximal-inequality shape, and the duality as one theorem. [#690]
+4. The Merton calibration: derive the equity-volatility relation, and prove uniqueness of the
+   calibrated pair. [#691]
+5. CDS on the grid: jump to default from the contract, the mesh hypotheses, the bootstrap entry's
+   witness. [#692]
+6. Quanto: the FX tilt as a change of numéraire, and the shared mean-one algebra. [#694]
+7. Gaussian building blocks: the Wiener-representation law, once, and the Gaussian-pair regressions in
+   `Probability/Gaussian/`. [#689]
+8. Black–Scholes Greeks: `bsGamma` and `bsVolga`, one σ-derivative of `d₁`, the market-price
+   corollary. [#693]
+9. Aggregate claims under `L²` claim sizes, with the cumulants from the jump-diffusion moments. [#696]
+10. LVR: one pool value, one setup bundle, the rebalancing value from Itô. [#697]
+11. Mixing Jensen: one statement with its equality case, and the integrated intensity as a
+    `lintegral`. [#695]
+12. The pricing-kernel gap: a covariance corollary on Mathlib's `covariance`, and names that match.
+    [#698]
+13. Strike-strip tails: one integrability bound, the tail lemma in analysis, the White reference. [#699]
+14. The CRR digital limit through `Contract.value`, with no-arbitrage derived. [#701]
+15. Jarrow–Yildirim from the SDEs: tie `Bʳ` to a real short rate, and give the drift at every `t`.
+    [#605]
+16. MindFormal's Brownian family, reflected SDEs and reflected OU law, ported with their author.
+    [#702]
+17. The compensated Cramér–Lundberg claims as a martingale. [#127]
+
 ## 2026-12-02 — corpus 955, modules 923 — American stopping rules under kernel replay
 
 The 4.36 replay stalled on three proofs that unfolded concrete stopping rules.

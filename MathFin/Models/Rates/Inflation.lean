@@ -39,7 +39,8 @@ Hull–White model (`Models/Rates/HullWhiteCalibration`) by `integral_exp_hwD_fo
 ## Scope
 
 Out of scope, and not claimed: eq. (17.8)'s conditional identity as a named lemma (the
-landed anchor is `MathFin.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
+conditional form's nearest landed anchor is
+`MathFin.changeOfNumeraire_setIntegral_eq`); eq. (17.9)'s SDE-level
 drift-shift derivation `δ = −ρ_{rI}σ_rσ_I`; the two-correlated-Hull–White dynamics (the
 means, variances and covariance of the rate deviations are explicit inputs here); and the
 chapter's numeric tables. The Jarrow–Yildirim identification is a hypothesis (`hident`),
@@ -57,6 +58,10 @@ either: only its normalisation under the `S`-forward measure is.
   `𝔼^{Q^{n,T}}[I_T] = I₀ · Pʳ(0,T) / Pⁿ(0,T)` under the nominal `T`-forward measure.
 * `breakeven_eq`: for `I₀ > 0`, if a zero-coupon inflation swap is fair under the nominal
   `T`-forward measure, then `(1+b)^T = Pʳ(0,T) / Pⁿ(0,T)`.
+* `forwardMeasure_mean_eq_add_cov`: the pricing-kernel gap. The `T`-forward measure's mean of
+  a payoff minus the base measure's mean is the covariance numerator — the covariance of the
+  payoff with the numéraire reciprocal under integrability — over the kernel mean (the
+  chapter's remark after eq. 17.7, p. 293).
 * `yoyRatioExp_gaussian`: for independent standard normals `Z₁, Z₂`, `Vⁿ, Vʳ ≥ 0` and `ρ² ≤ 1`,
   the closed form of `𝔼[exp(Bⁿ·yⁿ − Bʳ·yʳ)]` for the two correlated Gaussian rate deviations.
 * `yoyRatioExp_gaussian_cov`: the same closed form with the correlation replaced by a covariance
@@ -139,6 +144,57 @@ theorem breakeven_eq (BT : Ω → ℝ) (Pn0T Pr0T I0 b : ℝ) (T : ℕ) (IT : Ω
   exact mul_left_cancel₀ hI0.ne' hf
 
 end MathFin.Inflation.ZCSwap
+
+/-! ## The pricing-kernel gap (the breakeven is not the expectation)
+
+The chapter's remark after eq. (17.7): the breakeven is "the expectation under the nominal
+T-forward measure, which differs from the real-world expectation by the covariance of
+inflation with the pricing kernel" (p. 293),
+
+  `𝔼^T[I_T] = 𝔼^P[I_T] + Cov^P(M_T, I_T) / 𝔼^P[M_T]`,
+
+with `M_T` "the discount factor times the density that reweights the paths". At the library's
+forward measure the identity is a numéraire-change algebra statement, stated for any base
+measure: `forwardMeasure_mean_eq_add_cov` lifts `MathFin.forwardMeasure_price` (the
+`thm:forward-measure` route `forwardIndex_eq` takes) by one field-algebra step. The numerator
+is the base-measure covariance of the numéraire reciprocal with the payoff, `Cov^P(M_T, I_T)`
+at the chapter's reading, and the denominator the kernel's mean (the theorem below says when the
+numerator is a covariance). The chapter's eq. (17.8) identity — the index
+cancelling under the tower inside the one T-forward measure — is landed as
+`MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
+from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
+namespace MathFin.Inflation.KernelGap
+
+variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+
+/-- **The pricing-kernel gap** (the chapter's remark after eq. 17.7, p. 293). For any base
+measure `Q`, a positive measurable numéraire terminal `B` whose reciprocal has positive mean,
+and any payoff `X`,
+
+  `𝔼^{Q^T}[X] = 𝔼^Q[X] + Cov-number / 𝔼^Q[1/B]`,
+
+where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)`, the covariance of the payoff with
+the numéraire reciprocal (the density of `MathFin.forwardMeasure Q B` up to its mean), when `Q`
+is a probability measure and `1/B`, `X`, `X/B` are integrable (not hypothesized); in general it
+is that difference of integrals, and the identity needs no integrability. Reading the base
+measure as the physical one and the numéraire reciprocal as the chapter's kernel — the discount
+factor times the density — this is the chapter's display. One may
+instantiate `X := I_T/I₀`, the zero-coupon swap's floating leg, whose T-forward mean is the
+breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` (`forwardIndex_eq`: `𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`); the
+theorem itself is stated for every `X`. The proof is `MathFin.forwardMeasure_price`
+and field algebra. -/
+theorem forwardMeasure_mean_eq_add_cov {B X : Ω → ℝ}
+    (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :
+    ∫ ω, X ω ∂(MathFin.forwardMeasure Q B)
+      = ∫ ω, X ω ∂Q
+        + (∫ ω, X ω / B ω ∂Q - (∫ ω, 1 / B ω ∂Q) * ∫ ω, X ω ∂Q)
+          / ∫ ω, 1 / B ω ∂Q := by
+  have hp := MathFin.forwardMeasure_price (Q := Q) X hBmeas hB hP0
+  have hd : ∫ ω, 1 / B ω ∂Q ≠ 0 := hP0.ne'
+  field_simp
+  linear_combination hp
+
+end MathFin.Inflation.KernelGap
 
 /-! ## The YoY Gaussian core (eq. 17.10's expectation layer)
 
