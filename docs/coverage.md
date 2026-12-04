@@ -4419,6 +4419,50 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > FixedIncome. Both axioms-clean. Net: corpus 292 → **294**, **259 full** + 18 =
 > 277/294 delivery-ready, 17 reduced, 0 placeholders.
 
+### The CDS on its grid: the accrual convention, CS01 and jump to default (2026-12-01)
+
+One new `full` entry, `mf-cds-grid-accrual-cs01`, in `benchmarks/credit.json`; the module is
+`MathFin/Models/Credit/DefaultTimeAccrual.lean`. It prices the half-period accrual convention of
+Bagaria ch. 16, Calc. 16.3 on the CDS payment grid and derives the desk numbers that the
+corrected annuity carries.
+
+- The accrual leg `cdsAccrualLeg` pays `s · (tᵢ₊₁ − tᵢ)/2` times the default indicator's jump
+  over each period; the exact accrued stub `s · (τ − tᵢ)` is not a fixed-observation payoff in
+  the contract tower, so the convention is the printed form. Its value is `s · cdsAccrualGrid`
+  (`value_cdsAccrualLeg`), and the premium leg with the convention is worth `s` times the grid
+  risky annuity `cdsAnnuityGrid + cdsAccrualGrid` (`value_cdsPremiumLegAccrual`).
+- The buyer's value under the convention is `(1 − R) · losses − s · risky annuity`
+  (`value_cdsBuyerAccrual`), zero exactly at the accrual-grid par spread
+  (`value_cdsBuyerAccrual_eq_zero_iff`), affine in the spread (`value_cdsBuyerAccrual_sub`,
+  `hasDerivAt_value_cdsBuyerAccrual` — CS01 is the annuity times a basis point, Def. 16.8), and
+  the mark of a contract struck at `K` is `(par − K) · annuity`
+  (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)).
+- Jump to default (Def. 16.9): the recovery complement less the marked value splits into the
+  protection reserve plus the premium mark (the reserve term `(1 − R)(1 − losses)` is the
+  undiscounted survival reading, exact when the discount curve is constant)
+  (`jumpToDefaultBuyer_value_cdsBuyerAccrual`); under the Cox default time the value theorems
+  apply with the hypotheses discharged (`value_cdsBuyerAccrual_coxDefaultTime`).
+- The payment-convention cost is first order in the mesh: on grids of mesh at most `δ` under a
+  continuous nonnegative hazard, `|cdsLossesGrid − Cox.cdsLosses| ≤ |r|e^{|r|T} δ`
+  and `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄)e^{|r|T} δ T` — the first two are public
+  theorems (`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`) proved from
+  `abs_sum_mul_integral_sub_integral_le` with general-K statements, the constants quoted here
+  being the docstrings' instantiation guidance for `K`, not the proved statements — and the
+  grid accrual is at most `(δ/2)` times the grid losses (`abs_cdsAccrualGrid_le`, public, a
+  termwise sum bound).
+
+Not proved: the exact `τ`-dated accrual (not expressible as a fixed-observation payoff); the
+spread-level leading constant `rδ/2` of eq. (16.5) (an approximation — the bounds above carry
+explicit, larger constants); protection paid at `τ` combined with the accrual premium (the
+hybrid contract); and the index-level intrinsic-spread rows, which need a multi-name index
+object the Unit-indexed tower cannot express.
+
+Corpus counts before and after: 935 → 936 (891 → 892 full). Seven public theorems (the six
+headline rows above plus the Cox instantiation) are pinned axioms-clean in
+`MathFin/AxiomAudit.lean`; `MathFin/AxiomAuditGen.lean` regenerates the benchmark-cited audit
+(1219 guards). Ledger rows for the new entry are re-verified by
+the hosted `ledger-sweep.yml` (`scope: stale`).
+
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
 

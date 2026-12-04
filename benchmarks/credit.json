@@ -746,6 +746,32 @@
       }
     },
     {
+      "id": "mf-cds-grid-accrual-cs01",
+      "name": "The Accrual-Convention CDS on the Payment Grid: CS01 and Jump to Default",
+      "domain": "mathematical_finance",
+      "description": "The half-period accrual convention of Bagaria ch. 16, Calc. 16.3, priced on the CDS payment grid: the accrual leg pays s (t_(i+1) - t_i)/2 times the default-indicator jump over each period and is worth s times the grid accrual; the premium leg with the convention is worth s times the grid risky annuity (grid annuity plus grid accrual); and the protection buyer's value under the convention is affine in the spread - the value difference between spreads s and K is (K - s) times the grid risky annuity, which is CS01 (the annuity times a basis point, Def. 16.8) and, reading s as the accrual-grid par spread, the mark (par - K) annuity of eq. (16.6); and jump to default - the recovery complement less the marked value - equals (1 - R)(1 - losses) + s times the risky annuity (Def. 16.9).",
+      "code": {
+        "lean": "import MathFin.Models.Credit.DefaultTimeAccrual\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- The accrual-convention CDS on the payment grid: the premium leg with the half-period\naccrual convention is worth s times the grid risky annuity, and the buyer's value is affine in\nthe spread with slope minus the grid risky annuity (CS01 is the annuity times a basis point,\nand a contract struck at K against the par spread s is worth (s - K) annuity). -/\ntheorem value_cdsBuyerAccrual_affine {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {τ : Ω → ℝ} {S : ℝ → ℝ} (hτ : Measurable τ)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (s K R : ℝ) (n : ℕ) :\n    (cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n      - (cdsBuyerAccrual t K R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n      = (K - s) * cdsRiskyAnnuityGrid D S t n := by\n  rw [value_cdsBuyerAccrual hτ hS, value_cdsBuyerAccrual hτ hS]\n  ring\n\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9; D. Lando, Credit Risk Modeling (2004), ch. 5",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9"
+          },
+          {
+            "key": "Lando2004",
+            "locator": "ch. 5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-exports MathFin.Contracts.value_cdsPremiumLegAccrual and MathFin.Contracts.value_cdsBuyerAccrual (MathFin/Models/Credit/DefaultTimeAccrual.lean), whose identities are proved from the contract tower. SCOPE: the accrual is the half-period convention of Calc. 16.3 (the exact accrued stub s (tau - t_i) is not a fixed-observation payoff in the contract tower, so the convention is the printed form); the grid protection leg pays at the end of the period in which default falls, not at tau; survival enters through the default indicator N(u) = 1{tau <= u} with the survival-function form Q(tau <= u) = 1 - S u; the discount curve is deterministic. CS01 is stated as the affine finite difference (the derivative form hasDerivAt_value_cdsBuyerAccrual is in the module); the jump-to-default identity jumpToDefaultBuyer_value_cdsBuyerAccrual and the first-order leg bounds in the mesh (abs_cdsLossesGrid_sub_le, abs_cdsAnnuityGrid_sub_le, abs_cdsAccrualGrid_le) are in the module; the r delta / 2 leading constant of Bagaria's eq. (16.5) is an approximation not derived here. Single name."
+      }
+    },
+    {
       "id": "mf-mixed-hazard-jensen",
       "name": "A Random Intensity Survives Better Than Its Own Average (Jensen)",
       "domain": "mathematical_finance",

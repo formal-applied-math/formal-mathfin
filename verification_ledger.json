@@ -1599,6 +1599,13 @@
       "input_hash": "8db7355b67b2add32226714b5697eb27fa2c6f5f29c816b7fbb4bfe906c187f4",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-cds-grid-accrual-cs01": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-03",
+      "elapsed_s": 2.4,
+      "input_hash": "a789a86b47ed1ded588a3c9bfd7c48bf2106c192450c6adea8d56789a45f363d",
+      "verified_at_commit": "c20054d"
+    },
     "mf-cds-protection-leg-expectation": {
       "benchmark_file": "credit.json",
       "date": "2026-12-02",
@@ -1788,13 +1795,6 @@
       "input_hash": "ad7426196dceabaeea6a5117e85231e2916a358e32a3e68307c5007c683ffc53",
       "verified_at_commit": "5a0ae0b"
     },
-    "mf-continuous-funding-limit": {
-      "benchmark_file": "credit.json",
-      "date": "2026-12-02",
-      "elapsed_s": 2.6,
-      "input_hash": "b98ba7f4932b37f494e11543b0962efb4495ecdf447a0eeb6068e1ca7b77503a",
-      "verified_at_commit": "e3d0f16"
-    },
     "mf-contract-autocall-firstpassage-value": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-01",
@@ -1857,48 +1857,6 @@
       "elapsed_s": 2.4,
       "input_hash": "26528c1b4c5f3c6577f556b0c26468c59ca3c0731c15cc6db560e85ff3e21ac5",
       "verified_at_commit": "5a0ae0b"
-    },
-    "mf-contract-cds-cox-default-time": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 2.2,
-      "input_hash": "ac627244e290352e116d4f063d9b58629e668133c50bfa07f34bf7f506f682f8",
-      "verified_at_commit": "b5ebad5"
-    },
-    "mf-contract-cds-losses-mesh-limit": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 2.0,
-      "input_hash": "f191ac59abcb46459705b5e8bc5b7394b584cee2505d777e3242d2032214140d",
-      "verified_at_commit": "b5ebad5"
-    },
-    "mf-contract-cds-mesh-convergence": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.3,
-      "input_hash": "11a6b0a93d3e6c8a295f33fe3eee790b29152e10d2f6ad96b82af0d4926eea5c",
-      "verified_at_commit": "b5ebad5"
-    },
-    "mf-contract-cds-protection-at-default": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 2.4,
-      "input_hash": "8feb60bfb325b4899ef23e88717940daabb1084dded6e50472527ace66b02eb1",
-      "verified_at_commit": "b5ebad5"
-    },
-    "mf-contract-cds-protection-grid-limit": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 1.7,
-      "input_hash": "d4d6a739d6bde547edd5d2eb21335532c2031a72905c6c476b3c3ca4f3ce0ade",
-      "verified_at_commit": "b5ebad5"
-    },
-    "mf-contract-cds-recovery-timing": {
-      "benchmark_file": "contracts.json",
-      "date": "2026-12-02",
-      "elapsed_s": 1.8,
-      "input_hash": "233fe0de8fae25c696641353e7bc868718a6d23387b5bbb3e2b5b214b2525eeb",
-      "verified_at_commit": "b5ebad5"
     },
     "mf-contract-coupon-bond-gsr": {
       "benchmark_file": "contracts.json",
@@ -3118,13 +3076,6 @@
       "input_hash": "e6e4d2005f21555688f9d333194592db644e73f9bdb3a21f92686a6e55cd60d8",
       "verified_at_commit": "b5ebad5"
     },
-    "mf-last-survivor-annuity-value": {
-      "benchmark_file": "actuarial.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.1,
-      "input_hash": "aebab8d556e8dd76c41c9630313c4aec93ff330b441ab69753709de969862c00",
-      "verified_at_commit": "b5ebad5"
-    },
     "mf-level-payment-balance-annuity": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-01",
@@ -3152,13 +3103,6 @@
       "elapsed_s": 2.4,
       "input_hash": "0faba20554b1d91efc1d82bd02a2bebdea47e5b045c2857d7f66372a3a8e172a",
       "verified_at_commit": "5a0ae0b"
-    },
-    "mf-life-annuity-due-is-contract-value": {
-      "benchmark_file": "actuarial.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.2,
-      "input_hash": "8e49d1b5a04b3b557492ac641b74f697145cb78126a8e31e83854d10fb9d4b72",
-      "verified_at_commit": "b5ebad5"
     },
     "mf-life-table-survival-ratio": {
       "benchmark_file": "actuarial.json",
@@ -3804,13 +3748,6 @@
       "input_hash": "7fab1e654898730589c6f5190332c0f7f1ee16ff5d4a36325ca62ebb61336303",
       "verified_at_commit": "dc6fbd8"
     },
-    "mf-reversionary-annuity-value": {
-      "benchmark_file": "actuarial.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.4,
-      "input_hash": "1f6af420d3fb48d8da38f5d9452603cf8d25b3708e8d26550160324624e79d2c",
-      "verified_at_commit": "b5ebad5"
-    },
     "mf-rho": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-02",
@@ -4203,13 +4140,6 @@
       "input_hash": "3dfb867e98601a2d909a707bf5c65924ff37bee355ac4d005f014b3f434054e5",
       "verified_at_commit": "5a0ae0b"
     },
-    "mf-term-insurance-plus-pure-endowment": {
-      "benchmark_file": "actuarial.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.1,
-      "input_hash": "772eb179ddd192564a4c906ef0bb68706f2975a57a48ab84117e65ec19a433d5",
-      "verified_at_commit": "b5ebad5"
-    },
     "mf-thiele-reserve-ode": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-01",
@@ -4433,13 +4363,6 @@
       "elapsed_s": 2.4,
       "input_hash": "5b28d6f6066b8e9967d905c0c10fecb5c9d72ac094ac22c01e76daceea92572f",
       "verified_at_commit": "5a0ae0b"
-    },
-    "mf-whole-life-insurance-annuity-due": {
-      "benchmark_file": "actuarial.json",
-      "date": "2026-12-02",
-      "elapsed_s": 3.6,
-      "input_hash": "952a22340755f9816668f702efc3fb204862d5768a7b6f51f85a349189a33350",
-      "verified_at_commit": "b5ebad5"
     },
     "mf-wiener-conditional-laplace": {
       "benchmark_file": "stochastic_foundations.json",
