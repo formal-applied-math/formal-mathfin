@@ -570,6 +570,13 @@
       "input_hash": "4ffc3e7b32e5d2238f0394ece1d376c289a213cebedbae91a124fa3f57fe2458",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-aggregate-claims": {
+      "benchmark_file": "actuarial.json",
+      "date": "2026-12-02",
+      "elapsed_s": 2.4,
+      "input_hash": "64dbd84573941e7e01da098ff085bebbd5b619b2c8baf7fc0d76a0e9b8f774e2",
+      "verified_at_commit": "d5eb0f9"
+    },
     "mf-almgren-chriss-EL": {
       "benchmark_file": "market_microstructure.json",
       "date": "2026-12-01",

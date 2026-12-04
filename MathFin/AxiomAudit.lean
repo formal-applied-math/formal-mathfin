@@ -3785,3 +3785,15 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.variance_hedged_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_hedged_min_eq
+
+/-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
+
+The first two Lundberg moments of the compound-Poisson aggregate claims
+(`Insurance/AggregateClaims.lean`). -/
+/-- info: 'MathFin.integral_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_compoundSum_of_poissonCount
+
+/-- info: 'MathFin.variance_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.variance_compoundSum_of_poissonCount
