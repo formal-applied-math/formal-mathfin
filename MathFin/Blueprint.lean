@@ -1430,6 +1430,15 @@ attribute [blueprint "thm:bond-immunization"
   agree at the rate $r$, the derivative in $r$ of their net value is zero there. -/)]
   MathFin.bondPortfolio_immunization_first_order
 
+attribute [blueprint "thm:vasicek-short-rate-law"
+  (title := "The Vasicek short rate is Gaussian")
+  (statement := /-- For a pre-Brownian motion $B$ and $\kappa > 0$, the short rate in its Wiener
+  representation $r_T = r_0e^{-\kappa T} + \theta(1 - e^{-\kappa T}) +
+  \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
+  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. That this representation solves
+  the Vasicek equation is cited, not proved. -/)]
+  MathFin.vasicekShortRate_hasLaw_gaussian
+
 attribute [blueprint "thm:vasicek-bond-pde"
   (title := "The Vasicek bond price solves the term-structure equation")
   (statement := /-- For $\kappa \ne 0$, $u(\tau, r) = A(\tau)e^{-B(\tau)r}$ with the Vasicek
