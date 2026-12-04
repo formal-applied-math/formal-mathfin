@@ -2255,7 +2255,7 @@ attribute [blueprint "thm:cramer-lundberg-claims"
   (title := "Cramér–Lundberg claims")
   (statement := /-- For a Poisson($\lambda t$) claim count $N$ independent of i.i.d. claim sizes
   $X_i$ whose moment generating function is finite near $0$, the aggregate claims
-  $S = \sum_{i<N} X_i$ satisfy $\mathbb E[S] = \lambda t\,\mathbb E[X_0]$ and
-  $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$
-  (`integral_compoundSum_of_poissonCount`, `variance_compoundSum_of_poissonCount`). -/)]
+  $S = \sum_{i<N} X_i$ at the fixed date $t$ have mean $\mathbb E[S] = \lambda t\,\mathbb E[X_0]$;
+  the companion `variance_compoundSum_of_poissonCount` gives
+  $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$. -/)]
   MathFin.integral_compoundSum_of_poissonCount

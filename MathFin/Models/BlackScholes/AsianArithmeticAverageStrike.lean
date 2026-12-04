@@ -64,8 +64,9 @@ derived here. Rogers and Shi's paper itself was not read.
   weights `avgStrikeWeight N = (−1/N, …, −1/N, 1)` the variance is positive, the fixing rates
   are `≤ c_T` (strictly for a fixing before `T`), and the exponential sum has a root, by the
   intermediate value theorem.
-* `condBoundCall_le_avgStrike_call`: **unconditional.** For the Black–Scholes model with `N`
-  fixings (at least one before `T`), `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`,
+* `condBoundCall_le_avgStrike_call`: the bound with no conditional-mean hypothesis. For the
+  Black–Scholes model with `N` fixings (at least one before `T`),
+  `condBoundCall D u d c zs ≤ D · E[(S_T − (1/N) ∑ᵢ S_{tᵢ})⁺]`,
   with the conditional mean, the single crossing and the root all derived.
   `condBoundCall_one_fixing_le` specialises it to `N = 1`, where the bound is
   `S · bsV 1 r σ 1 (T − t)`.
@@ -79,16 +80,14 @@ The exact first and second moments of the fixings `S_{tᵢ}` (hence of `A` and `
 from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 `MathFin.Models.BlackScholes.BasketMomentMatching`; they are not restated here.
 
-The closeness of the bound to the price is *not* a theorem here for `N > 1`; the bound is below
-`D · E[(S_T − A)⁺]` by Jensen, and how far below is a numerical question this file does not
-address. For `N = 1` and `0 < t₁` the bound equals the market price of the forward-start call
-(`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`).
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
-The closed form is identified with the market price of the forward-start call only for `N = 1`
-(`condBoundCall_one_fixing_eq_marketPrice`); for `N > 1` the bound is stated against the
-expectation of the payoff under the pricing-measure Brownian motion, with the discount a stated
-constant.
+The bound is below `D · E[(S_T − A)⁺]` by Jensen; how far below, for `N > 1`, is a numerical
+question this file does not address. The closed form is identified with a market price only for
+`N = 1` and `0 < t₁`, where it is the forward-start call's
+(`condBoundCall_one_fixing_eq_marketPrice`, from `value_forwardStartCall`); for `N > 1` the bound
+is stated against the expectation of the payoff under the pricing-measure Brownian motion, with
+the discount a stated constant.
 
 ## References
 
@@ -943,8 +942,8 @@ lemma exists_root_avgStrike (N : ℕ) (d c : Fin (N + 1) → ℝ)
     ⟨hsign1.le, hsign2.le⟩
   exact ⟨zs, hzs⟩
 
-/-- **The discrete average-strike conditioning bound, unconditional.** Let `W` be a pre-Brownian
-motion with measurable coordinates (the Brownian motion of the pricing measure),
+/-- **The discrete average-strike conditioning bound, with its hypotheses derived.** Let `W` be a
+pre-Brownian motion with measurable coordinates (the Brownian motion of the pricing measure),
 `Sₜ = S exp((r − σ²/2) t + σ Wₜ)`, and `N` fixing dates `tᵢ ≤ T` of which at least one is before
 `T`; `T` is the last date of `ts`. With the rates `cₖ = condRate σ t u k`, the shifts
 `dₖ = condShift F c k` (`Fₖ = S e^{r tₖ}`) and `u = avgStrikeWeight N`, the exponential sum

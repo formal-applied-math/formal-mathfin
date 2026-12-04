@@ -407,9 +407,11 @@ private theorem eventually_calibrationResidual_pos (σ_E E₀ F r T : ℝ) (hσE
 
 /-- **The two-equation Merton calibration has a solution**: for every equity value `E₀ > 0`,
 equity volatility `σ_E > 0`, debt face `F > 0`, rate `r` and maturity `T > 0` there are a firm
-value `V₀ > 0` and volatility `σ_V > 0` whose equity is worth `E₀` at the Black–Scholes call
-price and whose volatility relation `σ_V V₀ Φ(d₁) = σ_E E₀` holds. Uniqueness of the pair is
-not claimed; every solution is described by `calibration_curve`. -/
+value `V₀ > 0` and volatility `σ_V > 0` whose equity is worth `E₀` by the Black–Scholes call
+formula and whose volatility relation `σ_V V₀ Φ(d₁) = σ_E E₀` holds. The statement is the closed
+form; the market form, with the equity priced in the Merton market, is
+`calibration_exists_market`. Uniqueness of the pair is not claimed; every solution is described
+by `calibration_curve`. -/
 theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
     ∃ V₀ σ_V : ℝ, 0 < V₀ ∧ 0 < σ_V ∧
       V₀ * Phi (bsd1 V₀ F r σ_V T) - F * Real.exp (-r * T) * Phi (bsd2 V₀ F r σ_V T) = E₀ ∧

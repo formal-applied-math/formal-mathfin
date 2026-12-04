@@ -171,9 +171,11 @@ average-hazard comparison on a non-flat curve.
 ### The OU semigroup (2026-12-01)
 
 One `reduced_core` entry, `mf-ou-semigroup` (`MathFin/Probability/Brownian/SDE/OUSemigroup.lean`,
-`OUSemigroupGenerator.lean`). For the Ornstein–Uhlenbeck process `dX = −κX dt + σ dW` started at
-`x`, `P_t f(x) = 𝔼[f(X_t)]` is the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
-centred at `e^{−κt}·x` (`ouSemigroup_eq_expectation_of_hasLaw`). For a bounded continuous `f` it
+`OUSemigroupGenerator.lean`). The semigroup `P_t f(x)` of the Ornstein–Uhlenbeck equation
+`dX = −κX dt + σ dW` is defined as the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
+centred at `e^{−κt}·x`; it equals `𝔼[f(X)]` for any `X` carrying that Gaussian law
+(`ouSemigroup_eq_expectation_of_hasLaw`). No OU process is constructed: the join to a process is
+the Vasicek short rate at a fixed time (below). For a bounded continuous `f` it
 composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5), and at `t > 0` it is
 differentiable in `t` and `x` and solves the backward equation
 `∂_t P_t f = −κx·∂_x P_t f + (σ²/2)·∂²_x P_t f` (`ouSemigroup_backward_eq`, the heat equation
@@ -329,8 +331,9 @@ Four `full` entries in `benchmarks/black_scholes.json`, stated for the Black–S
   −S·ϕ(d₁)·√τ·(d₁d₂(1 − d₁d₂) + d₁² + d₂²)/σ²` (`hasDerivAt_deriv_deriv_bsV_sigma`).
 
 The names are market conventions, not Hull's. The closed forms match Haug's (2007) brackets as
-reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved: the
-put's Greeks, dividends (`q`), and the σ-sensitivities of vanna and charm.
+reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved here:
+these higher-order Greeks for the put or with a dividend yield `q` (the first-order Greeks and gamma
+are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of vanna and charm.
 
 ### APT exact-factor pricing (2026-11-25)
 

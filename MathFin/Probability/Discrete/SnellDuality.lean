@@ -180,7 +180,7 @@ theorem integral_sup_sub_martingalePart_eq (ha : Adapted 𝓕 Z) (hi : ∀ i, In
           martingalePart (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P 0 ω)))
       =ᵐ[P] fun ω ↦ (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
         (fun k ↦ Z k ω - (Mp k ω - Mp 0 ω)) := by
-    filter_upwards [ae_all_iff.2 fun k : ℕ => hcanon k] with ω hall
+    filter_upwards [ae_all_iff.2 fun k : ℕ ↦ hcanon k] with ω hall
     refine Finset.sup'_congr (nonempty_range_add_one (n := N)) rfl fun k _ ↦ ?_
     rw [hall k, hall 0]
   rw [integral_congr_ae hcongr]

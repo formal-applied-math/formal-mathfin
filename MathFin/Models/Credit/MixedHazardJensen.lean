@@ -13,7 +13,8 @@ public import MathFin.Probability.Analysis.MixingJensen
 
 Bagaria ch. 16, Calculation 16.10: under a random intensity the survival curve (16.7),
 `Q(0, T) = E[exp(−∫₀ᵀ λₛ ds)]`, is a convex function of the integrated intensity, so
-`E[e⁻ˣ] > e⁻ᴱ[ˣ]` and "a random intensity survives better than its own average".
+`E[e⁻ˣ] ≥ e⁻ᴱ[ˣ]`, strictly unless `x` is almost surely constant: "a random intensity survives
+better than its own average".
 
 Here the mixing law is a probability measure `μ₁` and the horizon satisfies `0 ≤ T`; the random
 intensity is a hazard rate `h` with nonnegative sections, jointly measurable in `(s, ω)`, whose

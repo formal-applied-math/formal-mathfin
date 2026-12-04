@@ -47,8 +47,8 @@ hazard even at a zero rate, and is not covered here.
 * `hazardSurvival_segment_mul`: the segment recursion `S(t (i+1)) = S(t i) · S(λ i, δ i)`
   with `S(λ i, δ i)` the flat-hazard survival over the segment.
 * `defaultProb_segment_eq`: the forward default probability of a segment.
-* `hazardSurvival_twoSegments`: a genuine two-rate curve satisfies the segment
-  hypotheses with `λ 0 ≠ λ 1`, and the factorisation prices its survival.
+* `hazardSurvival_twoSegments`: a worked two-rate curve, hazard `0.02` on `(0, 1)` and `0.05`
+  on `(1, 3)`, with survival `e^{−0.02} · e^{−0.10}` at `3`.
 
 ## References
 

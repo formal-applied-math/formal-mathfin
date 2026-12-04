@@ -67,21 +67,29 @@ open MeasureTheory ProbabilityTheory Polynomial Real FeynmanKacHeatEquation OUSp
 open scoped NNReal ENNReal Topology
 
 /-! ### The derivatives of the first two rungs -/
+/-- The decaying mean of the OU flow moves at `-κ·e^{-κt}·x`: `d/dt (e^{-κt}·x) = -κ·e^{-κt}·x`. -/
+private lemma hasDerivAt_ouMean (κ x t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * s)) * x) (-(κ * Real.exp (-(κ * t)) * x)) t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ -(κ * s)) (-κ) t := by
+    simpa using (hasDerivAt_id t).const_mul (-κ)
+  have h2 := ((Real.hasDerivAt_exp (-(κ * t))).comp t h1).mul
+    (hasDerivAt_const (c := x) (x := t))
+  simp only [Function.comp_def] at h2
+  convert h2 using 1
+  ring
+
+/-- A function with a derivative everywhere is continuous. -/
+private lemma continuous_of_hasDerivAt {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y) :
+    Continuous f :=
+  continuous_iff_continuousAt.mpr fun y ↦ (hf y).continuousAt
+
 /-- **The first ladder rung as a differential equation** (14.2's `m₁` line): the mean of the OU
 flow satisfies `d/dt P_t(id) = -κ · P_t(id)` — it decays at `κ`, the slowest relaxation rate of
 the ladder. -/
 theorem hasDerivAt_ouSemigroup_id {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s ↦ ouSemigroup (fun y ↦ y) σ κ s x)
       (-(κ * Real.exp (-(κ * t)) * x)) t := by
-  have hu : HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * s)) * x)
-    (-(κ * Real.exp (-(κ * t)) * x)) t := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ -(κ * s)) (-κ) t := by
-      simpa using (hasDerivAt_id t).const_mul (-κ)
-    have h2 := ((Real.hasDerivAt_exp (-(κ * t))).comp t h1).mul
-      (hasDerivAt_const (c := x) (x := t))
-    simp only [Function.comp_def] at h2
-    convert h2 using 1
-    ring
+  have hu := hasDerivAt_ouMean κ x t
   refine HasDerivAt.congr_of_eventuallyEq hu
     (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
       (fun s hs ↦ ouSemigroup_id_eq hσ hκ (Set.mem_Ioi.mp hs)))
@@ -115,15 +123,7 @@ relaxes at `κn`) under the constant forcing `σ²` that becomes the stationary 
 theorem hasDerivAt_ouSemigroup_sq {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s ↦ ouSemigroup (fun y ↦ y ^ 2) σ κ s x)
       (-(2 * κ) * ((Real.exp (-(κ * t)) * x) ^ 2 + ouVar σ κ t) + σ ^ 2) t := by
-  have hu : HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * s)) * x)
-    (-(κ * Real.exp (-(κ * t)) * x)) t := by
-    have h1 : HasDerivAt (fun s : ℝ ↦ -(κ * s)) (-κ) t := by
-      simpa using (hasDerivAt_id t).const_mul (-κ)
-    have h2 := ((Real.hasDerivAt_exp (-(κ * t))).comp t h1).mul
-      (hasDerivAt_const (c := x) (x := t))
-    simp only [Function.comp_def] at h2
-    convert h2 using 1
-    ring
+  have hu := hasDerivAt_ouMean κ x t
   have hsq : HasDerivAt (fun s : ℝ ↦ (Real.exp (-(κ * s)) * x) ^ 2)
       (-(2 * κ) * (Real.exp (-(κ * t)) * x) ^ 2) t := by
     convert hu.pow 2 using 1
@@ -424,30 +424,14 @@ private lemma integral_split_tK {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ}
 /-- The OU variance is increasing in `t` (for `0 < κ`). -/
 private lemma ouVar_mono_le {σ κ s t : ℝ} (hκ : 0 < κ) (hst : s ≤ t) :
     ouVar σ κ s ≤ ouVar σ κ t := by
-  have hκ2 : 2 * κ * s ≤ 2 * κ * t := mul_le_mul_of_nonneg_left hst (by positivity)
-  have hexp : Real.exp (-(2 * κ * t)) ≤ Real.exp (-(2 * κ * s)) :=
-    Real.exp_le_exp.mpr (by linarith)
-  have hs : (1 - Real.exp (-(2 * κ * s))) / (2 * κ) ≤ (1 - Real.exp (-(2 * κ * t))) / (2 * κ) :=
-    (div_le_div_iff₀ (by linarith) (by linarith)).2
-      (mul_le_mul_of_nonneg_right
-        (show (1:ℝ) - Real.exp (-(2 * κ * s)) ≤ 1 - Real.exp (-(2 * κ * t)) from by linarith)
-        (by positivity))
   unfold ouVar ouHeatTime
-  exact mul_le_mul_of_nonneg_left hs (by positivity)
+  gcongr
 
 /-- The OU variance is strictly increasing in `t` (for `σ ≠ 0`, `0 < κ`). -/
 private lemma ouVar_mono_lt {σ κ s t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (hst : s < t) :
     ouVar σ κ s < ouVar σ κ t := by
-  have hκ2 : 2 * κ * s < 2 * κ * t := mul_lt_mul_of_pos_left hst (by positivity)
-  have hexp : Real.exp (-(2 * κ * t)) < Real.exp (-(2 * κ * s)) :=
-    Real.exp_lt_exp.mpr (by linarith)
-  have hs : (1 - Real.exp (-(2 * κ * s))) / (2 * κ) < (1 - Real.exp (-(2 * κ * t))) / (2 * κ) :=
-    (div_lt_div_iff₀ (by linarith) (by linarith)).2
-      (mul_lt_mul_of_pos_right
-        (show (1:ℝ) - Real.exp (-(2 * κ * s)) < 1 - Real.exp (-(2 * κ * t)) from by linarith)
-        (by positivity))
   unfold ouVar ouHeatTime
-  exact mul_lt_mul_of_pos_left hs (sq_pos_of_ne_zero hσ)
+  gcongr
 
 /-- **The time-derivative of the OU semigroup.** For `f` continuous with `|f| ≤ C`, `σ ≠ 0`,
 `0 < κ` and `t > 0`, the map `s ↦ P_s f(x)` is differentiable at `t`, with
@@ -519,17 +503,8 @@ theorem hasDerivAt_ouSemigroup_t {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ
       (Real.sqrt 3 * (Real.sqrt 2 * Real.exp (d ^ 2 / (3 * v₀)))))))
     ?_ (fun z s hs ↦ by
       rw [Metric.mem_ball, Real.dist_eq, abs_lt] at hs
-      have hu : HasDerivAt (fun s : ℝ ↦ Real.exp (-(κ * s)) * x)
-        (-(κ * Real.exp (-(κ * s)) * x)) s := by
-        have h1 : HasDerivAt (fun s : ℝ ↦ -(κ * s)) (-κ) s := by
-          simpa using (hasDerivAt_id s).const_mul (-κ)
-        have h2 := ((Real.hasDerivAt_exp (-(κ * s))).comp s h1).mul
-          (hasDerivAt_const (c := x) (x := s))
-        simp only [Function.comp_def] at h2
-        convert h2 using 1
-        ring
       exact hasDerivAt_heatKernel_comp (hasDerivAt_ouVar (σ := σ) (κ := κ) hκ0)
-        hu (ouVar_pos hσ hκ (by linarith : (0 : ℝ) < s)) z)
+        (hasDerivAt_ouMean κ x s) (ouVar_pos hσ hκ (by linarith : (0 : ℝ) < s)) z)
   · have hval := integral_split_tK (x := x) hfc hf hvt
     rw [hval]
     refine hkey.congr_of_eventuallyEq ?_
@@ -721,7 +696,7 @@ theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f 
     {C Cf' : ℝ} (hC : ∀ y, |f y| ≤ C) (hCf' : ∀ y, |f' y| ≤ Cf')
     {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) :
     Tendsto (fun t ↦ ouSemigroup f σ κ t x) (𝓝[>] 0) (𝓝 (f x)) := by
-  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun y ↦ (hf y).continuousAt
+  have hfc : Continuous f := continuous_of_hasDerivAt hf
   have hlip : ∀ a b, ‖f b - f a‖ ≤ Cf' * ‖b - a‖ := fun a b ↦
     (convex_univ : Convex ℝ (Set.univ : Set ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
       (f' := f') (fun y _ ↦ (hf y).hasDerivWithinAt)
@@ -851,7 +826,7 @@ private lemma stein_shift {g g' : ℝ → ℝ} (hg : ∀ y, HasDerivAt g (g' y) 
     {Cg Cg' : ℝ} (hCg : ∀ y, |g y| ≤ Cg) (hCg' : ∀ y, |g' y| ≤ Cg') {v m : ℝ} (hv : 0 < v) :
     (∫ y, g' y * heatKernel v (y - m) ∂volume)
       = ∫ y, g y * ((y - m) / v * heatKernel v (y - m)) ∂volume := by
-  have hgc : Continuous g := continuous_iff_continuousAt.mpr fun y ↦ (hg y).continuousAt
+  have hgc : Continuous g := continuous_of_hasDerivAt hg
   have hv' : ∀ y, HasDerivAt (fun z ↦ heatKernel v (z - m))
       (-((y - m) / v) * heatKernel v (y - m)) y := by
     intro y
@@ -953,8 +928,8 @@ theorem ouSemigroup_deriv_eq_generator {f f' f'' : ℝ → ℝ} (hf : ∀ y, Has
     deriv (fun s ↦ ouSemigroup f σ κ s x) t
       = ouSemigroup (ouGenerator κ σ f' f'') σ κ t x := by
   have hv : 0 < ouVar σ κ t := ouVar_pos hσ hκ ht
-  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun y ↦ (hf y).continuousAt
-  have hf'c : Continuous f' := continuous_iff_continuousAt.mpr fun y ↦ (hf' y).continuousAt
+  have hfc : Continuous f := continuous_of_hasDerivAt hf
+  have hf'c : Continuous f' := continuous_of_hasDerivAt hf'
   have hS1 : (∫ y, f' y * heatKernel (ouVar σ κ t) (y - Real.exp (-(κ * t)) * x) ∂volume)
       = ∫ y, f y
         * ((y - Real.exp (-(κ * t)) * x) / ouVar σ κ t
@@ -1062,7 +1037,7 @@ theorem ouSemigroup_commute {f f' f'' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (
     -(κ * x) * deriv (fun x' ↦ ouSemigroup f σ κ t x') x
       + σ ^ 2 / 2 * deriv (fun x' ↦ deriv (fun x'' ↦ ouSemigroup f σ κ t x'') x') x
       = ouSemigroup (ouGenerator κ σ f' f'') σ κ t x := by
-  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun y ↦ (hf y).continuousAt
+  have hfc : Continuous f := continuous_of_hasDerivAt hf
   rw [← ouSemigroup_backward_eq hfc hC hσ hκ ht,
     ouSemigroup_deriv_eq_generator hf hf' hf''c hC hC' hC'' hσ hκ ht]
 

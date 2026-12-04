@@ -391,7 +391,7 @@ theorem cpPoolValue_eq_lpPortfolioValue (x0 y0 P : ℝ) (hx0 : 0 < x0) (hy0 : 0 
           * ((P * x0 / y0) * y0 / x0)
         + impermanentLossReservesY x0 y0 (P * x0 / y0) := by
   rw [show (P * x0 / y0) * y0 / x0 = P from by field_simp]
-  have h := eval_constantProductPayoff hx0 hy0 (0 : ℝ≥0) (fun _ _ => P) hP
+  have h := eval_constantProductPayoff hx0 hy0 (0 : ℝ≥0) (fun _ _ ↦ P) hP
   simp only [constantProductPayoff, Contracts.Payoff.eval, eval_sqrtObs] at h
   change 2 * Real.sqrt (x0 * y0) * Real.sqrt P = _
   exact h

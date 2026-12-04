@@ -11,11 +11,10 @@ public import MathFin.Probability.Brownian.BrownianMartingale
 
 A pre-Brownian motion is a Gaussian process, so a finite linear combination `∑ⱼ uⱼ W_{tⱼ}` of
 its coordinates is Gaussian, jointly with any single coordinate, and its covariances come from
-`cov[W_s, W_t] = min(s, t)`. A Gaussian variable also has an integrable exponential.
+`cov[W_s, W_t] = min(s, t)`.
 
 ## Main results
 
-* `integrable_exp_of_hasGaussianLaw`: a Gaussian variable has an integrable exponential.
 * `brownian_pair_gaussian`: `(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian.
 * `brownian_cov_sum`: `cov[W_{tₖ}, ∑ⱼ uⱼ W_{tⱼ}] = ∑ⱼ uⱼ min(tₖ, tⱼ)`.
 * `brownian_var_sum`: `Var[∑ⱼ uⱼ W_{tⱼ}] = ∑ᵢ ∑ⱼ uᵢ uⱼ min(tᵢ, tⱼ)`.
@@ -32,19 +31,7 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
-section LinearFunctionals
-
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}
-
-/-- A Gaussian variable has an integrable exponential: the pushforward form of
-`integrable_exp_mul_gaussianReal`, read along `HasGaussianLaw.map_eq_gaussianReal`. -/
-lemma integrable_exp_of_hasGaussianLaw {X : Ω → ℝ} (hX : HasGaussianLaw X P) :
-    Integrable (fun ω ↦ Real.exp (X ω)) P := by
-  have := hX.isProbabilityMeasure
-  have h : Integrable (fun x : ℝ ↦ Real.exp x) (gaussianReal P[X] Var[X; P].toNNReal) := by
-    simpa using integrable_exp_mul_gaussianReal (μ := P[X]) (v := Var[X; P].toNNReal) 1
-  rw [← hX.map_eq_gaussianReal] at h
-  exact h.comp_aemeasurable hX.aemeasurable
 
 /-- **A pair of Brownian linear functionals is jointly Gaussian.** For a pre-Brownian `W`,
 `(α W_{tₖ}, β ∑ⱼ uⱼ W_{tⱼ})` is jointly Gaussian, being a linear image of finitely many
@@ -90,7 +77,5 @@ lemma brownian_var_sum {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W P)
   simp only [NNReal.coe_min] at this
   rw [this]
   ring
-
-end LinearFunctionals
 
 end MathFin

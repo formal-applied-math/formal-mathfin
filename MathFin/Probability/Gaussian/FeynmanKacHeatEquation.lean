@@ -90,12 +90,18 @@ noncomputable def heatKernel (t y : ℝ) : ℝ :=
   (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(y ^ 2) / (2 * t))
 
 /-- For `t > 0`, the Mathlib `gaussianPDFReal 0 t y` equals our heatKernel. -/
-private lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
+lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
     heatKernel t y = gaussianPDFReal 0 t.toNNReal y := by
   rw [heatKernel, gaussianPDFReal_def]
   have htN : (t.toNNReal : ℝ) = t := Real.coe_toNNReal _ ht.le
   rw [htN]
   ring_nf
+
+/-- The shifted heat kernel is the Gaussian density at mean `m`: for `0 < v`,
+`K(v, y - m) = gaussianPDFReal m v y`. -/
+lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : ℝ) :
+    heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y := by
+  rw [heatKernel_eq_gaussianPDFReal hv, gaussianPDFReal_sub, zero_add]
 
 /-- First `y`-derivative of the heat kernel: `∂_y K = -(y/t) K`. -/
 lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :

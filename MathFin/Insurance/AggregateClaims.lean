@@ -37,10 +37,9 @@ is the one-time marginal law only).
 ## References
 
 * [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], the compound-Poisson
-  generating function these moments are differentiated from (cited, without a locator, by the
-  aggregate-loss MGF entry `MathFin/Probability/Jumps/CompoundPoissonMGF.lean`)
+  generating function these moments are differentiated from
 * [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], Ch. I, the classical
-  risk process and its first two moments (cited at chapter level)
+  risk process and its first two moments
 
 ## Tags
 

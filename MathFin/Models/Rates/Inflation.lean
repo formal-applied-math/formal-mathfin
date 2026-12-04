@@ -157,11 +157,9 @@ with `M_T` "the discount factor times the density that reweights the paths". At 
 forward measure the identity is a numéraire-change algebra statement, stated for any base
 measure: `forwardMeasure_mean_eq_add_cov` lifts `MathFin.forwardMeasure_price` (the
 `thm:forward-measure` route `forwardIndex_eq` takes) by one field-algebra step. The numerator
-is the base-measure covariance of the numéraire reciprocal with the payoff — `Cov^P(M_T, I_T)`
-at the chapter's reading, where the base measure is the physical one, a probability measure —
-and the denominator the kernel's mean; it is spelled as the difference of integrals because
-the covariance reading needs integrability (not hypothesized), the identity itself needing
-none, exactly as `forwardIndex_eq` needs none. The chapter's eq. (17.8) identity — the index
+is the base-measure covariance of the numéraire reciprocal with the payoff, `Cov^P(M_T, I_T)`
+at the chapter's reading, and the denominator the kernel's mean (the theorem below says when the
+numerator is a covariance). The chapter's eq. (17.8) identity — the index
 cancelling under the tower inside the one T-forward measure — is landed as
 `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
 from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
@@ -175,15 +173,12 @@ and any payoff `X`,
 
   `𝔼^{Q^T}[X] = 𝔼^Q[X] + Cov-number / 𝔼^Q[1/B]`,
 
-where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)` — the covariance of the payoff
-with the numéraire reciprocal, the density of `MathFin.forwardMeasure Q B` up to its mean —
-when `Q` is a probability measure and `1/B`, `X`, `X/B` are integrable (not hypothesized); in
-general it is
-that difference of integrals, and the identity needs no integrability. Reading the base
-measure as the physical one and the numéraire reciprocal as the chapter's kernel — the
-discount factor times the density — this is the chapter's display: the gap between the
-T-forward and the physical mean of the same payoff is the
-covariance of the payoff with the numéraire reciprocal, over the reciprocal's mean. One may
+where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)`, the covariance of the payoff with
+the numéraire reciprocal (the density of `MathFin.forwardMeasure Q B` up to its mean), when `Q`
+is a probability measure and `1/B`, `X`, `X/B` are integrable (not hypothesized); in general it
+is that difference of integrals, and the identity needs no integrability. Reading the base
+measure as the physical one and the numéraire reciprocal as the chapter's kernel — the discount
+factor times the density — this is the chapter's display. One may
 instantiate `X := I_T/I₀`, the zero-coupon swap's floating leg, whose T-forward mean is the
 breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` (`forwardIndex_eq`: `𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`); the
 theorem itself is stated for every `X`. The proof is `MathFin.forwardMeasure_price`

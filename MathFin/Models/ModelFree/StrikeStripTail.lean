@@ -303,7 +303,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
   rw [abs_neg, abs_of_nonneg hnnI, intervalIntegral.integral_of_le hAU']
   have hpt : ∀ᵐ K : ℝ ∂volume, K ∈ Set.Ioc A U' →
       (K ^ 2)⁻¹ * M.price Q (europeanCall K T) = M.price Q (europeanCall K T) / K ^ 2 :=
-    Eventually.of_forall fun K _hK => by
+    Eventually.of_forall fun K _hK ↦ by
       rw [div_eq_mul_inv, mul_comm]
   have hmono : 0 ≤ᵐ[volume.restrict (Set.Ioi A)]
       (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) :=
@@ -379,11 +379,11 @@ theorem IsNormalizedCallPrice.putRatioSq_tendsto {C : ℝ → ℝ} (hC : IsNorma
     (f := fun x : ℝ ↦ C x + x - 1) (f' := fun x : ℝ ↦ D x + 1)
     (g := fun x : ℝ ↦ x ^ 2) (g' := fun x : ℝ ↦ 2 * x)
     (lt_min hb (by norm_num))
-    (fun x hx => ((hD x (mem_Ioo.2 ⟨hx.1, hx.2.trans_le (min_le_left b 1)⟩)).add
+    (fun x hx ↦ ((hD x (mem_Ioo.2 ⟨hx.1, hx.2.trans_le (min_le_left b 1)⟩)).add
       (hasDerivAt_id x)).sub_const (1 : ℝ))
-    (fun x _hx => ((hasDerivAt_id x).pow 2).congr_deriv
+    (fun x _hx ↦ ((hasDerivAt_id x).pow 2).congr_deriv
       (by simp only [Nat.cast_ofNat, id_eq]; ring))
-    (fun x hx => mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (ne_of_gt (mem_Ioi.2 hx.1)))
+    (fun x hx ↦ mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (ne_of_gt (mem_Ioi.2 hx.1)))
     hP hg
     hdiv
 

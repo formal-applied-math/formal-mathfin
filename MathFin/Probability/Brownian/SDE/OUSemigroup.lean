@@ -135,12 +135,6 @@ theorem ouVar_pos {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :
   unfold ouVar ouHeatTime
   positivity
 
-/-- The shifted heat kernel is the Gaussian density at mean `m`: for `0 < v`,
-`K(v, y - m) = gaussianPDFReal m v y`. -/
-private lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : ℝ) :
-    heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y := by
-  simp only [heatKernel, gaussianPDFReal_def, Real.coe_toNNReal _ hv.le]
-
 /-! ### The expectation form: `P_t f(x) = 𝔼[f(X_t)]` -/
 
 /-- **The expectation form against the terminal law.** Let `X` carry the OU terminal law
@@ -354,7 +348,7 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
           * (Real.exp (-(w - β * m) ^ 2 / (2 * (β * β * b + a)))
             * Real.exp (-(z - ystar) ^ 2 / (2 * sz))) := by
       rw [heatKernel, gaussianPDFReal_def, Real.coe_toNNReal _ hsz.le]
-      simp only []
+      beta_reduce
       ring
     have hquad : -(w - β * z) ^ 2 / (2 * a) + (-(z - m) ^ 2 / (2 * b))
         = -(w - β * m) ^ 2 / (2 * (β * β * b + a)) + (-(z - ystar) ^ 2 / (2 * sz)) := by
@@ -472,12 +466,12 @@ private theorem ouSemigroup_comp_aux {f : ℝ → ℝ} {C : ℝ} (hfc : Continuo
       simpa using hbound z
   rw [integral_integral_swap hint, ouSemigroup_eq_integral (ht := add_pos ht hs)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun w ↦ ?_)
-  simp only []
+  beta_reduce
   rw [← hvar, ← hmean, integral_const_mul, ← heatKernel_convolution_smul hvs hvt hβs]
 
 /-- **The semigroup law** (proposition 3.5): `P_{t+s} f(x) = P_s (P_t f)(x)` for bounded
-continuous `f` and `s, t > 0`. This is the source's `P_{t+s} = P_s P_t`, the Markov property
-written as a composition of operators. -/
+continuous `f` and `s, t > 0`. This is the source's `P_{t+s} = P_s P_t`, the Chapman–Kolmogorov
+identity of the OU kernel; no process appears in the statement. -/
 theorem ouSemigroup_comp {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)
     {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :
     ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x := by

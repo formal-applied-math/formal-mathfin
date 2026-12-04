@@ -30,9 +30,10 @@ the change in value for a spread move `Δ` is `−Δ` times the risky annuity
 (`value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`; CS01 is this finite
 difference in the spread, with `Δ = 1/10000` one instance), for a nonzero risky annuity the mark
 of a contract struck at `K` against the par spread is `(par − K) · annuity`
-(`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and jump to default — the recovery
-complement less the marked value — equals `(1 − R) · (1 − losses) + s · annuity`
-(`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+(`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and the jump-to-default number
+`jumpToDefaultBuyer R V = (1 − R) − V`, a definition, evaluated at the marked value equals
+`(1 − R) · (1 − losses) + s · annuity` (`jumpToDefaultBuyer_value_cdsBuyerAccrual`, by
+unfolding). Under the
 Cox default time the value theorems apply with the hypotheses discharged
 (`value_cdsBuyerAccrual_coxDefaultTime`).
 
@@ -276,11 +277,11 @@ theorem value_cdsBuyerAccrual_mark (hτ : Measurable τ)
   field_simp
 
 /-- **Jump to default of the protection buyer, against the marked contract value** (Bagaria
-ch. 16, Def. 16.9): the recovery complement less the marked value is the protection reserve
-`(1 − R) · (1 − losses) + s · risky annuity`. The protection received at immediate default is the
-contract `cdsProtectionAtDefault` paying at the
-hit: its path value along a scenario with default at `0` is `(1 − R) · D 0`
-(`pathPV_cdsProtectionAtDefault`). -/
+ch. 16, Def. 16.9): `jumpToDefaultBuyer R V` is defined as `(1 − R) − V`, and at the marked value
+of the contract it equals `(1 − R) · (1 − losses) + s · risky annuity`. The theorem unfolds the
+definition into the value formula; it does not derive the jump from a contract. The number
+`1 − R` is the path value `(1 − R) · D 0` of the protection paid at immediate default
+(`pathPV_cdsProtectionAtDefault`) only when `D 0 = 1`. -/
 theorem jumpToDefaultBuyer_value_cdsBuyerAccrual (hτ : Measurable τ)
     (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (s R : ℝ)
     (n : ℕ) :
@@ -375,7 +376,7 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
     (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K) :
     |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsLosses r h T| ≤ K * δ := by
-  have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi =>
+  have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi ↦
     hgrid.2.2.1 ▸ NNReal.coe_le_coe.2 (hgrid.1 (Nat.succ_le_of_lt hi))
   have key := abs_sum_mul_integral_sub_integral_le (g := fun s : ℝ ↦ Real.exp (-(r * s)))
     (f := DefaultDensity.defaultDensity h) (by fun_prop)
@@ -425,7 +426,7 @@ theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
         + Real.exp (-(r * z)) * (-defaultDensity h z)| ≤ K) :
     |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsAnnuity r h T| ≤ K * δ * T := by
-  have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi =>
+  have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi ↦
     hgrid.2.2.1 ▸ NNReal.coe_le_coe.2 (hgrid.1 (Nat.succ_le_of_lt hi))
   have hK : 0 ≤ K := le_trans (abs_nonneg _) (hb T ⟨hT, le_refl _⟩)
   have key := abs_sum_mul_integral_sub_integral_le

@@ -747,7 +747,7 @@
     },
     {
       "id": "mf-merton-two-equation-calibration",
-      "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Determine a Firm Value and Volatility",
+      "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Admit a Firm Value and Volatility",
       "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is posited as the calibration equation (the equity's delta times the firm volatility, scaled by the leverage); it is not derived from the equity's dynamics. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",
       "domain": "mathematical_finance",
       "code": {
@@ -800,7 +800,7 @@
     },
     {
       "id": "mf-mixed-hazard-jensen",
-      "name": "A Random Intensity Survives Better Than Its Own Average (Jensen)",
+      "name": "A Random Intensity Survives at Least as Well as Its Own Average, Strictly Unless Constant (Jensen)",
       "domain": "mathematical_finance",
       "description": "Under a probability mixing law μ₁ at a horizon T ≥ 0, for a random hazard rate h with nonnegative sections, jointly measurable in (s, ω), whose paths are interval-integrable on [0, T] almost surely and whose integrated intensity is integrable in the mean, the mixed survival integral ∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁ is at least the survival curve of the mean-intensity hazard, hazardSurvival (fun s ↦ ∫ ω, h s ω) T; either the integrated intensity equals its own mean almost surely or the inequality is strict; and the survival probability of a Cox default time tied to the clock beating the integrated intensity obeys the same lower bound.",
       "code": {
