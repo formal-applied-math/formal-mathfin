@@ -1847,6 +1847,27 @@
       }
     },
     {
+      "id": "mf-ou-semigroup",
+      "name": "The OU Semigroup: The Semigroup Law and the Backward Equation",
+      "description": "For the Ornstein–Uhlenbeck process dX = −κX dt + σ dW started at x, P_t f(x) is the heat-kernel integral ouSemigroup f σ κ t x: the kernel at variance σ²(1 − e^{−2κt})/(2κ) centred at e^{−κt}·x, which the module identifies with 𝔼[f(X_t)] under the OU terminal law (not in this snippet). For a bounded continuous f, σ ≠ 0 and κ > 0, the semigroup composes at s, t > 0, P_{t+s} f(x) = P_s (P_t f)(x), and for t > 0 it solves the backward equation ∂_t P_t f(x) = −κx·∂_x P_t f(x) + (σ²/2)·∂²_x P_t f(x) (σ ≠ 0, κ > 0, t > 0). The generator as a limit, (P_t f − f)/t, and Dynkin's formula in expectation are not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator\n\nopen MeasureTheory\nopen MathFin.OUSemigroup\n\n/-- The OU semigroup composes (proposition 3.5). -/\ntheorem ou_semigroup_law {f : ℝ → ℝ} {C : ℝ} (hfc : Continuous f) (hf : ∀ y, |f y| ≤ C)\n    {σ κ t s x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (hs : 0 < s) :\n    ouSemigroup f σ κ (t + s) x = ouSemigroup (fun z ↦ ouSemigroup f σ κ t z) σ κ s x :=\n  ouSemigroup_comp hfc hf hσ hκ ht hs\n\n/-- The OU semigroup solves the backward equation (proposition 3.6). -/\ntheorem ou_backward_equation {f : ℝ → ℝ} (hfc : Continuous f) {C : ℝ} (hf : ∀ z, |f z| ≤ C)\n    {σ κ t x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) :\n    deriv (fun s ↦ ouSemigroup f σ κ s x) t\n      = -(κ * x) * deriv (fun x' ↦ ouSemigroup f σ κ t x') x\n        + σ ^ 2 / 2 * deriv (fun x' ↦ deriv (fun x'' ↦ ouSemigroup f σ κ t x'') x') x :=\n  ouSemigroup_backward_eq hfc hf hσ hκ ht\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 3 (proposition 3.5, the semigroup law; proposition 3.6 and eq. 3.6, the backward equation); the module also proves ch. 14 (calculation 14.4)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 3, Prop 3.5 and Prop 3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Reduced core. Proved in MathFin/Probability/Brownian/SDE/OUSemigroup.lean and in MathFin/Probability/Brownian/SDE/OUSemigroupGenerator.lean: the kernel form and the expectation form under the OU terminal law; the identity at t = 0; the contraction on the sup norm for bounded continuous f; the semigroup law P_{t+s} f = P_s (P_t f) for bounded continuous f and s, t > 0; the space and time derivatives of P_t f for bounded continuous f and t > 0; the backward equation in both of its readings, ∂_t P_t f = L P_t f for bounded continuous f and ∂_t P_t f = P_t (Lf), L P_t f = P_t (Lf) for f in C²_b (f, f' and f'' bounded, and f'' continuous), with Lf = −κx·f' + (σ²/2)·f''; P_t f(x) → f(x) as t → 0⁺ for f bounded with a bounded derivative; the generator on monomials, L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻² for every n; and the first two moments. Not proved: the generator as a limit, (P_t f − f)/t → Lf; Dynkin's formula in expectation; the moment ladder beyond its first two rungs; the L²(π) theory; the equality of the variance with vasicekSDEVariance, which lies in the Models layer."
+      }
+    },
+    {
       "id": "mf-gaussian-short-rate-sde",
       "name": "The Bond-Price SDE of the Gaussian Short Rate",
       "description": "The Vasicek affine form A(T-t) exp(-B(T-t) r_t), the library's vasicekBondPrice, at remaining maturity T - t, along the Ito-process form of the Gaussian short rate at constant forcing (the Vasicek case), satisfies for kappa != 0 the bond-price SDE dP/P = r dt - vasicekBondB(kappa, T-t) sigma dB as an identity of processes: P(t) = P(0) + integral_0^t P(s) r_s ds - (integral B(T-s) sigma P dB)_t. P(0) is the Vasicek market's price of one unit paid at T (that price reading is proved for 0 < kappa), and for 0 < kappa and each t <= T the zero-coupon contract value Contracts.bondPrice of the Vasicek discount factor equals the affine form at the library's short rate. At any fixed time up to maturity the Wiener and Itô drivers agree almost surely, so the contract value is the same affine price on the Itô short-rate path used in the process equation.",

@@ -524,6 +524,32 @@ delivery-ready (`full` + `library_wrapper`). The dated sections below record wha
 request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
 scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
 entries, 29 reduced cores).
+### The OU semigroup (2026-12-01)
+
+One `reduced_core` entry in `benchmarks/interest_rates.json`. It adds one entry to the corpus:
+936 to 937, reduced cores 28 to 29 (the merged tree's totals; the entry landed on a tree that
+then stood at 935 entries).
+
+- **`mf-ou-semigroup`** (MathFin/Probability/Brownian/SDE/OUSemigroup.lean and
+  MathFin/Probability/Brownian/SDE/OUSemigroupGenerator.lean): for the
+  Ornstein–Uhlenbeck process `dX = −κX dt + σ dW` started at `x`, the semigroup
+  `P_t f(x) = 𝔼[f(X_t)]` is the heat flow `feynmanU` at variance `σ²(1 − e^{−2κt})/(2κ)`
+  centred at `e^{−κt}·x` (`ouSemigroup_eq_expectation_of_hasLaw`). For a bounded continuous `f`
+  it composes, `P_{t+s} f = P_s (P_t f)` (`ouSemigroup_comp`, proposition 3.5), and at `t > 0`
+  it solves the backward equation `∂_t P_t f = −κx·∂_x P_t f + (σ²/2)·∂²_x P_t f`
+  (`ouSemigroup_backward_eq`, the heat equation `feynmanU_heat_equation` in moving coordinates;
+  proposition 3.6). For `f ∈ C²_b` (`f`, `f'` and `f''` bounded, and `f''` continuous),
+  `∂_t P_t f = P_t (Lf)` and `L P_t f = P_t (Lf)` (`ouSemigroup_deriv_eq_generator`,
+  `ouSemigroup_commute`). Also in the module: the identity at `t = 0`, the contraction for
+  bounded continuous `f`, the first two moment rungs and their differential equations
+  (`ouSemigroup_id_eq`, `ouSemigroup_sq_eq`, `hasDerivAt_ouSemigroup_id`,
+  `hasDerivAt_ouSemigroup_sq`), `P_t f(x) → f(x)` as `t → 0⁺` for `f` bounded with a bounded
+  derivative, and the
+  generator on monomials, `L xⁿ = −nκ·xⁿ + (σ²/2)·n(n−1)·xⁿ⁻²` for every `n`
+  (`eval_ouGen_X_pow`, calculation 14.4). Cited: Bagaria, Notes on Fixed Income Derivative
+  Pricing, ch. 3 and ch. 14. Disclosed out of scope: the generator as a limit,
+  `(P_t f − f)/t → Lf`; Dynkin's formula in expectation; the moment ladder beyond its first
+  two rungs; the `L²(π)` theory. Axioms-clean, `reduced_core`.
 
 ### Monte Carlo Greeks and the Euler step (2026-11-28)
 
@@ -561,6 +587,15 @@ the corpus.
   step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
   Malliavin weights); the two Euler moment equalities are public module results (not snippet-pinned) and the entry
   certifies the two comparisons. Axioms-clean, `full`.
+
+### The 2026-11-25 merge
+
+Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
+917 entries: 871 full (from 866), 18 library wrappers, 28 reduced cores (from 22); 889 are
+delivery-ready (`full` + `library_wrapper`). The dated sections below record what each pull
+request added. The backlog pass then split `mf-bgk-discrete-barrier-shift` into the image form and
+scaling of `ptDownOutCall` (`mf-barrier-down-out-image-form`) and the BGK shift and limit (918
+entries, 29 reduced cores).
 
 ### The Ho–Lee bond price (2026-11-24)
 
