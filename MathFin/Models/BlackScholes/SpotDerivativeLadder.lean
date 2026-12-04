@@ -10,7 +10,6 @@ public import MathFin.Models.BlackScholes.MonteCarloGreeks
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PDE
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 
 /-!
 # The spot-derivative ladder of the Black–Scholes call
