@@ -18,6 +18,8 @@ The [corpus](docs/glossary.md#corpus) records 956 results from the literature in
 [`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 910 are proved in
 The [corpus](docs/glossary.md#corpus) records 959 results from the literature in
 [`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 913 are proved in
+The [corpus](docs/glossary.md#corpus) records 956 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 910 are proved in
 full, 18 restate a lemma from Mathlib or BrownianMotion, and 28 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library

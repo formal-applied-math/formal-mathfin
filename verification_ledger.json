@@ -3230,6 +3230,13 @@
       "input_hash": "95bcc40f4f8acdfef203225b7ca6eccb0dc054b9aa966104a5de86987cc52225",
       "verified_at_commit": "dc6fbd8"
     },
+    "mf-hazard-curve-bootstrap": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-02",
+      "elapsed_s": 2.9,
+      "input_hash": "7018291a95f5ec75eaa98f11e0196c09eaf8ba9ae5e3096354abe3f62ec1dead",
+      "verified_at_commit": "b72e3e4"
+    },
     "mf-hazard-survival-const": {
       "benchmark_file": "credit.json",
       "date": "2026-12-01",

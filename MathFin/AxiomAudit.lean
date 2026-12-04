@@ -3660,6 +3660,19 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs in
 #print axioms MathFin.quantoOption_eq_blackOnQuantoForward
 
+/-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
+
+/-- info: 'MathFin.cdsFairSpreadTV_flat_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.cdsFairSpreadTV_flat_eq_iff
+
+/-- info: 'MathFin.exists_cdsFlatPair_distinct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_cdsFlatPair_distinct
+
+/-- info: 'MathFin.cumHazard_piecewise_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.cumHazard_piecewise_const
 /-! ### The continuous-funding limit (2026-11-30) -/
 
 /-- info: 'MathFin.Funding.stream_eq_riskyAnnuityWeighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/

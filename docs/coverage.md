@@ -106,6 +106,30 @@ One `full` entry in `benchmarks/exotic_options.json`, next to the quanto-forward
   foreign, which fixes the minus sign of the adjustment (Hull §30.4 quotes the other way and
   writes it with a plus). Axioms-clean, `full`.
 
+### Recovery is not identifiable; the piecewise-constant hazard bootstrap (2026-12-01)
+
+`mf-hazard-curve-bootstrap`, `MathFin/Models/Credit/HazardBootstrap.lean` (new module).
+Two flat hazard curves carry the same CDS fair spread at tenor `T` iff
+`lam1 * (1 - R1) = lam2 * (1 - R2)` (`cdsFairSpreadTV_flat_eq_iff`, through
+`Cox.cdsFairSpreadTV_const`), and any admissible flat pair (`0 < lam1`, `R1 < 1`) with
+`lam1 != lam2` and `lam1 * (1 - R1) <= lam2` admits a distinct admissible mate at the
+same spread (`exists_cdsFlatPair_distinct`); the remark's own example is an instance
+(`cdsFairSpreadTV_twoRecoveryPairs_eq`, 2% at 40% vs 3% at 60%) — Bagaria ch. 16, the remark after Calculation 16.6,
+and Hull OFOD 11e eq. 24.2. The bootstrap layer: for a hazard equal to `lam i` on the open segment between the
+quoted maturities `t i` and `t (i+1)` of a grid with `t 0 = 0`, the cumulative hazard at
+quoted maturity is the running sum of segment hazards (`cumHazard_piecewise_const`), the survival factorises over segments through
+`survival_product_eq_exp_sum` (`hazardSurvival_piecewise_const`), the segment recursion
+is multiplicative (`hazardSurvival_segment_mul`), and the forward default probability of
+a segment is the survival at its start times the flat segment probability
+(`defaultProb_segment_eq`) — Bagaria ch. 16, §16.4, the rates-credit dictionary. A
+genuine two-rate curve satisfies the segment hypotheses with distinct rates
+(`hazardSurvival_twoSegments`), so the recursion is not confined to flat curves.
+Corpus counts: 935 to 936 entries, 891 to 892 full, 26 reduced cores unchanged. Not
+proved: the repricing bootstrap proper (each segment solved from a quoted spread through
+the par-spread balance — transcendental in the new segment hazard even at a zero rate),
+the payment-convention error of Calculation 16.6, and the average-hazard comparison on a
+non-flat curve, which is already stated by `Cox.cdsFairSpreadTV`'s definition (the spread
+is the survival-weighted mean of `(1 - R) * h` over the discount-and-survival weight).
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
