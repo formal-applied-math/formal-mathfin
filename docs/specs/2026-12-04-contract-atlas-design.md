@@ -1,6 +1,6 @@
 # The contract atlas: connecting the tree through what is paid — proposal
 
-**Date:** 2026-12-04 · **Status:** proposal, awaiting the maintainer's decision
+**Date:** 2026-12-04 · **Status:** decided (§6), in progress
 **Measured on:** the ratchet baselines of main at `03074310` (#703), and the declaration index of
 2026-12-02 for the per-cell figures (`trunk_reach`, `chain_reach`, `program_tree`).
 **Companions:** [`2026-08-16-contracts-tower-design.md`](2026-08-16-contracts-tower-design.md),
@@ -24,8 +24,7 @@ instruments, make the static parities a single calculus, and grow the language w
 contracts need it (decisions, continuous path functionals). The atlas of 100 contracts (§3) is the
 work list. Each row gives what the contract pays, whether the language can write it today, what
 the library already proves, the theorems it should hold, and the blueprint node it hangs from. §4
-counts what the atlas asks of the language, §5 orders the work and §6 lists the decisions that are
-the maintainer's.
+counts what the atlas asks of the language, §5 orders the work and §6 records the decisions.
 
 ---
 
@@ -584,23 +583,30 @@ reaches the anchor, so the off-trunk figures are exact for that snapshot.
 
 ---
 
-## 6. Decisions for the maintainer
+## 6. Decisions
 
-1. **Where decisions live.** This spec proposes a `Claim` layer over `Contract`, so that `Contract`
-   keeps its scenario semantics (law invariance, the parity calculus). The alternative is to put
-   `or` and `anytime` in `Contract` itself, as Peyton Jones–Eber–Seward do: one language, but
-   `pathPV` stops being defined per scenario.
-2. **Re-founding by definition or by restatement.** M1 as stated redefines `bsV` and its siblings
-   as prices, with the formula as a theorem, which is the `trunk.toml` rule. Every proof that
-   unfolds `bsV` (72 modules mention it) then rewrites with the closed-form
-   theorem. The cheaper variant keeps the formulas and restates the downstream entries through
-   the price. It moves the entries one by one and leaves `prices_off_trunk` at 41.
-3. **The valuation cells.** Keep them, or let them become the atlas's product classes once the
-   matrix exists (M8, second step).
-4. **The atlas's form.** A TOML read by tools (`docs/contracts.toml`, with a test that every
-   `Contract` definition has a row) or this document only. The proposal is the TOML: the
-   library's other structure is stated once and read everywhere.
-5. **Scope of the 100.** The list favours breadth across the field and the contracts the
-   textbooks name. Some rows (TARN, cliquet, swing) are desk products whose theorems are value
-   bounds and parities rather than landmarks. They are on the list because the language should be
-   able to write them, not because each needs a blueprint node.
+Decided on 2026-12-04 (the maintainer delegated the four choices).
+
+1. **Decisions live in a `Claim` layer over `Contract`.** `Contract` keeps its scenario semantics,
+   which law invariance and the parity calculus rest on. Putting `or` and `anytime` in `Contract`
+   itself, as Peyton Jones–Eber–Seward do, would give one language, but `pathPV` would stop being
+   defined per scenario and M4 would lose its ground.
+2. **Prices are re-founded by definition, wave by wave.** The price is the definition and the
+   formula a theorem, which is the `trunk.toml` rule. Restating only the downstream entries would
+   move them one by one and leave `prices_off_trunk` at 41, the arrows still pointing the wrong
+   way. Rates go first (deterministic, cheapest), then Black–Scholes and jumps, whose 72 modules
+   that mention `bsV` rewrite with the closed-form theorem.
+3. **The valuation cells stay.** The atlas's eleven sections are its product classes, carried by
+   `docs/contracts.toml` and drawn as the contract × family matrix. Whether the cells become
+   those classes is decided once the matrix page exists and has been read (M8, second step). The
+   cells feed the issue labels, the blueprint bot and the site, so the reversible step comes
+   first.
+4. **The atlas is data.** `docs/contracts.toml` holds the hundred rows. `tools/verify/contract_atlas.py`
+   reads it with the declaration index. A test requires every `Contract` definition in `MathFin/`
+   to sit in a row or in the list of payoff helpers. The library's other structure is stated once
+   and read everywhere, and the atlas follows suit.
+
+Scope of the 100. The list favours breadth across the field and the contracts the textbooks
+name. Some rows (TARN, cliquet, swing) are desk products whose theorems are value bounds and
+parities rather than landmarks. They are on the list because the language should be able to
+write them, not because each needs a blueprint node.

@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import chain_reach, doc_standard, library, taxonomy
+from . import chain_reach, contract_atlas, doc_standard, library, taxonomy
 from .blueprint_issues import issues_url
 from .program_tree import tree_data
 from .corpus import iter_entries
@@ -310,7 +310,8 @@ class Site:
 # ------------------------------------------------------------------ page shell
 
 NAV = [("index.html", "Map"), ("landmarks.html", "Landmarks"), ("blueprint.html", "Blueprint"),
-       ("tree.html", "Tree"), ("joints.html", "Bridges"), ("corpus.html", "Corpus"),
+       ("tree.html", "Tree"), ("contracts.html", "Contracts"), ("joints.html", "Bridges"),
+       ("corpus.html", "Corpus"),
        ("subjects.html", "Subjects"), ("references.html", "References"),
        (GLOSSARY, "Glossary")]
 
@@ -1058,6 +1059,87 @@ does not cover stated next to it. The prose above a statement is a reading aid; 
         encoding="utf-8")
 
 
+def build_contracts(site: Site, out: Path, nodes_json: list[dict], link: Linker) -> None:
+    """The contract atlas (docs/contracts.toml) as the contract × family matrix: for each of the
+    hundred contracts, what the language writes and where the library prices it."""
+    atlas = contract_atlas.load()
+    mat = contract_atlas.matrix(site.idx, atlas)
+    cols = contract_atlas.columns()
+    used = [(k, t) for k, t in cols if any(k in mat[r["n"]] for r in atlas["contracts"])]
+    decl_of = {n["label"]: n.get("name") for n in nodes_json if n.get("label")}
+    summ = contract_atlas.summary(atlas, mat)
+
+    def cell(names: list[str]) -> str:
+        if not names:
+            return '<td class="n muted">·</td>'
+        d = link.public.get(names[0])
+        tip = esc("\n".join(link.short(n) for n in names))
+        inner = (f'<a href="{decl_url(d)}" title="{tip}">{len(names)}</a>' if d
+                 else f'<span title="{tip}">{len(names)}</span>')
+        return f'<td class="n">{inner}</td>'
+
+    def node(label: str) -> str:
+        kind, bare = (label.split(":", 1) if label.startswith(("new:", "frontier:"))
+                      else ("", label))
+        d = link.public.get(decl_of.get(bare) or "")
+        tag = f'<a href="{decl_url(d)}">{esc(bare)}</a>' if d else esc(bare)
+        return f'<code>{tag}</code>' + (f' <span class="muted">({kind})</span>' if kind else "")
+
+    def chip(s: str) -> str:
+        return f'<span class="chip" title="{esc(contract_atlas.STATUSES[s])}">{s}</span>'
+
+    sections = []
+    for c in atlas["classes"]:
+        rows = []
+        for r in (r for r in atlas["contracts"] if r["class"] == c["key"]):
+            lean = ", ".join(
+                f'<a href="{decl_url(link.public[n])}"><code>{esc(link.short(n))}</code></a>'
+                if n in link.public else f"<code>{esc(link.short(n))}</code>"
+                for n in r.get("lean", []))
+            rows.append(
+                f'<tr id="c{r["n"]}" data-text="{esc((r["name"] + " " + r["pays"]).lower())}">'
+                f'<td class="n">{r["n"]}</td><td><b>{esc(r["name"])}</b>'
+                f'<div class="muted">{esc(r["pays"])}</div></td>'
+                f'<td>{"".join(chip(s) for s in r["status"])}'
+                f'{"<div>" + lean + "</div>" if lean else ""}</td>'
+                + "".join(cell(mat[r["n"]].get(k, [])) for k, _ in used)
+                + f'<td class="small">{_inline(esc(r["targets"]))}'
+                f'<div>{" ".join(node(n) for n in r.get("nodes", []))}</div></td></tr>')
+        sections.append(
+            f'<section id="{esc(c["key"])}"><h2>{esc(c["letter"])}. {esc(c["title"])}</h2>'
+            f'<p class="ink2">{esc(c["blurb"])}</p><div class="scroll-x"><table class="data">'
+            f'<thead><tr><th>#</th><th>Contract</th><th>Language</th>'
+            + "".join(f"<th>{esc(t)}</th>" for _, t in used)
+            + f'<th>Targets and nodes</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            f'</section>')
+    legend_html = "".join(f"<li>{chip(k)} {esc(v)}</li>"
+                          for k, v in contract_atlas.STATUSES.items())
+    body = f"""<h1>Contracts</h1>
+<p class="lede ink2">The hundred contracts the formalization is organized around, in eleven classes by
+the structure of what they pay (<code>docs/contracts.toml</code>). A number in a family's column counts
+the theorems that state the contract's price — <code>Market.price</code>, <code>Contract.value</code>,
+<code>priceAt</code> or <code>americanPrice</code> — in a module of that family; <i>every market</i>
+counts the model-free ones. Hover a number for the theorems, click it for the first.</p>
+<div class="tiles"><div class="tile"><div class="v">{summ["W"]}</div><div class="k">written as a contract</div></div>
+<div class="tile"><div class="v">{summ["priced"]}</div><div class="k">priced in some family</div></div>
+<div class="tile"><div class="v">{summ["cells"]}</div><div class="k">cells filled</div></div></div>
+<details><summary>What the language column says</summary><ul class="toc">{legend_html}</ul></details>
+<input class="filter" type="search" placeholder="Filter contracts" data-filter="#atlas">
+<div id="atlas">{"".join(sections)}</div>
+<script>
+document.querySelectorAll('input[data-filter]').forEach(box => box.addEventListener('input', () => {{
+  const t = box.value.toLowerCase().trim(), root = document.querySelector(box.dataset.filter);
+  root.querySelectorAll('tbody tr').forEach(r => r.hidden = t && !r.dataset.text.includes(t));
+  root.querySelectorAll('section').forEach(s => s.hidden = ![...s.querySelectorAll('tbody tr')].some(r => !r.hidden));
+}}));
+</script>"""
+    (out / "contracts.html").write_text(
+        page("Contracts — MathFin", body, "", "contracts.html",
+             "The contract atlas: a hundred contracts, what the language writes and where the "
+             "library prices each."),
+        encoding="utf-8")
+
+
 TALK_KEYS = ("slug", "title", "event", "intro")
 
 
@@ -1356,6 +1438,7 @@ def build(index_path: str | Path, out: str | Path, issues_path: str | Path | Non
     build_tree(site, out, nodes_json, frontier, issues, connectors)
     build_joints(site, out, nodes_json, frontier)
     build_landmarks(site, out, landmarks, nodes_json, Linker(site.idx, "", public))
+    build_contracts(site, out, nodes_json, Linker(site.idx, "", public))
     build_talks(site, out, landmarks, nodes_json, Linker(site.idx, "", public))
     build_corpus(site, out)
     build_subjects(site, out)
