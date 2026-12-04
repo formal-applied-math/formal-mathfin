@@ -1665,9 +1665,9 @@
     "mf-bs-spot-derivative-ladder": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-04",
-      "elapsed_s": 4.3,
-      "input_hash": "867b1396b5d75d0080df37f7c790ed5cf294646826158fc72343345b41d0b51c",
-      "verified_at_commit": "360b87f"
+      "elapsed_s": 3.7,
+      "input_hash": "298a84950de6f5603f01a9613f8b8f288d5eb3c7b31a9a8ffd04da9d4f2340af",
+      "verified_at_commit": "c8c4624"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
