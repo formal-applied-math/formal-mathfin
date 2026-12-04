@@ -47,7 +47,6 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
-<<<<<<< HEAD
 ### The spot-derivative ladder of the Black-Scholes call (2026-11-30)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
@@ -66,7 +65,7 @@ scope: the differentiated PDE for a symbolic `k` (it needs the `w`-partial deriv
 `bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the
 martingale property of the exponentially adjusted derivative processes of Lemma A.2
 (Corollary A.3 is its expectation form).
-=======
+
 ### Doob's Lᵖ maximal inequality in continuous time (2026-12-03)
 
 Two `full` entries. `cm-doob-lp-right-continuous` (`benchmarks/continuous_martingales.json`)
@@ -354,7 +353,6 @@ The names are market conventions, not Hull's. The closed forms match Haug's (200
 reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved here:
 these higher-order Greeks for the put or with a dividend yield `q` (the first-order Greeks and gamma
 are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of vanna and charm.
->>>>>>> origin/main
 
 ### APT exact-factor pricing (2026-11-25)
 
