@@ -162,7 +162,6 @@ graph TD
   quantileTransform["Quantile transform and probability integral transform"]:::proved
   reflectionPrinciple["Reflection principle for Brownian motion"]:::proved
   riskParityFoc["The log-barrier first-order condition gives risk parity"]:::proved
-  schwartzCommodityFutures["Schwartz commodity futures price"]:::proved
   sdePathwiseUniqueness["Pathwise uniqueness for Itô SDEs with Lipschitz coefficients"]:::proved
   sdeStrongSolution["Existence and uniqueness of solutions of Lipschitz SDEs"]:::proved
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
@@ -172,6 +171,7 @@ graph TD
   unilateralCva["Credit valuation adjustment"]:::proved
   uniswapV3CoveredCall["A concentrated-liquidity position is dominated by a covered call"]:::proved
   varianceSwapJumpBias["Variance swap and the log contract"]:::proved
+  vasicekShortRateLaw["The Vasicek short rate is Gaussian"]:::proved
   willowTreeBrownianCovariance["The willow tree reproduces Brownian covariance"]:::proved
   expectedShortfall["Expected shortfall"]:::proved
   gaussianFactorCopula["One-factor Gaussian copula"]:::proved
@@ -200,6 +200,7 @@ graph TD
   potentialFutureExposure["Potential future exposure"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
   putCallParity["Put-call parity"]:::proved
+  schwartzCommodityFutures["Schwartz commodity futures price"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
   sklar["Sklar's theorem"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
@@ -513,7 +514,6 @@ graph TD
   quantile --> quantileTransform
   brownianMotion --> reflectionPrinciple
   riskContribution --> riskParityFoc
-  brownianMotion --> schwartzCommodityFutures
   brownianMotion --> sdePathwiseUniqueness
   brownianMotion --> sdeStrongSolution
   snellEnvelope --> snellDoobDecomposition
@@ -526,6 +526,7 @@ graph TD
   standardNormalCdf --> unilateralCva
   v3PositionValue --> uniswapV3CoveredCall
   compoundPoissonMgf --> varianceSwapJumpBias
+  brownianMotion --> vasicekShortRateLaw
   brownianMotion --> willowTreeBrownianCovariance
   valueAtRisk --> expectedShortfall
   copula --> gaussianFactorCopula
@@ -615,6 +616,8 @@ graph TD
   survivalFunction --> premiumIsPrice
   contract --> putCallParity
   contractValue --> putCallParity
+  brownianMotion --> schwartzCommodityFutures
+  vasicekShortRateLaw --> schwartzCommodityFutures
   emm --> secondFtap
   firstFtap --> secondFtap
   martingaleTransform --> secondFtap
@@ -1254,7 +1257,6 @@ graph TD
 | `thm:quantile-transform` Quantile transform and probability integral transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquantile-transform%22%20in%3Abody) |
 | `thm:reflection-principle` Reflection principle for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Areflection-principle%22%20in%3Abody) |
 | `thm:risk-parity-foc` The log-barrier first-order condition gives risk parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arisk-parity-foc%22%20in%3Abody) |
-| `thm:schwartz-commodity-futures` Schwartz commodity futures price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aschwartz-commodity-futures%22%20in%3Abody) |
 | `thm:sde-pathwise-uniqueness` Pathwise uniqueness for Itô SDEs with Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:sde-strong-solution` Existence and uniqueness of solutions of Lipschitz SDEs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:snell-doob-decomposition` Doob decomposition of the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-doob-decomposition%22%20in%3Abody) |
@@ -1264,6 +1266,7 @@ graph TD
 | `thm:unilateral-cva` Credit valuation adjustment | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aunilateral-cva%22%20in%3Abody) |
 | `thm:uniswap-v3-covered-call` A concentrated-liquidity position is dominated by a covered call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Auniswap-v3-covered-call%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` Variance swap and the log contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
+| `thm:vasicek-short-rate-law` The Vasicek short rate is Gaussian | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-short-rate-law%22%20in%3Abody) |
 | `thm:willow-tree-brownian-covariance` The willow tree reproduces Brownian covariance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Awillow-tree-brownian-covariance%22%20in%3Abody) |
 | `def:expected-shortfall` Expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexpected-shortfall%22%20in%3Abody) |
 | `def:gaussian-factor-copula` One-factor Gaussian copula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Agaussian-factor-copula%22%20in%3Abody) |
@@ -1292,6 +1295,7 @@ graph TD
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
+| `thm:schwartz-commodity-futures` Schwartz commodity futures price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aschwartz-commodity-futures%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
 | `thm:sklar` Sklar's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
