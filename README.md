@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 955 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 909 are proved in
+The [corpus](docs/glossary.md#corpus) records 957 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 911 are proved in
 full, 18 restate a lemma from Mathlib or BrownianMotion, and 28 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -157,6 +157,9 @@ Raphael Coelho maintains the library, with contributions from:
   boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
+- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
+  right-continuous submartingales, ported from his
+  [MindFormal](https://github.com/anoopmenon9/mindformal).
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.

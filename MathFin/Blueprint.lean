@@ -377,18 +377,20 @@ attribute [blueprint "thm:optional-sampling"
 
 attribute [blueprint "thm:doob-maximal-inequality"
   (title := "Doob's $L^p$ maximal inequality")
-  (statement := /-- For a nonnegative submartingale $f$ on a finite measure space, $p > 1$ and
-  $n \ge 0$, $\|\max_{k \le n} f_k\|_p \le \tfrac{p}{p-1}\|f_n\|_p$. -/)]
-  MeasureTheory.maximal_ineq_Lp
+  (statement := /-- For a nonnegative submartingale $Y$ with right-continuous paths on a finite
+  measure space, indexed by a second-countable linear order ($\mathbb N$, $\mathbb R_{\ge 0}$,
+  $\mathbb R$), $p > 1$ and a time $T$,
+  $E\bigl[(\sup_{t \le T} Y_t)^p\bigr] \le \bigl(\tfrac{p}{p-1}\bigr)^p E[Y_T^p]$, in
+  $[0, \infty]$. In discrete time this is
+  $\|\max_{k \le n} f_k\|_p \le \tfrac{p}{p-1}\|f_n\|_p$. -/)]
+  MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le
 
 attribute [blueprint "thm:brownian-doob-maximal"
-  (title := "Doob's maximal inequality for Brownian motion on a grid")
-  (statement := /-- For a filtered pre-Brownian motion $B$ and times $t_0 \le t_1 \le \cdots$,
-  $\bigl\|\max_{k \le n} |B_{t_k}|\bigr\|_{L^2} \le 2\sqrt{t_n}$ for every $n$: Doob's $L^2$
-  maximal inequality for the discrete martingale $k \mapsto B_{t_k}$ of the sampled filtration,
-  with $\|B_t\|_{L^2} = \sqrt t$. A finite grid only; the continuous-time supremum is not
-  treated. -/)]
-  ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le
+  (title := "Doob's maximal inequality for Brownian motion")
+  (statement := /-- For a filtered pre-Brownian motion $B$ with continuous paths and $t \ge 0$,
+  $E\bigl[\sup_{s \le t} |B_s|^2\bigr] \le 4t$: Doob's $L^2$ maximal inequality for the
+  martingale $B$, with $E[B_t^2] = t$. -/)]
+  ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le
 
 attribute [blueprint "thm:martingale-convergence"
   (title := "Convergence of L²-bounded martingales")

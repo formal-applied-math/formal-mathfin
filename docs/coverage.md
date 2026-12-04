@@ -47,6 +47,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Doob's Lᵖ maximal inequality in continuous time (2026-12-03)
+
+Two `full` entries. `cm-doob-lp-right-continuous` (`benchmarks/continuous_martingales.json`)
+states Doob's Lᵖ inequality for a non-negative submartingale with right-continuous paths,
+indexed by any second-countable linear order: up to a time `T`
+(`MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le`) and over all times
+(`MeasureTheory.Submartingale.lintegral_iSup_rpow_le`), both as lower integrals with no
+integrability hypothesis. The proof is Anoop R. Menon's, from MindFormal, ported in
+`MathFin/Probability/Martingales/DoobLp.lean`. Its martingale forms are the two statements
+BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`
+(`MeasureTheory.Martingale.lintegral_iSup_le_enorm_rpow_le`,
+`MeasureTheory.Martingale.lintegral_iSup_enorm_rpow_le`). The discrete inequality
+`MeasureTheory.maximal_ineq_Lp` (entry `mart-thm-2.4.6`) is now its case `ι = ℕ`, and the
+`Lᵖ` dominator of `LpDominator` its all-time case; the discrete module's own layer-cake proof
+is gone. `bm-doob-maximal-continuous` (`benchmarks/brownian_motion.json`) proves
+`E[sup_{s ≤ t} |B_s|²] ≤ 4t` for a filtered pre-Brownian motion with continuous paths
+(`ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le`); the continuity of the
+paths is a hypothesis. Axiom-clean.
+
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.

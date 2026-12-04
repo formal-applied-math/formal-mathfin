@@ -103,6 +103,7 @@ public import MathFin.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
 public import MathFin.Probability.Analysis.IndepIsometryKernel
 public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFin.Probability.Martingales.DoobLp
 public import MathFin.Probability.Discrete.DoobLpMaximalInequality
 public import MathFin.Probability.Analysis.ExtendOfNormIsometry
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
