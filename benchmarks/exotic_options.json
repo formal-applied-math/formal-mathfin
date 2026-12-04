@@ -234,6 +234,31 @@
       }
     },
     {
+      "id": "mf-quanto-option",
+      "name": "Quanto Call Is Black on the Quanto Forward",
+      "description": "In the joint-Gaussian quanto model (one rate playing both drift and discounting) the FX-density-weighted discounted expectation of max(S_T - K, 0) equals e^{-r_dom T}(F_quanto*Phi(d1) - K*Phi(d2)) with d1, d2 at the volatility sig_S alone: Black's formula on the quanto forward, volatility unchanged.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.QuantoOption\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\n/-- **Quanto call = Black on the quanto forward.** The FX-density-weighted discounted\nexpectation of `max(S_T − K, 0)` in the joint-Gaussian quanto model equals\n`e^{−r_dom T}·(F_quanto·Φ(d₁) − K·Φ(d₂))` with the `d`'s at the volatility `σ_S` alone.\nRe-exports `MathFin.quantoOption_eq_blackOnQuantoForward`. -/\ntheorem quanto_option_black\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (S₀ r_dom K σ_S σ_FX ρ T : ℝ) (hT : 0 < T) (hρ : ρ ^ 2 ≤ 1) (hS₀ : 0 < S₀)\n    (hK : 0 < K) (hσ_S : 0 < σ_S) {Z_S Z_perp : Ω → ℝ}\n    (hZS : HasLaw Z_S (gaussianReal 0 1) μ) (hZperp : HasLaw Z_perp (gaussianReal 0 1) μ)\n    (hZSm : Measurable Z_S) (hZperpm : Measurable Z_perp)\n    (hindep : IndepFun Z_S Z_perp μ) :\n    ∫ ω, Real.exp (-r_dom * T) * max (bsTerminal S₀ r_dom σ_S T (Z_S ω) - K) 0 *\n        Real.exp (-(σ_FX * Real.sqrt T) *\n            (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2) ∂μ\n      = Real.exp (-(r_dom * T)) *\n        (quantoForward S₀ r_dom ρ σ_S σ_FX T *\n            Phi (bsd1 (quantoForward S₀ r_dom ρ σ_S σ_FX T) K 0 σ_S T)\n          - K * Phi (bsd2 (quantoForward S₀ r_dom ρ σ_S σ_FX T) K 0 σ_S T)) :=\n  MathFin.quantoOption_eq_blackOnQuantoForward S₀ r_dom K σ_S σ_FX ρ T hT hρ hS₀ hK hσ_S\n    hZS hZperp hZSm hZperpm hindep\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Quanto option: Black on the quanto forward (Bagaria ch. 17 sec. 17.2; Reiner 1992)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.2"
+          },
+          {
+            "key": "Reiner1992"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof: the domestic-measure price is the FX-density-weighted discounted expectation of the payoff; the Esscher tilt along the FX driver and bs_dividends_call_formula at the discount rate r_dom give Black's closed form on quantoForward with the d's at sig_S alone. Disclosed: the module inherits the single-rate parametrization of quantoForward and quantoForward_of_gaussian — one rate r_dom plays both the foreign asset's pre-tilt drift and the domestic discounting, i.e. the equal-rates (r_f = r_d) specialization of the two-rate source, whose general form puts r_d - r_f + rho*sig_S*sig_FX in the dividend slot; the two-rate statement is not made. The FX rate is quoted domestic per foreign, fixing the minus sign of the adjustment. Stated at one date (the joint-Gaussian terminal model of quantoForward_of_gaussian), not as a diffusion. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-asian-geom-price-le-arith",
       "name": "Geometric-Asian Closed Form Bounds the Arithmetic Asian Call",
       "domain": "mathematical_finance",
