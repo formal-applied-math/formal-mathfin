@@ -448,10 +448,6 @@ theorem hasDerivAt_deriv_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (
       (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
       (MathFin.convexityNumerator (Finset.range n) t c y) y := by
   rw [price_family_eq_bondPriceDisc Q n t c M hM]
-  refine (MathFin.hasDerivAt_bondPriceDisc_secondDeriv (Finset.range n) t c hy
-    ).congr_of_eventuallyEq ?_
-  filter_upwards [(show ContinuousAt (fun y' : ℝ ↦ 1 + y') y by fun_prop).eventually_ne hy]
-    with y' hy'
-  exact (MathFin.hasDerivAt_bondPriceDisc _ t c hy').deriv
+  exact MathFin.hasDerivAt_bondPriceDisc_secondDeriv _ t c hy
 
 end MathFin.Rates

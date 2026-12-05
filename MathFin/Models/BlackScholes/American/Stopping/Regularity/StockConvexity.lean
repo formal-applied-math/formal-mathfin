@@ -39,12 +39,19 @@ namespace MathFin.BlackScholes.AmericanPut.Stopping
 
 open Set Boundary
 
+/-- The canonical price is a `MonotonePutSolution`: a continuous-boundary solution (for `0 < k`)
+whose price is monotone in time (`canonicalPrice_monotone_time`). -/
+theorem canonicalPrice_monotonePutSolution {k h : ℝ} (hk : 0 < k)
+    (hh : 0 ≤ h) (hhk : h ≤ k) :
+    MonotonePutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) :=
+  ⟨canonicalPrice_continuousBoundaryPutSolution hk hh hhk,
+    fun x ↦ (canonicalPrice_monotone_time hk.le x).monotoneOn _⟩
+
 theorem canonicalLogBoundary_strictAntiOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : StrictAntiOn (canonicalLogBoundary k h) (Ioi 0) := by
   exact strictAntiOn_of_convex_antitone_no_flat_tail (canonicalLogBoundary_convexOn hk hh hhk)
     ((canonicalLogBoundary_antitoneOn hk hh hhk).mono Ioi_subset_Ici_self)
-    (fun _ hA => (canonicalPrice_continuousBoundaryPutSolution hk hh hhk).boundary_no_flat_tail
-      (fun x => (canonicalPrice_monotone_time hk.le x).monotoneOn _) hA)
+    (fun _ hA => (canonicalPrice_monotonePutSolution hk hh hhk).boundary_no_flat_tail hA)
 
 theorem canonicalStockBoundary_strictAntiOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : StrictAntiOn (canonicalStockBoundary k h) (Ioi 0) := by
