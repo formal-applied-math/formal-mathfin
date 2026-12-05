@@ -21,9 +21,7 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
   exponentials: `ENNReal.ofReal (rexp (-∫ ω, Λ ω ∂μ)) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ`
   (`exp_jensen_of_nonneg`, Jensen's inequality `ConvexOn.map_integral_le` of `Real.exp`
   plus the conversion of a real integral of a nonnegative function into an `ENNReal`
-  lintegral). Since `exp` is strictly convex, the dichotomy `exp_jensen_strict_of_nonneg`
-  gives strictness unless `Λ` is a.s. its own mean, and `exp_jensen_eq_of_ae_const` proves
-  the equality in that case.
+  lintegral), with equality exactly when `Λ` is a.s. its own mean (`exp` is strictly convex).
 
 * **The running integral.** For a family `h : ℝ → α → ℝ` of nonnegative functions, the
   pathwise integral `ω ↦ ∫ s in (0)..T, h s ω` is nonnegative (`runningIntegral_nonneg`);
@@ -34,7 +32,7 @@ Two measure-theoretic facts used by convexity arguments on expectations of expon
 
 ## Main definitions
 
-The module adds no definition; its seven results are inequalities, dichotomies and
+The module adds no definition; its five results are an inequality with its equality case and
 identifications.
 
 ## Main results
@@ -43,9 +41,8 @@ All declarations live in the namespace `MathFin.MixingJensen`.
 
 * `integrable_exp_neg_of_nonneg`: under a finite measure, the exponential of the negative of
   a measurable nonnegative random variable is integrable (bounded by 1).
-* `exp_jensen_of_nonneg`, `exp_jensen_strict_of_nonneg`, `exp_jensen_eq_of_ae_const`: the
-  Jensen inequality, its strict dichotomy, and its equality case for an a.s. constant
-  random variable, for `exp ∘ (−·)`, in `ENNReal` form.
+* `exp_jensen_of_nonneg`: the Jensen inequality for `exp ∘ (−·)` in `ENNReal` form, with its
+  equality case (equality iff the random variable is a.s. its own mean).
 * `runningIntegral_nonneg`: the pathwise running integral of a nonnegative family is
   nonnegative (no measurability needed); `runningIntegral_measurable`: for a jointly
   measurable family it is measurable; `runningIntegral_mean_eq`: under a σ-finite measure on
@@ -83,68 +80,43 @@ theorem integrable_exp_neg_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ :
   rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
   exact (Real.exp_le_exp.2 (neg_nonpos.2 (hnn ω))).trans (by rw [Real.exp_zero])
 
-/-- **Jensen's inequality for the exponential, in `ENNReal` form**: for a probability measure
-and an integrable random variable `Λ ≥ 0`, the exponential of the negative mean is at most
-the mean of the exponentials. -/
+/-- **Jensen's inequality for the exponential, in `ENNReal` form, with its equality case**: for a
+probability measure and an integrable random variable `Λ ≥ 0`, the exponential of the negative
+mean is at most the mean of the exponentials, with equality exactly when `Λ` is almost surely its
+own mean (`exp` is strictly convex). -/
 theorem exp_jensen_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ)
     (hnn : ∀ ω, 0 ≤ Λ ω) (hint : Integrable Λ μ) :
-    ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ := by
+    ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ ∧
+      (ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ ↔
+        ∀ᵐ ω ∂μ, Λ ω = ∫ ω', Λ ω' ∂μ) := by
   have hgi : Integrable (fun ω ↦ rexp (-Λ ω)) μ := integrable_exp_neg_of_nonneg hmeas hnn
-  have hj : rexp (-∫ ω, Λ ω ∂μ) ≤ ∫ ω, rexp (-Λ ω) ∂μ := by
-    rw [← integral_neg]
-    have hconv : ConvexOn ℝ (Set.univ : Set ℝ) rexp := convexOn_exp
-    exact ConvexOn.map_integral_le hconv Real.continuous_exp.continuousOn isClosed_univ
-      (Filter.Eventually.of_forall fun ω ↦ Set.mem_univ _) hint.neg hgi
   have hconv : ENNReal.ofReal (∫ ω, rexp (-Λ ω) ∂μ)
       = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ :=
-    ofReal_integral_eq_lintegral_ofReal hgi
-      (Filter.Eventually.of_forall fun ω ↦ Real.exp_nonneg _)
-  exact (ENNReal.ofReal_le_ofReal hj).trans hconv.le
-
-/-- **The strict dichotomy behind `exp_jensen_of_nonneg`**: under the same hypotheses,
-either `Λ` is a.s. its own mean, or the Jensen inequality of `exp_jensen_of_nonneg` is
-strict. -/
-theorem exp_jensen_strict_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ)
-    (hnn : ∀ ω, 0 ≤ Λ ω) (hint : Integrable Λ μ) :
-    (∀ᵐ ω ∂μ, Λ ω = ∫ ω', Λ ω' ∂μ)
-    ∨ ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ)))
-        < ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ := by
-  have hgi : Integrable (fun ω ↦ rexp (-Λ ω)) μ := integrable_exp_neg_of_nonneg hmeas hnn
-  have hsc : StrictConvexOn ℝ (Set.univ : Set ℝ) rexp := strictConvexOn_exp
-  have havg : (⨍ (x : Ω), (-Λ) x ∂μ) = -(∫ ω' : Ω, Λ ω' ∂μ) := by
+    ofReal_integral_eq_lintegral_ofReal hgi (Filter.Eventually.of_forall fun ω ↦ Real.exp_nonneg _)
+  have havg : (⨍ x, (-Λ) x ∂μ) = -(∫ ω', Λ ω' ∂μ) := by
     rw [average_neg (f := Λ), average_eq_integral]
-  rcases StrictConvexOn.ae_eq_const_or_map_average_lt hsc
-      Real.continuous_exp.continuousOn isClosed_univ
-      (Filter.Eventually.of_forall fun ω ↦ Set.mem_univ _)
-      hint.neg hgi with hconst | hstrict
-  · left
-    filter_upwards [hconst] with ω hω
-    simp only [Pi.neg_apply, Function.const_apply] at hω
-    linarith [hω.trans havg]
-  · right
-    have havg2 : (⨍ (x : Ω), rexp ((-Λ) x) ∂μ)
-        = ∫ ω' : Ω, rexp (-Λ ω') ∂μ :=
-      average_eq_integral (f := fun x : Ω ↦ rexp ((-Λ) x)) (μ := μ)
-    have hconv : ENNReal.ofReal (∫ ω' : Ω, rexp (-Λ ω') ∂μ)
-        = ∫⁻ ω' : Ω, ENNReal.ofReal (rexp (-Λ ω')) ∂μ :=
-      ofReal_integral_eq_lintegral_ofReal hgi
-        (Filter.Eventually.of_forall fun ω ↦ Real.exp_nonneg _)
-    rw [← havg, ← hconv, ← havg2]
-    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.exp_nonneg _)).2 hstrict
-
-/-- **Equality in `exp_jensen_of_nonneg` for an a.s. constant random variable**: if `Λ`
-equals its own mean almost surely, the two sides of `exp_jensen_of_nonneg` are equal — the
-degenerate branch of `exp_jensen_strict_of_nonneg`. -/
-theorem exp_jensen_eq_of_ae_const {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Λ : Ω → ℝ}
-    (hconst : ∀ᵐ ω ∂μ, Λ ω = ∫ ω' : Ω, Λ ω' ∂μ) :
-    ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ := by
-  have hae : ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ
-      = ∫⁻ ω, ENNReal.ofReal (rexp (-(∫ ω' : Ω, Λ ω' ∂μ))) ∂μ :=
-    lintegral_congr_ae (hconst.mono fun ω hω ↦ by dsimp only; rw [hω])
-  rw [hae, lintegral_const, IsProbabilityMeasure.measure_univ, mul_one]
+  refine ⟨?_, ?_, fun hconst ↦ ?_⟩
+  · refine (ENNReal.ofReal_le_ofReal ?_).trans hconv.le
+    rw [← integral_neg]
+    exact ConvexOn.map_integral_le convexOn_exp Real.continuous_exp.continuousOn isClosed_univ
+      (Filter.Eventually.of_forall fun ω ↦ Set.mem_univ _) hint.neg hgi
+  · intro heq
+    rcases StrictConvexOn.ae_eq_const_or_map_average_lt strictConvexOn_exp
+        Real.continuous_exp.continuousOn isClosed_univ
+        (Filter.Eventually.of_forall fun ω ↦ Set.mem_univ _) hint.neg hgi with hconst | hstrict
+    · filter_upwards [hconst] with ω hω
+      simp only [Pi.neg_apply, Function.const_apply] at hω
+      linarith [hω.trans havg]
+    · refine absurd heq (ne_of_lt ?_)
+      have havg2 : (⨍ x : Ω, rexp ((-Λ) x) ∂μ) = ∫ ω' : Ω, rexp (-Λ ω') ∂μ :=
+        average_eq_integral (f := fun x : Ω ↦ rexp ((-Λ) x)) (μ := μ)
+      rw [← hconv, ← havg, ← havg2]
+      exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Real.exp_nonneg _)).2 hstrict
+  · have hae : ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ
+        = ∫⁻ ω, ENNReal.ofReal (rexp (-(∫ ω' : Ω, Λ ω' ∂μ))) ∂μ :=
+      lintegral_congr_ae (hconst.mono fun ω hω ↦ by dsimp only; rw [hω])
+    rw [hae, lintegral_const, IsProbabilityMeasure.measure_univ, mul_one]
 
 /-! ### The running integral of a nonnegative family -/
 
