@@ -89,12 +89,12 @@ theorem itoProcessCLM_sub_restrictAfterCLM (T t u : ℝ≥0) (htT : t ≤ T)
   set R := restrictAfterCLM T u hBmeas φ
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ u → R p = 0 := by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ] with p hp hpu
-    rw [hp, if_neg (not_lt.mpr hpu)]
+    rw [hp, ite_eq_right (not_lt.mpr hpu)]
   rcases le_total u t with hut | htu
   · have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         u < p.1 → (φ - R) p = 0 := by
       filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
-      rw [hsub, Pi.sub_apply, hp, if_pos hpu, sub_self]
+      rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
     rw [min_eq_left hut,
       ← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T t htT hBmeas (φ - R)
         (hbefore.mono fun p h hp ↦ h (hut.trans_lt hp)),
@@ -132,8 +132,8 @@ theorem volTrunc_ae (w : ℝ≥0) :
   have h3' : ⇑(M.volLp w) p = M.vol p.1 w p.2 := h3
   rw [volTrunc, h1, Pi.sub_apply, h2, h3', truncVol]
   by_cases hp : p.1 ≤ w
-  · rw [if_neg (not_lt.2 hp), indicator_of_mem (show w ∈ Ici p.1 from hp), sub_zero]
-  · rw [if_pos (not_le.1 hp), indicator_of_notMem (show w ∉ Ici p.1 from hp), sub_self]
+  · rw [ite_eq_right (not_lt.2 hp), indicator_of_mem (show w ∈ Ici p.1 from hp), sub_zero]
+  · rw [ite_eq_left (not_le.1 hp), indicator_of_notMem (show w ∉ Ici p.1 from hp), sub_self]
 
 /-- **The parameter integral of the truncated volatility is the integrated volatility**:
 `∫_{(0,T]} 𝟙_{v ≤ w} σ(v,w)(ω) dw = σ*(v,T)(ω)`. -/
@@ -142,7 +142,8 @@ theorem integral_truncVol (T : ℝ≥0) (p : ℝ≥0 × Ω) :
   have h1 : Ioc p.1 T = Ioi p.1 ∩ Ioc 0 T := by
     ext w
     simp only [mem_Ioc, mem_inter_iff, mem_Ioi]
-    exact ⟨fun h ↦ ⟨h.1, (show (0 : ℝ≥0) ≤ p.1 from zero_le).trans_lt h.1, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
+    exact ⟨fun h ↦ ⟨h.1, (show (0 : ℝ≥0) ≤ p.1 from zero_le).trans_lt h.1, h.2⟩,
+      fun h ↦ ⟨h.1, h.2.2⟩⟩
   have h2 : Ici p.1 ∩ Ioc 0 T =ᵐ[timeMeasure] Ioc p.1 T := by
     rw [h1]
     exact (Ioi_ae_eq_Ici' (timeMeasure_singleton p.1)).symm.inter Filter.EventuallyEqSet.rfl
@@ -174,7 +175,7 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
     (fun w ↦ itoProcessCLM hB H t hBmeas (M.volTrunc w))
     ((itoProcessCLM hB H t hBmeas).integrable_comp hφ)
     (fun w ω ↦ M.stochTerm (min w t) w ω) hX fun w ↦ by
-      show ⇑(itoProcessCLM hB H t hBmeas (M.volTrunc w)) =ᵐ[μ] M.stochTerm (min w t) w
+      change ⇑(itoProcessCLM hB H t hBmeas (M.volTrunc w)) =ᵐ[μ] M.stochTerm (min w t) w
       rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM hB H t w (ht.trans hT) hBmeas]
       exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans (ht.trans hT))).symm
   rw [← h1]

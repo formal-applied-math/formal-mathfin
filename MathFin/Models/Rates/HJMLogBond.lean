@@ -85,7 +85,7 @@ private lemma measurableSet_strip (t T : ℝ≥0) : MeasurableSet (strip t T) :=
   exact ((h1.inter h2).inter h3).inter h4
 
 private lemma mem_strip {t T v w : ℝ≥0} : (v, w) ∈ strip t T ↔ v ∈ Ioc 0 t ∧ w ∈ Ioc v T := by
-  simp only [strip, mem_inter_iff, mem_setOf_eq, mem_Ioc]
+  simp only [strip, mem_inter_iff, mem_ofPred_eq, mem_Ioc]
   tauto
 
 /-- **Fubini on the strip.** For `a` integrable on `(0,T]²` and `t ≤ T`,
