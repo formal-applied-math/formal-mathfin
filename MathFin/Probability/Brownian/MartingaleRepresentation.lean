@@ -56,7 +56,6 @@ from `itoSimpleProcess_zero_time`), and conditioning preserves the mean.
 
 ## Main results
 
-* `inner_eq_integral_mul` — the real `L²` inner product as an integral of a product.
 * `itoIntegralCLM_mem_lpMeas` — the terminal Itô integral is `𝓕ᴮ_T`-measurable.
 * `mem_range_itoIntegralCLM_of_centered` — kernel form: a centered `𝓕ᴮ_T`-measurable `L²`
   variable *is* an Itô integral.
@@ -92,13 +91,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
 
 /-! ### The constants, and recentring -/
-
-omit [IsProbabilityMeasure μ] in
-/-- The real `L²` inner product as an integral of a product. -/
-lemma inner_eq_integral_mul (f g : Lp ℝ 2 μ) :
-    ⟪f, g⟫_ℝ = ∫ ω, f ω * g ω ∂μ := by
-  rw [L2.inner_def]
-  simp [RCLike.inner_apply, mul_comm]
 
 /-- Pairing against the constant `1` is the mean. -/
 lemma inner_lpConst_one_left (F : Lp ℝ 2 μ) :

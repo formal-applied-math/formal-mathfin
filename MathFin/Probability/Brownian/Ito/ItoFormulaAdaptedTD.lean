@@ -406,15 +406,15 @@ theorem ito_formula_adapted_td_against {Ct C₁ C₂ : ℝ} (hbt : ∀ t x, |f_t
   filter_upwards [h1, h2, h3, hXc, adaptedItoProcess_zero hB T hBmeas hBcont φ x₀ (b := b)]
     with ω h1 h2 h3 hc h0
   -- the `dt` sums, as sums against the drift path of the rate `1`
-  have hE := (tendsto_sum_mul_driftPath_sub (b := fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ))
-    (fun _ ↦ continuous_const) (fun _ _ ↦ abs_one.le) T ω (hcomp hf_t_cont hc)
-    fun s ↦ hbt s (X s ω)).comp hν
+  have hE := (tendsto_sum_mul_driftPath_sub (b := fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ)) (ω := ω)
+    continuous_const (fun _ ↦ abs_one.le) T (hcomp hf_t_cont hc)
+    fun s _ ↦ hbt s (X s ω)).comp hν
   simp only [driftPath_one, mul_one] at hE
   have key := ito_formula_td_of_tendsto T hf_t hf_x hf_xx hf_t_cont hf_xx_cont
     (x := fun t ↦ X t ω) (a := fun t ↦ driftPath b t ω)
     (m := fun t ↦ itoContinuousMod T hBmeas φ t ω) (fun _ ↦ rfl) hc hν hE
-    ((tendsto_sum_mul_driftPath_sub hb_cont hb_bdd T ω (g := fun s ↦ f_x s (X s ω))
-      (hcomp hf_x_cont hc) fun s ↦ hbx s (X s ω)).comp hν)
+    ((tendsto_sum_mul_driftPath_sub (hb_cont ω) (fun s ↦ hb_bdd s ω) T
+      (g := fun s ↦ f_x s (X s ω)) (hcomp hf_x_cont hc) fun s _ ↦ hbx s (X s ω)).comp hν)
     (h1.comp (hn₂.tendsto_atTop.comp hn₃.tendsto_atTop)) (h2.comp hn₃.tendsto_atTop)
     ((Tendsto.eventually_lt_const (lt_add_one _) h3).mono fun i hi ↦ by
       simpa only [one_mul, Function.comp_apply] using hi.le)

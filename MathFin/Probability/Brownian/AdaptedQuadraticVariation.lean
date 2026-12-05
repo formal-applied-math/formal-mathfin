@@ -418,7 +418,7 @@ theorem tendstoInMeasure_weighted_qv_adapted :
     filter_upwards [hX t ht, hX s (hst.trans ht)] with ω h1 h2
     simp only [Pi.add_apply, Pi.sub_apply, h1, h2]
     ring
-  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_abs (fun n ↦ Integrable.sub
+  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm (fun n ↦ Integrable.sub
     (integrable_finsetSum _ fun k hk ↦ ?_) hW)
     (tendsto_weighted_qv_adapted hB T hBmeas hadap hcont hbdd hA hX hw_adap hw_cont hw_bdd)
   have hk' := Finset.mem_range.mp hk
