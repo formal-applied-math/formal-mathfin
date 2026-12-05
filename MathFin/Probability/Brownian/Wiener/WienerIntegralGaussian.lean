@@ -313,7 +313,8 @@ theorem integral_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   (wienerIntegralLp_hasLaw_gaussian hB T f).integral_eq.trans integral_id_gaussianReal
 
 /-- **The covariance of two Wiener integrals is the inner product of the integrands**:
-`cov[∫₀ᵀ f dB, ∫₀ᵀ g dB; μ] = ⟪f, g⟫`, the `L²((0, T])` inner product. This is the Itô isometry polarized: the Wiener
+`cov[∫₀ᵀ f dB, ∫₀ᵀ g dB; μ] = ⟪f, g⟫`, the `L²((0, T])` inner product. This is the Itô isometry
+polarized: the Wiener
 integral is a linear isometry (`wienerIntegralLp_norm`), so it preserves the inner product, and
 the integrals are centred (`integral_wienerIntegralLp`). -/
 theorem covariance_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)

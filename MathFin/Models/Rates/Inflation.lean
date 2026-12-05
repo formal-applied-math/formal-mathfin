@@ -194,7 +194,8 @@ theorem forwardMeasure_mean_eq_add_kernelGap {B X : Ω → ℝ}
   field_simp
   linear_combination hp
 
-/-- **The pricing-kernel gap, as a covariance.** Under a probability measure `Q` and square-integrable
+/-- **The pricing-kernel gap, as a covariance.** Under a probability measure `Q` and
+square-integrable
 `1/B` and `X`, the `T`-forward measure's mean of `X` is its `Q`-mean plus the covariance of the
 numéraire reciprocal with `X`, over the kernel's mean:
 

@@ -204,7 +204,8 @@ theorem futuresForwardBasis_gaussian (m s n u ρ : ℝ)
 /-! ## The Hull–White instance: the `S`-forward measure and the short rate
 
 `r_S = α(S) + σ∫₀ˢ e^{−κ(S−u)} dB_u` (`HullWhite.shortRate`) and
-`∫₀ˢ r = ∫₀ˢ α + σ∫₀ˢ g dB` (`HullWhite.integratedRate`) are both Wiener integrals against the same `B`,
+`∫₀ˢ r = ∫₀ˢ α + σ∫₀ˢ g dB` (`HullWhite.integratedRate`) are both Wiener integrals against the same
+`B`,
 so their covariance is `σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2` (`covariance_wienerIntegralLp`,
 `inner_vasicekKernelLp_vasicekIntegratedKernelLp`). -/
 

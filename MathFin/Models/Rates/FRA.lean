@@ -76,7 +76,8 @@ theorem fraValue_zcbFormula_eq_discount_difference (r δ K T1 T2 : ℝ) (hδ : �
 /-- On the zero-coupon-bond curve, the FRA has zero value exactly when its
 fixed rate is the simple forward rate. -/
 theorem fraValue_zcbFormula_eq_zero_iff (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
-    fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K = 0 ↔
+    fraValue δ (zcbFormula r 0 T2)
+      (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K = 0 ↔
       K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ := by
   unfold fraValue
   have hscale : δ * zcbFormula r 0 T2 ≠ 0 := mul_ne_zero hδ (zcbFormula_pos r 0 T2).ne'

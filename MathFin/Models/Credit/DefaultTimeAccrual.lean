@@ -307,7 +307,8 @@ open Cox DefaultDensity
 
 variable {h : ℝ → ℝ}
 
-private theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
+/-- The hazard survival function is nonincreasing for a continuous nonnegative hazard. -/
+theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     {u v : ℝ} (huv : u ≤ v) : hazardSurvival h v ≤ hazardSurvival h u := by
   have hint : IntervalIntegrable h volume u v := hh.intervalIntegrable u v
   have hint0 : IntervalIntegrable h volume 0 u := hh.intervalIntegrable 0 u
@@ -369,13 +370,17 @@ private theorem abs_sub_le_of_osc {g g' : ℝ → ℝ} {K T δ : ℝ} {t : ℕ �
 
 /-- **The grid losses are within `K · δ` of the continuous losses** on a grid of `[0, T]` of mesh
 at most `δ`, for a flat discount derivative bounded by `K` on `[0, T]`: the discretisation error
-of the Riemann–Stieltjes sum is first order in the mesh (Bagaria ch. 16, Calc. 16.6). With
-`K = |r| · e^{|r| T}` this is `|cdsLossesGrid − Cox.cdsLosses| ≤ |r| e^{|r| T} δ`. -/
+of the Riemann–Stieltjes sum is first order in the mesh (Bagaria ch. 16, Calc. 16.6). The bound
+`K` is on the discount's derivative `|r| · e^{−r z}`; with `K = |r| · e^{|r| T}` this is
+`|cdsLossesGrid − Cox.cdsLosses| ≤ |r| e^{|r| T} δ`. -/
 theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     (r T δ K : ℝ) (hT : 0 ≤ T) (hδ : 0 ≤ δ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
-    (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |Real.exp (-(r * z)) * -(r * 1)| ≤ K) :
+    (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |r| * Real.exp (-(r * z)) ≤ K) :
     |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsLosses r h T| ≤ K * δ := by
+  have hb' (z : ℝ) (hz : z ∈ Set.Icc (0 : ℝ) T) : |Real.exp (-(r * z)) * -(r * 1)| ≤ K := by
+    rw [abs_mul, abs_neg, mul_one, abs_of_pos (Real.exp_pos _)]
+    linarith [hb z hz]
   have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi ↦
     hgrid.2.2.1 ▸ NNReal.coe_le_coe.2 (hgrid.1 (Nat.succ_le_of_lt hi))
   have key := abs_sum_mul_integral_sub_integral_le (g := fun s : ℝ ↦ Real.exp (-(r * s)))
@@ -384,7 +389,7 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
     (t := fun i ↦ (t i : ℝ)) (fun i j hij ↦ NNReal.coe_le_coe.2 (hgrid.1 hij)) n
     (fun i hi s hs ↦ abs_sub_le_of_osc hgrid hi
       (fun z _ ↦ (((hasDerivAt_id z).const_mul r).neg).exp)
-      (fun z hz ↦ hb z ⟨le_trans (NNReal.coe_nonneg (t i)) hz.1, le_trans hz.2 (hTend i hi)⟩)
+      (fun z hz ↦ hb' z ⟨le_trans (NNReal.coe_nonneg (t i)) hz.1, le_trans hz.2 (hTend i hi)⟩)
       s hs)
   beta_reduce at key
   rw [hgrid.2.1, hgrid.2.2.1, NNReal.coe_zero] at key
@@ -403,8 +408,7 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
         abs_of_nonneg (DefaultDensity.defaultDensity_nonneg hnn s),
       DefaultDensity.integral_defaultDensity_zero hh]
     linarith [hazardSurvival_pos h T]
-  have hK0 : 0 ≤ K := le_trans (abs_nonneg _)
-    (hb 0 ⟨(by norm_num : (0 : ℝ) ≤ 0), hT⟩)
+  have hK0 : 0 ≤ K := le_trans (by positivity) (hb 0 ⟨le_rfl, hT⟩)
   calc |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
       - Cox.cdsLosses r h T|
       = |(∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))

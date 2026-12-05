@@ -33,9 +33,11 @@ numéraire is `(1 + y)^⌊t⌋` (`bondPortfolioValue_eq_price`).
 
 The library's canonical bond price is `Contracts.bondPrice` (`P(t, T) = 𝔼_Q[D T ∣ 𝓕 t] / D t`,
 `Pricing/BondPrice.lean`), and three deterministic bond formulas are tied to it. The flat-rate bond
-`zcbFormula r t T` is `P(t, T)` at the curve `D s = e^{−rs}` (`bondPrice_exp_eq_zcbFormula`), and it is the
+`zcbFormula r t T` is `P(t, T)` at the curve `D s = e^{−rs}` (`bondPrice_exp_eq_zcbFormula`), and
+it is the
 market's price at `t` of one unit paid at `T` whenever the numéraire is `e^{rt}`
-(`priceAt_pay_eq_zcbFormula`). The key-rate price is `∑ cᵢ P(0, tᵢ)` with one curve per cash flow, and the
+(`priceAt_pay_eq_zcbFormula`). The key-rate price is `∑ cᵢ P(0, tᵢ)` with one curve per cash flow,
+and the
 coupon bond at an annually compounded yield is its flat case
 (`bondPriceKeyRate_eq_sum_bondPrice`, `bondPriceDisc_eq_sum_bondPrice`).
 
@@ -48,7 +50,8 @@ proved here.
 * `MathFin.Rates.deterministicMarket`: the market of a deterministic numéraire with zero-coupon
   bonds of given maturities.
 * `MathFin.Rates.keyRateNumeraire`: the deterministic numéraire of a key-rate curve, built from
-  its nodes (`keyRateNode`), with `keyRateNumeraire_tenor` and `keyRateNumeraire_zero` evaluating it.
+  its nodes (`keyRateNode`), with `keyRateNumeraire_tenor` and `keyRateNumeraire_zero` evaluating
+  it.
 
 ## Main results
 
@@ -62,8 +65,10 @@ proved here.
   a zero-coupon portfolio (numéraire `e^{rt}`) and the annually compounded price of a coupon bond
   (numéraire `(1 + y)^⌊t⌋`) are market prices.
 * `MathFin.Rates.bondPortfolioValue_eq_price`: the two in one conjunction.
-* `MathFin.Rates.bondPrice_exp_eq_zcbFormula`, `MathFin.Rates.priceAt_pay_eq_zcbFormula`: at the discount curve
-  `e^{−rs}` the bond price `P(t, T)` is `zcbFormula r t T`, and so is the market price at `t` of one unit
+* `MathFin.Rates.bondPrice_exp_eq_zcbFormula`, `MathFin.Rates.priceAt_pay_eq_zcbFormula`: at the
+  discount curve
+  `e^{−rs}` the bond price `P(t, T)` is `zcbFormula r t T`, and so is the market price at `t` of
+  one unit
   paid at `T` when the numéraire is `e^{rt}`.
 * `MathFin.Rates.bondPriceKeyRate_eq_sum_bondPrice`, `MathFin.Rates.bondPriceDisc_eq_sum_bondPrice`:
   the key-rate price is `∑ cᵢ P(0, tᵢ)`, each cash flow at its own curve `(1 + kᵢ)^{−⌊u⌋}`, and the
@@ -207,7 +212,8 @@ theorem bondPortfolioValue_eq_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n
 `zcbFormula` is the bond price `Contracts.bondPrice` at the curve `e^{−rs}`; `bondPriceKeyRate` and
 `bondPriceDisc` are sums of cash flows times it (`bondPrice_deterministic`). -/
 
-/-- **Under a constant short rate the bond price is `zcbFormula`**: at the money-market discount factor
+/-- **Under a constant short rate the bond price is `zcbFormula`**: at the money-market discount
+factor
 `D s = e^{−rs}`, under any finite measure and any information, the price at `t` of one unit paid
 at `T` is `zcbFormula r t T = e^{−r(T−t)}`, on either side of maturity. -/
 theorem bondPrice_exp_eq_zcbFormula (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 : Filtration ℝ≥0 mΩ)
@@ -219,7 +225,8 @@ theorem bondPrice_exp_eq_zcbFormula (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 :
   congr 1
   ring
 
-/-- **`zcbFormula` is the market price of the zero-coupon bond**: in any market whose numéraire is the
+/-- **`zcbFormula` is the market price of the zero-coupon bond**: in any market whose numéraire is
+the
 money market `e^{rt}`, under any finite measure, the price at `t` of one unit paid at `T` is
 `zcbFormula r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
 theorem priceAt_pay_eq_zcbFormula (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
@@ -242,7 +249,8 @@ theorem bondPriceKeyRate_eq_sum_bondPrice {κ : Type*} (Q : Measure Ω) [IsFinit
       ∑ i ∈ s, c i * bondPrice Q 𝓕 (fun u _ ↦ ((1 + k i) ^ ⌊u⌋₊)⁻¹) 0 (t i) ω := by
   simp [bondPrice_deterministic, MathFin.bondPriceKeyRate_eq_sum, div_eq_mul_inv]
 
-/-- The index of the key-rate node at the tenor `u` among the first `n` cash flows `t 0, …, t (n-1)`:
+/-- The index of the key-rate node at the tenor `u` among the first `n` cash flows
+`t 0, …, t (n-1)`:
 the cash flow `i < n` with `t i = u`, when there is one (`keyRateNode_spec`; junk otherwise). -/
 noncomputable def keyRateNode (n : ℕ) (t : ℕ → ℕ) (u : ℝ≥0) : ℕ :=
   Function.invFunOn (fun i ↦ ((t i : ℕ) : ℝ≥0)) (Finset.range n) u
@@ -251,7 +259,8 @@ theorem keyRateNode_spec {n : ℕ} {t : ℕ → ℕ} {u : ℝ≥0} (h : ∃ i < 
     keyRateNode n t u < n ∧ ((t (keyRateNode n t u) : ℕ) : ℝ≥0) = u := by
   obtain ⟨i, hi, hiu⟩ := h
   have h := Function.invFunOn_pos (f := fun i ↦ ((t i : ℕ) : ℝ≥0))
-    (s := ((Finset.range n : Finset ℕ) : Set ℕ)) (b := u) ⟨i, Finset.mem_coe.2 (Finset.mem_range.2 hi), hiu⟩
+    (s := ((Finset.range n : Finset ℕ) : Set ℕ)) (b := u)
+    ⟨i, Finset.mem_coe.2 (Finset.mem_range.2 hi), hiu⟩
   exact ⟨Finset.mem_range.1 (Finset.mem_coe.1 h.1), h.2⟩
 
 open scoped Classical in

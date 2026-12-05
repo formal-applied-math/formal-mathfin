@@ -35,7 +35,8 @@ A schedule of fixed cash flows sees the model only through the zero curve `𝔼[
 
 * `HJMModel.discount_eq_inv_bankAccount`: `discount t ω = (bankAccount t ω)⁻¹`.
 * `value_fixedFlows_hjm`: fixed flows are worth `∑ P(0,tᵢ) cᵢ` given `𝔼[D tᵢ] = P(0,tᵢ)`.
-* `value_fixedFlows_hjm_flat`: on a flat deterministic curve, they are worth `∑ zcbFormula r 0 tᵢ cᵢ`.
+* `value_fixedFlows_hjm_flat`: on a flat deterministic curve, they are worth
+  `∑ zcbFormula r 0 tᵢ cᵢ`.
 
 ## References
 
@@ -91,7 +92,8 @@ theorem value_fixedFlows_hjm (M : HJMModel μ hB hBmeas H) (X : ι → ℝ≥0 �
   exact h.ne'
 
 /-- **Fixed cash flows on a flat deterministic HJM curve.** If `f(s,u) = r` for all `s ≤ u` and
-outcomes, the discount factor is the deterministic `zcbFormula r 0 t = exp(-r t)` and a schedule paying
+outcomes, the discount factor is the deterministic `zcbFormula r 0 t = exp(-r t)` and a schedule
+paying
 `cᵢ` at `tᵢ` is worth `∑ zcbFormula r 0 tᵢ · cᵢ`. Unconditional. -/
 theorem value_fixedFlows_hjm_flat (M : HJMModel μ hB hBmeas H) {r : ℝ}
     (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)

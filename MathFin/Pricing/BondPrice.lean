@@ -84,7 +84,8 @@ theorem bondPrice_zero_eq_zeroCurve (Q : Measure Ω) [IsProbabilityMeasure Q]
 
 /-- **A deterministic discount factor prices the bond by its ratio**: when the discount factor
 `D` does not depend on the outcome, `P(t, T) = D T / D t` under any finite measure and any
-information, on either side of maturity. The flat-rate bond `zcbFormula` is this bond price at the curve
+information, on either side of maturity. The flat-rate bond `zcbFormula` is this bond price at the
+curve
 `e^{−rs}`, and the coupon bond at a yield and the key-rate price are sums of cash flows times it,
 the key-rate price with one curve per cash flow (`Rates.bondPrice_exp_eq_zcbFormula`,
 `Rates.bondPriceDisc_eq_sum_bondPrice`, `Rates.bondPriceKeyRate_eq_sum_bondPrice`). -/

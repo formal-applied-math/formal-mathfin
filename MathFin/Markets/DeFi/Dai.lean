@@ -31,7 +31,8 @@ parameter entries, not sub-sections of the paper).
   (the library's `eq_mul_pow_of_succ`, `Models/Rates/PeriodicCompounding.lean`).
 * `debt_mul_zcbFormula_log_eq`: per-period stability-fee compounding *is* continuous compounding at
   the rate `log (1 + fee)`: discounting the debt after `n` periods by the zero-coupon bond
-  `zcbFormula (log (1 + fee)) 0 n` returns the initial debt, for `fee > −1`. The Multi-Collateral Dai
+  `zcbFormula (log (1 + fee)) 0 n` returns the initial debt, for `fee > −1`. The Multi-Collateral
+  Dai
   `Jug` compounds its per-second rate (`duty`) over the elapsed seconds, so a period here is a
   second and `log (1 + fee)` is the continuously compounded per-second rate.
 

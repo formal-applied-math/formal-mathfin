@@ -3751,9 +3751,9 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #print axioms MathFin.cumHazard_piecewise_const
 /-! ### The pricing-kernel gap (2026-12-02) -/
 
-/-- info: 'MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_kernelGap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_cov
+#print axioms MathFin.Inflation.KernelGap.forwardMeasure_mean_eq_add_kernelGap
 /-! ## The OU semigroup: the heat flow in moving coordinates -/
 
 /-- info: 'MathFin.OUSemigroup.ouSemigroup_eq_expectation_of_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/

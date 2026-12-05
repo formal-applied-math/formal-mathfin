@@ -68,7 +68,8 @@ reflection.
 * `deterministic`: the Hull–White deterministic solution
   `α(t) = e^{−κt}·(r₀ + ∫₀ᵗ e^{κs} θ(s) ds)` with `α(0) = r₀`.
 * `shortRate`: the Hull–White short rate in its Wiener representation.
-* `integratedMean`, `integratedRate`: the deterministic part `∫₀ᵗ α(s) ds` of the integrated short rate,
+* `integratedMean`, `integratedRate`: the deterministic part `∫₀ᵗ α(s) ds` of the integrated short
+  rate,
   and the integrated short rate `∫₀ᵗ α + σ·∫₀ᵗ g(u) dB_u` in Wiener representation.
 * `bondA`: the affine coefficient `A(T) = exp(−∫₀ᵀ θ(s)·B(T−s) ds + σ²·V(T)/2)`.
 * `theta`: the calibrated drift `θ(t)`, given by the calibration formula.
@@ -85,7 +86,8 @@ reflection.
 * `bondPrice_eq`, `bondPrice_affine`: for `κ > 0`, `𝔼[exp(−integratedRate T)]` equals
   `exp(−integratedMean T + σ²·vasicekBondV κ T/2)`, which for continuous `θ` is the affine form
   `bondA·exp(−B(T)·r₀)`.
-* `integratedMean_const`, `integratedRate_const`: for `κ ≠ 0` (respectively `κ > 0`), constant forcing
+* `integratedMean_const`, `integratedRate_const`: for `κ ≠ 0` (respectively `κ > 0`), constant
+  forcing
   `κθ` gives the Vasicek integrated mean (respectively the Vasicek integrated rate).
 * `calibAlpha_solves_ODE`, `mean_eq_forward`: for `f0` of class `C¹` and `κ ≠ 0`, `calibAlpha`
   solves the Hull–White ODE under `theta f0 κ σ`, and the deterministic part started at

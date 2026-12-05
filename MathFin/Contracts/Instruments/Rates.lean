@@ -15,7 +15,8 @@ forward rate `L(T₀, T₁)` observed at its reset date `T₀`; a **floorlet** p
 **cap** and a **floor** are the schedules of caplets and floorlets over the reset dates
 `T 0, …, T (n − 1)` (`payFlows`). An observed rate is an underlying: nothing here reads a model or
 a bond price. The model enters through `BondModel` and the value theorems in
-`Models/Rates/Caplet.lean` (`value_caplet_eq_bondPut`, `value_cap`) and `Models/Forwards/Black76.lean`.
+`Models/Rates/Caplet.lean` (`value_caplet_eq_bondPut`, `value_cap`) and
+`Models/Forwards/Black76.lean`.
 
 Statically, a cap less a floor is the schedule of swaplets `δ (L − K)`
 (`cap_sub_floor_equiv`), since `(L − K)⁺ − (K − L)⁺ = L − K`.
@@ -34,6 +35,7 @@ Statically, a cap less a floor is the schedule of swaplets `δ (L − K)`
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   sections 1.4 and 1.5
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 29
+* [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 
 ## Tags
 

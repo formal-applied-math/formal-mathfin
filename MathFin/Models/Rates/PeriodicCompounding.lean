@@ -13,18 +13,22 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 An account that accrues simple interest `y` per period and reinvests it grows like `(1 + y) ^ n`
 over `n` periods. This file places that geometric growth next to the library's continuously
-compounded zero-coupon bond `zcbFormula r t T = exp (−r (T − t))` (`Models/Rates/ZCB.lean`), in three
+compounded zero-coupon bond `zcbFormula r t T = exp (−r (T − t))` (`Models/Rates/ZCB.lean`), in
+three
 statements:
 
-* `one_add_pow_mul_zcbFormula_log`: compounding at `y > −1` per period is exactly continuous compounding
+* `one_add_pow_mul_zcbFormula_log`: compounding at `y > −1` per period is exactly continuous
+  compounding
   at the equivalent rate `log (1 + y)`, with time measured in periods: discounting the grown
   balance by `zcbFormula (log (1 + y)) 0 n` returns the initial balance. This is the conversion
   `R_c = m · log (1 + R_m / m)` with `m = 1`.
-* `one_add_mul_pow_le_inv_zcbFormula`: at the *same* nominal rate `r`, `n` periods of length `t` (with
+* `one_add_mul_pow_le_inv_zcbFormula`: at the *same* nominal rate `r`, `n` periods of length `t`
+  (with
   `r t ≥ −1`) never out-accrue continuous compounding over the elapsed time `n · t`:
   `(1 + r t)^n ≤ 1 / zcbFormula r 0 (n t)` (from `1 + x ≤ exp x`).
 * `tendsto_one_add_div_pow_inv_zcbFormula`: splitting a horizon `T` into `n` equal periods,
-  `(1 + r T / n) ^ n → 1 / zcbFormula r 0 T = exp (r T)` (Mathlib's `Real.tendsto_one_add_div_pow_exp`).
+  `(1 + r T / n) ^ n → 1 / zcbFormula r 0 T = exp (r T)` (Mathlib's
+  `Real.tendsto_one_add_div_pow_exp`).
 
 `eq_mul_pow_of_succ` is the closed form of the recurrence `I (n + 1) = I n · c` that every
 per-period accrual index satisfies. The DeFi protocol modules (`Markets/DeFi/Compound`,
@@ -33,10 +37,12 @@ per-period accrual index satisfies. The DeFi protocol modules (`Markets/DeFi/Com
 ## Main results
 
 * `eq_mul_pow_of_succ`: if `I (n + 1) = I n · c` for every `n`, then `I n = I 0 · c ^ n`.
-* `one_add_pow_mul_zcbFormula_log`: for `y > −1`, `(1 + y) ^ n · zcbFormula (log (1 + y)) 0 n = 1`, so periodic
+* `one_add_pow_mul_zcbFormula_log`: for `y > −1`, `(1 + y) ^ n · zcbFormula (log (1 + y)) 0 n = 1`,
+  so periodic
   compounding at `y` is continuous compounding at the rate `log (1 + y)`.
 * `one_add_mul_pow_le_inv_zcbFormula`: for `r t ≥ −1`, `(1 + r t) ^ n ≤ (zcbFormula r 0 (n t))⁻¹`.
-* `tendsto_one_add_div_pow_inv_zcbFormula`: `(1 + r T / n) ^ n` tends to `(zcbFormula r 0 T)⁻¹ = exp (r T)` as
+* `tendsto_one_add_div_pow_inv_zcbFormula`: `(1 + r T / n) ^ n` tends to
+  `(zcbFormula r 0 T)⁻¹ = exp (r T)` as
   `n → ∞`.
 
 ## References

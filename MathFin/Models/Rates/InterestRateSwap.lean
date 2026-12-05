@@ -37,7 +37,8 @@ is a theorem (`zcbFormula_pos`), not an assumption. The annuity here is the num�
   factors is positive.
 * `payerSwapValue_eq_zero_iff`: for a nonzero annuity `A`, the payer swap is worth zero iff
   `K = parSwapRate P0 Pn A`.
-* `payerSwapValue_zcbFormula_eq_zero_iff`: the same par identity on the `zcbFormula` curve, for `δ > 0` and a
+* `payerSwapValue_zcbFormula_eq_zero_iff`: the same par identity on the `zcbFormula` curve, for
+  `δ > 0` and a
   nonempty schedule.
 
 ## Tags
@@ -83,8 +84,10 @@ payment schedule make the annuity positive (`zcbFormula` is a positive exponenti
 so no positivity hypotheses are needed. -/
 theorem payerSwapValue_zcbFormula_eq_zero_iff {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ)
     (s : Finset ι) (hδ : 0 < δ) (hs : s.Nonempty) :
-    payerSwapValue (zcbFormula r 0 T0) (zcbFormula r 0 Tn) K (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) = 0 ↔
-      K = parSwapRate (zcbFormula r 0 T0) (zcbFormula r 0 Tn) (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) :=
+    payerSwapValue (zcbFormula r 0 T0) (zcbFormula r 0 Tn) K
+      (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) = 0 ↔
+      K = parSwapRate (zcbFormula r 0 T0) (zcbFormula r 0 Tn)
+        (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) :=
   payerSwapValue_eq_zero_iff _ _ _
     (annuity_pos hδ (fun i _ ↦ zcbFormula_pos r 0 (T i)) hs).ne'
 

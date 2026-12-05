@@ -33,7 +33,8 @@ affine borrow rate), §3.1 cToken Contracts (exchange rate) and §3.2.1 Market D
   accrual equations give this (`reservesAdded = interest · reserveFactor` with
   `reserveFactor ∈ [0,1]` and `interest ≥ 0`), but it is stated as a standalone
   hypothesis on the accrued amounts rather than re-derived from `reserveFactor`.
-* `borrowIndex_eq_mul_pow`, `borrowIndex_le_inv_zcbFormula`, `tendsto_borrowIndex`: the interest-rate
+* `borrowIndex_eq_mul_pow`, `borrowIndex_le_inv_zcbFormula`, `tendsto_borrowIndex`: the
+  interest-rate
   index of §3.2.1, `Index_n = Index_{n−1} · (1 + r·t)` at a per-block rate `r` over periods of
   length `t`, against the library's zero-coupon bond (`Models/Rates/PeriodicCompounding.lean`):
   at a constant rate it is `Index_0 · (1 + r t)^n`, never above continuous compounding
@@ -126,7 +127,8 @@ theorem borrowIndex_eq_mul_pow (index : ℕ → ℝ) (r t : ℝ)
 /-- **Per-period accrual never exceeds continuous compounding at the same rate.** At a constant
 rate `r` with `r t ≥ −1` and a nonnegative initial index, after `n` periods of length `t` the
 index is at most `Index_0 / zcbFormula r 0 (n t) = Index_0 · exp (r · n t)`. -/
-theorem borrowIndex_le_inv_zcbFormula (index : ℕ → ℝ) {r t : ℝ} (h0 : 0 ≤ index 0) (hrt : -1 ≤ r * t)
+theorem borrowIndex_le_inv_zcbFormula (index : ℕ → ℝ) {r t : ℝ} (h0 : 0 ≤ index 0)
+    (hrt : -1 ≤ r * t)
     (hrec : ∀ n, index (n + 1) = index n * (1 + r * t)) (n : ℕ) :
     index n ≤ index 0 * (zcbFormula r 0 (n * t))⁻¹ := by
   rw [borrowIndex_eq_mul_pow index r t hrec n]

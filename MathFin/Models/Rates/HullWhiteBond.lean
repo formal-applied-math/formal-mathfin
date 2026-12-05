@@ -11,7 +11,8 @@ public import MathFin.Models.Rates.HullWhiteBondPriceAt
 /-!
 # Bond prices at `t > 0` in the Hull–White model
 
-For the Hull–White discount factor `D t = exp(−∫₀ᵗ r)` (`HullWhite.integratedRate`, continuous forcing
+For the Hull–White discount factor `D t = exp(−∫₀ᵗ r)` (`HullWhite.integratedRate`, continuous
+forcing
 `θ`) and the natural filtration of the driving Brownian motion, `bondPrice` is the affine form of
 the time-`0` price of the forcing seen from `t`, at the remaining maturity (`bondPrice_hullWhite`),
 read off the conditional Laplace transform of the Wiener integral

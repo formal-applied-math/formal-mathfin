@@ -20,7 +20,8 @@ a constant short rate `r`:
 
 ## Main definitions
 
-* `zcbFormula`: the continuous-compounding zero-coupon bond price `zcbFormula r t T = exp (-(r * (T - t)))`
+* `zcbFormula`: the continuous-compounding zero-coupon bond price
+  `zcbFormula r t T = exp (-(r * (T - t)))`
   under a constant short rate `r`.
 
 ## Main results
@@ -38,7 +39,8 @@ a constant short rate `r`:
 
 The model is purely deterministic; the Vasicek / CIR / HJM stochastic versions
 would need Itô calculus. `zcbFormula r t T` is the library's bond price `Contracts.bondPrice` at the
-curve `e^{−rs}` (`Rates.bondPrice_exp_eq_zcbFormula`), and the market's price at `t` of one unit paid at
+curve `e^{−rs}` (`Rates.bondPrice_exp_eq_zcbFormula`), and the market's price at `t` of one unit
+paid at
 `T` whenever the numéraire is `e^{rt}` (`Rates.priceAt_pay_eq_zcbFormula`, both in
 `Models/Rates/DeterministicMarket.lean`). It is defined here as the formula, on real dates.
 
@@ -114,7 +116,8 @@ private lemma hasDerivAt_zcbFormula_r_r (t T : ℝ) (r : ℝ) :
 rate (`hasDerivAt_zcbFormula_r`). -/
 theorem hasDerivAt_deriv_zcbFormula_r (t T r : ℝ) :
     HasDerivAt (deriv fun r' ↦ zcbFormula r' t T) ((T - t) ^ 2 * zcbFormula r t T) r :=
-  hasDerivAt_deriv_of_eventually (.of_forall (hasDerivAt_zcbFormula_r t T)) (hasDerivAt_zcbFormula_r_r t T r)
+  hasDerivAt_deriv_of_eventually (.of_forall (hasDerivAt_zcbFormula_r t T))
+    (hasDerivAt_zcbFormula_r_r t T r)
 
 /-- ZCB convexity = squared time-to-maturity: `∂²_r B / B = (T - t)²`. -/
 lemma zcbFormula_convexity_eq_time_to_maturity_sq (t T r : ℝ) :
@@ -128,7 +131,8 @@ end MathFin
 namespace Mathlib.Meta.Positivity
 open Lean.Meta Qq
 
-/-- Extension for the `positivity` tactic: a zero-coupon bond price `zcbFormula r t T` is positive. -/
+/-- Extension for the `positivity` tactic: a zero-coupon bond price `zcbFormula r t T` is positive.
+-/
 @[positivity MathFin.zcbFormula _ _ _]
 meta def evalZcbFormula : PositivityExt where eval {u α} _ pα? e :=
   match pα? with | none => pure .none | some _ => do

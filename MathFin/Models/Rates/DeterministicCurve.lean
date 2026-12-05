@@ -22,7 +22,8 @@ discounted flows (`value_fixedFlows_deterministic`):
 * discounted at a yield `y`, with integer payment times, it is `bondPriceDisc`
   (`pathPV_fixedFlows_yieldDiscount`), the price the durations and convexities of
   `Models/Rates/` are taken of;
-* `n` level payments on a grid of step `Δt`, discounted on the flat continuous curve `zcbFormula r 0`,
+* `n` level payments on a grid of step `Δt`, discounted on the flat continuous curve
+  `zcbFormula r 0`,
   are `annuityValue` (`pathPV_fixedFlows_zcbFormula`).
 
 A swap on the curve `P` exchanges a fixed leg, `δK` at each payment date, for a floating leg that
@@ -91,7 +92,8 @@ theorem pathPV_fixedFlows_zcbFormula (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δ
         (fun τ ↦ zcbFormula r 0 τ) s = annuityValue n c r Δt := by
   rw [pathPV_fixedFlows, annuityValue]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [zcbFormula, sub_zero, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_natCast, NNReal.coe_one]
+  simp only [zcbFormula, sub_zero, NNReal.coe_mul, NNReal.coe_add,
+     NNReal.coe_natCast, NNReal.coe_one]
   ring
 
 variable (P : ℝ≥0 → ℝ) (T : ℕ → ℝ≥0) (δ : ℝ) (n : ℕ)

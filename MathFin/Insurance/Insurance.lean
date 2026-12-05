@@ -96,7 +96,8 @@ theorem net_premium_principle (P A B : ℝ) (hA : A ≠ 0) :
 
 /-- The **life annuity-due** of `n` unit payments at times `0, 1, …, n − 1`, each paid only if
 the insured is alive: `∑_{k<n} B(0, k) · S(k)`, with the flat-rate zero-coupon bond price
-`B(0, k) = zcbFormula r 0 k` and the survival probability `S(k) = survivalFromForce μ k` of the force
+`B(0, k) = zcbFormula r 0 k` and the survival probability `S(k) = survivalFromForce μ k` of the
+force
 of mortality `μ`. -/
 noncomputable def lifeAnnuityDue (r : ℝ) (μ : ℝ → ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range n, zcbFormula r 0 k * survivalFromForce μ k

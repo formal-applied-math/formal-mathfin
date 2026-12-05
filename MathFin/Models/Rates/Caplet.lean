@@ -285,7 +285,8 @@ theorem value_caplet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
 
 /-- **The floorlet is `P(0, T₁)` times a Black-76 put on the forward rate**, under the same
 hypotheses as `value_caplet_black76`: the floorlet is worth `P(0, T₁) · δ · [K Φ(−d₂) − F Φ(−d₁)]`,
-which is `blackFloorlet` (`Models/Forwards/Black76.lean`), as the caplet's value is `blackCaplet`. -/
+which is `blackFloorlet` (`Models/Forwards/Black76.lean`), as the caplet's value is `blackCaplet`.
+-/
 theorem value_floorlet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
     (hQ' : Q' = forwardMeasure Q fun ω ↦ 1 / D T₁ ω) (hD : ∀ ω, 0 < D T₁ ω)
     (hDm : Measurable (D T₁)) (hDi : Integrable (D T₁) Q) {F K σ T : ℝ} {Z : Ω → ℝ}

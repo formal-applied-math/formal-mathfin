@@ -26,7 +26,8 @@ in which Gaussian short-rate models use it.
 * `integral_exp_mul_exp_neg_wienerIntegralLp`, the covariance identity
   `𝔼[e^{a + c₁∫f dB}·e^{−(b + c₂∫g dB)}]
     = 𝔼[e^{a + c₁∫f dB}]·𝔼[e^{−(b + c₂∫g dB)}]·e^{−c₁c₂⟪f, g⟫}`.
-  `⟪f, g⟫` is the covariance of the two Wiener integrals (`covariance_wienerIntegralLp`). No joint law
+  `⟪f, g⟫` is the covariance of the two Wiener integrals (`covariance_wienerIntegralLp`). No joint
+  law
   of the pair is needed: by linearity the product is the exponential of the single Wiener
   integral of `c₁f − c₂g`.
 
@@ -174,7 +175,8 @@ theorem integral_exp_neg_add_mul_wienerIntegralLp (hB : IsPreBrownianReal B μ) 
   simp_rw [neg_add, Real.exp_add, ← neg_mul]
   rw [integral_const_mul, integral_exp_mul_wienerIntegralLp, lp_two_norm_sq, neg_sq]
 
-/-- **The covariance identity for two Wiener integrals**: with `⟪f, g⟫ = Cov(∫f dB, ∫g dB)` (`covariance_wienerIntegralLp`),
+/-- **The covariance identity for two Wiener integrals**: with `⟪f, g⟫ = Cov(∫f dB, ∫g dB)`
+(`covariance_wienerIntegralLp`),
 
   `𝔼[e^{a + c₁∫f dB}·e^{−(b + c₂∫g dB)}] = 𝔼[e^{a + c₁∫f dB}]·𝔼[e^{−(b + c₂∫g dB)}]·e^{−c₁c₂⟪f,g⟫}`.
 

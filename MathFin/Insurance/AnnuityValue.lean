@@ -18,7 +18,8 @@ A net premium is the value of a survival-contingent contract. The life annuity-d
 `∑_{k<n} B(0, k) S(k)` of flat-rate bond prices and survival probabilities, is the value
 (`Contract.value`) of the schedule of payments that pays one at each date `k < n` while the
 default indicator `1{τ ≤ k}` of the lifetime `τ` is still zero (`Contracts.payFlows`,
-`Contracts.defaultIndicator`), discounted on the flat-rate curve `zcbFormula r 0`. The lifetime enters
+`Contracts.defaultIndicator`), discounted on the flat-rate curve `zcbFormula r 0`. The lifetime
+enters
 through its survival probabilities at the dates, which are those of the force of mortality `μ`.
 
 The other life contracts are contracts of the same language. The `n`-year term insurance
@@ -162,7 +163,8 @@ theorem lifeAnnuityDue_eq_value (hτ : Measurable τ) (r : ℝ) (μ : ℝ → �
     rw [NNReal.coe_natCast, hS k (Finset.mem_range.1 hk)])
     (value_lifeAnnuityFlows Q hτ (fun s ↦ zcbFormula r 0 s) n).symm
 
-/-- **Term insurance plus pure endowment on a lifetime**: on the flat-rate discount `zcbFormula r 0`, the
+/-- **Term insurance plus pure endowment on a lifetime**: on the flat-rate discount
+`zcbFormula r 0`, the
 value of the `n`-year term insurance plus the `n`-year pure endowment is
 `1 - (1 - e^{-r}) ä`, with `ä` the value of the life annuity-due contract: the term form of
 `A = 1 - d ä`. A lifetime that is positive almost surely is all it needs. -/
@@ -187,7 +189,8 @@ assumed: both series are dominated by the geometric series of the discount facto
 theorem wholeLife_epv_eq (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) {r : ℝ} (hr : 0 < r) :
     ∑' k : ℕ, zcbFormula r 0 (k + 1 : ℕ) *
         (SurvivalModel.survivalFunction Q τ k - SurvivalModel.survivalFunction Q τ (k + 1 : ℕ))
-      = 1 - (1 - Real.exp (-r)) * ∑' k : ℕ, zcbFormula r 0 k * SurvivalModel.survivalFunction Q τ k := by
+      = 1 - (1 - Real.exp (-r))
+        * ∑' k : ℕ, zcbFormula r 0 k * SurvivalModel.survivalFunction Q τ k := by
   simp only [zcbFormula_zero_natCast]
   exact wholeLife_add_endowment_eq_annuityDue (fun k ↦ SurvivalModel.survivalFunction Q τ k)
     (by simpa using SurvivalModel.survivalFunction_zero hpos)
