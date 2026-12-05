@@ -18,10 +18,12 @@ at any boundary shared by the two time slices.
 
 ## Main results
 
-* `incrementGauge_pos_above_strike`: for a `ContinuousBoundaryPutSolution` whose price is monotone in
-  time, `δ > 0`, `x > 0` and `t > 0`, `incrementGauge p k h δ x t` is strictly positive.
-* `incrementGauge_pos_on_flat_tail`: if the price is monotone in time and `b` is constant on `[A, ∞)` with `A > 0`, then
-  `incrementGauge p k h δ x t > 0` for `δ > 0`, `x > b A` and `t > A`.
+* `incrementGauge_pos_above_strike`: for a `ContinuousBoundaryPutSolution` whose price is
+  monotone in time, `δ > 0`, `x > 0` and `t > 0`, `incrementGauge p k h δ x t` is strictly
+  positive.
+* `incrementGauge_pos_on_flat_tail`: if the price is monotone in time and `b` is constant on
+  `[A, ∞)` with `A > 0`, then `incrementGauge p k h δ x t > 0` for `δ > 0`, `x > b A` and
+  `t > A`.
 * `incrementGauge_fit_of_same_boundary`: if `b (t + δ) = b t` with `0 ≤ δ` and `t > 0`, then
   `incrementGauge p k h δ` vanishes at `b t` and has zero spatial derivative there.
 

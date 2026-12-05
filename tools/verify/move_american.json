@@ -41,7 +41,7 @@
  "MathFin.Models.BlackScholes.American.Stopping.BrownianBellman": "MathFin.Models.BlackScholes.American.Stopping.Grid.BrownianBellman",
  "MathFin.Models.BlackScholes.American.Stopping.BrownianGerm": "MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianGerm",
  "MathFin.Models.BlackScholes.American.Stopping.BrownianHeatFlow": "MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow",
- "MathFin.Models.BlackScholes.American.Stopping.BrownianInteriorLocalization": "MathFin.Models.BlackScholes.American.Stopping.Verification.BrownianInteriorLocalization",
+ "MathFin.Models.BlackScholes.American.Stopping.BrownianInteriorLocalization": "MathFin.Models.BlackScholes.American.Stopping.Verification.InteriorLocalization",
  "MathFin.Models.BlackScholes.American.Stopping.BrownianLocalVerification": "MathFin.Models.BlackScholes.American.Stopping.Verification.BrownianLocalVerification",
  "MathFin.Models.BlackScholes.American.Stopping.BrownianModel": "MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianModel",
  "MathFin.Models.BlackScholes.American.Stopping.BrownianTransition": "MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianTransition",

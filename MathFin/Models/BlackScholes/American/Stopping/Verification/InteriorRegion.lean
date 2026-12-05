@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.CompactLocalization
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.BrownianInteriorLocalization
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.InteriorLocalization
 
 /-!
 # Compact regions containing the interior-stopped trajectories
