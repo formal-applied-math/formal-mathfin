@@ -2713,6 +2713,10 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.compoundPoisson_mgf
 
+/-- info: 'MathFin.IsCompoundPoisson.integral_compoundSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.IsCompoundPoisson.integral_compoundSum
+
 /-- info: 'MathFin.portfolioVarN_le_of_lagrangian_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.portfolioVarN_le_of_lagrangian_FOC
