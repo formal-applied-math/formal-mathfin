@@ -3921,6 +3921,10 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactorPD_tendsto_rho_one_lt
 
+/-- info: 'MathFin.oneFactorPD_tendsto_rho_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.oneFactorPD_tendsto_rho_one_gt
+
 /-- info: 'MathFin.oneFactorPD_tendsto_rho_one_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactorPD_tendsto_rho_one_eq
