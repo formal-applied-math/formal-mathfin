@@ -17,7 +17,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Shift
 Key-rate analysis refines the flat yield to a curve: cashflow `i` is discounted at its own rate
 `kᵢ` (one node per cashflow, not a tenor-indexed curve),
 
-  `P(k) = Σ cᵢ / (1 + kᵢ)^{tᵢ}`     (`bondPriceKeyRate`).
+  `P(k) = Σ cᵢ / (1 + kᵢ)^{tᵢ}`     (`bondPriceKeyRate_eq_sum`).
+
+The price is defined as a contract value, each cash flow times the value of the zero-coupon
+bond maturing at its date on the curve of its own rate (`bondPriceKeyRate`); the sum is its
+closed form.
 
 The key-rate sensitivity to node `j` is the partial derivative `∂P/∂kⱼ`, the derivative of `P`
 along the curve that moves `kⱼ` alone (`Function.update k j`). The key-rate duration is
@@ -33,7 +37,7 @@ computes.
 ## Main definitions
 
 * `bondPriceKeyRate`: the bond price with cashflow `i` discounted at its own rate `k i`, with
-  annual compounding.
+  annual compounding, as the value of its cash flows.
 
 * `TenorGrid`: the hat functions of the nodes, summing to `1`; `TenorGrid.rate` the interpolated
   rate and `TenorGrid.price` the price at it.
@@ -46,6 +50,7 @@ computes.
 
 ## Main results
 
+* `bondPriceKeyRate_eq_sum`: the closed form `Σ cᵢ / (1 + kᵢ)^{tᵢ}` of the key-rate price.
 * `bondPriceKeyRate_update_eq`: moving the spot rate of node `j ∈ s` to `x` leaves every other
   cashflow's term unchanged (used to prove both results below).
 * `hasDerivAt_bondPriceKeyRate_update`: for `1 + kⱼ ≠ 0`, `∂P/∂kⱼ = -tⱼ·cⱼ / (1 + kⱼ)^{tⱼ+1}`,
@@ -74,12 +79,22 @@ spot rate node, MSC 91G30, JEL G12
 
 namespace MathFin
 
+open scoped NNReal
+
 variable {ι : Type*}
 
-/-- Bond price with cashflow `i` discounted at its own rate `k i` (one node per cashflow),
-annual compounding. On a flat curve it is `bondPriceDisc`. -/
+/-- The **key-rate bond price**: cash flow `c i` at the integer date `t i`, for each `i ∈ s`, times
+the price of the zero-coupon bond maturing at its date at its own annually compounded spot rate
+`k i` (`zcbPriceDisc`, one node per cash flow). Its closed form is `∑ cᵢ / (1 + kᵢ)^{tᵢ}`
+(`bondPriceKeyRate_eq_sum`); on a flat curve it is `bondPriceDisc` (`bondPriceKeyRate_const`). -/
 noncomputable def bondPriceKeyRate (s : Finset ι) (t : ι → ℕ) (c k : ι → ℝ) : ℝ :=
-  ∑ i ∈ s, c i / (1 + k i) ^ t i
+  ∑ i ∈ s, c i * zcbPriceDisc (k i) (t i)
+
+/-- **The key-rate price's closed form**: `∑ cᵢ / (1 + kᵢ)^{tᵢ}`, each cash flow discounted at
+its own annually compounded rate. -/
+theorem bondPriceKeyRate_eq_sum (s : Finset ι) (t : ι → ℕ) (c k : ι → ℝ) :
+    bondPriceKeyRate s t c k = ∑ i ∈ s, c i / (1 + k i) ^ t i :=
+  Finset.sum_congr rfl fun i _ ↦ by rw [zcbPriceDisc_eq, div_eq_mul_inv]
 
 /-- On a flat curve the key-rate price is the flat-yield price `bondPriceDisc`. -/
 theorem bondPriceKeyRate_const (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) (y : ℝ) :
@@ -91,7 +106,7 @@ theorem bondPriceKeyRate_update_eq [DecidableEq ι] (s : Finset ι) (t : ι → 
     {j : ι} (hj : j ∈ s) (x : ℝ) :
     bondPriceKeyRate s t c (Function.update k j x) =
       c j / (1 + x) ^ t j + ∑ i ∈ s.erase j, c i / (1 + k i) ^ t i := by
-  rw [bondPriceKeyRate, ← Finset.add_sum_erase s _ hj, Function.update_self]
+  rw [bondPriceKeyRate_eq_sum, ← Finset.add_sum_erase s _ hj, Function.update_self]
   congr 1
   exact Finset.sum_congr rfl fun i hi ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
 
@@ -115,7 +130,7 @@ theorem hasDerivAt_bondPriceKeyRate_parallel [DecidableEq ι] (s : Finset ι) (t
     (hD : ∀ j ∈ s,
       HasDerivAt (fun x ↦ bondPriceKeyRate s t c (Function.update k j x)) (D j) (k j)) :
     HasDerivAt (fun ε ↦ bondPriceKeyRate s t c (fun i ↦ k i + ε)) (∑ j ∈ s, D j) 0 := by
-  unfold bondPriceKeyRate
+  simp only [bondPriceKeyRate_eq_sum]
   refine HasDerivAt.fun_sum fun j hj ↦ ?_
   have h0 : HasDerivAt (fun x ↦ bondPriceKeyRate s t c (Function.update k j x)) (D j)
       (k j + 0) := by simpa using hD j hj
@@ -211,7 +226,7 @@ theorem hasDerivAt_price_update (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ
     (hk : ∀ i ∈ s, 1 + G.rate k (t i) ≠ 0) :
     HasDerivAt (fun x ↦ G.price s t c (Function.update k j x))
       (∑ i ∈ s, -((t i : ℝ) * c i / (1 + G.rate k (t i)) ^ (t i + 1)) * G.hat j (t i)) (k j) := by
-  unfold price bondPriceKeyRate
+  simp only [price, bondPriceKeyRate_eq_sum]
   refine HasDerivAt.fun_sum fun i hi ↦ ?_
   have e : (fun x ↦ c i / (1 + G.rate (Function.update k j x) (t i)) ^ t i)
       = fun x ↦ c i / (1 + (G.rate k (t i) + (x - k j) * G.hat j (t i))) ^ t i :=
@@ -234,7 +249,7 @@ theorem hasDerivAt_price_parallel (s : Finset ι) (t : ι → ℕ) (c : ι → �
     (hk : ∀ i ∈ s, 1 + G.rate k (t i) ≠ 0) :
     HasDerivAt (fun ε ↦ G.price s t c fun j ↦ k j + ε)
       (∑ i ∈ s, -((t i : ℝ) * c i / (1 + G.rate k (t i)) ^ (t i + 1))) 0 := by
-  unfold price bondPriceKeyRate
+  simp only [price, bondPriceKeyRate_eq_sum]
   refine HasDerivAt.fun_sum fun i hi ↦ ?_
   have e : (fun ε ↦ c i / (1 + G.rate (fun j ↦ k j + ε) (t i)) ^ t i)
       = fun ε ↦ c i / (1 + (G.rate k (t i) + ε)) ^ t i :=

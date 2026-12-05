@@ -235,8 +235,10 @@ since 2026-08-07: exporting the claim while withholding the disclosure is what l
 **Verification ledger** (`verification_ledger.json` + `tools/verify/ledger.py`):
 every benchmark entry's validity depends on exactly its snippet code, the
 transitive MathFin modules it imports, and the toolchain pins — the ledger
-records the input-hash each entry last verified under. After ANY `MathFin/`
-or benchmark edit:
+records the input-hash each entry last verified under. A module is hashed with its
+comments and docstrings blanked (`ledger.module_digest`), so editing a module's prose
+restales nothing; a module with `#guard_msgs` is hashed as written. After ANY `MathFin/`
+code or benchmark edit:
 
 ```bash
 python3 -m tools.verify.ledger status      # fresh/stale/missing (exit 1 if not all fresh)
@@ -251,12 +253,17 @@ different regions — which on 2026-08-07 dropped a row during the #173 merge an
 put main red. `.gitattributes` routes it through `tools/verify/ledger_merge.py`,
 which unions disjoint verifications and DROPS any entry the two sides verified
 under different inputs so it re-verifies rather than asserting a verdict this
-tree never had. Two setup lines per clone, since git config is not versioned:
+tree never had. A dropped row often still matches the merged tree on one side:
+`python3 -m tools.verify.ledger adopt HEAD^1 HEAD^2` after the merge commit takes those
+back, and only the rest needs a sweep. Two setup lines per clone, since git config is not
+versioned:
 
 ```bash
 git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
 git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks   # pre-push: blocks a red ledger reaching main
+# a worktree or sibling checkout that runs Lean: its own compose project, so its own olean volume
+printf 'COMPOSE_PROJECT_NAME=<tree>\n' > docker/.env   # untracked; the main checkout keeps `docker`
 ```
 
 Without them git falls back to the text merge, so `tests/test_ledger.py` stays the
@@ -303,7 +310,9 @@ Docker notes:
   authoring `MathFin/*.lean` on host (VS Code + Lean LSP) propagates
   without a rebuild. The olean store lives in the `lake_build_cache`
   named volume, shared by `verify` and `lean-repl` (one Lake writer at a
-  time — never run a build in one while the other is up); any host-side
+  time — never run a build in one while the other is up). The volume belongs
+  to the compose project, so two checkouts on the same project name share it
+  too: a worktree that runs Lean names its own project in `docker/.env`. Any host-side
   `.lake/` directory is unused and should not exist.
 - **Single-FILE bind mounts pin the inode** (`MathFin.lean`,
   `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`,

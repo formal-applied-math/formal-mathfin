@@ -115,7 +115,7 @@ theorem uncovered_interest_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q] {S K r_d r_f σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S K (r_d - r_f) σ T Z) :
     ∫ ω, bsTerminal S (r_d - r_f) σ T (Z ω) ∂Q = fxForward S r_d r_f T :=
-  expected_terminal_eq_forward h
+  expected_terminal_eq_forward h.toLognormalHyp
 
 /-- **Covered and uncovered parity agree.** The forward that a finite-state
 market prices to zero (`covered_interest_parity`) is the expected terminal spot
@@ -140,7 +140,7 @@ only if `F = S e^{(r_d − r_f)T}`. The prices are state-price sums
 theorem market_covered_interest_parity {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω]
     [MeasurableSingletonClass Ω] (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (T : ℝ≥0) {S r_d r_f F : ℝ}
-    (h_dom : M.price Q (.pay T (.const 1)) = Real.exp (-(r_d * T)))
+    (h_dom : M.price Q (Contracts.zeroCouponBond T) = Real.exp (-(r_d * T)))
     (h_for : M.price Q (.pay T (.obs () T)) = S * Real.exp (-(r_f * T))) :
     M.price Q (.pay T (.sub (.obs () T) (.const F))) = 0 ↔ F = fxForward S r_d r_f T := by
   rw [Market.price_pay_eq_statePricePricing] at h_dom h_for ⊢

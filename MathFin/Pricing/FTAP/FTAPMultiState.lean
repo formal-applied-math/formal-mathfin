@@ -329,6 +329,23 @@ theorem hasEMMMultiState_iff_exists_isEMM {N M : ℕ} [NeZero N] (z : Fin M → 
     not_not]
   exact OnePeriodVector.ftap_one_period_vector P _ (measurable_of_finite _)
 
+/-- **The correspondence `q i = Q{i}`.** A centring measure `Q ~ P` of the return vector on
+`Fin N` has the singleton masses of an EMM vector: `q i = Q.real {i}` is strictly positive, sums
+to `1`, and prices every asset's excess return at zero. The measure and the vector carry the same
+data, so `hasEMMMultiState_iff_exists_isEMM` is this and the vector-to-measure direction used in
+`noArbitrage_of_emm_multi`, composed with the two FTAPs. -/
+theorem isEMMVector_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
+    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) {Q : Measure (Fin N)}
+    (hQ : OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q) :
+    (∀ i, 0 < Q.real {i}) ∧ ∑ i, Q.real {i} = 1 ∧ ∀ k, ∑ i, Q.real {i} * z k i = 0 := by
+  have := hQ.isProb
+  refine ⟨fun i ↦ ENNReal.toReal_pos (fun h0 ↦ hP i (hQ.ac' h0)) (measure_ne_top _ _),
+    (sum_measureReal_singleton Finset.univ).trans (by simp), fun k ↦ ?_⟩
+  have h := hQ.fair
+  rw [integral_fintype hQ.int] at h
+  have hk := congrArg (fun v : EuclideanSpace ℝ (Fin M) ↦ v k) h
+  simpa [multiStateReturn] using hk
+
 end MeasureForm
 
 /-- **State prices from an EMM.** If the one-asset market with terminal values `S` and the

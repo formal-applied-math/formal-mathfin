@@ -401,7 +401,7 @@ theorem integral_betterOfTwo
     integrable_bsTerminal hW₂ _ _ _ _
   simp_rw [hsplit]
   rw [integral_add (h₂.const_mul _) ((h₁.sub' h₂).pos_part.const_mul _),
-    discounted_terminal_eq_S0 (K := 1) ⟨hS2, one_pos, hσ₂, hT, hW₂⟩,
+    discounted_terminal_eq_S0 (K := 1) ⟨⟨hS2, hσ₂, hT, hW₂⟩, one_pos⟩,
     margrabe_exchange_price hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσeff hT hσeff_sq]
 
 end MathFin

@@ -44,6 +44,19 @@ licence: "Apache-2.0 is fine with me." The port is therefore Apache-2.0, and the
 copyright. A LICENSE file upstream would make the grant self-standing, but the library does not
 wait on one.
 
+## Menon, MindFormal
+
+Anoop R. Menon's [MindFormal](https://github.com/anoopmenon9/mindformal) (Apache-2.0; "MindFormal,
+the Lean formalization of One Mind. Copyright 2026 Anoop R. Menon") carries a ported slice of
+BrownianMotion in which he proved the two statements of Doob's Lᵖ inequality in continuous time
+that BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`, without changing them. His proof
+is ported into `MathFin/Probability/Martingales/DoobLp.lean` (from MindFormal v1.0.0, commit
+`f21542b`), whose header names him as author and whose docstring lists what changed: the
+inequalities are stated for non-negative right-continuous submartingales, with his martingale
+statements as corollaries. The discrete-time inequality `maximal_ineq_Lp` and the continuous-time
+Brownian bound `E[sup_{s ≤ t} B_s²] ≤ 4t` are now instances of it. MindFormal in turn carries a
+ported copy of this library for its Itô integral.
+
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
 Paul Bilokon, *The Contract Is Not the Model: Proof-Carrying Exotic Derivatives

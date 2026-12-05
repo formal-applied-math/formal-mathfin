@@ -125,8 +125,9 @@ theorem binomialPrice_replication {u d r : ℝ} (h : BinomialNoArb u d r) {S₀ 
         + martingaleTransform H (discountedSpot S₀ u d r) N ω := by
   have hp := crrUpProb_mem_Ioo h
   obtain ⟨q, hqcrr⟩ : ∃ q : ℝ≥0, crrUpProb u d r = q := ⟨⟨_, hp.1.le⟩, rfl⟩
-  have hq0 : 0 < q := by exact_mod_cast hqcrr ▸ hp.1
-  have hq1 : q < 1 := by exact_mod_cast hqcrr ▸ hp.2
+  have hq0 : 0 < q := NNReal.coe_pos.1 (hqcrr ▸ hp.1)
+  have hq1 : q < 1 :=
+    NNReal.coe_lt_coe.1 ((hqcrr ▸ hp.2).trans_eq NNReal.coe_one.symm)
   obtain ⟨H, hH, hΔ, hrep⟩ := binomial_martingale_representation hq0 hq1
     (martingale_discountedTreeValue u d r g N S₀ hq1.le hqcrr)
     (martingale_discountedSpot h S₀ hq1.le hqcrr) (discountedSpot_update_ne h hS₀)
@@ -163,8 +164,9 @@ theorem binomial_replication_of_pathAdaptedAt {u d r : ℝ} (h : BinomialNoArb u
       Y ω = ∫ ω', Y ω' ∂coinFlipMeasure q hq
         + martingaleTransform H (discountedSpot S₀ u d r) N ω := by
   have hp := crrUpProb_mem_Ioo h
-  have hq0 : 0 < q := by exact_mod_cast hqcrr ▸ hp.1
-  have hq1 : q < 1 := by exact_mod_cast hqcrr ▸ hp.2
+  have hq0 : 0 < q := NNReal.coe_pos.1 (hqcrr ▸ hp.1)
+  have hq1 : q < 1 :=
+    NNReal.coe_lt_coe.1 ((hqcrr ▸ hp.2).trans_eq NNReal.coe_one.symm)
   obtain ⟨H, hH, -, hrep⟩ := binomial_martingale_representation hq0 hq1
     (martingale_condExp Y flipFiltration (coinFlipMeasure q hq))
     (martingale_discountedSpot h S₀ hq hqcrr) (discountedSpot_update_ne h hS₀)

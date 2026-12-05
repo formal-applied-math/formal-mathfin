@@ -13,7 +13,7 @@ Emits into ``--out DIR``:
 
 * ``formal-mathfin-theorems.jsonl`` — one row per theorem: id, name, domain,
   formalization_status, description, formalization_scope, lean_code,
-  source_file, subjects, cell, family, reference, citations.
+  source_file, subjects, cell, family, reference, citations, provenance.
 
   ``formalization_scope`` was added 2026-08-07. It had existed on every entry
   and been withheld from the export, so the *claim* (``description``) shipped
@@ -32,6 +32,10 @@ Emits into ``--out DIR``:
   ``reference`` and ``citations`` (2026-11-06): the entry's source as its author wrote it, and
   the works it names resolved against ``docs/references.bib``, the bibliography the library's
   module docstrings cite from too (key, locator, author, title, year).
+
+  ``provenance`` (2026-12-05): where a ported, vendored or machine-drafted entry came from, from
+  ``metadata.provenance`` (``source``, ``upstream``, ``note``, ``model``; empty strings where the
+  entry records none). The disclosure ships with the claim, as ``formalization_scope`` does.
 * ``README.md`` — the dataset card, counts and toolchain pin computed.
 
 Pure stdlib; safe on the host.
@@ -92,6 +96,16 @@ def entry_place(t: dict) -> tuple[str, str | None]:
     return meta.get("cell", cell or "probability"), meta.get("family", family)
 
 
+PROVENANCE_FIELDS = ("source", "upstream", "note", "model")
+
+
+def provenance(meta: dict) -> dict[str, str]:
+    """An entry's `metadata.provenance` on fixed string fields, so the dataset schema is one
+    shape whatever an entry records."""
+    p = meta.get("provenance") or {}
+    return {k: str(p.get(k, "")) for k in PROVENANCE_FIELDS}
+
+
 def build_rows() -> list[dict]:
     rows = []
     for path, t in iter_entries():
@@ -111,6 +125,7 @@ def build_rows() -> list[dict]:
             **dict(zip(("cell", "family"), entry_place(t))),
             "reference": (t.get("metadata") or {}).get("reference", ""),
             "citations": citations((t.get("metadata") or {}).get("citations", [])),
+            "provenance": provenance(t.get("metadata") or {}),
         })
     return rows
 
@@ -187,6 +202,9 @@ The dataset provides these fields for each theorem:
 - **reference**: the source the entry formalizes, as written
 - **citations**: the works `reference` names, as `key`, `locator`, `author`, `title`, `year`,
   from the same bibliography the library's module docstrings cite (`docs/references.bib`)
+- **provenance**: where a ported, vendored or machine-drafted entry came from: `source` (a slug
+  such as `mindformal` or `foundry-autoform`), `upstream` (the work it was ported from), `note`,
+  and `model` (the prover that drafted it); empty strings for entries written in the repository
 
 ## Faithfulness Classifications
 

@@ -27,7 +27,7 @@ factor `v ≠ 1` (`annuityDue_closed_form`, a geometric sum). The immediate annu
 
 A **life annuity-due** pays only while the insured is alive:
 `ä = ∑_{k<n} B(0, k) · S(k)` (`lifeAnnuityDue`), with the flat-rate zero-coupon bond
-price `B(0, k) = zcb r 0 k` (`Models/Rates/ZCB.lean`) and the survival probability
+price `B(0, k) = zcbFormula r 0 k` (`Models/Rates/ZCB.lean`) and the survival probability
 `S(k) = survivalFromForce μ k = exp(−∫₀ᵏ μ)` of a force of mortality `μ`
 (`Insurance/Mortality.lean`). For a constant force `m`, survival is `e^{−mk}` and
 discounting is `e^{−rk}`, so the life annuity-due is the annuity-certain at the
@@ -96,10 +96,11 @@ theorem net_premium_principle (P A B : ℝ) (hA : A ≠ 0) :
 
 /-- The **life annuity-due** of `n` unit payments at times `0, 1, …, n − 1`, each paid only if
 the insured is alive: `∑_{k<n} B(0, k) · S(k)`, with the flat-rate zero-coupon bond price
-`B(0, k) = zcb r 0 k` and the survival probability `S(k) = survivalFromForce μ k` of the force
+`B(0, k) = zcbFormula r 0 k` and the survival probability `S(k) = survivalFromForce μ k` of the
+force
 of mortality `μ`. -/
 noncomputable def lifeAnnuityDue (r : ℝ) (μ : ℝ → ℝ) (n : ℕ) : ℝ :=
-  ∑ k ∈ Finset.range n, zcb r 0 k * survivalFromForce μ k
+  ∑ k ∈ Finset.range n, zcbFormula r 0 k * survivalFromForce μ k
 
 /-- **A constant force of mortality adds to the interest rate**: for a constant force `m`, the
 life annuity-due is the annuity-certain `(1 − vⁿ)/(1 − v)` at the discount factor
@@ -110,7 +111,7 @@ theorem lifeAnnuityDue_const {r m : ℝ} (n : ℕ) (hv : Real.exp (-(r + m)) ≠
       (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) := by
   rw [← annuityDue_closed_form _ n hv, lifeAnnuityDue]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [zcb, survivalFromForce, survivalFromIntensity, cumulativeIntensity,
+  rw [zcbFormula, survivalFromForce, survivalFromIntensity, cumulativeIntensity,
     intervalIntegral.integral_const, ← Real.exp_add, ← Real.exp_nat_mul, smul_eq_mul]
   congr 1
   ring

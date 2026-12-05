@@ -7,7 +7,7 @@ module
 
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.DoobDecomposition
-public import MathFin.Probability.Discrete.OptionalSamplingInequality
+public import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
 # Doob decomposition and optional sampling of the finite-horizon Snell envelope
@@ -24,10 +24,10 @@ two results of `Probability/` to it.
   (`doob_decomposition`). For the Snell envelope the compensator `A` is a.e.
   nonincreasing, and it does not move on the continuation region: at a step `i < N` where
   `Z_i < U_i`, `A_{i+1} = A_i` almost surely, because there `U_i = 𝔼[U_{i+1} | 𝓕_i]`.
-* **Optional sampling** (`Probability/Discrete/OptionalSamplingInequality`). For stopping times
-  `σ ≤ τ ≤ N`, `𝔼[Z_τ | 𝓕_σ] ≤ U_σ` almost surely: at any stopping time the envelope dominates
-  the conditional expected reward of every later bounded stopping rule. At `σ = 0` and in
-  expectation this is `expected_discrete_payoff_le_snellEnvelope`
+* **Optional sampling** (BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat`). For
+  stopping times `σ ≤ τ ≤ N`, `𝔼[Z_τ | 𝓕_σ] ≤ U_σ` almost surely: at any stopping time the
+  envelope dominates the conditional expected reward of every later bounded stopping rule. At
+  `σ = 0` and in expectation this is `expected_discrete_payoff_le_snellEnvelope`
   (`Probability/Discrete/FiniteBellmanOptimality.lean`).
 
 ## Main results
@@ -129,8 +129,9 @@ given `𝓕_σ` is at most the Snell envelope at `σ`:
 
   `𝔼[Z_τ | 𝓕_σ] ≤ U_σ`  almost surely, `U = snellEnvelope P 𝓕 Set.univ Z N`.
 
-The optional sampling inequality `submartingale_optional_sampling` for the submartingale `−U`
-gives `𝔼[U_τ | 𝓕_σ] ≤ U_σ`, and `Z_τ ≤ U_τ` pathwise (`snellEnvelope_dominates`, `τ ≤ N`). -/
+The optional sampling inequality `Submartingale.stoppedValue_min_ae_le_condExp_nat` for the
+submartingale `−U`, at `τ ⊓ σ = σ`, gives `𝔼[U_τ | 𝓕_σ] ≤ U_σ`, and `Z_τ ≤ U_τ` pathwise
+(`snellEnvelope_dominates`, `τ ≤ N`). -/
 theorem condExp_stoppedValue_le_snellEnvelope (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     {N : ℕ} {σ τ : Ω → ℕ∞} (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) (hστ : σ ≤ τ)
     (hτN : ∀ ω, τ ω ≤ N) :
@@ -149,8 +150,9 @@ theorem condExp_stoppedValue_le_snellEnvelope (ha : Adapted 𝓕 Z) (hi : ∀ i,
         (Or.inl (Set.mem_univ _)) ω
       rw [min_eq_left (hτk ω)] at h
       exact h
-  have hos := submartingale_optional_sampling
-    (snellEnvelope_supermartingale (X := Set.univ) ha hi N).neg hτ hσ hστ hτN
+  have hos := ((snellEnvelope_supermartingale (X := Set.univ) ha hi N).neg
+    |>.stoppedValue_min_ae_le_condExp_nat 𝓕 (ae_of_all _ hτN) hσ hτ).congr
+      (.of_eq (congrArg _ (inf_eq_right.2 hστ))) .rfl
   have hneg (ρ : Ω → ℕ∞) : stoppedValue (-snellEnvelope P 𝓕 Set.univ Z N) ρ
       = -stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) ρ := rfl
   rw [hneg, hneg] at hos

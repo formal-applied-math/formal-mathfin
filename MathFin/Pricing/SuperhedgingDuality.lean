@@ -40,7 +40,7 @@ Minkowski–Weyl theorem.
   functions of the points of `Convexity.StdSimplex ℝ (Fin N)` with that property
   (`mem_martingaleProbVectors_iff`).
 * `SuperReplicates`: `(x, θ)` super-replicates the claim `Y`, i.e. cost `x` plus the portfolio
-  `θ` dominates `Y` in every state.
+  payoff `θ ᵥ* z` dominates `Y` in every state.
 
 ## Main results
 
@@ -66,6 +66,7 @@ fundamental theorem of asset pricing, superhedging price, MSC 91G20, MSC 90C05, 
 
 namespace MathFin
 
+open scoped Matrix
 
 variable {M N : ℕ}
 
@@ -93,10 +94,10 @@ theorem mem_martingaleProbVectors_iff (z : Fin M → Fin N → ℝ) (q : Fin N �
   · rintro ⟨p, rfl, hm⟩
     exact ⟨p.weights_nonneg, p.total_of_fintype, hm⟩
 
-/-- `(x, θ)` super-replicates the claim `Y`: cost `x` plus the portfolio `θ` dominates `Y` in every
-state. -/
+/-- `(x, θ)` super-replicates the claim `Y`: cost `x` plus the payoff `θ ᵥ* z` of the portfolio
+`θ` dominates `Y` in every state. -/
 def SuperReplicates (z : Fin M → Fin N → ℝ) (Y : Fin N → ℝ) (x : ℝ) (θ : Fin M → ℝ) : Prop :=
-  ∀ n, Y n ≤ x + ∑ m, θ m * z m n
+  ∀ n, Y n ≤ x + (θ ᵥ* z) n
 
 /-- **The fundamental superhedging bound.** Every martingale probability vector — in particular
 every equivalent martingale measure — prices a claim at most every super-replication cost: under
@@ -131,15 +132,15 @@ theorem hasEMMMultiState_iff_exists_pos_mem (z : Fin M → Fin N → ℝ) :
    fun ⟨q, ⟨_, hsum, hfair⟩, hpos⟩ ↦ ⟨q, hpos, hsum, hfair⟩⟩
 
 /-- **The law of one price.** Every martingale probability vector prices a replicable claim at its
-replication cost: if `Yₙ = x + ∑ₘ θₘ zₘₙ` in every state, then `∑ qₙ Yₙ = x`. Both inequalities
+replication cost: if `Y = x + θ ᵥ* z` in every state, then `∑ qₙ Yₙ = x`. Both inequalities
 are `emm_le_superReplication`: `(x, θ)` super-replicates `Y`, and `(−x, −θ)` super-replicates
 `−Y`. -/
 theorem martingalePrice_eq_of_replicates (z : Fin M → Fin N → ℝ) {Y : Fin N → ℝ}
     {q : Fin N → ℝ} (hq : q ∈ martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}
-    (hrep : ∀ n, Y n = x + ∑ m, θ m * z m n) :
+    (hrep : ∀ n, Y n = x + (θ ᵥ* z) n) :
     ∑ n, q n * Y n = x := by
   have hneg : SuperReplicates z (-Y) (-x) (-θ) := fun n ↦ by
-    simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, hrep n, neg_add, le_refl]
+    simp only [Matrix.neg_vecMul θ z, Pi.neg_apply, hrep n, neg_add, le_refl]
   have hlow := emm_le_superReplication z (-Y) hq hneg
   simp only [Pi.neg_apply, mul_neg, Finset.sum_neg_distrib, neg_le_neg_iff] at hlow
   exact le_antisymm (emm_le_superReplication z Y hq fun n ↦ (hrep n).le) hlow

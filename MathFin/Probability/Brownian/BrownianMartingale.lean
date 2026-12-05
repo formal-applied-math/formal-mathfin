@@ -64,15 +64,11 @@ lemma IsFilteredPreBrownian.congr {Y : ℝ≥0 → Ω → ℝ} (hX : IsFilteredP
     rw [measure_congr (he.inter (Filter.EventuallyEqSet.rfl (s := C))), measure_congr he]
     exact hXi _ _ ⟨B, hB, rfl⟩ hC
 
-/-- MGF specialization: for `α : ℝ` and `v : ℝ≥0`,
-`∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`. The Gaussian-MGF-along-a-law base
-stone, also consumed by `BrownianExpMoment` (the natural long-term home is `GaussianMoments`,
-which both files import; kept here to avoid a corpus-wide restale). -/
+/-- The centred case of `MathFin.integral_exp_mul_gaussianReal`: for `α : ℝ` and `v : ℝ≥0`,
+`∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`; also consumed by `BrownianExpMoment`. -/
 lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
     ∫ x, Real.exp (α * x) ∂(gaussianReal 0 v) = Real.exp (α ^ 2 * (v : ℝ) / 2) := by
-  have h := congr_fun (mgf_id_gaussianReal (μ := 0) (v := v)) α
-  change mgf id (gaussianReal 0 v) α = _
-  rw [h]
+  rw [MathFin.integral_exp_mul_gaussianReal]
   ring_nf
 
 /-- **Standard-normal MGF** via `HasLaw` transfer: `𝔼[exp(a·Z)] = exp(a²/2)` for

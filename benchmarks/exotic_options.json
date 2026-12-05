@@ -234,6 +234,31 @@
       }
     },
     {
+      "id": "mf-quanto-option",
+      "name": "Quanto Call Is Black on the Quanto Forward",
+      "description": "In the joint-Gaussian quanto model (one rate playing both drift and discounting) the FX-density-weighted discounted expectation of max(S_T - K, 0) equals e^{-r_dom T}(F_quanto*Phi(d1) - K*Phi(d2)) with d1, d2 at the volatility sig_S alone: Black's formula on the quanto forward, volatility unchanged.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.QuantoOption\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\n/-- **Quanto call = Black on the quanto forward.** The FX-density-weighted discounted\nexpectation of `max(S_T − K, 0)` in the joint-Gaussian quanto model equals\n`e^{−r_dom T}·(F_quanto·Φ(d₁) − K·Φ(d₂))` with the `d`'s at the volatility `σ_S` alone.\nRe-exports `MathFin.quantoOption_eq_blackOnQuantoForward`. -/\ntheorem quanto_option_black\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (S₀ r_dom K σ_S σ_FX ρ T : ℝ) (hT : 0 < T) (hρ : ρ ^ 2 ≤ 1) (hS₀ : 0 < S₀)\n    (hK : 0 < K) (hσ_S : 0 < σ_S) {Z_S Z_perp : Ω → ℝ}\n    (hZS : HasLaw Z_S (gaussianReal 0 1) μ) (hZperp : HasLaw Z_perp (gaussianReal 0 1) μ)\n    (hZSm : Measurable Z_S) (hZperpm : Measurable Z_perp)\n    (hindep : IndepFun Z_S Z_perp μ) :\n    ∫ ω, Real.exp (-r_dom * T) * max (bsTerminal S₀ r_dom σ_S T (Z_S ω) - K) 0 *\n        Real.exp (-(σ_FX * Real.sqrt T) *\n            (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2) ∂μ\n      = Real.exp (-(r_dom * T)) *\n        (quantoForward S₀ r_dom ρ σ_S σ_FX T *\n            Phi (bsd1 (quantoForward S₀ r_dom ρ σ_S σ_FX T) K 0 σ_S T)\n          - K * Phi (bsd2 (quantoForward S₀ r_dom ρ σ_S σ_FX T) K 0 σ_S T)) :=\n  MathFin.quantoOption_eq_blackOnQuantoForward S₀ r_dom K σ_S σ_FX ρ T hT hρ hS₀ hK hσ_S\n    hZS hZperp hZSm hZperpm hindep\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Quanto option: Black on the quanto forward (Bagaria ch. 17 sec. 17.2; Reiner 1992)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.2"
+          },
+          {
+            "key": "Reiner1992"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof: the price is defined as the FX-density-weighted discounted expectation of the payoff; the Esscher tilt along the FX driver and bs_dividends_call_formula at the discount rate r_dom give Black's closed form on quantoForward with the d's at sig_S alone. Disclosed: the module inherits the single-rate parametrization of quantoForward and quantoForward_of_gaussian — one rate r_dom plays both the foreign asset's pre-tilt drift and the domestic discounting, i.e. the equal-rates (r_f = r_d) specialization of the two-rate source, whose general form puts r_d - r_f + rho*sig_S*sig_FX in the dividend slot; the two-rate statement is not made. The FX rate is quoted domestic per foreign, fixing the minus sign of the adjustment. Stated at one date (the joint-Gaussian terminal model of quantoForward_of_gaussian), not as a diffusion. The FX density is the numeraire density of the FX-converted account N_T = N_0 exp(-sig_FX sqrt(T) Z_FX - sig_FX^2 T/2) against a constant account: quantoOption_eq_integral_numeraireMeasure states the same price as the plain discounted expectation under numeraireMeasure of that account (the account is posited, and the quanto adjustment is still computed, not derived from a Girsanov theorem on a stochastic FX process). Axioms-clean."
+      }
+    },
+    {
       "id": "mf-asian-geom-price-le-arith",
       "name": "Geometric-Asian Closed Form Bounds the Arithmetic Asian Call",
       "domain": "mathematical_finance",
@@ -538,28 +563,6 @@
       }
     },
     {
-      "id": "mf-fx-smile-quotes",
-      "name": "FX Smile Quotes: Risk Reversal and Butterfly in Delta Space, and the Flat-Slice Delta Strikes",
-      "domain": "mathematical_finance",
-      "description": "The FX market's smile quotes as functionals of a delta-parametrized implied-volatility smile v (v d is the implied volatility of the option whose driftless forward Black delta is d; calls on d > 0, puts on d < 0): the Delta-level risk reversal RR(v) = v(Delta) - v(-Delta) and the 2-vol butterfly BF(v, sigma_ATM) = (v(Delta) + v(-Delta))/2 - sigma_ATM (Bossens-Rayee-Skantzos-Deelstra, FX derivatives vanna-volga paper, section 3.3, eqs. (9)-(10)). Proved here: the reconstruction of both wing volatilities from the quote triple, v(Delta) = sigma_ATM + BF + RR/2 and v(-Delta) = sigma_ATM + BF - RR/2, with the converse that the quote triple determines the two wings; the mirror symmetries (RR antisymmetric under d |-> -d, BF mirror-blind); RR = 0 iff the wings agree, so a delta-even smile has zero risk reversal at every level and its butterfly is the wing-ATM spread; and BF >= 0 iff the ATM pillar does not exceed the wing midpoint. The strike substrate on the flat (single-volatility) Black slice in (k, w) coordinates: in the module, the driftless forward delta of the flat call is Phi(d+) (eq. (4)), via the library's Black-Scholes delta hasDerivAt_bsV_S; the Delta-delta strike w/2 - sqrt(w)*PhiInv(Delta) exists and is unique; the Delta-call and Delta-put log-strikes sum to w - reflections about the delta-neutral-straddle ATM strike w/2 of eq. (5), which carries delta exactly 1/2, while the at-the-money-forward point k = 0 carries Phi(sqrt(w)/2) > 1/2, the displacement of the market's ATM strike from the forward; and for Delta < 1/2 the call wing sits strictly beyond the ATM strike. Disclosed out of scope: nothing probabilistic is proved - no price, process or measure appears; the 1-vol broker-strangle convention (eq. (11)) and the vega-weighted approximation (eq. (13)) are not treated; no-arbitrage content of the quotes is not addressed; the delta-strike solving is proved only on the flat slice - on a non-flat smile the same statement is the smile's no-butterfly-arbitrage (Durrleman) property, not assumed or proved here; the premium-included delta convention (eq. (3)) is not treated.",
-      "code": {
-        "lean": "import MathFin.Markets.FxSmileQuotes\n\nopen MathFin MathFin.ForwardSmile\n\n/-- The reconstruction a smile builder runs: from the three market quotes (ATM pillar,\nΔ-level risk reversal and butterfly) the two wing volatilities — and the quote triple\ndetermines the wings. -/\ntheorem fx_smile_quote_reconstruction (v v' : ℝ → ℝ) (Δ atm : ℝ)\n    (hrr : fxRiskReversal v Δ = fxRiskReversal v' Δ)\n    (hbf : fxSmileButterfly v Δ atm = fxSmileButterfly v' Δ atm) :\n    v Δ = atm + fxSmileButterfly v Δ atm + fxRiskReversal v Δ / 2 ∧\n      v (-Δ) = atm + fxSmileButterfly v Δ atm - fxRiskReversal v Δ / 2 ∧\n      v Δ = v' Δ ∧ v (-Δ) = v' (-Δ) :=\n  ⟨fxCallWingVol_eq v Δ atm, fxPutWingVol_eq v Δ atm, fxWingVols_eq_of_quotes_eq hrr hbf⟩\n\n/-- Skew versus convexity: the risk reversal is antisymmetric under the delta mirror and\nvanishes on an even smile, the butterfly is mirror-blind and reads the wing midpoint above\nthe ATM pillar. -/\ntheorem fx_smile_quote_skew_convexity (v : ℝ → ℝ) (Δ atm : ℝ)\n    (heven : ∀ d, v d = v (-d)) :\n    fxRiskReversal (fun d ↦ v (-d)) Δ = -fxRiskReversal v Δ ∧\n      fxSmileButterfly (fun d ↦ v (-d)) Δ atm = fxSmileButterfly v Δ atm ∧\n      fxRiskReversal v Δ = 0 ∧\n      fxSmileButterfly v Δ atm = v Δ - atm ∧\n      (0 ≤ fxSmileButterfly v Δ atm ↔ atm ≤ (v Δ + v (-Δ)) / 2) :=\n  ⟨fxRiskReversal_mirror v Δ, fxSmileButterfly_mirror v Δ atm,\n    fxRiskReversal_eq_zero_of_even heven Δ,\n    fxSmileButterfly_eq_sub_of_even heven Δ atm,\n    fxSmileButterfly_nonneg_iff v Δ atm⟩\n\n/-- The flat-slice delta geometry the quotes rest on: the Δ-delta strike exists and is\nunique, the Δ-call and Δ-put strikes are reflections about the ATM strike w/2, the ATM\nstrike carries delta exactly 1/2 while the at-the-money-forward point carries strictly\nmore, and the out-of-the-money call wing sits beyond the ATM strike. -/\ntheorem fx_flat_slice_delta_strikes (σ T Δ : ℝ) (hσ : 0 < σ) (hT : 0 < T)\n    (hΔ : Δ ∈ Set.Ioo 0 1) (hlt : Δ < 1 / 2) :\n    (∃! k : ℝ, Phi (dpl k (σ ^ 2 * T)) = Δ) ∧\n      fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) + fxDeltaStrike (σ ^ 2 * T) (PhiInv (1 - Δ))\n        = σ ^ 2 * T ∧\n      Phi (dpl (fxDeltaStrike (σ ^ 2 * T) 0) (σ ^ 2 * T)) = 1 / 2 ∧\n      1 / 2 < Phi (dpl 0 (σ ^ 2 * T)) ∧\n      σ ^ 2 * T / 2 < fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) :=\n  ⟨existsUnique_fxDelta_eq (by positivity) hΔ,\n    fxDeltaStrike_call_add_put hΔ,\n    fxAtmStrike_delta (by positivity),\n    fxForwardPoint_delta_gt_half (by positivity),\n    fxDeltaStrike_call_gt_atm (by positivity) hΔ hlt⟩\n"
-      },
-      "metadata": {
-        "chapter": 3,
-        "reference": "Bossens, Rayee, Skantzos and Deelstra, Vanna-Volga methods applied to FX derivatives: from theory to market practice, arXiv:0904.1074v3 (2010), sec. 3.1-3.3 (eqs. (4)-(5) the driftless delta and the ATM strike, eqs. (9)-(10) the risk reversal and the 2-vol butterfly)",
-        "citations": [
-          {
-            "key": "BossensRayeeSkantzosDeelstra2010",
-            "locator": "sec. 3.1-3.3, eqs. (4)-(5) and (9)-(10)"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Markets/FxSmileQuotes.lean: the quoting functionals fxRiskReversal (eq. (9)) and fxSmileButterfly (eq. (10), 2-vol convention); the reconstruction identities fxCallWingVol_eq / fxPutWingVol_eq (v of Delta = sigma_ATM + BF + RR/2, v of -Delta = sigma_ATM + BF - RR/2) and the injectivity of the quote triple fxWingVols_eq_of_quotes_eq; the mirror symmetries fxRiskReversal_mirror (antisymmetry) and fxSmileButterfly_mirror (invariance); fxRiskReversal_eq_zero_iff, fxRiskReversal_eq_zero_of_even and fxSmileButterfly_eq_sub_of_even for delta-even smiles; fxSmileButterfly_nonneg_iff; and the flat-slice substrate: bsd1_eq_dpl (d1 in (k, w) coordinates at zero rates; lives in Models/LocalVol/ForwardSmile.lean and is shared with bsCallSmile_eq and blackCall_eq_bsV), fxFlatCall_delta (the driftless forward delta of the flat call is Phi(d+), via the library's hasDerivAt_bsV_S - cited in the module, not in the snippet, whose composite stops at the strike geometry), fxDeltaStrike with dpl_fxDeltaStrike, fxDelta_eq_iff and existsUnique_fxDelta_eq (existence and uniqueness of the Delta-delta strike), fxDeltaStrike_call_add_put (the wing reflection about the ATM strike), fxDeltaStrike_zero and fxAtmStrike_delta (the eq. (5) ATM strike carries delta 1/2), fxForwardPoint_delta_gt_half (the forward point carries strictly more), and fxDeltaStrike_call_gt_atm. SCOPE: the algebra of the quoting conventions and the flat-slice strike geometry only. The vanna-volga pricing method the source paper builds on these quotes is not formalized; no probabilistic object appears; the 1-vol broker strangle (eq. (11)), the vega-weighted approximation (eq. (13)), the smile-building pseudo-algorithms and any arbitrage statement are not treated; delta-strike uniqueness on a non-flat smile (the no-butterfly-arbitrage / Durrleman property) is neither assumed nor proved. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-continuous-lookback-floating-strike",
       "name": "Continuous-Monitoring Floating-Strike Lookback Option",
       "domain": "mathematical_finance",
@@ -689,7 +692,7 @@
       },
       "metadata": {
         "chapter": 14,
-        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (1995) 1077-1088",
+        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (4) (1995) 1077-1088",
         "citations": [
           {
             "key": "ThompsonAsianBounds"
@@ -707,13 +710,13 @@
       "id": "mf-asian-avgstrike-conditioning-lower-bound",
       "name": "Conditioning Lower Bound for the Average-Strike Asian Call",
       "domain": "mathematical_finance",
-      "description": "Reduced core: if g(Z) is the conditional mean of an integrable X given a standard normal Z (stated as the defining integral property over sigma(Z)-sets; X = S_T - A in the application) and g is positive exactly to the right of z*, then the closed form D * sum a_k exp(d_k + c_k^2/2) Phi(c_k - z*) is at most D * E[X+], for any integrable X. Not derived here: the identification of E[S_T - A | Z] with g(Z) in the Brownian model. Not proved: the closeness of the bound to the price. The conditioning idea is after Rogers and Shi (1995), as presented in Thompson's working paper; the discrete form is derived here.",
+      "description": "Reduced core: if g(Z) is the conditional mean of an integrable X given a standard normal Z (stated as the defining integral property over sigma(Z)-sets; X = S_T - A in the application) and g is positive exactly to the right of z*, then the closed form D * sum a_k exp(d_k + c_k^2/2) Phi(c_k - z*) is at most D * E[X+], for any integrable X. This entry carries the conditional-mean property as a hypothesis; the Black-Scholes model discharges it in the entry mf-asian-avgstrike-bs-conditioning-bound. Not proved: the closeness of the bound to the price. The conditioning idea is after Rogers and Shi (1995), as presented in Thompson's working paper; the discrete form is derived here.",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.AsianArithmeticAverageStrike\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin MathFin.AsianAverageStrike\n\n/-- **Conditioning lower bound.** Re-exports `MathFin.AsianAverageStrike.condBoundCall_le_integral_max`. -/\ntheorem asian_avgstrike_conditioning_lower_bound\n    {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {Z : Ω → ℝ} (hZm : Measurable Z) (hZ : HasLaw Z (gaussianReal 0 1) P)\n    {X : Ω → ℝ} (hX : Integrable X P) {n : ℕ} (a d c : Fin n → ℝ) (zs D : ℝ)\n    (hD : 0 ≤ D) (hpos : ∀ z, 0 < expSum a d c z ↔ zs < z)\n    (hcond : ∀ s, MeasurableSet[MeasurableSpace.comap Z inferInstance] s →\n      ∫ ω in s, expSum a d c (Z ω) ∂P = ∫ ω in s, X ω ∂P) :\n    condBoundCall D a d c zs ≤ D * ∫ ω, max (X ω) 0 ∂P :=\n  MathFin.AsianAverageStrike.condBoundCall_le_integral_max hZm hZ hX a d c zs D hD hpos hcond\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (1995) 1077-1088",
+        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (4) (1995) 1077-1088",
         "citations": [
           {
             "key": "ThompsonAsianBounds"
@@ -724,20 +727,20 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_le_integral_max (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): Jensen for the positive part (integral_posPart_sub_condExp_le) composed with the Gaussian closed form (integral_max_expSum_hasLaw). SCOPE: the conditional-mean property of g(Z) and the single crossing are hypotheses. NOT PROVED: that E[S_T - A | Z] = g(Z) under geometric Brownian motion, and that the bound is close to the price."
+        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_le_integral_max (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): Jensen for the positive part (integral_posPart_sub_condExp_le) composed with the Gaussian closed form (integral_max_expSum_hasLaw). SCOPE: the conditional-mean property of g(Z) and the single crossing are hypotheses of this entry; mf-asian-avgstrike-bs-conditioning-bound derives them for N fixings under geometric Brownian motion. NOT PROVED: that the bound is close to the price."
       }
     },
     {
       "id": "mf-asian-avgstrike-one-fixing-market-price",
       "name": "Average-Strike Conditioning Bound with One Fixing Is the Forward-Start Call",
       "domain": "mathematical_finance",
-      "description": "Reduced core: with one fixing at 0 < t1 < T, forwards S e^{r t1} and S e^{rT}, the closed form of the conditioning bound with discount e^{-rT} equals S times the Black-Scholes market's pricing-measure price of the reified forward-start call forwardStartCall 1 t1 T (which is bsV 1 r sigma 1 (T-t1), Rubinstein's factorization). This is an identity between closed forms; that the bound is an expected payoff is not derived here.",
+      "description": "Reduced core: with one fixing at 0 < t1 < T, forwards S e^{r t1} and S e^{rT}, the closed form of the conditioning bound with discount e^{-rT} equals S times the Black-Scholes market's pricing-measure price of the reified forward-start call forwardStartCall 1 t1 T (which is bsV 1 r sigma 1 (T-t1), Rubinstein's factorization). This is an identity between closed forms; that the bound is an expected payoff is not derived here; the N-fixing bound under Black–Scholes is entry mf-asian-avgstrike-bs-conditioning-bound.",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.AsianArithmeticAverageStrike\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin MathFin.AsianAverageStrike\n\n/-- **One-fixing case, grounded in the pricing functional.** Re-exports\n`MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice`. -/\ntheorem asian_avgstrike_one_fixing_market_price {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ)\n    {t₁ T H : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (htT : (t₁ : ℝ) < T)\n    (hTH : T ≤ H) :\n    let ts : Fin 2 → ℝ := ![t₁, T]\n    let u : Fin 2 → ℝ := ![-1, 1]\n    let F : Fin 2 → ℝ := ![S * Real.exp (r * t₁), S * Real.exp (r * T)]\n    let c := condRate σ ts u\n    let d := condShift F c\n    let zs := σ * Real.sqrt (T - t₁) / 2 - r * (T - t₁) / (σ * Real.sqrt (T - t₁))\n    condBoundCall (Real.exp (-(r * T))) u d c zs\n      = S * (Contracts.BlackScholes.market μ hWmeas 1 r r σ).price\n          (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas 0 H)\n          (Contracts.forwardStartCall 1 t₁ T) :=\n  MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice hW hWmeas S r σ hS hσ ht₁ htT hTH\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (1995) 1077-1088",
+        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (4) (1995) 1077-1088",
         "citations": [
           {
             "key": "ThompsonAsianBounds"
@@ -748,7 +751,31 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): condBoundCall_one_fixing (the crossing and the Black-Scholes form for N = 1) composed with price_forwardStartCall_constGirsanovMeasure (MathFin/Models/BlackScholes/ForwardStart.lean). SCOPE: an identity between closed forms for N = 1. NOT PROVED: that the closed form is the discounted expected payoff (it needs the conditional-mean identification), and the N > 1 sign pattern of the rates."
+        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_one_fixing_eq_marketPrice (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean): condBoundCall_one_fixing (the crossing and the Black-Scholes form for N = 1) composed with price_forwardStartCall_constGirsanovMeasure (MathFin/Models/BlackScholes/ForwardStart.lean). SCOPE: an identity between closed forms for N = 1. The lower-bound statement for N fixings under Black–Scholes is entry mf-asian-avgstrike-bs-conditioning-bound; it is not proved here."
+      }
+    },
+    {
+      "id": "mf-asian-avgstrike-bs-conditioning-bound",
+      "name": "Conditioning Lower Bound for the Discrete Average-Strike Call under Black-Scholes",
+      "domain": "mathematical_finance",
+      "description": "Reduced core: for a pre-Brownian W with measurable coordinates under a probability measure, S_t = S exp((r - sigma^2/2) t + sigma W_t), sigma > 0, S > 0 and N >= 1 fixing dates t_i <= T with at least one t_i < T, the exponential sum g(z) = sum_k u_k exp(d_k + c_k z) with weights u = (-1/N, ..., -1/N, 1), rates c_k = cov[ln S_{t_k}, Z] (Z the standardized combination sum_k u_k ln S_{t_k}) and shifts d_k = ln(S e^{r t_k}) - c_k^2/2 is positive exactly to the right of some point z*, and D * sum_k u_k S e^{r t_k} Phi(c_k - z*) <= D * E[(S_T - (1/N) sum_i S_{t_i})+] for every D >= 0. The conditional-mean identification E[S_T - A | Z] = g(Z), the single crossing and the root are derived, not assumed. Not proved: the closeness of the bound to the price; the discount D is a stated constant, and for N > 1 D * E[(S_T - A)+] is not identified with the market price.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.AsianArithmeticAverageStrike\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin MathFin.AsianAverageStrike\n\n/-- **Conditioning lower bound for the discrete average-strike call.** Re-exports\n`MathFin.AsianAverageStrike.condBoundCall_le_avgStrike_call`. -/\ntheorem asian_avgstrike_bs_conditioning_bound {Ω : Type*} {m0 : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W P) (hWmeas : ∀ s, Measurable (W s)) (S r σ : ℝ) (hS : 0 < S)\n    (hσ : 0 < σ) (N : ℕ) (ts : Fin (N + 1) → ℝ≥0)\n    (hle : ∀ i : Fin N, ts i.castSucc ≤ ts (Fin.last N))\n    (hlt : ∃ i : Fin N, ts i.castSucc < ts (Fin.last N)) (D : ℝ) (hD : 0 ≤ D) :\n    ∃ zs, (∀ z, 0 < expSum (avgStrikeWeight N)\n          (condShift (fun k ↦ S * Real.exp (r * ts k))\n            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))\n          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) z ↔ zs < z) ∧\n      condBoundCall D (avgStrikeWeight N)\n          (condShift (fun k ↦ S * Real.exp (r * ts k))\n            (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)))\n          (condRate σ (fun j ↦ (ts j : ℝ)) (avgStrikeWeight N)) zs\n        ≤ D * ∫ ω, max (S * Real.exp ((r - σ ^ 2 / 2) * ts (Fin.last N)\n              + σ * W (ts (Fin.last N)) ω)\n            - (1 / (N : ℝ)) * ∑ i : Fin N, S * Real.exp ((r - σ ^ 2 / 2) * ts i.castSucc\n              + σ * W (ts i.castSucc) ω)) 0 ∂P :=\n  MathFin.AsianAverageStrike.condBoundCall_le_avgStrike_call hW hWmeas S r σ hS hσ N ts hle hlt D hD\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (4) (1995) 1077-1088",
+        "citations": [
+          {
+            "key": "ThompsonAsianBounds"
+          },
+          {
+            "key": "RogersShi1995"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Reduced core. Re-export of MathFin.AsianAverageStrike.condBoundCall_le_avgStrike_call (MathFin/Models/BlackScholes/AsianArithmeticAverageStrike.lean). Derived: the regression of each lognormal fixing on the Gaussian Z (a Gaussian pair, Mathlib's HasGaussianLaw.indepFun_of_covariance_eq_zero for the residual, and the Gaussian moment generating function), hence the conditional-mean identity over sigma(Z)-sets (setIntegral_expSum_eq_of_gaussianPairs); the Brownian covariances from cov[W_s, W_t] = min(s, t) (brownian_regression); positivity of the variance of Z and the sign pattern of the rates for the weights (-1/N, ..., 1) (avgStrike_var_pos, avgStrike_rate_lt, avgStrike_rate_le); a root of the exponential sum by the intermediate value theorem (exists_root_avgStrike); then Jensen for the positive part and the Gaussian closed form. SCOPE: a lower bound D * closed form <= D * E[(S_T - A)+], with W the pricing-measure Brownian motion and the discounting a stated constant D; the call price as a market price functional is grounded only for N = 1 (mf-asian-avgstrike-one-fixing-market-price). NOT PROVED: that the bound is close to the price; for N > 1, that D * E[(S_T - A)+] is the market functional's price of the average-strike call."
       }
     }
   ]

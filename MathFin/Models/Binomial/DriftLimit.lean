@@ -201,7 +201,7 @@ theorem crr_drift_limit_n {σ T r : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
         - Real.exp (-(σ * Real.sqrt (crrStep T n))) ≠ 0 := hden_pos.ne'
   have h_sqrt_eq : Real.sqrt (T / n) = Real.sqrt (crrStep T n) := by
     rw [h_step_eq]
-  unfold crrProb crrUp crrDown crrPerStepRate
+  unfold crrProb crrUpProb crrUp crrDown crrPerStepRate
   rw [h_sqrt_eq]
   have h_n_step : (n : ℝ) * crrStep T n = T := by
     rw [h_step_eq]; field_simp

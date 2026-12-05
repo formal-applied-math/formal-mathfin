@@ -5,9 +5,9 @@
 # are the pricing functional, which definitions claim to be prices, which devices price beside
 # it, and which objects encode one concept twice. Everything else is computed.
 #
-# A law functional (valueAtRisk, a quantile), a ratio of moments (sharpeRatio) or a
-# quadratic form (portfolioVarN) is not a price, and is not listed under `prices`: it rests
-# on a root by its nature.
+# A law functional (valueAtRisk, a quantile), a ratio of moments (sharpeRatio), a quadratic
+# form (portfolioVarN) or a variance (vasicekBondV, the variance of the Vasicek integrated
+# short rate) is not a price, and is not listed under `prices`: it rests on a root by its nature.
 
 [trunk]
 # The pricing functional. A proof that reaches one of these reaches the trunk.
@@ -45,10 +45,11 @@ names = [
   # lattices and early exercise
   "MathFin.binomialPrice", "MathFin.binomialOptionPriceOnePeriod", "MathFin.americanPrice",
   "MathFin.bermudanPrice", "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
-  # rates, credit, forwards (`zcb` is a formula on real dates, so it stays off the trunk until the
-  # rates limb is re-founded; its tie is `Rates.priceAt_pay_eq_zcb`)
-  "MathFin.zcb", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondV",
-  "MathFin.cleanPrice", "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
+  # rates, credit, forwards (`zcbFormula` is a formula on real dates, so it stays off the trunk until the
+  # rates limb is re-founded; its tie is `Rates.priceAt_pay_eq_zcbFormula`)
+  "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
+  "MathFin.cleanPrice",
+  "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
   "MathFin.schwartzFuturesPrice", "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
   # insurance
   "MathFin.lifeAnnuityDue", "MathFin.expectedValuePremium", "MathFin.stdDevPremium",
@@ -86,8 +87,8 @@ instance = "MathFin.Contracts.bondPrice_deflator_eq_priceAt"
 [[duplicate]]
 concept = "bond price"
 canonical = "MathFin.Contracts.bondPrice"
-members = ["MathFin.zcb", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
-           "MathFin.vasicekBondV"]
+members = ["MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
+           "MathFin.vasicekBondFormula"]
 
 [[duplicate]]
 concept = "survival function"

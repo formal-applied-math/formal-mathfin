@@ -61,9 +61,7 @@ lemma integrable_exp_gaussianReal (m : ℝ) (v : ℝ≥0) : Integrable rexp (gau
 `N(m, v)` at `1`. -/
 lemma integral_exp_gaussianReal (m : ℝ) (v : ℝ≥0) :
     ∫ x, rexp x ∂(gaussianReal m v) = rexp (m + v / 2) := by
-  have h := congrFun (mgf_fun_id_gaussianReal (μ := m) (v := v)) 1
-  simp only [mgf, one_mul, mul_one, one_pow] at h
-  exact h
+  simpa using integral_exp_mul_gaussianReal 1 m v
 
 /-- **Gaussian smoothing of the Black–Scholes price.** For `G ∼ N(m, v)` and a volatility `σ'`
 with `σ'²T = σ²T + v`, the Black–Scholes call at the spot `Se^G` and volatility `σ`, averaged over
@@ -122,7 +120,7 @@ theorem integral_bsV_mul_exp_gaussianReal_of_sq {S K r σ σ' T : ℝ} (hS : 0 <
             ((σ * Real.sqrt T * ω.1 + ω.2 - m) / (σ' * Real.sqrt T)) - K) 0
         rw [hE, Real.exp_add (m + v / 2), ← mul_assoc, bsTerminal, hw]
     _ = bsV K r σ' (S * rexp (m + v / 2)) T :=
-        integral_bsCall_payoff_eq_bsV ⟨mul_pos hS (Real.exp_pos _), hK, hσ', hT, hW⟩
+        integral_bsCall_payoff_eq_bsV ⟨⟨mul_pos hS (Real.exp_pos _), hσ', hT, hW⟩, hK⟩
 
 /-- **Gaussian smoothing of the Black–Scholes price**, with the smoothed volatility written out:
 for `G ∼ N(m, v)`, `𝔼[C_BS(Se^G; σ)] = C_BS(Se^{m + v/2}; √(σ² + v/T))`. -/

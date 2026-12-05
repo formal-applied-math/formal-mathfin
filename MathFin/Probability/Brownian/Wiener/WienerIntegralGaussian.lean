@@ -59,6 +59,9 @@ The Wiener integral is the `extendOfNorm` closure of the elementary integral
   gaussianReal 0 (‖f‖²).toNNReal`.
 * `wienerIntegralLp_hasLaw_gaussian`: the `HasLaw` form with the variance in
   integral shape `(∫₀ᵀ f²).toNNReal`.
+* `integral_wienerIntegralLp`: the Wiener integral is centred.
+* `covariance_wienerIntegralLp`: the covariance of two Wiener integrals is the inner product of
+  the integrands, `cov[∫f dB, ∫g dB] = ⟪f, g⟫` (the Itô isometry, polarized).
 
 ## References
 
@@ -302,6 +305,50 @@ theorem wienerIntegralLp_hasLaw_gaussian_of_integral_sq (hB : IsPreBrownianReal 
     (hv : ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), (f s) ^ 2 ∂volume = v) :
     HasLaw (fun ω ↦ (wienerIntegralLp B hB T f) ω) (gaussianReal 0 v.toNNReal) μ :=
   hv ▸ wienerIntegralLp_hasLaw_gaussian hB T f
+
+/-- **An affine function of a Wiener integral is Gaussian**: `m + σ·∫₀ᵀ f dB ~ N(m, σ²‖f‖²)`, with
+the variance in integral shape `σ² ∫₀ᵀ f²`. The affine map of
+`wienerIntegralLp_hasLaw_gaussian`, by Mathlib's `gaussianReal_const_mul` and
+`gaussianReal_const_add`. -/
+theorem wienerIntegralLp_hasLaw_const_add_mul (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (m σ : ℝ) :
+    HasLaw (fun ω ↦ m + σ * wienerIntegralLp B hB T f ω)
+      (gaussianReal m ((σ ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2).toNNReal)) μ := by
+  have h1 := gaussianReal_const_mul (wienerIntegralLp_hasLaw_gaussian hB T f) σ
+  have h2 := gaussianReal_const_add h1 m
+  have hvar : NNReal.mk (σ ^ 2) (sq_nonneg σ)
+      * ((∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2).toNNReal)
+      = ((σ ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2)).toNNReal := by
+    rw [Real.toNNReal_mul (sq_nonneg σ), Real.toNNReal_of_nonneg (sq_nonneg σ)]
+  rw [show ((σ * 0 : ℝ) + m) = m from by ring, hvar] at h2
+  refine ⟨h2.aemeasurable.congr (Filter.Eventually.of_forall fun ω ↦ ?_), ?_⟩
+  · simp
+  · refine (Measure.map_congr (Filter.Eventually.of_forall fun ω ↦ ?_)).trans h2.map_eq
+    simp
+
+/-- **The Wiener integral is centred**: `𝔼[∫₀ᵀ f dB] = 0`, the mean of its Gaussian law. -/
+theorem integral_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    ∫ ω, wienerIntegralLp B hB T f ω ∂μ = 0 :=
+  (wienerIntegralLp_hasLaw_gaussian hB T f).integral_eq.trans integral_id_gaussianReal
+
+/-- **The covariance of two Wiener integrals is the inner product of the integrands**:
+`cov[∫₀ᵀ f dB, ∫₀ᵀ g dB; μ] = ⟪f, g⟫`, the `L²((0, T])` inner product. This is the Itô isometry
+polarized: the Wiener
+integral is a linear isometry (`wienerIntegralLp_norm`), so it preserves the inner product, and
+the integrals are centred (`integral_wienerIntegralLp`). -/
+theorem covariance_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    cov[fun ω ↦ wienerIntegralLp B hB T f ω, fun ω ↦ wienerIntegralLp B hB T g ω; μ]
+      = ⟪f, g⟫_ℝ := by
+  rw [covariance_eq_sub (Lp.memLp (wienerIntegralLp B hB T f))
+      (Lp.memLp (wienerIntegralLp B hB T g)), integral_wienerIntegralLp hB T f,
+    zero_mul, sub_zero,
+    ← (LinearMap.norm_map_iff_inner_map_map (𝕜 := ℝ) (wienerIntegralLp B hB T)).1
+      (wienerIntegralLp_norm hB T) f g, L2.inner_def]
+  exact integral_congr_ae (.of_forall fun ω ↦ by
+    simp only [Pi.mul_apply, RCLike.inner_apply, conj_trivial]
+    ring)
 
 end WienerIntegralL2
 end MathFin

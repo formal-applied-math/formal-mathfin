@@ -488,10 +488,10 @@ threaded through. Doob-decompose `f = M + A`, transport the equality on `M`
 (its increments are `μ[f_{k+1} − f_k | ℱ_k] ≥ 0` — literally the submartingale
 property), and recombine with `condExp_mono`.
 
-Concrete: `submartingale_optional_sampling`
-(`Probability/Discrete/OptionalSamplingInequality.lean`) = Mathlib's
-`Martingale.stoppedValue_ae_eq_condExp_of_le` + `predictablePart` monotonicity.
-The decomposition is the *conceptual* picture, and the proof is exactly it.
+Concrete: BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat` = Mathlib's
+optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFin had
+its own copy, `submartingale_optional_sampling`, until 2026-12-04, when it moved to the upstream
+theorem). The decomposition is the *conceptual* picture, and the proof is exactly it.
 
 ### Identification theorems ground scalar recursions in path space
 
@@ -1190,8 +1190,8 @@ theory. A localizing family that is eventually inert pointwise is usually identi
 
 ### A trim measure erases a time cutoff
 
-`ae_fst_mem_Ioc_trimMeasure` (`Probability/Brownian/Ito/ItoIntegralHorizonDense.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
-pointwise reading of `trimMeasure_eq_restrict`. That is what lets `ito_formula_itoProcess` state its
+`ae_fst_mem_Ioc_trimMeasure_T` (`Probability/Brownian/Ito/Filtered/CommonPredictable.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
+pointwise reading of `trimMeasure_T_eq_restrict`. That is what lets `ito_formula_itoProcess` state its
 integrand as `σ·f'(X₀ + b·z.1 + σ·B)` although the localized formula hands back
 `σ·f'(X₀ + b·φₙ(z.1) + σ·B)`: past the horizon the trim charges nothing, and inside it `φₙ = id`. The
 same erasure applies to any time-localized construction whose statement lives on the trim.

@@ -32,13 +32,15 @@ increment energy, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
 
 namespace MathFin.ItoDriftConditional
 
 open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-  ItoIntegralProcessGeneral ItoIntegralProcess QuadraticVariationL2 ItoIntegralBrownian
+  ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
 open scoped ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -93,7 +95,7 @@ variable (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
 
 /-- Coe-linearity of the CLM process in the integrand class (the a.e. form). -/
 private theorem clm_coe_sub_ae (T t : ℝ≥0)
-    (φ₁ φ₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ₁ φ₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ((itoProcessCLM hB T t hBmeas (φ₁ - φ₂) : Lp ℝ 2 μ) : Ω → ℝ)
       =ᵐ[μ] (fun ω ↦ (itoProcessCLM hB T t hBmeas φ₁ : Ω → ℝ) ω
         - (itoProcessCLM hB T t hBmeas φ₂ : Ω → ℝ) ω) := by
@@ -167,8 +169,8 @@ private theorem weightedErrorIncr_sq_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ
             (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   -- the CLM error increment and its square integrability
   have hDmem : MemLp
       (fun ω ↦ (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas
@@ -193,8 +195,8 @@ private theorem weightedErrorIncr_sq_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ
       = ∫ z in Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) ×ˢ (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) :=
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (clm_band_energy hB hBmeas
       (hD.integrand - deltaStepLp hBmeas hD.adapted hD.bdd
         n)
@@ -223,8 +225,8 @@ private theorem cellGap_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ} {Cw : ℝ}
             (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas)) := by
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by
   have huv : unifPart T n k ≤ unifPart T n (k + 1) := unifPart_mono T n (Nat.le_succ k)
   have hδm : Measurable (δ (unifPart T n k)) :=
     ((hD.adapted (unifPart T n k)).measurable.mono ((natFiltration hBmeas).le _) le_rfl)
@@ -416,8 +418,8 @@ private theorem cellGap_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ} {Cw : ℝ}
               (Set.univ : Set Ω),
             ((hD.integrand
                 - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                  Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-            ∂(trimMeasure (μ := μ) T hBmeas)))
+                  Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))))
           * Real.sqrt (∫ ω, ((M (unifPart T n (k + 1)) ω - M (unifPart T n k) ω)
             + δ (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω)) ^ 2 ∂μ) :=
         mul_le_mul_of_nonneg_right
@@ -429,22 +431,24 @@ private theorem cellGap_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ} {Cw : ℝ}
                     (unifPart T n (k + 1)) ×ˢ (Set.univ : Set Ω),
                   ((hD.integrand
                       - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                        Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-                  ∂(trimMeasure (μ := μ) T hBmeas)) := Real.sqrt_le_sqrt hwde
+                        Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^
+                            2
+                  ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := Real.sqrt_le_sqrt hwde
               _ = |Cw| * Real.sqrt (∫ z in Set.Ioc (unifPart T n k)
                     (unifPart T n (k + 1)) ×ˢ (Set.univ : Set Ω),
                   ((hD.integrand
                       - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                        Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-                  ∂(trimMeasure (μ := μ) T hBmeas)) := by
+                        Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^
+                            2
+                  ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by
                   rw [Real.sqrt_mul (sq_nonneg Cw), Real.sqrt_sq_eq_abs])
           (Real.sqrt_nonneg _)
     _ ≤ (|Cw| * Real.sqrt (∫ z in Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) ×ˢ
               (Set.univ : Set Ω),
             ((hD.integrand
                 - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                  Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-            ∂(trimMeasure (μ := μ) T hBmeas)))
+                  Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))))
           * (2 * |Dd| * Real.sqrt ((unifPart T n (k + 1) : ℝ) - unifPart T n k)) :=
         mul_le_mul_of_nonneg_left hsqrttri
           (mul_nonneg (abs_nonneg Cw) (Real.sqrt_nonneg _))
@@ -453,8 +457,8 @@ private theorem cellGap_le {n k : ℕ} (hk : k < n) {w : Ω → ℝ} {Cw : ℝ}
               (Set.univ : Set Ω),
             ((hD.integrand
                 - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                  Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-            ∂(trimMeasure (μ := μ) T hBmeas)) := by ring
+                  Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by ring
 
 /-- **The summed gap bound** (the `hgap` witness of `quadraticSqSum_tendsto`, proved for the
 hypothesized `M` of `hD.adaptedM`, `hD.ae_eq`): the absolute difference between the summed weighted
@@ -476,16 +480,16 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
         * Real.sqrt (∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas)) := by
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by
   -- the cell lengths and the band energies of the integrand error
   set cell : ℕ → ℝ := fun k ↦ ((unifPart T n (k + 1) : ℝ) - unifPart T n k) with hcelldef
   set bandE : ℕ → ℝ := fun k ↦ ∫ z in Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) ×ˢ
       (Set.univ : Set Ω),
       ((hD.integrand
           - deltaStepLp hBmeas hD.adapted hD.bdd n :
-            Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-      ∂(trimMeasure (μ := μ) T hBmeas) with hbandEdef
+            Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) with hbandEdef
   -- bridge the frozen sum to the rectangle sum (the per-cell weighted identity)
   have hsumbridge : ∑ k ∈ Finset.range n,
       (∫ ω, w (unifPart T n k) ω * δ (unifPart T n k) ω ^ 2 ∂μ) * cell k
@@ -513,8 +517,8 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
       = ∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas) :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (uniform_band_split hBmeas hn
       (hFint := (Lp.memLp (hD.integrand
         - deltaStepLp hBmeas hD.adapted hD.bdd n)).integrable_sq)).symm
@@ -527,8 +531,8 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
       ≤ (T : ℝ) * ∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas) := by
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     have key := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range n)
       (f := fun k : ℕ ↦ Real.sqrt (cell k)) (g := fun k : ℕ ↦ Real.sqrt (bandE k))
     rw [Finset.sum_congr rfl fun k _ ↦ hf2 k, Finset.sum_congr rfl fun k _ ↦ hg2 k,
@@ -538,8 +542,8 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
       ≤ Real.sqrt (T : ℝ) * Real.sqrt (∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas)) := by
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by
     have hX0 : 0 ≤ ∑ k ∈ Finset.range n, (Real.sqrt (cell k) * Real.sqrt (bandE k)) :=
       Finset.sum_nonneg fun k _ ↦ mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
     calc ∑ k ∈ Finset.range n, (Real.sqrt (cell k) * Real.sqrt (bandE k))
@@ -549,13 +553,13 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
       _ ≤ Real.sqrt ((T : ℝ) * ∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas)) := Real.sqrt_le_sqrt hsq
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := Real.sqrt_le_sqrt hsq
       _ = Real.sqrt (T : ℝ) * Real.sqrt (∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
           ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas)) := by
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by
           rw [Real.sqrt_mul (NNReal.coe_nonneg T)]
   -- assembly
   calc |∑ k ∈ Finset.range n,
@@ -588,16 +592,16 @@ theorem gapSum_le (n : ℕ) (hn : 0 < n) {w : ℝ≥0 → Ω → ℝ} {Cw : ℝ}
           (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas))) :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))) :=
         mul_le_mul_of_nonneg_left hpair
           (mul_nonneg (mul_nonneg zero_le_two (abs_nonneg Cw)) (abs_nonneg Dd))
     _ = 2 * |Cw| * |Dd| * Real.sqrt (T : ℝ)
           * Real.sqrt (∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas)) := by ring
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) := by ring
 
 end StageFiveA
 
@@ -621,8 +625,8 @@ theorem quadraticSqSum_tendsto' (hB : IsPreBrownianReal B μ)
     ⟨fun n ↦ Real.sqrt (∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
       ((hD.integrand
           - deltaStepLp hBmeas hD.adapted hD.bdd n :
-            Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-      ∂(trimMeasure (μ := μ) T hBmeas)), ?_, ?_⟩
+            Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))), ?_, ?_⟩
   · -- `r n` is squeezed by `‖φ − δⁿ‖ → 0` (the band integral is at most the full norm²)
     have htend := deltaStepLp_tendsto (T := T) hB hBmeas hD.adapted hD.continuous hD.bdd
     have hnorm := (tendsto_iff_norm_sub_tendsto_zero.mp htend).congr'
@@ -632,23 +636,24 @@ theorem quadraticSqSum_tendsto' (hB : IsPreBrownianReal B μ)
     refine le_trans (Real.sqrt_le_sqrt ?_)
       (le_of_eq (show Real.sqrt (‖(hD.integrand
           - deltaStepLp hBmeas hD.adapted hD.bdd n :
-            Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))‖ ^ 2)
+            Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))‖ ^ 2)
         = ‖(hD.integrand
           - deltaStepLp hBmeas hD.adapted hD.bdd n :
-            Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))‖ from
+            Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))‖ from
         Real.sqrt_sq (norm_nonneg _)))
     have hsqint : Integrable (fun z ↦
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2)
-        (trimMeasure (μ := μ) T hBmeas) :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2)
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
       (Lp.memLp (hD.integrand
         - deltaStepLp hBmeas hD.adapted hD.bdd n)).integrable_sq
     have hintband : IntegrableOn (fun z ↦
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2)
-        (Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)) (trimMeasure (μ := μ) T hBmeas) :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2)
+        (Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)) (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+            :=
       hsqint.mono_measure Measure.restrict_le_self
     have hbandmsP : MeasurableSet[(natFiltration hBmeas).predictable]
         (Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)) :=
@@ -658,34 +663,34 @@ theorem quadraticSqSum_tendsto' (hB : IsPreBrownianReal B μ)
     have hintInd : Integrable ((Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)).indicator
         (fun z ↦ ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2))
-        (trimMeasure (μ := μ) T hBmeas) :=
-      (integrable_indicator_iff (μ := trimMeasure (μ := μ) T hBmeas)
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2))
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+      (integrable_indicator_iff (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
         (f := fun z : ℝ≥0 × Ω ↦
           ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2)
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2)
         hbandmsP).mpr hintband
     calc ∫ z in Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω),
         ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas)
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
         = ∫ z, (Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)).indicator
             (fun z ↦ ((hD.integrand
               - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2) z
-          ∂(trimMeasure (μ := μ) T hBmeas) :=
-          (integral_indicator (μ := trimMeasure (μ := μ) T hBmeas)
+                Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2) z
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+          (integral_indicator (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
             (f := fun z : ℝ≥0 × Ω ↦
               ((hD.integrand
                 - deltaStepLp hBmeas hD.adapted hD.bdd n :
-                  Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2)
+                  Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2)
             hbandmsP).symm
       _ ≤ ∫ z, ((hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ≥0 × Ω → ℝ) z ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 × Ω → ℝ) z ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
           integral_mono hintInd hsqint (fun z ↦ by
             by_cases hz : z ∈ Set.Ioc (0:ℝ≥0) T ×ˢ (Set.univ : Set Ω)
             · rw [Set.indicator_of_mem hz]
@@ -693,7 +698,7 @@ theorem quadraticSqSum_tendsto' (hB : IsPreBrownianReal B μ)
               exact sq_nonneg _)
       _ = ‖(hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n :
-              Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))‖ ^ 2 :=
+              Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))‖ ^ 2 :=
           (lp_two_norm_sq (hD.integrand
             - deltaStepLp hBmeas hD.adapted hD.bdd n)).symm
   · exact fun n hn ↦ gapSum_le hB hBmeas hD n hn hwadap hwbdd

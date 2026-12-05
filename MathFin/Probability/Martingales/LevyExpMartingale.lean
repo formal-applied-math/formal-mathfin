@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Martingales.LevyQuadraticSums
 public import MathFin.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
+public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
 # The exponential martingale of a martingale with a slow bracket

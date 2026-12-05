@@ -36,6 +36,8 @@ Itô formula, Itô lemma, L² Itô formula, Brownian motion, stochastic integral
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralBrownian
@@ -60,8 +62,8 @@ theorem ito_formula_L2_bddDeriv
     (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
     {C1 : ℝ} (hf1 : ∀ x, |f' x| ≤ C1) {C2 : ℝ} (hf2 : ∀ x, |f'' x| ≤ C2)
     {C3 : ℝ} (hf3 : ∀ x, |f''' x| ≤ C3) :
-    ∃ gf' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gf' =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f' (B z.1 z.2)) ∧
+    ∃ gf' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gf' =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f' (B z.1 z.2)) ∧
       (fun ω ↦ f (B T ω) - f (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gf') ω
           + (1 / 2) * ∫ s in Set.Ioc 0 T, f'' (B s ω) ∂ItoIntegralL2.timeMeasure) := by
@@ -90,8 +92,10 @@ theorem ito_formula_L2_bddDeriv_mk {X : ℝ≥0 → Ω → ℝ} (hX : IsPreBrown
     (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
     {C1 : ℝ} (hf1 : ∀ x, |f' x| ≤ C1) {C2 : ℝ} (hf2 : ∀ x, |f'' x| ≤ C2)
     {C3 : ℝ} (hf3 : ∀ x, |f''' x| ≤ C3) :
-    ∃ gf' : Lp ℝ 2 (trimMeasure (μ := μ) T (fun t ↦ IsPreBrownianReal.measurable_mk (h := hX) t)),
-      (⇑gf' =ᵐ[trimMeasure (μ := μ) T (fun t ↦ IsPreBrownianReal.measurable_mk (h := hX) t)]
+    ∃ gf' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration
+        (fun t ↦ IsPreBrownianReal.measurable_mk (h := hX) t))),
+      (⇑gf' =ᵐ[trimMeasureT (μ := μ) T (natFiltration (fun t ↦ IsPreBrownianReal.measurable_mk
+          (h := hX) t))]
         fun z ↦ f' (IsPreBrownianReal.mk (h := hX) X z.1 z.2)) ∧
       (fun ω ↦ f (IsPreBrownianReal.mk (h := hX) X T ω) -
           f (IsPreBrownianReal.mk (h := hX) X 0 ω)) =ᵐ[μ]

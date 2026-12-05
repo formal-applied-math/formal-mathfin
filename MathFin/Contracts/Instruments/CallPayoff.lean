@@ -32,6 +32,8 @@ short call at `K₂` (`Contracts/Instruments/Options.lean` builds it that way).
 
 * `antitone_call_payoff`: `K ↦ max(S − K, 0)` is antitone.
 * `cappedCall_eq_bull_spread`: the capped call is the bull-call spread.
+* `butterfly_payoff_nonneg`: `0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0`,
+  the convex face of the call payoff.
 
 ## References
 
@@ -77,5 +79,28 @@ lemma cappedCall_eq_bull_spread (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :
     have e2 : max (S - K₂) 0 = S - K₂ := max_eq_left (by linarith)
     rw [e1, e2]
     rw [min_eq_right (by linarith : K₂ - K₁ ≤ S - K₁)]; ring
+
+/-- **Butterfly spread payoff non-negativity**: for any strikes `K₁`, `K₃` with midpoint
+`K₂ = (K₁ + K₃)/2`, `0 ≤ max(S − K₁, 0) − 2 · max(S − (K₁+K₃)/2, 0) + max(S − K₃, 0)`.
+
+The discrete second-difference of the convex function `K ↦ max(S − K, 0)` at
+the midpoint of `K₁` and `K₃` is non-negative: this is Jensen's inequality
+`f((K₁+K₃)/2) ≤ (f(K₁) + f(K₃))/2`, multiplied by 2 and rearranged. Midpoint convexity is
+symmetric in the two strikes, so their order does not matter. -/
+lemma butterfly_payoff_nonneg (S K₁ K₃ : ℝ) :
+    0 ≤
+      max (S - K₁) 0 -
+        2 * max (S - (K₁ + K₃) / 2) 0 +
+        max (S - K₃) 0 := by
+  -- Convexity inequality at α = β = 1/2 (midpoint convex combination).
+  have h_conv := (convexOn_call_payoff S).2 (Set.mem_univ K₁) (Set.mem_univ K₃)
+    (by norm_num : (0:ℝ) ≤ 1/2)
+    (by norm_num : (0:ℝ) ≤ 1/2)
+    (by norm_num : (1/2:ℝ) + 1/2 = 1)
+  simp only [smul_eq_mul] at h_conv
+  rw [show (1/2 * K₁ + 1/2 * K₃ : ℝ) = (K₁ + K₃) / 2 from by ring] at h_conv
+  -- h_conv: max(S − midpoint, 0) ≤ (1/2)·max(S−K₁, 0) + (1/2)·max(S−K₃, 0)
+  -- Multiply by 2 and rearrange.
+  linarith
 
 end MathFin

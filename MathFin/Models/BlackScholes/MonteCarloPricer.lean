@@ -405,7 +405,7 @@ theorem secondMoment_payoff (h : BSCallHyp μ S_0 K r σ T Z) :
             * Phi (-(bsd1 S_0 K r σ T))
         + S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T + 2 * (σ * Real.sqrt T)^2)
             * Phi (-(bsd1 S_0 K r σ T) - σ * Real.sqrt T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_2 := bsd2 S_0 K r σ T with d_2_def
   set μ_log := (r - σ^2 / 2) * T with μ_log_def
   set ν_log := σ * Real.sqrt T with ν_log_def
@@ -631,7 +631,7 @@ integrable, being `S₀²·e^{2μ_log}·exp(2ν·Z)` with `exp(2ν·Z)` Gaussian
 `secondMoment_terminal`.) -/
 theorem integrable_sq_terminal (h : BSCallHyp μ S_0 K r σ T Z) :
     Integrable (fun ω ↦ (bsTerminal S_0 r σ T (Z ω)) ^ 2) μ := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   have hsrc : Integrable (fun x : ℝ ↦ S_0 ^ 2 * Real.exp (2 * (r - σ^2 / 2) * T)
       * Real.exp ((2 * σ * Real.sqrt T) * x)) (μ.map Z) := by
     rw [hZ.map_eq]
@@ -677,7 +677,7 @@ engine's spot-price identity, read off the same transfer that proves integrabili
 `e^{-rT}·S₀·e^{(r−σ²/2)T}·e^{σ²T/2} = S₀`. -/
 theorem integral_discountedTerminal_eq (h : BSCallHyp μ S_0 K r σ T Z) :
     ∫ ω, Real.exp (-r * T) * bsTerminal S_0 r σ T (Z ω) ∂μ = S_0 := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   have hmeas : AEStronglyMeasurable
       (fun z : ℝ ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (gaussianReal 0 1) := by
     unfold bsTerminal
@@ -904,7 +904,7 @@ theorem secondMoment_callPayoff (h : BSCallHyp μ S_0 K r σ T Z) :
         - 2 * K * (S_0 * Real.exp ((r - σ^2 / 2) * T + (σ * Real.sqrt T)^2 / 2))
             * Phi (bsd1 S_0 K r σ T)
         + K ^ 2 * Phi (bsd2 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_2 := bsd2 S_0 K r σ T with d_2_def
   set μ_log := (r - σ^2 / 2) * T with μ_log_def
   set ν_log := σ * Real.sqrt T with ν_log_def
@@ -1201,7 +1201,7 @@ theorem consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT :
       Tendsto (fun n ↦ estimator S_0 K r σ T (fun i ω ↦ ω i) n ω) atTop
         (𝓝 (bsP K r σ S_0 T)) := by
   simpa only [bsP, neg_mul] using consistency_iid (μ := canonicalEnsemble)
-    (Z := fun i ω ↦ ω i) ⟨hS_0, hK, hσ, hT, hasLaw_canonical 0⟩ hasLaw_canonical
+    (Z := fun i ω ↦ ω i) ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
 /-- **Monte Carlo consistency for the call, on the canonical ensemble.** For `S₀, K, σ, T > 0`,
@@ -1213,7 +1213,7 @@ theorem mc_call_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < �
       Tendsto (fun n ↦ mcCallMean S_0 K r σ T (fun i ω ↦ ω i) n ω) atTop
         (𝓝 (bsV K r σ S_0 T)) := by
   simpa only [bsV, neg_mul] using mc_call_consistency_iid (μ := canonicalEnsemble)
-    (Z := fun i ω ↦ ω i) ⟨hS_0, hK, hσ, hT, hasLaw_canonical 0⟩ hasLaw_canonical
+    (Z := fun i ω ↦ ω i) ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
 /-- **Monte Carlo error bars for the call, on the canonical ensemble.** For `S₀, K, σ, T > 0`,
@@ -1227,7 +1227,7 @@ theorem mc_call_clt_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT :
       (gaussianReal 0
         (Var[fun ω ↦ mcCallPayoff S_0 K r σ T (ω 0); canonicalEnsemble]).toNNReal) := by
   have h : BSCallHyp canonicalEnsemble S_0 K r σ T (fun ω ↦ ω 0) :=
-    ⟨hS_0, hK, hσ, hT, hasLaw_canonical 0⟩
+    ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩
   have hclt :=
       mc_call_clt (Z := fun (i : ℕ) (ω : ℕ → ℝ) ↦ ω i) h hasLaw_canonical iIndepFun_canonical
   rw [mean_mcCallPayoff_eq_bsCall h] at hclt

@@ -581,7 +581,7 @@ noncomputable def callPortfolio (T : ℝ≥0) : List (ℝ × ℝ) → Contract U
 /-- **The compiled contract** of a static hedge at the date `T`: the bond amount of
 `pay T (const 1)`, the forward amount of `pay T (obs () T)`, and the calls. -/
 noncomputable def StaticHedge.contract (H : StaticHedge) (T : ℝ≥0) : Contract Unit :=
-  .both (.scale H.bondAmount (.pay T (.const 1)))
+  .both (.scale H.bondAmount (zeroCouponBond T))
     (.both (.scale H.forwardAmount (.pay T (.obs () T))) (callPortfolio T H.calls))
 
 /-- **The compiler is correct on the fragment**: the payoff is the value of its portfolio at the
@@ -619,11 +619,6 @@ theorem Payoff.IsPiecewiseLinear.exists_hedge {T : ℝ≥0} {e : Payoff Unit}
   ⟨e.staticHedge T, fun s hs ↦ h.eval_staticHedge s hs⟩
 
 /-! ### What the compiled contract pays -/
-
-/-- The present value of a single payment is the discount factor times the payoff. -/
-theorem Contract.pathPV_pay {ι : Type*} (D : ℝ≥0 → ℝ) (s : Scenario ι) (t : ℝ≥0)
-    (a : Payoff ι) : (Contract.pay t a).pathPV D s = D t * a.eval s := by
-  simp [Contract.pathPV, Contract.cashflows]
 
 /-- The present value of the call along a scenario: the discount factor at maturity times the call
 payoff of the observation. -/

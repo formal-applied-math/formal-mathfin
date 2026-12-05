@@ -18,8 +18,8 @@ The Hull–White model `dr_t = (θ(t) − κ·r_t) dt + σ·dB_t` with `κ > 0` 
 proved Vasicek template of `MathFin/Models/Rates/VasicekBondPrice.lean`.
 
 Scope, as in that template: the short rate and its time integral are carried in their
-Wiener representations — `integratedRate` and `bondRate` are definitions. That
-`integratedRate` solves the SDE above, and that `bondRate T = ∫₀ᵀ integratedRate s ds`
+Wiener representations — `shortRate` and `integratedRate` are definitions. That
+`shortRate` solves the SDE above, and that `integratedRate T = ∫₀ᵀ shortRate s ds`
 (the time-order swap), are the modelling bridges; neither is proved here. Everything below
 is derived from those representations.
 
@@ -29,11 +29,11 @@ is derived from those representations.
   reduces to Vasicek verbatim (`deterministic_const`); uniqueness of the ODE solution
   (`deterministic_eq_of_solves_ODE`) writes the deterministic part through any other
   solution `α` as `α(t) + (r₀ − α(0))·e^{−κt}` (`deterministic_eq_add_exp_of_solves_ODE`). It
-  is the centre of the law of `r_t` (`integratedRate_hasLaw_gaussian`).
-* **The short rate in Wiener representation** — `integratedRate` (= `deterministic` +
+  is the centre of the law of `r_t` (`shortRate_hasLaw_gaussian`).
+* **The short rate in Wiener representation** — `shortRate` (= `deterministic` +
   `σ·`Wiener integral of the kernel `e^{−κ(t−u)}`) is Gaussian with the Vasicek variance
   `(σ²/2κ)·(1 − e^{−2κt})` — `θ` shifts means, never variances
-  (`integratedRate_hasLaw_gaussian`).
+  (`shortRate_hasLaw_gaussian`).
 * **The affine bond price** — the integrated rate reuses the Vasicek integrated kernel
   `vasicekIntegratedKernelLp` verbatim (integrating the diffusion kernel over
   `s ∈ [u, T]` is model-independent), so `bondPrice_eq` is the Wiener bond-price lemma
@@ -43,7 +43,7 @@ is derived from those representations.
   `P(t,T)` for `t > 0` is not formalized.
 * **Constant forcing is Vasicek** — with `θ ≡ κθ_v` the integrated mean is Vasicek's
   `r₀B(T) + θ_v(T − B(T))` (`integratedMean_const`), so the integrated HW rate *is* the
-  integrated Vasicek rate `vasicekIntegratedRate` at level `θ_v` (`bondRate_const`).
+  integrated Vasicek rate `vasicekIntegratedRate` at level `θ_v` (`integratedRate_const`).
 * **Calibration** — `theta` is the calibration formula
   `θ(t) = ∂_t f(0,t) + κ·f(0,t) + (σ²/2κ)·(1 − e^{−2κt})`; `calibAlpha_solves_ODE`
   verifies by differentiation that the closed form
@@ -53,7 +53,7 @@ is derived from those representations.
   calibration integral lemma `∫₀ᵀ α = ∫₀ᵀ f0 + σ²V/2` (`calibIntegratedMean`, via the
   kernel reflection `var_eq_interval`) makes `reprices_curve` exact: for `f0 ∈ C¹`,
   `κ > 0` and the rate started at `r₀ = f(0,0)`,
-  `𝔼[exp(−bondRate T)] = exp(−∫₀ᵀ f(0,s) ds)`.
+  `𝔼[exp(−integratedRate T)] = exp(−∫₀ᵀ f(0,s) ds)`.
 
 Structural note: the `θ`-forcing integral lives on the triangle `0 ≤ u ≤ s ≤ t`; rather
 than rewrite it over a rectangle for an interval-integral Fubini swap, it is proved by an
@@ -67,8 +67,9 @@ reflection.
 
 * `deterministic`: the Hull–White deterministic solution
   `α(t) = e^{−κt}·(r₀ + ∫₀ᵗ e^{κs} θ(s) ds)` with `α(0) = r₀`.
-* `integratedRate`: the Hull–White short rate in its Wiener representation.
-* `integratedMean`, `bondRate`: the deterministic part `∫₀ᵗ α(s) ds` of the integrated short rate,
+* `shortRate`: the Hull–White short rate in its Wiener representation.
+* `integratedMean`, `integratedRate`: the deterministic part `∫₀ᵗ α(s) ds` of the integrated short
+  rate,
   and the integrated short rate `∫₀ᵗ α + σ·∫₀ᵗ g(u) dB_u` in Wiener representation.
 * `bondA`: the affine coefficient `A(T) = exp(−∫₀ᵀ θ(s)·B(T−s) ds + σ²·V(T)/2)`.
 * `theta`: the calibrated drift `θ(t)`, given by the calibration formula.
@@ -80,12 +81,13 @@ reflection.
 * `deterministic_solves_ODE`, `deterministic_eq_of_solves_ODE`: for continuous `θ`, the
   deterministic part solves `α' = θ − κα`, and any everywhere-differentiable solution `α` of that
   ODE coincides with `deterministic θ κ (α 0)`.
-* `integratedRate_hasLaw_gaussian`: for `κ > 0`, the integrated short rate at time `t` has the
+* `shortRate_hasLaw_gaussian`: for `κ > 0`, the integrated short rate at time `t` has the
   Gaussian law with mean `deterministic θ κ r₀ t` and the Vasicek variance.
-* `bondPrice_eq`, `bondPrice_affine`: for `κ > 0`, `𝔼[exp(−bondRate T)]` equals
+* `bondPrice_eq`, `bondPrice_affine`: for `κ > 0`, `𝔼[exp(−integratedRate T)]` equals
   `exp(−integratedMean T + σ²·vasicekBondV κ T/2)`, which for continuous `θ` is the affine form
   `bondA·exp(−B(T)·r₀)`.
-* `integratedMean_const`, `bondRate_const`: for `κ ≠ 0` (respectively `κ > 0`), constant forcing
+* `integratedMean_const`, `integratedRate_const`: for `κ ≠ 0` (respectively `κ > 0`), constant
+  forcing
   `κθ` gives the Vasicek integrated mean (respectively the Vasicek integrated rate).
 * `calibAlpha_solves_ODE`, `mean_eq_forward`: for `f0` of class `C¹` and `κ ≠ 0`, `calibAlpha`
   solves the Hull–White ODE under `theta f0 κ σ`, and the deterministic part started at
@@ -95,7 +97,7 @@ reflection.
 * `calibIntegratedMean`: for `κ > 0`, the integrated mean under `theta` equals
   `∫₀ᵀ f0 + (σ²/2)·vasicekBondV κ T`.
 * `reprices_curve`: for `f0` of class `C¹`, `κ > 0` and `r₀ = f0 0`,
-  `𝔼[exp(−bondRate T)] = exp(−∫₀ᵀ f0)`.
+  `𝔼[exp(−integratedRate T)] = exp(−∫₀ᵀ f0)`.
 
 ## References
 
@@ -267,7 +269,7 @@ theorem deterministic_eq_of_solves_ODE (θ : ℝ → ℝ) (hθ : Continuous θ) 
 /-- **The deterministic part through any ODE solution**: with any `α` solving
 `α' = θ − κα` pointwise (θ continuous), the deterministic part of the HW short rate is
 `α(t) + (r₀ − α(0))·e^{−κt}` — the particular solution plus the exponentially decaying
-initial gap. It is the centre of the law of `r_t` (`integratedRate_hasLaw_gaussian`);
+initial gap. It is the centre of the law of `r_t` (`shortRate_hasLaw_gaussian`);
 the expectation itself is stated under calibration, `calibMean_eq_forward`. -/
 theorem deterministic_eq_add_exp_of_solves_ODE (θ : ℝ → ℝ) (κ : ℝ) (α : ℝ → ℝ)
     (hα : ∀ s, HasDerivAt α (θ s - κ * α s) s) (hθ : Continuous θ) (r₀ t : ℝ) :
@@ -289,7 +291,7 @@ short rate of `VasicekSDEGaussian`), defined as `r_t = α(t) + σ·∫₀ᵗ e^{
 with `α` the particular solution `deterministic θ κ r₀` and the diffusion kernel the
 Vasicek `vasicekKernelLp` reused verbatim. That it solves the HW SDE is
 the modelling bridge, not proved here. -/
-noncomputable def integratedRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)
     + σ * (wienerIntegralLp B hB t (vasicekKernelLp κ hκ.le t) ω)
@@ -297,19 +299,19 @@ noncomputable def integratedRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ
 /-- **The HW short rate is Gaussian**: `r_t ~ N(α(t), σ²(1 − e^{−2κt})/(2κ))` —
 θ(t) shifted the mean and left the Vasicek variance untouched: the zero-mean Vasicek law
 (`vasicekShortRate_hasLaw_gaussian` at `r₀ = θ = 0`) shifted by `α(t)`. -/
-theorem integratedRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+theorem shortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    HasLaw (integratedRate hB θ κ σ r₀ hκ t)
+    HasLaw (shortRate hB θ κ σ r₀ hκ t)
       (gaussianReal (deterministic θ κ r₀ (t : ℝ))
         ((vasicekSDEVariance σ κ (t : ℝ)).toNNReal)) μ := by
-  unfold integratedRate
+  unfold shortRate
   simpa only [vasicekSDEMean, zero_mul, zero_add, add_zero] using
     gaussianReal_const_add (vasicekShortRate_hasLaw_gaussian hB 0 0 σ hκ t)
       (deterministic θ κ r₀ (t : ℝ))
 
 /-! ### The affine bond price -/
 
-/-- The deterministic part `∫₀ᵗ α(s) ds` of the integrated HW short rate (`bondRate`). -/
+/-- The deterministic part `∫₀ᵗ α(s) ds` of the integrated HW short rate (`integratedRate`). -/
 noncomputable def integratedMean (θ : ℝ → ℝ) (κ r₀ t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, deterministic θ κ r₀ s
 
@@ -460,19 +462,19 @@ lemma integratedMean_eq (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ t : �
 **Vasicek integrated kernel reused verbatim** (`vasicekIntegratedKernelLp`):
 integrating the diffusion kernel `e^{−κ(s−u)}` over `s ∈ [u, T]` is
 model-independent, so kernel, L²-element and variance all carry over. -/
-noncomputable def bondRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ) (κ σ r₀ : ℝ)
+noncomputable def integratedRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ) (κ σ r₀ : ℝ)
     (hκ : 0 < κ) (T : ℝ≥0) (ω : Ω) : ℝ :=
   integratedMean θ κ r₀ (T : ℝ)
     + σ * (wienerIntegralLp B hB T (vasicekIntegratedKernelLp hκ T) ω)
 
 /-- **The HW zero-coupon bond price** — the exponential-Gaussian moment:
-`P(0,T) = 𝔼[exp(−bondRate T)] = exp(−∫₀ᵀ α + σ²·V(T)/2)` with `V = vasicekBondV`
+`P(0,T) = 𝔼[exp(−integratedRate T)] = exp(−∫₀ᵀ α + σ²·V(T)/2)` with `V = vasicekBondV`
 the Vasicek variance, unchanged: the Wiener bond-price lemma
 `integral_exp_neg_add_mul_wienerIntegralLp` at `m = ∫₀ᵀ α`, `c = σ` and the Vasicek integrated
 kernel. -/
 theorem bondPrice_eq (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ) (κ σ r₀ : ℝ)
     (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ ω, Real.exp (-(bondRate hB θ κ σ r₀ hκ T ω)) ∂μ
+    ∫ ω, Real.exp (-(integratedRate hB θ κ σ r₀ hκ T ω)) ∂μ
       = Real.exp (-(integratedMean θ κ r₀ (T : ℝ))
           + σ ^ 2 * vasicekBondV κ (T : ℝ) / 2) :=
   (integral_exp_neg_add_mul_wienerIntegralLp hB T (integratedMean θ κ r₀ (T : ℝ)) σ
@@ -493,11 +495,11 @@ omit [IsProbabilityMeasure μ] in
 /-- **Hull–White with constant forcing is Vasicek**: with `θ ≡ κ·θ_v`, the integrated HW short
 rate is the integrated Vasicek short rate at long-run level `θ_v`, as random variables (same
 deterministic part by `integratedMean_const`, same Wiener part by construction). -/
-theorem bondRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
+theorem integratedRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (T : ℝ≥0) :
-    bondRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ T = vasicekIntegratedRate hB r₀ θ σ hκ T := by
+    integratedRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ T = vasicekIntegratedRate hB r₀ θ σ hκ T := by
   funext ω
-  rw [bondRate, vasicekIntegratedRate, integratedMean_const r₀ θ hκ.ne']
+  rw [integratedRate, vasicekIntegratedRate, integratedMean_const r₀ θ hκ.ne']
 
 /-- The HW affine coefficient `A(T) = exp(−∫₀ᵀ θ(s)·B(T−s) ds + σ²·V(T)/2)` —
 Vasicek's `vasicekBondA` with the constant-drift term `θ_v·(T − B(T))` replaced by
@@ -512,7 +514,7 @@ coefficient **verbatim** and `A` carrying the θ-forcing, independent of `r₀` 
 analogue of `vasicekBondPrice_affine`). `P(t,T)` for `t > 0` is not formalized. -/
 theorem bondPrice_affine (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ) (κ σ r₀ : ℝ)
     (hθ : Continuous θ) (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ ω, Real.exp (-(bondRate hB θ κ σ r₀ hκ T ω)) ∂μ
+    ∫ ω, Real.exp (-(integratedRate hB θ κ σ r₀ hκ T ω)) ∂μ
       = bondA θ σ κ (T : ℝ) * Real.exp (-(vasicekBondB κ (T : ℝ) * r₀)) := by
   rw [bondPrice_eq hB θ κ σ r₀ hκ T, bondA,
     integratedMean_eq θ hθ κ r₀ (T : ℝ) hκ.ne', ← Real.exp_add]
@@ -620,13 +622,13 @@ theorem calibMean (f0 : ℝ → ℝ) (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (h�
 /-- **The mean identity at the law level**: `𝔼[r_t] = f(0,t) +
 (σ²/2κ²)(1 − e^{−κt})²` — the expected HW short rate under calibration is the
 initial forward plus the convexity correction (the centred Gaussian part
-contributes zero: `integratedRate_hasLaw_gaussian` +
+contributes zero: `shortRate_hasLaw_gaussian` +
 `integral_id_gaussianReal`). -/
 theorem calibMean_eq_forward (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ∫ ω, integratedRate hB (theta f0 κ σ) κ σ (f0 0) hκ t ω ∂μ
+    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) hκ t ω ∂μ
       = f0 (t : ℝ) + (σ ^ 2 / (2 * κ ^ 2)) * (1 - Real.exp (-(κ * (t : ℝ)))) ^ 2 := by
-  have hlaw := integratedRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ t
+  have hlaw := shortRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ t
   rw [hlaw.integral_eq, integral_id_gaussianReal,
     calibMean f0 hf0 κ σ hκ (t : ℝ)]
 
@@ -704,12 +706,12 @@ theorem calibIntegratedMean (f0 : ℝ → ℝ) (hf0 : ContDiff ℝ 1 f0) (κ σ 
 /-- **The repricing identity** (the headline): with `θ = theta f0 κ σ` and the short
 rate started at `r₀ = f(0,0)` (`f0 ∈ C¹`, `κ > 0`), the HW model's time-0 bond curve
 reprices the market curve read off the initial forwards:
-`𝔼[exp(−bondRate T)] = exp(−∫₀ᵀ f(0,s) ds) = P^mkt(0,T)`.
+`𝔼[exp(−integratedRate T)] = exp(−∫₀ᵀ f(0,s) ds) = P^mkt(0,T)`.
 Route: `bondPrice_eq` (the exponential-Gaussian moment) +
 `calibIntegratedMean` (`∫₀ᵀ α = ∫₀ᵀ f0 + σ²V/2`) — the `σ²V/2` cancels. -/
 theorem reprices_curve (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ ω, Real.exp (-(bondRate hB (theta f0 κ σ) κ σ (f0 0) hκ T ω)) ∂μ
+    ∫ ω, Real.exp (-(integratedRate hB (theta f0 κ σ) κ σ (f0 0) hκ T ω)) ∂μ
       = Real.exp (-(∫ s in (0 : ℝ)..(T : ℝ), f0 s)) := by
   rw [bondPrice_eq hB (theta f0 κ σ) κ σ (f0 0) hκ T,
     calibIntegratedMean f0 hf0 κ σ hκ T]

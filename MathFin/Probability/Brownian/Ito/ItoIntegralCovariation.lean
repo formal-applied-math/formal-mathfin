@@ -54,6 +54,8 @@ covariance, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 namespace ItoIntegralCovariation
 
@@ -71,7 +73,7 @@ Itô isometry `itoIntegralCLM_norm`. The `norm_map'` field rewrites the
 `ContinuousLinearMap`→`LinearMap` coercion (`coe_coe`) rather than forcing a
 defeq through the underlying `extendOfNorm` term. -/
 noncomputable def itoIsometry (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas) →ₗᵢ[ℝ] Lp ℝ 2 μ where
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →ₗᵢ[ℝ] Lp ℝ 2 μ where
   toLinearMap := (ItoIntegralCLM.itoIntegralCLM hB T hBmeas).toLinearMap
   norm_map' x := by
     simpa only [ContinuousLinearMap.coe_coe] using
@@ -81,7 +83,7 @@ noncomputable def itoIsometry (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
 preserves the L²-inner product: `⟪∫φ dB, ∫ψ dB⟫ = ⟪φ, ψ⟫`. Polarization of the
 Itô isometry, via `LinearIsometry.inner_map_map`. -/
 theorem inner_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ ψ : Lp ℝ 2 (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas)) :
+    (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ⟪ItoIntegralCLM.itoIntegralCLM hB T hBmeas φ,
         ItoIntegralCLM.itoIntegralCLM hB T hBmeas ψ⟫_ℝ = ⟪φ, ψ⟫_ℝ :=
   (itoIsometry hB T hBmeas).inner_map_map φ ψ
@@ -92,7 +94,7 @@ integrals is the L²(trim) inner product of their integrands, i.e.
 `∫ φ·ψ d(trim) = 𝔼_μ ∫₀ᵀ φ_s ψ_s ds`. The cross-isometry; `φ = ψ` recovers the
 Itô isometry (`variance_itoIntegralCLM`). -/
 theorem covariation_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ ψ : Lp ℝ 2 (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas)) :
+    (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ ω, (ItoIntegralCLM.itoIntegralCLM hB T hBmeas φ : Ω → ℝ) ω
         * (ItoIntegralCLM.itoIntegralCLM hB T hBmeas ψ : Ω → ℝ) ω ∂μ
       = ⟪φ, ψ⟫_ℝ := by
@@ -104,7 +106,7 @@ theorem covariation_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
 `𝔼_μ[(∫φ dB)²] = ‖φ‖²`. The Itô integral is centered (mean zero), so this second
 moment is also its variance — hence the name. -/
 theorem variance_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ ω, (ItoIntegralCLM.itoIntegralCLM hB T hBmeas φ : Ω → ℝ) ω ^ 2 ∂μ
       = ‖φ‖ ^ 2 := by
   have h := covariation_itoIntegralCLM hB T hBmeas φ φ

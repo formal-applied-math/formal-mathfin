@@ -276,7 +276,7 @@ theorem backwardCaplet_black {Q : Measure Ω} [IsProbabilityMeasure Q]
         - K * Phi (bsd2 R₀ K 0 σ (onEffectiveTime τ₀ τ₁ q)) := by
   have := bs_call_formula (Q := Q) (S_0 := R₀) (K := K) (r := 0) (σ := σ)
     (T := onEffectiveTime τ₀ τ₁ q) (Z := Z)
-    ⟨hR₀, hK, hσ, onEffectiveTime_pos hq hτ hτ1, hZ⟩
+    ⟨⟨hR₀, hσ, onEffectiveTime_pos hq hτ hτ1, hZ⟩, hK⟩
   simpa using this
 
 /-- **Backward-looking caplet at the integrated damping.** The caplet value of

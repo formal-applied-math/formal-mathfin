@@ -50,7 +50,8 @@ composing the two bridges `price_pay_eq_binomialPrice_of_isPricingMeasure` and
 ## Main definitions
 
 * `wordWeight`: the risk-neutral discounted weight of a path word of the tree.
-* `wordSpot`: the spot reached from a given spot along a path word.
+* `wordSpot`: the spot reached from a given spot along a path word (`wordSpot_eq_spotPath`: the
+  spot `spotPath` of the flip path reading the word).
 
 ## Main results
 
@@ -267,6 +268,18 @@ noncomputable def wordWeight (u d r : ℝ) : List Bool → ℝ
 noncomputable def wordSpot (u d : ℝ) : ℝ → List Bool → ℝ
   | S, [] => S
   | S, b :: w => wordSpot u d (S * if b then u else d) w
+
+/-- A path word is a finite prefix of a flip path: the spot along the word `w` is the spot
+`spotPath` of the path that reads `w` (and then `false`) at time `w.length`. -/
+theorem wordSpot_eq_spotPath (u d : ℝ) (w : List Bool) (S : ℝ) :
+    wordSpot u d S w = spotPath S u d w.length (fun i ↦ w.getD i false) := by
+  induction w generalizing S with
+  | nil => simp [wordSpot, spotPath]
+  | cons b w ih =>
+    rw [wordSpot, ih]
+    simp only [spotPath, List.length_cons, Finset.prod_range_succ', List.getD_cons_succ,
+      List.getD_cons_zero]
+    ring
 
 /-- Path words compose: the spot after `l₁ ++ l₂` is the spot after `l₂` from the spot after
 `l₁`. -/

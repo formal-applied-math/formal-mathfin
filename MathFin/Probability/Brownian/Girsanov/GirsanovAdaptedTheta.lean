@@ -17,7 +17,7 @@ conclusion across the identification:
 
 * `itoIntCont` is `itoIntPred` at the predictable realization of `θ`
   (`itoIntPred_eq_itoIntCont`, by `rfl`: both are the Itô integral of the class of `θ` in
-  `Lp ℝ 2 (trimMeasure T)`);
+  `Lp ℝ 2 (trimMeasureT T)`);
 * the predictable density `ZTpred` agrees `μ`-a.e. with `contDoleansExp` of the continuous `θ`
   (`ZTpred_ae_eq_contDoleansExp`), because the representative `θ̂` of the class of `θ` equals `θ` on
   almost every `ω`-slice (`processToLpPredictable_ae_slice`);
@@ -62,6 +62,8 @@ drift-corrected Brownian motion, Novikov-type bound, MSC 60H05, MSC 60J65, MSC 9
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter NNReal
@@ -96,7 +98,7 @@ variable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
   (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω)) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0)
 
 /-- **The continuous Itô integral is the predictable one.** A continuous adapted `θ` is
-predictable, and its two realizations in `Lp ℝ 2 (trimMeasure T)` are the same class. -/
+predictable, and its two realizations in `Lp ℝ 2 (trimMeasureT T)` are the same class. -/
 theorem itoIntPred_eq_itoIntCont :
     itoIntPred hB T hBmeas (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd
       = itoIntCont hB hBmeas hadap hcont hbdd T := rfl

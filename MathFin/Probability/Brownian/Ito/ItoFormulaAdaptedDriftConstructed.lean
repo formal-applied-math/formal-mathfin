@@ -9,6 +9,8 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The integrated Itô–drift identity for the constructed process (no hypothesized `M`)
 
@@ -98,11 +100,15 @@ random coefficients, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoFormulaAdapted
 open ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -299,7 +305,7 @@ the modification property `itoContinuousMod_modification`; after it, the CLM pro
 its terminal value (`itoProcessCLM_eq_terminal_of_ge`, `itoProcessCLM_terminal_eq`). -/
 theorem itoContinuousMod_min_ae_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
     itoContinuousMod T hBmeas φ (min t T) =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) := by
   rcases le_total t T with htT | hTt
   · rw [min_eq_left htT]
@@ -396,11 +402,13 @@ theorem itoDrift_expectation_identity_adapted_at_adaptedItoProcess (hB : IsPreBr
   -- the hypotheses of the discrete route, for `M t = itoContinuousMod φ (t ∧ T)`
   have hMadap (t : ℝ≥0) :
       StronglyMeasurable[natFiltration hBmeas t] (itoContinuousMod T hBmeas φ (min t T)) :=
-    ((itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ).stronglyAdapted
+    ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+        φ).stronglyAdapted
       (min t T)).mono ((natFiltration hBmeas).mono (min_le_left t T))
   have hXcont : ∀ᵐ ω ∂μ, Continuous fun s ↦
       c + AdaptedDrift.driftPath β s ω + itoContinuousMod T hBmeas φ (min s T) ω :=
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω hω ↦
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).mono fun ω
+        hω ↦
       (continuous_const.add (AdaptedDrift.continuous_driftPath hβcont hβbdd ω)).add
         (hω.comp_continuous (continuous_id.min continuous_const)
           fun s ↦ ⟨zero_le, min_le_right s T⟩)

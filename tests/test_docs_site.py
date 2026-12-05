@@ -25,6 +25,7 @@ def test_site_builds(tmp_path):
     out = tmp_path / "site"
     docs_site.build(_index(tmp_path / "idx.json"), out)
     for page in ("index.html", "blueprint.html", "joints.html", "corpus.html", "subjects.html",
+                 "contracts.html",
                  "references.html", "search.json", "assets/site.css", "assets/site.js",
                  f"m/{MODULE}.html", "s/valuation-diffusions.html"):
         assert (out / page).is_file(), page

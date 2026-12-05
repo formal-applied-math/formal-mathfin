@@ -601,10 +601,10 @@ noncomputable def smileN (σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
 `δ = −k·w_k/w + w_k²·(k²−w−w²/4)/(4w²) + w_kk/2`, specialized to this surface (so
 `w_kk/2 = (εψ₁/√(T+T₀))²·T` is spelled out); Dupire's ratio is `w_T/(1 + δ)`
 (`dupireRatio_eq`). `1 + smileDelta` has the algebraic form of Durrleman's function `g`, which
-`MathFin.SVI.durrleman` (`SVI/Reduction.lean`) defines for the SVI variance: where the two have the
-same total variance, slope and curvature they are equal (`SVI.durrleman_eq_one_add_smileDelta`).
-The SVI development (`SVI/BlackSmile.lean`) uses `dpl`, `dmi`, `blackForm` and `exp_mul_pdf_dmi`
-directly, at `w = SVI.variance p k`. -/
+`MathFin.SVI.durrleman` (`SVI/Parametrisation/Reduction.lean`) defines for the SVI variance: where
+the two have the same total variance, slope and curvature they are equal
+(`SVI.durrleman_eq_one_add_smileDelta`). The SVI development (`SVI/Durrleman/BlackSmile.lean`) uses
+`dpl`, `dmi`, `blackForm` and `exp_mul_pdf_dmi` directly, at `w = SVI.variance p k`. -/
 noncomputable def smileDelta (σ ψ₁ T₀ ε k T : ℝ) : ℝ :=
   -k * wSlope σ ψ₁ T₀ ε T k / totalVar σ ψ₁ T₀ ε k T
     + wSlope σ ψ₁ T₀ ε T k ^ 2 * (k ^ 2 - totalVar σ ψ₁ T₀ ε k T

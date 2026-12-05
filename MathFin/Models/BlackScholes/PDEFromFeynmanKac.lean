@@ -125,7 +125,7 @@ theorem bsV_eq_feynmanU {K r σ S τ : ℝ}
     simp only [hg, hexp, neg_mul]
   simp_rw [hpoint]
   have hcf := bs_call_formula (Q := gaussianReal 0 1) (Z := (id : ℝ → ℝ))
-    (S_0 := S) (K := K) (r := r) (σ := σ) (T := τ) ⟨hS, hK, hσ, hτ, HasLaw.id⟩
+    (S_0 := S) (K := K) (r := r) (σ := σ) (T := τ) ⟨⟨hS, hσ, hτ, HasLaw.id⟩, hK⟩
   simp only [id_eq] at hcf
   rw [hcf, bsV, neg_mul]
 

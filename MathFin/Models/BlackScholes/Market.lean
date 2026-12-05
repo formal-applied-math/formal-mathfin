@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
+public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Pricing.FTAP.MarketFTAP
 public import MathFin.Pricing.Market
 public import MathFin.Probability.Brownian.BrownianMartingale
@@ -62,6 +63,8 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
   `e^{−rt}` on the physical asset.
 * `MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure`: under that pricing
   measure the European call is worth `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`.
+* `MathFin.Contracts.BlackScholes.price_europeanCall_eq_bsV`: the same price, as `bsV`, the
+  function whose derivatives are the Greeks.
 * `MathFin.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
   pricing measure the European put is worth `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)`.
 
@@ -70,6 +73,9 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 * [F. Black and M. Scholes, *The pricing of options and corporate liabilities*][BlackScholes1973]
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 5.2
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorem 9.1.8
+* [E. G. Haug, *The Complete Guide to Option Pricing Formulas*, 2nd ed.][Haug2007], cited by the
+  corpus entries that pair this market's call price with its higher-order Greeks; the Greeks
+  themselves are in `HigherGreeks`, not here
 
 ## Tags
 
@@ -189,6 +195,15 @@ theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH :
     (by simp [europeanCall, Contract.FixedDated]) (fun t ht ↦ ?_) fun _ _ ↦ rfl)
   obtain rfl : t = T := by simpa [europeanCall, Contract.dates] using ht
   rfl
+
+/-- **The market's call price is `bsV`**: under the Girsanov pricing measure of `θ = (m − r)/σ`
+the European call is worth `bsV K r σ S₀ T`, the Black–Scholes price of `PDE.lean` whose
+derivatives are the Greeks. -/
+theorem price_europeanCall_eq_bsV {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
+    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
+    (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (europeanCall K T) = bsV K r σ S_0 T := by
+  rw [price_europeanCall_constGirsanovMeasure hW hWmeas hTH hS₀ hK hσ hT, bsV, neg_mul]
 
 omit [IsProbabilityMeasure μ] in
 include hW in

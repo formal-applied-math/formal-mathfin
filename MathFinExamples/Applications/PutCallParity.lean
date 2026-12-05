@@ -16,7 +16,7 @@ on them. A call and a put on the same underlying, strike and maturity are quoted
 
 1. records the quotes as data, with where they come from and what the check leaves out;
 2. proves, in the library's payoff language (`MathFin.Contracts`), that a call pays a put plus a
-   forward on every path (`pathPV_europeanCall_eq_put_add_forward`), so that long the call, short
+   forward on every path (`europeanCall_equiv_put_add_forward`), so that long the call, short
    the put and short the forward pays nothing in any scenario;
 3. prices the forward in a Black–Scholes market (`value_forward`) and recovers put–call parity
    `C − P = S₀ − K e^{−rT}` through the contract layer: the call is worth the put plus the forward
@@ -31,7 +31,7 @@ spot and rate, whatever its volatility, prices both quotes.
 ## What the library supplies
 
 * `MathFin.Contracts.europeanCall`, `europeanPut`, `forward`: the three contracts.
-* `MathFin.Contracts.pathPV_europeanCall_eq_put_add_forward`: a call pays a put plus a forward,
+* `MathFin.Contracts.europeanCall_equiv_put_add_forward`: a call pays a put plus a forward,
   in every scenario.
 * `MathFin.Contracts.value_europeanCall_eq_put_add_forward`: so it is worth the put plus the
   forward, in any model where both are integrable.
@@ -99,12 +99,12 @@ noncomputable def portfolio (q : QuoteSheet) : Contract Unit :=
     (.scale (-1) (.both (europeanPut q.strike q.maturity) (forward q.strike q.maturity)))
 
 /-- **The portfolio pays nothing, on every path and for any discount.** The call pays exactly
-what the put and the forward pay together (`pathPV_europeanCall_eq_put_add_forward`). No model is
+what the put and the forward pay together (`europeanCall_equiv_put_add_forward`). No model is
 involved. -/
 theorem portfolio_pays_zero (q : QuoteSheet) (D : ℝ≥0 → ℝ) (s : Scenario Unit) :
     q.portfolio.pathPV D s = 0 := by
   rw [portfolio, Contract.pathPV_both, Contract.pathPV_scale,
-    pathPV_europeanCall_eq_put_add_forward]
+    europeanCall_equiv_put_add_forward q.strike q.maturity D s, Contract.pathPV_both]
   ring
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -126,7 +126,7 @@ theorem parityGap_eq_zero {q : QuoteSheet} {Q : Measure Ω} [IsProbabilityMeasur
     (h : q.IsBSConsistent Q) : q.parityGap = 0 := by
   obtain ⟨σ, hσ, Z, hZ, hC, hP⟩ := h
   have hBS : BSCallHyp Q q.spot q.strike q.rate σ q.maturity Z :=
-    ⟨q.spot_pos, q.strike_pos, hσ, NNReal.coe_pos.mpr q.maturity_pos, hZ⟩
+    ⟨⟨q.spot_pos, hσ, NNReal.coe_pos.mpr q.maturity_pos, hZ⟩, q.strike_pos⟩
   have hX := (integrable_bsTerminal hZ q.spot q.rate σ q.maturity).const_mul
     (Real.exp (-q.rate * q.maturity))
   have hparity := value_europeanCall_eq_put_add_forward Q

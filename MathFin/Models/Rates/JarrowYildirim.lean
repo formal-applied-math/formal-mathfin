@@ -280,7 +280,7 @@ theorem jyZcCaplet_price [IsProbabilityMeasure Qn] (BT : Ω → ℝ)
   have hint : Integrable (fun ω ↦ 1 / BT ω) Qn :=
     Integrable.of_integral_ne_zero (by rw [← hP]; exact hPn0T.ne')
   have hyp : BSCallHyp (MathFin.forwardMeasure Qn BT) F0 K 0 (Real.sqrt V) 1 Z :=
-    ⟨hF0, hK, Real.sqrt_pos.2 hV, one_pos, hZ⟩
+    ⟨⟨hF0, Real.sqrt_pos.2 hV, one_pos, hZ⟩, hK⟩
   have hfm : (MathFin.forwardMeasure Qn BT)
       = MathFin.forwardMeasure Qn fun ω ↦ 1 / (fun (_ : ℝ≥0) ω ↦ 1 / BT ω) 0 ω := by
     congr 1

@@ -47,6 +47,9 @@ as the mesh goes to zero (`Models/Credit/DefaultTimeMesh.lean`).
 ## Main results
 
 * `value_cdsPremiumLeg`, `value_cdsProtectionLeg`, `value_cdsBuyer`, `value_cdsBuyer_eq_zero_iff`.
+* `integrable_one_sub_defaultIndicator`, `integrable_sub_defaultIndicator`,
+  `integral_defaultIndicator`, `integrable_pathPV_cdsPremiumLeg`,
+  `integrable_pathPV_cdsProtectionLeg` — the integrability facts the leg values consume.
 * `value_cdsBuyer_coxDefaultTime`, `cdsLossesGrid_one_eq_cdsLosses`.
 * `hitTime_defaultIndicator`, `pathPV_cdsProtectionAtDefault`, `value_cdsProtectionAtDefault`,
   `value_cdsProtectionAtDefault_coxDefaultTime` — the protection leg paid at the default time.
@@ -108,16 +111,21 @@ theorem integrable_defaultIndicator (hτ : Measurable τ) (u : ℝ≥0) :
     Integrable (defaultIndicator τ () u) Q :=
   (integrable_const (1 : ℝ)).indicator (measurableSet_le hτ measurable_const)
 
-private theorem integrable_one_sub_defaultIndicator (hτ : Measurable τ) (u : ℝ≥0) :
+/-- The survival indicator `1 − N u` is integrable under a probability measure. -/
+theorem integrable_one_sub_defaultIndicator (hτ : Measurable τ) (u : ℝ≥0) :
     Integrable (fun ω ↦ 1 - defaultIndicator τ () u ω) Q :=
   (integrable_const (1 : ℝ)).sub (integrable_defaultIndicator hτ u)
 
-private theorem integrable_sub_defaultIndicator (hτ : Measurable τ) (u v : ℝ≥0) :
+/-- The default-indicator jump `N u − N v` over a period is integrable under a probability
+measure. -/
+theorem integrable_sub_defaultIndicator (hτ : Measurable τ) (u v : ℝ≥0) :
     Integrable (fun ω ↦ defaultIndicator τ () u ω - defaultIndicator τ () v ω) Q :=
   (integrable_defaultIndicator hτ u).sub (integrable_defaultIndicator hτ v)
 
 omit [IsProbabilityMeasure Q] in
-private theorem integral_defaultIndicator (hτ : Measurable τ)
+/-- **The default indicator integrates to the survival-complement**: `∫ N u = 1 − S u` against a
+default time with survival function `S`. -/
+theorem integral_defaultIndicator (hτ : Measurable τ)
     (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (u : ℝ≥0) :
     ∫ ω, defaultIndicator τ () u ω ∂Q = 1 - S u := by
   rw [← hS u]
@@ -154,14 +162,16 @@ theorem value_cdsProtectionLeg (hτ : Measurable τ)
     integral_defaultIndicator hτ hS]
   ring
 
-private theorem integrable_pathPV_cdsPremiumLeg (hτ : Measurable τ) (D : ℝ≥0 → ℝ)
+/-- The grid premium leg's path value is integrable against a probability measure. -/
+theorem integrable_pathPV_cdsPremiumLeg (hτ : Measurable τ) (D : ℝ≥0 → ℝ)
     (t : ℕ → ℝ≥0) (s : ℝ) (n : ℕ) :
     Integrable (fun ω ↦ (cdsPremiumLeg t s n).pathPV D (scenarioAt (defaultIndicator τ) ω)) Q := by
   simp only [pathPV_cdsPremiumLeg]
   exact integrable_finsetSum _ fun i _ ↦
     ((integrable_one_sub_defaultIndicator hτ _).const_mul _).const_mul _
 
-private theorem integrable_pathPV_cdsProtectionLeg (hτ : Measurable τ) (D : ℝ≥0 → ℝ)
+/-- The grid protection leg's path value is integrable against a probability measure. -/
+theorem integrable_pathPV_cdsProtectionLeg (hτ : Measurable τ) (D : ℝ≥0 → ℝ)
     (t : ℕ → ℝ≥0) (R : ℝ) (n : ℕ) :
     Integrable
       (fun ω ↦ (cdsProtectionLeg t R n).pathPV D (scenarioAt (defaultIndicator τ) ω)) Q := by

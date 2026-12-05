@@ -65,6 +65,8 @@ martingale representation, European call, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 open MathFin ItoIntegralL2 ItoIntegralProcessContinuousModification
@@ -196,8 +198,8 @@ theorem trim_eq_of_isPricingMeasure_withDensity
     filter_upwards [hψ] with ω h
     rw [hXT, hX0]
     exact h
-  have hψ0 : ∀ᵐ z ∂(ItoIntegralCLM.trimMeasure
-      (μ := constGirsanovMeasure hW hWmeas ((m - r) / σ) H) T hmeas), ψ z ≠ 0 := by
+  have hψ0 : ∀ᵐ z ∂(trimMeasureT
+      (μ := constGirsanovMeasure hW hWmeas ((m - r) / σ) H) T (natFiltration hmeas)), ψ z ≠ 0 := by
     filter_upwards [hψname] with z hz
     rw [hz]
     exact (mul_pos hσ (mul_pos hS₀ (Real.exp_pos _))).ne'

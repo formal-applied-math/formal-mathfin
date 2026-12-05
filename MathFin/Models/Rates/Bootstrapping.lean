@@ -44,7 +44,7 @@ The module layers:
   affine, covered when `1 + δ·K > 0`; strictly antitone, so the negated value is
   an increasing solving function (`fraThreshold`), and
   `fraValue_newUnknown_eq_quote_iff` is the root condition in the new unknown
-  (with `fraRoot_agrees_with_pin`, it recovers `fraValue_zcb_eq_zero_iff` on the
+  (with `fraRoot_agrees_with_pin`, it recovers `fraValue_zcbFormula_eq_zero_iff` on the
   flat curve).
 * **The payer swap as an instrument** — with the fixed schedule already
   bootstrapped (annuity `A` constant in the new factor `x`), the value is
@@ -267,7 +267,7 @@ theorem fraValue_affine_of_newUnknown (p δ K x : ℝ) (hδ : δ ≠ 0) (hx : x 
 /-- **The FRA root condition** — the `zero_iff` layer in the new unknown.
 For a positive candidate factor, the FRA reprices the quote exactly at
 `x = (p − c)/(1 + δ·K)`. With `fraRoot_agrees_with_pin` it recovers
-`fraValue_zcb_eq_zero_iff` at `c = 0` on the flat `zcb` curve, for `K` with
+`fraValue_zcbFormula_eq_zero_iff` at `c = 0` on the flat `zcbFormula` curve, for `K` with
 `1 + δ·K > 0`. -/
 theorem fraValue_newUnknown_eq_quote_iff (p δ K c x : ℝ) (hδ : δ ≠ 0) (hx : 0 < x)
     (hpos : 0 < 1 + δ * K) :
@@ -279,12 +279,12 @@ theorem fraValue_newUnknown_eq_quote_iff (p δ K c x : ℝ) (hδ : δ ≠ 0) (hx
   · rw [mul_comm x (1 + δ * K)] at h
     linarith
 
-/-- Consistency: on the flat `zcb` curve the affine identity reproduces
-`fraValue_zcb_eq_discount_difference` (right side equal by `ring`). -/
-theorem fraValue_affine_zcb (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
-    fraValue δ (zcb r 0 T2) (fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) K
-      = zcb r 0 T1 - (1 + δ * K) * zcb r 0 T2 :=
-  fraValue_affine_of_newUnknown _ δ K _ hδ (zcb_pos r 0 T2).ne'
+/-- Consistency: on the flat `zcbFormula` curve the affine identity reproduces
+`fraValue_zcbFormula_eq_discount_difference` (right side equal by `ring`). -/
+theorem fraValue_affine_zcbFormula (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
+    fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K
+      = zcbFormula r 0 T1 - (1 + δ * K) * zcbFormula r 0 T2 :=
+  fraValue_affine_of_newUnknown _ δ K _ hδ (zcbFormula_pos r 0 T2).ne'
 
 /-- **FRA monotonicity** (the licensing fact for bracketing): in the new
 discount factor, on positive factors, the FRA value is strictly antitone — affine with slope
@@ -332,23 +332,23 @@ theorem fraRoot_parForward (p δ K : ℝ) (hδ : δ ≠ 0) (hp : p ≠ 0) :
   field_simp
   ring
 
-/-- The bridge to `fraValue_zcb_eq_zero_iff`: on the flat `zcb` curve the
+/-- The bridge to `fraValue_zcbFormula_eq_zero_iff`: on the flat `zcbFormula` curve the
 bootstrap root `p/(1 + δ·K)` and the par-forward characterization
-(`fraValue_zcb_eq_zero_iff`'s right side, `K = fraForwardRate p x δ`) describe
+(`fraValue_zcbFormula_eq_zero_iff`'s right side, `K = fraForwardRate p x δ`) describe
 the same factor. -/
 theorem fraRoot_agrees_with_pin (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
-    zcb r 0 T2 = zcb r 0 T1 / (1 + δ * K) ↔
-      K = fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ := by
-  have hp : zcb r 0 T1 ≠ 0 := (zcb_pos r 0 T1).ne'
-  have hx : zcb r 0 T2 ≠ 0 := (zcb_pos r 0 T2).ne'
+    zcbFormula r 0 T2 = zcbFormula r 0 T1 / (1 + δ * K) ↔
+      K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ := by
+  have hp : zcbFormula r 0 T1 ≠ 0 := (zcbFormula_pos r 0 T1).ne'
+  have hx : zcbFormula r 0 T2 ≠ 0 := (zcbFormula_pos r 0 T2).ne'
   unfold fraForwardRate
   constructor <;> intro h
   · rw [h]
     field_simp
     ring
   · rw [h]
-    have h1 : (1 : ℝ) + δ * ((zcb r 0 T1 / zcb r 0 T2 - 1) / δ)
-        = zcb r 0 T1 / zcb r 0 T2 := by
+    have h1 : (1 : ℝ) + δ * ((zcbFormula r 0 T1 / zcbFormula r 0 T2 - 1) / δ)
+        = zcbFormula r 0 T1 / zcbFormula r 0 T2 := by
       field_simp
       ring
     rw [h1]
@@ -678,33 +678,33 @@ theorem boot_reprices_swapChain (δ : ℝ) (K c lo hi : ℕ → ℝ) (n i : ℕ)
 /-! ### Flat-curve capstone: the bootstrap recovers the flat-curve factor -/
 
 /-- **Flat-curve capstone.** If the fixed rate equals the flat-curve forward
-rate, the FRA's true later discount factor on the `zcb` curve *is* the root of
+rate, the FRA's true later discount factor on the `zcbFormula` curve *is* the root of
 the solving function at zero quote (an algebraic identity), and bisection at zero quote
 from any positive bracket around it recovers the factor to within `(hi − lo)/2^{n+1}`. -/
 theorem fraBootstrap_flatCurve (r δ K T1 T2 lo hi : ℝ) (hδ : δ ≠ 0)
-    (hK : K = fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ)
-    (hx : zcb r 0 T2 ∈ Set.Icc lo hi) (hlo : 0 < lo) (n : ℕ) :
-    |bisectMid (fun x : ℝ ↦ -(fraValue δ x (fraForwardRate (zcb r 0 T1) x δ) K)) 0 lo hi n
-      - zcb r 0 T2| ≤ (hi - lo) / 2 ^ (n + 1) := by
-  have h1 : δ * ((zcb r 0 T1 / zcb r 0 T2 - 1) / δ)
-      = zcb r 0 T1 / zcb r 0 T2 - 1 := by field_simp
+    (hK : K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ)
+    (hx : zcbFormula r 0 T2 ∈ Set.Icc lo hi) (hlo : 0 < lo) (n : ℕ) :
+    |bisectMid (fun x : ℝ ↦ -(fraValue δ x (fraForwardRate (zcbFormula r 0 T1) x δ) K)) 0 lo hi n
+      - zcbFormula r 0 T2| ≤ (hi - lo) / 2 ^ (n + 1) := by
+  have h1 : δ * ((zcbFormula r 0 T1 / zcbFormula r 0 T2 - 1) / δ)
+      = zcbFormula r 0 T1 / zcbFormula r 0 T2 - 1 := by field_simp
   have hpos : 0 < 1 + δ * K := by
     simp only [hK, fraForwardRate, h1]
-    linarith [div_pos (zcb_pos r 0 T1) (zcb_pos r 0 T2)]
-  have hσeq : (zcb r 0 T1 - 0) / (1 + δ * K) = zcb r 0 T2 := by
+    linarith [div_pos (zcbFormula_pos r 0 T1) (zcbFormula_pos r 0 T2)]
+  have hσeq : (zcbFormula r 0 T1 - 0) / (1 + δ * K) = zcbFormula r 0 T2 := by
     rw [hK, sub_zero]
-    have hp : zcb r 0 T1 ≠ 0 := (zcb_pos r 0 T1).ne'
-    have hx : zcb r 0 T2 ≠ 0 := (zcb_pos r 0 T2).ne'
+    have hp : zcbFormula r 0 T1 ≠ 0 := (zcbFormula_pos r 0 T1).ne'
+    have hx : zcbFormula r 0 T2 ≠ 0 := (zcbFormula_pos r 0 T2).ne'
     unfold fraForwardRate
-    rw [show (1 : ℝ) + δ * ((zcb r 0 T1 / zcb r 0 T2 - 1) / δ)
-        = zcb r 0 T1 / zcb r 0 T2 from by rw [h1]; ring,
+    rw [show (1 : ℝ) + δ * ((zcbFormula r 0 T1 / zcbFormula r 0 T2 - 1) / δ)
+        = zcbFormula r 0 T1 / zcbFormula r 0 T2 from by rw [h1]; ring,
       div_eq_iff (div_ne_zero hp hx)]
     field_simp
   have hthr : ∀ x ∈ Set.Icc lo hi,
-      (fun x : ℝ ↦ -(fraValue δ x (fraForwardRate (zcb r 0 T1) x δ) K)) x < 0
-        ↔ x < zcb r 0 T2 := by
+      (fun x : ℝ ↦ -(fraValue δ x (fraForwardRate (zcbFormula r 0 T1) x δ) K)) x < 0
+        ↔ x < zcbFormula r 0 T2 := by
     intro x hx
-    have hthr' := fraThreshold (zcb r 0 T1) δ K 0 lo hi hδ hpos hlo x hx
+    have hthr' := fraThreshold (zcbFormula r 0 T1) δ K 0 lo hi hδ hpos hlo x hx
     simpa only [sub_zero, div_eq_div_iff, neg_zero, one_mul] using
       hthr'.trans (by rw [hσeq])
   exact abs_bisectMid_sub_le hthr hx n

@@ -1,3 +1,10 @@
+# The project name decides the named volumes (`<name>_lake_build_cache`, …) and the container
+# names (`<name>-lean-repl-1`). Every checkout of this repo, worktrees included, would otherwise
+# derive the same name from this directory, `docker`, and share one olean store. A worktree or
+# sibling checkout that runs Lean sets its own in the untracked `docker/.env`
+# (`COMPOSE_PROJECT_NAME=<tree>`); the main checkout keeps `docker`.
+name: ${COMPOSE_PROJECT_NAME:-docker}
+
 services:
   verify:
     # Pull-first, build-as-fallback. `docker compose run` checks the local

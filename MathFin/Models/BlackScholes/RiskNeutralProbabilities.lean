@@ -78,7 +78,7 @@ theorem riskNeutralProb_S_T_gt_K
     (h : BSCallHyp Q S_0 K r σ T Z) :
     (Q {ω | bsTerminal S_0 r σ T (Z ω) > K}).toReal =
       Phi (bsd2 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   -- Identify the exercise region with {Z > -d_2}.
   have h_set_eq :
       {ω | bsTerminal S_0 r σ T (Z ω) > K} = Z ⁻¹' Set.Ioi (-bsd2 S_0 K r σ T) := by

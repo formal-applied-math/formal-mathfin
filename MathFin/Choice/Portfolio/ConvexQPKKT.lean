@@ -71,12 +71,12 @@ set) is not proved.
 
 ## Main definitions
 
-* `qpObj`: the convex QP objective `f(x) = c ⬝ᵥ x + ½ x ⬝ᵥ (C *ᵥ x)`.
+* `ConvexQP.obj`: the convex QP objective `f(x) = c ⬝ᵥ x + ½ x ⬝ᵥ (C *ᵥ x)`.
 
 ## Main results
 
 * `qp_grad_expansion`: the exact quadratic expansion
-  `qpObj c C y - qpObj c C x = (y-x) ⬝ᵥ (c + C *ᵥ x) + ½ (y-x) ⬝ᵥ (C *ᵥ (y-x))`
+  `ConvexQP.obj c C y - ConvexQP.obj c C x = (y-x) ⬝ᵥ (c + C *ᵥ x) + ½ (y-x) ⬝ᵥ (C *ᵥ (y-x))`
   — the algebraic core of convexity, valid for any symmetric `C`.
 * `kkt_sufficient`: KKT sufficiency for the inequality-constrained convex QP.
 * `kkt_sufficient_of_eq`: KKT sufficiency for the equality-constrained convex QP, with
@@ -99,7 +99,7 @@ open Matrix
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- The convex QP objective `f(x) = c ⬝ᵥ x + ½ · x ⬝ᵥ (C *ᵥ x)`. -/
-noncomputable def qpObj (c : ι → ℝ) (C : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
+noncomputable def ConvexQP.obj (c : ι → ℝ) (C : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   c ⬝ᵥ x + (1 / 2) * (x ⬝ᵥ (C *ᵥ x))
 
 /-- A symmetric matrix's quadratic form is self-adjoint across the dot product:
@@ -119,7 +119,7 @@ quadratic form of `C` at `d = y - x`, so it is `≥ 0` whenever `C` is positive
 semidefinite, giving the first-order convexity inequality
 `f(y) ≥ f(x) + d ⬝ᵥ ∇f(x)`. -/
 theorem qp_grad_expansion (c : ι → ℝ) {C : Matrix ι ι ℝ} (hC : C.IsSymm) (x y : ι → ℝ) :
-    qpObj c C y - qpObj c C x =
+    ConvexQP.obj c C y - ConvexQP.obj c C x =
       (y - x) ⬝ᵥ (c + C *ᵥ x) + (1 / 2) * ((y - x) ⬝ᵥ (C *ᵥ (y - x))) := by
   have hCy : C *ᵥ y = C *ᵥ x + C *ᵥ (y - x) := by
     rw [← mulVec_add]; congr 1; abel
@@ -136,7 +136,7 @@ theorem qp_grad_expansion (c : ι → ℝ) {C : Matrix ι ι ℝ} (hC : C.IsSymm
     ring
   have hd_c : (y - x) ⬝ᵥ (c + C *ᵥ x) = c ⬝ᵥ (y - x) + (y - x) ⬝ᵥ (C *ᵥ x) := by
     rw [dotProduct_add, dotProduct_comm c (y - x)]
-  unfold qpObj
+  unfold ConvexQP.obj
   rw [hd_c, dotProduct_sub, hy_split]
   ring
 
@@ -158,7 +158,7 @@ lemma kkt_complementary_term_nonneg {a : κ → ι → ℝ} {b : κ → ℝ} {u 
 * dual feasibility: `u k ≥ 0`,
 * complementary slackness: `u k * (a k ⬝ᵥ x0 - b k) = 0`,
 
-satisfies `qpObj c C x0 ≤ qpObj c C y` for every feasible `y` (so `x0` is a
+satisfies `ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y` for every feasible `y` (so `x0` is a
 global minimizer over the feasible set whenever it is itself feasible),
 provided `C` is positive semidefinite. No constraint qualification is
 needed. Note `x0`'s own feasibility is *not* assumed: complementary
@@ -170,7 +170,7 @@ theorem kkt_sufficient {c : ι → ℝ} {C : Matrix ι ι ℝ} (hpsd : C.PosSemi
     {a : κ → ι → ℝ} {b : κ → ℝ} {x0 : ι → ℝ} {u : κ → ℝ} (hu_nonneg : ∀ k, 0 ≤ u k)
     (hstat : c + C *ᵥ x0 = -∑ k, u k • a k)
     (hcs : ∀ k, u k * (a k ⬝ᵥ x0 - b k) = 0) :
-    ∀ y, (∀ k, a k ⬝ᵥ y ≤ b k) → qpObj c C x0 ≤ qpObj c C y := by
+    ∀ y, (∀ k, a k ⬝ᵥ y ≤ b k) → ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y := by
   have hC : C.IsSymm := isHermitian_iff_isSymm.mp hpsd.isHermitian
   intro y hfeasy
   have hexp := qp_grad_expansion c hC x0 y
@@ -182,7 +182,7 @@ theorem kkt_sufficient {c : ι → ℝ} {C : Matrix ι ι ℝ} (hpsd : C.PosSemi
     rw [dotProduct_smul, smul_eq_mul, dotProduct_comm (y - x0) (a k), dotProduct_sub]
     ring
   have hlin_nonneg := kkt_complementary_term_nonneg hu_nonneg hcs hfeasy
-  have : 0 ≤ qpObj c C y - qpObj c C x0 := by
+  have : 0 ≤ ConvexQP.obj c C y - ConvexQP.obj c C x0 := by
     rw [hexp, hlin]
     linarith
   linarith
@@ -203,11 +203,11 @@ theorem kkt_point_unique_of_posDef {c : ι → ℝ} {C : Matrix ι ι ℝ}
     x0 = x1 := by
   have hpsd := hpd.posSemidef
   have hC : C.IsSymm := isHermitian_iff_isSymm.mp hpsd.isHermitian
-  have hle01 : qpObj c C x0 ≤ qpObj c C x1 :=
+  have hle01 : ConvexQP.obj c C x0 ≤ ConvexQP.obj c C x1 :=
     kkt_sufficient hpsd hu0_nonneg hstat0 hcs0 x1 hfeas1
-  have hle10 : qpObj c C x1 ≤ qpObj c C x0 :=
+  have hle10 : ConvexQP.obj c C x1 ≤ ConvexQP.obj c C x0 :=
     kkt_sufficient hpsd hu1_nonneg hstat1 hcs1 x0 hfeas0
-  have heq : qpObj c C x1 - qpObj c C x0 = 0 := by linarith
+  have heq : ConvexQP.obj c C x1 - ConvexQP.obj c C x0 = 0 := by linarith
   have hexp := qp_grad_expansion c hC x0 x1
   have hlin : (x1 - x0) ⬝ᵥ (c + C *ᵥ x0) = ∑ k, u0 k * (a k ⬝ᵥ x0 - a k ⬝ᵥ x1) := by
     rw [hstat0, dotProduct_neg, dotProduct_sum, ← Finset.sum_neg_distrib]
@@ -231,8 +231,8 @@ theorem kkt_point_unique_of_posDef {c : ι → ℝ} {C : Matrix ι ι ℝ}
 /-- **KKT sufficiency with equality constraints**: for the convex QP
 `min c ⬝ᵥ x + ½ x ⬝ᵥ (C *ᵥ x)` subject to `∀ k, a k ⬝ᵥ x = b k`, a feasible point `x0`
 satisfying stationarity `c + C *ᵥ x0 = ∑ k, ν k • a k` for some multipliers `ν` (of
-either sign) satisfies `qpObj c C x0 ≤ qpObj c C y` for every feasible `y`, provided `C`
-is positive semidefinite.
+either sign) satisfies `ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y` for every feasible
+`y`, provided `C` is positive semidefinite.
 
 This is `kkt_sufficient` for the inequality system `a k ⬝ᵥ x ≤ b k`, `-a k ⬝ᵥ x ≤ -b k`
 indexed by `κ ⊕ κ`, with the free multiplier `ν k` split into the nonnegative pair
@@ -240,7 +240,7 @@ indexed by `κ ⊕ κ`, with the free multiplier `ν k` split into the nonnegati
 theorem kkt_sufficient_of_eq {c : ι → ℝ} {C : Matrix ι ι ℝ} (hpsd : C.PosSemidef)
     {a : κ → ι → ℝ} {b : κ → ℝ} {x0 : ι → ℝ} (hfeas : ∀ k, a k ⬝ᵥ x0 = b k)
     {ν : κ → ℝ} (hstat : c + C *ᵥ x0 = ∑ k, ν k • a k) :
-    ∀ y, (∀ k, a k ⬝ᵥ y = b k) → qpObj c C x0 ≤ qpObj c C y := by
+    ∀ y, (∀ k, a k ⬝ᵥ y = b k) → ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y := by
   intro y hy
   refine kkt_sufficient hpsd (a := Sum.elim a (-a)) (b := Sum.elim b (-b))
     (u := Sum.elim (fun k ↦ max (-ν k) 0) fun k ↦ max (ν k) 0)

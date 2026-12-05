@@ -174,7 +174,7 @@ theorem bsV_strike_convexOn {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ :
     simp only [smul_eq_mul]
     rw [← integral_const_mul]
     exact integral_bsCall_payoff_eq_bsV (Q := gaussianReal 0 1) (Z := id)
-      ⟨hS, mem_Ioi.1 hK, hσ, hτ, HasLaw.id⟩
+      ⟨⟨hS, hσ, hτ, HasLaw.id⟩, mem_Ioi.1 hK⟩
 
 /-- **Put price is convex in the strike on `(0, ∞)`** — free from the call's
 strike-convexity: `bsP = bsV + (K·e^{-rτ} − S)` differs from `bsV` by an affine

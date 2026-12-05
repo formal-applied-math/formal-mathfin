@@ -33,17 +33,31 @@ LONG_FILE_LINES = 1500  # Mathlib's `linter.style.longFile` default
 LINE_LIMIT = 100  # Mathlib's `linter.style.longLine`
 
 _HEARTBEATS = re.compile(r"\bset_option\s+maxHeartbeats\b")
+# A public theorem's signature, up to `:=`, and a `_`-named binder in it: a hypothesis the proof
+# never reads, so the theorem states less than it proves (#184 shipped two such).
+_PUBLIC_THEOREM = re.compile(
+    r"^(?P<mods>(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|nonrec|public)\s+)*)"
+    r"(?:theorem|lemma)\s+\S+(?P<sig>.*?):=", re.S | re.M)
+_UNDERSCORE_BINDER = re.compile(r"[({]\s*(_[^\W\d][\w'₀-₉]*(?:\s+_[^\W\d][\w'₀-₉]*)*)\s*:")
+
+
+def underscore_binders(code: str) -> int:
+    """`_`-named binders in the signatures of the public theorems of comment-free `code`."""
+    return sum(len(b.group(1).split())
+               for m in _PUBLIC_THEOREM.finditer(code) if "private" not in m.group("mods")
+               for b in _UNDERSCORE_BINDER.finditer(m.group("sig")))
 _WHOLE_MATHLIB = re.compile(r"^(?:public\s+)?import\s+Mathlib\s*$", re.M)
 
 
 def source_metrics() -> dict[str, int]:
     from .program_tree import islands, load_nodes
 
-    heartbeats = whole = long_files = long_lines = 0
+    heartbeats = whole = long_files = long_lines = binders = 0
     for p in library.modules():  # aggregators: size and imports are their job
         src = p.read_text(encoding="utf-8")
         code = strip_comments(src)
         heartbeats += len(_HEARTBEATS.findall(code))
+        binders += underscore_binders(code)
         whole += bool(_WHOLE_MATHLIB.search(code))
         long_files += src.count("\n") + 1 > LONG_FILE_LINES
         long_lines += sum(len(line) > LINE_LIMIT for line in src.split("\n"))
@@ -54,6 +68,7 @@ def source_metrics() -> dict[str, int]:
         "long_files": long_files,
         "long_lines": long_lines,
         "nolints": nolints,
+        "underscore_binders": binders,
         # proved blueprint nodes no recorded edge ties to the main tree (tools/verify/program_tree.py)
         "blueprint_islands": len(islands(load_nodes())),
     } | layers.metrics() | doc_standard.coverage(doc_standard.all_docs())

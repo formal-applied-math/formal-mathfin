@@ -71,8 +71,7 @@ theorem bsV_spot_strictConvexOn {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (h
     StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun s ↦ bsV K r σ s τ) :=
   strictConvexOn_of_deriv2_pos' (convex_Ioi 0)
     (fun _ hS ↦ (hasDerivAt_bsV_S hK hσ hS hτ).continuousAt.continuousWithinAt)
-    fun _ hS ↦ (bsV_gamma_pos (r := r) hK hσ hS hτ).trans_eq
-      (hasDerivAt_deriv_bsV_S hK hσ hS hτ).deriv.symm
+    fun _ hS ↦ bsV_gamma_pos hK hσ hS hτ
 
 /-- **BS call price is convex in the spot on `(0, ∞)`** — the continuous-price face of
 S-convexity; the strict form is `bsV_spot_strictConvexOn`. -/

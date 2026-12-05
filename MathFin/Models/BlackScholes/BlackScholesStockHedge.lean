@@ -19,7 +19,7 @@ discounted Black–Scholes stock is `S̃_t = e^{−rt} S_t = S₀ exp(−σ²t/2
 Brownian motion with volatility `σ S̃`, so its price in the sense of `pricePath` is the one with
 `vol = σ S̃`.
 
-* `stockVol` is the class of `σ S̃` in `Lp ℝ 2 (trimMeasure T)`. It exists because `σ S̃` is
+* `stockVol` is the class of `σ S̃` in `Lp ℝ 2 (trimMeasureT T)`. It exists because `σ S̃` is
   predictable (`isStronglyPredictable_diffusion_pathAssets`) and its second moments are bounded on
   `[0, T]` by the lognormal moment (`memLp_two_diffusion_pathAssets`).
 * `pricePath_stockVol_ae_eq`: `pricePath` with volatility `stockVol` is, at every `t ≤ T`, almost
@@ -68,6 +68,8 @@ contract value, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
 open scoped NNReal
@@ -135,7 +137,7 @@ theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
     (S_0 r σ : ℝ) :
     MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
-      (trimMeasure (μ := μ) T hBmeas) :=
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
     (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) T _
     fun s hs ↦ integral_sq_diffusion_pathAssets_le hB S_0 r σ hs.2
@@ -151,17 +153,17 @@ theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : �
 
 /-! ### The discounted stock as a price -/
 
-/-- **The volatility of the discounted stock**, as a class of `Lp ℝ 2 (trimMeasure T)`: the
+/-- **The volatility of the discounted stock**, as a class of `Lp ℝ 2 (trimMeasureT T)`: the
 process `σ S̃_s = σ S₀ exp(−σ²s/2 + σB_s)`, the diffusion coefficient of `pathAssets S₀ 0 σ B`. -/
 noncomputable def stockVol (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 σ : ℝ) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   (memLp_two_diffusion_pathAssets hB hBmeas hBcont T S_0 0 σ).toLp _
 
 /-- The class `stockVol` is the process `σ S̃` almost everywhere. -/
 theorem stockVol_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 σ : ℝ) :
-    stockVol hB hBmeas hBcont T S_0 σ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    stockVol hB hBmeas hBcont T S_0 σ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 0 σ B () s ω :=
   MemLp.coeFn_toLp _
 
@@ -170,7 +172,7 @@ and a nonzero volatility `σ`: it is `σ S̃` with `S̃ > 0`. -/
 theorem stockVol_ne_zero (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) {S_0 σ : ℝ} (hS₀ : 0 < S_0)
     (hσ : σ ≠ 0) :
-    ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+    ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (stockVol hB hBmeas hBcont T S_0 σ : ℝ≥0 × Ω → ℝ) z ≠ 0 := by
   filter_upwards [stockVol_ae_eq hB hBmeas hBcont T S_0 σ] with z hz
   rw [hz]
