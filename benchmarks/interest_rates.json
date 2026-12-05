@@ -1841,6 +1841,32 @@
       }
     },
     {
+      "id": "mf-hjm-expected-discount",
+      "name": "HJM with Deterministic Integrated Volatility: E[D(t)] = P(0,t) under the Drift Condition",
+      "description": "For an HJM model bundle M on [0, H], a time t <= H with deterministic initial bond price P(0,t) = P, suppose the integrated drift condition alpha*(s,t) = sigma*(s,t)^2 / 2 holds for s in (0,t] almost surely, the integrated volatility is deterministic, sigma*(s,t) = F(s) with F in L^2((0,H]), and the integrability hypotheses of the fixed-time log-bond dynamics hold (the truncated volatilities are Bochner integrable in the maturity with jointly integrable representatives, the stochastic terms are jointly integrable, the drift is jointly integrable on (0,t]^2). Then the expected discount factor E[exp(-int_0^t f(s,s) ds)] equals P. This is the pricing hypothesis of mf-hjm-fixed-flows, obtained here only for a deterministic integrated volatility; the martingale property of the discounted bond for a general (stochastic) volatility is not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMDiscountExpectation\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.StochasticFubini (JointIntegrable)\n\n/-- In an HJM model with deterministic integrated volatility, `𝔼[exp(-∫₀ᵗ f(s,s) ds)] = P(0,t)`. -/\ntheorem hjm_expected_discount {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ ω, M.bond 0 t ω = P)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 t ×ˢ Ioc 0 t) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 t)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 t))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 t)) μ)\n    {F : ℝ → ℝ} (hF : MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H)))\n    (hdet : ∀ (s : ℝ≥0) ω, M.starVol s t ω = F s)\n    (hcond : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 t, M.starDrift s t ω = M.starVol s t ω ^ 2 / 2) :\n    ∫ ω, M.discount t ω ∂μ = P :=\n  M.integral_discount_eq htH hP hα hφ hψ hX hF hdet hcond\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton drift condition and the discounted bond (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.integral_discount_eq in MathFin/Models/Rates/HJMDiscountExpectation.lean: the fixed-time log-bond dynamics at T = t (log_bond_dynamics, P(t,t) = 1) give int_0^t r = int_0^t alpha*(s,t) ds + (int sigma*(.,t) dB)_t - log P(0,t); with alpha* = F^2/2 and the Ito integral of the deterministic F equal to the Wiener integral (wienerIntegralLp_eq_itoIntegralCLM, F vanishing after t), D(t) = exp(-(m + W)) a.s., and the Wiener exponential moment integral_exp_neg_add_mul_wienerIntegralLp gives E[D(t)] = P. SCOPE: deterministic integrated volatility only (a hypothesis); the integrability hypotheses and the drift condition are assumptions; the discounted bond is not shown to be a martingale in general. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-deterministic-bond-market-pricing-measure",
       "name": "Every Probability Measure Prices the Deterministic-Rates Bond Market, and the Bond Price Is the Price of a Unit Payment",
       "description": "The deterministic-rates bond market (deterministicMarket P N hN tau: a deterministic positive numeraire N, the bank account, and for each i the zero-coupon bond of maturity tau i worth N t / N (tau i) at t, with the trivial filtration) is a Market, every probability measure P is a pricing measure of it at every horizon T (Market.IsPricingMeasure: the deflated bond 1 / N (tau i) is constant, hence a martingale), and the market price (Market.price) of a unit payment at tau i, under the reference measure P (the library lemma holds under any probability measure), is the bond's price N 0 / N (tau i) = asset i 0. Deterministic rates only: stochastic short-rate models (Vasicek, Hull-White) are not shown to be markets here.",

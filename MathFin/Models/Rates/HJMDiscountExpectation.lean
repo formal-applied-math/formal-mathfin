@@ -72,7 +72,7 @@ theorem coeFn_detEmbed (H : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {F : ℝ
     (hF : MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H))) :
     ⇑(WienerIntegralIto.detEmbed (μ := μ) H hBmeas (hF.toLp F))
       =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   have hcoe := WienerIntegralIto.measurePreserving_coe_timeMeasureHorizon H
   have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
   have h1 : ⇑(Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe (hF.toLp F))
@@ -142,15 +142,15 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
     (hcoe.integrable_comp_emb ItoIntegralL2.measurableEmbedding_nnrealCoe).2 hint
   have hQ : ∫ x in Ioc (0 : ℝ) H, f x ^ 2 = ∫ s in Ioc 0 t, F s ^ 2 ∂timeMeasure := by
     have e1 : ∫ x in Ioc (0 : ℝ) H, f x ^ 2 = ∫ x in Ioc (0 : ℝ) H, F x ^ 2 :=
-      integral_congr_ae (hfF.mono fun x hx ↦ by show f x ^ 2 = F x ^ 2; rw [hx])
+      integral_congr_ae (hfF.mono fun x hx ↦ by change f x ^ 2 = F x ^ 2; rw [hx])
     have e2 : ∫ x in Ioc (0 : ℝ) H, F x ^ 2 = ∫ x in Ioc (0 : ℝ) t, F x ^ 2 :=
-      setIntegral_eq_of_subset_of_forall_diff_eq_zero measurableSet_Ioc
+      setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
         (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 htH)) fun x hx ↦ by
           have hxt : (t : ℝ) < x := by
             by_contra h
             exact hx.2 ⟨hx.1.1, not_lt.1 h⟩
           lift x to ℝ≥0 using hx.1.1.le
-          show F (x : ℝ) ^ 2 = 0
+          change F (x : ℝ) ^ 2 = 0
           rw [← hdet x ω₀, M.starVol_of_ge (NNReal.coe_lt_coe.1 hxt).le]
           simp
     rw [e1, e2]

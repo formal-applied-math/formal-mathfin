@@ -86,6 +86,11 @@ once for any continuous linear map, and each integral is an instance.
   Bochner integrability of the family, the joint integrability of its representatives and of the
   stochastic terms are hypotheses. Corpus entries `mf-hjm-log-bond-pathwise` and
   `mf-hjm-log-bond-dynamics-fixed-time`.
+* `HJMModel.integral_discount_eq` (`Models/Rates/HJMDiscountExpectation.lean`): for a deterministic
+  integrated volatility `σ*(s,t) = F(s)`, `F ∈ L²`, and the integrated drift condition on `(0,t]`,
+  `𝔼[D(t)] = P(0,t)`: the pricing hypothesis of `value_fixedFlows_hjm`, from the fixed-time
+  log-bond dynamics at `T = t` and the Wiener exponential moment. Corpus entry
+  `mf-hjm-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
