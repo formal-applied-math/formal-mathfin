@@ -112,13 +112,13 @@ lemma sub_const {m : ℝ} (h : SuperReplicates z (fun n ↦ Y n + m) x θ) :
 /-- Scaling a claim by `c ≥ 0` scales its superreplicating capital and portfolio by `c`. -/
 lemma smul (h : SuperReplicates z Y x θ) {c : ℝ} (hc : 0 ≤ c) :
     SuperReplicates z (fun n ↦ c * Y n) (c * x) (c • θ) := fun n ↦ by
-  simp only [Matrix.smul_vecMul, Pi.smul_apply, smul_eq_mul]
+  simp only [Matrix.smul_vecMul c θ z, Pi.smul_apply, smul_eq_mul]
   linarith [mul_le_mul_of_nonneg_left (h n) hc]
 
 /-- Superreplicating two claims superreplicates their sum, at the sum of the capitals. -/
 lemma add (h : SuperReplicates z Y x θ) (h' : SuperReplicates z Y' x' θ') :
     SuperReplicates z (fun n ↦ Y n + Y' n) (x + x') (θ + θ') := fun n ↦ by
-  simp only [Matrix.add_vecMul, Pi.add_apply]
+  simp only [Matrix.add_vecMul z θ θ', Pi.add_apply]
   linarith [h n, h' n]
 
 end SuperReplicates
@@ -130,7 +130,7 @@ lemma exists_superReplicates : ∃ x θ, SuperReplicates z Y x θ :=
   ⟨∑ n, |Y n|, 0, fun n ↦ by
     have := Finset.single_le_sum (f := fun n ↦ |Y n|) (fun i _ ↦ abs_nonneg (Y i))
       (Finset.mem_univ n)
-    simpa [Matrix.zero_vecMul] using (le_abs_self (Y n)).trans this⟩
+    simpa [Matrix.zero_vecMul z] using (le_abs_self (Y n)).trans this⟩
 
 /-- A lower bound of every superreplicating capital is a lower bound of the superhedging price. -/
 lemma le_superhedgingPrice_of_forall {a : ℝ}

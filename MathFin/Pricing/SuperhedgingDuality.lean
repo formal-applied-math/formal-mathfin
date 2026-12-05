@@ -140,7 +140,7 @@ theorem martingalePrice_eq_of_replicates (z : Fin M → Fin N → ℝ) {Y : Fin 
     (hrep : ∀ n, Y n = x + (θ ᵥ* z) n) :
     ∑ n, q n * Y n = x := by
   have hneg : SuperReplicates z (-Y) (-x) (-θ) := fun n ↦ by
-    simp only [Matrix.neg_vecMul, Pi.neg_apply, hrep n, neg_add, le_refl]
+    simp only [Matrix.neg_vecMul θ z, Pi.neg_apply, hrep n, neg_add, le_refl]
   have hlow := emm_le_superReplication z (-Y) hq hneg
   simp only [Pi.neg_apply, mul_neg, Finset.sum_neg_distrib, neg_le_neg_iff] at hlow
   exact le_antisymm (emm_le_superReplication z Y hq fun n ↦ (hrep n).le) hlow
