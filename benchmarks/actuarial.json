@@ -557,7 +557,7 @@
     {
       "id": "mf-aggregate-claims",
       "name": "The Aggregate Claims' Mean and Variance",
-      "description": "For a Poisson(λ·t) claim count N independent of i.i.d. claim sizes whose moment generating function is finite near 0, the aggregate claims Σ_{i<N} Xᵢ have mean λt·E[X₀] and variance λt·E[X₀²] — the first two moments of the aggregate claims S_t at the fixed date t; the claims process in t and its compensated martingale are not stated. Both are read off the compound-Poisson cumulant generating function λ(M(θ) − 1) at the origin.",
+      "description": "For a Poisson(λ·t) claim count N independent of i.i.d. claim sizes whose moment generating function is finite near 0, the aggregate claims Σ_{i<N} Xᵢ have mean λt·E[X₀] and variance λt·E[X₀²] — the first two moments of the aggregate claims S_t at the fixed date t; the claims process in t and its compensated martingale are the entry mf-compensated-claims-martingale. A finite moment generating function near 0 gives the first two moments, which Wald's identity and the compound-Poisson variance then evaluate.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Insurance.AggregateClaims\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\n/-- The aggregate claims of a Poisson process of rate `lam` up to time `t`: the compound sum\nof i.i.d. claim sizes of a Poisson(`lam * t`) count. -/\ntheorem aggregate_claims_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    ∫ ω, compoundSum N X ω ∂P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ∂P :=\n  integral_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n\ntheorem aggregate_claims_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (lam t : ℝ≥0)\n    (hN : HasLaw N (poissonMeasure (lam * t)) P) (hindep : iIndepFun X P)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) P P) (hNX : IndepFun N (fun ω i ↦ X i ω) P)\n    (hX : 0 ∈ interior (integrableExpSet (X 0) P)) :\n    variance (compoundSum N X) P = ((lam * t : ℝ≥0) : ℝ) * ∫ ω, X 0 ω ^ 2 ∂P :=\n  variance_compoundSum_of_poissonCount X (lam * t) hN hindep hident hNX hX\n"
@@ -575,7 +575,94 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Insurance/AggregateClaims.lean, stated at one fixed date: the moments are read off the cumulant generating function near 0 (Mathlib's deriv_cgf_zero and variance_tilted_mul at 0), the route of the jump-diffusion log-return moments. The exponential-moment hypothesis (claim MGF finite near 0) is stronger than the moments need: E|X_0| < ∞ and E[X_0^2] < ∞ suffice, and those weaker forms are not formalized. The compensated claims process S_t − λμ₁t, a martingale in the filtration of the count, is not covered: it needs the counting process's independent increments, which the library does not have (PoissonCounting.map_count_eq_poissonMeasure is the one-time marginal law only)."
+        "formalization_scope": "Full formal proof in MathFin/Insurance/AggregateClaims.lean, stated at one fixed date: a moment generating function finite near 0 gives the claims a first and second moment, and the statements are then Wald's identity and the variance of a compound-Poisson sum (IsCompoundPoisson.integral_compoundSum and .variance_compoundSum, MathFin/Probability/Jumps/CompoundPoissonMoments.lean). The exponential-moment hypothesis is stronger than the moments need; the statements under only E|X_0| < ∞ and E[X_0²] < ∞ are the entry mf-compound-poisson-wald-moments, and the compensated claims martingale is mf-compensated-claims-martingale."
+      }
+    },
+    {
+      "id": "mf-compound-poisson-wald-moments",
+      "name": "Mean and Variance of a Compound-Poisson Sum from First and Second Moments",
+      "description": "For a Poisson(Λ) claim count independent of i.i.d. claim sizes, the compound sum Σ_{i<N} X_i has mean Λ·E[X₀] when E|X₀| < ∞, and, when E[X₀²] < ∞, it is square-integrable with variance Λ·E[X₀²]. Only a first, respectively second, moment of the claim size is assumed; no exponential-moment hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Jumps.CompoundPoissonMoments\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compound_poisson_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X) (hX : Integrable (X 0) μ) :\n    ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ :=\n  h.integral_compoundSum hX\n\ntheorem compound_poisson_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : Ω → ℕ} {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X)\n    (hX : MemLp (X 0) 2 μ) :\n    variance (compoundSum N X) μ = Λ * ∫ ω, X 0 ω ^ 2 ∂μ :=\n  h.variance_compoundSum hX\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Wald's identity and the variance of a compound Poisson sum (Asmussen and Albrecher, Ruin Probabilities, Ch. I; Klugman-Panjer-Willmot, Loss Models)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "KlugmanPanjerWillmot"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Jumps/CompoundPoissonMoments.lean (IsCompoundPoisson: a Poisson count independent of i.i.d. summands): the count is frozen with the independence lemma, the n-claim sum has mean n·E[X₀] and second moment n·Var[X₀] + (n·E[X₀])², and the Poisson moments integrate the count out. The same statements hold for the canonical law (integral_id_compoundPoissonMeasure, variance_id_compoundPoissonMeasure). The MGF-based statements of mf-aggregate-claims are corollaries."
+      }
+    },
+    {
+      "id": "mf-compensated-claims-martingale",
+      "name": "The Compensated Claims Process Is a Martingale",
+      "description": "If the aggregate claims S form a compound-Poisson process of rate λ and claim law F (a JumpDiffusionProcess with zero drift and volatility: adapted to a filtration 𝓕, S₀ = 0, each increment independent of 𝓕_s with the compound-Poisson law of rate λ(t − s)), and F has a first moment, then S_t − λ·E[X]·t is an 𝓕-martingale; moreover the surplus u + c t − S_t has mean u + (c − λE[X])t. The process is a hypothesis: no construction of the claims process from Poisson arrivals is given.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compensated_claims_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {S : ℝ≥0 → Ω → ℝ} {lam : ℝ≥0} {F : Measure ℝ}\n    [IsProbabilityMeasure F] (h : JumpDiffusionProcess P 𝓕 S 0 0 lam F) (hF : Integrable id F) :\n    Martingale (fun (t : ℝ≥0) ω ↦ S t ω - lam * (∫ x, x ∂F) * t) 𝓕 P :=\n  martingale_compensated_claims h hF\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Compensated compound Poisson process (Asmussen and Albrecher, Ruin Probabilities, Ch. I)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Insurance/CompensatedClaims.lean from the additive companion of the exponential martingale (martingale_sub_of_indep_increments): each increment is independent of the past and has mean λE[X](t − s) (Wald, from the jump-diffusion increment law). The hypothesis is the law of the increments given the past (JumpDiffusionProcess); constructing such a process from Poisson arrivals and independent claims is not formalized."
+      }
+    },
+    {
+      "id": "mf-cramer-lundberg-continuous-time-ruin-bound",
+      "name": "Lundberg's Inequality for the Continuous-Time Cramér–Lundberg Surplus",
+      "description": "For nonnegative claims X_k and waiting times T_k whose gaps c·T_k − X_k are i.i.d., T₀ ~ Exp(λ) independent of X₀, N the counting process of the arrival times Σ_{k<n} T_k (n ≤ N_t iff the n-th arrival is at most t), and R > 0 with λ(E[e^{R X₀}] − 1) − cR = 0, the probability that the surplus u + c t − Σ_{i<N_t} X_i is negative at some time t ≥ 0 is at most e^{−Ru}. Ruin of the continuous-time surplus is shown equivalent, path by path, to ruin of the embedded walk. The i.i.d. gap hypothesis and the Exp(λ) law of the first waiting time are assumed; the Poisson process is not constructed from them.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem cramer_lundberg_continuous_time_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)\n    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsClaimCount T N)\n    (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (hTm : ∀ k, Measurable (T k))\n    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_ruin_le u hlam hc hR hN hT0 hX0 hTm hXm hindep hident hpair hT hadj\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Cramér–Lundberg model and Lundberg's inequality (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and the embedded-walk bound of mf-cramer-lundberg-embedded-ruin-bound applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and the adjustment coefficient is assumed here (existence under net profit is the next entry)."
+      }
+    },
+    {
+      "id": "mf-lundberg-adjustment-coefficient-exists",
+      "name": "Existence of the Lundberg Adjustment Coefficient under Net Profit",
+      "description": "For a nonnegative claim X whose moment generating function is finite on a neighbourhood of R₁ > 0, a rate λ and a premium rate c with c > λE[X] (net profit) and λ(M(R₁) − 1) ≥ c·R₁, there is R in (0, R₁] solving the Cramér–Lundberg equation λ(M(R) − 1) − cR = 0. The condition at R₁ (the claim MGF is large enough somewhere) is a hypothesis, not derived from the claim law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem lundberg_adjustment_coefficient_exists {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {lam c R₁ : ℝ}\n    (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))\n    (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)\n    (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :\n    ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r :=\n  exists_isLundbergAdjustmentCoefficient hXm hX0 hR₁ hR₁0 hprofit hlarge\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Adjustment coefficient (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Insurance/CramerLundbergProcess.lean: g(R) = λ(M(R) − 1) − cR is continuous on the interval, vanishes at 0 with slope λE[X] − c < 0 (derivative of the moment generating function, hasDerivAt_mgf), is negative just right of 0 and nonnegative at R₁, and the intermediate value theorem gives the root. Existence only: positivity of the root, not uniqueness; the largeness condition at R₁ is a hypothesis."
       }
     }
   ]

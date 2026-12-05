@@ -25,6 +25,9 @@ import MathFin.Pricing.MarketCompleteness
 import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.BlackScholes.Call
+import MathFin.Models.Jumps.JumpDiffusionLevy
+import MathFin.Insurance.CramerLundbergProcess
+import MathFin.Insurance.CompensatedClaims
 import MathFin.Models.BlackScholes.PDE
 import MathFin.Models.BlackScholes.ImpliedVolExistence
 import MathFin.Models.BlackScholes.ImpliedVolNewton
@@ -2341,3 +2344,29 @@ attribute [blueprint "thm:cramer-lundberg-claims"
   the companion `variance_compoundSum_of_poissonCount` gives
   $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$. -/)]
   MathFin.integral_compoundSum_of_poissonCount
+
+attribute [blueprint "thm:jump-diffusion-law"
+  (title := "Compound-Poisson and jump-diffusion law")
+  (statement := /-- The compound-Poisson law $\mathrm{CP}(\Lambda,\nu)$ is the law of
+  $\sum_{i<N}J_i$ for $N\sim\mathrm{Poisson}(\Lambda)$ independent of i.i.d. $J_i\sim\nu$; its
+  characteristic function is $\exp(\Lambda(\hat\nu - 1))$, so
+  $\mathrm{CP}(\Lambda_1,\nu) * \mathrm{CP}(\Lambda_2,\nu) = \mathrm{CP}(\Lambda_1 + \Lambda_2,\nu)$.
+  The jump-diffusion increment law over a time $\tau$ is the convolution
+  $N(b\tau,\sigma^2\tau) * \mathrm{CP}(\Lambda\tau,\nu)$, with characteristic function
+  $e^{\tau\psi}$, and these laws form a convolution semigroup in $\tau$. -/)]
+  MathFin.jumpDiffusionIncrementLaw_conv
+
+attribute [blueprint "thm:compensated-claims-martingale"
+  (title := "Compensated claims martingale")
+  (statement := /-- If the aggregate claims $S$ form a compound-Poisson process of rate $\lambda$
+  and integrable claim law $F$ (independent increments of the compound-Poisson law, adapted to
+  $\mathcal F$), then $S_t - \lambda\,\mathbb{E}[X]\,t$ is an $\mathcal F$-martingale. -/)]
+  MathFin.martingale_compensated_claims
+
+attribute [blueprint "thm:lundberg-ruin-bound"
+  (title := "Lundberg ruin bound")
+  (statement := /-- For a surplus $u + ct - \sum_{i \le N_t} X_i$ with claim arrivals counted by
+  $N$, an adjustment coefficient $R > 0$ ($\lambda(M(R)-1) = cR$) and the Poisson-arrival
+  hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
+  most $e^{-Ru}$. -/)]
+  MathFin.cramerLundberg_ruin_le

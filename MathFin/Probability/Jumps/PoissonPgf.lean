@@ -84,6 +84,24 @@ theorem integral_pow_poissonMeasure (r : ℝ≥0) (x : ℝ) :
   simp_rw [smul_eq_mul]
   exact tsum_poisson_weights_mul_pow r x
 
+/-- **Poisson probability generating function over `ℂ`**: `E[zᴺ] = e^{r(z−1)}` for `N ∼ Poisson(r)`
+and every `z : ℂ`. It evaluates the characteristic function of a compound Poisson sum at
+`z = 𝔼[e^{itX}]` (`charFun_compoundPoissonMeasure`). -/
+theorem integral_pow_poissonMeasure_complex (r : ℝ≥0) (z : ℂ) :
+    ∫ n, z ^ n ∂(poissonMeasure r) = Complex.exp ((r : ℂ) * (z - 1)) := by
+  rw [integral_poissonMeasure r (fun n ↦ z ^ n)]
+  have h (n : ℕ) : (Real.exp (-(r : ℝ)) * (r : ℝ) ^ n / n ! : ℝ) • z ^ n
+      = (Real.exp (-(r : ℝ)) : ℂ) * (((r : ℂ) * z) ^ n / n !) := by
+    rw [Complex.real_smul]
+    push_cast
+    ring
+  simp_rw [h]
+  rw [tsum_mul_left, (NormedSpace.expSeries_div_hasSum_exp ((r : ℂ) * z)).tsum_eq,
+    ← Complex.exp_eq_exp_ℂ, Complex.ofReal_exp, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
 /-- `n ↦ xⁿ` is integrable against `Poisson(r)` for every `x : ℝ`: the weighted absolute values
 `∑ₙ e^{−r} rⁿ/n! · |x|ⁿ` sum to `e^{r(|x|−1)}`. -/
 lemma integrable_pow_poissonMeasure (r : ℝ≥0) (x : ℝ) :

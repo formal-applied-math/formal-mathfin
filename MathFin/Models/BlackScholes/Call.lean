@@ -119,6 +119,33 @@ structure BSCallHyp {Ω : Type*} {mΩ : MeasurableSpace Ω}
   T_pos : 0 < T
   Z_law : HasLaw Z (gaussianReal 0 1) Q
 
+/-- The neutral lognormal hypothesis: under `Q`, `S_T = S_0 · exp((μ − σ²/2)T + σ√T · Z)` with
+`Z ~ N(0, 1)`, a positive start `S_0`, volatility `σ` and horizon `T`. The slot `μ` is the drift of
+the lognormal move and carries no meaning of its own: it is the interest rate when `Q` is the
+risk-neutral measure (`BSCallHyp`), and the physical drift in a statement about a price under the
+real-world measure. There is no strike: an option or a barrier adds its own positive level. -/
+structure LognormalHyp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (Q : Measure Ω) [IsProbabilityMeasure Q]
+    (S_0 μ σ T : ℝ) (Z : Ω → ℝ) : Prop where
+  S_0_pos : 0 < S_0
+  σ_pos : 0 < σ
+  T_pos : 0 < T
+  Z_law : HasLaw Z (gaussianReal 0 1) Q
+
+/-- **The Black–Scholes hypothesis is the lognormal hypothesis with a positive strike**: forget the
+strike. -/
+theorem BSCallHyp.toLognormalHyp {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K r σ T Z) :
+    LognormalHyp Q S_0 r σ T Z :=
+  ⟨h.S_0_pos, h.σ_pos, h.T_pos, h.Z_law⟩
+
+/-- **A lognormal price with a positive strike is a Black–Scholes setup**: the rate slot reads the
+drift `μ` and the strike is any positive level (an option strike, a default barrier). -/
+theorem LognormalHyp.toBSCallHyp {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {S_0 μ σ T : ℝ} {Z : Ω → ℝ} (h : LognormalHyp Q S_0 μ σ T Z)
+    {K : ℝ} (hK : 0 < K) : BSCallHyp Q S_0 K μ σ T Z :=
+  ⟨h.S_0_pos, hK, h.σ_pos, h.T_pos, h.Z_law⟩
+
 /-- `d₁` parameter in the BS formula. -/
 noncomputable def bsd1 (S_0 K r σ T : ℝ) : ℝ :=
   (Real.log (S_0 / K) + (r + σ^2 / 2) * T) / (σ * Real.sqrt T)
