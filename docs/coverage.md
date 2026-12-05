@@ -4332,7 +4332,8 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `submartingale_optional_sampling` now consumes Mathlib's
 > `Submartingale.monotone_predictablePart` (the local helper had re-derived it
 > verbatim) and documents the BrownianMotion package's `sorry`-stubbed `⊓`-form
-> sibling as an upstream-donation candidate;
+> sibling as an upstream-donation candidate (since removed, 2026-12-04: BrownianMotion
+> proved the `⊓` form, and `mart-thm-2.3.6` wraps it);
 > `portfolioVarN_covariance_eq_variance` consumes `variance_sum'` instead of
 > re-tracing its bilinearity chain; **Newton sharpened to the textbook
 > constant** — `(L/(2m))·e²` via the integral form of the Taylor remainder,

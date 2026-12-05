@@ -22,7 +22,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 What the general-filtration Itô integral (`Filtered/Common*.lean`) and the stack built on the
 natural filtration share, and what neither owns: the time axis, the elementary integrand, the
 natural Brownian filtration, and the small measure-theoretic and arithmetic lemmas both stacks
-cite. This module imports no Itô-integral module, so each stack can import it without the other.
+cite. It imports neither stack, so each stack can import it without the other.
 
 ## Main definitions
 
@@ -126,8 +126,8 @@ lemma timeMeasure_Ioc_inter (a b c d : ℝ≥0) :
       = ENNReal.ofReal (min (b : ℝ) d - max (a : ℝ) c) := by
   rw [Set.Ioc_inter_Ioc, timeMeasure_Ioc, NNReal.coe_min, NNReal.coe_max]
 
-/-- `timeMeasure` is finite on compacts (comap of `volume`, which is, along the
-continuous measurable embedding `ℝ≥0 ↪ ℝ`). -/
+/-- `timeMeasure` is finite on compacts: it is the comap of `volume` along the continuous
+measurable embedding `ℝ≥0 ↪ ℝ`. -/
 instance : IsFiniteMeasureOnCompacts timeMeasure :=
   IsFiniteMeasureOnCompacts.comap' volume NNReal.continuous_coe measurableEmbedding_nnrealCoe
 
@@ -141,9 +141,9 @@ lemma timeMeasure_singleton (a : ℝ≥0) : timeMeasure {a} = 0 := by
 
 
 /-- **The elementary integrand** `Z·1_{(a,b]}`: a bounded weight on `Ω` switched on over a
-time band. It is the atom of every simple process (`rectTerm` below is this at the band `p`
-with weight `V.value p`) and, in the tower above, the integrand on which a stochastic integral
-is pinned to its Riemann–Stieltjes value. It depends on neither the driver nor the
+time band. It is the atom of every simple process (`rectTerm` in `Filtered/CommonL2` is this at
+the band `p` with weight `V.value p`) and the integrand on which a stochastic integral is pinned
+to its Riemann–Stieltjes value. It depends on neither the driver nor the
 filtration. -/
 noncomputable def elemIntegrand (a b : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
   fun z ↦ (Set.Ioc a b).indicator (fun _ ↦ (1 : ℝ)) z.1 * Z z.2
@@ -161,10 +161,10 @@ end ItoIntegralL2
 
 namespace ItoIntegralProcessGeneral
 
-/-- **Band-overlap reconciliation (pure ℝ).** B1a's time-indexed isometry expresses the
+/-- **Band-overlap reconciliation (pure ℝ).** The time-indexed Itô isometry expresses the
 overlap of two predictable rectangles as `max 0 (min(p.2∧t, q.2∧t) − max(p.1∧t, q.1∧t))`
 (each endpoint individually truncated at `t`), whereas the band-restricted cross-integral
-(`integral_rectTerm_mul_band`) produces `max 0 (min(p.2∧q.2, t) − max(p.1, q.1))` (the joint
+(in `Filtered/CommonProcessIsometry`) produces `max 0 (min(p.2∧q.2, t) − max(p.1, q.1))` (the joint
 overlap intersected with `(0,t]`). These are equal: both measure the length of
 `(p.1,p.2] ∩ (q.1,q.2] ∩ (0,t]`. When the joint overlap is nonempty its left endpoint
 `max p.1 q.1 < t`, so the individual `∧t`-truncations on the left are inert; when empty,
