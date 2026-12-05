@@ -36,7 +36,6 @@ conjugate pair roots, trace form signature, irreducible quadratic, SVI, MSC 91G2
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 /-- The quadratic `(X − a)² + b²`. -/
@@ -89,5 +88,4 @@ theorem weightedTraceForm_quadratic_signature (a b : ℝ) (hb : b ≠ 0)
   obtain ⟨u, hu⟩ := quadraticRoot_has_imaginary a b hb r hr
   exact weightedTraceForm_signature_zero_of_imaginary _ q u hu
 
-end SVI
 end MathFin

@@ -30,7 +30,6 @@ Hermite trace form, associated polynomial, signature, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 /-- Changing the defining polynomial by a unit preserves the weighted trace
@@ -54,5 +53,4 @@ theorem weightedTraceForm_associated_signature (f g q : ℝ[X])
       formSignature (weightedTraceForm g q).toQuadraticMap :=
   formSignature_eq_of_equivalent (weightedTraceForm_associated_equivalent f g q h)
 
-end SVI
 end MathFin

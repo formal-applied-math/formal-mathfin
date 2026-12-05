@@ -61,7 +61,7 @@ theorem svi_critical_value_criterion (p : Params) (hs : 0 < p.sigma)
         (polynomial p).eval c < 0 := by
   rw [durrleman_nonneg_iff p hs hw]
   simp_rw [← eval_polynomial]
-  exact polynomial_nonneg_criterion (polynomial p) hd
+  exact Polynomial.polynomial_nonneg_criterion (polynomial p) hd
 
 /-- The expression is built from the actual first and second derivatives. -/
 theorem durrleman_eq_derivatives (p : Params) (hs : 0 < p.sigma) (k : ℝ) :
@@ -73,6 +73,17 @@ theorem durrleman_eq_derivatives (p : Params) (hs : 0 < p.sigma) (k : ℝ) :
   rfl
 
 open scoped BigOperators
+
+/-- The sign identity behind the four Tarski queries: the signed combination of four signs is `4`
+exactly when `c > 0` and `v < 0`. -/
+theorem four_sign_selector (c v : ℝ) :
+    sign (c^2*v^2) + sign (c*v^2) - sign (c^2*v) - sign (c*v) =
+      if 0 < c ∧ v < 0 then 4 else 0 := by
+  rcases lt_trichotomy c 0 with hc | rfl | hc <;>
+    rcases lt_trichotomy v 0 with hv | rfl | hv <;>
+    simp [sign, *, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg,
+      mul_pos_of_neg_of_neg, sq_pos_of_neg,
+      not_lt_of_ge, le_of_lt]
 
 /-- The Tarski query of `q` on a finite set of points: the sum of the signs of its values. -/
 noncomputable def tarskiQuery (roots : Finset ℝ) (q : ℝ → ℝ) : ℤ :=

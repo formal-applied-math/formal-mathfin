@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Probability.Analysis.RealRoots.TraceForm
-public import MathFin.Models.ModelFree.SVI.Certificate.ClearedSignature
+public import MathFin.Probability.Analysis.RealRoots.MatrixSignature
 public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
 
 /-! # The Hermite matrix and the trace form have the same signature
@@ -31,7 +31,6 @@ Hermite matrix, trace form, signature invariance, change of basis, SVI, MSC 91G2
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Matrix
 
 /-- Taking a matrix in any basis preserves the quadratic-form signature. -/
@@ -59,5 +58,4 @@ theorem hermite_signature_eq_trace_signature (f q : Polynomial ℝ) (hf : f ≠ 
     hermite_eq_traceForm_matrix f q hf]
   exact matrixSignature_toMatrix (AdjoinRoot.powerBasis hf).basis (weightedTraceForm f q)
 
-end SVI
 end MathFin

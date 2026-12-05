@@ -35,7 +35,6 @@ quadratic form signature, orthogonal product, sum of squares signature, SVI, MSC
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open scoped BigOperators
 
 private theorem sign_indicators (a : ℝ) :
@@ -94,5 +93,4 @@ theorem formSignature_prod {V W : Type*} [AddCommGroup V] [Module ℝ V]
     formSignature_eq_of_equivalent (show QuadraticMap.Equivalent R _ from ⟨f⟩)]
   simp [formSignature_weightedSumSquares, Fintype.sum_sum_type]
 
-end SVI
 end MathFin

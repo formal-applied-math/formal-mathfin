@@ -34,7 +34,6 @@ trace form signature, complex roots, hyperbolic quadratic form, SVI, MSC 91G20, 
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 
 /-- Multiplication by a square root of -1 is an invertible real-linear map. -/
 noncomputable def imaginaryMulEquiv {A : Type*} [CommRing A] [Algebra ℝ A]
@@ -81,5 +80,4 @@ theorem weightedTraceForm_signature_zero_of_imaginary (f q : Polynomial ℝ)
       _ = _ := by rw [hu]; ring
   rw [he, map_neg, neg_neg]
 
-end SVI
 end MathFin

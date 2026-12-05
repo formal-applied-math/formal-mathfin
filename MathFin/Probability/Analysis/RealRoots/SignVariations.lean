@@ -39,9 +39,7 @@ JEL G13
 
 set_option maxRecDepth 2000
 
-namespace MathFin
-namespace SVI
-open Polynomial
+namespace Polynomial
 
 /-- Substituting `-X` into a monomial multiplies its coefficient by `(-1)^n`. -/
 theorem monomial_comp_neg (n : ℕ) (a : ℝ) :
@@ -131,6 +129,10 @@ theorem signVariations_pair_bound (P : ℝ[X]) :
         by split <;> omega
       omega
 
+end Polynomial
+
+namespace Multiset
+
 /-- A real multiset splits into its positive, negative and zero elements. -/
 theorem countP_pos_add_countP_neg_add_count_zero (s : Multiset ℝ) :
     s.countP (0 < ·) + s.countP (· < 0) + s.count 0 = s.card := by
@@ -145,6 +147,10 @@ theorem countP_pos_add_countP_neg_add_count_zero (s : Multiset ℝ) :
     · simp [ha, not_lt_of_ge ha.le, Ne.symm (ne_of_gt ha)]
       omega
 
+end Multiset
+
+namespace Polynomial
+
 /-- Descartes' rule is exact when all roots are real, with multiplicities and
 zero roots handled without nondegeneracy assumptions. -/
 theorem signVariations_eq_pos_roots (P : ℝ[X]) (hs : P.Splits) :
@@ -154,9 +160,19 @@ theorem signVariations_eq_pos_roots (P : ℝ[X]) (hs : P.Splits) :
   simp only
       [roots_comp_neg_X, Multiset.countP_map, neg_pos, ← Multiset.countP_eq_card_filter] at hneg
   have hbound := signVariations_pair_bound P
-  have hsum := countP_pos_add_countP_neg_add_count_zero P.roots
+  have hsum := Multiset.countP_pos_add_countP_neg_add_count_zero P.roots
   rw [count_roots, rootMultiplicity_eq_natTrailingDegree', ← hs.natDegree_eq_card_roots] at hsum
   omega
+
+end Polynomial
+
+namespace MathFin
+open Polynomial
+
+/-- Characteristic coefficient sign rule. Its identification with spectral
+signature, including singular matrices, is `signatureTest_eq_matrixSignature`. -/
+noncomputable def signatureTest {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℤ :=
+  (M.charpoly.signVariations : ℤ) - ((M.charpoly.comp (-X)).signVariations : ℤ)
 
 /-- The exact characteristic-coefficient rule for any real symmetric matrix. -/
 theorem signatureTest_eq_root_counts {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
@@ -168,5 +184,4 @@ theorem signatureTest_eq_root_counts {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
   rw [signVariations_eq_pos_roots _ hs, signVariations_eq_pos_roots _ hs.comp_neg_X]
   simp only [roots_comp_neg_X, Multiset.countP_map, neg_pos, ← Multiset.countP_eq_card_filter]
 
-end SVI
 end MathFin

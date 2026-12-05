@@ -36,7 +36,6 @@ JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 private theorem unit_trace_signature (f q : ℝ[X]) (hf : IsUnit f) :
@@ -111,5 +110,4 @@ theorem hermite_signature (f q : ℝ[X]) (hf : f ≠ 0) :
       ∑ c ∈ f.roots.toFinset, sign (q.eval c) := by
   rw [hermite_signature_eq_trace_signature f q hf, weightedTraceForm_signature f q hf]
 
-end SVI
 end MathFin

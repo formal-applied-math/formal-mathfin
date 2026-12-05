@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Probability.Analysis.RealRoots.CriticalPoints
+public import MathFin.Init
 public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import Mathlib.Analysis.RCLike.Lemmas
 
@@ -36,7 +36,9 @@ rank-one quadratic form, signature of a form, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
+
+/-- The sign of a real number as an integer: `1`, `-1` or `0`. -/
+noncomputable def sign (x : ℝ) : ℤ := if 0 < x then 1 else if x < 0 then -1 else 0
 
 /-- The signature `sigPos − sigNeg` of a real quadratic form. -/
 noncomputable def formSignature {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -116,5 +118,4 @@ theorem formSignature_rankOne {V : Type*} [AddCommGroup V] [Module ℝ V]
     have hp : sigPos Q = 1 := by omega
     simp [formSignature, ← sigPos_neg, hp, hn, sign, ha]
 
-end SVI
 end MathFin

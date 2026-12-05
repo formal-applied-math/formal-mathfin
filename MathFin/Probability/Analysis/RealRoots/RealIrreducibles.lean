@@ -28,7 +28,6 @@ MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 /-- Every monic irreducible real polynomial is linear or a strictly positive
@@ -67,5 +66,4 @@ theorem monic_real_irreducible_cases (p : ℝ[X]) (hm : p.Monic) (hi : Irreducib
     simp only [map_add, map_pow] at hsC
     linear_combination -X * haC - hsC
 
-end SVI
 end MathFin

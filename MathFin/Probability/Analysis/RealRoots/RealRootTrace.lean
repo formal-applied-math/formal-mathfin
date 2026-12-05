@@ -38,7 +38,6 @@ repeated root, nilpotent trace, quotient ring trace, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 /-- Evaluation at `c` on `ℝ[X]/((X − c)ʳ)`, for `r > 0`. -/
@@ -86,5 +85,4 @@ theorem trace_realRoot_component (c : ℝ) (r : ℕ) (hr : 0 < r)
   rw [hdim, nsmul_eq_mul] at hz
   exact sub_eq_zero.mp hz
 
-end SVI
 end MathFin

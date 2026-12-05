@@ -28,7 +28,6 @@ nilpotent lifting, square root of minus one, Hensel-type lifting, SVI, MSC 91G20
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 
 /-- Lift a square root of -1 through a nilpotent error. Each correction
 squares the error, so the construction terminates after finitely many steps.
@@ -53,5 +52,4 @@ theorem exists_sq_neg_one_of_nilpotent {A : Type*} [CommRing A] [Nontrivial A]
         rw [hz, zero_mul, zero_mul]
       exact ih (n+1) (by omega) y hy
 
-end SVI
 end MathFin

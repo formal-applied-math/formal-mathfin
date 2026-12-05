@@ -5,11 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Init
-public import Mathlib.Algebra.Polynomial.RuleOfSigns
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.Algebra.Polynomial.Derivative
-public import Mathlib.Basic.Real.Basic
+public import MathFin.Probability.Analysis.RealRoots.Companion
+public import MathFin.Probability.Analysis.RealRoots.SignVariations
 
 /-! # The certificate matrices
 
@@ -44,12 +41,6 @@ namespace MathFin
 namespace SVI
 open Polynomial
 
-/-- ℓ times the companion matrix of f/ℓ, where ℓ = leadingCoeff f.
-Intended dimension: n = natDegree f, positive. -/
-noncomputable def scaledCompanion (f : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j ↦ if j.val + 1 = n then -f.coeff i.val
-    else if i.val = j.val + 1 then f.leadingCoeff else 0
-
 /-- The finite-support version of formula (17). Correct denominator clearing
 requires i+j+r ≤ 38 on q.support, proved below for the SVI size bounds. -/
 noncomputable def clearedHermite (f q : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -64,11 +55,6 @@ theorem clearedHermite_symmetric (f q : ℝ[X]) (n : ℕ) :
 
 theorem exponent_bound (n : ℕ) (hn : n ≤ 9) (i j : Fin n) (r : ℕ) (hr : r ≤ 22) :
     i.val + j.val + r ≤ 38 := by omega
-
-/-- Characteristic coefficient sign rule. Its identification with spectral
-signature, including singular matrices, is proved in MatrixSignature.lean. -/
-noncomputable def signatureTest {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℤ :=
-  (M.charpoly.signVariations : ℤ) - ((M.charpoly.comp (-X)).signVariations : ℤ)
 
 /-- The four denominator-cleared Hermite matrices of `P'` with weights `X²P²`, `XP²`, `X²P`, `XP`.
 -/

@@ -36,7 +36,6 @@ weighted trace form, Hermite matrix, quotient algebra, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 /-- The matrix entries are those of the weighted quotient-algebra trace
@@ -79,5 +78,4 @@ theorem hermite_eq_traceForm_matrix (f q : ℝ[X]) (hf : f ≠ 0) :
   exact congrArg _ (congrArg₂ (fun x y ↦ aeval (AdjoinRoot.root f) q * x * y)
     (hb i).symm (hb j).symm)
 
-end SVI
 end MathFin

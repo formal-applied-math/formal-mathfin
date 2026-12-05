@@ -39,7 +39,6 @@ Chinese remainder theorem, coprime polynomials, trace form splitting, SVI, MSC 9
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 @[simp] theorem aeval_pair {A B : Type*} [CommRing A] [CommRing B]
@@ -126,5 +125,4 @@ theorem weightedTraceForm_prod_signature (f g q : ℝ[X]) (hf : f ≠ 0) (hg : g
   rw [formSignature_eq_of_equivalent (weightedTraceForm_prod_equivalent f g q hf hg hc),
     formSignature_prod]
 
-end SVI
 end MathFin

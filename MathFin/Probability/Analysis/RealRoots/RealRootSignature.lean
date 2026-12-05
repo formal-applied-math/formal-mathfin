@@ -31,7 +31,6 @@ repeated real root, trace form signature, multiplicity, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
 
 theorem realRootEval_aeval (c : ℝ) (r : ℕ) (hr : 0 < r) (q : ℝ[X]) :
@@ -62,5 +61,4 @@ theorem weightedTraceForm_realRoot_signature (c : ℝ) (r : ℕ) (hr : 0 < r) (q
   · simp [h, sign]
   · simp [sign, h, mul_pos hrr h]
 
-end SVI
 end MathFin

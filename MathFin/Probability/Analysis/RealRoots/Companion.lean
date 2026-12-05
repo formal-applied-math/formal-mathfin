@@ -5,7 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.Denominators
+public import MathFin.Init
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Trace.Defs
@@ -35,8 +39,32 @@ JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 open Polynomial
+
+/-- ℓ times the companion matrix of f/ℓ, where ℓ = leadingCoeff f.
+Intended dimension: n = natDegree f, positive. -/
+noncomputable def scaledCompanion (f : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j ↦ if j.val + 1 = n then -f.coeff i.val
+    else if i.val = j.val + 1 then f.leadingCoeff else 0
+
+/-- The companion matrix of `f` at size `n`, normalised by the leading coefficient. -/
+noncomputable def companion (f : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  f.leadingCoeff⁻¹ • scaledCompanion f n
+
+/-- The Hermite matrix of `f` with weight `q` at size `n`: entry `(i, j)` is `∑ᵣ qᵣ·tr(Cⁱ⁺ʲ⁺ʳ)` for
+the companion matrix `C`. -/
+noncomputable def hermite (f q : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+  fun i j ↦ ∑ r ∈ q.support,
+    q.coeff r * Matrix.trace ((companion f n) ^ (i.val + j.val + r))
+
+theorem trace_companion_pow (f : ℝ[X]) (n r : ℕ) :
+    Matrix.trace ((companion f n)^r) =
+      f.leadingCoeff⁻¹ ^ r * Matrix.trace ((scaledCompanion f n)^r) := by
+  simp [companion, _root_.smul_pow, Matrix.trace_smul]
+
+theorem hermite_symmetric (f q : ℝ[X]) (n : ℕ) : (hermite f q n).IsSymm := by
+  ext i j
+  simp [hermite, Matrix.transpose_apply, Nat.add_comm]
 
 /-- The concrete companion matrix really is multiplication by the residue
 class of X in the full quotient algebra. No irreducibility or squarefreeness
@@ -71,5 +99,4 @@ theorem trace_companion_pow_eq_algebraTrace (f : ℝ[X]) (hf : f ≠ 0) (r : ℕ
   rw [← map_pow]
   exact (Algebra.trace_eq_matrix_trace (AdjoinRoot.powerBasis hf).basis _).symm
 
-end SVI
 end MathFin

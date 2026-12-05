@@ -44,9 +44,8 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin
-namespace SVI
-open Set Filter Polynomial
+namespace Polynomial
+open Set Filter
 
 /-- A negative value between nonnegative endpoints forces a negative interior
 critical value. No simplicity or nondegeneracy assumption is used. -/
@@ -114,17 +113,4 @@ theorem polynomial_nonneg_criterion (P : ℝ[X]) (hd : 0 < P.degree) :
   · rintro ⟨hl, h0, hc⟩
     exact (nonneg_iff_no_negative_critical P hd hl h0).mpr hc
 
-/-- The local sign selector used in the four Tarski queries. -/
-noncomputable def sign (x : ℝ) : ℤ := if 0 < x then 1 else if x < 0 then -1 else 0
-
-theorem four_sign_selector (c v : ℝ) :
-    sign (c^2*v^2) + sign (c*v^2) - sign (c^2*v) - sign (c*v) =
-      if 0 < c ∧ v < 0 then 4 else 0 := by
-  rcases lt_trichotomy c 0 with hc | rfl | hc <;>
-    rcases lt_trichotomy v 0 with hv | rfl | hv <;>
-    simp [sign, *, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg,
-      mul_pos_of_neg_of_neg, sq_pos_of_neg,
-      not_lt_of_ge, le_of_lt]
-
-end SVI
-end MathFin
+end Polynomial

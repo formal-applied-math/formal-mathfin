@@ -31,7 +31,6 @@ quadratic nonnegativity, closed ray, sign conditions, SVI, MSC 91G20, JEL G13
 @[expose] public section
 
 namespace MathFin
-namespace SVI
 
 /-- A quadratic nonnegative on `[0, ∞)` has nonnegative leading coefficient. -/
 theorem quadratic_leading_nonneg (u v z : ℝ)
@@ -124,5 +123,4 @@ theorem quadratic_nonneg_ray_iff (a u v z : ℝ) :
     · exact Or.inl ⟨he,by simpa [he] using hv⟩
     · exact Or.inr h
 
-end SVI
 end MathFin

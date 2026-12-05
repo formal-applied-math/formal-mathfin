@@ -41,21 +41,6 @@ namespace MathFin
 namespace SVI
 open Polynomial
 
-/-- The companion matrix of `f` at size `n`, normalised by the leading coefficient. -/
-noncomputable def companion (f : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  f.leadingCoeff⁻¹ • scaledCompanion f n
-
-/-- The Hermite matrix of `f` with weight `q` at size `n`: entry `(i, j)` is `∑ᵣ qᵣ·tr(Cⁱ⁺ʲ⁺ʳ)` for
-the companion matrix `C`. -/
-noncomputable def hermite (f q : ℝ[X]) (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j ↦ ∑ r ∈ q.support,
-    q.coeff r * Matrix.trace ((companion f n) ^ (i.val + j.val + r))
-
-theorem trace_companion_pow (f : ℝ[X]) (n r : ℕ) :
-    Matrix.trace ((companion f n)^r) =
-      f.leadingCoeff⁻¹ ^ r * Matrix.trace ((scaledCompanion f n)^r) := by
-  simp [companion, _root_.smul_pow, Matrix.trace_smul]
-
 theorem clear_scalar_power (ell : ℝ) (he : ell ≠ 0) (r : ℕ) (hr : r ≤ 38) :
     ell^38 * (ell⁻¹)^r = ell^(38-r) := by
   rw [inv_pow, ← pow_sub₀ ell he hr]

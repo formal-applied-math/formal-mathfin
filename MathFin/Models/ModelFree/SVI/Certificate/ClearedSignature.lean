@@ -39,10 +39,6 @@ namespace MathFin
 namespace SVI
 open Polynomial
 
-theorem hermite_symmetric (f q : ℝ[X]) (n : ℕ) : (hermite f q n).IsSymm := by
-  ext i j
-  simp [hermite, Matrix.transpose_apply, Nat.add_comm]
-
 /-- Clearing all companion denominators preserves the exact signature test. -/
 theorem clearedHermite_signature (f q : ℝ[X]) (n : ℕ)
     (hf : f.leadingCoeff ≠ 0) (hn : n ≤ 9) (hq : q.natDegree ≤ 22) :
