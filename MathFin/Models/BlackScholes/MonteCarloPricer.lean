@@ -206,6 +206,7 @@ theorem identDistrib_comp_of_hasLaw (hH : Measurable H)
   let hHlaw : HasLaw H ((gaussianReal 0 1).map H) (gaussianReal 0 1) := ⟨hH.aemeasurable, rfl⟩
   (hHlaw.comp (hlaw i)).identDistrib (hHlaw.comp (hlaw 0))
 
+omit [IsProbabilityMeasure μ] in
 /-- **Monte Carlo consistency, for any payoff** (strong law, Etemadi pairwise form): under only
 pairwise independence of the standard-normal ensemble, the sample mean of an integrable payoff
 `H (Z i)` converges almost surely to its mean. Antithetic pairs, being dependent, are not
