@@ -103,13 +103,14 @@ theorem exists_surplus_neg_iff {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω �
   · rintro ⟨n, hn⟩
     rw [surplus_gap_eq] at hn
     have harr : 0 ≤ arrivalTime T n ω := Finset.sum_nonneg fun k _ ↦ hT0 k ω
-    refine ⟨⟨arrivalTime T n ω, harr⟩, ?_⟩
-    have hle : n ≤ N ⟨arrivalTime T n ω, harr⟩ ω := (hN ω _ n).2 le_rfl
-    have hsum : ∑ i ∈ Finset.range n, X i ω
-        ≤ ∑ i ∈ Finset.range (N ⟨arrivalTime T n ω, harr⟩ ω), X i ω :=
+    let t₀ : ℝ≥0 := ⟨arrivalTime T n ω, harr⟩
+    have ht₀ : (t₀ : ℝ) = arrivalTime T n ω := rfl
+    refine ⟨t₀, ?_⟩
+    have hle : n ≤ N t₀ ω := (hN ω t₀ n).2 ht₀.symm.le
+    have hsum : ∑ i ∈ Finset.range n, X i ω ≤ ∑ i ∈ Finset.range (N t₀ ω), X i ω :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle) fun i _ _ ↦ hX0 i ω
     unfold cramerLundbergSurplus compoundSum
-    simp only [NNReal.coe_mk]
+    rw [ht₀]
     linarith
 
 variable [IsProbabilityMeasure P]
@@ -148,13 +149,13 @@ theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : �
     ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r := by
   -- the moment-generating function is finite on `(-∞, R₁]`, so `0` is an interior point
   have hIio : Set.Iio R₁ ⊆ integrableExpSet X P := fun θ hθ ↦ by
-    refine (integrableExpSet_mem_iff_integrable.1 (interior_subset hR₁)).mono'
+    refine (integrable_of_mem_integrableExpSet (interior_subset hR₁)).mono'
       (by fun_prop : AEStronglyMeasurable _ P) ?_
     filter_upwards [hX0] with ω hω
     rw [Real.norm_of_nonneg (Real.exp_pos _).le]
     exact Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (Set.mem_Iio.1 hθ).le hω)
   have hint : Set.Iic R₁ ⊆ interior (integrableExpSet X P) := fun θ hθ ↦ by
-    rcases hθ.lt_or_eq with h | rfl
+    rcases (Set.mem_Iic.1 hθ).lt_or_eq with h | rfl
     · exact interior_maximal hIio isOpen_Iio h
     · exact hR₁
   have h0 : (0 : ℝ) ∈ interior (integrableExpSet X P) := hint (hR₁0.le)
@@ -163,16 +164,14 @@ theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : �
   have hd : HasDerivAt g (lam * ∫ ω, X ω ∂P - c) 0 := by
     have := ((((hasDerivAt_mgf h0).sub_const 1).const_mul lam).sub
       ((hasDerivAt_id (0 : ℝ)).const_mul c))
-    simpa [hg] using this
+    convert this using 1 <;> first | (funext r; simp [hg]) | simp
   -- `g` is negative just to the right of `0`
   have hneg : ∀ᶠ t in 𝓝[>] (0 : ℝ), t⁻¹ • (g (0 + t) - g 0) < 0 :=
     hd.tendsto_slope_zero_right.eventually (gt_mem_nhds (by linarith))
-  obtain ⟨δ, hδ, hδ0, hδR⟩ := (hneg.and (Ioc_mem_nhdsGT hR₁0)).exists.imp fun δ hδ ↦
-    ⟨hδ.1, hδ.2.1, hδ.2.2⟩
+  obtain ⟨δ, hδ, hδ0, hδR⟩ := (hneg.and (Ioc_mem_nhdsGT hR₁0)).exists
   have hgδ : g δ < 0 := by
     rw [zero_add, hg0, sub_zero, smul_eq_mul] at hδ
-    exact (mul_neg_iff.1 hδ).elim (fun h ↦ absurd h.2 (by nlinarith [inv_pos.2 hδ0]))
-      fun h ↦ by nlinarith [inv_pos.2 hδ0, h.1]
+    exact neg_of_mul_neg_right hδ (inv_pos.2 hδ0).le
   have hcont : ContinuousOn g (Set.Icc δ R₁) := by
     have : ContinuousOn (mgf X P) (Set.Icc δ R₁) :=
       continuousOn_mgf.mono fun θ hθ ↦ hint hθ.2

@@ -74,8 +74,9 @@ theorem integral_surplus (h : JumpDiffusionProcess P 𝓕 S 0 0 lam F) (hF : Int
   have hS : Integrable (S t) P :=
     (h.hasLaw t).integrable (integrable_id_jumpDiffusionIncrementLaw 0 0 lam F hF t)
   have hmean : ∫ ω, S t ω ∂P = lam * (∫ x, x ∂F) * t := by
-    rw [(h.hasLaw t).integral_comp (f := fun x : ℝ ↦ x) aestronglyMeasurable_id,
-      integral_id_jumpDiffusionIncrementLaw_of_integrable 0 0 lam F hF]
+    have h1 : ∫ ω, S t ω ∂P = ∫ y, y ∂(jumpDiffusionIncrementLaw 0 0 lam F t) :=
+      (h.hasLaw t).integral_comp (f := fun x : ℝ ↦ x) aestronglyMeasurable_id
+    rw [h1, integral_id_jumpDiffusionIncrementLaw_of_integrable 0 0 lam F hF]
     ring
   rw [integral_sub (integrable_const _) hS, integral_const, probReal_univ, one_smul, hmean]
   ring
@@ -92,9 +93,11 @@ theorem lundbergExp_martingale_process (h : JumpDiffusionProcess P 𝓕 S 0 0 la
   have := h.isProbabilityMeasure
   have hexp (s t : ℝ≥0) (hst : s ≤ t) : ∫ ω, Real.exp (R * (S t ω - S s ω)) ∂P
       = Real.exp (lam * (∫ x, Real.exp (R * x) ∂F - 1) * (t - s : ℝ≥0)) := by
-    rw [(h.law s t hst).integral_comp (f := fun y : ℝ ↦ Real.exp (R * y))
-      (measurable_const_mul R).exp.aestronglyMeasurable,
-      integral_exp_const_mul_jumpDiffusionIncrementLaw 0 0 lam hF, jumpDiffusionExponent]
+    have h1 : ∫ ω, Real.exp (R * (S t ω - S s ω)) ∂P
+        = ∫ y, Real.exp (R * y) ∂(jumpDiffusionIncrementLaw 0 0 lam F (t - s)) :=
+      (h.law s t hst).integral_comp (f := fun y : ℝ ↦ Real.exp (R * y))
+        (measurable_const_mul R).exp.aestronglyMeasurable
+    rw [h1, integral_exp_const_mul_jumpDiffusionIncrementLaw 0 0 lam hF, jumpDiffusionExponent]
     simp
   have hX : StronglyAdapted 𝓕 fun (t : ℝ≥0) ω ↦ -R * (u + c * t - S t ω) := fun t ↦
     stronglyMeasurable_const.mul (stronglyMeasurable_const.sub (h.adapted t))
@@ -127,7 +130,6 @@ theorem lundbergExp_martingale_process (h : JumpDiffusionProcess P 𝓕 S 0 0 la
         = Real.exp (R * (S t ω - S s ω)) * Real.exp (-(R * c * (t - s : ℝ≥0))) := by
       rw [← Real.exp_add, hdiff s t hst]
       congr 1
-      ring
     simp_rw [hsplit]
     rw [integral_mul_const, hexp s t hst, ← Real.exp_add, sub_self]
     congr 1

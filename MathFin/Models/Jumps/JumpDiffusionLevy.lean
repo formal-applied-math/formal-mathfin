@@ -178,11 +178,10 @@ theorem integral_id_jumpDiffusionIncrementLaw_of_integrable (hν : Integrable id
   rw [jumpDiffusionIncrementLaw]
   refine (integral_map (f := fun y : ℝ ↦ y) (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable
     aestronglyMeasurable_id).trans ?_
-  beta_reduce
   unfold jumpDiffusionLogReturn
   have hA : ∫ ω : ℝ × ℕ × (ℕ → ℝ), (b * τ + σ * Real.sqrt τ * ω.1)
       ∂(jumpDiffusionMeasure (Λ * τ) ν) = b * τ := by
-    rw [integral_add (integrable_const _) (hZ.const_mul _), integral_const_mul, hZ0]
+    rw [integral_add (integrable_const _) (hZ.const_mul _), integral_const, integral_const_mul, hZ0]
     simp
   refine (integral_add (f := fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ b * τ + σ * Real.sqrt τ * ω.1)
     (g := fun ω ↦ compoundSum (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.1) (fun i ω ↦ ω.2.2 i) ω)
