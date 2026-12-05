@@ -348,7 +348,7 @@ theorem rebalancingValue_id_eq_price :
         = rebalancingValue T hBmeas hadap hcont x₀ id (fun _ ↦ (1 : ℝ))
             (itoIntegrand_isStronglyPredictable hB T hBmeas hBcont hadap hcont hb_adap hb_cont
               x₀ (f_x := fun _ x ↦ Real.exp x * (fun _ : ℝ ↦ (1 : ℝ)) (Real.exp x))
-              ((continuous_rebalancingHolding (V := id) (V' := fun _ : ℝ ↦ (1 : ℝ))
+              ((continuous_rebalancingHolding (V' := fun _ : ℝ ↦ (1 : ℝ))
                 (V'' := fun _ : ℝ ↦ (0 : ℝ)) fun p _ ↦ hasDerivAt_const p (1 : ℝ)).comp
                 continuous_snd)) t ω := by
   have h := poolValue_eq_rebalancingValue_add_correction hB T hBmeas hBcont hadap hcont hb_adap
