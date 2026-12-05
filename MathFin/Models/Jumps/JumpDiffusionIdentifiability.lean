@@ -148,12 +148,14 @@ lemma eq_zero_of_abs_le {A C M : ℝ} (hA : ∀ u : ℝ, |A * u ^ 2 / 2| ≤ M)
     rw [abs_mul, abs_of_nonneg (by linarith : 0 ≤ t + 1)] at h
     nlinarith
 
+/-- The character `x ↦ e^{itx}` is integrable for a finite measure: it has norm `1`. -/
 lemma integrable_cexp_mul_I {μ : Measure ℝ} [IsFiniteMeasure μ] (t : ℝ) :
     Integrable (fun x : ℝ ↦ Complex.exp (t * x * Complex.I)) μ :=
   (integrable_const (1 : ℝ)).mono
     (by fun_prop : Continuous fun x : ℝ ↦ Complex.exp (t * x * Complex.I)).aestronglyMeasurable
     (ae_of_all _ fun x ↦ by
-    simpa only [norm_one, ← Complex.ofReal_mul] using (Complex.norm_exp_ofReal_mul_I (t * x)).le)
+      simpa only [norm_one, ← Complex.ofReal_mul] using
+        (Complex.norm_exp_ofReal_mul_I (t * x)).le)
 
 /-- **The characteristic function of the finite measure `Λν + c·δ₀`** is `Λφ_ν + c`. -/
 lemma charFun_smul_add_dirac (Λ c : ℝ≥0) (ν : Measure ℝ) [IsFiniteMeasure ν] (t : ℝ) :
