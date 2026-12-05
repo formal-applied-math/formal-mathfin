@@ -2910,10 +2910,10 @@
     },
     "mf-cubic-spline-moments-unique": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.6,
-      "input_hash": "058b3dbdef0e858de0ccba148d143f51e11326a2314d0247926a6a13dcc63d59",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-05",
+      "elapsed_s": 3.5,
+      "input_hash": "9494b59143180530e11c201b47d7ece9e6253d76edd4f7bbf0a2fb1f972d8c95",
+      "verified_at_commit": "8c0c193"
     },
     "mf-cva-gaussian-exposure": {
       "benchmark_file": "credit.json",
@@ -4884,10 +4884,10 @@
     },
     "mf-natural-cubic-spline-exists-unique": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.4,
-      "input_hash": "c05378c5af4c860455bd26541caf06625d8a7c324f33acb7ca1e0b0db07ef26d",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-05",
+      "elapsed_s": 1.8,
+      "input_hash": "4099cdc450d1137d8d9c314c2ba882c435a4d89a88130361d9b39ad400b14f48",
+      "verified_at_commit": "8c0c193"
     },
     "mf-netting-exposure-subadditivity": {
       "benchmark_file": "credit.json",
@@ -6852,9 +6852,9 @@
     "sc-riemann-stieltjes-against-ito": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-05",
-      "elapsed_s": 2.2,
-      "input_hash": "1e263fa13d6ff55c69e395912cbf687aaa59da0d637bada05371ab5e08f34567",
-      "verified_at_commit": "0f241b2"
+      "elapsed_s": 2.3,
+      "input_hash": "0fae62b634328adf78e922a82dc425a8f7039f612542426b65f94455994e5f7c",
+      "verified_at_commit": "8c0c193"
     },
     "sc-sde-existence-any-horizon": {
       "benchmark_file": "stochastic_calculus.json",
@@ -6866,9 +6866,9 @@
     "sc-simple-dense-bracket": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-05",
-      "elapsed_s": 1.7,
-      "input_hash": "4651663d3fe3daadd4576f879f35c646d6885202c17674a7ea6dbe9cb5507762",
-      "verified_at_commit": "0f241b2"
+      "elapsed_s": 2.1,
+      "input_hash": "d131b79e4287e77fa3f44a6b78e119f129eeb2994d6372119a506ef0042e8690",
+      "verified_at_commit": "8c0c193"
     },
     "sc-stochastic-fubini-clm": {
       "benchmark_file": "stochastic_calculus.json",
