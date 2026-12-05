@@ -402,7 +402,8 @@ the uniform grid replaced by the marshalled partition and `θ(tₖ)` replaced by
 preserved by `clampM`) and bounded by `C`; each cell has right endpoint `≤ T`. -/
 noncomputable def marshalStepSP (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
-    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) : TBoundedSP T hBmeas :=
+    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) :
+    FilteredIto.CommonPredictable.TBoundedSP T (natFiltration hBmeas) :=
   ∑ i ∈ (Finset.range N).attach,
     stepSP hBmeas (a := marshalPart hBmeas T V i.1) (b := marshalPart hBmeas T V (i.1 + 1))
       (marshalPart_mono hBmeas T V hle (Nat.le_succ i.1))
