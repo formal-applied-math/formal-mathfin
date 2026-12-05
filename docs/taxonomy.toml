@@ -52,7 +52,6 @@ modules = ["MathFin.Probability.Discrete"]
 subjects = ["MSC 60G42", "MSC 60G40", "MSC 60J10"]
 landmarks = [
   "MathFin.doob_decomposition", "MathFin.martingaleTransform_isMartingale",
-  "MathFin.submartingale_optional_sampling",
   "MathFin.martingale_ae_tendsto_and_eLpNorm_two_tendsto",
   "MathFin.snellEnvelope_optimalStopping", "MathFin.markovPathMeasure_cylinder",
 ]

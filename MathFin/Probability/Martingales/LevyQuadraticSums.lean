@@ -5,7 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
+public import MathFin.Probability.Brownian.UnifPart
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Probability.Martingale.Basic
 
 /-!
 # Quadratic sums of a martingale with a slow bracket
@@ -94,7 +97,6 @@ namespace MathFin
 namespace LevyQuadraticSums
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset
-open QuadraticVariationL2 ItoIntegralBrownian
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}

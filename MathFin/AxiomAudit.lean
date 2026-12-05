@@ -702,10 +702,6 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 
 /-! ## Path-1 upgrades (2026-06-04): reduced cores earned to full derivations -/
 
-/-- info: 'MathFin.submartingale_optional_sampling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.submartingale_optional_sampling
-
 /-- info: 'MathFin.portfolioVarN_covariance_eq_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.portfolioVarN_covariance_eq_variance

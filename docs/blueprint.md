@@ -107,7 +107,6 @@ graph TD
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
   martingaleTransform["Martingale transform"]:::proved
-  optionalSampling["Optional sampling theorem"]:::proved
   sdfCapmHansenJagannathan["CAPM from a discount factor affine in the market return"]:::proved
   stiemke["Stiemke's lemma"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
@@ -543,7 +542,6 @@ graph TD
   doobDecomposition --> snellDoobDecomposition
   snellEnvelope --> snellEnvelope
   snellEnvelope --> snellOptionalSampling
-  optionalSampling --> snellOptionalSampling
   hazardSurvival --> thieleReserve
   hazardSurvival --> unilateralCva
   standardNormalCdf --> unilateralCva
@@ -1285,7 +1283,6 @@ graph TD
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
 | `thm:martingale-transform` Martingale transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-transform%22%20in%3Abody) |
-| `thm:optional-sampling` Optional sampling theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aoptional-sampling%22%20in%3Abody) |
 | `thm:sdf-capm-hansen-jagannathan` CAPM from a discount factor affine in the market return | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asdf-capm-hansen-jagannathan%22%20in%3Abody) |
 | `thm:stiemke` Stiemke's lemma | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astiemke%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |

@@ -5,8 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian -- shake: keep (used via `open`)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFin.Init
+public import BrownianMotion.StochasticIntegral.LocalMartingale
+public import Mathlib.Probability.Process.HittingTime
 
 /-! # Exit times of a continuous process — the localization toolkit
 
@@ -36,11 +37,10 @@ process formula to general `C³` `f`.
 
 * `exitTime_le_iff`: for a process with continuous paths, `exitTime B N ω ≤ i` iff
   `|B_s ω| ≥ N` for some `s ≤ i`.
-* `isStoppingTime_exitTime_of_measurable`, `isStoppingTime_exitTime`: for a continuous adapted
-  process the exit time is a stopping time, and for a continuous process with measurable sections
-  it is one for the raw Brownian filtration.
+* `isStoppingTime_exitTime_of_measurable`: for a continuous adapted process the exit time is a
+  stopping time.
 * `exitTime_mono`, `exitTime_tendsto_top`: exit times increase with `N` and tend to `⊤`.
-* `isLocalizingSequence_exitTime_of_measurable`, `isLocalizingSequence_exitTime`: the exit times
+* `isLocalizingSequence_exitTime_of_measurable`: the exit times of a continuous adapted process
   form a localizing sequence.
 * `abs_le_of_le_exitTime`: up to a positive exit time the path stays in `[−N, N]`.
 * `martingale_stoppedProcess_of_ae_eq`: if an adapted right-continuous `B` agrees almost surely
@@ -62,7 +62,6 @@ MSC 60J65
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralL2 ItoIntegralBrownian ItoIntegralProcessLocalMartingaleGeneral
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -180,13 +179,6 @@ theorem isStoppingTime_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 mΩ}
   exact measurableSet_le measurable_const
     ((continuous_abs.measurable.comp (hBmeas _)).mono (𝓕.mono q.2) le_rfl)
 
-/-- **The exit time is a stopping time for the raw Brownian filtration.** -/
-theorem isStoppingTime_exitTime (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (N : ℕ) :
-    IsStoppingTime (ItoIntegralL2.natFiltration hBmeas) (exitTime B N) :=
-  isStoppingTime_exitTime_of_measurable
-      (fun t ↦ (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable) hBcont N
-
 /-- **The exit times increase with `N`** (the closed exterior shrinks, so the hit comes later or
 never): `N ≤ M → exitTime N ω ≤ exitTime M ω`, pointwise in `ω`. -/
 lemma exitTime_mono (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {N M : ℕ} (hNM : N ≤ M)
@@ -229,18 +221,6 @@ theorem isLocalizingSequence_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 m
   isStoppingTime := isStoppingTime_exitTime_of_measurable hBmeas hBcont
   tendsto_top := Filter.Eventually.of_forall (exitTime_tendsto_top hBcont)
   mono := Filter.Eventually.of_forall (exitTime_monotone hBcont)
-
-/-- **The Brownian exit times form a localizing sequence** for the null-augmented filtration:
-each `exitTime N` is a stopping time (closed-set route, no right-continuity), the sequence is
-a.s. monotone, and it escapes to `⊤` a.s. (continuous paths are bounded on compacts). This is the
-repo's first genuine `IsLocalizingSequence` — the localization engine that lifts the
-bounded-derivative Itô formula to unbounded coefficients. -/
-theorem isLocalizingSequence_exitTime (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
-    IsLocalizingSequence (augFiltration (μ := μ) hBmeas) (fun N ↦ exitTime B N) μ :=
-  isLocalizingSequence_exitTime_of_measurable (fun t ↦
-    (ItoIntegralL2.stronglyAdapted_natFiltration hBmeas t).measurable.mono le_sup_left le_rfl)
-        hBcont
 
 /-- **The path stays confined up to the exit time.** On `{s ≤ τ_N}` with `0 < s`, `|B_s| ≤ N`:
 for `u < s ≤ τ_N` the exit has not happened (`|B_u| < N`), and left-continuity carries the bound

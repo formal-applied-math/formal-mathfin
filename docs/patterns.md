@@ -488,10 +488,10 @@ threaded through. Doob-decompose `f = M + A`, transport the equality on `M`
 (its increments are `μ[f_{k+1} − f_k | ℱ_k] ≥ 0` — literally the submartingale
 property), and recombine with `condExp_mono`.
 
-Concrete: `submartingale_optional_sampling`
-(`Probability/Discrete/OptionalSamplingInequality.lean`) = Mathlib's
-`Martingale.stoppedValue_ae_eq_condExp_of_le` + `predictablePart` monotonicity.
-The decomposition is the *conceptual* picture, and the proof is exactly it.
+Concrete: BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat` = Mathlib's
+optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFin had
+its own copy, `submartingale_optional_sampling`, until 2026-12-04, when it moved to the upstream
+theorem). The decomposition is the *conceptual* picture, and the proof is exactly it.
 
 ### Identification theorems ground scalar recursions in path space
 
