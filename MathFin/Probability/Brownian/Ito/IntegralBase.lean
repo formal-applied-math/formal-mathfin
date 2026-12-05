@@ -37,6 +37,8 @@ cite. It imports neither stack, so each stack can import it without the other.
 
 * `SimpleProcess.coe_finset_sum` — Degenne's `coe_add`, summed over a `Finset` (an upstream
   candidate).
+* `IsPreBrownianReal.isFilteredPreBrownian_natFiltration` — a pre-Brownian motion is a filtered
+  pre-Brownian motion for `natFiltration`.
 * `timeMeasure_Ioc`, `timeMeasure_Ioc_inter`, `timeMeasure_singleton` — the measure of a band, of
   the overlap of two bands, and of a time point.
 * `ae_fst_ne_zero_prod` — the time origin is `timeMeasure.prod μ`-null.
@@ -88,6 +90,14 @@ noncomputable def natFiltration (hBmeas : ∀ t, Measurable (B t)) : Filtration 
 theorem stronglyAdapted_natFiltration (hBmeas : ∀ t, Measurable (B t)) :
     StronglyAdapted (natFiltration hBmeas) B :=
   Filtration.stronglyAdapted_natural _
+
+/-- A pre-Brownian motion is a filtered pre-Brownian motion for its natural filtration
+(BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, at `natFiltration`). This is how
+the natural-filtration statements read the general-filtration Itô integral. -/
+theorem _root_.ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian_natFiltration
+    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) :
+    IsFilteredPreBrownian B (natFiltration hBmeas) μ :=
+  hB.isFilteredPreBrownian hBmeas
 
 
 /-! ### The time measure `ν` — Lebesgue on `ℝ≥0`

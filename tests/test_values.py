@@ -572,11 +572,6 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
-    ("sc-memlp-ito-simple-process", "IsPreBrownianReal.isFilteredPreBrownian"): "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, cited by full name",
-    ("sc-ito-simple-process-martingale", "IsPreBrownianReal.isFilteredPreBrownian"): "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, cited by full name",
-    ("sc-ito-simple-process-isometry", "IsPreBrownianReal.isFilteredPreBrownian"): "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, cited by full name",
-    ("sc-ito-simple-process-l2-continuity", "IsPreBrownianReal.isFilteredPreBrownian"): "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, cited by full name",
-    ("sc-ito-simple-process-local-martingale", "IsPreBrownianReal.isFilteredPreBrownian"): "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, cited by full name",
 }
 
 
