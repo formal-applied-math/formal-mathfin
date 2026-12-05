@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1319 MathFin constants, 30 upstream). Citations
+corpus (1322 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -3429,6 +3429,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasLaw_cdf
 
+/-- info: 'MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped
+
 /-- info: 'MathFin.hasLaw_fracDiff_one_driftEstimator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasLaw_fracDiff_one_driftEstimator
@@ -3616,6 +3620,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.integral_mertonSpot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.integral_mertonSpot
+
+/-- info: 'MathFin.integral_numeraireMeasure_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_numeraireMeasure_wienerIntegralLp
 
 /-- info: 'MathFin.integral_posPart_oneFactorPD_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4332,6 +4340,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.nullSingletonClass_jumpDiffusionIncrementLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.nullSingletonClass_jumpDiffusionIncrementLaw
+
+/-- info: 'MathFin.numeraireMeasure_wiener_isBrownianOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.numeraireMeasure_wiener_isBrownianOn
 
 /-- info: 'MathFin.ofReal_exp_le_jumpDiffusionIncrementLaw_singleton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

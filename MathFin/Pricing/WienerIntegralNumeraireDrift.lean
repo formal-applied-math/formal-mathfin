@@ -59,6 +59,7 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto ItoIntegralCLM
 open scoped NNReal ENNReal InnerProductSpace
+open FilteredIto.CommonPredictable
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}
@@ -173,13 +174,14 @@ private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
   exact integral_congr_ae hcongr
 
 /-- A predicate that holds off a `volume.restrict`-null set of kernels holds at the time
-coordinate of `trimMeasure`-almost every point: the disagreement set pulled back through
+coordinate of `trimMeasureT`-almost every point: the disagreement set pulled back through
 `coe ∘ fst` is predictable-measurable and product-null. -/
 private lemma ae_slice_of_null {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t)) {Q : ℝ → Prop}
     (hDm : MeasurableSet {x : ℝ | ¬ Q x})
     (hD0 : volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)) {x : ℝ | ¬ Q x} = 0) :
-    ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas), Q (p.1 : ℝ) := by
-  have hpre : timeMeasureHorizon T (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) = 0 := by
+    ∀ᵐ p ∂(trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)),
+    Q (p.1 : ℝ) := by
+  have hpre : timeMeasureT T (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) = 0 := by
     rw [(measurePreserving_coe_timeMeasureHorizon T).measure_preimage hDm.nullMeasurableSet]
     exact hD0
   set S : Set (ℝ≥0 × Ω) :=
@@ -189,8 +191,9 @@ private lemma ae_slice_of_null {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t)) 
       (measurable_fst_predictable (ItoIntegralL2.natFiltration hWmeas)))
   have hSmProd : MeasurableSet S :=
     hDm.preimage ((measurable_coe_nnreal_real).comp measurable_fst)
-  have hA0 : trimMeasure (μ := μ) T hWmeas S = 0 := by
-    rw [trimMeasure, trim_measurableSet_eq
+  have hA0 : trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas) S =
+      0 := by
+    rw [trimMeasureT, trim_measurableSet_eq
       (ItoIntegralL2.natFiltration hWmeas).predictable_le_prod hSm,
       Measure.prod_apply hSmProd]
     have hslicemeas : ∀ x : ℝ≥0, μ ((Prod.mk x) ⁻¹' S)
@@ -234,13 +237,13 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
   have hp : ⇑(processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simpa using hbdd (t : ℝ)))
-      =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ -h (p.1 : ℝ)) :=
+      =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦ -h (p.1 : ℝ)) :=
     processToLp_coeFn T hWmeas (fun t ↦ stronglyMeasurable_const)
       (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg) (fun t _ ↦ by simpa using hbdd (t : ℝ))
   have hdet : ⇑(detEmbed (μ := μ) T hWmeas D')
-      =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ ⇑D' (p.1 : ℝ)) := by
+      =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦ ⇑D' (p.1 : ℝ)) := by
     have h1 : ⇑(detEmbed (μ := μ) T hWmeas D')
-        =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦
+        =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦
           ⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
             (measurePreserving_coe_timeMeasureHorizon T) D') (p.1 : ℝ≥0)) :=
       Lp.coeFn_compMeasurePreserving _ (measurePreserving_fst_trimMeasure (μ := μ) T hWmeas)
@@ -253,7 +256,7 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
           (measurePreserving_coe_timeMeasureHorizon T) D')).measurable
         ((Lp.stronglyMeasurable D').measurable.comp
           measurable_coe_nnreal_real) |>.compl
-    have hB0 : timeMeasureHorizon T {s : ℝ≥0 |
+    have hB0 : timeMeasureT T {s : ℝ≥0 |
         ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
               (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
             = ⇑D' ((s : ℝ≥0) : ℝ))} = 0 :=
@@ -300,7 +303,7 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
     rw [h1']
     rw [Real.toNNReal_coe] at h4'
     exact h4'
-  have hsneg : ∀ᵐ p ∂(trimMeasure (μ := μ) T hWmeas),
+  have hsneg : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)),
       ⇑D' (p.1 : ℝ) = -h (p.1 : ℝ) := by
     refine ae_slice_of_null hWmeas
       (measurableSet_eq_fun (Lp.stronglyMeasurable D').measurable
