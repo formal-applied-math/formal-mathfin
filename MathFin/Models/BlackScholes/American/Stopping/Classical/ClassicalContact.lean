@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
-public import MathFin.Models.BlackScholes.American.Boundary.ContinuousBoundaryProblem
+public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
 /-!
 # The first-contact rule of a put envelope

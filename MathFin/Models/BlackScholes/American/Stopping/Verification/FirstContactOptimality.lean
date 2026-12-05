@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.VanishingGap
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.Verification
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
 
 /-! # Optimal first contact from a bounded supermartingale and nearly optimal rules
 

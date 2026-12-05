@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Finiteness.Prod
 # Compact smooth localization of the Brownian-coordinate price
 
 At each continuation point there is a globally C2, compactly supported function
-agreeing with the actual Brownian-coordinate price on a neighborhood. This
+agreeing with the canonical Brownian-coordinate price on a neighborhood. This
 justifies availability of global smooth test functions without pretending that
 the price is globally C2 across its free boundary. `CompactLocalization`
 strengthens this to compact sets; `ContactMartingale` assembles stopped Ito.

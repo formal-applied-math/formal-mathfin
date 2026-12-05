@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.DividendProblem
+public import MathFin.Models.BlackScholes.American.Boundary.Problem.DividendProblem
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 

@@ -8,7 +8,7 @@ module
 public import BrownianMotion.Gaussian.BrownianMotion
 public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 
-/-! # Heat evolution as an actual Brownian expectation, including time zero
+/-! # Heat evolution as a canonical Brownian expectation, including time zero
 
 ## Main definitions
 

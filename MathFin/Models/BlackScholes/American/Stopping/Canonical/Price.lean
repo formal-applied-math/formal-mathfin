@@ -5,11 +5,11 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.JointPriceContinuity
-public import MathFin.Models.BlackScholes.American.Stopping.Value.SpotDecay
-public import MathFin.Models.BlackScholes.American.Boundary.ContinuousBoundaryProblem
+public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.JointPriceContinuity
+public import MathFin.Models.BlackScholes.American.Stopping.Canonical.SpotDecay
+public import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
-/-! # An actual stopping-value candidate for the normalized classical price
+/-! # A canonical stopping-value candidate for the normalized classical price
 
 Strike one and volatility sqrt(2) make physical time equal normalized time.
 Time is clamped at zero only to define a total real-valued function. The
@@ -106,7 +106,7 @@ theorem canonicalPrice_bounds {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     value_le_strike (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
       (by norm_num) hk (Real.exp_pos x).le⟩
 
-/-- The actual price is a `PutEnvelope`, so the classical first-contact and verification
+/-- The canonical price is a `PutEnvelope`, so the classical first-contact and verification
 arguments apply to it at strike `1`, volatility `Real.sqrt 2` and spot `Real.exp x`. -/
 theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) : PutEnvelope (canonicalPrice k h) where
   price_continuous := (canonicalPrice_continuous hk).continuousOn

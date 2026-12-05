@@ -8,9 +8,9 @@ module
 public import MathFin.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
 
-/-! # A first-contact rule constructed from the actual stopping price
+/-! # A first-contact rule constructed from the canonical stopping price
 
-The actual price `canonicalPrice` is a `PutEnvelope`, so the classical first-contact rule
+The canonical price `canonicalPrice` is a `PutEnvelope`, so the classical first-contact rule
 `classicalContactRule` applies to it at strike `1`, rate `k`, dividend `h`, volatility
 `Real.sqrt 2` and spot `Real.exp x`: the rule stopping at the first zero of the gap between the
 discounted price and the discounted payoff is admissible and exercises at payoff contact. The
@@ -20,14 +20,14 @@ Optimality and the dynamic programming principle are not assumed.
 
 ## Main definitions
 
-* `canonicalContactRule`: the first-contact rule for the actual price `canonicalPrice` at strike
+* `canonicalContactRule`: the first-contact rule for the canonical price `canonicalPrice` at strike
   `1`, rate `k`, dividend `h`, volatility `√2` and spot `eˣ`: it stops at the first zero of the
   gap between the discounted price and the discounted payoff.
-* `canonicalDiscountedPrice`: the discounted actual price along the Brownian log-state.
+* `canonicalDiscountedPrice`: the discounted canonical price along the Brownian log-state.
 * `canonicalFrozenReward`: the discounted put reward of the canonical model frozen at the horizon,
   with `canonicalFrozenReward_continuous` and, for `0 ≤ k`, `canonicalFrozenReward_norm_le`
   (norm at most `1`).
-* `brownianUsualActualContactRule`: `canonicalContactRule` for the Brownian motion on the
+* `brownianUsualCanonicalContactRule`: `canonicalContactRule` for the Brownian motion on the
   completed usual Brownian space.
 
 ## Main results
@@ -35,13 +35,13 @@ Optimality and the dynamic programming principle are not assumed.
 * `classicalLogSpot_canonical`: at strike `1`, volatility `√2` and spot `eˣ`, the classical log
   spot is `x + (k-h-1) t + √2 W t`.
 * `canonicalContactRule_price_eq`: for `0 ≤ k` and a continuous-path adapted `W`, at the rule's
-  stopping time the actual price at the log state and remaining time equals the put payoff.
+  stopping time the canonical price at the log state and remaining time equals the put payoff.
 * `canonicalContactRule_continuation_before`: before the stopping time, the log state with
   remaining time lies in `canonicalContinuationRegion`.
 * `canonicalContactRule_exercise_before_expiry`: if the rule stops before `T`, the spot at the
   stopping time is at most the stock boundary at the remaining time.
 * `canonicalContactRule_contact`, `canonicalContactRule_reward_lt`: for the Brownian motion,
-  the discounted actual price equals the discounted reward at the stopping time, and strictly
+  the discounted canonical price equals the discounted reward at the stopping time, and strictly
   exceeds it before then.
 
 ## Tags
@@ -72,7 +72,7 @@ variable [MeasurableSpace Ω] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω�
 
 /-- The rule stopping at the first zero of the gap between the discounted price and the
 discounted payoff, that is, at first contact of the price with the payoff: the classical
-first-contact rule for the actual price. -/
+first-contact rule for the canonical price. -/
 noncomputable abbrev canonicalContactRule (hk : 0 ≤ k) (hW : Adapted 𝓕 W)
     (hpaths : ∀ ω, Continuous (fun t => W t ω)) (x : ℝ) (T : ℝ≥0) : StoppingRule 𝓕 T :=
   classicalContactRule k h (Real.sqrt 2)
@@ -106,8 +106,8 @@ theorem canonicalContactRule_exercise_before_expiry (hk : 0 ≤ k) (hW : Adapted
   (canonicalPrice_contact_iff hk _ (sub_pos.mpr (by exact_mod_cast ht))).mp
     (canonicalContactRule_price_eq hk hW hpaths x T ω)
 
-/-- The discounted actual price along the Brownian log-state: the classical candidate of the
-actual price `canonicalPrice k h`, at strike `1`, rate `k`, dividend `h`, volatility
+/-- The discounted canonical price along the Brownian log-state: the classical candidate of the
+canonical price `canonicalPrice k h`, at strike `1`, rate `k`, dividend `h`, volatility
 `Real.sqrt 2` and spot `Real.exp x`. -/
 noncomputable abbrev canonicalDiscountedPrice (k h x : ℝ) (T : ℝ≥0) :=
   classicalCandidate brownian 1 k h (Real.sqrt 2) (Real.exp x) (canonicalPrice k h) T
@@ -129,7 +129,7 @@ section Brownian
 
 variable [MeasurableSpace (ℝ≥0 → ℝ)] {𝓖 : Filtration ℝ≥0 ‹MeasurableSpace (ℝ≥0 → ℝ)›}
 
-/-- At first contact the discounted actual price equals the discounted reward. -/
+/-- At first contact the discounted canonical price equals the discounted reward. -/
 theorem canonicalContactRule_contact (hk : 0 ≤ k) (hW : Adapted 𝓖 brownian)
     (hpaths : ∀ ω, Continuous (fun t => brownian t ω)) (x : ℝ) (T : ℝ≥0) (ω : ℝ≥0 → ℝ) :
     let θ := canonicalContactRule (h := h) hk hW hpaths x T
@@ -138,7 +138,7 @@ theorem canonicalContactRule_contact (hk : 0 ≤ k) (hW : Adapted 𝓖 brownian)
   classicalContactRule_contact
     (canonicalPrice_putEnvelope (h := h) hk) hW hpaths one_pos (Real.exp_pos x) T ω
 
-/-- Before first contact the discounted actual price strictly exceeds the discounted reward. -/
+/-- Before first contact the discounted canonical price strictly exceeds the discounted reward. -/
 theorem canonicalContactRule_reward_lt (hk : 0 ≤ k) (hW : Adapted 𝓖 brownian)
     (hpaths : ∀ ω, Continuous (fun t => brownian t ω)) (x : ℝ) (T : ℝ≥0) (ω : ℝ≥0 → ℝ)
     {t : ℝ≥0} (ht : t < (canonicalContactRule (h := h) hk hW hpaths x T).time ω) :
@@ -155,7 +155,7 @@ theorem brownianUsual_adapted :
   exact (brownian_adapted t).mono (brownian_completedRaw_le_usual t) le_rfl
 
 /-- Concrete admissible rule on the completed usual Brownian space. -/
-noncomputable def brownianUsualActualContactRule {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
+noncomputable def brownianUsualCanonicalContactRule {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     @StoppingRule (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) ℝ≥0 _
       brownianUsualFiltration T :=
   @canonicalContactRule _ (completedMeasurableSpace gaussianLimit) brownianUsualFiltration
