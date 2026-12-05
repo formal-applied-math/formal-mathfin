@@ -19,8 +19,8 @@ assets (`Market.ofShortRate`). The reference measure `μ` is read as the pricing
 `Models/Rates/ShortRate.lean`. The Wiener integrals that define the Gaussian models are
 `𝓕_t`-measurable only almost surely, whereas a `Market` asks for exact adaptedness, so the
 market takes the `𝓕_t`-measurable representative `μ[R t | 𝓕 t]` of the integrated rate, as
-`vasicekMarket` does, and the bond is worth the conditional expectation of its discount factor, held in the bank
-account after maturity: `N_t · 𝔼[exp(−R τ) | 𝓕_{t ∧ τ}]`.
+`vasicekMarket` does, and the bond is worth the conditional expectation of its discount factor,
+held in the bank account after maturity: `N_t · 𝔼[exp(−R τ) | 𝓕_{t ∧ τ}]`.
 
 Nothing about the rate is needed for the market to be priced by `μ`: the deflated bond frozen at the
 horizon is the Doob martingale of the discount factor (`isPricingMeasure_ofShortRate`). When the
