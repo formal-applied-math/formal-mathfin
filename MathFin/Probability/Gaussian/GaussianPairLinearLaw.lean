@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Gaussian.BivariateNormalCDF
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import Mathlib.Probability.Independence.Integration
 
 /-!
 # Linear laws, translates and regression of a correlated standard Gaussian pair
