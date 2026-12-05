@@ -199,7 +199,7 @@ theorem bs_put_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-! ### Put-call parity -/
 
 /-- **Put-call parity** for the BS European call and put under the
-risk-neutral lognormal hypothesis:
+risk-neutral lognormal hypothesis, for any strike `K` (no positivity of `K` is used):
   `C − P = S_0 − K · e^{-rT}`.
 
 The payoff identity `(S − K)⁺ − (K − S)⁺ = S − K` integrated against the law
