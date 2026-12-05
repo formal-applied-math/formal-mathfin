@@ -81,6 +81,7 @@ open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFin.StochasticIntegralCharacterisation (integrandLp)
 
 /-! ### Convergence in measure of pairs and of negatives -/
 

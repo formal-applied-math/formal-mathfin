@@ -89,6 +89,7 @@ open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
+open MathFin.StochasticIntegralCharacterisation (integrandLp)
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -340,7 +341,7 @@ variable {f f_t f_x f_xx : ℝ → ℝ → ℝ}
   (hf_x_cont : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
   (hf_xx_cont : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2)
 
-include hB hBcont hb_adap hb_cont hb_bdd hf_t hf_x hf_xx hf_t_cont hf_xx_cont in
+include hB hBcont hb_adap hb_cont hb_bdd hf_t hf_x hf_xx hf_t_cont hf_x_cont hf_xx_cont in
 /-- **Itô's formula for `f(t, X_t)` with bounded partials, the stochastic integral taken against
 `M = σ●B`.** For `f` with jointly continuous partials `f_t`, `f_x`, `f_xx`, all bounded, almost
 surely
