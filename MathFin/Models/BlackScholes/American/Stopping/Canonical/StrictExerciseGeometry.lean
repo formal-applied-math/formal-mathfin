@@ -121,8 +121,8 @@ theorem canonicalStockBoundary_lt_one {k h : ℝ} (hk : 0 ≤ k) {t : ℝ} (ht :
     canonicalStockBoundary k h t < 1 := by
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  have hp := brownianUsualAmericanPut_pos (K := 1) (q := h) (σ := Real.sqrt 2) (S := 1)
-    (by norm_num) hk (Real.sqrt_pos.mpr (by norm_num)) (by norm_num) (Real.toNNReal_pos.mpr ht)
+  have hp : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) 1 t.toNNReal := by
+    simpa [canonicalPrice] using canonicalPrice_pos (h := h) hk 0 ht
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact threshold_lt_strike_of_price_pos (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp
@@ -131,9 +131,8 @@ theorem canonicalPrice_contact_iff {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ
     canonicalPrice k h x t = putPayoff x ↔ Real.exp x ≤ canonicalStockBoundary k h t := by
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  have hp (S : ℝ) (hS : 0 < S) := brownianUsualAmericanPut_pos (K := 1) (q := h)
-    (σ := Real.sqrt 2) (by norm_num) hk (Real.sqrt_pos.mpr (by norm_num)) hS
-    (Real.toNNReal_pos.mpr ht)
+  have hp (S : ℝ) (hS : 0 < S) : 0 < brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal := by
+    simpa [canonicalPrice, Real.exp_log hS] using canonicalPrice_pos (h := h) hk (Real.log S) ht
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact value_contact_iff_le_threshold (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz (by norm_num) hk hp (Real.exp_pos x).le

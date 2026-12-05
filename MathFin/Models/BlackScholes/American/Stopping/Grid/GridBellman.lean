@@ -16,7 +16,7 @@ public import MathFin.Probability.Discrete.DiscreteStoppingValue
 * `optimalGridRule`: the Snell first-contact rule for the grid rewards, carried back to physical
   grid times.
 * `canonicalOptimalGridRule`: the optimal grid rule of the canonical model (strike `1`, rates `k`
-  and `h`, volatility `√2`, spot `exp x`, horizon `t.toNNReal`) at grid step `gridStep n`.
+  and `h`, volatility `√2`, spot `exp x`, horizon `T`) at grid step `gridStep n`.
 * `canonicalOptimalGridTime`: the exercise time of the canonical optimal grid rule.
 
 ## Main results
@@ -28,7 +28,7 @@ public import MathFin.Probability.Discrete.DiscreteStoppingValue
 * `optimalGridRule_attains_value`: under the same hypotheses, the expected put reward at
   `optimalGridRule` equals the grid American put value.
 * `canonicalOptimalGridRule_payoffs_tendsto`: for `0 ≤ k`, the expected payoffs of the canonical
-  optimal grid rules converge to `canonicalPrice k h x t` as the grid is refined.
+  optimal grid rules converge to `canonicalPrice k h x T` as the grid is refined.
 
 ## Tags
 
@@ -110,31 +110,32 @@ theorem optimalGridRule_payoffs_tendsto (hW : Measurable W.uncurry) (ha : Adapte
   exact gridValue_tendsto_americanValue hW hpaths hK hr hS
 
 /-- The optimal grid rule of the canonical model (strike `1`, rates `k` and `h`, volatility
-`Real.sqrt 2`, spot `Real.exp x`, horizon `t.toNNReal`) at grid step `gridStep n`. -/
-noncomputable def canonicalOptimalGridRule (k h x t : ℝ) (n : ℕ) :
+`Real.sqrt 2`, spot `Real.exp x`, horizon `T`) at grid step `gridStep n`. -/
+noncomputable def canonicalOptimalGridRule (k h x : ℝ) (T : ℝ≥0) (n : ℕ) :
     @StoppingRule (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) ℝ≥0 _
-      brownianUsualFiltration t.toNNReal :=
+      brownianUsualFiltration T :=
   @optimalGridRule (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit)
       brownianUsualFiltration brownian
     (completedMeasure gaussianLimit) brownianUsual_adapted 1 k h (Real.sqrt 2) (Real.exp x)
-    t.toNNReal (gridStep n) (gridStep_pos n)
+    T (gridStep n) (gridStep_pos n)
 
 /-- The exercise time of the canonical optimal grid rule. -/
-noncomputable def canonicalOptimalGridTime (k h x t : ℝ) (n : ℕ) : (ℝ≥0 → ℝ) → ℝ≥0 :=
+noncomputable def canonicalOptimalGridTime (k h x : ℝ) (T : ℝ≥0) (n : ℕ) : (ℝ≥0 → ℝ) → ℝ≥0 :=
   @StoppingRule.time (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) ℝ≥0 _
-    brownianUsualFiltration
-    t.toNNReal (canonicalOptimalGridRule k h x t n)
+    brownianUsualFiltration T (canonicalOptimalGridRule k h x T n)
 
-theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
+theorem canonicalOptimalGridRule_payoffs_tendsto {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     Tendsto (fun n => ∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp x)
-      (canonicalOptimalGridTime k h x t n) ω ∂completedMeasure gaussianLimit)
-      atTop (𝓝 (canonicalPrice k h x t)) := by
+      (canonicalOptimalGridTime k h x T n) ω ∂completedMeasure gaussianLimit)
+      atTop (𝓝 (canonicalPrice k h x (T : ℝ))) := by
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hh := optimalGridRule_payoffs_tendsto (P := μ) (𝓕 := brownianUsualFiltration)
-    (K := 1) (r := k) (q := h) (σ := Real.sqrt 2) (S := Real.exp x) (T := t.toNNReal)
+    (K := 1) (r := k) (q := h) (σ := Real.sqrt 2) (S := Real.exp x) (T := T)
     brownian_completed_measurable brownianUsual_adapted continuous_brownian
     (by norm_num) hk (Real.exp_pos x).le
   convert! hh using 1
+  simp only [canonicalPrice, Real.toNNReal_coe, brownianUsualAmericanPut]
+  rfl
 
 end MathFin.BlackScholes.AmericanPut.Stopping

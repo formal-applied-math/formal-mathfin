@@ -6,6 +6,8 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
 
 /-! # Completing the ambient probability space
 
@@ -27,6 +29,10 @@ to the same filtration regarded inside the completed ambient space.
   gives back `P`.
 * `integral_completion_original`: a strongly measurable `f` has the same integral against the
   completed measure as against `P`.
+* `completedMeasure_apply_of_measurableSet`: the completed measure agrees with `P` on ambient
+  measurable sets.
+* `hasLaw_completion`, `indep_completion`: a law, and an independence of ambient σ-algebras,
+  holding under `P` also hold under the completed measure.
 
 ## Tags
 
@@ -97,5 +103,34 @@ theorem bounded_supermartingale_completion [IsProbabilityMeasure P]
     exact integral_completion_original P (((hA t).mono (𝓕.le t)).indicator hs0)
   rw [he j,he i]
   exact hU.setIntegral_le hij hs
+
+theorem completedMeasure_apply_of_measurableSet {s : Set Ω} (hs : MeasurableSet s) :
+    completedMeasure P s = P s := by
+  rw [← trim_measurableSet_eq (ambient_le_completion P) hs, completion_trim_original]
+
+/-- A law under `P` of an ambient measurable map is the same law under the completed measure. -/
+theorem hasLaw_completion {β : Type*} [MeasurableSpace β] {f : Ω → β} {ν : Measure β}
+    (h : HasLaw f ν P) (hf : Measurable f) :
+    @HasLaw Ω β (completedMeasurableSpace P) _ f ν (completedMeasure P) := by
+  have hf' : @Measurable _ _ (completedMeasurableSpace P) _ f :=
+    hf.mono (ambient_le_completion P) le_rfl
+  refine @HasLaw.mk Ω β (completedMeasurableSpace P) _ _ _ _ hf'.aemeasurable ?_
+  ext s hs
+  rw [Measure.map_apply hf' hs, completedMeasure_apply_of_measurableSet P (hf hs),
+    ← Measure.map_apply hf hs, h.map_eq]
+
+/-- Independence of two ambient σ-algebras under `P` is independence under the completed
+measure. -/
+theorem indep_completion {m₁ m₂ : MeasurableSpace Ω} (h₁ : m₁ ≤ mΩ) (h₂ : m₂ ≤ mΩ)
+    (h : @Indep Ω m₁ m₂ mΩ P) :
+    @Indep Ω m₁ m₂ (completedMeasurableSpace (mΩ := mΩ) P) (completedMeasure (mΩ := mΩ) P) := by
+  rw [Indep_iff] at h ⊢
+  intro a b (ha : MeasurableSet[m₁] a) (hb : MeasurableSet[m₂] b)
+  have ha' : MeasurableSet[mΩ] a := h₁ _ ha
+  have hb' : MeasurableSet[mΩ] b := h₂ _ hb
+  rw [completedMeasure_apply_of_measurableSet (mΩ := mΩ) P ha',
+    completedMeasure_apply_of_measurableSet (mΩ := mΩ) P hb',
+    completedMeasure_apply_of_measurableSet (mΩ := mΩ) P (ha'.inter hb')]
+  exact h a b ha hb
 
 end MathFin.BlackScholes.AmericanPut.Stopping

@@ -60,8 +60,7 @@ theorem canonicalDiscountedPrice_initial (k h x : ℝ) (T : ℝ≥0) :
 
 theorem canonicalDiscountedPrice_dominates {k h : ℝ} (hk : 0 ≤ k) (x : ℝ)
     (T t : ℝ≥0) (ω : ℝ≥0 → ℝ) :
-    frozenPutReward brownian 1 k h (Real.sqrt 2) (Real.exp x) T t ω ≤
-      canonicalDiscountedPrice k h x T t ω :=
+    canonicalFrozenReward k h x T t ω ≤ canonicalDiscountedPrice k h x T t ω :=
   sub_nonneg.mp (classicalGap_nonneg (W := brownian) (K := 1) (r := k) (q := h)
     (σ := Real.sqrt 2) (S := Real.exp x) (canonicalPrice_putEnvelope hk) one_pos
     (Real.exp_pos x) T t ω)

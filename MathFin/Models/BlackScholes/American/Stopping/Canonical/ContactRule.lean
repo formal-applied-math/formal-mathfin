@@ -24,6 +24,9 @@ Optimality and the dynamic programming principle are not assumed.
   `1`, rate `k`, dividend `h`, volatility `√2` and spot `eˣ`: it stops at the first zero of the
   gap between the discounted price and the discounted payoff.
 * `canonicalDiscountedPrice`: the discounted actual price along the Brownian log-state.
+* `canonicalFrozenReward`: the discounted put reward of the canonical model frozen at the horizon,
+  with `canonicalFrozenReward_continuous` and, for `0 ≤ k`, `canonicalFrozenReward_norm_le`
+  (norm at most `1`).
 * `brownianUsualActualContactRule`: `canonicalContactRule` for the Brownian motion on the
   completed usual Brownian space.
 
@@ -109,6 +112,19 @@ actual price `canonicalPrice k h`, at strike `1`, rate `k`, dividend `h`, volati
 noncomputable abbrev canonicalDiscountedPrice (k h x : ℝ) (T : ℝ≥0) :=
   classicalCandidate brownian 1 k h (Real.sqrt 2) (Real.exp x) (canonicalPrice k h) T
 
+/-- The discounted put reward of the canonical model frozen at the horizon `T`: strike `1`, rate
+`k`, dividend `h`, volatility `Real.sqrt 2`, spot `Real.exp x`. -/
+noncomputable abbrev canonicalFrozenReward (k h x : ℝ) (T : ℝ≥0) :=
+  frozenPutReward brownian 1 k h (Real.sqrt 2) (Real.exp x) T
+
+theorem canonicalFrozenReward_continuous (k h x : ℝ) (T : ℝ≥0) (ω : ℝ≥0 → ℝ) :
+    Continuous (fun t => canonicalFrozenReward k h x T t ω) :=
+  frozenPutReward_continuous continuous_brownian T ω
+
+theorem canonicalFrozenReward_norm_le {k : ℝ} (hk : 0 ≤ k) (h x : ℝ) (T t : ℝ≥0)
+    (ω : ℝ≥0 → ℝ) : ‖canonicalFrozenReward k h x T t ω‖ ≤ 1 :=
+  frozenPutReward_norm_le zero_le_one hk (Real.exp_pos x).le T t ω
+
 section Brownian
 
 variable [MeasurableSpace (ℝ≥0 → ℝ)] {𝓖 : Filtration ℝ≥0 ‹MeasurableSpace (ℝ≥0 → ℝ)›}
@@ -126,8 +142,7 @@ theorem canonicalContactRule_contact (hk : 0 ≤ k) (hW : Adapted 𝓖 brownian)
 theorem canonicalContactRule_reward_lt (hk : 0 ≤ k) (hW : Adapted 𝓖 brownian)
     (hpaths : ∀ ω, Continuous (fun t => brownian t ω)) (x : ℝ) (T : ℝ≥0) (ω : ℝ≥0 → ℝ)
     {t : ℝ≥0} (ht : t < (canonicalContactRule (h := h) hk hW hpaths x T).time ω) :
-    frozenPutReward brownian 1 k h (Real.sqrt 2) (Real.exp x) T t ω <
-      canonicalDiscountedPrice k h x T t ω :=
+    canonicalFrozenReward k h x T t ω < canonicalDiscountedPrice k h x T t ω :=
   classicalContactRule_reward_lt
     (canonicalPrice_putEnvelope (h := h) hk) hW hpaths one_pos (Real.exp_pos x) ω ht
 

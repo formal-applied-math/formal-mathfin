@@ -6,6 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Brownian.CompletedSpace
+public import MathFin.Probability.Dependence.IndepLimit
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalSupermartingale
 
 /-!
@@ -26,6 +27,11 @@ public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalS
   `brownianUsualFiltration`.
 * `brownian_completed_measurable`: `brownian` is jointly measurable for the completed Gaussian
   σ-algebra.
+* `brownian_isPreBrownianReal_completed`, `brownian_usual_filtered`: `brownian` is a pre-Brownian
+  motion under the completed Gaussian limit measure, and a Brownian motion for
+  `brownianUsualFiltration` there: adapted, with each increment independent of the completed,
+  right-continuous past (`IsFilteredPreBrownian`, the predicate the Girsanov and Black-Scholes
+  files use). The value results below are about this Brownian motion on this usual filtration.
 * `brownianClassicalCandidate_usual_supermartingale`: for a `DividendPutSolution`, `0 ≤ K`,
   `0 ≤ r`, `0 < σ`, the classical candidate is a supermartingale for the usual filtration under
   the completed measure.
@@ -92,6 +98,53 @@ theorem brownian_completed_measurable :
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact measurable_uncurry_of_continuous_of_measurable continuous_brownian
     hm
+
+theorem brownian_isPreBrownianReal_completed :
+    @IsPreBrownianReal (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) brownian
+      (completedMeasure gaussianLimit) :=
+  ⟨fun I ↦ hasLaw_completion gaussianLimit (isBrownianReal_brownian.hasLaw I)
+    (Measurable.of_eval fun i ↦ measurable_brownian i)⟩
+
+/-- **`brownian` is a Brownian motion for the usual filtration.** Under the completed Gaussian
+limit measure, `brownian` is adapted to `brownianUsualFiltration` and each increment
+`brownian t - brownian s` is independent of its completed, right-continuous past at `s`.
+
+The increment after `u > s` is independent of the raw past at `u`, hence of the null-augmented
+past (`indep_sup_nullsAlg`), which contains the past at `s` made right-continuous. As `u ↓ s`
+the increments converge pointwise, by path continuity, and independence passes to the limit
+(`indep_comap_of_tendsto`). -/
+theorem brownian_usual_filtered :
+    @IsFilteredPreBrownian (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) brownian
+      brownianUsualFiltration (completedMeasure gaussianLimit) := by
+  have hm (t : ℝ≥0) : Measurable[completedMeasurableSpace gaussianLimit] (brownian t) :=
+    (measurable_brownian t).mono (ambient_le_completion gaussianLimit) le_rfl
+  refine @IsFilteredPreBrownian.mk _ _ _ _ _ brownian_isPreBrownianReal_completed ?_ ?_
+  · exact fun t ↦ (brownian_filtered.stronglyAdapted t).mono (brownian_completedRaw_le_usual t)
+  · intro s t hst
+    rcases hst.eq_or_lt with rfl | hlt
+    · rw [sub_self]
+      exact indep_of_indep_of_le_left (indep_bot_left _)
+        ((measurable_const : Measurable[⊥] (0 : (ℝ≥0 → ℝ) → ℝ)).comap_le)
+    · let ε : ℕ → ℝ≥0 := fun n ↦ ((n + 1 : ℕ) : ℝ≥0)⁻¹
+      let u : ℕ → ℝ≥0 := fun n ↦ min t (s + ε n)
+      have hεpos (n : ℕ) : 0 < ε n := inv_pos.2 (by positivity)
+      have hsu (n : ℕ) : s < u n := lt_min hlt (lt_add_of_pos_right s (hεpos n))
+      have hε : Tendsto ε atTop (𝓝 0) :=
+        tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))
+      have hu : Tendsto u atTop (𝓝 s) := by
+        simpa [u, min_eq_right hlt.le] using
+          (tendsto_const_nhds (x := t)).min ((tendsto_const_nhds (x := s)).add hε)
+      refine MathFin.indep_comap_of_tendsto (m0 := completedMeasurableSpace gaussianLimit)
+        (Y := fun n ω ↦ brownian t ω - brownian (u n) ω) (brownianUsualFiltration.le s)
+        (fun n ↦ (hm t).sub (hm (u n))) ((hm t).sub (hm s))
+        (fun ω ↦ tendsto_const_nhds.sub (((continuous_brownian ω).tendsto s).comp hu)) fun n ↦ ?_
+      have h1 := indep_completion gaussianLimit
+        (Measurable.comap_le ((measurable_brownian t).sub (measurable_brownian _)))
+        (brownianFiltration.le (u n)) (brownian_filtered.indep (u n) t (min_le_left _ _))
+      refine indep_of_indep_of_le_right (MathFin.indep_sup_nullsAlg
+        (m0 := completedMeasurableSpace gaussianLimit) h1) ?_
+      rw [brownianUsualFiltration, Filtration.rightCont_eq]
+      exact iInf₂_le (u n) (hsu n)
 
 /-- The `americanPutValue` of `brownian` on `brownianUsualFiltration`, under the completed
 Gaussian limit measure. -/
