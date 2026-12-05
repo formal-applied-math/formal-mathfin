@@ -84,20 +84,17 @@ open scoped NNReal
 variable {ι : Type*}
 
 /-- The **key-rate bond price**: cash flow `c i` at the integer date `t i`, for each `i ∈ s`, times
-the value (`Contract.value`) of the zero-coupon bond maturing at its date on the curve
-`u ↦ (1 + k i)^{−⌊u⌋}` of its own spot rate `k i` (one node per cash flow), annual compounding.
-Its closed form is `∑ cᵢ / (1 + kᵢ)^{tᵢ}` (`bondPriceKeyRate_eq_sum`); on a flat curve it is
-`bondPriceDisc` (`bondPriceKeyRate_const`). -/
+the price of the zero-coupon bond maturing at its date at its own annually compounded spot rate
+`k i` (`zcbPriceDisc`, one node per cash flow). Its closed form is `∑ cᵢ / (1 + kᵢ)^{tᵢ}`
+(`bondPriceKeyRate_eq_sum`); on a flat curve it is `bondPriceDisc` (`bondPriceKeyRate_const`). -/
 noncomputable def bondPriceKeyRate (s : Finset ι) (t : ι → ℕ) (c k : ι → ℝ) : ℝ :=
-  ∑ i ∈ s, c i * (Contracts.zeroCouponBond (t i : ℝ≥0) : Contracts.Contract Unit).value
-    (.dirac ()) (fun u _ ↦ ((1 + k i) ^ ⌊u⌋₊)⁻¹) fun _ _ _ ↦ 0
+  ∑ i ∈ s, c i * zcbPriceDisc (k i) (t i)
 
 /-- **The key-rate price's closed form**: `∑ cᵢ / (1 + kᵢ)^{tᵢ}`, each cash flow discounted at
 its own annually compounded rate. -/
 theorem bondPriceKeyRate_eq_sum (s : Finset ι) (t : ι → ℕ) (c k : ι → ℝ) :
     bondPriceKeyRate s t c k = ∑ i ∈ s, c i / (1 + k i) ^ t i :=
-  Finset.sum_congr rfl fun i _ ↦ by
-    simp [Contracts.Contract.value_pay, Contracts.Payoff.eval, div_eq_mul_inv]
+  Finset.sum_congr rfl fun i _ ↦ by rw [zcbPriceDisc_eq, div_eq_mul_inv]
 
 /-- On a flat curve the key-rate price is the flat-yield price `bondPriceDisc`. -/
 theorem bondPriceKeyRate_const (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) (y : ℝ) :
