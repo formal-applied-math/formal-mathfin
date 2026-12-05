@@ -24,7 +24,6 @@ still a separate obligation; strict logarithmic curvature is not asserted.
 * `dividend_stock_curvature`: for a `DividendPutSolution`, `0 < E`, `0 < σ` and `T < expiry`, the
   stock-price boundary `stockBoundary E σ expiry b` has strictly positive second derivative at
   `T`.
-* `deriv2_comp_neg`: the second derivative of `y ↦ f (−y)` at `x` is that of `f` at `−x`.
 * `dividend_remainingTime_curvature`: for `0 < E`, `0 < σ` and `τ > 0`,
   `remainingTimeBoundary E σ b` has strictly positive second derivative at `τ`.
 * `dividend_boundary_conclusions`: for a `DividendPutSolution`, `0 < E` and `0 < σ`, one has
@@ -51,12 +50,6 @@ theorem dividend_stock_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ 
 noncomputable def remainingTimeBoundary (E σ : ℝ) (b : ℝ → ℝ) (τ : ℝ) : ℝ :=
   E*Real.exp (b (σ^2/2*τ))
 
-theorem deriv2_comp_neg (f : ℝ → ℝ) (x : ℝ) :
-    deriv (deriv (fun y => f (-y))) x = deriv (deriv f) (-x) := by
-  rw [show deriv (fun y => f (-y)) = fun y => -deriv f (-y) from
-    funext (fun y => deriv_comp_neg f y)]
-  simp only [deriv.fun_neg,deriv_comp_neg,neg_neg]
-
 theorem dividend_remainingTime_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution k h p b) {E σ τ : ℝ}
     (hE : 0 < E) (hσ : 0 < σ) (hτ : 0 < τ) :
@@ -64,8 +57,10 @@ theorem dividend_remainingTime_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {
   have hfun : remainingTimeBoundary E σ b = fun s => stockBoundary E σ 0 b (-s) := by
     funext s
     simp [remainingTimeBoundary,stockBoundary,normalizedTime]
-  rw [hfun,deriv2_comp_neg]
-  exact dividend_stock_curvature hp hE hσ (neg_neg_of_pos hτ)
+  have h2 (f : ℝ → ℝ) (x : ℝ) : deriv (deriv f) x = iteratedDeriv 2 f x := by
+    rw [iteratedDeriv_eq_iterate]; rfl
+  rw [hfun, h2, iteratedDeriv_comp_neg, ← h2]
+  simpa using dividend_stock_curvature hp hE hσ (neg_neg_of_pos hτ)
 
 /-- The proposed derivative conclusions together, for the classical pricing
 contract. No additional monotonicity, curvature, or strictness input occurs. -/
