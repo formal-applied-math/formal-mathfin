@@ -23,7 +23,7 @@ a mean.
 
 ## References
 
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Ch. 9
 
 ## Tags
 
