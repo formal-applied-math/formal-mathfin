@@ -365,6 +365,7 @@ public import MathFin.Contracts.Adapted
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Contracts.StaticHedge
 public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFin.Contracts.Instruments.Rates
 public import MathFin.Contracts.Instruments.Autocall
 public import MathFin.Contracts.Instruments.Credit
 public import MathFin.Risk.Credit.TrancheLeg

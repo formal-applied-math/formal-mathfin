@@ -36,7 +36,7 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
   cancellation a small-`a` branch of QuantLib's `Vasicek::A` has to resolve, here with a stated
   error bound.
 * **Substitution is not the limit.** Lean's `x / 0 = 0` makes the closed form total at `κ = 0`,
-  where it evaluates to `exp(−θT)` (`vasicekBondPrice_closedForm_zero_meanReversion`): the price
+  where it evaluates to `exp(−θT)` (`vasicekBondFormula_closedForm_zero_meanReversion`): the price
   of a rate pinned at the long-run level, independent of `r₀` and `σ`. The limit is
   `exp(−r₀T + σ²T³/6)`, independent of `θ`. A small-`κ` branch must return the limit; any other
   value, including the junk value of the `κ > 0` formula, is a different model.
@@ -72,9 +72,9 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
 * `abs_vasicekBondV_sub_le`: `|V(T) − T³/3| ≤ 10·|κ|·T⁴` for `κ ≠ 0`, `|2κT| ≤ 1`.
 * `tendsto_vasicekBondV_zero_meanReversion`: `V(T) → T³/3`.
 * `tendsto_vasicekIntegratedMean_zero_meanReversion`: `M(T) → r₀T`.
-* `tendsto_vasicekBondPrice_zero_meanReversion`: `exp(−M(T) + σ²V(T)/2) → exp(−r₀T + σ²T³/6)`.
+* `tendsto_vasicekBondFormula_zero_meanReversion`: `exp(−M(T) + σ²V(T)/2) → exp(−r₀T + σ²T³/6)`.
 * `tendsto_vasicekBondA_zero_meanReversion`: QuantLib's `A(t,T)` tends to `exp(σ²T³/6)`.
-* `vasicekBondPrice_closedForm_zero_meanReversion`: the `κ = 0` substitution gives `exp(−θT)`.
+* `vasicekBondFormula_closedForm_zero_meanReversion`: the `κ = 0` substitution gives `exp(−θT)`.
 * `brownianBondPrice_eq`: the driftless model's price `exp(−r₀T + σ²T³/6)`, derived directly.
 * `tendsto_vasicekBondPrice_brownianBondPrice`: the two routes agree.
 * `tendsto_vasicekBondPrice_girsanov_zero_meanReversion`: with a market price of risk `λ`, the
@@ -197,7 +197,7 @@ theorem tendsto_vasicekIntegratedMean_zero_meanReversion (r₀ θ T : ℝ) :
 `vasicekBondPrice_eq`, `exp(−M(T) + σ²V(T)/2)`, tends as `κ → 0⁺` to `exp(−r₀T + σ²T³/6)`, the
 value `brownianBondPrice_eq` below gives for the driftless Gaussian short rate
 `r_s = r₀ + σB_s` (in its Wiener representation). -/
-theorem tendsto_vasicekBondPrice_zero_meanReversion (r₀ θ σ T : ℝ) :
+theorem tendsto_vasicekBondFormula_zero_meanReversion (r₀ θ σ T : ℝ) :
     Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ T) + σ ^ 2 * vasicekBondV κ T / 2))
       (𝓝[>] 0) (𝓝 (Real.exp (-(r₀ * T) + σ ^ 2 * T ^ 3 / 6))) := by
   have h := ((tendsto_vasicekIntegratedMean_zero_meanReversion r₀ θ T).neg.add
@@ -221,10 +221,10 @@ theorem tendsto_vasicekBondA_zero_meanReversion (θ σ T : ℝ) :
 /-- **The `κ = 0` substitution is not the limit.** Lean's `x / 0 = 0` sends `B(T)` and `V(T)`
 to `0` at `κ = 0`, hence `M(T)` to `θ·T`, so the closed form `exp(−M(T) + σ²V(T)/2)` evaluates
 to `exp(−θT)` there: the price of a constant rate pinned at the long-run level, independent of
-`r₀` and `σ`. The limit `tendsto_vasicekBondPrice_zero_meanReversion` is
+`r₀` and `σ`. The limit `tendsto_vasicekBondFormula_zero_meanReversion` is
 `exp(−r₀T + σ²T³/6)`, independent of `θ` instead; the removable singularity at `κ = 0` has to
 be filled by the limit, not by substitution. -/
-theorem vasicekBondPrice_closedForm_zero_meanReversion (r₀ θ σ T : ℝ) :
+theorem vasicekBondFormula_closedForm_zero_meanReversion (r₀ θ σ T : ℝ) :
     Real.exp (-(vasicekIntegratedMean r₀ θ 0 T) + σ ^ 2 * vasicekBondV 0 T / 2)
       = Real.exp (-(θ * T)) := by
   simp [vasicekIntegratedMean, vasicekBondB, vasicekBondV]
@@ -297,7 +297,7 @@ theorem tendsto_vasicekBondPrice_brownianBondPrice (hB : IsPreBrownianReal B μ)
     Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ T) + σ ^ 2 * vasicekBondV κ T / 2))
       (𝓝[>] 0) (𝓝 (∫ ω, Real.exp (-(brownianIntegratedRate hB r₀ σ T ω)) ∂μ)) := by
   rw [brownianBondPrice_eq]
-  exact tendsto_vasicekBondPrice_zero_meanReversion r₀ θ σ T
+  exact tendsto_vasicekBondFormula_zero_meanReversion r₀ θ σ T
 
 end Brownian
 

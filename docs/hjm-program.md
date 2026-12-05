@@ -76,7 +76,7 @@ once for any continuous linear map, and each integral is an instance.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
-  is `zcb r t T`).
+  is `zcbFormula r t T`).
 * `value_fixedFlows_hjm` and `value_fixedFlows_hjm_flat` (`Models/Rates/HJMBond.lean`): a schedule
   of fixed cash flows is worth `∑ P(0, tᵢ) cᵢ` given the pricing hypothesis `𝔼[D tᵢ] = P(0, tᵢ)`,
   and unconditionally on a flat deterministic curve. The hypothesis is what the drift condition

@@ -11,16 +11,17 @@ public import MathFin.Models.Rates.HullWhiteBondPriceAt
 /-!
 # Bond prices at `t > 0` in the Hull–White model
 
-For the Hull–White discount factor `D t = exp(−∫₀ᵗ r)` (`HullWhite.bondRate`, continuous forcing
+For the Hull–White discount factor `D t = exp(−∫₀ᵗ r)` (`HullWhite.integratedRate`, continuous
+forcing
 `θ`) and the natural filtration of the driving Brownian motion, `bondPrice` is the affine form of
 the time-`0` price of the forcing seen from `t`, at the remaining maturity (`bondPrice_hullWhite`),
 read off the conditional Laplace transform of the Wiener integral
-(`HullWhite.bondRate_condExp`):
+(`HullWhite.integratedRate_condExp`):
 
   `P(t, T) = A_t(T − t)·exp(−B(T − t)·r_t)`,   `A_t = bondA (θ(t + ·))`.
 
 It is the Hull–White counterpart of `bondPrice_vasicek` (`Models/Rates/VasicekBond.lean`),
-with the same proof; Vasicek is the constant forcing (`HullWhite.bondRate_const`).
+with the same proof; Vasicek is the constant forcing (`HullWhite.integratedRate_const`).
 
 ## Main results
 
@@ -59,13 +60,13 @@ measure. -/
 theorem bondPrice_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
     bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
-        (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) t T
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) t T
       =ᵐ[μ] fun ω ↦ HullWhite.bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ ((T - t : ℝ≥0) : ℝ)
         * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-          * HullWhite.integratedRate hB θ κ σ r₀ hκ t ω)) := by
-  filter_upwards [HullWhite.bondRate_condExp hB hBm hθ κ σ r₀ hκ htT] with ω h
-  change (μ[fun ω ↦ Real.exp (-HullWhite.bondRate hB θ κ σ r₀ hκ T ω) | _]) ω
-    / Real.exp (-HullWhite.bondRate hB θ κ σ r₀ hκ t ω) = _
+          * HullWhite.shortRate hB θ κ σ r₀ hκ t ω)) := by
+  filter_upwards [HullWhite.integratedRate_condExp hB hBm hθ κ σ r₀ hκ htT] with ω h
+  change (μ[fun ω ↦ Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ T ω) | _]) ω
+    / Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ t ω) = _
   rw [h, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
 end MathFin.Contracts

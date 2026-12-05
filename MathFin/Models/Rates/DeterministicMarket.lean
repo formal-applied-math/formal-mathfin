@@ -9,6 +9,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Pricing.BondPrice
 public import MathFin.Models.Rates.DeterministicCurve
 public import MathFin.Models.Rates.Immunization
+public import MathFin.Models.Rates.ConvexitySensitivity
 public import MathFin.Models.Rates.KeyRateDuration
 
 /-!
@@ -32,9 +33,11 @@ numéraire is `(1 + y)^⌊t⌋` (`bondPortfolioValue_eq_price`).
 
 The library's canonical bond price is `Contracts.bondPrice` (`P(t, T) = 𝔼_Q[D T ∣ 𝓕 t] / D t`,
 `Pricing/BondPrice.lean`), and three deterministic bond formulas are tied to it. The flat-rate bond
-`zcb r t T` is `P(t, T)` at the curve `D s = e^{−rs}` (`bondPrice_exp_eq_zcb`), and it is the
+`zcbFormula r t T` is `P(t, T)` at the curve `D s = e^{−rs}` (`bondPrice_exp_eq_zcbFormula`), and
+it is the
 market's price at `t` of one unit paid at `T` whenever the numéraire is `e^{rt}`
-(`priceAt_pay_eq_zcb`). The key-rate price is `∑ cᵢ P(0, tᵢ)` with one curve per cash flow, and the
+(`priceAt_pay_eq_zcbFormula`). The key-rate price is `∑ cᵢ P(0, tᵢ)` with one curve per cash flow,
+and the
 coupon bond at an annually compounded yield is its flat case
 (`bondPriceKeyRate_eq_sum_bondPrice`, `bondPriceDisc_eq_sum_bondPrice`).
 
@@ -46,6 +49,9 @@ proved here.
 
 * `MathFin.Rates.deterministicMarket`: the market of a deterministic numéraire with zero-coupon
   bonds of given maturities.
+* `MathFin.Rates.keyRateNumeraire`: the deterministic numéraire of a key-rate curve, built from
+  its nodes (`keyRateNode`), with `keyRateNumeraire_tenor` and `keyRateNumeraire_zero` evaluating
+  it.
 
 ## Main results
 
@@ -59,8 +65,10 @@ proved here.
   a zero-coupon portfolio (numéraire `e^{rt}`) and the annually compounded price of a coupon bond
   (numéraire `(1 + y)^⌊t⌋`) are market prices.
 * `MathFin.Rates.bondPortfolioValue_eq_price`: the two in one conjunction.
-* `MathFin.Rates.bondPrice_exp_eq_zcb`, `MathFin.Rates.priceAt_pay_eq_zcb`: at the discount curve
-  `e^{−rs}` the bond price `P(t, T)` is `zcb r t T`, and so is the market price at `t` of one unit
+* `MathFin.Rates.bondPrice_exp_eq_zcbFormula`, `MathFin.Rates.priceAt_pay_eq_zcbFormula`: at the
+  discount curve
+  `e^{−rs}` the bond price `P(t, T)` is `zcbFormula r t T`, and so is the market price at `t` of
+  one unit
   paid at `T` when the numéraire is `e^{rt}`.
 * `MathFin.Rates.bondPriceKeyRate_eq_sum_bondPrice`, `MathFin.Rates.bondPriceDisc_eq_sum_bondPrice`:
   the key-rate price is `∑ cᵢ P(0, tᵢ)`, each cash flow at its own curve `(1 + kᵢ)^{−⌊u⌋}`, and the
@@ -75,6 +83,9 @@ proved here.
 * `MathFin.Rates.sum_deriv_keyRate_eq_deriv_price`: the key-rate partials of a coupon bond sum to
   the derivative in `y` of the market price of its cash flows, in a family of markets with
   numéraires `(1 + y)^⌊t⌋`.
+* `MathFin.Rates.hasDerivAt_price_yield`, `MathFin.Rates.hasDerivAt_deriv_price_yield`: in the same
+  markets the market price of the cash flows has derivative `−ModNum(y)` (duration) and second
+  derivative `ConvNum(y)` (convexity) in the yield, through `price_family_eq_bondPriceDisc`.
 
 ## References
 
@@ -198,30 +209,32 @@ theorem bondPortfolioValue_eq_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n
 
 /-! ### The deterministic bond formulas and the bond price
 
-`zcb` is the bond price `Contracts.bondPrice` at the curve `e^{−rs}`; `bondPriceKeyRate` and
+`zcbFormula` is the bond price `Contracts.bondPrice` at the curve `e^{−rs}`; `bondPriceKeyRate` and
 `bondPriceDisc` are sums of cash flows times it (`bondPrice_deterministic`). -/
 
-/-- **Under a constant short rate the bond price is `zcb`**: at the money-market discount factor
+/-- **Under a constant short rate the bond price is `zcbFormula`**: at the money-market discount
+factor
 `D s = e^{−rs}`, under any finite measure and any information, the price at `t` of one unit paid
-at `T` is `zcb r t T = e^{−r(T−t)}`, on either side of maturity. -/
-theorem bondPrice_exp_eq_zcb (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 : Filtration ℝ≥0 mΩ)
+at `T` is `zcbFormula r t T = e^{−r(T−t)}`, on either side of maturity. -/
+theorem bondPrice_exp_eq_zcbFormula (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 : Filtration ℝ≥0 mΩ)
     (r : ℝ) (t T : ℝ≥0) :
-    bondPrice Q 𝓕 (fun s _ ↦ Real.exp (-(r * s))) t T = fun _ ↦ MathFin.zcb r t T := by
+    bondPrice Q 𝓕 (fun s _ ↦ Real.exp (-(r * s))) t T = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [bondPrice_deterministic]
   funext ω
-  rw [MathFin.zcb, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, ← Real.exp_sub]
   congr 1
   ring
 
-/-- **`zcb` is the market price of the zero-coupon bond**: in any market whose numéraire is the
+/-- **`zcbFormula` is the market price of the zero-coupon bond**: in any market whose numéraire is
+the
 money market `e^{rt}`, under any finite measure, the price at `t` of one unit paid at `T` is
-`zcb r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
-theorem priceAt_pay_eq_zcb (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
+`zcbFormula r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
+theorem priceAt_pay_eq_zcbFormula (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
     (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (t T : ℝ≥0) :
-    M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcb r t T := by
+    M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
   funext ω
-  rw [MathFin.zcb, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, ← Real.exp_sub]
   congr 1
   ring
 
@@ -236,39 +249,74 @@ theorem bondPriceKeyRate_eq_sum_bondPrice {κ : Type*} (Q : Measure Ω) [IsFinit
       ∑ i ∈ s, c i * bondPrice Q 𝓕 (fun u _ ↦ ((1 + k i) ^ ⌊u⌋₊)⁻¹) 0 (t i) ω := by
   simp [bondPrice_deterministic, MathFin.bondPriceKeyRate_eq_sum, div_eq_mul_inv]
 
+/-- The index of the key-rate node at the tenor `u` among the first `n` cash flows
+`t 0, …, t (n-1)`:
+the cash flow `i < n` with `t i = u`, when there is one (`keyRateNode_spec`; junk otherwise). -/
+noncomputable def keyRateNode (n : ℕ) (t : ℕ → ℕ) (u : ℝ≥0) : ℕ :=
+  Function.invFunOn (fun i ↦ ((t i : ℕ) : ℝ≥0)) (Finset.range n) u
+
+theorem keyRateNode_spec {n : ℕ} {t : ℕ → ℕ} {u : ℝ≥0} (h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u) :
+    keyRateNode n t u < n ∧ ((t (keyRateNode n t u) : ℕ) : ℝ≥0) = u := by
+  obtain ⟨i, hi, hiu⟩ := h
+  have h := Function.invFunOn_pos (f := fun i ↦ ((t i : ℕ) : ℝ≥0))
+    (s := ((Finset.range n : Finset ℕ) : Set ℕ)) (b := u)
+    ⟨i, Finset.mem_coe.2 (Finset.mem_range.2 hi), hiu⟩
+  exact ⟨Finset.mem_range.1 (Finset.mem_coe.1 h.1), h.2⟩
+
+open scoped Classical in
+/-- **The deterministic numéraire of a key-rate curve**, built from its nodes: at the tenor `t i`
+of the node `i < n` it is `(1 + k i)^{t i}`, the growth of one unit at the node's own rate, and
+`1` at every other date. -/
+noncomputable def keyRateNumeraire (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ) (u : ℝ≥0) : ℝ :=
+  if ∃ i < n, ((t i : ℕ) : ℝ≥0) = u then (1 + k (keyRateNode n t u)) ^ t (keyRateNode n t u)
+  else 1
+
+/-- At a tenor that is not a node the key-rate numéraire is `1`. -/
+theorem keyRateNumeraire_of_not_node {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) {u : ℝ≥0}
+    (h : ¬∃ i < n, ((t i : ℕ) : ℝ≥0) = u) : keyRateNumeraire n t k u = 1 :=
+  if_neg h
+
+/-- At the tenor of a node, for distinct tenors, the key-rate numéraire is the growth of one unit at
+the node's rate: `(1 + k i)^{t i}`. -/
+theorem keyRateNumeraire_tenor {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) (hinj : Set.InjOn t (Finset.range n))
+    {i : ℕ} (hi : i < n) : keyRateNumeraire n t k ((t i : ℕ) : ℝ≥0) = (1 + k i) ^ t i := by
+  have h : ∃ j < n, ((t j : ℕ) : ℝ≥0) = ((t i : ℕ) : ℝ≥0) := ⟨i, hi, rfl⟩
+  have hn : keyRateNode n t ((t i : ℕ) : ℝ≥0) = i :=
+    hinj (by simpa using (keyRateNode_spec h).1) (by simpa using hi)
+      (Nat.cast_injective (keyRateNode_spec h).2)
+  rw [keyRateNumeraire, if_pos h, hn]
+
+/-- The key-rate numéraire is positive when every node rate has `1 + k i > 0`. -/
+theorem keyRateNumeraire_pos {n : ℕ} {t : ℕ → ℕ} {k : ℕ → ℝ} (hk : ∀ i < n, 0 < 1 + k i)
+    (u : ℝ≥0) : 0 < keyRateNumeraire n t k u := by
+  by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u
+  · rw [keyRateNumeraire, if_pos h]
+    exact pow_pos (hk _ (keyRateNode_spec h).1) _
+  · rw [keyRateNumeraire_of_not_node k h]
+    exact one_pos
+
+/-- The key-rate numéraire starts at `1`. -/
+theorem keyRateNumeraire_zero (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ) : keyRateNumeraire n t k 0 = 1 := by
+  by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = 0
+  · rw [keyRateNumeraire, if_pos h, Nat.cast_eq_zero.1 (keyRateNode_spec h).2, pow_zero]
+  · exact keyRateNumeraire_of_not_node k h
+
 /-- **The key-rate price is a market price on one discount curve.** If the tenors `t i`, `i < n`,
 are distinct (`Set.InjOn t`) and each node rate has `1 + k i > 0`, there is a single deterministic
-numéraire `N` with `N 0 = 1` and `N (t i) = (1 + k i)^{t i}`, and the key-rate price
-`bondPriceKeyRate` of the cash flows `c i` is the price of their schedule in the deterministic bond
-market of `N`, under any probability measure. Distinct tenors are what let one curve carry every
-node: a repeated tenor with two different rates has no single discount factor. -/
+numéraire `N` with `N 0 = 1` and `N (t i) = (1 + k i)^{t i}` (`keyRateNumeraire`), and the key-rate
+price `bondPriceKeyRate` of the cash flows `c i` is the price of their schedule in the
+deterministic bond market of `N`, under any probability measure. Distinct tenors are what let one
+curve carry every node: a repeated tenor with two different rates has no single discount factor. -/
 theorem bondPriceKeyRate_eq_price_deterministicMarket (P Q : Measure Ω) [IsProbabilityMeasure Q]
     (τ : ι → ℝ≥0) (n : ℕ) (t : ℕ → ℕ) (c k : ℕ → ℝ) (hk : ∀ i < n, 0 < 1 + k i)
     (hinj : Set.InjOn t (Finset.range n)) :
     ∃ (N : ℝ≥0 → ℝ) (hN : ∀ s, 0 < N s), N 0 = 1 ∧
       MathFin.bondPriceKeyRate (Finset.range n) t c k =
         (deterministicMarket P N hN τ).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) := by
-  classical
-  let N : ℝ≥0 → ℝ := fun u ↦
-    if h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u then (1 + k h.choose) ^ t h.choose else 1
-  have hNt (i : ℕ) (hi : i < n) : N (t i) = (1 + k i) ^ t i := by
-    have h : ∃ j < n, ((t j : ℕ) : ℝ≥0) = t i := ⟨i, hi, rfl⟩
-    have hj : h.choose = i := hinj (by simpa using h.choose_spec.1) (by simpa using hi)
-      (Nat.cast_injective h.choose_spec.2)
-    simp only [N, dite_eq_left h, hj]
-  have hN : ∀ u, 0 < N u := fun u ↦ by
-    by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u
-    · simpa only [N, dite_eq_left h] using pow_pos (hk _ h.choose_spec.1) _
-    · simp only [N, dite_eq_right h, zero_lt_one]
-  have hN0 : N 0 = 1 := by
-    by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = 0
-    · obtain ⟨i, hi, hi0⟩ := h
-      rw [← hi0, hNt i hi, Nat.cast_eq_zero.1 hi0, pow_zero]
-    · simp only [N, dite_eq_right h]
-  refine ⟨N, hN, hN0, ?_⟩
+  refine ⟨keyRateNumeraire n t k, keyRateNumeraire_pos hk, keyRateNumeraire_zero n t k, ?_⟩
   rw [price_fixedFlows_deterministicMarket, MathFin.bondPriceKeyRate_eq_sum]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
-  rw [hN0, hNt i (Finset.mem_range.1 hi)]
+  rw [keyRateNumeraire_zero, keyRateNumeraire_tenor k hinj (Finset.mem_range.1 hi)]
   ring
 
 /-- **The grid price is a market price on one discount curve.** For a tenor grid `G`, node rates
@@ -316,22 +364,63 @@ theorem price_immunization_first_order (Q : Measure Ω) [IsProbabilityMeasure Q]
   rw [e]
   exact MathFin.bondPortfolio_immunization_first_order _ _ _ _ _ _ 0 r h_match
 
+/-- **The price of a coupon bond's cash flows is the formula `bondPriceDisc`, as a function of the
+yield.** Let `M y` be markets with the numéraire `(1 + y)^⌊t⌋`: the market price of the schedule of
+cash flows `c i` at the integer dates `t i` is `bondPriceDisc` of the yield, for every `y`
+(`bondPriceDisc_eq_price`). The duration and convexity identities of the formula
+(`hasDerivAt_bondPriceDisc`, `hasDerivAt_bondPriceDisc_secondDeriv`) are then identities of the
+market price. -/
+theorem price_family_eq_bondPriceDisc (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) :
+    (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) =
+      MathFin.bondPriceDisc (Finset.range n) t c :=
+  funext fun y' ↦ ((bondPortfolioValue_eq_price Q n c (fun _ ↦ 0) fun _ ↦ le_rfl).2 (M y') y' t
+    (hM y')).symm
+
 /-- **Key-rate durations, for market prices.** Let `M y` be markets with the numéraire
 `(1 + y)^⌊t⌋`. At a flat curve `y` with `1 + y ≠ 0`, the key-rate partial derivatives of the
 coupon bond with cash flows `c` at the integer dates `t` sum to the derivative in `y` of the
 market price of its cash-flow schedule
-(`sum_deriv_keyRate_eq_deriv_bondPriceDisc`, through `bondPortfolioValue_eq_price`). -/
+(`sum_deriv_keyRate_eq_deriv_bondPriceDisc`, through `price_family_eq_bondPriceDisc`). -/
 theorem sum_deriv_keyRate_eq_deriv_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
     (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
     (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
     ∑ j ∈ Finset.range n, deriv (fun x ↦ MathFin.bondPriceKeyRate (Finset.range n) t c
         (Function.update (fun _ ↦ y) j x)) y =
       deriv (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) y := by
-  have e : (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) =
-      MathFin.bondPriceDisc (Finset.range n) t c :=
-    funext fun y' ↦ ((bondPortfolioValue_eq_price Q n c (fun _ ↦ 0) fun _ ↦ le_rfl).2 (M y') y' t
-      (hM y')).symm
-  rw [e]
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
   exact MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc _ t c hy
+
+/-- **Duration, for market prices.** Let `M y` be markets with the numéraire `(1 + y)^⌊t⌋`. At a
+yield with `1 + y ≠ 0`, the market price of the cash flows `c i` at the integer dates `t i` has
+derivative `−ModNum(y) = −∑ tᵢ cᵢ / (1 + y)^{tᵢ + 1}` in the yield, so that the modified duration
+`ModNum / P` is the percentage sensitivity of the price (`hasDerivAt_bondPriceDisc`, through
+`price_family_eq_bondPriceDisc`). -/
+theorem hasDerivAt_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
+    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (-MathFin.modifiedNumerator (Finset.range n) t c y) y := by
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
+  exact MathFin.hasDerivAt_bondPriceDisc _ t c hy
+
+/-- **Convexity, for market prices.** In the same markets, at a yield with `1 + y ≠ 0`, the
+derivative in the yield of the market price's derivative is `ConvNum(y) = ∑ tᵢ (tᵢ + 1) cᵢ /
+(1 + y)^{tᵢ + 2}`: the second derivative of the price, so that the convexity `ConvNum / P` is its
+percentage second derivative (`hasDerivAt_bondPriceDisc_secondDeriv`, through
+`price_family_eq_bondPriceDisc`). -/
+theorem hasDerivAt_deriv_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
+    HasDerivAt
+      (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (MathFin.convexityNumerator (Finset.range n) t c y) y := by
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
+  refine (MathFin.hasDerivAt_bondPriceDisc_secondDeriv (Finset.range n) t c hy
+    ).congr_of_eventuallyEq ?_
+  filter_upwards [(show ContinuousAt (fun y' : ℝ ↦ 1 + y') y by fun_prop).eventually_ne hy]
+    with y' hy'
+  exact (MathFin.hasDerivAt_bondPriceDisc _ t c hy').deriv
 
 end MathFin.Rates

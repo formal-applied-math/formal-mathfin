@@ -29,9 +29,10 @@ parameter entries, not sub-sections of the paper).
 * `debt_eq_debt_zero_mul_pow`: the compounding recurrence
   `debt (n+1) = debt n · (1 + fee)` has closed form `debt n = debt 0 · (1+fee)^n`
   (the library's `eq_mul_pow_of_succ`, `Models/Rates/PeriodicCompounding.lean`).
-* `debt_mul_zcb_log_eq`: per-period stability-fee compounding *is* continuous compounding at
+* `debt_mul_zcbFormula_log_eq`: per-period stability-fee compounding *is* continuous compounding at
   the rate `log (1 + fee)`: discounting the debt after `n` periods by the zero-coupon bond
-  `zcb (log (1 + fee)) 0 n` returns the initial debt, for `fee > −1`. The Multi-Collateral Dai
+  `zcbFormula (log (1 + fee)) 0 n` returns the initial debt, for `fee > −1`. The Multi-Collateral
+  Dai
   `Jug` compounds its per-second rate (`duty`) over the elapsed seconds, so a period here is a
   second and `log (1 + fee)` is the continuously compounded per-second rate.
 
@@ -86,11 +87,11 @@ theorem debt_eq_debt_zero_mul_pow
 /-- **Stability-fee compounding is continuous compounding at the rate `log (1 + fee)`.** If the
 vault debt compounds at the per-period fee `fee > −1`, then discounting the debt after `n`
 periods by the zero-coupon bond at the continuously compounded rate `log (1 + fee)` (time in
-periods) returns the initial debt: `debt n · zcb (log (1 + fee)) 0 n = debt 0`. -/
-theorem debt_mul_zcb_log_eq (debt : ℕ → ℝ) {fee : ℝ} (hfee : -1 < fee)
+periods) returns the initial debt: `debt n · zcbFormula (log (1 + fee)) 0 n = debt 0`. -/
+theorem debt_mul_zcbFormula_log_eq (debt : ℕ → ℝ) {fee : ℝ} (hfee : -1 < fee)
     (hrec : ∀ n, debt (n + 1) = debt n * (1 + fee)) (n : ℕ) :
-    debt n * zcb (Real.log (1 + fee)) 0 n = debt 0 := by
-  rw [debt_eq_debt_zero_mul_pow debt fee hrec n, mul_assoc, one_add_pow_mul_zcb_log hfee n,
+    debt n * zcbFormula (Real.log (1 + fee)) 0 n = debt 0 := by
+  rw [debt_eq_debt_zero_mul_pow debt fee hrec n, mul_assoc, one_add_pow_mul_zcbFormula_log hfee n,
     mul_one]
 
 end Dai

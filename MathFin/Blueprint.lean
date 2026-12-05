@@ -1495,7 +1495,7 @@ attribute [blueprint "thm:vasicek-bond-pde"
   (statement := /-- For $\kappa \ne 0$, $u(\tau, r) = A(\tau)e^{-B(\tau)r}$ with the Vasicek
   loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
   \tfrac12\sigma^2\partial_r^2 u - ru = 0$. -/)]
-  MathFin.vasicekBondPrice_solves_pde
+  MathFin.vasicekBondFormula_solves_pde
 
 attribute [blueprint "thm:vasicek-market"
   (title := "The Vasicek bond market")

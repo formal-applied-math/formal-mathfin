@@ -485,9 +485,9 @@
       "id": "mf-contract-level-annuity-zcb",
       "name": "Level Payments as a Contract Are annuityValue on the Flat Curve",
       "domain": "mathematical_finance",
-      "description": "n payments of c at Delta t, 2 Delta t, ..., n Delta t, written as a contract and discounted on the flat continuous curve zcb r 0, have present value sum_{i<n} c e^(-r (i+1) Delta t), the library's annuityValue n c r Delta t, along every scenario.",
+      "description": "n payments of c at Delta t, 2 Delta t, ..., n Delta t, written as a contract and discounted on the flat continuous curve zcbFormula r 0, have present value sum_{i<n} c e^(-r (i+1) Delta t), the library's annuityValue n c r Delta t, along every scenario.",
       "code": {
-        "lean": "import MathFin.Models.Rates.DeterministicCurve\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- Level payments, as a contract, are `annuityValue` on the flat curve. -/\ntheorem pathPV_fixedFlows_zcb' {ι : Type*} (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :\n    (fixedFlows (fun i ↦ (i + 1 : ℝ≥0) * Δt) (fun _ ↦ c) n : Contract ι).pathPV\n        (fun τ ↦ zcb r 0 τ) s = annuityValue n c r Δt :=\n  pathPV_fixedFlows_zcb s n c r Δt\n"
+        "lean": "import MathFin.Models.Rates.DeterministicCurve\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- Level payments, as a contract, are `annuityValue` on the flat curve. -/\ntheorem pathPV_fixedFlows_zcbFormula' {ι : Type*} (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :\n    (fixedFlows (fun i ↦ (i + 1 : ℝ≥0) * Δt) (fun _ ↦ c) n : Contract ι).pathPV\n        (fun τ ↦ zcbFormula r 0 τ) s = annuityValue n c r Δt :=\n  pathPV_fixedFlows_zcbFormula s n c r Δt\n"
       },
       "metadata": {
         "chapter": 2,
@@ -503,7 +503,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. pathPV_fixedFlows_zcb in MathFin/Contracts/Instruments/FixedIncome.lean: pathPV_fixedFlows termwise against the definition of annuityValue (MathFin/Models/Rates/CouponBonds.lean). Flat continuously compounded curve only. Axioms-clean."
+        "formalization_scope": "Full formal proof. pathPV_fixedFlows_zcbFormula in MathFin/Contracts/Instruments/FixedIncome.lean: pathPV_fixedFlows termwise against the definition of annuityValue (MathFin/Models/Rates/CouponBonds.lean). Flat continuously compounded curve only. Axioms-clean."
       }
     },
     {
@@ -704,7 +704,7 @@
       "domain": "mathematical_finance",
       "description": "In the Hull-White model with continuous forcing theta (kappa > 0), with the integrated short rate R(t) in its Wiener representation from r0 and the discount factor D(t) = exp(-R(t)), the schedule paying c_i at t_i (i < n), valued under D as a contract in any model, is worth sum_i A(t_i) exp(-B(t_i) r0) c_i, with B the Vasicek coefficient and A = HullWhite.bondA carrying theta. The Brownian measure is read as the pricing measure; no change of measure is built. No integrability hypothesis is needed.",
       "code": {
-        "lean": "import MathFin.Models.Rates.ShortRate\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A coupon bond in the Hull–White model is worth the sum of its affine bond prices. -/\ntheorem value_coupon_bond_hullWhite {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {θ : ℝ → ℝ}\n    (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ\n        (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) X\n      = ∑ i ∈ Finset.range n,\n          HullWhite.bondA θ σ κ (t i) * Real.exp (-(vasicekBondB κ (t i) * r₀)) * c i :=\n  value_fixedFlows_hullWhite hB hθ κ σ r₀ hκ X t c n\n"
+        "lean": "import MathFin.Models.Rates.ShortRate\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A coupon bond in the Hull–White model is worth the sum of its affine bond prices. -/\ntheorem value_coupon_bond_hullWhite {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {θ : ℝ → ℝ}\n    (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ\n        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X\n      = ∑ i ∈ Finset.range n,\n          HullWhite.bondA θ σ κ (t i) * Real.exp (-(vasicekBondB κ (t i) * r₀)) * c i :=\n  value_fixedFlows_hullWhite hB hθ κ σ r₀ hκ X t c n\n"
       },
       "metadata": {
         "chapter": 2,
@@ -1059,16 +1059,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. bondPrice_vasicek in MathFin/Models/Rates/VasicekBond.lean: bondPrice is the conditional expectation of D T over D t (Models/Rates/Caplet.lean), and the Vasicek discount factor is the Hull-White one at constant forcing kappa*theta (HullWhite.bondRate_const, HullWhite.bondA_const, HullWhite.integratedRate_const), so the claim is bondPrice_hullWhite (mf-contract-bond-price-hullwhite) at constant forcing; the F_t-known factor exp(-int_0^t r) cancels there. SCOPE: Vasicek only (constant theta) here; the two-piece GSR is mf-contract-bond-price-gsr. The integrated and short rates are carried in their Wiener representations and the measure is read as the pricing measure, as in mf-vasicek-bond-price. This entry gives the bond price P(t,T) a closed form; it does not derive the lognormality of the forward rate under the forward measure that mf-contract-caplet-black76 assumes (the affine form makes the bond price, not the simple forward rate, the lognormal object in Vasicek: the caplet there is a sum of Black bond puts, mf-contract-caplet-vasicek). Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. bondPrice_vasicek in MathFin/Models/Rates/VasicekBond.lean: bondPrice is the conditional expectation of D T over D t (Models/Rates/Caplet.lean), and the Vasicek discount factor is the Hull-White one at constant forcing kappa*theta (HullWhite.integratedRate_const, HullWhite.bondA_const, HullWhite.shortRate_const), so the claim is bondPrice_hullWhite (mf-contract-bond-price-hullwhite) at constant forcing; the F_t-known factor exp(-int_0^t r) cancels there. SCOPE: Vasicek only (constant theta) here; the two-piece GSR is mf-contract-bond-price-gsr. The integrated and short rates are carried in their Wiener representations and the measure is read as the pricing measure, as in mf-vasicek-bond-price. This entry gives the bond price P(t,T) a closed form; it does not derive the lognormality of the forward rate under the forward measure that mf-contract-caplet-black76 assumes (the affine form makes the bond price, not the simple forward rate, the lognormal object in Vasicek: the caplet there is a sum of Black bond puts, mf-contract-caplet-vasicek). Axioms-clean."
       }
     },
     {
       "id": "mf-contract-bond-price-hullwhite",
       "name": "The Bond Price at t > 0 in the Hull-White Model Is Affine in the Short Rate",
-      "description": "For the Hull-White discount factor D t = exp(-int_0^t r_s ds) (continuous forcing theta, kappa > 0, the integrated short rate HullWhite.bondRate in its Wiener representation), the natural filtration F of the driving Brownian motion, and t <= T, the zero-coupon bond price bondPrice mu F D t T = E[D T | F t] / D t equals A_t(T-t) * exp(-B(T-t) * r_t) almost surely, where r_t = HullWhite.integratedRate is the short rate alpha(t) + sigma * int_0^t e^{-kappa(t-u)} dB_u, B is the Vasicek coefficient and A_t = bondA (theta(t + .)) is the coefficient of the time-0 price of the forcing shifted to t, at remaining maturity T - t. The measure is read as the pricing measure.",
+      "description": "For the Hull-White discount factor D t = exp(-int_0^t r_s ds) (continuous forcing theta, kappa > 0, the integrated short rate HullWhite.integratedRate in its Wiener representation), the natural filtration F of the driving Brownian motion, and t <= T, the zero-coupon bond price bondPrice mu F D t T = E[D T | F t] / D t equals A_t(T-t) * exp(-B(T-t) * r_t) almost surely, where r_t = HullWhite.shortRate is the short rate alpha(t) + sigma * int_0^t e^{-kappa(t-u)} dB_u, B is the Vasicek coefficient and A_t = bondA (theta(t + .)) is the coefficient of the time-0 price of the forcing shifted to t, at remaining maturity T - t. The measure is read as the pricing measure.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.HullWhiteBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The Hull–White bond price at `t`: `bondPrice` is `A_t(T − t)·exp(−B(T − t)·r_t)` a.s. -/\ntheorem bondPrice_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ}\n    (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :\n    bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n        (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) t T\n      =ᵐ[μ] fun ω ↦ HullWhite.bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ ((T - t : ℝ≥0) : ℝ)\n        * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)\n          * HullWhite.integratedRate hB θ κ σ r₀ hκ t ω)) :=\n  MathFin.Contracts.bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ htT\n"
+        "lean": "import MathFin.Models.Rates.HullWhiteBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The Hull–White bond price at `t`: `bondPrice` is `A_t(T − t)·exp(−B(T − t)·r_t)` a.s. -/\ntheorem bondPrice_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ}\n    (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :\n    bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) t T\n      =ᵐ[μ] fun ω ↦ HullWhite.bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ ((T - t : ℝ≥0) : ℝ)\n        * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)\n          * HullWhite.shortRate hB θ κ σ r₀ hκ t ω)) :=\n  MathFin.Contracts.bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ htT\n"
       },
       "metadata": {
         "chapter": 12,
@@ -1087,7 +1087,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. bondPrice_hullWhite in MathFin/Models/Rates/HullWhiteBond.lean: bondPrice is the conditional expectation of D T over D t, and the conditional expectation of the Hull-White discount factor is HullWhite.bondRate_condExp (mf-hullwhite-bond-price-at-t); the F_t-known factor exp(-int_0^t r) cancels. Vasicek (mf-contract-bond-price-vasicek) is its constant-forcing instance. SCOPE: continuous forcing theta; the two-piece GSR is mf-contract-bond-price-gsr. The integrated and short rates are carried in their Wiener representations and the measure is read as the pricing measure. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. bondPrice_hullWhite in MathFin/Models/Rates/HullWhiteBond.lean: bondPrice is the conditional expectation of D T over D t, and the conditional expectation of the Hull-White discount factor is HullWhite.integratedRate_condExp (mf-hullwhite-bond-price-at-t); the F_t-known factor exp(-int_0^t r) cancels. Vasicek (mf-contract-bond-price-vasicek) is its constant-forcing instance. SCOPE: continuous forcing theta; the two-piece GSR is mf-contract-bond-price-gsr. The integrated and short rates are carried in their Wiener representations and the measure is read as the pricing measure. Axioms-clean."
       }
     },
     {
@@ -1115,7 +1115,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. value_bondPut_vasicek in MathFin/Models/Rates/Jamshidian.lean: the Vasicek integrated rate is the Hull-White one at constant forcing kappa*theta (HullWhite.bondRate_const), and the Hull-White put (mf-contract-bond-put-hullwhite) applies. The short rate and its integral are carried in their Wiener representations (that they solve the SDE and the time-order swap are cited, not proved) and the measure is read as the pricing measure; the underlying b is hypothesised to be almost surely the bond price bondPrice (its affine form is proved in the bond-price entry), the put pays at its expiry T0 (it is not a put on a bond paid later), and strike k > 0, sigma != 0, 0 < T0 < T1 are needed for the lognormal to be non-degenerate. The Black formula enters with the standard deviation of ln P(T0,T1) as volatility at unit time; it is not claimed that the simple forward rate is lognormal (it is a shifted lognormal in Vasicek, a remark not formalized). Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. value_bondPut_vasicek in MathFin/Models/Rates/Jamshidian.lean: the Vasicek integrated rate is the Hull-White one at constant forcing kappa*theta (HullWhite.integratedRate_const), and the Hull-White put (mf-contract-bond-put-hullwhite) applies. The short rate and its integral are carried in their Wiener representations (that they solve the SDE and the time-order swap are cited, not proved) and the measure is read as the pricing measure; the underlying b is hypothesised to be almost surely the bond price bondPrice (its affine form is proved in the bond-price entry), the put pays at its expiry T0 (it is not a put on a bond paid later), and strike k > 0, sigma != 0, 0 < T0 < T1 are needed for the lognormal to be non-degenerate. The Black formula enters with the standard deviation of ln P(T0,T1) as volatility at unit time; it is not claimed that the simple forward rate is lognormal (it is a shifted lognormal in Vasicek, a remark not formalized). Axioms-clean."
       }
     },
     {
@@ -1152,7 +1152,7 @@
       "description": "In the Hull-White model (continuous forcing theta, kappa > 0) with sigma != 0 and 0 < T0 < T1, for a BondModel (underlying b the bond price bondPrice mu F D T0 T1 at T0, l the simple forward rate (1/P - 1)/delta, delta > 0), K with 1 + delta K > 0 and an integrable discounted caplet payoff, the caplet paying delta (l - K)^+ at T1 is worth (1 + delta K) times the Jamshidian bond put at strike k = 1/(1 + delta K): (1 + delta K) [P(0,T0) k Phi(-d2) - P(0,T1) Phi(-d1)], with P, F, d1, d2 and s = B(T1-T0) sqrt(sigma^2 (1 - e^{-2 kappa T0})/(2 kappa)) as in mf-contract-bond-put-hullwhite. The measure is read as the pricing measure.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- **The Hull–White caplet** is `(1 + δK)` bond puts at strike `1/(1 + δK)`, each a Black put. -/\ntheorem caplet_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {b ℓ : ι} {T₀ T₁ : ℝ≥0} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ)\n    (h0 : 0 < T₀) (hT : T₀ < T₁) (hσ : σ ≠ 0) {δ K : ℝ}\n    (h : BondModel μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n      (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) X b ℓ T₀ T₁ δ)\n    (hK : 0 < 1 + δ * K)\n    (hint : Integrable (fun ω ↦ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ ω * (δ * max (X ℓ T₀ ω - K) 0)) μ) :\n    (caplet ℓ T₀ T₁ δ K).value μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) X\n      = (1 + δ * K) * (zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀ * (1 / (1 + δ * K))\n          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀) (1 / (1 + δ * K)) 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)\n          - zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀) (1 / (1 + δ * K)) 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)) :=\n  MathFin.Contracts.value_caplet_hullWhite hB hBm hθ κ σ r₀ hκ h0 hT hσ h hK hint\n"
+        "lean": "import MathFin.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- **The Hull–White caplet** is `(1 + δK)` bond puts at strike `1/(1 + δK)`, each a Black put. -/\ntheorem caplet_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {b ℓ : ι} {T₀ T₁ : ℝ≥0} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ)\n    (h0 : 0 < T₀) (hT : T₀ < T₁) (hσ : σ ≠ 0) {δ K : ℝ}\n    (h : BondModel μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n      (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X b ℓ T₀ T₁ δ)\n    (hK : 0 < 1 + δ * K)\n    (hint : Integrable (fun ω ↦ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ ω * (δ * max (X ℓ T₀ ω - K) 0)) μ) :\n    (caplet ℓ T₀ T₁ δ K).value μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X\n      = (1 + δ * K) * (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ * (1 / (1 + δ * K))\n          * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀) (1 / (1 + δ * K)) 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)\n          - zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀) (1 / (1 + δ * K)) 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)) :=\n  MathFin.Contracts.value_caplet_hullWhite hB hBm hθ κ σ r₀ hκ h0 hT hσ h hK hint\n"
       },
       "metadata": {
         "chapter": 12,
@@ -1276,7 +1276,7 @@
       "description": "For the Hull-White (continuous forcing theta) short-rate discount factor D t = exp(-int_0^t r_s ds), kappa > 0, sigma != 0, the natural filtration F of the driving Brownian motion, 0 < T0 < T1, and an underlying b whose value at T0 is almost surely the bond price bondPrice mu F D T0 T1, the put bondPut b T0 k paying (k - P(T0,T1))^+ at T0 (k > 0) is worth P(0,T0) k Phi(-d2) - P(0,T1) Phi(-d1), where P(0,T) = zeroCurve mu D T = E[D T] is the model's bond price, d1 = bsd1 F k 0 s 1 and d2 = bsd2 F k 0 s 1 are the Black parameters at unit time with forward price F = P(0,T1)/P(0,T0) and s = B(T1-T0) * sqrt(sigma^2 (1 - e^{-2 kappa T0})/(2 kappa)), the standard deviation of ln P(T0,T1). The measure is read as the pricing measure.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- **Jamshidian in Hull–White**: the bond put is `P(0,T₀) k Φ(−d₂) − P(0,T₁) Φ(−d₁)`. -/\ntheorem bondPut_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {b : ι}\n    {T₀ T₁ : ℝ≥0} (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))\n    {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (h0 : 0 < T₀)\n    (hT : T₀ < T₁) (hσ : σ ≠ 0)\n    (hb : X b T₀ =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n      (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀ T₁) {k : ℝ} (hk : 0 < k) :\n    (bondPut b T₀ k).value μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) X\n      = zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀ * k * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀) k 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)\n        - zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) T₀) k 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1) :=\n  MathFin.Contracts.value_bondPut_hullWhite hB hBm hθ κ σ r₀ hκ h0 hT hσ hb hk\n"
+        "lean": "import MathFin.Models.Rates.Jamshidian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- **Jamshidian in Hull–White**: the bond put is `P(0,T₀) k Φ(−d₂) − P(0,T₁) Φ(−d₁)`. -/\ntheorem bondPut_hullWhite' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {b : ι}\n    {T₀ T₁ : ℝ≥0} (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))\n    {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (h0 : 0 < T₀)\n    (hT : T₀ < T₁) (hσ : σ ≠ 0)\n    (hb : X b T₀ =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)\n      (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ T₁) {k : ℝ} (hk : 0 < k) :\n    (bondPut b T₀ k).value μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X\n      = zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀ * k * Phi (-bsd2 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀) k 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1)\n        - zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ * Phi (-bsd1 (zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₁ / zeroCurve μ (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) T₀) k 0 (vasicekBondB κ ((T₁ - T₀ : ℝ≥0) : ℝ) * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1) :=\n  MathFin.Contracts.value_bondPut_hullWhite hB hBm hθ κ σ r₀ hκ h0 hT hσ hb hk\n"
       },
       "metadata": {
         "chapter": 12,
@@ -2252,7 +2252,7 @@
       "domain": "mathematical_finance",
       "description": "For forward rates carried by underlyings l i and observed at the reset dates T i, with accrual delta and strike K, the cap less the floor on n periods is statically equivalent to the schedule paying delta (L_i - K) at T (i + 1): the two Contracts have the same present value along every scenario under every discount function. No model is used.",
       "code": {
-        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A cap less a floor is a schedule of swaplets, statically. -/\ntheorem cap_sub_floor_equiv' {ι : Type*} (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :\n    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))\n      ≈ payFlows (fun i ↦ T (i + 1))\n          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=\n  cap_sub_floor_equiv ℓ T δ K n\n"
+        "lean": "import MathFin.Contracts.Instruments.Rates\n\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A cap less a floor is a schedule of swaplets, statically. -/\ntheorem cap_sub_floor_equiv' {ι : Type*} (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :\n    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))\n      ≈ payFlows (fun i ↦ T (i + 1))\n          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=\n  cap_sub_floor_equiv ℓ T δ K n\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2271,7 +2271,68 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. cap_sub_floor_equiv in MathFin/Models/Rates/Caplet.lean: the cap and the floor are schedules of payments (payFlows), and caplet i less floorlet i pays δ((L − K)⁺ − (K − L)⁺) = δ(L − K) on every path (max_zero_sub_max_neg_zero_eq_self). The statement is the static equivalence; no value or model statement is made. Axioms-clean."
+        "formalization_scope": "Full formal proof. cap_sub_floor_equiv in MathFin/Contracts/Instruments/Rates.lean: the cap and the floor are schedules of payments (payFlows), and caplet i less floorlet i pays δ((L − K)⁺ − (K − L)⁺) = δ(L − K) on every path (max_zero_sub_max_neg_zero_eq_self). The statement is the static equivalence; no value or model statement is made. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-cap-floor-value",
+      "name": "A Cap Is Worth the Floor Plus the Swaplets, in Every Model with Integrable Deflated Payoffs",
+      "domain": "mathematical_finance",
+      "description": "In any model X with deflator D under a measure Q, with accrual delta and strike K, if the deflated payoff of each of the first n caplets, D(T(i+1)) delta (L_i - K)^+, and of each floorlet, D(T(i+1)) delta (K - L_i)^+, is Q-integrable, then the value of the cap is the value of the floor plus the value of the schedule of swaplets paying delta (L_i - K) at T (i + 1). No integrability of the swaplets is assumed, and no model structure beyond the observed rates l i.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- Cap-floor parity in value: the cap is the floor plus the swaplets. -/\ntheorem value_cap_sub_floor' {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ)\n    (hcap : ∀ i < n, Integrable\n      (fun ω ↦ D (T (i + 1)) ω * (δ * max (X (ℓ i) (T i) ω - K) 0)) Q)\n    (hfloor : ∀ i < n, Integrable\n      (fun ω ↦ D (T (i + 1)) ω * (δ * max (K - X (ℓ i) (T i) ω) 0)) Q) :\n    (cap ℓ T δ K n).value Q D X\n      = (floor ℓ T δ K n).value Q D X\n        + (payFlows (fun i ↦ T (i + 1))\n            (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n).value Q D X :=\n  value_cap_sub_floor ℓ T δ K n hcap hfloor\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 29; Brigo and Mercurio, Interest Rate Models: Theory and Practice (2006). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 29"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. value_cap_sub_floor in MathFin/Models/Rates/Caplet.lean: the pointwise identity (L - K)^+ - (K - L)^+ = L - K (max_zero_sub_max_neg_zero_eq_self, the static parity cap_sub_floor_equiv of mf-contract-cap-floor-swaplets) is carried to values by Contract.value_payFlows_sub in MathFin/Pricing/Value.lean, which needs integrability of the caplets' and floorlets' deflated payoffs only. The statement is a parity of values; it makes no claim that either side is a price, which needs a pricing measure and the integrability hypotheses. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-floorlet-black76",
+      "name": "A Floorlet Is P(0,T1) Times the Black-76 Floorlet",
+      "domain": "mathematical_finance",
+      "description": "In a stochastic discount factor D with D T1 > 0, measurable and integrable, let Q' be the T1-forward measure (forwardMeasure of the bank account 1/D T1) and suppose l(T0) = F exp(-sigma^2 T/2 + sigma sqrt(T) Z) Q'-a.e. with Z standard normal under Q' (BSCallHyp at drift 0). Then the floorlet paying delta (K - l(T0))^+ at T1 is worth P(0,T1) * delta * [K Phi(-d2) - F Phi(-d1)], the Black-76 floorlet blackFloorlet, with P(0,T1) = E[D T1]. The lognormality of the forward rate under the forward measure is a hypothesis; it is not derived from a short-rate model.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The floorlet is `P(0, T₁)` times the Black-76 floorlet. -/\ntheorem value_floorlet_black76' {Q : Measure Ω} [IsProbabilityMeasure Q] {D : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {ℓ : ι} {T₀ T₁ : ℝ≥0} {δ : ℝ}\n    {Q' : Measure Ω} [IsProbabilityMeasure Q']\n    (hQ' : Q' = forwardMeasure Q fun ω ↦ 1 / D T₁ ω) (hD : ∀ ω, 0 < D T₁ ω)\n    (hDm : Measurable (D T₁)) (hDi : Integrable (D T₁) Q) {F K σ T : ℝ} {Z : Ω → ℝ}\n    (hZ : BSCallHyp Q' F K 0 σ T Z)\n    (hL : X ℓ T₀ =ᵐ[Q'] fun ω ↦ bsTerminal F 0 σ T (Z ω)) :\n    (floorlet ℓ T₀ T₁ δ K).value Q D X = zeroCurve Q D T₁ * blackFloorlet F K σ T δ :=\n  value_floorlet_black76 hQ' hD hDm hDi hZ hL\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures and Other Derivatives, ch. 29 (caplets as puts on zero-coupon bonds, Black's model for caplets); Brigo and Mercurio, Interest Rate Models, 2nd ed., sections 1.4 and 1.5; Musiela and Rutkowski, Martingale Methods in Financial Modelling, ch. 12. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 29"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 1.4 and 1.5"
+          },
+          {
+            "key": "MusielaRutkowski",
+            "locator": "ch. 12"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. value_floorlet_black76 in MathFin/Models/Rates/Caplet.lean: forwardMeasure_price (change of numeraire) turns E[D T1 * Y] into P(0,T1) * E^{T1}[Y], and bs_put_formula (MathFin/Models/BlackScholes/Put.lean) at drift 0 prices the put on the lognormal rate, as value_caplet_black76 does with black_futures_formula for the call. SCOPE: lognormality of l(T0) under Q', the standard Black-76 assumption, is a hypothesis; F is a free parameter (the mean of l(T0) under Q') and is not tied to the zero curve here. The time parameter T of the lognormal is free. Axioms-clean."
       }
     },
     {

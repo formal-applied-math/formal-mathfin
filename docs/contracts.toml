@@ -86,9 +86,9 @@ class = "linear"
 pays = "1 at T"
 status = ["W"]
 lean = ["MathFin.Contracts.zeroCouponBond"]
-library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcb", "MathFin.zcb"]
-have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcb`; `zcb` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
-targets = "`zcb` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
+library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcbFormula", "MathFin.zcbFormula"]
+have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcbFormula`; `zcbFormula` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
+targets = "`zcbFormula` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
 nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "frontier:thm:cir-bond-loadings"]
 
 [[contract]]
@@ -777,8 +777,8 @@ class = "rates"
 pays = "δ(K − L)⁺ at Tᵢ"
 status = ["W"]
 lean = ["MathFin.Contracts.floorlet", "MathFin.Contracts.floorletPayoff", "MathFin.Contracts.floor"]
-library = ["MathFin.Contracts.cap_sub_floor_equiv"]
-have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets)"
+library = ["MathFin.Contracts.cap_sub_floor_equiv", "MathFin.Contracts.value_cap_sub_floor", "MathFin.Contracts.value_floorlet_black76"]
+have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets), `value_cap_sub_floor` (its value form), `value_floorlet_black76` (the Black-76 floorlet)"
 targets = "the swaplet schedule priced as the swap in every `BondModel`"
 nodes = ["thm:static-parity"]
 
