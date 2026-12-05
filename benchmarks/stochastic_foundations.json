@@ -138,7 +138,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_stoppedValue_le_snellEnvelope (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality submartingale_optional_sampling (MathFin/Probability/Discrete/OptionalSamplingInequality.lean) for the submartingale −U gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is proved elsewhere only at time 0 and in expectation (E[Z at the first contact time] = E[U_0]: snellContact_expected_payoff, snellContact_optimal) and is not part of this entry; conditional attainment at a stopping time σ is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_stoppedValue_le_snellEnvelope (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality for the submartingale −U (BrownianMotion's Submartingale.stoppedValue_min_ae_le_condExp_nat, at τ ⊓ σ = σ) gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is proved elsewhere only at time 0 and in expectation (E[Z at the first contact time] = E[U_0]: snellContact_expected_payoff, snellContact_optimal) and is not part of this entry; conditional attainment at a stopping time σ is not proved."
       }
     },
     {

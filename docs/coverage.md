@@ -4298,7 +4298,9 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `mart-thm-2.3.6` — the conditional-expectation-form **optional sampling
 > inequality** for submartingales (`Probability/Discrete/OptionalSamplingInequality.lean`),
 > absent from Mathlib, derived as *optional sampling equality + monotone
-> compensator* through the Doob decomposition;
+> compensator* through the Doob decomposition (since 2026-12-04 a `library_wrapper`:
+> BrownianMotion proves the same inequality, `Submartingale.stoppedValue_min_ae_le_condExp_nat`,
+> and the module was removed);
 > `mf-markowitz-n-psd` — PSD **derived** from genuine L² random returns via the
 > self-dot variance identity, consuming Mathlib's `variance_sum'`
 > (`Choice/Portfolio/CovariancePSD.lean`);
