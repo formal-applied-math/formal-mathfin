@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Jumps.PoissonInterarrival
 public import MathFin.Probability.Laws.ExpMin
+public import MathFin.Probability.Analysis.ExponentialDiscount
 public import MathFin.Models.Credit.Credit
 public import MathFin.Models.Credit.HazardCurve
 public import MathFin.Models.Credit.CDSTimeVarying
@@ -145,28 +146,8 @@ noncomputable def riskyAnnuity (r lam T : ℝ) : ℝ :=
 
 /-- Closed form: `∫₀ᵀ e^{−(r+lam)s} ds = (1 − e^{−(r+lam)T}) / (r+lam)`. -/
 theorem riskyAnnuity_eq (r lam T : ℝ) (hne : r + lam ≠ 0) :
-    riskyAnnuity r lam T = (1 - rexp (-((r + lam) * T))) / (r + lam) := by
-  have key : ∀ s : ℝ, HasDerivAt (fun u : ℝ ↦ -rexp (-((r + lam) * u)) / (r + lam))
-      (rexp (-((r + lam) * s))) s := by
-    intro s
-    have h1 : HasDerivAt (fun u : ℝ ↦ (r + lam) * u) (r + lam) s :=
-      by simpa using (hasDerivAt_id s).const_mul (r + lam)
-    have h2 : HasDerivAt (fun u : ℝ ↦ rexp (-((r + lam) * u)))
-        (rexp (-((r + lam) * s)) * -(r + lam)) s := (h1.neg).exp
-    have h2' := h2.neg
-    have hv : (-(rexp (-((r + lam) * s)) * -(r + lam)))
-        = rexp (-((r + lam) * s)) * (r + lam) := by ring
-    rw [hv] at h2'
-    have h4 := h2'.div_const (r + lam)
-    have hv3 : rexp (-((r + lam) * s)) * (r + lam) / (r + lam) = rexp (-((r + lam) * s)) := by
-      field_simp
-    rwa [hv3] at h4
-  have hint : IntervalIntegrable (fun s ↦ rexp (-((r + lam) * s))) volume 0 T :=
-    ((continuous_const.mul continuous_id).neg.rexp).intervalIntegrable 0 T
-  rw [riskyAnnuity, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ key s) hint, mul_zero]
-  simp only [neg_zero, Real.exp_zero]
-  field_simp
-  ring
+    riskyAnnuity r lam T = (1 - rexp (-((r + lam) * T))) / (r + lam) :=
+  intervalIntegral_exp_neg_mul hne T
 
 /-- The risky annuity is positive for positive maturity (the integrand is
 strictly positive everywhere). -/

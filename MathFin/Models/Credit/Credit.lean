@@ -58,26 +58,22 @@ namespace MathFin
 
 open Real
 
-/-- Survival probability under a constant hazard rate `h`. -/
+/-- Survival probability under a constant hazard rate `h`: the constant-rate factor
+`constantRateFactor h t T = exp(−h (T − t))`, whose basic lemmas are the ones below. -/
 noncomputable def survivalProbability (h t T : ℝ) : ℝ :=
   Real.exp (-(h * (T - t)))
 
 /-- At `T = t`, survival is 1 (no time elapsed). -/
-lemma survival_at_zero (h T : ℝ) : survivalProbability h T T = 1 := by
-  unfold survivalProbability
-  rw [sub_self, mul_zero, neg_zero, Real.exp_zero]
+lemma survival_at_zero (h T : ℝ) : survivalProbability h T T = 1 := constantRateFactor_self h T
 
 /-- Survival probability is strictly positive. -/
-lemma survival_pos (h t T : ℝ) : 0 < survivalProbability h t T := Real.exp_pos _
+lemma survival_pos (h t T : ℝ) : 0 < survivalProbability h t T := constantRateFactor_pos h t T
 
 /-- **Credit spread equals hazard rate** under constant hazard:
 `-log(S(t, T)) / (T − t) = h`. -/
 lemma creditSpread_eq_hazard {h t T : ℝ} (htT : t < T) :
-    -Real.log (survivalProbability h t T) / (T - t) = h := by
-  unfold survivalProbability
-  rw [Real.log_exp, neg_neg]
-  have h_ne : T - t ≠ 0 := sub_ne_zero.mpr htT.ne'
-  field_simp
+    -Real.log (survivalProbability h t T) / (T - t) = h :=
+  neg_log_constantRateFactor_div htT
 
 /-- **Positive hazard ⇒ strictly decreasing survival in horizon `T`**. -/
 lemma survival_strictAnti_of_pos_hazard {h t : ℝ} (hh : 0 < h) :

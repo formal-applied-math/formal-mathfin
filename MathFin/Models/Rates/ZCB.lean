@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFin.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -60,16 +61,16 @@ namespace MathFin
 
 open Real
 
-/-- Continuous-compounding zero-coupon bond price under a constant short rate. -/
+/-- Continuous-compounding zero-coupon bond price under a constant short rate: the constant-rate
+factor `exp(−r (T − t))` of `Probability/Analysis/ExponentialDiscount.lean` (`constantRateFactor`),
+which is also the constant-hazard survival probability; its basic lemmas are that factor's. -/
 noncomputable def zcbFormula (r : ℝ) (t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
 
 /-- The bond pays `1` at maturity. -/
-lemma zcbFormula_at_maturity (r T : ℝ) : zcbFormula r T T = 1 := by
-  unfold zcbFormula
-  rw [sub_self, mul_zero, neg_zero, Real.exp_zero]
+lemma zcbFormula_at_maturity (r T : ℝ) : zcbFormula r T T = 1 := constantRateFactor_self r T
 
 /-- The bond is positive. `positivity` proves it (`evalZcbFormula`). -/
-lemma zcbFormula_pos (r t T : ℝ) : 0 < zcbFormula r t T := Real.exp_pos _
+lemma zcbFormula_pos (r t T : ℝ) : 0 < zcbFormula r t T := constantRateFactor_pos r t T
 
 /-- At integer dates the bond is the geometric discount factor: `B(0, k) = (e^{-r})^k`. -/
 lemma zcbFormula_zero_natCast (r : ℝ) (k : ℕ) : zcbFormula r 0 k = Real.exp (-r) ^ k := by
@@ -79,11 +80,8 @@ lemma zcbFormula_zero_natCast (r : ℝ) (k : ℕ) : zcbFormula r 0 k = Real.exp 
 
 /-- Yield-to-maturity for a ZCB under a constant rate equals the rate. -/
 lemma zcbFormula_yield_eq_rate {r t T : ℝ} (htT : t < T) :
-    -Real.log (zcbFormula r t T) / (T - t) = r := by
-  unfold zcbFormula
-  rw [Real.log_exp, neg_neg]
-  have h_ne : T - t ≠ 0 := sub_ne_zero.mpr htT.ne'
-  field_simp
+    -Real.log (zcbFormula r t T) / (T - t) = r :=
+  neg_log_constantRateFactor_div htT
 
 /-- `∂_r B(t, T) = -(T - t) · B(t, T)`. Duration of a ZCB equals time-to-maturity. -/
 lemma hasDerivAt_zcbFormula_r (t T : ℝ) (r : ℝ) :
