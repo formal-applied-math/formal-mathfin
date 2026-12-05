@@ -7,7 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Data.Real.Basic
-public import Mathlib.Order.Interval.Set.Monotone
+public import Mathlib.Order.Monotone.Basic
 
 /-!
 # Strictly increasing knots
@@ -49,7 +49,14 @@ variable {x : ℕ → ℝ} {n m : ℕ}
 
 /-- Knots are given by their consecutive gaps being positive. -/
 theorem of_lt_succ (h : ∀ i < n, x i < x (i + 1)) : IsKnots x n :=
-  strictMonoOn_Iic_of_lt_succ fun i hi ↦ h i hi
+  show StrictMonoOn x (Iic n) from fun a _ b hb hab ↦ by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hab
+    clear hab
+    induction d with
+    | zero => exact h a (by have := mem_Iic.1 hb; omega)
+    | succ d ih =>
+      have hb' := mem_Iic.1 hb
+      exact (ih (mem_Iic.2 (by omega))).trans (h (a + d + 1) (by omega))
 
 /-- Consecutive knots are strictly increasing. -/
 theorem lt_succ (h : IsKnots x n) {i : ℕ} (hi : i < n) : x i < x (i + 1) :=
