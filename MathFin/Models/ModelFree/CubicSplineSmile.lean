@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import MathFin.Models.ModelFree.SVI.Reduction
+public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-!
 # The natural cubic spline over pillars: the moment system and its unique solution

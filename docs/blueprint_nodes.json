@@ -288,13 +288,13 @@
   "text":
   "If the raw SVI parameters satisfy the butterfly-free sign formula, the\n  SVI-smiled Black call is the call price function at maturity one of a market with unit\n  numéraire, a nonnegative asset of forward one and a pricing measure: the formula makes the smile\n  a normalised call price function, and Roper's converse realises it.",
   "name": "MathFin.SVI.exists_market_of_butterflyFreeFormula",
-  "module": "MathFin.Models.ModelFree.SVI.MarketRealisation",
+  "module": "MathFin.Models.ModelFree.SVI.Market.MarketRealisation",
   "line": 66,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:svi-market-realisation",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/MarketRealisation.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/SVI/Market/MarketRealisation.lean"},
  {"uses": ["def:brownian-natural-filtration", "def:brownian-motion"],
   "title": "Heath–Jarrow–Morton model",
   "text":

@@ -3107,7 +3107,7 @@
         "reference": "Roper, Arbitrage free implied volatility surfaces, Theorem 2.1",
         "difficulty": "medium",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/BlackFormTail.lean: the tail condition for the Black form of an everywhere-positive total variance. The SVI instance is tendsto_bsSmile_zero_iff (MathFin/Models/ModelFree/SVI/TailCondition.lean). Not covered: the left-wing bound b(1 − ρ) ≤ 2 and the mass at zero. Axioms-clean.",
+        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/BlackFormTail.lean: the tail condition for the Black form of an everywhere-positive total variance. The SVI instance is tendsto_bsSmile_zero_iff (MathFin/Models/ModelFree/SVI/Market/TailCondition.lean). Not covered: the left-wing bound b(1 − ρ) ≤ 2 and the mass at zero. Axioms-clean.",
         "provenance": {
           "statement_source": "autoform",
           "statement_model": "autoform",
