@@ -128,7 +128,6 @@ namespace MathFin.Rates
 variable {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
 
-omit [IsProbabilityMeasure μ] in
 /-- The Wiener integral of a kernel on `(0, T]` is almost surely `𝓕_T`-measurable, for the natural
 filtration of `B`. -/
 lemma aestronglyMeasurable_wienerIntegralLp {T : ℝ≥0}
@@ -149,7 +148,10 @@ lemma wienerIntegralLp_zero_ae
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((0 : ℝ≥0) : ℝ)))) :
     ∀ᵐ ω ∂μ, WienerIntegralL2.wienerIntegralLp B hB 0 f ω = 0 := by
   have hf : f = 0 :=
-    Lp.eq_zero_iff_ae_eq_zero.mpr (by simp; exact Filter.eventually_bot)
+    Lp.eq_zero_iff_ae_eq_zero.mpr (by
+      simp only [NNReal.coe_zero, lt_self_iff_false, not_false_eq_true, Set.Ioc_eq_empty,
+        Measure.restrict_empty, ae_zero]
+      exact Filter.eventually_bot)
   filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω hω
   rw [hf, map_zero]
   exact hω
@@ -185,7 +187,8 @@ theorem price_fixedFlows_hullWhite {θ : ℝ → ℝ} (hθ : Continuous θ) (κ 
       ((integrable_wienerIntegralLp hB (vasicekIntegratedKernelLp hκ s)).const_mul σ))
     (by
       filter_upwards [wienerIntegralLp_zero_ae hB (vasicekIntegratedKernelLp hκ 0)] with ω hω
-      simp [HullWhite.integratedRate, HullWhite.integratedMean, hω])
+      simp [HullWhite.integratedMean]
+      exact Or.inr hω)
     t c n (P := fun s ↦ HullWhite.bondA θ σ κ s * Real.exp (-(vasicekBondB κ s * r₀)))
     (fun i _ ↦ HullWhite.bondPrice_affine hB θ κ σ r₀ hθ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
@@ -206,7 +209,8 @@ theorem price_fixedFlows_gsr (r₀ θ σ1 σ2 : ℝ) {κ : ℝ} (hκ : 0 < κ) (
       (integrable_wienerIntegralLp hB (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) s)))
     (by
       filter_upwards [wienerIntegralLp_zero_ae hB (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) 0)] with ω hω
-      simp [gsrIntegratedRate, vasicekIntegratedMean, vasicekBondB, hω])
+      simp [gsrIntegratedRate, vasicekIntegratedMean, vasicekBondB]
+      exact hω)
     t c n (P := fun s ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ s)
       + gsrBondV κ σ1 σ2 (Tstar : ℝ) s / 2))
     (fun i hi ↦ gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar (t i) (ht i hi))
