@@ -158,6 +158,22 @@ noncomputable def Payoff.eval (s : Scenario ι) : Payoff ι → ℝ
   | .indicatorLt a b => if eval s a < eval s b then 1 else 0
   | .rpow a p => eval s a ^ (p : ℝ)
 
+/-- The **call payoff on an observable** `u`: `max (u − K) 0`. The underlying's own call
+(`Contracts.europeanCallPayoff`) is the call on its observation, and a caplet's is the call on an
+observed rate. -/
+abbrev Payoff.call (u : Payoff ι) (K : ℝ) : Payoff ι := .max (.sub u (.const K)) (.const 0)
+
+/-- The **put payoff on an observable** `u`: `max (K − u) 0`. -/
+abbrev Payoff.put (u : Payoff ι) (K : ℝ) : Payoff ι := .max (.sub (.const K) u) (.const 0)
+
+/-- **Put–call parity for payoffs**: on every scenario, the call less the put on an observable `u`
+pays `u − K`, since `(x)⁺ − (−x)⁺ = x`. -/
+theorem Payoff.eval_call_sub_put (s : Scenario ι) (u : Payoff ι) (K : ℝ) :
+    (u.call K).eval s - (u.put K).eval s = u.eval s - K := by
+  have h := max_zero_sub_max_neg_zero_eq_self (u.eval s - K)
+  rw [neg_sub] at h
+  exact h
+
 /-- The `(underlying, date)` observations a `Payoff` reads, found syntactically. An
 over-approximation: `Payoff.mul (.const 0) (.obs i t)` evaluates to `0` on every scenario, yet
 lists `(i, t)`. -/
@@ -278,6 +294,17 @@ theorem Contract.scale_congr (r : ℝ) {a a' : Contract ι} (ha : a ≈ a') :
     a.scale r ≈ a'.scale r := fun D s ↦ by
   rw [pathPV_scale, pathPV_scale, ha D s]
 
+/-- **Put–call parity on an observable**, statically: a payment of the call on `u` is a payment of
+the put on `u` together with a payment of `u − K`, on every scenario under every discount. The
+European call on an underlying and the caplet on an observed rate are two instances. -/
+theorem Contract.pay_call_equiv (T : ℝ≥0) (u : Payoff ι) (K : ℝ) :
+    Contract.pay T (u.call K)
+      ≈ (Contract.pay T (u.put K)).both (Contract.pay T (u.sub (.const K))) := fun D s ↦ by
+  have h := Payoff.eval_call_sub_put s u K
+  have e : (u.sub (.const K)).eval s = u.eval s - K := rfl
+  rw [pathPV_both, pathPV_pay, pathPV_pay, pathPV_pay, e]
+  linear_combination D T * h
+
 /-! ### Contracts up to static equivalence form a real vector space -/
 
 /-- **Contracts up to static equivalence**: the quotient of `Contract ι` by `≈`. Since `pathPV` is
@@ -332,13 +359,31 @@ theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
   funext D s
   exact Contract.pathPV_scale D s r a
 
-/-- **Contracts up to static equivalence are a vector space**: transported along the injection
-`pv` into the functions of discount and scenario. -/
-noncomputable instance instAddCommMonoid : AddCommMonoid (Static ι) :=
+instance : Neg (Static ι) := ⟨fun x ↦ (-1 : ℝ) • x⟩
+
+instance : Sub (Static ι) := ⟨fun x y ↦ x + -y⟩
+
+theorem pv_neg (x : Static ι) : pv (-x) = -pv x := by
+  change pv ((-1 : ℝ) • x) = _
+  rw [pv_smul, neg_one_smul]
+
+theorem pv_sub (x y : Static ι) : pv (x - y) = pv x - pv y := by
+  change pv (x + -y) = _
+  rw [pv_add, pv_neg, sub_eq_add_neg]
+
+/-- **Contracts up to static equivalence are an additive group**, and with `instModule` a vector
+space: transported along the injection `pv` into the functions of discount and scenario. The
+negative of a class is its `scale (-1)`. -/
+noncomputable instance instAddCommGroup : AddCommGroup (Static ι) :=
   letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
-  Function.Injective.addCommMonoid pv pv_injective pv_zero pv_add fun x n ↦ by
-    change pv ((n : ℝ) • x) = n • pv x
-    rw [pv_smul, Nat.cast_smul_eq_nsmul]
+  letI : SMul ℤ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
+  Function.Injective.addCommGroup pv pv_injective pv_zero pv_add pv_neg pv_sub
+    (fun x n ↦ by
+      change pv ((n : ℝ) • x) = n • pv x
+      rw [pv_smul, Nat.cast_smul_eq_nsmul])
+    fun x n ↦ by
+      change pv ((n : ℝ) • x) = n • pv x
+      rw [pv_smul, Int.cast_smul_eq_zsmul]
 
 noncomputable instance instModule : Module ℝ (Static ι) :=
   Function.Injective.module ℝ ⟨⟨pv, pv_zero⟩, pv_add⟩ pv_injective pv_smul
@@ -352,6 +397,10 @@ noncomputable def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario �
   map_smul' r x := pv_smul r x
 
 theorem pvₗ_injective : Function.Injective (pvₗ (ι := ι)) := pv_injective
+
+/-- The present value of the class of a contract is its `pathPV`. -/
+theorem pvₗ_mk (c : Contract ι) (D : ℝ≥0 → ℝ) (s : Scenario ι) :
+    pvₗ (mk c) D s = c.pathPV D s := rfl
 
 end Contract.Static
 

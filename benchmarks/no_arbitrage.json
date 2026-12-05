@@ -364,7 +364,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.hasEMMMultiState_iff_exists_isEMM (MathFin/Pricing/FTAP/FTAPMultiState.lean). SCOPE: finite state space Fin N with its discrete σ-algebra, any probability P with P {i} ≠ 0 for every state, returns as the EuclideanSpace ℝ (Fin M)-valued map multiStateReturn z. The equivalence is derived, not constructed: hasEMM_multi_iff_not_hasArbitrage, hasArbitrageMultiState_iff_not_noArbitrage (proved directly: P-a.e. is everywhere, and the payoff is an inner product), and OnePeriodVector.ftap_one_period_vector. The explicit correspondence q i = Q {i} is not stated."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.hasEMMMultiState_iff_exists_isEMM (MathFin/Pricing/FTAP/FTAPMultiState.lean). SCOPE: finite state space Fin N with its discrete σ-algebra, any probability P with P {i} ≠ 0 for every state, returns as the EuclideanSpace ℝ (Fin M)-valued map multiStateReturn z. The equivalence is constructed through the singleton masses, without the FTAPs: a centring measure Q gives the EMM vector q i = Q.real {i} (isEMMVector_real_singleton), and an EMM vector q is the vector of masses of the probability Q on Fin N with Q {i} = q i, which is equivalent to P and centres the return vector (exists_isCentringMeasure_real_singleton)."
       }
     },
     {

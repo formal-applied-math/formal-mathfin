@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -45,6 +46,8 @@ identity as `rate_eq_neg_log_deriv` below.
 
 ## Main definitions
 
+* `constantRateFactor`: `exp(−r (T − t))`, the flat-rate discount factor and the flat-hazard
+  survival probability.
 * `cumulativeIntensity`: the cumulative `∫₀ᵗ r(u) du` of a rate `r : ℝ → ℝ`.
 * `survivalFromIntensity`: `S(t) = exp(−∫₀ᵗ r(u) du)`, the survival (or discount) factor of a
   rate.
@@ -56,6 +59,10 @@ identity as `rate_eq_neg_log_deriv` below.
   "rate from quantity" recovery.
 * `survivalFromIntensity_zero`, `hasDerivAt_neg_log_survivalFromIntensity`: the survival of an
   intensity starts at `1` and the intensity is its negative log-derivative.
+* `constantRateFactor_self`, `constantRateFactor_pos`, `neg_log_constantRateFactor_div`: the
+  constant-rate factor is `1` over no time, positive, and has yield (spread) equal to its rate;
+  `survivalFromIntensity_const`: it is the survival of a constant intensity.
+* `intervalIntegral_exp_neg_mul`: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ`.
 * `discount_pos`: `exp(-H) > 0` always (so all five discount/survival
   quantities are positive).
 
@@ -104,6 +111,27 @@ rate/intensity/force. The single definition that the actuarial cumulative force
 noncomputable def cumulativeIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u in (0:ℝ)..t, r u
 
+/-- **The constant-rate factor** `exp(−r (T − t))`: the discount factor of a flat short rate `r`
+over `[t, T]` and the survival probability of a flat hazard `r`, the instance of
+`survivalFromIntensity` at a constant intensity (`survivalFromIntensity_const`). The zero-coupon
+bond `zcbFormula` and the constant-hazard `survivalProbability` are this function. -/
+noncomputable def constantRateFactor (r t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
+
+/-- Nothing accrues over `[T, T]`: the constant-rate factor is `1`. -/
+lemma constantRateFactor_self (r T : ℝ) : constantRateFactor r T T = 1 := by
+  rw [constantRateFactor, sub_self, mul_zero, neg_zero, Real.exp_zero]
+
+/-- The constant-rate factor is positive. -/
+lemma constantRateFactor_pos (r t T : ℝ) : 0 < constantRateFactor r t T := Real.exp_pos _
+
+/-- **The rate is the negative log of the factor per unit time**: over a nontrivial interval
+`−log (exp(−r (T − t))) / (T − t) = r`. It is the yield of a zero-coupon bond at a flat rate and
+the credit spread of a flat hazard. -/
+lemma neg_log_constantRateFactor_div {r t T : ℝ} (htT : t < T) :
+    -Real.log (constantRateFactor r t T) / (T - t) = r := by
+  rw [constantRateFactor, Real.log_exp, neg_neg]
+  exact mul_div_cancel_right₀ r (sub_ne_zero.mpr htT.ne')
+
 /-- **Survival from an intensity** `S(t) = exp(−∫₀ᵗ r(u) du)` — the domain-neutral
 survival function. The single definition shared by the actuarial survival
 (`Mortality.survivalFromForce`) and the credit survival
@@ -114,6 +142,39 @@ noncomputable def survivalFromIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
 /-- `S(0) = 1`: nothing accrues before time `0`. -/
 lemma survivalFromIntensity_zero (r : ℝ → ℝ) : survivalFromIntensity r 0 = 1 := by
   rw [survivalFromIntensity, cumulativeIntensity, integral_same, neg_zero, Real.exp_zero]
+
+/-- **The accumulated exponential at a constant rate**: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ` for
+`κ ≠ 0`, the discounted-annuity integral of a flat rate. The Vasicek coefficient `B`
+(`vasicekBondB`, the integrated diffusion kernel) and the risky annuity at constant intensity
+(`riskyAnnuity_eq`, at the rate `r + λ`) are two instances. -/
+lemma intervalIntegral_exp_neg_mul {κ : ℝ} (hκ : κ ≠ 0) (t : ℝ) :
+    ∫ s in (0 : ℝ)..t, Real.exp (-(κ * s)) = (1 - Real.exp (-(κ * t))) / κ := by
+  have hF : ∀ s ∈ Set.uIcc (0 : ℝ) t,
+      HasDerivAt (fun s : ℝ ↦ -Real.exp (-(κ * s)) / κ) (Real.exp (-(κ * s))) s := by
+    intro s _
+    have hk : HasDerivAt (fun s : ℝ ↦ κ * s) κ s := by
+      simpa using (hasDerivAt_id s).const_mul κ
+    have hexpneg : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x)))
+        (Real.exp (-(κ * s)) * (-κ)) s := by
+      simpa using hk.neg.exp
+    have h := hexpneg.neg.div_const κ
+    have hval : -((Real.exp (-(κ * s)) * -κ)) / κ = Real.exp (-(κ * s)) := by
+      field_simp
+    rw [hval] at h
+    exact h
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  simp only [mul_zero, neg_zero, Real.exp_zero]
+  field_simp
+  ring
+
+/-- **A constant intensity has the constant-rate factor as its survival**:
+`S(T) = exp(−r T)`. -/
+lemma survivalFromIntensity_const (r T : ℝ) :
+    survivalFromIntensity (fun _ ↦ r) T = constantRateFactor r 0 T := by
+  simp only [survivalFromIntensity, cumulativeIntensity, constantRateFactor,
+    intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+  rw [mul_comm]
 
 /-- **An intensity is the negative log-derivative of its survival**: for continuous `r`,
 `−d/dt log S(t) = r(t)` — the fundamental theorem of calculus for `cumulativeIntensity`

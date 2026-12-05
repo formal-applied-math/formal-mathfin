@@ -72,8 +72,10 @@ the EMM. Together with the forward direction this is the biconditional
   (`hasArbitrageMultiState_iff_not_noArbitrage`), and an EMM vector `q` exists iff there
   is a measure `Q ~ P` with `OnePeriodVector.IsCentringMeasure`
   (`hasEMMMultiState_iff_exists_isEMM`).
-  The latter is derived from the two FTAPs (this file's separation proof and the
-  general-Ω softplus proof), so the two independent proofs are shown to agree.
+  The correspondence is `q i = Q.real {i}`: a centring measure has these singleton masses
+  (`isEMMVector_real_singleton`), and an EMM vector is the vector of masses of one
+  (`exists_isCentringMeasure_real_singleton`). No FTAP is needed, so the separation proof here and
+  the general-Ω softplus proof are two independent routes to the same existence statement.
 * **Martingale probability vectors.** The EMMs are the strictly positive members of
   `martingaleProbVectors z` (`Pricing/SuperhedgingDuality.lean`).
 
@@ -95,7 +97,8 @@ the EMM. Together with the forward direction this is the biconditional
 * `hasEMM_multi_iff_not_hasArbitrage`: the multi-state FTAP biconditional.
 * `hasEMMTwoState_iff_not_hasArbitrage`: the two-state FTAP biconditional.
 * `hasEMMMultiState_iff_exists_isEMM`: the measure form of the finite-state EMM, for a measure `P`
-  on `Fin N` with `P {i} ≠ 0` for every state.
+  on `Fin N` with `P {i} ≠ 0` for every state, through the correspondence `q i = Q.real {i}`
+  (`isEMMVector_real_singleton`, `exists_isCentringMeasure_real_singleton`).
 * `exists_statePrices_of_hasEMM`: an EMM for the excess return `S − S₀/DF` is the state-price
   vector `DF · q` of the no-arbitrage derivations (`Pricing/NoArbitrageDerivations.lean`).
 
@@ -159,6 +162,12 @@ lemma inner_multiStateReturn {N M : ℕ} (z : Fin M → Fin N → ℝ)
   simp only [multiStateReturn, WithLp.ofLp_toLp, dotProduct, Pi.star_apply, star_trivial]
   exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
 
+/-- On a countable space, a measure charging every singleton has full support: a property holds
+almost everywhere iff it holds everywhere. -/
+lemma ae_iff_forall_of_singleton_ne_zero {α : Type*} [MeasurableSpace α] [Countable α]
+    {μ : Measure α} (h : ∀ x, μ {x} ≠ 0) {p : α → Prop} : (∀ᵐ x ∂μ, p x) ↔ ∀ x, p x :=
+  ae_iff_of_countable.trans <| forall_congr' fun x ↦ ⟨fun h' ↦ h' (h x), fun h' _ ↦ h'⟩
+
 /-- **Matrix arbitrage is measure-theoretic arbitrage.** For any measure `P` on the states
 charging every state, a portfolio with non-negative payoff in every state and a
 positive payoff in some state exists iff `OnePeriodVector.NoArbitrage` fails for the return
@@ -166,44 +175,63 @@ vector `multiStateReturn z`. -/
 theorem hasArbitrageMultiState_iff_not_noArbitrage {N M : ℕ} (z : Fin M → Fin N → ℝ)
     (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) :
     HasArbitrageMultiState z ↔ ¬ OnePeriodVector.NoArbitrage P (multiStateReturn z) := by
-  have hae (p : Fin N → Prop) : (∀ᵐ i ∂P, p i) ↔ ∀ i, p i := by
-    rw [ae_iff_of_countable]
-    exact forall_congr' fun i ↦ ⟨fun h ↦ h (hP i), fun h _ ↦ h⟩
-  simp only [OnePeriodVector.NoArbitrage, Filter.EventuallyLE, Filter.EventuallyEq, hae,
-    inner_multiStateReturn, Pi.zero_apply, not_forall]
+  simp only [OnePeriodVector.NoArbitrage, Filter.EventuallyLE, Filter.EventuallyEq,
+    ae_iff_forall_of_singleton_ne_zero hP, inner_multiStateReturn, Pi.zero_apply, not_forall]
   constructor
   · rintro ⟨θ, hnn, i₀, hpos⟩
     exact ⟨WithLp.toLp 2 θ, hnn, i₀, hpos.ne'⟩
   · rintro ⟨θ, hnn, i₀, hne⟩
     exact ⟨WithLp.ofLp θ, hnn, i₀, lt_of_le_of_ne (hnn i₀) (Ne.symm hne)⟩
 
+/-- **A probability on the states with prescribed singleton masses.** A strictly positive vector
+`q` summing to `1` is the vector of masses `Q.real {i} = q i` of a probability `Q` on `Fin N`. -/
+lemma exists_isProbabilityMeasure_real_singleton {N : ℕ} {q : Fin N → ℝ} (hq : ∀ i, 0 < q i)
+    (hsum : ∑ i, q i = 1) :
+    ∃ Q : Measure (Fin N), IsProbabilityMeasure Q ∧ ∀ i, Q.real {i} = q i := by
+  let p : PMF (Fin N) := PMF.ofFintype (fun i ↦ ENNReal.ofReal (q i)) <| by
+    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ (hq i).le, hsum, ENNReal.ofReal_one]
+  refine ⟨p.toMeasure, inferInstance, fun i ↦ ?_⟩
+  rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
+  exact ENNReal.toReal_ofReal (hq i).le
+
+/-- **An EMM vector is a centring measure.** If `Q` is a probability on the states with
+singleton masses `q i` for a strictly positive `q` pricing every asset's excess return at zero,
+then `Q` is equivalent to any `P` charging every state and centres the return vector
+`multiStateReturn z`. The vector-to-measure direction of `isEMMVector_real_singleton`. -/
+theorem isCentringMeasure_of_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
+    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0)
+    {Q : Measure (Fin N)} [IsProbabilityMeasure Q] {q : Fin N → ℝ} (hQ : ∀ i, Q.real {i} = q i)
+    (hq : ∀ i, 0 < q i) (hfair : ∀ k, ∑ i, q i * z k i = 0) :
+    OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q := by
+  have hQ0 (i : Fin N) : Q {i} ≠ 0 :=
+    fun h ↦ (hq i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
+  refine ⟨⟨inferInstance, ?_, ?_⟩, Integrable.of_finite, ?_⟩
+  · exact Measure.ae_le_iff_absolutelyContinuous.mp fun s hs ↦
+      (ae_iff_forall_of_singleton_ne_zero hQ0).mpr ((ae_iff_forall_of_singleton_ne_zero hP).mp hs)
+  · exact Measure.ae_le_iff_absolutelyContinuous.mp fun s hs ↦
+      (ae_iff_forall_of_singleton_ne_zero hP).mpr ((ae_iff_forall_of_singleton_ne_zero hQ0).mp hs)
+  · rw [integral_fintype Integrable.of_finite]
+    ext k
+    simp only [hQ, multiStateReturn, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, WithLp.ofLp_zero, Pi.zero_apply]
+    exact hfair k
+
 /-- **Forward FTAP, multi-state**: EMM ⟹ no arbitrage. The EMM vector `q` is a full-support
-probability `Q` on the states, and `Q` is a one-period EMM for the return vector
-`multiStateReturn z` against itself (`E_Q[multiStateReturn z] = ∑ᵢ qᵢ · (z k i)ₖ = 0`);
-`OnePeriodVector.noArbitrage_of_isEMM` (an instance of `IsEMM.noArbitrage`) is no
-arbitrage for it, which is `¬ HasArbitrageMultiState z` by
+probability `Q` on the states (`exists_isProbabilityMeasure_real_singleton`), and `Q` is a
+one-period EMM for the return vector `multiStateReturn z` against itself
+(`isCentringMeasure_of_real_singleton`); `OnePeriodVector.noArbitrage_of_isEMM` (an instance of
+`IsEMM.noArbitrage`) is no arbitrage for it, which is `¬ HasArbitrageMultiState z` by
 `hasArbitrageMultiState_iff_not_noArbitrage`. -/
 theorem noArbitrage_of_emm_multi {N M : ℕ} (z : Fin M → Fin N → ℝ)
     (h_emm : HasEMMMultiState z) :
     ¬ HasArbitrageMultiState z := by
   obtain ⟨q, hq_pos, hq_sum, hq_fair⟩ := h_emm
-  let p : PMF (Fin N) := PMF.ofFintype (fun i ↦ ENNReal.ofReal (q i)) <| by
-    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ (hq_pos i).le, hq_sum, ENNReal.ofReal_one]
-  have hQ (i : Fin N) : p.toMeasure.real {i} = q i := by
-    rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
-    exact ENNReal.toReal_ofReal (hq_pos i).le
-  have hne (i : Fin N) : p.toMeasure {i} ≠ 0 := by
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
-    exact (ENNReal.ofReal_pos.mpr (hq_pos i)).ne'
-  rw [hasArbitrageMultiState_iff_not_noArbitrage z p.toMeasure hne, not_not]
-  refine OnePeriodVector.noArbitrage_of_isEMM p.toMeasure (multiStateReturn z)
-    (measurable_of_finite _)
-    ⟨⟨inferInstance, .rfl, .rfl⟩, Integrable.of_finite, ?_⟩
-  rw [integral_fintype Integrable.of_finite]
-  ext k
-  simp only [hQ, multiStateReturn, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
-    Pi.smul_apply, smul_eq_mul, WithLp.ofLp_zero, Pi.zero_apply]
-  exact hq_fair k
+  obtain ⟨Q, hprob, hQ⟩ := exists_isProbabilityMeasure_real_singleton hq_pos hq_sum
+  have hne (i : Fin N) : Q {i} ≠ 0 :=
+    fun h ↦ (hq_pos i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
+  rw [hasArbitrageMultiState_iff_not_noArbitrage z Q hne, not_not]
+  exact OnePeriodVector.noArbitrage_of_isEMM Q (multiStateReturn z) (measurable_of_finite _)
+    (isCentringMeasure_of_real_singleton z Q hne hQ hq_pos hq_fair)
 
 /-- **Normalising a positive pricing vector.** A strictly positive `q` under which every
 asset's excess return is fair, divided by its total mass, is an EMM. -/
@@ -315,25 +343,10 @@ theorem signs_opposite_of_not_hasArbitrageTwoState {z_up z_down : ℝ}
 
 section MeasureForm
 
-/-- **The finite-state EMM is the one-period EMM on `Fin N`.** For any probability `P` on
-the states charging every state, an EMM vector `q` (strictly positive, summing to `1`,
-pricing every asset's excess return at zero) exists iff some `Q ~ P` makes the return vector
-`multiStateReturn z` integrable with `E_Q[multiStateReturn z] = 0`. Derived by composing the
-multi-state FTAP (`hasEMM_multi_iff_not_hasArbitrage`, separation), the arbitrage bridge
-above, and the general-Ω vector FTAP (`OnePeriodVector.ftap_one_period_vector`, softplus
-potential). -/
-theorem hasEMMMultiState_iff_exists_isEMM {N M : ℕ} [NeZero N] (z : Fin M → Fin N → ℝ)
-    (P : Measure (Fin N)) [IsProbabilityMeasure P] (hP : ∀ i, P {i} ≠ 0) :
-    HasEMMMultiState z ↔ ∃ Q, OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q := by
-  rw [hasEMM_multi_iff_not_hasArbitrage, hasArbitrageMultiState_iff_not_noArbitrage z P hP,
-    not_not]
-  exact OnePeriodVector.ftap_one_period_vector P _ (measurable_of_finite _)
-
 /-- **The correspondence `q i = Q{i}`.** A centring measure `Q ~ P` of the return vector on
 `Fin N` has the singleton masses of an EMM vector: `q i = Q.real {i}` is strictly positive, sums
 to `1`, and prices every asset's excess return at zero. The measure and the vector carry the same
-data, so `hasEMMMultiState_iff_exists_isEMM` is this and the vector-to-measure direction used in
-`noArbitrage_of_emm_multi`, composed with the two FTAPs. -/
+data: the converse is `exists_isCentringMeasure_real_singleton`. -/
 theorem isEMMVector_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
     (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) {Q : Measure (Fin N)}
     (hQ : OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q) :
@@ -345,6 +358,30 @@ theorem isEMMVector_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
   rw [integral_fintype hQ.int] at h
   have hk := congrArg (fun v : EuclideanSpace ℝ (Fin M) ↦ v k) h
   simpa [multiStateReturn] using hk
+
+/-- **The correspondence `q i = Q{i}`, converse.** An EMM vector `q` is the vector of singleton
+masses of a centring measure `Q ~ P` of the return vector: `Q` is the probability on `Fin N` with
+masses `q i` (`exists_isProbabilityMeasure_real_singleton`), equivalent to any `P` charging every
+state. -/
+theorem exists_isCentringMeasure_real_singleton {N M : ℕ} (z : Fin M → Fin N → ℝ)
+    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) {q : Fin N → ℝ}
+    (hq : ∀ i, 0 < q i) (hsum : ∑ i, q i = 1) (hfair : ∀ k, ∑ i, q i * z k i = 0) :
+    ∃ Q, OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q ∧ ∀ i, Q.real {i} = q i := by
+  obtain ⟨Q, hQprob, hQ⟩ := exists_isProbabilityMeasure_real_singleton hq hsum
+  exact ⟨Q, isCentringMeasure_of_real_singleton z P hP hQ hq hfair, hQ⟩
+
+/-- **The finite-state EMM is the one-period EMM on `Fin N`.** For any probability `P` on
+the states charging every state, an EMM vector `q` (strictly positive, summing to `1`,
+pricing every asset's excess return at zero) exists iff some `Q ~ P` makes the return vector
+`multiStateReturn z` integrable with `E_Q[multiStateReturn z] = 0`. Constructed through the
+singleton masses: `q i = Q.real {i}` (`isEMMVector_real_singleton`) and its converse
+`exists_isCentringMeasure_real_singleton`; the two FTAPs are not used. -/
+theorem hasEMMMultiState_iff_exists_isEMM {N M : ℕ} (z : Fin M → Fin N → ℝ)
+    (P : Measure (Fin N)) (hP : ∀ i, P {i} ≠ 0) :
+    HasEMMMultiState z ↔ ∃ Q, OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q :=
+  ⟨fun ⟨_, hq, hsum, hfair⟩ ↦
+    (exists_isCentringMeasure_real_singleton z P hP hq hsum hfair).imp fun _ h ↦ h.1,
+    fun ⟨_, hQ⟩ ↦ ⟨_, isEMMVector_real_singleton z P hP hQ⟩⟩
 
 end MeasureForm
 
