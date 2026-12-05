@@ -2224,7 +2224,7 @@
       "domain": "mathematical_finance",
       "description": "For forward rates carried by underlyings l i and observed at the reset dates T i, with accrual delta and strike K, the cap less the floor on n periods is statically equivalent to the schedule paying delta (L_i - K) at T (i + 1): the two Contracts have the same present value along every scenario under every discount function. No model is used.",
       "code": {
-        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A cap less a floor is a schedule of swaplets, statically. -/\ntheorem cap_sub_floor_equiv' {ι : Type*} (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :\n    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))\n      ≈ payFlows (fun i ↦ T (i + 1))\n          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=\n  cap_sub_floor_equiv ℓ T δ K n\n"
+        "lean": "import MathFin.Contracts.Instruments.Rates\n\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A cap less a floor is a schedule of swaplets, statically. -/\ntheorem cap_sub_floor_equiv' {ι : Type*} (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :\n    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))\n      ≈ payFlows (fun i ↦ T (i + 1))\n          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=\n  cap_sub_floor_equiv ℓ T δ K n\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2243,7 +2243,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. cap_sub_floor_equiv in MathFin/Models/Rates/Caplet.lean: the cap and the floor are schedules of payments (payFlows), and caplet i less floorlet i pays δ((L − K)⁺ − (K − L)⁺) = δ(L − K) on every path (max_zero_sub_max_neg_zero_eq_self). The statement is the static equivalence; no value or model statement is made. Axioms-clean."
+        "formalization_scope": "Full formal proof. cap_sub_floor_equiv in MathFin/Contracts/Instruments/Rates.lean: the cap and the floor are schedules of payments (payFlows), and caplet i less floorlet i pays δ((L − K)⁺ − (K − L)⁺) = δ(L − K) on every path (max_zero_sub_max_neg_zero_eq_self). The statement is the static equivalence; no value or model statement is made. Axioms-clean."
       }
     },
     {

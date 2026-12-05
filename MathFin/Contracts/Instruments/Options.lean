@@ -59,6 +59,7 @@ legs needs only their integrability (`Pricing/Parity.lean`).
 * `boxSpread_equiv` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity at `K₁` less
   put–call parity at `K₂`.
 * `upAndIn_add_upAndOut_equiv` — the knock-in and the knock-out together are the vanilla.
+* `pathPV_butterfly_nonneg` — a butterfly pays a nonnegative amount on every path.
 * `cappedCall_payoff_eq` — for `K₁ ≤ K₂`, `cappedCall K₁ K₂ T` pays the capped payoff.
 * `eval_upAndInPayoff` — the knock-in pays `f` exactly on the scenarios observed at or above the
   barrier at a monitoring date.
@@ -297,6 +298,17 @@ theorem strangle_equiv {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂) (T : ℝ≥0) :
 `K + h`, short two calls at `K`, all maturing at `T`. -/
 noncomputable def butterfly (K h : ℝ) (T : ℝ≥0) : Contract Unit :=
   .both (.both (europeanCall (K - h) T) (europeanCall (K + h) T)) (.scale (-2) (europeanCall K T))
+
+/-- **A butterfly pays a nonnegative amount**, along every scenario under a discount that is
+nonnegative at its maturity, whatever the sign of its wing `h`: what it pays is the second
+difference of the convex call payoff (`butterfly_payoff_nonneg`). -/
+theorem pathPV_butterfly_nonneg {D : ℝ≥0 → ℝ} {T : ℝ≥0} (hD : 0 ≤ D T)
+    (s : Scenario Unit) (K h : ℝ) : 0 ≤ (butterfly K h T).pathPV D s := by
+  have hb := butterfly_payoff_nonneg (s () T) (K - h) (K + h)
+  rw [show (K - h + (K + h)) / 2 = K by ring] at hb
+  simp only [butterfly, europeanCall, europeanCallPayoff, Contract.pathPV_both,
+    Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+  exact (mul_nonneg hD hb).trans_eq (by ring)
 
 /-- The reified **box spread** on the strikes `K₁` and `K₂`: the bull call spread (`cappedCall`,
 long the call at `K₁` and short the call at `K₂`) and the bear put spread (long the put at `K₂`
