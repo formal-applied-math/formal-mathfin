@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Models.Jumps.JumpDiffusionLevy
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Probability.Laws.Esscher
 public import Mathlib.Algebra.Ring.IsFormallyReal
@@ -138,7 +139,7 @@ lemma eq_zero_of_abs_le {A C M : ℝ} (hA : ∀ u : ℝ, |A * u ^ 2 / 2| ≤ M)
     obtain ⟨t, ht0, htA⟩ : ∃ t : ℝ, 0 ≤ t ∧ |A| * t = 2 * M :=
       ⟨2 * M / |A|, by positivity, by field_simp⟩
     have h := hA (t + 1)
-    rw [abs_div, abs_mul, abs_of_nonneg (sq_nonneg _), abs_two] at h
+    rw [abs_div, abs_mul, abs_of_nonneg (sq_nonneg (t + 1)), abs_two] at h
     nlinarith [mul_nonneg hpos.le (sq_nonneg t)]
   · by_contra hC0
     have hpos : 0 < |C| := abs_pos.2 hC0
@@ -180,7 +181,7 @@ lemma jumpDiffusionCharExponent_eq_levy (b σ : ℝ) (Λ : ℝ≥0) (ν : Measur
     setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ by simp [mem_singleton_iff.1 hx]
   have h := integral_add_compl (measurableSet_singleton (0 : ℝ)) hf
   rw [h0, zero_add, integral_smul_nnreal_measure,
-    integral_sub (integrable_cexp_mul_I u) (integrable_const 1), ← charFun_apply_real,
+    integral_sub (μ := ν) (integrable_cexp_mul_I u) (integrable_const 1), ← charFun_apply_real,
     integral_const, probReal_univ, one_smul, NNReal.smul_def, Complex.real_smul] at h
   rw [jumpDiffusionCharExponent, h]
 
