@@ -14,7 +14,7 @@ Part of the raw SVI parametrisation (#174).
 
 Rationalization of the smooth raw-SVI Durrleman expression.
 The first and second slope expressions are explicit; their identification with
-analytic derivatives is proved in Derivatives.lean.
+analytic derivatives is proved in `Derivatives`.
 
 ## Main definitions
 

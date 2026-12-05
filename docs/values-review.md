@@ -1419,7 +1419,7 @@ rates (`Models/Rates/DeterministicMarket.lean`), volatility
 (`Insurance/EsscherPremium.lean`, `Insurance/AnnuityValue.lean`), on the new one-date market
 (`Pricing/OneDateMarket.lean`). Bachelier as a market. The American summit
 (`Models/Binomial/AmericanSnell.lean`, `Models/BlackScholes/American/Summit.lean`). The model-free
-connector (`Models/ModelFree/MarketCallPrice.lean`, `SVI/MarketRealisation.lean`). The choice
+connector (`Models/ModelFree/MarketCallPrice.lean`, `SVI/Market/MarketRealisation.lean`). The choice
 connectors: the market's stochastic discount factor, Hansen–Jagannathan and CAPM from it, and
 marginal utility as an sdf (`Choice/Portfolio/MarketSDF.lean`,
 `Choice/Portfolio/StochasticDiscountFactor.lean`, `Choice/Utility/MarketMarginalUtility.lean`).

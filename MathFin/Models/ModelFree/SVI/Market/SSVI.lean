@@ -63,7 +63,9 @@ noncomputable def ssviVariance (θ φ ρ k : ℝ) : ℝ :=
   θ / 2 * (1 + ρ * φ * k + Real.sqrt ((φ * k + ρ) ^ 2 + 1 - ρ ^ 2))
 
 /-- The raw SVI parameters of an SSVI slice: `a = θ(1 − ρ²)/2`, `b = θφ/2`, `ρ`, `m = −ρ/φ`,
-`σ = √(1 − ρ²)/φ`. -/
+`σ = √(1 − ρ²)/φ`. At `ρ² = 1` the scale `σ` is `0`: the slice is the degenerate raw SVI slice, the
+piecewise-affine variance `a + b(ρ(k − m) + |k − m|)` with `a = 0` (the `σ = 0` branch of the
+certificate, `Certificate/SigmaZeroCertificate`). -/
 noncomputable def ssviParams (θ φ ρ : ℝ) : Params where
   a := θ * (1 - ρ ^ 2) / 2
   b := θ * φ / 2
@@ -76,13 +78,11 @@ SVI variance at `ssviParams θ φ ρ`. The square root is `φ` times the raw one
 `(φk + ρ)² + 1 − ρ² = φ²((k − m)² + σ²)`. -/
 theorem ssviVariance_eq_variance {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
     variance (ssviParams θ φ ρ) k = ssviVariance θ φ ρ k := by
-  have hσ : (Real.sqrt (1 - ρ ^ 2) / φ) ^ 2 = (1 - ρ ^ 2) / φ ^ 2 := by
-    rw [div_pow, Real.sq_sqrt (by linarith)]
   have hφm : φ * (-ρ / φ) = -ρ := mul_div_cancel₀ _ hφ.ne'
   have hφ0 := hφ.ne'
   have hrad : (φ * k + ρ) ^ 2 + 1 - ρ ^ 2
       = φ ^ 2 * ((k - -ρ / φ) ^ 2 + (Real.sqrt (1 - ρ ^ 2) / φ) ^ 2) := by
-    rw [hσ]
+    rw [div_pow, Real.sq_sqrt (by linarith)]
     field_simp
     ring
   have hs : Real.sqrt ((φ * k + ρ) ^ 2 + 1 - ρ ^ 2)
