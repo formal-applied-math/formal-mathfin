@@ -76,6 +76,8 @@ this module.
   loss-versus-rebalancing process as a time integral of the instantaneous rate
   `−½σ²P²V''(P)`.
 * `lvr_nonneg`: the loss is nonnegative for a concave value function.
+* `rebalancingValue_id_eq_price`: holding one unit is worth the price, so `rebalancingValue`
+  integrates the holding against the price's true differential (Itô's formula for `exp`).
 * `losses_nonneg`: for the constant-product pool, the loss against the rebalancing strategy
   is nonnegative and the static `impermanentLoss` at the realized price factor is nonpositive
   (the library's signed relative convention) — the two benchmarks of the paper's §8, with no
@@ -135,7 +137,8 @@ theorem continuous_rebalancingHolding (hv' : ∀ p > 0, HasDerivAt V' (V'' p) p)
 
 /-- The value process `R_t` of the rebalancing strategy (eq. (5) of the source): start at the
 pool value `V (Real.exp x₀) = V(P₀)` and hold `x*(P_t) = V'(P_t)` units of the risky asset,
-self-financing. In the library's construction the price is `P_t = Real.exp X_t` with the log
+self-financing (`rebalancingValue_id_eq_price` checks the differential below on the one-unit
+holding). In the library's construction the price is `P_t = Real.exp X_t` with the log
 price `X = localItoProcess x₀ b σ`, so `dP = P(b + ½σ²)ds + PσdB` and the self-financing value
 is the initial value, plus the drift integral of the gain, `∫ x*(P)·P·(b + ½σ²) ds`, plus the
 risky leg's Itô integral of the integrand `x*(P)·P·σ` against `B`. What the module proves about
@@ -330,6 +333,31 @@ theorem lvr_nonneg (hv : ∀ p > 0, HasDerivAt V (V' p) p) (hv' : ∀ p > 0, Has
     rw [integral_neg] at hpos
     exact neg_nonneg.mp hpos
   exact neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hle)
+
+/-- **The differential built into `rebalancingValue` is the price's**: holding one unit of the
+risky asset (`V = id`, `V' = 1`, so `V'' = 0`) is worth the price itself,
+`P_t = Real.exp X_t = rebalancingValue … id 1`. This is Itô's formula for `exp` along the log
+price (`poolValue_eq_rebalancingValue_add_correction` at `V = id`, whose curvature term vanishes):
+`P_t = P₀ + ∫₀ᵗ P_s (b_s + ½σ_s²) ds + ∫₀ᵗ P_s σ_s dB_s`, the differential `dP = P(b + ½σ²)ds + PσdB`
+that `rebalancingValue` integrates the holding `x*(P)` against. So `rebalancingValue` is the value
+of the self-financing strategy holding `V'(P)` units, not only a formula with the right terms.
+Almost surely, at every `t ∈ [0, T]` at once. -/
+theorem rebalancingValue_id_eq_price :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
+      Real.exp (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b t ω)
+        = rebalancingValue T hBmeas hadap hcont x₀ id (fun _ ↦ (1 : ℝ))
+            (itoIntegrand_isStronglyPredictable hB T hBmeas hBcont hadap hcont hb_adap hb_cont
+              x₀ (f_x := fun _ x ↦ Real.exp x * (fun _ : ℝ ↦ (1 : ℝ)) (Real.exp x))
+              ((continuous_rebalancingHolding (V := id) (V' := fun _ : ℝ ↦ (1 : ℝ))
+                (V'' := fun _ : ℝ ↦ (0 : ℝ)) fun p _ ↦ hasDerivAt_const p (1 : ℝ)).comp
+                continuous_snd)) t ω := by
+  have h := poolValue_eq_rebalancingValue_add_correction hB T hBmeas hBcont hadap hcont hb_adap
+    hb_cont x₀ (V := id) (V' := fun _ : ℝ ↦ (1 : ℝ)) (V'' := fun _ : ℝ ↦ (0 : ℝ))
+    (fun p _ ↦ hasDerivAt_id p) (fun p _ ↦ hasDerivAt_const p (1 : ℝ)) continuousOn_const
+  filter_upwards [h] with ω h t ht
+  have := h t ht
+  simp only [id_eq, mul_zero, integral_zero, add_zero] at this
+  exact this
 
 /-! ### The constant-product pool -/
 
