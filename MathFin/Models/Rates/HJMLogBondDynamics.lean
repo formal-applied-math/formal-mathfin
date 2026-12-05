@@ -51,6 +51,7 @@ versions as hypotheses).
 ## References
 
 * [Heath–Jarrow–Morton, *Bond pricing and the term structure*][HeathJarrowMorton1992], §3
+* [D. Brigo, F. Mercurio, *Interest Rate Models*][BrigoMercurio2006], §5.1
 * [M. Veraar, *The stochastic Fubini theorem revisited*][Veraar2012], Thm 2.2
 
 ## Tags

@@ -1785,6 +1785,62 @@
       }
     },
     {
+      "id": "mf-hjm-log-bond-pathwise",
+      "name": "HJM Log-Bond Identity, Pathwise: log P(t,T) = log P(0,T) + int (r - alpha*) ds - Xi",
+      "description": "For an HJM model bundle M on [0, H], times t <= T <= H and a scenario omega in which the drift alpha(v, w) is jointly integrable on (0,T]^2, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - Xi(t,T), where r_s = f(s,s) is the short rate, alpha*(s,T) the integral of alpha(s,.) over (s,T], and Xi(t,T) = int_0^T S(min(w,t), w) dw is the parameter integral of the stochastic term S(s,u) = f(s,u) - f(0,u) - int_0^s alpha(v,u) dv of the forward rate. A deterministic identity in one scenario: the short rate enters through the moving lower limit of int_t^T f(t,u) du (one integral over the maturity w split at t), and the drift term is Fubini on the strip. It does NOT identify Xi with the Ito integral of the integrated volatility: that is the stochastic Fubini step (see mf-hjm-log-bond-dynamics-fixed-time, which does so at a fixed time under integrability hypotheses).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMLogBond\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.ItoIntegralProcessGeneral\n\n/-- The HJM log-bond identity, pathwise. -/\ntheorem hjm_log_bond_pathwise {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) {ω : Ω}\n    (hα : IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω) (Ioc 0 T ×ˢ Ioc 0 T)\n      (timeMeasure.prod timeMeasure)) :\n    Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure\n      - M.logBondNoise t T ω :=\n  M.log_bond_eq ht hT hα\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton log-bond dynamics, integrated form (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.log_bond_eq in MathFin/Models/Rates/HJMLogBond.lean: log P(t,T) = -int_(t,T] f(t,u) du; with g(w) = f(min(w,t), w), int_(0,T] g = int_(0,t] r + int_(t,T] f(t,.) (split at t, where min(w,t) = w, resp. t); g = f(0,.) + int_(0,min(w,t)] alpha(v,w) dv + S(min(w,t),w), and Fubini on the strip {0 < v <= t, v < w <= T} (integral_integral_Ioc_min_swap) turns the drift part into int_(0,t] alpha*(v,T) dv. SCOPE: pathwise, one scenario with the drift jointly integrable on (0,T]^2; the stochastic bracket Xi is only named (the parameter integral of the stochastic terms S), not identified with an Ito integral. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-hjm-log-bond-dynamics-fixed-time",
+      "name": "HJM Log-Bond Dynamics at a Fixed Time: Xi(t,T) is the Ito Integral of sigma*(.,T)",
+      "description": "For an HJM model bundle M on [0, H] and fixed times t <= T <= H, suppose the drift is jointly integrable on (0,T]^2 almost surely, the truncated volatilities w -> 1_{(0,w]} sigma(.,w) (volTrunc) are Bochner integrable in L^2 over w in (0,T] with jointly integrable representatives, the stochastic terms S(min(w,t), w) are jointly integrable in (w, omega), and g in L^2 represents (v, omega) -> sigma*(v,T)(omega) = int_v^T sigma(v,u)(omega) du. Then, almost surely, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - (int sigma*(.,T) dB)_t, the last term being the Ito integral process of g at time t. The identity holds almost surely at each fixed t (the null set depends on t), not as an identity of processes; the integrability hypotheses are not derived from the bundle.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMLogBondDynamics\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.ItoIntegralProcessGeneral\n\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.StochasticFubini (JointIntegrable)\n\n/-- The HJM log-bond dynamics at a fixed time. -/\ntheorem hjm_log_bond_dynamics_fixed_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 T ×ˢ Ioc 0 T) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 T)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 T))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 T)) μ)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :\n    ∀ᵐ ω ∂μ, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure\n      - itoProcessCLM hB H t hBmeas g ω :=\n  M.log_bond_dynamics ht hT hα hφ hψ hX g hg\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton log-bond dynamics via the stochastic Fubini theorem (Heath, Jarrow and Morton 1992, sec. 3; Veraar 2012, Thm 2.2)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          },
+          {
+            "key": "Veraar2012",
+            "locator": "Thm 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.log_bond_dynamics in MathFin/Models/Rates/HJMLogBondDynamics.lean: log_bond_eq (pathwise) plus logBondNoise_ae_eq, which is stochFubini_ofCLM at the continuous linear map itoProcessCLM at time t for the family w -> 1_(0,w] sigma(.,w) (the Ito integral of that family up to t is the integral of sigma(.,w) up to min(w,t): itoProcessCLM_sub_restrictAfterCLM, from the locality lemmas), with coeFn_integral_ae_eq to pass from the L^2-valued to the pointwise parameter integral. SCOPE: an almost-sure identity at each fixed t (not a process identity); the integrability hypotheses on the family (hphi, hpsi, hX) and on the drift are assumptions, not consequences of the bundle. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-deterministic-bond-market-pricing-measure",
       "name": "Every Probability Measure Prices the Deterministic-Rates Bond Market, and the Bond Price Is the Price of a Unit Payment",
       "description": "The deterministic-rates bond market (deterministicMarket P N hN tau: a deterministic positive numeraire N, the bank account, and for each i the zero-coupon bond of maturity tau i worth N t / N (tau i) at t, with the trivial filtration) is a Market, every probability measure P is a pricing measure of it at every horizon T (Market.IsPricingMeasure: the deflated bond 1 / N (tau i) is constant, hence a martingale), and the market price (Market.price) of a unit payment at tau i, under the reference measure P (the library lemma holds under any probability measure), is the bond's price N 0 / N (tau i) = asset i 0. Deterministic rates only: stochastic short-rate models (Vasicek, Hull-White) are not shown to be markets here.",
