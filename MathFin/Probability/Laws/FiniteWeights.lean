@@ -78,7 +78,7 @@ theorem integral_ofWeights [MeasurableSingletonClass ι] (s : Finset ι) {p : ι
 /-- The mass of a point is its weight: `ofWeights univ p {i} = ofReal (p i)`. -/
 theorem ofWeights_singleton [Fintype ι] [MeasurableSingletonClass ι] (p : ι → ℝ) (i : ι) :
     ofWeights Finset.univ p {i} = ENNReal.ofReal (p i) := by
-  simp [ofWeights, Measure.dirac_apply' _ (measurableSet_singleton i)]
+  simp [ofWeights, Measure.dirac_apply' _ (measurableSet_singleton i), Set.indicator_apply]
 
 /-- **A finite measure on a finite type is the law of its point masses**:
 `μ = ∑ i, μ {i} • δ_i`. -/
