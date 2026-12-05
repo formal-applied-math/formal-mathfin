@@ -226,7 +226,7 @@ theorem bondPrice_exp_eq_zcbFormula (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 :
     bondPrice Q 𝓕 (fun s _ ↦ Real.exp (-(r * s))) t T = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [bondPrice_deterministic]
   funext ω
-  rw [MathFin.zcbFormula, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, constantRateFactor, ← Real.exp_sub]
   congr 1
   ring
 
@@ -239,7 +239,7 @@ theorem priceAt_pay_eq_zcbFormula (M : Market ι Ω) (Q : Measure Ω) [IsFiniteM
     M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
   funext ω
-  rw [MathFin.zcbFormula, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, constantRateFactor, ← Real.exp_sub]
   congr 1
   ring
 

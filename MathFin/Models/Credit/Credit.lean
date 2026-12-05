@@ -59,10 +59,10 @@ namespace MathFin
 
 open Real
 
-/-- Survival probability under a constant hazard rate `h`: the constant-rate factor
-`constantRateFactor h t T = exp(−h (T − t))`, whose basic lemmas are the ones below. -/
-noncomputable def survivalProbability (h t T : ℝ) : ℝ :=
-  Real.exp (-(h * (T - t)))
+/-- Survival probability under a constant hazard rate `h`: the instance of `constantRateFactor`,
+`exp(−h (T − t))`, at the hazard rate. It keeps its domain name; its basic lemmas are that
+factor's. -/
+noncomputable def survivalProbability (h t T : ℝ) : ℝ := constantRateFactor h t T
 
 /-- At `T = t`, survival is 1 (no time elapsed). -/
 lemma survival_at_zero (h T : ℝ) : survivalProbability h T T = 1 := constantRateFactor_self h T
@@ -80,7 +80,7 @@ lemma creditSpread_eq_hazard {h t T : ℝ} (htT : t < T) :
 lemma survival_strictAnti_of_pos_hazard {h t : ℝ} (hh : 0 < h) :
     StrictAntiOn (fun T ↦ survivalProbability h t T) (Set.Ici t) := by
   intro T₁ _ T₂ _ hT
-  unfold survivalProbability
+  unfold survivalProbability constantRateFactor
   have h_arg : -(h * (T₂ - t)) < -(h * (T₁ - t)) := by
     have : h * (T₁ - t) < h * (T₂ - t) := by
       have : T₁ - t < T₂ - t := by linarith

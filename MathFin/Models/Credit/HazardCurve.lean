@@ -92,7 +92,7 @@ lemma cumHazard_const (h_0 t : ℝ) :
 under `t = 0` and constant hazard. -/
 lemma hazardSurvival_eq_const_survival (h_0 T : ℝ) :
     hazardSurvival (fun _ ↦ h_0) T = survivalProbability h_0 0 T := by
-  unfold hazardSurvival survivalFromIntensity survivalProbability
+  unfold hazardSurvival survivalFromIntensity survivalProbability constantRateFactor
   rw [show cumulativeIntensity (fun _ ↦ h_0) T = h_0 * T from cumHazard_const h_0 T]
   congr 1; ring
 

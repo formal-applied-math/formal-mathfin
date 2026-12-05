@@ -61,10 +61,10 @@ namespace MathFin
 
 open Real
 
-/-- Continuous-compounding zero-coupon bond price under a constant short rate: the constant-rate
-factor `exp(−r (T − t))` of `Probability/Analysis/ExponentialDiscount.lean` (`constantRateFactor`),
-which is also the constant-hazard survival probability; its basic lemmas are that factor's. -/
-noncomputable def zcbFormula (r : ℝ) (t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
+/-- Continuous-compounding zero-coupon bond price under a constant short rate: the instance of
+`constantRateFactor` (`Probability/Analysis/ExponentialDiscount.lean`), `exp(−r (T − t))`, at the
+risk-free rate. It keeps its domain name; its basic lemmas are that factor's. -/
+noncomputable def zcbFormula (r : ℝ) (t T : ℝ) : ℝ := constantRateFactor r t T
 
 /-- The bond pays `1` at maturity. -/
 lemma zcbFormula_at_maturity (r T : ℝ) : zcbFormula r T T = 1 := constantRateFactor_self r T
@@ -74,7 +74,7 @@ lemma zcbFormula_pos (r t T : ℝ) : 0 < zcbFormula r t T := constantRateFactor_
 
 /-- At integer dates the bond is the geometric discount factor: `B(0, k) = (e^{-r})^k`. -/
 lemma zcbFormula_zero_natCast (r : ℝ) (k : ℕ) : zcbFormula r 0 k = Real.exp (-r) ^ k := by
-  rw [zcbFormula, sub_zero, ← Real.exp_nat_mul]
+  rw [zcbFormula, constantRateFactor, sub_zero, ← Real.exp_nat_mul]
   congr 1
   ring
 
@@ -86,7 +86,7 @@ lemma zcbFormula_yield_eq_rate {r t T : ℝ} (htT : t < T) :
 /-- `∂_r B(t, T) = -(T - t) · B(t, T)`. Duration of a ZCB equals time-to-maturity. -/
 lemma hasDerivAt_zcbFormula_r (t T : ℝ) (r : ℝ) :
     HasDerivAt (fun r' ↦ zcbFormula r' t T) (-(T - t) * zcbFormula r t T) r := by
-  unfold zcbFormula
+  unfold zcbFormula constantRateFactor
   have h_lin : HasDerivAt (fun r' : ℝ ↦ -(r' * (T - t))) (-(T - t)) r := by
     have h := (hasDerivAt_id r).mul_const (T - t)
     rw [one_mul] at h
