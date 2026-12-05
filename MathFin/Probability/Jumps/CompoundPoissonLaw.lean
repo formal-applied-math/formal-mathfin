@@ -89,8 +89,9 @@ theorem charFun_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [IsProb
       iIndepFun_infinitePi (P := fun _ : ℕ ↦ ν) (X := fun _ x ↦ x) (by fun_prop)
     have h := congrFun (iIndepFun.charFun_map_fun_finsetSum_eq_prod (s := Finset.range n)
       (fun i _ ↦ (measurable_pi_apply i).aemeasurable) (hind.restrict _)) t
-    simp only [Finset.prod_apply, infinitePi_map_eval, Finset.prod_const,
-      Finset.card_range] at h
+    rw [Finset.prod_congr rfl fun c _ ↦
+      by rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) c).map_eq],
+      Finset.prod_const, Finset.card_range] at h
     rw [← h, charFun_apply_real, integral_map (by fun_prop) (by fun_prop)]
   have hm : Measurable fun p : ℕ × (ℕ → ℝ) ↦
       Complex.exp (t * (∑ i ∈ Finset.range p.1, p.2 i : ℝ) * Complex.I) :=

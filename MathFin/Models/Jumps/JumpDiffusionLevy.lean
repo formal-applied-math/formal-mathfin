@@ -180,13 +180,16 @@ theorem integral_id_jumpDiffusionIncrementLaw_of_integrable (hν : Integrable id
     aestronglyMeasurable_id).trans ?_
   beta_reduce
   unfold jumpDiffusionLogReturn
-  rw [integral_add ((integrable_const (b * τ)).add (hZ.const_mul (σ * Real.sqrt τ)))
-    (integrable_compoundPoisson hyp.isCompoundPoisson.identDistrib_X hJ0 hyp.N_law hyp.N_indep_J),
-    integral_add (integrable_const _) (hZ.const_mul _), integral_const_mul, hZ0]
-  simp only [integral_const, probReal_univ, smul_eq_mul, one_mul] at *
-  rw [show (∫ ω, ∑ i ∈ Finset.range ω.2.1, ω.2.2 i ∂(jumpDiffusionMeasure (Λ * τ) ν))
-    = ∫ ω, compoundSum (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.1) (fun i ω ↦ ω.2.2 i) ω
-      ∂(jumpDiffusionMeasure (Λ * τ) ν) from rfl, hS, hJm]
+  have hA : ∫ ω : ℝ × ℕ × (ℕ → ℝ), (b * τ + σ * Real.sqrt τ * ω.1)
+      ∂(jumpDiffusionMeasure (Λ * τ) ν) = b * τ := by
+    rw [integral_add (integrable_const _) (hZ.const_mul _), integral_const_mul, hZ0]
+    simp
+  refine (integral_add (f := fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ b * τ + σ * Real.sqrt τ * ω.1)
+    (g := fun ω ↦ compoundSum (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.1) (fun i ω ↦ ω.2.2 i) ω)
+    ((integrable_const (b * τ)).add (hZ.const_mul (σ * Real.sqrt τ)))
+    (integrable_compoundPoisson hyp.isCompoundPoisson.identDistrib_X hJ0 hyp.N_law
+      hyp.N_indep_J)).trans ?_
+  rw [hA, hS, hJm]
   push_cast
   ring
 
