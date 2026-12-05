@@ -372,6 +372,34 @@
       }
     },
     {
+      "id": "mf-contract-binomial-to-black-scholes-digital",
+      "name": "One Contract in Two Models: CRR Digital Value Converges to Black-Scholes Value",
+      "description": "The cash-or-nothing call digitalCall K T, a single contract term, priced in the n-step Cox-Ross-Rubinstein tree over [0, T] (step T/n, per-step rate rT/n, up and down factors e^(+-sigma sqrt(T/n)), up-probability crrProb r sigma T n), has values that converge as n -> infinity to its value in the Black-Scholes model, under the Black-Scholes hypotheses (S0, K, sigma, T > 0, standard normal driver) and |r| sqrt(T) < sigma, from which the no-arbitrage condition of every tree is derived.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.BinomialLimit\n\nopen MeasureTheory Filter\nopen scoped NNReal Topology\nopen MathFin MathFin.Contracts\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The cash-or-nothing call's value in the n-step CRR tree tends to its Black-Scholes value. -/\ntheorem tendsto_binomial_value_digitalCall' {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S₀ K r σ : ℝ} {T : ℝ≥0} {Z : Ω → ℝ} (hbs : BSCallHyp Q S₀ K r σ T Z)\n    (hrT : |r| * Real.sqrt T < σ) :\n    Tendsto (fun n : ℕ ↦ (digitalCall K T).value\n        (coinFlipMeasure (crrProb r σ T n).toNNReal (Real.toNNReal_le_one.mpr\n          (crrProb_mem_Icc (fun _ hn ↦ binomialNoArb_crr hbs.T_pos hrT hn) n).2))\n        (fun t _ ↦ Binomial.discount (crrPerStepRate r T n) (crrStep T n) t)\n        (Binomial.assets S₀ (crrUp σ T n) (crrDown σ T n) (crrStep T n))) atTop\n      (𝓝 ((digitalCall K T).value Q (fun _ _ ↦ Real.exp (-r * T))\n        (BlackScholes.assets S₀ r σ T Z))) :=\n  tendsto_binomial_value_digitalCall hbs hrT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Cox, Ross and Rubinstein, Option pricing: a simplified approach (J. Financial Economics, 1979); Hull, Options, Futures and Other Derivatives, ch. 13. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 13"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. tendsto_binomial_value_digitalCall in MathFin/Models/Binomial/BinomialLimit.lean composes three proved results: Binomial.value_digitalCall (each tree value is the n-step tree price of the unit payoff on S > K, using T / (T/n) = n), binomialPrice_cash_or_nothing_tendsto_bs (MathFin/Models/Binomial/CRRDigital.lean: the CRR prices converge to e^(-rT) Phi(d2), by Portmanteau on the exercise half-line), and BlackScholes.value_digitalCall (that closed form is the Black-Scholes value of the same contract). The condition |r| sqrt(T) < sigma makes every tree with n >= 1 arbitrage-free (binomialNoArb_crr), so the closed-form limit's no-arbitrage hypothesis is derived here, not assumed; with the degenerate n = 0 tree it keeps every up-probability in [0, 1] (crrProb_mem_Icc). Cash-or-nothing call only; no rate of convergence. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-contract-forward-risk-neutral",
       "name": "The Forward's Value in Any Risk-Neutral Model",
       "domain": "mathematical_finance",

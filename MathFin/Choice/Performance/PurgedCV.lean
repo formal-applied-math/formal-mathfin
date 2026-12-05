@@ -118,11 +118,12 @@ uniqueness computed on the training sample alone. -/
 theorem uniqueness_pooled_eq_of_purged [Fintype ι] [Fintype κ] (lo hi : ι → ℝ)
     (lo' hi' : κ → ℝ) {i : ι} (hret : ∀ j, ¬ overlapsTest lo hi lo' hi' i j) {t : ℝ}
     (ht : t ∈ Set.Icc (lo i) (hi i)) :
-    uniqueness (Sum.elim lo lo') (Sum.elim hi hi') t (Sum.inl i) = uniqueness lo hi t i := by
+    labelUniqueness (Sum.elim lo lo') (Sum.elim hi hi') t (Sum.inl i)
+      = labelUniqueness lo hi t i := by
   have h0 : concurrency lo' hi' t = 0 :=
     Finset.sum_eq_zero fun j _ ↦
       ite_eq_right fun ht' ↦ hret j (overlapsTest_of_mem_of_mem lo hi lo' hi' ht ht')
-  unfold uniqueness
+  unfold labelUniqueness
   rw [concurrency_sumElim, h0, add_zero]
   rfl
 

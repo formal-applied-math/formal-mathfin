@@ -190,12 +190,8 @@ lemma crrProb_mem_Icc {r σ T : ℝ}
 theorem crr_one_step_martingale {σ T r : ℝ} {n : ℕ}
     (h_du : crrDown σ T n < crrUp σ T n) :
     crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n
-      = Real.exp (crrPerStepRate r T n) := by
-  have h_ud : 0 < crrUp σ T n - crrDown σ T n := sub_pos.mpr h_du
-  have h_ud_ne : crrUp σ T n - crrDown σ T n ≠ 0 := h_ud.ne'
-  unfold crrProb
-  field_simp
-  ring
+      = Real.exp (crrPerStepRate r T n) :=
+  crrUpProb_mul_up_add_of_lt _ _ _ h_du
 
 /-! ### Step-size limits -/
 

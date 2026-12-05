@@ -6,6 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.Forward
+public import MathFin.Pricing.Parity
 
 /-!
 # Black–Scholes put pricing formula
@@ -200,8 +202,9 @@ theorem bs_put_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
 risk-neutral lognormal hypothesis:
   `C − P = S_0 − K · e^{-rT}`.
 
-A direct algebraic corollary of `bs_call_formula` + `bs_put_formula` + the
-symmetry identity `Φ(x) + Φ(-x) = 1`. -/
+The payoff identity `(S − K)⁺ − (K − S)⁺ = S − K` integrated against the law
+(`Contracts.integral_call_sub_put`), at the forward `E[S_T] = S_0 · e^{rT}`
+(`expected_terminal_eq_forward`): no closed form is used. -/
 theorem bs_put_call_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
@@ -209,11 +212,9 @@ theorem bs_put_call_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (∫ ω, Real.exp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q)
       - (∫ ω, Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q)
       = S_0 - K * Real.exp (-r * T) := by
-  rw [bs_call_formula h, bs_put_formula h]
-  have h_d1 := Phi_add_Phi_neg (bsd1 S_0 K r σ T)
-  have h_d2 := Phi_add_Phi_neg (bsd2 S_0 K r σ T)
-  -- Phi(d_1) + Phi(-d_1) = 1, Phi(d_2) + Phi(-d_2) = 1.
-  -- C - P = S_0 (Phi(d_1) + Phi(-d_1)) - K e^{-rT} (Phi(d_2) + Phi(-d_2)) = S_0 - K e^{-rT}
-  linear_combination S_0 * h_d1 - K * Real.exp (-r * T) * h_d2
+  rw [Contracts.integral_call_sub_put (integrable_bsTerminal h.Z_law S_0 r σ T),
+    expected_terminal_eq_forward h]
+  have e : Real.exp (-r * T) * Real.exp (r * T) = 1 := by rw [← Real.exp_add]; simp
+  linear_combination S_0 * e
 
 end MathFin
