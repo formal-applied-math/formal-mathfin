@@ -2070,8 +2070,8 @@ go through `integral_condExp`. Seven modules still had bare name lists under Mai
   so grind's only pattern is that difference, which a rearranged goal never contains. Both are
   untagged, and the set's description now says what it holds (parity on the closed forms, the
   trees' risk-neutral probabilities).
-- **Renames finished.** `memLp_uncurry_trim_T` → `memLp_uncurry_trimMeasure`,
-  `assembly_isometry_T` → `norm_itoAssemblyHorizon` (their objects were renamed in this branch);
+- **Renames finished.** `memLp_uncurry_trimMeasureT` → `memLp_uncurry_trimMeasure`,
+  `norm_itoAssemblyT` → `norm_itoAssemblyHorizon` (their objects were renamed in this branch);
   `max_zero_sub_eq_self` (a Mathlib alias) → `max_zero_sub_max_neg_zero_eq_self`, the name the
   rest of the library uses.
 

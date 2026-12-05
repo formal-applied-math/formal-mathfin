@@ -200,9 +200,9 @@ theorem yamada_estimate (p : YamadaParams) {x₀ κ θ A c : ℝ} (hκ : 0 ≤ �
       ae_ae_of_ae_trim T hBmeas hH, ae_ae_of_ae_trim T hBmeas (Lp.coeFn_sub G₁ G₂),
       ae_ae_of_ae_trim T hBmeas (Lp.coeFn_sub H₁ H₂), hDXY] with ω h1 h2 h3 h4 h5 h6
     refine setIntegral_le_of_ae_le_const hK0 ?_
-    rw [← timeMeasure_T_restrict_Ioc T htT]
+    rw [← timeMeasureT_restrict_Ioc T htT]
     refine ae_restrict_of_ae ?_
-    filter_upwards [h1, h2, h3, h4, h5, ae_le_T_timeMeasure_T T] with s e1 e2 e3 e4 e5 hsT
+    filter_upwards [h1, h2, h3, h4, h5, ae_le_T_timeMeasureT T] with s e1 e2 e3 e4 e5 hsT
     have e1' : G₁ (s, ω) = κ * (θ - X s ω) := e1
     have e2' : G₂ (s, ω) = κ * (θ - Y s ω) := e2
     have e3' : (H₁ (s, ω) - H₂ (s, ω)) ^ 2 ≤ A * |X s ω - Y s ω| + c := e3

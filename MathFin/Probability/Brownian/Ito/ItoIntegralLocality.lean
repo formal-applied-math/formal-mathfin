@@ -73,7 +73,7 @@ theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (
     ⇑(itoIntegralCLM hB T hBmeas (smulAdapted T a hBmeas Z hZm C hZb φ))
       =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   simp only [← integral_natural_eq hB hBmeas T]
-  exact FilteredIto.CommonLocality.itoIntegralCLM_T_smulAdapted (hB.isFilteredPreBrownian hBmeas)
+  exact FilteredIto.CommonLocality.itoIntegralCLMT_smulAdapted (hB.isFilteredPreBrownian hBmeas)
     T a hBmeas Z hZm C hZb φ hφ
 
 /-- **Unbounded `Z`.** The hypothesis is exactly that the *product* `Z·φ` is a
@@ -91,7 +91,7 @@ theorem itoIntegralCLM_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Mea
     ⇑(itoIntegralCLM hB T hBmeas (hZφ.toLp _))
       =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   simp only [← integral_natural_eq hB hBmeas T]
-  exact FilteredIto.CommonLocality.itoIntegralCLM_T_smulAdapted_of_memLp
+  exact FilteredIto.CommonLocality.itoIntegralCLMT_smulAdapted_of_memLp
     (hB.isFilteredPreBrownian hBmeas) T a hBmeas Z hZm φ hφ hZφ
 
 /-- **The hypothesis in its sample-side form.** `itoIntegralCLM_smulAdapted_of_memLp`
@@ -112,7 +112,7 @@ theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
       ⇑(itoIntegralCLM hB T hBmeas ψ)
         =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   simp only [← integral_natural_eq hB hBmeas T] at hZI ⊢
-  exact FilteredIto.CommonLocality.itoIntegralCLM_T_smul_of_memLp (hB.isFilteredPreBrownian hBmeas)
+  exact FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp (hB.isFilteredPreBrownian hBmeas)
     T a hBmeas Z hZm φ hφ hZI
 
 /-- **An integrand switched on only after `u` has not yet moved at `u`.** By the
@@ -136,7 +136,7 @@ theorem itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT :
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), u < p.1 → φ p = 0) :
     itoIntegralCLM hB T hBmeas φ = itoProcessCLM hB T u hBmeas φ := by
   rw [← integral_natural_eq hB hBmeas T, ← process_natural_eq hB hBmeas T u]
-  exact FilteredIto.CommonLocality.itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after
+  exact FilteredIto.CommonLocality.itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after
     (hB.isFilteredPreBrownian hBmeas) T u huT hBmeas φ hφ
 
 /-- **Restricting an integrand to `(u,T]` removes exactly the past of the integral.**
@@ -150,7 +150,7 @@ theorem itoIntegralCLM_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     itoIntegralCLM hB T hBmeas (restrictAfterCLM T u hBmeas φ)
       = itoIntegralCLM hB T hBmeas φ - itoProcessCLM hB T u hBmeas φ := by
   simp only [← integral_natural_eq hB hBmeas T, ← process_natural_eq hB hBmeas T u]
-  exact FilteredIto.CommonLocality.itoIntegralCLM_T_restrictAfterCLM
+  exact FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM
     (hB.isFilteredPreBrownian hBmeas) T u huT hBmeas φ
 
 end MathFin

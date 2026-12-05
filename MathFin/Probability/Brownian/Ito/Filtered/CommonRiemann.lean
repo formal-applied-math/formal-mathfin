@@ -28,7 +28,7 @@ kernels converge to `w φ` in `L²(trim_T)` by dominated convergence.
 
 ## Main results
 
-* `itoIntegralCLM_T_frozenKernel`
+* `itoIntegralCLMT_frozenKernel`
 * `frozenSum_eq_itoIntegral`
 * `tendsto_riemannStieltjes`
 
@@ -336,7 +336,7 @@ variable (hB : IsFilteredPreBrownian B ℱ μ)
 include hB
 
 /-- The integral of a frozen kernel is the frozen Riemann–Stieltjes sum. -/
-theorem itoIntegralCLM_T_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ) : Ω → ℝ)
@@ -382,7 +382,7 @@ theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measur
     fun k hk ↦ itoContinuousMod_modification hB T hBmeas hBcont φ
       (unifPart_le_T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
   have hall := (Filter.eventually_all_finset (Finset.range (n + 1))).mpr hmod
-  filter_upwards [hall, itoIntegralCLM_T_frozenKernel hB T n hBmeas w hw C hC φ] with ω h1 h2
+  filter_upwards [hall, itoIntegralCLMT_frozenKernel hB T n hBmeas w hw C hC φ] with ω h1 h2
   rw [h2]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' := Finset.mem_range.mp hk

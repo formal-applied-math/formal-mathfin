@@ -57,8 +57,8 @@ theorem IsHestonState.restrict
     hS.nonneg.mono fun ω h t ht ↦ h t (ht.trans hs), ?_⟩
   obtain ⟨Hv, Hx, hv, hx, hV, hX⟩ := hS.kernels
   refine ⟨restrictKernel hs Hv, restrictKernel hs Hx,
-    (coeFn_restrictKernel hs Hv).trans (ae_mono (trimMeasure_T_mono hs) hv),
-    (coeFn_restrictKernel hs Hx).trans (ae_mono (trimMeasure_T_mono hs) hx), ?_, ?_⟩
+    (coeFn_restrictKernel hs Hv).trans (ae_mono (trimMeasureT_mono hs) hv),
+    (coeFn_restrictKernel hs Hx).trans (ae_mono (trimMeasureT_mono hs) hx), ?_, ?_⟩
   · filter_upwards [hV, itoContinuousMod_restrictKernel hP.left hBc hs Hv] with ω he hi
     intro t ht
     rw [hi t ht, he t (ht.trans hs)]

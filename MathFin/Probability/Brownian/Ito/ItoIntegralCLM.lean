@@ -20,7 +20,7 @@ There is no second extension argument: linearity, continuity and the isometry
 `T`-bounded simple processes (`itoIntegralCLM_simpleAssemblyHorizon`) is
 `bandExtend_simpleAssemblyHorizon` followed by `itoIntegralL2_simpleAssembly`.
 
-The density of the horizon-`T` simple processes (`CommonPredictable.simpleAssembly_T_denseRange`)
+The density of the horizon-`T` simple processes (`CommonPredictable.simpleAssemblyT_denseRange`)
     stays: it is the
 engine under `itoIntegralL2`'s own density, and the consumers of this file use it to
 reduce statements about `itoIntegralCLM` to simple processes.
@@ -51,8 +51,8 @@ predictable integrands, MSC 60H05, MSC 60G44
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T
-    trimMeasure_T_eq_restrict trim_singleton_zero_prod_eq_zero simpleProcessL2T
+    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT
+    trimMeasureT_eq_restrict trim_singleton_zero_prod_eq_zero simpleProcessL2T
     uncurry_eq_zero_of_lt)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
@@ -110,12 +110,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- **Restriction of a `[0,∞)` predictable integrand to the band `[0,T]`** as a CLM
 `Lp 2 trim_full →L[ℝ] Lp 2 (trimMeasureT T)`: the `Lp` inclusion for
-`trimMeasureT T ≤ trim_full` (the band restriction, `trimMeasure_T_eq_restrict` +
+`trimMeasureT T ≤ trim_full` (the band restriction, `trimMeasureT_eq_restrict` +
 `Measure.restrict_le_self`). The integrand seen on `[0,T]`. -/
 noncomputable def restrictToBand (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod)
       →L[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  monoMeasureLp ((trimMeasure_T_eq_restrict T (natFiltration hBmeas)).le.trans
+  monoMeasureLp ((trimMeasureT_eq_restrict T (natFiltration hBmeas)).le.trans
       Measure.restrict_le_self)
 
 @[simp] lemma restrictToBand_coeFn (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
@@ -135,7 +135,7 @@ lemma restrictToBand_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B
       = simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V := by
   have hmono : trimMeasureT (μ := μ) T (natFiltration hBmeas)
       ≤ (timeMeasure.prod μ).trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod :=
-    (trimMeasure_T_eq_restrict T (natFiltration hBmeas)).le.trans Measure.restrict_le_self
+    (trimMeasureT_eq_restrict T (natFiltration hBmeas)).le.trans Measure.restrict_le_self
   refine Lp.ext ?_
   calc ⇑(restrictToBand (μ := μ) T hBmeas (simpleAssembly hBmeas V))
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ⇑(simpleAssembly hBmeas V) :=
@@ -144,7 +144,7 @@ lemma restrictToBand_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B
         (MemLp.coeFn_toLp (memLp_uncurry_trim hBmeas V)).filter_mono (ae_mono hmono)
     _ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         ⇑(simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V) :=
-        (MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas) V)).symm
+        (MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T (natFiltration hBmeas) V)).symm
 
 /-! ### Extension by zero: the isometric section of `restrictToBand`
 
@@ -169,7 +169,7 @@ lemma indicator_band_ae_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator f
       =ᵐ[(timeMeasure.prod μ).trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod]
         (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator g := by
-  rw [trimMeasure_T_eq_restrict] at h
+  rw [trimMeasureT_eq_restrict] at h
   filter_upwards [(ae_restrict_iff'
     (MeasureTheory.measurableSet_predictable_Ioc_prod
       (𝓕 := natFiltration (mΩ := mΩ) hBmeas) 0 T MeasurableSet.univ)).1 h] with z hz
@@ -183,7 +183,7 @@ lemma memLp_indicator_band (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       ((timeMeasure.prod μ).trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) :=
   (memLp_indicator_iff_restrict (MeasureTheory.measurableSet_predictable_Ioc_prod
       (𝓕 := natFiltration (mΩ := mΩ) hBmeas) 0 T MeasurableSet.univ).nullMeasurableSet).2
-    (by rw [← trimMeasure_T_eq_restrict]; exact Lp.memLp φ)
+    (by rw [← trimMeasureT_eq_restrict]; exact Lp.memLp φ)
 
 /-- **Extension by zero** of a `[0,T]` integrand to the `[0,∞)` predictable `L²`: the
 isometric section of `restrictToBand`. -/
@@ -217,7 +217,7 @@ noncomputable def bandExtend (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
         eLpNorm_indicator_eq_eLpNorm_restrict
       (MeasureTheory.measurableSet_predictable_Ioc_prod
         (𝓕 := natFiltration (mΩ := mΩ) hBmeas) 0 T MeasurableSet.univ).nullMeasurableSet,
-      ← trimMeasure_T_eq_restrict]
+      ← trimMeasureT_eq_restrict]
 
 lemma bandExtend_coeFn (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
@@ -234,9 +234,9 @@ lemma restrictToBand_bandExtend (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
   refine Lp.ext ?_
   filter_upwards [restrictToBand_coeFn T hBmeas (bandExtend T hBmeas φ),
     (bandExtend_coeFn T hBmeas φ).filter_mono
-      (ae_mono ((trimMeasure_T_eq_restrict T (natFiltration hBmeas)).le.trans
+      (ae_mono ((trimMeasureT_eq_restrict T (natFiltration hBmeas)).le.trans
           Measure.restrict_le_self)),
-    ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)] with z h1 h2 h3
+    ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)] with z h1 h2 h3
   rw [h1, h2]
   exact Set.indicator_of_mem (show z ∈ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) from
     ⟨h3, Set.mem_univ _⟩) _
@@ -265,7 +265,7 @@ lemma bandExtend_simpleAssemblyHorizon (T : ℝ≥0) (hBmeas : ∀ u, Measurable
       simpleAssembly hBmeas V.val := by
   refine Lp.ext ?_
   filter_upwards [bandExtend_coeFn T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V),
-    indicator_band_ae_eq T hBmeas (memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas)
+    indicator_band_ae_eq T hBmeas (memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas)
         V.val).coeFn_toLp,
     (memLp_uncurry_trim (μ := μ) hBmeas V.val).coeFn_toLp,
     ae_fst_ne_zero_trim hBmeas] with z h1 h2 h3 h0
@@ -295,7 +295,7 @@ theorem itoIntegralCLM_apply (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
 /-- **The CLM agrees with the elementary Itô integral on a simple embedding**:
 `itoIntegralCLM (simpleAssemblyT V) = itoSimpleLp V`. The bridge every consumer of the CLM
 crosses to get back to the finite increment sum `∑ V(p)·(B_{p.2} − B_{p.1})`: it is what makes
-`DenseRange.equalizer` arguments over `simpleAssembly_T_denseRange` computable at all. -/
+`DenseRange.equalizer` arguments over `simpleAssemblyT_denseRange` computable at all. -/
 theorem itoIntegralCLM_simpleAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP T (natFiltration hBmeas)) :
     itoIntegralCLM hB T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)

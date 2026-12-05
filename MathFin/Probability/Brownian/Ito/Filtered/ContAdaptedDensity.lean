@@ -44,7 +44,7 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
+    memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -257,7 +257,7 @@ theorem tendsto_rampCAB_toLp (V : TBoundedSP T (natFiltration hBmeas)) :
   set bnd : ℝ := (V.val.value.support.card : ℝ) * V.val.valueBound
   have hcoeV : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑V.val :=
-    (memLp_uncurry_trim_T T (natFiltration hBmeas) V.val).coeFn_toLp
+    (memLp_uncurry_trimMeasureT T (natFiltration hBmeas) V.val).coeFn_toLp
   have key := MathFin.tendsto_eLpNorm_sub_of_dominated_convergence
     (p := 2) (ν := trimMeasureT (μ := μ) T (natFiltration hBmeas)) (by norm_num)
     (F := fun n => ⇑((rampCAB hBmeas V.val n).toLp (μ := μ) T))
@@ -268,7 +268,7 @@ theorem tendsto_rampCAB_toLp (V : TBoundedSP T (natFiltration hBmeas)) :
       rw [hz, Real.norm_eq_abs]
       exact rampProc_bdd hBmeas V.val n z.1 z.2)
     (by
-      filter_upwards [hcoeV, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas),
+      filter_upwards [hcoeV, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas),
         ae_all_iff.mpr fun n => (rampCAB hBmeas V.val n).coeFn_toLp (μ := μ) T]
         with z hzV hz1 hzn
       rw [hzV]

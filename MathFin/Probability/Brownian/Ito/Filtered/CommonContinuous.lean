@@ -112,7 +112,7 @@ theorem itoSimpleProcess_maximal_prob (hBmeas : ∀ t, Measurable (B t))
     exact ENNReal.toReal_mono hf.eLpNorm_lt_top.ne (eLpNorm_le_eLpNorm_of_exponent_le (by norm_num))
 
   have hterm : ‖itoSimpleProcessLp hB hBmeas V.val T‖ = ‖simpleAssemblyT (μ := μ) T ℱ V‖ := by
-    rw [← itoProcessCLM_simpleAssembly_T hB T T hBmeas V, itoProcessCLM_norm_terminal hB T hBmeas]
+    rw [← itoProcessCLM_simpleAssemblyT hB T T hBmeas V, itoProcessCLM_norm_terminal hB T hBmeas]
 
   rw [smul_eq_mul] at hweak
   have hchain : ε * μ.real S ≤ ‖simpleAssemblyT (μ := μ) T ℱ V‖ :=
@@ -127,7 +127,7 @@ theorem approxSeq (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ V : ℕ → TBoundedSP T ℱ,
       ∀ n, ‖simpleAssemblyT (μ := μ) T ℱ (V n) - φ‖ ≤ (2⁻¹ : ℝ) ^ n := by
-  have hd := simpleAssembly_T_denseRange (μ := μ) T ℱ
+  have hd := simpleAssemblyT_denseRange (μ := μ) T ℱ
   have hex : ∀ n : ℕ, ∃ V : TBoundedSP T ℱ,
       ‖simpleAssemblyT (μ := μ) T ℱ V - φ‖ ≤ (2⁻¹ : ℝ) ^ n := by
     intro n
@@ -264,7 +264,7 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       (𝓝 (itoProcessCLM hB T t hBmeas φ)) := by
     have hrw : (fun n ↦ itoSimpleProcessLp hB hBmeas (V n).val t)
         = fun n ↦ itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T ℱ (V n)) :=
-      funext fun n ↦ (itoProcessCLM_simpleAssembly_T hB T t hBmeas (V n)).symm
+      funext fun n ↦ (itoProcessCLM_simpleAssemblyT hB T t hBmeas (V n)).symm
     rw [hrw]
     exact ((itoProcessCLM hB T t hBmeas).continuous.tendsto φ).comp hsa
   have heLp : Tendsto (fun n ↦ eLpNorm (F n - ⇑(itoProcessCLM hB T t hBmeas φ)) 2 μ) atTop (𝓝 0)

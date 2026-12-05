@@ -128,7 +128,7 @@ theorem driftContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) 
   have h3' : ∀ᵐ u ∂timeMeasure.restrict (Set.Ioc 0 s),
       bandRestrict (μ := μ) T 0 t hBmeas φ (u, ω)
         = (Set.Ioc 0 t).indicator (fun u => φ (u, ω)) u := by
-    rw [← timeMeasure_T_restrict_Ioc T hs]
+    rw [← timeMeasureT_restrict_Ioc T hs]
     refine ae_restrict_of_ae ?_
     filter_upwards [h3] with u hu
     rw [hu]
@@ -297,7 +297,7 @@ theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ
         f' (Y u ω) * βt (u, ω) + 1 / 2 * (f'' (Y u ω) * γt (u, ω) ^ 2)
           = (Set.Ioc 0 t).indicator
               (fun u => f' (X u ω) * β (u, ω) + 1 / 2 * (f'' (X u ω) * γ (u, ω) ^ 2)) u := by
-      filter_upwards [hb, hg, ae_le_T_timeMeasure_T T] with u hbu hgu huT
+      filter_upwards [hb, hg, ae_le_T_timeMeasureT T] with u hbu hgu huT
       rw [hbu, hgu]
       by_cases hu : u ∈ Set.Ioc 0 t
       · rw [Set.indicator_of_mem hu, Set.indicator_of_mem hu, one_mul, one_mul, hy u huT,

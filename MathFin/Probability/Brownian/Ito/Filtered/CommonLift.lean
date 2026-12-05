@@ -161,10 +161,10 @@ theorem lpLift_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     lpLift hle T (simpleAssemblyT (μ := μ) T ℱ₁ V) =
       simpleAssemblyT (μ := μ) T ℱ₂ (boundedSimpleLift hle V) := by
   have he := ae_lift hle T (Lp.stronglyMeasurable (simpleAssemblyT (μ := μ) T ℱ₁ V))
-    V.val.isStronglyPredictable (memLp_uncurry_trim_T (μ := μ) T ℱ₁ V.val).coeFn_toLp
+    V.val.isStronglyPredictable (memLp_uncurry_trimMeasureT (μ := μ) T ℱ₁ V.val).coeFn_toLp
   apply Lp.ext
   filter_upwards [coeFn_lpLift hle T (simpleAssemblyT (μ := μ) T ℱ₁ V), he,
-    (memLp_uncurry_trim_T (μ := μ) T ℱ₂ (boundedSimpleLift hle V).val).coeFn_toLp]
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ₂ (boundedSimpleLift hle V).val).coeFn_toLp]
     with z hl he hr
   exact hl.trans (he.trans hr.symm)
 
@@ -174,13 +174,13 @@ theorem integral_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → 
     itoIntegralCLMT hB₂ T (lpLift hle T f) = itoIntegralCLMT hB₁ T f := by
   have he : (fun g => itoIntegralCLMT hB₂ T (lpLift hle T g)) =
       (fun g => itoIntegralCLMT hB₁ T g) := by
-    apply (simpleAssembly_T_denseRange (μ := μ) T ℱ₁).equalizer
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
       ((itoIntegralCLMT hB₂ T).continuous.comp (lpLiftLI hle T).continuous)
       (itoIntegralCLMT hB₁ T).continuous
     funext V
     change itoIntegralCLMT hB₂ T (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
       itoIntegralCLMT hB₁ T (simpleAssemblyT T ℱ₁ V)
-    rw [lpLift_simpleAssembly, itoIntegralCLM_T_simpleAssembly, itoIntegralCLM_T_simpleAssembly]
+    rw [lpLift_simpleAssembly, itoIntegralCLMT_simpleAssembly, itoIntegralCLMT_simpleAssembly]
     rfl
   exact congrFun he f
 
@@ -192,7 +192,7 @@ theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → �
   have he : (fun g => CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval (lpLift hle
         T g)) =
       (fun g => CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval g) := by
-    apply (simpleAssembly_T_denseRange (μ := μ) T ℱ₁).equalizer
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
       ((CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval).continuous.comp
             (lpLiftLI hle
             T).continuous)
@@ -201,8 +201,8 @@ theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → �
     change CommonProcessGeneral.itoProcessCLM hB₂ T t hB₂.measurable_eval
       (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
         CommonProcessGeneral.itoProcessCLM hB₁ T t hB₁.measurable_eval (simpleAssemblyT T ℱ₁ V)
-    rw [lpLift_simpleAssembly, CommonProcessGeneral.itoProcessCLM_simpleAssembly_T,
-      CommonProcessGeneral.itoProcessCLM_simpleAssembly_T]
+    rw [lpLift_simpleAssembly, CommonProcessGeneral.itoProcessCLM_simpleAssemblyT,
+      CommonProcessGeneral.itoProcessCLM_simpleAssemblyT]
     rfl
   exact congrFun he f
 
@@ -212,13 +212,13 @@ theorem integral_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
     itoIntegralCLMT (hB.isFilteredPreBrownian hm) T f =
       MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm f := by
-  have he := (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hm)).equalizer
+  have he := (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hm)).equalizer
     (itoIntegralCLMT (hB.isFilteredPreBrownian hm) T).continuous
     (MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm).continuous
   apply congrFun (he ?_) f
   funext V
   let W : TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := ⟨V.1, V.2⟩
-  exact (itoIntegralCLM_T_simpleAssembly (hB.isFilteredPreBrownian hm) T W).trans
+  exact (itoIntegralCLMT_simpleAssembly (hB.isFilteredPreBrownian hm) T W).trans
     (MathFin.ItoIntegralCLM.itoIntegralCLM_simpleAssemblyHorizon hB T hm V).symm
 
 
@@ -227,13 +227,13 @@ theorem process_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal 
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
     CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm f =
       MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm f := by
-  have he := (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hm)).equalizer
+  have he := (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hm)).equalizer
     (CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm).continuous
     (MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm).continuous
   apply congrFun (he ?_) f
   funext V
   let W : TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := ⟨V.1, V.2⟩
-  exact (CommonProcessGeneral.itoProcessCLM_simpleAssembly_T (hB.isFilteredPreBrownian hm) T t hm
+  exact (CommonProcessGeneral.itoProcessCLM_simpleAssemblyT (hB.isFilteredPreBrownian hm) T t hm
         W).trans
     (MathFin.ItoIntegralProcessGeneral.itoProcessCLM_simpleAssemblyHorizon hB T t hm V).symm
 

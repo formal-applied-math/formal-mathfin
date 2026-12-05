@@ -28,9 +28,9 @@ Common-filtration extension for Heston, 2026-10-18.
 
 ## Main results
 
-* `assembly_isometry_T`
-* `itoIntegralCLM_T_simpleAssembly`
-* `itoIntegralCLM_T_norm`
+* `norm_itoAssemblyT`
+* `itoIntegralCLMT_simpleAssembly`
+* `itoIntegralCLMT_norm`
 
 ## References
 
@@ -51,7 +51,7 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
+private lemma eLpNorm_uncurry_trimMeasureT_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
     (V : TBoundedSP T ℱ) :
     eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
@@ -88,7 +88,7 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
   calc eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
           (((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod).restrict
-            (Set.Ioc 0 T ×ˢ Set.univ)) := by rw [trimMeasure_T_eq_restrict]
+            (Set.Ioc 0 T ×ˢ Set.univ)) := by rw [trimMeasureT_eq_restrict]
     _ = eLpNorm ((Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ⇑V.val)) 2
           ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
         (MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hS_pred.nullMeasurableSet).symm
@@ -96,11 +96,11 @@ private lemma eLpNorm_uncurry_trim_T_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Mea
           ((ItoIntegralL2.timeMeasure.prod μ).trim 𝓕.predictable_le_prod) :=
         MeasureTheory.eLpNorm_congr_ae h_ae_eq
 
-private lemma simpleProcessL2_T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+private lemma simpleProcessL2T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : TBoundedSP T ℱ) :
     ‖simpleProcessL2T (μ := μ) T ℱ V.val‖
       = ‖CommonL2.simpleProcessL2 (μ := μ) hBmeas V.val‖ := by
-  have h := eLpNorm_uncurry_trim_T_eq_trim (μ := μ) T hBmeas V
+  have h := eLpNorm_uncurry_trimMeasureT_eq_trim (μ := μ) T hBmeas V
   unfold simpleProcessL2T CommonL2.simpleProcessL2
   rw [Lp.norm_toLp, Lp.norm_toLp, h]
 
@@ -109,11 +109,11 @@ def itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
     TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 μ :=
   (CommonL2.itoAssembly hB hB.measurable_eval).comp (TBoundedSP T ℱ).subtype
 
-theorem assembly_isometry_T (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (V : TBoundedSP T ℱ) :
+theorem norm_itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (V : TBoundedSP T ℱ) :
     ‖itoAssemblyT hB T V‖ = ‖simpleAssemblyT (μ := μ) T ℱ V‖ := by
   show ‖CommonL2.itoAssembly hB hB.measurable_eval V.val‖ =
     ‖simpleProcessL2T (μ := μ) T ℱ V.val‖
-  rw [simpleProcessL2_T_norm_eq T hB.measurable_eval V]
+  rw [simpleProcessL2T_norm_eq T hB.measurable_eval V]
   exact CommonL2.assembly_isometry hB hB.measurable_eval V.val
 
 /-- The actual terminal Itô integral, defined by continuous extension of the
@@ -122,19 +122,19 @@ def itoIntegralCLMT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
   (itoAssemblyT hB T).extendOfNorm (simpleAssemblyT (μ := μ) T ℱ)
 
-theorem itoIntegralCLM_T_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem itoIntegralCLMT_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     itoIntegralCLMT hB T (simpleAssemblyT (μ := μ) T ℱ V) =
       CommonL2.itoSimpleLp hB hB.measurable_eval V.val := by
-  rw [itoIntegralCLMT, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange T ℱ)
-    ⟨1, fun W => by rw [one_mul]; exact (assembly_isometry_T hB T W).le⟩]
+  rw [itoIntegralCLMT, LinearMap.extendOfNorm_eq (simpleAssemblyT_denseRange T ℱ)
+    ⟨1, fun W => by rw [one_mul]; exact (norm_itoAssemblyT hB T W).le⟩]
   rfl
 
-theorem itoIntegralCLM_T_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem itoIntegralCLMT_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoIntegralCLMT hB T f‖ = ‖f‖ := by
   rw [itoIntegralCLMT]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
-    (simpleAssembly_T_denseRange T ℱ) (assembly_isometry_T hB T) f
+    (simpleAssemblyT_denseRange T ℱ) (norm_itoAssemblyT hB T) f
 
 end MathFin.FilteredIto.CommonIntegral

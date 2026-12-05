@@ -16,14 +16,14 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 The simple-θ Girsanov theorem `MathFin.isExpQMartingale_BthetaSimple` consumes a **single monotone
 partition** `s : ℕ → ℝ≥0` with `𝓕_{s i}`-measurable multipliers `c : ℕ → Ω → ℝ`. The Itô-integral
-density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssembly_T_denseRange`)
+density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssemblyT_denseRange`)
 is indexed by `ProbabilityTheory.SimpleProcess`, whose `value : (ℝ≥0 × ℝ≥0) →₀ (Ω → ℝ)` is a
 `Finsupp`
 over **arbitrary overlapping intervals**. This file marshals the latter into the former: sort all
 interval endpoints into a common partition, and read the per-cell multiplier off the process value.
 
 The payoff (downstream): a bounded predictable θ is approximated in `L²` by clamped simple processes
-`Vⁿ` (free from `simpleAssembly_T_denseRange` + `clampSP`), each marshalled to `(sⁿ, cⁿ)`, so
+`Vⁿ` (free from `simpleAssemblyT_denseRange` + `clampSP`), each marshalled to `(sⁿ, cⁿ)`, so
 the simple exponential-martingale identity passes to the limit exactly as in the continuous-adapted
 case.
 
@@ -65,7 +65,7 @@ step process, MSC 60H05, MSC 60G44
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
+    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
@@ -555,7 +555,7 @@ lemma uncurry_marshalStepSP_ae_eq_clamp (hBmeas : ∀ t, Measurable (B t)) (T : 
     Function.uncurry ⇑(marshalStepSP hBmeas T V hle hC N).val
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ clampM C (Function.uncurry ⇑V z) :=
           by
-  have hsupp := ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)
+  have hsupp := ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)
   filter_upwards [hsupp] with z hz
   exact uncurry_marshalStepSP_eq_clamp hBmeas T V hle hC hmpN hz.1 hz.2 z.2
 
@@ -572,9 +572,9 @@ lemma norm_simpleAssembly_marshalStepSP_sub_le (hBmeas : ∀ t, Measurable (B t)
         - processToLpPredictable (μ := μ) T hBmeas hpred hbdd‖
       ≤ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) ⟨V, hle⟩
         - processToLpPredictable (μ := μ) T hBmeas hpred hbdd‖ := by
-  have hf1 := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas)
+  have hf1 := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas)
       (marshalStepSP hBmeas T V hle hC N).val
-  have hfV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V
+  have hfV := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) V
   have hg := memLp_uncurry_of_bdd_predictable (μ := μ) T hBmeas hpred hbdd
   have hLHS : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (marshalStepSP hBmeas T V hle hC N)
       - processToLpPredictable (μ := μ) T hBmeas hpred hbdd
@@ -613,7 +613,7 @@ theorem tendsto_simpleAssembly_marshalStepSP (T : ℝ≥0)
     (marshalPart_card_sub_one hBmeas T (V n).val (V n).property) hpred hbdd
 
 /-- **The clamped approximant's Itô integral converges to `∫θ dB`.** Given a raw approximating
-sequence `V n → θ̂` in the integrand `L²` (from `simpleAssembly_T_denseRange`), the *clamped*
+sequence `V n → θ̂` in the integrand `L²` (from `simpleAssemblyT_denseRange`), the *clamped*
 marshalled Itô integrals `itoAssemblyT (marshalStepSP (V n))` converge in `L²(μ)` to
 `itoIntegralCLM θ̂ = ∫θ dB`. Proof: the contraction gives
 `simpleAssemblyT (marshalStepSP (V n)) → θ̂` (`tendsto_simpleAssembly_marshalStepSP`), then
@@ -646,7 +646,7 @@ lemma exists_approxSeq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : �
       Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
         (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)) := by
   obtain ⟨x, hx_mem, hx_tendsto⟩ := mem_closure_iff_seq_limit.mp
-    (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)
+    (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas)
       (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))
   choose V hV using hx_mem
   exact ⟨V, by simpa only [hV] using hx_tendsto⟩

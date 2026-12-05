@@ -64,7 +64,7 @@ conditional expectation, MSC 60H05, MSC 60G44
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange)
+    simpleAssemblyT_denseRange)
 namespace MathFin
 namespace ItoIntegralProcessGeneral
 
@@ -156,7 +156,7 @@ simple processes (`(V●B)_T = itoSimple V`). -/
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T T hBmeas φ = itoIntegralCLM hB T hBmeas φ :=
-  congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas))
+  congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas))
     (itoProcessCLM hB T T hBmeas).continuous (itoIntegralCLM hB T hBmeas).continuous
     (funext fun V ↦ by
       simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyHorizon,
@@ -192,7 +192,7 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) := by
   -- approximate `φ` by a sequence of simple-process embeddings (dense range).
   obtain ⟨g, hg_range, hg_lim⟩ := mem_closure_iff_seq_limit.mp
-    ((simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)).closure_range.ge
+    ((simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas)).closure_range.ge
         (Set.mem_univ φ))
   choose V hV using hg_range
   -- each approximant's process is continuous in `t` (bridge to B1a's continuity).
