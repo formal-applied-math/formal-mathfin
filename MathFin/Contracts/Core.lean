@@ -61,12 +61,18 @@ with these constructors (spec §2.3, amendment of 2026-11-27).
 * `Contract.dates`: the payment dates of a contract's `pay` nodes.
 * `Contract.pathPV`: the present value of a contract along one scenario path, for a discount
   function `D : ℝ≥0 → ℝ`.
+* `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
+  value along every scenario under every discount function. The static parities of option theory
+  (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
+  turns each into an equality of values in every model (`Contract.value_eq_of_equiv`).
 
 ## Main results
 
-* `Contract.pathPV_both`, `Contract.pathPV_scale` — `pathPV` is additive over
-  `both` and homogeneous over `scale`. These are what `Pricing/Value.lean`
-  integrates to get linearity of `value`.
+* `Contract.pathPV_pay`, `Contract.pathPV_both`, `Contract.pathPV_scale` — a payment is worth its
+  discounted amount, and `pathPV` is additive over `both` and homogeneous over `scale`. These are
+  what `Pricing/Value.lean` integrates to get linearity of `value`.
+* `Contract.both_congr`, `Contract.scale_congr` — static equivalence is a congruence for `both`
+  and `scale`.
 * `Contract.pathPV_const` — a constant discount factor comes out of `pathPV`.
 * `Payoff.eval_congr`, `Contract.cashflows_congr` — a payoff, and a fixed-dated contract's cash
   flows, are the same on two scenarios that agree at the observations they read
@@ -220,6 +226,11 @@ theorem Contract.pathPV_payAtHit_of_eq_top (D : ℝ≥0 → ℝ) (s : Scenario �
     (a : Payoff ι) (h : s.hitTime i A = ⊤) : (Contract.payAtHit i A a).pathPV D s = 0 := by
   simp [pathPV, cashflows, h]
 
+/-- The present value of a single payment is the discount factor times the payoff. -/
+theorem Contract.pathPV_pay (D : ℝ≥0 → ℝ) (s : Scenario ι) (t : ℝ≥0) (a : Payoff ι) :
+    (Contract.pay t a).pathPV D s = D t * a.eval s := by
+  simp [pathPV, cashflows]
+
 theorem Contract.pathPV_both (D : ℝ≥0 → ℝ) (s : Scenario ι)
     (a b : Contract ι) :
     (Contract.both a b).pathPV D s = a.pathPV D s + b.pathPV D s := by
@@ -237,6 +248,32 @@ discounting the undiscounted present value by `a`. -/
 theorem Contract.pathPV_const (a : ℝ) (s : Scenario ι) (c : Contract ι) :
     c.pathPV (fun _ ↦ a) s = a * c.pathPV (fun _ ↦ 1) s := by
   simp [pathPV, List.sum_map_mul_left]
+
+/-! ### Static equivalence -/
+
+/-- **Static equivalence** of contracts: `a ≈ b` when they have the same present value along
+every scenario under every discount function, so that however the future turns out and however it
+is discounted, holding one is holding the other. It needs no model: equivalent contracts have the
+same value under every measure, deflator and model (`Contract.value_eq_of_equiv`), hence the same
+price in every market (`Market.price_eq_of_equiv`). The static parities are equivalences. The
+discount ranges over every function, not only positive decreasing curves: that is stronger than
+the equivalence a no-arbitrage argument needs, and every parity here holds at that strength. -/
+instance Contract.setoid : Setoid (Contract ι) where
+  r a b := ∀ D s, a.pathPV D s = b.pathPV D s
+  iseqv := ⟨fun _ _ _ ↦ rfl, fun h D s ↦ (h D s).symm, fun h h' D s ↦ (h D s).trans (h' D s)⟩
+
+theorem Contract.equiv_iff {a b : Contract ι} : a ≈ b ↔ ∀ D s, a.pathPV D s = b.pathPV D s :=
+  Iff.rfl
+
+/-- Static equivalence is a congruence for `both`: a portfolio of equivalent legs is equivalent. -/
+theorem Contract.both_congr {a a' b b' : Contract ι} (ha : a ≈ a') (hb : b ≈ b') :
+    a.both b ≈ a'.both b' := fun D s ↦ by
+  rw [pathPV_both, pathPV_both, ha D s, hb D s]
+
+/-- Static equivalence is a congruence for `scale`. -/
+theorem Contract.scale_congr (r : ℝ) {a a' : Contract ι} (ha : a ≈ a') :
+    a.scale r ≈ a'.scale r := fun D s ↦ by
+  rw [pathPV_scale, pathPV_scale, ha D s]
 
 /-! ### Two scenarios that agree where the contract looks -/
 

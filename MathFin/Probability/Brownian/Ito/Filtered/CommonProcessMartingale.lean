@@ -6,10 +6,13 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
+public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import Mathlib.Tactic.Polynomial.Basic
 
 /-!
 # Common Process Martingale
+
+## Provenance
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
@@ -24,6 +27,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## References
 
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 
 ## Tags
 
@@ -45,6 +49,18 @@ open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
+
+/-- **Clamped-increment identity.** For `u ≤ v` and `i ≤ j`, the increment between
+times `i` and `j` of the single-interval contribution `t ↦ B_{v∧t} − B_{u∧t}` is
+the Brownian increment over `[u∨i, (u∨i)∨(v∧j)]` — so it is a martingale
+difference past `𝓕_i`. (`B` is an arbitrary path here; pure `min`/`max` algebra.) -/
+lemma clamped_increment_eq {u v i j : ℝ≥0} (huv : u ≤ v) (hij : i ≤ j)
+    (ω : Ω) :
+    (B (min v j) ω - B (min u j) ω) - (B (min v i) ω - B (min u i) ω)
+      = B (max (max u i) (min v j)) ω - B (max u i) ω := by
+  rcases le_total i u with h1 | h1 <;> rcases le_total j u with h2 | h2 <;>
+    rcases le_total i v with h3 | h3 <;> rcases le_total j v with h4 | h4 <;>
+      simp_all <;> grind
 
 theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, Measurable
       (B t))
@@ -140,7 +156,7 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
     rw [itoSimpleProcess_apply, itoSimpleProcess_apply, Finsupp.sum, Finsupp.sum,
         ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun p hp ↦ ?_
-    have hcl := MathFin.ItoIntegralProcess.clamped_increment_eq (B := B)
+    have hcl := clamped_increment_eq (B := B)
         (V.le_of_mem_support_value p hp) hij ω
     rw [← mul_sub, ← mul_neg]
     congr 1
@@ -260,7 +276,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
       rw [itoSimpleProcess_apply, itoSimpleProcess_apply, Finsupp.sum, Finsupp.sum,
         ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun p hp ↦ ?_
-      have hcl := MathFin.ItoIntegralProcess.clamped_increment_eq (B := B)
+      have hcl := clamped_increment_eq (B := B)
         (V.le_of_mem_support_value p hp) hst ω
       rw [← mul_sub, hcl]
     have hsq_int : Integrable (fun ω ↦ (∑ p ∈ V.value.support, V.value p ω

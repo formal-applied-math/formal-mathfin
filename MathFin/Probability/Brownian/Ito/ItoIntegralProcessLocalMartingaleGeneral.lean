@@ -6,6 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-!
 # The general-integrand Itô integral as a continuous local martingale
@@ -153,8 +156,11 @@ end ItoLocalMartingale
 
 namespace ItoIntegralProcessLocalMartingaleGeneral
 
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessContinuousModification ItoLocalMartingale
+open MathFin.FilteredIto.CommonContinuous (approxSeq itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_tendsto)
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_isMartingale)
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -253,8 +259,9 @@ theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
         (fun n ↦ itoSimpleProcess hBmeas ((approxSeq T hBmeas φ).choose n).val t ω) atTop
         (𝓝 (itoContinuousMod T hBmeas φ t ω)))
       ∧ ContinuousOn (fun t ↦ itoContinuousMod T hBmeas φ t ω) (Set.Icc 0 T)) <| by
-    filter_upwards [itoContinuousMod_tendsto hB T hBmeas hBcont φ,
-      itoContinuousMod_continuousOn hB T hBmeas hBcont φ] with ω h1 h2 using ⟨h1, h2⟩
+    filter_upwards [itoContinuousMod_tendsto (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ,
+      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ] with ω h1
+          h2 using ⟨h1, h2⟩
   -- adaptedness to the augmented filtration: a pointwise limit of `G.indicator` of the simple
   -- integrals, each `natFiltration`-measurable
   have hadapt : ∀ i : ℝ≥0, StronglyMeasurable[natFiltration hBmeas i ⊔ nullsAlg m0 μ]
@@ -264,7 +271,7 @@ theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
       (f := fun n ↦ G.indicator
         (fun ω ↦ itoSimpleProcess hBmeas ((approxSeq T hBmeas φ).choose n).val (min i T) ω))
       (fun n ↦ ?_) ?_
-    · exact (((itoSimpleProcess_isMartingale hB hBmeas
+    · exact (((itoSimpleProcess_isMartingale (hB.isFilteredPreBrownian hBmeas) hBmeas
           ((approxSeq T hBmeas φ).choose n).val).1 (min i T)).mono
         (((natFiltration hBmeas).mono (min_le_left i T)).trans le_sup_left)).indicator
         ((le_sup_right : nullsAlg m0 μ ≤ natFiltration hBmeas i ⊔ nullsAlg m0 μ) _ hGaug)

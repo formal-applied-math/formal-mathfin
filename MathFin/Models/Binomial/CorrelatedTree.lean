@@ -683,10 +683,10 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
     simp only [twoAssetMarket_deflated]
     rcases i with ⟨i, hi⟩
     interval_cases i
-    · exact (martingale_pair_discountedSpot1 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna1 hq1crr).comp
-        (Contracts.Binomial.monotone_floor_div hh)
-    · exact (martingale_pair_discountedSpot2 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna2 hq2crr).comp
-        (Contracts.Binomial.monotone_floor_div hh)
+    · exact (martingale_pair_discountedSpot1 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna1
+        hq1crr).indexComap (Contracts.Binomial.monotone_floor_div hh)
+    · exact (martingale_pair_discountedSpot2 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna2
+        hq2crr).indexComap (Contracts.Binomial.monotone_floor_div hh)
   obtain ⟨hac, hac'⟩ := pairFlipMeasure_trim_equiv hposP hposQ ⌊(T : ℝ) / h⌋₊
   exact ⟨inferInstance, hac, hac', fun i ↦ martingale_min_of_martingale (hM i) T⟩
 

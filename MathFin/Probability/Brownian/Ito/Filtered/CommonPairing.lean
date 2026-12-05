@@ -10,6 +10,8 @@ public import MathFin.Probability.Brownian.Ito.Filtered.FilteredBrownian
 /-!
 # Measurability at a filtration time
 
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Adapted to a specified common filtration, 2026-10-18.

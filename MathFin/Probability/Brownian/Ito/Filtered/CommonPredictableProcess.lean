@@ -10,6 +10,8 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 /-!
 # Common Predictable Process
 
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Common-filtration extension of ItoProcessPredictable, 2026-10-18.

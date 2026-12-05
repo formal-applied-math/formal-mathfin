@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Drift Continuous
@@ -36,8 +37,9 @@ namespace MathFin.FilteredIto
 open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology MathFin
 open scoped NNReal ENNReal
-open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcess
+open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
 open MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 

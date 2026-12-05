@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
 public import MathFin.Probability.Brownian.Ito.ItoDriftExpectation
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # The weighted increment isometry of an adapted Itô integral (the discrete route, stage 4)
 
@@ -39,7 +40,9 @@ open scoped NNReal
 namespace MathFin.ItoDriftConditional
 
 open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-  ItoIntegralProcessGeneral ItoIntegralProcess QuadraticVariationL2 ItoIntegralBrownian
+  ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_add
+    itoSimpleProcess_apply memLp_itoSimpleProcess)
 open scoped ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -188,7 +191,8 @@ theorem stepIncr_stepCLM_ae (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
         =ᵐ[μ] itoSimpleProcess hBmeas (stepσ hBmeas hδadap hδbdd T n).val t := by
     intro t
     rw [itoProcessCLM_simpleAssemblyHorizon hB T t hBmeas (stepσ hBmeas hδadap hδbdd T n)]
-    exact (memLp_itoSimpleProcess hB hBmeas (stepσ hBmeas hδadap hδbdd T n).val t).coeFn_toLp
+    exact (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (stepσ hBmeas hδadap
+        hδbdd T n).val t).coeFn_toLp
   filter_upwards [hcoe (unifPart T n (k + 1)), hcoe (unifPart T n k)] with ω h2 h3
   show (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas
         (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)) : Ω → ℝ) ω

@@ -16,8 +16,8 @@ The simplest local-volatility market, `σ(t, S) = σ(t)`: a deterministic term s
 volatility, written through its **total variance** `v(t) = ∫₀ᵗ σ²` as a time change of the
 Black–Scholes market of `Models/BlackScholes/Market.lean`. For a pre-Brownian motion `W` under the
 physical measure `μ` and a monotone clock `v : ℝ≥0 → ℝ≥0`, the market (`TimeDepVol.market`) has the
-information `𝓕 (v t)` that `W` generates up to the clock time `v t` (`Filtration.comp`), the money
-market `e^{rt}` as numéraire, and the traded asset
+information `𝓕 (v t)` that `W` generates up to the clock time `v t`
+(`Filtration.indexComap`), the money market `e^{rt}` as numéraire, and the traded asset
 
   `S_t = e^{rt} · S₀ exp((θ − 1/2) v(t) + W_{v(t)})`.
 
@@ -30,9 +30,10 @@ monotone (no differentiability, no `v 0 = 0`; with `v 0 = 0` the spot is `S₀`)
 The Girsanov measure of the constant price of risk `θ` of `W` at a horizon `H`
 (`BlackScholes.constGirsanovMeasure`) is a pricing measure at every horizon `T` with `v T ≤ H`
 (`isPricingMeasure_constGirsanovMeasure`): it is the Black–Scholes socket at the clock times, read
-along the monotone time change (`Martingale.comp`), and the equivalence with `μ` on `𝓕 (v T)` is
-the Black–Scholes one. Under it the European call is worth the Black–Scholes formula with the
-total variance `v(T)` in the place of `σ² T` (`price_europeanCall_constGirsanovMeasure`), the
+along the monotone time change (`Martingale.indexComap`), and the equivalence with `μ` on
+`𝓕 (v T)` is the Black–Scholes one. Under it the European call is worth the Black–Scholes
+formula with the total
+variance `v(T)` in the place of `σ² T` (`price_europeanCall_constGirsanovMeasure`), the
 term-structure-of-volatility call price, at the strike `K e^{−rT}` of the deflated asset.
 
 Not covered: a general `σ(t, S)`, whose asset needs the existence of the SDE's solution, a
@@ -80,7 +81,7 @@ measure `μ`: the information of `W` up to the clock time `v t`, the asset
 noncomputable def market (μ : Measure Ω) (hWmeas : ∀ t, Measurable (W t)) (S_0 r θ : ℝ)
     {v : ℝ≥0 → ℝ≥0} (hv : Monotone v) : Market Unit Ω where
   P := μ
-  𝓕 := (natFiltration hWmeas).comp hv
+  𝓕 := (natFiltration hWmeas).indexComap hv
   asset i t ω := Real.exp (r * t) * BlackScholes.pathAssets S_0 θ 1 W i (v t) ω
   numeraire t _ := Real.exp (r * t)
   numeraire_pos _ _ := Real.exp_pos _
@@ -114,7 +115,7 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W �
 market.** At a horizon `H` it prices the market at every `T` with `v T ≤ H`: it is a pricing
 measure of the Black–Scholes market with `σ = 1`, rate `0` and drift `θ` at the horizon `v T`
 (`BlackScholes.isPricingMeasure_constGirsanovMeasure`), whose deflated asset frozen at `v T`, read
-along the monotone clock `v` (`Martingale.comp`), is the deflated asset of the clocked market
+along the monotone clock `v` (`Martingale.indexComap`), is the deflated asset of the clocked market
 frozen at `T`. -/
 theorem isPricingMeasure_constGirsanovMeasure {T H : ℝ≥0} (hTH : v T ≤ H) :
     (market μ hWmeas S_0 r θ hv).IsPricingMeasure T
@@ -129,7 +130,7 @@ theorem isPricingMeasure_constGirsanovMeasure {T H : ℝ≥0} (hTH : v T ≤ H) 
     rw [deflated_market, hv.map_min, BlackScholes.deflated_market]
     simp only [BlackScholes.pathAssets, sub_zero]
   rw [hf]
-  exact (h.martingale ()).comp hv
+  exact (h.martingale ()).indexComap hv
 
 /-- **The European call in the clocked market** is worth the Black–Scholes formula of the total
 variance `v(T)`: `S₀ Φ(d₁) − K' Φ(d₂)` for the deflated strike `K' = K e^{−rT}`, with `σ = 1`,

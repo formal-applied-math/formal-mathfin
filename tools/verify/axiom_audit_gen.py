@@ -102,6 +102,7 @@ UPSTREAM_CITATIONS: dict[str, tuple[str, ...]] = {
                                 "ProbabilityTheory.measurePreserving_eval_multivariateGaussian"),
     "mart-prop-2.5.5": (
         "MeasureTheory.Submartingale.mul_integral_upcrossingsBefore_le_integral_pos_part",),
+    "mart-thm-2.3.6": ("MeasureTheory.Submartingale.stoppedValue_min_ae_le_condExp_nat",),  # BM
     "mart-thm-2.4.3": ("MeasureTheory.maximal_ineq",),
     "mart-thm-2.5.3": ("MeasureTheory.Submartingale.ae_tendsto_limitProcess",),
     "mf-carr-madan-log": ("Eq.symm", "LT.lt.ne'", "Real.log_div"),

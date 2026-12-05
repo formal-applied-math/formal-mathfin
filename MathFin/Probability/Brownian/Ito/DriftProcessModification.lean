@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 public import MathFin.Probability.Brownian.Ito.DriftPath
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The pathwise drift process: convergence and modification (SDE-existence bridge, #19→existence)
 
@@ -48,8 +49,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 namespace ItoIntegralProcessContinuousModification
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}

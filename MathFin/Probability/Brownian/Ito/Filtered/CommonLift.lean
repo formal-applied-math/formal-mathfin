@@ -28,6 +28,8 @@ CIR integrands into the joint Brownian filtration.
 * `process_commutes`
 * `integral_natural_eq`
 * `process_natural_eq`
+* `timeMeasureHorizon_eq`, `trimMeasure_eq`, `TBoundedSP_eq`, `simpleAssemblyHorizon_eq` — the
+  natural-filtration horizon objects are the general ones at `ℱ := natFiltration hm`
 
 ## References
 
@@ -149,6 +151,34 @@ theorem simpleLift_coe (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (V : SimpleProcess �
     (simpleLift hle V : ℝ≥0 → Ω → ℝ) = V := rfl
 
 variable [IsProbabilityMeasure μ]
+
+/-! ### The natural filtration is an instance of the general one
+
+The horizon objects built on `natFiltration hm` are, by unfolding, the general ones at
+`ℱ := natFiltration hm`. The identifications are stated here once, so that a statement about
+`trimMeasure T hm` is read as one about `trimMeasureT T (natFiltration hm)` and back. -/
+
+section Natural
+
+variable {B : ℝ≥0 → Ω → ℝ} (hm : ∀ t, Measurable (B t))
+
+theorem timeMeasureHorizon_eq (T : ℝ≥0) :
+    MathFin.ItoIntegralCLM.timeMeasureHorizon T = timeMeasureT T := rfl
+
+omit [IsProbabilityMeasure μ] in
+theorem trimMeasure_eq (T : ℝ≥0) :
+    MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hm =
+      trimMeasureT (μ := μ) T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
+
+theorem TBoundedSP_eq (T : ℝ≥0) :
+    MathFin.ItoIntegralCLM.TBoundedSP T hm =
+      TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
+
+theorem simpleAssemblyHorizon_eq (T : ℝ≥0) :
+    MathFin.ItoIntegralCLM.simpleAssemblyHorizon (μ := μ) T hm =
+      simpleAssemblyT (μ := μ) T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
+
+end Natural
 
 /-- Lift a horizon-bounded elementary process without changing its bands. -/
 def boundedSimpleLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {T : ℝ≥0}

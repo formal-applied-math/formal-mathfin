@@ -80,7 +80,7 @@ theorem pathPV_fixedFlows_yieldDiscount {y : ℝ} (hy : 0 ≤ 1 + y) (s : Scenar
     (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows (fun i ↦ (t i : ℝ≥0)) c n : Contract ι).pathPV (yieldDiscount y) s
       = bondPriceDisc (Finset.range n) t c y := by
-  rw [pathPV_fixedFlows, bondPriceDisc]
+  rw [pathPV_fixedFlows, bondPriceDisc_eq_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [yieldDiscount, NNReal.coe_natCast, Real.rpow_neg hy, Real.rpow_natCast, div_eq_inv_mul]
 

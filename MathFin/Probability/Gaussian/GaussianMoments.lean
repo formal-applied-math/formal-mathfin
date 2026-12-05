@@ -19,12 +19,14 @@ Small, shared moment facts for real Gaussians used across the Brownian-motion
 foundations (`BrownianMartingale`, `BrownianQuadraticVariation`, the L² quadratic
 variation). Kept in one place so each identity is proved exactly once.
 
-The fourth moment reuses Degenne's `(2n)`-th central-moment formula
+The even moments reuse Degenne's `(2n)`-th central-moment formula
 (`ProbabilityTheory.centralMoment_two_mul_gaussianReal`) rather than re-deriving the
 Gaussian integral — coherence with the upstream `brownian-motion` package.
 
 ## Main results
 
+* `integral_pow_two_mul_gaussianReal`: the `2n`-th moment of `N(0, v)` is `vⁿ (2n − 1)!!`.
+* `integral_pow_two_mul_add_one_gaussianReal`: the odd moments of `N(0, v)` vanish.
 * `integral_sq_gaussianReal`, `integral_pow3_gaussianReal`, `integral_pow4_gaussianReal`,
   `integral_pow6_gaussianReal`: the second, third, fourth and sixth moments of `N(0, v)` are
   `v`, `0`, `3 v²` and `15 v³`.
@@ -60,57 +62,41 @@ lemma integral_sq_gaussianReal (v : ℝ≥0) :
   rw [variance_of_integral_eq_zero aemeasurable_id h_mean] at h_var
   exact h_var
 
-/-- Third moment of a centered real Gaussian (odd moment, by density symmetry). -/
+/-- **Odd moments of a centered real Gaussian vanish**: `∫ x ^ (2 n + 1) ∂N(0, v) = 0`. The law is
+invariant under `x ↦ -x` (`gaussianReal_map_neg`) and an odd power changes sign, so the integral
+equals its own negative. -/
+lemma integral_pow_two_mul_add_one_gaussianReal (v : ℝ≥0) (n : ℕ) :
+    ∫ x, x ^ (2 * n + 1) ∂(gaussianReal 0 v) = 0 := by
+  have h := integral_map (μ := gaussianReal 0 v) (φ := fun x : ℝ ↦ -x)
+    (f := fun x : ℝ ↦ x ^ (2 * n + 1)) measurable_neg.aemeasurable (by fun_prop)
+  rw [gaussianReal_map_neg, neg_zero] at h
+  simp only [Odd.neg_pow (odd_two_mul_add_one n), integral_neg] at h
+  linarith
+
+/-- Third moment of a centered real Gaussian: `integral_pow_two_mul_add_one_gaussianReal` at
+`n = 1`. -/
 lemma integral_pow3_gaussianReal (v : ℝ≥0) :
-    ∫ x, x ^ 3 ∂(gaussianReal 0 v) = 0 := by
-  rcases eq_or_ne v 0 with rfl | hv
-  · rw [gaussianReal_zero_var]
-    simp
-  · rw [integral_gaussianReal_eq_integral_smul hv]
-    simp only [smul_eq_mul]
-    have hmap : Measure.map (fun x : ℝ ↦ -x) (volume : Measure ℝ) = volume :=
-      (Measure.measurePreserving_neg (μ := (volume : Measure ℝ))).map_eq
-    have hpdfneg : ∀ x : ℝ, gaussianPDFReal 0 v (-x) = gaussianPDFReal 0 v x := by
-      intro x
-      simp only [gaussianPDFReal, sub_zero, neg_sq]
-    have hsub : ∫ y, gaussianPDFReal 0 v y * y ^ 3 ∂volume
-        = ∫ x, gaussianPDFReal 0 v (-x) * (-x) ^ 3 ∂volume := by
-      have h1 : ∫ y, gaussianPDFReal 0 v y * y ^ 3 ∂volume
-          = ∫ y, gaussianPDFReal 0 v y * y ^ 3
-              ∂(Measure.map (fun x : ℝ ↦ -x) (volume : Measure ℝ)) := by
-        rw [hmap]
-      rw [h1]
-      exact integral_map_equiv (MeasurableEquiv.neg (G := ℝ))
-        (fun y : ℝ ↦ gaussianPDFReal 0 v y * y ^ 3)
-    rw [hsub]
-    have hcongr : ∫ x, gaussianPDFReal 0 v (-x) * (-x) ^ 3 ∂volume
-        = -∫ x, gaussianPDFReal 0 v x * x ^ 3 ∂volume := by
-      have hpt : ∀ x : ℝ, gaussianPDFReal 0 v (-x) * (-x) ^ 3
-          = -(gaussianPDFReal 0 v x * x ^ 3) := by
-        intro x
-        rw [hpdfneg x]
-        ring
-      rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_neg]
-    rw [hcongr]
-    linarith
+    ∫ x, x ^ 3 ∂(gaussianReal 0 v) = 0 :=
+  integral_pow_two_mul_add_one_gaussianReal v 1
+
+/-- **Even moments of a centered real Gaussian**: `∫ x ^ (2 n) ∂N(0, v) = vⁿ (2n − 1)!!`, Degenne's
+`(2n)`-th central-moment formula (`centralMoment_two_mul_gaussianReal`) for the variance `v`
+and mean `0`. -/
+lemma integral_pow_two_mul_gaussianReal (v : ℝ≥0) (n : ℕ) :
+    ∫ x, x ^ (2 * n) ∂(gaussianReal 0 v) = (v : ℝ) ^ n * (Nat.doubleFactorial (2 * n - 1) : ℝ) := by
+  have key := centralMoment_two_mul_gaussianReal 0 (NNReal.sqrt v) n
+  have hsq : (NNReal.sqrt v : ℝ) ^ 2 = v := by rw [← NNReal.coe_pow, NNReal.sq_sqrt]
+  rw [NNReal.sq_sqrt, pow_mul, hsq] at key
+  simpa [centralMoment, integral_id_gaussianReal] using key
 
 /-- Fourth moment of a centered real Gaussian: `∫ x, x⁴ ∂(gaussianReal 0 v) = 3 v²`
 (the kurtosis identity `E[X⁴] = 3·Var²`, the source of the `2(Δt)²` variance of squared
-Brownian increments). Via the `(2n)`-th central-moment formula
-`centralMoment_two_mul_gaussianReal` at `n = 2` (`(2·2−1)!! = 3!! = 3`). -/
+Brownian increments): `integral_pow_two_mul_gaussianReal` at `n = 2` (`3!! = 3`). -/
 lemma integral_pow4_gaussianReal (v : ℝ≥0) :
     ∫ x, x ^ 4 ∂(gaussianReal 0 v) = 3 * (v : ℝ) ^ 2 := by
-  have hmean : ∫ x, x ∂(gaussianReal 0 v) = 0 := integral_id_gaussianReal
-  have hcm : centralMoment id 4 (gaussianReal 0 v) = ∫ x, x ^ 4 ∂(gaussianReal 0 v) := by
-    unfold centralMoment
-    simp only [id_eq, hmean, Pi.pow_apply, Pi.sub_apply, sub_zero]
-  have key := centralMoment_two_mul_gaussianReal 0 (NNReal.sqrt v) 2
-  rw [NNReal.sq_sqrt] at key
-  have h4 : ((NNReal.sqrt v : ℝ)) ^ (2 * 2) = (v : ℝ) ^ 2 := by
-    rw [pow_mul, ← NNReal.coe_pow, NNReal.sq_sqrt]
-  have hdf : (2 * 2 - 1 : ℕ).doubleFactorial = 3 := rfl
-  rw [← hcm, key, h4, hdf]
-  push_cast
+  have hdf : (((2 * 2 - 1).doubleFactorial : ℕ) : ℝ) = 3 := by
+    exact_mod_cast (rfl : (2 * 2 - 1 : ℕ).doubleFactorial = 3)
+  rw [show (4 : ℕ) = 2 * 2 from rfl, integral_pow_two_mul_gaussianReal, hdf]
   ring
 
 /-- A centered real Gaussian has an integrable fourth power. -/
@@ -124,22 +110,13 @@ lemma integrable_pow4_gaussianReal (v : ℝ≥0) :
 
 /-- Sixth moment of a centered real Gaussian: `∫ x, x⁶ ∂(gaussianReal 0 v) = 15 v³`
 (`E[X⁶] = 15·Var³`). It controls the `L²` size of the Itô–Taylor remainder
-(`E[(ΔB)⁶] = 15(Δt)³`, so `‖|ΔB|³‖_{L²} = √15·(Δt)^{3/2}` sums to `O(n^{-1/2})`).
-Via the `(2n)`-th central-moment formula `centralMoment_two_mul_gaussianReal` at
-`n = 3` (`(2·3−1)!! = 5!! = 15`). -/
+(`E[(ΔB)⁶] = 15(Δt)³`, so `‖|ΔB|³‖_{L²} = √15·(Δt)^{3/2}` sums to `O(n^{-1/2})`):
+`integral_pow_two_mul_gaussianReal` at `n = 3` (`5!! = 15`). -/
 lemma integral_pow6_gaussianReal (v : ℝ≥0) :
     ∫ x, x ^ 6 ∂(gaussianReal 0 v) = 15 * (v : ℝ) ^ 3 := by
-  have hmean : ∫ x, x ∂(gaussianReal 0 v) = 0 := integral_id_gaussianReal
-  have hcm : centralMoment id 6 (gaussianReal 0 v) = ∫ x, x ^ 6 ∂(gaussianReal 0 v) := by
-    unfold centralMoment
-    simp only [id_eq, hmean, Pi.pow_apply, Pi.sub_apply, sub_zero]
-  have key := centralMoment_two_mul_gaussianReal 0 (NNReal.sqrt v) 3
-  rw [NNReal.sq_sqrt] at key
-  have h6 : ((NNReal.sqrt v : ℝ)) ^ (2 * 3) = (v : ℝ) ^ 3 := by
-    rw [pow_mul, ← NNReal.coe_pow, NNReal.sq_sqrt]
-  have hdf : (2 * 3 - 1 : ℕ).doubleFactorial = 15 := rfl
-  rw [← hcm, key, h6, hdf]
-  push_cast
+  have hdf : (((2 * 3 - 1).doubleFactorial : ℕ) : ℝ) = 15 := by
+    exact_mod_cast (rfl : (2 * 3 - 1 : ℕ).doubleFactorial = 15)
+  rw [show (6 : ℕ) = 2 * 3 from rfl, integral_pow_two_mul_gaussianReal, hdf]
   ring
 
 /-- **Mean-square fluctuation of a squared centered Gaussian**: `∫ (x² − v)² ∂N(0,v) = 2v²`,
