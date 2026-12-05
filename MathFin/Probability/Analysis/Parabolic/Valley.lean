@@ -23,7 +23,7 @@ The equation without a zero-order term then gives incompatible time signs.
 
 ## Main results
 
-* `second_deriv_nonneg_at_local_min`: a continuous function has nonnegative second derivative at
+* `IsLocalMin.deriv_deriv_nonneg`: a continuous function has nonnegative second derivative at
   a local minimum.
 * `valleyOnTriple_continuousOn`: for `U` continuous on `Q`, `valleyOnTriple U δ η` is continuous
   on `orderedTriples Q`.
@@ -44,10 +44,10 @@ open Set Filter
 open scoped Topology ContDiff
 
 /-- A local spatial minimum has nonnegative second derivative: the mirror of
-`second_deriv_nonpos_at_local_max`, applied to `-F`. -/
-theorem second_deriv_nonneg_at_local_min {F : ℝ → ℝ} {x : ℝ}
+`IsLocalMax.deriv_deriv_nonpos`, applied to `-F`. -/
+theorem _root_.IsLocalMin.deriv_deriv_nonneg {F : ℝ → ℝ} {x : ℝ}
     (hm : IsLocalMin F x) (hc : ContinuousAt F x) : 0 ≤ deriv (deriv F) x := by
-  have h := second_deriv_nonpos_at_local_max hm.neg hc.neg
+  have h := hm.neg.deriv_deriv_nonpos hc.neg
   have h1 : deriv (fun y ↦ -F y) = fun y ↦ -deriv F y := deriv.neg'
   have h2 : deriv (fun y ↦ -deriv F y) x = -deriv (deriv F) x := deriv.neg
   rw [h1, h2] at h
@@ -165,13 +165,13 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
       (show ContinuousAt (fun a : ℝ ↦ (a,t)) z by fun_prop)
   have htx : deriv (U x) t ≤ 0 := by
     rw [hpde x t ht hwx.2.1 hbx hxR,hmX.deriv_eq_zero,mul_zero,add_zero]
-    exact second_deriv_nonpos_at_local_max hmX hcx
+    exact hmX.deriv_deriv_nonpos hcx
   have htz : deriv (U z) t ≤ 0 := by
     rw [hpde z t ht hwx.2.1 hbz hzR,hmZ.deriv_eq_zero,mul_zero,add_zero]
-    exact second_deriv_nonpos_at_local_max hmZ hcz
+    exact hmZ.deriv_deriv_nonpos hcz
   have hty : 0 ≤ deriv (U y) t := by
     rw [hpde y t ht hwx.2.1 hby hyR,hmY.deriv_eq_zero,mul_zero,add_zero]
-    exact second_deriv_nonneg_at_local_min hmY hcy
+    exact hmY.deriv_deriv_nonneg hcy
   have hdt (a : ℝ) (hba : b t < a) (haR : a < R) : HasDerivAt (U a) (deriv (U a) t) t :=
     ((hs a t ht hwx.2.1 hba haR).comp t
       (show ContDiffAt ℝ 2 (fun s : ℝ ↦ (a,s)) t by fun_prop)).differentiableAt
