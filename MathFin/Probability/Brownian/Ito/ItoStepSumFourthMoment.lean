@@ -5,10 +5,10 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import MathFin.Probability.Brownian.QuadraticVariationL2
 public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Tactic.Polynomial.Basic
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-! # The fourth moment of a bounded adapted Brownian sum
 

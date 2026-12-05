@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.UnifPart
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-! # The Riemann–Itô sum
 

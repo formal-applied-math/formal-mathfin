@@ -11,6 +11,8 @@ public import BrownianMotion.StochasticIntegral.LocalMartingale
 /-!
 # Common Process Local Martingale
 
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Common-filtration extension for Heston, 2026-10-18.
@@ -23,6 +25,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## References
 
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 
 ## Tags
 

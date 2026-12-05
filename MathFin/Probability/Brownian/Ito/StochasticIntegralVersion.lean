@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Predictable versions of stochastic integrals
@@ -83,7 +84,7 @@ integrator in BrownianMotion's characterization. -/
 theorem isStochasticIntegral_itoContinuousMod (hB : IsPreBrownianReal B μ)
     (hcont : ∀ ω, Continuous (fun t ↦ B t ω)) :
     IsStochasticIntegral μ
-      (fun t ↦ ItoIntegralProcessContinuousModification.itoContinuousMod T hBmeas φ (min t T))
+      (fun t ↦ FilteredIto.CommonContinuous.itoContinuousMod T hBmeas φ (min t T))
       (natFiltration hBmeas) (sIntegral T hBmeas φ hB) (domain T hBmeas φ) :=
   isStochasticIntegral_of_modification hB fun t ↦
     ItoIntegralProcessContinuousModification.itoContinuousMod_modification hB T hBmeas

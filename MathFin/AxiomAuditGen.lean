@@ -10,6 +10,7 @@ public import MathFin
 public import BrownianMotion.Gaussian.BrownianMotion
 public import BrownianMotion.StochasticIntegral.DoobLp
 public import BrownianMotion.StochasticIntegral.LocalMartingale
+public import BrownianMotion.StochasticIntegral.OptionalSampling
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Martingale.Convergence
@@ -26,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1291 MathFin constants, 29 upstream). Citations
+corpus (1291 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -944,6 +945,26 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.FilteredIto.CommonLift.lifted_modification_isStochasticIntegral
 
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous
+
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale
+
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale
+
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time
+
+/-- info: 'MathFin.FilteredIto.CommonProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonProcess.memLp_itoSimpleProcess
+
 /-- info: 'MathFin.FiniteMarkov.existsUnique_isStationary_of_isIrreducible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.FiniteMarkov.existsUnique_isStationary_of_isIrreducible
@@ -1239,26 +1260,6 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.ItoIntegralLocalised.tendstoInMeasure_riemannσ_predItoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoIntegralLocalised.tendstoInMeasure_riemannσ_predItoIntegral
-
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcessLp_l2_continuous
-
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isLocalMartingale
-
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isMartingale
-
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isometry_time
-
-/-- info: 'MathFin.ItoIntegralProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.memLp_itoSimpleProcess
 
 /-- info: 'MathFin.ItoIntegralProcessContinuousModification.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4648,10 +4649,6 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.strictlyElicits_pinballLoss
 
-/-- info: 'MathFin.submartingale_optional_sampling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.submartingale_optional_sampling
-
 /-- info: 'MathFin.sum_componentVaR_eq_valueAtRisk_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.sum_componentVaR_eq_valueAtRisk_sub
@@ -5200,6 +5197,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsPreBrownianReal.ae_not_differentiableAt
 
+/-- info: 'ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian_natFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian_natFiltration
+
 /-- info: 'ProbabilityTheory.studentTPDFReal_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.studentTPDFReal_eq
@@ -5257,6 +5258,10 @@ so these are pinned here rather than left to upstream. -/
 /-- info: 'MeasureTheory.Submartingale.mul_integral_upcrossingsBefore_le_integral_pos_part' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.Submartingale.mul_integral_upcrossingsBefore_le_integral_pos_part
+
+/-- info: 'MeasureTheory.Submartingale.stoppedValue_min_ae_le_condExp_nat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Submartingale.stoppedValue_min_ae_le_condExp_nat
 
 /-- info: 'MeasureTheory.condExp_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

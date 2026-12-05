@@ -68,7 +68,7 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralProcess ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
   ItoIntegralLocalised
 

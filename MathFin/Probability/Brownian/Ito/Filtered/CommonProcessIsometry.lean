@@ -6,13 +6,19 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFin.Probability.Analysis.LpIndicator
+public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import Mathlib.Probability.CondVar
 
 /-!
 # Common Process Isometry
 
-Time-indexed Ito isometry on a supplied filtration (derived from MathFin
-by derive-common-isometry.py).
+Time-indexed Ito isometry on a supplied filtration.
+
+## Provenance
+
+Derived from MathFin
+by derive-common-isometry.py.
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.

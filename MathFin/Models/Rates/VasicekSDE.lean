@@ -24,7 +24,7 @@ whose closed-form solution is
 The Itô integral `∫_0^t e^{−κ(t−s)} dB_s` is of a *deterministic*
 integrand, so its law is Gaussian (an Itô integral of a deterministic
 integrand is an L² limit of independent Gaussian increments; see the
-continuous construction in `Probability/Brownian/Ito/ItoIntegralL2.lean`). The integrand's
+continuous construction in `Probability/Brownian/Ito/Filtered/CommonL2.lean`). The integrand's
 L² norm gives the variance:
 
   `Var = σ² · ∫_0^t e^{−2κ(t−s)} ds = σ² · (1 − e^{−2κt}) / (2κ)`.

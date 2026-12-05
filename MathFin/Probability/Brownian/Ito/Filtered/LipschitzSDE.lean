@@ -7,6 +7,8 @@ module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.DriftContinuous
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Lipschitz SDE
@@ -37,8 +39,10 @@ open MathFin.ItoIntegralL2 (timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcess MathFin.ItoIntegralProcessGeneral
+open MathFin.ItoIntegralProcessGeneral
 open MathFin.ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
@@ -98,9 +102,10 @@ theorem exists_continuous_lipschitz_sde_on_small_horizon
     exact hh.trans (congrArg σ hz)
   refine ⟨X, H, ?_, ?_, (Lp.memLp Z).ae_eq hZ, hH, ?_⟩
   · exact (stronglyMeasurable_const.add (driftContinuousMod_isStronglyPredictable T hBmeas G)).add
-      (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont H)
+      (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H)
   · filter_upwards [driftContinuousMod_continuousOn T hBmeas G,
-      itoContinuousMod_continuousOn hB T hBmeas hBcont H] with ω hd hi
+      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H] with ω hd
+          hi
     exact (continuousOn_const.add hd).add hi
   · have hGprod : ⇑G =ᵐ[(timeMeasureHorizon T).prod μ] fun z => b (X z.1 z.2) :=
       ae_eq_of_ae_eq_trim hG

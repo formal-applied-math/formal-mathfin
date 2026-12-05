@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.SDE.SDEExistence
 public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The Picard fixed point, sliced into paths (SDE existence, the pathwise bridge)
 
@@ -57,8 +58,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace SDEExistence
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}

@@ -9,6 +9,8 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
 public import MathFin.Probability.Brownian.Ito.Filtered.ContAdaptedDensity
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
 public import Mathlib.Analysis.Calculus.MeanValue
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Itô's formula for predictable `L²` integrands
@@ -51,6 +53,8 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
 open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 open MathFin.AdaptedDrift
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -139,13 +143,13 @@ theorem l2ItoProcess_isStronglyPredictable (x₀ : ℝ)
     (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     IsStronglyPredictable (natFiltration hBmeas) (l2ItoProcess T hBmeas x₀ β γ) :=
   (stronglyMeasurable_const.add (driftContinuousMod_isStronglyPredictable T hBmeas β)).add
-    (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont γ)
+    (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont γ)
 
 include hB hBcont in
 theorem ae_continuousOn_l2ItoProcess (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t => l2ItoProcess T hBmeas x₀ β γ t ω) (Set.Icc 0 T) := by
   filter_upwards [driftContinuousMod_continuousOn T hBmeas β,
-    itoContinuousMod_continuousOn hB T hBmeas hBcont γ] with ω hd hi
+    itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont γ] with ω hd hi
   exact (continuousOn_const.add hd).add hi
 
 /-- The class of the canonical process in `E`. -/

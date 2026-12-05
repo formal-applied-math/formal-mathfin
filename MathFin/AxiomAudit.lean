@@ -389,13 +389,13 @@ namespace MathFin.AxiomAudit
 
 /-! ## Process-level elementary Itô integral `t ↦ (V●B)_t` — genuine `L²` content -/
 
-/-- info: 'MathFin.ItoIntegralProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.memLp_itoSimpleProcess
+#print axioms MathFin.FilteredIto.CommonProcess.memLp_itoSimpleProcess
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_eq_itoSimple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_eq_itoSimple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_eq_itoSimple
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_eq_itoSimple
 
 /-! ## Keystone `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` through the CLM (its first genuine consumer) -/
 
@@ -701,10 +701,6 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #print axioms MathFin.binomial_martingale_representation
 
 /-! ## Path-1 upgrades (2026-06-04): reduced cores earned to full derivations -/
-
-/-- info: 'MathFin.submartingale_optional_sampling' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.submartingale_optional_sampling
 
 /-- info: 'MathFin.portfolioVarN_covariance_eq_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1448,42 +1444,42 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 
 -- Summit B / B1a (2026-06-10): the elementary Itô integral, viewed as a process
 -- `t ↦ (V●B)_t`, is an adapted L² martingale
--- (Probability/Brownian/Ito/ItoIntegralProcessMartingale.lean). Infrastructure for the
+-- (Probability/Brownian/Ito/Filtered/CommonProcessMartingale.lean). Infrastructure for the
 -- gated Girsanov/Lévy/martingale-representation/SDE cluster; no corpus entry
 -- yet (the `full` entry lands with B1b, the general integrand).
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_adaptedAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_adaptedAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_adaptedAt
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_adaptedAt
 
-/-- info: 'MathFin.ItoIntegralProcess.condExp_adapted_mul_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.condExp_adapted_mul_increment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.condExp_adapted_mul_increment
+#print axioms MathFin.FilteredIto.CommonProcess.condExp_adapted_mul_increment
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isMartingale
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isometry_time
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcessLp_l2_continuous
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous
 
 -- Summit B / B3 (2026-06-13): the elementary Itô integral as a continuous LOCAL
 -- MARTINGALE — pathwise continuity (given continuous Brownian paths) + Degenne's
--- `Martingale.IsLocalMartingale` (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingale.lean`).
+-- `Martingale.IsLocalMartingale` (`Probability/Brownian/Ito/Filtered/CommonProcessLocalMartingale.lean`).
 -- The localization entry point; consumes the upstream local-martingale class.
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_pathContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_pathContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_pathContinuous
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_pathContinuous
 
-/-- info: 'MathFin.ItoIntegralProcess.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcess.itoSimpleProcess_isLocalMartingale
+#print axioms MathFin.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale
 
 -- Summit B / B1b (2026-06-12): the GENERAL-integrand Itô integral
 -- `(φ●B)_t = ∫₀ᵗ φ dB` for `φ ∈ L2Predictable[0,T]`, built by extending B1a's
@@ -1561,9 +1557,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod_modification
 
-/-- info: 'MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonContinuous.itoContinuousMod_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod_continuousOn
+#print axioms MathFin.FilteredIto.CommonContinuous.itoContinuousMod_continuousOn
 
 /-- info: 'MathFin.ItoIntegralProcessContinuousModification.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2155,9 +2151,9 @@ pricing-measure theorems were conditioned on a hypothesis with no exhibited witn
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LpMulIsometry.sqWeight_sqWeight
 
-/-- info: 'MathFin.ItoIntegralL2.uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.FilteredIto.CommonL2.uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.ItoIntegralL2.uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero
+#print axioms MathFin.FilteredIto.CommonL2.uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero
 
 /-- info: 'MathFin.MarketCompletenessInPrice.exists_adapted_price_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

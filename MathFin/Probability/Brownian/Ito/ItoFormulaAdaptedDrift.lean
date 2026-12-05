@@ -118,7 +118,7 @@ section StageFiveD
 
 open MeasureTheory ProbabilityTheory Filter Topology ItoIntegralProcessGeneral
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-open ItoIntegralProcess QuadraticVariationL2 ItoIntegralBrownian AdaptedDrift MathFin
+open QuadraticVariationL2 ItoIntegralBrownian AdaptedDrift MathFin
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]

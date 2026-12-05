@@ -107,7 +107,6 @@ graph TD
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
   martingaleTransform["Martingale transform"]:::proved
-  optionalSampling["Optional sampling theorem"]:::proved
   sdfCapmHansenJagannathan["CAPM from a discount factor affine in the market return"]:::proved
   stiemke["Stiemke's lemma"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
@@ -170,7 +169,6 @@ graph TD
   reflectionPrinciple["Reflection principle for Brownian motion"]:::proved
   riskParityFoc["The log-barrier first-order condition gives risk parity"]:::proved
   sdePathwiseUniqueness["Pathwise uniqueness for Itô SDEs with Lipschitz coefficients"]:::proved
-  sdeStrongSolution["Existence and uniqueness of solutions of Lipschitz SDEs"]:::proved
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   snellOptionalSampling["Optional sampling under the Snell envelope"]:::proved
@@ -191,7 +189,6 @@ graph TD
   creditPortfolioIsMerton["The one-factor credit portfolio is Merton's"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP for one asset on a general space"]:::proved
   gaussianPortfolioVar["Value-at-risk of a Gaussian portfolio"]:::proved
-  hestonCf["Heston log-price characteristic function"]:::proved
   hestonPde["The explicit Heston transform solves the pricing equation"]:::proved
   impliedVolNewton["Bracketed iteration with a Newton proposal: enclosure and bisection rate"]:::proved
   itoFormulaC2["Itô's formula"]:::proved
@@ -205,6 +202,7 @@ graph TD
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   potentialFutureExposure["Potential future exposure"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
+  sdeStrongSolution["Existence and uniqueness of solutions of Lipschitz SDEs"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
   sklar["Sklar's theorem"]:::proved
   staticParity["Static parity"]:::proved
@@ -237,6 +235,7 @@ graph TD
   glostenMilgromPricingMeasure["The Glosten–Milgrom quote sequence is a martingale for the dealer's measure"]:::proved
   hedgedPositionRisk["Risk of a hedged position"]:::proved
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
+  hestonCf["Heston log-price characteristic function"]:::proved
   hoeffdingCovariance["Hoeffding's covariance identity"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   interestRateParity["Covered interest-rate parity"]:::proved
@@ -537,13 +536,10 @@ graph TD
   riskContribution --> riskParityFoc
   brownianMotion --> sdePathwiseUniqueness
   brownianNaturalFiltration --> sdePathwiseUniqueness
-  brownianMotion --> sdeStrongSolution
-  brownianNaturalFiltration --> sdeStrongSolution
   snellEnvelope --> snellDoobDecomposition
   doobDecomposition --> snellDoobDecomposition
   snellEnvelope --> snellEnvelope
   snellEnvelope --> snellOptionalSampling
-  optionalSampling --> snellOptionalSampling
   hazardSurvival --> thieleReserve
   hazardSurvival --> unilateralCva
   standardNormalCdf --> unilateralCva
@@ -599,17 +595,13 @@ graph TD
   quantile --> gaussianPortfolioVar
   valueAtRisk --> gaussianPortfolioVar
   gaussianQuantile --> gaussianPortfolioVar
-  brownianMotion --> hestonCf
-  brownianNaturalFiltration --> hestonCf
-  commonFiltrationItoIntegral --> hestonCf
-  itoIntegralClm --> hestonCf
-  sdeStrongSolution --> hestonCf
   hestonAffineIntercept --> hestonPde
   hestonTransform --> hestonPde
   standardNormalCdf --> impliedVolNewton
   impliedVolExistence --> impliedVolNewton
   brownianMotion --> itoFormulaC2
   brownianNaturalFiltration --> itoFormulaC2
+  commonFiltrationItoIntegral --> itoFormulaC2
   itoIntegralClm --> itoFormulaC2
   contract --> keyRateDuration
   contractValue --> keyRateDuration
@@ -645,6 +637,9 @@ graph TD
   contract --> premiumIsPrice
   contractValue --> premiumIsPrice
   survivalFunction --> premiumIsPrice
+  brownianMotion --> sdeStrongSolution
+  brownianNaturalFiltration --> sdeStrongSolution
+  commonFiltrationItoIntegral --> sdeStrongSolution
   emm --> secondFtap
   firstFtap --> secondFtap
   martingaleTransform --> secondFtap
@@ -675,6 +670,7 @@ graph TD
   expectedUtilityAxioms --> vonNeumannMorgenstern
   brownianMotion --> americanPutBoundaryConvex
   brownianNaturalFiltration --> americanPutBoundaryConvex
+  commonFiltrationItoIntegral --> americanPutBoundaryConvex
   snellEnvelope --> americanPutBoundaryConvex
   americanPutOptimalExercise --> americanPutBoundaryConvex
   feynmanKacHeatEq --> americanPutBoundaryConvex
@@ -746,6 +742,7 @@ graph TD
   blackScholesLaw --> bsDeltaHedge
   brownianMotion --> bsDeltaHedge
   brownianNaturalFiltration --> bsDeltaHedge
+  commonFiltrationItoIntegral --> bsDeltaHedge
   standardNormalCdf --> bsDeltaHedge
   bsDelta --> bsDeltaHedge
   feynmanKacHeatEq --> bsDeltaHedge
@@ -823,6 +820,11 @@ graph TD
   pricingMeasure --> hestonBsMarketLimit
   blackScholesMarket --> hestonBsMarketLimit
   girsanovBrownianCharacterisation --> hestonBsMarketLimit
+  brownianMotion --> hestonCf
+  brownianNaturalFiltration --> hestonCf
+  commonFiltrationItoIntegral --> hestonCf
+  itoIntegralClm --> hestonCf
+  sdeStrongSolution --> hestonCf
   copula --> hoeffdingCovariance
   quantile --> hoeffdingCovariance
   quantileTransform --> hoeffdingCovariance
@@ -838,6 +840,7 @@ graph TD
   statePricePricing --> interestRateParity
   brownianMotion --> itoProductRule
   brownianNaturalFiltration --> itoProductRule
+  commonFiltrationItoIntegral --> itoProductRule
   itoFormulaC2 --> itoProductRule
   jumpDiffusionLogReturn --> jumpDiffusionMarket
   market --> jumpDiffusionMarket
@@ -1285,7 +1288,6 @@ graph TD
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
 | `thm:martingale-transform` Martingale transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-transform%22%20in%3Abody) |
-| `thm:optional-sampling` Optional sampling theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aoptional-sampling%22%20in%3Abody) |
 | `thm:sdf-capm-hansen-jagannathan` CAPM from a discount factor affine in the market return | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asdf-capm-hansen-jagannathan%22%20in%3Abody) |
 | `thm:stiemke` Stiemke's lemma | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astiemke%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
@@ -1348,7 +1350,6 @@ graph TD
 | `thm:reflection-principle` Reflection principle for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Areflection-principle%22%20in%3Abody) |
 | `thm:risk-parity-foc` The log-barrier first-order condition gives risk parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arisk-parity-foc%22%20in%3Abody) |
 | `thm:sde-pathwise-uniqueness` Pathwise uniqueness for Itô SDEs with Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-pathwise-uniqueness%22%20in%3Abody) |
-| `thm:sde-strong-solution` Existence and uniqueness of solutions of Lipschitz SDEs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:snell-doob-decomposition` Doob decomposition of the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-doob-decomposition%22%20in%3Abody) |
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
 | `thm:snell-optional-sampling` Optional sampling under the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-optional-sampling%22%20in%3Abody) |
@@ -1369,7 +1370,6 @@ graph TD
 | `thm:credit-portfolio-is-merton` The one-factor credit portfolio is Merton's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acredit-portfolio-is-merton%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP for one asset on a general space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:gaussian-portfolio-var` Value-at-risk of a Gaussian portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-portfolio-var%22%20in%3Abody) |
-| `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
 | `thm:heston-pde` The explicit Heston transform solves the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-pde%22%20in%3Abody) |
 | `thm:implied-vol-newton` Bracketed iteration with a Newton proposal: enclosure and bisection rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-newton%22%20in%3Abody) |
 | `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
@@ -1383,6 +1383,7 @@ graph TD
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
+| `thm:sde-strong-solution` Existence and uniqueness of solutions of Lipschitz SDEs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
 | `thm:sklar` Sklar's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar%22%20in%3Abody) |
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
@@ -1415,6 +1416,7 @@ graph TD
 | `thm:glosten-milgrom-pricing-measure` The Glosten–Milgrom quote sequence is a martingale for the dealer's measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-pricing-measure%22%20in%3Abody) |
 | `thm:hedged-position-risk` Risk of a hedged position | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahedged-position-risk%22%20in%3Abody) |
 | `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
+| `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
 | `thm:hoeffding-covariance` Hoeffding's covariance identity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahoeffding-covariance%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:interest-rate-parity` Covered interest-rate parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainterest-rate-parity%22%20in%3Abody) |

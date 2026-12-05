@@ -3966,7 +3966,7 @@ tagged).
 > `itoIntegralL2`, `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, entry
 > `sc-ito-infinite-horizon-isometry`) and **B3** (the elementary Itô integral as
 > a continuous **local martingale** — pathwise continuity + Degenne's
-> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingale.lean`,
+> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/Filtered/CommonProcessLocalMartingale.lean`,
 > entry `sc-ito-simple-process-local-martingale`). The figures further below are
 > the historical 2026-05-20 audit record, kept as provenance.
 >
@@ -4298,7 +4298,9 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `mart-thm-2.3.6` — the conditional-expectation-form **optional sampling
 > inequality** for submartingales (`Probability/Discrete/OptionalSamplingInequality.lean`),
 > absent from Mathlib, derived as *optional sampling equality + monotone
-> compensator* through the Doob decomposition;
+> compensator* through the Doob decomposition (since 2026-12-04 a `library_wrapper`:
+> BrownianMotion proves the same inequality, `Submartingale.stoppedValue_min_ae_le_condExp_nat`,
+> and the module was removed);
 > `mf-markowitz-n-psd` — PSD **derived** from genuine L² random returns via the
 > self-dot variance identity, consuming Mathlib's `variance_sum'`
 > (`Choice/Portfolio/CovariancePSD.lean`);
@@ -4330,7 +4332,8 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `submartingale_optional_sampling` now consumes Mathlib's
 > `Submartingale.monotone_predictablePart` (the local helper had re-derived it
 > verbatim) and documents the BrownianMotion package's `sorry`-stubbed `⊓`-form
-> sibling as an upstream-donation candidate;
+> sibling as an upstream-donation candidate (since removed, 2026-12-04: BrownianMotion
+> proved the `⊓` form, and `mart-thm-2.3.6` wraps it);
 > `portfolioVarN_covariance_eq_variance` consumes `variance_sum'` instead of
 > re-tracing its bilinearity chain; **Newton sharpened to the textbook
 > constant** — `(L/(2m))·e²` via the integral form of the Taylor remainder,

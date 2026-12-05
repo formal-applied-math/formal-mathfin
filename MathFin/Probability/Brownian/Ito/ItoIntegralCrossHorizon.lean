@@ -6,11 +6,11 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcess
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-! # Cross-horizon consistency of the CLM Itô integral
 
@@ -75,7 +75,6 @@ MSC 60H05, MSC 60G44
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology ItoIntegralProcessGeneral
-open ItoIntegralProcess
 open ItoIntegralL2 ItoIntegralCLM
 open scoped NNReal ENNReal
 

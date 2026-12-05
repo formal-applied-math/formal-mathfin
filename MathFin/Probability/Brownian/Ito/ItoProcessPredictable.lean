@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 public import BrownianMotion.StochasticIntegral.Predictable
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # Predictability and `L²` assembly of the Itô process (the SDE-existence keystone)
 
@@ -33,9 +34,11 @@ that *defines* `itoContinuousMod` (`StronglyMeasurable.limUnder`), so
 `itoContinuousMod` is predictable, and in particular adapted, for the natural
 filtration itself; no augmentation is needed.
 
-* path continuity is `ItoIntegralProcess.itoSimpleProcess_pathContinuous`, consumed here.
-* `itoSimpleProcess_isStronglyPredictable` — the elementary integral is predictable.
-* `itoContinuousMod_isStronglyPredictable` — the general assembled process is predictable.
+* path continuity is `FilteredIto.CommonProcess.itoSimpleProcess_pathContinuous`, consumed here.
+* `FilteredIto.CommonContinuous.itoSimpleProcess_isStronglyPredictable` — the elementary integral
+  is predictable.
+* `FilteredIto.CommonContinuous.itoContinuousMod_isStronglyPredictable` — the general assembled
+  process is predictable (both are proved there for an arbitrary filtration).
 * `memLp_itoContinuousMod` — the assembled process is `L²` in the predictable trim measure.
 * `itoProcessAssembled` — it, packaged as an element of `Lp ℝ 2 (trimMeasure T)` (the space
   a Picard iterate for the SDE lands in).
@@ -53,10 +56,6 @@ filtration itself; no augmentation is needed.
 
 ## Main results
 
-* `itoSimpleProcess_isStronglyPredictable`: the elementary Itô integral is predictable as a
-  space-time function.
-* `itoContinuousMod_isStronglyPredictable`: the assembled Itô process `itoContinuousMod` is
-  predictable.
 * `memLp_itoContinuousMod`: `itoContinuousMod` is in `L²` for the predictable trim measure.
 * `itoProcessAssembled_norm_sq`: `‖itoProcessAssembled φ‖² = ∫₀ᵀ ‖(φ ● B)_t‖² dt`.
 * `itoProcessAssembled_norm_le`: `‖itoProcessAssembled φ‖ ≤ √T · ‖φ‖`.
@@ -75,52 +74,14 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
 namespace ItoIntegralProcessContinuousModification
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
 
 include hB
-
-omit [IsProbabilityMeasure μ] in
-/-- **The elementary Itô integral is predictable** as a space-time function. It is
-genuinely (every `ω`) continuous — hence left-continuous — and genuinely adapted
-(the martingale property `itoSimpleProcess_isMartingale.1`), so Degenne's
-`StronglyAdapted.isStronglyPredictable_of_leftContinuous` applies directly. This
-is the base case that sidesteps the a.e./everywhere friction which blocks
-applying the same lemma to the continuous modification directly. -/
-theorem itoSimpleProcess_isStronglyPredictable (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (V : SimpleProcess ℝ (natFiltration hBmeas)) :
-    IsStronglyPredictable (natFiltration hBmeas) (itoSimpleProcess hBmeas V) := by
-  apply MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous
-  · exact (itoSimpleProcess_isMartingale hB hBmeas V).1
-  · exact fun ω a ↦
-      (ItoIntegralProcess.itoSimpleProcess_pathContinuous hBmeas hBcont V ω).continuousWithinAt
-
-/-- **The assembled Itô process is predictable** (general integrand). By
-construction `itoContinuousMod` is the pointwise `limUnder` of the elementary
-integrals of a fixed approximating sequence `Vₙ`; each is predictable
-(`itoSimpleProcess_isStronglyPredictable`), and `StronglyMeasurable.limUnder`
-lifts strong predictable-measurability to the limit. (The ambient σ-algebra must
-be pinned to the predictable one before invoking the limit lemma, which would
-otherwise synthesize the default product σ-algebra.) -/
-theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) := by
-  rw [IsStronglyPredictable]
-  have hrw : (Function.uncurry (itoContinuousMod T hBmeas φ))
-      = fun z : ℝ≥0 × Ω ↦ limUnder atTop (fun n ↦
-          Function.uncurry (itoSimpleProcess hBmeas
-            ((approxSeq T hBmeas φ).choose n).val) z) := by
-    funext z; rfl
-  rw [hrw]
-  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
-  exact StronglyMeasurable.limUnder (fun n ↦
-    itoSimpleProcess_isStronglyPredictable hB hBmeas hBcont
-      ((approxSeq T hBmeas φ).choose n).val)
 
 /-- **The assembled Itô process is `L²`** in the predictable trim measure. It is predictable
 (`itoContinuousMod_isStronglyPredictable`); the energy is finite because, slice by slice, the
@@ -131,7 +92,8 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2 (trimMeasure (μ := μ) T hBmeas) := by
-  have hpred := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
+  have hpred : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
   rw [memLp_iff, show trimMeasure (μ := μ) T hBmeas
         = ((timeMeasureHorizon T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
       eLpNorm_trim _ hpred,
@@ -186,7 +148,8 @@ theorem itoProcessAssembled_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     ‖itoProcessAssembled hB T hBmeas hBcont φ‖ ^ 2
       = ∫ t, ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2 ∂(timeMeasureHorizon T) := by
-  have hpred := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
+  have hpred : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
   have hmem := memLp_itoContinuousMod hB T hBmeas hBcont φ
   have hmem_prod : MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2
       ((timeMeasureHorizon T).prod μ) :=
@@ -257,11 +220,13 @@ theorem itoProcessAssembled_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     itoProcessAssembled hB T hBmeas hBcont (φ + ψ)
       = itoProcessAssembled hB T hBmeas hBcont φ + itoProcessAssembled hB T hBmeas hBcont ψ := by
-  have hpredφ := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
-  have hpredψ := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont ψ
+  have hpredφ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
+  have hpredψ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas ψ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont ψ
   have hpredS' : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas (φ + ψ))) :=
-    itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont (φ + ψ)
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont (φ + ψ)
   have hgSM : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas φ)
         + Function.uncurry (itoContinuousMod T hBmeas ψ)) :=
@@ -314,11 +279,13 @@ theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     itoProcessAssembled hB T hBmeas hBcont (φ - ψ)
       = itoProcessAssembled hB T hBmeas hBcont φ - itoProcessAssembled hB T hBmeas hBcont ψ := by
-  have hpredφ := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ
-  have hpredψ := itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont ψ
+  have hpredφ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
+  have hpredψ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas ψ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont ψ
   have hpredS' : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas (φ - ψ))) :=
-    itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont (φ - ψ)
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont (φ - ψ)
   have hgSM : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas φ)
         - Function.uncurry (itoContinuousMod T hBmeas ψ)) :=

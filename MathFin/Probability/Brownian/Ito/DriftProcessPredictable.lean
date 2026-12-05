@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Predictability and `L²` assembly of the drift process (SDE-existence keystone II)
 
@@ -88,8 +89,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 namespace ItoIntegralProcessContinuousModification
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}

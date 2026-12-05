@@ -10,6 +10,7 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Order.SuccPred.IntervalSucc
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Freezing an adapted integrand on a partition
 
@@ -66,6 +67,7 @@ namespace AdaptedStochasticIntegralFreezing
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian ItoIntegralCovariation QuadraticVariationL2
+open MathFin.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
 open scoped NNReal InnerProductSpace
 
 /-! ### Pythagoras for a finite orthogonal family -/
@@ -173,11 +175,12 @@ theorem coeFn_freezingDefect (n : ℕ) (k : {x // x ∈ Finset.range n}) :
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hB T (unifPart T n (k.1 + 1)) hBmeas
       (processToLp T hBmeas hadap hcont hbdd) - itoProcessCLM hB T (unifPart T n k.1) hBmeas
       (processToLp T hBmeas hadap hcont hbdd))
-      (itoSimpleLp hB hBmeas (cellStep T hBmeas hadap hbdd n k).val),
+      (itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas (cellStep T hBmeas hadap hbdd n k).val),
     Lp.coeFn_sub (itoProcessCLM hB T (unifPart T n (k.1 + 1)) hBmeas
       (processToLp T hBmeas hadap hcont hbdd)) (itoProcessCLM hB T (unifPart T n k.1) hBmeas
       (processToLp T hBmeas hadap hcont hbdd)),
-    (memLp_itoSimple hB hBmeas (cellStep T hBmeas hadap hbdd n k).val).coeFn_toLp]
+    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas (cellStep T hBmeas hadap hbdd n
+        k).val).coeFn_toLp]
     with ω h1 h2 h3
   rw [h1, Pi.sub_apply, h2, Pi.sub_apply]
   congr 1

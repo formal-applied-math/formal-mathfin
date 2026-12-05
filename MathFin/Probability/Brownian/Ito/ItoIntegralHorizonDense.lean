@@ -5,8 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import BrownianMotion.StochasticIntegral.Predictable
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Horizon-`T` simple processes are dense in the predictable `L²`
@@ -38,7 +39,7 @@ Consumes upstream (all from
 `.lake/packages/BrownianMotion/BrownianMotion/StochasticIntegral/SimpleProcess.lean`):
 
 * `ProbabilityTheory.SimpleProcess` — the integrand type, used by the
-  existing `ItoIntegralL2.simpleAssembly` (= `Finsupp.linearCombination` over
+  existing `FilteredIto.CommonL2.simpleAssembly` (= `Finsupp.linearCombination` over
   predictable indicators).
 * `ProbabilityTheory.ElementaryPredictableSet` + `.indicator` — the
   predictable-set indicator realisation as a `SimpleProcess`.
@@ -122,7 +123,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 /-! ### Bounded horizon: the restricted trim measure -/
 
 /-- The restriction of `timeMeasure` (the σ-finite Lebesgue pushforward to
-`ℝ≥0`, defined in `ItoIntegralL2.lean`) to `Ioc 0 T`. Finite of total mass `T`.
+`ℝ≥0`, defined in `IntegralBase.lean`) to `Ioc 0 T`. Finite of total mass `T`.
 
 The `Horizon` suffix is kept only where the bare name is taken by the all-times object
 (`timeMeasure`, `simpleProcessL2`, `simpleAssembly`, `itoAssembly`, `iocSP`); the objects whose
@@ -253,7 +254,7 @@ theorem generateFrom_predictableRect (hBmeas : ∀ t, Measurable (B t)) :
 /-! ### Phase 4: T-restricted simple-process embedding
 
 The bridge `trimMeasure = trim_full.restrict (Ioc 0 T × univ)` lets us reuse
-`ItoIntegralL2.memLp_uncurry_trim` (the full-trim `L²` claim) by simply
+`FilteredIto.CommonL2.memLp_uncurry_trim` (the full-trim `L²` claim) by simply
 restricting to `[0,T] × Ω`. T-bounded simple processes (intervals ≤ T) form a
 submodule of `SimpleProcess`; on this submodule, the existing Itô isometry
 (`assembly_isometry`) directly gives the T-Itô isometry — no separate
@@ -291,12 +292,12 @@ lemma ae_fst_mem_Ioc_trimMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
 variable (hB : IsPreBrownianReal B μ)
 
 /-- `uncurry V ∈ L²` in the T-restricted trim. Mirrors
-`ItoIntegralL2.memLp_uncurry_trim` via the bridge + `MemLp.restrict`. -/
+`FilteredIto.CommonL2.memLp_uncurry_trim` via the bridge + `MemLp.restrict`. -/
 lemma memLp_uncurry_trimMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas)) :
     MemLp (Function.uncurry ⇑V) 2 (trimMeasure (μ := μ) T hBmeas) := by
   rw [trimMeasure_eq_restrict]
-  exact (ItoIntegralL2.memLp_uncurry_trim hBmeas V).restrict _
+  exact (FilteredIto.CommonL2.memLp_uncurry_trim hBmeas V).restrict _
 
 omit [IsProbabilityMeasure μ] in
 /-- An `L²` class of the predictable trim is `L²` of the product measure itself: the trim only
@@ -416,9 +417,9 @@ T-bounded `V`. -/
 private lemma simpleProcessL2Horizon_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (V : TBoundedSP T hBmeas) :
     ‖simpleProcessL2Horizon (μ := μ) T hBmeas V.val‖
-      = ‖ItoIntegralL2.simpleProcessL2 (μ := μ) hBmeas V.val‖ := by
+      = ‖FilteredIto.CommonL2.simpleProcessL2 (μ := μ) hBmeas V.val‖ := by
   have h := eLpNorm_uncurry_trim_T_eq_trim (μ := μ) T hBmeas V
-  unfold simpleProcessL2Horizon ItoIntegralL2.simpleProcessL2
+  unfold simpleProcessL2Horizon FilteredIto.CommonL2.simpleProcessL2
   rw [Lp.norm_toLp, Lp.norm_toLp, h]
 
 /-- **The T-restricted simple-process `L²` embedding** as a linear map. Suffixed `Horizon`
@@ -432,13 +433,13 @@ noncomputable def simpleAssemblyHorizon (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
         ← MemLp.toLp_add (memLp_uncurry_trimMeasure T hBmeas V.val)
           (memLp_uncurry_trimMeasure T hBmeas W.val)]
     congr 1
-    exact ItoIntegralL2.uncurry_coe_add hBmeas V.val W.val
+    exact FilteredIto.CommonL2.uncurry_coe_add hBmeas V.val W.val
   map_smul' c V := by
     change simpleProcessL2Horizon T hBmeas ((c • V).val) = _
     rw [Submodule.coe_smul, simpleProcessL2Horizon, simpleProcessL2Horizon, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_uncurry_trimMeasure T hBmeas V.val)]
     congr 1
-    exact ItoIntegralL2.uncurry_coe_smul hBmeas c V.val
+    exact FilteredIto.CommonL2.uncurry_coe_smul hBmeas c V.val
 
 /-- The Itô assembly composed with the inclusion `TBoundedSP T ↪ SimpleProcess` (suffixed
 `Horizon` because `itoAssembly` is the all-times one).
@@ -447,17 +448,18 @@ automatically lives in `[0,T]`. -/
 noncomputable def itoAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     TBoundedSP T hBmeas →ₗ[ℝ] Lp ℝ 2 μ :=
-  (ItoIntegralL2.itoAssembly hB hBmeas).comp (TBoundedSP T hBmeas).subtype
+  (FilteredIto.CommonL2.itoAssembly (hB.isFilteredPreBrownian hBmeas) hBmeas).comp
+      (TBoundedSP T hBmeas).subtype
 
 /-- **The T-restricted Itô isometry on simple processes.** Inherits the full
-isometry (`ItoIntegralL2.assembly_isometry`) via the trim-norm equality. -/
+isometry (`FilteredIto.CommonL2.assembly_isometry`) via the trim-norm equality. -/
 theorem norm_itoAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP T hBmeas) :
     ‖itoAssemblyHorizon hB T hBmeas V‖ = ‖simpleAssemblyHorizon (μ := μ) T hBmeas V‖ := by
-  change ‖ItoIntegralL2.itoAssembly hB hBmeas V.val‖
+  change ‖FilteredIto.CommonL2.itoAssembly (hB.isFilteredPreBrownian hBmeas) hBmeas V.val‖
       = ‖simpleProcessL2Horizon (μ := μ) T hBmeas V.val‖
   rw [simpleProcessL2Horizon_norm_eq T hBmeas V]
-  exact ItoIntegralL2.assembly_isometry hB hBmeas V.val
+  exact FilteredIto.CommonL2.assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas V.val
 
 /-! ### Phase 5: Set-integral vanishing on the orthogonal complement
 
@@ -600,11 +602,11 @@ integrates to `𝟙_F (B_b − B_a)`. -/
 lemma itoSimple_iocSPHorizon {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
     (hF : MeasurableSet[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas) a] F) :
-    ItoIntegralL2.itoSimple hBmeas (iocSPHorizon hBmeas hab hbT hF).val =
+    FilteredIto.CommonL2.itoSimple hBmeas (iocSPHorizon hBmeas hab hbT hF).val =
       F.indicator fun ω ↦ B b ω - B a ω := by
   funext ω
   have hI : (ElementaryPredictableSet.IocProd a b hF).I = {(a, b)} := ite_eq_left hab
-  unfold ItoIntegralL2.itoSimple
+  unfold FilteredIto.CommonL2.itoSimple
   have hsub : (iocSPHorizon hBmeas hab hbT hF).val.value.support ⊆ {(a, b)} := fun p hp ↦ by
     by_contra hp_not'
     have hp_not : p ∉ (ElementaryPredictableSet.IocProd a b hF).I := by rwa [hI]

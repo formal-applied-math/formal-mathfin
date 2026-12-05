@@ -9,6 +9,8 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedTD
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The integrated Itô–drift identity for the constructed process (no hypothesized `M`)
 
@@ -103,6 +105,8 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoFormulaAdapted
 open ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -396,11 +400,13 @@ theorem itoDrift_expectation_identity_adapted_at_adaptedItoProcess (hB : IsPreBr
   -- the hypotheses of the discrete route, for `M t = itoContinuousMod φ (t ∧ T)`
   have hMadap (t : ℝ≥0) :
       StronglyMeasurable[natFiltration hBmeas t] (itoContinuousMod T hBmeas φ (min t T)) :=
-    ((itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ).stronglyAdapted
+    ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+        φ).stronglyAdapted
       (min t T)).mono ((natFiltration hBmeas).mono (min_le_left t T))
   have hXcont : ∀ᵐ ω ∂μ, Continuous fun s ↦
       c + AdaptedDrift.driftPath β s ω + itoContinuousMod T hBmeas φ (min s T) ω :=
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω hω ↦
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).mono fun ω
+        hω ↦
       (continuous_const.add (AdaptedDrift.continuous_driftPath hβcont hβbdd ω)).add
         (hω.comp_continuous (continuous_id.min continuous_const)
           fun s ↦ ⟨zero_le, min_le_right s T⟩)

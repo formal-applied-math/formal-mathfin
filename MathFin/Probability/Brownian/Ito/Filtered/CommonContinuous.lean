@@ -12,16 +12,45 @@ public import BrownianMotion.StochasticIntegral.DoobLp
 /-!
 # Common Continuous
 
+A continuous modification of the Itô process of a general integrand, on a finite horizon
+`[0,T]` and for an arbitrary filtration `ℱ` for which `B` is a filtered Brownian motion.
+
+Approximate the integrand `φ` by `T`-bounded simple processes `Vₙ` (density of the simple
+embedding); each `Vₙ ● B` has continuous paths. Degenne's continuous-time weak-type maximal
+inequality (`maximal_ineq_norm`) and Borel–Cantelli on a fast subsequence make `(Vₙ ● B)`
+a.s.-uniformly Cauchy on `[0,T]`, so the uniform limit `itoContinuousMod` is pathwise
+continuous (`itoContinuousMod_continuousOn`) and equals `(φ ● B)_t` a.e. at every `t ≤ T`
+(a modification, `itoContinuousMod_modification`), bundled by
+`exists_continuous_modification_itoProcess`.
+
+The `IsLocalMartingale` packaging is not here: Degenne's `Martingale.IsLocalMartingale` needs
+càdlàg paths for every `ω`, which for a general integrand requires an augmented filtration.
+Nothing of the isometry, density or martingale property is reproved; the maximal inequality is
+Degenne's.
+
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Common-filtration extension for Heston, 2026-10-18.
 
 ## Main definitions
 
-* `itoContinuousMod`
+* `itoContinuousMod`: the pathwise limit process, for each `t, ω` the limit (if it exists) of the
+  approximating simple integrals `(Vₙ ● B)_t ω` along `approxSeq`, junk off the convergence set.
 
 ## Main results
 
+* `itoSimpleProcess_maximal_weak`: the weak-type maximal bound
+  `ε · μ{ε ≤ sup_{i ≤ T} ‖(V ● B)_i‖} ≤ ∫_{that set} ‖(V ● B)_T‖` for the elementary Itô integral.
+* `itoSimpleProcess_maximal_prob`: for a `T`-bounded simple process `V` and `ε > 0`, the
+  probability that the running maximum of `(V ● B)` over `[0,T]` reaches `ε` is at most
+  `ε⁻¹ · ‖simpleAssemblyT V‖`.
+* `approxSeq`: every predictable integrand `φ` has a fast approximating sequence of `T`-bounded
+  simple processes, with `‖simpleAssemblyT Vₙ − φ‖ ≤ 2⁻ⁿ`.
+* `ae_eventually_sup_lt`: for such a sequence (and continuous Brownian paths), almost surely the
+  running maximum of the consecutive difference `(Vₙ − Vₙ₊₁) ● B` over `[0,T]` is eventually
+  below `(3/4)ⁿ`.
 * `consecutive_norm_le`
 * `itoContinuousMod_continuousOn`
 * `exists_continuous_modification_itoProcess`

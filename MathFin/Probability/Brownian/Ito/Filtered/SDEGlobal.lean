@@ -6,6 +6,8 @@ Authors: Granville Gu, Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.LipschitzSDE
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-!
 # Arbitrary-horizon Lipschitz SDE solutions
@@ -40,8 +42,10 @@ open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
-open MathFin.ItoIntegralProcess MathFin.ItoIntegralProcessGeneral
+open MathFin.ItoIntegralProcessGeneral
 open MathFin.ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 
 /-! ### Time integrals over `(0,t]` -/
 
@@ -216,9 +220,10 @@ theorem exists_lipschitz_sde_solution
     exact hh.trans (congrArg σ hz)
   refine ⟨X, G, H, fun t ω => rfl, ?_, ?_, (Lp.memLp Z).ae_eq hZ, hG, hH, ?_⟩
   · exact (stronglyMeasurable_const.add (driftContinuousMod_isStronglyPredictable T hBmeas G)).add
-      (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont H)
+      (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H)
   · filter_upwards [driftContinuousMod_continuousOn T hBmeas G,
-      itoContinuousMod_continuousOn hB T hBmeas hBcont H] with ω hd hi
+      itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H] with ω hd
+          hi
     exact (continuousOn_const.add hd).add hi
   · have hGprod : ⇑G =ᵐ[(timeMeasureHorizon T).prod μ] fun z => b (X z.1 z.2) :=
       ae_eq_of_ae_eq_trim hG

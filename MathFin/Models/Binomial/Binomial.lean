@@ -155,7 +155,7 @@ theorem value_digitalCall :
 
 /-- **The forward's binomial value** is `S₀ − K e^{−ρN}` under no-arbitrage, for a step `h ≥ 0`:
 along the step count `t ↦ ⌊t / h⌋₊` the discounted spot is a martingale for the time-changed flip
-filtration (`martingale_discountedSpot`, `Martingale.comp`), so this is the trunk theorem
+filtration (`martingale_discountedSpot`, `Martingale.indexComap`), so this is the trunk theorem
 `value_forward_of_martingale`; the deflator `e^{−ρ ⌊t/h⌋}` is the discount `e^{−ρ t / h}` at the
 payment date. -/
 theorem value_forward (hna : BinomialNoArb u d ρ) (hh : 0 ≤ h) :
@@ -164,8 +164,8 @@ theorem value_forward (hna : BinomialNoArb u d ρ) (hh : 0 ≤ h) :
   have hfl : ⌊(T : ℝ) / h⌋₊ = N := by rw [hTN, Nat.floor_natCast]
   have hM : Martingale
       (fun (t : ℝ≥0) ω ↦ Real.exp (-(ρ * ⌊(t : ℝ) / h⌋₊)) * assets S₀ u d h () t ω)
-      (flipFiltration.comp (monotone_floor_div hh)) (coinFlipMeasure q hq) :=
-    (martingale_discountedSpot hna S₀ hq hqcrr).comp (monotone_floor_div hh)
+      (flipFiltration.indexComap (monotone_floor_div hh)) (coinFlipMeasure q hq) :=
+    (martingale_discountedSpot hna S₀ hq hqcrr).indexComap (monotone_floor_div hh)
   have key := value_forward_of_martingale (K := K) (T := T) (S₀ := S₀)
     (D := fun t : ℝ≥0 ↦ Real.exp (-(ρ * ⌊(t : ℝ) / h⌋₊))) (X := assets S₀ u d h) hM (by simp)
     fun ω ↦ by simp [assets]

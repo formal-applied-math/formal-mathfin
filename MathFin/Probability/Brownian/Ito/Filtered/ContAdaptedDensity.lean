@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Density of bounded continuous adapted processes in the predictable `L²` space
@@ -50,6 +51,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
 open MathFin.ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 
 /-! ### The ramp -/
 

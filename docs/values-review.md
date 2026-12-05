@@ -131,6 +131,79 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-04 — corpus 981, modules 936 — consuming upstream, and one base for the two Itô stacks
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read the integrated tree: main with
+`refactor/consume-upstream-duplicates` and `refactor/ito-stack-dedup` merged. The first moves
+callers to BrownianMotion's `Martingale.indexComap`, derives the Gaussian moments from its
+`centralMoment_two_mul_gaussianReal`, deletes `OptionalSamplingInequality` for its
+`Submartingale.stoppedValue_min_ae_le_condExp_nat`, and cuts the Itô stack out of Lévy's imports. The
+second puts what the natural and the common-filtration Itô stacks share in `Ito/IntegralBase.lean`
+and deletes four natural modules and thirteen declarations whose general versions exist. No reader
+found lost content or an added hypothesis: each deleted statement has a counterpart with the same
+conclusion, under `IsFilteredPreBrownian` in place of `IsPreBrownianReal`, which
+`IsPreBrownianReal.isFilteredPreBrownian` supplies.
+
+### The standing first pass
+
+Twelve places named a deleted module or declaration, or said something no longer true, and all
+were fixed.
+- **Corpus scope (6).** `mf-snell-optional-sampling` named the deleted module and lemma. Five scopes
+  in `binomial`, `black_scholes`, `contracts` and `no_arbitrage` named `Martingale.comp`,
+  `Martingale.of_comp` or `Filtration.comp`.
+- **Docstrings (4).** In `IntegralBase`: a garbled sentence on `timeMeasure`; a session label ("B1a")
+  and a private lemma cited as the source of an identity; and "below" and "above" pointing at
+  modules that moved. `PoissonCompensatedIntegralOperator` named the deleted `ItoIntegralL2`.
+- **`coverage.md` (2).** Two dated notes described `mart-thm-2.3.6` as derived in the deleted
+  module, with no word that it was since removed.
+
+### Upgrades executed
+
+1. Even Gaussian moments are one lemma, `integral_pow_two_mul_gaussianReal`
+   (`∫ x^(2n) dN(0,v) = vⁿ (2n − 1)!!`), and the fourth and sixth moments are its instances. After
+   the review, the odd moments are one lemma too, `integral_pow_two_mul_add_one_gaussianReal`, a
+   symmetry argument, with the third moment its instance (about 25 lines to 8).
+2. `mart-thm-2.3.6` is a `library_wrapper` of BrownianMotion's optional sampling inequality, and says
+   so. `SnellDoobDecomposition` uses the same lemma.
+3. `Filtration.comp` and `Martingale.comp` are gone for upstream `indexComap`.
+   `Martingale.of_indexComap` keeps the converse with the same hypotheses.
+4. `IntegralBase` holds the time axis, the elementary integrand, the natural filtration and the small
+   lemmas both Itô stacks cite. `ItoIntegralL2`, `ItoIntegralProcess`, `ItoIntegralProcessMartingale` and
+   `ItoIntegralProcessLocalMartingale` are deleted, and so are the continuous-modification and
+   predictability copies.
+5. After the review, the provenance lines that sat in the middle of thirteen `Common*` module
+   docstrings are `## Provenance` sections, with the notices kept.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `integral_pow_two_mul_gaussianReal`: four moment proofs become one fact. | The moments of `N(m, v)` from the centered ones, by the binomial theorem. |
+| Upstream coherence | `condExp_stoppedValue_le_snellEnvelope`: one `.congr` of upstream optional sampling. | The natural Itô stack as an instance of the filtered one. [#700] |
+| Zero slop | `GaussianMoments`, where the local moment derivations are gone. | The twelve natural/common pairs left after this wave. [#700] |
+| Architecture | `IntegralBase`, a root both stacks import and neither owns. | `CommonStopping` imports the natural client `Filtered/ItoFormulaTime`. [#700] |
+| First principles | The four `rfl` bridges in `CommonLift` add no hypothesis. | Use them to restate the natural objects, or remove them. [#700] |
+| Lean conventions | `integral_pow3_gaussianReal` in four lines, by `gaussianReal_map_neg`. | Narrow `IntegralBase`'s inherited imports (`WittVector.IsPoly` and four more). |
+| Claim clarity | The scope of `mart-thm-2.3.6`: the upstream lemma, the `τ ⊓ σ = σ` step, the date. | Each natural Itô module says where its deleted declarations went. [#700] |
+| Mathematical elegance | `Martingale.of_indexComap`: `suffices` and `rintro k rfl`, with no rewriting. | The cast blocks in the fourth and sixth moments as one `simp` call. |
+
+### Ranked backlog
+
+1. The natural Itô stack as an instance of the filtered one. Left after this wave: `ItoIntegralLocality`
+   beside `CommonLocality`, `ItoIntegralHorizonDense` beside `CommonPredictable`,
+   `ItoIntegralProcessIsometry` beside `CommonProcessIsometry`, `stepSP`, `itoSimple_stepSP` and
+   `itoSimple_sum` in `ItoIntegralBrownian`, `itoContinuousMod_modification` in both continuous
+   modules, and `condExp_itoSimple_eq`. Then the `ItoIntegralL2` namespace, now in `IntegralBase`,
+   gets a name, the unused `_hBmeas` arguments go, and `CommonStopping` stops importing a natural
+   client. [#700]
+2. Narrow the imports of `IntegralBase`, which carries the unrelated leaves (`WittVector.IsPoly` and
+   four more) that a plain `lake shake` left in `ItoIntegralL2`, when #700 renames it. [#700]
+3. The odd Gaussian moments as one lemma.
+   [done: `integral_pow_two_mul_add_one_gaussianReal` in `GaussianMoments`]
+4. The `σ ≤ τ` corollary of upstream optional sampling, named once. It has one use in the library,
+   and the corpus snippet restates its own statement.
+   [retired: a named corollary for one use would be a wrapper]
+5. The provenance lines in the `Common*` docstrings as `## Provenance` sections, notices kept.
+   [done: thirteen `Filtered/Common*` modules]
+
 ## 2026-12-04 — corpus 981, modules 940 — the contract atlas and static parity
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read main at the merge of #705: static
