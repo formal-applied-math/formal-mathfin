@@ -71,7 +71,7 @@ theorem formSignature_prod {V W : Type*} [AddCommGroup V] [Module ℝ V]
       (QuadraticMap.weightedSumSquares ℝ (Sum.elim w v)) :=
     ⟨{ (LinearEquiv.sumArrowLequivProdArrow (Fin (Module.finrank ℝ V))
         (Fin (Module.finrank ℝ W)) ℝ ℝ).symm with
-      map_app' := fun x ↦ by simp [Fintype.sum_sum_type] }⟩
+      map_app' := by rintro ⟨f, g⟩; simp [Fintype.sum_sum_type] }⟩
   rw [formSignature_eq_of_equivalent ((hw.prod hv).trans he), formSignature_eq_of_equivalent hw,
     formSignature_eq_of_equivalent hv]
   simp [formSignature_weightedSumSquares, Fintype.sum_sum_type]
