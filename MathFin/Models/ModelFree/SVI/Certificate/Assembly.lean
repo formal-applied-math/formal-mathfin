@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.ModelFree.SVI.Certificate.Polynomial
 public import MathFin.Probability.Analysis.RealRoots.CriticalPoints
+public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
 
 /-! # Durrleman's condition as a finite critical-point count
