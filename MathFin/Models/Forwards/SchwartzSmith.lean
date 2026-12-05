@@ -526,7 +526,10 @@ theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
     integral_id_gaussianReal
 
 /-- **The total variance of the log spot** — the squared term-structure volatility `v_T`:
-`v_T = σ_χ²(1−e^{−2κT})/(2κ) + σ_ξ²T + 2ρσ_χσ_ξ(1−e^{−κT})/κ`. -/
+`v_T = σ_χ²(1−e^{−2κT})/(2κ) + σ_ξ²T + 2ρσ_χσ_ξ(1−e^{−κT})/κ`. Outside the `ρ² ≤ 1`
+hypothesis the quadratic form need not be a variance — it can be negative — so the
+`v_T` reading (like the `√(1−ρ²)` leg of `schwartzSmithXi`) is meaningful on the model's
+parameter region only. -/
 noncomputable def schwartzSmithTotalVariance (κ σ₁ σ₂ ρ : ℝ) (t : ℝ≥0) : ℝ :=
   vasicekSDEVariance σ₁ κ (t : ℝ)
     + 2 * (ρ * σ₁ * σ₂ * (1 - Real.exp (-(κ * (t : ℝ)))) / κ) + σ₂ ^ 2 * (t : ℝ)
@@ -656,7 +659,8 @@ theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
   exact hL.integral_comp (f := Real.exp) Real.continuous_exp.aestronglyMeasurable
 
 /-- **The futures price** (zero interest rate): the closed form
-`exp(χ₀e^{−κT} + ξ₀ + νT + v_T/2)`. `schwartzSmithFuturesPrice_eq_expectedSpot` shows it is
+`exp(χ₀e^{−κT} + ξ₀ + νT + v_T/2)`, meaningful on the model's parameter region `κ > 0,
+ρ² ≤ 1` where `v_T` is a variance. `schwartzSmithFuturesPrice_eq_expectedSpot` shows it is
 `𝔼[S_T]`, the law-shape statement; the identification of `𝔼[S_T]` with the quoted futures
 price is the textbook zero-cost-of-carry reading, not proved here. -/
 noncomputable def schwartzSmithFuturesPrice (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) : ℝ :=
