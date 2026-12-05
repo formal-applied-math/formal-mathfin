@@ -928,6 +928,10 @@ public import MathFin.Models.Rates.HJM
 public import MathFin.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFin.Models.Rates.HJMDriftCondition
+-- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
+public import MathFin.Models.Rates.HJMLogBond
+-- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*
+public import MathFin.Models.Rates.HJMLogBondDynamics
 
 -- Risk
 public import MathFin.Risk.Gaussian
