@@ -112,7 +112,8 @@ theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Mea
         (𝕜 := ℝ)
         ((natFiltration hBmeas).le t),
     condExp_itoSimple_eq hB T t hBmeas V.val V.property] with ω hω1 hω2 hω3
-  rw [hω2, hω3, hω1]
+  rw [hω2, hω1]
+  exact hω3
 
 /-- **The Itô integral process starts at zero**: it is the infinite-horizon process, which does
 (`itoProcessL2Inf_zero_time`), at the band extension of the integrand. -/
@@ -156,8 +157,9 @@ theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
     (itoProcessCLM hB T T hBmeas).continuous (itoIntegralCLM hB T hBmeas).continuous
     (funext fun V ↦ by
       simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyHorizon,
-        itoIntegralCLM_simpleAssemblyHorizon, itoSimpleProcessLp, itoSimpleLp,
-        itoSimpleProcess_eq_itoSimple hBmeas V.val (fun p hp ↦ V.property p hp)])) φ
+        itoIntegralCLM_simpleAssemblyHorizon, itoSimpleProcessLp, itoSimpleLp]
+      exact MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
+        congrFun (itoSimpleProcess_eq_itoSimple hBmeas V.val fun p hp ↦ V.property p hp) ω))) φ
 
 /-- **Terminal Itô isometry.** At the horizon the process is the terminal integral
 (`itoProcessCLM_terminal_eq`), so `‖(φ●B)_T‖ = ‖φ‖` exactly. -/
