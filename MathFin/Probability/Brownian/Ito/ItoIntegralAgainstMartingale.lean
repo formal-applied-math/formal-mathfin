@@ -94,6 +94,7 @@ uniqueness clause is proved by a monotone-class argument instead.
 * `norm_itoIntegralAgainstCLM` — the Itô isometry against `M`.
 * `itoIntegralAgainst_elementary` — **the identification**, on a single band:
   `∫ Z·1_{(a,b]} dM = Z·(M_b − M_a)`.
+* `itoIntegralAgainst_stepSP` — the same identity for the horizon-bounded step `stepSP`.
 * `itoIntegralAgainst_simpleProcess` — **the summed identity**: on a simple process,
   `∫V dM = ∑ₚ V(p)·(M_{p.2} − M_{p.1})`.
 * `itoIntegralAgainst_unique_of_riemannStieltjes` — **uniqueness against those sums**; and
@@ -117,7 +118,7 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
-  restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero)
+  restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero stepSP coe_stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure)
 namespace MathFin
@@ -307,6 +308,24 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       (bandRestrict_eq_zero_of_le (μ := μ) T a b hab hBmeas φ),
     Lp.coeFn_sub (itoProcessCLM hB T b hBmeas φ) (itoProcessCLM hB T a hBmeas φ)] with ω h1 h2
   rw [hW, h1, hband, h2, Pi.sub_apply]
+
+/-- **The identification for a step process.** The integral against `M` of the horizon-bounded
+step `stepSP` (`Z·𝟙_{(a,b]}`) is `Z·(M_b − M_a)`: `itoIntegralAgainst_elementary` for the
+`TBoundedSP` that `stepSP` builds. -/
+theorem itoIntegralAgainst_stepSP (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {Z : Ω → ℝ}
+    (hZm : Measurable[natFiltration hBmeas a] Z) {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C) :
+    ⇑(itoIntegralAgainstCLM hB T hBmeas φ
+        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
+          (stepSP hBmeas hab hbT hZm hZb))) =ᵐ[μ]
+      fun ω ↦ Z ω * (itoProcessCLM hB T b hBmeas φ ω - itoProcessCLM hB T a hBmeas φ ω) :=
+  itoIntegralAgainst_elementary (hB := hB) T hBmeas φ hab hbT Z hZm C hZb _
+    ((coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas) _ _).trans (ae_of_all _ fun z ↦ by
+      rw [show Function.uncurry ⇑(stepSP hBmeas hab hbT hZm hZb :
+          TBoundedSP T (natFiltration hBmeas)).val z = _ from
+        coe_stepSP hBmeas hab hbT hZm hZb z.1 z.2, elemIntegrand]
+      by_cases hz : z.1 ∈ Set.Ioc a b <;> simp [hz]))
 
 /-! ### A simple process is a finite sum of bands
 
