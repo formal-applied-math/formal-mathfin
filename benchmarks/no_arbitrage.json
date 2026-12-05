@@ -446,7 +446,7 @@
       "domain": "mathematical_finance",
       "description": "In a finite-state one-period market with excess-return matrix z, every martingale probability vector q (q ≥ 0, Σq = 1, every asset's excess return q-fair; not necessarily strictly positive) prices a replicable claim at its replication cost: if Y n = x + Σ_m θ_m z m n in every state n, then Σ_n q n Y n = x.",
       "code": {
-        "lean": "import MathFin.Pricing.SuperhedgingDuality\n\nopen scoped BigOperators\n\n/-- **Law of one price.** Every martingale probability vector prices a replicable claim at its\n    replication cost. Re-exports `MathFin.martingalePrice_eq_of_replicates`. -/\ntheorem replicable_claim_martingale_price {M N : ℕ} (z : Fin M → Fin N → ℝ) {Y : Fin N → ℝ}\n    {q : Fin N → ℝ} (hq : q ∈ MathFin.martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}\n    (hrep : ∀ n, Y n = x + ∑ m, θ m * z m n) :\n    ∑ n, q n * Y n = x :=\n  MathFin.martingalePrice_eq_of_replicates z hq hrep\n"
+        "lean": "import MathFin.Pricing.SuperhedgingDuality\n\nopen scoped BigOperators Matrix\n\n/-- **Law of one price.** Every martingale probability vector prices a replicable claim at its\n    replication cost. Re-exports `MathFin.martingalePrice_eq_of_replicates`. -/\ntheorem replicable_claim_martingale_price {M N : ℕ} (z : Fin M → Fin N → ℝ) {Y : Fin N → ℝ}\n    {q : Fin N → ℝ} (hq : q ∈ MathFin.martingaleProbVectors z) {x : ℝ} {θ : Fin M → ℝ}\n    (hrep : ∀ n, Y n = x + (θ ᵥ* z) n) :\n    ∑ n, q n * Y n = x :=\n  MathFin.martingalePrice_eq_of_replicates z hq hrep\n"
       },
       "metadata": {
         "chapter": 14,
