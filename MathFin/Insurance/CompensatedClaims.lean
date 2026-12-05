@@ -11,7 +11,7 @@ public import MathFin.Models.Jumps.JumpDiffusionLevy
 /-!
 # The compensated claims process and the Lundberg exponential martingale
 
-In the Cramér–Lundberg model the aggregate claims `S_t = ∑_{i≤N_t} Xᵢ` form a compound-Poisson
+In the Cramér–Lundberg model the aggregate claims `S_t = ∑_{i<N_t} Xᵢ` form a compound-Poisson
 process: adapted to a filtration `𝓕`, starting at `0`, with each increment `S_t − S_s` independent
 of `𝓕_s` and of the compound-Poisson law `compoundPoissonMeasure (λ(t − s)) F`, `F` the claim law.
 That is a `JumpDiffusionProcess` with no drift and no diffusion (`b = σ = 0`), whose increment law
@@ -19,7 +19,7 @@ is the compound-Poisson law (`jumpDiffusionIncrementLaw_eq_conv` at `σ = 0`). S
 jump-diffusion results read as results on the claims process:
 
 * the **compensated claims process** `S_t − λ𝔼[X]·t` is an `𝓕`-martingale
-  (`martingale_compensated_claims`), the martingale the ruin bound stops, and the surplus
+  (`martingale_compensated_claims`), and the surplus
   `U_t = u + c t − S_t` has mean `u + (c − λ𝔼[X])t`, growing exactly under the net-profit condition
   `c > λ𝔼[X]` (`integral_surplus`);
 * at an **adjustment coefficient** `R` (`λ(M(R) − 1) − cR = 0`) the exponential `e^{−R U_t}` is an
