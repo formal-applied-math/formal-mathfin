@@ -61,7 +61,8 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ} (X : ℕ → Ω → ℝ)
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}
+  (X : ℕ → Ω → ℝ)
   (lam : ℝ≥0)
 
 /-- **The aggregate claims' mean** (the first Lundberg moment): for a Poisson(`λ`) claim count
