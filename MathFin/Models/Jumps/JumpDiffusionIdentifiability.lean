@@ -204,6 +204,7 @@ theorem jumpDiffusionIncrementLaw_eq_iff {b₁ b₂ σ₁ σ₂ : ℝ} {Λ₁ Λ
         = jumpDiffusionCharExponent b₂ σ₂ Λ₂ ν₂ u := by
       have hcont (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
           Continuous (jumpDiffusionCharExponent b σ Λ ν) := by
+        have := continuous_charFun (μ := ν)
         unfold jumpDiffusionCharExponent
         fun_prop
       have hz (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :
@@ -243,10 +244,16 @@ theorem jumpDiffusionIncrementLaw_eq_iff {b₁ b₂ σ₁ σ₂ : ℝ} {Λ₁ Λ
           · refine (norm_sub_le _ _).trans (add_le_add ?_ ?_) <;>
               simp [Complex.norm_real, Real.norm_of_nonneg (NNReal.coe_nonneg _)]
         _ = 2 * (Λ₁ + Λ₂) := by ring
+    have hre (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).re = a := by simp
+    have him' (a b : ℝ) : ((a : ℂ) + (b : ℂ) * Complex.I).im = b := by simp
     obtain ⟨hA, hC⟩ := eq_zero_of_abs_le (A := σ₁ ^ 2 - σ₂ ^ 2) (C := b₂ - b₁)
       (M := 2 * (Λ₁ + Λ₂))
-      (fun u ↦ by simpa using (Complex.abs_re_le_norm _).trans (hbd u))
-      (fun u ↦ by simpa using (Complex.abs_im_le_norm _).trans (hbd u))
+      (fun u ↦ by
+        have := (Complex.abs_re_le_norm _).trans (hbd u)
+        rwa [hre] at this)
+      (fun u ↦ by
+        have := (Complex.abs_im_le_norm _).trans (hbd u)
+        rwa [him'] at this)
     have hσ : σ₁ ^ 2 = σ₂ ^ 2 := by linarith
     have hb : b₁ = b₂ := by linarith
     -- what remains is the equality of two finite measures
