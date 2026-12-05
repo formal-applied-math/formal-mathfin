@@ -262,6 +262,8 @@ versioned:
 git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
 git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks   # pre-push: blocks a red ledger reaching main
+# a worktree or sibling checkout that runs Lean: its own compose project, so its own olean volume
+printf 'COMPOSE_PROJECT_NAME=<tree>\n' > docker/.env   # untracked; the main checkout keeps `docker`
 ```
 
 Without them git falls back to the text merge, so `tests/test_ledger.py` stays the
@@ -308,7 +310,9 @@ Docker notes:
   authoring `MathFin/*.lean` on host (VS Code + Lean LSP) propagates
   without a rebuild. The olean store lives in the `lake_build_cache`
   named volume, shared by `verify` and `lean-repl` (one Lake writer at a
-  time — never run a build in one while the other is up); any host-side
+  time — never run a build in one while the other is up). The volume belongs
+  to the compose project, so two checkouts on the same project name share it
+  too: a worktree that runs Lean names its own project in `docker/.env`. Any host-side
   `.lake/` directory is unused and should not exist.
 - **Single-FILE bind mounts pin the inode** (`MathFin.lean`,
   `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`,
