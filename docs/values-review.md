@@ -200,6 +200,15 @@ Twenty-four places said more than their statement or named something gone; all w
     identity for a Poisson count (`IsCompoundPoisson.integral_compoundSum`) is now the node
     `thm:compound-poisson-wald`. It is a landmark, and the joint where the claims mean meets the
     jump-diffusion compensator, so the blueprint's island count is back to 0.
+11. The PR build's index step found three counts above baseline, and each fix is a connection.
+    Two new rates entries reached a price formula without the pricing functional, so each now
+    states its market form as well. Redington's local minimum holds for `Market.price`
+    (`price_surplus_isLocalMin`, with first-order immunization through the shared
+    `price_surplus_eq`), and the Vasicek bond under `Q_λ` is the value of `zeroCouponBond T`
+    (`value_zeroCouponBond_vasicek_girsanov`). `def:black-scholes-law` moves to `LognormalHyp`, the
+    law its statement describes. `IsLundbergAdjustmentCoefficient` becomes a node: it is the object
+    of the existence entry and a hypothesis of the ruin bound. The two private lemmas with
+    Mathlib-only statements are now local `have`s.
 
 | Lens | Exemplar in this wave | Next upgrade |
 | --- | --- | --- |
