@@ -126,7 +126,7 @@ theorem integral_integral_Ioc_min_swap {a : ℝ≥0 → ℝ≥0 → ℝ} {t T : 
       exact integral_congr_ae (Filter.Eventually.of_forall fun w ↦ hG1 w hv)
     · rw [indicator_of_notMem hv]
       exact (integral_congr_ae (g := fun _ ↦ (0 : ℝ))
-        (Filter.Eventually.of_forall fun w ↦ hG2 w hv)).trans integral_zero
+        (Filter.Eventually.of_forall fun w ↦ hG2 w hv)).trans (integral_zero _ _)
   -- the inner integral over `v`
   have hL (w : ℝ≥0) : ∫ v, G (v, w) ∂timeMeasure
       = (Ioc 0 T).indicator (fun w ↦ ∫ v in Ioc 0 (min w t), a v w ∂timeMeasure) w := by
@@ -152,7 +152,7 @@ theorem integral_integral_Ioc_min_swap {a : ℝ≥0 → ℝ≥0 → ℝ} {t T : 
       exact integral_congr_ae (Filter.Eventually.of_forall h3)
     · rw [indicator_of_notMem hw]
       refine (integral_congr_ae (g := fun _ ↦ (0 : ℝ))
-        (Filter.Eventually.of_forall fun v ↦ ?_)).trans integral_zero
+        (Filter.Eventually.of_forall fun v ↦ ?_)).trans (integral_zero _ _)
       by_cases hv : v ∈ Ioc 0 t
       · rw [hG1 w hv,
           indicator_of_notMem (show w ∉ Ioc v T from fun h ↦ hw ⟨hv.1.trans h.1, h.2⟩)]
@@ -233,12 +233,12 @@ theorem log_bond_eq {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) {ω : Ω}
   have hgt : IntegrableOn (fun w ↦ M.fwd (min w t) w ω) (Ioc t T) timeMeasure :=
     hft.congr_fun hg2.symm measurableSet_Ioc
   have hgi : IntegrableOn (fun w ↦ M.fwd (min w t) w ω) (Ioc 0 T) timeMeasure := by
-    rw [← Ioc_union_Ioc_eq_Ioc (zero_le t) ht]
+    rw [← Ioc_union_Ioc_eq_Ioc (show (0 : ℝ≥0) ≤ t from zero_le) ht]
     exact hgr.union hgt
   have hgint : ∫ w in Ioc 0 T, M.fwd (min w t) w ω ∂timeMeasure
       = ∫ s in Ioc 0 t, M.shortRate s ω ∂timeMeasure
         + ∫ u in Ioc t T, M.fwd t u ω ∂timeMeasure := by
-    rw [← Ioc_union_Ioc_eq_Ioc (zero_le t) ht,
+    rw [← Ioc_union_Ioc_eq_Ioc (show (0 : ℝ≥0) ≤ t from zero_le) ht,
       setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc hgr hgt,
       setIntegral_congr_fun measurableSet_Ioc hg1, setIntegral_congr_fun measurableSet_Ioc hg2]
   have hgf : IntegrableOn (fun w ↦ M.fwd (min w t) w ω - M.fwd 0 w ω) (Ioc 0 T) timeMeasure :=

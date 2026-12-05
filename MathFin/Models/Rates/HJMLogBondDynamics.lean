@@ -142,7 +142,7 @@ theorem integral_truncVol (T : ℝ≥0) (p : ℝ≥0 × Ω) :
   have h1 : Ioc p.1 T = Ioi p.1 ∩ Ioc 0 T := by
     ext w
     simp only [mem_Ioc, mem_inter_iff, mem_Ioi]
-    exact ⟨fun h ↦ ⟨h.1, (zero_le p.1).trans_lt h.1, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
+    exact ⟨fun h ↦ ⟨h.1, (show (0 : ℝ≥0) ≤ p.1 from zero_le).trans_lt h.1, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
   have h2 : Ici p.1 ∩ Ioc 0 T =ᵐ[timeMeasure] Ioc p.1 T := by
     rw [h1]
     exact (Ioi_ae_eq_Ici' (timeMeasure_singleton p.1)).symm.inter Filter.EventuallyEqSet.rfl
