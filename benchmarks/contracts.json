@@ -2247,6 +2247,67 @@
       }
     },
     {
+      "id": "mf-contract-cap-floor-value",
+      "name": "A Cap Is Worth the Floor Plus the Swaplets, in Every Model with Integrable Deflated Payoffs",
+      "domain": "mathematical_finance",
+      "description": "In any model X with deflator D under a measure Q, with accrual delta and strike K, if the deflated payoff of each of the first n caplets, D(T(i+1)) delta (L_i - K)^+, and of each floorlet, D(T(i+1)) delta (K - L_i)^+, is Q-integrable, then the value of the cap is the value of the floor plus the value of the schedule of swaplets paying delta (L_i - K) at T (i + 1). No integrability of the swaplets is assumed, and no model structure beyond the observed rates l i.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- Cap-floor parity in value: the cap is the floor plus the swaplets. -/\ntheorem value_cap_sub_floor' {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ)\n    (hcap : ∀ i < n, Integrable\n      (fun ω ↦ D (T (i + 1)) ω * (δ * max (X (ℓ i) (T i) ω - K) 0)) Q)\n    (hfloor : ∀ i < n, Integrable\n      (fun ω ↦ D (T (i + 1)) ω * (δ * max (K - X (ℓ i) (T i) ω) 0)) Q) :\n    (cap ℓ T δ K n).value Q D X\n      = (floor ℓ T δ K n).value Q D X\n        + (payFlows (fun i ↦ T (i + 1))\n            (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n).value Q D X :=\n  value_cap_sub_floor ℓ T δ K n hcap hfloor\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 29; Brigo and Mercurio, Interest Rate Models: Theory and Practice (2006). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 29"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. value_cap_sub_floor in MathFin/Models/Rates/Caplet.lean: the pointwise identity (L - K)^+ - (K - L)^+ = L - K (max_zero_sub_max_neg_zero_eq_self, the static parity cap_sub_floor_equiv of mf-contract-cap-floor-swaplets) is carried to values by Contract.value_payFlows_sub in MathFin/Pricing/Value.lean, which needs integrability of the caplets' and floorlets' deflated payoffs only. The statement is a parity of values; it makes no claim that either side is a price, which needs a pricing measure and the integrability hypotheses. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-floorlet-black76",
+      "name": "A Floorlet Is P(0,T1) Times the Black-76 Floorlet",
+      "domain": "mathematical_finance",
+      "description": "In a stochastic discount factor D with D T1 > 0, measurable and integrable, let Q' be the T1-forward measure (forwardMeasure of the bank account 1/D T1) and suppose l(T0) = F exp(-sigma^2 T/2 + sigma sqrt(T) Z) Q'-a.e. with Z standard normal under Q' (BSCallHyp at drift 0). Then the floorlet paying delta (K - l(T0))^+ at T1 is worth P(0,T1) * delta * [K Phi(-d2) - F Phi(-d1)], the Black-76 floorlet blackFloorlet, with P(0,T1) = E[D T1]. The lognormality of the forward rate under the forward measure is a hypothesis; it is not derived from a short-rate model.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The floorlet is `P(0, T₁)` times the Black-76 floorlet. -/\ntheorem value_floorlet_black76' {Q : Measure Ω} [IsProbabilityMeasure Q] {D : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {ℓ : ι} {T₀ T₁ : ℝ≥0} {δ : ℝ}\n    {Q' : Measure Ω} [IsProbabilityMeasure Q']\n    (hQ' : Q' = forwardMeasure Q fun ω ↦ 1 / D T₁ ω) (hD : ∀ ω, 0 < D T₁ ω)\n    (hDm : Measurable (D T₁)) (hDi : Integrable (D T₁) Q) {F K σ T : ℝ} {Z : Ω → ℝ}\n    (hZ : BSCallHyp Q' F K 0 σ T Z)\n    (hL : X ℓ T₀ =ᵐ[Q'] fun ω ↦ bsTerminal F 0 σ T (Z ω)) :\n    (floorlet ℓ T₀ T₁ δ K).value Q D X = zeroCurve Q D T₁ * blackFloorlet F K σ T δ :=\n  value_floorlet_black76 hQ' hD hDm hDi hZ hL\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures and Other Derivatives, ch. 29 (caplets as puts on zero-coupon bonds, Black's model for caplets); Brigo and Mercurio, Interest Rate Models, 2nd ed., sections 1.4 and 1.5; Musiela and Rutkowski, Martingale Methods in Financial Modelling, ch. 12. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 29"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 1.4 and 1.5"
+          },
+          {
+            "key": "MusielaRutkowski",
+            "locator": "ch. 12"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. value_floorlet_black76 in MathFin/Models/Rates/Caplet.lean: forwardMeasure_price (change of numeraire) turns E[D T1 * Y] into P(0,T1) * E^{T1}[Y], and bs_put_formula (MathFin/Models/BlackScholes/Put.lean) at drift 0 prices the put on the lognormal rate, as value_caplet_black76 does with black_futures_formula for the call. SCOPE: lognormality of l(T0) under Q', the standard Black-76 assumption, is a hypothesis; F is a free parameter (the mean of l(T0) under Q') and is not tied to the zero curve here. The time parameter T of the lognormal is free. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-contract-butterfly-price-nonneg",
       "name": "A Butterfly Has a Nonnegative Price in Every Market",
       "domain": "mathematical_finance",

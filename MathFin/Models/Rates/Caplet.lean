@@ -7,6 +7,7 @@ module
 
 public import MathFin.Contracts.Instruments.Rates
 public import MathFin.Models.BlackScholes.Forward
+public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.Rates.ShortRate
 public import MathFin.Models.Rates.FRA
 public import MathFin.Pricing.ForwardMeasure
@@ -31,10 +32,12 @@ underlying `b` is `P(T₀, T₁)` at `T₀` (a.e.) and `ℓ` is the simple forwa
 * A **cap** is its schedule of caplets (`cap`), worth their sum (`value_cap`), hence
   `(1 + δK)` times a strip of bond puts (`value_cap_eq_bondPuts`). A **floor** is the schedule of
   floorlets `δ (K − L)⁺` (`floor`), and a cap less a floor is statically the schedule of swaplets
-  `δ (L − K)` (`cap_sub_floor_equiv`), with no model.
+  `δ (L − K)` (`cap_sub_floor_equiv`), with no model; in value, in every model with integrable
+  deflated payoffs, the cap is worth the floor plus the swaplets (`value_cap_sub_floor`).
 * **Black-76.** If `L(T₀, T₁)` is lognormal under the `T₁`-forward measure
   (`forwardMeasure`), the caplet is worth `P(0, T₁) · blackCaplet F K σ T δ`
-  (`value_caplet_black76`), consuming `black_futures_formula` and the change of numéraire
+  (`value_caplet_black76`; the floorlet is `P(0, T₁) · blackFloorlet …`, `value_floorlet_black76`),
+  consuming `black_futures_formula` and the change of numéraire
   `forwardMeasure_price`; with a `BondModel`, `F` is the forward rate of the zero curve
   (`BondModel.integral_libor_forward`, `value_caplet_black76_forwardRate`).
 
@@ -58,8 +61,9 @@ hypothesis.
 
 * `integral_discount_mul_eq_forward` (pricing at the forward measure),
   `HasBondPrice.integral_discount` and `HasBondPrice.integral_discount_mul` (the tower property),
-  `bond_mul_capletPayoff`, `value_caplet_eq_bondPut`, `value_cap`,
-  `value_cap_eq_bondPuts`, `value_caplet_black76`, `BondModel.integral_libor_forward`,
+  `bond_mul_capletPayoff`, `value_caplet_eq_bondPut`, `value_cap`, `value_cap_sub_floor`,
+  `value_cap_eq_bondPuts`, `value_caplet_black76`, `value_floorlet_black76`,
+  `BondModel.integral_libor_forward`,
   `value_caplet_black76_forwardRate`.
 
 ## References
@@ -212,6 +216,34 @@ theorem value_cap (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ
   Contract.value_payFlows Q D X _ _ n fun i hi ↦ by
     simpa [capletPayoff, Payoff.eval, scenarioAt] using hint i hi
 
+omit [IsProbabilityMeasure Q] in
+/-- **Cap–floor parity, in value**: in every model in which each caplet's and each floorlet's
+discounted payoff is integrable, a cap is worth the floor plus the schedule of swaplets
+`δ (L − K)`. The pointwise identity `(L − K)⁺ − (K − L)⁺ = L − K` is the static parity
+`cap_sub_floor_equiv`; `Contract.value_payFlows_sub` carries it to values, so no integrability of
+the swaplets is assumed. -/
+theorem value_cap_sub_floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ)
+    (hcap : ∀ i < n, Integrable
+      (fun ω ↦ D (T (i + 1)) ω * (δ * max (X (ℓ i) (T i) ω - K) 0)) Q)
+    (hfloor : ∀ i < n, Integrable
+      (fun ω ↦ D (T (i + 1)) ω * (δ * max (K - X (ℓ i) (T i) ω) 0)) Q) :
+    (cap ℓ T δ K n).value Q D X
+      = (floor ℓ T δ K n).value Q D X
+        + (payFlows (fun i ↦ T (i + 1))
+            (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n).value Q D X := by
+  have h := Contract.value_payFlows_sub Q D X (fun i ↦ T (i + 1))
+    (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K)))
+    (fun i ↦ capletPayoff (ℓ i) (T i) δ K) (fun i ↦ floorletPayoff (ℓ i) (T i) δ K) n
+    (fun i _ ω ↦ by
+      have h := max_zero_sub_max_neg_zero_eq_self (X (ℓ i) (T i) ω - K)
+      rw [neg_sub] at h
+      simp only [capletPayoff, floorletPayoff, Payoff.eval, scenarioAt]
+      linear_combination (-δ) * h)
+    (fun i hi ↦ by simpa [capletPayoff, Payoff.eval, scenarioAt] using hcap i hi)
+    (fun i hi ↦ by simpa [floorletPayoff, Payoff.eval, scenarioAt] using hfloor i hi)
+  rw [cap, floor]
+  linarith
+
 /-- **A cap is `(1 + δK)` times a strip of bond puts.** In a model with bond prices at each
 reset date, the cap with accrual `δ` and strike `K` is worth `(1 + δK)` times the sum of the
 puts on `P(Tᵢ, Tᵢ₊₁)` struck at `1/(1 + δK)` and expiring at `Tᵢ`. -/
@@ -248,6 +280,28 @@ theorem value_caplet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
       simpa using black_futures_formula hZ 0, ← integral_const_mul]
     exact integral_congr_ae (hL.mono fun ω hω ↦ by simp only [hω])
   simp only [caplet, Contract.value_pay, capletPayoff, Payoff.eval, scenarioAt, blackCaplet]
+  rw [← key, e3]
+  rfl
+
+/-- **The floorlet is `P(0, T₁)` times a Black-76 put on the forward rate**, under the same
+hypotheses as `value_caplet_black76`: the floorlet is worth `P(0, T₁) · δ · [K Φ(−d₂) − F Φ(−d₁)]`,
+which is `blackFloorlet` (`Models/Forwards/Black76.lean`), as the caplet's value is `blackCaplet`. -/
+theorem value_floorlet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
+    (hQ' : Q' = forwardMeasure Q fun ω ↦ 1 / D T₁ ω) (hD : ∀ ω, 0 < D T₁ ω)
+    (hDm : Measurable (D T₁)) (hDi : Integrable (D T₁) Q) {F K σ T : ℝ} {Z : Ω → ℝ}
+    (hZ : BSCallHyp Q' F K 0 σ T Z)
+    (hL : X ℓ T₀ =ᵐ[Q'] fun ω ↦ bsTerminal F 0 σ T (Z ω)) :
+    (floorlet ℓ T₀ T₁ δ K).value Q D X = zeroCurve Q D T₁ * blackFloorlet F K σ T δ := by
+  subst hQ'
+  obtain ⟨-, key⟩ := integral_discount_mul_eq_forward hD hDm hDi
+    (fun ω ↦ δ * max (K - X ℓ T₀ ω) 0)
+  have e3 : ∫ ω, δ * max (K - X ℓ T₀ ω) 0 ∂forwardMeasure Q (fun ω ↦ 1 / D T₁ ω)
+      = δ * (K * Phi (-bsd2 F K 0 σ T) - F * Phi (-bsd1 F K 0 σ T)) := by
+    rw [← show ∫ ω, max (K - bsTerminal F 0 σ T (Z ω)) 0 ∂forwardMeasure Q (fun ω ↦ 1 / D T₁ ω)
+        = K * Phi (-bsd2 F K 0 σ T) - F * Phi (-bsd1 F K 0 σ T) by
+      simpa using bs_put_formula hZ, ← integral_const_mul]
+    exact integral_congr_ae (hL.mono fun ω hω ↦ by simp only [hω])
+  simp only [floorlet, Contract.value_pay, floorletPayoff, Payoff.eval, scenarioAt, blackFloorlet]
   rw [← key, e3]
   rfl
 

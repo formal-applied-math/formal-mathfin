@@ -777,8 +777,8 @@ class = "rates"
 pays = "δ(K − L)⁺ at Tᵢ"
 status = ["W"]
 lean = ["MathFin.Contracts.floorlet", "MathFin.Contracts.floorletPayoff", "MathFin.Contracts.floor"]
-library = ["MathFin.Contracts.cap_sub_floor_equiv"]
-have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets)"
+library = ["MathFin.Contracts.cap_sub_floor_equiv", "MathFin.Contracts.value_cap_sub_floor", "MathFin.Contracts.value_floorlet_black76"]
+have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets), `value_cap_sub_floor` (its value form), `value_floorlet_black76` (the Black-76 floorlet)"
 targets = "the swaplet schedule priced as the swap in every `BondModel`"
 nodes = ["thm:static-parity"]
 
