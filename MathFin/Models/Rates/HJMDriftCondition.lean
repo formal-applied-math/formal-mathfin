@@ -29,7 +29,7 @@ volatility `σ · B(T − t)`, the library's Vasicek affine coefficient `vasicek
 
 ## Main definitions
 
-None.
+* `HJMModel.discountedBondDrift`: the coefficient `½σ*² − α*`.
 
 ## Main results
 
@@ -39,6 +39,8 @@ None.
   `∫_t^T a = ½ (∫_t^T s)²` for all `T ≥ t` iff `a(T) = s(T) ∫_t^T s` for all `T ≥ t`.
 * `HJMModel.starDrift_eq_half_sq_iff`: the integrated and the pointwise drift condition of an HJM
   model, at one `(t, ω)`.
+* `HJMModel.discountedBondDrift`, `HJMModel.discountedBondDrift_eq_zero_iff`: the coefficient
+  `½σ*² − α*` and its vanishing iff the pointwise condition holds.
 * `HJMModel.starVol_of_const`, `HJMModel.drift_of_const_vol`: constant volatility (Ho–Lee).
 * `HJMModel.starVol_of_exp_vol`, `HJMModel.drift_of_exp_vol`: exponential volatility (Vasicek,
   Hull–White with constant coefficients).
@@ -175,6 +177,25 @@ theorem starDrift_eq_half_sq_iff {t : ℝ≥0} {ω : Ω}
     (∀ T, t ≤ T → M.starDrift t T ω = M.starVol t T ω ^ 2 / 2) ↔
       ∀ T, t ≤ T → M.drift t T ω = M.vol t T ω * M.starVol t T ω :=
   timeIntegral_eq_half_sq_iff hα hσ
+
+/-- **The drift coefficient of the discounted bond** `½ σ*(t,T)² − α*(t,T)`: the coefficient of
+`dt` in `dZ/Z = (½σ*² − α*) dt − σ* dW` for `Z = P/B`. That `Z` has these dynamics is the
+(unproved) outcome of steps 1 to 3 of `docs/hjm-program.md`; this definition only names the
+coefficient so that the algebra of step 4 can be stated. -/
+noncomputable def discountedBondDrift (t T : ℝ≥0) (ω : Ω) : ℝ :=
+  M.starVol t T ω ^ 2 / 2 - M.starDrift t T ω
+
+/-- **Vanishing drift of the discounted bond is the pointwise HJM drift condition.** For drift and
+volatility continuous in the maturity on `[t, ∞)`, the coefficient `½σ*² − α*` vanishes for all
+`T ≥ t` iff `α(t,T) = σ(t,T) σ*(t,T)` for all `T ≥ t`. A statement about coefficients only: that a
+vanishing drift characterises local martingales of `P/B` is not proved here. -/
+theorem discountedBondDrift_eq_zero_iff {t : ℝ≥0} {ω : Ω}
+    (hα : ContinuousOn (fun u ↦ M.drift t u ω) (Ici t))
+    (hσ : ContinuousOn (fun u ↦ M.vol t u ω) (Ici t)) :
+    (∀ T, t ≤ T → M.discountedBondDrift t T ω = 0) ↔
+      ∀ T, t ≤ T → M.drift t T ω = M.vol t T ω * M.starVol t T ω := by
+  rw [← M.starDrift_eq_half_sq_iff hα hσ]
+  exact forall₂_congr fun T _ ↦ by rw [discountedBondDrift, sub_eq_zero, eq_comm]
 
 /-- **Constant volatility**: if `σ(t,u) = σ` on `(t, T]` then `σ*(t,T) = σ (T - t)`. -/
 theorem starVol_of_const {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω} {σ : ℝ}
