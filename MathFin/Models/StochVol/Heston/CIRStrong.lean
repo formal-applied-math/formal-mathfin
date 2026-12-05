@@ -46,6 +46,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -120,10 +121,10 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 include hB hBcont in
 /-- The regularized CIR equation has a global `L²` solution, in `l2ItoProcess` form. -/
 theorem exists_cir_regularized_l2 (p : Parameters) {ε : ℝ} (hε : 0 < ε) (v₀ : ℝ) :
-    ∃ G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    ∃ G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirRegularizedDiffusion p ε (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) := by
   obtain ⟨X, G, H, hX, -, -, -, hG, hH, -⟩ := exists_lipschitz_sde_solution hB T hBmeas hBcont
     (lipschitzWith_cirDrift p) (lipschitzWith_cirRegularizedDiffusion p hε) v₀
@@ -136,7 +137,7 @@ theorem exists_cir_regularized_l2 (p : Parameters) {ε : ℝ} (hε : 0 < ε) (v�
 include hB hBcont in
 /-- Integrability of `|X_t - Y_t|` for two `L²` Itô processes. -/
 theorem integrable_abs_l2ItoProcess_sub (x₀ : ℝ)
-    (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {t : ℝ≥0} (htT : t ≤ T) :
+    (β γ β' γ' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (htT : t ≤ T) :
     Integrable (fun ω => |l2ItoProcess T hBmeas x₀ β γ t ω
       - l2ItoProcess T hBmeas x₀ β' γ' t ω|) μ := by
   have h1 := integrable_comp_at hB T hBmeas hBcont x₀ β γ
@@ -149,10 +150,10 @@ theorem integrable_abs_l2ItoProcess_sub (x₀ : ℝ)
   ring
 
 variable (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
-  (G H : ℕ → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-  (hG : ∀ n, ⇑(G n) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  (G H : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+  (hG : ∀ n, ⇑(G n) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
     fun z => cirDrift p (l2ItoProcess T hBmeas v₀ (G n) (H n) z.1 z.2))
-  (hH : ∀ n, ⇑(H n) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  (hH : ∀ n, ⇑(H n) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
     fun z => cirRegularizedDiffusion p (cirEps n) (l2ItoProcess T hBmeas v₀ (G n) (H n) z.1 z.2))
 
 include hB hBcont hκ hG hH in
@@ -211,7 +212,7 @@ theorem cir_regularized_diffusion_cauchy {N n k : ℕ} (hn : N ≤ n) (hk : N �
   have hf : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] f :=
     ((continuous_cirRegularizedDiffusion p _).comp_stronglyMeasurable (hXpred n)).sub
       ((continuous_cirRegularizedDiffusion p _).comp_stronglyMeasurable (hXpred k))
-  have hHf : ⇑(H n - H k) =ᵐ[trimMeasure (μ := μ) T hBmeas] f := by
+  have hHf : ⇑(H n - H k) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] f := by
     filter_upwards [Lp.coeFn_sub (H n) (H k), hH n, hH k] with z h1 h2 h3
     rw [h1, Pi.sub_apply, h2, h3]
   have hN : (0 : ℝ) ≤ 1 / ((N : ℝ) + 1) := by positivity
@@ -246,12 +247,13 @@ theorem cir_regularized_diffusion_cauchy {N n k : ℕ} (hn : N ≤ n) (hk : N �
 include hB hBcont hG in
 /-- The drift integrand is affine in the process class. -/
 theorem cir_regularized_drift_eq (n : ℕ) :
-    G n = Lp.const 2 (trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta)
+    G n = Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (p.kappa * p.theta)
       - p.kappa • l2ItoProcessLp hB T hBmeas hBcont v₀ (G n) (H n) := by
   refine Lp.ext ?_
-  filter_upwards [hG n, Lp.coeFn_sub (Lp.const 2 (trimMeasure (μ := μ) T hBmeas)
+  filter_upwards [hG n, Lp.coeFn_sub (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (p.kappa * p.theta)) (p.kappa • l2ItoProcessLp hB T hBmeas hBcont v₀ (G n) (H n)),
-    Lp.coeFn_const (p := 2) (μ := trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta),
+    Lp.coeFn_const (p := 2) (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+        (p.kappa * p.theta),
     Lp.coeFn_smul p.kappa (l2ItoProcessLp hB T hBmeas hBcont v₀ (G n) (H n)),
     coeFn_l2ItoProcessLp hB T hBmeas hBcont v₀ (G n) (H n)] with z h1 h2 h3 h4 h5
   rw [h1, h2, Pi.sub_apply, h3, h4, Pi.smul_apply, h5]
@@ -272,8 +274,10 @@ theorem cir_regularized_process_cauchy {N n k : ℕ} (hn : N ≤ n) (hk : N ≤ 
     set Ln := l2ItoProcessLp hB T hBmeas hBcont v₀ (G n) (H n) with hLn
     set Lk := l2ItoProcessLp hB T hBmeas hBcont v₀ (G k) (H k) with hLk
     calc G n - G k
-        = (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta) - p.kappa • Ln)
-          - (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta) - p.kappa • Lk) :=
+        = (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (p.kappa * p.theta) - p.kappa
+            • Ln)
+          - (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (p.kappa * p.theta) -
+              p.kappa • Lk) :=
           congrArg₂ (· - ·) e1 e2
       _ = (-p.kappa) • (Ln - Lk) := by
           rw [smul_sub, neg_smul, neg_smul]
@@ -330,21 +334,21 @@ include hB hBcont in
 /-- **Strong existence for the CIR equation** (with diffusion `ξ √(x⁺)`), as an `L²` Itô
 process. -/
 theorem exists_cir_l2_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (v₀ : ℝ) :
-    ∃ G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    ∃ G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) := by
-  have hex : ∀ n : ℕ, ∃ G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  have hex : ∀ n : ℕ, ∃ G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirRegularizedDiffusion p (cirEps n) (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) :=
     fun n => exists_cir_regularized_l2 hB T hBmeas hBcont p (cirEps_pos n) v₀
   choose G H hGH using hex
-  have hG : ∀ n, ⇑(G n) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  have hG : ∀ n, ⇑(G n) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ (G n) (H n) z.1 z.2) := fun n => (hGH n).1
-  have hH : ∀ n, ⇑(H n) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  have hH : ∀ n, ⇑(H n) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirRegularizedDiffusion p (cirEps n) (l2ItoProcess T hBmeas v₀ (G n) (H n) z.1
             z.2) :=
     fun n => (hGH n).2
@@ -362,10 +366,11 @@ theorem exists_cir_l2_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (v₀ : �
   obtain ⟨Linf, hLinf⟩ := cauchySeq_tendsto_of_complete hLc
   obtain ⟨Hinf, hHinf⟩ := cauchySeq_tendsto_of_complete hHc
   -- the limit drift
-  set Ginf : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-    Lp.const 2 (trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta) - p.kappa • Linf with hGinf
+  set Ginf : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (p.kappa * p.theta) - p.kappa • Linf
+        with hGinf
   have hGlim : Tendsto G atTop (𝓝 Ginf) := by
-    have h := (tendsto_const_nhds (x := Lp.const 2 (trimMeasure (μ := μ) T hBmeas)
+    have h := (tendsto_const_nhds (x := Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (p.kappa * p.theta))).sub (hLinf.const_smul p.kappa)
     exact h.congr (fun n => (cir_regularized_drift_eq hB T hBmeas hBcont p G H hG n).symm)
   -- the limit Itô process is the limit of the processes
@@ -380,17 +385,17 @@ theorem exists_cir_l2_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (v₀ : �
   have hLeq : l2ItoProcessLp hB T hBmeas hBcont v₀ Ginf Hinf = Linf :=
     tendsto_nhds_unique hlimL hLinf
   have hVL : Function.uncurry (l2ItoProcess T hBmeas v₀ Ginf Hinf)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] ⇑Linf := by
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ⇑Linf := by
     have h := coeFn_l2ItoProcessLp hB T hBmeas hBcont v₀ Ginf Hinf
     rw [hLeq] at h
     exact h.symm
   -- identification of the limit diffusion along an a.e.-convergent subsequence
-  have hHid : ⇑Hinf =ᵐ[trimMeasure (μ := μ) T hBmeas]
+  have hHid : ⇑Hinf =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirSqrtDiffusion p (Linf z) := by
     obtain ⟨ns, hns, haeL⟩ := (tendstoInMeasure_of_tendsto_Lp hLinf).exists_seq_tendsto_ae
     obtain ⟨ms, hms, haeH⟩ :=
       (tendstoInMeasure_of_tendsto_Lp (hHinf.comp hns.tendsto_atTop)).exists_seq_tendsto_ae
-    have hall : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), ∀ j, H j z
+    have hall : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), ∀ j, H j z
         = cirRegularizedDiffusion p (cirEps j) (l2ItoProcessLp hB T hBmeas hBcont v₀ (G j) (H j)
               z) := by
       rw [ae_all_iff]
@@ -408,9 +413,11 @@ theorem exists_cir_l2_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (v₀ : �
       hlim2.congr (fun i => (hz3 _).symm)
     exact tendsto_nhds_unique hz2 hlim3
   refine ⟨Ginf, Hinf, ?_, ?_⟩
-  · filter_upwards [Lp.coeFn_sub (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta))
+  · filter_upwards [Lp.coeFn_sub (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      (p.kappa * p.theta))
         (p.kappa • Linf),
-      Lp.coeFn_const (p := 2) (μ := trimMeasure (μ := μ) T hBmeas) (p.kappa * p.theta),
+      Lp.coeFn_const (p := 2) (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+          (p.kappa * p.theta),
       Lp.coeFn_smul p.kappa Linf, hVL] with z h1 h2 h3 h4
     rw [h1, Pi.sub_apply, h2, h3, Pi.smul_apply, ← h4]
     simp only [cirDrift, Function.const_apply, Function.uncurry_def, smul_eq_mul]
@@ -426,14 +433,14 @@ predictable process `V`, with a.s. continuous paths on `[0,T]` and square-integr
 `V_t = v₀ + ∫₀ᵗ κ(θ - V_s) ds + ∫₀ᵗ ξ √V_s dB_s`. -/
 theorem exists_cir_strong_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)
     {v₀ : ℝ} (hv₀ : 0 ≤ v₀) :
-    ∃ (V : ℝ≥0 → Ω → ℝ) (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)),
+    ∃ (V : ℝ≥0 → Ω → ℝ) (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       (∀ t ω, V t ω = v₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω) ∧
       IsStronglyPredictable (natFiltration hBmeas) V ∧
       (∀ᵐ ω ∂μ, ContinuousOn (fun t => V t ω) (Set.Icc 0 T)) ∧
-      MemLp (Function.uncurry V) 2 (trimMeasure (μ := μ) T hBmeas) ∧
+      MemLp (Function.uncurry V) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ∧
       (∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω) ∧
-      (⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDrift p (V z.1 z.2)) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDiffusion p (V z.1 z.2)) ∧
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDrift p (V z.1 z.2)) ∧
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDiffusion p (V z.1 z.2)) ∧
       (∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = v₀ + (∫ s in Set.Ioc 0 t, cirDrift p (V s ω) ∂timeMeasure)
         + itoContinuousMod T hBmeas H t ω) := by
   obtain ⟨G, H, hG, hH⟩ := exists_cir_l2_solution hB T hBmeas hBcont p hκ v₀
@@ -442,11 +449,12 @@ theorem exists_cir_strong_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ :
     l2ItoProcess_isStronglyPredictable hB T hBmeas hBcont v₀ G H
   have hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t => V t ω) (Set.Icc 0 T) :=
     ae_continuousOn_l2ItoProcess hB T hBmeas hBcont v₀ G H
-  have hmem : MemLp (Function.uncurry V) 2 (trimMeasure (μ := μ) T hBmeas) :=
+  have hmem : MemLp (Function.uncurry V) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (Lp.memLp (l2ItoProcessLp hB T hBmeas hBcont v₀ G H)).ae_eq
       (coeFn_l2ItoProcessLp hB T hBmeas hBcont v₀ G H)
   have hnn : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω := cir_sqrt_nonneg hB T hBmeas hBcont p hκ hθ hv₀ G H hG hH
-  have hH' : ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDiffusion p (V z.1 z.2) := by
+  have hH' : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDiffusion p
+      (V z.1 z.2) := by
     have hf : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
         (fun z : ℝ≥0 × Ω => cirSqrtDiffusion p (V z.1 z.2)) :=
       (continuous_cirSqrtDiffusion p).comp_stronglyMeasurable hpred
@@ -473,25 +481,27 @@ theorem exists_cir_strong_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ :
 include hB hBcont in
 /-- **Pathwise uniqueness of nonnegative CIR solutions** on `[0,T]`. -/
 theorem cir_strong_solution_unique (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
-    (V₁ V₂ : ℝ≥0 → Ω → ℝ) (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (V₁ V₂ : ℝ≥0 → Ω → ℝ) (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hV₁ : ∀ t ω, V₁ t ω = v₀ + driftContinuousMod T hBmeas G₁ t ω
       + itoContinuousMod T hBmeas H₁ t ω)
     (hV₂ : ∀ t ω, V₂ t ω = v₀ + driftContinuousMod T hBmeas G₂ t ω
       + itoContinuousMod T hBmeas H₂ t ω)
     (hnn₁ : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V₁ t ω) (hnn₂ : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V₂ t ω)
-    (hG₁ : ⇑G₁ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDrift p (V₁ z.1 z.2))
-    (hG₂ : ⇑G₂ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDrift p (V₂ z.1 z.2))
-    (hH₁ : ⇑H₁ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDiffusion p (V₁ z.1 z.2))
-    (hH₂ : ⇑H₂ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirDiffusion p (V₂ z.1 z.2)) :
+    (hG₁ : ⇑G₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDrift p (V₁ z.1 z.2))
+    (hG₂ : ⇑G₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDrift p (V₂ z.1 z.2))
+    (hH₁ : ⇑H₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDiffusion p
+        (V₁ z.1 z.2))
+    (hH₂ : ⇑H₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirDiffusion p
+        (V₂ z.1 z.2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, V₁ t ω = V₂ t ω := by
   have e₁ : V₁ = l2ItoProcess T hBmeas v₀ G₁ H₁ := by funext t ω; exact hV₁ t ω
   have e₂ : V₂ = l2ItoProcess T hBmeas v₀ G₂ H₂ := by funext t ω; exact hV₂ t ω
   subst e₁ e₂
-  have hsq : ∀ (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)),
+  have hsq : ∀ (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       (∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ l2ItoProcess T hBmeas v₀ G H t ω) →
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirDiffusion p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) →
-      ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G H z.1 z.2) := by
     intro G H hnn hH
     have hpred := l2ItoProcess_isStronglyPredictable hB T hBmeas hBcont v₀ G H

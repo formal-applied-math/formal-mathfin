@@ -52,6 +52,8 @@ MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 namespace AdaptedRiemannStieltjes
 
@@ -64,7 +66,7 @@ open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-  (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {w : ℝ≥0 → Ω → ℝ}
+  (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {w : ℝ≥0 → Ω → ℝ}
   (hw_pred : IsStronglyPredictable (natFiltration hBmeas) w)
   (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) {Cw : ℝ}
   (hw_bdd : ∀ s ω, |w s ω| ≤ Cw)
@@ -198,12 +200,13 @@ omit [IsProbabilityMeasure μ] in
 (`itoIntegralAgainstCLM_apply`), with `χ` the image of the weight's class under multiplication by
 `φ`, and that `χ` is `φ·w` almost everywhere. The weight's class is `w` wherever `φ ≠ 0`. -/
 theorem coeFn_mulLI_weightLp :
-    ⇑(mulLI (trimMeasure (μ := μ) T hBmeas) (Lp.stronglyMeasurable φ).measurable
+    ⇑(mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable φ).measurable
         (weightLp T hBmeas φ hw_pred hw_bdd))
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2 := by
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2 :=
+          by
   filter_upwards [coeFn_mulLI _ (Lp.stronglyMeasurable φ).measurable
       (weightLp T hBmeas φ hw_pred hw_bdd),
-    (ae_withDensity_iff (μ := trimMeasure (μ := μ) T hBmeas)
+    (ae_withDensity_iff (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (measurable_sqDensity (Lp.stronglyMeasurable φ).measurable)).1
       (coeFn_weightLp T hBmeas φ hw_pred hw_bdd)] with z hz hc
   rw [hz]
@@ -213,8 +216,9 @@ theorem coeFn_mulLI_weightLp :
 
 /-- **The limit is an Itô integral against `B`**: `∫ w dM = ∫ χ dB` for any predictable `L²`
 class `χ` equal to `φ·w` almost everywhere. -/
-theorem itoIntegralAgainst_weightLp (χ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hχ : ⇑χ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1 z.2) :
+theorem itoIntegralAgainst_weightLp (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1
+        z.2) :
     itoIntegralAgainstCLM hB T hBmeas φ (weightLp T hBmeas φ hw_pred hw_bdd)
       = itoIntegralCLM hB T hBmeas χ := by
   rw [itoIntegralAgainstCLM_apply]
@@ -245,7 +249,8 @@ theorem coe_itoIntegralAgainstCLM_weightLp :
 `M`, for any process `M` that agrees with the Itô integral process almost surely at each time
 of `[0, T]`: the mean-square convergence `tendsto_itoIntegralAgainst_stepσ`, read on the
 sums. -/
-theorem tendstoInMeasure_riemannStieltjes (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem tendstoInMeasure_riemannStieltjes (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas)))
     {M : ℝ≥0 → Ω → ℝ} (hM : ∀ t ≤ T, M t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ)
     {w : ℝ≥0 → Ω → ℝ} (hw_pred : IsStronglyPredictable (natFiltration hBmeas) w)
     (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) {Cw : ℝ}

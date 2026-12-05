@@ -13,7 +13,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 /-!
 # Density of bounded continuous adapted processes in the predictable `L²` space
 
-Every element of `E = Lp ℝ 2 (trimMeasure T)` is an `L²` limit of processes that are
+Every element of `E = Lp ℝ 2 (trimMeasureT T)` is an `L²` limit of processes that are
 bounded, adapted to the Brownian filtration and continuous along **every** path.  Each simple
 predictable process `∑ 1_{(a,b]}(t) Z` is smoothed by replacing the interval indicator with the
 continuous ramp `clamp₀₁((n+1)(t-a)) - clamp₀₁((n+1)(t-b))`, which vanishes for `t ≤ a` and so
@@ -43,6 +43,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -157,12 +159,13 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 /-- The class of a bounded continuous adapted process in `E`. -/
 def ContAdaptedBdd.toLp (T : ℝ≥0) {hBmeas : ∀ t, Measurable (B t)}
-    (s : ContAdaptedBdd hBmeas) : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    (s : ContAdaptedBdd hBmeas) : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   processToLp T hBmeas s.adapted s.cont s.bdd
 
 theorem ContAdaptedBdd.coeFn_toLp (T : ℝ≥0) {hBmeas : ∀ t, Measurable (B t)}
     (s : ContAdaptedBdd hBmeas) :
-    ⇑(s.toLp (μ := μ) T) =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry s.toFun :=
+    ⇑(s.toLp (μ := μ) T) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry s.toFun
+        :=
   processToLp_coeFn T hBmeas s.adapted s.cont s.bdd
 
 /-- The ramp smoothing of a simple process. -/
@@ -247,25 +250,25 @@ theorem tendsto_rampProc (hBmeas : ∀ t, Measurable (B t))
 section Density
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
-theorem tendsto_rampCAB_toLp (V : TBoundedSP T hBmeas) :
+theorem tendsto_rampCAB_toLp (V : TBoundedSP T (natFiltration hBmeas)) :
     Tendsto (fun n => (rampCAB hBmeas V.val n).toLp (μ := μ) T) atTop
-      (𝓝 (simpleAssemblyHorizon (μ := μ) T hBmeas V)) := by
+      (𝓝 (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)) := by
   rw [Lp.tendsto_Lp_iff_tendsto_eLpNorm']
   set bnd : ℝ := (V.val.value.support.card : ℝ) * V.val.valueBound
-  have hcoeV : ⇑(simpleAssemblyHorizon (μ := μ) T hBmeas V)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry ⇑V.val :=
-    (memLp_uncurry_trimMeasure T hBmeas V.val).coeFn_toLp
+  have hcoeV : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑V.val :=
+    (memLp_uncurry_trim_T T (natFiltration hBmeas) V.val).coeFn_toLp
   have key := MathFin.tendsto_eLpNorm_sub_of_dominated_convergence
-    (p := 2) (ν := trimMeasure (μ := μ) T hBmeas) (by norm_num)
+    (p := 2) (ν := trimMeasureT (μ := μ) T (natFiltration hBmeas)) (by norm_num)
     (F := fun n => ⇑((rampCAB hBmeas V.val n).toLp (μ := μ) T))
-    (f := ⇑(simpleAssemblyHorizon (μ := μ) T hBmeas V)) (fun _ => bnd)
+    (f := ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)) (fun _ => bnd)
     (fun n => (Lp.aestronglyMeasurable _)) (memLp_const bnd)
     (fun n => by
       filter_upwards [(rampCAB hBmeas V.val n).coeFn_toLp (μ := μ) T] with z hz
       rw [hz, Real.norm_eq_abs]
       exact rampProc_bdd hBmeas V.val n z.1 z.2)
     (by
-      filter_upwards [hcoeV, ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas,
+      filter_upwards [hcoeV, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas),
         ae_all_iff.mpr fun n => (rampCAB hBmeas V.val n).coeFn_toLp (μ := μ) T]
         with z hzV hz1 hzn
       rw [hzV]
@@ -275,7 +278,7 @@ theorem tendsto_rampCAB_toLp (V : TBoundedSP T hBmeas) :
 
 /-- **Density**: every element of the predictable `L²` space is approximated by bounded,
 everywhere-continuous adapted processes. -/
-theorem exists_contAdaptedBdd_near (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem exists_contAdaptedBdd_near (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ s : ContAdaptedBdd hBmeas, ‖s.toLp (μ := μ) T - φ‖ < ε := by
   obtain ⟨V, hV⟩ := approxSeq (μ := μ) T hBmeas φ
@@ -287,16 +290,20 @@ theorem exists_contAdaptedBdd_near (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBme
   obtain ⟨m, hm⟩ := (hconv.eventually (gt_mem_nhds (half_pos hε))).exists
   refine ⟨rampCAB hBmeas (V N).val m, ?_⟩
   calc ‖(rampCAB hBmeas (V N).val m).toLp (μ := μ) T - φ‖
-      = ‖((rampCAB hBmeas (V N).val m).toLp (μ := μ) T - simpleAssemblyHorizon (μ := μ) T hBmeas
+      = ‖((rampCAB hBmeas (V N).val m).toLp (μ := μ) T - simpleAssemblyT (μ := μ) T
+          (natFiltration hBmeas)
             (V N))
-          + (simpleAssemblyHorizon (μ := μ) T hBmeas (V N) - φ)‖ := by rw [sub_add_sub_cancel]
-    _ ≤ ‖(rampCAB hBmeas (V N).val m).toLp (μ := μ) T - simpleAssemblyHorizon (μ := μ) T hBmeas
+          + (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V N) - φ)‖ := by rw
+              [sub_add_sub_cancel]
+    _ ≤ ‖(rampCAB hBmeas (V N).val m).toLp (μ := μ) T - simpleAssemblyT (μ := μ) T
+        (natFiltration hBmeas)
           (V N)‖
-          + ‖simpleAssemblyHorizon (μ := μ) T hBmeas (V N) - φ‖ := norm_add_le _ _
+          + ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V N) - φ‖ := norm_add_le _ _
     _ < ε / 2 + ε / 2 := add_lt_add hm ((hV N).trans_lt hN)
     _ = ε := add_halves ε
 
-theorem exists_seq_contAdaptedBdd_tendsto (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem exists_seq_contAdaptedBdd_tendsto (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas))) :
     ∃ s : ℕ → ContAdaptedBdd hBmeas,
       Tendsto (fun n => (s n).toLp (μ := μ) T) atTop (𝓝 φ) := by
   choose s hs using fun n : ℕ =>

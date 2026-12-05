@@ -61,6 +61,9 @@ MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    memLp_uncurry_trim_T)
 namespace MathFin
 namespace AdaptedStochasticIntegralFreezing
 
@@ -99,7 +102,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- The frozen step on the `k`-th cell of the uniform partition, `σ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
 summands of `stepσ`. -/
-noncomputable def cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) : TBoundedSP T hBmeas :=
+noncomputable def cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) : TBoundedSP T
+    (natFiltration hBmeas) :=
   stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
     (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
     (φ := σ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
@@ -125,10 +129,10 @@ theorem uncurry_cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) (z : ℝ≥
 /-- The integrand of the freezing defect on the `k`-th cell, `𝟙_{(tₖ, tₖ₊₁]}·(σ − σ(tₖ))`, as a
 class in the Itô-integrand space. -/
 noncomputable def cellIntegrand (n : ℕ) (k : {x // x ∈ Finset.range n}) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   bandRestrict T (unifPart T n k.1) (unifPart T n (k.1 + 1)) hBmeas
       (processToLp T hBmeas hadap hcont hbdd)
-    - simpleAssemblyHorizon T hBmeas (cellStep T hBmeas hadap hbdd n k)
+    - simpleAssemblyT T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n k)
 
 /-- **The freezing defect** on the `k`-th cell: the Itô integral of `cellIntegrand`, which is
 `ΔMₖ − σ(tₖ)·ΔBₖ` for `M = σ●B` (`coeFn_freezingDefect`). -/
@@ -137,19 +141,22 @@ noncomputable def freezingDefect (n : ℕ) (k : {x // x ∈ Finset.range n}) : L
 
 /-- The cell integrand is `σ − σ(tₖ)` on its cell and `0` off it. -/
 theorem coeFn_cellIntegrand (n : ℕ) (k : {x // x ∈ Finset.range n}) :
-    ⇑(cellIntegrand (μ := μ) T hBmeas hadap hcont hbdd n k) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    ⇑(cellIntegrand (μ := μ) T hBmeas hadap hcont hbdd n k)
+        =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z ↦ (Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1))).indicator (fun _ ↦ (1 : ℝ)) z.1
         * (σ z.1 z.2 - σ (unifPart T n k.1) z.2) := by
   filter_upwards [Lp.coeFn_sub (bandRestrict T (unifPart T n k.1) (unifPart T n (k.1 + 1)) hBmeas
       (processToLp T hBmeas hadap hcont hbdd))
-      (simpleAssemblyHorizon T hBmeas (cellStep T hBmeas hadap hbdd n k)),
+      (simpleAssemblyT T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n k)),
     coeFn_bandRestrict T (unifPart T n k.1) (unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1)) hBmeas (processToLp T hBmeas hadap hcont hbdd),
     processToLp_coeFn T hBmeas hadap hcont hbdd,
-    (memLp_uncurry_trimMeasure T hBmeas (cellStep T hBmeas hadap hbdd n k).val).coeFn_toLp]
+    (memLp_uncurry_trim_T T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n
+        k).val).coeFn_toLp]
     with z hsub hband hφ hstep
   rw [cellIntegrand, hsub, Pi.sub_apply, hband, hφ]
-  rw [show (simpleAssemblyHorizon T hBmeas (cellStep T hBmeas hadap hbdd n k) : ℝ≥0 × Ω → ℝ) z
+  rw [show (simpleAssemblyT T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n k) : ℝ≥0 × Ω →
+      ℝ) z
       = Function.uncurry ⇑(cellStep T hBmeas hadap hbdd n k).val z from hstep, uncurry_cellStep]
   by_cases hz : z.1 ∈ Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1)) <;>
     simp [hz, Function.uncurry, mul_sub]
@@ -160,7 +167,7 @@ theorem freezingDefect_eq (n : ℕ) (k : {x // x ∈ Finset.range n}) :
       = (itoProcessCLM hB T (unifPart T n (k.1 + 1)) hBmeas (processToLp T hBmeas hadap hcont hbdd)
           - itoProcessCLM hB T (unifPart T n k.1) hBmeas (processToLp T hBmeas hadap hcont hbdd))
         - itoIntegralCLM hB T hBmeas
-            (simpleAssemblyHorizon T hBmeas (cellStep T hBmeas hadap hbdd n k)) := by
+            (simpleAssemblyT T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n k)) := by
   rw [freezingDefect, cellIntegrand, map_sub,
     itoIntegralCLM_bandRestrict (hB := hB) T hBmeas _ (unifPart_mono T n (Nat.le_succ k.1))
       (unifPart_le_T (Finset.mem_range.mp k.2))]

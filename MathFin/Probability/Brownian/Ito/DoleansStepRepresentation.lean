@@ -86,6 +86,8 @@ telescoping, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralL2
@@ -103,7 +105,7 @@ include hB
 at `S₀ = 1`, with `B 0 =ᵐ 0`: `exp(σB_T − σ²T/2) − 1 = ∫₀ᵀ σ·exp(σB_s − σ²s/2) dB_s`. -/
 theorem constDoleans_sub_one_mem_range (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (σ : ℝ) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (fun ω ↦ Real.exp (σ * B T ω - σ ^ 2 * (T : ℝ) / 2) - 1)
         =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) := by
   obtain ⟨gfx, -, hgfx⟩ := discountedGBM_eq_itoIntegral hB hBmeas hBcont T 1 σ
@@ -123,9 +125,9 @@ integrand switched off past `b`. -/
 theorem constDoleans_band_mem_range (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (a b T : ℝ≥0) (hab : a ≤ b) (hbT : b ≤ T)
     (σ : ℝ) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0) ∧
-      (∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), b < p.1 → φ p = 0) ∧
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0) ∧
+      (∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), b < p.1 → φ p = 0) ∧
       (fun ω ↦ Real.exp (σ * B b ω - σ ^ 2 * (b : ℝ) / 2)
           - Real.exp (σ * B a ω - σ ^ 2 * (a : ℝ) / 2))
         =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) := by
@@ -170,8 +172,8 @@ factor `1/M_a = exp(−σB_a + σ²a/2)`, which is exactly what turns the increm
 `M_T − M_a` into `M_T/M_a − 1`. -/
 theorem constDoleans_shift_sub_one_mem_range (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (a T : ℝ≥0) (haT : a ≤ T) (σ : ℝ) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0) ∧
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0) ∧
       (fun ω ↦ Real.exp (σ * (B T ω - B a ω) - σ ^ 2 * ((T : ℝ) - (a : ℝ)) / 2) - 1)
         =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) := by
   obtain ⟨χ, hχ0, -, hχval⟩ :=
@@ -312,8 +314,8 @@ integrand stays switched off past `sₙ₊₁` so the next step's `𝓕`-lineari
 private theorem stepDoleans_aux (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (T : ℝ≥0) {s : ℕ → ℝ≥0} (hs : Monotone s)
     (h : ℕ → ℝ) : ∀ n : ℕ, s n ≤ T →
-      ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-        (∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), s n < p.1 → φ p = 0) ∧
+      ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+        (∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), s n < p.1 → φ p = 0) ∧
         (fun ω ↦ stepDoleansExp B s h n ω - 1) =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) := by
   intro n
   induction n with
@@ -321,7 +323,7 @@ private theorem stepDoleans_aux (hBmeas : ∀ t, Measurable (B t))
     intro _
     refine ⟨0, ?_, ?_⟩
     · filter_upwards [Lp.coeFn_zero (E := ℝ) (p := 2)
-        (μ := trimMeasure (μ := μ) T hBmeas)] with p hp _
+        (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))] with p hp _
       simpa using hp
     · have h0 : (fun ω : Ω ↦ stepDoleansExp B s h 0 ω - 1) = fun _ ↦ (0 : ℝ) := by
         funext ω
@@ -391,7 +393,7 @@ theorem stepDoleans_sub_one_mem_range (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (T : ℝ≥0)
     (s : ℕ → ℝ≥0) (hs : Monotone s) (h : ℕ → ℝ) (N : ℕ)
     (hsN : s N = T) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (fun ω ↦ stepDoleansExp B s h N ω - 1)
         =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) :=
   let ⟨φ, _, hval⟩ := stepDoleans_aux hB hBmeas hBcont T hs h N hsN.le

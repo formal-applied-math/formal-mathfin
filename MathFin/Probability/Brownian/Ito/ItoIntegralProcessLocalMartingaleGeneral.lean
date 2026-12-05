@@ -62,6 +62,8 @@ continuous modification, Itô integral, MSC 60G44, MSC 60G07, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -181,13 +183,13 @@ omit [IsProbabilityMeasure μ] in
 `[0,T]` via `min · T` (constant past `T`), zeroed off the good set `G`. On `G` it is the
 genuine continuous path; off the `μ`-null `Gᶜ` it is `0`. -/
 noncomputable def itoLocalMod (G : Set Ω) (T t : ℝ≥0) (hBmeas : ∀ s, Measurable (B s))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (ω : Ω) : ℝ :=
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (ω : Ω) : ℝ :=
   G.indicator (fun ω ↦ itoContinuousMod T hBmeas φ (min t T) ω) ω
 
 /-- **The `L²` Itô process frozen at `T` is a martingale**: at times `min i T ≤ min j T` it is the
 martingale `itoProcessCLM` (`itoIntegralProcessGen_isMartingale`), and past `T` it is constant. -/
 theorem condExp_itoProcessCLM_min (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {i j : ℝ≥0} (hij : i ≤ j) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {i j : ℝ≥0} (hij : i ≤ j) :
     μ[(itoProcessCLM hB T (min j T) hBmeas φ : Ω → ℝ) | natFiltration hBmeas i]
       =ᵐ[μ] (itoProcessCLM hB T (min i T) hBmeas φ : Ω → ℝ) := by
   by_cases hiT : i ≤ T
@@ -204,7 +206,7 @@ theorem condExp_itoProcessCLM_min (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t
 frozen at `T`. -/
 theorem itoLocalMod_ae_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {G : Set Ω} (hG : μ Gᶜ = 0)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (i : ℝ≥0) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (i : ℝ≥0) :
     (fun ω ↦ itoLocalMod G T i hBmeas φ ω)
       =ᵐ[μ] (itoProcessCLM hB T (min i T) hBmeas φ : Ω → ℝ) := by
   refine EventuallyEq.trans ?_
@@ -218,7 +220,7 @@ conditioning on `𝓕ᴮ_i ⊔ 𝓝` is conditioning on `𝓕ᴮ_i` (`condExp_su
 `L²` process is a martingale (`condExp_itoProcessCLM_min`). -/
 theorem condExp_itoLocalMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {G : Set Ω} (hG : μ Gᶜ = 0)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {i j : ℝ≥0} (hij : i ≤ j) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {i j : ℝ≥0} (hij : i ≤ j) :
     μ[(fun ω ↦ itoLocalMod G T j hBmeas φ ω) | augFiltration (μ := μ) hBmeas i]
       =ᵐ[μ] (fun ω ↦ itoLocalMod G T i hBmeas φ ω) :=
   calc μ[(fun ω ↦ itoLocalMod G T j hBmeas φ ω) | augFiltration (μ := μ) hBmeas i]
@@ -247,7 +249,7 @@ augmentation supplies (the repaired good set `G ∈ 𝓝`), its **martingale pro
 across the augmentation via `condExp_sup_nulls`. -/
 theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∃ X : ℝ≥0 → Ω → ℝ,
       (∀ t, t ≤ T → X t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ) ∧
       (∀ ω, Continuous fun t ↦ X t ω) ∧

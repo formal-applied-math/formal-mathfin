@@ -66,6 +66,8 @@ MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM QuadraticVariationL2
@@ -423,8 +425,8 @@ theorem cutoff_bddDeriv (hBmeas : ∀ t, Measurable (B t))
     (hg_tt : ∀ t x, |f_tt t x| ≤ C * Real.exp (lam * |x|))
     (hg_tx : ∀ t x, |f_tx t x| ≤ C * Real.exp (lam * |x|))
     (hg_xxx : ∀ t x, |f_xxx t x| ≤ C * Real.exp (lam * |x|)) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦
         f_x z.1 (S.cut n (B z.1 z.2)) * S.cutD1 n (B z.1 z.2)) ∧
       (fun ω ↦ fCut f S n T (B T ω) - fCut f S n 0 (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
@@ -1071,8 +1073,8 @@ theorem ito_formula_td_localized
     (hg_tt : ∀ t x, |f_tt t x| ≤ C * Real.exp (lam * |x|))
     (hg_tx : ∀ t x, |f_tx t x| ≤ C * Real.exp (lam * |x|))
     (hg_xxx : ∀ t x, |f_xxx t x| ≤ C * Real.exp (lam * |x|)) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       (fun ω ↦ f T (B T ω) - f 0 (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
           + ∫ s in Set.Ioc 0 T,

@@ -98,6 +98,8 @@ Itô formula, MSC 91G30, MSC 60H10, JEL E43
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasure_T)
 namespace MathFin.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -690,7 +692,7 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
       ((Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) m) (expKernelLp κ t)) f
     refine Lp.ext ((h2.trans (f.quasiMeasurePreserving.ae_eq_comp h1)).trans ?_)
     filter_upwards [processToLp_coeFn (μ := μ) t hBm hg hc hb,
-      ae_fst_mem_Ioc_trimMeasure (μ := μ) t hBm] with z hz hzt
+      ae_fst_mem_Ioc_trimMeasure_T (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]
     exact congrArg (fun x ↦ Real.exp (κ * x))
       (min_eq_left (show (z.1 : ℝ) ≤ (t : ℝ) from hzt.2)).symm

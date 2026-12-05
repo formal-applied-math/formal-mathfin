@@ -15,7 +15,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 B1a built the simple-integrand Itô integral `t ↦ (V●B)_t` as a continuous L²
 martingale. This file extends it to a **general** predictable integrand
-`φ ∈ Lp ℝ 2 (trimMeasure T)` (= Degenne's `L2Predictable` on `[0,T]`): the process
+`φ ∈ Lp ℝ 2 (trimMeasureT T)` (= Degenne's `L2Predictable` on `[0,T]`): the process
 `t ↦ (φ●B)_t := ∫₀ᵗ φ dB` is an L² martingale (a.e.-adapted; no path continuity is claimed
 here), with the Itô contraction `‖(φ●B)_t‖ ≤ ‖φ‖` and the terminal Itô isometry
 `‖(φ●B)_T‖ = ‖φ‖`. The explicit time-indexed isometry
@@ -62,6 +62,9 @@ conditional expectation, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    simpleAssembly_T_denseRange)
 namespace MathFin
 namespace ItoIntegralProcessGeneral
 
@@ -82,7 +85,7 @@ include hB
 is `∫₀ᵗ φ dB ∈ L²(μ)`; it is the band restriction `itoProcessL2Inf t ∘ bandExtend T` of the
 infinite-horizon process. -/
 noncomputable def itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →L[ℝ] Lp ℝ 2 μ :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ] Lp ℝ 2 μ :=
   (itoProcessL2Inf hB t hBmeas).comp (bandExtend T hBmeas).toContinuousLinearMap
 
 /-- **The key identity.** The general Itô integral at time `t` is the
@@ -90,7 +93,7 @@ conditional-expectation projection of its terminal value `∫₀ᵀ φ dB` onto 
 `(φ●B)_t = condExpL2 𝓕_t (itoIntegralCLM T φ)`. Adaptedness and the martingale
 property are corollaries. -/
 theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T t hBmeas φ
       = (condExpL2 ℝ ℝ ((natFiltration hBmeas).le t)
           (itoIntegralCLM hB T hBmeas φ) : Lp ℝ 2 μ) :=
@@ -100,8 +103,8 @@ theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
 reproduces B1a's t-process `(V●B)_t`: on simple processes the terminal integral is `itoSimple V`
 and B1a's martingale reads `μ[itoSimple V | 𝓕_t] = (V●B)_t`. -/
 theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (V : TBoundedSP T hBmeas) :
-    itoProcessCLM hB T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V)
+    (V : TBoundedSP T (natFiltration hBmeas)) :
+    itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
       = itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t := by
   rw [itoProcessCLM_eq_condExpL2, itoIntegralCLM_simpleAssemblyHorizon]
   refine Lp.ext ?_
@@ -118,14 +121,14 @@ theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Mea
 /-- **The Itô integral process starts at zero**: it is the infinite-horizon process, which does
 (`itoProcessL2Inf_zero_time`), at the band extension of the integrand. -/
 @[simp] theorem itoProcessCLM_zero_time (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T 0 hBmeas φ = 0 :=
   itoProcessL2Inf_zero_time hB hBmeas _
 
 /-- **a.e.-adaptedness.** `(φ●B)_t` is a.e. `𝓕_t`-measurable: it is the `condExpL2`
 projection onto the `𝓕_t`-measurable subspace (`itoProcessL2Inf_aeStronglyMeasurable`). -/
 theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     AEStronglyMeasurable[natFiltration hBmeas t]
       (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) μ :=
   itoProcessL2Inf_aeStronglyMeasurable hB t hBmeas (bandExtend T hBmeas φ)
@@ -134,7 +137,7 @@ theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0) (hBmeas : ∀ u, Meas
 `μ[(φ●B)_j | 𝓕_i] =ᵐ (φ●B)_i`: the martingale property of the infinite-horizon process
 (`itoProcessL2Inf_isMartingale`), the conditional-expectation tower for `∫₀ᵀ φ dB`. -/
 theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {i j : ℝ≥0} (hij : i ≤ j) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {i j : ℝ≥0} (hij : i ≤ j) :
     μ[(itoProcessCLM hB T j hBmeas φ : Ω → ℝ) | natFiltration hBmeas i]
       =ᵐ[μ] (itoProcessCLM hB T i hBmeas φ : Ω → ℝ) :=
   itoProcessL2Inf_isMartingale hB hBmeas (bandExtend T hBmeas φ) hij
@@ -142,7 +145,7 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measur
 /-- **The Itô-isometry contraction.** `‖(φ●B)_t‖ ≤ ‖φ‖`: conditional expectation is an L²
 contraction (`itoProcessL2Inf_norm_le`) and `bandExtend` is an isometry. -/
 theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T t hBmeas φ‖ ≤ ‖φ‖ :=
   (itoProcessL2Inf_norm_le hB t hBmeas (bandExtend T hBmeas φ)).trans_eq
     (LinearIsometry.norm_map _ _)
@@ -151,9 +154,9 @@ theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
 as `Lp` elements: both are continuous-linear in `φ` and reproduce `itoSimple V` on the dense
 simple processes (`(V●B)_T = itoSimple V`). -/
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T T hBmeas φ = itoIntegralCLM hB T hBmeas φ :=
-  congrFun (DenseRange.equalizer (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas)
+  congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas))
     (itoProcessCLM hB T T hBmeas).continuous (itoIntegralCLM hB T hBmeas).continuous
     (funext fun V ↦ by
       simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyHorizon,
@@ -164,14 +167,14 @@ theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
 /-- **Terminal Itô isometry.** At the horizon the process is the terminal integral
 (`itoProcessCLM_terminal_eq`), so `‖(φ●B)_T‖ = ‖φ‖` exactly. -/
 theorem itoProcessCLM_norm_terminal (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T T hBmeas φ‖ = ‖φ‖ := by
   rw [itoProcessCLM_terminal_eq hB T hBmeas φ, itoIntegralCLM_norm hB T hBmeas φ]
 
 /-- **The Itô integral is centered**, `𝔼[∫₀ᵀ φ dB] = 0`: the integral process is a
 martingale started at `0`, and conditioning preserves the mean. -/
 theorem integral_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ ω, itoIntegralCLM hB T hBmeas φ ω ∂μ = 0 := by
   have hmart := itoIntegralProcessGen_isMartingale hB T hBmeas φ (i := 0) (j := T) zero_le
   rw [itoProcessCLM_zero_time hB T hBmeas φ] at hmart
@@ -185,11 +188,12 @@ process integrals `t ↦ (Vₙ●B)_t` (continuous by B1a's
 contraction `‖(φ●B)_t − (Vₙ●B)_t‖ ≤ ‖φ − Vₙ‖` is `t`-free — so the limit is
 continuous (`TendstoUniformly.continuous`). -/
 theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) := by
   -- approximate `φ` by a sequence of simple-process embeddings (dense range).
   obtain ⟨g, hg_range, hg_lim⟩ := mem_closure_iff_seq_limit.mp
-    ((simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas).closure_range.ge (Set.mem_univ φ))
+    ((simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)).closure_range.ge
+        (Set.mem_univ φ))
   choose V hV using hg_range
   -- each approximant's process is continuous in `t` (bridge to B1a's continuity).
   have hcont_n : ∀ n, Continuous (fun t ↦ itoProcessCLM hB T t hBmeas (g n)) := fun n ↦ by

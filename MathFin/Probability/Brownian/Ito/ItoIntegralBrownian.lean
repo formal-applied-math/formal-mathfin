@@ -42,7 +42,7 @@ device — it is exactly how the Itô integral is defined for unbounded integran
 3. `stepσ` — the left-endpoint step process of an adapted bounded `θ` over `unifPart T n`;
    the truncated one is `stepσ` at `clampPath B M`.
 4. `itoSimple (stepσ θ) = ∑ θ(t_k)·ΔB_k` (`itoSimple_stepσ`) — at `clampPath B M` the truncated sum.
-5.  CLM evaluates: `itoIntegralCLM (simpleAssemblyHorizon (stepσ θ))` (`itoIntegralCLM_stepσ`) is
+5.  CLM evaluates: `itoIntegralCLM (simpleAssemblyT (stepσ θ))` (`itoIntegralCLM_stepσ`) is
    that sum's `L²` class (`extendOfNorm_eq` + the assembly isometry).
 6. The truncated sums converge in `L²` to `½(B_T² − B₀² − T)`
    (`itoSquared_L2_tendsto_div2` + the truncation error → 0).
@@ -77,6 +77,8 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFin.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
@@ -120,7 +122,7 @@ noncomputable def clampPath (B : ℝ≥0 → Ω → ℝ) (m : ℕ) (s : ℝ≥0)
 noncomputable def stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0}
     (hab : a ≤ b) (hbT : b ≤ T) {φ : Ω → ℝ}
     (hφ : Measurable[natFiltration hBmeas a] φ) {M : ℝ} (hφM : ∀ ω, |φ ω| ≤ M) :
-    TBoundedSP T hBmeas :=
+    TBoundedSP T (natFiltration hBmeas) :=
   ⟨{ valueBot := 0
      value := Finsupp.single (a, b) φ
      le_of_mem_support_value := fun p hp ↦ by
@@ -182,7 +184,7 @@ lemma itoSimple_sum (hBmeas : ∀ t, Measurable (B t)) {ι' : Type*} (s : Finset
 `𝓕_{tₖ}`-measurable (adaptedness) and bounded by `C`. -/
 noncomputable def stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
-    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T hBmeas :=
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T (natFiltration hBmeas) :=
   ∑ k ∈ (Finset.range n).attach,
     stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1))
@@ -283,7 +285,7 @@ lemma itoIntegralCLM_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 →
     (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     itoIntegralCLM hB T hBmeas
-        (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hadap hbdd T n))
+        (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hadap hbdd T n))
       = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
   refine (itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas (stepσ hBmeas hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
@@ -383,7 +385,7 @@ to the concrete quadratic-variation limit (`itoSquared_L2_tendsto_div2`). The un
 coefficients `B_{t_k}` are handled by clamp-truncation; the truncation error vanishes by the
 unbounded-`L²` discrete isometry. -/
 theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
-    ∃ gB : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       itoIntegralCLM hB T hBmeas gB
         = (memLp_halfD hB hBmeas T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
@@ -431,8 +433,8 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
   -- `itoIntegralCLM` is an isometry; the preimages are Cauchy, hence converge to `gB`.
   have hisom : Isometry (itoIntegralCLM hB T hBmeas) :=
     AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLM_norm hB T hBmeas)
-  set x : ℕ → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-    fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas
+  set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
       (stepσ hBmeas (stronglyMeasurable_clampPath hBmeas (M n)) (abs_clampPath_le (M n)) T n)
     with hxdef
   have hax : ∀ n, itoIntegralCLM hB T hBmeas (x n)

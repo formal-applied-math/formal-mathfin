@@ -85,6 +85,8 @@ convergence in probability, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
 namespace ItoFormulaAdapted
@@ -274,7 +276,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {σ : ℝ≥0 → Ω → ℝ}
   (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
   (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C)
-  (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {b : ℝ≥0 → Ω → ℝ}
+  (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {b : ℝ≥0 → Ω → ℝ}
   (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))
   (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb) (x₀ : ℝ)
 
@@ -320,8 +322,9 @@ theorem ae_itoContinuousMod_eq_of_le {t : ℝ≥0} (ht : t ≤ T) :
 variable {T hBmeas x₀} in
 /-- Two Itô processes with the same start and drift whose martingale parts agree on a set of
 times agree there. -/
-theorem adaptedItoProcess_eq_of_eqOn {T' : ℝ≥0} {φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
-    {φ' : Lp ℝ 2 (trimMeasure (μ := μ) T' hBmeas)} {ω : Ω} {S : Set ℝ≥0}
+theorem adaptedItoProcess_eq_of_eqOn {T' : ℝ≥0} {φ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    {φ' : Lp ℝ 2 (trimMeasureT (μ := μ) T' (natFiltration hBmeas))} {ω : Ω} {S : Set ℝ≥0}
     (h : ∀ s ∈ S, itoContinuousMod T' hBmeas φ' s ω = itoContinuousMod T hBmeas φ s ω)
     {s : ℝ≥0} (hs : s ∈ S) :
     adaptedItoProcess T' hBmeas φ' x₀ b s ω = adaptedItoProcess T hBmeas φ x₀ b s ω := by

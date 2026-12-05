@@ -92,6 +92,9 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasure_T
+    generateFrom_predictableRect)
 namespace MathFin
 
 open MeasureTheory Filter Topology
@@ -159,12 +162,12 @@ The exceptional set then sits inside `ℝ≥0 × N` for a `μ`-null `N`. That pr
 predictable, the natural filtration not being complete, which is why the predictability of the
 set itself is assumed: it is what lets the trim be computed as the product measure. -/
 theorem ae_bracketMeasure_of_ae_forall (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {q : ℝ≥0 × Ω → Prop}
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {q : ℝ≥0 × Ω → Prop}
     (hq : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] {z | q z})
     (h : ∀ᵐ ω ∂μ, ∀ t, q (t, ω)) :
     ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), q z := by
-  have hnull : trimMeasure (μ := μ) T hBmeas {z | ¬ q z} = 0 := by
-    unfold trimMeasure
+  have hnull : trimMeasureT (μ := μ) T (natFiltration hBmeas) {z | ¬ q z} = 0 := by
+    unfold trimMeasureT
     rw [trim_measurableSet_eq _
       (show MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] {z | ¬ q z} from hq.compl)]
     refine measure_mono_null (t := Set.univ ×ˢ {ω | ¬ ∀ t, q (t, ω)})
@@ -192,7 +195,8 @@ noncomputable def predictableL2Class (μ : Measure Ω) (ℱ : Filtration ℝ≥0
 
 /-! ### The domain: processes with a predictable square-integrable version -/
 
-variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
 
 /-- `X'` is a **predictable square-integrable version** of the process `X`: predictable as a
 function of `(t, ω)`, square-integrable against the bracket `⟨M⟩`, and indistinguishable from
@@ -255,7 +259,8 @@ noncomputable def sIntegral (hB : IsPreBrownianReal B μ) : (ℝ≥0 → Ω → 
 Read off `trim_T` through the density. -/
 theorem ae_fst_mem_Ioc_bracketMeasure :
     ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ∈ Set.Ioc 0 T :=
-  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasure T hBmeas)
+  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasure_T T
+      (natFiltration hBmeas))
 
 /-! ### The elementary processes -/
 
@@ -849,14 +854,14 @@ identity. -/
 theorem agree_cut_indicator (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0) :
     ∀ A, MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] A →
       Agree T hBmeas φ hB I' S' (cut (A.indicator 1) K) :=
-  General.agree_cut_indicator (generateFrom_predictableRect hBmeas)
+  General.agree_cut_indicator (generateFrom_predictableRect (natFiltration hBmeas))
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K
 
 /-- **Simple predictable functions**, cut at `K`, by linearity. -/
 theorem agree_cut_simpleFunc (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
     (f : @SimpleFunc (ℝ≥0 × Ω) (natFiltration (mΩ := mΩ) hBmeas).predictable ℝ) :
     Agree T hBmeas φ hB I' S' (cut f K) :=
-  General.agree_cut_simpleFunc (generateFrom_predictableRect hBmeas)
+  General.agree_cut_simpleFunc (generateFrom_predictableRect (natFiltration hBmeas))
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K f
 
 /-- **Bounded predictable processes**, cut at `K`: a bounded approximation by simple functions,
@@ -864,7 +869,7 @@ dominated by the constant. -/
 theorem agree_cut_bounded (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
     {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] Z)
     {C : ℝ} (hC : 0 ≤ C) (hZC : ∀ z, ‖Z z‖ ≤ C) : Agree T hBmeas φ hB I' S' (cut Z K) :=
-  General.agree_cut_bounded (generateFrom_predictableRect hBmeas)
+  General.agree_cut_bounded (generateFrom_predictableRect (natFiltration hBmeas))
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K hZ hC hZC
 
 /-- **Uniqueness, in full.** Two Riemann–Stieltjes extensions for the same integrator agree on their
@@ -876,7 +881,7 @@ theorem sIntegral_ae_eq_of_isRiemannStieltjesExtension
     (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {X : ℝ≥0 → Ω → ℝ}
     (hX : X ∈ domain T hBmeas φ) (hX' : X ∈ S') : sIntegral T hBmeas φ hB X =ᵐ[μ] I' X := by
   obtain ⟨V, hV⟩ := hX
-  exact General.ae_eq_of_predictable_version (generateFrom_predictableRect hBmeas)
+  exact General.ae_eq_of_predictable_version (generateFrom_predictableRect (natFiltration hBmeas))
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' ⟨V, hV⟩ hX'
     ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩
 
@@ -894,7 +899,8 @@ process square-integrable against the bracket. -/
 theorem isStochasticIntegral (hB : IsPreBrownianReal B μ) :
     IsStochasticIntegral μ (integrator T hBmeas φ hB) (natFiltration hBmeas)
       (sIntegral T hBmeas φ hB) (domain T hBmeas φ) :=
-  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect hBmeas)
+  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect
+      (natFiltration hBmeas))
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 

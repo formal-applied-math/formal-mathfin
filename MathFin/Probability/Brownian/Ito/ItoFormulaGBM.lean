@@ -39,6 +39,8 @@ stock price dynamics, Itô correction, MSC 60H05, MSC 60J65, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM
@@ -57,8 +59,9 @@ trim-`L²` integrand is named: `gfx =ᵐ [σ·exp(σ B_·)]`. The instantiation 
 out of reach of the bounded-derivative formula — but of exponential growth). -/
 theorem ito_formula_expBrownian (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (σ : ℝ) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ σ * Real.exp (σ * B z.1 z.2)) ∧
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ σ * Real.exp (σ * B z.1 z.2))
+          ∧
       (fun ω ↦ Real.exp (σ * B T ω) - Real.exp (σ * B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
           + ∫ s in Set.Ioc 0 T, (1 / 2) * (σ ^ 2 * Real.exp (σ * B s ω))
@@ -125,8 +128,8 @@ drift `f'(X)·b + ½f''(X)·σ² = S₀ exp(X)·(m−σ²/2) + ½σ²·S₀ exp(
 grounding it on the continuous Itô integral rather than the explicit Wald exponential. -/
 theorem ito_formula_gbm (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S₀ m σ : ℝ) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦
         σ * (S₀ * Real.exp ((m - σ ^ 2 / 2) * z.1 + σ * B z.1 z.2))) ∧
       (fun ω ↦ S₀ * Real.exp ((m - σ ^ 2 / 2) * (T : ℝ) + σ * B T ω)
               - S₀ * Real.exp ((m - σ ^ 2 / 2) * (0 : ℝ) + σ * B 0 ω)) =ᵐ[μ]
@@ -170,8 +173,8 @@ discounted price is `σ Ŝ`, so a reader can *state* the diffusion coefficient, 
 that one exists. Without it the theorem says the increment is some Itô integral and stops. -/
 theorem discountedGBM_eq_itoIntegral (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S₀ σ : ℝ) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦
         σ * (S₀ * Real.exp (-(σ ^ 2 / 2) * z.1 + σ * B z.1 z.2))) ∧
       (fun ω ↦ S₀ * Real.exp (-(σ ^ 2 / 2) * (T : ℝ) + σ * B T ω)
               - S₀ * Real.exp (σ * B 0 ω)) =ᵐ[μ]

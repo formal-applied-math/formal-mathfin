@@ -19,7 +19,7 @@ B1b built the general Itô integral `(φ●B)_t = ∫₀ᵗ φ dB` and proved it
 L² martingale, with the contraction `‖(φ●B)_t‖ ≤ ‖φ‖` and the terminal isometry
 `‖(φ●B)_T‖ = ‖φ‖`. This file proves the **explicit time-indexed Itô isometry**
 
-`E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(trimMeasure T)`  (= `∫₀ᵗ E[φ_s²] ds`),
+`E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(trimMeasureT T)`  (= `∫₀ᵗ E[φ_s²] ds`),
 
 the L²-energy law that B1b deferred. On a simple process `V` the LHS is B1a's
 `itoSimpleProcess_isometry_time` (the t-capped predictable-rectangle double sum);
@@ -30,11 +30,11 @@ The general case follows by density.
 ## Main results
 
 * `itoProcessCLM_norm_sq`: for `t ≤ T` and a predictable `φ ∈ L²([0,T])`,
-  `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(trimMeasure T)`.
+  `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(trimMeasureT T)`.
 * `setIntegral_Ioc_prod_add`: the band integral of an integrable space-time function is additive
   over adjacent time bands.
 * `clm_band_energy`: for `u ≤ v ≤ T`, `𝔼[((φ●B)_v − (φ●B)_u)²]` is the band energy
-  `∫_{(u,v]×Ω} φ² d(trimMeasure T)`.
+  `∫_{(u,v]×Ω} φ² d(trimMeasureT T)`.
 
 ## References
 
@@ -48,6 +48,9 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
+    simpleAssembly_T_denseRange memLp_uncurry_trim_T trimMeasure_T_eq_restrict)
 namespace MathFin
 namespace ItoIntegralProcessGeneral
 
@@ -104,33 +107,33 @@ omit hB in
 /-- **Restricting the horizon-`T` predictable measure to the `(0,t]` band gives the
 horizon-`t` measure** (for `t ≤ T`). Both are restrictions of the same full predictable
 trim; `band_t ∩ band_T = band_t`. This lets the time-indexed energy
-`∫_{(0,t]} · d(trimMeasure T)` collapse to a plain integral against `trimMeasure t`. -/
+`∫_{(0,t]} · d(trimMeasureT T)` collapse to a plain integral against `trimMeasureT t`. -/
 private lemma trimMeasure_restrict_band {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) :
-    (trimMeasure (μ := μ) T hBmeas).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
-      = trimMeasure (μ := μ) t hBmeas := by
-  rw [trimMeasure_eq_restrict T hBmeas,
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas)).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
+      = trimMeasureT (μ := μ) t (natFiltration hBmeas) := by
+  rw [trimMeasure_T_eq_restrict T (natFiltration hBmeas),
       Measure.restrict_restrict_of_subset
         (Set.prod_mono (Set.Ioc_subset_Ioc le_rfl htT) subset_rfl),
-      trimMeasure_eq_restrict t hBmeas]
+      trimMeasure_T_eq_restrict t (natFiltration hBmeas)]
 
 omit hB in
 /-- **Dropping the horizon-`t` predictable trim** to the untrimmed product over the
-`(0,t]` band. `trimMeasure t = ((timeMeasure.restrict (0,t]) ⊗ μ).trim`; `integral_trim`
+`(0,t]` band. `trimMeasureT t = ((timeMeasure.restrict (0,t]) ⊗ μ).trim`; `integral_trim`
 removes the trim (legal for predictable-strongly-measurable `f`) and
 `Measure.restrict_prod_eq_prod_univ` moves the time-restriction out to a band on the
 product. -/
 private lemma integral_trimMeasure {t : ℝ≥0} (hBmeas : ∀ u, Measurable (B u))
     {f : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[(natFiltration hBmeas).predictable] f) :
-    ∫ z, f z ∂(trimMeasure (μ := μ) t hBmeas)
+    ∫ z, f z ∂(trimMeasureT (μ := μ) t (natFiltration hBmeas))
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), f z ∂(timeMeasure.prod μ) := by
-  rw [show trimMeasure (μ := μ) t hBmeas
-        = ((timeMeasureHorizon t).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
+  rw [show trimMeasureT (μ := μ) t (natFiltration hBmeas)
+        = ((timeMeasureT t).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
       integral_trim (natFiltration hBmeas).predictable_le_prod hf,
-      show ((timeMeasureHorizon t).prod μ : Measure (ℝ≥0 × Ω))
+      show ((timeMeasureT t).prod μ : Measure (ℝ≥0 × Ω))
           = (timeMeasure.prod μ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)) from by
-        rw [timeMeasureHorizon, Measure.restrict_prod_eq_prod_univ]]
+        rw [timeMeasureT, Measure.restrict_prod_eq_prod_univ]]
 
 omit [IsProbabilityMeasure μ] in
 /-- **Time-indexed energy of a simple process (RHS form).** For `t ≤ T`, the
@@ -142,7 +145,7 @@ square and Fubini-factorise each cross-term (`integral_rectTerm_mul_band`). Mirr
 private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ (natFiltration hBmeas)) :
     ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
-        (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas)
+        (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support,
           (∫ ω, V.value p ω * V.value q ω ∂μ)
             * max 0 ((min (min (p.2 : ℝ) q.2) (t : ℝ)) - max (p.1 : ℝ) q.1) := by
@@ -181,7 +184,7 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ (natFiltration hBmeas)) :
     ‖itoSimpleProcessLp (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas V t‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
-          (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) := by
+          (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   rw [band_integral_uncurry_sq hB htT hBmeas V]
   have hLHS : ‖itoSimpleProcessLp (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas V t‖ ^ 2
       = ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ := by
@@ -199,7 +202,7 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
   exact overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
 omit hB in
-/-- `(0,t]×Ω` is measurable for the predictable σ-algebra carried by `trimMeasure`. -/
+/-- `(0,t]×Ω` is measurable for the predictable σ-algebra carried by `trimMeasureT`. -/
 lemma measurableSet_band (t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)) :=
   MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) 0 t
@@ -212,24 +215,27 @@ and they agree on the dense simple processes (`itoSimpleProcessLp_band_isometry`
 everywhere (`DenseRange.equalizer`). This is the deferred L²-energy law completing B1b's isometry
 — the per-`t` refinement of the terminal `itoProcessCLM_norm_terminal`. -/
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   have hband := (measurableSet_band t hBmeas)
   rw [← indicatorLpTwoCLM_norm_sq hband φ]
-  refine congrFun (DenseRange.equalizer (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas)
+  refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T
+      (natFiltration hBmeas))
     ((continuous_pow 2).comp (itoProcessCLM hB T t hBmeas).continuous.norm)
     ((continuous_pow 2).comp
-      (indicatorLpTwoCLM (μ := trimMeasure (μ := μ) T hBmeas) hband).continuous.norm)
+      (indicatorLpTwoCLM (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+          hband).continuous.norm)
     (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
   rw [itoProcessCLM_simpleAssemblyHorizon, indicatorLpTwoCLM_norm_sq,
       itoSimpleProcessLp_band_isometry hB htT hBmeas V.val]
   refine integral_congr_ae ?_
-  filter_upwards [ae_restrict_of_ae (memLp_uncurry_trimMeasure T hBmeas V.val).coeFn_toLp] with z hz
-  rw [show (simpleAssemblyHorizon (μ := μ) T hBmeas V : ℝ≥0 × Ω → ℝ) z
+  filter_upwards [ae_restrict_of_ae (memLp_uncurry_trim_T T (natFiltration hBmeas)
+      V.val).coeFn_toLp] with z hz
+  rw [show (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V : ℝ≥0 × Ω → ℝ) z
         = Function.uncurry ⇑V.val z from hz]
 
 
@@ -238,11 +244,13 @@ omit hB [IsProbabilityMeasure μ] in
 integral over `(a,c] × Ω` of the predictable trim measure is the sum of the integrals over the
 adjacent bands `(a,b] × Ω` and `(b,c] × Ω`. -/
 theorem setIntegral_Ioc_prod_add {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {F : ℝ≥0 × Ω → ℝ}
-    (hF : Integrable F (trimMeasure (μ := μ) T hBmeas)) {a b c : ℝ≥0} (hab : a ≤ b)
+    (hF : Integrable F (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b c : ℝ≥0} (hab : a ≤ b)
     (hbc : b ≤ c) :
-    ∫ z in Set.Ioc a c ×ˢ (Set.univ : Set Ω), F z ∂(trimMeasure (μ := μ) T hBmeas)
-      = ∫ z in Set.Ioc a b ×ˢ (Set.univ : Set Ω), F z ∂(trimMeasure (μ := μ) T hBmeas)
-        + ∫ z in Set.Ioc b c ×ˢ (Set.univ : Set Ω), F z ∂(trimMeasure (μ := μ) T hBmeas) := by
+    ∫ z in Set.Ioc a c ×ˢ (Set.univ : Set Ω), F z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      = ∫ z in Set.Ioc a b ×ˢ (Set.univ : Set Ω), F z ∂(trimMeasureT (μ := μ) T
+          (natFiltration hBmeas))
+        + ∫ z in Set.Ioc b c ×ˢ (Set.univ : Set Ω), F z
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   rw [← Set.Ioc_union_Ioc_eq_Ioc hab hbc, Set.union_prod]
   exact setIntegral_union (Set.Disjoint.set_prod_left (Set.Ioc_disjoint_Ioc_of_le le_rfl) _ _)
     (measurableSet_predictable_Ioc_prod b c MeasurableSet.univ) hF.integrableOn hF.integrableOn
@@ -250,24 +258,26 @@ theorem setIntegral_Ioc_prod_add {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)
 /-- **The band-energy law of the Itô integral process**: the `L²` energy of the increment of
 `(φ●B)` over a band `(u,v]`, `v ≤ T`, is the band energy of the integrand,
 
-  `𝔼[((φ●B)_v − (φ●B)_u)²] = ∫_{(u,v]×Ω} φ² d(trimMeasure T)`.
+  `𝔼[((φ●B)_v − (φ●B)_u)²] = ∫_{(u,v]×Ω} φ² d(trimMeasureT T)`.
 
 Pythagoras for the martingale `itoProcessCLM` (`(φ●B)_u` is the conditional expectation of
 `(φ●B)_v`: `condVar_ae_eq_condExp_sq_sub_sq_condExp`), then the time-indexed isometry
 `itoProcessCLM_norm_sq` at `v` and at `u` and the band additivity `setIntegral_Ioc_prod_add`. -/
 theorem clm_band_energy (hBmeas : ∀ t, Measurable (B t)) {T : ℝ≥0}
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {u v : ℝ≥0} (huv : u ≤ v) (hvT : v ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {u v : ℝ≥0} (huv : u ≤ v)
+        (hvT : v ≤ T) :
     ∫ ω, ((itoProcessCLM hB T v hBmeas φ : Ω → ℝ) ω
         - (itoProcessCLM hB T u hBmeas φ : Ω → ℝ) ω) ^ 2 ∂μ
       = ∫ z in Set.Ioc u v ×ˢ (Set.univ : Set Ω), (φ z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   set A := itoProcessCLM hB T v hBmeas φ
   set b := itoProcessCLM hB T u hBmeas φ
   have hm := (natFiltration hBmeas).le u
   have hmart : μ[(A : Ω → ℝ) | natFiltration hBmeas u] =ᵐ[μ] (b : Ω → ℝ) :=
     itoIntegralProcessGen_isMartingale hB T hBmeas φ huv
   have hnrm (w : ℝ≥0) (hw : w ≤ T) : ∫ ω, (itoProcessCLM hB T w hBmeas φ : Ω → ℝ) ω ^ 2 ∂μ
-      = ∫ z in Set.Ioc 0 w ×ˢ (Set.univ : Set Ω), (φ z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) :=
+      = ∫ z in Set.Ioc 0 w ×ˢ (Set.univ : Set Ω), (φ z) ^ 2
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (lp_two_norm_sq _).symm.trans (itoProcessCLM_norm_sq hB hw hBmeas φ)
   have hpyth : ∫ ω, ((A : Ω → ℝ) ω - μ[(A : Ω → ℝ) | natFiltration hBmeas u] ω) ^ 2 ∂μ
       = ∫ ω, (A : Ω → ℝ) ω ^ 2 ∂μ - ∫ ω, μ[(A : Ω → ℝ) | natFiltration hBmeas u] ω ^ 2 ∂μ := by

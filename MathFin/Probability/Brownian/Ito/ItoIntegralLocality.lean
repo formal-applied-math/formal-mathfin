@@ -52,7 +52,7 @@ With that in place the proof is the standard two-step:
   measurable at the new left endpoint precisely because `a ≤ a ⊔ p.1`. Its
   elementary integral is `Z` times the unscaled one, term by term.
 * **density** — both sides are continuous in `φ`, and the simple embeddings are
-  dense (`simpleAssemblyHorizon_denseRange`), so `DenseRange.equalizer` closes it.
+  dense (`simpleAssembly_T_denseRange`), so `DenseRange.equalizer` closes it.
 
 The unbounded corollary needs no dominated convergence: apply the bounded result
 twice on the `𝓕_a`-set `{|Z| ≤ M}` — once with factor `𝟙` against the integrand
@@ -135,6 +135,10 @@ simple processes, time locality, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T
+    trim_singleton_zero_prod_eq_zero)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralL2
@@ -181,18 +185,18 @@ continuous — both properties are what the density argument consumes. -/
 noncomputable def smulAdaptedCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →L[ℝ]
-      Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-  mulBddCLM (trimMeasure (μ := μ) T hBmeas) (measurable_afterFactor hBmeas hZm)
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ]
+      Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  mulBddCLM (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (measurable_afterFactor hBmeas hZm)
     (abs_afterFactor_le hZb)
 
 omit [IsProbabilityMeasure μ] in
 /-- The characterising a.e. identity for `smulAdaptedCLM`. -/
 theorem coeFn_smulAdaptedCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ⇑(smulAdaptedCLM T a hBmeas Z hZm C hZb φ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun p ↦ afterFactor a Z p * φ p :=
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun p ↦ afterFactor a Z p * φ p :=
   coeFn_mulBddCLM _ _ _ φ
 
 /-- Scaling a predictable `L²` integrand by a bounded `𝓕_a`-measurable factor —
@@ -205,17 +209,17 @@ switch is invisible on the integrands this file is about — those supported on
 noncomputable def smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   smulAdaptedCLM T a hBmeas Z hZm C hZb φ
 
 omit [IsProbabilityMeasure μ] in
 /-- `smulAdapted` unfolded: the integrand is `Z` switched on after `a`, times `φ`. -/
 theorem coeFn_smulAdapted_afterFactor (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ⇑(smulAdapted T a hBmeas Z hZm C hZb φ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun p ↦ afterFactor a Z p * φ p :=
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun p ↦ afterFactor a Z p * φ p :=
   coeFn_smulAdaptedCLM T a hBmeas Z hZm C hZb φ
 
 omit [IsProbabilityMeasure μ] in
@@ -225,10 +229,10 @@ hypothesis `hφ` is exactly what makes the switch invisible: on `[0,a]` the
 integrand already vanishes, so `𝟙_{a<t}·Z·φ = Z·φ`. -/
 theorem coeFn_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0) :
     ⇑(smulAdapted T a hBmeas Z hZm C hZb φ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun p ↦ Z p.2 * φ p := by
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun p ↦ Z p.2 * φ p := by
   filter_upwards [coeFn_smulAdapted_afterFactor T a hBmeas Z hZm C hZb φ, hφ] with p e1 e2
   rw [e1]
   simp only [afterFactor]
@@ -239,15 +243,15 @@ theorem coeFn_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- **Restriction to `(a, T]`** — the `Z = 1` instance of `smulAdaptedCLM`. On `L²`
 this is the orthogonal projection onto the integrands supported after `a`. -/
 noncomputable def restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →L[ℝ]
-      Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ]
+      Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   smulAdaptedCLM T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1 (fun _ ↦ abs_one.le)
 
 omit [IsProbabilityMeasure μ] in
 /-- **On an integrand already supported after `a` the restriction is the identity.** -/
 theorem restrictAfterCLM_eq (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0) :
     restrictAfterCLM T a hBmeas φ = φ := by
   refine Lp.ext ?_
   filter_upwards [coeFn_smulAdaptedCLM T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
@@ -263,8 +267,8 @@ omit [IsProbabilityMeasure μ] in
 /-- **`restrictAfterCLM` unfolded** — the unconditional companion of
 `restrictAfterCLM_eq`: the integrand switched on strictly after `a`. -/
 theorem coeFn_restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    ⇑(restrictAfterCLM T a hBmeas φ) =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    ⇑(restrictAfterCLM T a hBmeas φ) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun p ↦ if a < p.1 then φ p else 0 := by
   filter_upwards [coeFn_smulAdaptedCLM T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
     (fun _ ↦ abs_one.le) φ] with p hp
@@ -278,14 +282,14 @@ theorem coeFn_restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
 /-- The time origin `{0}` is `trim_T`-null, so pointwise identities off it are a.e.
 identities. (`trim_T` is the *predictable* trim: the fibre is a bottom rectangle.) -/
 lemma ae_fst_ne_zero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≠ 0 := by
-  have htime : timeMeasureHorizon T ({(0 : ℝ≥0)} : Set ℝ≥0) = 0 :=
+    ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≠ 0 := by
+  have htime : timeMeasureT T ({(0 : ℝ≥0)} : Set ℝ≥0) = 0 :=
     nonpos_iff_eq_zero.mp
       ((Measure.restrict_apply_le _ _).trans
         (ItoIntegralL2.timeMeasure_singleton (0 : ℝ≥0)).le)
-  have hnull : (trimMeasure (μ := μ) T hBmeas)
+  have hnull : (trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (({(0 : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) = 0 :=
-    trim_singleton_zero_prod_eq_zero htime hBmeas MeasurableSet.univ
+    trim_singleton_zero_prod_eq_zero htime (natFiltration hBmeas) MeasurableSet.univ
   have hset : {p : ℝ≥0 × Ω | ¬ p.1 ≠ 0}
       = ({(0 : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω) := by
     ext p
@@ -298,12 +302,13 @@ private lemma coe_stepSP {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {a' b 
     (hab : a' ≤ b) (hbT : b ≤ T) {ψ : Ω → ℝ}
     (hψm : Measurable[ItoIntegralL2.natFiltration hBmeas a'] ψ) {M : ℝ} (hψM : ∀ ω, |ψ ω| ≤ M)
     (t : ℝ≥0) (ω : Ω) :
-    ⇑(ItoIntegralBrownian.stepSP hBmeas hab hbT hψm hψM : TBoundedSP T hBmeas).val t ω
+    ⇑(ItoIntegralBrownian.stepSP hBmeas hab hbT hψm hψM : TBoundedSP T (natFiltration hBmeas)).val t
+        ω
       = (Set.Ioc a' b).indicator (fun _ ↦ ψ ω) t := by
   rw [SimpleProcess.apply_eq]
   have hbot : ({(⊥ : ℝ≥0)} : Set ℝ≥0).indicator
       (fun _ ↦ (ItoIntegralBrownian.stepSP hBmeas hab hbT hψm hψM :
-        TBoundedSP T hBmeas).val.valueBot ω) t = 0 := by
+        TBoundedSP T (natFiltration hBmeas)).val.valueBot ω) t = 0 := by
     simp [ItoIntegralBrownian.stepSP]
   rw [hbot, zero_add]
   change (Finsupp.single (a', b) ψ).sum
@@ -318,7 +323,8 @@ the new coefficient `Z·V(p)` is `𝓕_{a ⊔ p.1}`-measurable because `Z` is
 `a ≤ a ⊔ p.1` earns the support hypothesis its keep. -/
 noncomputable def afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T hBmeas) : TBoundedSP T hBmeas :=
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T (natFiltration hBmeas)) : TBoundedSP T
+        (natFiltration hBmeas) :=
   ∑ p ∈ V.val.value.support.attach,
     if h : a ⊔ p.val.1 ≤ p.val.2 then
       ItoIntegralBrownian.stepSP hBmeas h (V.property p.val p.property)
@@ -338,7 +344,8 @@ noncomputable def afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 `𝟙_{a < t}·Z·V`. -/
 private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T hBmeas) {t : ℝ≥0} (ht : t ≠ 0) (ω : Ω) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T (natFiltration hBmeas)) {t : ℝ≥0} (ht : t ≠ 0)
+        (ω : Ω) :
     ⇑(afterStepSP T a hBmeas Z hZm C hZb V).val t ω
       = afterFactor a Z (t, ω) * ⇑V.val t ω := by
   have htbot : t ∉ ({(⊥ : ℝ≥0)} : Set ℝ≥0) := by
@@ -370,7 +377,7 @@ private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         (show t ∉ Set.Ioc (a ⊔ p.val.1) p.val.2 from
           fun hc ↦ hat (lt_of_le_of_lt le_sup_left hc.1)) _
   · rw [dite_eq_right hle]
-    have hzero : ⇑((0 : TBoundedSP T hBmeas).val) t ω = 0 := by simp
+    have hzero : ⇑((0 : TBoundedSP T (natFiltration hBmeas)).val) t ω = 0 := by simp
     rw [hzero, eq_comm]
     simp only [afterFactor]
     by_cases hat : a < t
@@ -382,19 +389,22 @@ private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 scaling the embedding. -/
 private lemma simpleAssemblyHorizon_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T hBmeas) :
-    simpleAssemblyHorizon (μ := μ) T hBmeas (afterStepSP T a hBmeas Z hZm C hZb V)
-      = smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyHorizon (μ := μ) T hBmeas V) := by
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T (natFiltration hBmeas)) :
+    simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (afterStepSP T a hBmeas Z hZm C hZb V)
+      = smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
+          := by
   refine Lp.ext ?_
-  filter_upwards [(memLp_uncurry_trimMeasure (μ := μ) T hBmeas
+  filter_upwards [(memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas)
       (afterStepSP T a hBmeas Z hZm C hZb V).val).coeFn_toLp,
-    coeFn_smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyHorizon (μ := μ) T hBmeas V),
-    (memLp_uncurry_trimMeasure (μ := μ) T hBmeas V.val).coeFn_toLp,
+    coeFn_smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+        V),
+    (memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val).coeFn_toLp,
     ae_fst_ne_zero (μ := μ) T hBmeas] with p e1 e2 e3 hp
-  rw [show (simpleAssemblyHorizon (μ := μ) T hBmeas (afterStepSP T a hBmeas Z hZm C hZb V) :
+  rw [show (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (afterStepSP T a hBmeas Z hZm C hZb V)
+      :
         ℝ≥0 × Ω → ℝ) p
       = Function.uncurry ⇑(afterStepSP T a hBmeas Z hZm C hZb V).val p from e1, e2,
-    show (simpleAssemblyHorizon (μ := μ) T hBmeas V : ℝ≥0 × Ω → ℝ) p
+    show (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V : ℝ≥0 × Ω → ℝ) p
       = Function.uncurry ⇑V.val p from e3]
   obtain ⟨t, ω⟩ := p
   exact coe_afterStepSP T a hBmeas Z hZm C hZb V hp ω
@@ -402,7 +412,7 @@ private lemma simpleAssemblyHorizon_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t,
 /-- The elementary integral of the restarted process, term by term. -/
 private lemma itoSimple_afterStepSP_eq (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T hBmeas) (ω : Ω) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T (natFiltration hBmeas)) (ω : Ω) :
     FilteredIto.CommonL2.itoSimple hBmeas (afterStepSP T a hBmeas Z hZm C hZb V).val ω
       = ∑ p ∈ V.val.value.support.attach,
           if _h : a ⊔ p.val.1 ≤ p.val.2 then
@@ -419,7 +429,7 @@ private lemma itoSimple_afterStepSP_eq (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
 finite increment sum. -/
 private lemma itoSimple_afterStepSP_smul (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T hBmeas) (ω : Ω) :
+    (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T (natFiltration hBmeas)) (ω : Ω) :
     FilteredIto.CommonL2.itoSimple hBmeas (afterStepSP T a hBmeas Z hZm C hZb V).val ω
       = Z ω * FilteredIto.CommonL2.itoSimple hBmeas
           (afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
@@ -437,8 +447,8 @@ passes through the stochastic integral of an integrand supported on `(a, T]`. -/
 theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0) :
     ⇑(itoIntegralCLM hB T hBmeas (smulAdapted T a hBmeas Z hZm C hZb φ))
       =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   -- multiplication by `Z` on the sample side
@@ -448,15 +458,16 @@ theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (
       = (mulBddCLM μ hZmΩ hZb).comp
           ((itoIntegralCLM hB T hBmeas).comp (restrictAfterCLM T a hBmeas)) := by
     refine ContinuousLinearMap.ext fun ψ ↦ ?_
-    refine congrFun (DenseRange.equalizer (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas)
+    refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T
+        (natFiltration hBmeas))
       (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _)
       (funext fun V ↦ ?_)) ψ
     simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
     -- `V` restarted at `a` unscaled: the `Z = 1` companion of `afterStepSP … Z … V`.
     set U := afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1 (fun _ ↦ abs_one.le) V
     rw [← simpleAssemblyHorizon_afterStepSP T a hBmeas Z hZm C hZb V,
-      show restrictAfterCLM T a hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V)
-          = simpleAssemblyHorizon (μ := μ) T hBmeas U from
+      show restrictAfterCLM T a hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
+          = simpleAssemblyT (μ := μ) T (natFiltration hBmeas) U from
         (simpleAssemblyHorizon_afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
           (fun _ ↦ abs_one.le) V).symm,
       itoIntegralCLM_simpleAssemblyHorizon, itoIntegralCLM_simpleAssemblyHorizon]
@@ -489,13 +500,14 @@ factor `𝟙_{|Z|≤M}·Z` against `φ` — and the two scaled integrands coinci
 sets exhaust `Ω`, so the a.e. identities glue. -/
 theorem itoIntegralCLM_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0)
-    (hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0)
+    (hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+        :
     ⇑(itoIntegralCLM hB T hBmeas (hZφ.toLp _))
       =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   set ψ := hZφ.toLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p)
-  have hψ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → ψ p = 0 := by
+  have hψ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → ψ p = 0 := by
     filter_upwards [hZφ.coeFn_toLp, hφ] with p e1 e2 h
     rw [show (ψ : ℝ≥0 × Ω → ℝ) p = Z p.2 * (φ : ℝ≥0 × Ω → ℝ) p from e1, e2 h, mul_zero]
   have key : ∀ M : ℕ, ∀ᵐ ω ∂μ, |Z ω| ≤ (M : ℝ) →
@@ -551,11 +563,11 @@ so Fatou bounds its energy too. The extra `⇑ψ =ᵐ Z·φ` conclusion is what 
 inherit the *support* of `φ`. -/
 theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → φ p = 0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → φ p = 0)
     (hZI : MemLp (fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω) 2 μ) :
-    ∃ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑ψ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun p ↦ Z p.2 * φ p) ∧
+    ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑ψ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun p ↦ Z p.2 * φ p) ∧
       ⇑(itoIntegralCLM hB T hBmeas ψ)
         =ᵐ[μ] fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω := by
   -- the truncations `Z_M = 𝟙_{|Z| ≤ M}·Z`, bounded and `𝓕_a`-measurable
@@ -583,9 +595,10 @@ theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
     · rw [Set.indicator_of_mem hm]
     · rw [Set.indicator_of_notMem hm, abs_zero]; exact abs_nonneg _
   -- Fatou: the limit integrand `Z·φ` inherits the bound
-  have hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasure (μ := μ) T hBmeas) := by
+  have hZφ : MemLp (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) 2 (trimMeasureT (μ := μ) T
+      (natFiltration hBmeas)) := by
     have hmeas : AEStronglyMeasurable[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable]
-        (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) (trimMeasure (μ := μ) T hBmeas) := by
+        (fun p : ℝ≥0 × Ω ↦ Z p.2 * φ p) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
       refine AEStronglyMeasurable.congr
         ((measurable_afterFactor hBmeas hZm).stronglyMeasurable.aestronglyMeasurable.mul
           (Lp.aestronglyMeasurable φ)) ?_
@@ -594,7 +607,7 @@ theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
       split_ifs with hc
       · rfl
       · rw [hp (not_lt.mp hc), mul_zero, mul_zero]
-    have hlim : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas),
+    have hlim : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         Tendsto (fun M : ℕ ↦
             (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ : ℝ≥0 × Ω → ℝ) p)
           atTop (𝓝 (Z p.2 * φ p)) := by
@@ -615,11 +628,11 @@ theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
         simp only [afterFactor, ite_eq_left hlt, Set.indicator_of_mem hmem]
     have hle : atTop.liminf (fun M : ℕ ↦ eLpNorm
         (⇑(smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) 2
-          (trimMeasure (μ := μ) T hBmeas))
+          (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
         ≤ ENNReal.ofReal ‖hZI.toLp (fun ω ↦ Z ω * itoIntegralCLM hB T hBmeas φ ω)‖ := by
       refine liminf_le_of_frequently_le' (Filter.Frequently.of_forall fun M ↦ ?_)
       rw [show eLpNorm (⇑(smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) 2
-            (trimMeasure (μ := μ) T hBmeas)
+            (trimMeasureT (μ := μ) T (natFiltration hBmeas))
           = ENNReal.ofReal ‖smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ‖ from by
         rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _)]]
       exact ENNReal.ofReal_le_ofReal (hbound M)
@@ -640,12 +653,12 @@ open ItoIntegralProcessGeneral
 time-indexed Itô isometry the energy of `(φ●B)_u` is `∫_{(0,u]} φ²`, which vanishes
 when `φ` does. -/
 theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ u → φ p = 0) :
+    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ u → φ p = 0) :
     itoProcessCLM hB T u hBmeas φ = 0 := by
   have hzero : ∫ z in (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-      ∂(trimMeasure (μ := μ) T hBmeas) = 0 := by
-    have hae : ∀ᵐ z ∂((trimMeasure (μ := μ) T hBmeas).restrict
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0 := by
+    have hae : ∀ᵐ z ∂((trimMeasureT (μ := μ) T (natFiltration hBmeas)).restrict
         (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω))), (φ z) ^ 2 = 0 := by
       rw [ae_restrict_iff' (measurableSet_band u hBmeas)]
       filter_upwards [hφ] with z hz hzmem
@@ -661,18 +674,19 @@ integral over `[0,T]` is the Itô-integral *process* at time `u`, hence
 the `𝓕_u`-projection of `∫₀ᵀ φ dB` has full norm — and an orthogonal projection that
 preserves the norm is the identity on that vector. -/
 theorem itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), u < p.1 → φ p = 0) :
+    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), u < p.1 → φ p = 0) :
     itoIntegralCLM hB T hBmeas φ = itoProcessCLM hB T u hBmeas φ := by
   have : Fact ((ItoIntegralL2.natFiltration hBmeas u : MeasurableSpace Ω) ≤ mΩ) :=
     ⟨(ItoIntegralL2.natFiltration hBmeas).le u⟩
   set X := itoIntegralCLM hB T hBmeas φ with hX
   -- the band energy is the whole energy: `φ` is carried by `(0,u]`
   have hband : ∫ z in (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
-      ∂(trimMeasure (μ := μ) T hBmeas)
-      = ∫ z, (φ z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) := by
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      = ∫ z, (φ z) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     refine setIntegral_eq_integral_of_ae_compl_eq_zero ?_
-    filter_upwards [hφ, ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas] with z hz hzT hznot
+    filter_upwards [hφ, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)] with z hz
+        hzT hznot
     rw [hz (by by_contra hc; exact hznot ⟨⟨hzT.1, not_lt.mp hc⟩, Set.mem_univ _⟩)]
     ring
   have hnorm :
@@ -697,14 +711,15 @@ switched off after `u`, so its integral is the process value at `u`
 contributes nothing at `u` (`itoProcessCLM_eq_zero_of_vanishes_before`). This is the
 lemma that converts a terminal Itô identity into one for an inner increment. -/
 theorem itoIntegralCLM_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoIntegralCLM hB T hBmeas (restrictAfterCLM T u hBmeas φ)
       = itoIntegralCLM hB T hBmeas φ - itoProcessCLM hB T u hBmeas φ := by
   set R := restrictAfterCLM T u hBmeas φ
-  have hafter : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ u → R p = 0 := by
+  have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ u → R p = 0 := by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ] with p hp hpu
     rw [hp, ite_eq_right (not_lt.mpr hpu)]
-  have hbefore : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), u < p.1 → (φ - R) p = 0 := by
+  have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), u < p.1 → (φ - R) p = 0 :=
+      by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
     rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
   have hkey : itoIntegralCLM hB T hBmeas (φ - R) = itoProcessCLM hB T u hBmeas φ := by

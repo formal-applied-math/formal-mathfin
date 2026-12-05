@@ -8,11 +8,15 @@
 
   Modules are organized in layers, and imports point one way
   (docs/specs/2026-11-07-one-trunk-design.md, §3 I4):
-  * `Probability/` — the roots: discrete and continuous martingales, Brownian motion and Itô calculus, jumps, Gaussian and other laws.
+  * `Probability/` — the roots: discrete and continuous martingales, Brownian motion and Itô
+    calculus, jumps, Gaussian and other laws.
   * `Contracts/`   — the payoff language: payoffs, contracts, measurability and adaptedness.
-  * `Pricing/`     — the trunk: equivalent martingale measures, the FTAPs, state prices, numéraires, replication, completeness, superhedging, contract value.
-  * `Models/`      — limb: Black–Scholes (and the American put), Bachelier, local and stochastic volatility, jumps, rates, credit, binomial, forwards, model-free.
-  * `Risk/`        — limb: law functionals (VaR), coherent risk measures and their duals, credit portfolio risk, exposure.
+  * `Pricing/`     — the trunk: equivalent martingale measures, the FTAPs, state prices, numéraires,
+    replication, completeness, superhedging, contract value.
+  * `Models/`      — limb: Black–Scholes (and the American put), Bachelier, local and stochastic
+    volatility, jumps, rates, credit, binomial, forwards, model-free.
+  * `Risk/`        — limb: law functionals (VaR), coherent risk measures and their duals, credit
+    portfolio risk, exposure.
   * `Choice/`      — limb: utility, portfolios, performance, equilibrium.
   * `Insurance/`   — limb: survival, premiums, compound losses.
   * `Markets/`     — limb: price formation, execution, AMMs and lending.
@@ -157,7 +161,6 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
-public import MathFin.Probability.Brownian.Ito.ItoIntegralHorizonDense
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral

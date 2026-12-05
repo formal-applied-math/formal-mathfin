@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonPairing
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
 public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
@@ -32,6 +33,7 @@ Generalized to an arbitrary common filtration for Heston, 2026-10-18.
 * `uncurry_coe_add`
 * `uncurry_coe_smul`
 * `assembly_isometry`
+* `itoSimple_iocSPT`: the elementary Itô integral of `𝟙_{(a, b] × F}` is `𝟙_F (B_b − B_a)`
 
 ## References
 
@@ -50,6 +52,7 @@ open MathFin.ItoIntegralL2
   (ae_fst_ne_zero_prod timeMeasure_Ioc_inter timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory
 open MathFin.FilteredIto.CommonNoise
+open MathFin.FilteredIto.CommonPredictable (iocSPT)
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -61,6 +64,28 @@ theorem adaptedAt_of_measurable (_hBm : ∀ t, Measurable (B t)) {s : ℝ≥0}
 noncomputable def itoSimple (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) : Ω → ℝ :=
   fun ω ↦ V.value.sum fun p v ↦ v ω * (B p.2 ω - B p.1 ω)
+
+/-- **The elementary Itô integral of a rectangle**: the simple process `𝟙_{(a, b] × F}`, `F ∈ ℱ_a`,
+integrates to `𝟙_F (B_b − B_a)`. -/
+lemma itoSimple_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ) (hBmeas : ∀ t, Measurable (B t))
+    {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[ℱ a] F) :
+    itoSimple hBmeas (iocSPT ℱ hab hbT hF).val =
+      F.indicator fun ω ↦ B b ω - B a ω := by
+  funext ω
+  have hI : (ElementaryPredictableSet.IocProd a b hF).I = {(a, b)} := ite_eq_left hab
+  unfold itoSimple
+  have hsub : (iocSPT ℱ hab hbT hF).val.value.support ⊆ {(a, b)} := fun p hp ↦ by
+    by_contra hp_not'
+    have hp_not : p ∉ (ElementaryPredictableSet.IocProd a b hF).I := by rwa [hI]
+    apply Finsupp.mem_support_iff.mp hp
+    change ((ElementaryPredictableSet.IocProd a b hF).indicator (1 : ℝ)).value p = 0
+    simp [ElementaryPredictableSet.indicator, Finsupp.onFinset_apply, hp_not]
+  rw [Finsupp.sum_of_support_subset _ hsub (fun p v ↦ v ω * (B p.2 ω - B p.1 ω))
+    (fun p _ ↦ by simp), Finset.sum_singleton]
+  simp only [iocSPT, ElementaryPredictableSet.indicator, Finsupp.onFinset_apply, hI,
+    Finset.mem_singleton, ite_true]
+  change F.indicator (fun _ ↦ (1 : ℝ)) ω * (B b ω - B a ω) = _
+  by_cases hω : ω ∈ F <;> simp [hω]
 
 lemma itoSimple_apply (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
