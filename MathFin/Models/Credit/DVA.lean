@@ -88,9 +88,8 @@ theorem expectedNegativeExposure_gaussian [IsProbabilityMeasure ν] {Z : Ω₁ �
   have hVi : Integrable (fun ω ↦ a + b * √s * Z ω) ν :=
     (integrable_const a).add (hZi.const_mul (b * √s))
   have hmean : ∫ ω, (a + b * √s * Z ω) ∂ν = a := by
-    rw [(gaussianReal_const_add (gaussianReal_const_mul hZ (b * √s)) a).integral_eq,
+    rw [(hasLaw_const_add_mul_of_stdNormal hZ a (b * √s)).integral_eq,
       integral_id_gaussianReal]
-    ring
   rw [expectedNegativeExposure_eq_sub_integral hVi, hmean, expectedExposure,
     expectedExposure_gaussian hZ hb hs]
 
