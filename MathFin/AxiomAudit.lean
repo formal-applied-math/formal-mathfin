@@ -3976,3 +3976,18 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.Contract.value_eq_of_equiv
+
+/-- info: 'MathFin.jumpDiffusionIncrementLaw_conv' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.jumpDiffusionIncrementLaw_conv
+
+/-- info: 'MathFin.martingale_compensated_claims' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.martingale_compensated_claims
+
+/-- info: 'MathFin.cramerLundberg_ruin_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.cramerLundberg_ruin_le

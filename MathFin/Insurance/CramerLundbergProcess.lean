@@ -13,11 +13,11 @@ public import Mathlib.Probability.Moments.MGFAnalytic
 
 The surplus of an insurer who collects premium at rate `c` and pays claims `Xₖ` that arrive after
 waiting times `Tₖ` is `U_t = u + c t − ∑_{i<N_t} Xᵢ`, with `N_t` the number of claims by time `t`.
-It rises linearly between claims and falls at claim instants, so it is below zero at some time exactly
-when it is below zero just after some claim: the continuous-time ruin event is the ruin event of the
-embedded random walk `Uₙ = u + ∑_{k<n}(c Tₖ − Xₖ)` (`exists_surplus_neg_iff`). So Lundberg's
-inequality for the walk (`cramerLundberg_embedded_ruin_le`) is Lundberg's inequality for the process
-itself, `ψ(u) ≤ e^{−R u}` (`cramerLundberg_ruin_le`).
+It rises linearly between claims and falls at claim instants, so it is below zero at some time
+exactly when it is below zero just after some claim: the continuous-time ruin event is the ruin
+event of the embedded random walk `Uₙ = u + ∑_{k<n}(c Tₖ − Xₖ)` (`exists_surplus_neg_iff`). So
+Lundberg's inequality for the walk (`cramerLundberg_embedded_ruin_le`) is Lundberg's inequality
+for the process itself, `ψ(u) ≤ e^{−R u}` (`cramerLundberg_ruin_le`).
 
 The counting process is given by its arrival times: `N` counts the claims arrived by `t` when
 `n ≤ N_t ↔ ∑_{k<n} Tₖ ≤ t` (`IsClaimCount`). Nothing here uses that the waiting times are
@@ -136,8 +136,8 @@ theorem cramerLundberg_ruin_le {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω �
 
 /-- **The net-profit condition gives an adjustment coefficient.** Let the claim `X ≥ 0` have a
 moment-generating function finite on a neighbourhood of `R₁ > 0`, and let the premium rate exceed
-the mean claim rate, `c > λ𝔼[X]`. If `λ(M(R₁) − 1) ≥ c R₁` (the claims' moment-generating function is
-large enough somewhere), there is a root `R ∈ (0, R₁]` of the Cramér–Lundberg equation
+the mean claim rate, `c > λ𝔼[X]`. If `λ(M(R₁) − 1) ≥ c R₁` (the claims' moment-generating
+function is large enough somewhere), there is a root `R ∈ (0, R₁]` of the Cramér–Lundberg equation
 `λ(M(R) − 1) − c R = 0`. The function `g(R) = λ(M(R) − 1) − c R` is continuous on the interval, is
 `0` at `0` with slope `λ𝔼[X] − c < 0` there, and is `≥ 0` at `R₁`; the intermediate value theorem
 finds the root. -/
@@ -176,7 +176,8 @@ theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : �
   have hcont : ContinuousOn g (Set.Icc δ R₁) := by
     have : ContinuousOn (mgf X P) (Set.Icc δ R₁) :=
       continuousOn_mgf.mono fun θ hθ ↦ hint hθ.2
-    exact ((this.sub continuousOn_const).const_smul lam).sub (continuousOn_const.mul continuousOn_id)
+    exact ((this.sub continuousOn_const).const_smul lam).sub
+      (continuousOn_const.mul continuousOn_id)
   obtain ⟨R, hR, hgR⟩ := intermediate_value_Icc hδR hcont
     (show (0 : ℝ) ∈ Set.Icc (g δ) (g R₁) from ⟨hgδ.le, by simp only [hg]; linarith⟩)
   exact ⟨R, hδ0.trans_le hR.1, hR.2, hgR⟩

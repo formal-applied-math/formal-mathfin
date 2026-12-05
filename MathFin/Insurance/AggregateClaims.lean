@@ -20,9 +20,9 @@ claims. The classical Lundberg moments need only a first and a second moment of 
 
 They are proved from the claims' integrability alone, by integrating the claim count out
 (`IsCompoundPoisson.integral_compoundSum` and `IsCompoundPoisson.variance_compoundSum`,
-`Probability/Jumps/CompoundPoissonMoments.lean`). Where the claim-size moment generating function is
-finite near `0`, the claims have every moment, so the two statements below, the form read off the
-compound-Poisson cumulant generating function `θ ↦ λ(M(θ) − 1)` at the origin, are their corollaries:
+`Probability/Jumps/CompoundPoissonMoments.lean`). Where the claim-size moment generating function
+is finite near `0`, the claims have every moment, so the two statements below are their
+corollaries:
 
 * `integral_compoundSum_of_poissonCount`: `𝔼[S] = λ·𝔼[X₀]` — with `N` the count up to time `t`
   of a Poisson process of rate `λ`, i.e. `λ := λt`, the aggregate-claims mean `E[S_t] = λtμ₁`;

@@ -21,9 +21,10 @@ laws (`jumpDiffusionIncrementLaw_eq_conv`):
 Its characteristic function is `exp(τψ(t))` with the Lévy–Khintchine exponent
 `ψ(t) = ibt − σ²t²/2 + Λ(φ_ν(t) − 1)` (`charFun_jumpDiffusionIncrementLaw`), so the laws over
 different periods form a convolution semigroup,
-`jumpDiffusionIncrementLaw … s ∗ jumpDiffusionIncrementLaw … t = jumpDiffusionIncrementLaw … (s + t)`
-(`jumpDiffusionIncrementLaw_conv`): Mathlib's `gaussianReal_conv_gaussianReal` for the diffusion and
-`compoundPoissonMeasure_conv` for the jumps. This is the consistency a process with independent
+`jumpDiffusionIncrementLaw … s ∗ jumpDiffusionIncrementLaw … t
+= jumpDiffusionIncrementLaw … (s + t)` (`jumpDiffusionIncrementLaw_conv`): Mathlib's
+`gaussianReal_conv_gaussianReal` for the diffusion and `compoundPoissonMeasure_conv` for the jumps.
+This is the consistency a process with independent
 increments of these laws needs.
 
 ## Main definitions
@@ -48,6 +49,7 @@ and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg m
 ## References
 
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004], Ch. 3-4
+* [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
 
 ## Tags
 
@@ -173,8 +175,10 @@ theorem integral_id_jumpDiffusionIncrementLaw_of_integrable (hν : Integrable id
   have hS := hyp.isCompoundPoisson.integral_compoundSum hJ0
   have hJm : ∫ ω, ω.2.2 0 ∂(jumpDiffusionMeasure (Λ * τ) ν) = ∫ x, x ∂ν :=
     (hJ 0).integral_comp (f := fun x : ℝ ↦ x) aestronglyMeasurable_id
-  rw [jumpDiffusionIncrementLaw, integral_map (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable
-    aestronglyMeasurable_id]
+  rw [jumpDiffusionIncrementLaw]
+  refine (integral_map (f := fun y : ℝ ↦ y) (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable
+    aestronglyMeasurable_id).trans ?_
+  beta_reduce
   unfold jumpDiffusionLogReturn
   rw [integral_add ((integrable_const (b * τ)).add (hZ.const_mul (σ * Real.sqrt τ)))
     (integrable_compoundPoisson hyp.isCompoundPoisson.identDistrib_X hJ0 hyp.N_law hyp.N_indep_J),

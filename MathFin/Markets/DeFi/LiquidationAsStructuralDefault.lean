@@ -89,8 +89,8 @@ theorem prob_isLiquidatable_eq_kmvPD {C_0 D LR μ σ T : ℝ} {Z : Ω → ℝ} (
   exact prob_bsTerminal_lt_eq_kmvPD h (mul_pos hLR hD)
 
 /-- **Probability that an Aave health factor is below `1` at the horizon.** With collateral value
-`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `LognormalHyp`), liquidation threshold `LT > 0` and total debt
-`B + F > 0` at `T`, the probability that `healthFactorV1 < 1` (the whitepaper's liquidation
+`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `LognormalHyp`), liquidation threshold `LT > 0` and total
+debt `B + F > 0` at `T`, the probability that `healthFactorV1 < 1` (the whitepaper's liquidation
 criterion) is the Merton–KMV default probability with barrier `(B + F) / LT`. A check at `T` only,
 not the first passage before `T`. -/
 theorem prob_healthFactorV1_lt_one_eq_kmvPD {C_0 LT B F μ σ T : ℝ} {Z : Ω → ℝ}

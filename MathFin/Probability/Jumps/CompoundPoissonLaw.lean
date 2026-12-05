@@ -30,8 +30,9 @@ integrates the count out. The convolution semigroup
 is then the product of the characteristic functions determining the law
 (`compoundPoissonMeasure_conv`), the compound analogue of Mathlib's
 `poissonMeasure_conv_poissonMeasure`. Where the jump law has the exponential moment `∫ e^{θx} dν`,
-the moment-generating function is `exp(Λ(∫ e^{θx} dν − 1))` (`integral_exp_mul_compoundPoissonMeasure`),
-the aggregate-loss moment-generating function of `Probability/Jumps/CompoundPoissonMGF.lean`.
+the moment-generating function is `exp(Λ(∫ e^{θx} dν − 1))`
+(`integral_exp_mul_compoundPoissonMeasure`), the aggregate-loss moment-generating function of
+`Probability/Jumps/CompoundPoissonMGF.lean`.
 
 ## Main definitions
 
@@ -47,6 +48,7 @@ the aggregate-loss moment-generating function of `Probability/Jumps/CompoundPois
 ## References
 
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004], Ch. 3
+* [K. Sato, *Lévy Processes and Infinitely Divisible Distributions*][Sato1999], Ch. 1
 * [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
 
 ## Tags
@@ -85,7 +87,7 @@ theorem charFun_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [IsProb
       ∂(Measure.infinitePi fun _ : ℕ ↦ ν) = charFun ν t ^ n := by
     have hind : iIndepFun (fun (i : ℕ) (x : ℕ → ℝ) ↦ x i) (Measure.infinitePi fun _ : ℕ ↦ ν) :=
       iIndepFun_infinitePi (P := fun _ : ℕ ↦ ν) (X := fun _ x ↦ x) (by fun_prop)
-    have h := congrFun (hind.charFun_map_fun_finsetSum_eq_prod (s := Finset.range n)
+    have h := congrFun (iIndepFun.charFun_map_fun_finsetSum_eq_prod (s := Finset.range n)
       (fun i _ ↦ (measurable_pi_apply i).aemeasurable) (hind.restrict _)) t
     simp only [Finset.prod_apply, infinitePi_map_eval, Finset.prod_const,
       Finset.card_range] at h
@@ -100,7 +102,8 @@ theorem charFun_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [IsProb
     exact Complex.norm_exp_ofReal_mul_I _
   rw [charFun_apply_real, compoundPoissonMeasure, integral_map
     measurable_sum_range_prod.aemeasurable (by fun_prop), integral_prod _
-    ((integrable_const (1 : ℝ)).mono hm.aestronglyMeasurable (ae_of_all _ fun p ↦ by simp [hb p]))]
+    ((integrable_const (1 : ℝ)).mono hm.aestronglyMeasurable
+      (ae_of_all _ fun p ↦ by simpa only [norm_one] using (hb p).le))]
   calc _ = ∫ n, charFun ν t ^ n ∂(poissonMeasure Λ) := integral_congr_ae (ae_of_all _ hn)
     _ = _ := PoissonPgf.integral_pow_poissonMeasure_complex Λ _
 
