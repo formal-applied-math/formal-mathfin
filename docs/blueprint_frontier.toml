@@ -32,18 +32,18 @@
 # `blueprint_issues check` enforces this.
 
 [[node]]
-label = "thm:cramer-lundberg-claims"
-title = "Cramér–Lundberg claims"
-statement = "In the Cramér–Lundberg model, with claims arriving as a Poisson process of rate λ and i.i.d. claim sizes of mean μ₁, the aggregate claims satisfy E[S_t] = λtμ₁, and the claims process compensated by λμ₁t is a martingale."
-uses = ["thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:lundberg-ruin-bound"
 title = "Lundberg ruin bound"
 statement = "In the Cramér–Lundberg model with an adjustment coefficient R, the ruin probability satisfies ψ(u) ≤ e^{−Ru} for every initial capital u, proved from the Lundberg exponential martingale."
 uses = ["thm:cramer-lundberg-claims", "thm:compound-poisson-mgf"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:compensated-claims-martingale"
+title = "Compensated claims martingale"
+statement = "In the Cramér–Lundberg model, with Poisson arrivals of rate λ and i.i.d. claims of mean μ₁ independent of the arrivals, S_t − λμ₁t is a martingale of the natural filtration of the claims process."
+uses = ["thm:cramer-lundberg-claims"]
 area = "risk/insurance"
 family = "insurance"
 
@@ -609,6 +609,27 @@ uses = ["thm:sde-strong-solution"]
 area = "probability/brownian"
 
 [[node]]
+label = "def:brownian-family"
+title = "Independent Brownian family on a filtration"
+statement = "For an index set J, a Brownian family on a filtration ℱ is a family (B_j)_{j ∈ J} of real Brownian motions, each adapted to ℱ, jointly independent as paths, whose increments after any time s, all members at once, are independent of ℱ_s; each member is then a filtered Brownian motion, and the two-member case is the independent pair under the correlated-noise and Heston modules (the shape of BrownianFiltration in Anoop R. Menon's MindFormal)."
+uses = ["def:brownian-motion"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:reflected-ou-half-normal"
+title = "Reflected Ornstein–Uhlenbeck law at a fixed time"
+statement = "For ν > 0 and G > 0, the Ornstein–Uhlenbeck equation dX = −νX dt + G dW reflected at 0 by the Skorokhod map and started at 0 has, at each time t > 0, the half-normal law of |N(0, G²(1 − e^{−2νt})/(2ν))| (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
+uses = ["thm:reflected-sde-solution", "thm:reflection-principle"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:reflected-sde-solution"
+title = "Reflected SDEs: existence and uniqueness"
+statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or at given floors and caps (the Skorokhod problem), there is a unique continuous adapted solution with its regulator on every horizon (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
+uses = ["thm:sde-strong-solution", "def:brownian-family"]
+area = "probability/brownian"
+
+[[node]]
 label = "thm:stochastic-fubini-process"
 title = "Stochastic Fubini for the integral process"
 statement = "For a jointly measurable integrand satisfying the integrability conditions, the parameter integral and the Itô integral commute as processes in t: almost surely, the identity holds at every t at once."
@@ -840,8 +861,9 @@ area = "risk/aggregation"
 [[node]]
 label = "thm:jarrow-yildirim-index-sde"
 title = "Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet"
-statement = "In the Jarrow–Yildirim model, with Hull–White nominal and real short rates and a lognormal price index driven by correlated Brownian motions, the real rate carries the drift shift −ρ_{rI}σ_rσ_I under the nominal measure, the forward index I·Pʳ/Pⁿ is a martingale under the nominal forward measure with log-variance V(0,T) = ∫₀ᵀ of the correlated quadratic form, and the zero-coupon and year-on-year caplets have their exact prices."
+statement = "In the Jarrow–Yildirim model, with Hull–White nominal and real short rates and a lognormal price index driven by correlated Brownian motions, the real rate's SDE carries the drift −ρ_{rI}σ_rσ_I under the nominal measure at every time (its one-horizon law is proved), the forward index I·Pʳ/Pⁿ is a martingale under the nominal forward measure with log-variance V(0,T) = ∫₀ᵀ of the correlated quadratic form, and the zero-coupon and year-on-year caplets have their exact prices."
 uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zero-coupon-bond-price"]
+core = ["mf-jy-inflation-identification"]
 area = "valuation/term"
 family = "term"
 
@@ -850,6 +872,7 @@ label = "thm:asian-conditioning-bound"
 title = "Asian average-strike call: the conditioning bound and its gap"
 statement = "For the discrete arithmetic average-strike call (S_T − A)⁺ in the Black–Scholes market and a Gaussian linear functional Z of the Brownian path at the fixing dates, the conditional mean E[S_T − A | Z] is a signed sum of exponentials in Z, so that E[(S_T − A)⁺] ≥ E[(E[S_T − A | Z])⁺] with a closed-form right side, and the gap is at most the L¹ distance of S_T − A from its conditional mean."
 uses = ["thm:forward-start-call", "def:gbm"]
+core = ["mf-asian-avgstrike-expsum-gaussian-positive-part", "mf-asian-avgstrike-conditioning-lower-bound", "mf-asian-avgstrike-one-fixing-market-price", "mf-asian-avgstrike-bs-conditioning-bound"]
 area = "valuation/diffusions"
 family = "diffusions"
 

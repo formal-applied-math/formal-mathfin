@@ -46,12 +46,12 @@ theorem continuous_integral_natural_lift (hB : IsFilteredPreBrownian B ℱ μ) (
     (H : Lp ℝ 2 (MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hB.measurable_eval)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       CommonContinuous.itoContinuousMod T hB.measurable_eval (lpLift (natural_le hB) T H) t ω =
-        MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod T hB.measurable_eval H t ω
+        MathFin.FilteredIto.CommonContinuous.itoContinuousMod T hB.measurable_eval H t ω
               := by
   apply MathFin.FilteredIto.ae_forall_eq_of_continuousOn T
     (CommonContinuous.itoContinuousMod_continuousOn hB T hB.measurable_eval hc _)
-    (MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod_continuousOn
-      hB.toIsPreBrownianReal T hB.measurable_eval hc H)
+    (MathFin.FilteredIto.CommonContinuous.itoContinuousMod_continuousOn
+      (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval) T hB.measurable_eval hc H)
   intro t ht
   have he := process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
         hB.measurable_eval) hB T t H

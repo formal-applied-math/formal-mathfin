@@ -10,6 +10,8 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.MetricSpace.Contracting
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # SDE existence/uniqueness via Picard on `E` (build)
 
@@ -94,8 +96,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
 namespace SDEExistence
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -358,7 +361,7 @@ theorem bandEnergy_itoProcessAssembled (hB : IsPreBrownianReal B μ) (T : ℝ≥
       = ∫ u in Set.Ioc (0 : ℝ≥0) s, bandEnergy T u hBmeas φ ∂timeMeasure := by
   rw [itoProcessAssembled,
     bandEnergy_toLp T hBmeas (g := itoContinuousMod T hBmeas φ)
-      (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ)
+      (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ)
       (memLp_itoContinuousMod hB T hBmeas hBcont φ) hsT]
   refine setIntegral_congr_fun measurableSet_Ioc fun t ht ↦ ?_
   have htT : t ≤ T := ht.2.trans hsT

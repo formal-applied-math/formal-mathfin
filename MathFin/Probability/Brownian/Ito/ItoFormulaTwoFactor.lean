@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
 public import MathFin.Probability.Brownian.Ito.ItoProductRule
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Itô's formula for `f(t, X_t, Y_t)` along two Itô processes driven by one Brownian motion
 
@@ -77,6 +78,7 @@ process, stochastic integral, MSC 60H05, MSC 60H10
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 
 /-! ### Convergence in measure of pairs and of negatives -/
 

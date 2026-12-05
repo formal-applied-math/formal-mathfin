@@ -10,6 +10,7 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Ito.ItoFormulaSquaredL2
 public import MathFin.Probability.Brownian.Ito.ItoRiemannSum
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` via the CLM
@@ -83,6 +84,7 @@ namespace MathFin
 namespace ItoIntegralBrownian
 
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralRiemannBridge
+open MathFin.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -283,8 +285,7 @@ lemma itoIntegralCLM_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 →
     itoIntegralCLM hB T hBmeas
         (simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hadap hbdd T n))
       = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
-  rw [itoIntegralCLM_simpleAssemblyHorizon]
-  rw [itoSimpleLp]
+  refine (itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas (stepσ hBmeas hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
     (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hBmeas hadap hbdd T n ω)
 

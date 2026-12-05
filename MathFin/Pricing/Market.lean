@@ -91,6 +91,7 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price;
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset.
+* `Market.price_eq_of_equiv`: statically equivalent contracts have one price, in every market.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
 * `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
@@ -166,6 +167,13 @@ noncomputable def price (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι) : 
 
 theorem deflator_pos (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) : 0 < M.deflator t ω :=
   div_pos (M.numeraire_pos 0 ω) (M.numeraire_pos t ω)
+
+/-- **Statically equivalent contracts have one price**, in every market and under every measure:
+the price is a contract value (`Contracts.Contract.value_eq_of_equiv`). Where one side is only an
+integral with no pricing meaning, or the junk `0`, so is the other. -/
+theorem price_eq_of_equiv (M : Market ι Ω) (Q : Measure Ω) {a b : Contract ι} (h : a ≈ b) :
+    M.price Q a = M.price Q b :=
+  Contract.value_eq_of_equiv h Q _ _
 
 theorem measurable_asset (M : Market ι Ω) (i : ι) (t : ℝ≥0) : Measurable (M.asset i t) :=
   ((M.asset_adapted i t).mono (M.𝓕.le t)).measurable

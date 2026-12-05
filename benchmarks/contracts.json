@@ -1975,7 +1975,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. exists_isPricingMeasure_parity in MathFin/Pricing/DiscreteMarket.lean: OneAsset.exists_isEMM_of_noArbitrage (the one-asset Dalang-Morton-Willinger theorem, mf-dmw-one-asset) gives an equivalent martingale measure Q, which is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, through Martingale.comp along the floor filtration t -> 𝓕 floor(t)); the price in toMarket is the contract value with D = 1 (price_toMarket), and value_forward and value_europeanCall_sub_put (the risk-neutral lemmas of Pricing/Parity.lean applied to the model map discreteAssets S T, the price frozen at the horizon) give the two identities. SCOPE: one asset, undiscounted price in numeraire units (unit numeraire), contracts the forward and the European call and put of Contracts/Instruments/Options.lean; between integer dates the underlying is constant. Not a legal instrument. Axioms-clean."
+        "formalization_scope": "Full formal proof. exists_isPricingMeasure_parity in MathFin/Pricing/DiscreteMarket.lean: OneAsset.exists_isEMM_of_noArbitrage (the one-asset Dalang-Morton-Willinger theorem, mf-dmw-one-asset) gives an equivalent martingale measure Q, which is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, through Martingale.indexComap along the floor filtration t -> 𝓕 floor(t)); the price in toMarket is the contract value with D = 1 (price_toMarket), and value_forward and value_europeanCall_sub_put (the risk-neutral lemmas of Pricing/Parity.lean applied to the model map discreteAssets S T, the price frozen at the horizon) give the two identities. SCOPE: one asset, undiscounted price in numeraire units (unit numeraire), contracts the forward and the European call and put of Contracts/Instruments/Options.lean; between integer dates the underlying is constant. Not a legal instrument. Axioms-clean."
       }
     },
     {
@@ -2132,6 +2132,146 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. Contract.exists_unique_hedge_in_price in MathFin/Pricing/ContractHedge.lean consumes MarketCompletenessInPrice.exists_replicating_strategy_in_price: the claim is the contract's deflated present value pathPV, known at T by Contract.measurable_pathPV_of_le (Contracts/Adapted.lean), and the initial wealth E[pathPV] is Contract.value by definition. Scope: square-integrability of the cash flows is a hypothesis (discharged for bounded models by exists_bound_pathPV); the wealth is in discounted units, cash paid before T being read as held in the numeraire and not modelled as a strategy; the price S0 + (σ·B) is any a.e.-nonzero L2 volatility and is not identified with the contract's own underlying (for the Black–Scholes stock see mf-bs-european-call-hedge-in-stock); payAtHit contracts are excluded. Not a legal instrument."
+      }
+    },
+    {
+      "id": "mf-contract-box-spread-bond",
+      "name": "A Box Spread Is Worth K2 - K1 Zero-Coupon Bonds in Every Model",
+      "domain": "mathematical_finance",
+      "description": "The box spread on strikes K1 and K2 with maturity T, written as a Contract (a bull call spread and a bear put spread), has under every measure Q, deflator D and model X the Contract.value of K2 - K1 zero-coupon bonds paying 1 at T. The equality needs no integrability or no-arbitrage hypothesis: the box and the bonds have the same present value along every scenario under every discount function. Each side is a price when the deflator at T is integrable under a pricing measure; otherwise both are the same junk value.",
+      "code": {
+        "lean": "import MathFin.Pricing.Parity\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A box spread is worth `K₂ − K₁` zero-coupon bonds, in every model. -/\ntheorem value_boxSpread' {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω)\n    (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ) (K₁ K₂ : ℝ) (T : ℝ≥0) :\n    (boxSpread K₁ K₂ T).value Q D X\n      = (K₂ - K₁) * (zeroCouponBond T : Contract Unit).value Q D X :=\n  value_boxSpread Q D X K₁ K₂ T\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Merton, Theory of rational option pricing, Bell J. Econ. Manag. Sci. 4 (1973); Hull, Options, Futures, and Other Derivatives, ch. 12. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Merton1973"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 12"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. value_boxSpread in MathFin/Pricing/Parity.lean: boxSpread_equiv (MathFin/Contracts/Instruments/Options.lean) shows the box and K₂ − K₁ zero-coupon bonds statically equivalent (the same present value along every scenario under every discount, two put–call payoff identities subtracted); Contract.value_eq_of_equiv turns the equivalence into equal values and Contract.value_scale holds without integrability. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-call-asset-or-nothing-digital",
+      "name": "A Call Is an Asset-or-Nothing Call Less K Cash-or-Nothing Calls in Every Model",
+      "domain": "mathematical_finance",
+      "description": "The European call struck at K with maturity T has the same present value along every scenario as an asset-or-nothing call (paying S_T if S_T > K) less K cash-or-nothing calls (paying 1 if S_T > K). Hence under every measure Q, deflator D and model X in which the two digitals' deflated payoffs are integrable, the call's Contract.value is the asset-or-nothing call's value minus K times the cash-or-nothing call's value.",
+      "code": {
+        "lean": "import MathFin.Pricing.Parity\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A call is an asset-or-nothing call less `K` cash-or-nothing calls, in every model. -/\ntheorem value_europeanCall_eq_assetOrNothing_sub_digital' {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)\n    (X : Unit → ℝ≥0 → Ω → ℝ) {K : ℝ} {T : ℝ≥0}\n    (haon : Integrable\n      (fun ω ↦ (assetOrNothingCall K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)\n    (hdig : Integrable\n      (fun ω ↦ (digitalCall K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :\n    (europeanCall K T).value Q D X\n      = (assetOrNothingCall K T).value Q D X - K * (digitalCall K T).value Q D X :=\n  value_europeanCall_eq_assetOrNothing_sub_digital Q D X haon hdig\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 26; Haug, The Complete Guide to Option Pricing Formulas (2007). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 26"
+          },
+          {
+            "key": "Haug2007"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. value_europeanCall_eq_assetOrNothing_sub_digital in MathFin/Pricing/Parity.lean: europeanCall_equiv_assetOrNothing_sub_digital (MathFin/Contracts/Instruments/Options.lean) shows the call statically equivalent to the digital portfolio, through the gap call (gapCall_equiv_assetOrNothing_sub_digital, gapCall_self_equiv); Contract.value_eq_of_equiv, Contract.value_both and Contract.value_scale split the value. The digitals' integrability is a hypothesis. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-knock-in-out-parity",
+      "name": "Knock-In Plus Knock-Out Is the Vanilla in Every Model",
+      "domain": "mathematical_finance",
+      "description": "For the discretely monitored up-and-in and up-and-out barriers on any payoff f (barrier B on underlying i, monitoring dates T :: ts, paid at T), the two contracts together have the same present value along every scenario as f paid at T. Hence under every measure, deflator and model in which the knock-in and the knock-out are integrable, their Contract.values add to the value of f paid at T.",
+      "code": {
+        "lean": "import MathFin.Pricing.Parity\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- Knock-in plus knock-out is the vanilla, in every model. -/\ntheorem value_upAndIn_add_upAndOut' {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (B : ℝ) (f : Payoff ι)\n    (i : ι) (T : ℝ≥0) (ts : List ℝ≥0)\n    (hin : Integrable\n      (fun ω ↦ (upAndIn B f i T ts).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)\n    (hout : Integrable\n      (fun ω ↦ (upAndOut B f i T ts).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :\n    (upAndIn B f i T ts).value Q D X + (upAndOut B f i T ts).value Q D X\n      = (Contract.pay T f).value Q D X :=\n  value_upAndIn_add_upAndOut Q D X B f i T ts hin hout\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Reiner and Rubinstein, Breaking down the barriers, Risk 4(8) (1991); Hull, Options, Futures, and Other Derivatives, ch. 26. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "ReinerRubinstein1991"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 26"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. value_upAndIn_add_upAndOut in MathFin/Pricing/Parity.lean: upAndIn_add_upAndOut_equiv (MathFin/Contracts/Instruments/Options.lean) shows the two barriers together statically equivalent to the vanilla, since the knock-in pays (1 − 1{max < B})·f and the knock-out 1{max < B}·f; Contract.value_both and Contract.value_eq_of_equiv give the values. The barriers' integrability is a hypothesis; monitoring is discrete. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-cap-floor-swaplets",
+      "name": "A Cap Less a Floor Is a Schedule of Swaplets",
+      "domain": "mathematical_finance",
+      "description": "For forward rates carried by underlyings l i and observed at the reset dates T i, with accrual delta and strike K, the cap less the floor on n periods is statically equivalent to the schedule paying delta (L_i - K) at T (i + 1): the two Contracts have the same present value along every scenario under every discount function. No model is used.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.Caplet\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A cap less a floor is a schedule of swaplets, statically. -/\ntheorem cap_sub_floor_equiv' {ι : Type*} (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :\n    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))\n      ≈ payFlows (fun i ↦ T (i + 1))\n          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=\n  cap_sub_floor_equiv ℓ T δ K n\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 29; Brigo and Mercurio, Interest Rate Models: Theory and Practice (2006). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 29"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. cap_sub_floor_equiv in MathFin/Models/Rates/Caplet.lean: the cap and the floor are schedules of payments (payFlows), and caplet i less floorlet i pays δ((L − K)⁺ − (K − L)⁺) = δ(L − K) on every path (max_zero_sub_max_neg_zero_eq_self). The statement is the static equivalence; no value or model statement is made. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-contract-butterfly-price-nonneg",
+      "name": "A Butterfly Has a Nonnegative Price in Every Market",
+      "domain": "mathematical_finance",
+      "description": "The butterfly centred at K with wings h (long calls at K - h and K + h, short two calls at K, all maturing at T) has a nonnegative Market.price in every market and under every measure Q. The reason is pathwise: the butterfly pays the second difference of the convex call payoff, which is nonnegative, and a market's deflator is positive. No integrability is assumed, since a non-integrable payoff's price is the junk value 0, so the statement is a pricing fact when Q is a pricing measure and the three calls are integrable. The convexity of call prices in the strike that it gives under integrability is not stated.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.Spreads\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A butterfly has a nonnegative price in every market. -/\ntheorem price_butterfly_nonneg' {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)\n    (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :\n    0 ≤ M.price Q (butterfly K h T) :=\n  Market.price_butterfly_nonneg M Q K h T\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Merton, Theory of rational option pricing, Bell J. Econ. Manag. Sci. 4 (1973); Hull, Options, Futures, and Other Derivatives, ch. 12. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Merton1973"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 12"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Market.price_butterfly_nonneg in MathFin/Models/ModelFree/Spreads.lean: Contracts.pathPV_butterfly_nonneg bounds the butterfly's present value below by 0 on every path under a discount nonnegative at T (butterfly_payoff_nonneg, the midpoint convexity of the call payoff in the strike), and the market deflator is positive (Market.deflator_pos), so integral_nonneg applies. Axioms-clean."
       }
     }
   ]

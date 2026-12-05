@@ -8,6 +8,7 @@ module
 public import MathFin.Models.StochVol.Heston.CIRRegularity
 public import MathFin.Models.StochVol.Heston.CIRApproximation
 public import MathFin.Probability.Brownian.Ito.Filtered.LipschitzSDE
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # CIRRegularized
@@ -44,6 +45,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
 open MathFin.ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 
 /-- CIR volatility with the square-root coefficient regularized at scale ε. -/
 def cirRegularizedDiffusion (p : Parameters) (ε x : Real) : Real :=

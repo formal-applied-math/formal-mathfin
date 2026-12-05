@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralHorizonDense
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # Infinite-horizon Itô integral on `[0,∞)` as a continuous linear isometry
@@ -19,14 +20,14 @@ on all of `[0,∞)` as a continuous linear map
 
 where `trim_full = (timeMeasure.prod μ).trim 𝓕.predictable_le_prod` is Degenne's
 `L2Predictable timeMeasure μ` (kept unfolded for the `Lp` norm instance, as in
-`ItoIntegralL2.lean`). This is the σ-finite completion: `timeMeasure` (Lebesgue
+`IntegralBase.lean`). This is the σ-finite completion: `timeMeasure` (Lebesgue
 on `ℝ≥0`) is infinite, only σ-finite, so the orthogonal-complement density
 argument cannot use the finite-measure complement shortcut.
 
 ## The mathematical content
 
 The embedding and the Itô isometry on simple processes are already built
-(`ItoIntegralL2.simpleAssembly` / `assembly_isometry`). The one remaining step is
+(`FilteredIto.CommonL2.simpleAssembly` / `assembly_isometry`). The one remaining step is
 **density** of the simple-process embedding in the predictable `L²`. We obtain it
 from the *finite-horizon* density machinery (`ItoIntegralHorizonDense`) by a σ-finite
 exhaustion of the time axis:
@@ -82,6 +83,8 @@ open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
 namespace MathFin
+open MathFin.FilteredIto.CommonL2 (assembly_isometry itoAssembly itoSimpleLp memLp_uncurry_trim
+    simpleAssembly)
 namespace ItoIntegralL2
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -299,11 +302,11 @@ omit hB in
 Orthogonal-complement argument: a `g` orthogonal to the range is a.e. zero
 (`aezeroOfOrth`). -/
 theorem simpleAssembly_denseRange (hBmeas : ∀ t, Measurable (B t)) :
-    DenseRange (simpleAssembly (μ := μ) hBmeas) := by
+    DenseRange (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas) := by
   suffices h_orth_bot :
-      (LinearMap.range (simpleAssembly (μ := μ) hBmeas))ᗮ = ⊥ by
+      (LinearMap.range (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas))ᗮ = ⊥ by
     rw [denseRange_iff_closure_range,
-        ← LinearMap.coe_range (simpleAssembly (μ := μ) hBmeas),
+        ← LinearMap.coe_range (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas),
         ← Submodule.topologicalClosure_coe,
         Submodule.topologicalClosure_eq_top_iff.mpr h_orth_bot, Submodule.top_coe]
   rw [Submodule.eq_bot_iff]
@@ -318,7 +321,8 @@ along the (now dense) `simpleAssembly` via `LinearMap.extendOfNorm`. Its domain
 noncomputable def itoIntegralL2 (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
-  (itoAssembly (μ := μ) hB hBmeas).extendOfNorm (simpleAssembly (μ := μ) hBmeas)
+  (itoAssembly (μ := μ) (hB.isFilteredPreBrownian hBmeas) hBmeas).extendOfNorm
+      (simpleAssembly (μ := μ) hBmeas)
 
 /-- **The unbounded-horizon Itô isometry.** For every `f ∈ Lp 2 trim_full`,
 `‖itoIntegralL2 f‖ = ‖f‖`. -/
@@ -328,16 +332,18 @@ theorem itoIntegralL2_norm (hBmeas : ∀ t, Measurable (B t))
     ‖itoIntegralL2 (μ := μ) hB hBmeas f‖ = ‖f‖ := by
   rw [itoIntegralL2]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
-    (simpleAssembly_denseRange (μ := μ) hBmeas) (assembly_isometry hB hBmeas) f
+    (simpleAssembly_denseRange (μ := μ) hBmeas)
+        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas) f
 
 /-- **The `[0,∞)` integral of a simple process is its explicit simple integral**
 `itoSimpleLp V` (`extendOfNorm` on the dense embedding). -/
 lemma itoIntegralL2_simpleAssembly (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-    itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) = itoSimpleLp hB hBmeas V := by
-  rw [itoIntegralL2, LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hBmeas)
-    ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry hB hBmeas W).le⟩]
-  rfl
+    itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) = itoSimpleLp
+        (hB.isFilteredPreBrownian hBmeas) hBmeas V := by
+  exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hBmeas)
+    ⟨1, fun W ↦ by rw [one_mul]; exact
+        (assembly_isometry (hB.isFilteredPreBrownian hBmeas) hBmeas W).le⟩ V
 
 end ItoIntegralL2
 end MathFin

@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.Ito.ItoDriftIncrementEnergy
 public import MathFin.Probability.Brownian.Ito.ItoDriftWeightedIsometry
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFin.Probability.Brownian.Ito.ItoStepSumFourthMoment
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # The third-moment bound for the true increment (the discrete route, stage 5b)
 
@@ -37,7 +38,8 @@ open scoped NNReal ENNReal
 namespace MathFin.ItoDriftConditional
 
 open MathFin ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge ItoIsometryAdapted
-  ItoIntegralProcessGeneral ItoIntegralProcess QuadraticVariationL2 ItoIntegralBrownian
+  ItoIntegralProcessGeneral QuadraticVariationL2 ItoIntegralBrownian
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess memLp_itoSimpleProcess)
 
 section StageFiveB
 
@@ -107,7 +109,7 @@ private theorem trueIncr_pow4_lintegral_le {n : ℕ} (hn : 0 < n) (k : ℕ) (hk 
             (stepσ hBmeas hD.adapted hD.bdd T (n * 2 ^ p)) from rfl,
       itoProcessCLM_simpleAssemblyHorizon hB T t hBmeas
         (stepσ hBmeas hD.adapted hD.bdd T (n * 2 ^ p))]
-    exact (memLp_itoSimpleProcess hB hBmeas
+    exact (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas
       (stepσ hBmeas hD.adapted hD.bdd T (n * 2 ^ p)).val t).coeFn_toLp
   -- the refined step-sum identification (a.e.)
   have hsumae : ∀ (p : ℕ),

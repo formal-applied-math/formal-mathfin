@@ -12,6 +12,7 @@ public import MathFin.Probability.Martingales.UnifIntegrableL2
 public import MathFin.Probability.Martingales.LocalisationInMeasure
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
 
@@ -73,7 +74,8 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralProcess ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open MathFin.FilteredIto.CommonL2 (itoSimple)
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}

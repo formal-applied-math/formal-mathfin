@@ -25,6 +25,7 @@ public import MathFin.Init
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Discrete.DoobDecomposition
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
+public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
@@ -98,11 +99,11 @@ public import MathFin.Probability.Brownian.UnifPart
 public import MathFin.Probability.Brownian.QuadraticVariationL2
 public import MathFin.Probability.Laws.ExpMin
 public import MathFin.Probability.Laws.ExponentialMGF
-public import MathFin.Probability.Discrete.OptionalSamplingInequality
 public import MathFin.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFin.Probability.Martingales.MartingaleSetIntegral
 public import MathFin.Probability.Analysis.IndepIsometryKernel
 public import MathFin.Probability.Discrete.MartingaleTransform
+public import MathFin.Probability.Martingales.DoobLp
 public import MathFin.Probability.Discrete.DoobLpMaximalInequality
 public import MathFin.Probability.Analysis.ExtendOfNormIsometry
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
@@ -114,6 +115,8 @@ public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 -- Structural / principle modules:
 public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Analysis.ExponentialDiscount
+-- Jensen for the exponential in ENNReal form, and the running integral of a random family
+public import MathFin.Probability.Analysis.MixingJensen
 public import MathFin.Probability.Analysis.Bisection
 -- The straddle form of the bisection method: a step preserves the straddle, and continuity
 -- plus an initial straddle converge the nested endpoints to a root
@@ -150,7 +153,7 @@ public import MathFin.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
 public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
@@ -172,12 +175,6 @@ public import MathFin.Probability.Martingales.PointwiseBracket
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
 -- Covariation of Itô integrals: the bilinear Itô isometry ⟪∫φdB,∫ψdB⟫=⟪φ,ψ⟫ (D1)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
--- The elementary Itô integral as a process `t ↦ (V●B)_t`, with genuine `L²` content
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcess
--- The Itô integral process is an adapted L² martingale (Summit B / B1a)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
--- The elementary Itô integral as a continuous local martingale (Summit B / B3)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingale
 -- The general-integrand Itô integral as an L² martingale on [0,T] (Summit B / B1b)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 -- The deferred time-indexed Itô isometry E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds (B1b refinement)
@@ -289,6 +286,7 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaTDRemainder
 public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeTD
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTD
 public import MathFin.Probability.Brownian.BrownianExpMoment
+public import MathFin.Probability.Brownian.BrownianLinearFunctionals
 public import MathFin.Probability.Brownian.Ito.ItoFormulaLocalized
 public import MathFin.Probability.Brownian.Ito.ItoFormulaItoProcess
 public import MathFin.Probability.Brownian.Ito.ItoFormulaGBM
@@ -336,6 +334,10 @@ public import MathFin.Probability.Martingales.EquivMeasure
 public import MathFin.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFin.Probability.Brownian.SDE.OUSpectral
+-- OU semigroup: the heat flow in moving coordinates
+public import MathFin.Probability.Brownian.SDE.OUSemigroup
+-- its derivatives, the backward equation and the generator on the payoff
+public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
@@ -434,6 +436,7 @@ public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Forwards.TriangleArbitrage
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFin.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
 -- Phase 31: Pricing entry points from IsPreBrownian (composite corollaries)
@@ -622,6 +625,7 @@ public import MathFin.Models.ModelFree.RoperConverse
 -- Phase 13 additions:
 -- Quanto correction derived from a joint-Gaussian FX model (Girsanov-grounded)
 public import MathFin.Models.BlackScholes.QuantoGrounding
+public import MathFin.Models.BlackScholes.QuantoOption
 public import MathFin.Models.BlackScholes.NewtonConvergence
 public import MathFin.Models.Forwards.Black76
 public import MathFin.Models.Forwards.Black76Greeks
@@ -661,6 +665,7 @@ public import MathFin.Models.Binomial.CRRDiscreteIto
 public import MathFin.Models.Binomial.CRRCharFun
 -- CRR → BS in literal closed form `S₀Φ(d₁) − Ke^{−rT}Φ(d₂)` (Φ-landing corollary)
 public import MathFin.Models.Binomial.CRRClosedForm
+public import MathFin.Models.Binomial.CRRDigital
 public import MathFin.Models.BlackScholes.RiskNeutralProbabilities
 -- Phase 22: delta as stock-numeraire probability (Φ(d_1) = Q^(S)(S_T > K))
 public import MathFin.Models.BlackScholes.StockNumeraire
@@ -711,11 +716,17 @@ public import MathFin.Models.Rates.ConvexitySensitivity
 -- Phase 27: KMV-Merton structural derivation (probabilistic content of `kmvPD`)
 public import MathFin.Models.Credit.KMVMertonStructural
 public import MathFin.Models.Credit.MertonMarket
+-- The two-equation calibration of the Merton model
+public import MathFin.Models.Credit.MertonCalibration
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
 public import MathFin.Models.Credit.Cox
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFin.Models.Credit.DefaultDensity
+-- Recovery is not identifiable from the CDS spread; the piecewise-constant hazard bootstrap
+public import MathFin.Models.Credit.HazardBootstrap
+-- Jensen's inequality for the mixed survival: a random intensity survives better than its mean
+public import MathFin.Models.Credit.MixedHazardJensen
 -- CVA under exposure independent of default (Fubini reduction; Gaussian expected exposure in
 -- closed form)
 public import MathFin.Models.Credit.CVA
@@ -755,6 +766,8 @@ public import MathFin.Models.Rates.ForwardMeasure
 public import MathFin.Models.Rates.Inflation
 public import MathFin.Models.Rates.OvernightCompounding
 public import MathFin.Models.Rates.JarrowYildirim
+-- Jarrow-Yildirim: the identification and the real-rate drift shift (eq. 17.9)
+public import MathFin.Models.Rates.JarrowYildirimDynamics
 -- ABCD instantaneous volatility: closed-form integrated variance over a window
 public import MathFin.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price
@@ -803,6 +816,9 @@ public import MathFin.Models.Rates.GSRBond
 public import MathFin.Models.Rates.Jamshidian
 public import MathFin.Models.Credit.DefaultTime
 public import MathFin.Models.Credit.DefaultTimeMesh
+-- The accrual convention on the grid CDS: the risky annuity, CS01, jump to default, and the
+-- first-order mesh bounds for the payment-convention cost
+public import MathFin.Models.Credit.DefaultTimeAccrual
 -- Continuous-time American put option exercise-boundary geometry
 public import MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.PlanePartial
@@ -877,6 +893,8 @@ public import MathFin.Models.BlackScholes.American.AmericanPutEuropeanBound
 public import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFin.Models.Rates.OUHermiteVasicek
+-- the OU semigroup is the Vasicek short rate's transition: variance and expectation
+public import MathFin.Models.Rates.VasicekOUSemigroup
 public import MathFin.Models.Rates.AffineTermStructurePDE
 public import MathFin.Models.Rates.PeriodicCompounding
 public import MathFin.Models.Rates.VasicekYieldNelsonSiegel
@@ -1045,6 +1063,8 @@ public import MathFin.Insurance.EsscherPremium
 -- adjustment equation of the embedded walk
 public import MathFin.Insurance.Lundberg
 public import MathFin.Insurance.CramerLundberg
+-- The first two Lundberg moments of the aggregate claims
+public import MathFin.Insurance.AggregateClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
@@ -1069,6 +1089,7 @@ public import MathFin.Markets.Microstructure.GlostenMilgrom
 public import MathFin.Markets.Microstructure.GlostenMilgromModel
 public import MathFin.Markets.Microstructure.RollSpread
 public import MathFin.Markets.DeFi.ConstantProductLPLognormal
+public import MathFin.Markets.DeFi.LossVersusRebalancing
 public import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 public import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice
 public import MathFin.Markets.DeFi.LPContract

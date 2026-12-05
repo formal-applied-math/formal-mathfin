@@ -24,7 +24,7 @@ probability measure for which `X` is integrable with `𝔼_Q[X] = s₀ e^{rτ}`.
 the reference measure `P`, it is a pricing measure (`Market.isPricingMeasure_oneDate`). The
 information is the time change of the two-step filtration `⊥ ≤ mΩ` along the date `τ`
 (`Market.dateFiltration`), so the martingale is that of `martingale_min_of_condExp_succ`, read
-along the time change (`Martingale.comp`).
+along the time change (`Martingale.indexComap`).
 
 The price of a contract that reads the asset at `τ` only is the integral against `Q` of its payoff,
 discounted by `e^{−rτ}` (`Market.price_pay_obs_oneDate`, `Market.price_europeanCall_oneDate`).
@@ -89,7 +89,7 @@ theorem dateStep_of_not_lt {τ t : ℝ≥0} (h : ¬ t < τ) : dateStep τ t = 1 
 on. It is the two-step filtration read along the step of the date. -/
 noncomputable def dateFiltration (Ω : Type*) [mΩ : MeasurableSpace Ω] (τ : ℝ≥0) :
     Filtration ℝ≥0 mΩ :=
-  (Filtration.twoStep Ω).comp (monotone_dateStep τ)
+  (Filtration.twoStep Ω).indexComap (monotone_dateStep τ)
 
 section DateFiltration
 
@@ -192,7 +192,7 @@ theorem isPricingMeasure_oneDate {Q : Measure Ω} [IsProbabilityMeasure Q] (hQP 
       = fun t ↦ (fun n ↦ deflatedStep X s₀ r τ (min n 1)) (dateStep τ t) :=
     funext fun t ↦ funext fun ω ↦ deflated_oneDate_min P hX s₀ r τ i t ω
   rw [e]
-  exact hmart.comp (monotone_dateStep τ)
+  exact hmart.indexComap (monotone_dateStep τ)
 
 /-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
 pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated

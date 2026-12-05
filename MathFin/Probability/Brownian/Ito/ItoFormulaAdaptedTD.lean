@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaAdapted
 public import MathFin.Probability.Brownian.Ito.ItoFormulaCutoff
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
 public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Itô's formula for `f(t, X_t)` along an Itô process with adapted coefficients
 
@@ -85,6 +86,7 @@ convergence in probability, MSC 60H05, MSC 60H10, MSC 60J60
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -308,8 +310,10 @@ theorem ae_itoContinuousMod_eq_of_le {t : ℝ≥0} (ht : t ≤ T) :
       (Eventually.of_forall fun ω ↦ ?_)).trans
       (itoContinuousMod_modification hB T hBmeas hBcont φT (hs.trans ht)).symm
     rw [hLp]
-  exact ae_forall_eq_of_continuousOn (itoContinuousMod_continuousOn hB t hBmeas hBcont φt)
-    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φT).mono fun ω h ↦
+  exact ae_forall_eq_of_continuousOn
+      (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) t hBmeas hBcont φt)
+    ((itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φT).mono fun ω
+        h ↦
       h.mono (Icc_subset_Icc_right ht))
     fun s hs ↦ hmod s hs.2
 
