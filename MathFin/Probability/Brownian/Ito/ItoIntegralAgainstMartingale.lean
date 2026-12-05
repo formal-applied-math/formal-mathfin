@@ -423,7 +423,7 @@ theorem simpleAssemblyOfMeasure_eq_sum_bands (T : ℝ≥0) (hBmeas : ∀ t, Meas
   refine Lp.ext ?_
   have hbot : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ≠ 0 :=
     (withDensity_absolutelyContinuous (trimMeasureT (μ := μ) T (natFiltration hBmeas))
-      (fun z ↦ ‖(φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2)).ae_le (ae_fst_ne_zero T hBmeas)
+      (fun z ↦ ‖(φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2)).ae_le (ae_fst_ne_zero T)
   have hsum : ⇑(∑ p ∈ V.val.value.support, bandLp T hBmeas φ V p)
       =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
       fun z ↦ ∑ p ∈ V.val.value.support, elemIntegrand p.1 p.2 (V.val.value p) z := by

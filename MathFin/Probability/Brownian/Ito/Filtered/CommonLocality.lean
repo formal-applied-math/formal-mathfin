@@ -208,7 +208,7 @@ theorem coeFn_restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   simp only [afterFactor]
   split_ifs <;> simp
 
-lemma ae_fst_ne_zero (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
+lemma ae_fst_ne_zero (T : ℝ≥0) :
     ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≠ 0 := by
   set 𝓕 := ℱ
   have hbot : MeasurableSet[𝓕.predictable] (({(⊥ : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) :=
@@ -316,7 +316,7 @@ private lemma simpleAssemblyT_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measu
       (afterStepSP T a hBmeas Z hZm C hZb V).val).coeFn_toLp,
     coeFn_smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyT (μ := μ) T ℱ V),
     (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).coeFn_toLp,
-    ae_fst_ne_zero (μ := μ) T hBmeas] with p e1 e2 e3 hp
+    ae_fst_ne_zero (μ := μ) T] with p e1 e2 e3 hp
   rw [show (simpleAssemblyT (μ := μ) T ℱ (afterStepSP T a hBmeas Z hZm C hZb V) :
         ℝ≥0 × Ω → ℝ) p
       = Function.uncurry ⇑(afterStepSP T a hBmeas Z hZm C hZb V).val p from e1, e2,
