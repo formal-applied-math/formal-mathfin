@@ -162,7 +162,7 @@
     {
       "id": "mf-merton-put-call-parity",
       "name": "Merton Jump-Diffusion Put-Call Parity",
-      "description": "C − P = S₀ − Ke^{-rT} for Merton's two Poisson series: the call and the put are each the expectation of its payoff in the jump-diffusion with Merton's lognormal jumps and the compensator, and the discounted put payoff is the call payoff minus the forward plus the strike, the forward being worth S₀.",
+      "description": "For S₀, K, σ, T > 0 and a mean jump size k > −1, Merton's two Poisson series satisfy C − P = S₀ − Ke^{-rT}: the identity is between the series mertonCallPrice and mertonPutPrice. The proof reads each series as the expectation of its payoff in the jump-diffusion with Merton's lognormal jumps, so it is the parity of the discounted payoffs, with the forward worth S₀.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.Jumps.JumpDiffusionMerton\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem merton_put_call_parity_thm {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :\n    MathFin.mertonCallPrice S_0 K r σ T k δ Λ\n        - MathFin.mertonPutPrice S_0 K r σ T k δ Λ\n      = S_0 - K * Real.exp (-r * T) :=\n  MathFin.merton_put_call_parity δ Λ hS_0 hK hσ hT hk\n"

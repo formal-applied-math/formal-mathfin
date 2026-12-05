@@ -64,10 +64,10 @@ conditional spot into the weight — term-by-term the same series.
   `e^{−kΛ}` exactly cancel the jump growth `E[(1+k)^N] = e^{kΛ}`: the
   conditional forwards recombine to the true forward — the risk-neutral
   consistency of Merton's decomposition.
-* `mertonTerm_parity` — term-wise BS put–call parity of the conditional values. Merton's put–call
-  parity of the two prices, `C − P = S₀ − Ke^{−rT}`, is `merton_put_call_parity`
-  (`Models/Jumps/JumpDiffusionMerton.lean`), derived from the general jump-diffusion's call and
-  put and the parity of discounted payoffs.
+* `mertonTerm_parity` — term-wise BS put–call parity of the conditional values, in the `pricing`
+  grind set. Merton's put–call parity of the two prices, `C − P = S₀ − Ke^{−rT}`, is
+  `merton_put_call_parity` (`Models/Jumps/JumpDiffusionMerton.lean`), derived from the general
+  jump-diffusion's call and put and the parity of discounted payoffs.
 
 ## Honest scope
 
