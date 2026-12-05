@@ -20,8 +20,6 @@ strict logarithmic curvature.
 
 * `canonicalLogBoundary_convexOn`: for `0 < k` and `0 ≤ h ≤ k`, the actual log boundary is
   convex on `(0, ∞)`.
-* `zeroDividend_canonicalLogBoundary_convexOn`, `liuRange_canonicalLogBoundary_convexOn`: the
-  same for `0 < k` with no dividend, and for `0 ≤ h` with `h + 1 ≤ k`.
 
 ## Tags
 
@@ -48,13 +46,5 @@ theorem canonicalLogBoundary_convexOn {k h : ℝ} (hk : 0 < k)
     exact (hpos.and (hless.and hnear)).exists
   · intro c d hc hd
     exact canonicalLogBoundary_below_line_time_interval hk hh hhk hc hd
-
-theorem zeroDividend_canonicalLogBoundary_convexOn {k : ℝ} (hk : 0 < k) :
-    ConvexOn ℝ (Ioi 0) (canonicalLogBoundary k 0) :=
-  canonicalLogBoundary_convexOn hk le_rfl hk.le
-
-theorem liuRange_canonicalLogBoundary_convexOn {k h : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) : ConvexOn ℝ (Ioi 0) (canonicalLogBoundary k h) :=
-  canonicalLogBoundary_convexOn (by linarith) hh (by linarith)
 
 end MathFin.BlackScholes.AmericanPut.Stopping

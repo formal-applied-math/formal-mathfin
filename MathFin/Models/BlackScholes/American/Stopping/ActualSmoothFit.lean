@@ -21,8 +21,7 @@ quotients have the same limit, proving the actual boundary derivative.
   boundary, the payoff slope from the boundary to `x` is at most the price slope.
 * `canonicalPrice_slope_tendsto_boundary`: for `0 < k` and `0 ≤ h ≤ k`, the price slope from
   the log boundary tends to `-exp (canonicalLogBoundary k h T)` as `x` decreases to it.
-* `canonicalPrice_smooth_fit`, `zeroDividend_canonicalPrice_smooth_fit`: for `0 < k` and `0 < t`
-  (with `0 ≤ h ≤ k`, or no dividend), the price has right derivative
+* `canonicalPrice_smooth_fit`: for `0 < k`, `0 ≤ h ≤ k` and `0 < t`, the price has right derivative
   `-exp (canonicalLogBoundary k h t)` at the log boundary.
 
 ## Tags
@@ -97,10 +96,5 @@ theorem canonicalPrice_smooth_fit {k h t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hhk
   simp only [Real.coe_toNNReal _ ht.le] at hs
   exact ((hasDerivWithinAt_iff_tendsto_slope' (by simp : canonicalLogBoundary k h t ∉
     Ioi (canonicalLogBoundary k h t))).mpr hs).Ici_of_Ioi
-
-theorem zeroDividend_canonicalPrice_smooth_fit {k t : ℝ} (hk : 0 < k) (ht : 0 < t) :
-    HasDerivWithinAt (fun x => canonicalPrice k 0 x t) (-Real.exp (canonicalLogBoundary k 0 t))
-      (Ici (canonicalLogBoundary k 0 t)) (canonicalLogBoundary k 0 t) :=
-  canonicalPrice_smooth_fit hk le_rfl hk.le ht
 
 end MathFin.BlackScholes.AmericanPut.Stopping

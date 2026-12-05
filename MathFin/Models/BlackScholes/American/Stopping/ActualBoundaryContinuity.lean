@@ -25,8 +25,6 @@ expiry. No smooth-fit or free-boundary differentiability assumption is used.
   log boundary.
 * `canonicalLogBoundary_antitoneOn`: under the same hypotheses the log boundary is antitone on
   `[0, ∞)`.
-* `zeroDividend_canonicalLogBoundary_continuousOn`: for `0 < k` and no dividend, the log
-  boundary is continuous on `[0, ∞)`.
 
 ## Tags
 
@@ -116,9 +114,5 @@ theorem canonicalLogBoundary_antitoneOn {k h : ℝ} (hk : 0 < k)
   intro s hs t ht hst
   exact Real.log_le_log (canonicalStockBoundary_pos hk hh hhk ht)
     (canonicalStockBoundary_antitone hk.le hst)
-
-theorem zeroDividend_canonicalLogBoundary_continuousOn {k : ℝ} (hk : 0 < k) :
-    ContinuousOn (canonicalLogBoundary k 0) (Ici 0) :=
-  canonicalLogBoundary_continuousOn hk le_rfl hk.le
 
 end MathFin.BlackScholes.AmericanPut.Stopping

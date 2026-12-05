@@ -32,10 +32,8 @@ assumed here.
   the price is differentiable in space strictly inside the continuation region.
 * `canonicalStockPrice_gradient_trace`: for `0 < k`, `0 ≤ h ≤ k` and `0 < t`, the stock derivative
   tends to `-1` as the stock decreases to the boundary from above.
-* `canonicalPrice_gradient_trace`, `zeroDividend_canonicalPrice_gradient_trace`,
-  `liuRange_canonicalPrice_gradient_trace`: the log-price derivative tends to
-  `-exp (canonicalLogBoundary k h t)` as `x` decreases to the log boundary, for `0 ≤ h ≤ k`, for
-  no dividend, and for `h + 1 ≤ k`.
+* `canonicalPrice_gradient_trace`: the log-price derivative tends to
+  `-exp (canonicalLogBoundary k h t)` as `x` decreases to the log boundary, for `0 ≤ h ≤ k`.
 
 ## Tags
 
@@ -152,19 +150,5 @@ theorem canonicalPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
   have hd := (canonicalStockPrice_differentiableAt_continuation hk.le ht
     (Real.exp_pos x) hS).hasDerivAt.comp x (Real.hasDerivAt_exp x)
   exact hd.deriv.symm
-
-theorem zeroDividend_canonicalPrice_gradient_trace {k t : ℝ} (hk : 0 < k) (ht : 0 < t) :
-    Tendsto (fun x => deriv (fun y => canonicalPrice k 0 y t) x)
-      (𝓝[>] canonicalLogBoundary k 0 t)
-      (𝓝 (-Real.exp (canonicalLogBoundary k 0 t))) :=
-  canonicalPrice_gradient_trace hk le_rfl hk.le ht
-
-/-- Liu's stronger normalized parameter range is a separate checked checkpoint. -/
-theorem liuRange_canonicalPrice_gradient_trace {k h t : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) (ht : 0 < t) :
-    Tendsto (fun x => deriv (fun y => canonicalPrice k h y t) x)
-      (𝓝[>] canonicalLogBoundary k h t)
-      (𝓝 (-Real.exp (canonicalLogBoundary k h t))) :=
-  canonicalPrice_gradient_trace (by linarith) hh (by linarith) ht
 
 end MathFin.BlackScholes.AmericanPut.Stopping

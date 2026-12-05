@@ -21,17 +21,13 @@ premise or any time differentiability of the boundary.
 * `canonicalStraightDifference_superlevel_interval`: for `0 < k`, `0 ≤ h ≤ k`, `0 < c`, `d ≤ 0`,
   `0 < t` and `0 ≤ ε`, the set of `x` above the log boundary at `t` where the straight-line
   difference of the actual price exceeds `ε` is order-connected.
-* `canonicalStraightDifference_positive_interval`,
-  `zeroDividend_canonicalStraightDifference_positive_interval`,
-  `liuRange_canonicalStraightDifference_positive_interval`: the same for strict positivity,
-  under `0 ≤ h ≤ k`, under no dividend, and under `h + 1 ≤ k`.
+* `canonicalStraightDifference_positive_interval`: the same for strict positivity,
+  under `0 ≤ h ≤ k`.
 * `canonicalLogBoundary_no_return_contact`: under the same parameter hypotheses with `0 < a`,
   there are no `a < T < U` with contact with the line at `T`, boundary strictly below the line on
   `[a, T)` and strictly below it again at `U`.
-* `canonicalLogBoundary_below_line_time_interval`,
-  `zeroDividend_canonicalLogBoundary_below_line_time_interval`,
-  `liuRange_canonicalLogBoundary_below_line_time_interval`: the set of `t > 0` where the log
-  boundary lies strictly below the line `d - c t` is order-connected, in the same three regimes.
+* `canonicalLogBoundary_below_line_time_interval`: the set of `t > 0` where the log
+  boundary lies strictly below the line `d - c t` is order-connected, under `0 ≤ h ≤ k`.
 
 ## Tags
 
@@ -79,18 +75,6 @@ theorem canonicalLogBoundary_no_return_contact {k h c d a T U : ℝ}
   exact no_contact_of_past_line_below_and_terminal_positive hp ha haT hcontact hpast hx hpx
     (fun _ ht => canonicalStraightDifference_positive_interval hk hh hhk hc hd ht)
 
-theorem zeroDividend_canonicalStraightDifference_positive_interval {k c d t : ℝ}
-    (hk : 0 < k) (hc : 0 < c) (hd : d ≤ 0) (ht : 0 < t) :
-    OrdConnected {x | canonicalLogBoundary k 0 t < x ∧
-      0 < straightDifference (canonicalPrice k 0) k 0 c d x t} :=
-  canonicalStraightDifference_positive_interval hk le_rfl hk.le hc hd ht
-
-theorem liuRange_canonicalStraightDifference_positive_interval {k h c d t : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) (hc : 0 < c) (hd : d ≤ 0) (ht : 0 < t) :
-    OrdConnected {x | canonicalLogBoundary k h t < x ∧
-      0 < straightDifference (canonicalPrice k h) k h c d x t} :=
-  canonicalStraightDifference_positive_interval (by linarith) hh (by linarith) hc hd ht
-
 /-- The actual boundary's strict sublevel set below each admissible line is
 an interval in time. This is a derivative-free consequence of the spatial
 comparison invariant and the terminal Hopf argument. -/
@@ -115,15 +99,5 @@ theorem canonicalLogBoundary_below_line_time_interval {k h c d : ℝ}
     (sub_eq_zero.mp hzero) ?_ hU.2
   intro t ht
   exact sub_neg.mp (hpast t ht)
-
-theorem zeroDividend_canonicalLogBoundary_below_line_time_interval {k c d : ℝ}
-    (hk : 0 < k) (hc : 0 < c) (hd : d ≤ 0) :
-    OrdConnected {t | 0 < t ∧ canonicalLogBoundary k 0 t < d-c*t} :=
-  canonicalLogBoundary_below_line_time_interval hk le_rfl hk.le hc hd
-
-theorem liuRange_canonicalLogBoundary_below_line_time_interval {k h c d : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) (hc : 0 < c) (hd : d ≤ 0) :
-    OrdConnected {t | 0 < t ∧ canonicalLogBoundary k h t < d-c*t} :=
-  canonicalLogBoundary_below_line_time_interval (by linarith) hh (by linarith) hc hd
 
 end MathFin.BlackScholes.AmericanPut.Stopping

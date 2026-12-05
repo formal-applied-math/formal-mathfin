@@ -25,9 +25,8 @@ still a separate obligation; strict logarithmic curvature is not asserted.
   stock-price boundary `stockBoundary E σ expiry b` has strictly positive second derivative at
   `T`.
 * `deriv2_comp_neg`: the second derivative of `y ↦ f (−y)` at `x` is that of `f` at `−x`.
-* `dividend_remainingTime_curvature`, `liuRange_remainingTime_curvature`: for `0 < E`, `0 < σ` and
-  `τ > 0`, `remainingTimeBoundary E σ b` has strictly positive second derivative at `τ`
-  (the second under the extra, unused hypothesis `h + 1 ≤ k`).
+* `dividend_remainingTime_curvature`: for `0 < E`, `0 < σ` and `τ > 0`,
+  `remainingTimeBoundary E σ b` has strictly positive second derivative at `τ`.
 * `dividend_boundary_conclusions`: for a `DividendPutSolution`, `0 < E` and `0 < σ`, one has
   `b' < 0` and `b'' ≥ 0` for all `t > 0`, and strictly positive second derivative of
   `remainingTimeBoundary E σ b` for all `τ > 0`.
@@ -67,14 +66,6 @@ theorem dividend_remainingTime_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {
     simp [remainingTimeBoundary,stockBoundary,normalizedTime]
   rw [hfun,deriv2_comp_neg]
   exact dividend_stock_curvature hp hE hσ (neg_neg_of_pos hτ)
-
-/-- The strict stock-curvature milestone on Liu's restricted parameter range.
-This specializes the new proof, not Liu's published argument. -/
-theorem liuRange_remainingTime_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution k h p b) (_hLiu : h + 1 ≤ k) {E σ τ : ℝ}
-    (hE : 0 < E) (hσ : 0 < σ) (hτ : 0 < τ) :
-    0 < deriv (deriv (remainingTimeBoundary E σ b)) τ :=
-  dividend_remainingTime_curvature hp hE hσ hτ
 
 /-- The proposed derivative conclusions together, for the classical pricing
 contract. No additional monotonicity, curvature, or strictness input occurs. -/

@@ -28,11 +28,9 @@ differentiability of the free boundary.
   continuous at `(S, t)`.
 * `canonicalPrice_spatial_deriv_eq_stock`: the log derivative is the stock derivative at `exp x`
   times `exp x`.
-* `canonicalStockPrice_gradient_continuousAt`, `canonicalPrice_gradient_continuousAt`,
-  `zeroDividend_canonicalPrice_gradient_continuousAt`,
-  `liuRange_canonicalPrice_gradient_continuousAt`: for `0 < t` the spatial gradient is jointly
-  continuous in `(x, t)` and `(S, t)`, for `0 < k` with `0 ≤ h ≤ k`, for no dividend, and for
-  `h + 1 ≤ k`.
+* `canonicalStockPrice_gradient_continuousAt`, `canonicalPrice_gradient_continuousAt`: for `0 < t`
+  the spatial gradient is jointly continuous in `(x, t)` and `(S, t)`, for `0 < k` with
+  `0 ≤ h ≤ k`.
 
 ## Tags
 
@@ -136,14 +134,5 @@ theorem canonicalPrice_gradient_continuousAt {k h x t : ℝ} (hk : 0 < k)
   apply (hg.mul he).congr_of_eventuallyEq
   filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz
   exact canonicalPrice_spatial_deriv_eq_stock hk hh hhk hz
-
-theorem zeroDividend_canonicalPrice_gradient_continuousAt {k x t : ℝ} (hk : 0 < k) (ht : 0 < t) :
-    ContinuousAt (fun z : ℝ × ℝ => deriv (fun y => canonicalPrice k 0 y z.2) z.1) (x,t) :=
-  canonicalPrice_gradient_continuousAt hk le_rfl hk.le ht
-
-theorem liuRange_canonicalPrice_gradient_continuousAt {k h x t : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) (ht : 0 < t) :
-    ContinuousAt (fun z : ℝ × ℝ => deriv (fun y => canonicalPrice k h y z.2) z.1) (x,t) :=
-  canonicalPrice_gradient_continuousAt (by linarith) hh (by linarith) ht
 
 end MathFin.BlackScholes.AmericanPut.Stopping

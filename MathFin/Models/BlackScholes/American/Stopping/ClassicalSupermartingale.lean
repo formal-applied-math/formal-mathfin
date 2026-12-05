@@ -95,23 +95,4 @@ theorem brownian_boundary_conclusions {K r q σ : ℝ}
       0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
   ⟨brownian_logBoundary_curvature hp hK hr hσ hτ,brownian_boundary_curvature hp hK hr hσ hτ⟩
 
-/-- The zero-dividend financial milestone, specializing the new comparison proof. -/
-theorem brownian_zeroDividend_boundary_conclusions {K r σ : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : NormalizedPutSolution (normalizedRate r σ) p b)
-    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    (0 ≤ deriv (deriv (fun s : ℝ => Real.log (brownianExerciseBoundary K r 0 σ s.toNNReal/K))) τ) ∧
-      0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r 0 σ s.toNNReal)) τ :=
-  brownian_boundary_conclusions (q := 0) (by simpa [normalizedRate] using hp) hK hr hσ hτ
-
-/-- Liu's physical parameter range as an explicit financial milestone.
-This specializes the new proof rather than formalizing Liu's published argument. -/
-theorem brownian_liuRange_boundary_conclusions {K r q σ : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
-    (_hLiu : q + σ ^ 2 / 2 ≤ r) (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    (0 ≤ deriv (deriv (fun s : ℝ => Real.log (brownianExerciseBoundary K r q σ s.toNNReal/K))) τ) ∧
-      0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
-  brownian_boundary_conclusions hp hK hr hσ hτ
-
 end MathFin.BlackScholes.AmericanPut.Stopping

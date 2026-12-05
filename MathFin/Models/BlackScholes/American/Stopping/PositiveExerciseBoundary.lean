@@ -28,8 +28,7 @@ smooth fit or free-boundary regularity is assumed.
   `t ≥ 0` the canonical price equals the payoff.
 * `canonicalStockBoundary_uniform_pos`: for `0 < k`, `0 ≤ h ≤ k`, there is `A > 0` with the stock
   boundary at least `A` for all `t ≥ 0`.
-* `canonicalStockBoundary_pos`, `zeroDividend_canonicalStockBoundary_pos`: the stock boundary is
-  positive at each `t ≥ 0` (for `h = 0` assuming only `0 < k`).
+* `canonicalStockBoundary_pos`: the stock boundary is positive at each `t ≥ 0`.
 * `exp_canonicalLogBoundary`, `canonicalLogBoundary_initial`, `canonicalLogBoundary_neg`: the
   exponential of the log-boundary is the stock boundary, the log-boundary is `0` at `t = 0` and is
   negative for `t > 0`.
@@ -115,10 +114,6 @@ theorem canonicalStockBoundary_pos {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 ≤ t) : 0 < canonicalStockBoundary k h t := by
   obtain ⟨A,hA,hbound⟩ := canonicalStockBoundary_uniform_pos hk hh hhk
   exact hA.trans_le (hbound t ht)
-
-theorem zeroDividend_canonicalStockBoundary_pos {k t : ℝ} (hk : 0 < k)
-    (ht : 0 ≤ t) : 0 < canonicalStockBoundary k 0 t :=
-  canonicalStockBoundary_pos hk le_rfl hk.le ht
 
 /-- The logarithmic boundary now has a proved positive argument. -/
 noncomputable def canonicalLogBoundary (k h t : ℝ) : ℝ :=

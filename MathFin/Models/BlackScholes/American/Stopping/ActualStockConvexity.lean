@@ -24,11 +24,6 @@ convexity does not assert existence or positivity of classical second derivative
   hypotheses, the stock boundary is strictly decreasing and strictly convex on `(0, ∞)`.
 * `canonicalLogBoundary_locallyLipschitzOn`, `canonicalStockBoundary_locallyLipschitzOn`: under
   the same hypotheses, both boundaries are locally Lipschitz on `(0, ∞)`.
-* `zeroDividend_canonicalLogBoundary_strictAntiOn`,
-  `zeroDividend_canonicalStockBoundary_strictConvexOn`,
-  `liuRange_canonicalLogBoundary_strictAntiOn`, `liuRange_canonicalStockBoundary_strictConvexOn`:
-  the strict decrease and strict stock convexity for `0 < k` with no dividend, and for
-  `h + 1 ≤ k`.
 
 ## Tags
 
@@ -68,22 +63,5 @@ theorem canonicalLogBoundary_locallyLipschitzOn {k h : ℝ} (hk : 0 < k)
 theorem canonicalStockBoundary_locallyLipschitzOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : LocallyLipschitzOn (Ioi 0) (canonicalStockBoundary k h) :=
   (canonicalStockBoundary_strictConvexOn hk hh hhk).convexOn.locallyLipschitzOn isOpen_Ioi
-
-theorem zeroDividend_canonicalLogBoundary_strictAntiOn {k : ℝ} (hk : 0 < k) :
-    StrictAntiOn (canonicalLogBoundary k 0) (Ioi 0) :=
-  canonicalLogBoundary_strictAntiOn hk le_rfl hk.le
-
-theorem liuRange_canonicalLogBoundary_strictAntiOn {k h : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) : StrictAntiOn (canonicalLogBoundary k h) (Ioi 0) :=
-  canonicalLogBoundary_strictAntiOn (by linarith) hh (by linarith)
-
-theorem zeroDividend_canonicalStockBoundary_strictConvexOn {k : ℝ} (hk : 0 < k) :
-    StrictConvexOn ℝ (Ioi 0) (canonicalStockBoundary k 0) :=
-  canonicalStockBoundary_strictConvexOn hk le_rfl hk.le
-
-theorem liuRange_canonicalStockBoundary_strictConvexOn {k h : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) :
-    StrictConvexOn ℝ (Ioi 0) (canonicalStockBoundary k h) :=
-  canonicalStockBoundary_strictConvexOn (by linarith) hh (by linarith)
 
 end MathFin.BlackScholes.AmericanPut.Stopping

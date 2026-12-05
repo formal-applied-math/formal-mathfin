@@ -18,9 +18,6 @@ classical assembly, this theorem has no remaining boundary-smoothness premise.
 * `canonicalPrice_continuousBoundaryPutSolution`: for `0 < k` and `0 ≤ h ≤ k`, the actual price
   `canonicalPrice k h` with the actual log boundary `canonicalLogBoundary k h` is a
   `ContinuousBoundaryPutSolution`.
-* `zeroDividend_canonicalPrice_continuousBoundaryPutSolution`,
-  `liuRange_canonicalPrice_continuousBoundaryPutSolution`: the same for `0 < k` with no
-  dividend, and for `0 ≤ h` with `h + 1 ≤ k`.
 
 ## Tags
 
@@ -69,14 +66,5 @@ theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
       rw [hregion]
       exact ⟨ht,hx⟩
     exact canonicalPrice_continuation_pde hk.le hz
-
-theorem zeroDividend_canonicalPrice_continuousBoundaryPutSolution {k : ℝ} (hk : 0 < k) :
-    ContinuousBoundaryPutSolution k 0 (canonicalPrice k 0) (canonicalLogBoundary k 0) :=
-  canonicalPrice_continuousBoundaryPutSolution hk le_rfl hk.le
-
-theorem liuRange_canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
-    (hh : 0 ≤ h) (hliu : h + 1 ≤ k) :
-    ContinuousBoundaryPutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) :=
-  canonicalPrice_continuousBoundaryPutSolution (by linarith) hh (by linarith)
 
 end MathFin.BlackScholes.AmericanPut.Stopping
