@@ -18,8 +18,8 @@ at any boundary shared by the two time slices.
 
 ## Main results
 
-* `incrementGauge_pos_above_strike`: for a `MonotonePutSolution`, `δ > 0`, `x > 0` and `t > 0`, `incrementGauge p k h δ x t` is strictly
-  positive.
+* `incrementGauge_pos_above_strike`: for a `MonotonePutSolution`, `δ > 0`, `x > 0` and `t > 0`,
+  `incrementGauge p k h δ x t` is strictly positive.
 * `incrementGauge_pos_on_flat_tail`: if `hp` is a `MonotonePutSolution` and `b` is constant on
   `[A, ∞)` with `A > 0`, then `incrementGauge p k h δ x t > 0` for `δ > 0`, `x > b A` and
   `t > A`.

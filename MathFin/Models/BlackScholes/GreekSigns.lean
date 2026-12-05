@@ -33,8 +33,8 @@ trader can read each sign off the formula and the table below.
 Read through the mean value theorem, these signs say that a call is increasing and convex in
 spot, increasing in vol, decreasing and convex in strike, and increasing in rate. This file
 states the signs of the derivatives `deriv V` and `deriv (deriv V)` of the price itself,
-each computed by the lemma cited below (the put column is still the formulas). Stated as properties of the
-price elsewhere: convexity in spot (`bsV_spot_convexOn`),
+each computed by the lemma cited below (the put column is still the formulas). Stated as
+properties of the price elsewhere: convexity in spot (`bsV_spot_convexOn`),
 strict monotonicity in vol (`bsV_strictMonoOn_sigma`), convexity in strike
 (`bsV_strike_convexOn`), and a call non-increasing in the dividend yield (`antitone_bsVDiv_q`,
 `DividendsGreeks.lean`). Monotonicity in spot, strike and rate is not stated as such.

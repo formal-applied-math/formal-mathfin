@@ -338,10 +338,10 @@ theorem lvr_nonneg (hv : ∀ p > 0, HasDerivAt V (V' p) p) (hv' : ∀ p > 0, Has
 risky asset (`V = id`, `V' = 1`, so `V'' = 0`) is worth the price itself,
 `P_t = Real.exp X_t = rebalancingValue … id 1`. This is Itô's formula for `exp` along the log
 price (`poolValue_eq_rebalancingValue_add_correction` at `V = id`, whose curvature term vanishes):
-`P_t = P₀ + ∫₀ᵗ P_s (b_s + ½σ_s²) ds + ∫₀ᵗ P_s σ_s dB_s`, the differential `dP = P(b + ½σ²)ds + PσdB`
-that `rebalancingValue` integrates the holding `x*(P)` against. So `rebalancingValue` is the value
-of the self-financing strategy holding `V'(P)` units, not only a formula with the right terms.
-Almost surely, at every `t ∈ [0, T]` at once. -/
+`P_t = P₀ + ∫₀ᵗ P_s (b_s + ½σ_s²) ds + ∫₀ᵗ P_s σ_s dB_s`, the differential
+`dP = P(b + ½σ²)ds + PσdB` that `rebalancingValue` integrates the holding `x*(P)` against.
+So `rebalancingValue` is the value of the self-financing strategy holding `V'(P)` units, not only
+a formula with the right terms. Almost surely, at every `t ∈ [0, T]` at once. -/
 theorem rebalancingValue_id_eq_price :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
       Real.exp (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b t ω)

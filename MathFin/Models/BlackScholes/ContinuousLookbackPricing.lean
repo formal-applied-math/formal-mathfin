@@ -82,8 +82,8 @@ extremum's law, which is the piece this file's transcription route sidesteps.
 * `lookbackFloatingCall_ge_marketPrice`: **the trunk-grounded comparison**. The same dominance
   composed with the Black-Scholes market's own pricing of the European call
   (`price_europeanCall_eq_bsV`): the lookback call dominates whatever the market charges for the
-  vanilla call struck at the running minimum, so the bound holds at the level of the pricing functional, not only at the
-  level of the transcribed closed form.
+  vanilla call struck at the running minimum, so the bound holds at the level of the pricing
+  functional, not only at the level of the transcribed closed form.
 
 ## References
 
