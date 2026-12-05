@@ -22,7 +22,7 @@ prices the unit payment at `f t / f T` (`Market.priceAt_pay_one_of_numeraire`).
 The Gaussian short-rate models compute it in closed form (`bondPrice_vasicek`,
 `bondPrice_hullWhite`), the caplet is priced through it (`Models/Rates/Caplet.lean`), and the
 deterministic bond formulas are tied to it in `Models/Rates/DeterministicMarket.lean`
-(`Rates.bondPrice_exp_eq_zcb`, `Rates.bondPriceKeyRate_eq_sum_bondPrice`).
+(`Rates.bondPrice_exp_eq_zcbFormula`, `Rates.bondPriceKeyRate_eq_sum_bondPrice`).
 
 ## Main definitions
 
@@ -84,9 +84,10 @@ theorem bondPrice_zero_eq_zeroCurve (Q : Measure Ω) [IsProbabilityMeasure Q]
 
 /-- **A deterministic discount factor prices the bond by its ratio**: when the discount factor
 `D` does not depend on the outcome, `P(t, T) = D T / D t` under any finite measure and any
-information, on either side of maturity. The flat-rate bond `zcb` is this bond price at the curve
+information, on either side of maturity. The flat-rate bond `zcbFormula` is this bond price at the
+curve
 `e^{−rs}`, and the coupon bond at a yield and the key-rate price are sums of cash flows times it,
-the key-rate price with one curve per cash flow (`Rates.bondPrice_exp_eq_zcb`,
+the key-rate price with one curve per cash flow (`Rates.bondPrice_exp_eq_zcbFormula`,
 `Rates.bondPriceDisc_eq_sum_bondPrice`, `Rates.bondPriceKeyRate_eq_sum_bondPrice`). -/
 theorem bondPrice_deterministic (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 : Filtration ℝ≥0 mΩ)
     (D : ℝ≥0 → ℝ) (t T : ℝ≥0) :

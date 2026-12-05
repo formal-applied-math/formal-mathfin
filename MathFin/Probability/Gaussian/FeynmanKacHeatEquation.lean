@@ -49,7 +49,8 @@ This proof does **not** use Itô calculus. The mechanism is:
 * `hasDerivAt_feynmanU_t` / `_x` / `_xx` + `feynmanU_heat_equation` — for sub-Gaussian `h`
   the convolution `u = feynmanU h` is differentiable in `t`, twice in `x`, and solves
   `∂_t u = ½ ∂_xx u` (every derivative falls on the kernel; `h` needs only the growth
-  bound). These make the heat flow load-bearing for the Black–Scholes PDE
+  bound); `deriv_feynmanU_t_eq_half_deriv_deriv` states the equation on `deriv` values. These
+  make the heat flow load-bearing for the Black–Scholes PDE
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`, benchmark `sc-bs-pde-feynman-kac`).
 * `integral_shift_eq_feynmanU`, `ibp_heatKernel`, `tendsto_integral_heatKernel_zero`,
   `hasDerivAt_heatKernel_y` / `_x` / `_x_x`, `integral_heatKernel_shift_eq_one` — the
@@ -1362,6 +1363,19 @@ theorem feynmanU_heat_equation {t : ℝ} (ht : 0 < t) (h : ℝ → ℝ) (x : ℝ
   ext z
   rw [heatKernel_t_eq_half_y_y ht (z - x)]
   ring
+
+/-- **The heat equation on `deriv` values**: for `h` continuous with `|h z| ≤ eᶻ` and `t > 0`,
+`deriv (fun s ↦ feynmanU h s x) t = ½ · deriv (deriv (feynmanU h t)) x`. The three derivatives are
+those of `hasDerivAt_feynmanU_t`, `hasDerivAt_feynmanU_x` and `hasDerivAt_feynmanU_xx`; the
+identity of their kernel integrals is `feynmanU_heat_equation`. -/
+theorem deriv_feynmanU_t_eq_half_deriv_deriv {t : ℝ} (ht : 0 < t) {h : ℝ → ℝ}
+    (hhc : Continuous h) (hh : ∀ z, |h z| ≤ Real.exp z) (x : ℝ) :
+    deriv (fun s ↦ feynmanU h s x) t = (1 / 2) * deriv (deriv (feynmanU h t)) x := by
+  have hdx : deriv (feynmanU h t)
+      = fun y ↦ ∫ z, h z * ((z - y) / t * heatKernel t (z - y)) ∂volume :=
+    funext fun y ↦ (hasDerivAt_feynmanU_x ht hhc hh y).deriv
+  rw [(hasDerivAt_feynmanU_t ht hhc hh x).deriv, hdx, (hasDerivAt_feynmanU_xx ht hhc hh x).deriv]
+  exact feynmanU_heat_equation ht h x
 
 end FeynmanKacHeatEquation
 end MathFin

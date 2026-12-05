@@ -31,21 +31,7 @@
 # nodes) reaches a node with a Lean declaration, or `ground` says what it draws on.
 # `blueprint_issues check` enforces this.
 
-[[node]]
-label = "thm:lundberg-ruin-bound"
-title = "Lundberg ruin bound"
-statement = "In the Cramér–Lundberg model with an adjustment coefficient R, the ruin probability satisfies ψ(u) ≤ e^{−Ru} for every initial capital u, proved from the Lundberg exponential martingale."
-uses = ["thm:cramer-lundberg-claims", "thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
 
-[[node]]
-label = "thm:compensated-claims-martingale"
-title = "Compensated claims martingale"
-statement = "In the Cramér–Lundberg model, with Poisson arrivals of rate λ and i.i.d. claims of mean μ₁ independent of the arrivals, S_t − λμ₁t is a martingale of the natural filtration of the claims process."
-uses = ["thm:cramer-lundberg-claims"]
-area = "risk/insurance"
-family = "insurance"
 
 [[node]]
 label = "thm:panjer-recursion"
@@ -242,6 +228,7 @@ label = "thm:hjm-affine-models"
 title = "HJM recovers Ho–Lee and Vasicek"
 statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
 uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
+core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift"]
 area = "valuation/term"
 family = "term"
 
@@ -258,6 +245,7 @@ label = "thm:hjm-drift-condition"
 title = "HJM drift condition"
 statement = "In the HJM model the discounted bond price is a local martingale if and only if the drift satisfies α = σ∫σ, stated in integrated and pointwise form and with its converse."
 uses = ["thm:hjm-bond-dynamics", "def:hjm-model"]
+core = ["mf-hjm-drift-condition-core"]
 area = "valuation/term"
 family = "term"
 
@@ -368,13 +356,6 @@ statement = "For a jump-diffusion driven by a Brownian motion and a compensated 
 uses = ["thm:ito-formula-c2", "def:ito-integral-clm"]
 area = "probability/jumps"
 
-[[node]]
-label = "thm:jump-diffusion-law"
-title = "Compound-Poisson and jump-diffusion law"
-statement = "The compound-Poisson law with rate Λ > 0 and its convolution semigroup are constructed, and the law of a jump-diffusion built on it, including the variance of the realized variance and the price law, is computed."
-uses = ["thm:compound-poisson-mgf"]
-core = ["mf-jump-diffusion-model-exists", "mf-jump-diffusion-compensator"]
-area = "probability/jumps"
 
 [[node]]
 label = "thm:law-iterated-logarithm"
@@ -634,7 +615,7 @@ label = "thm:stochastic-fubini-process"
 title = "Stochastic Fubini for the integral process"
 statement = "For a jointly measurable integrand satisfying the integrability conditions, the parameter integral and the Itô integral commute as processes in t: almost surely, the identity holds at every t at once."
 uses = ["thm:stochastic-fubini"]
-core = ["sc-stochastic-fubini-ito"]
+core = ["sc-stochastic-fubini-ito", "sc-stochastic-fubini-process"]
 area = "probability/brownian"
 
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)

@@ -71,6 +71,8 @@ stochastic integral against price, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
@@ -93,8 +95,8 @@ from `c.value`. The claim is `Contract.pathPV` itself, not a model-specific clos
 of the contract language that pays at fixed dates is covered. -/
 theorem Contract.exists_unique_hedge_in_price (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hσ : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
     {c : Contract ι} (hc : c.FixedDated) {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}
     (hD : ∀ t, Measurable[natFiltration hBmeas t] (D t))
     (hX : ∀ i t, Measurable[natFiltration hBmeas t] (X i t))
@@ -129,8 +131,8 @@ discounted cash flows of a fixed-dated contract observing and paying at dates `�
 hence square-integrable, and `Contract.exists_unique_hedge_in_price` applies. -/
 theorem Contract.exists_unique_hedge_in_price_of_bounded (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hσ : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
     {c : Contract ι} (hc : c.FixedDated) (D : ℝ≥0 → ℝ) {X : ι → ℝ≥0 → Ω → ℝ}
     (hX : ∀ i t, Measurable[natFiltration hBmeas t] (X i t))
     (hXb : ∀ i t, ∃ C, ∀ ω, |X i t ω| ≤ C)
@@ -166,8 +168,8 @@ theorem Market.exists_unique_hedge_in_price {M : Market ι Ω}
     (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hF : M.𝓕 = natFiltration hBmeas)
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (σ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hσ : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
+    (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
     {c : Contracts.Contract ι} (hc : c.FixedDated)
     (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T)
     (hL2 : MemLp (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (Contracts.scenarioAt M.asset ω))

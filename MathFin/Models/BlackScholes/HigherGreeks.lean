@@ -6,7 +6,6 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.PDE
-public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Higher-order Black–Scholes Greeks
@@ -15,7 +14,7 @@ For the European call price `V(S, σ, τ) = S Φ(d₁) − K e^{-rτ} Φ(d₂)`,
 second- and third-order Greeks, each stated for the price itself:
 
 * **Vanna**: `∂/∂S (∂V/∂σ) = -ϕ(d₁) · d₂ / σ` (`hasDerivAt_S_deriv_bsV_sigma`).
-* **Volga (aka vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ` (`hasDerivAt_deriv_bsV_sigma`).
+* **Volga (aka vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ`, `bsVolga` (`hasDerivAt_deriv_bsV_sigma`).
 * **Charm**: `∂/∂τ (∂V/∂S) = ϕ(d₁) · ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`
   (`hasDerivAt_tau_deriv_bsV_S`).
 * **Speed**: `∂³V/∂S³ = -ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)` (`hasDerivAt_deriv_deriv_bsV_S`).
@@ -41,16 +40,21 @@ the lower-order derivative near the point.
 
 With `ϕ'(z) = -z · ϕ(z)`, each formula is one chain rule plus one product, quotient or
 scalar rule. Volga's, zomma's and ultima's use the shortcut `∂_σ d₁ = -d₂/σ`
-(`hasDerivAt_bsd1_sigma_clean` below), which compresses an otherwise messy quotient-rule
+(`hasDerivAt_bsd1_sigma_clean` in `PDE.lean`), which compresses an otherwise messy quotient-rule
 expression; vanna's uses `∂_S d₁` and collapses via `σ√τ − d₁ = -d₂`; color's and veta's
 use the clean closed form of `∂_τ d₁` (`hasDerivAt_bsd1_tau`).
+
+## Main definitions
+
+* `bsVolga`: the Black–Scholes volga `bsVega · d₁ · d₂ / σ`, the closed form of `∂²V/∂σ²`.
 
 ## Main results
 
 All for `K, σ, S, τ > 0`.
 
 * `hasDerivAt_S_deriv_bsV_sigma`: vanna, `∂/∂S (∂V/∂σ) = −ϕ(d₁) d₂ / σ`.
-* `hasDerivAt_deriv_bsV_sigma`: volga, `∂²V/∂σ² = S ϕ(d₁) √τ d₁ d₂ / σ`.
+* `hasDerivAt_deriv_bsV_sigma`: volga, `∂²V/∂σ² = bsVega · d₁ · d₂ / σ` (`bsVolga`), the
+  derivative of `bsVega` (`PDE.lean`).
 * `hasDerivAt_tau_deriv_bsV_S`: charm, `∂/∂τ (∂V/∂S) = ϕ(d₁) ((r + σ²/2)τ − log(S/K)) / (2στ√τ)`.
 * `hasDerivAt_deriv_deriv_bsV_S`: speed, `∂³V/∂S³ = −ϕ(d₁) (d₁ + σ√τ) / (S² σ² τ)`.
 * `hasDerivAt_tau_deriv_deriv_bsV_S`: color, `∂/∂τ (∂²V/∂S²) =
@@ -60,13 +64,6 @@ All for `K, σ, S, τ > 0`.
   −S ϕ(d₁) √τ (r d₁ / (σ√τ) − (1 + d₁ d₂) / (2τ))`.
 * `hasDerivAt_deriv_deriv_bsV_sigma`: ultima, `∂/∂σ (∂²V/∂σ²) =
   −S ϕ(d₁) √τ (d₁ d₂ (1 − d₁ d₂) + d₁² + d₂²) / σ²`.
-* `hasDerivAt_bsV_SSS`: the `S`-derivative of the gamma formula `ϕ(d₁) / (S σ √τ)`, which is
-  the speed formula.
-* `hasDerivAt_bsV_S_chainRule`, `hasDerivAt_bsV_param_chainRule`: when the volatility is itself
-  a differentiable function `v` of the spot (substituted for both arguments of `bsV`) or of some
-  other parameter, the price's derivative is `Δ_BS + Λ_BS · v'` resp. `Λ_BS · v'`. The first is
-  proved from the joint Fréchet derivative of `bsV` in `(S, σ)`. Both take
-  `DifferentiableAt ℝ v x` and state the slope as `deriv v x`.
 
 ## References
 
@@ -85,22 +82,6 @@ sensitivities, MSC 91G20, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
-
-/-- Clean form: `∂_σ d₁ = -d₂/σ`. Algebraic shortcut for the quotient-rule
-expression in `hasDerivAt_bsd1_sigma`. Useful for higher-order Greeks. -/
-private lemma hasDerivAt_bsd1_sigma_clean (S K r : ℝ) {σ τ : ℝ}
-    (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsd1 S K r s τ) (-(bsd2 S K r σ τ) / σ) σ := by
-  have h := hasDerivAt_bsd1_sigma S K r hσ hτ
-  convert h using 1
-  have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
-  have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
-  have hσ_ne : σ ≠ 0 := hσ.ne'
-  have h_sqrt_sq : Real.sqrt τ ^ 2 = τ := Real.sq_sqrt hτ.le
-  rw [bsd2, bsd1]
-  field_simp
-  rw [show Real.sqrt τ ^ 2 = τ from h_sqrt_sq]
-  ring
 
 /-- **The vanna formula**: the S-derivative of the vega formula is `-ϕ(d₁) · d₂ / σ`. The
 mixed partial of the price itself is `hasDerivAt_S_deriv_bsV_sigma`.
@@ -159,14 +140,17 @@ private lemma hasDerivAt_bsV_volga {K r S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < �
   convert h_full using 1 <;> try rfl
   field_simp
 
+/-- The Black–Scholes **volga** (vomma) `vega · d₁ · d₂ / σ`: the closed form of the second
+derivative of the call price in the volatility (`hasDerivAt_deriv_bsV_sigma`). -/
+noncomputable def bsVolga (K r S T v : ℝ) : ℝ :=
+  bsVega K r S T v * bsd1 S K r v T * bsd2 S K r v T / v
+
 /-- **Volga (vomma)**: `∂²V/∂σ² = vega · d₁ · d₂ / σ`, for the call price itself: vega is
 `∂V/∂σ` at every volatility `σ > 0` (`hasDerivAt_bsV_sigma`), and its σ-derivative is the
 volga formula (`hasDerivAt_bsV_volga`). -/
 theorem hasDerivAt_deriv_bsV_sigma {K r : ℝ} (hK : 0 < K) {S σ τ : ℝ} (hS : 0 < S)
     (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun σ' ↦ bsV K r σ' S τ)
-      (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ * bsd1 S K r σ τ *
-        bsd2 S K r σ τ / σ) σ :=
+    HasDerivAt (deriv fun σ' ↦ bsV K r σ' S τ) (bsVolga K r S τ σ) σ :=
   hasDerivAt_deriv_of_eventually
     ((eventually_gt_nhds hσ).mono fun _ hσ' ↦ hasDerivAt_bsV_sigma hK hS hσ' hτ)
     (hasDerivAt_bsV_volga hS hσ hτ)
@@ -203,7 +187,7 @@ one quotient rule away. Numerator derivative is `ϕ'(d₁) ∂_S d₁ = -d₁ ϕ
 denominator derivative is the constant `σ √τ`. The two contributions carry `d₁`
 and `σ√τ` respectively, which is where the `d₁ + σ√τ` numerator comes from —
 and note the denominator is `S² σ² τ`, not `S² σ √τ`. -/
-lemma hasDerivAt_bsV_SSS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+private lemma hasDerivAt_bsV_SSS {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (fun s ↦ gaussianPDFReal 0 1 (bsd1 s K r σ τ) / (s * σ * Real.sqrt τ))
       (-(gaussianPDFReal 0 1 (bsd1 S K r σ τ) * (bsd1 S K r σ τ + σ * Real.sqrt τ)
@@ -444,61 +428,5 @@ theorem hasDerivAt_deriv_deriv_bsV_sigma {K r : ℝ} (hK : 0 < K)
   hasDerivAt_deriv_of_eventually
     ((eventually_gt_nhds hσ).mono fun _ hv ↦ hasDerivAt_deriv_bsV_sigma hK hS hv hτ)
     (hasDerivAt_bsV_ultima hS hσ hτ)
-
-/-! ### Chain rule when the volatility is itself a function
-
-These hold for any differentiable vol function `v`: the price's derivative is the Black–Scholes
-delta and vega combined with the slope of `v`. -/
-
-/-- **The vol-curve Delta chain rule**: if the implied vol used to price a call is
-itself a differentiable function `v` of the spot/forward — substituted for *both*
-arguments of `bsV` simultaneously, `s ↦ bsV K r (v s) s τ` — the price's derivative at
-`S` is `Δ_BS + Λ_BS · v'`, the ordinary Black-Scholes delta and vega (both evaluated at
-`σ = v S`) combined with the vol curve's own slope `v' = deriv v S`.
-
-The proof is a total derivative: `bsV` is differentiable as a function of `(S, σ) ∈ ℝ × ℝ`
-jointly (`fun_prop` over its elementary pieces, with `Phi`'s own `HasDerivAt` supplied for the
-two composed `Phi ∘ bsd1`, `Phi ∘ bsd2` legs). Its Fréchet derivative `F` is identified on the
-two coordinate directions with `hasDerivAt_bsV_S` and `hasDerivAt_bsV_sigma`, and composing it
-with the path `s ↦ (s, v s)` gives `F (1, v') = F (1, 0) + v' · F (0, 1)`. -/
-theorem hasDerivAt_bsV_S_chainRule {K r : ℝ} (hK : 0 < K) {S τ : ℝ} (hS : 0 < S) {v : ℝ → ℝ}
-    (hσ : 0 < v S) (hτ : 0 < τ) (hv : DifferentiableAt ℝ v S) :
-    HasDerivAt (fun s ↦ bsV K r (v s) s τ)
-      (Phi (bsd1 S K r (v S) τ)
-        + S * gaussianPDFReal 0 1 (bsd1 S K r (v S) τ) * Real.sqrt τ * deriv v S) S := by
-  have h1 : S / K ≠ 0 := div_ne_zero hS.ne' hK.ne'
-  have h2 : v S * Real.sqrt τ ≠ 0 := mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hτ).ne'
-  have hd1 : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ bsd1 p.1 K r p.2 τ) (S, v S) := by
-    unfold bsd1; fun_prop (disch := assumption)
-  have hd2 : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ bsd2 p.1 K r p.2 τ) (S, v S) := by
-    unfold bsd2 bsd1; fun_prop (disch := assumption)
-  have hg : DifferentiableAt ℝ (fun p : ℝ × ℝ ↦ bsV K r p.2 p.1 τ) (S, v S) := by
-    have hP1 := (hasDerivAt_Phi (bsd1 S K r (v S) τ)).differentiableAt.comp (S, v S) hd1
-    have hP2 := (hasDerivAt_Phi (bsd2 S K r (v S) τ)).differentiableAt.comp (S, v S) hd2
-    unfold bsV; fun_prop (disch := assumption)
-  have hF := hg.hasFDerivAt
-  have hS_eq : fderiv ℝ (fun p : ℝ × ℝ ↦ bsV K r p.2 p.1 τ) (S, v S) (1, 0) =
-      Phi (bsd1 S K r (v S) τ) := by
-    have h := hF.comp_hasDerivAt S ((hasDerivAt_id S).prodMk (hasDerivAt_const S (v S)))
-    exact h.unique (hasDerivAt_bsV_S hK hσ hS hτ)
-  have hσ_eq : fderiv ℝ (fun p : ℝ × ℝ ↦ bsV K r p.2 p.1 τ) (S, v S) (0, 1) =
-      S * gaussianPDFReal 0 1 (bsd1 S K r (v S) τ) * Real.sqrt τ := by
-    have h := hF.comp_hasDerivAt (v S) ((hasDerivAt_const (v S) S).prodMk (hasDerivAt_id (v S)))
-    exact h.unique (hasDerivAt_bsV_sigma hK hS hσ hτ)
-  have hlin : ((1 : ℝ), deriv v S) = (1, (0 : ℝ)) + deriv v S • ((0 : ℝ), (1 : ℝ)) := by simp
-  have h := hF.comp_hasDerivAt S ((hasDerivAt_id S).prodMk hv.hasDerivAt)
-  rw [hlin, map_add, map_smul, hS_eq, hσ_eq] at h
-  exact h.congr_deriv (by simp; ring)
-
-/-- **The vol-parameter Vega chain rule**: if the spot/forward is held FIXED and the vol
-moves only through some other parameter `a` (e.g. `α`), the price's derivative in `a` is
-just the ordinary Black-Scholes vega times the vol's own sensitivity, `Λ_BS · v'` — the
-plain one-variable chain rule through `hasDerivAt_bsV_sigma` (no bivariate argument
-needed, since only one argument of `bsV` moves). -/
-theorem hasDerivAt_bsV_param_chainRule {K r S τ : ℝ} (hK : 0 < K) (hS : 0 < S) {v : ℝ → ℝ}
-    {x : ℝ} (hσ : 0 < v x) (hτ : 0 < τ) (hv : DifferentiableAt ℝ v x) :
-    HasDerivAt (fun a ↦ bsV K r (v a) S τ)
-      (S * gaussianPDFReal 0 1 (bsd1 S K r (v x) τ) * Real.sqrt τ * deriv v x) x :=
-  (hasDerivAt_bsV_sigma hK hS hσ hτ).comp x hv.hasDerivAt
 
 end MathFin

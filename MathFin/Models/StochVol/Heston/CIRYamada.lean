@@ -43,6 +43,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -116,7 +117,7 @@ theorem setIntegral_le_of_ae_le_const {F : ℝ≥0 → ℝ} {K : ℝ} (hK : 0 �
     (h : ∀ᵐ s ∂timeMeasure.restrict (Set.Ioc 0 t), F s ≤ K) :
     ∫ s in Set.Ioc 0 t, F s ∂timeMeasure ≤ K * t := by
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t)) :=
-    inferInstanceAs (IsFiniteMeasure (timeMeasureHorizon t))
+    inferInstanceAs (IsFiniteMeasure (timeMeasureT t))
   have hconst : ∫ s in Set.Ioc (0 : ℝ≥0) t, K ∂timeMeasure = K * t := by
     have := setIntegral_timeMeasure_Ioc_eq (fun _ => K) t
     simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at this
@@ -146,7 +147,8 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 include hB hBcont in
 /-- The `L²` Itô process is a.s. linear in its data, simultaneously for all times. -/
-theorem l2ItoProcess_sub (x₀ x₀' : ℝ) (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem l2ItoProcess_sub (x₀ x₀' : ℝ) (β γ β' γ' : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, l2ItoProcess T hBmeas (x₀ - x₀') (β - β') (γ - γ') t ω
       = l2ItoProcess T hBmeas x₀ β γ t ω - l2ItoProcess T hBmeas x₀' β' γ' t ω := by
   refine ae_forall_eq_of_continuousOn T
@@ -168,12 +170,12 @@ theorem l2ItoProcess_sub (x₀ x₀' : ℝ) (β γ β' γ' : Lp ℝ 2 (trimMeasu
 include hB hBcont in
 /-- **The Yamada estimate.** -/
 theorem yamada_estimate (p : YamadaParams) {x₀ κ θ A c : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A)
-    (hc : 0 ≤ c) (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG₁ : ⇑G₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hc : 0 ≤ c) (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG₁ : ⇑G₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => κ * (θ - l2ItoProcess T hBmeas x₀ G₁ H₁ z.1 z.2))
-    (hG₂ : ⇑G₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hG₂ : ⇑G₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => κ * (θ - l2ItoProcess T hBmeas x₀ G₂ H₂ z.1 z.2))
-    (hH : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (H₁ z - H₂ z) ^ 2
+    (hH : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (H₁ z - H₂ z) ^ 2
       ≤ A * |l2ItoProcess T hBmeas x₀ G₁ H₁ z.1 z.2 - l2ItoProcess T hBmeas x₀ G₂ H₂ z.1 z.2| + c)
     {t : ℝ≥0} (htT : t ≤ T) :
     ∫ ω, |l2ItoProcess T hBmeas x₀ G₁ H₁ t ω - l2ItoProcess T hBmeas x₀ G₂ H₂ t ω| ∂μ
@@ -263,16 +265,16 @@ theorem yamada_estimate (p : YamadaParams) {x₀ κ θ A c : ℝ} (hκ : 0 ≤ �
 include hB hBcont in
 /-- **Pathwise uniqueness** under the Yamada condition `(H₁ - H₂)² ≤ A |X - Y|`. -/
 theorem pathwise_unique_of_yamada {x₀ κ θ A : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A)
-    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG₁ : ⇑G₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG₁ : ⇑G₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => κ * (θ - l2ItoProcess T hBmeas x₀ G₁ H₁ z.1 z.2))
-    (hG₂ : ⇑G₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hG₂ : ⇑G₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => κ * (θ - l2ItoProcess T hBmeas x₀ G₂ H₂ z.1 z.2))
-    (hH : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (H₁ z - H₂ z) ^ 2
+    (hH : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (H₁ z - H₂ z) ^ 2
       ≤ A * |l2ItoProcess T hBmeas x₀ G₁ H₁ z.1 z.2 - l2ItoProcess T hBmeas x₀ G₂ H₂ z.1 z.2|) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       l2ItoProcess T hBmeas x₀ G₁ H₁ t ω = l2ItoProcess T hBmeas x₀ G₂ H₂ t ω := by
-  have hH' : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (H₁ z - H₂ z) ^ 2
+  have hH' : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (H₁ z - H₂ z) ^ 2
       ≤ A * |l2ItoProcess T hBmeas x₀ G₁ H₁ z.1 z.2 - l2ItoProcess T hBmeas x₀ G₂ H₂ z.1 z.2|
         + 0 := by
     filter_upwards [hH] with z hz
@@ -340,14 +342,14 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 include hB hBcont in
 /-- **Pathwise uniqueness for the CIR equation** `dV = κ(θ - V) dt + ξ √(V⁺) dB`. -/
 theorem cir_pathwise_unique (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
-    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG₁ : ⇑G₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG₁ : ⇑G₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G₁ H₁ z.1 z.2))
-    (hG₂ : ⇑G₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hG₂ : ⇑G₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G₂ H₂ z.1 z.2))
-    (hH₁ : ⇑H₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH₁ : ⇑H₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G₁ H₁ z.1 z.2))
-    (hH₂ : ⇑H₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH₂ : ⇑H₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G₂ H₂ z.1 z.2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       l2ItoProcess T hBmeas v₀ G₁ H₁ t ω = l2ItoProcess T hBmeas v₀ G₂ H₂ t ω :=
@@ -361,14 +363,14 @@ include hB hBcont in
 /-- **Cauchy estimate** for two regularized CIR solutions. -/
 theorem cir_regularized_cauchy (p : Parameters) (hκ : 0 ≤ p.kappa) {ε δ v₀ : ℝ}
     (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (q : YamadaParams)
-    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG₁ : ⇑G₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (G₁ H₁ G₂ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG₁ : ⇑G₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G₁ H₁ z.1 z.2))
-    (hG₂ : ⇑G₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hG₂ : ⇑G₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G₂ H₂ z.1 z.2))
-    (hH₁ : ⇑H₁ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH₁ : ⇑H₁ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirRegularizedDiffusion p ε (l2ItoProcess T hBmeas v₀ G₁ H₁ z.1 z.2))
-    (hH₂ : ⇑H₂ =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH₂ : ⇑H₂ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirRegularizedDiffusion p δ (l2ItoProcess T hBmeas v₀ G₂ H₂ z.1 z.2))
     {t : ℝ≥0} (htT : t ≤ T) :
     ∫ ω, |l2ItoProcess T hBmeas v₀ G₁ H₁ t ω - l2ItoProcess T hBmeas v₀ G₂ H₂ t ω| ∂μ

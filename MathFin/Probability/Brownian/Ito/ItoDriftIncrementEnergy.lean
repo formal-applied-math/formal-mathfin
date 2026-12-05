@@ -51,6 +51,8 @@ Itô integral, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -92,7 +94,7 @@ private theorem bandIntegral_slice (hBmeas : ∀ t, Measurable (B t)) (ψ : ℝ�
     {Cψ : ℝ} (hψbdd : ∀ s ω, |ψ s ω| ≤ Cψ)
     (u v : ℝ≥0) (hvT : v ≤ T) :
     ∫ z in Set.Ioc u v ×ˢ (Set.univ : Set Ω), Function.uncurry ψ z
-        ∂(trimMeasure (μ := μ) T hBmeas)
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∫ s in Set.Ioc u v, (∫ ω, ψ s ω ∂μ) ∂ItoIntegralL2.timeMeasure := by
   have hpred : IsStronglyPredictable (natFiltration hBmeas) ψ :=
     isStronglyPredictable_of_bdd_adapted_cont hBmeas hψadap hψcont
@@ -104,7 +106,7 @@ private theorem bandIntegral_slice (hBmeas : ∀ t, Measurable (B t)) (ψ : ℝ�
       ((Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ)) :=
     (show StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry ψ) from
       hpred).indicator hband
-  have hint : Integrable (Function.uncurry ψ) (trimMeasure (μ := μ) T hBmeas) :=
+  have hint : Integrable (Function.uncurry ψ) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (MemLp.of_bound hpred.aestronglyMeasurable Cψ
       (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hψbdd z.1 z.2)).integrable one_le_two
   have hUVamb : MeasurableSet (Set.Ioc u v ×ˢ (Set.univ : Set Ω)) :=
@@ -129,23 +131,23 @@ private theorem bandIntegral_slice (hBmeas : ∀ t, Measurable (B t)) (ψ : ℝ�
     · rw [Set.indicator_of_notMem hz]
       simp
   calc ∫ z in Set.Ioc u v ×ˢ (Set.univ : Set Ω), Function.uncurry ψ z
-        ∂(trimMeasure (μ := μ) T hBmeas)
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∫ z, (Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ) z
-          ∂(trimMeasure (μ := μ) T hBmeas) :=
-        (integral_indicator (μ := trimMeasure (μ := μ) T hBmeas)
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+        (integral_indicator (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
           (f := Function.uncurry ψ) hband).symm
     _ = ∫ z, (Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ) z
-          ∂(((timeMeasureHorizon T).prod μ).trim
+          ∂(((timeMeasureT T).prod μ).trim
             (natFiltration hBmeas).predictable_le_prod) := rfl
     _ = ∫ z, (Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ) z
-          ∂((timeMeasureHorizon T).prod μ) :=
+          ∂((timeMeasureT T).prod μ) :=
         (integral_trim (natFiltration hBmeas).predictable_le_prod hsm).symm
     _ = ∫ z, (Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ) z
           ∂((ItoIntegralL2.timeMeasure.prod μ).restrict (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))) := by
-        rw [show (((timeMeasureHorizon T).prod μ : Measure (ℝ≥0 × Ω))
+        rw [show (((timeMeasureT T).prod μ : Measure (ℝ≥0 × Ω))
             = (ItoIntegralL2.timeMeasure.prod μ).restrict
               (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))) from by
-          rw [timeMeasureHorizon, Measure.restrict_prod_eq_prod_univ]]
+          rw [timeMeasureT, Measure.restrict_prod_eq_prod_univ]]
     _ = ∫ z, (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)).indicator
           ((Set.Ioc u v ×ˢ (Set.univ : Set Ω)).indicator (Function.uncurry ψ)) z
           ∂(ItoIntegralL2.timeMeasure.prod μ) :=
@@ -206,13 +208,13 @@ private theorem bandIntegral_slice (hBmeas : ∀ t, Measurable (B t)) (ψ : ℝ�
   (`itoIntegralCLM_of_bdd_adapted_cont`) to the integrand classes. -/
 
 /-- The `n`-th left-endpoint step approximant of the integrand `δ`, as an element of
-the Itô-integrand space (the `simpleAssemblyHorizon` embedding of `stepσ n`). -/
+the Itô-integrand space (the `simpleAssemblyT` embedding of `stepσ n`). -/
 noncomputable def deltaStepLp (hBmeas : ∀ t, Measurable (B t))
     {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ}
     (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))
     (hδbdd : ∀ t ω, |δ t ω| ≤ Dd) (n : ℕ) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-  simpleAssemblyHorizon (μ := μ) T hBmeas (stepσ hBmeas hδadap hδbdd T n)
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hδadap hδbdd T n)
 
 /-- **`L²`-convergence of the step approximants**: `‖δⁿ − δ‖_{L²(trim)} → 0`. The
 terminal Itô isometry `itoIntegralCLM_norm` is an isometry, so the norm of the
@@ -225,10 +227,10 @@ theorem deltaStepLp_tendsto (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
     (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω)
     (hδbdd : ∀ t ω, |δ t ω| ≤ Dd) :
     Tendsto (fun n : ℕ ↦ (deltaStepLp hBmeas hδadap hδbdd n :
-        Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))) atTop
+        Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))) atTop
       (𝓝 (processToLp T hBmeas hδadap hδcont hδbdd)) := by
   refine tendsto_iff_norm_sub_tendsto_zero.mpr ?_
-  have hiso : ∀ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  have hiso : ∀ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       ‖ψ‖ = ‖itoIntegralCLM hB T hBmeas ψ‖ := fun ψ ↦
     (itoIntegralCLM_norm hB T hBmeas ψ).symm
   have hstep : ∀ n : ℕ, itoIntegralCLM hB T hBmeas (deltaStepLp hBmeas hδadap hδbdd n)
@@ -236,7 +238,8 @@ theorem deltaStepLp_tendsto (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
     fun n ↦ itoIntegralCLM_stepσ hB hBmeas hδadap hδbdd T n
   have key : ∀ n : ℕ,
       ‖(deltaStepLp hBmeas hδadap hδbdd n
-          - processToLp T hBmeas hδadap hδcont hδbdd : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))‖
+          - processToLp T hBmeas hδadap hδcont hδbdd : Lp ℝ 2
+              (trimMeasureT (μ := μ) T (natFiltration hBmeas)))‖
       = ‖((memLp_riemannσ hB hBmeas hδadap hδbdd T n).toLp (riemannσ δ T n)
           - itoIntegralCLM hB T hBmeas (processToLp T hBmeas hδadap hδcont hδbdd) :
             Lp ℝ 2 μ)‖ := by
@@ -289,12 +292,13 @@ variable {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)}
 
 /-- The σ-realization `processToLp δ` of the integrand of `hD`, as an element of the
 Itô-integrand space: the `φ` whose Itô integral process `M` is a version of. -/
-noncomputable abbrev IsAdaptedItoDrift.integrand : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+noncomputable abbrev IsAdaptedItoDrift.integrand : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   processToLp T hBmeas hD.adapted hD.continuous hD.bdd
 
 /-- The integrand of `hD` is a.e. the process `δ` itself. -/
 theorem IsAdaptedItoDrift.integrand_coeFn :
-    ⇑hD.integrand =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry δ :=
+    ⇑hD.integrand =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry δ :=
   processToLp_coeFn T hBmeas hD.adapted hD.continuous hD.bdd
 
 end Integrand
@@ -350,9 +354,9 @@ theorem incrementEnergy {u v : ℝ≥0} (huv : u ≤ v) (hvT : v ≤ T) :
           - (itoProcessCLM hB T u hBmeas hD.integrand : Ω → ℝ) ω) ^ 2 ∂μ :=
         integral_congr_ae (((hD.ae_eq v).sub (hD.ae_eq u)).fun_comp (· ^ 2))
     _ = ∫ z in Set.Ioc u v ×ˢ (Set.univ : Set Ω), (hD.integrand z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := clm_band_energy hB hBmeas _ huv hvT
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := clm_band_energy hB hBmeas _ huv hvT
     _ = ∫ z in Set.Ioc u v ×ˢ (Set.univ : Set Ω), Function.uncurry (fun s ω ↦ δ s ω * δ s ω) z
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
         refine integral_congr_ae ?_
         filter_upwards [ae_restrict_of_ae hD.integrand_coeFn] with z hz
         rw [hz, sq]

@@ -66,7 +66,7 @@ private lemma discounted_bsLimit_exercise {r σ T S₀ K : ℝ}
     change ((σ ^ 2 * T).toNNReal : ℝ) = (σ * Real.sqrt T) ^ 2
     rw [Real.coe_toNNReal _ (by positivity), mul_pow, Real.sq_sqrt hT.le]
   have hbs : BSCallHyp (gaussianReal μ v) S₀ K r σ T (fun x ↦ (x - μ) / s) :=
-    ⟨hS₀, hK, hσ, hT, hasLaw_sub_div_of_gaussianReal (HasLaw.id (μ := gaussianReal μ v)) hs hv⟩
+    ⟨⟨hS₀, hσ, hT, hasLaw_sub_div_of_gaussianReal (HasLaw.id (μ := gaussianReal μ v)) hs hv⟩, hK⟩
   have terminal (x : ℝ) : bsTerminal S₀ r σ T ((x - μ) / s) = S₀ * Real.exp x := by
     change S₀ * Real.exp (μ + s * ((x - μ) / s)) = S₀ * Real.exp x
     rw [← mul_div_assoc, mul_div_cancel_left₀ _ hs.ne']

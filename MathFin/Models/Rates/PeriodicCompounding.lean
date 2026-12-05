@@ -13,18 +13,22 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 An account that accrues simple interest `y` per period and reinvests it grows like `(1 + y) ^ n`
 over `n` periods. This file places that geometric growth next to the library's continuously
-compounded zero-coupon bond `zcb r t T = exp (−r (T − t))` (`Models/Rates/ZCB.lean`), in three
+compounded zero-coupon bond `zcbFormula r t T = exp (−r (T − t))` (`Models/Rates/ZCB.lean`), in
+three
 statements:
 
-* `one_add_pow_mul_zcb_log`: compounding at `y > −1` per period is exactly continuous compounding
+* `one_add_pow_mul_zcbFormula_log`: compounding at `y > −1` per period is exactly continuous
+  compounding
   at the equivalent rate `log (1 + y)`, with time measured in periods: discounting the grown
-  balance by `zcb (log (1 + y)) 0 n` returns the initial balance. This is the conversion
+  balance by `zcbFormula (log (1 + y)) 0 n` returns the initial balance. This is the conversion
   `R_c = m · log (1 + R_m / m)` with `m = 1`.
-* `one_add_mul_pow_le_inv_zcb`: at the *same* nominal rate `r`, `n` periods of length `t` (with
+* `one_add_mul_pow_le_inv_zcbFormula`: at the *same* nominal rate `r`, `n` periods of length `t`
+  (with
   `r t ≥ −1`) never out-accrue continuous compounding over the elapsed time `n · t`:
-  `(1 + r t)^n ≤ 1 / zcb r 0 (n t)` (from `1 + x ≤ exp x`).
-* `tendsto_one_add_div_pow_inv_zcb`: splitting a horizon `T` into `n` equal periods,
-  `(1 + r T / n) ^ n → 1 / zcb r 0 T = exp (r T)` (Mathlib's `Real.tendsto_one_add_div_pow_exp`).
+  `(1 + r t)^n ≤ 1 / zcbFormula r 0 (n t)` (from `1 + x ≤ exp x`).
+* `tendsto_one_add_div_pow_inv_zcbFormula`: splitting a horizon `T` into `n` equal periods,
+  `(1 + r T / n) ^ n → 1 / zcbFormula r 0 T = exp (r T)` (Mathlib's
+  `Real.tendsto_one_add_div_pow_exp`).
 
 `eq_mul_pow_of_succ` is the closed form of the recurrence `I (n + 1) = I n · c` that every
 per-period accrual index satisfies. The DeFi protocol modules (`Markets/DeFi/Compound`,
@@ -33,10 +37,12 @@ per-period accrual index satisfies. The DeFi protocol modules (`Markets/DeFi/Com
 ## Main results
 
 * `eq_mul_pow_of_succ`: if `I (n + 1) = I n · c` for every `n`, then `I n = I 0 · c ^ n`.
-* `one_add_pow_mul_zcb_log`: for `y > −1`, `(1 + y) ^ n · zcb (log (1 + y)) 0 n = 1`, so periodic
+* `one_add_pow_mul_zcbFormula_log`: for `y > −1`, `(1 + y) ^ n · zcbFormula (log (1 + y)) 0 n = 1`,
+  so periodic
   compounding at `y` is continuous compounding at the rate `log (1 + y)`.
-* `one_add_mul_pow_le_inv_zcb`: for `r t ≥ −1`, `(1 + r t) ^ n ≤ (zcb r 0 (n t))⁻¹`.
-* `tendsto_one_add_div_pow_inv_zcb`: `(1 + r T / n) ^ n` tends to `(zcb r 0 T)⁻¹ = exp (r T)` as
+* `one_add_mul_pow_le_inv_zcbFormula`: for `r t ≥ −1`, `(1 + r t) ^ n ≤ (zcbFormula r 0 (n t))⁻¹`.
+* `tendsto_one_add_div_pow_inv_zcbFormula`: `(1 + r T / n) ^ n` tends to
+  `(zcbFormula r 0 T)⁻¹ = exp (r T)` as
   `n → ∞`.
 
 ## References
@@ -66,28 +72,28 @@ theorem eq_mul_pow_of_succ {I : ℕ → ℝ} {c : ℝ} (h : ∀ n, I (n + 1) = I
 /-- **Per-period compounding is continuous compounding at the equivalent rate.** With time
 measured in periods, compounding at `y > −1` per period for `n` periods and then discounting by
 the zero-coupon bond at the continuously compounded rate `log (1 + y)` returns exactly one:
-`(1 + y) ^ n · zcb (log (1 + y)) 0 n = 1`. -/
-theorem one_add_pow_mul_zcb_log {y : ℝ} (hy : -1 < y) (n : ℕ) :
-    (1 + y) ^ n * zcb (Real.log (1 + y)) 0 n = 1 := by
-  rw [zcb, ← Real.exp_log (pow_pos (by linarith : (0 : ℝ) < 1 + y) n), Real.log_pow,
+`(1 + y) ^ n · zcbFormula (log (1 + y)) 0 n = 1`. -/
+theorem one_add_pow_mul_zcbFormula_log {y : ℝ} (hy : -1 < y) (n : ℕ) :
+    (1 + y) ^ n * zcbFormula (Real.log (1 + y)) 0 n = 1 := by
+  rw [zcbFormula, ← Real.exp_log (pow_pos (by linarith : (0 : ℝ) < 1 + y) n), Real.log_pow,
     ← Real.exp_add, Real.exp_eq_one_iff]
   ring
 
 /-- **Periodic compounding never out-accrues continuous compounding at the same rate.** For
 `n` periods of length `t` at the nominal rate `r` (with `r t ≥ −1`),
-`(1 + r t) ^ n ≤ 1 / zcb r 0 (n t) = exp (r · n t)`, since `1 + x ≤ exp x`. -/
-theorem one_add_mul_pow_le_inv_zcb {r t : ℝ} (h : -1 ≤ r * t) (n : ℕ) :
-    (1 + r * t) ^ n ≤ (zcb r 0 (n * t))⁻¹ := by
-  rw [zcb, sub_zero, ← Real.exp_neg, neg_neg, show r * (n * t) = n * (r * t) by ring,
+`(1 + r t) ^ n ≤ 1 / zcbFormula r 0 (n t) = exp (r · n t)`, since `1 + x ≤ exp x`. -/
+theorem one_add_mul_pow_le_inv_zcbFormula {r t : ℝ} (h : -1 ≤ r * t) (n : ℕ) :
+    (1 + r * t) ^ n ≤ (zcbFormula r 0 (n * t))⁻¹ := by
+  rw [zcbFormula, sub_zero, ← Real.exp_neg, neg_neg, show r * (n * t) = n * (r * t) by ring,
     Real.exp_nat_mul]
   exact pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (r * t)]) n
 
 /-- **Continuous compounding is the limit of periodic compounding.** Splitting the horizon `T`
 into `n` equal periods at the nominal rate `r`, the accrual factor `(1 + r T / n) ^ n` tends to
-`1 / zcb r 0 T = exp (r T)`. -/
-theorem tendsto_one_add_div_pow_inv_zcb (r T : ℝ) :
-    Tendsto (fun n : ℕ ↦ (1 + r * T / n) ^ n) atTop (𝓝 (zcb r 0 T)⁻¹) := by
-  rw [zcb, sub_zero, ← Real.exp_neg, neg_neg]
+`1 / zcbFormula r 0 T = exp (r T)`. -/
+theorem tendsto_one_add_div_pow_inv_zcbFormula (r T : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 + r * T / n) ^ n) atTop (𝓝 (zcbFormula r 0 T)⁻¹) := by
+  rw [zcbFormula, sub_zero, ← Real.exp_neg, neg_neg]
   exact Real.tendsto_one_add_div_pow_exp (r * T)
 
 end MathFin

@@ -170,7 +170,7 @@ theorem jumpDiffusion_call_eq_integral_bsV {S_0 K r σ T : ℝ} {Z Y : Ω → �
       = ∫ y, ∫ ω, rexp (-r * T) * max (bsTerminal (S_0 * rexp y) r σ T (Z ω) - K) 0 ∂Q
           ∂(Q.map Y) := integral_comp_prodMk_of_indepFun hYZ hY hZ.aemeasurable hprod
     _ = ∫ y, bsV K r σ (S_0 * rexp y) T ∂(Q.map Y) := integral_congr_ae <| ae_of_all _ fun y ↦
-        integral_bsCall_payoff_eq_bsV ⟨mul_pos hS_0 (Real.exp_pos y), hK, hσ, hT, hZ⟩
+        integral_bsCall_payoff_eq_bsV ⟨⟨mul_pos hS_0 (Real.exp_pos y), hσ, hT, hZ⟩, hK⟩
     _ = ∫ ω, bsV K r σ (S_0 * rexp (Y ω)) T ∂Q := integral_map hY hbsV.aestronglyMeasurable
 
 /-- **The discounted terminal price** of a jump-diffusion with an independent jump part `Y` has
@@ -249,13 +249,6 @@ lemma jumpDiffusionTerminal_eq (S_0 r σ T κ z : ℝ) (n : ℕ) (j : ℕ → �
   congr 2
   ring
 
-/-- The sum of the first `n` jump sizes is measurable as a function of the count `n` and the
-jump sizes: the count takes countably many values. -/
-lemma measurable_sum_range_prod :
-    Measurable fun p : ℕ × (ℕ → ℝ) ↦ ∑ i ∈ Finset.range p.1, p.2 i :=
-  measurable_from_prod_countable_right fun n ↦
-    show Measurable fun j : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, j i by fun_prop
-
 /-- The jump part `−κ + ∑_{i<n} jᵢ` is measurable as a function of the count and the jump
 sizes. -/
 lemma measurable_neg_add_sum_range (κ : ℝ) :
@@ -294,6 +287,10 @@ lemma aemeasurable_jumps (h : JumpDiffusionHyp Q Λ Z N J) :
 /-- The jump count is independent of the jump sizes. -/
 lemma N_indep_J (h : JumpDiffusionHyp Q Λ Z N J) : IndepFun N (fun ω i ↦ J i ω) Q :=
   h.N_indep.comp measurable_id measurable_snd
+
+/-- The jump count and jump sizes of a jump-diffusion form a compound-Poisson random sum. -/
+lemma isCompoundPoisson (h : JumpDiffusionHyp Q Λ Z N J) : IsCompoundPoisson Q Λ N J :=
+  ⟨h.N_law, h.J_indep, h.J_ident, h.N_indep_J⟩
 
 /-- The diffusion sample is independent of the jump count and the jump sizes together:
 `indepFun_prodMk_of_indepFun_prodMk` re-associates the model's mutual independence. -/

@@ -100,6 +100,8 @@ random coefficients, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -303,7 +305,7 @@ the modification property `itoContinuousMod_modification`; after it, the CLM pro
 its terminal value (`itoProcessCLM_eq_terminal_of_ge`, `itoProcessCLM_terminal_eq`). -/
 theorem itoContinuousMod_min_ae_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
     itoContinuousMod T hBmeas φ (min t T) =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) := by
   rcases le_total t T with htT | hTt
   · rw [min_eq_left htT]

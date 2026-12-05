@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFin.Models.Rates.ShortRate
 public import MathFin.Models.Rates.VasicekSDEGaussian
 public import MathFin.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 public import Mathlib.Algebra.Ring.IsFormallyReal
@@ -27,7 +28,7 @@ has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
 
 ## Main results
 
-* `vasicekSDEMean_physical_eq_riskNeutral`: an algebraic identity of closed forms
+* `vasicekSDEMean_physical_eq_riskAdjusted`: an algebraic identity of closed forms
   (`κ ≠ 0`): `vasicekSDEMean` at level `θ` equals `vasicekSDEMean` at the risk-adjusted level
   `θ − λσ/κ` plus `λσ·B(T)`; the analogue of `bsTerminal_physical_eq_riskNeutral`.
 * `vasicekShortRate_hasLaw_girsanov`: under `Q_λ`, `r_T ~ N(mean_θ − λσ·B(T), var)`. By the
@@ -35,6 +36,10 @@ has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
 * `vasicekBondPrice_girsanov`: the `Q_λ`-price of the zero-coupon bond,
   `𝔼_{Q_λ}[exp(−∫₀ᵀ r_s ds)]`, equals `𝔼_μ[exp(−∫₀ᵀ r_s ds)]` at level `θ − λσ/κ`, in
   closed form `exp(−M_{θ−λσ/κ}(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`).
+* `vasicekBondPrice_girsanov_affine`: the same price in the affine form
+  `A_{θ−λσ/κ}(T)·exp(−B(T)·r₀)` (`vasicekBondFormula`), by `vasicekBondPrice_affine`.
+* `value_zeroCouponBond_vasicek_girsanov`: that price is the value under `Q_λ` of the contract
+  `zeroCouponBond T`, discounted by `exp(−∫₀ᵗ r_s ds)` (`shortRateDiscount`).
 * `vasicekShortRate_hasLaw_esscherTilt`: a static Esscher tilt of `r_T`'s own normalised driver
   under which `r_T` has the same law `N(mean_θ − λσ·B(T), var)`. The tilt reproduces the
   terminal marginal only: it is `T`-dependent, does not make `B + λt` a Brownian motion, and
@@ -68,10 +73,10 @@ open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 open WienerIntegralL2
 
-/-- **Real-world vs. risk-neutral Vasicek mean.** An algebraic identity of the closed form
-`vasicekSDEMean`, for `κ ≠ 0`: replacing the long-run level `θ` by the risk-neutral level
+/-- **Real-world vs. risk-adjusted Vasicek mean.** An algebraic identity of the closed form
+`vasicekSDEMean`, for `κ ≠ 0`: replacing the long-run level `θ` by the risk-adjusted level
 `θ − lamσ/κ` changes the terminal mean by `−lamσ·(1 − e^{−κT})/κ`. -/
-theorem vasicekSDEMean_physical_eq_riskNeutral (r₀ θ κ σ lam T : ℝ) (hκ : κ ≠ 0) :
+theorem vasicekSDEMean_physical_eq_riskAdjusted (r₀ θ κ σ lam T : ℝ) (hκ : κ ≠ 0) :
     vasicekSDEMean r₀ θ κ T
       = vasicekSDEMean r₀ (θ - lam * σ / κ) κ T
         + lam * σ * vasicekBondB κ T := by
@@ -85,24 +90,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-! ### The kernel `e^{−κ(T−s)}`: mass and `L²`-norm -/
 
-/-- **The mass of the Vasicek kernel**: `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` (`κ ≠ 0`), by the FTC with
-antiderivative `e^{−κ(T−s)}/κ`. It is the covariance of `∫₀ᵀ e^{−κ(T−s)} dB_s` with `B_T`. -/
+/-- **The mass of the Vasicek kernel**: `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` (`κ ≠ 0`), the one kernel
+integral `integral_exp_neg_mul_sub` at `m = κ`. It is the covariance of `∫₀ᵀ e^{−κ(T−s)} dB_s`
+with `B_T`. -/
 lemma integral_vasicekKernel (κ T : ℝ) (hκ : κ ≠ 0) :
-    ∫ u in (0 : ℝ)..T, vasicekKernel κ T u = vasicekBondB κ T := by
-  have hderiv (u : ℝ) : HasDerivAt (fun u : ℝ ↦ Real.exp (-(κ * (T - u))) / κ)
-      (vasicekKernel κ T u) u := by
-    have harg : HasDerivAt (fun u ↦ -(κ * (T - u))) κ u := by
-      have h : HasDerivAt (fun u ↦ -(κ * (T - u))) (-(κ * (-1))) u := by
-        apply HasDerivAt.neg; apply HasDerivAt.const_mul
-        simpa using (hasDerivAt_id u).const_sub T
-      simpa using h
-    refine (harg.exp.div_const κ).congr_deriv ?_
-    simp only [vasicekKernel]
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u)
-    (by apply Continuous.intervalIntegrable; unfold vasicekKernel; fun_prop)]
-  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, sub_zero, vasicekBondB]
-  ring
+    ∫ u in (0 : ℝ)..T, vasicekKernel κ T u = vasicekBondB κ T :=
+  integral_exp_neg_mul_sub κ T hκ
 
 /-- `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` for the `L²` element of the kernel. -/
 lemma integral_vasicekKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
@@ -129,7 +122,7 @@ representation `r_T = mean_θ + σ∫₀ᵀ e^{−κ(T−s)} dB_s` has law
 
 the Cameron–Martin shift `wienerIntegralLp_hasLaw_girsanov` moves the mean of the Wiener integral
 by `−lam·∫₀ᵀ e^{−κ(T−s)} ds = −lam·B(T)` and keeps its variance. By
-`vasicekSDEMean_physical_eq_riskNeutral` the mean is `vasicekSDEMean r₀ (θ − lam·σ/κ) κ T`, the law
+`vasicekSDEMean_physical_eq_riskAdjusted` the mean is `vasicekSDEMean r₀ (θ − lam·σ/κ) κ T`, the law
 of the Vasicek short rate at the risk-adjusted level. That the representation solves the SDE is
 cited, not proved. -/
 theorem vasicekShortRate_hasLaw_girsanov (hB : IsPreBrownianReal B μ) (r₀ θ σ lam : ℝ) {κ : ℝ}
@@ -182,6 +175,36 @@ theorem vasicekBondPrice_girsanov (hB : IsPreBrownianReal B μ) (r₀ θ σ lam 
   congr 1
   simp only [vasicekIntegratedMean]
   ring
+
+/-- **The Vasicek bond price under the Girsanov measure, in closed form.** The `Q_λ`-price of the
+zero-coupon bond is the affine Vasicek price at the risk-adjusted level `θ − lam·σ/κ`,
+
+  `𝔼_{Q_λ}[exp(−∫₀ᵀ r_s ds)] = A_{θ−lam·σ/κ}(T)·exp(−B(T)·r₀)`,
+
+the composition of `vasicekBondPrice_girsanov` with the affine term structure
+`vasicekBondPrice_affine`. -/
+theorem vasicekBondPrice_girsanov_affine (hB : IsPreBrownianReal B μ) (r₀ θ σ lam : ℝ) {κ : ℝ}
+    (hκ : 0 < κ) (T : ℝ≥0) :
+    ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω))
+        ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2)))
+      = vasicekBondFormula (θ - lam * σ / κ) σ κ T r₀ :=
+  (vasicekBondPrice_girsanov hB r₀ θ σ lam hκ T).trans
+    (vasicekBondPrice_affine hB r₀ (θ - lam * σ / κ) σ hκ T)
+
+/-- **The Vasicek zero-coupon bond under the Girsanov measure, as a contract value.** Under `Q_λ`,
+with the discount factor `exp(−∫₀ᵗ r_s ds)` of the Vasicek short rate at level `θ`
+(`shortRateDiscount`), the contract `zeroCouponBond T` is worth the affine price at the
+risk-adjusted level, `A_{θ−lam·σ/κ}(T)·exp(−B(T)·r₀)` (`Contract.value_pay`, then
+`vasicekBondPrice_girsanov_affine`). -/
+theorem value_zeroCouponBond_vasicek_girsanov {ι : Type*} (hB : IsPreBrownianReal B μ)
+    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : 0 < κ) (X : ι → ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
+    (Contracts.zeroCouponBond T : Contracts.Contract ι).value
+        (μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2)))
+        (Contracts.shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)) X
+      = vasicekBondFormula (θ - lam * σ / κ) σ κ T r₀ := by
+  rw [← vasicekBondPrice_girsanov_affine hB r₀ θ σ lam hκ T, Contracts.zeroCouponBond,
+    Contracts.Contract.value_pay]
+  simp [Contracts.shortRateDiscount, Contracts.Payoff.eval]
 
 /-- **Vasicek terminal law with the risk-adjusted mean, under a static Esscher tilt of the
 terminal driver.** For `κ > 0` and `T > 0`, let `r_T = mean_θ + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` be the

@@ -228,7 +228,7 @@ landmarks = [
   "MathFin.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
   "MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "MathFin.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
-  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualActualContactRule_optimal",
+  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
 ]
 
 [[cell]]
@@ -281,7 +281,7 @@ blurb = "bonds and curves, durations, short-rate and affine models, HJM, forward
 modules = ["MathFin.Models.Rates"]
 subjects = ["MSC 91G30", "JEL E43"]
 landmarks = [
-  "MathFin.forwardMeasure_price", "MathFin.vasicekBondPrice_solves_pde", "MathFin.HJM.HJMModel",
+  "MathFin.forwardMeasure_price", "MathFin.vasicekBondFormula_solves_pde", "MathFin.HJM.HJMModel",
   "MathFin.Contracts.value_caplet_black76", "MathFin.bondPortfolio_immunization_first_order",
   "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
 ]
@@ -465,7 +465,8 @@ key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
 modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance",
-  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg", "MathFin.Insurance.AggregateClaims"]
+  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg", "MathFin.Insurance.AggregateClaims",
+  "MathFin.Insurance.CramerLundbergProcess", "MathFin.Insurance.CompensatedClaims"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────

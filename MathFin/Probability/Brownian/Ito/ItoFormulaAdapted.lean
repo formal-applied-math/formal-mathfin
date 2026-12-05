@@ -66,6 +66,8 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
     itoContinuousMod_isStronglyPredictable)
@@ -88,7 +90,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-! ### The process -/
 
-variable (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {b : ℝ≥0 → Ω → ℝ}
+variable (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {b : ℝ≥0 → Ω → ℝ}
   (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))
   (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb) (x₀ : ℝ)
 

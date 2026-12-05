@@ -38,16 +38,16 @@ it to the OU law.
 ## Main definitions
 
 * `ouPhiFromK`: the AR(1) discount factor `φ = exp (-(k Δt))` from the OU speed `k`.
-* `kFromPhi`: the OU speed `-log φ / Δt` from `φ`.
+* `ouKFromPhi`: the OU speed `-log φ / Δt` from `φ`.
 * `ouSigmaSqFromVar`: `σ² = 2k Var(resid) / (1 - exp (-2kΔt))` from the fitted residual variance.
 * `ouStepResidual`: the AR(1) residual `(r_Δt - θ) - φ (r₀ - θ)` of one Vasicek/OU step from a
   deterministic start `r₀`, with `φ = ouPhiFromK k Δt`.
 
 ## Main results
 
-* `ouPhiFromK`, `kFromPhi` : the `φ ↔ k` dictionary: `kFromPhi ∘ ouPhiFromK`
-  is the identity for `Δt ≠ 0` (`kFromPhi_ouPhiFromK`), and `ouPhiFromK ∘ kFromPhi`
-  is the identity on `φ > 0` for `Δt ≠ 0` (`ouPhiFromK_kFromPhi`).
+* `ouPhiFromK`, `ouKFromPhi` : the `φ ↔ k` dictionary: `ouKFromPhi ∘ ouPhiFromK`
+  is the identity for `Δt ≠ 0` (`ouKFromPhi_ouPhiFromK`), and `ouPhiFromK ∘ ouKFromPhi`
+  is the identity on `φ > 0` for `Δt ≠ 0` (`ouPhiFromK_ouKFromPhi`).
 * `ouPhiFromK_halfLife` : the decay factor at `Models.Rates.Vasicek`'s existing
   `meanReversionHalfLife` (`ln 2 / k`) is `1/2`, for `k ≠ 0`.
 * `ouSigmaSqFromVar_vasicekSDEVariance` : `ouSigmaSqFromVar` recovers `σ²` from
@@ -80,7 +80,7 @@ namespace MathFin
 noncomputable def ouPhiFromK (k Δt : ℝ) : ℝ := Real.exp (-(k * Δt))
 
 /-- **OU mean-reversion speed from AR(1) discount factor**: `k = −ln(φ)/Δt`. -/
-noncomputable def kFromPhi (φ Δt : ℝ) : ℝ := -Real.log φ / Δt
+noncomputable def ouKFromPhi (φ Δt : ℝ) : ℝ := -Real.log φ / Δt
 
 /-- **Diffusion coefficient from fitted residual variance**:
 `σ² = 2k·Var(resid) / (1 − e^{−2kΔt})`, inverting `vasicekSDEVariance` for
@@ -98,19 +98,19 @@ theorem ouSigmaSqFromVar_vasicekSDEVariance (σ k Δt : ℝ) (hk : k ≠ 0)
   unfold ouSigmaSqFromVar vasicekSDEVariance
   field_simp
 
-/-- Recovering `k` from the `φ` it generates: `kFromPhi (ouPhiFromK k Δt) Δt = k`,
+/-- Recovering `k` from the `φ` it generates: `ouKFromPhi (ouPhiFromK k Δt) Δt = k`,
 for any `Δt ≠ 0`. -/
-theorem kFromPhi_ouPhiFromK (k Δt : ℝ) (hΔt : Δt ≠ 0) :
-    kFromPhi (ouPhiFromK k Δt) Δt = k := by
-  unfold kFromPhi ouPhiFromK
+theorem ouKFromPhi_ouPhiFromK (k Δt : ℝ) (hΔt : Δt ≠ 0) :
+    ouKFromPhi (ouPhiFromK k Δt) Δt = k := by
+  unfold ouKFromPhi ouPhiFromK
   rw [Real.log_exp]
   field_simp
 
-/-- Recovering `φ` from the `k` it generates: `ouPhiFromK (kFromPhi φ Δt) Δt = φ`,
+/-- Recovering `φ` from the `k` it generates: `ouPhiFromK (ouKFromPhi φ Δt) Δt = φ`,
 for `φ > 0` and `Δt ≠ 0`. -/
-theorem ouPhiFromK_kFromPhi (φ Δt : ℝ) (hφ : 0 < φ) (hΔt : Δt ≠ 0) :
-    ouPhiFromK (kFromPhi φ Δt) Δt = φ := by
-  unfold ouPhiFromK kFromPhi
+theorem ouPhiFromK_ouKFromPhi (φ Δt : ℝ) (hφ : 0 < φ) (hΔt : Δt ≠ 0) :
+    ouPhiFromK (ouKFromPhi φ Δt) Δt = φ := by
+  unfold ouPhiFromK ouKFromPhi
   rw [neg_div, neg_mul, neg_neg, div_mul_cancel₀ _ hΔt, Real.exp_log hφ]
 
 /-- The decay factor at `Models.Rates.Vasicek`'s existing `meanReversionHalfLife`

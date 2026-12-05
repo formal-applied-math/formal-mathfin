@@ -38,6 +38,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -166,7 +167,8 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
 
 omit [IsProbabilityMeasure μ] in
-theorem bandEnergy_smul (c : ℝ) (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) :
+theorem bandEnergy_smul (c : ℝ) (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (t : ℝ≥0) :
     bandEnergy T t hBmeas (c • Z) = c ^ 2 * bandEnergy T t hBmeas Z := by
   unfold bandEnergy
   rw [← integral_const_mul]
@@ -174,7 +176,8 @@ theorem bandEnergy_smul (c : ℝ) (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas
   filter_upwards [ae_restrict_of_ae (Lp.coeFn_smul c Z)] with z hz
   rw [hz, Pi.smul_apply, smul_eq_mul, mul_pow]
 
-theorem l2ItoProcessLp_sub (x₀ : ℝ) (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem l2ItoProcessLp_sub (x₀ : ℝ) (β γ β' γ' : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     l2ItoProcessLp hB T hBmeas hBcont x₀ β γ - l2ItoProcessLp hB T hBmeas hBcont x₀ β' γ'
       = driftProcessAssembled (μ := μ) T hBmeas (β - β')
         + itoProcessAssembled hB T hBmeas hBcont (γ - γ') := by
@@ -183,7 +186,7 @@ theorem l2ItoProcessLp_sub (x₀ : ℝ) (β γ β' γ' : Lp ℝ 2 (trimMeasure (
 
 /-- **`L²` stability** of Itô processes whose drift difference is linear in the difference. -/
 theorem norm_sq_l2ItoProcessLp_sub_le (x₀ : ℝ)
-    (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (c : ℝ)
+    (β γ β' γ' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (c : ℝ)
     (hβ : β - β' = c • (l2ItoProcessLp hB T hBmeas hBcont x₀ β γ
       - l2ItoProcessLp hB T hBmeas hBcont x₀ β' γ')) :
     ‖l2ItoProcessLp hB T hBmeas hBcont x₀ β γ - l2ItoProcessLp hB T hBmeas hBcont x₀ β' γ'‖ ^ 2

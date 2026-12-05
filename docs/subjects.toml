@@ -36,6 +36,11 @@ G33 = "Bankruptcy; Liquidation"
 Q02 = "Commodity Markets"
 
 [msc]
+12D10 = "Polynomials: factorization and location of zeros"
+13A99 = "General commutative ring theory"
+15A63 = "Quadratic and bilinear forms, inner products"
+26A51 = "Convexity, generalizations (real functions)"
+26C10 = "Real polynomials: location of zeros"
 28A25 = "Integration with respect to measures and other set functions"
 35K10 = "Second-order parabolic equations"
 35R35 = "Free boundary problems for PDEs"

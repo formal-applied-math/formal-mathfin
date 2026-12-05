@@ -31,7 +31,7 @@ from the splitting `B(T − s) = B(t − s) + e^{−κ(t−s)} B(T − t)` of th
 
 * `integratedMean_sub` — the increment of the integrated deterministic part.
 * `bondA_shift` — the coefficient `A_t` is `exp(−∫_t^T θ(s) B(T − s) ds + σ²V(T − t)/2)`.
-* `bondRate_condExp` — the conditional discount factor, affine in `r_t`.
+* `integratedRate_condExp` — the conditional discount factor, affine in `r_t`.
 
 ## References
 
@@ -118,17 +118,17 @@ Hull–White rate has conditional mean
 
   `𝔼[exp(−∫₀ᵀ r) | 𝓕_t] = exp(−∫₀ᵗ r)·A_t(T − t)·exp(−B(T − t)·r_t)`
 
-almost surely, with `r_t` the short rate in its Wiener representation (`integratedRate`) and
+almost surely, with `r_t` the short rate in its Wiener representation (`shortRate`) and
 `A_t = bondA (θ(t + ·))`, the coefficient of the time-`0` price (`bondPrice_affine`) of the forcing
 shifted to `t`, at the remaining maturity. The measure is read as the pricing measure. -/
-theorem bondRate_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
+theorem integratedRate_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     {θ : ℝ → ℝ} (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
-    μ[fun ω ↦ Real.exp (-bondRate hB θ κ σ r₀ hκ T ω)
+    μ[fun ω ↦ Real.exp (-integratedRate hB θ κ σ r₀ hκ T ω)
         | Filtration.natural B (fun s ↦ (hBm s).stronglyMeasurable) t]
-      =ᵐ[μ] fun ω ↦ Real.exp (-bondRate hB θ κ σ r₀ hκ t ω)
+      =ᵐ[μ] fun ω ↦ Real.exp (-integratedRate hB θ κ σ r₀ hκ t ω)
         * (bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ (((T - t : ℝ≥0) : ℝ))
           * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-            * integratedRate hB θ κ σ r₀ hκ t ω))) := by
+            * shortRate hB θ κ σ r₀ hκ t ω))) := by
   have hm := integratedMean_sub θ hθ κ r₀ t T hκ.ne'
   have key := condExp_exp_neg_integratedRate hB hBm σ hκ htT
     (M_t := integratedMean θ κ r₀ t) (M_T := integratedMean θ κ r₀ T)
@@ -152,11 +152,11 @@ lemma bondA_const (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (τ : ℝ) :
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate at constant forcing is Vasicek's**: with `θ ≡ κ·θ_v` the short rate
 `α(t) + σ∫₀ᵗ e^{−κ(t−u)} dB_u` is the Vasicek one, `vasicekSDEMean + vasicekDiffusionTerm`. -/
-lemma integratedRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
+lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (t : ℝ≥0) (ω : Ω) :
-    integratedRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ t ω
+    shortRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ t ω
       = vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω := by
-  rw [integratedRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
+  rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
     mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
 
 end MathFin.HullWhite

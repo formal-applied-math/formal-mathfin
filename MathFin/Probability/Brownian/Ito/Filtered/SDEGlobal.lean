@@ -34,6 +34,7 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -82,31 +83,31 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 /-- Restricting the horizon measure to a sub-band. -/
 theorem timeMeasure_T_restrict_Ioc {t : ℝ≥0} (htT : t ≤ T) :
-    (timeMeasureHorizon T).restrict (Set.Ioc 0 t) = timeMeasure.restrict (Set.Ioc 0 t) := by
-  rw [timeMeasureHorizon, Measure.restrict_restrict measurableSet_Ioc,
+    (timeMeasureT T).restrict (Set.Ioc 0 t) = timeMeasure.restrict (Set.Ioc 0 t) := by
+  rw [timeMeasureT, Measure.restrict_restrict measurableSet_Ioc,
     Set.inter_eq_left.mpr (Set.Ioc_subset_Ioc_right htT)]
 
 /-- Band energy of a predictable representative, computed slice by slice. -/
-theorem bandEnergy_eq_slices {Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
+theorem bandEnergy_eq_slices {Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     {f : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] f)
-    (hZf : ⇑Z =ᵐ[trimMeasure (μ := μ) T hBmeas] f) {t : ℝ≥0} (htT : t ≤ T) :
+    (hZf : ⇑Z =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] f) {t : ℝ≥0} (htT : t ≤ T) :
     bandEnergy T t hBmeas Z = ∫ s in Set.Ioc 0 t, ∫ ω, (f (s, ω)) ^ 2 ∂μ ∂timeMeasure := by
-  have hmem : MemLp f 2 (trimMeasure (μ := μ) T hBmeas) := (Lp.memLp Z).ae_eq hZf
+  have hmem : MemLp f 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := (Lp.memLp Z).ae_eq hZf
   have hrep : Z = hmem.toLp f := Lp.ext (hZf.trans hmem.coeFn_toLp.symm)
   rw [hrep]
   exact bandEnergy_toLp T hBmeas (g := fun t ω ↦ f (t, ω)) hf hmem htT
 
 /-- Slice Cauchy–Schwarz for the drift. -/
 theorem integral_driftSlice_sq_le
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {s : ℝ≥0} (hsT : s ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {s : ℝ≥0} (hsT : s ≤ T) :
     ∫ ω, (driftContinuousMod T hBmeas φ s ω) ^ 2 ∂μ ≤ (T : ℝ) * bandEnergy T s hBmeas φ := by
   have hφm : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] (⇑φ) :=
     Lp.stronglyMeasurable φ
   have hprod := memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod (Lp.memLp φ)
-  have hint : Integrable (fun z => (φ z) ^ 2) ((timeMeasureHorizon T).prod μ) := hprod.integrable_sq
+  have hint : Integrable (fun z => (φ z) ^ 2) ((timeMeasureT T).prod μ) := hprod.integrable_sq
   -- slices are square integrable for a.e. ω
-  have hslice : ∀ᵐ ω ∂μ, Integrable (fun u => (φ (u, ω)) ^ 2) (timeMeasureHorizon T) :=
+  have hslice : ∀ᵐ ω ∂μ, Integrable (fun u => (φ (u, ω)) ^ 2) (timeMeasureT T) :=
     hint.prod_left_ae
   have hmeas_slice : ∀ ω, StronglyMeasurable (fun u => φ (u, ω)) := fun ω =>
     (hφm.mono (natFiltration hBmeas).predictable_le_prod).comp_measurable
@@ -152,12 +153,13 @@ section GlobalPicard
 variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
   {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-  (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+  (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
 
 /-- Pathwise decomposition of an arbitrary Picard fixed point. -/
-theorem fixedPoint_pathwise_decomposition {Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
+theorem fixedPoint_pathwise_decomposition {Z : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas))}
     (hfix : picardMap hB T hBmeas hBcont hb hσ η_E Z = Z) :
-    ⇑Z =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    ⇑Z =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => ⇑η_E z
         + Function.uncurry (driftContinuousMod T hBmeas (lipComp T hBmeas b Lb hb Z)) z
         + Function.uncurry (itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z)) z := by
@@ -165,7 +167,7 @@ theorem fixedPoint_pathwise_decomposition {Z : Lp ℝ 2 (trimMeasure (μ := μ) 
       + itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ Z) := hfix.symm
   have hdrift := driftProcessAssembled_coeFn (μ := μ) T hBmeas (lipComp T hBmeas b Lb hb Z)
   have hito : ⇑(itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ Z))
-      =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         Function.uncurry (itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z)) :=
     (memLp_itoContinuousMod hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ Z)).coeFn_toLp
   filter_upwards [Lp.coeFn_add
@@ -189,33 +191,33 @@ theorem exists_lipschitz_sde_solution
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0}
     (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ) (x₀ : ℝ) :
-    ∃ (X : ℝ≥0 → Ω → ℝ) (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)),
+    ∃ (X : ℝ≥0 → Ω → ℝ) (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       (∀ t ω, X t ω = x₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω) ∧
       IsStronglyPredictable (natFiltration hBmeas) X ∧
       (∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Set.Icc 0 T)) ∧
-      MemLp (Function.uncurry X) 2 (trimMeasure (μ := μ) T hBmeas) ∧
-      (⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => b (X z.1 z.2)) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => σ (X z.1 z.2)) ∧
+      MemLp (Function.uncurry X) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ∧
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => b (X z.1 z.2)) ∧
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => σ (X z.1 z.2)) ∧
       (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T →
         X t ω = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
           + itoContinuousMod T hBmeas H t ω) := by
-  let η := Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀
+  let η := Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) x₀
   obtain ⟨Z, hZfix, -⟩ := picardMap_exists_unique_fixedPoint_any_horizon hB T hBmeas hBcont hb hσ η
   let G := lipComp T hBmeas b Lb hb Z
   let H := lipComp T hBmeas σ Lσ hσ Z
   let X : ℝ≥0 → Ω → ℝ := fun t ω =>
     x₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω
-  have hZ : ⇑Z =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry X := by
+  have hZ : ⇑Z =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X := by
     filter_upwards [fixedPoint_pathwise_decomposition hB T hBmeas hBcont hb hσ η hZfix,
-      Lp.coeFn_const (p := 2) (μ := trimMeasure (μ := μ) T hBmeas) (c := x₀)]
+      Lp.coeFn_const (p := 2) (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas)) (c := x₀)]
       with z hz hη
     have hη' : η z = x₀ := hη
     rw [hη'] at hz
     exact hz
-  have hG : ⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => b (X z.1 z.2) := by
+  have hG : ⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => b (X z.1 z.2) := by
     filter_upwards [lipComp_coeFn T hBmeas hb Z, hZ] with z hg hz
     exact hg.trans (congrArg b hz)
-  have hH : ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => σ (X z.1 z.2) := by
+  have hH : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => σ (X z.1 z.2) := by
     filter_upwards [lipComp_coeFn T hBmeas hσ Z, hZ] with z hh hz
     exact hh.trans (congrArg σ hz)
   refine ⟨X, G, H, fun t ω => rfl, ?_, ?_, (Lp.memLp Z).ae_eq hZ, hG, hH, ?_⟩
@@ -225,9 +227,9 @@ theorem exists_lipschitz_sde_solution
       itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont H] with ω hd
           hi
     exact (continuousOn_const.add hd).add hi
-  · have hGprod : ⇑G =ᵐ[(timeMeasureHorizon T).prod μ] fun z => b (X z.1 z.2) :=
+  · have hGprod : ⇑G =ᵐ[(timeMeasureT T).prod μ] fun z => b (X z.1 z.2) :=
       ae_eq_of_ae_eq_trim hG
-    have hGswap : ∀ᵐ z ∂μ.prod (timeMeasureHorizon T), G (z.2, z.1) = b (X z.2 z.1) :=
+    have hGswap : ∀ᵐ z ∂μ.prod (timeMeasureT T), G (z.2, z.1) = b (X z.2 z.1) :=
       (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hGprod)
     filter_upwards [Measure.ae_ae_of_ae_prod hGswap,
       driftContinuousMod_eq_setIntegral_all T hBmeas G] with ω hcoeff hdrift
@@ -247,11 +249,11 @@ theorem exists_continuous_lipschitz_sde
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0}
     (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ) (x₀ : ℝ) :
-    ∃ (X : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)),
+    ∃ (X : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       IsStronglyPredictable (natFiltration hBmeas) X ∧
       (∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Set.Icc 0 T)) ∧
-      MemLp (Function.uncurry X) 2 (trimMeasure (μ := μ) T hBmeas) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => σ (X z.1 z.2)) ∧
+      MemLp (Function.uncurry X) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ∧
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => σ (X z.1 z.2)) ∧
       (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T →
         X t ω = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
           + itoContinuousMod T hBmeas H t ω) := by
