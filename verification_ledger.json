@@ -4835,10 +4835,10 @@
     },
     "mf-one-factor-ends-pd-shift": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-03",
-      "elapsed_s": 2.7,
-      "input_hash": "3565c6cafccf4aefad0b17ea205296c04e6ff60b2fa338414abc2141ac57fa56",
-      "verified_at_commit": "fb9da42"
+      "date": "2026-12-05",
+      "elapsed_s": 2.9,
+      "input_hash": "bcc1f8b9c9a8fc4d94bb8e969160111dea6b92a9fb2ee79950f9f858f5a1a99c",
+      "verified_at_commit": "bf7ddf3"
     },
     "mf-one-factor-is-merton": {
       "benchmark_file": "credit.json",
