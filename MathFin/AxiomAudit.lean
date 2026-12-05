@@ -3460,9 +3460,9 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le
 
-/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le_grid
 
 /-- info: 'MathFin.coinFlipMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
