@@ -61,6 +61,9 @@ with these constructors (spec §2.3, amendment of 2026-11-27).
 * `Contract.dates`: the payment dates of a contract's `pay` nodes.
 * `Contract.pathPV`: the present value of a contract along one scenario path, for a discount
   function `D : ℝ≥0 → ℝ`.
+* `Contract.Static`: contracts up to static equivalence, a real vector space (addition `both`,
+  scalar multiplication `scale`, zero `Contract.zero`) with the present value `Contract.Static.pvₗ`
+  an injective linear map into the functions of discount and scenario.
 * `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
   value along every scenario under every discount function. The static parities of option theory
   (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
@@ -274,6 +277,83 @@ theorem Contract.both_congr {a a' b b' : Contract ι} (ha : a ≈ a') (hb : b �
 theorem Contract.scale_congr (r : ℝ) {a a' : Contract ι} (ha : a ≈ a') :
     a.scale r ≈ a'.scale r := fun D s ↦ by
   rw [pathPV_scale, pathPV_scale, ha D s]
+
+/-! ### Contracts up to static equivalence form a real vector space -/
+
+/-- **Contracts up to static equivalence**: the quotient of `Contract ι` by `≈`. Since `pathPV` is
+additive over `both`, homogeneous over `scale` and `zero` pays nothing, the classes form a real
+vector space (`Contract.Static.instModule`), embedded by `pathPV` in the functions
+`(ℝ≥0 → ℝ) → Scenario ι → ℝ` (`Contract.Static.pvₗ_injective`). Addition is `both`, scalar
+multiplication is `scale`, and the zero is `Contract.zero`. -/
+abbrev Contract.Static (ι : Type*) : Type _ := Quotient (Contract.setoid (ι := ι))
+
+namespace Contract.Static
+
+/-- The static class of a contract. -/
+abbrev mk (c : Contract ι) : Static ι := Quotient.mk _ c
+
+theorem mk_eq_mk {a b : Contract ι} : mk a = mk b ↔ a ≈ b :=
+  ⟨Quotient.exact, Quotient.sound⟩
+
+instance : Zero (Static ι) := ⟨mk .zero⟩
+
+instance : Add (Static ι) :=
+  ⟨Quotient.map₂ Contract.both fun _ _ ha _ _ hb ↦ Contract.both_congr ha hb⟩
+
+instance : SMul ℝ (Static ι) :=
+  ⟨fun r ↦ Quotient.map (Contract.scale r) fun _ _ h ↦ Contract.scale_congr r h⟩
+
+theorem zero_def : (0 : Static ι) = mk .zero := rfl
+
+theorem mk_both (a b : Contract ι) : mk (a.both b) = mk a + mk b := rfl
+
+theorem mk_scale (r : ℝ) (a : Contract ι) : mk (a.scale r) = r • mk a := rfl
+
+/-- The present value of a class along every scenario under every discount function. -/
+def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
+  Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
+
+theorem pv_injective : Function.Injective (pv (ι := ι)) := by
+  intro x y
+  refine Quotient.inductionOn₂ x y fun a b h ↦ Quotient.sound fun D s ↦ ?_
+  exact congrFun (congrFun h D) s
+
+theorem pv_zero : pv (0 : Static ι) = 0 := funext fun D ↦ funext fun s ↦ by
+  change (Contract.zero : Contract ι).pathPV D s = 0
+  simp [Contract.pathPV, Contract.cashflows]
+
+theorem pv_add (x y : Static ι) : pv (x + y) = pv x + pv y := by
+  refine Quotient.inductionOn₂ x y fun a b ↦ ?_
+  funext D s
+  exact Contract.pathPV_both D s a b
+
+theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
+  refine Quotient.inductionOn x fun a ↦ ?_
+  funext D s
+  exact Contract.pathPV_scale D s r a
+
+/-- **Contracts up to static equivalence are a vector space**: transported along the injection
+`pv` into the functions of discount and scenario. -/
+instance instAddCommMonoid : AddCommMonoid (Static ι) :=
+  letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
+  Function.Injective.addCommMonoid pv pv_injective pv_zero pv_add fun n x ↦ by
+    change pv ((n : ℝ) • x) = n • pv x
+    rw [pv_smul, Nat.cast_smul_eq_nsmul]
+
+instance instModule : Module ℝ (Static ι) :=
+  Function.Injective.module ℝ ⟨⟨pv, pv_zero⟩, pv_add⟩ pv_injective pv_smul
+
+/-- **The present value, as a linear map on the classes**: `pathPV` is additive over `both` and
+homogeneous over `scale`. It is injective (`pv_injective`): two contracts have the same class iff
+they have the same present value along every path under every discount. -/
+def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario ι → ℝ where
+  toFun := pv
+  map_add' := pv_add
+  map_smul' r x := pv_smul r x
+
+theorem pvₗ_injective : Function.Injective (pvₗ (ι := ι)) := pv_injective
+
+end Contract.Static
 
 /-! ### Two scenarios that agree where the contract looks -/
 

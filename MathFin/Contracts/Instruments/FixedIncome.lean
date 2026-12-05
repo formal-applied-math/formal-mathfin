@@ -100,6 +100,16 @@ theorem cashflows_payFlows (s : Scenario ι) (t : ℕ → ℝ≥0) (a : ℕ → 
   | zero => simp [payFlows, Contract.cashflows]
   | succ n ih => simp [payFlows, Contract.cashflows, ih, List.range_succ]
 
+/-- **Schedules are additive up to static equivalence**: holding the schedules of `a` and of `b`
+is holding the schedule of `a + b`, the payment-by-payment sum. In the module of static classes
+(`Contract.Static`), `payFlows t a n + payFlows t b n = payFlows t (a + b) n`. -/
+theorem payFlows_add_equiv (t : ℕ → ℝ≥0) (a b : ℕ → Payoff ι) (n : ℕ) :
+    (payFlows t a n).both (payFlows t b n) ≈ payFlows t (fun i ↦ (a i).add (b i)) n :=
+  fun D s ↦ by
+    rw [Contract.pathPV_both, pathPV_payFlows, pathPV_payFlows, pathPV_payFlows,
+      ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ by simp only [Payoff.eval]; ring
+
 /-- A schedule of payments pays at fixed dates. -/
 theorem payFlows_fixedDated (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ) :
     (payFlows t a n).FixedDated := by
