@@ -338,8 +338,8 @@ are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of
 
 `mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
 `MathFin/Models/Forwards/SchwartzSmith.lean`. This pull request adds one `full` entry on top
-of the corpus it merges from (955 → 956 entries; the tree counts 910 full, 18 library
-wrappers, 28 reduced cores). For the constant-parameter Schwartz–Smith
+of the corpus it merges from (981 → 982 entries; the tree counts 932 full, 19 library
+wrappers, 31 reduced cores). For the constant-parameter Schwartz–Smith
 model (κ > 0, ρ² ≤ 1, two independent pre-Brownian motions, the short-term deviation
 `schwartzSmithChi` carried as `HullWhite.integratedRate` at zero forcing and the equilibrium
 level `schwartzSmithXi` a drifted two-Brownian sum), proved with theorem names: the Gaussian
@@ -352,8 +352,8 @@ futures-price closed form and its law-shape identity
 `schwartzSmithLnFuturesPrice_eq` and the long-run intercept
 `schwartzSmithLnFuturesPrice_detrended_tendsto` (the detrended closed form is proved in the
 module);
-the independent-Gaussian sum law `hasLaw_add_of_indepFun`
-(`Probability/Gaussian/HasLawSum.lean`); the Gibson–Schwartz drift reading
+the independent sums of the two motions' Wiener integrals consume Mathlib's
+`gaussianReal_add_gaussianReal_of_indepFun` directly; the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift`. Not proved: the option on the futures and the
 stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures price is the
 textbook zero-cost-of-carry identification, not proved (disclosed in the corpus

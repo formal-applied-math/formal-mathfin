@@ -23,7 +23,6 @@ public import MathFin.Init
 
 -- Probability
 public import MathFin.Probability.Gaussian.StandardNormal
-public import MathFin.Probability.Gaussian.HasLawSum
 public import MathFin.Probability.Discrete.DoobDecomposition
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellDuality
