@@ -185,7 +185,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value. The no-arbitrage hypothesis on every positive-step tree is a hypothesis of the theorem; binomialNoArb_crr discharges it for all n > 0 when |r|·√T < σ, and the condition is sufficient, not necessary.",
+        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value. The no-arbitrage hypothesis on every positive-step tree is a hypothesis of the theorem; binomialNoArb_crr discharges it for all n > 0 when |r|·√T < σ, and the condition is sufficient, not necessary. The same limit through the contract tower, with the no-arbitrage hypothesis derived from |r|·√T < σ, is tendsto_binomial_value_digitalCall (entry mf-contract-binomial-to-black-scholes-digital).",
         "provenance": {
           "source": "mathfin",
           "issue": 618,

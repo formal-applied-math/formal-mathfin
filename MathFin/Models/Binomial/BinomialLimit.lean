@@ -8,6 +8,7 @@ module
 public import MathFin.Models.Binomial.Binomial
 public import MathFin.Models.BlackScholes.BlackScholes
 public import MathFin.Models.Binomial.CRRClosedForm
+public import MathFin.Models.Binomial.CRRDigital
 
 /-!
 # One contract in two models: the tree's value converges to the Black–Scholes value
@@ -27,12 +28,16 @@ Nothing about the limit is proved here. Each tree value is the tree price
 (`Binomial.value_europeanCall`), and the tree prices converge to the Black–Scholes closed form
 (`binomialPrice_call_tendsto_bs_closed`, proved in `Models/Binomial/CRRCharFun.lean` and
 `Models/Binomial/CRRClosedForm.lean`). That closed form is the Black–Scholes value of the same
-contract (`BlackScholes.value_europeanCall`). This file only composes the three.
+contract (`BlackScholes.value_europeanCall`). This file only composes the three. The cash-or-nothing
+call composes `Binomial.value_digitalCall`, `binomialPrice_cash_or_nothing_tendsto_bs` and
+`BlackScholes.value_digitalCall` in the same way.
 
 ## Main results
 
 * `tendsto_binomial_value_europeanCall` — the call's value in the `n`-step CRR tree tends to its
   Black–Scholes value.
+* `tendsto_binomial_value_digitalCall` — the same for the cash-or-nothing call, whose closed-form
+  limit is `binomialPrice_cash_or_nothing_tendsto_bs` (`Models/Binomial/CRRDigital.lean`).
 
 ## References
 
@@ -76,5 +81,33 @@ theorem tendsto_binomial_value_europeanCall {Q : Measure Ω} [IsProbabilityMeasu
   exact (binomialPrice_call_tendsto_bs_closed hbs.σ_pos hbs.T_pos hbs.S_0_pos hbs.K_pos hna).congr
     fun n ↦ (Binomial.value_europeanCall _
       (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm S₀ K (hTN n)).symm
+
+/-- **The tree's value of a cash-or-nothing call converges to its Black–Scholes value.** The
+contract `digitalCall K T` priced in the `n`-step CRR tree over `[0, T]` tends, as `n → ∞`, to the
+same contract priced in the Black–Scholes model, under the same hypothesis `|r| √T < σ` as the
+call, which makes every tree with `n ≥ 1` arbitrage-free: the no-arbitrage assumption of the
+closed-form limit `binomialPrice_cash_or_nothing_tendsto_bs` is derived (`binomialNoArb_crr`), not
+assumed. -/
+theorem tendsto_binomial_value_digitalCall {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {S₀ K r σ : ℝ} {T : ℝ≥0} {Z : Ω → ℝ} (hbs : BSCallHyp Q S₀ K r σ T Z)
+    (hrT : |r| * Real.sqrt T < σ) :
+    Tendsto (fun n : ℕ ↦ (digitalCall K T).value
+        (coinFlipMeasure (crrProb r σ T n).toNNReal (Real.toNNReal_le_one.mpr
+          (crrProb_mem_Icc (fun _ hn ↦ binomialNoArb_crr hbs.T_pos hrT hn) n).2))
+        (fun t _ ↦ Binomial.discount (crrPerStepRate r T n) (crrStep T n) t)
+        (Binomial.assets S₀ (crrUp σ T n) (crrDown σ T n) (crrStep T n))) atTop
+      (𝓝 ((digitalCall K T).value Q (fun _ _ ↦ Real.exp (-r * T))
+        (BlackScholes.assets S₀ r σ T Z))) := by
+  have hna (n : ℕ) (hn : 0 < n) := binomialNoArb_crr hbs.T_pos hrT hn
+  have hTN (n : ℕ) : (T : ℝ) / crrStep T n = n := div_div_cancel₀ hbs.T_pos.ne'
+  have hind : (fun S : ℝ ↦ if K < S then (1 : ℝ) else 0) = (Set.Ioi K).indicator fun _ ↦ 1 := by
+    funext S
+    by_cases h : K < S <;> simp [Set.indicator, h]
+  rw [BlackScholes.value_digitalCall hbs, neg_mul]
+  exact (binomialPrice_cash_or_nothing_tendsto_bs hbs.σ_pos hbs.T_pos hbs.S_0_pos hbs.K_pos
+    hna).congr fun n ↦ by
+      rw [← hind]
+      exact (Binomial.value_digitalCall _
+        (Real.coe_toNNReal _ (crrProb_mem_Icc hna n).1).symm S₀ K (hTN n)).symm
 
 end MathFin.Contracts
