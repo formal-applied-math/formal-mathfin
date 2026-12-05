@@ -685,6 +685,8 @@ theorem tendstoInMeasure_riemannStieltjes_itoIntegral {f' : ℝ → ℝ} (hf'c :
     hb_cont hb_bdd x₀ hf'c
   rw [← itoIntegralAgainst_integrandLp hB T hBmeas φT hpred (fun s ω ↦ hf1 _) _ ?_]
   · exact tendstoInMeasure_riemannStieltjes hB T hBmeas φT
+      (M := itoContinuousMod T hBmeas φT)
+      (w := fun s ω ↦ f' (adaptedItoProcess T hBmeas φT x₀ b s ω))
       (fun t ht ↦ itoContinuousMod_modification hB T hBmeas hBcont φT ht) hpred
       ((ae_continuousOn_adaptedItoProcess hB T hBmeas hBcont φT hb_cont hb_bdd x₀).mono
         fun ω h ↦ hf'c.comp_continuousOn h) fun s ω ↦ hf1 _
