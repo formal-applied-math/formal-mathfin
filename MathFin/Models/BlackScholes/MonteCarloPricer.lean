@@ -132,9 +132,9 @@ Canonical ensemble:
   call estimators to `bsP K r σ S₀ T` and `bsV K r σ S₀ T`;
 * `mc_call_clt_canonical` — `√n·(mcCallMean n − bsV) ⇒ 𝓝(0, Var(C))` on that space.
 
-Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the law and
-independence transfer through the payoff map is the payoff-generic `identDistrib_comp_of_hasLaw`; the general facts they rest on, the
-integral-linearity workhorse `setIntegral_const_mul_sub_const_mul_add_const_mul`, the estimator
+Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the law transfer
+through the payoff map is the payoff-generic `identDistrib_comp_of_hasLaw`; the general facts they
+rest on, the integral-linearity workhorse `setIntegral_const_mul_sub_const_mul_add_const_mul`, the estimator
 algebra `inv_sqrt_mul_sub_eq` and `aestronglyMeasurable_comp_of_hasLaw`, are public.
 
 ## References
