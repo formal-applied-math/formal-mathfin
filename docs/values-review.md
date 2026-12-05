@@ -195,6 +195,11 @@ Twenty-four places said more than their statement or named something gone; all w
 9. The compound-Poisson modules lose a dead `variable` line and write the rate `Λ` throughout. The
    `StochasticFubiniProcess` and `payFlows_add_equiv` docstrings name the declaration and state what
    is proved.
+10. The aggregate-claims mean is now Wald's identity rather than the derivative of the cumulant
+    generating function, and that left `thm:cramer-lundberg-claims` with no recorded edge. Wald's
+    identity for a Poisson count (`IsCompoundPoisson.integral_compoundSum`) is now the node
+    `thm:compound-poisson-wald`. It is a landmark, and the joint where the claims mean meets the
+    jump-diffusion compensator, so the blueprint's island count is back to 0.
 
 | Lens | Exemplar in this wave | Next upgrade |
 | --- | --- | --- |
