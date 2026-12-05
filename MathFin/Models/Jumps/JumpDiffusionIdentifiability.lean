@@ -33,8 +33,8 @@ The proof reads `ψ` off the law: the characteristic functions `exp(τψ)` agree
 difference `τ(ψ₁ − ψ₂)` takes values in `2πiℤ` and vanishes at `0`, so it vanishes. The jump
 parts of `ψ₁` and `ψ₂` are characteristic functions of finite measures, hence bounded, while the
 Gaussian and drift parts are a polynomial of degree two; a bounded polynomial is constant, which
-gives `b` and `σ²`. What remains is `Λ₁φ₁ − Λ₂φ₂ = Λ₁ − Λ₂`, the equality of the characteristic functions of
-the finite measures `Λ₁ν₁ + Λ₂δ₀` and `Λ₂ν₂ + Λ₁δ₀`, which are therefore equal
+gives `b` and `σ²`. What remains is `Λ₁φ₁ − Λ₂φ₂ = Λ₁ − Λ₂`, the equality of the characteristic
+functions of the finite measures `Λ₁ν₁ + Λ₂δ₀` and `Λ₂ν₂ + Λ₁δ₀`, which are therefore equal
 (`Measure.ext_of_charFun`); off `0` they are the Lévy measures.
 
 ## Main results
