@@ -30,12 +30,12 @@ gives the short-rate SDE `gaussRatePath_solves_sde`, for a continuous forcing `�
   `dr = (θ(t) − κ·r) dt + σ dB`,
 
 with constant forcing `θ ≡ κ·θ_v` the Vasicek form `dr = κ(θ_v − r) dt + σ dB`. Applied to
-`g(t, x) = vasicekBondPrice θ σ κ (T − t) (α(t) + σ·e^{−κt}·x)` it gives the bond-price SDE
+`g(t, x) = vasicekBondFormula θ σ κ (T − t) (α(t) + σ·e^{−κt}·x)` it gives the bond-price SDE
 `vasicekBondPrice_sde`,
 
   `dP/P = r·dt − vasicekBondB κ (T − t)·σ·dB`,
 
-the drift being the Vasicek pricing PDE (`vasicekBondPrice_solves_pde`) restated in calendar time
+the drift being the Vasicek pricing PDE (`vasicekBondFormula_solves_pde`) restated in calendar time
 through the chain rule on `τ = T − t`. The bond SDE holds at the constant forcing
 `θ ≡ κ·θ_v`, the Vasicek case, and for `κ ≠ 0`.
 
@@ -43,7 +43,7 @@ On the Wiener side, the pointwise kernel identity `e^{−κ(t−u)} = e^{−κt}
 Vasicek kernel's Wiener integral `e^{−κt}` times the driver kernel's (`wienerIntegralLp_kernel_eq`,
 for `0 ≤ κ`). For `0 < κ`, at each time the library's Vasicek and Hull–White short rates are
 almost surely their deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral
-(`vasicekShortRate_ae_eq_driver`, `integratedRate_ae_eq_driver`): the decomposition of
+(`vasicekShortRate_ae_eq_driver`, `shortRate_ae_eq_driver`): the decomposition of
 `gaussRatePath`. For continuous Brownian paths the two stochastic integrals agree almost
 surely at each fixed time: their deterministic kernels yield the same Riemann sums.
 Consequently `contracts_bondPrice_eq_gaussRatePath` values the bond on the very Itô path
@@ -71,11 +71,11 @@ along which `vasicekBondPrice_sde` proves the process equation.
   `−vasicekBondB κ (T − ·)·σ·P` is predictable.
 * `MathFin.Rates.wienerIntegralLp_kernel_eq`: for `0 ≤ κ`, the Vasicek kernel's Wiener integral
   is `e^{−κt}` times the driver kernel's Wiener integral.
-* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.integratedRate_ae_eq_driver`:
+* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.shortRate_ae_eq_driver`:
   for `0 < κ`, at each time `t` the library's Vasicek (respectively Hull–White) short rate is
   almost surely its deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral.
 * `MathFin.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
-  the Vasicek discount factor equals the affine form `vasicekBondPrice θ σ κ (T − t)` at the
+  the Vasicek discount factor equals the affine form `vasicekBondFormula θ σ κ (T − t)` at the
   Wiener-representation short rate.
 * `gaussDriver_ae_eq_wienerIntegralLp` identifies the two integrals at each fixed time.
 * `contracts_bondPrice_eq_gaussRatePath` gives the contract value along the Itô rate.
@@ -98,6 +98,8 @@ Itô formula, MSC 91G30, MSC 60H10, JEL E43
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasure_T)
 namespace MathFin.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -251,7 +253,7 @@ lemma isStronglyPredictable_bondIntegrand (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (T : ℝ≥0) (r₀ θ σ : ℝ) (κ : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas) fun s ω ↦
-      -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+      -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
         (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) := by
   have harg : Continuous fun p : ℝ × ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1
       + σ * Real.exp (-(κ * p.1)) * p.2 :=
@@ -264,15 +266,15 @@ lemma isStronglyPredictable_bondIntegrand (hB : IsPreBrownianReal B μ)
   have hBb : Continuous fun p : ℝ × ℝ ↦ vasicekBondB κ ((T : ℝ) - p.1) := by
     simp only [vasicekBondB]
     fun_prop
-  have hAc : Continuous fun p : ℝ × ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+  have hAc : Continuous fun p : ℝ × ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - p.1)
       (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) := by
-    simp only [vasicekBondPrice]
+    simp only [vasicekBondFormula]
     exact hAb.mul (Real.continuous_exp.comp ((hBb.mul harg).neg))
   exact comp_time_localItoProcess_isStronglyPredictable hB T hBmeas hBcont
     (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) (fun _ ↦ stronglyMeasurable_const)
     (fun _ ↦ (by fun_prop : Continuous fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ))))
     (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) 0
-    (g := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+    (g := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * vasicekBondFormula θ σ κ ((T : ℝ) - s)
       (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)))
     (hg := (hBb.mul (continuous_const : Continuous fun _ : ℝ × ℝ ↦ σ) |>.mul hAc).neg)
 
@@ -283,29 +285,29 @@ at once, the Vasicek affine form at remaining maturity `T − t` along the rate 
 
   `P(t) = P(0) + ∫₀ᵗ P(s)·r_s ds − (∫ vasicekBondB κ (T − s)·σ·P dB)_t`,
 
-where `P(0) = vasicekBondPrice θ σ κ T r₀` and the stochastic integral is `predItoIntegral` of
+where `P(0) = vasicekBondFormula θ σ κ T r₀` and the stochastic integral is `predItoIntegral` of
 the predictable integrand `vasicekBondB κ (T − ·)·σ·P` (`isStronglyPredictable_bondIntegrand`).
-The drift is the Vasicek pricing PDE (`vasicekBondPrice_solves_pde`) restated in calendar time
+The drift is the Vasicek pricing PDE (`vasicekBondFormula_solves_pde`) restated in calendar time
 through the chain rule on the remaining maturity; the diffusion coefficient is
 `∂_r P = −vasicekBondB κ (T − t)·P` times `σ`. -/
 theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
-      vasicekBondPrice θ σ κ ((T : ℝ) - (t : ℝ))
+      vasicekBondFormula θ σ κ ((T : ℝ) - (t : ℝ))
           (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T t ω)
-        = vasicekBondPrice θ σ κ (T : ℝ) r₀
+        = vasicekBondFormula θ σ κ (T : ℝ) r₀
           + ∫ s in Ioc 0 t,
-              (vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+              (vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
                   (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)
                 * gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω) ∂timeMeasure
           + predItoIntegral (μ := μ) T hBmeas
               (isStronglyPredictable_bondIntegrand hB hBmeas hBcont T r₀ θ σ κ) t ω := by
   have hdetv : Continuous (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀) :=
     continuous_deterministic (fun _ ↦ κ * θ) continuous_const κ r₀
-  have hexpform : ∀ τ r : ℝ, vasicekBondPrice θ σ κ τ r
+  have hexpform : ∀ τ r : ℝ, vasicekBondFormula θ σ κ τ r
       = Real.exp (Real.log (vasicekBondA θ σ κ τ) - vasicekBondB κ τ * r) := by
     intro τ r
-    rw [vasicekBondPrice, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
+    rw [vasicekBondFormula, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
     rfl
   have hrr : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u
@@ -358,10 +360,10 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       exact (HasDerivAt.comp s hB (hτs s)).congr_deriv (by ring)
     exact (hlogcomp.sub (hBcomp.mul (hrr s x))).congr_deriv (by ring)
   have hf_x : ∀ s x : ℝ, HasDerivAt
-      (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      (fun u : ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * u))
       (-(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
-        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - s)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s
             + σ * Real.exp (-(κ * s)) * x)) x := by
     intro s x
@@ -380,9 +382,9 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
         rw [hexpform]
         ring)
   have hf_t : ∀ s x : ℝ, HasDerivAt
-      (fun u : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - u)
+      (fun u : ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - u)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ u + σ * Real.exp (-(κ * u)) * x))
-      (vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      (vasicekBondFormula θ σ κ ((T : ℝ) - s)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
         * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
           - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2)) s := by
@@ -395,10 +397,10 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
     ring
   have hf_xx : ∀ s x : ℝ, HasDerivAt
       (fun u : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
-        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - s)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * u))
       ((vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s))) ^ 2
-        * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - s)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)) x := by
     intro s x
     exact (hf_x s x).const_mul
@@ -418,15 +420,15 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       (vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1))) ^ 2 :=
     ((hcontB.mul (continuous_const : Continuous fun _ : ℝ × ℝ ↦ σ)).mul
       (by fun_prop : Continuous fun p : ℝ × ℝ ↦ Real.exp (-(κ * p.1)))).pow 2
-  have hcontprice : Continuous fun p : ℝ × ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+  have hcontprice : Continuous fun p : ℝ × ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - p.1)
       (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) := by
     have hcontA : Continuous fun p : ℝ × ℝ ↦ vasicekBondA θ σ κ ((T : ℝ) - p.1) := by
       simp only [vasicekBondA, vasicekBondV, vasicekBondB]
       fun_prop
-    simp only [vasicekBondPrice]
+    simp only [vasicekBondFormula]
     exact hcontA.mul (Real.continuous_exp.comp ((hcontB.mul hcontargs).neg))
   have hf_t_cont : Continuous fun p : ℝ × ℝ ↦
-      vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+      vasicekBondFormula θ σ κ ((T : ℝ) - p.1)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2)
         * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2)
           - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - p.1) ^ 2) :=
@@ -434,12 +436,12 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       Continuous fun _ : ℝ × ℝ ↦ σ ^ 2 / 2).mul (hcontB.pow 2)))
   have hf_x_cont : Continuous fun p : ℝ × ℝ ↦
       -(vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1)))
-        * vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - p.1)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) :=
     hnegBse.mul hcontprice
   have hf_xx_cont : Continuous fun p : ℝ × ℝ ↦
       (vasicekBondB κ ((T : ℝ) - p.1) * σ * Real.exp (-(κ * p.1))) ^ 2
-        * vasicekBondPrice θ σ κ ((T : ℝ) - p.1)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - p.1)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ p.1 + σ * Real.exp (-(κ * p.1)) * p.2) :=
     hBse2.mul hcontprice
   have hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)]
@@ -452,32 +454,32 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
   have hIto := ito_formula_adapted_unbounded_process hB T hBmeas hBcont
     (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) hadap hscont
     (b := fun _ _ ↦ (0 : ℝ)) hb_adap hb_cont 0
-    (f := fun s x : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+    (f := fun s x : ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - s)
       (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
-    (f_t := fun s x : ℝ ↦ vasicekBondPrice θ σ κ ((T : ℝ) - s)
+    (f_t := fun s x : ℝ ↦ vasicekBondFormula θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
       * ((HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x)
         - σ ^ 2 / 2 * vasicekBondB κ ((T : ℝ) - s) ^ 2))
     (f_x := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
-      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      * vasicekBondFormula θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
     (f_xx := fun s x : ℝ ↦ (vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s))) ^ 2
-      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      * vasicekBondFormula θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
     hf_t hf_x hf_xx hf_t_cont hf_x_cont hf_xx_cont
   have hXc := ae_continuousOn_localItoProcess hB T hBmeas hBcont hadap hscont hb_cont 0
   have hθX := itoIntegrand_isStronglyPredictable hB T hBmeas hBcont hadap hscont hb_adap hb_cont 0
     (f_x := fun s x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - s) * σ * Real.exp (-(κ * s)))
-      * vasicekBondPrice θ σ κ ((T : ℝ) - s)
+      * vasicekBondFormula θ σ κ ((T : ℝ) - s)
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ s + σ * Real.exp (-(κ * s)) * x))
     hf_x_cont
-  have hXcontP : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+  have hXcontP : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
       (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) (Icc 0 T) := by
     filter_upwards [hXc] with ω h
     exact hcontprice.comp_continuousOn (NNReal.continuous_coe.continuousOn.prodMk h)
   have hθXc : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦
       (fun t x : ℝ ↦ -(vasicekBondB κ ((T : ℝ) - t) * σ * Real.exp (-(κ * t)))
-        * vasicekBondPrice θ σ κ ((T : ℝ) - t)
+        * vasicekBondFormula θ σ κ ((T : ℝ) - t)
           (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ t + σ * Real.exp (-(κ * t)) * x))
         (s : ℝ) (localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) s ω)
       * Real.exp (κ * (s : ℝ))) (Icc 0 T) := by
@@ -499,27 +501,27 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
         rw [← Real.exp_add]
         simp
       change -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * Real.exp (-(κ * (s : ℝ))))
-          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+          * vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
             (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)
         * Real.exp (κ * (s : ℝ))
         = -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ
-          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+          * vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
             (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω))
       rw [show (-(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ * Real.exp (-(κ * (s : ℝ))))
-          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+          * vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
             (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω))
         * Real.exp (κ * (s : ℝ))
         = -(vasicekBondB κ ((T : ℝ) - (s : ℝ)) * σ
           * (Real.exp (-(κ * (s : ℝ))) * Real.exp (κ * (s : ℝ)))
-          * vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+          * vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
             (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T s ω)) from by ring]
       rw [hexp1]
       ring)
   filter_upwards [hIto, hcongr] with ω hIto hcongr t ht
   rw [← hcongr t ht]
-  have heq : ∀ u : ℝ≥0, vasicekBondPrice θ σ κ ((T : ℝ) - (u : ℝ))
+  have heq : ∀ u : ℝ≥0, vasicekBondFormula θ σ κ ((T : ℝ) - (u : ℝ))
       (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBmeas T u ω)
-      = vasicekBondPrice θ σ κ ((T : ℝ) - (u : ℝ))
+      = vasicekBondFormula θ σ κ ((T : ℝ) - (u : ℝ))
         (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (u : ℝ) + σ * Real.exp (-(κ * u))
           * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) u ω) :=
     fun _ ↦ rfl
@@ -550,7 +552,7 @@ theorem vasicekBondPrice_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
       = HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (u : ℝ) + σ * Real.exp (-(κ * u))
         * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) u ω := fun _ ↦ rfl
   rw [heqS s]
-  set Pp : ℝ := vasicekBondPrice θ σ κ ((T : ℝ) - (s : ℝ))
+  set Pp : ℝ := vasicekBondFormula θ σ κ ((T : ℝ) - (s : ℝ))
     (HullWhite.deterministic (fun _ ↦ κ * θ) κ r₀ (s : ℝ) + σ * Real.exp (-(κ * (s : ℝ)))
       * localItoProcess (μ := μ) T hBmeas hadap hscont 0 (fun _ _ ↦ (0 : ℝ)) s ω) with hPp
   rw [he2, hsq]
@@ -632,12 +634,12 @@ theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s
 
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate in driver form**: for `0 < κ`, at each time `t`,
-`HullWhite.integratedRate` is almost surely its deterministic part plus `σ·e^{−κt}` times the
+`HullWhite.shortRate` is almost surely its deterministic part plus `σ·e^{−κt}` times the
 Wiener integral of the driver kernel `e^{κu}`. This is the decomposition of
 `gaussRatePath θ κ σ r₀` with a Wiener integral in place of the Itô integral. -/
-theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+theorem shortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ∀ᵐ ω ∂μ, HullWhite.integratedRate hB θ κ σ r₀ hκ t ω
+    ∀ᵐ ω ∂μ, HullWhite.shortRate hB θ κ σ r₀ hκ t ω
       = HullWhite.deterministic θ κ r₀ (t : ℝ)
         + σ * Real.exp (-(κ * (t : ℝ))) * wienerIntegralLp B hB t (expKernelLp κ t) ω := by
   filter_upwards [wienerIntegralLp_kernel_eq hB hκ.le t] with ω h2
@@ -656,7 +658,7 @@ theorem contracts_bondPrice_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)
         (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω
-      = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ)
+      = vasicekBondFormula θ σ κ ((T - t : ℝ≥0) : ℝ)
         (vasicekShortRate hB hBm r₀ θ σ hκ t ω) := by
   filter_upwards [Contracts.bondPrice_vasicek hB hBm r₀ θ σ hκ htT,
     vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t] with ω hprice hrate
@@ -690,7 +692,7 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
       ((Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) m) (expKernelLp κ t)) f
     refine Lp.ext ((h2.trans (f.quasiMeasurePreserving.ae_eq_comp h1)).trans ?_)
     filter_upwards [processToLp_coeFn (μ := μ) t hBm hg hc hb,
-      ae_fst_mem_Ioc_trimMeasure (μ := μ) t hBm] with z hz hzt
+      ae_fst_mem_Ioc_trimMeasure_T (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]
     exact congrArg (fun x ↦ Real.exp (κ * x))
       (min_eq_left (show (z.1 : ℝ) ≤ (t : ℝ) from hzt.2)).symm
@@ -709,12 +711,12 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
   simpa [gaussDriver, localItoProcess, AdaptedDrift.driftPath, hemb] using hω
 
 /-- At each fixed time the Hull–White Wiener short rate has the Itô rate as a version. -/
-theorem integratedRate_ae_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
+theorem shortRate_ae_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
     (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
     (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (ht : t ≤ T) :
-    HullWhite.integratedRate hB θ κ σ r₀ hκ t =ᵐ[μ]
+    HullWhite.shortRate hB θ κ σ r₀ hκ t =ᵐ[μ]
       gaussRatePath θ κ σ r₀ μ hBm T t := by
-  filter_upwards [integratedRate_ae_eq_driver hB θ κ σ r₀ hκ t,
+  filter_upwards [shortRate_ae_eq_driver hB θ κ σ r₀ hκ t,
     gaussDriver_ae_eq_wienerIntegralLp hB hBm hBc hκ.le ht] with ω hr hd
   rw [hr, gaussRatePath, hd]
 
@@ -725,7 +727,7 @@ theorem contracts_bondPrice_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂μ, Contracts.bondPrice μ (natFiltration hBm)
         (fun s ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ s ω)) t T ω
-      = vasicekBondPrice θ σ κ ((T - t : ℝ≥0) : ℝ)
+      = vasicekBondFormula θ σ κ ((T - t : ℝ≥0) : ℝ)
         (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ μ hBm T t ω) := by
   filter_upwards [contracts_bondPrice_eq hB hBm r₀ θ σ hκ ht,
     vasicekShortRate_ae_eq_driver hB hBm r₀ θ σ hκ t,

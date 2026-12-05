@@ -32,11 +32,15 @@ The proof leverages:
 
 * `bsV`: the Black–Scholes call price as a function of the spot `S` and the time to maturity `τ`,
   `V(S, τ) = S · Φ(d₁) − K · e^{−rτ} · Φ(d₂)`.
+* `bsGamma`, `bsVega`: the closed forms `ϕ(d₁) / (S σ √τ)` and `S ϕ(d₁) √τ` of the gamma and the
+  vega, the derivatives of the price in the spot (twice) and in the volatility
+  (`hasDerivAt_deriv_bsV_S`, `hasDerivAt_bsV_sigma`).
 
 ## Main results
 
 * `bs_identity` — `S · ϕ(d₁) = K · e^{-r τ} · ϕ(d₂)`,
-* `hasDerivAt_bsd1_S`, `hasDerivAt_bsd1_tau` — chain-rule pieces for d₁,
+* `hasDerivAt_bsd1_S`, `hasDerivAt_bsd1_tau`, `hasDerivAt_bsd1_sigma_clean` — chain-rule pieces
+  for d₁,
 * `bs_pde_holds` — the BS price satisfies the BS PDE.
 
 ## References
@@ -256,6 +260,22 @@ lemma hasDerivAt_bsd1_sigma (S K r : ℝ) {σ : ℝ} (hσ : 0 < σ)
   field_simp
   ring
 
+/-- Clean form: `∂_σ d₁ = -d₂/σ`. Algebraic shortcut for the quotient-rule
+expression in `hasDerivAt_bsd1_sigma`, used by the volga and the asset-or-nothing vega. -/
+lemma hasDerivAt_bsd1_sigma_clean (S K r : ℝ) {σ τ : ℝ}
+    (hσ : 0 < σ) (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ bsd1 S K r s τ) (-(bsd2 S K r σ τ) / σ) σ := by
+  have h := hasDerivAt_bsd1_sigma S K r hσ hτ
+  convert h using 1
+  have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
+  have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
+  have hσ_ne : σ ≠ 0 := hσ.ne'
+  have h_sqrt_sq : Real.sqrt τ ^ 2 = τ := Real.sq_sqrt hτ.le
+  rw [bsd2, bsd1]
+  field_simp
+  rw [show Real.sqrt τ ^ 2 = τ from h_sqrt_sq]
+  ring
+
 /-- `∂_σ d₂ = ∂_σ d₁ − √τ` (since `d₂ = d₁ − σ√τ`). -/
 lemma hasDerivAt_bsd2_sigma (S K r : ℝ) {σ : ℝ} (hσ : 0 < σ)
     {τ : ℝ} (hτ : 0 < τ) :
@@ -374,13 +394,17 @@ lemma hasDerivAt_Phi_bsd1_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   have h := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp S (hasDerivAt_bsd1_S (r := r) hK hσ hτ hS)
   exact h.congr_deriv (mul_one_div _ _)
 
+/-- The Black–Scholes **gamma** `ϕ(d₁) / (S σ √T)`: the closed form of the second derivative of the
+call price in the spot (`hasDerivAt_deriv_bsV_S`). -/
+noncomputable def bsGamma (K r S T v : ℝ) : ℝ :=
+  gaussianPDFReal 0 1 (bsd1 S K r v T) / (S * v * Real.sqrt T)
+
 /-- **Gamma**: `∂²V/∂S² = ϕ(d₁) / (S σ √τ)`, for the call price itself. The delta `Φ(d₁)` is
 `∂V/∂S` on all of `S > 0` (`hasDerivAt_bsV_S`), so near `S` the derivative of the price is the
 delta formula, whose own derivative is the gamma formula (`hasDerivAt_Phi_bsd1_S`). -/
 theorem hasDerivAt_deriv_bsV_S {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (deriv fun s ↦ bsV K r σ s τ)
-      (gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (S * σ * Real.sqrt τ)) S :=
+    HasDerivAt (deriv fun s ↦ bsV K r σ s τ) (bsGamma K r S τ σ) S :=
   hasDerivAt_deriv_of_eventually
     ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsV_S hK hσ hs hτ)
     (hasDerivAt_Phi_bsd1_S hK hσ hS hτ)
@@ -463,6 +487,11 @@ lemma hasDerivAt_bsV_maturity {K t r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
 
 /-! ### Vega and Rho -/
 
+/-- The Black–Scholes **vega** `S · ϕ(d₁) · √T` as a function of the volatility: the closed form of
+the derivative of the call price in the volatility (`hasDerivAt_bsV_sigma`). -/
+noncomputable def bsVega (K r S T v : ℝ) : ℝ :=
+  S * gaussianPDFReal 0 1 (bsd1 S K r v T) * Real.sqrt T
+
 /-- **Vega**: `∂_σ V = S · ϕ(d₁) · √τ`.
 
 The product/chain rules yield `S · pdf(d₁) · ∂_σ d₁ − K e^{-rτ} · pdf(d₂) · ∂_σ d₂`.
@@ -471,8 +500,8 @@ Since `d₂ = d₁ − σ√τ`, we have `∂_σ d₂ = ∂_σ d₁ − √τ`. 
 leaving `K e^{-rτ} · ϕ(d₂) · √τ = S · ϕ(d₁) · √τ`. -/
 lemma hasDerivAt_bsV_sigma {K r : ℝ} (hK : 0 < K)
     {S σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ bsV K r s S τ)
-      (S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * Real.sqrt τ) σ := by
+    HasDerivAt (fun s ↦ bsV K r s S τ) (bsVega K r S τ σ) σ := by
+  unfold bsVega
   have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
   have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
   have hσ_ne : σ ≠ 0 := hσ.ne'

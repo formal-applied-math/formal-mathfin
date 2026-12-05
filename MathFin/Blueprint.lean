@@ -25,6 +25,9 @@ import MathFin.Pricing.MarketCompleteness
 import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.BlackScholes.Call
+import MathFin.Models.Jumps.JumpDiffusionLevy
+import MathFin.Insurance.CramerLundbergProcess
+import MathFin.Insurance.CompensatedClaims
 import MathFin.Models.BlackScholes.PDE
 import MathFin.Models.BlackScholes.ImpliedVolExistence
 import MathFin.Models.BlackScholes.ImpliedVolNewton
@@ -118,8 +121,8 @@ import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.TrinomialMomentMatching
-import MathFin.Models.BlackScholes.American.Stopping.ActualOptimality
-import MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
@@ -149,7 +152,7 @@ import MathFin.Models.LocalVol.TimeDependentVol
 import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.MarketCallPrice
 import MathFin.Models.ModelFree.RoperConverse
-import MathFin.Models.ModelFree.SVI.MarketRealisation
+import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
 import MathFin.Models.Rates.AffineTermStructurePDE
 import MathFin.Models.Rates.Caplet
 import MathFin.Models.Rates.DeterministicMarket
@@ -571,6 +574,14 @@ attribute [blueprint "thm:compound-poisson-mgf"
   \sim \mathrm{Poisson}(\lambda)$ is $\exp(\lambda(M_X(t) - 1))$. The statement is in this
   mixture form; no claim-count process is constructed. -/)]
   MathFin.compoundPoisson_mgf
+
+attribute [blueprint "thm:compound-poisson-wald"
+  (title := "Wald's identity for a Poisson count")
+  (statement := /-- For a $\mathrm{Poisson}(\Lambda)$ count $N$ independent of i.i.d.
+  integrable summands $X_i$, the random sum has mean
+  $\mathbb E[\sum_{i<N} X_i] = \Lambda\,\mathbb E[X_0]$. It is the aggregate-claims mean of the
+  Cramér–Lundberg model and the jump part of the jump-diffusion mean. -/)]
+  MathFin.IsCompoundPoisson.integral_compoundSum
 
 -- ===== probability/gaussian: Gaussian analysis =====
 
@@ -1146,13 +1157,13 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   (statement := /-- On Wiener space with strike $1$, volatility $\sqrt2$, interest rate $k \ge
   0$ and dividend yield $h$ (the normalisation of the library's canonical American put), the
   expected discounted put payoff at the first time the stock reaches the exercise boundary
-  (`brownianUsualActualContactTime`) equals the American put value `canonicalPrice` at spot
+  (`brownianUsualCanonicalContactTime`) equals the American put value `canonicalPrice` at spot
   $e^x$ and horizon $T$, the value being the supremum over stopping rules bounded by $T$
   (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
   0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
   the early-exercise premium decomposition and the perpetual case are not proved. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualActualContactRule_optimal
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
@@ -1234,11 +1245,12 @@ attribute [blueprint "thm:american-put-premium"
 
 attribute [blueprint "def:black-scholes-law"
   (title := "Black–Scholes terminal law")
-  (statement := /-- The hypotheses of the Black–Scholes call under a probability measure $Q$:
-  positive spot $S_0$, strike $K$, volatility $\sigma$ and maturity $T$, and a random variable
-  $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal stock from $Z$ as
-  $S_0 \exp((r - \sigma^2/2)T + \sigma\sqrt T\,Z)$. -/)]
-  MathFin.BSCallHyp
+  (statement := /-- The lognormal hypotheses under a probability measure $Q$: positive spot
+  $S_0$, volatility $\sigma$ and maturity $T$, a drift $\mu$, and a random variable
+  $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal price from $Z$ as
+  $S_0 \exp((\mu - \sigma^2/2)T + \sigma\sqrt T\,Z)$. The Black–Scholes call hypotheses
+  (`BSCallHyp`) are this law with $\mu = r$ and a positive strike $K$. -/)]
+  MathFin.LognormalHyp
 
 -- ===== valuation/volatility: Volatility =====
 
@@ -1495,7 +1507,7 @@ attribute [blueprint "thm:vasicek-bond-pde"
   (statement := /-- For $\kappa \ne 0$, $u(\tau, r) = A(\tau)e^{-B(\tau)r}$ with the Vasicek
   loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
   \tfrac12\sigma^2\partial_r^2 u - ru = 0$. -/)]
-  MathFin.vasicekBondPrice_solves_pde
+  MathFin.vasicekBondFormula_solves_pde
 
 attribute [blueprint "thm:vasicek-market"
   (title := "The Vasicek bond market")
@@ -2341,3 +2353,37 @@ attribute [blueprint "thm:cramer-lundberg-claims"
   the companion `variance_compoundSum_of_poissonCount` gives
   $\mathrm{Var}[S] = \lambda t\,\mathbb E[X_0^2]$. -/)]
   MathFin.integral_compoundSum_of_poissonCount
+
+attribute [blueprint "thm:jump-diffusion-law"
+  (title := "Compound-Poisson and jump-diffusion law")
+  (statement := /-- The compound-Poisson law $\mathrm{CP}(\Lambda,\nu)$ is the law of
+  $\sum_{i<N}J_i$ for $N\sim\mathrm{Poisson}(\Lambda)$ independent of i.i.d. $J_i\sim\nu$; its
+  characteristic function is $\exp(\Lambda(\hat\nu - 1))$, so
+  $\mathrm{CP}(\Lambda_1,\nu) * \mathrm{CP}(\Lambda_2,\nu) = \mathrm{CP}(\Lambda_1 + \Lambda_2,\nu)$.
+  The jump-diffusion increment law over a time $\tau$ is the convolution
+  $N(b\tau,\sigma^2\tau) * \mathrm{CP}(\Lambda\tau,\nu)$, with characteristic function
+  $e^{\tau\psi}$, and these laws form a convolution semigroup in $\tau$. -/)]
+  MathFin.jumpDiffusionIncrementLaw_conv
+
+attribute [blueprint "thm:compensated-claims-martingale"
+  (title := "Compensated claims martingale")
+  (statement := /-- If the aggregate claims $S$ form a compound-Poisson process of rate $\lambda$
+  and integrable claim law $F$ (independent increments of the compound-Poisson law, adapted to
+  $\mathcal F$), then $S_t - \lambda\,\mathbb{E}[X]\,t$ is an $\mathcal F$-martingale. -/)]
+  MathFin.martingale_compensated_claims
+
+attribute [blueprint "def:lundberg-adjustment-coefficient"
+  (title := "Lundberg adjustment coefficient")
+  (statement := /-- For a claim-arrival intensity $\lambda$, a premium rate $c$ and the
+  moment-generating function $M$ of the claim size, an adjustment coefficient is a root $R$ of the
+  Cramér–Lundberg equation $\lambda(M(R) - 1) - cR = 0$. $R = 0$ is always a root when
+  $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
+  MathFin.IsLundbergAdjustmentCoefficient
+
+attribute [blueprint "thm:lundberg-ruin-bound"
+  (title := "Lundberg ruin bound")
+  (statement := /-- For a surplus $u + ct - \sum_{i \le N_t} X_i$ with claim arrivals counted by
+  $N$, an adjustment coefficient $R > 0$ ($\lambda(M(R)-1) = cR$) and the Poisson-arrival
+  hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
+  most $e^{-Ru}$. -/)]
+  MathFin.cramerLundberg_ruin_le

@@ -73,11 +73,11 @@ duality (`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward 
 `N`, every martingale `M` of the same filtration with `M 0 = 0` bounds the stopping value by
 `E[max_{k≤N} (Z_k − M_k)]`. The proof uses the optional-stopping expectation `∫ M_τ = 0`
 (`MeasureTheory.Martingale.integral_stoppedValue_eq_zero`) and dominates pathwise by the finite
-maximum. Strong duality (`integral_sup_sub_martingalePart_eq`): at the martingale part of the
-Doob decomposition of the Snell envelope `U`, recentred at `0`, the bound is exact,
-`E[max_{k≤N} (Z_k − (martingalePart_k − martingalePart_0))] = E[U_0]`; `doob_decomposition_unique`
-identifies the decomposition's witness with the canonical parts a.e., and
-`stoppingValue_eq_integral_snellEnvelope` reads `E[U_0]` as the value. The pathwise step is the
+maximum. The duality as one statement (`isLeast_integral_sup_sub`): the stopping value is the least
+`E[max_{k≤N} (Z_k − M_k)]` over martingales with `M 0 = 0`, attained at the martingale part of the
+Doob decomposition of the Snell envelope `U`, recentred at `0`, where the bound is exact,
+`E[max_{k≤N} (Z_k − (M_k − M_0))] = E[U_0]`; `stoppingValue_eq_integral_snellEnvelope` reads
+`E[U_0]` as the value. The pathwise step is the
 compensator's nonincrease, recorded in `SnellDoobDecomposition.lean`. The corollary
 `stoppingValue_le_integral_sup` (the zero martingale) bounds the value by the expected running
 maximum of the reward. Not proved: the Andersen–Broadie inner-simulation estimator of the dual
@@ -127,12 +127,13 @@ frontier node `thm:jarrow-yildirim-index-sde`, whose `core` lists the entry.
 One `full` entry, `mf-inflation-two-measures` (`MathFin/Models/Rates/Inflation.lean`), the
 library-measure form of Bagaria ch. 17's remark after eq. 17.7 (p. 293). For any base measure
 `Q`, a positive measurable numéraire terminal `B` with `0 < 𝔼^Q[1/B]` and any payoff `X`,
-`forwardMeasure_mean_eq_add_cov` proves
+`forwardMeasure_mean_eq_add_kernelGap` proves
 `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`, where `Q^T` is
 `MathFin.forwardMeasure Q B`, of density `(1/B)/𝔼[1/B]`. The proof is
 `MathFin.forwardMeasure_price` and field algebra, with no integrability hypothesis. The numerator
-is the covariance `Cov^Q(1/B, X)` only when `Q` is a probability measure and `1/B`, `X` and `X/B`
-are integrable; the statement itself carries no covariance. Not proved here: the chapter's
+is the covariance `Cov^Q(1/B, X)` only when `Q` is a probability measure and `1/B` and `X` are
+square-integrable, which `forwardMeasure_mean_eq_add_cov` states (entry
+`mf-inflation-kernel-gap-covariance`); the identity itself carries no covariance. Not proved here: the chapter's
 eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`;
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.
@@ -207,8 +208,10 @@ nonzero (`value_cdsBuyerAccrual_eq_zero_iff`); the values at spreads `s'` and `s
 `(s − s')` times the risky annuity (`value_cdsBuyerAccrual_sub`), so CS01 (Def. 16.8) is that
 finite difference at `Δ = 1/10000`; and for a nonzero risky annuity a contract struck at `K` is
 worth `(par − K) · risky annuity` (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)).
-Jump to default (Def. 16.9): `1 − R` less the marked value is
-`(1 − R)(1 − losses) + s · risky annuity` (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+Jump to default (Def. 16.9): the protection paid at an immediate default is worth `(1 − R) · D 0`
+(`value_cdsProtectionAtDefault_immediate`), and that less the marked value is
+`(1 − R)(D 0 − losses) + s · risky annuity`
+(`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaultTime`). The
 module also bounds the grid's discretisation error to first order in the mesh
 (`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le`); these are not
@@ -272,7 +275,8 @@ a `Market` with unit numéraire.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0` and `A > 0`, the strip
   integral over `(a, A]` tends to infinity as `a → 0⁺`.
 
-The supporting lemmas are `StripTail.antitone_tailIntegral_le` and
+The supporting lemmas are `integral_Ioi_mul_rpow_neg_two_le`
+(`Probability/Analysis/InverseSquareTail.lean`) and
 `StripTail.tendsto_const_sub_log`. Not proved: that `1 + d₀` is the mass a terminal law holds at
 strike zero, and `c/2` half its density there, when `C` prices a law; White's eq. 17.
 
@@ -477,13 +481,13 @@ discount factor is almost surely the affine form at the library's short rate
 (`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
 Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
 driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
-`Rates.integratedRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
+`Rates.shortRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
 `e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
 entries; 76 in `interest_rates.json`.
 
 `Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
 surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
-`Rates.integratedRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
+`Rates.shortRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
 For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
 of the proved SDE. The fixed-time identification permits a different null set at each time.
 The Hull–White bond SDE with a
@@ -988,7 +992,8 @@ Three `full` entries in `benchmarks/black_scholes.json`. Corpus 754 → 757.
 ### American early-exercise approximations at their degenerate boundary (2026-11-01)
 
 Two independent small-parameter/boundary limits of American-option early-exercise engines,
-five entries, all `full`, in `benchmarks/american_put_boundary.json`. Corpus 754 → 759.
+five entries, all `full`, in `benchmarks/american_put_boundary.json` (since 2026-12-05
+`benchmarks/american_options.json`, which gathers the American cell). Corpus 754 → 759.
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
@@ -2473,10 +2478,13 @@ variable of mean one, the last step of Roper's Theorem 2.1.
 
 ### A polynomial-sign certificate for raw SVI (2026-10-04)
 
-New benchmark file `benchmarks/svi_certificate.json`, three entries, all `full`. Corpus 442 → 445.
+New benchmark file `benchmarks/svi_certificate.json`, three entries, all `full` (since 2026-12-05
+`benchmarks/volatility_smile.json`, which gathers the smile cell). Corpus 442 → 445.
 The development is Robert Martin's
 [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI), ported to
-`MathFin/Models/ModelFree/SVI/` (42 modules) with statements unchanged; it answers #174.
+`MathFin/Models/ModelFree/SVI/` (42 modules) with statements unchanged; it answers #174. (Since
+2026-12-05 the tower sits in role folders `Parametrisation/`, `Durrleman/`, `Certificate/`, `Market/`,
+and its general real-root algebra in `MathFin/Probability/Analysis/RealRoots/`.)
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
@@ -2938,7 +2946,7 @@ for the model, proof, and source provenance.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-american-put-log-boundary-convex` | `log(B(τ)/K)` is convex in positive time-to-expiry | `MathFin/Models/BlackScholes/American/Stopping/PhysicalBoundaryConvexity.lean`, `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` | `full` |
+| `mf-american-put-log-boundary-convex` | `log(B(τ)/K)` is convex in positive time-to-expiry | `MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` | `full` |
 | `mf-american-put-stock-boundary-strict-convex` | `B(τ)` is strictly convex in positive time-to-expiry | Same module, `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn` | `full` |
 
 The native default `lake build` passed, including `AxiomAuditGen.lean` and
@@ -3461,9 +3469,9 @@ tagged).
 > corpus): the simple forward rate `F = (P(0,T₁)/P(0,T₂) - 1)/δ`, FRA value
 > `V = δ·P(0,T₂)·(F-K)`, its expanded discount-factor identity, and the fair-rate equivalence
 > `V = 0 ↔ K = F`. The generic discount-factor algebra is stated once and instantiated on the
-> existing `zcb` curve; `P(0,T₂) ≠ 0` is *derived* from `zcb_pos` rather than assumed, leaving
+> existing `zcbFormula` curve; `P(0,T₂) ≠ 0` is *derived* from `zcbFormula_pos` rather than assumed, leaving
 > `δ ≠ 0` as the only hypothesis — the natural-generality discipline applied without prompting.
-> The proof structurally consumes `MathFin.zcb`; it does not encode the conclusion in a `let`
+> The proof structurally consumes `MathFin.zcbFormula`; it does not encode the conclusion in a `let`
 > binding or close a benchmark with `rfl`.
 >
 > **Prior (2026-07-31, gain-to-pain + upside capture — closes #161, #162):** corpus
@@ -3496,7 +3504,7 @@ tagged).
 > the pricing files had only ever written inline, now named so the three barrier values
 > (`knockInValue` / `knockOutValue` / `vanillaValue`) are thin specialisations and parity reads as
 > an identity about *values*. Axioms-clean. Provenance: the target the autoform pipeline repeatedly
-> failed to draft (depth-gate, then a hallucinated `MathFin.zcb`); authored by hand as the
+> failed to draft (depth-gate, then a hallucinated `MathFin.zcbFormula`); authored by hand as the
 > bottleneck-locating control.
 >
 > **Prior (2026-07-18, second refined autoform PR — loaded premium principles):** corpus
@@ -3520,8 +3528,8 @@ tagged).
 > to land — Leanstral-drafted and -proved, human-refined at review): the **par identity**
 > `payerSwapValue P₀ Pₙ K A = 0 ↔ K = parSwapRate P₀ Pₙ A`, proved abstractly for any nonzero
 > annuity (`payerSwapValue_eq_zero_iff`, a two-rewrite `sub_eq_zero`/`eq_div_iff` certificate) and
-> instantiated on the `zcb` curve (`payerSwapValue_zcb_eq_zero_iff`) where positivity is discharged
-> by `zcb_pos` + `annuity_pos` — assumed nowhere. New defs `annuity` (`A = δ·∑ P(0,Tᵢ)` — the
+> instantiated on the `zcbFormula` curve (`payerSwapValue_zcbFormula_eq_zero_iff`) where positivity is discharged
+> by `zcbFormula_pos` + `annuity_pos` — assumed nowhere. New defs `annuity` (`A = δ·∑ P(0,Tᵢ)` — the
 > numéraire slot `blackPayerSwaption` consumes), `payerSwapValue`, `parSwapRate`. The refinery diff
 > vs the drafted statement: derivable positivity hypothesis dropped, member-witness binders replaced
 > by `s.Nonempty`, flat-curve specialization demoted from theorem to corollary, snake_case def names

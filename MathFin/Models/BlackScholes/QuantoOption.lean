@@ -6,6 +6,8 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.Dividends
+public import MathFin.Models.BlackScholes.QuantoGrounding
+public import MathFin.Pricing.Numeraire
 public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Probability.Brownian.BrownianMartingale
 public import Mathlib.Probability.Independence.Integration
@@ -47,6 +49,9 @@ quanto forward itself, making the price Black's formula on `quantoForward` liter
   payoff is `e^{−r_dom T}·(quantoForward·Φ(d₁) − K·Φ(d₂))`, `d₁, d₂` at `σ_S` alone.
 * `quantoOption_eq_blackOnQuantoForward` — the same price as Black's formula on the quanto
   forward at the unchanged volatility.
+* `quantoOption_eq_integral_numeraireMeasure` — the FX-density-weighted expectation is the plain
+  discounted expectation under the numéraire measure of the FX-converted account
+  (`numeraireMeasure`).
 
 ## References
 
@@ -114,10 +119,7 @@ theorem quantoOption_of_gaussian
     ring
   -- the residual factor has mean `1` (normalized Esscher density in `Z_⊥`)
   have hb2 : (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T) ^ 2
-      = σ_FX ^ 2 * (1 - ρ ^ 2) * T := by
-    have hsplit : (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T) ^ 2
-        = σ_FX ^ 2 * (Real.sqrt (1 - ρ ^ 2)) ^ 2 * (Real.sqrt T) ^ 2 := by ring
-    rw [hsplit, Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2), Real.sq_sqrt hT.le]
+      = σ_FX ^ 2 * (1 - ρ ^ 2) * T := quantoOrthogonalLoading_sq hρ hT.le σ_FX
   have hres : ∫ ω, Real.exp (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T * Z_perp ω
         - σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2) ∂μ = 1 := by
     have hfun : (fun ω ↦ Real.exp (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T * Z_perp ω
@@ -256,5 +258,53 @@ theorem quantoOption_eq_blackOnQuantoForward
     hZperpm hindep,
     (quantoBsds_eq_blackOnQuantoForward S₀ r_dom K ρ σ_S σ_FX T hS₀ hK).1,
     (quantoBsds_eq_blackOnQuantoForward S₀ r_dom K ρ σ_S σ_FX T hS₀ hK).2]
+
+omit [IsProbabilityMeasure μ] in
+/-- **The FX tilt is the numéraire measure of the FX-converted account.** Take the account
+`N_T = N₀ · exp(−σ_FX √T Z_FX − σ_FX² T/2)` (the unit-mean exponential of the FX log-driver
+`Z_FX = ρ Z_S + √(1−ρ²) Z_⊥`) as numéraire against the constant account `B ≡ 1`. Its numéraire
+measure `numeraireMeasure μ 1 N_T 1 N₀` is `μ` tilted by the FX density, so the quanto price of
+`quantoOption_of_gaussian`, the FX-density-weighted discounted expectation, is the plain
+discounted expectation of the quanto payoff under that numéraire measure:
+
+  `𝔼^{numeraireMeasure}[e^{−r_dom T}·max(S_T − K, 0)] = e^{−r_dom T}·(F_quanto·Φ(d₁) − K·Φ(d₂))`.
+
+The statement posits the account `N`; that it is a numéraire (`𝔼[N_T] = N₀`, so the measure is a
+probability measure) is the mean-one computation of `quantoForward_of_gaussian` with
+`σ_S = 0`, which is not restated here. -/
+theorem quantoOption_eq_integral_numeraireMeasure
+    (S₀ r_dom K σ_S σ_FX ρ T N₀ : ℝ) (hT : 0 < T) (hρ : ρ ^ 2 ≤ 1)
+    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ_S : 0 < σ_S) (hN₀ : 0 < N₀)
+    {Z_S Z_perp : Ω → ℝ}
+    (hZS : HasLaw Z_S (gaussianReal 0 1) μ) (hZperp : HasLaw Z_perp (gaussianReal 0 1) μ)
+    (hZSm : Measurable Z_S) (hZperpm : Measurable Z_perp)
+    (hindep : IndepFun Z_S Z_perp μ) :
+    ∫ ω, Real.exp (-r_dom * T) * max (bsTerminal S₀ r_dom σ_S T (Z_S ω) - K) 0
+        ∂(numeraireMeasure μ (fun _ ↦ (1 : ℝ))
+          (fun ω ↦ N₀ * Real.exp (-(σ_FX * Real.sqrt T) *
+            (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2)) 1 N₀)
+      = Real.exp (-(r_dom * T)) *
+        (quantoForward S₀ r_dom ρ σ_S σ_FX T * Phi (bsd1 S₀ K (r_dom - ρ * σ_S * σ_FX) σ_S T)
+          - K * Phi (bsd2 S₀ K (r_dom - ρ * σ_S * σ_FX) σ_S T)) := by
+  rw [← quantoOption_of_gaussian S₀ r_dom K σ_S σ_FX ρ T hT hρ hS₀ hK hσ_S hZS hZperp hZSm
+    hZperpm hindep]
+  have hden : numeraireMeasure μ (fun _ ↦ (1 : ℝ))
+        (fun ω ↦ N₀ * Real.exp (-(σ_FX * Real.sqrt T) *
+          (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2)) 1 N₀
+      = μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-(σ_FX * Real.sqrt T) *
+          (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2)) := by
+    simp only [numeraireMeasure]
+    congr 1
+    funext ω
+    simp only [numeraireDensity, mul_one]
+    rw [mul_div_cancel_left₀ _ hN₀.ne']
+  have hdensM : Measurable fun ω ↦ Real.exp (-(σ_FX * Real.sqrt T) *
+      (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2) := by fun_prop
+  rw [hden, integral_withDensity_eq_integral_toReal_smul hdensM.ennreal_ofReal
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  dsimp only
+  rw [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
+  ring
 
 end MathFin

@@ -24,7 +24,7 @@ its hypotheses from the Itô integral, by truncating `θ`:
   homogeneous on `c·ψ`) and the representative's slice integral is `∫₀ᵀ(cψ)² ds` almost surely.
 * `Aₙ ≤ A' = ∫₀ᵀθ² ds` and `Aₙ → A'` almost surely, by monotone domination and dominated
   convergence on the almost surely integrable slices of the square-integrable `θ`.
-* The classes of the clips converge to the class `φ` of `θ` in `L²(trimMeasure T)`
+* The classes of the clips converge to the class `φ` of `θ` in `L²(trimMeasureT T)`
   (`tendsto_processToLpPredictable_clip`), so the Itô integrals converge in `L²(μ)`, hence in
   measure, hence almost surely along a subsequence.
 
@@ -35,10 +35,10 @@ domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
 
 * `lintegral_exp_scaled_eq_one`: for a bounded predictable `ψ` and any real `c`,
   `E exp(−c·∫ψ dB − c²/2·∫₀ᵀψ² ds) = 1`.
-* `integral_contDoleansExp_eq_one_of_novikov`: if `θ` is predictable, `φ ∈ L²(trimMeasure T)` is
+* `integral_contDoleansExp_eq_one_of_novikov`: if `θ` is predictable, `φ ∈ L²(trimMeasureT T)` is
   its class, and `E exp(½∫₀ᵀθ² ds) < ∞`, then `E exp(−∫θ dB − ½∫₀ᵀθ² ds) = 1`.
 * `memLp_trim_of_novikov`: almost surely integrable slices `θ_·(ω)²` and `E exp(½∫₀ᵀθ² ds) < ∞`
-  put `θ` in `L²(trimMeasure T)`.
+  put `θ` in `L²(trimMeasureT T)`.
 * `exists_integral_contDoleansExp_eq_one_of_novikov`: Novikov's theorem for the Itô integral, with
   the class of `θ` produced rather than assumed.
 
@@ -64,6 +64,8 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
@@ -88,7 +90,7 @@ lemma stronglyMeasurable_uncurry_of_predictable (hBmeas : ∀ t, Measurable (B t
 lemma measurable_integral_sq {g : ℝ≥0 → Ω → ℝ} (hg : StronglyMeasurable (Function.uncurry g))
     (T : ℝ≥0) :
     Measurable fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, g s ω ^ 2 ∂timeMeasure :=
-  (StronglyMeasurable.integral_prod_left' (μ := timeMeasureHorizon T)
+  (StronglyMeasurable.integral_prod_left' (μ := timeMeasureT T)
     (f := fun z : ℝ≥0 × Ω ↦ Function.uncurry g z ^ 2) (hg.pow 2)).measurable
 
 /-- Clipping does not increase the absolute value. -/
@@ -98,16 +100,16 @@ lemma abs_clampM_le_abs {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x| ≤ |x
   exact ⟨le_max_of_le_right h,
     max_le (by linarith [abs_nonneg x]) ((min_le_right _ _).trans (le_abs_self x))⟩
 
-/-- For a class `φ ∈ L²(trimMeasure T)` of `θ`, almost every slice `θ_·(ω)²` is integrable on
-`(0,T]`: Fubini for `timeMeasureHorizon T ⊗ μ`. -/
+/-- For a class `φ ∈ L²(trimMeasureT T)` of `θ`, almost every slice `θ_·(ω)²` is integrable on
+`(0,T]`: Fubini for `timeMeasureT T ⊗ μ`. -/
 lemma ae_integrable_sq_slice (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : φ =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry θ) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
     ∀ᵐ ω ∂μ, Integrable (fun s ↦ θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
-  have hG : MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) T hBmeas) :=
+  have hG : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (Lp.memLp φ).ae_eq hφ
   have h1 := (memLp_two_iff_integrable_sq hG.aestronglyMeasurable).1 hG
-  have h2 : Integrable (fun z ↦ Function.uncurry θ z ^ 2) ((timeMeasureHorizon T).prod μ) :=
+  have h2 : Integrable (fun z ↦ Function.uncurry θ z ^ 2) ((timeMeasureT T).prod μ) :=
     integrable_of_integrable_trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod h1
   exact h2.prod_left_ae
 
@@ -188,7 +190,7 @@ lemma lintegral_exp_scaled_eq_one (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
 /-! ### Novikov's criterion for the Itô integral -/
 
 /-- **Novikov's criterion for the Itô integral.** Let `θ` be predictable for the natural
-filtration of a Brownian motion `B`, let `φ ∈ L²(trimMeasure T)` be its class (that is, `θ` is
+filtration of a Brownian motion `B`, let `φ ∈ L²(trimMeasureT T)` be its class (that is, `θ` is
 square-integrable on `(0,T] × Ω`), and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Then the Doléans
 exponential has unit mean:
 
@@ -204,15 +206,15 @@ Novikov condition when the slices are almost surely integrable
 theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : φ =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω ∂μ = 1 := by
   have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
     stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hBmeas hpred N)
   have hSMθ := stronglyMeasurable_uncurry_of_predictable hBmeas hpred
-  set φn : ℕ → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) := fun N ↦
+  set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
     processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
       (abs_clip_le N θ) with hφn
   have hlim : Tendsto φn atTop (𝓝 φ) :=
@@ -274,7 +276,7 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
 
 /-- **Novikov's condition puts `θ` in `L²((0,T] × Ω)`.** If the slices `θ_·(ω)²` are almost surely
 integrable on `(0,T]` and `E exp(½∫₀ᵀθ² ds) < ∞`, then `θ` is square-integrable for
-`trimMeasure T`: `x ≤ 2 exp(x/2)` gives `E ∫₀ᵀθ² ds ≤ 2 E exp(½∫₀ᵀθ² ds)`, and Tonelli reads the
+`trimMeasureT T`: `x ≤ 2 exp(x/2)` gives `E ∫₀ᵀθ² ds ≤ 2 E exp(½∫₀ᵀθ² ds)`, and Tonelli reads the
 left side as the integral of `θ²` over the product measure. -/
 theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
@@ -282,14 +284,14 @@ theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {
       Integrable (fun s ↦ θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)))
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
-    MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) T hBmeas) := by
+    MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   have hm := (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod
   have hg : StronglyMeasurable[(natFiltration hBmeas).predictable]
       fun z ↦ Function.uncurry θ z ^ 2 := StronglyMeasurable.pow hpred 2
   refine (memLp_two_iff_integrable_sq hpred.aestronglyMeasurable).2
     ⟨hg.aestronglyMeasurable, ?_⟩
   show ∫⁻ z, ‖Function.uncurry θ z ^ 2‖ₑ
-      ∂(((timeMeasureHorizon T).prod μ).trim hm) < ⊤
+      ∂(((timeMeasureT T).prod μ).trim hm) < ⊤
   have hmeasP : Measurable[(natFiltration hBmeas).predictable]
       fun z ↦ ‖Function.uncurry θ z ^ 2‖ₑ := by
     letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
@@ -297,14 +299,14 @@ theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {
   have hmeasF : Measurable fun z : ℝ≥0 × Ω ↦ ‖Function.uncurry θ z ^ 2‖ₑ :=
     ((stronglyMeasurable_uncurry_of_predictable hBmeas hpred).pow 2).measurable.eNorm
   rw [lintegral_trim hm hmeasP, lintegral_prod_symm' _ hmeasF]
-  have hle : ∫⁻ ω, ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureHorizon T) ∂μ
+  have hle : ∫⁻ ω, ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureT T) ∂μ
       ≤ ∫⁻ ω, 2 * ENNReal.ofReal (Real.exp (2⁻¹ *
           ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ := by
     refine lintegral_mono_ae ?_
     filter_upwards [hslice] with ω hω
-    have hω' : Integrable (fun s ↦ θ s ω ^ 2) (timeMeasureHorizon T) := hω
-    calc ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureHorizon T)
-        = ENNReal.ofReal (∫ s, ‖θ s ω ^ 2‖ ∂(timeMeasureHorizon T)) :=
+    have hω' : Integrable (fun s ↦ θ s ω ^ 2) (timeMeasureT T) := hω
+    calc ∫⁻ s, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂(timeMeasureT T)
+        = ENNReal.ofReal (∫ s, ‖θ s ω ^ 2‖ ∂(timeMeasureT T)) :=
           (ofReal_integral_norm_eq_lintegral_eNorm hω').symm
       _ = ENNReal.ofReal (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure) :=
           congrArg ENNReal.ofReal (integral_congr_ae
@@ -325,7 +327,7 @@ theorem memLp_trim_of_novikov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {
 
 /-- **Novikov's theorem for the Itô integral, `E Z_T = 1`.** Let `θ` be predictable for the natural
 filtration of a Brownian motion, with almost surely integrable slices `θ_·(ω)²` on `(0,T]` and
-`E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasure T)` and the Doléans exponential of
+`E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasureT T)` and the Doléans exponential of
 its `L²` Itô integral has unit mean, `E exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds) = 1`. This is the unit mean of
 `Z_T`, not the martingale property of `t ↦ Z_t` nor Girsanov's theorem for `θ`. -/
 theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
@@ -335,8 +337,8 @@ theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal
       Integrable (fun s ↦ θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)))
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      φ =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry θ ∧
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ ∧
         ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω ∂μ = 1 := by
   have hL := memLp_trim_of_novikov hBmeas T hpred hslice hNov
   exact ⟨hL.toLp _, hL.coeFn_toLp,

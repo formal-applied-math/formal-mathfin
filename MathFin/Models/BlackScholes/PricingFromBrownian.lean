@@ -103,7 +103,7 @@ theorem bs_put_call_parity_via_brownian
       - (∫ ω, Real.exp (-r * T) *
         max (K - bsTerminal S_0 r σ T (W T.toNNReal ω / Real.sqrt T)) 0 ∂Q)
       = S_0 - K * Real.exp (-r * T) :=
-  bs_put_call_parity (BSCallHyp.of_isPreBrownian Q W hW hS_0 hK hσ hT)
+  bs_put_call_parity (BSCallHyp.of_isPreBrownian Q W hW hS_0 hK hσ hT).toLognormalHyp
 
 /-- **Bachelier call pricing formula from a pre-Brownian motion**. -/
 theorem bachelier_call_formula_via_brownian

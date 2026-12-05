@@ -19,7 +19,7 @@ form of the time-`0` price at the remaining maturity (`bondPrice_vasicek`):
   `P(t, T) = A(T − t)·exp(−B(T − t)·r_t)`.
 
 It is the Hull–White price (`bondPrice_hullWhite`) at the constant forcing `θ ≡ κθ_v`
-(`HullWhite.bondRate_const`, `HullWhite.bondA_const`, `HullWhite.integratedRate_const`).
+(`HullWhite.integratedRate_const`, `HullWhite.bondA_const`, `HullWhite.shortRate_const`).
 
 ## Main results
 
@@ -61,11 +61,11 @@ theorem bondPrice_vasicek (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable
         * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
           * (vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω))) := by
   have hD : shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)
-      = shortRateDiscount (HullWhite.bondRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ) := by
+      = shortRateDiscount (HullWhite.integratedRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ) := by
     funext T ω
-    simp only [shortRateDiscount, HullWhite.bondRate_const]
+    simp only [shortRateDiscount, HullWhite.integratedRate_const]
   rw [hD]
   filter_upwards [bondPrice_hullWhite hB hBm continuous_const κ σ r₀ hκ htT] with ω h
-  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.integratedRate_const]
+  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const]
 
 end MathFin.Contracts

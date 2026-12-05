@@ -250,7 +250,7 @@
     {
       "id": "bm-doob-maximal-grid",
       "name": "Doob's L² maximal inequality for Brownian motion on a grid",
-      "description": "For a filtered pre-Brownian motion B and a monotone schedule t₀ ≤ t₁ ≤ …, the L² norm of the running maximum max_{k≤n} |B_{t_k}| over the first n + 1 grid times is at most 2√(t_n). Proved as Doob's L^p maximal inequality (p = 2) for the discrete martingale k ↦ B_{t_k} of the sampled filtration, with ‖B_t‖_{L²} = √t. Finite grids only, with no path regularity assumed; the supremum over a continuous time interval, for continuous paths, is entry bm-doob-maximal-continuous.",
+      "description": "For a filtered pre-Brownian motion B and a monotone schedule t₀ ≤ t₁ ≤ …, the expected squared running maximum over the first n + 1 grid times is at most 4 t_n: ∫⁻ (⨆_{k≤n} ‖B_{t_k}‖ₑ)² ≤ 4 t_n. Proved as Doob's L^p maximal inequality (p = 2) for the discrete martingale k ↦ B_{t_k} of the sampled filtration, with E[B_t²] = t. Finite grids only, with no path regularity assumed; the supremum over a continuous time interval, for continuous paths, is entry bm-doob-maximal-continuous.",
       "domain": "brownian_motion",
       "metadata": {
         "chapter": 2,
@@ -263,10 +263,10 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof for finite grids: the sampled process k ↦ B_{t_k} is a martingale of the sampled filtration (BrownianMotion's Martingale.indexComap of IsPreBrownianReal.isMartingale), Doob's L^p maximal inequality (MeasureTheory.maximal_ineq_Lp through Martingale.eLpNorm_norm_runMax_le) gives the factor p/(p−1) = 2, and the Gaussian second moment gives ‖B_{t_n}‖_{L²} = √(t_n). The continuous-time bound E[sup_{s≤t} B_s²] ≤ 4t, which needs path regularity, is entry bm-doob-maximal-continuous."
+        "formalization_scope": "Full formal proof for finite grids: the sampled process k ↦ B_{t_k} is a martingale of the sampled filtration (BrownianMotion's Martingale.indexComap of IsPreBrownianReal.isMartingale), Doob's L^p maximal inequality in the ⨆/lintegral form (Martingale.lintegral_iSup_le_enorm_rpow_le, over the index ℕ where every path is right-continuous) gives the constant (p/(p−1))^p = 4, and the Gaussian second moment gives E[B_{t_n}²] = t_n. The continuous-time bound E[sup_{s≤t} B_s²] ≤ 4t, which needs path regularity, is entry bm-doob-maximal-continuous."
       },
       "code": {
-        "lean": "import MathFin.Probability.Brownian.BrownianDoobMaximal\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- Doob's `L²` maximal inequality for Brownian motion on a finite grid:\n`‖max_{k ≤ n} |B_{t_k}|‖_{L²} ≤ 2 √(t_n)` for a monotone schedule `t`. -/\ntheorem brownian_doob_maximal_grid {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B 𝓕 P) {t : ℕ → ℝ≥0} (ht : Monotone t) (n : ℕ) :\n    eLpNorm (fun ω ↦ (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one\n        (fun k ↦ |B (t k) ω|)) 2 P ≤ 2 * ENNReal.ofReal (√(t n)) :=\n  IsFilteredPreBrownian.eLpNorm_runMax_le hB ht n"
+        "lean": "import MathFin.Probability.Brownian.BrownianDoobMaximal\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- Doob's `L²` maximal inequality for Brownian motion on a finite grid:\n`E[max_{k ≤ n} |B_{t_k}|²] ≤ 4 t_n` for a monotone schedule `t`. -/\ntheorem brownian_doob_maximal_grid {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B 𝓕 P) {t : ℕ → ℝ≥0} (ht : Monotone t) (n : ℕ) :\n    ∫⁻ ω, (⨆ k ≤ n, ‖B (t k) ω‖ₑ) ^ 2 ∂P ≤ 4 * t n :=\n  IsFilteredPreBrownian.lintegral_iSup_le_sq_le_grid hB ht n"
       }
     },
     {

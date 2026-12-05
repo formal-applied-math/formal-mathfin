@@ -25,6 +25,7 @@ Gaussian integral — coherence with the upstream `brownian-motion` package.
 
 ## Main results
 
+* `integral_exp_mul_gaussianReal`: the exponential moment `∫ e^{s x} dN(m, v) = e^{m s + v s²/2}`.
 * `integral_pow_two_mul_gaussianReal`: the `2n`-th moment of `N(0, v)` is `vⁿ (2n − 1)!!`.
 * `integral_pow_two_mul_add_one_gaussianReal`: the odd moments of `N(0, v)` vanish.
 * `integral_sq_gaussianReal`, `integral_pow3_gaussianReal`, `integral_pow4_gaussianReal`,
@@ -52,6 +53,13 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
+
+/-- **The exponential moment of a real Gaussian**: `∫ e^{s x} dN(m, v) = e^{m s + v s² / 2}`,
+Mathlib's `mgf_fun_id_gaussianReal` with `mgf` unfolded. The one handle for the Gaussian
+exponential moment: the lognormal mean (`s = 1`) and the centred moment (`m = 0`) are instances. -/
+lemma integral_exp_mul_gaussianReal (s m : ℝ) (v : ℝ≥0) :
+    ∫ x, Real.exp (s * x) ∂(gaussianReal m v) = Real.exp (m * s + v * s ^ 2 / 2) :=
+  congr_fun (mgf_fun_id_gaussianReal (μ := m) (v := v)) s
 
 /-- Second moment of a centered real Gaussian: `∫ x, x² ∂(gaussianReal 0 v) = v`.
 For a mean-zero law the second moment is the variance (`variance_id_gaussianReal`). -/

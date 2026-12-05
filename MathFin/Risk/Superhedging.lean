@@ -80,7 +80,7 @@ probability vector, capital requirement, MSC 91G20, MSC 91G70, JEL G13, JEL G32
 namespace MathFin
 
 open MeasureTheory
-open scoped NNReal
+open scoped NNReal Matrix
 
 variable {M N : ℕ} {z : Fin M → Fin N → ℝ} {Y Y' : Fin N → ℝ} {x x' : ℝ} {θ θ' : Fin M → ℝ}
 
@@ -112,14 +112,13 @@ lemma sub_const {m : ℝ} (h : SuperReplicates z (fun n ↦ Y n + m) x θ) :
 /-- Scaling a claim by `c ≥ 0` scales its superreplicating capital and portfolio by `c`. -/
 lemma smul (h : SuperReplicates z Y x θ) {c : ℝ} (hc : 0 ≤ c) :
     SuperReplicates z (fun n ↦ c * Y n) (c * x) (c • θ) := fun n ↦ by
-  refine (mul_le_mul_of_nonneg_left (h n) hc).trans_eq ?_
-  simp only [Pi.smul_apply, smul_eq_mul, mul_add, Finset.mul_sum, mul_assoc]
+  simp only [Matrix.smul_vecMul c θ z, Pi.smul_apply, smul_eq_mul]
+  linarith [mul_le_mul_of_nonneg_left (h n) hc]
 
 /-- Superreplicating two claims superreplicates their sum, at the sum of the capitals. -/
 lemma add (h : SuperReplicates z Y x θ) (h' : SuperReplicates z Y' x' θ') :
     SuperReplicates z (fun n ↦ Y n + Y' n) (x + x') (θ + θ') := fun n ↦ by
-  have e : ∑ m, (θ + θ') m * z m n = ∑ m, θ m * z m n + ∑ m, θ' m * z m n := by
-    simp [add_mul, Finset.sum_add_distrib]
+  simp only [Matrix.add_vecMul z θ θ', Pi.add_apply]
   linarith [h n, h' n]
 
 end SuperReplicates
@@ -131,7 +130,7 @@ lemma exists_superReplicates : ∃ x θ, SuperReplicates z Y x θ :=
   ⟨∑ n, |Y n|, 0, fun n ↦ by
     have := Finset.single_le_sum (f := fun n ↦ |Y n|) (fun i _ ↦ abs_nonneg (Y i))
       (Finset.mem_univ n)
-    simpa using (le_abs_self (Y n)).trans this⟩
+    simpa [Matrix.zero_vecMul z] using (le_abs_self (Y n)).trans this⟩
 
 /-- A lower bound of every superreplicating capital is a lower bound of the superhedging price. -/
 lemma le_superhedgingPrice_of_forall {a : ℝ}
@@ -185,7 +184,8 @@ theorem superhedgingPrice_smul (hz : (martingaleProbVectors z).Nonempty) (Y : Fi
   · obtain ⟨q, hq⟩ := hz
     have h0 : (fun n ↦ (0 : ℝ) * Y n) = 0 := funext fun n ↦ zero_mul _
     rw [h0, zero_mul]
-    exact le_antisymm (superhedgingPrice_le ⟨q, hq⟩ (x := 0) (θ := 0) fun n ↦ by simp)
+    exact le_antisymm
+      (superhedgingPrice_le ⟨q, hq⟩ (x := 0) (θ := 0) fun n ↦ by simp [Matrix.zero_vecMul z])
       (by simpa using le_superhedgingPrice hq 0)
   · refine le_antisymm ?_ ?_
     · have : superhedgingPrice z (fun n ↦ c * Y n) / c ≤ superhedgingPrice z Y :=
@@ -236,7 +236,8 @@ theorem representingSet_superhedgingPrice (hz : (martingaleProbVectors z).Nonemp
   ext q
   refine ⟨fun ⟨hq0, hq1, hq⟩ ↦ ⟨hq0, hq1, fun m ↦ ?_⟩, fun hq ↦ ⟨hq.1, hq.2.1, fun Z hZ ↦ ?_⟩⟩
   · have key (θ : Fin M → ℝ) : ∑ n, q n * ∑ m, θ m * z m n ≤ 0 :=
-      hq (fun n ↦ ∑ m, θ m * z m n) (superhedgingPrice_le hz (x := 0) (θ := θ) fun n ↦ by simp)
+      hq (fun n ↦ ∑ m, θ m * z m n)
+        (superhedgingPrice_le hz (x := 0) (θ := θ) fun n ↦ (zero_add _).ge)
     have hsingle (c : ℝ) : ∑ n, q n * ∑ m', (Pi.single m c : Fin M → ℝ) m' * z m' n =
         c * ∑ n, q n * z m n := by
       rw [Finset.mul_sum]

@@ -8,11 +8,15 @@
 
   Modules are organized in layers, and imports point one way
   (docs/specs/2026-11-07-one-trunk-design.md, §3 I4):
-  * `Probability/` — the roots: discrete and continuous martingales, Brownian motion and Itô calculus, jumps, Gaussian and other laws.
+  * `Probability/` — the roots: discrete and continuous martingales, Brownian motion and Itô
+    calculus, jumps, Gaussian and other laws.
   * `Contracts/`   — the payoff language: payoffs, contracts, measurability and adaptedness.
-  * `Pricing/`     — the trunk: equivalent martingale measures, the FTAPs, state prices, numéraires, replication, completeness, superhedging, contract value.
-  * `Models/`      — limb: Black–Scholes (and the American put), Bachelier, local and stochastic volatility, jumps, rates, credit, binomial, forwards, model-free.
-  * `Risk/`        — limb: law functionals (VaR), coherent risk measures and their duals, credit portfolio risk, exposure.
+  * `Pricing/`     — the trunk: equivalent martingale measures, the FTAPs, state prices, numéraires,
+    replication, completeness, superhedging, contract value.
+  * `Models/`      — limb: Black–Scholes (and the American put), Bachelier, local and stochastic
+    volatility, jumps, rates, credit, binomial, forwards, model-free.
+  * `Risk/`        — limb: law functionals (VaR), coherent risk measures and their duals, credit
+    portfolio risk, exposure.
   * `Choice/`      — limb: utility, portfolios, performance, equilibrium.
   * `Insurance/`   — limb: survival, premiums, compound losses.
   * `Markets/`     — limb: price formation, execution, AMMs and lending.
@@ -148,6 +152,7 @@ public import MathFin.Probability.Laws.ConvexOrder
 public import MathFin.Probability.Laws.GeneralizedPareto
 public import MathFin.Probability.Jumps.PoissonMaxima
 public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFin.Probability.Analysis.InverseSquareTail
 -- Phase 35: Discrete Itô formula (adapted from Nagy 2026, SSRN 6336503)
 public import MathFin.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
@@ -157,7 +162,6 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
-public import MathFin.Probability.Brownian.Ito.ItoIntegralHorizonDense
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Analysis.LpMulIsometry
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
@@ -342,7 +346,10 @@ public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
 -- Compound-Poisson aggregate-loss MGF: iid-sum MGF composed with the Poisson pgf
+public import MathFin.Probability.Jumps.CompoundSum
 public import MathFin.Probability.Jumps.CompoundPoissonMGF
+public import MathFin.Probability.Jumps.CompoundPoissonLaw
+public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
@@ -353,6 +360,7 @@ public import MathFin.Probability.Gaussian.WeakForwardUniqueness
 -- Stochastic Fubini for a continuous linear L²-integral, and its Itô and Wiener instances
 public import MathFin.Probability.Brownian.Ito.StochasticFubini
 public import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
+public import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 
 -- Contracts
 public import MathFin.Contracts.Instruments.CallPayoff
@@ -363,6 +371,7 @@ public import MathFin.Contracts.Adapted
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Contracts.StaticHedge
 public import MathFin.Contracts.Instruments.FixedIncome
+public import MathFin.Contracts.Instruments.Rates
 public import MathFin.Contracts.Instruments.Autocall
 public import MathFin.Contracts.Instruments.Credit
 public import MathFin.Risk.Credit.TrancheLeg
@@ -468,6 +477,7 @@ public import MathFin.Models.BlackScholes.DividendsGreeks
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
+public import MathFin.Models.BlackScholes.VolChainRule
 public import MathFin.Models.BlackScholes.StrikeGreeks
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFin.Models.LocalVol.ForwardSmile
@@ -526,6 +536,7 @@ public import MathFin.Models.BlackScholes.American.JuZhongZeroRateLimit
 public import MathFin.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFin.Models.Jumps.JumpDiffusionProcess
+public import MathFin.Models.Jumps.JumpDiffusionLevy
 -- Option prices at intermediate dates: a function of the current price and the
 -- remaining maturity
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
@@ -820,63 +831,63 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
 -- Continuous-time American put option exercise-boundary geometry
-public import MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.PlanePartial
-public import MathFin.Models.BlackScholes.American.Stopping.AEHorizonValue
-public import MathFin.Models.BlackScholes.American.Stopping.AugmentedValue
-public import MathFin.Models.BlackScholes.American.Stopping.LocalPriceIto
+public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
+public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
+public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
-public import MathFin.Models.BlackScholes.American.Stopping.ActualBoundaryExpiryLimit
+public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits
 -- The SVI no-butterfly certificate (Robert Martin, #174)
-public import MathFin.Models.ModelFree.SVI.Admissibility
-public import MathFin.Models.ModelFree.SVI.Assembly
-public import MathFin.Models.ModelFree.SVI.AssociatedTrace
-public import MathFin.Models.ModelFree.SVI.BlackScholesBridge
-public import MathFin.Models.ModelFree.SVI.BlackSmile
-public import MathFin.Models.ModelFree.SVI.CallConvexity
-public import MathFin.Models.ModelFree.SVI.ClearedSignature
-public import MathFin.Models.ModelFree.SVI.Companion
-public import MathFin.Models.ModelFree.SVI.ConvexKink
-public import MathFin.Models.ModelFree.SVI.CriticalPoints
-public import MathFin.Models.ModelFree.SVI.DegreeProgram
-public import MathFin.Models.ModelFree.SVI.Denominators
-public import MathFin.Models.ModelFree.SVI.Derivatives
-public import MathFin.Models.ModelFree.SVI.DomainFormula
-public import MathFin.Models.ModelFree.SVI.ExtendedFormula
-public import MathFin.Models.ModelFree.SVI.FiniteCertificate
-public import MathFin.Models.ModelFree.SVI.HermiteIdentity
-public import MathFin.Models.ModelFree.SVI.ImaginaryTraceSignature
-public import MathFin.Models.ModelFree.SVI.MarketRealisation
-public import MathFin.Models.ModelFree.SVI.Matrices
-public import MathFin.Models.ModelFree.SVI.MatrixCertificate
-public import MathFin.Models.ModelFree.SVI.MatrixSignature
-public import MathFin.Models.ModelFree.SVI.NilpotentSquareRoot
-public import MathFin.Models.ModelFree.SVI.ParameterPolynomials
-public import MathFin.Models.ModelFree.SVI.Polynomial
-public import MathFin.Models.ModelFree.SVI.PolynomialCertificate
-public import MathFin.Models.ModelFree.SVI.ProductSignature
-public import MathFin.Models.ModelFree.SVI.QuadraticRay
-public import MathFin.Models.ModelFree.SVI.QuadraticRootSignature
-public import MathFin.Models.ModelFree.SVI.QuotientProduct
-public import MathFin.Models.ModelFree.SVI.RankOneSignature
-public import MathFin.Models.ModelFree.SVI.RealIrreducibles
-public import MathFin.Models.ModelFree.SVI.RealRootSignature
-public import MathFin.Models.ModelFree.SVI.RealRootTrace
-public import MathFin.Models.ModelFree.SVI.Reduction
-public import MathFin.Models.ModelFree.SVI.SigmaZeroCertificate
-public import MathFin.Models.ModelFree.SVI.SigmaZeroConvexity
-public import MathFin.Models.ModelFree.SVI.SigmaZeroDerivatives
-public import MathFin.Models.ModelFree.SVI.SignFormula
-public import MathFin.Models.ModelFree.SVI.SignVariations
-public import MathFin.Models.ModelFree.SVI.SignatureProgram
-public import MathFin.Models.ModelFree.SVI.TraceForm
-public import MathFin.Models.ModelFree.SVI.TraceSignature
+public import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
+public import MathFin.Models.ModelFree.SVI.Certificate.Assembly
+public import MathFin.Probability.Analysis.RealRoots.AssociatedTrace
+public import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
+public import MathFin.Models.ModelFree.SVI.Durrleman.BlackSmile
+public import MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity
+public import MathFin.Models.ModelFree.SVI.Certificate.ClearedSignature
+public import MathFin.Probability.Analysis.RealRoots.Companion
+public import MathFin.Probability.Analysis.ConvexKink
+public import MathFin.Probability.Analysis.RealRoots.CriticalPoints
+public import MathFin.Models.ModelFree.SVI.Certificate.DegreeProgram
+public import MathFin.Models.ModelFree.SVI.Certificate.Denominators
+public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
+public import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
+public import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
+public import MathFin.Models.ModelFree.SVI.Certificate.FiniteCertificate
+public import MathFin.Probability.Analysis.RealRoots.HermiteIdentity
+public import MathFin.Probability.Analysis.RealRoots.ImaginaryTraceSignature
+public import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
+public import MathFin.Models.ModelFree.SVI.Certificate.Matrices
+public import MathFin.Models.ModelFree.SVI.Certificate.MatrixCertificate
+public import MathFin.Probability.Analysis.RealRoots.MatrixSignature
+public import MathFin.Probability.Analysis.RealRoots.NilpotentSquareRoot
+public import MathFin.Models.ModelFree.SVI.Certificate.ParameterPolynomials
+public import MathFin.Models.ModelFree.SVI.Certificate.Polynomial
+public import MathFin.Models.ModelFree.SVI.Certificate.PolynomialCertificate
+public import MathFin.Probability.Analysis.RealRoots.ProductSignature
+public import MathFin.Probability.Analysis.RealRoots.QuadraticRay
+public import MathFin.Probability.Analysis.RealRoots.QuadraticRootSignature
+public import MathFin.Probability.Analysis.RealRoots.QuotientProduct
+public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
+public import MathFin.Probability.Analysis.RealRoots.RealIrreducibles
+public import MathFin.Probability.Analysis.RealRoots.RealRootSignature
+public import MathFin.Probability.Analysis.RealRoots.RealRootTrace
+public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroCertificate
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroConvexity
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
+public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
+public import MathFin.Probability.Analysis.RealRoots.SignVariations
+public import MathFin.Models.ModelFree.SVI.Certificate.SignatureProgram
+public import MathFin.Probability.Analysis.RealRoots.TraceForm
+public import MathFin.Probability.Analysis.RealRoots.TraceSignature
 -- The SVI tail condition d₊ → −∞ iff b(1+ρ) < 2, and the butterfly-free sign formula
-public import MathFin.Models.ModelFree.SVI.TailCondition
-public import MathFin.Models.ModelFree.SVI.SSVI
+public import MathFin.Models.ModelFree.SVI.Market.TailCondition
+public import MathFin.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFin.Models.ModelFree.CalendarArbitrage
 -- Fisher/Sraffa own rate: Sraffa's implied own rate from spot, forward and financing rate
@@ -915,6 +926,8 @@ public import MathFin.Models.Rates.KeyRateDuration
 public import MathFin.Models.Rates.HJM
 -- Fixed cash flows in the HJM model: the discount factor, and pricing off the initial bond curve
 public import MathFin.Models.Rates.HJMBond
+-- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
+public import MathFin.Models.Rates.HJMDriftCondition
 
 -- Risk
 public import MathFin.Risk.Gaussian
@@ -1063,6 +1076,10 @@ public import MathFin.Insurance.Lundberg
 public import MathFin.Insurance.CramerLundberg
 -- The first two Lundberg moments of the aggregate claims
 public import MathFin.Insurance.AggregateClaims
+-- Ruin of the continuous-time surplus process, the compensated claims process and the Lundberg
+-- exponential martingale
+public import MathFin.Insurance.CramerLundbergProcess
+public import MathFin.Insurance.CompensatedClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss

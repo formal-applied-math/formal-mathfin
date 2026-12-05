@@ -6,13 +6,13 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Analysis.LpMulIsometry
-public import MathFin.Probability.Brownian.Ito.ItoIntegralHorizonDense
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Simple processes are dense in the bracket-weighted predictable `L²`
 
-`ItoIntegralCLM.simpleAssemblyHorizon_denseRange` puts the simple processes densely inside
+`simpleAssembly_T_denseRange` puts the simple processes densely inside
 `L²(trim_T)`. The Itô integral against `M = φ●B` lives on the **weighted** space
 `L²(φ²·trim_T)` instead — `φ²ds` being the bracket `d⟨M⟩` — and its characterisation as *the*
 stochastic integral, as well as the passage from simple strategies to general ones, both need
@@ -22,7 +22,7 @@ density there.
 
 The flat density proof is a π-λ induction over the predictable rectangles, and porting it
 wholesale to a second measure would duplicate its longest argument. It does not need porting.
-Its core, `ItoIntegralCLM.setIntegral_eq_zero_of_orthogonal_pred`, is a statement about an
+Its core, `setIntegral_eq_zero_of_orthogonal_pred`, is a statement about an
 *integrable* function on `trim_T`, and the weighted problem reduces to it by moving the weight
 into the integrand: if `g ∈ L²(f²·trim_T)` is orthogonal to every simple process, then
 
@@ -40,7 +40,7 @@ theory is used once, unchanged. `setIntegral_eq_zero_of_orthogonal_pred` was wea
 ## Main definitions
 
 * `simpleAssemblyOfMeasure`: the embedding of the bounded simple processes into `L²(ν)` for an
-  arbitrary finite measure `ν` on the predictable σ-algebra, the analogue of `simpleAssemblyHorizon`
+  arbitrary finite measure `ν` on the predictable σ-algebra, the analogue of `simpleAssemblyT`
   with the trim measure replaced by `ν`.
 
 ## Main results
@@ -65,72 +65,34 @@ stochastic integral construction, predictable rectangles, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    simpleAssembly_T_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
+    memLp_uncurry_of_isFiniteMeasure predictableRect setIntegral_eq_zero_of_orthogonal_pred
+    setIntegral_eq_setIntegral_inter_supp iocSPT uncurry_iocSP_T_eq)
 namespace MathFin
 namespace PredictableDensityGeneral
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
+open MeasureTheory ProbabilityTheory Filter LpMulIsometry
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
-
-/-! ### A simple process is `L²` for every finite predictable measure -/
-
-/-- A simple process is bounded (`SimpleProcess.coe_bounded`), so it is square-integrable
-against **any** finite measure on the predictable σ-algebra — no relation to `trim_T` needed.
-This is what lets the same `TBoundedSP` index the weighted space. -/
-lemma memLp_uncurry_of_isFiniteMeasure (hBmeas : ∀ t, Measurable (B t))
-    (ν : @Measure (ℝ≥0 × Ω)
-      (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable) [IsFiniteMeasure ν]
-    (V : SimpleProcess ℝ (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas)) :
-    MemLp (Function.uncurry ⇑V) 2 ν := by
-  obtain ⟨C, hC⟩ := V.coe_bounded
-  exact MemLp.of_bound V.isStronglyPredictable.aestronglyMeasurable C
-    (Eventually.of_forall fun z ↦ hC z.1 z.2)
-
-/-- **The weighted simple-process embedding**, the analogue of `simpleAssemblyHorizon` with the
-trim measure replaced by an arbitrary finite predictable `ν`. -/
-noncomputable def simpleAssemblyOfMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (ν : @Measure (ℝ≥0 × Ω)
-      (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable) [IsFiniteMeasure ν] :
-    TBoundedSP T hBmeas →ₗ[ℝ] Lp ℝ 2 ν where
-  toFun V := (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val).toLp _
-  map_add' V W := by
-    change (memLp_uncurry_of_isFiniteMeasure hBmeas ν ((V + W) : TBoundedSP T hBmeas).val).toLp _
-      = _
-    rw [Submodule.coe_add,
-      ← MemLp.toLp_add (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val)
-        (memLp_uncurry_of_isFiniteMeasure hBmeas ν W.val)]
-    congr 1
-    exact FilteredIto.CommonL2.uncurry_coe_add hBmeas V.val W.val
-  map_smul' c V := by
-    change (memLp_uncurry_of_isFiniteMeasure hBmeas ν ((c • V) : TBoundedSP T hBmeas).val).toLp _
-      = _
-    rw [Submodule.coe_smul, RingHom.id_apply,
-      ← MemLp.toLp_const_smul c (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val)]
-    congr 1
-    exact FilteredIto.CommonL2.uncurry_coe_smul hBmeas c V.val
-
-lemma coeFn_simpleAssemblyOfMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (ν : @Measure (ℝ≥0 × Ω)
-      (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable) [IsFiniteMeasure ν]
-    (V : TBoundedSP T hBmeas) :
-    ⇑(simpleAssemblyOfMeasure T hBmeas ν V) =ᵐ[ν] Function.uncurry ⇑V.val :=
-  (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val).coeFn_toLp
 
 /-! ### The bracket weight -/
 
 omit [IsProbabilityMeasure μ] in
 /-- `f²·trim_T` is a finite measure exactly when `f ∈ L²(trim_T)`: its total mass is `‖f‖²`. -/
 lemma isFiniteMeasure_sqWeight (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {f : ℝ≥0 × Ω → ℝ} (hfL2 : MemLp f 2 (trimMeasure (μ := μ) T hBmeas)) :
-    IsFiniteMeasure (sqWeight (trimMeasure (μ := μ) T hBmeas) f) := by
+    {f : ℝ≥0 × Ω → ℝ} (hfL2 : MemLp f 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f) := by
   refine ⟨?_⟩
-  have hlt : ∫⁻ z, ‖f z‖ₑ ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) < ⊤ := by
+  have hlt : ∫⁻ z, ‖f z‖ₑ ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) < ⊤ := by
     have h := hfL2.eLpNorm_lt_top
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num)
       hfL2.aestronglyMeasurable] at h
-    have h2 : (∫⁻ z, ‖f z‖ₑ ^ ((2 : ℝ≥0∞).toReal) ∂(trimMeasure (μ := μ) T hBmeas)) ≠ ⊤ := by
+    have h2 : (∫⁻ z, ‖f z‖ₑ ^ ((2 : ℝ≥0∞).toReal) ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+        ≠ ⊤ := by
       intro htop
       rw [htop] at h
       simp [ENNReal.top_rpow_of_pos] at h
@@ -152,29 +114,34 @@ measure into the integrand. -/
 lemma inner_simpleAssemblyOfMeasure_iocSPHorizon (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {f : ℝ≥0 × Ω → ℝ}
     (hf : Measurable[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable] f)
-    [IsFiniteMeasure (sqWeight (trimMeasure (μ := μ) T hBmeas) f)]
+    [IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)]
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
     (hF : MeasurableSet[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas) a] F)
-    (g : Lp ℝ 2 (sqWeight (trimMeasure (μ := μ) T hBmeas) f)) :
-    ⟪simpleAssemblyOfMeasure T hBmeas (sqWeight (trimMeasure (μ := μ) T hBmeas) f)
-        (iocSPHorizon hBmeas hab hbT hF), g⟫_ℝ
-      = ∫ z in Set.Ioc a b ×ˢ F, f z ^ 2 * g z ∂(trimMeasure (μ := μ) T hBmeas) := by
-  set 𝓕 := ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas
-  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+    (g : Lp ℝ 2 (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)) :
+    ⟪simpleAssemblyOfMeasure T (natFiltration hBmeas) (sqWeight
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)
+        (iocSPT (natFiltration hBmeas) hab hbT hF), g⟫_ℝ
+      = ∫ z in Set.Ioc a b ×ˢ F, f z ^ 2 * g z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+          by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   have hRpred : MeasurableSet (Set.Ioc a b ×ˢ F) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) a b hF
   rw [L2.inner_def]
-  have h_ae : ∀ᵐ z ∂(sqWeight (trimMeasure (μ := μ) T hBmeas) f),
-      (⟪(simpleAssemblyOfMeasure T hBmeas (sqWeight (trimMeasure (μ := μ) T hBmeas) f)
-            (iocSPHorizon hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
+  have h_ae : ∀ᵐ z ∂(sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f),
+      (⟪(simpleAssemblyOfMeasure T (natFiltration hBmeas)
+          (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+          f)
+            (iocSPT (natFiltration hBmeas) hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
         (g : ℝ≥0 × Ω → ℝ) z⟫_ℝ : ℝ)
         = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z := by
-    filter_upwards [coeFn_simpleAssemblyOfMeasure T hBmeas
-      (sqWeight (trimMeasure (μ := μ) T hBmeas) f) (iocSPHorizon hBmeas hab hbT hF)] with z hz
-    have hSA : (simpleAssemblyOfMeasure T hBmeas (sqWeight (trimMeasure (μ := μ) T hBmeas) f)
-        (iocSPHorizon hBmeas hab hbT hF) : ℝ≥0 × Ω → ℝ) z
+    filter_upwards [coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas)
+      (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)
+          (iocSPT (natFiltration hBmeas) hab hbT hF)] with z hz
+    have hSA : (simpleAssemblyOfMeasure T (natFiltration hBmeas) (sqWeight
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)
+        (iocSPT (natFiltration hBmeas) hab hbT hF) : ℝ≥0 × Ω → ℝ) z
           = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by
-      rw [hz, uncurry_iocSPHorizon_eq hBmeas hab hbT hF]
+      rw [hz, uncurry_iocSP_T_eq (natFiltration hBmeas) hab hbT hF]
     rw [hSA]
     change (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z = _
     by_cases hz_in : z ∈ Set.Ioc a b ×ˢ F
@@ -194,53 +161,55 @@ core takes an integrable function rather than an `L²` class. -/
 theorem simpleAssembly_sqWeight_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {f : ℝ≥0 × Ω → ℝ}
     (hf : Measurable[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable] f)
-    [IsFiniteMeasure (sqWeight (trimMeasure (μ := μ) T hBmeas) f)] :
-    DenseRange (simpleAssemblyOfMeasure T hBmeas
-      (sqWeight (trimMeasure (μ := μ) T hBmeas) f)) := by
-  set 𝓕 := ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas
-  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-  suffices h_orth_bot : (LinearMap.range (simpleAssemblyOfMeasure T hBmeas
-      (sqWeight (trimMeasure (μ := μ) T hBmeas) f)))ᗮ = ⊥ by
+    [IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)] :
+    DenseRange (simpleAssemblyOfMeasure T (natFiltration hBmeas)
+      (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  suffices h_orth_bot : (LinearMap.range (simpleAssemblyOfMeasure T (natFiltration hBmeas)
+      (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)))ᗮ = ⊥ by
     rw [denseRange_iff_closure_range,
-        ← LinearMap.coe_range (simpleAssemblyOfMeasure T hBmeas
-          (sqWeight (trimMeasure (μ := μ) T hBmeas) f)),
+        ← LinearMap.coe_range (simpleAssemblyOfMeasure T (natFiltration hBmeas)
+          (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)),
         ← Submodule.topologicalClosure_coe,
         Submodule.topologicalClosure_eq_top_iff.mpr h_orth_bot, Submodule.top_coe]
   rw [Submodule.eq_bot_iff]
   intro g h_mem
   rw [Submodule.mem_orthogonal] at h_mem
   -- the weight moved into the integrand: `h` is `L¹(trim_T)`, generally not `L²`
-  have hgmeas : Measurable[𝓕.predictable] (g : ℝ≥0 × Ω → ℝ) :=
+  have hgmeas : Measurable[(natFiltration hBmeas).predictable] (g : ℝ≥0 × Ω → ℝ) :=
     (Lp.stronglyMeasurable g).measurable
   have hh_meas : AEStronglyMeasurable (fun z ↦ f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z)
-      (trimMeasure (μ := μ) T hBmeas) :=
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (((hf.pow_const 2).mul hgmeas)).aestronglyMeasurable
-  have hlint : ∫⁻ z, ‖f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z‖ₑ ∂(trimMeasure (μ := μ) T hBmeas)
-      = ∫⁻ z, ‖(g : ℝ≥0 × Ω → ℝ) z‖ₑ ∂(sqWeight (trimMeasure (μ := μ) T hBmeas) f) := by
+  have hlint : ∫⁻ z, ‖f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z‖ₑ ∂(trimMeasureT (μ := μ) T
+      (natFiltration hBmeas))
+      = ∫⁻ z, ‖(g : ℝ≥0 × Ω → ℝ) z‖ₑ ∂(sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)
+          := by
     rw [lintegral_sqWeight hf]
     refine lintegral_congr fun z ↦ ?_
     rw [eNorm_mul, eNorm_pow]
   have hh_int : Integrable (fun z ↦ f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z)
-      (trimMeasure (μ := μ) T hBmeas) := by
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     refine ⟨hh_meas, ?_⟩
     rw [HasFiniteIntegral, hlint]
     exact ((Lp.memLp g).integrable one_le_two).2
   -- orthogonality on every basic predictable rectangle
-  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) hBmeas,
-      ∫ z in R, f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z ∂(trimMeasure (μ := μ) T hBmeas) = 0 := by
+  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) (natFiltration hBmeas),
+      ∫ z in R, f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0
+          := by
     intro R hR
     rcases hR with ⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩
-    · have h_R_pred : MeasurableSet[𝓕.predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
-        MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓕) hF₀
-      rw [setIntegral_eq_setIntegral_inter_supp hBmeas _ _ h_R_pred]
+    · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
+        MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := natFiltration hBmeas) hF₀
+      rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_empty : ({(⊥ : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) = ∅ := by
         rw [Set.prod_inter_prod,
             show ({(⊥ : ℝ≥0)} ∩ Set.Ioc 0 T : Set ℝ≥0) = ∅ by ext x; simp,
             Set.empty_prod]
       rw [h_empty, setIntegral_empty]
-    · have h_R_pred : MeasurableSet[𝓕.predictable] (Set.Ioc a b ×ˢ F) :=
-        MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
-      rw [setIntegral_eq_setIntegral_inter_supp hBmeas _ _ h_R_pred]
+    · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc a b ×ˢ F) :=
+        MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) a b hF
+      rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_inter : (Set.Ioc a b ×ˢ F) ∩ (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
           = Set.Ioc (max a 0) (min b T) ×ˢ F := by
         ext ⟨t, ω⟩
@@ -255,18 +224,19 @@ theorem simpleAssembly_sqWeight_denseRange (T : ℝ≥0) (hBmeas : ∀ t, Measur
       by_cases hab' : a ≤ min b T
       · have hbT' : min b T ≤ T := min_le_right _ _
         rw [← inner_simpleAssemblyOfMeasure_iocSPHorizon T hBmeas hf hab' hbT' hF g]
-        exact h_mem _ ⟨iocSPHorizon hBmeas hab' hbT' hF, rfl⟩
+        exact h_mem _ ⟨iocSPT (natFiltration hBmeas) hab' hbT' hF, rfl⟩
       · push Not at hab'
         rw [Set.Ioc_eq_empty (not_lt.mpr hab'.le), Set.empty_prod, setIntegral_empty]
   -- π-λ core, then a.e. vanishing, then transfer back across the weight
   have hh0 : (fun z ↦ f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] 0 :=
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0 :=
     hh_int.ae_eq_zero_of_forall_setIntegral_eq_zero
-      (fun s hs _ ↦ setIntegral_eq_zero_of_orthogonal_pred T hBmeas hh_int h_orth s hs)
+      (fun s hs _ ↦ setIntegral_eq_zero_of_orthogonal_pred T (natFiltration hBmeas) hh_int h_orth s
+          hs)
   refine (Lp.eq_zero_iff_ae_eq_zero (f := g)).mpr ?_
   filter_upwards [(withDensity_absolutelyContinuous
-      (trimMeasure (μ := μ) T hBmeas) (fun z ↦ ‖f z‖ₑ ^ 2)).ae_le hh0,
-    sqWeight_ae_ne_zero (ν := trimMeasure (μ := μ) T hBmeas) hf] with z hz hfz
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (fun z ↦ ‖f z‖ₑ ^ 2)).ae_le hh0,
+    sqWeight_ae_ne_zero (ν := trimMeasureT (μ := μ) T (natFiltration hBmeas)) hf] with z hz hfz
   have : f z ^ 2 ≠ 0 := pow_ne_zero 2 hfz
   simpa [this] using hz
 

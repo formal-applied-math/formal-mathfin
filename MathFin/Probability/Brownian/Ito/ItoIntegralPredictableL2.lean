@@ -12,13 +12,13 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
 
 `predItoIntegral` (`ItoIntegralLocalisedPredictable`) is the Itô integral of a predictable
 integrand with almost surely continuous paths, possibly unbounded, built by clipping.
-`itoProcessCLM` is the Itô process of an element of `Lp ℝ 2 (trimMeasure T)`. For a bounded
+`itoProcessCLM` is the Itô process of an element of `Lp ℝ 2 (trimMeasureT T)`. For a bounded
 integrand the two agree (`itoProcessCLM_processToLpPredictable`, `itoContinuousMod_modification`);
 this file extends the agreement to every integrand that is square-integrable on
 `(0, T] × Ω`.
 
 The proof clips `θ` to `[−N, N]` and lets `N → ∞`. The classes of the clips converge to the class
-of `θ` in `L²(trimMeasure T)` by dominated convergence, so the `L²` Itô processes converge in
+of `θ` in `L²(trimMeasureT T)` by dominated convergence, so the `L²` Itô processes converge in
 `L²(μ)`, hence in probability. On the other hand the clipped continuous integrals converge almost
 surely to `predItoIntegral`, since on each path the clip is inactive from some `N` on. Limits in
 probability are unique.
@@ -26,11 +26,11 @@ probability are unique.
 ## Main results
 
 * `memLp_uncurry_trimMeasure_of_integral_sq_le`: a predictable process whose second moments at
-  the times of `(0, T]` are bounded by a constant is square-integrable for `trimMeasure T`.
+  the times of `(0, T]` are bounded by a constant is square-integrable for `trimMeasureT T`.
 * `tendsto_processToLpPredictable_clip`: the classes of the clips of a square-integrable
-  integrand converge to its class in `Lp ℝ 2 (trimMeasure T)`.
+  integrand converge to its class in `Lp ℝ 2 (trimMeasureT T)`.
 * `ae_predItoIntegral_eq_itoProcessCLM`: for a predictable integrand with almost surely
-  continuous paths on `[0, T]`, and a class `φ` of `Lp ℝ 2 (trimMeasure T)` that is almost
+  continuous paths on `[0, T]`, and a class `φ` of `Lp ℝ 2 (trimMeasureT T)` that is almost
   everywhere the integrand, `predItoIntegral θ t` is almost surely `itoProcessCLM T t φ` for every
   `t ≤ T`. The existence of such a `φ` is the hypothesis that `θ` is square-integrable on
   `(0, T] × Ω`; it is not proved for any particular integrand here.
@@ -49,6 +49,8 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFin
 namespace ItoIntegralLocalised
 
@@ -65,34 +67,34 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-! ### Square-integrability for the predictable measure -/
 
 /-- **A predictable process with bounded second moments is square-integrable for
-`trimMeasure T`.** If `θ` is predictable and, at every time `s ∈ (0, T]`, `θ_s²` is integrable
-with `𝔼[θ_s²] ≤ C`, then `θ` is in `L²(trimMeasure T)`: the integral of `θ²` over the trimmed
-product measure is the one over `timeMeasureHorizon T ⊗ μ` (`lintegral_trim`), which Tonelli
+`trimMeasureT T`.** If `θ` is predictable and, at every time `s ∈ (0, T]`, `θ_s²` is integrable
+with `𝔼[θ_s²] ≤ C`, then `θ` is in `L²(trimMeasureT T)`: the integral of `θ²` over the trimmed
+product measure is the one over `timeMeasureT T ⊗ μ` (`lintegral_trim`), which Tonelli
 bounds by `C · T`. -/
 theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable (B t))
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) (T : ℝ≥0)
     (C : ℝ)
     (hC : ∀ s ∈ Ioc (0 : ℝ≥0) T,
       Integrable (fun ω ↦ θ s ω ^ 2) μ ∧ ∫ ω, θ s ω ^ 2 ∂μ ≤ C) :
-    MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) T hBmeas) := by
+    MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   have hm := (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod
   have hg : StronglyMeasurable[(natFiltration hBmeas).predictable]
       fun z ↦ Function.uncurry θ z ^ 2 := StronglyMeasurable.pow hpred 2
   refine (memLp_two_iff_integrable_sq hpred.aestronglyMeasurable).2
     ⟨hg.aestronglyMeasurable, ?_⟩
   show ∫⁻ z, ‖Function.uncurry θ z ^ 2‖ₑ
-      ∂(((timeMeasureHorizon T).prod μ).trim hm) < ⊤
+      ∂(((timeMeasureT T).prod μ).trim hm) < ⊤
   have hmeasP : Measurable[(natFiltration hBmeas).predictable]
       fun z ↦ ‖Function.uncurry θ z ^ 2‖ₑ := by
     letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
     exact hg.measurable.eNorm
   rw [lintegral_trim hm hmeasP,
     lintegral_prod _ (hmeasP.mono hm le_rfl).aemeasurable]
-  have hle : ∫⁻ s, ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ ∂(timeMeasureHorizon T)
-      ≤ ∫⁻ _, ENNReal.ofReal C ∂(timeMeasureHorizon T) := by
+  have hle : ∫⁻ s, ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ ∂(timeMeasureT T)
+      ≤ ∫⁻ _, ENNReal.ofReal C ∂(timeMeasureT T) := by
     refine lintegral_mono_ae ?_
-    have hs : ∀ᵐ s ∂(timeMeasureHorizon T), s ∈ Ioc (0 : ℝ≥0) T := by
-      rw [timeMeasureHorizon]
+    have hs : ∀ᵐ s ∂(timeMeasureT T), s ∈ Ioc (0 : ℝ≥0) T := by
+      rw [timeMeasureT]
       exact ae_restrict_mem measurableSet_Ioc
     filter_upwards [hs] with s hs
     obtain ⟨hint, hbound⟩ := hC s hs
@@ -108,31 +110,33 @@ theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable 
 /-! ### The clips converge in `L²` -/
 
 /-- **The classes of the clips converge to the class of the integrand.** If `φ` is a class of
-`Lp ℝ 2 (trimMeasure T)` that is almost everywhere the predictable integrand `θ`, the classes
+`Lp ℝ 2 (trimMeasureT T)` that is almost everywhere the predictable integrand `θ`, the classes
 of `clip N θ` (bounded, hence in `L²`) converge to `φ` as `N → ∞`: dominated convergence for
 `∫ (clip N θ − θ)²`, dominated by `θ²`. -/
 theorem tendsto_processToLpPredictable_clip {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : φ =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry θ) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
     Tendsto (fun N : ℕ ↦ processToLpPredictable (μ := μ) T hBmeas
         (clip_isStronglyPredictable hBmeas hpred N) (abs_clip_le N θ)) atTop (𝓝 φ) := by
-  have hG : MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) T hBmeas) :=
+  have hG : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (Lp.memLp φ).ae_eq hφ
-  have hF (N : ℕ) : MemLp (Function.uncurry (clip N θ)) 2 (trimMeasure (μ := μ) T hBmeas) :=
+  have hF (N : ℕ) : MemLp (Function.uncurry (clip N θ)) 2
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     memLp_uncurry_of_bdd_predictable T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
       (abs_clip_le N θ)
   have hφeq : φ = hG.toLp (Function.uncurry θ) := Lp.ext (hφ.trans hG.coeFn_toLp.symm)
   have hint : Tendsto (fun N : ℕ ↦ ∫ z, (Function.uncurry (clip N θ) z
-      - Function.uncurry θ z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas)) atTop (𝓝 0) := by
-    have hbound : ∀ N : ℕ, ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+      - Function.uncurry θ z) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) atTop (𝓝 0) :=
+          by
+    have hbound : ∀ N : ℕ, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         ‖(Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2‖
           ≤ Function.uncurry θ z ^ 2 := by
       intro N
       refine ae_of_all _ fun z ↦ ?_
       rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
       exact sq_le_sq.2 (clampM_sub_self_abs_le (Nat.cast_nonneg N) _)
-    have hlim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+    have hlim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         Tendsto (fun N : ℕ ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
           atTop (𝓝 ((fun _ ↦ (0 : ℝ)) z)) := by
       refine ae_of_all _ fun z ↦ ?_
@@ -145,11 +149,11 @@ theorem tendsto_processToLpPredictable_clip {T : ℝ≥0} (hBmeas : ∀ t, Measu
     letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
     have hmeas (N : ℕ) : AEStronglyMeasurable
         (fun z ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
-        (trimMeasure (μ := μ) T hBmeas) :=
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
       ((hF N).aestronglyMeasurable.sub hG.aestronglyMeasurable).pow 2
     have h := tendsto_integral_of_dominated_convergence
       (m := (natFiltration (mΩ := mΩ) hBmeas).predictable)
-      (μ := trimMeasure (μ := μ) T hBmeas)
+      (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
       (F := fun (N : ℕ) z ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
       (f := fun _ ↦ (0 : ℝ)) (fun z ↦ Function.uncurry θ z ^ 2)
       hmeas
@@ -162,7 +166,7 @@ theorem tendsto_processToLpPredictable_clip {T : ℝ≥0} (hBmeas : ∀ t, Measu
 
 /-- **The localised Itô integral is the `L²` Itô process, for a square-integrable integrand.**
 Let `θ` be predictable for the natural filtration of `B`, with almost surely continuous paths on
-`[0, T]`, and let `φ ∈ Lp ℝ 2 (trimMeasure T)` be almost everywhere equal to `θ` (that is, `θ` is
+`[0, T]`, and let `φ ∈ Lp ℝ 2 (trimMeasureT T)` be almost everywhere equal to `θ` (that is, `θ` is
 square-integrable on `(0, T] × Ω`). Then for every `t ≤ T`, almost surely
 
   `predItoIntegral θ t = (itoProcessCLM T t φ)`.
@@ -176,11 +180,12 @@ theorem ae_predItoIntegral_eq_itoProcessCLM (hB : IsPreBrownianReal B μ)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
     (hσc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ θ t ω) (Icc 0 T))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hφ : φ =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry θ) {t : ℝ≥0} (ht : t ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) {t : ℝ≥0}
+        (ht : t ≤ T) :
     (fun ω ↦ predItoIntegral (μ := μ) T hBmeas hpred t ω)
       =ᵐ[μ] ⇑(itoProcessCLM hB T t hBmeas φ) := by
-  set φN : ℕ → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) := fun N ↦
+  set φN : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
     processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
       (abs_clip_le N θ) with hφN
   have hlim : Tendsto φN atTop (𝓝 φ) :=

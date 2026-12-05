@@ -112,10 +112,6 @@ open scoped NNReal ENNReal
 
 /-! ### Clipping -/
 
-theorem continuous_clampM (M : ℝ) : Continuous (clampM M) := by
-  unfold clampM
-  fun_prop
-
 /-- The process `σ` clipped to `[−N, N]`. -/
 noncomputable def clip {Ω : Type*} (N : ℕ) (σ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   fun t ω ↦ clampM N (σ t ω)

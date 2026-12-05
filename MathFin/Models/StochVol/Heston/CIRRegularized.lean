@@ -38,6 +38,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 noncomputable section
 namespace MathFin.Heston
 open MathFin.FilteredIto
@@ -97,11 +98,12 @@ theorem exists_cir_regularized_on_small_horizon
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
     (p : Parameters) {ε : Real} (hε : 0 < ε) (v₀ : Real) :
     ∃ T : ℝ≥0, 0 < T ∧ ∃ (V : ℝ≥0 → Ω → Real)
-        (H : Lp Real 2 (trimMeasure (μ := μ) T hBmeas)),
+        (H : Lp Real 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       IsStronglyPredictable (natFiltration hBmeas) V ∧
       (∀ᵐ ω ∂μ, ContinuousOn (fun t => V t ω) (Set.Icc 0 T)) ∧
-      MemLp (Function.uncurry V) 2 (trimMeasure (μ := μ) T hBmeas) ∧
-      (⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => cirRegularizedDiffusion p ε (V z.1 z.2)) ∧
+      MemLp (Function.uncurry V) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ∧
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => cirRegularizedDiffusion p ε
+          (V z.1 z.2)) ∧
       (∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T →
         V t ω = v₀ + (∫ s in Set.Ioc 0 t, cirDrift p (V s ω) ∂timeMeasure)
           + itoContinuousMod T hBmeas H t ω) := by

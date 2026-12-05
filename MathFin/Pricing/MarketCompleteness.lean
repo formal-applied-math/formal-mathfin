@@ -26,7 +26,7 @@ deflated asset has a drift under `μ`, such as the Black–Scholes market under 
 
 ## The strategy class
 
-Hedges are the **Itô-integrable predictable** integrands `Lp ℝ 2 (trimMeasure T)`, the domain
+Hedges are the **Itô-integrable predictable** integrands `Lp ℝ 2 (trimMeasureT T)`, the domain
 of `itoIntegralCLM` — strictly wider than `ContinuousMarket.SimpleStrategy`. The widening is
 forced, not chosen: the hedge the representation theorem returns is a general predictable
 process, and a general `L²` claim is not the terminal value of any piecewise-constant holding,
@@ -84,7 +84,7 @@ implies the other.
 
 ## Main definitions
 
-* `Replicates`: the strategy `φ ∈ L²(trimMeasure T)` replicates the claim `H` from initial wealth
+* `Replicates`: the strategy `φ ∈ L²(trimMeasureT T)` replicates the claim `H` from initial wealth
   `x` when `x + ∫₀ᵀ φ dB = H` almost everywhere.
 * `superReplicationPrice`: the least initial wealth from which some Itô-integrable strategy
   dominates `H` at the horizon.
@@ -124,6 +124,8 @@ unique pricing measure, Brownian filtration, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory
@@ -142,7 +144,7 @@ file leaves `S` behind: the discounted price *is* `B` (a Bachelier-type market),
 units held and `∫₀ᵀ φ dB` is what holding them earns — the general `S` returns only in
 `emm_unique_of_complete`, where it is *not* identified with `B`. -/
 def Replicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (x : ℝ)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (H : Ω → ℝ) : Prop :=
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (H : Ω → ℝ) : Prop :=
   H =ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω
 
 /-- **The Brownian market is complete.** Every square-integrable `𝓕ᴮ_T`-claim is replicated from
@@ -152,7 +154,7 @@ integrand it produces has zero mean, and the integrand *is* the hedge. -/
 theorem exists_replicating_strategy (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (H : Lp ℝ 2 μ)
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
-    ∃! φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       Replicates hB T hBmeas (∫ ω, H ω ∂μ) φ (⇑H) :=
   exists_itoIntegral_representation hB hBmeas hBcont T H hHmeas
 
@@ -162,13 +164,13 @@ theorem exists_replicating_strategy (hBmeas : ∀ t, Measurable (B t))
 Itô-integrable strategy dominates `H` at the horizon. -/
 noncomputable def superReplicationPrice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (H : Ω → ℝ) : ℝ :=
-  sInf {x : ℝ | ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  sInf {x : ℝ | ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
     H ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω}
 
 /-- **No superreplication cost undercuts the price.** Integrating `H ≤ x + ∫₀ᵀ φ dB` kills the
 Itô integral (`integral_itoIntegralCLM`) and leaves `𝔼_μ[H] ≤ x`. -/
 private theorem integral_le_of_superReplicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (H : Lp ℝ 2 μ) {x : ℝ} {φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
+    (H : Lp ℝ 2 μ) {x : ℝ} {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hφ : (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω) :
     ∫ ω, H ω ∂μ ≤ x := by
   have hgain : Integrable (itoIntegralCLM hB T hBmeas φ) μ :=
@@ -187,11 +189,11 @@ theorem superReplication_eq_emm_price (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (H : Lp ℝ 2 μ)
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
     superReplicationPrice hB T hBmeas (⇑H) = ∫ ω, H ω ∂μ := by
-  have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω) : ∫ ω, H ω ∂μ ≤ x :=
     integral_le_of_superReplicates hB T hBmeas H hx.choose_spec
   obtain ⟨φ, hφ, -⟩ := exists_replicating_strategy hB hBmeas hBcont T H hHmeas
-  have hmem : ∃ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  have hmem : ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑H) ≤ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM hB T hBmeas ψ ω :=
     ⟨φ, Filter.EventuallyEq.le hφ⟩
   exact le_antisymm (csInf_le ⟨_, hlb⟩ hmem) (le_csInf ⟨_, hmem⟩ hlb)
@@ -203,7 +205,7 @@ is `Q`-integrable with zero `Q`-mean. This is what it means for the strategy cla
 game under `Q`, and it is what a stochastic integral against the price process would deliver
 from `IsEMM`. -/
 def PricesGainsAtZero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (Q : Measure Ω) : Prop :=
-  ∀ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
     Integrable (itoIntegralCLM hB T hBmeas φ) Q ∧
       ∫ ω, itoIntegralCLM hB T hBmeas φ ω ∂Q = 0
 
@@ -229,7 +231,7 @@ construction supplies them — in this repo `itoProcessCLM`, in a theory with `�
 self-financing wealth of the hedge. -/
 theorem pricesGainsAtZero_of_gains_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {Q : Measure Ω} [IsFiniteMeasure Q]
-    {V : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) → ℝ≥0 → Ω → ℝ}
+    {V : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) → ℝ≥0 → Ω → ℝ}
     (hmart : ∀ φ, Martingale (V φ) (ItoIntegralL2.natFiltration hBmeas) Q)
     (hzero : ∀ φ, V φ 0 =ᵐ[Q] 0)
     (hterm : ∀ φ, V φ T =ᵐ[Q] itoIntegralCLM hB T hBmeas φ) :

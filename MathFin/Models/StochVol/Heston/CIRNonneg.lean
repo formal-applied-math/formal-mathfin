@@ -42,6 +42,7 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -186,10 +187,11 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 include hB hBcont in
 /-- **Nonnegativity of CIR-type solutions.** -/
 theorem l2ItoProcess_nonneg_of_cir_type {v₀ κ θ : ℝ} (hv₀ : 0 ≤ v₀) (hκ : 0 ≤ κ) (hθ : 0 ≤ θ)
-    {σ : ℝ → ℝ} (hσ : ∀ x ≤ 0, σ x = 0) (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG : ⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    {σ : ℝ → ℝ} (hσ : ∀ x ≤ 0, σ x = 0) (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T
+        (natFiltration hBmeas)))
+    (hG : ⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => κ * (θ - l2ItoProcess T hBmeas v₀ G H z.1 z.2))
-    (hH : ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => σ (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ l2ItoProcess T hBmeas v₀ G H t ω := by
   set X := l2ItoProcess T hBmeas v₀ G H with hXdef
@@ -203,7 +205,7 @@ theorem l2ItoProcess_nonneg_of_cir_type {v₀ κ θ : ℝ} (hv₀ : 0 ≤ v₀) 
         + 1 / 2 * (negTest'' (X s ω) * H (s, ω) ^ 2)) ∂timeMeasure ≤ 0 := by
       filter_upwards [ae_ae_of_ae_trim T hBmeas hG, ae_ae_of_ae_trim T hBmeas hH]
         with ω hGω hHω
-      have hle : ∀ᵐ s ∂(timeMeasureHorizon T), negTest' (X s ω) * G (s, ω)
+      have hle : ∀ᵐ s ∂(timeMeasureT T), negTest' (X s ω) * G (s, ω)
           + 1 / 2 * (negTest'' (X s ω) * H (s, ω) ^ 2) ≤ 0 := by
         filter_upwards [hGω, hHω] with s hGs hHs
         rw [hGs, hHs, negTest''_mul_sq_eq_zero hσ, mul_zero, add_zero]
@@ -240,10 +242,10 @@ theorem l2ItoProcess_nonneg_of_cir_type {v₀ κ θ : ℝ} (hv₀ : 0 ≤ v₀) 
 include hB hBcont in
 /-- The regularized CIR solutions are nonnegative. -/
 theorem cir_regularized_nonneg (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)
-    {ε v₀ : ℝ} (hv₀ : 0 ≤ v₀) (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG : ⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    {ε v₀ : ℝ} (hv₀ : 0 ≤ v₀) (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG : ⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2))
-    (hH : ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirRegularizedDiffusion p ε (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ l2ItoProcess T hBmeas v₀ G H t ω :=
   l2ItoProcess_nonneg_of_cir_type hB T hBmeas hBcont hv₀ hκ hθ
@@ -253,10 +255,10 @@ theorem cir_regularized_nonneg (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 �
 include hB hBcont in
 /-- Solutions with the square-root diffusion `ξ √(x⁺)` are nonnegative. -/
 theorem cir_sqrt_nonneg (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)
-    {v₀ : ℝ} (hv₀ : 0 ≤ v₀) (G H : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hG : ⇑G =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    {v₀ : ℝ} (hv₀ : 0 ≤ v₀) (G H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hG : ⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2))
-    (hH : ⇑H =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    (hH : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ l2ItoProcess T hBmeas v₀ G H t ω :=
   l2ItoProcess_nonneg_of_cir_type hB T hBmeas hBcont hv₀ hκ hθ

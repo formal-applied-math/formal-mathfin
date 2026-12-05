@@ -296,7 +296,7 @@ theorem integral_bsTerminal_rpow {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Me
     (u : ℝ) :
     ∫ ω, bsTerminal S_0 r σ T (Z ω) ^ u ∂Q
       = Real.exp (u * Real.log S_0 + r * u * T + (u ^ 2 - u) / 2 * (σ ^ 2 * T)) := by
-  obtain ⟨hS_0, -, -, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, -, hT, hZ⟩, -⟩ := h
   have hsq : Real.sqrt T ^ 2 = T := Real.sq_sqrt hT.le
   have key (z : ℝ) : bsTerminal S_0 r σ T z ^ u
       = Real.exp (u * Real.log S_0 + u * ((r - σ ^ 2 / 2) * T))

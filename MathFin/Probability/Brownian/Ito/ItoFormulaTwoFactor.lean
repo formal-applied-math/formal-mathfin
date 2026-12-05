@@ -21,7 +21,7 @@ jointly continuous and bounded, almost surely
   + ∫₀ᵀ (f_t + f_x b + f_y c + ½ f_xx σ² + f_xy σ τ + ½ f_yy τ²)(s, X_s, Y_s) ds`
 
 (`ito_formula_adapted_two_factor_against`), where `M^σ = σ●B`, `M^τ = τ●B` and `∫ w dM` is the
-integral against `M` of a bounded predictable weight (`itoIntegralAgainstCLM`, `weightLp`). The
+integral against `M` of a bounded predictable weight (`itoIntegralAgainstCLM`, `integrandLp`). The
 cross term `f_xy σ τ` is the quadratic covariation `d⟨X, Y⟩ = σ τ dt` of the two martingale parts,
 *derived*, not assumed.
 
@@ -77,8 +77,11 @@ process, stochastic integral, MSC 60H05, MSC 60H10
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFin.StochasticIntegralCharacterisation (integrandLp)
 
 /-! ### Convergence in measure of pairs and of negatives -/
 
@@ -254,7 +257,7 @@ section Predictable
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-  (φ₁ φ₂ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {b c : ℝ≥0 → Ω → ℝ}
+  (φ₁ φ₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {b c : ℝ≥0 → Ω → ℝ}
   (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))
   (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb)
   (hc_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (c t))
@@ -321,7 +324,7 @@ continuous bounded partials `f_t`, `f_x`, `f_y`, `f_xx`, `f_xy = ∂_y f_x`, `f_
   + ∫₀ᵀ (f_t + f_x b + f_y c + ½ f_xx σ² + f_xy σ τ + ½ f_yy τ²)(s, X_s, Y_s) ds`,
 
 where `∫ w dM` is the integral against `M` of the class of the bounded predictable weight `w`
-(`weightLp`). The covariation term `f_xy σ τ` is derived from the polarisation of the weighted
+(`integrandLp`). The covariation term `f_xy σ τ` is derived from the polarisation of the weighted
 quadratic variation, not assumed. At the single time `T`; for every `t ≤ T` and unbounded `f` this
 is still to do. -/
 theorem ito_formula_adapted_two_factor_against {Ct Cx Cy Cxx Cxy Cyy : ℝ}
@@ -332,23 +335,15 @@ theorem ito_formula_adapted_two_factor_against {Ct Cx Cy Cxx Cxy Cyy : ℝ}
         (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c T ω)
         - f 0 x₀ y₀) =ᵐ[μ] fun ω ↦
       itoIntegralAgainstCLM hB T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb)
-          (weightLp T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb)
-            (comp_time_adaptedItoProcess_pair_isStronglyPredictable hB T hBmeas hBcont
-              (processToLp (μ := μ) T hBmeas hσa hσc hσb)
-              (processToLp (μ := μ) T hBmeas hτa hτc hτb) hb_adap hb_cont hb_bdd hc_adap hc_cont
-              hc_bdd x₀ y₀ hf_x_cont)
-            fun s ω ↦ hbx s
-              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
-              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω)) ω
+          (integrandLp T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb)
+              (fun s ω ↦ f_x s (adaptedItoProcess T hBmeas
+              (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
+              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω))) ω
         + itoIntegralAgainstCLM hB T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb)
-          (weightLp T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb)
-            (comp_time_adaptedItoProcess_pair_isStronglyPredictable hB T hBmeas hBcont
-              (processToLp (μ := μ) T hBmeas hσa hσc hσb)
-              (processToLp (μ := μ) T hBmeas hτa hτc hτb) hb_adap hb_cont hb_bdd hc_adap hc_cont
-              hc_bdd x₀ y₀ hf_y_cont)
-            fun s ω ↦ hby s
-              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
-              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω)) ω
+          (integrandLp T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb)
+              (fun s ω ↦ f_y s (adaptedItoProcess T hBmeas
+              (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
+              (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω))) ω
         + ∫ s in Ioc 0 T, ito2Drift f_t f_x f_y f_xx f_xy f_yy (b s ω) (c s ω) (σ s ω) (τ s ω) s
           (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hσa hσc hσb) x₀ b s ω)
           (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hτa hτc hτb) y₀ c s ω)
@@ -504,17 +499,17 @@ theorem ito_formula_adapted_two_factor_against {Ct Cx Cy Cxx Cxy Cyy : ℝ}
     ⟨_, (Tendsto.eventually_lt_const (lt_add_one _) h3).mono fun i hi ↦ by
       simpa only [one_mul] using hi.le⟩
   -- the time and drift sums, pathwise
-  have hE := (tendsto_sum_mul_driftPath_sub (b := fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ))
-    (fun _ ↦ continuous_const) (fun _ _ ↦ abs_one.le) T ω
+  have hE := (tendsto_sum_mul_driftPath_sub (b := fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ)) (ω := ω)
+    continuous_const (fun _ ↦ abs_one.le) T
     (g := fun s ↦ f_t s (X s ω) (Y s ω)) (hcomp hf_t_cont hxc hyc)
-    fun s ↦ hbt s (X s ω) (Y s ω)).comp hν
+    fun s _ ↦ hbt s (X s ω) (Y s ω)).comp hν
   simp only [driftPath_one, mul_one] at hE
-  have hDx := (tendsto_sum_mul_driftPath_sub hb_cont hb_bdd T ω
+  have hDx := (tendsto_sum_mul_driftPath_sub (hb_cont ω) (fun s ↦ hb_bdd s ω) T
     (g := fun s ↦ f_x s (X s ω) (Y s ω)) (hcomp hf_x_cont hxc hyc)
-    fun s ↦ hbx s (X s ω) (Y s ω)).comp hν
-  have hDy := (tendsto_sum_mul_driftPath_sub hc_cont hc_bdd T ω
+    fun s _ ↦ hbx s (X s ω) (Y s ω)).comp hν
+  have hDy := (tendsto_sum_mul_driftPath_sub (hc_cont ω) (fun s ↦ hc_bdd s ω) T
     (g := fun s ↦ f_y s (X s ω) (Y s ω)) (hcomp hf_y_cont hxc hyc)
-    fun s ↦ hby s (X s ω) (Y s ω)).comp hν
+    fun s _ ↦ hby s (X s ω) (Y s ω)).comp hν
   -- the martingale and second-order sums, with the polarised cross term
   have hPs : Tendsto (fun i ↦
       ∑ k ∈ Finset.range (ν i), f_x (unifPart T (ν i) k) (X (unifPart T (ν i) k) ω)

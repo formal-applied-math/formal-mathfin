@@ -10,7 +10,7 @@ public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.CarrMadanMarket
 public import Mathlib.Analysis.Calculus.LHopital
 public import Mathlib.Analysis.Convex.Continuous
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import MathFin.Probability.Analysis.InverseSquareTail
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -18,8 +18,10 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 The strip `K ↦ C K / K²` of a normalised call price function `C` has a bounded tail: beyond a
 cut-off `A > 0` it holds at most `C A / A` (`IsNormalizedCallPrice.stripTail_le`), the
-monotonicity bound of White's eq. (15). In a market with unit numéraire the market's call price
-at `A` over `A` bounds a truncation error (`Market.IsPricingMeasure.expectedLogStripTail_le`):
+monotonicity bound of White's eq. (15) (`integral_Ioi_mul_rpow_neg_two_le`, in
+`Probability/Analysis/InverseSquareTail.lean`, for the strip weight `K ^ (-2)`). In a market with
+unit numéraire the market's call price at `A` over `A` bounds a truncation error
+(`Market.IsPricingMeasure.expectedLogStripTail_le`):
 for a terminal that stays in `[L, U]` almost surely under a pricing measure, with
 `0 < L ≤ κ ≤ A`, the Carr–Madan decomposition of the expected log payoff in market prices,
 with its call strip cut at `A`, errs
@@ -56,12 +58,8 @@ as that law's density at zero (not proved). When `1 + d₀ > 0` and `A > 0`, the
   with right derivative `d₀` at `0`, `1 + d₀ > 0` and `A > 0`, the integral of
   `(C K + K − 1)/K²` over `(a, A]` tends to infinity as `a → 0⁺`; when `C` prices a terminal
   law, the hypothesis is read as positive mass of the law at strike zero (not proved).
-* `StripTail.antitone_tailIntegral_le`: for `A > 0` and an antitone function `f` with `f K / K²`
-  integrable on `(A, ∞)`, that integral is at most `f A / A`. The bound behind both strip
-  bounds.
 * `StripTail.tendsto_const_sub_log`: `θ · (c − log a)` tends to infinity as `a → 0⁺` for `θ > 0`.
-  The
-  comparison behind the divergence.
+  The comparison behind the divergence.
 
 ## References
 
@@ -83,73 +81,24 @@ open MathFin.Contracts
 
 namespace MathFin
 
-/-- **The tail bound behind the strip bound**: for `A > 0` and a function `f` antitone on the
-positive reals whose strip `f K / K²` is integrable on `(A, ∞)`, that integral is at most
-`f A / A`: the integrand is at most `f A / K²` there, and the integral of `1/K²` over
-`(A, ∞)` is `1 / A`. -/
-theorem StripTail.antitone_tailIntegral_le {f : ℝ → ℝ} {A : ℝ} (hA : 0 < A)
-    (hant : AntitoneOn f (Set.Ioi 0))
-    (hint : IntegrableOn (fun K ↦ f K / K ^ 2) (Set.Ioi A)) :
-    ∫ K in Set.Ioi A, f K / K ^ 2 ≤ f A / A := by
-  have hK2 : ∀ K ∈ Set.Ioi A, f K / K ^ 2 ≤ f A * K ^ (-2 : ℝ) := by
-    intro K hK
-    have hKpos : (0 : ℝ) < K := hA.trans (mem_Ioi.1 hK)
-    calc f K / K ^ 2 = f K * (K ^ 2)⁻¹ := div_eq_mul_inv _ _
-      _ = f K * K ^ (-2 : ℝ) := by rw [Real.rpow_neg hKpos.le (2 : ℝ), Real.rpow_ofNat]
-      _ ≤ f A * K ^ (-2 : ℝ) := by
-        refine mul_le_mul_of_nonneg_right
-          (hant (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK))) (le_of_lt (mem_Ioi.1 hK)))
-          (Real.rpow_nonneg hKpos.le (-2 : ℝ))
-  have hint' : IntegrableOn (fun K : ℝ ↦ f A * K ^ (-2 : ℝ)) (Set.Ioi A) :=
-    Integrable.const_mul
-      (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
-        (show (-2 : ℝ) < -1 by norm_num) hA).integrable (f A)
-  have hval : (∫ K in Set.Ioi A, f A * K ^ (-2 : ℝ) ∂volume) = f A / A := by
-    have hA0 : A ≠ 0 := hA.ne'
-    rw [MeasureTheory.integral_const_mul, integral_Ioi_rpow_of_lt (a := (-2 : ℝ))
-      (show (-2 : ℝ) < -1 by norm_num) hA]
-    norm_num
-    rw [Real.rpow_neg_one]
-    field_simp
-  calc ∫ K in Set.Ioi A, f K / K ^ 2 ≤ ∫ K in Set.Ioi A, f A * K ^ (-2 : ℝ) ∂volume :=
-      setIntegral_mono_on hint hint' measurableSet_Ioi hK2
-    _ = f A / A := hval
-
 /-- **The tail of the strike strip is bounded by `C A / A`** (White eq. (15)). For a normalised
 call price function `C` and `A > 0`, monotonicity in the strike bounds the strip integrand
 `C K / K²` by `C A / K²` on `(A, ∞)`, whose integral is `C A / A`. -/
 theorem IsNormalizedCallPrice.stripTail_le {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C)
     {A : ℝ} (hA : 0 < A) :
     ∫ K in Set.Ioi A, C K / K ^ 2 ≤ C A / A := by
-  have hint : IntegrableOn (fun K : ℝ ↦ C K / K ^ 2) (Set.Ioi A) := by
-    have hconv : ConvexOn ℝ (Set.Ioi 0) C := hC.convexOn
-    have hcont : ContinuousOn (fun K : ℝ ↦ C K / K ^ 2) (Set.Ioi A) :=
-      ContinuousOn.div
-        ((ConvexOn.continuousOn (C := Set.Ioi 0) isOpen_Ioi hconv).mono
-          fun K hK ↦ mem_Ioi.2 (hA.trans (mem_Ioi.1 hK)))
-        (continuousOn_pow 2)
-        (fun K hK ↦ pow_ne_zero 2 (hA.trans (mem_Ioi.1 hK)).ne')
-    have hmeas : AEStronglyMeasurable (fun K : ℝ ↦ C K / K ^ 2) (volume.restrict (Set.Ioi A)) :=
-      ContinuousOn.aestronglyMeasurable hcont measurableSet_Ioi
-    have hint' : IntegrableOn (fun K : ℝ ↦ C A * K ^ (-2 : ℝ)) (Set.Ioi A) :=
-      Integrable.const_mul
-        (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
-          (show (-2 : ℝ) < -1 by norm_num) hA).integrable (C A)
-    have hbdd : ∀ᵐ K ∂(volume.restrict (Set.Ioi A)), ‖C K / K ^ 2‖ ≤ C A * K ^ (-2 : ℝ) := by
-      filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with K hK
-      have hKpos : (0 : ℝ) < K := hA.trans (mem_Ioi.1 hK)
-      have h0 : 0 ≤ C K :=
-        (le_max_right (1 - K) 0).trans (hC.intrinsic_le K (hA.trans (mem_Ioi.1 hK)))
-      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg h0 (by positivity))]
-      calc C K / K ^ 2 = C K * (K ^ 2)⁻¹ := div_eq_mul_inv _ _
-        _ = C K * K ^ (-2 : ℝ) := by rw [Real.rpow_neg hKpos.le (2 : ℝ), Real.rpow_ofNat]
-        _ ≤ C A * K ^ (-2 : ℝ) := by
-          refine mul_le_mul_of_nonneg_right
-            (hC.antitoneOn (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK)))
-              (le_of_lt (mem_Ioi.1 hK)))
-            (Real.rpow_nonneg hKpos.le (-2 : ℝ))
-    exact Integrable.mono' hint' hmeas hbdd
-  exact StripTail.antitone_tailIntegral_le hA hC.antitoneOn hint
+  have hpos (K : ℝ) (hK : K ∈ Set.Ioi A) : 0 ≤ K := (hA.trans (mem_Ioi.1 hK)).le
+  have hmeas : AEStronglyMeasurable C (volume.restrict (Set.Ioi A)) :=
+    ((ConvexOn.continuousOn (C := Set.Ioi 0) isOpen_Ioi hC.convexOn).mono
+      fun K hK ↦ mem_Ioi.2 (hA.trans (mem_Ioi.1 hK))).aestronglyMeasurable measurableSet_Ioi
+  rw [setIntegral_congr_fun measurableSet_Ioi
+    fun K hK ↦ div_sq_eq_mul_rpow_neg_two (C K) (hpos K hK)]
+  exact integral_Ioi_mul_rpow_neg_two_le hA hC.antitoneOn
+    (integrableOn_mul_rpow_neg_two_of_le hA hmeas
+      (fun K hK ↦ (le_max_right (1 - K) 0).trans
+        (hC.intrinsic_le K (hA.trans (mem_Ioi.1 hK))))
+      fun K hK ↦ hC.antitoneOn (mem_Ioi.2 hA) (mem_Ioi.2 (hA.trans (mem_Ioi.1 hK)))
+        (mem_Ioi.1 hK).le)
 
 /-- **The truncated log strip in a market** (White eq. (15) as an error bound). In a market with
 unit numéraire, let `Q` price the market up to `T` with the terminal bounded a.s. in `[L, U]` and
@@ -219,31 +168,19 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
         (fun K : ℝ ↦ ∫ x, max (M.asset () T x - K) 0 ∂Q) volume :=
       hjoint.integral_prod_right' (μ := volume) (ν := Q)
     exact hsec2.congr (Eventually.of_forall fun K ↦ (hrep K).symm)
-  have hint : IntegrableOn (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) (Set.Ioi A) := by
-    have hint' : IntegrableOn (fun K : ℝ ↦ U' * K ^ (-2 : ℝ)) (Set.Ioi A) :=
-      Integrable.const_mul
-        (integrableOn_Ioi_rpow_of_lt (a := (-2 : ℝ)) (c := A)
-          (show (-2 : ℝ) < -1 by norm_num) hA0) U'
-    refine Integrable.mono' hint' ?_ ?_
-    · exact (hpriceVol.mono_measure (Measure.restrict_le_self)).mul
-        (ContinuousOn.aestronglyMeasurable
-          (ContinuousOn.inv₀ (continuousOn_pow 2)
-            (fun (K : ℝ) (hK : K ∈ Set.Ioi A) ↦
-              pow_ne_zero 2 (hA0.trans (mem_Ioi.1 hK)).ne'))
-          measurableSet_Ioi)
-    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with K hK
-      have hK0 : (0 : ℝ) < K := hA0.trans (mem_Ioi.1 hK)
-      have hpos : 0 ≤ M.price Q (europeanCall K T) := hnn K
-      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hpos (by positivity))]
-      calc M.price Q (europeanCall K T) / K ^ 2
-          = M.price Q (europeanCall K T) * K ^ (-2 : ℝ) := by
-            rw [div_eq_mul_inv, Real.rpow_neg hK0.le (2 : ℝ), Real.rpow_ofNat]
-        _ ≤ U' * K ^ (-2 : ℝ) :=
-            mul_le_mul_of_nonneg_right (hpriceB K (hA0.trans (mem_Ioi.1 hK)))
-              (Real.rpow_nonneg hK0.le (-2 : ℝ))
+  have hint' : IntegrableOn (fun K : ℝ ↦ M.price Q (europeanCall K T) * K ^ (-2 : ℝ))
+      (Set.Ioi A) :=
+    integrableOn_mul_rpow_neg_two_of_le hA0 (hpriceVol.mono_measure Measure.restrict_le_self)
+      (fun K _ ↦ hnn K) fun K hK ↦ hpriceB K (hA0.trans (mem_Ioi.1 hK))
+  have hdiv (K : ℝ) (hK : K ∈ Set.Ioi A) : M.price Q (europeanCall K T) / K ^ 2
+      = M.price Q (europeanCall K T) * K ^ (-2 : ℝ) :=
+    div_sq_eq_mul_rpow_neg_two _ (hA0.trans (mem_Ioi.1 hK)).le
+  have hint : IntegrableOn (fun K : ℝ ↦ M.price Q (europeanCall K T) / K ^ 2) (Set.Ioi A) :=
+    hint'.congr_fun (fun K hK ↦ (hdiv K hK).symm) measurableSet_Ioi
   have htail : ∫ K in Set.Ioi A, M.price Q (europeanCall K T) / K ^ 2
-      ≤ M.price Q (europeanCall A T) / A :=
-    StripTail.antitone_tailIntegral_le hA0 hant hint
+      ≤ M.price Q (europeanCall A T) / A := by
+    rw [setIntegral_congr_fun measurableSet_Ioi hdiv]
+    exact integral_Ioi_mul_rpow_neg_two_le hA0 hant hint'
   have hcM := hQ.integral_eq_carrMadan hN (f := Real.log) (f' := fun t ↦ t⁻¹)
       (f'' := fun K ↦ -(K ^ 2)⁻¹) hLκ (hκA.trans hAU') hS'
       (fun t ht ↦ Real.hasDerivAt_log (by linarith [hL, ht.1]))

@@ -69,6 +69,8 @@ Lipschitz coefficients, strong solution, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory intervalIntegral Set Topology
 open scoped NNReal ENNReal
 
@@ -340,7 +342,7 @@ open ProbabilityTheory ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral SD
 /-- **Pathwise uniqueness for Itô SDEs with Lipschitz coefficients on `[0,T]`.** Let `X, Y` be two
 `L²` solutions of `dZ = μ(Z)dt + σ(Z)dB`, `σ` being `Lσ`-Lipschitz, whose diffusion terms are the
 Itô integrals of `σ ∘ X` and `σ ∘ Y`: `φX, φY` are predictable `L²` classes (elements of
-`Lp ℝ 2 (trimMeasure T)`), the difference `φX − φY` is the class of the pointwise difference
+`Lp ℝ 2 (trimMeasureT T)`), the difference `φX − φY` is the class of the pointwise difference
 `X − Y` (`hrep`), and for each `s ∈ [0,T]` the diffusion difference `Iσ X s − Iσ Y s` is almost
 surely the difference of the Itô integrals at time `s` of `σ ∘ φX` and `σ ∘ φY`
 (`itoProcessCLM … (lipComp σ φX)`, `hIσ`). Then `X t = Y t` almost surely for every `t ∈ [0,T]`.
@@ -353,11 +355,11 @@ theorem IsL2SolutionPair.uniqueness_ito {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     (hBmeas : ∀ t, Measurable (B t)) {μ_coef σ : ℝ → ℝ} {Lμ Lσ : ℝ≥0}
     (hσ : LipschitzWith Lσ σ) {X Y : ℝ → Ω → ℝ} {Iσ : (ℝ → Ω → ℝ) → ℝ → Ω → ℝ}
     (h : IsL2SolutionPair μ μ_coef Lμ (T : ℝ) X Y Iσ)
-    (φX φY : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (φX φY : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hg : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
       (Function.uncurry fun (t : ℝ≥0) ω ↦ X t ω - Y t ω))
     (hmem : MemLp (Function.uncurry fun (t : ℝ≥0) ω ↦ X t ω - Y t ω) 2
-      (trimMeasure (μ := μ) T hBmeas))
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hrep : φX - φY = hmem.toLp _)
     (hIσ : ∀ s ∈ Icc (0 : ℝ) T, ∀ᵐ ω ∂μ, (Iσ X) s ω - (Iσ Y) s ω
       = ((itoProcessCLM hB T s.toNNReal hBmeas (lipComp T hBmeas σ Lσ hσ φX)

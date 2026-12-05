@@ -44,6 +44,7 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT memLp_prod_of_lp)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -63,8 +64,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 section Tools
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
-theorem ae_le_T_timeMeasure_T : ∀ᵐ t ∂(timeMeasureHorizon T), t ≤ T := by
-  rw [timeMeasureHorizon]
+theorem ae_le_T_timeMeasure_T : ∀ᵐ t ∂(timeMeasureT T), t ≤ T := by
+  rw [timeMeasureT]
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
 
 /-- Per-time a.e. equality of two predictable functions gives a.e. equality for the trim. -/
@@ -72,7 +73,7 @@ theorem ae_eq_trim_of_slices {f g : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] f)
     (hg : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] g)
     (h : ∀ t ≤ T, ∀ᵐ ω ∂μ, f (t, ω) = g (t, ω)) :
-    f =ᵐ[trimMeasure (μ := μ) T hBmeas] g := by
+    f =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] g := by
   refine hf.ae_eq_trim_of_stronglyMeasurable (natFiltration hBmeas).predictable_le_prod hg ?_
   have hset : MeasurableSet {z : ℝ≥0 × Ω | f z = g z} :=
     measurableSet_eq_fun (hf.mono (natFiltration hBmeas).predictable_le_prod).measurable
@@ -86,40 +87,40 @@ theorem ae_eq_trim_of_pathwise {f g : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] f)
     (hg : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] g)
     (h : ∀ᵐ ω ∂μ, ∀ t ≤ T, f (t, ω) = g (t, ω)) :
-    f =ᵐ[trimMeasure (μ := μ) T hBmeas] g :=
+    f =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] g :=
   ae_eq_trim_of_slices T hBmeas hf hg fun t ht => h.mono fun _ hω => hω t ht
 
 /-- `L¹` bound for pathwise time integrals. -/
 theorem integral_abs_setIntegral_le {F : ℝ≥0 × Ω → ℝ}
-    (hF : Integrable F ((timeMeasureHorizon T).prod μ)) :
+    (hF : Integrable F ((timeMeasureT T).prod μ)) :
     ∫ ω, |∫ s in Set.Ioc 0 T, F (s, ω) ∂timeMeasure| ∂μ
-      ≤ ∫ z, |F z| ∂((timeMeasureHorizon T).prod μ) := by
+      ≤ ∫ z, |F z| ∂((timeMeasureT T).prod μ) := by
   rw [integral_prod_symm _ hF.abs]
   refine integral_mono_of_nonneg (ae_of_all _ fun _ => abs_nonneg _)
     hF.abs.integral_prod_right (ae_of_all _ fun _ => ?_)
   exact abs_integral_le_integral_abs
 
 /-- The total mass of the horizon product measure. -/
-theorem measureReal_prod_univ : ((timeMeasureHorizon T).prod μ).real Set.univ = (T : ℝ) := by
+theorem measureReal_prod_univ : ((timeMeasureT T).prod μ).real Set.univ = (T : ℝ) := by
   rw [measureReal_def, ← Set.univ_prod_univ, Measure.prod_prod, measure_univ (μ := μ), mul_one,
-    timeMeasureHorizon, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+    timeMeasureT, Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
     ENNReal.toReal_ofReal T.coe_nonneg]
 
 /-- `L¹ ≤ √T · L²` for elements of the predictable `L²` space. -/
-theorem integral_abs_coeFn_le (u : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    ∫ z, |u z| ∂((timeMeasureHorizon T).prod μ) ≤ Real.sqrt T * ‖u‖ := by
+theorem integral_abs_coeFn_le (u : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    ∫ z, |u z| ∂((timeMeasureT T).prod μ) ≤ Real.sqrt T * ‖u‖ := by
   have hu : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] (⇑u) :=
     Lp.stronglyMeasurable u
-  have h1 : ∫ z, |u z| ∂((timeMeasureHorizon T).prod μ)
-      = ∫ z, |u z * 1| ∂(trimMeasure (μ := μ) T hBmeas) := by
+  have h1 : ∫ z, |u z| ∂((timeMeasureT T).prod μ)
+      = ∫ z, |u z * 1| ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     simp only [mul_one, ← Real.norm_eq_abs]
     exact integral_trim (natFiltration hBmeas).predictable_le_prod hu.norm
   rw [h1]
   refine (integral_abs_mul_le_sqrt_mul_sqrt (Lp.memLp u) (memLp_const 1)).trans ?_
   rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _)]
-  have h2 : ∫ _z, (1 : ℝ) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas) = T := by
+  have h2 : ∫ _z, (1 : ℝ) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = T := by
     simp only [one_pow, integral_const, smul_eq_mul, mul_one]
-    change (((timeMeasureHorizon T).prod μ).trim (natFiltration hBmeas).predictable_le_prod).real
+    change (((timeMeasureT T).prod μ).trim (natFiltration hBmeas).predictable_le_prod).real
       Set.univ = T
     rw [measureReal_def, trim_measurableSet_eq _ MeasurableSet.univ, ← measureReal_def,
       measureReal_prod_univ]
@@ -135,47 +136,53 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 /-- `X_t = x₀ + ∫₀ᵗ β ds + ∫₀ᵗ γ dB` with predictable `L²` integrands. -/
 def l2ItoProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (x₀ : ℝ)
-    (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) (ω : Ω) : ℝ :=
+    (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x₀ + driftContinuousMod T hBmeas β t ω + itoContinuousMod T hBmeas γ t ω
 
 include hB hBcont in
 theorem l2ItoProcess_isStronglyPredictable (x₀ : ℝ)
-    (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     IsStronglyPredictable (natFiltration hBmeas) (l2ItoProcess T hBmeas x₀ β γ) :=
   (stronglyMeasurable_const.add (driftContinuousMod_isStronglyPredictable T hBmeas β)).add
     (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont γ)
 
 include hB hBcont in
-theorem ae_continuousOn_l2ItoProcess (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem ae_continuousOn_l2ItoProcess (x₀ : ℝ) (β γ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t => l2ItoProcess T hBmeas x₀ β γ t ω) (Set.Icc 0 T) := by
   filter_upwards [driftContinuousMod_continuousOn T hBmeas β,
     itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont γ] with ω hd hi
   exact (continuousOn_const.add hd).add hi
 
 /-- The class of the canonical process in `E`. -/
-def l2ItoProcessLp (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-  Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀ + driftProcessAssembled (μ := μ) T hBmeas β
+def l2ItoProcessLp (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) x₀ + driftProcessAssembled (μ := μ) T
+      hBmeas β
     + itoProcessAssembled hB T hBmeas hBcont γ
 
-theorem coeFn_l2ItoProcessLp (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem coeFn_l2ItoProcessLp (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas))) :
     ⇑(l2ItoProcessLp hB T hBmeas hBcont x₀ β γ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry (l2ItoProcess T hBmeas x₀ β γ) := by
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry
+          (l2ItoProcess T hBmeas x₀ β γ) := by
   have hito : ⇑(itoProcessAssembled hB T hBmeas hBcont γ)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry (itoContinuousMod T hBmeas γ) :=
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry
+          (itoContinuousMod T hBmeas γ) :=
     (memLp_itoContinuousMod hB T hBmeas hBcont γ).coeFn_toLp
-  filter_upwards [Lp.coeFn_add (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀
+  filter_upwards [Lp.coeFn_add (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) x₀
         + driftProcessAssembled (μ := μ) T hBmeas β) (itoProcessAssembled hB T hBmeas hBcont γ),
-    Lp.coeFn_add (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀)
+    Lp.coeFn_add (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) x₀)
       (driftProcessAssembled (μ := μ) T hBmeas β),
-    Lp.coeFn_const (p := 2) (μ := trimMeasure (μ := μ) T hBmeas) (c := x₀),
+    Lp.coeFn_const (p := 2) (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas)) (c := x₀),
     driftProcessAssembled_coeFn (μ := μ) T hBmeas β, hito] with z h1 h2 h3 hd hi
   rw [l2ItoProcessLp, h1, Pi.add_apply, h2, Pi.add_apply, hd, hi]
-  have h3' : (Lp.const 2 (trimMeasure (μ := μ) T hBmeas) x₀) z = x₀ := h3
+  have h3' : (Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) x₀) z = x₀ := h3
   rw [h3']
   rfl
 
-theorem norm_l2ItoProcessLp_sub_le (x₀ : ℝ) (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem norm_l2ItoProcessLp_sub_le (x₀ : ℝ) (β γ β' γ' : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖l2ItoProcessLp hB T hBmeas hBcont x₀ β γ - l2ItoProcessLp hB T hBmeas hBcont x₀ β' γ'‖
       ≤ (T : ℝ) * ‖β - β'‖ + Real.sqrt T * ‖γ - γ'‖ := by
   have heq : l2ItoProcessLp hB T hBmeas hBcont x₀ β γ - l2ItoProcessLp hB T hBmeas hBcont x₀ β' γ'
@@ -193,17 +200,17 @@ section Slices
 variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
 
-theorem integrable_prod_coeFn (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Integrable (⇑φ) ((timeMeasureHorizon T).prod μ) :=
-  (MathFin.ItoIntegralCLM.memLp_prod_of_lp T hBmeas φ).integrable one_le_two
+theorem integrable_prod_coeFn (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Integrable (⇑φ) ((timeMeasureT T).prod μ) :=
+  (memLp_prod_of_lp T (natFiltration hBmeas) φ).integrable one_le_two
 
 omit [IsProbabilityMeasure μ] in
-theorem integrable_prod_coeFn_sq (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Integrable (fun z => (φ z) ^ 2) ((timeMeasureHorizon T).prod μ) :=
-  (MathFin.ItoIntegralCLM.memLp_prod_of_lp T hBmeas φ).integrable_sq
+theorem integrable_prod_coeFn_sq (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Integrable (fun z => (φ z) ^ 2) ((timeMeasureT T).prod μ) :=
+  (memLp_prod_of_lp T (natFiltration hBmeas) φ).integrable_sq
 
 /-- Time slices of the drift are square integrable. -/
-theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {t : ℝ≥0} (htT : t ≤ T) :
     MemLp (fun ω => driftContinuousMod T hBmeas φ t ω) 2 μ := by
   have hmeas : AEStronglyMeasurable (fun ω => driftContinuousMod T hBmeas φ t ω) μ :=
@@ -214,7 +221,7 @@ theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasure (μ := μ) T 
   have hbound : Integrable (fun ω => (T : ℝ) * ∫ u in Set.Ioc 0 T, (φ (u, ω)) ^ 2 ∂timeMeasure) μ :=
     (Integrable.integral_prod_right hint).const_mul _
   refine hbound.mono' (hmeas.pow 2) ?_
-  have hslice : ∀ᵐ ω ∂μ, Integrable (fun u => (φ (u, ω)) ^ 2) (timeMeasureHorizon T) :=
+  have hslice : ∀ᵐ ω ∂μ, Integrable (fun u => (φ (u, ω)) ^ 2) (timeMeasureT T) :=
     hint.prod_left_ae
   have hφm : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] (⇑φ) :=
     Lp.stronglyMeasurable φ
@@ -239,14 +246,14 @@ theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasure (μ := μ) T 
     (Filter.Eventually.of_forall fun _ hs => Set.Ioc_subset_Ioc_right htT hs)
 
 /-- The drift is linear at a fixed time, almost surely. -/
-theorem driftContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem driftContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {t : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, driftContinuousMod T hBmeas (φ - ψ) t ω
       = driftContinuousMod T hBmeas φ t ω - driftContinuousMod T hBmeas ψ t ω := by
-  have hsub : ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureHorizon T), (φ - ψ) (u, ω) = φ (u, ω) - ψ (u, ω) := by
-    have h1 : ⇑(φ - ψ) =ᵐ[(timeMeasureHorizon T).prod μ] ⇑φ - ⇑ψ :=
+  have hsub : ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureT T), (φ - ψ) (u, ω) = φ (u, ω) - ψ (u, ω) := by
+    have h1 : ⇑(φ - ψ) =ᵐ[(timeMeasureT T).prod μ] ⇑φ - ⇑ψ :=
       ae_eq_of_ae_eq_trim (Lp.coeFn_sub φ ψ)
-    have h2 : ∀ᵐ z ∂μ.prod (timeMeasureHorizon T), (φ - ψ) (z.2, z.1) = φ (z.2, z.1) - ψ (z.2,
+    have h2 : ∀ᵐ z ∂μ.prod (timeMeasureT T), (φ - ψ) (z.2, z.1) = φ (z.2, z.1) - ψ (z.2,
           z.1) :=
       Measure.measurePreserving_swap.quasiMeasurePreserving.ae h1
     exact Measure.ae_ae_of_ae_prod h2
@@ -264,7 +271,7 @@ theorem driftContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hB
 
 include hBcont in
 /-- The continuous Itô modification at the terminal time is the Itô integral. -/
-theorem itoContinuousMod_terminal_ae (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+theorem itoContinuousMod_terminal_ae (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     (fun ω => itoContinuousMod T hBmeas φ T ω) =ᵐ[μ] ⇑(itoIntegralCLM hB T hBmeas φ) := by
   filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont φ le_rfl] with ω hω
   rw [hω, itoProcessCLM_terminal_eq]
@@ -272,7 +279,7 @@ theorem itoContinuousMod_terminal_ae (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hB
 include hB hBcont in
 /-- **Terminal `L¹` stability** of the canonical Itô process in its integrands. -/
 theorem integral_abs_terminal_sub_le (x₀ : ℝ)
-    (β γ β' γ' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (β γ β' γ' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ ω, |l2ItoProcess T hBmeas x₀ β γ T ω - l2ItoProcess T hBmeas x₀ β' γ' T ω| ∂μ
       ≤ Real.sqrt T * ‖β - β'‖ + ‖γ - γ'‖ := by
   set D := fun ω => driftContinuousMod T hBmeas (β - β') T ω
@@ -554,9 +561,9 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 theorem driftPath_eq_driftContinuousMod (sb : ContAdaptedBdd hBmeas) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       driftPath sb.toFun t ω = driftContinuousMod T hBmeas (sb.toLp (μ := μ) T) t ω := by
-  have hG : ⇑(sb.toLp (μ := μ) T) =ᵐ[(timeMeasureHorizon T).prod μ] Function.uncurry sb.toFun :=
+  have hG : ⇑(sb.toLp (μ := μ) T) =ᵐ[(timeMeasureT T).prod μ] Function.uncurry sb.toFun :=
     ae_eq_of_ae_eq_trim (sb.coeFn_toLp T)
-  have hGswap : ∀ᵐ z ∂μ.prod (timeMeasureHorizon T),
+  have hGswap : ∀ᵐ z ∂μ.prod (timeMeasureT T),
       (sb.toLp (μ := μ) T) (z.2, z.1) = sb.toFun z.2 z.1 :=
     Measure.measurePreserving_swap.quasiMeasurePreserving.ae hG
   filter_upwards [Measure.ae_ae_of_ae_prod hGswap,
@@ -572,8 +579,8 @@ include hB hBcont in
 theorem ito_formula_contAdapted (sb sσ : ContAdaptedBdd hBmeas) (x₀ : ℝ)
     {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf'' : Continuous f'') {C₁ C₂ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁) (hf2 : ∀ x, |f'' x| ≤ C₂) :
-    ∃ Γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑Γ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z =>
+    ∃ Γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑Γ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z =>
         f' (l2ItoProcess T hBmeas x₀ (sb.toLp (μ := μ) T) (sσ.toLp (μ := μ) T) z.1 z.2) *
               sσ.toFun z.1 z.2) ∧
       (fun ω => f (l2ItoProcess T hBmeas x₀ (sb.toLp (μ := μ) T) (sσ.toLp (μ := μ) T) T ω) - f
@@ -605,7 +612,8 @@ theorem ito_formula_contAdapted (sb sσ : ContAdaptedBdd hBmeas) (x₀ : ℝ)
       (sb.toLp (μ := μ) T) (sσ.toLp (μ := μ) T)
     have hσpred := isStronglyPredictable_of_bdd_adapted_cont hBmeas sσ.adapted sσ.cont
     have h2 : (Function.uncurry fun s ω => f' (X' s ω) * sσ.toFun s ω)
-        =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z => f' (X z.1 z.2) * sσ.toFun z.1 z.2 :=
+        =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z => f' (X z.1 z.2) * sσ.toFun z.1
+            z.2 :=
       ae_eq_trim_of_pathwise T hBmeas hpred'
         ((hf'c.comp_stronglyMeasurable hXpred).mul hσpred)
         (hpath.mono fun ω hω t ht => by simp only [Function.uncurry, hω t ht])
@@ -635,8 +643,8 @@ omit [IsProbabilityMeasure μ] in
 theorem memLp_comp_mul_coeFn {X : ℝ≥0 → Ω → ℝ}
     (hX : IsStronglyPredictable (natFiltration hBmeas) X)
     {g : ℝ → ℝ} (hg : Continuous g) {C : ℝ} (hgC : ∀ x, |g x| ≤ C)
-    (γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    MemLp (fun z => g (X z.1 z.2) * γ z) 2 (trimMeasure (μ := μ) T hBmeas) := by
+    (γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    MemLp (fun z => g (X z.1 z.2) * γ z) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   have hC : 0 ≤ C := (abs_nonneg _).trans (hgC 0)
   refine ((Lp.memLp γ).const_mul C).of_le ?_ (ae_of_all _ fun z => ?_)
   · exact ((hg.comp_stronglyMeasurable hX).mul (Lp.stronglyMeasurable γ)).aestronglyMeasurable
@@ -644,7 +652,8 @@ theorem memLp_comp_mul_coeFn {X : ℝ≥0 → Ω → ℝ}
     exact mul_le_mul_of_nonneg_right (hgC _) (abs_nonneg _)
 
 include hB hBcont in
-theorem integrable_comp_terminal (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem integrable_comp_terminal (x₀ : ℝ) (β γ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) {C₁ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁) :
     Integrable (fun ω => f (l2ItoProcess T hBmeas x₀ β γ T ω) - f x₀) μ := by
   have hfc : Continuous f := Differentiable.continuous fun x => (hf x).differentiableAt
@@ -669,11 +678,11 @@ include hB hBcont in
 space on `(0,T] × Ω`, `X = x₀ + ∫ β ds + ∫ γ dB` and `f ∈ C²` with `f'`, `f''` bounded, almost
 surely `f(X_T) - f(x₀) = ∫₀ᵀ f'(X)γ dB + ∫₀ᵀ (f'(X)β + ½ f''(X)γ²) ds`, the stochastic integral
 being the Itô integral of the class `Γ` of `f'(X)γ`. -/
-theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf'' : Continuous f'') {C₁ C₂ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁) (hf2 : ∀ x, |f'' x| ≤ C₂) :
-    ∃ Γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑Γ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z =>
+    ∃ Γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑Γ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z =>
         f' (l2ItoProcess T hBmeas x₀ β γ z.1 z.2) * γ z) ∧
       (fun ω => f (l2ItoProcess T hBmeas x₀ β γ T ω) - f x₀) =ᵐ[μ] fun ω =>
         itoIntegralCLM hB T hBmeas Γ ω + ∫ s in Set.Ioc 0 T,
@@ -710,7 +719,7 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
     l2ItoProcess T hBmeas x₀ ((sb i).toLp (μ := μ) T) ((sσ i).toLp (μ := μ) T)
   have hXkpred : ∀ i, IsStronglyPredictable (natFiltration hBmeas) (Xk i) := fun i =>
     l2ItoProcess_isStronglyPredictable hB T hBmeas hBcont x₀ _ _
-  have hY : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+  have hY : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       Tendsto (fun i => Xk i z.1 z.2) atTop (𝓝 (X z.1 z.2)) := by
     filter_upwards [hae, coeFn_l2ItoProcessLp hB T hBmeas hBcont x₀ β γ,
       ae_all_iff.mpr fun n => coeFn_l2ItoProcessLp hB T hBmeas hBcont x₀
@@ -719,8 +728,9 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
     rw [← h0']
     refine hz.congr fun i => ?_
     exact hn (ns i)
-  have hYm := fun i => (hXkpred i).aestronglyMeasurable (μ := trimMeasure (μ := μ) T hBmeas)
-  have hY₀m := hXpred.aestronglyMeasurable (μ := trimMeasure (μ := μ) T hBmeas)
+  have hYm := fun i => (hXkpred i).aestronglyMeasurable
+      (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+  have hY₀m := hXpred.aestronglyMeasurable (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
   -- base case along the subsequence
   have hbase := fun i => ito_formula_contAdapted (μ := μ) hB T hBmeas hBcont (sb i) (sσ i) x₀
     hf hf' hf'' hf1 hf2
@@ -746,9 +756,9 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
     C₁ * (Real.sqrt T * ‖(sb i).toLp (μ := μ) T - β‖ + ‖(sσ i).toLp (μ := μ) T - γ‖)
       + ‖Γk i - Γ‖
       + ((∫ z, |f' (Xk i z.1 z.2) * ((sb i).toLp (μ := μ) T) z - f' (X z.1 z.2) * β z|
-            ∂(trimMeasure (μ := μ) T hBmeas))
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
         + 1 / 2 * ∫ z, |f'' (Xk i z.1 z.2) * ((sσ i).toLp (μ := μ) T) z ^ 2
-            - f'' (X z.1 z.2) * γ z ^ 2| ∂(trimMeasure (μ := μ) T hBmeas))
+            - f'' (X z.1 z.2) * γ z ^ 2| ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
   have hbnd : Tendsto bnd atTop (𝓝 0) := by
     have := (hterm.add hΓ0).add (hdrift.add (hqv.const_mul (1 / 2)))
     rw [show (0 : ℝ) + 0 + (0 + 1 / 2 * 0) = 0 by norm_num] at this
@@ -759,7 +769,7 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
     ((hf'c.comp_stronglyMeasurable hXpred).mul (Lp.stronglyMeasurable β)).add
       (stronglyMeasurable_const.mul ((hf''.comp_stronglyMeasurable hXpred).mul
         ((Lp.stronglyMeasurable γ).pow 2)))
-  have hFint : Integrable F ((timeMeasureHorizon T).prod μ) := by
+  have hFint : Integrable F ((timeMeasureT T).prod μ) := by
     refine (((integrable_prod_coeFn T hBmeas β).abs.const_mul C₁).add
       ((integrable_prod_coeFn_sq T hBmeas γ).const_mul (1 / 2 * C₂))).mono'
       (hFm.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable
@@ -790,7 +800,7 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
       ((hf'c.comp_stronglyMeasurable (hXkpred i)).mul hbm).add
         (stronglyMeasurable_const.mul ((hf''.comp_stronglyMeasurable (hXkpred i)).mul
           (hσm.pow 2)))
-    have hFkint : Integrable Fk ((timeMeasureHorizon T).prod μ) := by
+    have hFkint : Integrable Fk ((timeMeasureT T).prod μ) := by
       refine (integrable_const (C₁ * (sb i).bound + 1 / 2 * C₂ * (sσ i).bound ^ 2)).mono'
         (hFkm.mono (natFiltration hBmeas).predictable_le_prod).aestronglyMeasurable
         (ae_of_all _ fun z => ?_)
@@ -873,15 +883,15 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
             rw [← MathFin.lp_two_norm_sq, Real.sqrt_sq (norm_nonneg _), itoIntegralCLM_norm]
     have hP3 : ∫ ω, |∫ s in Set.Ioc 0 T, (Fk (s, ω) - F (s, ω)) ∂timeMeasure| ∂μ
         ≤ (∫ z, |f' (Xk i z.1 z.2) * ((sb i).toLp (μ := μ) T) z - f' (X z.1 z.2) * β z|
-            ∂(trimMeasure (μ := μ) T hBmeas))
+            ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
           + 1 / 2 * ∫ z, |f'' (Xk i z.1 z.2) * ((sσ i).toLp (μ := μ) T) z ^ 2
-            - f'' (X z.1 z.2) * γ z ^ 2| ∂(trimMeasure (μ := μ) T hBmeas) := by
+            - f'' (X z.1 z.2) * γ z ^ 2| ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
       refine (integral_abs_setIntegral_le T (hFkint.sub hFint)).trans ?_
       have hDm : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
           (fun z => |(Fk - F) z|) := (hFkm.sub hFm).norm
       rw [integral_trim (natFiltration hBmeas).predictable_le_prod hDm]
       have hA : Integrable (fun z => |f' (Xk i z.1 z.2) * ((sb i).toLp (μ := μ) T) z
-          - f' (X z.1 z.2) * β z|) (trimMeasure (μ := μ) T hBmeas) := by
+          - f' (X z.1 z.2) * β z|) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
         refine (((Lp.memLp ((sb i).toLp (μ := μ) T)).integrable one_le_two).abs.const_mul C₁
           |>.add (((Lp.memLp β).integrable one_le_two).abs.const_mul C₁)).mono' ?_
           (ae_of_all _ fun z => ?_)
@@ -894,7 +904,7 @@ theorem ito_formula_L2 (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T 
           exact add_le_add (mul_le_mul_of_nonneg_right (hf1 _) (abs_nonneg _))
             (mul_le_mul_of_nonneg_right (hf1 _) (abs_nonneg _))
       have hB' : Integrable (fun z => |f'' (Xk i z.1 z.2) * ((sσ i).toLp (μ := μ) T) z ^ 2
-          - f'' (X z.1 z.2) * γ z ^ 2|) (trimMeasure (μ := μ) T hBmeas) := by
+          - f'' (X z.1 z.2) * γ z ^ 2|) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
         refine (((Lp.memLp ((sσ i).toLp (μ := μ) T)).integrable_sq.const_mul C₂).add
           ((Lp.memLp γ).integrable_sq.const_mul C₂)).mono' ?_ (ae_of_all _ fun z => ?_)
         · exact (((hf''.comp_aestronglyMeasurable (hYm i)).mul
