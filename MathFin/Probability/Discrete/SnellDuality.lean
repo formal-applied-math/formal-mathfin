@@ -29,8 +29,8 @@ the value of stopping with perfect foresight.
 * `stoppingValue_le_integral_sup_sub`: the weak-duality bound: any martingale with `M 0 = 0`
   bounds the stopping value from above by the expected maximum of `Z k - M k`.
 * `isLeast_integral_sup_sub`: the duality as one statement: the stopping value is the least
-  expected maximum of `Z k - M k` over martingales `M` with `M 0 = 0`, attained at the recentered
-  Doob martingale of the Snell envelope.
+  expected maximum of `Z k - M k` over martingales `M` with `M 0 = 0`; the proof attains it at the
+  recentred Doob martingale of the Snell envelope.
 * `stoppingValue_le_integral_sup`: the perfect-foresight bound (`M ≡ 0`).
 * `MeasureTheory.Martingale.integral_stoppedValue_eq_zero`: the expectation of a martingale with
   `M 0 = 0` at a bounded stopping time is `0`.
@@ -156,7 +156,7 @@ theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Int
 /-- **Martingale duality** (eq. 19.4 and Thm 19.5 of the cited source): the stopping value of an
 adapted integrable reward `Z` with horizon `N` is the least expected maximum `E[max_{k ≤ N}
 (Z k - M k)]` over martingales `M` with `M 0 = 0`. The weak half is
-`stoppingValue_le_integral_sup_sub`; the infimum is attained at the Doob martingale of the
+`stoppingValue_le_integral_sup_sub`; the proof attains the infimum at the Doob martingale of the
 Snell envelope `U = snellEnvelope P 𝓕 Set.univ Z N`, recentred to start at `0`, where the
 expected maximum is `E[U 0]`, the stopping value (`stoppingValue_eq_integral_snellEnvelope`). -/
 theorem isLeast_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :
