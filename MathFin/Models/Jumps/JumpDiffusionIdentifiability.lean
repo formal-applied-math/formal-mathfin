@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 public import MathFin.Models.Jumps.JumpDiffusionLevy
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Probability.Laws.Esscher
@@ -114,7 +115,7 @@ lemma eq_zero_of_continuous_of_exp_eq_one {g : ℝ → ℂ} (hg : Continuous g)
     · have hn1 : 1 ≤ n := by
         by_contra hn1
         have : (n : ℝ) ≤ 0 := by exact_mod_cast (by omega : n ≤ 0)
-        linarith [mul_nonpos_of_nonneg_of_nonpos Real.pi_pos.le this]
+        linarith [mul_nonneg Real.pi_pos.le (neg_nonneg.2 this)]
       have hle : π ≤ (g u).im := by
         have : (1 : ℝ) ≤ n := by exact_mod_cast hn1
         linarith [mul_le_mul_of_nonneg_left this Real.pi_pos.le, Real.pi_pos]
