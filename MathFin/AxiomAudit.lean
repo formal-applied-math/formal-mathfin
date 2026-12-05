@@ -3921,6 +3921,32 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_hedged_min_eq
 
+/-! ### Change-of-numeraire drift rule, one Wiener direction (2026-12-01) -/
+
+/-- info: 'MathFin.numeraireMeasure_wienerExp_eq_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.numeraireMeasure_wienerExp_eq_withDensity
+
+/-- info: 'MathFin.numeraireMeasure_wiener_isBrownianOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.numeraireMeasure_wiener_isBrownianOn
+
+/-- info: 'MathFin.exists_numeraireMeasure_wienerIntegralLp_hnorm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_numeraireMeasure_wienerIntegralLp_hnorm
+
+/-- info: 'MathFin.hasLaw_numeraireMeasure_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasLaw_numeraireMeasure_wienerIntegralLp
+
+/-- info: 'MathFin.integral_numeraireMeasure_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_numeraireMeasure_wienerIntegralLp
+
+/-- info: 'MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped
+
 /-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
 
 The first two Lundberg moments of the compound-Poisson aggregate claims

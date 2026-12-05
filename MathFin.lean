@@ -439,6 +439,8 @@ public import MathFin.Pricing.AutocallValue
 public import MathFin.Pricing.DiscreteMarket
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFin.Pricing.WienerIntegralForwardMeasure
+-- The change-of-numeraire drift rule for two numeraires whose logarithms are Wiener integrals
+public import MathFin.Pricing.WienerIntegralNumeraireDrift
 
 -- Models
 public import MathFin.Models.BlackScholes.GaussianGirsanov
