@@ -6,7 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.Rates.ShortRate
-public import MathFin.Models.Rates.VasicekMarket
+public import MathFin.Pricing.Market
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 public import MathFin.Models.Rates.HullWhiteBondPriceAt
 public import MathFin.Models.Rates.GSRBondPriceAt
 
@@ -18,17 +19,17 @@ the bank account `N t = exp (R t)` is the numéraire and the zero-coupon bonds a
 assets (`Market.ofShortRate`). The reference measure `μ` is read as the pricing measure, as in
 `Models/Rates/ShortRate.lean`. The Wiener integrals that define the Gaussian models are
 `𝓕_t`-measurable only almost surely, whereas a `Market` asks for exact adaptedness, so the
-market takes the `𝓕_t`-measurable representative `μ[R t | 𝓕 t]` of the integrated rate, as
-`vasicekMarket` does, and the bond is worth the conditional expectation of its discount factor,
-held in the bank account after maturity: `N_t · 𝔼[exp(−R τ) | 𝓕_{t ∧ τ}]`.
+market takes the `𝓕_t`-measurable representative `μ[R t | 𝓕 t]` of the integrated rate, and the
+bond is worth the conditional expectation of its discount factor, held in the bank account after
+maturity: `N_t · 𝔼[exp(−R τ) | 𝓕_{t ∧ τ}]`.
 
 Nothing about the rate is needed for the market to be priced by `μ`: the deflated bond frozen at the
 horizon is the Doob martingale of the discount factor (`isPricingMeasure_ofShortRate`). When the
 integrated rate is integrable, almost surely `𝓕_t`-measurable and starts at `0`, the price of a
 schedule of fixed cash flows is the schedule on the zero curve `𝔼_μ[exp(−R tᵢ)]`
-(`price_fixedFlows_ofShortRate`), which is `value_fixedFlows_vasicek`,
-`value_fixedFlows_hullWhite` and `value_fixedFlows_gsr` read as prices
-(`price_fixedFlows_vasicek`, `price_fixedFlows_hullWhite`, `price_fixedFlows_gsr`).
+(`price_fixedFlows_ofShortRate`), which is `value_fixedFlows_hullWhite` and `value_fixedFlows_gsr`
+read as prices (`price_fixedFlows_hullWhite`, `price_fixedFlows_gsr`). The Vasicek market of
+`Models/Rates/VasicekMarket.lean` is this market at the Vasicek integrated rate.
 
 ## Main definitions
 
@@ -40,21 +41,19 @@ schedule of fixed cash flows is the schedule on the zero curve `𝔼_μ[exp(−R
 * `MathFin.Market.isPricingMeasure_ofShortRate`: `μ` prices the market at every horizon.
 * `MathFin.Market.price_fixedFlows_ofShortRate`: a schedule of fixed cash flows is worth its flows
   on the zero curve of the integrated rate.
-* `MathFin.Rates.price_fixedFlows_vasicek`, `MathFin.Rates.price_fixedFlows_hullWhite`,
-  `MathFin.Rates.price_fixedFlows_gsr`: the coupon bond of the Vasicek, Hull–White and two-piece GSR
-  models as a market price.
+* `MathFin.Rates.price_fixedFlows_hullWhite`, `MathFin.Rates.price_fixedFlows_gsr`: the coupon bond
+  of the Hull–White and two-piece GSR models as a market price.
 
 ## References
 
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   sec. 1.2; sec. 3.2.1; sec. 3.3
 * [J. Hull and A. White, *Pricing interest-rate-derivative securities*][HullWhite1990]
-* [O. Vasicek, *An equilibrium characterization of the term structure*][Vasicek1977]
 
 ## Tags
 
-short-rate model, bank account, bond market, pricing measure, coupon bond, Vasicek model,
-Hull–White model, MSC 91G30, JEL E43, JEL G12
+short-rate model, bank account, bond market, pricing measure, coupon bond, Hull–White model,
+MSC 91G30, JEL E43, JEL G12
 -/
 
 @[expose] public section
@@ -155,21 +154,6 @@ lemma wienerIntegralLp_zero_ae
   filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω hω
   rw [hf, map_zero]
   exact hω
-
-/-- **A coupon bond in the Vasicek model is a market price**: in the market of the Vasicek short
-rate, the schedule paying `cᵢ` at `tᵢ` is worth `∑ A(tᵢ) e^{−B(tᵢ) r₀} cᵢ`
-(`Contracts.value_fixedFlows_vasicek`, read as a price). -/
-theorem price_fixedFlows_vasicek (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (τ : ι → ℝ≥0)
-    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
-    (Market.ofShortRate μ (natFiltration hBm) (vasicekIntegratedRate hB r₀ θ σ hκ) τ).price μ
-        (fixedFlows t c n)
-      = ∑ i ∈ Finset.range n, vasicekBondFormula θ σ κ (t i) r₀ * c i :=
-  Market.price_fixedFlows_ofShortRate μ (natFiltration hBm) _ τ
-    (aestronglyMeasurable_vasicekIntegratedRate hB hBm r₀ θ σ hκ)
-    (integrable_vasicekIntegratedRate hB r₀ θ σ hκ) (vasicekIntegratedRate_zero_ae hB r₀ θ σ hκ)
-    t c n (P := fun s ↦ vasicekBondFormula θ σ κ s r₀)
-    (fun i _ ↦ vasicekBondPrice_affine hB r₀ θ σ hκ (t i))
-    fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
 /-- **A coupon bond in the Hull–White model is a market price**: in the market of the
 Hull–White short rate with continuous forcing `θ`, the schedule paying `cᵢ` at `tᵢ` is worth
