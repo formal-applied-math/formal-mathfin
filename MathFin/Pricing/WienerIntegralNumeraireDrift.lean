@@ -156,7 +156,6 @@ theorem numeraireMeasure_wienerExp_eq_withDensity
   rw [hmeas]
   exact withDensity_congr_ae hdens
 
-
 /-- `timeMeasure` and Lebesgue measure agree under the coercion `ℝ≥0 → ℝ`: the time integral of
 `(h (s : ℝ))²` over `(0, T]` is the `L²` norm-square of the kernel `h`. -/
 private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
