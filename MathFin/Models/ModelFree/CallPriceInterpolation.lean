@@ -35,8 +35,9 @@ arbitrage) — are already in this library as `IsNormalizedCallPrice`
 (`CallPriceFunction.lean`, Roper's *Arbitrage free implied volatility surfaces* (2010),
 Theorem 2.1). What is missing, and the genuine content of an *interpolation-scheme* result rather
 than a *parametrisation* result (the SVI family already covers the latter,
-`SVI/Durrleman/BlackSmile.lean`), is the existence half: that finitely many arbitrage-free quotes actually admit an arbitrage-free
-extension to every strike in between. This file proves that for the simplest such extension —
+`SVI/Durrleman/BlackSmile.lean`), is the existence half: that finitely many arbitrage-free quotes
+actually admit an arbitrage-free extension to every strike in between. This file proves that for
+the simplest such extension —
 the piecewise-**linear** interpolant through the quoted points — which is also the baseline every
 smooth scheme, Kahalé's included, is implicitly compared against. A discrete dataset
 `(K 0, C 0), …, (K n, C n)` with increasing strikes, non-increasing prices (no vertical-spread
