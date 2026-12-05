@@ -334,13 +334,13 @@ theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
 
 /-- **Contracts up to static equivalence are a vector space**: transported along the injection
 `pv` into the functions of discount and scenario. -/
-instance instAddCommMonoid : AddCommMonoid (Static ι) :=
+noncomputable instance instAddCommMonoid : AddCommMonoid (Static ι) :=
   letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
   Function.Injective.addCommMonoid pv pv_injective pv_zero pv_add fun x n ↦ by
     change pv ((n : ℝ) • x) = n • pv x
     rw [pv_smul, Nat.cast_smul_eq_nsmul]
 
-instance instModule : Module ℝ (Static ι) :=
+noncomputable instance instModule : Module ℝ (Static ι) :=
   Function.Injective.module ℝ ⟨⟨pv, pv_zero⟩, pv_add⟩ pv_injective pv_smul
 
 /-- **The present value, as a linear map on the classes**: `pathPV` is additive over `both` and
