@@ -1233,6 +1233,31 @@
       }
     },
     {
+      "id": "mf-vasicek-girsanov-bond-price-affine",
+      "name": "Vasicek Bond Price under the Girsanov Measure in Closed Form",
+      "domain": "mathematical_finance",
+      "description": "Vasicek model with κ > 0 and a constant market price of risk λ. Under the Girsanov measure Q_λ = μ.withDensity(exp(−λB_T − λ²T/2)), the zero-coupon bond price E_{Q_λ}[exp(−∫₀ᵀ r_s ds)] is the affine Vasicek bond price vasicekBondPrice at the risk-adjusted level θ − λσ/κ: A_{θ−λσ/κ}(T)·exp(−B(T)·r₀), with A_θ(T) = exp(−θ(T − B(T)) + σ²V(T)/2). It composes the change of measure (vasicekBondPrice_girsanov) with the affine term structure (vasicekBondPrice_affine). The short rate and its time integral are carried in their Wiener representations; that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.VasicekMarketPriceOfRisk\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.WienerIntegralL2\n\n/-- **The Vasicek bond under the Girsanov measure, in closed form.** -/\ntheorem vasicek_bond_price_girsanov_affine\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω))\n        ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2)))\n      = vasicekBondPrice (θ - lam * σ / κ) σ κ T r₀ :=\n  vasicekBondPrice_girsanov_affine hB r₀ θ σ lam hκ T\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "O. Vasicek, An equilibrium characterization of the term structure, J. Financial Economics 5 (1977) 177–188 (bond price with a constant market price of risk); D. Brigo & F. Mercurio, Interest Rate Models — Theory and Practice, 2nd ed. (Springer, 2006), §3.2.1",
+        "citations": [
+          {
+            "key": "Vasicek1977"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§3.2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.vasicekBondPrice_girsanov_affine (MathFin/Models/Rates/VasicekMarketPriceOfRisk.lean): vasicekBondPrice_girsanov, then vasicekBondPrice_affine at the risk-adjusted level. SCOPE: constant λ, time-0 bond price. The integrated rate is its Wiener representation (vasicekIntegratedRate); the SDE solution and the time-order swap are cited, not proved. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-hull-white-futures-forward-gap",
       "name": "Futures–Forward Gap of the Hull–White Short Rate",
       "domain": "mathematical_finance",

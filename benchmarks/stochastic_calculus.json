@@ -963,6 +963,28 @@
       }
     },
     {
+      "id": "sc-wiener-integral-covariance",
+      "name": "The Covariance of Two Wiener Integrals Is the Inner Product of the Integrands",
+      "domain": "stochastic_calculus",
+      "description": "For deterministic integrands f and g in L2((0,T]), the covariance of the Wiener integrals under the pre-Brownian driver B is the L2((0,T]) inner product: cov[int f dB, int g dB; mu] = <f, g>. This is the Ito isometry polarized, with both integrals centred (they are Gaussian with mean 0). It states the covariance for deterministic integrands in L2 only; no joint law of the pair and no stochastic integrand is involved.",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal InnerProductSpace\n\ntheorem wiener_integral_covariance\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0)\n    (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :\n    cov[fun ω => MathFin.WienerIntegralL2.wienerIntegralLp B hB T f ω,\n        fun ω => MathFin.WienerIntegralL2.wienerIntegralLp B hB T g ω; μ] = ⟪f, g⟫_ℝ :=\n  MathFin.WienerIntegralL2.covariance_wienerIntegralLp hB T f g\n"
+      },
+      "metadata": {
+        "chapter": 6,
+        "reference": "The Wiener integral of a deterministic integrand is Gaussian (Saporito Ch 6/7)",
+        "citations": [
+          {
+            "key": "Saporito",
+            "locator": "Ch 6/7"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export from MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian (covariance_wienerIntegralLp): covariance_eq_sub (Mathlib) reduces the covariance to E[XY] - E[X]E[Y] for the two L2 random variables; the Wiener integral is centred (integral_wienerIntegralLp, the mean of its Gaussian law) and preserves the inner product, because it is a linear isometry (wienerIntegralLp_norm, LinearMap.norm_map_iff_inner_map_map), and the L2(mu) inner product is E[XY] (L2.inner_def). SCOPE: deterministic integrands in L2((0,T]) against a pre-Brownian driver; stochastic integrands are not covered. Axioms-clean."
+      }
+    },
+    {
       "id": "sc-exit-times-localizing-sequence",
       "name": "Brownian Exit Times Form a Localizing Sequence",
       "domain": "stochastic_calculus",
