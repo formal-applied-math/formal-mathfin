@@ -75,8 +75,9 @@ the zero-coupon bond at the continuously compounded rate `log (1 + y)` returns e
 `(1 + y) ^ n · zcbFormula (log (1 + y)) 0 n = 1`. -/
 theorem one_add_pow_mul_zcbFormula_log {y : ℝ} (hy : -1 < y) (n : ℕ) :
     (1 + y) ^ n * zcbFormula (Real.log (1 + y)) 0 n = 1 := by
-  rw [zcbFormula, ← Real.exp_log (pow_pos (by linarith : (0 : ℝ) < 1 + y) n), Real.log_pow,
-    ← Real.exp_add, Real.exp_eq_one_iff]
+  rw [zcbFormula, constantRateFactor,
+    ← Real.exp_log (pow_pos (by linarith : (0 : ℝ) < 1 + y) n), Real.log_pow, ← Real.exp_add,
+    Real.exp_eq_one_iff]
   ring
 
 /-- **Periodic compounding never out-accrues continuous compounding at the same rate.** For
@@ -84,8 +85,8 @@ theorem one_add_pow_mul_zcbFormula_log {y : ℝ} (hy : -1 < y) (n : ℕ) :
 `(1 + r t) ^ n ≤ 1 / zcbFormula r 0 (n t) = exp (r · n t)`, since `1 + x ≤ exp x`. -/
 theorem one_add_mul_pow_le_inv_zcbFormula {r t : ℝ} (h : -1 ≤ r * t) (n : ℕ) :
     (1 + r * t) ^ n ≤ (zcbFormula r 0 (n * t))⁻¹ := by
-  rw [zcbFormula, sub_zero, ← Real.exp_neg, neg_neg, show r * (n * t) = n * (r * t) by ring,
-    Real.exp_nat_mul]
+  rw [zcbFormula, constantRateFactor, sub_zero, ← Real.exp_neg, neg_neg,
+    show r * (n * t) = n * (r * t) by ring, Real.exp_nat_mul]
   exact pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (r * t)]) n
 
 /-- **Continuous compounding is the limit of periodic compounding.** Splitting the horizon `T`
@@ -93,7 +94,7 @@ into `n` equal periods at the nominal rate `r`, the accrual factor `(1 + r T / n
 `1 / zcbFormula r 0 T = exp (r T)`. -/
 theorem tendsto_one_add_div_pow_inv_zcbFormula (r T : ℝ) :
     Tendsto (fun n : ℕ ↦ (1 + r * T / n) ^ n) atTop (𝓝 (zcbFormula r 0 T)⁻¹) := by
-  rw [zcbFormula, sub_zero, ← Real.exp_neg, neg_neg]
+  rw [zcbFormula, constantRateFactor, sub_zero, ← Real.exp_neg, neg_neg]
   exact Real.tendsto_one_add_div_pow_exp (r * T)
 
 end MathFin

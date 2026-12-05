@@ -7,6 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -113,8 +114,8 @@ noncomputable def cumulativeIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
 
 /-- **The constant-rate factor** `exp(−r (T − t))`: the discount factor of a flat short rate `r`
 over `[t, T]` and the survival probability of a flat hazard `r`, the instance of
-`survivalFromIntensity` at a constant intensity (`survivalFromIntensity_const`). The zero-coupon
-bond `zcbFormula` and the constant-hazard `survivalProbability` are this function. -/
+`survivalFromIntensity` at a constant intensity (`survivalFromIntensity_const`). `zcbFormula` and
+`survivalProbability` are defined as this function. -/
 noncomputable def constantRateFactor (r t T : ℝ) : ℝ := Real.exp (-(r * (T - t)))
 
 /-- Nothing accrues over `[T, T]`: the constant-rate factor is `1`. -/
@@ -149,23 +150,9 @@ lemma survivalFromIntensity_zero (r : ℝ → ℝ) : survivalFromIntensity r 0 =
 (`riskyAnnuity_eq`, at the rate `r + λ`) are two instances. -/
 lemma intervalIntegral_exp_neg_mul {κ : ℝ} (hκ : κ ≠ 0) (t : ℝ) :
     ∫ s in (0 : ℝ)..t, Real.exp (-(κ * s)) = (1 - Real.exp (-(κ * t))) / κ := by
-  have hF : ∀ s ∈ Set.uIcc (0 : ℝ) t,
-      HasDerivAt (fun s : ℝ ↦ -Real.exp (-(κ * s)) / κ) (Real.exp (-(κ * s))) s := by
-    intro s _
-    have hk : HasDerivAt (fun s : ℝ ↦ κ * s) κ s := by
-      simpa using (hasDerivAt_id s).const_mul κ
-    have hexpneg : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x)))
-        (Real.exp (-(κ * s)) * (-κ)) s := by
-      simpa using hk.neg.exp
-    have h := hexpneg.neg.div_const κ
-    have hval : -((Real.exp (-(κ * s)) * -κ)) / κ = Real.exp (-(κ * s)) := by
-      field_simp
-    rw [hval] at h
-    exact h
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [mul_zero, neg_zero, Real.exp_zero]
-  field_simp
+  have h := intervalIntegral.integral_comp_mul_left (a := 0) (b := t) Real.exp (neg_ne_zero.2 hκ)
+  simp only [neg_mul, mul_zero, neg_zero, smul_eq_mul, integral_exp, Real.exp_zero] at h
+  rw [h, inv_neg]
   ring
 
 /-- **A constant intensity has the constant-rate factor as its survival**:

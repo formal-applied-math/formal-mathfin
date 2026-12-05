@@ -155,7 +155,7 @@ theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : �
       = hazardSurvival h (t i) * hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
+    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
   have hsplit : cumulativeIntensity h (t (i+1))
       = cumulativeIntensity h (t i) + lam i * (t (i+1) - t i) :=
     cumHazard_step ht0 hh i
@@ -174,7 +174,7 @@ theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ �
       = hazardSurvival h (t i) * (1 - rexp (-(lam i * (t (i+1) - t i)))) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
+    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
   rw [hazardSurvival_segment_mul ht0 hh i, hflat]
   ring
 
