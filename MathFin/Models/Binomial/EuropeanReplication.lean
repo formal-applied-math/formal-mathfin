@@ -104,7 +104,7 @@ theorem discountedSpot_step {u d r : ℝ} (h : BinomialNoArb u d r) (S₀ : ℝ)
       = discountedSpot S₀ u d r n ω := by
   simp only [discountedSpot, spotPath_update_succ_true, spotPath_update_succ_false]
   rw [show -(r * ((n + 1 : ℕ) : ℝ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
-  have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
+  have he := exp_neg_mul_exp r
   linear_combination Real.exp (-(r * n)) * Real.exp (-r) * spotPath S₀ u d n ω
       * crrUpProb_mul_up_add u d r h + Real.exp (-(r * n)) * spotPath S₀ u d n ω * he
 

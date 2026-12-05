@@ -301,7 +301,7 @@ theorem binomialNoArb_of_noArbitrage (hS₀ : 0 < S₀) (hd : 0 < d) (hdu : d < 
       (horizonSpot T S₀ u d r) T) :
     BinomialNoArb u d r := by
   have hpos := horizonMeasure_pos T hp0 hp1
-  have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
+  have he := exp_neg_mul_exp r
   have hden : 0 < S₀ * Real.exp (-r) := mul_pos hS₀ (Real.exp_pos _)
   -- the first-period excess gain, node by node
   have hgain (x : Fin T → Bool) : horizonSpot T S₀ u d r 1 x - horizonSpot T S₀ u d r 0 x
@@ -450,7 +450,7 @@ theorem IsEMM.real_atom_up (hS₀ : 0 < S₀) (h : BinomialNoArb u d r)
     rw [setIntegral_congr_fun hA fun y hy ↦ horizonSpot_eq_of_mem_horizonAtom hy,
       setIntegral_const, smul_eq_mul]
   rw [hsplit, hup, hdown, hnow, ← measureReal_inter_add_sdiff (s := A) hU] at hspot
-  have he : Real.exp (-r) * Real.exp r = 1 := by rw [← Real.exp_add]; simp
+  have he := exp_neg_mul_exp r
   have hud : u - d ≠ 0 := (sub_pos.2 h.d_lt_u).ne'
   have key : (Real.exp (-r) * u - 1) * Q.real (A ∩ U) + (Real.exp (-r) * d - 1) * Q.real (A \ U)
       = 0 := by

@@ -115,8 +115,7 @@ identity. -/
 lemma exp_neg_mul_max_call_payoff (S K r : ℝ) :
     Real.exp (-r) * max (S * Real.exp r - K) 0 = max (S - K * Real.exp (-r)) 0 := by
   have h_exp_pos : 0 < Real.exp (-r) := Real.exp_pos _
-  have h_exp_inv : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add]; simp
+  have h_exp_inv := exp_neg_mul_exp r
   by_cases h : 0 ≤ S * Real.exp r - K
   · rw [max_eq_left h]
     have h_lhs_nn : 0 ≤ S - K * Real.exp (-r) := by
