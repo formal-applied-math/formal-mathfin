@@ -9,6 +9,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Pricing.BondPrice
 public import MathFin.Models.Rates.DeterministicCurve
 public import MathFin.Models.Rates.Immunization
+public import MathFin.Models.Rates.ConvexitySensitivity
 public import MathFin.Models.Rates.KeyRateDuration
 
 /-!
@@ -75,6 +76,9 @@ proved here.
 * `MathFin.Rates.sum_deriv_keyRate_eq_deriv_price`: the key-rate partials of a coupon bond sum to
   the derivative in `y` of the market price of its cash flows, in a family of markets with
   numéraires `(1 + y)^⌊t⌋`.
+* `MathFin.Rates.hasDerivAt_price_yield`, `MathFin.Rates.hasDerivAt_deriv_price_yield`: in the same
+  markets the market price of the cash flows has derivative `−ModNum(y)` (duration) and second
+  derivative `ConvNum(y)` (convexity) in the yield, through `price_family_eq_bondPriceDisc`.
 
 ## References
 
@@ -316,22 +320,63 @@ theorem price_immunization_first_order (Q : Measure Ω) [IsProbabilityMeasure Q]
   rw [e]
   exact MathFin.bondPortfolio_immunization_first_order _ _ _ _ _ _ 0 r h_match
 
+/-- **The price of a coupon bond's cash flows is the formula `bondPriceDisc`, as a function of the
+yield.** Let `M y` be markets with the numéraire `(1 + y)^⌊t⌋`: the market price of the schedule of
+cash flows `c i` at the integer dates `t i` is `bondPriceDisc` of the yield, for every `y`
+(`bondPriceDisc_eq_price`). The duration and convexity identities of the formula
+(`hasDerivAt_bondPriceDisc`, `hasDerivAt_bondPriceDisc_secondDeriv`) are then identities of the
+market price. -/
+theorem price_family_eq_bondPriceDisc (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) :
+    (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) =
+      MathFin.bondPriceDisc (Finset.range n) t c :=
+  funext fun y' ↦ ((bondPortfolioValue_eq_price Q n c (fun _ ↦ 0) fun _ ↦ le_rfl).2 (M y') y' t
+    (hM y')).symm
+
 /-- **Key-rate durations, for market prices.** Let `M y` be markets with the numéraire
 `(1 + y)^⌊t⌋`. At a flat curve `y` with `1 + y ≠ 0`, the key-rate partial derivatives of the
 coupon bond with cash flows `c` at the integer dates `t` sum to the derivative in `y` of the
 market price of its cash-flow schedule
-(`sum_deriv_keyRate_eq_deriv_bondPriceDisc`, through `bondPortfolioValue_eq_price`). -/
+(`sum_deriv_keyRate_eq_deriv_bondPriceDisc`, through `price_family_eq_bondPriceDisc`). -/
 theorem sum_deriv_keyRate_eq_deriv_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
     (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
     (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
     ∑ j ∈ Finset.range n, deriv (fun x ↦ MathFin.bondPriceKeyRate (Finset.range n) t c
         (Function.update (fun _ ↦ y) j x)) y =
       deriv (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) y := by
-  have e : (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) =
-      MathFin.bondPriceDisc (Finset.range n) t c :=
-    funext fun y' ↦ ((bondPortfolioValue_eq_price Q n c (fun _ ↦ 0) fun _ ↦ le_rfl).2 (M y') y' t
-      (hM y')).symm
-  rw [e]
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
   exact MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc _ t c hy
+
+/-- **Duration, for market prices.** Let `M y` be markets with the numéraire `(1 + y)^⌊t⌋`. At a
+yield with `1 + y ≠ 0`, the market price of the cash flows `c i` at the integer dates `t i` has
+derivative `−ModNum(y) = −∑ tᵢ cᵢ / (1 + y)^{tᵢ + 1}` in the yield, so that the modified duration
+`ModNum / P` is the percentage sensitivity of the price (`hasDerivAt_bondPriceDisc`, through
+`price_family_eq_bondPriceDisc`). -/
+theorem hasDerivAt_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
+    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (-MathFin.modifiedNumerator (Finset.range n) t c y) y := by
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
+  exact MathFin.hasDerivAt_bondPriceDisc _ t c hy
+
+/-- **Convexity, for market prices.** In the same markets, at a yield with `1 + y ≠ 0`, the
+derivative in the yield of the market price's derivative is `ConvNum(y) = ∑ tᵢ (tᵢ + 1) cᵢ /
+(1 + y)^{tᵢ + 2}`: the second derivative of the price, so that the convexity `ConvNum / P` is its
+percentage second derivative (`hasDerivAt_bondPriceDisc_secondDeriv`, through
+`price_family_eq_bondPriceDisc`). -/
+theorem hasDerivAt_deriv_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
+    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)
+    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :
+    HasDerivAt
+      (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (MathFin.convexityNumerator (Finset.range n) t c y) y := by
+  rw [price_family_eq_bondPriceDisc Q n t c M hM]
+  refine (MathFin.hasDerivAt_bondPriceDisc_secondDeriv (Finset.range n) t c hy
+    ).congr_of_eventuallyEq ?_
+  filter_upwards [(show ContinuousAt (fun y' : ℝ ↦ 1 + y') y by fun_prop).eventually_ne hy]
+    with y' hy'
+  exact (MathFin.hasDerivAt_bondPriceDisc _ t c hy').deriv
 
 end MathFin.Rates
