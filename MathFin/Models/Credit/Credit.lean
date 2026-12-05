@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!

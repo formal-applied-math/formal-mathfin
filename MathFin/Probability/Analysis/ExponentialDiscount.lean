@@ -166,13 +166,14 @@ lemma intervalIntegral_exp_neg_mul {κ : ℝ} (hκ : κ ≠ 0) (t : ℝ) :
     (by apply Continuous.intervalIntegrable; fun_prop)]
   simp only [mul_zero, neg_zero, Real.exp_zero]
   field_simp
+  ring
 
 /-- **A constant intensity has the constant-rate factor as its survival**:
 `S(T) = exp(−r T)`. -/
 lemma survivalFromIntensity_const (r T : ℝ) :
     survivalFromIntensity (fun _ ↦ r) T = constantRateFactor r 0 T := by
-  simp only [survivalFromIntensity, cumulativeIntensity, constantRateFactor, integral_const,
-    smul_eq_mul, sub_zero]
+  simp only [survivalFromIntensity, cumulativeIntensity, constantRateFactor,
+    intervalIntegral.integral_const, smul_eq_mul, sub_zero]
   rw [mul_comm]
 
 /-- **An intensity is the negative log-derivative of its survival**: for continuous `r`,

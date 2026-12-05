@@ -183,34 +183,6 @@ theorem hasArbitrageMultiState_iff_not_noArbitrage {N M : ℕ} (z : Fin M → Fi
   · rintro ⟨θ, hnn, i₀, hne⟩
     exact ⟨WithLp.ofLp θ, hnn, i₀, lt_of_le_of_ne (hnn i₀) (Ne.symm hne)⟩
 
-/-- **Forward FTAP, multi-state**: EMM ⟹ no arbitrage. The EMM vector `q` is a full-support
-probability `Q` on the states, and `Q` is a one-period EMM for the return vector
-`multiStateReturn z` against itself (`E_Q[multiStateReturn z] = ∑ᵢ qᵢ · (z k i)ₖ = 0`);
-`OnePeriodVector.noArbitrage_of_isEMM` (an instance of `IsEMM.noArbitrage`) is no
-arbitrage for it, which is `¬ HasArbitrageMultiState z` by
-`hasArbitrageMultiState_iff_not_noArbitrage`. -/
-theorem noArbitrage_of_emm_multi {N M : ℕ} (z : Fin M → Fin N → ℝ)
-    (h_emm : HasEMMMultiState z) :
-    ¬ HasArbitrageMultiState z := by
-  obtain ⟨q, hq_pos, hq_sum, hq_fair⟩ := h_emm
-  let p : PMF (Fin N) := PMF.ofFintype (fun i ↦ ENNReal.ofReal (q i)) <| by
-    rw [← ENNReal.ofReal_sum_of_nonneg fun i _ ↦ (hq_pos i).le, hq_sum, ENNReal.ofReal_one]
-  have hQ (i : Fin N) : p.toMeasure.real {i} = q i := by
-    rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
-    exact ENNReal.toReal_ofReal (hq_pos i).le
-  have hne (i : Fin N) : p.toMeasure {i} ≠ 0 := by
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
-    exact (ENNReal.ofReal_pos.mpr (hq_pos i)).ne'
-  rw [hasArbitrageMultiState_iff_not_noArbitrage z p.toMeasure hne, not_not]
-  refine OnePeriodVector.noArbitrage_of_isEMM p.toMeasure (multiStateReturn z)
-    (measurable_of_finite _)
-    ⟨⟨inferInstance, .rfl, .rfl⟩, Integrable.of_finite, ?_⟩
-  rw [integral_fintype Integrable.of_finite]
-  ext k
-  simp only [hQ, multiStateReturn, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
-    Pi.smul_apply, smul_eq_mul, WithLp.ofLp_zero, Pi.zero_apply]
-  exact hq_fair k
-
 /-- **A probability on the states with prescribed singleton masses.** A strictly positive vector
 `q` summing to `1` is the vector of masses `Q.real {i} = q i` of a probability `Q` on `Fin N`. -/
 lemma exists_isProbabilityMeasure_real_singleton {N : ℕ} {q : Fin N → ℝ} (hq : ∀ i, 0 < q i)

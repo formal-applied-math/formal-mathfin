@@ -189,7 +189,7 @@ theorem Contract.integrable_pathPV_payFlows (Q : Measure Ω) (D : ℝ≥0 → Ω
     (hint : ∀ i < n, Integrable (fun ω ↦ D (t i) ω * (a i).eval (scenarioAt X ω)) Q) :
     Integrable (fun ω ↦ (payFlows t a n).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q := by
   simp only [pathPV_payFlows]
-  exact integrable_finset_sum _ fun i hi ↦ hint i (Finset.mem_range.1 hi)
+  exact integrable_finsetSum _ fun i hi ↦ hint i (Finset.mem_range.1 hi)
 
 /-- Two schedules whose payoffs agree in the model, outcome by outcome, have one value. -/
 theorem Contract.value_payFlows_congr (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ)
