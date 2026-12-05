@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 956 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 910 are proved in
-full, 18 restate a lemma from Mathlib or BrownianMotion, and 28 are
+The [corpus](docs/glossary.md#corpus) records 981 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 931 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 31 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,10 +79,11 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-eight of the results prove less than the theorem they are named after.
+- **Reduced cores.** Thirty-one of the results prove less than the theorem they are named after.
   Two assume a structure whose fields include the textbook conclusion, seven rest on a named
-  hypothesis that is not proved, and seventeen prove a special case or part of the theorem. Each
-  is listed in [`docs/coverage.md`](docs/coverage.md).
+  hypothesis that is not proved, and twenty prove a special case or part of the theorem. The
+  kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
+  or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
 - **Known gaps.** Girsanov is proved for bounded θ only; under Novikov's condition only
   E[Z_T] = 1 is proved. In the Brownian market only completeness ⇒ uniqueness of the pricing
   measure is proved, and the hedge of a general claim is not identified with a formula
@@ -151,12 +152,16 @@ Raphael Coelho maintains the library, with contributions from:
 
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
+- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price and the CIR bond loadings.
 - [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
   boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
+- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
+  right-continuous submartingales, ported from his
+  [MindFormal](https://github.com/anoopmenon9/mindformal).
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.

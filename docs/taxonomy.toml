@@ -52,7 +52,6 @@ modules = ["MathFin.Probability.Discrete"]
 subjects = ["MSC 60G42", "MSC 60G40", "MSC 60J10"]
 landmarks = [
   "MathFin.doob_decomposition", "MathFin.martingaleTransform_isMartingale",
-  "MathFin.submartingale_optional_sampling", "MeasureTheory.maximal_ineq_Lp",
   "MathFin.martingale_ae_tendsto_and_eLpNorm_two_tendsto",
   "MathFin.snellEnvelope_optimalStopping", "MathFin.markovPathMeasure_cylinder",
 ]
@@ -66,6 +65,7 @@ subjects = ["MSC 60G44", "MSC 60G48"]
 landmarks = [
   "MathFin.BracketCompensator.condExp_sq_sub_bracket",
   "MathFin.LevyCharacterization.isBrownianReal_of_localMartingale",
+  "MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le",
 ]
 
 [[cell]]
@@ -465,7 +465,7 @@ key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
 modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance",
-  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg"]
+  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg", "MathFin.Insurance.AggregateClaims"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────

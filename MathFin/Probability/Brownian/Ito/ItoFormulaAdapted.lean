@@ -9,6 +9,8 @@ public import MathFin.Probability.Brownian.AdaptedQuadraticVariation
 public import MathFin.Probability.Brownian.AdaptedRiemannStieltjes
 public import MathFin.Probability.Brownian.Ito.AdaptedDrift
 public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The Itô process with adapted coefficients, and the convergences behind its Itô formula
 
@@ -65,6 +67,8 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 namespace ItoFormulaAdapted
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -117,7 +121,7 @@ include hB hBcont hb_cont hb_bdd in
 /-- Almost every path of the process is continuous on `[0, T]`. -/
 theorem ae_continuousOn_adaptedItoProcess :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ adaptedItoProcess T hBmeas φ x₀ b t ω) (Icc 0 T) :=
-  (itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦
+  (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ).mono fun ω h ↦
     (continuous_const.add (continuous_driftPath hb_cont hb_bdd ω)).continuousOn.add h
 
 include hB hBcont hb_adap hb_cont hb_bdd in
@@ -126,7 +130,7 @@ theorem adaptedItoProcess_isStronglyPredictable :
     IsStronglyPredictable (natFiltration hBmeas) (adaptedItoProcess T hBmeas φ x₀ b) :=
   StronglyMeasurable.add (stronglyMeasurable_const.add
       (driftPath_isStronglyPredictable hBmeas hb_adap hb_cont hb_bdd))
-    (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont φ)
+    (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ)
 
 include hB hBcont hb_adap hb_cont hb_bdd in
 /-- A continuous function of the process is predictable. -/

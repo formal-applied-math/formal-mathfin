@@ -10,6 +10,8 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessContinuousModif
 public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # The Itô integral of an unbounded continuous adapted integrand
 
@@ -98,6 +100,8 @@ Riemann sums, clipping, MSC 60H05, MSC 60G44
 @[expose] public section
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn
+    itoContinuousMod_isStronglyPredictable)
 namespace ItoIntegralLocalised
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
@@ -198,8 +202,8 @@ theorem ae_clipItoMod_eq {n N : ℕ} (hnN : n ≤ N) :
         = clipItoMod (μ := μ) T hBmeas hadap hcont N t ω := by
   refine ae_forall_eq_of_continuousOn_of_antitone
     (A := fun t ↦ {ω | ∀ s ∈ Icc 0 t, |σ s ω| ≤ n})
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont _)
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont _)
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _)
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _)
     (fun _ _ hst _ h s hs ↦ h s ⟨hs.1, hs.2.trans hst⟩) fun t ht ↦ ?_
   refine ae_eq_of_tendstoInMeasure_of_eqOn (A := {ω | ∀ s ∈ Icc 0 t, |σ s ω| ≤ n})
     (tendstoInMeasure_riemannσ_itoContinuousMod hB T hBmeas hBcont (clip_adapted hadap n)
@@ -236,7 +240,8 @@ include hB hBcont in
 theorem stronglyAdapted_localItoIntegral :
     StronglyAdapted (natFiltration hBmeas) (localItoIntegral (μ := μ) T hBmeas hadap hcont) :=
   fun t ↦ (measurable_apply_countable (f := fun N ↦ clipItoMod (μ := μ) T hBmeas hadap hcont N t)
-    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont _).stronglyAdapted
+    (fun _ ↦ ((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont _).stronglyAdapted
       t).measurable)
     (measurable_pathLevel
       (fun s hs ↦ ((hadap s).mono ((natFiltration hBmeas).mono hs.2)).measurable)
@@ -248,7 +253,8 @@ theorem ae_continuousOn_localItoIntegral :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoIntegral (μ := μ) T hBmeas hadap hcont t ω)
       (Icc 0 T) := by
   filter_upwards [ae_localItoIntegral_eq hB T hBmeas hBcont hadap hcont,
-    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn hB T hBmeas hBcont
+    ae_all_iff.2 fun N ↦ itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont
       (processToLp (μ := μ) T hBmeas (clip_adapted hadap N) (clip_continuous hcont N)
         (abs_clip_le N σ))] with ω hω hc
   exact (hc (pathLevel T fun s ↦ σ s ω)).congr fun t ht ↦
@@ -293,7 +299,7 @@ theorem ae_localItoIntegral_eq_itoContinuousMod {C : ℝ} (hbdd : ∀ t ω, |σ 
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, localItoIntegral (μ := μ) T hBmeas hadap hcont t ω
       = itoContinuousMod T hBmeas (processToLp (μ := μ) T hBmeas hadap hcont hbdd) t ω :=
   ae_forall_eq_of_tendstoInMeasure (ae_continuousOn_localItoIntegral hB T hBmeas hBcont hadap hcont)
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont _)
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _)
     (fun _ ht ↦ tendstoInMeasure_riemannσ_localItoIntegral hB T hBmeas hBcont hadap hcont ht.2)
     fun _ ht ↦ tendstoInMeasure_riemannσ_itoContinuousMod hB T hBmeas hBcont hadap hcont hbdd ht.2
 

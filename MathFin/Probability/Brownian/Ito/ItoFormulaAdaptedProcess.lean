@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 /-! # Itô's formula as an identity of processes
 
@@ -106,6 +107,7 @@ namespace ItoIntegralLocalised
 
 open ItoIntegralL2 ItoIntegralBrownian ItoIntegralProcessContinuousModification
   LocalisationInMeasure
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod_isStronglyPredictable)
 
 /-! ### The integral is predictable -/
 
@@ -161,7 +163,8 @@ theorem isStronglyPredictable_localItoIntegral :
         ((eventually_pathLevel_eq (hcont ω) a).mono fun _ h ↦ h.symm)
   exact (measurable_apply_countable (mΩ := (natFiltration hBmeas).predictable)
     (f := fun N p ↦ clipItoMod (μ := μ) T hBmeas hadap hcont N p.1 p.2)
-    (fun _ ↦ (itoContinuousMod_isStronglyPredictable hB T hBmeas hBcont _).measurable)
+    (fun _ ↦ (itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
+        hBcont _).measurable)
     hL.measurable).stronglyMeasurable
 
 end ItoIntegralLocalised

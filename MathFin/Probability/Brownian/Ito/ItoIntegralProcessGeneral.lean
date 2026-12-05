@@ -5,9 +5,11 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 
 /-! # The general-integrand Itô integral as an L² martingale on `[0,T]` (B1b)
 
@@ -64,7 +66,10 @@ namespace MathFin
 namespace ItoIntegralProcessGeneral
 
 open MeasureTheory ProbabilityTheory
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessL2Infinite
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessL2Infinite
+open MathFin.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcessLp itoSimpleProcessLp_l2_continuous
+    itoSimpleProcess_eq_itoSimple memLp_itoSimpleProcess)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -97,15 +102,18 @@ and B1a's martingale reads `μ[itoSimple V | 𝓕_t] = (V●B)_t`. -/
 theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : TBoundedSP T hBmeas) :
     itoProcessCLM hB T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V)
-      = itoSimpleProcessLp hB hBmeas V.val t := by
+      = itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t := by
   rw [itoProcessCLM_eq_condExpL2, itoIntegralCLM_simpleAssemblyHorizon]
   refine Lp.ext ?_
   simp only [itoSimpleProcessLp, itoSimpleLp]
-  filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val t).coeFn_toLp,
-    (memLp_itoSimple hB hBmeas V.val).condExpL2_ae_eq_condExp (𝕜 := ℝ)
+  filter_upwards
+      [(memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t).coeFn_toLp,
+    (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas V.val).condExpL2_ae_eq_condExp
+        (𝕜 := ℝ)
         ((natFiltration hBmeas).le t),
     condExp_itoSimple_eq hB T t hBmeas V.val V.property] with ω hω1 hω2 hω3
-  rw [hω2, hω3, hω1]
+  rw [hω2, hω1]
+  exact hω3
 
 /-- **The Itô integral process starts at zero**: it is the infinite-horizon process, which does
 (`itoProcessL2Inf_zero_time`), at the band extension of the integrand. -/
@@ -149,8 +157,9 @@ theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
     (itoProcessCLM hB T T hBmeas).continuous (itoIntegralCLM hB T hBmeas).continuous
     (funext fun V ↦ by
       simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyHorizon,
-        itoIntegralCLM_simpleAssemblyHorizon, itoSimpleProcessLp, itoSimpleLp,
-        itoSimpleProcess_eq_itoSimple hBmeas V.val (fun p hp ↦ V.property p hp)])) φ
+        itoIntegralCLM_simpleAssemblyHorizon, itoSimpleProcessLp, itoSimpleLp]
+      exact MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
+        congrFun (itoSimpleProcess_eq_itoSimple hBmeas V.val fun p hp ↦ V.property p hp) ω))) φ
 
 /-- **Terminal Itô isometry.** At the horizon the process is the terminal integral
 (`itoProcessCLM_terminal_eq`), so `‖(φ●B)_T‖ = ‖φ‖` exactly. -/
@@ -185,7 +194,7 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
   -- each approximant's process is continuous in `t` (bridge to B1a's continuity).
   have hcont_n : ∀ n, Continuous (fun t ↦ itoProcessCLM hB T t hBmeas (g n)) := fun n ↦ by
     simp only [← hV n, itoProcessCLM_simpleAssemblyHorizon]
-    exact itoSimpleProcessLp_l2_continuous hB hBmeas (V n).val
+    exact itoSimpleProcessLp_l2_continuous (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val
   -- uniform convergence: `dist ≤ ‖φ − gₙ‖ → 0`, independent of `t`.
   have huniform : TendstoUniformly (fun n t ↦ itoProcessCLM hB T t hBmeas (g n))
       (fun t ↦ itoProcessCLM hB T t hBmeas φ) Filter.atTop := by

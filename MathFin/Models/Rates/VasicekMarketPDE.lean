@@ -57,7 +57,7 @@ Vasicek market at the horizon `T`, the market price of a unit payment at `T` is
 `−∂_τ u + κ(θ − r)·∂_r u + ½σ²·∂²_r u − r·u = 0` at `(T, r₀)`. -/
 theorem vasicekMarket_price_solves_pde (T : ℝ≥0) :
     (vasicekMarket hB hBm r₀ θ σ hκ T).IsPricingMeasure T μ ∧
-      (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (.pay T (.const 1))
+      (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (zeroCouponBond T)
         = vasicekBondPrice θ σ κ T r₀ ∧
       -deriv (fun t ↦ vasicekBondPrice θ σ κ t r₀) T
         + κ * (θ - r₀) * deriv (vasicekBondPrice θ σ κ T) r₀

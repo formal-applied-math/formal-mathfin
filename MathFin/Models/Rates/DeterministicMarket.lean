@@ -176,7 +176,7 @@ theorem bondPriceDisc_eq_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n : �
   have hD : M.deflator = fun (s : ℝ≥0) _ ↦ ((1 + y) ^ ⌊s⌋₊)⁻¹ := by
     funext s ω
     simp only [Market.deflator_of_numeraire hM, Nat.floor_zero, pow_zero, one_div]
-  rw [Market.price, hD, value_fixedFlows_deterministic, MathFin.bondPriceDisc]
+  rw [Market.price, hD, value_fixedFlows_deterministic, MathFin.bondPriceDisc_eq_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Nat.floor_natCast]
   ring
@@ -218,7 +218,7 @@ money market `e^{rt}`, under any finite measure, the price at `t` of one unit pa
 `zcb r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
 theorem priceAt_pay_eq_zcb (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
     (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (t T : ℝ≥0) :
-    M.priceAt Q t (.pay T (.const 1)) = fun _ ↦ MathFin.zcb r t T := by
+    M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcb r t T := by
   rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
   funext ω
   rw [MathFin.zcb, ← Real.exp_sub]
@@ -234,7 +234,7 @@ theorem bondPriceKeyRate_eq_sum_bondPrice {κ : Type*} (Q : Measure Ω) [IsFinit
     (𝓕 : Filtration ℝ≥0 mΩ) (s : Finset κ) (t : κ → ℕ) (c k : κ → ℝ) (ω : Ω) :
     MathFin.bondPriceKeyRate s t c k =
       ∑ i ∈ s, c i * bondPrice Q 𝓕 (fun u _ ↦ ((1 + k i) ^ ⌊u⌋₊)⁻¹) 0 (t i) ω := by
-  simp [bondPrice_deterministic, MathFin.bondPriceKeyRate, div_eq_mul_inv]
+  simp [bondPrice_deterministic, MathFin.bondPriceKeyRate_eq_sum, div_eq_mul_inv]
 
 /-- **The key-rate price is a market price on one discount curve.** If the tenors `t i`, `i < n`,
 are distinct (`Set.InjOn t`) and each node rate has `1 + k i > 0`, there is a single deterministic
@@ -266,7 +266,7 @@ theorem bondPriceKeyRate_eq_price_deterministicMarket (P Q : Measure Ω) [IsProb
       rw [← hi0, hNt i hi, Nat.cast_eq_zero.1 hi0, pow_zero]
     · simp only [N, dite_eq_right h]
   refine ⟨N, hN, hN0, ?_⟩
-  rw [price_fixedFlows_deterministicMarket, MathFin.bondPriceKeyRate]
+  rw [price_fixedFlows_deterministicMarket, MathFin.bondPriceKeyRate_eq_sum]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   rw [hN0, hNt i (Finset.mem_range.1 hi)]
   ring

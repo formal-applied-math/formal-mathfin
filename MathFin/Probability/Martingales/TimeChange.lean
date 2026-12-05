@@ -6,16 +6,17 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import BrownianMotion.Auxiliary.Martingale
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
 # A martingale along a monotone time change
 
 A filtration `𝓕` indexed by `ι` and a monotone map `φ : κ → ι` give a filtration indexed by `κ`,
-`t ↦ 𝓕 (φ t)` (`Filtration.comp`). A martingale `f` for `𝓕` read along `φ`, `t ↦ f (φ t)`, is a
-martingale for it (`Martingale.comp`). When `φ` has a monotone right inverse `ψ` (`φ (ψ i) = i`),
-the converse holds: a process whose reading along `φ` is a martingale is one itself
-(`Martingale.of_comp`).
+`t ↦ 𝓕 (φ t)` (BrownianMotion's `Filtration.indexComap`). A martingale `f` for `𝓕` read along
+`φ`, `f ∘ φ`, is a martingale for it (`Martingale.indexComap`). When `φ` has a monotone right
+inverse `ψ` (`φ (ψ i) = i`), the converse holds: a process whose reading along `φ` is a martingale
+is one itself (`Martingale.of_indexComap`).
 
 The time change that matters here is the step count of a discrete market seen in continuous time:
 `t ↦ ⌊t⌋₊` for unit steps, `t ↦ ⌊t / h⌋₊` for steps of length `h`. The discrete market and the
@@ -24,14 +25,12 @@ binomial tree become markets indexed by `ℝ≥0` this way (`Pricing/DiscreteMar
 
 ## Main definitions
 
-* `MeasureTheory.Filtration.comp`: the filtration `t ↦ 𝓕 (φ t)` along a monotone `φ`.
 * `MeasureTheory.Filtration.twoStep`: trivial at date `0`, everything from date `1` on; a
   one-period market's information, which a one-date market reads along its date step.
 
 ## Main results
 
-* `MeasureTheory.Martingale.comp`: a martingale read along a monotone time change is a martingale.
-* `MeasureTheory.Martingale.of_comp`: the converse, along a time change with a monotone right
+* `MeasureTheory.Martingale.of_indexComap`: the converse, along a time change with a monotone right
   inverse.
 
 ## References
@@ -51,38 +50,20 @@ namespace MeasureTheory
 variable {Ω ι κ E : Type*} {m : MeasurableSpace Ω} [Preorder ι] [Preorder κ]
   [NormedAddCommGroup E] [NormedSpace ℝ E] {μ : Measure Ω}
 
-/-- The filtration `t ↦ 𝓕 (φ t)` along a monotone time change `φ`. -/
-def Filtration.comp (𝓕 : Filtration ι m) {φ : κ → ι} (hφ : Monotone φ) : Filtration κ m where
-  seq t := 𝓕 (φ t)
-  mono' _ _ hst := 𝓕.mono (hφ hst)
-  le' _ := 𝓕.le _
-
-@[simp]
-theorem Filtration.comp_apply (𝓕 : Filtration ι m) {φ : κ → ι} (hφ : Monotone φ) (t : κ) :
-    𝓕.comp hφ t = 𝓕 (φ t) :=
-  rfl
-
-/-- **A martingale read along a monotone time change is a martingale** for the time-changed
-filtration. -/
-theorem Martingale.comp {𝓕 : Filtration ι m} {f : ι → Ω → E} (hf : Martingale f 𝓕 μ)
-    {φ : κ → ι} (hφ : Monotone φ) : Martingale (fun t ↦ f (φ t)) (𝓕.comp hφ) μ :=
-  ⟨fun t ↦ hf.1 (φ t), fun _ _ hst ↦ hf.2 _ _ (hφ hst)⟩
-
 /-- **Conversely, a process whose reading along a time change is a martingale is a martingale**,
 when the time change `φ` has a monotone right inverse `ψ`: read the martingale at the times
 `ψ i`. -/
-theorem Martingale.of_comp {𝓕 : Filtration ι m} {f : ι → Ω → E} {φ : κ → ι} (hφ : Monotone φ)
-    {ψ : ι → κ} (hψ : Monotone ψ) (hφψ : ∀ i, φ (ψ i) = i)
-    (hf : Martingale (fun t ↦ f (φ t)) (𝓕.comp hφ) μ) : Martingale f 𝓕 μ := by
+theorem Martingale.of_indexComap {𝓕 : Filtration ι m} {f : ι → Ω → E} {φ : κ → ι}
+    (hφ : Monotone φ) {ψ : ι → κ} (hψ : Monotone ψ) (hφψ : ∀ i, φ (ψ i) = i)
+    (hf : Martingale (f ∘ φ) (𝓕.indexComap hφ) μ) : Martingale f 𝓕 μ := by
   refine ⟨fun i ↦ ?_, fun i j hij ↦ ?_⟩
-  · have h := hf.1 (ψ i)
-    beta_reduce at h
-    rw [Filtration.comp_apply, hφψ] at h
-    exact h
-  · have h := hf.2 (ψ i) (ψ j) (hψ hij)
-    beta_reduce at h
-    rw [Filtration.comp_apply, hφψ, hφψ] at h
-    exact h
+  · suffices ∀ k, φ (ψ i) = k → StronglyMeasurable[𝓕 k] (f k) from this i (hφψ i)
+    rintro k rfl
+    exact hf.1 (ψ i)
+  · suffices ∀ k l, φ (ψ i) = k → φ (ψ j) = l → μ[f l | 𝓕 k] =ᵐ[μ] f k from
+      this i j (hφψ i) (hφψ j)
+    rintro k l rfl rfl
+    exact hf.2 (ψ i) (ψ j) (hψ hij)
 
 /-- **The two-step filtration** of `ℕ`: nothing is known at date `0`, everything from date `1`
 on. It is the information of a one-period market with trivial initial information. -/

@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Analysis.LpMulIsometry
 public import MathFin.Probability.Brownian.Ito.ItoIntegralHorizonDense
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Simple processes are dense in the bracket-weighted predictable `L²`
 
@@ -101,14 +102,14 @@ noncomputable def simpleAssemblyOfMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measura
       ← MemLp.toLp_add (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val)
         (memLp_uncurry_of_isFiniteMeasure hBmeas ν W.val)]
     congr 1
-    exact ItoIntegralL2.uncurry_coe_add hBmeas V.val W.val
+    exact FilteredIto.CommonL2.uncurry_coe_add hBmeas V.val W.val
   map_smul' c V := by
     change (memLp_uncurry_of_isFiniteMeasure hBmeas ν ((c • V) : TBoundedSP T hBmeas).val).toLp _
       = _
     rw [Submodule.coe_smul, RingHom.id_apply,
       ← MemLp.toLp_const_smul c (memLp_uncurry_of_isFiniteMeasure hBmeas ν V.val)]
     congr 1
-    exact ItoIntegralL2.uncurry_coe_smul hBmeas c V.val
+    exact FilteredIto.CommonL2.uncurry_coe_smul hBmeas c V.val
 
 lemma coeFn_simpleAssemblyOfMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (ν : @Measure (ℝ≥0 × Ω)

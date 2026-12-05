@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.Rates.VasicekBondPriceAt
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import MathFin.Pricing.Market
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # The Vasicek bond market
@@ -205,7 +205,7 @@ theorem isPricingMeasure_vasicekMarket (T : ℝ≥0) :
 under the reference measure, the pricing measure of `isPricingMeasure_vasicekMarket`: the value
 of the unit payment with the stochastic deflator `N₀/N_T = exp(−∫₀ᵀ r)` (almost surely). -/
 theorem price_pay_vasicekMarket (T : ℝ≥0) :
-    (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (.pay T (.const 1))
+    (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (zeroCouponBond T)
       = vasicekBondPrice θ σ κ T r₀ := by
   rw [← vasicekBondPrice_affine hB r₀ θ σ hκ T, Market.price, Contract.value_pay]
   refine integral_congr_ae ?_

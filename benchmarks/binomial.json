@@ -164,6 +164,36 @@
       }
     },
     {
+      "id": "mf-crr-bs-digital-convergence",
+      "name": "CRR to Black–Scholes: Cash-or-Nothing Call Price Convergence",
+      "description": "For positive spot, strike, volatility and maturity, the n-step Cox–Ross–Rubinstein price of the payoff 1 on strict exercise S_T > K converges to e^{−rT} Φ(d₂) as n tends to infinity, assuming no arbitrage for every n ≥ 1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.CRRDigital\n\nopen MathFin Filter\nopen scoped Topology\n\n/-- The no-arbitrage CRR price of the unit cash-or-nothing call\nconverges to its Black–Scholes value. -/\ntheorem binomial_digital_call_price_tendsto_black_scholes {r σ T S₀ K : ℝ}\n    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)\n        (crrPerStepRate r T n) ((Set.Ioi K).indicator (fun _ ↦ (1 : ℝ))) n S₀) atTop\n      (𝓝 (Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T))) :=\n  MathFin.binomialPrice_cash_or_nothing_tendsto_bs hσ hT hS₀ hK hna\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "CRR convergence and Black–Scholes cash-or-nothing call (Cox–Ross–Rubinstein 1979; Hull 26.10)",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Hull",
+            "locator": "26.10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value. The no-arbitrage hypothesis on every positive-step tree is a hypothesis of the theorem; binomialNoArb_crr discharges it for all n > 0 when |r|·√T < σ, and the condition is sufficient, not necessary.",
+        "provenance": {
+          "source": "mathfin",
+          "issue": 618,
+          "note": "The formalization was substantially AI-assisted using OpenAI Codex, following the proof route proposed in issue #618."
+        }
+      }
+    },
+    {
       "id": "mf-american-intrinsic-bound",
       "name": "American Option ≥ Intrinsic",
       "description": "Along every coin-flip path the discounted intrinsic payoff is dominated by the discounted American value: e^(−rk)·g(S_k(ω)) ≤ e^(−rk)·americanPrice(N−k, S_k(ω)) — the dominance clause of the Snell-envelope characterization at path level, routed through the identification theorem rather than the scalar Bellman max (the American case E = univ of the exercise-set statement discounted_intrinsic_le_bermudanPrice).",
@@ -778,7 +808,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure and price_market_pay_eq_binomialPrice in MathFin/Models/Binomial/Market.lean: the deflated spot of Binomial.market is the discounted spot after floor(t/h) steps (deflated_market), a martingale for the flip filtration under the risk-neutral coin flips (martingale_discountedSpot), hence for its time change along the step count (Martingale.comp, MathFin/Probability/Martingales/TimeChange.lean), and frozen at T (martingale_min_of_martingale); the two coin-flip laws are equivalent on the information of the first floor(T/h) flips (coinFlipMeasure_trim_equiv, from the n-flip Girsanov density map_flips_coinFlipMeasure_equiv), which is all Market.IsPricingMeasure asks; on grid dates the deflator e^(-rho floor(t/h)) is the binomial discount, so the price is Contract.value under the binomial model (price_market), which value_pay_eq_binomialPrice evaluates. Axioms-clean."
+        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure and price_market_pay_eq_binomialPrice in MathFin/Models/Binomial/Market.lean: the deflated spot of Binomial.market is the discounted spot after floor(t/h) steps (deflated_market), a martingale for the flip filtration under the risk-neutral coin flips (martingale_discountedSpot), hence for its time change along the step count (Martingale.indexComap, MathFin/Probability/Martingales/TimeChange.lean), and frozen at T (martingale_min_of_martingale); the two coin-flip laws are equivalent on the information of the first floor(T/h) flips (coinFlipMeasure_trim_equiv, from the n-flip Girsanov density map_flips_coinFlipMeasure_equiv), which is all Market.IsPricingMeasure asks; on grid dates the deflator e^(-rho floor(t/h)) is the binomial discount, so the price is Contract.value under the binomial model (price_market), which value_pay_eq_binomialPrice evaluates. Axioms-clean."
       }
     },
     {
@@ -800,7 +830,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. trim_eq_of_isPricingMeasure and price_pay_eq_binomialPrice_of_isPricingMeasure in MathFin/Models/Binomial/Market.lean: under a pricing measure the deflated spot frozen at T is a martingale along the step count, so the discounted spot frozen at step N is one for the flip filtration (Martingale.of_comp with the right inverse n -> n h); the law of the first N flips under Q is then an equivalent martingale measure of the N-period tree (isEMM_horizonSpot_map, MathFin/Models/Binomial/MultiPeriodFTAP.lean), which is the risk-neutral horizon law (IsEMM.eq_horizonMeasure, node by node); the restrictions to flipFiltration N agree, and the discounted payoff depends on the first N flips only (stronglyMeasurable_flipFiltration_iff), so its integral is the same under Q and under the risk-neutral law (integral_trim), where value_pay_eq_binomialPrice evaluates it. The physical law P is arbitrary. Axioms-clean."
+        "formalization_scope": "Full formal proof. trim_eq_of_isPricingMeasure and price_pay_eq_binomialPrice_of_isPricingMeasure in MathFin/Models/Binomial/Market.lean: under a pricing measure the deflated spot frozen at T is a martingale along the step count, so the discounted spot frozen at step N is one for the flip filtration (Martingale.of_indexComap with the right inverse n -> n h); the law of the first N flips under Q is then an equivalent martingale measure of the N-period tree (isEMM_horizonSpot_map, MathFin/Models/Binomial/MultiPeriodFTAP.lean), which is the risk-neutral horizon law (IsEMM.eq_horizonMeasure, node by node); the restrictions to flipFiltration N agree, and the discounted payoff depends on the first N flips only (stronglyMeasurable_flipFiltration_iff), so its integral is the same under Q and under the risk-neutral law (integral_trim), where value_pay_eq_binomialPrice evaluates it. The physical law P is arbitrary. Axioms-clean."
       },
       "code": {
         "lean": "import MathFin.Models.Binomial.Market\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- Every pricing measure of the binomial market at a horizon of `N` steps is the risk-neutral law\non the first `N` flips, and prices a European payoff at its tree price. -/\ntheorem binomial_market_unique_price {S₀ u d ρ h : ℝ} {q : ℝ≥0} (hq : q ≤ 1) (hS₀ : 0 < S₀)\n    (hna : BinomialNoArb u d ρ) (hqcrr : crrUpProb u d ρ = q) (hh : 0 < h)\n    {P Q : Measure (ℕ → Bool)} {T : ℝ≥0} {N : ℕ} (hTN : (T : ℝ) / h = N) {a : Payoff Unit}\n    {g : ℝ → ℝ} (hg : ∀ s : Scenario Unit, a.eval s = g (s () T))\n    (hQ : (market P S₀ u d ρ hh.le).IsPricingMeasure T Q) :\n    Q.trim (flipFiltration.le N) = (coinFlipMeasure q hq).trim (flipFiltration.le N) ∧\n      (market P S₀ u d ρ hh.le).price Q (.pay T a) = binomialPrice u d ρ g N S₀ :=\n  ⟨trim_eq_of_isPricingMeasure hq hS₀ hna hqcrr hh hTN hQ,\n    price_pay_eq_binomialPrice_of_isPricingMeasure hS₀ hna hh hTN hg hQ⟩\n"

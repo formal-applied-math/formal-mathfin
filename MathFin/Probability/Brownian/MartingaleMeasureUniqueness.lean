@@ -57,7 +57,7 @@ Itô integral, market completeness, MSC 60H05, MSC 60G44, MSC 91G20
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 

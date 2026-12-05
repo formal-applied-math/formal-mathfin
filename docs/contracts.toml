@@ -1,0 +1,1242 @@
+# The contract atlas: the hundred contracts the formalization is organized around.
+# Design: docs/specs/2026-12-04-contract-atlas-design.md. Held to the sources by
+# `python3 -m tools.verify.contract_atlas check` (tests/test_contract_atlas.py): every
+# Contract- or Payoff-valued definition in MathFin/ sits in one row's `lean` or in
+# `helpers`; every `library` name and `modules` entry exists; every node is proved,
+# frontier (`frontier:`) or proposed (`new:`).
+#
+# status: W written; E expressible now; U expressible with an observed underlying; V needs a value node; X needs an exercise right; P needs a continuous path functional; A needs the amount at the payment date; H written with payAtHit, integrability open
+
+[helpers]
+# Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
+# atlas themselves.
+names = ["MathFin.Contracts.payFlows", "MathFin.Contracts.Payoff.obsSum", "MathFin.Contracts.Payoff.obsProd", "MathFin.Contracts.Payoff.obsMax", "MathFin.Contracts.survivalPayoff", "MathFin.Contracts.redemptionPayoff", "MathFin.Contracts.maturityPayoff", "MathFin.DeFi.sqrtObs", "MathFin.DeFi.hodlPayoff"]
+
+[[class]]
+key = "linear"
+letter = "A"
+title = "Linear claims and the discount curve"
+blurb = "Every target is model-free: the price is fixed by today's curve and forwards."
+
+[[class]]
+key = "european"
+letter = "B"
+title = "European claims on one underlying"
+blurb = "The price depends on the law of the terminal value only, and calls span every claim."
+
+[[class]]
+key = "multi-asset"
+letter = "C"
+title = "European claims on several underlyings"
+blurb = "These need the joint law, a change of numéraire, or a dependence bound."
+
+[[class]]
+key = "discrete-path"
+letter = "D"
+title = "Discretely path-dependent claims"
+blurb = "These depend on the law of finitely many observations, and the language writes them today."
+
+[[class]]
+key = "continuous-path"
+letter = "E"
+title = "Continuously path-dependent claims"
+blurb = "These depend on the whole path: running extremes, averages and occupation times."
+
+[[class]]
+key = "exercise"
+letter = "F"
+title = "Exercise rights and decisions"
+blurb = "The holder or the issuer chooses: at a date, at a stopping time, or in a game."
+
+[[class]]
+key = "rates"
+letter = "G"
+title = "Interest-rate derivatives"
+blurb = "Options on rates and bonds, priced under the forward and annuity measures."
+
+[[class]]
+key = "volatility"
+letter = "H"
+title = "Volatility and correlation products"
+blurb = "Claims on realized variance, volatility and correlation."
+
+[[class]]
+key = "credit"
+letter = "I"
+title = "Credit, corporate and counterparty claims"
+blurb = "Claims that pay on default, or on the value of a firm."
+
+[[class]]
+key = "insurance"
+letter = "J"
+title = "Insurance, pensions and risk transfer"
+blurb = "Claims on lifetimes and on aggregate losses."
+
+[[class]]
+key = "mechanisms"
+letter = "K"
+title = "Market mechanisms"
+blurb = "Positions in pools, perpetuals, lending markets and event markets."
+
+[[contract]]
+n = 1
+id = "zero-coupon-bond"
+name = "Zero-coupon bond"
+class = "linear"
+pays = "1 at T"
+status = ["W"]
+lean = ["MathFin.Contracts.zeroCouponBond"]
+library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcb", "MathFin.zcb"]
+have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcb`; `zcb` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
+targets = "`zcb` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
+nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "frontier:thm:cir-bond-loadings"]
+
+[[contract]]
+n = 2
+id = "fixed-coupon-bond-and-annuity-certain"
+name = "Fixed-coupon bond and annuity-certain"
+class = "linear"
+pays = "cδ at tᵢ, and 1 at T"
+status = ["W"]
+lean = ["MathFin.Contracts.fixedFlows"]
+library = ["MathFin.Rates.price_fixedFlows_deterministicMarket", "MathFin.Contracts.value_fixedFlows_vasicek", "MathFin.bondPriceDisc_eq_sum", "MathFin.bondPriceKeyRate_eq_sum", "MathFin.cleanPrice_eq_dirty_sub_accrued", "MathFin.balance_levelPayment"]
+have = "`price_fixedFlows_deterministicMarket`, `value_fixedFlows_vasicek`, `bondPriceDisc` and `bondPriceKeyRate` (defined as sums of zero-coupon bond values), `cleanPrice_eq_dirty_sub_accrued`, `balance_levelPayment`"
+targets = "price = Σ cδP(0,tᵢ) + P(0,T) in every market; duration and convexity as derivatives of the price; a loan balance is the `priceAt` of the remaining flows"
+nodes = ["thm:bond-immunization", "thm:key-rate-market-price"]
+
+[[contract]]
+n = 3
+id = "floating-rate-note"
+name = "Floating-rate note"
+class = "linear"
+pays = "Lᵢδᵢ at Tᵢ, and 1 at Tₙ"
+status = ["U"]
+targets = "the floater is worth par at every reset date, in every market whose bundle ties `L` to bond prices"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 4
+id = "forward-rate-agreement"
+name = "Forward-rate agreement"
+class = "linear"
+pays = "δ(L − K) at Tᵢ"
+status = ["U"]
+library = ["MathFin.fraValue", "MathFin.Contracts.value_payerSwap_one_eq_fraValue"]
+have = "`fraValue`, `value_payerSwap_one_eq_fraValue`"
+targets = "the FRA is a one-period swap; its fair rate is the forward rate"
+nodes = ["thm:forward-measure"]
+
+[[contract]]
+n = 5
+id = "fixed-for-floating-swap"
+name = "Fixed-for-floating swap"
+class = "linear"
+pays = "Σ δᵢ(Lᵢ − K) at Tᵢ"
+status = ["W"]
+lean = ["MathFin.Contracts.floatingLeg", "MathFin.Contracts.fixedLeg", "MathFin.Contracts.payerSwap"]
+library = ["MathFin.Contracts.value_payerSwap_eq_zero_iff"]
+have = "`value_payerSwap_eq_zero_iff`"
+targets = "swap = FRN − coupon bond (parity); par rate = (P(0,T₀) − P(0,Tₙ)) / annuity"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 6
+id = "overnight-indexed-swap"
+name = "Overnight-indexed swap"
+class = "linear"
+pays = "(Π(1 + rⱼδⱼ) − 1 − Kδ) at Tᵢ"
+status = ["U"]
+library = ["MathFin.onEffectiveTime"]
+have = "`onEffectiveTime`"
+targets = "the compounded leg is worth P(0,Tᵢ₋₁) − P(0,Tᵢ) in every market (telescoping; no convexity term)"
+nodes = ["thm:forward-measure"]
+
+[[contract]]
+n = 7
+id = "cross-currency-swap"
+name = "Cross-currency swap"
+class = "linear"
+pays = "domestic leg vs foreign leg converted at X_t"
+status = ["U"]
+targets = "in a two-currency market the foreign leg is worth X₀ times its foreign value"
+nodes = ["def:fx-forward"]
+
+[[contract]]
+n = 8
+id = "forward-with-carry"
+name = "Forward with carry (dividends, storage, convenience yield)"
+class = "linear"
+pays = "S_T − F at T"
+status = ["W"]
+lean = ["MathFin.Contracts.forward"]
+library = ["MathFin.Contracts.value_forward_of_martingale", "MathFin.storageForward_from_no_arbitrage", "MathFin.schwartzFuturesPrice_eq_integral"]
+have = "`value_forward_of_martingale`, `storageForward_from_no_arbitrage`, `schwartzFuturesPrice_eq_integral`"
+targets = "F = S₀e^{(r−q)T} as a market theorem with the carry leg; the Schwartz forward curve"
+nodes = ["thm:put-call-parity", "thm:schwartz-commodity-futures"]
+
+[[contract]]
+n = 9
+id = "fx-forward"
+name = "FX forward"
+class = "linear"
+pays = "X_T − F at T"
+status = ["U"]
+library = ["MathFin.covered_interest_parity", "MathFin.market_covered_interest_parity"]
+have = "`covered_interest_parity`, `market_covered_interest_parity`"
+targets = "covered interest parity in a two-currency market"
+nodes = ["def:fx-forward", "thm:interest-rate-parity"]
+
+[[contract]]
+n = 10
+id = "futures"
+name = "Futures (daily settlement)"
+class = "linear"
+pays = "F_{t_k} − F_{t_{k−1}} at each t_k"
+status = ["U"]
+library = ["MathFin.futuresForwardBasis_gaussian", "MathFin.black_futures_formula"]
+have = "`futuresForwardBasis_gaussian`, `black_futures_formula`"
+targets = "the futures price is a pricing-measure martingale; it equals the forward under deterministic rates; the convexity adjustment"
+nodes = ["thm:futures-basis-convergence", "frontier:thm:futures-forward-convexity"]
+
+[[contract]]
+n = 11
+id = "total-return-swap"
+name = "Total return swap"
+class = "linear"
+pays = "(Rᵢ − Lᵢ − s)δᵢ at Tᵢ"
+status = ["U"]
+targets = "the fair spread is 0 when funding is at the numéraire's rate, in every market"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 12
+id = "european-call"
+name = "European call"
+class = "european"
+pays = "(S_T − K)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.europeanCall", "MathFin.Contracts.europeanCallPayoff"]
+have = "Black–Scholes, binomial (CRR → BS), Bachelier, jump-diffusion, local vol, Carr–Madan, Breeden–Litzenberger, Roper, SVI"
+targets = "the reference row. Missing as `Market.price` theorems: Heston (characteristic function only), CEV, SABR, variance gamma, Kou"
+nodes = ["thm:bs-call", "thm:bachelier-call", "thm:jump-diffusion-price", "frontier:thm:cev-call", "frontier:thm:variance-gamma-call", "frontier:thm:kou-jump-diffusion", "frontier:thm:bates-cf"]
+
+[[contract]]
+n = 13
+id = "european-put"
+name = "European put"
+class = "european"
+pays = "(K − S_T)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.europeanPut", "MathFin.Contracts.europeanPutPayoff"]
+library = ["MathFin.Contracts.value_europeanCall_eq_put_add_forward"]
+have = "`value_europeanCall_eq_put_add_forward`"
+targets = "—"
+nodes = ["thm:put-call-parity"]
+
+[[contract]]
+n = 14
+id = "cash-or-nothing-digital"
+name = "Cash-or-nothing digital"
+class = "european"
+pays = "1{S_T > K}"
+status = ["W"]
+lean = ["MathFin.Contracts.digitalCall"]
+library = ["MathFin.Contracts.Binomial.value_digitalCall", "MathFin.Contracts.BlackScholes.value_digitalCall"]
+modules = ["MathFin.Models.Binomial.CRRDigital"]
+have = "`value_digitalCall`, CRR convergence (`CRRDigital`)"
+targets = "digital = −∂_K call wherever the law has no atom at K; the limit of call spreads"
+nodes = ["thm:breeden-litzenberger"]
+
+[[contract]]
+n = 15
+id = "asset-or-nothing-digital"
+name = "Asset-or-nothing digital"
+class = "european"
+pays = "S_T·1{S_T > K}"
+status = ["W"]
+lean = ["MathFin.Contracts.assetOrNothingCall"]
+library = ["MathFin.Contracts.europeanCall_equiv_assetOrNothing_sub_digital", "MathFin.Contracts.value_europeanCall_eq_assetOrNothing_sub_digital", "MathFin.bs_asset_or_nothing_formula"]
+have = "`europeanCall_equiv_assetOrNothing_sub_digital` (static), `value_europeanCall_eq_assetOrNothing_sub_digital`; `bs_asset_or_nothing_formula` (formula)"
+targets = "AoN = S₀·Q^S(S_T > K) under the stock numéraire"
+nodes = ["thm:static-parity", "thm:change-of-numeraire"]
+
+[[contract]]
+n = 16
+id = "gap-option"
+name = "Gap option"
+class = "european"
+pays = "(S_T − K₁)·1{S_T > K₂}"
+status = ["W"]
+lean = ["MathFin.Contracts.gapCall"]
+library = ["MathFin.Contracts.gapCall_equiv_assetOrNothing_sub_digital", "MathFin.Contracts.gapCall_self_equiv"]
+have = "`gapCall_equiv_assetOrNothing_sub_digital` (static)"
+targets = "the Black–Scholes gap call as a `Market.price` theorem, through the parity"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 17
+id = "bull-and-bear-spreads"
+name = "Bull and bear spreads"
+class = "european"
+pays = "(S_T − K₁)⁺ − (S_T − K₂)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.cappedCall"]
+library = ["MathFin.Contracts.Binomial.value_cappedCall", "MathFin.Contracts.BlackScholes.value_cappedCall", "MathFin.cappedCall_eq_bull_spread"]
+have = "`value_cappedCall`, `cappedCall_eq_bull_spread`"
+targets = "0 ≤ price ≤ (K₂ − K₁)P(0,T) in every market"
+nodes = ["thm:put-call-parity"]
+
+[[contract]]
+n = 18
+id = "butterfly"
+name = "Butterfly"
+class = "european"
+pays = "C(K−h) − 2C(K) + C(K+h)"
+status = ["W"]
+lean = ["MathFin.Contracts.butterfly"]
+library = ["MathFin.Market.price_butterfly_nonneg", "MathFin.Contracts.pathPV_butterfly_nonneg", "MathFin.butterfly_payoff_nonneg"]
+have = "`Market.price_butterfly_nonneg` (every market), `butterfly_payoff_nonneg` (on ℝ)"
+targets = "call prices are convex in K, as a `Market.price` theorem over strikes"
+nodes = ["thm:smile-no-arbitrage"]
+
+[[contract]]
+n = 19
+id = "straddle-strangle-risk-reversal"
+name = "Straddle, strangle, risk reversal"
+class = "european"
+pays = "(S−K)⁺ + (K−S)⁺, …"
+status = ["W", "E"]
+lean = ["MathFin.Contracts.straddle", "MathFin.Contracts.strangle"]
+library = ["MathFin.Contracts.straddle_equiv", "MathFin.fxRiskReversal"]
+have = "`straddle_equiv` (pays |S_T − K|); `fxRiskReversal` (volatility quotes only)"
+targets = "the risk reversal as a contract; Black–Scholes vega > 0; the risk reversal as skew"
+nodes = ["thm:implied-vol-existence", "thm:static-parity"]
+
+[[contract]]
+n = 20
+id = "box-spread"
+name = "Box spread"
+class = "european"
+pays = "bull call spread − bull put spread"
+status = ["W"]
+lean = ["MathFin.Contracts.boxSpread"]
+library = ["MathFin.Contracts.boxSpread_equiv", "MathFin.Contracts.value_boxSpread", "MathFin.box_spread_identity"]
+have = "`boxSpread_equiv` (static), `value_boxSpread` (every model, no hypothesis); `box_spread_identity` (on ℝ)"
+targets = "—"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 21
+id = "power-option"
+name = "Power option"
+class = "european"
+pays = "(S_T^a − K)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.powerCall"]
+library = ["MathFin.Contracts.BlackScholes.value_powerCall"]
+have = "`value_powerCall`"
+targets = "—"
+nodes = ["thm:bs-call"]
+
+[[contract]]
+n = 22
+id = "log-contract"
+name = "Log contract"
+class = "european"
+pays = "log S_T"
+status = ["U"]
+library = ["MathFin.integral_logContract"]
+have = "`integral_logContract` (formula)"
+targets = "−2× log contract + a forward replicates variance on continuous paths (Neuberger)"
+nodes = ["frontier:thm:model-free-variance"]
+
+[[contract]]
+n = 23
+id = "general-european-claim"
+name = "General European claim"
+class = "european"
+pays = "f(S_T)"
+status = ["W"]
+lean = ["MathFin.Contracts.callPortfolio", "MathFin.Contracts.StaticHedge.contract"]
+library = ["MathFin.Contracts.value_callPortfolio", "MathFin.Contracts.Payoff.IsPiecewiseLinear.exists_hedge"]
+modules = ["MathFin.Models.ModelFree.CarrMadanMarket"]
+have = "`value_callPortfolio`, `Payoff.IsPiecewiseLinear.exists_hedge`, `CarrMadanMarket`"
+targets = "Carr–Madan spanning for C² f as a contract identity with a strike integral"
+nodes = ["thm:carr-madan", "thm:market-carr-madan"]
+
+[[contract]]
+n = 24
+id = "option-on-a-futures"
+name = "Option on a futures (Black-76)"
+class = "european"
+pays = "(F_T − K)⁺"
+status = ["U"]
+library = ["MathFin.black_futures_formula"]
+have = "`black_futures_formula`"
+targets = "Black-76 as a price in a futures market"
+nodes = ["thm:black76-caplet"]
+
+[[contract]]
+n = 25
+id = "exchange-option"
+name = "Exchange option"
+class = "multi-asset"
+pays = "(S¹_T − S²_T)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.exchangeOption"]
+library = ["MathFin.Contracts.BlackScholes.value_exchangeOption", "MathFin.price_twoAssetMarket"]
+have = "`value_exchangeOption`, `price_twoAssetMarket` (binomial)"
+targets = "Margrabe through the S²-numéraire"
+nodes = ["thm:margrabe", "frontier:thm:margrabe-numeraire"]
+
+[[contract]]
+n = 26
+id = "spread-option"
+name = "Spread option"
+class = "multi-asset"
+pays = "(S¹_T − S²_T − K)⁺"
+status = ["E"]
+library = ["MathFin.kirkSpreadPrice", "MathFin.bachelier_spread_call"]
+have = "`kirkSpreadPrice` (approximation), `bachelier_spread_call` (exact)"
+targets = "the Bachelier spread as `Market.price`; Kirk stated as an approximation with its error, not as a price"
+nodes = ["thm:bachelier-call"]
+
+[[contract]]
+n = 27
+id = "basket-option"
+name = "Basket option"
+class = "multi-asset"
+pays = "(Σ wᵢSⁱ_T − K)⁺"
+status = ["E"]
+library = ["MathFin.basketMomentMatchPrice"]
+have = "`basketMomentMatchPrice`"
+targets = "comonotonic upper bound Σ wᵢC(Kᵢ) in every market, a joint with dependence"
+nodes = ["thm:frechet-hoeffding", "def:convex-order"]
+
+[[contract]]
+n = 28
+id = "best-of-and-worst-of"
+name = "Best-of and worst-of (rainbow)"
+class = "multi-asset"
+pays = "(max(S¹, S²) − K)⁺"
+status = ["E"]
+library = ["MathFin.stulzCallMax"]
+have = "`stulzCallMax` (formula)"
+targets = "Stulz as a price; max(S¹,S²) = S² + (S¹ − S²)⁺ (parity)"
+nodes = ["frontier:thm:two-asset-option-formulas"]
+
+[[contract]]
+n = 29
+id = "fx-option"
+name = "FX option (Garman–Kohlhagen)"
+class = "multi-asset"
+pays = "(X_T − K)⁺"
+status = ["U"]
+library = ["MathFin.bsVGarman"]
+have = "`bsVGarman` (formula)"
+targets = "Garman–Kohlhagen as a two-currency price; a call in one currency is a put in the other"
+nodes = ["def:fx-forward", "frontier:thm:siegel-paradox"]
+
+[[contract]]
+n = 30
+id = "quanto-option"
+name = "Quanto option"
+class = "multi-asset"
+pays = "(S_T − K)⁺ in domestic, S foreign"
+status = ["U"]
+library = ["MathFin.quantoOption_eq_blackOnQuantoForward", "MathFin.quantoForward"]
+have = "`quantoOption_eq_blackOnQuantoForward`, `quantoForward`"
+targets = "the quanto call as a price in a two-currency market"
+nodes = ["def:fx-forward"]
+
+[[contract]]
+n = 31
+id = "composite-option"
+name = "Composite option"
+class = "multi-asset"
+pays = "(X_T·S_T − K)⁺"
+status = ["U"]
+targets = "Black–Scholes with the composite volatility"
+nodes = ["def:fx-forward"]
+
+[[contract]]
+n = 32
+id = "forward-start-option"
+name = "Forward-start option"
+class = "discrete-path"
+pays = "(S_T − αS_{t₁})⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.forwardStartCall"]
+library = ["MathFin.Contracts.BlackScholes.value_forwardStartCall"]
+have = "`value_forwardStartCall`"
+targets = "—"
+nodes = ["thm:forward-start-call"]
+
+[[contract]]
+n = 33
+id = "cliquet"
+name = "Cliquet (local caps, global floor)"
+class = "discrete-path"
+pays = "max(F, Σ min(max(R_k, f), c))"
+status = ["U"]
+targets = "Black–Scholes: a sum of independent forward-start legs"
+nodes = ["thm:forward-start-call"]
+
+[[contract]]
+n = 34
+id = "discrete-geometric-asian"
+name = "Discrete geometric Asian"
+class = "discrete-path"
+pays = "((Π S_{t_k})^{1/n} − K)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.geomAsianCall"]
+library = ["MathFin.Contracts.BlackScholes.value_geomAsianCall"]
+have = "`value_geomAsianCall`"
+targets = "—"
+nodes = ["thm:bs-call"]
+
+[[contract]]
+n = 35
+id = "discrete-arithmetic-asian"
+name = "Discrete arithmetic Asian (average price and average strike)"
+class = "discrete-path"
+pays = "(Σ S_{t_k}/n − K)⁺"
+status = ["E"]
+library = ["MathFin.geomAsianN_bsV_le_arith", "MathFin.AsianAverageStrike.integral_max_expSum_hasLaw"]
+have = "`geomAsianN_bsV_le_arith`, `integral_max_expSum_hasLaw`"
+targets = "geometric ≤ arithmetic in every market; the Rogers–Shi and Thompson bounds"
+
+[[contract]]
+n = 36
+id = "discretely-monitored-barrier"
+name = "Discretely monitored barrier (up or down, in or out)"
+class = "discrete-path"
+pays = "f·1{max_k S_{t_k} ≥ B}, …"
+status = ["W", "E"]
+lean = ["MathFin.Contracts.upAndIn", "MathFin.Contracts.upAndInPayoff", "MathFin.Contracts.upAndOut", "MathFin.Contracts.upAndOutPayoff"]
+library = ["MathFin.Contracts.Binomial.price_upAndIn_market", "MathFin.Contracts.upAndIn_add_upAndOut_equiv", "MathFin.Contracts.value_upAndIn_add_upAndOut", "MathFin.knockIn_add_knockOut_eq_vanilla", "MathFin.bgkDownOutCall"]
+have = "`price_upAndIn_market`, `upAndIn_add_upAndOut_equiv` (static), `value_upAndIn_add_upAndOut`, `knockIn_add_knockOut_eq_vanilla` (on Ω), `bgkDownOutCall`"
+targets = "the down barriers as contracts; the BGK shift as a limit theorem"
+nodes = ["thm:binomial-knock-in-market", "thm:binomial-barrier-reflection", "thm:static-parity"]
+
+[[contract]]
+n = 37
+id = "discrete-lookback"
+name = "Discrete lookback"
+class = "discrete-path"
+pays = "(max_k S_{t_k} − K)⁺"
+status = ["E"]
+library = ["MathFin.lookback_payoff_ge_vanilla"]
+have = "`lookback_payoff_ge_vanilla` (on ℝ)"
+targets = "lookback ≥ vanilla in every market"
+
+[[contract]]
+n = 38
+id = "autocallable-note"
+name = "Autocallable note"
+class = "discrete-path"
+pays = "redemption at the first t_k with S ≥ B, else protection or a put at T"
+status = ["W"]
+lean = ["MathFin.Contracts.autocall", "MathFin.Contracts.autocallUnit"]
+library = ["MathFin.Contracts.value_autocall", "MathFin.Contracts.value_autocallUnit_le"]
+have = "`value_autocall`, `value_autocallUnit_le`"
+targets = "the Black–Scholes price"
+
+[[contract]]
+n = 39
+id = "barrier-reverse-convertible"
+name = "Barrier reverse convertible"
+class = "discrete-path"
+pays = "coupon + 1 − (1/K)(K − S_T)⁺·1{min_k S_{t_k} ≤ B}"
+status = ["E"]
+targets = "= bond − down-and-in put (parity)"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 40
+id = "target-redemption-note"
+name = "Target redemption note"
+class = "discrete-path"
+pays = "coupons until their sum reaches a target, then redemption"
+status = ["E"]
+targets = "value bounds; the parity with the capped-coupon note"
+
+[[contract]]
+n = 41
+id = "continuous-single-barrier"
+name = "Continuous single barrier (eight types, rebate)"
+class = "continuous-path"
+pays = "f(S_T)·1{M_T < B}, …"
+status = ["P"]
+library = ["MathFin.bboB1", "MathFin.ptDownOutCall"]
+modules = ["MathFin.Models.BlackScholes.BarrierReflection"]
+have = "`bboB1`, `ptDownOutCall`, `BarrierReflection` (formulas)"
+targets = "Merton and Reiner–Rubinstein from the reflection principle; in–out parity"
+nodes = ["thm:reflection-principle", "frontier:thm:barrier-lookback-closed-forms"]
+
+[[contract]]
+n = 42
+id = "double-barrier"
+name = "Double barrier"
+class = "continuous-path"
+pays = "f(S_T)·1{L < m_T, M_T < U}"
+status = ["P"]
+targets = "the Kunitomo–Ikeda series"
+nodes = ["thm:reflection-principle"]
+
+[[contract]]
+n = 43
+id = "one-touch-and-no-touch"
+name = "One-touch and no-touch"
+class = "continuous-path"
+pays = "1 at τ_B; 1{τ_B > T} at T"
+status = ["E", "H", "P"]
+targets = "the first-passage law; at zero rates the one-touch is twice the digital"
+nodes = ["thm:reflection-principle"]
+
+[[contract]]
+n = 44
+id = "lookback"
+name = "Lookback (floating and fixed strike)"
+class = "continuous-path"
+pays = "S_T − m_T; (M_T − K)⁺"
+status = ["P"]
+library = ["MathFin.lookbackFloatingPrice", "MathFin.lookbackFloatingCall_ge_bsV"]
+have = "`lookbackFloatingPrice`, `lookbackFloatingCall_ge_bsV`"
+targets = "Goldman–Sosin–Gatto as prices"
+nodes = ["frontier:thm:barrier-lookback-closed-forms"]
+
+[[contract]]
+n = 45
+id = "continuous-arithmetic-asian"
+name = "Continuous arithmetic Asian"
+class = "continuous-path"
+pays = "((1/T)∫S_t dt − K)⁺"
+status = ["P"]
+targets = "the Rogers–Shi lower bound; Geman–Yor"
+
+[[contract]]
+n = 46
+id = "parisian-and-occupation-time-options"
+name = "Parisian and occupation-time options"
+class = "continuous-path"
+pays = "f(S_T)·1{an excursion above B lasts ≥ D}; a function of ∫1{S_t > B}dt"
+status = ["P"]
+targets = "Chesney–Jeanblanc–Yor; Linetsky step options"
+
+[[contract]]
+n = 47
+id = "american-put"
+name = "American put"
+class = "exercise"
+pays = "(K − S_t)⁺ at a chosen t ≤ T"
+status = ["X"]
+library = ["MathFin.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFin.americanPrice_eq_snellEnvelope", "MathFin.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money"]
+modules = ["MathFin.Probability.Discrete.SnellDuality"]
+have = "`americanPutValue` and its boundary tower, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
+targets = "price = Snell envelope = superhedging price; one object for the four American prices"
+nodes = ["thm:american-price-snell-envelope", "frontier:thm:american-put-superhedging-price"]
+
+[[contract]]
+n = 48
+id = "american-call"
+name = "American call"
+class = "exercise"
+pays = "(S_t − K)⁺"
+status = ["X"]
+library = ["MathFin.americanCallPrice_eq_binomialPrice"]
+have = "`americanCallPrice_eq_binomialPrice` (binomial)"
+targets = "Merton 1973: no early exercise in every market whose deflated stock is a martingale and whose rate is ≥ 0 (a trunk theorem, not a tree fact)"
+nodes = ["def:american-price"]
+
+[[contract]]
+n = 49
+id = "bermudan-option"
+name = "Bermudan option"
+class = "exercise"
+pays = "exercise at t₁ < … < tₙ"
+status = ["V"]
+library = ["MathFin.bermudanPrice", "MathFin.binomialPrice_le_bermudanPrice_le_americanPrice"]
+have = "`bermudanPrice`, `binomialPrice_le_bermudanPrice_le_americanPrice`"
+targets = "European ≤ Bermudan ≤ American in every market; Bermudan → American as the grid refines"
+nodes = ["def:snell-envelope"]
+
+[[contract]]
+n = 50
+id = "perpetual-american-put"
+name = "Perpetual American put"
+class = "exercise"
+pays = "(K − S_τ)⁺, τ < ∞"
+status = ["X"]
+targets = "K − S* (S/S*)^{−2r/σ²}"
+nodes = ["frontier:thm:perpetual-american"]
+
+[[contract]]
+n = 51
+id = "chooser"
+name = "Chooser"
+class = "exercise"
+pays = "at t₁, the better of a call and a put"
+status = ["W", "V"]
+lean = ["MathFin.Contracts.chooser"]
+library = ["MathFin.Contracts.BlackScholes.value_chooser", "MathFin.chooser_payoff_decompose"]
+have = "`value_chooser`, `chooser_payoff_decompose`"
+targets = "the genuine choice; the static decomposition as a theorem under deterministic rates"
+nodes = ["thm:put-call-parity"]
+
+[[contract]]
+n = 52
+id = "compound-option"
+name = "Compound option"
+class = "exercise"
+pays = "at T₁, (C(T₁; K₂, T₂) − K₁)⁺"
+status = ["V"]
+targets = "Geske (a bivariate normal; needs the bivariate Φ)"
+nodes = ["thm:bs-call"]
+
+[[contract]]
+n = 53
+id = "shout-option"
+name = "Shout option"
+class = "exercise"
+pays = "lock in S_τ − K at a chosen τ, receive max at T"
+status = ["X"]
+library = ["MathFin.shoutFloorAtmPut_eq_marketPut"]
+have = "`shoutFloorAtmPut_eq_marketPut`"
+targets = "—"
+nodes = ["def:american-price"]
+
+[[contract]]
+n = 54
+id = "russian-option"
+name = "Russian option"
+class = "exercise"
+pays = "e^{−ατ}·max_{s≤τ} S_s, perpetual"
+status = ["X", "P"]
+targets = "Shepp–Shiryaev"
+nodes = ["def:american-price"]
+
+[[contract]]
+n = 55
+id = "callable-and-puttable-bonds"
+name = "Callable and puttable bonds"
+class = "exercise"
+pays = "coupon bond with an issuer (holder) redemption right"
+status = ["V"]
+targets = "callable = bond − Bermudan receiver swaption (parity); the Snell envelope"
+nodes = ["frontier:thm:bermudan-callable-snell"]
+
+[[contract]]
+n = 56
+id = "convertible-bond"
+name = "Convertible bond"
+class = "exercise"
+pays = "the holder converts, the issuer calls"
+status = ["X"]
+targets = "the Dynkin game value (Kifer); without the call, bond + Bermudan call on the stock"
+nodes = ["new:def:dynkin-game"]
+
+[[contract]]
+n = 57
+id = "swing-option"
+name = "Swing option"
+class = "exercise"
+pays = "n exercise rights, a volume each"
+status = ["X"]
+targets = "the multiple-stopping Snell recursion (Carmona–Touzi)"
+nodes = ["def:snell-envelope"]
+
+[[contract]]
+n = 58
+id = "real-option-to-invest"
+name = "Real option to invest"
+class = "exercise"
+pays = "pay I to receive V_τ at a chosen τ"
+status = ["X"]
+targets = "the McDonald–Siegel threshold; investment as optimal stopping, a choice joint"
+nodes = ["def:american-price"]
+
+[[contract]]
+n = 59
+id = "caplet-and-cap"
+name = "Caplet and cap"
+class = "rates"
+pays = "δ(L − K)⁺ at Tᵢ"
+status = ["W"]
+lean = ["MathFin.Contracts.caplet", "MathFin.Contracts.capletPayoff", "MathFin.Contracts.cap"]
+library = ["MathFin.Contracts.value_caplet_black76", "MathFin.Contracts.value_cap_eq_bondPuts"]
+have = "`value_caplet_black76`, `value_cap_eq_bondPuts`, Jamshidian"
+targets = "—"
+nodes = ["thm:black76-caplet"]
+
+[[contract]]
+n = 60
+id = "floorlet-and-floor"
+name = "Floorlet and floor"
+class = "rates"
+pays = "δ(K − L)⁺ at Tᵢ"
+status = ["W"]
+lean = ["MathFin.Contracts.floorlet", "MathFin.Contracts.floorletPayoff", "MathFin.Contracts.floor"]
+library = ["MathFin.Contracts.cap_sub_floor_equiv"]
+have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets)"
+targets = "the swaplet schedule priced as the swap in every `BondModel`"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 61
+id = "zero-coupon-bond-option"
+name = "Zero-coupon bond option"
+class = "rates"
+pays = "(P(T₀,T) − K)⁺ at T₀"
+status = ["W"]
+lean = ["MathFin.Contracts.bondPut"]
+library = ["MathFin.Contracts.value_bondPut_vasicek", "MathFin.Contracts.value_bondPut_hullWhite", "MathFin.Contracts.value_bondPut_gsr"]
+have = "`value_bondPut_vasicek`, `value_bondPut_hullWhite`, `value_bondPut_gsr`"
+targets = "—"
+nodes = ["thm:forward-measure"]
+
+[[contract]]
+n = 62
+id = "coupon-bond-option"
+name = "Coupon-bond option"
+class = "rates"
+pays = "(Σ cᵢP(T₀,Tᵢ) − K)⁺ at T₀"
+status = ["U"]
+targets = "Jamshidian's decomposition into bond options in a one-factor model"
+nodes = ["thm:forward-measure"]
+
+[[contract]]
+n = 63
+id = "european-swaption"
+name = "European swaption"
+class = "rates"
+pays = "annuity × (S_{T₀} − K)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.payerSwaption"]
+library = ["MathFin.Contracts.value_payerSwaption_black", "MathFin.swaption_payer_receiver_parity"]
+have = "`value_payerSwaption_black`, `swaption_payer_receiver_parity`"
+targets = "payer − receiver = forward swap (parity); Black under the annuity measure"
+nodes = ["thm:change-of-numeraire"]
+
+[[contract]]
+n = 64
+id = "bermudan-swaption"
+name = "Bermudan swaption"
+class = "rates"
+pays = "the right to enter the swap at T₀ < … < Tₙ₋₁"
+status = ["V"]
+targets = "the Snell envelope over the exercise dates"
+nodes = ["frontier:thm:bermudan-callable-snell"]
+
+[[contract]]
+n = 65
+id = "cms-swaplet-caplet-and-floorlet"
+name = "CMS swaplet, caplet and floorlet"
+class = "rates"
+pays = "δ(S_CMS − K)⁺ at T_p"
+status = ["W"]
+lean = ["MathFin.Contracts.cmsCaplet", "MathFin.Contracts.cmsFloorlet", "MathFin.Contracts.cmsSwaplet"]
+library = ["MathFin.Contracts.value_cmsCaplet", "MathFin.Contracts.SwapModel.value_cmsSwaplet_eq"]
+have = "`value_cmsCaplet`, `value_cmsSwaplet_eq`"
+targets = "the convexity adjustment"
+nodes = ["frontier:thm:cms-convexity-adjustment"]
+
+[[contract]]
+n = 66
+id = "sofr-and-eurodollar-futures"
+name = "SOFR and Eurodollar futures"
+class = "rates"
+pays = "1 − the compounded rate, marked to market"
+status = ["U"]
+targets = "futures rate ≥ forward rate in Gaussian short-rate models"
+nodes = ["frontier:thm:futures-forward-convexity"]
+
+[[contract]]
+n = 67
+id = "inflation-swaps-and-caps"
+name = "Inflation swaps and caps (zero-coupon, year-on-year)"
+class = "rates"
+pays = "I_T/I₀ − (1 + K)^T"
+status = ["U"]
+library = ["MathFin.Inflation.ZCSwap.breakeven_eq", "MathFin.Inflation.Convexity.yoyConvexity_eq", "MathFin.Inflation.JarrowYildirim.jyVariance"]
+modules = ["MathFin.Models.Rates.JarrowYildirimDynamics"]
+have = "`breakeven_eq`, `yoyConvexity_eq`, `jyVariance`, `JarrowYildirimDynamics`"
+targets = "Jarrow–Yildirim as a market"
+nodes = ["thm:forward-measure"]
+
+[[contract]]
+n = 68
+id = "variance-swap"
+name = "Variance swap"
+class = "volatility"
+pays = "(1/T)⟨log S⟩_T − K"
+status = ["P", "U"]
+library = ["MathFin.varianceSwap_fairStrike", "MathFin.varianceSwap_log_contribution"]
+have = "`varianceSwap_fairStrike`, `varianceSwap_log_contribution`"
+targets = "K = (2/T)(rT − 𝔼 log(S_T/S₀)) on continuous paths, by the log contract; the jump bias"
+nodes = ["thm:quadratic-variation", "thm:variance-swap-jump-bias", "frontier:thm:model-free-variance"]
+
+[[contract]]
+n = 69
+id = "volatility-swap"
+name = "Volatility swap"
+class = "volatility"
+pays = "√RV − K"
+status = ["P"]
+library = ["MathFin.volSwapFairStrike", "MathFin.volSwapFairStrike_lt_sqrt"]
+have = "`volSwapFairStrike`, `volSwapFairStrike_lt_sqrt`"
+targets = "K_vol ≤ √K_var in every market (Jensen)"
+nodes = ["thm:quadratic-variation"]
+
+[[contract]]
+n = 70
+id = "gamma-swap"
+name = "Gamma swap"
+class = "volatility"
+pays = "(1/T)∫(S_t/S₀)d⟨log S⟩ − K"
+status = ["P"]
+library = ["MathFin.Market.gammaSwapFairStrike", "MathFin.Market.IsPricingMeasure.integral_eq_gammaSwap"]
+have = "`gammaSwapFairStrike`, `IsPricingMeasure.integral_eq_gammaSwap`"
+targets = "—"
+nodes = ["thm:quadratic-variation"]
+
+[[contract]]
+n = 71
+id = "corridor-variance-swap-and-range-accrual"
+name = "Corridor variance swap and range accrual"
+class = "volatility"
+pays = "∫1{L < S < U}d⟨log S⟩; Σ 1{L ≤ S_{t_k} ≤ U}"
+status = ["P", "E"]
+targets = "Carr–Lewis replication"
+nodes = ["thm:carr-madan"]
+
+[[contract]]
+n = 72
+id = "vix-index-futures-and-options"
+name = "VIX index, futures and options"
+class = "volatility"
+pays = "VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)]"
+status = ["V", "U"]
+targets = "VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²)"
+nodes = ["frontier:thm:schrodinger-spx-vix"]
+
+[[contract]]
+n = 73
+id = "correlation-swap-and-dispersion"
+name = "Correlation swap and dispersion"
+class = "volatility"
+pays = "realized correlation − K"
+status = ["U"]
+targets = "—"
+nodes = ["def:copula"]
+
+[[contract]]
+n = 74
+id = "defaultable-zero-coupon-bond"
+name = "Defaultable zero-coupon bond (reduced form)"
+class = "credit"
+pays = "1{τ > T}, recovery at τ"
+status = ["E", "H"]
+library = ["MathFin.survivalFromIntensity"]
+modules = ["MathFin.Models.Credit.HazardBootstrap"]
+have = "`survivalFromIntensity`, `HazardBootstrap`"
+targets = "spread = ∫λ under independence; the recovery conventions (market value, face value, treasury)"
+nodes = ["def:hazard-survival", "thm:intensity-default-model"]
+
+[[contract]]
+n = 75
+id = "equity-and-debt-in-the-merton-model"
+name = "Equity and debt in the Merton model"
+class = "credit"
+pays = "(V_T − D)⁺; min(V_T, D)"
+status = ["W"]
+lean = ["MathFin.Contracts.defaultableZCB"]
+library = ["MathFin.Contracts.Merton.price_defaultableZCB_add_price_europeanCall", "MathFin.kmvPD"]
+modules = ["MathFin.Models.Credit.MertonCalibration"]
+have = "`price_defaultableZCB_add_price_europeanCall`, `kmvPD`, `MertonCalibration`"
+targets = "the Merton credit spread"
+nodes = ["thm:merton-structural-default", "frontier:thm:merton-credit-spread"]
+
+[[contract]]
+n = 76
+id = "black-cox-first-passage-bond"
+name = "Black–Cox first-passage bond"
+class = "credit"
+pays = "default at the first hit of a barrier"
+status = ["P", "H"]
+targets = "Black–Cox from the reflection principle"
+nodes = ["frontier:thm:black-cox-default"]
+
+[[contract]]
+n = 77
+id = "credit-default-swap"
+name = "Credit default swap"
+class = "credit"
+pays = "premium leg vs (1 − R) at τ"
+status = ["W"]
+lean = ["MathFin.Contracts.cdsBuyer", "MathFin.Contracts.cdsPremiumLeg", "MathFin.Contracts.cdsProtectionLeg", "MathFin.Contracts.cdsProtectionAtDefault", "MathFin.Contracts.cdsBuyerAccrual", "MathFin.Contracts.cdsPremiumLegAccrual", "MathFin.Contracts.cdsAccrualLeg"]
+library = ["MathFin.Contracts.value_cdsBuyer_coxDefaultTime", "MathFin.Contracts.value_cdsBuyerAccrual_eq_zero_iff", "MathFin.Contracts.hasDerivAt_value_cdsBuyerAccrual", "MathFin.cdsFairSpread"]
+have = "`value_cdsBuyer_coxDefaultTime`, `value_cdsBuyerAccrual_eq_zero_iff`, `hasDerivAt_value_cdsBuyerAccrual` (CS01), `cdsFairSpread`"
+targets = "the contract's par spread is λ(1 − R) at a constant hazard with continuous premium (today `cdsFairSpread` is defined as that formula, M1); the CDS–bond basis as a parity"
+nodes = ["thm:intensity-default-model"]
+
+[[contract]]
+n = 78
+id = "credit-linked-note"
+name = "Credit-linked note"
+class = "credit"
+pays = "coupon bond paid while τ > t, recovery at τ"
+status = ["E", "H"]
+targets = "CLN = bond − CDS protection (parity)"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 79
+id = "first-and-nth-to-default-baskets"
+name = "First- and nth-to-default baskets"
+class = "credit"
+pays = "protection on the n-th default"
+status = ["U"]
+library = ["MathFin.firstToDefault_spread_eq_sum_hazards"]
+have = "`firstToDefault_spread_eq_sum_hazards`"
+targets = "first-to-default spread = Σ hazards under independence; copula dependence"
+nodes = ["frontier:thm:one-factor-copula-default"]
+
+[[contract]]
+n = 80
+id = "cdo-tranche"
+name = "CDO tranche"
+class = "credit"
+pays = "(L_T − a)⁺ − (L_T − d)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.trancheLeg", "MathFin.Contracts.trancheLossPayoff"]
+library = ["MathFin.Contracts.value_trancheLeg", "MathFin.tendsto_integral_tranchePayoff_oneFactorLossFraction"]
+have = "`value_trancheLeg`, `tendsto_integral_tranchePayoff_oneFactorLossFraction`"
+targets = "the tranche as a call spread on the loss (parity); the large-pool price"
+nodes = ["thm:tranche-leg-price", "thm:large-portfolio-limit", "frontier:thm:large-pool-loss"]
+
+[[contract]]
+n = 81
+id = "cva-and-dva-of-a-contract"
+name = "CVA and DVA of a contract"
+class = "credit"
+pays = "(1 − R)·D(τ)·(V_τ)⁺·1{τ ≤ T}, V = `priceAt`"
+status = ["V", "A"]
+library = ["MathFin.CVA.cva", "MathFin.CVA.dva", "MathFin.CVA.expectedExposure_gaussian"]
+have = "`cva`, `dva`, `expectedExposure_gaussian`"
+targets = "CVA is the price of the default loss on `priceAt`; EE and PFE as laws of `priceAt`"
+nodes = ["thm:unilateral-cva", "thm:potential-future-exposure", "frontier:thm:cva-is-price"]
+
+[[contract]]
+n = 82
+id = "collateralized-derivative"
+name = "Collateralized derivative"
+class = "credit"
+pays = "cash flows plus the collateral account"
+status = ["E"]
+targets = "the price under the collateral-rate numéraire; FVA as the difference of two numéraires"
+nodes = ["thm:change-of-numeraire"]
+
+[[contract]]
+n = 83
+id = "warrant"
+name = "Warrant"
+class = "credit"
+pays = "(n/(n + m))·(V_T/n − K)⁺"
+status = ["E"]
+targets = "Black–Scholes with dilution (Galai–Schneller)"
+nodes = ["thm:bs-call"]
+
+[[contract]]
+n = 84
+id = "pure-endowment"
+name = "Pure endowment"
+class = "insurance"
+pays = "1{T_x > n} at n"
+status = ["W"]
+lean = ["MathFin.pureEndowment"]
+library = ["MathFin.value_pureEndowment"]
+have = "`value_pureEndowment`"
+targets = "—"
+nodes = ["thm:life-insurance-epv"]
+
+[[contract]]
+n = 85
+id = "term-life-insurance"
+name = "Term life insurance"
+class = "insurance"
+pays = "1 at T_x if T_x ≤ n"
+status = ["W", "H"]
+lean = ["MathFin.termInsurance"]
+library = ["MathFin.value_termInsurance"]
+have = "`value_termInsurance`"
+targets = "—"
+nodes = ["thm:life-insurance-epv"]
+
+[[contract]]
+n = 86
+id = "whole-life-and-endowment-insurance"
+name = "Whole life and endowment insurance"
+class = "insurance"
+pays = "1 at T_x; 1 at min(T_x, n)"
+status = ["E", "H"]
+library = ["MathFin.wholeLife_add_endowment_eq_annuityDue"]
+have = "`wholeLife_add_endowment_eq_annuityDue` (formula)"
+targets = "ä = (1 − A)/d as a contract identity (parity)"
+nodes = ["thm:static-parity"]
+
+[[contract]]
+n = 87
+id = "life-annuity"
+name = "Life annuity"
+class = "insurance"
+pays = "Σ 1{T_x > k} at k"
+status = ["W"]
+lean = ["MathFin.lifeAnnuityFlows"]
+library = ["MathFin.value_lifeAnnuityFlows"]
+have = "`value_lifeAnnuityFlows`"
+targets = "the annuity and the CDS premium leg as one contract (O9 of the chain design)"
+nodes = ["thm:premium-is-price"]
+
+[[contract]]
+n = 88
+id = "deferred-annuity-and-defined-benefit-pension"
+name = "Deferred annuity and defined-benefit pension"
+class = "insurance"
+pays = "an annuity from the retirement age"
+status = ["E"]
+targets = "Thiele's equation for the reserve"
+nodes = ["thm:thiele-reserve"]
+
+[[contract]]
+n = 89
+id = "variable-annuity-guarantees"
+name = "Variable annuity guarantees (GMMB, GMDB)"
+class = "insurance"
+pays = "max(F_T, G)·1{T_x > T}; max(F_{T_x}, G) at T_x"
+status = ["E", "A"]
+targets = "GMMB = survival × (fund + put) when mortality is independent of the market"
+nodes = ["def:survival-function", "thm:bs-call"]
+
+[[contract]]
+n = 90
+id = "stop-loss-reinsurance"
+name = "Stop-loss reinsurance"
+class = "insurance"
+pays = "(S_N − d)⁺, S_N the aggregate claims"
+status = ["U"]
+library = ["MathFin.integral_max_sub_add_of_gap"]
+modules = ["MathFin.Insurance.AggregateClaims"]
+have = "`integral_max_sub_add_of_gap`, `AggregateClaims`"
+targets = "a call on the aggregate loss; the premium principles as prices; the ruin of the retained risk"
+nodes = ["thm:premium-is-price", "frontier:thm:panjer-recursion", "frontier:thm:lundberg-ruin-bound"]
+
+[[contract]]
+n = 91
+id = "excess-of-loss-reinsurance"
+name = "Excess-of-loss reinsurance"
+class = "insurance"
+pays = "Σ min((Xᵢ − d)⁺, l)"
+status = ["U"]
+targets = "a sum of call spreads on the claims"
+nodes = ["thm:premium-is-price"]
+
+[[contract]]
+n = 92
+id = "deductible-insurance"
+name = "Deductible insurance (Arrow)"
+class = "insurance"
+pays = "indemnity (X − d)⁺"
+status = ["E"]
+targets = "Arrow's theorem: the optimal indemnity is a deductible, a joint of choice and insurance"
+nodes = ["thm:expected-utility-axioms"]
+
+[[contract]]
+n = 93
+id = "catastrophe-bond"
+name = "Catastrophe bond"
+class = "insurance"
+pays = "principal·1{L_T ≤ trigger} + coupons"
+status = ["U"]
+targets = "the price under an Esscher or Wang tilt in an incomplete market"
+nodes = ["thm:esscher-premium-is-price"]
+
+[[contract]]
+n = 94
+id = "longevity-swap-and-q-forward"
+name = "Longevity swap and q-forward"
+class = "insurance"
+pays = "realized minus fixed mortality"
+status = ["U"]
+targets = "—"
+nodes = ["def:survival-function"]
+
+[[contract]]
+n = 95
+id = "constant-function-lp-position"
+name = "Constant-function LP position (constant product, constant mean)"
+class = "mechanisms"
+pays = "the pool's value at T"
+status = ["W"]
+lean = ["MathFin.DeFi.constantProductPayoff", "MathFin.DeFi.constantMeanPayoff"]
+library = ["MathFin.DeFi.price_constantProductPayoff_le_hodl", "MathFin.DeFi.price_constantMeanPayoff"]
+modules = ["MathFin.Markets.DeFi.LossVersusRebalancing"]
+have = "`price_constantProductPayoff_le_hodl`, `price_constantMeanPayoff`, `LossVersusRebalancing`"
+targets = "LVR as the price of the rebalancing loss"
+nodes = ["thm:lp-position-price", "thm:impermanent-loss"]
+
+[[contract]]
+n = 96
+id = "concentrated-liquidity-lp"
+name = "Concentrated-liquidity LP (Uniswap v3)"
+class = "mechanisms"
+pays = "`lpPayoff L a b T`"
+status = ["W"]
+lean = ["MathFin.DeFi.lpPayoff"]
+library = ["MathFin.DeFi.price_lpPayoff", "MathFin.DeFi.coveredCall_sub_v3PositionValue"]
+have = "`price_lpPayoff`, `coveredCall_sub_v3PositionValue`"
+targets = "the position as a covered call (parity)"
+nodes = ["thm:uniswap-v3-covered-call", "def:v3-position-value"]
+
+[[contract]]
+n = 97
+id = "perpetual-future"
+name = "Perpetual future"
+class = "mechanisms"
+pays = "funding flows (F_t − S_t)δ, no maturity"
+status = ["U"]
+targets = "the no-arbitrage perpetual price under a funding rule (He–Manela–Ross–von Wachter)"
+nodes = ["thm:futures-basis-convergence"]
+
+[[contract]]
+n = 98
+id = "lending-deposit"
+name = "Lending deposit (cToken, aToken)"
+class = "mechanisms"
+pays = "the growth of the exchange-rate index"
+status = ["U"]
+have = "the Compound and Aave modules (formulas)"
+targets = "the exchange rate is a money-market account"
+nodes = ["frontier:thm:compound-exchange-rate-bridge"]
+
+[[contract]]
+n = 99
+id = "over-collateralized-loan-with-liquidation"
+name = "Over-collateralized loan with liquidation"
+class = "mechanisms"
+pays = "repayment, or liquidation at the first passage of the health factor"
+status = ["H"]
+library = ["MathFin.prob_isLiquidatable_eq_kmvPD"]
+have = "`prob_isLiquidatable_eq_kmvPD`"
+targets = "a defaultable bond with first-passage default"
+nodes = ["thm:aave-liquidation-kmv", "frontier:thm:liquidation-first-passage"]
+
+[[contract]]
+n = 100
+id = "event-contract"
+name = "Event (prediction-market) contract"
+class = "mechanisms"
+pays = "1{A} at T"
+status = ["E"]
+targets = "price = Q(A); the bound on how far a price can sit from the mean belief (Manski), a choice joint"
+nodes = ["def:pricing-measure"]
