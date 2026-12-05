@@ -62,6 +62,7 @@ MSC 60G44
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trim_T)
 namespace MathFin

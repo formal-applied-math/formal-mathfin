@@ -114,7 +114,7 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted)
+open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
     memLp_uncurry_trim_T memLp_prod_of_lp)
 namespace MathFin

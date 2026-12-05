@@ -734,7 +734,7 @@ lemma stronglyMeasurable_clampM_marshalMult (hBmeas : ∀ t, Measurable (B t)) (
     (V : TBoundedSP T (natFiltration hBmeas)) (i : ℕ) :
     StronglyMeasurable[(natFiltration hBmeas (marshalPart hBmeas T V.val i) : MeasurableSpace Ω)]
       (fun ω ↦ clampM C (marshalMult hBmeas T V.val i ω)) :=
-  (show Continuous (clampM C) by unfold clampM; fun_prop).comp_stronglyMeasurable
+  (continuous_clampM C).comp_stronglyMeasurable
     (stronglyMeasurable_marshalMult hBmeas T V.val i)
 
 omit hB in

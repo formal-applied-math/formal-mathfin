@@ -35,6 +35,7 @@ left-endpoint approximation, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -66,7 +67,7 @@ bound as its hypothesis `hgap`, which `ItoDriftGapDecay` discharges). -/
 
 
 /-- The process-level elementary Itô integral is additive over finite sums of simple
-processes (the `itoSimpleProcess` analogue of `ItoIntegralBrownian.itoSimple_sum`). -/
+processes (the `itoSimpleProcess` analogue of `CommonLocality.itoSimple_sum`). -/
 private lemma itoSimpleProcess_finsetSum {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
     {ι' : Type*} (s : Finset ι') (V : ι' → SimpleProcess ℝ (natFiltration hBmeas)) (t : ℝ≥0) :
     itoSimpleProcess hBmeas (∑ i ∈ s, V i) t = ∑ i ∈ s, itoSimpleProcess hBmeas (V i) t := by

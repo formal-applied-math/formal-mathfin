@@ -39,6 +39,7 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trim_T
     ae_fst_mem_Ioc_trimMeasure_T)
 namespace MathFin

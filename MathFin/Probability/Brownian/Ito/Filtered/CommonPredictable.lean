@@ -83,7 +83,6 @@ lemma memLp_uncurry_of_isFiniteMeasure (ℱ : Filtration ℝ≥0 mΩ)
   exact MemLp.of_bound V.isStronglyPredictable.aestronglyMeasurable C
     (Eventually.of_forall fun z ↦ hC z.1 z.2)
 
-omit [IsProbabilityMeasure μ] in
 /-- A simple process is square-integrable for the trim measure of horizon `T`. -/
 lemma memLp_uncurry_trim_T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     (V : SimpleProcess ℝ ℱ) :
@@ -189,7 +188,6 @@ lemma memLp_prod_of_lp (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     MemLp (⇑φ) 2 ((timeMeasureT T).prod μ) :=
   memLp_of_memLp_trim ℱ.predictable_le_prod (Lp.memLp φ)
 
-omit [IsProbabilityMeasure μ] in
 /-- Simple process as a predictable square-integrable kernel on the finite horizon. -/
 noncomputable def simpleProcessL2T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     (V : SimpleProcess ℝ ℱ) :
@@ -251,7 +249,6 @@ lemma coeFn_simpleAssemblyOfMeasure (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     ⇑(simpleAssemblyOfMeasure T ℱ ν V) =ᵐ[ν] Function.uncurry ⇑V.val :=
   (memLp_uncurry_of_isFiniteMeasure ℱ ν V.val).coeFn_toLp
 
-omit [IsProbabilityMeasure μ] in
 /-- Linear map from horizon-bounded simple processes into predictable L²: the weighted embedding
 for the trim measure. -/
 noncomputable def simpleAssemblyT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
