@@ -462,8 +462,8 @@ library's signed relative convention, `impermanentLoss (P_t/P₀) ≤ 0` — the
 theorem losses_nonneg {σ m L : ℝ} (hL : 0 ≤ L) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
       0 ≤ cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
-          - cpPoolValue L (Real.exp (gbmLogPrice T hBmeas x₀ σ m t ω))
-        ∧ impermanentLoss (Real.exp (gbmLogPrice T hBmeas x₀ σ m t ω - x₀)) ≤ 0 := by
+          - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
+        ∧ impermanentLoss (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω - x₀)) ≤ 0 := by
   have hdyn := lvr_nonneg hB T hBmeas hBcont (fun _ ↦ stronglyMeasurable_const)
     (fun _ ↦ continuous_const) (fun _ ↦ stronglyMeasurable_const)
     (fun _ ↦ continuous_const) x₀ (hasDerivAt_cpPoolValue L) (hasDerivAt_cpPoolHedge L)
@@ -496,18 +496,18 @@ loss of `σ²/8` of pool value per unit time. -/
 theorem lvr_constantProduct {σ m L : ℝ} :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
       cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
-        - cpPoolValue L (Real.exp (gbmLogPrice T hBmeas x₀ σ m t ω))
+        - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
         = σ ^ 2 / 4 * L * ∫ (s : ℝ≥0) in Ioc 0 t,
-            Real.sqrt (Real.exp (gbmLogPrice T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
+            Real.sqrt (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
   have hmain := poolValue_eq_rebalancingValue_add_correction hB T hBmeas hBcont
     (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
     (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
     (fun p hp ↦ hasDerivAt_cpPoolValue L p hp) (hasDerivAt_cpPoolHedge L)
     (continuousOn_cpPoolCurvature L) (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2)
   filter_upwards [hmain] with ω h t ht
-  have hcongr : ∀ u ∈ Ioc 0 t, σ ^ 2 * Real.exp (gbmLogPrice T hBmeas x₀ σ m u ω) ^ 2
-      * cpPoolCurvature L (Real.exp (gbmLogPrice T hBmeas x₀ σ m u ω))
-      = -(σ ^ 2 * L / 2 * Real.sqrt (Real.exp (gbmLogPrice T hBmeas x₀ σ m u ω))) :=
+  have hcongr : ∀ u ∈ Ioc 0 t, σ ^ 2 * Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω) ^ 2
+      * cpPoolCurvature L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω))
+      = -(σ ^ 2 * L / 2 * Real.sqrt (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω))) :=
     fun u _ ↦ cpCurvature_pointwise (Real.exp_pos _)
   rw [h t ht, setIntegral_congr_fun measurableSet_Ioc hcongr, integral_neg, integral_const_mul]
   ring
@@ -519,9 +519,9 @@ mark-to-market pool value per unit time. Almost surely, at every `t ∈ [0, T]` 
 theorem lvr_constantProduct_eq_sigma_sq_over_eight {σ m L : ℝ} :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
       cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
-        - cpPoolValue L (Real.exp (gbmLogPrice T hBmeas x₀ σ m t ω))
+        - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
         = σ ^ 2 / 8 * ∫ (s : ℝ≥0) in Ioc 0 t,
-            cpPoolValue L (Real.exp (gbmLogPrice T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
+            cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
   filter_upwards [lvr_constantProduct hB T hBmeas hBcont x₀] with ω h t ht
   rw [h t ht]
   simp only [cpPoolValue, integral_const_mul]

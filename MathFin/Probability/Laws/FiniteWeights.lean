@@ -30,6 +30,7 @@ candidate (cf. `PMF.toMeasure`, which needs weights summing to one).
   non-negative weights.
 * `MeasureTheory.Measure.isProbabilityMeasure_ofWeights`: weights summing to one give a
   probability measure.
+* `MeasureTheory.Measure.ofWeights_singleton`: the mass of a point is its weight.
 * `MeasureTheory.Measure.ofWeights_univ_real_singleton`: a finite measure on a finite type with
   measurable singletons is `ofWeights univ (fun i ↦ μ.real {i})`.
 * `Measure.ofWeights_absolutelyContinuous_of_pos`: the law of any weights is absolutely continuous
@@ -73,6 +74,11 @@ theorem integral_ofWeights [MeasurableSingletonClass ι] (s : Finset ι) {p : ι
   rw [ofWeights, integral_finsetSum_measure hint]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hp i hi), smul_eq_mul]
+
+/-- The mass of a point is its weight: `ofWeights univ p {i} = ofReal (p i)`. -/
+theorem ofWeights_singleton [Fintype ι] [MeasurableSingletonClass ι] (p : ι → ℝ) (i : ι) :
+    ofWeights Finset.univ p {i} = ENNReal.ofReal (p i) := by
+  simp [ofWeights, Measure.dirac_apply' _ (measurableSet_singleton i)]
 
 /-- **A finite measure on a finite type is the law of its point masses**:
 `μ = ∑ i, μ {i} • δ_i`. -/
