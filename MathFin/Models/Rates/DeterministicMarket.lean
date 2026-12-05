@@ -47,6 +47,8 @@ proved here.
 
 * `MathFin.Rates.deterministicMarket`: the market of a deterministic numéraire with zero-coupon
   bonds of given maturities.
+* `MathFin.Rates.keyRateNumeraire`: the deterministic numéraire of a key-rate curve, built from
+  its nodes (`keyRateNode`), with `keyRateNumeraire_tenor` and `keyRateNumeraire_zero` evaluating it.
 
 ## Main results
 
@@ -240,39 +242,72 @@ theorem bondPriceKeyRate_eq_sum_bondPrice {κ : Type*} (Q : Measure Ω) [IsFinit
       ∑ i ∈ s, c i * bondPrice Q 𝓕 (fun u _ ↦ ((1 + k i) ^ ⌊u⌋₊)⁻¹) 0 (t i) ω := by
   simp [bondPrice_deterministic, MathFin.bondPriceKeyRate_eq_sum, div_eq_mul_inv]
 
+/-- The index of the key-rate node at the tenor `u` among the first `n` cash flows `t 0, …, t (n-1)`:
+the cash flow `i < n` with `t i = u`, when there is one (`keyRateNode_spec`; junk otherwise). -/
+noncomputable def keyRateNode (n : ℕ) (t : ℕ → ℕ) (u : ℝ≥0) : ℕ :=
+  Function.invFunOn (fun i ↦ ((t i : ℕ) : ℝ≥0)) (Finset.range n) u
+
+theorem keyRateNode_spec {n : ℕ} {t : ℕ → ℕ} {u : ℝ≥0} (h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u) :
+    keyRateNode n t u < n ∧ ((t (keyRateNode n t u) : ℕ) : ℝ≥0) = u := by
+  obtain ⟨i, hi, hiu⟩ := h
+  have h := Function.invFunOn_pos (f := fun i ↦ ((t i : ℕ) : ℝ≥0))
+    (s := ((Finset.range n : Finset ℕ) : Set ℕ)) (b := u) ⟨i, Finset.mem_coe.2 (Finset.mem_range.2 hi), hiu⟩
+  exact ⟨Finset.mem_range.1 (Finset.mem_coe.1 h.1), h.2⟩
+
+open scoped Classical in
+/-- **The deterministic numéraire of a key-rate curve**, built from its nodes: at the tenor `t i`
+of the node `i < n` it is `(1 + k i)^{t i}`, the growth of one unit at the node's own rate, and
+`1` at every other date. -/
+noncomputable def keyRateNumeraire (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ) (u : ℝ≥0) : ℝ :=
+  if ∃ i < n, ((t i : ℕ) : ℝ≥0) = u then (1 + k (keyRateNode n t u)) ^ t (keyRateNode n t u)
+  else 1
+
+/-- At a tenor that is not a node the key-rate numéraire is `1`. -/
+theorem keyRateNumeraire_of_not_node {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) {u : ℝ≥0}
+    (h : ¬∃ i < n, ((t i : ℕ) : ℝ≥0) = u) : keyRateNumeraire n t k u = 1 :=
+  if_neg h
+
+/-- At the tenor of a node, for distinct tenors, the key-rate numéraire is the growth of one unit at
+the node's rate: `(1 + k i)^{t i}`. -/
+theorem keyRateNumeraire_tenor {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) (hinj : Set.InjOn t (Finset.range n))
+    {i : ℕ} (hi : i < n) : keyRateNumeraire n t k ((t i : ℕ) : ℝ≥0) = (1 + k i) ^ t i := by
+  have h : ∃ j < n, ((t j : ℕ) : ℝ≥0) = ((t i : ℕ) : ℝ≥0) := ⟨i, hi, rfl⟩
+  have hn : keyRateNode n t ((t i : ℕ) : ℝ≥0) = i :=
+    hinj (by simpa using (keyRateNode_spec h).1) (by simpa using hi)
+      (Nat.cast_injective (keyRateNode_spec h).2)
+  rw [keyRateNumeraire, if_pos h, hn]
+
+/-- The key-rate numéraire is positive when every node rate has `1 + k i > 0`. -/
+theorem keyRateNumeraire_pos {n : ℕ} {t : ℕ → ℕ} {k : ℕ → ℝ} (hk : ∀ i < n, 0 < 1 + k i)
+    (u : ℝ≥0) : 0 < keyRateNumeraire n t k u := by
+  by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u
+  · rw [keyRateNumeraire, if_pos h]
+    exact pow_pos (hk _ (keyRateNode_spec h).1) _
+  · rw [keyRateNumeraire_of_not_node k h]
+    exact one_pos
+
+/-- The key-rate numéraire starts at `1`. -/
+theorem keyRateNumeraire_zero (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ) : keyRateNumeraire n t k 0 = 1 := by
+  by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = 0
+  · rw [keyRateNumeraire, if_pos h, Nat.cast_eq_zero.1 (keyRateNode_spec h).2, pow_zero]
+  · exact keyRateNumeraire_of_not_node k h
+
 /-- **The key-rate price is a market price on one discount curve.** If the tenors `t i`, `i < n`,
 are distinct (`Set.InjOn t`) and each node rate has `1 + k i > 0`, there is a single deterministic
-numéraire `N` with `N 0 = 1` and `N (t i) = (1 + k i)^{t i}`, and the key-rate price
-`bondPriceKeyRate` of the cash flows `c i` is the price of their schedule in the deterministic bond
-market of `N`, under any probability measure. Distinct tenors are what let one curve carry every
-node: a repeated tenor with two different rates has no single discount factor. -/
+numéraire `N` with `N 0 = 1` and `N (t i) = (1 + k i)^{t i}` (`keyRateNumeraire`), and the key-rate
+price `bondPriceKeyRate` of the cash flows `c i` is the price of their schedule in the
+deterministic bond market of `N`, under any probability measure. Distinct tenors are what let one
+curve carry every node: a repeated tenor with two different rates has no single discount factor. -/
 theorem bondPriceKeyRate_eq_price_deterministicMarket (P Q : Measure Ω) [IsProbabilityMeasure Q]
     (τ : ι → ℝ≥0) (n : ℕ) (t : ℕ → ℕ) (c k : ℕ → ℝ) (hk : ∀ i < n, 0 < 1 + k i)
     (hinj : Set.InjOn t (Finset.range n)) :
     ∃ (N : ℝ≥0 → ℝ) (hN : ∀ s, 0 < N s), N 0 = 1 ∧
       MathFin.bondPriceKeyRate (Finset.range n) t c k =
         (deterministicMarket P N hN τ).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) := by
-  classical
-  let N : ℝ≥0 → ℝ := fun u ↦
-    if h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u then (1 + k h.choose) ^ t h.choose else 1
-  have hNt (i : ℕ) (hi : i < n) : N (t i) = (1 + k i) ^ t i := by
-    have h : ∃ j < n, ((t j : ℕ) : ℝ≥0) = t i := ⟨i, hi, rfl⟩
-    have hj : h.choose = i := hinj (by simpa using h.choose_spec.1) (by simpa using hi)
-      (Nat.cast_injective h.choose_spec.2)
-    simp only [N, dite_eq_left h, hj]
-  have hN : ∀ u, 0 < N u := fun u ↦ by
-    by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u
-    · simpa only [N, dite_eq_left h] using pow_pos (hk _ h.choose_spec.1) _
-    · simp only [N, dite_eq_right h, zero_lt_one]
-  have hN0 : N 0 = 1 := by
-    by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = 0
-    · obtain ⟨i, hi, hi0⟩ := h
-      rw [← hi0, hNt i hi, Nat.cast_eq_zero.1 hi0, pow_zero]
-    · simp only [N, dite_eq_right h]
-  refine ⟨N, hN, hN0, ?_⟩
+  refine ⟨keyRateNumeraire n t k, keyRateNumeraire_pos hk, keyRateNumeraire_zero n t k, ?_⟩
   rw [price_fixedFlows_deterministicMarket, MathFin.bondPriceKeyRate_eq_sum]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
-  rw [hN0, hNt i (Finset.mem_range.1 hi)]
+  rw [keyRateNumeraire_zero, keyRateNumeraire_tenor k hinj (Finset.mem_range.1 hi)]
   ring
 
 /-- **The grid price is a market price on one discount curve.** For a tenor grid `G`, node rates
