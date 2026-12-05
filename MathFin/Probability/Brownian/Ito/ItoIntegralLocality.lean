@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonLift
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 

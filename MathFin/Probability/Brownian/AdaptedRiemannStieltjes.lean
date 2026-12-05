@@ -83,7 +83,6 @@ theorem isPredictableVersion_self : IsPredictableVersion T hBmeas φ w w :=
   ⟨hw_pred.measurable, memLp_uncurry_bracketMeasure T hBmeas φ hw_pred hw_bdd,
     Filter.Eventually.of_forall fun _ _ ↦ rfl⟩
 
-omit [IsProbabilityMeasure μ] in
 include hw_pred hw_bdd in
 /-- The class of a bounded predictable weight is the weight, `⟨M⟩`-almost everywhere. -/
 theorem coeFn_integrandLp_self : ⇑(integrandLp T hBmeas φ w)
@@ -176,7 +175,7 @@ theorem itoIntegralAgainst_stepσ (n : ℕ) :
       - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω)]
   exact Finset.sum_congr rfl fun k _ ↦ hω k
 
-include hw_cont in
+include hw_pred hw_cont hw_bdd in
 /-- **Riemann–Stieltjes sums against `M` converge in mean square**:
 `𝔼[(∑ₖ w(tₖ)·(M_{tₖ₊₁} − M_{tₖ}) − ∫ w dM)²] → 0`. The `L²` convergence
 `tendsto_itoIntegralAgainst_stepσ`, with each step integral read as its sum
@@ -200,7 +199,7 @@ theorem tendsto_integral_sq_riemannStieltjes_sub :
     itoIntegralAgainst_stepσ hB T hBmeas φ hw_pred hw_bdd n] with ω h1 h2
   rw [h1, Pi.sub_apply, h2]
 
-omit [IsProbabilityMeasure μ] in
+include hw_pred hw_bdd in
 /-- **The integrand of the limit**: `∫ w dM = ∫ χ dB` by definition
 (`itoIntegralAgainstCLM_apply`), with `χ` the image of the weight's class under multiplication by
 `φ`, and that `χ` is `φ·w` almost everywhere. The weight's class is `w` wherever `φ ≠ 0`. -/
@@ -219,6 +218,7 @@ theorem coeFn_mulLI_integrandLp :
   · rw [hφz, zero_mul, zero_mul]
   · exact congrArg ((φ : ℝ≥0 × Ω → ℝ) z * ·) (hc (sqDensity_ne_zero hφz))
 
+include hw_pred hw_bdd in
 /-- **The limit is an Itô integral against `B`**: `∫ w dM = ∫ χ dB` for any predictable `L²`
 class `χ` equal to `φ·w` almost everywhere. -/
 theorem itoIntegralAgainst_integrandLp (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
