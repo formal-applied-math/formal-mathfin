@@ -647,7 +647,7 @@ are not re-tagged: `docs/blueprint_retired.toml` folded them into `thm:capm-equi
 **Wave P** (M4). Static equivalence is a `Setoid` on `Contract` rather than a bare
 `Contract.Equiv`: `a ≈ b` reads as the mathematics does, and `Setoid.trans`/`Setoid.symm` chain
 parities (the call is the gap call at its own strike, which is an asset-or-nothing call less
-digitals). `Contract.value_congr` is the node `thm:static-parity`, `Market.price_congr` its market
+digitals). `Contract.value_eq_of_equiv` is the node `thm:static-parity`, `Market.price_eq_of_equiv` its market
 form, and put–call parity now proves through it. Written: the asset-or-nothing and gap calls, the
 straddle and strangle, the butterfly, the box spread, the up-and-out barrier, the floorlet and the
 floor (rows 15, 16, 18, 19, 20, 36, 60). The parities as equivalences: call = put + forward,
@@ -669,6 +669,7 @@ theorems beyond three hops of the spine from 271 to 270. The ratchet holds the n
 theorem: at `σ = 0` or `T = 0` the closed form divides by `σ√T`, which Lean evaluates to `0`, so
 `bsV` there is a junk value and differs from the market price of the call, which at `σ = 0` is
 `(S₀ − K e^{−rT})⁺`. Re-founding it by definition changes its value at the degenerate parameters, and
-every theorem stated without `0 < σ` and `0 < T` has to be read again. The wave should first list
-the `bsV` theorems that hold at the degenerate parameters and decide, for each, whether it keeps
-the closed form's value or the price's.
+every theorem stated without `0 < σ` and `0 < T` has to be read again. #452 already settles the
+direction: `bsCallPrice` is the call's price in the canonical model, total and equal to the payoff
+at `τ = 0`, and the closed form becomes `bsCallFormula`, a theorem for `σ, τ > 0`. The wave starts
+there, with the list of `bsV` theorems that hold at the degenerate parameters.

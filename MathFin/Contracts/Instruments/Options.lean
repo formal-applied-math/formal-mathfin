@@ -27,9 +27,9 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 The static parities are statically equivalent contracts (`a ≈ b`, `Contract.setoid`): the call is a
 put plus a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
 asset-or-nothing call less `K₁` cash-or-nothing calls; the box spread is `K₂ − K₁` zero-coupon
-bonds; the knock-in and the knock-out together are the vanilla. So each contract has the value of
-its equivalent in every model (`Contract.value_congr`); splitting that value over the legs needs
-only their integrability (`Pricing/Parity.lean`).
+bonds; the knock-in and the knock-out together are the vanilla. So each contract has the value
+of its equivalent in every model (`Contract.value_eq_of_equiv`); splitting that value over the
+legs needs only their integrability (`Pricing/Parity.lean`).
 
 ## Main definitions
 
@@ -55,7 +55,9 @@ only their integrability (`Pricing/Parity.lean`).
 * `gapCall_equiv_assetOrNothing_sub_digital`, `europeanCall_equiv_assetOrNothing_sub_digital` — a
   gap call, and a call, is an asset-or-nothing call less cash-or-nothing calls.
 * `straddle_equiv` — a straddle pays the distance `max (S_T − K) (K − S_T)` to its strike.
-* `boxSpread_equiv` — a box spread is `K₂ − K₁` zero-coupon bonds.
+* `strangle_equiv` — for `K₁ ≤ K₂` a strangle pays the distance from `S_T` to the band `[K₁, K₂]`.
+* `boxSpread_equiv` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity at `K₁` less
+  put–call parity at `K₂`.
 * `upAndIn_add_upAndOut_equiv` — the knock-in and the knock-out together are the vanilla.
 * `cappedCall_payoff_eq` — for `K₁ ≤ K₂`, `cappedCall K₁ K₂ T` pays the capped payoff.
 * `eval_upAndInPayoff` — the knock-in pays `f` exactly on the scenarios observed at or above the
@@ -278,6 +280,19 @@ theorem straddle_equiv (K : ℝ) (T : ℝ≥0) :
         max_eq_left (by linarith : K - s () T ≤ s () T - K)]
       ring
 
+/-- **A strangle pays the distance to its band**, statically: for `K₁ ≤ K₂` the put at `K₁` and
+the call at `K₂` pay `max (K₁ − S_T) (max (S_T − K₂) 0)`, the distance from `S_T` to `[K₁, K₂]`,
+since at most one of them is in the money. -/
+theorem strangle_equiv {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂) (T : ℝ≥0) :
+    strangle K₁ K₂ T ≈ .pay T
+      (.max (.sub (.const K₁) (.obs () T)) (.max (.sub (.obs () T) (.const K₂)) (.const 0))) :=
+  fun D s ↦ by
+    simp only [strangle, europeanCall, europeanCallPayoff, europeanPut, europeanPutPayoff,
+      Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval, ← mul_add]
+    congr 1
+    simp only [max_def]
+    split_ifs <;> linarith
+
 /-- The reified **butterfly** centred at `K` with wings `h`: long a call at `K − h` and a call at
 `K + h`, short two calls at `K`, all maturing at `T`. -/
 noncomputable def butterfly (K h : ℝ) (T : ℝ≥0) : Contract Unit :=
@@ -288,18 +303,6 @@ long the call at `K₁` and short the call at `K₂`) and the bear put spread (l
 and short the put at `K₁`), all maturing at `T`. -/
 noncomputable def boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
   .both (cappedCall K₁ K₂ T) (.both (europeanPut K₂ T) (.scale (-1) (europeanPut K₁ T)))
-
-/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically: on every path its payments at `T`
-sum to `K₂ − K₁`, the put–call parities at `K₁` and at `K₂` subtracted. -/
-theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
-    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) := fun D s ↦ by
-  simp only [boxSpread, cappedCall, europeanCall, europeanCallPayoff, europeanPut,
-    europeanPutPayoff, Contract.pathPV_both, Contract.pathPV_scale, Contract.pathPV_pay,
-    Payoff.eval]
-  have h₁ := max_zero_sub_max_neg_zero_eq_self (s () T - K₁)
-  have h₂ := max_zero_sub_max_neg_zero_eq_self (s () T - K₂)
-  rw [neg_sub] at h₁ h₂
-  linear_combination D T * (h₁ - h₂)
 
 /-- **The capped call really pays the capped payoff.** For `K₁ ≤ K₂`, `cappedCall K₁ K₂ T`,
 the composed long-call/short-call contract, pays exactly `min(max(S − K₁, 0), K₂ − K₁)` along
@@ -324,6 +327,19 @@ theorem europeanCall_equiv_put_add_forward (K : ℝ) (T : ℝ≥0) :
   have h := max_zero_sub_max_neg_zero_eq_self (s () T - K)
   rw [neg_sub] at h
   linear_combination D T * h
+
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically: put–call parity
+(`europeanCall_equiv_put_add_forward`) turns the bull call spread into the bear put spread's
+opposite plus the forward at `K₁` less the forward at `K₂`, and the two forwards together pay
+`K₂ − K₁` at `T`. -/
+theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) := by
+  refine Setoid.trans (Contract.both_congr (Contract.both_congr
+    (europeanCall_equiv_put_add_forward K₁ T)
+    (Contract.scale_congr (-1) (europeanCall_equiv_put_add_forward K₂ T))) (Setoid.refl _))
+    fun D s ↦ ?_
+  simp only [forward, Contract.pathPV_both, Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+  ring
 
 /-! ### Digitals -/
 

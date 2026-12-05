@@ -64,7 +64,7 @@ with these constructors (spec §2.3, amendment of 2026-11-27).
 * `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
   value along every scenario under every discount function. The static parities of option theory
   (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
-  turns each into an equality of values in every model (`Contract.value_congr`).
+  turns each into an equality of values in every model (`Contract.value_eq_of_equiv`).
 
 ## Main results
 
@@ -254,8 +254,10 @@ theorem Contract.pathPV_const (a : ℝ) (s : Scenario ι) (c : Contract ι) :
 /-- **Static equivalence** of contracts: `a ≈ b` when they have the same present value along
 every scenario under every discount function, so that however the future turns out and however it
 is discounted, holding one is holding the other. It needs no model: equivalent contracts have the
-same value under every measure, deflator and model (`Contract.value_congr`), hence the same price
-in every market (`Market.price_congr`). The static parities are equivalences. -/
+same value under every measure, deflator and model (`Contract.value_eq_of_equiv`), hence the same
+price in every market (`Market.price_eq_of_equiv`). The static parities are equivalences. The
+discount ranges over every function, not only positive decreasing curves: that is stronger than
+the equivalence a no-arbitrage argument needs, and every parity here holds at that strength. -/
 instance Contract.setoid : Setoid (Contract ι) where
   r a b := ∀ D s, a.pathPV D s = b.pathPV D s
   iseqv := ⟨fun _ _ _ ↦ rfl, fun h D s ↦ (h D s).symm, fun h h' D s ↦ (h D s).trans (h' D s)⟩

@@ -178,7 +178,7 @@
  {"uses": [],
   "title": "Gaussian value at risk",
   "text":
-  "The value at risk $\\mu + \\sigma z$ of a loss $L \\sim N(\\mu, \\sigma^2)$,\n  $\\sigma \\ge 0$, at the level $\\alpha \\in (0,1)$ and the quantile $z = \\Phi^{-1}(\\alpha)$\n  (`valueAtRisk_of_hasLaw_gaussianReal`).",
+  "The formula $\\mu + \\sigma z$. At the quantile $z = \\Phi^{-1}(\\alpha)$ of a\n  level $\\alpha \\in (0,1)$ it is the value at risk of a loss $L \\sim N(\\mu, \\sigma^2)$\n  (`valueAtRisk_of_hasLaw_gaussianReal`).",
   "name": "MathFin.gaussianVaR",
   "module": "MathFin.Risk.Gaussian",
   "line": 58,
@@ -226,7 +226,7 @@
  {"uses": [],
   "title": "Gaussian expected shortfall",
   "text":
-  "The expected shortfall $\\mu + \\sigma\\,\\varphi(z)/(1 - \\alpha)$ of a loss\n  $L \\sim N(\\mu, \\sigma^2)$, $\\sigma > 0$, at the level $\\alpha \\in (0,1)$ and the quantile\n  $z = \\Phi^{-1}(\\alpha)$, $\\varphi$ the standard normal density\n  (`expectedShortfall_of_hasLaw_gaussianReal`).",
+  "The formula $\\mu + \\sigma\\,\\varphi(z)/(1 - \\alpha)$, $\\varphi$ the standard\n  normal density. At a level $\\alpha \\in (0,1)$ and its quantile $z = \\Phi^{-1}(\\alpha)$ it is\n  the expected shortfall of a loss $L \\sim N(\\mu, \\sigma^2)$ with $\\sigma > 0$\n  (`expectedShortfall_of_hasLaw_gaussianReal`); at $\\alpha = 1$ it divides by zero.",
   "name": "MathFin.gaussianCVaR",
   "module": "MathFin.Risk.Gaussian",
   "line": 61,
@@ -651,7 +651,7 @@
  {"uses": [],
   "title": "Risk-neutral probability of the binomial tree",
   "text":
-  "The up-probability $q = (e^r - d)/(u - d)$ of a binomial tree with up and\n  down factors $u$ and $d$ and one-period interest rate $r$.",
+  "The up-probability $q = (e^r - d)/(u - d)$ of a binomial tree with up and\n  down factors $u$ and $d$ and one-period interest rate $r$. Under no arbitrage, $0 < d < e^r < u$,\n  it lies in $(0, 1)$ (`crrUpProb_mem_Ioo`).",
   "name": "MathFin.crrUpProb",
   "module": "MathFin.Models.Binomial.Model",
   "line": 84,
@@ -1006,7 +1006,7 @@
  {"uses": [],
   "title": "Black–Scholes terminal law",
   "text":
-  "The hypotheses of the Black–Scholes call under a probability measure $Q$:\n  positive spot $S_0$, strike $K$, volatility $\\sigma$ and maturity $T$, and a random variable\n  $Z \\sim N(0,1)$ under $Q$, which drives the terminal stock\n  $S_0 \\exp((r - \\sigma^2/2)T + \\sigma\\sqrt T\\,Z)$.",
+  "The hypotheses of the Black–Scholes call under a probability measure $Q$:\n  positive spot $S_0$, strike $K$, volatility $\\sigma$ and maturity $T$, and a random variable\n  $Z \\sim N(0,1)$ under $Q$. The theorems that use it define the terminal stock from $Z$ as\n  $S_0 \\exp((r - \\sigma^2/2)T + \\sigma\\sqrt T\\,Z)$.",
   "name": "MathFin.BSCallHyp",
   "module": "MathFin.Models.BlackScholes.Call",
   "line": 110,
@@ -1598,6 +1598,18 @@
   "label": "thm:kkt-sufficiency",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/ConvexQPKKT.lean"},
+ {"uses": ["def:contract", "def:contract-value"],
+  "title": "Key-rate durations",
+  "text":
+  "For a coupon bond on a curve of annually compounded key rates, at a flat\n  curve $k \\equiv y$ with $1 + y \\ne 0$, the key-rate partial derivatives of the price sum to\n  the derivative of the flat-yield price: $\\sum_j \\partial P/\\partial k_j = dP/dy$ (dollar\n  durations; divide by $-P$ for durations).",
+  "name": "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
+  "module": "MathFin.Models.Rates.KeyRateDuration",
+  "line": 156,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:key-rate-duration",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/KeyRateDuration.lean"},
  {"uses":
   ["def:sharpe-ratio",
    "def:market",
@@ -1617,18 +1629,6 @@
   "label": "thm:market-hansen-jagannathan",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
- {"uses": ["def:contract", "def:contract-value"],
-  "title": "Key-rate durations",
-  "text":
-  "For a coupon bond on a curve of annually compounded key rates, at a flat\n  curve $k \\equiv y$ with $1 + y \\ne 0$, the key-rate partial derivatives of the price sum to\n  the derivative of the flat-yield price: $\\sum_j \\partial P/\\partial k_j = dP/dy$ (dollar\n  durations; divide by $-P$ for durations).",
-  "name": "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
-  "module": "MathFin.Models.Rates.KeyRateDuration",
-  "line": 159,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:key-rate-duration",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/KeyRateDuration.lean"},
  {"uses": ["def:value-at-risk", "def:quantile"],
   "title": "Value-at-risk is not subadditive",
   "text":
@@ -2176,7 +2176,7 @@
   "If the discounted price $D_tX_t$ is a $Q$-martingale with $D_0 = 1$ and\n  $X_0 = S_0$, the value of the European call minus the European put at strike $K$ and\n  maturity $T$ is $S_0 - KD_T$. In a finite-state market with non-negative state prices $q$\n  summing to the discount factor $DF$ and spot $S_0 = \\sum_i q_iS_i$, call minus put is $S_0 -\n  K\\cdot DF$ (`putCall_parity_from_no_arbitrage`).",
   "name": "MathFin.Contracts.value_europeanCall_sub_put_of_martingale",
   "module": "MathFin.Pricing.Parity",
-  "line": 240,
+  "line": 242,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:put-call-parity",
@@ -2419,8 +2419,8 @@
  {"uses": ["def:contract", "def:contract-value"],
   "title": "Static parity",
   "text":
-  "Two contracts are statically equivalent, $a \\approx b$, when they have the same\n  present value along every scenario under every discount function. Statically equivalent\n  contracts have the same value under every measure, deflator and model, with no hypothesis, hence\n  the same price in every market (`Market.price_congr`). The static parities are equivalences: a\n  call is a put plus a forward, and an asset-or-nothing call less $K$ cash-or-nothing calls; a box\n  spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out together are the vanilla; a\n  cap less a floor is a schedule of swaplets.",
-  "name": "MathFin.Contracts.Contract.value_congr",
+  "Two contracts are statically equivalent, $a \\approx b$, when they have the same\n  present value along every scenario under every discount function. Statically equivalent\n  contracts have the same value under every measure, deflator and model, with no hypothesis,\n  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities are\n  equivalences: a call is a put plus a forward, and an asset-or-nothing call less $K$\n  cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out\n  together are the vanilla; a cap less a floor is a schedule of swaplets.",
+  "name": "MathFin.Contracts.Contract.value_eq_of_equiv",
   "module": "MathFin.Pricing.Value",
   "line": 302,
   "leanOk": true,

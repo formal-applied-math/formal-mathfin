@@ -3972,7 +3972,7 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.gaussianCVaR
 
-/-- info: 'MathFin.Contracts.Contract.value_congr' depends on axioms: [propext,
+/-- info: 'MathFin.Contracts.Contract.value_eq_of_equiv' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.Contracts.Contract.value_congr
+#print axioms MathFin.Contracts.Contract.value_eq_of_equiv

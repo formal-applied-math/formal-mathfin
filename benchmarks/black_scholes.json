@@ -1696,10 +1696,10 @@
     {
       "id": "mf-butterfly-payoff-nonneg",
       "name": "Butterfly Spread Payoff Non-Negativity",
-      "description": "For K₁ ≤ K₃ with K₂ = (K₁+K₃)/2, max(S-K₁, 0) - 2·max(S-K₂, 0) + max(S-K₃, 0) ≥ 0. The butterfly payoff is non-negative — the foundation for Breeden-Litzenberger's implied PDF.",
+      "description": "For any strikes K₁, K₃ with midpoint K₂ = (K₁+K₃)/2, max(S-K₁, 0) - 2·max(S-K₂, 0) + max(S-K₃, 0) ≥ 0. The butterfly payoff is non-negative — the foundation for Breeden-Litzenberger's implied PDF.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem butterfly_payoff_nonneg_thm (S K₁ K₃ : ℝ) (h : K₁ ≤ K₃) :\n    0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0 :=\n  MathFin.butterfly_payoff_nonneg S K₁ K₃ h\n"
+        "lean": "import MathFin.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem butterfly_payoff_nonneg_thm (S K₁ K₃ : ℝ) :\n    0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0 :=\n  MathFin.butterfly_payoff_nonneg S K₁ K₃\n"
       },
       "metadata": {
         "chapter": 14,

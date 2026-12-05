@@ -204,6 +204,93 @@ were fixed.
 5. The provenance lines in the `Common*` docstrings as `## Provenance` sections, notices kept.
    [done: thirteen `Filtered/Common*` modules]
 
+## 2026-12-04 — corpus 981, modules 940 — the contract atlas and static parity
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read main at the merge of #705: static
+equivalence, nine contracts and their parities, the coupon-bond prices on the zero-coupon bond, ten
+blueprint nodes and five corpus entries. Every finding was checked against the code before anything
+changed. Four were dismissed:
+- the straddle's docstring already writes `|S_T − K| = max (S_T − K) (K − S_T)`, which is what the
+  theorem states;
+- row 36 of the atlas names a family of contracts, and its `targets` field lists the down barriers
+  that are missing;
+- a lemma that splits a value over an equivalence would only compose `value_eq_of_equiv` and
+  `value_both`;
+- `Market.price_eq_of_equiv` is the market form that the static-parity node cites.
+
+One finding came from the adjudication and from no reader: the butterfly's hypothesis `0 ≤ h` was
+dead.
+
+### The standing first pass
+
+Ten places said more than their statement, and all were fixed.
+- **Blueprint statements (4).**
+  - `def:black-scholes-law` said `Z` drives the terminal stock. `BSCallHyp` holds positivity and the
+    law of `Z` only; the theorems that use it define the stock.
+  - `def:crr-risk-neutral-probability` called `(e^r − d)/(u − d)` a probability with no condition.
+    It is one under `0 < d < e^r < u` (`crrUpProb_mem_Ioo`).
+  - `def:gaussian-value-at-risk` and `def:gaussian-expected-shortfall` gave the definitions
+    hypotheses they do not carry. They are total formulas, and the theorems make them the VaR and
+    the ES.
+- **Docstrings (4).**
+  - `value_europeanCall_eq_put_add_forward` cited a lemma that #705 deleted.
+  - `value_boxSpread` said "no hypothesis" of a statement whose sides are prices only when the
+    deflator is integrable. The equality needs none, and the docstring now says which.
+  - `Market.price_butterfly_nonneg` also holds for the junk `0`, and now says so.
+  - The coupon-bond prices called `(1 + y)^{−t}` a discount factor at every `y`. At `1 + y = 0` it
+    is Lean's `0⁻¹ = 0`.
+- **Descriptions (2).**
+  - `mf-contract-butterfly-price-nonneg` led with the pathwise fact, which the snippet does not
+    state. It now states the price, and why no integrability is assumed.
+  - `mf-contract-box-spread-bond` now separates the equality, which needs no hypothesis, from the
+    prices on each side.
+
+### Upgrades executed
+
+1. **The box spread is proved from put–call parity.** `boxSpread_equiv` chains
+   `europeanCall_equiv_put_add_forward` at both strikes through `Contract.both_congr` and
+   `Contract.scale_congr`, which had no caller, and ends with `ring` on the two forwards. Its
+   docstring had always described that argument; the proof re-derived the scalar identity instead.
+2. **`strangle_equiv`.** For `K₁ ≤ K₂`, a strangle pays the distance from `S_T` to the band
+   `[K₁, K₂]`. The definition had no theorem.
+3. **One zero-coupon price under annual compounding.** `zcbPriceDisc` is the value of
+   `zeroCouponBond` on the yield's curve. `bondPriceDisc` and `bondPriceKeyRate` are sums over it,
+   so the point-mass scaffolding is written once. `value_zeroCouponBond` moved from the static hedge
+   to `Pricing/Value.lean`, where the bond prices and the hedge both cite it.
+4. **The butterfly's dead hypothesis.** `butterfly_payoff_nonneg` kept `K₁ ≤ K₃` "for API
+   stability", although midpoint convexity is symmetric in the two strikes. As a result #705's
+   `pathPV_butterfly_nonneg` and `Market.price_butterfly_nonneg` carried a dead `0 ≤ h`. All three
+   lose it: the butterfly is nonnegative for either sign of its wing, and `mf-butterfly-payoff-nonneg`
+   states the stronger result. The pathwise proof is now its certificate,
+   `(mul_nonneg hD hb).trans_eq (by ring)`, in place of `nlinarith`.
+5. **Names.** `Contract.value_congr` is now `Contract.value_eq_of_equiv`, and `Market.price_congr`
+   is now `Market.price_eq_of_equiv`. Beside `Contract.value_congr_ae`, which varies the model, a
+   reader took the old name for that lemma's exact form. No alias is left.
+6. **The strength of `≈`.** Core's docstring now says that `≈` quantifies over every discount
+   function, which is stronger than a no-arbitrage equivalence needs.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `Contract.setoid` with `Contract.value_eq_of_equiv`: the model-free notion, carried to every model by one `simp only`. | Contracts up to `≈` as a module, with value and price linear on it (#706). |
+| Upstream coherence | Put–call parity in every model is two rewrites, `value_eq_of_equiv` then `value_both`. | The cap–floor parity in models, with the black-76 floorlet as a contract value (#707). |
+| Zero slop | `cap_sub_floor_equiv`: one `sum_congr`, with the parity identity as its certificate. | `payFlows` linear up to `≈`, so that per-flow parities stop re-expanding `pathPV_payFlows` (#706). |
+| Architecture | Every new node joins the tree through proof edges; `thm:put-call-parity` uses `thm:static-parity`. | The rates contracts in `Contracts/Instruments`, and the butterfly lemmas beside the butterfly (#708). |
+| First principles | `value_boxSpread` needs no hypothesis because the equality is pathwise. | The bond prices stated about the market price (#593). |
+| Lean conventions | `Contract.setoid`, `both_congr` and `scale_congr` are short, term-mode and Mathlib-shaped. | The quotient's `Quotient.map₂` and `Quotient.map` from those two congruences (#706). |
+| Claim clarity | The docstring of `Market.price_butterfly_nonneg` says why it needs no integrability and what it does not state. | The Black–Scholes price as the call's price, total at `τ = 0` (#452). |
+| Mathematical elegance | `boxSpread_equiv` is put–call parity at `K₁` less put–call parity at `K₂`. | Every parity in the atlas as a linear identity among classes (#706). |
+
+### Ranked backlog
+
+1. Contracts up to static equivalence as an `ℝ`-module, with value and price linear on it and
+   `payFlows` linear up to `≈`. [#706]
+2. The rates prices stated about the market price: `zcb` becomes `zcbFormula`, and duration and
+   convexity are stated about `bondPrice`. `zcbPriceDisc` is the step this review took. [#593]
+3. The Black–Scholes price as the call's price, total at `τ = 0`, with the closed form a theorem for
+   `σ, τ > 0`. `box_spread_identity` then follows from `value_boxSpread`. [#452]
+4. The cap–floor parity in models, and `value_floorlet_black76`. [#707]
+5. One home for the rates contracts and the butterfly lemmas (M3 of the atlas spec). [#708]
+
 ## 2026-12-03 — corpus 976, modules 940 — fifteen contributed results and the continuous Doob inequality
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read the integrated tree: main with the fifteen

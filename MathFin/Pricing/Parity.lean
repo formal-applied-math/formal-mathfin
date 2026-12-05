@@ -13,7 +13,7 @@ public import MathFin.Contracts.Instruments.Options
 
 `Contracts/Instruments/Options.lean` proves that a call is statically a put plus a forward
 (`europeanCall_equiv_put_add_forward`), so in every model the call's value is the put's plus the
-forward's (`Contract.value_congr`, `Contract.value_both`). This file prices the
+forward's (`Contract.value_eq_of_equiv`, `Contract.value_both`). This file prices the
 forward without choosing a model. Only one fact about the model is used: the discounted
 underlying at maturity is integrable with mean `S₀`. Then the forward struck at `K` is worth
 `S₀ − K D(T)` (`value_forward_of_integral`), and the call is worth the put plus
@@ -134,14 +134,15 @@ theorem value_forward_of_integral [IsProbabilityMeasure Q]
   ring
 
 /-- **Put–call parity, in any model.** For any measure, deflator and model, if the put's and the
-forward's deflated payoffs are integrable, the call is worth the put plus the forward: it pays
-exactly that combination on every path (`pathPV_europeanCall_eq_put_add_forward`). -/
+forward's deflated payoffs are integrable, the call is worth the put plus the forward: the call
+is statically the put plus the forward (`europeanCall_equiv_put_add_forward`), so it has their
+combination's value (`Contract.value_eq_of_equiv`), which splits over the integrable legs. -/
 theorem value_europeanCall_eq_put_add_forward (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : Unit → ℝ≥0 → Ω → ℝ) {K : ℝ} {T : ℝ≥0}
     (hput : Integrable (fun ω ↦ (europeanPut K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
     (hfwd : Integrable (fun ω ↦ (forward K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
     (europeanCall K T).value Q D X = (europeanPut K T).value Q D X + (forward K T).value Q D X := by
-  rw [Contract.value_congr (europeanCall_equiv_put_add_forward K T),
+  rw [Contract.value_eq_of_equiv (europeanCall_equiv_put_add_forward K T),
     Contract.value_both _ _ _ _ _ hput hfwd]
 
 /-- **Put–call parity in closed form, in any model** in which the discounted underlying at `T`
@@ -178,13 +179,14 @@ theorem integral_call_sub_put {μ : Measure Ω} [IsProbabilityMeasure μ] {f : �
 /-! ### The other static parities, in every model -/
 
 /-- **A box spread is worth `K₂ − K₁` zero-coupon bonds**, under every measure, deflator and
-model, with no hypothesis: on every path its payments at `T` sum to `K₂ − K₁`
-(`boxSpread_equiv`), and `value` is homogeneous unconditionally. -/
+model: the equality of values needs no hypothesis, since the box is statically `K₂ − K₁` bonds
+(`boxSpread_equiv`) and `value` is homogeneous unconditionally. Each side is a price when the
+deflator at `T` is integrable under a pricing measure; otherwise both are the same junk value. -/
 theorem value_boxSpread (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ)
     (K₁ K₂ : ℝ) (T : ℝ≥0) :
     (boxSpread K₁ K₂ T).value Q D X
       = (K₂ - K₁) * (zeroCouponBond T : Contract Unit).value Q D X := by
-  rw [Contract.value_congr (boxSpread_equiv K₁ K₂ T), Contract.value_scale]
+  rw [Contract.value_eq_of_equiv (boxSpread_equiv K₁ K₂ T), Contract.value_scale]
 
 /-- **A call is an asset-or-nothing call less `K` cash-or-nothing calls**, in every model where
 the two digitals' deflated payoffs are integrable (`europeanCall_equiv_assetOrNothing_sub_digital`).
@@ -196,7 +198,7 @@ theorem value_europeanCall_eq_assetOrNothing_sub_digital (Q : Measure Ω) (D : �
     (hdig : Integrable (fun ω ↦ (digitalCall K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
     (europeanCall K T).value Q D X
       = (assetOrNothingCall K T).value Q D X - K * (digitalCall K T).value Q D X := by
-  rw [Contract.value_congr (europeanCall_equiv_assetOrNothing_sub_digital K T),
+  rw [Contract.value_eq_of_equiv (europeanCall_equiv_assetOrNothing_sub_digital K T),
     Contract.value_both Q D X _ ((digitalCall K T).scale (-K)) haon
       (by simpa only [Contract.pathPV_scale] using hdig.const_mul (-K)),
     Contract.value_scale]
@@ -214,7 +216,7 @@ theorem value_upAndIn_add_upAndOut {ι : Type*} (Q : Measure Ω) (D : ℝ≥0 �
     (upAndIn B f i T ts).value Q D X + (upAndOut B f i T ts).value Q D X
       = (Contract.pay T f).value Q D X := by
   rw [← Contract.value_both _ _ _ _ _ hin hout,
-    Contract.value_congr (upAndIn_add_upAndOut_equiv B f i T ts)]
+    Contract.value_eq_of_equiv (upAndIn_add_upAndOut_equiv B f i T ts)]
 
 variable {𝓕 : Filtration ℝ≥0 mΩ}
 
