@@ -8,7 +8,7 @@
       "description": "ZCB pays par at maturity: B(T, T) = exp(0) = 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcb_maturity_thm (r T : ℝ) : MathFin.zcb r T T = 1 :=\n  MathFin.zcb_at_maturity r T\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_maturity_thm (r T : ℝ) : MathFin.zcbFormula r T T = 1 :=\n  MathFin.zcbFormula_at_maturity r T\n"
       },
       "metadata": {
         "chapter": 10,
@@ -30,7 +30,7 @@
       "description": "Under a constant short rate r, the yield-to-maturity of a continuously-compounded ZCB equals r: -log(B(t,T))/(T-t) = r.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcb_yield_thm {r t T : ℝ} (htT : t < T) :\n    -Real.log (MathFin.zcb r t T) / (T - t) = r :=\n  MathFin.zcb_yield_eq_rate htT\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_yield_thm {r t T : ℝ} (htT : t < T) :\n    -Real.log (MathFin.zcbFormula r t T) / (T - t) = r :=\n  MathFin.zcbFormula_yield_eq_rate htT\n"
       },
       "metadata": {
         "chapter": 10,
@@ -52,7 +52,7 @@
       "description": "ZCB Macaulay duration equals remaining time: -∂_r B(t,T) / B(t,T) = T - t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcb_duration_thm (t T r : ℝ) :\n    -deriv (fun r' => MathFin.zcb r' t T) r / MathFin.zcb r t T = T - t :=\n  MathFin.zcb_duration_eq_time_to_maturity t T r\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_duration_thm (t T r : ℝ) :\n    -deriv (fun r' => MathFin.zcbFormula r' t T) r / MathFin.zcbFormula r t T = T - t :=\n  MathFin.zcbFormula_duration_eq_time_to_maturity t T r\n"
       },
       "metadata": {
         "chapter": 10,
@@ -65,7 +65,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the rate derivative ∂_r B = −(T − t)·B of the price itself (hasDerivAt_zcb_r) substituted into −∂_r B / B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: the rate derivative ∂_r B = −(T − t)·B of the price itself (hasDerivAt_zcbFormula_r) substituted into −∂_r B / B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
       }
     },
     {
@@ -74,7 +74,7 @@
       "description": "ZCB convexity equals squared remaining time: ∂²_r B(t,T) / B(t,T) = (T - t)².",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcb_convexity_thm (t T r : ℝ) :\n    deriv (deriv fun r' => MathFin.zcb r' t T) r / MathFin.zcb r t T = (T - t)^2 :=\n  MathFin.zcb_convexity_eq_time_to_maturity_sq t T r\n"
+        "lean": "import MathFin.Models.Rates.ZCB\n\nopen MathFin\n\ntheorem zcbFormula_convexity_thm (t T r : ℝ) :\n    deriv (deriv fun r' => MathFin.zcbFormula r' t T) r / MathFin.zcbFormula r t T = (T - t)^2 :=\n  MathFin.zcbFormula_convexity_eq_time_to_maturity_sq t T r\n"
       },
       "metadata": {
         "chapter": 10,
@@ -87,7 +87,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the second rate-derivative of the price itself, ∂²_r B = (T − t)²·B (hasDerivAt_deriv_zcb_r, via hasDerivAt_deriv_of_eventually in Probability/Analysis/DerivOfDeriv.lean), divided by B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: the second rate-derivative of the price itself, ∂²_r B = (T − t)²·B (hasDerivAt_deriv_zcbFormula_r, via hasDerivAt_deriv_of_eventually in Probability/Analysis/DerivOfDeriv.lean), divided by B. Lives in MathFin/Models/Rates/ZCB.lean. Axioms-clean."
       }
     },
     {
@@ -214,7 +214,7 @@
       "description": "Under a constant short rate r, the instantaneous forward rate f(t, T) = -∂_T log B(t, T) equals r at every horizon. ZCB compatibility.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.CouponBonds\n\nopen MathFin\n\ntheorem forward_spot_flat_thm (r t T : ℝ) :\n    HasDerivAt (fun T' => -Real.log (MathFin.zcb r t T')) r T :=\n  MathFin.hasDerivAt_neg_log_zcb_T r t T\n"
+        "lean": "import MathFin.Models.Rates.CouponBonds\n\nopen MathFin\n\ntheorem forward_spot_flat_thm (r t T : ℝ) :\n    HasDerivAt (fun T' => -Real.log (MathFin.zcbFormula r t T')) r T :=\n  MathFin.hasDerivAt_neg_log_zcbFormula_T r t T\n"
       },
       "metadata": {
         "chapter": 14,
@@ -761,10 +761,10 @@
     {
       "id": "mf-fixedincome-swap",
       "name": "Vanilla Interest-Rate Swap: Zero Value iff Par Swap Rate",
-      "description": "Vanilla interest-rate swap: annuity, payer-swap value, par swap rate, and the par identity over the zcb curve.",
+      "description": "Vanilla interest-rate swap: annuity, payer-swap value, par swap rate, and the par identity over the zcbFormula curve.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.InterestRateSwap\n\nopen MathFin\n\n/-- Vanilla interest-rate swap par identity on the zcb curve: with a positive daycount and a nonempty payment schedule, the payer swap is worth zero iff the fixed rate is the par swap rate. -/\ntheorem mf_fixedincome_swap {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ) (s : Finset ι)\n    (hδ : 0 < δ) (hs : s.Nonempty) :\n    payerSwapValue (zcb r 0 T0) (zcb r 0 Tn) K (annuity δ (fun i ↦ zcb r 0 (T i)) s) = 0 ↔\n      K = parSwapRate (zcb r 0 T0) (zcb r 0 Tn) (annuity δ (fun i ↦ zcb r 0 (T i)) s) :=\n  MathFin.payerSwapValue_zcb_eq_zero_iff r δ K T0 Tn T s hδ hs\n"
+        "lean": "import MathFin.Models.Rates.InterestRateSwap\n\nopen MathFin\n\n/-- Vanilla interest-rate swap par identity on the zcbFormula curve: with a positive daycount and a nonempty payment schedule, the payer swap is worth zero iff the fixed rate is the par swap rate. -/\ntheorem mf_fixedincome_swap {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ) (s : Finset ι)\n    (hδ : 0 < δ) (hs : s.Nonempty) :\n    payerSwapValue (zcbFormula r 0 T0) (zcbFormula r 0 Tn) K (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) = 0 ↔\n      K = parSwapRate (zcbFormula r 0 T0) (zcbFormula r 0 Tn) (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) :=\n  MathFin.payerSwapValue_zcbFormula_eq_zero_iff r δ K T0 Tn T s hδ hs\n"
       },
       "metadata": {
         "chapter": 0,
@@ -772,7 +772,7 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Rates/InterestRateSwap.lean (magistral-drafted statement, leanstral proof, human-refined at review). The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcb curve with positivity discharged by zcb_pos + annuity_pos rather than assumed. Re-export from MathFin. Axioms-clean. Introduces definitions: annuity, payerSwapValue, parSwapRate (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFin/Models/Rates/InterestRateSwap.lean (magistral-drafted statement, leanstral proof, human-refined at review). The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcbFormula curve with positivity discharged by zcbFormula_pos + annuity_pos rather than assumed. Re-export from MathFin. Axioms-clean. Introduces definitions: annuity, payerSwapValue, parSwapRate (new-defs review class).",
         "provenance": {
           "statement_source": "magistral-autoform",
           "statement_model": "magistral-medium",
@@ -784,7 +784,7 @@
             "payerSwapValue",
             "parSwapRate"
           ],
-          "refined": "statement generalized at review: abstract A ≠ 0 core + zcb corollary; lint-clean names + docstrings; unused hypotheses and imports removed"
+          "refined": "statement generalized at review: abstract A ≠ 0 core + zcbFormula corollary; lint-clean names + docstrings; unused hypotheses and imports removed"
         }
       }
     },
@@ -794,7 +794,7 @@
       "description": "The simple forward rate implied by two zero-coupon bonds gives the FRA discount-factor value, and the FRA is worth zero exactly at that rate.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.FRA\n\nopen MathFin\n\n/-- The ZCB-implied simple forward rate expands the FRA value to the discount-factor difference, and it is the unique fixed rate giving zero value. -/\ntheorem mf_fixedincome_fra (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :\n    fraValue δ (zcb r 0 T2) (fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) K =\n        zcb r 0 T1 - zcb r 0 T2 - δ * zcb r 0 T2 * K\n      ∧ (fraValue δ (zcb r 0 T2) (fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) K = 0 ↔\n        K = fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) :=\n  ⟨MathFin.fraValue_zcb_eq_discount_difference r δ K T1 T2 hδ,\n   MathFin.fraValue_zcb_eq_zero_iff r δ K T1 T2 hδ⟩\n"
+        "lean": "import MathFin.Models.Rates.FRA\n\nopen MathFin\n\n/-- The ZCB-implied simple forward rate expands the FRA value to the discount-factor difference, and it is the unique fixed rate giving zero value. -/\ntheorem mf_fixedincome_fra (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :\n    fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K =\n        zcbFormula r 0 T1 - zcbFormula r 0 T2 - δ * zcbFormula r 0 T2 * K\n      ∧ (fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K = 0 ↔\n        K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) :=\n  ⟨MathFin.fraValue_zcbFormula_eq_discount_difference r δ K T1 T2 hδ,\n   MathFin.fraValue_zcbFormula_eq_zero_iff r δ K T1 T2 hδ⟩\n"
       },
       "metadata": {
         "chapter": 0,
@@ -802,14 +802,14 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Rates/FRA.lean. The generic FRA algebra is instantiated on the existing deterministic zcb curve. The discount-factor denominator is proved nonzero from zcb_pos; only the nonzero accrual period is assumed. The benchmark re-exports both the expanded value identity and the fair-rate zero-value equivalence. Axioms-clean.",
+        "formalization_scope": "Full formal proof in MathFin/Models/Rates/FRA.lean. The generic FRA algebra is instantiated on the existing deterministic zcbFormula curve. The discount-factor denominator is proved nonzero from zcbFormula_pos; only the nonzero accrual period is assumed. The benchmark re-exports both the expanded value identity and the fair-rate zero-value equivalence. Axioms-clean.",
         "provenance": {
           "issue": 67,
           "new_defs": [
             "fraForwardRate",
             "fraValue"
           ],
-          "refined": "structural zcb consumer; no let-bound conclusion and no rfl-backed full entry"
+          "refined": "structural zcbFormula consumer; no let-bound conclusion and no rfl-backed full entry"
         }
       }
     },
@@ -1405,7 +1405,7 @@
       "domain": "mathematical_finance",
       "description": "In a finite-state market with state prices q at the forward-expiry date, where the zero-coupon bond to that date costs Df_fe = Σ q ≠ 0 and a coupon bond worth B in each state at expiry is priced as its pre-expiry coupons plus its expiry value, P₀ = Σ Df(t)·CF(t) + Σ q·B: the forward contract paying B − X at expiry has zero value iff X = (P₀ − Σ Df(t)·CF(t))/Df_fe.",
       "code": {
-        "lean": "import MathFin.Models.Rates.BondForward\n\nopen MathFin\n\n/-- **Bond forward price from no-arbitrage.** -/\ntheorem bond_forward_from_no_arbitrage {Ω ι : Type*} (states : Finset Ω) (q B : Ω → ℝ)\n    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)\n    (h_zcb : ∑ ω ∈ states, q ω = Df_fe)\n    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :\n    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=\n  bondForwardPrice_from_no_arbitrage states q B s Df CF P0 Df_fe X hDf h_zcb h_bond\n"
+        "lean": "import MathFin.Models.Rates.BondForward\n\nopen MathFin\n\n/-- **Bond forward price from no-arbitrage.** -/\ntheorem bond_forward_from_no_arbitrage {Ω ι : Type*} (states : Finset Ω) (q B : Ω → ℝ)\n    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)\n    (h_zcbFormula : ∑ ω ∈ states, q ω = Df_fe)\n    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :\n    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=\n  bondForwardPrice_from_no_arbitrage states q B s Df CF P0 Df_fe X hDf h_zcbFormula h_bond\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1552,10 +1552,10 @@
     {
       "id": "mf-hjm-flat-curve-fixed-flows",
       "name": "Fixed Cash Flows on a Flat Deterministic HJM Forward Curve",
-      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcb r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcb r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. The general case is mf-hjm-fixed-flows, conditional on the bond-pricing hypothesis.",
+      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcbFormula r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcbFormula r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. The general case is mf-hjm-fixed-flows, conditional on the bond-pricing hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Rates.HJMBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.HJM\n\n/-- On a flat deterministic forward curve, fixed cash flows are worth `∑ zcb r 0 tᵢ · cᵢ`. -/\ntheorem value_fixedFlows_hjm_flat' {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H) {r : ℝ}\n    (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, zcb r 0 (t i) * c i :=\n  MathFin.Contracts.value_fixedFlows_hjm_flat M hflat X t c n\n"
+        "lean": "import MathFin.Models.Rates.HJMBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.HJM\n\n/-- On a flat deterministic forward curve, fixed cash flows are worth `∑ zcbFormula r 0 tᵢ · cᵢ`. -/\ntheorem value_fixedFlows_hjm_flat' {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H) {r : ℝ}\n    (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, zcbFormula r 0 (t i) * c i :=\n  MathFin.Contracts.value_fixedFlows_hjm_flat M hflat X t c n\n"
       },
       "metadata": {
         "chapter": 12,
@@ -1575,7 +1575,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. value_fixedFlows_hjm_flat in MathFin/Models/Rates/HJMBond.lean: from hflat the integrated short rate is r t (setIntegral_congr_fun and the volume of (0, t]), so the HJM discount factor is zcb r 0 t pointwise, and value_fixedFlows_of_zeroCurve_eq closes it. SCOPE: the curve is flat and deterministic as a hypothesis on every outcome; this is a consistency check of the contract valuation against the zero-coupon bond, not a test of the HJM no-arbitrage drift condition. Not a legal instrument. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. value_fixedFlows_hjm_flat in MathFin/Models/Rates/HJMBond.lean: from hflat the integrated short rate is r t (setIntegral_congr_fun and the volume of (0, t]), so the HJM discount factor is zcbFormula r 0 t pointwise, and value_fixedFlows_of_zeroCurve_eq closes it. SCOPE: the curve is flat and deterministic as a hypothesis on every outcome; this is a consistency check of the contract valuation against the zero-coupon bond, not a test of the HJM no-arbitrage drift condition. Not a legal instrument. Axioms-clean."
       }
     },
     {

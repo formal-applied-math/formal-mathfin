@@ -561,9 +561,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.pathPV_fixedFlows_yieldDiscount
 
-/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.Contracts.pathPV_fixedFlows_zcb
+#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbFormula
 
 /-- info: 'MathFin.Contracts.scenarioAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -757,17 +757,17 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.CubicSpline.exists_unique_natural_spline_moments
 
-/-- info: 'MathFin.DeFi.Compound.borrowIndex_le_inv_zcb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.DeFi.Compound.borrowIndex_le_inv_zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.DeFi.Compound.borrowIndex_le_inv_zcb
+#print axioms MathFin.DeFi.Compound.borrowIndex_le_inv_zcbFormula
 
 /-- info: 'MathFin.DeFi.Compound.tendsto_borrowIndex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.Compound.tendsto_borrowIndex
 
-/-- info: 'MathFin.DeFi.Dai.debt_mul_zcb_log_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.DeFi.Dai.debt_mul_zcbFormula_log_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.DeFi.Dai.debt_mul_zcb_log_eq
+#print axioms MathFin.DeFi.Dai.debt_mul_zcbFormula_log_eq
 
 /-- info: 'MathFin.DeFi.arbitragePresent_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2793,13 +2793,13 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.forward_price_eq_spot_div_discount
 
-/-- info: 'MathFin.fraValue_zcb_eq_discount_difference' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.fraValue_zcbFormula_eq_discount_difference' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.fraValue_zcb_eq_discount_difference
+#print axioms MathFin.fraValue_zcbFormula_eq_discount_difference
 
-/-- info: 'MathFin.fraValue_zcb_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.fraValue_zcbFormula_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.fraValue_zcb_eq_zero_iff
+#print axioms MathFin.fraValue_zcbFormula_eq_zero_iff
 
 /-- info: 'MathFin.ftap_discrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3281,9 +3281,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasDerivAt_mmMatrixValueCoeff
 
-/-- info: 'MathFin.hasDerivAt_neg_log_zcb_T' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.hasDerivAt_neg_log_zcbFormula_T' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasDerivAt_neg_log_zcb_T
+#print axioms MathFin.hasDerivAt_neg_log_zcbFormula_T
 
 /-- info: 'MathFin.hasDerivAt_portfolioVaRN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4265,9 +4265,9 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.pathwiseDelta_deriv
 
-/-- info: 'MathFin.payerSwapValue_zcb_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.payerSwapValue_zcbFormula_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.payerSwapValue_zcb_eq_zero_iff
+#print axioms MathFin.payerSwapValue_zcbFormula_eq_zero_iff
 
 /-- info: 'MathFin.piecewiseLinear_eq_knot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5125,21 +5125,21 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.worstCase_isLUB
 
-/-- info: 'MathFin.zcb_at_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbFormula_at_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.zcb_at_maturity
+#print axioms MathFin.zcbFormula_at_maturity
 
-/-- info: 'MathFin.zcb_convexity_eq_time_to_maturity_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbFormula_convexity_eq_time_to_maturity_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.zcb_convexity_eq_time_to_maturity_sq
+#print axioms MathFin.zcbFormula_convexity_eq_time_to_maturity_sq
 
-/-- info: 'MathFin.zcb_duration_eq_time_to_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbFormula_duration_eq_time_to_maturity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.zcb_duration_eq_time_to_maturity
+#print axioms MathFin.zcbFormula_duration_eq_time_to_maturity
 
-/-- info: 'MathFin.zcb_yield_eq_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbFormula_yield_eq_rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.zcb_yield_eq_rate
+#print axioms MathFin.zcbFormula_yield_eq_rate
 
 /-- info: 'MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

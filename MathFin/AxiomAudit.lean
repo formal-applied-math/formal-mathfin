@@ -2676,9 +2676,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Market.price
 
-/-- info: 'MathFin.zcb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.zcb
+#print axioms MathFin.zcbFormula
 
 /-- info: 'MathFin.portfolioVarN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2824,9 +2824,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.value_caplet_black76
 
-/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.Contracts.pathPV_fixedFlows_zcbFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.Contracts.pathPV_fixedFlows_zcb
+#print axioms MathFin.Contracts.pathPV_fixedFlows_zcbFormula
 
 /-- info: 'MathFin.binomialPrice_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

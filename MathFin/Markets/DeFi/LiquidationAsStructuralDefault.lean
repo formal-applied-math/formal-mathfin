@@ -37,7 +37,7 @@ risk-neutral one (`μ = r`). The strike slot carries the barrier.
 The event is checked at the single date `T`. Protocols liquidate at the first time the threshold
 is crossed, a first-passage event before `T` whose probability this file does not compute. The
 debt is a fixed number at `T` (accrue it first, e.g. with
-`Dai.debt_mul_zcb_log_eq`); only one collateral asset is risky.
+`Dai.debt_mul_zcbFormula_log_eq`); only one collateral asset is risky.
 
 ## References
 

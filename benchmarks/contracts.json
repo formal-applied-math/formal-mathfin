@@ -457,9 +457,9 @@
       "id": "mf-contract-level-annuity-zcb",
       "name": "Level Payments as a Contract Are annuityValue on the Flat Curve",
       "domain": "mathematical_finance",
-      "description": "n payments of c at Delta t, 2 Delta t, ..., n Delta t, written as a contract and discounted on the flat continuous curve zcb r 0, have present value sum_{i<n} c e^(-r (i+1) Delta t), the library's annuityValue n c r Delta t, along every scenario.",
+      "description": "n payments of c at Delta t, 2 Delta t, ..., n Delta t, written as a contract and discounted on the flat continuous curve zcbFormula r 0, have present value sum_{i<n} c e^(-r (i+1) Delta t), the library's annuityValue n c r Delta t, along every scenario.",
       "code": {
-        "lean": "import MathFin.Models.Rates.DeterministicCurve\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- Level payments, as a contract, are `annuityValue` on the flat curve. -/\ntheorem pathPV_fixedFlows_zcb' {ι : Type*} (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :\n    (fixedFlows (fun i ↦ (i + 1 : ℝ≥0) * Δt) (fun _ ↦ c) n : Contract ι).pathPV\n        (fun τ ↦ zcb r 0 τ) s = annuityValue n c r Δt :=\n  pathPV_fixedFlows_zcb s n c r Δt\n"
+        "lean": "import MathFin.Models.Rates.DeterministicCurve\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- Level payments, as a contract, are `annuityValue` on the flat curve. -/\ntheorem pathPV_fixedFlows_zcbFormula' {ι : Type*} (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δt : ℝ≥0) :\n    (fixedFlows (fun i ↦ (i + 1 : ℝ≥0) * Δt) (fun _ ↦ c) n : Contract ι).pathPV\n        (fun τ ↦ zcbFormula r 0 τ) s = annuityValue n c r Δt :=\n  pathPV_fixedFlows_zcbFormula s n c r Δt\n"
       },
       "metadata": {
         "chapter": 2,
@@ -475,7 +475,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. pathPV_fixedFlows_zcb in MathFin/Contracts/Instruments/FixedIncome.lean: pathPV_fixedFlows termwise against the definition of annuityValue (MathFin/Models/Rates/CouponBonds.lean). Flat continuously compounded curve only. Axioms-clean."
+        "formalization_scope": "Full formal proof. pathPV_fixedFlows_zcbFormula in MathFin/Contracts/Instruments/FixedIncome.lean: pathPV_fixedFlows termwise against the definition of annuityValue (MathFin/Models/Rates/CouponBonds.lean). Flat continuously compounded curve only. Axioms-clean."
       }
     },
     {

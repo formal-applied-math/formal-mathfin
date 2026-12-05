@@ -49,7 +49,7 @@ two places lives in the module that uses it; there is no bridges directory.
 
 Every module imports a library module or is imported by one, and is imported by another module
 or cited by a corpus entry. A new module stands on what the library has (the normal law `Phi`,
-`valueAtRisk`, `bsV`, the numéraire, `zcb`, and so on). A formula the library can derive is
+`valueAtRisk`, `bsV`, the numéraire, `zcbFormula`, and so on). A formula the library can derive is
 derived, not posited. A module that connects to nothing needs a bridge: a proved theorem tying it
 to the library's objects.
 

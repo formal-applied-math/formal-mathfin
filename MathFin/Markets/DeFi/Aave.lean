@@ -53,7 +53,7 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
   on-chain contract).
 * `liquidityIndex_eq_pow_mul`, `tendsto_liquidityIndexStep_pow`: at a constant borrow rate and
   utilization the index grows by a power of one step factor, and splitting a horizon into `n`
-  equal update intervals, that power tends to `1 / zcb (R·U) 0 (T/Tyear)` — continuous
+  equal update intervals, that power tends to `1 / zcbFormula (R·U) 0 (T/Tyear)` — continuous
   compounding at the liquidity rate, the library's zero-coupon bond
   (`Models/Rates/PeriodicCompounding.lean`). Time-varying rates are not covered by the limit.
 * `stableRateUpdate`, `stableRateUpdate_mem_interval`: the weighted-average new
@@ -220,15 +220,15 @@ theorem liquidityIndex_eq_pow_mul (LI : ℕ → ℝ) (R U ΔT Tyear : ℝ)
 /-- **Frequent updates converge to continuous compounding at the liquidity rate.** At a constant
 borrow rate `R` and utilization `U`, splitting a horizon `T` into `n` equal update intervals
 `T / n` gives the index growth `liquidityIndexStep R U (T / n) Tyear ^ n`, which tends to
-`1 / zcb (R·U) 0 (T / Tyear) = exp (R·U·T/Tyear)` as `n → ∞`. Each step accrues linear
+`1 / zcbFormula (R·U) 0 (T / Tyear) = exp (R·U·T/Tyear)` as `n → ∞`. Each step accrues linear
 interest; the limit is the zero-coupon bond's continuous compounding. -/
 theorem tendsto_liquidityIndexStep_pow (R U T Tyear : ℝ) :
     Tendsto (fun n : ℕ ↦ liquidityIndexStep R U (T / n) Tyear ^ n) atTop
-      (𝓝 (zcb (R * U) 0 (T / Tyear))⁻¹) := by
+      (𝓝 (zcbFormula (R * U) 0 (T / Tyear))⁻¹) := by
   have h (n : ℕ) : liquidityIndexStep R U (T / n) Tyear = 1 + R * U * (T / Tyear) / n := by
     unfold liquidityIndexStep
     ring
-  simpa only [h] using tendsto_one_add_div_pow_inv_zcb (R * U) (T / Tyear)
+  simpa only [h] using tendsto_one_add_div_pow_inv_zcbFormula (R * U) (T / Tyear)
 
 /-- **Aave v2 stable-rate weighted average** (whitepaper §3.4): when a new
 stable-rate borrow of size `SBnew` at rate `SRnew` joins an existing stable
