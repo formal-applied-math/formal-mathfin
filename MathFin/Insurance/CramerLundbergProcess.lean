@@ -142,7 +142,7 @@ function is large enough somewhere), there is a root `R ∈ (0, R₁]` of the Cr
 `λ(M(R) − 1) − c R = 0`. The function `g(R) = λ(M(R) − 1) − c R` is continuous on the interval, is
 `0` at `0` with slope `λ𝔼[X] − c < 0` there, and is `≥ 0` at `R₁`; the intermediate value theorem
 finds the root. -/
-theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : ℝ} (hlam : 0 < lam)
+theorem exists_isLundbergAdjustmentCoefficient {X : Ω → ℝ} {lam c R₁ : ℝ}
     (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))
     (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)
     (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :

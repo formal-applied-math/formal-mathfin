@@ -647,10 +647,10 @@
     {
       "id": "mf-lundberg-adjustment-coefficient-exists",
       "name": "Existence of the Lundberg Adjustment Coefficient under Net Profit",
-      "description": "For a nonnegative claim X whose moment generating function is finite on a neighbourhood of R₁ > 0, a rate λ > 0 and a premium rate c with c > λE[X] (net profit) and λ(M(R₁) − 1) ≥ c·R₁, there is R in (0, R₁] solving the Cramér–Lundberg equation λ(M(R) − 1) − cR = 0. The condition at R₁ (the claim MGF is large enough somewhere) is a hypothesis, not derived from the claim law.",
+      "description": "For a nonnegative claim X whose moment generating function is finite on a neighbourhood of R₁ > 0, a rate λ and a premium rate c with c > λE[X] (net profit) and λ(M(R₁) − 1) ≥ c·R₁, there is R in (0, R₁] solving the Cramér–Lundberg equation λ(M(R) − 1) − cR = 0. The condition at R₁ (the claim MGF is large enough somewhere) is a hypothesis, not derived from the claim law.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem lundberg_adjustment_coefficient_exists {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {lam c R₁ : ℝ} (hlam : 0 < lam)\n    (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))\n    (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)\n    (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :\n    ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r :=\n  exists_isLundbergAdjustmentCoefficient hlam hXm hX0 hR₁ hR₁0 hprofit hlarge\n"
+        "lean": "import MathFin.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem lundberg_adjustment_coefficient_exists {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ} {lam c R₁ : ℝ}\n    (hXm : AEMeasurable X P) (hX0 : 0 ≤ᵐ[P] X) (hR₁ : R₁ ∈ interior (integrableExpSet X P))\n    (hR₁0 : 0 < R₁) (hprofit : lam * ∫ ω, X ω ∂P < c)\n    (hlarge : c * R₁ ≤ lam * (mgf X P R₁ - 1)) :\n    ∃ R, 0 < R ∧ R ≤ R₁ ∧ IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf X P r :=\n  exists_isLundbergAdjustmentCoefficient hXm hX0 hR₁ hR₁0 hprofit hlarge\n"
       },
       "metadata": {
         "chapter": 11,
