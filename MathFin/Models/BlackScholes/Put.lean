@@ -29,7 +29,7 @@ We also derive **put-call parity**
 
 * `bs_put_formula`: under `BSCallHyp`, the discounted expected put payoff is
   `K·e^{−rT}·Φ(−d₂) − S₀·Φ(−d₁)`.
-* `bs_put_call_parity`: under `BSCallHyp`, `C − P = S₀ − K·e^{−rT}`.
+* `bs_put_call_parity`: under `LognormalHyp` (no strike positivity), `C − P = S₀ − K·e^{−rT}`.
 
 ## References
 
@@ -119,7 +119,7 @@ theorem bs_put_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ∫ ω, Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q
       = K * Real.exp (-r * T) * Phi (-(bsd2 S_0 K r σ T)) -
         S_0 * Phi (-(bsd1 S_0 K r σ T)) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_1 : ℝ := bsd1 S_0 K r σ T with d_1_def
   set d_2 : ℝ := bsd2 S_0 K r σ T with d_2_def
   set μ_log : ℝ := (r - σ^2 / 2) * T
@@ -208,7 +208,7 @@ The payoff identity `(S − K)⁺ − (K − S)⁺ = S − K` integrated against
 theorem bs_put_call_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
-    (h : BSCallHyp Q S_0 K r σ T Z) :
+    (h : LognormalHyp Q S_0 r σ T Z) :
     (∫ ω, Real.exp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q)
       - (∫ ω, Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q)
       = S_0 - K * Real.exp (-r * T) := by

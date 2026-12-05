@@ -61,7 +61,6 @@ public import MathFin.Probability.Dependence.IndepPast
 public import MathFin.Probability.Analysis.IndepFreezing
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFin.Probability.Analysis.AffineMinorant
-public import MathFin.Probability.Analysis.Knots
 -- The exponential martingale of a process with independent increments
 public import MathFin.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFin.Probability.Jumps.PoissonRandomMeasure

@@ -97,7 +97,7 @@ theorem bsCall_asset_piece_integral
     ∫ ω, (Set.Ioi (-bsd2 S_0 K r σ T)).indicator
       (bsTerminal S_0 r σ T) (Z ω) ∂Q =
         S_0 * Real.exp (r * T) * Phi (bsd1 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_1 : ℝ := bsd1 S_0 K r σ T with d_1_def
   set d_2 : ℝ := bsd2 S_0 K r σ T with d_2_def
   set μ_log : ℝ := (r - σ ^ 2 / 2) * T with μ_log_def
@@ -170,7 +170,7 @@ theorem stockNumeraire_exercise_probability
     (∫ ω, (Set.Ioi (-bsd2 S_0 K r σ T)).indicator
       (fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z / S_0) (Z ω) ∂Q) =
         Phi (bsd1 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   -- Rewrite the indicator integrand:
   --   indicator (Ioi) (e^{-rT} · S_T / S_0) z =
   --   e^{-rT} / S_0 · indicator (Ioi) S_T z
@@ -195,7 +195,7 @@ theorem stockNumeraire_exercise_probability
   rw [integral_const_mul]
   -- Apply the asset-payoff integral identity
   rw [bsCall_asset_piece_integral
-        ⟨hS_0, hK, hσ, hT, hZ⟩]
+        ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩]
   -- Combine: (e^{-rT}/S_0) · S_0 · e^{rT} · Phi(d_1) = Phi(d_1)
   have h_exp : Real.exp (-(r * T)) * Real.exp (r * T) = 1 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]

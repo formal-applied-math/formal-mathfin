@@ -178,7 +178,7 @@ theorem mertonCallTerm_eq_integral {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ�
           max (bsTerminal (mertonSpot S_0 k Λ n) r (mertonVol σ δ T n) T z - K) 0
           ∂(gaussianReal 0 1) :=
   (bs_call_formula (Q := gaussianReal 0 1) (Z := id)
-    ⟨mertonSpot_pos hS_0 hk Λ n, hK, mertonVol_pos hσ hT n, hT, HasLaw.id⟩).symm
+    ⟨⟨mertonSpot_pos hS_0 hk Λ n, mertonVol_pos hσ hT n, hT, HasLaw.id⟩, hK⟩).symm
 
 /-- Each Merton put term is the discounted conditional expected payoff:
 `bs_put_formula` at the jump-adjusted parameters. -/
@@ -190,7 +190,7 @@ theorem mertonPutTerm_eq_integral {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥
           max (K - bsTerminal (mertonSpot S_0 k Λ n) r (mertonVol σ δ T n) T z) 0
           ∂(gaussianReal 0 1) :=
   (bs_put_formula (Q := gaussianReal 0 1) (Z := id)
-    ⟨mertonSpot_pos hS_0 hk Λ n, hK, mertonVol_pos hσ hT n, hT, HasLaw.id⟩).symm
+    ⟨⟨mertonSpot_pos hS_0 hk Λ n, mertonVol_pos hσ hT n, hT, HasLaw.id⟩, hK⟩).symm
 
 /-! ### Sandwich bounds for the conditional values
 

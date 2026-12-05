@@ -75,8 +75,6 @@ instance isProbabilityMeasure_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measur
     [IsProbabilityMeasure ν] : IsProbabilityMeasure (compoundPoissonMeasure Λ ν) :=
   by unfold compoundPoissonMeasure; infer_instance
 
-variable {Λ Λ₁ Λ₂ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν]
-
 /-- **The compound-Poisson law has characteristic function `exp(Λ(φ_ν(t) − 1))`.** For a fixed
 count `n` the sum of `n` independent summands of law `ν` has characteristic function `φ_ν(t)ⁿ`; the
 Poisson generating function over `ℂ` integrates the count out. -/

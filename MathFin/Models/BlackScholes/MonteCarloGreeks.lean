@@ -221,7 +221,7 @@ private lemma integral_discountedPayoff_eq_bsV {Q : Measure Ω} [IsProbabilityMe
     {S K r σ T : ℝ} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) Q) (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsV K r σ S T :=
-  integral_bsCall_payoff_eq_bsV ⟨hS, hK, hσ, hT, hZ⟩
+  integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 omit [IsProbabilityMeasure Q] in
 /-- The exercise-region bound in the delta computations: `σ√T − (−d₂) = d₁`. -/
@@ -388,7 +388,7 @@ first moments of `N(0,1)` and `N(σ√T,1)` reduce the discounted score-weighted
 theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) :
     ∫ ω, likelihoodRatioDeltaPayoff S K r σ T (Z ω) ∂Q = Phi (bsd1 S K r σ T) := by
-  obtain ⟨hS, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS, hσ, hT, hZ⟩, hK⟩ := h
   have hsq : (σ * Real.sqrt T) ^ 2 = σ ^ 2 * T := by rw [mul_pow, Real.sq_sqrt hT.le]
   have hmeas : AEStronglyMeasurable (fun z : ℝ ↦ likelihoodRatioDeltaPayoff S K r σ T z)
       (gaussianReal 0 1) := by

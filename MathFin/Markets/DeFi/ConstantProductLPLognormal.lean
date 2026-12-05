@@ -76,7 +76,7 @@ theorem integral_lpValue_lognormal {x0 y0 μ σ T : ℝ} {Z : Ω → ℝ} (hx0 :
   have h' : LognormalHyp Q 1 (μ / 2 - σ ^ 2 / 8) (σ / 2) T Z :=
     ⟨one_pos, half_pos h.σ_pos, h.T_pos, h.Z_law⟩
   simp_rw [hpt]
-  rw [integral_const_mul, expected_terminal_eq_forward (h'.toBSCallHyp one_pos), one_mul]
+  rw [integral_const_mul, expected_terminal_eq_forward h', one_mul]
 
 /-- **Expected value of holding the deposit** under the same lognormal price move:
 `E[x₀ · (r_T y₀ / x₀) + y₀] = y₀ · (exp (μ T) + 1)`. -/
@@ -89,7 +89,7 @@ theorem integral_hodlValue_lognormal {x0 y0 μ σ T : ℝ} {Z : Ω → ℝ} (hx0
     hodlPortfolioValue_eq x0 y0 _ hx0
   simp_rw [hpt]
   rw [integral_const_mul, integral_add (integrable_bsTerminal h.Z_law 1 μ σ T) (integrable_const 1),
-    expected_terminal_eq_forward (h.toBSCallHyp one_pos), one_mul]
+    expected_terminal_eq_forward h, one_mul]
   simp
 
 /-- **In expectation the LP position trails holding by the factor `exp (−σ² T / 8)`.** For a

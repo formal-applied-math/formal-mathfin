@@ -54,7 +54,7 @@ theorem second_deriv_nonpos_at_local_max {f : ℝ → ℝ} {x : ℝ}
   by_contra hn
   have hp : 0 < deriv (deriv f) x := lt_of_not_ge hn
   have hmin := isLocalMin_of_deriv_deriv_pos hp hm.deriv_eq_zero hc
-  have he : f =ᶠ[𝓝 x] (fun _ => f x) := by
+  have he : f =ᶠ[𝓝 x] (fun _ ↦ f x) := by
     filter_upwards [hm, hmin] with y hy hy'
     exact le_antisymm hy hy'
   have hzero := he.deriv.deriv_eq
@@ -81,9 +81,9 @@ compactness without differentiating the moving boundary. -/
 theorem movingStrip_isCompact {b : ℝ → ℝ} {R a T : ℝ}
     (hb : ContinuousOn b (Icc a T)) (hR : ∀ t ∈ Icc a T, b t ≤ R) :
     IsCompact (movingStrip b R a T) := by
-  let F : ℝ × ℝ → ℝ × ℝ := fun z => (b z.2 + (R - b z.2) * z.1, z.2)
-  have hbc : ContinuousOn (fun z : ℝ × ℝ => b z.2) (Icc (0 : ℝ) 1 ×ˢ Icc a T) :=
-    hb.comp continuousOn_snd (fun _ hz => hz.2)
+  let F : ℝ × ℝ → ℝ × ℝ := fun z ↦ (b z.2 + (R - b z.2) * z.1, z.2)
+  have hbc : ContinuousOn (fun z : ℝ × ℝ ↦ b z.2) (Icc (0 : ℝ) 1 ×ˢ Icc a T) :=
+    hb.comp continuousOn_snd (fun _ hz ↦ hz.2)
   have hF : ContinuousOn F (Icc (0 : ℝ) 1 ×ˢ Icc a T) :=
     (hbc.add ((continuousOn_const.sub hbc).mul continuousOn_fst)).prodMk continuousOn_snd
   have heq : F '' (Icc (0 : ℝ) 1 ×ˢ Icc a T) = movingStrip b R a T := by
@@ -114,10 +114,10 @@ lemma can also be reused for other compact space-time geometries. -/
 theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T : ℝ}
     (hQ : IsCompact (movingStrip b R a T))
     (hb : ContinuousOn b (Icc a T))
-    (hu : ContinuousOn (fun z : ℝ × ℝ => u z.1 z.2) (movingStrip b R a T))
+    (hu : ContinuousOn (fun z : ℝ × ℝ ↦ u z.1 z.2) (movingStrip b R a T))
     (htd : ∀ x t, a < t → t ≤ T → b t < x → x < R → DifferentiableAt ℝ (u x) t)
     (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R →
-      deriv (u x) t < deriv (deriv (fun y => u y t)) x + D x t * deriv (fun y => u y t) x)
+      deriv (u x) t < deriv (deriv (fun y ↦ u y t)) x + D x t * deriv (fun y ↦ u y t) x)
     (hinitial : ∀ x, b a ≤ x → x ≤ R → u x a ≤ 0)
     (hleft : ∀ t, a ≤ t → t ≤ T → u (b t) t ≤ 0)
     (hright : ∀ t, a ≤ t → t ≤ T → u R t ≤ 0) :
@@ -139,10 +139,10 @@ theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {
   have hspace : ∀ᶠ y in 𝓝 w.1, (y, w.2) ∈ movingStrip b R a T := by
     filter_upwards [Ioo_mem_nhds hbx hxR] with y hy
     exact ⟨hwa, hwT, hy.1.le, hy.2.le⟩
-  have hmspace : IsLocalMax (fun y => u y w.2) w.1 := by
+  have hmspace : IsLocalMax (fun y ↦ u y w.2) w.1 := by
     filter_upwards [hspace] with y hy
     exact hmax hy
-  have hcspace : ContinuousAt (fun y => u y w.2) w.1 := by
+  have hcspace : ContinuousAt (fun y ↦ u y w.2) w.1 := by
     exact Tendsto.comp (hu w ⟨hwa, hwT, hwb, hwR⟩) (tendsto_nhdsWithin_iff.mpr
       ⟨continuousAt_id.prodMk continuousAt_const, hspace⟩)
   have hbcont := hb w.2 ⟨hwa, hwT⟩
@@ -169,10 +169,10 @@ moving strip. No coefficient bound or boundary derivative is needed here:
 at an interior spatial maximum the drift term vanishes exactly. -/
 theorem parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T : ℝ}
     (hb : ContinuousOn b (Icc a T)) (hR : ∀ t ∈ Icc a T, b t ≤ R)
-    (hu : ContinuousOn (fun z : ℝ × ℝ => u z.1 z.2) (movingStrip b R a T))
+    (hu : ContinuousOn (fun z : ℝ × ℝ ↦ u z.1 z.2) (movingStrip b R a T))
     (htd : ∀ x t, a < t → t ≤ T → b t < x → x < R → DifferentiableAt ℝ (u x) t)
     (hpde : ∀ x t, a < t → t ≤ T → b t < x → x < R →
-      deriv (u x) t ≤ deriv (deriv (fun y => u y t)) x + D x t * deriv (fun y => u y t) x)
+      deriv (u x) t ≤ deriv (deriv (fun y ↦ u y t)) x + D x t * deriv (fun y ↦ u y t) x)
     (hinitial : ∀ x, b a ≤ x → x ≤ R → u x a ≤ 0)
     (hleft : ∀ t, a ≤ t → t ≤ T → u (b t) t ≤ 0)
     (hright : ∀ t, a ≤ t → t ≤ T → u R t ≤ 0) :
@@ -183,8 +183,8 @@ theorem parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T :
   have htime : 0 < z.2 - a + 1 := by have := hz.1; linarith
   let ε := u z.1 z.2 / (2 * (z.2 - a + 1))
   have hε : 0 < ε := div_pos hpos (by positivity)
-  let v : ℝ → ℝ → ℝ := fun x t => u x t - ε * (t - a + 1)
-  have hv : ContinuousOn (fun z : ℝ × ℝ => v z.1 z.2) (movingStrip b R a T) :=
+  let v : ℝ → ℝ → ℝ := fun x t ↦ u x t - ε * (t - a + 1)
+  have hv : ContinuousOn (fun z : ℝ × ℝ ↦ v z.1 z.2) (movingStrip b R a T) :=
     hu.sub
         (continuousOn_const.mul ((continuousOn_snd.sub continuousOn_const).add continuousOn_const))
   have hdt (x t : ℝ) (hat : a < t) (htT : t ≤ T) (hbx : b t < x) (hxR : x < R) :
@@ -193,20 +193,20 @@ theorem parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R a T :
       (((hasDerivAt_id t).sub_const a).add_const 1 |>.const_mul ε) using 1
     simp
   have hstrict (x t : ℝ) (hat : a < t) (htT : t ≤ T) (hbx : b t < x) (hxR : x < R) :
-      deriv (v x) t < deriv (deriv (fun y => v y t)) x + D x t * deriv (fun y => v y t) x := by
+      deriv (v x) t < deriv (deriv (fun y ↦ v y t)) x + D x t * deriv (fun y ↦ v y t) x := by
     rw [(hdt x t hat htT hbx hxR).deriv]
     simp only [v, deriv_sub_const_fun]
     have := hpde x t hat htT hbx hxR
     linarith
   have hvnonpos := strict_parabolic_maximum (movingStrip_isCompact hb hR) hb hv
-    (fun x t hat htT hbx hxR => (hdt x t hat htT hbx hxR).differentiableAt) hstrict
-    (fun x hbx hxR => by dsimp [v]; have := hinitial x hbx hxR; nlinarith)
-    (fun t hat htT => by
+    (fun x t hat htT hbx hxR ↦ (hdt x t hat htT hbx hxR).differentiableAt) hstrict
+    (fun x hbx hxR ↦ by dsimp [v]; have := hinitial x hbx hxR; nlinarith)
+    (fun t hat htT ↦ by
       dsimp [v]
       have := hleft t hat htT
       have : 0 ≤ ε * (t - a + 1) := mul_nonneg hε.le (by linarith)
       linarith)
-    (fun t hat htT => by
+    (fun t hat htT ↦ by
       dsimp [v]
       have := hright t hat htT
       have : 0 ≤ ε * (t - a + 1) := mul_nonneg hε.le (by linarith)

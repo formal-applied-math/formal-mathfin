@@ -16,7 +16,6 @@ signature is the sign of `a` (`formSignature_rankOne`).
 
 ## Main definitions
 
-* `sign`: the sign of a real number as an integer, `1`, `-1` or `0`.
 * `formSignature`: the signature `sigPos Q - sigNeg Q` of a real quadratic form.
 
 ## Main results
@@ -25,7 +24,7 @@ signature is the sign of `a` (`formSignature_rankOne`).
   `1 ≤ sigPos Q` if `Q v > 0` for some `v`.
 * `sigPos_le_one_of_rankOne`: if `Q x = a * (l x)²` for a linear form `l`, then `sigPos Q ≤ 1`.
 * `formSignature_rankOne`: if `Q x = a * (l x)²` and `l v ≠ 0` for some `v`, then
-  `formSignature Q = sign a`, with `a = 0` allowed.
+  `formSignature Q = SignType.sign a`, with `a = 0` allowed.
 
 ## References
 
@@ -40,9 +39,6 @@ rank-one quadratic form, signature of a form, MSC 15A63, MSC 12D10
 @[expose] public section
 
 namespace MathFin
-
-/-- The sign of a real number as an integer: `1`, `-1` or `0`. -/
-noncomputable def sign (x : ℝ) : ℤ := if 0 < x then 1 else if x < 0 then -1 else 0
 
 /-- The signature `sigPos − sigNeg` of a real quadratic form. -/
 noncomputable def formSignature {V : Type*} [AddCommGroup V] [Module ℝ V]
@@ -102,7 +98,7 @@ its coefficient; a zero coefficient is allowed. -/
 theorem formSignature_rankOne {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] (Q : QuadraticForm ℝ V) (l : V →ₗ[ℝ] ℝ)
     (v : V) (hv : l v ≠ 0) (a : ℝ) (hQ : ∀ x, Q x = a * (l x) ^ 2) :
-    formSignature Q = sign a := by
+    formSignature Q = SignType.sign a := by
   have hneg : ∀ x, (-Q) x = (-a)*(l x)^2 := by intro x; simp [hQ]
   rcases lt_trichotomy a 0 with ha | rfl | ha
   · have hp : sigPos Q = 0 := sigPos_eq_zero_of_nonpos Q (by
@@ -111,15 +107,15 @@ theorem formSignature_rankOne {V : Type*} [AddCommGroup V] [Module ℝ V]
       rw [hneg]; exact mul_pos (neg_pos.mpr ha) (sq_pos_of_ne_zero hv))
     have hnle := sigPos_le_one_of_rankOne (-Q) l (-a) hneg
     have hn : sigPos (-Q) = 1 := by omega
-    simp [formSignature, ← sigPos_neg, hp, hn, sign, ha, not_lt_of_ge ha.le]
+    simp [formSignature, ← sigPos_neg, hp, hn, ha]
   · have hp := sigPos_eq_zero_of_nonpos Q (by intro x; simp [hQ])
     have hn := sigPos_eq_zero_of_nonpos (-Q) (by intro x; simp [hneg])
-    simp [formSignature, ← sigPos_neg, hp, hn, sign]
+    simp [formSignature, ← sigPos_neg, hp, hn]
   · have hn : sigPos (-Q) = 0 := sigPos_eq_zero_of_nonpos (-Q) (by
       intro x; rw [hneg]; exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _))
     have hpp := one_le_sigPos_of_pos Q v (by rw [hQ]; exact mul_pos ha (sq_pos_of_ne_zero hv))
     have hple := sigPos_le_one_of_rankOne Q l a hQ
     have hp : sigPos Q = 1 := by omega
-    simp [formSignature, ← sigPos_neg, hp, hn, sign, ha]
+    simp [formSignature, ← sigPos_neg, hp, hn, ha]
 
 end MathFin

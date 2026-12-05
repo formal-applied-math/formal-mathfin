@@ -83,7 +83,7 @@ lemma exp_neg_mul_integral_put_gaussian_eq {r σ T S₀ K : ℝ}
     · rw [sub_self, zero_div]
     · rw [hvar]
   have hbs : BSCallHyp (gaussianReal μ_bs (σ ^ 2 * T).toNNReal) S₀ K r σ T
-      (fun x ↦ (x - μ_bs) / ν) := ⟨hS₀, hK, hσ, hT, hlaw⟩
+      (fun x ↦ (x - μ_bs) / ν) := ⟨⟨hS₀, hσ, hT, hlaw⟩, hK⟩
   have hpf := bs_put_formula hbs
   -- `bsTerminal S₀ r σ T ((x − μ_bs)/ν) = S₀ · eˣ`.
   have hterm : (fun x : ℝ ↦ Real.exp (-r * T) *

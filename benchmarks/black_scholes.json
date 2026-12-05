@@ -34,7 +34,7 @@
       "description": "C - P = S_0 - K e^{-rT}: the difference between European call and put prices under the BS hypothesis equals the spot minus the discounted strike. Direct algebraic corollary of bs_call_formula + bs_put_formula + Phi(d) + Phi(-d) = 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.Put\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- Put-call parity: C - P = S_0 - K e^{-rT}. -/\ntheorem put_call_parity\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ}\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    (∫ ω, Real.exp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q) -\n    (∫ ω, Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q)\n      = S_0 - K * Real.exp (-r * T) :=\n  MathFin.bs_put_call_parity h\n"
+        "lean": "import MathFin.Models.BlackScholes.Put\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- Put-call parity: C - P = S_0 - K e^{-rT}. -/\ntheorem put_call_parity\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ}\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    (∫ ω, Real.exp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q) -\n    (∫ ω, Real.exp (-r * T) * max (K - bsTerminal S_0 r σ T (Z ω)) 0 ∂Q)\n      = S_0 - K * Real.exp (-r * T) :=\n  MathFin.bs_put_call_parity h.toLognormalHyp\n"
       },
       "metadata": {
         "chapter": 9,
@@ -104,7 +104,7 @@
       "description": "F = S_0 e^{rT}: the no-arbitrage forward price equals the risk-neutral expectation of the terminal asset price under BSCallHyp.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.Forward\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- No-arbitrage forward price under BS lognormal hypothesis: E_Q[S_T] = S_0 e^{rT}. -/\ntheorem forward_price\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ}\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, bsTerminal S_0 r σ T (Z ω) ∂Q = S_0 * Real.exp (r * T) :=\n  MathFin.expected_terminal_eq_forward h\n"
+        "lean": "import MathFin.Models.BlackScholes.Forward\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- No-arbitrage forward price under BS lognormal hypothesis: E_Q[S_T] = S_0 e^{rT}. -/\ntheorem forward_price\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ}\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, bsTerminal S_0 r σ T (Z ω) ∂Q = S_0 * Real.exp (r * T) :=\n  MathFin.expected_terminal_eq_forward h.toLognormalHyp\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1647,7 +1647,7 @@
       "description": "Under the BS lognormal hypothesis, E_Q[S_T^n] = S_0^n · exp(n·r·T + n(n-1)/2 · σ²·T). Generalizes the forward (n=1) and second moment (n=2). Derivation: gaussian MGF at c = n·σ·√T.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.PowerOption\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem nthMoment_terminal_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (n : ℕ)\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, (bsTerminal S_0 r σ T (Z ω))^n ∂Q =\n      S_0^n *\n        Real.exp ((n : ℝ) * r * T + (n : ℝ) * ((n : ℝ) - 1) / 2 * σ^2 * T) :=\n  MathFin.nthMoment_terminal n h\n"
+        "lean": "import MathFin.Models.BlackScholes.PowerOption\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem nthMoment_terminal_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (n : ℕ)\n    (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, (bsTerminal S_0 r σ T (Z ω))^n ∂Q =\n      S_0^n *\n        Real.exp ((n : ℝ) * r * T + (n : ℝ) * ((n : ℝ) - 1) / 2 * σ^2 * T) :=\n  MathFin.nthMoment_terminal n h.toLognormalHyp\n"
       },
       "metadata": {
         "chapter": 14,

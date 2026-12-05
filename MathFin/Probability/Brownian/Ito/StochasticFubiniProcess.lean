@@ -36,7 +36,7 @@ hypotheses, and the blueprint node `thm:stochastic-fubini-process` stays on the 
 
 * `stochFubini_itoProcessCLM`: for each `t`, `∫ u, itoProcessCLM (φ u) t ∂ν = itoProcessCLM g t`
   in `L²(μ)`, on any filtration.
-* `exists_ae_forall_eq_of_countable_dense`: two a.s. continuous processes that agree a.s. at each
+* `ae_forall_eq_of_countable_dense`: two a.s. continuous processes that agree a.s. at each
   time of a countable dense set agree a.s. at all times of `[0, T]`.
 * `stochFubini_process`: the pathwise-in-`t` identity for given continuous, jointly measurable,
   dominated versions.

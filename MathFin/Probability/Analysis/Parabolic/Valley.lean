@@ -43,16 +43,14 @@ namespace MathFin
 open Set Filter
 open scoped Topology ContDiff
 
+/-- A local spatial minimum has nonnegative second derivative: the mirror of
+`second_deriv_nonpos_at_local_max`, applied to `-F`. -/
 theorem second_deriv_nonneg_at_local_min {F : ℝ → ℝ} {x : ℝ}
     (hm : IsLocalMin F x) (hc : ContinuousAt F x) : 0 ≤ deriv (deriv F) x := by
-  by_contra hn
-  have hneg := lt_of_not_ge hn
-  have hmax := isLocalMax_of_deriv_deriv_neg hneg hm.deriv_eq_zero hc
-  have he : F =ᶠ[𝓝 x] (fun _ => F x) := by
-    filter_upwards [hm,hmax] with y hy hy'
-    exact le_antisymm hy' hy
-  have hz := he.deriv.deriv_eq
-  simp only [deriv_const'] at hz
+  have h := second_deriv_nonpos_at_local_max hm.neg hc.neg
+  have h1 : deriv (fun y ↦ -F y) = fun y ↦ -deriv F y := deriv.neg'
+  have h2 : deriv (fun y ↦ -deriv F y) x = -deriv (deriv F) x := deriv.neg
+  rw [h1, h2] at h
   linarith
 
 /-- The smooth valley detector of `U` at the three points of `w`, less the time penalty
@@ -61,20 +59,20 @@ noncomputable def valleyOnTriple (U : ℝ → ℝ → ℝ) (δ η : ℝ) (w : Sp
   smoothValley δ (U w.1.1 w.1.2) (U w.2.1.1 w.2.1.2) (U w.2.2.1 w.2.2.2) - η*w.1.2
 
 theorem valleyOnTriple_continuousOn {U : ℝ → ℝ → ℝ} {Q : Set (ℝ × ℝ)}
-    (hU : ContinuousOn (fun z : ℝ × ℝ => U z.1 z.2) Q) (δ η : ℝ) :
+    (hU : ContinuousOn (fun z : ℝ × ℝ ↦ U z.1 z.2) Q) (δ η : ℝ) :
     ContinuousOn (valleyOnTriple U δ η) (orderedTriples Q) := by
-  have hx : ContinuousOn (fun w : SpaceTimeTriple => U w.1.1 w.1.2) (orderedTriples Q) :=
-    hU.comp (by fun_prop) (fun _ hw => hw.1.1)
-  have hy : ContinuousOn (fun w : SpaceTimeTriple => U w.2.1.1 w.2.1.2) (orderedTriples Q) :=
-    hU.comp (by fun_prop) (fun _ hw => hw.1.2.1)
-  have hz : ContinuousOn (fun w : SpaceTimeTriple => U w.2.2.1 w.2.2.2) (orderedTriples Q) :=
-    hU.comp (by fun_prop) (fun _ hw => hw.1.2.2)
+  have hx : ContinuousOn (fun w : SpaceTimeTriple ↦ U w.1.1 w.1.2) (orderedTriples Q) :=
+    hU.comp (by fun_prop) (fun _ hw ↦ hw.1.1)
+  have hy : ContinuousOn (fun w : SpaceTimeTriple ↦ U w.2.1.1 w.2.1.2) (orderedTriples Q) :=
+    hU.comp (by fun_prop) (fun _ hw ↦ hw.1.2.1)
+  have hz : ContinuousOn (fun w : SpaceTimeTriple ↦ U w.2.2.1 w.2.2.2) (orderedTriples Q) :=
+    hU.comp (by fun_prop) (fun _ hw ↦ hw.1.2.2)
   unfold valleyOnTriple smoothValley smoothMinimum smoothPositive
   exact ((hx.sub
       (((hx.sub hz).add (((hx.sub hz).pow 2).add continuousOn_const).sqrt).div_const 2)).sub
     ((hy.add ((hy.pow 2).add continuousOn_const).sqrt).div_const 2)).sub
     (continuousOn_const.mul
-        (show ContinuousOn (fun w : SpaceTimeTriple => w.1.2) (orderedTriples Q) by fun_prop))
+        (show ContinuousOn (fun w : SpaceTimeTriple ↦ w.1.2) (orderedTriples Q) by fun_prop))
 
 /-- No positive maximum of the smoothed valley detector minus a strictly
 increasing time penalty. Initial data need only be continuous and satisfy the
@@ -82,11 +80,11 @@ three-point shape inequality; no initial derivative convergence is required. -/
 theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {R T δ η : ℝ}
     (hδ : 0 < δ) (hη : 0 < η)
     (hb : ContinuousOn b (Icc 0 T)) (hbR : ∀ t ∈ Icc 0 T, b t ≤ R)
-    (hU : ContinuousOn (fun z : ℝ × ℝ => U z.1 z.2) (movingStrip b R 0 T))
+    (hU : ContinuousOn (fun z : ℝ × ℝ ↦ U z.1 z.2) (movingStrip b R 0 T))
     (hs : ∀ x t, 0 < t → t ≤ T → b t < x → x < R →
-      ContDiffAt ℝ 2 (fun z : ℝ × ℝ => U z.1 z.2) (x,t))
+      ContDiffAt ℝ 2 (fun z : ℝ × ℝ ↦ U z.1 z.2) (x,t))
     (hpde : ∀ x t, 0 < t → t ≤ T → b t < x → x < R →
-      deriv (U x) t = deriv (deriv (fun y => U y t)) x + D x t * deriv (fun y => U y t) x)
+      deriv (U x) t = deriv (deriv (fun y ↦ U y t)) x + D x t * deriv (fun y ↦ U y t) x)
     (hleft : ∀ t, 0 ≤ t → t ≤ T → U (b t) t ≤ 0)
     (hright : ∀ t, 0 ≤ t → t ≤ T → U R t ≤ 0)
     (hinit : ∀ x y z, b 0 ≤ x → x ≤ y → y ≤ z → z ≤ R →
@@ -125,7 +123,7 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
     intro he; have hh := hleft t hwx.1 hwx.2.1; rw [he] at hh; linarith)
   have hzR : z < R := lt_of_le_of_ne hwz.2.2.2 (by
     intro he; have hh := hright t hwx.1 hwx.2.1; rw [← he] at hh; linarith)
-  have hmX : IsLocalMax (fun a => U a t) x := by
+  have hmX : IsLocalMax (fun a ↦ U a t) x := by
     filter_upwards [Ioo_mem_nhds hbx hxy'] with a ha
     have hh := hmax (sameTimeTriple_mem hwx.1 hwx.2.1 ha.1.le ha.2.le hyz hzR.le)
     change smoothValley δ (U a t) (U y t) (U z t)-η*t ≤
@@ -133,7 +131,7 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
     apply (smoothMinimum_strictMono_left hδ (U z t)).le_iff_le.mp
     unfold smoothValley at hh
     linarith
-  have hmZ : IsLocalMax (fun a => U a t) z := by
+  have hmZ : IsLocalMax (fun a ↦ U a t) z := by
     filter_upwards [Ioo_mem_nhds hyz' hzR] with a ha
     have hh := hmax (sameTimeTriple_mem hwx.1 hwx.2.1 hbx.le hxy ha.1.le ha.2.le)
     change smoothValley δ (U x t) (U y t) (U a t)-η*t ≤
@@ -141,7 +139,7 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
     apply (smoothMinimum_strictMono_right hδ (U x t)).le_iff_le.mp
     unfold smoothValley at hh
     linarith
-  have hmY : IsLocalMin (fun a => U a t) y := by
+  have hmY : IsLocalMin (fun a ↦ U a t) y := by
     filter_upwards [Ioo_mem_nhds hxy' hyz'] with a ha
     have hh := hmax (sameTimeTriple_mem hwx.1 hwx.2.1 hbx.le ha.1.le ha.2.le hzR.le)
     change smoothValley δ (U x t) (U a t) (U z t)-η*t ≤
@@ -153,18 +151,18 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
   have hby := hbx.trans hxy'
   have hyR := hyz'.trans hzR
   have hbz := hby.trans hyz'
-  have hcx : ContinuousAt (fun a => U a t) x := by
-    exact Tendsto.comp (g := fun q : ℝ × ℝ => U q.1 q.2) (f := fun a : ℝ => (a,t))
+  have hcx : ContinuousAt (fun a ↦ U a t) x := by
+    exact Tendsto.comp (g := fun q : ℝ × ℝ ↦ U q.1 q.2) (f := fun a : ℝ ↦ (a,t))
       (hs x t ht hwx.2.1 hbx hxR).continuousAt
-      (show ContinuousAt (fun a : ℝ => (a,t)) x by fun_prop)
-  have hcy : ContinuousAt (fun a => U a t) y := by
-    exact Tendsto.comp (g := fun q : ℝ × ℝ => U q.1 q.2) (f := fun a : ℝ => (a,t))
+      (show ContinuousAt (fun a : ℝ ↦ (a,t)) x by fun_prop)
+  have hcy : ContinuousAt (fun a ↦ U a t) y := by
+    exact Tendsto.comp (g := fun q : ℝ × ℝ ↦ U q.1 q.2) (f := fun a : ℝ ↦ (a,t))
       (hs y t ht hwx.2.1 hby hyR).continuousAt
-      (show ContinuousAt (fun a : ℝ => (a,t)) y by fun_prop)
-  have hcz : ContinuousAt (fun a => U a t) z := by
-    exact Tendsto.comp (g := fun q : ℝ × ℝ => U q.1 q.2) (f := fun a : ℝ => (a,t))
+      (show ContinuousAt (fun a : ℝ ↦ (a,t)) y by fun_prop)
+  have hcz : ContinuousAt (fun a ↦ U a t) z := by
+    exact Tendsto.comp (g := fun q : ℝ × ℝ ↦ U q.1 q.2) (f := fun a : ℝ ↦ (a,t))
       (hs z t ht hwx.2.1 hbz hzR).continuousAt
-      (show ContinuousAt (fun a : ℝ => (a,t)) z by fun_prop)
+      (show ContinuousAt (fun a : ℝ ↦ (a,t)) z by fun_prop)
   have htx : deriv (U x) t ≤ 0 := by
     rw [hpde x t ht hwx.2.1 hbx hxR,hmX.deriv_eq_zero,mul_zero,add_zero]
     exact second_deriv_nonpos_at_local_max hmX hcx
@@ -176,19 +174,19 @@ theorem parabolic_smoothValley_nonpos {U D : ℝ → ℝ → ℝ} {b : ℝ → �
     exact second_deriv_nonneg_at_local_min hmY hcy
   have hdt (a : ℝ) (hba : b t < a) (haR : a < R) : HasDerivAt (U a) (deriv (U a) t) t :=
     ((hs a t ht hwx.2.1 hba haR).comp t
-      (show ContDiffAt ℝ 2 (fun s : ℝ => (a,s)) t by fun_prop)).differentiableAt
+      (show ContDiffAt ℝ 2 (fun s : ℝ ↦ (a,s)) t by fun_prop)).differentiableAt
           (by norm_num) |>.hasDerivAt
   have hd := (smoothValley_hasDeriv hδ (hdt x hbx hxR) (hdt y hby hyR) (hdt z hbz hzR)).sub
     ((hasDerivAt_id t).const_mul η)
   have htime : ∀ᶠ s in 𝓝[<] t, 0 ≤ s ∧ s ≤ T := by
-    filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds ht),self_mem_nhdsWithin] with s hs hst
+    filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds ht), self_mem_nhdsWithin] with s hs hst
     exact ⟨hs.le,(show s < t from hst).le.trans hwx.2.1⟩
   have hbs : ∀ᶠ s in 𝓝[<] t, b s < x :=
     ((hb t ⟨hwx.1,hwx.2.1⟩).mono_left
       (le_inf nhdsWithin_le_nhds (le_principal_iff.mpr htime))).eventually (Iio_mem_nhds hbx)
   have htm : ∀ᶠ s in 𝓝[<] t,
       smoothValley δ (U x s) (U y s) (U z s)-η*s ≤ smoothValley δ (U x t) (U y t) (U z t)-η*t := by
-    filter_upwards [htime,hbs] with s hs hsb
+    filter_upwards [htime, hbs] with s hs hsb
     exact hmax (sameTimeTriple_mem hs.1 hs.2 hsb.le hxy hyz hzR.le)
   have hnonneg := deriv_nonneg_at_left_max hd.differentiableAt htm
   rw [hd.deriv] at hnonneg
