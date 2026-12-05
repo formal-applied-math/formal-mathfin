@@ -453,10 +453,10 @@
     },
     "mart-thm-2.3.6": {
       "benchmark_file": "martingales.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.5,
-      "input_hash": "45e38e0025eb9ced6434a1335f82f6eefc1eba3a8767bf6dd71df9a386ac412a",
-      "verified_at_commit": "5a0ae0b"
+      "date": "2026-12-05",
+      "elapsed_s": 3.2,
+      "input_hash": "40b66d15008f41dd1b37e49d827973a8501c1616f6b9b06d9429439d27c4e74e",
+      "verified_at_commit": "7233a3d"
     },
     "mart-thm-2.4.3": {
       "benchmark_file": "martingales.json",
