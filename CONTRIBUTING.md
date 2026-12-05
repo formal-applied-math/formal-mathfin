@@ -96,6 +96,13 @@ cites the library lemma. Only a single-line wrapper may stay inline.
 - `description` states what the Lean proves, not the textbook theorem it is named after, and
   `metadata.formalization_scope` discloses any narrowing in full. Both are published in the
   dataset, so neither may claim more than the statement.
+- An entry touching a catalogued open problem (`docs/research-problems/`) says it solves the
+  problem only when its snippet restates the pinned statement that the comparator checks
+  (`docs/research-problems/README.md`, "How a solution is recorded"). An entry that proves a case,
+  or a weaker form, names that case and does not claim the problem.
+- A proof that was ported, vendored or drafted by a model records where it came from in
+  `metadata.provenance` (`source`, `upstream`, `note`, `model`). The dataset publishes it beside
+  `formalization_scope`.
 - The verification ledger (`verification_ledger.json`) records the input hash under which each
   entry last verified. After any `MathFin/` or benchmark edit, run
   `python3 -m tools.verify.ledger status`; re-verify stale rows with
