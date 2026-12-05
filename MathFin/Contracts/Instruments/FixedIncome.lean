@@ -111,6 +111,32 @@ theorem payFlows_add_equiv (t : ℕ → ℝ≥0) (a b : ℕ → Payoff ι) (n : 
       ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by simp only [Payoff.eval]; ring
 
+/-- **Schedules whose payoffs agree on every scenario are equivalent**: the schedule depends on its
+payoffs only through their values. -/
+theorem payFlows_equiv_of_eval_eq (t : ℕ → ℝ≥0) {a b : ℕ → Payoff ι} (n : ℕ)
+    (h : ∀ i < n, ∀ s : Scenario ι, (a i).eval s = (b i).eval s) :
+    payFlows t a n ≈ payFlows t b n := fun D s ↦ by
+  rw [pathPV_payFlows, pathPV_payFlows]
+  exact Finset.sum_congr rfl fun i hi ↦ by rw [h i (Finset.mem_range.1 hi) s]
+
+/-- **Schedules are additive, as classes**: the class of the schedule of the payment-by-payment sum
+is the sum of the classes (`payFlows_add_equiv`). -/
+theorem mk_payFlows_add (t : ℕ → ℝ≥0) (a b : ℕ → Payoff ι) (n : ℕ) :
+    Contract.Static.mk (payFlows t (fun i ↦ (a i).add (b i)) n)
+      = Contract.Static.mk (payFlows t a n) + Contract.Static.mk (payFlows t b n) :=
+  (Contract.Static.mk_eq_mk.2 (payFlows_add_equiv t a b n)).symm
+
+/-- **Schedules are subtractive, as classes**: the class of the schedule of the payment-by-payment
+difference is the difference of the classes. -/
+theorem mk_payFlows_sub (t : ℕ → ℝ≥0) (a b : ℕ → Payoff ι) (n : ℕ) :
+    Contract.Static.mk (payFlows t (fun i ↦ (a i).sub (b i)) n)
+      = Contract.Static.mk (payFlows t a n) - Contract.Static.mk (payFlows t b n) := by
+  apply Contract.Static.pvₗ_injective
+  funext D s
+  simp only [map_sub, Pi.sub_apply, Contract.Static.pvₗ_mk, pathPV_payFlows,
+    ← Finset.sum_sub_distrib, Payoff.eval]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
+
 /-- A schedule of payments pays at fixed dates. -/
 theorem payFlows_fixedDated (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ) :
     (payFlows t a n).FixedDated := by
