@@ -16,7 +16,7 @@ Both time slices are in continuation whenever the earlier one is. Dividing
 their difference by a positive stationary profile removes the discount term.
 Nonnegativity follows from the price's monotonicity in time, which the classical contract proves
 (`DividendPutSolution.price_monotoneOn`) and the stopping value has by its own argument; the
-lemmas that need it take it as the hypothesis `hmono`.
+lemmas that need it take a `MonotonePutSolution`.
 
 ## Main definitions
 
@@ -30,7 +30,7 @@ lemmas that need it take it as the hypothesis `hmono`.
 * `timeIncrement_continuousOn`, `incrementGauge_continuousOn`: for a
   `ContinuousBoundaryPutSolution` and `0 ≤ δ`, the increment and its gauge are continuous on
   `{t ≥ 0}`.
-* `timeIncrement_contDiffAt`, `incrementGauge_contDiffAt`: for a price monotone in time,
+* `timeIncrement_contDiffAt`, `incrementGauge_contDiffAt`: for a `MonotonePutSolution`,
   `0 ≤ δ`, `0 < t` and `b t < x`, both are `C²` near `(x, t)`.
 * `timeIncrement_equation`: at such `(x, t)` the time derivative of the increment equals the
   dividend spatial operator applied to the increment.
@@ -75,23 +75,29 @@ theorem timeIncrement_continuousOn (hp : ContinuousBoundaryPutSolution k h p b)
     (show ContinuousOn (fun z : ℝ × ℝ => (z.1,z.2+δ)) {z | 0 ≤ z.2} by fun_prop)
     (fun _ hz => add_nonneg hz hδ)).sub hp.price_continuous
 
-theorem timeIncrement_contDiffAt (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
+end ContinuousBoundaryPutSolution
+
+namespace MonotonePutSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+
+theorem timeIncrement_contDiffAt (hp : MonotonePutSolution k h p b)
+    {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
     ContDiffAt ℝ 2 (fun z : ℝ × ℝ => timeIncrement p δ z.1 z.2) (x,t) := by
   have htδ : 0 < t+δ := add_pos_of_pos_of_nonneg ht hδ
-  have hbδ : b (t+δ) ≤ b t := hp.boundary_antitoneOn_of_monotoneOn hmono ht.le htδ.le (by linarith)
+  have hbδ : b (t+δ) ≤ b t := hp.boundary_antitoneOn ht.le htδ.le (by linarith)
   have h₁ : ContDiffAt ℝ 2 (fun z : ℝ × ℝ => p z.1 (z.2+δ)) (x,t) := by
     simpa only [Function.comp_def] using
       ((hp.price_contDiffAt htδ (hbδ.trans_lt hx)).of_le (WithTop.coe_le_coe.mpr le_top)).comp (x,t)
       (show ContDiffAt ℝ 2 (fun z : ℝ × ℝ => (z.1,z.2+δ)) (x,t) by fun_prop)
   exact h₁.sub ((hp.price_contDiffAt ht hx).of_le (WithTop.coe_le_coe.mpr le_top))
 
-theorem timeIncrement_equation (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
+theorem timeIncrement_equation (hp : MonotonePutSolution k h p b)
+    {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
     deriv (timeIncrement p δ x) t =
       dividendSpatialOperator k h (fun y => timeIncrement p δ y t) x := by
   have htδ : 0 < t+δ := add_pos_of_pos_of_nonneg ht hδ
-  have hbδ : b (t+δ) ≤ b t := hp.boundary_antitoneOn_of_monotoneOn hmono ht.le htδ.le (by linarith)
+  have hbδ : b (t+δ) ≤ b t := hp.boundary_antitoneOn ht.le htδ.le (by linarith)
   have hs₀ := hp.price_contDiffAt ht hx
   have hs₁ := hp.price_contDiffAt htδ (hbδ.trans_lt hx)
   have hd₀ : DifferentiableAt ℝ (p x) t :=
@@ -122,6 +128,12 @@ theorem timeIncrement_equation (hp : ContinuousBoundaryPutSolution k h p b)
   unfold dividendSpatialOperator
   ring
 
+end MonotonePutSolution
+
+namespace ContinuousBoundaryPutSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+
 theorem incrementGauge_continuousOn (hp : ContinuousBoundaryPutSolution k h p b)
     {δ : ℝ} (hδ : 0 ≤ δ) :
     ContinuousOn (fun z : ℝ × ℝ => incrementGauge p k h δ z.1 z.2) {z | 0 ≤ z.2} := by
@@ -129,20 +141,26 @@ theorem incrementGauge_continuousOn (hp : ContinuousBoundaryPutSolution k h p b)
   exact (hp.timeIncrement_continuousOn hδ).div
     ((hf.smooth.continuous.comp continuous_fst).continuousOn) (fun z _ => (hf.pos z.1).ne')
 
-theorem incrementGauge_contDiffAt (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
+end ContinuousBoundaryPutSolution
+
+namespace MonotonePutSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+
+theorem incrementGauge_contDiffAt (hp : MonotonePutSolution k h p b)
+    {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
     ContDiffAt ℝ 2 (fun z : ℝ × ℝ => incrementGauge p k h δ z.1 z.2) (x,t) := by
   have hf := profile_data (β := k-h-1) hp.rate_pos.le
-  exact (hp.timeIncrement_contDiffAt hmono hδ ht hx).div
+  exact (hp.timeIncrement_contDiffAt hδ ht hx).div
     ((hf.smooth.of_le (WithTop.coe_le_coe.mpr le_top)).contDiffAt.comp (x,t) contDiffAt_fst)
     (hf.pos x).ne'
 
-theorem incrementGauge_equation (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
+theorem incrementGauge_equation (hp : MonotonePutSolution k h p b)
+    {δ x t : ℝ} (hδ : 0 ≤ δ) (ht : 0 < t) (hx : b t < x) :
     deriv (incrementGauge p k h δ x) t =
       deriv (deriv (fun y => incrementGauge p k h δ y t)) x +
         incrementDrift k h x*deriv (fun y => incrementGauge p k h δ y t) x := by
-  have hs := hp.timeIncrement_contDiffAt hmono hδ ht hx
+  have hs := hp.timeIncrement_contDiffAt hδ ht hx
   have hsx : ContDiffAt ℝ 2 (fun y => timeIncrement p δ y t) x := by
     simpa only [Function.comp_def] using hs.comp x
       (show ContDiffAt ℝ 2 (fun y : ℝ => (y,t)) x by fun_prop)
@@ -151,7 +169,7 @@ theorem incrementGauge_equation (hp : ContinuousBoundaryPutSolution k h p b)
         (by norm_num)
   have hf : ProfileData ((k-h-1)-0) k (profile (k-h-1) k) := by
     simpa only [sub_zero] using profile_data (β := k-h-1) hp.rate_pos.le
-  have he := gauge_equation (c := 0) (d := 0) hf hsx hst (hp.timeIncrement_equation hmono hδ ht hx)
+  have he := gauge_equation (c := 0) (d := 0) hf hsx hst (hp.timeIncrement_equation hδ ht hx)
   have hfun : Comparison.gauge (timeIncrement p δ) (profile (k-h-1) k) 0 0 =
       incrementGauge p k h δ := by
     funext y s
@@ -159,11 +177,17 @@ theorem incrementGauge_equation (hp : ContinuousBoundaryPutSolution k h p b)
   rw [hfun] at he
   simpa only [zero_mul,add_zero,sub_zero,incrementDrift,logSlope,mul_div_assoc] using he
 
-theorem incrementGauge_nonneg (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) {δ t : ℝ} (hδ : 0 ≤ δ) (ht : 0 ≤ t) (x : ℝ) :
+theorem incrementGauge_nonneg (hp : MonotonePutSolution k h p b)
+    {δ t : ℝ} (hδ : 0 ≤ δ) (ht : 0 ≤ t) (x : ℝ) :
     0 ≤ incrementGauge p k h δ x t :=
-  div_nonneg (sub_nonneg.mpr (hmono x (mem_Ici.mpr ht) (mem_Ici.mpr (by linarith)) (by linarith)))
-    ((profile_data hp.rate_pos.le).pos x).le
+  div_nonneg (sub_nonneg.mpr (hp.price_monotoneOn x (mem_Ici.mpr ht) (mem_Ici.mpr (by linarith))
+    (by linarith))) ((profile_data hp.rate_pos.le).pos x).le
+
+end MonotonePutSolution
+
+namespace ContinuousBoundaryPutSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 
 theorem incrementGauge_initial_pos (hp : ContinuousBoundaryPutSolution k h p b)
     {δ x : ℝ} (hδ : 0 < δ) (hx : 0 < x) : 0 < incrementGauge p k h δ x 0 := by

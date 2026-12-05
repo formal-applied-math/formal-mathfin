@@ -126,10 +126,10 @@ theorem itoContinuousMod_correlated (hP : IndependentPair ℱ B Z μ)
       itoContinuousMod_continuousOn hP.right T hP.right.measurable_eval hZc φ] with ω h1 h2
     exact (continuousOn_const.mul h1).add (continuousOn_const.mul h2)
   · have hrot := hP.itoIntegral_correlated hρ t (restrictKernel ht φ)
-    rw [itoIntegralCLM_T_restrictKernel (hP.correlated_brownian hρ) ht
+    rw [itoIntegralCLMT_restrictKernel (hP.correlated_brownian hρ) ht
         (hP.correlated_brownian hρ).measurable_eval,
-      itoIntegralCLM_T_restrictKernel hP.left ht hP.left.measurable_eval,
-      itoIntegralCLM_T_restrictKernel hP.right ht hP.right.measurable_eval] at hrot
+      itoIntegralCLMT_restrictKernel hP.left ht hP.left.measurable_eval,
+      itoIntegralCLMT_restrictKernel hP.right ht hP.right.measurable_eval] at hrot
     filter_upwards [itoContinuousMod_modification (hP.correlated_brownian hρ) T
         (hP.correlated_brownian hρ).measurable_eval hWc φ ht,
       itoContinuousMod_modification hP.left T hP.left.measurable_eval hBc φ ht,

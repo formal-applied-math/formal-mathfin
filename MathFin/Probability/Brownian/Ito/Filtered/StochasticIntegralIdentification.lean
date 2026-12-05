@@ -49,10 +49,8 @@ theorem lifted_modification_ae_eq_integrator (hB : IsFilteredPreBrownian B ℱ �
       =ᵐ[μ] integrator T hB.measurable_eval φ hB.toIsPreBrownianReal t := by
   have h := CommonContinuous.itoContinuousMod_modification hB T hB.measurable_eval hpath
     (lpLift (natural_le hB) T φ) (min_le_right t T)
-  have e := (process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
-        hB.measurable_eval)
-    hB T (min t T) φ).trans (process_natural_eq hB.toIsPreBrownianReal hB.measurable_eval T (min
-          t T) φ)
+  have e := process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
+        hB.measurable_eval) hB T (min t T) φ
   exact h.trans (Filter.Eventually.of_forall fun ω ↦ congrArg (fun z : Lp ℝ 2 μ ↦ z ω) e)
 
 

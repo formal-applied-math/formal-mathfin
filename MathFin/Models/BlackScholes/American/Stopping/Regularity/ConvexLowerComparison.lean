@@ -98,7 +98,7 @@ theorem canonicalPrice_no_positive_convex_lower_max {k h x t : ℝ} {U : ℝ →
   have hd : DifferentiableAt ℝ (fun s => V (x,s)) t :=
     (hV.comp (f := fun s : ℝ => (x,s)) t (by fun_prop)).differentiableAt (by norm_num)
   have hdt := deriv_nonneg_at_left_max hd htime
-  have hddx := second_deriv_nonpos_at_local_max hspace
+  have hddx := hspace.deriv_deriv_nonpos
     (hV.continuousAt.comp (f := fun y : ℝ => (y,t)) (by fun_prop))
   have hsum := pricingOperator_add hV hp k h
   simp only [V,sub_add_cancel] at hsum

@@ -622,18 +622,6 @@ section Assembly
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
 
-omit [IsProbabilityMeasure μ] in
-/-- **The withDensity transport `∫_A h dQ = ∫_A h·Z dμ`** for a nonnegative `AEStronglyMeasurable`
-density `Z` (an `Lp`-representative density is only a.e. strongly measurable, so the `AEMeasurable`
-variant is needed; a measurable density is a special case). -/
-lemma setIntegral_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable Z μ)
-    (hZpos : ∀ ω, 0 ≤ Z ω) (h : Ω → ℝ) {A : Set Ω} (hA : MeasurableSet A) :
-    ∫ ω in A, h ω ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)) = ∫ ω in A, h ω * Z ω ∂μ := by
-  rw [setIntegral_withDensity_eq_setIntegral_toReal_smul₀ hZ.aemeasurable.ennreal_ofReal.restrict
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) h hA]
-  refine setIntegral_congr_ae hA (ae_of_all _ fun ω _ ↦ ?_)
-  rw [ENNReal.toReal_ofReal (hZpos ω), smul_eq_mul, mul_comm]
-
 /-- The predictable Itô integral `∫₀ᵀ θ dB` as a genuine function — a chosen `Lp`-representative of
 the CLM value `itoIntegralCLM θ̂`. Predictable counterpart of `itoIntCont` (they agree:
 `itoIntPred_eq_itoIntCont`). -/

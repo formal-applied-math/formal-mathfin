@@ -93,12 +93,12 @@ theorem IndependentPair.itoIntegral_rotation (h : IndependentPair ℱ B Z μ)
       a • itoIntegralCLMT h.left T f + b • itoIntegralCLMT h.right T f := by
   have he : (fun g => itoIntegralCLMT (h.linear_brownian a b hab) T g) =
       (fun g => a • itoIntegralCLMT h.left T g + b • itoIntegralCLMT h.right T g) := by
-    apply (simpleAssembly_T_denseRange (μ := μ) T ℱ).equalizer
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
       (itoIntegralCLMT (h.linear_brownian a b hab) T).continuous
       (((itoIntegralCLMT h.left T).continuous.const_smul a).add
         ((itoIntegralCLMT h.right T).continuous.const_smul b))
     funext V
-    simp only [Function.comp_apply, Pi.add_apply, Pi.smul_apply, itoIntegralCLM_T_simpleAssembly]
+    simp only [Function.comp_apply, Pi.add_apply, Pi.smul_apply, itoIntegralCLMT_simpleAssembly]
     exact h.itoSimpleLp_rotation a b hab V.val
   exact congrFun he f
 

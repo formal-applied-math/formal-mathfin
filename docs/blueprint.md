@@ -120,7 +120,6 @@ graph TD
   contractValue["Value of a contract"]:::proved
   hestonTransform["The explicit Heston transform"]:::proved
   hjmModel["Heath–Jarrow–Morton model"]:::proved
-  itoIntegralClm["Itô integral and Itô isometry"]:::proved
   mertonDefaultProbability["Merton's default probability"]:::proved
   pricingMeasure["Pricing measure"]:::proved
   valueAtRisk["Value-at-risk"]:::proved
@@ -150,7 +149,6 @@ graph TD
   frechetHoeffding["Fréchet–Hoeffding bounds"]:::proved
   futuresBasisConvergence["Contango, backwardation and basis convergence"]:::proved
   gaussianQuantile["Gaussian quantile function"]:::proved
-  girsanovBrownianCharacterisation["Girsanov's theorem"]:::proved
   hansenJagannathanBound["The Hansen–Jagannathan bound"]:::proved
   impliedVolExistence["Implied volatility for every arbitrage-free price"]:::proved
   intensityDefaultModel["Intensity model of default"]:::proved
@@ -182,10 +180,10 @@ graph TD
   willowTreeBrownianCovariance["The willow tree reproduces Brownian covariance"]:::proved
   expectedShortfall["Expected shortfall"]:::proved
   gaussianFactorCopula["One-factor Gaussian copula"]:::proved
+  itoIntegralClm["Itô integral and Itô isometry"]:::proved
   pricingFunctional["The pricing functional"]:::proved
   aaveLiquidationKmv["Liquidation of a lending position is Merton default"]:::proved
   binomialAmericanMarket["The binomial American put is the market's American price"]:::proved
-  blackScholesMarket["Black–Scholes is a market"]:::proved
   black76Caplet["Black's caplet formula, given a lognormal forward rate"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
   coherentRiskRepresentation["Robust representation of coherent risk measures on a finite space"]:::proved
@@ -194,14 +192,13 @@ graph TD
   dmwFtap["Dalang–Morton–Willinger FTAP for one asset on a general space"]:::proved
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   gaussianPortfolioVar["Value-at-risk of a Gaussian portfolio"]:::proved
+  girsanovBrownianCharacterisation["Girsanov's theorem"]:::proved
   hestonPde["The explicit Heston transform solves the pricing equation"]:::proved
   impliedVolNewton["Bracketed iteration with a Newton proposal: enclosure and bisection rate"]:::proved
-  itoFormulaC2["Itô's formula"]:::proved
   keyRateDuration["Key-rate durations"]:::proved
   kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
   logUtilityAcceptance["Acceptance sets from expected utility"]:::proved
   marketFtap["The fundamental theorem of asset pricing for a market"]:::proved
-  martingaleRepresentation["Martingale representation theorem"]:::proved
   mertonStructuralDefault["Merton's structural model of default"]:::proved
   oneDateMarket["The one-date market and its pricing measures"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
@@ -211,7 +208,6 @@ graph TD
   secondFtap["Second fundamental theorem on a finite space"]:::proved
   sklar["Sklar's theorem"]:::proved
   staticParity["Static parity"]:::proved
-  stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   superhedgingCoherent["The superhedging price is a coherent risk measure"]:::proved
   tangentPortfolioEfficient["Tangent portfolio"]:::proved
   trancheLegPrice["A CDO tranche leg is a contract"]:::proved
@@ -219,16 +215,14 @@ graph TD
   vasicekMarket["The Vasicek bond market"]:::proved
   vasicekShortRateLaw["The Vasicek short rate is Gaussian"]:::proved
   vonNeumannMorgenstern["von Neumann–Morgenstern representation theorem"]:::proved
-  americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   americanPutPremium["American put early-exercise premium"]:::proved
   aptPricing["APT exact-factor pricing"]:::proved
   bachelierCall["Bachelier call price formula"]:::proved
   balancerInvariant["Balancer constant-mean AMM"]:::proved
   binomialKnockInMarket["The binomial market prices the knock-in by reflection"]:::proved
-  bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
+  blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
-  bsDeltaHedge["Black–Scholes delta hedging"]:::proved
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -239,13 +233,12 @@ graph TD
   forwardStartCall["The forward-start call in the Black–Scholes market"]:::proved
   glostenMilgromPricingMeasure["The Glosten–Milgrom quote sequence is a martingale for the dealer's measure"]:::proved
   hedgedPositionRisk["Risk of a hedged position"]:::proved
-  hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   hestonCf["Heston log-price characteristic function"]:::proved
   hoeffdingCovariance["Hoeffding's covariance identity"]:::proved
   immunizationMarketPrice["Immunization for market prices"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   interestRateParity["Covered interest-rate parity"]:::proved
-  itoProductRule["Itô's product rule"]:::proved
+  itoFormulaC2["Itô's formula"]:::proved
   jumpDiffusionMarket["The jump-diffusion market at one date"]:::proved
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
   kyleEquilibrium["Kyle single-period equilibrium"]:::proved
@@ -258,26 +251,33 @@ graph TD
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   marketHansenJagannathan["The Hansen–Jagannathan bound for a market with a pricing measure"]:::proved
   marketSdfCapm["The security market line for a market with a pricing measure"]:::proved
+  martingaleRepresentation["Martingale representation theorem"]:::proved
   putCallParity["Put-call parity"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   rockafellarUryasev["Rockafellar–Uryasev formula"]:::proved
   schwartzCommodityFutures["Schwartz commodity futures price"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
+  stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   superhedgingDuality["Superhedging duality, one period and finitely many states"]:::proved
-  timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   trinomialMomentMatching["Trinomial lattice step as a pricing measure"]:::proved
   vasicekPriceSolvesPde["The Vasicek market price solves the Vasicek PDE"]:::proved
   zeroCouponBondPrice["The zero-coupon bond price is a price"]:::proved
+  americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
+  bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsArbitrageFreePrice["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
+  bsDeltaHedge["Black–Scholes delta hedging"]:::proved
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
+  hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
+  itoProductRule["Itô's product rule"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   keyRateMarketPrice["Key-rate durations for market prices"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
+  timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   kellyIsLogOptimal["The Kelly wealth is the numéraire portfolio of the betting market"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
@@ -458,8 +458,6 @@ graph TD
   hestonAffineIntercept --> hestonTransform
   brownianMotion --> hjmModel
   brownianNaturalFiltration --> hjmModel
-  brownianMotion --> itoIntegralClm
-  brownianNaturalFiltration --> itoIntegralClm
   standardNormalCdf --> mertonDefaultProbability
   market --> pricingMeasure
   quantile --> valueAtRisk
@@ -500,9 +498,6 @@ graph TD
   copula --> frechetHoeffding
   fxForward --> futuresBasisConvergence
   quantile --> gaussianQuantile
-  brownianMotion --> girsanovBrownianCharacterisation
-  brownianNaturalFiltration --> girsanovBrownianCharacterisation
-  continuousDoleansExponential --> girsanovBrownianCharacterisation
   sharpeRatio --> hansenJagannathanBound
   standardNormalCdf --> impliedVolExistence
   hazardSurvival --> intensityDefaultModel
@@ -554,6 +549,9 @@ graph TD
   quantile --> gaussianFactorCopula
   standardNormalCdf --> gaussianFactorCopula
   quantileTransform --> gaussianFactorCopula
+  brownianMotion --> itoIntegralClm
+  brownianNaturalFiltration --> itoIntegralClm
+  commonFiltrationItoIntegral --> itoIntegralClm
   contract --> pricingFunctional
   contractValue --> pricingFunctional
   market --> pricingFunctional
@@ -567,14 +565,6 @@ graph TD
   snellEnvelope --> binomialAmericanMarket
   americanPriceSnellEnvelope --> binomialAmericanMarket
   snellEnvelope --> binomialAmericanMarket
-  brownianMotion --> blackScholesMarket
-  brownianNaturalFiltration --> blackScholesMarket
-  continuousDoleansExponential --> blackScholesMarket
-  gbm --> blackScholesMarket
-  market --> blackScholesMarket
-  pricingMeasure --> blackScholesMarket
-  exponentialMartingaleIndependentIncrements --> blackScholesMarket
-  girsanovBrownianCharacterisation --> blackScholesMarket
   blackScholesLaw --> black76Caplet
   contract --> black76Caplet
   contractValue --> black76Caplet
@@ -604,14 +594,14 @@ graph TD
   quantile --> gaussianPortfolioVar
   valueAtRisk --> gaussianPortfolioVar
   gaussianQuantile --> gaussianPortfolioVar
+  brownianMotion --> girsanovBrownianCharacterisation
+  brownianNaturalFiltration --> girsanovBrownianCharacterisation
+  commonFiltrationItoIntegral --> girsanovBrownianCharacterisation
+  continuousDoleansExponential --> girsanovBrownianCharacterisation
   hestonAffineIntercept --> hestonPde
   hestonTransform --> hestonPde
   standardNormalCdf --> impliedVolNewton
   impliedVolExistence --> impliedVolNewton
-  brownianMotion --> itoFormulaC2
-  brownianNaturalFiltration --> itoFormulaC2
-  commonFiltrationItoIntegral --> itoFormulaC2
-  itoIntegralClm --> itoFormulaC2
   contract --> keyRateDuration
   contractValue --> keyRateDuration
   emm --> kyleMarketPricingMeasure
@@ -624,11 +614,6 @@ graph TD
   pricingMeasure --> marketFtap
   firstFtap --> marketFtap
   martingaleTransform --> marketFtap
-  brownianMotion --> martingaleRepresentation
-  brownianNaturalFiltration --> martingaleRepresentation
-  commonFiltrationItoIntegral --> martingaleRepresentation
-  itoIntegralClm --> martingaleRepresentation
-  exponentialMartingaleIndependentIncrements --> martingaleRepresentation
   blackScholesLaw --> mertonStructuralDefault
   mertonDefaultProbability --> mertonStructuralDefault
   standardNormalCdf --> mertonStructuralDefault
@@ -636,6 +621,7 @@ graph TD
   pricingMeasure --> oneDateMarket
   brownianMotion --> physicalMeasurePricing
   brownianNaturalFiltration --> physicalMeasurePricing
+  commonFiltrationItoIntegral --> physicalMeasurePricing
   continuousDoleansExponential --> physicalMeasurePricing
   contract --> physicalMeasurePricing
   contractValue --> physicalMeasurePricing
@@ -657,9 +643,6 @@ graph TD
   quantileTransform --> sklar
   contract --> staticParity
   contractValue --> staticParity
-  brownianMotion --> stochasticFubini
-  brownianNaturalFiltration --> stochasticFubini
-  itoIntegralClm --> stochasticFubini
   coherentRiskMeasure --> superhedgingCoherent
   convexRiskMeasure --> superhedgingCoherent
   superhedgingPriceLowerBound --> superhedgingCoherent
@@ -678,15 +661,9 @@ graph TD
   wienerIntegral --> vasicekShortRateLaw
   expectedUtility --> vonNeumannMorgenstern
   expectedUtilityAxioms --> vonNeumannMorgenstern
-  brownianMotion --> americanPutBoundaryConvex
-  brownianNaturalFiltration --> americanPutBoundaryConvex
-  commonFiltrationItoIntegral --> americanPutBoundaryConvex
-  snellEnvelope --> americanPutBoundaryConvex
-  americanPutOptimalExercise --> americanPutBoundaryConvex
-  feynmanKacHeatEq --> americanPutBoundaryConvex
-  itoFormulaC2 --> americanPutBoundaryConvex
   brownianMotion --> americanPutDominatesEuropean
   brownianNaturalFiltration --> americanPutDominatesEuropean
+  commonFiltrationItoIntegral --> americanPutDominatesEuropean
   continuousDoleansExponential --> americanPutDominatesEuropean
   contract --> americanPutDominatesEuropean
   contractValue --> americanPutDominatesEuropean
@@ -727,19 +704,19 @@ graph TD
   pricingFunctional --> binomialKnockInMarket
   pricingMeasure --> binomialKnockInMarket
   binomialBarrierReflection --> binomialKnockInMarket
-  americanPrice --> bsAmericanMarket
-  brownianMotion --> bsAmericanMarket
-  brownianNaturalFiltration --> bsAmericanMarket
-  continuousDoleansExponential --> bsAmericanMarket
-  gbm --> bsAmericanMarket
-  market --> bsAmericanMarket
-  pricingMeasure --> bsAmericanMarket
-  snellEnvelope --> bsAmericanMarket
-  blackScholesMarket --> bsAmericanMarket
-  girsanovBrownianCharacterisation --> bsAmericanMarket
+  brownianMotion --> blackScholesMarket
+  brownianNaturalFiltration --> blackScholesMarket
+  commonFiltrationItoIntegral --> blackScholesMarket
+  continuousDoleansExponential --> blackScholesMarket
+  gbm --> blackScholesMarket
+  market --> blackScholesMarket
+  pricingMeasure --> blackScholesMarket
+  exponentialMartingaleIndependentIncrements --> blackScholesMarket
+  girsanovBrownianCharacterisation --> blackScholesMarket
   blackScholesLaw --> bsCall
   brownianMotion --> bsCall
   brownianNaturalFiltration --> bsCall
+  commonFiltrationItoIntegral --> bsCall
   continuousDoleansExponential --> bsCall
   contract --> bsCall
   contractValue --> bsCall
@@ -749,14 +726,6 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
-  blackScholesLaw --> bsDeltaHedge
-  brownianMotion --> bsDeltaHedge
-  brownianNaturalFiltration --> bsDeltaHedge
-  commonFiltrationItoIntegral --> bsDeltaHedge
-  standardNormalCdf --> bsDeltaHedge
-  bsDelta --> bsDeltaHedge
-  feynmanKacHeatEq --> bsDeltaHedge
-  itoFormulaC2 --> bsDeltaHedge
   blackScholesLaw --> crrBsConvergence
   coinFlipMeasure --> crrBsConvergence
   contract --> crrBsConvergence
@@ -796,6 +765,7 @@ graph TD
   blackScholesLaw --> forwardStartCall
   brownianMotion --> forwardStartCall
   brownianNaturalFiltration --> forwardStartCall
+  commonFiltrationItoIntegral --> forwardStartCall
   continuousDoleansExponential --> forwardStartCall
   contract --> forwardStartCall
   contractValue --> forwardStartCall
@@ -816,20 +786,6 @@ graph TD
   quantile --> hedgedPositionRisk
   valueAtRisk --> hedgedPositionRisk
   binomialRepresentation --> hedgedPositionRisk
-  blackScholesLaw --> hestonBsMarketLimit
-  brownianMotion --> hestonBsMarketLimit
-  brownianNaturalFiltration --> hestonBsMarketLimit
-  continuousDoleansExponential --> hestonBsMarketLimit
-  contract --> hestonBsMarketLimit
-  contractValue --> hestonBsMarketLimit
-  gbm --> hestonBsMarketLimit
-  hestonAffineIntercept --> hestonBsMarketLimit
-  hestonTransform --> hestonBsMarketLimit
-  market --> hestonBsMarketLimit
-  pricingFunctional --> hestonBsMarketLimit
-  pricingMeasure --> hestonBsMarketLimit
-  blackScholesMarket --> hestonBsMarketLimit
-  girsanovBrownianCharacterisation --> hestonBsMarketLimit
   brownianMotion --> hestonCf
   brownianNaturalFiltration --> hestonCf
   commonFiltrationItoIntegral --> hestonCf
@@ -853,10 +809,10 @@ graph TD
   market --> interestRateParity
   pricingFunctional --> interestRateParity
   statePricePricing --> interestRateParity
-  brownianMotion --> itoProductRule
-  brownianNaturalFiltration --> itoProductRule
-  commonFiltrationItoIntegral --> itoProductRule
-  itoFormulaC2 --> itoProductRule
+  brownianMotion --> itoFormulaC2
+  brownianNaturalFiltration --> itoFormulaC2
+  commonFiltrationItoIntegral --> itoFormulaC2
+  itoIntegralClm --> itoFormulaC2
   jumpDiffusionLogReturn --> jumpDiffusionMarket
   market --> jumpDiffusionMarket
   pricingMeasure --> jumpDiffusionMarket
@@ -932,6 +888,11 @@ graph TD
   pricingFunctional --> marketSdfCapm
   pricingMeasure --> marketSdfCapm
   sdfCapmHansenJagannathan --> marketSdfCapm
+  brownianMotion --> martingaleRepresentation
+  brownianNaturalFiltration --> martingaleRepresentation
+  commonFiltrationItoIntegral --> martingaleRepresentation
+  itoIntegralClm --> martingaleRepresentation
+  exponentialMartingaleIndependentIncrements --> martingaleRepresentation
   contract --> putCallParity
   contractValue --> putCallParity
   staticParity --> putCallParity
@@ -952,16 +913,12 @@ graph TD
   pricingFunctional --> smileNoArbitrage
   pricingMeasure --> smileNoArbitrage
   oneDateMarket --> smileNoArbitrage
+  brownianMotion --> stochasticFubini
+  brownianNaturalFiltration --> stochasticFubini
+  itoIntegralClm --> stochasticFubini
   coherentRiskRepresentation --> superhedgingDuality
   superhedgingCoherent --> superhedgingDuality
   superhedgingPriceLowerBound --> superhedgingDuality
-  brownianMotion --> timeDependentVolMarket
-  brownianNaturalFiltration --> timeDependentVolMarket
-  continuousDoleansExponential --> timeDependentVolMarket
-  gbm --> timeDependentVolMarket
-  market --> timeDependentVolMarket
-  pricingMeasure --> timeDependentVolMarket
-  blackScholesMarket --> timeDependentVolMarket
   market --> trinomialMomentMatching
   pricingMeasure --> trinomialMomentMatching
   oneDateMarket --> trinomialMomentMatching
@@ -979,6 +936,24 @@ graph TD
   contractValue --> zeroCouponBondPrice
   market --> zeroCouponBondPrice
   pricingFunctional --> zeroCouponBondPrice
+  brownianMotion --> americanPutBoundaryConvex
+  brownianNaturalFiltration --> americanPutBoundaryConvex
+  commonFiltrationItoIntegral --> americanPutBoundaryConvex
+  snellEnvelope --> americanPutBoundaryConvex
+  americanPutOptimalExercise --> americanPutBoundaryConvex
+  feynmanKacHeatEq --> americanPutBoundaryConvex
+  itoFormulaC2 --> americanPutBoundaryConvex
+  americanPrice --> bsAmericanMarket
+  brownianMotion --> bsAmericanMarket
+  brownianNaturalFiltration --> bsAmericanMarket
+  commonFiltrationItoIntegral --> bsAmericanMarket
+  continuousDoleansExponential --> bsAmericanMarket
+  gbm --> bsAmericanMarket
+  market --> bsAmericanMarket
+  pricingMeasure --> bsAmericanMarket
+  snellEnvelope --> bsAmericanMarket
+  blackScholesMarket --> bsAmericanMarket
+  girsanovBrownianCharacterisation --> bsAmericanMarket
   brownianMotion --> bsArbitrageFreePrice
   brownianNaturalFiltration --> bsArbitrageFreePrice
   commonFiltrationItoIntegral --> bsArbitrageFreePrice
@@ -995,6 +970,14 @@ graph TD
   bsCall --> bsArbitrageFreePrice
   exponentialMartingaleIndependentIncrements --> bsArbitrageFreePrice
   girsanovBrownianCharacterisation --> bsArbitrageFreePrice
+  blackScholesLaw --> bsDeltaHedge
+  brownianMotion --> bsDeltaHedge
+  brownianNaturalFiltration --> bsDeltaHedge
+  commonFiltrationItoIntegral --> bsDeltaHedge
+  standardNormalCdf --> bsDeltaHedge
+  bsDelta --> bsDeltaHedge
+  feynmanKacHeatEq --> bsDeltaHedge
+  itoFormulaC2 --> bsDeltaHedge
   expectedShortfall --> fisslerZiegel
   quantile --> fisslerZiegel
   valueAtRisk --> fisslerZiegel
@@ -1009,12 +992,31 @@ graph TD
   market --> glostenMilgromQuote
   pricingMeasure --> glostenMilgromQuote
   glostenMilgromPricingMeasure --> glostenMilgromQuote
+  blackScholesLaw --> hestonBsMarketLimit
+  brownianMotion --> hestonBsMarketLimit
+  brownianNaturalFiltration --> hestonBsMarketLimit
+  commonFiltrationItoIntegral --> hestonBsMarketLimit
+  continuousDoleansExponential --> hestonBsMarketLimit
+  contract --> hestonBsMarketLimit
+  contractValue --> hestonBsMarketLimit
+  gbm --> hestonBsMarketLimit
+  hestonAffineIntercept --> hestonBsMarketLimit
+  hestonTransform --> hestonBsMarketLimit
+  market --> hestonBsMarketLimit
+  pricingFunctional --> hestonBsMarketLimit
+  pricingMeasure --> hestonBsMarketLimit
+  blackScholesMarket --> hestonBsMarketLimit
+  girsanovBrownianCharacterisation --> hestonBsMarketLimit
   contract --> impermanentLoss
   contractValue --> impermanentLoss
   market --> impermanentLoss
   pricingFunctional --> impermanentLoss
   v3PositionValue --> impermanentLoss
   lpPositionPrice --> impermanentLoss
+  brownianMotion --> itoProductRule
+  brownianNaturalFiltration --> itoProductRule
+  commonFiltrationItoIntegral --> itoProductRule
+  itoFormulaC2 --> itoProductRule
   contract --> jumpDiffusionMarketIncomplete
   contractValue --> jumpDiffusionMarketIncomplete
   jumpDiffusionLogReturn --> jumpDiffusionMarketIncomplete
@@ -1046,6 +1048,14 @@ graph TD
   pricingMeasure --> sviMarketRealisation
   standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
+  brownianMotion --> timeDependentVolMarket
+  brownianNaturalFiltration --> timeDependentVolMarket
+  commonFiltrationItoIntegral --> timeDependentVolMarket
+  continuousDoleansExponential --> timeDependentVolMarket
+  gbm --> timeDependentVolMarket
+  market --> timeDependentVolMarket
+  pricingMeasure --> timeDependentVolMarket
+  blackScholesMarket --> timeDependentVolMarket
   contract --> kellyIsLogOptimal
   contractValue --> kellyIsLogOptimal
   expectedUtility --> kellyIsLogOptimal
@@ -1308,7 +1318,6 @@ graph TD
 | `def:contract-value` Value of a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acontract-value%22%20in%3Abody) |
 | `def:heston-transform` The explicit Heston transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aheston-transform%22%20in%3Abody) |
 | `def:hjm-model` Heath–Jarrow–Morton model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Ahjm-model%22%20in%3Abody) |
-| `def:ito-integral-clm` Itô integral and Itô isometry | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aito-integral-clm%22%20in%3Abody) |
 | `def:merton-default-probability` Merton's default probability | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amerton-default-probability%22%20in%3Abody) |
 | `def:pricing-measure` Pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Apricing-measure%22%20in%3Abody) |
 | `def:value-at-risk` Value-at-risk | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Avalue-at-risk%22%20in%3Abody) |
@@ -1338,7 +1347,6 @@ graph TD
 | `thm:frechet-hoeffding` Fréchet–Hoeffding bounds | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afrechet-hoeffding%22%20in%3Abody) |
 | `thm:futures-basis-convergence` Contango, backwardation and basis convergence | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afutures-basis-convergence%22%20in%3Abody) |
 | `thm:gaussian-quantile` Gaussian quantile function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-quantile%22%20in%3Abody) |
-| `thm:girsanov-brownian-characterisation` Girsanov's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agirsanov-brownian-characterisation%22%20in%3Abody) |
 | `thm:hansen-jagannathan-bound` The Hansen–Jagannathan bound | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahansen-jagannathan-bound%22%20in%3Abody) |
 | `thm:implied-vol-existence` Implied volatility for every arbitrage-free price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-existence%22%20in%3Abody) |
 | `thm:intensity-default-model` Intensity model of default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aintensity-default-model%22%20in%3Abody) |
@@ -1370,10 +1378,10 @@ graph TD
 | `thm:willow-tree-brownian-covariance` The willow tree reproduces Brownian covariance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Awillow-tree-brownian-covariance%22%20in%3Abody) |
 | `def:expected-shortfall` Expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aexpected-shortfall%22%20in%3Abody) |
 | `def:gaussian-factor-copula` One-factor Gaussian copula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Agaussian-factor-copula%22%20in%3Abody) |
+| `def:ito-integral-clm` Itô integral and Itô isometry | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aito-integral-clm%22%20in%3Abody) |
 | `def:pricing-functional` The pricing functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Apricing-functional%22%20in%3Abody) |
 | `thm:aave-liquidation-kmv` Liquidation of a lending position is Merton default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aaave-liquidation-kmv%22%20in%3Abody) |
 | `thm:binomial-american-market` The binomial American put is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
-| `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:black76-caplet` Black's caplet formula, given a lognormal forward rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack76-caplet%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
 | `thm:coherent-risk-representation` Robust representation of coherent risk measures on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acoherent-risk-representation%22%20in%3Abody) |
@@ -1382,14 +1390,13 @@ graph TD
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP for one asset on a general space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:gaussian-portfolio-var` Value-at-risk of a Gaussian portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-portfolio-var%22%20in%3Abody) |
+| `thm:girsanov-brownian-characterisation` Girsanov's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agirsanov-brownian-characterisation%22%20in%3Abody) |
 | `thm:heston-pde` The explicit Heston transform solves the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-pde%22%20in%3Abody) |
 | `thm:implied-vol-newton` Bracketed iteration with a Newton proposal: enclosure and bisection rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-newton%22%20in%3Abody) |
-| `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
 | `thm:key-rate-duration` Key-rate durations | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-duration%22%20in%3Abody) |
 | `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
 | `thm:log-utility-acceptance` Acceptance sets from expected utility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-utility-acceptance%22%20in%3Abody) |
 | `thm:market-ftap` The fundamental theorem of asset pricing for a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-ftap%22%20in%3Abody) |
-| `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:merton-structural-default` Merton's structural model of default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-structural-default%22%20in%3Abody) |
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
@@ -1399,7 +1406,6 @@ graph TD
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
 | `thm:sklar` Sklar's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asklar%22%20in%3Abody) |
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
-| `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:superhedging-coherent` The superhedging price is a coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-coherent%22%20in%3Abody) |
 | `thm:tangent-portfolio-efficient` Tangent portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atangent-portfolio-efficient%22%20in%3Abody) |
 | `thm:tranche-leg-price` A CDO tranche leg is a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atranche-leg-price%22%20in%3Abody) |
@@ -1407,16 +1413,14 @@ graph TD
 | `thm:vasicek-market` The Vasicek bond market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-market%22%20in%3Abody) |
 | `thm:vasicek-short-rate-law` The Vasicek short rate is Gaussian | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-short-rate-law%22%20in%3Abody) |
 | `thm:von-neumann-morgenstern` von Neumann–Morgenstern representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avon-neumann-morgenstern%22%20in%3Abody) |
-| `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:apt-pricing` APT exact-factor pricing | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aapt-pricing%22%20in%3Abody) |
 | `thm:bachelier-call` Bachelier call price formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abachelier-call%22%20in%3Abody) |
 | `thm:balancer-invariant` Balancer constant-mean AMM | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abalancer-invariant%22%20in%3Abody) |
 | `thm:binomial-knock-in-market` The binomial market prices the knock-in by reflection | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-knock-in-market%22%20in%3Abody) |
-| `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
+| `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
-| `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
@@ -1427,13 +1431,12 @@ graph TD
 | `thm:forward-start-call` The forward-start call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aforward-start-call%22%20in%3Abody) |
 | `thm:glosten-milgrom-pricing-measure` The Glosten–Milgrom quote sequence is a martingale for the dealer's measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-pricing-measure%22%20in%3Abody) |
 | `thm:hedged-position-risk` Risk of a hedged position | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahedged-position-risk%22%20in%3Abody) |
-| `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
 | `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
 | `thm:hoeffding-covariance` Hoeffding's covariance identity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahoeffding-covariance%22%20in%3Abody) |
 | `thm:immunization-market-price` Immunization for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimmunization-market-price%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:interest-rate-parity` Covered interest-rate parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainterest-rate-parity%22%20in%3Abody) |
-| `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
+| `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
 | `thm:jump-diffusion-market` The jump-diffusion market at one date | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market%22%20in%3Abody) |
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
 | `thm:kyle-equilibrium` Kyle single-period equilibrium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-equilibrium%22%20in%3Abody) |
@@ -1446,26 +1449,33 @@ graph TD
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:market-hansen-jagannathan` The Hansen–Jagannathan bound for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-hansen-jagannathan%22%20in%3Abody) |
 | `thm:market-sdf-capm` The security market line for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-sdf-capm%22%20in%3Abody) |
+| `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:rockafellar-uryasev` Rockafellar–Uryasev formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Arockafellar-uryasev%22%20in%3Abody) |
 | `thm:schwartz-commodity-futures` Schwartz commodity futures price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aschwartz-commodity-futures%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
+| `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:superhedging-duality` Superhedging duality, one period and finitely many states | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-duality%22%20in%3Abody) |
-| `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:trinomial-moment-matching` Trinomial lattice step as a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atrinomial-moment-matching%22%20in%3Abody) |
 | `thm:vasicek-price-solves-pde` The Vasicek market price solves the Vasicek PDE | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-price-solves-pde%22%20in%3Abody) |
 | `thm:zero-coupon-bond-price` The zero-coupon bond price is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Azero-coupon-bond-price%22%20in%3Abody) |
+| `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
+| `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
+| `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
+| `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
+| `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:key-rate-market-price` Key-rate durations for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-market-price%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
+| `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:kelly-is-log-optimal` The Kelly wealth is the numéraire portfolio of the betting market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akelly-is-log-optimal%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |

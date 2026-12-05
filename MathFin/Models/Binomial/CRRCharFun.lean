@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Binomial.DriftLimit
 public import MathFin.Models.Binomial.Binomial
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
@@ -491,10 +492,9 @@ lemma integral_const_mul_exp_gaussian {r σ T S₀ : ℝ} (hT : 0 < T) :
     ∫ x, S₀ * Real.exp x ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal)
       = S₀ * Real.exp (r * T) := by
   rw [integral_const_mul]
-  have hmgf := congr_fun (mgf_id_gaussianReal (μ := (r - σ ^ 2 / 2) * T)
-    (v := (σ ^ 2 * T).toNNReal)) 1
-  rw [mgf] at hmgf
-  simp only [one_mul, id_eq] at hmgf
+  have hmgf := MathFin.integral_exp_mul_gaussianReal 1 ((r - σ ^ 2 / 2) * T)
+    (σ ^ 2 * T).toNNReal
+  simp only [one_mul] at hmgf
   rw [hmgf,
       show ((σ ^ 2 * T).toNNReal : ℝ) = σ ^ 2 * T from
         Real.coe_toNNReal _ (mul_nonneg (sq_nonneg σ) hT.le),

@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFin.Probability.Analysis.ExponentialDiscount
 public import MathFin.Models.Rates.VasicekBondPrice
 public import MathFin.Models.Rates.VasicekSDEGaussian
 
@@ -319,26 +320,8 @@ noncomputable def integratedMean (θ : ℝ → ℝ) (κ r₀ t : ℝ) : ℝ :=
 `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ = vasicekBondB κ t` — the identity that makes
 `B` carry over from Vasicek to HW verbatim. -/
 lemma integral_exp_neg_eq_bondB (κ t : ℝ) (hκ : κ ≠ 0) :
-    ∫ s in (0 : ℝ)..t, Real.exp (-(κ * s)) = vasicekBondB κ t := by
-  have hF : ∀ s ∈ Set.uIcc (0 : ℝ) t,
-      HasDerivAt (fun s : ℝ ↦ -Real.exp (-(κ * s)) / κ) (Real.exp (-(κ * s))) s := by
-    intro s _
-    have hk : HasDerivAt (fun s : ℝ ↦ κ * s) κ s := by
-      simpa using (hasDerivAt_id s).const_mul κ
-    have hexpneg : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x)))
-        (Real.exp (-(κ * s)) * (-κ)) s := by
-      simpa using hk.neg.exp
-    have h := hexpneg.neg.div_const κ
-    have hval : -((Real.exp (-(κ * s)) * -κ)) / κ = Real.exp (-(κ * s)) := by
-      field_simp
-    rw [hval] at h
-    exact h
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hF
-    (by apply Continuous.intervalIntegrable; fun_prop)]
-  simp only [mul_zero, neg_zero, Real.exp_zero]
-  rw [vasicekBondB]
-  field_simp
-  ring
+    ∫ s in (0 : ℝ)..t, Real.exp (-(κ * s)) = vasicekBondB κ t :=
+  intervalIntegral_exp_neg_mul hκ t
 
 /-- **The forcing integral** (the antiderivative route; the integral lives on the
 triangle `0 ≤ u ≤ s ≤ t`):

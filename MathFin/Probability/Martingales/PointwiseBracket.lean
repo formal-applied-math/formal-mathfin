@@ -116,7 +116,7 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
-    memLp_uncurry_trim_T memLp_prod_of_lp)
+    memLp_uncurry_trimMeasureT memLp_prod_of_lp)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
@@ -232,7 +232,7 @@ theorem coeFn_bandAssembly {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepSP hBmeas hcd hdT hZm hZb))
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun p ↦ (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) p.1 * Z p.2 := by
-  refine (MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas)
+  refine (MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T (natFiltration hBmeas)
     (stepSP hBmeas hcd hdT hZm hZb).val)).trans
     (Filter.Eventually.of_forall fun p ↦ ?_)
   obtain ⟨t, ω⟩ := p

@@ -40,8 +40,8 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonLocality (stepSP)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trim_T
-    ae_fst_mem_Ioc_trimMeasure_T)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
+    ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 namespace ItoIntegralRiemannBridge
 
@@ -205,11 +205,11 @@ theorem itoIntegralCLM_of_bdd_adapted_cont (hBmeas : ∀ t, Measurable (B t))
   set f : ℕ → ℝ≥0 × Ω → ℝ := fun n ↦ Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val with hf
   set gθ_fn : ℝ≥0 × Ω → ℝ := Function.uncurry θ with hgθ
   have hf_memLp : ∀ n, MemLp (f n) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-    fun n ↦ memLp_uncurry_trim_T T (natFiltration hBmeas) _
+    fun n ↦ memLp_uncurry_trimMeasureT T (natFiltration hBmeas) _
   have hgθ_memLp : MemLp gθ_fn 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     memLp_uncurry_of_bdd_adapted_cont T hBmeas hadap hcont hbdd
   -- `trimMeasureT` is supported on `(0,T] × Ω`
-  have hsupp := ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)
+  have hsupp := ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)
   -- the uncurried step functions converge a.e. to `θ` (cell collapse + path continuity)
   have hae_conv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       Tendsto (fun n ↦ f n z) atTop (𝓝 (gθ_fn z)) := by

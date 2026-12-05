@@ -55,7 +55,7 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-theorem adaptedAt_of_measurable (_hBm : ∀ t, Measurable (B t)) {s : ℝ≥0}
+theorem adaptedAt_of_measurable {s : ℝ≥0}
     {f : Ω → ℝ} (hf : Measurable[ℱ s] f) : CommonPairing.AdaptedAt ℱ s f := hf
 
 /-- Terminal Brownian increment sum of a simple process on the supplied filtration. -/
@@ -102,7 +102,7 @@ theorem memLp_itoSimple (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, M
   refine memLp_finsetSum V.value.support (fun p hp ↦ ?_)
   refine MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
         (V.le_of_mem_support_value p hp)
-    (adaptedAt_of_measurable hBmeas (V.measurable_value p)) ?_
+    (adaptedAt_of_measurable (V.measurable_value p)) ?_
   exact MemLp.of_bound
     ((V.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
     V.valueBound (ae_of_all _ (V.value_le_valueBound p))
@@ -122,7 +122,7 @@ theorem itoSimple_sq_integral (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
   have ha_L2 : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := fun p hp ↦
     MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
           (V.le_of_mem_support_value p hp)
-      (adaptedAt_of_measurable hBmeas (V.measurable_value p))
+      (adaptedAt_of_measurable (V.measurable_value p))
       (MemLp.of_bound
         ((V.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
         V.valueBound (ae_of_all _ (V.value_le_valueBound p)))
@@ -145,8 +145,8 @@ theorem itoSimple_sq_integral (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
             * max 0 ((min (p.2 : ℝ) q.2) - (max (p.1 : ℝ) q.1)) := by
         refine Finset.sum_congr rfl fun p hp ↦ Finset.sum_congr rfl fun q hq ↦ ?_
         exact MathFin.ItoIsometryAdapted.rect_increment_pairing hB
-          (adaptedAt_of_measurable hBmeas (V.measurable_value p))
-          (adaptedAt_of_measurable hBmeas (V.measurable_value q))
+          (adaptedAt_of_measurable (V.measurable_value p))
+          (adaptedAt_of_measurable (V.measurable_value q))
           (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω)
           (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound q ω)
           (V.le_of_mem_support_value p hp) (V.le_of_mem_support_value q hq)

@@ -49,7 +49,7 @@ the moment-generating function is `exp(Λ(∫ e^{θx} dν − 1))`
 
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004], Ch. 3
 * [K. Sato, *Lévy Processes and Infinitely Divisible Distributions*][Sato1999], Ch. 1
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Ch. 9
 
 ## Tags
 

@@ -73,6 +73,24 @@ once for any continuous linear map, and each integral is an instance.
   `B = vasicekBondB`, the Vasicek affine coefficient, and `α = σ² e^{-κ(T-t)} B(T−t)`); corpus
   entries `mf-hjm-ho-lee-drift` and `mf-hjm-vasicek-volatility-drift`. These say nothing about the
   bond dynamics or local martingales, and do not derive the Ho–Lee or Vasicek bond price.
+* `HJMModel.log_bond_eq` (`Models/Rates/HJMLogBond.lean`): step 1, **pathwise**. For a scenario whose
+  drift is jointly integrable on `(0,T]²`, `log P(t,T) = log P(0,T) + ∫₀ᵗ (r_s − α*(s,T)) ds − Ξ(t,T)`
+  with `Ξ(t,T) = ∫₀ᵀ S(w∧t, w) dw` (`logBondNoise`), `S` the stochastic term of the forward rate
+  (`stochTerm`). The moving boundary is the splitting `(0,T] = (0,t] ∪ (t,T]` of one integral over
+  the maturity, which is where `r_s = f(s,s)` enters; the drift term is Fubini on the strip
+  (`integral_integral_Ioc_min_swap`). No stochastic integral is involved.
+* `HJMModel.logBondNoise_ae_eq` and `HJMModel.log_bond_dynamics`
+  (`Models/Rates/HJMLogBondDynamics.lean`): at each **fixed** `t ≤ T ≤ H`, `Ξ(t,T) = (∫ σ*(·,T) dB)_t`
+  almost surely, by `stochFubini_ofCLM` for the family `w ↦ 𝟙_{(0,w]} σ(·,w)` (`volTrunc`) and the
+  locality `itoProcessCLM_sub_restrictAfterCLM`; hence the log-bond dynamics at fixed `t`. The
+  Bochner integrability of the family, the joint integrability of its representatives and of the
+  stochastic terms are hypotheses. Corpus entries `mf-hjm-log-bond-pathwise` and
+  `mf-hjm-log-bond-dynamics-fixed-time`.
+* `HJMModel.integral_discount_eq` (`Models/Rates/HJMDiscountExpectation.lean`): for a deterministic
+  integrated volatility `σ*(s,t) = F(s)`, `F ∈ L²`, and the integrated drift condition on `(0,t]`,
+  `𝔼[D(t)] = P(0,t)`: the pricing hypothesis of `value_fixedFlows_hjm`, from the fixed-time
+  log-bond dynamics at `T = t` and the Wiener exponential moment. Corpus entry
+  `mf-hjm-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
@@ -94,9 +112,14 @@ once for any continuous linear map, and each integral is an instance.
   Doob's inequality for the dominating function. With it `thm:stochastic-fubini-process` is
   delivered.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
-* The log-bond dynamics, the bond and discounted-bond dynamics (Itô's formula for the exponential),
-  and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
-  (steps 1 to 4). Only step 5 (above) is proved, as a deterministic identity.
+* The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
+  only; the all-`t` form needs continuity of `t ↦ ∫_t^T f(t,u) du`, or `stochFubini_process`'s
+  continuous versions for the whole family), then the bond and discounted-bond dynamics (Itô's
+  formula for the exponential along `ito_formula_adapted_unbounded_process`, whose input is a
+  `localItoProcess`) and the equivalence of `α* = ½σ*²` with the local-martingale property of the
+  discounted bond (steps 2 to 4). The direction "local martingale ⇒ zero drift" needs uniqueness of
+  the semimartingale decomposition (a continuous local martingale of finite variation is constant),
+  which neither Mathlib nor BrownianMotion has; step 5 is proved as a deterministic identity.
 * The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
   derivation of the Ho–Lee and Vasicek/Hull–White bond prices
   (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient

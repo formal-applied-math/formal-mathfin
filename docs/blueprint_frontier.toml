@@ -254,6 +254,7 @@ label = "thm:hjm-log-bond-dynamics"
 title = "HJM log-bond dynamics"
 statement = "In the HJM model the log-bond price Y satisfies dY = (r − α*)dt − σ*dW, derived with a stochastic Fubini theorem and a Leibniz rule with a moving boundary."
 uses = ["thm:stochastic-fubini-process", "def:hjm-model"]
+core = ["mf-hjm-log-bond-pathwise", "mf-hjm-log-bond-dynamics-fixed-time", "mf-hjm-expected-discount"]
 area = "valuation/term"
 family = "term"
 

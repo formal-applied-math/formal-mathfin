@@ -11,6 +11,11 @@ public import MathFin.Probability.Brownian.Ito.Filtered.JointStochasticIntegral
 /-!
 # Joint Ito Formula
 
+The two-driver Itô formula on a **general filtration** `ℱ`: the pair `(B, Z)` is an
+`IndependentPair ℱ B Z μ` of `ℱ`-Brownian motions (`IsFilteredPreBrownian`), and the stochastic
+integrals are the filtered ones, `CommonIntegral.sIntegral`. Nothing here is specific to the
+natural filtration of either driver.
+
 ## Main results
 
 * `ito_formula_stochasticIntegral`

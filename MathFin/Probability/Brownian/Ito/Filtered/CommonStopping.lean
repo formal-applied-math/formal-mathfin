@@ -6,7 +6,6 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaTime
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
@@ -32,7 +31,7 @@ isometry (dominated convergence of the kernels) and path continuity of the integ
 ## Main results
 
 * `itoContinuousMod_stopKernel`
-* `itoIntegralCLM_T_stopKernel`
+* `itoIntegralCLMT_stopKernel`
 
 ## References
 
@@ -239,15 +238,15 @@ lemma itoProcessCLM_eq_sub_restrictAfter (T t : ℝ≥0) (htT : t ≤ T)
     itoProcessCLM hB T t hBmeas ψ
       = itoIntegralCLMT hB T ψ - itoIntegralCLMT hB T (CommonLocality.restrictAfterCLM T t
           hBmeas ψ) := by
-  rw [itoIntegralCLM_T_restrictAfterCLM hB T t htT hBmeas ψ, sub_sub_cancel]
+  rw [itoIntegralCLMT_restrictAfterCLM hB T t htT hBmeas ψ, sub_sub_cancel]
 
 /-- `∫₀ᵀ 𝟙_{(a,b]} φ dB = (φ●B)_b − (φ●B)_a`. -/
-lemma itoIntegralCLM_T_band (T a b : ℝ≥0) (haT : a ≤ T) (hbT : b ≤ T)
+lemma itoIntegralCLMT_band (T a b : ℝ≥0) (haT : a ≤ T) (hbT : b ≤ T)
     (hBmeas : ∀ u, Measurable (B u)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB T (band T a b hBmeas φ)
       = itoProcessCLM hB T b hBmeas φ - itoProcessCLM hB T a hBmeas φ := by
-  rw [band, map_sub, itoIntegralCLM_T_restrictAfterCLM hB T a haT hBmeas φ,
-    itoIntegralCLM_T_restrictAfterCLM hB T b hbT hBmeas φ]
+  rw [band, map_sub, itoIntegralCLMT_restrictAfterCLM hB T a haT hBmeas φ,
+    itoIntegralCLMT_restrictAfterCLM hB T b hbT hBmeas φ]
   abel
 
 /-- **Per-band stopped identity.** For `a ≤ b ≤ T`, `t ≤ T` and a bounded
@@ -265,13 +264,13 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
   have haT : a ≤ T := hab.trans hbT
   have hmaT : max a t ≤ T := max_le haT htT
   have hmbT : max b t ≤ T := max_le hbT htT
-  have e1 := itoIntegralCLM_T_smulAdapted hB T a hBmeas Z hZm C hZb (band T a b hBmeas φ)
+  have e1 := itoIntegralCLMT_smulAdapted hB T a hBmeas Z hZm C hZb (band T a b hBmeas φ)
     (band_vanishes T a b a le_rfl hab hBmeas φ)
-  have e2 := itoIntegralCLM_T_smulAdapted hB T a hBmeas Z hZm C hZb
+  have e2 := itoIntegralCLMT_smulAdapted hB T a hBmeas Z hZm C hZb
     (band T (max a t) (max b t) hBmeas φ)
     (band_vanishes T (max a t) (max b t) a (le_max_left a t) (max_le_max hab le_rfl) hBmeas φ)
-  rw [itoIntegralCLM_T_band hB T a b haT hbT hBmeas φ] at e1
-  rw [itoIntegralCLM_T_band hB T (max a t) (max b t) hmaT hmbT hBmeas φ] at e2
+  rw [itoIntegralCLMT_band hB T a b haT hbT hBmeas φ] at e1
+  rw [itoIntegralCLMT_band hB T (max a t) (max b t) hmaT hmbT hBmeas φ] at e2
   have key : (itoProcessCLM hB T b hBmeas φ - itoProcessCLM hB T a hBmeas φ)
       - (itoProcessCLM hB T (max b t) hBmeas φ - itoProcessCLM hB T (max a t) hBmeas φ)
       = itoProcessCLM hB T (min b t) hBmeas φ - itoProcessCLM hB T (min a t) hBmeas φ := by
@@ -571,7 +570,7 @@ theorem tendsto_stepKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
               rw [sq_abs, sq_abs]
           _ ≤ 4 * (φ p) ^ 2 := mul_le_mul_of_nonneg_right hsq (sq_nonneg _))
       (by
-        filter_upwards [hcoe, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with p hp hmem
+        filter_upwards [hcoe, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p hp hmem
         have hev : ∀ᶠ n : ℕ in atTop, stepFactor T (n + 1) τ p = stopFactor τ p := by
           by_cases hpτ : p.1 ≤ τ p.2
           · refine Eventually.of_forall fun n => ?_
@@ -726,7 +725,7 @@ theorem itoContinuousMod_stopKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B
     exact h1.trans h2
 
 /-- Terminal form: `∫₀ᵀ 𝟙_{s ≤ τ} φ dB = (φ●B)_{T ∧ τ}` almost surely. -/
-theorem itoIntegralCLM_T_stopKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem itoIntegralCLMT_stopKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (itoIntegralCLMT hB T (stopKernel T hτ φ) : Ω → ℝ)
