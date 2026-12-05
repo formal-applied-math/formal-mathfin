@@ -38,6 +38,8 @@ exponential and is not proved.
 
 * `coeFn_detEmbed`: the deterministic embedding of `F ∈ L²((0,H])` is `(s, ω) ↦ F s` a.e.
 * `HJMModel.integral_discount_eq`: `𝔼[D(t)] = P(0,t)` under the hypotheses above.
+* `Contracts.value_fixedFlows_hjm_of_driftCondition`: `value_fixedFlows_hjm` without its pricing
+  hypothesis, the hypotheses above holding at each payment date.
 
 ## References
 
@@ -181,4 +183,41 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
 end HJMModel
 
 end HJM
+
+namespace Contracts
+
+open HJM ItoIntegralL2 ItoIntegralProcessGeneral
+
+variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+  [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}
+  {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
+
+/-- **Fixed cash flows in an HJM model with deterministic integrated volatilities: no pricing
+hypothesis.** `value_fixedFlows_hjm` without `hprice`: at each payment date `tᵢ ≤ H` suppose the
+hypotheses of `HJMModel.integral_discount_eq` (the initial bond price `P(tᵢ)` deterministic, the
+integrated drift condition on `(0,tᵢ]`, the integrated volatility `σ*(·,tᵢ) = Fᵢ` deterministic
+with `Fᵢ ∈ L²`, and the integrability hypotheses of the fixed-time log-bond dynamics). Then the
+schedule is worth `∑ P(tᵢ) cᵢ`. -/
+theorem value_fixedFlows_hjm_of_driftCondition (M : HJMModel μ hB hBmeas H)
+    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}
+    (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))
+    (hα : ∀ i < n, ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)
+      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))
+    (hφ : ∀ i < n, Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 (t i))))
+    (hψ : ∀ i < n, StochasticFubini.JointIntegrable M.truncVol
+      (timeMeasure.restrict (Ioc 0 (t i)))
+      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))
+    (hX : ∀ i < n, StochasticFubini.JointIntegrable (fun w ω ↦ M.stochTerm (min w (t i)) w ω)
+      (timeMeasure.restrict (Ioc 0 (t i))) μ)
+    {F : ℕ → ℝ → ℝ} (hF : ∀ i < n, MemLp (F i) 2 (volume.restrict (Ioc (0 : ℝ) H)))
+    (hdet : ∀ i < n, ∀ (s : ℝ≥0) ω, M.starVol s (t i) ω = F i s)
+    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 (t i),
+      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2) :
+    (fixedFlows t c n : Contract ι).value μ M.discount X
+      = ∑ i ∈ Finset.range n, P (t i) * c i :=
+  value_fixedFlows_hjm M X t c n hP fun i hi ↦
+    M.integral_discount_eq (htH i hi) (hP i hi) (hα i hi) (hφ i hi) (hψ i hi) (hX i hi)
+      (hF i hi) (hdet i hi) (hcond i hi)
+
+end Contracts
 end MathFin
