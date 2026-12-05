@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Boundary.TimeIncrement
-public import MathFin.Models.BlackScholes.American.Boundary.StrongPositivity
+public import MathFin.Probability.Analysis.Parabolic.StrongPositivity
 
 /-!
 # Strict positivity of actual price increments

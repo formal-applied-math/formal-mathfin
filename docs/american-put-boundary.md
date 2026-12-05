@@ -15,7 +15,7 @@ Ekström) and fails for `q > r`. The statements below include both endpoints `q 
 
 ## Statements
 
-Import `MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity`. The declarations
+Import `MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity`. The declarations
 are in the namespace `MathFin.BlackScholes.AmericanPut.Stopping`, and each has exactly the
 hypotheses `0 < K`, `0 < r`, `0 ≤ q`, `q ≤ r`, `0 < σ`.
 

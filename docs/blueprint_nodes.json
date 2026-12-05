@@ -4,13 +4,13 @@
   "On Wiener space with strike $1$, volatility $\\sqrt2$, interest rate $k \\ge\n  0$ and dividend yield $h$ (the normalisation of the library's canonical American put), the\n  expected discounted put payoff at the first time the stock reaches the exercise boundary\n  (`brownianUsualActualContactTime`) equals the American put value `canonicalPrice` at spot\n  $e^x$ and horizon $T$, the value being the supremum over stopping rules bounded by $T$\n  (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \\sigma >\n  0$, $r > 0$ and $0 \\le q \\le r$ the exercise boundary tends to the strike as time to expiry\n  tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;\n  the early-exercise premium decomposition and the perpetual case are not proved.",
   "name":
   "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualActualContactRule_optimal",
-  "module": "MathFin.Models.BlackScholes.American.Stopping.ActualOptimality",
+  "module": "MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRuleOptimality",
   "line": 45,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-optimal-exercise",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/ActualOptimality.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Canonical/ContactRuleOptimality.lean"},
  {"uses": [],
   "title": "Stiemke's lemma",
   "text":
@@ -617,13 +617,13 @@
   "name":
   "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn",
   "module":
-  "MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity",
+  "MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity",
   "line": 82,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-boundary-convex",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/PhysicalBoundaryConvexity.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Stopping/Canonical/PhysicalBoundaryConvexity.lean"},
  {"uses": [],
   "title": "Continuous Doléans exponential",
   "text":

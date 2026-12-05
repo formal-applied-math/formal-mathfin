@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.ParabolicHopf
-public import MathFin.Models.BlackScholes.American.Boundary.MovingLine
+public import MathFin.Probability.Analysis.Parabolic.Hopf
+public import MathFin.Probability.Analysis.Parabolic.MovingLine
 public import MathFin.Models.BlackScholes.American.Boundary.ComparisonCoefficients
 public import MathFin.Models.BlackScholes.American.Boundary.ComparisonTail
 public import MathFin.Models.BlackScholes.American.Boundary.GaugeTransform

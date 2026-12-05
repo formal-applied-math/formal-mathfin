@@ -820,13 +820,13 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
 -- Continuous-time American put option exercise-boundary geometry
-public import MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.PlanePartial
-public import MathFin.Models.BlackScholes.American.Stopping.AEHorizonValue
-public import MathFin.Models.BlackScholes.American.Stopping.AugmentedValue
-public import MathFin.Models.BlackScholes.American.Stopping.LocalPriceIto
+public import MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
+public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.Brownian.AugmentedValue
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
-public import MathFin.Models.BlackScholes.American.Stopping.ActualBoundaryExpiryLimit
+public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundaryExpiryLimit
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits

@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Boundary.IncrementPositivity
 public import MathFin.Models.BlackScholes.American.Boundary.FlatTail
-public import MathFin.Models.BlackScholes.American.Boundary.ParabolicHopf
+public import MathFin.Probability.Analysis.Parabolic.Hopf
 
 /-!
 # Strictly negative boundary speed from the classical pricing contract

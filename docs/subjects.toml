@@ -36,6 +36,7 @@ G33 = "Bankruptcy; Liquidation"
 Q02 = "Commodity Markets"
 
 [msc]
+26A51 = "Convexity, generalizations"
 28A25 = "Integration with respect to measures and other set functions"
 35K10 = "Second-order parabolic equations"
 35R35 = "Free boundary problems for PDEs"
