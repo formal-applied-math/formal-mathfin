@@ -76,7 +76,7 @@ lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
 lemma integral_exp_mul_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
     ∫ ω, Real.exp (a * Z ω) ∂P = Real.exp (a ^ 2 / 2) := by
-  simpa [mgf] using mgf_gaussianReal hZ a
+  simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hZ a
 
 /-- The MGF of an affine form in two independent standard normals:
 `𝔼[exp(c + a Z₁ + b Z₂)] = exp(c + a²/2 + b²/2)`. -/
