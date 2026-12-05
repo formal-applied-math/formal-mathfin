@@ -2138,7 +2138,7 @@
       "id": "mf-contract-box-spread-bond",
       "name": "A Box Spread Is Worth K2 - K1 Zero-Coupon Bonds in Every Model",
       "domain": "mathematical_finance",
-      "description": "The box spread on strikes K1 and K2 with maturity T, written as a Contract (a bull call spread and a bear put spread), has under every measure Q, deflator D and model X the Contract.value of K2 - K1 zero-coupon bonds paying 1 at T. No integrability or no-arbitrage hypothesis is needed: the box and the bonds have the same present value along every scenario under every discount function.",
+      "description": "The box spread on strikes K1 and K2 with maturity T, written as a Contract (a bull call spread and a bear put spread), has under every measure Q, deflator D and model X the Contract.value of K2 - K1 zero-coupon bonds paying 1 at T. The equality needs no integrability or no-arbitrage hypothesis: the box and the bonds have the same present value along every scenario under every discount function. Each side is a price when the deflator at T is integrable under a pricing measure; otherwise both are the same junk value.",
       "code": {
         "lean": "import MathFin.Pricing.Parity\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A box spread is worth `K₂ − K₁` zero-coupon bonds, in every model. -/\ntheorem value_boxSpread' {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω)\n    (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ) (K₁ K₂ : ℝ) (T : ℝ≥0) :\n    (boxSpread K₁ K₂ T).value Q D X\n      = (K₂ - K₁) * (zeroCouponBond T : Contract Unit).value Q D X :=\n  value_boxSpread Q D X K₁ K₂ T\n"
       },
@@ -2159,7 +2159,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. value_boxSpread in MathFin/Pricing/Parity.lean: boxSpread_equiv (MathFin/Contracts/Instruments/Options.lean) shows the box and K₂ − K₁ zero-coupon bonds statically equivalent (the same present value along every scenario under every discount, two put–call payoff identities subtracted); Contract.value_congr turns the equivalence into equal values and Contract.value_scale holds without integrability. Axioms-clean."
+        "formalization_scope": "Full formal proof. value_boxSpread in MathFin/Pricing/Parity.lean: boxSpread_equiv (MathFin/Contracts/Instruments/Options.lean) shows the box and K₂ − K₁ zero-coupon bonds statically equivalent (the same present value along every scenario under every discount, two put–call payoff identities subtracted); Contract.value_eq_of_equiv turns the equivalence into equal values and Contract.value_scale holds without integrability. Axioms-clean."
       }
     },
     {
@@ -2187,7 +2187,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. value_europeanCall_eq_assetOrNothing_sub_digital in MathFin/Pricing/Parity.lean: europeanCall_equiv_assetOrNothing_sub_digital (MathFin/Contracts/Instruments/Options.lean) shows the call statically equivalent to the digital portfolio, through the gap call (gapCall_equiv_assetOrNothing_sub_digital, gapCall_self_equiv); Contract.value_congr, Contract.value_both and Contract.value_scale split the value. The digitals' integrability is a hypothesis. Axioms-clean."
+        "formalization_scope": "Full formal proof. value_europeanCall_eq_assetOrNothing_sub_digital in MathFin/Pricing/Parity.lean: europeanCall_equiv_assetOrNothing_sub_digital (MathFin/Contracts/Instruments/Options.lean) shows the call statically equivalent to the digital portfolio, through the gap call (gapCall_equiv_assetOrNothing_sub_digital, gapCall_self_equiv); Contract.value_eq_of_equiv, Contract.value_both and Contract.value_scale split the value. The digitals' integrability is a hypothesis. Axioms-clean."
       }
     },
     {
@@ -2215,7 +2215,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. value_upAndIn_add_upAndOut in MathFin/Pricing/Parity.lean: upAndIn_add_upAndOut_equiv (MathFin/Contracts/Instruments/Options.lean) shows the two barriers together statically equivalent to the vanilla, since the knock-in pays (1 − 1{max < B})·f and the knock-out 1{max < B}·f; Contract.value_both and Contract.value_congr give the values. The barriers' integrability is a hypothesis; monitoring is discrete. Axioms-clean."
+        "formalization_scope": "Full formal proof. value_upAndIn_add_upAndOut in MathFin/Pricing/Parity.lean: upAndIn_add_upAndOut_equiv (MathFin/Contracts/Instruments/Options.lean) shows the two barriers together statically equivalent to the vanilla, since the knock-in pays (1 − 1{max < B})·f and the knock-out 1{max < B}·f; Contract.value_both and Contract.value_eq_of_equiv give the values. The barriers' integrability is a hypothesis; monitoring is discrete. Axioms-clean."
       }
     },
     {
@@ -2250,9 +2250,9 @@
       "id": "mf-contract-butterfly-price-nonneg",
       "name": "A Butterfly Has a Nonnegative Price in Every Market",
       "domain": "mathematical_finance",
-      "description": "The butterfly centred at K with wings h >= 0 (long calls at K - h and K + h, short two calls at K, all maturing at T) pays a nonnegative amount on every path, the second difference of the convex call payoff. Since a market's deflator is positive, its Market.price under any measure Q is nonnegative (a price when Q is a pricing measure). The convexity of call prices in the strike that this gives under integrability is not stated.",
+      "description": "The butterfly centred at K with wings h (long calls at K - h and K + h, short two calls at K, all maturing at T) has a nonnegative Market.price in every market and under every measure Q. The reason is pathwise: the butterfly pays the second difference of the convex call payoff, which is nonnegative, and a market's deflator is positive. No integrability is assumed, since a non-integrable payoff's price is the junk value 0, so the statement is a pricing fact when Q is a pricing measure and the three calls are integrable. The convexity of call prices in the strike that it gives under integrability is not stated.",
       "code": {
-        "lean": "import MathFin.Models.ModelFree.Spreads\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A butterfly has a nonnegative price in every market. -/\ntheorem price_butterfly_nonneg' {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)\n    (Q : Measure Ω) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) (T : ℝ≥0) :\n    0 ≤ M.price Q (butterfly K h T) :=\n  Market.price_butterfly_nonneg M Q K hh T\n"
+        "lean": "import MathFin.Models.ModelFree.Spreads\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A butterfly has a nonnegative price in every market. -/\ntheorem price_butterfly_nonneg' {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)\n    (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :\n    0 ≤ M.price Q (butterfly K h T) :=\n  Market.price_butterfly_nonneg M Q K h T\n"
       },
       "metadata": {
         "chapter": 9,

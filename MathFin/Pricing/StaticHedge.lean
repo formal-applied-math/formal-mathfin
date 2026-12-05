@@ -73,7 +73,7 @@ theorem integrable_callPortfolio_pathPV [IsFiniteMeasure Q]
     (hX : Integrable (fun ω ↦ D T * X () T ω) Q) (L : List (ℝ × ℝ)) :
     Integrable (fun ω ↦ (callPortfolio T L).pathPV D (scenarioAt X ω)) Q := by
   induction L with
-  | nil => simpa [callPortfolio, Contract.pathPV, Contract.cashflows] using integrable_const (0 : ℝ)
+  | nil => simp [callPortfolio, Contract.pathPV, Contract.cashflows]
   | cons p L ih =>
     simp only [callPortfolio, Contract.pathPV_both, Contract.pathPV_scale]
     exact ((integrable_europeanCall_pathPV hX).const_mul p.2).add ih
@@ -95,14 +95,6 @@ theorem value_callPortfolio [IsFiniteMeasure Q] (hX : Integrable (fun ω ↦ D T
       (Contract.scale p.2 (europeanCall p.1 T)) (callPortfolio T L) hcall
       (integrable_callPortfolio_pathPV hX L), Contract.value_scale, ih, List.map_cons,
       List.sum_cons]
-
-/-- **The bond is worth its discount factor**, under a probability measure and a deterministic
-discount curve. -/
-theorem value_zeroCouponBond [IsProbabilityMeasure Q] :
-    (zeroCouponBond T : Contract Unit).value Q (fun t _ ↦ D t) X = D T := by
-  rw [Contract.value_pay]
-  simp only [Payoff.eval, mul_one]
-  rw [integral_const, probReal_univ, one_smul]
 
 /-- **The value of a static hedge**: under a probability measure and a deterministic discount
 curve `D`, with the discounted underlying integrable at `T`, the portfolio is worth its bond

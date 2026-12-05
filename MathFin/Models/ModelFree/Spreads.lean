@@ -60,15 +60,14 @@ lemma bull_call_spread_payoff_le (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :
     max (S - K₂) 0 ≤ max (S - K₁) 0 :=
   antitone_call_payoff S h
 
-/-- **Butterfly spread payoff non-negativity**: for `K₂ = (K₁ + K₃)/2`,
-`0 ≤ max(S − K₁, 0) − 2 · max(S − (K₁+K₃)/2, 0) + max(S − K₃, 0)`.
+/-- **Butterfly spread payoff non-negativity**: for any strikes `K₁`, `K₃` with midpoint
+`K₂ = (K₁ + K₃)/2`, `0 ≤ max(S − K₁, 0) − 2 · max(S − (K₁+K₃)/2, 0) + max(S − K₃, 0)`.
 
 The discrete second-difference of the convex function `K ↦ max(S − K, 0)` at
 the midpoint of `K₁` and `K₃` is non-negative: this is Jensen's inequality
-`f((K₁+K₃)/2) ≤ (f(K₁) + f(K₃))/2`, multiplied by 2 and rearranged. The
-hypothesis `K₁ ≤ K₃` is retained for API stability but is not needed for
-the inequality. -/
-lemma butterfly_payoff_nonneg (S K₁ K₃ : ℝ) (_h : K₁ ≤ K₃) :
+`f((K₁+K₃)/2) ≤ (f(K₁) + f(K₃))/2`, multiplied by 2 and rearranged. Midpoint convexity is
+symmetric in the two strikes, so their order does not matter. -/
+lemma butterfly_payoff_nonneg (S K₁ K₃ : ℝ) :
     0 ≤
       max (S - K₁) 0 -
         2 * max (S - (K₁ + K₃) / 2) 0 +
@@ -90,24 +89,26 @@ open Contracts MeasureTheory
 open scoped NNReal
 
 /-- **A butterfly pays a nonnegative amount**, along every scenario under a discount that is
-nonnegative at its maturity: what it pays is the second difference of the convex call payoff
-(`butterfly_payoff_nonneg`). -/
+nonnegative at its maturity, whatever the sign of its wing `h`: what it pays is the second
+difference of the convex call payoff (`butterfly_payoff_nonneg`). -/
 theorem Contracts.pathPV_butterfly_nonneg {D : ℝ≥0 → ℝ} {T : ℝ≥0} (hD : 0 ≤ D T)
-    (s : Scenario Unit) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) : 0 ≤ (butterfly K h T).pathPV D s := by
-  have hb := butterfly_payoff_nonneg (s () T) (K - h) (K + h) (by linarith)
+    (s : Scenario Unit) (K h : ℝ) : 0 ≤ (butterfly K h T).pathPV D s := by
+  have hb := butterfly_payoff_nonneg (s () T) (K - h) (K + h)
   rw [show (K - h + (K + h)) / 2 = K by ring] at hb
   simp only [butterfly, europeanCall, europeanCallPayoff, Contract.pathPV_both,
     Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
-  nlinarith [mul_nonneg hD hb]
+  exact (mul_nonneg hD hb).trans_eq (by ring)
 
 /-- **A butterfly has a nonnegative price in every market**, under every measure: the deflator is
-positive and the butterfly pays a nonnegative amount on every path. With the three calls
-integrable, `Contract.value_both` would turn this into the midpoint convexity of call prices in the
-strike, which is not stated here. -/
+positive and the butterfly pays a nonnegative amount on every path. It needs no integrability: a
+non-integrable payoff's price is the junk `0`, which is nonnegative too, so the statement has
+pricing content when `Q` is a pricing measure and the three calls are integrable. With them,
+`Contract.value_both` would turn this into the midpoint convexity of call prices in the strike,
+which is not stated here. -/
 theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
-    (Q : Measure Ω) (K : ℝ) {h : ℝ} (hh : 0 ≤ h) (T : ℝ≥0) :
+    (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :
     0 ≤ M.price Q (butterfly K h T) :=
-  integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K hh
+  integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
 
 end Contracts
 

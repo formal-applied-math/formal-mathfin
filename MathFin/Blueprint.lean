@@ -795,12 +795,12 @@ attribute [blueprint "thm:static-parity"
   (title := "Static parity")
   (statement := /-- Two contracts are statically equivalent, $a \approx b$, when they have the same
   present value along every scenario under every discount function. Statically equivalent
-  contracts have the same value under every measure, deflator and model, with no hypothesis, hence
-  the same price in every market (`Market.price_congr`). The static parities are equivalences: a
-  call is a put plus a forward, and an asset-or-nothing call less $K$ cash-or-nothing calls; a box
-  spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out together are the vanilla; a
-  cap less a floor is a schedule of swaplets. -/)]
-  MathFin.Contracts.Contract.value_congr
+  contracts have the same value under every measure, deflator and model, with no hypothesis,
+  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities are
+  equivalences: a call is a put plus a forward, and an asset-or-nothing call less $K$
+  cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out
+  together are the vanilla; a cap less a floor is a schedule of swaplets. -/)]
+  MathFin.Contracts.Contract.value_eq_of_equiv
 
 attribute [blueprint "thm:put-call-parity"
   (title := "Put-call parity")
@@ -966,7 +966,8 @@ attribute [blueprint "thm:quotes-market-realisation"
 attribute [blueprint "def:crr-risk-neutral-probability"
   (title := "Risk-neutral probability of the binomial tree")
   (statement := /-- The up-probability $q = (e^r - d)/(u - d)$ of a binomial tree with up and
-  down factors $u$ and $d$ and one-period interest rate $r$. -/)]
+  down factors $u$ and $d$ and one-period interest rate $r$. Under no arbitrage, $0 < d < e^r < u$,
+  it lies in $(0, 1)$ (`crrUpProb_mem_Ioo`). -/)]
   MathFin.crrUpProb
 
 -- ===== valuation/diffusions: Black–Scholes and Bachelier =====
@@ -1243,7 +1244,7 @@ attribute [blueprint "def:black-scholes-law"
   (title := "Black–Scholes terminal law")
   (statement := /-- The hypotheses of the Black–Scholes call under a probability measure $Q$:
   positive spot $S_0$, strike $K$, volatility $\sigma$ and maturity $T$, and a random variable
-  $Z \sim N(0,1)$ under $Q$, which drives the terminal stock
+  $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal stock from $Z$ as
   $S_0 \exp((r - \sigma^2/2)T + \sigma\sqrt T\,Z)$. -/)]
   MathFin.BSCallHyp
 
@@ -2254,17 +2255,17 @@ attribute [blueprint "thm:hedged-position-risk"
 
 attribute [blueprint "def:gaussian-value-at-risk"
   (title := "Gaussian value at risk")
-  (statement := /-- The value at risk $\mu + \sigma z$ of a loss $L \sim N(\mu, \sigma^2)$,
-  $\sigma \ge 0$, at the level $\alpha \in (0,1)$ and the quantile $z = \Phi^{-1}(\alpha)$
+  (statement := /-- The formula $\mu + \sigma z$. At the quantile $z = \Phi^{-1}(\alpha)$ of a
+  level $\alpha \in (0,1)$ it is the value at risk of a loss $L \sim N(\mu, \sigma^2)$
   (`valueAtRisk_of_hasLaw_gaussianReal`). -/)]
   MathFin.gaussianVaR
 
 attribute [blueprint "def:gaussian-expected-shortfall"
   (title := "Gaussian expected shortfall")
-  (statement := /-- The expected shortfall $\mu + \sigma\,\varphi(z)/(1 - \alpha)$ of a loss
-  $L \sim N(\mu, \sigma^2)$, $\sigma > 0$, at the level $\alpha \in (0,1)$ and the quantile
-  $z = \Phi^{-1}(\alpha)$, $\varphi$ the standard normal density
-  (`expectedShortfall_of_hasLaw_gaussianReal`). -/)]
+  (statement := /-- The formula $\mu + \sigma\,\varphi(z)/(1 - \alpha)$, $\varphi$ the standard
+  normal density. At a level $\alpha \in (0,1)$ and its quantile $z = \Phi^{-1}(\alpha)$ it is
+  the expected shortfall of a loss $L \sim N(\mu, \sigma^2)$ with $\sigma > 0$
+  (`expectedShortfall_of_hasLaw_gaussianReal`); at $\alpha = 1$ it divides by zero. -/)]
   MathFin.gaussianCVaR
 
 attribute [blueprint "thm:gaussian-expected-shortfall"
