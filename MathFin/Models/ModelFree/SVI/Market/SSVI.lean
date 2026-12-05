@@ -78,18 +78,16 @@ SVI variance at `ssviParams θ φ ρ`. The square root is `φ` times the raw one
 `(φk + ρ)² + 1 − ρ² = φ²((k − m)² + σ²)`. -/
 theorem ssviVariance_eq_variance {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
     variance (ssviParams θ φ ρ) k = ssviVariance θ φ ρ k := by
-  have hφm : φ * (-ρ / φ) = -ρ := mul_div_cancel₀ _ hφ.ne'
   have hφ0 := hφ.ne'
   have hrad : (φ * k + ρ) ^ 2 + 1 - ρ ^ 2
       = φ ^ 2 * ((k - -ρ / φ) ^ 2 + (Real.sqrt (1 - ρ ^ 2) / φ) ^ 2) := by
     rw [div_pow, Real.sq_sqrt (by linarith)]
     field_simp
     ring
-  have hs : Real.sqrt ((φ * k + ρ) ^ 2 + 1 - ρ ^ 2)
-      = φ * Real.sqrt ((k - -ρ / φ) ^ 2 + (Real.sqrt (1 - ρ ^ 2) / φ) ^ 2) := by
-    rw [hrad, Real.sqrt_mul (sq_nonneg φ), Real.sqrt_sq hφ.le]
   simp only [variance, ssviParams, ssviVariance]
-  linear_combination (-(θ * ρ) / 2) * hφm + (-θ / 2) * hs
+  rw [hrad, Real.sqrt_mul (sq_nonneg φ), Real.sqrt_sq hφ.le]
+  field_simp
+  ring
 
 /-- **The SSVI tail condition**: for `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and positive variance everywhere,
 the SSVI-smiled call tends to `0` at large strikes iff `θ φ (1 + ρ) < 4`. The instance of

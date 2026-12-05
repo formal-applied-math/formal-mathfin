@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+public import MathFin.Probability.Analysis.Knots
 
 /-!
 # The natural cubic spline over pillars: the moment system and its unique solution
@@ -119,9 +120,9 @@ noncomputable def rhs (x y : ℕ → ℝ) (i : ℕ) : ℝ :=
   6 / (gap x (i - 1) + gap x i) *
     ((y (i + 1) - y i) / gap x i - (y i - y (i - 1)) / gap x (i - 1))
 
-theorem gap_pos {n : ℕ} (x : ℕ → ℝ) (hgap : ∀ i < n, x i < x (i + 1)) {i : ℕ} (hi : i < n) :
+theorem gap_pos {n : ℕ} (x : ℕ → ℝ) (hgap : IsKnots x n) {i : ℕ} (hi : i < n) :
     0 < gap x i :=
-  sub_pos.mpr (hgap i hi)
+  sub_pos.mpr (hgap.lt_succ hi)
 
 theorem mu_nonneg (x : ℕ → ℝ) {i : ℕ} (h1 : 0 < gap x (i - 1)) (h2 : 0 < gap x i) :
     0 ≤ mu x i :=
@@ -167,7 +168,7 @@ theorem sum_fin_ite_const_le {m : ℕ} (P : Fin m → Prop) [DecidablePred P]
 entry `2` and off-diagonal entries `μ, λ ≥ 0` summing to at most `μ + λ = 1 < 2`, since a row
 has at most two nonzero off-diagonal entries (the left and right tridiagonal neighbours). -/
 theorem momentMatrix_dominant {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : ∀ i < n, x i < x (i + 1)) (j : Fin (n - 1)) :
+    (hgap : IsKnots x n) (j : Fin (n - 1)) :
     ∑ k ∈ Finset.univ.erase j, ‖momentMatrix x n j k‖ < ‖momentMatrix x n j j‖ := by
   have hjn : (j : ℕ) < n := by omega
   have hjn' : (j : ℕ) + 1 < n := by omega
@@ -226,7 +227,7 @@ ed. (2002), §2.4.2): the moment system's coefficient matrix is a unit. A strict
 diagonally dominant real matrix has nonzero determinant (`det_ne_zero_of_sum_row_lt_diag`,
 Mathlib's `Gershgorin.lean`), hence is a unit (`Matrix.isUnit_iff_isUnit_det`). -/
 theorem momentMatrix_invertible {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : ∀ i < n, x i < x (i + 1)) :
+    (hgap : IsKnots x n) :
     IsUnit (momentMatrix x n) := by
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   exact det_ne_zero_of_sum_row_lt_diag (momentMatrix_dominant x hn hgap)
@@ -235,7 +236,7 @@ theorem momentMatrix_invertible {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
 system `momentMatrix x n *ᵥ M = d` — the natural-boundary moment system, with `d` the
 right-hand side `rhs` at each interior pillar — has exactly one solution `M`. -/
 theorem exists_unique_moments {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : ∀ i < n, x i < x (i + 1)) :
+    (hgap : IsKnots x n) :
     ∃! M : Fin (n - 1) → ℝ,
       (momentMatrix x n).mulVec M = fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1) := by
   have hU : IsUnit (momentMatrix x n) := momentMatrix_invertible x hn hgap
@@ -437,7 +438,7 @@ theorem momentMatrix_mulVec_apply {n : ℕ} (x M : ℕ → ℝ) (hM0 : M 0 = 0) 
 adjacent pieces `interpSpline x y M i`, `interpSpline x y M (i+1)` has the same slope at the
 shared pillar `x (i+1)`. -/
 theorem momentMatrix_mulVec_eq_iff {n : ℕ} (x y M : ℕ → ℝ)
-    (hgap : ∀ i < n, x i < x (i + 1)) (hM0 : M 0 = 0) (hMn : M n = 0) :
+    (hgap : IsKnots x n) (hM0 : M 0 = 0) (hMn : M n = 0) :
     (momentMatrix x n).mulVec (fun k : Fin (n - 1) ↦ M ((k : ℕ) + 1)) =
         (fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1)) ↔
       ∀ i, i + 2 ≤ n →
@@ -462,7 +463,7 @@ pillar, and it is the only one on `0, …, n`. Separately, each piece interpolat
 the right and `M (i+1)` at `x (i+1)` from the left (`deriv_deriv_interpSpline_left`,
 `deriv_deriv_interpSpline_right`); this theorem makes no `C²` claim. -/
 theorem exists_unique_natural_spline_moments {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : ∀ i < n, x i < x (i + 1)) :
+    (hgap : IsKnots x n) :
     ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧
       (∀ i, i + 2 ≤ n → deriv (interpSpline x y M i) (x (i + 1)) =
         deriv (interpSpline x y M (i + 1)) (x (i + 1))) ∧
@@ -511,7 +512,7 @@ raw-SVI slice: the natural cubic spline interpolating an SVI smile's own pillar 
 exactly one moment vector, for any strictly increasing pillars `x` and any SVI parameters
 `p`. -/
 theorem svi_pillar_moments_unique {n : ℕ} (p : SVI.Params) (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : ∀ i < n, x i < x (i + 1)) :
+    (hgap : IsKnots x n) :
     ∃! M : Fin (n - 1) → ℝ,
       (momentMatrix x n).mulVec M =
         fun j : Fin (n - 1) ↦ rhs x (fun k ↦ SVI.variance p (x k)) ((j : ℕ) + 1) :=

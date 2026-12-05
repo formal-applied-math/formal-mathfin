@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.RoperConverse
+public import MathFin.Probability.Analysis.Knots
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Order.Monotone.Union
@@ -116,7 +117,7 @@ strictly increasing strikes, non-increasing prices (no vertical-spread arbitrage
 non-decreasing secant slopes (no butterfly arbitrage). -/
 structure IsArbitrageFreeQuotes (K C : ℕ → ℝ) (n : ℕ) : Prop where
   /-- Strikes are strictly increasing across the quoted range. -/
-  strikes_mono : StrictMonoOn K (Iic n)
+  strikes_mono : IsKnots K n
   /-- Prices are non-increasing: no vertical call spread has a negative price. -/
   prices_anti : AntitoneOn C (Iic n)
   /-- Secant slopes are non-decreasing: no butterfly spread has a negative price. -/
@@ -196,7 +197,7 @@ lemma convexOn_glue {f : ℝ → ℝ} {a b c s : ℝ} (hab : a < b)
 
 private lemma IsArbitrageFreeQuotes.restrict {K C : ℕ → ℝ} {n m : ℕ} (hmn : m ≤ n)
     (h : IsArbitrageFreeQuotes K C n) : IsArbitrageFreeQuotes K C m where
-  strikes_mono := h.strikes_mono.mono (Iic_subset_Iic.2 hmn)
+  strikes_mono := h.strikes_mono.mono hmn
   prices_anti := h.prices_anti.mono (Iic_subset_Iic.2 hmn)
   no_butterfly := fun i hi ↦ h.no_butterfly i (hi.trans hmn)
 
@@ -372,7 +373,7 @@ automatically satisfy the hypotheses this file's interpolant needs. -/
 /-- Sampling a normalised (arbitrage-free) call price function at finitely many positive,
 increasing strikes produces arbitrage-free quotes. -/
 theorem isArbitrageFreeQuotes_of_isNormalizedCallPrice {Cc : ℝ → ℝ} (hCc : IsNormalizedCallPrice Cc)
-    {K : ℕ → ℝ} {n : ℕ} (hK : StrictMonoOn K (Iic n)) (hKpos : ∀ i ≤ n, 0 < K i) :
+    {K : ℕ → ℝ} {n : ℕ} (hK : IsKnots K n) (hKpos : ∀ i ≤ n, 0 < K i) :
     IsArbitrageFreeQuotes K (Cc ∘ K) n where
   strikes_mono := hK
   prices_anti := fun i hi j hj hij ↦

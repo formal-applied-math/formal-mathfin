@@ -26,7 +26,7 @@ clears every denominator for `n ≤ 9` and `q.natDegree ≤ 22` (`clearedHermite
 ## References
 
 * [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
-* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006]
 
 ## Tags
 

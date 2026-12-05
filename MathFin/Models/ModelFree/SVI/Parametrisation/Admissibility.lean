@@ -32,7 +32,7 @@ variance being positive at every log-strike (`varianceGate_iff`), for `σ > 0`, 
 ## References
 
 * [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
-* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014]
 
 ## Tags
 
