@@ -127,12 +127,13 @@ frontier node `thm:jarrow-yildirim-index-sde`, whose `core` lists the entry.
 One `full` entry, `mf-inflation-two-measures` (`MathFin/Models/Rates/Inflation.lean`), the
 library-measure form of Bagaria ch. 17's remark after eq. 17.7 (p. 293). For any base measure
 `Q`, a positive measurable numéraire terminal `B` with `0 < 𝔼^Q[1/B]` and any payoff `X`,
-`forwardMeasure_mean_eq_add_cov` proves
+`forwardMeasure_mean_eq_add_kernelGap` proves
 `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`, where `Q^T` is
 `MathFin.forwardMeasure Q B`, of density `(1/B)/𝔼[1/B]`. The proof is
 `MathFin.forwardMeasure_price` and field algebra, with no integrability hypothesis. The numerator
-is the covariance `Cov^Q(1/B, X)` only when `Q` is a probability measure and `1/B`, `X` and `X/B`
-are integrable; the statement itself carries no covariance. Not proved here: the chapter's
+is the covariance `Cov^Q(1/B, X)` only when `Q` is a probability measure and `1/B` and `X` are
+square-integrable, which `forwardMeasure_mean_eq_add_cov` states (entry
+`mf-inflation-kernel-gap-covariance`); the identity itself carries no covariance. Not proved here: the chapter's
 eq. 17.8 (its unconditional form is `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`;
 the conditional form is open). The chapter folds two numéraire changes into one kernel; the
 library states the identity per change of numéraire.

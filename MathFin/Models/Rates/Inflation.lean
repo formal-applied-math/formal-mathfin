@@ -58,10 +58,11 @@ either: only its normalisation under the `S`-forward measure is.
   `𝔼^{Q^{n,T}}[I_T] = I₀ · Pʳ(0,T) / Pⁿ(0,T)` under the nominal `T`-forward measure.
 * `breakeven_eq`: for `I₀ > 0`, if a zero-coupon inflation swap is fair under the nominal
   `T`-forward measure, then `(1+b)^T = Pʳ(0,T) / Pⁿ(0,T)`.
-* `forwardMeasure_mean_eq_add_cov`: the pricing-kernel gap. The `T`-forward measure's mean of
-  a payoff minus the base measure's mean is the covariance numerator — the covariance of the
-  payoff with the numéraire reciprocal under integrability — over the kernel mean (the
-  chapter's remark after eq. 17.7, p. 293).
+* `forwardMeasure_mean_eq_add_kernelGap`: the pricing-kernel gap. The `T`-forward measure's mean of
+  a payoff minus the base measure's mean is a numerator of integrals over the kernel mean (the
+  chapter's remark after eq. 17.7, p. 293); `forwardMeasure_mean_eq_add_cov` reads the numerator as
+  the covariance of the payoff with the numéraire reciprocal, under a probability measure and
+  square integrability.
 * `yoyRatioExp_gaussian`: for independent standard normals `Z₁, Z₂`, `Vⁿ, Vʳ ≥ 0` and `ρ² ≤ 1`,
   the closed form of `𝔼[exp(Bⁿ·yⁿ − Bʳ·yʳ)]` for the two correlated Gaussian rate deviations.
 * `yoyRatioExp_gaussian_cov`: the same closed form with the correlation replaced by a covariance
@@ -155,11 +156,11 @@ inflation with the pricing kernel" (p. 293),
 
 with `M_T` "the discount factor times the density that reweights the paths". At the library's
 forward measure the identity is a numéraire-change algebra statement, stated for any base
-measure: `forwardMeasure_mean_eq_add_cov` lifts `MathFin.forwardMeasure_price` (the
+measure: `forwardMeasure_mean_eq_add_kernelGap` lifts `MathFin.forwardMeasure_price` (the
 `thm:forward-measure` route `forwardIndex_eq` takes) by one field-algebra step. The numerator
 is the base-measure covariance of the numéraire reciprocal with the payoff, `Cov^P(M_T, I_T)`
-at the chapter's reading, and the denominator the kernel's mean (the theorem below says when the
-numerator is a covariance). The chapter's eq. (17.8) identity — the index
+at the chapter's reading, and the denominator the kernel's mean (`forwardMeasure_mean_eq_add_cov`
+says when the numerator is a covariance). The chapter's eq. (17.8) identity — the index
 cancelling under the tower inside the one T-forward measure — is landed as
 `MathFin.Inflation.JarrowYildirim.jyYoyForward_eq_bondRatio`
 from the forward-index martingale hypothesis; its conditional form is not claimed here. -/
@@ -171,19 +172,18 @@ variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
 measure `Q`, a positive measurable numéraire terminal `B` whose reciprocal has positive mean,
 and any payoff `X`,
 
-  `𝔼^{Q^T}[X] = 𝔼^Q[X] + Cov-number / 𝔼^Q[1/B]`,
+  `𝔼^{Q^T}[X] = 𝔼^Q[X] + (𝔼^Q[X/B] − 𝔼^Q[1/B]·𝔼^Q[X]) / 𝔼^Q[1/B]`,
 
-where the numerator `∫ X/B − (∫1/B)·(∫X)` is `Cov^Q(1/B, X)`, the covariance of the payoff with
-the numéraire reciprocal (the density of `MathFin.forwardMeasure Q B` up to its mean), when `Q`
-is a probability measure and `1/B`, `X`, `X/B` are integrable (not hypothesized); in general it
-is that difference of integrals, and the identity needs no integrability. Reading the base
+where `Q^T` is `MathFin.forwardMeasure Q B`, of density `(1/B)/𝔼^Q[1/B]`. The identity needs no
+probability measure and no integrability: the numerator is a difference of integrals, which is the
+covariance `Cov^Q(1/B, X)` of the payoff with the numéraire reciprocal when `Q` is a probability
+measure and `1/B` and `X` are square-integrable (`forwardMeasure_mean_eq_add_cov`). Reading the base
 measure as the physical one and the numéraire reciprocal as the chapter's kernel — the discount
-factor times the density — this is the chapter's display. One may
-instantiate `X := I_T/I₀`, the zero-coupon swap's floating leg, whose T-forward mean is the
-breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` (`forwardIndex_eq`: `𝔼^T[I_T] = I₀·Pʳ(0,T)/Pⁿ(0,T)`); the
-theorem itself is stated for every `X`. The proof is `MathFin.forwardMeasure_price`
-and field algebra. -/
-theorem forwardMeasure_mean_eq_add_cov {B X : Ω → ℝ}
+factor times the density — this is the chapter's display. The chapter's reading with `X := I_T/I₀`,
+the zero-coupon swap's floating leg, puts the breakeven factor `Pʳ(0,T)/Pⁿ(0,T)` on the left
+(`ZCSwap.forwardIndex_eq`, under its identification hypothesis); that reading is not a theorem
+here. The proof is `MathFin.forwardMeasure_price` and field algebra. -/
+theorem forwardMeasure_mean_eq_add_kernelGap {B X : Ω → ℝ}
     (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q) :
     ∫ ω, X ω ∂(MathFin.forwardMeasure Q B)
       = ∫ ω, X ω ∂Q
@@ -193,6 +193,24 @@ theorem forwardMeasure_mean_eq_add_cov {B X : Ω → ℝ}
   have hd : ∫ ω, 1 / B ω ∂Q ≠ 0 := hP0.ne'
   field_simp
   linear_combination hp
+
+/-- **The pricing-kernel gap, as a covariance.** Under a probability measure `Q` and square-integrable
+`1/B` and `X`, the `T`-forward measure's mean of `X` is its `Q`-mean plus the covariance of the
+numéraire reciprocal with `X`, over the kernel's mean:
+
+  `𝔼^{Q^T}[X] = 𝔼^Q[X] + Cov^Q(1/B, X) / 𝔼^Q[1/B]`.
+
+It is `forwardMeasure_mean_eq_add_kernelGap` with its numerator read as Mathlib's `covariance`
+(`covariance_eq_sub`). -/
+theorem forwardMeasure_mean_eq_add_cov [IsProbabilityMeasure Q] {B X : Ω → ℝ}
+    (hBmeas : Measurable B) (hB : ∀ ω, 0 < B ω) (hP0 : 0 < ∫ ω, 1 / B ω ∂Q)
+    (hinv : MemLp (fun ω ↦ 1 / B ω) 2 Q) (hX : MemLp X 2 Q) :
+    ∫ ω, X ω ∂(MathFin.forwardMeasure Q B)
+      = ∫ ω, X ω ∂Q + cov[fun ω ↦ 1 / B ω, X; Q] / ∫ ω, 1 / B ω ∂Q := by
+  have h : ∫ ω, X ω / B ω ∂Q = ∫ ω, 1 / B ω * X ω ∂Q :=
+    integral_congr_ae (ae_of_all _ fun ω ↦ by ring)
+  rw [forwardMeasure_mean_eq_add_kernelGap hBmeas hB hP0, h]
+  exact congrArg (fun c ↦ ∫ ω, X ω ∂Q + c / ∫ ω, 1 / B ω ∂Q) (covariance_eq_sub hinv hX).symm
 
 end MathFin.Inflation.KernelGap
 
