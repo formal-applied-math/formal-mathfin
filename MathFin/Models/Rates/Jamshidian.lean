@@ -143,7 +143,7 @@ theorem HasBondPrice.value_bondPut_gaussian (h : HasBondPrice Q 𝓕 D X b T₀ 
     hasLaw_sub_div_of_gaussianReal (gaussianReal_const_mul hr (-1)) hsd
       (by rw [NNReal.coe_mul, NNReal.coe_mk, hsd2]; ring)
   have hZmain : BSCallHyp (forwardMeasure Q fun ω ↦ 1 / D T₀ ω) F₀ k 0 (β * sd) 1 Z :=
-    ⟨mul_pos ha (Real.exp_pos _), hk, mul_pos hβ hsd, one_pos, hZ⟩
+    ⟨⟨mul_pos ha (Real.exp_pos _), mul_pos hβ hsd, one_pos, hZ⟩, hk⟩
   have hL : X b T₀ =ᵐ[forwardMeasure Q fun ω ↦ 1 / D T₀ ω]
       fun ω ↦ bsTerminal F₀ 0 (β * sd) 1 (Z ω) := hP.mono fun ω hω ↦ by
     have hsZ : β * sd * 1 * Z ω = β * (m - r ω) := by

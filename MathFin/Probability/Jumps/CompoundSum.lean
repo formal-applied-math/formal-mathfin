@@ -118,11 +118,11 @@ theorem ae_lattice_compoundSum {h : ℝ} (hlat : ∀ i, ∀ᵐ ω ∂μ, ∃ k :
   exact this (N ω)
 
 /-- **The compound-Poisson aggregate loss is integrable** (Wald-type bound). For a claim count
-`N ∼ Poisson(λ)` independent of identically distributed integrable claims, `∑_{i<N} Xᵢ` is
+`N ∼ Poisson(Λ)` independent of identically distributed integrable claims, `∑_{i<N} Xᵢ` is
 integrable. No independence between the claims is assumed. -/
-theorem integrable_compoundPoisson [IsProbabilityMeasure μ] {lam : ℝ≥0}
+theorem integrable_compoundPoisson [IsProbabilityMeasure μ] {Λ : ℝ≥0}
     (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hX : Integrable (X 0) μ)
-    (hN : HasLaw N (poissonMeasure lam) μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ) :
+    (hN : HasLaw N (poissonMeasure Λ) μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ) :
     Integrable (compoundSum N X) μ := by
   have hgm (n : ℕ) : Measurable fun x : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, x i := by fun_prop
   have hY : AEMeasurable (fun ω i ↦ X i ω) μ := .of_eval fun i ↦ (hident i).aemeasurable_fst
@@ -133,7 +133,7 @@ theorem integrable_compoundPoisson [IsProbabilityMeasure μ] {lam : ℝ≥0}
     (measurable_from_prod_countable_right hgm).aestronglyMeasurable).mpr
     (integrable_prod_map_of_countable hY hgm hS ?_)
   rw [hN.map_eq]
-  refine ((PoissonPgf.integrable_natCast_poissonMeasure lam).mul_const
+  refine ((PoissonPgf.integrable_natCast_poissonMeasure Λ).mul_const
     (∫ ω, |X 0 ω| ∂μ)).mono' Measurable.of_discrete.aestronglyMeasurable
     (ae_of_all _ fun n ↦ ?_)
   rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]

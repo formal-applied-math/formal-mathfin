@@ -170,7 +170,7 @@ theorem jumpDiffusion_call_eq_integral_bsV {S_0 K r σ T : ℝ} {Z Y : Ω → �
       = ∫ y, ∫ ω, rexp (-r * T) * max (bsTerminal (S_0 * rexp y) r σ T (Z ω) - K) 0 ∂Q
           ∂(Q.map Y) := integral_comp_prodMk_of_indepFun hYZ hY hZ.aemeasurable hprod
     _ = ∫ y, bsV K r σ (S_0 * rexp y) T ∂(Q.map Y) := integral_congr_ae <| ae_of_all _ fun y ↦
-        integral_bsCall_payoff_eq_bsV ⟨mul_pos hS_0 (Real.exp_pos y), hK, hσ, hT, hZ⟩
+        integral_bsCall_payoff_eq_bsV ⟨⟨mul_pos hS_0 (Real.exp_pos y), hσ, hT, hZ⟩, hK⟩
     _ = ∫ ω, bsV K r σ (S_0 * rexp (Y ω)) T ∂Q := integral_map hY hbsV.aestronglyMeasurable
 
 /-- **The discounted terminal price** of a jump-diffusion with an independent jump part `Y` has

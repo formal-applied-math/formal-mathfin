@@ -101,8 +101,9 @@ theorem cashflows_payFlows (s : Scenario ι) (t : ℕ → ℝ≥0) (a : ℕ → 
   | succ n ih => simp [payFlows, Contract.cashflows, ih, List.range_succ]
 
 /-- **Schedules are additive up to static equivalence**: holding the schedules of `a` and of `b`
-is holding the schedule of `a + b`, the payment-by-payment sum. In the module of static classes
-(`Contract.Static`), `payFlows t a n + payFlows t b n = payFlows t (a + b) n`. -/
+is holding the schedule of the payment-by-payment sum `a i + b i`: the contract
+`(payFlows t a n).both (payFlows t b n)` is equivalent (`≈`, the same path value under every
+discount and scenario) to `payFlows t (fun i ↦ (a i).add (b i)) n`. -/
 theorem payFlows_add_equiv (t : ℕ → ℝ≥0) (a b : ℕ → Payoff ι) (n : ℕ) :
     (payFlows t a n).both (payFlows t b n) ≈ payFlows t (fun i ↦ (a i).add (b i)) n :=
   fun D s ↦ by

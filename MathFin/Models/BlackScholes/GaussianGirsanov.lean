@@ -201,7 +201,9 @@ theorem BSCallHyp.exists_of_physical {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2))),
     esscherTilt_isProbabilityMeasure c hWmeas hW, rfl,
     @BSCallHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW)
-      _ _ _ _ _ _ hS_0 hK hσ hT h_std⟩
+      _ _ _ _ _ _
+      (@LognormalHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW) _ _ _ _ _
+        hS_0 hσ hT h_std) hK⟩
 
 /-- **The change of measure reprices the same asset** — the conceptual heart
 of risk-neutral valuation. The Girsanov shift `c = (r − μ)·√T / σ` is exactly

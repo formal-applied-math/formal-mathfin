@@ -30,8 +30,8 @@ four Tarski queries equals four times the number of points `c > 0` with `P c < 0
 
 ## Main results
 
-* `four_sign_selector`: `sign (c²v²) + sign (cv²) - sign (c²v) - sign (cv)` is `4` if `c > 0` and
-  `v < 0`, and `0` otherwise.
+* `four_sign_selector`: `sign (c²v²) + sign (cv²) - sign (c²v) - sign (cv)` (`SignType.sign`,
+  cast to `ℤ`) is `4` if `c > 0` and `v < 0`, and `0` otherwise.
 * `durrleman_eq_derivatives`: for `σ > 0`, `durrleman p k` is the expression built from the first
   and second derivatives of the variance.
 * `svi_critical_value_criterion`: for `σ > 0`, positive variance and a nonconstant numerator
@@ -85,17 +85,18 @@ open scoped BigOperators
 /-- The sign identity behind the four Tarski queries: the signed combination of four signs is `4`
 exactly when `c > 0` and `v < 0`. -/
 theorem four_sign_selector (c v : ℝ) :
-    sign (c^2*v^2) + sign (c*v^2) - sign (c^2*v) - sign (c*v) =
+    (SignType.sign (c^2*v^2) : ℤ) + SignType.sign (c*v^2) - SignType.sign (c^2*v) -
+        SignType.sign (c*v) =
       if 0 < c ∧ v < 0 then 4 else 0 := by
   rcases lt_trichotomy c 0 with hc | rfl | hc <;>
     rcases lt_trichotomy v 0 with hv | rfl | hv <;>
-    simp [sign, *, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg,
+    simp [sign_apply, *, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg,
       mul_pos_of_neg_of_neg, sq_pos_of_neg,
       not_lt_of_ge, le_of_lt]
 
 /-- The Tarski query of `q` on a finite set of points: the sum of the signs of its values. -/
 noncomputable def tarskiQuery (roots : Finset ℝ) (q : ℝ → ℝ) : ℤ :=
-  ∑ c ∈ roots, sign (q c)
+  ∑ c ∈ roots, (SignType.sign (q c) : ℤ)
 
 /-- The four-query formula on any finite set, hence also on distinct critical
 points. This theorem does not assume a trace/signature identity. -/

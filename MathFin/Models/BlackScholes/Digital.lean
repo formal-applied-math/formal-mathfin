@@ -87,7 +87,7 @@ theorem bs_cash_or_nothing_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ∫ ω, Real.exp (-r * T) *
         (Set.Ioi K).indicator (fun _ ↦ (1 : ℝ)) (bsTerminal S_0 r σ T (Z ω)) ∂Q
       = Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_2 : ℝ := bsd2 S_0 K r σ T
   -- Indicator on {S_T > K} viewed as a function of z equals indicator on Ioi(-d_2)
   have h_indic_eq : ∀ z : ℝ,
@@ -146,7 +146,7 @@ theorem bs_asset_or_nothing_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
         (Set.Ioi K).indicator
           (fun s ↦ s) (bsTerminal S_0 r σ T (Z ω)) ∂Q
       = S_0 * Phi (bsd1 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_1 : ℝ := bsd1 S_0 K r σ T with d_1_def
   set d_2 : ℝ := bsd2 S_0 K r σ T with d_2_def
   set μ_log : ℝ := (r - σ^2 / 2) * T

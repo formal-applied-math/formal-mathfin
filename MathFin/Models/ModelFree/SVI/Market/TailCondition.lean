@@ -180,7 +180,7 @@ theorem blackCall_le_Phi_dpl (p : Params) (K : ℝ) :
 /-- The Black–Scholes hypothesis at the smile's volatility, on the standard normal space. -/
 theorem bsCallHyp_smile (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :
     BSCallHyp (gaussianReal 0 1) 1 K 0 (rootVariance p (Real.log K)) 1 id :=
-  ⟨one_pos, hK, rootVariance_pos p _ hw, one_pos, ⟨aemeasurable_id, Measure.map_id⟩⟩
+  ⟨⟨one_pos, rootVariance_pos p _ hw, one_pos, ⟨aemeasurable_id, Measure.map_id⟩⟩, hK⟩
 
 /-- The SVI-smiled call is nonnegative: it is a Black–Scholes price at the smile's volatility. -/
 theorem bsSmile_nonneg (p : Params) {K : ℝ} (hK : 0 < K) (hw : 0 < variance p (Real.log K)) :

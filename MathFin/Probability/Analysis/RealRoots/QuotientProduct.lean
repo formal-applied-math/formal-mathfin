@@ -25,7 +25,7 @@ For coprime `f`, `g`, `ℝ[X]/(fg)` is the product of the two quotients as algeb
 * `quotientProdEquiv_mk`, `quotientProdEquiv_root`: `quotientProdEquiv` sends the class of `p` to
   the pair of classes of `p`, and the root of `f * g` to the pair of roots.
 * `weightedTraceForm_prod_equivalent`: for coprime nonzero `f`, `g`, `weightedTraceForm (f * g) q`
-  is equivalent to `formProd` of the weighted trace forms of `f` and `g`.
+  is equivalent to `QuadraticMap.prod` of the weighted trace forms of `f` and `g`.
 * `weightedTraceForm_prod_signature`: under the same hypotheses, the signature of
   `weightedTraceForm (f * g) q` is the sum of the signatures for `f` and `g`.
 
@@ -99,8 +99,7 @@ The factors may themselves have arbitrarily repeated roots. -/
 theorem weightedTraceForm_prod_equivalent (f g q : ℝ[X]) (hf : f ≠ 0) (hg : g ≠ 0)
     (hc : IsCoprime f g) :
     QuadraticMap.Equivalent (weightedTraceForm (f*g) q).toQuadraticMap
-      (formProd (weightedTraceForm f q).toQuadraticMap
-        (weightedTraceForm g q).toQuadraticMap) := by
+      ((weightedTraceForm f q).toQuadraticMap.prod (weightedTraceForm g q).toQuadraticMap) := by
   let : Module.Free ℝ (AdjoinRoot f) := Module.Free.of_basis (AdjoinRoot.powerBasis hf).basis
   let : Module.Free ℝ (AdjoinRoot g) := Module.Free.of_basis (AdjoinRoot.powerBasis hg).basis
   let : FiniteDimensional ℝ (AdjoinRoot f) :=
@@ -110,7 +109,8 @@ theorem weightedTraceForm_prod_equivalent (f g q : ℝ[X]) (hf : f ≠ 0) (hg : 
   let e := quotientProdEquiv f g hc
   refine ⟨{ e.toLinearEquiv with map_app' := ?_ }⟩
   intro x
-  simp only [formProd_apply, LinearMap.BilinMap.toQuadraticMap_apply, weightedTraceForm_apply]
+  simp only [QuadraticMap.prod_apply, LinearMap.BilinMap.toQuadraticMap_apply,
+    weightedTraceForm_apply]
   rw [← Algebra.trace_eq_of_algEquiv e]
   simp only [map_mul, ← aeval_algHom_apply, Algebra.trace_prod_apply]
   simp only [e, quotientProdEquiv_root, aeval_pair, Prod.fst_mul, Prod.snd_mul]

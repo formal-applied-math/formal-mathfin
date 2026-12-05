@@ -22,7 +22,8 @@ assumed. `hermite_signature` is the same identity for the sign-variation test of
 ## Main results
 
 * `weightedTraceForm_signature`: for `f ≠ 0`, the signature of the weighted trace form on
-  `ℝ[X]/(f)` is `∑ c ∈ f.roots.toFinset, sign (q.eval c)`, the sum over distinct real roots.
+  `ℝ[X]/(f)` is `∑ c ∈ f.roots.toFinset, SignType.sign (q.eval c)`, the sum over distinct
+  real roots.
 * `hermite_signature`: for `f ≠ 0`, `signatureTest (hermite f q f.natDegree)` equals the same sum.
 
 ## References
@@ -71,7 +72,7 @@ private theorem positiveQuadratic_roots (a b : ℝ) (hb : b ≠ 0) :
 squarefreeness hypothesis. -/
 theorem weightedTraceForm_signature (f q : ℝ[X]) (hf : f ≠ 0) :
     formSignature (weightedTraceForm f q).toQuadraticMap =
-      ∑ c ∈ f.roots.toFinset, sign (q.eval c) := by
+      ∑ c ∈ f.roots.toFinset, (SignType.sign (q.eval c) : ℤ) := by
   classical
   induction f using UniqueFactorizationMonoid.induction_on_coprime with
   | h0 => exact (hf rfl).elim
@@ -110,7 +111,7 @@ theorem weightedTraceForm_signature (f q : ℝ[X]) (hf : f ≠ 0) :
 /-- Concrete companion-matrix form of the distinct-root identity. -/
 theorem hermite_signature (f q : ℝ[X]) (hf : f ≠ 0) :
     signatureTest (hermite f q f.natDegree) =
-      ∑ c ∈ f.roots.toFinset, sign (q.eval c) := by
+      ∑ c ∈ f.roots.toFinset, (SignType.sign (q.eval c) : ℤ) := by
   rw [hermite_signature_eq_trace_signature f q hf, weightedTraceForm_signature f q hf]
 
 end MathFin

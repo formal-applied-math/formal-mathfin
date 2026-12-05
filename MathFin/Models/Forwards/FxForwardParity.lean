@@ -115,7 +115,7 @@ theorem uncovered_interest_parity {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q] {S K r_d r_f σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S K (r_d - r_f) σ T Z) :
     ∫ ω, bsTerminal S (r_d - r_f) σ T (Z ω) ∂Q = fxForward S r_d r_f T :=
-  expected_terminal_eq_forward h
+  expected_terminal_eq_forward h.toLognormalHyp
 
 /-- **Covered and uncovered parity agree.** The forward that a finite-state
 market prices to zero (`covered_interest_parity`) is the expected terminal spot
