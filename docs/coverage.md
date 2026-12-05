@@ -310,7 +310,8 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 981 → 982.
   Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
   Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
   (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
-  `W_u − ∫_0^u h` is Brownian on `[0, T]` (`numeraireMeasure_wiener_isBrownianOn`), by the
+  `W_u − ∫_0^u h` is Brownian on `[0, T]` — zero start, Gaussian increments, independent
+  increments, path continuity not stated (`numeraireMeasure_wiener_isBrownianOn`), by the
   bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
   Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
