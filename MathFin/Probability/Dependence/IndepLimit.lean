@@ -21,7 +21,7 @@ independent of `𝒢`, is independent of `𝒢`: the integrals of bounded contin
 to the limit, and they determine a finite measure.
 
 Together they show that a Brownian increment is independent of the null-augmented, right
-continuous past (`MathFin.BlackScholes.AmericanPut.Stopping.brownian_usual_filtered`): the
+continuous past (`MathFin.IsFilteredPreBrownian.nullAugmentation_rightCont`): the
 increment after `s + ε` is independent of the augmented past at `s + ε`, and the paths are
 continuous as `ε ↓ 0`.
 
@@ -36,8 +36,9 @@ continuous as `ε ↓ 0`.
   set.
 * `MathFin.indep_sup_nullsAlg`: independence from `m₂` is independence from `m₂` together with
   the `μ`-null measurable sets.
-* `MathFin.indep_comap_of_tendsto`: a pointwise limit of real random variables independent of
-  `G` is independent of `G`.
+* `MathFin.indep_comap_of_tendsto`: a pointwise limit, along a countably generated filter, of
+  random variables with values in a Borel space with `HasOuterApproxClosed`, each eventually
+  independent of `G`, is independent of `G`.
 
 ## References
 
@@ -95,38 +96,44 @@ theorem indep_sup_nullsAlg {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure 
   rw [measure_congr (ae_eq_set_inter (rfl : t₁ = t₁).eventuallyEqSet hst), measure_congr hst]
   exact h t₁ t h₁ ht
 
-/-- **Independence passes to pointwise limits.** If real random variables `Y n` converge
-pointwise to `Y'` and each is independent of a sub-σ-algebra `G`, so is `Y'`. -/
-theorem indep_comap_of_tendsto {Ω : Type*} {G : MeasurableSpace Ω} {m0 : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : ℕ → Ω → ℝ} {Y' : Ω → ℝ}
+/-- **Independence passes to pointwise limits.** If random variables `Y n` with values in a Borel
+space with `HasOuterApproxClosed` (every metrizable space) converge pointwise to `Y'` along a
+countably generated filter, and each `Y n` is eventually independent of a sub-σ-algebra `G`, so
+is `Y'`. -/
+theorem indep_comap_of_tendsto {Ω ι E : Type*} [TopologicalSpace E] [MeasurableSpace E]
+    [BorelSpace E] [HasOuterApproxClosed E] {G : MeasurableSpace Ω} {m0 : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {l : Filter ι} [l.NeBot] [l.IsCountablyGenerated]
+    {Y : ι → Ω → E} {Y' : Ω → E}
     (hG : G ≤ m0) (hY : ∀ n, Measurable (Y n)) (hY' : Measurable Y')
-    (hlim : ∀ ω, Tendsto (fun n ↦ Y n ω) atTop (𝓝 (Y' ω)))
-    (hind : ∀ n, Indep (MeasurableSpace.comap (Y n) inferInstance) G μ) :
+    (hlim : ∀ ω, Tendsto (fun n ↦ Y n ω) l (𝓝 (Y' ω)))
+    (hind : ∀ᶠ n in l, Indep (MeasurableSpace.comap (Y n) inferInstance) G μ) :
     Indep (MeasurableSpace.comap Y' inferInstance) G μ := by
   rw [Indep_iff]
   rintro _ A ⟨B, hB, rfl⟩ (hA : MeasurableSet[G] A)
   have hA0 : MeasurableSet[m0] A := hG _ hA
-  have hint (f : ℝ →ᵇ ℝ) : ∫ ω in A, f (Y' ω) ∂μ = (μ A).toReal * ∫ ω, f (Y' ω) ∂μ := by
-    have hn (n : ℕ) : ∫ ω in A, f (Y n ω) ∂μ = (μ A).toReal * ∫ ω, f (Y n ω) ∂μ := by
-      have h1 : IndepFun (Y n) (A.indicator fun _ ↦ (1 : ℝ)) μ := by
-        rw [IndepFun_iff_Indep]
-        exact indep_of_indep_of_le_right (hind n)
-          ((measurable_const.indicator hA : Measurable[G] _).comap_le)
-      have h2 := (h1.comp f.continuous.measurable measurable_id).integral_mul_eq_mul_integral
-        (f.continuous.measurable.comp (hY n)).aestronglyMeasurable
-        (measurable_const.indicator hA0).aestronglyMeasurable
-      have e : ((f ∘ Y n) * (id ∘ A.indicator fun _ ↦ (1 : ℝ))) =
-          A.indicator (fun ω ↦ f (Y n ω)) := by
-        funext ω; by_cases h : ω ∈ A <;> simp [h]
-      simp only [e, integral_indicator hA0] at h2
-      simpa [integral_indicator_const _ hA0, Measure.real, mul_comm] using h2
-    have hd (ν : Measure Ω) [IsFiniteMeasure ν] : Tendsto (fun n ↦ ∫ ω, f (Y n ω) ∂ν) atTop
+  have hint (f : E →ᵇ ℝ) : ∫ ω in A, f (Y' ω) ∂μ = (μ A).toReal * ∫ ω, f (Y' ω) ∂μ := by
+    have hn : ∀ᶠ n in l, ∫ ω in A, f (Y n ω) ∂μ = (μ A).toReal * ∫ ω, f (Y n ω) ∂μ :=
+      hind.mono fun n hn ↦ by
+        have h1 : IndepFun (Y n) (A.indicator fun _ ↦ (1 : ℝ)) μ := by
+          rw [IndepFun_iff_Indep]
+          exact indep_of_indep_of_le_right hn
+            ((measurable_const.indicator hA : Measurable[G] _).comap_le)
+        have h2 := (h1.comp f.continuous.measurable measurable_id).integral_mul_eq_mul_integral
+          (f.continuous.measurable.comp (hY n)).aestronglyMeasurable
+          (measurable_const.indicator hA0).aestronglyMeasurable
+        have e : ((f ∘ Y n) * (id ∘ A.indicator fun _ ↦ (1 : ℝ))) =
+            A.indicator (fun ω ↦ f (Y n ω)) := by
+          funext ω; by_cases h : ω ∈ A <;> simp [h]
+        simp only [e, integral_indicator hA0] at h2
+        simpa [integral_indicator_const _ hA0, Measure.real, mul_comm] using h2
+    have hd (ν : Measure Ω) [IsFiniteMeasure ν] : Tendsto (fun n ↦ ∫ ω, f (Y n ω) ∂ν) l
         (𝓝 (∫ ω, f (Y' ω) ∂ν)) :=
-      tendsto_integral_of_dominated_convergence (fun _ ↦ ‖f‖)
-        (fun n ↦ (f.continuous.measurable.comp (hY n)).aestronglyMeasurable)
-        (integrable_const _) (fun n ↦ Eventually.of_forall fun ω ↦ f.norm_coe_le_norm _)
+      tendsto_integral_filter_of_dominated_convergence (fun _ ↦ ‖f‖)
+        (Eventually.of_forall fun n ↦ (f.continuous.measurable.comp (hY n)).aestronglyMeasurable)
+        (Eventually.of_forall fun n ↦ Eventually.of_forall fun ω ↦ f.norm_coe_le_norm _)
+        (integrable_const _)
         (Eventually.of_forall fun ω ↦ f.continuous.continuousAt.tendsto.comp (hlim ω))
-    exact tendsto_nhds_unique (hd (μ.restrict A)) (by simpa only [hn] using (hd μ).const_mul _)
+    exact tendsto_nhds_unique_of_eventuallyEq (hd (μ.restrict A)) ((hd μ).const_mul _) hn
   have key : (μ.restrict A).map Y' = μ A • μ.map Y' := by
     have : IsFiniteMeasure (μ A • μ.map Y') := Measure.smul_finite _ (measure_ne_top _ _)
     refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦ ?_
