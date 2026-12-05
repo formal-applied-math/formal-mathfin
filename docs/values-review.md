@@ -131,6 +131,105 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-05 — corpus 1000, modules 943 — ten workstreams, the towers as layers, and the corpus at a thousand
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `wave/integration`: main with ten
+workstream branches merged. Those are the tooling (#201, #202, #322), the market and rates refactors
+(caps and floors as contracts, `vasicekBondFormula`), the SVI tower (`RealRoots/` lifted to
+`Probability/Analysis/`), the model-limb refactors (Greek homes, Redington, matrix Riccati by `cfc`),
+the American put tower (the parabolic toolkit lifted to `Probability/Analysis/Parabolic/`, the
+Stopping folders), the Itô stack (#700: the natural integral as an instance of the filtered one),
+stochastic Fubini for the integral process and the deterministic HJM drift condition (#444, #151),
+and jumps and ruin (the compound-Poisson law, the Lévy law of the jump-diffusion increment, the
+compensated claims martingale, the continuous-time Lundberg bound). The American-put and SVI corpus
+files became `american_options.json` (24 entries) and `volatility_smile.json` (21), each one cell
+of the taxonomy. No reader found lost content or a hypothesis that hides the conclusion. The flagged
+restatements hold up: `bm-doob-maximal-grid` squares `‖sup‖₂ ≤ 2√t` into `∫⁻ sup² ≤ 4t`, the form
+BrownianMotion's maximal inequality produces; the DeFi lemmas' `hK`/`hLR` are `BSCallHyp`'s
+`K_pos` moved out of the bundle when the lemmas moved to `LognormalHyp`.
+
+### The standing first pass
+
+Twenty-four places said more than their statement or named something gone; all were fixed.
+- **Corpus descriptions and scopes (19).** `mf-compensated-claims-martingale` claimed the surplus
+  mean, which is in the module, not the entry. `mf-hjm-vasicek-volatility-drift` claimed the
+  integrated volatility as a statement; the proof computes it (`starVol_of_exp_vol`). The two DeFi
+  entries now name the drift their `LognormalHyp` carries. `mf-strike-strip-tail-bounds` had lost
+  the pricing-measure clause that bounds the terminal in `[L, U]`. `mf-snell-duality` said which
+  martingale attains the infimum; the entry states only that one does.
+  `mf-cramer-lundberg-continuous-time-ruin-bound` named a module lemma as the entry's.
+  `mf-bond-price-duration-market` and `mf-bond-price-convexity-market` now say the price is
+  `Market.price` under any probability measure. `mf-hazard-curve-bootstrap` names the second
+  admissible curve its snippet exports, and `mf-cds-grid-accrual-cs01` says the immediate-default
+  value holds for any horizon `T`. Four
+  `black_scholes` scopes named a module that moved; four Itô scopes (`sc-thm-9.1.8`,
+  `sc-ito-formula-td-process`, `sc-ito-formula-adapted`, `sc-ito-general-time-isometry`) named
+  lemmas earlier refactors retired.
+- **Docstrings (4).** `CompensatedClaims` wrote the claims sum to `N_t` inclusive and called its
+  martingale "the one the ruin bound stops"; `SnellDuality` (two places) said which martingale
+  attains the bound instead of "the proof attains it at".
+- **Docs (1).** `bridges.md` named `pathPV_fixedFlows_zcb` after its rename.
+
+### Upgrades executed
+
+1. `IsKnots` is gone for Mathlib's `StrictMonoOn x (Set.Iic n)`. The two spline entries are back to
+   main's `∀ i < n, x i < x (i + 1)` and convert with `strictMonoOn_Iic_of_lt_succ`.
+2. `formProd` is Mathlib's `QuadraticMap.prod`, and `formSignature_prod` goes through
+   `Equivalent.prod`. `MathFin.sign` is `SignType.sign`.
+3. The local-minimum second-derivative test is the local-maximum one by negation.
+4. `BSCallHyp extends LognormalHyp`, and the hand-written conversions are gone. `bs_put_call_parity`,
+   `nthMoment_terminal` and `expected_terminal_eq_forward` hold under `LognormalHyp`, for any strike,
+   and the `K = 1` placeholders in two lognormal modules are gone. The `LognormalHyp` docstring says
+   what the bundle asserts, and that `μ` labels the statements that use it.
+5. `crrProb` is an abbreviation of `crrUpProb` at the CRR parameters. `crr_one_step_martingale`
+   restated `crrUpProb_mul_up_add_of_lt` and is deleted; its entry cites the lemma.
+6. `nullsAlg` and its two lemmas sit in `Probability/Dependence/IndepLimit` beside
+   `indep_sup_nullsAlg`, so the dependence layer no longer imports the Itô stack.
+7. The SVI, Stopping and Boundary folders are chains with no backward import (5, 13 and 5 folders),
+   declared in `layers.FOLDER_ORDERS` with a reason each and checked by
+   `test_tower_folders_import_in_their_declared_order`. `Boundary/Comparison/` holds the nine
+   comparison modules, and `docs/american-put-boundary.md` names each folder's role.
+8. "Actual" is "canonical" across the Stopping tower: nineteen declarations and the module titles,
+   with `ExpiryWindow` retitled. Modules named after their folder are renamed (`Brownian/Germ`,
+   `Verification/VerificationPrinciple`, `Obstacle/ParabolicTests`).
+9. The compound-Poisson modules lose a dead `variable` line and write the rate `Λ` throughout. The
+   `StochasticFubiniProcess` and `payFlows_add_equiv` docstrings name the declaration and state what
+   is proved.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `compoundPoissonMeasure_conv`: the semigroup law in one `ext_of_charFun`, the count frozen by Mathlib's `iIndepFun.charFun_map_fun_finsetSum_eq_prod`. | The jump-diffusion mean through `integral_id_compoundPoissonMeasure`, so the law is the one route. [#712] |
+| Upstream coherence | `simpleAssemblyOfMeasure` (`Filtered/CommonPredictable`): the embedding lifted to any finite predictable measure, the horizon one an instance. | The real-root algebra at its generality beside Mathlib's `RuleOfSigns`. [#716] |
+| Zero slop | `isLeast_integral_sup_sub`: the Snell duality as `IsLeast`, the weak half reused. | The `_T` name fragments of the filtered stack. [#714] |
+| Architecture | The parabolic toolkit in `Probability/Analysis/Parabolic/`, importing only `MathFin.Init`. | The natural Itô formulas and the natural SDE as instances of the filtered ones. [#700] |
+| First principles | `bsV_gamma_pos`: a sign of `deriv (deriv fun s ↦ bsV …)`, not of a formula. | Rho, the strike derivative and theta the same way. [#717] |
+| Lean conventions | `InverseSquareTail`: minimal hypotheses, a docstring per lemma. | The time-monotone put solution as one structure, `canonicalPrice` on `ℝ≥0`. [#715] |
+| Claim clarity | `Canonical/ContactRule` and `Price`: what is built, what is not assumed. | The usual-conditions theorem for any filtered Brownian motion, not the canonical one. [#713] |
+| Mathematical elegance | `integral_eq_half_sq_iff`: both sides vanish at `T = t` with the same derivative. | `starDrift` through `intervalIntegral`, so the ℝ≥0 clamp layer goes. [#151] |
+
+### Ranked backlog
+
+1. The jump-diffusion mean and integrability through the compound-Poisson law;
+   `variance_id_compoundPoissonMeasure` stays only if a caller appears. [#712]
+2. The natural Itô formulas (`ItoFormulaLocalized`, `ItoFormulaAdaptedTD`, the two-factor ones) and
+   the natural Picard SDE as instances at `natFiltration`; `LipschitzSDE`, `SDEGlobal` and
+   `JointItoFormula` get docstrings that say what filtration they use. [#700]
+3. `indep_comap_of_tendsto` for any `HasOuterApproxClosed` Borel target along a countably generated
+   filter; `brownian_usual_filtered` for any filtered pre-Brownian motion with continuous paths. [#713]
+4. The filtered stack's `_T` names in Mathlib's register. [#714]
+5. `hmono` bundled once in `Boundary/`; `canonicalPrice` on `T : ℝ≥0`. [#715]
+6. The `RealRoots/` lemmas at their generality; the parabolic second-derivative tests in dot
+   notation. [#716]
+7. The remaining Black–Scholes greek signs as derivatives of `bsV`. [#717]
+8. The HJM clamp layer through `intervalIntegral`. [#151]
+9. `Contract.Static` consumed: caps, floors and `payFlows_add_equiv` as equations in the module of
+   static classes, and one of `pv`, `pvₗ`. [#706]
+10. The caplet as the call payoff on an observed rate. [#718]
+11. `iIndepFun.integrable_exp_mul_sum₀` and the `Matrix.toQuadraticForm'` lemmas are upstream-shaped.
+    [retired: Mathlib declines AI-authored pull requests; they stay in MathFin at Mathlib's shape]
+12. `exists_isLundbergAdjustmentCoefficient` through a downward-closed `integrableExpSet` lemma.
+    [retired: the interior bookkeeping is ten lines and the lemma would have one use]
+
 ## 2026-12-04 — corpus 981, modules 936 — consuming upstream, and one base for the two Itô stacks
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read the integrated tree: main with
