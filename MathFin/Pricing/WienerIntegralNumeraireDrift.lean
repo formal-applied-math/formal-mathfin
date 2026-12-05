@@ -33,7 +33,8 @@ a statement about the library's `T`-forward measure
 * `numeraireMeasure_wienerExp_eq_withDensity` — the numeraire measure of two Wiener-represented
   numeraires is the Doléans/Girsanov measure of their log-ratio kernel.
 * `numeraireMeasure_wiener_isBrownianOn` — under that numeraire measure, the compensated driver
-  is Brownian on `[0, T]` for a bounded continuous log-ratio kernel.
+  is Brownian on `[0, T]` for a bounded continuous log-ratio kernel; path continuity is not
+  stated.
 * `hasLaw_numeraireMeasure_wienerIntegralLp` — the drift rule in law form at every horizon.
 * `integral_numeraireMeasure_wienerIntegralLp` — the mean form (integrated eq. 6.13).
 * `exists_numeraireMeasure_wienerIntegralLp_hnorm` — the normalization hypothesis is
@@ -320,8 +321,9 @@ numeraire measure of two Wiener-represented numeraires (the log-ratio kernel
 `h = c_B g_B - c_A g_A` under the numeraire normalization), the compensated driver
 `W_u - ∫_0^u h` (the library's `BthetaCont W θ` at the deterministic `θ = -h`, i.e.
 `W_u + ∫_0^u θ`) is Brownian on `[0, T]`: zero start, `N(0, t - s)` increments, independent
-increments. This is the Girsanov step of Bagaria ch. 6, Theorem 6.8: `W^B = W^A - ∫ν` is a
-Brownian motion under `Q^B`, with `ν = h` the Wiener coefficient of `ln (B/A)`. The Girsanov
+increments; path continuity is not stated. This is the Girsanov step of Bagaria ch. 6,
+Theorem 6.8: `W^B = W^A - ∫ν` is a Brownian motion under `Q^B`, with `ν = h` the Wiener
+coefficient of `ln (B/A)`. The Girsanov
 horizon is `[0, T]`; the density lives at `T`, and past `T` the statement is not made. -/
 theorem numeraireMeasure_wiener_isBrownianOn
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0)
