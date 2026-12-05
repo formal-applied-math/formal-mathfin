@@ -47,7 +47,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 def AdaptedAt (ℱ : Filtration ℝ≥0 mΩ) (s : ℝ≥0) (f : Ω → ℝ) : Prop :=
   Measurable[ℱ s] f
 
-theorem AdaptedAt.measurable {s : ℝ≥0}
+theorem AdaptedAt.measurable (_hBm : ∀ t, Measurable (B t)) {s : ℝ≥0}
     {f : Ω → ℝ} (hf : AdaptedAt ℱ s f) : Measurable f := hf.mono (ℱ.le s) le_rfl
 
 theorem AdaptedAt.mono {s t : ℝ≥0} (hst : s ≤ t) {f : Ω → ℝ}
