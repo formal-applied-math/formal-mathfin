@@ -553,10 +553,6 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.forwardStartCall
 
-/-- info: 'MathFin.Contracts.jumpToDefaultBuyer_value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.Contracts.jumpToDefaultBuyer_value_cdsBuyerAccrual
-
 /-- info: 'MathFin.Contracts.pathPV_fixedFlows_yieldDiscount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.pathPV_fixedFlows_yieldDiscount
@@ -668,6 +664,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.Contracts.value_cdsProtectionAtDefault_coxDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Contracts.value_cdsProtectionAtDefault_coxDefaultTime
+
+/-- info: 'MathFin.Contracts.value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual
 
 /-- info: 'MathFin.Contracts.value_cmsCaplet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4845,13 +4845,13 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.tendsto_value_termInsurance
 
+/-- info: 'MathFin.tendsto_vasicekBondFormula_zero_meanReversion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tendsto_vasicekBondFormula_zero_meanReversion
+
 /-- info: 'MathFin.tendsto_vasicekBondPrice_brownianBondPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.tendsto_vasicekBondPrice_brownianBondPrice
-
-/-- info: 'MathFin.tendsto_vasicekBondPrice_zero_meanReversion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.tendsto_vasicekBondPrice_zero_meanReversion
 
 /-- info: 'MathFin.tendsto_vasicekYield_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5049,6 +5049,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.variance_terminal
 
+/-- info: 'MathFin.vasicekBondFormula_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.vasicekBondFormula_solves_pde
+
 /-- info: 'MathFin.vasicekBondPrice_affine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.vasicekBondPrice_affine
@@ -5064,10 +5068,6 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.vasicekBondPrice_girsanov_affine' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.vasicekBondPrice_girsanov_affine
-
-/-- info: 'MathFin.vasicekBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.vasicekBondPrice_solves_pde
 
 /-- info: 'MathFin.vasicekDeterministic_at_halfLife' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

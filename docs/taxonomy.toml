@@ -281,7 +281,7 @@ blurb = "bonds and curves, durations, short-rate and affine models, HJM, forward
 modules = ["MathFin.Models.Rates"]
 subjects = ["MSC 91G30", "JEL E43"]
 landmarks = [
-  "MathFin.forwardMeasure_price", "MathFin.vasicekBondPrice_solves_pde", "MathFin.HJM.HJMModel",
+  "MathFin.forwardMeasure_price", "MathFin.vasicekBondFormula_solves_pde", "MathFin.HJM.HJMModel",
   "MathFin.Contracts.value_caplet_black76", "MathFin.bondPortfolio_immunization_first_order",
   "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
 ]

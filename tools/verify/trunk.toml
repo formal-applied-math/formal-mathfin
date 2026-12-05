@@ -47,7 +47,7 @@ names = [
   "MathFin.bermudanPrice", "MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice",
   # rates, credit, forwards (`zcbFormula` is a formula on real dates, so it stays off the trunk until the
   # rates limb is re-founded; its tie is `Rates.priceAt_pay_eq_zcbFormula`)
-  "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondPrice",
+  "MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate", "MathFin.vasicekBondFormula",
   "MathFin.cleanPrice",
   "MathFin.dirtyPrice", "MathFin.bondForwardPrice",
   "MathFin.schwartzFuturesPrice", "MathFin.CVA.cva", "MathFin.Cox.premiumLeg",
@@ -88,7 +88,7 @@ instance = "MathFin.Contracts.bondPrice_deflator_eq_priceAt"
 concept = "bond price"
 canonical = "MathFin.Contracts.bondPrice"
 members = ["MathFin.zcbFormula", "MathFin.bondPriceDisc", "MathFin.bondPriceKeyRate",
-           "MathFin.vasicekBondPrice"]
+           "MathFin.vasicekBondFormula"]
 
 [[duplicate]]
 concept = "survival function"

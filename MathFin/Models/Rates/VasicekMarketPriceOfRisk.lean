@@ -36,7 +36,7 @@ has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
   `𝔼_{Q_λ}[exp(−∫₀ᵀ r_s ds)]`, equals `𝔼_μ[exp(−∫₀ᵀ r_s ds)]` at level `θ − λσ/κ`, in
   closed form `exp(−M_{θ−λσ/κ}(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`).
 * `vasicekBondPrice_girsanov_affine`: the same price in the affine form
-  `A_{θ−λσ/κ}(T)·exp(−B(T)·r₀)` (`vasicekBondPrice`), by `vasicekBondPrice_affine`.
+  `A_{θ−λσ/κ}(T)·exp(−B(T)·r₀)` (`vasicekBondFormula`), by `vasicekBondPrice_affine`.
 * `vasicekShortRate_hasLaw_esscherTilt`: a static Esscher tilt of `r_T`'s own normalised driver
   under which `r_T` has the same law `N(mean_θ − λσ·B(T), var)`. The tilt reproduces the
   terminal marginal only: it is `T`-dependent, does not make `B + λt` a Brownian motion, and
@@ -87,20 +87,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-! ### The kernel `e^{−κ(T−s)}`: mass and `L²`-norm -/
 
-/-- **The mass of the Vasicek kernel**: `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` (`κ ≠ 0`), by the FTC with
-antiderivative `e^{−κ(T−s)}/κ`. It is the covariance of `∫₀ᵀ e^{−κ(T−s)} dB_s` with `B_T`. -/
+/-- **The mass of the Vasicek kernel**: `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` (`κ ≠ 0`), the one kernel
+integral `integral_exp_neg_mul_sub` at `m = κ`. It is the covariance of `∫₀ᵀ e^{−κ(T−s)} dB_s`
+with `B_T`. -/
 lemma integral_vasicekKernel (κ T : ℝ) (hκ : κ ≠ 0) :
-    ∫ u in (0 : ℝ)..T, vasicekKernel κ T u = vasicekBondB κ T := by
-  have hderiv (u : ℝ) : HasDerivAt (fun u : ℝ ↦ Real.exp (-(κ * (T - u))) / κ)
-      (vasicekKernel κ T u) u := by
-    have harg := hasDerivAt_neg_mul_sub κ T u
-    refine (harg.exp.div_const κ).congr_deriv ?_
-    simp only [vasicekKernel]
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u)
-    (by apply Continuous.intervalIntegrable; unfold vasicekKernel; fun_prop)]
-  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, sub_zero, vasicekBondB]
-  ring
+    ∫ u in (0 : ℝ)..T, vasicekKernel κ T u = vasicekBondB κ T :=
+  integral_exp_neg_mul_sub κ T hκ
 
 /-- `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` for the `L²` element of the kernel. -/
 lemma integral_vasicekKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
@@ -192,7 +184,7 @@ theorem vasicekBondPrice_girsanov_affine (hB : IsPreBrownianReal B μ) (r₀ θ 
     (hκ : 0 < κ) (T : ℝ≥0) :
     ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω))
         ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2)))
-      = vasicekBondPrice (θ - lam * σ / κ) σ κ T r₀ :=
+      = vasicekBondFormula (θ - lam * σ / κ) σ κ T r₀ :=
   (vasicekBondPrice_girsanov hB r₀ θ σ lam hκ T).trans
     (vasicekBondPrice_affine hB r₀ (θ - lam * σ / κ) σ hκ T)
 

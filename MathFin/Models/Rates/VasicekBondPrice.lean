@@ -56,7 +56,7 @@ derived. `∫₀ᵀ g(u) dB_u` is the Wiener integral of the *deterministic* int
 * `vasicekIntegratedRate`: the integrated short rate in its Wiener representation,
   `∫₀ᵀ r_s ds = M(T) + σ·∫₀ᵀ g(u) dB_u`.
 * `vasicekBondA`: the affine coefficient `A(T) = exp(−θ(T − B(T)) + σ²V(T)/2)`.
-* `vasicekBondPrice`: the bond price function `u(τ, r) = A(τ) exp(−B(τ) r)`.
+* `vasicekBondFormula`: the bond price function `u(τ, r) = A(τ) exp(−B(τ) r)`.
 
 ## Main results
 
@@ -72,7 +72,7 @@ derived. `∫₀ᵀ g(u) dB_u` is the Wiener integral of the *deterministic* int
   instance `m = M(T)`, `c = σ`, `f = g` of the Wiener bond-price lemma
   `integral_exp_neg_add_mul_wienerIntegralLp`
   (`Probability/Brownian/Wiener/WienerIntegralExpMoment`).
-* `vasicekBondPrice_affine` — the affine form `P(0,T) = vasicekBondPrice θ σ κ T r₀ =
+* `vasicekBondPrice_affine` — the affine form `P(0,T) = vasicekBondFormula θ σ κ T r₀ =
   A(T)·exp(−B(T)·r₀)`.
 
 ## References
@@ -231,23 +231,32 @@ lemma vasicekIntegratedKernel_integral_sq {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ�
 
 /-! ### The kernel's mass `∫₀ᵀ g = (T − B(T))/κ` -/
 
-/-- **The mass of the integrated kernel**: `∫₀ᵀ g(u) du = (T − B(T))/κ`, by the FTC with
-antiderivative `u/κ − e^{−κ(T−u)}/κ²` (`κ ≠ 0`). It is `⟪𝟙_{(0,T]}, g⟫`, the covariance of the
-Wiener integral `∫₀ᵀ g dB` with `B_T`, and `−λσ` times it is the mean shift a constant market
+/-- **The one kernel integral**: `∫₀ᵀ e^{−m(T−u)} du = (1 − e^{−mT})/m` (`m ≠ 0`), by the FTC with
+antiderivative `e^{−m(T−u)}/m`. Every integral of a Vasicek kernel is this one: the kernel is
+`e^{−κ(T−u)}`, the integrated kernel `(1 − e^{−κ(T−u)})/κ`, and their product and square are
+combinations of `e^{−κ(T−u)}` and `e^{−2κ(T−u)}`. -/
+lemma integral_exp_neg_mul_sub (m T : ℝ) (hm : m ≠ 0) :
+    ∫ u in (0 : ℝ)..T, Real.exp (-(m * (T - u))) = (1 - Real.exp (-(m * T))) / m := by
+  have hderiv (u : ℝ) : HasDerivAt (fun u : ℝ ↦ Real.exp (-(m * (T - u))) / m)
+      (Real.exp (-(m * (T - u)))) u :=
+    ((hasDerivAt_neg_mul_sub m T u).exp.div_const m).congr_deriv (by field_simp)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u)
+    (by apply Continuous.intervalIntegrable; fun_prop)]
+  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, sub_zero]
+  ring
+
+/-- **The mass of the integrated kernel**: `∫₀ᵀ g(u) du = (T − B(T))/κ` (`κ ≠ 0`), from
+`integral_exp_neg_mul_sub` since `g = (1 − e^{−κ(T−·)})/κ`. It is `⟪𝟙_{(0,T]}, g⟫`, the covariance
+of the Wiener integral `∫₀ᵀ g dB` with `B_T`, and `−λσ` times it is the mean shift a constant market
 price of risk `λ` gives the integrated rate under the Girsanov measure
 (`vasicekBondPrice_girsanov`). -/
 lemma integral_vasicekIntegratedKernel (κ T : ℝ) (hκ : κ ≠ 0) :
     ∫ u in (0 : ℝ)..T, vasicekIntegratedKernel κ T u = (T - vasicekBondB κ T) / κ := by
-  have hderiv (u : ℝ) : HasDerivAt (fun u : ℝ ↦ u / κ - Real.exp (-(κ * (T - u))) / κ ^ 2)
-      (vasicekIntegratedKernel κ T u) u := by
-    have harg := hasDerivAt_neg_mul_sub κ T u
-    have hlin : HasDerivAt (fun u : ℝ ↦ u / κ) (1 / κ) u := (hasDerivAt_id u).div_const κ
-    refine (hlin.sub (harg.exp.div_const (κ ^ 2))).congr_deriv ?_
-    simp only [vasicekIntegratedKernel]
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u)
-    (by apply Continuous.intervalIntegrable; unfold vasicekIntegratedKernel; fun_prop)]
-  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, sub_zero, zero_div, vasicekBondB]
+  have hc : Continuous fun u : ℝ ↦ Real.exp (-(κ * (T - u))) := by fun_prop
+  simp only [vasicekIntegratedKernel]
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub intervalIntegrable_const
+    (hc.intervalIntegrable _ _), integral_exp_neg_mul_sub κ T hκ, vasicekBondB]
+  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
   field_simp
   ring
 
@@ -326,8 +335,8 @@ noncomputable def vasicekBondA (θ σ κ T : ℝ) : ℝ :=
 /-- **The Vasicek bond price function** `u(τ, r) = A(τ) exp(−B(τ) r)`, in the time to maturity
 `τ` and the short rate `r`: the price of the bond (`vasicekBondPrice_affine`), the market price of
 the unit payment (`Rates.price_pay_vasicekMarket`) and the solution of the Vasicek pricing PDE
-(`vasicekBondPrice_solves_pde`). -/
-noncomputable def vasicekBondPrice (θ σ κ τ r : ℝ) : ℝ :=
+(`vasicekBondFormula_solves_pde`). -/
+noncomputable def vasicekBondFormula (θ σ κ τ r : ℝ) : ℝ :=
   vasicekBondA θ σ κ τ * Real.exp (-(vasicekBondB κ τ * r))
 
 /-- **The affine term structure**: the Vasicek bond price separates the initial
@@ -336,8 +345,8 @@ term-structure model, the exponential-affine dependence on `r₀`. -/
 theorem vasicekBondPrice_affine (hB : IsPreBrownianReal B μ)
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
     ∫ ω, Real.exp (-(vasicekIntegratedRate hB r₀ θ σ hκ T ω)) ∂μ
-      = vasicekBondPrice θ σ κ T r₀ := by
-  rw [vasicekBondPrice_eq hB r₀ θ σ hκ T, vasicekBondPrice, vasicekBondA, vasicekIntegratedMean,
+      = vasicekBondFormula θ σ κ T r₀ := by
+  rw [vasicekBondPrice_eq hB r₀ θ σ hκ T, vasicekBondFormula, vasicekBondA, vasicekIntegratedMean,
     ← Real.exp_add]
   congr 1
   ring

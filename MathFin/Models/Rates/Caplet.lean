@@ -63,6 +63,7 @@ hypothesis.
   `HasBondPrice.integral_discount` and `HasBondPrice.integral_discount_mul` (the tower property),
   `bond_mul_capletPayoff`, `value_caplet_eq_bondPut`, `value_cap`, `value_cap_sub_floor`,
   `value_cap_eq_bondPuts`, `value_caplet_black76`, `value_floorlet_black76`,
+  `value_caplet_sub_floorlet_black76`,
   `BondModel.integral_libor_forward`,
   `value_caplet_black76_forwardRate`.
 
@@ -305,6 +306,20 @@ theorem value_floorlet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
   simp only [floorlet, Contract.value_pay, floorletPayoff, Payoff.eval, scenarioAt, blackFloorlet]
   rw [← key, e3]
   rfl
+
+/-- **Caplet–floorlet parity, in value, in the lognormal forward model**: under the hypotheses of
+`value_caplet_black76`, the caplet less the floorlet is worth `P(0, T₁) · δ · (F − K)`. The two
+Black-76 values (`value_caplet_black76`, `value_floorlet_black76`) are `blackCaplet` and
+`blackFloorlet`, and their difference is the formula parity `caplet_floorlet_parity`. -/
+theorem value_caplet_sub_floorlet_black76 {Q' : Measure Ω} [IsProbabilityMeasure Q']
+    (hQ' : Q' = forwardMeasure Q fun ω ↦ 1 / D T₁ ω) (hD : ∀ ω, 0 < D T₁ ω)
+    (hDm : Measurable (D T₁)) (hDi : Integrable (D T₁) Q) {F K σ T : ℝ} {Z : Ω → ℝ}
+    (hZ : BSCallHyp Q' F K 0 σ T Z)
+    (hL : X ℓ T₀ =ᵐ[Q'] fun ω ↦ bsTerminal F 0 σ T (Z ω)) :
+    (caplet ℓ T₀ T₁ δ K).value Q D X - (floorlet ℓ T₀ T₁ δ K).value Q D X
+      = zeroCurve Q D T₁ * (δ * (F - K)) := by
+  rw [value_caplet_black76 hQ' hD hDm hDi hZ hL, value_floorlet_black76 hQ' hD hDm hDi hZ hL,
+    ← mul_sub, caplet_floorlet_parity]
 
 /-- **The forward rate has the forward rate of the zero curve as its mean at its own forward
 measure**: `𝔼^{T₁}[L(T₀, T₁)] = (P(0, T₀)/P(0, T₁) − 1)/δ` (`fraForwardRate`). -/

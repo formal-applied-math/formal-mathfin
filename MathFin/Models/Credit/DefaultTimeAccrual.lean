@@ -30,10 +30,11 @@ the change in value for a spread move `Δ` is `−Δ` times the risky annuity
 (`value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`; CS01 is this finite
 difference in the spread, with `Δ = 1/10000` one instance), for a nonzero risky annuity the mark
 of a contract struck at `K` against the par spread is `(par − K) · annuity`
-(`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and the jump-to-default number
-`jumpToDefaultBuyer R V = (1 − R) − V`, a definition, evaluated at the marked value equals
-`(1 − R) · (1 − losses) + s · annuity` (`jumpToDefaultBuyer_value_cdsBuyerAccrual`, by
-unfolding). Under the
+(`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)), and the jump-to-default number,
+the value of the protection paid at immediate default
+(`value_cdsProtectionAtDefault_immediate`, `(1 − R) · D 0`) less the marked contract value, is
+`(1 − R) · (D 0 − losses) + s · annuity`
+(`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the value theorems apply with the hypotheses discharged
 (`value_cdsBuyerAccrual_coxDefaultTime`).
 
@@ -49,7 +50,7 @@ bounds do not derive.
 ## Main definitions
 
 * `cdsAccrualLeg`, `cdsAccrualGrid`, `cdsRiskyAnnuityGrid`, `cdsPremiumLegAccrual`,
-  `cdsBuyerAccrual`, `cdsParSpreadGridAccrual`, `jumpToDefaultBuyer`.
+  `cdsBuyerAccrual`, `cdsParSpreadGridAccrual`.
 
 ## Main results
 
@@ -59,7 +60,8 @@ bounds do not derive.
   `value_cdsBuyerAccrual_eq_zero_iff` — the accrual convention priced.
 * `value_cdsBuyerAccrual_sub`, `hasDerivAt_value_cdsBuyerAccrual`,
   `value_cdsBuyerAccrual_mark` — CS01 and the upfront mark of eq. (16.6).
-* `jumpToDefaultBuyer_value_cdsBuyerAccrual` — Def. 16.9 against the marked contract value.
+* `value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual` — Def. 16.9: the contract after
+  immediate default less the marked contract.
 * `value_cdsBuyerAccrual_coxDefaultTime` — the value theorems instantiated at the Cox default
   time.
 * `abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le` — the
@@ -118,11 +120,6 @@ noncomputable def cdsBuyerAccrual (t : ℕ → ℝ≥0) (s R : ℝ) (n : ℕ) : 
 noncomputable def cdsParSpreadGridAccrual (D : ℝ≥0 → ℝ) (S : ℝ → ℝ) (t : ℕ → ℝ≥0) (R : ℝ) (n : ℕ) :
     ℝ :=
   (1 - R) * cdsLossesGrid D S t n / cdsRiskyAnnuityGrid D S t n
-
-/-- **Jump to default**, protection-buyer side (Bagaria ch. 16, Def. 16.9): the change in value
-if the name defaults immediately — the recovery complement `1 − R` received, less the value
-already marked. -/
-def jumpToDefaultBuyer (R V : ℝ) : ℝ := (1 - R) - V
 
 /-- Along a scenario `σ` whose observation at `u` is the default indicator `σ () u`, the accrual
 leg pays `∑ D(tᵢ₊₁) · s (tᵢ₊₁ − tᵢ)/2 · (σ () tᵢ₊₁ − σ () tᵢ)`. -/
@@ -276,19 +273,34 @@ theorem value_cdsBuyerAccrual_mark (hτ : Measurable τ)
   rw [value_cdsBuyerAccrual hτ hS, cdsParSpreadGridAccrual]
   field_simp
 
-/-- **Jump to default of the protection buyer, against the marked contract value** (Bagaria
-ch. 16, Def. 16.9): `jumpToDefaultBuyer R V` is defined as `(1 − R) − V`, and at the marked value
-of the contract it equals `(1 − R) · (1 − losses) + s · risky annuity`. The theorem unfolds the
-definition into the value formula; it does not derive the jump from a contract. The number
-`1 − R` is the path value `(1 − R) · D 0` of the protection paid at immediate default
-(`pathPV_cdsProtectionAtDefault`) only when `D 0 = 1`. -/
-theorem jumpToDefaultBuyer_value_cdsBuyerAccrual (hτ : Measurable τ)
+/-- **The protection paid at immediate default is worth `(1 − R) · D 0`.** Against the default
+indicator of a time that is `0` on every path, the protection leg paid at the default time
+(`cdsProtectionAtDefault`) pays `(1 − R)` discounted at `0`, so under a probability measure it is
+worth `(1 − R) · D 0` for any horizon `T`. -/
+theorem value_cdsProtectionAtDefault_immediate (Q : Measure Ω) [IsProbabilityMeasure Q]
+    (D : ℝ≥0 → ℝ) (T : ℝ≥0) (R : ℝ) :
+    (cdsProtectionAtDefault T R).value Q (fun t _ ↦ D t) (defaultIndicator fun _ : Ω ↦ (0 : ℝ))
+      = (1 - R) * D 0 := by
+  rw [value_cdsProtectionAtDefault]
+  congr 1
+  simp [Set.indicator]
+
+/-- **Jump to default of the protection buyer, through the contracts** (Bagaria ch. 16, Def. 16.9):
+the value of the position just after default minus its value just before. Just after an immediate
+default the buyer holds the protection paid at the default time, worth `(1 − R) · D 0`
+(`value_cdsProtectionAtDefault_immediate`; `D 0` is the discount at the default date); just before
+it holds the marked contract `cdsBuyerAccrual`, worth `(1 − R) · losses − s · risky annuity`
+(`value_cdsBuyerAccrual`). The difference is `(1 − R) · (D 0 − losses) + s · risky annuity`, which
+is `(1 − R) · (1 − losses) + s · annuity` when `D 0 = 1`. The post-default value is the
+protection-at-default contract alone: the grid legs of the buyer's contract are not evaluated
+there. -/
+theorem value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual (hτ : Measurable τ)
     (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (s R : ℝ)
-    (n : ℕ) :
-    jumpToDefaultBuyer R ((cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t)
-        (defaultIndicator τ))
-      = (1 - R) * (1 - cdsLossesGrid D S t n) + s * cdsRiskyAnnuityGrid D S t n := by
-  rw [jumpToDefaultBuyer, value_cdsBuyerAccrual hτ hS]
+    (n : ℕ) (T : ℝ≥0) :
+    (cdsProtectionAtDefault T R).value Q (fun t _ ↦ D t) (defaultIndicator fun _ : Ω ↦ (0 : ℝ))
+      - (cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)
+      = (1 - R) * (D 0 - cdsLossesGrid D S t n) + s * cdsRiskyAnnuityGrid D S t n := by
+  rw [value_cdsProtectionAtDefault_immediate, value_cdsBuyerAccrual hτ hS]
   ring
 
 end Value

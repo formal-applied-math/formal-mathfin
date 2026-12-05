@@ -214,27 +214,23 @@ namespace HullWhite
 open WienerIntegralL2
 open scoped NNReal InnerProductSpace
 
-/-- `∫₀ˢ e^{−κ(S−u)}·g(u) du = B(S)²/2` (`κ ≠ 0`), by the FTC with antiderivative
-`e^{−κ(S−u)}/κ² − e^{−κ(S−u)}²/(2κ²)`. -/
+/-- `∫₀ˢ e^{−κ(S−u)}·g(u) du = B(S)²/2` (`κ ≠ 0`): the product `e·g = (e − e²)/κ` is a combination
+of the kernels `e^{−κ(S−u)}` and `e^{−2κ(S−u)}`, so the integral is two instances of
+`integral_exp_neg_mul_sub`. -/
 lemma integral_vasicekKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ ≠ 0) :
     ∫ u in (0 : ℝ)..S, vasicekKernel κ S u * vasicekIntegratedKernel κ S u
       = vasicekBondB κ S ^ 2 / 2 := by
-  have hderiv (u : ℝ) : HasDerivAt
-      (fun u : ℝ ↦ Real.exp (-(κ * (S - u))) / κ ^ 2
-        - Real.exp (-(κ * (S - u))) * Real.exp (-(κ * (S - u))) / (2 * κ ^ 2))
-      (vasicekKernel κ S u * vasicekIntegratedKernel κ S u) u := by
-    have harg := hasDerivAt_neg_mul_sub κ S u
-    have he := harg.exp
-    refine ((he.div_const (κ ^ 2)).sub ((he.mul he).div_const (2 * κ ^ 2))).congr_deriv ?_
+  have hc (m : ℝ) : Continuous fun u : ℝ ↦ Real.exp (-(m * (S - u))) := by fun_prop
+  have hprod (u : ℝ) : vasicekKernel κ S u * vasicekIntegratedKernel κ S u
+      = (Real.exp (-(κ * (S - u))) - Real.exp (-(2 * κ * (S - u)))) / κ := by
     simp only [vasicekKernel, vasicekIntegratedKernel]
-    field_simp
+    rw [show -(2 * κ * (S - u)) = -(κ * (S - u)) + -(κ * (S - u)) by ring, Real.exp_add]
     ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hderiv u)
-    (by
-      apply Continuous.intervalIntegrable
-      simp only [vasicekKernel, vasicekIntegratedKernel]
-      fun_prop)]
-  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero, sub_zero, vasicekBondB]
+  simp only [hprod]
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub ((hc κ).intervalIntegrable _ _)
+    ((hc (2 * κ)).intervalIntegrable _ _), integral_exp_neg_mul_sub κ S hκ,
+    integral_exp_neg_mul_sub (2 * κ) S (mul_ne_zero two_ne_zero hκ), vasicekBondB]
+  rw [show -(2 * κ * S) = -(κ * S) + -(κ * S) by ring, Real.exp_add]
   field_simp
   ring
 

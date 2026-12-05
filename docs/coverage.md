@@ -208,8 +208,10 @@ nonzero (`value_cdsBuyerAccrual_eq_zero_iff`); the values at spreads `s'` and `s
 `(s − s')` times the risky annuity (`value_cdsBuyerAccrual_sub`), so CS01 (Def. 16.8) is that
 finite difference at `Δ = 1/10000`; and for a nonzero risky annuity a contract struck at `K` is
 worth `(par − K) · risky annuity` (`value_cdsBuyerAccrual_mark`, the grid form of eq. (16.6)).
-Jump to default (Def. 16.9): `1 − R` less the marked value is
-`(1 − R)(1 − losses) + s · risky annuity` (`jumpToDefaultBuyer_value_cdsBuyerAccrual`). Under the
+Jump to default (Def. 16.9): the protection paid at an immediate default is worth `(1 − R) · D 0`
+(`value_cdsProtectionAtDefault_immediate`), and that less the marked value is
+`(1 − R)(D 0 − losses) + s · risky annuity`
+(`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaultTime`). The
 module also bounds the grid's discretisation error to first order in the mesh
 (`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le`); these are not
