@@ -3966,7 +3966,7 @@ tagged).
 > `itoIntegralL2`, `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, entry
 > `sc-ito-infinite-horizon-isometry`) and **B3** (the elementary Itô integral as
 > a continuous **local martingale** — pathwise continuity + Degenne's
-> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingale.lean`,
+> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/Filtered/CommonProcessLocalMartingale.lean`,
 > entry `sc-ito-simple-process-local-martingale`). The figures further below are
 > the historical 2026-05-20 audit record, kept as provenance.
 >

@@ -3433,25 +3433,11 @@
       "input_hash": "19f51913e47b31e57828e07d3730f06bffd5090edf02aead6b070b3fc39814f9",
       "verified_at_commit": "5a0ae0b"
     },
-    "sc-levy-integral-clm-isometry": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.6,
-      "input_hash": "0e06b2ab66f117479734aca9545c2eaf243a6e8e1a8eb3f1ca514201e38b9093",
-      "verified_at_commit": "5a0ae0b"
-    },
     "sc-levy-isometry-compensated-simple": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-01",
       "elapsed_s": 2.5,
       "input_hash": "6f11e615b8b8d363ff3c30450a20a6cd5ba51aa211d1a66850d6dbfccf7aa4c4",
-      "verified_at_commit": "5a0ae0b"
-    },
-    "sc-levy-isometry-normform": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-01",
-      "elapsed_s": 2.0,
-      "input_hash": "6132efdca7630053e4ff5799852bac8d562772d4aff99d07e5a7924ce840fa3d",
       "verified_at_commit": "5a0ae0b"
     },
     "sc-stochastic-fubini-clm": {

@@ -153,7 +153,7 @@ public import MathFin.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
 public import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 -- Continuous L²-adapted Itô integral (construction, anchored on Degenne SimpleProcess)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFin.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
@@ -175,12 +175,6 @@ public import MathFin.Probability.Martingales.PointwiseBracket
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
 -- Covariation of Itô integrals: the bilinear Itô isometry ⟪∫φdB,∫ψdB⟫=⟪φ,ψ⟫ (D1)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
--- The elementary Itô integral as a process `t ↦ (V●B)_t`, with genuine `L²` content
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcess
--- The Itô integral process is an adapted L² martingale (Summit B / B1a)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessMartingale
--- The elementary Itô integral as a continuous local martingale (Summit B / B3)
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingale
 -- The general-integrand Itô integral as an L² martingale on [0,T] (Summit B / B1b)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 -- The deferred time-indexed Itô isometry E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds (B1b refinement)

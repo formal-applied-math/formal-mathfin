@@ -6,7 +6,9 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFin.Probability.Analysis.LpIndicator
+public import MathFin.Probability.Brownian.Ito.IntegralBase
+public import Mathlib.Probability.CondVar
 
 /-!
 # Common Process Isometry

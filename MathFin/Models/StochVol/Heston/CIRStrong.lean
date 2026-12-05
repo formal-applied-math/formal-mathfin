@@ -6,6 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFin.Models.StochVol.Heston.SDEStability
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Strong existence for the CIR equation on every finite horizon
@@ -54,6 +55,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
 open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
 
 /-! ## The regularization schedule -/

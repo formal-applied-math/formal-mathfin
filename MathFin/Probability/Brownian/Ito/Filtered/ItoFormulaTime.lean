@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaL2
 public import MathFin.Probability.Martingales.LocalisationInMeasure
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!
 # Itô's formula at every intermediate time, and in expectation form
@@ -46,6 +47,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 open MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessGeneral
 open MathFin.ItoIntegralProcessContinuousModification MathFin.ItoFormulaAdapted
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_continuousOn)
 open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -185,8 +187,9 @@ theorem itoContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T h
       itoContinuousMod T hBmeas (bandRestrict (μ := μ) T 0 t hBmeas φ) s ω
         = itoContinuousMod T hBmeas φ (min s t) ω := by
   refine ae_forall_eq_of_continuousOn T
-    (itoContinuousMod_continuousOn hB T hBmeas hBcont _) ?_ ?_
-  · filter_upwards [itoContinuousMod_continuousOn hB T hBmeas hBcont φ] with ω hω
+    (itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont _) ?_ ?_
+  · filter_upwards [itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont
+      φ] with ω hω
     exact hω.comp (continuous_id.min continuous_const).continuousOn
       (fun s hs => ⟨zero_le, (min_le_left s t).trans hs.2⟩)
   · intro s hs

@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import Mathlib.CategoryTheory.Countable
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # The Itô integral against an Itô integral, and the chain rule
 
@@ -119,6 +120,7 @@ namespace ItoIntegralAgainstMartingale
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 ItoIntegralCLM LpMulIsometry
   PredictableDensityGeneral ItoIntegralProcessGeneral
+open MathFin.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -304,7 +306,7 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
 /-! ### A simple process is a finite sum of bands
 
 The single-band identity is summed over a simple process here. A simple process *is* the finite
-sum of its bands: `ItoIntegralL2.rectTerm` is the elementary integrand at the band `p`, by
+sum of its bands: `FilteredIto.CommonL2.rectTerm` is the elementary integrand at the band `p`, by
 definition, and the a.e. decomposition is `uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero`, which
 holds for any measure charging the time origin nothing — the bracket measure among them. What is
 added here is its `Lp` form. -/

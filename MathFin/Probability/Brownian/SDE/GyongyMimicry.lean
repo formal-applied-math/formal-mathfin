@@ -6,15 +6,15 @@ Authors: Yang Ye
 module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFin.Probability.Brownian.Ito.ItoIntegralProcess
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.ItoIntegralL2
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Ito.AdaptedDrift
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCrossHorizon
 public import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
 public import MathFin.Probability.Gaussian.WeakForwardUniqueness
 public import Mathlib.MeasureTheory.Function.FactorsThrough
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-! # Gyöngy mimicry — the generator-matching core and the weak forward equation
 

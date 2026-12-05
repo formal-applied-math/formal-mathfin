@@ -6,7 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
-public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
 # Common Locality

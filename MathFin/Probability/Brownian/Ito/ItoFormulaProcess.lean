@@ -62,7 +62,7 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral ItoLocalMartingale
 open ItoLocalMartingaleInfinite
 

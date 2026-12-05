@@ -8,6 +8,8 @@ module
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-!
 # Horizon consistency of the Itô integral process
@@ -55,7 +57,10 @@ open scoped NNReal ENNReal
 namespace MathFin
 namespace ItoIntegralProcessL2Infinite
 
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
+open MathFin.FilteredIto.CommonL2 (simpleAssembly)
+open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply
+    memLp_itoSimpleProcess)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -221,7 +226,8 @@ lemma itoProcessCLM_simpleProcessL2Horizon (T t : ℝ≥0) (hBmeas : ∀ u, Meas
     (clampSP_simpleProcessL2Horizon T hBmeas V).symm
   rw [hP1, itoProcessCLM_simpleAssemblyHorizon]
   exact clampSP_itoSimpleProcess T t hBmeas V ht ▸
-    (memLp_itoSimpleProcess hB hBmeas (clampSP T hBmeas V) t).coeFn_toLp
+    (memLp_itoSimpleProcess (hB.isFilteredPreBrownian hBmeas) hBmeas (clampSP T hBmeas V)
+        t).coeFn_toLp
 
 /-! ## Step 2 — horizon consistency
 

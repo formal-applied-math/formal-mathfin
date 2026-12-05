@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFin.Probability.Brownian.ExpMartingaleBrownian
 public import MathFin.Probability.Brownian.BrownianExpMoment
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # Girsanov's theorem for the filtration: `B^θ` is a `Q`-Brownian motion
 
@@ -68,8 +69,9 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralProcess ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+open MathFin.FilteredIto.CommonContinuous (approxSeq)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
