@@ -3933,6 +3933,7 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped
+
 /-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
 
 The first two Lundberg moments of the compound-Poisson aggregate claims

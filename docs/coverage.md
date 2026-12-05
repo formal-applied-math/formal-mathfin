@@ -290,6 +290,41 @@ reading (Calc. 16.10) as a dichotomy: the integrated intensity is almost surely 
 the inequality is strict (`StrictConvexOn.ae_eq_const_or_map_average_lt`).
 `cox_mixedSurvival_ge_meanIntensitySurvival` carries the bound to the survival probability of a
 Cox default time. Not proved: an unconditional strict inequality, and any bound on the gap.
+### Change-of-numeraire drift rule, one Wiener direction (2026-11-29, extended 2026-12-01)
+
+One `full` entry in `benchmarks/interest_rates.json`. Corpus 981 → 982.
+
+- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
+  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
+  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
+  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
+  Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
+  (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
+  Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
+  Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
+  (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
+  `W_u − ∫_0^u h` is Brownian on `[0, T]` (`numeraireMeasure_wiener_isBrownianOn`), by the
+  bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
+  Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
+  with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
+  unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
+  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
+  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  bank account against the unit-paying bond it is discharged: under the library's `T`-forward
+  measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
+  `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
+  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The real-rate law
+  `realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
+  instance at `m_A = ⟪g,g⟫/2`, `c_A = −1`, `u = T`. The one-time law
+  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
+  the prior law of the rate; that one-time statement is not derived from the statements here;
+  the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
+  (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
+  the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
+  past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
+
 
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)
 
@@ -928,41 +963,6 @@ takes to 782/747.
   open-source willowtree package (`willowtree/lp.py`). The linear program that finds
   admissible transition matrices is disclosed out of scope; nothing is claimed about
   lattice prices. Axioms-clean, `full`.
-
-### Change-of-numeraire drift rule, one Wiener direction (2026-11-29, extended 2026-12-01)
-
-One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
-
-- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
-  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
-  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
-  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
-  Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
-  (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
-  Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
-  Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
-  (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
-  `W_u − ∫_0^u h` is Brownian on `[0, T]` (`numeraireMeasure_wiener_isBrownianOn`), by the
-  bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
-  Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
-  with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
-  unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
-  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
-  bank account against the unit-paying bond it is discharged: under the library's `T`-forward
-  measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
-  `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
-  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The real-rate law
-  `realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
-  instance at `m_A = ⟪g,g⟫/2`, `c_A = −1`, `u = T`. The one-time law
-  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
-  the prior law of the rate; that one-time statement is not derived from the statements here;
-  the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
-  (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
-  the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
-  past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
 
 ### Natural cubic spline pillar interpolation: the moment system is a unit (2026-11-05)
 
