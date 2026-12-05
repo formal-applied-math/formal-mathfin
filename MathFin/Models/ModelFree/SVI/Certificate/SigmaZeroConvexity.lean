@@ -11,7 +11,7 @@ public import MathFin.Models.ModelFree.SVI.Market.BlackScholesBridge
 
 /-! # Convexity of the call at zero scale
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 The σ = 0 Black-price convexity bridge, including the nonnegative
 first-derivative jump at the kink. No smoothness at the kink is assumed.
@@ -30,6 +30,10 @@ first-derivative jump at the kink. No smoothness at the kink is assumed.
 * `sigmaZero_blackCall_convex_iff`: for `σ = 0`, `b ≥ 0` and `variance p k > 0` for all `k`,
   `blackCall p` is convex on `(0, ∞)` iff `durrleman p k ≥ 0` for every `k ≠ m`.
 * `sigmaZero_bsSmile_convex_iff`: the same equivalence for `bsSmile p`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

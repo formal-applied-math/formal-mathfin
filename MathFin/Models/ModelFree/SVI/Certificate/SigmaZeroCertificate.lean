@@ -10,7 +10,7 @@ public import MathFin.Probability.Analysis.RealRoots.QuadraticRay
 
 /-! # The zero-scale certificate
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 For `σ = 0`, `b ≥ 0`, `ρ² ≤ 1` and `a > 0` the slice is piecewise linear, and `g(k) ≥ 0` for
 every `k ≠ m` is equivalent to two quadratics in the variance `w`, one per wing, being nonnegative
@@ -31,6 +31,10 @@ on the ray `w ≥ a` (`sigmaZeroCertificate_iff`).
 * `sigmaZeroBranchCondition_zero`: for `a > 0`, the condition holds for slope `0`.
 * `sigmaZeroCertificate_iff`: for `σ = 0`, `b ≥ 0`, `1 - ρ² ≥ 0` and `a > 0`,
   `sigmaZeroCertificate p` iff `durrleman p k ≥ 0` for every `k ≠ m`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

@@ -15,7 +15,7 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-! # The derivatives of raw SVI variance
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the raw SVI parametrisation (#174).
 
 For `σ > 0`, `slope` and `curvature` are the first and second derivatives of `variance` in
 log-strike.
@@ -26,6 +26,10 @@ log-strike.
 * `slope_hasDerivAt`: for `σ > 0`, `curvature p k` is the derivative of `slope p` at `k`.
 * `deriv_variance`, `deriv_slope`: the same statements as `deriv (variance p) = slope p` and
   `deriv (slope p) = curvature p`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

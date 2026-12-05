@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Durrleman.BlackSmile
 
 /-! # The zero-scale slice and its derivatives
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 The piecewise-affine SVI variance at σ = 0: ordinary derivatives on
 the two open wings and one-sided derivatives at their common endpoint.
@@ -34,6 +34,10 @@ the two open wings and one-sided derivatives at their common endpoint.
   one-sided derivatives of `variance p` at `m` are `leftSlope p` and `rightSlope p`.
 * `blackForm_hasDerivWithinAt`: the log-price chain rule holds with a one-sided variance
   derivative `s`, with derivative `exp k * branchDelta p s k`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

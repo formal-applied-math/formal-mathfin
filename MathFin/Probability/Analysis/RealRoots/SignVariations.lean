@@ -12,12 +12,14 @@ public import Mathlib.Analysis.Matrix.Spectrum
 
 /-! # Descartes' rule of signs when every root is real
 
-Part of the SVI polynomial-sign certificate (#174).
-
 For a real polynomial that splits, the number of sign variations equals the number of positive
 roots with multiplicity (`signVariations_eq_pos_roots`). For a real symmetric matrix this gives the
 number of positive minus the number of negative characteristic roots as the difference of the sign
 variations of `charpoly` and `charpoly.comp (-X)` (`signatureTest_eq_root_counts`).
+
+## Main definitions
+
+* `signatureTest`: the sign variations of `M.charpoly` minus those of `M.charpoly.comp (-X)`.
 
 ## Main results
 
@@ -29,10 +31,15 @@ variations of `charpoly` and `charpoly.comp (-X)` (`signatureTest_eq_root_counts
   minus those of `charpoly.comp (-X)` equal the number of positive minus the number of negative
   characteristic roots.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006]
+
 ## Tags
 
-Descartes rule of signs, sign variations, positive roots, real-rooted polynomial, SVI, MSC 91G20,
-JEL G13
+Descartes rule of signs, sign variations, positive roots, real-rooted polynomial,
+MSC 12D10, MSC 26C10
 -/
 
 @[expose] public section

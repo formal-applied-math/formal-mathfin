@@ -11,7 +11,7 @@ public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
 
 /-! # Durrleman's condition as a finite critical-point count
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 For `σ > 0`, positive variance and a nonconstant numerator polynomial (of degree at most ten),
 `g(k) ≥ 0` for every `k` is equivalent to a positive leading coefficient, a nonnegative value at
@@ -29,6 +29,8 @@ four Tarski queries equals four times the number of points `c > 0` with `P c < 0
 
 ## Main results
 
+* `four_sign_selector`: `sign (c²v²) + sign (cv²) - sign (c²v) - sign (cv)` is `4` if `c > 0` and
+  `v < 0`, and `0` otherwise.
 * `durrleman_eq_derivatives`: for `σ > 0`, `durrleman p k` is the expression built from the first
   and second derivatives of the variance.
 * `svi_critical_value_criterion`: for `σ > 0`, positive variance and a nonconstant numerator
@@ -40,6 +42,11 @@ four Tarski queries equals four times the number of points `c > 0` with `P c < 0
   point of `P` has a negative value.
 * `svi_finite_critical_criterion`: the criterion of `svi_critical_value_criterion` with the last
   condition replaced by `badCriticalCount (polynomial p) = 0`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

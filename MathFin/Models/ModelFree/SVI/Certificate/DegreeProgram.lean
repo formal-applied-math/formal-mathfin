@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
 
 /-! # Reading the degree by sign queries
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 A sign program that finds the degree and leading sign of the numerator polynomial from the signs
 of its coefficients, as polynomials in the parameters (`degreeProgram_eval`).
@@ -25,6 +25,10 @@ of its coefficients, as polynomials in the parameters (`degreeProgram_eval`).
   parameters `p` gives `(polynomial p).coeff r`.
 * `degreeProgram_eval`: if `(polynomial p).natDegree ≤ n`, then `degreeProgram n` evaluates at `p`
   to the degree and the sign of the leading coefficient of `polynomial p`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

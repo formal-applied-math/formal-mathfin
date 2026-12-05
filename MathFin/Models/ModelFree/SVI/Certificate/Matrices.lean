@@ -10,17 +10,15 @@ public import MathFin.Probability.Analysis.RealRoots.SignVariations
 
 /-! # The certificate matrices
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
-Explicit denominator-free matrix constructions. Their correctness as a
-root-counting certificate is proved in MatrixCertificate.lean.
+Explicit denominator-free matrix constructions over the companion matrix of `RealRoots/Companion`.
+Their correctness as a root-counting certificate is proved in `MatrixCertificate`.
 
 ## Main definitions
 
-* `scaledCompanion`: `ℓ` times the companion matrix of `f / ℓ`, with `ℓ = leadingCoeff f`.
 * `clearedHermite`: the Hermite matrix of `f` with weight `q` built from `scaledCompanion` and
   powers of the leading coefficient, so that no division by it occurs.
-* `signatureTest`: the sign variations of `M.charpoly` minus those of `M.charpoly.comp (-X)`.
 * `certificateMatrices`: the four cleared Hermite matrices of `P'` with weights `X²P²`, `XP²`,
   `X²P`, `XP`.
 * `matrixCountFour`: the signed combination of the four signature tests.
@@ -29,6 +27,11 @@ root-counting certificate is proved in MatrixCertificate.lean.
 
 * `clearedHermite_symmetric`: `clearedHermite f q n` is symmetric.
 * `exponent_bound`: for `n ≤ 9`, `i, j < n` and `r ≤ 22`, `i + j + r ≤ 38`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
 
 ## Tags
 

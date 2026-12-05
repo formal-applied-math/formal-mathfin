@@ -12,8 +12,6 @@ public import Mathlib.Analysis.Normed.Field.Basic
 
 /-! # Traces at a repeated real root
 
-Part of the SVI polynomial-sign certificate (#174).
-
 In `ℝ[X]/((X − c)ʳ)` every element differs from its value at `c` by a nilpotent, and its trace is
 `r` times that value.
 
@@ -30,9 +28,14 @@ In `ℝ[X]/((X − c)ʳ)` every element differs from its value at `c` by a nilpo
 * `trace_realRoot_component`: the algebra trace of `x` in `AdjoinRoot ((X - C c)^r)` is
   `r * realRootEval c r hr x`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-repeated root, nilpotent trace, quotient ring trace, SVI, MSC 91G20, JEL G13
+repeated root, nilpotent trace, quotient ring trace, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

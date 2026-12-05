@@ -10,8 +10,6 @@ public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
 
 /-! # A square root of −1 forces zero signature
 
-Part of the SVI polynomial-sign certificate (#174).
-
 A quadratic form equivalent to its negative has signature zero, so a quotient component
 containing a square root of `−1` contributes nothing to the trace-form signature.
 
@@ -26,9 +24,14 @@ containing a square root of `−1` contributes nothing to the trace-form signatu
 * `weightedTraceForm_signature_zero_of_imaginary`: if `AdjoinRoot f` contains `u` with
   `u² = -1`, the signature of `weightedTraceForm f q` is `0`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-trace form signature, complex roots, hyperbolic quadratic form, SVI, MSC 91G20, JEL G13
+trace form signature, complex roots, hyperbolic quadratic form, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

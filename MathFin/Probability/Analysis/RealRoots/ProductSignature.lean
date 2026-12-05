@@ -9,8 +9,6 @@ public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
 
 /-! # Signature of an orthogonal product
 
-Part of the SVI polynomial-sign certificate (#174).
-
 The signature of a weighted sum of squares is the sum of the signs of its weights, equivalent
 forms have equal signatures, and the signature is additive over orthogonal products, degenerate
 forms included (`formSignature_prod`).
@@ -27,9 +25,14 @@ forms included (`formSignature_prod`).
 * `formSignature_prod`: for finite-dimensional `V`, `W`, the signature of `formProd Q R` is the
   sum of the signatures of `Q` and `R`, degenerate forms included.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-quadratic form signature, orthogonal product, sum of squares signature, SVI, MSC 91G20, JEL G13
+quadratic form signature, orthogonal product, sum of squares signature, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

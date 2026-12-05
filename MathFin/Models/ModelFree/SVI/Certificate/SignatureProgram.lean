@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
 
 /-! # Signatures by sign queries
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 Sign programs computing the sign variations of a parameter polynomial whose specialisation has
 degree exactly `n` (`variationProgram_eval`), the characteristic sign-variation difference
@@ -33,6 +33,10 @@ to `matrixCountFour (polynomial p)` (`countProgram_eval`).
   specialised universal matrix.
 * `countProgram_eval`: at `n = (polynomial p).derivative.natDegree`, `countProgram n` evaluates at
   `p` to `matrixCountFour (polynomial p)`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

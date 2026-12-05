@@ -16,8 +16,6 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-! # Convexity across a kink
 
-Part of the SVI polynomial-sign certificate (#174).
-
 Two convex pieces whose one-sided derivatives jump upwards at the junction form a convex
 function (`convexOn_Ioi_of_convex_pieces`). Used for the zero-scale SVI slice.
 
@@ -26,9 +24,13 @@ function (`convexOn_Ioi_of_convex_pieces`). Used for the zero-scale SVI slice.
 * `convexOn_Ioi_of_convex_pieces`: if `f` is convex on `(0, J]` and on `[J, ∞)`, and the left
   derivative `dl` at `J` is at most the right derivative `dr`, then `f` is convex on `(0, ∞)`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+
 ## Tags
 
-convexity across a kink, one-sided derivatives, convex pieces, SVI, MSC 91G20, JEL G13
+convexity across a kink, one-sided derivatives, convex pieces, MSC 26A51
 -/
 
 @[expose] public section

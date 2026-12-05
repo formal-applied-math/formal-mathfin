@@ -9,8 +9,6 @@ public import MathFin.Probability.Analysis.RealRoots.Companion
 
 /-! # The weighted trace form
 
-Part of the SVI polynomial-sign certificate (#174).
-
 `weightedTraceForm f q` is `(x, y) ↦ tr(q·x·y)` on `ℝ[X]/(f)`, nilpotents included, and the
 Hermite matrix is its matrix in the power basis.
 
@@ -28,9 +26,14 @@ Hermite matrix is its matrix in the power basis.
 * `hermite_eq_traceForm_matrix`: for `f ≠ 0`, `hermite f q f.natDegree` is the matrix of
   `weightedTraceForm f q` in the power basis.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-weighted trace form, Hermite matrix, quotient algebra, SVI, MSC 91G20, JEL G13
+weighted trace form, Hermite matrix, quotient algebra, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

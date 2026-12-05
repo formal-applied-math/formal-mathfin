@@ -10,9 +10,9 @@ public import MathFin.Probability.Analysis.RealRoots.MatrixSignature
 
 /-! # The signature test survives clearing denominators
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
-The Hermite matrices are symmetric. The cleared matrix, which is `leadingCoeff^38` (a positive
+The cleared matrix, which is `leadingCoeff^38` (a positive
 factor) times the Hermite matrix when `leadingCoeff ≠ 0`, the size is `n ≤ 9` and the weight has
 degree at most `22`, has the same signature test (`clearedHermite_signature`).
 `certificateMatrix_signature` specialises this to the four certificate matrices of a nonconstant
@@ -20,13 +20,17 @@ polynomial of degree at most ten.
 
 ## Main results
 
-* `hermite_symmetric`: the Hermite matrix `hermite f q n` is symmetric.
 * `clearedHermite_signature`: for `leadingCoeff ≠ 0`, `n ≤ 9` and `q.natDegree ≤ 22`, the cleared
   matrix has the same `signatureTest` as `hermite f q n`.
 * `derivative_size_bound`, `weight_size_bound`: for `natDegree ≤ 10`, the derivative has degree at
   most `9` and the four weights have degree at most `22`.
 * `certificateMatrix_signature`: for a nonconstant `P` of degree at most ten, each of the four
   certificate matrices has the same `signatureTest` as the corresponding Hermite matrix.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
 
 ## Tags
 

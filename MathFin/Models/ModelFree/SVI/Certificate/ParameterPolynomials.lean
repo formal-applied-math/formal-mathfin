@@ -10,7 +10,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.Polynomial
 
 /-! # The certificate over the ring of parameter polynomials
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `ParameterRing` is `MvPolynomial (Fin 5) ℝ`. The numerator polynomial and the four weights are
 defined with coefficients in it and map to their real counterparts at every parameter point. The
@@ -42,6 +42,10 @@ characteristic coefficients (`determinantCoefficient_eval`).
   to `certificateMatrices (polynomial p) i`.
 * `determinantCoefficient_eval`: at that size, `determinantCoefficient` evaluates to the
   coefficient `r` of the characteristic polynomial of `certificateMatrices (polynomial p) i`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

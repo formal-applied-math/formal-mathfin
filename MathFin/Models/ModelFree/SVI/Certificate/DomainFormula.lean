@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.FiniteCertificate
 
 /-! # The finite sign formula for the smooth domain
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `fullCertificateFormula`, a finite Boolean combination of signs of polynomials in the five
 parameters, holds exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the variance is positive at every
@@ -30,6 +30,11 @@ log-strike and `g(k) ≥ 0` for every `k` (`fullCertificateFormula_iff`).
   `varianceGate p`.
 * `fullCertificateFormula_iff`: `fullCertificateFormula` holds iff `σ > 0`, `b ≥ 0`, `1 - ρ² ≥ 0`,
   the variance is positive at every `k`, and `durrleman p k ≥ 0` for every `k`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

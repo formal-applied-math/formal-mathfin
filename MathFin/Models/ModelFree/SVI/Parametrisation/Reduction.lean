@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Raw SVI and the rationalised Durrleman condition
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the raw SVI parametrisation (#174).
 
 Rationalization of the smooth raw-SVI Durrleman expression.
 The first and second slope expressions are explicit; their identification with
@@ -36,6 +36,12 @@ analytic derivatives is proved in Derivatives.lean.
 * `strike_surjective`: for `σ > 0`, every `k` is `strike p t` for some `t > 0`.
 * `durrleman_nonneg_iff`: for `σ > 0` and positive variance everywhere, `durrleman p k ≥ 0` for all
   `k` iff `numerator p t ≥ 0` for all `t > 0`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
+* [Durrleman, *From implied to spot volatilities*][Durrleman2010]
 
 ## Tags
 

@@ -10,7 +10,7 @@ public import MathFin.Models.BlackScholes.PDE
 
 /-! # The certificate and MathFin's Black–Scholes price
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the SVI market bridge (#174).
 
 `bsSmile` is `MathFin.bsV` with the SVI volatility substituted strike by strike, spot, maturity
 and discount factor normalised to one. `fullCertificateFormula_iff_bsSmile_convex`: the finite
@@ -31,6 +31,11 @@ price is convex in the strike.
   `durrleman p k ≥ 0` for all `k`.
 * `fullCertificateFormula_iff_bsSmile_convex`: the finite sign formula holds iff `σ > 0`, `b ≥ 0`,
   `ρ² ≤ 1`, the variance is positive and `bsSmile p` is convex on `(0, ∞)`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

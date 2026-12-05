@@ -10,7 +10,7 @@ public import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
 
 /-! # The critical-point certificate, all degrees
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `criticalCertificate` handles constant and nonconstant numerator polynomials alike. For `σ > 0`,
 `b ≥ 0`, `ρ² ≤ 1` and under the variance gate, `criticalCertificate (polynomial p)` is equivalent to
@@ -26,6 +26,11 @@ Part of the SVI polynomial-sign certificate (#174).
 * `criticalCertificate_iff`: `criticalCertificate P` iff `0 ≤ P.eval t` for every `t > 0`.
 * `svi_criticalCertificate_iff`: for `σ > 0`, `b ≥ 0`, `1 - ρ² ≥ 0` and `varianceGate p`,
   `criticalCertificate (polynomial p)` iff `durrleman p k ≥ 0` for every `k`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

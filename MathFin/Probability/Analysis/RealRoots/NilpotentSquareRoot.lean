@@ -10,8 +10,6 @@ public import Mathlib.Tactic.LinearCombination
 
 /-! # Lifting a square root of −1 through a nilpotent
 
-Part of the SVI polynomial-sign certificate (#174).
-
 In a commutative ring in which `2` is invertible, if `x² + 1` is nilpotent then `−1` has an exact
 square root (`exists_sq_neg_one_of_nilpotent`).
 
@@ -20,9 +18,13 @@ square root (`exists_sq_neg_one_of_nilpotent`).
 * `exists_sq_neg_one_of_nilpotent`: in a nontrivial commutative ring with `2 * half = 1`, if
   `x ^ 2 + 1` is nilpotent for some `x`, then there is `u` with `u ^ 2 = -1`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+
 ## Tags
 
-nilpotent lifting, square root of minus one, Hensel-type lifting, SVI, MSC 91G20, JEL G13
+nilpotent lifting, square root of minus one, Hensel-type lifting, MSC 13A99
 -/
 
 @[expose] public section

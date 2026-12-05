@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Smooth.Flat
 
 /-! # Durrleman's condition is convexity of the call in strike
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the Durrleman condition and call convexity (#174).
 
 The second strike derivative of the SVI-smiled Black call is computed (`blackCall_deriv2`), and
 for `σ > 0` and positive variance its convexity on `(0, ∞)` is equivalent to `g(k) ≥ 0` for every
@@ -35,6 +35,12 @@ for `σ > 0` and positive variance its convexity on `(0, ∞)` is equivalent to 
   the finite sign formula `certificateFormula` holds iff `blackCall p` is convex on `(0, ∞)`.
 * `fullCertificateFormula_iff_call_convex`: `fullCertificateFormula` holds iff the parameters
   satisfy the domain conditions and `blackCall p` is convex on `(0, ∞)`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
+* [Durrleman, *From implied to spot volatilities*][Durrleman2010]
 
 ## Tags
 

@@ -14,8 +14,6 @@ public import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicative
 
 /-! # Hermite's trace-form identity
 
-Part of the SVI polynomial-sign certificate (#174).
-
 For `f ≠ 0`, the signature of the weighted trace form on `ℝ[X]/(f)` is the sum of `sign (q c)`
 over the distinct real roots `c` of `f` (`weightedTraceForm_signature`), with no squarefreeness
 assumed. `hermite_signature` is the same identity for the sign-variation test of the Hermite matrix
@@ -27,10 +25,15 @@ assumed. `hermite_signature` is the same identity for the sign-variation test of
   `ℝ[X]/(f)` is `∑ c ∈ f.roots.toFinset, sign (q.eval c)`, the sum over distinct real roots.
 * `hermite_signature`: for `f ≠ 0`, `signatureTest (hermite f q f.natDegree)` equals the same sum.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-Hermite quadratic form, real root counting, trace form signature, Sylvester inertia, SVI, MSC 91G20,
-JEL G13
+Hermite quadratic form, real root counting, trace form signature, Sylvester inertia,
+MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

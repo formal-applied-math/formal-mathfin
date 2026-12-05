@@ -10,8 +10,6 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 
 /-! # Signature of a symmetric matrix from its characteristic polynomial
 
-Part of the SVI polynomial-sign certificate (#174).
-
 The sign variations of the characteristic coefficients compute the inertia signature of a real
 symmetric matrix (`signatureTest_eq_matrixSignature`), and a positive scalar factor does not
 change the test.
@@ -22,15 +20,26 @@ change the test.
 
 ## Main results
 
+* `Matrix.toQuadraticForm'_apply_eq_dotProduct`, `Matrix.toQuadraticForm'_diagonal`,
+  `Matrix.toQuadraticForm'_conj_unitary`, `Matrix.toQuadraticForm'_smul`: the quadratic form of a
+  matrix is `x ⬝ᵥ M *ᵥ x`, a diagonal matrix gives a weighted sum of squares, unitary conjugation
+  composes with the unitary, and scalars pull out.
+* `sigPos_smul_of_pos`, `sigNeg_smul_of_pos`: a positive multiple of a quadratic form on a
+  finite-dimensional real space has the same positive and negative indices.
 * `signatureTest_eq_matrixSignature`: for a symmetric real matrix `M`, `signatureTest M` equals
   `matrixSignature M`, singular matrices included.
 * `signatureTest_smul_pos`: for symmetric `M` and `c > 0`, `signatureTest (c • M)` equals
   `signatureTest M`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-matrix inertia, Descartes rule of signs, characteristic polynomial, symmetric matrix signature, SVI,
-MSC 91G20, JEL G13
+matrix inertia, Descartes rule of signs, characteristic polynomial, symmetric matrix signature,
+MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

@@ -11,8 +11,6 @@ public import Mathlib.RingTheory.Trace.Basic
 
 /-! # The Chinese remainder theorem for trace forms
 
-Part of the SVI polynomial-sign certificate (#174).
-
 For coprime `f`, `g`, `ℝ[X]/(fg)` is the product of the two quotients as algebras. If moreover
 `f, g ≠ 0`, the weighted trace form splits as an orthogonal product, so signatures add.
 
@@ -31,9 +29,14 @@ For coprime `f`, `g`, `ℝ[X]/(fg)` is the product of the two quotients as algeb
 * `weightedTraceForm_prod_signature`: under the same hypotheses, the signature of
   `weightedTraceForm (f * g) q` is the sum of the signatures for `f` and `g`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-Chinese remainder theorem, coprime polynomials, trace form splitting, SVI, MSC 91G20, JEL G13
+Chinese remainder theorem, coprime polynomials, trace form splitting, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

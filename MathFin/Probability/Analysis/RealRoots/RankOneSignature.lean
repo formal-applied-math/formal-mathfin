@@ -11,13 +11,12 @@ public import Mathlib.Analysis.RCLike.Lemmas
 
 /-! # Signature of a rank-one form
 
-Part of the SVI polynomial-sign certificate (#174).
-
 `formSignature Q` is `sigPos Q − sigNeg Q`. If `Q x = a·(l x)²` for a nonzero linear form `l`, the
 signature is the sign of `a` (`formSignature_rankOne`).
 
 ## Main definitions
 
+* `sign`: the sign of a real number as an integer, `1`, `-1` or `0`.
 * `formSignature`: the signature `sigPos Q - sigNeg Q` of a real quadratic form.
 
 ## Main results
@@ -28,9 +27,14 @@ signature is the sign of `a` (`formSignature_rankOne`).
 * `formSignature_rankOne`: if `Q x = a * (l x)²` and `l v ≠ 0` for some `v`, then
   `formSignature Q = sign a`, with `a = 0` allowed.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-rank-one quadratic form, signature of a form, SVI, MSC 91G20, JEL G13
+rank-one quadratic form, signature of a form, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

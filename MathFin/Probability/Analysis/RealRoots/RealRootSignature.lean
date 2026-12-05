@@ -11,8 +11,6 @@ public import MathFin.Probability.Analysis.RealRoots.TraceForm
 
 /-! # A repeated real root contributes one sign
 
-Part of the SVI polynomial-sign certificate (#174).
-
 On `ℝ[X]/((X − c)ʳ)` the weighted trace form has signature `sign (q c)`, whatever the
 multiplicity `r`.
 
@@ -23,9 +21,14 @@ multiplicity `r`.
 * `weightedTraceForm_realRoot_signature`: for `r > 0`, the weighted trace form of `(X - C c)^r`
   with weight `q` has signature `sign (q.eval c)`, whatever `r` is.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-repeated real root, trace form signature, multiplicity, SVI, MSC 91G20, JEL G13
+repeated real root, trace form signature, multiplicity, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

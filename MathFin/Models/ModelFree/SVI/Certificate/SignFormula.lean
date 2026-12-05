@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.ParameterPolynomials
 
 /-! # Sign formulas and sign programs
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `SignFormula` is a finite negation-free combination (and, or, constants) of atoms "the polynomial
 `f` in the parameters has sign `s`". `SignProgram α` is a finite decision tree branching three ways
@@ -33,6 +33,10 @@ on such signs, with leaves in `α`; a Boolean program expands to a formula with 
 * `SignProgram.eval_toFormula`: `s.toFormula.eval p = s.eval p` for a Boolean program `s`.
 * `signQuery_eval`, `signListProgram_eval`: the programs evaluate to the signs of
   `parameterEval p f`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
 
 ## Tags
 

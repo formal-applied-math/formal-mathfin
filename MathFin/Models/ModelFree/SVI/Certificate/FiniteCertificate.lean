@@ -11,7 +11,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.MatrixCertificate
 
 /-! # The certificate as a fixed finite program
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `certificateProgram` branches only on signs of parameter polynomials, and `certificateFormula`
 is its expansion into a `SignFormula`. For `σ > 0`, `b ≥ 0`, `ρ² ≤ 1` and under the variance gate,
@@ -29,6 +29,11 @@ it is equivalent to `g(k) ≥ 0` for every `k` (`certificateFormula_iff`).
   `decide (matrixCertificate (polynomial p))`.
 * `certificateFormula_iff`: for `σ > 0`, `b ≥ 0`, `1 - ρ² ≥ 0` and `varianceGate p`,
   `certificateFormula` holds iff `durrleman p k ≥ 0` for every `k`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

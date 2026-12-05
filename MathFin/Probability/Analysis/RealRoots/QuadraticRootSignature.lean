@@ -11,8 +11,6 @@ public import Mathlib.Algebra.Order.Ring.Star
 
 /-! # A conjugate pair contributes zero signature
 
-Part of the SVI polynomial-sign certificate (#174).
-
 For a positive quadratic `(X − a)² + b²`, `b ≠ 0`, the quotient by any power contains a square
 root of `−1`, so its weighted trace form has signature zero.
 
@@ -28,9 +26,14 @@ root of `−1`, so its weighted trace form has signature zero.
 * `weightedTraceForm_quadratic_signature`: for `b ≠ 0` and `r > 0`, the weighted trace form of
   `(positiveQuadratic a b)^r` with any weight `q` has signature `0`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-conjugate pair roots, trace form signature, irreducible quadratic, SVI, MSC 91G20, JEL G13
+conjugate pair roots, trace form signature, irreducible quadratic, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

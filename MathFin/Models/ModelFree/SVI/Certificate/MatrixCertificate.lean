@@ -11,7 +11,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.PolynomialCertificate
 
 /-! # The determinant certificate
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 For a nonconstant polynomial of degree at most ten, the signature combination of four explicit
 denominator-free matrices equals four times the number of distinct positive critical points with
@@ -34,6 +34,11 @@ degree branch, is equivalent to nonnegativity on `(0, ∞)` for degree at most t
   every `t > 0`.
 * `svi_matrixCertificate_iff`: for `σ > 0`, `b ≥ 0`, `1 - ρ² ≥ 0` and `varianceGate p`,
   `matrixCertificate (polynomial p)` iff `durrleman p k ≥ 0` for every `k`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
 
 ## Tags
 

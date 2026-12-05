@@ -16,24 +16,35 @@ public import Mathlib.RingTheory.Trace.Defs
 
 /-! # The companion matrix is multiplication by the root
 
-Part of the SVI polynomial-sign certificate (#174).
-
 For `f ≠ 0`, `companion f f.natDegree` is the matrix of multiplication by the class of `X` in
 `ℝ[X]/(f)`, in the power basis, with no irreducibility or squarefreeness assumed. Its
 characteristic polynomial is `f` made monic, and traces of its powers are algebra traces.
 
+## Main definitions
+
+* `scaledCompanion`: `ℓ` times the companion matrix of `f / ℓ`, with `ℓ = leadingCoeff f`.
+* `companion`: the companion matrix of `f` at size `n`, normalised by the leading coefficient.
+* `hermite`: the Hermite matrix of `f` with weight `q` at size `n`; entry `(i, j)` is
+  `∑ᵣ qᵣ·tr(Cⁱ⁺ʲ⁺ʳ)` for the companion matrix `C`.
+
 ## Main results
 
+* `trace_companion_pow`: `tr(Cʳ) = leadingCoeff⁻¹ ^ r · tr(scaledCompanion ^ r)`.
+* `hermite_symmetric`: the Hermite matrix `hermite f q n` is symmetric.
 * `companion_eq_leftMulMatrix`: for `f ≠ 0`, `companion f f.natDegree` is the matrix of
   multiplication by `AdjoinRoot.root f` in the power basis of `AdjoinRoot f`.
 * `companion_charpoly`: its characteristic polynomial is `f * C f.leadingCoeff⁻¹`.
 * `trace_companion_pow_eq_algebraTrace`: the trace of its `r`-th power is the algebra trace of
   `(AdjoinRoot.root f)^r`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-companion matrix, characteristic polynomial, trace of powers, quotient algebra, SVI, MSC 91G20,
-JEL G13
+companion matrix, characteristic polynomial, trace of powers, quotient algebra, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

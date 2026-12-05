@@ -11,8 +11,6 @@ public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
 
 /-! # The Hermite matrix and the trace form have the same signature
 
-Part of the SVI polynomial-sign certificate (#174).
-
 Taking the matrix of a form in any basis preserves its signature, so the Hermite matrix test
 reduces to the trace form on the quotient.
 
@@ -23,9 +21,14 @@ reduces to the trace form on the quotient.
 * `hermite_signature_eq_trace_signature`: for `f ≠ 0`, `signatureTest (hermite f q f.natDegree)`
   equals the signature of `weightedTraceForm f q`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-Hermite matrix, trace form, signature invariance, change of basis, SVI, MSC 91G20, JEL G13
+Hermite matrix, trace form, signature invariance, change of basis, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section

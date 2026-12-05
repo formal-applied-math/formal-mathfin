@@ -11,7 +11,7 @@ public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-! # The Black call with an SVI smile
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the Durrleman condition and call convexity (#174).
 
 The forward-normalised Black call as a function of log-strike and of strike, with total variance
 given by raw SVI, and the derivatives of its `d₊`, `d₋` terms and of its delta
@@ -44,6 +44,12 @@ Gaussian density cancellation is `exp_mul_pdf_dmi` at `w(k)`.
   derivative of `blackDelta` is the Gaussian factor `ϕ(d₋)/√w` times `durrleman p k`.
 * `durrleman_eq_one_add_smileDelta`: where the SVI slice and the tilted surface of `ForwardSmile`
   share total variance, slope and curvature, `durrleman p k = 1 + smileDelta σ ψ₁ T₀ ε k T`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
+* [Durrleman, *From implied to spot volatilities*][Durrleman2010]
 
 ## Tags
 

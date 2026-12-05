@@ -11,7 +11,7 @@ public import Mathlib.Tactic.ComputeDegree
 
 /-! # The numerator as a polynomial
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `polynomial p` is a real polynomial of degree at most ten whose value at every real `t` is
 `numerator p t`, with its coefficients of degree `0` and `10` computed (the latter may vanish).
@@ -28,6 +28,11 @@ Part of the SVI polynomial-sign certificate (#174).
 * `degree_le_ten`: `(polynomial p).natDegree ≤ 10`.
 * `coeff_zero`: `(polynomial p).coeff 0 = b²σ³(1-ρ)²(4 - b²(1-ρ)²)`.
 * `coeff_ten`: `(polynomial p).coeff 10 = b²σ³(1+ρ)²(4 - b²(1+ρ)²)`.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

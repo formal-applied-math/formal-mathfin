@@ -12,7 +12,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.SigmaZeroConvexity
 
 /-! # The sign formula for every nonnegative scale
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the polynomial-sign certificate assembly (#174).
 
 `extendedCertificateFormula` adds the zero-scale branch, two quadratic sign tests, to the smooth
 formula. `extendedCertificateFormula_iff_bsSmile_convex`: it holds exactly when `σ ≥ 0`, `b ≥ 0`,

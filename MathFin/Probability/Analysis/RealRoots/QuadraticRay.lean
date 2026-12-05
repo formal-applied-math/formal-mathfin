@@ -10,8 +10,6 @@ public import Mathlib.Algebra.Order.Star.Real
 
 /-! # Nonnegativity of a quadratic on a ray
 
-Part of the SVI polynomial-sign certificate (#174).
-
 A real quadratic is nonnegative on a closed ray exactly when a finite list of polynomial sign
 conditions on its coefficients holds (`quadratic_nonneg_ray_iff`).
 
@@ -23,9 +21,13 @@ conditions on its coefficients holds (`quadratic_nonneg_ray_iff`).
   `u a² + v a + z ≥ 0` and either `u = 0 ∧ v ≥ 0` or `u > 0` with `v + 2ua ≥ 0` or
   `4uz - v² ≥ 0`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+
 ## Tags
 
-quadratic nonnegativity, closed ray, sign conditions, SVI, MSC 91G20, JEL G13
+quadratic nonnegativity, closed ray, sign conditions, MSC 26C10
 -/
 
 @[expose] public section

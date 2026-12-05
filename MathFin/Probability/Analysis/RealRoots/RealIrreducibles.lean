@@ -10,8 +10,6 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! # Monic irreducible real polynomials
 
-Part of the SVI polynomial-sign certificate (#174).
-
 A monic irreducible real polynomial is linear or a positive quadratic `(X − a)² + b²`.
 
 ## Main results
@@ -19,10 +17,13 @@ A monic irreducible real polynomial is linear or a positive quadratic `(X − a)
 * `monic_real_irreducible_cases`: a monic irreducible `p : ℝ[X]` is either `X - C c` or
   `positiveQuadratic a b` with `b ≠ 0`.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+
 ## Tags
 
-irreducible real polynomials, fundamental theorem of algebra, linear or quadratic factors, SVI,
-MSC 91G20, JEL G13
+irreducible real polynomials, fundamental theorem of algebra, linear or quadratic factors, MSC 12D10
 -/
 
 @[expose] public section

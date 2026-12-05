@@ -9,7 +9,7 @@ public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-! # Positive variance as a polynomial gate
 
-Part of the SVI polynomial-sign certificate (#174).
+Part of the raw SVI parametrisation (#174).
 
 `varianceGate`, a condition on signs of polynomials in the parameters, is equivalent to the SVI
 variance being positive at every log-strike (`varianceGate_iff`), for `σ > 0`, `b ≥ 0`,
@@ -28,6 +28,11 @@ variance being positive at every log-strike (`varianceGate_iff`), for `σ > 0`, 
   is positive at every `t > 0`.
 * `varianceGate_iff`: for `σ > 0`, `b ≥ 0` and `ρ² ≤ 1`, `varianceGate` holds iff the variance is
   positive at every log-strike.
+
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Gatheral and Jacquier, *Arbitrage-free SVI volatility surfaces*][GatheralJacquier2014], Lemma 2.2
 
 ## Tags
 

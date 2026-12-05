@@ -11,8 +11,6 @@ public import Mathlib.RingTheory.Trace.Basic
 
 /-! # Weighted trace forms of associated polynomials
 
-Part of the SVI polynomial-sign certificate (#174).
-
 Replacing the defining polynomial by an associate gives an equivalent weighted trace form, hence
 the same signature.
 
@@ -22,9 +20,14 @@ the same signature.
   of `f` and `g` against `q` are equivalent quadratic maps.
 * `weightedTraceForm_associated_signature`: they have the same signature.
 
+## References
+
+* [R. Martin, *A polynomial-sign certificate for butterfly-free raw SVI*][MartinButterflyFreeSVI]
+* [Basu, Pollack and Roy, *Algorithms in Real Algebraic Geometry*][BasuPollackRoy2006], Chapter 4
+
 ## Tags
 
-Hermite trace form, associated polynomial, signature, SVI, MSC 91G20, JEL G13
+Hermite trace form, associated polynomial, signature, MSC 15A63, MSC 12D10
 -/
 
 @[expose] public section
