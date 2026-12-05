@@ -1276,7 +1276,7 @@
         "citations": [],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Phi_add_Phi_neg + Phi_nonneg + linarith. Lives in MathFin/BlackScholes/StaticBounds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof via Phi_add_Phi_neg + Phi_nonneg + linarith. Lives in MathFin/Models/ModelFree/PriceBounds.lean. Axioms-clean."
       }
     },
     {
@@ -1301,7 +1301,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from S·Φ(d₁) ≤ S and K·e^{-rτ}·Φ(d₂) ≥ 0. Lives in MathFin/BlackScholes/StaticBounds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof from S·Φ(d₁) ≤ S and K·e^{-rτ}·Φ(d₂) ≥ 0. Lives in MathFin/Models/ModelFree/PriceBounds.lean. Axioms-clean."
       }
     },
     {
@@ -1326,7 +1326,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from K·e^{-rτ}·Φ(-d₂) ≤ K·e^{-rτ} and S·Φ(-d₁) ≥ 0. Lives in MathFin/BlackScholes/StaticBounds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof from K·e^{-rτ}·Φ(-d₂) ≤ K·e^{-rτ} and S·Φ(-d₁) ≥ 0. Lives in MathFin/Models/ModelFree/PriceBounds.lean. Axioms-clean."
       }
     },
     {
@@ -1351,7 +1351,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via two applications of put-call parity + linarith. Lives in MathFin/BlackScholes/StaticBounds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof via two applications of put-call parity + linarith. Lives in MathFin/Models/ModelFree/PriceBounds.lean. Axioms-clean."
       }
     },
     {
