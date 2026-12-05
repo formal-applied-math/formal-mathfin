@@ -35,7 +35,6 @@ Brownian motion; path continuity is not stated.
 
 ## Main definitions
 
-* `contDrift`: the pathwise drift `∫₀ᵘ θ_s ds` against `timeMeasure`.
 * `BthetaCont`: the drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ_s ds`.
 * `itoIntCont`: the Itô integral `∫₀ᵀ θ dB` of a bounded adapted continuous `θ`, as a chosen
   `Lp`-representative.
@@ -73,13 +72,10 @@ open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessContinuousModification
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- The pathwise linear drift `∫₀ᵘ θ_s ds` (against `timeMeasure`). -/
-noncomputable def contDrift (θ : ℝ≥0 → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : ℝ :=
-  ∫ s in Set.Ioc (0 : ℝ≥0) u, θ s ω ∂timeMeasure
-
-/-- The drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ ds`. -/
+/-- The drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ ds`, the drift being `AdaptedDrift.driftPath`
+(the pathwise integral against `timeMeasure`). -/
 noncomputable def BthetaCont (B θ : ℝ≥0 → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : ℝ :=
-  B u ω + contDrift θ u ω
+  B u ω + AdaptedDrift.driftPath θ u ω
 
 variable (hB : IsPreBrownianReal B μ)
 
@@ -136,8 +132,8 @@ theorem BthetaPred_ae_eq_BthetaCont {u : ℝ≥0} (hu : u ≤ T) :
       (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd] with ω h1 h2
   change B u ω + driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas
       (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd) u ω
-    = B u ω + contDrift θ u ω
-  rw [h1, contDrift]
+    = B u ω + AdaptedDrift.driftPath θ u ω
+  rw [h1, AdaptedDrift.driftPath]
   congr 1
   exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset
     (Set.Ioc_subset_Ioc_right hu) (h2.mono fun s hs ↦ by simp only [hs]))
