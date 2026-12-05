@@ -98,11 +98,10 @@ lemma simpleAssemblyHorizon_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     (W : TBoundedSP T (natFiltration hBmeas)) :
     ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W‖ ^ 2
       = ∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω) ^ 2 ∂timeMeasure ∂μ := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val
   have hpredV := W.val.isStronglyPredictable
   have hmemV_prod : MemLp (Function.uncurry ⇑W.val) 2 ((timeMeasureT T).prod μ) :=
-    memLp_of_memLp_trim 𝓕.predictable_le_prod hmemV
+    memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV
   have hintV := hmemV_prod.integrable_sq
   rw [show simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W = hmemV.toLp
       (Function.uncurry ⇑W.val) from
@@ -110,8 +109,9 @@ lemma simpleAssemblyHorizon_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     lp_two_norm_sq, integral_congr_ae (g := fun z ↦ (Function.uncurry ⇑W.val z) ^ 2)
       (by filter_upwards [hmemV.coeFn_toLp] with z hz; rw [hz]),
     show trimMeasureT (μ := μ) T (natFiltration hBmeas)
-        = ((timeMeasureT T).prod μ).trim 𝓕.predictable_le_prod from rfl,
-    ← integral_trim 𝓕.predictable_le_prod (f := fun z ↦ (Function.uncurry ⇑W.val z) ^ 2)
+        = ((timeMeasureT T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
+    ← integral_trim (natFiltration hBmeas).predictable_le_prod
+        (f := fun z ↦ (Function.uncurry ⇑W.val z) ^ 2)
       (hpredV.pow 2)]
   symm
   rw [integral_prod _ hintV]
@@ -149,10 +149,9 @@ lemma drift_maximal_prob (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {ε : ℝ} (hε : 0 < ε) :
     μ.real {ω | ε ≤ ⨆ i : Set.Iic T, |driftSimpleProcess hBmeas W.val (i : ℝ≥0) ω|}
       ≤ (ε ^ 2)⁻¹ * ((T : ℝ) * ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W‖ ^ 2) := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val
   have hmemV_prod : MemLp (Function.uncurry ⇑W.val) 2 ((timeMeasureT T).prod μ) :=
-    memLp_of_memLp_trim 𝓕.predictable_le_prod hmemV
+    memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV
   have hintV := hmemV_prod.integrable_sq
   have hfun_int : Integrable
       (fun ω ↦ (T : ℝ) * ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω) ^ 2 ∂timeMeasure) μ :=
@@ -391,7 +390,6 @@ theorem drift_slice_energy_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         (W : TBoundedSP T (natFiltration hBmeas)) :
     (∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω - ⇑g (s, ω)) ^ 2 ∂timeMeasure ∂μ)
       = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g‖ ^ 2 := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   set h := simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g with hh
   -- ⇑h agrees a.e. with the pointwise difference
   have hcoe : ⇑h =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
@@ -416,11 +414,11 @@ theorem drift_slice_energy_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   have hintdiff : Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2)
       ((timeMeasureT T).prod μ) :=
     hinth.congr hcoesq
-  have hsm_hsq : AEStronglyMeasurable[𝓕.predictable] (fun z ↦ (⇑h z) ^ 2)
+  have hsm_hsq : AEStronglyMeasurable[(natFiltration hBmeas).predictable] (fun z ↦ (⇑h z) ^ 2)
       (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := (Lp.aestronglyMeasurable h).pow 2
   have htrim2 : (∫ z, (⇑h z) ^ 2 ∂trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∫ z, (⇑h z) ^ 2 ∂((timeMeasureT T).prod μ) :=
-    (integral_trim_ae 𝓕.predictable_le_prod hsm_hsq).symm
+    (integral_trim_ae (natFiltration hBmeas).predictable_le_prod hsm_hsq).symm
   rw [lp_two_norm_sq, htrim2, integral_congr_ae hcoesq, integral_prod _ hintdiff]
   exact integral_integral_swap hintdiff.swap
 
@@ -430,7 +428,6 @@ theorem drift_slice_sq_integrable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
         (W : TBoundedSP T (natFiltration hBmeas)) :
     Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2) ((timeMeasureT T).prod μ) := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   set h := simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g with hh
   have h2 : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑W.val :=

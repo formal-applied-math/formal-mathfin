@@ -146,17 +146,18 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
       MeasurableSet[natFiltration hBmeas s] A →
         ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ = 0) :
     (fun z ↦ φ z * ψ z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0 := by
-  set 𝓕 := natFiltration hBmeas
-  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   have hh_int : Integrable (fun z ↦ φ z * ψ z) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     (Lp.memLp φ).integrable_mul (Lp.memLp ψ)
-  have hrect : ∀ {s u : ℝ≥0}, s ≤ u → u ≤ T → ∀ {A : Set Ω}, MeasurableSet[𝓕 s] A →
+  have hrect : ∀ {s u : ℝ≥0}, s ≤ u → u ≤ T → ∀ {A : Set Ω}, MeasurableSet[(natFiltration hBmeas) s]
+      A →
       ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0 := by
     intro s u hsu huT A hA
     obtain ⟨χ, hχ, hIχ⟩ := exists_rectIntegrand hB hBmeas T hX ψ hψ hsu huT hA
-    have hRpred : MeasurableSet[𝓕.predictable] (Set.Ioc s u ×ˢ A) :=
-      MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) s u hA
-    have hAm : MeasurableSet A := 𝓕.le s A hA
+    have hRpred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc s u ×ˢ A) :=
+      MeasureTheory.measurableSet_predictable_Ioc_prod ((natFiltration hBmeas) :=
+          (natFiltration hBmeas)) s u hA
+    have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
     calc ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
         = ∫ z, φ z * χ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
           rw [← integral_indicator hRpred]
@@ -180,15 +181,17 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
       ∫ z in R, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0 := by
     intro R hR
     rcases hR with ⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩
-    · have h_R_pred : MeasurableSet[𝓕.predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
-        MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓕) hF₀
+    · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
+        MeasureTheory.measurableSet_predictable_singleton_bot_prod
+            ((natFiltration hBmeas) := (natFiltration hBmeas)) hF₀
       rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_empty : ({(⊥ : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) = ∅ := by
         rw [Set.prod_inter_prod,
           show ({(⊥ : ℝ≥0)} ∩ Set.Ioc 0 T : Set ℝ≥0) = ∅ by ext x; simp, Set.empty_prod]
       rw [h_empty, setIntegral_empty]
-    · have h_R_pred : MeasurableSet[𝓕.predictable] (Set.Ioc a b ×ˢ F) :=
-        MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
+    · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc a b ×ˢ F) :=
+        MeasureTheory.measurableSet_predictable_Ioc_prod
+            ((natFiltration hBmeas) := (natFiltration hBmeas)) a b hF
       rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_inter : (Set.Ioc a b ×ˢ F) ∩ (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
           = Set.Ioc a (min b T) ×ˢ F := by
@@ -255,12 +258,11 @@ lemma setIntegral_itoIntegral_mul_increment_eq_zero (T : ℝ≥0)
     {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T) {A : Set Ω}
     (hA : MeasurableSet[natFiltration hBmeas s] A) :
     ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ = 0 := by
-  set 𝓕 := natFiltration hBmeas
-  set F : Ω → ℝ := μ[D | 𝓕 T]
+  set F : Ω → ℝ := μ[D | (natFiltration hBmeas) T]
   have hD1 : Integrable D μ := (Lp.memLp D).integrable one_le_two
   have hsT : s ≤ T := hsu.trans huT
-  have hAm : MeasurableSet A := 𝓕.le s A hA
-  have hAT : MeasurableSet[𝓕 T] A := 𝓕.mono hsT _ hA
+  have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
+  have hAT : MeasurableSet[(natFiltration hBmeas) T] A := (natFiltration hBmeas).mono hsT _ hA
   have hXu := memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 huT
   have hXs := memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 hsT
   have hg2 : MemLp (fun ω ↦ X u ω - X s ω) 2 μ := hXu.sub hXs
@@ -286,16 +288,17 @@ lemma setIntegral_itoIntegral_mul_increment_eq_zero (T : ℝ≥0)
   -- `∫_A D g dμ = ∫_A F g dμ`: pull the `𝓕_T`-measurable `1_A g` out of `μ[· | 𝓕_T]`
   have hFg : ∫ ω in A, (X u ω - X s ω) * D ω ∂μ = ∫ ω in A, F ω * (X u ω - X s ω) ∂μ := by
     set h : Ω → ℝ := A.indicator fun ω ↦ X u ω - X s ω with hh
-    have hhsm : StronglyMeasurable[𝓕 T] h :=
-      (((hX.stronglyAdapted u).mono (𝓕.mono huT)).sub
-        ((hX.stronglyAdapted s).mono (𝓕.mono hsT))).indicator hAT
+    have hhsm : StronglyMeasurable[(natFiltration hBmeas) T] h :=
+      (((hX.stronglyAdapted u).mono ((natFiltration hBmeas).mono huT)).sub
+        ((hX.stronglyAdapted s).mono ((natFiltration hBmeas).mono hsT))).indicator hAT
     have hhD : Integrable (h * ⇑D) μ :=
       (hg2.indicator hAm.nullMeasurableSet).integrable_mul (Lp.memLp D)
     calc ∫ ω in A, (X u ω - X s ω) * D ω ∂μ = ∫ ω, (h * ⇑D) ω ∂μ := by
           rw [← integral_indicator hAm]
           refine integral_congr_ae (.of_forall fun ω ↦ ?_)
           by_cases hω : ω ∈ A <;> simp [hh, Set.indicator, hω]
-      _ = ∫ ω, (μ[h * ⇑D | 𝓕 T]) ω ∂μ := (integral_condExp (𝓕.le T)).symm
+      _ = ∫ ω, (μ[h * ⇑D | (natFiltration hBmeas) T]) ω ∂μ :=
+          (integral_condExp ((natFiltration hBmeas).le T)).symm
       _ = ∫ ω, (h * F) ω ∂μ :=
           integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hhsm hhD hD1)
       _ = ∫ ω in A, F ω * (X u ω - X s ω) ∂μ := by
@@ -327,7 +330,6 @@ theorem trim_eq_of_martingale_withDensity (hBcont : ∀ ω, Continuous fun s : �
     (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
     (hQ : Martingale (fun t ↦ X (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  set 𝓕 := natFiltration hBmeas
   have hD1 : Integrable D μ := (Lp.memLp D).integrable one_le_two
   have hD : ∫ ω, D ω ∂μ = 1 := by
     have h1 : ENNReal.ofReal (∫ ω, D ω ∂μ) = 1 := by
@@ -342,16 +344,16 @@ theorem trim_eq_of_martingale_withDensity (hBcont : ∀ ω, Continuous fun s : �
     refine Lp.eq_zero_iff_ae_eq_zero.2 ?_
     filter_upwards [hφψ, hψ0] with z h1 h2
     simpa [h2] using h1
-  have hF1 : μ[D | 𝓕 T] =ᵐ[μ] fun _ ↦ 1 := by
+  have hF1 : μ[D | (natFiltration hBmeas) T] =ᵐ[μ] fun _ ↦ 1 := by
     filter_upwards [hφ, Lp.coeFn_zero ℝ 2 μ] with ω h1 h2
     rw [hφz, map_zero, h2] at h1
     simp only [Pi.zero_apply] at h1
     linarith
-  refine @Measure.ext Ω (𝓕 T) _ _ fun A hA ↦ ?_
+  refine @Measure.ext Ω ((natFiltration hBmeas) T) _ _ fun A hA ↦ ?_
   rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA]
-  have hAm := 𝓕.le T A hA
+  have hAm := (natFiltration hBmeas).le T A hA
   rw [hQD, withDensity_apply _ hAm, ← ofReal_integral_eq_lintegral_ofReal hD1.integrableOn
-    (ae_restrict_of_ae hD0), ← setIntegral_condExp (𝓕.le T) hD1 hA,
+    (ae_restrict_of_ae hD0), ← setIntegral_condExp ((natFiltration hBmeas).le T) hD1 hA,
     setIntegral_congr_ae hAm (hF1.mono fun ω h _ ↦ h)]
   simp
 

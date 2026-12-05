@@ -72,7 +72,7 @@ open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemb
 namespace MathFin
 namespace PredictableDensityGeneral
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
+open MeasureTheory ProbabilityTheory Filter LpMulIsometry
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

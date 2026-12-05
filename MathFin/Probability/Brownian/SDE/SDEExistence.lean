@@ -327,20 +327,21 @@ theorem bandEnergy_toLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {g : �
     (hsT : s ≤ T) :
     bandEnergy T s hBmeas (hmem.toLp _)
       = ∫ t in Set.Ioc (0 : ℝ≥0) s, ∫ ω, (g t ω) ^ 2 ∂μ ∂timeMeasure := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
-  have hband : MeasurableSet[𝓕.predictable] (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 s MeasurableSet.univ
+  have hband : MeasurableSet[(natFiltration hBmeas).predictable]
+      (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
+    MeasureTheory.measurableSet_predictable_Ioc_prod ((natFiltration hBmeas) :=
+        (natFiltration hBmeas)) 0 s MeasurableSet.univ
   have hbandP : MeasurableSet (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
     MeasurableSet.prod measurableSet_Ioc MeasurableSet.univ
   have hint : Integrable (fun z ↦ (Function.uncurry g z) ^ 2) ((timeMeasureT T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmem).integrable_sq
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmem).integrable_sq
   have h1 : bandEnergy T s hBmeas (hmem.toLp _)
       = ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
           ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     refine integral_congr_ae (ae_restrict_of_ae ?_)
     filter_upwards [hmem.coeFn_toLp] with z hz
     rw [hz]
-  have hsm : StronglyMeasurable[𝓕.predictable]
+  have hsm : StronglyMeasurable[(natFiltration hBmeas).predictable]
       ((Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)).indicator
         (fun z ↦ (Function.uncurry g z) ^ 2)) :=
     (hg.pow 2).indicator hband
@@ -349,7 +350,8 @@ theorem bandEnergy_toLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {g : �
       = ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
         ∂((timeMeasureT T).prod μ) := by
     rw [← integral_indicator hband, ← integral_indicator hbandP]
-    exact (integral_trim (μ := (timeMeasureT T).prod μ) 𝓕.predictable_le_prod hsm).symm
+    exact (integral_trim (μ := (timeMeasureT T).prod μ) (natFiltration hBmeas).predictable_le_prod
+        hsm).symm
   have h3 : ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
         ∂((timeMeasureT T).prod μ)
       = ∫ t in Set.Ioc (0 : ℝ≥0) s, ∫ ω, (g t ω) ^ 2 ∂μ ∂timeMeasure := by
@@ -410,22 +412,21 @@ theorem bandEnergy_driftSimpleProcessLp_le (T : ℝ≥0) (hBmeas : ∀ t, Measur
       ≤ (s : ℝ) * ∫ u in Set.Ioc (0 : ℝ≥0) s,
           bandEnergy T u hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V) ∂timeMeasure
               := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
   have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val
-  have hpredD : StronglyMeasurable[𝓕.predictable]
+  have hpredD : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (driftSimpleProcess hBmeas V.val)) :=
     driftSimpleProcess_isStronglyPredictable hBmeas V.val
-  have hpredV : StronglyMeasurable[𝓕.predictable] (Function.uncurry ⇑V.val) :=
+  have hpredV : StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry ⇑V.val) :=
     V.val.isStronglyPredictable
   have hsAsm : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V
       = hmemV.toLp (Function.uncurry ⇑V.val) := rfl
   have hintD : Integrable (fun z ↦ (Function.uncurry (driftSimpleProcess hBmeas V.val) z) ^ 2)
       ((timeMeasureT T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmemD).integrable_sq
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemD).integrable_sq
   have hintV : Integrable (fun z ↦ (Function.uncurry ⇑V.val z) ^ 2)
       ((timeMeasureT T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmemV).integrable_sq
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV).integrable_sq
   -- the slice bound at a fixed time `t ≤ T`
   have hpt : ∀ t : ℝ≥0, t ≤ T →
       Integrable (fun ω ↦ (driftSimpleProcess hBmeas V.val t ω) ^ 2) μ →

@@ -109,13 +109,14 @@ private theorem memLp_bandIic (hBmeas : ∀ t, Measurable (B t))
     (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)
     (t σ : ℝ≥0) :
     MemLp (bandIic δ t) 2 (trimMeasureT (μ := μ) σ (natFiltration hBmeas)) := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas with h𝓕
-  have hunc : StronglyMeasurable[𝓕.predictable] (Function.uncurry δ) :=
+  have hunc : StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry δ) :=
     isStronglyPredictable_of_bdd_adapted_cont hBmeas hδadap hδcont
-  have hband : MeasurableSet[𝓕.predictable] (Set.Iic ↑t ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Iic_prod (𝓕 := 𝓕)
+  have hband : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Iic ↑t ×ˢ (Set.univ : Set Ω))
+      :=
+    MeasureTheory.measurableSet_predictable_Iic_prod ((natFiltration hBmeas) :=
+        (natFiltration hBmeas))
       (s := (Set.univ : Set Ω)) (i := ↑t) MeasurableSet.univ
-  have hsm : StronglyMeasurable[𝓕.predictable] (bandIic δ t) :=
+  have hsm : StronglyMeasurable[(natFiltration hBmeas).predictable] (bandIic δ t) :=
     hunc.indicator hband
   refine MemLp.of_bound hsm.aestronglyMeasurable Dd (ae_of_all _ fun z ↦ ?_)
   rcases le_or_gt z.1 t with hle | hlt

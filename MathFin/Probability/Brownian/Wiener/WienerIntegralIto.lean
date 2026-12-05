@@ -162,7 +162,8 @@ lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
       (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
   MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
-    (congrFun (itoSimple_iocSPHorizon hBmeas i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ)
+    (congrFun (itoSimple_iocSPT (natFiltration hBmeas) hBmeas i.2.1 i.2.2 (F := Set.univ)
+      MeasurableSet.univ)
       ω).trans (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 ItoIntegralCLM in

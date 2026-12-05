@@ -347,22 +347,21 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
     (V : TBoundedSP T (natFiltration hBmeas)) :
     ‖driftSimpleProcessLp (μ := μ) T hBmeas V.val‖ ≤ (T : ℝ) *
         ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V‖ := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
   have hpredD := driftSimpleProcess_isStronglyPredictable hBmeas V.val
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
   have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val
   -- both `E`-norms², via `lp_two_norm_sq` + `coeFn_toLp` + `integral_trim`, as product integrals.
   have hnorm : ∀ (g : ℝ≥0 → Ω → ℝ)
       (hg : MemLp (Function.uncurry g) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
-      StronglyMeasurable[𝓕.predictable] (Function.uncurry g) →
+      StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry g) →
       ‖hg.toLp (Function.uncurry g)‖ ^ 2
         = ∫ z, (Function.uncurry g z) ^ 2 ∂((timeMeasureT T).prod μ) := by
     intro g hg hgp
     rw [lp_two_norm_sq, integral_congr_ae (g := fun z ↦ (Function.uncurry g z) ^ 2)
       (by filter_upwards [hg.coeFn_toLp] with z hz; rw [hz]),
       show trimMeasureT (μ := μ) T (natFiltration hBmeas)
-          = ((timeMeasureT T).prod μ).trim 𝓕.predictable_le_prod from rfl,
-      ← integral_trim 𝓕.predictable_le_prod
+          = ((timeMeasureT T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
+      ← integral_trim (natFiltration hBmeas).predictable_le_prod
         (f := fun z ↦ (Function.uncurry g z) ^ 2) (hgp.pow 2)]
   have hsAsm : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V = hmemV.toLp
       (Function.uncurry ⇑V.val) :=
@@ -374,9 +373,9 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
     -- ∫ (drift)² ∂prod ≤ (T:ℝ)² · ∫ (⇑V)² ∂prod
     have hmemD_prod : MemLp (Function.uncurry (driftSimpleProcess hBmeas V.val)) 2
         ((timeMeasureT T).prod μ) :=
-      memLp_of_memLp_trim 𝓕.predictable_le_prod hmemD
+      memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemD
     have hmemV_prod : MemLp (Function.uncurry ⇑V.val) 2 ((timeMeasureT T).prod μ) :=
-      memLp_of_memLp_trim 𝓕.predictable_le_prod hmemV
+      memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV
     have hintD := hmemD_prod.integrable_sq
     have hintV := hmemV_prod.integrable_sq
     rw [integral_prod _ hintD]

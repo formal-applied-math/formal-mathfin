@@ -71,7 +71,7 @@ open scoped NNReal ENNReal
 
 namespace MathFin
 
-open ItoIntegralL2 ItoIntegralCLM
+open ItoIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
