@@ -310,7 +310,7 @@ theorem mk_both (a b : Contract ι) : mk (a.both b) = mk a + mk b := rfl
 theorem mk_scale (r : ℝ) (a : Contract ι) : mk (a.scale r) = r • mk a := rfl
 
 /-- The present value of a class along every scenario under every discount function. -/
-def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
+noncomputable def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
   Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
 
 theorem pv_injective : Function.Injective (pv (ι := ι)) := by
@@ -336,7 +336,7 @@ theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
 `pv` into the functions of discount and scenario. -/
 instance instAddCommMonoid : AddCommMonoid (Static ι) :=
   letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
-  Function.Injective.addCommMonoid pv pv_injective pv_zero pv_add fun n x ↦ by
+  Function.Injective.addCommMonoid pv pv_injective pv_zero pv_add fun x n ↦ by
     change pv ((n : ℝ) • x) = n • pv x
     rw [pv_smul, Nat.cast_smul_eq_nsmul]
 
@@ -346,7 +346,7 @@ instance instModule : Module ℝ (Static ι) :=
 /-- **The present value, as a linear map on the classes**: `pathPV` is additive over `both` and
 homogeneous over `scale`. It is injective (`pv_injective`): two contracts have the same class iff
 they have the same present value along every path under every discount. -/
-def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario ι → ℝ where
+noncomputable def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario ι → ℝ where
   toFun := pv
   map_add' := pv_add
   map_smul' r x := pv_smul r x
