@@ -165,6 +165,7 @@ variable {B : ℝ≥0 → Ω → ℝ} (hm : ∀ t, Measurable (B t))
 theorem timeMeasureHorizon_eq (T : ℝ≥0) :
     MathFin.ItoIntegralCLM.timeMeasureHorizon T = timeMeasureT T := rfl
 
+omit [IsProbabilityMeasure μ] in
 theorem trimMeasure_eq (T : ℝ≥0) :
     MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hm =
       trimMeasureT (μ := μ) T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
