@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1291 MathFin constants, 30 upstream). Citations
+corpus (1295 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -1001,6 +1001,18 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.GammaPoissonMixturePgf.mgf_id_gammaMeasure
 
+/-- info: 'MathFin.HJM.HJMModel.drift_of_const_vol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.HJM.HJMModel.drift_of_const_vol
+
+/-- info: 'MathFin.HJM.HJMModel.drift_of_exp_vol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.HJM.HJMModel.drift_of_exp_vol
+
+/-- info: 'MathFin.HJM.HJMModel.starDrift_eq_half_sq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.HJM.HJMModel.starDrift_eq_half_sq_iff
+
 /-- info: 'MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
@@ -1760,6 +1772,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.StochasticFubini.stochFubini_ofCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.StochasticFubini.stochFubini_ofCLM
+
+/-- info: 'MathFin.StochasticFubini.stochFubini_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.StochasticFubini.stochFubini_process
 
 /-- info: 'MathFin.StochasticFubini.stochFubini_wiener' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

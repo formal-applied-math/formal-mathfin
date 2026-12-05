@@ -1579,6 +1579,84 @@
       }
     },
     {
+      "id": "mf-hjm-drift-condition-core",
+      "name": "HJM Drift Condition: Integrated and Pointwise Forms Agree at One Time and Scenario",
+      "description": "For an HJM model bundle M, a time t and an outcome omega such that the drift alpha(t, u) and the volatility sigma(t, u) are continuous in the maturity u on [t, infinity), the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 for all T >= t holds if and only if the pointwise condition alpha(t, T) = sigma(t, T) sigma*(t, T) for all T >= t, where alpha* and sigma* are the time integrals of alpha(t, .) and sigma(t, .) over (t, T]. A deterministic identity between functions of the maturity, by differentiating in T and by the fundamental theorem of calculus. It does not say that the integrated condition is the local-martingale property of the discounted bond: the bond dynamics (stochastic Fubini, Ito formula for the exponential) are not proved, so neither the HJM theorem nor the converse about martingales is stated.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMDriftCondition\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM\n\n/-- At one time and scenario, the integrated and the pointwise HJM drift conditions agree. -/\ntheorem hjm_drift_condition_core {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} {ω : Ω} (hα : ContinuousOn (fun u ↦ M.drift t u ω) (Ici t))\n    (hσ : ContinuousOn (fun u ↦ M.vol t u ω) (Ici t)) :\n    (∀ T, t ≤ T → M.starDrift t T ω = M.starVol t T ω ^ 2 / 2) ↔\n      ∀ T, t ≤ T → M.drift t T ω = M.vol t T ω * M.starVol t T ω :=\n  M.starDrift_eq_half_sq_iff hα hσ\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton drift condition, integrated versus pointwise form (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.starDrift_eq_half_sq_iff in MathFin/Models/Rates/HJMDriftCondition.lean, from timeIntegral_eq_half_sq_iff: the time integrals over (t, T] become interval integrals of the clamped coefficients (continuous on R), then: differentiating the identity in T (the derivative of S^2/2 is S s, uniqueness of one-sided derivatives on [t, infinity)) gives the pointwise form, and the converse is constancy of F - S^2/2 from its vanishing derivative and its value 0 at T = t. SCOPE: a deterministic statement at one (t, omega) under continuity of drift and volatility in the maturity on [t, infinity). It is steps 4 and 5 of docs/hjm-program.md read pathwise; that the integrated condition characterises local martingales of the discounted bond (steps 1 to 3) is not proved. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-hjm-ho-lee-drift",
+      "name": "HJM with Constant Volatility: Drift sigma^2 (T - t) (Ho-Lee Volatility)",
+      "description": "For an HJM model bundle M, a time t and an outcome omega, suppose the volatility is constant sigma(t, u) = s for all u >= t, the drift alpha(t, .) is continuous in the maturity on [t, infinity), and the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 holds for all T >= t. Then alpha(t, T) = s^2 (T - t) for every T >= t. A deterministic consequence of the pointwise form of the drift condition; it does not derive the Ho-Lee bond price, and the integrated condition is a hypothesis (not shown equivalent to the discounted bond being a local martingale).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMDriftCondition\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM\n\n/-- Constant volatility forces the Ho–Lee drift `σ² (T - t)`. -/\ntheorem hjm_ho_lee_drift {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} {ω : Ω} {s : ℝ} (hσ : ∀ u, t ≤ u → M.vol t u ω = s)\n    (hα : ContinuousOn (fun u ↦ M.drift t u ω) (Ici t))\n    (hcond : ∀ T, t ≤ T → M.starDrift t T ω = M.starVol t T ω ^ 2 / 2) {T : ℝ≥0} (hT : t ≤ T) :\n    M.drift t T ω = s ^ 2 * ((T : ℝ) - t) :=\n  M.drift_of_const_vol hσ hα hcond hT\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Ho-Lee volatility structure in the Heath-Jarrow-Morton framework (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.drift_of_const_vol in MathFin/Models/Rates/HJMDriftCondition.lean: starVol_of_const gives sigma*(t, T) = s (T - t), and the pointwise form of HJMModel.starDrift_eq_half_sq_iff gives alpha(t, T) = s * s (T - t). SCOPE: deterministic, at one (t, omega); the integrated drift condition and the continuity of the drift are hypotheses; no bond price or model dynamics is derived. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-hjm-vasicek-volatility-drift",
+      "name": "HJM with Exponential Volatility: Integrated Volatility s B(T - t) and Drift s^2 e^{-k(T-t)} B(T - t)",
+      "description": "For an HJM model bundle M, a time t and an outcome omega, suppose the volatility is sigma(t, u) = s exp(-k (u - t)) for all u >= t with k nonzero, the drift alpha(t, .) is continuous in the maturity on [t, infinity), and the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 holds for all T >= t. Then alpha(t, T) = s^2 exp(-k (T - t)) B(T - t) for every T >= t, where B(tau) = (1 - exp(-k tau)) / k is the library's Vasicek affine coefficient vasicekBondB, which is also the integrated volatility sigma*(t, T) = s B(T - t). A deterministic consequence of the pointwise drift condition; it does not derive the Vasicek or Hull-White bond price from the HJM dynamics.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMDriftCondition\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM\n\n/-- Exponentially decaying volatility forces the Vasicek/Hull–White HJM drift. -/\ntheorem hjm_vasicek_volatility_drift {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} {ω : Ω} {s κ : ℝ} (hκ : κ ≠ 0)\n    (hσ : ∀ u, t ≤ u → M.vol t u ω = s * Real.exp (-(κ * ((u : ℝ) - t))))\n    (hα : ContinuousOn (fun u ↦ M.drift t u ω) (Ici t))\n    (hcond : ∀ T, t ≤ T → M.starDrift t T ω = M.starVol t T ω ^ 2 / 2) {T : ℝ≥0} (hT : t ≤ T) :\n    M.drift t T ω =\n      s ^ 2 * Real.exp (-(κ * ((T : ℝ) - t))) * vasicekBondB κ ((T : ℝ) - t) :=\n  M.drift_of_exp_vol hκ hσ hα hcond hT\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Vasicek and Hull-White volatility structure in the Heath-Jarrow-Morton framework (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.drift_of_exp_vol in MathFin/Models/Rates/HJMDriftCondition.lean: starVol_of_exp_vol computes sigma*(t, T) = s vasicekBondB k (T - t) by the fundamental theorem of calculus (MathFin/Models/Rates/VasicekBondPrice.lean defines vasicekBondB), and the pointwise form of HJMModel.starDrift_eq_half_sq_iff gives the drift. SCOPE: deterministic, at one (t, omega), constant k and s; the integrated drift condition and the continuity of the drift are hypotheses; the link to the Vasicek bond price vasicekBondPrice_affine is only the shared coefficient B, not a derivation of the bond price from HJM. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-deterministic-bond-market-pricing-measure",
       "name": "Every Probability Measure Prices the Deterministic-Rates Bond Market, and the Bond Price Is the Price of a Unit Payment",
       "description": "The deterministic-rates bond market (deterministicMarket P N hN tau: a deterministic positive numeraire N, the bank account, and for each i the zero-coupon bond of maturity tau i worth N t / N (tau i) at t, with the trivial filtration) is a Market, every probability measure P is a pricing measure of it at every horizon T (Market.IsPricingMeasure: the deflated bond 1 / N (tau i) is constant, hence a martingale), and the market price (Market.price) of a unit payment at tau i, under the reference measure P (the library lemma holds under any probability measure), is the bond's price N 0 / N (tau i) = asset i 0. Deterministic rates only: stochastic short-rate models (Vasicek, Hull-White) are not shown to be markets here.",
