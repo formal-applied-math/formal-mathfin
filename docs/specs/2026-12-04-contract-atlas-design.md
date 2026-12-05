@@ -658,6 +658,11 @@ entries publish them. Left for later waves: the parities of rows 3, 5, 11, 28, 3
 78, 80, 86 and 96, which need U or V rows (an observed rate tied by a bundle, a value node) or a
 payment at a hitting time.
 
+**What the pass moved** (the branch's declaration index, #705): the blueprint has 216 proved
+nodes and still no islands; corpus entries off the blueprint fell from 278 to 193, prices off the
+trunk from 41 to 37, price entries off the trunk from 171 to 158, and the per-mille of finance
+theorems beyond three hops of the spine from 271 to 270. The ratchet holds the new baselines.
+
 **Not started.** M3 (one home for instruments), M5–M7, and waves B, D, Q, J.
 
 **A finding for wave B.** `bsV` cannot simply become a market price with the closed form as a
