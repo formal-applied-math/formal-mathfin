@@ -17,11 +17,12 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 
 For two numeraires whose logarithms are Wiener integrals (the Gaussian short-rate world), the
 change-of-numeraire drift rule: under the numeraire measure the compensated driver is Brownian
-on the horizon, and the mean of a Wiener-represented rate picks up its accumulated covariance
-with the log-ratio of the numeraires. This is Bagaria ch. 6, Theorem 6.8 / eq. 6.13, integrated
-over time and taken in the one-Wiener-direction deterministic-kernel form. Read at the bank
-account against the unit-paying bond, the rule is a statement about the library's `T`-forward
-measure (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
+on the horizon for a bounded continuous log-ratio kernel, and the mean of a Wiener-represented
+rate picks up its accumulated covariance with the log-ratio of the numeraires. This is Bagaria
+ch. 6, Theorem 6.8 / eq. 6.13, integrated over time and taken in the one-Wiener-direction
+deterministic-kernel form. Read at the bank account against the unit-paying bond, the rule is
+a statement about the library's `T`-forward measure
+(`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
 
 ## Main definitions
 
@@ -32,7 +33,7 @@ measure (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`).
 * `numeraireMeasure_wienerExp_eq_withDensity` — the numeraire measure of two Wiener-represented
   numeraires is the Doléans/Girsanov measure of their log-ratio kernel.
 * `numeraireMeasure_wiener_isBrownianOn` — under that numeraire measure, the compensated driver
-  is Brownian on `[0, T]`.
+  is Brownian on `[0, T]` for a bounded continuous log-ratio kernel.
 * `hasLaw_numeraireMeasure_wienerIntegralLp` — the drift rule in law form at every horizon.
 * `integral_numeraireMeasure_wienerIntegralLp` — the mean form (integrated eq. 6.13).
 * `exists_numeraireMeasure_wienerIntegralLp_hnorm` — the normalization hypothesis is
