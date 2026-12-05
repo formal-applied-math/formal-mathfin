@@ -9,7 +9,6 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralLocality
 public import MathFin.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import Mathlib.CategoryTheory.Countable
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-! # The Itô integral against an Itô integral, and the chain rule
 
@@ -122,8 +121,6 @@ namespace ItoIntegralAgainstMartingale
 open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 ItoIntegralCLM LpMulIsometry
   PredictableDensityGeneral ItoIntegralProcessGeneral
 open MathFin.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
-open MathFin.FilteredIto.CommonLocality (ae_fst_ne_zero coeFn_restrictAfterCLM coeFn_smulAdapted
-    measurable_afterFactor restrictAfterCLM smulAdapted)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

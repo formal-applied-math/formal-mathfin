@@ -9,7 +9,6 @@ public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
 public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # Marshalling a `SimpleProcess` into single-partition `(s,c)` form (Girsanov Rung 1, Route B)
@@ -68,7 +67,6 @@ open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open MathFin.FilteredIto.CommonL2 (itoSimple memLp_itoSimple)
-open MathFin.FilteredIto.CommonLocality (itoSimple_stepSP itoSimple_sum stepSP)
 open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply)
 open ItoIntegralRiemannBridge
 
@@ -402,8 +400,7 @@ the uniform grid replaced by the marshalled partition and `θ(tₖ)` replaced by
 preserved by `clampM`) and bounded by `C`; each cell has right endpoint `≤ T`. -/
 noncomputable def marshalStepSP (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
-    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) :
-    FilteredIto.CommonPredictable.TBoundedSP T (natFiltration hBmeas) :=
+    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) : TBoundedSP T hBmeas :=
   ∑ i ∈ (Finset.range N).attach,
     stepSP hBmeas (a := marshalPart hBmeas T V i.1) (b := marshalPart hBmeas T V (i.1 + 1))
       (marshalPart_mono hBmeas T V hle (Nat.le_succ i.1))

@@ -9,7 +9,6 @@ public import MathFin.Probability.Brownian.BrownianMartingale
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFin.Probability.Gaussian.GaussianMoments
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-! # The pointwise bracket and the conditional second moment
 
@@ -119,7 +118,6 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted
 open MathFin.FilteredIto.CommonL2 (memLp_itoSimple)
-open MathFin.FilteredIto.CommonLocality (coeFn_smulAdapted itoSimple_stepSP smulAdapted stepSP)
 open ItoIntegralAgainstMartingale LpMulIsometry ItoIntegralBrownian
 open ItoIntegralProcessGeneral
 

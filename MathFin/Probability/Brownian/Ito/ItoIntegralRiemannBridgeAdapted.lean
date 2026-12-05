@@ -7,7 +7,6 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-! # Riemann ↔ CLM bridge for a bounded **adapted continuous** integrand `θ`
 
@@ -45,7 +44,6 @@ namespace ItoIntegralRiemannBridge
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
-open MathFin.FilteredIto.CommonLocality (stepSP)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)

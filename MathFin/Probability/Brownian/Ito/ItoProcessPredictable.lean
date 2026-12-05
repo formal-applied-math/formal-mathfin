@@ -92,8 +92,8 @@ theorem memLp_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2 (trimMeasure (μ := μ) T hBmeas) := by
-  have hpred := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont φ
+  have hpred : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
   rw [memLp_iff, show trimMeasure (μ := μ) T hBmeas
         = ((timeMeasureHorizon T).prod μ).trim (natFiltration hBmeas).predictable_le_prod from rfl,
       eLpNorm_trim _ hpred,
@@ -148,8 +148,8 @@ theorem itoProcessAssembled_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     ‖itoProcessAssembled hB T hBmeas hBcont φ‖ ^ 2
       = ∫ t, ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2 ∂(timeMeasureHorizon T) := by
-  have hpred := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont φ
+  have hpred : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
   have hmem := memLp_itoContinuousMod hB T hBmeas hBcont φ
   have hmem_prod : MemLp (Function.uncurry (itoContinuousMod T hBmeas φ)) 2
       ((timeMeasureHorizon T).prod μ) :=
@@ -220,10 +220,10 @@ theorem itoProcessAssembled_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     itoProcessAssembled hB T hBmeas hBcont (φ + ψ)
       = itoProcessAssembled hB T hBmeas hBcont φ + itoProcessAssembled hB T hBmeas hBcont ψ := by
-  have hpredφ := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont φ
-  have hpredψ := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont ψ
+  have hpredφ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
+  have hpredψ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas ψ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont ψ
   have hpredS' : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas (φ + ψ))) :=
     itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont (φ + ψ)
@@ -279,10 +279,10 @@ theorem itoProcessAssembled_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
     itoProcessAssembled hB T hBmeas hBcont (φ - ψ)
       = itoProcessAssembled hB T hBmeas hBcont φ - itoProcessAssembled hB T hBmeas hBcont ψ := by
-  have hpredφ := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont φ
-  have hpredψ := itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
-      hBcont ψ
+  have hpredφ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas φ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ
+  have hpredψ : IsStronglyPredictable (natFiltration hBmeas) (itoContinuousMod T hBmeas ψ) :=
+    itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont ψ
   have hpredS' : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (itoContinuousMod T hBmeas (φ - ψ))) :=
     itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont (φ - ψ)

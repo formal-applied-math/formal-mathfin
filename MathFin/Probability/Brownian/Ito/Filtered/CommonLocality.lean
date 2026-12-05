@@ -302,7 +302,7 @@ private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         mul_zero]
     · rw [if_neg hat, zero_mul]
 
-lemma simpleAssembly_T_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+private lemma simpleAssembly_T_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T ℱ) :
     simpleAssemblyT (μ := μ) T ℱ (afterStepSP T a hBmeas Z hZm C hZb V)
@@ -336,7 +336,7 @@ private lemma itoSimple_afterStepSP_eq (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
   · rw [dite_eq_right hle, dite_eq_right hle]
     simp [CommonL2.itoSimple]
 
-lemma itoSimple_afterStepSP_smul (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+private lemma itoSimple_afterStepSP_smul (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T ℱ) (ω : Ω) :
     CommonL2.itoSimple hBmeas (afterStepSP T a hBmeas Z hZm C hZb V).val ω

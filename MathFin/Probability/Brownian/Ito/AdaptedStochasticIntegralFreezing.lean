@@ -11,7 +11,6 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Order.SuccPred.IntervalSucc
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-! # Freezing an adapted integrand on a partition
 
@@ -69,7 +68,6 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian ItoIntegralCovariation QuadraticVariationL2
 open MathFin.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
-open MathFin.FilteredIto.CommonLocality (itoSimple_stepSP stepSP)
 open scoped NNReal InnerProductSpace
 
 /-! ### Pythagoras for a finite orthogonal family -/
@@ -101,8 +99,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- The frozen step on the `k`-th cell of the uniform partition, `σ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
 summands of `stepσ`. -/
-noncomputable def cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) :
-    FilteredIto.CommonPredictable.TBoundedSP T (natFiltration hBmeas) :=
+noncomputable def cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) : TBoundedSP T hBmeas :=
   stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
     (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
     (φ := σ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
