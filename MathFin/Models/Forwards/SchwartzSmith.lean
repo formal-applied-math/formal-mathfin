@@ -56,9 +56,13 @@ independent, factored through the path $\sigma$-algebra and the Doob–Dynkin le
 
 ## Main results
 
+* `schwartzSmithChi_hasLaw`, `schwartzSmithXi_hasLaw` — the Gaussian laws of the
+  two factors.
 * `schwartzSmithChiXi_covariance` — the cross-covariance of the two factors.
 * `schwartzSmithChiXi_hasGaussianLaw` — the two factors are jointly Gaussian.
 * `schwartzSmithLogSpot_hasLaw` — the Gaussian law of the log spot.
+* `schwartzSmithLogSpot_mean`, `schwartzSmithLogSpot_variance` — its mean and total
+  variance.
 * `schwartzSmithExpectedSpot` — $\mathbb{E}[S_t]$, the lognormal mean.
 * `schwartzSmithFuturesPrice_eq_expectedSpot` — the futures price is the expected terminal spot.
 * `schwartzSmithLnFuturesPrice_eq`, `schwartzSmithLnFuturesPrice_detrended_tendsto` — the log
@@ -175,7 +179,8 @@ noncomputable def schwartzSmithChi (hB : IsPreBrownianReal B μ) (κ σ x₀ : �
 `ξ₀ + νt` with volatility `σ_ξ`, correlated with the `χ`-driver through `ρ`:
 `ξ_t = ξ₀ + νt + ρσ_ξ B¹_t + √(1−ρ²) σ_ξ B²_t`, both Brownian values carried as Wiener
 integrals of the whole-window indicator. For `ρ² > 1` the square root is junk; the
-correlation constraint `ρ² ≤ 1` is a hypothesis of every theorem below. -/
+correlation constraint `ρ² ≤ 1` is a hypothesis of every theorem below that reads
+this factor. -/
 noncomputable def schwartzSmithXi (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (ξ₀ ν ρ σ : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ξ₀ + ν * (t : ℝ)
