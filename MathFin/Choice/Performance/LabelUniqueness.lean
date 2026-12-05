@@ -27,13 +27,13 @@ mean of `u_{t,i}` over `i`'s span) is not defined here.
 ## Main definitions
 
 * `concurrency`: the number of observations whose span `[t0 i, t1 i]` contains `t`.
-* `uniqueness`: the per-observation uniqueness at `t`, `1 / c_t` if the span of `i` contains `t`
-  and `0` otherwise.
+* `labelUniqueness`: the per-observation uniqueness at `t`, `1 / c_t` if the span of `i` contains
+  `t` and `0` otherwise.
 
 ## Main results
 
 * `concurrency_pos`: `c_t > 0` whenever some span contains `t`.
-* `uniqueness_mem_Ioc`: `u_{t,i} ∈ (0, 1]` whenever `t ∈ span i`.
+* `labelUniqueness_mem_Ioc`: `u_{t,i} ∈ (0, 1]` whenever `t ∈ span i`.
 * `concurrency_sumElim`: the concurrency of a pooled sample `ι ⊕ κ` is the sum of the two
   samples' concurrencies (used by `Choice/Performance/PurgedCV.lean`).
 
@@ -56,7 +56,7 @@ noncomputable def concurrency (t0 t1 : ι → ℝ) (t : ℝ) : ℝ :=
 
 /-- Per-observation uniqueness at time `t`: `1 / c_t` if `i`'s span contains
 `t`, else `0`. -/
-noncomputable def uniqueness (t0 t1 : ι → ℝ) (t : ℝ) (i : ι) : ℝ :=
+noncomputable def labelUniqueness (t0 t1 : ι → ℝ) (t : ℝ) (i : ι) : ℝ :=
   (if t ∈ Set.Icc (t0 i) (t1 i) then (1 : ℝ) else 0) / concurrency t0 t1 t
 
 theorem one_le_concurrency (t0 t1 : ι → ℝ) {t : ℝ} {i : ι}
@@ -72,13 +72,13 @@ theorem concurrency_pos (t0 t1 : ι → ℝ) {t : ℝ} {i : ι}
 
 /-- The headline bound: an observation whose span contains `t` has uniqueness
 strictly positive and at most `1`. -/
-theorem uniqueness_mem_Ioc (t0 t1 : ι → ℝ) {t : ℝ} {i : ι}
-    (hi : t ∈ Set.Icc (t0 i) (t1 i)) : uniqueness t0 t1 t i ∈ Set.Ioc (0 : ℝ) 1 := by
+theorem labelUniqueness_mem_Ioc (t0 t1 : ι → ℝ) {t : ℝ} {i : ι}
+    (hi : t ∈ Set.Icc (t0 i) (t1 i)) : labelUniqueness t0 t1 t i ∈ Set.Ioc (0 : ℝ) 1 := by
   have hpos := concurrency_pos t0 t1 hi
   refine ⟨?_, ?_⟩
-  · rw [uniqueness, ite_eq_left hi]
+  · rw [labelUniqueness, ite_eq_left hi]
     exact div_pos one_pos hpos
-  · rw [uniqueness, ite_eq_left hi, div_le_one hpos]
+  · rw [labelUniqueness, ite_eq_left hi, div_le_one hpos]
     exact one_le_concurrency t0 t1 hi
 
 /-- **Concurrency of a pooled sample**: the labels of `ι ⊕ κ` active at `t` are those of `ι`

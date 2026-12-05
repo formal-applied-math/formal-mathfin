@@ -281,7 +281,7 @@ theorem portfolioVarN_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.Pos
     funext i
     simp [Finset.sum_apply, Fin.sum_univ_two, h_FOC]
   have key := kkt_sufficient_of_eq hSg (hfeas w hw₁ hwμ) hstat v (hfeas v hv₁ hvμ)
-  simp only [qpObj, zero_dotProduct, zero_add] at key
+  simp only [ConvexQP.obj, zero_dotProduct, zero_add] at key
   rw [portfolioVarN_univ, portfolioVarN_univ]
   linarith
 

@@ -84,8 +84,8 @@ makes this precise (the scalar `posteriorMean1d` is the BL posterior mean at
   form `blPosteriorMean` satisfies the normal equation `IsBLPosteriorMean`.
 * `IsBLPosteriorMean.unique`: solution to the normal equation is unique
   (when posterior precision is invertible); dot-notation `h.unique`.
-* `blLoss_eq_qpObj`: for symmetric `Sg_inv` and `Om_inv`, the mixed-estimation loss `blLoss` is
-  the convex QP objective `qpObj` with Hessian the posterior precision, up to a constant.
+* `blLoss_eq_convexQP_obj`: for symmetric `Sg_inv` and `Om_inv`, the mixed-estimation loss
+  `blLoss` is the convex QP objective `ConvexQP.obj` with Hessian the posterior precision, up to a constant.
 * `IsBLPosteriorMean.blLoss_le`: a solution of the normal equation minimises `blLoss`
   when `Sg_inv` and `Om_inv` are positive semidefinite.
 
@@ -215,21 +215,21 @@ noncomputable def blLoss {n m : ℕ} (π : Fin n → ℝ) (Q : Fin m → ℝ)
     (1 / 2) * ((P *ᵥ μ - Q) ⬝ᵥ (Om_inv *ᵥ (P *ᵥ μ - Q)))
 
 /-- For symmetric precisions, the mixed-estimation loss is the convex QP objective
-`qpObj` with linear term `−(Sg_inv π + Pᵀ Om_inv Q)` and Hessian the posterior precision
+`ConvexQP.obj` with linear term `−(Sg_inv π + Pᵀ Om_inv Q)` and Hessian the posterior precision
 `Sg_inv + Pᵀ Om_inv P`, plus a constant: expanding the two quadratics, the cross terms
 are collected by symmetry and `(Pμ) ⬝ (Om_inv x) = μ ⬝ (Pᵀ Om_inv x)`. -/
-lemma blLoss_eq_qpObj {n m : ℕ} (π : Fin n → ℝ) (Q : Fin m → ℝ)
+lemma blLoss_eq_convexQP_obj {n m : ℕ} (π : Fin n → ℝ) (Q : Fin m → ℝ)
     {Sg_inv : Matrix (Fin n) (Fin n) ℝ} (hS : Sg_inv.IsSymm) (P : Matrix (Fin m) (Fin n) ℝ)
     {Om_inv : Matrix (Fin m) (Fin m) ℝ} (hO : Om_inv.IsSymm) (μ : Fin n → ℝ) :
     blLoss π Q Sg_inv P Om_inv μ =
-      qpObj (-blPrecisionWeightedMean π Q Sg_inv P Om_inv)
+      ConvexQP.obj (-blPrecisionWeightedMean π Q Sg_inv P Om_inv)
           (blPosteriorPrecision Sg_inv P Om_inv) μ +
         ((1 / 2) * (π ⬝ᵥ (Sg_inv *ᵥ π)) + (1 / 2) * (Q ⬝ᵥ (Om_inv *ᵥ Q))) := by
   have hPOP : (P *ᵥ μ) ⬝ᵥ (Om_inv *ᵥ (P *ᵥ μ)) = μ ⬝ᵥ ((Pᵀ * Om_inv * P) *ᵥ μ) := by
     rw [← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec μ Pᵀ, vecMul_transpose]
   have hPOQ : (P *ᵥ μ) ⬝ᵥ (Om_inv *ᵥ Q) = ((Pᵀ * Om_inv) *ᵥ Q) ⬝ᵥ μ := by
     rw [← mulVec_mulVec, dotProduct_comm _ μ, dotProduct_mulVec μ Pᵀ, vecMul_transpose]
-  simp only [blLoss, qpObj, blPrecisionWeightedMean, blPosteriorPrecision, mulVec_sub,
+  simp only [blLoss, ConvexQP.obj, blPrecisionWeightedMean, blPosteriorPrecision, mulVec_sub,
     sub_dotProduct, dotProduct_sub, add_mulVec, dotProduct_add, add_dotProduct, neg_dotProduct]
   rw [dotProduct_mulVec_symm_comm hO Q (P *ᵥ μ), hPOQ, hPOP,
     dotProduct_mulVec_symm_comm hS π μ, dotProduct_comm (Sg_inv *ᵥ π) μ]
@@ -239,7 +239,7 @@ lemma blLoss_eq_qpObj {n m : ℕ} (π : Fin n → ℝ) (Q : Fin m → ℝ)
 `μ_post` solves the normal equation and the prior and view precisions are positive
 semidefinite, then `blLoss μ_post ≤ blLoss μ` for every `μ`: the posterior mean is the
 generalized-least-squares fit of `μ` to the prior and the views (Theil–Goldberger mixed
-estimation). Proof: `blLoss_eq_qpObj` and the unconstrained case (`κ = Fin 0`) of
+estimation). Proof: `blLoss_eq_convexQP_obj` and the unconstrained case (`κ = Fin 0`) of
 `kkt_sufficient_of_eq`, whose stationarity condition is the normal equation; the
 posterior precision `Sg_inv + Pᵀ Om_inv P` is positive semidefinite as a sum of
 positive semidefinite matrices. -/
@@ -253,7 +253,8 @@ theorem IsBLPosteriorMean.blLoss_le {n m : ℕ} {μ_post π : Fin n → ℝ} {Q 
   have hA : (blPosteriorPrecision Sg_inv P Om_inv).PosSemidef := by
     simpa [blPosteriorPrecision, conjTranspose_eq_transpose_of_trivial] using
       hS.add (hO.conjTranspose_mul_mul_same P)
-  rw [blLoss_eq_qpObj π Q hS' P hO', blLoss_eq_qpObj π Q hS' P hO', add_le_add_iff_right]
+  rw [blLoss_eq_convexQP_obj π Q hS' P hO', blLoss_eq_convexQP_obj π Q hS' P hO',
+    add_le_add_iff_right]
   refine kkt_sufficient_of_eq (a := fun _ : Fin 0 ↦ 0) (b := fun _ ↦ 0) (ν := fun _ ↦ 0) hA
     (fun k ↦ k.elim0) ?_ μ fun k ↦ k.elim0
   simp only [Finset.univ_eq_empty, Finset.sum_empty, neg_add_eq_zero]
