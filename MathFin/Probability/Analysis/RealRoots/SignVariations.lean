@@ -75,7 +75,7 @@ theorem monomial_comp_neg {R : Type*} [CommRing R] (n : ℕ) (a : R) :
   ring
 
 /-- Erasing the leading term commutes with the substitution `X ↦ -X`. -/
-theorem eraseLead_comp_neg {R : Type*} [CommRing R] [NoZeroDivisors R] (P : R[X]) :
+theorem eraseLead_comp_neg {R : Type*} [CommRing R] [IsDomain R] (P : R[X]) :
     (P.comp (-X)).eraseLead = P.eraseLead.comp (-X) := by
   rw [← self_sub_monomial_natDegree_leadingCoeff,
     ← self_sub_monomial_natDegree_leadingCoeff P, sub_comp, monomial_comp_neg]

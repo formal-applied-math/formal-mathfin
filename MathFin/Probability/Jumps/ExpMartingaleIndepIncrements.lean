@@ -100,7 +100,7 @@ theorem condExp_exp_eq_of_indep_increment {s t : ι} (hX : StronglyAdapted 𝓕 
       intro h
       have h0 := (lintegral_eq_zero_iff
         (ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp hu))).1 h
-      exact hP (Measure.ae_eq_bot.1 (Filter.eventually_false_iff_eq_bot.1
+      exact hP (ae_eq_bot.1 (Filter.eventually_false_iff_eq_bot.1
         (h0.mono fun ω hω ↦ (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne' hω)))
     have hD_fin : ∫⁻ ω, ENNReal.ofReal (Real.exp (X t ω - X s ω)) ∂P < ⊤ := by
       rcases ENNReal.mul_lt_top_iff.1 (hprod.symm.trans_lt hint.lintegral_lt_top) with
