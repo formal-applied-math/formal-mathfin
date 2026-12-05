@@ -133,8 +133,8 @@ period less. -/
 theorem dirtyPrice_one_eq [DecidableEq ι] (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) {y : ℝ}
     (hy : 1 + y ≠ 0) {j : ι} (hj : j ∈ s) (htj : t j = 1) (ht : ∀ i ∈ s, 1 ≤ t i) :
     dirtyPrice s t c y 1 = dirtyPrice (s.erase j) (fun i ↦ t i - 1) c y 0 + c j := by
-  rw [dirtyPrice_on_coupon_date, dirtyPrice, Real.rpow_one, bondPriceDisc, Finset.mul_sum,
-    bondPriceDisc, ← Finset.add_sum_erase s _ hj, add_comm]
+  rw [dirtyPrice_on_coupon_date, dirtyPrice, Real.rpow_one, bondPriceDisc_eq_sum, Finset.mul_sum,
+    bondPriceDisc_eq_sum, ← Finset.add_sum_erase s _ hj, add_comm]
   congr 1
   · refine Finset.sum_congr rfl fun i hi ↦ ?_
     obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' (ht i (Finset.mem_of_mem_erase hi))

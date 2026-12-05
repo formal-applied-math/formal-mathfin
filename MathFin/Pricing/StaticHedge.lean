@@ -98,8 +98,8 @@ theorem value_callPortfolio [IsFiniteMeasure Q] (hX : Integrable (fun ω ↦ D T
 
 /-- **The bond is worth its discount factor**, under a probability measure and a deterministic
 discount curve. -/
-theorem value_pay_const_one [IsProbabilityMeasure Q] :
-    (Contract.pay T (.const 1)).value Q (fun t _ ↦ D t) X = D T := by
+theorem value_zeroCouponBond [IsProbabilityMeasure Q] :
+    (zeroCouponBond T : Contract Unit).value Q (fun t _ ↦ D t) X = D T := by
   rw [Contract.value_pay]
   simp only [Payoff.eval, mul_one]
   rw [integral_const, probReal_univ, one_smul]
@@ -115,7 +115,7 @@ theorem StaticHedge.value_contract [IsProbabilityMeasure Q]
         + H.forwardAmount * (Contract.pay T (.obs () T)).value Q (fun t _ ↦ D t) X
         + (H.calls.map fun p ↦ p.2 * (europeanCall p.1 T).value Q (fun t _ ↦ D t) X).sum := by
   have hb : Integrable (fun ω ↦
-      (Contract.scale H.bondAmount (Contract.pay T (.const 1))).pathPV D (scenarioAt X ω)) Q := by
+      (Contract.scale H.bondAmount (zeroCouponBond T)).pathPV D (scenarioAt X ω)) Q := by
     simp only [Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
     exact integrable_const _
   have hf : Integrable (fun ω ↦
@@ -131,7 +131,7 @@ theorem StaticHedge.value_contract [IsProbabilityMeasure Q]
   rw [StaticHedge.contract, Contract.value_both Q (fun t _ ↦ D t) X _ _ hb hrest,
     Contract.value_scale, Contract.value_both Q (fun t _ ↦ D t) X _ _ hf
       (integrable_callPortfolio_pathPV hX _),
-    Contract.value_scale, value_callPortfolio hX, value_pay_const_one]
+    Contract.value_scale, value_callPortfolio hX, value_zeroCouponBond]
   ring
 
 end Decomposition

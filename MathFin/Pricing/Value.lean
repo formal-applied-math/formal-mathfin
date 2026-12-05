@@ -59,6 +59,9 @@ is load-bearing.
 * `Contract.value_eq_of_pathPV_eq`, `value_fixedFlows_deterministic` — a contract whose deflated
   present value is the same along every outcome is worth that amount; a schedule of fixed cash
   flows on a deterministic curve is one.
+* `Contract.value_congr` — **static parity**: statically equivalent contracts (`a ≈ b`, the same
+  present value along every scenario under every discount) have the same value under every
+  measure, deflator and model, with no hypothesis.
 * `Contract.value_congr_ae` — a fixed-dated contract has the same value in two models that agree
   almost surely at the `(underlying, date)` observations it reads (`Contract.obsList`).
 * `Contract.value_eq_of_map_observation_eq` — **law invariance**: a fixed-dated contract has the
@@ -295,6 +298,15 @@ theorem Contract.value_eq_of_pathPV_eq {Q : Measure Ω} [IsProbabilityMeasure Q]
     (h : ∀ ω, c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) = v) :
     c.value Q D X = v := by
   simp [Contract.value, h]
+
+/-- **Static parity: statically equivalent contracts have one value**, under every measure,
+deflator and model, with no hypothesis: the integrands agree at every outcome. The static parities
+of option theory are equivalences (`europeanCall_equiv_put_add_forward`, `boxSpread_equiv`,
+`upAndIn_add_upAndOut_equiv`), so each holds in every model; splitting a portfolio into the values
+of its legs (`Contract.value_both`) needs only their integrability. -/
+theorem Contract.value_congr {a b : Contract ι} (h : a ≈ b) (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
+    (X : ι → ℝ≥0 → Ω → ℝ) : a.value Q D X = b.value Q D X := by
+  simp only [Contract.value, Contract.equiv_iff.1 h]
 
 /-- On a deterministic discount curve, in every model, a schedule of fixed cash flows is worth
 `∑ D(tᵢ) cᵢ`. Under a stochastic deflator it is worth the same sum on the zero curve

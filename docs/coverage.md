@@ -1134,7 +1134,7 @@ entries:
 - a minimum-variance portfolio.
 
 The examples exposed three gaps in the library, now filled:
-- `Contracts.forward`, `pathPV_europeanCall_eq_put_add_forward` and
+- `Contracts.forward`, `europeanCall_equiv_put_add_forward` and
   `value_europeanCall_eq_put_add_forward`: put–call parity read through the contract layer, with
   `integrable_europeanCall_pathPV` made public (it was a private lemma of the former
   `Contracts/CappedCall.lean`);
