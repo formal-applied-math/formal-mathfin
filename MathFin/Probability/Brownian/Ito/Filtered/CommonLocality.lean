@@ -13,7 +13,11 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 Locality of the common-filtration Ito integral: `F_a`-linearity
 (`∫ Z·φ dB = Z·∫ φ dB` for `φ` supported after `a`) and time locality
-(`∫ 𝟙_(u,T]·φ dB = ∫ φ dB − (φ●B)_u`). Derived from MathFin by
+(`∫ 𝟙_(u,T]·φ dB = ∫ φ dB − (φ●B)_u`).
+
+## Provenance
+
+Derived from MathFin by
 derive-common-locality.py.
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.

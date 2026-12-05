@@ -160,8 +160,9 @@ were fixed.
 ### Upgrades executed
 
 1. Even Gaussian moments are one lemma, `integral_pow_two_mul_gaussianReal`
-   (`∫ x^(2n) dN(0,v) = vⁿ (2n − 1)!!`), and the fourth and sixth moments are its instances. The third
-   moment is a symmetry argument, about 25 lines to 5.
+   (`∫ x^(2n) dN(0,v) = vⁿ (2n − 1)!!`), and the fourth and sixth moments are its instances. After
+   the review, the odd moments are one lemma too, `integral_pow_two_mul_add_one_gaussianReal`, a
+   symmetry argument, with the third moment its instance (about 25 lines to 8).
 2. `mart-thm-2.3.6` is a `library_wrapper` of BrownianMotion's optional sampling inequality, and says
    so. `SnellDoobDecomposition` uses the same lemma.
 3. `Filtration.comp` and `Martingale.comp` are gone for upstream `indexComap`.
@@ -170,17 +171,19 @@ were fixed.
    lemmas both Itô stacks cite. `ItoIntegralL2`, `ItoIntegralProcess`, `ItoIntegralProcessMartingale` and
    `ItoIntegralProcessLocalMartingale` are deleted, and so are the continuous-modification and
    predictability copies.
+5. After the review, the provenance lines that sat in the middle of thirteen `Common*` module
+   docstrings are `## Provenance` sections, with the notices kept.
 
 | Lens | Exemplar in this wave | Next upgrade |
 | --- | --- | --- |
-| Inspired math | `integral_pow_two_mul_gaussianReal`: four moment proofs become one fact. | The odd moments vanish, once, with the third moment its instance. |
+| Inspired math | `integral_pow_two_mul_gaussianReal`: four moment proofs become one fact. | The moments of `N(m, v)` from the centered ones, by the binomial theorem. |
 | Upstream coherence | `condExp_stoppedValue_le_snellEnvelope`: one `.congr` of upstream optional sampling. | The natural Itô stack as an instance of the filtered one. [#700] |
 | Zero slop | `GaussianMoments`, where the local moment derivations are gone. | The twelve natural/common pairs left after this wave. [#700] |
 | Architecture | `IntegralBase`, a root both stacks import and neither owns. | `CommonStopping` imports the natural client `Filtered/ItoFormulaTime`. [#700] |
 | First principles | The four `rfl` bridges in `CommonLift` add no hypothesis. | Use them to restate the natural objects, or remove them. [#700] |
 | Lean conventions | `integral_pow3_gaussianReal` in four lines, by `gaussianReal_map_neg`. | Narrow `IntegralBase`'s inherited imports (`WittVector.IsPoly` and four more). |
-| Claim clarity | The scope of `mart-thm-2.3.6`: the upstream lemma, the `τ ⊓ σ = σ` step, the date. | Move the provenance lines inside eleven `Common*` docstrings into `## Provenance` sections. |
-| Mathematical elegance | `Martingale.of_indexComap`: `suffices` and `rintro k rfl`, with no rewriting. | Name the `σ ≤ τ` form of upstream optional sampling once. |
+| Claim clarity | The scope of `mart-thm-2.3.6`: the upstream lemma, the `τ ⊓ σ = σ` step, the date. | Each natural Itô module says where its deleted declarations went. [#700] |
+| Mathematical elegance | `Martingale.of_indexComap`: `suffices` and `rintro k rfl`, with no rewriting. | The cast blocks in the fourth and sixth moments as one `simp` call. |
 
 ### Ranked backlog
 
@@ -191,11 +194,15 @@ were fixed.
    modules, and `condExp_itoSimple_eq`. Then the `ItoIntegralL2` namespace, now in `IntegralBase`,
    gets a name, the unused `_hBmeas` arguments go, and `CommonStopping` stops importing a natural
    client. [#700]
-2. Narrow the imports of `IntegralBase` and the four other modules carrying the same import-shake
-   residue.
+2. Narrow the imports of `IntegralBase`, which carries the unrelated leaves (`WittVector.IsPoly` and
+   four more) that a plain `lake shake` left in `ItoIntegralL2`, when #700 renames it. [#700]
 3. The odd Gaussian moments as one lemma.
-4. The `σ ≤ τ` corollary of upstream optional sampling, named once and used by the Snell module.
+   [done: `integral_pow_two_mul_add_one_gaussianReal` in `GaussianMoments`]
+4. The `σ ≤ τ` corollary of upstream optional sampling, named once. It has one use in the library,
+   and the corpus snippet restates its own statement.
+   [retired: a named corollary for one use would be a wrapper]
 5. The provenance lines in the `Common*` docstrings as `## Provenance` sections, notices kept.
+   [done: thirteen `Filtered/Common*` modules]
 
 ## 2026-12-03 — corpus 976, modules 940 — fifteen contributed results and the continuous Doob inequality
 

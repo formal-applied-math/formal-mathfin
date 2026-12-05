@@ -12,6 +12,9 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 Predictable L2 density for an arbitrary common filtration. These are
 measure-theoretic results: no Brownian or stochastic-calculus hypothesis occurs.
+
+## Provenance
+
 Derived from the pinned local ItoIntegralCLM by derive-common-predictable.py.
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.

@@ -15,6 +15,8 @@ Actual simple Itô sums, L2 membership and their overlap isometry for random
 coefficients measurable on a common filtration. The increment estimates and rectangle
 pairing use MathFin’s filtered Brownian isometry.
 
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Generalized to an arbitrary common filtration for Heston, 2026-10-18.

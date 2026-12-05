@@ -28,6 +28,8 @@ càdlàg paths for every `ω`, which for a general integrand requires an augment
 Nothing of the isometry, density or martingale property is reproved; the maximal inequality is
 Degenne's.
 
+## Provenance
+
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
 Common-filtration extension for Heston, 2026-10-18.

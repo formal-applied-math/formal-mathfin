@@ -26,6 +26,7 @@ Gaussian integral — coherence with the upstream `brownian-motion` package.
 ## Main results
 
 * `integral_pow_two_mul_gaussianReal`: the `2n`-th moment of `N(0, v)` is `vⁿ (2n − 1)!!`.
+* `integral_pow_two_mul_add_one_gaussianReal`: the odd moments of `N(0, v)` vanish.
 * `integral_sq_gaussianReal`, `integral_pow3_gaussianReal`, `integral_pow4_gaussianReal`,
   `integral_pow6_gaussianReal`: the second, third, fourth and sixth moments of `N(0, v)` are
   `v`, `0`, `3 v²` and `15 v³`.
@@ -61,15 +62,22 @@ lemma integral_sq_gaussianReal (v : ℝ≥0) :
   rw [variance_of_integral_eq_zero aemeasurable_id h_mean] at h_var
   exact h_var
 
-/-- Third moment of a centered real Gaussian (odd moment): the law is invariant under `x ↦ -x`
-(`gaussianReal_map_neg`). -/
-lemma integral_pow3_gaussianReal (v : ℝ≥0) :
-    ∫ x, x ^ 3 ∂(gaussianReal 0 v) = 0 := by
-  have h := integral_map (μ := gaussianReal 0 v) (φ := fun x : ℝ ↦ -x) (f := fun x : ℝ ↦ x ^ 3)
-    measurable_neg.aemeasurable (by fun_prop)
+/-- **Odd moments of a centered real Gaussian vanish**: `∫ x ^ (2 n + 1) ∂N(0, v) = 0`. The law is
+invariant under `x ↦ -x` (`gaussianReal_map_neg`) and an odd power changes sign, so the integral
+equals its own negative. -/
+lemma integral_pow_two_mul_add_one_gaussianReal (v : ℝ≥0) (n : ℕ) :
+    ∫ x, x ^ (2 * n + 1) ∂(gaussianReal 0 v) = 0 := by
+  have h := integral_map (μ := gaussianReal 0 v) (φ := fun x : ℝ ↦ -x)
+    (f := fun x : ℝ ↦ x ^ (2 * n + 1)) measurable_neg.aemeasurable (by fun_prop)
   rw [gaussianReal_map_neg, neg_zero] at h
-  simp only [Odd.neg_pow (by decide : Odd 3), integral_neg] at h
+  simp only [Odd.neg_pow (odd_two_mul_add_one n), integral_neg] at h
   linarith
+
+/-- Third moment of a centered real Gaussian: `integral_pow_two_mul_add_one_gaussianReal` at
+`n = 1`. -/
+lemma integral_pow3_gaussianReal (v : ℝ≥0) :
+    ∫ x, x ^ 3 ∂(gaussianReal 0 v) = 0 :=
+  integral_pow_two_mul_add_one_gaussianReal v 1
 
 /-- **Even moments of a centered real Gaussian**: `∫ x ^ (2 n) ∂N(0, v) = vⁿ (2n − 1)!!`, Degenne's
 `(2n)`-th central-moment formula (`centralMoment_two_mul_gaussianReal`) for the variance `v`
