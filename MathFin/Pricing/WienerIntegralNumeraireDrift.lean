@@ -452,7 +452,8 @@ the integrated form of Bagaria ch. 6, Theorem 6.8 / eq. 6.13. At `u = T` with th
 second numeraire the setting overlaps `hasLaw_forwardMeasure_wienerIntegralLp`
 (`Pricing/WienerIntegralForwardMeasure`), whose shift `-c₁ c₂ ⟪f, g⟫` is the corresponding
 one-time quantity; the two statements hold simultaneously in that overlap (the prior law there
-is hypothesized, so neither statement subsumes the other). The bond-numeraire case, written on
+is hypothesized; the one-time statement is not derived from this theorem here). The
+bond-numeraire case, written on
 the library's `forwardMeasure` and with the normalization discharged, is
 `hasLaw_forwardMeasure_wienerIntegralLp_stopped`. The constant-kernel case corresponds to the
 constant-`λ` Girsanov law `wienerIntegralLp_hasLaw_girsanov`
@@ -486,6 +487,8 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
       (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2)) μ := by
     have := (Lp.aestronglyMeasurable (wienerIntegralLp W hW T hLp)).aemeasurable
     fun_prop
+  -- Consumed by typeclass synthesis, not by name: IsProbabilityMeasure extends
+  -- IsFiniteMeasure, which measure_eq_of_mgf_id_eq needs on the image measure below.
   have hQprob : IsProbabilityMeasure (μ.withDensity (fun ω ↦ ENNReal.ofReal
       (Real.exp (wienerIntegralLp W hW T hLp ω - ‖hLp‖ ^ 2 / 2)))) := by
     rw [← numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'

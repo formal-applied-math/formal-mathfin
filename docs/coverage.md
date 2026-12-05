@@ -668,8 +668,8 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
   (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The one-time law
   `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
-  the prior law of the rate, so it and the statements here do not contain one another; the
-  constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
+  the prior law of the rate; that one-time statement is not derived from the statements here;
+  the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
   (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
   the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
   past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
