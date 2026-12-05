@@ -290,6 +290,7 @@ reading (Calc. 16.10) as a dichotomy: the integrated intensity is almost surely 
 the inequality is strict (`StrictConvexOn.ae_eq_const_or_map_average_lt`).
 `cox_mixedSurvival_ge_meanIntensitySurvival` carries the bound to the survival probability of a
 Cox default time. Not proved: an unconditional strict inequality, and any bound on the gap.
+
 ### Change-of-numeraire drift rule, one Wiener direction (2026-11-29, extended 2026-12-01)
 
 One `full` entry in `benchmarks/interest_rates.json`. Corpus 981 → 982.
