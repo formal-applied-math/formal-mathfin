@@ -184,7 +184,8 @@ theorem superhedgingPrice_smul (hz : (martingaleProbVectors z).Nonempty) (Y : Fi
   · obtain ⟨q, hq⟩ := hz
     have h0 : (fun n ↦ (0 : ℝ) * Y n) = 0 := funext fun n ↦ zero_mul _
     rw [h0, zero_mul]
-    exact le_antisymm (superhedgingPrice_le ⟨q, hq⟩ (x := 0) (θ := 0) fun n ↦ by simp)
+    exact le_antisymm
+      (superhedgingPrice_le ⟨q, hq⟩ (x := 0) (θ := 0) fun n ↦ by simp [Matrix.zero_vecMul z])
       (by simpa using le_superhedgingPrice hq 0)
   · refine le_antisymm ?_ ?_
     · have : superhedgingPrice z (fun n ↦ c * Y n) / c ≤ superhedgingPrice z Y :=

@@ -85,7 +85,8 @@ makes this precise (the scalar `posteriorMean1d` is the BL posterior mean at
 * `IsBLPosteriorMean.unique`: solution to the normal equation is unique
   (when posterior precision is invertible); dot-notation `h.unique`.
 * `blLoss_eq_convexQP_obj`: for symmetric `Sg_inv` and `Om_inv`, the mixed-estimation loss
-  `blLoss` is the convex QP objective `ConvexQP.obj` with Hessian the posterior precision, up to a constant.
+  `blLoss` is the convex QP objective `ConvexQP.obj` with Hessian the posterior precision, up to a
+  constant.
 * `IsBLPosteriorMean.blLoss_le`: a solution of the normal equation minimises `blLoss`
   when `Sg_inv` and `Om_inv` are positive semidefinite.
 
