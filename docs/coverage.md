@@ -992,7 +992,8 @@ Three `full` entries in `benchmarks/black_scholes.json`. Corpus 754 → 757.
 ### American early-exercise approximations at their degenerate boundary (2026-11-01)
 
 Two independent small-parameter/boundary limits of American-option early-exercise engines,
-five entries, all `full`, in `benchmarks/american_put_boundary.json`. Corpus 754 → 759.
+five entries, all `full`, in `benchmarks/american_put_boundary.json` (since 2026-12-05
+`benchmarks/american_options.json`, which gathers the American cell). Corpus 754 → 759.
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
@@ -2477,7 +2478,8 @@ variable of mean one, the last step of Roper's Theorem 2.1.
 
 ### A polynomial-sign certificate for raw SVI (2026-10-04)
 
-New benchmark file `benchmarks/svi_certificate.json`, three entries, all `full`. Corpus 442 → 445.
+New benchmark file `benchmarks/svi_certificate.json`, three entries, all `full` (since 2026-12-05
+`benchmarks/volatility_smile.json`, which gathers the smile cell). Corpus 442 → 445.
 The development is Robert Martin's
 [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI), ported to
 `MathFin/Models/ModelFree/SVI/` (42 modules) with statements unchanged; it answers #174. (Since

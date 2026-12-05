@@ -1,0 +1,525 @@
+{
+  "description": "The smile: call prices across strikes and maturities and their static no-arbitrage. Implied volatility, Breeden–Litzenberger, calendar arbitrage of total variance, Roper's theorem and its converse, arbitrage-free interpolation of quotes, the natural cubic spline smile, FX smile quotes, and raw SVI and SSVI with the finite polynomial-sign certificate for Durrleman's condition and butterfly-freeness.",
+  "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
+  "theorems": [
+    {
+      "id": "mf-implied-vol-unique",
+      "name": "Implied Volatility Uniqueness",
+      "description": "For S, K, T > 0, the BS call price as a function of sigma is strictly monotone on (0, infinity). Hence the implied volatility (when it exists) is unique.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\nopen MeasureTheory ProbabilityTheory Real\nopen MathFin\n\n/-- Implied volatility uniqueness: the BS call price is strictly monotone in σ on (0, ∞). -/\ntheorem implied_vol_unique {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)\n    {S : ℝ} (hS : 0 < S) {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)\n    (h_eq : MathFin.bsV K r σ₁ S T = MathFin.bsV K r σ₂ S T) :\n    σ₁ = σ₂ :=\n  MathFin.implied_volatility_unique hK hT hS hσ₁ hσ₂ h_eq\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Implied volatility uniqueness (Hull 15.11, Shreve 4.5)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "15.11"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Vega-positivity (bsV_vega_pos) + strictMonoOn_of_deriv_pos + StrictMonoOn.injOn. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bs-call-tends-to-spot-high-vol",
+      "name": "Black–Scholes Call Tends to the Spot as the Volatility Grows",
+      "description": "For T > 0 and any S, K, r, the Black–Scholes call price bsV K r σ S T = S·Φ(d₁) − Ke^{−rT}·Φ(d₂) tends to S as σ → ∞. For σ ≠ 0, d₁ = (log(S/K) + rT)/(σ√T) + σ√T/2, so d₁ → ∞ and d₂ = d₁ − σ√T → −∞, while Φ tends to 1 at ∞ and to 0 at −∞.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\nopen Filter Topology\n\n/-- **The Black–Scholes call tends to the spot as `σ → ∞`.** -/\ntheorem bs_call_tends_to_spot_high_vol_thm (S K r : ℝ) {T : ℝ} (hT : 0 < T) :\n    Tendsto (fun σ ↦ MathFin.bsV K r σ S T) atTop (𝓝 S) :=\n  MathFin.tendsto_bsV_sigma_atTop S K r hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. For σ ≠ 0, d₁ = (log(S/K) + rT)/√T · σ⁻¹ + √T/2 · σ (bsd1_eq_inv_add, from the same identity at the maturity s², where √(s²) = s), so d₁ → ∞ and d₂ = d₁ − σ√T → −∞ (tendsto_bsd1_sigma_atTop, tendsto_bsd2_sigma_atTop). Φ → 1 at ∞ and Φ → 0 at −∞ (tendsto_Phi_atTop, tendsto_Phi_atBot, Probability/Gaussian/NormalTail.lean). Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-exists-above-reference",
+      "name": "Implied Volatility Exists Above a Reference Volatility",
+      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. A volatility σ₀ with bsV(σ₀) < C is a hypothesis: existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S) needs in addition the σ → 0 limit, which this entry does not prove — it is mf-bsV-sigma-zero-limit, and with it every price in the range has an implied volatility (mf-implied-vol-existence).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\n/-- **Implied volatility above a reference volatility.** A price strictly between the\nBlack–Scholes price at `σ₀ > 0` and the spot has an implied volatility above `σ₀`, and it is the\nonly positive one. -/\ntheorem implied_vol_exists_above_reference_thm {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)\n    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : MathFin.bsV K r σ₀ S T < C) (hhi : C < S) :\n    ∃ σ, σ₀ < σ ∧ MathFin.bsV K r σ S T = C ∧\n      ∀ σ' > 0, MathFin.bsV K r σ' S T = C → σ' = σ :=\n  MathFin.exists_impliedVol_gt_of_bsV_lt hK hT hS hσ₀ hlo hhi\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0 limit, which would remove the hypothesis on σ₀, is not proved here; it is mf-bsV-sigma-zero-limit. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-breeden-litzenberger",
+      "name": "Breeden-Litzenberger under Black-Scholes: Second Strike-Derivative of the Call",
+      "description": "Breeden-Litzenberger under Black-Scholes: the second strike-derivative of the call price is the discounted lognormal density with risk-neutral parameters at K, ∂²V/∂K² = e^{-rT}·ϕ(d_2)/(K σ √T) (lognormalTerminalPDF). That this function is a probability density, or the density of S_T under a pricing measure, is not part of this entry's statement; mf-black-scholes-lognormal-density identifies it with the density of the price at K, and mf-black-scholes-price-law shows that it is the density of the law of the price and integrates to one.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.BreedenLitzenberger\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem breedenLitzenberger_thm {S_0 r σ : ℝ} (hS : 0 < S_0) (hσ : 0 < σ)\n    {K T : ℝ} (hK : 0 < K) (hT : 0 < T) :\n    HasDerivAt (deriv fun k => bsV k r σ S_0 T)\n      (Real.exp (-(r * T)) * MathFin.lognormalTerminalPDF S_0 r σ T K) K :=\n  MathFin.breedenLitzenberger hS hσ hK hT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Breeden-Litzenberger 1978 (state-price densities from option prices)",
+        "citations": [
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof: the call's second strike-derivative (hasDerivAt_deriv_bsV_K) with its value read as the density lognormalTerminalPDF, which unfolds to ϕ(d_2)/(K σ √T). Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-impliedvol-bisection",
+      "name": "Bisection Converges to the Implied Volatility",
+      "description": "For K, S, T > 0, any rate r, and a volatility bracket 0 < σ_lo < σ_hi whose Black-Scholes call prices straddle the market price, bsV(σ_lo) < C_obs < bsV(σ_hi): there is an implied volatility σ ∈ (σ_lo, σ_hi), it is the only positive σ with bsV(σ) = C_obs, and the bisection estimates converge to it. After n halvings (n = 0, 1, …; n = 0 is the midpoint of [σ_lo, σ_hi]) the estimate is within (σ_hi − σ_lo)/2^(n+1) of σ. The bisection iteration is a noncomputable definition over ℝ in the library, not an assumed sequence; floating-point error and stopping rules are not modelled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.BisectionIV\n\nopen Filter Topology\nopen MathFin\n\ntheorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}\n    (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C_obs ∧ C_obs < bsV K r σ_hi S T) :\n    ∃ σ ∈ Set.Ioo σ_lo σ_hi, bsV K r σ S T = C_obs ∧\n      (∀ σ' > 0, bsV K r σ' S T = C_obs → σ' = σ) ∧\n      (∀ n, |bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧\n      Tendsto (bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFin.impliedVol_bisection_converges hK hT hS h_lo h_lo_hi h_brkt\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Bisection method: Burden & Faires, Numerical Analysis, §2.1; Press et al., Numerical Recipes, §9.1. Implied volatility by iterative search: Hull, Options, Futures, and Other Derivatives (implied volatilities)",
+        "citations": [
+          {
+            "key": "BurdenFaires2011",
+            "locator": "§2.1"
+          },
+          {
+            "key": "PressEtAlNumericalRecipes",
+            "locator": "§9.1"
+          },
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsV_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; bsV_strictMonoOn_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
+      }
+    },
+    {
+      "id": "mf-lognormal-cov-differential",
+      "name": "Lognormal-Gaussian Change of Variables (Differential)",
+      "description": "The implied PDF f(K) and the standard-normal PDF are related by f(K) · K · σ · √T = ϕ(d_2(K)): the Jacobian of the substitution K ↦ z = -d_2(K). The measure-level change of variables, the law of the price Seʸ from the law of the log-return, is mf-price-law-change-of-variables, and the law of the Black–Scholes price is mf-black-scholes-price-law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.BreedenLitzenberger\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem lognormalTerminalPDF_change_of_variables_thm\n    {S_0 r σ T K : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :\n    MathFin.lognormalTerminalPDF S_0 r σ T K * (K * σ * Real.sqrt T) =\n      gaussianPDFReal 0 1 (bsd2 S_0 K r σ T) :=\n  MathFin.lognormalTerminalPDF_change_of_variables hK hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Lognormal-gaussian change of variables (BS density jacobian)",
+        "citations": [],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-calendar-arbitrage-total-variance",
+      "name": "Calendar-Spread Arbitrage: Calls Rise with Maturity iff Total Variance Does",
+      "domain": "mathematical_finance",
+      "description": "For a real-valued martingale X on a finite measure space, the undiscounted call value t -> E[(X_t - L)^+] is non-decreasing in t for every level L (conditional Jensen). For an implied total-variance surface w(k, t), positive at every maturity t > 0 (nothing is assumed at t <= 0, so the flat surface w = sigma^2 t is included), priced by the zero-rate Black–Scholes formula at forward S > 0 (call at strike K and maturity t is the Black–Scholes price with total variance w(log(K/S), t)), call prices are non-decreasing in maturity on t > 0 at every strike exactly when t -> w(k, t) is non-decreasing on t > 0 at every log-moneyness k. The local-variance form (crossed total-variance lines iff negative local variance) is not proved, and no martingale is constructed from a calendar-free surface.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CalendarArbitrage\n\nopen MathFin MeasureTheory Set\n\n/-- **Calendar-spread arbitrage (Gatheral–Jacquier 2014, Lemma 2.1).** (1) Calls on a real\nmartingale are non-decreasing in maturity: `s ≤ t → ∫ (X_s − L)⁺ ≤ ∫ (X_t − L)⁺`. (2) For a\ntotal-variance surface `w(k, t)`, positive on maturities `t > 0` and priced by the zero-rate\nBlack–Scholes formula at forward `S > 0`, call prices are non-decreasing in maturity on `t > 0`\nat every strike iff `t ↦ w(k, t)` is non-decreasing on `t > 0` at every log-moneyness `k`.\nRe-exports `MathFin.integral_posPart_sub_mono_of_martingale` and `MathFin.calendar_free_iff`. -/\ntheorem calendar_arbitrage_gatheral_jacquier {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsFiniteMeasure μ] {ℱ : Filtration ℝ mΩ} {X : ℝ → Ω → ℝ}\n    (hX : Martingale X ℱ μ) {S : ℝ} (hS : 0 < S) (w : ℝ → ℝ → ℝ)\n    (hw : ∀ k, ∀ t, 0 < t → 0 < w k t) :\n    (∀ L : ℝ, Monotone fun t ↦ ∫ ω, (X t ω - L)⁺ ∂μ) ∧\n      ((∀ K, 0 < K →\n          MonotoneOn (fun t ↦ totalVarianceCall K S (w (Real.log (K / S)) t)) (Ioi 0)) ↔\n        ∀ k, MonotoneOn (w k) (Ioi 0)) :=\n  ⟨fun L _ _ h ↦ integral_posPart_sub_mono_of_martingale hX L h, calendar_free_iff hS w hw⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, Quantitative Finance 14(1) (2014), Section 2.1, Lemma 2.1",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 2.1, Lemma 2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_posPart_sub_mono_of_martingale and MathFin.calendar_free_iff (MathFin/Models/ModelFree/CalendarArbitrage.lean). The martingale half applies Mathlib's ConvexOn.map_condExp_le to the convex payoff x -> (x - L)^+ and integrates. The price half uses bsV_eq_totalVarianceCall (with r = 0 the Black–Scholes call depends on sigma and T only through sigma^2 T) and the strict monotonicity of the call in volatility (bsV_strictMonoOn_sigma). SCOPE. Zero rates and dividends, forward = spot S; prices are Black–Scholes prices of the surface, so the equivalence is between monotonicity of prices and of total variance, not the existence of a martingale with those prices (Kellerer). Maturities are t > 0 (MonotoneOn on Ioi 0), with w positive there; nothing is assumed at t <= 0. Not formalised: the local-variance characterisation. The derivative form is only 0 <= deriv of the call value (deriv_integral_posPart_sub_nonneg, not part of this entry)."
+      }
+    },
+    {
+      "id": "mf-svi-calendar-free-iff",
+      "name": "Raw SVI Family Free of Calendar Arbitrage iff Total Variance Rises with Maturity",
+      "domain": "mathematical_finance",
+      "description": "For a family of raw SVI parameters p(t) indexed by maturity t > 0, with total variance positive at every log-strike and every t > 0 (nothing is assumed at t <= 0), the SVI-smiled Black–Scholes call (spot, maturity and discount normalised to one) is non-decreasing in maturity on t > 0 at every positive strike exactly when the SVI total variance t -> w_{p(t)}(k) is non-decreasing on t > 0 at every log-moneyness k. No condition on the parameter paths themselves (for example a quartic crossing test between slices) is derived.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CalendarArbitrage\n\nopen MathFin MathFin.SVI Set\n\n/-- **No calendar arbitrage for raw SVI slices.** For raw SVI parameters `p t` indexed by\nmaturity `t > 0`, with positive variance, the SVI-smiled Black–Scholes call `bsSmile (p t) K` is\nnon-decreasing in maturity on `t > 0` at every strike `K > 0` iff the SVI total variance\n`t ↦ variance (p t) k` is non-decreasing on `t > 0` at every log-moneyness `k`. Re-exports\n`MathFin.SVI.bsSmile_calendar_free_iff`. -/\ntheorem svi_calendar_free_iff (p : ℝ → Params) (hw : ∀ t, 0 < t → ∀ k, 0 < variance (p t) k) :\n    (∀ K, 0 < K → MonotoneOn (fun t ↦ bsSmile (p t) K) (Ioi 0)) ↔\n      ∀ k, MonotoneOn (fun t ↦ variance (p t) k) (Ioi 0) :=\n  bsSmile_calendar_free_iff p hw\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, Quantitative Finance 14(1) (2014), Section 2.1, Lemma 2.1; raw SVI, Section 3.1",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 2.1, Lemma 2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.SVI.bsSmile_calendar_free_iff (MathFin/Models/ModelFree/CalendarArbitrage.lean), the instance S = 1, w(k, t) = variance (p t) k of mf-calendar-arbitrage-total-variance on the SVI library's bsSmile price. SCOPE. The family p : R -> Params is arbitrary data; the SVI library has no maturity variable of its own, and SSVI, the slice-crossing quartic and the SSVI calendar theorems are not formalised."
+      }
+    },
+    {
+      "id": "mf-cubic-spline-moments-unique",
+      "name": "Natural Cubic Spline Moment System Has a Unique Solution",
+      "domain": "mathematical_finance",
+      "description": "A natural cubic spline interpolating values y_0, ..., y_n at strictly increasing pillars x_0 < ... < x_n -- e.g. an FX/equity vol smile sampled at pillar deltas -- has, by the textbook derivation, a linear system in the interior second derivatives (moments) M_1, ..., M_(n-1) once the natural boundary conditions M_0 = M_n = 0 are substituted in; this entry defines that system (Stoer-Bulirsch normal form) and proves it uniquely solvable (the companion entry mf-natural-cubic-spline-exists-unique proves the system is the C^1 matching condition of the cubic pieces). Its coefficient matrix has diagonal entries 2 and off-diagonal entries mu_i, lambda_i >= 0 with mu_i + lambda_i = 1 < 2 in every row, so it is strictly row diagonally dominant and therefore a unit; the moment system has exactly one solution for any data y and any strictly increasing pillars x. In the module, not in the snippet: the piecewise-cubic formula built from any candidate moment sequence also matches the pillar values exactly at both ends of each piece, independent of which system the moments solve.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CubicSplineSmile\n\nopen MathFin.CubicSpline\n\ntheorem natural_cubic_spline_moments_unique {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n) (hgap : MathFin.IsKnots x n) :\n    ∃! M : Fin (n - 1) → ℝ,\n      (momentMatrix x n).mulVec M = fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1) :=\n  exists_unique_moments x y hn hgap\n"
+      },
+      "metadata": {
+        "reference": "The nonsingularity (strict-diagonal-dominance) step is formalized on the normalized moment system of J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (Springer, 2002), section 2.4.2. Existence and uniqueness of the natural cubic spline itself is R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (Brooks/Cole, 2011), Theorem 3.11; the strict-diagonal-dominance step formalized here is the same nonsingularity argument that theorem's proof uses, run on the normalized system rather than on B&F's own unnormalized one.",
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal derivation that the moment system's coefficient matrix is a unit: strict row diagonal dominance (every row has diagonal entry 2 and at most two off-diagonal entries mu_i, lambda_i >= 0 summing to 1) proved from the gap positivity of a strictly increasing pillar sequence, then Mathlib's det_ne_zero_of_sum_row_lt_diag (LinearAlgebra/Matrix/Gershgorin.lean, a corollary of Gershgorin's circle theorem) gives nonzero determinant and hence invertibility; existence and uniqueness of the solution follow via Matrix.mulVec_injective_iff_isUnit and the inverse matrix. Lives in MathFin/Models/ModelFree/CubicSplineSmile.lean (exists_unique_moments), which also proves the piecewise-cubic formula interpSpline matches the pillar values exactly at both ends of each piece (interpSpline_left_eq, interpSpline_right_eq, for any candidate moment sequence) and connects the scheme to the repository's SVI smile (svi_pillar_interpSpline_eq): pillar values sampled from an SVI slice's total variance interpolate exactly at the pillars, and that the moment system for those SVI-sampled pillars also has exactly one solution (svi_pillar_moments_unique). Axioms-clean. SCOPE: this entry is the unique solvability of the defined system; its tie to interpSpline (the system is the C^1 slope-matching condition) is the companion entry mf-natural-cubic-spline-exists-unique. Does not construct a single global function glued across all pieces and does not prove global C^2 matching of one-sided derivatives at interior knots -- the first-derivative-continuity equations are exactly what the moment system encodes, but a two-sided HasDerivAt gluing statement is left to future work. Distinct from the parametric SVI functional form already in the repository: this is a pillar-interpolation scheme, not a model for the smile between pillars.",
+        "citations": [
+          {
+            "key": "StoerBulirsch2002"
+          },
+          {
+            "key": "BurdenFaires2011"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-natural-cubic-spline-exists-unique",
+      "name": "Natural Cubic Spline Exists and Is Unique (C^1 Matching of the Moment Form)",
+      "domain": "mathematical_finance",
+      "description": "For strictly increasing pillars x_0 < ... < x_n (n >= 2) and any data y, there is exactly one moment sequence M_0, ..., M_n with natural ends M_0 = M_n = 0 for which the moment-form cubic pieces on consecutive pillar intervals have equal slopes (C^1 matching) at every interior pillar. In the module, not in the snippet, separate lemmas show each piece interpolates the data and has second derivative M_i at x_i and M_(i+1) at x_(i+1); there is no single glued function and no C^2 or ContDiff statement. Proved by showing the Stoer-Bulirsch moment system is exactly the slope-matching condition and is uniquely solvable by strict diagonal dominance. Scope: the spline is the family of pieces, not a single function on [x_0, x_n] with a ContDiff statement; the data are arbitrary and nothing says a spline of a smile is arbitrage-free.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CubicSplineSmile\n\nopen MathFin.CubicSpline\n\n/-- **The natural cubic spline exists and is unique.** For strictly increasing pillars and any\ndata there is one moment sequence with `M 0 = M n = 0` for which adjacent cubic pieces match in\nslope at every interior pillar. -/\ntheorem natural_cubic_spline_exists_unique {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)\n    (hgap : MathFin.IsKnots x n) :\n    ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧\n      (∀ i, i + 2 ≤ n → deriv (interpSpline x y M i) (x (i + 1)) =\n        deriv (interpSpline x y M (i + 1)) (x (i + 1))) ∧\n      ∀ M' : ℕ → ℝ, M' 0 = 0 → M' n = 0 →\n        (∀ i, i + 2 ≤ n → deriv (interpSpline x y M' i) (x (i + 1)) =\n          deriv (interpSpline x y M' (i + 1)) (x (i + 1))) → ∀ k ≤ n, M' k = M k :=\n  exists_unique_natural_spline_moments x y hn hgap\n"
+      },
+      "metadata": {
+        "reference": "J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (2002), section 2.4.2; R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (2011), Theorem 3.11",
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/CubicSplineSmile.lean (exists_unique_natural_spline_moments): the first and second derivatives of the moment-form piece are computed (hasDerivAt_interpSpline, hasDerivAt_deriv_interpSpline), the moment equation at a pillar is shown equivalent to slope matching of the two adjacent pieces (deriv_interpSpline_match_iff), the system with natural ends is the conjunction of these (momentMatrix_mulVec_eq_iff), and exists_unique_moments gives existence and uniqueness. Axioms-clean. SCOPE: pieces, not a single glued function with a ContDiff statement; arbitrary data.",
+        "citations": [
+          {
+            "key": "StoerBulirsch2002"
+          },
+          {
+            "key": "BurdenFaires2011"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-fx-smile-quotes",
+      "name": "FX Smile Quotes: Risk Reversal and Butterfly in Delta Space, and the Flat-Slice Delta Strikes",
+      "domain": "mathematical_finance",
+      "description": "The FX market's smile quotes as functionals of a delta-parametrized implied-volatility smile v (v d is the implied volatility of the option whose driftless forward Black delta is d; calls on d > 0, puts on d < 0): the Delta-level risk reversal RR(v) = v(Delta) - v(-Delta) and the 2-vol butterfly BF(v, sigma_ATM) = (v(Delta) + v(-Delta))/2 - sigma_ATM (Bossens-Rayee-Skantzos-Deelstra, FX derivatives vanna-volga paper, section 3.3, eqs. (9)-(10)). Proved here: the reconstruction of both wing volatilities from the quote triple, v(Delta) = sigma_ATM + BF + RR/2 and v(-Delta) = sigma_ATM + BF - RR/2, with the converse that the quote triple determines the two wings; the mirror symmetries (RR antisymmetric under d |-> -d, BF mirror-blind); RR = 0 iff the wings agree, so a delta-even smile has zero risk reversal at every level and its butterfly is the wing-ATM spread; and BF >= 0 iff the ATM pillar does not exceed the wing midpoint. The strike substrate on the flat (single-volatility) Black slice in (k, w) coordinates: in the module, the driftless forward delta of the flat call is Phi(d+) (eq. (4)), via the library's Black-Scholes delta hasDerivAt_bsV_S; the Delta-delta strike w/2 - sqrt(w)*PhiInv(Delta) exists and is unique; the Delta-call and Delta-put log-strikes sum to w - reflections about the delta-neutral-straddle ATM strike w/2 of eq. (5), which carries delta exactly 1/2, while the at-the-money-forward point k = 0 carries Phi(sqrt(w)/2) > 1/2, the displacement of the market's ATM strike from the forward; and for Delta < 1/2 the call wing sits strictly beyond the ATM strike. Disclosed out of scope: nothing probabilistic is proved - no price, process or measure appears; the 1-vol broker-strangle convention (eq. (11)) and the vega-weighted approximation (eq. (13)) are not treated; no-arbitrage content of the quotes is not addressed; the delta-strike solving is proved only on the flat slice - on a non-flat smile the same statement is the smile's no-butterfly-arbitrage (Durrleman) property, not assumed or proved here; the premium-included delta convention (eq. (3)) is not treated.",
+      "code": {
+        "lean": "import MathFin.Markets.FxSmileQuotes\n\nopen MathFin MathFin.ForwardSmile\n\n/-- The reconstruction a smile builder runs: from the three market quotes (ATM pillar,\nΔ-level risk reversal and butterfly) the two wing volatilities — and the quote triple\ndetermines the wings. -/\ntheorem fx_smile_quote_reconstruction (v v' : ℝ → ℝ) (Δ atm : ℝ)\n    (hrr : fxRiskReversal v Δ = fxRiskReversal v' Δ)\n    (hbf : fxSmileButterfly v Δ atm = fxSmileButterfly v' Δ atm) :\n    v Δ = atm + fxSmileButterfly v Δ atm + fxRiskReversal v Δ / 2 ∧\n      v (-Δ) = atm + fxSmileButterfly v Δ atm - fxRiskReversal v Δ / 2 ∧\n      v Δ = v' Δ ∧ v (-Δ) = v' (-Δ) :=\n  ⟨fxCallWingVol_eq v Δ atm, fxPutWingVol_eq v Δ atm, fxWingVols_eq_of_quotes_eq hrr hbf⟩\n\n/-- Skew versus convexity: the risk reversal is antisymmetric under the delta mirror and\nvanishes on an even smile, the butterfly is mirror-blind and reads the wing midpoint above\nthe ATM pillar. -/\ntheorem fx_smile_quote_skew_convexity (v : ℝ → ℝ) (Δ atm : ℝ)\n    (heven : ∀ d, v d = v (-d)) :\n    fxRiskReversal (fun d ↦ v (-d)) Δ = -fxRiskReversal v Δ ∧\n      fxSmileButterfly (fun d ↦ v (-d)) Δ atm = fxSmileButterfly v Δ atm ∧\n      fxRiskReversal v Δ = 0 ∧\n      fxSmileButterfly v Δ atm = v Δ - atm ∧\n      (0 ≤ fxSmileButterfly v Δ atm ↔ atm ≤ (v Δ + v (-Δ)) / 2) :=\n  ⟨fxRiskReversal_mirror v Δ, fxSmileButterfly_mirror v Δ atm,\n    fxRiskReversal_eq_zero_of_even heven Δ,\n    fxSmileButterfly_eq_sub_of_even heven Δ atm,\n    fxSmileButterfly_nonneg_iff v Δ atm⟩\n\n/-- The flat-slice delta geometry the quotes rest on: the Δ-delta strike exists and is\nunique, the Δ-call and Δ-put strikes are reflections about the ATM strike w/2, the ATM\nstrike carries delta exactly 1/2 while the at-the-money-forward point carries strictly\nmore, and the out-of-the-money call wing sits beyond the ATM strike. -/\ntheorem fx_flat_slice_delta_strikes (σ T Δ : ℝ) (hσ : 0 < σ) (hT : 0 < T)\n    (hΔ : Δ ∈ Set.Ioo 0 1) (hlt : Δ < 1 / 2) :\n    (∃! k : ℝ, Phi (dpl k (σ ^ 2 * T)) = Δ) ∧\n      fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) + fxDeltaStrike (σ ^ 2 * T) (PhiInv (1 - Δ))\n        = σ ^ 2 * T ∧\n      Phi (dpl (fxDeltaStrike (σ ^ 2 * T) 0) (σ ^ 2 * T)) = 1 / 2 ∧\n      1 / 2 < Phi (dpl 0 (σ ^ 2 * T)) ∧\n      σ ^ 2 * T / 2 < fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) :=\n  ⟨existsUnique_fxDelta_eq (by positivity) hΔ,\n    fxDeltaStrike_call_add_put hΔ,\n    fxAtmStrike_delta (by positivity),\n    fxForwardPoint_delta_gt_half (by positivity),\n    fxDeltaStrike_call_gt_atm (by positivity) hΔ hlt⟩\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "Bossens, Rayee, Skantzos and Deelstra, Vanna-Volga methods applied to FX derivatives: from theory to market practice, arXiv:0904.1074v3 (2010), sec. 3.1-3.3 (eqs. (4)-(5) the driftless delta and the ATM strike, eqs. (9)-(10) the risk reversal and the 2-vol butterfly)",
+        "citations": [
+          {
+            "key": "BossensRayeeSkantzosDeelstra2010",
+            "locator": "sec. 3.1-3.3, eqs. (4)-(5) and (9)-(10)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Markets/FxSmileQuotes.lean: the quoting functionals fxRiskReversal (eq. (9)) and fxSmileButterfly (eq. (10), 2-vol convention); the reconstruction identities fxCallWingVol_eq / fxPutWingVol_eq (v of Delta = sigma_ATM + BF + RR/2, v of -Delta = sigma_ATM + BF - RR/2) and the injectivity of the quote triple fxWingVols_eq_of_quotes_eq; the mirror symmetries fxRiskReversal_mirror (antisymmetry) and fxSmileButterfly_mirror (invariance); fxRiskReversal_eq_zero_iff, fxRiskReversal_eq_zero_of_even and fxSmileButterfly_eq_sub_of_even for delta-even smiles; fxSmileButterfly_nonneg_iff; and the flat-slice substrate: bsd1_eq_dpl (d1 in (k, w) coordinates at zero rates; lives in Models/LocalVol/ForwardSmile.lean and is shared with bsCallSmile_eq and blackCall_eq_bsV), fxFlatCall_delta (the driftless forward delta of the flat call is Phi(d+), via the library's hasDerivAt_bsV_S - cited in the module, not in the snippet, whose composite stops at the strike geometry), fxDeltaStrike with dpl_fxDeltaStrike, fxDelta_eq_iff and existsUnique_fxDelta_eq (existence and uniqueness of the Delta-delta strike), fxDeltaStrike_call_add_put (the wing reflection about the ATM strike), fxDeltaStrike_zero and fxAtmStrike_delta (the eq. (5) ATM strike carries delta 1/2), fxForwardPoint_delta_gt_half (the forward point carries strictly more), and fxDeltaStrike_call_gt_atm. SCOPE: the algebra of the quoting conventions and the flat-slice strike geometry only. The vanna-volga pricing method the source paper builds on these quotes is not formalized; no probabilistic object appears; the 1-vol broker strangle (eq. (11)), the vega-weighted approximation (eq. (13)), the smile-building pseudo-algorithms and any arbitrage statement are not treated; delta-strike uniqueness on a non-flat smile (the no-butterfly-arbitrage / Durrleman property) is neither assumed nor proved. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piecewise-linear-arbitrage-free-interpolation",
+      "name": "Piecewise-Linear Arbitrage-Free Interpolation of a Quoted Call-Price Smile",
+      "domain": "mathematical_finance",
+      "description": "Reduced core: Kahalé (Risk 17(5), 2004, 102–106) poses and solves the problem of building, from finitely many market call-price quotes that are already free of static arbitrage, a continuum interpolant that is itself free of static arbitrage everywhere between them — via a C² scheme whose pieces have Black–Scholes form plus an affine term, obtained from two nested non-linear minimisations. This entry proves the existence half for the simplest such scheme, piecewise-linear interpolation: a discrete dataset with increasing strikes, non-increasing prices (no vertical-spread arbitrage) and non-decreasing secant slopes (no butterfly arbitrage) extends to a function that is convex and non-increasing on the whole quoted strike range, and that matches the data exactly at every knot and along every linear segment. Kahalé's own C² construction is not formalised here: a correct implementation of his scheme would additionally land in that smoothness class through his two-stage minimisation (whose convergence Le Floc'h, arXiv:2004.08650, notes is not proven). This entry assumes no price bounds on the quotes and says nothing outside the quoted strike range; for that see mf-quotes-market-realisation: under C 0 = 1, C n = 0 and the intrinsic bound the continued interpolant is a normalised call price and the quotes are a market's prices.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CallPriceInterpolation\n\nopen MathFin Set\n\n/-- **Piecewise-linear arbitrage-free interpolation of a quoted call-price smile.** A finite\ndataset of `n + 1` arbitrage-free call-price quotes (increasing strikes, non-increasing prices,\nnon-decreasing secant slopes) admits a piecewise-linear interpolant that is itself convex and\nnon-increasing on the whole quoted strike range, and matches the quoted data exactly, both at\nthe knots and along every linear segment. Re-exports `MathFin.convexOn_piecewiseLinear`,\n`MathFin.antitoneOn_piecewiseLinear`, `MathFin.piecewiseLinear_eq_knot` and\n`MathFin.piecewiseLinear_eq_segment`. -/\ntheorem piecewise_linear_arbitrage_free_interpolation (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)\n    (hq : IsArbitrageFreeQuotes K C n) :\n    ConvexOn ℝ (Icc (K 0) (K n)) (piecewiseLinear K C n) ∧\n      AntitoneOn (piecewiseLinear K C n) (Icc (K 0) (K n)) ∧\n      (∀ i ≤ n, piecewiseLinear K C n (K i) = C i) ∧\n      (∀ i, i + 1 ≤ n → ∀ x ∈ Icc (K i) (K (i + 1)),\n        piecewiseLinear K C n x = C i + (C (i + 1) - C i) / (K (i + 1) - K i) * (x - K i)) :=\n  ⟨convexOn_piecewiseLinear K C hn hq, antitoneOn_piecewiseLinear K C hn hq,\n    fun _i hi ↦ piecewiseLinear_eq_knot K C hn hq hi,\n    fun _i hi _x hx ↦ piecewiseLinear_eq_segment K C hn hq hi hx⟩\n"
+      },
+      "metadata": {
+        "reference": "N. Kahalé, An arbitrage-free interpolation of volatilities, Risk 17(5) (2004) 102–106; M. Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1 (the static no-arbitrage conditions, formalised as IsNormalizedCallPrice in MathFin/Models/ModelFree/CallPriceFunction.lean)",
+        "difficulty": "intermediate",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Reduced core. MathFin/Models/ModelFree/CallPriceInterpolation.lean: piecewiseLinear is the explicit piecewise-linear function through n + 1 knots, defined by recursion on the number of segments; IsArbitrageFreeQuotes bundles the discrete no-arbitrage hypotheses (strictly increasing strikes, non-increasing prices, non-decreasing secant slopes). convexOn_piecewiseLinear and antitoneOn_piecewiseLinear prove the interpolant is convex and non-increasing on Icc (K 0) (K n); piecewiseLinear_eq_knot and piecewiseLinear_eq_segment pin it down as genuinely the piecewise-linear interpolant (not merely some convex function agreeing with the data at the knots). isArbitrageFreeQuotes_of_isNormalizedCallPrice shows the trace a genuine IsNormalizedCallPrice function leaves on finitely many positive, increasing strikes satisfies the discrete hypotheses (one direction only; the quotes carry no price bounds). NOT FORMALISED here: Kahalé's own C² construction and any smoothness beyond piecewise-linearity. This entry says nothing outside [K 0, K n]; the continuation by 0, the end-point conditions of IsNormalizedCallPrice and the price bounds are in mf-quotes-market-realisation (under C 0 = 1, C n = 0 and the intrinsic bound the continued interpolant is a normalised call price and the quotes are a market's prices). Zero sorry, axiom-clean.",
+        "citations": [
+          {
+            "key": "Kahale2004"
+          },
+          {
+            "key": "Roper2010"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-quotes-market-realisation",
+      "name": "Arbitrage-Free Call Quotes Are the Prices of a Market",
+      "domain": "mathematical_finance",
+      "description": "Finitely many call-price quotes C_i at increasing strikes 0 = K_0 < ... < K_n that are free of static arbitrage (non-increasing prices, non-decreasing secant slopes), start at the forward 1 at strike 0, end at the worthless call C_n = 0 and lie above intrinsic value are the call prices, at the quoted strikes and maturity one, of a market with unit numeraire, a nonnegative asset of forward one and a pricing measure. Proved by showing the piecewise-linear interpolant, continued by 0 beyond K_n, is a normalised call price function and applying Roper's converse. Scope: existence of a market reproducing the quotes at maturity one; no uniqueness, no smoothness of the call price function, and no calendar-spread or multi-maturity content.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CallPriceInterpolation\n\nopen MathFin MathFin.Contracts MeasureTheory\n\n/-- **Arbitrage-free call quotes are the prices of a market.** Quotes at strikes\n`0 = K 0 < ⋯ < K n` that are free of static arbitrage, start at the forward `1`, end at the\nworthless call `0` and lie above intrinsic value are the call prices at the quoted strikes of a\nmarket with unit numéraire, a nonnegative asset of forward one and a pricing measure. -/\ntheorem quotes_market_realisation (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)\n    (hq : IsArbitrageFreeQuotes K C n) (h0 : K 0 = 0) (hC0 : C 0 = 1) (hCn : C n = 0)\n    (hint : ∀ i ≤ n, max (1 - K i) 0 ≤ C i) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ i, 1 ≤ i → i ≤ n → M.price Q (europeanCall (K i) 1) = C i :=\n  exists_market_of_isArbitrageFreeQuotes hn hq h0 hC0 hCn hint\n"
+      },
+      "metadata": {
+        "reference": "M. Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, applied to the piecewise-linear interpolant of N. Kahale, An arbitrage-free interpolation of volatilities, Risk 17(5) (2004)",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/CallPriceInterpolation.lean (exists_market_of_isArbitrageFreeQuotes): the interpolant continued by 0 beyond the last strike is IsNormalizedCallPrice (isNormalizedCallPrice_callPriceExtension, from the interpolant's convexity and monotonicity, the end-point hypotheses C 0 = 1 and C n = 0, and the intrinsic bound at the knots), then exists_market_of_isNormalizedCallPrice (Roper's converse) gives the market. The end-point hypotheses are what the extension needs: were K 0 > 0 allowed, with C 0 < 1 and a first slope below (C 0 - 1)/K 0 no convex continuation to strike 0 would exist, and a positive last price with last slope 0 admits no convex tail tending to 0. Kahale's C^2 scheme is not formalised. Axioms-clean.",
+        "citations": [
+          {
+            "key": "Roper2010"
+          },
+          {
+            "key": "Kahale2004"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-svi-durrleman-sign-formula",
+      "name": "Durrleman's Condition for Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance, a fixed finite Boolean combination of signs of polynomials in (a, b, rho, m, sigma) holds exactly when sigma > 0, b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and Durrleman's function g is nonnegative at every log-strike. Repeated roots, constant and degenerate numerator polynomials, b = 0 and rho = +-1 are covered. The formula is defined structurally, as the expansion of a finite sign program, and is not written out as a list of inequalities; the zero-scale case sigma = 0 is in mf-svi-strike-convexity-sign-formula.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Certificate.ExtendedFormula\n\nopen MathFin MathFin.SVI Set\n\n/-- **Durrleman's condition for raw SVI as a finite sign formula.** `fullCertificateFormula`, a\n    fixed finite Boolean combination of signs of polynomials in the five parameters, holds at `p`\n    exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike,\n    and Durrleman's function is nonnegative at every log-strike. Re-export of\n    `MathFin.SVI.fullCertificateFormula_iff`. -/\ntheorem svi_durrleman_sign_formula (p : Params) :\n    fullCertificateFormula.eval p = true ↔\n      0 < p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧\n        (∀ k : ℝ, 0 < variance p k) ∧ (∀ k : ℝ, 0 ≤ durrleman p k) :=\n  fullCertificateFormula_iff p\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.fullCertificateFormula_iff. The raw SVI total variance is w(k) = a + b(rho(k-m) + sqrt((k-m)^2 + sigma^2)) and Durrleman's function g is built from its actual first and second derivatives (Derivatives.lean). The formula is a SignFormula over MvPolynomial (Fin 5) R, defined structurally as the expansion of a finite sign program (degree branch, four Hermite-matrix signatures by characteristic sign variations); it is not printed as an expanded list of inequalities. Proof route: rationalise g to a degree-ten polynomial on (0, infinity); nonnegativity there iff endpoint signs and no negative critical value; count those by four Tarski queries; evaluate each by Hermite's trace-form signature identity, proved for arbitrary nonzero f without squarefreeness; clear denominators. SCOPE. Smooth case sigma > 0 only. Strictly positive variance at every finite log-strike is part of the characterised domain; slices with zero variance somewhere are excluded. No statement about calendar-spread arbitrage or about surfaces.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-call-convex-iff-durrleman",
+      "name": "Durrleman's Condition is Convexity of the SVI-Smiled Call in Strike",
+      "description": "For raw SVI with sigma > 0 and total variance positive at every log-strike, the Black–Scholes call price with the SVI volatility substituted strike by strike (spot, maturity and discount factor normalised to one) is convex in strike on (0, infinity) if and only if Durrleman's function g is nonnegative at every log-strike. The price is MathFin's bsV evaluated at the smile, not a constant-volatility derivative. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, Durrleman's g is nonnegative at every log-strike: the market's normalised calls are convex in the strike.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.SVI MathFin.Contracts MeasureTheory Set\nopen scoped NNReal\n\n/-- **Durrleman's condition is convexity of the call in strike.** For raw SVI with `σ > 0` and\n    positive total variance, the Black–Scholes call with the SVI volatility substituted strike by\n    strike (spot, maturity and discount factor one) is convex on `(0, ∞)` exactly when Durrleman's\n    function is nonnegative at every log-strike. Re-export of `MathFin.SVI.bsSmile_convex_iff`. -/\ntheorem svi_call_convex_iff_durrleman (p : Params) (hs : 0 < p.sigma)\n    (hw : ∀ k : ℝ, 0 < variance p k) :\n    ConvexOn ℝ (Ioi 0) (bsSmile p) ↔ ∀ k : ℝ, 0 ≤ durrleman p k :=\n  bsSmile_convex_iff p hs hw\n\n/-- **A market that prices the SVI smile satisfies Durrleman's condition.** Re-export of\n    `MathFin.SVI.durrleman_nonneg_of_isPricingMeasure`. -/\ntheorem svi_market_durrleman_nonneg {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {p : Params} (hs : 0 < p.sigma)\n    (hw : ∀ k : ℝ, 0 < variance p k) (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}\n    (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile p k) (k : ℝ) :\n    0 ≤ durrleman p k :=\n  durrleman_nonneg_of_isPricingMeasure hs hw hQ hN hpos hF hsmile k\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.bsSmile_convex_iff. The second strike derivative of the smiled call is computed with the smile's first and second derivatives (blackCall_deriv2) and its sign identified with that of g; bsSmile is MathFin.bsV K 0 (sqrt w(log K)) 1 1. SCOPE. sigma > 0 and positive variance are hypotheses. Normalised spot, maturity and discount; convexity on (0, infinity) only, with no statement about limits at 0 or infinity. The market consequence (svi_market_durrleman_nonneg, MathFin.SVI.durrleman_nonneg_of_isPricingMeasure in MarketRealisation.lean) assumes that a market's normalised calls are the smiled call and derives g ≥ 0 from their convexity (Market.IsPricingMeasure.isNormalizedCallPrice); it does not construct such a market.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-strike-convexity-sign-formula",
+      "name": "The Durrleman / Strike-Convexity Domain of Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance with sigma >= 0, a fixed finite Boolean combination of signs of polynomials in (a, b, rho, m, sigma) holds exactly when b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and the Black–Scholes call with the SVI volatility substituted strike by strike is convex in strike on (0, infinity). The kinked zero-scale slice sigma = 0 is included. This is an explicit quantifier-free construction of the domain MathFin issue #174 recorded as open: its atoms are signs of the coefficients of the degree-at-most-ten numerator polynomial and of the characteristic coefficients of four Hermite matrices (up to 9 by 9) over R[a, b, rho, m, sigma], per degree branch, plus two quadratic tests at sigma = 0. The formula is defined structurally and is not written out as a list of inequalities. No tail condition is included: the large-strike limit of the call (the strict wing slope b(1+rho) < 2) and an atom at zero are not addressed, so the set is the Durrleman / strike-convexity domain, which is how #174 states the problem, and not full butterfly-freeness; mf-svi-butterfly-free-sign-formula adds the tail condition.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Certificate.ExtendedFormula\n\nopen MathFin MathFin.SVI Set\n\n/-- **The strike-convexity domain of raw SVI as a finite sign formula.**\n    `extendedCertificateFormula`, a fixed finite Boolean combination of signs of polynomials in the\n    five parameters, holds at `p` exactly when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is\n    positive at every log-strike, and the SVI-smiled Black–Scholes call is convex in strike on\n    `(0, ∞)`. Re-export of `MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex`. -/\ntheorem svi_strike_convexity_sign_formula (p : Params) :\n    extendedCertificateFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧\n        (∀ k : ℝ, 0 < variance p k) ∧ ConvexOn ℝ (Ioi 0) (bsSmile p) :=\n  extendedCertificateFormula_iff_bsSmile_convex p\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex, the disjunction of the smooth formula (mf-svi-durrleman-sign-formula, through mf-svi-call-convex-iff-durrleman) and the zero-scale formula. The raw SVI total variance is w(k) = a + b(rho(k-m) + sqrt((k-m)^2 + sigma^2)) and Durrleman's function g is built from its actual first and second derivatives (Derivatives.lean). The formula is a SignFormula over MvPolynomial (Fin 5) R, defined structurally as the expansion of a finite sign program (degree branch, four Hermite-matrix signatures by characteristic sign variations); it is not printed as an expanded list of inequalities. Proof route: rationalise g to a degree-ten polynomial on (0, infinity); nonnegativity there iff endpoint signs and no negative critical value; count those by four Tarski queries; evaluate each by Hermite's trace-form signature identity, proved for arbitrary nonzero f without squarefreeness; clear denominators. For sigma = 0 the slice is piecewise linear; each branch reduces to a quadratic nonnegative on a ray, and convexity across the kink follows from the upward jump of the one-sided derivative. SCOPE. The characterised set is positive variance together with convexity in strike of the normalised smiled call on (0, infinity). It is not full butterfly-freeness: no tail condition is proved (the call tending to 0 at large strikes, i.e. the strict wing slope b(1+rho) < 2, or the absence of an atom at zero), and monotonicity of the call is not stated. Slices with zero variance at some log-strike are excluded (for sigma = 0 that means a > 0). Whether the formula is minimal, or how large its expansion is, is not addressed. No statement about calendar-spread arbitrage.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-butterfly-free-sign-formula",
+      "name": "Butterfly-Free Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance with b >= 0 and positive variance, d_+(k) tends to minus infinity as k tends to infinity exactly when the right wing slope b(1+rho) is below 2, and the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when b(1+rho) < 2. Adding the sign atom 2 - b(1+rho) > 0 to the strike-convexity formula gives a fixed finite Boolean combination of polynomial signs that holds exactly when sigma >= 0, b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and the smiled call C is a normalised call price function on positive strikes: convex, nonincreasing, max(1-K,0) <= C(K) <= 1, C(K) -> 1 as K -> 0+ and C(K) -> 0 as K -> infinity. Convexity, the two bounds and the large-strike limit are the single-maturity conditions of Roper's Theorem 2.1 with the forward normalised to one; butterfly-free here means these call-price conditions, and the last step of that theorem, constructing the nonnegative mean-one random variable whose call prices are C, is not formalised. The convexity part of the formula is defined structurally, not written out.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.TailCondition\n\nopen MathFin MathFin.SVI Set Filter Topology\n\n/-- **The tail condition for raw SVI.** For `b ≥ 0` and total variance positive at every\n    log-strike, `d₊(k) → −∞` as `k → ∞` exactly when the right wing slope `b(1 + ρ)` is below\n    `2`. Re-export of `MathFin.SVI.tendsto_dpl_atBot_iff`. -/\ntheorem svi_tail_condition (p : Params) (hb : 0 ≤ p.b) (hw : ∀ k : ℝ, 0 < variance p k) :\n    Tendsto (fun k ↦ ForwardSmile.dpl k (variance p k)) atTop atBot ↔ p.b * (1 + p.rho) < 2 :=\n  tendsto_dpl_atBot_iff p hb hw\n\n/-- **The call price at large strikes.** Under the same hypotheses the SVI-smiled call tends to\n    `0` exactly when `b(1 + ρ) < 2`. Re-export of `MathFin.SVI.tendsto_bsSmile_zero_iff`. -/\ntheorem svi_call_tendsto_zero_iff (p : Params) (hb : 0 ≤ p.b)\n    (hw : ∀ k : ℝ, 0 < variance p k) :\n    Tendsto (bsSmile p) atTop (𝓝 0) ↔ p.b * (1 + p.rho) < 2 :=\n  tendsto_bsSmile_zero_iff p hb hw\n\n/-- **Convexity of the call and the tail condition.** `butterflyFreeFormula`, the\n    strike-convexity formula with the one further sign atom `2 − b(1 + ρ) > 0`, holds at `p`\n    exactly when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike,\n    the SVI-smiled Black–Scholes call is convex in strike on `(0, ∞)`, and `d₊(k) → −∞` as\n    `k → ∞`; for `σ > 0` these are the two conditions of Gatheral–Jacquier's\n    Lemma 2.2. Re-export of `MathFin.SVI.butterflyFreeFormula_iff`. -/\ntheorem svi_sign_formula_iff_convex_and_tail (p : Params) :\n    butterflyFreeFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ (∀ k : ℝ, 0 < variance p k) ∧\n        ConvexOn ℝ (Ioi 0) (bsSmile p) ∧ Tendsto (fun k ↦ ForwardSmile.dpl k (variance p k)) atTop atBot :=\n  butterflyFreeFormula_iff p\n\n/-- **Butterfly-free raw SVI as a finite sign formula.** The same formula holds at `p` exactly\n    when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike, and the\n    SVI-smiled call is a normalised call price function: convex and nonincreasing in the strike,\n    between `(1 − K)⁺` and `1`, tending to `1` at strike `0` and to `0` at large strikes.\n    Re-export of `MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice`. -/\ntheorem svi_butterfly_free_sign_formula (p : Params) :\n    butterflyFreeFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ (∀ k : ℝ, 0 < variance p k) ∧\n        IsNormalizedCallPrice (bsSmile p) :=\n  butterflyFreeFormula_iff_isNormalizedCallPrice p\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFin issue #174",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, for the call-price conditions; Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2, for the tail condition; the strike-convexity certificate is Robert Martin's (MathFin issue #174, entry mf-svi-strike-convexity-sign-formula).",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.tendsto_dpl_atBot_iff, tendsto_bsSmile_zero_iff, butterflyFreeFormula_iff and butterflyFreeFormula_iff_isNormalizedCallPrice (MathFin/Models/ModelFree/SVI/Market/TailCondition.lean). IsNormalizedCallPrice C is the structure: C convex and antitone on (0, infinity), max(1-K,0) <= C(K) <= 1 for K > 0, C -> 1 at 0+, C -> 0 at +infinity. Proof. Right of m the variance lies between its asymptote a + b(1+rho)(k-m) and that plus b|sigma|, and d_+ = (w - 2k)/(2 sqrt w); for slope below 2 the numerator falls linearly while 2 M sqrt w <= q w + M^2/q, for slope at least 2 d_+ is eventually bounded below and sqrt w is eventually above any level. The call is a Black-Scholes price at the smile's volatility, so it is nonnegative and at least 1-K (bsV_nonneg, bsV_ge_forward_lower_bound at a standard normal), and at most Phi(d_+) <= 1; the limit at zero strike is a squeeze. A convex function on (0, infinity) bounded above is antitone. For slope at least 2, Phi(d_+) stays above a positive constant while e^k Phi(d_-) <= phi(d_+)/|d_-| tends to 0 by the Mills bound, so the call does not vanish. SCOPE. (1) The entry proves the single-maturity conditions of Roper's Theorem 2.1 on the call price function (convexity, the bounds, the large-strike limit) and two consequences (monotonicity, the limit at zero strike); it does not construct the nonnegative mean-one random variable (equivalently the risk-neutral law) whose call prices these are, which is the remaining step of that theorem. (2) Gatheral-Jacquier's Lemma 2.2 states butterfly-freeness as g >= 0 together with d_+ -> -infinity; here convexity of the smiled call stands in for g >= 0, and the two are proved equivalent only for sigma > 0 (bsSmile_convex_iff). At sigma = 0 the formula characterises convexity of the call, not the sign of g. (3) Slices with zero variance at some log-strike are excluded. (4) The convexity part is the structural, unexpanded formula of mf-svi-strike-convexity-sign-formula; the tail part adds one explicit atom. (5) Strikes are positive; the forward and discount factor are normalised to one. (6) Nothing about calendar-spread arbitrage or surfaces.",
+        "provenance": {
+          "source": "mathfin",
+          "note": "The tail condition is MathFin's; the strike-convexity formula it extends is ported from Robert Martin's ButterflyFreeSVI (see mf-svi-strike-convexity-sign-formula)."
+        }
+      }
+    },
+    {
+      "id": "mf-market-call-price-normalized",
+      "name": "A Pricing Measure Gives a Normalised Call Price Function; a Market Pricing the SVI Smile Makes It Butterfly-Free",
+      "domain": "mathematical_finance",
+      "description": "In a market with unit numeraire and a strictly positive asset S, priced up to T by a pricing measure Q, let F be the price of the claim paying S_T. Then k -> price(call at strike kF)/F is a normalised call price function: convex and nonincreasing on (0, infinity), between max(1-k,0) and 1, tending to 1 as k tends to 0+ and to 0 as k tends to infinity. This is the forward direction of Roper's Theorem 2.1 (a market gives a call price function), proved from the martingale property of the asset; the converse, a market with a nonnegative asset from a call price function, is mf-roper-converse. Composed with the SVI sign formula: if those normalised calls equal the SVI-smiled Black call bsSmile p at every k > 0, and sigma >= 0, b >= 0, rho^2 <= 1 with positive variance at every log-strike, then butterflyFreeFormula holds at p.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **A pricing measure gives a normalised call price function.** With unit numéraire and a\n    positive asset, the calls at the strikes `k F`, in units of the forward `F`, are a normalised\n    call price function. Re-export of `MathFin.Market.IsPricingMeasure.isNormalizedCallPrice`. -/\ntheorem pricing_measure_call_price_normalized {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)\n    (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T))) :\n    IsNormalizedCallPrice fun k ↦ M.price Q (europeanCall (k * F) T) / F :=\n  MathFin.Market.IsPricingMeasure.isNormalizedCallPrice hQ hN hpos hF\n\n/-- **A market that prices the SVI smile makes the slice butterfly-free.** Re-export of\n    `MathFin.SVI.butterflyFreeFormula_of_isPricingMeasure`. -/\ntheorem svi_market_butterfly_free {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {p : SVI.Params}\n    (hp : 0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ ∀ k, 0 < SVI.variance p k)\n    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)\n    (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = SVI.bsSmile p k) :\n    SVI.butterflyFreeFormula.eval p = true :=\n  SVI.butterflyFreeFormula_of_isPricingMeasure hp hQ hN hpos hF hsmile\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, forward direction; Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2.",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Market.IsPricingMeasure.isNormalizedCallPrice (MathFin/Models/ModelFree/MarketCallPrice.lean) and MathFin.SVI.butterflyFreeFormula_of_isPricingMeasure (MathFin/Models/ModelFree/SVI/Market/MarketRealisation.lean). Proof. The asset is a Q-martingale (unit numeraire), so S_T is Q-integrable with mean F > 0; X = S_T/F is positive with mean one, the call at strike kF in units of F is E[(X-k)^+]; convexity is that of the payoff carried through the integral (convexOn_integral_call), the intrinsic bound is E[(X-k)^+] >= E[X-k] = 1-k, the upper bound is (X-k)^+ <= X, the limit at infinity is dominated convergence, and monotonicity and the limit at 0+ follow (IsNormalizedCallPrice.of_convexOn). The SVI statement transports this to bsSmile p by the equality on (0, infinity) and applies butterflyFreeFormula_iff_isNormalizedCallPrice. SCOPE. (1) Forward direction only in this entry: the converse, a market with a nonnegative asset realising a call price function, is mf-roper-converse, and its SVI form is mf-svi-butterfly-free-market. (2) Single maturity, unit numeraire, a single asset, positive at T; the asset need not have a constant initial price. (3) The SVI statement assumes the market's normalised calls are the smile; it does not construct such a market. (4) Strikes are positive; no calendar-spread statement.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-roper-converse",
+      "name": "Roper's Converse: Every Normalised Call Price Function Is the Call Price Function of a Market",
+      "domain": "mathematical_finance",
+      "description": "Let C be a normalised call price function: convex and nonincreasing on (0, infinity), between max(1-k,0) and 1, tending to 1 as k tends to 0+ and to 0 as k tends to infinity. Then there is a market with a single asset, unit numeraire and a pricing measure Q such that the asset is nonnegative at time one, the claim paying the asset at time one is worth 1, and the call at every strike k > 0 is worth C k. This is the converse direction of Roper's Theorem 2.1, for nonnegative asset values: the asset may vanish (a call price function can have an atom at 0, e.g. C(K) = max(1-(1-p)K, 0)), and a strictly positive asset is then impossible, so the statement is not claimed for positive assets. Single maturity, positive strikes, one asset; the market is the one-date market on the real line with the Breeden-Litzenberger law of C as both reference and pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.RoperConverse\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **Roper's converse.** Every normalised call price function is the call price function of a\n    market with unit numéraire, a nonnegative asset at time one and a pricing measure under which\n    the asset claim is worth one. Re-export of `MathFin.exists_market_of_isNormalizedCallPrice`. -/\ntheorem roper_converse {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧ ∀ k > 0, M.price Q (europeanCall k 1) = C k :=\n  exists_market_of_isNormalizedCallPrice hC\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978)",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, converse direction.",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.exists_market_of_isNormalizedCallPrice (MathFin/Models/ModelFree/RoperConverse.lean). Proof. The right derivative C'+ of the convex C is monotone (Mathlib), right-continuous (ConvexOn.continuousWithinAt_Ici_rightDeriv, proved here), between -1 and 0, and tends to 0 at infinity. The right limit of K -> 1 + C'+(K) on (0, infinity), extended by 0, is a Stieltjes function whose measure mu is a probability measure on [0, infinity) with mu(K, infinity) = -C'+(K). The layer-cake formula and the fundamental theorem of calculus for a right derivative give the integral of (x-K)^+ against mu equal to C K for K > 0, and monotone convergence as K decreases to 0 gives mean one. The market is Market.oneDate on the reals with reference and pricing measure mu, rate 0, date 1, and asset max(omega, 0); mu is a pricing measure (isPricingMeasure_oneDate), the asset claim is worth the mean, and the call is worth the integral of (x-K)^+. SCOPE. (1) The asset is nonnegative, not strictly positive: a normalised call price function may have an atom at 0, and a pricing measure equivalent to the reference measure gives a strictly positive asset no mass at 0, so the strictly positive version is false and is not claimed. (2) Single maturity, a single asset, unit numeraire, positive strikes; the forward is normalised to one. (3) The market is the trivial two-date one-date market, not a continuous-time model; no martingale or diffusion representation of the law (Kellerer, Dupire) is claimed.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-svi-butterfly-free-market",
+      "name": "A Butterfly-Free SVI Slice Is the Call Price Function of a Market",
+      "domain": "mathematical_finance",
+      "description": "If the raw SVI parameters p satisfy the finite butterfly-free sign formula (butterflyFreeFormula), there is a market with a single asset, unit numeraire and a pricing measure Q such that the asset is nonnegative at time one, the claim paying the asset at time one is worth 1, and the call at every strike k > 0 is worth the SVI-smiled forward-normalised Black call bsSmile p k. The sign formula makes bsSmile p a normalised call price function and Roper's converse (mf-roper-converse) realises it. Single maturity (one), forward one, positive strikes; the asset is nonnegative, not strictly positive; no calendar-spread or surface statement.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **A butterfly-free SVI slice is the call price function of a market.** Re-export of\n    `MathFin.SVI.exists_market_of_butterflyFreeFormula`. -/\ntheorem svi_butterfly_free_market {p : SVI.Params}\n    (h : SVI.butterflyFreeFormula.eval p = true) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ k > 0, M.price Q (europeanCall k 1) = SVI.bsSmile p k :=\n  SVI.exists_market_of_butterflyFreeFormula h\n"
+      },
+      "metadata": {
+        "alignment_source": "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1",
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2, with Roper (2010), Theorem 2.1, converse direction.",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          },
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.exists_market_of_butterflyFreeFormula (MathFin/Models/ModelFree/SVI/Market/MarketRealisation.lean). Proof. butterflyFreeFormula_iff_isNormalizedCallPrice turns the sign formula into IsNormalizedCallPrice (bsSmile p), and exists_market_of_isNormalizedCallPrice (Roper's converse) gives the market: the one-date market on the reals with the Breeden-Litzenberger law of the smile as reference and pricing measure. SCOPE. (1) The asset is nonnegative, not strictly positive (a call price function may have an atom at 0). (2) One maturity, forward normalised to one, unit numeraire, positive strikes. (3) No calendar-spread condition and no SVI surface across maturities; no continuous-time model realising the smile.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-ssvi-tail-condition",
+      "name": "The Tail Condition for an SSVI Slice, by Instantiation of Raw SVI",
+      "description": "For one SSVI slice with at-the-money total variance theta >= 0, skew-scale phi > 0 and rho^2 <= 1, whose total variance (theta/2)(1 + rho phi k + sqrt((phi k + rho)^2 + 1 - rho^2)) is positive at every log-moneyness, the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when theta phi (1 + rho) < 4. The slice is the raw SVI slice with a = theta(1-rho^2)/2, b = theta phi/2, m = -rho/phi, sigma = sqrt(1-rho^2)/phi (ssviVariance_eq_variance), and the condition is the raw tail condition b(1+rho) < 2 at those parameters. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, theta phi (1 + rho) < 4 holds: the market's normalised calls vanish at large strikes.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.SSVI\n\nopen MathFin MathFin.SVI MathFin.Contracts MeasureTheory Filter Topology\nopen scoped NNReal\n\n/-- **The tail condition for an SSVI slice.** For `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and SSVI total\n    variance positive at every log-moneyness, the SVI-smiled call at the raw parameters of the\n    slice tends to `0` at large strikes exactly when `θ φ (1 + ρ) < 4`. Re-export of\n    `MathFin.SVI.tendsto_bsSmile_ssviParams_zero_iff`. -/\ntheorem ssvi_call_tendsto_zero_iff {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1)\n    (hw : ∀ k : ℝ, 0 < ssviVariance θ φ ρ k) :\n    Tendsto (bsSmile (ssviParams θ φ ρ)) atTop (𝓝 0) ↔ θ * φ * (1 + ρ) < 4 :=\n  tendsto_bsSmile_ssviParams_zero_iff hθ hφ hρ hw\n\n/-- **A market that prices an SSVI slice satisfies the tail condition.** Re-export of\n    `MathFin.SVI.ssvi_tail_of_isPricingMeasure`. -/\ntheorem ssvi_market_tail_condition {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1)\n    (hw : ∀ k : ℝ, 0 < ssviVariance θ φ ρ k) (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}\n    (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile (ssviParams θ φ ρ) k) :\n    θ * φ * (1 + ρ) < 4 :=\n  ssvi_tail_of_isPricingMeasure hθ hφ hρ hw hQ hN hpos hF hsmile\n"
+      },
+      "metadata": {
+        "alignment_source": "Gatheral and Jacquier (2014), Section 4",
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Section 4 for the SSVI slice and Lemma 2.2 for the raw tail condition it is instantiated at.",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.tendsto_bsSmile_ssviParams_zero_iff (MathFin/Models/ModelFree/SVI/Market/SSVI.lean), which instantiates tendsto_bsSmile_zero_iff at ssviParams theta phi rho through ssviVariance_eq_variance: the SSVI square root is phi times the raw one because (phi k + rho)^2 + 1 - rho^2 = phi^2((k - m)^2 + sigma^2). SCOPE. (1) One slice only: the surface, the dependence of phi on theta, and the SSVI calendar-spread conditions are not formalised. (2) Positive variance at every log-moneyness is a hypothesis. (3) Only the tail condition is stated for SSVI; butterfly-freeness of the slice follows from the raw SVI results by the same instantiation but is not restated. (4) Strikes are positive; the forward and discount factor are normalised to one. The market consequence (ssvi_market_tail_condition, MathFin.SVI.ssvi_tail_of_isPricingMeasure) assumes that a market's normalised calls are the SSVI-smiled call and derives the condition from their vanishing at large strikes (Market.IsPricingMeasure.isNormalizedCallPrice); it does not construct such a market.",
+        "provenance": {
+          "source": "mathfin",
+          "note": "The raw SVI tail condition it instantiates is MathFin's."
+        }
+      }
+    }
+  ]
+}

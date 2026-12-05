@@ -34,7 +34,7 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
 `τ.toNNReal` makes the function total; the domain is strictly positive real time, where the
 conversion does not change time. Corpus entries: `mf-american-put-log-boundary-convex` and
 `mf-american-put-stock-boundary-strict-convex`
-([`benchmarks/american_put_boundary.json`](../benchmarks/american_put_boundary.json)). The module
+([`benchmarks/american_options.json`](../benchmarks/american_options.json)). The module
 also proves strict decrease and local Lipschitz continuity of the boundary. The cases `q = 0` and
 `q + σ²/2 ≤ r` need no statement of their own: both lie inside `0 ≤ q ≤ r` (the known convexity
 at `q = 0` is the case `q = 0` of these theorems).
