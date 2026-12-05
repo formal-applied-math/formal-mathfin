@@ -237,8 +237,6 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
       =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ -h (p.1 : ℝ)) :=
     processToLp_coeFn T hWmeas (fun t ↦ stronglyMeasurable_const)
       (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg) (fun t _ ↦ by simpa using hbdd (t : ℝ))
-  -- the embedded kernel's coeFn reads back the kernel: `⇑(detEmbed D') p = ⇑D' (p.1 : ℝ)`
-  -- up to the trimMeasure-null disagreement of the composed representative
   have hdet : ⇑(detEmbed (μ := μ) T hWmeas D')
       =ᵐ[trimMeasure (μ := μ) T hWmeas] (fun p ↦ ⇑D' (p.1 : ℝ)) := by
     have h1 : ⇑(detEmbed (μ := μ) T hWmeas D')
@@ -455,7 +453,10 @@ one-time quantity; the two statements hold simultaneously in that overlap (the p
 is hypothesized; the one-time statement is not derived from this theorem here). The
 bond-numeraire case, written on
 the library's `forwardMeasure` and with the normalization discharged, is
-`hasLaw_forwardMeasure_wienerIntegralLp_stopped`. The constant-kernel case corresponds to the
+`hasLaw_forwardMeasure_wienerIntegralLp_stopped`; the real-rate law
+`realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
+instance at `m_A = ⟪g, g⟫ / 2`, `c_A = -1`, `u = T` (the account exponent is
+`jyRealMeasureAccount`). The constant-kernel case corresponds to the
 constant-`λ` Girsanov law `wienerIntegralLp_hasLaw_girsanov`
 (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`); that law is not derived from this
 statement here. The normalization hypothesis is satisfiable

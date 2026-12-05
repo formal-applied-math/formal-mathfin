@@ -954,7 +954,9 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 935 → 936.
   bank account against the unit-paying bond it is discharged: under the library's `T`-forward
   measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
-  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The one-time law
+  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The real-rate law
+  `realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
+  instance at `m_A = ⟪g,g⟫/2`, `c_A = −1`, `u = T`. The one-time law
   `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
   the prior law of the rate; that one-time statement is not derived from the statements here;
   the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
