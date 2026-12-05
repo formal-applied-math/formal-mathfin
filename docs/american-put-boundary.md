@@ -15,7 +15,7 @@ Ekström) and fails for `q > r`. The statements below include both endpoints `q 
 
 ## Statements
 
-Import `MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity`. The declarations
+Import `MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity`. The declarations
 are in the namespace `MathFin.BlackScholes.AmericanPut.Stopping`, and each has exactly the
 hypotheses `0 < K`, `0 < r`, `0 ≤ q`, `q ≤ r`, `0 < σ`.
 
@@ -46,10 +46,37 @@ threshold, by clipping on the exceptional null set.
 ## Definitions: which boundary is convex
 
 The files below are under `MathFin/Models/BlackScholes/American/Stopping/`, in the subfolder
-for their role: `Brownian/` (the constructed Brownian model and its filtrations), `Value/` (the
-stopping value), `Grid/` (the Bermudan approximation), `Heat/` (the heat-kernel analysis),
-`Classical/` (the classical PDE candidate), `Verification/` (verification and optimality) and
-`Canonical/` (the canonical price and its properties). The general parabolic toolkit the proofs
+for their role. The folders form a chain: a module imports from its own folder or an earlier one
+(`layers.FOLDER_ORDERS`, checked by `tests/test_architecture.py`).
+
+1. `Value/`: the stopping value, its reward and the exercise region, with no model.
+2. `Grid/`: sampling of stopping rules on finite exercise grids.
+3. `Verification/`: the verification toolkit: first contact, the Itô formula on the plane,
+   localization times, the verification principle and optimal stopped martingales.
+4. `Heat/`: heat-kernel analysis: heat flow as a Brownian expectation and the heat equation on a
+   moving boundary.
+5. `Brownian/`: the constructed Brownian model, its filtration extensions and transition kernels.
+6. `Classical/`: the classical free-boundary candidate, its PDE and its comparison with the
+   linear and smooth prices.
+7. `Localization/`: the localized Brownian verification of the classical candidate, up to
+   the contact martingale.
+8. `UsualFiltration/`: the value for the usual (completed, right-continuous) Brownian filtration,
+   its supermartingale property and its continuity in maturity.
+9. `Canonical/`: the canonical price and its first geometry (positivity, exercise region, contact
+   rule).
+10. `HeatPricing/`: the heat-equation transform of the price and its Dirichlet problem.
+11. `Bermudan/`: finite exercise-grid values, their Bellman recursion and convergence.
+12. `Optimality/`: optimality of the first-contact rule, the mean-value property of the price and
+    its smooth test functions.
+13. `Regularity/`: regularity of the canonical price and of its exercise boundary (smooth fit,
+    continuity, expiry behaviour, convexity).
+
+The folders of `Boundary/` are likewise a chain: `Problem/` (the contract with a continuous
+exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier), `Monotonicity/`
+(time monotonicity of the boundary), `Comparison/` (the ODE and PDE comparison argument) and
+`Speed/` (strict boundary speed and the stock-convexity conclusion). `Models/ModelFree/SVI/`
+runs `Parametrisation/`, `Certificate/`, `Durrleman/`, `SigmaZero/`, `Market/`.
+The general parabolic toolkit the proofs
 use (the maximum principle, the terminal Hopf lemma, the three-point bound, positivity
 propagation, convexity from line intervals) lives in `MathFin/Probability/Analysis/Parabolic/`.
 
@@ -58,15 +85,15 @@ propagation, convexity from line intervals) lives in `MathFin/Probability/Analys
   supremum of expected discounted put payoffs over all stopping times of the filtration bounded by
   the horizon. The stock is geometric Brownian motion with drift `r − q` and volatility `σ`, and
   discounting uses `r`. No exercise grid replaces the supremum.
-* `Brownian/UsualBrownianValue.lean` instantiates the value with the constructed Brownian process, the
+* `UsualFiltration/UsualBrownianValue.lean` instantiates the value with the constructed Brownian process, the
   completed Gaussian measure and its completed, null-augmented, right-continuous natural
   filtration. `brownianUsualExerciseBoundary` is the `exerciseThreshold` of that value, the
   supremum of the payoff-contact stock prices in `[0,K]` (`Value/ExerciseRegion.lean`).
 * `Canonical/Price.lean` and `Canonical/StrictExerciseGeometry.lean` specialise to strike one and
-  volatility `√2`. `Canonical/PositiveExerciseBoundary.lean` proves a positive lower bound before
+  volatility `√2`. `Regularity/PositiveExerciseBoundary.lean` proves a positive lower bound before
   defining `canonicalLogBoundary`, so the logarithm does not mask a zero threshold.
-* `Canonical/LogConvexity.lean` proves `canonicalLogBoundary_convexOn` from the actual stopping
-  price, and `Canonical/BoundaryPhysicalUnits.lean` identifies the physical and canonical
+* `Regularity/LogConvexity.lean` proves `canonicalLogBoundary_convexOn` from the canonical stopping
+  price, and `Regularity/BoundaryPhysicalUnits.lean` identifies the physical and canonical
   boundaries from price normalisation and payoff contact.
 
 The result is for the explicitly constructed Brownian space and filtration; it does not quantify
@@ -86,7 +113,7 @@ parabolic equation. A Riccati identity gives the initial difference interval-sha
 superlevel sets, and a three-point maximum argument preserves that property: at a violating
 maximum the three spatial first derivatives vanish, so the drift drops out and the time-derivative
 signs contradict one another. A terminal rectangle barrier then excludes a boundary contact
-between two times when the actual boundary lies below the comparison line. This interval property,
+between two times when the canonical boundary lies below the comparison line. This interval property,
 the near-expiry estimate and the monotonicity of the boundary give the chord inequality for the
 logarithm. A separate no-flat-tail barrier gives strict decrease, and strict convexity of the
 exponential gives strict convexity of `B`.
@@ -97,7 +124,7 @@ A second development in the same directory is conditional. The boundary-geometry
 (`Boundary/Comparison*`, `Tangency`, `FlatTail`, `StockConclusion`, and others) and the PDE-facing
 `Stopping/Classical/` modules are stated over an assumed classical solution
 `Boundary.DividendPutSolution`. That structure extends `ContinuousBoundaryPutSolution`, which the
-actual stopping price is proved to satisfy (`canonicalPrice_continuousBoundaryPutSolution`), so the
+canonical stopping price is proved to satisfy (`canonicalPrice_continuousBoundaryPutSolution`), so the
 one field no declaration shows inhabited is `boundary_smooth`, the smoothness of the boundary at
 positive times. What needs no smoothness is stated on `ContinuousBoundaryPutSolution` and shared by
 both tracks: the exercise-boundary calculus (`ExerciseGeometry`), the time increments and their

@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianModel
-public import MathFin.Models.BlackScholes.American.Boundary.StockConclusion
+public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Model
+public import MathFin.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 
 /-!
 # Identification of the financial threshold reduces to identification of price
@@ -72,7 +72,7 @@ namespace MathFin.BlackScholes.AmericanPut.Stopping
 open MeasureTheory Set Boundary ProbabilityTheory Filter
 open scoped NNReal Topology
 
-/-- The stock-curvature theorem transfers to the actual Brownian stopping
+/-- The stock-curvature theorem transfers to the canonical Brownian stopping
 boundary after price identification. This remains a conditional reduction;
 `hprice` is an outstanding stochastic/PDE verification obligation. -/
 theorem brownian_boundary_curvature_of_price_identification

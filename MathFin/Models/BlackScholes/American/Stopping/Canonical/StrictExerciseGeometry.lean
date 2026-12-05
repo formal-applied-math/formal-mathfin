@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Value.PricePositivity
+public import MathFin.Models.BlackScholes.American.Stopping.Canonical.PricePositivity
 
 /-! # Full exercise/continuation separation for the financial stopping value
 
@@ -13,14 +13,14 @@ Price positivity excludes all out-of-the-money exercise at positive maturity.
 The previously constructed in-the-money threshold therefore describes the
 entire nonnegative-spot contact set. Its strict positivity is not assumed or
 proved here; the later `PositiveExerciseBoundary` module derives it from the
-actual interior PDE and a stationary upper barrier.
+canonical interior PDE and a stationary upper barrier.
 
 ## Main definitions
 
 * `canonicalStockBoundary`: the exercise threshold `brownianUsualExerciseBoundary` in the canonical
   normalization `K = 1`, `σ = √2`, at the maturity `t.toNNReal`.
-* `canonicalContinuationRegion`: an open continuation domain defined from the actual price, before
-  any PDE or positive/smooth logarithmic boundary has been established.
+* `canonicalContinuationRegion`: an open continuation domain defined from the canonical price,
+  before any PDE or positive/smooth logarithmic boundary has been established.
 
 ## Main results
 
@@ -165,7 +165,7 @@ theorem canonicalStockBoundary_initial {k h : ℝ} (hk : 0 ≤ k) :
     (q := h) (σ := Real.sqrt 2) brownian_completed_measurable hz (by norm_num) hk
   simpa only [canonicalStockBoundary,brownianUsualExerciseBoundary,Real.toNNReal_zero] using hh
 
-/-- An open continuation domain defined from the actual price, before any PDE
+/-- An open continuation domain defined from the canonical price, before any PDE
 or positive/smooth logarithmic boundary has been established. -/
 def canonicalContinuationRegion (k h : ℝ) : Set (ℝ × ℝ) :=
   {z | 0 < z.2 ∧ putPayoff z.1 < canonicalPrice k h z.1 z.2}

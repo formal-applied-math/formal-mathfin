@@ -8,7 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
 public import Mathlib.Topology.Semicontinuity.Basic
 
-/-! # One-sided continuity of the actual financial exercise threshold
+/-! # One-sided continuity of the canonical financial exercise threshold
 
 Continuity of the price in maturity makes the threshold upper semicontinuous.
 Together with its monotonicity this proves continuity from shorter maturities.

@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 Stop before the price/payoff gap becomes small, before the driver leaves a
 bounded interval, or before remaining maturity becomes small. These margins
-are continuous and adapted, so their first zeros are actual stopping rules.
+are continuous and adapted, so their first zeros are canonical stopping rules.
 
 ## Main definitions
 

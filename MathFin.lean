@@ -832,13 +832,13 @@ public import MathFin.Models.Credit.DefaultTimeMesh
 -- first-order mesh bounds for the payment-convention cost
 public import MathFin.Models.Credit.DefaultTimeAccrual
 -- Continuous-time American put option exercise-boundary geometry
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity
+public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.AugmentedValue
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.LocalPriceIto
+public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
+public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry
-public import MathFin.Models.BlackScholes.American.Stopping.Canonical.BoundaryExpiryLimit
+public import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
 -- The Andersen-Lake-Offengenden QD+ fixed-point quadrature integrand's endpoint
 -- limits, and that differentiability of the boundary cannot be weakened to continuity
 public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits
@@ -846,7 +846,7 @@ public import MathFin.Models.BlackScholes.American.AmericanQDPlusLimits
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
 public import MathFin.Models.ModelFree.SVI.Certificate.Assembly
 public import MathFin.Probability.Analysis.RealRoots.AssociatedTrace
-public import MathFin.Models.ModelFree.SVI.Market.BlackScholesBridge
+public import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
 public import MathFin.Models.ModelFree.SVI.Durrleman.BlackSmile
 public import MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity
 public import MathFin.Models.ModelFree.SVI.Certificate.ClearedSignature
@@ -857,7 +857,7 @@ public import MathFin.Models.ModelFree.SVI.Certificate.DegreeProgram
 public import MathFin.Models.ModelFree.SVI.Certificate.Denominators
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Derivatives
 public import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
-public import MathFin.Models.ModelFree.SVI.Certificate.ExtendedFormula
+public import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
 public import MathFin.Models.ModelFree.SVI.Certificate.FiniteCertificate
 public import MathFin.Probability.Analysis.RealRoots.HermiteIdentity
 public import MathFin.Probability.Analysis.RealRoots.ImaginaryTraceSignature
@@ -878,9 +878,9 @@ public import MathFin.Probability.Analysis.RealRoots.RealIrreducibles
 public import MathFin.Probability.Analysis.RealRoots.RealRootSignature
 public import MathFin.Probability.Analysis.RealRoots.RealRootTrace
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
-public import MathFin.Models.ModelFree.SVI.Certificate.SigmaZeroCertificate
-public import MathFin.Models.ModelFree.SVI.Certificate.SigmaZeroConvexity
-public import MathFin.Models.ModelFree.SVI.Certificate.SigmaZeroDerivatives
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroCertificate
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroConvexity
+public import MathFin.Models.ModelFree.SVI.SigmaZero.SigmaZeroDerivatives
 public import MathFin.Models.ModelFree.SVI.Certificate.SignFormula
 public import MathFin.Probability.Analysis.RealRoots.SignVariations
 public import MathFin.Models.ModelFree.SVI.Certificate.SignatureProgram

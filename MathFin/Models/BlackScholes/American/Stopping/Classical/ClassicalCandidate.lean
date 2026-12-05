@@ -5,8 +5,8 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.Verification
-public import MathFin.Models.BlackScholes.American.Boundary.Problem
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+public import MathFin.Models.BlackScholes.American.Boundary.Problem.Problem
 
 /-!
 # The discounted classical-price candidate
@@ -143,7 +143,7 @@ theorem classicalCandidate_initial [MeasurableSpace Ω] {P : Measure Ω}
   filter_upwards [hzero] with ω hω
   simp [classicalCandidate,classicalLogSpot,hω]
 
-/-- Classical price identification reduced to the actual candidate's two
+/-- Classical price identification reduced to the canonical candidate's two
 stochastic properties and an admissible contact rule. These hypotheses remain
 explicit: this is not yet PDE-to-stopping verification. -/
 theorem classical_price_eq_value_of_verification [MeasurableSpace Ω]

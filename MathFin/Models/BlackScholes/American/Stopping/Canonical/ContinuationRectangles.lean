@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Canonical.StrictExerciseGeometry
 
-/-! # Closed backward rectangles inside the actual continuation region
+/-! # Closed backward rectangles inside the canonical continuation region
 
 ## Main definitions
 

@@ -8,7 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
 
 /-!
-# Spot monotonicity and convexity of the actual stopping value
+# Spot monotonicity and convexity of the canonical stopping value
 
 For each stopping rule the discounted put payoff is decreasing and convex in
 initial spot. Integration and the supremum preserve these properties. These

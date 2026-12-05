@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Grid.OrderedSampling
-public import MathFin.Models.BlackScholes.American.Stopping.Verification.Verification
+public import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
 
 /-! # A bounded continuous supermartingale stopped at a value-preserving rule
 

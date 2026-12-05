@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Models.ModelFree.SVI.Certificate.ExtendedFormula
+public import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
 public import MathFin.Models.ModelFree.PriceBounds
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.BlackFormTail

@@ -8,7 +8,7 @@ module
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
 public import MathFin.Models.BlackScholes.GaussianSmoothing
 public import MathFin.Models.BlackScholes.Put
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianModel
+public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Model
 public import MathFin.Probability.Brownian.BrownianMartingale
 
 /-!

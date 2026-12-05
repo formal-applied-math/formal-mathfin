@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
 public import MathFin.Models.BlackScholes.American.Stopping.Heat.ContinuousHeatSmoothing
-public import MathFin.Models.BlackScholes.American.Boundary.WindowComparison
+public import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.WindowComparison
 
 /-!
 # Gaussian evolution of a smooth test payoff stays below the classical price

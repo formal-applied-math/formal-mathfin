@@ -54,7 +54,7 @@ to expiry `τ > 0`, where `B` is the exercise boundary of the American put on a 
 motion with drift `r − q`. The theorems are
 `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
 `brownianUsualStockBoundary_strictConvexOn` in
-`MathFin/Models/BlackScholes/American/Stopping/Canonical/PhysicalBoundaryConvexity.lean`, from Robert
+`MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
 Martin's proof ([#212](https://github.com/formal-applied-math/formal-mathfin/pull/212)). Convexity
 is in the chord sense; `C²` regularity is not claimed, and for `q > r` the boundary is known not
 to be convex.

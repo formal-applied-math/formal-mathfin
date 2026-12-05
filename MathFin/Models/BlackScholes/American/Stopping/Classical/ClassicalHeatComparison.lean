@@ -8,7 +8,7 @@ module
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.LinearPriceComparison
 public import MathFin.Models.BlackScholes.American.Stopping.Heat.SmoothMinorants
 
-/-! # Gaussian comparison for the actual continuous classical price
+/-! # Gaussian comparison for the canonical continuous classical price
 
 Smooth compact minorants and dominated convergence remove the test-payoff
 restriction. No smoothness across the exercise boundary is assumed.

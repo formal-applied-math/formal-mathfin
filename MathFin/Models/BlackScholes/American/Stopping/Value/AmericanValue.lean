@@ -15,7 +15,7 @@ public import Mathlib.Algebra.Order.Star.Real
 This is a financial definition, not the classical PDE solution predicate.
 The nonempty bounded payoff-value set is proved explicitly. Elementary value
 bounds, immediate exercise, the terminal payoff, and maturity monotonicity
-follow from the actual stopping rules. No PDE identification is asserted.
+follow from the canonical stopping rules. No PDE identification is asserted.
 
 ## Main definitions
 

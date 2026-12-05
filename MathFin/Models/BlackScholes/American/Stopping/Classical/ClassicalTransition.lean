@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.Heat.BrownianHeatFlow
-public import MathFin.Models.BlackScholes.American.Stopping.Brownian.BrownianTransition
+public import MathFin.Models.BlackScholes.American.Stopping.Brownian.Transition
 public import MathFin.Models.BlackScholes.American.Stopping.Classical.ClassicalContact
 
 /-! # Waiting in physical time and price coordinates: the supermartingale step

@@ -7,7 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.ImpliedVolatility
 public import MathFin.Models.BlackScholes.ScalingInvariance
-public import MathFin.Models.ModelFree.SVI.Market.BlackScholesBridge
+public import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
 public import MathFin.Probability.Martingales.CondExpCallJensen
 public import Mathlib.Probability.Martingale.Basic
 

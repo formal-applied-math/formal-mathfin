@@ -121,8 +121,8 @@ import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.TrinomialMomentMatching
-import MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRuleOptimality
-import MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
@@ -1149,13 +1149,13 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   (statement := /-- On Wiener space with strike $1$, volatility $\sqrt2$, interest rate $k \ge
   0$ and dividend yield $h$ (the normalisation of the library's canonical American put), the
   expected discounted put payoff at the first time the stock reaches the exercise boundary
-  (`brownianUsualActualContactTime`) equals the American put value `canonicalPrice` at spot
+  (`brownianUsualCanonicalContactTime`) equals the American put value `canonicalPrice` at spot
   $e^x$ and horizon $T$, the value being the supremum over stopping rules bounded by $T$
   (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
   0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
   the early-exercise premium decomposition and the perpetual case are not proved. -/)]
-  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualActualContactRule_optimal
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
