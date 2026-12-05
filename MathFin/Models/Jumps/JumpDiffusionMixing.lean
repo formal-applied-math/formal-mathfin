@@ -173,7 +173,8 @@ lemma integrable_jumpDiffusion_put_payoff {S_0 K r σ T : ℝ} {Z Y : Ω → ℝ
 
 /-- `P_BS(S₀e^Y)` is integrable when `𝔼[e^Y] < ∞`: it is `C_BS(S₀e^Y) − S₀e^Y + Ke^{−rT}`
 (`bsP_eq_bsV`). -/
-lemma integrable_bsP_mul_exp {S_0 K r σ T : ℝ} {Y : Ω → ℝ} (hY : AEMeasurable Y Q)
+lemma integrable_bsP_mul_exp [IsFiniteMeasure Q] {S_0 K r σ T : ℝ} {Y : Ω → ℝ}
+    (hY : AEMeasurable Y Q)
     (hexp : Integrable (fun ω ↦ rexp (Y ω)) Q) (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) :
     Integrable (fun ω ↦ bsP K r σ (S_0 * rexp (Y ω)) T) Q := by
