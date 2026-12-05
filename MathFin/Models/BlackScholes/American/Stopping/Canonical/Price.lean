@@ -46,15 +46,6 @@ open scoped NNReal Topology
 noncomputable def canonicalPrice (k h x t : ℝ) : ℝ :=
   brownianUsualAmericanPut 1 k h (Real.sqrt 2) (Real.exp x) t.toNNReal
 
-section CompletedPaths
-
-/-- Path space carries the completed Gaussian σ-algebra throughout this section: that is where the
-usual filtration `brownianUsualFiltration` lives. -/
-local instance : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-
-/-- The completed Gaussian limit measure. -/
-local notation "μ" => completedMeasure gaussianLimit
-
 /-- The canonical discounted put reward is integrable at any measurable time, for any process `W`
 jointly measurable in time and sample. -/
 theorem canonicalReward_integrable {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
@@ -70,12 +61,16 @@ theorem expectedReward_le_canonicalPrice {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T
     (∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp x)
       (@StoppingRule.time _ (completedMeasurableSpace gaussianLimit) _ _ _ _ θ) ω
         ∂completedMeasure gaussianLimit) ≤ canonicalPrice k h x (T : ℝ) := by
+  let μ := completedMeasure gaussianLimit
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   simpa only [canonicalPrice, Real.toNNReal_coe, brownianUsualAmericanPut] using
     expectedReward_le_value (P := μ) (q := h) (σ := Real.sqrt 2)
       brownian_completed_measurable zero_le_one hk (Real.exp_pos x).le θ
 
 theorem canonicalPrice_continuous {k h : ℝ} (hk : 0 ≤ k) :
     Continuous (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) := by
+  let μ := completedMeasure gaussianLimit
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   apply continuous_iff_continuousAt.mpr
   intro z
   have hv := americanPutValue_joint_continuousAt (P := μ) (𝓕 := brownianUsualFiltration)
@@ -92,7 +87,9 @@ theorem canonicalPrice_continuous {k h : ℝ} (hk : 0 ≤ k) :
 
 theorem canonicalPrice_initial {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
     canonicalPrice k h x 0 = putPayoff x := by
+  let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hh :=
       value_at_expiry (P := μ) (𝓕 := brownianUsualFiltration) (K := 1) (q := h) (σ := Real.sqrt 2)
     brownian_completed_measurable hz
@@ -101,7 +98,9 @@ theorem canonicalPrice_initial {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
 
 theorem canonicalPrice_bounds {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     putPayoff x ≤ canonicalPrice k h x t ∧ canonicalPrice k h x t ≤ 1 := by
+  let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact ⟨payoff_le_value (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable hz
     (by norm_num) hk (Real.exp_pos x).le,
     value_le_strike (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
@@ -117,6 +116,8 @@ theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) : PutEnvelope (can
 
 theorem canonicalPrice_decay {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
     Tendsto (fun x => canonicalPrice k h x t) atTop (𝓝 0) := by
+  let μ := completedMeasure gaussianLimit
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hd := americanPutValue_spot_decay (P := μ) (𝓕 := brownianUsualFiltration)
     (q := h) (σ := Real.sqrt 2) (T := t.toNNReal)
     brownian_completed_measurable continuous_brownian (show (0 : ℝ) ≤ 1 by norm_num) hk
@@ -127,13 +128,13 @@ theorem canonicalPrice_decay_uniform {k h : ℝ} (hk : 0 ≤ k) (T : ℝ)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ x in atTop, ∀ t : ℝ, t ≤ T →
       0 ≤ canonicalPrice k h x t ∧ canonicalPrice k h x t < ε := by
+  let μ := completedMeasure gaussianLimit
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hd := americanPutValue_spot_decay_uniform (P := μ) (𝓕 := brownianUsualFiltration)
     (q := h) (σ := Real.sqrt 2) brownian_completed_measurable continuous_brownian
     (show (0 : ℝ) ≤ 1 by norm_num) hk T.toNNReal hε
   filter_upwards [Real.tendsto_exp_atTop.eventually hd] with x hx
   intro t ht
   exact hx t.toNNReal (Real.toNNReal_mono ht)
-
-end CompletedPaths
 
 end MathFin.BlackScholes.AmericanPut.Stopping
