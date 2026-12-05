@@ -123,7 +123,7 @@ theorem uniqueness_pooled_eq_of_purged [Fintype ι] [Fintype κ] (lo hi : ι →
   have h0 : concurrency lo' hi' t = 0 :=
     Finset.sum_eq_zero fun j _ ↦
       ite_eq_right fun ht' ↦ hret j (overlapsTest_of_mem_of_mem lo hi lo' hi' ht ht')
-  unfold uniqueness
+  unfold labelUniqueness
   rw [concurrency_sumElim, h0, add_zero]
   rfl
 
