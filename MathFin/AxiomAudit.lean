@@ -3716,9 +3716,21 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactorPD_tendsto_rho_zero
 
+/-- info: 'MathFin.asrfQuantile_tendsto_rho_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.asrfQuantile_tendsto_rho_zero
+
 /-- info: 'MathFin.oneFactorPD_tendsto_rho_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactorPD_tendsto_rho_one_lt
+
+/-- info: 'MathFin.oneFactorPD_tendsto_rho_one_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.oneFactorPD_tendsto_rho_one_eq
+
+/-- info: 'MathFin.asrfQuantile_tendsto_rho_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.asrfQuantile_tendsto_rho_one_gt
 
 /-- info: 'MathFin.asrfQuantile_tendsto_rho_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3731,6 +3743,18 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 /-- info: 'MathFin.oneFactorPD_tendsto_pi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactorPD_tendsto_pi_one
+
+/-- info: 'MathFin.oneFactorPD_tendsto_pi_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.oneFactorPD_tendsto_pi_zero
+
+/-- info: 'MathFin.asrfQuantile_tendsto_pi_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.asrfQuantile_tendsto_pi_zero
+
+/-- info: 'MathFin.asrfQuantile_tendsto_pi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.asrfQuantile_tendsto_pi_one
 
 /-- info: 'MathFin.kmvPD_eq_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
