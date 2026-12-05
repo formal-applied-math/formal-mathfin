@@ -302,7 +302,7 @@ theorem eval_bandGen (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t
   refine (MemLp.coeFn_toLp (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas
     (stepSP hBmeas hcd hdT hZm hZb).val)).trans
     (Filter.Eventually.of_forall fun ω ↦ ?_)
-  rw [itoSimple_stepSP hBmeas hcd hdT hZm hZb]
+  exact itoSimple_stepSP hBmeas hcd hdT hZm hZb ω
 
 /-! ### The bracket, read ω-wise -/
 
