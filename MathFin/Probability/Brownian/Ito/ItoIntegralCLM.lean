@@ -23,8 +23,7 @@ construction of the integral, the extension of the elementary one by density, an
 (`itoIntegralCLM_apply`, by density of the simple processes).
 
 The density of the horizon-`T` simple processes (`CommonPredictable.simpleAssemblyT_denseRange`)
-    stays: it is the
-engine under `itoIntegralL2`'s own density, and the consumers of this file use it to
+is the engine under `itoIntegralL2`'s own density, and the consumers of this file use it to
 reduce statements about `itoIntegralCLM` to simple processes.
 
 ## Main definitions

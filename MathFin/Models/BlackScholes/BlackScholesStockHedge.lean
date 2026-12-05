@@ -109,8 +109,7 @@ theorem integral_sq_diffusion_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r
     rw [hlaw.map_eq]
     exact integrable_exp_mul_gaussianReal _
   have hmgf : ∫ ω, Real.exp ((2 * σ) * B s ω) ∂μ
-      = Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2) :=
-    integral_exp_mul_of_hasLaw_gaussianReal hlaw (2 * σ)
+      = Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2) := mgf_gaussianReal hlaw (2 * σ)
   have hfun : (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) = fun ω ↦
       (σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s)) * Real.exp ((2 * σ) * B s ω) :=
     funext fun ω ↦ sq_diffusion_pathAssets S_0 r σ s ω

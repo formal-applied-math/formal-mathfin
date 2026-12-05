@@ -21,7 +21,7 @@ independent of `𝒢`, is independent of `𝒢`: the integrals of bounded contin
 to the limit, and they determine a finite measure.
 
 Together they show that a Brownian increment is independent of the null-augmented, right
-continuous past (`MathFin.IsFilteredPreBrownian.nullAugmentation_rightCont`): the
+continuous past (`ProbabilityTheory.IsFilteredPreBrownian.nullAugmentation_rightCont`): the
 increment after `s + ε` is independent of the augmented past at `s + ε`, and the paths are
 continuous as `ε ↓ 0`.
 

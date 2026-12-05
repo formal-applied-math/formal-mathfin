@@ -370,8 +370,8 @@ theorem exists_isCentringMeasure_real_singleton {N M : ℕ} (z : Fin M → Fin N
   obtain ⟨Q, hQprob, hQ⟩ := exists_isProbabilityMeasure_real_singleton hq hsum
   exact ⟨Q, isCentringMeasure_of_real_singleton z P hP hQ hq hfair, hQ⟩
 
-/-- **The finite-state EMM is the one-period EMM on `Fin N`.** For any probability `P` on
-the states charging every state, an EMM vector `q` (strictly positive, summing to `1`,
+/-- **The finite-state EMM is the one-period EMM on `Fin N`.** For any measure `P` on the
+states charging every state, an EMM vector `q` (strictly positive, summing to `1`,
 pricing every asset's excess return at zero) exists iff some `Q ~ P` makes the return vector
 `multiStateReturn z` integrable with `E_Q[multiStateReturn z] = 0`. Constructed through the
 singleton masses: `q i = Q.real {i}` (`isEMMVector_real_singleton`) and its converse

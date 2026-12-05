@@ -28,11 +28,13 @@ deterministic facts about one scenario.
   `{0 < v ≤ t, v < w ≤ T}` turns it into `∫₀ᵗ α*(v,T) dv`
   (`integral_integral_Ioc_min_swap`, for a drift jointly integrable on `(0,T]²`).
 
-**What is not proved**: that `Ξ(t,T)` is the Itô integral `∫₀ᵗ σ*(v,T) dW_v` of the integrated
+**What is not proved here**: that `Ξ(t,T)` is the Itô integral `∫₀ᵗ σ*(v,T) dW_v` of the integrated
 volatility. That is the stochastic Fubini interchange for the family of integrals
-`w ↦ ∫₀^{w∧t} σ(v,w) dW_v`; it is the open frontier node `thm:hjm-log-bond-dynamics`. Here `Ξ` is
-only named, and `stochTerm_ae_eq` records that `S(s,u)` is, almost surely, the Itô integral of
-`σ(·,u)` up to `s`, which is the hypothesis `fwd_ito` of the model bundle.
+`w ↦ ∫₀^{w∧t} σ(v,w) dW_v`. `HJMLogBondDynamics` proves it almost surely at each fixed `t`, under
+integrability hypotheses (`logBondNoise_ae_eq`); the identity as processes is the open frontier node
+`thm:hjm-log-bond-dynamics`. Here `Ξ` is only named, and `stochTerm_ae_eq` records that `S(s,u)`
+is, almost surely, the Itô integral of `σ(·,u)` up to `s`, which is the hypothesis `fwd_ito` of the
+model bundle.
 
 ## Main definitions
 
@@ -188,8 +190,8 @@ noncomputable def stochTerm (s u : ℝ≥0) (ω : Ω) : ℝ :=
 
 /-- **The stochastic bracket of the log bond** `Ξ(t,T) = ∫₀ᵀ S(w ∧ t, w) dw`: the parameter
 integral of the stochastic terms `S(w ∧ t, w) = ∫₀^{w∧t} σ(v,w) dB_v` over the maturity `w`. The
-stochastic Fubini interchange identifies it with the Itô integral `∫₀ᵗ σ*(v,T) dB_v` (not proved
-here). -/
+stochastic Fubini interchange identifies it with the Itô integral `∫₀ᵗ σ*(v,T) dB_v`, almost surely
+at each fixed `t` (`logBondNoise_ae_eq`, in `HJMLogBondDynamics`). -/
 noncomputable def logBondNoise (t T : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ w in Ioc 0 T, M.stochTerm (min w t) w ω ∂timeMeasure
 

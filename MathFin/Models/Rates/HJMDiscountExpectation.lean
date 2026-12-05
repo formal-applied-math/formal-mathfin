@@ -30,7 +30,10 @@ and `W` the Wiener integral of `F`, whose exponential moment is
 **Hypotheses, none of them proved from the bundle**: those of `log_bond_dynamics` (the
 integrability of the family of truncated volatilities, of its representatives and of the
 stochastic terms), the drift condition in integrated form for `s ∈ (0,t]` and almost every
-scenario, and that the integrated volatility is deterministic. Without the last one the
+scenario, and that the integrated volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and
+every scenario (so `F` vanishes from `t` on, where `σ*(s,t) = 0`). That these hypotheses hold
+together in some model (Ho–Lee, `F(s) = σ(t − s)` on `(0,t]`, is the expected one) is not proved
+here. Without the determinism the
 conclusion is the martingale property of the discounted bond, which needs the Itô formula for the
 exponential and is not proved.
 
@@ -98,8 +101,9 @@ lemma starVol_of_ge {s t : ℝ≥0} (h : t ≤ s) (ω : Ω) : M.starVol s t ω =
 /-- **The expected discount factor is the initial bond price** (deterministic integrated
 volatility). Let `t ≤ H`, `P(0,t) = P` deterministic, and suppose the integrated drift condition
 `α*(s,t) = ½σ*(s,t)²` for `s ∈ (0,t]` almost surely, and `σ*(s,t) = F(s)` deterministic with
-`F ∈ L²((0,H])`. Under the integrability hypotheses of `log_bond_dynamics` at `T = t`,
-`𝔼[exp(-∫₀ᵗ f(s,s) ds)] = P`. This is the pricing hypothesis of `value_fixedFlows_hjm`. -/
+`F ∈ L²((0,H])`, for every `s` (so `F` vanishes from `t` on, where `σ*(s,t) = 0`). Under the
+integrability hypotheses of `log_bond_dynamics` at `T = t`, `𝔼[exp(-∫₀ᵗ f(s,s) ds)] = P`. This is
+the pricing hypothesis of `value_fixedFlows_hjm`. -/
 theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ ω, M.bond 0 t ω = P)
     (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)
       (Ioc 0 t ×ˢ Ioc 0 t) (timeMeasure.prod timeMeasure))
@@ -196,8 +200,8 @@ variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 hypothesis.** `value_fixedFlows_hjm` without `hprice`: at each payment date `tᵢ ≤ H` suppose the
 hypotheses of `HJMModel.integral_discount_eq` (the initial bond price `P(tᵢ)` deterministic, the
 integrated drift condition on `(0,tᵢ]`, the integrated volatility `σ*(·,tᵢ) = Fᵢ` deterministic
-with `Fᵢ ∈ L²`, and the integrability hypotheses of the fixed-time log-bond dynamics). Then the
-schedule is worth `∑ P(tᵢ) cᵢ`. -/
+with `Fᵢ ∈ L²`, for every `s`, and the integrability hypotheses of the fixed-time log-bond
+dynamics). Then the schedule is worth `∑ P(tᵢ) cᵢ`. -/
 theorem value_fixedFlows_hjm_of_driftCondition (M : HJMModel μ hB hBmeas H)
     (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}
     (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))
