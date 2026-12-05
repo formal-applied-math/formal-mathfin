@@ -64,6 +64,9 @@ this module.
   library's `constantProductPayoff`, bridged by `cpPoolValue_eq_lpPortfolioValue`).
 * `cpPoolHedge`: the rebalancing strategy's holding for that pool, `V′(P) = L/√P`.
 * `cpPoolCurvature`: the pool value's second derivative, `−L/(2·P·√P)`.
+* `gbmLogPrice`, `cpRebalancingValue`: the constant-coefficient log price (log-drift `m − σ²/2`,
+  log-volatility `σ`) and the constant-product pool's rebalancing value along it, the setup the
+  constant-product statements share.
 
 ## Main results
 
@@ -378,6 +381,30 @@ theorem hasDerivAt_cpPoolHedge (L p : ℝ) (hp : 0 < p) :
     ring] at h0
   exact h0
 
+/-- The log price of the constant-coefficient price of the paper's Example 3: the library's
+`localItoProcess` from `x₀` with log-drift `m − σ²/2` and log-volatility `σ`, so that
+`P_t = Real.exp (gbmLogPrice T hBmeas x₀ σ m t ω)` is the geometric Brownian motion with drift
+`m` and volatility `σ`. The one place the repeated Itô setup is written out. -/
+noncomputable abbrev gbmLogPrice (σ m : ℝ) : ℝ≥0 → Ω → ℝ :=
+  localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
+    (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀ (fun _ _ ↦ m - σ ^ 2 / 2)
+
+/-- The rebalancing value `R_t` of the constant-product pool `V(P) = 2L√P` along the price of
+`gbmLogPrice` (`rebalancingValue` at `cpPoolValue L` and `cpPoolHedge L`), the predictability of
+its integrand discharged by `itoIntegrand_isStronglyPredictable` and the continuity of the
+hedge holding. -/
+noncomputable abbrev cpRebalancingValue (hB : IsPreBrownianReal B μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (L σ m : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  rebalancingValue (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) T hBmeas
+    (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀ (cpPoolValue L)
+    (cpPoolHedge L)
+    (itoIntegrand_isStronglyPredictable (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) hB T
+      hBmeas hBcont (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
+      (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
+      (f_x := fun _ x ↦ Real.exp x * cpPoolHedge L (Real.exp x))
+      ((continuous_rebalancingHolding (hasDerivAt_cpPoolHedge L)).comp continuous_snd))
+    t ω
+
 /-- **The constant-product value function is the library's static LP portfolio value**: a
 deposit `(x₀, y₀)` at the pool price `y₀/x₀` has liquidity `L = √(x₀·y₀)`, and marking it at
 the absolute price `P` (the price factor `P·x₀/y₀` from the deposit price) is worth exactly
@@ -434,22 +461,9 @@ library's signed relative convention, `impermanentLoss (P_t/P₀) ≤ 0` — the
 §5.2 Corollary 1 proves between them are not formalized here. -/
 theorem losses_nonneg {σ m L : ℝ} (hL : 0 ≤ L) :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
-      0 ≤ rebalancingValue (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) T hBmeas
-          (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀ (cpPoolValue L)
-          (cpPoolHedge L)
-          (itoIntegrand_isStronglyPredictable (σ := fun _ _ ↦ σ)
-            (b := fun _ _ ↦ m - σ ^ 2 / 2) hB T hBmeas hBcont
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-            (f_x := fun _ x ↦ Real.exp x * cpPoolHedge L (Real.exp x))
-            ((continuous_rebalancingHolding (hasDerivAt_cpPoolHedge L)).comp continuous_snd))
-          t ω
-        - cpPoolValue L (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-            (fun _ _ ↦ m - σ ^ 2 / 2) t ω))
-        ∧ impermanentLoss (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-            (fun _ _ ↦ m - σ ^ 2 / 2) t ω - x₀)) ≤ 0 := by
+      0 ≤ cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
+          - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
+        ∧ impermanentLoss (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω - x₀)) ≤ 0 := by
   have hdyn := lvr_nonneg hB T hBmeas hBcont (fun _ ↦ stronglyMeasurable_const)
     (fun _ ↦ continuous_const) (fun _ ↦ stronglyMeasurable_const)
     (fun _ ↦ continuous_const) x₀ (hasDerivAt_cpPoolValue L) (hasDerivAt_cpPoolHedge L)
@@ -481,41 +495,20 @@ then `R_t ≥ V(P_t)` with the instantaneous rate `(σ²/4)·L·√P_s = (σ²/8
 loss of `σ²/8` of pool value per unit time. -/
 theorem lvr_constantProduct {σ m L : ℝ} :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
-      rebalancingValue (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) T hBmeas
-        (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀ (cpPoolValue L)
-        (cpPoolHedge L)
-        (itoIntegrand_isStronglyPredictable (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2)
-          hB T hBmeas hBcont (fun _ ↦ stronglyMeasurable_const)
-          (fun _ ↦ continuous_const) (fun _ ↦ stronglyMeasurable_const)
-          (fun _ ↦ continuous_const) x₀ (f_x := fun _ x ↦ Real.exp x * cpPoolHedge L (Real.exp x))
-          ((continuous_rebalancingHolding (hasDerivAt_cpPoolHedge L)).comp continuous_snd))
-        t ω
-        - cpPoolValue L (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-            (fun _ _ ↦ m - σ ^ 2 / 2) t ω))
+      cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
+        - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
         = σ ^ 2 / 4 * L * ∫ (s : ℝ≥0) in Ioc 0 t,
-            Real.sqrt (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-              (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-              (fun _ _ ↦ m - σ ^ 2 / 2) s ω)) ∂timeMeasure := by
+            Real.sqrt (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
   have hmain := poolValue_eq_rebalancingValue_add_correction hB T hBmeas hBcont
     (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
     (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
     (fun p hp ↦ hasDerivAt_cpPoolValue L p hp) (hasDerivAt_cpPoolHedge L)
     (continuousOn_cpPoolCurvature L) (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2)
   filter_upwards [hmain] with ω h t ht
-  have hx (s : ℝ≥0) : 0 < Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-      (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-      (fun _ _ ↦ m - σ ^ 2 / 2) s ω) := Real.exp_pos _
-  have hcongr : ∀ u ∈ Ioc 0 t, σ ^ 2
-      * Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-        (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-        (fun _ _ ↦ m - σ ^ 2 / 2) u ω) ^ 2
-      * cpPoolCurvature L (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-        (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-        (fun _ _ ↦ m - σ ^ 2 / 2) u ω))
-      = -(σ ^ 2 * L / 2 * Real.sqrt (Real.exp (localItoProcess (μ := μ) T hBmeas
-        (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-        (fun _ _ ↦ m - σ ^ 2 / 2) u ω))) := fun u _ ↦ cpCurvature_pointwise (hx u)
+  have hcongr : ∀ u ∈ Ioc 0 t, σ ^ 2 * Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω) ^ 2
+      * cpPoolCurvature L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω))
+      = -(σ ^ 2 * L / 2 * Real.sqrt (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m u ω))) :=
+    fun u _ ↦ cpCurvature_pointwise (Real.exp_pos _)
   rw [h t ht, setIntegral_congr_fun measurableSet_Ioc hcongr, integral_neg, integral_const_mul]
   ring
 
@@ -525,22 +518,10 @@ arbitrary reals); for a pool, `0 ≤ L`, it reads as a loss growing at `σ²/8` 
 mark-to-market pool value per unit time. Almost surely, at every `t ∈ [0, T]` at once. -/
 theorem lvr_constantProduct_eq_sigma_sq_over_eight {σ m L : ℝ} :
     ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
-      rebalancingValue (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2) T hBmeas
-        (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀ (cpPoolValue L)
-        (cpPoolHedge L)
-        (itoIntegrand_isStronglyPredictable (σ := fun _ _ ↦ σ) (b := fun _ _ ↦ m - σ ^ 2 / 2)
-          hB T hBmeas hBcont (fun _ ↦ stronglyMeasurable_const)
-          (fun _ ↦ continuous_const) (fun _ ↦ stronglyMeasurable_const)
-          (fun _ ↦ continuous_const) x₀ (f_x := fun _ x ↦ Real.exp x * cpPoolHedge L (Real.exp x))
-          ((continuous_rebalancingHolding (hasDerivAt_cpPoolHedge L)).comp continuous_snd))
-        t ω
-        - cpPoolValue L (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-            (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-            (fun _ _ ↦ m - σ ^ 2 / 2) t ω))
+      cpRebalancingValue T hBmeas x₀ hB hBcont L σ m t ω
+        - cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m t ω))
         = σ ^ 2 / 8 * ∫ (s : ℝ≥0) in Ioc 0 t,
-            cpPoolValue L (Real.exp (localItoProcess (μ := μ) (σ := fun _ _ ↦ σ) T hBmeas
-              (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) x₀
-              (fun _ _ ↦ m - σ ^ 2 / 2) s ω)) ∂timeMeasure := by
+            cpPoolValue L (Real.exp (gbmLogPrice (μ := μ) T hBmeas x₀ σ m s ω)) ∂timeMeasure := by
   filter_upwards [lvr_constantProduct hB T hBmeas hBcont x₀] with ω h t ht
   rw [h t ht]
   simp only [cpPoolValue, integral_const_mul]

@@ -328,7 +328,7 @@
     {
       "id": "mf-bond-2nd-immunization",
       "name": "Bond Portfolio Second-Order Immunization",
-      "description": "Matching the convexity-times-value Σᵢ wᵢ(Tᵢ − t)²·e^{−r(Tᵢ − t)} of the asset and liability bond portfolios gives ∂²(A − L)/∂r² = 0 at the current rate r: the surplus has zero second rate-derivative. The statement assumes only the convexity-times-value match; matching duration-times-value is the separate first-order condition. Redington's second-order condition is the strict inequality ∂²A/∂r² > ∂²L/∂r², with values and first derivatives matched, which makes the surplus a local minimum. This entry is the equality boundary, where the second-order term vanishes, and claims no minimum.",
+      "description": "Matching the convexity-times-value Σᵢ wᵢ(Tᵢ − t)²·e^{−r(Tᵢ − t)} of the asset and liability bond portfolios gives ∂²(A − L)/∂r² = 0 at the current rate r: the surplus has zero second rate-derivative. The statement assumes only the convexity-times-value match; matching duration-times-value is the separate first-order condition. Redington's second-order condition is the strict inequality ∂²A/∂r² > ∂²L/∂r², with values and first derivatives matched, which makes the surplus a local minimum. This entry is the equality boundary, where the second-order term vanishes, and claims no minimum; the strict case is mf-bond-redington-local-min.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.Rates.ConvexityImmunization\n\nopen MathFin\n\ntheorem bond_2nd_immunization_thm\n    {ι κ : Type*}\n    (sA : Finset ι) (wA TA : ι → ℝ)\n    (sL : Finset κ) (wL TL : κ → ℝ)\n    (t r : ℝ)\n    (h_match_conv : MathFin.bondPortfolioConv sA wA TA t r =\n                    MathFin.bondPortfolioConv sL wL TL t r) :\n    HasDerivAt (deriv fun r' =>\n        MathFin.bondPortfolioValue sA wA TA t r' - MathFin.bondPortfolioValue sL wL TL t r')\n      0 r :=\n  MathFin.bondPortfolio_immunization_second_order sA wA TA sL wL TL t r h_match_conv\n"
@@ -349,6 +349,31 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof, stated for the surplus A − L itself: the second derivative of each side is its convexity-times-value (hasDerivAt_neg_bondPortfolioDur_r, the r-derivative of −Dur·P), so matching those makes the r-derivative of the dollar-duration gap vanish. That is transported to `deriv` of the surplus by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since the dollar-duration gap is ∂(A − L)/∂r at every r (hasDerivAt_bondPortfolioValue_r on each side). Lives in MathFin/Models/Rates/ConvexityImmunization.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bond-redington-local-min",
+      "name": "Redington Immunization: the Surplus Has a Local Minimum",
+      "description": "If the duration-times-value of the asset and liability bond portfolios match at the rate r and the asset's convexity-times-value Σᵢ wᵢ(Tᵢ − t)²·e^{−r(Tᵢ − t)} strictly exceeds the liability's, the surplus r' ↦ A(r') − L(r') has a local minimum at r. The statement does not assume that the asset and liability values match at r.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.ConvexityImmunization\n\nopen MathFin\n\ntheorem bond_redington_local_min_thm\n    {ι κ : Type*}\n    (sA : Finset ι) (wA TA : ι → ℝ)\n    (sL : Finset κ) (wL TL : κ → ℝ)\n    (t r : ℝ)\n    (h_match_dur : MathFin.bondPortfolioDur sA wA TA t r =\n                   MathFin.bondPortfolioDur sL wL TL t r)\n    (h_conv : MathFin.bondPortfolioConv sL wL TL t r <\n              MathFin.bondPortfolioConv sA wA TA t r) :\n    IsLocalMin (fun r' =>\n        MathFin.bondPortfolioValue sA wA TA t r' - MathFin.bondPortfolioValue sL wL TL t r') r :=\n  MathFin.bondPortfolio_surplus_isLocalMin sA wA TA sL wL TL t r h_match_dur h_conv\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Redington immunization (Redington 1952; Fabozzi, Fixed Income Mathematics Ch 5)",
+        "citations": [
+          {
+            "key": "Redington1952"
+          },
+          {
+            "key": "FabozziFIM",
+            "locator": "Ch 5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, stated for the surplus A − L itself. Its first derivative vanishes under duration matching (bondPortfolio_immunization_first_order), its second derivative is Conv_A − Conv_L (hasDerivAt_deriv_bondPortfolioSurplus_r), and Mathlib's second-derivative test isLocalMin_of_deriv_deriv_pos gives the local minimum. Lives in MathFin/Models/Rates/ConvexityImmunization.lean. The portfolios are finite sums of zero-coupon bonds at a flat continuously compounded rate r (a parallel shift of the rate); the statement concerns local behaviour in r. Axioms-clean."
       }
     },
     {

@@ -275,7 +275,8 @@ a `Market` with unit numéraire.
 * `IsNormalizedCallPrice.smallStrikeIntegral_diverge`: when `1 + d₀ > 0` and `A > 0`, the strip
   integral over `(a, A]` tends to infinity as `a → 0⁺`.
 
-The supporting lemmas are `StripTail.antitone_tailIntegral_le` and
+The supporting lemmas are `integral_Ioi_mul_rpow_neg_two_le`
+(`Probability/Analysis/InverseSquareTail.lean`) and
 `StripTail.tendsto_const_sub_log`. Not proved: that `1 + d₀` is the mass a terminal law holds at
 strike zero, and `c/2` half its density there, when `C` prices a law; White's eq. 17.
 
