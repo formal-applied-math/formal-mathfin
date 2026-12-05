@@ -82,6 +82,7 @@ graph TD
   hestonAffineIntercept["Heston affine intercept"]:::proved
   jumpDiffusionLogReturn["Jump-diffusion log-return"]:::proved
   lawInvariant["Law-invariant risk functional"]:::proved
+  lundbergAdjustmentCoefficient["Lundberg adjustment coefficient"]:::proved
   market["Market"]:::proved
   portfolioVariance["Portfolio variance"]:::proved
   quantile["Quantile function"]:::proved
@@ -241,6 +242,7 @@ graph TD
   hestonBsMarketLimit["As vol-of-vol vanishes the Heston transform is a Black–Scholes price"]:::proved
   hestonCf["Heston log-price characteristic function"]:::proved
   hoeffdingCovariance["Hoeffding's covariance identity"]:::proved
+  immunizationMarketPrice["Immunization for market prices"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   interestRateParity["Covered interest-rate parity"]:::proved
   itoProductRule["Itô's product rule"]:::proved
@@ -270,7 +272,6 @@ graph TD
   fisslerZiegel["A strictly consistent score for value at risk and expected shortfall"]:::proved
   gaussianExpectedShortfall["Expected shortfall of a Gaussian loss"]:::proved
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
-  immunizationMarketPrice["Immunization for market prices"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   keyRateMarketPrice["Key-rate durations for market prices"]:::proved
@@ -516,6 +517,7 @@ graph TD
   empiricalCdfStrongLaw --> largePortfolioLimit
   brownianMotion --> levyCharacterization
   survivalFunction --> lifeInsuranceEpv
+  lundbergAdjustmentCoefficient --> lundbergRuinBound
   exponentialMartingaleIndependentIncrements --> lundbergRuinBound
   chainLadderPrediction --> mackChainLadder
   emm --> mackChainLadder
@@ -555,6 +557,7 @@ graph TD
   contract --> pricingFunctional
   contractValue --> pricingFunctional
   market --> pricingFunctional
+  blackScholesLaw --> aaveLiquidationKmv
   mertonDefaultProbability --> aaveLiquidationKmv
   standardNormalCdf --> aaveLiquidationKmv
   americanPrice --> binomialAmericanMarket
@@ -836,6 +839,11 @@ graph TD
   quantile --> hoeffdingCovariance
   quantileTransform --> hoeffdingCovariance
   sklar --> hoeffdingCovariance
+  contract --> immunizationMarketPrice
+  contractValue --> immunizationMarketPrice
+  market --> immunizationMarketPrice
+  pricingFunctional --> immunizationMarketPrice
+  bondImmunization --> immunizationMarketPrice
   market --> insuredMarket
   pricingMeasure --> insuredMarket
   oneDateMarket --> insuredMarket
@@ -1001,12 +1009,6 @@ graph TD
   market --> glostenMilgromQuote
   pricingMeasure --> glostenMilgromQuote
   glostenMilgromPricingMeasure --> glostenMilgromQuote
-  contract --> immunizationMarketPrice
-  contractValue --> immunizationMarketPrice
-  market --> immunizationMarketPrice
-  pricingFunctional --> immunizationMarketPrice
-  bondImmunization --> immunizationMarketPrice
-  zeroCouponBondPrice --> immunizationMarketPrice
   contract --> impermanentLoss
   contractValue --> impermanentLoss
   market --> impermanentLoss
@@ -1268,6 +1270,7 @@ graph TD
 | `def:heston-affine-intercept` Heston affine intercept | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aheston-affine-intercept%22%20in%3Abody) |
 | `def:jump-diffusion-log-return` Jump-diffusion log-return | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Ajump-diffusion-log-return%22%20in%3Abody) |
 | `def:law-invariant` Law-invariant risk functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Alaw-invariant%22%20in%3Abody) |
+| `def:lundberg-adjustment-coefficient` Lundberg adjustment coefficient | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Alundberg-adjustment-coefficient%22%20in%3Abody) |
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarket%22%20in%3Abody) |
 | `def:portfolio-variance` Portfolio variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aportfolio-variance%22%20in%3Abody) |
 | `def:quantile` Quantile function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aquantile%22%20in%3Abody) |
@@ -1427,6 +1430,7 @@ graph TD
 | `thm:heston-bs-market-limit` As vol-of-vol vanishes the Heston transform is a Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-bs-market-limit%22%20in%3Abody) |
 | `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
 | `thm:hoeffding-covariance` Hoeffding's covariance identity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ahoeffding-covariance%22%20in%3Abody) |
+| `thm:immunization-market-price` Immunization for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimmunization-market-price%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:interest-rate-parity` Covered interest-rate parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ainterest-rate-parity%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
@@ -1456,7 +1460,6 @@ graph TD
 | `thm:fissler-ziegel` A strictly consistent score for value at risk and expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afissler-ziegel%22%20in%3Abody) |
 | `thm:gaussian-expected-shortfall` Expected shortfall of a Gaussian loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agaussian-expected-shortfall%22%20in%3Abody) |
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
-| `thm:immunization-market-price` Immunization for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimmunization-market-price%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:key-rate-market-price` Key-rate durations for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-market-price%22%20in%3Abody) |
