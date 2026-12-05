@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFin.Models.BlackScholes.HigherGreeks
+public import MathFin.Models.BlackScholes.VolChainRule
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.StochVol.SABRImpliedVol
 
@@ -26,7 +26,7 @@ fixed at `K = f` and the spot `s` moving, priced at the ATM-vol curve evaluated 
 
 * The general chain rules `hasDerivAt_bsV_S_chainRule` and `hasDerivAt_bsV_param_chainRule`
   (vol a differentiable function of the spot, resp. of a parameter) are in
-  `BlackScholes/HigherGreeks.lean`; this file instantiates them at `sabrATMVol`.
+  `BlackScholes/VolChainRule.lean`; this file instantiates them at `sabrATMVol`.
 * `differentiableAt_sabrATMVol_F`, `differentiableAt_sabrATMVol_alpha` — the closed form
   `sabrATMVol` is differentiable in `f` (for `f > 0`) and in `α`.
 * `sabrATMVol_bsV_delta_chainRule`, `sabrATMVol_bsV_vega_chainRule` — the two combined, with the
@@ -118,15 +118,6 @@ open Contracts Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
-
-/-- The price of the European call in the Black-Scholes market at rate `0`, spot `S`, strike `K`
-and volatility `σ`, under the Girsanov pricing measure of `θ = m / σ`, is `bsV K 0 σ S T`. -/
-theorem price_europeanCall_eq_bsV {K S m σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS : 0 < S)
-    (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
-    (market μ hWmeas S m 0 σ).price (constGirsanovMeasure hW hWmeas ((m - 0) / σ) H)
-        (europeanCall K T) = bsV K 0 σ S T := by
-  rw [price_europeanCall_constGirsanovMeasure hW hWmeas hTH hS hK hσ hT, bsV]
-  simp
 
 /-- **The SABR ATM chain-rule Delta is the derivative of the market price.** In the
 Black-Scholes market with spot `s`, rate `0` and the SABR ATM vol `σ_ATM(s)` as its volatility,

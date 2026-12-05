@@ -148,6 +148,7 @@ public import MathFin.Probability.Laws.ConvexOrder
 public import MathFin.Probability.Laws.GeneralizedPareto
 public import MathFin.Probability.Jumps.PoissonMaxima
 public import MathFin.Probability.Analysis.DerivOfDeriv
+public import MathFin.Probability.Analysis.InverseSquareTail
 -- Phase 35: Discrete Itô formula (adapted from Nagy 2026, SSRN 6336503)
 public import MathFin.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
@@ -468,6 +469,7 @@ public import MathFin.Models.BlackScholes.DividendsGreeks
 public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
+public import MathFin.Models.BlackScholes.VolChainRule
 public import MathFin.Models.BlackScholes.StrikeGreeks
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFin.Models.LocalVol.ForwardSmile

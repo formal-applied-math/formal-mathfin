@@ -395,12 +395,8 @@ theorem tendsto_marketCallPrice_sigma_zero {Ω : Type*} [mΩ : MeasurableSpace �
       (𝓝[>] 0) (𝓝 (max (S_0 - K * Real.exp (-(r * (T : ℝ)))) 0)) := by
   refine (tendsto_bsV_sigma_zero hS₀ hK hT).congr' ?_
   filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  have key := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-    (S_0 := S_0) (m := m) (r := r) (σ := σ) (K := K) (T := T) (H := H)
-    hW hWmeas hTH hS₀ hK hσ hT
-  rw [← key.symm]
-  unfold bsV
-  simp only [neg_mul]
+  exact (Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
+    hW hWmeas hTH hS₀ hK hσ hT).symm
 
 /-- **The implied volatility of the market's call price is the model's volatility.** The
 Girsanov pricing measure prices the European call at the formula value
@@ -416,13 +412,9 @@ theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (Contracts.europeanCall K T) = C) :
     impliedVol K r S_0 (T : ℝ) C = σ := by
-  have key := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-    (S_0 := S_0) (m := m) (r := r) (σ := σ) (K := K) (T := T) (H := H)
-    hW hWmeas hTH hS₀ hK hσ hT
-  have hσC : bsV K r σ S_0 (T : ℝ) = C := by
-    rw [← key.symm] at hCprice
-    unfold bsV
-    rw [← hCprice]
+  have hσC : bsV K r σ S_0 (T : ℝ) = C :=
+    (Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
+      hW hWmeas hTH hS₀ hK hσ hT).symm.trans hCprice
     simp only [neg_mul]
   exact impliedVol_eq_of_existsUnique hσ hσC fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS₀ hσ' hσ (h.trans hσC.symm)
@@ -448,13 +440,9 @@ theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpac
   set mp : ℝ → ℝ := fun v : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S_0 m r v).price
       (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / v) H)
       (Contracts.europeanCall K T) with hmp
-  have hkey : ∀ v ∈ Icc σ_lo σ_hi, mp v = bsV K r v S_0 (T : ℝ) := fun v hv ↦ by
-    have hp := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-      (S_0 := S_0) (m := m) (r := r) (σ := v) (K := K) (T := T) (H := H)
+  have hkey : ∀ v ∈ Icc σ_lo σ_hi, mp v = bsV K r v S_0 (T : ℝ) := fun v hv ↦
+    Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
       hW hWmeas hTH hS₀ hK (hσlo.trans_le hv.1) hT
-    simp only [neg_mul] at hp
-    unfold bsV
-    rw [← hp]
   have hcont : ContinuousOn (fun v ↦ bsV K r v S_0 (T : ℝ)) (Icc σ_lo σ_hi) :=
     (bsV_continuousOn_sigma hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1
   exact bisect_threshold_root hloσ hσhi hC (hcont.congr hkey)
