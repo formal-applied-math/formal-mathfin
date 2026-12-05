@@ -81,6 +81,9 @@ end MathFin.BlackScholes.AmericanPut.Boundary.MonotonePutSolution
 
 namespace MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
+open Set Comparison
+open scoped Topology ContDiff
+
 variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 
 theorem incrementGauge_fit_of_same_boundary (hp : ContinuousBoundaryPutSolution k h p b)
