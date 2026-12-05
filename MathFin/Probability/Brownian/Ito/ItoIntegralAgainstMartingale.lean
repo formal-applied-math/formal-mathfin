@@ -116,7 +116,10 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP)
+open MathFin.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
+  restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
+  coeFn_simpleAssemblyOfMeasure)
 namespace MathFin
 namespace ItoIntegralAgainstMartingale
 
@@ -396,7 +399,7 @@ what connects it to the dense family of `PredictableDensityGeneral`. -/
 theorem simpleAssemblyOfMeasure_eq_sum_bands (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
         (V : TBoundedSP T (natFiltration hBmeas)) :
-    simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V
+    simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V
       = ∑ p ∈ V.val.value.support, bandLp T hBmeas φ V p := by
   refine Lp.ext ?_
   have hbot : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ≠ 0 :=
@@ -413,7 +416,8 @@ theorem simpleAssemblyOfMeasure_eq_sum_bands (T : ℝ≥0) (hBmeas : ∀ t, Meas
       ae_all_iff.mpr fun q ↦ coeFn_bandLp T hBmeas φ V q.2
     filter_upwards [hall] with z hz
     exact Finset.sum_congr rfl fun p hp ↦ hz ⟨p, hp⟩
-  refine ((coeFn_simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V).trans
+  refine ((coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas)
+      (bracketMeasure (μ := μ) T hBmeas φ) V).trans
     (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero hbot hBmeas V.val)).trans hsum.symm
 
 /-! ### The summed identity, and uniqueness -/
@@ -429,7 +433,7 @@ theorem itoIntegralAgainst_simpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurab
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
         (V : TBoundedSP T (natFiltration hBmeas)) :
     ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-        (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V))
+        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V))
       =ᵐ[μ] fun ω ↦ ∑ p ∈ V.val.value.support, V.val.value p ω
           * ((itoProcessCLM hB T p.2 hBmeas φ : Ω → ℝ) ω
               - (itoProcessCLM hB T p.1 hBmeas φ : Ω → ℝ) ω) := by
@@ -455,9 +459,10 @@ theorem itoIntegralAgainst_unique (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (I : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) →L[ℝ] Lp ℝ 2 μ)
     (hI : ∀ V : TBoundedSP T (natFiltration hBmeas),
-      I (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V)
+      I (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V)
         = itoIntegralAgainstCLM hB T hBmeas φ
-            (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V)) :
+            (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
+                V)) :
     I = itoIntegralAgainstCLM hB T hBmeas φ := by
   -- instance search does not unfold `bracketMeasure`, so hand it the unfolded form
   have : IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑φ)) :=
@@ -475,7 +480,7 @@ theorem itoIntegralAgainst_unique_of_riemannStieltjes (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (I : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) →L[ℝ] Lp ℝ 2 μ)
     (hI : ∀ V : TBoundedSP T (natFiltration hBmeas),
-      ⇑(I (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas φ) V))
+      ⇑(I (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V))
         =ᵐ[μ] fun ω ↦ ∑ p ∈ V.val.value.support, V.val.value p ω
             * ((itoProcessCLM hB T p.2 hBmeas φ : Ω → ℝ) ω
                 - (itoProcessCLM hB T p.1 hBmeas φ : Ω → ℝ) ω)) :

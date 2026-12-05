@@ -9,6 +9,7 @@ public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
 public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # Marshalling a `SimpleProcess` into single-partition `(s,c)` form (Girsanov Rung 1, Route B)
@@ -70,6 +71,7 @@ open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open MathFin.FilteredIto.CommonL2 (itoSimple memLp_itoSimple)
+open MathFin.FilteredIto.CommonIntegral (itoAssemblyT)
 open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply)
 open ItoIntegralRiemannBridge
 

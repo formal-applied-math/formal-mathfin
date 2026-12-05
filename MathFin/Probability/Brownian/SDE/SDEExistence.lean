@@ -329,8 +329,8 @@ theorem bandEnergy_toLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {g : �
       = ∫ t in Set.Ioc (0 : ℝ≥0) s, ∫ ω, (g t ω) ^ 2 ∂μ ∂timeMeasure := by
   have hband : MeasurableSet[(natFiltration hBmeas).predictable]
       (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod ((natFiltration hBmeas) :=
-        (natFiltration hBmeas)) 0 s MeasurableSet.univ
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) 0 s
+        MeasurableSet.univ
   have hbandP : MeasurableSet (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
     MeasurableSet.prod measurableSet_Ioc MeasurableSet.univ
   have hint : Integrable (fun z ↦ (Function.uncurry g z) ^ 2) ((timeMeasureT T).prod μ) :=

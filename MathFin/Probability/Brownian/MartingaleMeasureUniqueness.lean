@@ -55,6 +55,8 @@ Itô integral, market completeness, MSC 60H05, MSC 60G44, MSC 91G20
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
+  coeFn_restrictAfterCLM)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT predictableRect
     setIntegral_eq_zero_of_orthogonal_pred setIntegral_eq_setIntegral_inter_supp)
 namespace MathFin
@@ -155,8 +157,7 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
     intro s u hsu huT A hA
     obtain ⟨χ, hχ, hIχ⟩ := exists_rectIntegrand hB hBmeas T hX ψ hψ hsu huT hA
     have hRpred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc s u ×ˢ A) :=
-      MeasureTheory.measurableSet_predictable_Ioc_prod ((natFiltration hBmeas) :=
-          (natFiltration hBmeas)) s u hA
+      MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) s u hA
     have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
     calc ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
         = ∫ z, φ z * χ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
@@ -183,7 +184,7 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
     rcases hR with ⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩
     · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
         MeasureTheory.measurableSet_predictable_singleton_bot_prod
-            ((natFiltration hBmeas) := (natFiltration hBmeas)) hF₀
+            (𝓕 := natFiltration hBmeas) hF₀
       rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_empty : ({(⊥ : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) = ∅ := by
         rw [Set.prod_inter_prod,
@@ -191,7 +192,7 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
       rw [h_empty, setIntegral_empty]
     · have h_R_pred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc a b ×ˢ F) :=
         MeasureTheory.measurableSet_predictable_Ioc_prod
-            ((natFiltration hBmeas) := (natFiltration hBmeas)) a b hF
+            (𝓕 := natFiltration hBmeas) a b hF
       rw [setIntegral_eq_setIntegral_inter_supp (natFiltration hBmeas) _ _ h_R_pred]
       have h_inter : (Set.Ioc a b ×ˢ F) ∩ (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
           = Set.Ioc a (min b T) ×ˢ F := by

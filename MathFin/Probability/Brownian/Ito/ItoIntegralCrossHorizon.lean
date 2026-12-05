@@ -113,8 +113,7 @@ private theorem memLp_bandIic (hBmeas : ∀ t, Measurable (B t))
     isStronglyPredictable_of_bdd_adapted_cont hBmeas hδadap hδcont
   have hband : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Iic ↑t ×ˢ (Set.univ : Set Ω))
       :=
-    MeasureTheory.measurableSet_predictable_Iic_prod ((natFiltration hBmeas) :=
-        (natFiltration hBmeas))
+    MeasureTheory.measurableSet_predictable_Iic_prod (𝓕 := natFiltration hBmeas)
       (s := (Set.univ : Set Ω)) (i := ↑t) MeasurableSet.univ
   have hsm : StronglyMeasurable[(natFiltration hBmeas).predictable] (bandIic δ t) :=
     hunc.indicator hband

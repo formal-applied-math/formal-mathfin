@@ -152,7 +152,7 @@ theorem tendstoInMeasure_riemannStieltjes_itoContinuousMod {t : ℝ≥0} (ht : t
   set φt := processToLp (μ := μ) t hBmeas hadap hcont hbdd
   have h := AdaptedRiemannStieltjes.tendstoInMeasure_riemannStieltjes hB t hBmeas φt hM hw_pred
     hw_cont hw_bdd
-  rw [itoIntegralAgainst_weightLp hB t hBmeas φt hw_pred hw_bdd
+  rw [itoIntegralAgainst_integrandLp hB t hBmeas φt hw_pred hw_bdd
     (processToLpPredictable t hBmeas hθ_pred hθ_bdd) ?_] at h
   · refine h.congr_right ?_
     filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont

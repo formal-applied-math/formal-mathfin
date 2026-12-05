@@ -30,8 +30,6 @@ Generalized to an arbitrary common filtration for Heston, 2026-10-18.
 
 ## Main results
 
-* `uncurry_coe_add`
-* `uncurry_coe_smul`
 * `assembly_isometry`
 * `itoSimple_iocSPT`: the elementary Itô integral of `𝟙_{(a, b] × F}` is `𝟙_F (B_b − B_a)`
 
@@ -52,7 +50,7 @@ open MathFin.ItoIntegralL2
   (ae_fst_ne_zero_prod timeMeasure_Ioc_inter timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory
 open MathFin.FilteredIto.CommonNoise
-open MathFin.FilteredIto.CommonPredictable (iocSPT)
+open MathFin.FilteredIto.CommonPredictable (iocSPT uncurry_coe_add uncurry_coe_smul)
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -321,16 +319,6 @@ noncomputable def itoAssembly (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
     congr 1
     exact itoSimple_smul hBmeas c V
 
-lemma uncurry_coe_add (_hBmeas : ∀ t, Measurable (B t))
-    (V W : SimpleProcess ℝ ℱ) :
-    Function.uncurry ⇑(V + W) = Function.uncurry ⇑V + Function.uncurry ⇑W := by
-  rw [SimpleProcess.coe_add]; rfl
-
-lemma uncurry_coe_smul (_hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
-    (V : SimpleProcess ℝ ℱ) :
-    Function.uncurry ⇑(c • V) = c • Function.uncurry ⇑V := by
-  rw [SimpleProcess.coe_smul]; rfl
-
 /-- Linear embedding of simple processes into the predictable L² space. -/
 noncomputable def simpleAssembly (hBmeas : ∀ t, Measurable (B t)) :
     SimpleProcess ℝ ℱ
@@ -340,12 +328,12 @@ noncomputable def simpleAssembly (hBmeas : ∀ t, Measurable (B t)) :
     rw [simpleProcessL2, simpleProcessL2, simpleProcessL2,
         ← MemLp.toLp_add (memLp_uncurry_trim hBmeas V) (memLp_uncurry_trim hBmeas W)]
     congr 1
-    exact uncurry_coe_add hBmeas V W
+    exact uncurry_coe_add ℱ V W
   map_smul' c V := by
     rw [simpleProcessL2, simpleProcessL2, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_uncurry_trim hBmeas V)]
     congr 1
-    exact uncurry_coe_smul hBmeas c V
+    exact uncurry_coe_smul ℱ c V
 
 theorem assembly_isometry (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) :

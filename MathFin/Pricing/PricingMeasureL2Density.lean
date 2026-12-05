@@ -92,7 +92,7 @@ MSC 60G44, JEL G13
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
 namespace MathFin
 namespace PricingMeasureL2Density
 
@@ -198,7 +198,8 @@ theorem gainsFunctional_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ t, Measurable
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
     (V : TBoundedSP T (natFiltration hBmeas)) :
     gainsFunctional hB T hBmeas σ D
-      (simpleAssemblyOfMeasure T hBmeas (bracketMeasure (μ := μ) T hBmeas σ) V) = 0 := by
+      (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas σ) V) = 0
+          := by
   rw [simpleAssemblyOfMeasure_eq_sum_bands, map_sum]
   refine Finset.sum_eq_zero fun p hp ↦ ?_
   exact gainsFunctional_bandLp T hBmeas σ hD hQ hSmod hmart V hp

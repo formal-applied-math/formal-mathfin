@@ -348,18 +348,15 @@ surely
 `f(T, X_T) − f(0, x₀) = ∫₀ᵀ f_x(s, X_s) dM_s + ∫₀ᵀ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds`,
 
 where `∫ f_x(·, X) dM` is the integral against `M` of the class of the weight `f_x(s, X_s)`
-(`weightLp`). -/
+(`integrandLp`). -/
 theorem ito_formula_adapted_td_against {Ct C₁ C₂ : ℝ} (hbt : ∀ t x, |f_t t x| ≤ Ct)
     (hbx : ∀ t x, |f_x t x| ≤ C₁) (hbxx : ∀ t x, |f_xx t x| ≤ C₂) :
     (fun ω ↦ f T (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hadap hcont hbdd)
         x₀ b T ω) - f 0 x₀) =ᵐ[μ] fun ω ↦
       itoIntegralAgainstCLM hB T hBmeas (processToLp T hBmeas hadap hcont hbdd)
-          (weightLp T hBmeas (processToLp T hBmeas hadap hcont hbdd)
-            (comp_time_adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont
-              (processToLp (μ := μ) T hBmeas hadap hcont hbdd) hb_adap hb_cont hb_bdd x₀
-              hf_x_cont)
-            fun s ω ↦ hbx s (adaptedItoProcess T hBmeas
-              (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω)) ω
+          (integrandLp T hBmeas (processToLp T hBmeas hadap hcont hbdd)
+              (fun s ω ↦ f_x s (adaptedItoProcess T hBmeas
+              (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω))) ω
         + ∫ s in Ioc 0 T, (f_t s (adaptedItoProcess T hBmeas
               (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω)
             + f_x s (adaptedItoProcess T hBmeas
@@ -600,7 +597,7 @@ with `f'`, `f''` bounded, almost surely
 
 `f(X_T) − f(x₀) = ∫₀ᵀ f'(X) dM + ∫₀ᵀ (f'(X_s) b_s + ½ f''(X_s) σ_s²) ds`,
 
-where `∫ f'(X) dM` is the integral against `M` of the class of the weight `f'(X)` (`weightLp`).
+where `∫ f'(X) dM` is the integral against `M` of the class of the weight `f'(X)` (`integrandLp`).
 The case `f_t = 0` of `ito_formula_adapted_td_against`. -/
 theorem ito_formula_adapted_against {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
     (hf' : ∀ x, HasDerivAt f' (f'' x) x) (hf'' : Continuous f'') {C₁ C₂ : ℝ}
@@ -608,11 +605,9 @@ theorem ito_formula_adapted_against {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDer
     (fun ω ↦ f (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hadap hcont hbdd)
         x₀ b T ω) - f x₀) =ᵐ[μ] fun ω ↦
       itoIntegralAgainstCLM hB T hBmeas (processToLp T hBmeas hadap hcont hbdd)
-          (weightLp T hBmeas (processToLp T hBmeas hadap hcont hbdd)
-            (comp_adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont _ hb_adap hb_cont
-              hb_bdd x₀ (Differentiable.continuous fun x ↦ (hf' x).differentiableAt))
-            fun s ω ↦ hf1 (adaptedItoProcess T hBmeas
-              (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω)) ω
+          (integrandLp T hBmeas (processToLp T hBmeas hadap hcont hbdd)
+              (fun s ω ↦ f' (adaptedItoProcess T hBmeas
+              (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω))) ω
         + ∫ s in Ioc 0 T, (f' (adaptedItoProcess T hBmeas
               (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω) * b s ω
             + 1 / 2 * (f'' (adaptedItoProcess T hBmeas
@@ -651,7 +646,7 @@ theorem ito_formula_adapted {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (
             + 1 / 2 * (f'' (adaptedItoProcess T hBmeas
               (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b s ω)
               * σ s ω ^ 2)) ∂timeMeasure := by
-  rw [← itoIntegralAgainst_weightLp hB T hBmeas _
+  rw [← itoIntegralAgainst_integrandLp hB T hBmeas _
     (comp_adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont _ hb_adap hb_cont hb_bdd
       x₀ (Differentiable.continuous fun x ↦ (hf' x).differentiableAt))
     (fun s ω ↦ hf1 _) _ ?_]
@@ -687,7 +682,7 @@ theorem tendstoInMeasure_riemannStieltjes_itoIntegral {f' : ℝ → ℝ} (hf'c :
   set φT := processToLp (μ := μ) T hBmeas hadap hcont hbdd
   have hpred := comp_adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont φT hb_adap
     hb_cont hb_bdd x₀ hf'c
-  rw [← itoIntegralAgainst_weightLp hB T hBmeas φT hpred (fun s ω ↦ hf1 _) _ ?_]
+  rw [← itoIntegralAgainst_integrandLp hB T hBmeas φT hpred (fun s ω ↦ hf1 _) _ ?_]
   · exact tendstoInMeasure_riemannStieltjes hB T hBmeas φT
       (fun t ht ↦ itoContinuousMod_modification hB T hBmeas hBcont φT ht) hpred
       ((ae_continuousOn_adaptedItoProcess hB T hBmeas hBcont φT hb_cont hb_bdd x₀).mono

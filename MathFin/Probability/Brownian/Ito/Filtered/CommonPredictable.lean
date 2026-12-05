@@ -74,12 +74,21 @@ instance (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
   unfold trimMeasureT
   infer_instance
 
-lemma memLp_uncurry_trim_T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
-    (V : SimpleProcess ℝ ℱ) :
-    MemLp (Function.uncurry ⇑V) 2 (trimMeasureT (μ := μ) T ℱ) := by
+/-- A simple process is bounded (`SimpleProcess.coe_bounded`), so it is square-integrable against
+**any** finite measure on the predictable σ-algebra. -/
+lemma memLp_uncurry_of_isFiniteMeasure (ℱ : Filtration ℝ≥0 mΩ)
+    (ν : @Measure (ℝ≥0 × Ω) ℱ.predictable) [IsFiniteMeasure ν] (V : SimpleProcess ℝ ℱ) :
+    MemLp (Function.uncurry ⇑V) 2 ν := by
   obtain ⟨C, hC⟩ := V.coe_bounded
   exact MemLp.of_bound V.isStronglyPredictable.aestronglyMeasurable C
-    (Eventually.of_forall fun z => hC z.1 z.2)
+    (Eventually.of_forall fun z ↦ hC z.1 z.2)
+
+omit [IsProbabilityMeasure μ] in
+/-- A simple process is square-integrable for the trim measure of horizon `T`. -/
+lemma memLp_uncurry_trim_T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+    (V : SimpleProcess ℝ ℱ) :
+    MemLp (Function.uncurry ⇑V) 2 (trimMeasureT (μ := μ) T ℱ) :=
+  memLp_uncurry_of_isFiniteMeasure ℱ _ V
 
 lemma uncurry_coe_add (ℱ : Filtration ℝ≥0 mΩ) (V W : SimpleProcess ℝ ℱ) :
     Function.uncurry ⇑(V + W) = Function.uncurry ⇑V + Function.uncurry ⇑W := by
@@ -180,6 +189,7 @@ lemma memLp_prod_of_lp (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     MemLp (⇑φ) 2 ((timeMeasureT T).prod μ) :=
   memLp_of_memLp_trim ℱ.predictable_le_prod (Lp.memLp φ)
 
+omit [IsProbabilityMeasure μ] in
 /-- Simple process as a predictable square-integrable kernel on the finite horizon. -/
 noncomputable def simpleProcessL2T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     (V : SimpleProcess ℝ ℱ) :
@@ -216,23 +226,37 @@ lemma uncurry_eq_zero_of_lt {T : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ}
   intro _
   exact lt_of_le_of_lt (V.property p hp) ht
 
-/-- Linear map from horizon-bounded simple processes into predictable L². -/
-noncomputable def simpleAssemblyT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
-    TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) where
-  toFun V := simpleProcessL2T T ℱ V.val
+/-- **The weighted simple-process embedding**: the horizon-bounded simple processes into `L²(ν)`
+for an arbitrary finite predictable measure `ν`. -/
+noncomputable def simpleAssemblyOfMeasure (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+    (ν : @Measure (ℝ≥0 × Ω) ℱ.predictable) [IsFiniteMeasure ν] :
+    TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 ν where
+  toFun V := (memLp_uncurry_of_isFiniteMeasure ℱ ν V.val).toLp _
   map_add' V W := by
-    show simpleProcessL2T T ℱ ((V + W).val) = _
-    rw [Submodule.coe_add, simpleProcessL2T, simpleProcessL2T, simpleProcessL2T,
-        ← MemLp.toLp_add (memLp_uncurry_trim_T T ℱ V.val)
-          (memLp_uncurry_trim_T T ℱ W.val)]
+    change (memLp_uncurry_of_isFiniteMeasure ℱ ν (V + W : TBoundedSP T ℱ).val).toLp _ = _
+    rw [Submodule.coe_add,
+      ← MemLp.toLp_add (memLp_uncurry_of_isFiniteMeasure ℱ ν V.val)
+        (memLp_uncurry_of_isFiniteMeasure ℱ ν W.val)]
     congr 1
     exact uncurry_coe_add ℱ V.val W.val
   map_smul' c V := by
-    show simpleProcessL2T T ℱ ((c • V).val) = _
-    rw [Submodule.coe_smul, simpleProcessL2T, simpleProcessL2T, RingHom.id_apply,
-        ← MemLp.toLp_const_smul c (memLp_uncurry_trim_T T ℱ V.val)]
+    change (memLp_uncurry_of_isFiniteMeasure ℱ ν (c • V : TBoundedSP T ℱ).val).toLp _ = _
+    rw [Submodule.coe_smul, RingHom.id_apply,
+      ← MemLp.toLp_const_smul c (memLp_uncurry_of_isFiniteMeasure ℱ ν V.val)]
     congr 1
     exact uncurry_coe_smul ℱ c V.val
+
+lemma coeFn_simpleAssemblyOfMeasure (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+    (ν : @Measure (ℝ≥0 × Ω) ℱ.predictable) [IsFiniteMeasure ν] (V : TBoundedSP T ℱ) :
+    ⇑(simpleAssemblyOfMeasure T ℱ ν V) =ᵐ[ν] Function.uncurry ⇑V.val :=
+  (memLp_uncurry_of_isFiniteMeasure ℱ ν V.val).coeFn_toLp
+
+omit [IsProbabilityMeasure μ] in
+/-- Linear map from horizon-bounded simple processes into predictable L²: the weighted embedding
+for the trim measure. -/
+noncomputable def simpleAssemblyT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
+    TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  simpleAssemblyOfMeasure T ℱ _
 
 lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
     (ℱ : Filtration ℝ≥0 mΩ)
