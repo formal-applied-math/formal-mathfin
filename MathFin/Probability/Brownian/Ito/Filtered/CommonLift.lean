@@ -26,8 +26,6 @@ CIR integrands into the joint Brownian filtration.
 ## Main results
 
 * `process_commutes`
-* `integral_natural_eq`
-* `process_natural_eq`
 
 ## References
 
@@ -205,36 +203,5 @@ theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → �
       CommonProcessGeneral.itoProcessCLM_simpleAssemblyT]
     rfl
   exact congrFun he f
-
-/-- Compatibility with the old natural-filtration integral. -/
-theorem integral_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-    (hm : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
-    itoIntegralCLMT (hB.isFilteredPreBrownian hm) T f =
-      MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm f := by
-  have he := (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hm)).equalizer
-    (itoIntegralCLMT (hB.isFilteredPreBrownian hm) T).continuous
-    (MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm).continuous
-  apply congrFun (he ?_) f
-  funext V
-  let W : TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := ⟨V.1, V.2⟩
-  exact (itoIntegralCLMT_simpleAssembly (hB.isFilteredPreBrownian hm) T W).trans
-    (MathFin.ItoIntegralCLM.itoIntegralCLM_simpleAssemblyHorizon hB T hm V).symm
-
-
-theorem process_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-    (hm : ∀ t, Measurable (B t)) (T t : ℝ≥0)
-    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
-    CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm f =
-      MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm f := by
-  have he := (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hm)).equalizer
-    (CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm).continuous
-    (MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm).continuous
-  apply congrFun (he ?_) f
-  funext V
-  let W : TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := ⟨V.1, V.2⟩
-  exact (CommonProcessGeneral.itoProcessCLM_simpleAssemblyT (hB.isFilteredPreBrownian hm) T t hm
-        W).trans
-    (MathFin.ItoIntegralProcessGeneral.itoProcessCLM_simpleAssemblyHorizon hB T t hm V).symm
 
 end MathFin.FilteredIto.CommonLift

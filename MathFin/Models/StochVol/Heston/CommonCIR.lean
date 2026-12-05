@@ -57,11 +57,10 @@ theorem continuous_integral_natural_lift (hB : IsFilteredPreBrownian B ℱ μ) (
   intro t ht
   have he := process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
         hB.measurable_eval) hB T t H
-  have hn := process_natural_eq hB.toIsPreBrownianReal hB.measurable_eval T t H
   have hp := CommonContinuous.itoContinuousMod_modification hB T hB.measurable_eval hc
     (lpLift (natural_le hB) T H) ht
   have hval := hp.trans (Filter.Eventually.of_forall fun ω ↦
-    congrArg (fun z : Lp ℝ 2 μ ↦ z ω) (he.trans hn))
+    congrArg (fun z : Lp ℝ 2 μ ↦ z ω) he)
   exact hval.trans (MathFin.ItoIntegralProcessContinuousModification.itoContinuousMod_modification
     hB.toIsPreBrownianReal T hB.measurable_eval hc H ht).symm
 

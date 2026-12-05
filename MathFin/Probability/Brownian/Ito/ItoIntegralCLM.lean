@@ -7,18 +7,20 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralL2Dense
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 
 /-!
 # The horizon-`T` Itô integral is the infinite-horizon one on the band `(0,T]`
 
-`itoIntegralCLM : Lp ℝ 2 trimMeasureT →L[ℝ] Lp ℝ 2 μ` is **defined** as the infinite-horizon
-Itô integral `itoIntegralL2` (`ItoIntegralL2Dense`) composed with `bandExtend T`, the extension
-by zero of a `[0,T]` integrand to the `[0,∞)` predictable `L²` (a linear isometry, with
-`restrictToBand T`, the `Lp` inclusion for `trimMeasureT T ≤ trim_full`, as left inverse).
-There is no second extension argument: linearity, continuity and the isometry
-(`itoIntegralCLM_norm`) are those of `itoIntegralL2` and `bandExtend`, and the value on
-`T`-bounded simple processes (`itoIntegralCLM_simpleAssemblyHorizon`) is
-`bandExtend_simpleAssemblyHorizon` followed by `itoIntegralL2_simpleAssembly`.
+`itoIntegralCLM : Lp ℝ 2 trimMeasureT →L[ℝ] Lp ℝ 2 μ` is the filtered integral
+`CommonIntegral.itoIntegralCLMT` at the natural filtration (an abbreviation): there is one
+construction of the integral, the extension of the elementary one by density, and the isometry
+(`itoIntegralCLM_norm`) and the value on `T`-bounded simple processes
+(`itoIntegralCLM_simpleAssemblyHorizon`) are the filtered ones. The infinite-horizon integral
+`itoIntegralL2` (`ItoIntegralL2Dense`) composed with `bandExtend T`, the extension by zero of a
+`[0,T]` integrand to the `[0,∞)` predictable `L²` (a linear isometry, with `restrictToBand T`, the
+`Lp` inclusion for `trimMeasureT T ≤ trim_full`, as left inverse), is the same map
+(`itoIntegralCLM_apply`, by density of the simple processes).
 
 The density of the horizon-`T` simple processes (`CommonPredictable.simpleAssemblyT_denseRange`)
     stays: it is the
@@ -30,8 +32,7 @@ reduce statements about `itoIntegralCLM` to simple processes.
 * `monoMeasureLp`: the norm-`≤ 1` inclusion `Lp 2 μ →L[ℝ] Lp 2 ν` for `ν ≤ μ`.
 * `restrictToBand`: restriction of a `[0,∞)` predictable integrand to the band `[0,T]`.
 * `bandExtend`: extension by zero of a `[0,T]` integrand to the `[0,∞)` predictable `L²`.
-* `itoIntegralCLM`: the Itô integral on `[0,T]`, the infinite-horizon `itoIntegralL2` composed
-  with `bandExtend`.
+* `itoIntegralCLM`: the Itô integral on `[0,T]`, the filtered `itoIntegralCLMT` at `natFiltration`.
 
 ## Main results
 
@@ -280,17 +281,16 @@ lemma bandExtend_simpleAssemblyHorizon (T : ℝ≥0) (hBmeas : ∀ u, Measurable
 
 /-! ### The CLM `itoIntegralCLM` and its isometry -/
 
-/-- **The Itô integral on `[0,T]`**: the infinite-horizon integral `itoIntegralL2` of the
-integrand extended by zero (`bandExtend`). A continuous linear map as a composite of one. -/
-noncomputable def itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+/-- **The Itô integral on `[0,T]` for the natural filtration**: the filtered integral
+`CommonIntegral.itoIntegralCLMT` at `natFiltration hBmeas`, `B` being a Brownian motion for its own
+natural filtration (`IsPreBrownianReal.isFilteredPreBrownian`). There is one construction of the
+integral, the extension by density of the elementary integral, and this is its instance. Its
+description as the infinite-horizon `itoIntegralL2` of the integrand extended by zero is
+`itoIntegralCLM_apply`. -/
+noncomputable abbrev itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ] Lp ℝ 2 μ :=
-  (itoIntegralL2 hB hBmeas).comp (bandExtend T hBmeas).toContinuousLinearMap
-
-theorem itoIntegralCLM_apply (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    itoIntegralCLM hB T hBmeas φ = itoIntegralL2 hB hBmeas (bandExtend T hBmeas φ) :=
-  rfl
+  FilteredIto.CommonIntegral.itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
 
 /-- **The CLM agrees with the elementary Itô integral on a simple embedding**:
 `itoIntegralCLM (simpleAssemblyT V) = itoSimpleLp V`. The bridge every consumer of the CLM
@@ -299,16 +299,29 @@ crosses to get back to the finite increment sum `∑ V(p)·(B_{p.2} − B_{p.1})
 theorem itoIntegralCLM_simpleAssemblyHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (V : TBoundedSP T (natFiltration hBmeas)) :
     itoIntegralCLM hB T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
-      = FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val := by
-  rw [itoIntegralCLM_apply, bandExtend_simpleAssemblyHorizon, itoIntegralL2_simpleAssembly]
+      = FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val :=
+  FilteredIto.CommonIntegral.itoIntegralCLMT_simpleAssembly (hB.isFilteredPreBrownian hBmeas) T V
+
+/-- The `[0,T]` integral is the infinite-horizon integral of the integrand extended by zero: both
+are continuous and agree on the dense simple processes. -/
+theorem itoIntegralCLM_apply (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    itoIntegralCLM hB T hBmeas φ = itoIntegralL2 hB hBmeas (bandExtend T hBmeas φ) :=
+  congrFun ((simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas)).equalizer
+    (itoIntegralCLM hB T hBmeas).continuous
+    ((itoIntegralL2 hB hBmeas).continuous.comp (bandExtend T hBmeas).continuous)
+    (funext fun V ↦ by
+      simp only [Function.comp_apply]
+      rw [itoIntegralCLM_simpleAssemblyHorizon, bandExtend_simpleAssemblyHorizon,
+        itoIntegralL2_simpleAssembly])) φ
 
 /-- **The continuous-time Itô isometry on `[0,T]`.** For every
 `f ∈ Lp 2 trim_T`, `‖itoIntegralCLM f‖ = ‖f‖`. -/
 theorem itoIntegralCLM_norm (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ‖itoIntegralCLM hB T hBmeas f‖ = ‖f‖ := by
-  rw [itoIntegralCLM_apply, itoIntegralL2_norm, LinearIsometry.norm_map]
+    ‖itoIntegralCLM hB T hBmeas f‖ = ‖f‖ :=
+  FilteredIto.CommonIntegral.itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T f
 
 end ItoIntegralCLM
 end MathFin
