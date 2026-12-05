@@ -52,6 +52,8 @@ martingale representation, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
@@ -121,8 +123,8 @@ theorem europeanCall_hedge_in_price {μ : Measure Ω} [IsProbabilityMeasure μ] 
     (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0} (hT : 0 < (T : ℝ))
     {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
-    (vol : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hvol : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (vol : ℝ≥0 × Ω → ℝ) z ≠ 0) :
+    (vol : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hvol : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (vol : ℝ≥0 × Ω → ℝ) z ≠ 0) :
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas vol),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]

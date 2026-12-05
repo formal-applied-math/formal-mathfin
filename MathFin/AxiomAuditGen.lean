@@ -53,17 +53,17 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.AdaptedQuadraticVariation.tendsto_weighted_qv_adapted
 
-/-- info: 'MathFin.AdaptedRiemannStieltjes.coeFn_mulLI_weightLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.AdaptedRiemannStieltjes.coeFn_mulLI_integrandLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.AdaptedRiemannStieltjes.coeFn_mulLI_weightLp
+#print axioms MathFin.AdaptedRiemannStieltjes.coeFn_mulLI_integrandLp
+
+/-- info: 'MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_integrandLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_integrandLp
 
 /-- info: 'MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_stepσ' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_stepσ
-
-/-- info: 'MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_weightLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.AdaptedRiemannStieltjes.itoIntegralAgainst_weightLp
 
 /-- info: 'MathFin.AdaptedRiemannStieltjes.tendsto_integral_sq_riemannStieltjes_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

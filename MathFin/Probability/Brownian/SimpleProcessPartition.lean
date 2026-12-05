@@ -9,20 +9,21 @@ public import MathFin.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp
 public import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcess
 
 /-! # Marshalling a `SimpleProcess` into single-partition `(s,c)` form (Girsanov Rung 1, Route B)
 
 The simple-θ Girsanov theorem `MathFin.isExpQMartingale_BthetaSimple` consumes a **single monotone
 partition** `s : ℕ → ℝ≥0` with `𝓕_{s i}`-measurable multipliers `c : ℕ → Ω → ℝ`. The Itô-integral
-density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssemblyHorizon_denseRange`)
+density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssembly_T_denseRange`)
 is indexed by `ProbabilityTheory.SimpleProcess`, whose `value : (ℝ≥0 × ℝ≥0) →₀ (Ω → ℝ)` is a
 `Finsupp`
 over **arbitrary overlapping intervals**. This file marshals the latter into the former: sort all
 interval endpoints into a common partition, and read the per-cell multiplier off the process value.
 
 The payoff (downstream): a bounded predictable θ is approximated in `L²` by clamped simple processes
-`Vⁿ` (free from `simpleAssemblyHorizon_denseRange` + `clampSP`), each marshalled to `(sⁿ, cⁿ)`, so
+`Vⁿ` (free from `simpleAssembly_T_denseRange` + `clampSP`), each marshalled to `(sⁿ, cⁿ)`, so
 the simple exponential-martingale identity passes to the limit exactly as in the continuous-adapted
 case.
 
@@ -61,12 +62,17 @@ step process, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open MathFin.FilteredIto.CommonL2 (itoSimple memLp_itoSimple)
+open MathFin.FilteredIto.CommonIntegral (itoAssemblyT)
 open MathFin.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply)
 open ItoIntegralRiemannBridge
 
@@ -400,7 +406,7 @@ the uniform grid replaced by the marshalled partition and `θ(tₖ)` replaced by
 preserved by `clampM`) and bounded by `C`; each cell has right endpoint `≤ T`. -/
 noncomputable def marshalStepSP (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
-    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) : TBoundedSP T hBmeas :=
+    {C : ℝ} (hC : 0 ≤ C) (N : ℕ) : TBoundedSP T (natFiltration hBmeas) :=
   ∑ i ∈ (Finset.range N).attach,
     stepSP hBmeas (a := marshalPart hBmeas T V i.1) (b := marshalPart hBmeas T V (i.1 + 1))
       (marshalPart_mono hBmeas T V hle (Nat.le_succ i.1))
@@ -541,14 +547,15 @@ section Convergence
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- On `trimMeasure` (supported on `(0, T] × Ω`), the uncurried clamped marshalled process equals
+/-- On `trimMeasureT` (supported on `(0, T] × Ω`), the uncurried clamped marshalled process equals
 `clampM C (⇑V)`. -/
 lemma uncurry_marshalStepSP_ae_eq_clamp (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
     {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart hBmeas T V N = T) :
     Function.uncurry ⇑(marshalStepSP hBmeas T V hle hC N).val
-      =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ clampM C (Function.uncurry ⇑V z) := by
-  have hsupp := ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ clampM C (Function.uncurry ⇑V z) :=
+          by
+  have hsupp := ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)
   filter_upwards [hsupp] with z hz
   exact uncurry_marshalStepSP_eq_clamp hBmeas T V hle hC hmpN hz.1 hz.2 z.2
 
@@ -561,17 +568,18 @@ lemma norm_simpleAssembly_marshalStepSP_sub_le (hBmeas : ∀ t, Measurable (B t)
     {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart hBmeas T V N = T)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
     (hbdd : ∀ t ω, |θ t ω| ≤ C) :
-    ‖simpleAssemblyHorizon (μ := μ) T hBmeas (marshalStepSP hBmeas T V hle hC N)
+    ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (marshalStepSP hBmeas T V hle hC N)
         - processToLpPredictable (μ := μ) T hBmeas hpred hbdd‖
-      ≤ ‖simpleAssemblyHorizon (μ := μ) T hBmeas ⟨V, hle⟩
+      ≤ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) ⟨V, hle⟩
         - processToLpPredictable (μ := μ) T hBmeas hpred hbdd‖ := by
-  have hf1 := memLp_uncurry_trimMeasure (μ := μ) T hBmeas (marshalStepSP hBmeas T V hle hC N).val
-  have hfV := memLp_uncurry_trimMeasure (μ := μ) T hBmeas V
+  have hf1 := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas)
+      (marshalStepSP hBmeas T V hle hC N).val
+  have hfV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V
   have hg := memLp_uncurry_of_bdd_predictable (μ := μ) T hBmeas hpred hbdd
-  have hLHS : simpleAssemblyHorizon (μ := μ) T hBmeas (marshalStepSP hBmeas T V hle hC N)
+  have hLHS : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (marshalStepSP hBmeas T V hle hC N)
       - processToLpPredictable (μ := μ) T hBmeas hpred hbdd
       = hf1.toLp _ - hg.toLp _ := rfl
-  have hRHS : simpleAssemblyHorizon (μ := μ) T hBmeas ⟨V, hle⟩
+  have hRHS : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) ⟨V, hle⟩
       - processToLpPredictable (μ := μ) T hBmeas hpred hbdd
       = hfV.toLp _ - hg.toLp _ := rfl
   rw [hLHS, hRHS, ← MemLp.toLp_sub hf1 hg, ← MemLp.toLp_sub hfV hg, Lp.norm_toLp, Lp.norm_toLp]
@@ -591,10 +599,10 @@ variation): each is a continuous functional of the integrand, read off along thi
 theorem tendsto_simpleAssembly_marshalStepSP (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas
+    Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
         (marshalStepSP hBmeas T (V n).val (V n).property hC
           ((marshalEndpoints hBmeas T (V n).val).card - 1))) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)) := by
@@ -605,40 +613,40 @@ theorem tendsto_simpleAssembly_marshalStepSP (T : ℝ≥0)
     (marshalPart_card_sub_one hBmeas T (V n).val (V n).property) hpred hbdd
 
 /-- **The clamped approximant's Itô integral converges to `∫θ dB`.** Given a raw approximating
-sequence `V n → θ̂` in the integrand `L²` (from `simpleAssemblyHorizon_denseRange`), the *clamped*
-marshalled Itô integrals `itoAssemblyHorizon (marshalStepSP (V n))` converge in `L²(μ)` to
+sequence `V n → θ̂` in the integrand `L²` (from `simpleAssembly_T_denseRange`), the *clamped*
+marshalled Itô integrals `itoAssemblyT (marshalStepSP (V n))` converge in `L²(μ)` to
 `itoIntegralCLM θ̂ = ∫θ dB`. Proof: the contraction gives
-`simpleAssemblyHorizon (marshalStepSP (V n)) → θ̂` (`tendsto_simpleAssembly_marshalStepSP`), then
+`simpleAssemblyT (marshalStepSP (V n)) → θ̂` (`tendsto_simpleAssembly_marshalStepSP`), then
 the CLM is continuous and agrees with the elementary integral on simple processes. The predictable
 analogue of `tendstoInMeasure_riemannσ`'s `L²` input. -/
 theorem tendsto_itoAssembly_marshalStepSP (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    Tendsto (fun n ↦ itoAssemblyHorizon hB T hBmeas
+    Tendsto (fun n ↦ itoAssemblyT (hB.isFilteredPreBrownian hBmeas) T
         (marshalStepSP hBmeas T (V n).val (V n).property hC
           ((marshalEndpoints hBmeas T (V n).val).card - 1)))
       atTop (𝓝 (itoIntegralCLM hB T hBmeas
         (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) := by
-  have hbridge (W : TBoundedSP T hBmeas) :
-      itoIntegralCLM hB T hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas W)
-        = itoAssemblyHorizon hB T hBmeas W :=
+  have hbridge (W : TBoundedSP T (natFiltration hBmeas)) :
+      itoIntegralCLM hB T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
+        = itoAssemblyT (hB.isFilteredPreBrownian hBmeas) T W :=
     itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas W
   simpa only [Function.comp_def, hbridge] using
     ((itoIntegralCLM hB T hBmeas).continuous.tendsto _).comp
       (tendsto_simpleAssembly_marshalStepSP T hBmeas hpred hC hbdd V hV)
 
 /-- **A raw approximating sequence for `θ̂`.** From the density of the simple-process embedding,
-there is a sequence `V : ℕ → TBoundedSP` with `simpleAssemblyHorizon (V n) → θ̂`. -/
+there is a sequence `V : ℕ → TBoundedSP` with `simpleAssemblyT (V n) → θ̂`. -/
 lemma exists_approxSeq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
-    ∃ V : ℕ → TBoundedSP T hBmeas,
-      Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    ∃ V : ℕ → TBoundedSP T (natFiltration hBmeas),
+      Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
         (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)) := by
   obtain ⟨x, hx_mem, hx_tendsto⟩ := mem_closure_iff_seq_limit.mp
-    (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas
+    (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)
       (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))
   choose V hV using hx_mem
   exact ⟨V, by simpa only [hV] using hx_tendsto⟩
@@ -650,8 +658,8 @@ classes back as the genuine functions `itoSimple (marshalStepSP (V n))`. The pre
 theorem tendstoInMeasure_marshalStochSum (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     TendstoInMeasure μ (fun n ↦ itoSimple hBmeas
         (marshalStepSP hBmeas T (V n).val (V n).property hC
@@ -670,8 +678,8 @@ input the a.e.-subsequence set-integral engine of the assembly needs. -/
 theorem exists_subseq_marshalStochSum_ae (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T hBmeas)
-    (hV : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     (ns : ℕ → ℕ) (hns : Tendsto ns atTop atTop) :
     ∃ ms : ℕ → ℕ, StrictMono ms ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoSimple hBmeas

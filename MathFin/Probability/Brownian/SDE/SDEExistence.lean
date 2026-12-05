@@ -17,7 +17,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 
 The strong solution of `dX = b(X)dt + σ(X)dB`, `X₀ = η` is the fixed point of the Picard iterate
 `Φ(X)_t = η + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ σ(X_s) dB_s`, built as a self-map of the predictable `L²` space
-`E := Lp ℝ 2 (trimMeasure T)`. Both analytic terms already land back in `E` — the drift as a
+`E := Lp ℝ 2 (trimMeasureT T)`. Both analytic terms already land back in `E` — the drift as a
 genuine CLM `driftProcessAssembled : E →L[ℝ] E`, the Itô term as the element-valued linear map
 `itoProcessAssembled : E → E` (built from a continuous modification, so *not* a CLM — its linearity
 is re-established a.e.). This file wires them into the Picard map, proves the contraction estimate
@@ -92,6 +92,9 @@ Lipschitz coefficients, existence and uniqueness, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -117,8 +120,8 @@ predictable process `X ∈ E`: `f(0)·1 + (f − f 0)∘X`. The centered part la
 added back as a genuine element of `E` (finite measure). -/
 noncomputable def lipComp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (f : ℝ → ℝ) (L : ℝ≥0) (hf : LipschitzWith L f)
-    (X : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    (X : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   Lp.const 2 _ (f 0) + (lipschitz_sub_const hf).compLp (by simp) X
 
 /-- **The composition is `L`-Lipschitz in `X`** — the constant `f 0` cancels in the
@@ -126,7 +129,7 @@ difference, and `LipschitzWith.norm_compLp_sub_le` bounds the centered part. Thi
 per-coefficient Lipschitz factor of the Picard contraction. -/
 theorem lipComp_sub_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {f : ℝ → ℝ} {L : ℝ≥0} (hf : LipschitzWith L f)
-    (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖lipComp T hBmeas f L hf X - lipComp T hBmeas f L hf Y‖ ≤ (L : ℝ) * ‖X - Y‖ := by
   rw [lipComp, lipComp, add_sub_add_left_eq_sub]
   exact (lipschitz_sub_const hf).norm_compLp_sub_le (by simp) X Y
@@ -136,9 +139,9 @@ a self-map of `E`. Its fixed point is the strong solution of the SDE. -/
 noncomputable def picardMap (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (X : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (X : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   η_E + driftProcessAssembled T hBmeas (lipComp T hBmeas b Lb hb X)
       + itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ X)
 
@@ -148,7 +151,7 @@ and the pointwise-in-time (band energy) estimates below start from this decompos
 theorem picardMap_sub (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (η_E X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     picardMap hB T hBmeas hBcont hb hσ η_E X - picardMap hB T hBmeas hBcont hb hσ η_E Y
       = driftProcessAssembled (μ := μ) T hBmeas
           (lipComp T hBmeas b Lb hb X - lipComp T hBmeas b Lb hb Y)
@@ -165,7 +168,7 @@ For `T` small this constant is `< 1`, giving a contraction. -/
 theorem picardMap_contraction (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (η_E X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖picardMap hB T hBmeas hBcont hb hσ η_E X - picardMap hB T hBmeas hBcont hb hσ η_E Y‖
       ≤ ((T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ) * ‖X - Y‖ := by
   rw [picardMap_sub hB T hBmeas hBcont hb hσ η_E X Y]
@@ -193,7 +196,7 @@ condition on the horizon `T` given the Lipschitz constants). Packages
 theorem picardMap_contractingWith (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) :
     ContractingWith (Real.toNNReal ((T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ))
       (picardMap hB T hBmeas hBcont hb hσ η_E) := by
@@ -209,9 +212,9 @@ complete, nonempty metric space). -/
 noncomputable def picardSolution (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   (picardMap_contractingWith hB T hBmeas hBcont hb hσ η_E hc).fixedPoint _
 
 /-- **Existence + uniqueness** of the strong solution: `picardSolution` is a fixed point of
@@ -220,7 +223,7 @@ strong solution in `E` under the contraction condition. -/
 theorem picardMap_exists_unique_fixedPoint (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) :
     ∃! X, picardMap hB T hBmeas hBcont hb hσ η_E X = X := by
   refine ⟨picardSolution hB T hBmeas hBcont hb hσ η_E hc, ?_, fun Y hY ↦ ?_⟩
@@ -234,20 +237,21 @@ its time-localised form: the energy of the Picard difference on the band `(0, s]
 a Volterra integral `∫₀ˢ` of the energy of the input on `(0, u] × Ω`. The band energy is the
 quantity the Itô isometry already speaks (`itoProcessCLM_norm_sq`). -/
 
-/-- The **band energy** `∫_{(0,s]×Ω} Z² d(trimMeasure T)` of a predictable `L²` process: its `L²`
+/-- The **band energy** `∫_{(0,s]×Ω} Z² d(trimMeasureT T)` of a predictable `L²` process: its `L²`
 mass on the time band `(0, s]`. For `s = T` it is `‖Z‖²`. -/
 noncomputable def bandEnergy (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ℝ :=
-  ∫ z in Set.Ioc 0 s ×ˢ (Set.univ : Set Ω), (Z z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas)
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ :=
+  ∫ z in Set.Ioc 0 s ×ˢ (Set.univ : Set Ω), (Z z) ^ 2 ∂(trimMeasureT (μ := μ) T
+      (natFiltration hBmeas))
 
 omit [IsProbabilityMeasure μ] in
 theorem bandEnergy_nonneg (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : 0 ≤ bandEnergy T s hBmeas Z :=
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : 0 ≤ bandEnergy T s hBmeas Z :=
   integral_nonneg fun _ ↦ sq_nonneg _
 
 omit [IsProbabilityMeasure μ] in
 theorem monotone_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Monotone fun s ↦ bandEnergy T s hBmeas Z :=
   fun _ _ h ↦ setIntegral_mono_set (Lp.memLp Z).integrable_sq.integrableOn
     (ae_of_all _ fun _ ↦ sq_nonneg _)
@@ -255,29 +259,33 @@ theorem monotone_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 omit [IsProbabilityMeasure μ] in
 theorem bandEnergy_le_norm_sq (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : bandEnergy T s hBmeas Z ≤ ‖Z‖ ^ 2 := by
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : bandEnergy T s hBmeas Z ≤ ‖Z‖ ^
+        2 := by
   rw [bandEnergy, lp_two_norm_sq]
   exact setIntegral_le_integral (Lp.memLp Z).integrable_sq (ae_of_all _ fun _ ↦ sq_nonneg _)
 
 /-- The trim measure lives on `(0, T] × Ω`, so the band energy at the horizon is the full energy. -/
 theorem norm_sq_eq_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) : ‖Z‖ ^ 2 = bandEnergy T T hBmeas Z := by
-  have h : (trimMeasure (μ := μ) T hBmeas).restrict (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
-      = trimMeasure (μ := μ) T hBmeas :=
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ‖Z‖ ^ 2 = bandEnergy T T hBmeas
+        Z := by
+  have h : (trimMeasureT (μ := μ) T (natFiltration hBmeas)).restrict
+      (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
+      = trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
     Measure.restrict_eq_self_of_ae_mem
-      ((ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas).mono fun _ hz ↦ ⟨hz, Set.mem_univ _⟩)
+      ((ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)).mono fun _ hz ↦
+          ⟨hz, Set.mem_univ _⟩)
   rw [bandEnergy, lp_two_norm_sq, h]
 
 omit [IsProbabilityMeasure μ] in
 theorem bandEnergy_add_le (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z W : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (Z W : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     bandEnergy T s hBmeas (Z + W) ≤ 2 * bandEnergy T s hBmeas Z + 2 * bandEnergy T s hBmeas W := by
   have hZ := (Lp.memLp Z).integrable_sq.integrableOn
     (s := Set.Ioc 0 s ×ˢ (Set.univ : Set Ω))
   have hW := (Lp.memLp W).integrable_sq.integrableOn
     (s := Set.Ioc 0 s ×ˢ (Set.univ : Set Ω))
   have hsum : ∫ z in Set.Ioc 0 s ×ˢ (Set.univ : Set Ω), (2 * (Z z) ^ 2 + 2 * (W z) ^ 2)
-        ∂(trimMeasure (μ := μ) T hBmeas)
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = 2 * bandEnergy T s hBmeas Z + 2 * bandEnergy T s hBmeas W := by
     rw [integral_add (hZ.const_mul 2) (hW.const_mul 2), integral_const_mul, integral_const_mul,
       bandEnergy, bandEnergy]
@@ -290,12 +298,12 @@ theorem bandEnergy_add_le (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- `timeMeasure` restricted to a bounded time-interval `(0, s]` is finite. -/
 private instance isFiniteMeasure_timeMeasure_restrict_Ioc_zero (s : ℝ≥0) :
     IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) s)) :=
-  inferInstanceAs (IsFiniteMeasure (timeMeasureHorizon s))
+  inferInstanceAs (IsFiniteMeasure (timeMeasureT s))
 
 omit [IsProbabilityMeasure μ] in
 /-- The band energy is a bounded monotone, hence integrable, function of the band edge. -/
 theorem integrable_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (s : ℝ≥0) :
+    (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (s : ℝ≥0) :
     Integrable (fun u ↦ bandEnergy T u hBmeas Z) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) s)) :=
   Integrable.of_bound (monotone_bandEnergy T hBmeas Z).measurable.aestronglyMeasurable (‖Z‖ ^ 2)
     (ae_of_all _ fun u ↦ by
@@ -304,9 +312,9 @@ theorem integrable_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 /-- Restricting the predictable product to a band `(0, t] × Ω` restricts the time factor. -/
 theorem prod_restrict_band (T : ℝ≥0) {t : ℝ≥0} (htT : t ≤ T) :
-    ((timeMeasureHorizon T).prod μ).restrict (Set.Ioc (0 : ℝ≥0) t ×ˢ (Set.univ : Set Ω))
+    ((timeMeasureT T).prod μ).restrict (Set.Ioc (0 : ℝ≥0) t ×ˢ (Set.univ : Set Ω))
       = (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t)).prod μ := by
-  rw [← Measure.prod_restrict, Measure.restrict_univ, timeMeasureHorizon,
+  rw [← Measure.prod_restrict, Measure.restrict_univ, timeMeasureT,
     Measure.restrict_restrict measurableSet_Ioc,
     Set.inter_eq_left.2 (Set.Ioc_subset_Ioc_right htT)]
 
@@ -315,39 +323,41 @@ function `g`, the band energy over `(0, s]` is `∫₀ˢ 𝔼[g_t²] dt`. -/
 theorem bandEnergy_toLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {g : ℝ≥0 → Ω → ℝ}
     (hg : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
       (Function.uncurry g))
-    (hmem : MemLp (Function.uncurry g) 2 (trimMeasure (μ := μ) T hBmeas)) {s : ℝ≥0}
+    (hmem : MemLp (Function.uncurry g) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {s : ℝ≥0}
     (hsT : s ≤ T) :
     bandEnergy T s hBmeas (hmem.toLp _)
       = ∫ t in Set.Ioc (0 : ℝ≥0) s, ∫ ω, (g t ω) ^ 2 ∂μ ∂timeMeasure := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
-  have hband : MeasurableSet[𝓕.predictable] (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 s MeasurableSet.univ
+  have hband : MeasurableSet[(natFiltration hBmeas).predictable]
+      (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) 0 s
+        MeasurableSet.univ
   have hbandP : MeasurableSet (Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)) :=
     MeasurableSet.prod measurableSet_Ioc MeasurableSet.univ
-  have hint : Integrable (fun z ↦ (Function.uncurry g z) ^ 2) ((timeMeasureHorizon T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmem).integrable_sq
+  have hint : Integrable (fun z ↦ (Function.uncurry g z) ^ 2) ((timeMeasureT T).prod μ) :=
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmem).integrable_sq
   have h1 : bandEnergy T s hBmeas (hmem.toLp _)
       = ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     refine integral_congr_ae (ae_restrict_of_ae ?_)
     filter_upwards [hmem.coeFn_toLp] with z hz
     rw [hz]
-  have hsm : StronglyMeasurable[𝓕.predictable]
+  have hsm : StronglyMeasurable[(natFiltration hBmeas).predictable]
       ((Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω)).indicator
         (fun z ↦ (Function.uncurry g z) ^ 2)) :=
     (hg.pow 2).indicator hband
   have h2 : ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
-        ∂(trimMeasure (μ := μ) T hBmeas)
+        ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
       = ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
-        ∂((timeMeasureHorizon T).prod μ) := by
+        ∂((timeMeasureT T).prod μ) := by
     rw [← integral_indicator hband, ← integral_indicator hbandP]
-    exact (integral_trim (μ := (timeMeasureHorizon T).prod μ) 𝓕.predictable_le_prod hsm).symm
+    exact (integral_trim (μ := (timeMeasureT T).prod μ) (natFiltration hBmeas).predictable_le_prod
+        hsm).symm
   have h3 : ∫ z in Set.Ioc (0 : ℝ≥0) s ×ˢ (Set.univ : Set Ω), (Function.uncurry g z) ^ 2
-        ∂((timeMeasureHorizon T).prod μ)
+        ∂((timeMeasureT T).prod μ)
       = ∫ t in Set.Ioc (0 : ℝ≥0) s, ∫ ω, (g t ω) ^ 2 ∂μ ∂timeMeasure := by
     rw [setIntegral_prod _ hint.integrableOn]
     simp only [Measure.restrict_univ, Function.uncurry_apply_pair]
-    rw [timeMeasureHorizon, Measure.restrict_restrict measurableSet_Ioc,
+    rw [timeMeasureT, Measure.restrict_restrict measurableSet_Ioc,
       Set.inter_eq_left.2 (Set.Ioc_subset_Ioc_right hsT)]
   rw [h1, h2, h3]
 
@@ -356,7 +366,7 @@ of the assembled Itô process is the Volterra integral of the band energy of the
 (slice by slice the modification identity plus `itoProcessCLM_norm_sq`). -/
 theorem bandEnergy_itoProcessAssembled (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {s : ℝ≥0} (hsT : s ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {s : ℝ≥0} (hsT : s ≤ T) :
     bandEnergy T s hBmeas (itoProcessAssembled hB T hBmeas hBcont φ)
       = ∫ u in Set.Ioc (0 : ℝ≥0) s, bandEnergy T u hBmeas φ ∂timeMeasure := by
   rw [itoProcessAssembled,
@@ -375,8 +385,10 @@ theorem bandEnergy_itoProcessAssembled (hB : IsPreBrownianReal B μ) (T : ℝ≥
 
 theorem continuous_bandEnergy (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {s : ℝ≥0} (hsT : s ≤ T) :
-    Continuous fun Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) ↦ bandEnergy T s hBmeas Z := by
-  have h : (fun Z : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) ↦ bandEnergy T s hBmeas Z)
+    Continuous fun Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ↦ bandEnergy T s
+        hBmeas Z := by
+  have h : (fun Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ↦ bandEnergy T s hBmeas
+      Z)
       = fun Z ↦ ‖itoProcessCLM hB T s hBmeas Z‖ ^ 2 :=
     funext fun Z ↦ (itoProcessCLM_norm_sq hB hsT hBmeas Z).symm
   rw [h]
@@ -395,31 +407,32 @@ theorem lipschitzWith_itoProcessAssembled (hB : IsPreBrownianReal B μ) (T : ℝ
 of its drift is at most `s ∫₀ˢ (band energy of V on (0,u]) du`: pointwise Cauchy–Schwarz
 (`driftSimpleProcess_sq_le` at horizon `t`) gives `d_t² ≤ t∫₀ᵗ V²`, then Fubini on the band. -/
 theorem bandEnergy_driftSimpleProcessLp_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (V : TBoundedSP T hBmeas) {s : ℝ≥0} (hsT : s ≤ T) :
+    (V : TBoundedSP T (natFiltration hBmeas)) {s : ℝ≥0} (hsT : s ≤ T) :
     bandEnergy T s hBmeas (driftSimpleProcessLp (μ := μ) T hBmeas V.val)
       ≤ (s : ℝ) * ∫ u in Set.Ioc (0 : ℝ≥0) s,
-          bandEnergy T u hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V) ∂timeMeasure := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas
+          bandEnergy T u hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V) ∂timeMeasure
+              := by
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
-  have hmemV := memLp_uncurry_trimMeasure (μ := μ) T hBmeas V.val
-  have hpredD : StronglyMeasurable[𝓕.predictable]
+  have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val
+  have hpredD : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (driftSimpleProcess hBmeas V.val)) :=
     driftSimpleProcess_isStronglyPredictable hBmeas V.val
-  have hpredV : StronglyMeasurable[𝓕.predictable] (Function.uncurry ⇑V.val) :=
+  have hpredV : StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry ⇑V.val) :=
     V.val.isStronglyPredictable
-  have hsAsm : simpleAssemblyHorizon (μ := μ) T hBmeas V
+  have hsAsm : simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V
       = hmemV.toLp (Function.uncurry ⇑V.val) := rfl
   have hintD : Integrable (fun z ↦ (Function.uncurry (driftSimpleProcess hBmeas V.val) z) ^ 2)
-      ((timeMeasureHorizon T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmemD).integrable_sq
+      ((timeMeasureT T).prod μ) :=
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemD).integrable_sq
   have hintV : Integrable (fun z ↦ (Function.uncurry ⇑V.val z) ^ 2)
-      ((timeMeasureHorizon T).prod μ) :=
-    (memLp_of_memLp_trim 𝓕.predictable_le_prod hmemV).integrable_sq
+      ((timeMeasureT T).prod μ) :=
+    (memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV).integrable_sq
   -- the slice bound at a fixed time `t ≤ T`
   have hpt : ∀ t : ℝ≥0, t ≤ T →
       Integrable (fun ω ↦ (driftSimpleProcess hBmeas V.val t ω) ^ 2) μ →
       ∫ ω, (driftSimpleProcess hBmeas V.val t ω) ^ 2 ∂μ
-        ≤ (t : ℝ) * bandEnergy T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V) := by
+        ≤ (t : ℝ) * bandEnergy T t hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V) :=
+            by
     intro t htT hint_t
     have hintV_t : Integrable (fun z ↦ (Function.uncurry ⇑V.val z) ^ 2)
         ((timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t)).prod μ) := by
@@ -428,7 +441,7 @@ theorem bandEnergy_driftSimpleProcessLp_le (T : ℝ≥0) (hBmeas : ∀ t, Measur
     have hswap : ∫ ω, ∫ r in Set.Ioc (0 : ℝ≥0) t, (⇑V.val r ω) ^ 2 ∂timeMeasure ∂μ
         = ∫ r in Set.Ioc (0 : ℝ≥0) t, ∫ ω, (⇑V.val r ω) ^ 2 ∂μ ∂timeMeasure :=
       (integral_integral_swap (f := fun r ω ↦ (⇑V.val r ω) ^ 2) hintV_t).symm
-    have hsim : bandEnergy T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V)
+    have hsim : bandEnergy T t hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
         = ∫ r in Set.Ioc (0 : ℝ≥0) t, ∫ ω, (⇑V.val r ω) ^ 2 ∂μ ∂timeMeasure := by
       rw [hsAsm]
       exact bandEnergy_toLp T hBmeas (g := ⇑V.val) hpredV hmemV htT
@@ -452,7 +465,8 @@ theorem bandEnergy_driftSimpleProcessLp_le (T : ℝ≥0) (hBmeas : ∀ t, Measur
     exact h.mono_measure (Measure.restrict_mono (Set.Ioc_subset_Ioc_right hsT) le_rfl)
   rw [hL, ← integral_const_mul]
   refine integral_mono_ae hintDt
-    ((integrable_bandEnergy T hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V) s).const_mul _)
+    ((integrable_bandEnergy T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
+        s).const_mul _)
     ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc, hslice] with t ht hint_t
   exact (hpt t (ht.2.trans hsT) hint_t).trans
@@ -464,33 +478,34 @@ side being its exact Volterra form (`bandEnergy_itoProcessAssembled`). Proved on
 processes (`bandEnergy_driftSimpleProcessLp_le`) and extended by continuity of both sides. -/
 theorem bandEnergy_driftProcessAssembled_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    {s : ℝ≥0} (hsT : s ≤ T) (g : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    {s : ℝ≥0} (hsT : s ≤ T) (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     bandEnergy T s hBmeas (driftProcessAssembled T hBmeas g)
       ≤ (s : ℝ) * bandEnergy T s hBmeas (itoProcessAssembled hB T hBmeas hBcont g) := by
-  have hc1 : Continuous fun g' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) ↦
+  have hc1 : Continuous fun g' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ↦
       bandEnergy T s hBmeas (driftProcessAssembled T hBmeas g') :=
     (continuous_bandEnergy hB T hBmeas hsT).comp (driftProcessAssembled T hBmeas).continuous
-  have hc2 : Continuous fun g' : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) ↦
+  have hc2 : Continuous fun g' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ↦
       (s : ℝ) * bandEnergy T s hBmeas (itoProcessAssembled hB T hBmeas hBcont g') :=
     continuous_const.mul ((continuous_bandEnergy hB T hBmeas hsT).comp
       (lipschitzWith_itoProcessAssembled hB T hBmeas hBcont).continuous)
-  have key : ∀ V : TBoundedSP T hBmeas,
+  have key : ∀ V : TBoundedSP T (natFiltration hBmeas),
       bandEnergy T s hBmeas
-          (driftProcessAssembled T hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas V))
+          (driftProcessAssembled T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V))
         ≤ (s : ℝ) * bandEnergy T s hBmeas
-          (itoProcessAssembled hB T hBmeas hBcont (simpleAssemblyHorizon (μ := μ) T hBmeas V)) :=
+          (itoProcessAssembled hB T hBmeas hBcont (simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+              V)) :=
     fun V ↦ by
       rw [driftProcessAssembled_simpleAssembly,
         bandEnergy_itoProcessAssembled hB T hBmeas hBcont _ hsT]
       exact bandEnergy_driftSimpleProcessLp_le T hBmeas V hsT
-  exact DenseRange.induction_on (simpleAssemblyHorizon_denseRange (μ := μ) T hBmeas) g
+  exact DenseRange.induction_on (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)) g
     (isClosed_le hc1 hc2) key
 
 /-- **The coefficient composition, band by band.** Pointwise `|f x − f y| ≤ L|x − y|` integrates
 over any band: `‖𝟙_{(0,s]}(f∘X − f∘Y)‖² ≤ L²‖𝟙_{(0,s]}(X − Y)‖²`. -/
 theorem bandEnergy_lipComp_sub_le (T s : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {f : ℝ → ℝ} {L : ℝ≥0} (hf : LipschitzWith L f)
-    (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     bandEnergy T s hBmeas (lipComp T hBmeas f L hf X - lipComp T hBmeas f L hf Y)
       ≤ (L : ℝ) ^ 2 * bandEnergy T s hBmeas (X - Y) := by
   have key : ∀ a b : ℝ, (f a - f 0 - (f b - f 0)) ^ 2 ≤ (L : ℝ) ^ 2 * (a - b) ^ 2 := by
@@ -520,7 +535,7 @@ so the `L²` distance of `∫ σ(X) dB` and `∫ σ(Y) dB` is the `E`-distance o
 which an `Lσ`-Lipschitz `σ` bounds by `Lσ ‖X − Y‖`. -/
 theorem norm_itoIsometry_lipComp_sub_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {σ : ℝ → ℝ} {Lσ : ℝ≥0} (hσ : LipschitzWith Lσ σ)
-    (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖ItoIntegralCovariation.itoIsometry hB T hBmeas (lipComp T hBmeas σ Lσ hσ X)
         - ItoIntegralCovariation.itoIsometry hB T hBmeas (lipComp T hBmeas σ Lσ hσ Y)‖
       ≤ (Lσ : ℝ) * ‖X - Y‖ := by
@@ -533,7 +548,7 @@ theorem norm_itoIsometry_lipComp_sub_le (hB : IsPreBrownianReal B μ) (T : ℝ�
 (`itoProcessCLM_norm_sq`) followed by the Lipschitz bound `bandEnergy_lipComp_sub_le`. -/
 theorem norm_sq_itoProcessCLM_lipComp_sub_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) {σ : ℝ → ℝ} {Lσ : ℝ≥0} (hσ : LipschitzWith Lσ σ)
-    (X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {s : ℝ≥0} (hsT : s ≤ T) :
+    (X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {s : ℝ≥0} (hsT : s ≤ T) :
     ‖itoProcessCLM hB T s hBmeas (lipComp T hBmeas σ Lσ hσ X)
         - itoProcessCLM hB T s hBmeas (lipComp T hBmeas σ Lσ hσ Y)‖ ^ 2
       ≤ (Lσ : ℝ) ^ 2 * bandEnergy T s hBmeas (X - Y) := by
@@ -553,7 +568,7 @@ bounded by `bandEnergy_driftProcessAssembled_le`, the Itô term is exactly its V
 theorem bandEnergy_picardMap_sub_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {s : ℝ≥0} (hsT : s ≤ T) :
+    (η_E X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {s : ℝ≥0} (hsT : s ≤ T) :
     bandEnergy T s hBmeas
         (picardMap hB T hBmeas hBcont hb hσ η_E X - picardMap hB T hBmeas hBcont hb hσ η_E Y)
       ≤ picardRate T Lb Lσ *
@@ -608,7 +623,7 @@ estimate `bandEnergy_picardMap_sub_le`, using `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1
 theorem bandEnergy_picardMap_iterate_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (n : ℕ) :
+    (η_E X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (n : ℕ) :
     ∀ s : ℝ≥0, s ≤ T →
       bandEnergy T s hBmeas ((picardMap hB T hBmeas hBcont hb hσ η_E)^[n] X
           - (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] Y)
@@ -647,7 +662,7 @@ theorem bandEnergy_picardMap_iterate_le (hB : IsPreBrownianReal B μ) (T : ℝ�
 theorem picardMap_iterate_norm_sq_le (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E X Y : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (n : ℕ) :
+    (η_E X Y : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (n : ℕ) :
     ‖(picardMap hB T hBmeas hBcont hb hσ η_E)^[n] X
         - (picardMap hB T hBmeas hBcont hb hσ η_E)^[n] Y‖ ^ 2
       ≤ (picardRate T Lb Lσ * (T : ℝ)) ^ n / (n.factorial : ℝ) * ‖X - Y‖ ^ 2 :=
@@ -663,7 +678,7 @@ with a contracting iterate has a unique fixed point
 theorem picardMap_exists_unique_fixedPoint_any_horizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∃! X, picardMap hB T hBmeas hBcont hb hσ η_E X = X := by
   obtain ⟨n, hn⟩ : ∃ n : ℕ, (picardRate T Lb Lσ * (T : ℝ)) ^ n / (n.factorial : ℝ) < 1 / 4 :=
     ((FloorSemiring.tendsto_pow_div_factorial_atTop (picardRate T Lb Lσ * (T : ℝ))).eventually

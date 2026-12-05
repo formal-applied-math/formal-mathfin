@@ -71,6 +71,8 @@ MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFin
 namespace AdaptedQuadraticVariation
 
@@ -156,17 +158,17 @@ theorem norm_sq_increment_le {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
     measurableSet_predictable_Ioc_prod a b MeasurableSet.univ
   -- the density `σ²` is at most `C²`
-  have hbound : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+  have hbound : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       ‖(processToLp (μ := μ) T hBmeas hadap hcont hbdd : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
         ≤ ENNReal.ofReal (C ^ 2) := by
     filter_upwards [processToLp_coeFn (μ := μ) T hBmeas hadap hcont hbdd] with z hz
     rw [hz, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) (hbdd z.1 z.2) 2)
   -- the trim measure of the band is its length
-  have htrim : trimMeasure (μ := μ) T hBmeas (Set.Ioc a b ×ˢ (Set.univ : Set Ω))
+  have htrim : trimMeasureT (μ := μ) T (natFiltration hBmeas) (Set.Ioc a b ×ˢ (Set.univ : Set Ω))
       = ENNReal.ofReal ((b : ℝ) - a) := by
-    unfold trimMeasure
-    rw [trim_measurableSet_eq _ hS, Measure.prod_prod, measure_univ, mul_one, timeMeasureHorizon,
+    unfold trimMeasureT
+    rw [trim_measurableSet_eq _ hS, Measure.prod_prod, measure_univ, mul_one, timeMeasureT,
       Measure.restrict_apply measurableSet_Ioc,
       Set.inter_eq_left.2 (Set.Ioc_subset_Ioc zero_le hbT), timeMeasure_Ioc]
   have hle : bracketMeasure (μ := μ) T hBmeas (processToLp T hBmeas hadap hcont hbdd)

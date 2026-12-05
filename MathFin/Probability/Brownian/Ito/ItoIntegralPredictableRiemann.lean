@@ -52,6 +52,8 @@ MSC 60H05, MSC 60G07
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasure_T)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace ItoIntegralPredictable
@@ -77,12 +79,13 @@ integrand is a predictable `θ` that is square-integrable for both trimmed measu
 horizon (`itoIntegralCLM_cross_horizon`). -/
 theorem itoProcessCLM_toLp_eq_itoIntegralCLM {t : ℝ≥0} (htT : t ≤ T) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (hθT : MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) T hBmeas))
-    (hθt : MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) t hBmeas)) :
+    (hθT : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hθt : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) t (natFiltration hBmeas))) :
     itoProcessCLM hB T t hBmeas (hθT.toLp _) = itoIntegralCLM hB t hBmeas (hθt.toLp _) := by
   set g := (Iic t ×ˢ (univ : Set Ω)).indicator (Function.uncurry θ)
-  have hg {S : ℝ≥0} (hS : MemLp (Function.uncurry θ) 2 (trimMeasure (μ := μ) S hBmeas)) :
-      MemLp g 2 (trimMeasure (μ := μ) S hBmeas) :=
+  have hg {S : ℝ≥0} (hS : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) S
+      (natFiltration hBmeas))) :
+      MemLp g 2 (trimMeasureT (μ := μ) S (natFiltration hBmeas)) :=
     hS.of_le (hpred.indicator (measurableSet_predictable_Iic_prod
       (𝓕 := natFiltration (mΩ := mΩ) hBmeas) (i := t) MeasurableSet.univ)).aestronglyMeasurable
       (ae_of_all _ fun z ↦ norm_indicator_le_norm_self _ _)
@@ -104,7 +107,7 @@ theorem itoProcessCLM_toLp_eq_itoIntegralCLM {t : ℝ≥0} (htT : t ≤ T) {θ :
     rw [hp, hggt hpt]
   have hLp : (hg hθt).toLp g = hθt.toLp _ := by
     refine (MemLp.toLp_eq_toLp_iff _ _).2 ?_
-    filter_upwards [ae_fst_mem_Ioc_trimMeasure (μ := μ) t hBmeas] with z hz
+    filter_upwards [ae_fst_mem_Ioc_trimMeasure_T (μ := μ) t (natFiltration hBmeas)] with z hz
     exact hgle hz.2
   rw [hband, ← itoIntegralCLM_cross_horizon hB hBmeas htT (fun z hz ↦ hggt hz) (hg hθt) (hg hθT),
     hLp]
@@ -149,7 +152,7 @@ theorem tendstoInMeasure_riemannStieltjes_itoContinuousMod {t : ℝ≥0} (ht : t
   set φt := processToLp (μ := μ) t hBmeas hadap hcont hbdd
   have h := AdaptedRiemannStieltjes.tendstoInMeasure_riemannStieltjes hB t hBmeas φt hM hw_pred
     hw_cont hw_bdd
-  rw [itoIntegralAgainst_weightLp hB t hBmeas φt hw_pred hw_bdd
+  rw [itoIntegralAgainst_integrandLp hB t hBmeas φt hw_pred hw_bdd
     (processToLpPredictable t hBmeas hθ_pred hθ_bdd) ?_] at h
   · refine h.congr_right ?_
     filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont

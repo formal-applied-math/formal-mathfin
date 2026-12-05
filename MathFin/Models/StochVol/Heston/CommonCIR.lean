@@ -32,6 +32,8 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 noncomputable section
 namespace MathFin.Heston.CommonCIR
 open MathFin.FilteredIto
@@ -43,7 +45,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 theorem continuous_integral_natural_lift (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
-    (H : Lp ℝ 2 (MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hB.measurable_eval)) :
+    (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable_eval))) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       CommonContinuous.itoContinuousMod T hB.measurable_eval (lpLift (natural_le hB) T H) t ω =
         MathFin.FilteredIto.CommonContinuous.itoContinuousMod T hB.measurable_eval H t ω

@@ -32,6 +32,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+    memLp_prod_of_lp)
 noncomputable section
 namespace MathFin.FilteredIto
 open MathFin.ItoIntegralL2 (timeMeasure_Ioc timeMeasure)
@@ -44,13 +46,14 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 
 theorem driftContinuousMod_eq_setIntegral_all (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (g : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T → driftContinuousMod T hBmeas g t ω
       = ∫ s in Set.Ioc (0 : ℝ≥0) t, ⇑g (s, ω) ∂timeMeasure := by
   set V := (approxSeq T hBmeas g).choose with hVdef
   have hV := (approxSeq T hBmeas g).choose_spec
-  have hg_prod : MemLp (⇑g) 2 ((timeMeasureHorizon T).prod μ) := memLp_prod_of_lp T hBmeas g
-  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑g (s, ω)) 2 (timeMeasureHorizon T) := by
+  have hg_prod : MemLp (⇑g) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T (natFiltration hBmeas)
+      g
+  have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑g (s, ω)) 2 (timeMeasureT T) := by
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
     exact (memLp_two_iff_integrable_sq hω1).mpr hω2
@@ -61,10 +64,12 @@ theorem driftContinuousMod_eq_setIntegral_all (T : ℝ≥0) (hBmeas : ∀ t, Mea
   have hDint : ∀ n, Integrable (D n) μ :=
     fun n ↦ (drift_slice_sq_integrable T hBmeas g (V n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
-    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyHorizon (μ := μ) T hBmeas (V n) - g‖ ^ 2 :=
+    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n) - g‖
+        ^ 2 :=
       fun n ↦ drift_slice_energy_eq T hBmeas g (V n)
     simp_rw [heq]
-    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyHorizon (μ := μ) T hBmeas (V n) - g‖) atTop (𝓝 0) :=
+    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n) - g‖) atTop
+        (𝓝 0) :=
       squeeze_zero (fun n ↦ norm_nonneg _) hV
         (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
     simpa using h0.pow 2
@@ -126,7 +131,7 @@ theorem driftContinuousMod_eq_setIntegral_all (T : ℝ≥0) (hBmeas : ∀ t, Mea
   exact tendsto_nhds_unique hlim_sub hlim_int
 
 lemma drift_consecutive_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (V : ℕ → TBoundedSP T hBmeas)
+    (V : ℕ → TBoundedSP T (natFiltration hBmeas))
     (ω : Ω) {t : ℝ≥0} (ht : t ≤ T) (a : ℕ) :
     ‖driftSimpleProcess hBmeas (V a).val t ω - driftSimpleProcess hBmeas (V (a + 1)).val t ω‖
       ≤ ⨆ j : Set.Iic T, ‖driftSimpleProcess hBmeas (V a - V (a + 1)).val (j : ℝ≥0) ω‖ := by
@@ -141,7 +146,7 @@ lemma drift_consecutive_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- Almost every drift path is continuous: the elementary Lebesgue integrals
 converge uniformly on the horizon, with a geometric bound on the tail. -/
 theorem driftContinuousMod_continuousOn (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ driftContinuousMod T hBmeas φ t ω) (Set.Icc 0 T) := by
   set V := (approxSeq T hBmeas φ).choose with hVdef
   have hV := (approxSeq T hBmeas φ).choose_spec

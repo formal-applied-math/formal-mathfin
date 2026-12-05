@@ -51,6 +51,9 @@ stochastic integral, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
+    memLp_uncurry_trim_T trimMeasure_T_eq_restrict simpleProcessL2T)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -68,7 +71,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 /-! ### The `[0,T]` clamp of a simple process
 
 The increment-independence crux
-`itoIntegralCLM T (simpleProcessL2Horizon T V) =ᵐ itoSimpleProcess V T` cannot be read off the
+`itoIntegralCLM T (simpleProcessL2T T (natFiltration V)) =ᵐ itoSimpleProcess V T` cannot be read off
+    the
 existing `T`-bounded machinery directly, because a general `V` may carry intervals reaching past
 `T`. We clamp `V` to the band: **drop the intervals starting past `T`, clamp every surviving right
 endpoint to `T`**. The clamp `clampSP T V` is `T`-bounded, its discrete Itô integral on `[0,t]`
@@ -196,13 +200,14 @@ lemma clampSP_apply (T s : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
 /-- **Clamp preserves the `[0,T]` `L²` integrand.** -/
 lemma clampSP_simpleProcessL2Horizon (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-    simpleProcessL2Horizon (μ := μ) T hBmeas (clampSP T hBmeas V)
-      = simpleProcessL2Horizon (μ := μ) T hBmeas V := by
-  refine Lp.ext ((MemLp.coeFn_toLp (memLp_uncurry_trimMeasure T hBmeas (clampSP T hBmeas V))).trans
+    simpleProcessL2T (μ := μ) T (natFiltration hBmeas) (clampSP T hBmeas V)
+      = simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V := by
+  refine Lp.ext ((MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas)
+      (clampSP T hBmeas V))).trans
     ((?_ : Function.uncurry ⇑(clampSP T hBmeas V)
-        =ᵐ[trimMeasure (μ := μ) T hBmeas] Function.uncurry ⇑V).trans
-      (MemLp.coeFn_toLp (memLp_uncurry_trimMeasure T hBmeas V)).symm))
-  rw [trimMeasure_eq_restrict]
+        =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑V).trans
+      (MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas) V)).symm))
+  rw [trimMeasure_T_eq_restrict]
   refine Filter.eventuallyEq_of_mem
     (self_mem_ae_restrict (MeasureTheory.measurableSet_predictable_Ioc_prod
       (𝓕 := natFiltration hBmeas) 0 T MeasurableSet.univ)) (fun z hz ↦ ?_)
@@ -211,18 +216,19 @@ lemma clampSP_simpleProcessL2Horizon (T : ℝ≥0) (hBmeas : ∀ u, Measurable (
 
 /-- **The increment-independence crux (process form).** For `t ≤ T` the finite-horizon
 process `itoProcessCLM T t` of `V`'s `[0,T]` `L²` integrand reproduces `V`'s `[0,t]` discrete Itô
-integral. Via the clamp: `simpleProcessL2Horizon T V = simpleAssemblyHorizon T (clampSP T V)`
+integral. Via the clamp: `simpleProcessL2T T (natFiltration V) = simpleAssemblyT T
+    (natFiltration (clampSP T V))`
 (`clampSP_simpleProcessL2Horizon`), `itoProcessCLM_simpleAssemblyHorizon` then gives `(V'●B)_t` of
 the `T`-bounded clamp, which equals `(V●B)_t` (`clampSP_itoSimpleProcess`). -/
 lemma itoProcessCLM_simpleProcessL2Horizon (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (ht : t ≤ T) :
-    (itoProcessCLM hB T t hBmeas (simpleProcessL2Horizon (μ := μ) T hBmeas V) : Ω → ℝ)
+    (itoProcessCLM hB T t hBmeas (simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V) : Ω → ℝ)
       =ᵐ[μ] itoSimpleProcess hBmeas V t := by
-  have hclampT : clampSP T hBmeas V ∈ TBoundedSP T hBmeas := fun p hp ↦ by
+  have hclampT : clampSP T hBmeas V ∈ TBoundedSP T (natFiltration hBmeas) := fun p hp ↦ by
     obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp (Finsupp.mapDomain_support hp)
     exact inf_le_right
-  have hP1 : simpleProcessL2Horizon (μ := μ) T hBmeas V
-      = simpleAssemblyHorizon (μ := μ) T hBmeas ⟨clampSP T hBmeas V, hclampT⟩ :=
+  have hP1 : simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V
+      = simpleAssemblyT (μ := μ) T (natFiltration hBmeas) ⟨clampSP T hBmeas V, hclampT⟩ :=
     (clampSP_simpleProcessL2Horizon T hBmeas V).symm
   rw [hP1, itoProcessCLM_simpleAssemblyHorizon]
   exact clampSP_itoSimpleProcess T t hBmeas V ht ▸

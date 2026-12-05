@@ -40,7 +40,7 @@ The route is the one the integrals dictate.
 
 ## Main definitions
 
-* `deltaHedgeLp` is the class of the delta hedge integrand in `L²(trimMeasure τ)`.
+* `deltaHedgeLp` is the class of the delta hedge integrand in `L²(trimMeasureT τ)`.
 
 ## Main results
 
@@ -63,6 +63,8 @@ bracket measure, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFin ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
   ItoIntegralProcessGeneral LpMulIsometry
@@ -103,24 +105,24 @@ theorem memLp_two_deltaHedgeIntegrand (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (τ : ℝ≥0)
     (K r σ S_0 T : ℝ) :
     MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ deltaHedgeIntegrand K r σ S_0 T s (B s ω)) 2
-      (trimMeasure (μ := μ) τ hBmeas) :=
+      (trimMeasureT (μ := μ) τ (natFiltration hBmeas)) :=
   (memLp_two_diffusion_pathAssets hB hBmeas hBcont τ S_0 0 σ).of_le
     (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 T).aestronglyMeasurable
     (ae_of_all _ fun z ↦ by
       rw [Real.norm_eq_abs, Real.norm_eq_abs]
       exact abs_deltaHedgeIntegrand_le (B := B) K r σ S_0 T z.1 z.2)
 
-/-- **The class of the delta hedge integrand** in `L²(trimMeasure τ)`: `σ e^{−rs} S_s Φ(d₁(S_s,
+/-- **The class of the delta hedge integrand** in `L²(trimMeasureT τ)`: `σ e^{−rs} S_s Φ(d₁(S_s,
 T − s))`, the integrand of the delta hedge, as an integrand of the `L²` Itô integral. -/
 noncomputable def deltaHedgeLp (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (τ : ℝ≥0) (K r σ S_0 T : ℝ) :
-    Lp ℝ 2 (trimMeasure (μ := μ) τ hBmeas) :=
+    Lp ℝ 2 (trimMeasureT (μ := μ) τ (natFiltration hBmeas)) :=
   (memLp_two_deltaHedgeIntegrand hB hBmeas hBcont τ K r σ S_0 T).toLp _
 
 /-- The class `deltaHedgeLp` is the delta hedge integrand almost everywhere. -/
 theorem deltaHedgeLp_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (τ : ℝ≥0) (K r σ S_0 T : ℝ) :
-    deltaHedgeLp hB hBmeas hBcont τ K r σ S_0 T =ᵐ[trimMeasure (μ := μ) τ hBmeas]
+    deltaHedgeLp hB hBmeas hBcont τ K r σ S_0 T =ᵐ[trimMeasureT (μ := μ) τ (natFiltration hBmeas)]
       Function.uncurry fun (s : ℝ≥0) ω ↦ deltaHedgeIntegrand K r σ S_0 T s (B s ω) :=
   MemLp.coeFn_toLp _
 
@@ -252,7 +254,8 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
   have hφm : Measurable[(natFiltration hBmeas).predictable] ⇑(stockVol hB hBmeas hBcont T S_0 σ) :=
     (Lp.stronglyMeasurable (stockVol hB hBmeas hBcont T S_0 σ)).measurable
   -- the two terminal integrals agree
-  have h1 : itoIntegralCLM hB T hBmeas (mulLI (trimMeasure (μ := μ) T hBmeas) hφm ψ)
+  have h1 : itoIntegralCLM hB T hBmeas (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
+      ψ)
       = itoIntegralCLM hB T hBmeas (deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T) := by
     refine Lp.ext ?_
     have hA := itoIntegralAgainstCLM_apply (hB := hB) T hBmeas
@@ -262,17 +265,17 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     rw [hA] at h
     exact add_left_cancel (h.symm.trans h')
   -- so `φ ψ` is the class of the hedge integrand
-  have h2 : mulLI (trimMeasure (μ := μ) T hBmeas) hφm ψ
+  have h2 : mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
       = deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T := by
     have h := itoIntegralCLM_norm hB T hBmeas
-      (mulLI (trimMeasure (μ := μ) T hBmeas) hφm ψ
+      (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
         - deltaHedgeLp hB hBmeas hBcont T K r σ S_0 T)
     rw [map_sub, h1, sub_self, norm_zero] at h
     exact sub_eq_zero.1 (norm_eq_zero.1 h.symm)
-  -- hence `ψ = Δ` wherever `φ ≠ 0`, which is `trimMeasure`-almost everywhere
-  have h3 : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), (ψ : ℝ≥0 × Ω → ℝ) z
+  -- hence `ψ = Δ` wherever `φ ≠ 0`, which is `trimMeasureT`-almost everywhere
+  have h3 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (ψ : ℝ≥0 × Ω → ℝ) z
       = hedgeDelta K r σ S_0 T B z.1 z.2 := by
-    filter_upwards [coeFn_mulLI (trimMeasure (μ := μ) T hBmeas) hφm ψ,
+    filter_upwards [coeFn_mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ,
       deltaHedgeLp_ae_eq hB hBmeas hBcont T K r σ S_0 T,
       stockVol_ae_eq hB hBmeas hBcont T S_0 σ,
       stockVol_ne_zero hB hBmeas hBcont T hS₀ hσ.ne'] with z hz1 hz2 hz3 hz4
@@ -283,7 +286,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     exact (deltaHedgeIntegrand_eq_hedgeDelta_mul (B := B) K r σ S_0 T z.1 z.2).trans
       (mul_comm _ _)
   have hac : bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)
-      ≪ trimMeasure (μ := μ) T hBmeas :=
+      ≪ trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
     withDensity_absolutelyContinuous _ _
   exact h3.filter_mono hac.ae_le
 

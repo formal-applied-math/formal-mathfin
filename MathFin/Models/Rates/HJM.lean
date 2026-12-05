@@ -56,6 +56,8 @@ bank account, JEL E43, MSC 91G30
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
@@ -78,8 +80,9 @@ structure HJMModel {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω) [Is
   /-- The forward-rate volatility `σ(s,T)`. -/
   vol : ℝ≥0 → ℝ≥0 → Ω → ℝ
   /-- The `L²(trim_H)` realization of the volatility `σ(·,T)` of maturity `T`. -/
-  volLp : ℝ≥0 → Lp ℝ 2 (trimMeasure (μ := μ) H hBmeas)
-  volLp_ae : ∀ T, ⇑(volLp T) =ᵐ[trimMeasure (μ := μ) H hBmeas] fun z ↦ vol z.1 T z.2
+  volLp : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas))
+  volLp_ae : ∀ T, ⇑(volLp T) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun z ↦ vol z.1 T
+      z.2
   /-- `f(·,T)` is an Itô process: initial value, drift integral and Itô integral. -/
   fwd_ito : ∀ T t, t ≤ T → t ≤ H → fwd t T =ᵐ[μ] fun ω ↦
     fwd 0 T ω + ∫ s in Set.Ioc 0 t, drift s T ω ∂timeMeasure +

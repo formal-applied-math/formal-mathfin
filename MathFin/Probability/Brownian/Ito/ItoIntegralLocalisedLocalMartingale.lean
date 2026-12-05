@@ -61,6 +61,8 @@ null-augmented filtration, MSC 60G44, MSC 60H05, MSC 60G40
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 namespace ItoIntegralLocalised
 
@@ -81,7 +83,7 @@ include hB hBcont in
 continuous Itô integral is predictable (`itoContinuousMod_isStronglyPredictable`) and `G` is a set
 of the augmentation; its martingale identity is `condExp_itoLocalMod`. -/
 theorem martingale_itoLocalMod {G : Set Ω} (hG : MeasurableSet[nullsAlg mΩ μ] G) (hGc : μ Gᶜ = 0)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Martingale (fun t ω ↦ itoLocalMod G T t hBmeas φ ω) (augFiltration (μ := μ) hBmeas) μ :=
   ⟨fun i ↦ (((itoContinuousMod_isStronglyPredictable (hB.isFilteredPreBrownian hBmeas) T hBmeas
       hBcont φ).stronglyAdapted

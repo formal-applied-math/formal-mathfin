@@ -33,6 +33,8 @@ Heston model, stochastic volatility, MSC 91G20, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 noncomputable section
 namespace MathFin.Heston.CommonState
 open MathFin.FilteredIto
@@ -71,7 +73,7 @@ theorem exists_heston_state (h : IndependentPair ℱ B Z μ) (T : ℝ≥0)
   have hle := natural_le h.left
   have hpV' := predictable_mono hle hpV
   have hβ : MemLp (fun z : ℝ≥0 × Ω => (p.r-p.q) - (1/2 : ℝ) * V z.1 z.2) 2
-      (MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T h.left.measurable_eval) :=
+      (trimMeasureT (μ := μ) T (natFiltration h.left.measurable_eval)) :=
     (memLp_const (p.r-p.q)).sub (hmV.const_mul (1/2 : ℝ))
   let β := hβ.toLp (fun z : ℝ≥0 × Ω => (p.r-p.q) - (1/2 : ℝ) * V z.1 z.2)
   let Hv := lpLift hle T H

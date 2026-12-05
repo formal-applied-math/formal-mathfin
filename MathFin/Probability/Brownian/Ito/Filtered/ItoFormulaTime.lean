@@ -38,6 +38,7 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -69,17 +70,17 @@ theorem ae_forall_eq_of_continuousOn {X Y : ℝ≥0 → Ω → ℝ}
 
 /-- A trim-a.e. property holds, for a.e. `ω`, at a.e. time. -/
 theorem ae_ae_of_ae_trim {p : ℝ≥0 × Ω → Prop}
-    (h : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), p z) :
-    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureHorizon T), p (u, ω) := by
-  have h1 : ∀ᵐ z ∂((timeMeasureHorizon T).prod μ), p z :=
+    (h : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p z) :
+    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureT T), p (u, ω) := by
+  have h1 : ∀ᵐ z ∂((timeMeasureT T).prod μ), p z :=
     ae_of_ae_trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod h
-  have h2 : ∀ᵐ z ∂μ.prod (timeMeasureHorizon T), p (z.2, z.1) :=
+  have h2 : ∀ᵐ z ∂μ.prod (timeMeasureT T), p (z.2, z.1) :=
     Measure.measurePreserving_swap.quasiMeasurePreserving.ae h1
   exact Measure.ae_ae_of_ae_prod h2
 
 omit [IsProbabilityMeasure μ] in
 /-- Under the trimmed product measure, time is a.e. strictly positive. -/
-theorem ae_pos_trim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), 0 < z.1 := by
+theorem ae_pos_trim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), 0 < z.1 := by
   have hmeas : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable]
       {z : ℝ≥0 × Ω | 0 < z.1} := by
     have hU : {z : ℝ≥0 × Ω | 0 < z.1}
@@ -95,25 +96,26 @@ theorem ae_pos_trim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), 0 < z.1 := 
         exact hz
     rw [hU]
     exact MeasurableSet.iUnion fun n => measurableSet_band_pred hBmeas (n : ℝ≥0)
-  have hprod : ∀ᵐ z ∂((timeMeasureHorizon T).prod μ), 0 < z.1 := by
-    have h0 : ∀ᵐ t ∂(timeMeasureHorizon T), 0 < t := by
-      rw [timeMeasureHorizon]
+  have hprod : ∀ᵐ z ∂((timeMeasureT T).prod μ), 0 < z.1 := by
+    have h0 : ∀ᵐ t ∂(timeMeasureT T), 0 < t := by
+      rw [timeMeasureT]
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.1
     exact Measure.quasiMeasurePreserving_fst.ae h0
   rw [ae_iff] at hprod ⊢
-  calc trimMeasure (μ := μ) T hBmeas {a | ¬0 < a.1}
-      = ((timeMeasureHorizon T).prod μ) {a | ¬0 < a.1} := trim_measurableSet_eq _ hmeas.compl
+  calc trimMeasureT (μ := μ) T (natFiltration hBmeas) {a | ¬0 < a.1}
+      = ((timeMeasureT T).prod μ) {a | ¬0 < a.1} := trim_measurableSet_eq _ hmeas.compl
     _ = 0 := hprod
 
 /-- Slicewise form of `coeFn_bandRestrict`. -/
-theorem ae_ae_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (t : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureHorizon T),
+theorem ae_ae_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
+    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureT T),
       bandRestrict (μ := μ) T 0 t hBmeas φ (u, ω)
         = (Set.Ioc 0 t).indicator (fun _ => (1 : ℝ)) u * φ (u, ω) :=
   ae_ae_of_ae_trim T hBmeas (coeFn_bandRestrict (μ := μ) T 0 t (zero_le) hBmeas φ)
 
 /-- The drift of the band-restricted integrand is the original drift stopped at `t`. -/
-theorem driftContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem driftContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas)))
     {t : ℝ≥0} :
     ∀ᵐ ω ∂μ, ∀ s ≤ T,
       driftContinuousMod T hBmeas (bandRestrict (μ := μ) T 0 t hBmeas φ) s ω
@@ -144,7 +146,7 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 /-- The Itô process of the band-restricted integrand is the original one stopped at `t`
 (as `L²` classes, at each time). -/
-theorem itoProcessCLM_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem itoProcessCLM_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {t s : ℝ≥0} (htT : t ≤ T) (hsT : s ≤ T) :
     itoProcessCLM hB T s hBmeas (bandRestrict (μ := μ) T 0 t hBmeas φ)
       = itoProcessCLM hB T (min s t) hBmeas φ := by
@@ -160,7 +162,7 @@ theorem itoProcessCLM_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBme
         sub_self]
     rwa [map_sub, sub_eq_zero] at h0
   · rw [min_eq_right hts]
-    have hv : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), s < p.1 →
+    have hv : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), s < p.1 →
         bandRestrict (μ := μ) T 0 t hBmeas φ p = 0 := by
       filter_upwards [coeFn_bandRestrict (μ := μ) T 0 t (zero_le) hBmeas φ] with p h2 hp
       rw [h2, Set.indicator_of_notMem
@@ -171,7 +173,8 @@ theorem itoProcessCLM_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBme
       itoProcessCLM_zero_time, sub_zero]
 
 /-- The mean of the Itô process vanishes at every time. -/
-theorem integral_itoProcessCLM (Γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {t : ℝ≥0}
+theorem integral_itoProcessCLM (Γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    {t : ℝ≥0}
     (htT : t ≤ T) : ∫ ω, itoProcessCLM hB T t hBmeas Γ ω ∂μ = 0 := by
   have h := itoIntegralCLM_bandRestrict (hB := hB) T hBmeas Γ (zero_le) htT
   rw [itoProcessCLM_zero_time, sub_zero] at h
@@ -181,7 +184,7 @@ theorem integral_itoProcessCLM (Γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
 include hB hBcont in
 /-- Pathwise form: the continuous Itô modification of the band-restricted integrand is the
 original continuous modification stopped at `t`. -/
-theorem itoContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem itoContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {t : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, ∀ s ≤ T,
       itoContinuousMod T hBmeas (bandRestrict (μ := μ) T 0 t hBmeas φ) s ω
@@ -201,7 +204,8 @@ theorem itoContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasure (μ := μ) T h
 
 include hB hBcont in
 /-- The Itô process with band-restricted coefficients is the original one stopped at `t`. -/
-theorem l2ItoProcess_bandRestrict (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem l2ItoProcess_bandRestrict (x₀ : ℝ) (β γ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {t : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, ∀ s ≤ T,
       l2ItoProcess T hBmeas x₀ (bandRestrict (μ := μ) T 0 t hBmeas β)
@@ -220,12 +224,12 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
 
 include hB hBcont in
 /-- **Itô's formula at an intermediate time** for predictable `L²` integrands. -/
-theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf'' : Continuous f'') {C₁ C₂ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁) (hf2 : ∀ x, |f'' x| ≤ C₂)
     {t : ℝ≥0} (htT : t ≤ T) :
-    ∃ Γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑Γ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z =>
+    ∃ Γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑Γ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z =>
         f' (l2ItoProcess T hBmeas x₀ β γ z.1 z.2) * γ z) ∧
       (fun ω => f (l2ItoProcess T hBmeas x₀ β γ t ω) - f x₀) =ᵐ[μ] fun ω =>
         itoProcessCLM hB T t hBmeas Γ ω + ∫ s in Set.Ioc 0 t,
@@ -249,7 +253,7 @@ theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ)
   have hYX : ∀ᵐ ω ∂μ, ∀ s ≤ T, Y s ω = X (min s t) ω :=
     l2ItoProcess_bandRestrict hB T hBmeas hBcont x₀ β γ htT
   -- on the band `(0,t]`, `Y = X` trim-a.e.
-  have hYX_trim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+  have hYX_trim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       z ∈ Set.Ioc 0 t ×ˢ (Set.univ : Set Ω) → Y z.1 z.2 = X z.1 z.2 := by
     have hG : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
         ((Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)).piecewise (fun z => X z.1 z.2)
@@ -289,7 +293,7 @@ theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ)
           ∂timeMeasure := by
     filter_upwards [ae_ae_bandRestrict T hBmeas β t, ae_ae_bandRestrict T hBmeas γ t, hYX]
       with ω hb hg hy
-    have hcongr : ∀ᵐ u ∂(timeMeasureHorizon T),
+    have hcongr : ∀ᵐ u ∂(timeMeasureT T),
         f' (Y u ω) * βt (u, ω) + 1 / 2 * (f'' (Y u ω) * γt (u, ω) ^ 2)
           = (Set.Ioc 0 t).indicator
               (fun u => f' (X u ω) * β (u, ω) + 1 / 2 * (f'' (X u ω) * γ (u, ω) ^ 2)) u := by
@@ -313,7 +317,7 @@ theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ)
 
 include hB hBcont in
 /-- Integrability of `f(X_t) - f(x₀)` for Lipschitz `f`. -/
-theorem integrable_comp_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem integrable_comp_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) {C₁ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁)
     {t : ℝ≥0} (htT : t ≤ T) :
     Integrable (fun ω => f (l2ItoProcess T hBmeas x₀ β γ t ω) - f x₀) μ := by
@@ -337,7 +341,8 @@ theorem integrable_comp_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ
 
 include hB hBcont in
 /-- **Itô's formula in expectation form** (Dynkin's formula) at any `t ≤ T`. -/
-theorem ito_formula_L2_integral (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+theorem ito_formula_L2_integral (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ) T
+    (natFiltration hBmeas)))
     {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (hf'' : Continuous f'') {C₁ C₂ : ℝ} (hf1 : ∀ x, |f' x| ≤ C₁) (hf2 : ∀ x, |f'' x| ≤ C₂)
     {t : ℝ≥0} (htT : t ≤ T) :

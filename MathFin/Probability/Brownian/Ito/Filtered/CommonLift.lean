@@ -28,8 +28,6 @@ CIR integrands into the joint Brownian filtration.
 * `process_commutes`
 * `integral_natural_eq`
 * `process_natural_eq`
-* `timeMeasureHorizon_eq`, `trimMeasure_eq`, `TBoundedSP_eq`, `simpleAssemblyHorizon_eq` — the
-  natural-filtration horizon objects are the general ones at `ℱ := natFiltration hm`
 
 ## References
 
@@ -42,6 +40,7 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
 noncomputable section
 namespace MathFin.FilteredIto.CommonLift
 open MeasureTheory ProbabilityTheory
@@ -152,34 +151,6 @@ theorem simpleLift_coe (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (V : SimpleProcess �
 
 variable [IsProbabilityMeasure μ]
 
-/-! ### The natural filtration is an instance of the general one
-
-The horizon objects built on `natFiltration hm` are, by unfolding, the general ones at
-`ℱ := natFiltration hm`. The identifications are stated here once, so that a statement about
-`trimMeasure T hm` is read as one about `trimMeasureT T (natFiltration hm)` and back. -/
-
-section Natural
-
-variable {B : ℝ≥0 → Ω → ℝ} (hm : ∀ t, Measurable (B t))
-
-theorem timeMeasureHorizon_eq (T : ℝ≥0) :
-    MathFin.ItoIntegralCLM.timeMeasureHorizon T = timeMeasureT T := rfl
-
-omit [IsProbabilityMeasure μ] in
-theorem trimMeasure_eq (T : ℝ≥0) :
-    MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hm =
-      trimMeasureT (μ := μ) T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
-
-theorem TBoundedSP_eq (T : ℝ≥0) :
-    MathFin.ItoIntegralCLM.TBoundedSP T hm =
-      TBoundedSP T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
-
-theorem simpleAssemblyHorizon_eq (T : ℝ≥0) :
-    MathFin.ItoIntegralCLM.simpleAssemblyHorizon (μ := μ) T hm =
-      simpleAssemblyT (μ := μ) T (MathFin.ItoIntegralL2.natFiltration hm) := rfl
-
-end Natural
-
 /-- Lift a horizon-bounded elementary process without changing its bands. -/
 def boundedSimpleLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {T : ℝ≥0}
     (V : TBoundedSP T ℱ₁) : TBoundedSP T ℱ₂ :=
@@ -238,10 +209,10 @@ theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → �
 /-- Compatibility with the old natural-filtration integral. -/
 theorem integral_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hm : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (f : Lp ℝ 2 (MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hm)) :
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
     itoIntegralCLMT (hB.isFilteredPreBrownian hm) T f =
       MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm f := by
-  have he := (MathFin.ItoIntegralCLM.simpleAssemblyHorizon_denseRange (μ := μ) T hm).equalizer
+  have he := (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hm)).equalizer
     (itoIntegralCLMT (hB.isFilteredPreBrownian hm) T).continuous
     (MathFin.ItoIntegralCLM.itoIntegralCLM hB T hm).continuous
   apply congrFun (he ?_) f
@@ -253,10 +224,10 @@ theorem integral_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal
 
 theorem process_natural_eq {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hm : ∀ t, Measurable (B t)) (T t : ℝ≥0)
-    (f : Lp ℝ 2 (MathFin.ItoIntegralCLM.trimMeasure (μ := μ) T hm)) :
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hm))) :
     CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm f =
       MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm f := by
-  have he := (MathFin.ItoIntegralCLM.simpleAssemblyHorizon_denseRange (μ := μ) T hm).equalizer
+  have he := (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hm)).equalizer
     (CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hm) T t hm).continuous
     (MathFin.ItoIntegralProcessGeneral.itoProcessCLM hB T t hm).continuous
   apply congrFun (he ?_) f
