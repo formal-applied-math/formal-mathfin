@@ -20,10 +20,10 @@ Merton's (1974) default event `V_T < F` with default barrier `F = LR · debt`, r
 `F = debt / LT`. Its probability is the library's KMV default probability
 `kmvPD = Φ(−d₂)` (`Models/Credit/KMVMerton.lean`).
 
-The lognormal hypothesis is the library's `BSCallHyp Q C₀ F μ σ T Z`: `Z` is standard normal
-under `Q` and the collateral value at `T` is `bsTerminal C₀ μ σ T (Z ·)`. Its rate slot `μ` is
-used as the collateral's drift, so `Q` may be the physical measure (drift `μ`) or the
-risk-neutral one (`μ = r`). The strike slot carries the barrier.
+The lognormal hypothesis is the library's `LognormalHyp Q C₀ μ σ T Z`: `Z` is standard normal
+under `Q` and the collateral value at `T` is `bsTerminal C₀ μ σ T (Z ·)`. The slot `μ` is the
+collateral's drift, so `Q` may be the physical measure (drift `μ`) or the risk-neutral one
+(`μ = r`). The barrier is a separate positive level.
 
 ## Main results
 
@@ -58,12 +58,13 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory
 
 /-- **The lognormal shortfall probability is the Merton–KMV default probability**: under
-`BSCallHyp`, `Q(S_T < K) = kmvPD S₀ K μ σ T = Φ(−d₂)`. The strict and non-strict events have the
+`LognormalHyp`, `Q(S_T < K) = kmvPD S₀ K μ σ T = Φ(−d₂)`. The strict and non-strict events have the
 same probability because the standard normal law has no atoms. -/
 theorem prob_bsTerminal_lt_eq_kmvPD {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
-    [IsProbabilityMeasure Q] {S_0 K μ σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K μ σ T Z) :
+    [IsProbabilityMeasure Q] {S_0 K μ σ T : ℝ} {Z : Ω → ℝ} (h : LognormalHyp Q S_0 μ σ T Z)
+    (hK : 0 < K) :
     (Q {ω | bsTerminal S_0 μ σ T (Z ω) < K}).toReal = kmvPD S_0 K μ σ T := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨hS_0, hσ, hT, hZ⟩ := h
   have hset : {ω | bsTerminal S_0 μ σ T (Z ω) < K} = Z ⁻¹' Set.Iio (-bsd2 S_0 K μ σ T) := by
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Iio]
@@ -76,27 +77,27 @@ theorem prob_bsTerminal_lt_eq_kmvPD {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q :
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
 
 /-- **Probability that a Dai vault is liquidatable at the horizon.** With collateral value
-`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `BSCallHyp`), debt `D > 0` at `T` and liquidation ratio
+`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `LognormalHyp`), debt `D > 0` at `T` and liquidation ratio
 `LR`, the probability that `collateral / debt < LR` at `T` is the Merton–KMV default probability
 with barrier `LR · D`: `Φ(−d₂(C₀, LR·D, μ, σ, T))`. A check at `T` only, not the first passage
 before `T`. -/
 theorem prob_isLiquidatable_eq_kmvPD {C_0 D LR μ σ T : ℝ} {Z : Ω → ℝ} (hD : 0 < D)
-    (h : BSCallHyp Q C_0 (LR * D) μ σ T Z) :
+    (h : LognormalHyp Q C_0 μ σ T Z) (hLR : 0 < LR) :
     (Q {ω | DeFi.Dai.isLiquidatable (bsTerminal C_0 μ σ T (Z ω)) D LR}).toReal
       = kmvPD C_0 (LR * D) μ σ T := by
   simp_rw [DeFi.Dai.isLiquidatable_iff_mul hD]
-  exact prob_bsTerminal_lt_eq_kmvPD h
+  exact prob_bsTerminal_lt_eq_kmvPD h (mul_pos hLR hD)
 
 /-- **Probability that an Aave health factor is below `1` at the horizon.** With collateral value
-`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `BSCallHyp`), liquidation threshold `LT > 0` and total debt
+`bsTerminal C₀ μ σ T (Z ·)` (lognormal, `LognormalHyp`), liquidation threshold `LT > 0` and total debt
 `B + F > 0` at `T`, the probability that `healthFactorV1 < 1` (the whitepaper's liquidation
 criterion) is the Merton–KMV default probability with barrier `(B + F) / LT`. A check at `T` only,
 not the first passage before `T`. -/
 theorem prob_healthFactorV1_lt_one_eq_kmvPD {C_0 LT B F μ σ T : ℝ} {Z : Ω → ℝ}
-    (hdebt : 0 < B + F) (hLT : 0 < LT) (h : BSCallHyp Q C_0 ((B + F) / LT) μ σ T Z) :
+    (hdebt : 0 < B + F) (hLT : 0 < LT) (h : LognormalHyp Q C_0 μ σ T Z) :
     (Q {ω | DeFi.Aave.healthFactorV1 (bsTerminal C_0 μ σ T (Z ω)) LT B F < 1}).toReal
       = kmvPD C_0 ((B + F) / LT) μ σ T := by
   simp_rw [DeFi.Aave.healthFactorV1_lt_one_iff hdebt, ← lt_div_iff₀ hLT]
-  exact prob_bsTerminal_lt_eq_kmvPD h
+  exact prob_bsTerminal_lt_eq_kmvPD h (div_pos hdebt hLT)
 
 end MathFin

@@ -342,7 +342,10 @@ public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
 -- Compound-Poisson aggregate-loss MGF: iid-sum MGF composed with the Poisson pgf
+public import MathFin.Probability.Jumps.CompoundSum
 public import MathFin.Probability.Jumps.CompoundPoissonMGF
+public import MathFin.Probability.Jumps.CompoundPoissonLaw
+public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
@@ -526,6 +529,7 @@ public import MathFin.Models.BlackScholes.American.JuZhongZeroRateLimit
 public import MathFin.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFin.Models.Jumps.JumpDiffusionProcess
+public import MathFin.Models.Jumps.JumpDiffusionLevy
 -- Option prices at intermediate dates: a function of the current price and the
 -- remaining maturity
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
@@ -1063,6 +1067,10 @@ public import MathFin.Insurance.Lundberg
 public import MathFin.Insurance.CramerLundberg
 -- The first two Lundberg moments of the aggregate claims
 public import MathFin.Insurance.AggregateClaims
+-- Ruin of the continuous-time surplus process, the compensated claims process and the Lundberg
+-- exponential martingale
+public import MathFin.Insurance.CramerLundbergProcess
+public import MathFin.Insurance.CompensatedClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss

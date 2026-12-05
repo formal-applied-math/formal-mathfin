@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Analysis.IndepFreezing
+public import MathFin.Probability.Jumps.CompoundSum
 public import MathFin.Probability.Jumps.PoissonPgf
 public import Mathlib.Probability.Moments.Basic
 
@@ -32,10 +33,8 @@ This composes two genuine theorems rather than positing the algebraic shell
 * the **Poisson probability generating function** `𝔼[xᴺ] = e^{λ(x−1)}`
   (`Probability/Jumps/PoissonPgf.integral_pow_poissonMeasure`), evaluated at `x = M_X(t)`.
 
+The aggregate loss `compoundSum N X` itself is defined in `Probability/Jumps/CompoundSum.lean`.
 
-## Main definitions
-
-* `compoundSum N X`: the compound sum `ω ↦ ∑_{i<N ω} X i ω`, the aggregate loss of a compound model.
 
 ## Main results
 
@@ -82,15 +81,6 @@ theorem _root_.ProbabilityTheory.iIndepFun.integrable_exp_mul_sum₀ [IsFiniteMe
     exact (h_indep.indepFun_finsetSum_of_notMem₀ h_meas hi_notin_s).symm.integrable_exp_mul_add
       (h_int i (Finset.mem_insert_self _ _))
       (h_rec fun j hj ↦ h_int j (Finset.mem_insert_of_mem hj))
-
-/-- The **compound sum** `∑_{i < N ω} X i ω` of the claims `X i` up to the random count `N`: the
-aggregate loss of a compound-Poisson (or any compound) model. -/
-def compoundSum {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℝ :=
-  ∑ i ∈ Finset.range (N ω), X i ω
-
-/-- The compound sum at `ω` is the sum of the first `N ω` summands. -/
-theorem compoundSum_apply {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) :
-    compoundSum N X ω = ∑ i ∈ Finset.range (N ω), X i ω := rfl
 
 /-- **A block of claims has the MGF of the common claim MGF to the block's size.** For i.i.d.
 claim sizes `X`, the MGF of the aggregate `∑_{i∈S} Xᵢ` over any finite set `S` of claims is

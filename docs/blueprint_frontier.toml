@@ -31,21 +31,7 @@
 # nodes) reaches a node with a Lean declaration, or `ground` says what it draws on.
 # `blueprint_issues check` enforces this.
 
-[[node]]
-label = "thm:lundberg-ruin-bound"
-title = "Lundberg ruin bound"
-statement = "In the Cramér–Lundberg model with an adjustment coefficient R, the ruin probability satisfies ψ(u) ≤ e^{−Ru} for every initial capital u, proved from the Lundberg exponential martingale."
-uses = ["thm:cramer-lundberg-claims", "thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
 
-[[node]]
-label = "thm:compensated-claims-martingale"
-title = "Compensated claims martingale"
-statement = "In the Cramér–Lundberg model, with Poisson arrivals of rate λ and i.i.d. claims of mean μ₁ independent of the arrivals, S_t − λμ₁t is a martingale of the natural filtration of the claims process."
-uses = ["thm:cramer-lundberg-claims"]
-area = "risk/insurance"
-family = "insurance"
 
 [[node]]
 label = "thm:panjer-recursion"
@@ -368,13 +354,6 @@ statement = "For a jump-diffusion driven by a Brownian motion and a compensated 
 uses = ["thm:ito-formula-c2", "def:ito-integral-clm"]
 area = "probability/jumps"
 
-[[node]]
-label = "thm:jump-diffusion-law"
-title = "Compound-Poisson and jump-diffusion law"
-statement = "The compound-Poisson law with rate Λ > 0 and its convolution semigroup are constructed, and the law of a jump-diffusion built on it, including the variance of the realized variance and the price law, is computed."
-uses = ["thm:compound-poisson-mgf"]
-core = ["mf-jump-diffusion-model-exists", "mf-jump-diffusion-compensator"]
-area = "probability/jumps"
 
 [[node]]
 label = "thm:law-iterated-logarithm"

@@ -2021,6 +2021,30 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. IsNormalizedCallPrice.stripTail_le in MathFin/Models/ModelFree/StrikeStripTail.lean: for a normalised call price function (Roper's single-maturity conditions, forward normalised to one) and A > 0, the Lebesgue integral of C K / K^2 over (A, infinity) is at most C A / A, by antitonicity in the strike; the market statement expectedLogStripTail_le composes the market Carr-Madan decomposition (MathFin.Market.IsPricingMeasure.integral_eq_carrMadan) with the same tail bound (StripTail.antitone_tailIntegral_le, applied to the market's call price in the strike) on a compact strike range holding the terminal a.s. The small-strike limits putRatio_tendsto, putRatioSq_tendsto and smallStrikeIntegral_diverge are proved in the same module; White's eq. 17 (the approximation int_0^A P/k^2 dk ~ P(A)/(2A) + theta) is not formalized: when the terminal law puts positive mass on strike zero that integral has no finite value, and smallStrikeIntegral_diverge proves the divergence under the hypothesis 1 + d0 > 0. The atom and density readings of the two limits hold when C prices a terminal law and are stated as readings; the module proves the limits for a normalised call price function under the stated derivative hypotheses."
       }
+    },
+    {
+      "id": "mf-jump-diffusion-increment-law-convolution",
+      "name": "The Jump-Diffusion Increment Law Is a Gaussian Convolved with a Compound-Poisson Law",
+      "description": "For a jump-diffusion with drift b, volatility σ, jump rate Λ and jump law ν, the law of the log-return over a period τ is the convolution N(bτ, σ²τ) ∗ CP(Λτ, ν) of a Gaussian and a compound-Poisson law, and these laws form a convolution semigroup in τ: the increment law over s convolved with the one over t is the one over s + t. The jump law ν is an arbitrary probability law (no moment assumption). It is the law of the canonical model's log-return; no process with Λ > 0 and independent increments is constructed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Jumps.JumpDiffusionLevy\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem jump_diffusion_increment_law_eq_conv (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (τ : ℝ≥0) :\n    jumpDiffusionIncrementLaw b σ Λ ν τ\n      = gaussianReal (b * τ) ((σ ^ 2).toNNReal * τ) ∗ compoundPoissonMeasure (Λ * τ) ν :=\n  jumpDiffusionIncrementLaw_eq_conv b σ Λ ν τ\n\ntheorem jump_diffusion_increment_law_semigroup (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (s t : ℝ≥0) :\n    jumpDiffusionIncrementLaw b σ Λ ν s ∗ jumpDiffusionIncrementLaw b σ Λ ν t\n      = jumpDiffusionIncrementLaw b σ Λ ν (s + t) :=\n  jumpDiffusionIncrementLaw_conv b σ Λ ν s t\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "Lévy–Khintchine form of a jump-diffusion (Merton 1976; Cont and Tankov, Financial Modelling with Jump Processes, Ch. 3-4)",
+        "citations": [
+          {
+            "key": "Merton1976"
+          },
+          {
+            "key": "ContTankov2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/Jumps/JumpDiffusionLevy.lean: the canonical log-return is the sum of an independent Gaussian part and a compound-Poisson part, so its law is the convolution; the characteristic function exp(τψ(t)) (jumpDiffusionCharExponent) multiplies in τ, giving the semigroup. The Gaussian part is the pushforward of N(0,1); the jump part is compoundPoissonMeasure. Not proved: that a process with independent increments of these laws exists (the JumpDiffusionProcess witness with Λ > 0), and that independent increments of this law give a JumpDiffusionProcess for the natural filtration."
+      }
     }
   ]
 }

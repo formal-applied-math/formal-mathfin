@@ -249,13 +249,6 @@ lemma jumpDiffusionTerminal_eq (S_0 r σ T κ z : ℝ) (n : ℕ) (j : ℕ → �
   congr 2
   ring
 
-/-- The sum of the first `n` jump sizes is measurable as a function of the count `n` and the
-jump sizes: the count takes countably many values. -/
-lemma measurable_sum_range_prod :
-    Measurable fun p : ℕ × (ℕ → ℝ) ↦ ∑ i ∈ Finset.range p.1, p.2 i :=
-  measurable_from_prod_countable_right fun n ↦
-    show Measurable fun j : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, j i by fun_prop
-
 /-- The jump part `−κ + ∑_{i<n} jᵢ` is measurable as a function of the count and the jump
 sizes. -/
 lemma measurable_neg_add_sum_range (κ : ℝ) :
@@ -294,6 +287,10 @@ lemma aemeasurable_jumps (h : JumpDiffusionHyp Q Λ Z N J) :
 /-- The jump count is independent of the jump sizes. -/
 lemma N_indep_J (h : JumpDiffusionHyp Q Λ Z N J) : IndepFun N (fun ω i ↦ J i ω) Q :=
   h.N_indep.comp measurable_id measurable_snd
+
+/-- The jump count and jump sizes of a jump-diffusion form a compound-Poisson random sum. -/
+lemma isCompoundPoisson (h : JumpDiffusionHyp Q Λ Z N J) : IsCompoundPoisson Q Λ N J :=
+  ⟨h.N_law, h.J_indep, h.J_ident, h.N_indep_J⟩
 
 /-- The diffusion sample is independent of the jump count and the jump sizes together:
 `indepFun_prodMk_of_indepFun_prodMk` re-associates the model's mutual independence. -/
