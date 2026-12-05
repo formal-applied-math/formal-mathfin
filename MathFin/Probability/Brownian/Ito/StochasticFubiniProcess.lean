@@ -82,6 +82,7 @@ theorem stochFubini_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ) (T t : �
     ∫ u, itoProcessCLM hB T t hBmeas (φ u) ∂ν = itoProcessCLM hB T t hBmeas g :=
   stochFubini_ofCLM (itoProcessCLM hB T t hBmeas) φ hφ ψ hψ hφψ g hg
 
+omit [IsProbabilityMeasure μ] in
 /-- **Two a.s. continuous processes that agree a.s. at each time of a countable dense set agree
 a.s. at every time of `[0, T]`** (`0 < T`). -/
 theorem ae_forall_eq_of_countable_dense {T : ℝ≥0} (hT0 : 0 < T) {D : Set ℝ≥0}
@@ -99,7 +100,7 @@ theorem ae_forall_eq_of_countable_dense {T : ℝ≥0} (hT0 : 0 < T) {D : Set ℝ
     rwa [inter_comm] at this
   filter_upwards [hF, hG, hD] with ω hFω hGω hDω t ht
   exact EqOn.of_subset_closure (s := D ∩ Ioo 0 T) (fun x hx ↦ hDω x hx) hFω hGω
-    (fun x hx ↦ ⟨zero_le x, hx.2.2.le⟩) hsub ⟨zero_le t, ht⟩
+    (fun x hx ↦ ⟨zero_le, hx.2.2.le⟩) hsub ⟨zero_le, ht⟩
 
 /-- **Stochastic Fubini for the Itô integral process, pathwise in `t`, for given versions.**
 Let `φ : A → L²(trim_T)` be Bochner integrable with jointly integrable representatives `ψ`,

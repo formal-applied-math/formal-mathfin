@@ -56,7 +56,7 @@ fundamental theorem of calculus, JEL E43, MSC 91G30
 
 @[expose] public section
 
-open MeasureTheory Set intervalIntegral
+open MeasureTheory ProbabilityTheory Set intervalIntegral
 open scoped NNReal
 
 namespace MathFin
@@ -100,8 +100,8 @@ theorem integral_eq_half_sq_iff {t : ℝ} {a s : ℝ → ℝ} (ha : Continuous a
       HasDerivAt (fun T ↦ (∫ x in t..T, s x) ^ 2 / 2) (s T * ∫ x in t..T, s x) T :=
     (((hs.integral_hasStrictDerivAt t T).hasDerivAt.pow 2).div_const 2).congr_deriv (by ring)
   refine ⟨fun h T hT ↦ ?_, fun h T hT ↦ ?_⟩
-  · have hG' := (hG T).hasDerivWithinAt (s := Ici t) |>.congr (fun y hy ↦ (h y hy).symm)
-      (h T hT).symm
+  · have hG' : HasDerivWithinAt (fun T ↦ ∫ x in t..T, a x) (s T * ∫ x in t..T, s x) (Ici t) T :=
+      (hG T).hasDerivWithinAt.congr (fun y hy ↦ h y hy) (h T hT)
     exact ((uniqueDiffOn_Ici t T hT).eq_deriv _ (hF T).hasDerivWithinAt hG')
   · have hD (x : ℝ) : HasDerivAt (fun T ↦ (∫ y in t..T, a y) - (∫ y in t..T, s y) ^ 2 / 2)
         (a x - s x * ∫ y in t..x, s y) x := (hF x).sub (hG x)
@@ -117,7 +117,7 @@ private noncomputable def clampFn (t : ℝ≥0) (f : ℝ≥0 → ℝ) : ℝ → 
 
 private lemma continuous_clampFn {t : ℝ≥0} {f : ℝ≥0 → ℝ} (hf : ContinuousOn f (Ici t)) :
     Continuous (clampFn t f) :=
-  hf.comp_continuous ((continuous_id.max continuous_const).real_toNNReal) fun x ↦
+  hf.comp_continuous (continuous_real_toNNReal.comp (continuous_id.max continuous_const)) fun x ↦
     mem_Ici.2 (by
       rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ (t.coe_nonneg.trans (le_max_right _ _))]
       exact le_max_right _ _)
@@ -206,7 +206,7 @@ theorem starVol_of_exp_vol {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω} {σ κ : ℝ
   have hd (x : ℝ) : HasDerivAt (fun x ↦ -(σ / κ) * Real.exp (-(κ * (x - t))))
       (σ * Real.exp (-(κ * (x - t)))) x := by
     have h1 : HasDerivAt (fun x : ℝ ↦ -(κ * (x - (t : ℝ)))) (-κ) x := by
-      simpa using (((hasDerivAt_id x).sub_const (t : ℝ)).const_mul κ).neg
+      simpa [neg_mul] using ((hasDerivAt_id x).sub_const (t : ℝ)).const_mul (-κ)
     exact (h1.exp.const_mul (-(σ / κ))).congr_deriv (by field_simp)
   rw [integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
     ((by fun_prop : Continuous fun x : ℝ ↦ σ * Real.exp (-(κ * (x - t)))).intervalIntegrable _ _)]
