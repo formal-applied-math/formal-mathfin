@@ -242,6 +242,7 @@ label = "thm:hjm-affine-models"
 title = "HJM recovers Ho–Lee and Vasicek"
 statement = "In the Heath–Jarrow–Morton framework, a constant forward-rate volatility gives the Ho–Lee bond prices and an exponentially decaying volatility gives the Vasicek and Hull–White bond prices."
 uses = ["thm:hjm-drift-condition", "thm:affine-term-structure"]
+core = ["mf-hjm-ho-lee-drift", "mf-hjm-vasicek-volatility-drift"]
 area = "valuation/term"
 family = "term"
 
@@ -258,6 +259,7 @@ label = "thm:hjm-drift-condition"
 title = "HJM drift condition"
 statement = "In the HJM model the discounted bond price is a local martingale if and only if the drift satisfies α = σ∫σ, stated in integrated and pointwise form and with its converse."
 uses = ["thm:hjm-bond-dynamics", "def:hjm-model"]
+core = ["mf-hjm-drift-condition-core"]
 area = "valuation/term"
 family = "term"
 
@@ -634,7 +636,7 @@ label = "thm:stochastic-fubini-process"
 title = "Stochastic Fubini for the integral process"
 statement = "For a jointly measurable integrand satisfying the integrability conditions, the parameter integral and the Itô integral commute as processes in t: almost surely, the identity holds at every t at once."
 uses = ["thm:stochastic-fubini"]
-core = ["sc-stochastic-fubini-ito"]
+core = ["sc-stochastic-fubini-ito", "sc-stochastic-fubini-process"]
 area = "probability/brownian"
 
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)

@@ -354,6 +354,7 @@ public import MathFin.Probability.Gaussian.WeakForwardUniqueness
 -- Stochastic Fubini for a continuous linear L²-integral, and its Itô and Wiener instances
 public import MathFin.Probability.Brownian.Ito.StochasticFubini
 public import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
+public import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 
 -- Contracts
 public import MathFin.Contracts.Instruments.CallPayoff
@@ -916,6 +917,8 @@ public import MathFin.Models.Rates.KeyRateDuration
 public import MathFin.Models.Rates.HJM
 -- Fixed cash flows in the HJM model: the discount factor, and pricing off the initial bond curve
 public import MathFin.Models.Rates.HJMBond
+-- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
+public import MathFin.Models.Rates.HJMDriftCondition
 
 -- Risk
 public import MathFin.Risk.Gaussian

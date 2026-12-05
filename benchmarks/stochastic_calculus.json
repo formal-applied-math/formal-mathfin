@@ -1384,6 +1384,32 @@
       }
     },
     {
+      "id": "sc-stochastic-fubini-process",
+      "name": "Stochastic Fubini for the Ito Integral Process, Pathwise in t, for Given Continuous Versions",
+      "description": "On a filtered pre-Brownian motion B (general filtration) with continuous paths and a horizon T > 0, let phi : A -> L2(trimMeasureT T) be a Bochner integrable family indexed by an s-finite (A, nu), psi jointly integrable representatives, and g in L2(trimMeasureT T) representing s -> int psi u s d nu(u). Let X u be a version of the Ito integral process of phi u and Y a version of that of g with almost surely continuous paths on [0, T]. If (u, omega) -> X u t omega is measurable for each t, jointly integrable on nu x mu for each t <= T, almost surely continuous in t for nu-almost every u, and dominated for almost every omega by an integrable function of u, then almost surely, for all t <= T at once, int X u t omega d nu(u) = Y t omega. The versions, their joint measurability and the integrable domination are hypotheses: the existence of such a family of continuous modifications for an arbitrary Bochner integrable phi is not proved (the library's itoContinuousMod is chosen separately for each phi u), so this is the pathwise-in-t Fubini theorem for given versions, not the unconditional theorem.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin.StochasticFubini MathFin.FilteredIto MathFin.FilteredIto.CommonNoise\nopen MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonProcessGeneral\n\n/-- Almost surely, for all `t ≤ T` at once, the parameter integral of given versions of the\nItô integral processes is the continuous version of the process of the integrated integrand. -/\ntheorem stoch_fubini_process {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}\n    {ν : Measure A} [SFinite ν] (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T)\n    (hBmeas : ∀ u, Measurable (B u)) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)\n    (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))\n    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν)\n    (X : A → ℝ≥0 → Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ)\n    (hX : ∀ u, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u))\n    (hY : ∀ t ≤ T, Y t =ᵐ[μ] itoProcessCLM hB T t hBmeas g)\n    (hYc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T))\n    (hXm : ∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2)\n    (hXint : ∀ t ≤ T, JointIntegrable (fun u ω ↦ X u t ω) ν μ)\n    (hXc : ∀ᵐ ω ∂μ, ∀ᵐ u ∂ν, ContinuousOn (fun t ↦ X u t ω) (Icc 0 T))\n    (bound : A → Ω → ℝ) (hbound_int : ∀ᵐ ω ∂μ, Integrable (fun u ↦ bound u ω) ν)\n    (hbound : ∀ᵐ ω ∂μ, ∀ᵐ u ∂ν, ∀ t ≤ T, ‖X u t ω‖ ≤ bound u ω) :\n    ∀ᵐ ω ∂μ, ∀ t, t ≤ T → ∫ u, X u t ω ∂ν = Y t ω :=\n  stochFubini_process hB hT0 hBmeas φ hφ ψ hψ hφψ g hg X Y hX hY hYc hXm hXint hXc bound\n    hbound_int hbound\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Stochastic Fubini theorem for L2-valued integrands, pathwise in t for given continuous versions of the Ito integral processes (Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012), Thm 2.2; Karatzas and Shreve, sec. 3.2)",
+        "citations": [
+          {
+            "key": "Veraar2012",
+            "locator": "Thm 2.2"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "sec. 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. stochFubini_process in MathFin/Probability/Brownian/Ito/StochasticFubiniProcess.lean: at each time t <= T the L2 identity is stochFubini_ofCLM at the continuous linear time-t integral itoProcessCLM, and coeFn_integral_ae_eq on Omega turns it into an almost sure identity of the pointwise parameter integral; both sides are almost surely continuous in t (dominated convergence on the left, hypothesis on the right) and agree almost surely on a countable dense set of times, hence at all t <= T. SCOPE: not the unconditional process-level Fubini theorem. The versions X u, their joint measurability in (u, omega), joint integrability, almost sure continuity and the integrable domination are hypotheses; that such versions exist for an arbitrary Bochner integrable phi is NOT proved (the library's continuous modification is chosen per integrand, so its measurability in u is unavailable). Axioms-clean."
+      }
+    },
+    {
       "id": "sc-stochastic-fubini-wiener",
       "name": "Stochastic Fubini for the Wiener Integral on (0, T]",
       "description": "For a pre-Brownian motion B and a horizon T, let phi : A -> L2((0, T], Lebesgue) be a Bochner integrable family of deterministic integrands indexed by an s-finite parameter space (A, nu), psi : A -> R -> R a jointly integrable family of representatives of phi on nu x Lebesgue restricted to (0, T], and g in L2((0, T]) a representative of the integrated integrand s -> int psi u s d nu(u). Then int wienerIntegralLp(phi u) d nu(u) = wienerIntegralLp(g): the parameter integral of the Wiener integrals is the Wiener integral of the parameter integral. An L2-class statement for deterministic integrands: Bochner integrability, joint integrability of the representatives and the L2 membership of g are hypotheses. It is the instance of sc-stochastic-fubini-clm at the Wiener integral wienerIntegralLp; random (adapted) integrands are sc-stochastic-fubini-ito.",
