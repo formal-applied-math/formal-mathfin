@@ -4525,6 +4525,13 @@
       "input_hash": "c801b099519a052469d15d4d259beae47046c772aad4f106f8c888563e56268a",
       "verified_at_commit": "972a7e2"
     },
+    "mf-market-coupon-bond-vasicek": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-05",
+      "elapsed_s": 2.2,
+      "input_hash": "e98e29e032b473930a23fb560f55101a14269ba3285366414374067475d9b672",
+      "verified_at_commit": "510ed1e"
+    },
     "mf-market-ftap": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-05",
