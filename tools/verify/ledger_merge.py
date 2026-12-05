@@ -19,7 +19,10 @@ Dropping is always safe and never a guess. ``ledger status`` recomputes every
 input hash from the working tree, so a dropped row reports MISSING, fails the
 gate loudly, and ``ledger verify`` re-runs exactly that entry. Keeping either
 side would instead assert a verification that this merged tree never had. The
-failure mode is therefore "one entry re-verifies", not "the ledger lies".
+failure mode is therefore "one entry re-verifies", not "the ledger lies". Often a
+dropped row did verify the merged tree's inputs on one side (one side changed the
+entry's inputs and re-verified it, the other left them alone): ``ledger adopt HEAD^1
+HEAD^2`` after the merge commit takes it back by hash.
 
 Install (per clone, since git config is not versioned)::
 
@@ -96,8 +99,8 @@ def main(argv: list[str]) -> int:
               f"verified differently on each side — dropped so they re-verify: "
               f"{', '.join(dropped[:8])}{' …' if len(dropped) > 8 else ''}",
               file=sys.stderr)
-    print(f"ledger_merge: merged {len(merged)} rows; run "
-          f"`python3 -m tools.verify.ledger status` before trusting this tree",
+    print(f"ledger_merge: merged {len(merged)} rows; after the merge commit run "
+          f"`python3 -m tools.verify.ledger adopt HEAD^1 HEAD^2`, then `ledger status`",
           file=sys.stderr)
     return 0
 

@@ -235,8 +235,10 @@ since 2026-08-07: exporting the claim while withholding the disclosure is what l
 **Verification ledger** (`verification_ledger.json` + `tools/verify/ledger.py`):
 every benchmark entry's validity depends on exactly its snippet code, the
 transitive MathFin modules it imports, and the toolchain pins — the ledger
-records the input-hash each entry last verified under. After ANY `MathFin/`
-or benchmark edit:
+records the input-hash each entry last verified under. A module is hashed with its
+comments and docstrings blanked (`ledger.module_digest`), so editing a module's prose
+restales nothing; a module with `#guard_msgs` is hashed as written. After ANY `MathFin/`
+code or benchmark edit:
 
 ```bash
 python3 -m tools.verify.ledger status      # fresh/stale/missing (exit 1 if not all fresh)
@@ -251,7 +253,10 @@ different regions — which on 2026-08-07 dropped a row during the #173 merge an
 put main red. `.gitattributes` routes it through `tools/verify/ledger_merge.py`,
 which unions disjoint verifications and DROPS any entry the two sides verified
 under different inputs so it re-verifies rather than asserting a verdict this
-tree never had. Two setup lines per clone, since git config is not versioned:
+tree never had. A dropped row often still matches the merged tree on one side:
+`python3 -m tools.verify.ledger adopt HEAD^1 HEAD^2` after the merge commit takes those
+back, and only the rest needs a sweep. Two setup lines per clone, since git config is not
+versioned:
 
 ```bash
 git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"

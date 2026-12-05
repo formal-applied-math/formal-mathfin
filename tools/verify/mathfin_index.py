@@ -42,52 +42,53 @@ from tools.verify import library
 THEOREM_KINDS = frozenset({"theorem", "lemma"})
 
 
-def strip_comments(src: str) -> str:
+_CHAR_LITERAL = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|.)|[^\\'\n])'")
+_CODE_STOP = re.compile(r"[\"'/-]")
+_STRING_STOP = re.compile(r'[\\"]')
+_COMMENT_STOP = re.compile(r"/-|-/")
+
+
+def strip_comments(src: str, *, keep_columns: bool = False) -> str:
     """Remove Lean comments (nested ``/- -/`` blocks incl. docstrings, and
     ``--`` line comments), preserving newlines so line numbers stay stable.
-    String literals are respected so ``--`` inside a string survives."""
-    out = []
+    String and character literals are respected so ``--`` inside a string survives.
+    With ``keep_columns`` every removed character becomes a space, so each remaining
+    token also keeps its column."""
+    out: list[str] = []
     i, n = 0, len(src)
-    depth = 0
-    in_string = False
-    while i < n:
-        c = src[i]
-        nxt = src[i + 1] if i + 1 < n else ""
-        if depth == 0 and not in_string and c == '"':
-            in_string = True
+    while (m := _CODE_STOP.search(src, i)) is not None:
+        j = m.start()
+        out.append(src[i:j])
+        c, nxt = src[j], src[j + 1:j + 2]
+        if c == '"':
+            k = j + 1
+            while (e := _STRING_STOP.search(src, k)) is not None and e.group() == "\\":
+                k = e.end() + 1
+            k = n if e is None else e.end()
+        elif c == "'" and not (j and (src[j - 1].isalnum() or src[j - 1] in "_'!?")) \
+                and (lit := _CHAR_LITERAL.match(src, j)):
+            k = lit.end()
+        elif c == "/" and nxt == "-":
+            depth, k = 1, j + 2
+            while depth and (e := _COMMENT_STOP.search(src, k)) is not None:
+                depth += 1 if e.group() == "/-" else -1
+                k = e.end()
+            k = n if depth else k
+        elif c == "-" and nxt == "-":
+            k = src.find("\n", j)
+            k = n if k < 0 else k
+        else:
             out.append(c)
-            i += 1
+            i = j + 1
             continue
-        if in_string:
-            if c == "\\":
-                out.append(c)
-                out.append(nxt)
-                i += 2
-                continue
-            if c == '"':
-                in_string = False
-            out.append(c)
-            i += 1
-            continue
-        if c == "/" and nxt == "-":
-            depth += 1
-            i += 2
-            continue
-        if depth > 0:
-            if c == "-" and nxt == "/":
-                depth -= 1
-                i += 2
-                continue
-            if c == "\n":
-                out.append(c)
-            i += 1
-            continue
-        if c == "-" and nxt == "-":
-            while i < n and src[i] != "\n":
-                i += 1
-            continue
-        out.append(c)
-        i += 1
+        if c in "\"'":
+            out.append(src[j:k])
+        elif keep_columns:
+            out.append(re.sub(r"[^\n]", " ", src[j:k]))
+        else:
+            out.append("\n" * src.count("\n", j, k))
+        i = k
+    out.append(src[i:])
     return "".join(out)
 
 
