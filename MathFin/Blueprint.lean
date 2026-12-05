@@ -575,6 +575,14 @@ attribute [blueprint "thm:compound-poisson-mgf"
   mixture form; no claim-count process is constructed. -/)]
   MathFin.compoundPoisson_mgf
 
+attribute [blueprint "thm:compound-poisson-wald"
+  (title := "Wald's identity for a Poisson count")
+  (statement := /-- For a $\mathrm{Poisson}(\Lambda)$ count $N$ independent of i.i.d.
+  integrable summands $X_i$, the random sum has mean
+  $\mathbb E[\sum_{i<N} X_i] = \Lambda\,\mathbb E[X_0]$. It is the aggregate-claims mean of the
+  Cramér–Lundberg model and the jump part of the jump-diffusion mean. -/)]
+  MathFin.IsCompoundPoisson.integral_compoundSum
+
 -- ===== probability/gaussian: Gaussian analysis =====
 
 attribute [blueprint "thm:feynman-kac-heat-eq"
