@@ -415,7 +415,6 @@ theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
   have hσC : bsV K r σ S_0 (T : ℝ) = C :=
     (Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
       hW hWmeas hTH hS₀ hK hσ hT).symm.trans hCprice
-    simp only [neg_mul]
   exact impliedVol_eq_of_existsUnique hσ hσC fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS₀ hσ' hσ (h.trans hσC.symm)
 

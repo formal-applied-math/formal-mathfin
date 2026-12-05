@@ -293,9 +293,10 @@ theorem quantoOption_eq_integral_numeraireMeasure
           (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2)) 1 N₀
       = μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-(σ_FX * Real.sqrt T) *
           (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2)) := by
-    simp only [numeraireMeasure, numeraireDensity, mul_one]
+    simp only [numeraireMeasure]
     congr 1
     funext ω
+    simp only [numeraireDensity, mul_one]
     rw [mul_div_cancel_left₀ _ hN₀.ne']
   have hdensM : Measurable fun ω ↦ Real.exp (-(σ_FX * Real.sqrt T) *
       (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2) := by fun_prop
