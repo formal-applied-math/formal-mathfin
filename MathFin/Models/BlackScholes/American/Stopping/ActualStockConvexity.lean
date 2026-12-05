@@ -6,7 +6,9 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.ActualLogConvexity
-public import MathFin.Models.BlackScholes.American.Stopping.ActualNoFlatTail
+public import MathFin.Models.BlackScholes.American.Stopping.ActualContinuousContract
+public import MathFin.Models.BlackScholes.American.Stopping.ContinuationSlice
+public import MathFin.Models.BlackScholes.American.Boundary.StrictBoundarySpeed
 public import MathFin.Models.BlackScholes.American.Boundary.ConvexStrictMonotonicity
 public import Mathlib.Analysis.Convex.Continuous
 
@@ -41,7 +43,8 @@ theorem canonicalLogBoundary_strictAntiOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : StrictAntiOn (canonicalLogBoundary k h) (Ioi 0) := by
   exact strictAntiOn_of_convex_antitone_no_flat_tail (canonicalLogBoundary_convexOn hk hh hhk)
     ((canonicalLogBoundary_antitoneOn hk hh hhk).mono Ioi_subset_Ici_self)
-    (fun _ hA => canonicalLogBoundary_no_flat_tail hk hh hhk hA)
+    (fun _ hA => (canonicalPrice_continuousBoundaryPutSolution hk hh hhk).boundary_no_flat_tail
+      (fun x => (canonicalPrice_monotone_time hk.le x).monotoneOn _) hA)
 
 theorem canonicalStockBoundary_strictAntiOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : StrictAntiOn (canonicalStockBoundary k h) (Ioi 0) := by

@@ -31,7 +31,7 @@ removed pointwise. No time monotonicity is assumed in the pricing contract.
   dividend spatial operator applied to it.
 * `penalizedDelay_le_price`, `delayedPrice_le_price`: for `0 ≤ a` and `0 ≤ T`, the delayed price
   (penalized by any `ε > 0`, or not) is at most the price.
-* `price_mono_time`: for a `DividendPutSolution`, `p x s ≤ p x t` whenever `0 ≤ s ≤ t`.
+* `price_monotoneOn`: for a `DividendPutSolution`, `p x` is monotone on `[0, ∞)`.
 
 ## Tags
 
@@ -160,8 +160,9 @@ theorem delayedPrice_le_price (hp : DividendPutSolution k h p b)
 
 /-- Time monotonicity is proved from the classical pricing contract, not
 assumed through an optimal-stopping representation or a monotone boundary. -/
-theorem price_mono_time (hp : DividendPutSolution k h p b) (x : ℝ)
-    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) : p x s ≤ p x t := by
+theorem price_monotoneOn (hp : DividendPutSolution k h p b) (x : ℝ) :
+    MonotoneOn (p x) (Ici 0) := by
+  intro s (hs : 0 ≤ s) t _ hst
   have hh := hp.delayedPrice_le_price (sub_nonneg.mpr hst) x (hs.trans hst)
   simpa [delayedPrice,show t-(t-s) = s by ring,max_eq_left hs] using hh
 

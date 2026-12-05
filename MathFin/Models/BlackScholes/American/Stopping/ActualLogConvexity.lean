@@ -6,7 +6,9 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Stopping.ActualComparisonIntervals
+public import MathFin.Models.BlackScholes.American.Stopping.ActualContinuousContract
 public import MathFin.Models.BlackScholes.American.Stopping.ActualNearExpiry
+public import MathFin.Models.BlackScholes.American.Boundary.NearExpiry
 public import MathFin.Models.BlackScholes.American.Boundary.LineIntervalConvexity
 
 /-! # Convexity of the actual logarithmic exercise boundary
@@ -40,7 +42,9 @@ theorem canonicalLogBoundary_convexOn {k h : ℝ} (hk : 0 < k)
     (fun _ ht => canonicalLogBoundary_neg hk hh hhk ht)
     ((canonicalLogBoundary_antitoneOn hk hh hhk).mono (Ioi_subset_Ici_self))
   · intro c T _ hT
-    have hnear := canonicalLogBoundary_below_linear_eventually hk hh hhk c
+    have hnear := boundary_below_linear_eventually_of_sqrt_bound
+      ((canonicalPrice_continuousBoundaryPutSolution hk hh hhk).exists_boundary_sqrt_bound_of_window
+        (canonicalPrice_exists_expiryBarrier_window hk hh hhk)) c
     have hpos : ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t := self_mem_nhdsWithin
     have hless : ∀ᶠ t : ℝ in 𝓝[>] 0, t < T := nhdsWithin_le_nhds (Iio_mem_nhds hT)
     exact (hpos.and (hless.and hnear)).exists
