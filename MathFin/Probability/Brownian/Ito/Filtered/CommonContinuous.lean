@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonProcessLocalMartingale
 public import BrownianMotion.StochasticIntegral.DoobLp
+public import MathFin.Probability.Martingales.LocalisationInMeasure
 
 /-!
 # Common Continuous
@@ -344,4 +345,16 @@ theorem exists_continuous_modification_itoProcess (T : ℝ≥0) (hBmeas : ∀ t,
     itoContinuousMod_continuousOn hB T hBmeas hBcont φ⟩
 
 end CommonContinuous
+
+/-- Processes with a.s. continuous paths on `[0,T]` that agree a.s. at each time of `[0,T]` agree
+a.s. at all times of `[0,T]` simultaneously. -/
+theorem ae_forall_eq_of_continuousOn {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    (T : ℝ≥0) {X Y : ℝ≥0 → Ω → ℝ}
+    (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T))
+    (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Set.Icc 0 T))
+    (h : ∀ t ≤ T, X t =ᵐ[μ] Y t) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω :=
+  (LocalisationInMeasure.ae_forall_eq_of_continuousOn hX hY
+    fun t ht ↦ h t ht.2).mono fun ω hω t ht ↦ hω t ⟨zero_le, ht⟩
+
 end MathFin.FilteredIto

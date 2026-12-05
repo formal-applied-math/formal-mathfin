@@ -6,7 +6,6 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoFormulaTime
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-!

@@ -89,8 +89,7 @@ private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurab
   exact max_comm _ _
 
 omit hB in
-private lemma trimMeasureT_restrict_band {t T : ℝ≥0} (htT : t ≤ T)
-    (_hBmeas : ∀ u, Measurable (B u)) :
+private lemma trimMeasureT_restrict_band {t T : ℝ≥0} (htT : t ≤ T) :
     (trimMeasureT (μ := μ) T ℱ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
       = trimMeasureT (μ := μ) t ℱ := by
   rw [trimMeasureT_eq_restrict T ℱ,
@@ -100,7 +99,7 @@ private lemma trimMeasureT_restrict_band {t T : ℝ≥0} (htT : t ≤ T)
 
 omit hB in
 
-private lemma integral_trimMeasureT {t : ℝ≥0} (_hBmeas : ∀ u, Measurable (B u))
+private lemma integral_trimMeasureT {t : ℝ≥0}
     {f : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[ℱ.predictable] f) :
     ∫ z, f z ∂(trimMeasureT (μ := μ) t ℱ)
@@ -123,12 +122,12 @@ private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
             * max 0 ((min (min (p.2 : ℝ) q.2) (t : ℝ)) - max (p.1 : ℝ) q.1) := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
 
-  rw [trimMeasureT_restrict_band htT hBmeas]
+  rw [trimMeasureT_restrict_band htT]
   simp only [pow_two]
   have hsm : StronglyMeasurable[ℱ.predictable]
       (fun z ↦ Function.uncurry ⇑V z * Function.uncurry ⇑V z) :=
     V.isStronglyPredictable.mul V.isStronglyPredictable
-  rw [integral_trimMeasureT hBmeas hsm]
+  rw [integral_trimMeasureT hsm]
 
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
       Integrable (fun z ↦ rectTerm hBmeas V p z * rectTerm hBmeas V q z) (timeMeasure.prod μ) :=

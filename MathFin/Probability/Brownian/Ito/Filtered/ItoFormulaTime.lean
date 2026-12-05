@@ -57,17 +57,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 section Tools
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
-omit [IsProbabilityMeasure μ] in
-/-- Processes with a.s. continuous paths on `[0,T]` that agree a.s. at each time of `[0,T]` agree
-a.s. at all times of `[0,T]` simultaneously. -/
-theorem ae_forall_eq_of_continuousOn {X Y : ℝ≥0 → Ω → ℝ}
-    (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Set.Icc 0 T))
-    (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t => Y t ω) (Set.Icc 0 T))
-    (h : ∀ t ≤ T, X t =ᵐ[μ] Y t) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
-  exact (LocalisationInMeasure.ae_forall_eq_of_continuousOn hX hY
-    fun t ht ↦ h t ht.2).mono fun ω hω t ht ↦ hω t ⟨zero_le, ht⟩
-
 /-- A trim-a.e. property holds, for a.e. `ω`, at a.e. time. -/
 theorem ae_ae_of_ae_trim {p : ℝ≥0 × Ω → Prop}
     (h : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p z) :

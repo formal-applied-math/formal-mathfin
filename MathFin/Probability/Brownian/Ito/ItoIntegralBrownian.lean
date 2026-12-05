@@ -87,7 +87,7 @@ namespace ItoIntegralBrownian
 
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralRiemannBridge
 open MathFin.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
-open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
+open MathFin.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -163,6 +163,34 @@ lemma itoSimple_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω �
       θ (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω))]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [itoSimple_stepSP]
+
+/-- The frozen step on the `k`-th cell of the uniform partition, `θ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
+summands of `stepσ`. -/
+noncomputable def cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) :
+    TBoundedSP T (natFiltration hBmeas) :=
+  stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
+    (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
+    (φ := θ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
+    (M := C) (fun ω ↦ hbdd (unifPart T n k.1) ω)
+
+theorem stepσ_eq_sum_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) :
+    stepσ hBmeas hadap hbdd T n = ∑ k ∈ (Finset.range n).attach, cellStep T hBmeas hadap hbdd n k :=
+  rfl
+
+/-- The frozen step is `θ(tₖ)` on its cell and `0` off it. -/
+theorem uncurry_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) (z : ℝ≥0 × Ω) :
+    Function.uncurry ⇑(cellStep T hBmeas hadap hbdd n k).val z
+      = (Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1))).indicator
+          (fun _ ↦ θ (unifPart T n k.1) z.2) z.1 :=
+  coe_stepSP hBmeas (unifPart_mono T n (Nat.le_succ k.1))
+    (unifPart_le_T (Finset.mem_range.mp k.2)) (hadap (unifPart T n k.1)).measurable
+    (fun ω ↦ hbdd (unifPart T n k.1) ω) z.1 z.2
 
 /-! ### `L²` truncation primitives -/
 

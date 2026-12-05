@@ -5,7 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.AdaptedStochasticIntegralFreezing
+public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-! # Riemann–Stieltjes sums against an Itô integral converge
@@ -57,7 +58,6 @@ namespace AdaptedRiemannStieltjes
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian QuadraticVariationL2
-  AdaptedStochasticIntegralFreezing
   PredictableDensityGeneral StochasticIntegralCharacterisation LpMulIsometry
 open scoped NNReal ENNReal
 

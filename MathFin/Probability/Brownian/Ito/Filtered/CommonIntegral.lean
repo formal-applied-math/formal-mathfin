@@ -51,8 +51,7 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-private lemma eLpNorm_uncurry_trimMeasureT_eq_trim (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t))
-    (V : TBoundedSP T ℱ) :
+private lemma eLpNorm_uncurry_trimMeasureT_eq_trim (T : ℝ≥0) (V : TBoundedSP T ℱ) :
     eLpNorm (Function.uncurry ⇑V.val) 2 (trimMeasureT (μ := μ) T ℱ)
       = eLpNorm (Function.uncurry ⇑V.val) 2
           ((ItoIntegralL2.timeMeasure.prod μ).trim
@@ -100,7 +99,7 @@ private lemma simpleProcessL2T_norm_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable
     (V : TBoundedSP T ℱ) :
     ‖simpleProcessL2T (μ := μ) T ℱ V.val‖
       = ‖CommonL2.simpleProcessL2 (μ := μ) hBmeas V.val‖ := by
-  have h := eLpNorm_uncurry_trimMeasureT_eq_trim (μ := μ) T hBmeas V
+  have h := eLpNorm_uncurry_trimMeasureT_eq_trim (μ := μ) T V
   unfold simpleProcessL2T CommonL2.simpleProcessL2
   rw [Lp.norm_toLp, Lp.norm_toLp, h]
 

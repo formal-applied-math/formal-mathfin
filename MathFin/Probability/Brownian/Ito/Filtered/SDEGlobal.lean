@@ -17,6 +17,10 @@ L². This file realizes that equivalence class as a predictable process with alm
 continuous paths satisfying the stochastic integral equation simultaneously for all times
 up to the horizon. The construction uses the band energy of MathFin.SDEExistence.
 
+Like `LipschitzSDE`, this file works on the **natural filtration** `natFiltration hBmeas` of the
+Brownian motion `B` (`IsPreBrownianReal`), not on an arbitrary filtration for which `B` is a
+filtered Brownian motion.
+
 ## Main results
 
 * `fixedPoint_pathwise_decomposition`
