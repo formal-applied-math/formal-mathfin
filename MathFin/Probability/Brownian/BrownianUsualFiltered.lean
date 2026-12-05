@@ -69,7 +69,8 @@ theorem IsFilteredPreBrownian.nullAugmentation_rightCont [IsProbabilityMeasure P
     exact indep_of_indep_of_le_left (indep_bot_left _)
       ((measurable_const : Measurable[⊥] (0 : Ω → ℝ)).comap_le)
   · refine MathFin.indep_comap_of_tendsto (m0 := mΩ) (l := 𝓝[>] s)
-      (Y := fun u ω ↦ B t ω - B u ω) ((MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont.le s)
+      (Y := fun u ω ↦ B t ω - B u ω)
+      ((MathFin.ItoLocalMartingale.nullAugmentation 𝓕 P).rightCont.le s)
       (fun u ↦ (hm t).sub (hm u)) ((hm t).sub (hm s))
       (fun ω ↦ tendsto_const_nhds.sub (((hcont ω).tendsto s).mono_left nhdsWithin_le_nhds)) ?_
     filter_upwards [Ioo_mem_nhdsGT hlt] with u hu
