@@ -28,7 +28,8 @@ lemmas that need it take it as the hypothesis `hmono`.
 ## Main results
 
 * `timeIncrement_continuousOn`, `incrementGauge_continuousOn`: for a
-  `ContinuousBoundaryPutSolution` and `0 ≤ δ`, the increment and its gauge are continuous on `{t ≥ 0}`.
+  `ContinuousBoundaryPutSolution` and `0 ≤ δ`, the increment and its gauge are continuous on
+  `{t ≥ 0}`.
 * `timeIncrement_contDiffAt`, `incrementGauge_contDiffAt`: for a price monotone in time,
   `0 ≤ δ`, `0 < t` and `b t < x`, both are `C²` near `(x, t)`.
 * `timeIncrement_equation`: at such `(x, t)` the time derivative of the increment equals the
