@@ -16,11 +16,14 @@ continuation region. No boundary monotonicity or convexity is used.
 
 ## Main results
 
-* `exists_boundary_sqrt_bound`: for a `DividendPutSolution`, some `T > 0` has
-  `b t < −√t / 64` for all `0 < t ≤ T`.
-* `boundary_below_linear_eventually`: for any `M`, `b t < −M t` for all sufficiently small
-  `t > 0`.
-* `boundary_ratio_tendsto_atBot`: `b t / t → −∞` as `t → 0⁺`.
+* `exists_boundary_sqrt_bound_of_window`: for a `ContinuousBoundaryPutSolution` on whose price the
+  expiry barrier lies below on some window `0 < t ≤ T`, some `T > 0` has `b t < −√t / 64` for all
+  `0 < t ≤ T`. The classical and the stopping track each prove the window.
+* `boundary_below_linear_eventually_of_sqrt_bound`: for a boundary below `−√t / 64` near `0` and any
+  `M`, `b t < −M t` for all sufficiently small `t > 0`.
+* `boundary_ratio_tendsto_atBot_of_sqrt_bound`: for such a boundary `b t / t → −∞` as `t → 0⁺`.
+* `exists_boundary_sqrt_bound`, `boundary_below_linear_eventually`, `boundary_ratio_tendsto_atBot`:
+  the same for a `DividendPutSolution`, whose window is `exists_expiryBarrier_window`.
 
 ## Tags
 
@@ -35,14 +38,15 @@ namespace MathFin.BlackScholes.AmericanPut.Boundary
 open Set Filter
 open scoped Topology
 
-namespace DividendPutSolution
-
 /-- A quantitative, non-sharp square-root bound sufficient for tangent
-intercept selection. The existence of its time window is proved. -/
-theorem exists_boundary_sqrt_bound {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution k h p b) :
+intercept selection. Its time window is built from the window on which the expiry barrier
+lies below the price. -/
+theorem ContinuousBoundaryPutSolution.exists_boundary_sqrt_bound_of_window {k h : ℝ}
+    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} (hp : ContinuousBoundaryPutSolution k h p b)
+    (hwin : ∃ T : ℝ, 0 < T ∧ ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
+      expiryBarrier z.1 z.2 ≤ p z.1 z.2) :
     ∃ T : ℝ, 0 < T ∧ ∀ t, 0 < t → t ≤ T → b t < -Real.sqrt t / 64 := by
-  obtain ⟨T,hT,hbound⟩ := hp.exists_expiryBarrier_window
+  obtain ⟨T,hT,hbound⟩ := hwin
   refine ⟨T,hT,?_⟩
   intro t ht htT
   have hs : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht
@@ -62,12 +66,12 @@ theorem exists_boundary_sqrt_bound {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : �
   rw [hp.exercise x t ht hxb] at hprice
   linarith
 
-/-- Every fixed line through the origin lies in continuation
-at sufficiently small positive times. -/
-theorem boundary_below_linear_eventually {k h : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} (hp : DividendPutSolution k h p b)
+/-- A boundary below `-√t / 64` near `0` is below every fixed line through the origin at
+sufficiently small positive times. -/
+theorem boundary_below_linear_eventually_of_sqrt_bound {b : ℝ → ℝ}
+    (hbound : ∃ T : ℝ, 0 < T ∧ ∀ t, 0 < t → t ≤ T → b t < -Real.sqrt t / 64)
     (M : ℝ) : ∀ᶠ t in 𝓝[>] (0 : ℝ), b t < -M*t := by
-  obtain ⟨T,hT,hbound⟩ := hp.exists_boundary_sqrt_bound
+  obtain ⟨T,hT,hbound⟩ := hbound
   have hc : Continuous (fun t : ℝ => 64*M*Real.sqrt t) := by fun_prop
   have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), 64*M*Real.sqrt t < 1 :=
     nhdsWithin_le_nhds (hc.continuousAt.eventually (Iio_mem_nhds (by norm_num)))
@@ -80,17 +84,37 @@ theorem boundary_below_linear_eventually {k h : ℝ}
     nlinarith [congrArg (fun y : ℝ => M*y) hs2]
   exact (hbound t htpos htT.le).trans (by linarith)
 
-/-- Step 1's expiry input, proved directly from the pricing-solution
-contract. This is not an assumed European-price asymptotic. -/
-theorem boundary_ratio_tendsto_atBot {k h : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} (hp : DividendPutSolution k h p b) :
+/-- The ratio `b t / t` of a boundary below `-√t / 64` near `0` tends to `-∞` as `t → 0⁺`. -/
+theorem boundary_ratio_tendsto_atBot_of_sqrt_bound {b : ℝ → ℝ}
+    (hbound : ∃ T : ℝ, 0 < T ∧ ∀ t, 0 < t → t ≤ T → b t < -Real.sqrt t / 64) :
     Tendsto (fun t => b t/t) (𝓝[>] 0) atBot := by
   apply tendsto_atBot.mpr
   intro a
-  filter_upwards [hp.boundary_below_linear_eventually (|a|+1),self_mem_nhdsWithin] with t hb ht
+  filter_upwards [boundary_below_linear_eventually_of_sqrt_bound hbound (|a|+1),
+    self_mem_nhdsWithin] with t hb ht
   have hratio : b t/t < -(|a|+1) := (div_lt_iff₀ (show 0 < t from ht)).mpr hb
   have ha : -(|a|+1) ≤ a := by linarith [neg_abs_le a]
   exact hratio.le.trans ha
+
+namespace DividendPutSolution
+
+variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+
+theorem exists_boundary_sqrt_bound (hp : DividendPutSolution k h p b) :
+    ∃ T : ℝ, 0 < T ∧ ∀ t, 0 < t → t ≤ T → b t < -Real.sqrt t / 64 :=
+  hp.exists_boundary_sqrt_bound_of_window hp.exists_expiryBarrier_window
+
+/-- Every fixed line through the origin lies in continuation
+at sufficiently small positive times. -/
+theorem boundary_below_linear_eventually (hp : DividendPutSolution k h p b)
+    (M : ℝ) : ∀ᶠ t in 𝓝[>] (0 : ℝ), b t < -M*t :=
+  boundary_below_linear_eventually_of_sqrt_bound hp.exists_boundary_sqrt_bound M
+
+/-- Step 1's expiry input, proved directly from the pricing-solution
+contract. This is not an assumed European-price asymptotic. -/
+theorem boundary_ratio_tendsto_atBot (hp : DividendPutSolution k h p b) :
+    Tendsto (fun t => b t/t) (𝓝[>] 0) atBot :=
+  boundary_ratio_tendsto_atBot_of_sqrt_bound hp.exists_boundary_sqrt_bound
 
 end DividendPutSolution
 

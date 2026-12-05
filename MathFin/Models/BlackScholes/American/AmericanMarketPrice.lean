@@ -8,8 +8,8 @@ module
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Probability.Brownian.BrownianMartingale
-public import MathFin.Models.BlackScholes.American.Stopping.BrownianBellman
-public import MathFin.Models.BlackScholes.American.Stopping.ActualNormalization
+public import MathFin.Models.BlackScholes.American.Stopping.Grid.BrownianBellman
+public import MathFin.Models.BlackScholes.American.Stopping.Canonical.PricePhysicalUnits
 
 /-!
 # The Black–Scholes market's American put

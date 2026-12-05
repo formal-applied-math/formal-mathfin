@@ -17,9 +17,9 @@ then excludes a boundary at the strike at any positive time.
 
 ## Main results
 
-* `price_hasDerivAt_boundary`: for a `DividendPutSolution` and `t > 0`, the price has spatial
-  derivative `−e^{b t}` at `b t` (both one-sided derivatives agree); no joint or second-order
-  smoothness across the boundary is asserted.
+* `price_hasDerivAt_boundary`: for a `ContinuousBoundaryPutSolution` and `t > 0`, the price has
+  spatial derivative `−e^{b t}` at `b t` (both one-sided derivatives agree); no joint or
+  second-order smoothness across the boundary is asserted.
 * `boundary_neg`: for `t > 0`, `b t < 0`.
 * `boundary_forcing_pos`: for `t > 0`, `0 < k − h · e^{b t}`.
 * `price_eventuallyEq_exercise`, `price_contDiffAt_exercise`: for `t > 0` and `x < b t`, the price
@@ -35,7 +35,7 @@ MSC 91G20, JEL G13
 
 @[expose] public section
 
-namespace MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+namespace MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
 open Set Filter
 open scoped Topology ContDiff
@@ -45,7 +45,7 @@ variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 /-- The two one-sided derivatives agree, so the spatial derivative exists
 on the whole line at contact. This does not assert joint or second-order
 smoothness across the free boundary. -/
-theorem price_hasDerivAt_boundary (hp : DividendPutSolution k h p b)
+theorem price_hasDerivAt_boundary (hp : ContinuousBoundaryPutSolution k h p b)
     {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun x => p x t) (-Real.exp (b t)) (b t) := by
   have he : HasDerivWithinAt (fun x => p x t) (-Real.exp (b t)) (Iic (b t)) (b t) :=
@@ -56,7 +56,7 @@ theorem price_hasDerivAt_boundary (hp : DividendPutSolution k h p b)
 
 /-- A zero exercise boundary would make a nonnegative price attain zero
 with derivative minus one, contradicting the first derivative test. -/
-theorem boundary_neg (hp : DividendPutSolution k h p b)
+theorem boundary_neg (hp : ContinuousBoundaryPutSolution k h p b)
     {t : ℝ} (ht : 0 < t) : b t < 0 := by
   apply lt_of_le_of_ne (hp.boundary_nonpos ht)
   intro he
@@ -73,7 +73,7 @@ theorem boundary_neg (hp : DividendPutSolution k h p b)
 
 /-- The exercise-side forcing is strictly positive, even when `h=k`.
 This strictness uses the just-proved strict separation from the strike. -/
-theorem boundary_forcing_pos (hp : DividendPutSolution k h p b)
+theorem boundary_forcing_pos (hp : ContinuousBoundaryPutSolution k h p b)
     {t : ℝ} (ht : 0 < t) : 0 < k - h * Real.exp (b t) := by
   have he : Real.exp (b t) < 1 := Real.exp_lt_one_iff.mpr (hp.boundary_neg ht)
   have hprod : h * Real.exp (b t) ≤ k * Real.exp (b t) :=
@@ -83,7 +83,7 @@ theorem boundary_forcing_pos (hp : DividendPutSolution k h p b)
 
 /-- In the open exercise region the price is locally the smooth payoff,
 jointly in space and time. Nothing is extended through the free boundary. -/
-theorem price_eventuallyEq_exercise (hp : DividendPutSolution k h p b)
+theorem price_eventuallyEq_exercise (hp : ContinuousBoundaryPutSolution k h p b)
     {x t : ℝ} (ht : 0 < t) (hx : x < b t) :
     (fun z : ℝ × ℝ => p z.1 z.2) =ᶠ[𝓝 (x,t)] (fun z => 1 - Real.exp z.1) := by
   have hb : ContinuousAt b t := hp.boundary_continuous.continuousAt (Ici_mem_nhds ht)
@@ -95,7 +95,7 @@ theorem price_eventuallyEq_exercise (hp : DividendPutSolution k h p b)
   filter_upwards [hinside,htime] with z hz hzt
   exact hp.exercise z.1 z.2 hzt hz.le
 
-theorem price_contDiffAt_exercise (hp : DividendPutSolution k h p b)
+theorem price_contDiffAt_exercise (hp : ContinuousBoundaryPutSolution k h p b)
     {x t : ℝ} (ht : 0 < t) (hx : x < b t) :
     ContDiffAt ℝ ∞ (fun z : ℝ × ℝ => p z.1 z.2) (x,t) := by
   have hpayoff : ContDiffAt ℝ ∞ (fun z : ℝ × ℝ => 1 - Real.exp z.1) (x,t) := by fun_prop
@@ -103,7 +103,7 @@ theorem price_contDiffAt_exercise (hp : DividendPutSolution k h p b)
 
 /-- Away from the boundary the price is a classical supersolution on BOTH
 sides of the obstacle. The exercise-side residual is `k-h*exp x`. -/
-theorem price_supersolution_off_boundary (hp : DividendPutSolution k h p b)
+theorem price_supersolution_off_boundary (hp : ContinuousBoundaryPutSolution k h p b)
     {x t : ℝ} (ht : 0 < t) (hx : x ≠ b t) :
     ContDiffAt ℝ ∞ (fun z : ℝ × ℝ => p z.1 z.2) (x,t) ∧
       dividendSpatialOperator k h (fun y => p y t) x ≤ deriv (p x) t := by
@@ -130,4 +130,4 @@ theorem price_supersolution_off_boundary (hp : DividendPutSolution k h p b)
     nlinarith [hp.dividend_le_rate]
   · exact ⟨hp.price_contDiffAt ht hc,(hp.equation x t ht hc).ge⟩
 
-end MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+end MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution

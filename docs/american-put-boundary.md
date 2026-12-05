@@ -15,7 +15,7 @@ Ekström) and fails for `q > r`. The statements below include both endpoints `q 
 
 ## Statements
 
-Import `MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity`. The declarations
+Import `MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity`. The declarations
 are in the namespace `MathFin.BlackScholes.AmericanPut.Stopping`, and each has exactly the
 hypotheses `0 < K`, `0 < r`, `0 ≤ q`, `q ≤ r`, `0 < σ`.
 
@@ -35,32 +35,39 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
 conversion does not change time. Corpus entries: `mf-american-put-log-boundary-convex` and
 `mf-american-put-stock-boundary-strict-convex`
 ([`benchmarks/american_put_boundary.json`](../benchmarks/american_put_boundary.json)). The module
-also proves strict decrease and local Lipschitz continuity of the boundary, and the convexity
-results for `q = 0` and for `q + σ²/2 ≤ r` under their own hypotheses.
+also proves strict decrease and local Lipschitz continuity of the boundary. The cases `q = 0` and
+`q + σ²/2 ≤ r` need no statement of their own: both lie inside `0 ≤ q ≤ r` (the known convexity
+at `q = 0` is the case `q = 0` of these theorems).
 
-`aeAmericanPutValue_eq` and `aeExerciseThreshold_eq` (`Stopping/AEHorizonValue.lean`) show that
+`aeAmericanPutValue_eq` and `aeExerciseThreshold_eq` (`Stopping/Value/AEHorizonValue.lean`) show that
 allowing stopping times bounded by the horizon only almost surely gives the same value and
 threshold, by clipping on the exceptional null set.
 
 ## Definitions: which boundary is convex
 
-The files below are under `MathFin/Models/BlackScholes/American/Stopping/`.
+The files below are under `MathFin/Models/BlackScholes/American/Stopping/`, in the subfolder
+for their role: `Brownian/` (the constructed Brownian model and its filtrations), `Value/` (the
+stopping value), `Grid/` (the Bermudan approximation), `Heat/` (the heat-kernel analysis),
+`Classical/` (the classical PDE candidate), `Verification/` (verification and optimality) and
+`Canonical/` (the canonical price and its properties). The general parabolic toolkit the proofs
+use (the maximum principle, the terminal Hopf lemma, the three-point bound, positivity
+propagation, convexity from line intervals) lives in `MathFin/Probability/Analysis/Parabolic/`.
 
-* `Reward.lean` and `AmericanValue.lean`, with the stopping rules of
+* `Value/Reward.lean` and `Value/AmericanValue.lean`, with the stopping rules of
   `MathFin/Probability/Martingales/StoppingRule.lean`, define the value `americanPutValue` as a
   supremum of expected discounted put payoffs over all stopping times of the filtration bounded by
   the horizon. The stock is geometric Brownian motion with drift `r − q` and volatility `σ`, and
   discounting uses `r`. No exercise grid replaces the supremum.
-* `UsualBrownianValue.lean` instantiates the value with the constructed Brownian process, the
+* `Brownian/UsualBrownianValue.lean` instantiates the value with the constructed Brownian process, the
   completed Gaussian measure and its completed, null-augmented, right-continuous natural
   filtration. `brownianUsualExerciseBoundary` is the `exerciseThreshold` of that value, the
-  supremum of the payoff-contact stock prices in `[0,K]` (`ExerciseRegion.lean`).
-* `CanonicalPrice.lean` and `StrictExerciseGeometry.lean` specialise to strike one and volatility
-  `√2`. `PositiveExerciseBoundary.lean` proves a positive lower bound before defining
-  `canonicalLogBoundary`, so the logarithm does not mask a zero threshold.
-* `ActualLogConvexity.lean` proves `canonicalLogBoundary_convexOn` from the actual stopping price,
-  and `ActualBoundaryNormalization.lean` identifies the physical and canonical boundaries from
-  price normalisation and payoff contact.
+  supremum of the payoff-contact stock prices in `[0,K]` (`Value/ExerciseRegion.lean`).
+* `Canonical/Price.lean` and `Canonical/StrictExerciseGeometry.lean` specialise to strike one and
+  volatility `√2`. `Canonical/PositiveExerciseBoundary.lean` proves a positive lower bound before
+  defining `canonicalLogBoundary`, so the logarithm does not mask a zero threshold.
+* `Canonical/LogConvexity.lean` proves `canonicalLogBoundary_convexOn` from the actual stopping
+  price, and `Canonical/BoundaryPhysicalUnits.lean` identifies the physical and canonical
+  boundaries from price normalisation and payoff contact.
 
 The result is for the explicitly constructed Brownian space and filtration; it does not quantify
 over arbitrary probability-space representations of Black–Scholes.
@@ -87,13 +94,19 @@ exponential gives strict convexity of `B`.
 ## Scope
 
 A second development in the same directory is conditional. The boundary-geometry modules
-(`Boundary/NearExpiry`, `IncrementPositivity`, `StrictBoundarySpeed`, `FlatTail`,
-`StockConclusion`, and others) and the PDE-facing `Stopping/Classical*` modules are stated over an
-assumed classical solution `Boundary.DividendPutSolution`. That structure extends
-`ContinuousBoundaryPutSolution`, which the actual stopping price is proved to satisfy
-(`canonicalPrice_continuousBoundaryPutSolution`), so the one field no declaration shows inhabited
-is `boundary_smooth`, the smoothness of the boundary at positive times. The conditional track ends
-in `brownian_boundary_curvature_of_price_identification` (`Stopping/ClassicalBridge.lean`), whose
+(`Boundary/Comparison*`, `Tangency`, `FlatTail`, `StockConclusion`, and others) and the PDE-facing
+`Stopping/Classical/` modules are stated over an assumed classical solution
+`Boundary.DividendPutSolution`. That structure extends `ContinuousBoundaryPutSolution`, which the
+actual stopping price is proved to satisfy (`canonicalPrice_continuousBoundaryPutSolution`), so the
+one field no declaration shows inhabited is `boundary_smooth`, the smoothness of the boundary at
+positive times. What needs no smoothness is stated on `ContinuousBoundaryPutSolution` and shared by
+both tracks: the exercise-boundary calculus (`ExerciseGeometry`), the time increments and their
+strict positivity (`TimeIncrement`, `IncrementPositivity`), the absence of a flat tail
+(`StrictBoundarySpeed`) and the near-expiry boundary bound (`NearExpiry`). The time monotonicity
+those lemmas take as a hypothesis is proved by the classical comparison
+(`DividendPutSolution.price_monotoneOn`) and, for the stopping value, by the stopping argument
+(`canonicalPrice_monotone_time`). The conditional track ends
+in `brownian_boundary_curvature_of_price_identification` (`Stopping/Classical/ClassicalBridge.lean`), whose
 docstring names its hypothesis `hprice` an outstanding verification obligation. Results there,
 including the curvature statement `brownianUsual_boundary_conclusions` for the constructed
 Brownian space, are of unknown vacuity. The two headline declarations carry no such hypothesis and do not depend on the

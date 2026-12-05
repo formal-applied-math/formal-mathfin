@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Boundary.ComparisonTail
-public import MathFin.Models.BlackScholes.American.Boundary.ParabolicMaximum
+public import MathFin.Probability.Analysis.Parabolic.Maximum
 public import MathFin.Models.BlackScholes.American.Boundary.GaugeTransform
 
 /-!
@@ -26,8 +26,6 @@ parts of Steps 4 and 5, not the positive-interval or zero-number invariant.
 * `straightDifference_positive_at_earlier_time`: for `0 < c`, `d ≤ 0`, `0 ≤ a ≤ T`, a positive
   value of the difference at a continuation point at time `T` yields some point `y > b a` with a
   positive value at time `a`.
-* `zeroDividend_le_of_initial_le`: the zero-dividend case of the preservation statement, read
-  for `normalizedDifference` against the constant profile `1`.
 
 ## Tags
 
@@ -125,20 +123,5 @@ theorem straightDifference_positive_at_earlier_time (hp : ContinuousBoundaryPutS
     · exact hn y he
   have := straightDifference_le_of_initial_le hp hc hd ha le_rfl hinit haT hx
   linarith
-
-/-- At zero dividends the second comparison profile is the constant `1`, and
-`straightDifference_le_of_initial_le` reads in terms of `normalizedDifference`.
-It is a maximum principle, not a convexity claim. -/
-theorem zeroDividend_le_of_initial_le {k c d : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : ContinuousBoundaryPutSolution k 0 p b) (hc : 0 < c) (hd : d ≤ 0)
-    {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 ≤ ε)
-    (hinit : ∀ x, b a ≤ x →
-      normalizedDifference p (profile (k - 1 - c) k) (fun _ => 1) c d x a ≤ ε)
-    {x T : ℝ} (haT : a ≤ T) (hx : b T ≤ x) :
-    normalizedDifference p (profile (k - 1 - c) k) (fun _ => 1) c d x T ≤ ε := by
-  have hi : ∀ y, b a ≤ y → straightDifference p k 0 c d y a ≤ ε := by
-    simpa only [straightDifference, sub_zero, profile, ↓reduceIte] using hinit
-  simpa only [straightDifference, sub_zero, profile, ↓reduceIte] using
-    straightDifference_le_of_initial_le hp hc hd ha hε hi haT hx
 
 end MathFin.BlackScholes.AmericanPut.Boundary.Comparison

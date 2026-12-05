@@ -41,8 +41,8 @@ is the law of `X` on `s` times the law of `Y` (`map_restrict_prodMk_of_indep`), 
 unconditional computation runs on every such event, which characterizes the conditional
 expectation. This is the step that prices an option at an intermediate date: the state at `t` is
 known, and the increment to maturity is independent of the past (the American put's Brownian
-transitions, `Models/BlackScholes/American/Stopping/BrownianTransition.lean`, and the jump-diffusion
-prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
+transitions, `Models/BlackScholes/American/Stopping/Brownian/BrownianTransition.lean`, and the
+jump-diffusion prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
 
 ## Main results
 

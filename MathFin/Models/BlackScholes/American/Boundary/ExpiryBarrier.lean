@@ -33,8 +33,9 @@ No European pricing formula is required.
 * `expiryBarrier_le_price`: for a `DividendPutSolution` and `T ≤ 1` with
   `(|k − h − 1| + k) √T ≤ 1/4`, the barrier is at most the price on the strip
   `|x| ≤ √t`, `t ≤ T` (`twoSidedStrip`).
-* `exists_expiryBarrier_window`: for a `DividendPutSolution`, some `T > 0` makes that
-  barrier-below-price bound hold on the strip up to `T`.
+* `exists_expiryBarrier_window_of_le`: if the barrier is below a price on every strip short enough
+  for the smallness condition, some `T > 0` makes that bound hold on the strip up to `T`.
+* `exists_expiryBarrier_window`: the same for a `DividendPutSolution`.
 
 ## Tags
 
@@ -204,6 +205,25 @@ theorem expiryBarrier_subsolution {k h x t : ℝ} (hk : 0 ≤ k)
   change (1-x^2/t)/(32*s) ≤ 1/(8*s) + (k-h-1)*((x-s)/(8*s)) - k*expiryBarrier x t
   linarith
 
+/-- There is a genuine positive time window on which the expiry-barrier lower bound holds, as soon
+as it holds on every strip short enough for the smallness condition. The small-time restriction
+is constructed by continuity, not assumed. -/
+theorem exists_expiryBarrier_window_of_le {k h : ℝ} {p : ℝ → ℝ → ℝ}
+    (hle : ∀ T : ℝ, T ≤ 1 → (|k - h - 1| + k) * Real.sqrt T ≤ 1 / 4 →
+      ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
+        expiryBarrier z.1 z.2 ≤ p z.1 z.2) :
+    ∃ T : ℝ, 0 < T ∧ ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
+      expiryBarrier z.1 z.2 ≤ p z.1 z.2 := by
+  have hc : Continuous (fun t : ℝ => (|k-h-1|+k)*Real.sqrt t) := by fun_prop
+  have he : ∀ᶠ t in 𝓝[>] (0 : ℝ), (|k-h-1|+k)*Real.sqrt t < 1/4 :=
+    nhdsWithin_le_nhds (hc.continuousAt.eventually (Iio_mem_nhds (by norm_num)))
+  obtain ⟨a,ha,hall⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.mp he
+  let T := min a 1 / 2
+  have hT : 0 < T := by dsimp [T]; positivity
+  have hTa : T < a := by dsimp [T]; linarith [min_le_left a 1]
+  have hT1 : T ≤ 1 := by dsimp [T]; linarith [min_le_right a 1]
+  exact ⟨T,hT,hle T hT1 (hall ⟨hT,hTa⟩).le⟩
+
 namespace DividendPutSolution
 
 /-- The explicit shrinking-strip barrier is below the price on every
@@ -231,21 +251,13 @@ theorem expiryBarrier_le_price {k h T : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ 
   · intro t ht _
     simpa using hp.nonneg (Real.sqrt t) ht
 
-/-- There is a genuine positive time window on which this price lower bound
-holds. The small-time restriction is constructed by continuity, not assumed. -/
+/-- There is a genuine positive time window on which this price lower bound holds. -/
 theorem exists_expiryBarrier_window {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution k h p b) :
     ∃ T : ℝ, 0 < T ∧ ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
-      expiryBarrier z.1 z.2 ≤ p z.1 z.2 := by
-  have hc : Continuous (fun t : ℝ => (|k-h-1|+k)*Real.sqrt t) := by fun_prop
-  have he : ∀ᶠ t in 𝓝[>] (0 : ℝ), (|k-h-1|+k)*Real.sqrt t < 1/4 :=
-    nhdsWithin_le_nhds (hc.continuousAt.eventually (Iio_mem_nhds (by norm_num)))
-  obtain ⟨a,ha,hall⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.mp he
-  let T := min a 1 / 2
-  have hT : 0 < T := by dsimp [T]; positivity
-  have hTa : T < a := by dsimp [T]; linarith [min_le_left a 1]
-  have hT1 : T ≤ 1 := by dsimp [T]; linarith [min_le_right a 1]
-  exact ⟨T,hT,hp.expiryBarrier_le_price hT1 (hall ⟨hT,hTa⟩).le⟩
+      expiryBarrier z.1 z.2 ≤ p z.1 z.2 :=
+  exists_expiryBarrier_window_of_le (k := k) (h := h) fun _ hT1 hsmall =>
+    hp.expiryBarrier_le_price hT1 hsmall
 
 end DividendPutSolution
 

@@ -6,7 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Models.BlackScholes.American.Boundary.OneSidedContact
-public import MathFin.Models.BlackScholes.American.Boundary.ParabolicMaximum
+public import MathFin.Probability.Analysis.Parabolic.Maximum
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!

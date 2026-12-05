@@ -24,10 +24,8 @@ The modular stock-curvature consequence below takes strict speed as an argument;
 
 * `dividend_log_curvature`: for every `DividendPutSolution`, the exercise boundary satisfies
   `0 ≤ b''(t)` for all `t > 0` (weak, not strict, logarithmic curvature).
-* `dividend_curvature_claim`, `zeroDividend_weak_curvature_claim`, `liuRange_curvature_claim`:
-  the same weak curvature claim as the closed statements `DividendCurvatureClaim`, its
-  zero-dividend case `ZeroDividendWeakCurvatureClaim` and its case `h + 1 ≤ k`
-  `LiuRangeCurvatureClaim`.
+* `dividend_curvature_claim`: the same weak curvature claim as the closed statement
+  `DividendCurvatureClaim`.
 
 ## Tags
 
@@ -50,16 +48,6 @@ theorem dividend_log_curvature {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ �
 theorem dividend_curvature_claim : DividendCurvatureClaim := by
   intro k h p b hp
   exact dividend_log_curvature hp
-
-/-- Zero-dividend milestone: weak log curvature for `NormalizedPutSolution`.
-This is the new proof specialized, not an independent CCJZ proof and not the
-strict logarithmic curvature statement of that paper. -/
-theorem zeroDividend_weak_curvature_claim : ZeroDividendWeakCurvatureClaim :=
-  (dividendCurvature_specializations dividend_curvature_claim).1
-
-/-- Liu-range milestone for the weak logarithmic conclusion of this proof. -/
-theorem liuRange_curvature_claim : LiuRangeCurvatureClaim :=
-  (dividendCurvature_specializations dividend_curvature_claim).2
 
 theorem stock_curvature_of_strict_speed {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution k h p b) (hspeed : ∀ t, 0 < t → deriv b t < 0)

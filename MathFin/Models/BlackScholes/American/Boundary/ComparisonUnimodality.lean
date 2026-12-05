@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFin.Models.BlackScholes.American.Boundary.ParabolicUnimodality
+public import MathFin.Probability.Analysis.Parabolic.ThreePoint
 public import MathFin.Models.BlackScholes.American.Boundary.ComparisonMaximum
 
 /-!

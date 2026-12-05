@@ -118,8 +118,8 @@ import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.CRRClosedForm
 import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.TrinomialMomentMatching
-import MathFin.Models.BlackScholes.American.Stopping.ActualOptimality
-import MathFin.Models.BlackScholes.American.Stopping.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Stopping.Canonical.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Canonical.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
