@@ -3559,10 +3559,10 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.stoppingValue_le_integral_sup_sub
 
-/-- info: 'MathFin.integral_sup_sub_martingalePart_eq' depends on axioms: [propext,
+/-- info: 'MathFin.isLeast_integral_sup_sub' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_sup_sub_martingalePart_eq
+#print axioms MathFin.isLeast_integral_sup_sub
 
 /-! ## The Ho–Lee bond price, continued — the zero-drift identification and the bridge
 

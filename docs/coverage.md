@@ -73,11 +73,11 @@ duality (`stoppingValue_le_integral_sup_sub`): for an adapted integrable reward 
 `N`, every martingale `M` of the same filtration with `M 0 = 0` bounds the stopping value by
 `E[max_{k≤N} (Z_k − M_k)]`. The proof uses the optional-stopping expectation `∫ M_τ = 0`
 (`MeasureTheory.Martingale.integral_stoppedValue_eq_zero`) and dominates pathwise by the finite
-maximum. Strong duality (`integral_sup_sub_martingalePart_eq`): at the martingale part of the
-Doob decomposition of the Snell envelope `U`, recentred at `0`, the bound is exact,
-`E[max_{k≤N} (Z_k − (martingalePart_k − martingalePart_0))] = E[U_0]`; `doob_decomposition_unique`
-identifies the decomposition's witness with the canonical parts a.e., and
-`stoppingValue_eq_integral_snellEnvelope` reads `E[U_0]` as the value. The pathwise step is the
+maximum. The duality as one statement (`isLeast_integral_sup_sub`): the stopping value is the least
+`E[max_{k≤N} (Z_k − M_k)]` over martingales with `M 0 = 0`, attained at the martingale part of the
+Doob decomposition of the Snell envelope `U`, recentred at `0`, where the bound is exact,
+`E[max_{k≤N} (Z_k − (M_k − M_0))] = E[U_0]`; `stoppingValue_eq_integral_snellEnvelope` reads
+`E[U_0]` as the value. The pathwise step is the
 compensator's nonincrease, recorded in `SnellDoobDecomposition.lean`. The corollary
 `stoppingValue_le_integral_sup` (the zero martingale) bounds the value by the expected running
 maximum of the reward. Not proved: the Andersen–Broadie inner-simulation estimator of the dual
