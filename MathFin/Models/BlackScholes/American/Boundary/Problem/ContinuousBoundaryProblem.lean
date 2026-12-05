@@ -33,6 +33,8 @@ price is unique), and the price is smooth near each continuation point.
   gradient trace at `b t`, and decay as `x → ∞`. It is a solution predicate: existence is not
   proved.
 
+* `MonotonePutSolution`: a `ContinuousBoundaryPutSolution` whose price is monotone in time.
+
 ## Main results
 
 * `boundary_nonpos`: for a `ContinuousBoundaryPutSolution` and `t > 0`, `b t ≤ 0` (the boundary
@@ -79,6 +81,14 @@ structure ContinuousBoundaryPutSolution (k h : ℝ) (p : ℝ → ℝ → ℝ) (b
   gradient_trace : ∀ t, 0 < t → Tendsto (fun x => deriv (fun y => p y t) x)
     (𝓝[>] (b t)) (𝓝 (-Real.exp (b t)))
   decay : ∀ t, 0 ≤ t → Tendsto (fun x => p x t) atTop (𝓝 0)
+
+/-- A continuous-boundary put solution whose price is monotone in time on `[0, ∞)`. The classical
+contract proves the monotonicity (`DividendPutSolution.monotonePutSolution`) and the stopping value
+has it by its own argument (`canonicalPrice_monotonePutSolution`); the lemmas about the time
+increment and the exercise boundary's speed need it as one bundled hypothesis. -/
+structure MonotonePutSolution (k h : ℝ) (p : ℝ → ℝ → ℝ) (b : ℝ → ℝ) : Prop
+    extends ContinuousBoundaryPutSolution k h p b where
+  price_monotoneOn : ∀ x, MonotoneOn (p x) (Ici 0)
 
 namespace ContinuousBoundaryPutSolution
 
