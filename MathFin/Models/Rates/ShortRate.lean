@@ -119,7 +119,7 @@ theorem value_fixedFlows_hullWhite (hB : IsPreBrownianReal B μ) {θ : ℝ → �
     (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)
     (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows t c n : Contract ι).value μ
-        (shortRateDiscount (HullWhite.bondRate hB θ κ σ r₀ hκ)) X
+        (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) X
       = ∑ i ∈ Finset.range n,
           HullWhite.bondA θ σ κ (t i) * Real.exp (-(vasicekBondB κ (t i) * r₀)) * c i :=
   value_fixedFlows_of_zeroCurve_eq (P := fun s ↦

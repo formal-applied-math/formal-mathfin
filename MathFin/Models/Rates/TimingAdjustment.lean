@@ -60,7 +60,7 @@ bank account `exp(∫₀ˢ r)` of `Models/Rates/HullWhiteCalibration`, in their 
 (that they solve the SDE, and the time-order swap, are cited, not proved there). The covariance
 identity is now `integral_exp_mul_exp_neg_wienerIntegralLp`, with
 `Cov(r_S, ∫₀ˢ r) = σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2`. The `S`-forward measure
-is `forwardMeasure μ (exp ∘ bondRate)` — the library's one
+is `forwardMeasure μ (exp ∘ integratedRate)` — the library's one
 `T`-forward measure (`Pricing/ForwardMeasure`) at the bank account `exp(∫₀ˢ r)`; the law of a
 Wiener-represented rate under it is `hasLaw_forwardMeasure_wienerIntegralLp`
 (`Pricing/WienerIntegralForwardMeasure`).
@@ -203,9 +203,10 @@ theorem futuresForwardBasis_gaussian (m s n u ρ : ℝ)
 
 /-! ## The Hull–White instance: the `S`-forward measure and the short rate
 
-`r_S = α(S) + σ∫₀ˢ e^{−κ(S−u)} dB_u` (`HullWhite.integratedRate`) and
-`∫₀ˢ r = ∫₀ˢ α + σ∫₀ˢ g dB` (`HullWhite.bondRate`) are both Wiener integrals against the same `B`,
-so their covariance is `σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2`. -/
+`r_S = α(S) + σ∫₀ˢ e^{−κ(S−u)} dB_u` (`HullWhite.shortRate`) and
+`∫₀ˢ r = ∫₀ˢ α + σ∫₀ˢ g dB` (`HullWhite.integratedRate`) are both Wiener integrals against the same `B`,
+so their covariance is `σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2` (`covariance_wienerIntegralLp`,
+`inner_vasicekKernelLp_vasicekIntegratedKernelLp`). -/
 
 namespace HullWhite
 
@@ -221,11 +222,7 @@ lemma integral_vasicekKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ 
       (fun u : ℝ ↦ Real.exp (-(κ * (S - u))) / κ ^ 2
         - Real.exp (-(κ * (S - u))) * Real.exp (-(κ * (S - u))) / (2 * κ ^ 2))
       (vasicekKernel κ S u * vasicekIntegratedKernel κ S u) u := by
-    have harg : HasDerivAt (fun u ↦ -(κ * (S - u))) κ u := by
-      have h : HasDerivAt (fun u ↦ -(κ * (S - u))) (-(κ * (-1))) u := by
-        apply HasDerivAt.neg; apply HasDerivAt.const_mul
-        simpa using (hasDerivAt_id u).const_sub S
-      simpa using h
+    have harg := hasDerivAt_neg_mul_sub κ S u
     have he := harg.exp
     refine ((he.div_const (κ ^ 2)).sub ((he.mul he).div_const (2 * κ ^ 2))).congr_deriv ?_
     simp only [vasicekKernel, vasicekIntegratedKernel]
@@ -258,18 +255,18 @@ variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 
   `r_S ~ N(α(S) − σ²B(S)²/2, σ²(1 − e^{−2κS})/(2κ))`   under `Q^S`.
 
-Under `μ` the law is `N(α(S), var)` (`integratedRate_hasLaw_gaussian`); the change to the
+Under `μ` the law is `N(α(S), var)` (`shortRate_hasLaw_gaussian`); the change to the
 `S`-forward measure shifts the mean by `−Cov(r_S, ∫₀ˢ r) = −σ²B(S)²/2` and keeps the variance
 (`hasLaw_forwardMeasure_wienerIntegralLp`, with `Cov = σ²⟪e^{−κ(S−·)}, g⟫`). -/
 theorem shortRate_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    HasLaw (integratedRate hB θ κ σ r₀ hκ S)
+    HasLaw (shortRate hB θ κ σ r₀ hκ S)
       (gaussianReal (deterministic θ κ r₀ S - σ ^ 2 * vasicekBondB κ S ^ 2 / 2)
         (vasicekSDEVariance σ κ S).toNNReal)
-      (forwardMeasure μ fun ω ↦ Real.exp (bondRate hB θ κ σ r₀ hκ S ω)) := by
+      (forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω)) := by
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB S (deterministic θ κ r₀ S)
     (integratedMean θ κ r₀ S) σ σ (deterministic θ κ r₀ S) (vasicekKernelLp κ hκ.le S)
-    (vasicekIntegratedKernelLp hκ S) (integratedRate_hasLaw_gaussian hB θ κ σ r₀ hκ S)
+    (vasicekIntegratedKernelLp hκ S) (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ S)
   rwa [inner_vasicekKernelLp_vasicekIntegratedKernelLp hκ S,
     show σ * σ * (vasicekBondB κ S ^ 2 / 2) = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 by ring] at h
 
@@ -277,8 +274,8 @@ theorem shortRate_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ 
 `𝔼^S[r_S] = α(S) − σ²B(S)²/2`. -/
 theorem integral_shortRate_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, integratedRate hB θ κ σ r₀ hκ S ω
-        ∂(forwardMeasure μ fun ω ↦ Real.exp (bondRate hB θ κ σ r₀ hκ S ω))
+    ∫ ω, shortRate hB θ κ σ r₀ hκ S ω
+        ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω))
       = deterministic θ κ r₀ S - σ ^ 2 * vasicekBondB κ S ^ 2 / 2 := by
   rw [(shortRate_hasLaw_forwardMeasure hB θ κ σ r₀ hκ S).integral_eq, integral_id_gaussianReal]
 
@@ -290,12 +287,12 @@ the mean of `r_S` under the measure `μ` carrying the driver minus its mean unde
 measure. It holds for every deterministic forcing `θ`. -/
 theorem integral_shortRate_sub_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, integratedRate hB θ κ σ r₀ hκ S ω ∂μ
-        - ∫ ω, integratedRate hB θ κ σ r₀ hκ S ω
-            ∂(forwardMeasure μ fun ω ↦ Real.exp (bondRate hB θ κ σ r₀ hκ S ω))
+    ∫ ω, shortRate hB θ κ σ r₀ hκ S ω ∂μ
+        - ∫ ω, shortRate hB θ κ σ r₀ hκ S ω
+            ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω))
       = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 := by
   rw [integral_shortRate_forwardMeasure,
-    (integratedRate_hasLaw_gaussian hB θ κ σ r₀ hκ S).integral_eq, integral_id_gaussianReal]
+    (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ S).integral_eq, integral_id_gaussianReal]
   ring
 
 /-- **The forward curve is the `S`-forward mean of the calibrated short rate**: with the
@@ -307,8 +304,8 @@ The calibrated deterministic part is `f(0,S) + σ²B(S)²/2` (`calibMean`), and 
 removes exactly `σ²B(S)²/2` (`integral_shortRate_forwardMeasure`). -/
 theorem forwardMeasure_shortRate_mean_eq_forwardCurve (hB : IsPreBrownianReal B μ)
     (f0 : ℝ → ℝ) (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, integratedRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω
-        ∂(forwardMeasure μ fun ω ↦ Real.exp (bondRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω))
+    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω
+        ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω))
       = f0 S := by
   rw [integral_shortRate_forwardMeasure, calibMean f0 hf0 κ σ hκ S, vasicekBondB]
   ring

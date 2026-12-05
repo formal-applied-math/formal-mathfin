@@ -43,7 +43,7 @@ On the Wiener side, the pointwise kernel identity `e^{−κ(t−u)} = e^{−κt}
 Vasicek kernel's Wiener integral `e^{−κt}` times the driver kernel's (`wienerIntegralLp_kernel_eq`,
 for `0 ≤ κ`). For `0 < κ`, at each time the library's Vasicek and Hull–White short rates are
 almost surely their deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral
-(`vasicekShortRate_ae_eq_driver`, `integratedRate_ae_eq_driver`): the decomposition of
+(`vasicekShortRate_ae_eq_driver`, `shortRate_ae_eq_driver`): the decomposition of
 `gaussRatePath`. For continuous Brownian paths the two stochastic integrals agree almost
 surely at each fixed time: their deterministic kernels yield the same Riemann sums.
 Consequently `contracts_bondPrice_eq_gaussRatePath` values the bond on the very Itô path
@@ -71,7 +71,7 @@ along which `vasicekBondPrice_sde` proves the process equation.
   `−vasicekBondB κ (T − ·)·σ·P` is predictable.
 * `MathFin.Rates.wienerIntegralLp_kernel_eq`: for `0 ≤ κ`, the Vasicek kernel's Wiener integral
   is `e^{−κt}` times the driver kernel's Wiener integral.
-* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.integratedRate_ae_eq_driver`:
+* `MathFin.Rates.vasicekShortRate_ae_eq_driver`, `MathFin.Rates.shortRate_ae_eq_driver`:
   for `0 < κ`, at each time `t` the library's Vasicek (respectively Hull–White) short rate is
   almost surely its deterministic part plus `σ·e^{−κt}` times the driver kernel's Wiener integral.
 * `MathFin.Rates.contracts_bondPrice_eq`: for `0 < κ` and each `t ≤ T`, `Contracts.bondPrice` of
@@ -632,12 +632,12 @@ theorem vasicekShortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (hBm : ∀ s
 
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate in driver form**: for `0 < κ`, at each time `t`,
-`HullWhite.integratedRate` is almost surely its deterministic part plus `σ·e^{−κt}` times the
+`HullWhite.shortRate` is almost surely its deterministic part plus `σ·e^{−κt}` times the
 Wiener integral of the driver kernel `e^{κu}`. This is the decomposition of
 `gaussRatePath θ κ σ r₀` with a Wiener integral in place of the Itô integral. -/
-theorem integratedRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
+theorem shortRate_ae_eq_driver (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ∀ᵐ ω ∂μ, HullWhite.integratedRate hB θ κ σ r₀ hκ t ω
+    ∀ᵐ ω ∂μ, HullWhite.shortRate hB θ κ σ r₀ hκ t ω
       = HullWhite.deterministic θ κ r₀ (t : ℝ)
         + σ * Real.exp (-(κ * (t : ℝ))) * wienerIntegralLp B hB t (expKernelLp κ t) ω := by
   filter_upwards [wienerIntegralLp_kernel_eq hB hκ.le t] with ω h2
@@ -709,12 +709,12 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
   simpa [gaussDriver, localItoProcess, AdaptedDrift.driftPath, hemb] using hω
 
 /-- At each fixed time the Hull–White Wiener short rate has the Itô rate as a version. -/
-theorem integratedRate_ae_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
+theorem shortRate_ae_eq_gaussRatePath (hB : IsPreBrownianReal B μ)
     (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
     (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) {t T : ℝ≥0} (ht : t ≤ T) :
-    HullWhite.integratedRate hB θ κ σ r₀ hκ t =ᵐ[μ]
+    HullWhite.shortRate hB θ κ σ r₀ hκ t =ᵐ[μ]
       gaussRatePath θ κ σ r₀ μ hBm T t := by
-  filter_upwards [integratedRate_ae_eq_driver hB θ κ σ r₀ hκ t,
+  filter_upwards [shortRate_ae_eq_driver hB θ κ σ r₀ hκ t,
     gaussDriver_ae_eq_wienerIntegralLp hB hBm hBc hκ.le ht] with ω hr hd
   rw [hr, gaussRatePath, hd]
 

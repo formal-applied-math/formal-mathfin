@@ -369,7 +369,7 @@ theorem yoyConvexity_eq (mn mr Vn Vr ρ Bn Br Pn0T Pn0S Pr0T Pr0S Cov : ℝ)
 /-- **The reconstitution deterministic is the forward-measure normaliser.** In the library's
 Hull–White model calibrated to a `C¹` forward curve `f0` (`HullWhite.theta`, short rate started
 at `f(0,0)`, `κ > 0`), let `V = σ²(1 − e^{−2κS})/(2κ)` be the variance of the short rate `r_S`
-(`HullWhite.integratedRate_hasLaw_gaussian`). Then for every factor `b`, under the `S`-forward
+(`HullWhite.shortRate_hasLaw_gaussian`). Then for every factor `b`, under the `S`-forward
 measure `Q^S` (`MathFin.forwardMeasure` at the Hull–White bank account),
 
   `𝔼^{Q^S}[exp(hwD b V − b·(r_S − f(0, S)))] = 1`.
@@ -383,17 +383,17 @@ theorem integral_exp_hwD_forwardMeasure [IsProbabilityMeasure μ] {B : NNReal �
     (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (S : NNReal) (b : ℝ) :
     ∫ ω, Real.exp (hwD b (vasicekSDEVariance σ κ S)
-        - b * (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
+        - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
       ∂forwardMeasure μ (fun ω ↦ Real.exp
-        (HullWhite.bondRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω)) = 1 := by
+        (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω)) = 1 := by
   have hlaw := gaussianReal_sub_const
     (HullWhite.shortRate_hasLaw_forwardMeasure hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S) (f0 S)
   have hm := mgf_gaussianReal hlaw (-b)
   simp only [mgf] at hm
   have hfac (ω : Ω) : Real.exp (hwD b (vasicekSDEVariance σ κ S)
-      - b * (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
+      - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
       = Real.exp (hwD b (vasicekSDEVariance σ κ S))
-        * Real.exp (-b * (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω
+        * Real.exp (-b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω
           - f0 S)) := by
     rw [← Real.exp_add]
     congr 1

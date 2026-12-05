@@ -477,13 +477,13 @@ discount factor is almost surely the affine form at the library's short rate
 (`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
 Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
 driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
-`Rates.integratedRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
+`Rates.shortRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
 `e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
 entries; 76 in `interest_rates.json`.
 
 `Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
 surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
-`Rates.integratedRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
+`Rates.shortRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
 For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
 of the proved SDE. The fixed-time identification permits a different null set at each time.
 The Hull–White bond SDE with a

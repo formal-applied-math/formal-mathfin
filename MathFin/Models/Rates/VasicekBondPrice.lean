@@ -165,6 +165,14 @@ noncomputable def vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ�
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
   (vasicekIntegratedKernel_memLp hκ T).toLp _
 
+/-- The exponent `u ↦ −κ(T − u)` of the Vasicek kernels `e^{−κ(T−u)}` has derivative `κ`: the
+derivative step every integral of a Vasicek kernel by the FTC starts from. -/
+lemma hasDerivAt_neg_mul_sub (κ T u : ℝ) : HasDerivAt (fun u : ℝ ↦ -(κ * (T - u))) κ u := by
+  have h : HasDerivAt (fun u : ℝ ↦ -(κ * (T - u))) (-(κ * (-1))) u := by
+    apply HasDerivAt.neg; apply HasDerivAt.const_mul
+    simpa using (hasDerivAt_id u).const_sub T
+  simpa using h
+
 /-! ### The variance integral `∫₀ᵀ g² = V(T)` -/
 
 /-- The antiderivative `F(u) = u/κ² − 2e^{−κ(T−u)}/κ³ + e^{−2κ(T−u)}/(2κ³)` of the squared
@@ -182,11 +190,7 @@ lemma hasDerivAt_vasicekIntegratedKernelSqAntideriv (κ T u : ℝ) (hκ : κ ≠
     rw [← Real.exp_add]; congr 1; ring
   have hlin : HasDerivAt (fun u : ℝ ↦ u / κ ^ 2) (1 / κ ^ 2) u :=
     (hasDerivAt_id u).div_const (κ ^ 2)
-  have harg1 : HasDerivAt (fun u ↦ -(κ * (T - u))) κ u := by
-    have h : HasDerivAt (fun u ↦ -(κ * (T - u))) (-(κ * (-1))) u := by
-      apply HasDerivAt.neg; apply HasDerivAt.const_mul
-      simpa using (hasDerivAt_id u).const_sub T
-    simpa using h
+  have harg1 := hasDerivAt_neg_mul_sub κ T u
   have harg2 : HasDerivAt (fun u ↦ -(2 * κ * (T - u))) (2 * κ) u := by
     have h : HasDerivAt (fun u ↦ -(2 * κ * (T - u))) (-(2 * κ * (-1))) u := by
       apply HasDerivAt.neg; apply HasDerivAt.const_mul
@@ -236,11 +240,7 @@ lemma integral_vasicekIntegratedKernel (κ T : ℝ) (hκ : κ ≠ 0) :
     ∫ u in (0 : ℝ)..T, vasicekIntegratedKernel κ T u = (T - vasicekBondB κ T) / κ := by
   have hderiv (u : ℝ) : HasDerivAt (fun u : ℝ ↦ u / κ - Real.exp (-(κ * (T - u))) / κ ^ 2)
       (vasicekIntegratedKernel κ T u) u := by
-    have harg : HasDerivAt (fun u ↦ -(κ * (T - u))) κ u := by
-      have h : HasDerivAt (fun u ↦ -(κ * (T - u))) (-(κ * (-1))) u := by
-        apply HasDerivAt.neg; apply HasDerivAt.const_mul
-        simpa using (hasDerivAt_id u).const_sub T
-      simpa using h
+    have harg := hasDerivAt_neg_mul_sub κ T u
     have hlin : HasDerivAt (fun u : ℝ ↦ u / κ) (1 / κ) u := (hasDerivAt_id u).div_const κ
     refine (hlin.sub (harg.exp.div_const (κ ^ 2))).congr_deriv ?_
     simp only [vasicekIntegratedKernel]
