@@ -52,7 +52,7 @@ by the Rockafellar–Uryasev theorem, once `L` is known to be integrable:
   Tools*][McNeilFreyEmbrechts], Section 8.2
 * [Rockafellar and Uryasev (2000)][RockafellarUryasev2000]
 * [Rockafellar and Uryasev (2002)][RockafellarUryasev2002]
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Ch. 9
 
 ## Tags
 

@@ -177,7 +177,7 @@ lemma integral_basketLognormalFactor {W : Ω → ℝ} (hW : HasLaw W (gaussianRe
   have := hW.isProbabilityMeasure
   have hmgf : ∫ ω, Real.exp (σ * Real.sqrt T * W ω) ∂P
       = Real.exp ((σ * Real.sqrt T) ^ 2 / 2) := by
-    simpa [mgf] using mgf_gaussianReal hW (σ * Real.sqrt T)
+    simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hW (σ * Real.sqrt T)
   have hfun : (fun ω ↦ basketLognormalFactor σ T (W ω))
       = fun ω ↦ Real.exp (-(σ ^ 2 * T / 2)) * Real.exp (σ * Real.sqrt T * W ω) := by
     funext ω

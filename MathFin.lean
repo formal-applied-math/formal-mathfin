@@ -59,6 +59,8 @@ public import MathFin.Probability.Laws.GammaPoissonMixturePgf
 public import MathFin.Probability.Analysis.IdentDistribSum
 public import MathFin.Probability.Dependence.IndepPast
 public import MathFin.Probability.Analysis.IndepFreezing
+-- The mean and variance of a convolution of laws on ℝ: moments add
+public import MathFin.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFin.Probability.Analysis.AffineMinorant
 -- The exponential martingale of a process with independent increments
@@ -821,6 +823,7 @@ public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
 public import MathFin.Models.Rates.CMSContract
 public import MathFin.Models.Rates.ShortRate
+public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBond
 public import MathFin.Models.Rates.HullWhiteBond
 public import MathFin.Models.Rates.GSRBond
@@ -928,6 +931,12 @@ public import MathFin.Models.Rates.HJM
 public import MathFin.Models.Rates.HJMBond
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFin.Models.Rates.HJMDriftCondition
+-- The log-bond identity of the HJM model, pathwise: the short rate from the moving boundary
+public import MathFin.Models.Rates.HJMLogBond
+-- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*
+public import MathFin.Models.Rates.HJMLogBondDynamics
+-- The expected discount factor of an HJM model with deterministic volatility
+public import MathFin.Models.Rates.HJMDiscountExpectation
 
 -- Risk
 public import MathFin.Risk.Gaussian

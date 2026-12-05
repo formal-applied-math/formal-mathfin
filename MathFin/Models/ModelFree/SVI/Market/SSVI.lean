@@ -79,6 +79,7 @@ SVI variance at `ssviParams θ φ ρ`. The square root is `φ` times the raw one
 theorem ssviVariance_eq_variance {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (k : ℝ) :
     variance (ssviParams θ φ ρ) k = ssviVariance θ φ ρ k := by
   have hφ0 := hφ.ne'
+  have hρφ : φ * (ρ / φ) = ρ := by field_simp
   have hrad : (φ * k + ρ) ^ 2 + 1 - ρ ^ 2
       = φ ^ 2 * ((k - -ρ / φ) ^ 2 + (Real.sqrt (1 - ρ ^ 2) / φ) ^ 2) := by
     rw [div_pow, Real.sq_sqrt (by linarith)]
@@ -86,8 +87,7 @@ theorem ssviVariance_eq_variance {θ φ ρ : ℝ} (hφ : 0 < φ) (hρ : ρ ^ 2 �
     ring
   simp only [variance, ssviParams, ssviVariance]
   rw [hrad, Real.sqrt_mul (sq_nonneg φ), Real.sqrt_sq hφ.le]
-  field_simp
-  ring
+  linear_combination (θ / 2 * ρ) * hρφ
 
 /-- **The SSVI tail condition**: for `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and positive variance everywhere,
 the SSVI-smiled call tends to `0` at large strikes iff `θ φ (1 + ρ) < 4`. The instance of

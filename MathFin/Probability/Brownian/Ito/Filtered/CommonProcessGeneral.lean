@@ -25,7 +25,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## Main results
 
 * `itoProcessCLM_norm_terminal`
-* `integral_itoIntegralCLM_T`
+* `integral_itoIntegralCLMT`
 * `itoIntegralProcessGen_l2_continuous`
 
 ## References
@@ -62,7 +62,7 @@ theorem itoSimpleProcessLp_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
     ‖itoSimpleProcessLp hB hBmeas V t‖ ≤ ‖simpleProcessL2T (μ := μ) T ℱ V‖ := by
   have : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
   have hnorm_eq : ‖simpleProcessL2T (μ := μ) T ℱ V‖ = ‖itoSimpleLp hB hBmeas V‖ :=
-    (assembly_isometry_T hB T ⟨V, hVT⟩).symm
+    (norm_itoAssemblyT hB T ⟨V, hVT⟩).symm
   rw [hnorm_eq]
   have hT'eq : itoSimpleProcess hBmeas V (max t T) = itoSimple hBmeas V :=
     itoSimpleProcess_eq_itoSimple hBmeas V fun p hp ↦ (hVT p hp).trans (le_max_right t T)
@@ -100,21 +100,21 @@ noncomputable def itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
   (itoProcessLM hB T t hBmeas).extendOfNorm (simpleAssemblyT (μ := μ) T ℱ)
 
-theorem itoProcessCLM_simpleAssembly_T (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (V : TBoundedSP T ℱ) :
     itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T ℱ V)
       = itoSimpleProcessLp hB hBmeas V.val t := by
-  rw [itoProcessCLM, LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+  rw [itoProcessCLM, LinearMap.extendOfNorm_eq (simpleAssemblyT_denseRange (μ := μ) T ℱ)
     ⟨1, fun W ↦ by rw [one_mul]; exact itoSimpleProcessLp_norm_le hB T t hBmeas W.val W.property⟩]
   rfl
 
 @[simp] theorem itoProcessCLM_zero_time (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoProcessCLM hB T 0 hBmeas φ = 0 := by
-  refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+  refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
     (itoProcessCLM hB T 0 hBmeas).continuous
     (continuous_const (y := (0 : Lp ℝ 2 μ))) (funext fun V ↦ ?_)) φ
-  simp only [Function.comp_apply, itoProcessCLM_simpleAssembly_T, itoSimpleProcessLp]
+  simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyT, itoSimpleProcessLp]
   refine Lp.ext (((memLp_itoSimpleProcess hB hBmeas V.val 0).coeFn_toLp).trans ?_)
   rw [itoSimpleProcess_zero_time]
   exact (Lp.coeFn_zero ℝ 2 μ).symm
@@ -139,10 +139,10 @@ theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
         (itoIntegralCLMT hB T ψ) : Lp ℝ 2 μ) :=
     (continuous_subtype_val.comp (condExpL2 ℝ ℝ (ℱ.le t)).continuous).comp
       (itoIntegralCLMT hB T).continuous
-  refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+  refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
     (itoProcessCLM hB T t hBmeas).continuous hcont_R (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
-  rw [itoProcessCLM_simpleAssembly_T, itoIntegralCLM_T_simpleAssembly]
+  rw [itoProcessCLM_simpleAssemblyT, itoIntegralCLMT_simpleAssembly]
   refine Lp.ext ?_
   simp only [itoSimpleProcessLp, itoSimpleLp]
   filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val t).coeFn_toLp,
@@ -189,7 +189,7 @@ theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     have h := (Lp.memLp (itoIntegralCLMT hB T φ)).condExpL2_ae_eq_condExp
       (𝕜 := ℝ) (ℱ.le t)
     rwa [Lp.toLp_coeFn] at h
-  rw [Lp.norm_def, ← itoIntegralCLM_T_norm hB T φ, Lp.norm_def]
+  rw [Lp.norm_def, ← itoIntegralCLMT_norm hB T φ, Lp.norm_def]
   refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top (itoIntegralCLMT hB T φ)) ?_
   rw [eLpNorm_congr_ae hae]
   exact eLpNorm_condExp_le_eLpNorm _ (by simp)
@@ -197,19 +197,19 @@ theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoProcessCLM hB T T hBmeas φ = itoIntegralCLMT hB T φ :=
-  congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+  congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
     (itoProcessCLM hB T T hBmeas).continuous (itoIntegralCLMT hB T).continuous
     (funext fun V ↦ by
-      simp only [Function.comp_apply, itoProcessCLM_simpleAssembly_T,
-        itoIntegralCLM_T_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
+      simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyT,
+        itoIntegralCLMT_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
         itoSimpleProcess_eq_itoSimple hBmeas V.val (fun p hp ↦ V.property p hp)])) φ
 
 theorem itoProcessCLM_norm_terminal (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoProcessCLM hB T T hBmeas φ‖ = ‖φ‖ := by
-  rw [itoProcessCLM_terminal_eq hB T hBmeas φ, itoIntegralCLM_T_norm hB T φ]
+  rw [itoProcessCLM_terminal_eq hB T hBmeas φ, itoIntegralCLMT_norm hB T φ]
 
-theorem integral_itoIntegralCLM_T (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem integral_itoIntegralCLMT (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∫ ω, itoIntegralCLMT hB T φ ω ∂μ = 0 := by
   have hmart := itoIntegralProcessGen_isMartingale hB T hBmeas φ (i := 0) (j := T) zero_le
@@ -222,10 +222,10 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) := by
   obtain ⟨g, hg_range, hg_lim⟩ := mem_closure_iff_seq_limit.mp
-    ((simpleAssembly_T_denseRange (μ := μ) T ℱ).closure_range.ge (Set.mem_univ φ))
+    ((simpleAssemblyT_denseRange (μ := μ) T ℱ).closure_range.ge (Set.mem_univ φ))
   choose V hV using hg_range
   have hcont_n : ∀ n, Continuous (fun t ↦ itoProcessCLM hB T t hBmeas (g n)) := fun n ↦ by
-    simp only [← hV n, itoProcessCLM_simpleAssembly_T]
+    simp only [← hV n, itoProcessCLM_simpleAssemblyT]
     exact itoSimpleProcessLp_l2_continuous hB hBmeas (V n).val
   have huniform : TendstoUniformly (fun n t ↦ itoProcessCLM hB T t hBmeas (g n))
       (fun t ↦ itoProcessCLM hB T t hBmeas φ) Filter.atTop := by

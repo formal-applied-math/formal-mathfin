@@ -212,7 +212,7 @@ theorem l2ItoProcess_nonneg_of_cir_type {v₀ κ θ : ℝ} (hv₀ : 0 ≤ v₀) 
         exact negTest'_mul_drift_nonpos hκ hθ _
       have hle' : ∀ᵐ s ∂timeMeasure.restrict (Set.Ioc 0 t), negTest' (X s ω) * G (s, ω)
           + 1 / 2 * (negTest'' (X s ω) * H (s, ω) ^ 2) ≤ 0 := by
-        rw [← timeMeasure_T_restrict_Ioc T htT]
+        rw [← timeMeasureT_restrict_Ioc T htT]
         exact ae_restrict_of_ae hle
       exact integral_nonpos_of_ae hle'
     have hint : ∫ ω, (negTest (X t ω) - negTest v₀) ∂μ ≤ 0 := by

@@ -472,7 +472,7 @@ theorem exists_cir_strong_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ :
     have hint : ∫ s in Set.Ioc 0 t, G (s, ω) ∂timeMeasure
         = ∫ s in Set.Ioc 0 t, cirDrift p (V s ω) ∂timeMeasure := by
       refine integral_congr_ae ?_
-      rw [← timeMeasure_T_restrict_Ioc T ht]
+      rw [← timeMeasureT_restrict_Ioc T ht]
       exact ae_restrict_of_ae h2
     show v₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω = _
     rw [h1 t ht, hint]

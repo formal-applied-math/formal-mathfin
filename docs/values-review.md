@@ -131,6 +131,97 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-05 — corpus 1004, modules 949 — the second wave: the first wave's backlog, one market per model, the HJM bond at a fixed time
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `w2/integration`: main with five workstream
+branches merged. They are probability (#713, #716), models (#717, #715), Itô (#714 and step one of
+#700), market and rates (#300, #642, #706, #718, part of #598 and #320), and the HJM chain (#146,
+#147, part of #148). The jumps branch (#712, #626, #628, #641) landed later and had a fifth reader
+with all eight lenses. No reader found lost content or a hypothesis that hides the conclusion.
+The questions put to them were settled as follows:
+- The call greeks' `deriv` forms need strict positivity, and nothing true about the price is lost:
+  at `K = 0`, `τ = 0` or `σ = 0` the old statements were signs of formulas that are not derivatives
+  there.
+- `hasEMMMultiState_iff_exists_isEMM` without `[NeZero N]` and `[IsProbabilityMeasure P]` is a true
+  generalisation: at `N = 0` both sides are false.
+- The jump-diffusion identifiability and incompleteness theorems lose `h₁`, `h₂` and `h0` as true
+  generalisations, and Merton's put–call parity is no longer circular.
+- `MonotonePutSolution` is the right bundle, since time monotonicity is not a theorem of the bare
+  structure.
+- `pv` is the function that builds the module instance `pvₗ` needs.
+
+### The standing first pass
+
+Thirteen places said more than their statement or named something stale; all were fixed.
+- **Corpus descriptions (4).**
+  - `mf-ftap-multi-state-measure-form` said the two FTAPs are shown to agree; the proof uses
+    neither.
+  - `mf-hjm-expected-discount` did not say that its determinism hypothesis, holding for every `s`,
+    makes `F` vanish from `t` on, nor that no model is shown to satisfy all its hypotheses.
+  - `mf-merton-put-call-parity` described its proof route as its statement; it states the series
+    identity.
+  - `mf-market-coupon-bond-vasicek` now says the price does not depend on the bonds' maturities.
+- **Docstrings (9).**
+  - `constantRateFactor` said `zcbFormula` and `survivalProbability` "are this function" while
+    each kept its own body; it is now true by definition (upgrade 2).
+  - `HJMLogBond` (two places) called the fixed-time identification of the bracket open, although
+    `HJMLogBondDynamics` proves it.
+  - `HJMDiscountExpectation` (two places) gains the same determinism clause as its entry.
+  - `FTAPMultiState` said "any probability `P`" for a lemma that needs only a measure charging
+    every state.
+  - `ItoIntegralCLM` had a broken sentence.
+  - `IndepLimit` named the right-continuity theorem in the wrong namespace.
+  - `MertonJumpDiffusion` listed `mertonTerm_parity` as a main result with no caller; it is a
+    member of the `pricing` grind set.
+
+### Upgrades executed
+
+1. **One market per model.** `vasicekMarket` is `Market.ofShortRate` at the Vasicek integrated
+   rate, with one bond.
+   - `isPricingMeasure_vasicekMarket` is now the general theorem.
+   - The closed form `A(T−t)e^{−B r_t}` is a theorem about the market's asset
+     (`vasicekMarket_asset_ae_eq`), not a second definition.
+   - `price_fixedFlows_vasicek` moves to `VasicekMarket`, so the general market imports nothing
+     Vasicek.
+2. **One constant-rate factor.** `zcbFormula` and `survivalProbability` are defined as
+   `constantRateFactor`, the core of #320, and `intervalIntegral_exp_neg_mul` is now four lines
+   through `integral_comp_mul_left` and `integral_exp`.
+3. **The Gaussian moment.** `BlackScholesStockHedge` cites `mgf_gaussianReal` again, where the
+   term fits. `integral_exp_mul_of_hasLaw_gaussianReal` stays: it is the integral form #306 asked
+   for, and its seven callers rewrite with it.
+4. **The HJM coupon bond.** `value_fixedFlows_hjm_of_driftCondition` drops `hprice`, so the
+   expected-discount entry reaches the pricing functional.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `nullAugmentation_rightCont`: independence passes to the limit along `𝓝[>] s`, and path continuity supplies the limit. | The deterministic-volatility HJM hypotheses derived from `F`, and a Ho–Lee model. [#721] |
+| Upstream coherence | `ConvolutionMoments`: the jump-diffusion and CRR moments read off Mathlib's `integral_conv` and `variance_add_prod`, and the CRR bounded-support tower goes. | The Monte Carlo estimator on `IdentDistrib`, in `Probability/`. [#722] |
+| Zero slop | `americanPrice_premium_spotPath_le`: `wordWeight`, `wordSpot` and five word lemmas give way to `spotPath` and `Finset.prod`. | Each `≈`/`mk` pair stated once, and `pv` private. [#706] |
+| Architecture | `Contract.Static.valueₗ`: value is a linear map on the module of static classes, and the add and sub ladders collapse. | The natural-filtration restatements in `ItoIntegralProcessGeneral` go, and consumers cite the filtered lemmas. [#700] |
+| First principles | `hasEMMMultiState_iff_exists_isEMM` through the singleton masses, with neither FTAP. | One Poisson mixing lemma, with the call and the put as its instances. [#725] |
+| Lean conventions | `Payoff.call` and `put` as abbreviations, so the caplet and the European call share one parity lemma. | `indep_increment_natural` through a finite-sets-to-`⨆` lemma and a sorted-partition helper. [#305] |
+| Claim clarity | `HJMDiscountExpectation`: every hypothesis is listed as not derived, with what fails without determinism. | The put greeks as derivatives, and the price's monotonicity stated. [#723] |
+| Mathematical elegance | `jumpDiffusionIncrementLaw_eq_iff` through characteristic functions: shorter and stronger than the second-difference route. | `Market.ofDiscrete`, with `Binomial.market` as its instance. [#598] |
+
+### Ranked backlog
+
+1. The integrability hypotheses of the HJM expected discount derived for a deterministic `F`, and the
+   Ho–Lee model as a witness that they hold together. [#721]
+2. The natural Itô formulas and SDE as instances at `natFiltration` (step two), and the twelve
+   natural restatements of filtered lemmas retired. [#700]
+3. One Poisson mixing lemma for the jump-diffusion call and put. [#725]
+4. The put greeks as signs of `deriv bsP`; `MonotoneOn` and `AntitoneOn` of the price. [#723]
+5. The Monte Carlo strong law and CLT for identically distributed independent draws, in
+   `Probability/`. [#722]
+6. The `≈`/`mk` parity pairs stated once (the `mk` form); `pv` and its lemmas private. [#706]
+7. One `Market.ofDiscrete`, with `Binomial.market` as its instance. [#598]
+8. `indep_increment_natural` in three lemmas; the jump diffusion with `Λ > 0`, which needs a
+   Kolmogorov extension of the convolution semigroup. [#305]
+9. `eq_zero_of_continuous_of_exp_eq_one` lifted to the continuous logarithm of a characteristic
+   function. [retired: one consumer, until Lévy–Khintchine uniqueness in general needs it]
+10. `memLp_id_of_ae_abs_le` replaced by `MemLp.of_bound` at its call sites.
+    [retired: four callers share the norm rewrite it carries]
+
 ## 2026-12-05 — corpus 1000, modules 943 — ten workstreams, the towers as layers, and the corpus at a thousand
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `wave/integration`: main with ten
@@ -2070,8 +2161,8 @@ go through `integral_condExp`. Seven modules still had bare name lists under Mai
   so grind's only pattern is that difference, which a rearranged goal never contains. Both are
   untagged, and the set's description now says what it holds (parity on the closed forms, the
   trees' risk-neutral probabilities).
-- **Renames finished.** `memLp_uncurry_trim_T` → `memLp_uncurry_trimMeasure`,
-  `assembly_isometry_T` → `norm_itoAssemblyHorizon` (their objects were renamed in this branch);
+- **Renames finished.** `memLp_uncurry_trimMeasureT` → `memLp_uncurry_trimMeasure`,
+  `norm_itoAssemblyT` → `norm_itoAssemblyHorizon` (their objects were renamed in this branch);
   `max_zero_sub_eq_self` (a Mathlib alias) → `max_zero_sub_max_neg_zero_eq_self`, the name the
   rest of the library uses.
 

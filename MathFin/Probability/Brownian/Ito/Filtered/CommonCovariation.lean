@@ -112,11 +112,11 @@ lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
         measurable_const (M := 1) (fun _ ↦ by simp)) := by
   refine Lp.ext ?_
   filter_upwards [coeFn_oneKernel (μ := μ) (ℱ := ℱ) T,
-    (memLp_uncurry_trim_T (μ := μ) T ℱ (stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
       (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1) (fun _ ↦ by simp)).val).coeFn_toLp,
-    ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with p h1 h2 h3
+    ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p h1 h2 h3
   rw [h1]
-  show (1 : ℝ) = ⇑((memLp_uncurry_trim_T (μ := μ) T ℱ (stepSP hWmeas
+  show (1 : ℝ) = ⇑((memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP hWmeas
     (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1)
       (fun _ ↦ by simp)).val).toLp _) p
   rw [h2]
@@ -128,7 +128,7 @@ lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
 theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ≥0) (htT : t ≤ T) :
     (itoProcessCLM hW T t hW.measurable_eval (oneKernel (μ := μ) (ℱ := ℱ) T) : Ω → ℝ) =ᵐ[μ]
       fun ω ↦ W t ω - W 0 ω := by
-  rw [oneKernel_eq hW.measurable_eval T, itoProcessCLM_simpleAssembly_T]
+  rw [oneKernel_eq hW.measurable_eval T, itoProcessCLM_simpleAssemblyT]
   filter_upwards [(memLp_itoSimpleProcess hW hW.measurable_eval (stepSP hW.measurable_eval
     (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1)
       (fun _ ↦ by simp) : TBoundedSP T ℱ).val t).coeFn_toLp] with ω hω
@@ -182,7 +182,7 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (
     simp only [ha, hb, ite_false]; ring
 
 /-- The integral of the defect kernel is the freezing defect `ΔMⱼ − h(tⱼ)ΔWⱼ`. -/
-theorem itoIntegralCLM_T_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
+theorem itoIntegralCLMT_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) {n j : ℕ} (hj : j < n)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -193,7 +193,7 @@ theorem itoIntegralCLM_T_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have hab := upart_mono T n (Nat.le_succ j)
   have haT := hab.trans hbT
-  have hband := itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval φ
+  have hband := itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval φ
   have hsm := itoProcessCLM_smulAdapted_band hW T _ _ T hab hbT le_rfl hW.measurable_eval
     (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω) (oneKernel (μ := μ) (ℱ := ℱ) T)
   rw [min_eq_left hbT, min_eq_left haT, itoProcessCLM_terminal_eq] at hsm
@@ -492,7 +492,7 @@ lemma incrW_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) {n j : ℕ
         (oneKernel (μ := μ) (ℱ := ℱ) T))) := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval]
+  rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval
       (oneKernel (μ := μ) (ℱ := ℱ) T))
       (itoProcessCLM hW T (unifPart T n j) hW.measurable_eval (oneKernel (μ := μ) (ℱ := ℱ) T)),
@@ -523,7 +523,7 @@ lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuou
             := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLM_T_band hW T _ _ haT hbT hW.measurable_eval]
+  rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) hW.measurable_eval φ)
       (itoProcessCLM hW T (unifPart T n j) hW.measurable_eval φ),
     itoContinuousMod_modification hW T hW.measurable_eval hWc φ hbT,
@@ -536,7 +536,7 @@ lemma memLp_defect (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuo
     MemLp (fun ω ↦ (itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
         - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) 2 μ :=
-  (Lp.memLp _).ae_eq (itoIntegralCLM_T_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ)
+  (Lp.memLp _).ae_eq (itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ)
 
 lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦
       W u ω)
@@ -546,9 +546,9 @@ lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Co
         - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) ^ 2 ∂μ
       = ‖defectKernel T n j hW.measurable_eval h hh.adapted C hh.bdd φ‖ ^ 2 := by
-  rw [← itoIntegralCLM_T_norm hW T, MathFin.lp_two_norm_sq]
+  rw [← itoIntegralCLMT_norm hW T, MathFin.lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [itoIntegralCLM_T_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
+  filter_upwards [itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
   rw [hω]
 
 lemma tendsto_sum_integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ)

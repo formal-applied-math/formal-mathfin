@@ -1785,6 +1785,88 @@
       }
     },
     {
+      "id": "mf-hjm-log-bond-pathwise",
+      "name": "HJM Log-Bond Identity, Pathwise: log P(t,T) = log P(0,T) + int (r - alpha*) ds - Xi",
+      "description": "For an HJM model bundle M on [0, H], times t <= T <= H and a scenario omega in which the drift alpha(v, w) is jointly integrable on (0,T]^2, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - Xi(t,T), where r_s = f(s,s) is the short rate, alpha*(s,T) the integral of alpha(s,.) over (s,T], and Xi(t,T) = int_0^T S(min(w,t), w) dw is the parameter integral of the stochastic term S(s,u) = f(s,u) - f(0,u) - int_0^s alpha(v,u) dv of the forward rate. A deterministic identity in one scenario: the short rate enters through the moving lower limit of int_t^T f(t,u) du (one integral over the maturity w split at t), and the drift term is Fubini on the strip. It does NOT identify Xi with the Ito integral of the integrated volatility: that is the stochastic Fubini step (see mf-hjm-log-bond-dynamics-fixed-time, which does so at a fixed time under integrability hypotheses).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMLogBond\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.ItoIntegralProcessGeneral\n\n/-- The HJM log-bond identity, pathwise. -/\ntheorem hjm_log_bond_pathwise {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) {ω : Ω}\n    (hα : IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω) (Ioc 0 T ×ˢ Ioc 0 T)\n      (timeMeasure.prod timeMeasure)) :\n    Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure\n      - M.logBondNoise t T ω :=\n  M.log_bond_eq ht hT hα\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton log-bond dynamics, integrated form (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.log_bond_eq in MathFin/Models/Rates/HJMLogBond.lean: log P(t,T) = -int_(t,T] f(t,u) du; with g(w) = f(min(w,t), w), int_(0,T] g = int_(0,t] r + int_(t,T] f(t,.) (split at t, where min(w,t) = w, resp. t); g = f(0,.) + int_(0,min(w,t)] alpha(v,w) dv + S(min(w,t),w), and Fubini on the strip {0 < v <= t, v < w <= T} (integral_integral_Ioc_min_swap) turns the drift part into int_(0,t] alpha*(v,T) dv. SCOPE: pathwise, one scenario with the drift jointly integrable on (0,T]^2; the stochastic bracket Xi is only named (the parameter integral of the stochastic terms S), not identified with an Ito integral. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-hjm-log-bond-dynamics-fixed-time",
+      "name": "HJM Log-Bond Dynamics at a Fixed Time: Xi(t,T) is the Ito Integral of sigma*(.,T)",
+      "description": "For an HJM model bundle M on [0, H] and fixed times t <= T <= H, suppose the drift is jointly integrable on (0,T]^2 almost surely, the truncated volatilities w -> 1_{(0,w]} sigma(.,w) (volTrunc) are Bochner integrable in L^2 over w in (0,T] with jointly integrable representatives, the stochastic terms S(min(w,t), w) are jointly integrable in (w, omega), and g in L^2 represents (v, omega) -> sigma*(v,T)(omega) = int_v^T sigma(v,u)(omega) du. Then, almost surely, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - (int sigma*(.,T) dB)_t, the last term being the Ito integral process of g at time t. The identity holds almost surely at each fixed t (the null set depends on t), not as an identity of processes; the integrability hypotheses are not derived from the bundle.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMLogBondDynamics\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.ItoIntegralProcessGeneral\n\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.StochasticFubini (JointIntegrable)\n\n/-- The HJM log-bond dynamics at a fixed time. -/\ntheorem hjm_log_bond_dynamics_fixed_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 T ×ˢ Ioc 0 T) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 T)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 T))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 T)) μ)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :\n    ∀ᵐ ω ∂μ, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure\n      - itoProcessCLM hB H t hBmeas g ω :=\n  M.log_bond_dynamics ht hT hα hφ hψ hX g hg\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton log-bond dynamics via the stochastic Fubini theorem (Heath, Jarrow and Morton 1992, sec. 3; Veraar 2012, Thm 2.2)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          },
+          {
+            "key": "Veraar2012",
+            "locator": "Thm 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.log_bond_dynamics in MathFin/Models/Rates/HJMLogBondDynamics.lean: log_bond_eq (pathwise) plus logBondNoise_ae_eq, which is stochFubini_ofCLM at the continuous linear map itoProcessCLM at time t for the family w -> 1_(0,w] sigma(.,w) (the Ito integral of that family up to t is the integral of sigma(.,w) up to min(w,t): itoProcessCLM_sub_restrictAfterCLM, from the locality lemmas), with coeFn_integral_ae_eq to pass from the L^2-valued to the pointwise parameter integral. SCOPE: an almost-sure identity at each fixed t (not a process identity); the integrability hypotheses on the family (hphi, hpsi, hX) and on the drift are assumptions, not consequences of the bundle. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-hjm-expected-discount",
+      "name": "HJM with Deterministic Integrated Volatility: E[D(t)] = P(0,t) and Coupon Bond Value under the Drift Condition",
+      "description": "For an HJM model bundle M on [0, H], a time t <= H with deterministic initial bond price P(0,t) = P, suppose the integrated drift condition alpha*(s,t) = sigma*(s,t)^2 / 2 holds for s in (0,t] almost surely, the integrated volatility is deterministic, sigma*(s,t) = F(s) for every s and every scenario with F in L^2((0,H]) (so F vanishes from t on, where sigma*(s,t) = 0), and the integrability hypotheses of the fixed-time log-bond dynamics hold (the truncated volatilities are Bochner integrable in the maturity with jointly integrable representatives, the stochastic terms are jointly integrable, the drift is jointly integrable on (0,t]^2). Then the expected discount factor E[exp(-int_0^t f(s,s) ds)] equals P. This is the pricing hypothesis of mf-hjm-fixed-flows, obtained here only for a deterministic integrated volatility; the martingale property of the discounted bond for a general (stochastic) volatility is not proved. A second theorem prices a coupon bond through the contract-value functional: if these hypotheses hold at each payment date t_i <= H, with the initial bond curve deterministic, then the fixed-flows contract (fixedFlows t c n).value mu D X equals the sum of P(t_i) c_i; this is value_fixedFlows_hjm with its pricing hypothesis E[D(t_i)] = P(0,t_i) discharged.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.HJMDiscountExpectation\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.HJM MathFin.ItoIntegralL2 MathFin.Contracts\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin.StochasticFubini (JointIntegrable)\n\n/-- In an HJM model with deterministic integrated volatility, `𝔼[exp(-∫₀ᵗ f(s,s) ds)] = P(0,t)`. -/\ntheorem hjm_expected_discount {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ ω, M.bond 0 t ω = P)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 t ×ˢ Ioc 0 t) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 t)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 t))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 t)) μ)\n    {F : ℝ → ℝ} (hF : MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H)))\n    (hdet : ∀ (s : ℝ≥0) ω, M.starVol s t ω = F s)\n    (hcond : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 t, M.starDrift s t ω = M.starVol s t ω ^ 2 / 2) :\n    ∫ ω, M.discount t ω ∂μ = P :=\n  M.integral_discount_eq htH hP hα hφ hψ hX hF hdet hcond\n\n/-- A coupon bond in an HJM model with deterministic integrated volatilities is worth\n`∑ P(0,tᵢ) cᵢ`: `value_fixedFlows_hjm` without its pricing hypothesis. -/\ntheorem hjm_coupon_bond_value {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hα : ∀ i < n, ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hφ : ∀ i < n, Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 (t i))))\n    (hψ : ∀ i < n, JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 (t i)))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : ∀ i < n, JointIntegrable (fun w ω ↦ M.stochTerm (min w (t i)) w ω)\n      (timeMeasure.restrict (Ioc 0 (t i))) μ)\n    {F : ℕ → ℝ → ℝ} (hF : ∀ i < n, MemLp (F i) 2 (volume.restrict (Ioc (0 : ℝ) H)))\n    (hdet : ∀ i < n, ∀ (s : ℝ≥0) ω, M.starVol s (t i) ω = F i s)\n    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 (t i),\n      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFin.Contracts.value_fixedFlows_hjm_of_driftCondition M X t c n htH hP hα hφ hψ hX hF hdet hcond\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Heath-Jarrow-Morton drift condition and the discounted bond (Heath, Jarrow and Morton 1992, sec. 3; Brigo and Mercurio, Interest Rate Models, sec. 5.1)",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "sec. 3"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 5.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.integral_discount_eq in MathFin/Models/Rates/HJMDiscountExpectation.lean: the fixed-time log-bond dynamics at T = t (log_bond_dynamics, P(t,t) = 1) give int_0^t r = int_0^t alpha*(s,t) ds + (int sigma*(.,t) dB)_t - log P(0,t); with alpha* = F^2/2 and the Ito integral of the deterministic F equal to the Wiener integral (wienerIntegralLp_eq_itoIntegralCLM, F vanishing after t), D(t) = exp(-(m + W)) a.s., and the Wiener exponential moment integral_exp_neg_add_mul_wienerIntegralLp gives E[D(t)] = P. SCOPE: deterministic integrated volatility only (a hypothesis, for every s, which forces F = 0 from t on); the integrability hypotheses and the drift condition are assumptions, and that they hold together in some model (e.g. Ho-Lee) is not proved; the discounted bond is not shown to be a martingale in general. Axioms-clean. SECOND THEOREM: Contracts.value_fixedFlows_hjm_of_driftCondition, proved through value_fixedFlows_hjm with hprice supplied at each date by integral_discount_eq; same scope limits (per-date deterministic integrated volatility F_i in L2, integrability hypotheses and integrated drift condition assumed); not a general-volatility result."
+      }
+    },
+    {
       "id": "mf-deterministic-bond-market-pricing-measure",
       "name": "Every Probability Measure Prices the Deterministic-Rates Bond Market, and the Bond Price Is the Price of a Unit Payment",
       "description": "The deterministic-rates bond market (deterministicMarket P N hN tau: a deterministic positive numeraire N, the bank account, and for each i the zero-coupon bond of maturity tau i worth N t / N (tau i) at t, with the trivial filtration) is a Market, every probability measure P is a pricing measure of it at every horizon T (Market.IsPricingMeasure: the deflated bond 1 / N (tau i) is constant, hence a martingale), and the market price (Market.price) of a unit payment at tau i, under the reference measure P (the library lemma holds under any probability measure), is the bond's price N 0 / N (tau i) = asset i 0. Deterministic rates only: stochastic short-rate models (Vasicek, Hull-White) are not shown to be markets here.",
@@ -1815,7 +1897,7 @@
     {
       "id": "mf-vasicek-market-pricing-measure",
       "name": "The Reference Measure Prices the Vasicek Bond Market, and a Unit Payment at Maturity Is Worth the Vasicek Bond Price",
-      "description": "The Vasicek bond market (vasicekMarket hB hBm r0 theta sigma hkappa T: for a pre-Brownian motion B under the probability measure mu, read as the pricing measure, with the natural filtration of B, the bank account exp(int_0^t r) of the Vasicek short rate as stochastic numeraire, and one asset, the zero-coupon bond of maturity T, worth A(T-t) exp(-B(T-t) r_t) before T and its proceeds held in the bank account after T) is a Market; mu is a pricing measure of it at the horizon T (Market.IsPricingMeasure: the deflated bond frozen at T is almost surely the Doob martingale E[exp(-int_0^T r) | F_(t^T)]); and the market price (Market.price) of a unit payment at T under mu is the Vasicek bond price A(T) exp(-B(T) r_0). The model is specified under the pricing measure (kappa > 0); no physical measure and no uniqueness of the pricing measure are proved.",
+      "description": "The Vasicek bond market (vasicekMarket hB hBm r0 theta sigma hkappa T: for a pre-Brownian motion B under the probability measure mu, read as the pricing measure, with the natural filtration of B, the bank account exp(int_0^t r) of the Vasicek short rate as stochastic numeraire, and one asset, the zero-coupon bond of maturity T: the short-rate market Market.ofShortRate at the Vasicek integrated rate, whose asset is N_t E[exp(-int_0^T r) | F_(t^T)], almost surely A(T-t) exp(-B(T-t) r_t) before T and its proceeds held in the bank account after T) is a Market; mu is a pricing measure of it at the horizon T (Market.IsPricingMeasure: the deflated bond frozen at T is almost surely the Doob martingale E[exp(-int_0^T r) | F_(t^T)]); and the market price (Market.price) of a unit payment at T under mu is the Vasicek bond price A(T) exp(-B(T) r_0). The model is specified under the pricing measure (kappa > 0); no physical measure and no uniqueness of the pricing measure are proved.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFin.Models.Rates.VasicekMarket\n\nopen MathFin MathFin.Contracts MathFin.Rates MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- The reference measure prices the Vasicek bond market, and a unit payment at `T` is worth the\nVasicek bond price `A(T) exp(-B(T) r₀)`. -/\ntheorem vasicek_market_pricing_measure {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    (vasicekMarket hB hBm r₀ θ σ hκ T).IsPricingMeasure T μ ∧\n      (vasicekMarket hB hBm r₀ θ σ hκ T).price μ (.pay T (.const 1))\n        = vasicekBondA θ σ κ (T : ℝ) * Real.exp (-(vasicekBondB κ (T : ℝ) * r₀)) :=\n  ⟨isPricingMeasure_vasicekMarket hB hBm r₀ θ σ hκ T, price_pay_vasicekMarket hB hBm r₀ θ σ hκ T⟩\n"
@@ -1833,7 +1915,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_vasicekMarket and price_pay_vasicekMarket in MathFin/Models/Rates/VasicekMarket.lean: the deflated bond is almost surely the conditional expectation of the discount factor exp(-int_0^T r) (vasicekBondPrice_condExp), a martingale (martingale_condExp, frozen at T by martingale_min_of_martingale, carried across the almost-sure equality by Martingale.congr_ae), and the unit payment's price is the integral of exp(-int_0^T r) (vasicekBondPrice_affine). SCOPE: the Market requires exact adaptedness, but the Wiener integrals are L2 classes, so the market uses the F_t-measurable representatives mu[. | F_t] of the integrated rate and the short rate, which equal the Wiener integrals almost surely; the model is specified risk-neutrally (mu is the pricing measure, no physical measure or market price of risk is constructed); that the short rate solves the Vasicek SDE is cited, not proved (the Wiener representation is the definition); after maturity the bond's proceeds are held in the bank account; uniqueness of the pricing measure is not proved."
+        "formalization_scope": "Full formal proof. isPricingMeasure_vasicekMarket and price_pay_vasicekMarket in MathFin/Models/Rates/VasicekMarket.lean: vasicekMarket is Market.ofShortRate at the Vasicek integrated rate, so its deflated bond is the conditional expectation of the discount factor exp(-int_0^T r), a martingale (Market.isPricingMeasure_ofShortRate: martingale_condExp frozen at T by martingale_min_of_martingale), and the unit payment's price is the integral of exp(-int_0^T r) (vasicekBondPrice_affine). The closed form A(T-t) exp(-B(T-t) r_t) of the traded bond is a separate theorem (vasicekMarket_asset_ae_eq, from vasicekBondPrice_condExp), not cited by this snippet. SCOPE: the Market requires exact adaptedness, but the Wiener integrals are L2 classes, so the market uses the F_t-measurable representatives mu[. | F_t] of the integrated rate and the short rate, which equal the Wiener integrals almost surely; the model is specified risk-neutrally (mu is the pricing measure, no physical measure or market price of risk is constructed); that the short rate solves the Vasicek SDE is cited, not proved (the Wiener representation is the definition); after maturity the bond's proceeds are held in the bank account; uniqueness of the pricing measure is not proved."
       }
     },
     {

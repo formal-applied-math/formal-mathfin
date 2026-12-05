@@ -226,7 +226,7 @@ theorem bondPrice_exp_eq_zcbFormula (Q : Measure Ω) [IsFiniteMeasure Q] (𝓕 :
     bondPrice Q 𝓕 (fun s _ ↦ Real.exp (-(r * s))) t T = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [bondPrice_deterministic]
   funext ω
-  rw [MathFin.zcbFormula, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, constantRateFactor, ← Real.exp_sub]
   congr 1
   ring
 
@@ -239,7 +239,7 @@ theorem priceAt_pay_eq_zcbFormula (M : Market ι Ω) (Q : Measure Ω) [IsFiniteM
     M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcbFormula r t T := by
   rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
   funext ω
-  rw [MathFin.zcbFormula, ← Real.exp_sub]
+  rw [MathFin.zcbFormula, constantRateFactor, ← Real.exp_sub]
   congr 1
   ring
 
@@ -448,10 +448,6 @@ theorem hasDerivAt_deriv_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (
       (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
       (MathFin.convexityNumerator (Finset.range n) t c y) y := by
   rw [price_family_eq_bondPriceDisc Q n t c M hM]
-  refine (MathFin.hasDerivAt_bondPriceDisc_secondDeriv (Finset.range n) t c hy
-    ).congr_of_eventuallyEq ?_
-  filter_upwards [(show ContinuousAt (fun y' : ℝ ↦ 1 + y') y by fun_prop).eventually_ne hy]
-    with y' hy'
-  exact (MathFin.hasDerivAt_bondPriceDisc _ t c hy').deriv
+  exact MathFin.hasDerivAt_bondPriceDisc_secondDeriv _ t c hy
 
 end MathFin.Rates
