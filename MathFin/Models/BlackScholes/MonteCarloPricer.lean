@@ -134,8 +134,9 @@ Canonical ensemble:
 
 Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the law transfer
 through the payoff map is the payoff-generic `identDistrib_comp_of_hasLaw`; the general facts they
-rest on, the integral-linearity workhorse `setIntegral_const_mul_sub_const_mul_add_const_mul`, the estimator
-algebra `inv_sqrt_mul_sub_eq` and `aestronglyMeasurable_comp_of_hasLaw`, are public.
+rest on, the integral-linearity workhorse
+`setIntegral_const_mul_sub_const_mul_add_const_mul`, the estimator algebra
+`inv_sqrt_mul_sub_eq` and `aestronglyMeasurable_comp_of_hasLaw`, are public.
 
 ## References
 

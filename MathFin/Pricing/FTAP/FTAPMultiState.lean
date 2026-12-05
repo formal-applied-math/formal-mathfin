@@ -231,7 +231,8 @@ theorem isCentringMeasure_of_real_singleton {N M : ℕ} (z : Fin M → Fin N →
     {Q : Measure (Fin N)} [IsProbabilityMeasure Q] {q : Fin N → ℝ} (hQ : ∀ i, Q.real {i} = q i)
     (hq : ∀ i, 0 < q i) (hfair : ∀ k, ∑ i, q i * z k i = 0) :
     OnePeriodVector.IsCentringMeasure P (multiStateReturn z) Q := by
-  have hQ0 (i : Fin N) : Q {i} ≠ 0 := fun h ↦ (hq i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
+  have hQ0 (i : Fin N) : Q {i} ≠ 0 :=
+    fun h ↦ (hq i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
   refine ⟨⟨inferInstance, ?_, ?_⟩, Integrable.of_finite, ?_⟩
   · exact Measure.ae_le_iff_absolutelyContinuous.mp fun s hs ↦
       (ae_iff_forall_of_singleton_ne_zero hQ0).mpr ((ae_iff_forall_of_singleton_ne_zero hP).mp hs)
@@ -254,7 +255,8 @@ theorem noArbitrage_of_emm_multi {N M : ℕ} (z : Fin M → Fin N → ℝ)
     ¬ HasArbitrageMultiState z := by
   obtain ⟨q, hq_pos, hq_sum, hq_fair⟩ := h_emm
   obtain ⟨Q, hprob, hQ⟩ := exists_isProbabilityMeasure_real_singleton hq_pos hq_sum
-  have hne (i : Fin N) : Q {i} ≠ 0 := fun h ↦ (hq_pos i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
+  have hne (i : Fin N) : Q {i} ≠ 0 :=
+    fun h ↦ (hq_pos i).ne' (by simpa [measureReal_def, h] using (hQ i).symm)
   rw [hasArbitrageMultiState_iff_not_noArbitrage z Q hne, not_not]
   exact OnePeriodVector.noArbitrage_of_isEMM Q (multiStateReturn z) (measurable_of_finite _)
     (isCentringMeasure_of_real_singleton z Q hne hQ hq_pos hq_fair)

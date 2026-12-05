@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFin.Contracts.payFlows", "MathFin.Contracts.Payoff.obsSum", "MathFin.Contracts.Payoff.obsProd", "MathFin.Contracts.Payoff.obsMax", "MathFin.Contracts.survivalPayoff", "MathFin.Contracts.redemptionPayoff", "MathFin.Contracts.maturityPayoff", "MathFin.DeFi.sqrtObs", "MathFin.DeFi.hodlPayoff"]
+names = ["MathFin.Contracts.payFlows", "MathFin.Contracts.Payoff.obsSum", "MathFin.Contracts.Payoff.obsProd", "MathFin.Contracts.Payoff.obsMax", "MathFin.Contracts.Payoff.call", "MathFin.Contracts.Payoff.put", "MathFin.Contracts.survivalPayoff", "MathFin.Contracts.redemptionPayoff", "MathFin.Contracts.maturityPayoff", "MathFin.DeFi.sqrtObs", "MathFin.DeFi.hodlPayoff"]
 
 [[class]]
 key = "linear"
