@@ -135,7 +135,8 @@ theorem jumpDiffusionIncrementLaw_conv (s t : ℝ≥0) :
   ring
 
 /-- At time `0` the increment law is the point mass at `0`: `bτ + σ√τ·Z + ∑ = 0` for `τ = 0`. -/
-theorem jumpDiffusionIncrementLaw_time_zero : jumpDiffusionIncrementLaw b σ Λ ν 0 = Measure.dirac 0 := by
+theorem jumpDiffusionIncrementLaw_time_zero :
+    jumpDiffusionIncrementLaw b σ Λ ν 0 = Measure.dirac 0 := by
   refine Measure.ext_of_charFun ?_
   ext t
   rw [charFun_jumpDiffusionIncrementLaw]

@@ -79,6 +79,7 @@ theorem integral_compoundSum_of_poissonCount
   (IsCompoundPoisson.mk hN hindep hident hNX).integral_compoundSum
     ((memLp_of_mem_interior_integrableExpSet hX 1).integrable le_rfl)
 
+omit [IsProbabilityMeasure μ] in
 /-- **The aggregate claims' variance** (the second Lundberg moment): for a Poisson(`λ`) claim
 count independent of i.i.d. claim sizes whose moment generating function is finite near `0`,
 `Var[∑_{i<N} Xᵢ] = λ·𝔼[X₀²]`. With `N` the count up to time `t` of a Poisson process of rate
