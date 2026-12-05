@@ -33,8 +33,8 @@ Common-filtration extension for Heston, 2026-10-19.
 ## Main results
 
 * `itoProcessCLM_eq_zero_of_vanishes_before`
-* `itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after`
-* `itoIntegralCLM_T_restrictAfterCLM`
+* `itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after`
+* `itoIntegralCLMT_restrictAfterCLM`
 
 ## References
 
@@ -208,7 +208,7 @@ theorem coeFn_restrictAfterCLM (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   simp only [afterFactor]
   split_ifs <;> simp
 
-lemma ae_fst_ne_zero (T : ℝ≥0) (_hBmeas : ∀ t, Measurable (B t)) :
+lemma ae_fst_ne_zero (T : ℝ≥0) :
     ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≠ 0 := by
   set 𝓕 := ℱ
   have hbot : MeasurableSet[𝓕.predictable] (({(⊥ : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) :=
@@ -306,17 +306,17 @@ private lemma coe_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         mul_zero]
     · rw [if_neg hat, zero_mul]
 
-private lemma simpleAssembly_T_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+private lemma simpleAssemblyT_afterStepSP (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T ℱ) :
     simpleAssemblyT (μ := μ) T ℱ (afterStepSP T a hBmeas Z hZm C hZb V)
       = smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyT (μ := μ) T ℱ V) := by
   refine Lp.ext ?_
-  filter_upwards [(memLp_uncurry_trim_T (μ := μ) T ℱ
+  filter_upwards [(memLp_uncurry_trimMeasureT (μ := μ) T ℱ
       (afterStepSP T a hBmeas Z hZm C hZb V).val).coeFn_toLp,
     coeFn_smulAdaptedCLM T a hBmeas Z hZm C hZb (simpleAssemblyT (μ := μ) T ℱ V),
-    (memLp_uncurry_trim_T (μ := μ) T ℱ V.val).coeFn_toLp,
-    ae_fst_ne_zero (μ := μ) T hBmeas] with p e1 e2 e3 hp
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).coeFn_toLp,
+    ae_fst_ne_zero (μ := μ) T] with p e1 e2 e3 hp
   rw [show (simpleAssemblyT (μ := μ) T ℱ (afterStepSP T a hBmeas Z hZm C hZb V) :
         ℝ≥0 × Ω → ℝ) p
       = Function.uncurry ⇑(afterStepSP T a hBmeas Z hZm C hZb V).val p from e1, e2,
@@ -353,7 +353,7 @@ private lemma itoSimple_afterStepSP_smul (T a : ℝ≥0) (hBmeas : ∀ t, Measur
   · rw [dite_eq_left hle, dite_eq_left hle]; ring
   · rw [dite_eq_right hle, dite_eq_right hle, mul_zero]
 
-theorem itoIntegralCLM_T_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem itoIntegralCLMT_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
@@ -367,18 +367,18 @@ theorem itoIntegralCLM_T_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
       = (mulBddCLM μ hZmΩ hZb).comp
           ((itoIntegralCLMT hB T).comp (restrictAfterCLM T a hBmeas)) := by
     refine ContinuousLinearMap.ext fun ψ ↦ ?_
-    refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+    refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
       (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _)
       (funext fun V ↦ ?_)) ψ
     simp only [Function.comp_apply, ContinuousLinearMap.comp_apply]
 
     set U := afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1 (fun _ ↦ abs_one.le) V
-    rw [← simpleAssembly_T_afterStepSP T a hBmeas Z hZm C hZb V,
+    rw [← simpleAssemblyT_afterStepSP T a hBmeas Z hZm C hZb V,
       show restrictAfterCLM T a hBmeas (simpleAssemblyT (μ := μ) T ℱ V)
           = simpleAssemblyT (μ := μ) T ℱ U from
-        (simpleAssembly_T_afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
+        (simpleAssemblyT_afterStepSP T a hBmeas (fun _ ↦ (1 : ℝ)) measurable_const 1
           (fun _ ↦ abs_one.le) V).symm,
-      itoIntegralCLM_T_simpleAssembly, itoIntegralCLM_T_simpleAssembly]
+      itoIntegralCLMT_simpleAssembly, itoIntegralCLMT_simpleAssembly]
     refine Lp.ext ?_
     filter_upwards [(CommonL2.memLp_itoSimple hB hBmeas
         (afterStepSP T a hBmeas Z hZm C hZb V).val).coeFn_toLp,
@@ -396,7 +396,7 @@ theorem itoIntegralCLM_T_smulAdapted (T a : ℝ≥0) (hBmeas : ∀ t, Measurable
       = smulAdaptedCLM T a hBmeas Z hZm C hZb φ from rfl, h1]
   exact coeFn_mulBddCLM μ hZmΩ hZb _
 
-theorem itoIntegralCLM_T_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem itoIntegralCLMT_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ a → φ p = 0)
@@ -426,8 +426,8 @@ theorem itoIntegralCLM_T_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, M
       by_cases hm : ω ∈ {ω | |Z ω| ≤ (M : ℝ)}
       · rw [Set.indicator_of_mem hm]; exact hm
       · simp [Set.indicator_of_notMem hm]
-    have E1 := itoIntegralCLM_T_smulAdapted hB T a hBmeas _ hg1m 1 hg1b ψ hψ
-    have E2 := itoIntegralCLM_T_smulAdapted hB T a hBmeas _ hgZm (M : ℝ) hgZb φ hφ
+    have E1 := itoIntegralCLMT_smulAdapted hB T a hBmeas _ hg1m 1 hg1b ψ hψ
+    have E2 := itoIntegralCLMT_smulAdapted hB T a hBmeas _ hgZm (M : ℝ) hgZb φ hφ
     have hsame : smulAdapted T a hBmeas _ hg1m 1 hg1b ψ
         = smulAdapted T a hBmeas _ hgZm (M : ℝ) hgZb φ := by
       refine Lp.ext ?_
@@ -450,7 +450,7 @@ theorem itoIntegralCLM_T_smulAdapted_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, M
   obtain ⟨M, hM⟩ := exists_nat_ge |Z ω|
   exact hω M hM
 
-theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem itoIntegralCLMT_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ a → φ p = 0)
@@ -474,9 +474,9 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
 
   have hbound (M : ℕ) :
       ‖smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ‖ ≤ ‖hZI.toLp _‖ := by
-    rw [← itoIntegralCLM_T_norm hB T (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)]
+    rw [← itoIntegralCLMT_norm hB T (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)]
     refine Lp.norm_le_norm_of_ae_le ?_
-    filter_upwards [itoIntegralCLM_T_smulAdapted hB T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ hφ,
+    filter_upwards [itoIntegralCLMT_smulAdapted hB T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ hφ,
       hZI.coeFn_toLp] with ω h1 h2
     rw [h1, h2, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
     refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
@@ -530,7 +530,7 @@ theorem itoIntegralCLM_T_smul_of_memLp (T a : ℝ≥0) (hBmeas : ∀ t, Measurab
         (smulAdapted T a hBmeas _ (hZMm M) (M : ℝ) (hZMb M) φ)) _ hmeas hlim).trans hle)
       ENNReal.ofReal_lt_top
   exact ⟨hZφ.toLp _, hZφ.coeFn_toLp,
-    itoIntegralCLM_T_smulAdapted_of_memLp hB T a hBmeas Z hZm φ hφ hZφ⟩
+    itoIntegralCLMT_smulAdapted_of_memLp hB T a hBmeas Z hZm φ hφ hZφ⟩
 
 section TimeLocality
 
@@ -552,7 +552,7 @@ theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
   refine norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp ?_)
   rw [itoProcessCLM_norm_sq hB huT hBmeas φ, hzero]
 
-theorem itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
+theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), u < p.1 → φ p = 0) :
     itoIntegralCLMT hB T φ = itoProcessCLM hB T u hBmeas φ := by
@@ -564,12 +564,12 @@ theorem itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT
       ∂(trimMeasureT (μ := μ) T ℱ)
       = ∫ z, (φ z) ^ 2 ∂(trimMeasureT (μ := μ) T ℱ) := by
     refine setIntegral_eq_integral_of_ae_compl_eq_zero ?_
-    filter_upwards [hφ, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with z hz hzT hznot
+    filter_upwards [hφ, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with z hz hzT hznot
     rw [hz (by by_contra hc; exact hznot ⟨⟨hzT.1, not_lt.mp hc⟩, Set.mem_univ _⟩)]
     ring
   have hnorm : ‖(condExpL2 ℝ ℝ ((ℱ).le u) X : Lp ℝ 2 μ)‖ = ‖X‖ := by
     have hsq : ‖itoProcessCLM hB T u hBmeas φ‖ ^ 2 = ‖X‖ ^ 2 := by
-      rw [itoProcessCLM_norm_sq hB huT hBmeas φ, hband, hX, itoIntegralCLM_T_norm hB T φ,
+      rw [itoProcessCLM_norm_sq hB huT hBmeas φ, hband, hX, itoIntegralCLMT_norm hB T φ,
         MathFin.lp_two_norm_sq φ]
     rw [← itoProcessCLM_eq_condExpL2 hB T u hBmeas φ]
     have hs := congrArg Real.sqrt hsq
@@ -581,7 +581,7 @@ theorem itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT
   exact (Submodule.starProjection_eq_self_iff.mpr
     ((Submodule.mem_iff_norm_starProjection _ X).mpr hnorm)).symm
 
-theorem itoIntegralCLM_T_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
+theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB T (restrictAfterCLM T u hBmeas φ)
       = itoIntegralCLMT hB T φ - itoProcessCLM hB T u hBmeas φ := by
@@ -593,7 +593,7 @@ theorem itoIntegralCLM_T_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
     rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
   have hkey : itoIntegralCLMT hB T (φ - R) = itoProcessCLM hB T u hBmeas φ := by
-    rw [itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after hB T u huT hBmeas (φ - R) hbefore,
+    rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u huT hBmeas (φ - R) hbefore,
       map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u huT hBmeas R hafter, sub_zero]
   rw [← hkey, map_sub]
   abel

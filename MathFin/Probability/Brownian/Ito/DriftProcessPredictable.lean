@@ -87,7 +87,7 @@ MSC 60H10, MSC 60H05
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange memLp_uncurry_trim_T)
+    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -349,7 +349,7 @@ theorem driftSimpleProcessLp_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
         ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V‖ := by
   have hpredD := driftSimpleProcess_isStronglyPredictable hBmeas V.val
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
-  have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val
+  have hmemV := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) V.val
   -- both `E`-norms², via `lp_two_norm_sq` + `coeFn_toLp` + `integral_trim`, as product integrals.
   have hnorm : ∀ (g : ℝ≥0 → Ω → ℝ)
       (hg : MemLp (Function.uncurry g) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
@@ -451,7 +451,7 @@ theorem driftProcessAssembled_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ t, Meas
     driftProcessAssembled (μ := μ) T hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
       = driftSimpleProcessLp (μ := μ) T hBmeas V.val := by
   rw [driftProcessAssembled,
-      LinearMap.extendOfNorm_eq (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas))
+      LinearMap.extendOfNorm_eq (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas))
     ⟨(T : ℝ), fun W ↦ driftSimpleProcessLp_norm_le T hBmeas W⟩]
   rfl
 
@@ -462,7 +462,7 @@ theorem driftProcessAssembled_norm_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖driftProcessAssembled (μ := μ) T hBmeas φ‖ ≤ (T : ℝ) * ‖φ‖ := by
   rw [driftProcessAssembled]
-  exact LinearMap.norm_extendOfNorm_apply_le (simpleAssembly_T_denseRange (μ := μ) T
+  exact LinearMap.norm_extendOfNorm_apply_le (simpleAssemblyT_denseRange (μ := μ) T
       (natFiltration hBmeas))
     (T : ℝ) (fun W ↦ driftSimpleProcessLp_norm_le T hBmeas W) φ
 

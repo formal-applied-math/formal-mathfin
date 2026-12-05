@@ -17,6 +17,11 @@ Continuous, adapted realization of the genuine Picard fixed point on a
 contractive finite horizon. This is a Lipschitz SDE theorem; the square-root
 CIR limit and arbitrary-horizon extension are separate proof obligations.
 
+The filtration is the **natural filtration** `natFiltration hBmeas` of the Brownian motion `B`
+(hypothesis `IsPreBrownianReal`, the integrands are in `Lp 2 (trimMeasureT T (natFiltration _))`),
+not an arbitrary filtration for which `B` is a filtered Brownian motion. The Picard map is the
+natural one of `SDE/SDEExistence`.
+
 ## Main results
 
 * `lipComp_coeFn`

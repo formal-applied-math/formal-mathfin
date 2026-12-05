@@ -27,8 +27,8 @@ bounded simple processes, whose elementary integrals do not depend on the horizo
 
 ## Main results
 
-* `itoIntegralCLM_T_extend`
-* `itoIntegralCLM_T_restrictKernel`
+* `itoIntegralCLMT_extend`
+* `itoIntegralCLMT_restrictKernel`
 * `itoContinuousMod_restrictKernel`
 
 ## References
@@ -63,16 +63,16 @@ def band0 (s : ℝ≥0) : Set (ℝ≥0 × Ω) := Set.Ioc 0 s ×ˢ Set.univ
 lemma measurableSet_band0 (s : ℝ≥0) : MeasurableSet[ℱ.predictable] (band0 (Ω := Ω) s) :=
   measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 s MeasurableSet.univ
 
-lemma trimMeasure_T_restrict_band0 {s T : ℝ≥0} (hsT : s ≤ T) :
+lemma trimMeasureT_restrict_band0 {s T : ℝ≥0} (hsT : s ≤ T) :
     (trimMeasureT (μ := μ) T ℱ).restrict (band0 s) = trimMeasureT (μ := μ) s ℱ := by
-  rw [trimMeasure_T_eq_restrict T ℱ, trimMeasure_T_eq_restrict s ℱ,
+  rw [trimMeasureT_eq_restrict T ℱ, trimMeasureT_eq_restrict s ℱ,
     Measure.restrict_restrict (measurableSet_band0 s)]
   congr 1
   exact Set.inter_eq_left.mpr (Set.prod_mono (Set.Ioc_subset_Ioc le_rfl hsT) subset_rfl)
 
-lemma trimMeasure_T_mono {s T : ℝ≥0} (hsT : s ≤ T) :
+lemma trimMeasureT_mono {s T : ℝ≥0} (hsT : s ≤ T) :
     trimMeasureT (μ := μ) s ℱ ≤ trimMeasureT (μ := μ) T ℱ := by
-  rw [← trimMeasure_T_restrict_band0 hsT]
+  rw [← trimMeasureT_restrict_band0 hsT]
   exact Measure.restrict_le_self
 
 /-! ### Restriction of kernels -/
@@ -80,7 +80,7 @@ lemma trimMeasure_T_mono {s T : ℝ≥0} (hsT : s ≤ T) :
 /-- Restriction of a horizon-`T` kernel to the horizon `s ≤ T`. -/
 def restrictKernel {s T : ℝ≥0} (hsT : s ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) s ℱ) :=
-  ((Lp.memLp φ).mono_measure (trimMeasure_T_mono hsT)).toLp ⇑φ
+  ((Lp.memLp φ).mono_measure (trimMeasureT_mono hsT)).toLp ⇑φ
 
 lemma coeFn_restrictKernel {s T : ℝ≥0} (hsT : s ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -92,7 +92,7 @@ lemma restrictKernel_restrictKernel {r s T : ℝ≥0} (hrs : r ≤ s) (hsT : s �
     restrictKernel hrs (restrictKernel hsT φ) = restrictKernel (hrs.trans hsT) φ := by
   refine Lp.ext ?_
   filter_upwards [coeFn_restrictKernel hrs (restrictKernel hsT φ),
-    ae_mono (trimMeasure_T_mono hrs) (coeFn_restrictKernel hsT φ),
+    ae_mono (trimMeasureT_mono hrs) (coeFn_restrictKernel hsT φ),
     coeFn_restrictKernel (hrs.trans hsT) φ] with p h1 h2 h3
   rw [h1, h2, h3]
 
@@ -101,7 +101,7 @@ lemma restrictKernel_restrictKernel {r s T : ℝ≥0} (hrs : r ≤ s) (hsT : s �
 lemma memLp_extend {s T : ℝ≥0} (hsT : s ≤ T) (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) s ℱ)) :
     MemLp ((band0 s).indicator ⇑ψ) 2 (trimMeasureT (μ := μ) T ℱ) := by
   rw [memLp_indicator_iff_restrict (measurableSet_band0 s).nullMeasurableSet,
-        trimMeasure_T_restrict_band0 hsT]
+        trimMeasureT_restrict_band0 hsT]
   exact Lp.memLp ψ
 
 /-- Extension by zero of a horizon-`s` kernel to the horizon `T ≥ s`. -/
@@ -116,7 +116,7 @@ lemma coeFn_extendKernel {s T : ℝ≥0} (hsT : s ≤ T) (ψ : Lp ℝ 2 (trimMea
 lemma indicator_ae_congr {s T : ℝ≥0} (hsT : s ≤ T) {f g : ℝ≥0 × Ω → ℝ}
     (h : f =ᵐ[trimMeasureT (μ := μ) s ℱ] g) :
     (band0 s).indicator f =ᵐ[trimMeasureT (μ := μ) T ℱ] (band0 s).indicator g := by
-  rw [← trimMeasure_T_restrict_band0 hsT] at h
+  rw [← trimMeasureT_restrict_band0 hsT] at h
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   exact (ae_eq_restrict_iff_indicator_ae_eq (measurableSet_band0 s)).mp h
 
@@ -124,7 +124,7 @@ lemma norm_extendKernel {s T : ℝ≥0} (hsT : s ≤ T) (ψ : Lp ℝ 2 (trimMeas
     ‖extendKernel hsT ψ‖ = ‖ψ‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (coeFn_extendKernel hsT ψ),
     eLpNorm_indicator_eq_eLpNorm_restrict (measurableSet_band0 s).nullMeasurableSet,
-          trimMeasure_T_restrict_band0 hsT]
+          trimMeasureT_restrict_band0 hsT]
 
 lemma extendKernel_add {s T : ℝ≥0} (hsT : s ≤ T) (ψ ψ' : Lp ℝ 2 (trimMeasureT (μ := μ) s ℱ)) :
     extendKernel hsT (ψ + ψ') = extendKernel hsT ψ + extendKernel hsT ψ' := by
@@ -164,10 +164,10 @@ lemma extendCLM_apply {s T : ℝ≥0} (hsT : s ≤ T) (ψ : Lp ℝ 2 (trimMeasur
 
 /-- The horizon-`s` integral of a kernel equals the horizon-`T` integral of its extension
 by zero. -/
-theorem itoIntegralCLM_T_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
+theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) s ℱ)) :
     itoIntegralCLMT hB s ψ = itoIntegralCLMT hB T (extendCLM hsT ψ) := by
-  refine (simpleAssembly_T_denseRange (μ := μ) s ℱ).induction_on ψ
+  refine (simpleAssemblyT_denseRange (μ := μ) s ℱ).induction_on ψ
     (isClosed_eq (itoIntegralCLMT hB s).continuous
       ((itoIntegralCLMT hB T).continuous.comp (extendCLM hsT).continuous)) fun V => ?_
   have hVT : V.val ∈ TBoundedSP T ℱ := fun p hp => (V.property p hp).trans hsT
@@ -176,35 +176,35 @@ theorem itoIntegralCLM_T_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ
     refine Lp.ext ?_
     have h1 := coeFn_extendKernel (μ := μ) hsT (simpleAssemblyT (μ := μ) s ℱ V)
     have h2 : ⇑(simpleAssemblyT (μ := μ) s ℱ V) =ᵐ[trimMeasureT (μ := μ) s ℱ]
-        Function.uncurry ⇑V.val := MemLp.coeFn_toLp (memLp_uncurry_trim_T (μ := μ) s ℱ V.val)
+        Function.uncurry ⇑V.val := MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT (μ := μ) s ℱ V.val)
     have h3 : ⇑(simpleAssemblyT (μ := μ) T ℱ ⟨V.val, hVT⟩) =ᵐ[trimMeasureT (μ := μ) T ℱ]
-        Function.uncurry ⇑V.val := MemLp.coeFn_toLp (memLp_uncurry_trim_T (μ := μ) T ℱ V.val)
+        Function.uncurry ⇑V.val := MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val)
     filter_upwards [h1, indicator_ae_congr hsT h2, h3,
-      ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with p e1 e2 e3 e4
+      ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p e1 e2 e3 e4
     rw [extendCLM_apply, e1, e2, e3]
     by_cases hp : p.1 ≤ s
     · rw [Set.indicator_of_mem (show p ∈ band0 s from ⟨⟨e4.1, hp⟩, Set.mem_univ _⟩)]
     · rw [Set.indicator_of_notMem (fun (h : p ∈ band0 s) => hp h.1.2)]
       exact (uncurry_eq_zero_of_lt V (not_le.mp hp) p.2).symm
-  rw [itoIntegralCLM_T_simpleAssembly, hE, itoIntegralCLM_T_simpleAssembly]
+  rw [itoIntegralCLMT_simpleAssembly, hE, itoIntegralCLMT_simpleAssembly]
 
 /-- **Cross-horizon identity.** The horizon-`s` integral of the restriction of a horizon-`T`
 kernel is the horizon-`T` Itô process at time `s`. -/
-theorem itoIntegralCLM_T_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
+theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s hBmeas φ := by
-  rw [itoIntegralCLM_T_extend hB hsT, extendCLM_apply]
+  rw [itoIntegralCLMT_extend hB hsT, extendCLM_apply]
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), s < p.1 →
       extendKernel hsT (restrictKernel hsT φ) p = 0 := by
     filter_upwards [coeFn_extendKernel hsT (restrictKernel hsT φ)] with p hp hsp
     rw [hp, Set.indicator_of_notMem (fun (h : p ∈ band0 s) => (not_le.mpr hsp) h.1.2)]
-  rw [itoIntegralCLM_T_eq_itoProcessCLM_of_vanishes_after hB T s hsT hBmeas _ hafter]
+  rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T s hsT hBmeas _ hafter]
   have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ s →
       (φ - extendKernel hsT (restrictKernel hsT φ)) p = 0 := by
     filter_upwards [Lp.coeFn_sub φ (extendKernel hsT (restrictKernel hsT φ)),
       coeFn_extendKernel hsT (restrictKernel hsT φ),
       indicator_ae_congr hsT (coeFn_restrictKernel hsT φ),
-      ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with p h1 h2 h3 h4 hps
+      ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p h1 h2 h3 h4 hps
     have hmem : p ∈ band0 s := ⟨⟨h4.1, hps⟩, Set.mem_univ _⟩
     rw [h1, Pi.sub_apply, h2, h3, Set.indicator_of_mem hmem, sub_self]
   have h0 := CommonLocality.itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT hBmeas _ hbefore
@@ -226,8 +226,8 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
   have e2 := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (hs.trans htT)
   have e3 : itoProcessCLM hB t s hB.measurable_eval (restrictKernel htT φ)
       = itoProcessCLM hB T s hB.measurable_eval φ := by
-    rw [← itoIntegralCLM_T_restrictKernel hB hs hB.measurable_eval,
-      ← itoIntegralCLM_T_restrictKernel hB (hs.trans htT) hB.measurable_eval,
+    rw [← itoIntegralCLMT_restrictKernel hB hs hB.measurable_eval,
+      ← itoIntegralCLMT_restrictKernel hB (hs.trans htT) hB.measurable_eval,
       restrictKernel_restrictKernel]
   rw [e3] at e1
   exact e1.trans e2.symm

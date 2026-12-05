@@ -16,9 +16,9 @@ stopped at SP0. Other work has since built most of what SP0, B3 and B4 asked for
 | brick | status | where |
 |---|---|---|
 | SP0 (i), σ-realization | done | `AdaptedProcessToLp.processToLp` (bounded adapted continuous), `processToLpPredictable` (bounded predictable) |
-| SP0 (ii) = B1a, sub-interval increments | done | `ItoIntegralAgainstMartingale.itoIntegralCLM_T_bandRestrict` (`∫ 𝟙_{(a,b]}·φ dB = M_b − M_a`), with `ItoIntegralLocality.itoIntegralCLM_T_smulAdapted` for a bounded `𝓕_a`-measurable factor |
+| SP0 (ii) = B1a, sub-interval increments | done | `ItoIntegralAgainstMartingale.itoIntegralCLMT_bandRestrict` (`∫ 𝟙_{(a,b]}·φ dB = M_b − M_a`), with `ItoIntegralLocality.itoIntegralCLMT_smulAdapted` for a bounded `𝓕_a`-measurable factor |
 | B3, the process | partly done | `ItoIntegralProcessContinuousModification.itoContinuousMod`, predictable for the natural filtration (`itoContinuousMod_isStronglyPredictable`) with paths continuous almost surely on `[0, T]` (`itoContinuousMod_continuousOn`). `PricePathDrift.pricePathDrift` (`S₀ + ∫b ds + σ●B`) has the drift, but its Itô part is the `Lp` representative at each time, with no path regularity |
-| B4, the adapted Riemann bridge | done | `ItoIntegralRiemannBridge.itoIntegralCLM_T_of_bdd_adapted_cont` |
+| B4, the adapted Riemann bridge | done | `ItoIntegralRiemannBridge.itoIntegralCLMT_of_bdd_adapted_cont` |
 | B1, freezing | done | `AdaptedStochasticIntegralFreezing.tendsto_sum_norm_sq_freezingDefect` (`∑ₖ ‖ΔMₖ − σ_{tₖ}ΔBₖ‖² → 0`) |
 | B2, adapted quadratic variation (SP1 headline) | done | `AdaptedQuadraticVariation.tendsto_weighted_qv_adapted` and `tendsto_qv_adapted`, corpus entry `sc-thm-7.4.5-adapted` |
 | B5, assembly for bounded `f'`, `f''` | done (2026-10-05) | `ItoFormulaAdapted.ito_formula_adapted`, corpus entry `sc-ito-formula-adapted`: `f ∈ C²` with `f'`, `f''` bounded, at the terminal time `T`, deterministic start. Bricks: `AdaptedRiemannStieltjes` (martingale part), `AdaptedDrift`, `tendsto_weighted_qv_adapted`, and the path-level `ito_formula_of_tendsto` |
@@ -47,7 +47,7 @@ all the assembly needs to identify limits almost surely. One consequence for B5:
 that one estimate serves the first-order term no longer holds. B1 as landed is unweighted, and
 `∑ₖ ‖Dₖ‖² → 0` gives only `‖∑ₖ wₖDₖ‖ ≤ C_w√n·(∑ₖ ‖Dₖ‖²)^{1/2}`, which need not tend to `0`. B2
 escapes this because each of its freezing terms carries a factor `ΔMₖ`. B5's first-order term
-needs either the weighted defects `wₖDₖ` to be orthogonal (`itoIntegralCLM_T_smulAdapted`, for an
+needs either the weighted defects `wₖDₖ` to be orthogonal (`itoIntegralCLMT_smulAdapted`, for an
 `𝓕_{tₖ}`-measurable `wₖ`), or the route through the integral against `M`:
 `∑ₖ wₖΔMₖ = ∫ (step) dM` (`itoIntegralAgainst_simpleProcess`), then the isometry against `M` and
 dominated convergence in `L²(⟨M⟩)`.
@@ -134,7 +134,7 @@ cancels and `Z_t = 1 + ∫₀ᵗ Z_s θ_s dB_s` is a stochastic integral, hence 
   `QuadraticVariationL2.tendsto_qv` / `ItoProcessQV.tendsto_qv_ito_process`);
   there is no abstract `⟨·⟩` bracket object in the tower and we do not introduce
   one. The Itô formula's stochastic term is carried by the existing continuous
-  Itô integral `itoIntegralCLM_T` (trim-`L²` realization of the integrand).
+  Itô integral `itoIntegralCLMT` (trim-`L²` realization of the integrand).
 
 ### Out of scope (named follow-ons)
 - **SP3 — continuous Girsanov** (issue #40): Doléans exponential martingale,
@@ -156,8 +156,8 @@ The Summit-B follow-ons already built most of the analytic engine, aimed at the
   at full generality in the weight ("never cared where the weight came from,
   only that it is adapted and bounded"). Companion
   `tendsto_riemann_L2_process` (Riemann sum of a continuous path).
-- **`ItoIntegralRiemannBridge.itoIntegralCLM_T_of_bdd_cont`** — `∑ φ(B_{tₖ})ΔBₖ →
-  itoIntegralCLM_T gφ` in L², for bounded continuous `φ` (integrand `φ∘B`), via
+- **`ItoIntegralRiemannBridge.itoIntegralCLMT_of_bdd_cont`** — `∑ φ(B_{tₖ})ΔBₖ →
+  itoIntegralCLMT gφ` in L², for bounded continuous `φ` (integrand `φ∘B`), via
   `TBoundedSP` step approximants + `Lp` closedness.
 - **`ItoIntegralCovariation`** — the bilinear Itô isometry
   `𝔼[(∫φ dB)(∫ψ dB)] = ∫ φ ψ d(trim)` and the bundled `LinearIsometry
@@ -173,7 +173,7 @@ The Summit-B follow-ons already built most of the analytic engine, aimed at the
   machinery (`∑ Rₖ → 0`).
 - **`ItoFormulaUnrestrictedLocMart.ito_formula_unrestricted_local`** — Summit-C's
   double-cutoff **spatial** stopping-time localization (the pattern B6 reuses).
-- **`itoIntegralCLM_T`** — the continuous `[0,T]` Itô integral carrying the
+- **`itoIntegralCLMT`** — the continuous `[0,T]` Itô integral carrying the
   stochastic term.
 
 ### Correction (2026-07-05, discovered at execution) — the missing infrastructure (SP0)
@@ -184,7 +184,7 @@ increment itself. Two pieces the tower does **not** have, confirmed by grep at
 execution time:
 
 1. **Raw-process → `Lp`-class realization.** The Itô integral takes its integrand
-   as an `Lp` class `φ : Lp ℝ 2 (trimMeasure_T T hBmeas)`, not a raw
+   as an `Lp` class `φ : Lp ℝ 2 (trimMeasureT T hBmeas)`, not a raw
    `σ : ℝ≥0 → Ω → ℝ`. Realizing a bounded adapted continuous `σ` as `φ` is a real
    lemma (σ predictable-measurable + L² + `.toLp`) — `ItoIntegralRiemannBridge`
    did exactly this for `φ∘B` and it was substantial (predictability as an a.e.
@@ -252,9 +252,9 @@ L²-martingale modification) and `A_t = ∫₀ᵗ b ds` continuous (bounded `b`)
 continuous paths a.s.
 
 ### B4 — Adapted Riemann→Itô bridge (**modest generalization**)
-`∑ₖ ψ_{tₖ} ΔBₖ → itoIntegralCLM_T gψ` in L², for **bounded adapted continuous**
+`∑ₖ ψ_{tₖ} ΔBₖ → itoIntegralCLMT gψ` in L², for **bounded adapted continuous**
 `ψ` (the use case `ψ = f'(X)·σ`). Generalizes
-`itoIntegralCLM_T_of_bdd_cont` from `ψ = φ∘B` to a general bounded adapted
+`itoIntegralCLMT_of_bdd_cont` from `ψ = φ∘B` to a general bounded adapted
 continuous integrand; the `TBoundedSP`-approximant + `Lp`-closedness proof
 carries over (`ψ_{tₖ}` is a bounded adapted coefficient).
 
@@ -283,7 +283,7 @@ Summit C), apply B5 to the stopped process (bounded weight on `[−N, N]`), and 
 | `AdaptedStochasticIntegralFreezing.lean` | B1 (+ B1a) | the freezing lemma + weighted defect |
 | `AdaptedQuadraticVariation.lean` | B2 | `tendsto_weighted_qv_ito_process`, `tendsto_qv_ito_process_adapted` |
 | `AdaptedItoProcess.lean` | B3 | `X` as a continuous adapted process + its increment lemmas |
-| `ItoIntegralRiemannBridgeAdapted.lean` | B4 | `itoIntegralCLM_T_of_bdd_cont_adapted` |
+| `ItoIntegralRiemannBridgeAdapted.lean` | B4 | `itoIntegralCLMT_of_bdd_cont_adapted` |
 | `ItoFormulaAdapted.lean` | B5 | `ito_formula_adapted` (bounded `f'`, `f''`); B6's `ito_formula_adapted_local` is not written |
 
 Module-system rule applies to every file (`@[expose] public section` after the

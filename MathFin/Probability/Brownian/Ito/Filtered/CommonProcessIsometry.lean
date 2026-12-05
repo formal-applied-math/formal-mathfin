@@ -89,18 +89,17 @@ private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurab
   exact max_comm _ _
 
 omit hB in
-private lemma trimMeasure_T_restrict_band {t T : ℝ≥0} (htT : t ≤ T)
-    (_hBmeas : ∀ u, Measurable (B u)) :
+private lemma trimMeasureT_restrict_band {t T : ℝ≥0} (htT : t ≤ T) :
     (trimMeasureT (μ := μ) T ℱ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))
       = trimMeasureT (μ := μ) t ℱ := by
-  rw [trimMeasure_T_eq_restrict T ℱ,
+  rw [trimMeasureT_eq_restrict T ℱ,
       Measure.restrict_restrict_of_subset
         (Set.prod_mono (Set.Ioc_subset_Ioc le_rfl htT) subset_rfl),
-      trimMeasure_T_eq_restrict t ℱ]
+      trimMeasureT_eq_restrict t ℱ]
 
 omit hB in
 
-private lemma integral_trimMeasure_T {t : ℝ≥0} (_hBmeas : ∀ u, Measurable (B u))
+private lemma integral_trimMeasureT {t : ℝ≥0}
     {f : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[ℱ.predictable] f) :
     ∫ z, f z ∂(trimMeasureT (μ := μ) t ℱ)
@@ -123,12 +122,12 @@ private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
             * max 0 ((min (min (p.2 : ℝ) q.2) (t : ℝ)) - max (p.1 : ℝ) q.1) := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
 
-  rw [trimMeasure_T_restrict_band htT hBmeas]
+  rw [trimMeasureT_restrict_band htT]
   simp only [pow_two]
   have hsm : StronglyMeasurable[ℱ.predictable]
       (fun z ↦ Function.uncurry ⇑V z * Function.uncurry ⇑V z) :=
     V.isStronglyPredictable.mul V.isStronglyPredictable
-  rw [integral_trimMeasure_T hBmeas hsm]
+  rw [integral_trimMeasureT hsm]
 
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
       Integrable (fun z ↦ rectTerm hBmeas V p z * rectTerm hBmeas V q z) (timeMeasure.prod μ) :=
@@ -173,16 +172,16 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, M
   letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hband := (measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 t (MeasurableSet.univ (α := Ω)))
   rw [← indicatorLpTwoCLM_norm_sq hband φ]
-  refine congrFun (DenseRange.equalizer (simpleAssembly_T_denseRange (μ := μ) T ℱ)
+  refine congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
     ((continuous_pow 2).comp (itoProcessCLM hB T t hBmeas).continuous.norm)
     ((continuous_pow 2).comp
       (indicatorLpTwoCLM (μ := trimMeasureT (μ := μ) T ℱ) hband).continuous.norm)
     (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
-  rw [itoProcessCLM_simpleAssembly_T, indicatorLpTwoCLM_norm_sq,
+  rw [itoProcessCLM_simpleAssemblyT, indicatorLpTwoCLM_norm_sq,
       itoSimpleProcessLp_band_isometry hB htT hBmeas V.val]
   refine integral_congr_ae ?_
-  filter_upwards [ae_restrict_of_ae (memLp_uncurry_trim_T T ℱ V.val).coeFn_toLp] with z hz
+  filter_upwards [ae_restrict_of_ae (memLp_uncurry_trimMeasureT T ℱ V.val).coeFn_toLp] with z hz
   rw [show (simpleAssemblyT (μ := μ) T ℱ V : ℝ≥0 × Ω → ℝ) z
         = Function.uncurry ⇑V.val z from hz]
 

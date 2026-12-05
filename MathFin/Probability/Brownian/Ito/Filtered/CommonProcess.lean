@@ -113,8 +113,7 @@ variable (hB : IsFilteredPreBrownian B ℱ μ)
 
 include hB
 
-theorem memLp_value (_hBmeas : ∀ t, Measurable (B t))
-    (V : SimpleProcess ℝ ℱ)
+theorem memLp_value (V : SimpleProcess ℝ ℱ)
     (p : ℝ≥0 × ℝ≥0) : MemLp (V.value p) 2 μ := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
   exact MemLp.of_bound
@@ -122,8 +121,7 @@ theorem memLp_value (_hBmeas : ∀ t, Measurable (B t))
       le_rfl).aestronglyMeasurable
     V.valueBound (ae_of_all _ (V.value_le_valueBound p))
 
-theorem memLp_truncated_term (hBmeas : ∀ t, Measurable (B t))
-    (V : SimpleProcess ℝ ℱ)
+theorem memLp_truncated_term (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.value.support) :
     MemLp (fun ω ↦ V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)) 2 μ := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
@@ -132,8 +130,8 @@ theorem memLp_truncated_term (hBmeas : ∀ t, Measurable (B t))
     rw [min_eq_left ht]
     exact MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
       (le_min (V.le_of_mem_support_value p hp) ht)
-      (CommonL2.adaptedAt_of_measurable hBmeas (V.measurable_value p))
-      (memLp_value hB hBmeas V p)
+      (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
+      (memLp_value hB V p)
   ·
     push Not at ht
     have h1 : min p.1 t = t := min_eq_right ht.le
@@ -148,7 +146,7 @@ theorem memLp_itoSimpleProcess (hBmeas : ∀ t, Measurable (B t))
   rw [show itoSimpleProcess hBmeas V t
         = fun ω ↦ ∑ p ∈ V.value.support, V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)
       from funext fun ω ↦ by rw [itoSimpleProcess_apply]; rfl]
-  exact memLp_finsetSum _ fun p hp ↦ memLp_truncated_term hB hBmeas V t hp
+  exact memLp_finsetSum _ fun p hp ↦ memLp_truncated_term hB V t hp
 
 /-- Partial Brownian increment sum as a square-integrable random variable. -/
 noncomputable def itoSimpleProcessLp (hBmeas : ∀ t, Measurable (B t))
