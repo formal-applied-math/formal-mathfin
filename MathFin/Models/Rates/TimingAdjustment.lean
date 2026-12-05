@@ -232,7 +232,7 @@ lemma integral_vasicekKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ 
     integral_exp_neg_mul_sub (2 * κ) S (mul_ne_zero two_ne_zero hκ), vasicekBondB]
   rw [show -(2 * κ * S) = -(κ * S) + -(κ * S) by ring, Real.exp_add]
   field_simp
-  ring
+  all_goals ring
 
 /-- **The covariance of the HW short rate with its integral, per unit `σ²`**:
 `⟪e^{−κ(S−·)}, g⟫_{L²((0,S])} = B(S)²/2`. -/
