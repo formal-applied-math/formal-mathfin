@@ -24,8 +24,9 @@ The per-step remainder splits exactly into time, cross, and space pieces
 bounded by `C_tt·Δt² + C_tx·|Δx|·Δt + C_xxx·|Δx|³` — first-order time Taylor at frozen
 space (`abs_taylor1_le`, in `ItoFormulaRemainder`), a mean-value bound on the space-section of
 `f_t` (`abs_sub_le_of_hasDerivAt`, likewise), and the 1D cubic bound
-`abs_discreteTaylorRemainder_le` applied to the `t₀`-section. Under Brownian scaling `E[R²] = O(Δt³)` (the Gaussian
-moments `E[ΔB²] = Δt`, `E[ΔB⁶] = 15Δt³`), so Cauchy–Schwarz on the sum gives
+`abs_discreteTaylorRemainder_le` applied to the `t₀`-section. Under Brownian scaling
+`E[R²] = O(Δt³)` (the Gaussian moments `E[ΔB²] = Δt`, `E[ΔB⁶] = 15Δt³`), so Cauchy–Schwarz on the
+sum gives
 `E[(∑ₖ Rₖ)²] ≤ n·∑ₖ E[Rₖ²] = O(n⁻¹) → 0`; the time-independent remainder is the case
 `f_t = 0`.
 
