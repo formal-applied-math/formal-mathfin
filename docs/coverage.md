@@ -2005,17 +2005,16 @@ file has the unnormalized Esscher transform `(∫ e^f dμ)·μ.tilted f = e^f·�
   (`measure_eq_of_integral_call_eq`): the first-order Breeden–Litzenberger, for any law with a
   finite forward. The second-order form is `breedenLitzenberger_jumpDiffusion` for jump-diffusions
   with a Gaussian part (density rung, above) and `breedenLitzenberger` for Black–Scholes.
-- The law determines the drift, the Gaussian variance and the Lévy measure. Wherever
-  `∫ e^{ux} dν < ∞`, `κ(u) = bu + σ²u²/2 + ∫ (e^{ux} − 1) Π(dx)`, with `Π` the Lévy measure `Λν`
-  restricted off `0` (`jumpDiffusionExponent_eq_levy`). For jump laws whose moment-generating
-  functions are finite near `0`, two log-return laws at one date `τ > 0` are equal iff their drifts
-  agree, their Gaussian variances `σ²` agree and their Lévy measures agree off `0`
-  (`jumpDiffusionIncrementLaw_eq_iff`). The sign of `σ`, the rate and the jump law are not
-  determined separately. Second differences of `κ` are the moment-generating function of the
-  finite measure `σ²s²·δ₀ + 2(cosh(sx) − 1)·Λν` (`secondDifferenceMeasure`), so the local
-  uniqueness of the Esscher layer identifies that measure. Its atom at `0` gives `σ²`, and off `0`
-  dividing by the kernel gives `Π`. This is the Lévy–Khintchine uniqueness for compound-Poisson
-  jumps with exponential moments near `0`.
+- The law determines the drift, the Gaussian variance and the Lévy measure. The characteristic
+  exponent is `ψ(u) = ibu − σ²u²/2 + ∫ (e^{iux} − 1) Π(dx)`, with `Π` the Lévy measure `Λν`
+  restricted off `0` (`jumpDiffusionCharExponent_eq_levy`). With no condition on the jump laws, two
+  log-return laws at one date `τ > 0` are equal iff their drifts agree, their Gaussian variances
+  `σ²` agree and their Lévy measures agree off `0` (`jumpDiffusionIncrementLaw_eq_iff`). The sign
+  of `σ`, the rate and the jump law are not determined separately. The proof lifts the equality of
+  `exp(τψ)` to `ψ` (`eq_zero_of_continuous_of_exp_eq_one`), reads `b` and `σ²` off the unbounded
+  polynomial part of `ψ₁ − ψ₂` (`eq_zero_of_abs_le`), and identifies the Lévy measures through the
+  characteristic functions of the finite measures `Λ₁ν₁ + Λ₂δ₀` and `Λ₂ν₂ + Λ₁δ₀`. This is the
+  Lévy–Khintchine uniqueness for compound-Poisson jumps.
 - A change of drift gives an equivalent law. For `σ ≠ 0` and `τ > 0`, log-return laws that differ
   only in the drift are equivalent (`jumpDiffusionIncrementLaw_absolutelyContinuous`): on the
   canonical model a change of drift is a move of the standard normal sample, and the moved
@@ -2023,7 +2022,7 @@ file has the unnormalized Esscher transform `(∫ e^f dμ)·μ.tilted f = e^f·�
   to it. This is static Girsanov on the Gaussian factor (`Models/BlackScholes/GaussianGirsanov.lean`).
 - Incompleteness at one date. The Esscher transform multiplies the Lévy measure by `e^{θx}`
   (`smul_tilted_eq_withDensity`). Suppose `σ ≠ 0`, the jumps are nontrivial (`Λ > 0`, `ν` not the
-  point mass at `0`), the jump law's moment-generating function is finite near `0` and near `θ`
+  point mass at `0`), the jump law's moment-generating function is finite near `θ`
   with finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`, and the physical drift is off the
   compensated one. Then the Esscher law and the Merton measure's law (the same `σ`, `Λ`, `ν` and
   the compensated drift) are both equivalent to the physical law and both have the forward
@@ -2033,11 +2032,10 @@ file has the unnormalized Esscher transform `(∫ e^f dμ)·μ.tilted f = e^f·�
 
 Safe wording: "call prices at every strike determine the law of the log-return; the law at one
 date of a jump-diffusion determines its drift, its Gaussian variance and its Lévy measure off `0`
-(for jump laws with exponential moments near `0`); and with
+(for every jump law); and with
 `σ ≠ 0`, nontrivial jumps and a physical drift off the compensated one, the Esscher law and the
 Merton measure's law are two compensated laws, both equivalent to the physical law at one date,
 that price some call differently". Not covered:
-- the Lévy–Khintchine uniqueness without moment conditions (by characteristic functions);
 - the process-level changes of measure (equivalent martingale measures for the price process)
   behind the two laws; for `σ = 0` the Merton law need not be equivalent to the physical one (the
   physical law has an atom at `bτ`, which a change of drift moves);

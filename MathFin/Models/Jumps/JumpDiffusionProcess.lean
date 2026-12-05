@@ -20,7 +20,11 @@ drift `b(t − s)`, a Gaussian part of variance `σ²(t − s)` and a compound-P
 `Poisson(Λ(t − s))` jumps of law `ν` (`JumpDiffusionProcess`); here `Λ` is a jump rate. The
 increments are those of a Lévy process with these characteristics; no path regularity is assumed.
 Without jumps, Brownian motion with drift is such a process
-(`IsFilteredPreBrownian.jumpDiffusionProcess`); with jumps its existence is not proved.
+(`IsFilteredPreBrownian.jumpDiffusionProcess`). With jumps, any process with independent increments
+of these laws, started at `0`, is one for its natural filtration
+(`JumpDiffusionProcess.of_hasIndepIncrements`); the existence of such a process with jump rate
+`Λ > 0` (a Kolmogorov extension of the convolution semigroup `jumpDiffusionIncrementLaw_conv`,
+`Models/Jumps/JumpDiffusionLevy.lean`) is not proved.
 
 The log-return over `τ` has the moment-generating function `e^{κ(θ)τ}` at every `θ` with
 `∫ e^{θx} dν < ∞`, where `κ(θ) = bθ + σ²θ²/2 + Λ(∫ e^{θx} dν − 1)` is the Laplace exponent
@@ -51,6 +55,9 @@ martingale has constant mean, and the mean at time `1` is `S₀e^{b + σ²/2 + �
 
 * `JumpDiffusionProcess.hasIndepIncrements`: a jump-diffusion has independent increments in
   Mathlib's sense (`HasIndepIncrements`), through `hasIndepIncrements_of_indep_past`.
+* `JumpDiffusionProcess.of_hasIndepIncrements`: conversely, a process started at `0` with
+  independent increments of the log-return laws is a jump-diffusion for its natural filtration
+  (`indep_increment_natural`).
 * `integral_exp_const_mul_jumpDiffusionIncrementLaw`, `mgf_id_jumpDiffusionIncrementLaw`,
   `cgf_id_jumpDiffusionIncrementLaw`: for `θ` with `∫ e^{θx} dν < ∞`, its moment-generating
   function is `e^{κ(θ)τ}`.
@@ -291,8 +298,9 @@ and each increment `X_t − X_s` (`s ≤ t`) is independent of `𝓕_s` and has 
 jump-diffusion log-return over `t − s` (`jumpDiffusionIncrementLaw`): drift `b(t − s)`, a
 Gaussian part of variance `σ²(t − s)`, and a compound-Poisson part with `Poisson(Λ(t − s))` jumps
 of law `ν`. The price is `S_t = S₀e^{X_t}`. The structure is a hypothesis: it is satisfied
-without jumps (`IsFilteredPreBrownian.jumpDiffusionProcess`), and its existence with jumps is not
-proved. -/
+without jumps (`IsFilteredPreBrownian.jumpDiffusionProcess`); with jumps, a process with independent
+increments of the right laws satisfies it (`of_hasIndepIncrements`), and the existence of one with
+jump rate `Λ > 0` is not proved. -/
 structure JumpDiffusionProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     (𝓕 : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → ℝ) (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) : Prop where
   adapted : StronglyAdapted 𝓕 X
@@ -328,8 +336,24 @@ partition are `𝓕_s`-measurable (`adapted`). -/
 theorem hasIndepIncrements (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) [IsProbabilityMeasure ν] :
     HasIndepIncrements X P :=
   haveI := h.isProbabilityMeasure
-  hasIndepIncrements_of_indep_past (fun t ↦ 𝓕 t) (fun _ _ hst ↦ 𝓕.mono hst)
-    (fun t ↦ (h.adapted t).measurable) h.indep
+  hasIndepIncrements_of_indep_past 𝓕 (fun t ↦ (h.adapted t).measurable) h.indep
+
+/-- **A process with independent increments of the right laws is a jump-diffusion** for its natural
+filtration. If `X` starts at `0`, has measurable sections, independent increments in Mathlib's sense
+(`HasIndepIncrements`) and the increment over `[s, t]` has the log-return law over `t − s`, then
+`X` is a `JumpDiffusionProcess` for the natural filtration `σ(X_u : u ≤ t)`: each increment is
+independent of the whole past (`indep_increment_natural`). The structure's independence from the
+filtration is thus the independent increments of a Lévy process, the only data a construction of
+one has to supply. -/
+theorem of_hasIndepIncrements (hX : ∀ t, Measurable (X t)) (h0 : X 0 = 0)
+    (hind : HasIndepIncrements X P) [IsProbabilityMeasure P]
+    (hlaw : ∀ s t, s ≤ t →
+      HasLaw (fun ω ↦ X t ω - X s ω) (jumpDiffusionIncrementLaw b σ Λ ν (t - s)) P) :
+    JumpDiffusionProcess P (Filtration.natural X fun t ↦ (hX t).stronglyMeasurable) X b σ Λ ν where
+  adapted := Filtration.stronglyAdapted_natural _
+  zero := ae_of_all _ fun ω ↦ congrFun h0 ω
+  indep s t hst := indep_increment_natural hX (by simpa using h0) hind hst
+  law := hlaw
 
 /-- **The law of `X_t`** is the log-return law over `t`: `X_t = X_t − X_0` almost surely. -/
 lemma hasLaw (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) (t : ℝ≥0) :

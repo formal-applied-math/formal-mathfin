@@ -165,7 +165,7 @@ drift `c`, at every date `τ > 0` the Esscher law and the Merton measure's law a
 measures of the market, and for every spot `S > 0` some strike `K > 0` gives the European call
 different prices under them. -/
 theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) (hΛ : 0 < Λ)
-    (hν0 : ν ≠ Measure.dirac 0) (h0 : 0 ∈ interior (integrableExpSet id ν))
+    (hν0 : ν ≠ Measure.dirac 0)
     (h1 : Integrable rexp ν) {θ : ℝ} (hθν : θ ∈ interior (integrableExpSet id ν))
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
@@ -175,7 +175,7 @@ theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ �
       (market b σ Λ ν S r τ).price Q (europeanCall K τ)
         ≠ (market b σ Λ ν S r τ).price Q' (europeanCall K τ) := by
   obtain ⟨-, -, K, hK, hne⟩ :=
-    exists_call_esscher_ne_merton hS hσ hΛ hν0 h0 h1 hθν h1θ hθ hc hb hτ
+    exists_call_esscher_ne_merton hS hσ hΛ hν0 h1 hθν h1θ hθ hc hb hτ
   refine ⟨K, hK, _, _, isPricingMeasure_esscher hθν h1θ hθ,
     isPricingMeasure_merton hσ h1 hc hτ, ?_⟩
   rw [price_europeanCall_market, price_europeanCall_market]
@@ -185,14 +185,14 @@ theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ �
 `exists_isPricingMeasure_price_call_ne`): the set of its pricing measures at the date `τ` is not a
 subsingleton, since two of them price a call differently. -/
 theorem not_subsingleton_isPricingMeasure {c : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) (hΛ : 0 < Λ)
-    (hν0 : ν ≠ Measure.dirac 0) (h0 : 0 ∈ interior (integrableExpSet id ν))
+    (hν0 : ν ≠ Measure.dirac 0)
     (h1 : Integrable rexp ν) {θ : ℝ} (hθν : θ ∈ interior (integrableExpSet id ν))
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
     (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hb : b ≠ c) (hτ : 0 < τ) :
     ¬ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q}.Subsingleton := by
   obtain ⟨K, -, Q, Q', hQ, hQ', hne⟩ :=
-    exists_isPricingMeasure_price_call_ne hS hσ hΛ hν0 h0 h1 hθν h1θ hθ hc hb hτ
+    exists_isPricingMeasure_price_call_ne hS hσ hΛ hν0 h1 hθν h1θ hθ hc hb hτ
   have hQ₁ : Q ∈ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q} := hQ
   have hQ₂ : Q' ∈ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q} := hQ'
   exact fun h ↦ hne (by rw [h hQ₁ hQ₂])

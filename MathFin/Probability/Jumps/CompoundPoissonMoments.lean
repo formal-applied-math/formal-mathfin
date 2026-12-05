@@ -30,6 +30,8 @@ case. The same moments of the law itself are `integral_id_compoundPoissonMeasure
 * `IsCompoundPoisson.integral_compoundSum`: Wald's identity, `𝔼[∑_{i<N} Xᵢ] = Λ𝔼[X₀]`.
 * `IsCompoundPoisson.memLp_two_compoundSum`: the compound sum is square-integrable.
 * `IsCompoundPoisson.variance_compoundSum`: `Var[∑_{i<N} Xᵢ] = Λ𝔼[X₀²]`.
+* `integrable_id_compoundPoissonMeasure`, `memLp_two_id_compoundPoissonMeasure`: the law has a
+  first (second) moment when the jump law does.
 * `integral_id_compoundPoissonMeasure`, `variance_id_compoundPoissonMeasure`: the mean and variance
   of `compoundPoissonMeasure Λ ν`.
 
@@ -179,6 +181,24 @@ theorem variance_compoundSum (h : IsCompoundPoisson μ Λ N X) (hX : MemLp (X 0)
   linear_combination (Λ : ℝ) * h4
 
 end IsCompoundPoisson
+
+/-- **The compound-Poisson law has a first moment** when the jump law does. -/
+lemma integrable_id_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (hν : Integrable id ν) : Integrable id (compoundPoissonMeasure Λ ν) := by
+  obtain ⟨h, hJ⟩ := isCompoundPoisson_canonical Λ ν
+  rw [compoundPoissonMeasure, integrable_map_measure aestronglyMeasurable_id
+    measurable_sum_range_prod.aemeasurable]
+  exact integrable_compoundPoisson h.identDistrib_X ((hJ 0).integrable hν) h.hasLaw_N
+    h.indepFun_N_X
+
+/-- **The compound-Poisson law has a second moment** when the jump law does
+(`IsCompoundPoisson.memLp_two_compoundSum`). -/
+lemma memLp_two_id_compoundPoissonMeasure (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (hν : MemLp id 2 ν) : MemLp id 2 (compoundPoissonMeasure Λ ν) := by
+  obtain ⟨h, hJ⟩ := isCompoundPoisson_canonical Λ ν
+  rw [compoundPoissonMeasure, memLp_map_measure_iff aestronglyMeasurable_id
+    measurable_sum_range_prod.aemeasurable]
+  exact h.memLp_two_compoundSum ((hJ 0).memLp hν)
 
 /-- **The mean of the compound-Poisson law**: `∫ y d(compoundPoissonMeasure Λ ν) = Λ∫ x dν` for a
 jump law with a first moment. -/

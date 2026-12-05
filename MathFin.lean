@@ -59,6 +59,8 @@ public import MathFin.Probability.Laws.GammaPoissonMixturePgf
 public import MathFin.Probability.Analysis.IdentDistribSum
 public import MathFin.Probability.Dependence.IndepPast
 public import MathFin.Probability.Analysis.IndepFreezing
+-- The mean and variance of a convolution of laws on ℝ: moments add
+public import MathFin.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFin.Probability.Analysis.AffineMinorant
 -- The exponential martingale of a process with independent increments
