@@ -73,7 +73,7 @@ open scoped ENNReal Topology
 
 variable {ρ ν : ℝ}
 
-private lemma one_sub_sq_pos (hρ : |ρ| < 1) : 0 < 1 - ρ ^ 2 := by
+lemma one_sub_sq_pos (hρ : |ρ| < 1) : 0 < 1 - ρ ^ 2 := by
   rcases abs_lt.mp hρ with ⟨h1, h2⟩
   nlinarith [h1, h2]
 
@@ -136,7 +136,7 @@ private lemma studentTNormConst_pair (hν : 0 < ν) :
 /-! ### Integral substitutions -/
 
 /-- Scaling substitution: `∫ h(y/√b) dy = √b · ∫ h` for `b > 0`. -/
-private lemma integral_comp_div_sqrt (h : ℝ → ℝ) {b : ℝ} (hb : 0 < b) :
+lemma integral_comp_div_sqrt (h : ℝ → ℝ) {b : ℝ} (hb : 0 < b) :
     ∫ y, h (y / √b) = √b * ∫ z, h z := by
   rw [show (fun y : ℝ ↦ h (y / √b)) = fun y ↦ h ((√b)⁻¹ • y) from by
     funext y; rw [div_eq_inv_mul, smul_eq_mul]]
@@ -435,11 +435,6 @@ private theorem studentTPair_map_snd (hρ : |ρ| < 1) (hν : 0 < ν) :
   · rw [studentT, withDensity_apply _ hs]
     simp only [studentTPDF]
 
-/-- The Student-t law has a continuous cdf: it has a density, hence no atoms. -/
-private lemma continuous_cdf_studentT (hν : 0 < ν) : Continuous (cdf (studentT ν)) :=
-  have := isProbabilityMeasure_studentT hν
-  continuous_cdf
-
 /-! ### The Student-t copula -/
 
 /-- The **Student-t copula** with correlation `ρ ∈ (−1, 1)` and `ν > 0` degrees of freedom:
@@ -447,28 +442,24 @@ the copula of the bivariate Student-t law `studentTPair ρ ν`. -/
 noncomputable def studentTCopula (ρ ν : ℝ) : Measure (Fin 2 → ℝ) :=
   copulaOf (fun p : ℝ × ℝ ↦ ![p.1, p.2]) (studentTPair ρ ν)
 
-/-- The Student-t quantile solves `F_ν(q) = α`. -/
-private lemma cdf_studentT_quantile {α : ℝ} (hν : 0 < ν) (hα : α ∈ Ioo 0 1) :
-    cdf (studentT ν) (quantile (studentT ν) α) = α :=
-  cdf_quantile (continuous_cdf_studentT hν) hα
-
 /-- The coordinate laws of the copula's underlying vector are the Student-t laws. -/
 private lemma studentTPair_map_pair (hρ : |ρ| < 1) (hν : 0 < ν) (i : Fin 2) :
     (studentTPair ρ ν).map (fun p : ℝ × ℝ ↦ ![p.1, p.2] i) = studentT ν := by
   fin_cases i
-  · show Measure.map Prod.fst (studentTPair ρ ν) = studentT ν
+  · change Measure.map Prod.fst (studentTPair ρ ν) = studentT ν
     exact studentTPair_map_fst hρ hν
-  · show Measure.map Prod.snd (studentTPair ρ ν) = studentT ν
+  · change Measure.map Prod.snd (studentTPair ρ ν) = studentT ν
     exact studentTPair_map_snd hρ hν
 
 /-- **The Student-t copula is a copula** for every `ρ ∈ (−1, 1)` and `ν > 0`. -/
 theorem isCopula_studentTCopula (hρ : |ρ| < 1) (hν : 0 < ν) :
     IsCopula (studentTCopula ρ ν) := by
   have := isProbabilityMeasure_studentTPair hρ hν
+  have := isProbabilityMeasure_studentT hν
   exact isCopula_copulaOf (by fun_prop : AEMeasurable (fun p : ℝ × ℝ ↦ ![p.1, p.2])
     (studentTPair ρ ν)) (fun i ↦ by
     rw [studentTPair_map_pair hρ hν i]
-    exact continuous_cdf_studentT hν)
+    exact continuous_cdf)
 
 /-- **Distribution function of the Student-t copula**: on `(0, 1)²`,
 `C(u, v) = Θ₂(t_ν⁻¹(u), t_ν⁻¹(v))` — the joint Student-t probability at the quantiles. -/
@@ -483,15 +474,17 @@ theorem studentTCopula_real_Iic (hρ : |ρ| < 1) (hν : 0 < ν) {u v : ℝ} (hu 
     (by fun_prop : Measurable _).aemeasurable
   have hF : ∀ i, Continuous
       (cdf ((studentTPair ρ ν).map fun p : ℝ × ℝ ↦ ![p.1, p.2] i)) := fun i ↦ by
+    have := isProbabilityMeasure_studentT hν
     rw [studentTPair_map_pair hρ hν i]
-    exact continuous_cdf_studentT hν
+    exact continuous_cdf
   have hvec : (fun i : Fin 2 ↦ cdf ((studentTPair ρ ν).map
           (fun p : ℝ × ℝ ↦ ![p.1, p.2] i)) (quantile (studentT ν) (![u, v] i))) = ![u, v] := by
+    have := isProbabilityMeasure_studentT hν
     funext i
     rw [studentTPair_map_pair hρ hν i]
     fin_cases i
-    · exact cdf_studentT_quantile (α := u) hν hu
-    · exact cdf_studentT_quantile (α := v) hν hv
+    · exact cdf_quantile continuous_cdf hu
+    · exact cdf_quantile continuous_cdf hv
   rw [← hvec, ← measureReal_le_eq_copulaOf hmeas hF
     (fun i ↦ quantile (studentT ν) (![u, v] i))]
   congr 1
@@ -501,7 +494,7 @@ theorem studentTCopula_real_Iic (hρ : |ρ| < 1) (hν : 0 < ν) {u v : ℝ} (hu 
 /-! ### The conditional exceedance and positive tail dependence -/
 
 /-- Substitution over a tail: `∫ h(x − d) on Ioi a = ∫ h on Ioi (a − d)`. -/
-private lemma setIntegral_Ioi_comp_sub_vol (h : ℝ → ℝ) (a d : ℝ) :
+lemma setIntegral_Ioi_comp_sub_vol (h : ℝ → ℝ) (a d : ℝ) :
     ∫ x in Ioi a, h (x - d) = ∫ z in Ioi (a - d), h z := by
   have hs : MeasurableSet (Ioi (a - d)) := measurableSet_Ioi
   calc ∫ x in Ioi a, h (x - d)
