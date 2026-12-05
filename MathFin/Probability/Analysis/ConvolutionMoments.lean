@@ -53,7 +53,8 @@ lemma integrable_id_conv (hμ : Integrable id μ) (hν : Integrable id ν) : Int
 /-- **A second moment passes to a convolution**: if `μ` and `ν` have a second moment, so does
 `μ ∗ ν`. -/
 lemma memLp_two_id_conv (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) : MemLp id 2 (μ ∗ ν) := by
-  rw [Measure.conv, ← memLp_map_measure_iff aestronglyMeasurable_id (by fun_prop)]
+  rw [Measure.conv]
+  refine (memLp_map_measure_iff aestronglyMeasurable_id (by fun_prop)).2 ?_
   exact (hμ.comp_fst ν).add (hν.comp_snd μ)
 
 /-- **The mean of a convolution**: `∫ z d(μ ∗ ν) = ∫ x dμ + ∫ y dν` for laws with a first
@@ -74,6 +75,6 @@ coordinates are independent (`variance_add_prod`). -/
 lemma variance_id_conv (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) :
     Var[id; μ ∗ ν] = Var[id; μ] + Var[id; ν] := by
   rw [Measure.conv, variance_map aemeasurable_id (by fun_prop)]
-  exact variance_add_prod hμ hν
+  exact variance_add_prod (X := id) (Y := id) hμ hν
 
 end MathFin
