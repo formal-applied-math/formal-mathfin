@@ -140,7 +140,7 @@ theorem no_small_forced_profile {f : ℝ → ℝ} {k α c ρ δ η : ℝ}
   change deriv (fun y => f y-η*(y-c)^2) x = 0 at hfirst
   rw [deriv_fun_sub ((hfs x hi).differentiableAt (by norm_num)) (hpoly x).differentiableAt,
     (hpoly x).deriv] at hfirst
-  have hsecond := second_deriv_nonpos_at_local_max hm
+  have hsecond := hm.deriv_deriv_nonpos
     ((hfs x hi).continuousAt.sub (by fun_prop))
   have hsecondEq : deriv (deriv V) x = deriv (deriv f) x-2*η := by
     have he := iteratedDeriv_fun_sub (n := 2) (hfs x hi)
