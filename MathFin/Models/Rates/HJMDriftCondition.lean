@@ -128,12 +128,6 @@ private lemma clampFn_coe {t T : ℝ≥0} (hT : t ≤ T) (f : ℝ≥0 → ℝ) :
     clampFn t f T = f T := by
   simp [clampFn, max_eq_left (NNReal.coe_le_coe.2 hT)]
 
-private lemma forall_ge_coe_iff (t : ℝ≥0) (P : ℝ → Prop) :
-    (∀ x : ℝ, (t : ℝ) ≤ x → P x) ↔ ∀ T : ℝ≥0, t ≤ T → P T :=
-  ⟨fun h T hT ↦ h T (NNReal.coe_le_coe.2 hT), fun h x hx ↦ by
-    lift x to ℝ≥0 using t.coe_nonneg.trans hx
-    exact h x (NNReal.coe_le_coe.1 hx)⟩
-
 /-- **The integrated and the pointwise drift condition agree**, for time integrals over `(t, T]`:
 for `a, s : ℝ≥0 → ℝ` continuous on `[t, ∞)`, `∫_{(t,T]} a = ½ (∫_{(t,T]} s)²` for all `T ≥ t` iff
 `a(T) = s(T) ∫_{(t,T]} s` for all `T ≥ t`. -/
@@ -153,12 +147,15 @@ theorem timeIntegral_eq_half_sq_iff {t : ℝ≥0} {a s : ℝ≥0 → ℝ} (ha : 
     forall₂_congr fun T hT ↦ by
       rw [setIntegral_timeMeasure_Ioc_eq_clamp hT s, clampFn_coe hT, clampFn_coe hT]
       rfl
+  have hge (P : ℝ → Prop) : (∀ x : ℝ, (t : ℝ) ≤ x → P x) ↔ ∀ T : ℝ≥0, t ≤ T → P T :=
+    ⟨fun h T hT ↦ h T (NNReal.coe_le_coe.2 hT), fun h x hx ↦ by
+      lift x to ℝ≥0 using t.coe_nonneg.trans hx
+      exact h x (NNReal.coe_le_coe.1 hx)⟩
   rw [e1, e2]
-  exact (forall_ge_coe_iff t fun x ↦ ∫ y in (t : ℝ)..x, clampFn t a y =
+  exact (hge fun x ↦ ∫ y in (t : ℝ)..x, clampFn t a y =
       (∫ y in (t : ℝ)..x, clampFn t s y) ^ 2 / 2).symm.trans
     ((integral_eq_half_sq_iff (continuous_clampFn ha) (continuous_clampFn hs)).trans
-      (forall_ge_coe_iff t fun x ↦ clampFn t a x = clampFn t s x * ∫ y in (t : ℝ)..x,
-        clampFn t s y))
+      (hge fun x ↦ clampFn t a x = clampFn t s x * ∫ y in (t : ℝ)..x, clampFn t s y))
 
 namespace HJMModel
 

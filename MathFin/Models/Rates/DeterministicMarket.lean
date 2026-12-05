@@ -9,6 +9,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Pricing.BondPrice
 public import MathFin.Models.Rates.DeterministicCurve
 public import MathFin.Models.Rates.Immunization
+public import MathFin.Models.Rates.ConvexityImmunization
 public import MathFin.Models.Rates.ConvexitySensitivity
 public import MathFin.Models.Rates.KeyRateDuration
 
@@ -78,8 +79,12 @@ proved here.
 * `MathFin.Rates.TenorGrid.price_eq_price_deterministicMarket`: the same for the price on a tenor
   grid, whose key-rate durations sum to the effective duration
   (`TenorGrid.sum_keyRateDuration_eq_effectiveDuration`).
-* `MathFin.Rates.price_immunization_first_order`: first-order immunization stated for the market
-  prices of the asset and liability schedules, in a family of markets with numéraires `e^{rt}`.
+* `MathFin.Rates.price_surplus_eq`: in a family of markets with numéraires `e^{rt}`, the
+  difference of the market prices of two zero-coupon schedules is, as a function of the rate, the
+  difference of their flat-rate values.
+* `MathFin.Rates.price_immunization_first_order`, `MathFin.Rates.price_surplus_isLocalMin`:
+  first-order immunization and Redington's local minimum, stated for the market prices of the
+  asset and liability schedules in those markets.
 * `MathFin.Rates.sum_deriv_keyRate_eq_deriv_price`: the key-rate partials of a coupon bond sum to
   the derivative in `y` of the market price of its cash flows, in a family of markets with
   numéraires `(1 + y)^⌊t⌋`.
@@ -342,11 +347,26 @@ theorem bondPriceDisc_eq_sum_bondPrice {κ : Type*} (Q : Measure Ω) [IsFiniteMe
       ∑ i ∈ s, c i * bondPrice Q 𝓕 (fun u _ ↦ ((1 + y) ^ ⌊u⌋₊)⁻¹) 0 (t i) ω :=
   bondPriceKeyRate_eq_sum_bondPrice Q 𝓕 s t c (fun _ ↦ y) ω
 
+/-- **The price surplus is the flat-rate surplus.** In markets `M r` with the money market `e^{rt}`
+as numéraire, under any probability measure `Q`, the difference of the market prices of two
+zero-coupon schedules (faces `wA`, `wL`, maturities `TA`, `TL ≥ 0`) is, as a function of the rate,
+the difference of the portfolios' flat-rate values (`bondPortfolioValue_eq_price_exp`). -/
+theorem price_surplus_eq (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
+    (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
+    (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) :
+    (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
+        (M r').price Q (fixedFlows (fun i ↦ (TL i).toNNReal) wL m)) =
+      fun r' ↦ MathFin.bondPortfolioValue (Finset.range n) wA TA 0 r' -
+        MathFin.bondPortfolioValue (Finset.range m) wL TL 0 r' :=
+  funext fun r' ↦ by
+    rw [bondPortfolioValue_eq_price_exp Q n wA TA hTA (M r') r' (hM r'),
+      bondPortfolioValue_eq_price_exp Q m wL TL hTL (M r') r' (hM r')]
+
 /-- **First-order immunization, for market prices.** Let `M r` be markets with the money market
 `e^{rt}` as numéraire, and let two zero-coupon portfolios (faces `wA`, `wL`, maturities `TA`,
 `TL ≥ 0`) have equal duration-weighted values at the rate `r`. Then the derivative in `r` of the
 difference of the market prices of their cash-flow schedules is zero at `r`
-(`bondPortfolio_immunization_first_order`, through `bondPortfolioValue_eq_price`). -/
+(`bondPortfolio_immunization_first_order`, through `price_surplus_eq`). -/
 theorem price_immunization_first_order (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
     (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
     (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) (r : ℝ)
@@ -354,15 +374,26 @@ theorem price_immunization_first_order (Q : Measure Ω) [IsProbabilityMeasure Q]
       MathFin.bondPortfolioDur (Finset.range m) wL TL 0 r) :
     HasDerivAt (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
         (M r').price Q (fixedFlows (fun i ↦ (TL i).toNNReal) wL m)) 0 r := by
-  have e : (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
-        (M r').price Q (fixedFlows (fun i ↦ (TL i).toNNReal) wL m)) =
-      fun r' ↦ MathFin.bondPortfolioValue (Finset.range n) wA TA 0 r' -
-        MathFin.bondPortfolioValue (Finset.range m) wL TL 0 r' :=
-    funext fun r' ↦ by
-      rw [(bondPortfolioValue_eq_price Q n wA TA hTA).1 (M r') r' (hM r'),
-        (bondPortfolioValue_eq_price Q m wL TL hTL).1 (M r') r' (hM r')]
-  rw [e]
+  rw [price_surplus_eq Q n m wA TA wL TL hTA hTL M hM]
   exact MathFin.bondPortfolio_immunization_first_order _ _ _ _ _ _ 0 r h_match
+
+/-- **Redington's immunization, for market prices.** Let `M r` be markets with the money market
+`e^{rt}` as numéraire, and let two zero-coupon portfolios (faces `wA`, `wL`, maturities `TA`,
+`TL ≥ 0`) have equal duration-weighted values at the rate `r`, the asset's convexity-weighted value
+strictly above the liability's. Then the difference of the market prices of their cash-flow
+schedules has a local minimum at `r` (`bondPortfolio_surplus_isLocalMin`, through
+`price_surplus_eq`). -/
+theorem price_surplus_isLocalMin (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
+    (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
+    (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) (r : ℝ)
+    (h_match : MathFin.bondPortfolioDur (Finset.range n) wA TA 0 r =
+      MathFin.bondPortfolioDur (Finset.range m) wL TL 0 r)
+    (h_conv : MathFin.bondPortfolioConv (Finset.range m) wL TL 0 r <
+      MathFin.bondPortfolioConv (Finset.range n) wA TA 0 r) :
+    IsLocalMin (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
+        (M r').price Q (fixedFlows (fun i ↦ (TL i).toNNReal) wL m)) r := by
+  rw [price_surplus_eq Q n m wA TA wL TL hTA hTL M hM]
+  exact MathFin.bondPortfolio_surplus_isLocalMin _ _ _ _ _ _ 0 r h_match h_conv
 
 /-- **The price of a coupon bond's cash flows is the formula `bondPriceDisc`, as a function of the
 yield.** Let `M y` be markets with the numéraire `(1 + y)^⌊t⌋`: the market price of the schedule of

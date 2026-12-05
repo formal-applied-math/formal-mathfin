@@ -2803,6 +2803,14 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.BSCallHyp
 
+/-- info: 'MathFin.LognormalHyp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.LognormalHyp
+
+/-- info: 'MathFin.IsLundbergAdjustmentCoefficient' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.IsLundbergAdjustmentCoefficient
+
 /-- info: 'MathFin.marginalVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.marginalVariance

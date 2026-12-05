@@ -1245,11 +1245,12 @@ attribute [blueprint "thm:american-put-premium"
 
 attribute [blueprint "def:black-scholes-law"
   (title := "Black–Scholes terminal law")
-  (statement := /-- The hypotheses of the Black–Scholes call under a probability measure $Q$:
-  positive spot $S_0$, strike $K$, volatility $\sigma$ and maturity $T$, and a random variable
-  $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal stock from $Z$ as
-  $S_0 \exp((r - \sigma^2/2)T + \sigma\sqrt T\,Z)$. -/)]
-  MathFin.BSCallHyp
+  (statement := /-- The lognormal hypotheses under a probability measure $Q$: positive spot
+  $S_0$, volatility $\sigma$ and maturity $T$, a drift $\mu$, and a random variable
+  $Z \sim N(0,1)$ under $Q$. The theorems that use it define the terminal price from $Z$ as
+  $S_0 \exp((\mu - \sigma^2/2)T + \sigma\sqrt T\,Z)$. The Black–Scholes call hypotheses
+  (`BSCallHyp`) are this law with $\mu = r$ and a positive strike $K$. -/)]
+  MathFin.LognormalHyp
 
 -- ===== valuation/volatility: Volatility =====
 
@@ -2370,6 +2371,14 @@ attribute [blueprint "thm:compensated-claims-martingale"
   and integrable claim law $F$ (independent increments of the compound-Poisson law, adapted to
   $\mathcal F$), then $S_t - \lambda\,\mathbb{E}[X]\,t$ is an $\mathcal F$-martingale. -/)]
   MathFin.martingale_compensated_claims
+
+attribute [blueprint "def:lundberg-adjustment-coefficient"
+  (title := "Lundberg adjustment coefficient")
+  (statement := /-- For a claim-arrival intensity $\lambda$, a premium rate $c$ and the
+  moment-generating function $M$ of the claim size, an adjustment coefficient is a root $R$ of the
+  Cramér–Lundberg equation $\lambda(M(R) - 1) - cR = 0$. $R = 0$ is always a root when
+  $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
+  MathFin.IsLundbergAdjustmentCoefficient
 
 attribute [blueprint "thm:lundberg-ruin-bound"
   (title := "Lundberg ruin bound")

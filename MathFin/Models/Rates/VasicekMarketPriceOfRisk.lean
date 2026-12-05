@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Rates.VasicekBondPrice
+public import MathFin.Models.Rates.ShortRate
 public import MathFin.Models.Rates.VasicekSDEGaussian
 public import MathFin.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 public import Mathlib.Algebra.Ring.IsFormallyReal
@@ -37,6 +38,8 @@ has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
   closed form `exp(−M_{θ−λσ/κ}(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`).
 * `vasicekBondPrice_girsanov_affine`: the same price in the affine form
   `A_{θ−λσ/κ}(T)·exp(−B(T)·r₀)` (`vasicekBondFormula`), by `vasicekBondPrice_affine`.
+* `value_zeroCouponBond_vasicek_girsanov`: that price is the value under `Q_λ` of the contract
+  `zeroCouponBond T`, discounted by `exp(−∫₀ᵗ r_s ds)` (`shortRateDiscount`).
 * `vasicekShortRate_hasLaw_esscherTilt`: a static Esscher tilt of `r_T`'s own normalised driver
   under which `r_T` has the same law `N(mean_θ − λσ·B(T), var)`. The tilt reproduces the
   terminal marginal only: it is `T`-dependent, does not make `B + λt` a Brownian motion, and
@@ -187,6 +190,21 @@ theorem vasicekBondPrice_girsanov_affine (hB : IsPreBrownianReal B μ) (r₀ θ 
       = vasicekBondFormula (θ - lam * σ / κ) σ κ T r₀ :=
   (vasicekBondPrice_girsanov hB r₀ θ σ lam hκ T).trans
     (vasicekBondPrice_affine hB r₀ (θ - lam * σ / κ) σ hκ T)
+
+/-- **The Vasicek zero-coupon bond under the Girsanov measure, as a contract value.** Under `Q_λ`,
+with the discount factor `exp(−∫₀ᵗ r_s ds)` of the Vasicek short rate at level `θ`
+(`shortRateDiscount`), the contract `zeroCouponBond T` is worth the affine price at the
+risk-adjusted level, `A_{θ−lam·σ/κ}(T)·exp(−B(T)·r₀)` (`Contract.value_pay`, then
+`vasicekBondPrice_girsanov_affine`). -/
+theorem value_zeroCouponBond_vasicek_girsanov {ι : Type*} (hB : IsPreBrownianReal B μ)
+    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : 0 < κ) (X : ι → ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
+    (Contracts.zeroCouponBond T : Contracts.Contract ι).value
+        (μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2)))
+        (Contracts.shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)) X
+      = vasicekBondFormula (θ - lam * σ / κ) σ κ T r₀ := by
+  rw [← vasicekBondPrice_girsanov_affine hB r₀ θ σ lam hκ T, Contracts.zeroCouponBond,
+    Contracts.Contract.value_pay]
+  simp [Contracts.shortRateDiscount, Contracts.Payoff.eval]
 
 /-- **Vasicek terminal law with the risk-adjusted mean, under a static Esscher tilt of the
 terminal driver.** For `κ > 0` and `T > 0`, let `r_T = mean_θ + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` be the
