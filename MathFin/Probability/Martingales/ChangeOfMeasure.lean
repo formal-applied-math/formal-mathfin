@@ -34,7 +34,7 @@ instance — supply `Z`, `D`, and the two martingale facts.
 
 * `MathFin.changeOfMeasure_setIntegral_eq`
 * `MathFin.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
-  `Z ≥ 0` a.e.-strongly measurable.
+  nonnegative `Z` that is a.e. strongly measurable.
 
 ## References
 
