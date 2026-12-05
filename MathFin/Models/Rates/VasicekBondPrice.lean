@@ -257,7 +257,6 @@ lemma integral_vasicekIntegratedKernel (κ T : ℝ) (hκ : κ ≠ 0) :
   rw [intervalIntegral.integral_div, intervalIntegral.integral_sub intervalIntegrable_const
     (hc.intervalIntegrable _ _), integral_exp_neg_mul_sub κ T hκ, vasicekBondB]
   simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
-  field_simp
 
 /-- `∫₀ᵀ g = (T − B(T))/κ` for the `L²` element of the integrated kernel. -/
 lemma integral_vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
