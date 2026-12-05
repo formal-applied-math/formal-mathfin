@@ -132,8 +132,8 @@ theorem jumpDiffusionCallPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K) (
     (ν : Measure ℝ) [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) :
     jumpDiffusionCallPrice S K r (r - σ ^ 2 / 2) σ 0 ν τ = bsV K r σ S τ := by
   rw [jumpDiffusionCallPrice, ← integral_bsCall_payoff_eq_bsV (r := r)
-    ⟨hS, hK, hσ, NNReal.coe_pos.2 hτ,
-      hasLaw_std_jumpDiffusionIncrementLaw_zero (r := r) hσ ν hτ⟩]
+    ⟨⟨hS, hσ, NNReal.coe_pos.2 hτ,
+      hasLaw_std_jumpDiffusionIncrementLaw_zero (r := r) hσ ν hτ⟩, hK⟩]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   have hw : σ * Real.sqrt τ * ((id y - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ))
       = y - (r - σ ^ 2 / 2) * τ :=
@@ -150,8 +150,8 @@ theorem jumpDiffusionPutPrice_zero {S K r σ : ℝ} (hS : 0 < S) (hK : 0 < K) (h
     jumpDiffusionPutPrice S K r (r - σ ^ 2 / 2) σ 0 ν τ
       = K * rexp (-r * τ) * Phi (-(bsd2 S K r σ τ)) - S * Phi (-(bsd1 S K r σ τ)) := by
   rw [jumpDiffusionPutPrice, ← bs_put_formula (r := r)
-    ⟨hS, hK, hσ, NNReal.coe_pos.2 hτ,
-      hasLaw_std_jumpDiffusionIncrementLaw_zero (r := r) hσ ν hτ⟩]
+    ⟨⟨hS, hσ, NNReal.coe_pos.2 hτ,
+      hasLaw_std_jumpDiffusionIncrementLaw_zero (r := r) hσ ν hτ⟩, hK⟩]
   refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
   have hw : σ * Real.sqrt τ * ((id y - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ))
       = y - (r - σ ^ 2 / 2) * τ :=

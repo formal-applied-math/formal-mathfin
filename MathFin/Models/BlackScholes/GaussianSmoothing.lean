@@ -120,7 +120,7 @@ theorem integral_bsV_mul_exp_gaussianReal_of_sq {S K r σ σ' T : ℝ} (hS : 0 <
             ((σ * Real.sqrt T * ω.1 + ω.2 - m) / (σ' * Real.sqrt T)) - K) 0
         rw [hE, Real.exp_add (m + v / 2), ← mul_assoc, bsTerminal, hw]
     _ = bsV K r σ' (S * rexp (m + v / 2)) T :=
-        integral_bsCall_payoff_eq_bsV ⟨mul_pos hS (Real.exp_pos _), hK, hσ', hT, hW⟩
+        integral_bsCall_payoff_eq_bsV ⟨⟨mul_pos hS (Real.exp_pos _), hσ', hT, hW⟩, hK⟩
 
 /-- **Gaussian smoothing of the Black–Scholes price**, with the smoothed volatility written out:
 for `G ∼ N(m, v)`, `𝔼[C_BS(Se^G; σ)] = C_BS(Se^{m + v/2}; √(σ² + v/T))`. -/

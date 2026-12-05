@@ -6,6 +6,7 @@ Authors: Robert Martin
 module
 
 public import MathFin.Probability.Analysis.RealRoots.RankOneSignature
+public import Mathlib.LinearAlgebra.QuadraticForm.Prod
 
 /-! # Signature of an orthogonal product
 

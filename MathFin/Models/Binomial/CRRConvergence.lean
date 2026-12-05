@@ -101,7 +101,7 @@ noncomputable def crrPerStepRate (r T : ℝ) (n : ℕ) : ℝ := r * crrStep T n
 
 /-- CRR risk-neutral up-probability: the one-period `crrUpProb` of the CRR factors and per-step
 rate. -/
-abbrev crrProb (r σ T : ℝ) (n : ℕ) : ℝ :=
+noncomputable abbrev crrProb (r σ T : ℝ) (n : ℕ) : ℝ :=
   crrUpProb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)
 
 /-! ### Positivity and basic facts -/

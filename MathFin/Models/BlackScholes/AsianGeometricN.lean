@@ -233,7 +233,7 @@ theorem geomAsianN_call_price (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   have hŜpos : 0 < Ŝ := by rw [hŜ]; positivity
   have hσGpos : 0 < σG := by rw [hσG]; positivity
   have hbs := bs_call_formula (Q := μ) (S_0 := Ŝ) (K := K) (r := r) (σ := σG) (T := Tmat)
-    (Z := fun ω ↦ (∑ i, B (τ i) ω) / n / Real.sqrt V) ⟨hŜpos, hK, hσGpos, hTmat, hZ_law⟩
+    (Z := fun ω ↦ (∑ i, B (τ i) ω) / n / Real.sqrt V) ⟨⟨hŜpos, hσGpos, hTmat, hZ_law⟩, hK⟩
   -- Rewrite the vanilla terminal into the geometric average, pointwise.
   have hterm : ∀ ω, bsTerminal Ŝ r σG Tmat ((∑ i, B (τ i) ω) / n / Real.sqrt V)
       = ∏ i, (S₀ * Real.exp ((r - σ ^ 2 / 2) * (τ i : ℝ) + σ * B (τ i) ω)) ^ ((n : ℝ)⁻¹) := by
