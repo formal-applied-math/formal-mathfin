@@ -32,7 +32,7 @@ theory is the exponential-Jensen pair and the running-integral exchange of
   `MixingJensen.runningIntegral_mean_eq`).
 * `cox_mixingSurvival_gt_or_intensityConst` — the strict dichotomy of Calculation 16.10: either
   the integrated intensity equals its mean almost surely, or the mixed survival integral is
-  strictly greater (`exp_jensen_strict_of_nonneg`).
+  strictly greater (`exp_jensen_of_nonneg`, whose equality case is the first branch).
 * `cox_mixedSurvival_ge_meanIntensitySurvival` — through `cox_mixed_survival`, the survival
   probability of a default time tied to the clock's crossing of the integrated intensity is at
   least the survival curve of the mean-intensity hazard.
@@ -117,7 +117,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ runningIntegral_nonneg hnn hT ω
   rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
-  exact exp_jensen_of_nonneg hΛmeas hΛnn hΛint
+  exact (exp_jensen_of_nonneg hΛmeas hΛnn hΛint).1
 
 /-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
 `cox_mixingSurvival_ge_meanIntensitySurvival`, either the integrated intensity equals its own
@@ -138,13 +138,14 @@ theorem cox_mixingSurvival_gt_or_intensityConst
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ runningIntegral_nonneg hnn hT ω
   have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
-  rcases exp_jensen_strict_of_nonneg hΛmeas hΛnn hΛint with hconst | hstrict
+  obtain ⟨hle, hiff⟩ := exp_jensen_of_nonneg hΛmeas hΛnn hΛint
+  by_cases hconst : ∀ᵐ ω ∂μ₁, (∫ s in (0)..T, h s ω) = ∫ ω', (∫ s in (0)..T, h s ω') ∂μ₁
   · left
     filter_upwards [hconst] with ω hω
     rw [hω, ← hmean]
   · right
     rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
-    exact hstrict
+    exact hle.lt_of_ne fun heq ↦ hconst (hiff.1 heq)
 
 /-- **The survival probability of a Cox default time against the mean-intensity hazard** —
 under the hypotheses of `cox_mixingSurvival_ge_meanIntensitySurvival`, through

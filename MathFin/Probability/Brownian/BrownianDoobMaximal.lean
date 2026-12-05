@@ -19,17 +19,17 @@ with `E[B_t²] = t`.
 
 On a finite grid no path regularity is needed. Sampled along a monotone schedule
 `t₀ ≤ t₁ ≤ …`, `B` is a discrete-time martingale of the sampled filtration
-(`Martingale.indexComap`), and Doob's inequality in discrete time
-(`Probability/Discrete/DoobLpMaximalInequality`) bounds the running maximum of `|B|` over the grid
-in `L²` by twice the `L²` norm of the last value, which is `√(t_n)`.
+(`Martingale.indexComap`), and the same Doob inequality, over the index `ℕ` (every path is
+right-continuous there), bounds the running maximum of `|B|` over the grid by `4 t_n` in the
+same `⨆`/`lintegral` shape.
 
 ## Main results
 
 * `ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_two_eq`: `‖B_t‖_{L²} = √t`
 * `ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le`:
   `E[sup_{s ≤ t} |B_s|²] ≤ 4t` for continuous paths
-* `ProbabilityTheory.IsFilteredPreBrownian.eLpNorm_runMax_le`:
-  `‖max_{k ≤ n} |B_{t_k}|‖_{L²} ≤ 2 √(t_n)`
+* `ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le_grid`:
+  `E[max_{k ≤ n} |B_{t_k}|²] ≤ 4 t_n` on a monotone grid
 
 ## References
 
@@ -69,6 +69,22 @@ theorem IsFilteredPreBrownian.eLpNorm_two_eq (hB : IsFilteredPreBrownian B 𝓕 
   rw [hmem.eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num), ENNReal.toReal_ofNat,
     ← one_div, ← Real.sqrt_eq_rpow, hnorm]
 
+/-- The second moment of Brownian motion at time `s`, in `lintegral` form: `E[|B_s|²] = s`. -/
+theorem IsFilteredPreBrownian.lintegral_enorm_sq_eq [IsProbabilityMeasure P]
+    (hB : IsFilteredPreBrownian B 𝓕 P) (s : ℝ≥0) :
+    ∫⁻ ω, ‖B s ω‖ₑ ^ (2 : ℝ) ∂P = s := by
+  have h2 := hB.eLpNorm_two_eq s
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
+    ((IsPreBrownianReal.isMartingale B 𝓕 P |>.stronglyMeasurable s).mono
+      (𝓕.le s)).aestronglyMeasurable, ENNReal.toReal_ofNat] at h2
+  calc ∫⁻ ω, ‖B s ω‖ₑ ^ (2 : ℝ) ∂P
+      = ((∫⁻ ω, ‖B s ω‖ₑ ^ (2 : ℝ) ∂P) ^ (1 / 2 : ℝ)) ^ (2 : ℝ) := by
+        rw [← ENNReal.rpow_mul]; norm_num
+    _ = ENNReal.ofReal (√s) ^ (2 : ℝ) := by rw [h2]
+    _ = s := by
+        rw [ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) zero_le_two, Real.rpow_two,
+          Real.sq_sqrt s.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+
 /-- **Doob's `L²` maximal inequality for Brownian motion.** For a filtered pre-Brownian motion
 `B` with continuous paths, `E[sup_{s ≤ t} |B_s|²] ≤ 4t`: Doob's inequality
 (`Martingale.lintegral_iSup_le_enorm_rpow_le`) at `p = 2`, whose constant is `(2 / (2 - 1))² = 4`,
@@ -80,39 +96,24 @@ theorem IsFilteredPreBrownian.lintegral_iSup_le_sq_le [IsProbabilityMeasure P]
   have hmax := hM.lintegral_iSup_le_enorm_rpow_le t (fun ω ↦ (hpath ω).isRightContinuous)
     one_lt_two
   have hc : ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ)) = 4 := by rw [Real.rpow_two]; norm_num
-  have hI : ∫⁻ ω, ‖B t ω‖ₑ ^ (2 : ℝ) ∂P = t := by
-    have h2 := hB.eLpNorm_two_eq t
-    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top
-      ((hM.stronglyMeasurable t).mono (𝓕.le t)).aestronglyMeasurable,
-      ENNReal.toReal_ofNat] at h2
-    calc ∫⁻ ω, ‖B t ω‖ₑ ^ (2 : ℝ) ∂P
-        = ((∫⁻ ω, ‖B t ω‖ₑ ^ (2 : ℝ) ∂P) ^ (1 / 2 : ℝ)) ^ (2 : ℝ) := by
-          rw [← ENNReal.rpow_mul]; norm_num
-      _ = ENNReal.ofReal (√t) ^ (2 : ℝ) := by rw [h2]
-      _ = t := by
-          rw [ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) zero_le_two, Real.rpow_two,
-            Real.sq_sqrt t.coe_nonneg, ENNReal.ofReal_coe_nnreal]
   simp_rw [← ENNReal.rpow_two]
-  rwa [hc, hI] at hmax
+  rwa [hc, hB.lintegral_enorm_sq_eq t] at hmax
 
 /-- **Doob's `L²` maximal inequality for Brownian motion on a finite grid.** For a filtered
 pre-Brownian motion `B` and a monotone schedule `t`, the running maximum of `|B|` over the first
-`n + 1` grid times satisfies `‖max_{k ≤ n} |B_{t_k}|‖_{L²} ≤ 2 √(t_n)`: Doob's inequality
-(`maximal_ineq_Lp` through `Martingale.eLpNorm_norm_runMax_le`) for the sampled martingale
-`k ↦ B_{t_k}` of the sampled filtration, whose last `L²` norm is `√(t_n)`. -/
-theorem IsFilteredPreBrownian.eLpNorm_runMax_le [IsProbabilityMeasure P]
+`n + 1` grid times satisfies `E[max_{k ≤ n} |B_{t_k}|²] ≤ 4 t_n`: Doob's inequality
+(`Martingale.lintegral_iSup_le_enorm_rpow_le`) at `p = 2` for the sampled martingale `k ↦ B_{t_k}`
+of the sampled filtration, indexed by `ℕ` where every path is right-continuous, with
+`E[B_{t_n}²] = t_n`. -/
+theorem IsFilteredPreBrownian.lintegral_iSup_le_sq_le_grid [IsProbabilityMeasure P]
     (hB : IsFilteredPreBrownian B 𝓕 P) {t : ℕ → ℝ≥0} (ht : Monotone t) (n : ℕ) :
-    eLpNorm (fun ω ↦ (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
-        (fun k ↦ |B (t k) ω|)) 2 P ≤ 2 * ENNReal.ofReal (√(t n)) := by
-  have hM : Martingale (B ∘ t) (𝓕.indexComap ht) P :=
+    ∫⁻ ω, (⨆ k ≤ n, ‖B (t k) ω‖ₑ) ^ 2 ∂P ≤ 4 * t n := by
+  have hM : Martingale (fun k ω ↦ B (t k) ω) (𝓕.indexComap ht) P :=
     (IsPreBrownianReal.isMartingale B 𝓕 P).indexComap ht
-  have h : eLpNorm (fun ω ↦ (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
-        (fun k ↦ |B (t k) ω|)) (ENNReal.ofReal 2) P
-      ≤ ENNReal.ofReal (2 / (2 - 1)) * eLpNorm (B (t n)) (ENNReal.ofReal 2) P :=
-    hM.eLpNorm_norm_runMax_le one_lt_two n
-  have h2 : ENNReal.ofReal 2 = 2 := by simp
-  have h3 : ENNReal.ofReal (2 / (2 - 1)) = 2 := by norm_num
-  rw [h2, h3, hB.eLpNorm_two_eq] at h
-  exact h
+  have hmax := hM.lintegral_iSup_le_enorm_rpow_le n
+    (fun ω ↦ continuous_of_discreteTopology.isRightContinuous) one_lt_two
+  have hc : ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ)) = 4 := by rw [Real.rpow_two]; norm_num
+  simp_rw [← ENNReal.rpow_two]
+  rwa [hc, hB.lintegral_enorm_sq_eq (t n)] at hmax
 
 end ProbabilityTheory

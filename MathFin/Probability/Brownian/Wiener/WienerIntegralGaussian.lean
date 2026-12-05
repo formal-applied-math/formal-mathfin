@@ -303,5 +303,25 @@ theorem wienerIntegralLp_hasLaw_gaussian_of_integral_sq (hB : IsPreBrownianReal 
     HasLaw (fun ω ↦ (wienerIntegralLp B hB T f) ω) (gaussianReal 0 v.toNNReal) μ :=
   hv ▸ wienerIntegralLp_hasLaw_gaussian hB T f
 
+/-- **An affine function of a Wiener integral is Gaussian**: `m + σ·∫₀ᵀ f dB ~ N(m, σ²‖f‖²)`, with
+the variance in integral shape `σ² ∫₀ᵀ f²`. The affine map of
+`wienerIntegralLp_hasLaw_gaussian`, by Mathlib's `gaussianReal_const_mul` and
+`gaussianReal_const_add`. -/
+theorem wienerIntegralLp_hasLaw_const_add_mul (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (m σ : ℝ) :
+    HasLaw (fun ω ↦ m + σ * wienerIntegralLp B hB T f ω)
+      (gaussianReal m ((σ ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2).toNNReal)) μ := by
+  have h1 := gaussianReal_const_mul (wienerIntegralLp_hasLaw_gaussian hB T f) σ
+  have h2 := gaussianReal_const_add h1 m
+  have hvar : NNReal.mk (σ ^ 2) (sq_nonneg σ)
+      * ((∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2).toNNReal)
+      = ((σ ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), f s ^ 2)).toNNReal := by
+    rw [Real.toNNReal_mul (sq_nonneg σ), Real.toNNReal_of_nonneg (sq_nonneg σ)]
+  rw [show ((σ * 0 : ℝ) + m) = m from by ring, hvar] at h2
+  refine ⟨h2.aemeasurable.congr (Filter.Eventually.of_forall fun ω ↦ ?_), ?_⟩
+  · simp
+  · refine (Measure.map_congr (Filter.Eventually.of_forall fun ω ↦ ?_)).trans h2.map_eq
+    simp
+
 end WienerIntegralL2
 end MathFin

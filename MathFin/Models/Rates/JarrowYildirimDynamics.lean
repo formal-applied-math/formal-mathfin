@@ -176,19 +176,7 @@ theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
       (gaussianReal (m + ρrI * σr * σI * S)
         ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal))
       (forwardMeasure Qn (jyRealMeasureAccount hB S g)) := by
-  have hlaw : HasLaw (fun ω ↦ m + σr * wienerIntegralLp B hB S f ω)
-      (gaussianReal m ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal)) Qn := by
-    have h1 := gaussianReal_const_mul (wienerIntegralLp_hasLaw_gaussian hB S f) σr
-    have h2 := gaussianReal_const_add h1 m
-    have hvar : NNReal.mk (σr ^ 2) (sq_nonneg σr)
-        * ((∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal)
-        = ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2)).toNNReal := by
-      rw [Real.toNNReal_mul (sq_nonneg σr), Real.toNNReal_of_nonneg (sq_nonneg σr)]
-    rw [show ((σr * 0 : ℝ) + m) = m from by ring, hvar] at h2
-    refine ⟨h2.aemeasurable.congr (Filter.Eventually.of_forall fun ω ↦ ?_), ?_⟩
-    · simp
-    · refine (Measure.map_congr (Filter.Eventually.of_forall fun ω ↦ ?_)).trans h2.map_eq
-      simp
+  have hlaw := wienerIntegralLp_hasLaw_const_add_mul hB S f m σr
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB S m (⟪g, g⟫_ℝ / 2) σr (-1) m f g hlaw
   simp only [hρ, mul_neg_one, neg_mul, one_mul] at h
   have hAcc : jyRealMeasureAccount hB S g

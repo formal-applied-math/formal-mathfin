@@ -61,9 +61,7 @@ lemma integrable_exp_gaussianReal (m : ℝ) (v : ℝ≥0) : Integrable rexp (gau
 `N(m, v)` at `1`. -/
 lemma integral_exp_gaussianReal (m : ℝ) (v : ℝ≥0) :
     ∫ x, rexp x ∂(gaussianReal m v) = rexp (m + v / 2) := by
-  have h := congrFun (mgf_fun_id_gaussianReal (μ := m) (v := v)) 1
-  simp only [mgf, one_mul, mul_one, one_pow] at h
-  exact h
+  simpa using integral_exp_mul_gaussianReal 1 m v
 
 /-- **Gaussian smoothing of the Black–Scholes price.** For `G ∼ N(m, v)` and a volatility `σ'`
 with `σ'²T = σ²T + v`, the Black–Scholes call at the spot `Se^G` and volatility `σ`, averaged over

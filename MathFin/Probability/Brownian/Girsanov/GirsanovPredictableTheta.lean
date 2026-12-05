@@ -235,11 +235,11 @@ lemma tendstoInMeasure_of_ae_dist_le_sqrt {f : ℕ → Ω → ℝ} {g : Ω → �
     (hdom : ∀ n, ∀ᵐ ω ∂μ, dist (f n ω) (g ω) ≤ K * Real.sqrt (D n ω)) :
     TendstoInMeasure μ f atTop g := by
   have hDmeasure : TendstoInMeasure μ D atTop (fun _ ↦ (0 : ℝ)) :=
-    LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_abs
+    LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm
       (fun n ↦ by simpa using hDint n) <|
       hD0.congr fun n ↦ integral_congr_ae <| by
         filter_upwards [hDnn n] with ω hω
-        simp [abs_of_nonneg hω]
+        simp [Real.norm_eq_abs, abs_of_nonneg hω]
   intro ε hε
   rcases eq_or_ne ε ⊤ with hεtop | hεtop
   · -- `ε = ⊤`: the difference has finite `edist`, so every level set is empty
@@ -315,12 +315,12 @@ lemma tendstoInMeasure_of_ae_dist_le_of_tendsto_integral {f : ℕ → Ω → ℝ
     (hhint n).mono' ((hf n).sub hg) (by
       filter_upwards [hdom n] with ω hω
       rwa [Real.norm_eq_abs, ← Real.dist_eq])
-  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_abs hint ?_
+  refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm hint ?_
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hh0
-    (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) fun n ↦
-      integral_mono_ae (hint n).abs (hhint n) ?_
+    (fun n ↦ integral_nonneg fun ω ↦ norm_nonneg _) fun n ↦
+      integral_mono_ae (hint n).norm (hhint n) ?_
   filter_upwards [hdom n] with ω hω
-  rwa [Real.dist_eq] at hω
+  rwa [dist_eq_norm] at hω
 
 /-- A uniform bound `|θ t ω| ≤ C` on a probability space (which is nonempty) forces `0 ≤ C`. -/
 lemma nonneg_of_bdd (μ : Measure Ω) [IsProbabilityMeasure μ] {θ : ℝ≥0 → Ω → ℝ} {C : ℝ}
