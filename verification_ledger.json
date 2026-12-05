@@ -3499,9 +3499,9 @@
     "mf-heston-characteristic-function": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-05",
-      "elapsed_s": 1.9,
-      "input_hash": "9ff2ccbe91e531e4e967784243c5a18d455bf53ff52147fedf1cf562414525ad",
-      "verified_at_commit": "a46a46e"
+      "elapsed_s": 2.4,
+      "input_hash": "8fa1a2018c38edf497c20bb1f855d3b5991de2d5d698605601a230d2ebfa3189",
+      "verified_at_commit": "930ca1d"
     },
     "mf-heston-linear-flow-real-moment": {
       "benchmark_file": "black_scholes.json",
@@ -6775,9 +6775,9 @@
     "sc-stochastic-integral-filtration-lift": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-05",
-      "elapsed_s": 2.0,
-      "input_hash": "308e76dba77fd5b8c1d4076e09d637789e32e7374f86f23d36bf8641a960350f",
-      "verified_at_commit": "a46a46e"
+      "elapsed_s": 1.7,
+      "input_hash": "9961b1fb94fbc957bb8e2115490b541b38d3c0770e9f24916bd105f1e9a166e1",
+      "verified_at_commit": "930ca1d"
     },
     "sc-thm-6.1.1": {
       "benchmark_file": "stochastic_calculus.json",
