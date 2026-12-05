@@ -325,7 +325,6 @@ One `full` entry in `benchmarks/interest_rates.json`. Corpus 981 → 982.
   the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
   past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
 
-
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)
 
 One `full` entry, `mf-lvr-constant-product` (`MathFin/Markets/DeFi/LossVersusRebalancing.lean`),
