@@ -35,7 +35,8 @@ The module derives, from that Wiener representation and for $\kappa > 0$, $\rho^
 * the futures price $\mathbb{E}[S_T] = $ `schwartzSmithFuturesPrice` (zero interest rate),
   its detrended long-run intercept, and the Gibson–Schwartz change of variables
   ($\xi_t = \ln S_t - \chi_t$; the convenience-yield reading $\delta_t = \kappa\chi_t$
-  turns the expected log-spot drift into $\nu - \delta_t$).
+  has the expected log-spot drift $\nu - \kappa\,\mathbb{E}[\chi_t]$, the deterministic
+  implication the drift theorem states).
 
 The two Gaussian tools the derivation needs are proved here as private helpers: linear
 combinations of the two factors are Gaussian, by merging the drift-adjusted kernels into one
@@ -49,8 +50,8 @@ independent, factored through the path $\sigma$-algebra and the Doob–Dynkin le
   at zero forcing.
 * `schwartzSmithXi` — the equilibrium level $\xi_t$.
 * `schwartzSmithLogSpot` — the log spot $\ln S_t = \chi_t + \xi_t$.
-* `schwartzSmithTotalVariance` — the variance of $\ln S_t$, the squared term-structure
-  volatility.
+* `schwartzSmithTotalVariance` — the total variance of $\ln S_t$ (its $T$-derivative is
+  the squared term-structure volatility).
 * `schwartzSmithFuturesPrice` — the futures price closed form $\exp(e^{-\kappa T}\chi_0 + \xi_0
   + \nu T + v_T/2)$ with $v_T$ the total variance; proved to be $\mathbb{E}[S_T]$.
 
@@ -530,7 +531,8 @@ theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
   (schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t).integral_eq.trans
     integral_id_gaussianReal
 
-/-- **The total variance of the log spot** — the squared term-structure volatility `v_T`:
+/-- **The total variance of the log spot** `v_T` (its `T`-derivative is the squared
+term-structure volatility):
 `v_T = σ_χ²(1−e^{−2κT})/(2κ) + σ_ξ²T + 2ρσ_χσ_ξ(1−e^{−κT})/κ`. Outside the `ρ² ≤ 1`
 hypothesis the quadratic form need not be a variance — it can be negative — so the
 `v_T` reading (like the `√(1−ρ²)` leg of `schwartzSmithXi`) is meaningful on the model's
