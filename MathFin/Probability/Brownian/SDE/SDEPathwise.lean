@@ -7,18 +7,19 @@ module
 
 public import MathFin.Probability.Brownian.SDE.SDEExistence
 public import MathFin.Probability.Brownian.Ito.DriftProcessModification
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The Picard fixed point, sliced into paths (SDE existence, the pathwise bridge)
 
 `SDEExistence` produced the solution of `dX = b(X)dt + σ(X)dB` as the **abstract** fixed point
-`picardSolution ∈ E = Lp ℝ 2 (trimMeasure T)` of the Picard map
+`picardSolution ∈ E = Lp ℝ 2 (trimMeasureT T)` of the Picard map
 `Φ(X) = η + driftProcessAssembled(b∘X) + itoProcessAssembled(σ∘X)`, under the short-horizon
 contraction condition `T·L_b + √T·L_σ < 1`. That fixed point is an `L²` equivalence class on the
 space–time product.
 
 This file slices the fixed-point equation `X = Φ(X)`, which holds in `E`, into a decomposition of
 representatives: `X(t, ω) = η(t, ω) + (drift limit)_t(ω) + (Itô modification)_t(ω)` for almost
-every `(t, ω)` with respect to `trimMeasure T` (`sde_pathwise_decomposition`). The two analytic
+every `(t, ω)` with respect to `trimMeasureT T` (`sde_pathwise_decomposition`). The two analytic
 terms are given by processes defined at every `(t, ω)`:
 * the **drift** `driftProcessAssembled(b∘X)` has `coeFn` a.e. equal to the pointwise `limUnder`
   process `driftContinuousMod(b∘X)` (`driftProcessAssembled_coeFn`, `DriftProcessModification`);
@@ -36,7 +37,7 @@ is the textbook notion of a strong solution.
 ## Main results
 
 * `sde_pathwise_decomposition`: the `E`-fixed point `picardSolution` decomposes, for almost every
-  `(t, ω)` under `trimMeasure T`, as `η` plus the drift term plus the Itô modification term.
+  `(t, ω)` under `trimMeasureT T`, as `η` plus the drift term plus the Itô modification term.
 * `sde_pathwise_drift_eq_setIntegral`: for every `t ≤ T`, the drift term of that decomposition is
   the time integral of `b ∘ X` over `[0, t]`.
 
@@ -53,19 +54,22 @@ drift and Itô term, continuous modification, MSC 60H10, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
 namespace MathFin
+open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace SDEExistence
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 
 /-- **The Picard fixed point, sliced into paths.** The abstract `E`-fixed point `picardSolution`
-decomposes, almost everywhere for `trimMeasure T` on the space–time product, into its initial
+decomposes, almost everywhere for `trimMeasureT T` on the space–time product, into its initial
 condition, a drift process and an Itô process:
 `X(t, ω) = η(t, ω) + driftContinuousMod(b∘X)_t(ω) + itoContinuousMod(σ∘X)_t(ω)`.
 The drift process is the pointwise `limUnder` of elementary drift integrals
@@ -76,10 +80,10 @@ into this form. -/
 theorem sde_pathwise_decomposition (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) :
     ⇑(picardSolution hB T hBmeas hBcont hb hσ η_E hc)
-      =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       fun z ↦ ⇑η_E z
         + Function.uncurry (driftContinuousMod T hBmeas
             (lipComp T hBmeas b Lb hb (picardSolution hB T hBmeas hBcont hb hσ η_E hc))) z
@@ -95,7 +99,7 @@ theorem sde_pathwise_decomposition (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   -- the two pathwise-realization identities
   have hdrift := driftProcessAssembled_coeFn (μ := μ) T hBmeas (lipComp T hBmeas b Lb hb X)
   have hito : ⇑(itoProcessAssembled hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ X))
-      =ᵐ[trimMeasure (μ := μ) T hBmeas]
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         Function.uncurry (itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ X)) :=
     (memLp_itoContinuousMod hB T hBmeas hBcont (lipComp T hBmeas σ Lσ hσ X)).coeFn_toLp
   -- slice the fixed-point equation through coeFn (rewrite only the standalone ⇑X, not the X in
@@ -116,7 +120,7 @@ theorem sde_pathwise_decomposition (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
 theorem sde_pathwise_drift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    (η_E : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) {t : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂μ, driftContinuousMod T hBmeas
         (lipComp T hBmeas b Lb hb (picardSolution hB T hBmeas hBcont hb hσ η_E hc)) t ω

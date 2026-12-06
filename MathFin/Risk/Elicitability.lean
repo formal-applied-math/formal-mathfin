@@ -22,7 +22,8 @@ are ranked by their average realized scores (QRM Exercise Book, Exercises 9.5 an
 * **Elicitable functionals have convex level sets** (`StrictlyElicits.apply_mixture`). If
   `T μ = T ν`, then `T` takes the same value on every mixture of `μ` and `ν` in the class. The
   expected score is affine along a mixture of laws (`integral_mixture`), the property
-  `expectedUtility_mix` of `Choice/Utility/VonNeumannMorgenstern.lean` records for expected utility.
+  `expectedUtility_smul_add_smul` of `Choice/Utility/VonNeumannMorgenstern.lean` records for
+  expected utility.
   So the common minimizer of the two expected scores also minimizes their mixture.
 * **VaR is elicitable** (`strictlyElicits_pinballLoss`). The pinball loss
   `S_α(x, y) = (𝟙{y ≤ x} − α)(x − y)` elicits the `α`-quantile on the laws with finite mean whose
@@ -245,7 +246,7 @@ lemma setIntegral_pos_of_ge_on_Ioo {f : ℝ → ℝ} {s : Set ℝ} (hf : Integra
     _ ≤ ∫ u in Ioo a b, f u :=
         setIntegral_mono_on (integrableOn_const (by simp)) (hf.mono_set hsub) measurableSet_Ioo hfδ
     _ ≤ ∫ u in s, f u :=
-        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallyLE
+        setIntegral_mono_set hf ((ae_restrict_iff' hs).2 (ae_of_all _ hf0)) hsub.eventuallySubset
 
 /-- **VaR is the unique minimizer of the Rockafellar–Uryasev objective** when the `α`-quantile is
 unique, i.e. the distribution function exceeds `α` right after `VaR_α(X)`. Below VaR the levels
@@ -330,7 +331,7 @@ theorem strictlyElicits_pinballLoss (hα : α ∈ Ioo 0 1) :
 /-- A scaled point mass integrates every real function. -/
 lemma integrable_smul_dirac (f : ℝ → ℝ) (c : ℝ≥0) (a : ℝ) :
     Integrable f (c • Measure.dirac a) :=
-  (integrable_dirac enorm_lt_top).smul_measure_nnreal
+  (integrable_dirac eNorm_lt_top).smul_measure_nnreal
 
 /-- The integral against a scaled point mass is the scaled evaluation. -/
 lemma integral_smul_dirac (f : ℝ → ℝ) (c : ℝ≥0) (a : ℝ) :
@@ -396,7 +397,7 @@ private lemma expectedShortfall_eq_of_bounds {μ : Measure ℝ} [IsProbabilityMe
 /-- `ES_α(δ₀) = 0`. -/
 lemma expectedShortfall_dirac_zero (hα : α ∈ Ioo 0 1) :
     expectedShortfall id (Measure.dirac 0) α = 0 :=
-  expectedShortfall_eq_of_bounds (integrable_dirac enorm_lt_top) hα (c := 0) (D := fun _ ↦ 1)
+  expectedShortfall_eq_of_bounds (integrable_dirac eNorm_lt_top) hα (c := 0) (D := fun _ ↦ 1)
     (by simp [rockafellarUryasev]) measurable_const (fun _ ↦ zero_le_one)
     (fun _ ↦ by rw [one_le_inv₀ (sub_pos.2 hα.2)]; linarith [hα.1]) (by simp) (by simp)
 
@@ -474,7 +475,7 @@ theorem not_isElicitable_expectedShortfall (hα : α ∈ Ioo 0 1) {C : Set (Meas
 theorem not_isElicitable_expectedShortfall_integrable (hα : α ∈ Ioo 0 1) :
     ¬ IsElicitable (fun μ ↦ expectedShortfall id μ α)
       {μ | IsProbabilityMeasure μ ∧ Integrable id μ} :=
-  not_isElicitable_expectedShortfall hα ⟨inferInstance, integrable_dirac enorm_lt_top⟩
+  not_isElicitable_expectedShortfall hα ⟨inferInstance, integrable_dirac eNorm_lt_top⟩
     ⟨isProbabilityMeasure_esLevelWitness hα, integrable_esLevelWitness _⟩
     ⟨isProbabilityMeasure_esLevelMixture hα,
       (integrable_smul_dirac id _ _).add_measure (integrable_esLevelWitness id).smul_measure_nnreal⟩

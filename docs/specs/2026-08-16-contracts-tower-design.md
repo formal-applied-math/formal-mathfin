@@ -3,7 +3,7 @@
 **Date:** 2026-08-16 · **Status:** design, awaiting approval · **Corpus at design time:** 358
 **Companions:** [`mathematical-architecture.md`](../mathematical-architecture.md),
 [`bridges.md`](../bridges.md), [`roadmap.md`](../archive/roadmap-history.md),
-[`2026-08-16-ito-chain-rule-design.md`](2026-08-16-ito-chain-rule-design.md) (in flight, disjoint)
+[Itô chain-rule work in PR #198](https://github.com/formal-applied-math/formal-mathfin/pull/198)
 
 **External source:** Bilokon, *The Contract Is Not the Model: Proof-Carrying Exotic
 Derivatives and the Economics of Model Risk*, working paper, 9 August 2026;
@@ -167,6 +167,20 @@ Absent by design, each with the case that would force it:
   next rung — but it earns its place only once a callable instrument is in the
   corpus, and none is today.
 
+*Amended 2026-11-27.* The first autocall is in the corpus
+(`Contracts/Instruments/Autocall.lean`), and it did **not** force `ifThen` or the lifecycle layer.
+"The first observation date at which `S ≥ B`" is a product of indicators that the earlier
+observations were below `B` (`survivalPayoff`, from `indicatorLt` and `mul`), so the note is a
+`payFlows` schedule whose `k`-th payoff is survival × redemption × `1{S_{tₖ} ≥ B}`, plus one `pay`
+at maturity with the protection barrier as another indicator. It is at fixed dates, so
+`FixedDated`, the measurability and law-invariance theorems and `Contract.value` apply unchanged.
+Termination is a theorem about each scenario (`cashflows_autocallUnit_of_firstAbove`: every
+amount but the redemption at the first autocall date is `0`), not a structural fact. What the
+encoding cannot say, and a constructor would, is a note whose *later dates are absent* from the
+contract (the lifecycle layer proper), a branch on an event that is not a payoff comparison, or
+an observation schedule that depends on the path. None is needed for a discretely observed
+autocall, so `ifThen` and the lifecycle layer stay absent, forced by a case that needs them.
+
 This is the source's own METHODOLOGY §4 discipline ("extended only when a case
 requires it"), applied to the source.
 
@@ -258,6 +272,35 @@ Stated here so no downstream prose outruns it:
       a time-0 value, `∫ ω, S 0 ω ∂Q`, with the payoff at `T`. Read the martingale
       claim without the terminal/time-0 gloss; the identification lives in the
       other theorem.
+
+   *Amended 2026-11-27: the hedge rung is built.* `Pricing/ContractHedge.lean` proves
+   `Contract.exists_unique_hedge_in_price`: for a fixed-dated contract whose observations and
+   payment dates lie in `[0, T]`, on a model and deflator adapted to the Brownian filtration, with
+   square-integrable discounted cash flows, there is a unique holding `ψ` in
+   `MarketCompletenessInPrice.pricePath`'s price with `c.pathPV = c.value + ∫₀ᵀ ψ dS` almost
+   surely. It consumes `exists_replicating_strategy_in_price` unchanged; the new content is that
+   a contract's cash flows are a claim known at `T` (`Contract.measurable_pathPV_of_le`, the first
+   consumer of `Payoff.measurable_eval_of_obsList_le`), and `c.value` is the initial wealth by
+   definition. Variants: `Contract.exists_unique_hedge_in_price_of_bounded` (bounded model,
+   deterministic discount factor, no integrability hypothesis, `Contract.exists_bound_pathPV`) and
+   `Market.exists_unique_hedge_in_price` (initial wealth `Market.price`). The instance at the call
+   is `BlackScholes.europeanCall_hedge_in_price` (initial wealth `bsV K r σ S₀ T`; the call payoff is
+   square-integrable by `memLp_two_bsTerminal`). What it does **not** say, and the ceiling stands
+   there: the wealth is in discounted units, with cash paid before `T` read as held in the
+   numéraire (not modelled as a strategy); the price `S₀ + (vol●B)` is any a.e.-nonzero
+   `L²` volatility; in that statement it is **not** identified with the contract's own underlying.
+   Contracts with `payAtHit` are outside it.
+
+   *Amended 2026-11-27, the bridge written (not yet built by CI).*
+   `ItoIntegralLocalised.ae_predItoIntegral_eq_itoProcessCLM` shows, for a predictable integrand
+   with almost surely continuous paths that is square-integrable on `(0, T] × Ω`, that
+   `predItoIntegral` is `itoProcessCLM` of its class at every `t ≤ T`. With the volatility
+   `BlackScholes.stockVol` (the class of `σ S̃`; square-integrable by the lognormal second moment),
+   `pricePath_stockVol_ae_eq` makes the price the discounted stock, and
+   `BlackScholes.exists_unique_hedge_in_stock` and `europeanCall_hedge_in_stock` replicate a
+   contract on the stock by a unique holding in the stock. For a European call with positive spot,
+   strike, volatility and maturity, `europeanCall_hedge_in_stock_eq_delta` identifies that holding
+   with `Φ(d₁)` almost everywhere for the stock’s bracket measure.
 3. **Rung (c) is single-asset.** `bs_call_formula` and friends are stated under
    `BSCallHyp` at `ι = Unit`. Multi-asset instances need a joint law we do not
    have.

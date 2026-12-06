@@ -77,26 +77,25 @@ theorem martingale_ae_tendsto_and_eLpNorm_two_tendsto
   have hmeas (n : ℕ) : AEStronglyMeasurable (f n) μ :=
     ((hf.stronglyMeasurable n).mono (ℱ.le n)).aestronglyMeasurable
   -- L¹ bound from the L² bound on a finite measure
-  have hbdd1 : ∃ R₁ : ℝ≥0, ∀ n, eLpNorm (f n) 1 μ ≤ (R₁ : ℝ≥0∞) := by
+  have hbdd1 : (⨆ n, eLpNorm (f n) 1 μ) < ∞ := by
     set c : ℝ≥0∞ := μ Set.univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / (2 : ℝ≥0∞).toReal)
       with hc_def
     have hc_ne : c ≠ ∞ := by
       rw [hc_def]
       exact (ENNReal.rpow_lt_top_of_nonneg (by norm_num) (measure_ne_top μ _)).ne
-    refine ⟨((R : ℝ≥0∞) * c).toNNReal, fun n ↦ ?_⟩
+    refine (iSup_le fun n ↦ ?_).trans_lt (ENNReal.mul_lt_top (ENNReal.coe_lt_top (r := R))
+      hc_ne.lt_top)
     have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ) (p := 1) (q := 2)
       one_le_two (hmeas n)
-    rw [ENNReal.coe_toNNReal (by finiteness)]
     exact h.trans (mul_le_mul_left (hbdd n) _)
-  obtain ⟨R₁, hR₁⟩ := hbdd1
-  have h_ae := hf.submartingale.ae_tendsto_limitProcess hR₁
+  have h_ae := hf.submartingale.ae_tendsto_limitProcess hbdd1
   -- Doob's L² maximal inequality: the envelope `⨆ n ‖f n‖` is in L² and dominates every `f n`
   have hb (n : ℕ) : eLpNorm (f n) (ENNReal.ofReal 2) μ ≤ ENNReal.ofReal R := by
     simpa using hbdd n
   have hdom : MemLp (LpDominator.dominator f) 2 μ := by
     simpa using LpDominator.dominator_memLp one_lt_two hf hb
   exact ⟨h_ae, tendsto_Lp_finite_of_tendsto_ae one_le_two ENNReal.ofNat_ne_top hmeas
-    (hf.submartingale.memLp_limitProcess hbdd)
+    (hf.submartingale.memLp_limitProcess ((iSup_le hbdd).trans_lt ENNReal.coe_lt_top))
     (uniformIntegrable_of_dominated_singleton one_le_two ENNReal.ofNat_ne_top hdom hmeas
       (LpDominator.norm_le_dominator one_lt_two hf hb)).unifIntegrable h_ae⟩
 

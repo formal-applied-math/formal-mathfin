@@ -7,6 +7,8 @@ module
 
 public import MathFin.Contracts.Core
 public import MathFin.Contracts.Instruments.CallPayoff
+public import MathFin.Contracts.Instruments.FixedIncome
+public import Mathlib.Tactic.Module
 
 /-!
 # Options, as contracts
@@ -23,6 +25,13 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 `cappedCall_payoff_eq` is what earns it the name: for `K₁ ≤ K₂` it pays
 `min(max(S − K₁, 0), K₂ − K₁)` (`MathFin.cappedCall_eq_bull_spread`).
 
+The static parities are statically equivalent contracts (`a ≈ b`, `Contract.setoid`): the call is a
+put plus a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
+asset-or-nothing call less `K₁` cash-or-nothing calls; the box spread is `K₂ − K₁` zero-coupon
+bonds; the knock-in and the knock-out together are the vanilla. So each contract has the value
+of its equivalent in every model (`Contract.value_eq_of_equiv`); splitting that value over the
+legs needs only their integrability (`Pricing/Parity.lean`).
+
 ## Main definitions
 
 * `europeanCallPayoff`, `europeanPutPayoff` — the call's and the put's payoff on their own.
@@ -31,8 +40,11 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 * `powerCall` — the call on `S_T ^ a`, the power being the payoff language's `rpow` node.
 * `geomAsianCall` — the call on the geometric average of the underlying over `n` dates, from
   `Payoff.obsProd` and `rpow` at `1/n`.
-* `upAndIn` — the discretely monitored up-and-in knock-in on a payoff `f`, from the running
-  maximum `Payoff.obsMax` and `indicatorLt`.
+* `assetOrNothingCall`, `gapCall` — the digitals that pay the underlying, and `S_T − K₁`, when
+  `S_T > K`.
+* `straddle`, `strangle`, `butterfly`, `boxSpread` — the static combinations of calls and puts.
+* `upAndIn`, `upAndOut` — the discretely monitored up-and-in knock-in and up-and-out knock-out on a
+  payoff `f`, from the running maximum `Payoff.obsMax` and `indicatorLt`.
 * `chooser` — the chooser option as the static portfolio of a call and a put at the chooser date.
 * `forwardStartCall` — the call whose strike is set at a reset date `t₁` as the multiple `α` of the
   then-observed price, paying `max (S_T − α S_{t₁}) 0` at `T`.
@@ -40,7 +52,16 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 
 ## Main results
 
-* `pathPV_europeanCall_eq_put_add_forward` — a call pays a put plus a forward on every path.
+* `europeanCall_equiv_put_add_forward` — a call is a put plus a forward.
+* `gapCall_equiv_assetOrNothing_sub_digital`, `europeanCall_equiv_assetOrNothing_sub_digital` — a
+  gap call, and a call, is an asset-or-nothing call less cash-or-nothing calls.
+* `straddle_equiv` — a straddle pays the distance `max (S_T − K) (K − S_T)` to its strike.
+* `strangle_equiv` — for `K₁ ≤ K₂` a strangle pays the distance from `S_T` to the band `[K₁, K₂]`.
+* `boxSpread_equiv`, `mk_boxSpread` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity
+  at `K₁` less put–call parity at `K₂`, as an identity in the module of contracts up to static
+  equivalence.
+* `upAndIn_add_upAndOut_equiv` — the knock-in and the knock-out together are the vanilla.
+* `pathPV_butterfly_nonneg` — a butterfly pays a nonnegative amount on every path.
 * `cappedCall_payoff_eq` — for `K₁ ≤ K₂`, `cappedCall K₁ K₂ T` pays the capped payoff.
 * `eval_upAndInPayoff` — the knock-in pays `f` exactly on the scenarios observed at or above the
   barrier at a monitoring date.
@@ -90,7 +111,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- The European call payoff `max (S_T - K) 0`, on its own so that every consumer builds against
 the same term rather than re-spelling it. -/
 noncomputable def europeanCallPayoff (K : ℝ) (T : ℝ≥0) : Payoff Unit :=
-  .max (.sub (.obs () T) (.const K)) (.const 0)
+  (Payoff.obs () T).call K
 
 /-- The reified European call: pays `max (S_T - K) 0` at maturity `T`. -/
 noncomputable def europeanCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
@@ -99,7 +120,7 @@ noncomputable def europeanCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
 /-- The European put payoff `max (K - S_T) 0`. As a family in `T` it is the exercise right of the
 American put (`Market.americanPrice`). -/
 noncomputable def europeanPutPayoff (K : ℝ) (T : ℝ≥0) : Payoff Unit :=
-  .max (.sub (.const K) (.obs () T)) (.const 0)
+  (Payoff.obs () T).put K
 
 /-- The reified European put: pays `max (K - S_T) 0` at maturity `T`. -/
 noncomputable def europeanPut (K : ℝ) (T : ℝ≥0) : Contract Unit :=
@@ -177,6 +198,27 @@ theorem eval_upAndInPayoff {ι : Type*} (sc : Scenario ι) (B : ℝ) (f : Payoff
       lt_of_not_ge fun h' ↦ h ((Payoff.le_eval_obsMax_iff sc i T ts B).1 h')
     simp [upAndInPayoff, Payoff.eval, hB]
 
+/-- The payoff of the up-and-out knock-out on `f`: `f` when underlying `i` stays below the barrier
+`B` at every monitoring date `T :: ts`, and `0` otherwise. -/
+noncomputable def upAndOutPayoff {ι : Type*} (B : ℝ) (f : Payoff ι) (i : ι) (T : ℝ≥0)
+    (ts : List ℝ≥0) : Payoff ι :=
+  .mul (.indicatorLt (.obsMax i T ts) (.const B)) f
+
+/-- The reified discretely monitored up-and-out knock-out: pays `f` at `T` if underlying `i` has
+stayed below the barrier `B` at every monitoring date `T :: ts`. -/
+noncomputable def upAndOut {ι : Type*} (B : ℝ) (f : Payoff ι) (i : ι) (T : ℝ≥0)
+    (ts : List ℝ≥0) : Contract ι :=
+  .pay T (upAndOutPayoff B f i T ts)
+
+/-- **The knock-in and the knock-out together are the vanilla**, statically: every path either
+reaches the barrier or does not, and pays `f` through exactly one of the two. -/
+theorem upAndIn_add_upAndOut_equiv {ι : Type*} (B : ℝ) (f : Payoff ι) (i : ι) (T : ℝ≥0)
+    (ts : List ℝ≥0) : (upAndIn B f i T ts).both (upAndOut B f i T ts) ≈ .pay T f :=
+  fun D s ↦ by
+    simp only [upAndIn, upAndInPayoff, upAndOut, upAndOutPayoff, Contract.pathPV_both,
+      Contract.pathPV_pay, Payoff.eval]
+    ring
+
 /-- The reified geometric-average Asian call over the `n` averaging dates `τ`: pays
 `max ((∏ᵢ S_{τᵢ}) ^ (1/n) - K) 0` at maturity `T`, the geometric average being `Payoff.obsProd`
 under the `rpow` node at the exponent `1/n`. -/
@@ -215,6 +257,67 @@ short call at `K₂`. `cappedCall_payoff_eq` proves this composed object really 
 noncomputable def cappedCall (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
   .both (europeanCall K₁ T) (.scale (-1) (europeanCall K₂ T))
 
+/-! ### Spreads and combinations -/
+
+/-- The reified **straddle**: a call and a put struck at `K`, both maturing at `T`. -/
+noncomputable def straddle (K : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .both (europeanCall K T) (europeanPut K T)
+
+/-- The reified **strangle**: a put struck at `K₁` and a call struck at `K₂`, both maturing at
+`T`. -/
+noncomputable def strangle (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .both (europeanPut K₁ T) (europeanCall K₂ T)
+
+/-- **A straddle pays the distance to its strike**, `|S_T − K| = max (S_T − K) (K − S_T)`,
+statically. -/
+theorem straddle_equiv (K : ℝ) (T : ℝ≥0) :
+    straddle K T ≈ .pay T (.max (.sub (.obs () T) (.const K)) (.sub (.const K) (.obs () T))) :=
+  fun D s ↦ by
+    simp only [straddle, europeanCall, europeanCallPayoff, europeanPut, europeanPutPayoff,
+      Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval]
+    rcases le_total (s () T) K with h | h
+    · rw [max_eq_right (sub_nonpos.2 h), max_eq_left (sub_nonneg.2 h),
+        max_eq_right (by linarith : s () T - K ≤ K - s () T)]
+      ring
+    · rw [max_eq_left (sub_nonneg.2 h), max_eq_right (sub_nonpos.2 h),
+        max_eq_left (by linarith : K - s () T ≤ s () T - K)]
+      ring
+
+/-- **A strangle pays the distance to its band**, statically: for `K₁ ≤ K₂` the put at `K₁` and
+the call at `K₂` pay `max (K₁ − S_T) (max (S_T − K₂) 0)`, the distance from `S_T` to `[K₁, K₂]`,
+since at most one of them is in the money. -/
+theorem strangle_equiv {K₁ K₂ : ℝ} (hK : K₁ ≤ K₂) (T : ℝ≥0) :
+    strangle K₁ K₂ T ≈ .pay T
+      (.max (.sub (.const K₁) (.obs () T)) (.max (.sub (.obs () T) (.const K₂)) (.const 0))) :=
+  fun D s ↦ by
+    simp only [strangle, europeanCall, europeanCallPayoff, europeanPut, europeanPutPayoff,
+      Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval, ← mul_add]
+    congr 1
+    simp only [max_def]
+    split_ifs <;> linarith
+
+/-- The reified **butterfly** centred at `K` with wings `h`: long a call at `K − h` and a call at
+`K + h`, short two calls at `K`, all maturing at `T`. -/
+noncomputable def butterfly (K h : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .both (.both (europeanCall (K - h) T) (europeanCall (K + h) T)) (.scale (-2) (europeanCall K T))
+
+/-- **A butterfly pays a nonnegative amount**, along every scenario under a discount that is
+nonnegative at its maturity, whatever the sign of its wing `h`: what it pays is the second
+difference of the convex call payoff (`butterfly_payoff_nonneg`). -/
+theorem pathPV_butterfly_nonneg {D : ℝ≥0 → ℝ} {T : ℝ≥0} (hD : 0 ≤ D T)
+    (s : Scenario Unit) (K h : ℝ) : 0 ≤ (butterfly K h T).pathPV D s := by
+  have hb := butterfly_payoff_nonneg (s () T) (K - h) (K + h)
+  rw [show (K - h + (K + h)) / 2 = K by ring] at hb
+  simp only [butterfly, europeanCall, europeanCallPayoff, Contract.pathPV_both,
+    Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+  exact (mul_nonneg hD hb).trans_eq (by ring)
+
+/-- The reified **box spread** on the strikes `K₁` and `K₂`: the bull call spread (`cappedCall`,
+long the call at `K₁` and short the call at `K₂`) and the bear put spread (long the put at `K₂`
+and short the put at `K₁`), all maturing at `T`. -/
+noncomputable def boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .both (cappedCall K₁ K₂ T) (.both (europeanPut K₂ T) (.scale (-1) (europeanPut K₁ T)))
+
 /-- **The capped call really pays the capped payoff.** For `K₁ ≤ K₂`, `cappedCall K₁ K₂ T`,
 the composed long-call/short-call contract, pays exactly `min(max(S − K₁, 0), K₂ − K₁)` along
 any scenario — the identity `MathFin.cappedCall_eq_bull_spread` transported from a pointwise
@@ -228,19 +331,83 @@ theorem cappedCall_payoff_eq {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) {T : ℝ≥0}
     List.sum_cons, List.sum_nil, one_mul, add_zero]
   linarith [MathFin.cappedCall_eq_bull_spread (s () T) K₁ K₂ h]
 
-/-- **A call is a put plus a forward, on every path.** Along any scenario and for any discount,
-the call struck at `K` pays what the put struck at `K` and the forward struck at `K` pay together:
-`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. -/
-theorem pathPV_europeanCall_eq_put_add_forward (D : ℝ≥0 → ℝ) (s : Scenario Unit) (K : ℝ)
-    (T : ℝ≥0) :
-    (europeanCall K T).pathPV D s
-      = (Contract.both (europeanPut K T) (forward K T)).pathPV D s := by
-  simp only [europeanCall, europeanCallPayoff, europeanPut, europeanPutPayoff, forward,
-    Contract.pathPV,
-    Contract.cashflows, Payoff.eval, List.map_append, List.map_cons, List.map_nil,
-    List.sum_append, List.sum_cons, List.sum_nil, add_zero, ← mul_add]
-  have h := max_zero_sub_max_neg_zero_eq_self (s () T - K)
-  rw [neg_sub] at h
-  linear_combination D T * h
+/-- **A call is a put plus a forward**, statically: along any scenario and for any discount, the
+call struck at `K` pays what the put struck at `K` and the forward struck at `K` pay together,
+`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. It is put–call parity on the
+observable `S_T` (`Contract.pay_call_equiv`). -/
+theorem europeanCall_equiv_put_add_forward (K : ℝ) (T : ℝ≥0) :
+    europeanCall K T ≈ (europeanPut K T).both (forward K T) :=
+  Contract.pay_call_equiv T (.obs () T) K
+
+/-- Put–call parity in the module of contracts up to static equivalence: the class of the call is
+the class of the put plus the class of the forward. -/
+theorem mk_europeanCall (K : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (europeanCall K T)
+      = Contract.Static.mk (europeanPut K T) + Contract.Static.mk (forward K T) :=
+  Contract.Static.mk_eq_mk.2 (europeanCall_equiv_put_add_forward K T)
+
+/-- The forwards at two strikes differ by the strike gap in zero-coupon bonds, in the module of
+contracts up to static equivalence. -/
+theorem mk_forward_sub_forward (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (forward K₁ T) - Contract.Static.mk (forward K₂ T)
+      = (K₂ - K₁) • Contract.Static.mk (zeroCouponBond T : Contract Unit) := by
+  apply Contract.Static.pvₗ_injective
+  funext D s
+  simp only [map_sub, map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+    Contract.Static.pvₗ_mk, forward, Contract.pathPV_pay, pathPV_zeroCouponBond, Payoff.eval]
+  ring
+
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, as an identity in the module of contracts up to
+static equivalence: put–call parity at `K₁` less put–call parity at `K₂` (`mk_europeanCall`), the
+puts cancelling against the capped call's calls, leaves the forwards' difference
+(`mk_forward_sub_forward`). -/
+theorem mk_boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (boxSpread K₁ K₂ T)
+      = (K₂ - K₁) • Contract.Static.mk (zeroCouponBond T : Contract Unit) := by
+  rw [← mk_forward_sub_forward]
+  simp only [boxSpread, cappedCall, Contract.Static.mk_both, Contract.Static.mk_scale,
+    mk_europeanCall]
+  module
+
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically. -/
+theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) :=
+  Contract.Static.mk_eq_mk.1 (by rw [Contract.Static.mk_scale]; exact mk_boxSpread K₁ K₂ T)
+
+/-! ### Digitals -/
+
+/-- The reified **asset-or-nothing call**: pays the underlying `S_T` at maturity `T` iff
+`S_T > K`. -/
+noncomputable def assetOrNothingCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .pay T (.mul (.obs () T) (.indicatorLt (.const K) (.obs () T)))
+
+/-- The reified **gap call**: pays `S_T − K₁` at maturity `T` iff `S_T > K₂`. The strike `K₁` that
+sets the amount differs from the trigger `K₂`. -/
+noncomputable def gapCall (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .pay T (.mul (.sub (.obs () T) (.const K₁)) (.indicatorLt (.const K₂) (.obs () T)))
+
+/-- **A gap call is an asset-or-nothing call less `K₁` cash-or-nothing calls**, statically:
+`(S_T − K₁) 1{S_T > K₂} = S_T 1{S_T > K₂} − K₁ 1{S_T > K₂}`. -/
+theorem gapCall_equiv_assetOrNothing_sub_digital (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    gapCall K₁ K₂ T ≈ (assetOrNothingCall K₂ T).both ((digitalCall K₂ T).scale (-K₁)) :=
+  fun D s ↦ by
+    simp only [gapCall, assetOrNothingCall, digitalCall, Contract.pathPV_both,
+      Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+    ring
+
+/-- **The gap call triggered at its own strike is the call**:
+`(S_T − K) 1{S_T > K} = (S_T − K)⁺`. -/
+theorem gapCall_self_equiv (K : ℝ) (T : ℝ≥0) : gapCall K K T ≈ europeanCall K T := fun D s ↦ by
+  simp only [gapCall, europeanCall, europeanCallPayoff, Contract.pathPV_pay, Payoff.eval]
+  rcases lt_or_ge K (s () T) with h | h
+  · simp [h, max_eq_left (sub_nonneg.2 h.le)]
+  · simp [not_lt.2 h, max_eq_right (sub_nonpos.2 h)]
+
+/-- **A call is an asset-or-nothing call less `K` cash-or-nothing calls**, statically:
+`(S_T − K)⁺ = S_T 1{S_T > K} − K 1{S_T > K}`, the gap call at its own strike. -/
+theorem europeanCall_equiv_assetOrNothing_sub_digital (K : ℝ) (T : ℝ≥0) :
+    europeanCall K T ≈ (assetOrNothingCall K T).both ((digitalCall K T).scale (-K)) :=
+  Setoid.trans (Setoid.symm (gapCall_self_equiv K T))
+    (gapCall_equiv_assetOrNothing_sub_digital K K T)
 
 end MathFin.Contracts

@@ -9,10 +9,11 @@ public import MathFin.Pricing.Value
 public import MathFin.Contracts.Instruments.Options
 
 /-!
-# The forward and put–call parity in every risk-neutral model
+# The forward, put–call parity and the static parities in every model
 
-`Contracts/Instruments/Options.lean` proves that a call pays a put plus a forward on every path,
-so in every model the call's value is the put's plus the forward's. This file prices the
+`Contracts/Instruments/Options.lean` proves that a call is statically a put plus a forward
+(`europeanCall_equiv_put_add_forward`), so in every model the call's value is the put's plus the
+forward's (`Contract.value_eq_of_equiv`, `Contract.value_both`). This file prices the
 forward without choosing a model. Only one fact about the model is used: the discounted
 underlying at maturity is integrable with mean `S₀`. Then the forward struck at `K` is worth
 `S₀ − K D(T)` (`value_forward_of_integral`), and the call is worth the put plus
@@ -35,6 +36,11 @@ The Black–Scholes forward (`BlackScholes.value_forward`) is an instance of the
   call minus put is `S₀ − K D(T)`.
 * `integral_call_sub_put` — the same payoff identity integrated against any law: the one proof
   that the model files' parities (`jumpDiffusionCallPrice_eq`) instantiate.
+* `value_boxSpread` — a box spread is worth `K₂ − K₁` zero-coupon bonds, in every model, with no
+  hypothesis.
+* `value_europeanCall_eq_assetOrNothing_sub_digital`, `value_upAndIn_add_upAndOut` — the call is an
+  asset-or-nothing call less `K` digitals, and knock-in plus knock-out is the vanilla, in every
+  model where the legs are integrable.
 
 ## Source
 
@@ -55,7 +61,10 @@ written for this library. See `docs/specs/2026-08-16-contracts-tower-design.md`
 ## References
 
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11; ch. 5
+* [E. G. Haug, *The Complete Guide to Option Pricing Formulas*][Haug2007]
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11; ch. 5; ch. 12; ch. 26
+* [R. C. Merton, *Theory of rational option pricing*][Merton1973]
+* [E. Reiner and M. Rubinstein, *Breaking down the barriers*][ReinerRubinstein1991]
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], Section
   5.6.2
 * [Stoll, *The relationship between put and call option prices*][Stoll1969]
@@ -63,7 +72,8 @@ written for this library. See `docs/specs/2026-08-16-contracts-tower-design.md`
 ## Tags
 
 put–call parity, forward price, risk-neutral pricing, discounted martingale, model-free pricing,
-call minus put, MSC 91G20, JEL G13
+call minus put, static parity, box spread, asset-or-nothing call, knock-in knock-out parity,
+MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -124,15 +134,16 @@ theorem value_forward_of_integral [IsProbabilityMeasure Q]
   ring
 
 /-- **Put–call parity, in any model.** For any measure, deflator and model, if the put's and the
-forward's deflated payoffs are integrable, the call is worth the put plus the forward: it pays
-exactly that combination on every path (`pathPV_europeanCall_eq_put_add_forward`). -/
+forward's deflated payoffs are integrable, the call is worth the put plus the forward: the call
+is statically the put plus the forward (`europeanCall_equiv_put_add_forward`), so it has their
+combination's value (`Contract.value_eq_of_equiv`), which splits over the integrable legs. -/
 theorem value_europeanCall_eq_put_add_forward (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : Unit → ℝ≥0 → Ω → ℝ) {K : ℝ} {T : ℝ≥0}
     (hput : Integrable (fun ω ↦ (europeanPut K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
     (hfwd : Integrable (fun ω ↦ (forward K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
     (europeanCall K T).value Q D X = (europeanPut K T).value Q D X + (forward K T).value Q D X := by
-  rw [← Contract.value_both _ _ _ _ _ hput hfwd]
-  simp only [Contract.value, pathPV_europeanCall_eq_put_add_forward]
+  rw [Contract.value_eq_of_equiv (europeanCall_equiv_put_add_forward K T),
+    Contract.value_both _ _ _ _ _ hput hfwd]
 
 /-- **Put–call parity in closed form, in any model** in which the discounted underlying at `T`
 is integrable with mean `S₀`: `C − P = S₀ − K D(T)`. No integrability of either option is
@@ -164,6 +175,48 @@ theorem integral_call_sub_put {μ : Measure Ω} [IsProbabilityMeasure μ] {f : �
     linear_combination c * hx
   rw [integral_congr_ae (ae_of_all _ h), integral_const_mul, integral_sub hf (integrable_const _),
     integral_const, probReal_univ, one_smul]
+
+/-! ### The other static parities, in every model -/
+
+/-- **A box spread is worth `K₂ − K₁` zero-coupon bonds**, under every measure, deflator and
+model: the equality of values needs no hypothesis, since the box is statically `K₂ − K₁` bonds
+(`boxSpread_equiv`) and `value` is homogeneous unconditionally. Each side is a price when the
+deflator at `T` is integrable under a pricing measure; otherwise both are the same junk value. -/
+theorem value_boxSpread (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ)
+    (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    (boxSpread K₁ K₂ T).value Q D X
+      = (K₂ - K₁) * (zeroCouponBond T : Contract Unit).value Q D X := by
+  rw [Contract.value_eq_of_equiv (boxSpread_equiv K₁ K₂ T), Contract.value_scale]
+
+/-- **A call is an asset-or-nothing call less `K` cash-or-nothing calls**, in every model where
+the two digitals' deflated payoffs are integrable (`europeanCall_equiv_assetOrNothing_sub_digital`).
+-/
+theorem value_europeanCall_eq_assetOrNothing_sub_digital (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
+    (X : Unit → ℝ≥0 → Ω → ℝ)
+    (haon : Integrable
+      (fun ω ↦ (assetOrNothingCall K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
+    (hdig : Integrable (fun ω ↦ (digitalCall K T).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
+    (europeanCall K T).value Q D X
+      = (assetOrNothingCall K T).value Q D X - K * (digitalCall K T).value Q D X := by
+  rw [Contract.value_eq_of_equiv (europeanCall_equiv_assetOrNothing_sub_digital K T),
+    Contract.value_both Q D X _ ((digitalCall K T).scale (-K)) haon
+      (by simpa only [Contract.pathPV_scale] using hdig.const_mul (-K)),
+    Contract.value_scale]
+  ring
+
+/-- **Knock-in plus knock-out is the vanilla**, in every model where the knock-in and the
+knock-out are integrable (`upAndIn_add_upAndOut_equiv`). The measure-level form for an abstract
+barrier event is `knockIn_add_knockOut_eq_vanilla`. -/
+theorem value_upAndIn_add_upAndOut {ι : Type*} (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
+    (X : ι → ℝ≥0 → Ω → ℝ) (B : ℝ) (f : Payoff ι) (i : ι) (T : ℝ≥0) (ts : List ℝ≥0)
+    (hin : Integrable
+      (fun ω ↦ (upAndIn B f i T ts).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q)
+    (hout : Integrable
+      (fun ω ↦ (upAndOut B f i T ts).pathPV (fun t ↦ D t ω) (scenarioAt X ω)) Q) :
+    (upAndIn B f i T ts).value Q D X + (upAndOut B f i T ts).value Q D X
+      = (Contract.pay T f).value Q D X := by
+  rw [← Contract.value_both _ _ _ _ _ hin hout,
+    Contract.value_eq_of_equiv (upAndIn_add_upAndOut_equiv B f i T ts)]
 
 variable {𝓕 : Filtration ℝ≥0 mΩ}
 

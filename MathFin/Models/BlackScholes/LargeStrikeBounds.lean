@@ -93,7 +93,7 @@ theorem mul_gaussianPDFReal_le_bsV {K r σ S T η : ℝ} (hS : 0 < S) (hK : 0 < 
       S * gaussianPDFReal 0 1 D * √T ≤ deriv (fun s ↦ bsV K r s S T) s := by
     rw [interior_Icc] at hs'
     have hs0 : 0 < s := ha.trans hs'.1
-    rw [(hasDerivAt_bsV_sigma (r := r) hK hS hs0 hT).deriv]
+    rw [(hasDerivAt_bsV_sigma (r := r) hK hS hs0 hT).deriv, bsVega]
     have hle : gaussianPDFReal 0 1 D ≤ gaussianPDFReal 0 1 (bsd1 S K r s T) := by
       refine gaussianPDFReal_zero_one_le_of_abs_le ?_
       rw [bsd1_eq_neg_sub S K r hs0.ne' hT, abs_neg, abs_of_nonneg hD0, ← hk_def]

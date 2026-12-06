@@ -35,6 +35,8 @@ stochastic Fubini theorem, Itô integral, Wiener integral, MSC 60H05
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory
 open scoped NNReal
 
@@ -52,12 +54,13 @@ variable {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω} {μ 
 integrable, `ψ` is a jointly integrable family of representatives of `φ`, and `g ∈ L²(trim_T)`
 represents `s ↦ ∫ u, ψ u s ∂ν`, then `∫ u, (∫ φ u dB) dν(u) = ∫ g dB` in `Lp ℝ 2 μ`. -/
 theorem stochFubini_ito (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : A → Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
+    (hBmeas : ∀ t, Measurable (B t)) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T
+        (natFiltration hBmeas)))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
-    (hψ : JointIntegrable ψ ν (trimMeasure (μ := μ) T hBmeas))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasure (μ := μ) T hBmeas] ψ u)
-    (g : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas))
-    (hg : ⇑g =ᵐ[trimMeasure (μ := μ) T hBmeas] fun s ↦ ∫ u, ψ u s ∂ν) :
+    (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ψ u)
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, ItoIntegralCovariation.itoIsometry hB T hBmeas (φ u) ∂ν
       = ItoIntegralCovariation.itoIsometry hB T hBmeas g :=
   stochFubini_ofCLM (ItoIntegralCovariation.itoIsometry hB T hBmeas).toContinuousLinearMap

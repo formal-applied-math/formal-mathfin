@@ -180,13 +180,10 @@ theorem not_indepFun_mul (hZ : HasLaw Z (gaussianReal 0 1) P) (hV : HasLaw V rad
   have hiff : ∀ᵐ ω ∂P, (V ω * Z ω ∈ Icc (-1 : ℝ) 1 ↔ Z ω ∈ Icc (-1 : ℝ) 1) := by
     filter_upwards [ae_abs_mul_eq (Z := Z) hV] with ω hω
     rw [mem_Icc, mem_Icc, ← abs_le, ← abs_le, hω]
-  have hsame : (fun ω ↦ V ω * Z ω) ⁻¹' Icc (-1) 1 =ᵐ[P] Z ⁻¹' Icc (-1) 1 := by
-    filter_upwards [hiff] with ω hω
-    exact propext hω
+  have hsame : (fun ω ↦ V ω * Z ω) ⁻¹' Icc (-1) 1 =ᵐ[P] Z ⁻¹' Icc (-1) 1 := hiff
   have hinter : (Z ⁻¹' Icc (-1) 1 ∩ (fun ω ↦ V ω * Z ω) ⁻¹' Icc (-1) 1 : Set Ω)
-      =ᵐ[P] Z ⁻¹' Icc (-1) 1 := by
-    filter_upwards [hiff] with ω hω
-    exact propext ⟨fun h ↦ h.1, fun h ↦ ⟨h, hω.2 h⟩⟩
+      =ᵐ[P] Z ⁻¹' Icc (-1) 1 :=
+    Filter.inter_eventuallyEqSet_left.2 (hiff.mono fun _ h ↦ h.2)
   have h := hind.measure_inter_preimage_eq_mul _ _ hS hS
   rw [measure_congr hinter, measure_congr hsame] at h
   have hc : P.real (Z ⁻¹' Icc (-1) 1) ∈ Ioo 0 1 := by

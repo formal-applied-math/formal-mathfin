@@ -17,7 +17,7 @@ conclusion across the identification:
 
 * `itoIntCont` is `itoIntPred` at the predictable realization of `θ`
   (`itoIntPred_eq_itoIntCont`, by `rfl`: both are the Itô integral of the class of `θ` in
-  `Lp ℝ 2 (trimMeasure T)`);
+  `Lp ℝ 2 (trimMeasureT T)`);
 * the predictable density `ZTpred` agrees `μ`-a.e. with `contDoleansExp` of the continuous `θ`
   (`ZTpred_ae_eq_contDoleansExp`), because the representative `θ̂` of the class of `θ` equals `θ` on
   almost every `ω`-slice (`processToLpPredictable_ae_slice`);
@@ -35,7 +35,6 @@ Brownian motion; path continuity is not stated.
 
 ## Main definitions
 
-* `contDrift`: the pathwise drift `∫₀ᵘ θ_s ds` against `timeMeasure`.
 * `BthetaCont`: the drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ_s ds`.
 * `itoIntCont`: the Itô integral `∫₀ᵀ θ dB` of a bounded adapted continuous `θ`, as a chosen
   `Lp`-representative.
@@ -62,6 +61,8 @@ drift-corrected Brownian motion, Novikov-type bound, MSC 60H05, MSC 60J65, MSC 9
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter NNReal
@@ -71,13 +72,10 @@ open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessContinuousModification
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- The pathwise linear drift `∫₀ᵘ θ_s ds` (against `timeMeasure`). -/
-noncomputable def contDrift (θ : ℝ≥0 → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : ℝ :=
-  ∫ s in Set.Ioc (0 : ℝ≥0) u, θ s ω ∂timeMeasure
-
-/-- The drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ ds`. -/
+/-- The drift-corrected process `B^θ_u = B_u + ∫₀ᵘ θ ds`, the drift being `AdaptedDrift.driftPath`
+(the pathwise integral against `timeMeasure`). -/
 noncomputable def BthetaCont (B θ : ℝ≥0 → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : ℝ :=
-  B u ω + contDrift θ u ω
+  B u ω + AdaptedDrift.driftPath θ u ω
 
 variable (hB : IsPreBrownianReal B μ)
 
@@ -96,7 +94,7 @@ variable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
   (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω)) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0)
 
 /-- **The continuous Itô integral is the predictable one.** A continuous adapted `θ` is
-predictable, and its two realizations in `Lp ℝ 2 (trimMeasure T)` are the same class. -/
+predictable, and its two realizations in `Lp ℝ 2 (trimMeasureT T)` are the same class. -/
 theorem itoIntPred_eq_itoIntCont :
     itoIntPred hB T hBmeas (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd
       = itoIntCont hB hBmeas hadap hcont hbdd T := rfl
@@ -134,8 +132,8 @@ theorem BthetaPred_ae_eq_BthetaCont {u : ℝ≥0} (hu : u ≤ T) :
       (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd] with ω h1 h2
   change B u ω + driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas
       (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont) hbdd) u ω
-    = B u ω + contDrift θ u ω
-  rw [h1, contDrift]
+    = B u ω + AdaptedDrift.driftPath θ u ω
+  rw [h1, AdaptedDrift.driftPath]
   congr 1
   exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset
     (Set.Ioc_subset_Ioc_right hu) (h2.mono fun s hs ↦ by simp only [hs]))

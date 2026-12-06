@@ -20,8 +20,8 @@ public import MathFin.Models.Rates.ZCB
 The annuity, the payer-swap value, the par swap
 rate, and the par identity — the swap is worth zero iff the fixed rate is the
 par rate. The identity is pure annuity algebra, proved for any nonzero annuity
-and instantiated on the `zcb` curve, where positivity of the discount factors
-is a theorem (`zcb_pos`), not an assumption. The annuity here is the numéraire
+and instantiated on the `zcbFormula` curve, where positivity of the discount factors
+is a theorem (`zcbFormula_pos`), not an assumption. The annuity here is the numéraire
 `A` consumed by `blackPayerSwaption` in `MathFin/Models/Forwards/Black76.lean`.
 
 ## Main definitions
@@ -37,7 +37,8 @@ is a theorem (`zcb_pos`), not an assumption. The annuity here is the numéraire
   factors is positive.
 * `payerSwapValue_eq_zero_iff`: for a nonzero annuity `A`, the payer swap is worth zero iff
   `K = parSwapRate P0 Pn A`.
-* `payerSwapValue_zcb_eq_zero_iff`: the same par identity on the `zcb` curve, for `δ > 0` and a
+* `payerSwapValue_zcbFormula_eq_zero_iff`: the same par identity on the `zcbFormula` curve, for
+  `δ > 0` and a
   nonempty schedule.
 
 ## Tags
@@ -78,14 +79,16 @@ theorem payerSwapValue_eq_zero_iff (P0 Pn K : ℝ) {A : ℝ} (hA : A ≠ 0) :
   rw [sub_eq_zero, eq_div_iff hA]
   exact eq_comm
 
-/-- The par identity on the `zcb` curve: a positive daycount and a nonempty
-payment schedule make the annuity positive (`zcb` is a positive exponential),
+/-- The par identity on the `zcbFormula` curve: a positive daycount and a nonempty
+payment schedule make the annuity positive (`zcbFormula` is a positive exponential),
 so no positivity hypotheses are needed. -/
-theorem payerSwapValue_zcb_eq_zero_iff {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ)
+theorem payerSwapValue_zcbFormula_eq_zero_iff {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ)
     (s : Finset ι) (hδ : 0 < δ) (hs : s.Nonempty) :
-    payerSwapValue (zcb r 0 T0) (zcb r 0 Tn) K (annuity δ (fun i ↦ zcb r 0 (T i)) s) = 0 ↔
-      K = parSwapRate (zcb r 0 T0) (zcb r 0 Tn) (annuity δ (fun i ↦ zcb r 0 (T i)) s) :=
+    payerSwapValue (zcbFormula r 0 T0) (zcbFormula r 0 Tn) K
+      (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) = 0 ↔
+      K = parSwapRate (zcbFormula r 0 T0) (zcbFormula r 0 Tn)
+        (annuity δ (fun i ↦ zcbFormula r 0 (T i)) s) :=
   payerSwapValue_eq_zero_iff _ _ _
-    (annuity_pos hδ (fun i _ ↦ zcb_pos r 0 (T i)) hs).ne'
+    (annuity_pos hδ (fun i _ ↦ zcbFormula_pos r 0 (T i)) hs).ne'
 
 end MathFin

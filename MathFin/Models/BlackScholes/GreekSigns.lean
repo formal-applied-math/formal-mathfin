@@ -5,7 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin.Models.BlackScholes.Call
+public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Models.BlackScholes.StrikeGreeks
 
 /-!
 # Black-Scholes Greek sign constraints
@@ -14,7 +15,8 @@ The signs of the BS Greeks are determined by the structure of the call
 price formula and the positivity of the standard-normal PDF/CDF. They are
 collected here as named lemmas — the library has the individual derivatives
 scattered across `PDE.lean`, `StrikeGreeks.lean`, and `HigherGreeks.lean`,
-but the sign constraints are not explicitly stated.
+but the sign constraints are not explicitly stated. Rho, theta, the strike derivatives and gamma
+are signed as derivatives of the price itself.
 
 The sign constraints are the *qualitative* content of the BS Greeks: a
 trader can read each sign off the formula and the table below.
@@ -30,8 +32,9 @@ trader can read each sign off the formula and the table below.
 
 Read through the mean value theorem, these signs say that a call is increasing and convex in
 spot, increasing in vol, decreasing and convex in strike, and increasing in rate. This file
-states only the signs of the formulas, each the derivative of the price by the lemma cited
-below. Stated as properties of the price elsewhere: convexity in spot (`bsV_spot_convexOn`),
+states the signs of the derivatives `deriv V` and `deriv (deriv V)` of the price itself,
+each computed by the lemma cited below (the put column is still the formulas). Stated as
+properties of the price elsewhere: convexity in spot (`bsV_spot_convexOn`),
 strict monotonicity in vol (`bsV_strictMonoOn_sigma`), convexity in strike
 (`bsV_strike_convexOn`), and a call non-increasing in the dividend yield (`antitone_bsVDiv_q`,
 `DividendsGreeks.lean`). Monotonicity in spot, strike and rate is not stated as such.
@@ -39,12 +42,14 @@ strict monotonicity in vol (`bsV_strictMonoOn_sigma`), convexity in strike
 ## Main results
 
 * `bsV_delta_nonneg`, `bsV_delta_le_one`: `Φ(d_1) ∈ [0, 1]` (`∂_S V` by `hasDerivAt_bsV_S`).
-* `bsV_gamma_pos`: the gamma formula, `∂²_S V` by `hasDerivAt_deriv_bsV_S`, is `> 0`.
-* `bsV_rho_nonneg`: the rho formula, `∂_r V` by `hasDerivAt_bsV_r`, is `≥ 0`.
-* `bsV_partial_K_nonpos`: the formula `∂_K V` of `hasDerivAt_bsV_K` is `≤ 0`.
-* `bsV_partial_KK_nonneg`: the formula `∂²_K V` of `hasDerivAt_deriv_bsV_K` is `≥ 0`.
-* `bsV_theta_tau_nonneg`: for `S, K, σ ≥ 0` and `r ≥ 0` the formula `∂_τ V` of
-  `hasDerivAt_bsV_tau` is `≥ 0` (calendar theta `Θ = −∂_τ V ≤ 0`, Hull §19.5).
+* `bsV_gamma_pos`: gamma, `deriv (deriv V) S` (`hasDerivAt_deriv_bsV_S`), is `> 0`.
+* `bsV_rho_nonneg`: rho, `deriv (fun r ↦ V) r` (`hasDerivAt_bsV_r`), is `≥ 0`.
+* `bsV_partial_K_nonpos`: the strike derivative `deriv (fun k ↦ V) K` (`hasDerivAt_bsV_K`)
+  is `≤ 0`.
+* `bsV_partial_KK_nonneg`: the second strike derivative `deriv (deriv V) K`
+  (`hasDerivAt_deriv_bsV_K`) is `≥ 0`.
+* `bsV_theta_tau_nonneg`: for `r ≥ 0` the derivative `deriv (fun t ↦ V) τ`
+  (`hasDerivAt_bsV_tau`) is `≥ 0` (calendar theta `Θ = −∂_τ V ≤ 0`, Hull §19.5).
 * `bsP_delta_nonpos`, `bsP_rho_nonpos`: the put column of Hull Table 19.6 (put delta
   `Φ(d₁) − 1 ≤ 0`, the formula of `hasDerivAt_bsP_S`; put rho `≤ 0` for `K, τ ≥ 0`, the formula
   of `hasDerivAt_bsP_r`); put vega equals call vega (`hasDerivAt_bsP_sigma`), whose
@@ -77,69 +82,66 @@ theorem bsV_delta_le_one (S K r σ τ : ℝ) : Phi (bsd1 S K r σ τ) ≤ 1 :=
 
 /-! ## Gamma sign constraint -/
 
-/-- **Call gamma is strictly positive**: the gamma formula `ϕ(d_1) / (S σ √τ)`, which is
-`∂²_S V` by `hasDerivAt_deriv_bsV_S`, is positive for `S, σ, τ > 0`. Convexity in spot is
-`bsV_spot_convexOn`, strict convexity `bsV_spot_strictConvexOn` (`SpotConvexity.lean`). -/
-theorem bsV_gamma_pos {K r σ : ℝ} (_hK : 0 < K) (hσ : 0 < σ)
+/-- **Call gamma is strictly positive**: `∂²V/∂S² > 0`, for the price itself. The second
+derivative is the gamma formula `ϕ(d_1) / (S σ √τ)` (`hasDerivAt_deriv_bsV_S`), positive for
+`S, σ, τ > 0`. Convexity in spot is `bsV_spot_convexOn`, strict convexity
+`bsV_spot_strictConvexOn` (`SpotConvexity.lean`). -/
+theorem bsV_gamma_pos {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    0 < gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (S * σ * Real.sqrt τ) := by
-  have h_pdf_pos : 0 < gaussianPDFReal 0 1 (bsd1 S K r σ τ) :=
-    gaussianPDFReal_pos 0 1 _ (one_ne_zero : (1 : ℝ≥0) ≠ 0)
-  have h_den_pos : 0 < S * σ * Real.sqrt τ :=
-    mul_pos (mul_pos hS hσ) (Real.sqrt_pos.mpr hτ)
-  exact div_pos h_pdf_pos h_den_pos
+    0 < deriv (deriv fun s ↦ bsV K r σ s τ) S := by
+  rw [(hasDerivAt_deriv_bsV_S hK hσ hS hτ).deriv, bsGamma]
+  exact div_pos (gaussianPDFReal_pos 0 1 _ (one_ne_zero : (1 : ℝ≥0) ≠ 0))
+    (mul_pos (mul_pos hS hσ) (Real.sqrt_pos.mpr hτ))
 
 /-! ## Rho sign constraint -/
 
-/-- **Call rho is non-negative**: `∂_r V = K · τ · e^{−rτ} · Φ(d_2) ≥ 0`
-for `K ≥ 0` and `τ ≥ 0` (the formula is `∂_r V` by `hasDerivAt_bsV_r`). Read through the mean
-value theorem, the call price increases in the risk-free rate; that monotonicity is not stated. -/
-theorem bsV_rho_nonneg {K τ : ℝ} (hK : 0 ≤ K) (hτ : 0 ≤ τ) (S r σ : ℝ) :
-    0 ≤ K * τ * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) := by
-  have h_exp_nn : 0 ≤ Real.exp (-(r * τ)) := (Real.exp_pos _).le
-  have h_Phi_nn : 0 ≤ Phi (bsd2 S K r σ τ) := Phi_nonneg _
-  exact mul_nonneg (mul_nonneg (mul_nonneg hK hτ) h_exp_nn) h_Phi_nn
+/-- **Call rho is non-negative**: `∂V/∂r ≥ 0`, for the price itself. The derivative is
+`K · τ · e^{−rτ} · Φ(d_2)` (`hasDerivAt_bsV_r`). Read through the mean value theorem, the call
+price increases in the risk-free rate; that monotonicity is not stated. -/
+theorem bsV_rho_nonneg {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
+    {S : ℝ} (hS : 0 < S) (r : ℝ) :
+    0 ≤ deriv (fun r' ↦ bsV K r' σ S τ) r := by
+  rw [(hasDerivAt_bsV_r hK hσ hτ hS r).deriv]
+  have := Phi_nonneg (bsd2 S K r σ τ)
+  positivity
 
 /-! ## Strike-direction sign constraints -/
 
-/-- **Partial in strike is non-positive**: `∂_K V = −e^{−rτ} · Φ(d_2) ≤ 0` (the formula is
-`∂_K V` by `hasDerivAt_bsV_K`). Read through the mean value theorem, the call price decreases
-in the strike; that monotonicity is not stated. -/
-theorem bsV_partial_K_nonpos (S K r σ τ : ℝ) :
-    -(Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ)) ≤ 0 := by
-  have h_exp_nn : 0 ≤ Real.exp (-(r * τ)) := (Real.exp_pos _).le
-  have h_Phi_nn : 0 ≤ Phi (bsd2 S K r σ τ) := Phi_nonneg _
-  have := mul_nonneg h_exp_nn h_Phi_nn
-  linarith
+/-- **Partial in strike is non-positive**: `∂V/∂K ≤ 0`, for the price itself. The derivative is
+`−e^{−rτ} · Φ(d_2)` (`hasDerivAt_bsV_K`). Read through the mean value theorem, the call price
+decreases in the strike; that monotonicity is not stated. -/
+theorem bsV_partial_K_nonpos {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ) {K τ : ℝ} (hK : 0 < K)
+    (hτ : 0 < τ) :
+    deriv (fun k ↦ bsV k r σ S τ) K ≤ 0 := by
+  rw [(hasDerivAt_bsV_K hS hσ hK hτ).deriv]
+  have := Phi_nonneg (bsd2 S K r σ τ)
+  exact neg_nonpos.2 (by positivity)
 
-/-- **Second partial in strike is non-negative**: `∂²_K V = e^{−rτ} · ϕ(d_2) /
-(K · σ · √τ) ≥ 0` for `K, σ, τ > 0`. This is the *infinitesimal* face of
-butterfly non-negativity (`butterfly_payoff_nonneg`); via Breeden-Litzenberger
-it equals `e^{−rτ}` times the implied PDF, which must be non-negative because
-it *is* a probability density. -/
-theorem bsV_partial_KK_nonneg {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
-    (S r : ℝ) :
-    0 ≤ Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) /
-          (K * σ * Real.sqrt τ) := by
+/-- **Second partial in strike is non-negative**: `∂²V/∂K² ≥ 0` for `S, K, σ, τ > 0`, for the
+price itself. The second derivative is `e^{−rτ} · ϕ(d_2) / (K · σ · √τ)`
+(`hasDerivAt_deriv_bsV_K`). This is the *infinitesimal* face of butterfly non-negativity
+(`butterfly_payoff_nonneg`); via Breeden-Litzenberger it equals `e^{−rτ}` times the implied PDF,
+which must be non-negative because it *is* a probability density. -/
+theorem bsV_partial_KK_nonneg {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ) {K τ : ℝ} (hK : 0 < K)
+    (hτ : 0 < τ) :
+    0 ≤ deriv (deriv fun k ↦ bsV k r σ S τ) K := by
+  rw [(hasDerivAt_deriv_bsV_K hS hσ hK hτ).deriv]
   have h_exp_nn : 0 ≤ Real.exp (-(r * τ)) := (Real.exp_pos _).le
   have h_pdf_nn : 0 ≤ gaussianPDFReal 0 1 (bsd2 S K r σ τ) :=
     gaussianPDFReal_nonneg _ _ _
-  have h_num_nn : 0 ≤ Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (bsd2 S K r σ τ) :=
-    mul_nonneg h_exp_nn h_pdf_nn
   have h_den_pos : 0 < K * σ * Real.sqrt τ :=
     mul_pos (mul_pos hK hσ) (Real.sqrt_pos.mpr hτ)
-  exact div_nonneg h_num_nn h_den_pos.le
+  exact div_nonneg (mul_nonneg h_exp_nn h_pdf_nn) h_den_pos.le
 
 /-! ## Theta and put-side sign constraints -/
 
-/-- **Call theta sign**: for `S, K, σ ≥ 0` and `r ≥ 0` the formula
-`σ S ϕ(d₁)/(2√τ) + r K e^{−rτ} Φ(d₂)`, which is `∂_τ V` by `hasDerivAt_bsV_tau` (for
-`K, σ, S, τ > 0`), is `≥ 0`; i.e. the calendar theta `Θ = −∂_τ V` of a call on a
-non-dividend-paying stock is `≤ 0`. -/
-theorem bsV_theta_tau_nonneg {S K r σ τ : ℝ} (hS : 0 ≤ S) (hK : 0 ≤ K) (hr : 0 ≤ r)
-    (hσ : 0 ≤ σ) :
-    0 ≤ σ * S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) / (2 * Real.sqrt τ)
-        + r * K * Real.exp (-(r * τ)) * Phi (bsd2 S K r σ τ) := by
+/-- **Call theta sign**: for `r ≥ 0` the derivative `∂V/∂τ` of the price itself, namely
+`σ S ϕ(d₁)/(2√τ) + r K e^{−rτ} Φ(d₂)` (`hasDerivAt_bsV_tau`), is `≥ 0`; i.e. the calendar theta
+`Θ = −∂_τ V` of a call on a non-dividend-paying stock is `≤ 0`. -/
+theorem bsV_theta_tau_nonneg {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hr : 0 ≤ r)
+    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
+    0 ≤ deriv (fun t ↦ bsV K r σ S t) τ := by
+  rw [(hasDerivAt_bsV_tau hK hσ hS hτ).deriv]
   have := gaussianPDFReal_nonneg 0 1 (bsd1 S K r σ τ)
   have := Phi_nonneg (bsd2 S K r σ τ)
   positivity

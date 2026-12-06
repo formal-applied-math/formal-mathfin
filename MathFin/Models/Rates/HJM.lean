@@ -24,7 +24,7 @@ The objects every later node of the HJM program consumes are defined from the bu
 `B(t) = exp(∫₀ᵗ r)`, the discounted bond `P/B`, and the integrated coefficients
 `α*(t,T) = ∫_t^T α(t,u) du`, `σ*(t,T) = ∫_t^T σ(t,u) du`. Only well-definedness is proved here
 (`P(T,T) = 1`, positivity of `P` and `B`), and the seam into the library's constant-rate bond:
-on a flat curve `f(t,·) ≡ r` the HJM bond is `zcb r t T`.
+on a flat curve `f(t,·) ≡ r` the HJM bond is `zcbFormula r t T`.
 
 No dynamics of `P`, no drift condition and no stochastic Fubini interchange is proved in this file.
 
@@ -41,7 +41,7 @@ No dynamics of `P`, no drift condition and no stochastic Fubini interchange is p
 
 * `HJMModel.bond_self`: `P(T,T) = 1`.
 * `HJMModel.bond_pos`, `HJMModel.bankAccount_pos`, `HJMModel.discountedBond_pos`: positivity.
-* `HJMModel.bond_of_flat`: on a flat forward curve `f(t,·) ≡ r` the bond is `zcb r t T`.
+* `HJMModel.bond_of_flat`: on a flat forward curve `f(t,·) ≡ r` the bond is `zcbFormula r t T`.
 
 ## References
 
@@ -56,6 +56,8 @@ bank account, JEL E43, MSC 91G30
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
@@ -78,8 +80,9 @@ structure HJMModel {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω) [Is
   /-- The forward-rate volatility `σ(s,T)`. -/
   vol : ℝ≥0 → ℝ≥0 → Ω → ℝ
   /-- The `L²(trim_H)` realization of the volatility `σ(·,T)` of maturity `T`. -/
-  volLp : ℝ≥0 → Lp ℝ 2 (trimMeasure (μ := μ) H hBmeas)
-  volLp_ae : ∀ T, ⇑(volLp T) =ᵐ[trimMeasure (μ := μ) H hBmeas] fun z ↦ vol z.1 T z.2
+  volLp : ℝ≥0 → Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas))
+  volLp_ae : ∀ T, ⇑(volLp T) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun z ↦ vol z.1 T
+      z.2
   /-- `f(·,T)` is an Itô process: initial value, drift integral and Itô integral. -/
   fwd_ito : ∀ T t, t ≤ T → t ≤ H → fwd t T =ᵐ[μ] fun ω ↦
     fwd 0 T ω + ∫ s in Set.Ioc 0 t, drift s T ω ∂timeMeasure +
@@ -141,14 +144,14 @@ lemma discountedBond_pos (t T : ℝ≥0) (ω : Ω) : 0 < M.discountedBond t T ω
   div_pos (M.bond_pos t T ω) (M.bankAccount_pos t ω)
 
 /-- **On a flat forward curve the HJM bond is the constant-rate bond.** If `f(t,u) = r` for
-`u ∈ (t,T]`, then `P(t,T) = zcb r t T = exp(-r (T - t))`. -/
+`u ∈ (t,T]`, then `P(t,T) = zcbFormula r t T = exp(-r (T - t))`. -/
 theorem bond_of_flat {r : ℝ} {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω}
-    (h : ∀ u ∈ Set.Ioc t T, M.fwd t u ω = r) : M.bond t T ω = zcb r t T := by
+    (h : ∀ u ∈ Set.Ioc t T, M.fwd t u ω = r) : M.bond t T ω = zcbFormula r t T := by
   have hint : ∫ u in Set.Ioc t T, M.fwd t u ω ∂timeMeasure = r * ((T : ℝ) - t) := by
     rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ r) h, setIntegral_const,
       Measure.real_def, timeMeasure_Ioc,
       ENNReal.toReal_ofReal (sub_nonneg.2 (NNReal.coe_le_coe.2 ht)), smul_eq_mul, mul_comm]
-  rw [bond, hint, zcb]
+  rw [bond, hint, zcbFormula, constantRateFactor]
 
 end HJMModel
 

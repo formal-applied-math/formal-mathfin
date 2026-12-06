@@ -168,14 +168,14 @@ theorem integral_discounted_bsV_at_date {S_0 K r σ t T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ t Z) (htT : t < T) :
     ∫ ω, Real.exp (-r * t) * bsV K r σ (bsTerminal S_0 r σ t (Z ω)) (T - t) ∂Q
       = bsV K r σ S_0 T := by
-  obtain ⟨hS, hK, hσ, ht, hZ⟩ := h
+  obtain ⟨⟨hS, hσ, ht, hZ⟩, hK⟩ := h
   have hτ : 0 < T - t := sub_pos.mpr htT
   have hT : 0 < T := ht.trans htT
   have hv : ((σ ^ 2 * t).toNNReal : ℝ) = σ ^ 2 * t :=
     Real.coe_toNNReal _ (mul_nonneg (sq_nonneg σ) ht.le)
   have hG : HasLaw (fun ω ↦ bsLogReturn r σ t (Z ω))
       (gaussianReal ((r - σ ^ 2 / 2) * t) (σ ^ 2 * t).toNNReal) Q :=
-    bsLogReturn_hasLaw ⟨hS, hK, hσ, ht, hZ⟩
+    bsLogReturn_hasLaw ⟨⟨hS, hσ, ht, hZ⟩, hK⟩
   have hσ' : 0 < σ * Real.sqrt (T / (T - t)) := mul_pos hσ (Real.sqrt_pos.mpr (div_pos hT hτ))
   have hvar : (σ * Real.sqrt (T / (T - t))) ^ 2 * (T - t) = σ ^ 2 * (T - t + t) := by
     rw [mul_pow, Real.sq_sqrt (div_pos hT hτ).le, mul_assoc, div_mul_cancel₀ _ hτ.ne',
@@ -216,7 +216,7 @@ theorem chooser_price_eq_expected_payoff {S_0 K r σ T t_1 : ℝ} {Z : Ω → �
         (bsP K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1)) ∂Q
       = chooserPrice S_0 K r σ T t_1 := by
   have hput : BSCallHyp Q S_0 (K * Real.exp (-(r * (T - t_1)))) r σ t_1 Z :=
-    ⟨h.S_0_pos, mul_pos h.K_pos (Real.exp_pos _), h.σ_pos, h.T_pos, h.Z_law⟩
+    ⟨⟨h.S_0_pos, h.σ_pos, h.T_pos, h.Z_law⟩, mul_pos h.K_pos (Real.exp_pos _)⟩
   have hpt (ω : Ω) : Real.exp (-r * t_1) *
       max (bsV K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1))
         (bsP K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1))

@@ -1,0 +1,604 @@
+/-
+Copyright (c) 2026 Yang Ye. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yang Ye, Raphael Coelho
+-/
+module
+
+public import MathFin.Init
+public import MathFin.Probability.Gaussian.BivariateGaussian
+public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
+public import MathFin.Pricing.DiscreteMarket
+public import Mathlib.Probability.ConditionalExpectation
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Integration
+
+/-!
+# The Kyle single-period equilibrium
+
+Kyle's one-period model (Section 2, the single-auction equilibrium, of his 1985 paper) derives
+price impact from strategic
+informed trading. A fundamental value `v ∼ N(p₀, σ_v²)` is observed by one informed trader; noise
+traders submit `u ∼ N(0, σ_u²)`, independent of `v`; a competitive market maker clears the batch
+`x + u` at a linear price `p = p₀ + λ·(x + u)`. The informed trader of signal `c = v − p₀` submits
+the linear demand `x = β·c`. For `σ_v, σ_u > 0` the linear equilibrium exists and its coefficients
+are `β = σ_u/σ_v` and `λ = σ_v/(2σ_u)`: the price-impact constant of the model.
+
+Unlike the Glosten–Milgrom modules of this area, the model has a strategic informed trader
+choosing a quantity, and the informed and noise orders clear together as one batch, where
+Glosten–Milgrom trades arrive one at a time in sequence. The two share
+the market-maker reading of a price as a conditional expectation of the value: here
+`E[v | x + u] = p` is derived from the bivariate Gaussian projection of
+`Probability/Gaussian/BivariateGaussian.lean`. The prior mean `p₀` enters the model only as the
+location of `v` and of the price: no coefficient depends on its value. Uniqueness of the
+equilibrium among all demands is a separate open problem and is not claimed here.
+
+## Main definitions
+
+* `KyleModel`: the model bundle — Gaussian value and noise, their means and variances, and their
+  independence.
+* `kyleFlow`: the order flow `β · (v − p₀) + u` of the linear demand against the noise.
+* `kyleFiltration`: the flow filtration — `⊥` before the order flow is observed, `σ(flow)` after.
+* `kylePrice`: the market maker's price process — `p₀` at date `0`, `p₀ + λ·flow` from date `1`.
+
+## Main results
+
+* `kyleProfit_integral`: against the linear rule `p(y) = p₀ + λ·y` and zero-mean noise, the expected
+  profit `E[(v' − p(x + u))·x]` of an order `x` at the value `v'` is the quadratic
+  `(v' − p₀)·x − λ·x²`.
+* `kyleMarketEfficiency`: for any demand slope `β`, the market maker's linear rule with slope
+  `λ = β·σ_v²/(β²·σ_v² + σ_u²)` is the conditional expectation of the value given the order flow,
+  almost surely.
+* `kyleEquilibriumCoefficients`: a pair `(β, λ)` whose demand is an unrestricted best response at
+  every signal, with the payoff in its reduced quadratic form `c·t − λ·t²`, and whose pricing rule
+  is efficient has `λ = σ_v/(2σ_u)` and `β = σ_u/σ_v`. `kyleEquilibriumCoefficients_of_profit` is
+  the same statement with the best response stated as the expected-profit integral, reduced to
+  the quadratic by `kyleProfit_integral`.
+* `existsKyleEquilibrium`: the pair `β = σ_u/σ_v, λ = σ_v/(2σ_u)` satisfies both conditions, in the
+  reduced quadratic form: the linear equilibrium exists.
+* `kyleEquilibrium_exists`: the same pair as an equilibrium in the expected-profit form: `φ v`
+  maximises the expected-profit integral `E[(v − p(x + U))·x]` over every order `x` at every
+  value `v`, and the pricing rule is efficient, `p(φ(V) + U) = E[V | φ(V) + U]` almost surely
+  (the blueprint node `thm:kyle-equilibrium`).
+* `kyleMarket_isPricingMeasure`: the market maker's price process `kylePrice` with the projection
+  slope is almost surely the conditional-expectation process `n ↦ P[v | 𝓖 n]` along the flow
+  filtration (date `1` is `kyleMarketEfficiency`, date `0` is `E[v] = p₀`), and `P` prices the
+  discrete market whose traded asset is that price process (the price process being a
+  `P`-martingale, as a step of the proof).
+* `kyleMaxCoefficients`: the best-response condition alone pins the coefficients: a demand slope
+  whose linear demand is an unrestricted maximizer at every signal has `λ > 0` and `β = 1/(2λ)`.
+* `measurable_kyleFlow`: the order flow is measurable.
+* `kyleModel_prod`: the model hypotheses are satisfiable, witnessed by independent Gaussian
+  coordinates.
+
+## References
+
+* [A. S. Kyle, *Continuous Auctions and Insider Trading*][Kyle1985], §2
+
+## Tags
+
+Kyle model, price impact, market microstructure, informed trading, adverse selection, linear
+equilibrium, conditional expectation, MSC 91B26, JEL D82, JEL G14
+-/
+
+@[expose] public section
+
+namespace MathFin
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+  {v u : Ω → ℝ} {p₀ σ_v σ_u : ℝ}
+
+/-- The Kyle model: a Gaussian fundamental value `v` of mean `p₀` and variance `σ_v²`, and
+independent Gaussian noise trading `u` of mean `0` and variance `σ_u²`. -/
+structure KyleModel (P : Measure Ω) (v u : Ω → ℝ) (p₀ σ_v σ_u : ℝ) : Prop where
+  σ_v_pos : 0 < σ_v
+  σ_u_pos : 0 < σ_u
+  v_meas : Measurable v
+  u_meas : Measurable u
+  v_gaussian : HasGaussianLaw v P
+  u_gaussian : HasGaussianLaw u P
+  indep : v ⟂ᵢ[P] u
+  mean_v : ∫ ω, v ω ∂P = p₀
+  var_v : Var[v; P] = σ_v ^ 2
+  mean_u : ∫ ω, u ω ∂P = 0
+  var_u : Var[u; P] = σ_u ^ 2
+
+/-- The order flow of the linear demand `β · (v − p₀)` against the noise `u`. -/
+def kyleFlow (β : ℝ) (v u : Ω → ℝ) (p₀ : ℝ) : Ω → ℝ :=
+  fun ω ↦ β * (v ω - p₀) + u ω
+
+@[simp] lemma kyleFlow_apply (β : ℝ) (v u : Ω → ℝ) (p₀ : ℝ) (ω : Ω) :
+    kyleFlow β v u p₀ ω = β * (v ω - p₀) + u ω :=
+  rfl
+
+omit [IsProbabilityMeasure P] in
+/-- The order flow is measurable. -/
+theorem measurable_kyleFlow (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
+    Measurable (kyleFlow β v u p₀) :=
+  ((h.v_meas.sub measurable_const).const_mul β).add h.u_meas
+
+/-- The linear map `(x₁, x₂) ↦ (x₁, β·x₁ + x₂)` underlying the pair of value and order flow. -/
+private def kyleFlowPair (β : ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+  (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+    (β • ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ)
+
+@[simp] private lemma kyleFlowPair_apply (β : ℝ) (p : ℝ × ℝ) :
+    kyleFlowPair β p = (p.1, β * p.1 + p.2) := by
+  simp [kyleFlowPair]
+
+/-- The covariance of the centered signal with the noise vanishes: the value and the noise are
+independent, and the shift by `p₀` carries no covariance. -/
+private lemma cov_signal_u (h : KyleModel P v u p₀ σ_v σ_u) :
+    cov[fun ω ↦ v ω - p₀, u; P] = 0 := by
+  have hint_v : Integrable v P := h.v_gaussian.integrable
+  have heq : (fun ω ↦ v ω - p₀) = (fun ω ↦ v ω + (-p₀)) := by ext ω; ring
+  rw [heq, covariance_add_const_left hint_v (-p₀)]
+  have hindep : v ⟂ᵢ[P] u := h.indep
+  have hfac : ∫ ω, v ω * u ω ∂P = (∫ ω, v ω ∂P) * ∫ ω, u ω ∂P :=
+    IndepFun.integral_fun_mul_eq_mul_integral hindep
+      h.v_meas.aestronglyMeasurable h.u_meas.aestronglyMeasurable
+  rw [covariance_eq_sub h.v_gaussian.memLp_two h.u_gaussian.memLp_two]
+  simp only [Pi.mul_apply]
+  rw [hfac, h.mean_v, h.mean_u]
+  ring
+
+/-- The mean of the order flow is zero: no coefficient of the equilibrium depends on `p₀`
+beyond the location of `v`. -/
+private lemma meanFlow (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
+    ∫ ω, kyleFlow β v u p₀ ω ∂P = 0 := by
+  have hintv0 : Integrable (fun ω ↦ v ω - p₀) P :=
+    (h.v_gaussian.memLp_two.sub (memLp_const p₀)).integrable (by simp)
+  have hint1 : Integrable (fun ω ↦ β * (v ω - p₀)) P := hintv0.const_mul β
+  have hint2 : Integrable u P := h.u_gaussian.integrable
+  have h1 : ∫ ω, β * (v ω - p₀) ∂P = 0 := by
+    rw [integral_const_mul, integral_sub h.v_gaussian.integrable (integrable_const p₀),
+      h.mean_v, integral_const]
+    simp
+  rw [show kyleFlow β v u p₀ = (fun ω ↦ β * (v ω - p₀)) + u from rfl]
+  simp only [Pi.add_apply]
+  rw [integral_add hint1 hint2, h1, h.mean_u]
+  simp
+
+/-- The variance of the order flow is `β²·σ_v² + σ_u²`. -/
+private lemma varFlow (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
+    Var[kyleFlow β v u p₀; P] = β ^ 2 * σ_v ^ 2 + σ_u ^ 2 := by
+  have hvo : MemLp (fun ω ↦ v ω - p₀) 2 P := h.v_gaussian.memLp_two.sub (memLp_const p₀)
+  have hv' : MemLp (fun ω ↦ β * (v ω - p₀)) 2 P := hvo.const_mul β
+  have hu : MemLp u 2 P := h.u_gaussian.memLp_two
+  have hvo_var : Var[fun ω ↦ v ω - p₀; P] = σ_v ^ 2 := by
+    rw [variance_sub_const h.v_meas.aestronglyMeasurable p₀, h.var_v]
+  have hcov0 : cov[fun ω ↦ β * (v ω - p₀), u; P] = 0 := by
+    rw [covariance_const_mul_left β, cov_signal_u h]
+    ring
+  rw [show kyleFlow β v u p₀ = (fun ω ↦ β * (v ω - p₀)) + u from rfl, variance_add hv' hu,
+    variance_const_mul β _ P, hvo_var, hcov0, h.var_u]
+  ring
+
+/-- The covariance of the value with the order flow is `β·σ_v²`. -/
+private lemma cov_v_flow (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
+    cov[v, kyleFlow β v u p₀; P] = β * σ_v ^ 2 := by
+  have hvo : MemLp (fun ω ↦ v ω - p₀) 2 P := h.v_gaussian.memLp_two.sub (memLp_const p₀)
+  have hv' : MemLp (fun ω ↦ β * (v ω - p₀)) 2 P := hvo.const_mul β
+  have hv : MemLp v 2 P := h.v_gaussian.memLp_two
+  have hu : MemLp u 2 P := h.u_gaussian.memLp_two
+  have hself : cov[v, v; P] = σ_v ^ 2 := by
+    rw [covariance_self (Measurable.aemeasurable h.v_meas), h.var_v]
+  have hconst : cov[v, u; P] = 0 := by
+    have hindep : v ⟂ᵢ[P] u := h.indep
+    have hfac : ∫ ω, v ω * u ω ∂P = (∫ ω, v ω ∂P) * ∫ ω, u ω ∂P :=
+      IndepFun.integral_fun_mul_eq_mul_integral hindep
+        h.v_meas.aestronglyMeasurable h.u_meas.aestronglyMeasurable
+    rw [covariance_eq_sub hv hu]
+    simp only [Pi.mul_apply]
+    rw [hfac, h.mean_v, h.mean_u]
+    ring
+  have hsig : cov[v, fun ω ↦ v ω - p₀; P] = σ_v ^ 2 := by
+    rw [show cov[v, fun ω ↦ v ω - p₀; P] = cov[v, v - fun _ ↦ p₀; P] from rfl,
+      covariance_sub_right hv hv (memLp_const p₀), hself, covariance_const_right]
+    ring
+  rw [show kyleFlow β v u p₀ = (fun ω ↦ β * (v ω - p₀)) + u from rfl,
+    covariance_add_right hv hv' hu, covariance_const_mul_right β, hsig, hconst]
+  ring
+
+/-- **Market efficiency.** For any demand slope `β` the market maker's conditional expectation of
+the value given the order flow is the linear rule with slope `λ = β·σ_v²/(β²·σ_v² + σ_u²)`:
+with that pricing rule, `p = E[v | x + u]` almost surely. -/
+theorem kyleMarketEfficiency (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) :
+    P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
+      =ᵐ[P] fun ω ↦ p₀ + (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) * kyleFlow β v u p₀ ω := by
+  have hs : 0 < β ^ 2 * σ_v ^ 2 + σ_u ^ 2 := by
+    have h2u : 0 < σ_u ^ 2 := pow_pos h.σ_u_pos 2
+    have hsq : 0 ≤ β ^ 2 * σ_v ^ 2 := by positivity
+    linarith
+  have hpair : HasGaussianLaw (fun ω ↦ (v ω, u ω)) P :=
+    h.indep.hasGaussianLaw h.v_gaussian h.u_gaussian
+  have hlin : HasGaussianLaw (fun ω ↦ kyleFlowPair β (v ω, u ω)) P := by
+    refine HasGaussianLaw.congr
+      (hpair.map_of_measurable (kyleFlowPair β) (kyleFlowPair β).continuous.measurable) ?_
+    rfl
+  have hjoint : HasGaussianLaw (fun ω ↦ (v ω, kyleFlow β v u p₀ ω)) P := by
+    refine HasGaussianLaw.congr
+      (hasGaussianLaw_fun_add_const (c := (0, -β * p₀))
+        (Z := fun ω ↦ kyleFlowPair β (v ω, u ω)) hlin) ?_
+    refine Filter.Eventually.of_forall fun ω => ?_
+    have h1 : (kyleFlowPair β (v ω, u ω) + (0, -β * p₀)).1 = (v ω, kyleFlow β v u p₀ ω).1 := by
+      rw [Prod.fst_add, kyleFlowPair_apply]
+      simp
+    have h2 : (kyleFlowPair β (v ω, u ω) + (0, -β * p₀)).2 = (v ω, kyleFlow β v u p₀ ω).2 := by
+      rw [Prod.snd_add, kyleFlowPair_apply, kyleFlow]
+      ring
+    exact Prod.ext h1 h2
+  set σ_y := Real.sqrt (β ^ 2 * σ_v ^ 2 + σ_u ^ 2) with hσy_def
+  have hσy_pos : 0 < σ_y := Real.sqrt_pos.mpr hs
+  have hσy_sq : σ_y ^ 2 = β ^ 2 * σ_v ^ 2 + σ_u ^ 2 := by rw [hσy_def, Real.sq_sqrt hs.le]
+  have hbundle : BivariateGaussianHyp P v (kyleFlow β v u p₀) p₀ 0 σ_v σ_y (β * σ_v / σ_y) := {
+    σ_X_pos := h.σ_v_pos
+    σ_Y_pos := hσy_pos
+    X_meas := h.v_meas
+    Y_meas := ((h.v_meas.sub measurable_const).const_mul β).add h.u_meas
+    joint_gaussian := hjoint
+    mean_X := h.mean_v
+    mean_Y := meanFlow h β
+    var_Y := by rw [varFlow h β, hσy_sq]
+    cov_XY := by rw [cov_v_flow h β]; field_simp [hσy_pos.ne]
+  }
+  refine (BivariateGaussianHyp.conditional_expectation_formula hbundle).trans ?_
+  refine Filter.Eventually.of_forall fun ω => ?_
+  change p₀ + (β * σ_v / σ_y * σ_v / σ_y) * (kyleFlow β v u p₀ ω - 0)
+      = p₀ + (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) * kyleFlow β v u p₀ ω
+  rw [sub_zero]
+  have hcoef : β * σ_v / σ_y * σ_v / σ_y = β * σ_v ^ 2 / σ_y ^ 2 := by
+    field_simp [hσy_pos.ne]
+  rw [hcoef, hσy_sq]
+
+/-- **The expected profit against the linear rule is a quadratic.** Against the price
+`p(y) = p₀ + lam·y` and the zero-mean noise `u`, an order `x` placed at the value `v'` has
+expected profit `E[(v' − (p₀ + lam·(x + u)))·x] = (v' − p₀)·x − lam·x²`: the noise term has
+mean zero. This is the bridge from the profit integral to the reduced quadratic used by
+`kyleMaxCoefficients`. -/
+theorem kyleProfit_integral (h : KyleModel P v u p₀ σ_v σ_u) (lam v' x : ℝ) :
+    ∫ ω, (v' - (p₀ + lam * (x + u ω))) * x ∂P = (v' - p₀) * x - lam * x ^ 2 := by
+  have hfun : (fun ω ↦ (v' - (p₀ + lam * (x + u ω))) * x)
+      = fun ω ↦ ((v' - p₀) * x - lam * x ^ 2) - (lam * x) * u ω := by
+    ext ω; ring
+  rw [hfun, integral_sub (integrable_const _) (h.u_gaussian.integrable.const_mul _),
+    integral_const_mul, h.mean_u]
+  simp
+
+/-- The flow filtration: `⊥` before the order flow is observed, `σ(flow)` after. -/
+noncomputable def kyleFiltration (f : Ω → ℝ) (hf : Measurable f) : Filtration ℕ mΩ where
+  seq n := if n = 0 then ⊥ else MeasurableSpace.comap f inferInstance
+  mono' := by
+    intro i j hij
+    by_cases hi : i = 0
+    · have hi' : (fun n : ℕ ↦ if n = 0 then (⊥ : MeasurableSpace Ω) else
+        MeasurableSpace.comap f inferInstance) i = ⊥ := by simp [hi]
+      rw [hi']
+      exact bot_le
+    · have hj : j ≠ 0 := fun h0 => hi (Nat.le_zero.mp (h0 ▸ hij))
+      simp [hi, hj]
+  le' n := by
+    split
+    · exact bot_le
+    · exact hf.comap_le
+
+/-- The market maker's price process: the prior mean `p₀` before the order flow is observed, then
+the linear rule `p₀ + lam·(order flow)`. -/
+def kylePrice (lam : ℝ) (f : Ω → ℝ) (p₀ : ℝ) : ℕ → Ω → ℝ :=
+  fun n ω ↦ if n = 0 then p₀ else p₀ + lam * f ω
+
+omit [IsProbabilityMeasure P] in
+/-- The price process is adapted to the flow filtration. -/
+lemma kylePrice_adapted (lam : ℝ) {f : Ω → ℝ} (hf : Measurable f) (p₀ : ℝ) (n : ℕ) :
+    StronglyMeasurable[kyleFiltration f hf n] (kylePrice lam f p₀ n) := by
+  by_cases hn : n = 0
+  · have hP : kylePrice lam f p₀ n = fun _ ↦ p₀ := by
+      funext ω
+      simp [kylePrice, hn]
+    rw [hP]
+    exact stronglyMeasurable_const
+  · have hF : kyleFiltration f hf n = MeasurableSpace.comap f inferInstance := by
+      simp [kyleFiltration, hn]
+    have hP : kylePrice lam f p₀ n = fun ω ↦ p₀ + lam * f ω := by
+      funext ω
+      simp [kylePrice, hn]
+    rw [hF, hP]
+    exact (measurable_const.add ((comap_measurable f).const_mul lam)).stronglyMeasurable
+
+/-- **The Kyle market maker's price process is priced and efficient.** Let `lam` be the projection
+slope `β·σ_v²/(β²·σ_v² + σ_u²)`. The price process `kylePrice lam flow p₀` (`p₀` before the order
+flow is observed, `p₀ + lam·flow` after) is almost surely the conditional-expectation process
+`n ↦ P[v | 𝓖 n]` along the flow filtration, which at date `1` is the efficiency identity
+`kyleMarketEfficiency` and at date `0` is `E[v] = p₀`. Hence `P` is a pricing measure, at every
+horizon `T`, of the discrete market whose traded asset is the market maker's own price: `P` prices
+the market it trades (the price process being a `P`-martingale, as a step of the proof). -/
+theorem kyleMarket_isPricingMeasure (h : KyleModel P v u p₀ σ_v σ_u) (β : ℝ) (T : ℕ) :
+    (Contracts.DiscreteMarket.toMarket P
+        (kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β))
+        (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) T
+        fun n _ ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n).IsPricingMeasure T P
+      ∧ ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n
+        =ᵐ[P] P[v | kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n] := by
+  have heff : ∀ n, kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀ n
+      =ᵐ[P] P[v | kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n] := by
+    intro n
+    by_cases hn : n = 0
+    · have hF : kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n = ⊥ := by
+        simp [kyleFiltration, hn]
+      rw [hF, condExp_bot, h.mean_v]
+      exact Filter.Eventually.of_forall fun ω ↦ by simp [kylePrice, hn]
+    · have hF : kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β) n
+          = MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance := by
+        simp [kyleFiltration, hn]
+      rw [hF]
+      refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω ↦ ?_)
+        (kyleMarketEfficiency h β).symm
+      simp [kylePrice, hn]
+  set F := kyleFiltration (kyleFlow β v u p₀) (measurable_kyleFlow h β)
+  have hmart : Martingale
+      (kylePrice (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) (kyleFlow β v u p₀) p₀) F P := by
+    refine ⟨fun n ↦ kylePrice_adapted _ (measurable_kyleFlow h β) p₀ n, fun i j hij ↦ ?_⟩
+    exact (condExp_congr_ae (heff j)).trans
+      ((condExp_condExp_of_le (F.mono hij) (F.le j)).trans (heff i).symm)
+  exact ⟨Contracts.DiscreteMarket.isPricingMeasure_toMarket_of_isEMM
+    (.of_martingale hmart .rfl .rfl T), heff⟩
+
+section BestResponse
+
+/-- **The best-response condition pins the coefficients.** A demand slope whose linear demand
+is an unrestricted maximizer at every signal of the reduced quadratic payoff `c·t − λ·t²`
+(the expected profit, by `kyleProfit_integral`) has positive price impact and satisfies
+`β = 1/(2λ)`. -/
+theorem kyleMaxCoefficients {β lam : ℝ}
+    (h : ∀ c t : ℝ, c * (β * c) - lam * (β * c) ^ 2 ≥ c * t - lam * t ^ 2) :
+    0 < lam ∧ β = 1 / (2 * lam) := by
+  have h1 : ∀ t : ℝ, β - lam * β ^ 2 ≥ t - lam * t ^ 2 := by
+    intro t
+    have := h 1 t
+    simpa using this
+  have hlam0 : lam ≠ 0 := by
+    intro h0
+    subst h0
+    have := h1 (β + 1)
+    simp at this
+    linarith
+  have hlampos : 0 < lam := lt_of_le_of_ne
+    (by nlinarith [h1 (β + 1), h1 (β - 1)]) (Ne.symm hlam0)
+  refine ⟨hlampos, ?_⟩
+  have hkey := h1 (1 / (2 * lam))
+  have hsq : (2 * lam * β - 1) ^ 2 ≤ 0 := by
+    have h4 : 0 < 4 * lam := by linarith
+    field_simp at hkey ⊢
+    nlinarith
+  have heq : 2 * lam * β - 1 = 0 := sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _))
+  field_simp
+  linarith
+
+end BestResponse
+
+/-- **The Kyle equilibrium coefficients.** A pair `(β, lam)` whose linear demand is an
+unrestricted best response at every signal, with the payoff stated as the reduced quadratic
+`c·t − lam·t²`, and whose pricing rule is efficient satisfies `lam = σ_v/(2σ_u)` and
+`β = σ_u/σ_v`. The rule is anchored at `p₀`: that the intercept of an affine pair is forced to be
+`p₀` is not proved. The expected-profit integral form is `kyleEquilibriumCoefficients_of_profit`. -/
+theorem kyleEquilibriumCoefficients (h : KyleModel P v u p₀ σ_v σ_u) {β lam : ℝ}
+    (hb : ∀ c t : ℝ, c * (β * c) - lam * (β * c) ^ 2 ≥ c * t - lam * t ^ 2)
+    (he : P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
+          =ᵐ[P] fun ω ↦ p₀ + lam * kyleFlow β v u p₀ ω) :
+    lam = σ_v / (2 * σ_u) ∧ β = σ_u / σ_v := by
+  obtain ⟨hlampos, hbeta⟩ := kyleMaxCoefficients hb
+  have heff := kyleMarketEfficiency h β
+  have hay : ∀ᵐ (ω : Ω) ∂P,
+      β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2) * kyleFlow β v u p₀ ω
+        = lam * kyleFlow β v u p₀ ω := by
+    filter_upwards [heff, he] with ω h1 h2
+    linarith
+  have hcoef : β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2) = lam := by
+    by_contra hne
+    exfalso
+    have hy0 : ∀ᵐ (ω : Ω) ∂P, kyleFlow β v u p₀ ω = 0 := by
+      filter_upwards [hay] with ω hw
+      have hz : (β * σ_v ^ 2 / (β ^ 2 * σ_v ^ 2 + σ_u ^ 2) - lam) * kyleFlow β v u p₀ ω = 0 :=
+        by linear_combination hw
+      rcases mul_eq_zero.mp hz with h0 | h1
+      · exact absurd (by linarith) hne
+      · exact h1
+    have hy0eq : (kyleFlow β v u p₀) =ᵐ[P] fun _ ↦ (0 : ℝ) := hy0
+    have hvar0 : Var[kyleFlow β v u p₀; P] = 0 := by
+      rw [variance_congr hy0eq]
+      exact variance_zero P
+    rw [varFlow h β] at hvar0
+    have h2u : 0 < σ_u ^ 2 := pow_pos h.σ_u_pos 2
+    have hsqp : 0 ≤ β ^ 2 * σ_v ^ 2 := by nlinarith [sq_nonneg β, sq_nonneg σ_v]
+    linarith
+  have hfix : lam * (β ^ 2 * σ_v ^ 2 + σ_u ^ 2) = β * σ_v ^ 2 :=
+    (eq_div_iff (by
+      have h2u : 0 < σ_u ^ 2 := pow_pos h.σ_u_pos 2
+      have hsq : 0 ≤ β ^ 2 * σ_v ^ 2 := by nlinarith [sq_nonneg β, sq_nonneg σ_v]
+      linarith)).mp hcoef.symm
+  have e1 : 2 * lam * β = 1 := by rw [hbeta]; field_simp
+  have e2 : 2 * lam * β * σ_v ^ 2 = σ_v ^ 2 := by rw [e1]; ring_nf
+  have e3 : 2 * lam * (lam * (β ^ 2 * σ_v ^ 2 + σ_u ^ 2)) = 2 * lam * (β * σ_v ^ 2) := by rw [hfix]
+  have e4 : 2 * lam ^ 2 * β ^ 2 * σ_v ^ 2 + 2 * lam ^ 2 * σ_u ^ 2 = σ_v ^ 2 := by
+    linear_combination e3 + e2
+  rw [hbeta] at e4
+  field_simp at e4
+  rw [show (2:ℝ) ^ 2 = 4 from by norm_num] at e4
+  have h4 : 4 * lam ^ 2 * σ_u ^ 2 = σ_v ^ 2 := by linarith
+  have hsq0 : (2 * lam * σ_u) ^ 2 = σ_v ^ 2 := by
+    rw [pow_two]
+    calc (2 * lam * σ_u) * (2 * lam * σ_u) = 4 * lam ^ 2 * σ_u ^ 2 := by ring
+      _ = σ_v ^ 2 := h4
+  rw [pow_two, pow_two] at hsq0
+  have hpos : 2 * lam * σ_u = σ_v := by
+    rcases mul_self_eq_mul_self_iff.mp hsq0 with hp | hn
+    · exact hp
+    · exact absurd hn (by
+        have h1 := h.σ_v_pos
+        have h2 := h.σ_u_pos
+        have h3 := hlampos
+        nlinarith)
+  refine ⟨by rw [← hpos]; field_simp [h.σ_u_pos.ne'],
+    by rw [hbeta, ← hpos]; field_simp [h.σ_v_pos.ne', h.σ_u_pos.ne']⟩
+
+/-- **The Kyle equilibrium coefficients, from the profit integral.** The same conclusion as
+`kyleEquilibriumCoefficients`, with the best response stated as the expected-profit integral:
+at every value `v'` the demand `β·(v' − p₀)` maximises `E[(v' − (p₀ + lam·(x + u)))·x]` over
+every order `x`. The integral is reduced to the quadratic by `kyleProfit_integral`. The rule is
+anchored at `p₀`, as in `kyleEquilibriumCoefficients`. -/
+theorem kyleEquilibriumCoefficients_of_profit (h : KyleModel P v u p₀ σ_v σ_u) {β lam : ℝ}
+    (hb : ∀ v' x : ℝ, ∫ ω, (v' - (p₀ + lam * (x + u ω))) * x ∂P
+      ≤ ∫ ω, (v' - (p₀ + lam * (β * (v' - p₀) + u ω))) * (β * (v' - p₀)) ∂P)
+    (he : P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
+          =ᵐ[P] fun ω ↦ p₀ + lam * kyleFlow β v u p₀ ω) :
+    lam = σ_v / (2 * σ_u) ∧ β = σ_u / σ_v := by
+  refine kyleEquilibriumCoefficients h (fun c t ↦ ?_) he
+  have := hb (p₀ + c) t
+  rw [kyleProfit_integral h, kyleProfit_integral h] at this
+  simp only [add_sub_cancel_left] at this
+  linarith
+
+/-- **The linear equilibrium exists.** The pair `β = σ_u/σ_v, lam = σ_v/(2σ_u)` is an
+unrestricted best response at every signal, in the reduced quadratic payoff form, and prices
+the order flow at the conditional expectation of the value. The integral form of the best
+response for this pair is the first conjunct of `kyleEquilibrium_exists`. -/
+theorem existsKyleEquilibrium (h : KyleModel P v u p₀ σ_v σ_u) :
+    ∃ β lam : ℝ, (∀ c t : ℝ, c * (β * c) - lam * (β * c) ^ 2 ≥ c * t - lam * t ^ 2)
+      ∧ (P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
+          =ᵐ[P] fun ω ↦ p₀ + lam * kyleFlow β v u p₀ ω) := by
+  have hlampos : 0 < σ_v / (2 * σ_u) :=
+    div_pos h.σ_v_pos (by linarith [h.σ_u_pos])
+  refine ⟨σ_u / σ_v, σ_v / (2 * σ_u), ?_, ?_⟩
+  · intro c t
+    have hmax : c * t - (σ_v / (2 * σ_u)) * t ^ 2
+        ≤ c ^ 2 / (4 * (σ_v / (2 * σ_u))) := by
+      have h1 : 4 * (σ_v / (2 * σ_u)) * (c * t - (σ_v / (2 * σ_u)) * t ^ 2)
+          ≤ c ^ 2 := by
+        have h2 : (c - 2 * (σ_v / (2 * σ_u)) * t) ^ 2 ≥ 0 := sq_nonneg _
+        nlinarith
+      rw [le_div_iff₀ (by linarith [h.σ_v_pos, h.σ_u_pos])]
+      linarith
+    have hid : c * ((σ_u / σ_v) * c) - (σ_v / (2 * σ_u)) * ((σ_u / σ_v) * c) ^ 2
+        = c ^ 2 / (4 * (σ_v / (2 * σ_u))) := by
+      field_simp
+      ring
+    rw [hid]
+    exact hmax
+  · have heff := kyleMarketEfficiency h (σ_u / σ_v)
+    refine heff.trans ?_
+    refine Filter.Eventually.of_forall fun ω => ?_
+    have hcoef : (σ_u / σ_v) * σ_v ^ 2 / ((σ_u / σ_v) ^ 2 * σ_v ^ 2 + σ_u ^ 2)
+        = σ_v / (2 * σ_u) := by
+      field_simp [h.σ_v_pos.ne', h.σ_u_pos.ne']
+      ring
+    rw [hcoef]
+
+/-- The model bundle from the laws of the value and the noise: `V ∼ N(m, τ²)` and `U ∼ N(0, σ²)`
+independent, as the integral-form statement of the equilibrium states them. -/
+private theorem kyleModel_of_laws {μ : Measure Ω} {m : ℝ} {τ σ : ℝ≥0}
+    (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
+    (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))
+    (hindep : IndepFun V U μ) : KyleModel μ V U m τ σ where
+  σ_v_pos := NNReal.coe_pos.mpr hτ
+  σ_u_pos := NNReal.coe_pos.mpr hσ
+  v_meas := hV
+  u_meas := hU
+  v_gaussian := HasLaw.hasGaussianLaw (μ := gaussianReal m (τ ^ 2)) ⟨hV.aemeasurable, hVlaw⟩
+  u_gaussian := HasLaw.hasGaussianLaw (μ := gaussianReal 0 (σ ^ 2)) ⟨hU.aemeasurable, hUlaw⟩
+  indep := hindep
+  mean_v := by
+    change ∫ ω, id (V ω) ∂μ = m
+    rw [← integral_map (φ := V) (f := id) hV.aemeasurable aestronglyMeasurable_id, hVlaw]
+    simp
+  var_v := by
+    change Var[id ∘ V; μ] = (τ : ℝ) ^ 2
+    rw [← variance_map (X := id) (Y := V) aemeasurable_id hV.aemeasurable, hVlaw]
+    simp [variance_id_gaussianReal]
+  mean_u := by
+    change ∫ ω, id (U ω) ∂μ = 0
+    rw [← integral_map (φ := U) (f := id) hU.aemeasurable aestronglyMeasurable_id, hUlaw]
+    simp
+  var_u := by
+    change Var[id ∘ U; μ] = (σ : ℝ) ^ 2
+    rw [← variance_map (X := id) (Y := U) aemeasurable_id hU.aemeasurable, hUlaw]
+    simp [variance_id_gaussianReal]
+
+/-- **The Kyle linear equilibrium exists, in the integral form.** Let `V ∼ N(m, τ²)` and
+`U ∼ N(0, σ²)` be independent with `τ, σ > 0`. Kyle's strategy `φ(v) = (σ/τ)(v − m)` and pricing
+rule `p(y) = m + (τ/(2σ)) y` form an equilibrium in the sense of the one-period model:
+`φ v` maximises the expected profit `E[(v − p(x + U))·x]` over every order `x`, at every value `v`,
+and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely; the order flow `φ(V) + U` is
+`kyleFlow (σ/τ) V U m`. Uniqueness among all equilibria is an open
+problem and is not claimed. In the notation
+of `KyleModel`, `τ = σ_v` is the standard deviation of the value and `σ = σ_u` that of the
+noise; the profit integral is reduced to the quadratic by `kyleProfit_integral`. -/
+theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0}
+    (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
+    (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))
+    (hindep : IndepFun V U μ) :
+    ∃ φ p : ℝ → ℝ, Measurable φ ∧ Measurable p ∧ (∀ v, φ v = σ / τ * (v - m)) ∧
+      (∀ y, p y = m + τ / (2 * σ) * y) ∧
+      (∀ v x : ℝ,
+        ∫ ω, (v - p (x + U ω)) * x ∂μ ≤ ∫ ω, (v - p (φ v + U ω)) * φ v ∂μ) ∧
+      (fun ω ↦ p (φ (V ω) + U ω)) =ᵐ[μ]
+        μ[V | MeasurableSpace.comap (fun ω ↦ φ (V ω) + U ω) inferInstance] ∧
+      (fun ω ↦ φ (V ω) + U ω) = kyleFlow (σ / τ) V U m := by
+  have h := kyleModel_of_laws hτ hσ hV hU hVlaw hUlaw hindep
+  have hτ' : (0 : ℝ) < τ := NNReal.coe_pos.mpr hτ
+  have hσ' : (0 : ℝ) < σ := NNReal.coe_pos.mpr hσ
+  have hk : (0 : ℝ) < τ / (2 * σ) := by positivity
+  -- the product of the two slopes is `1/2`
+  have hkb : (τ / (2 * σ) : ℝ) * (σ / τ) = 1 / 2 := by field_simp
+  refine ⟨fun v ↦ σ / τ * (v - m), fun y ↦ m + τ / (2 * σ) * y, by fun_prop, by fun_prop,
+    fun _ ↦ rfl, fun _ ↦ rfl, ?_, ?_, rfl⟩
+  · intro v x
+    simp only
+    rw [kyleProfit_integral h, kyleProfit_integral h]
+    have hsq := mul_nonneg hk.le (sq_nonneg (x - σ / τ * (v - m)))
+    have key : ∀ k β c y : ℝ, k * β = 1 / 2 →
+        (c * (β * c) - k * (β * c) ^ 2) - (c * y - k * y ^ 2) = k * (y - β * c) ^ 2 := by
+      intro k β c y hkβ
+      linear_combination (2 * c * y - 2 * c ^ 2 * β) * hkβ
+    have hk2 := key _ _ (v - m) x hkb
+    linarith
+  · have hmk := (kyleMarket_isPricingMeasure h (σ / τ) 1).2 1
+    have hF : kyleFiltration (kyleFlow (σ / τ) V U m) (measurable_kyleFlow h (σ / τ)) 1
+        = MeasurableSpace.comap (kyleFlow (σ / τ) V U m) inferInstance := by
+      simp [kyleFiltration]
+    rw [hF] at hmk
+    change _ =ᵐ[μ] μ[V | MeasurableSpace.comap (kyleFlow (σ / τ) V U m) inferInstance]
+    refine Filter.EventuallyEq.trans (Filter.Eventually.of_forall fun ω => ?_) hmk
+    have hcoef : (σ / τ : ℝ) * τ ^ 2 / ((σ / τ) ^ 2 * τ ^ 2 + σ ^ 2) = τ / (2 * σ) := by
+      field_simp
+      ring
+    simp only [kyleFlow_apply, kylePrice, one_ne_zero, ite_false]
+    rw [hcoef]
+
+/-- The model hypotheses are satisfiable: independent Gaussian coordinates on a product space,
+for every admissible parameter value. -/
+theorem kyleModel_prod (p₀ : ℝ) {σ_v σ_u : ℝ} (hσv : 0 < σ_v) (hσu : 0 < σ_u) :
+    KyleModel ((gaussianReal p₀ (σ_v ^ 2).toNNReal).prod
+        (gaussianReal 0 (σ_u ^ 2).toNNReal))
+      (Prod.fst : ℝ × ℝ → ℝ) Prod.snd p₀ σ_v σ_u := by
+  let τ : ℝ≥0 := ⟨σ_v, hσv.le⟩
+  let σ : ℝ≥0 := ⟨σ_u, hσu.le⟩
+  have hτ : (σ_v ^ 2).toNNReal = τ ^ 2 := by
+    apply NNReal.eq
+    rw [NNReal.coe_pow, Real.coe_toNNReal _ (sq_nonneg _)]
+    rfl
+  have hσ : (σ_u ^ 2).toNNReal = σ ^ 2 := by
+    apply NNReal.eq
+    rw [NNReal.coe_pow, Real.coe_toNNReal _ (sq_nonneg _)]
+    rfl
+  rw [hτ, hσ]
+  exact kyleModel_of_laws (τ := τ) (σ := σ) hσv hσu measurable_fst measurable_snd
+    (by rw [Measure.map_fst_prod, measure_univ, one_smul])
+    (by rw [Measure.map_snd_prod, measure_univ, one_smul])
+    (indepFun_prod (X := id) (Y := id) measurable_id measurable_id)
+
+end MathFin

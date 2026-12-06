@@ -145,7 +145,7 @@ theorem bsV_nonneg
 maturity: `bsV_nonneg` on the standard Gaussian space. -/
 lemma bsV_nonneg_of_pos {S K r σ T : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     0 ≤ bsV K r σ S T :=
-  bsV_nonneg (Q := gaussianReal 0 1) (Z := id) ⟨hS, hK, hσ, hT, HasLaw.id⟩
+  bsV_nonneg (Q := gaussianReal 0 1) (Z := id) ⟨⟨hS, hσ, hT, HasLaw.id⟩, hK⟩
 
 /-- **Put price non-negativity**: `0 ≤ bsP`. Same argument with `(K − S_T)⁺`. -/
 theorem bsP_nonneg
