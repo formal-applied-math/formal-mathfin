@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Probability.Gaussian.BivariateNormalCDF
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Independence.Integration
 
@@ -220,8 +221,8 @@ lemma integral_exp_sub_mul_of_gaussianPair [IsProbabilityMeasure P] {V Z : Ω �
     refine ⟨hR.aemeasurable, ?_⟩
     rw [hR.map_eq_gaussianReal, hmean, hvar]
   have hnn : 0 ≤ Var[V; P] - c ^ 2 := by rw [← hvar]; exact variance_nonneg _ _
-  have := mgf_gaussianReal hlaw 1
-  simp only [mgf, one_mul, Real.coe_toNNReal _ hnn, one_pow, mul_one] at this
+  have := MathFin.integral_exp_mul_of_hasLaw_gaussianReal hlaw 1
+  simp only [one_mul, Real.coe_toNNReal _ hnn, one_pow, mul_one] at this
   rw [this]
 
 /-- **Set integrals of a lognormal factor over `σ(Z)`-sets.** For `(V, Z)` jointly Gaussian with

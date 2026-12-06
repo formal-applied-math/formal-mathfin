@@ -98,13 +98,7 @@ theorem compact_heatFlow_equation {f : ℝ → ℝ} (hf : Continuous f) (hc : Ha
     funext z
     dsimp [g]
     field_simp
-  have hdx : deriv (feynmanU g t) =
-      fun y => ∫ z, g z*((z-y)/t*heatKernel t (z-y)) :=
-    funext (fun y => (hasDerivAt_feynmanU_x ht hgc hgb y).deriv)
-  have heq : deriv (fun s => feynmanU g s x) t = (1/2)*deriv (deriv (feynmanU g t)) x := by
-    rw [(hasDerivAt_feynmanU_t ht hgc hgb x).deriv,hdx,
-      (hasDerivAt_feynmanU_xx ht hgc hgb x).deriv]
-    exact feynmanU_heat_equation ht g x
+  have heq := deriv_feynmanU_t_eq_half_deriv_deriv ht hgc hgb x
   rw [show feynmanU f t = fun y => C*feynmanU g t y from funext (hscale t)]
   simp_rw [hscale]
   rw [deriv_const_mul_field,deriv_const_mul_field',deriv_const_mul_field,heq]

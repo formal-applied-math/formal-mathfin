@@ -94,7 +94,7 @@ Lipschitz coefficients, existence and uniqueness, MSC 60H10, MSC 60H05
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange memLp_uncurry_trim_T ae_fst_mem_Ioc_trimMeasure_T)
+    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -272,7 +272,7 @@ theorem norm_sq_eq_bandEnergy (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
       (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
       = trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
     Measure.restrict_eq_self_of_ae_mem
-      ((ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)).mono fun _ hz ↦
+      ((ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)).mono fun _ hz ↦
           ⟨hz, Set.mem_univ _⟩)
   rw [bandEnergy, lp_two_norm_sq, h]
 
@@ -413,7 +413,7 @@ theorem bandEnergy_driftSimpleProcessLp_le (T : ℝ≥0) (hBmeas : ∀ t, Measur
           bandEnergy T u hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V) ∂timeMeasure
               := by
   have hmemD := memLp_uncurry_driftSimpleProcess (μ := μ) T hBmeas V.val
-  have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) V.val
+  have hmemV := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) V.val
   have hpredD : StronglyMeasurable[(natFiltration hBmeas).predictable]
       (Function.uncurry (driftSimpleProcess hBmeas V.val)) :=
     driftSimpleProcess_isStronglyPredictable hBmeas V.val
@@ -498,7 +498,7 @@ theorem bandEnergy_driftProcessAssembled_le (hB : IsPreBrownianReal B μ) (T : �
       rw [driftProcessAssembled_simpleAssembly,
         bandEnergy_itoProcessAssembled hB T hBmeas hBcont _ hsT]
       exact bandEnergy_driftSimpleProcessLp_le T hBmeas V hsT
-  exact DenseRange.induction_on (simpleAssembly_T_denseRange (μ := μ) T (natFiltration hBmeas)) g
+  exact DenseRange.induction_on (simpleAssemblyT_denseRange (μ := μ) T (natFiltration hBmeas)) g
     (isClosed_le hc1 hc2) key
 
 /-- **The coefficient composition, band by band.** Pointwise `|f x − f y| ≤ L|x − y|` integrates

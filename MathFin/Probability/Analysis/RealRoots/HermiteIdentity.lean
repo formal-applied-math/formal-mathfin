@@ -56,7 +56,8 @@ private theorem unit_trace_signature (f q : ℝ[X]) (hf : IsUnit f) :
   simp [formSignature, ← sigPos_neg, Nat.eq_zero_of_le_zero hp, Nat.eq_zero_of_le_zero hn]
 
 /-- A unit polynomial has no roots. -/
-theorem roots_eq_zero_of_isUnit (f : ℝ[X]) (hf : IsUnit f) : f.roots = 0 := by
+theorem roots_eq_zero_of_isUnit {R : Type*} [CommRing R] [IsDomain R] (f : R[X])
+    (hf : IsUnit f) : f.roots = 0 := by
   apply Multiset.card_eq_zero.mp
   exact Nat.eq_zero_of_le_zero ((card_roots' f).trans_eq (natDegree_eq_zero_of_isUnit hf))
 

@@ -46,7 +46,7 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasure_T)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM
@@ -246,7 +246,7 @@ theorem ito_formula_itoProcess (hBmeas : ∀ t, Measurable (B t))
   -- reduce off `[0, T]`: the cutoff is the identity, with unit slope
   refine ⟨gfx, ?_, ?_⟩
   · -- the trim charges only `(0, T] × Ω`, where `φₙ = id`, so the cutoff leaves the integrand
-    filter_upwards [hname, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T (natFiltration hBmeas)] with z hz
+    filter_upwards [hname, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)] with z hz
         hmem
     have hzn : (z.1 : ℝ) ≤ (n : ℝ) := le_trans (by exact_mod_cast hmem.2) hTn
     rw [hz, S.cut_eq_id_of_abs_le (x := (z.1 : ℝ))

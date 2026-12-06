@@ -37,9 +37,7 @@ of measure.
 The first three identify a tilted law by computing one function. Their users: the Esscher
 transform of the jump-diffusion log-return law (`jumpDiffusionIncrementLaw_tilted`) uses all three;
 the Gaussian increments of `isBrownianOn_of_expMartingale` are identified by
-`measure_eq_of_mgf_id_eq`; and the identification of the Lévy measure from the law
-(`jumpDiffusionIncrementLaw_eq_iff`) applies `measure_eq_of_mgf_id_eventuallyEq` to finite measures
-that are not probability laws. The Gaussian tilt gives the static Girsanov change of measure
+`measure_eq_of_mgf_id_eq`. The Gaussian tilt gives the static Girsanov change of measure
 (`gaussianReal_withDensity_esscher`, its case `N(0, 1)`), the change of drift of a jump-diffusion
 law (`jumpDiffusionIncrementLaw_absolutelyContinuous`), the no-jump tilt
 (`jumpDiffusionIncrementLaw_zero_tilted`) and Merton's tilted jumps (`mertonJump_tilted`).

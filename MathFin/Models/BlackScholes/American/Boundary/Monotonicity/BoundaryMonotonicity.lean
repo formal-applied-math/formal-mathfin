@@ -20,10 +20,11 @@ does not assert a strictly negative boundary speed at every positive time.
 
 ## Main results
 
-* `boundary_antitoneOn_of_monotoneOn`: for a `ContinuousBoundaryPutSolution` whose price is
-  monotone in time on `[0, ∞)`, the exercise boundary is antitone on `[0, ∞)`.
-* `boundary_antitoneOn`: the same for a `DividendPutSolution`, whose price is monotone in time
-  (`price_monotoneOn`).
+* `MonotonePutSolution.boundary_antitoneOn`: for a `MonotonePutSolution`, a
+  `ContinuousBoundaryPutSolution` whose price is monotone in time on `[0, ∞)`, the exercise
+  boundary is antitone on `[0, ∞)`.
+* `DividendPutSolution.monotonePutSolution`, `DividendPutSolution.boundary_antitoneOn`: a
+  `DividendPutSolution` is one, its price being monotone in time (`price_monotoneOn`).
 * `boundary_deriv_nonpos`: at every time `t > 0`, the boundary derivative is nonpositive.
 * `boundary_deriv_neg_of_curvature_neg`: at a time `t > 0` where the second derivative of the
   boundary is negative, the first derivative is strictly negative.
@@ -41,15 +42,14 @@ namespace MathFin.BlackScholes.AmericanPut.Boundary
 open Set Filter
 open scoped Topology
 
-namespace ContinuousBoundaryPutSolution
+namespace MonotonePutSolution
 
 variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 
 /-- A price that is monotone in time has an antitone exercise boundary. The classical track
 (`DividendPutSolution.price_monotoneOn`) and the stopping track (`canonicalPrice_monotone_time`)
 prove the monotonicity by different arguments; this step is shared. -/
-theorem boundary_antitoneOn_of_monotoneOn (hp : ContinuousBoundaryPutSolution k h p b)
-    (hmono : ∀ x, MonotoneOn (p x) (Ici 0)) : AntitoneOn b (Ici 0) := by
+theorem boundary_antitoneOn (hp : MonotonePutSolution k h p b) : AntitoneOn b (Ici 0) := by
   intro s hs t ht hst
   change 0 ≤ s at hs
   change 0 ≤ t at ht
@@ -62,19 +62,23 @@ theorem boundary_antitoneOn_of_monotoneOn (hp : ContinuousBoundaryPutSolution k 
     by_contra hn
     have hboundary : b s < b t := lt_of_not_ge hn
     have hcontinue := hp.continuation (b t) s hspos hboundary
-    have hprice := hmono (b t) (mem_Ici.mpr hspos.le) (mem_Ici.mpr htpos.le) hst
+    have hprice := hp.price_monotoneOn (b t) (mem_Ici.mpr hspos.le) (mem_Ici.mpr htpos.le) hst
     rw [hp.exercise (b t) t htpos le_rfl] at hprice
     have hpayoff : 1-Real.exp (b t) ≤ putPayoff (b t) := le_max_left _ _
     linarith
 
-end ContinuousBoundaryPutSolution
+end MonotonePutSolution
 
 namespace DividendPutSolution
 
 variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 
+/-- The classical contract's price is monotone in time (`price_monotoneOn`). -/
+theorem monotonePutSolution (hp : DividendPutSolution k h p b) : MonotonePutSolution k h p b :=
+  ⟨hp.toContinuousBoundaryPutSolution, hp.price_monotoneOn⟩
+
 theorem boundary_antitoneOn (hp : DividendPutSolution k h p b) : AntitoneOn b (Ici 0) :=
-  hp.boundary_antitoneOn_of_monotoneOn hp.price_monotoneOn
+  hp.monotonePutSolution.boundary_antitoneOn
 
 theorem boundary_deriv_nonpos (hp : DividendPutSolution k h p b) {t : ℝ} (ht : 0 < t) :
     deriv b t ≤ 0 := by

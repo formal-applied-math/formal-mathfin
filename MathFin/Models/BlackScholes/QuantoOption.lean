@@ -122,18 +122,9 @@ theorem quantoOption_of_gaussian
       = σ_FX ^ 2 * (1 - ρ ^ 2) * T := quantoOrthogonalLoading_sq hρ hT.le σ_FX
   have hres : ∫ ω, Real.exp (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T * Z_perp ω
         - σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2) ∂μ = 1 := by
-    have hfun : (fun ω ↦ Real.exp (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T * Z_perp ω
-          - σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2))
-        = fun ω ↦ Real.exp (-(σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2)) *
-          Real.exp (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T * Z_perp ω) := by
-      funext ω
-      rw [← Real.exp_add]
-      congr 2
-      ring
-    rw [hfun, integral_const_mul, integral_exp_mul_stdNormal hZperp
-      (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T), ← Real.exp_add, hb2]
-    rw [show -(σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2) + σ_FX ^ 2 * (1 - ρ ^ 2) * T / 2 = 0 from by ring,
-      Real.exp_zero]
+    have h := integral_exp_mul_sub_sq_div_two_stdNormal hZperp
+      (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T)
+    rwa [hb2] at h
   -- static Girsanov: under the Esscher tilt at `c`, `Z_S − c` carries `BSCallHyp` at the
   -- quanto-adjusted drift
   obtain ⟨Q, _, hQeq, hbs⟩ :=

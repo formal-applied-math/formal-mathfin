@@ -407,8 +407,7 @@ theorem integral_exp_hwD_forwardMeasure [IsProbabilityMeasure μ] {B : NNReal �
         (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω)) = 1 := by
   have hlaw := gaussianReal_sub_const
     (HullWhite.shortRate_hasLaw_forwardMeasure hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S) (f0 S)
-  have hm := mgf_gaussianReal hlaw (-b)
-  simp only [mgf] at hm
+  have hm := integral_exp_mul_of_hasLaw_gaussianReal hlaw (-b)
   have hfac (ω : Ω) : Real.exp (hwD b (vasicekSDEVariance σ κ S)
       - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
       = Real.exp (hwD b (vasicekSDEVariance σ κ S))

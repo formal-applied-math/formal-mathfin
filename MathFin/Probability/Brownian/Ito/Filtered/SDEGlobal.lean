@@ -17,6 +17,10 @@ L². This file realizes that equivalence class as a predictable process with alm
 continuous paths satisfying the stochastic integral equation simultaneously for all times
 up to the horizon. The construction uses the band energy of MathFin.SDEExistence.
 
+Like `LipschitzSDE`, this file works on the **natural filtration** `natFiltration hBmeas` of the
+Brownian motion `B` (`IsPreBrownianReal`), not on an arbitrary filtration for which `B` is a
+filtered Brownian motion.
+
 ## Main results
 
 * `fixedPoint_pathwise_decomposition`
@@ -82,7 +86,7 @@ variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
 
 /-- Restricting the horizon measure to a sub-band. -/
-theorem timeMeasure_T_restrict_Ioc {t : ℝ≥0} (htT : t ≤ T) :
+theorem timeMeasureT_restrict_Ioc {t : ℝ≥0} (htT : t ≤ T) :
     (timeMeasureT T).restrict (Set.Ioc 0 t) = timeMeasure.restrict (Set.Ioc 0 t) := by
   rw [timeMeasureT, Measure.restrict_restrict measurableSet_Ioc,
     Set.inter_eq_left.mpr (Set.Ioc_subset_Ioc_right htT)]
@@ -119,7 +123,7 @@ theorem integral_driftSlice_sq_le
     rw [hω]
     have hmemω : MemLp (fun u => φ (u, ω)) 2 (timeMeasure.restrict (Set.Ioc 0 s)) := by
       rw [memLp_two_iff_integrable_sq (hmeas_slice ω).aestronglyMeasurable]
-      rw [← timeMeasure_T_restrict_Ioc T hsT]
+      rw [← timeMeasureT_restrict_Ioc T hsT]
       exact hsl.restrict
     letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 s)) :=
       ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩

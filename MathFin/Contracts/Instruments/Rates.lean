@@ -28,7 +28,8 @@ Statically, a cap less a floor is the schedule of swaplets `δ (L − K)`
 
 ## Main results
 
-* `cap_sub_floor_equiv`: a cap less a floor is a schedule of swaplets, with no model.
+* `cap_sub_floor_equiv`, `mk_cap_sub_floor`: a cap less a floor is a schedule of swaplets, with no
+  model, as an equivalence and as an identity in the module of contracts up to equivalence.
 
 ## References
 
@@ -54,7 +55,7 @@ variable {ι : Type*}
 /-- The payoff of a **caplet**: `δ (L − K)⁺`, where the underlying `ℓ` carries the
 simply-compounded forward rate `L(T₀, T₁)`, observed at its reset date `T₀`. -/
 noncomputable def capletPayoff (ℓ : ι) (T₀ : ℝ≥0) (δ K : ℝ) : Payoff ι :=
-  .mul (.const δ) (.max (.sub (.obs ℓ T₀) (.const K)) (.const 0))
+  .mul (.const δ) ((Payoff.obs ℓ T₀).call K)
 
 /-- A **caplet**: pays `δ (L(T₀, T₁) − K)⁺` at `T₁`, with accrual `δ` and rate `L` observed at
 `T₀`. -/
@@ -69,7 +70,7 @@ noncomputable def cap (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n :
 /-- The payoff of a **floorlet**: `δ (K − L)⁺`, where the underlying `ℓ` carries the
 simply-compounded forward rate `L(T₀, T₁)`, observed at its reset date `T₀`. -/
 noncomputable def floorletPayoff (ℓ : ι) (T₀ : ℝ≥0) (δ K : ℝ) : Payoff ι :=
-  .mul (.const δ) (.max (.sub (.const K) (.obs ℓ T₀)) (.const 0))
+  .mul (.const δ) ((Payoff.obs ℓ T₀).put K)
 
 /-- A **floorlet**: pays `δ (K − L(T₀, T₁))⁺` at `T₁`, with accrual `δ` and rate `L` observed at
 `T₀`. -/
@@ -81,18 +82,28 @@ paying `δ (K − Lᵢ)⁺` at `T (i + 1)`, where `ℓ i` carries the rate `L(T 
 noncomputable def floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) : Contract ι :=
   payFlows (fun i ↦ T (i + 1)) (fun i ↦ floorletPayoff (ℓ i) (T i) δ K) n
 
+/-- **Cap–floor parity in the module of contracts up to static equivalence**: the class of a cap
+less the class of a floor is the class of the schedule of swaplets `δ (L − K)`. Caplet `i` less
+floorlet `i` is put–call parity on the observed rate (`Payoff.eval_call_sub_put`), carried through
+the schedule by `mk_payFlows_sub`. -/
+theorem mk_cap_sub_floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :
+    Contract.Static.mk (cap ℓ T δ K n) - Contract.Static.mk (floor ℓ T δ K n)
+      = Contract.Static.mk (payFlows (fun i ↦ T (i + 1))
+          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n) := by
+  rw [cap, floor, ← mk_payFlows_sub]
+  refine Contract.Static.mk_eq_mk.2 (payFlows_equiv_of_eval_eq _ n fun i _ s ↦ ?_)
+  have h := Payoff.eval_call_sub_put s (.obs (ℓ i) (T i)) K
+  simp only [capletPayoff, floorletPayoff, Payoff.eval] at h ⊢
+  linear_combination δ * h
+
 /-- **A cap less a floor is a schedule of swaplets**, statically: caplet `i` less floorlet `i` pays
 `δ (Lᵢ − K)` at `T (i + 1)`, since `(L − K)⁺ − (K − L)⁺ = L − K`. -/
 theorem cap_sub_floor_equiv (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :
     (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))
       ≈ payFlows (fun i ↦ T (i + 1))
-          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n := fun D s ↦ by
-  rw [Contract.pathPV_both, Contract.pathPV_scale, cap, floor, pathPV_payFlows, pathPV_payFlows,
-    pathPV_payFlows, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [capletPayoff, floorletPayoff, Payoff.eval]
-  have h := max_zero_sub_max_neg_zero_eq_self (s (ℓ i) (T i) - K)
-  rw [neg_sub] at h
-  linear_combination D (T (i + 1)) * δ * h
+          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=
+  Contract.Static.mk_eq_mk.1 (by
+    rw [Contract.Static.mk_both, Contract.Static.mk_scale, neg_one_smul, ← sub_eq_add_neg]
+    exact mk_cap_sub_floor ℓ T δ K n)
 
 end MathFin.Contracts

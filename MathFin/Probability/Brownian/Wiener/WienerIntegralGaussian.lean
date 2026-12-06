@@ -345,10 +345,8 @@ theorem covariance_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
       (Lp.memLp (wienerIntegralLp B hB T g)), integral_wienerIntegralLp hB T f,
     zero_mul, sub_zero,
     ← (LinearMap.norm_map_iff_inner_map_map (𝕜 := ℝ) (wienerIntegralLp B hB T)).1
-      (wienerIntegralLp_norm hB T) f g, L2.inner_def]
-  exact integral_congr_ae (.of_forall fun ω ↦ by
-    simp only [Pi.mul_apply, RCLike.inner_apply, conj_trivial]
-    ring)
+      (wienerIntegralLp_norm hB T) f g]
+  exact (inner_eq_integral_mul _ _).symm
 
 end WienerIntegralL2
 end MathFin

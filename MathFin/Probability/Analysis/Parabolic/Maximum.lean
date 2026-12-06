@@ -23,7 +23,7 @@ bounded velocity at the terminal time. It is the comparison tool behind the rest
 
 ## Main results
 
-* `second_deriv_nonpos_at_local_max`, `deriv_nonneg_at_left_max`: a continuous function has
+* `IsLocalMax.deriv_deriv_nonpos`, `deriv_nonneg_at_left_max`: a continuous function has
   nonpositive second derivative at a local maximum, and a function differentiable at `t` that
   is maximal there from the left has nonnegative derivative at `t`.
 * `movingStrip_isCompact`: for `b` continuous on `[a, T]` with `b ≤ R`, `movingStrip b R a T` is
@@ -49,7 +49,7 @@ open scoped Topology
 /-- A local spatial maximum has nonpositive second derivative. Continuity of
 the function suffices; if the second derivative were positive, the second
 derivative test and the maximum would make the function locally constant. -/
-theorem second_deriv_nonpos_at_local_max {f : ℝ → ℝ} {x : ℝ}
+theorem _root_.IsLocalMax.deriv_deriv_nonpos {f : ℝ → ℝ} {x : ℝ}
     (hm : IsLocalMax f x) (hc : ContinuousAt f x) : deriv (deriv f) x ≤ 0 := by
   by_contra hn
   have hp : 0 < deriv (deriv f) x := lt_of_not_ge hn
@@ -159,7 +159,7 @@ theorem strict_parabolic_maximum {u D : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {
     filter_upwards [htime] with s hs
     exact hmax hs
   have hdt := deriv_nonneg_at_left_max (htd w.1 w.2 hat hwT hbx hxR) hmt
-  have hdxx := second_deriv_nonpos_at_local_max hmspace hcspace
+  have hdxx := hmspace.deriv_deriv_nonpos hcspace
   have hineq := hpde w.1 w.2 hat hwT hbx hxR
   rw [hmspace.deriv_eq_zero, mul_zero, add_zero] at hineq
   linarith

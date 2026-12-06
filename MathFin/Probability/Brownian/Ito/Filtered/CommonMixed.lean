@@ -192,14 +192,14 @@ theorem IndependentPair.inner_itoIntegral (h : IndependentPair ℱ B Z μ) (T : 
   have hv (V : TBoundedSP T ℱ) :
       (fun g => ⟪itoIntegralCLMT h.left T (simpleAssemblyT (μ := μ) T ℱ V),
         itoIntegralCLMT h.right T g⟫_ℝ) = (fun _ => (0 : ℝ)) := by
-    apply (simpleAssembly_T_denseRange (μ := μ) T ℱ).equalizer
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
       (continuous_const.inner (itoIntegralCLMT h.right T).continuous) continuous_const
     funext W
-    simp only [Function.comp_apply, itoIntegralCLM_T_simpleAssembly]
+    simp only [Function.comp_apply, itoIntegralCLMT_simpleAssembly]
     exact h.inner_itoSimpleLp V.val W.val
   have he : (fun f => ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ) =
       (fun _ => (0 : ℝ)) := by
-    apply (simpleAssembly_T_denseRange (μ := μ) T ℱ).equalizer
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
       ((itoIntegralCLMT h.left T).continuous.inner continuous_const) continuous_const
     funext V
     exact congrFun (hv V) g

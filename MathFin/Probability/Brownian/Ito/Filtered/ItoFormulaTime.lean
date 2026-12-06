@@ -57,17 +57,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 section Tools
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
-omit [IsProbabilityMeasure μ] in
-/-- Processes with a.s. continuous paths on `[0,T]` that agree a.s. at each time of `[0,T]` agree
-a.s. at all times of `[0,T]` simultaneously. -/
-theorem ae_forall_eq_of_continuousOn {X Y : ℝ≥0 → Ω → ℝ}
-    (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t => X t ω) (Set.Icc 0 T))
-    (hY : ∀ᵐ ω ∂μ, ContinuousOn (fun t => Y t ω) (Set.Icc 0 T))
-    (h : ∀ t ≤ T, X t =ᵐ[μ] Y t) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
-  exact (LocalisationInMeasure.ae_forall_eq_of_continuousOn hX hY
-    fun t ht ↦ h t ht.2).mono fun ω hω t ht ↦ hω t ⟨zero_le, ht⟩
-
 /-- A trim-a.e. property holds, for a.e. `ω`, at a.e. time. -/
 theorem ae_ae_of_ae_trim {p : ℝ≥0 × Ω → Prop}
     (h : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p z) :
@@ -128,7 +117,7 @@ theorem driftContinuousMod_bandRestrict (φ : Lp ℝ 2 (trimMeasureT (μ := μ) 
   have h3' : ∀ᵐ u ∂timeMeasure.restrict (Set.Ioc 0 s),
       bandRestrict (μ := μ) T 0 t hBmeas φ (u, ω)
         = (Set.Ioc 0 t).indicator (fun u => φ (u, ω)) u := by
-    rw [← timeMeasure_T_restrict_Ioc T hs]
+    rw [← timeMeasureT_restrict_Ioc T hs]
     refine ae_restrict_of_ae ?_
     filter_upwards [h3] with u hu
     rw [hu]
@@ -297,7 +286,7 @@ theorem ito_formula_L2_at (x₀ : ℝ) (β γ : Lp ℝ 2 (trimMeasureT (μ := μ
         f' (Y u ω) * βt (u, ω) + 1 / 2 * (f'' (Y u ω) * γt (u, ω) ^ 2)
           = (Set.Ioc 0 t).indicator
               (fun u => f' (X u ω) * β (u, ω) + 1 / 2 * (f'' (X u ω) * γ (u, ω) ^ 2)) u := by
-      filter_upwards [hb, hg, ae_le_T_timeMeasure_T T] with u hbu hgu huT
+      filter_upwards [hb, hg, ae_le_T_timeMeasureT T] with u hbu hgu huT
       rw [hbu, hgu]
       by_cases hu : u ∈ Set.Ioc 0 t
       · rw [Set.indicator_of_mem hu, Set.indicator_of_mem hu, one_mul, one_mul, hy u huT,

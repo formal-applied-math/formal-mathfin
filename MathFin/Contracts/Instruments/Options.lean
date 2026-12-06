@@ -8,6 +8,7 @@ module
 public import MathFin.Contracts.Core
 public import MathFin.Contracts.Instruments.CallPayoff
 public import MathFin.Contracts.Instruments.FixedIncome
+public import Mathlib.Tactic.Module
 
 /-!
 # Options, as contracts
@@ -56,8 +57,9 @@ legs needs only their integrability (`Pricing/Parity.lean`).
   gap call, and a call, is an asset-or-nothing call less cash-or-nothing calls.
 * `straddle_equiv` — a straddle pays the distance `max (S_T − K) (K − S_T)` to its strike.
 * `strangle_equiv` — for `K₁ ≤ K₂` a strangle pays the distance from `S_T` to the band `[K₁, K₂]`.
-* `boxSpread_equiv` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity at `K₁` less
-  put–call parity at `K₂`.
+* `boxSpread_equiv`, `mk_boxSpread` — a box spread is `K₂ − K₁` zero-coupon bonds: put–call parity
+  at `K₁` less put–call parity at `K₂`, as an identity in the module of contracts up to static
+  equivalence.
 * `upAndIn_add_upAndOut_equiv` — the knock-in and the knock-out together are the vanilla.
 * `pathPV_butterfly_nonneg` — a butterfly pays a nonnegative amount on every path.
 * `cappedCall_payoff_eq` — for `K₁ ≤ K₂`, `cappedCall K₁ K₂ T` pays the capped payoff.
@@ -109,7 +111,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- The European call payoff `max (S_T - K) 0`, on its own so that every consumer builds against
 the same term rather than re-spelling it. -/
 noncomputable def europeanCallPayoff (K : ℝ) (T : ℝ≥0) : Payoff Unit :=
-  .max (.sub (.obs () T) (.const K)) (.const 0)
+  (Payoff.obs () T).call K
 
 /-- The reified European call: pays `max (S_T - K) 0` at maturity `T`. -/
 noncomputable def europeanCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
@@ -118,7 +120,7 @@ noncomputable def europeanCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
 /-- The European put payoff `max (K - S_T) 0`. As a family in `T` it is the exercise right of the
 American put (`Market.americanPrice`). -/
 noncomputable def europeanPutPayoff (K : ℝ) (T : ℝ≥0) : Payoff Unit :=
-  .max (.sub (.const K) (.obs () T)) (.const 0)
+  (Payoff.obs () T).put K
 
 /-- The reified European put: pays `max (K - S_T) 0` at maturity `T`. -/
 noncomputable def europeanPut (K : ℝ) (T : ℝ≥0) : Contract Unit :=
@@ -331,27 +333,46 @@ theorem cappedCall_payoff_eq {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) {T : ℝ≥0}
 
 /-- **A call is a put plus a forward**, statically: along any scenario and for any discount, the
 call struck at `K` pays what the put struck at `K` and the forward struck at `K` pay together,
-`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. -/
+`max (S_T − K) 0 = max (K − S_T) 0 + (S_T − K)`. No model is involved. It is put–call parity on the
+observable `S_T` (`Contract.pay_call_equiv`). -/
 theorem europeanCall_equiv_put_add_forward (K : ℝ) (T : ℝ≥0) :
-    europeanCall K T ≈ (europeanPut K T).both (forward K T) := fun D s ↦ by
-  simp only [europeanCall, europeanCallPayoff, europeanPut, europeanPutPayoff, forward,
-    Contract.pathPV_both, Contract.pathPV_pay, Payoff.eval]
-  have h := max_zero_sub_max_neg_zero_eq_self (s () T - K)
-  rw [neg_sub] at h
-  linear_combination D T * h
+    europeanCall K T ≈ (europeanPut K T).both (forward K T) :=
+  Contract.pay_call_equiv T (.obs () T) K
 
-/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically: put–call parity
-(`europeanCall_equiv_put_add_forward`) turns the bull call spread into the bear put spread's
-opposite plus the forward at `K₁` less the forward at `K₂`, and the two forwards together pay
-`K₂ − K₁` at `T`. -/
-theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
-    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) := by
-  refine Setoid.trans (Contract.both_congr (Contract.both_congr
-    (europeanCall_equiv_put_add_forward K₁ T)
-    (Contract.scale_congr (-1) (europeanCall_equiv_put_add_forward K₂ T))) (Setoid.refl _))
-    fun D s ↦ ?_
-  simp only [forward, Contract.pathPV_both, Contract.pathPV_scale, Contract.pathPV_pay, Payoff.eval]
+/-- Put–call parity in the module of contracts up to static equivalence: the class of the call is
+the class of the put plus the class of the forward. -/
+theorem mk_europeanCall (K : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (europeanCall K T)
+      = Contract.Static.mk (europeanPut K T) + Contract.Static.mk (forward K T) :=
+  Contract.Static.mk_eq_mk.2 (europeanCall_equiv_put_add_forward K T)
+
+/-- The forwards at two strikes differ by the strike gap in zero-coupon bonds, in the module of
+contracts up to static equivalence. -/
+theorem mk_forward_sub_forward (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (forward K₁ T) - Contract.Static.mk (forward K₂ T)
+      = (K₂ - K₁) • Contract.Static.mk (zeroCouponBond T : Contract Unit) := by
+  apply Contract.Static.pvₗ_injective
+  funext D s
+  simp only [map_sub, map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+    Contract.Static.pvₗ_mk, forward, Contract.pathPV_pay, pathPV_zeroCouponBond, Payoff.eval]
   ring
+
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, as an identity in the module of contracts up to
+static equivalence: put–call parity at `K₁` less put–call parity at `K₂` (`mk_europeanCall`), the
+puts cancelling against the capped call's calls, leaves the forwards' difference
+(`mk_forward_sub_forward`). -/
+theorem mk_boxSpread (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    Contract.Static.mk (boxSpread K₁ K₂ T)
+      = (K₂ - K₁) • Contract.Static.mk (zeroCouponBond T : Contract Unit) := by
+  rw [← mk_forward_sub_forward]
+  simp only [boxSpread, cappedCall, Contract.Static.mk_both, Contract.Static.mk_scale,
+    mk_europeanCall]
+  module
+
+/-- **A box spread is `K₂ − K₁` zero-coupon bonds**, statically. -/
+theorem boxSpread_equiv (K₁ K₂ : ℝ) (T : ℝ≥0) :
+    boxSpread K₁ K₂ T ≈ (zeroCouponBond T).scale (K₂ - K₁) :=
+  Contract.Static.mk_eq_mk.1 (by rw [Contract.Static.mk_scale]; exact mk_boxSpread K₁ K₂ T)
 
 /-! ### Digitals -/
 

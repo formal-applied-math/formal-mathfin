@@ -86,7 +86,7 @@ lemma hasDerivAt_bondPortfolioDur_r
     -- each summand's rate-derivative is the ZCB duration atom `ZCB.hasDerivAt_zcbFormula_r`
     -- scaled by the duration weight `w i · (T i − t)`.
     have h := (hasDerivAt_zcbFormula_r t (T i) r).const_mul (w i * (T i - t))
-    simp only [zcbFormula] at h
+    simp only [zcbFormula, constantRateFactor] at h
     convert h using 1; ring
   have h_raw := HasDerivAt.fun_sum h_each
   rw [Finset.sum_neg_distrib] at h_raw

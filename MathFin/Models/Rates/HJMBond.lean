@@ -106,7 +106,7 @@ theorem value_fixedFlows_hjm_flat (M : HJMModel μ hB hBmeas H) {r : ℝ}
         setIntegral_congr_fun measurableSet_Ioc (f := fun u ↦ M.shortRate u ω) (g := fun _ ↦ r)
           (fun u _ ↦ hflat u u ω le_rfl), setIntegral_const, Measure.real_def, timeMeasure_Ioc,
         ENNReal.toReal_ofReal (by simp), smul_eq_mul, mul_comm] <;> simp
-    rw [HJM.HJMModel.discount, shortRateDiscount, hint, zcbFormula]
+    rw [HJM.HJMModel.discount, shortRateDiscount, hint, zcbFormula, constantRateFactor]
     simp
   exact value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ zcbFormula r 0 s) X t c n
     (fun i _ ↦ by simp [zeroCurve, hD]) fun i _ ↦ (zcbFormula_pos r 0 (t i)).ne'

@@ -12,7 +12,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Simple processes are dense in the bracket-weighted predictable `L²`
 
-`simpleAssembly_T_denseRange` puts the simple processes densely inside
+`simpleAssemblyT_denseRange` puts the simple processes densely inside
 `L²(trim_T)`. The Itô integral against `M = φ●B` lives on the **weighted** space
 `L²(φ²·trim_T)` instead — `φ²ds` being the bracket `d⟨M⟩` — and its characterisation as *the*
 stochastic integral, as well as the passage from simple strategies to general ones, both need
@@ -67,9 +67,9 @@ stochastic integral construction, predictable rectangles, MSC 60H05, MSC 60G07
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    simpleAssembly_T_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
+    simpleAssemblyT_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
     memLp_uncurry_of_isFiniteMeasure predictableRect setIntegral_eq_zero_of_orthogonal_pred
-    setIntegral_eq_setIntegral_inter_supp iocSPT uncurry_iocSP_T_eq)
+    setIntegral_eq_setIntegral_inter_supp iocSPT uncurry_iocSPT_eq)
 namespace MathFin
 namespace PredictableDensityGeneral
 
@@ -141,7 +141,7 @@ lemma inner_simpleAssemblyOfMeasure_iocSPHorizon (T : ℝ≥0) (hBmeas : ∀ t, 
         (trimMeasureT (μ := μ) T (natFiltration hBmeas)) f)
         (iocSPT (natFiltration hBmeas) hab hbT hF) : ℝ≥0 × Ω → ℝ) z
           = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by
-      rw [hz, uncurry_iocSP_T_eq (natFiltration hBmeas) hab hbT hF]
+      rw [hz, uncurry_iocSPT_eq (natFiltration hBmeas) hab hbT hF]
     rw [hSA]
     change (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z = _
     by_cases hz_in : z ∈ Set.Ioc a b ×ˢ F

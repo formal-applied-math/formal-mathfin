@@ -111,8 +111,9 @@ theorem lifeAnnuityDue_const {r m : ℝ} (n : ℕ) (hv : Real.exp (-(r + m)) ≠
       (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) := by
   rw [← annuityDue_closed_form _ n hv, lifeAnnuityDue]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [zcbFormula, survivalFromForce, survivalFromIntensity, cumulativeIntensity,
-    intervalIntegral.integral_const, ← Real.exp_add, ← Real.exp_nat_mul, smul_eq_mul]
+  rw [zcbFormula, constantRateFactor, survivalFromForce, survivalFromIntensity,
+    cumulativeIntensity, intervalIntegral.integral_const, ← Real.exp_add, ← Real.exp_nat_mul,
+    smul_eq_mul]
   congr 1
   ring
 

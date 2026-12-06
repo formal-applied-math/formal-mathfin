@@ -92,7 +92,7 @@ theorem pathPV_fixedFlows_zcbFormula (s : Scenario ι) (n : ℕ) (c r : ℝ) (Δ
         (fun τ ↦ zcbFormula r 0 τ) s = annuityValue n c r Δt := by
   rw [pathPV_fixedFlows, annuityValue]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  simp only [zcbFormula, sub_zero, NNReal.coe_mul, NNReal.coe_add,
+  simp only [zcbFormula, constantRateFactor, sub_zero, NNReal.coe_mul, NNReal.coe_add,
      NNReal.coe_natCast, NNReal.coe_one]
   ring
 

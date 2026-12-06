@@ -194,10 +194,10 @@ lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
     Integrable (fun ω ↦ itoContinuousMod T hW.measurable_eval φ t ω) μ ∧
       ∫ ω, itoContinuousMod T hW.measurable_eval φ t ω ∂μ = 0 := by
   have h1 := itoContinuousMod_modification hW T hW.measurable_eval hWc φ htT
-  rw [← itoIntegralCLM_T_restrictKernel hW htT hW.measurable_eval] at h1
+  rw [← itoIntegralCLMT_restrictKernel hW htT hW.measurable_eval] at h1
   refine ⟨((Lp.memLp _).integrable one_le_two).congr h1.symm, ?_⟩
   rw [integral_congr_ae h1]
-  exact integral_itoIntegralCLM_T hW t hW.measurable_eval _
+  exact integral_itoIntegralCLMT hW t hW.measurable_eval _
 
 /-! ### The Yamada estimate on the common filtration -/
 

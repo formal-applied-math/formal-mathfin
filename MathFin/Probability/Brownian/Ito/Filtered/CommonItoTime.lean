@@ -106,7 +106,7 @@ lemma restrictKernel_mulKernel {s T : ℝ≥0} (hsT : s ≤ T) {w : ℝ≥0 → 
     restrictKernel hsT (mulKernel T hwP hC φ) = mulKernel s hwP hC (restrictKernel hsT φ) := by
   refine Lp.ext ?_
   filter_upwards [coeFn_restrictKernel hsT (mulKernel T hwP hC φ),
-    ae_mono (trimMeasure_T_mono hsT) (coeFn_mulKernel T hwP hC φ),
+    ae_mono (trimMeasureT_mono hsT) (coeFn_mulKernel T hwP hC φ),
     coeFn_mulKernel s hwP hC (restrictKernel hsT φ), coeFn_restrictKernel hsT φ]
     with p h1 h2 h3 h4
   rw [h1, h2, h3, h4]
@@ -125,8 +125,8 @@ lemma ItoProc.restrict {ι : Type*} [Countable ι] {hP : IndependentPair ℱ B Z
     exact (hω i).mono (Set.Icc_subset_Icc le_rfl htT)
   diffB i := contProcess_mono htT (hY.diffB i)
   diffZ i := contProcess_mono htT (hY.diffZ i)
-  kerB i := (coeFn_restrictKernel htT (φB i)).trans (ae_mono (trimMeasure_T_mono htT) (hY.kerB i))
-  kerZ i := (coeFn_restrictKernel htT (φZ i)).trans (ae_mono (trimMeasure_T_mono htT) (hY.kerZ i))
+  kerB i := (coeFn_restrictKernel htT (φB i)).trans (ae_mono (trimMeasureT_mono htT) (hY.kerB i))
+  kerZ i := (coeFn_restrictKernel htT (φZ i)).trans (ae_mono (trimMeasureT_mono htT) (hY.kerZ i))
   eq := by
     have h1 := ae_all_iff.mpr fun i => itoContinuousMod_restrictKernel hP.left hBc htT (φB i)
     have h2 := ae_all_iff.mpr fun i => itoContinuousMod_restrictKernel hP.right hZc htT (φZ i)
@@ -157,7 +157,7 @@ theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι] (hP : Independ
             (goodProcess_pd hY.proc hf i).bdd (φB i)) t ω := by
     intro i
     rw [← restrictKernel_mulKernel htT,
-      itoIntegralCLM_T_restrictKernel hP.left htT hP.left.measurable_eval]
+      itoIntegralCLMT_restrictKernel hP.left htT hP.left.measurable_eval]
     filter_upwards [itoContinuousMod_modification hP.left T hP.left.measurable_eval hBc
       (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φB i))
             htT] with ω hω
@@ -169,7 +169,7 @@ theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι] (hP : Independ
             (goodProcess_pd hY.proc hf i).bdd (φZ i)) t ω := by
     intro i
     rw [← restrictKernel_mulKernel htT,
-      itoIntegralCLM_T_restrictKernel hP.right htT hP.right.measurable_eval]
+      itoIntegralCLMT_restrictKernel hP.right htT hP.right.measurable_eval]
     filter_upwards [itoContinuousMod_modification hP.right T hP.right.measurable_eval hZc
       (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φZ i))
             htT] with ω hω

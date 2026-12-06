@@ -64,9 +64,10 @@ conditional spot into the weight — term-by-term the same series.
   `e^{−kΛ}` exactly cancel the jump growth `E[(1+k)^N] = e^{kΛ}`: the
   conditional forwards recombine to the true forward — the risk-neutral
   consistency of Merton's decomposition.
-* `merton_put_call_parity` — `C − P = S₀ − Ke^{−rT}`: parity survives jump
-  risk, *because* of the compensation identity. Term-wise BS parity gives
-  `∑ pmf(n)(spot_n − Ke^{−rT})`, and recombination collapses it.
+* `mertonTerm_parity` — term-wise BS put–call parity of the conditional values, in the `pricing`
+  grind set. Merton's put–call parity of the two prices, `C − P = S₀ − Ke^{−rT}`, is
+  `merton_put_call_parity` (`Models/Jumps/JumpDiffusionMerton.lean`), derived from the general
+  jump-diffusion's call and put and the parity of discounted payoffs.
 
 ## Honest scope
 
@@ -337,23 +338,5 @@ theorem mertonTerm_parity (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
       * Phi_add_Phi_neg (bsd1 (mertonSpot S_0 k Λ n) K r (mertonVol σ δ T n) T))
     + K * rexp (-r * T)
       * Phi_add_Phi_neg (bsd2 (mertonSpot S_0 k Λ n) K r (mertonVol σ δ T n) T)
-
-/-- **Merton put–call parity**: `C − P = S₀ − K e^{−rT}`. Parity survives
-jump risk *because of* the compensation identity: term-wise BS parity leaves
-`E[mertonSpot(N)] − Ke^{−rT}`, and spot recombination collapses the
-expectation to `S₀`. -/
-theorem merton_put_call_parity {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
-    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
-    mertonCallPrice S_0 K r σ T k δ Λ - mertonPutPrice S_0 K r σ T k δ Λ
-      = S_0 - K * rexp (-r * T) := by
-  unfold mertonCallPrice mertonPutPrice
-  have hterm (n : ℕ) : mertonCallTerm S_0 K r σ T k δ Λ n - mertonPutTerm S_0 K r σ T k δ Λ n
-      = mertonSpot S_0 k Λ n - K * rexp (-r * T) := by
-    rw [mertonTerm_parity]; ring
-  rw [← integral_sub (integrable_mertonCallTerm δ Λ hS_0 hK hσ hT hk)
-      (integrable_mertonPutTerm δ Λ hS_0 hK hσ hT hk),
-    integral_congr_ae (ae_of_all _ hterm),
-    integral_sub (integrable_mertonSpot Λ hS_0 hk) (integrable_const _),
-    integral_mertonSpot, integral_const, probReal_univ, one_smul]
 
 end MathFin

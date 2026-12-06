@@ -46,10 +46,27 @@ MSC 12D10, MSC 26C10
 
 set_option maxRecDepth 2000
 
+namespace MathFin
+
+/-- For nonzero `x`, `y`, `u`, exactly one of the sign-change tests for `(x, y)` and
+`(-u*x, u*y)` holds. -/
+theorem sign_pair_step {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R]
+    (x y u : R) (hx : x ≠ 0) (hy : y ≠ 0) (hu : u ≠ 0) :
+    (if SignType.sign x = -SignType.sign y then 1 else 0) +
+      (if SignType.sign (-u*x) = -SignType.sign (u*y) then 1 else 0) = (1 : ℕ) := by
+  have hsx : SignType.sign x ≠ 0 := by simpa using hx
+  have hsy : SignType.sign y ≠ 0 := by simpa using hy
+  have hsu : SignType.sign u ≠ 0 := by simpa using hu
+  simp only [sign_mul, Left.sign_neg]
+  cases hxx : SignType.sign x <;> cases hyy : SignType.sign y <;>
+    cases huu : SignType.sign u <;> simp_all
+
+end MathFin
+
 namespace Polynomial
 
 /-- Substituting `-X` into a monomial multiplies its coefficient by `(-1)^n`. -/
-theorem monomial_comp_neg (n : ℕ) (a : ℝ) :
+theorem monomial_comp_neg {R : Type*} [CommRing R] (n : ℕ) (a : R) :
     (monomial n a).comp (-X) = monomial n (a * (-1)^n) := by
   rw [monomial_comp, ← C_mul_X_pow_eq_monomial]
   rw [C_mul, C_pow]
@@ -58,7 +75,7 @@ theorem monomial_comp_neg (n : ℕ) (a : ℝ) :
   ring
 
 /-- Erasing the leading term commutes with the substitution `X ↦ -X`. -/
-theorem eraseLead_comp_neg (P : ℝ[X]) :
+theorem eraseLead_comp_neg {R : Type*} [CommRing R] [IsDomain R] (P : R[X]) :
     (P.comp (-X)).eraseLead = P.eraseLead.comp (-X) := by
   rw [← self_sub_monomial_natDegree_leadingCoeff,
     ← self_sub_monomial_natDegree_leadingCoeff P, sub_comp, monomial_comp_neg]
@@ -66,7 +83,8 @@ theorem eraseLead_comp_neg (P : ℝ[X]) :
     comp_neg_X_leadingCoeff_eq, mul_comm]
 
 /-- Erasing the leading term of a polynomial with nonzero remainder keeps its trailing degree. -/
-theorem natTrailingDegree_eraseLead (P : ℝ[X]) (h : P.eraseLead ≠ 0) :
+theorem natTrailingDegree_eraseLead {R : Type*} [Semiring R] (P : R[X])
+    (h : P.eraseLead ≠ 0) :
     P.eraseLead.natTrailingDegree = P.natTrailingDegree := by
   have hd : P.eraseLead.natDegree < P.natDegree :=
     P.eraseLead_natDegree_lt_or_eraseLead_eq_zero.resolve_right h
@@ -83,18 +101,6 @@ theorem natTrailingDegree_eraseLead (P : ℝ[X]) (h : P.eraseLead ≠ 0) :
   apply coeff_natTrailingDegree_ne_zero.mpr
   intro hp
   simp [hp] at h
-
-/-- For nonzero `x`, `y`, `u`, exactly one of the sign-change tests for `(x, y)` and
-`(-u*x, u*y)` holds. -/
-theorem sign_pair_step (x y u : ℝ) (hx : x ≠ 0) (hy : y ≠ 0) (hu : u ≠ 0) :
-    (if SignType.sign x = -SignType.sign y then 1 else 0) +
-      (if SignType.sign (-u*x) = -SignType.sign (u*y) then 1 else 0) = (1 : ℕ) := by
-  have hsx : SignType.sign x ≠ 0 := by simpa using hx
-  have hsy : SignType.sign y ≠ 0 := by simpa using hy
-  have hsu : SignType.sign u ≠ 0 := by simpa using hu
-  simp only [sign_mul, Left.sign_neg]
-  cases hxx : SignType.sign x <;> cases hyy : SignType.sign y <;>
-    cases huu : SignType.sign u <;> simp_all
 
 /-- The two Descartes counts cannot exceed the number of nonzero roots
 available in a completely split polynomial. This bound itself needs no split
@@ -120,7 +126,7 @@ theorem signVariations_pair_bound (P : ℝ[X]) :
     rw [signVariations_eq_eraseLead_add_ite hp,
       signVariations_eq_eraseLead_add_ite hpn, eraseLead_comp_neg]
     by_cases hgap : P.natDegree = P.eraseLead.natDegree + 1
-    · have hstep := sign_pair_step P.leadingCoeff P.eraseLead.leadingCoeff
+    · have hstep := MathFin.sign_pair_step P.leadingCoeff P.eraseLead.leadingCoeff
         ((-1 : ℝ)^P.eraseLead.natDegree) (leadingCoeff_ne_zero.mpr hp)
         (leadingCoeff_ne_zero.mpr he) (pow_ne_zero _ (by norm_num))
       simp only [comp_neg_X_leadingCoeff_eq]
@@ -140,8 +146,10 @@ end Polynomial
 
 namespace Multiset
 
-/-- A real multiset splits into its positive, negative and zero elements. -/
-theorem countP_pos_add_countP_neg_add_count_zero (s : Multiset ℝ) :
+/-- A multiset in a linear order with zero splits into its positive, negative and zero
+elements. -/
+theorem countP_pos_add_countP_neg_add_count_zero {α : Type*} [LinearOrder α] [Zero α]
+    (s : Multiset α) :
     s.countP (0 < ·) + s.countP (· < 0) + s.count 0 = s.card := by
   induction s using Multiset.induction_on with
   | empty => simp

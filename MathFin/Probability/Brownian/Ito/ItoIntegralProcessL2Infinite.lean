@@ -53,7 +53,7 @@ stochastic integral, MSC 60H05, MSC 60G44
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trim_T trimMeasure_T_eq_restrict simpleProcessL2T)
+    memLp_uncurry_trimMeasureT trimMeasureT_eq_restrict simpleProcessL2T)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -202,12 +202,12 @@ lemma clampSP_simpleProcessL2Horizon (T : ℝ≥0) (hBmeas : ∀ u, Measurable (
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
     simpleProcessL2T (μ := μ) T (natFiltration hBmeas) (clampSP T hBmeas V)
       = simpleProcessL2T (μ := μ) T (natFiltration hBmeas) V := by
-  refine Lp.ext ((MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas)
+  refine Lp.ext ((MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T (natFiltration hBmeas)
       (clampSP T hBmeas V))).trans
     ((?_ : Function.uncurry ⇑(clampSP T hBmeas V)
         =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑V).trans
-      (MemLp.coeFn_toLp (memLp_uncurry_trim_T T (natFiltration hBmeas) V)).symm))
-  rw [trimMeasure_T_eq_restrict]
+      (MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T (natFiltration hBmeas) V)).symm))
+  rw [trimMeasureT_eq_restrict]
   refine Filter.eventuallyEq_of_mem
     (self_mem_ae_restrict (MeasureTheory.measurableSet_predictable_Ioc_prod
       (𝓕 := natFiltration hBmeas) 0 T MeasurableSet.univ)) (fun z hz ↦ ?_)

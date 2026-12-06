@@ -22,8 +22,8 @@ L² martingale, with the contraction `‖(φ●B)_t‖ ≤ ‖φ‖` and the ter
 `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ² d(trimMeasureT T)`  (= `∫₀ᵗ E[φ_s²] ds`),
 
 the L²-energy law that B1b deferred. It is the natural-filtration reading of the filtered
-isometry `FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq`, through
-`CommonLift.process_natural_eq`; the band additivity and the band energy of an increment follow.
+isometry `FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq`, at `natFiltration`;
+the band additivity and the band energy of an increment follow.
 
 ## Main results
 
@@ -48,7 +48,6 @@ MSC 60H05, MSC 60G44
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFin.FilteredIto.CommonLift (process_natural_eq)
 namespace MathFin
 namespace ItoIntegralProcessGeneral
 
@@ -68,7 +67,6 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, M
     ‖itoProcessCLM hB T t hBmeas φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
           ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
-  rw [← process_natural_eq hB hBmeas T t]
   exact FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq (hB.isFilteredPreBrownian hBmeas)
     htT hBmeas φ
 

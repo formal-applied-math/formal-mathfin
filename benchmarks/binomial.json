@@ -460,7 +460,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.crrRowLaw_moments_tendsto (MathFin/Models/Binomial/CRRDiscreteIto.lean). General lemmas there: bounded support propagates through convolution powers (ae_abs_le_convPow), and convPow ν k has mean k·E_ν[X] and variance k·Var_ν(X) (integral_id_convPow, variance_convPow, via Mathlib's integral_conv and variance_eq_sub). The CRR step has mean (2p_n − 1)σ√(T/n) and variance 4p_n(1 − p_n)σ²T/n; the limits are crr_drift_limit_n and crr_variance_limit. No no-arbitrage hypothesis: p_n → 1/2, so the step law is a probability measure for large n. SCOPE: first two moments; higher moments and rates are not covered."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.crrRowLaw_moments_tendsto (MathFin/Models/Binomial/CRRDiscreteIto.lean). General lemmas there: a law with a second moment keeps one through convolution powers (memLp_id_convPow, from memLp_two_id_conv), and convPow ν k has mean k·E_ν[X] and variance k·Var_ν(X) (integral_id_convPow, variance_convPow, via integral_id_conv and variance_id_conv in MathFin/Probability/Analysis/ConvolutionMoments.lean). The CRR step has mean (2p_n − 1)σ√(T/n) and variance 4p_n(1 − p_n)σ²T/n; the limits are crr_drift_limit_n and crr_variance_limit. No no-arbitrage hypothesis: p_n → 1/2, so the step law is a probability measure for large n. SCOPE: first two moments; higher moments and rates are not covered."
       }
     },
     {

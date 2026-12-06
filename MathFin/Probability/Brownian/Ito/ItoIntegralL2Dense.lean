@@ -40,7 +40,7 @@ exhaustion of the time axis:
   vanishing set-integral over every rectangle (`itoOrthRect`);
 * on each finite frame `Fₙ = Ioc 0 (n+1) ×ˢ univ` the trimmed measure restricts
   to the *finite* `trimMeasureT (n+1)`
-  (`trimMeasure_T_eq_restrict`), so the finite-horizon
+  (`trimMeasureT_eq_restrict`), so the finite-horizon
   π-λ-induction lemma `setIntegral_eq_zero_of_orthogonal_pred`
   applies and forces `g =ᵐ 0` on `Fₙ`;
 * the frames cover all of `Ioi 0 ×ˢ univ`, whose complement `{0} ×ˢ univ` is
@@ -81,7 +81,7 @@ predictable integrands, MSC 60H05, MSC 60G07
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasure_T_eq_restrict
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict
     predictableRect generateFrom_predictableRect isPiSystem_predictableRect
     setIntegral_eq_zero_of_orthogonal_pred iocSPT trim_singleton_zero_prod_eq_zero)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
@@ -191,7 +191,7 @@ omit hB in
 /-- A function `g` orthogonal to the range of `simpleAssembly` is a.e. zero. The
 σ-finite exhaustion uses finite frames `Φ n = Ioc 0 (n+1) ×ˢ univ`: on each, the
 trim measure restricts to the *finite* `trimMeasureT (n+1)`
-(`trimMeasure_T_eq_restrict`), where the finite-horizon π-λ-induction lemma
+(`trimMeasureT_eq_restrict`), where the finite-horizon π-λ-induction lemma
 `setIntegral_eq_zero_of_orthogonal_pred` forces `g =ᵐ 0`. The
 frames cover `Ioi 0 ×ˢ univ`, whose complement `{0} ×ˢ univ` is `trim_full`-null
 (`timeMeasure {0} = 0`). -/
@@ -224,7 +224,7 @@ private lemma aezeroOfOrth (hBmeas : ∀ t, Measurable (B t))
     have h_bridge : trimMeasureT (μ := μ) ((n : ℝ≥0) + 1) (natFiltration hBmeas)
         = ((timeMeasure.prod μ).trim
           (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod).restrict (Φ n) :=
-      trimMeasure_T_eq_restrict (μ := μ) ((n : ℝ≥0) + 1) (natFiltration hBmeas)
+      trimMeasureT_eq_restrict (μ := μ) ((n : ℝ≥0) + 1) (natFiltration hBmeas)
     rw [← h_bridge]
     -- view `g` as a member of `Lp 2 (trimMeasureT (n+1))`
     have hmemn : MemLp (g : ℝ≥0 × Ω → ℝ) 2

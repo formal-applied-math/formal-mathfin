@@ -93,7 +93,7 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasure_T
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
     generateFrom_predictableRect)
 namespace MathFin
 
@@ -259,7 +259,7 @@ noncomputable def sIntegral (hB : IsPreBrownianReal B μ) : (ℝ≥0 → Ω → 
 Read off `trim_T` through the density. -/
 theorem ae_fst_mem_Ioc_bracketMeasure :
     ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ∈ Set.Ioc 0 T :=
-  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasure_T T
+  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasureT T
       (natFiltration hBmeas))
 
 /-! ### The elementary processes -/

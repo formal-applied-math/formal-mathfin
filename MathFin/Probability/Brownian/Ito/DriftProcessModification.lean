@@ -47,7 +47,7 @@ MSC 60H05
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trim_T memLp_prod_of_lp ae_trimMeasure_T_of_ae_prod)
+    memLp_uncurry_trimMeasureT memLp_prod_of_lp ae_trimMeasureT_of_ae_prod)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -98,7 +98,7 @@ lemma simpleAssemblyHorizon_norm_sq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     (W : TBoundedSP T (natFiltration hBmeas)) :
     ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W‖ ^ 2
       = ∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω) ^ 2 ∂timeMeasure ∂μ := by
-  have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val
+  have hmemV := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val
   have hpredV := W.val.isStronglyPredictable
   have hmemV_prod : MemLp (Function.uncurry ⇑W.val) 2 ((timeMeasureT T).prod μ) :=
     memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV
@@ -149,7 +149,7 @@ lemma drift_maximal_prob (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {ε : ℝ} (hε : 0 < ε) :
     μ.real {ω | ε ≤ ⨆ i : Set.Iic T, |driftSimpleProcess hBmeas W.val (i : ℝ≥0) ω|}
       ≤ (ε ^ 2)⁻¹ * ((T : ℝ) * ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W‖ ^ 2) := by
-  have hmemV := memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val
+  have hmemV := memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val
   have hmemV_prod : MemLp (Function.uncurry ⇑W.val) 2 ((timeMeasureT T).prod μ) :=
     memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod hmemV
   have hintV := hmemV_prod.integrable_sq
@@ -339,7 +339,7 @@ theorem driftProcessAssembled_coeFn (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
     filter_upwards [driftContinuousMod_tendsto T hBmeas g] with ω hω
     exact hω t htT
   -- transfer prod-conull ↦ trim-conull (C is predictable-measurable)
-  have hae_trim := ae_trimMeasure_T_of_ae_prod T (natFiltration hBmeas) hCpred hCprod
+  have hae_trim := ae_trimMeasureT_of_ae_prod T (natFiltration hBmeas) hCpred hCprod
   -- the E-limit: driftSimpleProcessLp Vₙ → driftProcessAssembled g by CLM continuity
   have hsa : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop (𝓝 g)
       := by
@@ -398,7 +398,7 @@ theorem drift_slice_energy_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
         ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W) - ⇑g := Lp.coeFn_sub _ _
     have h2 : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
         =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑W.val :=
-      (memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
+      (memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
     filter_upwards [h1, h2] with z hz1 hz2
     rw [hz1, Pi.sub_apply, hz2]; rfl
   have hcoe_prod : ⇑h =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
@@ -431,7 +431,7 @@ theorem drift_slice_sq_integrable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t
   set h := simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g with hh
   have h2 : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑W.val :=
-    (memLp_uncurry_trim_T (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
+    (memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
   have hcoe_trim : ⇑h =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ ⇑W.val z.1 z.2 - ⇑g
       z := by
     filter_upwards [Lp.coeFn_sub (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W) g, h2] with z

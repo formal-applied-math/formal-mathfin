@@ -26,6 +26,8 @@ Gaussian integral — coherence with the upstream `brownian-motion` package.
 ## Main results
 
 * `integral_exp_mul_gaussianReal`: the exponential moment `∫ e^{s x} dN(m, v) = e^{m s + v s²/2}`.
+* `integral_exp_mul_of_hasLaw_gaussianReal`: the same for `X ~ N(m, v)` under a probability `P`.
+* `hasLaw_const_add_mul_of_stdNormal`: `Z ~ N(0, 1)` gives `m + c·Z ~ N(m, c²)`.
 * `integral_pow_two_mul_gaussianReal`: the `2n`-th moment of `N(0, v)` is `vⁿ (2n − 1)!!`.
 * `integral_pow_two_mul_add_one_gaussianReal`: the odd moments of `N(0, v)` vanish.
 * `integral_sq_gaussianReal`, `integral_pow3_gaussianReal`, `integral_pow4_gaussianReal`,
@@ -60,6 +62,24 @@ exponential moment: the lognormal mean (`s = 1`) and the centred moment (`m = 0`
 lemma integral_exp_mul_gaussianReal (s m : ℝ) (v : ℝ≥0) :
     ∫ x, Real.exp (s * x) ∂(gaussianReal m v) = Real.exp (m * s + v * s ^ 2 / 2) :=
   congr_fun (mgf_fun_id_gaussianReal (μ := m) (v := v)) s
+
+/-- **The exponential moment of a Gaussian random variable**: if `X ~ N(m, v)` under `P`, then
+`𝔼[e^{s X}] = e^{m s + v s² / 2}`. The `HasLaw` form of `integral_exp_mul_gaussianReal`
+(Mathlib's `mgf_gaussianReal` with `mgf` unfolded). -/
+lemma integral_exp_mul_of_hasLaw_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {X : Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hX : HasLaw X (gaussianReal m v) P) (s : ℝ) :
+    ∫ ω, Real.exp (s * X ω) ∂P = Real.exp (m * s + v * s ^ 2 / 2) :=
+  mgf_gaussianReal hX s
+
+/-- **An affine function of a standard normal is Gaussian**: if `Z ~ N(0, 1)` then
+`m + c·Z ~ N(m, c²)`. Mathlib's `gaussianReal_const_mul` and `gaussianReal_const_add` with the
+trivial mean and variance factors simplified. -/
+lemma hasLaw_const_add_mul_of_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (m c : ℝ) :
+    HasLaw (fun ω ↦ m + c * Z ω) (gaussianReal m ⟨c ^ 2, sq_nonneg c⟩) P := by
+  have h := gaussianReal_const_add (gaussianReal_const_mul hZ c) m
+  rw [mul_zero, zero_add, mul_one] at h
+  exact h
 
 /-- Second moment of a centered real Gaussian: `∫ x, x² ∂(gaussianReal 0 v) = v`.
 For a mean-zero law the second moment is the variance (`variance_id_gaussianReal`). -/

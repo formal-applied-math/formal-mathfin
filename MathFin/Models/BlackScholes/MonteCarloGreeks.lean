@@ -40,7 +40,7 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
   (`likelihoodRatioDeltaPayoff_mean`).
 * **The market bridge.** `hasDerivAt_marketPrice_S`: the Black–Scholes market's call price
   under the Girsanov pricing measure is differentiable in the initial spot, with derivative
-  `Φ(d₁)` — through `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. This is
+  `Φ(d₁)` — through `price_europeanCall_eq_bsV` and `hasDerivAt_bsV_S`. This is
   the derivative both estimators estimate.
 
 The one-step Euler–Maruyama scheme for the GBM
@@ -496,9 +496,7 @@ theorem hasDerivAt_marketPrice_S {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : M
         (Contracts.europeanCall K T))
       =ᶠ[nhds S] (fun S' : ℝ ↦ bsV K r σ S' T) := by
     filter_upwards [(eventually_gt_nhds hS)] with S' hS'
-    simp only [bsV]
-    rw [show Real.exp (-(r * (T : ℝ))) = Real.exp (-r * (T : ℝ)) from by rw [neg_mul]]
-    exact Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure (m := m) (r := r)
+    exact Contracts.BlackScholes.price_europeanCall_eq_bsV (m := m) (r := r)
       hW hWmeas hTH hS' hK hσ hT
   exact (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq hEq
 

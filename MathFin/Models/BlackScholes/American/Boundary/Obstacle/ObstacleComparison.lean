@@ -112,7 +112,7 @@ theorem DividendPutSolution.no_positive_max_off_boundary
     rw [deriv_fun_sub (hUx.differentiableAt (by norm_num))
       (hpx.differentiableAt (by norm_num))] at hd
     linarith
-  have hdxx := second_deriv_nonpos_at_local_max hspace (hUx.continuousAt.sub hpx.continuousAt)
+  have hdxx := hspace.deriv_deriv_nonpos (hUx.continuousAt.sub hpx.continuousAt)
   have hsecond : deriv (deriv (fun y => U y t - p y t)) x =
       deriv (deriv (fun y => U y t)) x - deriv (deriv (fun y => p y t)) x := by
     simpa [iteratedDeriv_succ] using iteratedDeriv_fun_sub (n := 2) hUx hpx

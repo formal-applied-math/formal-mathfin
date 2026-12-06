@@ -59,7 +59,7 @@ time-dependent function, MSC 60H05, MSC 60G44, MSC 60J65
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasure_T_eq_restrict)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -98,7 +98,7 @@ lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
   have hSrestrict : ((timeMeasure.prod μ).trim
         (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod).restrict
         (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) = trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
-    (trimMeasure_T_eq_restrict T (natFiltration hBmeas)).symm
+    (trimMeasureT_eq_restrict T (natFiltration hBmeas)).symm
   have hmem : MemLp Ffn 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) := by
     rw [memLp_iff, hFfn, eLpNorm_indicator_eq_eLpNorm_restrict hSpred.nullMeasurableSet,
@@ -107,7 +107,7 @@ lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
   refine ⟨hmem.toLp Ffn, ?_⟩
   have hle : trimMeasureT (μ := μ) T (natFiltration hBmeas) ≤ (timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod := by
-    rw [trimMeasure_T_eq_restrict]; exact Measure.restrict_le_self
+    rw [trimMeasureT_eq_restrict]; exact Measure.restrict_le_self
   calc (⇑(hmem.toLp Ffn) : ℝ≥0 × Ω → ℝ)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Ffn :=
         (MemLp.coeFn_toLp hmem).filter_mono (ae_mono hle)
@@ -170,7 +170,7 @@ theorem ito_formula_td_process
     hf_t hf_tt hf_tx hf_x hf_xx hf_xxx hf_x_cont hf_xx_cont hbd_t hbd_x hbd_xx hbd_tt hbd_tx hbd_xxx
   have hle_tT : trimMeasureT (μ := μ) t (natFiltration hBmeas) ≤ trimMeasureT (μ := μ) T
       (natFiltration hBmeas) := by
-    rw [trimMeasure_T_eq_restrict, trimMeasure_T_eq_restrict]
+    rw [trimMeasureT_eq_restrict, trimMeasureT_eq_restrict]
     exact Measure.restrict_mono
       (Set.prod_mono (Set.Ioc_subset_Ioc_right ht) (subset_refl _)) le_rfl
   -- the band restriction of `F` to `[0,t]` is the horizon-`t` witness `gfxₜ`

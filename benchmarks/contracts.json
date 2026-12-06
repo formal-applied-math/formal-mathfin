@@ -699,6 +699,31 @@
       }
     },
     {
+      "id": "mf-market-coupon-bond-vasicek",
+      "name": "A Coupon Bond in the Vasicek Model Is a Price in the Market of Its Short Rate",
+      "domain": "mathematical_finance",
+      "description": "In the market of the Vasicek short rate (Market.ofShortRate: the bank account exp of the integrated rate, conditioned on the natural filtration of the Brownian motion, as numeraire, and the zero-coupon bonds of the given maturities as assets; Market.price does not depend on the maturities of the assets), Market.price of the schedule paying c_i at t_i (i < n) is sum_i A(t_i) exp(-B(t_i) r0) c_i, with A, B the Vasicek affine coefficients (kappa > 0). The Brownian measure is read as the pricing measure; the market is priced by it at every horizon (Market.isPricingMeasure_ofShortRate), but no change of measure is built. The market uses the F_t-measurable representative of the integrated rate, since the Wiener integral is only almost surely adapted.",
+      "metadata": {
+        "chapter": 2,
+        "reference": "Vasicek, An equilibrium characterization of the term structure, J. Financial Economics 5 (1977); Brigo and Mercurio (2006), sec. 3.2.1.",
+        "citations": [
+          {
+            "key": "Vasicek1977"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Rates.price_fixedFlows_vasicek in MathFin/Models/Rates/VasicekMarket.lean: Market.price_fixedFlows_ofShortRate (the zero-curve value of a fixed schedule in the market of an integrated short rate) at the Vasicek curve A(t) exp(-B(t) r0), which is vasicekBondPrice_affine. The integrated rate is taken in its Wiener representation (vasicekIntegratedRate), not derived as the time integral of a solution of the Vasicek SDE. Time-0 prices only. Axioms-clean."
+      },
+      "code": {
+        "lean": "import MathFin.Models.Rates.VasicekMarket\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- A coupon bond in the Vasicek model is a price in the market of its short rate. -/\ntheorem price_coupon_bond_vasicek {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (τ : ι → ℝ≥0)\n    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :\n    (Market.ofShortRate μ (ItoIntegralL2.natFiltration hBm) (vasicekIntegratedRate hB r₀ θ σ hκ) τ).price μ\n        (fixedFlows t c n)\n      = ∑ i ∈ Finset.range n, vasicekBondFormula θ σ κ (t i) r₀ * c i :=\n  Rates.price_fixedFlows_vasicek hB hBm r₀ θ σ hκ τ t c n"
+      }
+    },
+    {
       "id": "mf-contract-coupon-bond-hull-white",
       "name": "A Coupon Bond in the Hull-White Model Is Worth the Sum of Its Affine Bond Prices",
       "domain": "mathematical_finance",

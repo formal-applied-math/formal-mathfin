@@ -8,6 +8,7 @@ module
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Probability.Jumps.CompoundPoissonLaw
 public import MathFin.Probability.Jumps.CompoundPoissonMoments
+public import MathFin.Probability.Analysis.ConvolutionMoments
 
 /-!
 # The jump-diffusion increment law as a Gaussian convolved with a compound-Poisson law
@@ -31,8 +32,10 @@ increments of these laws needs.
 
 * `jumpDiffusionCharExponent b σ Λ ν t`: the exponent `ψ(t) = ibt − σ²t²/2 + Λ(φ_ν(t) − 1)`.
 
-The mean needs only `𝔼|J| < ∞`: `𝔼[Y] = (b + Λ𝔼[J])τ` by Wald's identity
-(`integral_id_jumpDiffusionIncrementLaw_of_integrable`), so `X_t − (b + Λ𝔼[J])t` is a martingale of
+The mean needs only `𝔼|J| < ∞` and the variance only `𝔼[J²] < ∞`: the moments of the two factors
+add (`integral_id_conv`, `variance_id_conv`), so `𝔼[Y] = (b + Λ𝔼[J])τ`
+(`integral_id_jumpDiffusionIncrementLaw_of_integrable`) and `Var[Y] = (σ² + Λ𝔼[J²])τ`
+(`variance_id_jumpDiffusionIncrementLaw_of_memLp`), so `X_t − (b + Λ𝔼[J])t` is a martingale of
 a jump-diffusion process (`JumpDiffusionProcess.martingale_sub_mean`): the compensated log-price,
 and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg model.
 
@@ -44,6 +47,8 @@ and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg m
 * `jumpDiffusionIncrementLaw_conv`: the semigroup property over `s` and `t`.
 * `integral_id_jumpDiffusionIncrementLaw_of_integrable`: the mean `(b + Λ𝔼[J])τ` of the increment
   law from `𝔼|J| < ∞`.
+* `variance_id_jumpDiffusionIncrementLaw_of_memLp`: its variance `(σ² + Λ𝔼[J²])τ` from
+  `𝔼[J²] < ∞`.
 * `JumpDiffusionProcess.martingale_sub_mean`: `X_t − (b + Λ𝔼[J])t` is an `𝓕`-martingale.
 
 ## References
@@ -142,55 +147,39 @@ theorem jumpDiffusionIncrementLaw_time_zero :
   rw [charFun_jumpDiffusionIncrementLaw]
   simp
 
-/-- The log-return is integrable on the canonical model when the jump law is. -/
-lemma integrable_jumpDiffusionLogReturn (hν : Integrable id ν) (τ : ℝ≥0) :
-    Integrable (jumpDiffusionLogReturn b σ τ) (jumpDiffusionMeasure (Λ * τ) ν) := by
-  obtain ⟨hyp, hJ⟩ := jumpDiffusionHyp_canonical (Λ * τ) ν
-  have hZ : Integrable (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.1) (jumpDiffusionMeasure (Λ * τ) ν) :=
-    hyp.Z_law.integrable (memLp_one_iff_integrable.1 (by
-      simpa using memLp_id_gaussianReal (μ := 0) (v := 1) 1))
-  have hS := integrable_compoundPoisson hyp.isCompoundPoisson.identDistrib_X
-    ((hJ 0).integrable hν) hyp.N_law hyp.N_indep_J
-  exact ((integrable_const (b * τ)).add (hZ.const_mul (σ * Real.sqrt τ))).add hS
-
-/-- The log-return law is integrable when the jump law is. -/
+/-- The log-return law is integrable when the jump law is: a Gaussian convolved with a
+compound-Poisson law, each with a first moment (`integrable_id_conv`). -/
 lemma integrable_id_jumpDiffusionIncrementLaw (hν : Integrable id ν) (τ : ℝ≥0) :
-    Integrable id (jumpDiffusionIncrementLaw b σ Λ ν τ) :=
-  (integrable_map_measure aestronglyMeasurable_id
-    (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable).2
-    (integrable_jumpDiffusionLogReturn b σ Λ ν hν τ)
+    Integrable id (jumpDiffusionIncrementLaw b σ Λ ν τ) := by
+  rw [jumpDiffusionIncrementLaw_eq_conv]
+  exact integrable_id_conv ((memLp_id_gaussianReal' 1 (by simp)).integrable le_rfl)
+    (integrable_id_compoundPoissonMeasure _ ν hν)
 
 /-- **The mean of the jump-diffusion log-return from `𝔼|J| < ∞`**: `𝔼[Y] = (b + Λ𝔼[J])τ`. The
-diffusion part has mean `bτ` and the compound-Poisson part `Λτ𝔼[J]` (Wald's identity,
-`IsCompoundPoisson.integral_compoundSum`). Only a first moment of the jumps is needed: this
+means of the two factors of the increment law add (`integral_id_conv`): `bτ` for the Gaussian
+(`integral_id_gaussianReal`) and `Λτ𝔼[J]` for the compound-Poisson law (Wald's identity,
+`integral_id_compoundPoissonMeasure`). Only a first moment of the jumps is needed: this
 generalises `integral_id_jumpDiffusionIncrementLaw`, which asks for exponential moments near `0`. -/
 theorem integral_id_jumpDiffusionIncrementLaw_of_integrable (hν : Integrable id ν) (τ : ℝ≥0) :
     ∫ y, y ∂(jumpDiffusionIncrementLaw b σ Λ ν τ) = (b + Λ * ∫ x, x ∂ν) * τ := by
-  obtain ⟨hyp, hJ⟩ := jumpDiffusionHyp_canonical (Λ * τ) ν
-  have hZ : Integrable (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.1) (jumpDiffusionMeasure (Λ * τ) ν) :=
-    hyp.Z_law.integrable (memLp_one_iff_integrable.1 (by
-      simpa using memLp_id_gaussianReal (μ := 0) (v := 1) 1))
-  have hJ0 := (hJ 0).integrable hν
-  have hZ0 : ∫ ω, ω.1 ∂(jumpDiffusionMeasure (Λ * τ) ν) = 0 := by
-    simpa using hyp.Z_law.integral_comp (f := fun x : ℝ ↦ x) aestronglyMeasurable_id
-  have hS := hyp.isCompoundPoisson.integral_compoundSum hJ0
-  have hJm : ∫ ω, ω.2.2 0 ∂(jumpDiffusionMeasure (Λ * τ) ν) = ∫ x, x ∂ν :=
-    (hJ 0).integral_comp (f := fun x : ℝ ↦ x) aestronglyMeasurable_id
-  rw [jumpDiffusionIncrementLaw]
-  refine (integral_map (f := fun y : ℝ ↦ y) (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable
-    aestronglyMeasurable_id).trans ?_
-  unfold jumpDiffusionLogReturn
-  have hA : ∫ ω : ℝ × ℕ × (ℕ → ℝ), (b * τ + σ * Real.sqrt τ * ω.1)
-      ∂(jumpDiffusionMeasure (Λ * τ) ν) = b * τ := by
-    rw [integral_add (integrable_const _) (hZ.const_mul _), integral_const, integral_const_mul, hZ0]
-    simp
-  refine (integral_add (f := fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ b * τ + σ * Real.sqrt τ * ω.1)
-    (g := fun ω ↦ compoundSum (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.1) (fun i ω ↦ ω.2.2 i) ω)
-    ((integrable_const (b * τ)).add (hZ.const_mul (σ * Real.sqrt τ)))
-    (integrable_compoundPoisson hyp.isCompoundPoisson.identDistrib_X hJ0 hyp.N_law
-      hyp.N_indep_J)).trans ?_
-  rw [hA, hS, hJm]
-  push_cast
+  rw [jumpDiffusionIncrementLaw_eq_conv, integral_id_conv
+    ((memLp_id_gaussianReal' 1 (by simp)).integrable le_rfl)
+    (integrable_id_compoundPoissonMeasure _ ν hν), integral_id_gaussianReal,
+    integral_id_compoundPoissonMeasure _ ν hν]
+  simp only [NNReal.coe_mul]
+  ring
+
+/-- **The variance of the jump-diffusion log-return from `𝔼[J²] < ∞`**:
+`Var[Y] = (σ² + Λ𝔼[J²])τ`. The variances of the two factors add (`variance_id_conv`): `σ²τ` for the
+Gaussian (`variance_id_gaussianReal`) and `Λτ𝔼[J²]` for the compound-Poisson law
+(`variance_id_compoundPoissonMeasure`). This generalises `variance_id_jumpDiffusionIncrementLaw`,
+which asks for exponential moments near `0`. -/
+theorem variance_id_jumpDiffusionIncrementLaw_of_memLp (hν : MemLp id 2 ν) (τ : ℝ≥0) :
+    Var[id; jumpDiffusionIncrementLaw b σ Λ ν τ] = (σ ^ 2 + Λ * ∫ x, x ^ 2 ∂ν) * τ := by
+  rw [jumpDiffusionIncrementLaw_eq_conv, variance_id_conv (memLp_id_gaussianReal' 2 (by simp))
+    (memLp_two_id_compoundPoissonMeasure _ ν hν), variance_id_gaussianReal,
+    variance_id_compoundPoissonMeasure _ ν hν]
+  simp only [NNReal.coe_mul, Real.coe_toNNReal _ (sq_nonneg σ)]
   ring
 
 /-! ### The compensated martingale -/

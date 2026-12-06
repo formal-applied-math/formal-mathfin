@@ -99,8 +99,7 @@ theorem covariation_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
         * (ItoIntegralCLM.itoIntegralCLM hB T hBmeas ψ : Ω → ℝ) ω ∂μ
       = ⟪φ, ψ⟫_ℝ := by
   have h := inner_itoIntegralCLM hB T hBmeas φ ψ
-  rw [L2.inner_def] at h
-  simpa only [RCLike.inner_apply, conj_trivial, mul_comm] using h
+  exact (inner_eq_integral_mul _ _).symm.trans h
 
 /-- **Itô isometry, recovered from covariation.** The diagonal `φ = ψ`:
 `𝔼_μ[(∫φ dB)²] = ‖φ‖²`. The Itô integral is centered (mean zero), so this second

@@ -146,11 +146,12 @@ theorem survivalFunction_div_eq_survivalProbability {h₀ : ℝ} (hh : 0 < h₀)
   have hcdf' (a : ℝ) (ha : 0 ≤ a) :
       P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival (fun _ ↦ h₀) a) := by
     rw [hazardSurvival_eq_const_survival, measure_le_of_hasLaw_expMeasure hh hlaw ha,
-      survivalProbability, sub_zero]
+      survivalProbability, constantRateFactor, sub_zero]
   rw [survivalFunction_eq_hazardSurvival (fun _ ↦ hh.le) hτ hcdf' hT,
     survivalFunction_eq_hazardSurvival (fun _ ↦ hh.le) hτ hcdf' ht,
     hazardSurvival_eq_const_survival, hazardSurvival_eq_const_survival, survivalProbability,
-    survivalProbability, survivalProbability, ← Real.exp_sub]
+    survivalProbability, survivalProbability, constantRateFactor, constantRateFactor,
+    constantRateFactor, ← Real.exp_sub]
   congr 1
   ring
 

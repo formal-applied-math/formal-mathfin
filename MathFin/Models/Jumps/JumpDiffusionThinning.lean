@@ -9,10 +9,10 @@ public import MathFin.Models.Jumps.JumpDiffusionMixing
 public import MathFin.Probability.Jumps.PoissonThinning
 
 /-!
-# Thinning the jumps of a Merton-type jump-diffusion
+# Thinning the jumps of a jump-diffusion
 
-`JumpDiffusionHyp Q Λ Z N J` (`Models/Jumps/JumpDiffusionMixing.lean`) is a Merton-type
-jump-diffusion at a fixed horizon (any i.i.d. jump law, Merton's Gaussian jumps among them): a
+`JumpDiffusionHyp Q Λ Z N J` (`Models/Jumps/JumpDiffusionMixing.lean`) is a jump-diffusion at a
+fixed horizon with any i.i.d. jump law; with Gaussian log-jumps it is Merton's model: a
 standard normal diffusion sample `Z`, a `Poisson(Λ)` jump count `N` and i.i.d. log-jump sizes
 `J 0, J 1, …`, the count independent of the sizes. Sorting the jumps by a measurable set `A` of
 sizes (for instance `A = (0, ∞)`, the up-jumps) is a thinning of the Poisson count by i.i.d. marks,
@@ -47,7 +47,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Λ : ℝ≥0}
 
 namespace JumpDiffusionHyp
 
-/-- **The jumps of a Merton-type jump-diffusion split into independent Poisson streams.** In the
+/-- **The jumps of a jump-diffusion split into independent Poisson streams.** In the
 model `JumpDiffusionHyp Q Λ Z N J` and for a measurable set `A` of jump sizes, with `p = Q(J₀ ∈ A)`,
 the number of the `N` jumps whose size lies in `A` is `Poisson(p·Λ)`, the number whose size lies in
 `Aᶜ` is `Poisson((1 − p)·Λ)`, and the two counts are independent. -/

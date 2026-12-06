@@ -5,7 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.AdaptedStochasticIntegralFreezing
+public import MathFin.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
+public import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-! # Riemann–Stieltjes sums against an Itô integral converge
@@ -57,7 +58,6 @@ namespace AdaptedRiemannStieltjes
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian QuadraticVariationL2
-  AdaptedStochasticIntegralFreezing
   PredictableDensityGeneral StochasticIntegralCharacterisation LpMulIsometry
 open scoped NNReal ENNReal
 
@@ -161,12 +161,9 @@ theorem itoIntegralAgainst_stepσ (n : ℕ) :
         =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω
             * (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
               - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) :=
-    itoIntegralAgainst_elementary (hB := hB) T hBmeas φ (unifPart_mono T n (Nat.le_succ k))
-      (unifPart_le_T (Finset.mem_range.mp k.2)) (w (unifPart T n k))
-      (hw_pred.stronglyAdapted (unifPart T n k)).measurable Cw (hw_bdd (unifPart T n k)) _
-      ((coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas) _ _).trans (ae_of_all _ fun z ↦ by
-        rw [uncurry_cellStep, elemIntegrand]
-        by_cases hz : z.1 ∈ Set.Ioc (unifPart T n k) (unifPart T n (k + 1)) <;> simp [hz]))
+    itoIntegralAgainst_stepSP (hB := hB) T hBmeas φ (unifPart_mono T n (Nat.le_succ k))
+      (unifPart_le_T (Finset.mem_range.mp k.2))
+      (hw_pred.stronglyAdapted (unifPart T n k)).measurable (hw_bdd (unifPart T n k))
   rw [stepσ_eq_sum_cellStep, map_sum, map_sum]
   refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
   filter_upwards [ae_all_iff.2 hterm] with ω hω

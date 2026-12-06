@@ -64,7 +64,7 @@ theorem canonicalPrice_no_positive_supported_max {k h : ℝ} (hk : 0 < k)
   have hdx := hspace.deriv_eq_zero
   rw [deriv_fun_sub (hpx.differentiableAt (by norm_num))
     (hFx.differentiableAt (by norm_num))] at hdx
-  have hdxx := second_deriv_nonpos_at_local_max hspace (hpx.continuousAt.sub hFx.continuousAt)
+  have hdxx := hspace.deriv_deriv_nonpos (hpx.continuousAt.sub hFx.continuousAt)
   have he : deriv (deriv (fun x => canonicalPrice k h x z.2 - F (x,z.2))) z.1 =
       deriv (deriv (fun x => canonicalPrice k h x z.2)) z.1 -
         deriv (deriv (fun x => F (x,z.2))) z.1 := by

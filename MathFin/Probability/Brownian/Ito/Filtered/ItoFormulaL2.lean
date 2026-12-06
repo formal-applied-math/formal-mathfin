@@ -64,7 +64,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 section Tools
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
-theorem ae_le_T_timeMeasure_T : ∀ᵐ t ∂(timeMeasureT T), t ≤ T := by
+theorem ae_le_T_timeMeasureT : ∀ᵐ t ∂(timeMeasureT T), t ≤ T := by
   rw [timeMeasureT]
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
 
@@ -79,7 +79,7 @@ theorem ae_eq_trim_of_slices {f g : ℝ≥0 × Ω → ℝ}
     measurableSet_eq_fun (hf.mono (natFiltration hBmeas).predictable_le_prod).measurable
       (hg.mono (natFiltration hBmeas).predictable_le_prod).measurable
   rw [Filter.EventuallyEq, Measure.ae_prod_iff_ae_ae hset]
-  filter_upwards [ae_le_T_timeMeasure_T T] with t htT
+  filter_upwards [ae_le_T_timeMeasureT T] with t htT
   exact h t htT
 
 /-- Pathwise a.e. equality on `[0,T]` gives a.e. equality for the trim. -/
@@ -232,7 +232,7 @@ theorem memLp_driftContinuousMod_slice (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), hω]
   have hmemω : MemLp (fun u => φ (u, ω)) 2 (timeMeasure.restrict (Set.Ioc 0 t)) := by
     rw [memLp_two_iff_integrable_sq (hmeas_slice ω).aestronglyMeasurable]
-    rw [← timeMeasure_T_restrict_Ioc T htT]
+    rw [← timeMeasureT_restrict_Ioc T htT]
     exact hsl.restrict
   letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 t)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
@@ -264,10 +264,10 @@ theorem driftContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (
     (integrable_prod_coeFn T hBmeas ψ).prod_left_ae] with ω h1 h2 h3 h4 hiφ hiψ
   rw [h1, h2, h3, ← integral_sub]
   · refine integral_congr_ae ?_
-    rw [← timeMeasure_T_restrict_Ioc T htT]
+    rw [← timeMeasureT_restrict_Ioc T htT]
     exact ae_restrict_of_ae h4
-  · rw [← timeMeasure_T_restrict_Ioc T htT]; exact hiφ.restrict
-  · rw [← timeMeasure_T_restrict_Ioc T htT]; exact hiψ.restrict
+  · rw [← timeMeasureT_restrict_Ioc T htT]; exact hiφ.restrict
+  · rw [← timeMeasureT_restrict_Ioc T htT]; exact hiψ.restrict
 
 include hBcont in
 /-- The continuous Itô modification at the terminal time is the Itô integral. -/

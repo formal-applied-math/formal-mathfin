@@ -76,7 +76,21 @@ lemma integral_exp_mul_gaussianReal_zero (α : ℝ) (v : ℝ≥0) :
 lemma integral_exp_mul_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
     ∫ ω, Real.exp (a * Z ω) ∂P = Real.exp (a ^ 2 / 2) := by
-  simpa [mgf] using mgf_gaussianReal hZ a
+  simpa using MathFin.integral_exp_mul_of_hasLaw_gaussianReal hZ a
+
+/-- **The normalized exponential of a standard normal has mean one**: `𝔼[exp(a·Z − a²/2)] = 1`
+for `Z ~ N(0,1)`, the mean-one density of an Esscher tilt (`integral_exp_mul_stdNormal`). -/
+lemma integral_exp_mul_sub_sq_div_two_stdNormal {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) P) (a : ℝ) :
+    ∫ ω, Real.exp (a * Z ω - a ^ 2 / 2) ∂P = 1 := by
+  have hpt : (fun ω ↦ Real.exp (a * Z ω - a ^ 2 / 2))
+      = fun ω ↦ Real.exp (-(a ^ 2 / 2)) * Real.exp (a * Z ω) := by
+    funext ω
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [hpt, integral_const_mul, integral_exp_mul_stdNormal hZ, ← Real.exp_add]
+  simp
 
 /-- The MGF of an affine form in two independent standard normals:
 `𝔼[exp(c + a Z₁ + b Z₂)] = exp(c + a²/2 + b²/2)`. -/

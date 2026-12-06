@@ -7,6 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Probability.ConditionalExpectation
+public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -61,8 +62,7 @@ independent of `𝓕_s`, then `𝔼[e^{X_t} | 𝓕_s] = e^{X_s}·𝔼[e^{X_t −
 known at time `s` and comes out, and the increment factor is replaced by its mean. -/
 theorem condExp_exp_eq_of_indep_increment {s t : ι} (hX : StronglyAdapted 𝓕 X)
     (hindep : Indep (MeasurableSpace.comap (fun ω ↦ X t ω - X s ω) inferInstance) (𝓕 s) P)
-    (hint : Integrable (fun ω ↦ Real.exp (X t ω)) P)
-    (hD_int : Integrable (fun ω ↦ Real.exp (X t ω - X s ω)) P) :
+    (hint : Integrable (fun ω ↦ Real.exp (X t ω)) P) :
     P[fun ω ↦ Real.exp (X t ω) | 𝓕 s]
       =ᵐ[P] fun ω ↦ Real.exp (X s ω) * ∫ ω', Real.exp (X t ω' - X s ω') ∂P := by
   have hD : Measurable fun ω ↦ X t ω - X s ω :=
@@ -74,6 +74,42 @@ theorem condExp_exp_eq_of_indep_increment {s t : ι} (hX : StronglyAdapted 𝓕 
     rw [← Real.exp_add]
     congr 1
     ring
+  -- the increment factor is integrable: `𝔼[e^{X_t}] = 𝔼[e^{X_s}]·𝔼[e^{X_t − X_s}]` is finite and
+  -- both factors are positive
+  have hD_int : Integrable (fun ω ↦ Real.exp (X t ω - X s ω)) P := by
+    by_cases hP : P = 0
+    · subst hP
+      exact integrable_zero_measure
+    have hA : Measurable[𝓕 s] fun ω ↦ ENNReal.ofReal (Real.exp (X s ω)) :=
+      ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp (hX s).measurable)
+    have hB : Measurable[MeasurableSpace.comap (fun ω ↦ X t ω - X s ω) inferInstance]
+        fun ω ↦ ENNReal.ofReal (Real.exp (X t ω - X s ω)) :=
+      ENNReal.measurable_ofReal.comp
+        (Real.continuous_exp.measurable.comp (Measurable.of_comap_le le_rfl))
+    have hprod := lintegral_mul_eq_lintegral_mul_lintegral_of_independent_measurableSpace
+      (μ := P) (𝓕.le s) hD.comap_le hindep.symm hA hB
+    have heq : (fun ω ↦ ENNReal.ofReal (Real.exp (X s ω))
+        * ENNReal.ofReal (Real.exp (X t ω - X s ω)))
+        = fun ω ↦ ENNReal.ofReal (Real.exp (X t ω)) := by
+      funext ω
+      rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
+      congr 2
+      ring
+    rw [heq] at hprod
+    have hpos {u : Ω → ℝ} (hu : Measurable u) : ∫⁻ ω, ENNReal.ofReal (Real.exp (u ω)) ∂P ≠ 0 := by
+      intro h
+      have h0 := (lintegral_eq_zero_iff
+        (ENNReal.measurable_ofReal.comp (Real.continuous_exp.measurable.comp hu))).1 h
+      exact hP (ae_eq_bot.1 (Filter.eventually_false_iff_eq_bot.1
+        (h0.mono fun ω hω ↦ (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne' hω)))
+    have hD_fin : ∫⁻ ω, ENNReal.ofReal (Real.exp (X t ω - X s ω)) ∂P < ⊤ := by
+      rcases ENNReal.mul_lt_top_iff.1 (hprod.symm.trans_lt hint.lintegral_lt_top) with
+        ⟨-, h⟩ | h | h
+      · exact h
+      · exact absurd h (hpos ((hX s).mono (𝓕.le s)).measurable)
+      · exact absurd h (hpos hD)
+    exact ⟨(Real.continuous_exp.measurable.comp hD).aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)).2 hD_fin⟩
   -- the increment factor is independent of `𝓕_s`: its conditional expectation is its mean
   have hD_cond : P[fun ω ↦ Real.exp (X t ω - X s ω) | 𝓕 s]
       =ᵐ[P] fun _ ↦ ∫ ω', Real.exp (X t ω' - X s ω') ∂P := by
@@ -108,7 +144,6 @@ theorem martingale_exp_sub_of_indep_increments {ψ : ι → ℝ} (hX : StronglyA
       =ᵐ[P] Real.exp (-ψ t) • P[fun ω ↦ Real.exp (X t ω) | 𝓕 s] :=
     condExp_smul _ _ _
   have hcond := condExp_exp_eq_of_indep_increment hX (hindep s t hst) (hint t)
-    (Integrable.of_integral_ne_zero (by rw [hmean s t hst]; exact (Real.exp_pos _).ne'))
   change P[fun ω ↦ Real.exp (X t ω - ψ t) | 𝓕 s] =ᵐ[P] fun ω ↦ Real.exp (X s ω - ψ s)
   rw [hfun]
   filter_upwards [hsmul, hcond] with ω h1 h2

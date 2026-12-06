@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBondPriceAt
 public import MathFin.Pricing.Market
 public import MathFin.Probability.Brownian.Ito.IntegralBase
@@ -14,9 +15,12 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 The first `Market` of the library with a stochastic numéraire: the Vasicek short rate, the bank
 account `N_t = exp ∫₀ᵗ r` as numéraire, and the zero-coupon bond of maturity `T` as the traded
-asset (`Rates.vasicekMarket`). The reference measure `μ` is read as the pricing measure: the model
-is specified risk-neutrally (the drift `θ` and the short-rate dynamics are those under the pricing
-measure), and no physical measure is constructed.
+asset. It is the market of a short-rate model (`Market.ofShortRate`,
+`Models/Rates/ShortRateMarket.lean`) at the Vasicek integrated rate, with the one bond
+(`Rates.vasicekMarket`), so it is priced by the reference measure and carries the coupon-bond price
+of any schedule (`price_fixedFlows_vasicek`). The reference measure `μ` is read as the pricing
+measure: the model is specified risk-neutrally (the drift `θ` and the short-rate dynamics are those
+under the pricing measure), and no physical measure is constructed.
 
 The information is the natural filtration of the Brownian motion `B`. The short rate and the
 integrated rate are Wiener integrals, that is, classes in `L²(μ)`, which are `𝓕_t`-measurable only
@@ -26,9 +30,10 @@ adaptedness. The market therefore uses the `𝓕_t`-measurable representatives
 integral that is almost surely `𝓕_t`-measurable is almost surely its own conditional expectation
 (`condExp_of_aestronglyMeasurable'`), so the representatives change nothing but a null set.
 
-Before `T` the bond is worth `P(t, T) = A(T − t) exp(−B(T − t) r_t)` (`vasicekBondPriceRep`). After
-`T` its proceeds are held in the bank account, so the asset is `N_t P(t∧T, T) / N_{t∧T}`, and the
-deflated asset frozen at `T` is `P(t∧T, T) / N_{t∧T}`.
+The bond is worth `N_t · 𝔼[exp(−∫₀ᵀ r) | 𝓕_{t∧T}]`. The Markov property of the Vasicek rate gives
+its closed form: before `T` it is `P(t, T) = A(T − t) exp(−B(T − t) r_t)`
+(`vasicekBondPriceRep`), and after `T` its proceeds are held in the bank account, so almost surely
+the asset is `N_t P(t∧T, T) / N_{t∧T}` (`vasicekMarket_asset_ae_eq`).
 
 ## Main definitions
 
@@ -37,13 +42,17 @@ deflated asset frozen at `T` is `P(t∧T, T) / N_{t∧T}`.
 * `MathFin.Rates.vasicekShortRate`: the short rate `r_t`, through the `𝓕_t`-measurable
   representative of its diffusion term.
 * `MathFin.Rates.vasicekBondPriceRep`: the bond price `A(T − t) exp(−B(T − t) r_t)`.
-* `MathFin.Rates.vasicekMarket`: the market of the bank account and the zero-coupon bond.
+* `MathFin.Rates.vasicekMarket`: the market of the bank account and the zero-coupon bond, the
+  short-rate market `Market.ofShortRate` at the Vasicek integrated rate.
 
 ## Main results
 
 * `MathFin.Rates.isPricingMeasure_vasicekMarket`: the reference measure prices the market at the
-  horizon `T`: the deflated bond frozen at `T` is `𝔼[exp(−∫₀ᵀ r) | 𝓕_t∧T]`
-  (`vasicekBondPrice_condExp`), a Doob martingale.
+  horizon `T` (`Market.isPricingMeasure_ofShortRate`): the deflated bond frozen at `T` is
+  `𝔼[exp(−∫₀ᵀ r) | 𝓕_t∧T]`, a Doob martingale.
+* `MathFin.Rates.vasicekMarket_asset_ae_eq`: the closed form of the traded bond, almost surely
+  `N_t P(t∧T, T) / N_{t∧T}` (`vasicekBondPrice_condExp`).
+* `MathFin.Rates.price_fixedFlows_vasicek`: a coupon bond in the Vasicek model is a market price.
 * `MathFin.Rates.price_pay_vasicekMarket`: the market price of one unit paid at `T` is the Vasicek
   bond price `A(T) exp(−B(T) r₀)`.
 
@@ -135,71 +144,39 @@ lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
     (aestronglyMeasurable_vasicekDiffusionTerm hB hBm σ hκ t)
     (integrable_vasicekDiffusionTerm hB σ hκ t)).fun_comp (vasicekSDEMean r₀ θ κ t + ·)
 
-omit [IsProbabilityMeasure μ] in
-lemma stronglyMeasurable_vasicekBankAccount (t : ℝ≥0) :
-    StronglyMeasurable[natFiltration hBm t] (vasicekBankAccount hB hBm r₀ θ σ hκ t) :=
-  Real.continuous_exp.comp_stronglyMeasurable stronglyMeasurable_condExp
+/-- **The Vasicek bond market**: the market of the Vasicek short rate (`Market.ofShortRate`) with
+the one zero-coupon bond of maturity `T`. The information is the natural filtration of `B`, the
+numéraire is the bank account `exp ∫₀ᵗ r` (`vasicekBankAccount`), and the asset is worth
+`N_t · 𝔼[exp(−∫₀ᵀ r) | 𝓕_{t∧T}]`: the bond price before `T` and its proceeds held in the bank
+account after (closed form in `vasicekMarket_asset_ae_eq`). The reference measure `μ` is read as
+the pricing measure. -/
+noncomputable def vasicekMarket (T : ℝ≥0) : Market Unit Ω :=
+  Market.ofShortRate μ (natFiltration hBm) (vasicekIntegratedRate hB r₀ θ σ hκ) fun _ ↦ T
 
-omit [IsProbabilityMeasure μ] in
-lemma stronglyMeasurable_vasicekBondPriceRep (T t : ℝ≥0) :
-    StronglyMeasurable[natFiltration hBm t] (vasicekBondPriceRep hB hBm r₀ θ σ hκ T t) :=
-  stronglyMeasurable_const.mul (Real.continuous_exp.comp_stronglyMeasurable
-    (stronglyMeasurable_const.mul (stronglyMeasurable_const.add stronglyMeasurable_condExp)).neg)
-
-/-- **The Vasicek bond market**: the information is the natural filtration of `B`, the numéraire
-is the bank account `exp ∫₀ᵗ r`, and the one asset is the zero-coupon bond of maturity `T`, worth
-`A(T − t) exp(−B(T − t) r_t)` before `T` and, after `T`, its proceeds held in the bank account:
-`N_t P(t∧T, T) / N_{t∧T}`. The reference measure `μ` is read as the pricing measure. -/
-noncomputable def vasicekMarket (T : ℝ≥0) : Market Unit Ω where
-  P := μ
-  𝓕 := natFiltration hBm
-  asset _ t ω := vasicekBankAccount hB hBm r₀ θ σ hκ t ω
-    * (vasicekBondPriceRep hB hBm r₀ θ σ hκ T (min t T) ω
-      / vasicekBankAccount hB hBm r₀ θ σ hκ (min t T) ω)
-  numeraire := vasicekBankAccount hB hBm r₀ θ σ hκ
-  numeraire_pos _ _ := Real.exp_pos _
-  asset_adapted _ t := (stronglyMeasurable_vasicekBankAccount hB hBm r₀ θ σ hκ t).mul
-    (((stronglyMeasurable_vasicekBondPriceRep hB hBm r₀ θ σ hκ T _).div
-      (stronglyMeasurable_vasicekBankAccount hB hBm r₀ θ σ hκ _)).mono
-        ((natFiltration hBm).mono (min_le_left t T)))
-  numeraire_adapted := stronglyMeasurable_vasicekBankAccount hB hBm r₀ θ σ hκ
-
-omit [IsProbabilityMeasure μ] in
-lemma deflated_vasicekMarket (T t : ℝ≥0) (ω : Ω) (i : Unit) :
-    (vasicekMarket hB hBm r₀ θ σ hκ T).deflated i (min t T) ω
-      = vasicekBondPriceRep hB hBm r₀ θ σ hκ T (min t T) ω
-        / vasicekBankAccount hB hBm r₀ θ σ hκ (min t T) ω := by
-  have h : min (min t T) T = min t T := by simp
-  have := (Real.exp_pos (μ[vasicekIntegratedRate hB r₀ θ σ hκ (min t T)
-    | natFiltration hBm (min t T)] ω)).ne'
-  simp only [Market.deflated, vasicekMarket, h]
-  field_simp
+/-- **The closed form of the traded bond**: almost surely the asset of the Vasicek market is
+`N_t P(t∧T, T) / N_{t∧T}`, the bond price `A(T − t) exp(−B(T − t) r_t)` before `T` and its
+proceeds held in the bank account after. It is the conditional discount factor
+(`vasicekBondPrice_condExp`) in the representatives of the market. -/
+theorem vasicekMarket_asset_ae_eq (T t : ℝ≥0) :
+    (vasicekMarket hB hBm r₀ θ σ hκ T).asset () t =ᵐ[μ] fun ω ↦
+      vasicekBankAccount hB hBm r₀ θ σ hκ t ω
+        * (vasicekBondPriceRep hB hBm r₀ θ σ hκ T (min t T) ω
+          / vasicekBankAccount hB hBm r₀ θ σ hκ (min t T) ω) := by
+  filter_upwards [vasicekBondPrice_condExp hB hBm r₀ θ σ hκ (min_le_right t T),
+    vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ (min t T),
+    vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ (min t T)] with ω h₁ h₂ h₃
+  refine congrArg (vasicekBankAccount hB hBm r₀ θ σ hκ t ω * ·) (h₁.trans ?_)
+  rw [vasicekBondPriceRep, h₃, h₂]
+  simp only [div_eq_mul_inv, ← Real.exp_neg]
+  ring
 
 /-- **The reference measure prices the Vasicek bond market.** The deflated bond frozen at `T` is
-almost surely `μ[exp(−∫₀ᵀ r) | 𝓕_{t∧T}]` (`vasicekBondPrice_condExp`), the Doob martingale of the
-discount factor over `[0, T]`; `Q = μ` is trivially equivalent to the reference measure. -/
+almost surely `μ[exp(−∫₀ᵀ r) | 𝓕_{t∧T}]`, the Doob martingale of the discount factor over
+`[0, T]`; `Q = μ` is trivially equivalent to the reference measure. -/
 theorem isPricingMeasure_vasicekMarket (T : ℝ≥0) :
-    (vasicekMarket hB hBm r₀ θ σ hκ T).IsPricingMeasure T μ := by
-  refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦ ?_
-  refine (martingale_min_of_martingale (martingale_condExp
-    (fun ω ↦ Real.exp (-vasicekIntegratedRate hB r₀ θ σ hκ T ω)) (natFiltration hBm) μ)
-      T).congr_ae ?_ fun t ↦ ?_
-  · intro t
-    beta_reduce
-    rw [show (vasicekMarket hB hBm r₀ θ σ hκ T).deflated i (min t T) = fun ω ↦
-      vasicekBondPriceRep hB hBm r₀ θ σ hκ T (min t T) ω
-        / vasicekBankAccount hB hBm r₀ θ σ hκ (min t T) ω from
-      funext fun ω ↦ deflated_vasicekMarket hB hBm r₀ θ σ hκ T t ω i]
-    exact (((stronglyMeasurable_vasicekBondPriceRep hB hBm r₀ θ σ hκ T _).div
-      (stronglyMeasurable_vasicekBankAccount hB hBm r₀ θ σ hκ _)).mono
-        ((natFiltration hBm).mono (min_le_left t T)))
-  · filter_upwards [vasicekBondPrice_condExp hB hBm r₀ θ σ hκ (min_le_right t T),
-      vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ (min t T),
-      vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ (min t T)] with ω h₁ h₂ h₃
-    rw [deflated_vasicekMarket, vasicekBondPriceRep, h₃, h₂]
-    refine h₁.trans ?_
-    simp only [div_eq_mul_inv, ← Real.exp_neg]
-    ring
+    (vasicekMarket hB hBm r₀ θ σ hκ T).IsPricingMeasure T μ :=
+  Market.isPricingMeasure_ofShortRate μ (natFiltration hBm) (vasicekIntegratedRate hB r₀ θ σ hκ)
+    (fun _ ↦ T) T
 
 /-- **The market price of one unit paid at `T` is the Vasicek bond price** `A(T) exp(−B(T) r₀)`,
 under the reference measure, the pricing measure of `isPricingMeasure_vasicekMarket`: the value
@@ -212,6 +189,23 @@ theorem price_pay_vasicekMarket (T : ℝ≥0) :
   filter_upwards [vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ 0,
     vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ T,
     vasicekIntegratedRate_zero_ae hB r₀ θ σ hκ] with ω h₀ h₁ h₂
-  simp [Payoff.eval, Market.deflator, vasicekMarket, h₀, h₁, h₂, Real.exp_neg]
+  simp only [vasicekBankAccount] at h₀ h₁
+  simp [Payoff.eval, Market.deflator, vasicekMarket, Market.ofShortRate, h₀, h₁, h₂,
+    Real.exp_neg]
+
+/-- **A coupon bond in the Vasicek model is a market price**: in the market of the Vasicek short
+rate, the schedule paying `cᵢ` at `tᵢ` is worth `∑ A(tᵢ) e^{−B(tᵢ) r₀} cᵢ`
+(`Contracts.value_fixedFlows_vasicek`, read as a price). -/
+theorem price_fixedFlows_vasicek {ι : Type*} (τ : ι → ℝ≥0)
+    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
+    (Market.ofShortRate μ (natFiltration hBm) (vasicekIntegratedRate hB r₀ θ σ hκ) τ).price μ
+        (fixedFlows t c n)
+      = ∑ i ∈ Finset.range n, vasicekBondFormula θ σ κ (t i) r₀ * c i :=
+  Market.price_fixedFlows_ofShortRate μ (natFiltration hBm) _ τ
+    (aestronglyMeasurable_vasicekIntegratedRate hB hBm r₀ θ σ hκ)
+    (integrable_vasicekIntegratedRate hB r₀ θ σ hκ) (vasicekIntegratedRate_zero_ae hB r₀ θ σ hκ)
+    t c n (P := fun s ↦ vasicekBondFormula θ σ κ s r₀)
+    (fun i _ ↦ vasicekBondPrice_affine hB r₀ θ σ hκ (t i))
+    fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
 end MathFin.Rates

@@ -151,7 +151,7 @@ theorem bond_of_flat {r : ℝ} {t T : ℝ≥0} (ht : t ≤ T) {ω : Ω}
     rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ r) h, setIntegral_const,
       Measure.real_def, timeMeasure_Ioc,
       ENNReal.toReal_ofReal (sub_nonneg.2 (NNReal.coe_le_coe.2 ht)), smul_eq_mul, mul_comm]
-  rw [bond, hint, zcbFormula]
+  rw [bond, hint, zcbFormula, constantRateFactor]
 
 end HJMModel
 

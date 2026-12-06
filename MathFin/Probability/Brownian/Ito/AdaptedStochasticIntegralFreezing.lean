@@ -37,8 +37,6 @@ which tends to `0` by `itoIntegralCLM_of_bdd_adapted_cont`.
 
 ## Main definitions
 
-* `cellStep`: the frozen step `σ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}` on the `k`-th cell of the uniform
-  partition.
 * `cellIntegrand`: the integrand `𝟙_{(tₖ, tₖ₊₁]}·(σ − σ(tₖ))` of the freezing defect, as a class in
   the Itô-integrand space.
 * `freezingDefect`: the Itô integral of `cellIntegrand`; it equals `ΔMₖ − σ(tₖ)·ΔBₖ` for
@@ -64,7 +62,7 @@ MSC 60G44
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
 open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trim_T)
+    memLp_uncurry_trimMeasureT)
 namespace MathFin
 namespace AdaptedStochasticIntegralFreezing
 
@@ -99,32 +97,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
   (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C)
 
-/-! ### The cells of the uniform partition -/
-
-/-- The frozen step on the `k`-th cell of the uniform partition, `σ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
-summands of `stepσ`. -/
-noncomputable def cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) : TBoundedSP T
-    (natFiltration hBmeas) :=
-  stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
-    (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
-    (φ := σ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
-    (M := C) (fun ω ↦ hbdd (unifPart T n k.1) ω)
-
-theorem stepσ_eq_sum_cellStep (n : ℕ) :
-    stepσ hBmeas hadap hbdd T n = ∑ k ∈ (Finset.range n).attach, cellStep T hBmeas hadap hbdd n k :=
-  rfl
-
-/-- The frozen step is `σ(tₖ)` on its cell and `0` off it. -/
-theorem uncurry_cellStep (n : ℕ) (k : {x // x ∈ Finset.range n}) (z : ℝ≥0 × Ω) :
-    Function.uncurry ⇑(cellStep T hBmeas hadap hbdd n k).val z
-      = (Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1))).indicator
-          (fun _ ↦ σ (unifPart T n k.1) z.2) z.1 := by
-  change ⇑(cellStep T hBmeas hadap hbdd n k).val z.1 z.2 = _
-  rw [SimpleProcess.apply_eq]
-  simp only [cellStep, stepSP]
-  rw [Finsupp.sum_single_index (by simp)]
-  simp
-
 /-! ### The freezing defect -/
 
 /-- The integrand of the freezing defect on the `k`-th cell, `𝟙_{(tₖ, tₖ₊₁]}·(σ − σ(tₖ))`, as a
@@ -152,7 +124,7 @@ theorem coeFn_cellIntegrand (n : ℕ) (k : {x // x ∈ Finset.range n}) :
     coeFn_bandRestrict T (unifPart T n k.1) (unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1)) hBmeas (processToLp T hBmeas hadap hcont hbdd),
     processToLp_coeFn T hBmeas hadap hcont hbdd,
-    (memLp_uncurry_trim_T T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n
+    (memLp_uncurry_trimMeasureT T (natFiltration hBmeas) (cellStep T hBmeas hadap hbdd n
         k).val).coeFn_toLp]
     with z hsub hband hφ hstep
   rw [cellIntegrand, hsub, Pi.sub_apply, hband, hφ]

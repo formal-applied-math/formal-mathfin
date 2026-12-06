@@ -127,10 +127,11 @@ A second development in the same directory is conditional. The boundary-geometry
 canonical stopping price is proved to satisfy (`canonicalPrice_continuousBoundaryPutSolution`), so the
 one field no declaration shows inhabited is `boundary_smooth`, the smoothness of the boundary at
 positive times. What needs no smoothness is stated on `ContinuousBoundaryPutSolution` and shared by
-both tracks: the exercise-boundary calculus (`ExerciseGeometry`), the time increments and their
-strict positivity (`TimeIncrement`, `IncrementPositivity`), the absence of a flat tail
-(`StrictBoundarySpeed`) and the near-expiry boundary bound (`NearExpiry`). The time monotonicity
-those lemmas take as a hypothesis is proved by the classical comparison
+both tracks: the exercise-boundary calculus (`ExerciseGeometry`) and the near-expiry boundary bound
+(`NearExpiry`). The time increments and their strict positivity (`TimeIncrement`,
+`IncrementPositivity`) and the absence of a flat tail (`StrictBoundarySpeed`) are stated on
+`MonotonePutSolution`, a `ContinuousBoundaryPutSolution` bundled with its price's monotonicity in
+time. That monotonicity is proved by the classical comparison
 (`DividendPutSolution.price_monotoneOn`) and, for the stopping value, by the stopping argument
 (`canonicalPrice_monotone_time`). The conditional track ends
 in `brownian_boundary_curvature_of_price_identification` (`Stopping/Classical/ClassicalBridge.lean`), whose

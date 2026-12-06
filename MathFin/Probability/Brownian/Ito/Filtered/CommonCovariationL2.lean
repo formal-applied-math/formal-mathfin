@@ -202,7 +202,7 @@ lemma sum_integral_incrM_sq_le (hW : IsFilteredPreBrownian W ℱ μ)
       = ∫ p, (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval z p) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
     intro j hj
-    rw [← MathFin.lp_two_norm_sq, ← itoIntegralCLM_T_norm hW T, MathFin.lp_two_norm_sq]
+    rw [← MathFin.lp_two_norm_sq, ← itoIntegralCLMT_norm hW T, MathFin.lp_two_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [incrM_ae_eq hW hWc T (Finset.mem_range.mp hj) z] with ω hω
     rw [← hω]

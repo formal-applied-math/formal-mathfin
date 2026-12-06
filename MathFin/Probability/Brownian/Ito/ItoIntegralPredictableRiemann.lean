@@ -53,7 +53,7 @@ MSC 60H05, MSC 60G07
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasure_T)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod)
 namespace ItoIntegralPredictable
@@ -107,7 +107,7 @@ theorem itoProcessCLM_toLp_eq_itoIntegralCLM {t : ℝ≥0} (htT : t ≤ T) {θ :
     rw [hp, hggt hpt]
   have hLp : (hg hθt).toLp g = hθt.toLp _ := by
     refine (MemLp.toLp_eq_toLp_iff _ _).2 ?_
-    filter_upwards [ae_fst_mem_Ioc_trimMeasure_T (μ := μ) t (natFiltration hBmeas)] with z hz
+    filter_upwards [ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBmeas)] with z hz
     exact hgle hz.2
   rw [hband, ← itoIntegralCLM_cross_horizon hB hBmeas htT (fun z hz ↦ hggt hz) (hg hθt) (hg hθT),
     hLp]

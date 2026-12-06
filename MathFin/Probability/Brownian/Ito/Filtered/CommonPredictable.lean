@@ -30,11 +30,11 @@ Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
 
 ## Main results
 
-* `uncurry_iocSP_T_eq`, `ae_simpleAssemblyT_iocSPT`
-* `trim_singleton_zero_prod_eq_zero`, `ae_trimMeasure_T_of_ae_prod`, `memLp_prod_of_lp`
+* `uncurry_iocSPT_eq`, `ae_simpleAssemblyT_iocSPT`
+* `trim_singleton_zero_prod_eq_zero`, `ae_trimMeasureT_of_ae_prod`, `memLp_prod_of_lp`
 * `setIntegral_eq_setIntegral_inter_supp`
 * `dense_span_rectangleIndicators`: the embedded rectangles span a dense subspace
-* `simpleAssembly_T_denseRange`
+* `simpleAssemblyT_denseRange`
 * `ext_rectangleIndicators`: two continuous linear maps that agree on the rectangles are equal
 
 ## References
@@ -84,7 +84,7 @@ lemma memLp_uncurry_of_isFiniteMeasure (ℱ : Filtration ℝ≥0 mΩ)
     (Eventually.of_forall fun z ↦ hC z.1 z.2)
 
 /-- A simple process is square-integrable for the trim measure of horizon `T`. -/
-lemma memLp_uncurry_trim_T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+lemma memLp_uncurry_trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     (V : SimpleProcess ℝ ℱ) :
     MemLp (Function.uncurry ⇑V) 2 (trimMeasureT (μ := μ) T ℱ) :=
   memLp_uncurry_of_isFiniteMeasure ℱ _ V
@@ -136,7 +136,7 @@ theorem generateFrom_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
       exact MeasurableSet.iUnion fun n ↦ MeasurableSpace.measurableSet_generateFrom
         (MeasureTheory.Filtration.Ioc_prod_mem_predictableRectangles _ i (seq n) hA)
 
-lemma trimMeasure_T_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
+lemma trimMeasureT_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     trimMeasureT (μ := μ) T ℱ =
       ((ItoIntegralL2.timeMeasure.prod μ).trim
         ℱ.predictable_le_prod).restrict
@@ -148,9 +148,9 @@ lemma trimMeasure_T_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
       ← MeasureTheory.restrict_trim 𝓕.predictable_le_prod _
         (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ)]
 
-lemma ae_fst_mem_Ioc_trimMeasure_T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
+lemma ae_fst_mem_Ioc_trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ∈ Set.Ioc 0 T := by
-  rw [trimMeasure_T_eq_restrict]
+  rw [trimMeasureT_eq_restrict]
   exact (ae_restrict_mem (MeasureTheory.measurableSet_predictable_Ioc_prod
     (𝓕 := ℱ) 0 T MeasurableSet.univ)).mono
     fun _ hz ↦ hz.1
@@ -159,7 +159,7 @@ omit [IsProbabilityMeasure μ] in
 /-- **Product-conull predictable sets are trim-conull.** A set measurable for the predictable
 σ-algebra that holds `timeMeasureT T ⊗ μ`-almost everywhere holds `trimMeasureT T ℱ`-almost
 everywhere: the trim agrees with the product on predictable sets (`trim_measurableSet_eq`). -/
-lemma ae_trimMeasure_T_of_ae_prod (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) {C : Set (ℝ≥0 × Ω)}
+lemma ae_trimMeasureT_of_ae_prod (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) {C : Set (ℝ≥0 × Ω)}
     (hC : MeasurableSet[ℱ.predictable] C)
     (h : ∀ᵐ z ∂((timeMeasureT T).prod μ), z ∈ C) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z ∈ C := by
@@ -192,7 +192,7 @@ lemma memLp_prod_of_lp (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
 noncomputable def simpleProcessL2T (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     (V : SimpleProcess ℝ ℱ) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  (memLp_uncurry_trim_T T ℱ V).toLp (Function.uncurry ⇑V)
+  (memLp_uncurry_trimMeasureT T ℱ V).toLp (Function.uncurry ⇑V)
 
 /-- Submodule of simple processes whose time bands end by the given horizon. -/
 def TBoundedSP (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
@@ -276,7 +276,7 @@ lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
 
       have hSc_null :
           (trimMeasureT (μ := μ) T ℱ) (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))ᶜ = 0 := by
-        rw [trimMeasure_T_eq_restrict,
+        rw [trimMeasureT_eq_restrict,
             Measure.restrict_apply (MeasurableSet.compl hS_pred),
             Set.compl_inter_self]
         exact measure_empty
@@ -337,7 +337,7 @@ noncomputable def iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
     rcases h_in_I with rfl
     exact hbT⟩
 
-lemma uncurry_iocSP_T_eq {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
+lemma uncurry_iocSPT_eq {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
     (hF : MeasurableSet[ℱ a] F) :
     Function.uncurry ⇑(iocSPT ℱ hab hbT hF : TBoundedSP T ℱ).val
@@ -356,11 +356,11 @@ lemma ae_simpleAssemblyT_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
     (hF : MeasurableSet[ℱ a] F) :
     (simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF) : ℝ≥0 × Ω → ℝ)
       =ᵐ[trimMeasureT (μ := μ) T ℱ] (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) := by
-  filter_upwards [MemLp.coeFn_toLp (memLp_uncurry_trim_T (μ := μ) T ℱ
+  filter_upwards [MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT (μ := μ) T ℱ
       (iocSPT ℱ hab hbT hF).val)] with z hz
-  exact hz.trans (congrFun (uncurry_iocSP_T_eq ℱ hab hbT hF) z)
+  exact hz.trans (congrFun (uncurry_iocSPT_eq ℱ hab hbT hF) z)
 
-private lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
+private lemma inner_simpleAssemblyT_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
     (hF : MeasurableSet[ℱ a] F)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -372,9 +372,9 @@ private lemma inner_simpleAssembly_T_iocSP_T {T : ℝ≥0} (ℱ : Filtration ℝ
   rw [L2.inner_def]
 
   have h_coe := MemLp.coeFn_toLp
-    (memLp_uncurry_trim_T (μ := μ) T ℱ
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ
       (iocSPT ℱ hab hbT hF : TBoundedSP T ℱ).val)
-  have h_uncurry_eq := uncurry_iocSP_T_eq ℱ hab hbT hF
+  have h_uncurry_eq := uncurry_iocSPT_eq ℱ hab hbT hF
   have h_ae_eq : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
       (⟪(simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
         (g : ℝ≥0 × Ω → ℝ) z⟫_ℝ : ℝ)
@@ -413,7 +413,7 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
 
   have h1 : (trimMeasureT (μ := μ) T ℱ).restrict R
       = (trimMeasureT (μ := μ) T ℱ).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ) := by
-    rw [trimMeasure_T_eq_restrict,
+    rw [trimMeasureT_eq_restrict,
         Measure.restrict_restrict hR,
         Measure.restrict_restrict (hR.inter hS_pred),
         Set.inter_assoc, Set.inter_self]
@@ -477,7 +477,7 @@ theorem dense_span_rectangleIndicators (T : ℝ≥0) (ℱ : Filtration ℝ≥0 m
       rw [hmax]
       by_cases hab' : a ≤ min b T
       · have hbT' : min b T ≤ T := min_le_right _ _
-        have h_set := inner_simpleAssembly_T_iocSP_T (μ := μ) ℱ hab' hbT' hF g
+        have h_set := inner_simpleAssemblyT_iocSPT (μ := μ) ℱ hab' hbT' hF g
         have h_inner := h_mem _
           (Submodule.subset_span ⟨a, min b T, hab', hbT', F, hF, rfl⟩)
         rw [← h_set]
@@ -494,7 +494,7 @@ theorem dense_span_rectangleIndicators (T : ℝ≥0) (ℱ : Filtration ℝ≥0 m
 
 /-- **Density**: the image of `simpleAssemblyT` is dense in `Lp 2 (trimMeasureT T ℱ)`, since it
 contains the rectangles, whose span is dense (`dense_span_rectangleIndicators`). -/
-theorem simpleAssembly_T_denseRange (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
+theorem simpleAssemblyT_denseRange (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     DenseRange (simpleAssemblyT (μ := μ) T ℱ) :=
   (dense_span_rectangleIndicators T ℱ).mono fun _ hf ↦ LinearMap.mem_range.1 <|
     Submodule.span_le.2

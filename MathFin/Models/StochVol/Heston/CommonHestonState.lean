@@ -136,7 +136,7 @@ theorem exists_heston_state (h : IndependentPair ℱ B Z μ) (T : ℝ≥0)
     have hi : (∫ s in Set.Ioc 0 t, β (s,ω) ∂MathFin.ItoIntegralL2.timeMeasure) =
         ∫ s in Set.Ioc 0 t, (p.r-p.q) - (1/2 : ℝ) * V s ω ∂MathFin.ItoIntegralL2.timeMeasure := by
       apply integral_congr_ae
-      rw [← MathFin.FilteredIto.timeMeasure_T_restrict_Ioc T ht]
+      rw [← MathFin.FilteredIto.timeMeasureT_restrict_Ioc T ht]
       exact ae_restrict_of_ae hco
     change x₀ + D t ω + M t ω = _
     rw [show D t ω = _ from hd t ht, hi]
