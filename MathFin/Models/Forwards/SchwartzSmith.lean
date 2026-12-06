@@ -18,7 +18,9 @@ The Schwartz–Smith model reads the log spot of a commodity as the sum of a sho
 deviation $\chi$ and an equilibrium level $\xi$:
 
 * $\chi_t = e^{-\kappa t}\chi_0 + \sigma_\chi\int_0^t e^{-\kappa(t-s)}\,dB^1_s$
-  (`HullWhite.integratedRate` at zero forcing: Ornstein–Uhlenbeck), and
+  (`HullWhite.integratedRate` at zero forcing: Ornstein–Uhlenbeck — the $\lambda_\chi = 0$
+  slice of the risk-neutral two-factor parameterization, alongside the $\\gamma = 0$
+  specialization of the published closed forms), and
 * $\xi_t = \xi_0 + \nu t + \rho\sigma_\xi B^1_t + \sqrt{1-\rho^2}\,\sigma_\xi B^2_t$
   (drifted Brownian motion), with $B^1, B^2$ independent and correlation $\rho$,
 * $\ln S_t = \chi_t + \xi_t$.

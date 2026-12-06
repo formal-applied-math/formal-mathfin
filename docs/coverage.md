@@ -339,8 +339,9 @@ are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of
 `mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
 `MathFin/Models/Forwards/SchwartzSmith.lean`. One `full` entry, bringing the corpus to
 982 results — the tree counts 932 full, 19 library wrappers, 31 reduced cores. For the
-constant-parameter Schwartz–Smith
-model (κ > 0, ρ² ≤ 1, two independent pre-Brownian motions, the short-term deviation
+constant-parameter Schwartz–Smith model (the λ_χ = 0 slice of the risk-neutral
+two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two independent
+pre-Brownian motions, the short-term deviation
 `schwartzSmithChi` carried as `HullWhite.integratedRate` at zero forcing and the equilibrium
 level `schwartzSmithXi` a drifted two-Brownian sum), proved with theorem names: the Gaussian
 laws of both factors and of the log spot `schwartzSmithLogSpot_hasLaw` (mean
