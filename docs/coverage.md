@@ -246,10 +246,11 @@ copula `studentTCopula ρ ν` is a copula by Sklar's theorem (`isCopula_studentT
 classical distribution function `C(u, v) = Θ₂(t_ν⁻¹(u), t_ν⁻¹(v))` on the unit square
 (`studentTCopula_real_Iic`), and the conditional-exceedance tail identity of the kernel along a
 horizontal half-line at the standardized argument `(x − ρy)/√((1−ρ²)(ν+y²))`
-(`setIntegral_Ioi_kernel`). Corpus count 935 → 936. Not proved: the coefficient of upper tail
+(`setIntegral_Ioi_kernel`). Corpus count 1000 → 1001. Not proved: the coefficient of upper tail
 dependence itself — neither the classical closed form λ_u = 2 t̄_{ν+1}(√((ν+1)(1−ρ)/(1+ρ)))
 (Bagaria eq. 18.6) nor the strict positivity of λ_u; the conditional-exceedance identity above
 is the identity behind that coefficient, and the row stays open at the coefficient.
+
 ### The quanto option on the quanto forward (2026-11-29)
 
 One `full` entry, `mf-quanto-option` (`MathFin/Models/BlackScholes/QuantoOption.lean`), next to the
