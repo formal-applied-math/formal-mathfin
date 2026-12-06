@@ -162,7 +162,7 @@ theorem abcdForward_call_eq_black76 (hB : IsPreBrownianReal B μ) {F₀ K : ℝ}
   have hhyp : BSCallHyp μ F₀ K 0 (abcdRMSVol a b c d T) T
       (fun ω ↦ wienerIntegralLp B hB T (abcdKernelLp a b c d T) ω
         / Real.sqrt (abcdTotalVar a b c d T)) :=
-    ⟨hF, hK, Real.sqrt_pos.mpr (div_pos hv hT), hT, hZ⟩
+    ⟨⟨hF, Real.sqrt_pos.mpr (div_pos hv hT), hT, hZ⟩, hK⟩
   have hsq : abcdRMSVol a b c d T ^ 2 = abcdTotalVar a b c d T / T :=
     Real.sq_sqrt (div_pos hv hT).le
   have hmul : abcdRMSVol a b c d T * Real.sqrt T = Real.sqrt (abcdTotalVar a b c d T) := by

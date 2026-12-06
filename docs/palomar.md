@@ -100,7 +100,7 @@ says the continuous linear map `I` sends the indicator of each predictable recta
   The Solution shows the library's
   [`itoIntegralCLM`](../MathFin/Probability/Brownian/Ito/ItoIntegralCLM.lean) qualifies, and that
   any map that qualifies equals it, by
-  [`ext_rectangleIndicators`](../MathFin/Probability/Brownian/Ito/ItoIntegralHorizonDense.lean)
+  [`ext_rectangleIndicators`](../MathFin/Probability/Brownian/Ito/Filtered/CommonPredictable.lean)
   (the rectangles span a dense subspace of the integrands).
 - `norm_apply_of_isItoIntegral`: the Itô isometry, from `itoIntegralCLM_norm`.
 - `existsUnique_itoIntegral_representation`: the terminal representation

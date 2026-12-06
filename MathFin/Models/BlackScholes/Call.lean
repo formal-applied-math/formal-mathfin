@@ -66,15 +66,19 @@ risk-neutral lognormal hypothesis:
     `exp(c·z) · pdf(0,1,z) = exp(c²/2) · pdf(c,1,z)`.
   - `integral_exp_mul_gaussianPDFReal_Ioi`: the core BS computational primitive
     `∫ z in Ioi a, exp(c·z) · pdf(0,1,z) dz = exp(c²/2) · Phi(c − a)`.
-  - `BSCallHyp` structure: `S_0>0, K>0, σ>0, T>0, HasLaw Z (gaussianReal 0 1) Q`.
+  - `LognormalHyp` structure: `S_0>0, σ>0, T>0, HasLaw Z (gaussianReal 0 1) Q`;
+    `BSCallHyp` extends it with `K>0`.
   - `bsd1`, `bsd2`, `bsTerminal` definitions.
   - `bsd2_eq`, `bsTerminal_gt_K_iff`, `max_payoff_eq_indicator` helpers.
   - `bs_call_formula` main theorem.
 
 ## Main definitions
 
-* `BSCallHyp`: the risk-neutral lognormal hypothesis. It records `0 < S_0`, `0 < K`, `0 < σ`,
-  `0 < T` and that `Z` has the standard normal law `gaussianReal 0 1` under `Q`.
+* `LognormalHyp`: the parameters of the lognormal move `S_T = S_0 · exp((μ − σ²/2)T + σ√T · Z)`:
+  `0 < S_0`, `0 < σ`, `0 < T` and that `Z` has the standard normal law `gaussianReal 0 1`
+  under `Q`.
+* `BSCallHyp`: the risk-neutral lognormal hypothesis, a `LognormalHyp` at the rate `r` with a
+  strike `0 < K`.
 * `bsTerminal`: the terminal price `S_T(z) = S_0 · exp((r − σ²/2)T + σ√T · z)` as a function of
   the standard normal sample `z`.
 * `bsd1`, `bsd2`: `d₁ = (log(S_0/K) + (r + σ²/2)T) / (σ√T)` and `d₂ = d₁ − σ√T`.
@@ -86,7 +90,7 @@ risk-neutral lognormal hypothesis:
 * `bsTerminal_gt_K_iff`: for positive `S_0, K, σ, T`, `S_T(z) > K ↔ z > −d₂`.
 * `integrable_bsTerminal`, `integrable_bsCall_payoff`, `integrable_bsPut_payoff`: the terminal
   price and the discounted call and put payoffs are integrable when `Z` has the standard normal
-  law.
+  law. `memLp_two_bsTerminal`: the terminal price is square-integrable.
 
 ## References
 
@@ -107,17 +111,26 @@ open scoped NNReal ENNReal
 
 /-! ### Risk-neutral lognormal hypothesis -/
 
-/-- The risk-neutral lognormal hypothesis for the Black-Scholes model.
-Under the risk-neutral measure `Q`, `S_T = S_0 · exp((r − σ²/2)T + σ√T · Z)`
-with `Z ~ N(0, 1)`. -/
-structure BSCallHyp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+/-- The lognormal hypothesis: the parameters `S_0, μ, σ, T` of the lognormal move
+`S_T = S_0 · exp((μ − σ²/2)T + σ√T · Z)` of a price, with `S_0, σ, T` positive and `Z` standard
+normal under `Q`. The move itself appears in the statements that use the bundle, and `μ` is a label
+for them: the interest rate when `Q` is the risk-neutral measure (`BSCallHyp`), the physical drift
+in a statement about a price under the real-world measure. There is no strike: an option or a
+barrier adds its own positive level. -/
+structure LognormalHyp {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (Q : Measure Ω) [IsProbabilityMeasure Q]
-    (S_0 K r σ T : ℝ) (Z : Ω → ℝ) : Prop where
+    (S_0 μ σ T : ℝ) (Z : Ω → ℝ) : Prop where
   S_0_pos : 0 < S_0
-  K_pos : 0 < K
   σ_pos : 0 < σ
   T_pos : 0 < T
   Z_law : HasLaw Z (gaussianReal 0 1) Q
+
+/-- The risk-neutral lognormal hypothesis for the Black-Scholes model: the lognormal hypothesis
+at the rate `r`, with a positive strike `K`. -/
+structure BSCallHyp {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (Q : Measure Ω) [IsProbabilityMeasure Q]
+    (S_0 K r σ T : ℝ) (Z : Ω → ℝ) : Prop extends LognormalHyp Q S_0 r σ T Z where
+  K_pos : 0 < K
 
 /-- `d₁` parameter in the BS formula. -/
 noncomputable def bsd1 (S_0 K r σ T : ℝ) : ℝ :=
@@ -150,6 +163,33 @@ theorem integrable_bsTerminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measu
   refine Integrable.comp_aemeasurable (g := bsTerminal S_0 r σ T) ?_ hZ.aemeasurable
   rw [hZ.map_eq]
   exact integrable_bsTerminal_gaussianReal S_0 r σ T
+
+/-- The Black–Scholes terminal price driven by a standard normal is square-integrable: its square is
+a constant times `exp(2σ√T · z)`, integrable against the standard normal law by Mathlib's
+`integrable_exp_mul_gaussianReal`. It is what puts the call payoff, which the terminal price
+dominates, in `L²`. -/
+theorem memLp_two_bsTerminal {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Z : Ω → ℝ}
+    (hZ : HasLaw Z (gaussianReal 0 1) Q) (S_0 r σ T : ℝ) :
+    MemLp (fun ω ↦ bsTerminal S_0 r σ T (Z ω)) 2 Q := by
+  have hcont : Continuous (bsTerminal S_0 r σ T) := by
+    show Continuous fun z ↦ S_0 * Real.exp ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * z)
+    fun_prop
+  have hm : AEStronglyMeasurable (fun ω ↦ bsTerminal S_0 r σ T (Z ω)) Q :=
+    (hcont.measurable.comp_aemeasurable hZ.aemeasurable).aestronglyMeasurable
+  refine (memLp_two_iff_integrable_sq hm).2 ?_
+  show Integrable (fun ω ↦ bsTerminal S_0 r σ T (Z ω) ^ 2) Q
+  have hsq : (fun z ↦ bsTerminal S_0 r σ T z ^ 2) = fun z ↦
+      S_0 ^ 2 * Real.exp (2 * ((r - σ ^ 2 / 2) * T)) * Real.exp (2 * σ * Real.sqrt T * z) :=
+    funext fun z ↦ by
+      have h2 : ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * z)
+          + ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * z)
+          = 2 * ((r - σ ^ 2 / 2) * T) + 2 * σ * Real.sqrt T * z := by ring
+      rw [bsTerminal, mul_pow, sq (Real.exp _), ← Real.exp_add, h2, Real.exp_add]
+      ring
+  refine Integrable.comp_aemeasurable (g := fun z ↦ bsTerminal S_0 r σ T z ^ 2) ?_
+    hZ.aemeasurable
+  rw [hZ.map_eq, hsq]
+  exact (integrable_exp_mul_gaussianReal _).const_mul _
 
 /-- The discounted Black–Scholes call payoff driven by a standard normal is integrable: it is the
 positive part of an integrable function. -/
@@ -242,7 +282,7 @@ theorem bs_call_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ∫ ω, Real.exp (-r * T) * max (bsTerminal S_0 r σ T (Z ω) - K) 0 ∂Q
       = S_0 * Phi (bsd1 S_0 K r σ T) -
         K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   set d_1 : ℝ := bsd1 S_0 K r σ T with d_1_def
   set d_2 : ℝ := bsd2 S_0 K r σ T with d_2_def
   set μ_log : ℝ := (r - σ^2 / 2) * T

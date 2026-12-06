@@ -6,6 +6,7 @@ Authors: Tasqo
 module
 
 public import MathFin.Contracts.Instruments.Options
+public import MathFin.Models.BlackScholes.ImpliedVolExistence
 public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
 public import MathFin.Pricing.Market
 public import MathFin.Pricing.Parity
@@ -179,8 +180,13 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
   have he : 0 < rexp (-(r * T)) := exp_pos _
   have h0 : Q {ω | 0 < M.asset () T ω} ≠ 0 := fun h ↦
     hhi (measure_mono_null (fun ω hω ↦ hK.trans hω) h)
-  refine MathFin.existsUnique_impliedVol hK (NNReal.coe_pos.2 hT) (max_lt ?_ ?_)
-    (hQ.price_europeanCall_lt_price_pay_obs hN hnn h0 hK)
+  -- existence and uniqueness for every price strictly inside the no-arbitrage bounds
+  have key : ∀ {S C : ℝ}, max (S - K * rexp (-(r * T))) 0 < C → C < S →
+      ∃! σ, 0 < σ ∧ bsV K r σ S T = C := fun {S C} hlo hhi ↦ by
+    obtain ⟨σ, hσ, hC, hu⟩ := MathFin.exists_impliedVol_of_lt hK (NNReal.coe_pos.2 hT)
+      ((le_max_right _ _).trans_lt (hlo.trans hhi)) ⟨hlo, hhi⟩
+    exact ⟨σ, ⟨hσ, hC⟩, fun σ' h ↦ hu σ' h.1 h.2⟩
+  refine key (max_lt ?_ ?_) (hQ.price_europeanCall_lt_price_pay_obs hN hnn h0 hK)
   · -- the call is worth more than the forward contract struck at `K`, by the put
     rw [price_pay_obs_of_numeraire_exp hN, price_europeanCall_of_numeraire_exp hN, neg_mul]
     calc rexp (-(r * T)) * ∫ ω, M.asset () T ω ∂Q - K * rexp (-(r * T))

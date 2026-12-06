@@ -8,6 +8,7 @@ module
 public import MathFin.Probability.Brownian.BrownianMartingale
 public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFin.Probability.Gaussian.GaussianMoments
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # The pointwise bracket and the conditional second moment
 
@@ -80,7 +81,7 @@ imported either, since BM's `predQuadVariation` routes through the `sorry`-backe
 * `bracketRep`: the pathwise bracket increment `ω ↦ ∫_{(a,b]} φ(u, ω)² du`, on the `Lp` class's
   own representative of `φ`.
 * `bandGen`: the single-band generator `Z·1_{(c,d]}` as a predictable class in
-  `L²(trimMeasure T)`, for bounded `𝓕_c`-measurable `Z`.
+  `L²(trimMeasureT T)`, for bounded `𝓕_c`-measurable `Z`.
 
 ## Main results
 
@@ -112,10 +113,15 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
+    memLp_uncurry_trimMeasureT memLp_prod_of_lp)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted
+open MathFin.FilteredIto.CommonL2 (memLp_itoSimple)
 open ItoIntegralAgainstMartingale LpMulIsometry ItoIntegralBrownian
 open ItoIntegralProcessGeneral
 
@@ -223,10 +229,10 @@ theorem coeFn_bandAssembly {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[natFiltration hBmeas c] Z) {C : ℝ}
     (hZb : ∀ ω, |Z ω| ≤ C) :
-    ⇑(simpleAssemblyHorizon (μ := μ) T hBmeas (stepSP hBmeas hcd hdT hZm hZb))
-      =ᵐ[trimMeasure (μ := μ) T hBmeas]
+    ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepSP hBmeas hcd hdT hZm hZb))
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
         fun p ↦ (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) p.1 * Z p.2 := by
-  refine (MemLp.coeFn_toLp (memLp_uncurry_trimMeasure T hBmeas
+  refine (MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T (natFiltration hBmeas)
     (stepSP hBmeas hcd hdT hZm hZb).val)).trans
     (Filter.Eventually.of_forall fun p ↦ ?_)
   obtain ⟨t, ω⟩ := p
@@ -255,18 +261,19 @@ noncomputable def bandGen (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[natFiltration hBmeas c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) :=
-  simpleAssemblyHorizon (μ := μ) T hBmeas (stepSP hBmeas hcd hdT hZm hZb)
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepSP hBmeas hcd hdT hZm hZb)
 
 /-- Band generators vanish before their left endpoint. -/
 theorem bandGen_support {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[natFiltration hBmeas c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :
-    ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ c →
+    ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ c →
       (bandGen (μ := μ) T hBmeas hcd hdT hZm C hZb : ℝ≥0 × Ω → ℝ) p = 0 := by
     filter_upwards [coeFn_bandAssembly (T := T) hBmeas hcd hdT hZm hZb] with p hcoe hpc
-    change ⇑(simpleAssemblyHorizon (μ := μ) T hBmeas (stepSP hBmeas hcd hdT hZm hZb)) p = 0
+    change ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepSP hBmeas hcd hdT hZm hZb)) p =
+        0
     rw [hcoe]
     show (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) p.1 * Z p.2 = 0
     rw [Set.indicator_of_notMem
@@ -278,10 +285,10 @@ theorem bandGen_support_after {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
     {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[natFiltration hBmeas c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :
-    ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), d < p.1 →
+    ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), d < p.1 →
       (bandGen (μ := μ) T hBmeas hcd hdT hZm C hZb : ℝ≥0 × Ω → ℝ) p = 0 := by
   filter_upwards [coeFn_bandAssembly (T := T) hBmeas hcd hdT hZm hZb] with p hcoe hpd
-  change ⇑(simpleAssemblyHorizon (μ := μ) T hBmeas (stepSP hBmeas hcd hdT hZm hZb)) p = 0
+  change ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepSP hBmeas hcd hdT hZm hZb)) p = 0
   rw [hcoe]
   show (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) p.1 * Z p.2 = 0
   rw [Set.indicator_of_notMem
@@ -297,10 +304,10 @@ theorem eval_bandGen (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t
       =ᵐ[μ] fun ω ↦ Z ω * (B d ω - B c ω) := by
   rw [bandGen, itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas
     (stepSP hBmeas hcd hdT hZm hZb)]
-  refine (MemLp.coeFn_toLp (memLp_itoSimple hB hBmeas
+  refine (MemLp.coeFn_toLp (memLp_itoSimple (hB.isFilteredPreBrownian hBmeas) hBmeas
     (stepSP hBmeas hcd hdT hZm hZb).val)).trans
     (Filter.Eventually.of_forall fun ω ↦ ?_)
-  rw [itoSimple_stepSP hBmeas hcd hdT hZm hZb]
+  exact itoSimple_stepSP hBmeas hcd hdT hZm hZb ω
 
 /-! ### The bracket, read ω-wise -/
 
@@ -309,13 +316,13 @@ theorem eval_bandGen (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t
 cannot be, because it integrates `ω` out; it is *not* claimed here to be adapted (see the
 module's honest scope). -/
 noncomputable def bracketRep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (a b : ℝ≥0) (ω : Ω) : ℝ :=
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (a b : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ u in Set.Ioc a b, ((φ : ℝ≥0 × Ω → ℝ) (u, ω)) ^ 2 ∂timeMeasure
 
 /-- The squared representative cut to the rectangle `(a,b] × F`: the one explicitly written
 integrand of this file, and the only function ω-sections are ever taken of. -/
 private noncomputable def bandSq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (a b : ℝ≥0) (F : Set Ω) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (a b : ℝ≥0) (F : Set Ω) :
     ℝ≥0 × Ω → ℝ :=
   (Set.Ioc a b ×ˢ F).indicator fun z ↦ ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
 
@@ -323,7 +330,7 @@ omit [IsProbabilityMeasure μ] in
 /-- The ω-section of `bandSq` at a sample point of `F`: the band indicator of the squared time
 section. Every section statement below is this identity plus a case on `ω ∈ F`. -/
 private theorem bandSq_section (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (a b : ℝ≥0) {F : Set Ω} {ω : Ω}
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (a b : ℝ≥0) {F : Set Ω} {ω : Ω}
     (hω : ω ∈ F) (u : ℝ≥0) :
     bandSq (μ := μ) T hBmeas φ a b F (u, ω)
       = (Set.Ioc a b).indicator (fun u' ↦ ((φ : ℝ≥0 × Ω → ℝ) (u', ω)) ^ 2) u := by
@@ -336,17 +343,17 @@ private theorem bandSq_section (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- The band `(a,b]` sits inside the horizon, so the time measure may be restricted to it
 directly. The one place `b ≤ T` is used. -/
 private theorem restrict_timeMeasureHorizon (T : ℝ≥0) {a b : ℝ≥0} (hbT : b ≤ T) :
-    (timeMeasureHorizon T).restrict (Set.Ioc a b) = timeMeasure.restrict (Set.Ioc a b) := by
-  rw [timeMeasureHorizon, Measure.restrict_restrict measurableSet_Ioc, Set.Ioc_inter_Ioc,
+    (timeMeasureT T).restrict (Set.Ioc a b) = timeMeasure.restrict (Set.Ioc a b) := by
+  rw [timeMeasureT, Measure.restrict_restrict measurableSet_Ioc, Set.Ioc_inter_Ioc,
     max_eq_left (show (0 : ℝ≥0) ≤ a from bot_le), min_eq_left hbT]
 
 omit [IsProbabilityMeasure μ] in
 /-- The ω-section integral of `bandSq`: the band integral on `F`, zero off it. Pointwise in `ω`,
 so it serves both the set-integral identity and the integrability of `bracketRep`. -/
 private theorem integral_section_bandSq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hbT : b ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hbT : b ≤ T)
     (F : Set Ω) (ω : Ω) :
-    ∫ u, bandSq (μ := μ) T hBmeas φ a b F (u, ω) ∂(timeMeasureHorizon T)
+    ∫ u, bandSq (μ := μ) T hBmeas φ a b F (u, ω) ∂(timeMeasureT T)
       = F.indicator (fun ω' ↦ bracketRep (μ := μ) T hBmeas φ a b ω') ω := by
   by_cases hω : ω ∈ F
   · rw [Set.indicator_of_mem hω]
@@ -359,22 +366,22 @@ private theorem integral_section_bandSq (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
 omit [IsProbabilityMeasure μ] in
 /-- `bandSq` is a product-integrable function: it is `φ²` cut down to a predictable rectangle. -/
 private theorem integrable_bandSq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (a b : ℝ≥0) {F : Set Ω}
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (a b : ℝ≥0) {F : Set Ω}
     (hF : MeasurableSet[natFiltration hBmeas a] F) :
-    Integrable (bandSq (μ := μ) T hBmeas φ a b F) ((timeMeasureHorizon T).prod μ) :=
-  (memLp_prod_of_lp T hBmeas φ).integrable_sq.indicator
+    Integrable (bandSq (μ := μ) T hBmeas φ a b F) ((timeMeasureT T).prod μ) :=
+  (memLp_prod_of_lp T (natFiltration hBmeas) φ).integrable_sq.indicator
     ((natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod _
       (MeasureTheory.measurableSet_predictable_Ioc_prod a b hF))
 
 /-- The band integral of `φ²` is `μ`-integrable: Fubini applied to `bandSq` over the whole
 sample space. -/
 theorem integrable_bracketRep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hbT : b ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hbT : b ≤ T) :
     Integrable (bracketRep (μ := μ) T hBmeas φ a b) μ :=
   (integrable_bandSq T hBmeas φ a b
     (MeasurableSet.univ (α := Ω))).integral_prod_right.congr
     (Filter.Eventually.of_forall fun ω ↦ by
-      change ∫ u, bandSq (μ := μ) T hBmeas φ a b Set.univ (u, ω) ∂(timeMeasureHorizon T)
+      change ∫ u, bandSq (μ := μ) T hBmeas φ a b Set.univ (u, ω) ∂(timeMeasureT T)
           = bracketRep (μ := μ) T hBmeas φ a b ω
       rw [integral_section_bandSq T hBmeas φ hbT Set.univ ω,
         Set.indicator_of_mem (Set.mem_univ ω)])
@@ -382,14 +389,14 @@ theorem integrable_bracketRep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 omit [IsProbabilityMeasure μ] in
 /-- The pathwise bracket increment is nonnegative — it is an integral of a square. -/
 theorem bracketRep_nonneg (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (a b : ℝ≥0) (ω : Ω) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (a b : ℝ≥0) (ω : Ω) :
     0 ≤ bracketRep (μ := μ) T hBmeas φ a b ω :=
   integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- For a.e. `ω` the squared section is integrable on the band — the ω-side of the product
 integrability of `bandSq`, and the one hypothesis splitting a band in two needs. -/
 private theorem ae_integrableOn_section (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hbT : b ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hbT : b ≤ T) :
     ∀ᵐ ω ∂μ, IntegrableOn (fun u ↦ ((φ : ℝ≥0 × Ω → ℝ) (u, ω)) ^ 2) (Set.Ioc a b) timeMeasure := by
   filter_upwards [(integrable_bandSq (μ := μ) T hBmeas φ a b
     (MeasurableSet.univ (α := Ω))).swap.prod_right_ae] with ω hω
@@ -404,7 +411,7 @@ private theorem ae_integrableOn_section (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
 of `(a,c]`. This is what makes `t ↦ bracketRep 0 t` a process whose increments are the objects
 the conditional identity below is about. -/
 theorem bracketRep_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b c : ℝ≥0}
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b c : ℝ≥0}
     (hab : a ≤ b) (hbc : b ≤ c) (hcT : c ≤ T) :
     ∀ᵐ ω ∂μ, bracketRep (μ := μ) T hBmeas φ a b ω + bracketRep (μ := μ) T hBmeas φ b c ω
       = bracketRep (μ := μ) T hBmeas φ a c ω := by
@@ -419,7 +426,7 @@ theorem bracketRep_add (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 /-- Monotone in the band, a.e.: the increments are nonnegative and additive. -/
 theorem bracketRep_mono (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b c : ℝ≥0}
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b c : ℝ≥0}
     (hab : a ≤ b) (hbc : b ≤ c) (hcT : c ≤ T) :
     ∀ᵐ ω ∂μ, bracketRep (μ := μ) T hBmeas φ a b ω ≤ bracketRep (μ := μ) T hBmeas φ a c ω := by
   filter_upwards [bracketRep_add T hBmeas φ hab hbc hcT] with ω hω
@@ -432,11 +439,11 @@ theorem bracketRep_mono (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 integral of `φ²` over `(a,b] × F` — Fubini for the product measure, then `integral_trim`, which
 a strongly predictable integrand crosses for free. -/
 theorem setIntegral_bracketRep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hbT : b ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hbT : b ≤ T)
     {F : Set Ω} (hF : MeasurableSet[natFiltration hBmeas a] F) :
     ∫ ω in F, bracketRep (μ := μ) T hBmeas φ a b ω ∂μ
       = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   have hRpred : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable]
       (Set.Ioc a b ×ˢ F) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod a b hF
@@ -447,18 +454,19 @@ theorem setIntegral_bracketRep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   calc ∫ ω in F, bracketRep (μ := μ) T hBmeas φ a b ω ∂μ
       = ∫ ω, F.indicator (fun ω' ↦ bracketRep (μ := μ) T hBmeas φ a b ω') ω ∂μ :=
         (integral_indicator ((natFiltration hBmeas).le a F hF)).symm
-    _ = ∫ ω, ∫ u, bandSq (μ := μ) T hBmeas φ a b F (u, ω) ∂(timeMeasureHorizon T) ∂μ := by
+    _ = ∫ ω, ∫ u, bandSq (μ := μ) T hBmeas φ a b F (u, ω) ∂(timeMeasureT T) ∂μ := by
         simp only [integral_section_bandSq T hBmeas φ hbT F]
-    _ = ∫ z, bandSq (μ := μ) T hBmeas φ a b F z ∂((timeMeasureHorizon T).prod μ) := by
+    _ = ∫ z, bandSq (μ := μ) T hBmeas φ a b F z ∂((timeMeasureT T).prod μ) := by
         rw [integral_prod _ hint]
         exact integral_integral_swap hint.swap
-    _ = ∫ z, bandSq (μ := μ) T hBmeas φ a b F z ∂(trimMeasure (μ := μ) T hBmeas) := by
-        rw [show trimMeasure (μ := μ) T hBmeas
-            = ((timeMeasureHorizon T).prod μ).trim
+    _ = ∫ z, bandSq (μ := μ) T hBmeas φ a b F z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+        by
+        rw [show trimMeasureT (μ := μ) T (natFiltration hBmeas)
+            = ((timeMeasureT T).prod μ).trim
                 (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod from rfl,
           integral_trim _ hgsm]
     _ = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := integral_indicator hRpred
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := integral_indicator hRpred
 
 /-- **Isometry side.** The `𝓕_a`-set integral of the squared increment is the *same* rectangle
 integral. `𝟙_F` is bounded and `𝓕_a`-measurable and the band integrand vanishes on `[0,a]`, so
@@ -466,16 +474,17 @@ integral. `𝟙_F` is bounded and `𝓕_a`-measurable and the band integrand van
 `𝟙_F·𝟙_{(a,b]}·φ` into the rectangle integral, `𝟙_F² = 𝟙_F` costing nothing on either side. -/
 theorem setIntegral_sq_increment (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hab : a ≤ b)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hab : a ≤ b)
     {F : Set Ω} (hF : MeasurableSet[natFiltration hBmeas a] F) :
     ∫ ω in F, (⇑(itoIntegralCLM hB T hBmeas (bandRestrict (μ := μ) T a b hBmeas φ)) ω) ^ 2 ∂μ
       = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
-          ∂(trimMeasure (μ := μ) T hBmeas) := by
+          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   set Zf : Ω → ℝ := F.indicator (fun _ ↦ (1 : ℝ)) with hZf
   have hZm : Measurable[natFiltration hBmeas a] Zf := measurable_const.indicator hF
   have hZb : ∀ ω, |Zf ω| ≤ 1 := fun ω ↦ by by_cases h : ω ∈ F <;> simp [hZf, h]
   set χ := bandRestrict (μ := μ) T a b hBmeas φ with hχdef
-  have hχ0 : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), p.1 ≤ a → (χ : ℝ≥0 × Ω → ℝ) p = 0 :=
+  have hχ0 : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ a → (χ : ℝ≥0 × Ω → ℝ) p =
+      0 :=
     bandRestrict_eq_zero_of_le T a b hab hBmeas φ
   set ψ := smulAdapted T a hBmeas Zf hZm 1 hZb χ with hψdef
   have hRpred : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable]
@@ -489,7 +498,7 @@ theorem setIntegral_sq_increment (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     rw [hω, hZf]
     by_cases h : ω ∈ F <;> simp [h]
   have hR : ‖ψ‖ ^ 2 = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
-      ∂(trimMeasure (μ := μ) T hBmeas) := by
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
     rw [lp_two_norm_sq, ← integral_indicator hRpred]
     refine integral_congr_ae ?_
     filter_upwards [coeFn_smulAdapted T a hBmeas Zf hZm 1 hZb χ hχ0,
@@ -514,7 +523,8 @@ Both sides are compared through their `𝓕_a`-set integrals, which meet at the 
 `setIntegral_bracketRep` by Tonelli. -/
 theorem condExp_band_second_moment (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hab : a ≤ b)
+        (hbT : b ≤ T) :
     (μ[fun ω ↦ (⇑(itoProcessCLM hB T b hBmeas φ) ω
         - ⇑(itoProcessCLM hB T a hBmeas φ) ω) ^ 2 | natFiltration hBmeas a])
       =ᵐ[μ] (μ[bracketRep (μ := μ) T hBmeas φ a b | natFiltration hBmeas a]) := by
@@ -585,7 +595,7 @@ theorem itoProcessCLM_bandGen_eq_increment (hB : IsPreBrownianReal B μ) (T : �
     (hZb : ∀ ω, |Z ω| ≤ C) {t : ℝ≥0} (hdt : d ≤ t) (htT : t ≤ T) :
     ⇑(itoProcessCLM hB T t hBmeas (bandGen (μ := μ) T hBmeas hcd hdT hZm C hZb))
       =ᵐ[μ] fun ω ↦ Z ω * (B d ω - B c ω) := by
-  have hafter : ∀ᵐ p ∂(trimMeasure (μ := μ) T hBmeas), t < p.1 →
+  have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), t < p.1 →
       (bandGen (μ := μ) T hBmeas hcd hdT hZm C hZb : ℝ≥0 × Ω → ℝ) p = 0 := by
     filter_upwards [bandGen_support_after hBmeas hcd hdT hZm C hZb] with p hp hpt
     exact hp (hdt.trans_lt hpt)

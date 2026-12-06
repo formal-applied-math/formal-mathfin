@@ -37,6 +37,46 @@ EDGES: dict[tuple[str, str], str] = {
         "a position's historical-simulation VaR is a risk measure of its scenario losses",
 }
 
+# Towers: a family of modules too large for one folder is sorted into role folders, and the order
+# below says which folder may import which. An import inside a tower points to the same folder or
+# an earlier one in the tower's list (`folder_against_order`; `tests/test_architecture.py`).
+_AM = "MathFin.Models.BlackScholes.American"
+FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
+    "MathFin.Models.ModelFree.SVI": (
+        ("Parametrisation", "Certificate", "Durrleman", "SigmaZero", "Market"),
+        "the parametrisation feeds the polynomial-sign certificate; the Durrleman condition and its "
+        "Black-Scholes bridge use the certificate's domain formula; the sigma = 0 slice and the "
+        "extended formula use that bridge; the market realisation uses the extended formula"),
+    f"{_AM}.Stopping": (
+        ("Value", "Grid", "Verification", "Heat", "Brownian", "Classical", "Localization",
+         "UsualFiltration", "Canonical", "HeatPricing", "Bermudan", "Optimality", "Regularity"),
+        "the stopping value and its grids, the verification toolkit, heat flow and the Brownian "
+        "model are the foundations; the classical free-boundary candidate and its local "
+        "verification build on them; the usual-filtration value defines the canonical price; the "
+        "heat-flow pricing, Bermudan approximation, contact-rule optimality and the regularity "
+        "of the price and its boundary consume it"),
+    f"{_AM}.Boundary": (
+        ("Problem", "Obstacle", "Monotonicity", "Comparison", "Speed"),
+        "the free-boundary problem comes first; the obstacle comparison and the near-expiry "
+        "barrier use it; time monotonicity uses the obstacle comparison; the comparison argument "
+        "assembles both; the strict boundary speed concludes"),
+}
+
+
+def folder_against_order(graph: dict[str, Iterable[str]]) -> list[tuple[str, str]]:
+    """The imports `(module, imported)` inside a tower that point to a later folder."""
+    out = []
+    for root, (order, _) in FOLDER_ORDERS.items():
+        def rank(m: str) -> int | None:
+            parts = m.removeprefix(root + ".").split(".")
+            return order.index(parts[0]) if m.startswith(root + ".") and len(parts) > 1 \
+                and parts[0] in order else None
+        for m, imps in graph.items():
+            a = rank(m)
+            if a is not None:
+                out += [(m, i) for i in imps if (b := rank(i)) is not None and b > a]
+    return sorted(out)
+
 
 def layer(module: str) -> str | None:
     parts = module.split(".")

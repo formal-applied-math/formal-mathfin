@@ -134,7 +134,7 @@ theorem expectedShortfall_le_rockafellarUryasev (hX : Integrable X P) (hα : α 
         measurableSet_Ioo fun _ _ ↦ le_max_left _ _).trans <|
       setIntegral_mono_set (integrableOn_max_valueAtRisk_sub hX c)
         (ae_of_all _ fun _ ↦ le_max_right _ _)
-        (Ioo_subset_Ioo_left hα.1.le).eventuallyLE
+        (Ioo_subset_Ioo_left hα.1.le).eventuallySubset
   rw [setIntegral_valueAtRisk_sub hX hα] at hcert
   rw [rockafellarUryasev, integral_max_sub_eq_setIntegral_valueAtRisk hX.aemeasurable,
     expectedShortfall, inv_mul_le_iff₀ h1α, mul_add, mul_inv_cancel_left₀ h1α.ne']

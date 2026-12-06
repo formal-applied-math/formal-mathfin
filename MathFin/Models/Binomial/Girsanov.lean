@@ -225,15 +225,8 @@ theorem coinFlipMeasure_trim_equiv (hp0 : 0 < p) (hp : p < 1) (hq0 : 0 < q) (hq 
         ≪ (coinFlipMeasure p hp.le).trim (flipFiltration.le n) ∧
       (coinFlipMeasure p hp.le).trim (flipFiltration.le n)
         ≪ (coinFlipMeasure q hq.le).trim (flipFiltration.le n) := by
-  have key {μ ν : Measure (ℕ → Bool)} (h : μ.map (flips n) ≪ ν.map (flips n)) :
-      μ.trim (flipFiltration.le n) ≪ ν.trim (flipFiltration.le n) := by
-    refine Measure.AbsolutelyContinuous.mk fun A hA h0 ↦ ?_
-    obtain ⟨S, hS, rfl⟩ := MeasurableSpace.measurableSet_comap.1 hA
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS] at h0
-    rw [trim_measurableSet_eq _ hA, ← Measure.map_apply (measurable_flips n) hS]
-    exact h h0
   obtain ⟨h₁, h₂⟩ := map_flips_coinFlipMeasure_equiv hp0 hp hq0 hq n
-  exact ⟨key h₁, key h₂⟩
+  exact ⟨trim_flipFiltration_absolutelyContinuous h₁, trim_flipFiltration_absolutelyContinuous h₂⟩
 
 /-- **The Radon–Nikodym derivative on `ℱₙ`.** Under the hypotheses of
 `map_flips_coinFlipMeasure_eq_withDensity`, the `Bernoulli(q)` probability of an event known by

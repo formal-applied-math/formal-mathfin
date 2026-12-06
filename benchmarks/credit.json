@@ -718,6 +718,135 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of condDefault_eq_oneFactorPD in MathFin/Risk/Credit/OneFactorMerton.lean: the default event is {sqrt(rho) M + sqrt(1 - rho) eps < -d2} (bsTerminal_lt_iff), -d2 = PhiInv(kmvPD), and the conditional freezing lemma condExp_comp_prodMk_of_indep integrates out eps. SCOPE: a single name, M assumed measurable (not only a.e. measurable), the identity is almost sure; no portfolio loss or tranche statement."
       }
+    },
+    {
+      "id": "mf-continuous-funding-limit",
+      "name": "Continuous-funding limit of a deterministic unit stream",
+      "description": "A unit stream rolls forward over discrete funding periods at a constant rate, with the coupon earned when the modeled default has not occurred by the period start and continuation conditional on survival to its end. With continuous positive deterministic intensity, its initial value converges as the mesh vanishes to the continuously funded integral, equal to the Cox risky annuity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.Funding\n\nopen MeasureTheory\n\n/-- The deterministic unit-stream integral equals the risky annuity at the funding rate. -/\ntheorem continuousFundingUnitStream {lam : ℝ → ℝ} {f T : ℝ}\n    (hlam : IntervalIntegrable lam volume 0 T) :\n    ∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)) = MathFin.Cox.cdsAnnuity f lam T :=\n  MathFin.Funding.unitStream_eq_cdsAnnuity hlam\n\nopen MathFin.Funding MathFin.Contracts Filter Topology\nopen scoped NNReal\n\n/-- Convergence of the finite rollover on deterministic grids of vanishing mesh. -/\ntheorem continuousFundingUnitRollLimit {lam : ℝ → ℝ} (hlam : Continuous lam) (hpos : ∀ s, 0 < lam s)\n    (f : ℝ) {T : ℝ} (hT : 0 ≤ T) {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ}\n    (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k)) (hδ : Tendsto δ atTop (𝓝 0)) :\n    Tendsto (fun k ↦ fundedUnitRoll f lam (t k) (n k) 0) atTop\n      (𝓝 (∫ s in (0:ℝ)..T, Real.exp (-(∫ u in (0:ℝ)..s, f + lam u)))) :=\n  MathFin.Funding.tendsto_fundedUnitRoll hlam hpos f hT hgrid hδ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment: a consistent framework including CVA, DVA, collateral, netting rules and re-hypothecation (2011), §4.3.2; J. C. Hull, Options, Futures, and Other Derivatives, ch. 9 (FVA defined narratively)",
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§4.3.2"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 9"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The finite rollover telescopes to a survival-weighted sum. Its excess over the right-endpoint risky annuity is bounded by the mesh times the discounted grid losses. The limit holds on a nonnegative finite horizon for deterministic meshes tending to zero and a constant real funding rate. The integral factorization also holds for interval-integrable signed intensity. Stochastic funding, collateral and netting are outside this result."
+      }
+    },
+    {
+      "id": "mf-merton-two-equation-calibration",
+      "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Admit a Firm Value and Volatility",
+      "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is posited as the calibration equation (the equity's delta times the firm volatility, scaled by the leverage); it is not derived from the equity's dynamics. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.MertonCalibration\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- The two-equation Merton calibration has a solution, and the solution prices the\nequity at the given value in the Merton market with the volatility relation holding. -/\ntheorem merton_two_equation_calibration {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :\n    ∃ V₀ σ : ℝ, 0 < V₀ ∧ 0 < σ ∧\n      (market μ hWmeas V₀ m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n          (europeanCall F T) = E₀ ∧\n      σ * V₀ * Phi (bsd1 V₀ F r σ T) = σ_E * E₀ :=\n  Merton.calibration_exists_market hW hWmeas hTH hF hE hσE hT\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton, On the pricing of corporate debt: the risk structure of interest rates, J. Finance 29 (1974) 449-470; E. I. Ronn and A. K. Verma, Pricing Risk-Adjusted Deposit Insurance: An Option-Based Model, J. Finance 41 (1986) 871-895; J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
+        "citations": [
+          {
+            "key": "Merton1974"
+          },
+          {
+            "key": "RonnVerma1986"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 24"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Full formal proof of what is stated. reduced_core because the uniqueness half of the classical two-equation calibration is not proved: the monotonicity of the reduced residual is not established, the calibrated pairs are described exactly by the curve points whose z = d2 is a zero of calibrationResidual (calibration_of_residual_eq_zero and calibration_curve in the same module, beside the theorem the snippet states), and that the zero - hence the calibrated pair - is unique is not established here. The equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is stated as the calibration equation in the delta-elasticity form (the equity's delta times the firm volatility, scaled by the leverage); its derivation from the claim's dynamics is not proved in the module."
+      }
+    },
+    {
+      "id": "mf-cds-grid-accrual-cs01",
+      "name": "The Accrual-Convention CDS on the Payment Grid: CS01 and Jump to Default",
+      "domain": "mathematical_finance",
+      "description": "The half-period accrual convention of Bagaria ch. 16, Calc. 16.3, priced on the CDS payment grid against a default time with survival function S (deterministic discount curve D): the accrual leg is worth s times the grid accrual; the premium leg with the convention is worth s times the grid risky annuity (grid annuity plus grid accrual); the protection buyer's value at spread s' less its value at spread s is (s - s') times the grid risky annuity, so CS01 (Def. 16.8) is this finite difference in the spread, with a one-basis-point move Delta = 1/10000 as an instance; for a nonzero grid risky annuity, a contract struck at K is worth (par - K) times the grid risky annuity, with par the accrual-grid par spread (the grid form of eq. (16.6)); and the D(0)-weighted form of jump to default (Def. 16.9), for any horizon T: the value of the protection paid at the default time against a default at time 0 (worth (1 - R) D(0)) less the marked buyer's value equals (1 - R)(D(0) - losses) + s times the grid risky annuity, with losses the grid losses. The module's derivative form of the spread sensitivity and its first-order mesh bounds on the grid legs are not part of the entry's statement; the exact accrued stub and the r Delta/2 constant of eq. (16.5) are not proved.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.DefaultTimeAccrual\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- The accrual-convention CDS on the payment grid. With `V s` the protection buyer's value at\nspread `s`: the accrual leg is worth `s` times the grid accrual; the premium leg with the\nconvention is worth `s` times the grid risky annuity; the value difference between spreads `s'`\nand `s` is `(s - s')` times the grid risky annuity (CS01 is this finite difference in the spread);\nfor a nonzero risky annuity the contract struck at `K` is worth `(par - K)` times the risky\nannuity; and jump to default (the protection paid at an immediate default less the marked value) is\n`(1 - R) (D 0 - losses) + s` times the risky annuity. -/\ntheorem cds_grid_accrual_cs01 {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {τ : Ω → ℝ} {S : ℝ → ℝ} (hτ : Measurable τ)\n    (hS : ∀ u : ℝ≥0, Q.real {ω | τ ω ≤ u} = 1 - S u) (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0)\n    (s s' K R : ℝ) (n : ℕ) (T : ℝ≥0) :\n    (cdsAccrualLeg t s n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n        = s * cdsAccrualGrid D S t n ∧\n    (cdsPremiumLegAccrual t s n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n        = s * cdsRiskyAnnuityGrid D S t n ∧\n    (cdsBuyerAccrual t s' R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n        - (cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n        = (s - s') * cdsRiskyAnnuityGrid D S t n ∧\n    (cdsRiskyAnnuityGrid D S t n ≠ 0 →\n      (cdsBuyerAccrual t K R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n        = (cdsParSpreadGridAccrual D S t R n - K) * cdsRiskyAnnuityGrid D S t n) ∧\n    (cdsProtectionAtDefault T R).value Q (fun t _ ↦ D t) (defaultIndicator fun _ : Ω ↦ (0 : ℝ))\n        - (cdsBuyerAccrual t s R n).value Q (fun t _ ↦ D t) (defaultIndicator τ)\n      = (1 - R) * (D 0 - cdsLossesGrid D S t n) + s * cdsRiskyAnnuityGrid D S t n :=\n  ⟨MathFin.Contracts.value_cdsAccrualLeg hτ hS D t s n,\n    MathFin.Contracts.value_cdsPremiumLegAccrual hτ hS D t s n,\n    MathFin.Contracts.value_cdsBuyerAccrual_sub hτ hS D t s s' R n,\n    fun hA ↦ MathFin.Contracts.value_cdsBuyerAccrual_mark hτ hS D t K R n hA,\n    MathFin.Contracts.value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual hτ hS D t s R n T⟩\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9; D. Lando, Credit Risk Modeling (2004), ch. 5",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 16, Calc. 16.3, Calc. 16.7 (eq. 16.6), Def. 16.8, Def. 16.9"
+          },
+          {
+            "key": "Lando2004",
+            "locator": "ch. 5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The snippet conjoins MathFin.Contracts.value_cdsAccrualLeg, value_cdsPremiumLegAccrual, value_cdsBuyerAccrual_sub, value_cdsBuyerAccrual_mark (under a nonzero grid risky annuity) and value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual (MathFin/Models/Credit/DefaultTimeAccrual.lean), whose identities are proved from the contract tower. SCOPE: the accrual is the half-period convention of Calc. 16.3 (the exact accrued stub s (tau - t_i) is not a fixed-observation payoff in the contract tower, so the convention is the printed form); the grid protection leg pays at the end of the period in which default falls, not at tau; survival enters through the default indicator N(u) = 1{tau <= u} with the survival-function form Q(tau <= u) = 1 - S u; the discount curve is deterministic. CS01 is stated as the affine finite difference in the spread (the derivative form hasDerivAt_value_cdsBuyerAccrual is in the module, not the snippet); the jump-to-default identity compares the buyer's marked value with the value of cdsProtectionAtDefault against a default time that is 0 on every path (the post-default value is that contract alone; the buyer's grid legs are not evaluated at default); the discretisation-error bounds on the grid legs in the mesh (abs_cdsLossesGrid_sub_le, abs_cdsAnnuityGrid_sub_le, abs_cdsAccrualGrid_le) are in the module; the r delta / 2 leading constant of Bagaria's eq. (16.5) is an approximation not derived here. Single name."
+      }
+    },
+    {
+      "id": "mf-mixed-hazard-jensen",
+      "name": "A Random Intensity Survives at Least as Well as Its Own Average, Strictly Unless Constant (Jensen)",
+      "domain": "mathematical_finance",
+      "description": "Under a probability mixing law μ₁ at a horizon T ≥ 0, for a random hazard rate h with nonnegative sections, jointly measurable in (s, ω), whose paths are interval-integrable on [0, T] almost surely and whose integrated intensity is integrable in the mean, the mixed survival integral ∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁ is at least the survival curve of the mean-intensity hazard, hazardSurvival (fun s ↦ ∫ ω, h s ω) T; either the integrated intensity equals its own mean almost surely or the inequality is strict; and the survival probability of a Cox default time tied to the clock beating the integrated intensity obeys the same lower bound.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.MixedHazardJensen\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- Jensen for the mixed survival: a random intensity survives better than its own average. -/\ntheorem mixed_survival_jensen {Ω₁ : Type*} [MeasurableSpace Ω₁] {μ₁ : Measure Ω₁}\n    [IsProbabilityMeasure μ₁] {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)\n    (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1) (hnn : ∀ s ω, 0 ≤ h s ω)\n    (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)\n    (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :\n    ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)\n      ≤ ∫⁻ ω : Ω₁, ENNReal.ofReal (Real.exp (-(∫ s in (0)..T, h s ω))) ∂μ₁ :=\n  MathFin.Cox.cox_mixingSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint\n\n/-- The strict dichotomy of Bagaria's Calc. 16.10: strict unless the integrated intensity is a.s. its mean. -/\ntheorem mixed_survival_strict_or_const {Ω₁ : Type*} [MeasurableSpace Ω₁] {μ₁ : Measure Ω₁}\n    [IsProbabilityMeasure μ₁] {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)\n    (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1) (hnn : ∀ s ω, 0 ≤ h s ω)\n    (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)\n    (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :\n    (∀ᵐ ω ∂μ₁, (∫ s in (0)..T, h s ω) = ∫ s in (0)..T, ∫ ω' : Ω₁, h s ω' ∂μ₁)\n    ∨ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)\n        < ∫⁻ ω : Ω₁, ENNReal.ofReal (Real.exp (-(∫ s in (0)..T, h s ω))) ∂μ₁ :=\n  MathFin.Cox.cox_mixingSurvival_gt_or_intensityConst hT hmeas hnn hωint hΛint\n\n/-- The Cox default time's survival probability obeys the same lower bound. -/\ntheorem mixed_survival_cox_prob {Ω₁ : Type*} [MeasurableSpace Ω₁] {μ₁ : Measure Ω₁}\n    [IsProbabilityMeasure μ₁] {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)\n    (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1) (hnn : ∀ s ω, 0 ≤ h s ω)\n    (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)\n    (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) {τ : Ω₁ × ℝ → ℝ}\n    (hτ : ∀ p : Ω₁ × ℝ, T < τ p ↔ (∫ s in (0)..T, h s p.1) < p.2) :\n    (μ₁.prod (ProbabilityTheory.expMeasure 1)) {p : Ω₁ × ℝ | T < τ p}\n      ≥ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) :=\n  MathFin.Cox.cox_mixedSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint hτ\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 16, eq. 16.7 and Calc. 16.10; D. Lando, Credit Risk Modeling (2004), ch. 5",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 16, eq. 16.7 and Calc. 16.10"
+          },
+          {
+            "key": "Lando2004",
+            "locator": "ch. 5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of MathFin.Cox.cox_mixingSurvival_ge_meanIntensitySurvival, MathFin.Cox.cox_mixingSurvival_gt_or_intensityConst and MathFin.Cox.cox_mixedSurvival_ge_meanIntensitySurvival (MathFin/Models/Credit/MixedHazardJensen.lean), all three re-exported by the snippet. SCOPE: one horizon T ≥ 0 with a probability mixing law μ₁, a jointly measurable nonnegative hazard whose paths are interval-integrable on [0, T] almost surely and whose integrated intensity is integrable in the mean; the lower bound is the survival curve of the mean-intensity hazard at T, and Bagaria's strict reading (Calc. 16.10) is delivered as a dichotomy — strict unless the integrated intensity equals its own mean almost surely — not as an unconditional strict inequality; a lower bound on the strictness gap is not derived. Per-time integrability of h holds off a null set of times, so the mean hazard's junk on a null set of times does not affect the time integral; the default time in the probability form is hypothesized at the single horizon (the Cox mixing identity needs no construction)."
+      }
+    },
+    {
+      "id": "mf-hazard-curve-bootstrap",
+      "name": "Recovery Non-Identifiability and the Piecewise-Constant Hazard Curve",
+      "description": "For T > 0, two flat hazard curves with hazards lam1, lam2 and recoveries R1, R2 carry the same CDS fair spread at tenor T iff lam1*(1-R1) = lam2*(1-R2); and for lam1 > 0, R1 < 1, lam1 != lam2 and lam1*(1-R1) <= lam2 there is a distinct admissible mate R2 (0 <= R2 < 1, R2 != R1) with the same fair spread; and a hazard equal to lam_i on the open segment between the quoted maturities t_i and t_(i+1) of a grid with t0 = 0 has cumulative hazard at quoted maturity equal to the running sum of lam_i*(t_{i+1}-t_i). The bootstrap's repricing solve (determining each segment hazard from a quoted spread) is not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.HazardBootstrap\n\nopen Set\nopen MathFin\n\n/-- **Recovery is not identifiable from the CDS spread**: two flat curves with the\nsame product lam (1 - R) carry the same fair spread at every tenor, and conversely\n(Bagaria ch. 16, remark after Calculation 16.6; Hull eq. 24.2). -/\ntheorem hazard_recovery_nonidentifiable_thm {r T lam₁ lam₂ R₁ R₂ : ℝ} (hT : 0 < T) :\n    MathFin.Cox.cdsFairSpreadTV r (fun _ ↦ lam₁) R₁ T\n        = MathFin.Cox.cdsFairSpreadTV r (fun _ ↦ lam₂) R₂ T ↔\n      lam₁ * (1 - R₁) = lam₂ * (1 - R₂) :=\n  MathFin.cdsFairSpreadTV_flat_eq_iff hT\n\n/-- **The bootstrap recursion**: a hazard constant `lam i` on each quoted segment of\na grid `t 0 = 0, t 1, …` has cumulative hazard at quoted maturity the running sum of\n`lam i * (t (i+1) - t i)` (Bagaria ch. 16, §16.4). -/\ntheorem cumHazard_bootstrap_recursion_thm {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)\n    (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) :\n    MathFin.cumHazard h (t n) = ∑ i ∈ Finset.range n, lam i * (t (i + 1) - t i) :=\n  MathFin.cumHazard_piecewise_const t ht0 lam hh\n\n/-- **The non-identifiability witness**: a flat pair `(lam₁, R₁)` has a distinct admissible mate\nwith the same fair spread (Bagaria ch. 16, remark after Calculation 16.6). -/\ntheorem hazard_recovery_witness_thm {r T lam₁ lam₂ R₁ : ℝ} (hT : 0 < T) (hlam₁ : 0 < lam₁)\n    (hR₁ : R₁ < 1) (hlam : lam₁ ≠ lam₂) (hprod : lam₁ * (1 - R₁) ≤ lam₂) :\n    ∃ R₂, 0 ≤ R₂ ∧ R₂ < 1 ∧ R₂ ≠ R₁ ∧ lam₂ * (1 - R₂) = lam₁ * (1 - R₁)\n      ∧ MathFin.Cox.cdsFairSpreadTV r (fun _ ↦ lam₂) R₂ T\n        = MathFin.Cox.cdsFairSpreadTV r (fun _ ↦ lam₁) R₁ T :=\n  MathFin.exists_cdsFlatPair_distinct hT hlam₁ hR₁ hlam hprod\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Credit triangle and hazard-curve bootstrap (Bagaria, Notes on Fixed Income Derivative Pricing, ch. 16; Hull, Options, Futures, and Other Derivatives, eq. 24.2)",
+        "citations": [
+          {
+            "key": "BagariaFIDP"
+          },
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The identifiability iff is stated for flat hazard curves at any positive tenor and any constant discount rate, a narrowing of Bagaria ch. 16 Theorem 16.5, which states the credit triangle for any deterministic rate curve; the recovery remark and Hull eq. 24.2 (the average hazard read off a quote) are the same product; the snippet also exports the piecewise-constant recursion: cumulative hazard at quoted maturity = running sum of segment hazards, for any hazard equal to lam_i on the open segment between t_i and t_(i+1) (piecewise constant between quoted maturities, so the shared nodes carry no constraint and distinct segments may have distinct rates; the module's hazardSurvival_twoSegments exhibits a genuine two-rate curve satisfying the hypotheses). The module (MathFin/Models/Credit/HazardBootstrap.lean) additionally proves the survival factorisation over segments (through survival_product_eq_exp_sum), the multiplicative segment recursion, and the forward segment default probability; the snippet also exports a distinct admissible mate (0 <= R2 < 1, R2 != R1) for any flat pair with 0 < lam1, R1 < 1, lam1 != lam2, and lam1*(1-R1) <= lam2. Not covered: the repricing bootstrap proper (solving each new segment from a quoted spread through the par-spread balance, which is transcendental in the new segment hazard even at a zero rate), and the payment-convention error of Calculation 16.6. Axioms-clean."
+      }
     }
   ]
 }

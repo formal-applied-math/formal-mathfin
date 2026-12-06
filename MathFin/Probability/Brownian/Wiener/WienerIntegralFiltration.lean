@@ -308,7 +308,7 @@ lemma integral_exp_neg_future (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measur
   have hE2ae : AEStronglyMeasurable E2 μ := (hE2.mono (postσ_le hBm t)).aestronglyMeasurable
   have hE2int : Integrable E2 μ :=
     hIndFun.integrable_right_of_integrable_op (fun x y ↦ x * y) 1 one_ne_zero
-      (fun x y ↦ by simp [enorm_mul]) hint hE1ae hE2ae
+      (fun x y ↦ by simp [eNorm_mul]) hint hE1ae hE2ae
       fun h ↦ by obtain ⟨ω, hω⟩ := h.exists; exact (Real.exp_pos _).ne' hω
   refine ⟨hE2int, ?_⟩
   have hI_W : ∫ ω, (E1 * E2) ω ∂μ = Real.exp (c ^ 2 * ‖f‖ ^ 2 / 2) := by

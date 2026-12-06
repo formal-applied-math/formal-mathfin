@@ -106,8 +106,8 @@ lemma integrable_sqrt_lognormalVariance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q] {K s : ℝ} {Z : Ω → ℝ}
     (h : VolSwapHyp Q K s Z) :
     Integrable (fun ω ↦ Real.sqrt (bsTerminal K 0 s 1 (Z ω))) Q := by
-  have h' : BSCallHyp Q 1 1 (-(s ^ 2 / 8)) (s / 2) 1 Z :=
-    ⟨one_pos, one_pos, half_pos h.s_pos, one_pos, h.Z_law⟩
+  have h' : LognormalHyp Q 1 (-(s ^ 2 / 8)) (s / 2) 1 Z :=
+    ⟨one_pos, half_pos h.s_pos, one_pos, h.Z_law⟩
   simp_rw [sqrt_bsTerminal h.K_pos.le, zero_div, zero_sub]
   exact (integrable_bsTerminal h'.Z_law 1 (-(s ^ 2 / 8)) (s / 2) 1).const_mul _
 
@@ -117,8 +117,8 @@ theorem integral_sqrt_lognormalVariance {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q] {K s : ℝ} {Z : Ω → ℝ}
     (h : VolSwapHyp Q K s Z) :
     ∫ ω, Real.sqrt (bsTerminal K 0 s 1 (Z ω)) ∂Q = volSwapFairStrike K s := by
-  have h' : BSCallHyp Q 1 1 (-(s ^ 2 / 8)) (s / 2) 1 Z :=
-    ⟨one_pos, one_pos, half_pos h.s_pos, one_pos, h.Z_law⟩
+  have h' : LognormalHyp Q 1 (-(s ^ 2 / 8)) (s / 2) 1 Z :=
+    ⟨one_pos, half_pos h.s_pos, one_pos, h.Z_law⟩
   simp_rw [sqrt_bsTerminal h.K_pos.le, zero_div, zero_sub]
   rw [integral_const_mul, expected_terminal_eq_forward h', one_mul, mul_one, volSwapFairStrike]
 

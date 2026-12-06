@@ -56,7 +56,6 @@ from `itoSimpleProcess_zero_time`), and conditioning preserves the mean.
 
 ## Main results
 
-* `inner_eq_integral_mul` — the real `L²` inner product as an integral of a product.
 * `itoIntegralCLM_mem_lpMeas` — the terminal Itô integral is `𝓕ᴮ_T`-measurable.
 * `mem_range_itoIntegralCLM_of_centered` — kernel form: a centered `𝓕ᴮ_T`-measurable `L²`
   variable *is* an Itô integral.
@@ -81,10 +80,12 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -92,13 +93,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
 
 /-! ### The constants, and recentring -/
-
-omit [IsProbabilityMeasure μ] in
-/-- The real `L²` inner product as an integral of a product. -/
-lemma inner_eq_integral_mul (f g : Lp ℝ 2 μ) :
-    ⟪f, g⟫_ℝ = ∫ ω, f ω * g ω ∂μ := by
-  rw [L2.inner_def]
-  simp [RCLike.inner_apply, mul_comm]
 
 /-- Pairing against the constant `1` is the mean. -/
 lemma inner_lpConst_one_left (F : Lp ℝ 2 μ) :
@@ -133,7 +127,7 @@ lemma integral_sub_lpConst_integral (F : Lp ℝ 2 μ) :
 /-- The terminal Itô integral is `𝓕ᴮ_T`-measurable: at the horizon the integral *process*
 is the terminal integral, and the process is adapted. -/
 lemma itoIntegralCLM_mem_lpMeas (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoIntegralCLM hB T hBmeas φ ∈ lpMeas ℝ ℝ (ItoIntegralL2.natFiltration hBmeas T) 2 μ := by
   rw [← itoProcessCLM_terminal_eq hB T hBmeas φ]
   exact itoProcessCLM_aeStronglyMeasurable hB T T hBmeas φ
@@ -207,7 +201,7 @@ theorem exists_itoIntegral_representation (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
     (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ) :
-    ∃! φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM hB T hBmeas φ ω := by
   obtain ⟨φ, hφ⟩ := mem_range_itoIntegralCLM_of_centered hB hBmeas hBcont T
     (F - Lp.const 2 μ (∫ x, F x ∂μ))
@@ -283,7 +277,8 @@ lemma mem_centeredBrownianL2 (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (F
 `𝓕ᴮ_T`-measurable subspace: `ItoIntegralCovariation.itoIsometry` with a sharper codomain. -/
 noncomputable def itoIsometryCentered (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) →ₗᵢ[ℝ] centeredBrownianL2 (μ := μ) T hBmeas where
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →ₗᵢ[ℝ] centeredBrownianL2 (μ := μ) T
+        hBmeas where
   toLinearMap := LinearMap.codRestrict (centeredBrownianL2 (μ := μ) T hBmeas)
     (itoIntegralCLM hB T hBmeas).toLinearMap fun φ ↦
       (mem_centeredBrownianL2 T hBmeas _).mpr
@@ -292,7 +287,7 @@ noncomputable def itoIsometryCentered (hB : IsPreBrownianReal B μ) (T : ℝ≥0
 
 /-- The corestriction changes nothing but the codomain. -/
 @[simp] lemma coe_itoIsometryCentered (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     (itoIsometryCentered hB T hBmeas φ : Lp ℝ 2 μ) = itoIntegralCLM hB T hBmeas φ := rfl
 
 /-- **The Itô isometry is onto the centered subspace.** Every centered `𝓕ᴮ_T`-measurable `L²`
@@ -311,7 +306,7 @@ the corestriction is injective because it is an isometry, and surjective by
 noncomputable def itoIsometryEquiv (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
-    Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) ≃ₗᵢ[ℝ]
+    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) ≃ₗᵢ[ℝ]
       centeredBrownianL2 (μ := μ) T hBmeas :=
   LinearIsometryEquiv.ofSurjective (itoIsometryCentered hB T hBmeas)
     (itoIsometryCentered_surjective hB hBmeas hBcont T)
@@ -326,7 +321,7 @@ theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
     (M : ℝ≥0 → Ω → ℝ) (hM : Martingale M (ItoIntegralL2.natFiltration hBmeas) μ)
     (hMT : MemLp (M T) 2 μ) :
-    ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       ∀ t ≤ T, M t =ᵐ[μ] fun ω ↦ M 0 ω + itoProcessCLM hB T t hBmeas φ ω := by
   obtain ⟨φ, hφ, -⟩ := exists_itoIntegral_representation hB hBmeas hBcont T (hMT.toLp (M T))
     ((hM.1 T).aestronglyMeasurable.congr hMT.coeFn_toLp.symm)

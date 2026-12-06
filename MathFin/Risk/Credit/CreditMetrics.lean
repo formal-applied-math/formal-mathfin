@@ -92,7 +92,7 @@ theorem monotone_pow_apply_absorbing {P : Matrix ι ι ℝ} (hP : P ∈ rowStoch
     (hd : P d d = 1) (i : ι) : Monotone fun k : ℕ ↦ (P ^ k) i d := by
   refine monotone_nat_of_le_succ fun k ↦ ?_
   have hk : P ^ k ∈ rowStochastic ℝ ι := Submonoid.pow_mem _ hP k
-  rw [pow_succ, mul_apply, ← Finset.add_sum_erase _ _ (Finset.mem_univ d), hd, mul_one]
+  rw [pow_succ, Matrix.mul_apply, ← Finset.add_sum_erase _ _ (Finset.mem_univ d), hd, mul_one]
   exact le_add_of_nonneg_right <| Finset.sum_nonneg fun j _ ↦
     mul_nonneg (nonneg_of_mem_rowStochastic hk) (nonneg_of_mem_rowStochastic hP)
 

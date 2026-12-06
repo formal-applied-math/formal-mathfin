@@ -81,6 +81,10 @@ namespace MathFin
 
 /-! ### Risk-neutral up-probability -/
 
+/-- Discounting undoes compounding: `e^{-r} · e^r = 1`. -/
+lemma exp_neg_mul_exp (r : ℝ) : Real.exp (-r) * Real.exp r = 1 := by
+  rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+
 /-- The risk-neutral up-probability `q = (e^r - d) / (u - d)`. -/
 noncomputable def crrUpProb (u d r : ℝ) : ℝ :=
   (Real.exp r - d) / (u - d)
@@ -167,8 +171,7 @@ theorem replicating_portfolio_cost {S_0 u d r V_u V_d : ℝ}
   have h_ud : 0 < u - d := by linarith [h.d_lt_u]
   have h_ud_ne : u - d ≠ 0 := h_ud.ne'
   have hS_0_ne : S_0 ≠ 0 := hS_0.ne'
-  have h_exp_id : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  have h_exp_id := exp_neg_mul_exp r
   unfold binomialOptionPriceOnePeriod crrUpProb
   simp only
   field_simp
@@ -345,15 +348,21 @@ theorem binomialPrice_const (u d r c : ℝ) (_h : BinomialNoArb u d r) (n : ℕ)
       _ = Real.exp (-r) * Real.exp (-(n : ℝ) * r) * c * 1 := by rw [h_q_complement]
       _ = Real.exp (-((n + 1 : ℕ) : ℝ) * r) * c := by rw [mul_one, h_factor]
 
+/-- The identity `q · u + (1 − q) · d = e^r` needs only `d < u`: the risk-neutral probability is
+defined by it. -/
+lemma crrUpProb_mul_up_add_of_lt (u d r : ℝ) (hud : d < u) :
+    crrUpProb u d r * u + (1 - crrUpProb u d r) * d = Real.exp r := by
+  have : u - d ≠ 0 := (sub_pos.2 hud).ne'
+  rw [crrUpProb]
+  field_simp
+  ring
+
 /-- **One-step risk-neutral martingale identity** for the binomial up-probability:
 `p · u + (1 − p) · d = eʳ`. -/
 @[pricing]
 lemma crrUpProb_mul_up_add (u d r : ℝ) (h : BinomialNoArb u d r) :
-    crrUpProb u d r * u + (1 - crrUpProb u d r) * d = Real.exp r := by
-  have hud : u - d ≠ 0 := sub_ne_zero.mpr h.d_lt_u.ne'
-  rw [crrUpProb]
-  field_simp
-  ring
+    crrUpProb u d r * u + (1 - crrUpProb u d r) * d = Real.exp r :=
+  crrUpProb_mul_up_add_of_lt u d r h.d_lt_u
 
 /-- **Stock-price martingale value**: pricing the payoff `g(S) = S` (the underlying
 itself) returns `S` — the discounted stock price is a martingale under the

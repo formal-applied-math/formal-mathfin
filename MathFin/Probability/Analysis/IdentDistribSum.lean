@@ -23,7 +23,7 @@ a mean.
 
 ## References
 
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Ch. 9
 
 ## Tags
 
@@ -50,7 +50,7 @@ theorem integral_abs_sum_le_of_identDistrib {ι : Type*} {s : Finset ι}
       ≤ ∫ ω, ∑ i ∈ s, |X i ω| ∂μ :=
         integral_mono (integrable_finsetSum _ fun i hi ↦ (hident i hi).integrable_iff.mpr hY).abs
           (integrable_finsetSum _ habs) fun ω ↦ Finset.abs_sum_le_sum_abs _ _
-    _ = ∑ i ∈ s, ∫ ω, |X i ω| ∂μ := integral_finset_sum _ habs
+    _ = ∑ i ∈ s, ∫ ω, |X i ω| ∂μ := integral_finsetSum _ habs
     _ = ∑ i ∈ s, ∫ ω, |Y ω| ∂μ :=
         Finset.sum_congr rfl fun i hi ↦ ((hident i hi).comp continuous_abs.measurable).integral_eq
     _ = s.card * ∫ ω, |Y ω| ∂μ := by simp

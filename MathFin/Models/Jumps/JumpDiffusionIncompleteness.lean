@@ -30,8 +30,8 @@ the Merton law need not be equivalent to the physical law: without a Gaussian pa
 law has an atom at `bτ`, the event of no jumps, and a change of drift moves it.
 
 `exists_call_esscher_ne_merton`: let `σ ≠ 0`, let the jumps be nontrivial (`Λ > 0` and `ν` not the
-point mass at `0`), and let the jump law's moment-generating function be finite near `0` and near
-`θ`, with finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`. If the physical drift is not
+point mass at `0`), and let the jump law's moment-generating function be finite near `θ`, with
+finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`. If the physical drift is not
 already the compensated one, the two laws are equivalent to the physical law, both have the
 forward `∫ eʸ = e^{rτ}`, and they price the call differently at some strike. The physical drift
 being off the compensated one makes `θ ≠ 0`. Equal call prices at every strike would make the two
@@ -115,7 +115,7 @@ every spot `S > 0` there is a strike `K > 0` at which the discounted call prices
 differ. -/
 theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) {Λ : ℝ≥0}
     (hΛ : 0 < Λ) {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν0 : ν ≠ Measure.dirac 0)
-    (h0 : 0 ∈ interior (integrableExpSet id ν)) (h1 : Integrable rexp ν) {θ : ℝ}
+    (h1 : Integrable rexp ν) {θ : ℝ}
     (hθν : θ ∈ interior (integrableExpSet id ν))
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
@@ -171,8 +171,7 @@ theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ 
       integral_const_mul] at h
     exact mul_left_cancel₀ (Real.exp_pos _).ne' h
   -- so the Lévy measures agree off `0`: `e^{θx}·Λν = Λν` there
-  have hLevy := ((jumpDiffusionIncrementLaw_eq_iff (zero_mem_interior_integrableExpSet_tilted hθν)
-    h0 hτ).1 hlaw).2.2
+  have hLevy := ((jumpDiffusionIncrementLaw_eq_iff hτ).1 hlaw).2.2
   rw [smul_tilted_eq_withDensity Λ hθ', Measure.restrict_smul, Measure.restrict_smul,
     restrict_withDensity (measurableSet_singleton (0 : ℝ)).compl] at hLevy
   have hLevy' : (ν.restrict {0}ᶜ).withDensity (fun x ↦ ENNReal.ofReal (rexp (θ * x)))

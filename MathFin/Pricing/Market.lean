@@ -113,6 +113,9 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.IsStockPriceModel.price_pay_obs`, `Market.IsStockPriceModel.measure_lt_asset_ne_zero`:
   in a stock-price model the stock delivered at any date is worth its initial price, and at every
   positive date it exceeds every level with positive probability.
+* `Market.price_eq_of_equiv`: statically equivalent contracts have one price, in every market.
+* `Market.priceₗ`: the price as a linear map on the classes of contracts up to static equivalence
+  with integrable deflated present value.
 * `Market.price_eq_of_map_observation_eq`: law invariance of the price.
 * `Market.integral_deflator_mul_priceAt`: the deflated price at `t` averages to the price.
 * `Market.price_pay_withNumeraire`: the price is invariant under the change of numéraire.
@@ -191,6 +194,26 @@ noncomputable def price (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι) : 
 
 theorem deflator_pos (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) : 0 < M.deflator t ω :=
   div_pos (M.numeraire_pos 0 ω) (M.numeraire_pos t ω)
+
+/-- **Statically equivalent contracts have one price**, in every market and under every measure:
+the price is a contract value (`Contracts.Contract.value_eq_of_equiv`). Where one side is only an
+integral with no pricing meaning, or the junk `0`, so is the other. -/
+theorem price_eq_of_equiv (M : Market ι Ω) (Q : Measure Ω) {a b : Contract ι} (h : a ≈ b) :
+    M.price Q a = M.price Q b :=
+  Contract.value_eq_of_equiv h Q _ _
+
+/-- **The price as a linear map**: on the classes of contracts up to static equivalence whose
+deflated present value is `Q`-integrable, the price is `Contract.Static.valueₗ` at the market's
+deflator and assets. Where `price` is a price, the parities are identities in the module of
+classes and the price respects them. -/
+noncomputable def priceₗ (M : Market ι Ω) (Q : Measure Ω) :
+    Contract.Static.integrable Q M.deflator M.asset →ₗ[ℝ] ℝ :=
+  Contract.Static.valueₗ Q M.deflator M.asset
+
+/-- On the class of a contract, `priceₗ` is `price`. -/
+theorem priceₗ_mk (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι)
+    (h : Contract.Static.mk c ∈ Contract.Static.integrable Q M.deflator M.asset) :
+    M.priceₗ Q ⟨Contract.Static.mk c, h⟩ = M.price Q c := rfl
 
 theorem measurable_asset (M : Market ι Ω) (i : ι) (t : ℝ≥0) : Measurable (M.asset i t) :=
   ((M.asset_adapted i t).mono (M.𝓕.le t)).measurable

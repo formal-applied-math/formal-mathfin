@@ -18,7 +18,8 @@ stands, with no modification:
   `AdaptedQuadraticVariation.tendsto_qv_adapted` asks of a drift;
 * it is adapted, as a limit of Riemann sums of `𝓕_t`-measurable values, and so predictable, being
   continuous (`driftPath_isStronglyPredictable`);
-* for each `ω` and each bounded `g : ℝ≥0 → ℝ` continuous on `[0, T]`, its Riemann–Stieltjes
+* at each path with a continuous bounded rate and for each `g : ℝ≥0 → ℝ` continuous and
+  bounded on `[0, T]`, its Riemann–Stieltjes
   sums converge: `∑ₖ g(tₖ)·(A_{tₖ₊₁} − A_{tₖ}) → ∫₀ᵀ g_s b_s ds`
   (`tendsto_sum_mul_driftPath_sub`), the drift half of the formula's first-order term.
 
@@ -43,7 +44,8 @@ filtration for the measurability results.
 * `continuous_driftPath`: the drift path is continuous.
 * `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
   Brownian filtration at time `t`, and the drift path is predictable.
-* `tendsto_sum_mul_driftPath_sub`: for each `ω` and each bounded `g` continuous on `[0, T]`, the
+* `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
+  continuous and bounded on `[0, T]`, the
   sums `∑ₖ g(tₖ)·(A_{tₖ₊₁} − A_{tₖ})` along the uniform partitions converge (to `∫₀ᵀ g_s b_s ds`).
 
 ## Tags

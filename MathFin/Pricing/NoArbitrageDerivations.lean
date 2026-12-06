@@ -120,7 +120,12 @@ With continuous compounding (`DF = e^{−rT}`), this is the classical
 `F = S_0 · e^{rT}` cash-and-carry formula.
 
 The proof: by linearity, `Λ(S_T − F) = Λ(S_T) − F · Λ(1) = S_0 − F · DF`.
-Setting this equal to zero and solving gives `F = S_0 / DF`. -/
+Setting this equal to zero and solving gives `F = S_0 / DF`.
+
+The hypotheses are linear state-price pricing only: no positivity of `q` is assumed or used. The
+result is a no-arbitrage statement through the bridge `exists_statePrices_of_hasEMM`, which
+produces strictly positive state prices with these two constraints from an equivalent martingale
+measure. -/
 theorem forward_price_from_no_arbitrage
     {ι : Type*} (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ)
     (DF S₀ F : ℝ) (hDF : DF ≠ 0)

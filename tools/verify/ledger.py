@@ -5,7 +5,8 @@ Each benchmark entry's validity depends on exactly three inputs: its own
 imports, and the toolchain pins (``lean-toolchain`` + ``lake-manifest.json``,
 which pin Mathlib and BrownianMotion). This tool hashes those inputs per entry
 and records, in ``verification_ledger.json`` at the repo root, the hash under
-which each entry last verified.
+which each entry last verified. A module is hashed without its comments and doc
+comments (``module_digest``), so editing prose restales nothing.
 
 "Is anything rotten?" then becomes a hash comparison (milliseconds), and a
 sweep re-verifies only entries whose inputs actually changed — instead of all
@@ -16,6 +17,7 @@ Usage (host side; the Lean work happens in the lean-repl daemon):
     python3 -m tools.verify.ledger status            # fresh/stale/missing report
     python3 -m tools.verify.ledger verify --stale    # re-verify what changed
     python3 -m tools.verify.ledger verify --all      # full seeding sweep
+    python3 -m tools.verify.ledger adopt HEAD^1 HEAD^2   # after a merge commit
 
 ``verify`` talks to the lean-repl daemon on 127.0.0.1:7878 (same protocol as
 ``scripts/lean-check.sh``: send raw Lean code, half-close, read JSON). Bring
@@ -38,6 +40,7 @@ import time
 from pathlib import Path
 
 from . import library
+from .mathfin_index import strip_comments
 
 REPO = Path(__file__).resolve().parents[2]
 LEDGER_PATH = REPO / "verification_ledger.json"
@@ -82,10 +85,28 @@ def _sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def module_digest(text: str) -> str:
+    """Hash of a module's source as far as its proofs are concerned.
+
+    Comments and doc comments are blanked to spaces, so every token keeps its column;
+    then trailing spaces and blank lines go. Two sources with the same digest differ
+    only in comment text, trailing spaces and blank lines, none of which decides
+    whether a proof checks. The exception is `#guard_msgs`, whose doc comment is the
+    expected output: a module that uses it is hashed as written."""
+    if "#guard_msgs" in text:
+        return _sha(text.encode("utf-8"))
+    code = strip_comments(text, keep_columns=True)
+    return _sha("\n".join(
+        line.rstrip() for line in code.splitlines() if line.strip()).encode("utf-8"))
+
+
 class InputHasher:
     """Computes per-entry input hashes with memoized file hashes/imports."""
 
-    def __init__(self, pins: str | None = None) -> None:
+    def __init__(self, pins: str | None = None, *, raw_modules: bool = False) -> None:
+        # `raw_modules`: hash module bytes as written, the scheme before 2026-12-05.
+        # Only `adopt` uses it, to convert rows recorded under that scheme.
+        self._raw_modules = raw_modules
         self._file_sha: dict[Path, str] = {}
         self._file_imports: dict[Path, list[str]] = {}
         # Pin segment: tooling-only packages stripped from the manifest before
@@ -96,7 +117,8 @@ class InputHasher:
 
     def _hash_file(self, path: Path) -> str:
         if path not in self._file_sha:
-            self._file_sha[path] = _sha(path.read_bytes())
+            self._file_sha[path] = (_sha(path.read_bytes()) if self._raw_modules
+                                    else module_digest(path.read_text(encoding="utf-8")))
         return self._file_sha[path]
 
     def _imports_of(self, path: Path) -> list[str]:
@@ -296,6 +318,7 @@ def cmd_verify(args) -> int:
     print(f"verifying {len(targets)} entries via {via} (HEAD {head})",
           flush=True)
     failures = []
+    verified = attempted = 0
     aborted = False
     # Rows verified by THIS run, written out incrementally so an interrupted or
     # timed-out shard still contributes everything it finished.
@@ -310,6 +333,7 @@ def cmd_verify(args) -> int:
                   "Fix and resume with `verify --stale`.", flush=True)
             aborted = True
             break
+        attempted += 1
         elapsed = round(time.monotonic() - t0, 1)
         if verdict.get("success"):
             ledger["entries"][tid] = {
@@ -320,6 +344,7 @@ def cmd_verify(args) -> int:
                 "benchmark_file": fname,
             }
             save_ledger(ledger)
+            verified += 1
             fragment[tid] = ledger["entries"][tid]
             if args.fragment:
                 Path(args.fragment).write_text(
@@ -331,8 +356,8 @@ def cmd_verify(args) -> int:
             print(f"[{i}/{len(targets)}] FAIL {tid} ({elapsed}s) "
                   f"{verdict.get('errors', [])[:2]}", flush=True)
 
-    print(f"\ndone: {len(targets) - len(failures)} verified, "
-          f"{len(failures)} failed", flush=True)
+    print(f"\ndone: {verified} verified, {len(failures)} failed, "
+          f"{len(targets) - attempted} not attempted", flush=True)
     for fname, tid, errors in failures:
         print(f"  FAIL {fname:32} {tid}")
         for err in errors[:3]:
@@ -419,6 +444,57 @@ def cmd_rebase_pins(args) -> int:
     return 0
 
 
+def adopt_rows(hashes: dict[str, tuple[str, str]], ledger: dict,
+               sources: list[dict]) -> tuple[int, int]:
+    """Give each entry whose row is not fresh a row from `sources` that verified its
+    current inputs. `hashes[id]` is the entry's current hash and its hash under the
+    raw-bytes scheme; a row recorded under the raw scheme is taken with its hash
+    rewritten, since equal bytes give equal digests. Returns (taken, of them rewritten)."""
+    entries = ledger.setdefault("entries", {})
+    taken = rewritten = 0
+    for tid, (digest, raw) in hashes.items():
+        if entries.get(tid, {}).get("input_hash") == digest:
+            continue
+        for source in sources:
+            row = source.get(tid)
+            if row is None or row.get("input_hash") not in (digest, raw):
+                continue
+            if row["input_hash"] != digest:
+                row = {**row, "input_hash": digest}
+                rewritten += 1
+            entries[tid] = row
+            taken += 1
+            break
+    return taken, rewritten
+
+
+def cmd_adopt(args) -> int:
+    """Take back verified rows without re-verifying: from the ledger itself and from
+    the ledgers at `revs`, each entry gets a row recorded under exactly its current
+    inputs. After a merge, `adopt HEAD^1 HEAD^2` restores the rows the merge driver
+    dropped because the two sides verified different inputs; with no revs it converts
+    the ledger's own rows from the raw-bytes scheme."""
+    hasher, raw_hasher = InputHasher(), InputHasher(raw_modules=True)
+    hashes = {theorem["id"]: (hasher.entry_hash(theorem["code"]["lean"]),
+                              raw_hasher.entry_hash(theorem["code"]["lean"]))
+              for _fname, theorem in iter_entries()}
+    ledger = load_ledger()
+    sources = [dict(ledger.get("entries", {}))]
+    for rev in args.revs:
+        shown = subprocess.run(["git", "show", f"{rev}:{LEDGER_PATH.name}"],
+                               cwd=REPO, capture_output=True, text=True)
+        if shown.returncode == 0:
+            sources.append(json.loads(shown.stdout).get("entries", {}))
+        else:
+            print(f"adopt: no ledger at {rev}", file=sys.stderr)
+    taken, rewritten = adopt_rows(hashes, ledger, sources)
+    save_ledger(ledger)
+    _fresh, stale, missing = classify(hasher, ledger)
+    print(f"adopted: {taken} ({rewritten} from the raw-bytes hash)  "
+          f"still stale: {len(stale)}  missing: {len(missing)}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -451,6 +527,11 @@ def main() -> int:
     p_verify.add_argument("--fragment", default="",
                           help="write the rows verified by THIS run to a JSON "
                                "file, for `merge-fragments` to fold back in")
+    p_adopt = sub.add_parser(
+        "adopt",
+        help="take back rows that verified the current inputs, from the ledger "
+             "and the ledgers at REVS (after a merge: HEAD^1 HEAD^2)")
+    p_adopt.add_argument("revs", nargs="*", help="git revs whose ledgers to read")
     p_merge = sub.add_parser(
         "merge-fragments",
         help="fold shard fragments (see `verify --fragment`) into the ledger")
@@ -462,6 +543,8 @@ def main() -> int:
         return cmd_rebase_pins(args)
     if args.command == "merge-fragments":
         return cmd_merge_fragments(args)
+    if args.command == "adopt":
+        return cmd_adopt(args)
     return cmd_verify(args)
 
 

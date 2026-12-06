@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.Forward
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import MathFin.Probability.Laws.Esscher
 public import MathFin.Probability.Martingales.EquivMeasure
 
@@ -93,8 +94,8 @@ theorem gaussianReal_withDensity_esscher (c : ℝ) :
     (gaussianReal 0 1).withDensity
       (fun x ↦ ENNReal.ofReal (Real.exp (c * x - c ^ 2 / 2))) = gaussianReal c 1 := by
   have hZ : ∫ x, rexp (c * x) ∂(gaussianReal 0 1) = rexp (c ^ 2 / 2) := by
-    simpa only [mgf, id_eq, zero_mul, zero_add, NNReal.coe_one, one_mul] using
-      congr_fun (mgf_id_gaussianReal (μ := 0) (v := 1)) c
+    simpa only [zero_mul, zero_add, NNReal.coe_one, one_mul] using
+      MathFin.integral_exp_mul_gaussianReal c 0 1
   have h := gaussianReal_tilted_const_mul 0 1 c
   rw [Measure.tilted, hZ, NNReal.coe_one, mul_one, zero_add] at h
   simpa only [← Real.exp_sub] using h
@@ -201,7 +202,9 @@ theorem BSCallHyp.exists_of_physical {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2))),
     esscherTilt_isProbabilityMeasure c hWmeas hW, rfl,
     @BSCallHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW)
-      _ _ _ _ _ _ hS_0 hK hσ hT h_std⟩
+      _ _ _ _ _ _
+      (@LognormalHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW) _ _ _ _ _
+        hS_0 hσ hT h_std) hK⟩
 
 /-- **The change of measure reprices the same asset** — the conceptual heart
 of risk-neutral valuation. The Girsanov shift `c = (r − μ)·√T / σ` is exactly

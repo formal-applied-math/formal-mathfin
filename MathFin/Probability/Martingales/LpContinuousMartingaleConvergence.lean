@@ -149,15 +149,13 @@ lemma eLpNorm_one_le_of_eLpNorm_p
   rw [ENNReal.toReal_one, ENNReal.toReal_ofReal hp_pos.le, one_div_one]
   gcongr
 
-/-- The L^1 bound for the discrete sample, expressed as `ℝ≥0` for the
-    Mathlib submartingale-convergence API. -/
+/-- The supremum of the `L¹` norms of the discrete sample is finite. -/
 private lemma discreteSample_l1_bounded
     {μ : Measure Ω} [IsFiniteMeasure μ] {𝓕 : Filtration ℝ mΩ}
     {M : ℝ → Ω → ℝ} {p R : ℝ} (hp : 1 ≤ p)
     (hM : Martingale M 𝓕 μ)
     (hbound : ∀ t, eLpNorm (M t) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
-    ∃ R' : ℝ≥0,
-      ∀ n : ℕ, eLpNorm (discreteSample M n) 1 μ ≤ (R' : ℝ≥0∞) := by
+    (⨆ n, eLpNorm (discreteSample M n) 1 μ) < ⊤ := by
   have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp
   have h_exp_nn : 0 ≤ (1 : ℝ) - 1 / p := by
     have : 1 / p ≤ 1 := (div_le_one hp_pos).mpr hp
@@ -166,8 +164,7 @@ private lemma discreteSample_l1_bounded
   have hbound_lt_top : bound < ⊤ :=
     ENNReal.mul_lt_top ENNReal.ofReal_lt_top
       (ENNReal.rpow_lt_top_of_nonneg h_exp_nn (measure_ne_top _ _))
-  refine ⟨bound.toNNReal, fun n ↦ ?_⟩
-  rw [ENNReal.coe_toNNReal hbound_lt_top.ne]
+  refine (iSup_le fun n ↦ ?_).trans_lt hbound_lt_top
   exact eLpNorm_one_le_of_eLpNorm_p hp (hbound (n : ℝ))
     ((hM.stronglyMeasurable (n : ℝ)).mono (𝓕.le _)).aestronglyMeasurable
 
@@ -187,8 +184,8 @@ private lemma discreteSample_ae_tendsto_limitProcess
     (hbound : ∀ t, eLpNorm (M t) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
     ∀ᵐ ω ∂μ,
       Tendsto (fun n : ℕ ↦ M (n : ℝ) ω) atTop (𝓝 (discreteSampleLimit μ 𝓕 M ω)) := by
-  obtain ⟨R', hR'⟩ := discreteSample_l1_bounded hp hM hbound
-  exact (discreteSample_martingale hM).submartingale.ae_tendsto_limitProcess hR'
+  exact (discreteSample_martingale hM).submartingale.ae_tendsto_limitProcess
+    (discreteSample_l1_bounded hp hM hbound)
 
 /-- The limit process is integrable (in `L^1`). -/
 private lemma discreteSampleLimit_integrable
@@ -197,12 +194,12 @@ private lemma discreteSampleLimit_integrable
     (hM : Martingale M 𝓕 μ)
     (hbound : ∀ t, eLpNorm (M t) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
     Integrable (discreteSampleLimit μ 𝓕 M) μ := by
-  obtain ⟨R', hR'⟩ := discreteSample_l1_bounded hp hM hbound
   have hAE : ∀ n, AEStronglyMeasurable (discreteSample M n) μ := fun n ↦
     (((discreteSample_martingale hM).stronglyMeasurable n).mono
         ((natTimeSubfiltration 𝓕).le _)).aestronglyMeasurable
   have h_memLp : MemLp (discreteSampleLimit μ 𝓕 M) 1 μ :=
-    MeasureTheory.Filtration.memLp_limitProcess_of_eLpNorm_bdd hAE hR'
+    MeasureTheory.Filtration.memLp_limitProcess_of_eLpNorm_bdd hAE
+      (discreteSample_l1_bounded hp hM hbound)
   exact h_memLp.integrable le_rfl
 
 /-- Theorem 4.3.10 (Saporito Ch 4.3), natural-time formulation.
@@ -250,7 +247,7 @@ theorem lp_continuous_martingale_tendsto_eLpNorm_at_naturals
         ((natTimeSubfiltration 𝓕).le _)).aestronglyMeasurable
   exact tendsto_Lp_finite_of_tendsto_ae hp_one_enn ENNReal.ofReal_ne_top h_sample_meas
     (Submartingale.memLp_limitProcess (discreteSample_martingale hM).submartingale
-      (fun _ ↦ hbound _))
+      ((iSup_le fun n : ℕ ↦ hbound (n : ℝ)).trans_lt ENNReal.ofReal_lt_top))
     (uniformIntegrable_of_dominated_singleton hp_one_enn ENNReal.ofReal_ne_top
       (dominator_memLp hp (discreteSample_martingale hM) (fun _ ↦ hbound _)) h_sample_meas
       (norm_le_dominator hp (discreteSample_martingale hM) (fun _ ↦ hbound _))).unifIntegrable
@@ -344,8 +341,7 @@ lemma eLpNorm_increment_p_tendsto_zero
   have h_meas_M : ∀ k : ℝ, AEStronglyMeasurable (M k) μ := fun k ↦
     ((hM.stronglyMeasurable _).mono (𝓕.le _)).aestronglyMeasurable
   have h_meas_L : AEStronglyMeasurable L μ :=
-    (Submartingale.memLp_limitProcess (discreteSample_martingale hM).submartingale
-      (fun _ ↦ hbound _)).aestronglyMeasurable
+    (discreteSampleLimit_integrable hp.le hM hbound).aestronglyMeasurable
   have h_one_le_p : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := ENNReal.one_le_ofReal.mpr hp.le
   -- step 5 gives ‖M n - L‖_p → 0
   have hL_step5 : Tendsto (fun n : ℕ ↦ eLpNorm
@@ -431,7 +427,7 @@ lemma integral_norm_increment_tendsto_zero
   have h_eq : (fun n : ℕ ↦ ∫ ω, ‖M ((n : ℝ) + 1) ω - M (n : ℝ) ω‖ ∂μ) =
       (fun n : ℕ ↦ (eLpNorm (fun ω ↦ M ((n : ℝ) + 1) ω - M (n : ℝ) ω) 1 μ).toReal) := by
     funext n
-    rw [integral_norm_eq_lintegral_enorm (h_meas n), eLpNorm_one_eq_lintegral_enorm (h_meas n)]
+    rw [integral_norm_eq_lintegral_eNorm (h_meas n), eLpNorm_one_eq_lintegral_eNorm (h_meas n)]
   rw [h_eq]
   have h_toReal :
       Tendsto (fun n : ℕ ↦ (eLpNorm (fun ω ↦ M ((n : ℝ) + 1) ω - M (n : ℝ) ω) 1 μ).toReal)

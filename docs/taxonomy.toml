@@ -52,7 +52,6 @@ modules = ["MathFin.Probability.Discrete"]
 subjects = ["MSC 60G42", "MSC 60G40", "MSC 60J10"]
 landmarks = [
   "MathFin.doob_decomposition", "MathFin.martingaleTransform_isMartingale",
-  "MathFin.submartingale_optional_sampling", "MeasureTheory.maximal_ineq_Lp",
   "MathFin.martingale_ae_tendsto_and_eLpNorm_two_tendsto",
   "MathFin.snellEnvelope_optimalStopping", "MathFin.markovPathMeasure_cylinder",
 ]
@@ -66,6 +65,7 @@ subjects = ["MSC 60G44", "MSC 60G48"]
 landmarks = [
   "MathFin.BracketCompensator.condExp_sq_sub_bracket",
   "MathFin.LevyCharacterization.isBrownianReal_of_localMartingale",
+  "MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le",
 ]
 
 [[cell]]
@@ -229,7 +229,7 @@ landmarks = [
   "MathFin.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
   "MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "MathFin.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
-  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualActualContactRule_optimal",
+  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
 ]
 
 [[cell]]
@@ -284,7 +284,7 @@ blurb = "bonds and curves, durations, short-rate and affine models, HJM, forward
 modules = ["MathFin.Models.Rates"]
 subjects = ["MSC 91G30", "JEL E43"]
 landmarks = [
-  "MathFin.forwardMeasure_price", "MathFin.vasicekBondPrice_solves_pde", "MathFin.HJM.HJMModel",
+  "MathFin.forwardMeasure_price", "MathFin.vasicekBondFormula_solves_pde", "MathFin.HJM.HJMModel",
   "MathFin.Contracts.value_caplet_black76", "MathFin.bondPortfolio_immunization_first_order",
   "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
 ]
@@ -363,6 +363,7 @@ blurb = "CAPM, factor models, the stochastic discount factor"
 modules = [
   "MathFin.Choice.Portfolio.CAPM", "MathFin.Choice.Portfolio.CAPMEquilibrium",
   "MathFin.Choice.Portfolio.SingleIndexModel",
+  "MathFin.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
 landmarks = ["MathFin.CAPM_from_market_equilibrium"]
@@ -466,7 +467,9 @@ landmarks = ["MathFin.CVA.potentialFutureExposure_gaussian"]
 key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
-modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance"]
+modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance",
+  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg", "MathFin.Insurance.AggregateClaims",
+  "MathFin.Insurance.CramerLundbergProcess", "MathFin.Insurance.CompensatedClaims"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────

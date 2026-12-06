@@ -129,8 +129,7 @@ theorem measureReal_le_eq_copulaOf [Finite ι] (hX : AEMeasurable X P)
     measurableSet_Iic]
   refine measureReal_congr ?_
   filter_upwards [ae_all_iff.2 fun i ↦ ae_eq_le_iff_cdf_le (hX.eval i) (hF i) (x i)] with ω hω
-  simp only [eq_iff_iff, Pi.le_def]
-  exact forall_congr' fun i ↦ Iff.of_eq (hω i)
+  exact forall_congr' hω
 
 /-! ### The converse: a joint law from a copula and margins -/
 

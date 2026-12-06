@@ -54,7 +54,8 @@ textbook computations feeding that limit.
 * `crrStep`: the step size `Δt = T / n`.
 * `crrUp`, `crrDown`: the up- and down-factors `exp(±σ √(T/n))`.
 * `crrPerStepRate`: the per-step rate `r · T / n`.
-* `crrProb`: the CRR risk-neutral up-probability `(e^{rΔt} − d_n) / (u_n − d_n)`.
+* `crrProb`: the CRR risk-neutral up-probability `(e^{rΔt} − d_n) / (u_n − d_n)`, an abbreviation
+  of `crrUpProb` at the CRR factors and per-step rate.
 
 ## Main results
 
@@ -62,7 +63,6 @@ textbook computations feeding that limit.
   `BinomialNoArb` for every `n > 0`.
 * `crrProb_mem_Icc`: given no-arbitrage at every step `n > 0`, `crrProb r σ T n ∈ [0, 1]` for
   every `n`.
-* `crr_one_step_martingale`: when `d_n < u_n`, `p_n · u_n + (1 − p_n) · d_n = e^{rΔt}`.
 * `crrProb_tendsto_half`: for `σ, T > 0`, `crrProb r σ T n → 1/2`.
 * `crr_variance_limit`: for `σ, T > 0`, `4 σ² T · p_n (1 − p_n) → σ² T`.
 
@@ -99,9 +99,10 @@ noncomputable def crrDown (σ T : ℝ) (n : ℕ) : ℝ := Real.exp (-(σ * Real.
 /-- CRR per-step continuously-compounded rate: `r · Δt = r T / n`. -/
 noncomputable def crrPerStepRate (r T : ℝ) (n : ℕ) : ℝ := r * crrStep T n
 
-/-- CRR risk-neutral up-probability. -/
-noncomputable def crrProb (r σ T : ℝ) (n : ℕ) : ℝ :=
-  (Real.exp (crrPerStepRate r T n) - crrDown σ T n) / (crrUp σ T n - crrDown σ T n)
+/-- CRR risk-neutral up-probability: the one-period `crrUpProb` of the CRR factors and per-step
+rate. -/
+noncomputable abbrev crrProb (r σ T : ℝ) (n : ℕ) : ℝ :=
+  crrUpProb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)
 
 /-! ### Positivity and basic facts -/
 
@@ -131,7 +132,7 @@ says nothing. The `0 ≤ p ≤ 1` bound the limit actually consumes survives at
 `n = 0` regardless, which is what makes the restricted hypothesis enough. -/
 @[simp]
 lemma crrProb_zero (r σ T : ℝ) : crrProb r σ T 0 = 0 := by
-  simp [crrProb, crrUp, crrDown, crrPerStepRate, crrStep]
+  simp [crrProb, crrUpProb, crrUp, crrDown, crrPerStepRate, crrStep]
 
 /-- **The CRR no-arbitrage condition is satisfiable, and generically so.** If the
 volatility dominates the drift over the horizon (`|r|·√T < σ`), then every CRR
@@ -178,24 +179,6 @@ lemma crrProb_mem_Icc {r σ T : ℝ}
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [crrProb_zero]
   · exact Set.Ioo_subset_Icc_self (crrUpProb_mem_Ioo (hna n hn))
-
-/-! ### One-step risk-neutral martingale identity (algebraic, exact) -/
-
-/-- **CRR one-step martingale identity** (exact, not asymptotic):
-    `p · u + (1 − p) · d = e^{r Δt}`. The discrete-time risk-neutral measure makes
-    the one-step discounted asset price a martingale.
-
-    Requires the no-arbitrage condition `d < e^{rΔt}` (implied by `d < u` when
-    we're between them, but explicit here so this works in either parameterization). -/
-theorem crr_one_step_martingale {σ T r : ℝ} {n : ℕ}
-    (h_du : crrDown σ T n < crrUp σ T n) :
-    crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n
-      = Real.exp (crrPerStepRate r T n) := by
-  have h_ud : 0 < crrUp σ T n - crrDown σ T n := sub_pos.mpr h_du
-  have h_ud_ne : crrUp σ T n - crrDown σ T n ≠ 0 := h_ud.ne'
-  unfold crrProb
-  field_simp
-  ring
 
 /-! ### Step-size limits -/
 
@@ -383,7 +366,7 @@ theorem crrProb_tendsto_half {σ T r : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
           ∘ fun n : ℕ ↦ Real.sqrt (crrStep T n)) n = crrProb r σ T n
   simp only [Function.comp_apply]
   rw [h_p_form (Real.sqrt (crrStep T n)) h_sqrt_ne]
-  unfold crrProb crrUp crrDown crrPerStepRate
+  unfold crrProb crrUpProb crrUp crrDown crrPerStepRate
   congr 2
   rw [h_sqrt_sq]
 

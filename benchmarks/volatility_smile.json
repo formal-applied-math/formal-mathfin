@@ -1,0 +1,765 @@
+{
+  "description": "The smile: call prices across strikes and maturities and their static no-arbitrage. Implied volatility, Breeden–Litzenberger, calendar arbitrage of total variance, Roper's theorem and its converse, arbitrage-free interpolation of quotes, the natural cubic spline smile, FX smile quotes, and raw SVI and SSVI with the finite polynomial-sign certificate for Durrleman's condition and butterfly-freeness, and the large-strike asymptotics of implied volatility when all moments are finite: Gulisashvili's formula and Piterbarg's conjecture.",
+  "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
+  "theorems": [
+    {
+      "id": "mf-implied-vol-unique",
+      "name": "Implied Volatility Uniqueness",
+      "description": "For S, K, T > 0, the BS call price as a function of sigma is strictly monotone on (0, infinity). Hence the implied volatility (when it exists) is unique.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\nopen MeasureTheory ProbabilityTheory Real\nopen MathFin\n\n/-- Implied volatility uniqueness: the BS call price is strictly monotone in σ on (0, ∞). -/\ntheorem implied_vol_unique {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)\n    {S : ℝ} (hS : 0 < S) {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)\n    (h_eq : MathFin.bsV K r σ₁ S T = MathFin.bsV K r σ₂ S T) :\n    σ₁ = σ₂ :=\n  MathFin.implied_volatility_unique hK hT hS hσ₁ hσ₂ h_eq\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Implied volatility uniqueness (Hull 15.11, Shreve 4.5)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "15.11"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Vega-positivity (bsV_vega_pos) + strictMonoOn_of_deriv_pos + StrictMonoOn.injOn. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bs-call-tends-to-spot-high-vol",
+      "name": "Black–Scholes Call Tends to the Spot as the Volatility Grows",
+      "description": "For T > 0 and any S, K, r, the Black–Scholes call price bsV K r σ S T = S·Φ(d₁) − Ke^{−rT}·Φ(d₂) tends to S as σ → ∞. For σ ≠ 0, d₁ = (log(S/K) + rT)/(σ√T) + σ√T/2, so d₁ → ∞ and d₂ = d₁ − σ√T → −∞, while Φ tends to 1 at ∞ and to 0 at −∞.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\nopen Filter Topology\n\n/-- **The Black–Scholes call tends to the spot as `σ → ∞`.** -/\ntheorem bs_call_tends_to_spot_high_vol_thm (S K r : ℝ) {T : ℝ} (hT : 0 < T) :\n    Tendsto (fun σ ↦ MathFin.bsV K r σ S T) atTop (𝓝 S) :=\n  MathFin.tendsto_bsV_sigma_atTop S K r hT\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. For σ ≠ 0, d₁ = (log(S/K) + rT)/√T · σ⁻¹ + √T/2 · σ (bsd1_eq_inv_add, from the same identity at the maturity s², where √(s²) = s), so d₁ → ∞ and d₂ = d₁ − σ√T → −∞ (tendsto_bsd1_sigma_atTop, tendsto_bsd2_sigma_atTop). Φ → 1 at ∞ and Φ → 0 at −∞ (tendsto_Phi_atTop, tendsto_Phi_atBot, Probability/Gaussian/NormalTail.lean). Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-exists-above-reference",
+      "name": "Implied Volatility Exists Above a Reference Volatility",
+      "description": "For K, S, T > 0, any rate r and a volatility σ₀ > 0, a call price C strictly between the Black–Scholes price at σ₀ and the spot, bsV K r σ₀ S T < C < S, has an implied volatility σ > σ₀ (bsV K r σ S T = C), and every positive σ' with bsV K r σ' S T = C equals σ. The Black–Scholes price is continuous and strictly increasing in the volatility and tends to S as σ → ∞, so the intermediate value theorem applies. A volatility σ₀ with bsV(σ₀) < C is a hypothesis: existence for every price in the no-arbitrage range ((S − Ke^{−rT})⁺, S) needs in addition the σ → 0 limit, which this entry does not prove — it is mf-bsV-sigma-zero-limit, and with it every price in the range has an implied volatility (mf-implied-vol-existence).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ImpliedVolatility\n\n/-- **Implied volatility above a reference volatility.** A price strictly between the\nBlack–Scholes price at `σ₀ > 0` and the spot has an implied volatility above `σ₀`, and it is the\nonly positive one. -/\ntheorem implied_vol_exists_above_reference_thm {K r T S σ₀ C : ℝ} (hK : 0 < K) (hT : 0 < T)\n    (hS : 0 < S) (hσ₀ : 0 < σ₀) (hlo : MathFin.bsV K r σ₀ S T < C) (hhi : C < S) :\n    ∃ σ, σ₀ < σ ∧ MathFin.bsV K r σ S T = C ∧\n      ∀ σ' > 0, MathFin.bsV K r σ' S T = C → σ' = σ :=\n  MathFin.exists_impliedVol_gt_of_bsV_lt hK hT hS hσ₀ hlo hhi\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The limit σ → ∞ (tendsto_bsV_sigma_atTop) gives σ₁ > σ₀ with C < bsV(σ₁); the intermediate value theorem on [σ₀, σ₁] (intermediate_value_Ioo, with bsV_continuousOn_sigma) gives σ ∈ (σ₀, σ₁) with bsV(σ) = C, and strict monotonicity in σ (implied_volatility_unique) makes it the only positive solution (exists_impliedVol_gt_of_bsV_lt). The σ → 0 limit, which would remove the hypothesis on σ₀, is not proved here; it is mf-bsV-sigma-zero-limit. Lives in MathFin/Models/BlackScholes/ImpliedVolatility.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-breeden-litzenberger",
+      "name": "Breeden-Litzenberger under Black-Scholes: Second Strike-Derivative of the Call",
+      "description": "Breeden-Litzenberger under Black-Scholes: the second strike-derivative of the call price is the discounted lognormal density with risk-neutral parameters at K, ∂²V/∂K² = e^{-rT}·ϕ(d_2)/(K σ √T) (lognormalTerminalPDF). That this function is a probability density, or the density of S_T under a pricing measure, is not part of this entry's statement; mf-black-scholes-lognormal-density identifies it with the density of the price at K, and mf-black-scholes-price-law shows that it is the density of the law of the price and integrates to one.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.BreedenLitzenberger\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem breedenLitzenberger_thm {S_0 r σ : ℝ} (hS : 0 < S_0) (hσ : 0 < σ)\n    {K T : ℝ} (hK : 0 < K) (hT : 0 < T) :\n    HasDerivAt (deriv fun k => bsV k r σ S_0 T)\n      (Real.exp (-(r * T)) * MathFin.lognormalTerminalPDF S_0 r σ T K) K :=\n  MathFin.breedenLitzenberger hS hσ hK hT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Breeden-Litzenberger 1978 (state-price densities from option prices)",
+        "citations": [
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof: the call's second strike-derivative (hasDerivAt_deriv_bsV_K) with its value read as the density lognormalTerminalPDF, which unfolds to ϕ(d_2)/(K σ √T). Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-impliedvol-bisection",
+      "name": "Bisection Converges to the Implied Volatility",
+      "description": "For K, S, T > 0, any rate r, and a volatility bracket 0 < σ_lo < σ_hi whose Black-Scholes call prices straddle the market price, bsV(σ_lo) < C_obs < bsV(σ_hi): there is an implied volatility σ ∈ (σ_lo, σ_hi), it is the only positive σ with bsV(σ) = C_obs, and the bisection estimates converge to it. After n halvings (n = 0, 1, …; n = 0 is the midpoint of [σ_lo, σ_hi]) the estimate is within (σ_hi − σ_lo)/2^(n+1) of σ. The bisection iteration is a noncomputable definition over ℝ in the library, not an assumed sequence; floating-point error and stopping rules are not modelled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.BisectionIV\n\nopen Filter Topology\nopen MathFin\n\ntheorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}\n    (hK : 0 < K) (hT : 0 < T) (hS : 0 < S) (h_lo : 0 < σ_lo) (h_lo_hi : σ_lo < σ_hi)\n    (h_brkt : bsV K r σ_lo S T < C_obs ∧ C_obs < bsV K r σ_hi S T) :\n    ∃ σ ∈ Set.Ioo σ_lo σ_hi, bsV K r σ S T = C_obs ∧\n      (∀ σ' > 0, bsV K r σ' S T = C_obs → σ' = σ) ∧\n      (∀ n, |bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi n - σ| ≤\n        (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧\n      Tendsto (bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) :=\n  MathFin.impliedVol_bisection_converges hK hT hS h_lo h_lo_hi h_brkt\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Bisection method: Burden & Faires, Numerical Analysis, §2.1; Press et al., Numerical Recipes, §9.1. Implied volatility by iterative search: Hull, Options, Futures, and Other Derivatives (implied volatilities)",
+        "citations": [
+          {
+            "key": "BurdenFaires2011",
+            "locator": "§2.1"
+          },
+          {
+            "key": "PressEtAlNumericalRecipes",
+            "locator": "§9.1"
+          },
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The bisection iteration is defined, not assumed (Probability/Analysis/Bisection.lean): bisectStep (evaluate at the midpoint, keep the half that straddles the target), bisect (its n-fold iterate) and bisectMid (the midpoint of the n-th bracket, counted from n = 0). The generic convergence theorem assumes only that σ ∈ [lo, hi] is the threshold of f against C on the bracket (f x < C ↔ x < σ for x ∈ [lo, hi]); the limit point enters only through that hypothesis, which needs neither continuity nor strictness, and in general the threshold need not solve f σ = C. Under it a step maps the trap [lo, σ] × [σ, hi] into itself, so by Set.MapsTo.iterate every bracket contains σ; each step halves the width; hence |bisectMid n − σ| ≤ (hi − lo)/2^(n+1) → 0. For the BS call price, bsV_continuousOn_sigma and the intermediate value theorem put σ strictly inside the bracket; bsV_strictMonoOn_sigma makes σ the threshold, and implied_volatility_unique makes it the only positive implied volatility. Axioms-clean. LIMITS: exact real arithmetic, so no floating-point error analysis and no stopping rule. The textbook bisection theorem for a merely continuous f with a sign change (convergence to some root, no monotonicity) is `mf-bisection-straddle` (`bisect_tendsto_root`)."
+      }
+    },
+    {
+      "id": "mf-lognormal-cov-differential",
+      "name": "Lognormal-Gaussian Change of Variables (Differential)",
+      "description": "The implied PDF f(K) and the standard-normal PDF are related by f(K) · K · σ · √T = ϕ(d_2(K)): the Jacobian of the substitution K ↦ z = -d_2(K). The measure-level change of variables, the law of the price Seʸ from the law of the log-return, is mf-price-law-change-of-variables, and the law of the Black–Scholes price is mf-black-scholes-price-law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.BreedenLitzenberger\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\ntheorem lognormalTerminalPDF_change_of_variables_thm\n    {S_0 r σ T K : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :\n    MathFin.lognormalTerminalPDF S_0 r σ T K * (K * σ * Real.sqrt T) =\n      gaussianPDFReal 0 1 (bsd2 S_0 K r σ T) :=\n  MathFin.lognormalTerminalPDF_change_of_variables hK hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Lognormal-gaussian change of variables (BS density jacobian)",
+        "citations": [],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export from MathFin. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-calendar-arbitrage-total-variance",
+      "name": "Calendar-Spread Arbitrage: Calls Rise with Maturity iff Total Variance Does",
+      "domain": "mathematical_finance",
+      "description": "For a real-valued martingale X on a finite measure space, the undiscounted call value t -> E[(X_t - L)^+] is non-decreasing in t for every level L (conditional Jensen). For an implied total-variance surface w(k, t), positive at every maturity t > 0 (nothing is assumed at t <= 0, so the flat surface w = sigma^2 t is included), priced by the zero-rate Black–Scholes formula at forward S > 0 (call at strike K and maturity t is the Black–Scholes price with total variance w(log(K/S), t)), call prices are non-decreasing in maturity on t > 0 at every strike exactly when t -> w(k, t) is non-decreasing on t > 0 at every log-moneyness k. The local-variance form (crossed total-variance lines iff negative local variance) is not proved, and no martingale is constructed from a calendar-free surface.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CalendarArbitrage\n\nopen MathFin MeasureTheory Set\n\n/-- **Calendar-spread arbitrage (Gatheral–Jacquier 2014, Lemma 2.1).** (1) Calls on a real\nmartingale are non-decreasing in maturity: `s ≤ t → ∫ (X_s − L)⁺ ≤ ∫ (X_t − L)⁺`. (2) For a\ntotal-variance surface `w(k, t)`, positive on maturities `t > 0` and priced by the zero-rate\nBlack–Scholes formula at forward `S > 0`, call prices are non-decreasing in maturity on `t > 0`\nat every strike iff `t ↦ w(k, t)` is non-decreasing on `t > 0` at every log-moneyness `k`.\nRe-exports `MathFin.integral_posPart_sub_mono_of_martingale` and `MathFin.calendar_free_iff`. -/\ntheorem calendar_arbitrage_gatheral_jacquier {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsFiniteMeasure μ] {ℱ : Filtration ℝ mΩ} {X : ℝ → Ω → ℝ}\n    (hX : Martingale X ℱ μ) {S : ℝ} (hS : 0 < S) (w : ℝ → ℝ → ℝ)\n    (hw : ∀ k, ∀ t, 0 < t → 0 < w k t) :\n    (∀ L : ℝ, Monotone fun t ↦ ∫ ω, (X t ω - L)⁺ ∂μ) ∧\n      ((∀ K, 0 < K →\n          MonotoneOn (fun t ↦ totalVarianceCall K S (w (Real.log (K / S)) t)) (Ioi 0)) ↔\n        ∀ k, MonotoneOn (w k) (Ioi 0)) :=\n  ⟨fun L _ _ h ↦ integral_posPart_sub_mono_of_martingale hX L h, calendar_free_iff hS w hw⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, Quantitative Finance 14(1) (2014), Section 2.1, Lemma 2.1",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 2.1, Lemma 2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_posPart_sub_mono_of_martingale and MathFin.calendar_free_iff (MathFin/Models/ModelFree/CalendarArbitrage.lean). The martingale half applies Mathlib's ConvexOn.map_condExp_le to the convex payoff x -> (x - L)^+ and integrates. The price half uses bsV_eq_totalVarianceCall (with r = 0 the Black–Scholes call depends on sigma and T only through sigma^2 T) and the strict monotonicity of the call in volatility (bsV_strictMonoOn_sigma). SCOPE. Zero rates and dividends, forward = spot S; prices are Black–Scholes prices of the surface, so the equivalence is between monotonicity of prices and of total variance, not the existence of a martingale with those prices (Kellerer). Maturities are t > 0 (MonotoneOn on Ioi 0), with w positive there; nothing is assumed at t <= 0. Not formalised: the local-variance characterisation. The derivative form is only 0 <= deriv of the call value (deriv_integral_posPart_sub_nonneg, not part of this entry)."
+      }
+    },
+    {
+      "id": "mf-svi-calendar-free-iff",
+      "name": "Raw SVI Family Free of Calendar Arbitrage iff Total Variance Rises with Maturity",
+      "domain": "mathematical_finance",
+      "description": "For a family of raw SVI parameters p(t) indexed by maturity t > 0, with total variance positive at every log-strike and every t > 0 (nothing is assumed at t <= 0), the SVI-smiled Black–Scholes call (spot, maturity and discount normalised to one) is non-decreasing in maturity on t > 0 at every positive strike exactly when the SVI total variance t -> w_{p(t)}(k) is non-decreasing on t > 0 at every log-moneyness k. No condition on the parameter paths themselves (for example a quartic crossing test between slices) is derived.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CalendarArbitrage\n\nopen MathFin MathFin.SVI Set\n\n/-- **No calendar arbitrage for raw SVI slices.** For raw SVI parameters `p t` indexed by\nmaturity `t > 0`, with positive variance, the SVI-smiled Black–Scholes call `bsSmile (p t) K` is\nnon-decreasing in maturity on `t > 0` at every strike `K > 0` iff the SVI total variance\n`t ↦ variance (p t) k` is non-decreasing on `t > 0` at every log-moneyness `k`. Re-exports\n`MathFin.SVI.bsSmile_calendar_free_iff`. -/\ntheorem svi_calendar_free_iff (p : ℝ → Params) (hw : ∀ t, 0 < t → ∀ k, 0 < variance (p t) k) :\n    (∀ K, 0 < K → MonotoneOn (fun t ↦ bsSmile (p t) K) (Ioi 0)) ↔\n      ∀ k, MonotoneOn (fun t ↦ variance (p t) k) (Ioi 0) :=\n  bsSmile_calendar_free_iff p hw\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, Quantitative Finance 14(1) (2014), Section 2.1, Lemma 2.1; raw SVI, Section 3.1",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 2.1, Lemma 2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.SVI.bsSmile_calendar_free_iff (MathFin/Models/ModelFree/CalendarArbitrage.lean), the instance S = 1, w(k, t) = variance (p t) k of mf-calendar-arbitrage-total-variance on the SVI library's bsSmile price. SCOPE. The family p : R -> Params is arbitrary data; the SVI library has no maturity variable of its own, and SSVI, the slice-crossing quartic and the SSVI calendar theorems are not formalised."
+      }
+    },
+    {
+      "id": "mf-cubic-spline-moments-unique",
+      "name": "Natural Cubic Spline Moment System Has a Unique Solution",
+      "domain": "mathematical_finance",
+      "description": "A natural cubic spline interpolating values y_0, ..., y_n at strictly increasing pillars x_0 < ... < x_n -- e.g. an FX/equity vol smile sampled at pillar deltas -- has, by the textbook derivation, a linear system in the interior second derivatives (moments) M_1, ..., M_(n-1) once the natural boundary conditions M_0 = M_n = 0 are substituted in; this entry defines that system (Stoer-Bulirsch normal form) and proves it uniquely solvable (the companion entry mf-natural-cubic-spline-exists-unique proves the system is the C^1 matching condition of the cubic pieces). Its coefficient matrix has diagonal entries 2 and off-diagonal entries mu_i, lambda_i >= 0 with mu_i + lambda_i = 1 < 2 in every row, so it is strictly row diagonally dominant and therefore a unit; the moment system has exactly one solution for any data y and any strictly increasing pillars x. In the module, not in the snippet: the piecewise-cubic formula built from any candidate moment sequence also matches the pillar values exactly at both ends of each piece, independent of which system the moments solve.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CubicSplineSmile\nimport Mathlib.Order.Interval.Set.Monotone\n\nopen MathFin.CubicSpline\n\ntheorem natural_cubic_spline_moments_unique {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n) (hgap : ∀ i < n, x i < x (i + 1)) :\n    ∃! M : Fin (n - 1) → ℝ,\n      (momentMatrix x n).mulVec M = fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1) :=\n  exists_unique_moments x y hn (strictMonoOn_Iic_of_lt_succ fun i hi ↦ hgap i hi)\n"
+      },
+      "metadata": {
+        "reference": "The nonsingularity (strict-diagonal-dominance) step is formalized on the normalized moment system of J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (Springer, 2002), section 2.4.2. Existence and uniqueness of the natural cubic spline itself is R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (Brooks/Cole, 2011), Theorem 3.11; the strict-diagonal-dominance step formalized here is the same nonsingularity argument that theorem's proof uses, run on the normalized system rather than on B&F's own unnormalized one.",
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal derivation that the moment system's coefficient matrix is a unit: strict row diagonal dominance (every row has diagonal entry 2 and at most two off-diagonal entries mu_i, lambda_i >= 0 summing to 1) proved from the gap positivity of a strictly increasing pillar sequence, then Mathlib's det_ne_zero_of_sum_row_lt_diag (LinearAlgebra/Matrix/Gershgorin.lean, a corollary of Gershgorin's circle theorem) gives nonzero determinant and hence invertibility; existence and uniqueness of the solution follow via Matrix.mulVec_injective_iff_isUnit and the inverse matrix. Lives in MathFin/Models/ModelFree/CubicSplineSmile.lean (exists_unique_moments), which also proves the piecewise-cubic formula interpSpline matches the pillar values exactly at both ends of each piece (interpSpline_left_eq, interpSpline_right_eq, for any candidate moment sequence) and connects the scheme to the repository's SVI smile (svi_pillar_interpSpline_eq): pillar values sampled from an SVI slice's total variance interpolate exactly at the pillars, and that the moment system for those SVI-sampled pillars also has exactly one solution (svi_pillar_moments_unique). Axioms-clean. SCOPE: this entry is the unique solvability of the defined system; its tie to interpSpline (the system is the C^1 slope-matching condition) is the companion entry mf-natural-cubic-spline-exists-unique. Does not construct a single global function glued across all pieces and does not prove global C^2 matching of one-sided derivatives at interior knots -- the first-derivative-continuity equations are exactly what the moment system encodes, but a two-sided HasDerivAt gluing statement is left to future work. Distinct from the parametric SVI functional form already in the repository: this is a pillar-interpolation scheme, not a model for the smile between pillars.",
+        "citations": [
+          {
+            "key": "StoerBulirsch2002"
+          },
+          {
+            "key": "BurdenFaires2011"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-natural-cubic-spline-exists-unique",
+      "name": "Natural Cubic Spline Exists and Is Unique (C^1 Matching of the Moment Form)",
+      "domain": "mathematical_finance",
+      "description": "For strictly increasing pillars x_0 < ... < x_n (n >= 2) and any data y, there is exactly one moment sequence M_0, ..., M_n with natural ends M_0 = M_n = 0 for which the moment-form cubic pieces on consecutive pillar intervals have equal slopes (C^1 matching) at every interior pillar. In the module, not in the snippet, separate lemmas show each piece interpolates the data and has second derivative M_i at x_i and M_(i+1) at x_(i+1); there is no single glued function and no C^2 or ContDiff statement. Proved by showing the Stoer-Bulirsch moment system is exactly the slope-matching condition and is uniquely solvable by strict diagonal dominance. Scope: the spline is the family of pieces, not a single function on [x_0, x_n] with a ContDiff statement; the data are arbitrary and nothing says a spline of a smile is arbitrage-free.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CubicSplineSmile\nimport Mathlib.Order.Interval.Set.Monotone\n\nopen MathFin.CubicSpline\n\n/-- **The natural cubic spline exists and is unique.** For strictly increasing pillars and any\ndata there is one moment sequence with `M 0 = M n = 0` for which adjacent cubic pieces match in\nslope at every interior pillar. -/\ntheorem natural_cubic_spline_exists_unique {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)\n    (hgap : ∀ i < n, x i < x (i + 1)) :\n    ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧\n      (∀ i, i + 2 ≤ n → deriv (interpSpline x y M i) (x (i + 1)) =\n        deriv (interpSpline x y M (i + 1)) (x (i + 1))) ∧\n      ∀ M' : ℕ → ℝ, M' 0 = 0 → M' n = 0 →\n        (∀ i, i + 2 ≤ n → deriv (interpSpline x y M' i) (x (i + 1)) =\n          deriv (interpSpline x y M' (i + 1)) (x (i + 1))) → ∀ k ≤ n, M' k = M k :=\n  exists_unique_natural_spline_moments x y hn (strictMonoOn_Iic_of_lt_succ fun i hi ↦ hgap i hi)\n"
+      },
+      "metadata": {
+        "reference": "J. Stoer & R. Bulirsch, Introduction to Numerical Analysis, 3rd ed. (2002), section 2.4.2; R. L. Burden & J. D. Faires, Numerical Analysis, 9th ed. (2011), Theorem 3.11",
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/CubicSplineSmile.lean (exists_unique_natural_spline_moments): the first and second derivatives of the moment-form piece are computed (hasDerivAt_interpSpline, hasDerivAt_deriv_interpSpline), the moment equation at a pillar is shown equivalent to slope matching of the two adjacent pieces (deriv_interpSpline_match_iff), the system with natural ends is the conjunction of these (momentMatrix_mulVec_eq_iff), and exists_unique_moments gives existence and uniqueness. Axioms-clean. SCOPE: pieces, not a single glued function with a ContDiff statement; arbitrary data.",
+        "citations": [
+          {
+            "key": "StoerBulirsch2002"
+          },
+          {
+            "key": "BurdenFaires2011"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-fx-smile-quotes",
+      "name": "FX Smile Quotes: Risk Reversal and Butterfly in Delta Space, and the Flat-Slice Delta Strikes",
+      "domain": "mathematical_finance",
+      "description": "The FX market's smile quotes as functionals of a delta-parametrized implied-volatility smile v (v d is the implied volatility of the option whose driftless forward Black delta is d; calls on d > 0, puts on d < 0): the Delta-level risk reversal RR(v) = v(Delta) - v(-Delta) and the 2-vol butterfly BF(v, sigma_ATM) = (v(Delta) + v(-Delta))/2 - sigma_ATM (Bossens-Rayee-Skantzos-Deelstra, FX derivatives vanna-volga paper, section 3.3, eqs. (9)-(10)). Proved here: the reconstruction of both wing volatilities from the quote triple, v(Delta) = sigma_ATM + BF + RR/2 and v(-Delta) = sigma_ATM + BF - RR/2, with the converse that the quote triple determines the two wings; the mirror symmetries (RR antisymmetric under d |-> -d, BF mirror-blind); RR = 0 iff the wings agree, so a delta-even smile has zero risk reversal at every level and its butterfly is the wing-ATM spread; and BF >= 0 iff the ATM pillar does not exceed the wing midpoint. The strike substrate on the flat (single-volatility) Black slice in (k, w) coordinates: in the module, the driftless forward delta of the flat call is Phi(d+) (eq. (4)), via the library's Black-Scholes delta hasDerivAt_bsV_S; the Delta-delta strike w/2 - sqrt(w)*PhiInv(Delta) exists and is unique; the Delta-call and Delta-put log-strikes sum to w - reflections about the delta-neutral-straddle ATM strike w/2 of eq. (5), which carries delta exactly 1/2, while the at-the-money-forward point k = 0 carries Phi(sqrt(w)/2) > 1/2, the displacement of the market's ATM strike from the forward; and for Delta < 1/2 the call wing sits strictly beyond the ATM strike. Disclosed out of scope: nothing probabilistic is proved - no price, process or measure appears; the 1-vol broker-strangle convention (eq. (11)) and the vega-weighted approximation (eq. (13)) are not treated; no-arbitrage content of the quotes is not addressed; the delta-strike solving is proved only on the flat slice - on a non-flat smile the same statement is the smile's no-butterfly-arbitrage (Durrleman) property, not assumed or proved here; the premium-included delta convention (eq. (3)) is not treated.",
+      "code": {
+        "lean": "import MathFin.Markets.FxSmileQuotes\n\nopen MathFin MathFin.ForwardSmile\n\n/-- The reconstruction a smile builder runs: from the three market quotes (ATM pillar,\nΔ-level risk reversal and butterfly) the two wing volatilities — and the quote triple\ndetermines the wings. -/\ntheorem fx_smile_quote_reconstruction (v v' : ℝ → ℝ) (Δ atm : ℝ)\n    (hrr : fxRiskReversal v Δ = fxRiskReversal v' Δ)\n    (hbf : fxSmileButterfly v Δ atm = fxSmileButterfly v' Δ atm) :\n    v Δ = atm + fxSmileButterfly v Δ atm + fxRiskReversal v Δ / 2 ∧\n      v (-Δ) = atm + fxSmileButterfly v Δ atm - fxRiskReversal v Δ / 2 ∧\n      v Δ = v' Δ ∧ v (-Δ) = v' (-Δ) :=\n  ⟨fxCallWingVol_eq v Δ atm, fxPutWingVol_eq v Δ atm, fxWingVols_eq_of_quotes_eq hrr hbf⟩\n\n/-- Skew versus convexity: the risk reversal is antisymmetric under the delta mirror and\nvanishes on an even smile, the butterfly is mirror-blind and reads the wing midpoint above\nthe ATM pillar. -/\ntheorem fx_smile_quote_skew_convexity (v : ℝ → ℝ) (Δ atm : ℝ)\n    (heven : ∀ d, v d = v (-d)) :\n    fxRiskReversal (fun d ↦ v (-d)) Δ = -fxRiskReversal v Δ ∧\n      fxSmileButterfly (fun d ↦ v (-d)) Δ atm = fxSmileButterfly v Δ atm ∧\n      fxRiskReversal v Δ = 0 ∧\n      fxSmileButterfly v Δ atm = v Δ - atm ∧\n      (0 ≤ fxSmileButterfly v Δ atm ↔ atm ≤ (v Δ + v (-Δ)) / 2) :=\n  ⟨fxRiskReversal_mirror v Δ, fxSmileButterfly_mirror v Δ atm,\n    fxRiskReversal_eq_zero_of_even heven Δ,\n    fxSmileButterfly_eq_sub_of_even heven Δ atm,\n    fxSmileButterfly_nonneg_iff v Δ atm⟩\n\n/-- The flat-slice delta geometry the quotes rest on: the Δ-delta strike exists and is\nunique, the Δ-call and Δ-put strikes are reflections about the ATM strike w/2, the ATM\nstrike carries delta exactly 1/2 while the at-the-money-forward point carries strictly\nmore, and the out-of-the-money call wing sits beyond the ATM strike. -/\ntheorem fx_flat_slice_delta_strikes (σ T Δ : ℝ) (hσ : 0 < σ) (hT : 0 < T)\n    (hΔ : Δ ∈ Set.Ioo 0 1) (hlt : Δ < 1 / 2) :\n    (∃! k : ℝ, Phi (dpl k (σ ^ 2 * T)) = Δ) ∧\n      fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) + fxDeltaStrike (σ ^ 2 * T) (PhiInv (1 - Δ))\n        = σ ^ 2 * T ∧\n      Phi (dpl (fxDeltaStrike (σ ^ 2 * T) 0) (σ ^ 2 * T)) = 1 / 2 ∧\n      1 / 2 < Phi (dpl 0 (σ ^ 2 * T)) ∧\n      σ ^ 2 * T / 2 < fxDeltaStrike (σ ^ 2 * T) (PhiInv Δ) :=\n  ⟨existsUnique_fxDelta_eq (by positivity) hΔ,\n    fxDeltaStrike_call_add_put hΔ,\n    fxAtmStrike_delta (by positivity),\n    fxForwardPoint_delta_gt_half (by positivity),\n    fxDeltaStrike_call_gt_atm (by positivity) hΔ hlt⟩\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "Bossens, Rayee, Skantzos and Deelstra, Vanna-Volga methods applied to FX derivatives: from theory to market practice, arXiv:0904.1074v3 (2010), sec. 3.1-3.3 (eqs. (4)-(5) the driftless delta and the ATM strike, eqs. (9)-(10) the risk reversal and the 2-vol butterfly)",
+        "citations": [
+          {
+            "key": "BossensRayeeSkantzosDeelstra2010",
+            "locator": "sec. 3.1-3.3, eqs. (4)-(5) and (9)-(10)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Markets/FxSmileQuotes.lean: the quoting functionals fxRiskReversal (eq. (9)) and fxSmileButterfly (eq. (10), 2-vol convention); the reconstruction identities fxCallWingVol_eq / fxPutWingVol_eq (v of Delta = sigma_ATM + BF + RR/2, v of -Delta = sigma_ATM + BF - RR/2) and the injectivity of the quote triple fxWingVols_eq_of_quotes_eq; the mirror symmetries fxRiskReversal_mirror (antisymmetry) and fxSmileButterfly_mirror (invariance); fxRiskReversal_eq_zero_iff, fxRiskReversal_eq_zero_of_even and fxSmileButterfly_eq_sub_of_even for delta-even smiles; fxSmileButterfly_nonneg_iff; and the flat-slice substrate: bsd1_eq_dpl (d1 in (k, w) coordinates at zero rates; lives in Models/LocalVol/ForwardSmile.lean and is shared with bsCallSmile_eq and blackCall_eq_bsV), fxFlatCall_delta (the driftless forward delta of the flat call is Phi(d+), via the library's hasDerivAt_bsV_S - cited in the module, not in the snippet, whose composite stops at the strike geometry), fxDeltaStrike with dpl_fxDeltaStrike, fxDelta_eq_iff and existsUnique_fxDelta_eq (existence and uniqueness of the Delta-delta strike), fxDeltaStrike_call_add_put (the wing reflection about the ATM strike), fxDeltaStrike_zero and fxAtmStrike_delta (the eq. (5) ATM strike carries delta 1/2), fxForwardPoint_delta_gt_half (the forward point carries strictly more), and fxDeltaStrike_call_gt_atm. SCOPE: the algebra of the quoting conventions and the flat-slice strike geometry only. The vanna-volga pricing method the source paper builds on these quotes is not formalized; no probabilistic object appears; the 1-vol broker strangle (eq. (11)), the vega-weighted approximation (eq. (13)), the smile-building pseudo-algorithms and any arbitrage statement are not treated; delta-strike uniqueness on a non-flat smile (the no-butterfly-arbitrage / Durrleman property) is neither assumed nor proved. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piecewise-linear-arbitrage-free-interpolation",
+      "name": "Piecewise-Linear Arbitrage-Free Interpolation of a Quoted Call-Price Smile",
+      "domain": "mathematical_finance",
+      "description": "Reduced core: Kahalé (Risk 17(5), 2004, 102–106) poses and solves the problem of building, from finitely many market call-price quotes that are already free of static arbitrage, a continuum interpolant that is itself free of static arbitrage everywhere between them — via a C² scheme whose pieces have Black–Scholes form plus an affine term, obtained from two nested non-linear minimisations. This entry proves the existence half for the simplest such scheme, piecewise-linear interpolation: a discrete dataset with increasing strikes, non-increasing prices (no vertical-spread arbitrage) and non-decreasing secant slopes (no butterfly arbitrage) extends to a function that is convex and non-increasing on the whole quoted strike range, and that matches the data exactly at every knot and along every linear segment. Kahalé's own C² construction is not formalised here: a correct implementation of his scheme would additionally land in that smoothness class through his two-stage minimisation (whose convergence Le Floc'h, arXiv:2004.08650, notes is not proven). This entry assumes no price bounds on the quotes and says nothing outside the quoted strike range; for that see mf-quotes-market-realisation: under C 0 = 1, C n = 0 and the intrinsic bound the continued interpolant is a normalised call price and the quotes are a market's prices.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CallPriceInterpolation\n\nopen MathFin Set\n\n/-- **Piecewise-linear arbitrage-free interpolation of a quoted call-price smile.** A finite\ndataset of `n + 1` arbitrage-free call-price quotes (increasing strikes, non-increasing prices,\nnon-decreasing secant slopes) admits a piecewise-linear interpolant that is itself convex and\nnon-increasing on the whole quoted strike range, and matches the quoted data exactly, both at\nthe knots and along every linear segment. Re-exports `MathFin.convexOn_piecewiseLinear`,\n`MathFin.antitoneOn_piecewiseLinear`, `MathFin.piecewiseLinear_eq_knot` and\n`MathFin.piecewiseLinear_eq_segment`. -/\ntheorem piecewise_linear_arbitrage_free_interpolation (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)\n    (hq : IsArbitrageFreeQuotes K C n) :\n    ConvexOn ℝ (Icc (K 0) (K n)) (piecewiseLinear K C n) ∧\n      AntitoneOn (piecewiseLinear K C n) (Icc (K 0) (K n)) ∧\n      (∀ i ≤ n, piecewiseLinear K C n (K i) = C i) ∧\n      (∀ i, i + 1 ≤ n → ∀ x ∈ Icc (K i) (K (i + 1)),\n        piecewiseLinear K C n x = C i + (C (i + 1) - C i) / (K (i + 1) - K i) * (x - K i)) :=\n  ⟨convexOn_piecewiseLinear K C hn hq, antitoneOn_piecewiseLinear K C hn hq,\n    fun _i hi ↦ piecewiseLinear_eq_knot K C hn hq hi,\n    fun _i hi _x hx ↦ piecewiseLinear_eq_segment K C hn hq hi hx⟩\n"
+      },
+      "metadata": {
+        "reference": "N. Kahalé, An arbitrage-free interpolation of volatilities, Risk 17(5) (2004) 102–106; M. Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1 (the static no-arbitrage conditions, formalised as IsNormalizedCallPrice in MathFin/Models/ModelFree/CallPriceFunction.lean)",
+        "difficulty": "intermediate",
+        "formalization_status": "reduced_core",
+        "formalization_scope": "Reduced core. MathFin/Models/ModelFree/CallPriceInterpolation.lean: piecewiseLinear is the explicit piecewise-linear function through n + 1 knots, defined by recursion on the number of segments; IsArbitrageFreeQuotes bundles the discrete no-arbitrage hypotheses (strictly increasing strikes, non-increasing prices, non-decreasing secant slopes). convexOn_piecewiseLinear and antitoneOn_piecewiseLinear prove the interpolant is convex and non-increasing on Icc (K 0) (K n); piecewiseLinear_eq_knot and piecewiseLinear_eq_segment pin it down as genuinely the piecewise-linear interpolant (not merely some convex function agreeing with the data at the knots). isArbitrageFreeQuotes_of_isNormalizedCallPrice shows the trace a genuine IsNormalizedCallPrice function leaves on finitely many positive, increasing strikes satisfies the discrete hypotheses (one direction only; the quotes carry no price bounds). NOT FORMALISED here: Kahalé's own C² construction and any smoothness beyond piecewise-linearity. This entry says nothing outside [K 0, K n]; the continuation by 0, the end-point conditions of IsNormalizedCallPrice and the price bounds are in mf-quotes-market-realisation (under C 0 = 1, C n = 0 and the intrinsic bound the continued interpolant is a normalised call price and the quotes are a market's prices). Zero sorry, axiom-clean.",
+        "citations": [
+          {
+            "key": "Kahale2004"
+          },
+          {
+            "key": "Roper2010"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-quotes-market-realisation",
+      "name": "Arbitrage-Free Call Quotes Are the Prices of a Market",
+      "domain": "mathematical_finance",
+      "description": "Finitely many call-price quotes C_i at increasing strikes 0 = K_0 < ... < K_n that are free of static arbitrage (non-increasing prices, non-decreasing secant slopes), start at the forward 1 at strike 0, end at the worthless call C_n = 0 and lie above intrinsic value are the call prices, at the quoted strikes and maturity one, of a market with unit numeraire, a nonnegative asset of forward one and a pricing measure. Proved by showing the piecewise-linear interpolant, continued by 0 beyond K_n, is a normalised call price function and applying Roper's converse. Scope: existence of a market reproducing the quotes at maturity one; no uniqueness, no smoothness of the call price function, and no calendar-spread or multi-maturity content.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CallPriceInterpolation\n\nopen MathFin MathFin.Contracts MeasureTheory\n\n/-- **Arbitrage-free call quotes are the prices of a market.** Quotes at strikes\n`0 = K 0 < ⋯ < K n` that are free of static arbitrage, start at the forward `1`, end at the\nworthless call `0` and lie above intrinsic value are the call prices at the quoted strikes of a\nmarket with unit numéraire, a nonnegative asset of forward one and a pricing measure. -/\ntheorem quotes_market_realisation (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)\n    (hq : IsArbitrageFreeQuotes K C n) (h0 : K 0 = 0) (hC0 : C 0 = 1) (hCn : C n = 0)\n    (hint : ∀ i ≤ n, max (1 - K i) 0 ≤ C i) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ i, 1 ≤ i → i ≤ n → M.price Q (europeanCall (K i) 1) = C i :=\n  exists_market_of_isArbitrageFreeQuotes hn hq h0 hC0 hCn hint\n"
+      },
+      "metadata": {
+        "reference": "M. Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, applied to the piecewise-linear interpolant of N. Kahale, An arbitrage-free interpolation of volatilities, Risk 17(5) (2004)",
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/ModelFree/CallPriceInterpolation.lean (exists_market_of_isArbitrageFreeQuotes): the interpolant continued by 0 beyond the last strike is IsNormalizedCallPrice (isNormalizedCallPrice_callPriceExtension, from the interpolant's convexity and monotonicity, the end-point hypotheses C 0 = 1 and C n = 0, and the intrinsic bound at the knots), then exists_market_of_isNormalizedCallPrice (Roper's converse) gives the market. The end-point hypotheses are what the extension needs: were K 0 > 0 allowed, with C 0 < 1 and a first slope below (C 0 - 1)/K 0 no convex continuation to strike 0 would exist, and a positive last price with last slope 0 admits no convex tail tending to 0. Kahale's C^2 scheme is not formalised. Axioms-clean.",
+        "citations": [
+          {
+            "key": "Roper2010"
+          },
+          {
+            "key": "Kahale2004"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mf-svi-durrleman-sign-formula",
+      "name": "Durrleman's Condition for Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance, a fixed finite Boolean combination of signs of polynomials in (a, b, rho, m, sigma) holds exactly when sigma > 0, b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and Durrleman's function g is nonnegative at every log-strike. Repeated roots, constant and degenerate numerator polynomials, b = 0 and rho = +-1 are covered. The formula is defined structurally, as the expansion of a finite sign program, and is not written out as a list of inequalities; the zero-scale case sigma = 0 is in mf-svi-strike-convexity-sign-formula.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula\n\nopen MathFin MathFin.SVI Set\n\n/-- **Durrleman's condition for raw SVI as a finite sign formula.** `fullCertificateFormula`, a\n    fixed finite Boolean combination of signs of polynomials in the five parameters, holds at `p`\n    exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike,\n    and Durrleman's function is nonnegative at every log-strike. Re-export of\n    `MathFin.SVI.fullCertificateFormula_iff`. -/\ntheorem svi_durrleman_sign_formula (p : Params) :\n    fullCertificateFormula.eval p = true ↔\n      0 < p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧\n        (∀ k : ℝ, 0 < variance p k) ∧ (∀ k : ℝ, 0 ≤ durrleman p k) :=\n  fullCertificateFormula_iff p\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.fullCertificateFormula_iff. The raw SVI total variance is w(k) = a + b(rho(k-m) + sqrt((k-m)^2 + sigma^2)) and Durrleman's function g is built from its actual first and second derivatives (Derivatives.lean). The formula is a SignFormula over MvPolynomial (Fin 5) R, defined structurally as the expansion of a finite sign program (degree branch, four Hermite-matrix signatures by characteristic sign variations); it is not printed as an expanded list of inequalities. Proof route: rationalise g to a degree-ten polynomial on (0, infinity); nonnegativity there iff endpoint signs and no negative critical value; count those by four Tarski queries; evaluate each by Hermite's trace-form signature identity, proved for arbitrary nonzero f without squarefreeness; clear denominators. SCOPE. Smooth case sigma > 0 only. Strictly positive variance at every finite log-strike is part of the characterised domain; slices with zero variance somewhere are excluded. No statement about calendar-spread arbitrage or about surfaces.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-call-convex-iff-durrleman",
+      "name": "Durrleman's Condition is Convexity of the SVI-Smiled Call in Strike",
+      "description": "For raw SVI with sigma > 0 and total variance positive at every log-strike, the Black–Scholes call price with the SVI volatility substituted strike by strike (spot, maturity and discount factor normalised to one) is convex in strike on (0, infinity) if and only if Durrleman's function g is nonnegative at every log-strike. The price is MathFin's bsV evaluated at the smile, not a constant-volatility derivative. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, Durrleman's g is nonnegative at every log-strike: the market's normalised calls are convex in the strike.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.SVI MathFin.Contracts MeasureTheory Set\nopen scoped NNReal\n\n/-- **Durrleman's condition is convexity of the call in strike.** For raw SVI with `σ > 0` and\n    positive total variance, the Black–Scholes call with the SVI volatility substituted strike by\n    strike (spot, maturity and discount factor one) is convex on `(0, ∞)` exactly when Durrleman's\n    function is nonnegative at every log-strike. Re-export of `MathFin.SVI.bsSmile_convex_iff`. -/\ntheorem svi_call_convex_iff_durrleman (p : Params) (hs : 0 < p.sigma)\n    (hw : ∀ k : ℝ, 0 < variance p k) :\n    ConvexOn ℝ (Ioi 0) (bsSmile p) ↔ ∀ k : ℝ, 0 ≤ durrleman p k :=\n  bsSmile_convex_iff p hs hw\n\n/-- **A market that prices the SVI smile satisfies Durrleman's condition.** Re-export of\n    `MathFin.SVI.durrleman_nonneg_of_isPricingMeasure`. -/\ntheorem svi_market_durrleman_nonneg {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {p : Params} (hs : 0 < p.sigma)\n    (hw : ∀ k : ℝ, 0 < variance p k) (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}\n    (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile p k) (k : ℝ) :\n    0 ≤ durrleman p k :=\n  durrleman_nonneg_of_isPricingMeasure hs hw hQ hN hpos hF hsmile k\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.bsSmile_convex_iff. The second strike derivative of the smiled call is computed with the smile's first and second derivatives (blackCall_deriv2) and its sign identified with that of g; bsSmile is MathFin.bsV K 0 (sqrt w(log K)) 1 1. SCOPE. sigma > 0 and positive variance are hypotheses. Normalised spot, maturity and discount; convexity on (0, infinity) only, with no statement about limits at 0 or infinity. The market consequence (svi_market_durrleman_nonneg, MathFin.SVI.durrleman_nonneg_of_isPricingMeasure in MarketRealisation.lean) assumes that a market's normalised calls are the smiled call and derives g ≥ 0 from their convexity (Market.IsPricingMeasure.isNormalizedCallPrice); it does not construct such a market.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-strike-convexity-sign-formula",
+      "name": "The Durrleman / Strike-Convexity Domain of Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance with sigma >= 0, a fixed finite Boolean combination of signs of polynomials in (a, b, rho, m, sigma) holds exactly when b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and the Black–Scholes call with the SVI volatility substituted strike by strike is convex in strike on (0, infinity). The kinked zero-scale slice sigma = 0 is included. This is an explicit quantifier-free construction of the domain MathFin issue #174 recorded as open: its atoms are signs of the coefficients of the degree-at-most-ten numerator polynomial and of the characteristic coefficients of four Hermite matrices (up to 9 by 9) over R[a, b, rho, m, sigma], per degree branch, plus two quadratic tests at sigma = 0. The formula is defined structurally and is not written out as a list of inequalities. No tail condition is included: the large-strike limit of the call (the strict wing slope b(1+rho) < 2) and an atom at zero are not addressed, so the set is the Durrleman / strike-convexity domain, which is how #174 states the problem, and not full butterfly-freeness; mf-svi-butterfly-free-sign-formula adds the tail condition.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula\n\nopen MathFin MathFin.SVI Set\n\n/-- **The strike-convexity domain of raw SVI as a finite sign formula.**\n    `extendedCertificateFormula`, a fixed finite Boolean combination of signs of polynomials in the\n    five parameters, holds at `p` exactly when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is\n    positive at every log-strike, and the SVI-smiled Black–Scholes call is convex in strike on\n    `(0, ∞)`. Re-export of `MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex`. -/\ntheorem svi_strike_convexity_sign_formula (p : Params) :\n    extendedCertificateFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧\n        (∀ k : ℝ, 0 < variance p k) ∧ ConvexOn ℝ (Ioi 0) (bsSmile p) :=\n  extendedCertificateFormula_iff_bsSmile_convex p\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+        "reference": "Robert Martin, A polynomial-sign certificate for butterfly-free raw SVI; source development https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; MathFin issue #174.",
+        "citations": [
+          {
+            "key": "MartinButterflyFreeSVI"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex, the disjunction of the smooth formula (mf-svi-durrleman-sign-formula, through mf-svi-call-convex-iff-durrleman) and the zero-scale formula. The raw SVI total variance is w(k) = a + b(rho(k-m) + sqrt((k-m)^2 + sigma^2)) and Durrleman's function g is built from its actual first and second derivatives (Derivatives.lean). The formula is a SignFormula over MvPolynomial (Fin 5) R, defined structurally as the expansion of a finite sign program (degree branch, four Hermite-matrix signatures by characteristic sign variations); it is not printed as an expanded list of inequalities. Proof route: rationalise g to a degree-ten polynomial on (0, infinity); nonnegativity there iff endpoint signs and no negative critical value; count those by four Tarski queries; evaluate each by Hermite's trace-form signature identity, proved for arbitrary nonzero f without squarefreeness; clear denominators. For sigma = 0 the slice is piecewise linear; each branch reduces to a quadratic nonnegative on a ray, and convexity across the kink follows from the upward jump of the one-sided derivative. SCOPE. The characterised set is positive variance together with convexity in strike of the normalised smiled call on (0, infinity). It is not full butterfly-freeness: no tail condition is proved (the call tending to 0 at large strikes, i.e. the strict wing slope b(1+rho) < 2, or the absence of an atom at zero), and monotonicity of the call is not stated. Slices with zero variance at some log-strike are excluded (for sigma = 0 that means a > 0). Whether the formula is minimal, or how large its expansion is, is not addressed. No statement about calendar-spread arbitrage.",
+        "provenance": {
+          "source": "butterfly-free-svi",
+          "revision": "eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a",
+          "note": "Ported from Robert Martin's ButterflyFreeSVI development (Lean v4.32.0) to MathFin's module system and pin; statements unchanged. Contributed to MathFin under Apache-2.0 by the author's agreement in issue #174 (2026-10-03); the upstream repository carries no licence file at this revision. Verification evidence for this port is recorded in the repository's generated axiom audit and verification ledger."
+        }
+      }
+    },
+    {
+      "id": "mf-svi-butterfly-free-sign-formula",
+      "name": "Butterfly-Free Raw SVI as a Finite Polynomial-Sign Formula",
+      "description": "For the five-parameter raw SVI total variance with b >= 0 and positive variance, d_+(k) tends to minus infinity as k tends to infinity exactly when the right wing slope b(1+rho) is below 2, and the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when b(1+rho) < 2. Adding the sign atom 2 - b(1+rho) > 0 to the strike-convexity formula gives a fixed finite Boolean combination of polynomial signs that holds exactly when sigma >= 0, b >= 0, rho^2 <= 1, the variance is positive at every log-strike, and the smiled call C is a normalised call price function on positive strikes: convex, nonincreasing, max(1-K,0) <= C(K) <= 1, C(K) -> 1 as K -> 0+ and C(K) -> 0 as K -> infinity. Convexity, the two bounds and the large-strike limit are the single-maturity conditions of Roper's Theorem 2.1 with the forward normalised to one; butterfly-free here means these call-price conditions, and the last step of that theorem, constructing the nonnegative mean-one random variable whose call prices are C, is not formalised. The convexity part of the formula is defined structurally, not written out.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.TailCondition\n\nopen MathFin MathFin.SVI Set Filter Topology\n\n/-- **The tail condition for raw SVI.** For `b ≥ 0` and total variance positive at every\n    log-strike, `d₊(k) → −∞` as `k → ∞` exactly when the right wing slope `b(1 + ρ)` is below\n    `2`. Re-export of `MathFin.SVI.tendsto_dpl_atBot_iff`. -/\ntheorem svi_tail_condition (p : Params) (hb : 0 ≤ p.b) (hw : ∀ k : ℝ, 0 < variance p k) :\n    Tendsto (fun k ↦ ForwardSmile.dpl k (variance p k)) atTop atBot ↔ p.b * (1 + p.rho) < 2 :=\n  tendsto_dpl_atBot_iff p hb hw\n\n/-- **The call price at large strikes.** Under the same hypotheses the SVI-smiled call tends to\n    `0` exactly when `b(1 + ρ) < 2`. Re-export of `MathFin.SVI.tendsto_bsSmile_zero_iff`. -/\ntheorem svi_call_tendsto_zero_iff (p : Params) (hb : 0 ≤ p.b)\n    (hw : ∀ k : ℝ, 0 < variance p k) :\n    Tendsto (bsSmile p) atTop (𝓝 0) ↔ p.b * (1 + p.rho) < 2 :=\n  tendsto_bsSmile_zero_iff p hb hw\n\n/-- **Convexity of the call and the tail condition.** `butterflyFreeFormula`, the\n    strike-convexity formula with the one further sign atom `2 − b(1 + ρ) > 0`, holds at `p`\n    exactly when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike,\n    the SVI-smiled Black–Scholes call is convex in strike on `(0, ∞)`, and `d₊(k) → −∞` as\n    `k → ∞`; for `σ > 0` these are the two conditions of Gatheral–Jacquier's\n    Lemma 2.2. Re-export of `MathFin.SVI.butterflyFreeFormula_iff`. -/\ntheorem svi_sign_formula_iff_convex_and_tail (p : Params) :\n    butterflyFreeFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ (∀ k : ℝ, 0 < variance p k) ∧\n        ConvexOn ℝ (Ioi 0) (bsSmile p) ∧ Tendsto (fun k ↦ ForwardSmile.dpl k (variance p k)) atTop atBot :=\n  butterflyFreeFormula_iff p\n\n/-- **Butterfly-free raw SVI as a finite sign formula.** The same formula holds at `p` exactly\n    when `σ ≥ 0`, `b ≥ 0`, `ρ² ≤ 1`, the total variance is positive at every log-strike, and the\n    SVI-smiled call is a normalised call price function: convex and nonincreasing in the strike,\n    between `(1 − K)⁺` and `1`, tending to `1` at strike `0` and to `0` at large strikes.\n    Re-export of `MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice`. -/\ntheorem svi_butterfly_free_sign_formula (p : Params) :\n    butterflyFreeFormula.eval p = true ↔\n      0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ (∀ k : ℝ, 0 < variance p k) ∧\n        IsNormalizedCallPrice (bsSmile p) :=\n  butterflyFreeFormula_iff_isNormalizedCallPrice p\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFin issue #174",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, for the call-price conditions; Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2, for the tail condition; the strike-convexity certificate is Robert Martin's (MathFin issue #174, entry mf-svi-strike-convexity-sign-formula).",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.tendsto_dpl_atBot_iff, tendsto_bsSmile_zero_iff, butterflyFreeFormula_iff and butterflyFreeFormula_iff_isNormalizedCallPrice (MathFin/Models/ModelFree/SVI/Market/TailCondition.lean). IsNormalizedCallPrice C is the structure: C convex and antitone on (0, infinity), max(1-K,0) <= C(K) <= 1 for K > 0, C -> 1 at 0+, C -> 0 at +infinity. Proof. Right of m the variance lies between its asymptote a + b(1+rho)(k-m) and that plus b|sigma|, and d_+ = (w - 2k)/(2 sqrt w); for slope below 2 the numerator falls linearly while 2 M sqrt w <= q w + M^2/q, for slope at least 2 d_+ is eventually bounded below and sqrt w is eventually above any level. The call is a Black-Scholes price at the smile's volatility, so it is nonnegative and at least 1-K (bsV_nonneg, bsV_ge_forward_lower_bound at a standard normal), and at most Phi(d_+) <= 1; the limit at zero strike is a squeeze. A convex function on (0, infinity) bounded above is antitone. For slope at least 2, Phi(d_+) stays above a positive constant while e^k Phi(d_-) <= phi(d_+)/|d_-| tends to 0 by the Mills bound, so the call does not vanish. SCOPE. (1) The entry proves the single-maturity conditions of Roper's Theorem 2.1 on the call price function (convexity, the bounds, the large-strike limit) and two consequences (monotonicity, the limit at zero strike); it does not construct the nonnegative mean-one random variable (equivalently the risk-neutral law) whose call prices these are, which is the remaining step of that theorem. (2) Gatheral-Jacquier's Lemma 2.2 states butterfly-freeness as g >= 0 together with d_+ -> -infinity; here convexity of the smiled call stands in for g >= 0, and the two are proved equivalent only for sigma > 0 (bsSmile_convex_iff). At sigma = 0 the formula characterises convexity of the call, not the sign of g. (3) Slices with zero variance at some log-strike are excluded. (4) The convexity part is the structural, unexpanded formula of mf-svi-strike-convexity-sign-formula; the tail part adds one explicit atom. (5) Strikes are positive; the forward and discount factor are normalised to one. (6) Nothing about calendar-spread arbitrage or surfaces.",
+        "provenance": {
+          "source": "mathfin",
+          "note": "The tail condition is MathFin's; the strike-convexity formula it extends is ported from Robert Martin's ButterflyFreeSVI (see mf-svi-strike-convexity-sign-formula)."
+        }
+      }
+    },
+    {
+      "id": "mf-market-call-price-normalized",
+      "name": "A Pricing Measure Gives a Normalised Call Price Function; a Market Pricing the SVI Smile Makes It Butterfly-Free",
+      "domain": "mathematical_finance",
+      "description": "In a market with unit numeraire and a strictly positive asset S, priced up to T by a pricing measure Q, let F be the price of the claim paying S_T. Then k -> price(call at strike kF)/F is a normalised call price function: convex and nonincreasing on (0, infinity), between max(1-k,0) and 1, tending to 1 as k tends to 0+ and to 0 as k tends to infinity. This is the forward direction of Roper's Theorem 2.1 (a market gives a call price function), proved from the martingale property of the asset; the converse, a market with a nonnegative asset from a call price function, is mf-roper-converse. Composed with the SVI sign formula: if those normalised calls equal the SVI-smiled Black call bsSmile p at every k > 0, and sigma >= 0, b >= 0, rho^2 <= 1 with positive variance at every log-strike, then butterflyFreeFormula holds at p.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **A pricing measure gives a normalised call price function.** With unit numéraire and a\n    positive asset, the calls at the strikes `k F`, in units of the forward `F`, are a normalised\n    call price function. Re-export of `MathFin.Market.IsPricingMeasure.isNormalizedCallPrice`. -/\ntheorem pricing_measure_call_price_normalized {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)\n    (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T))) :\n    IsNormalizedCallPrice fun k ↦ M.price Q (europeanCall (k * F) T) / F :=\n  MathFin.Market.IsPricingMeasure.isNormalizedCallPrice hQ hN hpos hF\n\n/-- **A market that prices the SVI smile makes the slice butterfly-free.** Re-export of\n    `MathFin.SVI.butterflyFreeFormula_of_isPricingMeasure`. -/\ntheorem svi_market_butterfly_free {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {p : SVI.Params}\n    (hp : 0 ≤ p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1 - p.rho ^ 2 ∧ ∀ k, 0 < SVI.variance p k)\n    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)\n    (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = SVI.bsSmile p k) :\n    SVI.butterflyFreeFormula.eval p = true :=\n  SVI.butterflyFreeFormula_of_isPricingMeasure hp hQ hN hpos hF hsmile\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, forward direction; Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2.",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Market.IsPricingMeasure.isNormalizedCallPrice (MathFin/Models/ModelFree/MarketCallPrice.lean) and MathFin.SVI.butterflyFreeFormula_of_isPricingMeasure (MathFin/Models/ModelFree/SVI/Market/MarketRealisation.lean). Proof. The asset is a Q-martingale (unit numeraire), so S_T is Q-integrable with mean F > 0; X = S_T/F is positive with mean one, the call at strike kF in units of F is E[(X-k)^+]; convexity is that of the payoff carried through the integral (convexOn_integral_call), the intrinsic bound is E[(X-k)^+] >= E[X-k] = 1-k, the upper bound is (X-k)^+ <= X, the limit at infinity is dominated convergence, and monotonicity and the limit at 0+ follow (IsNormalizedCallPrice.of_convexOn). The SVI statement transports this to bsSmile p by the equality on (0, infinity) and applies butterflyFreeFormula_iff_isNormalizedCallPrice. SCOPE. (1) Forward direction only in this entry: the converse, a market with a nonnegative asset realising a call price function, is mf-roper-converse, and its SVI form is mf-svi-butterfly-free-market. (2) Single maturity, unit numeraire, a single asset, positive at T; the asset need not have a constant initial price. (3) The SVI statement assumes the market's normalised calls are the smile; it does not construct such a market. (4) Strikes are positive; no calendar-spread statement.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-roper-converse",
+      "name": "Roper's Converse: Every Normalised Call Price Function Is the Call Price Function of a Market",
+      "domain": "mathematical_finance",
+      "description": "Let C be a normalised call price function: convex and nonincreasing on (0, infinity), between max(1-k,0) and 1, tending to 1 as k tends to 0+ and to 0 as k tends to infinity. Then there is a market with a single asset, unit numeraire and a pricing measure Q such that the asset is nonnegative at time one, the claim paying the asset at time one is worth 1, and the call at every strike k > 0 is worth C k. This is the converse direction of Roper's Theorem 2.1, for nonnegative asset values: the asset may vanish (a call price function can have an atom at 0, e.g. C(K) = max(1-(1-p)K, 0)), and a strictly positive asset is then impossible, so the statement is not claimed for positive assets. Single maturity, positive strikes, one asset; the market is the one-date market on the real line with the Breeden-Litzenberger law of C as both reference and pricing measure.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.RoperConverse\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **Roper's converse.** Every normalised call price function is the call price function of a\n    market with unit numéraire, a nonnegative asset at time one and a pricing measure under which\n    the asset claim is worth one. Re-export of `MathFin.exists_market_of_isNormalizedCallPrice`. -/\ntheorem roper_converse {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧ ∀ k > 0, M.price Q (europeanCall k 1) = C k :=\n  exists_market_of_isNormalizedCallPrice hC\n"
+      },
+      "metadata": {
+        "alignment_source": "Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978)",
+        "reference": "Roper, Arbitrage free implied volatility surfaces (2010), Theorem 2.1, converse direction.",
+        "citations": [
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          },
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.exists_market_of_isNormalizedCallPrice (MathFin/Models/ModelFree/RoperConverse.lean). Proof. The right derivative C'+ of the convex C is monotone (Mathlib), right-continuous (ConvexOn.continuousWithinAt_Ici_rightDeriv, proved here), between -1 and 0, and tends to 0 at infinity. The right limit of K -> 1 + C'+(K) on (0, infinity), extended by 0, is a Stieltjes function whose measure mu is a probability measure on [0, infinity) with mu(K, infinity) = -C'+(K). The layer-cake formula and the fundamental theorem of calculus for a right derivative give the integral of (x-K)^+ against mu equal to C K for K > 0, and monotone convergence as K decreases to 0 gives mean one. The market is Market.oneDate on the reals with reference and pricing measure mu, rate 0, date 1, and asset max(omega, 0); mu is a pricing measure (isPricingMeasure_oneDate), the asset claim is worth the mean, and the call is worth the integral of (x-K)^+. SCOPE. (1) The asset is nonnegative, not strictly positive: a normalised call price function may have an atom at 0, and a pricing measure equivalent to the reference measure gives a strictly positive asset no mass at 0, so the strictly positive version is false and is not claimed. (2) Single maturity, a single asset, unit numeraire, positive strikes; the forward is normalised to one. (3) The market is the trivial two-date one-date market, not a continuous-time model; no martingale or diffusion representation of the law (Kellerer, Dupire) is claimed.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-svi-butterfly-free-market",
+      "name": "A Butterfly-Free SVI Slice Is the Call Price Function of a Market",
+      "domain": "mathematical_finance",
+      "description": "If the raw SVI parameters p satisfy the finite butterfly-free sign formula (butterflyFreeFormula), there is a market with a single asset, unit numeraire and a pricing measure Q such that the asset is nonnegative at time one, the claim paying the asset at time one is worth 1, and the call at every strike k > 0 is worth the SVI-smiled forward-normalised Black call bsSmile p k. The sign formula makes bsSmile p a normalised call price function and Roper's converse (mf-roper-converse) realises it. Single maturity (one), forward one, positive strikes; the asset is nonnegative, not strictly positive; no calendar-spread or surface statement.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.MarketRealisation\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- **A butterfly-free SVI slice is the call price function of a market.** Re-export of\n    `MathFin.SVI.exists_market_of_butterflyFreeFormula`. -/\ntheorem svi_butterfly_free_market {p : SVI.Params}\n    (h : SVI.butterflyFreeFormula.eval p = true) :\n    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧\n      (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧\n      ∀ k > 0, M.price Q (europeanCall k 1) = SVI.bsSmile p k :=\n  SVI.exists_market_of_butterflyFreeFormula h\n"
+      },
+      "metadata": {
+        "alignment_source": "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1",
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Lemma 2.2, with Roper (2010), Theorem 2.1, converse direction.",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Lemma 2.2"
+          },
+          {
+            "key": "Roper2010",
+            "locator": "Theorem 2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.exists_market_of_butterflyFreeFormula (MathFin/Models/ModelFree/SVI/Market/MarketRealisation.lean). Proof. butterflyFreeFormula_iff_isNormalizedCallPrice turns the sign formula into IsNormalizedCallPrice (bsSmile p), and exists_market_of_isNormalizedCallPrice (Roper's converse) gives the market: the one-date market on the reals with the Breeden-Litzenberger law of the smile as reference and pricing measure. SCOPE. (1) The asset is nonnegative, not strictly positive (a call price function may have an atom at 0). (2) One maturity, forward normalised to one, unit numeraire, positive strikes. (3) No calendar-spread condition and no SVI surface across maturities; no continuous-time model realising the smile.",
+        "provenance": {
+          "source": "mathfin"
+        }
+      }
+    },
+    {
+      "id": "mf-ssvi-tail-condition",
+      "name": "The Tail Condition for an SSVI Slice, by Instantiation of Raw SVI",
+      "description": "For one SSVI slice with at-the-money total variance theta >= 0, skew-scale phi > 0 and rho^2 <= 1, whose total variance (theta/2)(1 + rho phi k + sqrt((phi k + rho)^2 + 1 - rho^2)) is positive at every log-moneyness, the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when theta phi (1 + rho) < 4. The slice is the raw SVI slice with a = theta(1-rho^2)/2, b = theta phi/2, m = -rho/phi, sigma = sqrt(1-rho^2)/phi (ssviVariance_eq_variance), and the condition is the raw tail condition b(1+rho) < 2 at those parameters. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, theta phi (1 + rho) < 4 holds: the market's normalised calls vanish at large strikes.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.SSVI\n\nopen MathFin MathFin.SVI MathFin.Contracts MeasureTheory Filter Topology\nopen scoped NNReal\n\n/-- **The tail condition for an SSVI slice.** For `θ ≥ 0`, `φ > 0`, `ρ² ≤ 1` and SSVI total\n    variance positive at every log-moneyness, the SVI-smiled call at the raw parameters of the\n    slice tends to `0` at large strikes exactly when `θ φ (1 + ρ) < 4`. Re-export of\n    `MathFin.SVI.tendsto_bsSmile_ssviParams_zero_iff`. -/\ntheorem ssvi_call_tendsto_zero_iff {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1)\n    (hw : ∀ k : ℝ, 0 < ssviVariance θ φ ρ k) :\n    Tendsto (bsSmile (ssviParams θ φ ρ)) atTop (𝓝 0) ↔ θ * φ * (1 + ρ) < 4 :=\n  tendsto_bsSmile_ssviParams_zero_iff hθ hφ hρ hw\n\n/-- **A market that prices an SSVI slice satisfies the tail condition.** Re-export of\n    `MathFin.SVI.ssvi_tail_of_isPricingMeasure`. -/\ntheorem ssvi_market_tail_condition {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {θ φ ρ : ℝ} (hθ : 0 ≤ θ) (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1)\n    (hw : ∀ k : ℝ, 0 < ssviVariance θ φ ρ k) (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}\n    (hF : F = M.price Q (.pay T (.obs () T)))\n    (hsmile : ∀ k > 0, M.price Q (europeanCall (k * F) T) / F = bsSmile (ssviParams θ φ ρ) k) :\n    θ * φ * (1 + ρ) < 4 :=\n  ssvi_tail_of_isPricingMeasure hθ hφ hρ hw hQ hN hpos hF hsmile\n"
+      },
+      "metadata": {
+        "alignment_source": "Gatheral and Jacquier (2014), Section 4",
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces (2014), Section 4 for the SSVI slice and Lemma 2.2 for the raw tail condition it is instantiated at.",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.SVI.tendsto_bsSmile_ssviParams_zero_iff (MathFin/Models/ModelFree/SVI/Market/SSVI.lean), which instantiates tendsto_bsSmile_zero_iff at ssviParams theta phi rho through ssviVariance_eq_variance: the SSVI square root is phi times the raw one because (phi k + rho)^2 + 1 - rho^2 = phi^2((k - m)^2 + sigma^2). SCOPE. (1) One slice only: the surface, the dependence of phi on theta, and the SSVI calendar-spread conditions are not formalised. (2) Positive variance at every log-moneyness is a hypothesis. (3) Only the tail condition is stated for SSVI; butterfly-freeness of the slice follows from the raw SVI results by the same instantiation but is not restated. (4) Strikes are positive; the forward and discount factor are normalised to one. The market consequence (ssvi_market_tail_condition, MathFin.SVI.ssvi_tail_of_isPricingMeasure) assumes that a market's normalised calls are the SSVI-smiled call and derives the condition from their vanishing at large strikes (Market.IsPricingMeasure.isNormalizedCallPrice); it does not construct such a market.",
+        "provenance": {
+          "source": "mathfin",
+          "note": "The raw SVI tail condition it instantiates is MathFin's."
+        }
+      }
+    },
+    {
+      "id": "mf-implied-vol-exists-unique",
+      "name": "The Implied Volatility of a Market's Call Exists and Is Unique",
+      "description": "In a market with one asset and the money-market numéraire e^{rt}, let Q be a pricing measure up to T > 0 under which the asset at T is nonnegative almost surely. At every strike K > 0 that the asset at T falls below and rises above with positive Q-probability, exactly one volatility σ > 0 makes the Black–Scholes price, with the Q-price of the asset delivered at T as spot, equal to the Q-price of the call struck at K and paid at T. The asset may vanish with positive probability. The Black–Scholes statement it rests on, existence and uniqueness for every price in the open no-arbitrage range, is mf-implied-vol-existence.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.MarketImpliedVol\n\nopen MathFin MeasureTheory MathFin.Contracts\nopen scoped NNReal\n\n/-- **The implied volatility of a market's call.** Under the money-market numéraire and a pricing\nmeasure for which the asset at `T` is nonnegative, the call struck at a level the asset falls\nbelow and rises above with positive probability has exactly one implied volatility. -/\ntheorem market_call_implied_vol_exists_unique_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hQ : M.IsPricingMeasure T Q)\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)\n    (hT : 0 < T) {K : ℝ} (hK : 0 < K) (hlo : Q {ω | M.asset () T ω < K} ≠ 0)\n    (hhi : Q {ω | K < M.asset () T ω} ≠ 0) :\n    ∃! σ, 0 < σ ∧\n      bsV K r σ (M.price Q (.pay T (.obs () T))) T = M.price Q (europeanCall K T) :=\n  MathFin.Market.IsPricingMeasure.existsUnique_impliedVol hQ hN hnn hT hK hlo hhi\n"
+      },
+      "metadata": {
+        "reference": "Hull, Options, Futures, and Other Derivatives (implied volatility); Gatheral (2006), The Volatility Surface; Gulisashvili (2010), arXiv:1007.5353v1, Section 1 (the implied volatility of a call pricing function; the classes PF_∞ and PF_0)",
+        "citations": [
+          {
+            "key": "Hull"
+          },
+          {
+            "key": "Gatheral2006"
+          },
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Under the money-market numéraire the asset delivered at T and the call are worth the discounted Q-integrals of their payoffs (Market.price_pay_obs_of_numeraire_exp, Market.price_europeanCall_of_numeraire_exp). The call is worth less than the asset because the difference of the payoffs is min(S_T, K), positive where the asset is (price_europeanCall_lt_price_pay_obs), more than 0 because the asset exceeds K with positive probability (integral_call_pos_iff), and more than the forward contract struck at K by put–call parity (Contracts.integral_call_sub_put), because the put pays with positive probability; so the call price lies in the open no-arbitrage range and exists_impliedVol_of_lt (ImpliedVolExistence.lean) gives the unique positive volatility. Not covered: strikes outside the range of the asset, where no implied volatility exists; convergence of bisection or Newton iterations. Lives in MathFin/Models/ModelFree/MarketImpliedVol.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-large-strike-limsup",
+      "name": "Large-Strike Limsup of Implied Volatility for a Call Price Decaying Like exp(−ℓ·w)",
+      "description": "Let w be a scale with w(K)/log K → ∞. (i) Let C be a function of the strike and let I(K) > 0 satisfy bsV K r (I K) S T = C K for all large K (S, T > 0, any rate r). If for a rate ℓ in [0, ∞] the price is O(exp(−p·w(K))) for every finite 0 < p < ℓ, and for every finite p > ℓ it is frequently at least a positive multiple of exp(−p·w(K)), then limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2Tℓ), an identity in [0, ∞] with 1/√0 = ∞ and 1/√∞ = 0 (the limsup is taken of the nonnegative part of the quotient, which is eventually the quotient). (ii) The market reading for a finite positive rate, as a real number: for the calls of maturity T > 0 that a measure Q prices in a market with one asset, with the Q-price of the asset delivered at T, assumed positive, as spot, and 0 < ℓ < ∞, limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2Tℓ). This is the Black–Scholes half of Gulisashvili's Theorem 4.2, with the decay rate ℓ of the call price (his l_w) as a hypothesis; nothing is assumed of w beyond the growth condition.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.MarketImpliedVol\n\nopen MathFin MeasureTheory Filter MathFin.Contracts\nopen scoped ENNReal NNReal\n\n/-- If the call price decays like `exp (−ℓ · w K)` for a scale with `w K / log K → ∞` and a rate\n`ℓ ∈ [0, ∞]`, then `limsup I K · √(w K) / log K = 1 / √(2 T ℓ)` in `ℝ≥0∞`. -/\ntheorem implied_vol_large_strike_limsup_thm {S T r : ℝ} {ℓ : ℝ≥0∞} {w C I : ℝ → ℝ}\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T) (hS : 0 < S)\n    (hI : ∀ᶠ K in atTop, 0 < I K ∧ bsV K r (I K) S T = C K)\n    (hle : ∀ p : ℝ≥0, 0 < p → (p : ℝ≥0∞) < ℓ →\n      ∃ A, ∀ᶠ K in atTop, C K ≤ A * Real.exp (-p * w K))\n    (hge : ∀ p : ℝ≥0, ℓ < p → ∃ a > 0, ∃ᶠ K in atTop, a * Real.exp (-p * w K) ≤ C K) :\n    limsup (fun K ↦ ENNReal.ofReal (I K * √(w K) / Real.log K)) atTop\n      = ((ENNReal.ofReal (2 * T) * ℓ) ^ (1 / 2 : ℝ))⁻¹ :=\n  MathFin.limsup_impliedVol_eq_piterbargValue hw hT hS hI hle hge\n\n/-- The same for the calls of a market: the decay rate of the call prices fixes the growth of\ntheir implied volatility at large strikes. -/\ntheorem market_implied_vol_large_strike_limsup_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r ℓ : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) (hℓ : 0 < ℓ)\n    (hI : M.IsLargeStrikeImpliedVol Q r T I)\n    (hle : ∀ p, 0 < p → p < ℓ →\n      ∃ A, ∀ᶠ K in atTop, M.price Q (europeanCall K T) ≤ A * Real.exp (-p * w K))\n    (hge : ∀ p > ℓ, ∃ a > 0,\n      ∃ᶠ K in atTop, a * Real.exp (-p * w K) ≤ M.price Q (europeanCall K T)) :\n    limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(2 * T * ℓ) :=\n  MathFin.Market.limsup_impliedVol_eq hw hT hS hℓ hI hle hge\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353, Theorem 4.2; Lee (2004), The moment formula for implied volatility at extreme strikes",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Theorem 4.2"
+          },
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements above. In (i) the right side is written out; in the library it is piterbargValue T ℓ, which is 1/√(2Tℓ) for finite positive ℓ (piterbargValue_coe), ∞ at ℓ = 0 and 0 at ℓ = ∞. Along the curve σ = c·log K/√w(K), d₁ and d₂ are −√w(K)/(c√T) to leading order (tendsto_bsd1_curve_div_sqrt, tendsto_bsd2_curve_div_sqrt), so by the two large-strike bounds of MathFin/Models/BlackScholes/LargeStrikeBounds.lean the Black–Scholes price is eventually below exp(−p·w) for p < 1/(2c²T) and above it for p > 1/(2c²T) (eventually_bsV_curve_le_exp, eventually_exp_le_bsV_curve); strict monotonicity in the volatility turns each comparison of prices into a comparison of I with the curve (eventually_impliedVol_le, frequently_le_impliedVol). The two halves pass to the rate ℓ by continuity of the value in the rate. In (ii), IsLargeStrikeImpliedVol says that I(K) > 0 solves the Black–Scholes equation for the market's call price at all large K; the theorem is (i) at those prices and a finite positive rate, read as a real limsup (limsup_eq_of_limsup_ofReal_eq); Q is any measure and r any rate. That the decay rate of the calls of a market is Gulisashvili's index p̂_w of the law of its asset, which turns this entry into his Theorem 4.2, is the entry mf-implied-vol-limsup-tail-index. Not covered: the scale-free statement I(K) ~ log K/√(2T·log(1/C(K))), from which the paper starts. Lives in MathFin/Models/ModelFree/ImpliedVolLargeStrike.lean and MarketImpliedVol.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-exp-moment-indices-agree-iff-no-sharp-rises",
+      "name": "The Two Exponential-Moment Indices Agree for Every Nonnegative Law with All Moments and Unbounded Support iff the Scale Has No Sharp Rises",
+      "description": "For a law ρ on ℝ and a scale w, let p̃_w = sup{p ≥ 0 : exp(p·w) is ρ-integrable} (expMomentIndex) and p̂_w = sup{p ≥ 0 : ∫(∫_0^x exp(p·w(y))dy)dρ(x) < ∞} (tailExpMomentIndex), both in [0, ∞]. (i) Let w be nondecreasing and nonnegative on (0, ∞) with w(x)/log x → ∞. Then p̂_w = p̃_w for every probability law ρ on the nonnegative reals with all moments finite and unbounded support, ρ(K, ∞) ≠ 0 for every K (ρ may charge 0), if and only if w satisfies Gulisashvili's condition (57): for every ε > 0, eventually exp((1 − ε)·w(x)) ≤ ∫_0^x exp(w(u))du. These are the laws of an asset price at the maturity in the setting of the conjecture: nonnegative, with all moments, and with every call worth something. The 'if' direction is Gulisashvili's Lemma 4.3 together with p̃_w ≤ p̂_w (his Lemma 4.1), and uses neither the moments nor the support; the 'only if' direction is (ii). (ii) If such a scale w violates (57), there is a probability law ρ, absolutely continuous with respect to Lebesgue measure, with x > 0 for ρ-almost every x, all moments finite and unbounded support, such that p̃_w = 1 < p̂_w. Statement (ii) asserts that such a law exists, not its form. (iii) The condition can hold: the scale w(x) = x satisfies it.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.SharpRises\n\nopen MathFin MeasureTheory Filter Set\n\n/-- For a scale `w` that is nondecreasing and nonnegative on `(0, ∞)` and dominates the\nlogarithm, the two exponential-moment indices agree for every probability law on the nonnegative\nreals with all moments finite and unbounded support exactly when `w` has no sharp rises\n(Gulisashvili's condition (57)). The law may charge `0`. -/\ntheorem exp_moment_indices_agree_iff_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) :\n    (∀ ρ : Measure ℝ, IsProbabilityMeasure ρ → (∀ᵐ x ∂ρ, 0 ≤ x) →\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) → (∀ K, ρ (Ioi K) ≠ 0) →\n      tailExpMomentIndex ρ w = expMomentIndex ρ w) ↔ HasNoSharpRises w :=\n  forall_tailExpMomentIndex_eq_expMomentIndex_iff hmono hpos hw\n\n/-- A scale with sharp rises has a probability law with a density, carried by `(0, ∞)`, with all\nmoments finite and unbounded support, whose exponential-moment index is `1` and whose tail index\nis greater than `1`. -/\ntheorem sharp_rises_density_law_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop)\n    (h : ¬HasNoSharpRises w) :\n    ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧\n      expMomentIndex ρ w = 1 ∧ 1 < tailExpMomentIndex ρ w :=\n  exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises hmono hpos hw h\n\n/-- The identity, the scale of exponential tails, has no sharp rises. -/\ntheorem id_has_no_sharp_rises_thm : HasNoSharpRises (id : ℝ → ℝ) :=\n  hasNoSharpRises_id\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353v1, Section 4: definitions (50)–(51), Lemma 4.1, condition (57) and Lemma 4.3 (sufficiency). The preprint closes the section with a scale for which (57) fails, (63)–(65); that some law then separates the two indices is not in it",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (57), Lemma 4.1, Lemma 4.3, (63)–(65)"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. p̃_w ≤ p̂_w (expMomentIndex_le_tailExpMomentIndex): ∫_0^x exp(q·w) ≤ x·exp(q·w(x)) and x ≤ exp((p − q)·w(x)) for large x. Sufficiency (tailExpMomentIndex_le_expMomentIndex): under (57), ∫_0^x exp(p·w) is eventually at least exp(q·w(x)) for every q < p, for p ≤ 1 because exp((p − 1)·w) is nonincreasing and for p > 1 by Hölder's inequality on (0, x) (HasNoSharpRises.eventually_exp_le_lintegral); so exp(q·w(x)) is at most a constant plus the tail integrand at p for x > 0, and an atom of ρ at 0 adds exp(q·w(0)) times its mass to the exponential moment and nothing to the tail integral, whatever the value w(0). Necessity, (ii) (exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises): if (57) fails with some ε, it fails with min(ε, 1), because w ≥ 0. For ε ≤ 1, a point x where ∫_0^x exp(w) < exp((1 − ε)·w(x)) has a stretch to its right on which the inequality persists: up to x + 1 the integrand is at most exp(w(x + 1)), so the integral grows by less than the gap over a short enough stretch, and the right-hand side does not decrease (exists_forall_lintegral_exp_lt). A scale nondecreasing on (0, ∞) gains at most 1 between two points of a short enough stretch to the right of x, away from x itself (exists_forall_le_add_one_of_monotoneOn). So the inequality holds at arbitrarily large points after which the scale gains at most 1 over a stretch (frequently_lintegral_exp_lt_and_exists_le_add_one). Atoms of mass proportional to exp(−w(x_n)) at such points x_n ≥ n + 1 with w(x_n) ≥ n + 1 have exponential-moment index 1 (expMomentIndex_expAtomLaw) and tail index at least 1 + ε (exists_atoms_tailExpMomentIndex_ge): for 1 ≤ p < 1 + ε the tail integrand at x_n is at most exp((p − 1)·w(x_n))·∫_0^{x_n} exp(w), and for 0 ≤ p < 1 it is at most the integrand at p = 1, because w ≥ 0. Each mass is then spread uniformly over an interval (x_n, x_n + δ_n] inside that stretch, of width at most exp(−ε·w(x_n)): the law has a density, its exponential-moment index is still 1 and its tail index is still at least 1 + ε (entry mf-tripling-scale-spread-laws, (iii) with c = ε); all its moments are finite because one exponential moment is and the scale dominates the logarithm (integrable_pow_of_integrable_exp_mul_of_tendsto_div_log), and its support is unbounded (expSpreadLaw_Ioi_ne_zero). The statement of (ii) records the indices as p̃_w = 1 < p̂_w, not the bound 1 + min(ε, 1). (iii): over the unit step (x − 1, x) the integral is at least exp(x − 1) ≥ exp((1 − ε)x) once εx ≥ 1 (hasNoSharpRises_of_eventually_le_sub_one). The laws in (i) are carried by [0, ∞); the scale is controlled only on (0, ∞). A law with bounded support has both indices infinite, so the support condition narrows the class to the laws of the conjecture and changes nothing else. The index p̃_w is defined through Mathlib's integrableExpSet; the paper's w is called increasing and is here only assumed nondecreasing (its closing example is constant on stretches). Not covered: power scales w(x) = x^γ. Lives in MathFin/Probability/Laws/SharpRises.lean, SpreadAtoms.lean and ExpMomentIndices.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-tripling-scale-exp-moment-indices",
+      "name": "A Continuous Scale with Sharp Rises and a Law Whose Two Exponential-Moment Indices Are 1 and 3",
+      "description": "The tripling scale w is the function u·3^⌊u⌋ with each jump replaced by a linear ramp: on [n, n + 1] it is the larger of u·3^n and the line that vanishes at n + 1 − exp(−2(n + 1)3^{n+1}) and equals (n + 1)·3^{n+1} at n + 1. It is continuous and strictly increasing on ℝ, positive on (0, ∞), has w(u)/log u → ∞, and fails Gulisashvili's condition (57). For the probability law ρ with mass proportional to exp(−w(n)) at n = 1, 2, 3, …: exp(p·w) is ρ-integrable exactly for p < 1, every moment of ρ is finite, ρ charges every half-line (K, ∞), and the two indices are p̃_w = expMomentIndex = 1 and p̂_w = tailExpMomentIndex = 3.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.TriplingScale\n\nopen MathFin MeasureTheory Filter Set\n\n/-- The tripling scale is continuous, strictly increasing, positive on `(0, ∞)`, dominates the\nlogarithm and has sharp rises; for the law with mass proportional to `exp (−scale n)` at\n`n = 1, 2, 3, …`, `exp (p · scale)` is integrable exactly for `p < 1`, all moments are finite,\nthe support is unbounded, and the two exponential-moment indices are `1` and `3`. -/\ntheorem tripling_scale_exp_moment_indices_thm :\n    Continuous TriplingScale.scale ∧ StrictMono TriplingScale.scale ∧\n      (∀ u, 0 < u → 0 < TriplingScale.scale u) ∧\n      Tendsto (fun u ↦ TriplingScale.scale u / Real.log u) atTop atTop ∧\n      ¬HasNoSharpRises TriplingScale.scale ∧\n      (∀ p : ℝ, Integrable (fun y ↦ Real.exp (p * TriplingScale.scale y)) TriplingScale.law\n        ↔ p < 1) ∧\n      (∀ k : ℕ, Integrable (fun y : ℝ ↦ y ^ k) TriplingScale.law) ∧\n      (∀ K, TriplingScale.law (Ioi K) ≠ 0) ∧\n      expMomentIndex TriplingScale.law TriplingScale.scale = 1 ∧\n      tailExpMomentIndex TriplingScale.law TriplingScale.scale = 3 :=\n  ⟨TriplingScale.continuous_scale, TriplingScale.strictMono_scale,\n    fun _ hu ↦ TriplingScale.scale_pos hu, TriplingScale.tendsto_scale_div_log,\n    TriplingScale.not_hasNoSharpRises_scale,\n    fun _ ↦ integrable_exp_expAtomLaw_iff TriplingScale.succ_le_scale_succ,\n    TriplingScale.integrable_pow_law, TriplingScale.law_Ioi_ne_zero,\n    TriplingScale.expMomentIndex_law, TriplingScale.tailExpMomentIndex_law⟩\n"
+      },
+      "metadata": {
+        "reference": "Counterexample to the equality of the constants p̃_w and p̂_w of Gulisashvili (2010), arXiv:1007.5353v1, Section 4, for a scale violating his condition (57); the scale is a relative of the example (63)–(65) that closes that section",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (50)–(51), (57), (63)–(65)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Continuity: the pieces of the scale are continuous on their cells [n, n + 1] and agree at the integers (continuousOn_Ici_of_eqOn_Icc_natCast). Index 1: the mass exp(−w(n)) at n cancels exp(w(n)), so the series ∑ exp((p − 1)·w(n)) converges exactly for p < 1 (integrable_exp_expAtomLaw_iff). Tail index ≥ 3: below the atom n + 1 the scale is at most (n + 1)·3^n = w(n + 1)/3 up to the ramp (scale_le_of_le_sub_rampWidth), and on the ramp it is at most w(n + 1) over a width exp(−2·w(n + 1)), so the n-th term of the tail series is at most (n + 2)·exp(−(3 − p)(n + 1)) (lintegral_tail_law_lt_top). Tail index ≤ 3: at the strike n the call is at least the mass of the atom n + 1, which eventually exceeds a fixed multiple of exp(−p'·w(n)) for every p' > 3 (frequently_mul_exp_le_integral_call_law), and call prices that large at arbitrarily large strikes make the tail integral at every p > p' infinite (lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call). Sharp rises: the two indices differ, so by forall_tailExpMomentIndex_eq_expMomentIndex_iff the scale fails (57) (not_hasNoSharpRises_scale). The scale is a relative of the example that closes Section 4 of the paper, (63)–(65): constant on [n, n + 1 − δ_n], then a linear ramp, with heights a_{n+1} = 3a_n + 4 log(2n), which Gulisashvili gives to show that (57) can fail; he puts no law on it. In this construction the mass sits at the tops of the ramps. The atoms are a convenience, not a necessity: entry mf-tripling-scale-spread-laws spreads each atom uniformly over the interval of width min(1/2, exp(−c·w(n))) to its right, c ≥ 0, and gets laws with a density whose indices are 1 and min(3, 1 + c): still 1 and 3 at c = 2, and both equal to 1 over the half cells (n, n + 1/2], at c = 0. Lives in MathFin/Probability/Laws/TriplingScale.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-tripling-scale-spread-laws",
+      "name": "The Index Gap Does Not Need Atoms: Laws with a Density on the Tripling Scale with Indices 1 and min(3, 1 + c) for c ≥ 0, and the Tail Index of Atoms Spread over Intervals Whose Widths Decay at an Exponential Rate or Faster",
+      "domain": "mathematical_finance",
+      "description": "Let w be the tripling scale (entry mf-tripling-scale-exp-moment-indices: continuous, strictly increasing, w(n) = n·3^n at n = 0, 1, 2, …, rising steeply over a last stretch of width at most exp(−2·w(n)) before each n ≥ 1), and let p̃_w and p̂_w be the two exponential-moment indices of entry mf-exp-moment-indices-agree-iff-no-sharp-rises. (i) For a real c let ρ_c be the measure with mass proportional to exp(−w(n)) spread uniformly over the interval (n, n + min(1/2, exp(−c·w(n)))], for n = 1, 2, 3, …. For every real c, ρ_c is a probability law, absolutely continuous with respect to Lebesgue measure; exp(p·w) is ρ_c-integrable exactly for p < 1; every moment of ρ_c is finite; ρ_c charges every half-line (K, ∞); and p̃_w = 1. For c ≥ 0, p̂_w = min(3, 1 + c). In particular p̂_w = 3 at c = 2, where the interval is (n, n + exp(−2·w(n))], as for the law with the same masses at the points n; and p̂_w = 1 = p̃_w at c = 0, where the intervals are the half cells (n, n + 1/2], although the scale violates Gulisashvili's condition (57). (ii) For every function w, all points x_n and all widths δ_n > 0, the measure with the masses exp(−w(x_n)) spread uniformly over (x_n, x_n + δ_n], normalised by the total mass of the atoms, has tail index p̂_w at most that of the measure with those masses at the points x_n, normalised the same way. (iii) Let w be nondecreasing and nonnegative on (0, ∞), with x_n > 0 and w(x_n) ≥ n + 1 for every n, and suppose that for every ε > 0, eventually w(x_n + δ_n) ≤ (1 + ε)·w(x_n). If for every ε > 0, eventually δ_n ≤ exp(−(c − ε)·w(x_n)), the tail index of the spread measure is at least the smaller of that of the atoms and max(1 + c, 0). (iv) Let w be nondecreasing on (0, ∞), with x_n > 0 and w(x_n) ≥ n + 1 for every n. If for every ε > 0 the width δ_n is at least exp(−(c + ε)·w(x_n)) for infinitely many n, the tail index of the spread measure is at most max(1 + c, 0). (v) Under the hypotheses of (iii) and (iv) together, with δ_n > 0 for every n, the tail index of the spread measure is the smaller of that of the atoms and max(1 + c, 0). (vi) Under the hypotheses of (iii) on the scale, the points and the gain, with δ_n > 0 for every n: if for every real c, eventually δ_n ≤ exp(−c·w(x_n)), the tail index of the spread measure is that of the atoms. So on the tripling scale the gap between the indices does not need atoms, and for the widths min(1/2, exp(−c·w(n))) its size is set by c.",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.TriplingScale\n\nopen MathFin MeasureTheory Filter Set\n\n/-- **Laws with a density on the tripling scale, and their two indices.** For every real `c`, the\nlaw with the masses of the atoms spread uniformly over the intervals of width\n`min (1/2) (exp (−c · scale (n + 1)))` to their right is a probability law with a density,\n`exp (p · scale)` is integrable for it exactly when `p < 1`, it has all moments and unbounded\nsupport, and its exponential-moment index is `1`; for `c ≥ 0` its tail index is\n`min (3, 1 + c)`. -/\ntheorem tripling_scale_spread_law_thm (c : ℝ) :\n    IsProbabilityMeasure (TriplingScale.spreadLaw c) ∧ TriplingScale.spreadLaw c ≪ volume ∧\n      (∀ p : ℝ, Integrable (fun y ↦ Real.exp (p * TriplingScale.scale y))\n        (TriplingScale.spreadLaw c) ↔ p < 1) ∧\n      (∀ k : ℕ, Integrable (fun y : ℝ ↦ y ^ k) (TriplingScale.spreadLaw c)) ∧\n      (∀ K, TriplingScale.spreadLaw c (Ioi K) ≠ 0) ∧\n      expMomentIndex (TriplingScale.spreadLaw c) TriplingScale.scale = 1 ∧\n      (0 ≤ c → tailExpMomentIndex (TriplingScale.spreadLaw c) TriplingScale.scale\n        = min 3 (ENNReal.ofReal (1 + c))) :=\n  ⟨inferInstance, TriplingScale.spreadLaw_absolutelyContinuous c,\n    fun _ ↦ TriplingScale.integrable_exp_spreadLaw_iff c, TriplingScale.integrable_pow_spreadLaw c,\n    TriplingScale.spreadLaw_Ioi_ne_zero c, TriplingScale.expMomentIndex_spreadLaw c,\n    fun hc ↦ TriplingScale.tailExpMomentIndex_spreadLaw hc⟩\n\n/-- **The widths, and the two ends of the family.** The law `spreadLaw c` is the spread law of\nthe masses `exp (−scale (n + 1))` at the atoms `n + 1` with the widths\n`min (1/2) (exp (−c · scale (n + 1)))`. At `c = 2` its tail index is `3`, as for the atoms; at\n`c = 0`, over the half cells, it is `1`, although the scale has sharp rises. -/\ntheorem tripling_scale_spread_law_ends_thm :\n    (∀ c : ℝ, TriplingScale.spreadLaw c\n      = expSpreadLaw TriplingScale.scale (fun n ↦ (n : ℝ) + 1)\n          fun n ↦ min (1 / 2) (Real.exp (-c * TriplingScale.scale ((n : ℝ) + 1)))) ∧\n      tailExpMomentIndex (TriplingScale.spreadLaw 2) TriplingScale.scale = 3 ∧\n      tailExpMomentIndex (TriplingScale.spreadLaw 0) TriplingScale.scale = 1 ∧\n      ¬HasNoSharpRises TriplingScale.scale :=\n  ⟨fun _ ↦ rfl, TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le le_rfl,\n    TriplingScale.tailExpMomentIndex_spreadLaw_zero, TriplingScale.not_hasNoSharpRises_scale⟩\n\n/-- **Spreading atoms to the right does not raise the tail index.** -/\ntheorem spread_atoms_tail_index_le_thm (w : ℝ → ℝ) (x δ : ℕ → ℝ) (hδ : ∀ n, 0 < δ n) :\n    tailExpMomentIndex (expSpreadLaw w x δ) w ≤ tailExpMomentIndex (expAtomLaw w x) w :=\n  tailExpMomentIndex_expSpreadLaw_le hδ\n\n/-- **Narrow intervals keep the tail index up to `1 + c`.** -/\ntheorem spread_atoms_narrow_intervals_thm {w : ℝ → ℝ} {x δ : ℕ → ℝ}\n    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u)\n    (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n)) {c : ℝ}\n    (hnarrow : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, δ n ≤ Real.exp (-(c - ε) * w (x n))) :\n    min (tailExpMomentIndex (expAtomLaw w x) w) (ENNReal.ofReal (1 + c))\n      ≤ tailExpMomentIndex (expSpreadLaw w x δ) w :=\n  min_le_tailExpMomentIndex_expSpreadLaw hx hx0 hmono hpos hratio hnarrow\n\n/-- **Intervals that are frequently wide bring the tail index down to `1 + c`.** -/\ntheorem spread_atoms_wide_intervals_thm {w : ℝ → ℝ} {x δ : ℕ → ℝ}\n    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hmono : MonotoneOn w (Ioi 0))\n    {c : ℝ} (hwide : ∀ ε : ℝ, 0 < ε → ∃ᶠ n in atTop, Real.exp (-(c + ε) * w (x n)) ≤ δ n) :\n    tailExpMomentIndex (expSpreadLaw w x δ) w ≤ ENNReal.ofReal (1 + c) :=\n  tailExpMomentIndex_expSpreadLaw_le_ofReal hx hx0 hmono hwide\n\n/-- **The tail index of atoms spread over intervals whose widths decay at the exponential rate\n`c`** is the smaller of the tail index of the atoms and `1 + c`. -/\ntheorem spread_atoms_tail_index_eq_min_thm {w : ℝ → ℝ} {x δ : ℕ → ℝ}\n    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n)\n    (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)\n    (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n)) {c : ℝ}\n    (hnarrow : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, δ n ≤ Real.exp (-(c - ε) * w (x n)))\n    (hwide : ∀ ε : ℝ, 0 < ε → ∃ᶠ n in atTop, Real.exp (-(c + ε) * w (x n)) ≤ δ n) :\n    tailExpMomentIndex (expSpreadLaw w x δ) w\n      = min (tailExpMomentIndex (expAtomLaw w x) w) (ENNReal.ofReal (1 + c)) :=\n  tailExpMomentIndex_expSpreadLaw_eq_min hx hx0 hδ hmono hpos hratio hnarrow hwide\n\n/-- **Widths below every exponential keep the tail index of the atoms.** -/\ntheorem spread_atoms_fast_decay_thm {w : ℝ → ℝ} {x δ : ℕ → ℝ}\n    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n)\n    (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)\n    (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n))\n    (hnarrow : ∀ c : ℝ, ∀ᶠ n in atTop, δ n ≤ Real.exp (-c * w (x n))) :\n    tailExpMomentIndex (expSpreadLaw w x δ) w = tailExpMomentIndex (expAtomLaw w x) w :=\n  tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp hx hx0 hδ hmono hpos hratio\n    hnarrow\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353v1, Section 4: the constants p̃_w and p̂_w, condition (57) and the example (63)–(65) (the laws of this entry are not in the paper)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (50)–(51), (57), (63)–(65)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The laws are TriplingScale.spreadLaw c, the measure expSpreadLaw w x δ of MathFin/Probability/Laws/SpreadAtoms.lean at the tripling scale, the atoms n + 1 and the widths TriplingScale.width c n = min(1/2, exp(−c·w(n + 1))): the sum over n of exp(−w(x_n)) times the uniform law on (x_n, x_n + δ_n] (Lebesgue measure conditioned on the interval), divided by the total mass of the atoms. It is the mixture law expMixtureLaw of MathFin/Probability/Laws/ExpMomentIndices.lean for the uniform laws on the intervals, as the atomic law is for the Dirac masses. If the total mass is infinite the measure is zero, and an interval of width δ_n ≤ 0 loses its mass; under w(x_n) ≥ n + 1 the total mass is finite. A lower integral against the spread measure is the series of the masses times the means of the integrand over the intervals, so, for positive widths, it lies between the series of any lower and upper bounds of the integrand on them (tsum_mul_le_lintegral_expSpread, lintegral_expSpread_le_tsum_mul; the upper bound holds for any widths). (ii) The inner integral ∫_0^y exp(q·w) grows with y, so every tail integral of the spread measure is at least that of the atoms (tailExpMomentIndex_expSpreadLaw_le); no hypothesis on w is used. (iii) For y in the n-th interval the inner integral up to y exceeds the one up to the atom by at most δ_n·exp(q·w(x_n + δ_n)); if eventually δ_n ≤ exp(−c'·w(x_n)) and 0 ≤ q < 1 + c', these terms, weighted by the masses, are eventually at most exp(−((1 + c' − q)/2)·w(x_n)), so a finite tail integral of the atoms at such a q gives a finite one for the spread measure (lintegral_tail_expSpreadLaw_lt_top, applied with c' below c); and below the tail index of the atoms their tail integrals are finite, because w ≥ 0 makes the tail integrals grow with the exponent (lintegral_tail_lt_top_of_lt_tailExpMomentIndex, min_le_tailExpMomentIndex_expSpreadLaw). The widths of (iii) need not be positive. (iv) The call struck at x_n pays at least δ_n/2 on the upper half of the n-th interval, so its price, as a lower integral, is at least a quarter of the width times the normalised mass exp(−w(x_n)) (mul_le_lintegral_call_expSpreadLaw); with δ_n ≥ exp(−c'·w(x_n)) for infinitely many n that is at least a multiple of exp(−(1 + c')·w(x_n)), and w(x_n) → ∞, so every tail integral above 1 + c' is infinite (lintegral_tail_expSpreadLaw_eq_top, on lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call; tailExpMomentIndex_expSpreadLaw_le_ofReal, applied with c' above c). No finite mean is assumed. (v) is (ii), (iii) and (iv) together (tailExpMomentIndex_expSpreadLaw_eq_min). (vi) By (iii) the tail index is at least the smaller of that of the atoms and 1 + c for every c, hence at least that of the atoms, and by (ii) it is at most that (tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp). Widths eventually below a multiple of exp(−c·w(x_n)) and frequently above a positive multiple of it satisfy the two hypotheses on the widths (eventually_le_exp_of_eventually_le_mul_exp, frequently_exp_le_of_frequently_mul_exp_le); at c = 0 the bound of (iv) is 1, for widths frequently above a positive constant (tailExpMomentIndex_expSpreadLaw_le_one). (i) Over the interval after the atom n + 1 the scale is the line u·3^{n+1}; it gains at most e^{−1}/c when c > 0 (TriplingScale.scale_succ_add_width_le: the gain is at most s·exp(−c·s) with s = w(n + 1)), and over the half cell, when c ≤ 0, the fraction 1/(2(n + 1)) of its height, so the hypothesis on the gain of (iii) holds for every c (TriplingScale.eventually_scale_succ_add_width_le) and exp(p·w) is integrable exactly for p < 1 (integrable_exp_expSpreadLaw_iff). For c ≥ 0 the widths lie between exp(−c·w(n + 1))/2 and exp(−c·w(n + 1)), so (v) gives the tail index min(3, 1 + c), with the 3 of the atoms (TriplingScale.tailExpMomentIndex_spreadLaw). For c < 0 the widths are 1/2, the law is that of c = 0 (TriplingScale.spreadLaw_of_nonpos) and its tail index is 1 (TriplingScale.tailExpMomentIndex_spreadLaw_zero), not 1 + c: the formula is stated for c ≥ 0. The moments follow from one finite exponential moment, because the scale dominates the logarithm (integrable_pow_of_integrable_exp_mul_of_tendsto_div_log). The scale violates (57) by TriplingScale.not_hasNoSharpRises_scale. Not covered: one statement for the tail index in terms of the lower limit of −log δ_n / w(x_n); a scale that gains more than a vanishing fraction of its height over the intervals. Lives in MathFin/Probability/Laws/SpreadAtoms.lean and MathFin/Probability/Laws/TriplingScale.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-implied-vol-limsup-tail-index",
+      "name": "Gulisashvili's Formula: the Large-Strike Limsup of Implied Volatility Is 1/√(2T·p̂_w)",
+      "description": "Let the scale w be nondecreasing on (0, ∞). (i) For a finite measure ρ on ℝ with a finite mean, the tail index p̂_w = tailExpMomentIndex ρ w is the rate at which the call price ∫(x − K)⁺dρ decays in the scale w: if the tail integral A = ∫(∫_0^x exp(p·w(y))dy)dρ(x) is finite for some p ≥ 0 then ∫(x − K)⁺dρ ≤ A·exp(−p·w(K)) at every strike K > 0, and for every p > p̂_w the call price is at least exp(−p·w(K)) at arbitrarily large strikes K (Gulisashvili's Lemma 4.1, l_w = p̂_w). (ii) In a market with one asset, the money-market numéraire e^{rt} and a pricing measure Q up to T > 0, let ρ be the Q-law of the asset at T, let the asset delivered at T have a positive Q-price, let w(K)/log K → ∞, and let I(K) > 0 be a Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes. Then limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̂_w), read in [0, ∞] with 1/√0 = ∞ and 1/√∞ = 0 (Gulisashvili's Theorem 4.2, Piterbarg's formula with p̂_w in place of p̃_w).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- The tail index is the decay rate of the call price in the scale `w`: a finite tail integral\nat `p` bounds the call price by a multiple of `exp (−p · w K)`, and above the tail index the call\nprice is frequently at least `exp (−p · w K)`. -/\ntheorem call_decay_rate_is_tail_index_thm {ρ : Measure ℝ} [IsFiniteMeasure ρ] {w : ℝ → ℝ}\n    (hmono : MonotoneOn w (Ioi 0)) (hint : Integrable (fun x : ℝ ↦ x) ρ) :\n    (∀ p K : ℝ, 0 ≤ p → 0 < K →\n        ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (Real.exp (p * w y))) ∂ρ ≠ ⊤ →\n        ∫ x, max (x - K) 0 ∂ρ ≤\n          (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (Real.exp (p * w y))) ∂ρ).toReal\n            * Real.exp (-p * w K)) ∧\n      ∀ p : ℝ≥0, tailExpMomentIndex ρ w < p →\n        ∃ᶠ K in atTop, Real.exp (-p * w K) ≤ ∫ x, max (x - K) 0 ∂ρ :=\n  ⟨fun _ _ hp hK hfin ↦ MathFin.integral_call_le_mul_exp hmono hp hK hfin,\n    fun _ hp ↦ MathFin.frequently_exp_le_integral_call hmono hint hp⟩\n\n/-- **Gulisashvili's formula.** The normalised implied volatility of the calls of a market has\n`limsup` equal to the value `1 / √(2 T p̂_w)` at the tail index of the law of the asset. -/\ntheorem implied_vol_limsup_tail_index_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q)\n    (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)\n    (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    limsup (fun K ↦ ENNReal.ofReal (I K * √(w K) / Real.log K)) atTop\n      = piterbargValue T (tailExpMomentIndex (Q.map (M.asset () T)) w) :=\n  MathFin.Market.limsup_impliedVol_eq_piterbargValue hN hQ hmono hw hT hS hI\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353v1, Section 4, Lemma 4.1 and Theorem 4.2",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, Lemma 4.1, Theorem 4.2"
+          },
+          {
+            "key": "Piterbarg2004"
+          },
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. piterbargValue T p is ((2T)·p)^{1/2} inverted in ℝ≥0∞: 1/√(2Tp) for 0 < p < ∞, ∞ at p = 0 and, for T > 0, 0 at p = ∞. (i) Upper bound: (x − K)⁺ = ∫_K^x dy and exp(p·(w(y) − w(K))) ≥ 1 on (K, x) (integral_call_le_mul_exp). Lower bound (frequently_exp_le_integral_call): if the call prices were below exp(−p·w(K)) at all large strikes, the tail integrals below p would be finite (lintegral_tail_lt_top_of_integral_call_le). That lemma writes the tail integral as ∫_0^∞ exp(q·w(y))·ρ(y, ∞)dy by Tonelli (lintegral_lintegral_Ioo) and cuts (K₀, ∞) at the levels C₀e^{−i} of the call price, which is continuous in the strike: on a level the hypothesis bounds exp(q·w) by (e^{i+1}/C₀)^{q/p} and the integral of ρ(y, ∞) is at most the call price at the left end; the terms are geometric because q < p. The argument differs from the paper's, which integrates by parts against d(exp((r − ε)w)) and needs w right-continuous as written. (ii) is the Black–Scholes statement of the entry mf-implied-vol-large-strike-limsup at the rate ℓ = p̂_w (MathFin.limsup_impliedVol_eq_piterbargValue): below p̂_w the calls are O(exp(−p·w)) (Market.limsup_impliedVol_le_piterbargValue), and above p̂_w they are frequently at least e^{−rT}·exp(−p·w) (Market.piterbargValue_le_limsup_impliedVol). The limsup is taken of the nonnegative part of I(K)·√w(K)/log K, which is eventually that quotient. The scale is only assumed nondecreasing on (0, ∞); positivity of w and its values on (−∞, 0] play no role. The asset need not be positive: a positive price of the asset delivered at T is what is used. The hypothesis p̃ = ∞ of Section 4 (all moments finite) and the standing assumption r ≥ 0 are not needed; when some moment is infinite p̂_w = 0 and both sides are ∞. The existence of I, which the paper gets from its class PF_∞, is a hypothesis here (it is proved for a nonnegative unbounded asset in Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol). Lives in MathFin/Probability/Laws/ExpMomentIndices.lean, CallTransform.lean and MathFin/Models/ModelFree/ImpliedVolLargeStrike.lean, PiterbargConjecture.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-formula-iff-indices-agree",
+      "name": "Piterbarg's Formula Holds iff the Exponential-Moment Index Equals the Tail Index",
+      "description": "In a market with one asset and the money-market numéraire e^{rt}, let ρ be the law, under a measure Q, of the asset at T > 0, let the asset delivered at T have a positive Q-price, let the scale w be nondecreasing on (0, ∞) with w(K)/log K → ∞, and let I(K) > 0 be a Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes. Piterbarg's formula is limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̃_w), read in [0, ∞] with 1/√0 = ∞ and 1/√∞ = 0. (i) If Q is a pricing measure up to T, the formula holds if and only if p̃_w = p̂_w (expMomentIndex ρ w = tailExpMomentIndex ρ w). (ii) For any measure Q, if p̃_w < p̂_w the formula is false.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- Under a pricing measure, Piterbarg's formula holds exactly when the two exponential-moment\nindices of the law of the asset at `T` agree. -/\ntheorem piterbarg_formula_iff_indices_agree_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q)\n    (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)\n    (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    M.PiterbargFormula Q w T I ↔\n      expMomentIndex (Q.map (M.asset () T)) w = tailExpMomentIndex (Q.map (M.asset () T)) w :=\n  MathFin.Market.piterbargFormula_iff hN hQ hmono hw hT hS hI\n\n/-- If the exponential-moment index is strictly below the tail index, no implied volatility of\nthe market's calls satisfies Piterbarg's formula; `Q` is any measure. -/\ntheorem piterbarg_formula_fails_of_index_gap_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hmono : MonotoneOn w (Ioi 0))\n    (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I)\n    (hlt : expMomentIndex (Q.map (M.asset () T)) w\n      < tailExpMomentIndex (Q.map (M.asset () T)) w) :\n    ¬M.PiterbargFormula Q w T I :=\n  MathFin.Market.not_piterbargFormula_of_lt hN hmono hw hT hS hI hlt\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353v1, Section 4: formula (55) and the remark after Theorem 4.2 that (55) is equivalent to p̂_w ≤ p̃_w; Piterbarg (2004), Implied volatility smile asymptotics when all moments are finite (working paper)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55), Theorem 4.2"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the equivalence stated after Gulisashvili's Theorem 4.2. (i) By his formula (entry mf-implied-vol-limsup-tail-index) the limsup is the value 1/√(2T·p̂_w), and the value is strictly decreasing in the index on [0, ∞] (strictAnti_piterbargValue), so it equals the value at p̃_w exactly when p̃_w = p̂_w. (ii) needs only the upper half of the formula, limsup ≤ 1/√(2T·p̂_w), which does not use the martingale property; the statement records that the two sides differ, and the proof shows the limsup is strictly smaller. PiterbargFormula is the identity in ℝ≥0∞ for the function I; the hypothesis that I is an implied volatility is separate. expMomentIndex is defined through Mathlib's integrableExpSet. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-counterexample-limsup",
+      "name": "Counterexample to Piterbarg's Formula: the Limsup Is 1/√(6T), Not 1/√(2T)",
+      "description": "Let w be the tripling scale (continuous, strictly increasing, equal to n·3^n at n = 0, 1, 2, …, with a steep ramp before each n ≥ 1) and let ρ be the law with mass proportional to exp(−w(n)) at n = 1, 2, 3, …. In every market with one asset and the money-market numéraire e^{rt} whose asset at T > 0 has law ρ under a pricing measure Q up to T, every function I that is a positive Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes has limsup_{K→∞} I(K)·√w(K)/log K = 1/√(6T), as a real number. If instead the asset at T has the law ρ_c of entry mf-tripling-scale-spread-laws, those masses spread uniformly over the intervals (n, n + min(1/2, exp(−c·w(n)))], with c ≥ 0, the limsup is 1/√(2T·min(3, 1 + c)); at c = 2, where the interval is (n, n + exp(−2·w(n))], it is 1/√(6T) again. Since p̃_w = 1 for all these laws (entries mf-tripling-scale-exp-moment-indices and mf-tripling-scale-spread-laws), Piterbarg's formula (55) would give 1/√(2T) for each of them; this entry states the limsup, not the comparison.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter MathFin.Contracts\nopen scoped NNReal\n\n/-- In a market whose asset at `T` has, under a pricing measure, the law on the ramps of the\ntripling scale, the normalised implied volatility has `limsup` equal to `1 / √(6T)`. -/\ntheorem piterbarg_counterexample_limsup_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q)\n    (hlaw : Q.map (M.asset () T) = TriplingScale.law) (hT : 0 < T) {I : ℝ → ℝ}\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    limsup (fun K ↦ I K * √(TriplingScale.scale K) / Real.log K) atTop = 1 / √(6 * T) :=\n  MathFin.TriplingScale.limsup_impliedVol hN hQ hlaw hT hI\n\n/-- When the asset at `T` has the law with a density `spreadLaw c`, `c ≥ 0`, the masses of the\natoms spread over the intervals of width `min (1/2) (exp (−c · scale (n + 1)))` to their right,\nthe `limsup` is `1 / √(2 T · min (3, 1 + c))`. -/\ntheorem piterbarg_counterexample_limsup_spread_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q) {c : ℝ}\n    (hc : 0 ≤ c) (hlaw : Q.map (M.asset () T) = TriplingScale.spreadLaw c) (hT : 0 < T)\n    {I : ℝ → ℝ} (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    limsup (fun K ↦ I K * √(TriplingScale.scale K) / Real.log K) atTop\n      = 1 / √(2 * T * min 3 (1 + c)) :=\n  MathFin.TriplingScale.limsup_impliedVol_spreadLaw hN hQ hc hlaw hT hI\n\n/-- At `c = 2`, the law of the statement of record, the `limsup` is `1 / √(6T)`. -/\ntheorem piterbarg_counterexample_limsup_spread_two_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q)\n    (hlaw : Q.map (M.asset () T) = TriplingScale.spreadLaw 2) (hT : 0 < T) {I : ℝ → ℝ}\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    limsup (fun K ↦ I K * √(TriplingScale.scale K) / Real.log K) atTop = 1 / √(6 * T) := by\n  rw [MathFin.TriplingScale.limsup_impliedVol_spreadLaw hN hQ zero_le_two hlaw hT hI,\n    show (1 : ℝ) + 2 = 3 by norm_num, min_self, show (2 : ℝ) * T * 3 = 6 * T by ring]\n"
+      },
+      "metadata": {
+        "reference": "Counterexample to formula (55) of Gulisashvili (2010), arXiv:1007.5353v1 (Piterbarg's conjecture in his formulation), for a scale violating his condition (57)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 4, (55)"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The tail index of the law on the atoms is 3 (TriplingScale.tailExpMomentIndex_law, entry mf-tripling-scale-exp-moment-indices) and that of ρ_c is min(3, 1 + c) for c ≥ 0 (TriplingScale.tailExpMomentIndex_spreadLaw, entry mf-tripling-scale-spread-laws), and the asset delivered at T has a positive price because the law has a positive mean, so by Gulisashvili's formula (Market.limsup_impliedVol_eq_piterbargValue, entry mf-implied-vol-limsup-tail-index) the limsup is the value at the tail index in ℝ≥0∞; it is positive and finite, so it is also the real limsup (Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq, on limsup_eq_of_limsup_ofReal_eq, whose proof bounds the function above eventually). The step from the index 3 to 1/√(6T) is TriplingScale.limsup_impliedVol_of_tailExpMomentIndex_eq, for any law of tail index 3 in the tripling scale in a market with the numéraire e^{rt}, under a pricing measure up to T > 0, with the asset delivered at T of positive price. The statement for ρ_c asks c ≥ 0: for c < 0 the law is that of c = 0 (TriplingScale.spreadLaw_of_nonpos). Among c ≥ 0 the limsup equals the 1/√(2T) of the formula at c = 0 only, where the two indices agree; the snippet states the limsup and not this comparison. That such a market and such an I exist is part of the entry mf-piterbarg-formula-counterexample, not of this one; its disclosure of the literature status applies here too. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean, MathFin/Probability/Laws/TriplingScale.lean and MathFin/Probability/Laws/SpreadAtoms.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-formula-counterexample",
+      "name": "A Counterexample to Piterbarg's Formula in the Generality of Gulisashvili's Formula (55)",
+      "description": "There are a probability law ρ on the positive reals, absolutely continuous with respect to Lebesgue measure, with all moments finite and unbounded support, and a scale w that is continuous, strictly increasing, positive on (0, ∞), has w(K)/log K → ∞ and violates Gulisashvili's regularity condition (57) (for some ε > 0, ∫_0^x exp(w(u))du < exp((1 − ε)·w(x)) at arbitrarily large x), such that exp(p·w) is ρ-integrable exactly for p < 1 (so p̃_w = 1), and for every rate r and maturity T > 0 there are a market with one asset, a measure Q and a number x₀ such that: the market is a stock-price model at the rate r with the initial price x₀ under Q (Market.IsStockPriceModel: the numéraire is the money market e^{rt}; Q is a pricing measure up to every horizon, so the discounted asset is a Q-martingale; x₀ > 0 and the asset is x₀ at time 0, Q-almost surely; the asset is nonnegative at every date, in every scenario; and the call of maturity t struck at K has a positive Q-price for every t > 0 and every real K); the asset is x₀ at time 0 in every scenario; the Q-law of the asset at T is ρ; the calls of maturity T have a positive Black–Scholes implied volatility at all large strikes; every function I that is such an implied volatility has limsup_{K→∞} I(K)·√w(K)/log K = 1/√(6T); and none satisfies Piterbarg's formula limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̃_w) (formula (55) of Gulisashvili, arXiv:1007.5353v1, read in [0, ∞]), whose right side is 1/√(2T). For a rate r ≥ 0 the conditions of a stock-price model are Gulisashvili's standing assumptions on a stock price and his class PF_∞; the statement holds at every real rate. The witnesses are the tripling scale, the law with mass proportional to exp(−w(n)) spread uniformly over the interval (n, n + exp(−2·w(n))] for n = 1, 2, 3, … (entry mf-tripling-scale-spread-laws, the law at c = 2), and the market in which the discounted value e^{−rT}·X, for X of that law, is revealed at an independent time, uniform on (0, T]. Condition (57) is the regularity condition under which Gulisashvili proves the two indices equal. What is refuted is the universal claim, that (55) holds for every positive increasing w with w(K)/log K → ∞, the generality in which it is stated there: for one such w it fails. The formula for scales that satisfy (57) is not refuted; it holds (entry mf-piterbarg-formula-iff-no-sharp-rises).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- There are a probability law on the positive reals with a density, all moments and unbounded\nsupport, and a continuous strictly increasing scale `w`, positive on `(0, ∞)`, with\n`w K / log K → ∞`, sharp rises and `exp (p · w)` integrable exactly for `p < 1`, such that at\nevery rate and maturity `T > 0` there is a stock-price model (`Market.IsStockPriceModel`: the\nnuméraire `e^{rt}`, a measure pricing the market up to every horizon, a positive initial price at\nwhich the asset starts almost surely, a nonnegative asset, and every call of positive maturity\nworth something) whose asset starts at its initial price in every scenario and has that law at\n`T`, in which an implied volatility exists at large strikes, has `limsup` equal to `1 / √(6T)`,\nand does not satisfy Piterbarg's formula. -/\ntheorem piterbarg_formula_counterexample_thm :\n    ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧\n      Continuous w ∧ StrictMono w ∧ (∀ u, 0 < u → 0 < w u) ∧\n      Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧ ¬HasNoSharpRises w ∧\n      (∀ p : ℝ, Integrable (fun x ↦ Real.exp (p * w x)) ρ ↔ p < 1) ∧\n      ∀ (r : ℝ) (T : ℝ≥0), 0 < T →\n        ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),\n          M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧\n          Q.map (M.asset () T) = ρ ∧ (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧\n          ∀ I, M.IsLargeStrikeImpliedVol Q r T I →\n            limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(6 * T) ∧\n              ¬M.PiterbargFormula Q w T I :=\n  MathFin.exists_not_piterbargFormula\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), Asymptotic equivalence in Lee's moment formulas for the implied volatility and Piterbarg's conjecture, arXiv:1007.5353v1, Section 1 (the standing assumptions and the class PF_∞) and Section 4, formula (55); Piterbarg (2004), Implied volatility smile asymptotics when all moments are finite (working paper)",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 1 (standing assumptions, PF_∞); Section 4, (55)"
+          },
+          {
+            "key": "Piterbarg2004"
+          },
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The law is TriplingScale.spreadLaw 2 (entry mf-tripling-scale-spread-laws): the masses of the atomic TriplingScale.law, each spread uniformly over the interval of width exp(−2·w(n)) to the right of its atom n, which gives a density and leaves the two indices at 1 and 3. The scale is TriplingScale.scale (entry mf-tripling-scale-exp-moment-indices). The market is that of the entry mf-revealed-value-market (Market.exists_isStockPriceModel_map_asset_eq): on the plane, under the product of the law and the uniform law on (0, T], the discounted positive part of the first coordinate is revealed at a time read on the second (the coordinate itself where it lies in (0, T], and T elsewhere) and the asset is quoted at its discounted mean before; the discounted asset is the Doob martingale of the value. An implied volatility exists at all large strikes because the asset at T is nonnegative and exceeds every level with positive probability, every call being worth something (Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol); the spot of the Black–Scholes formula is the price of the asset delivered at T, which is x₀ (Market.IsStockPriceModel.price_pay_obs). The limsup is Gulisashvili's formula at the tail index 3 of the law, as a real number (TriplingScale.limsup_impliedVol_of_tailExpMomentIndex_eq, on Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq, with TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le), and the failure of the formula is Market.not_piterbargFormula_of_lt with expMomentIndex = 1 < 3 = tailExpMomentIndex. The scale violates (57) (TriplingScale.not_hasNoSharpRises_scale); it is continuous, with the mass on short intervals just past the tops of its ramps, and a relative of the example (63)–(65) that closes Section 4 of the paper, which Gulisashvili gives to show that (57) can fail and on which he puts no law. The paper's hypothesis r ≥ 0 is not needed: the statement holds at every real rate, and for r < 0 the market is outside the paper's standing assumptions. Its class PF_∞ asks for positive calls at strikes K ≥ x₀e^{rT} only, which with the other conditions gives every strike (Market.IsStockPriceModel.of_frequently_price_europeanCall_pos, statement (ii) of entry mf-revealed-value-market). The asset starts at x₀ and is nonnegative in every scenario: the time of revelation takes its values in (0, T], and the value revealed is the positive part of the coordinate, which is the coordinate itself ρ-almost surely. The paper asks the start at x₀ almost surely, which is what the bundle Market.IsStockPriceModel records; the start in every scenario is a separate conjunct of the statement. The market and the measure are bare existentials, and their form is in the proof. Limits of the statement: formula numbers are those of arXiv:1007.5353v1; (55) is Gulisashvili's adaptation of the conjecture of Piterbarg's 2004 working paper, which was not available. The preprint closes Section 4 with a scale of flats and steep ramps, (63)–(65), for which condition (57) fails, and does not say whether (55) fails for it; no counterexample to (55) was found there or in the later arXiv literature that was searched; the journal version (Int. J. Theor. Appl. Finance 15(3), 2012), Gulisashvili's 2012 monograph and Lucic (2025), A general moment formula, were seen only through search-result summaries of their abstracts and of a few sentences of their text, and none was read, so this entry does not claim that the counterexample is new. The survey record of this problem in the repository (docs/research-problems/candidates-2026-11-19.json) already sketches the atomic form of this counterexample, a scale that triples over unit cells with small ramps and atoms at their ends, marked there as unverified. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean, MathFin/Pricing/RevealedMarket.lean, MathFin/Probability/Laws/TriplingScale.lean and MathFin/Probability/Laws/SpreadAtoms.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-piterbarg-formula-iff-no-sharp-rises",
+      "name": "Piterbarg's Formula Holds in Every Market of Gulisashvili's Class iff the Scale Has No Sharp Rises",
+      "description": "Let the scale w be nondecreasing and nonnegative on (0, ∞) with w(K)/log K → ∞. Call a market of Gulisashvili's class a stock-price model at a rate r ≥ 0 (Market.IsStockPriceModel): a market with one asset and the money-market numéraire e^{rt} (on a sample space in Type) together with a measure Q and a number x₀ > 0 such that: Q is a pricing measure up to every horizon; the asset is x₀ at time 0, Q-almost surely, and nonnegative at every date in every scenario; and the call of maturity t struck at K has a positive Q-price for every t > 0 and every real K (his standing assumptions on a stock price and his class PF_∞). (i) Piterbarg's formula limsup_{K→∞} I(K)·√w(K)/log K = 1/√(2T·p̃_w), read in [0, ∞], holds for every market of that class, every maturity T > 0 at which the asset has all moments finite and every function I that is a positive Black–Scholes implied volatility of the Q-prices of the calls of maturity T at all large strikes (with the Q-price of the asset delivered at T, which is x₀, as spot), if and only if w satisfies Gulisashvili's condition (57): for every ε > 0, eventually exp((1 − ε)·w(x)) ≤ ∫_0^x exp(w(u))du. (ii) Necessity, explicitly: if w violates (57), there is a probability law ρ on the positive reals, absolutely continuous with respect to Lebesgue measure, with all moments finite and unbounded support, such that for every real rate r and maturity T > 0 there is a stock-price model at the rate r (a market of that class when r ≥ 0), its asset equal to its initial price at time 0 in every scenario, whose asset has the law ρ at T, in which the calls of maturity T have an implied volatility at all large strikes and no such implied volatility satisfies the formula. (iii) Sufficiency needs less than the class: in a market with the money-market numéraire at any real rate and a pricing measure up to T > 0, if the asset at T is nonnegative almost surely (it may vanish with positive probability), the asset delivered at T has a positive price and w satisfies (57), then every implied volatility of the calls at large strikes satisfies the formula; for instance for w(x) = x, the scale of exponential tails.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.PiterbargConjecture\n\nopen MathFin MeasureTheory Filter Set MathFin.Contracts\nopen scoped NNReal\n\n/-- Piterbarg's formula holds in every market of Gulisashvili's class (a stock-price model,\n`Market.IsStockPriceModel`, at a rate `r ≥ 0`: the numéraire `e^{rt}`, a pricing measure up to\nevery horizon, an asset that starts almost surely at a positive constant and is nonnegative at\nevery date, calls of every positive maturity worth something), at every maturity at which the\nasset has all moments finite and for every implied volatility at large strikes, exactly when the\nscale has no sharp rises (Gulisashvili's condition (57)). -/\ntheorem piterbarg_formula_iff_no_sharp_rises_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) :\n    (∀ (Ω : Type) [MeasurableSpace Ω] (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ)\n        (T : ℝ≥0) (I : ℝ → ℝ), 0 ≤ r → M.IsStockPriceModel Q r x₀ → 0 < T →\n        (∀ k : ℕ, Integrable (fun ω ↦ M.asset () T ω ^ k) Q) →\n        M.IsLargeStrikeImpliedVol Q r T I → M.PiterbargFormula Q w T I) ↔ HasNoSharpRises w :=\n  MathFin.forall_piterbargFormula_iff_hasNoSharpRises hmono hpos hw\n\n/-- If the scale has sharp rises, some probability law on the positive reals with a density, all\nmoments and unbounded support refutes Piterbarg's formula, at every rate and maturity `T > 0`, in\na stock-price model whose asset starts at its initial price in every scenario and has that law\nat `T`. -/\ntheorem piterbarg_sharp_rises_necessary_thm {w : ℝ → ℝ} (hmono : MonotoneOn w (Ioi 0))\n    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)\n    (h : ¬HasNoSharpRises w) :\n    ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧\n      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧\n      ∀ (r : ℝ) (T : ℝ≥0), 0 < T →\n        ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),\n          M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧\n          Q.map (M.asset () T) = ρ ∧ (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧\n          ∀ I, M.IsLargeStrikeImpliedVol Q r T I → ¬M.PiterbargFormula Q w T I :=\n  MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises hmono hpos hw h\n\n/-- Piterbarg's formula holds for a scale with no sharp rises in every market with a nonnegative\nasset at the maturity and a positive price of the asset delivered at the maturity, under a\npricing measure up to the maturity; the asset may vanish with positive probability. -/\ntheorem piterbarg_formula_of_no_sharp_rises_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {w I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q)\n    (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)\n    (h57 : HasNoSharpRises w) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :\n    M.PiterbargFormula Q w T I :=\n  MathFin.Market.piterbargFormula_of_hasNoSharpRises hN hQ hmono hw h57 hT hnn hS hI\n\n/-- Piterbarg's formula holds in the scale `w x = x` of exponential tails, in every market with a\nnonnegative asset at the maturity and a positive price of the asset delivered at the maturity,\nunder a pricing measure. -/\ntheorem piterbarg_formula_exponential_scale_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} {I : ℝ → ℝ}\n    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)\n    (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω) (hS : 0 < M.price Q (.pay T (.obs () T)))\n    (hI : M.IsLargeStrikeImpliedVol Q r T I) : M.PiterbargFormula Q id T I :=\n  MathFin.Market.piterbargFormula_id hN hQ hT hnn hS hI\n"
+      },
+      "metadata": {
+        "reference": "Gulisashvili (2010), arXiv:1007.5353v1, Section 1 (the standing assumptions and the class PF_∞) and Section 4: condition (57), Lemma 4.3, Theorem 4.2 and Remark 4.5 (sufficiency of the condition). The preprint closes the section with a scale for which (57) fails, (63)–(65); that the formula then fails for some law is not in it",
+        "citations": [
+          {
+            "key": "Gulisashvili2010",
+            "locator": "Section 1 (standing assumptions, PF_∞); Section 4, (57), Lemma 4.3, Theorem 4.2, Remark 4.5, (63)–(65)"
+          },
+          {
+            "key": "Piterbarg2004"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Sufficiency (Market.piterbargFormula_of_hasNoSharpRises, Gulisashvili's Remark 4.5): under (57) the two indices of the law of the asset at T agree (entry mf-exp-moment-indices-agree-iff-no-sharp-rises, which allows an atom at 0), and the formula holds exactly when they do (entry mf-piterbarg-formula-iff-indices-agree); it uses a pricing measure up to T, a nonnegative asset at T and a positive price of the asset delivered at T, and neither the moments nor the other maturities. In a market of the class that price is the spot x₀ (Market.IsStockPriceModel.price_pay_obs). The moments are in the statement of (i) so that the refuting law of the necessity half is of the class the equivalence is about. Necessity: a scale with sharp rises carries a law with a density, all moments, unbounded support, exponential-moment index 1 and tail index greater than 1 (exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises, statement (ii) of entry mf-exp-moment-indices-agree-iff-no-sharp-rises: atoms at sharp rises after which the scale gains at most 1 over a short stretch, each spread uniformly over a short interval inside that stretch), and exists_market_not_piterbargFormula_of_lt builds its market: the market of a value revealed at an independent time, uniform on (0, T] (entry mf-revealed-value-market, Market.exists_isStockPriceModel_map_asset_eq), with an implied volatility at large strikes (Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol) that fails the formula (Market.not_piterbargFormula_of_lt). In the statement the law, the market and the measure are bare existentials; their form is in the proof. In (i) the proof of necessity takes the rate 0 and the maturity 1; (ii) gives a refuting market at every rate and maturity. The condition is necessary for the formula to hold for every law, not for a given one: a law can satisfy the formula for a scale with sharp rises. The quantifier over markets ranges over sample spaces in Type; the refuting market lives on the plane ℝ × ℝ. The class asks for positive calls at every strike, where the paper's PF_∞ asks for strikes K ≥ x₀e^{rT} only (the two agree: under the money-market numéraire and a pricing measure a call struck lower is worth at least as much, Market.IsPricingMeasure.antitone_price_europeanCall, so, with the other conditions of the class, calls of every positive maturity that are worth something at arbitrarily large strikes give a stock-price model, Market.IsStockPriceModel.of_frequently_price_europeanCall_pos, statement (ii) of entry mf-revealed-value-market), and for a rate r ≥ 0, as the paper does; sufficiency (iii) holds at every real rate, and the refuting markets of (ii) exist at every real rate. In the class the asset is nonnegative in every scenario; sufficiency (iii) asks this almost surely and at the maturity only. The class asks the start at x₀ almost surely, as the paper does; the refuting markets of (ii) start at x₀ in every scenario. As in mf-piterbarg-formula-counterexample, whether the necessity is already in print (the journal version of the paper and the later literature were seen only through search-result summaries of their abstracts, and none was read) was not checked. Lives in MathFin/Models/ModelFree/PiterbargConjecture.lean, MathFin/Probability/Laws/SharpRises.lean and MathFin/Pricing/RevealedMarket.lean. Axioms-clean."
+      }
+    }
+  ]
+}
