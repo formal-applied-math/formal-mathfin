@@ -129,7 +129,8 @@ lemma derivative_bsSpotPoly (j : ℕ) (w : ℝ) :
 
 lemma eval_bsSpotPoly_succ (j : ℕ) (x w : ℝ) :
     (bsSpotPoly (j + 1) w).eval x
-      = (derivative (bsSpotPoly j w)).eval x - (x + ((j : ℝ) + 1) * w) * (bsSpotPoly j w).eval x := by
+      = (derivative (bsSpotPoly j w)).eval x
+        - (x + ((j : ℝ) + 1) * w) * (bsSpotPoly j w).eval x := by
   simp [bsSpotPoly_succ]
 
 /-- The first polynomial: `P_1 = −(X + w)`, so the third spot derivative (the speed of
@@ -210,15 +211,18 @@ private lemma hasDerivAt_coeff_step (j : ℕ) {f : ℝ → ℝ[X]} {f' : ℝ[X]}
     have hB := hc.mul (hf 0)
     refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun v ↦ ?_)
-    · simp [coeff_sub, coeff_derivative, coeff_C_mul, coeff_X_add_C_mul_zero] <;> ring
-    · simp [coeff_sub, coeff_derivative, coeff_X_add_C_mul_zero] <;> ring
+    · simp [coeff_derivative] <;> ring
+    · simp [coeff_derivative] <;> ring
   | succ i =>
     have hA := (hf (i + 1 + 1)).mul_const (((i + 1 : ℕ) : ℝ) + 1)
     have hB := (hf i).add (hc.mul (hf (i + 1)))
     refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
       (Filter.Eventually.of_forall fun v ↦ ?_)
-    · simp [coeff_sub, coeff_derivative, coeff_C_mul, coeff_X_add_C_mul_succ] <;> ring
-    · simp [coeff_sub, coeff_derivative, coeff_X_add_C_mul_succ] <;> ring
+    · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
+        coeff_C_mul, coeff_X_add_C_mul_succ]
+      ring
+    · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
+        coeff_X_add_C_mul_succ]
 
 private lemma hasDerivAt_coeff_bsSpotPoly (j : ℕ) (w : ℝ) :
     ∀ i, HasDerivAt (fun v ↦ (bsSpotPoly j v).coeff i) ((bsSpotPolyDw j w).coeff i) w := by
@@ -296,7 +300,7 @@ lemma bsSpotPolyDw_relation (n : ℕ) (w : ℝ) :
     have h2 : bsSpotPoly (0 + 2) w = (X + C w) * (X + 2 * C w) - 1 := bsSpotPoly_two w
     have h1 : bsSpotPoly (0 + 1) w = -(X + C w) := bsSpotPoly_one w
     rw [h2, h1, bsSpotPolyDw_zero, bsSpotPoly_zero]
-    simp only [Nat.cast_zero, zero_add, mul_zero, one_mul, map_mul, map_pow, map_one, map_add,
+    simp only [Nat.cast_zero, zero_add, mul_zero, one_mul, map_mul, map_pow, map_add,
       map_ofNat]
     ring
   | succ n ih =>
@@ -361,7 +365,7 @@ private lemma hasDerivAt_spotPolyForm_succ {K r σ τ : ℝ} (hK : 0 < K) (hσ :
     push_cast
     ring
   have hquot := hN.div hden (by positivity)
-  try simp only [Pi.mul_apply] at hquot
+  simp only [Pi.mul_apply] at hquot
   rw [eval_bsSpotPoly_succ]
   convert hquot using 1
   field_simp

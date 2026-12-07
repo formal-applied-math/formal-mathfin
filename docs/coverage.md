@@ -47,23 +47,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
-### The spot-derivative ladder of the Black-Scholes call (2026-12-06)
+### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
-price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
+price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
 `MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
 every k >= 2 spot derivative (`iteratedDeriv_add_two_bsV_eq_spotPoly`:
-`phi(d1) P_{k-2}(d1, sigma sqrt tau) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the
-recursion `P_0 = 1`, `P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`, defined by `deriv`), the same
-ladder for the call's market price in the Black-Scholes market as a function of the spot
+`phi(d1) P_{k-2}(d1) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly j w` a polynomial in `R[X]`
+defined by the recursion `P_0 = 1`, `P_{j+1} = P_j' - (X + (j+1) w) P_j`), the same ladder for
+the call's market price in the Black-Scholes market as a function of the spot
 (`iteratedDeriv_add_two_price_eq_spotPoly`, through `price_europeanCall_constGirsanovMeasure`),
-and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at the delta and gamma
-levels (`hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`), stated in the time to maturity
-with the spot derivatives of order 2, 3 and 4 as `iteratedDeriv` of the price. Not proved,
-disclosed in the entry's scope: that `bsSpotPoly j` is a polynomial in its first argument, the
-differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of `bsSpotPoly`,
-whose recursion does not close on the `x`-recursion alone), and the martingale property of the
-exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
+the identity `P_j = (-1)^j He_j` at `w = 0` with Mathlib's `Polynomial.hermite`
+(`bsSpotPoly_zero_right`), and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at
+every order (`hasDerivAt_iteratedDeriv_bsV_pde`; `k = 0` the delta level, `k = 1` the gamma
+level), stated in the time to maturity with the spot derivatives of order `k+1`, `k+2`, `k+3` as
+`iteratedDeriv` of the price. The proof differentiates the closed form in the time to maturity
+through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of `bsSpotPoly`
+being the polynomial `bsSpotPolyDw`, with `w ∂_w P_n` a combination of `P_n, P_{n+1}, P_{n+2}`
+(`bsSpotPolyDw_relation`). Not proved, disclosed in the entry's scope: the martingale property of
+the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
 form).
 
 ### Change-of-numeraire drift rule, one Wiener direction (2026-12-06)
