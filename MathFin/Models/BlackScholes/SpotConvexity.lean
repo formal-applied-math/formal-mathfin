@@ -18,7 +18,7 @@ public import Mathlib.RingTheory.Smooth.Flat
 is its spot-direction dual at the two scales that make sense for `S`:
 
 1. **Payoff level**, `S ↦ max(S − K, 0)`: the positive part of an affine
-   function is convex (`convexOn_call_payoff_spot`, in `Probability/Laws/ConvexOrder.lean`).
+   function is convex (`convexOn_call_payoff_spot`, in `Probability/Analysis/CallPayoff.lean`).
 2. **Continuous price level**, `S ↦ bsV K r σ S τ`: strictly convex on `(0, ∞)`
    by the second-derivative test — gamma is positive
    (`hasDerivAt_deriv_bsV_S` + `strictConvexOn_of_deriv2_pos'`).

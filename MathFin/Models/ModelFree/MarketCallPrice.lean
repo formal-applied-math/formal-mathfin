@@ -59,7 +59,7 @@ theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace 
     (hmean : ∫ ω, X ω ∂μ = 1) :
     IsNormalizedCallPrice fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ := by
   have hint (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
+    integrable_call hX k
   refine .of_convexOn ((convexOn_integral_call hX).subset (subset_univ _) (convex_Ioi 0))
     (fun K _ ↦ max_le ?_ (integral_nonneg fun ω ↦ le_max_right _ _))
     (fun K hK ↦ ?_) ?_

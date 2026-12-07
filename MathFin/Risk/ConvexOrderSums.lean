@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Probability.Laws.ConvexOrder
 public import MathFin.Risk.ExpectedShortfall
 public import Mathlib.Probability.HasLaw
@@ -72,11 +73,11 @@ theorem expectedShortfall_le_of_convexOrder {X : Ω → ℝ} {Y : Ω' → ℝ} (
   have hcall : ∫ ω, max (X ω - c) 0 ∂P ≤ ∫ ω, max (Y ω - c) 0 ∂P' := by
     rw [← integral_map hX.aemeasurable hφ.aestronglyMeasurable,
       ← integral_map hY.aemeasurable hφ.aestronglyMeasurable]
-    exact h.integral_call_le c
+    exact h.callTransform_le c
       ((integrable_map_measure hφ.aestronglyMeasurable hX.aemeasurable).2
-        (hX.sub (integrable_const c)).pos_part)
+        integrable_call hX c)
       ((integrable_map_measure hφ.aestronglyMeasurable hY.aemeasurable).2
-        (hY.sub (integrable_const c)).pos_part)
+        integrable_call hY c)
   calc expectedShortfall X P α ≤ rockafellarUryasev X P α c :=
         expectedShortfall_le_rockafellarUryasev hX hα c
     _ ≤ rockafellarUryasev Y P' α c := by

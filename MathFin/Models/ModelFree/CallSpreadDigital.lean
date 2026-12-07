@@ -5,7 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Init
+public import MathFin.Probability.Analysis.CallPayoff
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Topology.Separation.CompletelyRegular
 public import Mathlib.Topology.Algebra.Group.Order
@@ -16,14 +18,12 @@ public import Mathlib.Topology.Algebra.Group.Order
 A bull-call spread long `1/h` calls struck at `K` and short `1/h` calls struck at `K + h` pays
 `((X − K)⁺ − (X − K − h)⁺)/h`. The payoff lies in `[0, 1]` (it is nonnegative because the call
 payoff is antitone in the strike, `bull_call_spread_payoff_le`), and its absolute value is at most
-`1` because the call payoff is `1`-Lipschitz in the strike (`abs_call_payoff_sub_le`). As `h ↓ 0`
+`1` because the call payoff is `1`-Lipschitz in the strike (`abs_call_payoff_sub_le`, in `Probability/Analysis/CallPayoff.lean`). As `h ↓ 0`
 it tends to the digital payoff `1_{X > K}`. So in any model, minus the right strike derivative of
 the call price is the price of the event `X > K`, and the call prices at every strike determine
 the law of the underlying. This is the first-order form of Breeden and Litzenberger (1978), for any
 law with a finite mean, not only the lognormal one.
 
-* `abs_call_payoff_sub_le`: `|(x − k₁)⁺ − (x − k₂)⁺| ≤ |k₁ − k₂|`, the bound that dominates every
-  call spread and every strike difference quotient below.
 * `tendsto_call_spread`: `(C(K) − C(K + h))/h → μ {X > K}` as `h ↓ 0`, where
   `C(k) = ∫ (X − k)⁺ dμ`, for a measurable, integrable `X` under a finite measure `μ` (dominated
   convergence).
@@ -46,7 +46,6 @@ Gaussian integral. The second-order form, the lognormal density as the second st
 
 ## Main results
 
-* `abs_call_payoff_sub_le`: `|(x − k₁)⁺ − (x − k₂)⁺| ≤ |k₁ − k₂|`.
 * `tendsto_call_spread`: for a measurable integrable `X` under a finite measure, the bull-call
   spread `(C(K) − C(K + h))/h` tends to `μ {K < X}` as `h ↓ 0`.
 * `tendsto_call_spread_left`: the spread `(C(K − h) − C(K))/h` tends to `μ {K ≤ X}` as `h ↓ 0`.
@@ -75,12 +74,6 @@ namespace MathFin
 open MeasureTheory Filter Set
 open scoped Topology
 
-/-- **The call payoff is `1`-Lipschitz in the strike**: `|(x − k₁)⁺ − (x − k₂)⁺| ≤ |k₁ − k₂|`
-(Mathlib's `abs_max_sub_max_le_abs`). -/
-lemma abs_call_payoff_sub_le (x k₁ k₂ : ℝ) :
-    |max (x - k₁) 0 - max (x - k₂) 0| ≤ |k₁ - k₂| :=
-  (abs_max_sub_max_le_abs _ _ _).trans_eq (by rw [sub_sub_sub_cancel_left, abs_sub_comm])
-
 /-- **A digital is a limit of call spreads.** For a measurable, integrable `X` under a finite
 measure `μ`, the bull-call spread `(C(K) − C(K + h))/h`, where `C(k) = ∫ (X − k)⁺ dμ`, tends to
 `μ {X > K}` as `h ↓ 0`: minus the right strike derivative of the undiscounted call price is the
@@ -92,7 +85,7 @@ theorem tendsto_call_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measur
     Tendsto (fun h ↦ (∫ ω, max (X ω - K) 0 ∂μ - ∫ ω, max (X ω - (K + h)) 0 ∂μ) / h) (𝓝[>] 0)
       (𝓝 (μ.real {ω | K < X ω})) := by
   have hcall (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
+    integrable_call hX k
   have hspread : (fun h ↦ (∫ ω, max (X ω - K) 0 ∂μ - ∫ ω, max (X ω - (K + h)) 0 ∂μ) / h)
       = fun h ↦ ∫ ω, (max (X ω - K) 0 - max (X ω - (K + h)) 0) / h ∂μ := by
     funext h
@@ -162,7 +155,7 @@ theorem tendsto_call_spread_left {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : M
     Tendsto (fun h ↦ (∫ ω, max (X ω - (K - h)) 0 ∂μ - ∫ ω, max (X ω - K) 0 ∂μ) / h) (𝓝[>] 0)
       (𝓝 (μ.real {ω | K ≤ X ω})) := by
   have hcall (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
+    integrable_call hX k
   have hspread : (fun h ↦ (∫ ω, max (X ω - (K - h)) 0 ∂μ - ∫ ω, max (X ω - K) 0 ∂μ) / h)
       = fun h ↦ ∫ ω, (max (X ω - (K - h)) 0 - max (X ω - K) 0) / h ∂μ := by
     funext h
@@ -208,7 +201,7 @@ theorem hasDerivAt_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : M
   rw [← integral_indicator_one hset, ← integral_neg]
   refine (hasDerivAt_integral_of_dominated_loc_of_lip (F := fun k ω ↦ max (X ω - k) 0)
     (F' := fun ω ↦ -{ω | K < X ω}.indicator 1 ω) (bound := fun _ ↦ 1) univ_mem
-    (Eventually.of_forall fun k ↦ ?_) (hX.sub (integrable_const K)).pos_part
+    (Eventually.of_forall fun k ↦ ?_) integrable_call hX K
     (measurable_one.indicator hset).neg.aestronglyMeasurable
     (ae_of_all _ fun ω ↦ (LipschitzWith.of_dist_le_mul fun k₁ k₂ ↦ ?_).lipschitzOnWith)
     (integrable_const 1) ?_).2
