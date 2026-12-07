@@ -23,23 +23,32 @@ discounted bond price and `a` its drift.
 
 ## Main results
 
-* `forall_driftPath_eq_zero_iff`: for a rate with continuous path, the drift path vanishes at all
-  times iff the rate vanishes on `(0, ∞)` (the fundamental theorem of calculus).
-* `locallyBoundedVariationOn_driftPath`: the drift path of a rate with continuous path has locally
-  bounded variation.
+* `forall_le_driftPath_eq_zero_iff`, `forall_driftPath_eq_zero_iff`: for a rate with continuous
+  path, the drift path vanishes at all times up to a horizon `T` (all times) iff the rate vanishes
+  on `(0, T]` (on `(0, ∞)`): the fundamental theorem of calculus.
+* `locallyBoundedVariationOn_driftPath`, `locallyBoundedVariationOn_driftPath_comp`: the drift path
+  of a rate with continuous path has locally bounded variation, also read through a monotone clock
+  such as `t ↦ min t T`.
 * `isLocalMartingale_iff_drift_eq_zero`: **`X − X₀` is a local martingale iff the drift rate
   vanishes**, for `X = X₀ + ∫₀ ᵗa ds + M` almost surely at all times, `M` an adapted continuous
   local martingale starting at `0`, `a` almost surely continuous, on a `P`-complete filtration.
+* `isLocalMartingale_iff_drift_eq_zero_of_horizon`: the same for a drift frozen at a horizon `T`,
+  `X = X₀ + ∫₀^{t ∧ T} a ds + M` on every path, `a` continuous on every path, with no completeness
+  of the filtration: the form the Itô process of `localItoProcess` takes
+  (`ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`).
+* `ae_forall_Ioc_eq_zero_iff_ae_prod`: for a jointly measurable rate, vanishing on `(0, T]` almost
+  surely is `ds ⊗ dP`-almost-everywhere vanishing on `(0, T] × Ω` (Fubini).
 
 ## Scope
 
 The rate `a` is a function of `(s, ω)` with *continuous paths in `s`*, which is the setting of the
 library's Itô processes (`localItoProcess`, `hb_cont`). The vanishing of the drift is stated
-pathwise, `a s ω = 0` for every `s > 0`, almost surely; for a rate that is also jointly measurable
-this is equivalent to `a = 0` `ds ⊗ dP`-almost everywhere (Fubini), which is not proved here. The
-statement is *abstract* in the martingale `M` and in the filtration: it is not instantiated to
-`localItoProcess` (that needs an everywhere-continuous local-martingale version of the Itô integral
-on a complete filtration, and adaptedness of the drift path).
+pathwise, `a s ω = 0` for every `s > 0`, almost surely. Both iff theorems are *abstract* in the
+martingale `M`; the first needs a `P`-complete filtration (the exceptional paths of an almost sure
+decomposition must belong to `𝓕 0`), the second takes the decomposition on every path and needs no
+completeness, which is what the null-augmented Brownian filtration allows (it is complete only for
+the measurable null sets). Their instance at `localItoProcess` is
+`ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`.
 
 ## References
 
