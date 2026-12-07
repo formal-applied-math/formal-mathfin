@@ -154,7 +154,7 @@ integrable.** If `φ : A → Lp ℝ 2 m` is Bochner integrable (`∫ ‖φ u‖ 
 and `ψ` is jointly a.e. strongly measurable with `φ u = ψ u` for almost every `u`, then `ψ` is
 jointly integrable on `ν ⊗ m`: on a finite `m` the section integrals `∫ ‖ψ u‖ dm` are bounded by
 `‖φ u‖₂` times a constant (`integral_norm_le_norm_mul`). -/
-theorem jointIntegrable_of_integrable_lp [SFinite ν] [IsFiniteMeasure m] (φ : A → Lp ℝ 2 m)
+theorem jointIntegrable_of_integrable_lp [IsFiniteMeasure m] (φ : A → Lp ℝ 2 m)
     (hφ : Integrable φ ν) (ψ : A → S → ℝ)
     (hψm : AEStronglyMeasurable (Function.uncurry ψ) (ν.prod m))
     (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) : JointIntegrable ψ ν m := by

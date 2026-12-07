@@ -118,13 +118,14 @@ once for any continuous linear map, and each integral is an instance.
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
 * The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
-  only; the all-`t` form needs continuity of `t ↦ ∫_t^T f(t,u) du`, or `stochFubini_process`'s
-  continuous versions for the whole family), then the bond and discounted-bond dynamics (Itô's
-  formula for the exponential along `ito_formula_adapted_unbounded_process`, whose input is a
-  `localItoProcess`) and the equivalence of `α* = ½σ*²` with the local-martingale property of the
-  discounted bond (steps 2 to 4). The direction "local martingale ⇒ zero drift" needs uniqueness of
-  the semimartingale decomposition (a continuous local martingale of finite variation is constant),
-  which neither Mathlib nor BrownianMotion has; step 5 is proved as a deterministic identity.
+  only; the all-`t` form can now go through `stochFubini_process`, which since #444 holds with no
+  hypothesis on the versions), then the bond and discounted-bond dynamics (Itô's formula for the
+  exponential along `ito_formula_adapted_unbounded_process`, whose input is a `localItoProcess`)
+  and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
+  (steps 2 to 4). The direction "local martingale ⇒ zero drift" rests on the uniqueness of the
+  semimartingale decomposition, now proved (`ae_forall_eq_of_decomposition`) and applied in
+  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`, which is abstract in the martingale; its
+  instance at `localItoProcess` is #154. Step 5 is proved as a deterministic identity.
 * The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
   derivation of the Ho–Lee and Vasicek/Hull–White bond prices
   (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient
