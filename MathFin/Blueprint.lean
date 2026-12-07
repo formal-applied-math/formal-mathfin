@@ -42,7 +42,8 @@ import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-import MathFin.Probability.Brownian.Ito.DriftUniqueness
+import MathFin.Probability.Martingales.DriftUniqueness
+import MathFin.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
@@ -539,8 +540,24 @@ attribute [blueprint "thm:local-martingale-iff-zero-drift"
   X_0$ is a local martingale if and only if, almost surely, $a_s = 0$ for every $s > 0$. The
   drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
   decomposition applies, and a continuous rate with vanishing primitive vanishes. The statement is
-  abstract in $M$; it is not yet instantiated to the library's Itô integral process. -/)]
+  abstract in $M$ and needs the filtration to be $P$-complete; its instance at the library's Itô
+  process, on a finite horizon and for the null-augmented Brownian filtration, is
+  \texttt{thm:ito-process-local-martingale-iff-zero-drift}. -/)]
   MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
+
+attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
+  (title := "An Itô process is a local martingale iff its drift vanishes")
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths, $\sigma$ and $b$ adapted to
+  its natural filtration with every path continuous (not bounded), $T \ge 0$, and $X$ a process
+  adapted to the null-augmented Brownian filtration, with every path continuous, frozen at $T$, and
+  almost surely equal at every $t \le T$ to the Itô process $x_0 + \int_0^t b\,ds + \int_0^t
+  \sigma\,dB$ built from the clipped $L^2$ integrals. Then $X - X_0$ is a local martingale if and
+  only if, almost surely, $b_s = 0$ for every $s \in (0, T]$; for the jointly measurable rate $b$
+  this is $b = 0$ for $ds \otimes dP$ on $(0, T] \times \Omega$. Such a version exists, $X = x_0 +
+  \int_0^{t \wedge T} b\,ds + M$ with $M$ the repaired Itô integral, and the proof is the
+  uniqueness of the semimartingale decomposition for it. The statement is for a version of the
+  process, continuous on every path, on the horizon $[0, T]$ only. -/)]
+  MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
   (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")

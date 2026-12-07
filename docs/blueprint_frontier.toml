@@ -244,7 +244,7 @@ family = "term"
 label = "thm:hjm-drift-condition"
 title = "HJM drift condition"
 statement = "In the HJM model the discounted bond price is a local martingale if and only if the drift satisfies α = σ∫σ, stated in integrated and pointwise form and with its converse."
-uses = ["thm:hjm-bond-dynamics", "def:hjm-model", "thm:local-martingale-iff-zero-drift"]
+uses = ["thm:hjm-bond-dynamics", "def:hjm-model", "thm:ito-process-local-martingale-iff-zero-drift"]
 core = ["mf-hjm-drift-condition-core"]
 area = "valuation/term"
 family = "term"
