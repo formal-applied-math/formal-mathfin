@@ -78,11 +78,12 @@ theorem stronglyMeasurable_uncurry_index {ρ : ℕ → Ω → E} (hρ : ∀ j, S
   refine stronglyMeasurable_of_tendsto (atTop : Filter ℕ)
     (f := fun N q ↦ ∑ j ∈ Finset.range N, ((fun q : A × Ω ↦ idx q.1) ⁻¹' {j}).indicator
       (fun q : A × Ω ↦ ρ j q.2) q) (fun N ↦ ?_) (tendsto_pi_nhds.2 fun q ↦ ?_)
-  · exact Finset.stronglyMeasurable_sum _ fun j _ ↦
+  · convert Finset.stronglyMeasurable_sum (Finset.range N) fun j _ ↦
       ((hρ j).comp_measurable measurable_snd).indicator
-        ((measurableSet_singleton j).preimage (hidx.comp measurable_fst))
+        ((measurableSet_singleton j).preimage (hidx.comp measurable_fst)) using 1
+    ext q
+    simp [Finset.sum_apply]
   · refine tendsto_atTop_of_eventually_const (i₀ := idx q.1 + 1) fun N hN ↦ ?_
-    dsimp only
     rw [Finset.sum_eq_single (idx q.1)]
     · simp [Set.indicator]
     · intro j _ hj
@@ -104,7 +105,7 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
   classical
   rcases isEmpty_or_nonempty A with hA | hA
   · exact ⟨fun _ ↦ 0, stronglyMeasurable_const, fun u ↦ isEmptyElim u⟩
-  borelize (Lp E p μ)
+  borelize ↥(Lp E p μ)
   haveI : SeparableSpace (range F) := hF.isSeparable_range.separableSpace
   haveI : Nonempty (range F) := ⟨⟨F hA.some, mem_range_self _⟩⟩
   -- a dense sequence of the range of `F`
@@ -227,9 +228,9 @@ theorem exists_measurable_continuousMap_version {X : K → Ω → ℝ} (hX : ∀
   obtain ⟨N, hN, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.1 hc)
   have hcont (ω : Ω) : Continuous fun s ↦ if ω ∈ N then (0 : ℝ) else X s ω := by
     by_cases h : ω ∈ N
-    · simp only [h, if_true]
+    · simp only [h, ite_true]
       exact continuous_const
-    · simp only [h, if_false]
+    · simp only [h, ite_false]
       by_contra hnc
       exact h (hN hnc)
   refine ⟨fun ω ↦ ContinuousMap.mkD (fun s ↦ if ω ∈ N then 0 else X s ω) 0, ?_, ?_⟩
