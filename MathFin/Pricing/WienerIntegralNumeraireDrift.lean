@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -26,7 +26,8 @@ a statement about the library's `T`-forward measure
 
 ## Main definitions
 
-* `truncKernel`: the rate kernel `f` stopped at `u`, its `L²` class on `(0, T]`.
+* `stoppedKernel`: the rate kernel `f` stopped at `u`, its `L²` class on `(0, T]`
+  (`stoppedKernel_self`: stopping at the horizon changes nothing).
 
 ## Main results
 
@@ -174,55 +175,6 @@ private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
     rw [hx, Real.coe_toNNReal', max_eq_left hx0.1.le]
   exact integral_congr_ae hcongr
 
-/-- A predicate that holds off a `volume.restrict`-null set of kernels holds at the time
-coordinate of `trimMeasureT`-almost every point: the disagreement set pulled back through
-`coe ∘ fst` is predictable-measurable and product-null. -/
-private lemma ae_slice_of_null {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t)) {Q : ℝ → Prop}
-    (hDm : MeasurableSet {x : ℝ | ¬ Q x})
-    (hD0 : volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)) {x : ℝ | ¬ Q x} = 0) :
-    ∀ᵐ p ∂(trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)),
-    Q (p.1 : ℝ) := by
-  have hpre : timeMeasureT T (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) = 0 := by
-    rw [(measurePreserving_coe_timeMeasureHorizon T).measure_preimage hDm.nullMeasurableSet]
-    exact hD0
-  set S : Set (ℝ≥0 × Ω) :=
-    (((↑) : ℝ≥0 → ℝ) ∘ (Prod.fst : ℝ≥0 × Ω → ℝ≥0)) ⁻¹' {x : ℝ | ¬ Q x} with hSdef
-  have hSm : MeasurableSet[(ItoIntegralL2.natFiltration hWmeas).predictable] S :=
-    hDm.preimage ((measurable_coe_nnreal_real).comp
-      (measurable_fst_predictable (ItoIntegralL2.natFiltration hWmeas)))
-  have hSmProd : MeasurableSet S :=
-    hDm.preimage ((measurable_coe_nnreal_real).comp measurable_fst)
-  have hA0 : trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas) S =
-      0 := by
-    rw [trimMeasureT, trim_measurableSet_eq
-      (ItoIntegralL2.natFiltration hWmeas).predictable_le_prod hSm,
-      Measure.prod_apply hSmProd]
-    have hslicemeas : ∀ x : ℝ≥0, μ ((Prod.mk x) ⁻¹' S)
-        = (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}).indicator (fun _ => (1 : ℝ≥0∞)) x := by
-      intro x
-      by_cases h : x ∈ ((↑) : ℝ≥0 → ℝ) ⁻¹' {y : ℝ | ¬ Q y}
-      · have hfull : (Prod.mk x) ⁻¹' S = (Set.univ : Set Ω) := by
-          ext ω
-          simpa [hSdef, Set.mem_preimage, Function.comp_apply] using h
-        rw [hfull, measure_univ]
-        exact (Set.indicator_of_mem (f := fun _ : ℝ≥0 => (1 : ℝ≥0∞)) h).symm
-      · have hempty : (Prod.mk x) ⁻¹' S = (∅ : Set Ω) := by
-          ext ω
-          simpa [hSdef, Set.mem_preimage, Function.comp_apply] using h
-        rw [hempty, measure_empty]
-        exact (Set.indicator_of_notMem (f := fun _ : ℝ≥0 => (1 : ℝ≥0∞)) h).symm
-    have hinner : MeasurableSet (((↑) : ℝ≥0 → ℝ) ⁻¹' {x : ℝ | ¬ Q x}) :=
-      hDm.preimage measurable_coe_nnreal_real
-    simp_rw [hslicemeas]
-    rw [lintegral_indicator hinner, lintegral_one, Measure.restrict_apply_univ, hpre]
-  refine (ae_iff).mpr ?_
-  have hseq : {p : ℝ≥0 × Ω | ¬ Q (p.1 : ℝ)} = S := by
-    ext p
-    simp only [hSdef, Set.mem_preimage, Function.comp_apply]
-    rfl
-  rw [hseq]
-  exact hA0
-
 /-- The `Lp` realization of the deterministic bounded continuous process `(s, ω) ↦ -h (s : ℝ)` is
 the embedded kernel `-h`: the Itô side of the Girsanov density reads the Wiener kernel. -/
 private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t))
@@ -231,90 +183,11 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
     processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simpa using hbdd (t : ℝ))
-      = detEmbed (μ := μ) T hWmeas (-(MemLp.toLp h hmem)) := by
-  refine Lp.ext ?_
-  set D' : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-    -(MemLp.toLp h hmem) with hD'def
-  have hp : ⇑(processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
-        (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
-        (fun t _ ↦ by simpa using hbdd (t : ℝ)))
-      =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦ -h (p.1 : ℝ)) :=
-    processToLp_coeFn T hWmeas (fun t ↦ stronglyMeasurable_const)
-      (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg) (fun t _ ↦ by simpa using hbdd (t : ℝ))
-  have hdet : ⇑(detEmbed (μ := μ) T hWmeas D')
-      =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦ ⇑D' (p.1 : ℝ)) := by
-    have h1 : ⇑(detEmbed (μ := μ) T hWmeas D')
-        =ᵐ[trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)] (fun p ↦
-          ⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-            (measurePreserving_coe_timeMeasureHorizon T) D') (p.1 : ℝ≥0)) :=
-      Lp.coeFn_compMeasurePreserving _ (measurePreserving_fst_trimMeasure (μ := μ) T hWmeas)
-    have hBm : MeasurableSet {s : ℝ≥0 |
-        ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-              (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-            = ⇑D' ((s : ℝ≥0) : ℝ))} :=
-      measurableSet_eq_fun
-        (Lp.stronglyMeasurable (Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-          (measurePreserving_coe_timeMeasureHorizon T) D')).measurable
-        ((Lp.stronglyMeasurable D').measurable.comp
-          measurable_coe_nnreal_real) |>.compl
-    have hB0 : timeMeasureT T {s : ℝ≥0 |
-        ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-              (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-            = ⇑D' ((s : ℝ≥0) : ℝ))} = 0 :=
-      (ae_iff).mp (Lp.coeFn_compMeasurePreserving D'
-        (measurePreserving_coe_timeMeasureHorizon T))
-    have hDpm : MeasurableSet {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
-            = ⇑D' ((Real.toNNReal x : ℝ)))} := hBm.preimage (Measurable.real_toNNReal measurable_id)
-    have hd0 : volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))
-        {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
-            = ⇑D' ((Real.toNNReal x : ℝ)))} = 0 := by
-      have hsub : {x : ℝ | ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-              (measurePreserving_coe_timeMeasureHorizon T) D') (Real.toNNReal x)
-            = ⇑D' ((Real.toNNReal x : ℝ)))} ∩ Set.Ioc (0 : ℝ) (T : ℝ)
-          ⊆ ((Real.toNNReal) ⁻¹' {s : ℝ≥0 |
-              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-                  = ⇑D' ((s : ℝ≥0) : ℝ))}) := by
-        intro x hx
-        obtain ⟨hx1, hx2⟩ := hx
-        simp only [Set.mem_ofPred_eq, Set.mem_preimage] at hx1 ⊢
-        have hx0 : (0 : ℝ) ≤ x := hx2.1.le
-        rw [Real.toNNReal_of_nonneg hx0] at hx1 ⊢
-        exact hx1
-      rw [Measure.restrict_apply hDpm]
-      refine measure_mono_null (fun x hx => Set.mem_inter (hsub hx) hx.2) ?_
-      have h2 : volume ((Real.toNNReal ⁻¹' {s : ℝ≥0 |
-              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-                  = ⇑D' ((s : ℝ≥0) : ℝ))}) ∩ Set.Ioc (0 : ℝ) (T : ℝ)) = 0 := by
-        have htp : MeasurableSet (Real.toNNReal ⁻¹' {s : ℝ≥0 |
-              ¬(⇑(Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ)
-                    (measurePreserving_coe_timeMeasureHorizon T) D') (s : ℝ≥0)
-                  = ⇑D' ((s : ℝ≥0) : ℝ))}) :=
-          hBm.preimage (Measurable.real_toNNReal measurable_id)
-        rw [← Measure.restrict_apply htp,
-          ← (measurePreserving_coe_timeMeasureHorizon T).measure_preimage
-            htp.nullMeasurableSet]
-        simpa [Real.toNNReal_coe] using hB0
-      exact h2
-    have h4 := ae_slice_of_null (μ := μ) hWmeas hDpm hd0
-    filter_upwards [h1, h4] with p h1' h4'
-    rw [h1']
-    rw [Real.toNNReal_coe] at h4'
-    exact h4'
-  have hsneg : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (ItoIntegralL2.natFiltration hWmeas)),
-      ⇑D' (p.1 : ℝ) = -h (p.1 : ℝ) := by
-    refine ae_slice_of_null hWmeas
-      (measurableSet_eq_fun (Lp.stronglyMeasurable D').measurable
-        hcont.measurable.neg |>.compl) ?_
-    have hneg : ⇑(MemLp.toLp (fun x : ℝ ↦ -h x) hmem.neg)
-        =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] (fun x : ℝ ↦ -h x) := hmem.neg.coeFn_toLp
-    rw [hD'def, ← MemLp.toLp_neg]
-    exact (ae_iff).mp hneg
-  filter_upwards [hp, hdet, hsneg] with p h1 h2 h3
-  rw [h1, h2, h3]
+      = detEmbed (μ := μ) T hWmeas (-(MemLp.toLp h hmem)) :=
+  Lp.ext <| (processToLp_coeFn (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
+    (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
+    (fun t _ ↦ by simpa using hbdd (t : ℝ))).trans
+      (coeFn_detEmbed (μ := μ) T hWmeas hmem.neg).symm
 
 /-- **The change-of-numeraire drift rule: the compensated driver is Brownian.** Under the
 numeraire measure of two Wiener-represented numeraires (the log-ratio kernel
@@ -399,12 +272,20 @@ theorem numeraireMeasure_wiener_isBrownianOn
 
 /-- The rate kernel `f` stopped at `u`: the `L²` class on `(0, T]` of `f · 𝟙_{(0, u]}` (the
 indicator saturates at `T`). Its Wiener integral is the rate's position at time `u ⊓ T`. -/
-noncomputable def truncKernel (u : ℝ≥0) (T : ℝ≥0)
+noncomputable def stoppedKernel (u : ℝ≥0) (T : ℝ≥0)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
   MemLp.toLp (Set.indicator (Set.Ioc (0 : ℝ) (u : ℝ)) ⇑f)
     ((eLpNorm_indicator_le (⇑f) (MeasurableSet.nullMeasurableSet measurableSet_Ioc)).trans_lt
       (Lp.eLpNorm_lt_top f))
+
+/-- Stopping the kernel at the horizon `T` changes nothing. -/
+lemma stoppedKernel_self (T : ℝ≥0) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
+    stoppedKernel T T f = f := by
+  unfold stoppedKernel
+  refine Lp.ext ((MemLp.coeFn_toLp _).trans ?_)
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+  exact Set.indicator_of_mem hx _
 
 /-- **The normalization hypothesis of the drift rule is satisfiable.** For any probability
 space with a pre-Brownian driver, any horizon, any kernels and any `A₀ > 0`, the value
@@ -451,7 +332,9 @@ and its variance unchanged, `d²·∫₀^{u ⊓ T} f²`:
 
   `drift_B(X)(u) = drift_A(X)(u) + ∫_0^u d⟨X, ln (B/A)⟩`,
 
-the integrated form of Bagaria ch. 6, Theorem 6.8 / eq. 6.13. At `u = T` with the bond as the
+the integrated form of Bagaria ch. 6, Theorem 6.8 / eq. 6.13, for the measure `μ` the
+`A`-numeraire measure (so that `drift_A` of the Wiener integral `∫ f dB` vanishes). At `u = T`
+with the bond as the
 second numeraire the setting overlaps `hasLaw_forwardMeasure_wienerIntegralLp`
 (`Pricing/WienerIntegralForwardMeasure`), whose shift `-c₁ c₂ ⟪f, g⟫` is the corresponding
 one-time quantity; the two statements hold simultaneously in that overlap (the prior law there
@@ -459,9 +342,10 @@ is hypothesized; the one-time statement is not derived from this theorem here). 
 bond-numeraire case, written on
 the library's `forwardMeasure` and with the normalization discharged, is
 `hasLaw_forwardMeasure_wienerIntegralLp_stopped`; the real-rate law
-`realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
-instance at `m_A = ⟪g, g⟫ / 2`, `c_A = -1`, `u = T` (the account exponent is
-`jyRealMeasureAccount`). The constant-kernel case corresponds to the
+`realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is proved from that
+theorem at `m_A = ⟪g, g⟫ / 2`, `c_A = -1`, `u = T` (the account exponent is
+`jyRealMeasureAccount`; `stoppedKernel_self` removes the stopping). The constant-kernel case
+corresponds to the
 constant-`λ` Girsanov law `wienerIntegralLp_hasLaw_girsanov`
 (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`); that law is not derived from this
 statement here. The normalization hypothesis is satisfiable
@@ -475,16 +359,16 @@ theorem hasLaw_numeraireMeasure_wienerIntegralLp
     (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
     (x₀ d : ℝ) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (u : ℝ≥0) :
-    HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (truncKernel u T f) ω)
+    HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (stoppedKernel u T f) ω)
       (gaussianReal (x₀
-          + d * ⟪truncKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ)
-        ((d ^ 2 * ‖truncKernel u T f‖ ^ 2).toNNReal))
+          + d * ⟪stoppedKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ)
+        ((d ^ 2 * ‖stoppedKernel u T f‖ ^ 2).toNNReal))
       (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
         (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀) := by
   rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀.ne'
     B₀ hnorm]
   set hLp : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := c_B • g_B - c_A • g_A with hhLp
-  set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := truncKernel u T f
+  set fU : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := stoppedKernel u T f
   have hlin : ∀ᵐ ω ∂μ, wienerIntegralLp W hW T hLp ω
       = c_B * wienerIntegralLp W hW T g_B ω - c_A * wienerIntegralLp W hW T g_A ω := by
     rw [hhLp]
@@ -579,14 +463,14 @@ theorem integral_numeraireMeasure_wienerIntegralLp
     (hnorm : ∫ ω, Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)
           / Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω) ∂μ = B₀ / A₀)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (u : ℝ≥0) :
-    ∫ ω, wienerIntegralLp W hW T (truncKernel u T f) ω
+    ∫ ω, wienerIntegralLp W hW T (stoppedKernel u T f) ω
         ∂(numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
           (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀)
-      = ⟪truncKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ := by
+      = ⟪stoppedKernel u T f, c_B • g_B - c_A • g_A⟫_ℝ := by
   have hcongr4 : ∀ᵐ ω ∂(numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W
         hW T g_A ω)) (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW T g_B ω)) A₀ B₀),
-      wienerIntegralLp W hW T (truncKernel u T f) ω
-        = 0 + 1 * wienerIntegralLp W hW T (truncKernel u T f) ω :=
+      wienerIntegralLp W hW T (stoppedKernel u T f) ω
+        = 0 + 1 * wienerIntegralLp W hW T (stoppedKernel u T f) ω :=
     Filter.Eventually.of_forall fun ω ↦ by rw [zero_add, one_mul]
   rw [integral_congr_ae hcongr4, (hasLaw_numeraireMeasure_wienerIntegralLp hW T m_A m_B c_A c_B
     g_A g_B A₀ hA₀ B₀ hB₀ hnorm 0 1 f u).integral_eq, integral_id_gaussianReal,
@@ -606,9 +490,9 @@ one-time shift `-c₁c₂⟪f, g⟫` is `hasLaw_forwardMeasure_wienerIntegralLp`
 theorem hasLaw_forwardMeasure_wienerIntegralLp_stopped
     (hW : IsPreBrownianReal W μ) (T : ℝ≥0) (m_A c_A : ℝ)
     (g_A f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (x₀ d : ℝ) (u : ℝ≥0) :
-    HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (truncKernel u T f) ω)
-      (gaussianReal (x₀ - d * c_A * ⟪truncKernel u T f, g_A⟫_ℝ)
-        ((d ^ 2 * ‖truncKernel u T f‖ ^ 2).toNNReal))
+    HasLaw (fun ω ↦ x₀ + d * wienerIntegralLp W hW T (stoppedKernel u T f) ω)
+      (gaussianReal (x₀ - d * c_A * ⟪stoppedKernel u T f, g_A⟫_ℝ)
+        ((d ^ 2 * ‖stoppedKernel u T f‖ ^ 2).toNNReal))
       (forwardMeasure μ fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω)) := by
   obtain ⟨B₀, hB₀, hB₀eq⟩ :=
     exists_numeraireMeasure_wienerIntegralLp_hnorm hW T m_A 0 c_A 0 g_A g_A 1 one_pos
@@ -624,8 +508,8 @@ theorem hasLaw_forwardMeasure_wienerIntegralLp_stopped
           (fun _ ↦ (1 : ℝ)) 1 B₀ :=
     congrArg (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W hW T g_A ω))
       (fun _ ↦ (1 : ℝ)) 1) hP0
-  have hmean : x₀ + d * ⟪truncKernel u T f, (0 : ℝ) • g_A - c_A • g_A⟫_ℝ
-      = x₀ - d * c_A * ⟪truncKernel u T f, g_A⟫_ℝ := by
+  have hmean : x₀ + d * ⟪stoppedKernel u T f, (0 : ℝ) • g_A - c_A • g_A⟫_ℝ
+      = x₀ - d * c_A * ⟪stoppedKernel u T f, g_A⟫_ℝ := by
     rw [zero_smul, zero_sub, inner_neg_right, real_inner_smul_right]
     ring
   rw [hfm, ← hmean]

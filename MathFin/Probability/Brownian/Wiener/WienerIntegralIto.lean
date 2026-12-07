@@ -27,6 +27,7 @@ construction. This file identifies them: embedding `f ∈ L²((0, T])` as the de
 ## Main results
 
 * `wienerIntegralLp_eq_itoIntegralCLM` — the identification of the two continuous linear maps.
+* `coeFn_detEmbed` — the embedding of a kernel `F` is the process `(s, ω) ↦ F s`, almost everywhere.
 
 ## Scope
 
@@ -118,6 +119,20 @@ noncomputable def detEmbed (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
   (Lp.compMeasurePreservingₗᵢ ℝ Prod.fst (measurePreserving_fst_trimMeasure (μ := μ) T hBmeas)).comp
     (Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) (measurePreserving_coe_timeMeasureHorizon T))
 
+
+/-- **The deterministic embedding is the process `(s, ω) ↦ F s`.** -/
+theorem coeFn_detEmbed (H : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {F : ℝ → ℝ}
+    (hF : MemLp F 2 (volume.restrict (Set.Ioc (0 : ℝ) H))) :
+    ⇑(detEmbed (μ := μ) H hBmeas (hF.toLp F))
+      =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  have hcoe := measurePreserving_coe_timeMeasureHorizon H
+  have hfst := measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
+  have h1 : ⇑(Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe (hF.toLp F))
+      =ᵐ[timeMeasureT H] fun s ↦ F (s : ℝ) :=
+    (Lp.coeFn_compMeasurePreserving (hF.toLp F) hcoe).trans
+      (hcoe.quasiMeasurePreserving.ae_eq_comp hF.coeFn_toLp)
+  exact (Lp.coeFn_compMeasurePreserving _ hfst).trans (hfst.quasiMeasurePreserving.ae_eq_comp h1)
 
 open WienerIntegralL2 ItoIntegralCLM in
 /-- The embedded step indicator `𝟙_{(lo, hi]}` is the `T`-bounded simple process
