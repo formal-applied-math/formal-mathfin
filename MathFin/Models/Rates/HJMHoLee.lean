@@ -31,12 +31,15 @@ of `integral_discount_eq` are satisfiable together:
   (the volatility is deterministic and bounded, `integral_discount_eq_of_detVol`), and a coupon
   bond is worth `∑ P(0,tᵢ) cᵢ` (`hoLee_value_fixedFlows`);
 * the seam with the short-rate Ho–Lee model: for the initial curve the short-rate model induces,
-  `f₀(u) = r₀ + ∫₀ᵘ θ − σ² u²/2`, the HJM bond is the short-rate bond price of
-  `Models/Rates/HoLeeBondPrice.lean` (`hoLee_integral_discount_eq_shortRate`).
+  `f₀(u) = r₀ + ∫₀ᵘ θ − σ² u²/2`, the HJM bond price at time `0` is the short-rate bond price of
+  `Models/Rates/HoLeeBondPrice.lean` (`hoLee_integral_discount_eq_shortRate`), which is stated
+  through `HoLee.bondRate`, the Wiener representation of the integrated short rate.
 
 **What is not proved.** That an HJM model with constant volatility *is* a Ho–Lee model (the
 short rate `f(t,t)` satisfies the Ho–Lee SDE) and, conversely, any further Ho–Lee quantity beyond
-the bond price. The seam is the equality of the two bond prices, not of the two models.
+the bond price at time `0`. The seam is the equality of the two bond prices, not of the two
+models; that `HoLee.bondRate` is `∫₀ᵀ r` for a short-rate process is the modelling step of
+`HoLeeBondPrice.lean`, not re-proved here.
 
 ## Main definitions
 
@@ -329,9 +332,10 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **The seam with the short-rate Ho–Lee model.** For the initial curve `hoLeeCurve θ σ r₀` that
 the short-rate model `dr = θ dt + σ dB` induces, the expected HJM discount factor of the Ho–Lee
-HJM model is the short-rate bond price `𝔼[exp(−∫₀ᵀ r)]` of `HoLee.bondPrice_eq`
-(`exp(−M(T) + σ² T³/6)`). The two bond prices agree; that the HJM short rate `f(t,t)` is the
-Ho–Lee short rate is not proved. -/
+HJM model is the short-rate bond price `𝔼[exp(−bondRate)]` of `HoLee.bondPrice_eq`
+(`exp(−M(T) + σ² T³/6)`), where `HoLee.bondRate` is the Wiener representation of `∫₀ᵀ r`. The two
+bond prices at time `0` agree; that the HJM short rate `f(t,t)` is the Ho–Lee short rate is not
+proved. -/
 theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
     ∫ ω, (hoLee hB hBmeas hBc H σ (hoLeeCurve θ σ r₀) (continuous_hoLeeCurve hθ σ r₀)).discount
         T ω ∂μ

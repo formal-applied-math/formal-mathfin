@@ -97,7 +97,8 @@ once for any continuous linear map, and each integral is an instance.
   hypotheses).
 * `HJM.hoLee` (`Models/Rates/HJMHoLee.lean`): the Ho–Lee forward curve as an `HJMModel`, with the
   drift condition, `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`, the coupon bond value, and the equality with the
-  short-rate bond price of `HoLeeBondPrice.lean` for the induced curve. Corpus entry
+  short-rate bond price of `HoLeeBondPrice.lean` (through its Wiener representation `bondRate`) at
+  time `0` for the induced curve. Corpus entry
   `mf-hjm-holee-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,

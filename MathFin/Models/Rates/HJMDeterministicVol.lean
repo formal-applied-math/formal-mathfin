@@ -49,7 +49,8 @@ integrable. The volatility itself is deterministic: random volatilities are not 
 * `HJMModel.exists_memLp_starVol_of_detVol`: the integrated volatility is a deterministic
   `L²((0,H])` function.
 * `HJMModel.integral_discount_eq_of_detVol`: the drift condition and a deterministic square
-  integrable volatility give `𝔼[D(t)] = P(0,t)`, with no integrability hypothesis.
+  integrable volatility give `𝔼[D(t)] = P(0,t)`; of the integrability hypotheses only the drift
+  integrability and the joint measurability of the stochastic term remain.
 * `Contracts.value_fixedFlows_hjm_of_detVol`: the same for the coupon bond.
 
 ## References
@@ -338,7 +339,7 @@ variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
 
 /-- **Fixed cash flows in an HJM model with deterministic square integrable volatility: no
-pricing and no integrability hypothesis.** `value_fixedFlows_hjm` without `hprice`, from the
+pricing hypothesis.** `value_fixedFlows_hjm` without `hprice`, from the
 drift condition at each payment date (`HJMModel.integral_discount_eq_of_detVol`): the schedule is
 worth `∑ P(tᵢ) cᵢ`. -/
 theorem value_fixedFlows_hjm_of_detVol (M : HJMModel μ hB hBmeas H)

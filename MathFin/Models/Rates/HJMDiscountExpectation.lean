@@ -34,7 +34,7 @@ volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and every scenario 
 from `t` on, where `σ*(s,t) = 0`). The integrability hypotheses are not assumed in the corollary
 `integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the volatility
 itself is deterministic, and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies every
-hypothesis (`Models/Rates/HJMHoLee.lean`). Without the determinism the conclusion is the
+hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). Without the determinism the conclusion is the
 martingale property of the discounted bond, which needs the Itô formula for the exponential and
 is not proved.
 
