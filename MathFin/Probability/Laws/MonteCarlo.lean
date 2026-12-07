@@ -56,7 +56,7 @@ simulation pricing, MSC 65C05, MSC 60F15, MSC 60F05, JEL C63
 
 namespace MathFin.MonteCarlo
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory ProbabilityTheory Filter Function
 open scoped Topology
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E} {μ : Measure Ω}
