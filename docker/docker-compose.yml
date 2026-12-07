@@ -106,6 +106,7 @@ services:
       - ../Challenge.lean:/app/Challenge.lean
       - ../Solution.lean:/app/Solution.lean
       - ../Palomar:/app/Palomar
+      - ../Catedra:/app/Catedra
       # The `MathFinExamples` and `MathFinTest` default targets, for the same reason.
       - ../MathFinExamples:/app/MathFinExamples
       - ../MathFinExamples.lean:/app/MathFinExamples.lean
@@ -171,6 +172,7 @@ services:
       - ../Challenge.lean:/app/Challenge.lean
       - ../Solution.lean:/app/Solution.lean
       - ../Palomar:/app/Palomar
+      - ../Catedra:/app/Catedra
       # The `MathFinExamples` and `MathFinTest` default targets, for the same reason.
       - ../MathFinExamples:/app/MathFinExamples
       - ../MathFinExamples.lean:/app/MathFinExamples.lean

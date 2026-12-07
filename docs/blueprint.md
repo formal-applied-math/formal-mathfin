@@ -274,6 +274,7 @@ graph TD
   itoProductRule["Itô's product rule"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   keyRateMarketPrice["Key-rate durations for market prices"]:::proved
+  kyleEquilibriumUnique["Uniqueness of the Kyle equilibrium"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
@@ -293,7 +294,6 @@ graph TD
     expectedUtilityRiskAversion["Expected utility and risk aversion"]:::frontier
   end
   subgraph frontier_choiceTrading["⏳ frontier · Choice · Market microstructure"]
-    kyleEquilibriumUnique["Uniqueness of the Kyle equilibrium"]:::frontier
     propagatorNoArbitrage["Transient-impact propagator no-arbitrage"]:::frontier
   end
   subgraph frontier_market["⏳ frontier · Positions and markets"]
@@ -1033,6 +1033,7 @@ graph TD
   pricingFunctional --> keyRateMarketPrice
   keyRateDuration --> keyRateMarketPrice
   zeroCouponBondPrice --> keyRateMarketPrice
+  kyleEquilibrium --> kyleEquilibriumUnique
   market --> logOptimalNumeraireOnePeriod
   pricingMeasure --> logOptimalNumeraireOnePeriod
   marginalUtilityIsSdf --> logOptimalNumeraireOnePeriod
@@ -1167,8 +1168,6 @@ graph TD
   bsCall --> kouJumpDiffusion
   expectedShortfallCoherent --> kusuoka
   coherentRiskMeasure --> kusuoka
-  kyleEquilibrium --> kyleEquilibriumUnique
-  glostenMilgromQuote --> kyleEquilibriumUnique
   oneFactorCopulaDefault --> largePoolLoss
   gaussianFactorCopula --> largePoolLoss
   standardNormalCdf --> largePoolLoss
@@ -1472,6 +1471,7 @@ graph TD
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:key-rate-market-price` Key-rate durations for market prices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-market-price%22%20in%3Abody) |
+| `thm:kyle-equilibrium-unique` Uniqueness of the Kyle equilibrium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-equilibrium-unique%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
@@ -1538,7 +1538,6 @@ graph TD
 | `thm:jarrow-yildirim-index-sde` Jarrow–Yildirim: the index SDE, the real-rate drift shift and the year-on-year caplet | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajarrow-yildirim-index-sde%22%20in%3Abody) |
 | `thm:kou-jump-diffusion` Kou double-exponential jump-diffusion | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akou-jump-diffusion%22%20in%3Abody) |
 | `thm:kusuoka` Kusuoka representation | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akusuoka%22%20in%3Abody) |
-| `thm:kyle-equilibrium-unique` Uniqueness of the Kyle equilibrium | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-equilibrium-unique%22%20in%3Abody) |
 | `thm:large-pool-loss` Large homogeneous pool loss law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alarge-pool-loss%22%20in%3Abody) |
 | `thm:law-iterated-logarithm` Law of the iterated logarithm | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alaw-iterated-logarithm%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |

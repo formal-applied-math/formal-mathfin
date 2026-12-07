@@ -8,26 +8,18 @@ module
 public import MathFin
 
 /-!
-# Open problem MF-OP-008: the one-period Gaussian Kyle equilibrium is unique
+# MF-OP-008: the pinned statement
 
-Catalogue record `MF-OP-008` (`docs/research-problems/README.md`); frontier node
-`thm:kyle-equilibrium-unique`; statement `MathFinFrontier.kyle_equilibrium_unique`.
+The statement `MathFinFrontier.kyle_equilibrium_unique` as it was pinned in #555, closed by `sorry`.
+`Catedra/MF_OP_008/Solution.lean` restates it and proves it, and `lake comparator`
+(`comparator/MF-OP-008.json`) checks that the two state the same theorem.
 
-Kyle (1985) found an affine equilibrium of his one-period model: the insider trades
-`φ(v) = (σ/τ)(v - m)` and the market makers price the order flow at `p(y) = m + (τ/(2σ)) y`.
-Whether another equilibrium exists among all Borel strategies was a long-standing open question.
-Monteiro–Tourky (ANU Working Paper 708, August 2026, Theorem 1.1) report that it is unique.
-Their proof has not been checked here, and the catalogue records the problem as
-`resolution_reported` (`docs/research-problems/problems.json`). Proving this statement settles
-it. The converse, that Kyle's pair is an equilibrium in this sense, is
-`MathFin.kyleEquilibrium_exists` (blueprint node `thm:kyle-equilibrium`).
-
-The statement follows the paper's definition of equilibrium (§1, conditions 1 and 2):
-the value `V ~ N(m, τ²)` and the noise demand `U ~ N(0, σ²)` are independent; the insider's
-strategy `φ` and the pricing rule `p` are Borel; profit maximisation holds for every value `v`
-and every order `x`; market efficiency holds almost surely. Expected profits are Bochner
-integrals. They take no junk values here: given market efficiency, `p(x + U)` is integrable for
-every `x` (the paper's Lemma 2.3), so the integrals are the expected profits.
+The statement follows the definition of equilibrium in Monteiro–Tourky (ANU Working Paper 708,
+§1, conditions 1 and 2): the value `V ~ N(m, τ²)` and the noise demand `U ~ N(0, σ²)` are
+independent; the insider's strategy `φ` and the pricing rule `p` are Borel; profit maximisation
+holds for every value `v` and every order `x`; market efficiency holds almost surely. Expected
+profits are Bochner integrals. They take no junk values here: given market efficiency, `p(x + U)`
+is integrable for every `x` (the paper's Lemma 2.3), so the integrals are the expected profits.
 -/
 
 @[expose] public section

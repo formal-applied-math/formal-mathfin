@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-19",
+  "updated_at": "2026-12-07",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -576,32 +576,31 @@
       "tags": [
         "equilibrium",
         "kyle",
-        "resolution-reported"
+        "solved",
+        "lean"
       ],
       "statement": "In the one-period Kyle model with independent Gaussian fundamental value and noise demand, is the affine equilibrium unique among all Borel-measurable insider strategies satisfying optimality for every observed value?",
       "statement_origin": "source_question",
-      "background": "The older survey listed this as open. A newly located working paper reports a resolution.",
-      "mathematical_status": "resolution_reported",
+      "background": "The older survey listed this as open. Monteiro and Tourky (2026) proved uniqueness in a working paper, and the repository proves their statement in Lean.",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "stated",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "kyleEquilibrium_unique",
+          "kyleEquilibrium_iff"
+        ],
         "lean_statement": {
-          "status": "stated",
+          "status": "proved",
           "blueprint": "thm:kyle-equilibrium-unique",
           "needs": [],
-          "lean": "MathFinFrontier.kyle_equilibrium_unique",
-          "note": "Stated after Monteiro–Tourky, Theorem 1.1 (uniqueness direction), closed by sorry; a proof settles the problem (#537).",
-          "pinned": {
-            "commit": "09f0f85ebf5afcbbe8badf166f136603bbc92834",
-            "pr": 555,
-            "statement_sha256": "c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898"
-          }
+          "lean": null,
+          "note": "Proved in MathFin/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898) is Catedra/MF_OP_008/Challenge.lean, and lake comparator checks the solution against it."
         }
       },
       "known_results": [
-        "Monteiro–Tourky report uniqueness without restricting insider strategies to affine ones."
+        "Monteiro–Tourky prove uniqueness without restricting insider strategies to affine ones."
       ],
       "sources": [
         {
@@ -610,13 +609,22 @@
           "url": "https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf",
           "date": "2026-08",
           "locator": "ANU Working Paper 708, statement and abstract",
-          "role": "resolution_claim",
-          "finding": "Reports a resolution for all Borel-measurable strategies, with pointwise optimality; the proof has not been independently checked here."
+          "role": "resolution",
+          "finding": "Proves uniqueness for all Borel-measurable strategies, with pointwise optimality. The Lean proof follows its skeleton and replaces several steps; the paper's own proof was not checked line by line."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFin.kyleEquilibrium_unique",
+          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/MathFin/Markets/Microstructure/KyleUniqueness.lean",
+          "date": "2026-12-07",
+          "locator": "MathFin/Markets/Microstructure/KyleUniqueness.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement."
         }
       ],
       "review": {
-        "checked_at": "2026-10-21",
-        "evidence_type": "unreviewed_resolution",
+        "checked_at": "2026-12-07",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
         "resolution_searches": [
           "\"Kyle\" \"uniqueness\" \"nonlinear\" \"2026\""
@@ -624,7 +632,7 @@
         "nearby_results_checked": [
           "Continuous-time Kyle–Back uniqueness is a different question."
         ],
-        "conclusion": "Do not publish this as an unqualified open problem. Track the reported resolution and review status separately.",
+        "conclusion": "Solved: the pinned statement is proved in this repository.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
@@ -644,6 +652,11 @@
           "date": "2026-11-19",
           "status": "resolution_reported",
           "reason": "Stated in Lean from Theorem 1.1 of the reported resolution (MathFinFrontier/OpenProblems/KyleUniqueness.lean)."
+        },
+        {
+          "date": "2026-12-07",
+          "status": "solved",
+          "reason": "The pinned statement is proved by MathFin.kyleEquilibrium_unique (#537)."
         }
       ],
       "attempts": {

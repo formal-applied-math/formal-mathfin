@@ -571,13 +571,36 @@ kyleMarketEfficiency, measurable_kyleFlow and kyleMarket_isPricingMeasure, are m
 every public theorem and lemma of the module is axiom-pinned in MathFin/AxiomAudit.lean or
 MathFin/AxiomAuditGen.lean.
 
-Not proved: uniqueness among all demands (open problem #537 (MF-OP-008), frontier node
-thm:kyle-equilibrium-unique); the multi-period and continuous-auction versions; the best response
-against pricing rules that are not linear; necessity for rules not anchored at p0 (that the
-intercepts of an affine pair are forced is not proved); other consequences of Kyle's Theorem 1, such
-as the posterior variance Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
+Uniqueness among all Borel demands is the entry `mf-kyle-equilibrium-unique`, below; it covers
+pricing rules that are not linear or not anchored at p0. Not proved: the multi-period and
+continuous-auction versions; other consequences of Kyle's Theorem 1, such as the posterior variance
+Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
 
-Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); the converse direction, uniqueness, stays the frontier node thm:kyle-equilibrium-unique.
+Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); uniqueness is thm:kyle-equilibrium-unique.
+
+### Uniqueness of the Kyle equilibrium (2026-12-07)
+
+One `full` entry, `mf-kyle-equilibrium-unique` (benchmarks/market_microstructure.json), module
+`MathFin/Markets/Microstructure/KyleUniqueness.lean`. It solves MF-OP-008 and takes the corpus from
+1004 to 1005 entries (955 full).
+
+Proved (`kyleEquilibrium_unique`): for independent `V ~ N(m, τ²)` and `U ~ N(0, σ²)` with
+`τ, σ > 0`, if a Borel strategy `φ` maximises `E[(v − p(x + U))·x]` over `x` at every `v` and
+`p(φ(V) + U) = E[V | φ(V) + U]` almost surely for a Borel `p`, then `φ(v) = (σ/τ)(v − m)` at every
+`v` and the price is `m + (τ/(2σ))(φ(V) + U)` almost surely. The theorem is Monteiro and Tourky's
+(ANU Working Paper 708, 2026). `lake comparator` checks the proof against the pinned statement
+(`Catedra/MF_OP_008/`). With `kyleEquilibrium_exists` it gives the characterisation
+`kyleEquilibrium_iff`: a Borel pair is an equilibrium exactly when it has that strategy and that
+price. The blueprint node `thm:kyle-equilibrium-unique` is tagged on `kyleEquilibrium_iff`.
+
+Supporting results: a one-sided Stein inequality for monotone functions
+(`Probability/Gaussian/MonotoneStein.lean`), the derivative of a Borel function of linear growth
+smoothed by a standard normal (`GaussianShift.lean`), linear growth of the regression of a normal
+signal on a transform of it plus normal noise (`NormalRegression.lean`), and the best response to a
+differentiable price-impact curve (`Markets/Microstructure/KyleBestResponse.lean`).
+
+Not proved: the multi-period and continuous-time versions, other laws, and optimality required only
+at almost every value.
 
 ### The 2026-11-25 merge
 
