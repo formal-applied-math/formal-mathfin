@@ -387,7 +387,8 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
     (the member whose statement it shows) the taxonomy's ``summit`` or else the member of best hop,
     its corpus count the sum, its issues the union, and every ``uses`` edge into a member points
     at the tower. A tower with no blueprint node stays absent. Its stages (``sg``) are the
-    ``layers.FOLDER_ORDERS`` chains rooted under it, each folder in declared order with its module
+    ``layers.FOLDER_ORDERS`` chains rooted under it, each named (``n``: the root's last component, or the tower's title when the root is the
+    tower's own) with its reason, each folder in declared order with its module
     count and its members as ``[label, title, status]``; the rest (``lo``) is the modules and
     members in no chain."""
     out = list(nodes)
@@ -418,7 +419,8 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
                 k = sum(inside(m) for m in modules)
                 staged += k
                 stages.append([folder, k, [[n["l"], n["t"], n["s"]] for n in got]])
-            sg.append(dict(r=reason, s=stages))
+            sg.append(dict(n=t["title"] if root in t["modules"] else root.rsplit(".", 1)[1],
+                           r=reason, s=stages))
         lo = [count - staged, [[n["l"], n["t"], n["s"]] for n in mem if n["l"] not in placed]]
         tower = dict(
             summit, l=label, t=f"{t['title']} tower", tw=count, u=uses, sg=sg, lo=lo,

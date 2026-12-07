@@ -104,7 +104,7 @@ def test_tower_carries_its_stages_in_folder_order(monkeypatch) -> None:
     mods = [root + s for s in (".Base.One", ".Base.Two", ".Top.Two.Deep", ".Loose", ".Top.Two")]
     tower = pt.collapse_towers(nodes, mods, [dict(key="t", title="T", modules=[root])])[0]
     (chain,) = tower["sg"]
-    assert [g[0] for g in chain["s"]] == ["Base", "Top"] and chain["r"] == "base feeds top"
+    assert chain["n"] == "T" and [g[0] for g in chain["s"]] == ["Base", "Top"] and chain["r"] == "base feeds top"
     assert [g[1] for g in chain["s"]] == [2, 2]
     assert sum(g[1] for g in chain["s"]) + tower["lo"][0] == tower["tw"] == 5
     members = [m[0] for g in chain["s"] for m in g[2]] + [m[0] for m in tower["lo"][1]]

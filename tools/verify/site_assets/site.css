@@ -339,10 +339,12 @@ details.tableview summary { cursor: pointer; color: var(--ink-2); }
 :root[data-theme="dark"] #tree-box { --tr-alert: #ff7b6b; }
 #tree-box .tower { stroke: var(--surface); stroke-width: 1.2; }
 /* a tower's card: its folder chains, each stage in order, joined by arrows */
-.t-panel .stages { list-style: none; margin: 6px 0; padding: 0; overflow-wrap: anywhere; }
-.t-panel .stages > li.stage + li.stage::before { content: "↓"; display: block; color: var(--muted); line-height: 1.2; }
-.t-panel .stages ul { margin: 2px 0 0; padding-left: 16px; font-size: 0.82rem; }
-.t-panel .tower-chain .reason { font-size: 0.85rem; }
+.t-panel { overflow-wrap: anywhere; overflow-x: hidden; }
+.t-panel .pill { max-width: 100%; white-space: normal; }
+.t-panel .flow { line-height: 1.7; margin: 4px 0 6px; }
+.t-panel .stage { white-space: nowrap; }
+.t-panel .stage-results { margin: 2px 0 8px; padding-left: 18px; font-size: 0.82rem; }
+.t-panel .tower-chain .reason { font-size: 0.85rem; margin: 0 0 4px; }
 #tree-box .tower-n { font: 700 10px var(--sans); fill: var(--surface); pointer-events: none; }
 #tree-box .phantom { fill: var(--surface); fill-opacity: .92; stroke: var(--tr-blue); stroke-width: 2.2; stroke-dasharray: 4 3; }
 #tree-box .ph-n { font: 700 10.5px var(--sans); fill: var(--tr-blue); pointer-events: none; }
