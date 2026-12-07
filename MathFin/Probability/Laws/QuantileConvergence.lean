@@ -25,9 +25,10 @@ Two limit theorems for the quantile layer of `Probability/Laws/Quantile.lean`.
   `εᵢ` whose law has a continuous CDF `G`, almost surely the empirical CDF
   `x ↦ (1/m) #{i < m | εᵢ ≤ x}` converges to `G` at every point at once
   (`tendsto_empiricalCDF_ae`). The Monte Carlo strong law
-  (`MonteCarlo.sampleMean_tendsto_ae`, Etemadi's) gives the convergence at each rational `x`; the empirical CDF
-  is monotone in `x` and `G` is continuous, so every real point is squeezed between rational ones. Because the almost-sure event does not
-  depend on `x`, the empirical CDF may be evaluated at a *random* point. This is the conditional
+  (`MonteCarlo.sampleMean_tendsto_ae`, Etemadi's) gives the convergence at each rational `x`; the
+  empirical CDF is monotone in `x` and `G` is continuous, so every real point is squeezed between
+  rational ones. Because the almost-sure event does not depend on `x`, the empirical CDF may be
+  evaluated at a *random* point. This is the conditional
   law of large numbers behind the large-portfolio limit of `Risk/Credit/VasicekIRB.lean`.
 
 ## Main definitions
