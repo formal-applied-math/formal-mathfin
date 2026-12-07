@@ -194,6 +194,7 @@ public import MathFin.Probability.Brownian.Ito.ItoProcessPredictable
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFin.Probability.Analysis.StdSimplexMix
 public import MathFin.Probability.Analysis.StdSimplexProd
+public import MathFin.Probability.Analysis.JointVersion
 public import MathFin.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
 public import MathFin.Probability.Brownian.Ito.AdaptedProcessToLp

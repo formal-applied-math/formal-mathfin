@@ -55,15 +55,17 @@ once for any continuous linear map, and each integral is an instance.
   `[0,T]` and at `wienerIntegralLp`. Corpus entries `sc-stochastic-fubini-ito` and
   `sc-stochastic-fubini-wiener`.
 * `StochasticFubini.stochFubini_itoProcessCLM`, `StochasticFubini.stochFubini_process` and
-  `StochasticFubini.stochFubini_itoContinuousMod`
+  `StochasticFubini.stochFubini_exists_versions`
   (`Probability/Brownian/Ito/StochasticFubiniProcess.lean`, on the general filtration): at each
   `t ≤ T` the parameter integral of the time-`t` Itô integrals is the time-`t` integral of the
-  integrated integrand in `L²(μ)`; and, almost surely, for all `t ≤ T` at once, the parameter
-  integral of **given** continuous versions of the integral processes is the continuous version of
-  the process of the integrated integrand. The versions, their joint measurability in `(u, ω)`,
-  their joint integrability and an integrable domination in `u` are hypotheses; their existence for
-  an arbitrary Bochner integrable family is not proved. Corpus entry `sc-stochastic-fubini-process`
-  (`full`, the scope says so).
+  integrated integrand in `L²(μ)`; for **given** jointly measurable, dominated, continuous
+  versions of the integral processes, almost surely and for all `t ≤ T` at once, their parameter
+  integral is the continuous version of the process of the integrated integrand; and such versions
+  exist for every Bochner integrable family `φ`, so the pathwise identity holds with no hypothesis
+  on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
+  continuous linear map `L²(trim_T) →L Lp C([0,T], ℝ) 2 μ` of norm at most `2` (Doob), and
+  `Lp.exists_jointVersion_ae` (`Probability/Analysis/JointVersion.lean`), a jointly measurable
+  version of an `Lp`-valued family. Corpus entry `sc-stochastic-fubini-process`.
 * `HJMModel.starDrift_eq_half_sq_iff` and `timeIntegral_eq_half_sq_iff`
   (`Models/Rates/HJMDriftCondition.lean`): step 5 as a deterministic identity at one `(t, ω)`. For
   drift and volatility continuous in the maturity on `[t, ∞)`, `α*(t,T) = ½σ*(t,T)²` for all `T ≥ t`
@@ -104,13 +106,6 @@ once for any continuous linear map, and each integral is an instance.
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
-* The **existence** of a jointly measurable, dominated family of continuous versions of the Itô
-  integral processes `X u` of a Bochner integrable family `φ u`, which `stochFubini_process` takes
-  as hypotheses. `itoContinuousMod` chooses its approximating simple processes separately for each
-  `φ u`, so its measurability in `u` is not available; the route is to choose the approximation
-  measurably in `u` (simple functions of `u` into `L²`) and to bound `sup_t |X u t|` in `L²` by
-  Doob's inequality for the dominating function. With it `thm:stochastic-fubini-process` is
-  delivered.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
 * The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
   only; the all-`t` form needs continuity of `t ↦ ∫_t^T f(t,u) du`, or `stochFubini_process`'s

@@ -611,14 +611,6 @@ statement = "For a vector SDE driven by a Brownian family on one filtration, wit
 uses = ["thm:sde-strong-solution", "def:brownian-family"]
 area = "probability/brownian"
 
-[[node]]
-label = "thm:stochastic-fubini-process"
-title = "Stochastic Fubini for the integral process"
-statement = "For a jointly measurable integrand satisfying the integrability conditions, the parameter integral and the Itô integral commute as processes in t: almost surely, the identity holds at every t at once."
-uses = ["thm:stochastic-fubini"]
-core = ["sc-stochastic-fubini-ito", "sc-stochastic-fubini-process"]
-area = "probability/brownian"
-
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)
 
 [[node]]
