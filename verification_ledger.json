@@ -4952,6 +4952,13 @@
       "input_hash": "cff72d1a992d35b81212f9e6830173f675206d82928036a0e1d320916d6e673e",
       "verified_at_commit": "05b76cc"
     },
+    "mf-monte-carlo-sample-mean-consistency": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-07",
+      "elapsed_s": 2.2,
+      "input_hash": "f838e712504ecf5dbf09ade30ec8fdc6df814d974643ed59ecc0d634d49dd102",
+      "verified_at_commit": "d31acfc"
+    },
     "mf-natural-cubic-spline-exists-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-05",
