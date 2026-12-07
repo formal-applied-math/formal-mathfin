@@ -29,7 +29,6 @@ most that argument and `φ` decreases in `|x|`.
 
 ## Main results
 
-* `bsd1_eq_neg_sub`: `d₁ = −(k / v − v / 2)`, the log-moneyness form of `d₁`.
 * `bsV_le_mul_exp_neg_bsd1_sq`: `bsV ≤ S · exp (−d₁² / 2)` when `d₁ ≤ 0`.
 * `mul_gaussianPDFReal_le_bsV`: `S · η · v · φ(k / ((1 − η) v) + v / 2) ≤ bsV` for `k ≥ 0` and
   `0 < η < 1`.
@@ -52,19 +51,10 @@ namespace MathFin
 
 open ProbabilityTheory Real Set
 
-/-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
-and `v = σ√T`. -/
-lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
-    bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
-  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
-  have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
-  rw [bsd1_eq_inv_add S K r hσ hT, hlog]
-  field_simp
-  ring
-
 /-- **Upper bound out of the money.** If `d₁ ≤ 0` then `bsV ≤ S · exp (−d₁² / 2)`: drop the
 strike leg and apply the Chernoff bound to `Φ(d₁)`. In log-moneyness coordinates
-(`bsd1_eq_neg_sub`) this reads `bsV ≤ S · exp (−(k / v − v / 2)² / 2)` when `v / 2 ≤ k / v`. -/
+(`bsd1_eq_neg_sub`, in `ImpliedVolatility.lean`) this reads
+`bsV ≤ S · exp (−(k / v − v / 2)² / 2)` when `v / 2 ≤ k / v`. -/
 theorem bsV_le_mul_exp_neg_bsd1_sq {K r σ S τ : ℝ} (hS : 0 ≤ S) (hK : 0 ≤ K)
     (h : bsd1 S K r σ τ ≤ 0) :
     bsV K r σ S τ ≤ S * Real.exp (-bsd1 S K r σ τ ^ 2 / 2) :=

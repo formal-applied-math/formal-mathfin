@@ -711,8 +711,16 @@ is `limsup I(K)·√w(K)/log K = 1/√(2T·p̃_w)` for the implied volatility `I
 with `p̂_w` in place of `p̃_w`, notes that (55) is therefore equivalent to `p̂_w ≤ p̃_w`, proves
 that inequality under a regularity condition (57) on `w`, and closes the section with a scale of
 flats and steep ramps, (63)–(65), for which (57) fails. Whether (55) fails for such a scale, the
-preprint does not say. The batch proves his theorem, shows that (57) is also necessary, and
-gives an explicit law on a scale of that kind for which (55) fails.
+preprint does not say. The batch proves a generalisation of his Theorem 4.2 (no `p̃ = ∞`, no
+`r ≥ 0`, `w` only nondecreasing on `(0, ∞)`), shows that (57) is also necessary, and gives an
+explicit law on a scale of that kind for which (55) fails: Piterbarg's conjecture is refuted in the
+form of Gulisashvili's formula (55), the working paper itself not having been read. The candidate
+record is marked resolved, with this entry's declarations and the node `thm:piterbarg-counterexample`
+(`resolution` in `docs/research-problems/candidates-2026-11-19.json`, which also notes the
+`√(log K)` slip of the candidate's statement). A literature check (Gulisashvili 2010, the abstract
+of the 2012 journal version, citing works by title) found no earlier resolution; his 2012 book,
+chapter 11, was not read. The witness market is a pure-law model (the value revealed at one random
+time, deterministic before), so nothing is claimed for diffusion or local-volatility models.
 
 The revision of 2026-11-28 answers a review of the pull request, dated 2026-11-27. Sufficiency of
 (57) now covers a nonnegative asset, with an atom at `0` allowed. Every refuting market now has
@@ -741,7 +749,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
@@ -751,7 +759,7 @@ their own, and four inline derivations of the initial price of a traded asset go
 
 The round of 2026-11-29 closes what was left, item 7 and the six items that the round before
 recorded, in the same pull request and with no new entry or module. Gulisashvili's class is a
-structure, `Market.IsStockPriceModel` (`Pricing/Market.lean`), and the five statements that spelled
+structure, `Market.IsStockPriceModel` (`Pricing/StockPriceModel.lean`), and the five statements that spelled
 its conditions out are stated through it. The structure asks the calls at every strike, which
 asks no more than his large strikes: under the money-market numéraire and a pricing measure a
 call struck lower is worth at least as much
@@ -777,7 +785,7 @@ criterion has a density. `expAtomLaw` and `expSpreadLaw` are instances of one mi
 of the revealed market, now `Market.exists_isStockPriceModel_map_asset_eq`, is a term over lemmas
 for the start and the sign of the revealed asset.
 
-- **`mf-implied-vol-exists-unique`** (MathFin/Models/ModelFree/MarketImpliedVol.lean): the
+- **`mf-implied-vol-exists-unique`** (MathFin/Models/ModelFree/LargeStrike/MarketImpliedVol.lean): the
   market reading of `exists_impliedVol_of_lt` (`ImpliedVolExistence.lean`, #653), by which every
   call price strictly inside the no-arbitrage bounds `((S − Ke^{−rT})⁺, S)` is the Black–Scholes
   price at exactly one `σ > 0`. The market reading
@@ -785,7 +793,7 @@ for the start and the sign of the revealed asset.
   pricing measure for which the asset at `T` is nonnegative almost surely, the call struck at a
   level `K > 0` that the asset at `T` falls below and rises above with positive probability has
   exactly one implied volatility, with the price of the asset delivered at `T` as spot.
-- **`mf-implied-vol-large-strike-limsup`** (MathFin/Models/ModelFree/ImpliedVolLargeStrike.lean,
+- **`mf-implied-vol-large-strike-limsup`** (MathFin/Models/ModelFree/LargeStrike/ImpliedVolLargeStrike.lean,
   MarketImpliedVol.lean): if the call price is `O(exp(−p·w(K)))` for every finite `0 < p < ℓ` and
   frequently at least a positive multiple of `exp(−p·w(K))` for every finite `p > ℓ`, then
   `limsup I(K)·√w(K)/log K = 1/√(2Tℓ)`, for a rate `ℓ ∈ [0, ∞]` and in `[0, ∞]`
@@ -794,8 +802,8 @@ for the start and the sign of the revealed asset.
   two bounds on the Black–Scholes call at large strikes
   (MathFin/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
   `Φ(−x) ≤ exp(−x²/2)` (`Phi_neg_le_exp`).
-- **`mf-implied-vol-limsup-tail-index`** (MathFin/Probability/Laws/ExpMomentIndices.lean,
-  CallTransform.lean, MathFin/Models/ModelFree/PiterbargConjecture.lean; blueprint node
+- **`mf-implied-vol-limsup-tail-index`** (MathFin/Probability/Laws/ExpMoment/Indices.lean,
+  CallTransform.lean, MathFin/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
   `thm:implied-vol-large-strike`): Gulisashvili's Lemma 4.1 and Theorem 4.2. The tail index is
   the rate at which the call price decays in the scale `w` (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`), and in a market with the money-market numéraire and a
@@ -804,8 +812,8 @@ for the start and the sign of the revealed asset.
   previous entry at the rate `ℓ = p̂_w`. The lower bound on the calls replaces the paper's
   integration by parts by a cut of the strikes at the levels of the call price, which asks no
   regularity of `w`.
-- **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFin/Probability/Laws/SharpRises.lean,
-  ExpMomentIndices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
+- **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFin/Probability/Laws/ExpMoment/SharpRises.lean,
+  Indices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
   nonnegative on `(0, ∞)` with `w(x)/log x → ∞`, `p̂_w = p̃_w` for every probability law on the
   nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
   the maturity in the setting of the conjecture) if and only if `w` satisfies Gulisashvili's
@@ -818,7 +826,7 @@ for the start and the sign of the revealed asset.
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
-  (MathFin/Models/ModelFree/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
+  (MathFin/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
@@ -835,7 +843,7 @@ for the start and the sign of the revealed asset.
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
   scale `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
-  **`mf-piterbarg-formula-counterexample`** (MathFin/Probability/Laws/TriplingScale.lean,
+  **`mf-piterbarg-formula-counterexample`** (MathFin/Probability/Laws/ExpMoment/TriplingScale.lean,
   PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
@@ -851,7 +859,7 @@ for the start and the sign of the revealed asset.
   asset starts at its initial price in every scenario and has that law at `T`, and in which an
   implied volatility exists at large strikes; the statement asserts that they exist, and that
   the scale violates (57).
-- **`mf-tripling-scale-spread-laws`** (MathFin/Probability/Laws/SpreadAtoms.lean,
+- **`mf-tripling-scale-spread-laws`** (MathFin/Probability/Laws/ExpMoment/SpreadAtoms.lean,
   TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
   spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
   `(x_n, x_n + δ_n]`, which gives a law with a density

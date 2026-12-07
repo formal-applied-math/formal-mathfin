@@ -5,12 +5,12 @@ Authors: Tasqo
 -/
 module
 
-public import MathFin.Probability.Laws.ExpMomentIndices
+public import MathFin.Probability.Laws.ExpMoment.Indices
 
 /-!
 # Atoms spread over intervals: what the width does to the two indices
 
-The law `expAtomLaw w x` of `ExpMomentIndices.lean` puts mass proportional to `exp (−w (x n))` at
+The law `expAtomLaw w x` of `Indices.lean` puts mass proportional to `exp (−w (x n))` at
 the points `x n`. Here each of those masses is spread uniformly over the interval
 `(x n, x n + δ n]` to the right of its atom (`expSpreadLaw w x δ`), which gives a law with a
 density, and the two indices of the spread law are compared with those of the atoms. Both laws

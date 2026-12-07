@@ -6,9 +6,13 @@ Authors: Tasqo
 module
 
 public import MathFin.Probability.Analysis.LogDominated
-public import MathFin.Probability.Analysis.UnitCellGluing
-public import MathFin.Probability.Laws.SharpRises
-public import MathFin.Probability.Laws.SpreadAtoms
+public import Mathlib.Order.Filter.AtTopBot.Archimedean
+public import Mathlib.Topology.Instances.Int
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.LocallyFinite
+public import Mathlib.Topology.Order.AtTopBotIxx
+public import MathFin.Probability.Laws.ExpMoment.SharpRises
+public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
 
 /-!
 # A law whose two exponential-moment indices differ
@@ -18,7 +22,7 @@ ramp: on `[n, n + 1]` it is `u · 3 ^ n` until the last stretch, of length at mo
 `exp (−2 (n + 1) 3 ^ (n + 1))`, over which it climbs linearly to `(n + 1) · 3 ^ (n + 1)`. It is
 continuous, strictly increasing, positive on `(0, ∞)` and dominates the logarithm, and over each
 ramp it triples. Put mass proportional to `exp (−w n)` at each `n = 1, 2, 3, …`. The atoms then
-sit at the top of the ramps, and the two indices of `ExpMomentIndices.lean` read different heights:
+sit at the top of the ramps, and the two indices of `Indices.lean` read different heights:
 
 * `expMomentIndex = 1`: `exp (p · w)` is integrable exactly for `p < 1`, since the mass at `n`
   cancels `exp (w n)`;
@@ -29,7 +33,7 @@ sit at the top of the ramps, and the two indices of `ExpMomentIndices.lean` read
 
 The law has all moments and unbounded support. With its atoms spread over short intervals
 (`TriplingScale.spreadLaw 2`, below) it is the law of the counterexample to Piterbarg's formula
-(`PiterbargConjecture.lean`).
+(`PiterbargConjecture.lean` (in `Models/ModelFree/LargeStrike/`)).
 
 The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
 constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
@@ -105,6 +109,28 @@ namespace MathFin
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
+
+/-- The unit cells `[n, n + 1]`, `n : ℕ`, are a locally finite family of subsets of the line. -/
+private theorem locallyFinite_Icc_natCast : LocallyFinite fun n : ℕ ↦ Icc (n : ℝ) (n + 1) := by
+  have hZ : LocallyFinite fun n : ℤ ↦ Icc (n : ℝ) (n + 1) :=
+    locallyFinite_Icc_of_tendsto tendsto_intCast_atTop_atTop
+      (tendsto_atBot_add_const_right _ 1 (tendsto_intCast_atBot_iff.2 tendsto_id))
+  simpa [Function.comp_def] using hZ.comp_injective Nat.cast_injective
+
+/-- **Gluing on the unit cells.** A function that agrees on each cell `[n, n + 1]`, `n : ℕ`, with
+a function continuous on that cell is continuous on `[0, ∞)`: the cells are a locally finite closed
+cover of the half-line, so this is Mathlib's `LocallyFinite.continuousOn_iUnion`. -/
+private theorem continuousOn_Ici_of_eqOn_Icc_natCast {Y : Type*} [TopologicalSpace Y] {g : ℝ → Y}
+    {F : ℕ → ℝ → Y} (hF : ∀ n : ℕ, ContinuousOn (F n) (Icc n (n + 1)))
+    (hg : ∀ n : ℕ, EqOn g (F n) (Icc n (n + 1))) : ContinuousOn g (Ici 0) := by
+  have hcover : ⋃ n : ℕ, Icc (n : ℝ) (n + 1) = Ici 0 := by
+    ext x
+    simp only [mem_iUnion, mem_Icc, mem_Ici]
+    exact ⟨fun ⟨n, hn, _⟩ ↦ (Nat.cast_nonneg n).trans hn,
+      fun hx ↦ ⟨⌊x⌋₊, Nat.floor_le hx, (Nat.lt_floor_add_one x).le⟩⟩
+  rw [← hcover]
+  exact locallyFinite_Icc_natCast.continuousOn_iUnion (fun _ ↦ isClosed_Icc)
+    fun n ↦ (hF n).congr (hg n)
 
 namespace TriplingScale
 

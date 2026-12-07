@@ -6,6 +6,7 @@ Authors: Tasqo
 module
 
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.StockPriceModel
 public import MathFin.Probability.Laws.CallTransform
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -83,9 +84,9 @@ maturity, which the one-date market does not. Gulisashvili's standing assumption
 are: a nonnegative process that starts at a constant `x₀ > 0`, almost surely, whose discounted
 price is a martingale under the pricing measure, at a rate `r ≥ 0`; his class `PF_∞` asks in
 addition for calls with a positive price at every positive maturity and every large strike
-(`Market.IsStockPriceModel`, `Pricing/Market.lean`, without the sign of the rate). Every law `ρ`
-on the nonnegative reals with a finite mean and unbounded support is, for every `T > 0`, the law
-at `T` of the asset of such a market, at every real rate
+(`Market.IsStockPriceModel`, `Pricing/StockPriceModel.lean`, without the sign of the rate).
+Every law `ρ` on the nonnegative reals with a finite mean and unbounded support is, for every
+`T > 0`, the law at `T` of the asset of such a market, at every real rate
 (`Market.exists_isStockPriceModel_map_asset_eq`). The market of the proof is on the plane under
 `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the positive part of the first coordinate is the
 value at `T`, the time at which it is revealed is the second coordinate where that lies in
@@ -748,7 +749,10 @@ coordinate is revealed at a time read on the second coordinate, independent of t
 on `(0, T]` and with values in `(0, T]` in every scenario, and quoted at the discounted mean of
 `ρ` before (`isPricingMeasure_revealed_prod`, `asset_revealed_zero_of_pos`,
 `asset_revealed_nonneg`, `map_asset_revealed_prod`, `price_europeanCall_revealed_prod_pos`). The
-statement asserts that such a market and measure exist, not their form. -/
+statement asserts that such a market and measure exist, not their form. Roper's converse,
+`exists_market_of_isNormalizedCallPrice` (`Models/ModelFree/RoperConverse.lean`), also builds a
+market from a terminal law, but a one-date one: it has no calls worth something at every maturity,
+so it is not a stock-price model, which is why this market exists beside it. -/
 theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     (hint : Integrable (fun x : ℝ ↦ x) ρ) (hnn : ∀ᵐ x ∂ρ, 0 ≤ x) (hsupp : ∀ K, ρ (Set.Ioi K) ≠ 0)
     (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :

@@ -66,7 +66,7 @@ import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
 import MathFin.Probability.Laws.MonteCarlo
 import MathFin.Probability.Laws.Quantile
-import MathFin.Models.ModelFree.PiterbargConjecture
+import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -632,10 +632,11 @@ attribute [blueprint "thm:quantile-transform"
   MathFin.hasLaw_quantile
 
 attribute [blueprint "def:exp-moment-index"
-  (title := "The exponential-moment index of a law in a scale")
-  (statement := /-- For a law $\rho$ on the reals and a scale $w$, $\tilde p_w = \sup\{p \ge 0 :
-  e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$, the right end of the set of
-  integrable exponents of $w$. Its companion is the tail index $\hat p_w = \sup\{p \ge 0 :
+  (title := "The two exponential-moment indices of a law in a scale")
+  (statement := /-- For a law $\rho$ on the reals and a scale $w$, the exponential-moment index
+  is $\tilde p_w = \sup\{p \ge 0 :
+  e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$ (`expMomentIndex`), the right
+  end of the set of integrable exponents of $w$, and the tail index is $\hat p_w = \sup\{p \ge 0 :
   \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
   the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
@@ -1863,55 +1864,29 @@ attribute [blueprint "thm:implied-vol-large-strike"
 
 attribute [blueprint "thm:piterbarg-criterion"
   (title := "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises")
-  (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
-  $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
-  1/\sqrt{2T\tilde p_w}$ holds for every market of Gulisashvili's class (a stock-price model,
-  `def:stock-price-model`, at a rate $r \ge 0$: the money-market numéraire, a pricing measure up
-  to every horizon, an asset that starts almost surely at a constant $x_0 > 0$ and is nonnegative
-  at every date, calls of every positive maturity worth something), every
-  maturity $T > 0$ at which the asset has all moments finite and every implied volatility $I$ of
-  the calls of that maturity at large strikes, if and only if $w$ satisfies Gulisashvili's
-  condition (57): for every $\varepsilon > 0$, eventually $e^{(1-\varepsilon) w(x)} \le \int_0^x
-  e^{w(u)}\,du$. In a given market the formula holds exactly when $\tilde p_w = \hat p_w$
-  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law on the
-  nonnegative reals, with or without moments and with or without an atom at $0$, so the formula
-  holds for a pricing measure up to $T$, a nonnegative asset at $T$ and a positive price of the
-  asset delivered at $T$ (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale
-  $w(x) = x$ (`Market.piterbargFormula_id`); and for a scale that violates it some law with a
-  density and all moments finite refutes the formula in a market of the class
-  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
+  (statement := /-- For a scale $w$ that is nondecreasing and nonnegative on $(0,\infty)$ with
+  $w(K)/\log K \to \infty$, formula (55), $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
+  1/\sqrt{2T\tilde p_w}$, holds in every stock-price model (`def:stock-price-model`) at a rate
+  $r \ge 0$, at every maturity $T > 0$ at which the asset has all moments finite, for every
+  implied volatility $I$ at large strikes, if and only if $w$ has no sharp rises, Gulisashvili's
+  condition (57). In a given market the formula holds exactly when $\tilde p_w = \hat p_w$
+  (`Market.piterbargFormula_iff`), and under (57) it holds for every pricing measure up to $T$
+  with a nonnegative asset at $T$ of positive price (`Market.piterbargFormula_of_hasNoSharpRises`).
+  -/)]
   MathFin.forall_piterbargFormula_iff_hasNoSharpRises
 
 attribute [blueprint "thm:piterbarg-counterexample"
-  (title := "A law and a continuous scale for which Piterbarg's formula fails")
-  (statement := /-- There are a probability law $\rho$ on the positive reals, with a density,
-  all moments finite and unbounded support, and a scale $w$, continuous, strictly increasing,
-  positive on $(0,\infty)$, with $w(K)/\log K \to \infty$ and violating Gulisashvili's condition
-  (57), such that $e^{p\,w}$ is $\rho$-integrable exactly for $p < 1$, and at every rate $r$ and
-  maturity $T > 0$ there is a stock-price model (`def:stock-price-model`) whose asset starts at
-  its initial price in every scenario and has the law $\rho$ at $T$ (the witness reveals the
-  discounted value $e^{-rT}X$, for $X$ of law $\rho$, at an independent time, uniform on
-  $(0, T]$), such that an implied volatility exists at large strikes, every such implied
-  volatility $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none
-  satisfies Piterbarg's formula in Gulisashvili's form (55), $\limsup_{K\to\infty}
-  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is $1/\sqrt{2T}$. The
-  witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump replaced by a steep
-  ramp (`TriplingScale.not_hasNoSharpRises_scale`), and the law with mass proportional to
-  $e^{-w(n)}$ spread uniformly over the interval $(n, n + e^{-2w(n)}]$, $n = 1, 2, \dots$, for
-  which $\tilde p_w = 1$ and $\hat p_w = 3$ (`TriplingScale.expMomentIndex_spreadLaw`,
-  `TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le`), as for the same masses at the points
-  $n$ (`TriplingScale.expMomentIndex_law`, `TriplingScale.tailExpMomentIndex_law`). Spread over
-  intervals of width $\min(1/2, e^{-c\,w(n)})$ with $c \ge 0$, the masses give $\tilde p_w = 1$
-  and $\hat p_w = \min(3, 1 + c)$ (`TriplingScale.tailExpMomentIndex_spreadLaw`), and the
-  $\limsup$ is $1/\sqrt{2T\min(3, 1 + c)}$ (`TriplingScale.limsup_impliedVol_spreadLaw`); at
-  $c = 0$, the half cells $(n, n + 1/2]$, both indices are $1$, so the formula holds, for every
-  implied volatility at large strikes, in a stock-price model whose asset has that law at
-  $T > 0$ (`TriplingScale.expMomentIndex_spreadLaw`,
-  `TriplingScale.tailExpMomentIndex_spreadLaw_zero`, `Market.piterbargFormula_iff`).
-  The scale is a relative of the ramp scale with which Gulisashvili's paper shows that (57) can
-  fail; the universal claim, that the formula holds for every positive increasing scale with
-  $w(K)/\log K \to \infty$, is what is refuted. For a rate $r \ge 0$ the market satisfies the
-  paper's standing assumptions and is of its class $PF_\infty$. -/)]
+  (title := "A law and a continuous scale for which formula (55) fails")
+  (statement := /-- There are a law $\rho$ on the positive reals with a density, all moments
+  finite and unbounded support, and a continuous, strictly increasing, positive scale $w$ with
+  $w(K)/\log K \to \infty$ that has sharp rises (it violates (57)), with $e^{p\,w}$ $\rho$-integrable exactly
+  for $p < 1$ (its tail index is $3$, `TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le`),
+  such that at every rate $r$ and maturity $T > 0$ a stock-price model
+  (`def:stock-price-model`) has the law $\rho$ at $T$, an implied volatility exists at large
+  strikes, and every such $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$,
+  not the $1/\sqrt{2T}$ of formula (55). The witness market is a pure-law model (the value
+  revealed at one random time, deterministic before), so nothing is claimed for diffusion or
+  local-volatility models; Piterbarg's own working paper was not read. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====

@@ -5,10 +5,10 @@ Authors: Tasqo
 -/
 module
 
-public import MathFin.Models.ModelFree.MarketImpliedVol
+public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFin.Pricing.RevealedMarket
-public import MathFin.Probability.Laws.SharpRises
-public import MathFin.Probability.Laws.TriplingScale
+public import MathFin.Probability.Laws.ExpMoment.SharpRises
+public import MathFin.Probability.Laws.ExpMoment.TriplingScale
 
 /-!
 # Piterbarg's conjecture on implied volatility when all moments are finite
@@ -24,15 +24,20 @@ given to it by Gulisashvili (formula (55)), is
 `limsup_{K → ∞} I K · √(w K) / log K = 1 / √(2 T p̃_w)`,
 
 where `p̃_w = expMomentIndex ρ w` is the supremum of the `p` for which `exp (p · w)` is
-`ρ`-integrable. Gulisashvili proved the formula with `p̂_w = tailExpMomentIndex ρ w` in place of
-`p̃_w` (his Theorem 4.2), showed `p̃_w ≤ p̂_w`, observed that (55) is therefore equivalent to
-`p̂_w ≤ p̃_w`, and proved that inequality under a regularity condition (57) on `w`. He closes the
-section with a scale of flats and steep ramps for which (57) fails; whether (55) fails there, his
-paper does not say.
+`ρ`-integrable (for `w` `ρ`-almost everywhere measurable; for a `w` that is not, `expMomentIndex`
+is `0`, and `Market.piterbargFormula_iff` and `Market.not_piterbargFormula_of_lt` then compare the
+quantities as defined). Gulisashvili proved the formula with `p̂_w = tailExpMomentIndex ρ w` in
+place of `p̃_w` (his Theorem 4.2), showed `p̃_w ≤ p̂_w`, observed that (55) is therefore
+equivalent to `p̂_w ≤ p̃_w`, and proved that inequality under a regularity condition (57) on `w`.
+He closes the section with a scale of flats and steep ramps for which (57) fails; whether (55)
+fails there, his paper does not say.
 
-This file proves his theorem and decides formula (55): it holds in a market exactly when the two
+This file proves a generalisation of his Theorem 4.2 (no `p̃ = ∞`, no `r ≥ 0`, and `w` only
+nondecreasing on `(0, ∞)`) and decides formula (55): it holds in a market exactly when the two
 indices agree, and in every market of his class whose asset has all moments finite at the maturity
-exactly when the scale satisfies (57).
+exactly when the scale satisfies (57). So it is Piterbarg's conjecture in the form of Gulisashvili's
+formula (55) that is refuted for one admissible scale, not the conjecture of the working paper,
+which was not read.
 
 * The `limsup` is `1 / √(2 T p̂_w)` for every scale that is nondecreasing on `(0, ∞)` with
   `w K / log K → ∞` (`Market.limsup_impliedVol_eq_piterbargValue`, his Theorem 4.2): the tail
@@ -66,7 +71,8 @@ exactly when the scale satisfies (57).
 The markets. Gulisashvili's standing assumptions are a nonnegative price process that starts at a
 constant `x₀ > 0`, almost surely, and whose discounted price is a martingale under the pricing
 measure, at a rate `r ≥ 0`; his class `PF_∞` asks for calls with a positive price at every positive
-maturity and every large strike. `Market.IsStockPriceModel` is the bundle of these conditions,
+maturity and every large strike. `Market.IsStockPriceModel` is the bundle of these conditions
+(`Pricing/StockPriceModel.lean`),
 without the sign of the rate; it asks the calls at every strike, which asks no more than arbitrarily
 large strikes (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). Formula (55) at the
 maturity `T` reads the law of the asset at `T` alone, so the theorem and the equivalence with the
@@ -77,7 +83,9 @@ that of the counterexample and those of the necessity half of the criterion, is 
 at every real rate: the positive part of the terminal value is revealed at an independent time,
 uniform on `(0, T]`, and the asset is quoted at its discounted mean before
 (`Market.exists_isStockPriceModel_map_asset_eq`); its price starts at `x₀` in every scenario. The
-criterion quantifies over the stock-price models with `r ≥ 0`, the markets of his class.
+criterion quantifies over the stock-price models with `r ≥ 0`, the markets of his class. The
+refuting market is a pure-law model (the value revealed at one random time, deterministic before),
+so nothing is claimed for diffusion or local-volatility models.
 
 One limit of what is stated: formula numbers are those of arXiv:1007.5353v1, and (55) is
 Gulisashvili's adaptation of the conjecture of Piterbarg's working paper, which was not
@@ -156,9 +164,12 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {Q : Measu
 
 /-- **Piterbarg's formula** (Gulisashvili's formula (55)) for a function `I`, read as an implied
 volatility of the calls of maturity `T` that `Q` prices in the market `M`
-(`IsLargeStrikeImpliedVol`; the definition does not ask this of `I`):
+(`IsLargeStrikeImpliedVol`; the definition does not ask this of `I`; the library's `impliedVol` is
+one, `Market.IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol`):
 `limsup_{K → ∞} I K · √(w K) / log K = 1 / √(2 T p̃_w)`, where `p̃_w` is the exponential-moment
-index (`expMomentIndex`) of the `Q`-law of the asset at `T`. It is an identity in `ℝ≥0∞`
+index (`expMomentIndex`) of the `Q`-law of the asset at `T`, the supremum of the `p` for which
+`exp (p · w)` is integrable when `w` is almost everywhere measurable for that law (`0` otherwise).
+It is an identity in `ℝ≥0∞`
 (`piterbargValue`): for `T > 0` the right side is `∞` when `p̃_w = 0` and `0` when `p̃_w = ∞`. -/
 def PiterbargFormula (M : Market Unit Ω) (Q : Measure Ω) (w : ℝ → ℝ) (T : ℝ≥0) (I : ℝ → ℝ) :
     Prop :=
@@ -481,10 +492,11 @@ theorem limsup_impliedVol_spreadLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {M :
 end TriplingScale
 
 open TriplingScale in
-/-- **Piterbarg's conjecture fails in the generality of formula (55).** There are a probability
-law `ρ` on the positive reals, with a density with respect to Lebesgue measure, all moments finite
-and unbounded support, and a scale `w`, continuous, strictly increasing, positive on `(0, ∞)`,
-with `w K / log K → ∞` and with sharp rises (it fails Gulisashvili's condition (57)), such that
+/-- **Formula (55) fails in the generality in which Gulisashvili states it.** There are a
+probability law `ρ` on the positive reals, with a density with respect to Lebesgue measure, all
+moments finite and unbounded support, and a scale `w`, continuous, strictly increasing, positive
+on `(0, ∞)`, with `w K / log K → ∞` and with sharp rises (it fails Gulisashvili's condition
+(57)), such that
 `exp (p · w)` is `ρ`-integrable exactly for `p < 1`, and for every rate `r` and maturity `T > 0`
 there are a market, a measure `Q` and a number `x₀` such that
 
@@ -503,8 +515,9 @@ says which law the market realises. The witnesses are the tripling scale, the ma
 on its ramps, each spread over a short interval to the right of its atom
 (`TriplingScale.spreadLaw 2`, with indices `1` and `3` like the atomic `TriplingScale.law`), and
 the market in which the discounted value `e^{−rT} X`, for `X` of that law, is revealed at an
-independent time, uniform on `(0, T]`. The statement asserts that such a law and scale exist, not
-their form. -/
+independent time, uniform on `(0, T]`: a pure-law model, so nothing is claimed for diffusion or
+local-volatility models. The statement asserts that such a law and scale exist, not their
+form. -/
 theorem exists_not_piterbargFormula :
     ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
       (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
