@@ -269,7 +269,8 @@ theorem lintegral_call_of_tail {μ : Measure ℝ}
 
 /-- **Every normalised call price function is the call price function of a law.** There is a
 probability measure `μ` on `[0, ∞)` with finite mean one such that
-`C K = callTransform μ K = ∫ (x - K)⁺ dμ` for every `K > 0`. The mean is the limit of the calls at `K ↓ 0` (monotone convergence), and the law
+`C K = callTransform μ K = ∫ (x - K)⁺ dμ` for every `K > 0`. The mean is the limit of the calls at
+`K ↓ 0` (monotone convergence), and the law
 need not be supported on `(0, ∞)`: it has an atom at `0` of mass `1 + C'₊ (0⁺)`. -/
 theorem exists_measure :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Iio 0) = 0 ∧ Integrable id μ ∧

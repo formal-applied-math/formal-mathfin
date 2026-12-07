@@ -29,7 +29,8 @@ integral of the tail, `∫ (x − a)⁺ dρ = ∫_a^∞ ρ (u, ∞) du`. The pay
 `Probability/Analysis/CallPayoff.lean`.
 
 The library's other facts about the call transform are stated where they are used: strict
-convexity in the strike (`strictConvexOn_integral_call`, `Models/BlackScholes/StrikeConvexity.lean`),
+convexity in the strike (`strictConvexOn_integral_call`,
+`Models/BlackScholes/StrikeConvexity.lean`),
 put–call parity (`Contracts.integral_call_sub_put`, `Pricing/Parity.lean`), differentiability in
 the strike (`hasDerivAt_integral_call`, `Models/ModelFree/CallSpreadDigital.lean`), and the call
 transform of a positive mean-one variable as a normalised call price function
@@ -50,8 +51,8 @@ one to the other.
   worth something exactly when `X` exceeds the strike with positive probability (at the strike
   `0`: the positive part has a positive mean exactly when `X` can be positive), and the put when
   `X` falls below it.
-* `antitone_integral_call`, `antitone_callTransform`, `lipschitzWith_callTransform`, `continuous_callTransform`,
-  `convexOn_callTransform`: the call transform is nonincreasing, convex and Lipschitz in the
+* `antitone_integral_call`, `antitone_callTransform`, `lipschitzWith_callTransform`,
+  `continuous_callTransform`, `convexOn_callTransform`: the call transform is nonincreasing, convex and Lipschitz in the
   strike, with the total mass as constant; `convexOn_integral_call`, `lipschitzWith_integral_call`
   and `continuous_integral_call` are the statements for a random variable.
 * `tendsto_integral_call_atTop`, `tendsto_callTransform_atTop`: the call transform vanishes at
@@ -246,13 +247,14 @@ theorem callTransform_nonneg (K : ℝ) : 0 ≤ callTransform ρ K :=
 
 /-- **The call is worth something exactly when the law charges the half-line above the
 strike** (`integral_call_pos_iff`). -/
-theorem callTransform_pos_iff (hρ : Integrable id ρ) (K : ℝ) :
+theorem callTransform_pos_iff [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (K : ℝ) :
     0 < callTransform ρ K ↔ ρ (Ioi K) ≠ 0 :=
   integral_call_pos_iff (integrable_call hρ K)
 
 /-- **The call transform is nonincreasing in the strike**: higher strikes are worth less
 (`antitone_integral_call` for the law of the variable). -/
-theorem antitone_callTransform (hρ : Integrable id ρ) : Antitone (callTransform ρ) :=
+theorem antitone_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) :
+    Antitone (callTransform ρ) :=
   antitone_integral_call hρ
 
 /-- **The call transform is Lipschitz in the strike**, with the total mass as constant
@@ -280,7 +282,7 @@ theorem tendsto_callTransform_atTop (hρ : Integrable id ρ) :
 
 /-- **The call transform is the tail integral**: `∫ (x − a)⁺ dρ = ∫_a^∞ ρ (u, ∞) du`, in `ℝ≥0∞`
 (`lintegral_Ioi_measure_Ioi`). -/
-theorem ofReal_callTransform (hρ : Integrable id ρ) (a : ℝ) :
+theorem ofReal_callTransform [IsFiniteMeasure ρ] (hρ : Integrable id ρ) (a : ℝ) :
     ENNReal.ofReal (callTransform ρ a) = ∫⁻ u in Ioi a, ρ (Ioi u) := by
   have h : Integrable (fun x : ℝ ↦ max (x - a) 0) ρ := integrable_call hρ a
   rw [lintegral_Ioi_measure_Ioi, callTransform,
