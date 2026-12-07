@@ -112,7 +112,7 @@ independent motions in `MathFin/Probability/Brownian/Wiener/WienerIntegralIndep.
 entry. For the constant-parameter Schwartz–Smith model (the λ_χ = 0 slice of the risk-neutral
 two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two independent
 pre-Brownian motions, the short-term deviation `schwartzSmithChi` carried as
-`HullWhite.integratedRate` at zero forcing and the equilibrium level `schwartzSmithXi` a drifted
+`HullWhite.shortRate` at zero forcing and the equilibrium level `schwartzSmithXi` a drifted
 two-Brownian sum), proved with theorem names: the Gaussian laws of both factors and of the log
 spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpot_mean`; total variance
 `schwartzSmithLogSpot_variance`); the factor covariance `schwartzSmithChiXi_covariance`; joint
