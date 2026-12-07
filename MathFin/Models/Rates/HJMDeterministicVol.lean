@@ -193,9 +193,10 @@ private lemma integrable_detKernelLp (hσ : ∀ s u ω, M.vol s u ω = σ s u) {
       = ∫ v, detTrunc σ w v ^ 2 ∂(timeMeasureT H) :=
     integral_congr_ae
       (((M.memLp_detTrunc hσ w).coeFn_toLp :
-        ⇑(M.detKernelLp hσ w) =ᵐ[timeMeasureT H] detTrunc σ w).mono fun v (hv : M.detKernelLp hσ w v = detTrunc σ w v) ↦ by
-        beta_reduce
-        rw [hv])
+        ⇑(M.detKernelLp hσ w) =ᵐ[timeMeasureT H] detTrunc σ w).mono
+        fun v (hv : M.detKernelLp hσ w v = detTrunc σ w v) ↦ by
+          beta_reduce
+          rw [hv])
   change ‖‖M.detKernelLp hσ w‖‖ ≤ 1 + ∫ v, detTrunc σ w v ^ 2 ∂(timeMeasureT H)
   rw [Real.norm_of_nonneg (norm_nonneg _), ← h2, ← h1]
   nlinarith [norm_nonneg (M.detKernelLp hσ w), sq_nonneg (‖M.detKernelLp hσ w‖ - 1)]
