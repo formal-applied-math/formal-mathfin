@@ -4455,6 +4455,26 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
 
+### A continuous local martingale of finite variation vanishes; an Itô process is a local martingale iff its drift vanishes (2026-12-06)
+
+Two `full` entries in `stochastic_calculus.json`. `sc-finite-variation-local-martingale`:
+`MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`
+(`MathFin/Probability/Martingales/FiniteVariationLocalMartingale.lean`) says an adapted continuous
+local martingale with `M 0 = 0` and every path of locally bounded variation is almost surely zero at
+all times at once. The same module proves the version with almost surely locally bounded variation
+(it needs a `P`-complete filtration) and the uniqueness of the semimartingale decomposition
+(`ae_forall_eq_of_decomposition`), together with `isLocalMartingale_sub`, the difference of local
+martingales. `sc-local-martingale-iff-zero-drift`:
+`MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`
+(`MathFin/Probability/Brownian/Ito/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
+rate `a` vanishes on `(0, ∞)` almost surely, for `X = X₀ + ∫₀ᵗ a ds + M` with `M` an adapted
+continuous local martingale from `0` and `a` with almost surely continuous paths, on a `P`-complete
+filtration. The entry is abstract in `M`: it is not instantiated to the library's concrete Itô
+integral process, and the rate's vanishing is pathwise (the Fubini equivalence with `ds ⊗ dP`-a.e.
+vanishing is not proved). Blueprint: `thm:finite-variation-local-martingale` and
+`thm:local-martingale-iff-zero-drift` tagged; the latter joins the `uses` of
+`thm:hjm-drift-condition`.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

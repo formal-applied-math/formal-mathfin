@@ -511,6 +511,48 @@
       }
     },
     {
+      "id": "sc-finite-variation-local-martingale",
+      "name": "A Continuous Local Martingale of Finite Variation Vanishes",
+      "description": "An adapted continuous local martingale (BrownianMotion's IsLocalMartingale) with M_0 = 0 whose paths have locally bounded variation is almost surely identically zero, at all times at once. A companion statement gives the uniqueness of the semimartingale decomposition: if A + M = A' + M' almost surely at all times, with M, M' adapted continuous local martingales from 0 and A, A' of almost surely locally bounded variation, then M = M' and A = A' up to indistinguishability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Martingales.FiniteVariationLocalMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- A continuous local martingale of locally bounded variation, started at `0`, is almost surely\nidentically `0`: it vanishes at all times at once. -/\ntheorem finite_variation_local_martingale\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}\n    (hM : IsLocalMartingale M 𝓕 P) (hadapt : StronglyAdapted 𝓕 M)\n    (hcont : ∀ ω, Continuous fun t ↦ M t ω)\n    (hbv : ∀ ω, LocallyBoundedVariationOn (fun t ↦ M t ω) Set.univ)\n    (h0 : ∀ ω, M 0 ω = 0) :\n    ∀ᵐ ω ∂P, ∀ t, M t ω = 0 :=\n  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation hM hadapt hcont hbv h0\n"
+      },
+      "metadata": {
+        "reference": "Revuz-Yor, Continuous Martingales and Brownian Motion, Ch. IV, Prop. 1.2",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "Ch. IV, Prop. 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation. The entry restates the everywhere version: every path continuous and of locally bounded variation, M_0 = 0 everywhere, M adapted, no usual conditions on the filtration, probability measure. Proof: stop M at the exit times of |M| + V (V the variation process) from (-(n+1), n+1); the stopped process is a bounded martingale of bounded variation; its second moment is the mean sum of squared increments over uniform partitions, at most V times the mean largest increment, which tends to 0 by dominated convergence; the exit times tend to infinity and continuity makes the vanishing simultaneous in t. Companion theorems in the same module: the version with variation only almost sure, which needs the filtration to be P-complete (the set of good paths must lie in F_0), and the uniqueness of the decomposition (ae_forall_eq_of_decomposition), which also needs completeness and assumes nothing of A, A' beyond almost sure locally bounded variation. Not covered: càdlàg local martingales (jumps), a constructed quadratic variation, and the filtration-free form without completeness for almost sure variation."
+      }
+    },
+    {
+      "id": "sc-local-martingale-iff-zero-drift",
+      "name": "An Itô Process Is a Local Martingale iff Its Drift Vanishes",
+      "description": "For X_t = X_0 + the integral of a over (0, t] + M_t almost surely at all times, with M an adapted continuous local martingale from 0, a a rate with almost surely continuous paths, X adapted and continuous, on a P-complete filtration: X - X_0 is a local martingale if and only if almost surely a_s = 0 for every s > 0.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.Ito.DriftUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin.AdaptedDrift\nopen scoped NNReal\n\n/-- `X - X 0` is a local martingale iff the drift rate `a` vanishes on `(0, ∞)`, for\n`X = X 0 + ∫₀ᵗ a ds + M` with `M` a continuous local martingale started at `0`. -/\ntheorem local_martingale_iff_zero_drift\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {X M a : ℝ≥0 → Ω → ℝ}\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)\n    (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M)\n    (hMc : ∀ ω, Continuous fun t ↦ M t ω) (hM0 : ∀ ω, M 0 ω = 0)\n    (ha : ∀ᵐ ω ∂P, Continuous fun s ↦ a s ω)\n    (hdec : ∀ᵐ ω ∂P, ∀ t, X t ω = X 0 ω + driftPath a t ω + M t ω) :\n    IsLocalMartingale (fun t ω ↦ X t ω - X 0 ω) 𝓕 P ↔ ∀ᵐ ω ∂P, ∀ s, 0 < s → a s ω = 0 :=\n  MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero hX hXc hM hMa hMc hM0 ha hdec\n"
+      },
+      "metadata": {
+        "reference": "Revuz-Yor, Continuous Martingales and Brownian Motion, Ch. IV, Prop. 1.2",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "Ch. IV, Prop. 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation, abstract in the martingale M: the entry is not instantiated to the library's concrete Itô integral process (that needs an everywhere-continuous local-martingale version of the Itô integral on a complete filtration, and adaptedness of the drift path). The rate has continuous paths, so the drift integral is continuous with locally bounded variation (difference of the monotone integrals of the positive and negative parts); the only-if direction applies the uniqueness of the decomposition to (X - X_0) - M, the if direction is the vanishing of the drift path. The vanishing of the rate is pathwise, for every s > 0 almost surely; the equivalence with ds x dP-almost-everywhere vanishing for jointly measurable rates (Fubini) is not proved. The filtration is assumed P-complete."
+      }
+    },
+    {
       "id": "sc-thm-9.2.1",
       "name": "Feynman-Kac for the Heat Equation",
       "description": "Theorem 9.2.1, FEYNMAN–KAC direction: the heat-kernel convolution ∫ g(z) K(t, z−x) dz equals the Brownian expectation E[g(x + B_t)] for every t > 0, with boundary condition u(0,x) = g(x). Uniqueness of the bounded classical solution of ∂_t u − ½ ∂_xx u = 0 is NOT delivered — the entry proves the identification, not a PDE well-posedness theorem.",

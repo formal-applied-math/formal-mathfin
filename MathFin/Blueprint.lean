@@ -42,6 +42,8 @@ import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+import MathFin.Probability.Brownian.Ito.DriftUniqueness
+import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
@@ -538,6 +540,28 @@ attribute [blueprint "thm:levy-characterization"
   martingale, not that a quadratic variation process $\langle M\rangle$ equals $t$: no
   quadratic variation is constructed for a general continuous local martingale. -/)]
   MathFin.LevyCharacterization.isBrownianReal_of_localMartingale
+
+attribute [blueprint "thm:finite-variation-local-martingale"
+  (title := "A continuous local martingale of finite variation vanishes")
+  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose
+  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The
+  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the
+  stopped process is a bounded martingale of bounded variation, whose second moment is the mean
+  sum of squared increments, at most the variation times the mean largest increment, which tends
+  to $0$ by dominated convergence. When the variation is only almost sure, the filtration is
+  assumed $P$-complete; from this follows the uniqueness of the semimartingale decomposition
+  `ae_forall_eq_of_decomposition`. -/)]
+  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
+
+attribute [blueprint "thm:local-martingale-iff-zero-drift"
+  (title := "An Itô process is a local martingale iff its drift vanishes")
+  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ and $a$ a
+  rate with almost surely continuous paths, on a $P$-complete filtration. If $X_t = X_0 +
+  \int_0^t a_s\,ds + M_t$ almost surely for all $t$, with $X$ adapted and continuous, then $X -
+  X_0$ is a local martingale if and only if, almost surely, $a_s = 0$ for every $s > 0$. The
+  drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
+  decomposition applies, and a continuous rate with vanishing primitive vanishes. -/)]
+  MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
   (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")
