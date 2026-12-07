@@ -23,7 +23,8 @@
 #            count (an American-put tower of 174 modules must not be 174 leaves):
 #            key, title, modules (prefixes), optional summit (the member whose statement the
 #            tower shows; else the member of best hop). Its height is the best hop among its
-#            members.
+#            members. The tower's card lists the `layers.FOLDER_ORDERS` chains rooted under it:
+#            each folder in order with its module count and its results.
 # [[standalone]]  a cluster that legitimately has no chain to the trunk (a law functional, an
 #            algebraic certificate, a deterministic mechanism, a convex programme): modules
 #            (prefixes), reason (one sentence: why it needs no link), socket (the market-side

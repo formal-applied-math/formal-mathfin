@@ -92,3 +92,27 @@ def test_phantom_sits_between_its_ends_at_its_hop_with_its_gain() -> None:
                      gains)["conn"]
     assert set(ph["ends"]) == {"m", "c"} and ph["hp"] == 1 and ph["gain"] == gains[conn["name"]]
     assert ph["gain"] >= 1
+
+
+def test_tower_carries_its_stages_in_folder_order(monkeypatch) -> None:
+    root = "MathFin.T.A"
+    monkeypatch.setattr(pt.layers, "FOLDER_ORDERS",
+                        {root: (("Base", "Top"), "base feeds top"), "MathFin.Else": (("X",), "r")})
+    nodes = [_n("x", d="X", m=root + ".Base.One"), _n("y", d="Y", m=root + ".Top.Two.Deep"),
+             _n("z", d="Z", m=root + ".Loose")]
+    pt.assign_hops(nodes, {"X": 1, "Y": 2, "Z": 3})
+    mods = [root + s for s in (".Base.One", ".Base.Two", ".Top.Two.Deep", ".Loose", ".Top.Two")]
+    tower = pt.collapse_towers(nodes, mods, [dict(key="t", title="T", modules=[root])])[0]
+    (chain,) = tower["sg"]
+    assert [g[0] for g in chain["s"]] == ["Base", "Top"] and chain["r"] == "base feeds top"
+    assert [g[1] for g in chain["s"]] == [2, 2]
+    assert sum(g[1] for g in chain["s"]) + tower["lo"][0] == tower["tw"] == 5
+    members = [m[0] for g in chain["s"] for m in g[2]] + [m[0] for m in tower["lo"][1]]
+    assert sorted(members) == ["x", "y", "z"]
+
+
+def test_real_towers_follow_folder_orders() -> None:
+    from tools.verify import layers, taxonomy
+    for t in taxonomy.towers():
+        roots = [r for r in layers.FOLDER_ORDERS if taxonomy.in_prefixes(r, t["modules"])]
+        assert roots, t["key"]

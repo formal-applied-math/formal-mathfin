@@ -597,9 +597,29 @@ function showTip(ev, html){
   tip.style.left = Math.min(r.width - 310, x + 14) + "px"; tip.style.top = (y + 16) + "px";
 }
 const hideTip = () => { tip.hidden = true; };
+const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+function towerLine(n){
+  const ch = n.sg || [];
+  return ch.length ? `${plural(n.tw, "module")} in ${plural(ch.length, "ordered chain")}` : `group of ${plural(n.tw, "module")}`;
+}
+function towerSub(n){
+  const ch = n.sg || [], st = ch.reduce((a, c) => a + c.s.length, 0);
+  return ch.length ? `${plural(ch.length, "chain")}, ${plural(st, "stage")}, ${plural(n.tw, "module")}` : plural(n.tw, "module");
+}
+const STAT_MARK = { proved: "", partial: " (proved in part)" };
+function towerStage(name, k, res){
+  return `<li class="stage"><b>${esc(name)}</b> <span class="muted">${plural(k, "module")}</span>${res.length ? `<ul>${res.map(r => `<li>${esc(r[1])}<span class="muted">${STAT_MARK[r[2]] || ""}</span></li>`).join("")}</ul>` : ""}</li>`;
+}
+function towerBody(n){
+  const ch = n.sg || [], lo = n.lo || [0, []];
+  return ch.map(c => `<div class="tower-chain"><h3>Chain of ${plural(c.s.length, "stage")}</h3>
+      <ol class="stages">${c.s.map(g => towerStage(g[0], g[1], g[2])).join("")}</ol>
+      <p class="reason">${esc(c.r)}.</p></div>`).join("")
+    + (lo[0] || lo[1].length ? `<div class="tower-chain"><h3>Outside the chains</h3><ol class="stages">${towerStage("top-level modules", lo[0], lo[1])}</ol></div>` : "");
+}
 function statusLine(n){
   if (isUp(n)) return "upstream (BrownianMotion)";
-  if (n.tw) return `group of ${n.tw} modules · ${n.hp == null ? "not yet connected" : n.hp + (n.hp === 1 ? " step" : " steps") + " from the trunk"}`;
+  if (n.tw) return `${towerLine(n)} · ${n.hp == null ? "not yet connected" : n.hp + (n.hp === 1 ? " step" : " steps") + " from the trunk"}`;
   if (isWood(n)) return (n.s === "partial" ? "proved in part" : "proved") + (n.e ? ` · ${n.e} corpus ${n.e === 1 ? "entry rests" : "entries rest"} here` : "")
     + (n.open.length ? ` · ${n.open.length} open ${n.open.length === 1 ? "issue" : "issues"}` : "");
   if (n.ph) return `stated bridge, not yet proved · proving it brings ${n.ph.gain} more ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk` + (n.open.length ? " · " + n.open.map(x => "#" + x[0]).join(" ") : "");
@@ -634,7 +654,9 @@ function nodePanel(n){
     <button class="backbtn" type="button" data-back>← Back</button>
     <div style="display:flex; gap:6px; flex-wrap:wrap">${kind}${st}<span class="pill">${esc(cellName(cellKey(n)))}</span>${n.f && FAM.get(n.f) ? `<span class="pill"><i style="background:${famVar(n)}"></i>${esc(FAM.get(n.f).title)}</span>` : ""}${isJoint(n) ? `<span class="pill">bridge between ${esc(n.j.map(partTitle).join(" and "))}</span>` : ""}</div>
     <h2>${esc(n.t)}</h2>
+    ${n.tw ? `<p class="muted">${esc(towerSub(n))}</p>` : ""}
     ${n.x ? `<p class="stmt">${prose(n.x)}</p>` : ""}
+    ${n.tw ? towerBody(n) : ""}
     ${n.ph ? `<div><h3>Stated bridge</h3><p>A theorem stated in MathFinFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk${n.hp ? `, and it would itself sit ${n.hp} ${n.hp === 1 ? "step" : "steps"} from the trunk` : ""}.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
     ${!n.ph && n.hp != null && kindOf(n) === "limb" ? `<div><h3>Distance from the trunk</h3><p>${n.hp} ${n.hp === 1 ? "step" : "steps"}: ${n.hp === 1 ? "its statement mentions the trunk itself" : `its statement mentions an object ${n.hp - 1} ${n.hp === 2 ? "statement" : "statements"} from the trunk`}.</p></div>` : ""}
     ${n.isl ? `<div><h3>Not yet connected</h3><p>No chain of statements joins this to the trunk. ${(D.islands.find(c => c.key === n.isl) || {}).declared ? "Declared standalone: " + esc(D.islands.find(c => c.key === n.isl).reason) : "No stated bridge reaches it, and no reason for standing alone is declared."}</p></div>` : ""}

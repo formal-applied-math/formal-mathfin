@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .corpus import iter_entries
-from . import atlas, chain_reach, taxonomy
+from . import atlas, chain_reach, layers, taxonomy
 from .decl_index import DeclIndex
 from .mathfin_index import cited_constants, declaration_index
 
@@ -386,7 +386,10 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
     ``modules`` (every module of the index), its hop is the best of its members', its summit
     (the member whose statement it shows) the taxonomy's ``summit`` or else the member of best hop,
     its corpus count the sum, its issues the union, and every ``uses`` edge into a member points
-    at the tower. A tower with no blueprint node stays absent."""
+    at the tower. A tower with no blueprint node stays absent. Its stages (``sg``) are the
+    ``layers.FOLDER_ORDERS`` chains rooted under it, each folder in declared order with its module
+    count and its members as ``[label, title, status]``; the rest (``lo``) is the modules and
+    members in no chain."""
     out = list(nodes)
     for t in towers:
         mem = [n for n in out if n["s"] != "frontier" and n.get("m")
@@ -402,8 +405,23 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
         count = sum(taxonomy.in_prefixes(m, t["modules"]) for m in modules)
         uses = list(dict.fromkeys(label if u in gone else u for n in mem for u in n["u"]
                                   if u not in gone))
+        sg, staged, placed = [], 0, set()
+        for root, (order, reason) in layers.FOLDER_ORDERS.items():
+            if not taxonomy.in_prefixes(root, t["modules"]):
+                continue
+            stages = []
+            for folder in order:
+                pre = f"{root}.{folder}"
+                inside = lambda m, pre=pre: m == pre or m.startswith(pre + ".")  # noqa: E731
+                got = [n for n in mem if inside(n["m"])]
+                placed |= {n["l"] for n in got}
+                k = sum(inside(m) for m in modules)
+                staged += k
+                stages.append([folder, k, [[n["l"], n["t"], n["s"]] for n in got]])
+            sg.append(dict(r=reason, s=stages))
+        lo = [count - staged, [[n["l"], n["t"], n["s"]] for n in mem if n["l"] not in placed]]
         tower = dict(
-            summit, l=label, t=f"{t['title']} tower", tw=count, u=uses,
+            summit, l=label, t=f"{t['title']} tower", tw=count, u=uses, sg=sg, lo=lo,
             s="partial" if any(n["s"] == "partial" for n in mem) else "proved",
             hp=min(hs) if hs else None, e=sum(n["e"] for n in mem),
             i=[x for n in mem for x in n["i"]],
