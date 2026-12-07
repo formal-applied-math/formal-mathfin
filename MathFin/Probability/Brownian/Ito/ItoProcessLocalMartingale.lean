@@ -14,9 +14,9 @@ public import MathFin.Probability.Martingales.DriftUniqueness
 Let `B` be a Brownian motion with continuous paths, `σ`, `b` adapted to its natural filtration with
 every path continuous (not bounded), and `X = x₀ + ∫ b ds + ∫ σ dB` the Itô process of the library
 (`localItoProcess`), built on the horizon `[0, T]`. Its stochastic integral is a continuous local
-martingale up to indistinguishability (`exists_continuous_localMartingale_localItoIntegral`), for the
-null-augmented Brownian filtration `augFiltration`, and its drift path is adapted and continuous
-(`driftPath_isStronglyPredictable_of_continuous`). So `X` has a version of the form
+martingale up to indistinguishability (`exists_continuous_localMartingale_localItoIntegral`), for
+the null-augmented Brownian filtration `augFiltration`, and its drift path is adapted and
+continuous (`driftPath_isStronglyPredictable_of_continuous`). So `X` has a version of the form
 `x₀ + ∫₀^{t ∧ T} b ds + M` with `M` a continuous local martingale from `0`
 (`exists_decomposed_version_localItoProcess`), and by the uniqueness of the semimartingale
 decomposition (`DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`) `X − X₀` is a local
@@ -49,6 +49,8 @@ no bound and no integrability is assumed.
 ## References
 
 * [D. Revuz, M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], Ch. IV, Prop. 1.2
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  Section 3.3
 * [Heath–Jarrow–Morton, *Bond pricing and the term structure*][HeathJarrowMorton1992], §3
 
 ## Tags
