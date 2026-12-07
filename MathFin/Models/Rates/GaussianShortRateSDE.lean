@@ -683,7 +683,7 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
     exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (min_le_right _ _) hκ)
   have hemb : detEmbed (μ := μ) t hBm (expKernelLp κ t) =
       processToLp (μ := μ) t hBm hg hc hb := by
-    refine Lp.ext ((coeFn_detEmbed (μ := μ) t hBm (expKernel_memLp κ t)).trans ?_)
+    refine Lp.ext ((coeFn_detEmbed (μ := μ) t hBm (expKernel_memLp κ t).coeFn_toLp).trans ?_)
     filter_upwards [processToLp_coeFn (μ := μ) t hBm hg hc hb,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]

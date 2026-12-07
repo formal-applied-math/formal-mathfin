@@ -27,15 +27,16 @@ Under the integrated drift condition `α*(s,t) = ½σ*(s,t)²` and `σ*(s,t) = F
 and `W` the Wiener integral of `F`, whose exponential moment is
 `integral_exp_neg_add_mul_wienerIntegralLp`; the result is `𝔼[D(t)] = P(0,t)`.
 
-**Hypotheses, none of them proved from the bundle**: those of `log_bond_dynamics` (the
-integrability of the family of truncated volatilities, of its representatives and of the
-stochastic terms), the drift condition in integrated form for `s ∈ (0,t]` and almost every
-scenario, and that the integrated volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and
-every scenario (so `F` vanishes from `t` on, where `σ*(s,t) = 0`). That these hypotheses hold
-together in some model (Ho–Lee, `F(s) = σ(t − s)` on `(0,t]`, is the expected one) is not proved
-here. Without the determinism the
-conclusion is the martingale property of the discounted bond, which needs the Itô formula for the
-exponential and is not proved.
+**Hypotheses of `integral_discount_eq`**: those of `log_bond_dynamics` (the integrability of the
+family of truncated volatilities, of its representatives and of the stochastic terms), the drift
+condition in integrated form for `s ∈ (0,t]` and almost every scenario, and that the integrated
+volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and every scenario (so `F` vanishes
+from `t` on, where `σ*(s,t) = 0`). The integrability hypotheses are not assumed in the corollary
+`integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the volatility
+itself is deterministic, and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies every
+hypothesis (`Models/Rates/HJMHoLee.lean`). Without the determinism the conclusion is the
+martingale property of the discounted bond, which needs the Itô formula for the exponential and
+is not proved.
 
 ## Main results
 
@@ -105,7 +106,7 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
     exact hF.coeFn_toLp
   have hgF : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
     rw [hgdef, hf]
-    exact WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBmeas hF
+    exact WienerIntegralIto.coeFn_detEmbed (μ := μ) H hBmeas hF.coeFn_toLp
   have hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)]
       fun p ↦ M.starVol p.1 t p.2 :=
     hgF.mono fun p h ↦ h.trans (hdet p.1 p.2).symm

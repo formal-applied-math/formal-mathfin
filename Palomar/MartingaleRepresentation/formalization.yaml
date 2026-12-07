@@ -42,7 +42,7 @@ sources:
     location: Springer, second edition (1991), Section 3.4
     note: Textbook treatment of the representation of Brownian martingales; the registered statement is its terminal form for one-dimensional Brownian motion.
 status:
-  scope: 1023 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 992 delivery-ready (full + library-wrapper).
+  scope: 1024 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 993 delivery-ready (full + library-wrapper).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -191,9 +191,9 @@ alignment:
       status: full 26 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 92 statements
+      lean: 93 statements
       module: benchmarks/interest_rates.json
-      status: full 86 · wrapper 0 · reduced 6 · placeholder 0
+      status: full 87 · wrapper 0 · reduced 6 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 87 statements

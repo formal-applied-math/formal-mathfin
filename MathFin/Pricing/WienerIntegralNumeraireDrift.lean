@@ -187,7 +187,7 @@ private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measura
   Lp.ext <| (processToLp_coeFn (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simpa using hbdd (t : ℝ))).trans
-      (coeFn_detEmbed (μ := μ) T hWmeas hmem.neg).symm
+      (coeFn_detEmbed (μ := μ) T hWmeas hmem.neg.coeFn_toLp).symm
 
 /-- **The change-of-numeraire drift rule: the compensated driver is Brownian.** Under the
 numeraire measure of two Wiener-represented numeraires (the log-ratio kernel

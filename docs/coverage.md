@@ -609,6 +609,27 @@ The Hull–White bond SDE with a
 time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the CIR volatility case
 `dP/P = r dt − B σ √r dz` are not treated.
 
+### Ho–Lee as an HJM model, and the HJM integrability hypotheses derived (2026-12-07)
+
+Entry `mf-hjm-holee-expected-discount` (`benchmarks/interest_rates.json`), modules
+`MathFin/Models/Rates/HJMDeterministicVol.lean` and `MathFin/Models/Rates/HJMHoLee.lean`; the
+third snippet of `mf-hjm-expected-discount` cites the first. `HJMModel.integral_discount_eq_of_detVol`
+derives the three integrability hypotheses of `integral_discount_eq` from a deterministic volatility
+`vol s u ω = σ s u` that is square integrable on `(0,t]²`, plus the joint measurability of the
+stochastic term (`measurable_stochTerm` derives it from that of the forward curve and the drift)
+and the drift integrability: `𝔼[D(t)] = P(0,t)` from the drift condition alone, and
+`Contracts.value_fixedFlows_hjm_of_detVol` for the coupon bond. `HJM.hoLee` is the Ho–Lee forward
+curve `f₀(u) + σ² t (u − t/2) + σ (B_t − B_0)` as an `HJMModel`, every field discharged (the Itô
+dynamics through `itoProcessCLM_detEmbed_constKernel`, `(σ ● B)_t = σ (B_t − B_0)`), over a
+Brownian motion with continuous paths and a continuous initial curve. On it the drift condition
+holds (`hoLee_drift_condition`, `hoLee_starDrift_eq`), `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`
+(`hoLee_integral_discount`) and a coupon bond is worth `∑ exp(−∫₀^{tᵢ} f₀) cᵢ`
+(`Contracts.value_fixedFlows_hoLee`), with no integrability hypothesis.
+`hoLee_integral_discount_eq_shortRate` ties the model to `HoLee.bondPrice_eq`: for the initial
+curve `r₀ + ∫₀ᵘ θ − σ²u²/2` of the short-rate model the two bond prices are equal. Not proved:
+that the HJM short rate `f(t,t)` is the Ho–Lee short rate (an equality of bond prices, not of
+processes); random volatility; Vasicek and general affine HJM models (#156 still lacks these).
+
 ### The backtest: the binomial count of exceptions and their independence (2026-12-02)
 
 Four `full` entries. `qrm-backtest-exceptions-binomial` proves the binomial count for

@@ -949,7 +949,10 @@ public import MathFin.Models.Rates.HJMLogBond
 -- The log-bond dynamics at a fixed time: the stochastic bracket is the Itô integral of sigma*
 public import MathFin.Models.Rates.HJMLogBondDynamics
 -- The expected discount factor of an HJM model with deterministic volatility
+public import MathFin.Models.Rates.HJMDeterministicVol
 public import MathFin.Models.Rates.HJMDiscountExpectation
+-- Ho–Lee as an HJM model: expected discount, coupon bond and the short-rate seam
+public import MathFin.Models.Rates.HJMHoLee
 
 -- Risk
 public import MathFin.Risk.Gaussian
