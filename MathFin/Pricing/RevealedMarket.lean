@@ -725,7 +725,7 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
   rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩]
   refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
     ((((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
-      fun _ _ ↦ rfl).sub (integrable_const K)).pos_part)).2
+      ⟨fun _ _ ↦ rfl⟩).sub (integrable_const K)).pos_part)).2
     (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
   rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) hω.2]
   exact hω.1
