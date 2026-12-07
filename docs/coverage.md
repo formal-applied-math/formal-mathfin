@@ -236,6 +236,25 @@ residual is not established. The relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is po
 equation, not derived from the equity's dynamics, and Hull's worked example (ch. 24) is not
 checked.
 
+### The spot-derivative ladder of the Black-Scholes call (2026-11-30)
+
+Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
+price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
+`MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Corpus goes from 935 to 936
+entries. Proved: the closed-form ladder for every k >= 2 spot derivative
+(`iteratedDeriv_add_two_bsV_eq_spotPoly`: `phi(d1) P_{k-2}(d1, sigma sqrt tau) /
+(s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the recursion `P_0 = 1`,
+`P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`), the same ladder for the call's market price in
+the Black-Scholes market as a function of the spot
+(`iteratedDeriv_add_two_price_eq_spotPoly`, through
+`price_europeanCall_constGirsanovMeasure`), and the differentiated Black-Scholes PDE of
+Gocsei-Sahel eq. (17) at the delta and gamma levels (`hasDerivAt_delta_bsV_pde`,
+`hasDerivAt_gamma_bsV_pde`, in maturity time). Not proved, disclosed in the entry's
+scope: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of
+`bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the
+martingale property of the exponentially adjusted derivative processes of Lemma A.2
+(Corollary A.3 is its expectation form).
+
 ### The quanto option on the quanto forward (2026-11-29)
 
 One `full` entry, `mf-quanto-option` (`MathFin/Models/BlackScholes/QuantoOption.lean`), next to the

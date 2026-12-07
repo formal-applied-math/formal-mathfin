@@ -482,6 +482,9 @@ public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.BlackScholes.ForwardStart
 public import MathFin.Models.BlackScholes.HigherGreeks
 public import MathFin.Models.BlackScholes.VolChainRule
+-- The closed-form ladder of every k-th spot derivative of the call; the differentiated PDE at
+-- the delta and gamma; the same ladder for the call's market price
+public import MathFin.Models.BlackScholes.SpotDerivativeLadder
 public import MathFin.Models.BlackScholes.StrikeGreeks
 -- Local-vol skew of a tilted smile surface via Dupire's ratio; the rule of two
 public import MathFin.Models.LocalVol.ForwardSmile

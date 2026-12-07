@@ -74,6 +74,26 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.bs_pde_holds
 
+/-- info: 'MathFin.iteratedDeriv_add_two_bsV_eq_spotPoly' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.iteratedDeriv_add_two_bsV_eq_spotPoly
+
+/-- info: 'MathFin.hasDerivAt_delta_bsV_pde' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_delta_bsV_pde
+
+/-- info: 'MathFin.hasDerivAt_gamma_bsV_pde' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.hasDerivAt_gamma_bsV_pde
+
+/-- info: 'MathFin.iteratedDeriv_add_two_price_eq_spotPoly' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.iteratedDeriv_add_two_price_eq_spotPoly
+
 /-- info: 'MathFin.expected_terminal_eq_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.expected_terminal_eq_forward
