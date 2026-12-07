@@ -47,6 +47,122 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The spot-derivative ladder of the Black-Scholes call (2026-12-06)
+
+Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
+price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
+`MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
+every k >= 2 spot derivative (`iteratedDeriv_add_two_bsV_eq_spotPoly`:
+`phi(d1) P_{k-2}(d1, sigma sqrt tau) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the
+recursion `P_0 = 1`, `P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`, defined by `deriv`), the same
+ladder for the call's market price in the Black-Scholes market as a function of the spot
+(`iteratedDeriv_add_two_price_eq_spotPoly`, through `price_europeanCall_constGirsanovMeasure`),
+and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at the delta and gamma
+levels (`hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`), stated in the time to maturity
+with the spot derivatives of order 2, 3 and 4 as `iteratedDeriv` of the price. Not proved,
+disclosed in the entry's scope: that `bsSpotPoly j` is a polynomial in its first argument, the
+differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of `bsSpotPoly`,
+whose recursion does not close on the `x`-recursion alone), and the martingale property of the
+exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
+form).
+
+### Change-of-numeraire drift rule, one Wiener direction (2026-12-06)
+
+One `full` entry in `benchmarks/interest_rates.json`.
+
+- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
+  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
+  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
+  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
+  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
+  Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
+  (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
+  Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
+  Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
+  (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
+  `W_u − ∫_0^u h` is Brownian on `[0, T]` — zero start, Gaussian increments, independent
+  increments, path continuity not stated (`numeraireMeasure_wiener_isBrownianOn`), by the
+  bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
+  Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
+  with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
+  unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
+  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
+  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  bank account against the unit-paying bond it is discharged: under the library's `T`-forward
+  measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
+  `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
+  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The real-rate law
+  `realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is proved from that
+  theorem at `m_A = ⟪g,g⟫/2`, `c_A = −1`, `u = T` (`stoppedKernel_self`). The stopped kernel
+  `stoppedKernel` was `truncKernel`; the deterministic embedding `coeFn_detEmbed` now lives in
+  `Probability/Brownian/Wiener/WienerIntegralIto`. The one-time law
+  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
+  the prior law of the rate; that one-time statement is not derived from the statements here;
+  the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
+  (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
+  the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
+  past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
+
+### Schwartz–Smith two-factor commodity model (2026-12-06)
+
+`mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
+`MathFin/Models/Forwards/SchwartzSmith.lean`, with the independence of Wiener integrals against
+independent motions in `MathFin/Probability/Brownian/Wiener/WienerIntegralIndep.lean`. One `full`
+entry. For the constant-parameter Schwartz–Smith model (the λ_χ = 0 slice of the risk-neutral
+two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two independent
+pre-Brownian motions, the short-term deviation `schwartzSmithChi` carried as
+`HullWhite.integratedRate` at zero forcing and the equilibrium level `schwartzSmithXi` a drifted
+two-Brownian sum), proved with theorem names: the Gaussian laws of both factors and of the log
+spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpot_mean`; total variance
+`schwartzSmithLogSpot_variance`); the factor covariance `schwartzSmithChiXi_covariance`; joint
+Gaussianity `schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`;
+the spot mean `schwartzSmithSpotMean` (the closed form the model reads as the zero-rate futures
+price) and its identity with `E[S_T]` `schwartzSmithSpotMean_eq_integral`; its logarithm
+`log_schwartzSmithSpotMean` and the long-run intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`,
+`log_schwartzSmithSpotMean_detrended_tendsto`; the Gibson–Schwartz drift reading
+`schwartzSmithGsDrift` (the derivative of `t -> E[ln S_t]` at `t > 0`). The variance's
+nonnegativity is the Gram form of the kernel isometry. Not proved: options on futures and the
+stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures price is the
+textbook zero-cost-of-carry identification, not proved (disclosed in the corpus
+`formalization_scope`), which is why the closed form is named the spot mean and is not listed as
+a price. The 2000 paper was not read; the closed forms are checked against Binkowski et al.
+(2021).
+
+### The ends of the one-factor family and the risk-neutral probability shift (2026-12-06)
+
+One `full` entry in `benchmarks/credit.json`
+(`mf-one-factor-ends-pd-shift`), the module `MathFin/Risk/Credit/OneFactorEnds.lean` (twelve
+pointwise limit theorems, all axiom-clean over `propext`, `Classical.choice`, `Quot.sound`) and
+the probability shift, which lives with `kmvPD` in `Models/Credit/KMVMerton.lean` (and its event
+form in `Models/BlackScholes/PricingFromBrownian.lean`). The entry's snippet conjoins all
+fourteen statements. The six `asrfQuantile` limits are corollaries of the `oneFactorPD` ones
+through `asrfQuantile_eq_oneFactorPD`. What is proved, by theorem name:
+
+* The independence end `rho -> 0`: `oneFactorPD_tendsto_rho_zero`,
+  `asrfQuantile_tendsto_rho_zero` — both objects tend to the constant `pi`, each at every
+  value of its free parameter (the factor value `f`, respectively the confidence `alpha`),
+  within `rho >= 0` (`sqrt rho` is junk below `0`); both statements carry `pi in (0, 1)`. All
+  limits are pointwise limits of the functions; no law of the loss is stated.
+* The perfect-correlation end `rho -> 1` from the left: `oneFactorPD_tendsto_rho_one_lt`,
+  `oneFactorPD_tendsto_rho_one_gt`, `oneFactorPD_tendsto_rho_one_eq` — the conditional default
+  probability tends to `1`, `0`, `1/2` on, respectively, `f < PhiInv pi`, `f > PhiInv pi`,
+  `f = PhiInv pi`; `asrfQuantile_tendsto_rho_one_lt`, `asrfQuantile_tendsto_rho_one_gt`,
+  `asrfQuantile_tendsto_rho_one_eq` — the quantile tends to `1`, `0`, `1/2` on, respectively,
+  `1 - alpha < pi`, `pi + alpha < 1`, `pi + alpha = 1` — the upper and lower limits carry
+  `pi, alpha in (0, 1)`, the boundary limit `alpha in (0, 1)` with `pi + alpha = 1`.
+* The default-probability ends: `oneFactorPD_tendsto_pi_zero`, `oneFactorPD_tendsto_pi_one`,
+  `asrfQuantile_tendsto_pi_zero`, `asrfQuantile_tendsto_pi_one` — collapse to `0` and `1` at
+  every `rho < 1`.
+* The risk-neutral probability shift (Vasicek 2002, eq. (6)): `kmvPD_eq_shift` —
+  `kmvPD V0 F r sigma T = Phi(PhiInv(kmvPD V0 F m sigma T) + (m - r) sqrt(T)/sigma)` — and
+  `kmvPD_eq_shift_of_physicalDefault`, its event form under a pre-Brownian measure.
+
+Not proved: the large-pool loss distribution function `F(x; p, rho)` of Vasicek's eq. (5)
+itself and its symmetry identity — those are separate rows (the large-pool loss law), and the
+paper's `lambda rho_M` form of the shift is connected to `(m - r) sqrt(T)/sigma` only through
+the drift relation `m - r = lambda rho_M sigma`, stated in the docstring, not derived.
+
 ### Doob's Lᵖ maximal inequality in continuous time (2026-12-03)
 
 Two `full` entries. `cm-doob-lp-right-continuous` (`benchmarks/continuous_martingales.json`)
@@ -236,25 +352,6 @@ residual is not established. The relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is po
 equation, not derived from the equity's dynamics, and Hull's worked example (ch. 24) is not
 checked.
 
-### The spot-derivative ladder of the Black-Scholes call (2026-11-30)
-
-Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
-price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
-`MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Corpus goes from 935 to 936
-entries. Proved: the closed-form ladder for every k >= 2 spot derivative
-(`iteratedDeriv_add_two_bsV_eq_spotPoly`: `phi(d1) P_{k-2}(d1, sigma sqrt tau) /
-(s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the recursion `P_0 = 1`,
-`P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`), the same ladder for the call's market price in
-the Black-Scholes market as a function of the spot
-(`iteratedDeriv_add_two_price_eq_spotPoly`, through
-`price_europeanCall_constGirsanovMeasure`), and the differentiated Black-Scholes PDE of
-Gocsei-Sahel eq. (17) at the delta and gamma levels (`hasDerivAt_delta_bsV_pde`,
-`hasDerivAt_gamma_bsV_pde`, in maturity time). Not proved, disclosed in the entry's
-scope: the differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of
-`bsSpotPoly`, whose recursion does not close on the `x`-recursion alone), and the
-martingale property of the exponentially adjusted derivative processes of Lemma A.2
-(Corollary A.3 is its expectation form).
-
 ### The quanto option on the quanto forward (2026-11-29)
 
 One `full` entry, `mf-quanto-option` (`MathFin/Models/BlackScholes/QuantoOption.lean`), next to the
@@ -314,42 +411,6 @@ the inequality is strict (`StrictConvexOn.ae_eq_const_or_map_average_lt`).
 `cox_mixedSurvival_ge_meanIntensitySurvival` carries the bound to the survival probability of a
 Cox default time. Not proved: an unconditional strict inequality, and any bound on the gap.
 
-### Change-of-numeraire drift rule, one Wiener direction (2026-11-29, extended 2026-12-01)
-
-One `full` entry in `benchmarks/interest_rates.json`. Corpus 981 → 982.
-
-- **`mf-numeraire-drift-wiener`** (`MathFin.numeraireMeasure_wienerExp_eq_withDensity`,
-  `MathFin.numeraireMeasure_wiener_isBrownianOn`,
-  `MathFin.hasLaw_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.integral_numeraireMeasure_wienerIntegralLp`,
-  `MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped`,
-  `MathFin/Pricing/WienerIntegralNumeraireDrift.lean`): the change-of-numeraire drift rule of
-  Bagaria ch. 6 (Theorem 6.8, eq. 6.13), in the one-Wiener-direction deterministic-kernel form.
-  (i) Under the numeraire normalization `E[B_T/A_T] = B_0/A_0`, the numeraire measure of two
-  Wiener-represented numeraires `exp(m_A + c_A ∫g_A dB)`, `exp(m_B + c_B ∫g_B dB)` equals the
-  Doléans/Girsanov measure of the log-ratio kernel `h = c_B g_B − c_A g_A`
-  (`numeraireMeasure_wienerExp_eq_withDensity`). (ii) Under it the compensated driver
-  `W_u − ∫_0^u h` is Brownian on `[0, T]` — zero start, Gaussian increments, independent
-  increments, path continuity not stated (`numeraireMeasure_wiener_isBrownianOn`), by the
-  bounded-adapted-continuous Girsanov theorem read at the deterministic kernel through the
-  Itô–Wiener bridge. (iii) A Wiener-represented rate stopped at `u` is Gaussian under `Q^B`
-  with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
-  unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
-  eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
-  bank account against the unit-paying bond it is discharged: under the library's `T`-forward
-  measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
-  `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
-  (`hasLaw_forwardMeasure_wienerIntegralLp_stopped`). The real-rate law
-  `realRate_hasLaw_realMeasure` (`Models/Rates/JarrowYildirimDynamics`) is that theorem's
-  instance at `m_A = ⟪g,g⟫/2`, `c_A = −1`, `u = T`. The one-time law
-  `hasLaw_forwardMeasure_wienerIntegralLp` (`Pricing/WienerIntegralForwardMeasure`) hypothesizes
-  the prior law of the rate; that one-time statement is not derived from the statements here;
-  the constant-`λ` law `wienerIntegralLp_hasLaw_girsanov`
-  (`Probability/Brownian/Girsanov/WienerIntegralGirsanov`) is not derived from them. Not proved:
-  the general Itô-process form with adapted coefficients, multi-dimensional drivers, and
-  past-horizon statements (the Girsanov density lives at `T`). Axioms-clean, `full`.
-
 ### Loss-versus-rebalancing for a constant-product pool (2026-11-27)
 
 One `full` entry, `mf-lvr-constant-product` (`MathFin/Markets/DeFi/LossVersusRebalancing.lean`),
@@ -393,32 +454,6 @@ The names are market conventions, not Hull's. The closed forms match Haug's (200
 reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved here:
 these higher-order Greeks for the put or with a dividend yield `q` (the first-order Greeks and gamma
 are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of vanna and charm.
-### Schwartz–Smith two-factor commodity model (2026-11-27)
-
-`mf-schwartz-smith-two-factor` (benchmarks/commodities.json), module
-`MathFin/Models/Forwards/SchwartzSmith.lean`. One `full` entry, bringing the corpus to
-982 results — the tree counts 932 full, 19 library wrappers, 31 reduced cores. For the
-constant-parameter Schwartz–Smith model (the λ_χ = 0 slice of the risk-neutral
-two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two independent
-pre-Brownian motions, the short-term deviation
-`schwartzSmithChi` carried as `HullWhite.integratedRate` at zero forcing and the equilibrium
-level `schwartzSmithXi` a drifted two-Brownian sum), proved with theorem names: the Gaussian
-laws of both factors and of the log spot `schwartzSmithLogSpot_hasLaw` (mean
-`schwartzSmithLogSpot_mean`; total variance `schwartzSmithLogSpot_variance`); the factor
-covariance `schwartzSmithChiXi_covariance`; joint Gaussianity
-`schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`; the
-futures-price closed form and its law-shape identity
-`schwartzSmithFuturesPrice_eq_expectedSpot` (zero interest rate); the log-futures identity
-`schwartzSmithLnFuturesPrice_eq` and the long-run intercept
-`schwartzSmithLnFuturesPrice_detrended_tendsto` (the detrended closed form is proved in the
-module);
-the independent sums of the two motions' Wiener integrals consume Mathlib's
-`gaussianReal_add_gaussianReal_of_indepFun` directly; the Gibson–Schwartz drift reading
-`schwartzSmithGsDrift`. Not proved: the option on the futures and the
-stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures price is the
-textbook zero-cost-of-carry identification, not proved (disclosed in the corpus
-`formalization_scope`).
-
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
@@ -935,37 +970,6 @@ price formulas under the money-market numéraire moved to `MathFin/Pricing/Marke
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.
 The edits to those modules, to `ImpliedVolatility.lean` and to `NormalTail.lean` restaled the
 ledger rows of every entry that imports them; they were re-verified with the new ones.
-### The ends of the one-factor family and the risk-neutral probability shift (2026-11-27)
-
-One `full` entry in `benchmarks/credit.json`
-(`mf-one-factor-ends-pd-shift`), one module
-`MathFin/Risk/Credit/OneFactorEnds.lean` (14 public theorems, all axiom-clean over
-`propext`, `Classical.choice`, `Quot.sound`). What is proved, by theorem name:
-
-* The independence end `rho -> 0`: `oneFactorPD_tendsto_rho_zero`,
-  `asrfQuantile_tendsto_rho_zero` — both objects tend to the constant `pi`, each at every
-  value of its free parameter (the factor value `f`, respectively the confidence `alpha`),
-  two-sided in the ambient encoding (`sqrt rho = 0` below `0`); both statements carry
-  `pi in (0, 1)`.
-* The perfect-correlation end `rho -> 1` from the left: `oneFactorPD_tendsto_rho_one_lt`,
-  `oneFactorPD_tendsto_rho_one_gt`, `oneFactorPD_tendsto_rho_one_eq` — the conditional default
-  probability tends to `1`, `0`, `1/2` on, respectively, `f < PhiInv pi`, `f > PhiInv pi`,
-  `f = PhiInv pi`; `asrfQuantile_tendsto_rho_one_lt`, `asrfQuantile_tendsto_rho_one_gt`,
-  `asrfQuantile_tendsto_rho_one_eq` — the quantile tends to `1`, `0`, `1/2` on, respectively,
-  `1 - alpha < pi`, `pi + alpha < 1`, `pi + alpha = 1` — the upper and lower limits carry
-  `pi, alpha in (0, 1)`, the boundary limit `alpha in (0, 1)` with `pi + alpha = 1`.
-* The default-probability ends: `oneFactorPD_tendsto_pi_zero`, `oneFactorPD_tendsto_pi_one`,
-  `asrfQuantile_tendsto_pi_zero`, `asrfQuantile_tendsto_pi_one` — collapse to `0` and `1` at
-  every `rho < 1`.
-* The risk-neutral probability shift (Vasicek 2002, eq. (6)): `kmvPD_eq_shift` —
-  `kmvPD V0 F r sigma T = Phi(PhiInv(kmvPD V0 F m sigma T) + (m - r) sqrt(T)/sigma)` — and
-  `kmvPD_eq_shift_of_physicalDefault`, its event form under a pre-Brownian measure.
-
-Not proved: the large-pool loss distribution function `F(x; p, rho)` of Vasicek's eq. (5)
-itself and its symmetry identity — those are separate rows (the large-pool loss law), and the
-paper's `lambda rho_M` form of the shift is connected to `(m - r) sqrt(T)/sigma` only through
-the drift relation `m - r = lambda rho_M sigma`, stated in the docstring, not derived.
-
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to

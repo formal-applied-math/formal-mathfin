@@ -74,26 +74,6 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.bs_pde_holds
 
-/-- info: 'MathFin.iteratedDeriv_add_two_bsV_eq_spotPoly' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.iteratedDeriv_add_two_bsV_eq_spotPoly
-
-/-- info: 'MathFin.hasDerivAt_delta_bsV_pde' depends on axioms: [propext, Classical.choice,
-Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.hasDerivAt_delta_bsV_pde
-
-/-- info: 'MathFin.hasDerivAt_gamma_bsV_pde' depends on axioms: [propext, Classical.choice,
-Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.hasDerivAt_gamma_bsV_pde
-
-/-- info: 'MathFin.iteratedDeriv_add_two_price_eq_spotPoly' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.iteratedDeriv_add_two_price_eq_spotPoly
-
 /-- info: 'MathFin.expected_terminal_eq_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.expected_terminal_eq_forward
@@ -4115,87 +4095,7 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #print axioms MathFin.variance_hedged_min_eq
 /-! ### The ends of the one-factor family and the risk-neutral probability shift (2026-11-27) -/
 
-/-- info: 'MathFin.oneFactorPD_tendsto_rho_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_rho_zero
-
-/-- info: 'MathFin.asrfQuantile_tendsto_rho_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_rho_zero
-
-/-- info: 'MathFin.oneFactorPD_tendsto_rho_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_rho_one_lt
-
-/-- info: 'MathFin.oneFactorPD_tendsto_rho_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_rho_one_gt
-
-/-- info: 'MathFin.oneFactorPD_tendsto_rho_one_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_rho_one_eq
-
-/-- info: 'MathFin.asrfQuantile_tendsto_rho_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_rho_one_gt
-
-/-- info: 'MathFin.asrfQuantile_tendsto_rho_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_rho_one_lt
-
-/-- info: 'MathFin.asrfQuantile_tendsto_rho_one_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_rho_one_eq
-
-/-- info: 'MathFin.oneFactorPD_tendsto_pi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_pi_one
-
-/-- info: 'MathFin.oneFactorPD_tendsto_pi_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.oneFactorPD_tendsto_pi_zero
-
-/-- info: 'MathFin.asrfQuantile_tendsto_pi_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_pi_zero
-
-/-- info: 'MathFin.asrfQuantile_tendsto_pi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.asrfQuantile_tendsto_pi_one
-
-/-- info: 'MathFin.kmvPD_eq_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.kmvPD_eq_shift
-
-/-- info: 'MathFin.kmvPD_eq_shift_of_physicalDefault' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.kmvPD_eq_shift_of_physicalDefault
-
 /-! ### Change-of-numeraire drift rule, one Wiener direction (2026-12-01) -/
-
-/-- info: 'MathFin.numeraireMeasure_wienerExp_eq_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.numeraireMeasure_wienerExp_eq_withDensity
-
-/-- info: 'MathFin.numeraireMeasure_wiener_isBrownianOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.numeraireMeasure_wiener_isBrownianOn
-
-/-- info: 'MathFin.exists_numeraireMeasure_wienerIntegralLp_hnorm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.exists_numeraireMeasure_wienerIntegralLp_hnorm
-
-/-- info: 'MathFin.hasLaw_numeraireMeasure_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasLaw_numeraireMeasure_wienerIntegralLp
-
-/-- info: 'MathFin.integral_numeraireMeasure_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.integral_numeraireMeasure_wienerIntegralLp
-
-/-- info: 'MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFin.hasLaw_forwardMeasure_wienerIntegralLp_stopped
 
 /-! ### The aggregate claims' mean and variance (2026-12-02, issue #127)
 

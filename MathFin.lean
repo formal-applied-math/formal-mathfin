@@ -118,6 +118,7 @@ public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
 public import MathFin.Probability.Gaussian.StandardGaussianMGF
 public import MathFin.Probability.Analysis.ExponentialDiscount

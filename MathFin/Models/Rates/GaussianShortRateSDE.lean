@@ -683,14 +683,7 @@ theorem gaussDriver_ae_eq_wienerIntegralLp (hB : IsPreBrownianReal B μ)
     exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (min_le_right _ _) hκ)
   have hemb : detEmbed (μ := μ) t hBm (expKernelLp κ t) =
       processToLp (μ := μ) t hBm hg hc hb := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration (mΩ := mΩ) hBm).predictable
-    let m := measurePreserving_coe_timeMeasureHorizon t
-    let f := measurePreserving_fst_trimMeasure (μ := μ) t hBm
-    have h1 := (Lp.coeFn_compMeasurePreserving (p := 2) (expKernelLp κ t) m).trans
-      (m.quasiMeasurePreserving.ae_eq_comp (expKernel_memLp κ t).coeFn_toLp)
-    have h2 := Lp.coeFn_compMeasurePreserving (p := 2)
-      ((Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) m) (expKernelLp κ t)) f
-    refine Lp.ext ((h2.trans (f.quasiMeasurePreserving.ae_eq_comp h1)).trans ?_)
+    refine Lp.ext ((coeFn_detEmbed (μ := μ) t hBm (expKernel_memLp κ t)).trans ?_)
     filter_upwards [processToLp_coeFn (μ := μ) t hBm hg hc hb,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]
