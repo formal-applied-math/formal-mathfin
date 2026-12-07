@@ -95,6 +95,7 @@ public import MathFin.Probability.Martingales.LevyExpMartingale
 public import MathFin.Probability.Brownian.ExpMartingaleBrownian
 public import MathFin.Probability.Martingales.StoppedProcessPaths
 public import MathFin.Probability.Martingales.BoundedLocalMartingale
+public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFin.Probability.Brownian.LevyCharacterization
 public import MathFin.Probability.Brownian.Girsanov.GirsanovConstantTheta
 public import MathFin.Probability.Brownian.Girsanov.SimpleDoleansExponential
@@ -274,6 +275,7 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFin.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFin.Probability.Brownian.Ito.DriftPath
+public import MathFin.Probability.Brownian.Ito.DriftUniqueness
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
