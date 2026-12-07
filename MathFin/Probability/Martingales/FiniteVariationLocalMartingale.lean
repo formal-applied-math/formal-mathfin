@@ -362,7 +362,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
     have h1 := abs_le_of_le_exitTime hBc (hpos n ω) hs
     rw [hB] at h1
     push_cast at h1
-    have hV0 := variationProcess_nonneg M zero_le ω
+    have hV0 := variationProcess_nonneg M (zero_le (a := s)) ω
     have := le_abs_self (|M s ω| + variationProcess M 0 s ω)
     constructor <;> linarith [abs_nonneg (M s ω)]
   have hstop (n : ℕ) (t : ℝ≥0) (ω : Ω) :
