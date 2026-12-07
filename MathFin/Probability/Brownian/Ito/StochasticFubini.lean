@@ -195,8 +195,8 @@ jointly measurable with each `k a` in `L²(τ)` on a countably generated space, 
 measurable for the Borel σ-algebra of the (second countable) space `Lp ℝ 2 τ`: its distance
 functions `a ↦ ‖[k a] - x‖ = (∫ (k a - x)² dτ)^{1/2}` are measurable by Tonelli. -/
 theorem measurable_toLp_kernel {α X : Type*} [MeasurableSpace α] [MeasurableSpace X]
-    [CountablyGenerated X] {τ : Measure X} [SFinite τ] {k : α → X → ℝ}
-    (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) :
+    [MeasurableSpace.CountablyGenerated X] {τ : Measure X} [SFinite τ]
+    {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) :
     @Measurable α (Lp ℝ 2 τ) _ (borel (Lp ℝ 2 τ)) fun a ↦ (hmem a).toLp (k a) := by
   letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
   haveI : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
@@ -222,8 +222,8 @@ theorem measurable_toLp_kernel {α X : Type*} [MeasurableSpace α] [MeasurableSp
 /-- A jointly measurable kernel, each section in `L²(τ)`, is an a.e. strongly measurable map into
 `Lp ℝ 2 τ` for every measure `ν` on the parameter space. -/
 theorem aestronglyMeasurable_toLp_kernel {α X : Type*} {mα : MeasurableSpace α}
-    [MeasurableSpace X] [CountablyGenerated X] {τ : Measure X} [SFinite τ] {k : α → X → ℝ}
-    (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) (ν : Measure α) :
+    [MeasurableSpace X] [MeasurableSpace.CountablyGenerated X] {τ : Measure X} [SFinite τ]
+    {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) (ν : Measure α) :
     AEStronglyMeasurable (fun a ↦ (hmem a).toLp (k a)) ν := by
   letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
   haveI : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
