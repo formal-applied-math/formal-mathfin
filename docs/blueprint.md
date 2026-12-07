@@ -83,6 +83,7 @@ graph TD
   hestonAffineIntercept["Heston affine intercept"]:::proved
   jumpDiffusionLogReturn["Jump-diffusion log-return"]:::proved
   lawInvariant["Law-invariant risk functional"]:::proved
+  localMartingale["Local martingale (BrownianMotion, upstream)"]:::upstream
   lundbergAdjustmentCoefficient["Lundberg adjustment coefficient"]:::proved
   market["Market"]:::proved
   portfolioVariance["Portfolio variance"]:::proved
@@ -105,7 +106,6 @@ graph TD
   esscherTilt["Esscher transform of a Gaussian"]:::proved
   exponentialMartingaleIndependentIncrements["Exponential martingale from independent increments"]:::proved
   feynmanKacHeatEq["Feynman–Kac formula for the heat equation"]:::proved
-  finiteVariationLocalMartingale["A continuous local martingale of finite variation vanishes"]:::proved
   kellyCriterion["The Kelly fraction is a critical point of the growth rate"]:::proved
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
@@ -147,6 +147,7 @@ graph TD
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
   expectedUtilityIntegral["Expected utility is the integral against the lottery"]:::proved
   finiteChainVisitConvergence["Convergence of finite-chain visit probabilities"]:::proved
+  finiteVariationLocalMartingale["A continuous local martingale of finite variation vanishes"]:::proved
   firstFtap["First fundamental theorem on a finite space (Harrison–Pliska)"]:::proved
   forwardMeasure["Forward measure"]:::proved
   frechetHoeffding["Fréchet–Hoeffding bounds"]:::proved
@@ -160,7 +161,6 @@ graph TD
   jumpDiffusionMixing["Merton's jump-diffusion formula"]:::proved
   levyCharacterization["Lévy's characterization of Brownian motion"]:::proved
   lifeInsuranceEpv["Whole-life insurance and the life annuity-due: A = 1 − d ä"]:::proved
-  localMartingaleIffZeroDrift["A drift plus a local martingale is a local martingale iff the drift vanishes"]:::proved
   lundbergRuinBound["Lundberg ruin bound"]:::proved
   mackChainLadder["Mack's model: the chain-ladder predictions are a martingale"]:::proved
   margrabe["Margrabe's exchange option formula"]:::proved
@@ -201,6 +201,7 @@ graph TD
   keyRateDuration["Key-rate durations"]:::proved
   kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
   largePortfolioLimit["Vasicek's large-portfolio limit"]:::proved
+  localMartingaleIffZeroDrift["A drift plus a local martingale is a local martingale iff the drift vanishes"]:::proved
   logUtilityAcceptance["Acceptance sets from expected utility"]:::proved
   marketFtap["The fundamental theorem of asset pricing for a market"]:::proved
   mertonStructuralDefault["Merton's structural model of default"]:::proved
@@ -501,6 +502,7 @@ graph TD
   expectedUtility --> expectedUtilityIntegral
   finiteStationaryDistribution --> finiteChainVisitConvergence
   markovPathLaw --> finiteChainVisitConvergence
+  localMartingale --> finiteVariationLocalMartingale
   emm --> firstFtap
   martingaleTransform --> firstFtap
   stiemke --> firstFtap
@@ -518,8 +520,8 @@ graph TD
   standardNormalCdf --> jumpDiffusionMixing
   compoundPoissonMgf --> jumpDiffusionMixing
   brownianMotion --> levyCharacterization
+  localMartingale --> levyCharacterization
   survivalFunction --> lifeInsuranceEpv
-  finiteVariationLocalMartingale --> localMartingaleIffZeroDrift
   lundbergAdjustmentCoefficient --> lundbergRuinBound
   exponentialMartingaleIndependentIncrements --> lundbergRuinBound
   chainLadderPrediction --> mackChainLadder
@@ -618,6 +620,8 @@ graph TD
   quantile --> largePortfolioLimit
   standardNormalCdf --> largePortfolioLimit
   empiricalCdfStrongLaw --> largePortfolioLimit
+  localMartingale --> localMartingaleIffZeroDrift
+  finiteVariationLocalMartingale --> localMartingaleIffZeroDrift
   coherentRiskMeasure --> logUtilityAcceptance
   expectedUtility --> logUtilityAcceptance
   emm --> marketFtap
@@ -949,6 +953,7 @@ graph TD
   brownianMotion --> americanPutBoundaryConvex
   brownianNaturalFiltration --> americanPutBoundaryConvex
   commonFiltrationItoIntegral --> americanPutBoundaryConvex
+  localMartingale --> americanPutBoundaryConvex
   snellEnvelope --> americanPutBoundaryConvex
   americanPutOptimalExercise --> americanPutBoundaryConvex
   feynmanKacHeatEq --> americanPutBoundaryConvex
@@ -1333,6 +1338,7 @@ graph TD
 | `def:heston-affine-intercept` Heston affine intercept | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aheston-affine-intercept%22%20in%3Abody) |
 | `def:jump-diffusion-log-return` Jump-diffusion log-return | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Ajump-diffusion-log-return%22%20in%3Abody) |
 | `def:law-invariant` Law-invariant risk functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Alaw-invariant%22%20in%3Abody) |
+| `def:local-martingale` Local martingale (BrownianMotion, upstream) | ✅ upstream | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Alocal-martingale%22%20in%3Abody) |
 | `def:lundberg-adjustment-coefficient` Lundberg adjustment coefficient | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Alundberg-adjustment-coefficient%22%20in%3Abody) |
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarket%22%20in%3Abody) |
 | `def:portfolio-variance` Portfolio variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aportfolio-variance%22%20in%3Abody) |
@@ -1355,7 +1361,6 @@ graph TD
 | `thm:esscher-tilt` Esscher transform of a Gaussian | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aesscher-tilt%22%20in%3Abody) |
 | `thm:exponential-martingale-independent-increments` Exponential martingale from independent increments | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aexponential-martingale-independent-increments%22%20in%3Abody) |
 | `thm:feynman-kac-heat-eq` Feynman–Kac formula for the heat equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afeynman-kac-heat-eq%22%20in%3Abody) |
-| `thm:finite-variation-local-martingale` A continuous local martingale of finite variation vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afinite-variation-local-martingale%22%20in%3Abody) |
 | `thm:kelly-criterion` The Kelly fraction is a critical point of the growth rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akelly-criterion%22%20in%3Abody) |
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
@@ -1397,6 +1402,7 @@ graph TD
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
 | `thm:expected-utility-integral` Expected utility is the integral against the lottery | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aexpected-utility-integral%22%20in%3Abody) |
 | `thm:finite-chain-visit-convergence` Convergence of finite-chain visit probabilities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afinite-chain-visit-convergence%22%20in%3Abody) |
+| `thm:finite-variation-local-martingale` A continuous local martingale of finite variation vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afinite-variation-local-martingale%22%20in%3Abody) |
 | `thm:first-ftap` First fundamental theorem on a finite space (Harrison–Pliska) | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afirst-ftap%22%20in%3Abody) |
 | `thm:forward-measure` Forward measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aforward-measure%22%20in%3Abody) |
 | `thm:frechet-hoeffding` Fréchet–Hoeffding bounds | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Afrechet-hoeffding%22%20in%3Abody) |
@@ -1410,7 +1416,6 @@ graph TD
 | `thm:jump-diffusion-mixing` Merton's jump-diffusion formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-mixing%22%20in%3Abody) |
 | `thm:levy-characterization` Lévy's characterization of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alevy-characterization%22%20in%3Abody) |
 | `thm:life-insurance-epv` Whole-life insurance and the life annuity-due: A = 1 − d ä | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alife-insurance-epv%22%20in%3Abody) |
-| `thm:local-martingale-iff-zero-drift` A drift plus a local martingale is a local martingale iff the drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alocal-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:lundberg-ruin-bound` Lundberg ruin bound | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alundberg-ruin-bound%22%20in%3Abody) |
 | `thm:mack-chain-ladder` Mack's model: the chain-ladder predictions are a martingale | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amack-chain-ladder%22%20in%3Abody) |
 | `thm:margrabe` Margrabe's exchange option formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amargrabe%22%20in%3Abody) |
@@ -1451,6 +1456,7 @@ graph TD
 | `thm:key-rate-duration` Key-rate durations | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-duration%22%20in%3Abody) |
 | `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
 | `thm:large-portfolio-limit` Vasicek's large-portfolio limit | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alarge-portfolio-limit%22%20in%3Abody) |
+| `thm:local-martingale-iff-zero-drift` A drift plus a local martingale is a local martingale iff the drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alocal-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:log-utility-acceptance` Acceptance sets from expected utility | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alog-utility-acceptance%22%20in%3Abody) |
 | `thm:market-ftap` The fundamental theorem of asset pricing for a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarket-ftap%22%20in%3Abody) |
 | `thm:merton-structural-default` Merton's structural model of default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-structural-default%22%20in%3Abody) |
