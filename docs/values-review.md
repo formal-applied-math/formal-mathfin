@@ -695,6 +695,290 @@ also require the market's deflated-asset martingale condition.
 The December integration above subsequently connected CIR stability to the same band energy
 and the arbitrary-horizon Picard theorem.
 
+## 2026-11-29 — corpus 936, modules 822 — the Piterbarg backlog cleared: Gulisashvili's class as a structure, the null events known at the horizon, the widths in between, a law with a density for a scale with sharp rises
+
+Scope: on request, everything the two entries below had left open. That is item 7 of the entry
+of 2026-11-28 (corpus 934), the six items of the entry of 2026-11-28 (corpus 936), and the notes
+that the final read of that entry had declined. No new module and no new entry. The edits are to
+`Pricing/Market.lean`, `Pricing/RevealedMarket.lean`, `Pricing/RevealedMarketNotIntegrable.lean`,
+`Models/ModelFree/MarketImpliedVol.lean`, `Models/ModelFree/PiterbargConjecture.lean`,
+`Probability/Laws/ExpMomentIndices.lean`, `SpreadAtoms.lean`, `SharpRises.lean`,
+`TriplingScale.lean`, `CallTransform.lean` and `Probability/Dependence/CorrelationFallacies.lean`,
+to `Blueprint.lean` (a new node, `def:stock-price-model`, and three statements) and
+`AxiomAudit.lean`, to eight corpus entries and to `docs/coverage.md`.
+
+Before any Lean was written, each of the seven items was designed by a read-only scout on a
+different model from the author's (eight scouts: the widths took two), and a second reader was
+set to refute each design. None was refuted. Two designs were changed afterwards by the author:
+the bounds for narrow and for wide intervals are stated with an `ε` of slack on the exponent, so
+that together they give the tail index for positive widths with an exponential rate, on a scale
+that gains a vanishing fraction of its height over the intervals; and the stretch after a sharp
+rise over which the scale gains at most `1` is found from an infimum, with no appeal to the
+continuity points of a monotone function. Then a panel of five read-only reviewers on the
+committed tree, one lens each: the prose of the laws modules; the prose of the market modules and
+of the blueprint; the prose of the corpus and the docs; the mathematics and the Lean of every new
+or changed declaration; the record. Each had a second reader set to refute its findings. 70
+findings: no false Lean statement, 5 to fix at once, one of them refuted, 43 to fix, two of them
+refuted, 22 notes.
+
+### The standing first pass: prose against statement
+
+The failure of the earlier rounds came back in a milder form. No sentence states a necessity that
+no theorem proves; what the panel found is hypotheses dropped from summaries, and one equivalence
+written over a lemma that proves one direction.
+
+The four findings to fix at once that stand:
+
+- The "Main results" bullet of `forall_piterbargFormula_iff_hasNoSharpRises` stated the
+  equivalence with no hypothesis on the scale. The theorem asks a scale that is nondecreasing and
+  nonnegative on `(0, ∞)` and dominates the logarithm, and it quantifies over the maturities
+  `T > 0`. The bullets of the two refutation theorems had the same gap. The three now carry their
+  hypotheses.
+- "For a family of measures of total mass at most `1`", twice in `ExpMomentIndices.lean`, over an
+  instance that says total mass `0` or `1`. The two lemmas now ask `κ n univ ≤ 1`, which is what
+  their proofs use, and the sentence is true.
+- `docs/blueprint_nodes.json`, a generated file, was not regenerated with the commit of the
+  round. It named two deleted declarations and a renamed one, it lacked the new node, and a gate
+  failed on it. Regenerated.
+- The draft of this record said that a tag of the entry below had been edited. It had not been;
+  it is now.
+
+The fifth, "for every scale with sharp rises" in the module docstring of
+`PiterbargConjecture.lean`, was refuted: that docstring states formula (55) for a positive
+increasing scale that dominates the logarithm, and the sentence is inside that frame. It carries
+the hypotheses now all the same.
+
+The rest of what the panel found in the prose:
+
+- Hypotheses dropped from summaries. Positive widths, and the gain of the scale over the
+  intervals, in the summaries of `SpreadAtoms.lean` and of `docs/coverage.md`. `n + 1 ≤ w (x n)`
+  in six docstrings on `expAtomLaw`, which can be the zero measure without it. "A multiple"
+  where the lemma asks a positive one, "above `1 + c`" where it asks an exponent `q ≥ 0`,
+  `T > 0` in the sentence of `MarketImpliedVol.lean` on the existence theorem, and "for every
+  law" where the two indices are compared for a finite measure on the nonnegative reals.
+- "Having them at every date is absolute continuity", over a lemma that proves one direction.
+  It reads "gives" now.
+- "With the null events of `P`" for a condition that is two-sided, in a file that uses the same
+  phrase for a one-sided one. The two-sided uses read "the same null events as".
+- "Known at some date", in a docstring and in a description that ships, for a hypothesis at
+  every date.
+- "Refutes Piterbarg's formula in a market of Gulisashvili's class", the headline of a theorem
+  at a rate of any sign. It reads "in a stock-price model", and names the class where `r ≥ 0`.
+- "A term" for a proof that was a tactic block of seven `have`s and one `exact`. The proof is a
+  term now.
+- "The laws with `c ≤ 0` are one law", with no lemma. `TriplingScale.spreadLaw_of_nonpos`.
+- "The two agree", in a corpus scope, of the calls asked at every strike and at large strikes,
+  with no lemma. It is a theorem now, the last item of the first upgrade below.
+- An entry name without its `c ≥ 0`; a description clause, `p̃_w = 1`, that no conjunct of its
+  snippet carries, now attributed to the entries that prove it; a blueprint sentence that made
+  the condition on the quote necessary without the integrability it needs.
+
+### Upgrades executed
+
+- **Gulisashvili's class as a structure** (item 7 of the entry of corpus 934).
+  `Market.IsStockPriceModel M Q r x₀` in `Pricing/Market.lean`: the money-market numéraire, a
+  pricing measure at every horizon, `x₀ > 0`, the start at `x₀` almost surely, a nonnegative
+  asset, calls worth something at every positive maturity. The sign of the rate and the start in
+  every scenario are not in it; the statements that need them say so. Its API is what the proofs
+  derived again and again: `price_pay_obs` (the asset delivered at any date is worth `x₀`),
+  `measure_lt_asset_ne_zero` (positive calls make the asset exceed every level with positive
+  probability) and `exists_isLargeStrikeImpliedVol`, which therefore needs no hypothesis on the
+  support. The existence theorem, the two refutation theorems, the criterion and the statement of
+  record are stated through it, and so are their four corpus snippets; the snippet
+  `stock_price_model_thm` unfolds the structure, so the dataset says what it asks. The entry
+  below had dissolved this ("the precedent spells the conditions out"): the scout's count was nine
+  copies of the block, five in Lean and four in snippets, and four derivations repeated from it.
+  The bundle asks the calls at every strike, where his class asks large strikes. That asks no
+  more, and after the panel it is a theorem: under the money-market numéraire and a pricing
+  measure the price of a call is nonincreasing in the strike
+  (`Market.IsPricingMeasure.antitone_price_europeanCall`), so the numéraire, the pricing measure
+  at every horizon, the start and the sign of the asset, with calls of every positive maturity
+  that are worth something at arbitrarily large strikes, give the bundle
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`, the fourth conjunct of
+  `stock_price_model_thm`).
+- **The null events known at the horizon** (backlog 1). `Market.isPricingMeasure_revealed_iff`
+  has no hypothesis on the measure: a measure prices the revealed market up to `T` exactly when
+  it is a probability measure, it and the reference measure have the same null events among the
+  events known at `T`, `D` is integrable on `{θ ≤ T}` and has the quoted means.
+  `Market.absolutelyContinuous_trim_revealedSpace_iff` reads the condition on the null events on
+  `{θ ≤ T}` and on `{T < θ}`. At every horizon the conditions add up to equivalence on the whole
+  σ-algebra (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`), so
+  `forall_isPricingMeasure_revealed_iff` and its nonnegative form lost their hypotheses on the
+  measure (a probability measure, absolutely continuous both ways) and gained the equivalence as
+  a conclusion. The theorem with full equivalence, `isPricingMeasure_revealed`, is kept: its
+  hypothesis is now known to be necessary.
+- **One fair sign** (backlog 2). `MathFin.rademacher` is Mathlib's `bernoulliMeasure 1 (-1)` at
+  `1/2`. The five lemmas about it are proved again from Mathlib's lemmas for that law, and no
+  statement that mentions it changed. It stays in the maintainer's module, whose header is
+  untouched.
+- **One mixture** (backlog 3). `expMixture w x κ` and `expMixtureLaw w x κ` in
+  `ExpMomentIndices.lean`, for a family `κ` of measures on any measurable space; `expAtomLaw` and
+  `expSpreadLaw` are its instances for Dirac masses and for uniform laws. The total mass, the
+  normalisation, the finiteness of a lower integral, the almost-sure lemma, absolute continuity,
+  positive mass and dominated integrability are proved once. Two hypotheses went with the
+  duplication: the positivity of the widths in `integrable_expSpreadLaw_of_abs_le` and the
+  measurability of the set in `expAtomLaw_ne_zero_of_mem`. After the panel the two upper bounds
+  ask `κ n univ ≤ 1`, and the three lemmas on the normalised law ask a finite total of the
+  masses where they asked `n + 1 ≤ w (x n)`.
+- **The widths in between** (backlog 4). For positive atoms with `w (x n) ≥ n + 1`, positive
+  widths and a scale that is nondecreasing and nonnegative on `(0, ∞)` and gains a vanishing
+  fraction of its height over each interval: if the widths are, for every `ε > 0`, eventually at
+  most `exp (−(c − ε) · w (x n))` and frequently at least `exp (−(c + ε) · w (x n))`, the tail
+  index of the spread law is `min (p̂, max (1 + c, 0))`
+  (`tailExpMomentIndex_expSpreadLaw_eq_min`). The upper half is new
+  (`lintegral_tail_expSpreadLaw_eq_top`, `tailExpMomentIndex_expSpreadLaw_le_ofReal`, on
+  `mul_le_lintegral_call_expSpreadLaw`, the calc that sat inside the proof for widths bounded
+  below; that bound, `tailExpMomentIndex_expSpreadLaw_le_one`, is now the case `c = 0`). The
+  lower half asks the gain as a fraction where it asked a gain of at most `1`. Under the same
+  conditions on the scale, positive widths that are eventually below `exp (−c · w (x n))` for
+  every `c` keep the tail index of the atoms
+  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`, added after the panel). On
+  the tripling scale the two laws of the entry below are the ends of one family:
+  `TriplingScale.spreadLaw c`, widths `min (1/2) (exp (−c · w (n + 1)))`, with tail index
+  `min (3, 1 + c)` for `c ≥ 0`, and the `limsup` of the implied volatility is
+  `1 / √(2 T · min (3, 1 + c))` (`TriplingScale.limsup_impliedVol_spreadLaw`).
+  `TriplingScale.halfCellLaw` is `spreadLaw 0` and the old `spreadLaw` is `spreadLaw 2`.
+- **The existence theorem as a term** (backlog 5). `Market.asset_revealed_zero_of_pos` and
+  `Market.asset_revealed_nonneg`, beside the two lemmas of the entry below, and
+  `integral_max_zero_pos_iff` for the quote. `Market.exists_isStockPriceModel_map_asset_eq`, the
+  new name of `Market.exists_isPricingMeasure_forall_maturity`, is a term: seven `have`s that
+  name the data, and one anonymous constructor. At the commit of the round it was still a tactic
+  block that closed with one `exact`, and the panel caught the word.
+- **A law with a density for a scale with sharp rises** (backlog 6). For a scale that is
+  nondecreasing and nonnegative on `(0, ∞)` and dominates the logarithm,
+  `exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`: if the scale has sharp
+  rises, there is a probability law with a density, all moments and unbounded support, with
+  indices `1` and more than `1`. For `ε ≤ 1` a sharp rise persists over a stretch to the right
+  (`exists_forall_lintegral_exp_lt`), and a nondecreasing scale gains at most `1` between two
+  points of a short stretch (`exists_forall_le_add_one_of_monotoneOn`), so the atoms can be put
+  where the masses can be spread. `exists_atoms_tailExpMomentIndex_ge` takes a property the
+  atoms are to have. The necessity half of the criterion now refutes the formula with a law that
+  has a density, and the equivalence of the two indices uses the same law.
+- **The notes the final read had declined.** `expMomentIndex_eq_one_of_integrable_exp_iff` asks
+  the equivalence for the exponents in `ℝ≥0` only. `integrable_pow_of_integrable_exp_scale`, a
+  lemma about one scale that asked every exponent below `1`, is replaced by
+  `integrable_pow_of_integrable_exp_mul_of_tendsto_div_log`: one positive exponent, any scale that
+  dominates the logarithm. `Market.setIntegral_ite_of_le` takes the quote implicitly, like its
+  companion. The tag of item 6 of the entry of corpus 934 names the two laws as they are called
+  now, and the half cells as those to the right of the atoms `n + 1`.
+
+### Lens gradients
+
+1. **Inspired math.** Exemplar: `tailExpMomentIndex_expSpreadLaw_eq_min`. The tail index of the
+   spread law is the smaller of that of the atoms and one plus the rate of the widths; the two
+   ranges of the entry below are its ends. Next: one statement with
+   `Filter.liminf (−log (δ n) / w (x n))` in place of `c`, of which this theorem and the one for
+   widths below every exponential would be the cases of a finite and of an infinite value
+   (backlog 1).
+2. **Coherence.** Exemplar: `rademacher` on `bernoulliMeasure`, with Mathlib's lemmas doing the
+   computing. Next: the law in a module of its own under `Probability/Laws/`, so that
+   `Markets/Microstructure/RollSpread.lean` does not import the Gaussian modules for a fair sign
+   (backlog 2).
+3. **Zero slop.** Exemplar: the two hypotheses that left with the duplicated lemmas. Next: none
+   found this round.
+4. **Architecture.** Exemplar: `Market.IsStockPriceModel` in `Pricing/Market.lean`, below both
+   the module that builds such markets and the module that reads their implied volatility. Next:
+   none found this round.
+5. **First principles.** Exemplar: `Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`.
+   The equivalence that the theorem at every horizon assumed is a consequence of its conclusion.
+   Next: none found this round.
+6. **Idiomatic register.** Exemplar: `exists_forall_le_add_one_of_monotoneOn`, an infimum where
+   the design had a countable set of discontinuities. Next: none found this round.
+7. **Concept clarity.** Exemplar: the docstring of `Market.IsStockPriceModel`, which says what
+   the bundle leaves out, and cites the theorem by which asking every strike asks no more. Next:
+   none found this round.
+8. **Elegance.** Most beautiful: the family `spreadLaw c`. One parameter moves the `limsup` from
+   the value of Piterbarg's formula to that of the counterexample. Next: power scales
+   `w x = x ^ γ`, as before.
+
+Dissolved:
+- "Weaken `absolutelyContinuous_of_forall_trim_revealedSpace` to the natural dates, which is all
+  its proof uses": its caller holds the hypothesis at every date, and the statement at every date
+  is the one the criterion and the description speak of. The natural dates would be read back
+  through a cast at the call site.
+- "Weaken `tendsto_atTop_of_natCast_add_one_le` to `n ≤ a n`": every caller holds
+  `n + 1 ≤ w (x n)`, the standing hypothesis of the file, and the weaker form would have no
+  caller.
+- "One home for the uniform law on an interval as a probability measure"
+  (`isProbabilityMeasure_cond_Ioc` in `SpreadAtoms.lean`, written inline in
+  `RevealedMarket.lean`): each is one application of Mathlib's
+  `cond_isProbabilityMeasure_of_finite`, and a shared lemma would need a module below both for
+  one line.
+- "Drop the field `initial_pos` of `Market.IsStockPriceModel`, which follows from the others":
+  kept as a field. The paper states `x₀ > 0` among its standing assumptions, and a reader of the
+  structure sees a positive initial price without a derivation. The constructor from calls at
+  large strikes derives it and does not ask it.
+- "`TriplingScale.spreadLaw c` for `TriplingScale.spreadLaw` in a parenthesis of
+  `docs/coverage.md`": refuted by its second reader. The parenthesis cites declarations by name.
+
+### Ranked backlog
+
+The items of the entry of 2026-11-26 stand as recorded there.
+
+1. One statement for the tail index of `expSpreadLaw` in terms of
+   `Filter.liminf (−log (δ n) / w (x n))`, with `tailExpMomentIndex_expSpreadLaw_eq_min` and
+   `tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp` as its cases (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+2. `MathFin.rademacher` in a module of its own under `Probability/Laws/`, so that
+   `Markets/Microstructure/RollSpread.lean` does not import the Gaussian modules for a fair sign.
+   The header of a module that holds a maintainer's definition is the maintainer's to settle
+   (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+
+### A final read, after the fixes
+
+Two more read-only reviewers on the tree after the fixes, each with a second reader on its
+findings: the new declarations of the fix pass, with the docstrings of the laws modules; and
+every changed sentence elsewhere, in the market modules, the blueprint, the corpus and
+`docs/coverage.md`. 14 findings and no false Lean statement: none to fix at once, seven to fix,
+seven notes, none refuted. All are applied.
+
+- Four of the seven are the failure of the first pass again, in sentences written during the
+  fix pass: a hypothesis dropped from a summary. The sentence on widths below every exponential
+  in the module docstring of `SpreadAtoms.lean` lacked the two conditions on the scale. The two
+  summaries of the new constructor, in `docs/coverage.md` and in a corpus scope, lacked the
+  numéraire and the other conditions. The summary of the widths theorem in `docs/coverage.md`
+  lacked its conditions on the atoms and on the scale.
+- A corpus description wrote "at strikes above every level" for a hypothesis that asks some
+  strike above every level. A scope's "Not covered" named widths that statement (vi) of the same
+  entry covers.
+- `Market.IsPricingMeasure.antitone_price_europeanCall` proved the monotonicity of the payoff
+  inline. It cites the library's `antitone_call_payoff` now.
+- From the notes: the constructor asked `x₀ > 0`, which follows from its other hypotheses (a
+  call struck at a nonnegative level is worth at most the asset, whose price is `x₀`), and no
+  longer does; a blueprint sentence cites the three declarations it combines; "whatever `c`" in
+  a docstring that is about `c ≤ 0`; a line of 110 characters and an orphan line.
+
+### Evidence
+
+The mechanical floor, on the final tree: `lake build` of every default target (9970 jobs), the
+blueprint export, the declaration index and `lake lint`, in the verify image; the ratchet with the
+index metrics and `decl_index check`, with no count rising; `decl_diff` of the final declaration
+index against that of `main`: 292 added, 6 removed, none renamed, no statement changed;
+`scripts/lean-check.sh` on the twenty-five new or edited content modules; the host tests; and the
+ledger, after the daemon re-verified the 120 rows that the edits of the round had restaled, none
+failing. The curated `AxiomAudit.lean` pins forty-three declarations of the batch, nine of them
+new (`Market.IsStockPriceModel`, `Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol`,
+`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`,
+`Market.absolutelyContinuous_trim_revealedSpace_iff`,
+`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`,
+`tailExpMomentIndex_expSpreadLaw_eq_min`,
+`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`,
+`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`,
+`integrable_pow_of_integrable_exp_mul_of_tendsto_div_log`) and two under a new name
+(`Market.exists_isStockPriceModel_map_asset_eq`,
+`TriplingScale.tailExpMomentIndex_spreadLaw_zero`). The three snippets that the fixes changed
+were checked against the final oleans before the ledger ran. The pipeline passed on the tree of
+the first commit of the round, where the gate on `docs/blueprint_nodes.json` was the one thing
+red, and again on the final tree.
+
+Not run, as before: `blueprint_issues check`, which needs the canonical tracker, and the kernel
+replay. CI: a manual dispatch of `lean-build.yml` on the branch was refused again on 2026-11-29
+(`403 Resource not accessible by integration`), and the repository of the pull request still has
+no workflow run at all. The label `def:stock-price-model` joins the five of the batch, and the
+six need their `Blueprint:` lines in the pull request that delivers them.
+
+The reviewers read and did not compile; each change they proposed was compiled here before it
+was kept.
+
 ## 2026-11-29 — corpus 939, modules 906 — reconcile Heston with v2.1.0
 
 Three independent read-only reviewers examined the merged tree against upstream `f8477b53`.
@@ -741,6 +1025,509 @@ Three reviewers checked the four callers and their surviving statements. In the 
 enters at the next step, when `lintegral_iSup'` interchanges the supremum and the integral.
 The CRR characteristic-function proof uses Mathlib’s punctured sine limit twice. The
 one-period FTAP uses Mathlib’s Lipschitz bound for the positive part inside its integral.
+
+## 2026-11-28 — corpus 936, modules 822 — the rest of the Piterbarg backlog: a revealed value without integrability, laws with a density, the initial price in one place
+
+Scope: items 3, 4, 6 and 8 of the backlog of the entry below, on request. Two new modules,
+`Probability/Laws/SpreadAtoms.lean` and `Pricing/RevealedMarketNotIntegrable.lean` (820 → 822),
+two new entries, `mf-tripling-scale-spread-laws` and `mf-revealed-value-market-integrability`
+(934 → 936), and edits to `RevealedMarket`, `OneDateMarket`, `Pricing/Market.lean`,
+`ExpMomentIndices`, `TriplingScale`, `PiterbargConjecture`, `MarketSDF`, `Superhedging`,
+`BlackScholes/Market.lean` and `Credit/MertonMarket.lean`.
+
+Before any Lean was written the design was read by two verifiers (the criterion at a horizon with
+its example; the spread laws, both indices computed again by hand) and two scouts (the call sites
+of the initial price; the Mathlib lemmas the proofs would use). Then a panel of six read-only
+reviewers on the working tree, one lens each: the mathematics of the revealed market; the
+mathematics of the spread laws; the Lean against the house style; the prose of the Lean files;
+the prose of the corpus and the docs; the record, that is, counts, names and the backlog. They
+ran on a different model from the author's, and a second reader was set to refute each must-fix
+finding. 99 findings: no false Lean statement, 11 to fix at once, none of them refuted, 51 to
+fix, 18 upgrades, 19 notes.
+
+### The standing first pass: prose against statement
+
+The eleven must-fix findings are five sentences and one failure: a necessity, or a generality,
+that no theorem states. It is the failure the outside review of 2026-11-27 named first in this
+batch ("the gap needs the atoms"), written again while proving that remark wrong.
+
+- "It does need the mass to sit close to the points where the scale has just risen" (module
+  docstring of `SpreadAtoms.lean`) and "it needs the mass to sit just above the ramps" (the
+  description of `mf-tripling-scale-spread-laws`, which ships in the dataset). What is proved is
+  two ranges of widths, one that keeps the tail index and one that brings it to `1`. The half
+  cells also begin at the top of each ramp, and they close the gap. Both sentences now state the
+  two ranges and say that the widths in between are not treated.
+- "A nonnegative value is then integrable", after a sentence about one horizon (the blueprint
+  statement of `thm:revealed-market`). The theorem asks every horizon, and at one horizon the
+  claim is false: a time that never comes before `T` leaves the value free.
+- "It has the quoted mean over every event of the first coordinate" (the docstring and the scope
+  of the example). The whole space is such an event, and the point of the example is that the
+  mean does not exist there. The proof computes it over the events `{t < θ ≤ T}`, and the prose
+  now says so.
+- "The general statements are in `SpreadAtoms.lean` for any scale nondecreasing on `(0, ∞)`,
+  atoms with `w(x_n) ≥ n + 1` and positive widths" (scope). Each statement had further
+  hypotheses. The entry now states the two general bounds as (iv) and (v), with theirs.
+
+The rest of what the panel found in the prose:
+
+- "For `t ≤ T`" in six places, where the dates are nonnegative and the time of revelation is any
+  measurable function; read over the reals the "only if" is false. Now `0 ≤ t ≤ T`.
+- A `Q` that its paragraph never called a probability measure equivalent to the reference
+  measure, which the "if" direction needs.
+- "Would need the scale to be continuous from the right at the atoms" (a scope's "Not covered"):
+  a third necessity. The clause is gone.
+- "The law on the ramps, with a density" for a law whose mass lies just past the ramps, and "the
+  mass then sits where the scale is a line" as what separates the two laws. Both sit on a line;
+  the width separates them.
+- "The rest of that backlog is closed" with item 7 open; "it exhibits the law" of an existential
+  statement; a bullet that put the refuting market in the paper's class at every real rate;
+  "exceeds the strike" for the value grown at the rate; "stay above" for a bound that holds
+  frequently.
+- The junk value of `expSpreadLaw`: the docstring did not say that the measure is zero when the
+  total mass is infinite, or that an interval of width `δ_n ≤ 0` loses its mass.
+
+### Upgrades executed
+
+- **A revealed value without integrability** (backlog 8). `Market.isPricingMeasure_revealed_iff`:
+  a probability measure equivalent to the reference measure prices the market up to `T` exactly
+  when `D` is integrable on `{θ ≤ T}` and has the quoted mean over each `{t < θ ≤ T}`. Up to `T`
+  the market is that of the value frozen at `T`, which is integrable, so the theorem with
+  integrability applies to it and `IsPricingMeasure.congr` carries the measure over; no second
+  martingale argument is written.
+- **Integrability from the negative part.** The proof for a nonnegative value used the sign only
+  to bound the positive part, so the hypothesis of
+  `Market.integrable_of_isPricingMeasure_revealed_of_negPart` is an integrable negative part,
+  and the nonnegative case is its corollary. From the panel.
+- **The hypothesis shown to be needed.** `Market.exists_isPricingMeasure_revealed_not_integrable`:
+  under the uniform law on `(0, 1]` and a fair coin, the time `1/|u|` and the value `s₀ ± θ`. It
+  is not the example of the entry below (a time with values `1, 2, …`): one measurable time on a
+  product space lets `setIntegral_prod_mul` do the computation. It has its own module, so that
+  `Bernoulli` and `NonIntegrable` do not reach the modules downstream of `RevealedMarket.lean`.
+- **Laws with a density** (backlog 6). `expSpread w x δ` is the series of the masses times
+  Mathlib's uniform laws `volume[|Ioc (x n) (x n + δ n)]`, and `expSpreadLaw` its normalisation
+  by the total mass of the atoms. Three general bounds:
+  `tailExpMomentIndex_expSpreadLaw_le`, `min_le_tailExpMomentIndex_expSpreadLaw` and
+  `tailExpMomentIndex_expSpreadLaw_le_one`. On the tripling scale `TriplingScale.spreadLaw` has
+  the indices `1` and `3` and `TriplingScale.halfCellLaw` has `1` and `1`. The statement of
+  record, `exists_not_piterbargFormula`, is now for the law with a density, and says that the
+  scale violates (57); the corpus sentence that claimed it had no conjunct behind it.
+- **Three hypotheses that were not used.** `tailExpMomentIndex_expSpreadLaw_le_one` asked a
+  finite mean, atoms that go to infinity and a scale that tends to infinity. With the call
+  prices as lower integrals none is needed:
+  `lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call`, along any strikes where the
+  scale tends to infinity. The statement with Bochner integrals along all strikes is now its
+  instance. `lintegral_tail_expSpreadLaw_lt_top` lost the positivity of the widths.
+- **The initial price in one place** (backlog 3).
+  `IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq` beside `price_pay_obs_of_ae_eq`, and
+  four sites through them: `IsPricingMeasure.integral_sdf_mul_asset` (`MarketSDF.lean`),
+  `IsPricingMeasure.mem_martingaleProbVectors`, `integrable_integral_discounted_pathAssets` and
+  `integral_eq_of_isPricingMeasure_oneDate`. `BlackScholes.ae_asset_zero_eq` replaces two copies
+  of their premise, in the Black–Scholes market and in Merton's firm.
+- **The product market in lemmas** (backlog 4). `Market.map_asset_revealed_prod` and
+  `Market.price_europeanCall_revealed_prod_pos`, from which the existence theorem is assembled.
+- **Lifted.** `expMomentIndex_eq_one_of_integrable_exp_iff` (three callers) and
+  `aemeasurable_of_monotoneOn_Ioi`; `lintegral_tail_mono` and
+  `lintegral_tail_lt_top_of_lt_tailExpMomentIndex`; `Market.setIntegral_ite_of_le` and
+  `Market.setIntegral_ite_of_ge`, the split of `{s < θ}` written once where two proofs had it;
+  `TriplingScale.limsup_impliedVol_of_tailExpMomentIndex_eq`, the step from the index `3` to
+  `1/√(6T)` for both laws; `integrable_pow_law` through the lemma that gives the moments of the
+  spread law.
+
+### Lens gradients
+
+1. **Inspired math.** Exemplar: `Market.isPricingMeasure_revealed_of_integrableOn`. Freezing the
+   value at the horizon turns a theorem with a hypothesis into one without it. Next: the same
+   criterion for a measure equivalent to the reference measure only on the events known at the
+   horizon, which is all that `IsPricingMeasure` asks (backlog 1).
+2. **Coherence.** Exemplar: `expSpread` on `ProbabilityTheory.cond`, and the coin of the example
+   on `bernoulliMeasure`; neither is written by hand. Next: one fair sign in the library, where
+   `MathFin.rademacher` is `(δ₁ + δ₋₁)/2` by hand (backlog 2).
+3. **Zero slop.** Exemplar: the three hypotheses dropped above. Next: the lemmas that
+   `expAtomLaw` and `expSpreadLaw` each prove for themselves (backlog 3).
+4. **Architecture.** Exemplar: the example in its own module. Next: the same item; the two laws
+   are one mixture, of Dirac masses and of uniform laws.
+5. **First principles.** Exemplar: a theorem where the entry below had "the integrability is
+   needed" in prose. Next: the widths between the two ranges, about which nothing is known here
+   (backlog 4).
+6. **Idiomatic register.** Exemplar:
+   `lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call`, stated along a filter of
+   strikes. Next: `Market.exists_isPricingMeasure_forall_maturity` as a term, which the entry
+   below asked for and the two lemmas only half deliver (backlog 5).
+7. **Concept clarity.** Exemplar: the module docstring of `SpreadAtoms.lean` after the fix: two
+   ranges of widths, each with its theorem, and one sentence for what is not treated. Next: a
+   `Prop` for Gulisashvili's class when a sixth statement repeats it (item 7 of the entry below).
+8. **Elegance.** Most beautiful: the value frozen at the horizon. Next: power scales
+   `w x = x ^ γ`, as before.
+
+Dissolved:
+- "State the criterion with `θ ⁻¹' Set.Ioc s t`": the module writes its events as
+  `{ω | t < θ ω}` throughout, and the split is now in one lemma.
+- "Derive `integral_eq_of_isPricingMeasure_revealed` from the identity on `{s < θ ≤ t}` by
+  monotone convergence": the same length as the dominated convergence it would replace.
+- "Drop the conjunct `IsProbabilityMeasure P` of the example, which the pricing measure implies":
+  kept, the statement then says what `P` is without a second lemma.
+- "Derive the finite mean inside `tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`": moot, the
+  mean is no longer a hypothesis.
+- "Generalise `TriplingScale.limsup_impliedVol` and add no second name": two reviewers asked for
+  the core lemma and the statement for the law with a density beside it, and a corpus entry
+  cites the atomic statement by name. The core and both instances are there.
+
+### Ranked backlog
+
+Item 7 of the entry below stands, with its trigger not fired (it is done in the round of 2026-11-29,
+recorded above); the items of the entry of
+2026-11-26 stand as recorded there.
+
+1. `Market.isPricingMeasure_revealed_iff` for a probability measure equivalent to the reference
+   measure on the events known at the horizon only: the trimmed measures of `IsPricingMeasure`,
+   in both directions (M). [done: `Market.isPricingMeasure_revealed_iff` with no hypothesis on the measure, the two conditions on the trimmed measures being on the right of the equivalence, read on `{θ ≤ T}` and `{T < θ}` by `Market.absolutelyContinuous_trim_revealedSpace_iff`; at every horizon, `Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`; in the round of 2026-11-29 recorded above]
+2. One fair sign: `MathFin.rademacher` (`Probability/Dependence/CorrelationFallacies.lean`) as
+   Mathlib's `bernoulliMeasure 1 (-1)`, or replaced by it at its callers (S). [done: `MathFin.rademacher` is `bernoulliMeasure 1 (-1)` at `1/2`, in the round of 2026-11-29 recorded above]
+3. One weighted mixture under `expAtomLaw` and `expSpreadLaw`, masses `exp (−w (x n))` times a
+   family of probability measures, so that the total mass, the normalisation, the finiteness
+   lemma and the almost-sure lemma are proved once (M). [done: `expMixture` and `expMixtureLaw` in `Probability/Laws/ExpMomentIndices.lean`, with `expAtomLaw` and `expSpreadLaw` as instances, in the round of 2026-11-29 recorded above]
+4. The tail index of `expSpreadLaw` for widths between `exp (−c · w (x n))` and a positive
+   constant (M). [done: `tailExpMomentIndex_expSpreadLaw_eq_min` for widths with an exponential rate, `tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp` for widths below every exponential, and `TriplingScale.tailExpMomentIndex_spreadLaw` for the family `TriplingScale.spreadLaw c`, in the round of 2026-11-29 recorded above]
+5. `Market.exists_isPricingMeasure_forall_maturity` as a term: the start and the nonnegativity of
+   the revealed asset under a product measure as lemmas, beside the two of this round (S). [done: the theorem, renamed `Market.exists_isStockPriceModel_map_asset_eq`, is a term over `Market.asset_revealed_zero_of_pos`, `Market.asset_revealed_nonneg` and `integral_max_zero_pos_iff`, beside the two lemmas of this round, in the round of 2026-11-29 recorded above]
+6. A law with a density that separates the indices of an arbitrary scale with sharp rises, from
+   `exists_atoms_tailExpMomentIndex_ge` and `min_le_tailExpMomentIndex_expSpreadLaw` (M). [done: `exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`, in the round of 2026-11-29 recorded above]
+
+### A final read, after the fixes
+
+Four more read-only reviewers on the tree after the fixes: the prose of the Lean files; the prose
+of the corpus and the docs; every new or changed declaration, statement and proof, with its edge
+cases; the record. Each had a skeptic on its findings. 33 findings and no false Lean statement:
+every new theorem is true as written in the edge cases they tried (a width `δ n ≤ 0`, `c < −1`, a
+time with negative values, `T = 0`, a first factor that is not a finite measure), and every
+hypothesis is used except a finiteness instance on `Market.setIntegral_ite_of_ge`, which
+`lake lint` flagged in the same hour.
+
+- Three to fix at once. Two are one sentence, "the general statements, for any scale and any
+  atoms, are in `SpreadAtoms.lean`", in the module docstring of `TriplingScale.lean`: the same
+  failure once more, in a sentence written before the first panel and missed by it. The third is
+  the two ledger rows that were not yet written.
+- Nineteen to fix, two of them already applied when the skeptics read. Hypotheses dropped from
+  summaries: "no hypothesis on `D`" where the value is still measurable; a bullet on the three
+  `limsup` lemmas without the numéraire and `T > 0`; "a value of that law is revealed" where the
+  discounted value `e^{−rT} X` is; a snippet docstring without the class of measures of its
+  third conjunct; a scope that said "the function is eventually bounded", which no declaration
+  concludes. All applied.
+- Eleven notes, six applied.
+
+Dissolved: "weaken `expMomentIndex_eq_one_of_integrable_exp_iff` to exponents in `ℝ≥0`" (its three
+callers hold the equivalence over the reals); "state `integrable_pow_of_integrable_exp_scale`
+with `0` interior to the `integrableExpSet`" (both callers hold integrability for every `p < 1`);
+"rename the helper lemmas `setIntegral_frozen_…`" (nothing in the Lean is called frozen; the
+names say what the statements are).
+
+### Evidence
+
+The mechanical floor, on the final tree: `lake build` of every default target (9970 jobs), the
+blueprint export, the declaration index and `lake lint`, in the verify image; the ratchet with the
+index metrics and `decl_index check`, with no count rising; `decl_diff` of the final declaration
+index against that of `main`, built in this session from a worktree of `30b8116`: 234 added, 6
+removed, none renamed, no statement changed; `scripts/lean-check.sh` on the twenty-four new or
+edited content modules; the host tests; and the ledger, after the daemon re-verified the 116 rows
+that the edits of the round had restaled and wrote the two new ones, none failing. The curated
+`AxiomAudit.lean` pins thirty-four declarations of the batch, ten of them new
+(`Market.isPricingMeasure_revealed_iff`,
+`Market.integrable_of_isPricingMeasure_revealed_of_negPart`,
+`Market.exists_isPricingMeasure_revealed_not_integrable`,
+`Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq`,
+`lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call`,
+`min_le_tailExpMomentIndex_expSpreadLaw`, `tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`,
+`TriplingScale.tailExpMomentIndex_spreadLaw`, `TriplingScale.tailExpMomentIndex_halfCellLaw`,
+`TriplingScale.limsup_impliedVol_spreadLaw`), and the four snippets that are new or changed were
+checked against the final oleans. The first run of the pipeline, on the tree before the final
+read, failed `lake lint` on the unused instance named above; the run on the final tree passed.
+
+Not run, as before: `blueprint_issues check`, which needs the canonical tracker, and the kernel
+replay. CI: a manual dispatch of `lean-build.yml` on the branch was refused
+(`403 Resource not accessible by integration`), and the repository of the pull request still has
+no workflow run at all. The reviewers read and did not compile; each change they proposed was
+compiled here before it was kept.
+
+## 2026-11-28 — corpus 934, modules 820 — Piterbarg's formula after an outside review: an atom at zero, markets of the paper's class, what the atoms are for
+
+Scope: the revision of the batch of 2026-11-26 (below) that answers a review of its pull request.
+One new module, `Pricing/RevealedMarket.lean`, one new entry, `mf-revealed-value-market` (corpus
+933 → 934), and edits to `SharpRises`, `ExpMomentIndices`, `TriplingScale`, `MarketImpliedVol`,
+`PiterbargConjecture` and `Pricing/Market.lean`.
+
+The outside review (2026-11-27, of the head `219f115`) confirmed the mathematics and listed four
+gaps: a wrong inequality in the comment that opens `SharpRises.lean`; sufficiency stated for an
+asset that is positive almost surely, where the problem allows `X_T = 0` with positive
+probability; refuting markets that were one-date markets, which meet the paper's class `PF_∞` at
+one maturity only; and a corpus sentence saying that the gap between the indices needs the atoms.
+
+Then a panel on the revised tree: seven read-only reviewers, one lens each (the first two gaps;
+fidelity to the paper's class; the mathematics of the new module, derived again by hand; the Lean
+of the revision against the house style; the prose of the Lean files; the prose of the corpus and
+the docs; the fourth gap, computed, with the quantifiers of the statements of record). They ran
+on a different model from the author's. 39 findings: no false statement, 19 to fix now, 17 notes,
+3 upgrades. A first attempt of the panel the day before was cut off by a usage limit before any
+reviewer reported; nothing of it was used.
+
+### The standing first pass: prose against statement
+
+From the outside review:
+
+- `SharpRises.lean` explained that the tail integral of the atomic law is finite for every
+  `p < 1 + ε` by `A_p(x) ≤ e^{(p−1)w(x)}·A_1(x)`. For `p < 1` that bound goes the other way; there
+  `A_p ≤ A_1` because `w ≥ 0`, which is what `max q 1` does in the proof. The comment and the
+  scope of the entry now give both cases.
+- "The gap needs the atoms at the top of the ramps" claimed a necessity that nothing proves. In
+  this construction the mass sits at the tops; each atom spread over a short enough interval to
+  its right gives a law with a density whose indices are still at most `1` and at least `3`, and
+  the same masses spread over `[n, n + 1/2]` have equal indices. A reviewer of the panel
+  computed both for the actual scale. Neither is formalized, and the three places that mention
+  them say so. (Both are theorems since the round recorded above: `TriplingScale.spreadLaw` and
+  `TriplingScale.halfCellLaw`.)
+
+From the panel, each a summary that said more, or less, than its statement:
+
+- Five summaries of sufficiency dropped the positive price of the asset delivered at `T`: two
+  bullets of the module docstring of `PiterbargConjecture.lean`, the criterion's blueprint
+  statement and two snippet docstrings. Without it the asset could vanish identically.
+- "Calls worth something at every maturity" in five places, where the statements have every
+  positive maturity; at maturity `0` a call struck above the spot is worth nothing.
+- The blueprint title of the criterion still said "in every market" over a statement about the
+  markets of one class.
+- Two "Main results" bullets: one dropped the finite mean and the unbounded support of the law,
+  the other dropped `T > 0` and read an existential as a universal.
+- "The first four are Gulisashvili's standing assumptions" counted the bullet that names the
+  terminal law, which is a property of the witness.
+- The docstring of `expMomentIndex` still said the law is carried by `(0, ∞)`.
+- The entry on the two indices was named "for Every Law"; for a law that charges the negative
+  reals the equivalence is false. The name now carries the class.
+- A scope called `p̃ = ∞` a standing assumption of the paper; it is the hypothesis of Section 4.
+  Another cited `IsLargeStrikeImpliedVol.eventuallyEq`, which the proof does not use.
+- The two entries that now speak of the paper's class cited Section 4 only; the class is in
+  Section 1.
+- "An independent uniform time before `T`": the time is uniform on `(0, T]`.
+
+Found while applying them: the module docstring said that Gulisashvili's theorem and the
+equivalence with the equality of the indices are stated for a nonnegative asset; only the
+sufficiency of (57) asks it.
+
+### Upgrades executed
+
+- **An atom at zero.** `tailExpMomentIndex_le_expMomentIndex` takes a finite measure on the
+  nonnegative reals: an atom at `0` adds `exp (q · w 0)` times its mass to the exponential moment
+  and nothing to the tail integral, one more constant in the pointwise bound and a singleton in
+  the measurability of `w`. `Market.piterbargFormula_of_hasNoSharpRises` and
+  `Market.piterbargFormula_id` take an asset that is nonnegative at `T` and a positive price of
+  the asset delivered at `T`.
+- **The class of the conjecture in both equivalences.** For the indices: laws on the nonnegative
+  reals with all moments finite and unbounded support, which are exactly the laws of an
+  admissible `X_T` (`expAtomLaw_Ioi_ne_zero` gives the support of the refuting law at three
+  sites, two of which derived it by hand). For the markets: the money-market numéraire at a rate
+  `r ≥ 0`, a pricing measure up to every horizon, an asset that starts almost surely at a
+  constant `x₀ > 0` and is nonnegative at every date, and calls of every positive maturity worth
+  something. The panel found the first version of this class wider than the paper's in two
+  places, every real rate and nonnegativity only almost surely; an equivalence over a wider
+  class says less in the direction that matters, so both were narrowed. Sufficiency at every
+  real rate and for an almost surely nonnegative asset stays as its own theorem.
+- **The market of a value revealed at a random time.** `Pricing/RevealedMarket.lean`: the
+  discounted price is the quote until a time `θ` and the value `D` from `θ` on; an event is
+  known at `t` when it contains `{t < θ}` or misses it. Under `∫_{t<θ} D dQ = s₀·Q{t < θ}` the
+  price at `t` is a version of `𝔼_Q[D | 𝓕_t]` (`Market.ae_eq_condExp_revealedSpace`), so the
+  pricing measure costs `martingale_condExp`, `Martingale.congr_ae` and
+  `martingale_min_of_martingale`. For a value independent of the time the condition is Fubini's
+  theorem (`Market.isPricingMeasure_revealed_prod`, stated for the market itself, on any first
+  factor), and `Market.exists_isPricingMeasure_forall_maturity` realises every law on the
+  nonnegative reals with a finite mean and unbounded support at a maturity `T > 0`.
+- **Nonnegative in every scenario.** The market reveals the positive part of the coordinate,
+  which is the coordinate itself almost surely, so the statements say `∀ t ω, 0 ≤ S_t ω` and the
+  scopes lost a caveat.
+- **The one-date market is the deterministic case.** `Market.revealedFiltration_const` and
+  `Market.asset_revealed_eq_asset_oneDate`: a revelation at a date `τ` has the information of
+  `Market.oneDate` and, up to `τ`, its asset. The module is not a second market beside the
+  first; what is still double is the proof (backlog 2).
+- **Out with their only use.** `Market.exists_isPricingMeasure_asset_eq`, the one-date
+  realisation of a law, and `IsPricingMeasure.price_pay_obs_pos_of_ae_pos` are deleted; both
+  were added by the first version of this batch.
+- **The spot where it belongs.** `IsPricingMeasure.price_pay_obs_of_ae_eq` sits beside
+  `price_pay_obs` in `Pricing/Market.lean`, for any asset and any date up to the horizon. Its
+  first version was in a `Models/` module, for one asset at the horizon, under a name that read
+  as "the asset is zero".
+- **Interfaces.** `revealedFiltration_apply` replaces two `change` lines; the bridge lemma is
+  named for both of its sides.
+
+### Lens gradients
+
+1. **Inspired math.** Exemplar: `Market.ae_eq_condExp_revealedSpace`. One observation carries
+   the module: an event known at `t` meets `{t < θ}` in nothing or in all of it. Next: the
+   converse, that a pricing measure at every horizon forces the condition on the quote, which
+   makes `isPricingMeasure_revealed` an equivalence as the one-date market has (backlog 1).
+2. **Coherence.** Exemplar: `Market.isPricingMeasure_revealed`, three library lemmas and no
+   martingale property proved by hand. Next: `IsPricingMeasure.congr` for markets that agree up
+   to the horizon, and `isPricingMeasure_oneDate` as its instance at a deterministic date
+   (backlog 2).
+3. **Zero slop.** Exemplar: the two lemmas deleted with their only use, and
+   `expAtomLaw_Ioi_ne_zero` in place of three derivations. Next: the inline copies of "priced at
+   its initial price, which is a constant", beginning with `MarketSDF.integral_sdf_mul_asset`,
+   through `price_pay_obs_of_ae_eq` (backlog 3).
+4. **Architecture.** Exemplar: `Market.isPricingMeasure_revealed_prod`, an explicit statement
+   about the market under the existential one. Next: the law at the maturity and the positive
+   calls of that market as lemmas, so that the existence proof assembles them (backlog 4).
+5. **First principles.** Exemplar: `forall_piterbargFormula_iff_hasNoSharpRises` after the
+   narrowing: every hypothesis of the class is one of the paper's, and the refuting market of
+   the proof meets each. Next: the start at `x₀` in every scenario, by a time of revelation
+   that takes its values in `(0, T]` (backlog 5).
+6. **Idiomatic register.** Exemplar: `revealedSpace`, a σ-algebra given by its three closure
+   proofs as terms. Next: the four-bullet proof of the existence theorem, which the lemmas of
+   backlog 4 shorten to a term.
+7. **Concept clarity.** Exemplar: the sentence of the module docstring that says what the
+   information is: everything is known where the value has been revealed, and nothing is
+   distinguished where it has not. Next: the two remarks on atoms as theorems (backlog 6).
+8. **Elegance.** Most beautiful: the atom at zero. The problem's wider class costs one summand
+   and one singleton, because the tail integral over `(0, x)` is empty at `x = 0`. Next: power
+   scales `w x = x ^ γ` satisfy (57), item 11 of the entry below, still the only family of
+   scales the formula is known to hold for besides the identity.
+
+Dissolved:
+- "Name `x₀` as the Black–Scholes spot in the existential statements": it follows from two of
+  their conjuncts by `price_pay_obs_of_ae_eq`, and the descriptions say it; a derived conjunct
+  would lengthen five statements.
+- "Bundle the class in a `Prop` structure": the library spells such hypotheses out
+  (`exists_market_of_isNormalizedCallPrice`), and a snippet must restate its statement in full.
+  To revisit at a sixth use (backlog 7).
+- "Define `oneDate` through `revealed`": after `τ` the one-date asset stays at its value, which
+  the revealed market does not reproduce when `r ≠ 0`, and five modules unfold the definition.
+  The definition stays; its theorem can become an instance (backlog 2).
+- "Write the exact indices `1` and `3` for the law with a density": the reviewer's computation
+  gives them, but nothing formal does, and the weaker "at most `1` and at least `3`" is what the
+  argument of the outside review shows. (Delivered by the round recorded above:
+  `TriplingScale.expMomentIndex_spreadLaw` and `TriplingScale.tailExpMomentIndex_spreadLaw`.)
+- "`simpa` for the transport of the support along the law": the folded form did not compile, a
+  preimage against a set-builder; a goal-directed rewrite of two lines replaced the ladder.
+- "The class is too narrow or too wide for the admissible `X_T`": checked by the panel. The
+  laws of an admissible `X_T` are exactly the laws on the nonnegative reals with all moments and
+  unbounded support, one inclusion by `PF_∞` and the other by the existence theorem.
+
+### Ranked backlog
+
+Items 1 to 6, 8 and 10 to 12 of the entry of 2026-11-26 stand as recorded there; its items 7 and
+9 are delivered by this revision.
+
+1. `integral_eq_of_isPricingMeasure_revealed`: a pricing measure at every horizon, with `D`
+   integrable, has `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t` (the martingale property on
+   `{s < θ}`, then dominated convergence) (S). [done: `Market.integral_eq_of_isPricingMeasure_revealed` and the equivalence `Market.forall_isPricingMeasure_revealed_iff` in `Pricing/RevealedMarket.lean`, later the same day]
+2. `IsPricingMeasure.congr` in `Pricing/Market.lean` for two markets with the same reference
+   measure, filtration and numéraire whose assets agree up to `T`; then `isPricingMeasure_oneDate`
+   from `isPricingMeasure_revealed` at a deterministic date, and `deflatedStep`,
+   `deflated_oneDate_min` deleted (M). [done: `Market.IsPricingMeasure.congr` in `Pricing/Market.lean`, with `Market.isPricingMeasure_oneDate` derived through it and the date step deleted too, later the same day]
+3. `MarketSDF.integral_sdf_mul_asset` and the other inline derivations of the initial price of a
+   traded asset through `IsPricingMeasure.price_pay_obs_of_ae_eq` (S). [done: four sites through `IsPricingMeasure.price_pay_obs_of_ae_eq` or its integral form `IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq`, in `MarketSDF.lean`, `Superhedging.lean`, `BlackScholes/Market.lean` and `OneDateMarket.lean`, in the round recorded above]
+4. The law at the maturity and the positivity of the calls of the revealed market under a
+   product measure, as lemmas beside `isPricingMeasure_revealed_prod` (S). [done: `Market.map_asset_revealed_prod` and `Market.price_europeanCall_revealed_prod_pos` in `Pricing/RevealedMarket.lean`, in the round recorded above]
+5. The refuting market with `S_0 = x₀` in every scenario: the time of revelation clipped to
+   `(0, T]`, which asks `isPricingMeasure_revealed_prod` for a measurable function of the second
+   coordinate (S). [done: `Market.exists_isPricingMeasure_forall_maturity` with `∀ ω, S_0 ω = x₀`, on `Market.isPricingMeasure_revealed_prod` for a measurable time on any second factor, later the same day]
+6. The two remarks on atoms as theorems: a law with a density on the tripling scale whose
+   indices are `1` and `3`, and equal indices for the masses spread over `[n, n + 1/2]` (M). [done: `TriplingScale.spreadLaw 2` and `TriplingScale.spreadLaw 0` (the half cells to the right of the atoms `n + 1`, `n : ℕ`; `spreadLaw 0` was `halfCellLaw` until 2026-11-29), on the general bounds of `Probability/Laws/SpreadAtoms.lean`, in the round recorded above]
+7. A `Prop` for Gulisashvili's class, if a sixth statement repeats its five conditions (S). [done: `Market.IsStockPriceModel` in `Pricing/Market.lean`, with the five statements and their four snippets stated through it, in the round of 2026-11-29 recorded above; done on request, before the trigger fired]
+8. The integrability hypothesis of the converse, settled in Lean. For a nonnegative value it
+   follows: a pricing measure at every horizon has `∫_{θ≤n} D dQ` bounded in `n`, so
+   `D ≥ 0` is integrable (`AECover.integrable_of_integral_bounded_of_nonneg_ae` along
+   `{θ ≤ n}`). For a value of both signs it cannot be dropped: the panel's example as a
+   theorem (M). [done: `Market.isPricingMeasure_revealed_iff`, `Market.integrable_of_isPricingMeasure_revealed_of_negPart` and `Market.exists_isPricingMeasure_revealed_not_integrable`, in the round recorded above, with another example than the panel's]
+
+### Evidence
+
+The mechanical floor, on the final tree: `lake build` of every default target (9968 jobs), the
+blueprint export, the declaration index, `lake lint`, the ratchet with the index metrics and
+`decl_index check`, all in the verify image; the host tests; and the ledger, after the daemon
+re-verified the 116 rows that the new lemma in `Pricing/Market.lean` and the edits to the modules
+of the batch had restaled. No ratchet count rises. The curated `AxiomAudit.lean` pins twenty-two
+declarations of the batch, four of them new (`Market.ae_eq_condExp_revealedSpace`,
+`Market.isPricingMeasure_revealed`, `Market.exists_isPricingMeasure_forall_maturity`,
+`exists_market_not_piterbargFormula_of_lt`), and the four changed snippets were checked against
+the final oleans.
+
+Not run: `blueprint_issues check`, which needs the canonical tracker; the kernel replay, a
+monthly job; and CI, since the repository of the pull request has no workflow run at all. The
+label `thm:revealed-market` joins the four of the batch, and the five need their `Blueprint:`
+lines in the pull request that delivers them.
+
+The reviewers read and did not compile; every change they proposed was compiled here before it
+was kept, and the `simpa` form named above did not survive. All nineteen fix-now findings were
+applied. Of the notes, those on wording were applied too; the rest, with the three upgrades, are
+in the backlog or among the dissolved items, each with its reason.
+
+### Later the same day: three items of the backlog, delivered
+
+Items 1, 2 and 5 of the backlog above, on request.
+
+- **The condition on the quote is necessary.** `Market.integral_eq_of_isPricingMeasure_revealed`:
+  a measure that prices the revealed market up to every horizon, for which `D` is integrable, has
+  `∫_{t<θ} D dQ = s₀·Q{t < θ}` for every `t`. The event `{t < θ}` is known at `t`, so the price
+  at every later date `n` has the integral of the quote over it, and the price at `n` tends to
+  `D`, dominated by `|D| + |s₀|`. With `isPricingMeasure_revealed` it is an equivalence,
+  `Market.forall_isPricingMeasure_revealed_iff`, as the one-date market has.
+- **The one-date market is an instance.** `Market.IsPricingMeasure.congr` in `Pricing/Market.lean`:
+  two markets with the same reference measure and information whose deflated assets agree up to
+  the horizon have the same pricing measures up to it. `Market.isPricingMeasure_oneDate` is now
+  the theorem of the revealed market at a deterministic date, carried over by it. The information
+  of the one-date market is defined as `revealedFiltration` at the constant time, so the bridge
+  lemma for the filtrations of the review above is gone with the second construction. Deleted
+  with the old proof and the old definition: `Market.deflatedStep`, `Market.deflated_oneDate_min`,
+  `Market.dateStep` and its three lemmas; `Market.deflated_oneDate_of_lt` and
+  `Market.deflated_oneDate_self` say what the first two said. `OneDateMarket.lean` imports
+  `RevealedMarket.lean` and no longer `TimeChange.lean`.
+- **The start at `x₀` in every scenario.** `Market.isPricingMeasure_revealed_prod` takes a time of
+  revelation that is a measurable function of the second coordinate, on any second factor. The
+  refuting market reads its time on the second coordinate where that lies in `(0, T]` and takes
+  `T` elsewhere, so `∀ ω, S_0 ω = x₀`. The three existence theorems say so; the class of the
+  criterion keeps the start almost sure, which is the paper's own assumption.
+
+A panel of four read-only reviewers read the change (the mathematics of the converse; the
+transfer lemma and the one-date market; the start and the statements that carry it; the Lean):
+20 findings, no false statement, 9 to fix now, 3 upgrades, 8 notes. One reviewer built the
+example that shows the integrability of `D` is needed for a value of either sign: a time with
+values `1, 2, …` and, on `{θ = k}`, `D = s₀ ± a_k` by a fair coin with `∑ p_k a_k = ∞`.
+
+Prose against statement, from the panel: "the call pays at least where" had no object and now
+says that the call pays a positive amount there; the Fubini identity in a docstring used a `θ` it
+had not introduced; "exactly when" in the module docstring of `OneDateMarket.lean` holds for
+`τ > 0` only, which the converse's own docstring said and the paragraph did not (it predates this
+work); a docstring said "a market of Gulisashvili's class" at every real rate.
+
+Applied from the panel beyond the wording: the definition of `dateFiltration` named above, which
+two reviewers reached independently, one as a fix and one as an upgrade; the product lemma on any
+second factor; `tendsto_nhds_unique_of_eventuallyEq` and `tendsto_atTop_of_eventually_const` in
+place of a limit assembled by hand; `convert … using 2` in the transfer lemma in place of the
+market written out field by field; the clipped time named once through an `obtain`; three
+redundant imports dropped.
+
+Dissolved: "weaken the filtration hypothesis of `IsPricingMeasure.congr` to agreement up to the
+horizon". It is true, since past the horizon the frozen asset is known, but no caller has
+filtrations that differ there, and the proof would rebuild the martingale past the horizon
+instead of reusing it.
+
+The gradients move with the delivery. Inspired math: next is the converse for a nonnegative value
+without the integrability hypothesis (backlog 8). Coherence: next is backlog 3. First principles:
+next is the reviewer's example as a theorem, so that the hypothesis of the converse is shown to be
+needed and not only said to be (backlog 8 too).
+
+After the panel, on the last read of the prose: the scope of `mf-revealed-value-market` said that
+the converse "needs" an integrable value with nothing formal behind the word. It now gives the
+example and says that it is not formalized, and lists the nonnegative case under "Not covered".
+
+Evidence, on the final tree: `lake build` of every default target (9968 jobs), the blueprint
+export, the declaration index and `lake lint`, in the verify image; the ratchet with the index
+metrics and `decl_index check`, with no count rising; the host tests; `scripts/lean-check.sh` on
+the eighteen new or edited content modules; and the ledger, after the daemon re-verified the 149
+rows that the edits to `Pricing/Market.lean`, `Pricing/OneDateMarket.lean`,
+`Probability/Martingales/TimeChange.lean` and the modules of the batch had restaled, none
+failing. The curated
+`AxiomAudit.lean` pins twenty-four declarations of the batch, two of them new
+(`Market.forall_isPricingMeasure_revealed_iff`, `Market.IsPricingMeasure.congr`), and the four
+changed snippets were checked against the final oleans. Not run, as above: `blueprint_issues
+check`, the kernel replay and CI. The reviewers read and did not compile; each change they
+proposed was compiled here before it was kept.
 
 ## 2026-11-28 — corpus 935, modules 839 — RiO integration
 
@@ -828,6 +1615,238 @@ and the descriptions published with the benchmarks.
   characteristic function from the remaining logarithm comparison. The ordinary CIR construction
   leaves the rough Volterra problem MF-OP-001 open. The unrestricted time-dependent two-state
   blueprint is also open.
+
+## 2026-11-26 — corpus 933, modules 819 — Piterbarg's formula: Gulisashvili's theorem, the criterion and a counterexample, read before they land
+
+Scope: the answer to the survey candidate "Piterbarg's conjecture on the implied-volatility
+lim sup when all moments are finite". Nine entries (corpus 924 → 933) and ten new modules:
+`LogDominated`, `UnitCellGluing`, `CallTransform`, `ExpMomentIndices`, `SharpRises`,
+`TriplingScale`, `LargeStrikeBounds`, `ImpliedVolLargeStrike`, `MarketImpliedVol`,
+`PiterbargConjecture`. Six existing modules were edited: `Pricing/Market.lean`,
+`Pricing/OneDateMarket.lean`, `PriceBounds.lean`, `ImpliedVolatility.lean`, `NormalTail.lean`,
+`MarketCallPrice.lean`.
+
+What is proved: Gulisashvili's formula `limsup I(K)·√w(K)/log K = 1/√(2T·p̂_w)` for every scale
+nondecreasing on `(0, ∞)` with `w(K)/log K → ∞`; formula (55), his form of Piterbarg's conjecture,
+holds in a market exactly when `p̃_w = p̂_w`, and in every market whose asset has all moments
+finite exactly when the scale satisfies his condition (57); and for one continuous, strictly
+increasing scale and one law the `limsup` is `1/√(6T)` where (55) gives `1/√(2T)`.
+
+Two rounds of independent reading. Before the Lean was final, nine agents attacked the
+mathematics (numerics, the library's objects, conventions, Mathlib, the literature, fidelity to
+the source, the analysis, the theory). On the finished tree, four read-only reviewers took two
+lenses each (1+2, 3+4 with the prose pass, 5+6, 7+8): 88 findings, 39 to fix now, 30 upgrades,
+19 dissolved, adjudicated below.
+
+### The standing first pass: prose against statement
+
+- The first counterexample stood on `u·3^⌊u⌋`, a scale with jumps, with the atoms on the jumps.
+  The first round found that the two indices then depend on which value the scale takes at a
+  jump: for the left-continuous version `p̃_w = 3` and there is no gap. The scale is now
+  continuous, each jump replaced by a ramp, and `continuous_scale` is a conjunct of the
+  statement of record.
+- "This file proves his theorem and settles the conjecture" claimed Piterbarg's own conjecture.
+  What is decided is formula (55), Gulisashvili's adaptation; Piterbarg's working paper was not
+  available. The sentence now says that, and `coverage.md` lists the unqualified claim under
+  "not to be said".
+- Nothing in the tree said that the preprint itself closes Section 4 with a scale of flats and
+  ramps, (63)–(65), for which (57) fails. It is the nearest thing in the source to the
+  counterexample, so the reader must be told: the scale is a relative of his; the law on it, and
+  the statement that (55) then fails, are what the preprint does not have. Said now in
+  `TriplingScale.lean`, `PiterbargConjecture.lean`, four corpus scopes and `coverage.md`. No
+  entry claims the counterexample is new in print: the journal version, the 2012 monograph and
+  Lucic (2025) were seen only through search-result summaries of their abstracts, and none was
+  read. The survey record of the problem already sketches the counterexample, as unverified;
+  the scope of the counterexample entry says so.
+- "Gulisashvili's condition is necessary for Piterbarg's formula" dropped "for every law"; a
+  single law can satisfy the formula on a scale with sharp rises.
+- The limits paragraph named the counterexample's market as one-date. The refuting markets of
+  the necessity half are the same construction; the paragraph now says every refuting market.
+- The locator for the implied volatility of a call pricing function was "Section 2"; it is
+  Section 1 of arXiv v1. The other locators (Lemma 4.1, Theorem 4.2, Lemma 4.3, Remark 4.5,
+  (50)–(57), (63)–(65)) were counted in the TeX.
+- `HasNoSharpRises` was described as "most of the height gained on a short stretch"; any fixed
+  fraction suffices.
+- The counterexample's `limsup` was stated for any measure with that law and described as a
+  market statement. It is now derived from Gulisashvili's formula and takes a pricing measure;
+  the description says so.
+- Junk values. `piterbargValue` is `0` at `p = ∞` only for `T > 0`; the docstring says it.
+  `expMomentIndex` is `0` when `w` is not measurable for the law, and `expAtomLaw` is the zero
+  measure when the masses are not summable; both docstrings say it. `PiterbargFormula` clips
+  the quotient with `ENNReal.ofReal`, which changes nothing eventually under
+  `IsLargeStrikeImpliedVol`. The real `limsup` of the record equals a positive number, so it is
+  not the junk value of an unbounded function. `Market.not_piterbargFormula_of_lt` takes any
+  measure; its docstring says the reading is a pricing measure.
+- The entry for the tripling scale described continuity, positivity, moments and support that
+  its snippet did not state; the snippet now carries each as a conjunct. One aside that no Lean
+  statement backs (masses spread over `[n, n + 1/2]` give equal indices) is marked "not
+  formalized".
+
+### Upgrades executed
+
+- **One trunk for the `limsup`.** `limsup_impliedVol_eq_piterbargValue` is stated once, at the
+  Black–Scholes level, for a rate `ℓ ∈ [0, ∞]` and in `ℝ≥0∞`. Gulisashvili's formula for a market
+  is its reading at `ℓ = p̂_w`, and the real `limsup` for `0 < ℓ < ∞` follows through
+  `limsup_eq_of_limsup_ofReal_eq`. Before, the same theorem was assembled twice from the
+  one-sided lemmas, in two encodings. Four copies of a normalisation block and two mirrored
+  continuity arguments are gone; the latter are now `le_piterbargValue_of_forall_lt` and
+  `piterbargValue_le_of_forall_gt`.
+- **The counterexample from the theorem.** `TriplingScale.limsup_impliedVol` is Gulisashvili's
+  formula at the tail index `3`. It was proved beside the formula from the same two call
+  bounds. `integral_call_law_le` is deleted.
+- **Lemma 4.1 with both halves.** `lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call`
+  is the half that sat inline in `tailExpMomentIndex_law`, whose proof is now one term. The other
+  half, `frequently_exp_le_integral_call`, replaces the paper's integration by parts by a cut of
+  the strikes at the levels of the call price, which asks no regularity of the scale.
+- **The criterion on the conjecture's class.** Both equivalences quantify over laws with all
+  moments finite, so the law that refutes a scale with sharp rises is of the class the statement
+  is about. Sufficiency without the moments stays as
+  `Market.piterbargFormula_of_hasNoSharpRises`.
+- **A scale that satisfies (57).** `hasNoSharpRises_of_eventually_le_sub_one`,
+  `hasNoSharpRises_id` and `Market.piterbargFormula_id`: the formula holds in the scale of
+  exponential tails. Before, `HasNoSharpRises` had no positive instance, and an unsatisfiable
+  condition would have left both equivalences green.
+- **Interfaces.** `not_hasNoSharpRises_iff` (two consumers unfolded the definition by hand);
+  `TriplingScale.not_hasNoSharpRises_scale`; `frequently_exp_le_integral_call` takes
+  `p : ℝ≥0` like the rest of the index API; the level-set lemma takes an eventual hypothesis;
+  `tendsto_bsd1_curve_div_sqrt` and `tendsto_bsd2_curve_div_sqrt` replace a conjunction;
+  `piterbargValue` takes `T : ℝ` as `bsV` does and sits beside the Black–Scholes lemmas.
+- **Growth facts lifted.** `eventually_pow_le_exp_mul_of_tendsto_div_log` and
+  `eventually_le_exp_mul_of_tendsto_atTop` in `LogDominated.lean` replace six inline detours
+  through a logarithm.
+- **Mathlib consumed.** `Real.summable_exp_nat_mul_of_ge` at seven sites that carried a
+  `(n + 1) ^ 0` factor; `exists_measure_pos_of_not_measure_iUnion_null`;
+  `StrictMonoOn.le_iff_le` where two proofs went by contradiction;
+  `Filter.Tendsto.atTop_mul_atTop₀`; `Contracts.integral_call_sub_put` where parity was
+  re-derived.
+- **The call transform of a law has a module.** `CallTransform.lean`: positivity, the limit at
+  large strikes (without a finite measure), Lipschitz continuity, Tonelli for a tail integral.
+  `isNormalizedCallPrice_integral_call` consumes the limit; its verbatim copy of the proof is
+  gone.
+- **Prices through the trunk.** Every price in the batch is `Market.price`
+  (`price_entries_off_trunk` unchanged). The money-market price formulas are in
+  `Pricing/Market.lean` for any payoff, with the one-date lemmas derived; `bsV_le_S` is derived
+  from the sharper `bsV_le_mul_Phi_bsd1`.
+- **Existence where it is true.** `Market.IsPricingMeasure.existsUnique_impliedVol` asks a
+  nonnegative asset, so the markets of Roper's converse are covered; the Black–Scholes
+  `existsUnique_impliedVol` lost a redundant hypothesis and is titled for the open interval.
+
+### Lens gradients
+
+1. **Inspired math.** Exemplar: `forall_tailExpMomentIndex_eq_expMomentIndex_iff` with its engine
+   `exists_atoms_tailExpMomentIndex_ge`. One idea, which the source does not have: put the atoms
+   where the scale has just risen, so that the atom cancels `exp (w)` while the inner integral
+   sees only what lies below. Next: the scale-free statement
+   `I(K) ∼ log K / √(2T·log (1 / C(K)))`, from which the paper starts (backlog 1).
+2. **Coherence.** Exemplar: `mul_gaussianPDFReal_le_bsV`, the lower bound read off the library's
+   own vega through Mathlib's mean value inequality; no Gaussian integral is recomputed. Next:
+   the Black–Scholes side in the `(k, w)` coordinates of `ForwardSmile`, and one
+   small-total-volatility limit shared with `tendsto_bsV_payoff` (backlog 2, 3).
+3. **Zero slop.** Exemplar: `Market.not_piterbargFormula_of_lt`, a two-line term from the upper
+   half and strict monotonicity of the value. Next: the level-set bound as a statement about
+   the law alone, `∫ C(u)^{−θ} ρ(u, ∞) du < ∞` for `θ < 1` (backlog 4).
+4. **Architecture.** Exemplar: `limsup_impliedVol_eq_piterbargValue`, the trunk of which the
+   market formula and the real `limsup` are readings. Next: the tail integral and the market of
+   a law as named objects, and the record stated for every market with that law (backlog 5, 6).
+5. **First principles.** Exemplar: `exists_not_piterbargFormula`. It asserts `∃ I` beside
+   `∀ I`, pins the three properties of its market, and no hypothesis contains its conclusion.
+   Next: sufficiency for a nonnegative asset, the generality in which existence is proved
+   (backlog 7).
+6. **Idiomatic register.** Exemplar: `eventually_impliedVol_le` after the pass, one `le_iff_le`
+   and a five-step `calc`. Next: `gaussianPDFReal_zero_one_apply`, for eight inline unfoldings
+   of the standard normal density library-wide (backlog 8).
+7. **Concept clarity.** Exemplar: the module docstring of `TriplingScale.lean`, two bullets that
+   each name which height of the scale an index reads. Next: the counterexample inside the
+   paper's class `PF_∞`, a price process with calls worth something at every maturity
+   (backlog 9).
+8. **Elegance.** Most beautiful: `Market.piterbargFormula_iff`. Once Gulisashvili's formula is
+   there, the conjecture is the injectivity of the value in the index, and the proof is one
+   `rw`. Next: the bound `bsV − (S − Ke^{−rT})⁺ ≤ S·σ√T` in place of the trichotomy of
+   `tendsto_bsV_sigma_nhdsGT_zero` (backlog 3).
+
+Dissolved:
+- "State the growth condition as `Real.log =o[atTop] w`": `w K / log K → ∞` is the paper's
+  condition and carries the sign; `w = −id` satisfies the little-o form.
+- "`PiterbargFormula` is only ever negated" and "the record is vacuous": the formula holds in
+  the scale `w x = x`, and the record asserts an implied volatility beside the universal claim.
+- "The nonnegativity of the scale is a dead hypothesis": only necessity uses it, and it is the
+  paper's standing assumption.
+- "`lintegral_lintegral_Ioo` re-proves Mathlib's layer cake": that lemma needs a locally
+  integrable integrand and returns a Bochner integral; the consumers need the `ℝ≥0∞` form.
+- "(57) differs from the paper's (`ε > 0` against `0 < ε < 1`), and nondecreasing weakens its
+  increasing": the two forms agree under the standing hypotheses, and the paper's own example is
+  constant on stretches.
+- "Write `Real.exp (-(r * T))` in the new lemmas of `Pricing/Market.lean`": they keep
+  `-r * T`, the form of the file's own `deflator_of_numeraire_exp` and of the one-date statements
+  they generalise. `integrable_asset_of_numeraire_exp` stays on `Market Unit` like its sibling
+  `integrable_asset`.
+
+### Ranked backlog
+
+Already tracked: an earlier smile item ("the `σ → 0` limit, then an `impliedVol` function, then
+Lee's moment formula", #317) has its first clause delivered (`tendsto_bsV_sigma_nhdsGT_zero`,
+`existsUnique_impliedVol`); the frontier node `thm:implied-vol-existence` records the entry as
+its `core`.
+
+1. The scale-free limit `I(K)·√(log (1 / C(K))) / log K → 1/√(2T)`, from the two one-sided
+   lemmas at the scale `log (1 / C)` once they are stated as eventual implications; the trunk
+   and the `liminf` dual then follow from it (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+2. The Black–Scholes side in the library's log-moneyness coordinates: `bsd1` as `dpl` at every
+   rate, with the zero-rate lemma an instance, and the two large-strike bounds on `blackForm`
+   beside `BlackFormTail.lean` (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+3. One small-total-volatility limit upstream of `tendsto_bsV_sigma_nhdsGT_zero` and
+   `tendsto_bsV_payoff`, through the time-value bound `bsV − (S − Ke^{−rT})⁺ ≤ S·σ√T`; the
+   bracket of `existsUnique_impliedVol` factored out, so that bisection converges for every
+   price strictly inside the bounds (M). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+4. `∫_{K₀}^∞ C(u)^{−θ} ρ(u, ∞) du < ∞` for `θ < 1` as a lemma of `CallTransform.lean`;
+   `lintegral_tail_lt_top_of_integral_call_le` is then Tonelli and one comparison (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+5. `tailExpIntegral ρ w p` as a named object (the expression is written out fourteen times),
+   and the argument order of the two indices settled against `integrableExpSet w ρ` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+6. The market of a law as an object (`Market.ofLaw`), `expAtomLaw` as Mathlib's
+   `Measure.tilted` or with its API on a finite total mass, and the statement of record for every
+   market whose asset at `T` has the law (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+7. Sufficiency of (57) for a nonnegative asset: `tailExpMomentIndex_le_expMomentIndex` with an
+   atom at `0` (S). [done: `tailExpMomentIndex_le_expMomentIndex` and `Market.piterbargFormula_of_hasNoSharpRises` for a nonnegative asset, revision of 2026-11-28]
+8. `gaussianPDFReal_zero_one_apply` in `StandardNormal.lean` and its eight sites; the Chernoff
+   bound of `Phi_neg_le_exp` through Mathlib's `HasSubgaussianMGF` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+9. The counterexample in the class `PF_∞`: a price process with the tripling law at `T` whose
+   calls are worth something at every maturity (the discounted asset jumps from its mean to its
+   terminal value at an independent uniform time) (M). [done: `Market.exists_isPricingMeasure_forall_maturity` in `Pricing/RevealedMarket.lean`, and `exists_not_piterbargFormula` stated for a market of the class, revision of 2026-11-28]
+10. `Dupire.continuous_callSurface` from `continuous_integral_call`, `abs_call_payoff_sub_le`
+    and `convexOn_integral_call` moved to `CallTransform.lean`, and Roper's
+    `lintegral_call_of_tail` through `lintegral_Ioi_measure_Ioi`: three modules of other authors
+    whose docstrings name where the lemmas live (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+11. Power scales `w x = x ^ γ` satisfy (57); `eventually_exp_le_bsV_curve` shortened by taking
+    the limit of `(d / √w)²` and one absorption lemma (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+12. The literature: read the journal version (Int. J. Theor. Appl. Finance 15(3), 2012), the
+    2012 monograph and Lucic (2025) for the necessity of (57) and a counterexample, then correct
+    the survey candidate record, which writes the formula with `√(log K)` (S). [retired: not filed, the tracker of the canonical repository is out of reach from this branch; for the maintainer to file at merge]
+
+### Evidence
+
+The mechanical floor, on the final tree: `lake build` of every default target, the blueprint
+export, the declaration index, `lake lint`, the ratchet with the index metrics and
+`decl_index check`, all in the verify image; the host tests; and the ledger, after the daemon
+re-verified the 221 rows that the edits to `Pricing/Market.lean`, `PriceBounds.lean`,
+`ImpliedVolatility.lean`, `NormalTail.lean` and `MarketCallPrice.lean` had restaled or that
+were new. No ratchet count rises, and `chain_beyond_r3_permille` goes from 284 to 282. The
+curated `AxiomAudit.lean` pins eighteen declarations of the batch at
+`[propext, Classical.choice, Quot.sound]`, and the nine snippets were checked against the final
+oleans.
+
+Not run: `blueprint_issues check`, which needs the canonical tracker, and the kernel replay, a
+monthly job. The four labels this batch tags (`def:exp-moment-index`,
+`thm:implied-vol-large-strike`, `thm:piterbarg-criterion`, `thm:piterbarg-counterexample`) need
+their `Blueprint:` lines in the pull request that delivers them.
+
+The reviewers read and did not compile; every change they proposed was compiled here before it
+was kept. Most fix-now findings were applied in the session. Those that were not (the density
+lemma, the moves in three other authors' modules, the `expAtomLaw` API, the exponent form in
+`Pricing/Market.lean`, the survey candidate record) are in the backlog or among the dissolved
+items, each with its reason. One proposal was wrong as written: dropping `with hD` in
+`mul_gaussianPDFReal_le_bsV` broke a `linarith` that reads the equation, so the scan for unused
+`set … with` names is not a test of use.
+
 
 ## 2026-11-25 — corpus 921, modules 808 — the recorded backlog cleared: every item done, filed or retired
 

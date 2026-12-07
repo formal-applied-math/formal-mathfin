@@ -1,14 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
-public import MathFin.Contracts.Instruments.Options
-public import MathFin.Pricing.Market
-public import MathFin.Probability.Martingales.MartingaleFrozen
-public import MathFin.Probability.Martingales.TimeChange
+public import MathFin.Pricing.RevealedMarket
 
 /-!
 # The one-date market
@@ -19,12 +16,20 @@ rate `r` of the money market, so that the deflated price is the constant `s₀`)
 and at a random value `X` from `τ` on, with the money market `e^{rt}` as numéraire and no
 information before `τ` (`Market.oneDate`).
 
-Up to the horizon `τ`, the deflated asset is a martingale for a measure `Q` exactly when it is a
-probability measure for which `X` is integrable with `𝔼_Q[X] = s₀ e^{rτ}`. With `Q` equivalent to
-the reference measure `P`, it is a pricing measure (`Market.isPricingMeasure_oneDate`). The
-information is the time change of the two-step filtration `⊥ ≤ mΩ` along the date `τ`
-(`Market.dateFiltration`), so the martingale is that of `martingale_min_of_condExp_succ`, read
-along the time change (`Martingale.indexComap`).
+Up to the horizon `τ > 0`, the deflated asset is a martingale for a probability measure `Q`
+exactly when `X` is `Q`-integrable with `𝔼_Q[X] = s₀ e^{rτ}`. With `Q` equivalent to the reference
+measure `P`, it is a pricing measure (`Market.isPricingMeasure_oneDate`, and
+`Market.integral_eq_of_isPricingMeasure_oneDate` for the converse).
+
+The one-date market is the market of a value revealed at a random time
+(`Pricing/RevealedMarket.lean`) when the time is the deterministic date `τ` and the value is
+`e^{−rτ} X`. Its information is that of a revelation at `τ` by definition
+(`Market.dateFiltration`): nothing before `τ`, everything from `τ` on. Up to `τ` its asset is the
+asset of that market (`Market.asset_revealed_eq_asset_oneDate`). A pricing measure up to `τ` reads
+nothing else of a market (`Market.IsPricingMeasure.congr`), so the pricing measures of the
+one-date market are those of that revealed market, whose discounted price is the Doob martingale
+of the value. After `τ` the two markets differ when `r ≠ 0`: the revealed asset goes on accruing
+interest and the one-date asset stays at `X`.
 
 The price of a contract that reads the asset at `τ` only is the integral against `Q` of its payoff,
 discounted by `e^{−rτ}` (`Market.price_pay_obs_oneDate`, `Market.price_europeanCall_oneDate`).
@@ -41,10 +46,14 @@ which law of `X` and which `Q` they read in it.
 * `Market.oneDate`: the market of a terminal value `X`, an initial price `s₀`, a rate `r` and a
   date `τ`.
 * `Market.dateFiltration`: the information of the market, nothing before `τ` and everything from
-  `τ` on.
+  `τ` on: the information of a revelation at the deterministic date `τ`.
 
 ## Main results
 
+* `Market.dateFiltration_of_lt`, `Market.dateFiltration_of_not_lt`: the information is trivial
+  before `τ` and complete from `τ` on.
+* `Market.asset_revealed_eq_asset_oneDate`: up to `τ`, the market that reveals `e^{−rτ} X` at the
+  deterministic date `τ` has the asset of the one-date market.
 * `Market.isPricingMeasure_oneDate`: a probability measure equivalent to `P`, with `X` integrable
   and `𝔼_Q[X] = s₀ e^{rτ}`, is a pricing measure up to `τ`.
 * `Market.integral_eq_of_isPricingMeasure_oneDate`: the converse for `τ > 0`: a pricing measure
@@ -72,36 +81,29 @@ open scoped NNReal
 
 namespace MathFin.Market
 
-/-- The step of a date: `0` before `τ`, `1` from `τ` on. -/
-noncomputable def dateStep (τ t : ℝ≥0) : ℕ := if t < τ then 0 else 1
-
-theorem monotone_dateStep (τ : ℝ≥0) : Monotone (dateStep τ) := by
-  intro a b hab
-  by_cases hb : b < τ
-  · simp [dateStep, hb, hab.trans_lt hb]
-  · by_cases ha : a < τ <;> simp [dateStep, ha, hb]
-
-theorem dateStep_of_lt {τ t : ℝ≥0} (h : t < τ) : dateStep τ t = 0 := by simp [dateStep, h]
-
-theorem dateStep_of_not_lt {τ t : ℝ≥0} (h : ¬ t < τ) : dateStep τ t = 1 := by simp [dateStep, h]
-
 /-- **The information of the one-date market**: nothing is known before `τ`, everything from `τ`
-on. It is the two-step filtration read along the step of the date. -/
-noncomputable def dateFiltration (Ω : Type*) [mΩ : MeasurableSpace Ω] (τ : ℝ≥0) :
-    Filtration ℝ≥0 mΩ :=
-  (Filtration.twoStep Ω).indexComap (monotone_dateStep τ)
+on. It is the information of a value revealed at the deterministic date `τ`
+(`revealedFiltration`). -/
+def dateFiltration (Ω : Type*) [mΩ : MeasurableSpace Ω] (τ : ℝ≥0) : Filtration ℝ≥0 mΩ :=
+  revealedFiltration fun _ : Ω ↦ (τ : ℝ)
 
 section DateFiltration
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {τ t : ℝ≥0}
 
+/-- Before the date `τ` nothing is known. -/
 theorem dateFiltration_of_lt (h : t < τ) : dateFiltration Ω τ t = ⊥ := by
-  change Filtration.twoStep Ω (dateStep τ t) = ⊥
-  rw [dateStep_of_lt h, Filtration.twoStep_zero]
+  ext A
+  rw [dateFiltration, revealedFiltration_apply, measurableSet_revealedSpace_iff]
+  simp only [NNReal.coe_lt_coe, h, Set.ofPred_true, Set.univ_subset_iff, Set.disjoint_univ,
+    MeasurableSpace.measurableSet_bot_iff]
+  exact ⟨fun hA ↦ hA.2.symm, fun hA ↦ ⟨by rcases hA with rfl | rfl <;> simp, hA.symm⟩⟩
 
+/-- From the date `τ` on everything is known. -/
 theorem dateFiltration_of_not_lt (h : ¬ t < τ) : dateFiltration Ω τ t = mΩ := by
-  change Filtration.twoStep Ω (dateStep τ t) = mΩ
-  rw [dateStep_of_not_lt h, Filtration.twoStep_one]
+  ext A
+  rw [dateFiltration, revealedFiltration_apply, measurableSet_revealedSpace_iff]
+  simp only [NNReal.coe_lt_coe, h, Set.ofPred_false, Set.empty_subset, true_or, and_true]
 
 end DateFiltration
 
@@ -138,105 +140,93 @@ theorem asset_oneDate_self (ω : Ω) : (oneDate P hX s₀ r τ).asset () τ ω =
 theorem deflator_oneDate (ω : Ω) : (oneDate P hX s₀ r τ).deflator τ ω = Real.exp (-r * τ) :=
   Market.deflator_of_numeraire_exp (fun _ _ ↦ rfl) τ ω
 
-/-- The deflated price at step `0` is `s₀`, and from step `1` on it is `X e^{−rτ}`. -/
-noncomputable def deflatedStep (X : Ω → ℝ) (s₀ r : ℝ) (τ : ℝ≥0) : ℕ → Ω → ℝ
-  | 0 => fun _ ↦ s₀
-  | _ + 1 => fun ω ↦ X ω / Real.exp (r * τ)
+/-- The deflated asset of the one-date market before the date `τ` is the quote `s₀`. -/
+theorem deflated_oneDate_of_lt (i : Unit) {t : ℝ≥0} (h : t < τ) (ω : Ω) :
+    (oneDate P hX s₀ r τ).deflated i t ω = s₀ := by
+  simp [Market.deflated, oneDate, h]
 
-/-- **The deflated asset, frozen at `τ`, is the deflated step process read along the date**:
-`S̃ (min t τ) = g (min (step t) 1)`. -/
-theorem deflated_oneDate_min (i : Unit) (t : ℝ≥0) (ω : Ω) :
-    (oneDate P hX s₀ r τ).deflated i (min t τ) ω
-      = deflatedStep X s₀ r τ (min (dateStep τ t) 1) ω := by
-  by_cases h : t < τ
-  · rw [dateStep_of_lt h, Nat.zero_min]
-    change (if min t τ < τ then s₀ * Real.exp (r * ((min t τ : ℝ≥0) : ℝ)) else X ω)
-        / Real.exp (r * ((min t τ : ℝ≥0) : ℝ)) = s₀
-    rw [min_eq_left h.le]
-    simp only [h, ↓reduceIte]
-    exact mul_div_cancel_right₀ _ (Real.exp_pos _).ne'
-  · rw [dateStep_of_not_lt h, min_self]
-    change (if min t τ < τ then s₀ * Real.exp (r * ((min t τ : ℝ≥0) : ℝ)) else X ω)
-        / Real.exp (r * ((min t τ : ℝ≥0) : ℝ)) = X ω / Real.exp (r * τ)
-    rw [min_eq_right (not_lt.1 h)]
-    simp only [lt_self_iff_false, ↓reduceIte]
+/-- The deflated asset of the one-date market at the date `τ` is `X e^{−rτ}`. -/
+theorem deflated_oneDate_self (i : Unit) (ω : Ω) :
+    (oneDate P hX s₀ r τ).deflated i τ ω = X ω / Real.exp (r * τ) := by
+  simp [Market.deflated, oneDate]
+
+/-! ### The one-date market is a revelation at a deterministic date -/
+
+/-- **Up to a deterministic date of revelation, the revealed market quotes the asset of the
+one-date market**: with the discounted value `e^{−rτ} X` revealed at `τ`, the asset is
+`s₀ e^{rt}` before `τ` and `X` at `τ`. After `τ` the two markets differ when `r ≠ 0`: the
+revealed asset accrues interest, which keeps its discounted price a martingale, and the one-date
+asset stays at `X`. -/
+theorem asset_revealed_eq_asset_oneDate {t : ℝ≥0} (ht : t ≤ τ) (ω : Ω) :
+    (revealed P (hX.const_mul (Real.exp (-(r * τ)))) (measurable_const (a := (τ : ℝ)))
+      s₀ r).asset () t ω = (oneDate P hX s₀ r τ).asset () t ω := by
+  rcases ht.lt_or_eq with h | rfl
+  · rw [asset_revealed_of_lt (θ := fun _ ↦ (τ : ℝ)) (ω := ω) (NNReal.coe_lt_coe.2 h), mul_comm]
+    exact (ite_eq_left h).symm
+  · rw [asset_revealed_of_le (θ := fun _ ↦ (t : ℝ)) (ω := ω) le_rfl, asset_oneDate_self,
+      ← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
 
 variable {P hX s₀ r τ}
 
 /-- **A pricing measure of the one-date market.** A probability measure `Q` equivalent to `P`
-under which `X` is integrable with mean `s₀ e^{rτ}` prices the one-date market up to `τ`: the
-deflated asset is the constant `s₀` before `τ` and `X e^{−rτ}` at `τ`, and `Q`-integrating the
-latter gives back `s₀`. -/
+under which `X` is integrable with mean `s₀ e^{rτ}` prices the one-date market up to `τ`. Up to
+`τ` the one-date market is the market that reveals the discounted value `e^{−rτ} X` at the date
+`τ` (`dateFiltration`, `asset_revealed_eq_asset_oneDate`), which `Q` prices
+(`isPricingMeasure_revealed`): before `τ` nothing is revealed and the quote `s₀` is the `Q`-mean of
+the discounted value, and from `τ` on everything is. -/
 theorem isPricingMeasure_oneDate {Q : Measure Ω} [IsProbabilityMeasure Q] (hQP : Q ≪ P)
     (hPQ : P ≪ Q) (hint : Integrable X Q) (hmean : ∫ ω, X ω ∂Q = s₀ * Real.exp (r * τ)) :
     (oneDate P hX s₀ r τ).IsPricingMeasure τ Q := by
-  have hmart : Martingale (fun n ↦ deflatedStep X s₀ r τ (min n 1)) (Filtration.twoStep Ω) Q := by
-    refine martingale_min_of_condExp_succ (𝓕 := Filtration.twoStep Ω) (S := deflatedStep X s₀ r τ)
-      (T := 1) (fun t ht ↦ ?_) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
-    · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ht with rfl | rfl
-      · have hc : StronglyMeasurable[(⊥ : MeasurableSpace Ω)] (fun _ : Ω ↦ s₀) :=
-          stronglyMeasurable_const
-        exact hc.mono (Filtration.twoStep_zero Ω).ge
-      · exact (hX.div_const (Real.exp (r * τ))).stronglyMeasurable.mono
-          (Filtration.twoStep_one Ω).ge
-    · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ht with rfl | rfl
-      · exact integrable_const s₀
-      · exact hint.div_const (Real.exp (r * τ))
-    · obtain rfl : t = 0 := Nat.lt_one_iff.mp ht
-      rw [Filtration.twoStep_zero, condExp_bot]
-      refine Filter.Eventually.of_forall fun ω ↦ ?_
-      change s₀ = ∫ x, X x / Real.exp (r * τ) ∂Q
-      rw [integral_div, hmean, mul_div_assoc, div_self (Real.exp_pos _).ne', mul_one]
-  refine .of_isEquivProbMeasure ⟨inferInstance, hQP, hPQ⟩ fun i ↦ ?_
-  have e : (fun t ↦ (oneDate P hX s₀ r τ).deflated i (min t τ))
-      = fun t ↦ (fun n ↦ deflatedStep X s₀ r τ (min n 1)) (dateStep τ t) :=
-    funext fun t ↦ funext fun ω ↦ deflated_oneDate_min P hX s₀ r τ i t ω
-  rw [e]
-  exact hmart.indexComap (monotone_dateStep τ)
-
-/-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
-pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated
-asset is the constant `s₀` at `0` and `X e^{−rτ}` at `τ`, and a martingale keeps its mean
-(`Martingale.setIntegral_eq`). This is the converse of `isPricingMeasure_oneDate`. For `τ = 0` the
-quote `s₀` is never read, so no such constraint holds. -/
-theorem integral_eq_of_isPricingMeasure_oneDate {Q : Measure Ω} (hτ : 0 < τ)
-    (hQ : (oneDate P hX s₀ r τ).IsPricingMeasure τ Q) :
-    Integrable X Q ∧ ∫ ω, X ω ∂Q = s₀ * Real.exp (r * τ) := by
-  haveI := hQ.isProb
-  have hm := hQ.martingale ()
-  have h0 (ω : Ω) : (oneDate P hX s₀ r τ).deflated () (min 0 τ) ω = s₀ := by
-    rw [deflated_oneDate_min, dateStep_of_lt hτ, Nat.zero_min] <;> rfl
-  have hτ' (ω : Ω) :
-      (oneDate P hX s₀ r τ).deflated () (min τ τ) ω = X ω / Real.exp (r * τ) := by
-    rw [deflated_oneDate_min, dateStep_of_not_lt (lt_irrefl τ), min_self] <;> rfl
-  have hi : Integrable (fun ω ↦ X ω / Real.exp (r * τ)) Q :=
-    (hm.integrable τ).congr (.of_forall hτ')
-  refine ⟨(hi.mul_const (Real.exp (r * τ))).congr (.of_forall fun ω ↦ ?_), ?_⟩
-  · field_simp
-  · have he : ∫ ω in Set.univ, (oneDate P hX s₀ r τ).deflated () (min 0 τ) ω ∂Q
-        = ∫ ω in Set.univ, (oneDate P hX s₀ r τ).deflated () (min τ τ) ω ∂Q :=
-      hm.setIntegral_eq (i := 0) (j := τ) (zero_le (a := τ)) (s := Set.univ) MeasurableSet.univ
-    simp only [h0, hτ', Measure.restrict_univ] at he
-    have e1 : ∫ _ : Ω, s₀ ∂Q = s₀ := by simp
-    rw [e1, integral_div, eq_div_iff (Real.exp_pos _).ne'] at he
-    exact he.symm
+  refine (isPricingMeasure_revealed (hD := hX.const_mul (Real.exp (-(r * τ))))
+    (hθ := measurable_const (a := (τ : ℝ))) (s₀ := s₀) (r := r) hQP hPQ (hint.const_mul _)
+    (fun t ↦ ?_) τ).congr rfl rfl fun i t ht ↦ funext fun ω ↦ ?_
+  · -- the condition on the quote: the whole space before `τ`, the empty set from `τ` on
+    by_cases h : t < τ
+    · rw [show {_ω : Ω | (t : ℝ) < τ} = Set.univ from
+        Set.eq_univ_of_forall fun _ ↦ NNReal.coe_lt_coe.2 h, setIntegral_univ,
+        integral_const_mul, hmean, probReal_univ, mul_one, mul_left_comm, ← Real.exp_add,
+        neg_add_cancel, Real.exp_zero, mul_one]
+    · rw [show {_ω : Ω | (t : ℝ) < τ} = ∅ from
+        Set.eq_empty_of_forall_notMem fun _ h' ↦ h (NNReal.coe_lt_coe.1 h')]
+      simp
+  · -- the deflated assets agree up to `τ`: the assets do, and the numéraires are the same
+    exact congrArg (· / Real.exp (r * t)) (asset_revealed_eq_asset_oneDate P hX s₀ r τ ht ω).symm
 
 /-- **The claim paying the asset at `τ`** is worth the discounted expectation `𝔼_Q[e^{−rτ} X]`,
 under any measure `Q`: the market's price is the contract value (`price`), and the asset at `τ` is
 `X`. -/
 theorem price_pay_obs_oneDate (Q : Measure Ω) :
     (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q := by
-  rw [Market.price, Contract.value_pay]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  simp only [Payoff.eval, scenarioAt, asset_oneDate_self, deflator_oneDate]
+  rw [price_pay_obs_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  simp only [asset_oneDate_self]
 
 /-- **The European call in the one-date market** is worth `𝔼_Q[e^{−rτ} (X − K)⁺]` under any
 measure `Q`. -/
 theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
-  rw [Market.price, europeanCall, Contract.value_pay]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  simp only [europeanCallPayoff, Payoff.eval, scenarioAt, asset_oneDate_self, deflator_oneDate]
+  rw [price_europeanCall_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  simp only [asset_oneDate_self]
+
+/-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a
+pricing measure `Q` of the one-date market makes `X` integrable with mean `s₀ e^{rτ}`: the deflated
+asset is `X e^{−rτ}` at `τ`, a term of a martingale, and the asset delivered at `τ` is priced at
+its initial price `s₀` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). This is the converse of
+`isPricingMeasure_oneDate`. For `τ = 0` the quote `s₀` is never read, so no such constraint
+holds. -/
+theorem integral_eq_of_isPricingMeasure_oneDate {Q : Measure Ω} (hτ : 0 < τ)
+    (hQ : (oneDate P hX s₀ r τ).IsPricingMeasure τ Q) :
+    Integrable X Q ∧ ∫ ω, X ω ∂Q = s₀ * Real.exp (r * τ) := by
+  have hτ' (ω : Ω) :
+      (oneDate P hX s₀ r τ).deflated () (min τ τ) ω = X ω / Real.exp (r * τ) := by
+    rw [min_self, deflated_oneDate_self]
+  have hi : Integrable (fun ω ↦ X ω / Real.exp (r * τ)) Q :=
+    ((hQ.martingale ()).integrable τ).congr (.of_forall hτ')
+  refine ⟨(hi.mul_const (Real.exp (r * τ))).congr (.of_forall fun ω ↦ ?_), ?_⟩
+  · field_simp
+  · have h := hQ.price_pay_obs_of_ae_eq (n₀ := 1) (fun _ ↦ by simp [oneDate]) () (x₀ := s₀)
+      (.of_forall fun _ ↦ by simp [oneDate, hτ]) le_rfl
+    rw [price_pay_obs_oneDate, integral_const_mul] at h
+    rw [← h, mul_right_comm, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, one_mul]
 
 end MathFin.Market

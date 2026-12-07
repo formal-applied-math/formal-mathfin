@@ -3690,6 +3690,179 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.constantMeanPayoff_one_half_eq_constantProductPayoff
 
+/-! ### Implied volatility at large strikes and Piterbarg's conjecture (2026-11-26) -/
+
+/-- info: 'MathFin.expMomentIndex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.expMomentIndex
+
+/-- info: 'MathFin.forall_tailExpMomentIndex_eq_expMomentIndex_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forall_tailExpMomentIndex_eq_expMomentIndex_iff
+
+/-- info: 'MathFin.frequently_exp_le_integral_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.frequently_exp_le_integral_call
+
+/-- info: 'MathFin.limsup_impliedVol_eq_piterbargValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.limsup_impliedVol_eq_piterbargValue
+
+/-- info: 'MathFin.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.limsup_impliedVol_eq
+
+/-- info: 'MathFin.Market.IsPricingMeasure.existsUnique_impliedVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.existsUnique_impliedVol
+
+/-- info: 'MathFin.Market.limsup_impliedVol_eq_piterbargValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.limsup_impliedVol_eq_piterbargValue
+
+/-- info: 'MathFin.Market.piterbargFormula_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.piterbargFormula_iff
+
+/-- info: 'MathFin.Market.not_piterbargFormula_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.not_piterbargFormula_of_lt
+
+/-- info: 'MathFin.Market.piterbargFormula_of_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.piterbargFormula_of_hasNoSharpRises
+
+/-- info: 'MathFin.hasNoSharpRises_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasNoSharpRises_id
+
+/-- info: 'MathFin.Market.piterbargFormula_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.piterbargFormula_id
+
+/-- info: 'MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_not_piterbargFormula_of_not_hasNoSharpRises
+
+/-- info: 'MathFin.forall_piterbargFormula_iff_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.forall_piterbargFormula_iff_hasNoSharpRises
+
+/-- info: 'MathFin.TriplingScale.continuous_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.continuous_scale
+
+/-- info: 'MathFin.TriplingScale.not_hasNoSharpRises_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.not_hasNoSharpRises_scale
+
+/-- info: 'MathFin.TriplingScale.limsup_impliedVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.limsup_impliedVol
+
+/-- info: 'MathFin.exists_not_piterbargFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_not_piterbargFormula
+
+/-- info: 'MathFin.Market.ae_eq_condExp_revealedSpace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.ae_eq_condExp_revealedSpace
+
+/-- info: 'MathFin.Market.isPricingMeasure_revealed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isPricingMeasure_revealed
+
+/-- info: 'MathFin.Market.forall_isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.forall_isPricingMeasure_revealed_iff
+
+/-- info: 'MathFin.Market.IsPricingMeasure.congr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.congr
+
+/-- info: 'MathFin.Market.exists_isStockPriceModel_map_asset_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isStockPriceModel_map_asset_eq
+
+/-- info: 'MathFin.Market.isPricingMeasure_revealed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isPricingMeasure_revealed_iff
+
+/-- info: 'MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.integrable_of_isPricingMeasure_revealed_of_negPart
+
+/-- info: 'MathFin.Market.exists_isPricingMeasure_revealed_not_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.exists_isPricingMeasure_revealed_not_integrable
+
+/-- info: 'MathFin.Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq
+
+/-- info: 'MathFin.lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call
+
+/-- info: 'MathFin.min_le_tailExpMomentIndex_expSpreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.min_le_tailExpMomentIndex_expSpreadLaw
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex
+
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_spreadLaw
+
+/-- info: 'MathFin.TriplingScale.tailExpMomentIndex_spreadLaw_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.tailExpMomentIndex_spreadLaw_zero
+
+/-- info: 'MathFin.TriplingScale.limsup_impliedVol_spreadLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.TriplingScale.limsup_impliedVol_spreadLaw
+
+/-- info: 'MathFin.exists_market_not_piterbargFormula_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_market_not_piterbargFormula_of_lt
+
+/-- info: 'MathFin.Market.IsStockPriceModel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsStockPriceModel
+
+/-- info: 'MathFin.Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol
+
+/-- info: 'MathFin.Market.absolutelyContinuous_trim_revealedSpace_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.absolutelyContinuous_trim_revealedSpace_iff
+
+/-- info: 'MathFin.Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_eq_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_eq_min
+
+/-- info: 'MathFin.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
+
+/-- info: 'MathFin.integrable_pow_of_integrable_exp_mul_of_tendsto_div_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integrable_pow_of_integrable_exp_mul_of_tendsto_div_log
+
+/-- info: 'MathFin.Market.IsStockPriceModel.of_frequently_price_europeanCall_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsStockPriceModel.of_frequently_price_europeanCall_pos
+
+/-- info: 'MathFin.tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp
 /-! ### Loss-versus-rebalancing (2026-11-27) -/
 
 /-- info: 'MathFin.DeFi.poolValue_eq_rebalancingValue_add_correction' depends on axioms: [propext, Classical.choice, Quot.sound] -/

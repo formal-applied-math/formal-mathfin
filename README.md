@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1004 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 954 are proved in
+The [corpus](docs/glossary.md#corpus) records 1016 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 966 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 31 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -164,6 +164,9 @@ Raphael Coelho maintains the library, with contributions from:
   [MindFormal](https://github.com/anoopmenon9/mindformal).
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
+- [Tasqo](https://github.com/Tasqo): implied volatility at large strikes and Piterbarg's
+  conjecture (Gulisashvili's formula, the criterion by sharp rises of the scale and a
+  counterexample), and the market of a value revealed at a random time.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.

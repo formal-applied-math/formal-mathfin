@@ -435,6 +435,8 @@ public import MathFin.Pricing.Market
 public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
+public import MathFin.Pricing.RevealedMarket
+public import MathFin.Pricing.RevealedMarketNotIntegrable
 public import MathFin.Pricing.Parity
 public import MathFin.Pricing.StaticHedge
 public import MathFin.Pricing.AutocallValue
@@ -1134,3 +1136,15 @@ public import MathFin.Models.BlackScholes.ShoutFloorMonotonicity
 public import MathFin.Choice.Performance.MarchenkoPasturEdge
 public import MathFin.Markets.DeFi.ConcentratedLiquidityVaR
 public import MathFin.Models.ModelFree.BlackFormTail
+-- implied volatility at large strikes, the two exponential-moment indices, Piterbarg's conjecture
+public import MathFin.Probability.Analysis.LogDominated
+public import MathFin.Probability.Analysis.UnitCellGluing
+public import MathFin.Probability.Laws.CallTransform
+public import MathFin.Probability.Laws.ExpMomentIndices
+public import MathFin.Probability.Laws.TriplingScale
+public import MathFin.Probability.Laws.SharpRises
+public import MathFin.Probability.Laws.SpreadAtoms
+public import MathFin.Models.BlackScholes.LargeStrikeBounds
+public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.MarketImpliedVol
+public import MathFin.Models.ModelFree.PiterbargConjecture

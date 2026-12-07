@@ -737,18 +737,6 @@
   "label": "thm:market-call-surface",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/MarketCallSurface.lean"},
- {"uses": ["def:brownian-motion", "thm:doob-maximal-inequality"],
-  "title": "Doob's maximal inequality for Brownian motion",
-  "text":
-  "For a filtered pre-Brownian motion $B$ with continuous paths and $t \\ge 0$,\n  $E\\bigl[\\sup_{s \\le t} |B_s|^2\\bigr] \\le 4t$: Doob's $L^2$ maximal inequality for the\n  martingale $B$, with $E[B_t^2] = t$.",
-  "name": "ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le",
-  "module": "MathFin.Probability.Brownian.BrownianDoobMaximal",
-  "line": 88,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:brownian-doob-maximal",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/BrownianDoobMaximal.lean"},
  {"uses": [],
   "title": "Risk-neutral probability of the binomial tree",
   "text":
@@ -761,6 +749,18 @@
   "label": "def:crr-risk-neutral-probability",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/Model.lean"},
+ {"uses": ["def:brownian-motion", "thm:doob-maximal-inequality"],
+  "title": "Doob's maximal inequality for Brownian motion",
+  "text":
+  "For a filtered pre-Brownian motion $B$ with continuous paths and $t \\ge 0$,\n  $E\\bigl[\\sup_{s \\le t} |B_s|^2\\bigr] \\le 4t$: Doob's $L^2$ maximal inequality for the\n  martingale $B$, with $E[B_t^2] = t$.",
+  "name": "ProbabilityTheory.IsFilteredPreBrownian.lintegral_iSup_le_sq_le",
+  "module": "MathFin.Probability.Brownian.BrownianDoobMaximal",
+  "line": 88,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:brownian-doob-maximal",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/BrownianDoobMaximal.lean"},
  {"uses": [],
   "title": "Copula",
   "text":
@@ -841,6 +841,23 @@
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/BarrierMarket.lean"},
  {"uses":
   ["def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title": "A pricing measure gives a normalised call price function",
+  "text":
+  "In a market with unit numéraire and a positive asset $S$, priced at $T$ by a\n  pricing measure $Q$, the asset is a $Q$-martingale, so its forward is $F = \\mathbb E_Q[S_T]$.\n  The calls at the strikes $kF$, in units of $F$, are the call prices\n  $k \\mapsto \\mathbb E_Q[(S_T/F - k)^+]$ of a positive mean-one variable, and these are convex\n  and nonincreasing, between $(1-k)^+$ and $1$, with limits $1$ at $0^+$ and $0$ at infinity.\n  This is the forward direction of Roper's theorem; the converse, a market from a call price\n  function, is `thm:smile-no-arbitrage`.",
+  "name": "MathFin.Market.IsPricingMeasure.isNormalizedCallPrice",
+  "module": "MathFin.Models.ModelFree.MarketCallPrice",
+  "line": 93,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:market-call-price-normalized",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/MarketCallPrice.lean"},
+ {"uses":
+  ["def:market",
    "def:jump-diffusion-log-return",
    "def:pricing-measure",
    "thm:one-date-market",
@@ -907,23 +924,6 @@
   "label": "def:survival-function",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/SurvivalModel.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title": "A pricing measure gives a normalised call price function",
-  "text":
-  "In a market with unit numéraire and a positive asset $S$, priced at $T$ by a\n  pricing measure $Q$, the asset is a $Q$-martingale, so its forward is $F = \\mathbb E_Q[S_T]$.\n  The calls at the strikes $kF$, in units of $F$, are the call prices\n  $k \\mapsto \\mathbb E_Q[(S_T/F - k)^+]$ of a positive mean-one variable, and these are convex\n  and nonincreasing, between $(1-k)^+$ and $1$, with limits $1$ at $0^+$ and $0$ at infinity.\n  This is the forward direction of Roper's theorem; the converse, a market from a call price\n  function, is `thm:smile-no-arbitrage`.",
-  "name": "MathFin.Market.IsPricingMeasure.isNormalizedCallPrice",
-  "module": "MathFin.Models.ModelFree.MarketCallPrice",
-  "line": 102,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:market-call-price-normalized",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/MarketCallPrice.lean"},
  {"uses": [],
   "title": "Chain-ladder prediction",
   "text":
@@ -985,18 +985,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/MarketFTAP.lean"},
  {"uses": [],
-  "title": "Compound Poisson moment generating function",
-  "text":
-  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
-  "name": "MathFin.compoundPoisson_mgf",
-  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
-  "line": 106,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:compound-poisson-mgf",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
- {"uses": [],
   "title": "Duration and immunization",
   "text":
   "If the duration-weighted values of an asset and a liability bond portfolio\n  agree at the rate $r$, the derivative in $r$ of their net value is zero there.",
@@ -1008,6 +996,18 @@
   "label": "thm:bond-immunization",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/Immunization.lean"},
+ {"uses": [],
+  "title": "Compound Poisson moment generating function",
+  "text":
+  "For i.i.d. claims $X_i$, the MGF of the $n$-claim sum averaged over $n\n  \\sim \\mathrm{Poisson}(\\lambda)$ is $\\exp(\\lambda(M_X(t) - 1))$. The statement is in this\n  mixture form; no claim-count process is constructed.",
+  "name": "MathFin.compoundPoisson_mgf",
+  "module": "MathFin.Probability.Jumps.CompoundPoissonMGF",
+  "line": 106,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:compound-poisson-mgf",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/CompoundPoissonMGF.lean"},
  {"uses": ["def:portfolio-variance"],
   "title": "CAPM beta relation, given tangency of the market portfolio",
   "text":
@@ -1020,18 +1020,6 @@
   "label": "thm:capm-equilibrium",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/CAPMEquilibrium.lean"},
- {"uses": ["def:jump-diffusion-log-return", "thm:compound-poisson-mgf"],
-  "title": "Incompleteness of jump-diffusion markets",
-  "text":
-  "For a jump-diffusion with $\\sigma \\ne 0$, nontrivial jumps ($\\Lambda > 0$,\n  $\\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical\n  drift is not the compensated drift, then at every date $\\tau > 0$ the Esscher law and the\n  Merton law of the log return are both equivalent to the physical law and both compensated,\n  and for every spot there is a strike at which the discounted call prices under them differ.\n  One date: the statement is about laws of the log return, not about the processes.",
-  "name": "MathFin.exists_call_esscher_ne_merton",
-  "module": "MathFin.Models.Jumps.JumpDiffusionIncompleteness",
-  "line": 108,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:jump-diffusion-incompleteness",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionIncompleteness.lean"},
  {"uses": ["thm:change-of-numeraire"],
   "title": "Forward measure",
   "text":
@@ -1044,6 +1032,18 @@
   "label": "thm:forward-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/ForwardMeasure.lean"},
+ {"uses": ["def:jump-diffusion-log-return", "thm:compound-poisson-mgf"],
+  "title": "Incompleteness of jump-diffusion markets",
+  "text":
+  "For a jump-diffusion with $\\sigma \\ne 0$, nontrivial jumps ($\\Lambda > 0$,\n  $\\nu$ not the point mass at $0$) and exponential moments of the jump law, if the physical\n  drift is not the compensated drift, then at every date $\\tau > 0$ the Esscher law and the\n  Merton law of the log return are both equivalent to the physical law and both compensated,\n  and for every spot there is a strike at which the discounted call prices under them differ.\n  One date: the statement is about laws of the log return, not about the processes.",
+  "name": "MathFin.exists_call_esscher_ne_merton",
+  "module": "MathFin.Models.Jumps.JumpDiffusionIncompleteness",
+  "line": 108,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-diffusion-incompleteness",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionIncompleteness.lean"},
  {"uses": ["def:sharpe-ratio"],
   "title": "The Hansen–Jagannathan bound",
   "text":
@@ -1068,6 +1068,18 @@
   "label": "thm:insured-market",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/EsscherPremium.lean"},
+ {"uses": [],
+  "title": "Black–Scholes terminal law",
+  "text":
+  "The lognormal hypotheses under a probability measure $Q$: positive spot\n  $S_0$, volatility $\\sigma$ and maturity $T$, a drift $\\mu$, and a random variable\n  $Z \\sim N(0,1)$ under $Q$. The theorems that use it define the terminal price from $Z$ as\n  $S_0 \\exp((\\mu - \\sigma^2/2)T + \\sigma\\sqrt T\\,Z)$. The Black–Scholes call hypotheses\n  (`BSCallHyp`) are this law with $\\mu = r$ and a positive strike $K$.",
+  "name": "MathFin.LognormalHyp",
+  "module": "MathFin.Models.BlackScholes.Call",
+  "line": 114,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:black-scholes-law",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Call.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -1089,17 +1101,17 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/LocalVol/TimeDependentVol.lean"},
  {"uses": [],
-  "title": "Black–Scholes terminal law",
+  "title": "The exponential-moment index of a law in a scale",
   "text":
-  "The lognormal hypotheses under a probability measure $Q$: positive spot\n  $S_0$, volatility $\\sigma$ and maturity $T$, a drift $\\mu$, and a random variable\n  $Z \\sim N(0,1)$ under $Q$. The theorems that use it define the terminal price from $Z$ as\n  $S_0 \\exp((\\mu - \\sigma^2/2)T + \\sigma\\sqrt T\\,Z)$. The Black–Scholes call hypotheses\n  (`BSCallHyp`) are this law with $\\mu = r$ and a positive strike $K$.",
-  "name": "MathFin.LognormalHyp",
-  "module": "MathFin.Models.BlackScholes.Call",
+  "For a law $\\rho$ on the reals and a scale $w$, $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$, the right end of the set of\n  integrable exponents of $w$. Its companion is the tail index $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, $\\tilde p_w \\le \\hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),\n  and for such a scale that is nonnegative on $(0,\\infty)$ the two agree for every probability\n  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$\n  has no sharp rises, Gulisashvili's condition\n  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "name": "MathFin.expMomentIndex",
+  "module": "MathFin.Probability.Laws.ExpMomentIndices",
   "line": 114,
   "leanOk": true,
   "latexEnv": "definition",
-  "label": "def:black-scholes-law",
+  "label": "def:exp-moment-index",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Call.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Laws/ExpMomentIndices.lean"},
  {"uses":
   ["def:market", "def:pricing-measure", "def:emm", "thm:martingale-transform"],
   "title": "Dalang–Morton–Willinger FTAP for one asset on a general space",
@@ -1196,18 +1208,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/Filtered/CommonIntegral.lean"},
  {"uses": [],
-  "title": "The coin-flip path law",
-  "text":
-  "The law of independent Bernoulli$(q)$ coin flips on the path space\n  $\\{0,1\\}^{\\mathbb N}$, the infinite product of Bernoulli$(q)$ measures: the probability space\n  of the binomial tree.",
-  "name": "MathFin.coinFlipMeasure",
-  "module": "MathFin.Models.Binomial.PathMeasure",
-  "line": 119,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:coin-flip-measure",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
- {"uses": [],
   "title": "Expected utility",
   "text":
   "The expected utility $E_p[u] = \\sum_{i \\in s} p_iu_i$ of a lottery $p$\n  over a finite support $s$ under the utility $u$.",
@@ -1238,6 +1238,18 @@
   "label": "thm:crr-bs-convergence",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/CRRClosedForm.lean"},
+ {"uses": [],
+  "title": "The coin-flip path law",
+  "text":
+  "The law of independent Bernoulli$(q)$ coin flips on the path space\n  $\\{0,1\\}^{\\mathbb N}$, the infinite product of Bernoulli$(q)$ measures: the probability space\n  of the binomial tree.",
+  "name": "MathFin.coinFlipMeasure",
+  "module": "MathFin.Models.Binomial.PathMeasure",
+  "line": 119,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:coin-flip-measure",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/PathMeasure.lean"},
  {"uses": ["def:risk-contribution"],
   "title": "The log-barrier first-order condition gives risk parity",
   "text":
@@ -1298,18 +1310,6 @@
   "label": "thm:jump-diffusion-law",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionLevy.lean"},
- {"uses": [],
-  "title": "Market",
-  "text":
-  "A market: a measurable space with a reference measure $P$ and a filtration\n  $\\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted\n  numéraire.",
-  "name": "MathFin.Market",
-  "module": "MathFin.Pricing.Market",
-  "line": 127,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
  {"uses": [],
   "title": "Exponential martingale from independent increments",
   "text":
@@ -1555,18 +1555,18 @@
   "label": "thm:balancer-invariant",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Markets/DeFi/ConstantMeanLPContract.lean"},
- {"uses": ["def:survival-function", "def:contract", "def:contract-value"],
-  "title": "The life annuity-due is a contract value",
+ {"uses": [],
+  "title": "Market",
   "text":
-  "For a lifetime $\\tau$ with the survival probabilities of a force of mortality\n  $\\mu$ at the dates $k < n$, the life annuity-due is the value, on the flat-rate discount, of\n  the contract paying one at each date $k < n$ while the default indicator $1_{\\tau \\le k}$ is\n  still zero.",
-  "name": "MathFin.lifeAnnuityDue_eq_value",
-  "module": "MathFin.Insurance.AnnuityValue",
+  "A market: a measurable space with a reference measure $P$ and a filtration\n  $\\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted\n  numéraire.",
+  "name": "MathFin.Market",
+  "module": "MathFin.Pricing.Market",
   "line": 152,
   "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:premium-is-price",
+  "latexEnv": "definition",
+  "label": "def:market",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/AnnuityValue.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
  {"uses": ["def:standard-normal-cdf", "def:hazard-survival"],
   "title": "Credit valuation adjustment",
   "text":
@@ -1597,28 +1597,18 @@
   "label": "thm:heston-cf",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/StochVol/Heston/LogSpotCharacteristic.lean"},
- {"uses":
-  ["def:common-filtration-ito-integral",
-   "def:continuous-doleans-exponential",
-   "def:brownian-natural-filtration",
-   "def:market",
-   "def:gbm",
-   "def:brownian-motion",
-   "def:pricing-measure",
-   "thm:girsanov-brownian-characterisation",
-   "thm:exponential-martingale-independent-increments"],
-  "title": "Black–Scholes is a market",
+ {"uses": ["def:survival-function", "def:contract", "def:contract-value"],
+  "title": "The life annuity-due is a contract value",
   "text":
-  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. Under it the\n  European call is worth $S_0\\Phi(d_1) - Ke^{-rT}\\Phi(d_2)$ whatever the physical drift\n  (`price_europeanCall_constGirsanovMeasure`). Among the pricing measures it is the only one\n  with a density square-integrable under it, as `thm:bs-arbitrage-free-price` proves; a pricing\n  measure with a density not square-integrable under the Girsanov measure is not covered.",
-  "name":
-  "MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
-  "module": "MathFin.Models.BlackScholes.Market",
-  "line": 153,
+  "For a lifetime $\\tau$ with the survival probabilities of a force of mortality\n  $\\mu$ at the dates $k < n$, the life annuity-due is the value, on the flat-rate discount, of\n  the contract paying one at each date $k < n$ while the default indicator $1_{\\tau \\le k}$ is\n  still zero.",
+  "name": "MathFin.lifeAnnuityDue_eq_value",
+  "module": "MathFin.Insurance.AnnuityValue",
+  "line": 152,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:black-scholes-market",
+  "label": "thm:premium-is-price",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/AnnuityValue.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -1644,18 +1634,47 @@
   "label": "thm:bs-american-market",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/AmericanMarketPrice.lean"},
- {"uses": ["def:market"],
-  "title": "Pricing measure",
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:brownian-natural-filtration",
+   "def:market",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "thm:girsanov-brownian-characterisation",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Black–Scholes is a market",
   "text":
-  "$Q$ prices the market up to $T$: a probability measure with the same null\n  events as $P$ among the events known at $T$ (the restrictions to $\\mathcal{F}_T$ are\n  mutually absolutely continuous), under which every deflated asset, frozen at $T$, is an\n  $\\mathcal{F}$-martingale.",
-  "name": "MathFin.Market.IsPricingMeasure",
-  "module": "MathFin.Pricing.Market",
+  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. Under it the\n  European call is worth $S_0\\Phi(d_1) - Ke^{-rT}\\Phi(d_2)$ whatever the physical drift\n  (`price_europeanCall_constGirsanovMeasure`). Among the pricing measures it is the only one\n  with a density square-integrable under it, as `thm:bs-arbitrage-free-price` proves; a pricing\n  measure with a density not square-integrable under the Girsanov measure is not covered.",
+  "name":
+  "MathFin.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
+  "module": "MathFin.Models.BlackScholes.Market",
+  "line": 153,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:black-scholes-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
+ {"uses":
+  ["def:sharpe-ratio",
+   "def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value",
+   "thm:hansen-jagannathan-bound"],
+  "title": "The Hansen–Jagannathan bound for a market with a pricing measure",
+  "text":
+  "Let $Q$ be a pricing measure up to $T$ of a market, $\\mathrm{sdf} =\n  \\frac{d(Q|\\mathcal F_T)}{d(P|\\mathcal F_T)}\\,\\frac{N_0}{N_T}$, and let asset $i$ have a\n  deterministic initial price $c \\ne 0$ and a gross return $R_i = S_i(T)/S_i(0)$ with $R_i$ and\n  $\\mathrm{sdf}$ square integrable under $P$ and $\\operatorname{Var}_P R_i > 0$. If\n  $r_f\\,E_P[\\mathrm{sdf}] = 1$, then $|E_P[R_i] - r_f| / \\sigma_P(R_i) \\le\n  \\sigma_P(\\mathrm{sdf}) / E_P[\\mathrm{sdf}]$. The bound is the one for an abstract discount\n  factor, applied to $\\mathrm{sdf}$, which prices $R_i$ because $Q$ prices $S_i$.",
+  "name": "MathFin.Market.IsPricingMeasure.abs_sharpeRatio_le",
+  "module": "MathFin.Choice.Portfolio.MarketSDF",
   "line": 154,
   "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:pricing-measure",
+  "latexEnv": "theorem",
+  "label": "thm:market-hansen-jagannathan",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
  {"uses": [],
   "title": "Karush–Kuhn–Tucker sufficiency for convex quadratic programs",
   "text":
@@ -1680,25 +1699,6 @@
   "label": "thm:key-rate-duration",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/KeyRateDuration.lean"},
- {"uses":
-  ["def:sharpe-ratio",
-   "def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value",
-   "thm:hansen-jagannathan-bound"],
-  "title": "The Hansen–Jagannathan bound for a market with a pricing measure",
-  "text":
-  "Let $Q$ be a pricing measure up to $T$ of a market, $\\mathrm{sdf} =\n  \\frac{d(Q|\\mathcal F_T)}{d(P|\\mathcal F_T)}\\,\\frac{N_0}{N_T}$, and let asset $i$ have a\n  deterministic initial price $c \\ne 0$ and a gross return $R_i = S_i(T)/S_i(0)$ with $R_i$ and\n  $\\mathrm{sdf}$ square integrable under $P$ and $\\operatorname{Var}_P R_i > 0$. If\n  $r_f\\,E_P[\\mathrm{sdf}] = 1$, then $|E_P[R_i] - r_f| / \\sigma_P(R_i) \\le\n  \\sigma_P(\\mathrm{sdf}) / E_P[\\mathrm{sdf}]$. The bound is the one for an abstract discount\n  factor, applied to $\\mathrm{sdf}$, which prices $R_i$ because $Q$ prices $S_i$.",
-  "name": "MathFin.Market.IsPricingMeasure.abs_sharpeRatio_le",
-  "module": "MathFin.Choice.Portfolio.MarketSDF",
-  "line": 158,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:market-hansen-jagannathan",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
  {"uses": ["def:value-at-risk", "def:quantile"],
   "title": "Value-at-risk is not subadditive",
   "text":
@@ -1724,6 +1724,22 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/EntropicRisk.lean"},
  {"uses":
+  ["def:expected-shortfall",
+   "def:value-at-risk",
+   "thm:quantile-transform",
+   "def:quantile"],
+  "title": "Rockafellar–Uryasev formula",
+  "text":
+  "For an integrable loss $X$ and $\\alpha \\in (0,1)$, $\\mathrm{ES}_\\alpha(X)$\n  is the least value of $c \\mapsto c + (1-\\alpha)^{-1}E[(X-c)^+]$. No continuity of the law is\n  assumed. The same minimisation holds for a compound-Poisson loss $L = \\sum_{i<N}X_i$ with $N\n  \\sim \\mathrm{Poisson}(\\lambda)$ independent of identically distributed integrable claims\n  (`isLeast_rockafellarUryasev_compoundPoisson`).",
+  "name": "MathFin.isLeast_rockafellarUryasev",
+  "module": "MathFin.Risk.ExpectedShortfall",
+  "line": 161,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:rockafellar-uryasev",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ExpectedShortfall.lean"},
+ {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
    "def:pricing-measure",
@@ -1745,34 +1761,6 @@
   "label": "thm:jump-diffusion-market-incomplete",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/Market.lean"},
- {"uses":
-  ["def:expected-shortfall",
-   "def:value-at-risk",
-   "thm:quantile-transform",
-   "def:quantile"],
-  "title": "Rockafellar–Uryasev formula",
-  "text":
-  "For an integrable loss $X$ and $\\alpha \\in (0,1)$, $\\mathrm{ES}_\\alpha(X)$\n  is the least value of $c \\mapsto c + (1-\\alpha)^{-1}E[(X-c)^+]$. No continuity of the law is\n  assumed. The same minimisation holds for a compound-Poisson loss $L = \\sum_{i<N}X_i$ with $N\n  \\sim \\mathrm{Poisson}(\\lambda)$ independent of identically distributed integrable claims\n  (`isLeast_rockafellarUryasev_compoundPoisson`).",
-  "name": "MathFin.isLeast_rockafellarUryasev",
-  "module": "MathFin.Risk.ExpectedShortfall",
-  "line": 161,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:rockafellar-uryasev",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ExpectedShortfall.lean"},
- {"uses": ["def:market", "def:contract", "def:contract-value"],
-  "title": "The pricing functional",
-  "text":
-  "A market is a filtered space with traded assets and a positive numéraire. A\n  pricing measure up to $T$ is a probability measure equivalent to the reference measure on\n  $\\mathcal F_T$ under which every deflated asset, frozen at $T$, is a martingale, and the price of\n  a contract under it is the expectation of its deflated cash flows. State-price pricing, the\n  change of numéraire, the conditional bond price, superreplication and gains-neutral measures are\n  instances.",
-  "name": "MathFin.Market.price",
-  "module": "MathFin.Pricing.Market",
-  "line": 163,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:pricing-functional",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
  {"uses": [],
   "title": "CAPM from a discount factor affine in the market return",
   "text":
@@ -1797,18 +1785,6 @@
   "label": "thm:kelly-criterion",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Performance/Ratios.lean"},
- {"uses": ["def:market", "def:pricing-measure"],
-  "title": "The one-date market and its pricing measures",
-  "text":
-  "The market with one asset, quoted at $s_0e^{rt}$ before a date $\\tau$ and at a\n  random value $X$ from $\\tau$ on, with the money market $e^{rt}$ as numéraire and no\n  information before $\\tau$, is priced up to $\\tau$ by every probability measure $Q$ equivalent\n  to the reference measure with $X$ integrable and $E^Q[X] = s_0e^{r\\tau}$. The claim paying $X$\n  at $\\tau$ is worth $E^Q[e^{-r\\tau}X]$. The model has no dynamics before $\\tau$; the\n  jump-diffusion and insured markets are its instances.",
-  "name": "MathFin.Market.isPricingMeasure_oneDate",
-  "module": "MathFin.Pricing.OneDateMarket",
-  "line": 166,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:one-date-market",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/OneDateMarket.lean"},
  {"uses": [],
   "title": "The Vasicek bond price solves the term-structure equation",
   "text":
@@ -1821,6 +1797,18 @@
   "label": "thm:vasicek-bond-pde",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/AffineTermStructurePDE.lean"},
+ {"uses": ["def:market", "def:pricing-measure", "thm:revealed-market"],
+  "title": "The one-date market and its pricing measures",
+  "text":
+  "The market with one asset, quoted at $s_0e^{rt}$ before a date $\\tau$ and at a\n  random value $X$ from $\\tau$ on, with the money market $e^{rt}$ as numéraire and no\n  information before $\\tau$, is priced up to $\\tau$ by every probability measure $Q$ equivalent\n  to the reference measure with $X$ integrable and $E^Q[X] = s_0e^{r\\tau}$. The claim paying $X$\n  at $\\tau$ is worth $E^Q[e^{-r\\tau}X]$. The model has no dynamics before $\\tau$; the\n  jump-diffusion and insured markets are its instances. Up to $\\tau$ it is the market of a value\n  revealed at the deterministic date $\\tau$, and its pricing measures are that market's\n  (`Market.IsPricingMeasure.congr`).",
+  "name": "MathFin.Market.isPricingMeasure_oneDate",
+  "module": "MathFin.Pricing.OneDateMarket",
+  "line": 171,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:one-date-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/OneDateMarket.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:market",
@@ -1838,6 +1826,24 @@
   "label": "thm:vasicek-market",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/VasicekMarket.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "thm:sdf-capm-hansen-jagannathan",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title": "The security market line for a market with a pricing measure",
+  "text":
+  "In the market of `thm:market-hansen-jagannathan`, if $\\mathrm{sdf} = a - b R_j$\n  is affine in the gross return of an asset $j$ with deterministic nonzero initial price, if $r_f\n  E_P[\\mathrm{sdf}] = 1$ and $\\operatorname{Var}_P R_j \\ne 0$, then every asset $i$ with a\n  deterministic nonzero initial price and square-integrable return has $E_P[R_i] = r_f + \\beta_i\n  (E_P[R_j] - r_f)$, $\\beta_i = \\operatorname{Cov}_P(R_i, R_j)/\\operatorname{Var}_P R_j$.",
+  "name": "MathFin.Market.IsPricingMeasure.capm_of_affine_sdf",
+  "module": "MathFin.Choice.Portfolio.MarketSDF",
+  "line": 173,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:market-sdf-capm",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -1882,24 +1888,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/StatePriceDensity.lean"},
  {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "thm:sdf-capm-hansen-jagannathan",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title": "The security market line for a market with a pricing measure",
-  "text":
-  "In the market of `thm:market-hansen-jagannathan`, if $\\mathrm{sdf} = a - b R_j$\n  is affine in the gross return of an asset $j$ with deterministic nonzero initial price, if $r_f\n  E_P[\\mathrm{sdf}] = 1$ and $\\operatorname{Var}_P R_j \\ne 0$, then every asset $i$ with a\n  deterministic nonzero initial price and square-integrable return has $E_P[R_i] = r_f + \\beta_i\n  (E_P[R_j] - r_f)$, $\\beta_i = \\operatorname{Cov}_P(R_i, R_j)/\\operatorname{Var}_P R_j$.",
-  "name": "MathFin.Market.IsPricingMeasure.capm_of_affine_sdf",
-  "module": "MathFin.Choice.Portfolio.MarketSDF",
-  "line": 177,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:market-sdf-capm",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Portfolio/MarketSDF.lean"},
- {"uses":
   ["def:value-at-risk",
    "def:quantile",
    "def:portfolio-variance",
@@ -1916,6 +1904,18 @@
   "label": "thm:euler-allocation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/ComponentVaR.lean"},
+ {"uses": ["def:market"],
+  "title": "Pricing measure",
+  "text":
+  "$Q$ prices the market up to $T$: a probability measure with the same null\n  events as $P$ among the events known at $T$ (the restrictions to $\\mathcal{F}_T$ are\n  mutually absolutely continuous), under which every deflated asset, frozen at $T$, is an\n  $\\mathcal{F}$-martingale.",
+  "name": "MathFin.Market.IsPricingMeasure",
+  "module": "MathFin.Pricing.Market",
+  "line": 179,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:pricing-measure",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
   "title": "A stationary log portfolio is the numéraire portfolio, one period",
   "text":
@@ -1928,6 +1928,18 @@
   "label": "thm:log-optimal-numeraire-one-period",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Choice/Utility/MarketMarginalUtility.lean"},
+ {"uses": [],
+  "title": "Change of numéraire",
+  "text":
+  "For positive $B_T, N_T$ and $B_0 \\ge 0$, $N_0 > 0$, the measure $Q^N$ with\n  density $N_TB_0/(N_0B_T)$ with respect to $Q$ satisfies $N_0E^{Q^N}[X/N_T] = B_0E^Q[X/B_T]$.\n  When $E^Q[N_T/B_T] = N_0/B_0$ and $B_0, N_0 > 0$, $Q^N$ is a probability measure equivalent\n  to $Q$ (`numeraireMeasure_isEquivProbMeasure`). A pricing identity at one date; no dynamics.",
+  "name": "MathFin.changeOfNumeraire",
+  "module": "MathFin.Pricing.Numeraire",
+  "line": 182,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:change-of-numeraire",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Numeraire.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -1955,18 +1967,6 @@
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/Market.lean"},
  {"uses": [],
-  "title": "Change of numéraire",
-  "text":
-  "For positive $B_T, N_T$ and $B_0 \\ge 0$, $N_0 > 0$, the measure $Q^N$ with\n  density $N_TB_0/(N_0B_T)$ with respect to $Q$ satisfies $N_0E^{Q^N}[X/N_T] = B_0E^Q[X/B_T]$.\n  When $E^Q[N_T/B_T] = N_0/B_0$ and $B_0, N_0 > 0$, $Q^N$ is a probability measure equivalent\n  to $Q$ (`numeraireMeasure_isEquivProbMeasure`). A pricing identity at one date; no dynamics.",
-  "name": "MathFin.changeOfNumeraire",
-  "module": "MathFin.Pricing.Numeraire",
-  "line": 182,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:change-of-numeraire",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Numeraire.lean"},
- {"uses": [],
   "title": "Martingale transform",
   "text":
   "For a martingale $M$ and a bounded predictable $A$ on a finite measure\n  space, $(A \\cdot M)_n = \\sum_{k<n} \\langle A_{k+1}, M_{k+1} - M_k \\rangle$ is a martingale:\n  the discrete stochastic integral, and the gains process of a trading strategy.",
@@ -1990,6 +1990,18 @@
   "label": "thm:life-insurance-epv",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/AnnuityValue.lean"},
+ {"uses": ["def:market", "def:contract", "def:contract-value"],
+  "title": "The pricing functional",
+  "text":
+  "A market is a filtered space with traded assets and a positive numéraire. A\n  pricing measure up to $T$ is a probability measure equivalent to the reference measure on\n  $\\mathcal F_T$ under which every deflated asset, frozen at $T$, is a martingale, and the price of\n  a contract under it is the expectation of its deflated cash flows. State-price pricing, the\n  change of numéraire, the conditional bond price, superreplication and gains-neutral measures are\n  instances.",
+  "name": "MathFin.Market.price",
+  "module": "MathFin.Pricing.Market",
+  "line": 188,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:pricing-functional",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
  {"uses": ["def:expected-utility"],
   "title": "Expected utility satisfies independence and continuity",
   "text":
@@ -2163,6 +2175,26 @@
   "label": "thm:marshall-olkin",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Insurance/SurvivalUnification.lean"},
+ {"uses":
+  ["def:market",
+   "def:standard-normal-cdf",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:black-scholes-law",
+   "def:contract-value"],
+  "title":
+  "Gulisashvili's formula: implied volatility at large strikes and the tail index",
+  "text":
+  "In a market with the money-market numéraire $e^{rt}$ and a pricing measure\n  $Q$ up to $T > 0$, let $\\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at\n  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at\n  all large strikes. For every scale $w$ that is nondecreasing on $(0,\\infty)$ with $w(K)/\\log K\n  \\to \\infty$, $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\hat p_w}$, with $\\hat\n  p_w$ the tail index of $\\rho$; the identity is in $[0,\\infty]$ and includes $\\hat p_w = 0$ and\n  $\\hat p_w = \\infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\\hat p_w$ in\n  place of $\\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\\ell\n  w(K)}$ at a rate $\\ell \\in [0,\\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`.",
+  "name": "MathFin.Market.limsup_impliedVol_eq_piterbargValue",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 221,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:implied-vol-large-strike",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -2789,6 +2821,31 @@
   "label": "thm:merton-risk-neutral-drift",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionProcess.lean"},
+ {"uses":
+  ["def:stock-price-model",
+   "def:market",
+   "def:standard-normal-cdf",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:implied-vol-existence",
+   "def:pricing-measure",
+   "def:black-scholes-law",
+   "def:contract-value",
+   "thm:implied-vol-large-strike",
+   "thm:revealed-market"],
+  "title":
+  "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises",
+  "text":
+  "Let the scale $w$ be nondecreasing and nonnegative on $(0,\\infty)$ with\n  $w(K)/\\log K \\to \\infty$. Piterbarg's formula $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K =\n  1/\\sqrt{2T\\tilde p_w}$ holds for every market of Gulisashvili's class (a stock-price model,\n  `def:stock-price-model`, at a rate $r \\ge 0$: the money-market numéraire, a pricing measure up\n  to every horizon, an asset that starts almost surely at a constant $x_0 > 0$ and is nonnegative\n  at every date, calls of every positive maturity worth something), every\n  maturity $T > 0$ at which the asset has all moments finite and every implied volatility $I$ of\n  the calls of that maturity at large strikes, if and only if $w$ satisfies Gulisashvili's\n  condition (57): for every $\\varepsilon > 0$, eventually $e^{(1-\\varepsilon) w(x)} \\le \\int_0^x\n  e^{w(u)}\\,du$. In a given market the formula holds exactly when $\\tilde p_w = \\hat p_w$\n  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law on the\n  nonnegative reals, with or without moments and with or without an atom at $0$, so the formula\n  holds for a pricing measure up to $T$, a nonnegative asset at $T$ and a positive price of the\n  asset delivered at $T$ (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale\n  $w(x) = x$ (`Market.piterbargFormula_id`); and for a scale that violates it some law with a\n  density and all moments finite refutes the formula in a market of the class\n  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`).",
+  "name": "MathFin.forall_piterbargFormula_iff_hasNoSharpRises",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 383,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:piterbarg-criterion",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["def:contract", "def:contract-value"],
   "title": "Static parity",
   "text":
@@ -2909,6 +2966,18 @@
   "label": "thm:jump-diffusion-mixing",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Jumps/JumpDiffusionMixing.lean"},
+ {"uses": ["def:market", "def:pricing-measure"],
+  "title": "The market of a value revealed at a random time",
+  "text":
+  "The market with one asset, worth $e^{rt}D$ from a random time $\\theta$ on and\n  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at\n  $t$, the measurable events that contain $\\{t < \\theta\\}$ or miss it, is priced up to every\n  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable\n  and $\\int_{\\{t<\\theta\\}} D\\,dQ = s_0\\,Q\\{t < \\theta\\}$ for every $t \\ge 0$: the discounted\n  price is the Doob martingale $E^Q[D \\mid \\mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).\n  For a measure under which $D$ is integrable the condition on the quote is also necessary\n  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every\n  measure: a measure that prices the market at every horizon is a probability measure equivalent\n  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).\n  With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the\n  market up to a horizon $T$ exactly when it is a probability measure with the same null events\n  as the reference measure among the events known at $T$, $D$ is integrable on\n  $\\{\\theta \\le T\\}$ and $\\int_{\\{t<\\theta\\le T\\}} D\\,dQ = s_0\\,Q\\{t < \\theta \\le T\\}$ for\n  $0 \\le t \\le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events\n  says that the two measures have the same null events inside $\\{\\theta \\le T\\}$ and that\n  $\\{T < \\theta\\}$ is null for both or for neither\n  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market\n  at every horizon, a value whose negative part is integrable is integrable, in particular a\n  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that\n  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).\n  The one-date market is the case of a deterministic date: its information is defined as that\n  of a revelation at the date, and up to that date its asset is this market's\n  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at\n  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite\n  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of the asset of\n  a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every\n  scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,\n  where the rate is nonnegative, and his class $PF_\\infty$.",
+  "name": "MathFin.Market.isPricingMeasure_revealed",
+  "module": "MathFin.Pricing.RevealedMarket",
+  "line": 430,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:revealed-market",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/RevealedMarket.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "The willow tree reproduces Brownian covariance",
   "text":
@@ -2988,6 +3057,22 @@
   ["def:market",
    "def:pricing-measure",
    "def:contract",
+   "def:pricing-functional"],
+  "title": "Stock-price model",
+  "text":
+  "A market with one asset and the money-market numéraire $e^{rt}$, with a\n  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,\n  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have\n  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's\n  standing assumptions on a stock price together with his class $PF_\\infty$; he asks the calls at\n  large strikes and a rate $r \\ge 0$, and the bundle leaves the sign of the rate free. Asking\n  every strike asks no more: with the other conditions, calls of every positive maturity that\n  are worth something at arbitrarily large strikes are worth something at every strike\n  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset\n  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with\n  positive probability (`Market.IsStockPriceModel.price_pay_obs`,\n  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`).",
+  "name": "MathFin.Market.IsStockPriceModel",
+  "module": "MathFin.Pricing.Market",
+  "line": 475,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:stock-price-model",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/Market.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:contract",
    "thm:smile-no-arbitrage",
    "def:pricing-functional"],
   "title": "Arbitrage-free call quotes are the prices of a market",
@@ -3001,6 +3086,30 @@
   "label": "thm:quotes-market-realisation",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/CallPriceInterpolation.lean"},
+ {"uses":
+  ["def:stock-price-model",
+   "def:market",
+   "def:standard-normal-cdf",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:implied-vol-existence",
+   "def:pricing-measure",
+   "def:black-scholes-law",
+   "def:contract-value",
+   "thm:implied-vol-large-strike",
+   "thm:revealed-market"],
+  "title": "A law and a continuous scale for which Piterbarg's formula fails",
+  "text":
+  "There are a probability law $\\rho$ on the positive reals, with a density,\n  all moments finite and unbounded support, and a scale $w$, continuous, strictly increasing,\n  positive on $(0,\\infty)$, with $w(K)/\\log K \\to \\infty$ and violating Gulisashvili's condition\n  (57), such that $e^{p\\,w}$ is $\\rho$-integrable exactly for $p < 1$, and at every rate $r$ and\n  maturity $T > 0$ there is a stock-price model (`def:stock-price-model`) whose asset starts at\n  its initial price in every scenario and has the law $\\rho$ at $T$ (the witness reveals the\n  discounted value $e^{-rT}X$, for $X$ of law $\\rho$, at an independent time, uniform on\n  $(0, T]$), such that an implied volatility exists at large strikes, every such implied\n  volatility $I$ has $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{6T}$, and none\n  satisfies Piterbarg's formula in Gulisashvili's form (55), $\\limsup_{K\\to\\infty}\n  I(K)\\sqrt{w(K)}/\\log K = 1/\\sqrt{2T\\tilde p_w}$, whose right side is $1/\\sqrt{2T}$. The\n  witnesses are the tripling scale, $u\\,3^{\\lfloor u\\rfloor}$ with each jump replaced by a steep\n  ramp (`TriplingScale.not_hasNoSharpRises_scale`), and the law with mass proportional to\n  $e^{-w(n)}$ spread uniformly over the interval $(n, n + e^{-2w(n)}]$, $n = 1, 2, \\dots$, for\n  which $\\tilde p_w = 1$ and $\\hat p_w = 3$ (`TriplingScale.expMomentIndex_spreadLaw`,\n  `TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le`), as for the same masses at the points\n  $n$ (`TriplingScale.expMomentIndex_law`, `TriplingScale.tailExpMomentIndex_law`). Spread over\n  intervals of width $\\min(1/2, e^{-c\\,w(n)})$ with $c \\ge 0$, the masses give $\\tilde p_w = 1$\n  and $\\hat p_w = \\min(3, 1 + c)$ (`TriplingScale.tailExpMomentIndex_spreadLaw`), and the\n  $\\limsup$ is $1/\\sqrt{2T\\min(3, 1 + c)}$ (`TriplingScale.limsup_impliedVol_spreadLaw`); at\n  $c = 0$, the half cells $(n, n + 1/2]$, both indices are $1$, so the formula holds, for every\n  implied volatility at large strikes, in a stock-price model whose asset has that law at\n  $T > 0$ (`TriplingScale.expMomentIndex_spreadLaw`,\n  `TriplingScale.tailExpMomentIndex_spreadLaw_zero`, `Market.piterbargFormula_iff`).\n  The scale is a relative of the ramp scale with which Gulisashvili's paper shows that (57) can\n  fail; the universal claim, that the formula holds for every positive increasing scale with\n  $w(K)/\\log K \\to \\infty$, is what is refuted. For a rate $r \\ge 0$ the market satisfies the\n  paper's standing assumptions and is of its class $PF_\\infty$.",
+  "name": "MathFin.exists_not_piterbargFormula",
+  "module": "MathFin.Models.ModelFree.PiterbargConjecture",
+  "line": 484,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:piterbarg-counterexample",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/ModelFree/PiterbargConjecture.lean"},
  {"uses": ["thm:expected-utility-axioms", "def:expected-utility"],
   "title": "von Neumann–Morgenstern representation theorem",
   "text":

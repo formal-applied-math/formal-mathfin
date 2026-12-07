@@ -65,6 +65,7 @@ import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
 import MathFin.Probability.Laws.Quantile
+import MathFin.Models.ModelFree.PiterbargConjecture
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -174,6 +175,7 @@ import MathFin.Pricing.MarketCompleteness
 import MathFin.Pricing.Numeraire
 import MathFin.Pricing.OneDateMarket
 import MathFin.Pricing.Parity
+import MathFin.Pricing.RevealedMarket
 import MathFin.Pricing.Value
 import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
@@ -628,6 +630,21 @@ attribute [blueprint "thm:quantile-transform"
   distribution function $F$, then $F(X)$ is uniform on $(0,1)$ (`hasLaw_cdf`). -/)]
   MathFin.hasLaw_quantile
 
+attribute [blueprint "def:exp-moment-index"
+  (title := "The exponential-moment index of a law in a scale")
+  (statement := /-- For a law $\rho$ on the reals and a scale $w$, $\tilde p_w = \sup\{p \ge 0 :
+  e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$, the right end of the set of
+  integrable exponents of $w$. Its companion is the tail index $\hat p_w = \sup\{p \ge 0 :
+  \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
+  the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
+  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
+  $w(x)/\log x \to \infty$, $\tilde p_w \le \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),
+  and for such a scale that is nonnegative on $(0,\infty)$ the two agree for every probability
+  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$
+  has no sharp rises, Gulisashvili's condition
+  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  MathFin.expMomentIndex
+
 -- ===== probability/dependence: Dependence =====
 
 attribute [blueprint "thm:marshall-olkin"
@@ -746,6 +763,22 @@ attribute [blueprint "def:pricing-measure"
   $\mathcal{F}$-martingale. -/)]
   MathFin.Market.IsPricingMeasure
 
+attribute [blueprint "def:stock-price-model"
+  (title := "Stock-price model")
+  (statement := /-- A market with one asset and the money-market numéraire $e^{rt}$, with a
+  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,
+  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
+  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
+  standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
+  large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
+  every strike asks no more: with the other conditions, calls of every positive maturity that
+  are worth something at arbitrarily large strikes are worth something at every strike
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
+  positive probability (`Market.IsStockPriceModel.price_pay_obs`,
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
+  MathFin.Market.IsStockPriceModel
+
 attribute [blueprint "thm:change-of-numeraire"
   (title := "Change of numéraire")
   (statement := /-- For positive $B_T, N_T$ and $B_0 \ge 0$, $N_0 > 0$, the measure $Q^N$ with
@@ -761,8 +794,43 @@ attribute [blueprint "thm:one-date-market"
   information before $\tau$, is priced up to $\tau$ by every probability measure $Q$ equivalent
   to the reference measure with $X$ integrable and $E^Q[X] = s_0e^{r\tau}$. The claim paying $X$
   at $\tau$ is worth $E^Q[e^{-r\tau}X]$. The model has no dynamics before $\tau$; the
-  jump-diffusion and insured markets are its instances. -/)]
+  jump-diffusion and insured markets are its instances. Up to $\tau$ it is the market of a value
+  revealed at the deterministic date $\tau$, and its pricing measures are that market's
+  (`Market.IsPricingMeasure.congr`). -/)]
   MathFin.Market.isPricingMeasure_oneDate
+
+attribute [blueprint "thm:revealed-market"
+  (title := "The market of a value revealed at a random time")
+  (statement := /-- The market with one asset, worth $e^{rt}D$ from a random time $\theta$ on and
+  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at
+  $t$, the measurable events that contain $\{t < \theta\}$ or miss it, is priced up to every
+  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
+  and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
+  price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
+  For a measure under which $D$ is integrable the condition on the quote is also necessary
+  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every
+  measure: a measure that prices the market at every horizon is a probability measure equivalent
+  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).
+  With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the
+  market up to a horizon $T$ exactly when it is a probability measure with the same null events
+  as the reference measure among the events known at $T$, $D$ is integrable on
+  $\{\theta \le T\}$ and $\int_{\{t<\theta\le T\}} D\,dQ = s_0\,Q\{t < \theta \le T\}$ for
+  $0 \le t \le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events
+  says that the two measures have the same null events inside $\{\theta \le T\}$ and that
+  $\{T < \theta\}$ is null for both or for neither
+  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market
+  at every horizon, a value whose negative part is integrable is integrable, in particular a
+  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that
+  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
+  The one-date market is the case of a deterministic date: its information is defined as that
+  of a revelation at the date, and up to that date its asset is this market's
+  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
+  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
+  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of the asset of
+  a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every
+  scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,
+  where the rate is nonnegative, and his class $PF_\infty$. -/)]
+  MathFin.Market.isPricingMeasure_revealed
 
 -- ===== valuation/general: Arbitrage pricing =====
 
@@ -1770,6 +1838,72 @@ attribute [blueprint "thm:svi-market-realisation"
   numéraire, a nonnegative asset of forward one and a pricing measure: the formula makes the smile
   a normalised call price function, and Roper's converse realises it. -/)]
   MathFin.SVI.exists_market_of_butterflyFreeFormula
+
+attribute [blueprint "thm:implied-vol-large-strike"
+  (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")
+  (statement := /-- In a market with the money-market numéraire $e^{rt}$ and a pricing measure
+  $Q$ up to $T > 0$, let $\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at
+  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at
+  all large strikes. For every scale $w$ that is nondecreasing on $(0,\infty)$ with $w(K)/\log K
+  \to \infty$, $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\hat p_w}$, with $\hat
+  p_w$ the tail index of $\rho$; the identity is in $[0,\infty]$ and includes $\hat p_w = 0$ and
+  $\hat p_w = \infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\hat p_w$ in
+  place of $\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\ell
+  w(K)}$ at a rate $\ell \in [0,\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`. -/)]
+  MathFin.Market.limsup_impliedVol_eq_piterbargValue
+
+attribute [blueprint "thm:piterbarg-criterion"
+  (title := "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises")
+  (statement := /-- Let the scale $w$ be nondecreasing and nonnegative on $(0,\infty)$ with
+  $w(K)/\log K \to \infty$. Piterbarg's formula $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
+  1/\sqrt{2T\tilde p_w}$ holds for every market of Gulisashvili's class (a stock-price model,
+  `def:stock-price-model`, at a rate $r \ge 0$: the money-market numéraire, a pricing measure up
+  to every horizon, an asset that starts almost surely at a constant $x_0 > 0$ and is nonnegative
+  at every date, calls of every positive maturity worth something), every
+  maturity $T > 0$ at which the asset has all moments finite and every implied volatility $I$ of
+  the calls of that maturity at large strikes, if and only if $w$ satisfies Gulisashvili's
+  condition (57): for every $\varepsilon > 0$, eventually $e^{(1-\varepsilon) w(x)} \le \int_0^x
+  e^{w(u)}\,du$. In a given market the formula holds exactly when $\tilde p_w = \hat p_w$
+  (`Market.piterbargFormula_iff`); under (57) the two indices agree for every law on the
+  nonnegative reals, with or without moments and with or without an atom at $0$, so the formula
+  holds for a pricing measure up to $T$, a nonnegative asset at $T$ and a positive price of the
+  asset delivered at $T$ (`Market.piterbargFormula_of_hasNoSharpRises`), as for the scale
+  $w(x) = x$ (`Market.piterbargFormula_id`); and for a scale that violates it some law with a
+  density and all moments finite refutes the formula in a market of the class
+  (`exists_not_piterbargFormula_of_not_hasNoSharpRises`). -/)]
+  MathFin.forall_piterbargFormula_iff_hasNoSharpRises
+
+attribute [blueprint "thm:piterbarg-counterexample"
+  (title := "A law and a continuous scale for which Piterbarg's formula fails")
+  (statement := /-- There are a probability law $\rho$ on the positive reals, with a density,
+  all moments finite and unbounded support, and a scale $w$, continuous, strictly increasing,
+  positive on $(0,\infty)$, with $w(K)/\log K \to \infty$ and violating Gulisashvili's condition
+  (57), such that $e^{p\,w}$ is $\rho$-integrable exactly for $p < 1$, and at every rate $r$ and
+  maturity $T > 0$ there is a stock-price model (`def:stock-price-model`) whose asset starts at
+  its initial price in every scenario and has the law $\rho$ at $T$ (the witness reveals the
+  discounted value $e^{-rT}X$, for $X$ of law $\rho$, at an independent time, uniform on
+  $(0, T]$), such that an implied volatility exists at large strikes, every such implied
+  volatility $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$, and none
+  satisfies Piterbarg's formula in Gulisashvili's form (55), $\limsup_{K\to\infty}
+  I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\tilde p_w}$, whose right side is $1/\sqrt{2T}$. The
+  witnesses are the tripling scale, $u\,3^{\lfloor u\rfloor}$ with each jump replaced by a steep
+  ramp (`TriplingScale.not_hasNoSharpRises_scale`), and the law with mass proportional to
+  $e^{-w(n)}$ spread uniformly over the interval $(n, n + e^{-2w(n)}]$, $n = 1, 2, \dots$, for
+  which $\tilde p_w = 1$ and $\hat p_w = 3$ (`TriplingScale.expMomentIndex_spreadLaw`,
+  `TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le`), as for the same masses at the points
+  $n$ (`TriplingScale.expMomentIndex_law`, `TriplingScale.tailExpMomentIndex_law`). Spread over
+  intervals of width $\min(1/2, e^{-c\,w(n)})$ with $c \ge 0$, the masses give $\tilde p_w = 1$
+  and $\hat p_w = \min(3, 1 + c)$ (`TriplingScale.tailExpMomentIndex_spreadLaw`), and the
+  $\limsup$ is $1/\sqrt{2T\min(3, 1 + c)}$ (`TriplingScale.limsup_impliedVol_spreadLaw`); at
+  $c = 0$, the half cells $(n, n + 1/2]$, both indices are $1$, so the formula holds, for every
+  implied volatility at large strikes, in a stock-price model whose asset has that law at
+  $T > 0$ (`TriplingScale.expMomentIndex_spreadLaw`,
+  `TriplingScale.tailExpMomentIndex_spreadLaw_zero`, `Market.piterbargFormula_iff`).
+  The scale is a relative of the ramp scale with which Gulisashvili's paper shows that (57) can
+  fail; the universal claim, that the formula holds for every positive increasing scale with
+  $w(K)/\log K \to \infty$, is what is refuted. For a rate $r \ge 0$ the market satisfies the
+  paper's standing assumptions and is of its class $PF_\infty$. -/)]
+  MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====
 

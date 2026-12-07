@@ -10,6 +10,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Models.BlackScholes.StrikeConvexity
 public import MathFin.Models.ModelFree.CallPriceFunction
+public import MathFin.Probability.Laws.CallTransform
 
 /-!
 # A pricing measure gives a normalised call price function
@@ -52,7 +53,7 @@ namespace MathFin
 /-- **The call prices of a positive mean-one variable are a normalised call price function.**
 Convexity is that of the payoff carried through the integral (`convexOn_integral_call`); the
 intrinsic bound is `𝔼[(X − K)⁺] ≥ 𝔼[X − K] = 1 − K`; the upper bound is `(X − K)⁺ ≤ X`; and the
-price vanishes at large strikes by dominated convergence. -/
+price vanishes at large strikes (`tendsto_integral_call_atTop`). -/
 theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX : Integrable X μ) (hpos : ∀ ω, 0 < X ω)
     (hmean : ∫ ω, X ω ∂μ = 1) :
@@ -66,17 +67,7 @@ theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace 
       _ ≤ _ := integral_mono (hX.sub (integrable_const K)) (hint K) fun ω ↦ le_max_left _ _
   · exact hmean ▸ integral_mono (hint K) hX fun ω ↦
       max_le (by linarith [Set.mem_Ioi.1 hK]) (hpos ω).le
-  · simpa using tendsto_integral_filter_of_dominated_convergence (l := atTop) (f := fun _ ↦ 0) X
-      (.of_forall fun k ↦ (hint k).1)
-      (by
-        filter_upwards [eventually_ge_atTop 0] with k hk
-        exact .of_forall fun ω ↦ by
-          rw [Real.norm_of_nonneg (le_max_right _ _)]
-          exact max_le (by linarith) (hpos ω).le)
-      hX
-      (.of_forall fun ω ↦ tendsto_const_nhds.congr' (by
-        filter_upwards [eventually_ge_atTop (X ω)] with k hk
-        exact (max_eq_right (by linarith)).symm))
+  · exact tendsto_integral_call_atTop hX
 
 namespace Market
 
