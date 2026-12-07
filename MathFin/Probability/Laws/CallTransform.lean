@@ -72,7 +72,7 @@ call price in strike, stop-loss transform, layer cake, tail integral, MSC 60E05,
 
 namespace MathFin
 
-open Filter MeasureTheory Set
+open Filter MeasureTheory Set Real
 open scoped ENNReal NNReal Topology
 
 /-- **The call transform of a law**: `callTransform ρ K = ∫ (x − K)⁺ dρ(x)`, the undiscounted
@@ -85,17 +85,6 @@ noncomputable def callTransform (ρ : Measure ℝ) (K : ℝ) : ℝ :=
 section Variable
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ} {K : ℝ}
-
-/-- **The call payoff of an integrable variable is integrable**, at every strike. -/
-theorem integrable_call (hX : Integrable X μ) (K : ℝ) : Integrable (fun ω ↦ max (X ω - K) 0) μ :=
-  (hX.sub (integrable_const K)).pos_part
-
-/-- **The call price is nonincreasing in the strike**: higher strikes are worth less
-(`antitone_call_payoff`, integrated). -/
-theorem antitone_integral_call (hX : Integrable X μ) :
-    Antitone fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
-  fun K K' h ↦ integral_mono (integrable_call hX K') (integrable_call hX K)
-    fun ω ↦ antitone_call_payoff (X ω) h
 
 /-- **The call transform of the law of `X` is the call price of `X`**:
 `callTransform (μ.map X) K = ∫ (X − K)⁺ dμ`. -/
@@ -150,6 +139,18 @@ theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
       exact (max_eq_right (by linarith)).symm))
 
 variable [IsFiniteMeasure μ]
+
+/-- **The call payoff of an integrable variable is integrable**, at every strike. -/
+theorem integrable_call (hX : Integrable X μ) (K : ℝ) : Integrable (fun ω ↦ max (X ω - K) 0) μ :=
+  (hX.sub (integrable_const K)).pos_part
+
+/-- **The call price is nonincreasing in the strike**: higher strikes are worth less
+(`antitone_call_payoff`, integrated). -/
+theorem antitone_integral_call (hX : Integrable X μ) :
+    Antitone fun K ↦ ∫ ω, max (X ω - K) 0 ∂μ :=
+  fun K K' h ↦ integral_mono (integrable_call hX K') (integrable_call hX K)
+    fun ω ↦ antitone_call_payoff (X ω) h
+
 
 /-- **The call transform is Lipschitz in the strike**, with the total mass as constant:
 `|(x − K)⁺ − (x − K')⁺| ≤ |K − K'|`. -/
@@ -226,7 +227,7 @@ theorem lintegral_Ioi_measure_Ioi (ρ : Measure ℝ) (a : ℝ) :
     have ht' : 0 < t := ht
     congr 1
     ext x
-    simp only [mem_setOf_eq, mem_Ioi, lt_max_iff]
+    simp only [mem_ofPred_eq, mem_Ioi, lt_max_iff]
     constructor
     · rintro (h | h) <;> linarith
     · exact fun h ↦ .inl (by linarith)
@@ -380,7 +381,7 @@ theorem lintegral_rpow_neg_callTransform_mul_tail_lt_top [IsFiniteMeasure ρ]
       ≤ ∫⁻ u in ⋃ i, A i, ENNReal.ofReal (C u ^ (-θ)) * ρ (Ioi u) := lintegral_mono_set hcover
     _ ≤ ∑' i, ∫⁻ u in A i, ENNReal.ofReal (C u ^ (-θ)) * ρ (Ioi u) := lintegral_iUnion_le _ _
     _ ≤ ∑' i : ℕ, ENNReal.ofReal (c₁ * rexp (-(1 - θ) * ((i : ℝ) + 1))) :=
-        ENNReal.tsum_le_tsum hterm
+        tsum_le_tsum hterm
     _ < ∞ := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun i ↦ (mul_pos hc₁ (exp_pos _)).le)
           ((Real.summable_exp_nat_mul_of_ge (neg_neg_of_pos hδ0)
