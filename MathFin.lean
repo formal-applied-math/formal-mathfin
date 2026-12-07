@@ -95,6 +95,7 @@ public import MathFin.Probability.Martingales.LevyExpMartingale
 public import MathFin.Probability.Brownian.ExpMartingaleBrownian
 public import MathFin.Probability.Martingales.StoppedProcessPaths
 public import MathFin.Probability.Martingales.BoundedLocalMartingale
+public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFin.Probability.Brownian.LevyCharacterization
 public import MathFin.Probability.Brownian.Girsanov.GirsanovConstantTheta
 public import MathFin.Probability.Brownian.Girsanov.SimpleDoleansExponential
