@@ -198,9 +198,9 @@ theorem measurable_toLp_kernel {α X : Type*} [MeasurableSpace α] [MeasurableSp
     [MeasurableSpace.CountablyGenerated X] {τ : Measure X} [SFinite τ]
     {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) :
     @Measurable α (Lp ℝ 2 τ) _ (borel (Lp ℝ 2 τ)) fun a ↦ (hmem a).toLp (k a) := by
-  letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
-  haveI : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by simp⟩
+  let : MeasurableSpace (Lp ℝ 2 τ) := borel _
+  have : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by simp⟩
   refine measurable_of_measurable_dist fun x ↦ ?_
   have hkx : Measurable fun q : α × X ↦ (k q.1 q.2 - x q.2) ^ 2 :=
     (hk.sub ((Lp.stronglyMeasurable x).measurable.comp measurable_snd)).pow_const 2
@@ -214,7 +214,7 @@ theorem measurable_toLp_kernel {α X : Type*} [MeasurableSpace α] [MeasurableSp
     refine integral_congr_ae ?_
     filter_upwards [Lp.coeFn_sub ((hmem a).toLp (k a)) x, (hmem a).coeFn_toLp] with v h3 h4
     rw [h3, Pi.sub_apply, h4]
-  show Measurable fun a ↦ dist ((hmem a).toLp (k a)) x
+  change Measurable fun a ↦ dist ((hmem a).toLp (k a)) x
   rw [show (fun a ↦ dist ((hmem a).toLp (k a)) x) = fun a ↦ Real.sqrt (∫ v, (k a v - x v) ^ 2 ∂τ)
     from funext h2]
   exact Real.continuous_sqrt.measurable.comp h1
@@ -227,7 +227,7 @@ theorem aestronglyMeasurable_toLp_kernel {α X : Type*} {mα : MeasurableSpace �
     (ν : Measure α) :
     AEStronglyMeasurable (fun a ↦ (hmem a).toLp (k a)) ν := by
   letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
-  haveI : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
+  have : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
   haveI : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by simp⟩
   exact (measurable_toLp_kernel hk hmem).stronglyMeasurable.aestronglyMeasurable
 

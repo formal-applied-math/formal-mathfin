@@ -237,7 +237,7 @@ theorem hoLee_drift_condition {s u : ℝ≥0} (hsu : s ≤ u) (ω : Ω) :
       = (hoLee hB hBmeas hBc H σ f₀ hf₀).vol s u ω
         * (hoLee hB hBmeas hBc H σ f₀ hf₀).starVol s u ω := by
   rw [(hoLee hB hBmeas hBc H σ f₀ hf₀).starVol_of_const hsu (σ := σ) fun _ _ ↦ rfl]
-  show σ ^ 2 * ((u : ℝ) - s) = σ * (σ * ((u : ℝ) - s))
+  change σ ^ 2 * ((u : ℝ) - s) = σ * (σ * ((u : ℝ) - s))
   ring
 
 /-- **The drift condition in its integrated form** `α*(s,t) = ½ σ*(s,t)²`, for `s ≤ t`. -/
@@ -286,7 +286,7 @@ the forward curve at time `0` is `f₀`. -/
 theorem hoLee_bond_zero (t : ℝ≥0) (ω : Ω) :
     (hoLee hB hBmeas hBc H σ f₀ hf₀).bond 0 t ω
       = Real.exp (-∫ u in Ioc 0 t, f₀ u ∂timeMeasure) := by
-  show Real.exp (-∫ u in Ioc 0 t, hoLeeFwd σ f₀ B 0 u ω ∂timeMeasure) = _
+  change Real.exp (-∫ u in Ioc 0 t, hoLeeFwd σ f₀ B 0 u ω ∂timeMeasure) = _
   simp [hoLeeFwd]
 
 /-- **Ho–Lee in the HJM framework: the expected discount factor is the initial bond price.**
@@ -360,7 +360,7 @@ end HJM
 
 namespace Contracts
 
-open HJM
+open HJM ItoIntegralL2
 
 variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)

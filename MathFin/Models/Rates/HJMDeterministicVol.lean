@@ -84,7 +84,7 @@ lemma measurable_detTrunc {σ : ℝ≥0 → ℝ≥0 → ℝ} (hσm : Measurable 
     Measurable fun q : ℝ≥0 × ℝ≥0 ↦ detTrunc σ q.1 q.2 := by
   have h : Measurable fun q : ℝ≥0 × ℝ≥0 ↦ σ q.2 q.1 :=
     hσm.comp (measurable_snd.prodMk measurable_fst)
-  show Measurable fun q : ℝ≥0 × ℝ≥0 ↦ if q.2 ≤ q.1 then σ q.2 q.1 else 0
+  change Measurable fun q : ℝ≥0 × ℝ≥0 ↦ if q.2 ≤ q.1 then σ q.2 q.1 else 0
   exact Measurable.ite (measurableSet_le measurable_snd measurable_fst) h measurable_const
 
 namespace HJMModel
@@ -133,6 +133,7 @@ private noncomputable abbrev timeEmbed :
 private lemma volTrunc_eq_timeEmbed (hσ : ∀ s u ω, M.vol s u ω = σ s u) (w : ℝ≥0) :
     M.volTrunc w
       = timeEmbed (μ := μ) (hBmeas := hBmeas) (H := H) (M.detKernelLp hσ w) := by
+  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
   have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
   refine Lp.ext ?_
   have h1 := Lp.coeFn_compMeasurePreserving (M.detKernelLp hσ w) hfst
@@ -162,12 +163,12 @@ private lemma integrable_integral_sq_detTrunc (hσ : ∀ s u ω, M.vol s u ω = 
   refine Integrable.mono' (hg.mono_measure Measure.restrict_le_self)
     (hdt.pow_const 2).aestronglyMeasurable ?_
   refine ae_restrict_of_forall_mem (measurableSet_Ioc.prod measurableSet_Ioc) fun q hq ↦ ?_
-  show ‖detTrunc σ q.1 q.2 ^ 2‖ ≤
+  change ‖detTrunc σ q.1 q.2 ^ 2‖ ≤
     (Ioc 0 T ×ˢ Ioc 0 T).indicator (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2) q.swap
   by_cases hvw : q.2 ≤ q.1
   · have hmem : q.swap ∈ Ioc 0 T ×ˢ Ioc 0 T := ⟨⟨hq.2.1, hvw.trans hq.1.2⟩, hq.1⟩
     rw [Set.indicator_of_mem hmem, Real.norm_of_nonneg (sq_nonneg _)]
-    simp only [detTrunc, if_pos hvw, Prod.fst_swap, Prod.snd_swap, le_refl]
+    simp [detTrunc, hvw]
   · have h0 : detTrunc σ q.1 q.2 ^ 2 = 0 := by simp [detTrunc, hvw]
     rw [h0, norm_zero]
     exact Set.indicator_nonneg (fun p _ ↦ sq_nonneg (σ p.1 p.2)) _
@@ -177,7 +178,7 @@ private lemma integrable_detKernelLp (hσ : ∀ s u ω, M.vol s u ω = σ s u) {
     (hσ2 : IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2) (Ioc 0 T ×ˢ Ioc 0 T)
       (timeMeasure.prod timeMeasure)) :
     Integrable (fun w ↦ M.detKernelLp hσ w) (timeMeasure.restrict (Ioc 0 T)) := by
-  haveI : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 T)) :=
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 T)) :=
     inferInstanceAs (IsFiniteMeasure (timeMeasureT T))
   have hdt := measurable_detTrunc (M.measurable_of_detVol hσ)
   have hKmeas : AEStronglyMeasurable (fun w ↦ M.detKernelLp hσ w)
@@ -190,8 +191,11 @@ private lemma integrable_detKernelLp (hσ : ∀ s u ω, M.vol s u ω = σ s u) {
   have h1 := lp_two_norm_sq (M.detKernelLp hσ w)
   have h2 : ∫ v, (M.detKernelLp hσ w v) ^ 2 ∂(timeMeasureT H)
       = ∫ v, detTrunc σ w v ^ 2 ∂(timeMeasureT H) :=
-    integral_congr_ae ((M.memLp_detTrunc hσ w).coeFn_toLp.mono fun v hv ↦ by simp only [hv])
-  show ‖‖M.detKernelLp hσ w‖‖ ≤ 1 + ∫ v, detTrunc σ w v ^ 2 ∂(timeMeasureT H)
+    integral_congr_ae
+      (((M.memLp_detTrunc hσ w).coeFn_toLp :
+        ⇑(M.detKernelLp hσ w) =ᵐ[timeMeasureT H] detTrunc σ w).mono fun v hv ↦ by
+        simp only [hv])
+  change ‖‖M.detKernelLp hσ w‖‖ ≤ 1 + ∫ v, detTrunc σ w v ^ 2 ∂(timeMeasureT H)
   rw [Real.norm_of_nonneg (norm_nonneg _), ← h2, ← h1]
   nlinarith [norm_nonneg (M.detKernelLp hσ w), sq_nonneg (‖M.detKernelLp hσ w‖ - 1)]
 
@@ -246,7 +250,7 @@ theorem exists_memLp_starVol_of_detVol (hσ : ∀ s u ω, M.vol s u ω = σ s u)
       (timeMeasure.prod timeMeasure)) :
     ∃ F : ℝ → ℝ, MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H)) ∧
       ∀ (s : ℝ≥0) ω, M.starVol s T ω = F s := by
-  haveI : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 T)) :=
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 T)) :=
     inferInstanceAs (IsFiniteMeasure (timeMeasureT T))
   have hdt := measurable_detTrunc (M.measurable_of_detVol hσ)
   have hKint := M.integrable_detKernelLp hσ hσ2
@@ -325,7 +329,7 @@ end HJM
 
 namespace Contracts
 
-open HJM
+open HJM ItoIntegralL2
 
 variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}
