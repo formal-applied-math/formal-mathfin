@@ -59,7 +59,7 @@ abbrev processSigma (B : ℝ≥0 → Ω → ℝ) : MeasurableSpace Ω :=
 map followed by evaluation at `s`. -/
 lemma measurable_processSigma (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) :
     Measurable[processSigma B] (B s) :=
-  (measurable_pi_apply s).comp (comap_measurable _)
+  fun t ht ↦ ⟨(fun f : ℝ≥0 → ℝ ↦ f s) ⁻¹' t, measurable_pi_apply s ht, rfl⟩
 
 /-- Each coordinate `B s` of a process with measurable coordinates is strongly measurable for the
 σ-algebra the process generates. -/

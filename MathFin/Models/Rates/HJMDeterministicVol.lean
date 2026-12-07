@@ -262,7 +262,7 @@ theorem exists_memLp_starVol_of_detVol (hσ : ∀ s u ω, M.vol s u ω = σ s u)
     jointIntegrable_of_integrable_lp (fun w ↦ M.detKernelLp hσ w) hKint _ hdt.aestronglyMeasurable
       (Filter.Eventually.of_forall fun w ↦ (M.memLp_detTrunc hσ w).coeFn_toLp)
   have hf := coeFn_integral_ae_eq (fun w ↦ M.detKernelLp hσ w) hKint (fun w v ↦ detTrunc σ w v)
-    hjoint fun w ↦ (M.memLp_detTrunc hσ w).coeFn_toLp
+    hjoint (Filter.Eventually.of_forall fun w ↦ (M.memLp_detTrunc hσ w).coeFn_toLp)
   have hFn : MemLp (fun v : ℝ≥0 ↦ ∫ w, detTrunc σ w v ∂(timeMeasure.restrict (Ioc 0 T)))
       2 (timeMeasureT H) :=
     (Lp.memLp (∫ w, M.detKernelLp hσ w ∂(timeMeasure.restrict (Ioc 0 T)))).ae_eq hf
