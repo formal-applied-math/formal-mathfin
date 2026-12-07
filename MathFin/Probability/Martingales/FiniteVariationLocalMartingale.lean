@@ -90,7 +90,7 @@ variation over any set is at most the sum of the two variations. -/
 theorem locallyBoundedVariationOn_sub {α : Type*} [LinearOrder α] {s : Set α} {f g : α → ℝ}
     (hf : LocallyBoundedVariationOn f s) (hg : LocallyBoundedVariationOn g s) :
     LocallyBoundedVariationOn (fun x ↦ f x - g x) s := fun a b ha hb ↦ by
-  show eVariationOn _ _ ≠ ⊤
+  change eVariationOn _ _ ≠ ⊤
   refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hf a b ha hb, hg a b ha hb⟩)
     (iSup_le fun p ↦ ?_)
   calc ∑ i ∈ Finset.range p.1, edist (f (p.2.1 (i + 1)) - g (p.2.1 (i + 1)))
@@ -117,7 +117,7 @@ theorem continuous_variationOnFromTo_of_continuous {g : ℝ≥0 → ℝ} (hg : C
   have hx : x ∈ Icc (0 : ℝ≥0) (x + 1) := ⟨zero_le, (lt_add_one x).le⟩
   have heq (y : ℝ≥0) (hy : y ∈ Icc (0 : ℝ≥0) (x + 1)) :
       variationOnFromTo g univ 0 y = variationOnFromTo g (Icc 0 (x + 1)) 0 y := by
-    simp only [variationOnFromTo, if_pos (show (0 : ℝ≥0) ≤ y from zero_le), univ_inter,
+    simp only [variationOnFromTo, ite_eq_left (show (0 : ℝ≥0) ≤ y from zero_le), univ_inter,
       inter_eq_right.2 (Icc_subset_Icc_right hy.2)]
   have hcw : ContinuousWithinAt (variationOnFromTo g (Icc 0 (x + 1)) 0) (Icc 0 (x + 1)) x :=
     (hBV.continuousWithinAt_variationOnFromTo_iff (a := 0) ⟨le_rfl, zero_le⟩ hx).2
