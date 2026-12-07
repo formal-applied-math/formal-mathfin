@@ -131,6 +131,137 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-07 — corpus 1024, modules 974 — the third wave: five contributed results, the second wave's backlog, and the foundations of the HJM chain
+
+Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `w3/integration`: main with five contributed
+pull requests and the maintainer's fixes on them (#728 the Piterbarg formula, #704, #720, #724 and
+#727), the second wave's backlog (#722, #723, #725), the uniqueness of the semimartingale
+decomposition, and the program tree's tower cards. Two branches landed later and had a reader each
+with all eight lenses: Ho–Lee as an HJM model with the integrability hypotheses derived (#721), and
+the jointly measurable versions that make stochastic Fubini for the Itô process unconditional.
+Before the panel, #728 had its own referee, who judged the statements faithful to Gulisashvili
+(arXiv:1007.5353) with corrections to prose only, and a literature check that found no earlier
+resolution of formula (55) but did not read his 2012 book [#735]. The contributed modules were
+reorganised at merge:
+- #728: the `LargeStrike/` and `ExpMoment/` folders, `IsStockPriceModel` in its own module, the
+  unit-numéraire lemmas as the `r = 0` case of the money-market ones, `bsd1_eq_dpl` from
+  `bsd1_eq_neg_sub`, and a bridge from the canonical implied volatility.
+- #720: the `asrfQuantile` limits through `asrfQuantile_eq_oneFactorPD`, and the KMV shift moved to
+  the Models layer.
+- #724: `coeFn_detEmbed` lifted into `WienerIntegralIto` in place of a parallel proof, and the
+  forward-measure law reproved from the new rule.
+- #727: the spot mean named for what it is, and the χ factor on `HullWhite.shortRate`.
+- #704: the differentiated PDE stated with `iteratedDeriv`.
+
+### The standing first pass
+
+Twenty places said more than their statement; all were fixed.
+- **Corpus (4).**
+  - `sc-finite-variation-local-martingale` described a decomposition theorem the entry does not
+    restate, and now says every path is continuous and of locally bounded variation.
+  - `mf-schwartz-smith-two-factor` ended its scope on a dangling phrase.
+  - `mf-hjm-holee-expected-discount` gave the seam as the short-rate price `𝔼[exp(−∫₀ᵀ r)]`; it is
+    the time-0 price stated through `HoLee.bondRate`, the Wiener representation of `∫₀ᵀ r`.
+  - `mf-hjm-expected-discount` said "from the drift condition alone" for a theorem that keeps the
+    drift integrability and the joint measurability of the stochastic term, and its name said
+    deterministic volatility where two of its theorems assume only a deterministic integrated
+    volatility.
+- **Docstrings and blueprint prose (13).**
+  - `DriftUniqueness` and `thm:local-martingale-iff-zero-drift` were titled for an Itô process; the
+    statement is abstract in the martingale and not yet instantiated to `localItoProcess` [#154].
+  - `FiniteVariationLocalMartingale` said "constant" for a theorem that says "vanishes", and its
+    node did not say which companion needs the complete filtration.
+  - `PiterbargConjecture` said it decides formula (55) without the hypotheses the criterion takes
+    (`w` nondecreasing and nonnegative on `(0, ∞)`, `w / log → ∞`, `r ≥ 0`).
+  - `thm:piterbarg-counterexample` carried a note on what the author read; it stays in the entry's
+    scope, where it bounds the claim.
+  - `MonteCarlo` said antithetic pairs fall outside both parts; they fit both as pair averages.
+  - `GreekSigns` said every sign is of a derivative of the price; the call delta is stated on its
+    formula `Φ(d₁)`.
+  - `HJMHoLee` (two places) stated the seam against `∫₀ᵀ r` and without "at time 0".
+  - `HJMDeterministicVol` (two places) said "no integrability hypothesis" where two remain.
+  - `HJMDiscountExpectation` said the corollary assumes no integrability hypothesis.
+  - `StochasticFubiniProcess` and `thm:stochastic-fubini-process` stated the existence of versions
+    without the representatives, the continuous Brownian paths and "for almost every `u`".
+- **Docs (3).** `docs/coverage.md` and `docs/hjm-program.md` (two places) carried the same HJM and
+  Fubini overstatements.
+
+### Upgrades executed
+
+1. **Mathlib and BrownianMotion in place of hand-rolled lemmas.**
+   - `Continuous.integrableOn_Ioc` replaces two copies of the same integrability lemma
+     (`DriftUniqueness`, `Heston/SDEStability`).
+   - Coordinate measurability for `processSigma` is `comap_measurable` composed with evaluation,
+     and `processSigma_eq`, a copy of BrownianMotion's `MeasurableSpace.comap_process`, goes.
+   - The Schwartz–Smith kernel mass is `integral_exp_neg_mul_sub`, in place of a twenty-line
+     fundamental-theorem computation.
+   - The Black–Scholes rate monotonicity is Mathlib's `monotone_of_deriv_nonneg` and
+     `antitone_of_deriv_nonpos`.
+2. **Register.** Dead `set … with` equations, the `_b_` names and a missing docstring.
+3. **Tower cards.** No doubled period after a reason, and the remainder is labelled "modules in no
+   stage".
+4. **One lemma where two branches wrote one each.** `coeFn_detEmbed` lives in `WienerIntegralIto`
+   with the general statement (any almost-everywhere representative) that the HJM branch needed,
+   and its four callers cite it.
+
+The two later readers' exemplars: `HJM.hoLee`, an `HJMModel` with every field discharged, which
+shows the bundle's hypotheses consistent; and `itoPathCLM`, the Itô integral as a continuous linear
+map into `L²(Ω; C([0,T]))` with Doob's constant `2`.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `forall_piterbargFormula_iff_hasNoSharpRises`: the decay of call prices fixes the implied-volatility `limsup`, so formula (55) is exactly the agreement of two moment indices, and they separate exactly when the scale has sharp rises. | The Greek signs from a monotone or convex payoff through the Black–Scholes flow, with the formula-level lemmas as corollaries. [#316] |
+| Upstream coherence | `MonteCarlo.sampleMean_tendsto_ae`: the estimator on Mathlib's `strong_law_ae_real` and `IdentDistrib`, consumed by the Black–Scholes pricer and the quantile seed. | The call transform of a law as one named object, for its ~55 inline copies. [#734] |
+| Zero slop | `jumpDiffusion_eq_integral_of_bs`: one mixing lemma over `(f, g)`, with the call and the put as one-line instances. | One money-market bundle for the eighteen hand-written `exp (r t)` numéraires. [#729] |
+| Architecture | `Market.IsStockPriceModel` with `price_pay_of_numeraire_exp`: the money-market price stated once, and the one-date market an instance of the revealed market. | The Piterbarg cluster as one argument: the construction beside its consumer, the revealed-market node split. [#732] |
+| First principles | `Market.isPricingMeasure_revealed_iff`: an iff at one horizon with no hypothesis on `Q` and none on `D`, and a proof that integrability is not automatic. | The Wiener numéraire drift rule with `B₀` defined, not assumed. [#731] |
+| Lean conventions | `asrfQuantile_eq_oneFactorPD`: one substitution, after which six limits are one line each. | `bsSpotPoly` as a polynomial, tied to `Polynomial.hermite`. [#730] |
+| Claim clarity | `FiniteVariationLocalMartingale`: the docstring names the route, why each hypothesis is there, and what is not claimed. | The zero-drift theorem at `localItoProcess`, the HJM drift condition proper. [#154] |
+| Mathematical elegance | `ae_eq_zero_of_martingale_of_variation_le`: martingale increments are orthogonal, so `𝔼[N_t²]` is at most the variation times the mean largest increment, which dominated convergence sends to `0`. | Antithetic variates as a corollary of the estimator, with the variance comparison. [#736] |
+
+### Ranked backlog
+
+1. The Piterbarg cluster as one argument: the counterexample construction beside its consumer,
+   `PiterbargFormula.lean`, the revealed-market node split, `tailExpIntegral` and `Market.ofLaw`
+   named, `initial_pos` a theorem, a Black–Scholes witness of the class. [#732]
+2. `Market.IsMoneyMarket` for the hand-written money-market numéraires. [#729]
+3. The zero-drift theorem instantiated to `localItoProcess`, in the `ds ⊗ dP` form, with
+   `DriftPath` and `DriftUniqueness` out of `Brownian/Ito`. [#154]
+4. The Wiener numéraire drift rule with `B₀` defined; `stoppedKernel` as a continuous linear map; one
+   measurable-path bundle. [#731]
+5. `bsSpotPoly` as a `Polynomial`, the Hermite identity at `w = 0`, and the differentiated PDE for
+   every order. [#730]
+6. The call transform of a law as a named object; `abs_call_payoff_sub_le` below `Probability/Laws`.
+   [#734]
+7. The large-strike analysis carried from the contributor's notes: the scale-free limit, the
+   `blackForm` bounds, one small-volatility limit. [#733]
+8. The Greek signs from the pricing functional, and one naming scheme for the monotonicity lemmas.
+   [#316]
+9. Antithetic variates, a CLT node, the pricer out of the Probability namespace. [#736]
+10. The Schwartz–Smith futures price in the market at zero rate, and the log-spot mean on real
+    time. [#737]
+11. The one-factor limits as weak convergence of the loss law, and the `ρ → 1` end as one
+    statement. [#293]
+12. `LocallyBoundedVariationOn.sub`, `isLocalMartingale_sub` and the convex-set monotone helper
+    upstream. [#315]
+13. Gulisashvili's 2012 book, the journal version and Lucic (2025), read for a prior resolution of
+    (55). [#735]
+14. File-level stage chains on the tower cards. [#738]
+15. `HJMModel.ofDetVol`, the model of a deterministic volatility, with Ho–Lee and Vasicek as
+    instances. [#157]
+16. The Ho–Lee bond price at `t > 0`, and the Itô integral of a deterministic kernel as one
+    Wiener-integral statement in place of the step bookkeeping for the constant. [#156]
+17. `f(t,t)` of the Ho–Lee HJM model satisfies the Ho–Lee SDE, tying `bondRate` to a short-rate
+    process. [#155]
+18. The all-`t` log-bond dynamics through `stochFubini_exists_versions`. [#148]
+19. One `L¹ ≤ L²` lemma for the two the branches wrote, the general norm and measurability lemmas
+    out of the Fubini and Itô files into an Analysis module. [#138]
+20. `hφψ` almost everywhere in `u` in `stochFubini_exists_versions` and `stochFubini_ofCLM`. [#144]
+21. `Real.exp` against `rexp` and `√` against `Real.sqrt` within a file, `contDiff_bsSpotPoly j 5`
+    where `1` suffices, a repeated `identDistrib` lambda in `MonteCarloPricer`, and bare `nlinarith`
+    calls in the spread-law modules: register nits, none hiding an argument.
+    [retired: each is touched when its module is next opened]
+
 ## 2026-12-05 — corpus 1004, modules 949 — the second wave: the first wave's backlog, one market per model, the HJM bond at a fixed time
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `w2/integration`: main with five workstream
