@@ -75,9 +75,9 @@ theorem expectedShortfall_le_of_convexOrder {X : Ω → ℝ} {Y : Ω' → ℝ} (
       ← integral_map hY.aemeasurable hφ.aestronglyMeasurable]
     exact h.callTransform_le c
       ((integrable_map_measure hφ.aestronglyMeasurable hX.aemeasurable).2
-        integrable_call hX c)
+        (integrable_call hX c))
       ((integrable_map_measure hφ.aestronglyMeasurable hY.aemeasurable).2
-        integrable_call hY c)
+        (integrable_call hY c))
   calc expectedShortfall X P α ≤ rockafellarUryasev X P α c :=
         expectedShortfall_le_rockafellarUryasev hX hα c
     _ ≤ rockafellarUryasev Y P' α c := by

@@ -202,7 +202,7 @@ theorem hasDerivAt_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : M
   rw [← integral_indicator_one hset, ← integral_neg]
   refine (hasDerivAt_integral_of_dominated_loc_of_lip (F := fun k ω ↦ max (X ω - k) 0)
     (F' := fun ω ↦ -{ω | K < X ω}.indicator 1 ω) (bound := fun _ ↦ 1) univ_mem
-    (Eventually.of_forall fun k ↦ ?_) integrable_call hX K
+    (Eventually.of_forall fun k ↦ ?_) (integrable_call hX K)
     (measurable_one.indicator hset).neg.aestronglyMeasurable
     (ae_of_all _ fun ω ↦ (LipschitzWith.of_dist_le_mul fun k₁ k₂ ↦ ?_).lipschitzOnWith)
     (integrable_const 1) ?_).2
