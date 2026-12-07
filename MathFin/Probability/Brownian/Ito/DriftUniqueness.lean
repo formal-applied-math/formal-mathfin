@@ -75,7 +75,7 @@ theorem integrableOn_Ioc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f)
 theorem monotone_setIntegral_Ioc {f : ℝ≥0 → ℝ} (hf : Continuous f) (h0 : ∀ s, 0 ≤ f s) :
     Monotone fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, f s ∂timeMeasure :=
   fun _ t hst ↦ setIntegral_mono_set (integrableOn_Ioc_of_continuous hf t) (ae_of_all _ h0)
-    ae_of_all _ fun _ hx ↦ Ioc_subset_Ioc_right hst hx
+    (ae_of_all _ fun _ hx ↦ Ioc_subset_Ioc_right hst hx)
 
 /-- **The drift path of a rate with continuous path has locally bounded variation**: it is the
 difference of the integrals of the positive and the negative part of the rate, each monotone in
