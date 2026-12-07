@@ -389,7 +389,9 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
     at the tower. A tower with no blueprint node stays absent. Its stages (``sg``) are the
     ``layers.FOLDER_ORDERS`` chains rooted under it, each named (``n``: the root's last component, or the tower's title when the root is the
     tower's own) with its reason, each folder in declared order with its module
-    count and its members as ``[label, title, status]``; the rest (``lo``) is the modules and
+    count and its members as ``[label, title, status]``, plus, for a folder
+    whose modules form a chain (``layers.FILE_ORDERS``), a fourth entry ``{r, f}``: the reason and
+    the modules in import order, each ``[stem, labels of its blueprint nodes]``; the rest (``lo``) is the modules and
     members in no chain."""
     out = list(nodes)
     for t in towers:
@@ -418,7 +420,12 @@ def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -
                 placed |= {n["l"] for n in got}
                 k = sum(inside(m) for m in modules)
                 staged += k
-                stages.append([folder, k, [[n["l"], n["t"], n["s"]] for n in got]])
+                stage = [folder, k, [[n["l"], n["t"], n["s"]] for n in got]]
+                if pre in layers.FILE_ORDERS:  # the folder's modules in import order
+                    stems, why = layers.FILE_ORDERS[pre]
+                    stage.append(dict(r=why, f=[[x, [n["l"] for n in got if n["m"] == f"{pre}.{x}"]]
+                                                for x in stems]))
+                stages.append(stage)
             sg.append(dict(n=t["title"] if root in t["modules"] else root.rsplit(".", 1)[1],
                            r=reason, s=stages))
         lo = [count - staged, [[n["l"], n["t"], n["s"]] for n in mem if n["l"] not in placed]]
