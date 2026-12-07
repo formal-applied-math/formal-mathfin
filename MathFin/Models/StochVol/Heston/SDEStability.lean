@@ -55,15 +55,6 @@ open MathFin.AdaptedDrift MathFin.ItoIntegralAgainstMartingale
 /-- Partial sums of the exponential series. -/
 def expPartial (x : ℝ) (n : ℕ) : ℝ := ∑ k ∈ Finset.range n, x ^ k / (k.factorial : ℝ)
 
-theorem integrableOn_Ioc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f) (t : ℝ≥0) :
-    IntegrableOn f (Set.Ioc 0 t) timeMeasure := by
-  obtain ⟨M, hM⟩ := (isCompact_Icc : IsCompact (Set.Icc (0 : ℝ≥0) t)).exists_bound_of_continuousOn
-    hf.continuousOn
-  refine Measure.integrableOn_of_bounded (M := M) ?_ hf.aestronglyMeasurable ?_
-  · rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top
-  · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-    exact hM s ⟨zero_le, hs.2⟩
-
 theorem continuous_expPartial_mul (C : ℝ) (n : ℕ) :
     Continuous fun s : ℝ≥0 => expPartial (C * s) n := by
   unfold expPartial
@@ -92,9 +83,9 @@ theorem one_add_mul_setIntegral_expPartial (C : ℝ) (n : ℕ) (t : ℝ≥0) :
     have hsum : ∀ x : ℝ, expPartial x (n + 1) = expPartial x n + x ^ n / (n.factorial : ℝ) :=
       fun x => Finset.sum_range_succ _ _
     have hi1 : IntegrableOn (fun s : ℝ≥0 => expPartial (C * s) n) (Set.Ioc 0 t) timeMeasure :=
-      integrableOn_Ioc_of_continuous (continuous_expPartial_mul C n) t
+      (continuous_expPartial_mul C n).integrableOn_Ioc
     have hi2 : IntegrableOn (fun s : ℝ≥0 => (C * s) ^ n / (n.factorial : ℝ)) (Set.Ioc 0 t)
-        timeMeasure := integrableOn_Ioc_of_continuous (by fun_prop) t
+        timeMeasure := Continuous.integrableOn_Ioc (by fun_prop)
     simp_rw [hsum]
     rw [integral_add hi1 hi2, mul_add, ← add_assoc, ih, mul_setIntegral_pow_div_factorial,
       show expPartial (C * t) (n + 1 + 1)
@@ -120,8 +111,8 @@ theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (
       intro t ht
       have hpoly_int : IntegrableOn (fun s : ℝ≥0 => A * expPartial (C * s) n
           + M * ((C * s) ^ n / (n.factorial : ℝ))) (Set.Ioc 0 t) timeMeasure :=
-        integrableOn_Ioc_of_continuous
-          (((continuous_expPartial_mul C n).const_mul A).add (by fun_prop)) t
+        Continuous.integrableOn_Ioc
+          (((continuous_expPartial_mul C n).const_mul A).add (by fun_prop))
       have hle : ∫ s in Set.Ioc 0 t, u s ∂timeMeasure
           ≤ ∫ s in Set.Ioc 0 t, (A * expPartial (C * s) n
             + M * ((C * s) ^ n / (n.factorial : ℝ))) ∂timeMeasure :=
@@ -129,9 +120,9 @@ theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (
           (fun s hs => ih s (hs.2.trans ht))
       have hi1 : IntegrableOn (fun s : ℝ≥0 => A * expPartial (C * s) n) (Set.Ioc 0 t)
           timeMeasure :=
-        integrableOn_Ioc_of_continuous ((continuous_expPartial_mul C n).const_mul A) t
+        ((continuous_expPartial_mul C n).const_mul A).integrableOn_Ioc
       have hi2 : IntegrableOn (fun s : ℝ≥0 => M * ((C * s) ^ n / (n.factorial : ℝ)))
-          (Set.Ioc 0 t) timeMeasure := integrableOn_Ioc_of_continuous (by fun_prop) t
+          (Set.Ioc 0 t) timeMeasure := Continuous.integrableOn_Ioc (by fun_prop)
       have hsplit : ∫ s in Set.Ioc 0 t, (A * expPartial (C * s) n
             + M * ((C * s) ^ n / (n.factorial : ℝ))) ∂timeMeasure
           = A * ∫ s in Set.Ioc 0 t, expPartial (C * s) n ∂timeMeasure

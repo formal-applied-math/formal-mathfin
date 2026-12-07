@@ -34,7 +34,9 @@ Read through the mean value theorem, these signs say that a call is increasing a
 spot, increasing in vol, decreasing and convex in strike, and increasing in rate, and a put
 decreasing in spot and rate and increasing in strike. This file states the signs of the
 derivatives `deriv V` and `deriv (deriv V)` of the price itself, for the call and the put,
-each computed by the lemma cited below, and the monotonicity each sign gives. Stated as
+each computed by the lemma cited below, and the monotonicity each sign gives; the one exception
+is the call delta, stated on the formula `Φ(d₁)` it equals (`hasDerivAt_bsV_S`), and vega is
+`bsV_vega_pos`. Stated as
 properties of the price elsewhere: convexity in spot (`bsV_spot_convexOn`), strict monotonicity
 in vol (`bsV_strictMonoOn_sigma`), convexity in strike (`bsV_strike_convexOn`), and a call
 non-increasing in the dividend yield (`antitone_bsVDiv_q`, `DividendsGreeks.lean`).
@@ -204,9 +206,8 @@ theorem bsV_monotoneOn_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 
 theorem bsV_monotone_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) :
     Monotone fun r ↦ bsV K r σ S τ :=
-  monotoneOn_univ.1 <| monotoneOn_of_deriv_nonneg_on convex_univ
-    (fun r _ ↦ (hasDerivAt_bsV_r hK hσ hτ hS r).differentiableAt)
-    fun r _ ↦ bsV_rho_nonneg hK hσ hτ hS r
+  monotone_of_deriv_nonneg (fun r ↦ (hasDerivAt_bsV_r hK hσ hτ hS r).differentiableAt)
+    (bsV_rho_nonneg hK hσ hτ hS)
 
 /-- **The call price is non-increasing in the strike** on `(0, ∞)`: `∂_K V ≤ 0`
 (`bsV_partial_K_nonpos`). -/
@@ -237,9 +238,8 @@ theorem bsP_antitoneOn_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 
 theorem bsP_antitone_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ)
     {S : ℝ} (hS : 0 < S) :
     Antitone fun r ↦ bsP K r σ S τ :=
-  antitoneOn_univ.1 <| antitoneOn_of_deriv_nonpos_on convex_univ
-    (fun r _ ↦ (hasDerivAt_bsP_r hK hσ hτ hS r).differentiableAt)
-    fun r _ ↦ bsP_rho_nonpos hK hσ hτ hS r
+  antitone_of_deriv_nonpos (fun r ↦ (hasDerivAt_bsP_r hK hσ hτ hS r).differentiableAt)
+    (bsP_rho_nonpos hK hσ hτ hS)
 
 /-- **The put price is non-decreasing in the strike** on `(0, ∞)`: `∂_K P ≥ 0`
 (`bsP_partial_K_nonneg`). -/

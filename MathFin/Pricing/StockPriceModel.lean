@@ -119,6 +119,7 @@ theorem of_frequently_price_europeanCall_pos
     obtain ⟨K', hK', hK⟩ := ((hC t ht).and_eventually (Filter.eventually_ge_atTop K)).exists
     exact hK'.trans_le ((hQ t).antitone_price_europeanCall hN hK)
 
+/-- The pricing measure of a stock-price model is a probability measure. -/
 theorem isProbabilityMeasure (h : M.IsStockPriceModel Q r x₀) : IsProbabilityMeasure Q :=
   (h.isPricingMeasure 0).isProb
 

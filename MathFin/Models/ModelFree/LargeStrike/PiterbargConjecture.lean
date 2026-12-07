@@ -34,10 +34,11 @@ fails there, his paper does not say.
 
 This file proves a generalisation of his Theorem 4.2 (no `p̃ = ∞`, no `r ≥ 0`, and `w` only
 nondecreasing on `(0, ∞)`) and decides formula (55): it holds in a market exactly when the two
-indices agree, and in every market of his class whose asset has all moments finite at the maturity
-exactly when the scale satisfies (57). So it is Piterbarg's conjecture in the form of Gulisashvili's
-formula (55) that is refuted for one admissible scale, not the conjecture of the working paper,
-which was not read.
+indices agree, and, for a scale `w` nondecreasing and nonnegative on `(0, ∞)` with
+`w(K) / log K → ∞`, in every market of his class at a rate `r ≥ 0` whose asset has all moments
+finite at the maturity exactly when the scale satisfies (57). So it is Piterbarg's conjecture in the
+form of Gulisashvili's formula (55) that is refuted for one admissible scale, not the conjecture of
+the working paper, which was not read.
 
 * The `limsup` is `1 / √(2 T p̂_w)` for every scale that is nondecreasing on `(0, ∞)` with
   `w K / log K → ∞` (`Market.limsup_impliedVol_eq_piterbargValue`, his Theorem 4.2): the tail

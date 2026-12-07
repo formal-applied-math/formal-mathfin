@@ -13,7 +13,7 @@ public import BrownianMotion.StochasticIntegral.VariationProcess
 public import Mathlib.Probability.Process.Indistinguishable
 
 /-!
-# A continuous local martingale of finite variation is constant
+# A continuous local martingale of finite variation vanishes
 
 The uniqueness of the semimartingale decomposition: a continuous local martingale whose paths have
 locally bounded variation and start at `0` vanishes. This is the *only if* half of "a continuous

@@ -611,9 +611,9 @@ function towerBody(n){
   const ch = n.sg || [], lo = n.lo || [0, []];
   const flow = g => g.map(x => `<span class="stage"><b>${esc(x[0])}</b> <span class="muted">${x[1]}</span></span>`).join(` <span class="muted">→</span> `);
   const res = g => g.filter(x => x[2].length).map(x => `<li><b>${esc(x[0])}</b>: ${x[2].map(r => `${esc(r[1])} <span class="muted">(${STAT_MARK[r[2]] || esc(r[2])})</span>`).join("; ")}</li>`).join("");
-  const block = (head, why, g) => `<div class="tower-chain"><h3>${esc(head)}</h3>${why ? `<p class="reason muted">${esc(why.charAt(0).toUpperCase() + why.slice(1))}.</p>` : ""}<p class="flow">${flow(g)}</p>${res(g) ? `<ul class="stage-results">${res(g)}</ul>` : ""}</div>`;
+  const block = (head, why, g) => `<div class="tower-chain"><h3>${esc(head)}</h3>${why ? `<p class="reason muted">${esc((why.charAt(0).toUpperCase() + why.slice(1)).replace(/\.$/, ""))}.</p>` : ""}<p class="flow">${flow(g)}</p>${res(g) ? `<ul class="stage-results">${res(g)}</ul>` : ""}</div>`;
   return ch.map(c => block(`${c.n} · ${plural(c.s.length, "stage")}`, c.r, c.s)).join("")
-    + (lo[0] || lo[1].length ? block("Outside the chains", "", [["top-level modules", lo[0], lo[1]]]) : "");
+    + (lo[0] || lo[1].length ? block("Outside the chains", "", [["modules in no stage", lo[0], lo[1]]]) : "");
 }
 function statusLine(n){
   if (isUp(n)) return "upstream (BrownianMotion)";

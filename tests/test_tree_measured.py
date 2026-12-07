@@ -111,7 +111,7 @@ def test_tower_carries_its_stages_in_folder_order(monkeypatch) -> None:
     assert sorted(members) == ["x", "y", "z"]
 
 
-def test_real_towers_follow_folder_orders() -> None:
+def test_every_tower_has_a_folder_order() -> None:
     from tools.verify import layers, taxonomy
     for t in taxonomy.towers():
         roots = [r for r in layers.FOLDER_ORDERS if taxonomy.in_prefixes(r, t["modules"])]

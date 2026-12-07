@@ -24,8 +24,9 @@ sampled payoffs `H (Z i)`.
   `H ∘ Z 0` is in `L²`, then `√n · (sampleMean n − 𝔼[H ∘ Z 0])` converges in distribution to the
   centred normal law of variance `Var[H ∘ Z 0]` (`sampleMean_clt`; library form
   `sampleMean_clt_library`, Mathlib's `tendstoInDistribution_inv_sqrt_mul_sum_sub`). Unlike the
-  strong law this needs full independence, so dependent schemes such as antithetic pairs are
-  covered by the first part only if they are pairwise independent, and by neither otherwise.
+  strong law this needs full independence. A scheme whose draws are dependent, such as
+  antithetic pairs, fits both parts once the draw is taken to be the pair and `H` the pair's
+  average, since the pairs are independent and identically distributed.
 
 Nothing here knows about prices: the law of the draws, the payoff and the identification of
 `𝔼[H ∘ Z 0]` with a price are the caller's. `MathFin/Models/BlackScholes/MonteCarloPricer.lean`

@@ -551,19 +551,21 @@ attribute [blueprint "thm:finite-variation-local-martingale"
   proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the
   stopped process is a bounded martingale of bounded variation, whose second moment is the mean
   sum of squared increments, at most the variation times the mean largest increment, which tends
-  to $0$ by dominated convergence. When the variation is only almost sure, the filtration is
-  assumed $P$-complete; from this follows the uniqueness of the semimartingale decomposition
-  `ae_forall_eq_of_decomposition`. -/)]
+  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of
+  locally bounded variation and needs nothing of the filtration; its companions in the module, the
+  almost-sure-variation version and the uniqueness of the semimartingale decomposition
+  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
   MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
 
 attribute [blueprint "thm:local-martingale-iff-zero-drift"
-  (title := "An Itô process is a local martingale iff its drift vanishes")
+  (title := "A drift plus a local martingale is a local martingale iff the drift vanishes")
   (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ and $a$ a
   rate with almost surely continuous paths, on a $P$-complete filtration. If $X_t = X_0 +
   \int_0^t a_s\,ds + M_t$ almost surely for all $t$, with $X$ adapted and continuous, then $X -
   X_0$ is a local martingale if and only if, almost surely, $a_s = 0$ for every $s > 0$. The
   drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
-  decomposition applies, and a continuous rate with vanishing primitive vanishes. -/)]
+  decomposition applies, and a continuous rate with vanishing primitive vanishes. The statement is
+  abstract in $M$; it is not yet instantiated to the library's Itô integral process. -/)]
   MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
@@ -1910,7 +1912,7 @@ attribute [blueprint "thm:piterbarg-counterexample"
   strikes, and every such $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$,
   not the $1/\sqrt{2T}$ of formula (55). The witness market is a pure-law model (the value
   revealed at one random time, deterministic before), so nothing is claimed for diffusion or
-  local-volatility models; Piterbarg's own working paper was not read. -/)]
+  local-volatility models. -/)]
   MathFin.exists_not_piterbargFormula
 
 -- ===== choice/preferences: Preferences =====

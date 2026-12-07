@@ -10,13 +10,14 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 
 /-!
-# A continuous Itô process is a local martingale iff its drift vanishes
+# A drift plus a continuous local martingale is a local martingale iff the drift vanishes
 
 The drift integral `t ↦ ∫₀ᵗ a_s ds` of a rate `a` with continuous paths is continuous and of
 locally bounded variation (the difference of the integrals of `a⁺` and `a⁻`, each monotone).
 By the uniqueness of the semimartingale decomposition
-(`FiniteVariationLocalMartingale`), a process `X = X₀ + ∫₀ᵗ a ds + M`, with `M` a continuous
-local martingale, is a local martingale exactly when the drift vanishes. This is the
+(`FiniteVariationLocalMartingale`), for a process `X = X₀ + ∫₀ᵗ a ds + M` on a `P`-complete
+filtration, with `M` a continuous local martingale from `0`, `X − X₀` is a local martingale exactly
+when the drift vanishes. The martingale `M` is abstract here (see Scope). This is the
 martingale-iff-zero-drift core of the Heath–Jarrow–Morton drift condition: there `X` is a
 discounted bond price and `a` its drift.
 
@@ -62,19 +63,10 @@ open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- A function continuous on `ℝ≥0` is integrable against `timeMeasure` over every `(0, t]`. -/
-theorem integrableOn_Ioc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f) (t : ℝ≥0) :
-    IntegrableOn f (Ioc 0 t) timeMeasure := by
-  obtain ⟨N, hN⟩ := LocalisationInMeasure.exists_nat_abs_le_Icc (T := t) hf.continuousOn
-  exact Measure.integrableOn_of_bounded (M := (N : ℝ))
-    (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top) hf.aestronglyMeasurable
-    (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦
-      (Real.norm_eq_abs _).trans_le (hN s ⟨zero_le, hs.2⟩))
-
 /-- The integral over `(0, t]` of a continuous nonnegative function is monotone in `t`. -/
 theorem monotone_setIntegral_Ioc {f : ℝ≥0 → ℝ} (hf : Continuous f) (h0 : ∀ s, 0 ≤ f s) :
     Monotone fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, f s ∂timeMeasure :=
-  fun _ t hst ↦ setIntegral_mono_set (integrableOn_Ioc_of_continuous hf t) (ae_of_all _ h0)
+  fun _ t hst ↦ setIntegral_mono_set hf.integrableOn_Ioc (ae_of_all _ h0)
     (ae_of_all _ fun _ hx ↦ Ioc_subset_Ioc_right hst hx)
 
 /-- **The drift path of a rate with continuous path has locally bounded variation**: it is the
@@ -87,8 +79,7 @@ theorem locallyBoundedVariationOn_driftPath {b : ℝ≥0 → Ω → ℝ} {ω : �
   have hm : Continuous fun s ↦ max (-b s ω) 0 := hb.neg.max continuous_const
   have hdec (t : ℝ≥0) : driftPath b t ω = (∫ s in Ioc 0 t, max (b s ω) 0 ∂timeMeasure)
       - ∫ s in Ioc 0 t, max (-b s ω) 0 ∂timeMeasure := by
-    rw [driftPath, ← integral_sub (integrableOn_Ioc_of_continuous hp t)
-      (integrableOn_Ioc_of_continuous hm t)]
+    rw [driftPath, ← integral_sub hp.integrableOn_Ioc hm.integrableOn_Ioc]
     exact setIntegral_congr_fun measurableSet_Ioc fun s _ ↦
       (max_zero_sub_max_neg_zero_eq_self _).symm
   rw [funext hdec]

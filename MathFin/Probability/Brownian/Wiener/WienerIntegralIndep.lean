@@ -55,21 +55,19 @@ path space. -/
 abbrev processSigma (B : ℝ≥0 → Ω → ℝ) : MeasurableSpace Ω :=
   MeasurableSpace.comap (fun ω s' ↦ B s' ω) (inferInstanceAs (MeasurableSpace (ℝ≥0 → ℝ)))
 
-lemma processSigma_eq (B : ℝ≥0 → Ω → ℝ) :
-    processSigma B = ⨆ s : ℝ≥0, (borel ℝ).comap (B s) := by
-  rw [processSigma, MeasurableSpace.pi, MeasurableSpace.comap_iSup]
-  exact congrArg _ (funext fun s ↦ MeasurableSpace.comap_comp)
+/-- Each coordinate `B s` is measurable for the σ-algebra the process generates: it is the path
+map followed by evaluation at `s`. -/
+lemma measurable_processSigma (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) :
+    Measurable[processSigma B] (B s) :=
+  (measurable_pi_apply s).comp (comap_measurable _)
 
-lemma measurable_b_processSigma (B : ℝ≥0 → Ω → ℝ) (s : ℝ≥0) :
-    Measurable[processSigma B] (B s) := by
-  rw [processSigma_eq]
-  exact Measurable.iSup' s (fun t ht ↦ ⟨t, ht, rfl⟩)
-
-lemma stronglyMeasurable_b_processSigma (B : ℝ≥0 → Ω → ℝ)
+/-- Each coordinate `B s` of a process with measurable coordinates is strongly measurable for the
+σ-algebra the process generates. -/
+lemma stronglyMeasurable_processSigma (B : ℝ≥0 → Ω → ℝ)
     (hBm : ∀ s, Measurable (B s)) (s : ℝ≥0) :
     StronglyMeasurable[processSigma B] (B s) := by
   rw [stronglyMeasurable_iff_measurable_separable]
-  exact ⟨measurable_b_processSigma B s,
+  exact ⟨measurable_processSigma B s,
     StronglyMeasurable.isSeparable_range (Measurable.stronglyMeasurable (hBm s))⟩
 
 lemma aestronglyMeasurable_wienerIntegral_processSigma (hB : IsPreBrownianReal B μ)
@@ -81,8 +79,8 @@ lemma aestronglyMeasurable_wienerIntegral_processSigma (hB : IsPreBrownianReal B
     refine mem_lpMeas_of_stepIndicator hm (wienerIntegralLp B hB T) (fun i ↦ ?_) f
     rw [wienerIntegralLp_stepIndicator]
     exact wienerIncrementLp_mem_lpMeas hB i
-      (stronglyMeasurable_b_processSigma B hBm i.1.1)
-      (stronglyMeasurable_b_processSigma B hBm i.1.2)
+      (stronglyMeasurable_processSigma B hBm i.1.1)
+      (stronglyMeasurable_processSigma B hBm i.1.2)
   exact mem_lpMeas_iff_aestronglyMeasurable.1 hΦ
 
 /-- **Wiener integrals against independent motions are independent.** For pre-Brownian

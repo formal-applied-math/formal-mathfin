@@ -513,7 +513,7 @@
     {
       "id": "sc-finite-variation-local-martingale",
       "name": "A Continuous Local Martingale of Finite Variation Vanishes",
-      "description": "An adapted continuous local martingale (BrownianMotion's IsLocalMartingale) with M_0 = 0 whose paths have locally bounded variation is almost surely identically zero, at all times at once. A companion statement gives the uniqueness of the semimartingale decomposition: if A + M = A' + M' almost surely at all times, with M, M' adapted continuous local martingales from 0 and A, A' of almost surely locally bounded variation, then M = M' and A = A' up to indistinguishability.",
+      "description": "An adapted continuous local martingale (BrownianMotion's IsLocalMartingale) with M_0 = 0 whose paths are all continuous and of locally bounded variation is almost surely identically zero, at all times at once.",
       "domain": "stochastic_calculus",
       "code": {
         "lean": "import MathFin.Probability.Martingales.FiniteVariationLocalMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- A continuous local martingale of locally bounded variation, started at `0`, is almost surely\nidentically `0`: it vanishes at all times at once. -/\ntheorem finite_variation_local_martingale\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}\n    (hM : IsLocalMartingale M 𝓕 P) (hadapt : StronglyAdapted 𝓕 M)\n    (hcont : ∀ ω, Continuous fun t ↦ M t ω)\n    (hbv : ∀ ω, LocallyBoundedVariationOn (fun t ↦ M t ω) Set.univ)\n    (h0 : ∀ ω, M 0 ω = 0) :\n    ∀ᵐ ω ∂P, ∀ t, M t ω = 0 :=\n  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation hM hadapt hcont hbv h0\n"

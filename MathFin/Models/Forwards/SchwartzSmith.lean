@@ -139,29 +139,12 @@ private lemma deterministic_zero_eq (κ x₀ : ℝ) (t : ℝ≥0) :
     HullWhite.deterministic (fun _ ↦ (0 : ℝ)) κ x₀ (t : ℝ) = x₀ * Real.exp (-(κ * (t : ℝ))) := by
   simp [HullWhite.deterministic, mul_comm]
 
+/-- The mass of the Vasicek kernel over `(0, T]`, `integral_exp_neg_mul_sub` as a set integral. -/
 private lemma integral_vasicekKernel_eq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0) :
     ∫ s in Set.Ioc (0 : ℝ) ((T : ℝ)), vasicekKernel κ (T : ℝ) s ∂volume
       = (1 - Real.exp (-(κ * (T : ℝ)))) / κ := by
   rw [← intervalIntegral.integral_of_le T.coe_nonneg]
-  have hd : ∀ u : ℝ, HasDerivAt (fun v ↦ Real.exp (-(κ * ((T : ℝ) - v))) / κ)
-      (vasicekKernel κ (T : ℝ) u) u := by
-    intro u
-    have hh : HasDerivAt (fun v : ℝ ↦ (T : ℝ) - v) (-1) u := by
-      simpa using (hasDerivAt_id u).const_sub (T : ℝ)
-    have hmul : HasDerivAt (fun v : ℝ ↦ -((κ : ℝ) * ((T : ℝ) - v))) κ u := by
-      simpa using hh.const_mul (-(κ : ℝ))
-    have hexp := ((Real.hasDerivAt_exp _).comp u hmul).div_const κ
-    rw [show ∀ x : ℝ, Real.exp x * κ / κ = Real.exp x
-      from fun x ↦ by rw [mul_div_assoc, div_self hκ, mul_one]] at hexp
-    rw [vasicekKernel]
-    exact hexp
-  have hinteg : IntervalIntegrable (vasicekKernel κ (T : ℝ)) volume 0 (T : ℝ) := by
-    apply Continuous.intervalIntegrable
-    unfold vasicekKernel
-    fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x) hinteg]
-  norm_num
-  field_simp
+  exact integral_exp_neg_mul_sub κ T hκ
 
 private lemma norm_vasicekKernelLp_sq (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
     ‖(vasicekKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
@@ -235,10 +218,10 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
     vasicekKernelLp κ hκ.le t with hkeq
   set w : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))) :=
     stepIndicatorLp t (StepIndex.whole t) with hweq
-  set A : ℝ := a * σ₁ with hA
-  set Bc : ℝ := b * ρ * σ₂ with hBc
-  set C : ℝ := b * Real.sqrt (1 - ρ ^ 2) * σ₂ with hC
-  set c₀ : ℝ := a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ)) with hc₀
+  set A : ℝ := a * σ₁
+  set Bc : ℝ := b * ρ * σ₂
+  set C : ℝ := b * Real.sqrt (1 - ρ ^ 2) * σ₂
+  set c₀ : ℝ := a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ))
   have hk2 : ‖k‖ ^ 2 = vasicekSDEVariance 1 κ (t : ℝ) := by
     rw [hkeq]; exact norm_vasicekKernelLp_sq κ hκ t
   have hkw : ⟪k, w⟫_ℝ = (1 - Real.exp (-(κ * (t : ℝ)))) / κ := by
