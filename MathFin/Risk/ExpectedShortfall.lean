@@ -103,7 +103,7 @@ variable [IsProbabilityMeasure P]
 lemma integral_max_sub_eq_setIntegral_valueAtRisk (hX : AEMeasurable X P) (c : ℝ) :
     ∫ ω, max (X ω - c) 0 ∂P = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 := by
   calc ∫ ω, max (X ω - c) 0 ∂P = ∫ x, max (x - c) 0 ∂P.map X :=
-        (integral_map (f := fun x ↦ max (x - c) 0) hX (by fun_prop)).symm
+        (callTransform_map hX c).symm
     _ = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 :=
         integral_eq_setIntegral_quantile (by fun_prop)
 

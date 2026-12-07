@@ -52,9 +52,10 @@ one to the other.
   `0`: the positive part has a positive mean exactly when `X` can be positive), and the put when
   `X` falls below it.
 * `antitone_integral_call`, `antitone_callTransform`, `lipschitzWith_callTransform`,
-  `continuous_callTransform`, `convexOn_callTransform`: the call transform is nonincreasing, convex and Lipschitz in the
-  strike, with the total mass as constant; `convexOn_integral_call`, `lipschitzWith_integral_call`
-  and `continuous_integral_call` are the statements for a random variable.
+  `continuous_callTransform`, `convexOn_callTransform`: the call transform is nonincreasing,
+  convex and Lipschitz in the strike, with the total mass as constant; `convexOn_integral_call`,
+  `lipschitzWith_integral_call` and `continuous_integral_call` are the statements for a random
+  variable.
 * `tendsto_integral_call_atTop`, `tendsto_callTransform_atTop`: the call transform vanishes at
   large strikes.
 * `lintegral_lintegral_Ioo`: Tonelli for a tail integral,
