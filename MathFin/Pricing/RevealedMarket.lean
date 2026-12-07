@@ -779,7 +779,8 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
     rw [integral_const_mul]
     exact mul_pos (Real.exp_pos _) ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
   ⟨_, _, _,
-    ⟨⟨fun _ _ ↦ rfl⟩, isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
+    ⟨⟨fun _ _ ↦ rfl⟩,
+      isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
       hx₀, .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
       fun _ ω ↦ asset_revealed_nonneg
         (mul_nonneg (Real.exp_pos _).le (le_max_right ω.1 0)) hx₀.le,

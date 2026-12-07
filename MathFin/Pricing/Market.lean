@@ -238,8 +238,8 @@ theorem IsMoneyMarket.of_numeraire_eq_one {M : Market ι Ω} (hN : ∀ t ω, M.n
 theorem deflator_of_numeraire_exp {M : Market ι Ω} {r : ℝ}
     (hN : M.IsMoneyMarket r) (t : ℝ≥0) (ω : Ω) :
     M.deflator t ω = Real.exp (-r * t) := by
-  simp only [deflator_of_numeraire hN.numeraire_eq, NNReal.coe_zero, mul_zero, Real.exp_zero, one_div, neg_mul,
-    Real.exp_neg]
+  simp only [deflator_of_numeraire hN.numeraire_eq, NNReal.coe_zero, mul_zero, Real.exp_zero,
+    one_div, neg_mul, Real.exp_neg]
 
 /-- **A deterministic numéraire prices by a deterministic deflator**: if `N t ω = f t`, the price
 of a contract is its value with the deflator `f 0 / f t`. The money-market, Bachelier,
