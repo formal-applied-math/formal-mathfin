@@ -235,11 +235,10 @@ include hB hBcont
 theorem exists_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ g : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ), Measurable g ∧
       ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T hBmeas φ s ω :=
-  exists_measurable_continuousMap_version
+  exists_measurable_continuousMap_version (K := Set.Icc (0 : ℝ≥0) T)
     (X := fun s ω ↦ itoContinuousMod T hBmeas φ s ω)
     (fun s ↦ measurable_itoContinuousMod T hBmeas φ s)
-    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦
-      h.comp_continuous continuous_subtype_val Subtype.property)
+    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦ h.restrict)
 
 /-- The random path of the continuous modification of `φ ● B` (a chosen measurable version). -/
 def itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ) :=
