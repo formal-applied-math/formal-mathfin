@@ -204,7 +204,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
     filter_upwards [hfF] with u hu
     calc ∫ ω, ‖f (u, ω)‖ ∂μ
         = ∫ ω, ‖CommonPathCLM.itoPathCLM hB T hBmeas hBcont (φ u) ω‖ ∂μ :=
-          integral_congr_ae (hu.mono fun ω h ↦ by rw [h])
+          integral_congr_ae (hu.mono fun ω h ↦ congrArg (‖·‖) h)
       _ ≤ ‖CommonPathCLM.itoPathCLM hB T hBmeas hBcont (φ u)‖ :=
           CommonPathCLM.integral_norm_le_norm_lp_two _
       _ ≤ 2 * ‖φ u‖ := CommonPathCLM.norm_itoPathCLM_apply_le hB T hBmeas hBcont (φ u)
@@ -212,7 +212,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
     refine (integrable_prod_iff hfm.norm.aestronglyMeasurable).2 ⟨?_, ?_⟩
     · filter_upwards [hfF] with u hu
       exact ((Lp.memLp (CommonPathCLM.itoPathCLM hB T hBmeas hBcont (φ u))).integrable
-        one_le_two).norm.congr (hu.mono fun ω h ↦ by rw [h])
+        one_le_two).norm.congr (hu.mono fun ω h ↦ congrArg (‖·‖) h.symm)
     · refine Integrable.mono' (hφ.norm.const_mul 2)
         (hfm.norm.norm.integral_prod_right').aestronglyMeasurable ?_
       filter_upwards [hnorm] with u hu
