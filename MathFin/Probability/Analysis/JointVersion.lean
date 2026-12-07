@@ -17,7 +17,8 @@ A family `F : A → Lp E p μ` of equivalence classes, indexed by a measurable s
 family of functions only modulo `μ`-null sets, one null set for each `u`. A parameter integral
 `∫ F u dν(u)` read pointwise in `ω` (stochastic Fubini, disintegration, Itô integrals depending on
 a parameter) needs one function `f : A × Ω → E` that is measurable in `(u, ω)` jointly and
-represents every `F u`. Neither Mathlib nor BrownianMotion has this for `Lp`-valued families.
+represents every `F u`. Neither Mathlib nor BrownianMotion has this for `Lp`-valued families at
+the pinned versions.
 
 `Lp.exists_jointVersion` proves it for a strongly measurable `F` (the `ν`-a.e. form for an
 a.e. strongly measurable `F` is `Lp.exists_jointVersion_ae`). The proof selects, for each `k`,

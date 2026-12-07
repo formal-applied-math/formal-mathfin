@@ -480,10 +480,11 @@ attribute [blueprint "thm:stochastic-fubini"
 
 attribute [blueprint "thm:stochastic-fubini-process"
   (title := "Stochastic Fubini for the integral process")
-  (statement := /-- For a Bochner-integrable family $\varphi : A \to L^2$ of integrands on $[0,T]$
-  with jointly integrable representatives $\psi$, the Itô integral processes of $\varphi_u$ have
-  versions $X_u$ that are jointly measurable in $(u, \omega)$ and continuous in $t$, such that
-  almost surely, at every $t \le T$ at once, $\int X_u(t)\,d\nu(u)$ is the continuous
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths and $T > 0$. For a
+  Bochner-integrable family $\varphi : A \to L^2$ of integrands on $[0,T]$ with jointly integrable
+  representatives $\psi$, the Itô integral processes of $\varphi_u$ have versions $X_u$, for
+  $\nu$-almost every $u$, that are jointly measurable in $(u, \omega)$ and continuous in $t$, such
+  that almost surely, at every $t \le T$ at once, $\int X_u(t)\,d\nu(u)$ is the continuous
   modification of the integral process of the integrated integrand $g$. The versions come from
   making the integral path a continuous linear map into $L^2(\Omega; C([0,T]))$
   (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of

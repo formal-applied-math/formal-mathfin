@@ -53,8 +53,9 @@ non-Brownian or non-`L²` integrator.
   time of a countable dense set agree a.s. at all times of `[0, T]`.
 * `stochFubini_process`: the pathwise-in-`t` identity for given continuous, jointly measurable,
   dominated versions.
-* `stochFubini_exists_versions`: such versions exist for every Bochner integrable `φ`, so the
-  pathwise-in-`t` identity holds with no hypothesis on the versions.
+* `stochFubini_exists_versions`: such versions exist for every Bochner integrable `φ` with jointly
+  integrable representatives, over a Brownian motion with continuous paths, so the pathwise-in-`t`
+  identity holds with no hypothesis on the versions.
 
 ## References
 

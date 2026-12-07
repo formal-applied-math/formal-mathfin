@@ -61,8 +61,9 @@ once for any continuous linear map, and each integral is an instance.
   integrated integrand in `L²(μ)`; for **given** jointly measurable, dominated, continuous
   versions of the integral processes, almost surely and for all `t ≤ T` at once, their parameter
   integral is the continuous version of the process of the integrated integrand; and such versions
-  exist for every Bochner integrable family `φ`, so the pathwise identity holds with no hypothesis
-  on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
+  exist for every Bochner integrable family `φ` with jointly integrable representatives `ψ`, over a
+  Brownian motion with continuous paths and `0 < T`, so the pathwise identity holds with no
+  hypothesis on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
   continuous linear map `L²(trim_T) →L Lp C([0,T], ℝ) 2 μ` of norm at most `2` (Doob), and
   `Lp.exists_jointVersion_ae` (`Probability/Analysis/JointVersion.lean`), a jointly measurable
   version of an `Lp`-valued family. Corpus entry `sc-stochastic-fubini-process`.
