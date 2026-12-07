@@ -114,16 +114,16 @@ theorem continuous_variationOnFromTo_of_continuous {g : ℝ≥0 → ℝ} (hg : C
   refine continuous_iff_continuousAt.2 fun x ↦ ?_
   have hBV : BoundedVariationOn g (Icc 0 (x + 1)) := by
     simpa only [univ_inter] using hbv 0 (x + 1) (mem_univ _) (mem_univ _)
-  have hx : x ∈ Icc (0 : ℝ≥0) (x + 1) := ⟨zero_le _, (lt_add_one x).le⟩
+  have hx : x ∈ Icc (0 : ℝ≥0) (x + 1) := ⟨zero_le, (lt_add_one x).le⟩
   have heq (y : ℝ≥0) (hy : y ∈ Icc (0 : ℝ≥0) (x + 1)) :
       variationOnFromTo g univ 0 y = variationOnFromTo g (Icc 0 (x + 1)) 0 y := by
-    simp only [variationOnFromTo, if_pos (zero_le y), univ_inter,
+    simp only [variationOnFromTo, if_pos (show (0 : ℝ≥0) ≤ y from zero_le), univ_inter,
       inter_eq_right.2 (Icc_subset_Icc_right hy.2)]
   have hcw : ContinuousWithinAt (variationOnFromTo g (Icc 0 (x + 1)) 0) (Icc 0 (x + 1)) x :=
-    (hBV.continuousWithinAt_variationOnFromTo_iff (a := 0) ⟨le_rfl, zero_le _⟩ hx).2
+    (hBV.continuousWithinAt_variationOnFromTo_iff (a := 0) ⟨le_rfl, zero_le⟩ hx).2
       hg.continuousWithinAt
   exact (hcw.congr heq (heq x hx)).continuousAt (mem_of_superset
-    (Iio_mem_nhds (lt_add_one x)) fun y hy ↦ ⟨zero_le _, le_of_lt hy⟩)
+    (Iio_mem_nhds (lt_add_one x)) fun y hy ↦ ⟨zero_le, le_of_lt hy⟩)
 
 /-- On `[0, u]` the variation of a path of locally bounded variation is the (finite) variation
 process at `u`. -/
@@ -132,7 +132,7 @@ theorem eVariationOn_Icc_eq_ofReal_variationProcess {M : ℝ≥0 → Ω → ℝ}
     eVariationOn (fun t ↦ M t ω) (Icc 0 u) = ENNReal.ofReal (variationProcess M 0 u ω) := by
   have h := hbv 0 u (mem_univ _) (mem_univ _)
   rw [univ_inter] at h
-  rw [variationProcess_eq_toReal_eVariationOn_Icc M (zero_le u) ω, ENNReal.ofReal_toReal h]
+  rw [variationProcess_eq_toReal_eVariationOn_Icc M (zero_le) ω, ENNReal.ofReal_toReal h]
 
 /-- `t ↦ (t ∧ c)`, read back in `ℝ≥0`, is monotone. -/
 theorem monotone_untopA_min (c : WithTop ℝ≥0) :
@@ -230,9 +230,9 @@ theorem integral_sum_sq_increment [IsFiniteMeasure P] (hN : Martingale N 𝓕 P)
       = ∫ ω, N (π n) ω ^ 2 ∂P - ∫ ω, N (π 0) ω ^ 2 ∂P := by
   have hint (k : ℕ) : Integrable (fun ω ↦ (N (π (k + 1)) ω - N (π k) ω) ^ 2) P :=
     integrable_sq_of_abs_le
-      (((hN.stronglyAdapted _).mono (𝓕.le _)).sub
-        ((hN.stronglyAdapted _).mono (𝓕.le _))).aestronglyMeasurable
-      (LevyQuadraticSums.abs_sub_le_two_mul hK _ _)
+      (((hN.stronglyAdapted (π (k + 1))).mono (𝓕.le (π (k + 1)))).sub
+        ((hN.stronglyAdapted (π k)).mono (𝓕.le (π k)))).aestronglyMeasurable
+      (LevyQuadraticSums.abs_sub_le_two_mul hK (π k) (π (k + 1)))
   rw [integral_finsetSum _ fun k _ ↦ hint k]
   exact (Finset.sum_congr rfl fun k _ ↦ integral_sq_increment_eq hN hK (hπ k.le_succ)).trans
     (Finset.sum_range_sub (fun k ↦ ∫ ω, N (π k) ω ^ 2 ∂P) n)
@@ -262,7 +262,7 @@ theorem integral_sq_le_zero_of_martingale_of_variation_le [IsProbabilityMeasure 
       - N (unifPartIcc 0 t n k) ω) ^ 2 ≤ V * LevyQuadraticSums.maxIncr N 0 t n ω := by
     have h1 := eVariationOn.sum_le_of_monotoneOn_Iic (f := fun s ↦ N s ω) (s := Icc 0 t)
       (n := n) ((unifPartIcc_mono 0 t n).monotoneOn _) fun i hi ↦
-        ⟨zero_le _, (unifPartIcc_mono 0 t n hi).trans_eq (unifPartIcc_self (zero_le t) hn)⟩
+        ⟨zero_le, (unifPartIcc_mono 0 t n hi).trans_eq (unifPartIcc_self (zero_le) hn)⟩
     have h2 := h1.trans (hvar ω)
     simp only [edist_dist, Real.dist_eq] at h2
     have h3 : ENNReal.ofReal (∑ k ∈ Finset.range n,
@@ -285,13 +285,15 @@ theorem integral_sq_le_zero_of_martingale_of_variation_le [IsProbabilityMeasure 
           mul_le_mul_of_nonneg_left h2 (LevyQuadraticSums.maxIncr_nonneg (M := N) 0 t n ω)
       _ = V * LevyQuadraticSums.maxIncr N 0 t n ω := mul_comm _ _
   have hsum := integral_sum_sq_increment hN hK (unifPartIcc_mono 0 t n) n
-  rw [unifPartIcc_self (zero_le t) hn, unifPartIcc_zero] at hsum
+  rw [unifPartIcc_self (zero_le) hn, unifPartIcc_zero] at hsum
   have hint : Integrable (fun ω ↦ ∑ k ∈ Finset.range n, (N (unifPartIcc 0 t n (k + 1)) ω
       - N (unifPartIcc 0 t n k) ω) ^ 2) P :=
     integrable_finsetSum _ fun k _ ↦ integrable_sq_of_abs_le
-      (((hN.stronglyAdapted _).mono (𝓕.le _)).sub
-        ((hN.stronglyAdapted _).mono (𝓕.le _))).aestronglyMeasurable
-      (LevyQuadraticSums.abs_sub_le_two_mul hK _ _)
+      (((hN.stronglyAdapted (unifPartIcc 0 t n (k + 1))).mono
+        (𝓕.le (unifPartIcc 0 t n (k + 1)))).sub
+        ((hN.stronglyAdapted (unifPartIcc 0 t n k)).mono
+          (𝓕.le (unifPartIcc 0 t n k)))).aestronglyMeasurable
+      (LevyQuadraticSums.abs_sub_le_two_mul hK (unifPartIcc 0 t n k) (unifPartIcc 0 t n (k + 1)))
   have := integral_mono hint ((hmax n).const_mul V) hpath
   rw [hsum, integral_const_mul] at this
   simpa [h0] using this
@@ -343,16 +345,16 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
     rw [show B t = fun ω ↦ |M t ω| + variationProcess M 0 t ω from funext (hB t)]
     exact (continuous_abs.measurable.comp (hadapt t).measurable).add
       (hadapt.measurable_variationProcess_of_continuous (a := 0)
-        (fun ω ↦ (hcont ω).continuousOn) (zero_le t))
+        (fun ω ↦ (hcont ω).continuousOn) (zero_le))
   have hB0 (ω : Ω) : B 0 ω = 0 := by
     rw [hB, h0 ω, abs_zero, zero_add]
-    exact variationOnFromTo.self 0
+    exact variationOnFromTo.self _ _ _
   have hρ (n : ℕ) : IsStoppingTime 𝓕 (exitTime B (n + 1)) :=
     isStoppingTime_exitTime_of_measurable hBm hBc (n + 1)
   have hpos (n : ℕ) (ω : Ω) : ⊥ < exitTime B (n + 1) ω := by
     refine lt_of_not_ge fun h ↦ ?_
     obtain ⟨s, hs, hge⟩ := (exitTime_le_iff hBc (n + 1) 0 ω).1 h
-    rw [le_antisymm hs.2 (zero_le s), hB0, abs_zero] at hge
+    rw [le_antisymm hs.2 zero_le, hB0, abs_zero] at hge
     exact absurd hge (not_le.2 (by positivity))
   -- up to the exit time, `|M|` and the variation are at most `n + 1`
   have hbound (n : ℕ) (s : ℝ≥0) (ω : Ω) (hs : (s : WithTop ℝ≥0) ≤ exitTime B (n + 1) ω) :
@@ -360,7 +362,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
     have h1 := abs_le_of_le_exitTime hBc (hpos n ω) hs
     rw [hB] at h1
     push_cast at h1
-    have hV0 := variationProcess_nonneg M (zero_le s) ω
+    have hV0 := variationProcess_nonneg M zero_le ω
     have := le_abs_self (|M s ω| + variationProcess M 0 s ω)
     constructor <;> linarith [abs_nonneg (M s ω)]
   have hstop (n : ℕ) (t : ℝ≥0) (ω : Ω) :
@@ -378,8 +380,8 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
         ≤ eVariationOn (fun s ↦ M s ω)
           (Icc 0 (min (t : WithTop ℝ≥0) (exitTime B (n + 1) ω)).untopA) :=
           eVariationOn.comp_le_of_monotoneOn (fun s ↦ M s ω)
-            (fun s ↦ (min (s : WithTop ℝ≥0) (exitTime B (n + 1) ω)).untopA)
-            (hmono.monotoneOn _) fun s hs ↦ ⟨zero_le _, hmono hs.2⟩
+            (fun s : ℝ≥0 ↦ (min (s : WithTop ℝ≥0) (exitTime B (n + 1) ω)).untopA)
+            (hmono.monotoneOn _) fun s hs ↦ ⟨zero_le, hmono hs.2⟩
       _ = ENNReal.ofReal (variationProcess M 0
           (min (t : WithTop ℝ≥0) (exitTime B (n + 1) ω)).untopA ω) :=
           eVariationOn_Icc_eq_ofReal_variationProcess (hbv ω) _
@@ -412,7 +414,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
       fun t _ ↦ hat t
   filter_upwards [ae_all_iff.2 hT] with ω hω t
   obtain ⟨T, hTt⟩ := exists_nat_ge t
-  exact hω T t ⟨zero_le _, hTt⟩
+  exact hω T t ⟨zero_le, hTt⟩
 
 /-- **A continuous local martingale of almost surely locally bounded variation, starting at `0`,
 vanishes**, for a `P`-complete filtration. The set of paths of locally bounded variation is
@@ -433,7 +435,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_ae_locallyBoundedVariation
       subst hG; exact ae_iff.1 hbv
     exact (Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hnull 0).of_compl
   have hadapt' : StronglyAdapted 𝓕 fun t ↦ G.indicator (M t) := fun t ↦
-    (hadapt t).indicator (𝓕.mono (zero_le t) _ hGmeas)
+    (hadapt t).indicator (𝓕.mono (zero_le) _ hGmeas)
   have hcont' (ω : Ω) : Continuous fun t ↦ G.indicator (M t) ω := by
     by_cases hω : ω ∈ G
     · simp only [Set.indicator_of_mem hω]
