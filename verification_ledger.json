@@ -3660,9 +3660,9 @@
     "mf-hjm-expected-discount": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-07",
-      "elapsed_s": 2.8,
-      "input_hash": "016dadbc187acfc28b1ddcc42d6bd870de48db3b841cd91f811ca38583609d54",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 2.4,
+      "input_hash": "7f7ed5657981a036a19e374d165e4933a6852f7f952aedf1eab00da47943e883",
+      "verified_at_commit": "623d3ab"
     },
     "mf-hjm-fixed-flows": {
       "benchmark_file": "interest_rates.json",
@@ -3688,16 +3688,16 @@
     "mf-hjm-holee-expected-discount": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-07",
-      "elapsed_s": 2.7,
-      "input_hash": "36b774d6f4ac0cecf8bb906a6be3d4a85b47d9344de73ab44da2d5426a34fd23",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "66dfc0d85fb1ed7c24e4a3f2cb50046809afce39c8e7f8a6dd3aacbf4074f0e5",
+      "verified_at_commit": "623d3ab"
     },
     "mf-hjm-log-bond-dynamics-fixed-time": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-07",
-      "elapsed_s": 1.8,
-      "input_hash": "742f388abc2ad546618996ebb421dd692e49132d16362f24cd9611118390fc6c",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "f4effb2c5eb6e9245b3fcc2e20a39d18293ab6fffe1ad72f992101790d4eb253",
+      "verified_at_commit": "623d3ab"
     },
     "mf-hjm-log-bond-pathwise": {
       "benchmark_file": "interest_rates.json",
@@ -7041,30 +7041,30 @@
     "sc-stochastic-fubini-clm": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-07",
-      "elapsed_s": 2.0,
-      "input_hash": "f62d16aba941def1664ab19bc6b6bd0a9ba11b87a4aca18a5471659c6c8f30a8",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "4f711f76f7ae49a06cf78bbefd37107d84c34acd6766ce790885e6b264f19e26",
+      "verified_at_commit": "623d3ab"
     },
     "sc-stochastic-fubini-ito": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-07",
-      "elapsed_s": 2.6,
-      "input_hash": "13879e3187e74ce1ebd392c983cce381f09a293343fbf890d6704c877ad4ec6b",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "d130a066d6ba376a695eea83114b7f2fb7d14cd5932e2035441704c37d17b7e8",
+      "verified_at_commit": "623d3ab"
     },
     "sc-stochastic-fubini-process": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-07",
-      "elapsed_s": 1.8,
-      "input_hash": "6ba27dd6a2c344301b11e5bd282073b7015fcb950314cc08c247b73fdb40b4e9",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "356b8a227218168c6a48c21b5a4d4a9096a01702482396c90308cdca8fd72019",
+      "verified_at_commit": "623d3ab"
     },
     "sc-stochastic-fubini-wiener": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-07",
-      "elapsed_s": 2.7,
-      "input_hash": "5c05683d32f9feb9bcce59f776f84c05e441a0bd545915e3115a738bb8ddfb57",
-      "verified_at_commit": "05b76cc"
+      "elapsed_s": 1.7,
+      "input_hash": "b1ebfc17ff0cb86b1446812b1e725869d39fc3015d10462cd61cda906f6fc833",
+      "verified_at_commit": "623d3ab"
     },
     "sc-stochastic-integral-filtration-lift": {
       "benchmark_file": "stochastic_calculus.json",
