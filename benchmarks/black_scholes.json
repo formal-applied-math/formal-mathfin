@@ -2134,6 +2134,28 @@
       }
     },
     {
+      "id": "mf-monte-carlo-sample-mean-consistency",
+      "name": "Consistency of the Monte Carlo Sample Mean for Draws in Any Measurable Space",
+      "domain": "mathematical_finance",
+      "description": "For pairwise independent, identically distributed draws Z_i in an arbitrary measurable space and a measurable payoff H with H(Z_0) integrable, the sample mean (1/n)Σ_{i<n} H(Z_i) converges almost surely to E[H(Z_0)]. Etemadi's strong law (Mathlib) composed with the payoff. The mean is not identified with a price here, and the central limit theorem (also proved in the module, under full independence) is not part of this entry.",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.MonteCarlo\n\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped Topology\nopen MathFin.MonteCarlo\n\n/-- **The Monte Carlo sample mean converges almost surely** to the payoff's mean, for pairwise\nindependent, identically distributed draws in any measurable space. Re-export of\n`MathFin.MonteCarlo.sampleMean_tendsto_ae`. -/\ntheorem monte_carlo_sample_mean_consistency {Ω E : Type*} {mΩ : MeasurableSpace Ω}\n    {mE : MeasurableSpace E} {μ : Measure Ω} {Z : ℕ → Ω → E} {H : E → ℝ} (hH : Measurable H)\n    (hint : Integrable (fun ω ↦ H (Z 0 ω)) μ) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)\n    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z)) :\n    ∀ᵐ ω ∂μ, Tendsto (fun n ↦ sampleMean H Z n ω) atTop (𝓝 (∫ ω', H (Z 0 ω') ∂μ)) :=\n  sampleMean_tendsto_ae hH hint hid hindep\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), §1.1",
+        "citations": [
+          {
+            "key": "Glasserman2003",
+            "locator": "§1.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.MonteCarlo.sampleMean_tendsto_ae (MathFin/Probability/Laws/MonteCarlo.lean), itself Mathlib's strong_law_ae_real applied to H ∘ Z i, with pairwise independence and identical distribution transported through the measurable payoff H. SCOPE: almost-sure convergence only; no rate, no variance reduction, no identification of the limit with a price (the Black–Scholes readings are mf-monte-carlo-put-call-consistency and mf-monte-carlo-call-clt-variance)."
+      }
+    },
+    {
       "id": "mf-mc-greeks-euler-step",
       "name": "Monte Carlo Greeks for the European Call and the Euler Step for GBM",
       "domain": "mathematical_finance",

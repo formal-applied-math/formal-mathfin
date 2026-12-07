@@ -2729,6 +2729,10 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.tendsto_empiricalCDF_ae
 
+/-- info: 'MathFin.MonteCarlo.sampleMean_tendsto_ae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.MonteCarlo.sampleMean_tendsto_ae
+
 /-- info: 'MathFin.compoundPoisson_mgf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.compoundPoisson_mgf
