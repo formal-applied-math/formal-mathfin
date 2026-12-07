@@ -165,8 +165,8 @@ Raphael Coelho maintains the library, with contributions from:
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
 - [Tasqo](https://github.com/Tasqo): implied volatility at large strikes and Piterbarg's
-  conjecture (Gulisashvili's formula, the criterion by sharp rises of the scale and a
-  counterexample), and the market of a value revealed at a random time.
+  conjecture in the form of Gulisashvili's formula (55) (his theorem, the criterion by sharp rises
+  of the scale and a counterexample), and the market of a value revealed at a random time.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.

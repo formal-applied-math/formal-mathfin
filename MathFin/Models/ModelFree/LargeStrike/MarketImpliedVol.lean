@@ -1,14 +1,15 @@
 /-
 Copyright (c) 2026 Tasqo. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tasqo
+Authors: Tasqo, Raphael Coelho
 -/
 module
 
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Models.BlackScholes.ImpliedVolExistence
-public import MathFin.Models.ModelFree.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.StockPriceModel
 public import MathFin.Pricing.Parity
 public import MathFin.Probability.Laws.CallTransform
 
@@ -47,16 +48,17 @@ about the implied volatility of a terminal law is a statement about a market.
 
 ## Main results
 
-* `Market.IsPricingMeasure.price_pay_obs_pos`,
-  `Market.IsPricingMeasure.price_europeanCall_lt_price_pay_obs`: when the asset at `T` is
-  nonnegative and can be positive, it has a positive price and a call struck at `K > 0` is worth
-  less than it.
+* `Market.IsPricingMeasure.price_europeanCall_lt_price_pay_obs`: when the asset at `T` is
+  nonnegative and can be positive (so it has a positive price,
+  `Market.IsPricingMeasure.price_pay_obs_pos`), a call struck at `K > 0` is worth less than it.
 * `Market.IsPricingMeasure.existsUnique_impliedVol`: existence and uniqueness of the implied
   volatility of a call struck inside the range of the asset.
-* `Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol`,
-  `Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol`: an unbounded nonnegative asset has
-  an implied volatility at all large strikes; so does the asset of a stock-price model, at every
-  positive maturity.
+* `Market.IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol`,
+  `Market.IsStockPriceModel.isLargeStrikeImpliedVol_impliedVol`: for an unbounded nonnegative
+  asset, and for the asset of a stock-price model at every positive maturity, the library's
+  `impliedVol` of the calls is an implied volatility at all large strikes;
+  `Market.IsPricingMeasure.exists_isLargeStrikeImpliedVol` and
+  `Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol` state that one exists.
 * `Market.limsup_impliedVol_eq`: if the call prices decay like `exp (−ℓ · w K)`, then
   `limsup I K · √(w K) / log K = 1 / √(2 T ℓ)`.
 * `Market.IsLargeStrikeImpliedVol.eventuallyEq`: two implied volatilities at large strikes agree
@@ -88,18 +90,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 variable {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}
 
 /-! ### The asset and the call -/
-
-/-- **An asset that can be worth something has a positive price.** Under the money-market
-numéraire and a pricing measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost
-surely and positive with positive `Q`-probability, then the claim that delivers it at `T` is worth
-`e^{−rT} 𝔼_Q[S_T] > 0`. -/
-theorem IsPricingMeasure.price_pay_obs_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
-    (h0 : Q {ω | 0 < M.asset () T ω} ≠ 0) : 0 < M.price Q (.pay T (.obs () T)) := by
-  rw [price_pay_obs_of_numeraire_exp hN]
-  exact mul_pos (exp_pos _) ((integral_pos_iff_support_of_nonneg_ae hnn
-    (hQ.integrable_asset_of_numeraire_exp hN)).2 ((pos_iff_ne_zero.2 h0).trans_le
-      (measure_mono fun ω hω ↦ (ne_of_gt hω : M.asset () T ω ≠ 0))))
 
 /-- **The call is worth less than the asset.** Under the money-market numéraire and a pricing
 measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost surely and positive with
@@ -196,14 +186,18 @@ theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
   · rw [price_europeanCall_of_numeraire_exp hN]
     exact mul_pos (exp_pos _) hC0
 
-/-- **An unbounded nonnegative asset has an implied volatility at all large strikes.** Under the
+/-- **The canonical implied volatility is an implied volatility at all large strikes.** Under the
 money-market numéraire and a pricing measure `Q` up to `T > 0`, if the asset at `T` is nonnegative
-almost surely and exceeds every level with positive `Q`-probability, then the calls have a
-Black–Scholes implied volatility at every large strike. -/
-theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure T Q)
+almost surely and exceeds every level with positive `Q`-probability, then at every large strike
+the library's `impliedVol` of the call price, with the price of the asset delivered at `T` as spot,
+is a positive volatility that prices the call: `IsLargeStrikeImpliedVol` holds for it. The
+statements about an arbitrary `I` with `IsLargeStrikeImpliedVol` therefore apply to it
+(`IsLargeStrikeImpliedVol.eventuallyEq`: it is the only one, at large strikes). -/
+theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hT : 0 < T) (hsupp : ∀ K, Q {ω | K < M.asset () T ω} ≠ 0) :
-    ∃ I, M.IsLargeStrikeImpliedVol Q r T I := by
+    M.IsLargeStrikeImpliedVol Q r T fun K ↦
+      MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) := by
   have := hQ.isProb
   -- a level the asset falls below with positive probability
   obtain ⟨n, hn⟩ : ∃ n : ℕ, 0 < Q {ω | M.asset () T ω < n} :=
@@ -212,21 +206,38 @@ theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure
         let ⟨n, hn⟩ := exists_nat_gt (M.asset () T ω)
         mem_iUnion.2 ⟨n, hn⟩, measure_univ]
       exact one_ne_zero)
-  have h (K : ℝ) (hK : max (n : ℝ) 1 ≤ K) :=
+  refine (eventually_ge_atTop (max (n : ℝ) 1)).mono fun K hK ↦ ?_
+  obtain ⟨σ, ⟨hσ, hC⟩, hu⟩ :=
     (hQ.existsUnique_impliedVol hN hnn hT (one_pos.trans_le ((le_max_right _ _).trans hK))
       (fun h0 ↦ hn.ne' (measure_mono_null
-        (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K)).exists
-  choose! I hI using h
-  exact ⟨I, (eventually_ge_atTop _).mono hI⟩
+        (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K))
+  rw [MathFin.impliedVol_eq_of_existsUnique hσ hC fun σ' h1 h2 ↦ hu σ' ⟨h1, h2⟩]
+  exact ⟨hσ, hC⟩
+
+/-- **An unbounded nonnegative asset has an implied volatility at all large strikes**: the
+canonical one (`IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol`). -/
+theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure T Q)
+    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hT : 0 < T) (hsupp : ∀ K, Q {ω | K < M.asset () T ω} ≠ 0) :
+    ∃ I, M.IsLargeStrikeImpliedVol Q r T I :=
+  ⟨_, hQ.isLargeStrikeImpliedVol_impliedVol hN hnn hT hsupp⟩
 
 /-- **A stock-price model has an implied volatility at all large strikes, at every positive
-maturity.** Its asset is nonnegative, and at the maturity it exceeds every level with positive
-probability, because every call is worth something
+maturity**, the canonical one. Its asset is nonnegative, and at the maturity it exceeds every
+level with positive probability, because every call is worth something
 (`IsStockPriceModel.measure_lt_asset_ne_zero`). -/
+theorem IsStockPriceModel.isLargeStrikeImpliedVol_impliedVol {x₀ : ℝ}
+    (h : M.IsStockPriceModel Q r x₀) (hT : 0 < T) :
+    M.IsLargeStrikeImpliedVol Q r T fun K ↦
+      MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) :=
+  (h.isPricingMeasure T).isLargeStrikeImpliedVol_impliedVol h.numeraire_eq
+    (.of_forall (h.asset_nonneg T)) hT (h.measure_lt_asset_ne_zero hT)
+
+/-- A stock-price model has an implied volatility at all large strikes, at every positive
+maturity. -/
 theorem IsStockPriceModel.exists_isLargeStrikeImpliedVol {x₀ : ℝ}
     (h : M.IsStockPriceModel Q r x₀) (hT : 0 < T) : ∃ I, M.IsLargeStrikeImpliedVol Q r T I :=
-  (h.isPricingMeasure T).exists_isLargeStrikeImpliedVol h.numeraire_eq
-    (.of_forall (h.asset_nonneg T)) hT (h.measure_lt_asset_ne_zero hT)
+  ⟨_, h.isLargeStrikeImpliedVol_impliedVol hT⟩
 
 /-- **The large-strike `limsup` of the implied volatility of a market's calls.** Let
 `w K / log K → ∞`, let the asset delivered at `T > 0` have a positive price, and let `I` be an

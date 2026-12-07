@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
@@ -80,15 +80,9 @@ theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
-  have hint := hQ.integrable_asset hN
-  have hF : M.price Q (.pay T (.obs () T)) = ∫ ω, M.asset () T ω ∂Q := by
-    simp [price, Contract.value_pay, Payoff.eval, scenarioAt, deflator, hN]
-  rw [hF]
-  refine (integral_pos_iff_support_of_nonneg (fun ω ↦ (hpos ω).le) hint).2 ?_
-  have hsupp : Function.support (M.asset () T) = univ :=
-    eq_univ_of_forall fun ω ↦ (hpos ω).ne'
-  rw [hsupp, measure_univ]
-  exact one_pos
+  refine hQ.price_pay_obs_pos (r := 0) (fun t ω ↦ by simp [hN]) (.of_forall fun ω ↦ (hpos ω).le) ?_
+  rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
+  exact one_ne_zero
 
 /-- **A pricing measure gives a normalised call price function.** In a market with unit numéraire
 and a positive asset, priced at `T` by `Q`, the forward `F` of the asset is its price, and the

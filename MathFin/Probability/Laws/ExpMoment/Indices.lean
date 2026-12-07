@@ -400,7 +400,6 @@ theorem lintegral_tail_lt_top_of_integral_call_le [IsFiniteMeasure ρ]
           (Real.log_lt_iff_lt_exp (div_pos hC₀pos (hCpos u))).1 (by linarith)
         rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (exp_pos _)]
         rwa [div_lt_iff₀ (hCpos u), mul_comm] at h1
-      classical
       refine mem_iUnion.2 ⟨Nat.find hex, ?_, Nat.find_spec hex⟩
       refine csInf_le (hBbdd _) ⟨hu.le, ?_⟩
       rcases Nat.eq_zero_or_pos (Nat.find hex) with h0 | h0

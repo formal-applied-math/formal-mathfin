@@ -6,14 +6,14 @@ Authors: Tasqo
 module
 
 public import MathFin.Probability.Analysis.LogDominated
-public import MathFin.Probability.Laws.SpreadAtoms
+public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
 public import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
 # Sharp rises of a scale, and when the two exponential-moment indices agree
 
 Let `w` be a scale that is nondecreasing and nonnegative on `(0, ∞)` and dominates the
-logarithm. Gulisashvili proved that the two indices of `ExpMomentIndices.lean` agree, for every
+logarithm. Gulisashvili proved that the two indices of `Indices.lean` agree, for every
 law on the nonnegative reals, when for each `ε > 0` eventually
 
 `exp ((1 − ε) · w x) ≤ ∫_0^x exp (w u) du`

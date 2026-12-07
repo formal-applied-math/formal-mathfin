@@ -5,6 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
+public import MathFin.Models.BlackScholes.ImpliedVolatility
 public import MathFin.Models.BlackScholes.PDE
 public import MathFin.Probability.Analysis.DerivOfDeriv
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
@@ -210,17 +211,14 @@ theorem exp_mul_pdf_dmi {k w : ℝ} (hw : 0 < w) :
     show k + -(dmi k w) ^ 2 / 2 = -(dpl k w) ^ 2 / 2 from by linarith [hsq]]
 
 /-- **`d₁` in `(k, w)` coordinates**: at zero rates and strike `K = F·e^k`, `bsd1` is the upper
-standardized normal argument `d₊(k, σ²T)`. -/
+standardized normal argument `d₊(k, σ²T)` (the case `r = 0` of `bsd1_eq_neg_sub`). -/
 theorem bsd1_eq_dpl {F k σ T : ℝ} (hF : F ≠ 0) (hσ : 0 < σ) (hT : 0 < T) :
     bsd1 F (F * Real.exp k) 0 σ T = dpl k (σ ^ 2 * T) := by
-  have hlog : Real.log (F / (F * Real.exp k)) = -k := by
-    rw [show F / (F * Real.exp k) = (Real.exp k)⁻¹ by field_simp, Real.log_inv, Real.log_exp]
-  have hden : σ * Real.sqrt T ≠ 0 := mul_ne_zero hσ.ne' (Real.sqrt_pos.mpr hT).ne'
-  have hsplit : Real.sqrt (σ ^ 2 * T) = σ * Real.sqrt T := by
-    rw [Real.sqrt_mul (sq_nonneg σ) T, Real.sqrt_sq hσ.le]
-  unfold bsd1 dpl
-  rw [hlog, hsplit]
-  field_simp [hden]
+  have hv : 0 < σ * Real.sqrt T := mul_pos hσ (Real.sqrt_pos.2 hT)
+  rw [bsd1_eq_neg_sub F (F * Real.exp k) 0 hσ.ne' hT, mul_div_cancel_left₀ _ hF, Real.log_exp,
+    dpl, show σ ^ 2 * T = (σ * Real.sqrt T) ^ 2 by rw [mul_pow, Real.sq_sqrt hT.le],
+    Real.sqrt_sq hv.le]
+  field_simp
   ring
 
 /-- **The `(k, w)` unfolding**: at zero rates with `K = F·e^k`, the `bsV`
