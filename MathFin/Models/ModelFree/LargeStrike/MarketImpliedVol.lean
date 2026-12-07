@@ -211,6 +211,7 @@ theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMea
     (hQ.existsUnique_impliedVol hN hnn hT (one_pos.trans_le ((le_max_right _ _).trans hK))
       (fun h0 ↦ hn.ne' (measure_mono_null
         (fun ω hω ↦ hω.trans_le ((le_max_left _ _).trans hK)) h0)) (hsupp K))
+  dsimp only
   rw [MathFin.impliedVol_eq_of_existsUnique hσ hC fun σ' h1 h2 ↦ hu σ' ⟨h1, h2⟩]
   exact ⟨hσ, hC⟩
 
