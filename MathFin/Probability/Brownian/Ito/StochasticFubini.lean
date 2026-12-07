@@ -223,7 +223,8 @@ theorem measurable_toLp_kernel {α X : Type*} [MeasurableSpace α] [MeasurableSp
 `Lp ℝ 2 τ` for every measure `ν` on the parameter space. -/
 theorem aestronglyMeasurable_toLp_kernel {α X : Type*} {mα : MeasurableSpace α}
     [MeasurableSpace X] [MeasurableSpace.CountablyGenerated X] {τ : Measure X} [SFinite τ]
-    {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ) (ν : Measure α) :
+    {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ)
+    (ν : Measure α) :
     AEStronglyMeasurable (fun a ↦ (hmem a).toLp (k a)) ν := by
   letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
   haveI : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩

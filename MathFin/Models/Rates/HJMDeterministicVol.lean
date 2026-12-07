@@ -184,7 +184,8 @@ private lemma integrable_detKernelLp (hσ : ∀ s u ω, M.vol s u ω = σ s u) {
       (timeMeasure.restrict (Ioc 0 T)) :=
     aestronglyMeasurable_toLp_kernel (k := detTrunc σ) hdt (M.memLp_detTrunc hσ) _
   rw [← integrable_norm_iff hKmeas]
-  refine Integrable.mono' ((integrable_const (1 : ℝ)).add (M.integrable_integral_sq_detTrunc hσ hσ2))
+  refine Integrable.mono'
+    ((integrable_const (1 : ℝ)).add (M.integrable_integral_sq_detTrunc hσ hσ2))
     hKmeas.norm (Filter.Eventually.of_forall fun w ↦ ?_)
   have h1 := lp_two_norm_sq (M.detKernelLp hσ w)
   have h2 : ∫ v, (M.detKernelLp hσ w v) ^ 2 ∂(timeMeasureT H)

@@ -209,7 +209,8 @@ noncomputable def hoLee : HJMModel μ hB hBmeas H where
     ((by fun_prop : Continuous fun s : ℝ≥0 ↦ σ ^ 2 * ((T : ℝ) - s)).integrableOn_Icc
       (a := 0) (b := H)).mono_set Set.Ioc_subset_Icc_self
   fwd_integrable := fun t ω ↦
-    ((by unfold hoLeeFwd; fun_prop : Continuous fun u : ℝ≥0 ↦ hoLeeFwd σ f₀ B t u ω).integrableOn_Icc
+    ((by unfold hoLeeFwd; fun_prop :
+      Continuous fun u : ℝ≥0 ↦ hoLeeFwd σ f₀ B t u ω).integrableOn_Icc
       (a := t) (b := H)).mono_set Set.Ioc_subset_Icc_self
   shortRate_integrable := fun ω ↦ by
     have := hBc ω

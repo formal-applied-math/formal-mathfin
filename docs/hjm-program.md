@@ -91,6 +91,14 @@ once for any continuous linear map, and each integral is an instance.
   `𝔼[D(t)] = P(0,t)`: the pricing hypothesis of `value_fixedFlows_hjm`, from the fixed-time
   log-bond dynamics at `T = t` and the Wiener exponential moment. Corpus entry
   `mf-hjm-expected-discount`.
+* `HJMModel.integral_discount_eq_of_detVol` (`Models/Rates/HJMDeterministicVol.lean`): the same
+  conclusion with the integrability hypotheses derived from a deterministic square integrable
+  volatility `σ` (the joint measurability of the stochastic term and the drift integrability stay
+  hypotheses).
+* `HJM.hoLee` (`Models/Rates/HJMHoLee.lean`): the Ho–Lee forward curve as an `HJMModel`, with the
+  drift condition, `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`, the coupon bond value, and the equality with the
+  short-rate bond price of `HoLeeBondPrice.lean` for the induced curve. Corpus entry
+  `mf-hjm-holee-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
