@@ -176,7 +176,7 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
         (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2⁻¹ : ℝ)) (by norm_num) (by norm_num))
       rwa [ENNReal.ofReal_zero] at this
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hzero
-      (fun k ↦ _root_.zero_le _) fun k ↦ ?_
+      (fun k ↦ zero_le) fun k ↦ ?_
     rw [eLpNorm_coeFn_sub]
     refine ENNReal.ofReal_le_ofReal ?_
     rw [← _root_.dist_eq_norm, dist_comm]
@@ -193,7 +193,7 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
     exact eLpNorm_sub_le Fact.out
   have hzero : eLpNorm (⇑(F u) - fun ω ↦ limUnder atTop fun k ↦ (d (idx k u) : Ω → E) ω) p μ
       = 0 := by
-    refine le_antisymm ?_ (_root_.zero_le _)
+    refine le_antisymm ?_ (zero_le)
     simpa using le_of_tendsto_of_tendsto' tendsto_const_nhds (hF'.add hL') hle
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   have hae_eq := (eLpNorm_eq_zero_iff hp0).1 hzero
