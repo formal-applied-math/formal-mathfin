@@ -746,6 +746,29 @@
       }
     },
     {
+      "id": "mf-one-factor-ends-pd-shift",
+      "name": "The Ends of the One-Factor Family: Pointwise Limits in rho and pi, and the Risk-Neutral Probability Shift",
+      "description": "Pointwise limits of the one-factor Gaussian threshold family at the ends of its parameters, and the drift shift of the Merton-KMV default probability. As rho approaches 0 from either side, oneFactorPD pi rho f and asrfQuantile pi rho alpha tend to the constant pi, for pi in (0, 1). As rho approaches 1 from below, oneFactorPD pi rho f tends to 1 on f < Phi^-1(pi), to 0 on Phi^-1(pi) < f, and to 1/2 at f = Phi^-1(pi); asrfQuantile pi rho alpha tends to 1 when 1 - alpha < pi, to 0 when pi + alpha < 1, and to 1/2 when pi + alpha = 1, with pi and alpha in (0, 1). As pi approaches 0 from above or 1 from below, both objects tend to 0 or 1 at every rho < 1. The KMV-Merton distance to default at the drift m equals the one at the rate r displaced by (m - r) sqrt(T)/sigma, so kmvPD V0 F r sigma T = Phi(Phi^-1(kmvPD V0 F m sigma T) + (m - r) sqrt(T)/sigma); under a pre-Brownian measure the physical default probability 1 - mu{V_T > F} restates through the same identity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.OneFactorEnds\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology MathFin\n\n/-- The perfect-correlation end of the one-factor family: above the default threshold the\nconditional default probability vanishes as rho to 1. -/\ntheorem one_factor_end_rho_one {π f : ℝ} (hf : PhiInv π < f) :\n    Tendsto (fun ρ : ℝ => oneFactorPD π ρ f) (𝓝[Iio 1] 1) (𝓝 0) :=\n  oneFactorPD_tendsto_rho_one_gt hf\n\n/-- The risk-neutral probability shift: the Merton-KMV default probability at the risk-free\nrate is the one at the drift displaced by (m - r) sqrt(T)/sigma. -/\ntheorem one_factor_riskNeutral_shift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    kmvPD V_0 F r σ T\n        = Phi (PhiInv (kmvPD V_0 F m σ T) + (m - r) * Real.sqrt T / σ) :=\n  kmvPD_eq_shift V_0 F m r σ T hV hF hσ hT\n"
+      },
+      "metadata": {
+        "reference": "O. Vasicek, Loan portfolio value, Risk 15(12) (2002) 160-162; J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., Pearson 2021, ch. 24",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the fourteen limit and shift theorems in MathFin/Risk/Credit/OneFactorEnds.lean. Parameter domains carried by the statements: the two rho-to-0 limits assume pi in (0, 1); the upper and lower rho-to-1 quantile limits assume pi, alpha in (0, 1), and the boundary rho-to-1 quantile limit assumes alpha in (0, 1) with pi + alpha = 1; the three rho-to-1 oneFactorPD limits and the four pi-end limits are hypothesis-free in pi and alpha (the proofs consume PhiInv pi and PhiInv alpha only as fixed reals). The limits are pointwise statements about the library's oneFactorPD and asrfQuantile objects; Vasicek's eq. (5) sentences are about the large-pool loss distribution F(x; p, rho), whose degenerate laws these pointwise limits express, but F itself is not a library object and is not stated here (the rho-to-1 quantile limit at the boundary alpha = 1 - pi is 1/2, the value of the smoothed quantile family, not a quantile convention of the atom distribution). The paper's equation (6) is stated as p* = N(N^-1(p) + lambda rho_M sqrt T) with lambda the market price of risk and rho_M the firm-market asset correlation; the Lean shift (m - r) sqrt(T)/sigma equals lambda rho_M sqrt T only through the no-arbitrage drift relation m - r = lambda rho_M sigma, which is used in the docstring and not derived."
+      }
+    },
+    {
       "id": "mf-merton-two-equation-calibration",
       "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Admit a Firm Value and Volatility",
       "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is posited as the calibration equation (the equity's delta times the firm volatility, scaled by the leverage); it is not derived from the equity's dynamics. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",
