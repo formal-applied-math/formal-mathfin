@@ -349,7 +349,7 @@ theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
       = integratedMean θ r₀ T - σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
     unfold hoLeeCurve
     rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
-      (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2),
+      (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2), NNReal.coe_zero,
       intervalIntegral.integral_sub hint1 hint2, h2]
     rfl
   rw [hoLee_integral_discount hB hBmeas hBc H σ _ _ hT, bondPrice_eq hB θ σ r₀ T, h1]
