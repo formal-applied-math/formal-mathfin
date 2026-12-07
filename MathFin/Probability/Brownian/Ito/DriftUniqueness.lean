@@ -66,16 +66,16 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 theorem integrableOn_Ioc_of_continuous {f : ℝ≥0 → ℝ} (hf : Continuous f) (t : ℝ≥0) :
     IntegrableOn f (Ioc 0 t) timeMeasure := by
   obtain ⟨N, hN⟩ := LocalisationInMeasure.exists_nat_abs_le_Icc (T := t) hf.continuousOn
-  exact Measure.integrableOn_of_bounded (C := N)
+  exact Measure.integrableOn_of_bounded (M := (N : ℝ))
     (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top) hf.aestronglyMeasurable
     (ae_restrict_of_forall_mem measurableSet_Ioc fun s hs ↦
-      (Real.norm_eq_abs _).trans_le (hN s ⟨zero_le _, hs.2⟩))
+      (Real.norm_eq_abs _).trans_le (hN s ⟨zero_le, hs.2⟩))
 
 /-- The integral over `(0, t]` of a continuous nonnegative function is monotone in `t`. -/
 theorem monotone_setIntegral_Ioc {f : ℝ≥0 → ℝ} (hf : Continuous f) (h0 : ∀ s, 0 ≤ f s) :
     Monotone fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, f s ∂timeMeasure :=
   fun _ t hst ↦ setIntegral_mono_set (integrableOn_Ioc_of_continuous hf t) (ae_of_all _ h0)
-    (Ioc_subset_Ioc_right hst).eventuallyLE
+    HasSubset.Subset.eventuallyLE (Ioc_subset_Ioc_right hst)
 
 /-- **The drift path of a rate with continuous path has locally bounded variation**: it is the
 difference of the integrals of the positive and the negative part of the rate, each monotone in
@@ -142,7 +142,7 @@ theorem isLocalMartingale_iff_drift_eq_zero [IsProbabilityMeasure P] [𝓕.IsCom
     (hdec : ∀ᵐ ω ∂P, ∀ t, X t ω = X 0 ω + driftPath a t ω + M t ω) :
     IsLocalMartingale (fun t ω ↦ X t ω - X 0 ω) 𝓕 P ↔ ∀ᵐ ω ∂P, ∀ s, 0 < s → a s ω = 0 := by
   have hYa : StronglyAdapted 𝓕 fun t ω ↦ X t ω - X 0 ω := fun t ↦
-    (hX t).sub ((hX 0).mono (𝓕.mono (zero_le t)))
+    (hX t).sub ((hX 0).mono (𝓕.mono zero_le))
   have hYc (ω : Ω) : Continuous fun t ↦ X t ω - X 0 ω := (hXc ω).sub continuous_const
   constructor
   · intro hY
@@ -160,7 +160,7 @@ theorem isLocalMartingale_iff_drift_eq_zero [IsProbabilityMeasure P] [𝓕.IsCom
     exact (forall_driftPath_eq_zero_iff h2).1 fun t ↦ by linarith [h1 t, h3 t]
   · intro h
     refine isLocalMartingale_congr_ae hM hYa (fun ω ↦ (hYc ω).isCadlag) ?_
-    show ∀ᵐ ω ∂P, ∀ t, M t ω = X t ω - X 0 ω
+    change ∀ᵐ ω ∂P, ∀ t, M t ω = X t ω - X 0 ω
     filter_upwards [h, ha, hdec] with ω h1 h2 h3 t
     have h0 := (forall_driftPath_eq_zero_iff h2).2 h1 t
     linarith [h3 t]
