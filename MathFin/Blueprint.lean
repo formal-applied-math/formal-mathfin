@@ -240,7 +240,7 @@ Regenerate after touching the nodes:
 
 @[expose] public section
 
--- ===== upstream: the driving noise =====
+-- ===== upstream: the driving noise and the local martingale =====
 
 attribute [blueprint "def:brownian-motion"
   (title := "Brownian motion (Mathlib, upstream)")
@@ -249,6 +249,13 @@ attribute [blueprint "def:brownian-motion"
   which this library also builds, supplies the continuous modification and the filtered
   versions. -/)]
   ProbabilityTheory.IsPreBrownianReal
+
+attribute [blueprint "def:local-martingale"
+  (title := "Local martingale (BrownianMotion, upstream)")
+  (statement := /-- A process $M$ is a local martingale for a filtration $\mathbb{F}$ when a
+  localizing sequence of stopping times $\tau_n$ makes each stopped process $M^{\tau_n}$ a
+  càdlàg martingale: `IsLocalMartingale`, from Rémy Degenne's `brownian-motion` package. -/)]
+  ProbabilityTheory.IsLocalMartingale
 
 -- ===== probability/discrete: Discrete time =====
 
@@ -369,6 +376,19 @@ attribute [blueprint "thm:bracket-compensator"
   The bracket is the pathwise integral $\int\varphi^2\,dt$; that it is the limit of the
   realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`. -/)]
   MathFin.BracketCompensator.condExp_sq_sub_bracket
+
+attribute [blueprint "thm:finite-variation-local-martingale"
+  (title := "A continuous local martingale of finite variation vanishes")
+  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose
+  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The
+  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the
+  stopped process is a bounded martingale of bounded variation, whose second moment is the mean
+  sum of squared increments, at most the variation times the mean largest increment, which tends
+  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of
+  locally bounded variation and needs nothing of the filtration; its companions in the module, the
+  almost-sure-variation version and the uniqueness of the semimartingale decomposition
+  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
+  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
 
 -- ===== probability/brownian: Brownian calculus =====
 
@@ -510,19 +530,6 @@ attribute [blueprint "thm:levy-characterization"
   martingale, not that a quadratic variation process $\langle M\rangle$ equals $t$: no
   quadratic variation is constructed for a general continuous local martingale. -/)]
   MathFin.LevyCharacterization.isBrownianReal_of_localMartingale
-
-attribute [blueprint "thm:finite-variation-local-martingale"
-  (title := "A continuous local martingale of finite variation vanishes")
-  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose
-  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The
-  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the
-  stopped process is a bounded martingale of bounded variation, whose second moment is the mean
-  sum of squared increments, at most the variation times the mean largest increment, which tends
-  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of
-  locally bounded variation and needs nothing of the filtration; its companions in the module, the
-  almost-sure-variation version and the uniqueness of the semimartingale decomposition
-  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
-  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
 
 attribute [blueprint "thm:local-martingale-iff-zero-drift"
   (title := "A drift plus a local martingale is a local martingale iff the drift vanishes")

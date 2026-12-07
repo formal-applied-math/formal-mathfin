@@ -908,8 +908,8 @@ area = "probability/gaussian"
 label = "thm:monte-carlo-pricing"
 title = "Monte Carlo pricing of a European payoff"
 statement = "For a European payoff of the terminal value of a model with a known simulation scheme, the Monte Carlo sample mean of the discounted payoff along independent copies of the scheme converges almost surely to the arbitrage price under the pricing measure, and √n times its error converges in distribution to a centred normal law whose variance is that of the discounted payoff, so that the estimator and its confidence interval are justified for payoffs beyond the Black–Scholes put and call."
-uses = ["thm:bs-call", "thm:bs-arbitrage-free-price"]
-core = ["mf-monte-carlo-put-call-consistency"]
+uses = ["thm:bs-call", "thm:bs-arbitrage-free-price", "thm:monte-carlo-consistency"]
+core = ["mf-monte-carlo-put-call-consistency", "mf-monte-carlo-sample-mean-consistency"]
 area = "valuation/diffusions"
 family = "diffusions"
 
