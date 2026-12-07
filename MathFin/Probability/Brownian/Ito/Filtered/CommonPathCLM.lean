@@ -157,7 +157,7 @@ theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
       = ‖simpleAssemblyT (μ := μ) T ℱ V‖ₑ ^ (2 : ℝ) :=
     calc ∫⁻ ω, ‖itoSimpleProcess hBmeas V.val T ω‖ₑ ^ (2 : ℝ) ∂μ
         = ∫⁻ ω, ‖itoSimpleProcessLp hB hBmeas V.val T ω‖ₑ ^ (2 : ℝ) ∂μ :=
-          lintegral_congr_ae (hae.mono fun ω h ↦ by rw [h])
+          lintegral_congr_ae (hae.mono fun ω h ↦ by simp only [h])
       _ = ‖itoSimpleProcessLp hB hBmeas V.val T‖ₑ ^ (2 : ℝ) := lintegral_enorm_rpow_two_eq _
       _ = ‖simpleAssemblyT (μ := μ) T ℱ V‖ₑ ^ (2 : ℝ) := by
           rw [← ofReal_norm (itoSimpleProcessLp hB hBmeas V.val T),
@@ -238,8 +238,7 @@ theorem exists_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
   exists_measurable_continuousMap_version
     (X := fun s ω ↦ itoContinuousMod T hBmeas φ s ω)
     (fun s ↦ measurable_itoContinuousMod T hBmeas φ s)
-    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦
-      continuousOn_iff_continuous_restrict.1 h)
+    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦ h.restrict)
 
 /-- The random path of the continuous modification of `φ ● B` (a chosen measurable version). -/
 def itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ) :=
@@ -266,8 +265,7 @@ theorem eLpNorm_itoPath_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
 
 theorem memLp_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     MemLp (itoPath hB T hBmeas hBcont φ) 2 μ :=
-  ⟨(measurable_itoPath hB T hBmeas hBcont φ).aestronglyMeasurable,
-    (eLpNorm_itoPath_le hB T hBmeas hBcont φ).trans_lt ENNReal.ofReal_lt_top⟩
+  (eLpNorm_itoPath_le hB T hBmeas hBcont φ).trans_lt ENNReal.ofReal_lt_top
 
 /-- The class in `L²(Ω; C([0, T], ℝ))` of the random path of the continuous modification of
 `φ ● B`. -/
