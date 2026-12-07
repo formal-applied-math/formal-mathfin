@@ -187,8 +187,8 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
   have h2 := coeFn_integral_ae_eq (m := μ)
     (fun w ↦ itoProcessCLM hB H t hBmeas (M.volTrunc w))
     ((itoProcessCLM hB H t hBmeas).integrable_comp hφ)
-    (fun w ω ↦ M.stochTerm (min w t) w ω) hX fun w ↦
-      M.coeFn_itoProcessCLM_volTrunc (ht.trans hT) w
+    (fun w ω ↦ M.stochTerm (min w t) w ω) hX (ae_of_all _ fun w ↦
+      M.coeFn_itoProcessCLM_volTrunc (ht.trans hT) w)
   rw [← h1]
   exact h2.symm
 

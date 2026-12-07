@@ -99,12 +99,12 @@ lemma setIntegral_integral_lp [IsFiniteMeasure m] (φ : A → Lp ℝ 2 m) (hφ :
     _ = ∫ u, ∫ x in s, φ u x ∂m ∂ν := integral_congr_ae (ae_of_all _ fun u ↦ key (φ u))
 
 /-- **The `L²`-representative fact.** The Bochner integral `∫ u, φ u ∂ν` in `Lp ℝ 2 m` is
-`m`-a.e. the pointwise parameter integral `x ↦ ∫ u, ψ u x ∂ν`, where each `ψ u` represents
-`φ u` and `(u, x) ↦ ψ u x` is jointly integrable (on a finite `m` this follows from joint
-square-integrability). -/
+`m`-a.e. the pointwise parameter integral `x ↦ ∫ u, ψ u x ∂ν`, where `ψ u` represents
+`φ u` for `ν`-almost every `u` and `(u, x) ↦ ψ u x` is jointly integrable (on a finite `m` this
+follows from joint square-integrability). -/
 theorem coeFn_integral_ae_eq [IsFiniteMeasure m] [SFinite ν] (φ : A → Lp ℝ 2 m)
     (hφ : Integrable φ ν) (ψ : A → S → ℝ) (hψ : JointIntegrable ψ ν m)
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[m] ψ u) :
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) :
     ⇑(∫ u, φ u ∂ν) =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν := by
   replace hψ : Integrable (Function.uncurry ψ) (ν.prod m) := hψ
   refine ae_eq_of_forall_setIntegral_eq_of_sigmaFinite (fun s _ _ ↦ ?_) (fun s _ _ ↦ ?_)
@@ -115,8 +115,8 @@ theorem coeFn_integral_ae_eq [IsFiniteMeasure m] [SFinite ν] (φ : A → Lp ℝ
       hψ.mono_measure (Measure.prod_mono le_rfl Measure.restrict_le_self)
     rw [setIntegral_integral_lp φ hφ hs]
     calc ∫ u, ∫ x in s, φ u x ∂m ∂ν = ∫ u, ∫ x in s, ψ u x ∂m ∂ν :=
-          integral_congr_ae (ae_of_all _ fun u ↦
-            integral_congr_ae ((hφψ u).filter_mono (ae_mono Measure.restrict_le_self)))
+          integral_congr_ae (hφψ.mono fun u hu ↦
+            integral_congr_ae (hu.filter_mono (ae_mono Measure.restrict_le_self)))
       _ = ∫ x in s, ∫ u, ψ u x ∂ν ∂m := integral_integral_swap hs'
 
 /-- **Stochastic Fubini for a continuous linear integral** (tower-agnostic). If `I` is a
@@ -132,7 +132,7 @@ theorem stochFubini_ofCLM {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (hφψ : ∀ u, ⇑(φ u) =ᵐ[m] ψ u) (g : Lp ℝ 2 m) (hg : ⇑g =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν) :
     ∫ u, I (φ u) ∂ν = I g := by
   rw [I.integral_comp_comm hφ]
-  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ hφψ).trans hg.symm))
+  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ (ae_of_all _ hφψ)).trans hg.symm))
 
 /-- **On a finite measure the `L¹` norm is dominated by the `L²` norm**:
 `∫ ‖g‖ ≤ ‖g‖₂ · m(univ)^{1/2}` (the exponent is written `1/1 - 1/2`, as in

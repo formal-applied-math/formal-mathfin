@@ -246,6 +246,7 @@ import MathFin.Probability.Brownian.BrownianDoobMaximal
 import MathFin.Probability.Discrete.SnellDoobDecomposition
 import MathFin.Models.Credit.HazardCurve
 import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
+import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
 import MathFin.Probability.Brownian.NowhereDifferentiable
@@ -520,9 +521,21 @@ attribute [blueprint "thm:stochastic-fubini"
   integrable representatives $\psi$, $\int I_T(\varphi_u)\,d\nu(u) = I_T(g)$ in $L^2(\mu)$ for
   any $g$ representing $s \mapsto \int \psi_u(s)\,d\nu(u)$. The argument holds for any
   continuous linear map out of $L^2$ of a finite measure (`stochFubini_ofCLM`), the Wiener
-  integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is the
-  frontier node `thm:stochastic-fubini-process`. -/)]
+  integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is
+  `thm:stochastic-fubini-process`. -/)]
   MathFin.StochasticFubini.stochFubini_ito
+
+attribute [blueprint "thm:stochastic-fubini-process"
+  (title := "Stochastic Fubini for the integral process")
+  (statement := /-- For a Bochner-integrable family $\varphi : A \to L^2$ of integrands on $[0,T]$
+  with jointly integrable representatives $\psi$, the Itô integral processes of $\varphi_u$ have
+  versions $X_u$ that are jointly measurable in $(u, \omega)$ and continuous in $t$, such that
+  almost surely, at every $t \le T$ at once, $\int X_u(t)\,d\nu(u)$ is the continuous
+  modification of the integral process of the integrated integrand $g$. The versions come from
+  making the integral path a continuous linear map into $L^2(\Omega; C([0,T]))$
+  (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of
+  that $L^2$-valued family (`stochFubini_exists_versions`). -/)]
+  MathFin.StochasticFubini.stochFubini_exists_versions
 
 attribute [blueprint "thm:ito-product-rule"
   (title := "Itô's product rule")
