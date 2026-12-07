@@ -31,12 +31,13 @@ and `W` the Wiener integral of `F`, whose exponential moment is
 family of truncated volatilities, of its representatives and of the stochastic terms), the drift
 condition in integrated form for `s ∈ (0,t]` and almost every scenario, and that the integrated
 volatility is deterministic, `σ*(s,t) = F(s)` for every `s` and every scenario (so `F` vanishes
-from `t` on, where `σ*(s,t) = 0`). The integrability hypotheses are not assumed in the corollary
-`integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the volatility
-itself is deterministic, and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies every
-hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). Without the determinism the conclusion is the
-martingale property of the discounted bond, which needs the Itô formula for the exponential and
-is not proved.
+from `t` on, where `σ*(s,t) = 0`). Three of the integrability hypotheses are derived in the
+corollary `integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the
+volatility itself is deterministic (the drift integrability and the joint measurability of the
+stochastic term stay hypotheses), and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies
+every hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). Without the determinism the
+conclusion is the martingale property of the discounted bond, which needs the Itô formula for the
+exponential and is not proved.
 
 ## Main results
 
