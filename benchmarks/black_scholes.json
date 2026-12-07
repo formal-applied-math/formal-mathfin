@@ -284,7 +284,7 @@
       "description": "For K, σ, τ > 0 and any rate r, the Black–Scholes call price S ↦ bsV K r σ S τ = S·Φ(d₁) − Ke^{−rτ}·Φ(d₂) is strictly convex on (0, ∞), and for S₀, s > 0 with s ≠ S₀ it lies strictly above its tangent at S₀, whose slope is the delta Φ(d₁(S₀)): bsV(S₀) + Φ(d₁(S₀))·(s − S₀) < bsV(s). The proof is the second-derivative test: the gamma φ(d₁)/(Sσ√τ) is positive.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.SpotConvexity\n\n/-- **The Black–Scholes call is strictly convex in the spot**, and lies strictly above its delta\ntangent away from the point of tangency. -/\ntheorem bs_call_strictly_convex_in_spot_thm {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    (hτ : 0 < τ) {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) (hne : s ≠ S₀) :\n    StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun S ↦ MathFin.bsV K r σ S τ) ∧\n      MathFin.bsV K r σ S₀ τ + MathFin.Phi (MathFin.bsd1 S₀ K r σ τ) * (s - S₀)\n        < MathFin.bsV K r σ s τ :=\n  ⟨MathFin.bsV_spot_strictConvexOn hK hσ hτ, MathFin.bsV_spot_tangent_lt hK hσ hτ hS₀ hs hne⟩\n"
+        "lean": "import MathFin.Models.BlackScholes.SpotConvexity\n\n/-- **The Black–Scholes call is strictly convex in the spot**, and lies strictly above its delta\ntangent away from the point of tangency. -/\ntheorem bs_call_strictly_convex_in_spot_thm {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    (hτ : 0 < τ) {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) (hne : s ≠ S₀) :\n    StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun S ↦ MathFin.bsV K r σ S τ) ∧\n      MathFin.bsV K r σ S₀ τ + MathFin.Phi (MathFin.bsd1 S₀ K r σ τ) * (s - S₀)\n        < MathFin.bsV K r σ s τ :=\n  ⟨MathFin.strictConvexOn_bsV_S hK hσ hτ, MathFin.bsV_spot_tangent_lt hK hσ hτ hS₀ hs hne⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -300,7 +300,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Strict convexity by the second-derivative test (strictConvexOn_of_deriv2_pos'): the second spot derivative is the gamma φ(d₁)/(Sσ√τ) (hasDerivAt_deriv_bsV_S), positive by bsV_gamma_pos (bsV_spot_strictConvexOn). The strict tangent inequality compares secant slopes with the delta Φ(d₁(S₀)) (hasDerivAt_bsV_S) through StrictConvexOn.slope_lt_of_hasDerivAt and StrictConvexOn.lt_slope_of_hasDerivAt (bsV_spot_tangent_lt). Lives in MathFin/Models/BlackScholes/SpotConvexity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Strict convexity by the second-derivative test (strictConvexOn_of_deriv2_pos'): the second spot derivative is the gamma φ(d₁)/(Sσ√τ) (hasDerivAt_deriv_bsV_S), positive by bsV_gamma_pos (strictConvexOn_bsV_S). The strict tangent inequality compares secant slopes with the delta Φ(d₁(S₀)) (hasDerivAt_bsV_S) through StrictConvexOn.slope_lt_of_hasDerivAt and StrictConvexOn.lt_slope_of_hasDerivAt (bsV_spot_tangent_lt). Lives in MathFin/Models/BlackScholes/SpotConvexity.lean. Axioms-clean."
       }
     },
     {
@@ -829,7 +829,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the Black-76 price itself: the gamma formula hasDerivAt_blackV_FF (bsV gamma at r=0 times outer discount factor) is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since the delta e^{-rT}·Φ(d₁) is ∂V_B/∂F on all of F > 0 (hasDerivAt_blackV_F). Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof, stated for the Black-76 price itself: the discount factor e^{-rT} is F-independent, so the price's F-derivative is e^{-rT} times that of the zero-drift Black-Scholes call (deriv_const_mul_field'), and the second derivative is e^{-rT} times the genuine zero-drift call gamma (hasDerivAt_deriv_bsV_S). Lives in MathFin/Models/Forwards/Black76Greeks.lean. Axioms-clean."
       }
     },
     {
@@ -951,7 +951,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the dividend-adjusted price itself: the gamma formula hasDerivAt_bsVDiv_SS (direct const_mul of the BS call gamma at effective drift r-q) is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since the delta e^{-qτ}·Φ(d₁') is ∂V_q/∂S on all of S > 0 (hasDerivAt_bsVDiv_S). Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof, stated for the dividend-adjusted price itself: the discount e^{-qτ} is S-independent, so the price's S-derivative is e^{-qτ} times that of the call at the effective drift r-q (deriv_const_mul_field'), and the second derivative is e^{-qτ} times the genuine call gamma (hasDerivAt_deriv_bsV_S). Lives in MathFin/Models/BlackScholes/DividendsGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1705,7 +1705,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Convexity: the payoff k ↦ (X − k)⁺ is convex for each outcome (convexOn_call_payoff), and Mathlib's integral_convexOn_of_integrand_ae integrates convexity, the call payoffs being integrable because X is (convexOn_integral_call). Strict convexity: Mathlib's LinearOrder.strictConvexOn_of_lt reduces to k₁ < k₂. The butterfly payoff is nonnegative, and on {k₁ < X < k₂} the call struck at k₂ pays nothing while a·(X − k₁) exceeds (X − (a k₁ + b k₂))⁺, so the payoff is positive there; a nonnegative integrable function whose support has positive measure has a positive integral (Mathlib's integral_pos_iff_support_of_nonneg) (strictConvexOn_integral_call). Lives in MathFin/Models/BlackScholes/StrikeConvexity.lean, where the Black–Scholes strike convexity bsV_strike_convexOn is now this lemma for the standard normal law (integral_bsCall_payoff_eq_bsV). Axioms-clean."
+        "formalization_scope": "Full formal proof. Convexity: the payoff k ↦ (X − k)⁺ is convex for each outcome (convexOn_call_payoff), and Mathlib's integral_convexOn_of_integrand_ae integrates convexity, the call payoffs being integrable because X is (convexOn_integral_call). Strict convexity: Mathlib's LinearOrder.strictConvexOn_of_lt reduces to k₁ < k₂. The butterfly payoff is nonnegative, and on {k₁ < X < k₂} the call struck at k₂ pays nothing while a·(X − k₁) exceeds (X − (a k₁ + b k₂))⁺, so the payoff is positive there; a nonnegative integrable function whose support has positive measure has a positive integral (Mathlib's integral_pos_iff_support_of_nonneg) (strictConvexOn_integral_call). Lives in MathFin/Models/BlackScholes/StrikeConvexity.lean, where the Black–Scholes strike convexity convexOn_bsV_K is now this lemma for the standard normal law (integral_bsCall_payoff_eq_bsV). Axioms-clean."
       },
       "code": {
         "lean": "import MathFin.Models.BlackScholes.StrikeConvexity\n\nopen MeasureTheory\n\n/-- **The call price is convex in the strike under any law, and strictly convex where the law\ncharges every interval of strikes.** -/\ntheorem call_price_convex_in_strike_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {X : Ω → ℝ} (hX : Integrable X μ) :\n    ConvexOn ℝ Set.univ (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) ∧\n      ∀ s : Set ℝ, Convex ℝ s →\n        (∀ k₁ ∈ s, ∀ k₂ ∈ s, k₁ < k₂ → μ {ω | k₁ < X ω ∧ X ω < k₂} ≠ 0) →\n          StrictConvexOn ℝ s (fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ) :=\n  ⟨MathFin.convexOn_integral_call hX, fun _ hs hμ ↦ MathFin.strictConvexOn_integral_call hX hs hμ⟩\n"
@@ -2042,7 +2042,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/BlackScholes/HigherGreeks.lean, beside vanna/volga/charm, stated for the call price itself. The speed formula hasDerivAt_bsV_SSS is a quotient rule on the gamma expression, with the chain rule ϕ'(d₁) = -d₁·ϕ(d₁) supplying the numerator derivative; the σ²τ denominator (not σ√τ) is where the two contributions combine. It is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean) twice: the delta Φ(d₁) is ∂V/∂S on all of S > 0, so ∂²V/∂S² is the gamma expression there (hasDerivAt_deriv_bsV_S), and so ∂³V/∂S³ is its derivative. Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFin/Models/BlackScholes/HigherGreeks.lean, beside vanna/volga/charm, stated for the call price itself. The speed formula, a private quotient rule on the gamma expression, uses the chain rule ϕ'(d₁) = -d₁·ϕ(d₁) to supply the numerator derivative; the σ²τ denominator (not σ√τ) is where the two contributions combine. It is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean) twice: the delta Φ(d₁) is ∂V/∂S on all of S > 0, so ∂²V/∂S² is the gamma expression there (hasDerivAt_deriv_bsV_S), and so ∂³V/∂S³ is its derivative. Re-export from MathFin. Axioms-clean."
       }
     },
     {
@@ -2064,7 +2064,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Forwards/Black76Greeks.lean, stated for the Black-76 price itself. The speed formula hasDerivAt_blackV_FFF is a bare-term const_mul of the r = 0 BS speed, matching the shape of the sibling Black-76 greeks: e^{-rT} stays live in both the function and the value, so r is load-bearing. It is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean) twice, through the genuine gamma hasDerivAt_deriv_blackV_F. Re-export from MathFin. Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFin/Models/Forwards/Black76Greeks.lean, stated for the Black-76 price itself. The discount factor is F-independent, so it rides through both derivatives (deriv_const_mul_field') onto the genuine speed of the zero-drift Black-Scholes call (hasDerivAt_deriv_deriv_bsV_S), matching the shape of the sibling Black-76 greeks: e^{-rT} stays live in both the function and the value, so r is load-bearing. Re-export from MathFin. Axioms-clean."
       }
     },
     {
@@ -2261,7 +2261,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.discountedCallBrownian_heat_equation and MathFin.hasDerivAt_discountedCallBrownian_x (MathFin/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (bsV_eq_discount_feynmanU); ∂_t moves only the time slot and ∂_x only the space slot, so feynmanU_heat_equation gives the result. The delta identity is hasDerivAt_bsV_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.discountedCallBrownian_heat_equation and MathFin.hasDerivAt_discountedCallBrownian_x (MathFin/Models/BlackScholes/PDEFromIto.lean). The discounted price equals e^{−rT}·feynmanU(ξ ↦ (e^ξ − K)⁺)(σ²(T − t), log S₀ + (r − σ²/2)T + σx) (bsV_eq_discount_feynmanU); ∂_t moves only the time slot and ∂_x only the space slot, so the heat equation on deriv values (deriv_feynmanU_t_eq_half_deriv_deriv) gives the result. The delta identity is hasDerivAt_bsV_S composed with ∂_x gbmValue. SCOPE: the pointwise PDE for t < T; the Itô-integral representation of f(t, B_t), which needs growth bounds up to third order and a localization away from T, is not proved."
       }
     },
     {

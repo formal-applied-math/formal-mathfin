@@ -19,8 +19,9 @@ is its spot-direction dual at the two scales that make sense for `S`:
 
 1. **Payoff level**, `S ↦ max(S − K, 0)`: the positive part of an affine
    function is convex (`convexOn_call_payoff_spot`, in `Probability/Laws/ConvexOrder.lean`).
-2. **Continuous price level**, `S ↦ bsV K r σ S τ`: strictly convex on `(0, ∞)`
-   by the second-derivative test — gamma is positive
+2. **Continuous price level**, `S ↦ bsV K r σ S τ`: convex on `(0, ∞)` because the payoff is,
+   integrated over the terminal flow (`convexOn_bsV_S`, `PayoffFlow.lean`), and *strictly*
+   convex by the second-derivative test — gamma is positive
    (`hasDerivAt_deriv_bsV_S` + `strictConvexOn_of_deriv2_pos'`).
 
 Financially: pricing preserves the convexity of the payoff. Gamma-positivity
@@ -33,8 +34,8 @@ consumes the strict form (`bsV_spot_tangent_lt`) to make the domination strict.
 
 ## Main results
 
-* `bsV_spot_strictConvexOn`, `bsV_spot_convexOn`: `S ↦ bsV K r σ S τ` is strictly convex, hence
-  convex, on `(0, ∞)` (continuous price level).
+* `strictConvexOn_bsV_S`: `S ↦ bsV K r σ S τ` is strictly convex on `(0, ∞)` (continuous price
+  level); plain convexity, `convexOn_bsV_S`, is `PayoffFlow.lean`.
 * `bsV_spot_tangent_lt`, `bsV_spot_tangent_le`: the price lies above its tangent at any
   `S₀ > 0`, with slope delta, `bsV(S₀) + Φ(d₁(S₀))·(s − S₀) ≤ bsV(s)`, strictly away from the
   point of tangency.
@@ -59,7 +60,7 @@ open Set Real ProbabilityTheory
 /-! ## The continuous-price face
 
 The proof is the second-derivative test; the strike side instead integrates the payoff against
-the standard normal law (`bsV_strike_convexOn`):
+the standard normal law (`convexOn_bsV_K`):
 
 * `hasDerivAt_bsV_S`: `∂_S bsV = Φ(d₁)` (delta) exists at every `S > 0`.
 * `hasDerivAt_deriv_bsV_S`: `∂²_S bsV = ϕ(d₁)/(S σ √τ)` (gamma) exists at every
@@ -67,25 +68,19 @@ the standard normal law (`bsV_strike_convexOn`):
 
 /-- **BS call price is strictly convex in the spot on `(0, ∞)`**: at every `S > 0` the gamma
 `∂²_S bsV = ϕ(d₁)/(S σ √τ)` is positive (`bsV_gamma_pos`). -/
-theorem bsV_spot_strictConvexOn {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
+theorem strictConvexOn_bsV_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     StrictConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun s ↦ bsV K r σ s τ) :=
   strictConvexOn_of_deriv2_pos' (convex_Ioi 0)
     (fun _ hS ↦ (hasDerivAt_bsV_S hK hσ hS hτ).continuousAt.continuousWithinAt)
     fun _ hS ↦ bsV_gamma_pos hK hσ hS hτ
 
-/-- **BS call price is convex in the spot on `(0, ∞)`** — the continuous-price face of
-S-convexity; the strict form is `bsV_spot_strictConvexOn`. -/
-theorem bsV_spot_convexOn {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
-    ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun s ↦ bsV K r σ s τ) :=
-  (bsV_spot_strictConvexOn hK hσ hτ).convexOn
-
 /-- **The price lies strictly above its tangent away from `S₀`**: for `s ≠ S₀`,
-`bsV(S₀) + Φ(d₁(S₀))·(s − S₀) < bsV(s)`. Strict convexity (`bsV_spot_strictConvexOn`) plus the
+`bsV(S₀) + Φ(d₁(S₀))·(s − S₀) < bsV(s)`. Strict convexity (`strictConvexOn_bsV_S`) plus the
 closed-form delta (`hasDerivAt_bsV_S`), through the slope comparison lemmas. -/
 theorem bsV_spot_tangent_lt {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) (hne : s ≠ S₀) :
     bsV K r σ S₀ τ + Phi (bsd1 S₀ K r σ τ) * (s - S₀) < bsV K r σ s τ := by
-  have hconv := bsV_spot_strictConvexOn (K := K) (r := r) (σ := σ) (τ := τ) hK hσ hτ
+  have hconv := strictConvexOn_bsV_S (K := K) (r := r) (σ := σ) (τ := τ) hK hσ hτ
   have hder := hasDerivAt_bsV_S (K := K) (r := r) (σ := σ) hK hσ hS₀ hτ
   rcases hne.lt_or_gt with hlt | hgt
   · -- to the left of S₀: slope s S₀ < delta.
@@ -100,7 +95,7 @@ theorem bsV_spot_tangent_lt {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     linarith
 
 /-- **The price lies above its tangent at any `S₀ > 0`, with slope delta**:
-`bsV(S₀) + Φ(d₁(S₀))·(s − S₀) ≤ bsV(s)`, the supporting-hyperplane form of `bsV_spot_convexOn`;
+`bsV(S₀) + Φ(d₁(S₀))·(s − S₀) ≤ bsV(s)`, the supporting-hyperplane form of `convexOn_bsV_S`;
 away from `S₀` it is `bsV_spot_tangent_lt`. -/
 theorem bsV_spot_tangent_le {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) {S₀ s : ℝ} (hS₀ : 0 < S₀) (hs : 0 < s) :

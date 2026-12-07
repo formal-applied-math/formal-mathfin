@@ -23,11 +23,11 @@ structural fact of the library:
 
 1. **Jump-size uncertainty (vol channel)**: conditional vols satisfy
    `σ ≤ vol_n`, and the BS value is increasing in vol
-   (`bsV_strictMonoOn_sigma`, vega positivity) — so the mixture at jump vol
+   (`strictMonoOn_bsV_sigma`, vega positivity) — so the mixture at jump vol
    `δ` dominates the mixture at `δ = 0` term by term.
 2. **Jump-count uncertainty (spot channel)**: at `δ = 0` the mixture
    averages BS values over the *spread* of compensated conditional spots.
-   The BS price is convex in the spot (`bsV_spot_convexOn`, gamma), so the
+   The BS price is convex in the spot (`convexOn_bsV_S`, gamma), so the
    value lies above its tangent at `S₀` (`bsV_spot_tangent_le`), and the
    linear tangent term integrates to **zero** by the compensation identity
    `E[mertonSpot] = S₀` (`integral_mertonSpot`) — the Jensen floor.
@@ -82,7 +82,7 @@ lemma mertonCallTerm_delta_zero_le {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ�
     (n : ℕ) :
     mertonCallTerm S_0 K r σ T k 0 Λ n ≤ mertonCallTerm S_0 K r σ T k δ Λ n := by
   rw [mertonCallTerm_eq_bsV, mertonCallTerm_eq_bsV, mertonVol_delta_zero hσ.le]
-  exact (bsV_strictMonoOn_sigma hK hT (mertonSpot_pos hS_0 hk Λ n)).monotoneOn
+  exact (strictMonoOn_bsV_sigma hK hT (mertonSpot_pos hS_0 hk Λ n)).monotoneOn
     (Set.mem_Ioi.mpr hσ) (Set.mem_Ioi.mpr (mertonVol_pos hσ hT n))
     (le_mertonVol δ hσ.le hT n)
 

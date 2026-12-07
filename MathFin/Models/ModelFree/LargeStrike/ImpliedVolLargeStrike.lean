@@ -298,7 +298,7 @@ theorem eventually_impliedVol_le (hw : Tendsto (fun K ↦ w K / Real.log K) atTo
   have hs : 0 < √(w K) := Real.sqrt_pos.2 hWK
   have hσ0 : 0 < c * Real.log K / √(w K) := by positivity
   rw [div_le_iff₀ hL, ← le_div_iff₀ hs]
-  refine ((bsV_strictMonoOn_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hIK.1)
+  refine ((strictMonoOn_bsV_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hIK.1)
     (mem_Ioi.2 hσ0)).1 ?_
   calc bsV K r (I K) S T = C K := hIK.2
     _ ≤ A * Real.exp (-ℓ * w K) := hCK
@@ -330,7 +330,7 @@ theorem frequently_le_impliedVol (hw : Tendsto (fun K ↦ w K / Real.log K) atTo
   have hs : 0 < √(w K) := Real.sqrt_pos.2 hWK
   have hσ0 : 0 < c * Real.log K / √(w K) := by positivity
   rw [le_div_iff₀ hL, ← div_le_iff₀ hs]
-  refine ((bsV_strictMonoOn_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hσ0)
+  refine ((strictMonoOn_bsV_sigma (r := r) hK0 hT hS).le_iff_le (mem_Ioi.2 hσ0)
     (mem_Ioi.2 hIK.1)).1 ?_
   calc bsV K r (c * Real.log K / √(w K)) S T ≤ Real.exp (-m * w K) := hup
     _ = a * (a⁻¹ * Real.exp (-m * w K)) := (mul_inv_cancel_left₀ ha.ne' _).symm

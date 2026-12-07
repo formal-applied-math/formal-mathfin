@@ -34,7 +34,7 @@ resolution:
    for `S, σ, τ > 0`, as scale 2 for the standard normal law, the
    Black–Scholes price being the discounted expected payoff
    (`integral_bsCall_payoff_eq_bsV`). Strictly convex: the jump-diffusion
-   without jumps, `bsV_strike_strictConvexOn` in
+   without jumps, `strictConvexOn_bsV_K` in
    `JumpDiffusionStrikeConvexity.lean`.
 
 The scales are one principle realised at different levels of integration:
@@ -53,7 +53,7 @@ finitely supported measure.
   is non-negative at the price level.
 * **Breeden-Litzenberger PDF positivity**
   (`lognormalTerminalPDF_nonneg_via_strike_convexity`) — the infinitesimal
-  manifestation of price-level convexity, from `bsV_strike_convexOn` below via
+  manifestation of price-level convexity, from `convexOn_bsV_K` below via
   `deriv_deriv_nonneg_of_convexOn`. That convexity comes from the payoff through
   integration (`convexOn_integral_call`), not from the sign of the closed form, so
   this derives the sign of the density from the convexity of the payoff and the
@@ -68,7 +68,7 @@ finitely supported measure.
   `X` under a finite measure.
 * `strictConvexOn_integral_call`: it is strictly convex on a convex set of
   strikes `s` when `μ {k₁ < X < k₂} ≠ 0` for all `k₁ < k₂` in `s`.
-* `bsV_strike_convexOn`: `K ↦ bsV K r σ S τ` is convex on `(0, ∞)`
+* `convexOn_bsV_K`: `K ↦ bsV K r σ S τ` is convex on `(0, ∞)`
   (continuous BS price level).
 
 ## References
@@ -167,7 +167,7 @@ price face of the K-convexity principle.
 The Black–Scholes price is the discounted expected call payoff under the standard normal law
 (`integral_bsCall_payoff_eq_bsV`), so this is `convexOn_integral_call` for that law. The sign of
 the second strike derivative is not used. -/
-theorem bsV_strike_convexOn {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+theorem convexOn_bsV_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsV K r σ S τ) :=
   (((convexOn_integral_call (integrable_bsTerminal_gaussianReal S r σ τ)).subset
       (subset_univ _) (convex_Ioi 0)).smul (Real.exp_pos (-r * τ)).le).congr fun K hK ↦ by
@@ -180,13 +180,13 @@ theorem bsV_strike_convexOn {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ :
 strike-convexity: `bsP = bsV + (K·e^{-rτ} − S)` differs from `bsV` by an affine
 function of `K`, and convexity is preserved by adding an affine function. The
 second-derivative apparatus of `PutStrikeConvexity` is not needed. -/
-theorem bsP_strike_convexOn {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+theorem convexOn_bsP_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     ConvexOn ℝ (Set.Ioi (0 : ℝ)) (fun K ↦ bsP K r σ S τ) := by
   have h_eq : (fun K ↦ bsP K r σ S τ)
       = (fun K ↦ bsV K r σ S τ) + (fun K ↦ K * Real.exp (-(r * τ)) - S) := by
     funext K; simp only [Pi.add_apply]; rw [bsP_eq_bsV K r σ S τ]; ring
   rw [h_eq]
-  refine (bsV_strike_convexOn hS hσ hτ).add ⟨convex_Ioi 0, fun K₁ _ K₂ _ s t _ _ hst ↦ ?_⟩
+  refine (convexOn_bsV_K hS hσ hτ).add ⟨convex_Ioi 0, fun K₁ _ K₂ _ s t _ _ hst ↦ ?_⟩
   dsimp only
   simp only [smul_eq_mul]
   nlinarith [show s * S + t * S = S from by linear_combination S * hst]
