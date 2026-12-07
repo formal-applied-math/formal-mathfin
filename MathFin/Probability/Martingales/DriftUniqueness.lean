@@ -126,7 +126,7 @@ theorem forall_le_driftPath_eq_zero_iff {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
         rw [closure_Ioo hT.ne]
         exact ⟨hT.le, le_rfl⟩
       rw [heq]
-      exact Set.EqOn.closure (f := fun s ↦ b s ω) (g := fun _ ↦ 0)
+      exact Set.EqOn.closure (s := Ioo (0 : ℝ≥0) T) (f := fun s ↦ b s ω) (g := fun _ ↦ 0)
         (fun x hx ↦ hopen x hx.1 hx.2) hb continuous_const hmem
   · exact (setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ (0 : ℝ))
       fun s hs ↦ h s hs.1 (hs.2.trans ht)).trans (by simp)
