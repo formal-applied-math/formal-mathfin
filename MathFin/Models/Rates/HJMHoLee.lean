@@ -69,10 +69,11 @@ JEL E43, MSC 91G30
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFin.FilteredIto.CommonPredictable
+  (trimMeasureT timeMeasureT ae_fst_mem_Ioc_trimMeasureT)
 open MathFin.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
 open MeasureTheory ProbabilityTheory Set
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFin
 namespace HJM
@@ -161,7 +162,7 @@ noncomputable def hoLeeFwd {Ω : Type*} (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (B :
 
 private lemma integral_hoLeeDrift (σ : ℝ) (T t : ℝ≥0) :
     ∫ s in Ioc 0 t, σ ^ 2 * ((T : ℝ) - s) ∂timeMeasure = σ ^ 2 * (T * t - t ^ 2 / 2) := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le t)
+  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
     (fun x ↦ σ ^ 2 * ((T : ℝ) - x))]
   have hd (x : ℝ) : HasDerivAt (fun x ↦ σ ^ 2 * ((T : ℝ) * x - x * x / 2))
       (σ ^ 2 * ((T : ℝ) - x)) x :=
@@ -200,7 +201,7 @@ noncomputable def hoLee : HJMModel μ hB hBmeas H where
   fwd_adapted := fun t T ↦ by
     have hBt := stronglyAdapted_natFiltration hBmeas t
     have hB0 := (stronglyAdapted_natFiltration hBmeas 0).mono
-      ((natFiltration hBmeas).mono (zero_le t))
+      ((natFiltration hBmeas).mono (zero_le (a := t)))
     exact stronglyMeasurable_const.add ((hBt.sub hB0).const_mul σ)
   drift_meas := fun _ ↦ (by fun_prop : Continuous fun p : ℝ≥0 × ℝ≥0 ↦
     σ ^ 2 * ((p.2 : ℝ) - p.1)).measurable
@@ -251,7 +252,7 @@ private lemma hoLee_drift_integrableOn (t : ℝ≥0) :
     IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ ^ 2 * ((p.2 : ℝ) - p.1)) (Ioc 0 t ×ˢ Ioc 0 t)
       (timeMeasure.prod timeMeasure) := by
   refine Measure.integrableOn_of_bounded (measure_Ioc_sq_ne_top t)
-    (C := σ ^ 2 * t) (by fun_prop : Continuous fun p : ℝ≥0 × ℝ≥0 ↦
+    (M := σ ^ 2 * t) (by fun_prop : Continuous fun p : ℝ≥0 × ℝ≥0 ↦
       σ ^ 2 * ((p.2 : ℝ) - p.1)).aestronglyMeasurable ?_
   refine ae_restrict_of_forall_mem (measurableSet_Ioc.prod measurableSet_Ioc) fun p hp ↦ ?_
   have h1 : (p.1 : ℝ) ≤ t := NNReal.coe_le_coe.2 hp.1.2
@@ -275,10 +276,11 @@ private lemma hoLee_measurable_stochTerm :
       hBm.comp (measurable_fst.prodMk (measurable_snd.comp measurable_snd))
     have h2 : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ B 0 q.2.2 :=
       (hBmeas 0).comp (measurable_snd.comp measurable_snd)
-    have := hf₀.measurable.comp (measurable_fst.comp measurable_snd)
+    have h3 : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ f₀ q.2.1 :=
+      hf₀.measurable.comp (measurable_fst.comp measurable_snd)
     fun_prop
   have hdrift : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ σ ^ 2 * ((q.2.1 : ℝ) - q.1) :=
-    (by fun_prop : Continuous fun q : ℝ≥0 × ℝ≥0 × Ω ↦ σ ^ 2 * ((q.2.1 : ℝ) - q.1)).measurable
+    by fun_prop
   exact (hoLee hB hBmeas hBc H σ f₀ hf₀).measurable_stochTerm hfwd hdrift
 
 /-- **The initial bond price of the Ho–Lee model**: `P(0,t) = exp(−∫₀ᵗ f₀)` on every path, since
@@ -346,7 +348,7 @@ theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
     ring
   have h1 : ∫ u in Ioc 0 T, hoLeeCurve θ σ r₀ u ∂timeMeasure
       = integratedMean θ r₀ T - σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
-    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le T)
+    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
       (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2),
       intervalIntegral.integral_sub hint1 hint2, h2]
     rfl
