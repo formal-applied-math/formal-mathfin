@@ -102,7 +102,7 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
     itoProcessCLM hB H t hBmeas (detEmbed (μ := μ) H hBmeas (constKernel H σ))
       =ᵐ[μ] fun ω ↦ σ * (B t ω - B 0 ω) := by
   obtain ⟨i, hi⟩ : ∃ i : WienerIntegralL2.StepIndex H, i.1 = ((0 : ℝ≥0), t) :=
-    ⟨⟨(0, t), zero_le t, ht⟩, rfl⟩
+    ⟨⟨(0, t), zero_le, ht⟩, rfl⟩
   have e1 : i.1.1 = 0 := by rw [hi]
   have e2 : i.1.2 = t := by rw [hi]
   set φ := detEmbed (μ := μ) H hBmeas (constKernel H σ) with hφ
@@ -171,7 +171,7 @@ private lemma integral_hoLeeDrift (σ : ℝ) (T t : ℝ≥0) :
       (by ring)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hd x)
     ((by fun_prop : Continuous fun x : ℝ ↦ σ ^ 2 * ((T : ℝ) - x)).intervalIntegrable _ _)]
-  simp only [NNReal.coe_zero, mul_zero, zero_mul, zero_div, sub_zero]
+  simp only [NNReal.coe_zero, mul_zero, zero_div, sub_zero]
   ring
 
 section Model
@@ -194,7 +194,6 @@ noncomputable def hoLee : HJMModel μ hB hBmeas H where
   volLp_ae := fun _ ↦ coeFn_detEmbed (μ := μ) H hBmeas (coeFn_constKernel H σ)
   fwd_ito := fun T t _ htH ↦ by
     filter_upwards [itoProcessCLM_detEmbed_constKernel hB hBmeas H σ htH] with ω h
-    beta_reduce
     rw [h, integral_hoLeeDrift]
     simp only [hoLeeFwd, NNReal.coe_zero]
     ring
@@ -348,6 +347,7 @@ theorem hoLee_integral_discount_eq_shortRate {T : ℝ≥0} (hT : T ≤ H) :
     ring
   have h1 : ∫ u in Ioc 0 T, hoLeeCurve θ σ r₀ u ∂timeMeasure
       = integratedMean θ r₀ T - σ ^ 2 * (T : ℝ) ^ 3 / 6 := by
+    unfold hoLeeCurve
     rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := T))
       (fun x ↦ r₀ + (∫ s in (0 : ℝ)..x, θ s) - σ ^ 2 * x ^ 2 / 2),
       intervalIntegral.integral_sub hint1 hint2, h2]
