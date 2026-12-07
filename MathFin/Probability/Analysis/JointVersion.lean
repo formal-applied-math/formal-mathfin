@@ -82,7 +82,8 @@ theorem stronglyMeasurable_uncurry_index {ρ : ℕ → Ω → E} (hρ : ∀ j, S
       ((hρ j).comp_measurable measurable_snd).indicator
         ((measurableSet_singleton j).preimage (hidx.comp measurable_fst)) using 1
     ext q
-    simp [Finset.sum_apply]
+    simp only [Finset.sum_apply]
+    rfl
   · refine tendsto_atTop_of_eventually_const (i₀ := idx q.1 + 1) fun N hN ↦ ?_
     rw [Finset.sum_eq_single (idx q.1)]
     · simp [Set.indicator]
@@ -106,8 +107,8 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
   rcases isEmpty_or_nonempty A with hA | hA
   · exact ⟨fun _ ↦ 0, stronglyMeasurable_const, fun u ↦ isEmptyElim u⟩
   borelize ↥(Lp E p μ)
-  haveI : SeparableSpace (range F) := hF.isSeparable_range.separableSpace
-  haveI : Nonempty (range F) := ⟨⟨F hA.some, mem_range_self _⟩⟩
+  have : SeparableSpace (range F) := hF.isSeparable_range.separableSpace
+  have : Nonempty (range F) := ⟨⟨F hA.some, mem_range_self _⟩⟩
   -- a dense sequence of the range of `F`
   obtain ⟨d, hd⟩ : ∃ d : ℕ → Lp E p μ, ∀ u, ∀ ε > 0, ∃ j, dist (d j) (F u) < ε := by
     obtain ⟨s, hs⟩ := TopologicalSpace.exists_dense_seq (range F)
@@ -161,7 +162,7 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
     refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_
     have h1 : (2⁻¹ : ℝ) ^ n ≤ (2⁻¹) ^ N := pow_le_pow_of_le_one (by norm_num) (by norm_num) hn
     have h2 : (2⁻¹ : ℝ) ^ m ≤ (2⁻¹) ^ N := pow_le_pow_of_le_one (by norm_num) (by norm_num) hm
-    rw [← dist_eq_norm]
+    rw [← _root_.dist_eq_norm]
     linarith [dist_triangle_right (d (idx n u)) (d (idx m u)) (F u), hdist n, hdist m]
   have hae := ae_tendsto_of_cauchy_eLpNorm (p := p) hmeas Fact.out hBsum hcau
   have hlim : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ (d (idx k u) : Ω → E) ω) atTop
@@ -175,10 +176,10 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
         (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2⁻¹ : ℝ)) (by norm_num) (by norm_num))
       rwa [ENNReal.ofReal_zero] at this
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hzero
-      (fun k ↦ zero_le _) fun k ↦ ?_
+      (fun k ↦ _root_.zero_le _) fun k ↦ ?_
     rw [eLpNorm_coeFn_sub]
     refine ENNReal.ofReal_le_ofReal ?_
-    rw [← dist_eq_norm, dist_comm]
+    rw [← _root_.dist_eq_norm, dist_comm]
     exact (hdist k).le
   have hL' : Tendsto (fun k ↦ eLpNorm ((fun ω ↦ limUnder atTop fun k ↦
       (d (idx k u) : Ω → E) ω) - ⇑(d (idx k u))) p μ) atTop (𝓝 0) :=
@@ -192,11 +193,13 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
     exact eLpNorm_sub_le Fact.out
   have hzero : eLpNorm (⇑(F u) - fun ω ↦ limUnder atTop fun k ↦ (d (idx k u) : Ω → E) ω) p μ
       = 0 := by
-    refine le_antisymm ?_ (zero_le _)
+    refine le_antisymm ?_ (_root_.zero_le _)
     simpa using le_of_tendsto_of_tendsto' tendsto_const_nhds (hF'.add hL') hle
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   have hae_eq := (eLpNorm_eq_zero_iff hp0).1 hzero
-  exact (hae_eq.mono fun ω hω ↦ by simpa [sub_eq_zero] using hω).symm
+  filter_upwards [hae_eq] with ω hω
+  simp only [Pi.sub_apply, Pi.zero_apply, sub_eq_zero] at hω
+  exact hω.symm
 
 /-- **Jointly measurable version, almost everywhere in the parameter.** For an a.e. strongly
 measurable `F : A → Lp E p μ` there is a strongly measurable `f : A × Ω → E` representing `F u`
@@ -214,6 +217,7 @@ section Path
 variable {Ω K : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [TopologicalSpace K] [CompactSpace K]
   [SecondCountableTopology K] [LocallyCompactSpace K]
 
+omit [CompactSpace K] in
 /-- **A process continuous in `s` has a measurable path map.** If `X : K → Ω → ℝ` is measurable
 for each `s` in a compact second-countable `K` and `s ↦ X s ω` is continuous for `μ`-almost every
 `ω`, then there is a measurable `g : Ω → C(K, ℝ)` (the continuous functions with the topology of
@@ -241,7 +245,8 @@ theorem exists_measurable_continuousMap_version {X : K → Ω → ℝ} (hX : ∀
     rw [this]
     exact Measurable.ite hNm measurable_const (hX s)
   · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN0] with ω hω s
-    rw [ContinuousMap.mkD_apply_of_continuous (hcont ω), if_neg hω]
+    rw [ContinuousMap.mkD_apply_of_continuous (hcont ω)]
+    simp [hω]
 
 end Path
 
