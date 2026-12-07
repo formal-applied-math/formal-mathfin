@@ -230,6 +230,7 @@ private lemma hasDerivAt_bsV_SS_fk {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
   refine ((hg.mul (hasDerivAt_inv hS.ne')).const_mul (Real.exp (-(r * τ)))).congr_deriv ?_
   simp only [Function.comp_apply]
   field_simp
+  ring
 
 /-- **Step 4 — the Black–Scholes PDE, derived from Feynman–Kac.** The call value's actual
 derivatives satisfy `−∂_τ V + ½σ²S²·∂_SS V + rS·∂_S V − rV = 0`. The three derivatives are the
@@ -269,5 +270,6 @@ theorem bsV_satisfies_bs_pde_via_feynmanKac {K r σ : ℝ} (hK : 0 < K) (hσ : 0
       (by fun_prop : Continuous (fun ξ : ℝ ↦ max (Real.exp ξ - K) 0))
       (abs_max_exp_sub_zero_le_exp hK) (Real.log S + (r - σ ^ 2 / 2) * τ)]
   field_simp
+  ring
 
 end MathFin
