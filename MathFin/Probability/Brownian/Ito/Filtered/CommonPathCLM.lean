@@ -238,7 +238,8 @@ theorem exists_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
   exists_measurable_continuousMap_version
     (X := fun s ω ↦ itoContinuousMod T hBmeas φ s ω)
     (fun s ↦ measurable_itoContinuousMod T hBmeas φ s)
-    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦ h.restrict)
+    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦
+      h.comp_continuous continuous_subtype_val Subtype.property)
 
 /-- The random path of the continuous modification of `φ ● B` (a chosen measurable version). -/
 def itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ) :=
