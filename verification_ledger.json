@@ -297,6 +297,13 @@
       "input_hash": "4a119b624cd172975122a73cea9ccf373e395841a0d0845eefdf880a610bea38",
       "verified_at_commit": "3ed6fa74"
     },
+    "mf-schwartz-smith-two-factor": {
+      "benchmark_file": "commodities.json",
+      "date": "2026-12-05",
+      "elapsed_s": 2.0,
+      "input_hash": "c3ff04028e3130886bcdea0f721de64ed7f2a081303350d87deca41be14d537f",
+      "verified_at_commit": "2eb1b6a"
+    },
     "mf-tripling-scale-exp-moment-indices": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-06",

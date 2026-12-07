@@ -650,6 +650,7 @@ public import MathFin.Models.BlackScholes.NewtonConvergence
 public import MathFin.Models.Forwards.Black76
 public import MathFin.Models.Forwards.Black76Greeks
 public import MathFin.Models.Forwards.SchwartzOneFactor
+public import MathFin.Models.Forwards.SchwartzSmith
 -- Phase 13 additions:
 public import MathFin.Models.Binomial.Model
 public import MathFin.Models.Binomial.American

@@ -43,6 +43,7 @@ import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Models.Forwards.SchwartzOneFactor
+import MathFin.Models.Forwards.SchwartzSmith
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
 import MathFin.Models.Forwards.ContangoBackwardation
@@ -142,6 +143,7 @@ import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
 import MathFin.Models.Forwards.FxForwardParity
 import MathFin.Models.Forwards.SchwartzOneFactor
+import MathFin.Models.Forwards.SchwartzSmith
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
 import MathFin.Models.Jumps.JumpDiffusionProcess
