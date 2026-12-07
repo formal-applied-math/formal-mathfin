@@ -17,7 +17,7 @@ The Schwartz–Smith model reads the log spot of a commodity as the sum of a sho
 deviation $\chi$ and an equilibrium level $\xi$:
 
 * $\chi_t = e^{-\kappa t}\chi_0 + \sigma_\chi\int_0^t e^{-\kappa(t-s)}\,dB^1_s$
-  (`HullWhite.integratedRate` at zero forcing: Ornstein–Uhlenbeck — the $\lambda_\chi = 0$
+  (`HullWhite.shortRate` at zero forcing: Ornstein–Uhlenbeck — the $\lambda_\chi = 0$
   slice of the risk-neutral two-factor parameterization, alongside the $\gamma = 0$
   specialization of the published closed forms), and
 * $\xi_t = \xi_0 + \nu t + \rho\sigma_\xi B^1_t + \sqrt{1-\rho^2}\,\sigma_\xi B^2_t$
@@ -53,7 +53,7 @@ Wiener integrals against independent motions are independent
 
 ## Main definitions
 
-* `schwartzSmithChi` — the short-term deviation $\chi_t$, as `HullWhite.integratedRate`
+* `schwartzSmithChi` — the short-term deviation $\chi_t$, as `HullWhite.shortRate`
   at zero forcing.
 * `schwartzSmithXi` — the equilibrium level $\xi_t$.
 * `schwartzSmithLogSpot` — the log spot $\ln S_t = \chi_t + \xi_t$.
@@ -108,11 +108,11 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 /-! ### The model -/
 
 /-- **The short-term deviation** `χ_t` of the Schwartz–Smith model: the Ornstein–Uhlenbeck
-integral `HullWhite.integratedRate` at zero forcing, with speed `κ`, volatility `σ_χ` and
+integral `HullWhite.shortRate` at zero forcing, with speed `κ`, volatility `σ_χ` and
 initial value `χ₀`. -/
 noncomputable def schwartzSmithChi (hB : IsPreBrownianReal B μ) (κ σ x₀ : ℝ) (hκ : 0 < κ)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
-  HullWhite.integratedRate hB (fun _ ↦ 0) κ σ x₀ hκ t ω
+  HullWhite.shortRate hB (fun _ ↦ 0) κ σ x₀ hκ t ω
 
 /-- **The equilibrium level** `ξ_t` of the Schwartz–Smith model: the drifted Brownian motion
 `ξ₀ + νt` with volatility `σ_ξ`, correlated with the `χ`-driver through `ρ`:
@@ -268,7 +268,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
       wienerIntegralLp_smul_ae hB₂ t C w] with ω h1 h2
     have hchi : schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω
         = x₀ * Real.exp (-(κ * (t : ℝ))) + σ₁ * (wienerIntegralLp B₁ hB₁ t k) ω := by
-      rw [schwartzSmithChi, HullWhite.integratedRate, deterministic_zero_eq]
+      rw [schwartzSmithChi, HullWhite.shortRate, deterministic_zero_eq]
     rw [hchi, hkeq]
     simp only [schwartzSmithXi, hweq]
     rw [h1, h2]
@@ -308,13 +308,13 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
 /-! ### The laws of the model -/
 
 /-- **The law of the short-term deviation**: `χ_t ~ N(χ₀e^{−κt}, vasicekSDEVariance σ_χ κ t)` —
-`HullWhite.integratedRate` at zero forcing, by `integratedRate_hasLaw_gaussian`. -/
+`HullWhite.shortRate` at zero forcing, by `shortRate_hasLaw_gaussian`. -/
 theorem schwartzSmithChi_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) {κ σ₁ x₀ : ℝ} (hκ : 0 < κ)
     (t : ℝ≥0) :
     HasLaw (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t)
       (gaussianReal (x₀ * Real.exp (-(κ * (t : ℝ)))) (vasicekSDEVariance σ₁ κ (t : ℝ)).toNNReal)
       μ := by
-  have h := HullWhite.integratedRate_hasLaw_gaussian hB₁ (fun _ ↦ 0) κ σ₁ x₀ hκ t
+  have h := HullWhite.shortRate_hasLaw_gaussian hB₁ (fun _ ↦ 0) κ σ₁ x₀ hκ t
   rw [deterministic_zero_eq] at h
   exact HasLaw.congr h (Filter.Eventually.of_forall (fun ω ↦ rfl))
 
