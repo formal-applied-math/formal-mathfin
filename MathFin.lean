@@ -140,6 +140,7 @@ public import MathFin.Probability.Laws.StudentT
 -- QRM foundations: quantile convergence, copulas and Sklar's theorem, Hoeffding's covariance
 -- identity, Marshall–Olkin common shocks, correlation fallacies, extreme value theory (GEV, GPD,
 -- maxima of Poisson-many losses)
+public import MathFin.Probability.Laws.MonteCarlo
 public import MathFin.Probability.Laws.QuantileConvergence
 public import MathFin.Probability.Laws.BernoulliCount
 public import MathFin.Probability.Dependence.Copula

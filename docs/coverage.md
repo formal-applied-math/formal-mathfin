@@ -1490,7 +1490,8 @@ split by area. What each bridge proves, by area:
   Black–Scholes(–Merton) put (`mf-american-put-ge-bsm-european-put`; the early-exercise premium's
   positivity is not proved); its value is unchanged by null-set horizon changes
   (`mf-american-put-ae-horizon-invariance`); Monte Carlo on Mathlib's infinite product
-  (`mf-monte-carlo-put-call-consistency`, `mf-monte-carlo-call-clt-variance`); the rule of two for
+  (`mf-monte-carlo-put-call-consistency`, `mf-monte-carlo-call-clt-variance`, and the draw-generic
+  `mf-monte-carlo-sample-mean-consistency`); the rule of two for
   Dupire's ratio on a tilted smile (`mf-dupire-tilted-smile-local-skew`); the LSV coin-toss
   posterior as a conditional expectation (`mf-lsv-coin-toss-posterior-nonflat`; Gyöngy's
   mimicking theorem not proved); the BS PDE in the Brownian coordinate

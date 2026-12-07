@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Laws.Quantile
-public import Mathlib.Probability.StrongLaw
+public import MathFin.Probability.Laws.MonteCarlo
 
 /-!
 # Convergence of quantiles and of empirical distribution functions
@@ -24,9 +24,9 @@ Two limit theorems for the quantile layer of `Probability/Laws/Quantile.lean`.
 * **The strong law for the empirical CDF.** For pairwise independent, identically distributed
   `εᵢ` whose law has a continuous CDF `G`, almost surely the empirical CDF
   `x ↦ (1/m) #{i < m | εᵢ ≤ x}` converges to `G` at every point at once
-  (`tendsto_empiricalCDF_ae`). Etemadi's strong law (`ProbabilityTheory.strong_law_ae`) gives the
-  convergence at each rational `x`; the empirical CDF is monotone in `x` and `G` is continuous, so
-  every real point is squeezed between rational ones. Because the almost-sure event does not
+  (`tendsto_empiricalCDF_ae`). The Monte Carlo strong law
+  (`MonteCarlo.sampleMean_tendsto_ae`, Etemadi's) gives the convergence at each rational `x`; the empirical CDF
+  is monotone in `x` and `G` is continuous, so every real point is squeezed between rational ones. Because the almost-sure event does not
   depend on `x`, the empirical CDF may be evaluated at a *random* point. This is the conditional
   law of large numbers behind the large-portfolio limit of `Risk/Credit/VasicekIRB.lean`.
 
@@ -150,17 +150,15 @@ theorem tendsto_empiricalCDF_ae [IsProbabilityMeasure P] {ε : ℕ → Ω → �
       measurable_const.indicator measurableSet_Iic
     have hbound (y : ℝ) : ‖(Iic (t : ℝ)).indicator (1 : ℝ → ℝ) y‖ ≤ 1 := by
       by_cases hy : y ∈ Iic (t : ℝ) <;> simp [hy]
-    have hslln := strong_law_ae (fun i ω ↦ (Iic (t : ℝ)).indicator 1 (ε i ω))
+    have hslln := MonteCarlo.sampleMean_tendsto_ae hf
       (.of_bound (hf.comp_aemeasurable (hε 0).aemeasurable).aestronglyMeasurable 1
         (ae_of_all _ fun ω ↦ hbound (ε 0 ω)))
-      (fun i j hij ↦ (hind hij).comp hf hf)
-      (fun i ↦ (IdentDistrib.mk (hε i).aemeasurable (hε 0).aemeasurable
-        ((hε i).map_eq.trans (hε 0).map_eq.symm)).comp hf)
+      (fun i ↦ (hε i).identDistrib (hε 0)) hind
     have hmean : P[fun ω ↦ (Iic (t : ℝ)).indicator 1 (ε 0 ω)] = cdf μ t := by
       rw [← Function.comp_def, (hε 0).integral_comp hf.aestronglyMeasurable,
         integral_indicator_one measurableSet_Iic, cdf_eq_real]
     filter_upwards [hslln] with ω hω
-    simpa only [empiricalCDF, hmean, smul_eq_mul] using hω
+    simpa only [MonteCarlo.sampleMean, empiricalCDF, hmean, div_eq_inv_mul] using hω
   filter_upwards [hrat] with ω hω x
   refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
   · -- a rational `t < x` with `a < G t`, by continuity of `G` at `x`

@@ -64,6 +64,7 @@ import MathFin.Models.BlackScholes.PricingMeasureUnique
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
+import MathFin.Probability.Laws.MonteCarlo
 import MathFin.Probability.Laws.Quantile
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
@@ -716,6 +717,14 @@ attribute [blueprint "thm:empirical-cdf-strong-law"
   almost surely the empirical CDF converges to that CDF at every point. The convergence is
   pointwise; uniformity (Glivenko–Cantelli) is not proved. -/)]
   MathFin.tendsto_empiricalCDF_ae
+
+attribute [blueprint "thm:monte-carlo-consistency"
+  (title := "Consistency of the Monte Carlo sample mean")
+  (statement := /-- For pairwise independent, identically distributed draws $Z_i$ in any
+  measurable space and a measurable payoff $H$ with $H(Z_0)$ integrable, the sample mean
+  $\frac1n\sum_{i<n} H(Z_i)$ converges almost surely to $E[H(Z_0)]$ (Etemadi's strong law). That
+  the mean is a price, and the central limit theorem for the error, are not part of this node. -/)]
+  MathFin.MonteCarlo.sampleMean_tendsto_ae
 
 -- ===== market: Positions and markets =====
 
