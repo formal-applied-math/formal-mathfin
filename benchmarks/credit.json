@@ -847,6 +847,30 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The identifiability iff is stated for flat hazard curves at any positive tenor and any constant discount rate, a narrowing of Bagaria ch. 16 Theorem 16.5, which states the credit triangle for any deterministic rate curve; the recovery remark and Hull eq. 24.2 (the average hazard read off a quote) are the same product; the snippet also exports the piecewise-constant recursion: cumulative hazard at quoted maturity = running sum of segment hazards, for any hazard equal to lam_i on the open segment between t_i and t_(i+1) (piecewise constant between quoted maturities, so the shared nodes carry no constraint and distinct segments may have distinct rates; the module's hazardSurvival_twoSegments exhibits a genuine two-rate curve satisfying the hypotheses). The module (MathFin/Models/Credit/HazardBootstrap.lean) additionally proves the survival factorisation over segments (through survival_product_eq_exp_sum), the multiplicative segment recursion, and the forward segment default probability; the snippet also exports a distinct admissible mate (0 <= R2 < 1, R2 != R1) for any flat pair with 0 < lam1, R1 < 1, lam1 != lam2, and lam1*(1-R1) <= lam2. Not covered: the repricing bootstrap proper (solving each new segment from a quoted spread through the par-spread balance, which is transcendental in the new segment hazard even at a zero rate), and the payment-convention error of Calculation 16.6. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-strip-implied-loss-distribution",
+      "name": "The Loss Distribution Implied by the Tranche Strip",
+      "domain": "mathematical_finance",
+      "description": "Two probability models whose tranche legs trancheLeg a d T have the same value on a deterministic discount curve give one law to the portfolio loss fraction observed at the payment date T: Q₁.map (X () T) = Q₂.map (X () T). The loss fraction is integrable under each law (the strike-width limit of the call spread needs it) and the discount curve is positive at T (so the discount factor cancels). What the strip recovers is the law of the loss fraction at the strip's maturity and nothing more: which names defaulted, or anything else the dependence structure carries beyond the loss fraction, is not in the tranche prices and is not recovered. The theorem is not constructive: it says two models with one strip have one loss law, it does not build the law from the strip.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.TrancheStrip\n\nopen MeasureTheory MathFin MathFin.Contracts\nopen scoped NNReal\n\n/-- The loss distribution implied by the tranche strip. -/\ntheorem strip_implies_loss_law {Ω : Type*} [MeasurableSpace Ω]\n    {Q₁ Q₂ : Measure Ω} [IsProbabilityMeasure Q₁] [IsProbabilityMeasure Q₂]\n    {X : Unit → ℝ≥0 → Ω → ℝ} {D : ℝ≥0 → ℝ} (T : ℝ≥0)\n    (hLm : Measurable (X () T)) (hL₁ : Integrable (X () T) Q₁) (hL₂ : Integrable (X () T) Q₂)\n    (hDT : 0 < D T)\n    (h : ∀ a d : ℝ, a < d →\n      (trancheLeg a d T).value Q₁ (fun t _ ↦ D t) X\n        = (trancheLeg a d T).value Q₂ (fun t _ ↦ D t) X) :\n    Q₁.map (X () T) = Q₂.map (X () T) :=\n  map_eq_of_trancheLeg_values_eq T hLm hL₁ hL₂ hDT h\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 18 §18.4.4; Breeden and Litzenberger, Prices of state-contingent claims implicit in option prices, Journal of Business 51(4) (1978)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, §18.4.4"
+          },
+          {
+            "key": "BreedenLitzenberger1978"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.Contracts.map_eq_of_trancheLeg_values_eq (MathFin/Risk/Credit/TrancheStrip.lean): value_trancheLeg and tranchePayoff (eq. 18.9) make each leg value the discount factor times a bull-call spread of the loss over [a, d] (integral_tranchePayoff_eq_div), tendsto_call_spread makes equal spreads equal tails Q₁ {K < X () T} = Q₂ {K < X () T}, and Measure.ext_of_Iic (the closing step of measure_eq_of_integral_call_eq) closes. SCOPE: the strip is per maturity — the hypothesis compares the legs at one payment date T and the conclusion is the equality of the two laws of the loss at that same T (equal leg values at every maturity would give the law at each maturity by applying the theorem once per maturity); the loss fraction must be integrable under each law and the discount curve positive at T. Axioms-clean."
+      }
     }
   ]
 }
