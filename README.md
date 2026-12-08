@@ -166,7 +166,8 @@ Raphael Coelho maintains the library, with contributions from:
   performance metrics.
 - [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
   conjecture (Gulisashvili's formula, the criterion by sharp rises of the scale and a
-  counterexample), and the market of a value revealed at a random time.
+  counterexample), and the market of a value revealed at a random time
+  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.
