@@ -47,6 +47,40 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The loss distribution implied by the tranche strip (2026-12-08)
+
+One `full` entry, `mf-strip-implied-loss-distribution`
+(`MathFin/Risk/Credit/TrancheStrip.lean`), the credit-side transfer of Breeden–Litzenberger that
+Bagaria ch. 18 §18.4.4 makes: the whole capital structure is a strip of call spreads on the loss
+fraction `L`, and by the Breeden–Litzenberger theorem a strip of call spreads on a variable
+determines that variable's distribution. Proved: two
+probability models whose tranche legs `trancheLeg a d T` have one value on a deterministic
+discount curve give one law to the portfolio loss fraction observed at the payment date,
+`Q₁.map (X () T) = Q₂.map (X () T)` (`MathFin.Contracts.map_eq_of_trancheLeg_values_eq`). The
+proof rests on the leg price itself: `value_trancheLeg` and `tranchePayoff` (eq. 18.9) make each
+leg value the discount factor times a bull-call spread of the loss over `[a, d]` (private
+`integral_tranchePayoff_eq_div`), so equal strips are equal call spreads; `tendsto_call_spread`
+turns equal spreads into equal tails `Q₁ {K < X () T} = Q₂ {K < X () T}`; and tails determine the
+law (`Measure.ext_of_Iic`, the closing step of `measure_eq_of_integral_call_eq`). Hypotheses:
+integrability of the loss fraction under each law (the strike-width limit needs it), positivity of
+the discount curve at the payment date (so the discount factor cancels), measurability of the
+loss, and the strip over all real attachment and detachment levels (`a < d` in `ℝ`, not only the
+capital structure's tranches of a loss range such as `[0, 1 − R]`): a law supported outside
+`[0, 1]` is told apart by the legs at levels below 0 and above 1, which is what frees the
+statement from any support hypothesis on the loss. Not proved, and disclosed: the constructive
+direction (no loss law is built from a strip —
+the theorem is the uniqueness statement only); anything beyond the loss fraction at the strip's
+maturity (which names defaulted, order of default, anything else the dependence structure
+carries — Bagaria's own limitation remark); and the multi-maturity form (equal values at every
+maturity give each maturity's law by applying the theorem once per maturity). The route does not
+pass through the tagged distributional form `breedenLitzenberger_weak`: the first-order
+spread-to-digital limit in `Models/ModelFree/CallSpreadDigital.lean` is what the strip argument
+consumes. Corpus 1004 → **1005** (973 → 974 delivery-ready: 954 → 955 `full`), axioms-clean.
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-strip-implied-loss-distribution` | two laws with one tranche strip on a deterministic discount curve have one loss law at the payment date (pinned: `map_eq_of_trancheLeg_values_eq`) | `MathFin/Risk/Credit/TrancheStrip.lean`, `MathFin.Contracts.map_eq_of_trancheLeg_values_eq`, on `MathFin.Contracts.value_trancheLeg`, `MathFin.tranchePayoff` and `MathFin.tendsto_call_spread` | `full` |
+
 ### Doob's Lᵖ maximal inequality in continuous time (2026-12-03)
 
 Two `full` entries. `cm-doob-lp-right-continuous` (`benchmarks/continuous_martingales.json`)

@@ -997,6 +997,8 @@ public import MathFin.Risk.Credit.CreditMetrics
 public import MathFin.Risk.Credit.VasicekIRB
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFin.Risk.Credit.TrancheLoss
+-- The loss distribution implied by the tranche strip: equal leg values give one loss law
+public import MathFin.Risk.Credit.TrancheStrip
 public import MathFin.Risk.SACCRExposure
 -- Bridges (certified cross-domain unifications)
 public import MathFin.Risk.ConcentrationVariance
