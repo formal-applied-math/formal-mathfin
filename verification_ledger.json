@@ -5463,6 +5463,13 @@
       "input_hash": "146f2453cdc0f76a2b7e50a826eb7dc95b3ed6d6c5f615703abdfaced6e9a0d7",
       "verified_at_commit": "972a7e2"
     },
+    "mf-strip-implied-loss-distribution": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-08",
+      "elapsed_s": 3.4,
+      "input_hash": "674e7bc43678a3cb329975d551a23d76d8e03fde0e6857632b4de43f0b9b26bf",
+      "verified_at_commit": "1b1effe"
+    },
     "mf-stulz-call-max-zero-strike": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-05",
