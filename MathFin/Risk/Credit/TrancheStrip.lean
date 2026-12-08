@@ -32,9 +32,9 @@ zero, to the mass the law puts above the strike. So equal strips give equal tail
 
 ## Main results
 
-* `map_eq_of_trancheLeg_values_eq`: two probability models with integrable loss fraction at `T`
-  whose tranche legs have one value on a deterministic discount curve positive at the payment date
-  give one law to the portfolio loss at `T`: `Q₁.map (X () T) = Q₂.map (X () T)`.
+* `map_eq_of_trancheLeg_values_eq`: two probability models with measurable and integrable loss
+  fraction at `T` whose tranche legs have one value on a deterministic discount curve positive at
+  the payment date give one law to the portfolio loss at `T`: `Q₁.map (X () T) = Q₂.map (X () T)`.
 
 ## Scope
 
@@ -89,12 +89,12 @@ private theorem integral_tranchePayoff_eq_div {Ω : Type*} [MeasurableSpace Ω]
 /-- **The loss distribution implied by the tranche strip** (Bagaria ch. 18, §18.4.4). Two
 probability models whose tranche legs `trancheLeg a d T` have one value on a deterministic
 discount curve give one law to the portfolio loss at `T`: `Q₁.map (X () T) = Q₂.map (X () T)`.
-The loss fraction is integrable under each law (`hL₁`, `hL₂` — the strike-width limit of the
-call spread needs it) and the curve is positive at the payment date (`hDT`, so the discount
-factor cancels).
+The loss fraction is measurable (`hLm`, so the loss has a law) and integrable under each law
+(`hL₁`, `hL₂` — the strike-width limit of the call spread needs it), and the curve is positive
+at the payment date (`hDT`, so the discount factor cancels).
 
 Proof: each leg value is the discount factor times a call spread of the loss over `[a, d]`
-(`value_trancheLeg_eq_spread`, from `value_trancheLeg` and `tranchePayoff`), so equal values at
+(`integral_tranchePayoff_eq_div`, from `value_trancheLeg` and `tranchePayoff`), so equal values at
 every `a < d` are equal call spreads at every strike and width. The spreads tend to the digital
 (`tendsto_call_spread`), so the tails `Q₁ {K < X () T}` and `Q₂ {K < X () T}` agree at every
 strike, and tails determine the law (`Measure.ext_of_Iic`, as in
