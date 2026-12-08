@@ -51,8 +51,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One `full` entry, `mf-strip-implied-loss-distribution`
 (`MathFin/Risk/Credit/TrancheStrip.lean`), the credit-side transfer of Breeden–Litzenberger that
-Bagaria ch. 18 §18.4.4 states as "the whole capital structure is a strip of call spreads on `L` —
-a strip of call spreads on a variable determines that variable's distribution". Proved: two
+Bagaria ch. 18 §18.4.4 makes: the whole capital structure is a strip of call spreads on the loss
+fraction `L`, and by the Breeden–Litzenberger theorem a strip of call spreads on a variable
+determines that variable's distribution. Proved: two
 probability models whose tranche legs `trancheLeg a d T` have one value on a deterministic
 discount curve give one law to the portfolio loss fraction observed at the payment date,
 `Q₁.map (X () T) = Q₂.map (X () T)` (`MathFin.Contracts.map_eq_of_trancheLeg_values_eq`). The
@@ -63,7 +64,11 @@ turns equal spreads into equal tails `Q₁ {K < X () T} = Q₂ {K < X () T}`; an
 law (`Measure.ext_of_Iic`, the closing step of `measure_eq_of_integral_call_eq`). Hypotheses:
 integrability of the loss fraction under each law (the strike-width limit needs it), positivity of
 the discount curve at the payment date (so the discount factor cancels), measurability of the
-loss. Not proved, and disclosed: the constructive direction (no loss law is built from a strip —
+loss, and the strip over all real attachment and detachment levels (`a < d` in `ℝ`, not only the
+capital structure's tranches of a loss range such as `[0, 1 − R]`): a law supported outside
+`[0, 1]` is told apart by the legs at levels below 0 and above 1, which is what frees the
+statement from any support hypothesis on the loss. Not proved, and disclosed: the constructive
+direction (no loss law is built from a strip —
 the theorem is the uniqueness statement only); anything beyond the loss fraction at the strip's
 maturity (which names defaulted, order of default, anything else the dependence structure
 carries — Bagaria's own limitation remark); and the multi-maturity form (equal values at every

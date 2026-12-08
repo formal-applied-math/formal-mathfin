@@ -15,11 +15,11 @@ public import Mathlib.MeasureTheory.Measure.Real
 
 Bagaria ch. 18 §18.4.4: a tranche `[a, d]` absorbs the portfolio loss between `a` and `d`, so its
 payoff `tranchePayoff a d` is a call spread on a single scalar variable, the loss fraction `L`
-(eq. 18.9), and "the whole capital structure is a strip of call spreads on `L` — a strip of call
-spreads on a variable determines that variable's distribution". This module states that
-determination theorem on the library's contract vocabulary: two probability models whose tranche
-legs `trancheLeg a d T` have one value on a deterministic discount curve give one law to the
-portfolio loss at `T`.
+(eq. 18.9); the whole capital structure is a strip of call spreads on `L`, and by the
+Breeden–Litzenberger theorem a strip of call spreads on a variable determines that variable's
+distribution. This module states that determination theorem on the library's contract vocabulary:
+two probability models whose tranche legs `trancheLeg a d T` have one value on a deterministic
+discount curve give one law to the portfolio loss at `T`.
 
 The proof composes two results the library already has. `value_trancheLeg` prices the leg as the
 discounted expected `tranchePayoff`, so each leg value is the discount factor times a bull-call
@@ -39,12 +39,15 @@ zero, to the mass the law puts above the strike. So equal strips give equal tail
 ## Scope
 
 What the strip recovers is the law of the loss fraction at the strip's maturity and nothing more:
-the conclusion is the equality of the two loss laws at `T`. Which names defaulted, or any other
-information the copula carries and the loss fraction does not, is outside it — `trancheLeg`'s
-law-agnostic value is the only input. The recovery is not constructive here: the theorem does not
-build a loss law from a strip, it says two models with one strip have one law. The strike-width
-limit behind `tendsto_call_spread` needs the loss fraction integrable under each law, which is
-what `hL₁`, `hL₂` carry.
+the statement's conclusion is the equality of the two loss laws at `T`. Which names defaulted, or
+any other information the copula carries and the loss fraction does not, is outside it —
+`trancheLeg`'s law-agnostic value is the only input. The recovery is not constructive here: the
+theorem does not build a loss law from a strip, it says two models with one strip have one law.
+The strike-width limit behind `tendsto_call_spread` needs the loss fraction integrable under each
+law, which is what `hL₁`, `hL₂` carry. The strip hypothesis ranges over all real attachment and
+detachment levels, `a < d` in `ℝ`, not only over the capital structure's tranches of the loss
+range: a law supported outside `[0, 1]` is told apart by the legs at levels below 0 and above 1,
+which is what frees the statement from any support hypothesis on the loss.
 
 ## References
 
