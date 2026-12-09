@@ -198,6 +198,7 @@ graph TD
   girsanovBrownianCharacterisation["Girsanov's theorem"]:::proved
   hestonPde["The explicit Heston transform solves the pricing equation"]:::proved
   impliedVolNewton["Bracketed iteration with a Newton proposal: enclosure and bisection rate"]:::proved
+  itoProcessLocalMartingaleIffZeroDrift["An Itô process is a local martingale iff its drift vanishes"]:::proved
   keyRateDuration["Key-rate durations"]:::proved
   kyleMarketPricingMeasure["The Kyle market is priced by its own measure"]:::proved
   largePortfolioLimit["Vasicek's large-portfolio limit"]:::proved
@@ -612,6 +613,11 @@ graph TD
   hestonTransform --> hestonPde
   standardNormalCdf --> impliedVolNewton
   impliedVolExistence --> impliedVolNewton
+  brownianMotion --> itoProcessLocalMartingaleIffZeroDrift
+  brownianNaturalFiltration --> itoProcessLocalMartingaleIffZeroDrift
+  commonFiltrationItoIntegral --> itoProcessLocalMartingaleIffZeroDrift
+  localMartingale --> itoProcessLocalMartingaleIffZeroDrift
+  finiteVariationLocalMartingale --> itoProcessLocalMartingaleIffZeroDrift
   contract --> keyRateDuration
   contractValue --> keyRateDuration
   emm --> kyleMarketPricingMeasure
@@ -1204,7 +1210,7 @@ graph TD
   hjmModel --> hjmBondDynamics
   hjmBondDynamics --> hjmDriftCondition
   hjmModel --> hjmDriftCondition
-  localMartingaleIffZeroDrift --> hjmDriftCondition
+  itoProcessLocalMartingaleIffZeroDrift --> hjmDriftCondition
   stochasticFubiniProcess --> hjmLogBondDynamics
   hjmModel --> hjmLogBondDynamics
   hjmDriftCondition --> hjmMusiela
@@ -1453,6 +1459,7 @@ graph TD
 | `thm:girsanov-brownian-characterisation` Girsanov's theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Agirsanov-brownian-characterisation%22%20in%3Abody) |
 | `thm:heston-pde` The explicit Heston transform solves the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aheston-pde%22%20in%3Abody) |
 | `thm:implied-vol-newton` Bracketed iteration with a Newton proposal: enclosure and bisection rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aimplied-vol-newton%22%20in%3Abody) |
+| `thm:ito-process-local-martingale-iff-zero-drift` An Itô process is a local martingale iff its drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aito-process-local-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:key-rate-duration` Key-rate durations | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akey-rate-duration%22%20in%3Abody) |
 | `thm:kyle-market-pricing-measure` The Kyle market is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akyle-market-pricing-measure%22%20in%3Abody) |
 | `thm:large-portfolio-limit` Vasicek's large-portfolio limit | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Alarge-portfolio-limit%22%20in%3Abody) |
