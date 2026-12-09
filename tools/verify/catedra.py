@@ -219,14 +219,20 @@ def work_items(records: list[dict], issues: list[dict], log: list[dict], nodes: 
     return rows
 
 
-def paper_work(records: list[dict], issues: list[dict]) -> set[str]:
-    """The work items that may be questions worked on paper, which the runner leaves to a
-    session: records that ask for an answer, and research issues."""
+def paper_work(records: list[dict], issues: list[dict], nodes: dict[str, bi.Node],
+               stated: set[str]) -> set[str]:
+    """The work items that are questions worked on paper, which the runner leaves to a session:
+    records that ask for an answer, and research issues given to the Prover while no
+    `MathFinFrontier/` statement names their node (a research issue with its Lean step stated, or
+    given to another chair, is Lean work)."""
+    def labels(i: dict) -> set[str]:
+        return {x["name"] if isinstance(x, dict) else x for x in i.get("labels", ())}
     return ({r["id"] for r in records
              if r["formalization"]["lean_statement"]["status"] == "not_a_proposition"}
             | {f"#{i['number']}" for i in issues
-               if "type:research" in {x["name"] if isinstance(x, dict) else x
-                                      for x in i.get("labels", ())}})
+               if {"type:research", "chair:prover"} <= labels(i)
+               and not any(nodes.get(n, bi.Node("", "", "")).lean in stated
+                           for n in bi.named_nodes(i.get("body")))})
 
 
 def pick(records: list[dict], rows: list[tuple[str, str, str | None, str]], log: list[dict],
@@ -387,8 +393,10 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"--chairs: chairs are {', '.join(CHAIRS)}")
         issues = (json.loads(Path(args.issues).read_text(encoding="utf-8")) if args.issues
                   else ready_issues())
-        rows = work_items(records, issues, log, bi.load_nodes(), bi.connector_names())
-        item = pick(records, rows, log, chairs, args.target, paper_work(records, issues))
+        nodes, stated = bi.load_nodes(), bi.connector_names()
+        rows = work_items(records, issues, log, nodes, stated)
+        item = pick(records, rows, log, chairs, args.target,
+                    paper_work(records, issues, nodes, stated))
         if item is None:
             print(f"nothing for {', '.join(chairs)}"
                   + (f" at {args.target}" if args.target else ""), file=sys.stderr)

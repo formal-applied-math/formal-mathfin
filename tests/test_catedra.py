@@ -175,13 +175,14 @@ def test_the_runner_picks_lean_work_least_attempted_first():
     records = rp.load()
     issues = [_issue(900, "status:ready", "type:proof"),
               _issue(901, "status:ready", "type:proof"),
-              _issue(902, "status:ready", "type:research", "chair:prover")]
+              _issue(902, "status:ready", "type:research", "chair:prover"),
+              _issue(904, "status:ready", "type:research", "chair:formalizer")]
     rows = [("#900", "a", "prover", "labelled"), ("#901", "b", "prover", "labelled"),
             ("#902", "c", "prover", "labelled"), ("#903", "d", None, "not chair work"),
             ("MF-OP-013", "boundary control", "prover", "on paper")]
     log = [c.log_row("prover", "m", "#900", 900, "nothing", "stopped")]
-    skip = c.paper_work(records, issues)
-    assert "MF-OP-013" in skip and "#902" in skip and "#900" not in skip
+    skip = c.paper_work(records, issues, bi.load_nodes(), bi.connector_names())
+    assert "MF-OP-013" in skip and "#902" in skip and "#900" not in skip and "#904" not in skip
     assert c.pick(records, rows, log, ("prover",), skip=skip)["target"] == "#901"
     assert c.pick(records, rows, [], ("prover",), skip=skip)["target"] == "#900"
     assert c.pick(records, rows, [], ("formalizer",), skip=skip) is None
