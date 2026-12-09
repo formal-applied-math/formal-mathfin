@@ -314,19 +314,19 @@ map into `L²(Ω; C([0,T]))` with Doob's constant `2`.
 1. The Piterbarg cluster as one argument: the counterexample construction beside its consumer,
    `PiterbargFormula.lean`, the revealed-market node split, `tailExpIntegral` and `Market.ofLaw`
    named, `initial_pos` a theorem, a Black–Scholes witness of the class. [#732]
-2. `Market.IsMoneyMarket` for the hand-written money-market numéraires. [#729]
+2. `Market.IsMoneyMarket` for the hand-written money-market numéraires. [done: `Market.IsMoneyMarket`]
 3. The zero-drift theorem instantiated to `localItoProcess`, in the `ds ⊗ dP` form, with
    `DriftPath` and `DriftUniqueness` out of `Brownian/Ito`. [#154]
 4. The Wiener numéraire drift rule with `B₀` defined; `stoppedKernel` as a continuous linear map; one
    measurable-path bundle. [#731]
 5. `bsSpotPoly` as a `Polynomial`, the Hermite identity at `w = 0`, and the differentiated PDE for
-   every order. [#730]
+   every order. [done: `hasDerivAt_iteratedDeriv_bsV_pde`]
 6. The call transform of a law as a named object; `abs_call_payoff_sub_le` below `Probability/Laws`.
-   [#734]
+   [done: `Probability/Laws/CallTransform.lean`]
 7. The large-strike analysis carried from the contributor's notes: the scale-free limit, the
    `blackForm` bounds, one small-volatility limit. [#733]
 8. The Greek signs from the pricing functional, and one naming scheme for the monotonicity lemmas.
-   [#316]
+   [done: `PayoffFlow.lean`]
 9. Antithetic variates, a CLT node, the pricer out of the Probability namespace. [#736]
 10. The Schwartz–Smith futures price in the market at zero rate, and the log-spot mean on real
     time. [#737]
@@ -336,7 +336,7 @@ map into `L²(Ω; C([0,T]))` with Doob's constant `2`.
     upstream. [#315]
 13. Gulisashvili's 2012 book, the journal version and Lucic (2025), read for a prior resolution of
     (55). [#735]
-14. File-level stage chains on the tower cards. [#738]
+14. File-level stage chains on the tower cards. [done: `layers.FILE_ORDERS`]
 15. `HJMModel.ofDetVol`, the model of a deterministic volatility, with Ho–Lee and Vasicek as
     instances. [#157]
 16. The Ho–Lee bond price at `t > 0`, and the Itô integral of a deterministic kernel as one
