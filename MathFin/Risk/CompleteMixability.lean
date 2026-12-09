@@ -119,11 +119,11 @@ theorem JointlyMixable.map_affine {n : ℕ} {μ : Fin n → Measure ℝ} (h : Jo
   obtain ⟨π, hπ, hm, c, hc⟩ := h
   have hg : Measurable fun (x : Fin n → ℝ) i ↦ a * x i + b :=
     measurable_pi_iff.2 fun i ↦ by fun_prop
-  refine ⟨π.map fun x i ↦ a * x i + b, (Measure.isProbabilityMeasure_map_iff hg.aemeasurable).2 hπ, fun i ↦ ?_,
-    a * c + n * b, ?_⟩
-  · show _ = (μ i).map _
+  refine ⟨π.map fun x i ↦ a * x i + b,
+    (Measure.isProbabilityMeasure_map_iff hg.aemeasurable).2 hπ, fun i ↦ ?_, a * c + n * b, ?_⟩
+  · change _ = (μ i).map _
     rw [Measure.map_map (measurable_pi_apply i) hg, ← hm i,
-      Measure.map_map (by fun_prop) (measurable_pi_apply i)]
+      Measure.map_map (by fun_prop : Measurable fun x : ℝ ↦ a * x + b) (measurable_pi_apply i)]
     rfl
   · refine (ae_map_iff hg.aemeasurable (measurableSet_sum_eq _)).2 ?_
     filter_upwards [hc] with x hx
@@ -260,7 +260,7 @@ lemma measurePreserving_of_preimage_eq (f : E →ᵃ[ℝ] E) (hf : Function.Bije
     exact (measurable_add_const _).aemeasurable
   have hr : r = 1 := by
     have h := congrArg (· C) hmap
-    simp only [Measure.map_apply hmeas hC, hfC, Measure.smul_apply, smul_eq_mul] at h
+    simp only [Measure.map_apply hmeas hC, hfC, smul_apply, smul_eq_mul] at h
     exact (ENNReal.mul_eq_right h0 htop).1 h.symm
   exact ⟨hmeas, by rw [hmap, hr, one_smul]⟩
 
@@ -342,28 +342,33 @@ private lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
   let e : ℝ ≃ₜ ℝ := (Homeomorph.mulLeft₀ (b - a) hp.ne').trans (Homeomorph.addRight a)
   have he : MeasurableEmbedding e := e.measurableEmbedding
   have hmap : volume.map e = ENNReal.ofReal |(b - a)⁻¹| • volume := by
-    show volume.map ((· + a) ∘ ((b - a) * ·)) = _
+    change volume.map ((· + a) ∘ ((b - a) * ·)) = _
     rw [← Measure.map_map (measurable_add_const a) (measurable_const_mul _),
       Real.map_volume_mul_left hp.ne', Measure.map_smul, map_add_right_eq_self]
+    exact (measurable_add_const a).aemeasurable
   have hpre : e ⁻¹' Icc a b = Icc 0 1 := by
     ext x
     simp only [mem_preimage, mem_Icc, e, Homeomorph.trans_apply, Homeomorph.coe_mulLeft₀,
       Homeomorph.coe_addRight]
     constructor
     · rintro ⟨h1, h2⟩
-      exact ⟨by by_contra h; push_neg at h; nlinarith, by by_contra h; push_neg at h; nlinarith⟩
+      exact ⟨by by_contra h; push Not at h; nlinarith, by by_contra h; push Not at h; nlinarith⟩
     · rintro ⟨h1, h2⟩
       exact ⟨by nlinarith [mul_nonneg hp.le h1], by nlinarith [mul_nonneg hp.le (sub_nonneg.2 h2)]⟩
-  show (volume.restrict (Ioc (0 : ℝ) 1)).map e = _
+  change (volume.restrict (Ioc (0 : ℝ) 1)).map e = _
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc, ← hpre, ← he.restrict_map, hmap,
     Measure.restrict_smul, ProbabilityTheory.cond, Real.volume_Icc, abs_of_pos (inv_pos.2 hp),
     ENNReal.ofReal_inv_of_pos hp]
+
+private instance : IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) :=
+  ⟨by simp [Measure.restrict_apply_univ]⟩
 
 private lemma measurePreserving_circleVal :
     MeasurePreserving circleVal volume (volume.restrict (Ioc (0 : ℝ) 1)) := by
   have := (measurePreserving_subtype_coe (μa := volume) measurableSet_Ioc).comp
     (AddCircle.measurePreserving_equivIoc (T := 1) (a := 0))
-  simpa [circleVal, Function.comp_def] using this
+  delta circleVal
+  simpa [Function.comp_def] using this
 
 /-- **The uniform law on `(0, 1]` is `3`-completely mixable**, through `x`, the fractional part
 of `-2x` and the fractional part of `x + 1/2`. Off the null set `{1/2, 1}` the three add up to
