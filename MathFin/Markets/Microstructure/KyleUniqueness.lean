@@ -327,7 +327,10 @@ theorem kyleEquilibrium_unique_standard (hreg : IsNormalRegression φ p)
 form an equilibrium (the order `φ v` maximises `E[(v − p(x + U)) x]` over every order `x`, at every
 value `v`, and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely), then `φ` is Kyle's strategy
 `v ↦ (σ/τ)(v − m)` at every `v`, and the price is `m + (τ/(2σ))(φ(V) + U)` almost surely. The
-converse, that Kyle's pair is an equilibrium, is `kyleEquilibrium_exists`. -/
+converse, that Kyle's pair is an equilibrium, is `kyleEquilibrium_exists`. The profits in the
+optimality hypothesis are Bochner integrals; efficiency gives `p` linear growth almost everywhere
+(`IsNormalRegression.exists_growth`), so `p(x + U)` is integrable and they are expected profits,
+not a junk `0`. -/
 theorem kyleEquilibrium_unique {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)

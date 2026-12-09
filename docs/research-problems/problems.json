@@ -619,7 +619,7 @@
           "date": "2026-12-07",
           "locator": "MathFin/Markets/Microstructure/KyleUniqueness.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof of the pinned statement, by Alfredo Garcia (#740), drafted with Claude (Opus 5.5)."
+          "finding": "Kernel-checked proof of the pinned statement, by Alfredo Garcia (#740)."
         }
       ],
       "review": {

@@ -63,6 +63,118 @@ FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
 }
 
 
+# File chains: inside a tower folder whose modules form a chain, the modules in import order. Each
+# entry is a folder's module-name stems and one sentence on why the order runs that way; a module
+# imports only modules at its own position or earlier (`file_against_order`;
+# `tests/test_architecture.py`). A folder whose modules are independent (`Verification`, `Heat`,
+# `Brownian`, ...) has no entry: no order is forced onto it.
+_SVI = "MathFin.Models.ModelFree.SVI"
+_ST = f"{_AM}.Stopping"
+_BD = f"{_AM}.Boundary"
+FILE_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
+    f"{_SVI}.Certificate": (
+        ("Matrices", "Denominators", "ClearedSignature", "Polynomial", "Assembly",
+         "PolynomialCertificate", "MatrixCertificate", "ParameterPolynomials", "SignFormula",
+         "DegreeProgram", "SignatureProgram", "FiniteCertificate", "DomainFormula"),
+        "the matrix and polynomial toolkits come first; the cleared signature and the parameter "
+        "polynomials feed the sign formula; its degree and signature programs combine into the "
+        "finite certificate, which yields the domain formula"),
+    f"{_SVI}.Durrleman": (
+        ("BlackSmile", "CallConvexity", "BlackScholesBridge"),
+        "the Black smile defines the total variance; call convexity reads the Durrleman condition "
+        "off it; the bridge to Black-Scholes prices concludes"),
+    f"{_SVI}.SigmaZero": (
+        ("SigmaZeroDerivatives", "SigmaZeroCertificate", "SigmaZeroConvexity", "ExtendedFormula"),
+        "the sigma = 0 derivatives feed its certificate and its convexity, which the extended "
+        "formula combines"),
+    f"{_ST}.Value": (
+        ("Reward", "AmericanValue", "MaturityTruncation", "SpotShape", "ExerciseRegion",
+         "AEHorizonValue"),
+        "the reward defines the stopping value; its maturity truncation and spot shape lead to "
+        "the exercise region and the almost-everywhere horizon value"),
+    f"{_ST}.Grid": (
+        ("GridSampling", "OrderedSampling", "SampledRules", "FiniteExerciseGrid"),
+        "grid sampling comes first; ordered sampling and the sampled rules use it; the finite "
+        "exercise grid combines them"),
+    f"{_ST}.Localization": (
+        ("BrownianVerification", "LocalPriceIto", "BrownianLocalVerification", "MartingaleLimits",
+         "InteriorLocalization", "InteriorRegion", "InteriorIto", "ContactMartingale",
+         "PlaneDynkin"),
+        "the Brownian verification is localized, its martingale limits localize to the interior "
+        "region, and Ito on the interior leads to the contact martingale and the plane Dynkin "
+        "formula"),
+    f"{_ST}.UsualFiltration": (
+        ("ClassicalSupermartingale", "AugmentedValue", "UsualBrownianValue",
+         "BrownianUsualTransition", "MaturityContinuity", "JointPriceContinuity"),
+        "the classical supermartingale is carried to the usual augmentation; the transition law "
+        "and the maturity continuity lead to joint continuity of the price"),
+    f"{_ST}.Canonical": (
+        ("SpotDecay", "Price", "PricePositivity", "StrictExerciseGeometry",
+         "BoundarySemicontinuity", "ContactRule", "ContinuationRectangles"),
+        "spot decay bounds the canonical price; its positivity gives the strict exercise "
+        "geometry, from which the boundary semicontinuity, the contact rule and the continuation "
+        "rectangles follow"),
+    f"{_ST}.Bermudan": (
+        ("BermudanConvergence", "GridReindexing", "GridBellman", "BrownianBellman", "DelayedGrid",
+         "GridNormalization", "UsualGridMarkov", "AmericanWaiting", "ShrinkingGrids",
+         "PricePhysicalUnits"),
+        "the Bermudan convergence statement is reindexed to the grid Bellman equation; the "
+        "Brownian Bellman equation gives the delayed and normalised grids and the usual Markov "
+        "property, which the waiting argument and the shrinking grids use before the price is "
+        "stated in physical units"),
+    f"{_ST}.Optimality": (
+        ("DiscountedSupermartingale", "ContactRuleOptimality", "ContactRuleMartingale",
+         "RectangleMeanValue", "TestFunctions"),
+        "the discounted supermartingale gives optimality of the contact rule; the stopped "
+        "martingale, the rectangle mean value and the test functions follow in turn"),
+    f"{_ST}.Regularity": (
+        ("ConvexDerivativeTrace", "ConvexSliceGradient", "PayoffSlope", "StationaryPutCap",
+         "StrictDrift", "PointwiseTests", "PricingTests", "SmoothComparison", "InteriorRegularity",
+         "ContinuationSlice", "UpperSupportComparison", "PositiveExerciseBoundary",
+         "BoundaryContinuity", "BoundaryPhysicalUnits", "BoundaryExpiryLimit",
+         "ContactTimeBoundary", "StoppedSlopeExpectation", "SmoothFit", "GradientTrace",
+         "ContinuousContract", "SpatialRegularity", "ComparisonIntervals",
+         "ConvexLowerComparison", "ExpiryWindow", "LogConvexity", "StockConvexity",
+         "PhysicalBoundaryConvexity"),
+        "the strict drift and the pointwise and pricing tests give the smooth comparison and the "
+        "interior regularity; these give the positive exercise boundary, then its continuity, "
+        "expiry limit and contact time; smooth fit and the gradient trace give the spatial "
+        "regularity and the continuous contract, and the convexity results close the chain"),
+    f"{_BD}.Problem": (
+        ("Coordinates", "Problem", "ContinuousBoundaryProblem", "LocalizationBarrier",
+         "DividendProblem", "DelayedPrice", "ExerciseGeometry"),
+        "the coordinates and the problem come first; the continuous formulation and the "
+        "localization barrier use it; the dividend problem builds on the continuous one, and the "
+        "delayed price and the exercise geometry on that"),
+    f"{_BD}.Obstacle": (
+        ("OneSidedContact", "ParabolicTests", "ObstacleComparison", "ExpiryBarrier", "NearExpiry"),
+        "one-sided contact feeds the parabolic tests, which give the obstacle comparison, the "
+        "expiry barrier and the near-expiry behaviour"),
+    f"{_BD}.Comparison": (
+        ("ODEComparison", "SingleCrossing", "TangentGeometry", "TangentIntercept", "Comparison",
+         "ComparisonCoefficients", "ComparisonShape", "ComparisonTail", "GaugeTransform",
+         "ComparisonHopf", "ComparisonMaximum", "ComparisonUnimodality", "Tangency",
+         "ComparisonAssembly", "ComparisonConclusion", "FlatTail"),
+        "the ODE comparison and the geometric lemmas feed the comparison function, its shape and "
+        "tail; the Hopf and maximum arguments give tangency and unimodality, which the assembly "
+        "and the conclusion combine before the flat tail"),
+    f"{_BD}.Speed": (
+        ("TimeIncrement", "IncrementPositivity", "StrictBoundarySpeed", "StockConclusion"),
+        "the time increment is positive, which makes the boundary strictly monotone in speed and "
+        "gives the stock-price conclusion"),
+}
+
+
+def file_against_order(graph: dict[str, Iterable[str]]) -> list[tuple[str, str]]:
+    """The imports `(module, imported)` inside a declared file chain that point to a later stem."""
+    out = []
+    for folder, (order, _) in FILE_ORDERS.items():
+        rank = {f"{folder}.{s}": k for k, s in enumerate(order)}
+        for m, k in rank.items():
+            out += [(m, i) for i in graph.get(m, ()) if rank.get(i, -1) > k]
+    return sorted(out)
+
+
 def folder_against_order(graph: dict[str, Iterable[str]]) -> list[tuple[str, str]]:
     """The imports `(module, imported)` inside a tower that point to a later folder."""
     out = []

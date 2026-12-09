@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Tasqo
+Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
@@ -138,7 +138,7 @@ theorem asset_oneDate_self (ω : Ω) : (oneDate P hX s₀ r τ).asset () τ ω =
 
 /-- The deflator of the one-date market at `τ` is the discount `e^{−rτ}`. -/
 theorem deflator_oneDate (ω : Ω) : (oneDate P hX s₀ r τ).deflator τ ω = Real.exp (-r * τ) :=
-  Market.deflator_of_numeraire_exp (fun _ _ ↦ rfl) τ ω
+  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ τ ω
 
 /-- The deflated asset of the one-date market before the date `τ` is the quote `s₀`. -/
 theorem deflated_oneDate_of_lt (i : Unit) {t : ℝ≥0} (h : t < τ) (ω : Ω) :
@@ -197,7 +197,7 @@ under any measure `Q`: the market's price is the contract value (`price`), and t
 `X`. -/
 theorem price_pay_obs_oneDate (Q : Measure Ω) :
     (oneDate P hX s₀ r τ).price Q (.pay τ (.obs () τ)) = ∫ ω, Real.exp (-r * τ) * X ω ∂Q := by
-  rw [price_pay_obs_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  rw [price_pay_obs_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **The European call in the one-date market** is worth `𝔼_Q[e^{−rτ} (X − K)⁺]` under any
@@ -205,7 +205,7 @@ measure `Q`. -/
 theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
-  rw [price_europeanCall_of_numeraire_exp (fun _ _ ↦ rfl), integral_const_mul]
+  rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a

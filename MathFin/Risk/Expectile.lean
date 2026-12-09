@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.Elicitability
 
 /-!
@@ -112,20 +113,16 @@ lemma expectileGap_eq (hY : Integrable Y P) (e : ℝ) :
     integral_sub hY (integrable_const e), integral_const, probReal_univ, one_smul]
   ring
 
-/-- The upper partial moment `e ↦ E[(Y − e)⁺]` is antitone and falls by at most the increment. -/
+/-- The upper partial moment `e ↦ E[(Y − e)⁺]` is antitone and falls by at most the increment
+(`antitone_integral_call` and `lipschitzWith_integral_call`, for a probability measure). -/
 lemma upperPartialMoment_sub_nonneg_and_le (hY : Integrable Y P) {e e' : ℝ} (h : e ≤ e') :
     0 ≤ (∫ ω, max (Y ω - e) 0 ∂P) - ∫ ω, max (Y ω - e') 0 ∂P ∧
       (∫ ω, max (Y ω - e) 0 ∂P) - ∫ ω, max (Y ω - e') 0 ∂P ≤ e' - e := by
-  have hM (e : ℝ) : Integrable (fun ω ↦ max (Y ω - e) 0) P :=
-    (hY.sub (integrable_const e)).pos_part
-  rw [← integral_sub (hM e) (hM e')]
-  refine ⟨integral_nonneg fun ω ↦ sub_nonneg.2 (max_le_max (by linarith) le_rfl), ?_⟩
-  calc ∫ ω, (max (Y ω - e) 0 - max (Y ω - e') 0) ∂P ≤ ∫ _, (e' - e) ∂P :=
-        integral_mono ((hM e).sub (hM e'))
-          (integrable_const _) fun ω ↦ sub_le_iff_le_add.2 <|
-            max_le (by linarith [le_max_left (Y ω - e') 0])
-              (by linarith [le_max_right (Y ω - e') 0])
-    _ = e' - e := by simp
+  refine ⟨sub_nonneg.2 (antitone_integral_call hY h), ?_⟩
+  have hL := (lipschitzWith_integral_call hY).dist_le_mul e e'
+  rw [Real.dist_eq, Real.dist_eq, abs_of_nonpos (sub_nonpos.2 h)] at hL
+  simp only [measure_univ, ENNReal.toNNReal_one, NNReal.coe_one, one_mul] at hL
+  linarith [le_abs_self ((∫ ω, max (Y ω - e) 0 ∂P) - ∫ ω, max (Y ω - e') 0 ∂P)]
 
 /-- **The gap falls at a linear rate**: for `e ≤ e'`,
 `min(α, 1 − α)·(e' − e) ≤ gap(e) − gap(e')`. -/
@@ -141,16 +138,7 @@ theorem expectileGap_sub_le (hY : Integrable Y P) {e e' : ℝ} (h : e ≤ e') :
 
 /-- The gap is continuous: the upper partial moment is `1`-Lipschitz. -/
 lemma continuous_expectileGap (hY : Integrable Y P) : Continuous (expectileGap α Y P) := by
-  have hm : Continuous fun e ↦ ∫ ω, max (Y ω - e) 0 ∂P := by
-    refine (LipschitzWith.of_dist_le_mul fun e e' ↦ ?_).continuous (K := 1)
-    simp only [Real.dist_eq, NNReal.coe_one, one_mul]
-    rcases le_total e e' with h | h
-    · obtain ⟨h0, h1⟩ := upperPartialMoment_sub_nonneg_and_le hY h
-      rw [abs_of_nonneg h0, abs_of_nonpos (sub_nonpos.2 h)]
-      linarith
-    · obtain ⟨h0, h1⟩ := upperPartialMoment_sub_nonneg_and_le hY h
-      rw [abs_of_nonpos (by linarith), abs_of_nonneg (sub_nonneg.2 h)]
-      linarith
+  have hm : Continuous fun e ↦ ∫ ω, max (Y ω - e) 0 ∂P := continuous_integral_call hY
   simp_rw [funext (expectileGap_eq (α := α) hY)]
   fun_prop
 
@@ -269,7 +257,7 @@ theorem strictlyElicits_expectileLoss (hα : α ∈ Ioo 0 1) :
   rintro μ ⟨hμ, h2⟩
   have hint : Integrable id μ := h2.integrable one_le_two
   have hp (e : ℝ) : Integrable (fun y : ℝ ↦ max (y - e) 0) μ :=
-    (hint.sub (integrable_const e)).pos_part
+    integrable_call hint e
   have hn (e : ℝ) : Integrable (fun y : ℝ ↦ max (e - y) 0) μ :=
     ((integrable_const e).sub hint).pos_part
   have hp2 (e : ℝ) : Integrable (fun y : ℝ ↦ max (y - e) 0 ^ 2) μ :=

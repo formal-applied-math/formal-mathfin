@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Probability.Analysis.IdentDistribSum
 public import MathFin.Probability.Jumps.CompoundPoissonMGF
 public import MathFin.Probability.Jumps.CompoundSum
@@ -91,7 +92,7 @@ theorem integral_max_sub_compoundPoisson (c : ℝ) :
       max (∑ i ∈ Finset.range n, X i ω - c) 0 ∂μ) hN
     (.of_eval fun i ↦ (hident i).aemeasurable_fst) hNX
     (fun n ↦ by fun_prop) (fun _ _ ↦ le_max_right _ _)
-    (fun n ↦ ((hS n).sub (integrable_const c)).pos_part)
+    (fun n ↦ integrable_call (hS n) c)
     (fun _ ↦ rfl) ?_
   refine (((PoissonPgf.integrable_natCast_poissonMeasure lam).mul_const
     (∫ ω, |X 0 ω| ∂μ)).add (integrable_const |c|)).mono'
@@ -101,7 +102,7 @@ theorem integral_max_sub_compoundPoisson (c : ℝ) :
   rw [Real.norm_of_nonneg h0]
   calc ∫ ω, max (∑ i ∈ Finset.range n, X i ω - c) 0 ∂μ
       ≤ ∫ ω, (|∑ i ∈ Finset.range n, X i ω| + |c|) ∂μ :=
-        integral_mono (((hS n).sub (integrable_const c)).pos_part)
+        integral_mono (integrable_call (hS n) c)
           ((hS n).abs.add (integrable_const _)) fun ω ↦
           max_le (by linarith [le_abs_self (∑ i ∈ Finset.range n, X i ω), neg_le_abs c])
             (by positivity)

@@ -244,7 +244,7 @@ family = "term"
 label = "thm:hjm-drift-condition"
 title = "HJM drift condition"
 statement = "In the HJM model the discounted bond price is a local martingale if and only if the drift satisfies α = σ∫σ, stated in integrated and pointwise form and with its converse."
-uses = ["thm:hjm-bond-dynamics", "def:hjm-model", "thm:local-martingale-iff-zero-drift"]
+uses = ["thm:hjm-bond-dynamics", "def:hjm-model", "thm:ito-process-local-martingale-iff-zero-drift"]
 core = ["mf-hjm-drift-condition-core"]
 area = "valuation/term"
 family = "term"
@@ -917,5 +917,13 @@ label = "thm:longstaff-schwartz"
 title = "Longstaff–Schwartz regression for American options"
 statement = "For a Bermudan option on a Markov state, the Longstaff–Schwartz algorithm, which estimates the continuation value at each exercise date by least-squares regression on a basis of the state along simulated paths and exercises when the payoff exceeds it, converges to the Snell envelope value as the number of paths and the size of the basis grow."
 uses = ["thm:snell-envelope", "thm:american-put-optimal-exercise", "thm:monte-carlo-pricing"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:american-put-smooth-boundary"
+title = "Smoothness of the American put exercise boundary"
+statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price with its exercise boundary is a classical solution whose boundary is smooth on (0, ∞) (def:american-put-smooth-solution), and not only the continuous-boundary solution of thm:american-put-free-boundary-solution: the free boundary of a one-dimensional parabolic obstacle problem is smooth away from the initial time (Friedman 1975). The results proved for a classical solution (obstacle comparison, near-expiry behaviour, curvature and strictly negative speed of the boundary) would then hold for the boundary of the canonical price."
+uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
 area = "valuation/american"
 family = "diffusions"

@@ -275,8 +275,9 @@ public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
 public import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFin.Probability.Brownian.Ito.DriftRiemannConvergence
-public import MathFin.Probability.Brownian.Ito.DriftPath
-public import MathFin.Probability.Brownian.Ito.DriftUniqueness
+public import MathFin.Probability.Martingales.DriftPath
+public import MathFin.Probability.Martingales.DriftUniqueness
+public import MathFin.Probability.Brownian.Ito.ItoProcessLocalMartingale
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
 public import MathFin.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
@@ -648,6 +649,7 @@ public import MathFin.Models.BlackScholes.BisectionIV
 -- Structural / principle modules:
 public import MathFin.Models.BlackScholes.StrikeConvexity
 public import MathFin.Models.BlackScholes.SpotConvexity
+public import MathFin.Models.BlackScholes.PayoffFlow
 public import MathFin.Models.ModelFree.PriceBounds
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.MarketCallPrice
@@ -1163,6 +1165,7 @@ public import MathFin.Markets.DeFi.ConcentratedLiquidityVaR
 public import MathFin.Models.ModelFree.BlackFormTail
 -- implied volatility at large strikes, the two exponential-moment indices, Piterbarg's conjecture
 public import MathFin.Probability.Analysis.LogDominated
+public import MathFin.Probability.Analysis.CallPayoff
 public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Probability.Laws.ExpMoment.Indices
 public import MathFin.Probability.Laws.ExpMoment.TriplingScale
