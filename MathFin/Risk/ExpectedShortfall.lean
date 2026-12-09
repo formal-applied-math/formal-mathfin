@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.ValueAtRisk
 public import MathFin.Risk.AcceptanceSet
 public import MathFin.Risk.Coherent
@@ -102,7 +103,7 @@ variable [IsProbabilityMeasure P]
 lemma integral_max_sub_eq_setIntegral_valueAtRisk (hX : AEMeasurable X P) (c : ℝ) :
     ∫ ω, max (X ω - c) 0 ∂P = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 := by
   calc ∫ ω, max (X ω - c) 0 ∂P = ∫ x, max (x - c) 0 ∂P.map X :=
-        (integral_map (f := fun x ↦ max (x - c) 0) hX (by fun_prop)).symm
+        (callTransform_map hX c).symm
     _ = ∫ u in Ioo 0 1, max (valueAtRisk X P u - c) 0 :=
         integral_eq_setIntegral_quantile (by fun_prop)
 
@@ -179,8 +180,8 @@ theorem expectedShortfall_add_le (hX : Integrable X P) (hY : Integrable Y P)
   have h1α : 0 < 1 - α := sub_pos.2 hα.2
   set a := valueAtRisk X P α
   set b := valueAtRisk Y P α
-  have hXa : Integrable (fun ω ↦ max (X ω - a) 0) P := (hX.sub (integrable_const a)).pos_part
-  have hYb : Integrable (fun ω ↦ max (Y ω - b) 0) P := (hY.sub (integrable_const b)).pos_part
+  have hXa : Integrable (fun ω ↦ max (X ω - a) 0) P := integrable_call hX a
+  have hYb : Integrable (fun ω ↦ max (Y ω - b) 0) P := integrable_call hY b
   have hsplit : ∫ ω, max (X ω + Y ω - (a + b)) 0 ∂P ≤
       (∫ ω, max (X ω - a) 0 ∂P) + ∫ ω, max (Y ω - b) 0 ∂P := by
     rw [← integral_add hXa hYb]
@@ -278,7 +279,7 @@ theorem integral_mul_le_expectedShortfall (hX : Integrable X P) (hα : α ∈ Io
   have hbdd : ∀ᵐ ω ∂P, ‖D ω‖ ≤ (1 - α)⁻¹ :=
     (hD0.and hD1).mono fun ω h ↦ (Real.norm_of_nonneg h.1).trans_le h.2
   have hDi : Integrable D P := (integrable_const _).mono' hD hbdd
-  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := (hX.sub (integrable_const q)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := integrable_call hX q
   calc ∫ ω, D ω * X ω ∂P ≤ ∫ ω, (q * D ω + (1 - α)⁻¹ * max (X ω - q) 0) ∂P :=
         integral_mono_ae (hX.bdd_mul hD hbdd) ((hDi.const_mul q).add (hpos.const_mul _)) <|
           (hD0.and hD1).mono fun ω ⟨h0, h1⟩ ↦ by
@@ -374,7 +375,7 @@ theorem exists_density_integral_mul_eq_expectedShortfall (hX : Integrable X P)
       hβb]
     field_simp
     ring
-  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := (hX.sub (integrable_const q)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - q) 0) P := integrable_call hX q
   refine ⟨g, hg, hg0, hg1, hgint, ?_⟩
   clear_value g
   calc ∫ ω, g (X ω) * X ω ∂P

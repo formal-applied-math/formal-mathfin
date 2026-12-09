@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.PutGreeks
 public import MathFin.Contracts.Instruments.CallPayoff
+public import MathFin.Probability.Laws.CallTransform
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Smooth.Flat
@@ -22,7 +23,7 @@ resolution:
    `0`).
 2. **Price level, under any law**, `K ↦ ∫ (X − K)⁺ dμ`. Convex because
    integration against a positive measure preserves the convexity of the
-   payoff (`convexOn_integral_call`, Mathlib's
+   payoff (`convexOn_integral_call`, in `Probability/Laws/CallTransform.lean`, Mathlib's
    `integral_convexOn_of_integrand_ae`). Strictly convex wherever the law
    charges every interval of strikes (`strictConvexOn_integral_call`): a
    butterfly spread with distinct strikes pays a positive amount when `X`
@@ -64,8 +65,6 @@ finitely supported measure.
 
 * `StrictConvexOn.smul`: a strictly convex function scaled by a positive
   constant is strictly convex.
-* `convexOn_integral_call`: `K ↦ ∫ (X − K)⁺ dμ` is convex, for any integrable
-  `X` under a finite measure.
 * `strictConvexOn_integral_call`: it is strictly convex on a convex set of
   strikes `s` when `μ {k₁ < X < k₂} ≠ 0` for all `k₁ < k₂` in `s`.
 * `convexOn_bsV_K`: `K ↦ bsV K r σ S τ` is convex on `(0, ∞)`
@@ -106,16 +105,6 @@ Integrating the convex payoff against a law keeps it convex, and a law that
 charges every interval of strikes makes it strictly convex. Nothing about the
 law is assumed beyond a finite mean. -/
 
-/-- **The call price is convex in the strike, under any law.** For an integrable `X` under a finite
-measure `μ`, `k ↦ ∫ (X − k)⁺ dμ` is convex: integration against a positive measure preserves the
-convexity of the payoff (`convexOn_call_payoff`), which is Mathlib's
-`integral_convexOn_of_integrand_ae`. -/
-theorem convexOn_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsFiniteMeasure μ] {X : Ω → ℝ} (hX : Integrable X μ) :
-    ConvexOn ℝ univ fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ :=
-  integral_convexOn_of_integrand_ae convex_univ (ae_of_all _ fun ω ↦ convexOn_call_payoff (X ω))
-    fun k _ ↦ (hX.sub (integrable_const k)).pos_part
-
 /-- **The call price is strictly convex in the strike wherever the law charges every interval.** For
 an integrable `X` under a finite measure `μ` and a convex set `s` of strikes such that
 `μ {k₁ < X < k₂} ≠ 0` whenever `k₁ < k₂` lie in `s`, `k ↦ ∫ (X − k)⁺ dμ` is strictly convex on `s`:
@@ -127,7 +116,7 @@ theorem strictConvexOn_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
     (hμ : ∀ k₁ ∈ s, ∀ k₂ ∈ s, k₁ < k₂ → μ {ω | k₁ < X ω ∧ X ω < k₂} ≠ 0) :
     StrictConvexOn ℝ s fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ := by
   have hcall (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
+    integrable_call hX k
   refine LinearOrder.strictConvexOn_of_lt hs fun k₁ hk₁ k₂ hk₂ hk a b ha hb hab ↦ ?_
   obtain rfl : b = 1 - a := by linarith
   simp only [smul_eq_mul]
