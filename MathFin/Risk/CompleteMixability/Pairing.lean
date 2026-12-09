@@ -141,12 +141,12 @@ private lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompac
   filter_upwards [eventually_nhds_zero_measure_vadd_sdiff_lt (μ := (volume : Measure ℝ)) hC
     hC.isClosed (ε := volume C / 2) (ENNReal.half_pos hpos.ne').ne'] with g hg
   by_contra h
-  have hsum := measure_inter_add_diff (μ := (volume : Measure ℝ)) (g +ᵥ C) hCm
+  have hsum := measure_inter_add_sdiff (μ := (volume : Measure ℝ)) (g +ᵥ C) hCm
   rw [measure_vadd, inter_comm] at hsum
   have : volume C < volume C := calc
-    volume C = volume (C ∩ (g +ᵥ C)) + volume (g +ᵥ C \ C) := hsum.symm
+    volume C = volume (C ∩ (g +ᵥ C)) + volume ((g +ᵥ C) \ C) := hsum.symm
     _ < volume C / 2 + volume C / 2 :=
-        ENNReal.add_lt_add_of_le_of_lt (ENNReal.div_ne_top hfin two_ne_zero) (not_lt.1 h) hg
+        ENNReal.add_lt_add_of_le_of_lt (ne_top_of_le_ne_top (ENNReal.div_ne_top hfin two_ne_zero) (not_lt.1 h)) (not_lt.1 h) hg
     _ = volume C := ENNReal.add_halves _
   exact lt_irrefl _ this
 

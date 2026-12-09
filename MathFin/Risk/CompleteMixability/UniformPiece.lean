@@ -64,7 +64,7 @@ local notation "𝕌" => (volume.restrict (Ioo (0 : ℝ) 1) : Measure ℝ)
 /-! ### Uniform laws -/
 
 private lemma measurePreserving_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 - x) 𝕌 𝕌 := by
-  have h := (measurePreserving_sub_left (volume : Measure ℝ) (1 : ℝ)).restrict_preimage
+  have h := ((volume : Measure ℝ).measurePreserving_sub_left (1 : ℝ)).restrict_preimage
     (measurableSet_Ioo : MeasurableSet (Ioo (0 : ℝ) 1))
   have hpre : (fun x : ℝ ↦ 1 - x) ⁻¹' Ioo (0 : ℝ) 1 = Ioo 0 1 := by
     ext x
@@ -73,21 +73,21 @@ private lemma measurePreserving_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 -
   rwa [hpre] at h
 
 private lemma map_affine_Ioo (A L : ℝ) (hL : 0 < L) :
-    𝕌.map (fun v ↦ A + L * v) = volume[|Icc A (A + L)] := by
+    (𝕌).map (fun v ↦ A + L * v) = volume[|Icc A (A + L)] := by
   have h := map_affine_uniform (a := A) (b := A + L) (by linarith)
   rw [show (fun x : ℝ ↦ (A + L - A) * x + A) = fun x ↦ A + L * x by funext x; ring] at h
   rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc]
   exact h
 
 private lemma map_affine_Ioo_refl (A L : ℝ) (hL : 0 < L) :
-    𝕌.map (fun v ↦ A + L * (1 - v)) = volume[|Icc A (A + L)] := by
-  have h1 : 𝕌.map (fun v ↦ A + L * (1 - v)) = (𝕌.map fun v ↦ 1 - v).map fun v ↦ A + L * v :=
+    (𝕌).map (fun v ↦ A + L * (1 - v)) = volume[|Icc A (A + L)] := by
+  have h1 : (𝕌).map (fun v ↦ A + L * (1 - v)) = ((𝕌).map fun v ↦ 1 - v).map fun v ↦ A + L * v :=
     (Measure.map_map (g := fun v : ℝ ↦ A + L * v) (f := fun v : ℝ ↦ 1 - v) (by fun_prop)
       (by fun_prop)).symm
   rw [h1, measurePreserving_one_sub.map_eq, map_affine_Ioo A L hL]
 
 private lemma map_slot {A H : ℝ} (hH : 0 < H) (p : Bool) :
-    𝕌.map (fun v ↦ A + H * (if p then 1 - v else v)) = volume[|Icc A (A + H)] := by
+    (𝕌).map (fun v ↦ A + H * (if p then 1 - v else v)) = volume[|Icc A (A + H)] := by
   cases p
   · simpa using map_affine_Ioo A H hH
   · simpa using map_affine_Ioo_refl A H hH
@@ -117,7 +117,7 @@ private lemma cond_add_cond {c H : ℝ} (hH : 0 < H) :
   exact add_comm _ _
 
 /-- The rotation `u ↦ frac (r - u)` preserves the uniform law on `(0, 1)`. -/
-private lemma map_fract_sub (r : ℝ) : 𝕌.map (fun u ↦ Int.fract (r - u)) = 𝕌 := by
+private lemma map_fract_sub (r : ℝ) : (𝕌).map (fun u ↦ Int.fract (r - u)) = 𝕌 := by
   have h := (measurePreserving_fract_add (c := Int.fract r) (Int.fract_nonneg r)
     (Int.fract_lt_one r)).comp measurePreserving_one_sub
   have hfun : (fun u : ℝ ↦ Int.fract (r - u)) =
@@ -138,7 +138,7 @@ private lemma map_fract_sub_prod {β : Type*} [MeasurableSpace β] (Pβ : Measur
     (g := fun b u ↦ Int.fract (δ b - u))
     (measurable_fract.comp ((hδ.comp measurable_fst).sub measurable_snd))
     (Filter.Eventually.of_forall fun b ↦ map_fract_sub (δ b))
-  exact ((Measure.measurePreserving_snd (μ := Pβ) (ν := 𝕌)).comp h).map_eq
+  exact ((measurePreserving_snd (μ := Pβ) (ν := 𝕌)).comp h).map_eq
 
 private lemma integral_id_unif : ∫ x, x ∂𝕌 = 1 / 2 := by
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
@@ -204,8 +204,8 @@ private lemma measurable_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] {c H : ℝ}
       (MeasurableSet.of_discrete : MeasurableSet {n : ℕ | ℓ.val < n})) measurable_const
       measurable_const
   cases p
-  · simpa [blk] using h1.add (measurable_const.mul measurable_snd)
-  · simpa [blk] using h1.add (measurable_const.mul (measurable_const.sub measurable_snd))
+  · exact h1.add (measurable_const.mul measurable_snd)
+  · exact h1.add (measurable_const.mul (measurable_const.sub measurable_snd))
 
 /-- The law of a half-interval pair slot: the uniform law on `[c, c + H]` when `ℓ < a` and on
 `[c - H, c]` otherwise. -/
@@ -215,13 +215,13 @@ private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω
     (P₀.prod 𝕌).map (blk c H a ℓ p) =
       P₀ {ω | ℓ.val < a ω} • volume[|Icc c (c + H)] +
         P₀ {ω | ℓ.val < a ω}ᶜ • volume[|Icc (c - H) (c - H + H)] := by
-  have hA : MeasurableSet {ω | ℓ.val < a ω} := ha MeasurableSet.of_discrete
+  have hA : MeasurableSet {ω | ℓ.val < a ω} := ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
   ext B hB
   have hm := measurable_blk (c := c) (H := H) ha ℓ p
   have hmv (A : ℝ) : Measurable fun v : ℝ ↦ A + H * (if p then 1 - v else v) := by
     cases p
-    · simpa using measurable_const.add (measurable_const.mul measurable_id)
-    · simpa using measurable_const.add (measurable_const.mul (measurable_const.sub measurable_id))
+    · exact measurable_const.add (measurable_const.mul measurable_id)
+    · exact measurable_const.add (measurable_const.mul (measurable_const.sub measurable_id))
   have hin (ω₀ : Ω₀) : 𝕌 (Prod.mk ω₀ ⁻¹' (blk c H a ℓ p ⁻¹' B)) =
       {ω | ℓ.val < a ω}.indicator (fun _ ↦ volume[|Icc c (c + H)] B) ω₀ +
         {ω | ℓ.val < a ω}ᶜ.indicator (fun _ ↦ volume[|Icc (c - H) (c - H + H)] B) ω₀ := by
@@ -250,14 +250,14 @@ private lemma sum_map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measur
     (ha2 : ∀ᵐ ω ∂P₀, a ω ≤ 2 * s) (hmean : ∫⁻ ω, (a ω : ℝ≥0∞) ∂P₀ = s) :
     ∑ q : Fin (2 * s) × Bool, (P₀.prod 𝕌).map (blk c H a q.1 q.2) =
       ((4 * s : ℕ) : ℝ≥0∞) • volume[|Icc (c - H) (c + H)] := by
-  have hA (ℓ : Fin (2 * s)) : MeasurableSet {ω | ℓ.val < a ω} := ha MeasurableSet.of_discrete
+  have hA (ℓ : Fin (2 * s)) : MeasurableSet {ω | ℓ.val < a ω} := ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
   have hσ : ∑ ℓ : Fin (2 * s), P₀ {ω | ℓ.val < a ω} = s := by
     have h1 (ℓ : Fin (2 * s)) : P₀ {ω | ℓ.val < a ω} =
         ∫⁻ ω, (if ℓ.val < a ω then (1 : ℝ≥0∞) else 0) ∂P₀ := by
       rw [← lintegral_indicator_one (hA ℓ)]
       exact lintegral_congr fun ω ↦ by by_cases h : ℓ.val < a ω <;> simp [h]
     simp_rw [h1]
-    rw [← lintegral_finset_sum Finset.univ fun ℓ _ ↦
+    rw [← lintegral_finsetSum Finset.univ fun ℓ _ ↦
       Measurable.ite (hA ℓ) measurable_const measurable_const, ← hmean]
     refine lintegral_congr_ae ?_
     filter_upwards [ha2] with ω hω
@@ -327,7 +327,7 @@ private lemma ae_qT_eq (T : Measure ℝ) (k j : ℕ) :
   simp [qT, h0, Int.fract_lt_one]
 
 private lemma map_qT_fract (T : Measure ℝ) [IsProbabilityMeasure T] (k j : ℕ) :
-    𝕌.map (fun w ↦ qT T (Int.fract (w + j / k))) = T :=
+    (𝕌).map (fun w ↦ qT T (Int.fract (w + j / k))) = T :=
   (Measure.map_congr (ae_qT_eq T k j)).trans (hasLaw_quantile_fract (T := T) k j).map_eq
 
 /-- The grid values of the quantile function, summed. -/
@@ -359,12 +359,12 @@ private lemma integral_qT_fract (T : Measure ℝ) [IsProbabilityMeasure T] (k j 
 
 private lemma integrable_gridSum (T : Measure ℝ) [IsProbabilityMeasure T] {α R : ℝ}
     (hT : T (Icc α (α + R))ᶜ = 0) (k : ℕ) : Integrable (gridSum T k) 𝕌 :=
-  integrable_finset_sum _ fun j _ ↦ integrable_qT_fract T hT k j
+  integrable_finsetSum _ fun j _ ↦ integrable_qT_fract T hT k j
 
 private lemma integral_gridSum (T : Measure ℝ) [IsProbabilityMeasure T] {α R : ℝ}
     (hT : T (Icc α (α + R))ᶜ = 0) (k : ℕ) : ∫ w, gridSum T k w ∂𝕌 = k * ∫ x, x ∂T := by
   unfold gridSum
-  rw [integral_finset_sum _ fun j _ ↦ integrable_qT_fract T hT k j]
+  rw [integral_finsetSum _ fun j _ ↦ integrable_qT_fract T hT k j]
   simp [integral_qT_fract]
 
 private lemma abs_gridSum_sub_le (T : Measure ℝ) [IsProbabilityMeasure T] {α R : ℝ}
@@ -411,7 +411,7 @@ variable {T E}
 
 private lemma ae_shortfall_le {α R β L : ℝ} (hT : T (Icc α (α + R))ᶜ = 0)
     (hE : E (Icc β (β + L))ᶜ = 0) {k : ℕ} (hk : 0 < k) :
-    ∀ᵐ b ∂(𝕌.prod E), |shortfall T E k b| ≤ R + L := by
+    ∀ᵐ b ∂((𝕌).prod E), |shortfall T E k b| ≤ R + L := by
   have h1 : ∀ᵐ w ∂𝕌, |gridSum T k w - k * ∫ x, x ∂T| ≤ R := abs_gridSum_sub_le T hT hk
   have h2 : ∀ᵐ y ∂E, |y - ∫ x, x ∂E| ≤ L := by
     have hm := integral_mem_Icc_of_carried hE
@@ -453,7 +453,7 @@ private lemma posCount_facts {H R L : ℝ} (hH : 0 < H) {k s : ℕ} (hs : (R + L
 
 private lemma ae_posCount {H R L : ℝ} (hH : 0 < H) {α β : ℝ} (hT : T (Icc α (α + R))ᶜ = 0)
     (hE : E (Icc β (β + L))ᶜ = 0) {k s : ℕ} (hk : 0 < k) (hs : (R + L) / (2 * H) + 1 ≤ s) :
-    ∀ᵐ ω ∂((𝕌.prod E).prod 𝕌), posCount T E k H s ω ≤ 2 * s ∧
+    ∀ᵐ ω ∂(((𝕌).prod E).prod 𝕌), posCount T E k H s ω ≤ 2 * s ∧
       ((posCount T E k H s ω : ℕ) : ℝ) = s + ⌊shiftOf T E k H ω⌋ + 1 := by
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_shortfall_le hT hE hk),
     Measure.quasiMeasurePreserving_snd.ae
