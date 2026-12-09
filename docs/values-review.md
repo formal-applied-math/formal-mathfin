@@ -131,6 +131,96 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-09 — corpus 1026, modules 982 — the fourth wave: Kyle uniqueness, the call transform, the Greeks from the payoff, and the zero-drift theorem at the Itô process
+
+Three readers, the lenses split 1+5+8 with the standing first pass, 2+3+6, and 4+7, read `w4/integration`:
+- **#740**, the uniqueness of the one-period Gaussian Kyle equilibrium (MF-OP-008). The theorem is
+  Monteiro and Tourky's and the Lean proof is Alfredo Garcia's, checked by `lake comparator`.
+- **Eight private copies of general lemmas retired**, which had held #739's ratchet.
+- **The third wave's backlog**:
+  - the money-market bundle (#729);
+  - `bsSpotPoly` as a polynomial and the differentiated PDE at every order (#730);
+  - the call transform of a law (#734), with the copies in the contributed `ExpMoment/` files routed
+    through it;
+  - the Greek signs from the payoff through the terminal flow (#316);
+  - file-level stage chains (#738).
+- **The first step of #154**: the Itô process is a local martingale iff its drift vanishes, at
+  `localItoProcess`.
+- **The American put and SVI towers tagged on the blueprint**, with a frontier node for the smooth
+  boundary that the classical-solution results assume.
+- **#735**: the journal version of Gulisashvili's paper was read against the preprint. Its Section 5
+  is the preprint's Section 4, and (5.5) and (5.7) are (55) and (57). It proves sufficiency only, as
+  the preprint does. Lucic (2025) is cited beside it. The 2012 book is still unread.
+
+### The standing first pass
+
+Eight places said more than their statement, and all were fixed.
+- **Corpus (1).** `mf-kyle-equilibrium-unique` credited Monteiro and Tourky only for the
+  characterization, not for the uniqueness theorem itself.
+- **Docstrings and blueprint prose (7).**
+  - `SpotDerivativeLadder` said `P_j` has degree `j`, but only `natDegree ≤ j` is proved [#747].
+  - `callTransform` said every statement about it carries `Integrable id ρ`. That holds only for
+    statements that read it as a price.
+  - `kyleEquilibrium_unique` did not say that the profits in its hypothesis are expected profits and
+    not a junk `0`. Efficiency gives `p` linear growth, so `p(x + U)` is integrable.
+  - Four blueprint titles over statements that assume a classical solution read as facts about the
+    price: time monotonicity, boundary monotonicity, the speed of the boundary, and obstacle
+    comparison. Each now names its hypothesis.
+- **One phrase was checked and dissolved.** `CallPayoff`'s "the second, read in the spot, is the put
+  payoff" is right, since swapping spot and strike gives the put. It now says that.
+
+### Upgrades executed
+
+1. **The smooth contract is a node.** `def:american-put-smooth-solution` tags
+   `DividendPutSolution`. The seven statements that assume a classical solution with a smooth
+   boundary hung from the continuous-boundary definition, so the graph had no edge to their real
+   hypothesis; it has one now. The frontier node `thm:american-put-smooth-boundary` (the canonical
+   price is such a solution) uses it, cites Friedman (1975), and says what it would transfer to the
+   canonical boundary: comparison, near-expiry behaviour, curvature and speed.
+2. **One waypoint folded.** `thm:svi-certificate-call-convexity` (σ > 0) is the special case of
+   `thm:svi-sigma-zero-certificate` (σ ≥ 0), so it was not tagged. The panel proposed folding nine to
+   twelve more of the thirty tower nodes. Each was kept, for one of three reasons:
+   - it has several consumers: the waiting inequality has six, the Dirichlet existence five, and
+     time monotonicity and boundary monotonicity each feed three or four of the curvature results;
+   - it is a named result: the verification theorem, the comparison principle, near-expiry
+     behaviour, the strictly decreasing boundary, the variance condition of raw SVI;
+   - it joins two encodings the corpus uses: an SSVI slice is a raw SVI slice.
+3. **No private Mathlib-shaped lemma.** Four of them appeared in `SpotDerivativeLadder`, the ratchet
+   the third wave held at `0`:
+   - an unused coefficient identity was deleted;
+   - the recursion step and the other coefficient identity folded into their one caller;
+   - the chain rule for a polynomial family of bounded degree along a curve is public as
+     `hasDerivAt_eval_comp_of_hasDerivAt_coeff`.
+4. **An unused `rfl` lemma deleted.** `callTransform_eq` was `rfl` and had no caller.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `SpotDerivativeLadder`: one recursion, `P_{j+1} = P_j' − (X + (j+1)w)P_j`, absorbs the chain rule through `d₁` and the power rule, lands on the Hermite recursion at `w = 0`, and the width derivative closes the PDE at every order. | The degree and leading coefficient of `P_j`, and a corollary read off the polynomial. [#747] |
+| Upstream coherence | `lintegral_Ioi_measure_Ioi`: the call transform as a tail integral, through Mathlib's layer cake `lintegral_eq_lintegral_meas_lt` and one shift. | The law form of the call transform primary, the variable forms through `callTransform_map`. [#743] |
+| Zero slop | `lintegral_tail_lt_top_of_integral_call_le` (`ExpMoment/Indices`): a ninety-line dyadic estimate replaced by one call to the call transform's tail bound. | One payoff-to-price transfer lemma for the twin monotone and antitone flow lemmas. [#747] |
+| Architecture | `Probability/Analysis/CallPayoff` → `Probability/Laws/CallTransform` → `Pricing`: the payoff with no measure, the law, the price. | The unit numéraire as `IsMoneyMarket 0` everywhere, and a named `isMoneyMarket` per model. [#742] |
+| First principles | `kyleEquilibrium_unique`: no linearity, monotonicity, continuity or integrability assumed of the strategy or the price; monotonicity comes from optimality, integrability from efficiency. | Rho as the pathwise derivative of the payoff under the flow, not the derivative of the closed form. [#747] |
+| Lean conventions | `Market.IsMoneyMarket` with `of_numeraire_eq_one`: a one-field bundle, every `_of_numeraire_exp` lemma moved to it. | One scoped Gaussian notation for the four files that each define `γ`, `ρ`, `ν` locally. [#746] |
+| Claim clarity | `ItoProcessLocalMartingale`: the scope says which version of the process, on which horizon, for which filtration, and why Degenne's `IsLocalMartingale` forces the choice. | `Probability/Martingales` free of `Brownian/Ito` imports, so the move is structural and not only a folder name. [#744] |
+| Mathematical elegance | `convexOn_bsV_S`: a convex payoff composed with the affine flow and integrated by `integral_convexOn_of_integrand_ae`, with no formula for the price. | `convexOn_comp_bsTerminal` through `ConvexOn.comp_affineMap`. [#747] |
+
+### Ranked backlog
+
+1. The discounted bond of an HJM model as a local martingale iff the drift condition. It needs a
+   regularity bundle beside `HJMModel`, the bridge from `itoProcessCLM` to `localItoIntegral`, and
+   the strengthened `predItoIntegral`. [#154]
+2. The unit numéraire as `IsMoneyMarket 0` in the fourteen statements that still write it out, and
+   a named `isMoneyMarket` for the Black–Scholes, clocked-volatility, one-date and revealed markets.
+   [#742]
+3. The Greeks from the payoff, finished: one transfer lemma, `ConvexOn.comp_affineMap`, rho
+   pathwise, the degree of `P_j`. [#747]
+4. The call transform as the one API for its properties, and the five remaining copies. [#743]
+5. One Gaussian smoothing derivative, with `hasDerivAt_feynmanU_x` as an instance of
+   `GaussianShift`; one Gaussian notation; the first-order condition named. [#746]
+6. `Probability/Martingales` without `Brownian/Ito` imports. [#744]
+7. Stage chains derived from the import graph. [#745]
+8. Gulisashvili's 2012 book, for a converse of his Lemma 5.2 and the Section 6 remark. [#735]
+
 ## 2026-12-07 — corpus 1024, modules 974 — the third wave: five contributed results, the second wave's backlog, and the foundations of the HJM chain
 
 Four readers, two lenses each (1+8, 2+6, 3+5, 4+7), read `w3/integration`: main with five contributed

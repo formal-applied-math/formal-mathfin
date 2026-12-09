@@ -923,7 +923,7 @@ family = "diffusions"
 [[node]]
 label = "thm:american-put-smooth-boundary"
 title = "Smoothness of the American put exercise boundary"
-statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price with its exercise boundary is a classical solution whose boundary is smooth on (0, ∞) (DividendPutSolution), and not only the continuous-boundary solution of thm:american-put-free-boundary-solution: the free boundary of a one-dimensional parabolic obstacle problem is smooth away from the initial time (Friedman 1975). It would make the statements that take a DividendPutSolution as a hypothesis (verification, time monotonicity, comparison, near expiry, curvature and speed of the boundary) unconditional for the stopping value."
-uses = ["thm:american-put-free-boundary-solution", "def:american-put-free-boundary-problem"]
+statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price with its exercise boundary is a classical solution whose boundary is smooth on (0, ∞) (def:american-put-smooth-solution), and not only the continuous-boundary solution of thm:american-put-free-boundary-solution: the free boundary of a one-dimensional parabolic obstacle problem is smooth away from the initial time (Friedman 1975). The results proved for a classical solution (obstacle comparison, near-expiry behaviour, curvature and strictly negative speed of the boundary) would then hold for the boundary of the canonical price."
+uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
 area = "valuation/american"
 family = "diffusions"

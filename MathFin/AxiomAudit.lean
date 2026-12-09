@@ -4146,6 +4146,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
+/-- info: 'MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
 /-- info: 'MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

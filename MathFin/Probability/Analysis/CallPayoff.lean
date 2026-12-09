@@ -24,7 +24,7 @@ and convex order (`Probability/Laws/ConvexOrder.lean`) tests laws against the fi
 ## Main results
 
 * `convexOn_call_payoff_spot`, `convexOn_call_payoff`: the call payoff `max(S − K, 0)` is convex
-  in the spot and in the strike; the second, read in the spot, is the put payoff.
+  in the spot and in the strike; the second, with spot and strike swapped, is the put payoff.
 * `antitone_call_payoff`: `K ↦ max(S − K, 0)` is antitone.
 * `abs_call_payoff_sub_le`: `|(x − k₁)⁺ − (x − k₂)⁺| ≤ |k₁ − k₂|`, the bound that dominates every
   strike difference quotient of a call price.

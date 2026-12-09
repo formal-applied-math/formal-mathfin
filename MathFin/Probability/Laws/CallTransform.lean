@@ -79,8 +79,8 @@ open scoped ENNReal NNReal Topology
 
 /-- **The call transform of a law**: `callTransform ρ K = ∫ (x − K)⁺ dρ(x)`, the undiscounted
 price at strike `K` of the call on a variable with law `ρ` (the stop-loss transform of a loss).
-It is a Bochner integral, so it is `0` for a law with no finite mean; every statement about it
-carries the integrability `Integrable id ρ` that makes it a price. -/
+It is a Bochner integral, so it is `0` for a law with no finite mean; every statement that reads
+it as a price carries the integrability `Integrable id ρ` that makes it one. -/
 noncomputable def callTransform (ρ : Measure ℝ) (K : ℝ) : ℝ :=
   ∫ x, max (x - K) 0 ∂ρ
 
@@ -238,9 +238,6 @@ theorem lintegral_Ioi_measure_Ioi (ρ : Measure ℝ) (a : ℝ) :
 section Law
 
 variable {ρ : Measure ℝ}
-
-/-- **The call transform is the call price of the law's own variable.** -/
-theorem callTransform_eq (K : ℝ) : callTransform ρ K = ∫ x, max (x - K) 0 ∂ρ := rfl
 
 /-- **The call transform is nonnegative.** -/
 theorem callTransform_nonneg (K : ℝ) : 0 ≤ callTransform ρ K :=

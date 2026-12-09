@@ -1503,8 +1503,17 @@ attribute [blueprint "def:american-put-free-boundary-problem"
   (`canonicalPrice_continuousBoundaryPutSolution`). -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
+attribute [blueprint "def:american-put-smooth-solution"
+  (title := "Classical solution of the American put problem with a smooth boundary")
+  (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
+  $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
+  verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
+  and speed of the boundary. That the canonical price with its boundary is one is the frontier
+  node `thm:american-put-smooth-boundary`. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
 attribute [blueprint "thm:american-put-obstacle-comparison"
-  (title := "Comparison with subsolutions across the exercise obstacle")
+  (title := "Comparison with subsolutions for a classical solution, across the obstacle")
   (statement := /-- Let $(p, b)$ be a `DividendPutSolution`, $L, R$ continuous curves whose closed
   strip $\{0 \le t \le T,\ L(t) \le x \le R(t)\}$ is compact (it may close at expiry and may cross
   the free boundary), and $U$ continuous on the strip, $C^2$ in the interior, with $U_t \le U_{xx}
@@ -1527,7 +1536,7 @@ attribute [blueprint "thm:american-put-near-expiry"
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
 
 attribute [blueprint "thm:american-put-time-monotonicity"
-  (title := "More time to expiry cannot reduce the American put price")
+  (title := "More time to expiry cannot reduce the price of a classical solution")
   (statement := /-- For a `DividendPutSolution` $(p, b)$ and every log spot $x$, the price $t
   \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
   price is compared with its delay minus a small quadratic localisation supersolution by the local
@@ -1537,7 +1546,7 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
 attribute [blueprint "thm:american-put-boundary-monotone"
-  (title := "The exercise boundary is monotone in the time to expiry")
+  (title := "The exercise boundary of a time-monotone solution is monotone")
   (statement := /-- For a continuous-boundary classical solution whose price is nondecreasing in
   the time to expiry on $[0,\infty)$ (`MonotonePutSolution`), the boundary is nonincreasing on
   $[0,\infty)$ (`MonotonePutSolution.boundary_antitoneOn`). A `DividendPutSolution` is one
@@ -1558,7 +1567,7 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"
-  (title := "Strictly negative speed of the exercise boundary")
+  (title := "Strictly negative speed of the exercise boundary of a classical solution")
   (statement := /-- For a `DividendPutSolution` $(p, b)$ and every $t > 0$, $b'(t) < 0$
   (`DividendPutSolution.boundary_deriv_neg`). A zero speed would make the boundary constant on
   $[T, \infty)$ by weak curvature and monotonicity (`boundary_flat_tail_of_zero_speed`), and a

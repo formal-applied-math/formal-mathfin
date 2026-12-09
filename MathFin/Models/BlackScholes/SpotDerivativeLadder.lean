@@ -22,10 +22,10 @@ For every `k`, the `k`-th spot derivative of the Black–Scholes call price is e
   `∂_S^k V = ϕ(d₁) · P_{k−2}(d₁) / (s w)^{k−1}`  (`iteratedDeriv_add_two_bsV_eq_spotPoly`),
 
 where `P_j = bsSpotPoly j w` is a polynomial in `d₁` with `P_0 = 1` and
-`P_{j+1} = P_j' − (X + (j+1) w) P_j` (a deformed Hermite recursion, `P_j` of degree `j`). The
-ladder is built by one induction: the derivative of the `k`-th closed form is the `(k+1)`-th,
-the recursion for `P` absorbing both the chain rule through `d₁` and the derivative of the
-power `(s w)^{−(k−1)}`.
+`P_{j+1} = P_j' − (X + (j+1) w) P_j` (a deformed Hermite recursion, `P_j` of degree at most
+`j`). The ladder is built by one induction: the derivative of the `k`-th closed form is the
+`(k+1)`-th, the recursion for `P` absorbing both the chain rule through `d₁` and the derivative
+of the power `(s w)^{−(k−1)}`.
 
 At `w = 0` the recursion is `P_{j+1} = P_j' − X P_j`, the negative of the probabilists' Hermite
 recursion `He_{j+1} = X He_j − He_j'`, and `P_j = (−1)^j He_j` (`bsSpotPoly_zero_right`,
@@ -68,6 +68,8 @@ Lemma A.2 (Corollary A.3 is its expectation form).
   `P_1 = −(X + w)` and `P_2 = (X + w)(X + 2 w) − 1`.
 * `iteratedDeriv_add_two_price_eq_spotPoly`: the ladder for the call's market price in the
   Black–Scholes market.
+* `hasDerivAt_eval_comp_of_hasDerivAt_coeff`: the chain rule for a family of polynomials of
+  bounded degree, evaluated along a curve, from the derivatives of its coefficients.
 
 ## References
 
@@ -187,45 +189,40 @@ private lemma natDegree_bsSpotPolyDw_le (j : ℕ) (w : ℝ) : (bsSpotPolyDw j w)
       omega
     · exact (natDegree_C_mul_le _ _).trans ((natDegree_bsSpotPoly_le j w).trans (by omega))
 
-private lemma coeff_X_add_C_mul_zero (c : ℝ) (p : ℝ[X]) :
-    ((X + C c) * p).coeff 0 = c * p.coeff 0 := by
-  rw [add_mul, coeff_add, coeff_X_mul_zero, coeff_C_mul, zero_add]
-
-private lemma coeff_X_add_C_mul_succ (c : ℝ) (p : ℝ[X]) (i : ℕ) :
-    ((X + C c) * p).coeff (i + 1) = p.coeff i + c * p.coeff (i + 1) := by
-  rw [add_mul, coeff_add, coeff_X_mul, coeff_C_mul]
-
-/-- The recursion step, coefficientwise: if the coefficients of a family `f` of polynomials are
-differentiable at `w` with derivative the coefficients of `f'`, so are those of
-`P ↦ P' − (X + (j+1) v) P` applied to `f v`, with derivative the coefficients of
-`f'' − (X + (j+1) w) f' − (j+1) f w`. -/
-private lemma hasDerivAt_coeff_step (j : ℕ) {f : ℝ → ℝ[X]} {f' : ℝ[X]} {w : ℝ}
-    (hf : ∀ i, HasDerivAt (fun v ↦ (f v).coeff i) (f'.coeff i) w) (i : ℕ) :
-    HasDerivAt (fun v ↦ (derivative (f v) - (X + C (((j : ℝ) + 1) * v)) * f v).coeff i)
-      ((derivative f' - (X + C (((j : ℝ) + 1) * w)) * f' - C ((j : ℝ) + 1) * f w).coeff i) w := by
-  have hc : HasDerivAt (fun v : ℝ ↦ ((j : ℝ) + 1) * v) ((j : ℝ) + 1) w := by
-    simpa using (hasDerivAt_id w).const_mul ((j : ℝ) + 1)
-  cases i with
-  | zero =>
-    have hA := (hf 1).mul_const (((0 : ℕ) : ℝ) + 1)
-    have hB := hc.mul (hf 0)
-    refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun v ↦ ?_)
-    · simp [coeff_derivative] <;> ring
-    · simp [coeff_derivative] <;> ring
-  | succ i =>
-    have hA := (hf (i + 1 + 1)).mul_const (((i + 1 : ℕ) : ℝ) + 1)
-    have hB := (hf i).add (hc.mul (hf (i + 1)))
-    refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun v ↦ ?_)
-    · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
-        coeff_C_mul, coeff_X_add_C_mul_succ]
-      ring
-    · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
-        coeff_X_add_C_mul_succ]
-
 private lemma hasDerivAt_coeff_bsSpotPoly (j : ℕ) (w : ℝ) :
     ∀ i, HasDerivAt (fun v ↦ (bsSpotPoly j v).coeff i) ((bsSpotPolyDw j w).coeff i) w := by
+  -- multiplication by `X + C c`, coefficientwise
+  have hcoeff (c : ℝ) (p : ℝ[X]) (i : ℕ) :
+      ((X + C c) * p).coeff (i + 1) = p.coeff i + c * p.coeff (i + 1) := by
+    rw [add_mul, coeff_add, coeff_X_mul, coeff_C_mul]
+  -- the recursion step, coefficientwise: if the coefficients of `f` are differentiable at `w`
+  -- with derivative the coefficients of `f'`, so are those of `P ↦ P' − (X + (k+1) v) P` at
+  -- `f v`, with derivative the coefficients of `f'' − (X + (k+1) w) f' − (k+1) f w`
+  have step (k : ℕ) {f : ℝ → ℝ[X]} {f' : ℝ[X]}
+      (hf : ∀ i, HasDerivAt (fun v ↦ (f v).coeff i) (f'.coeff i) w) (i : ℕ) :
+      HasDerivAt (fun v ↦ (derivative (f v) - (X + C (((k : ℝ) + 1) * v)) * f v).coeff i)
+        ((derivative f' - (X + C (((k : ℝ) + 1) * w)) * f' - C ((k : ℝ) + 1) * f w).coeff i)
+        w := by
+    have hc : HasDerivAt (fun v : ℝ ↦ ((k : ℝ) + 1) * v) ((k : ℝ) + 1) w := by
+      simpa using (hasDerivAt_id w).const_mul ((k : ℝ) + 1)
+    cases i with
+    | zero =>
+      have hA := (hf 1).mul_const (((0 : ℕ) : ℝ) + 1)
+      have hB := hc.mul (hf 0)
+      refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun v ↦ ?_)
+      · simp [coeff_derivative] <;> ring
+      · simp [coeff_derivative] <;> ring
+    | succ i =>
+      have hA := (hf (i + 1 + 1)).mul_const (((i + 1 : ℕ) : ℝ) + 1)
+      have hB := (hf i).add (hc.mul (hf (i + 1)))
+      refine ((hA.sub hB).congr_deriv ?_).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun v ↦ ?_)
+      · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
+          coeff_C_mul, hcoeff]
+        ring
+      · simp only [Pi.sub_apply, Pi.add_apply, Pi.mul_apply, coeff_sub, coeff_derivative,
+          hcoeff]
   induction j with
   | zero =>
     intro i
@@ -233,12 +230,12 @@ private lemma hasDerivAt_coeff_bsSpotPoly (j : ℕ) (w : ℝ) :
       hasDerivAt_const w ((1 : ℝ[X]).coeff i)
   | succ j ih =>
     intro i
-    simpa only [bsSpotPoly_succ, bsSpotPolyDw_succ] using hasDerivAt_coeff_step j ih i
+    simpa only [bsSpotPoly_succ, bsSpotPolyDw_succ] using step j ih i
 
 /-- The chain rule for a polynomial-valued family evaluated along a curve: the derivative of
 `t ↦ (f (b t)).eval (a t)` is the sum of the `x`-derivative and the parameter derivative. All the
 polynomials have degree at most `N`, so the evaluation is a finite sum of coefficients. -/
-private lemma hasDerivAt_eval_comp {f : ℝ → ℝ[X]} {f' : ℝ[X]} {N : ℕ} {a b : ℝ → ℝ}
+theorem hasDerivAt_eval_comp_of_hasDerivAt_coeff {f : ℝ → ℝ[X]} {f' : ℝ[X]} {N : ℕ} {a b : ℝ → ℝ}
     {τ a' b' : ℝ} (hdeg : ∀ v, (f v).natDegree ≤ N) (hdeg' : f'.natDegree ≤ N)
     (hf : ∀ i, HasDerivAt (fun v ↦ (f v).coeff i) (f'.coeff i) (b τ))
     (ha : HasDerivAt a a' τ) (hb : HasDerivAt b b' τ) :
@@ -282,7 +279,7 @@ lemma hasDerivAt_eval_bsSpotPoly (j : ℕ) {a b : ℝ → ℝ} {τ a' b' : ℝ}
     HasDerivAt (fun t ↦ (bsSpotPoly j (b t)).eval (a t))
       ((derivative (bsSpotPoly j (b τ))).eval (a τ) * a'
         + (bsSpotPolyDw j (b τ)).eval (a τ) * b') τ :=
-  hasDerivAt_eval_comp (f := bsSpotPoly j) (N := j) (natDegree_bsSpotPoly_le j)
+  hasDerivAt_eval_comp_of_hasDerivAt_coeff (f := bsSpotPoly j) (N := j) (natDegree_bsSpotPoly_le j)
     (natDegree_bsSpotPolyDw_le j _) (hasDerivAt_coeff_bsSpotPoly j _) ha hb
 
 /-- **The width-derivative relation**: `w ∂_w P_n` is a combination of `P_n, P_{n+1}, P_{n+2}`,
