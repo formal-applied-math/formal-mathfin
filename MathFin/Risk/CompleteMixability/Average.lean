@@ -61,7 +61,7 @@ theorem JointlyMixable.of_average_snoc {ι Ω : Type*} [Fintype ι] [MeasurableS
   let X' : Fin (N + 1) → Ω × Fin N → ℝ := fun i ↦
     Fin.lastCases (fun p ↦ Y p.1) (fun j p ↦ X (σ j p.2) p.1) i
   have hm (j : Fin N) : Measurable fun p : Ω × Fin N ↦ X (σ j p.2) p.1 :=
-    measurable_from_prod_countable_left fun r ↦ hX _
+    measurable_from_prod_countable_left fun r ↦ hX (σ j r)
   have hX' (i : Fin (N + 1)) : Measurable (X' i) := by
     refine Fin.lastCases ?_ (fun j ↦ ?_) i
     · simp only [X', Fin.lastCases_last]

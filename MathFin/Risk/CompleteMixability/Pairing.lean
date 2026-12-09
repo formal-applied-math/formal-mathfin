@@ -141,7 +141,7 @@ private lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompac
   filter_upwards [eventually_nhds_zero_measure_vadd_sdiff_lt (μ := (volume : Measure ℝ)) hC
     hC.isClosed (ε := volume C / 2) (ENNReal.half_pos hpos.ne').ne'] with g hg
   by_contra h
-  have hsum := measure_inter_add_diff (g +ᵥ C) hCm
+  have hsum := measure_inter_add_diff (μ := (volume : Measure ℝ)) (g +ᵥ C) hCm
   rw [measure_vadd, inter_comm] at hsum
   have : volume C < volume C := calc
     volume C = volume (C ∩ (g +ᵥ C)) + volume (g +ᵥ C \ C) := hsum.symm
@@ -158,7 +158,9 @@ private lemma setOf_mem_and_sub_mem {C : Set ℝ} {t : ℝ} (hsymm : ∀ x ∈ C
   simp only [mem_setOf_eq, mem_inter_iff, mem_vadd_set, vadd_eq_add]
   refine and_congr_right fun hx ↦ ⟨fun h ↦ ⟨t - (s - x), hsymm _ h, by ring⟩, ?_⟩
   rintro ⟨y, hy, rfl⟩
-  simpa using hsymm y hy
+  have : s - (s - t + y) = t - y := by ring
+  rw [this]
+  exact hsymm y hy
 
 /-- **A lower bound for `F ∗ F` from a lower bound for the overlap measure.** If
 `δ • volume.restrict C ≤ F` and `volume {x ∈ C | s - x ∈ C} ≥ c₀` for all `s` in `B`, then
@@ -178,7 +180,7 @@ private lemma conv_apply_ge {F : Measure ℝ} [IsProbabilityMeasure F] {C : Set 
   refine le_trans ?_ hmono
   rw [Measure.prod_smul_left, Measure.prod_smul_right, Measure.prod_restrict, Measure.smul_apply,
     Measure.smul_apply, Measure.restrict_apply hS, smul_eq_mul, smul_eq_mul, mul_assoc]
-  refine mul_le_mul_left' (mul_le_mul_left' ?_ δ) δ
+  refine mul_le_mul' le_rfl (mul_le_mul' le_rfl ?_)
   have hS' : MeasurableSet {p : ℝ × ℝ | p.1 ∈ C ∧ p.2 - p.1 ∈ C ∧ p.2 ∈ B} :=
     (measurable_fst hC).inter (((measurable_snd.sub measurable_fst) hC).inter (measurable_snd hB))
   have hpre : (fun z : ℝ × ℝ ↦ (z.1, z.1 + z.2)) ⁻¹'
@@ -208,7 +210,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
   have hδC : δ • volume.restrict C ≤ F := by
     refine le_trans (Measure.le_iff'.2 fun B ↦ ?_) hδ
     simp only [Measure.smul_apply, smul_eq_mul]
-    exact mul_le_mul_left' (Measure.restrict_mono hCA le_rfl B) _
+    exact mul_le_mul' le_rfl (Measure.le_iff'.1 (Measure.restrict_mono hCA le_rfl) B)
   obtain ⟨η, hη, hball⟩ :=
     Metric.eventually_nhds_iff.1 (eventually_half_lt_measure_inter_vadd hCc hCpos)
   set H := η / 2 with hH
@@ -221,8 +223,9 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
     constructor <;> linarith [hs.1, hs.2]
   have hsub : I ⊆ Icc (2 * a) (2 * b) := by
     intro s hs
+    have h0 : (0 : ℝ≥0∞) ≤ volume C / 2 := zero_le
     have hne : {x | x ∈ C ∧ s - x ∈ C}.Nonempty :=
-      nonempty_of_measure_ne_zero (ne_of_gt ((zero_le _).trans_lt (hover s hs)))
+      nonempty_of_measure_ne_zero (h0.trans_lt (hover s hs)).ne'
     obtain ⟨x, hxC, hsx⟩ := hne
     have h1 := hAab (hCA hxC)
     have h2 := hAab (hCA hsx)
@@ -238,9 +241,10 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
     refine Measure.le_iff.2 fun B hB ↦ ?_
     rw [Measure.smul_apply, Measure.restrict_apply hB, smul_eq_mul]
     refine le_trans ?_ (measure_mono (inter_subset_left : B ∩ I ⊆ B))
-    have := conv_apply_ge hCm hδC (hB.inter measurableSet_Icc) (c₀ := volume C / 2)
-      fun s hs ↦ (hover s hs.2).le
-    rwa [mul_assoc] at this ⊢
+    calc κ * volume (B ∩ I) = δ * δ * (volume C / 2 * volume (B ∩ I)) := by
+          rw [hκ]; exact mul_assoc _ _ _
+      _ ≤ (F ∗ F) (B ∩ I) := conv_apply_ge hCm hδC (hB.inter measurableSet_Icc)
+          (fun s hs ↦ (hover s hs.2).le)
   set q : ℝ := (κ * volume I).toReal with hq
   have hκI : κ * volume I ≠ ∞ := ENNReal.mul_ne_top hκfin hItop
   have hq0 : 0 < q := ENNReal.toReal_pos (mul_ne_zero hκ0 hI0) hκI
@@ -277,7 +281,8 @@ private lemma map_prod_param {ν : Measure ℝ} [IsProbabilityMeasure ν] (κ : 
   have hm : Measurable fun p : ℝ × ℝ ↦ (p.1, g p) := measurable_fst.prodMk hg
   rw [Measure.map_apply hm hS, Measure.prod_apply (hm hS), Measure.compProd_apply hS]
   refine lintegral_congr fun s ↦ ?_
-  rw [← hκ s, Measure.map_apply (hg.comp measurable_prodMk_left) (measurable_prodMk_left hS)]
+  rw [← hκ s, Measure.map_apply (f := fun ξ ↦ g (s, ξ)) (hg.comp measurable_prodMk_left)
+    (measurable_prodMk_left hS)]
   rfl
 
 /-- **Splitting pairs** (Shmalo, Lemma 4.2): `a` copies of `F ∗ F` jointly mixable with one copy
@@ -290,18 +295,17 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
   obtain ⟨ρ, hρ, hm, c, hc⟩ := h
   have hψ : Measurable fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1) := (measurable_add).prodMk measurable_fst
   set m : Measure (ℝ × ℝ) := (F.prod F).map fun p ↦ (p.1 + p.2, p.1) with hmdef
-  haveI : IsProbabilityMeasure m := Measure.isProbabilityMeasure_map hψ.aemeasurable
+  haveI : IsProbabilityMeasure m := (Measure.isProbabilityMeasure_map_iff hψ.aemeasurable).2 inferInstance
   have hmfst : m.fst = F ∗ F := by
     rw [Measure.fst, hmdef, Measure.map_map measurable_fst hψ]
     rfl
-  have hdis : (F ∗ F) ⊗ₘ m.condKernel = m := hmfst ▸ m.compProd_fst_condKernel
+  have hdis : (F ∗ F) ⊗ₘ m.condKernel = m := hmfst ▸ Measure.disintegrate m m.condKernel
   obtain ⟨g, hg, hκ⟩ := exists_param m.condKernel
   set U : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1) with hU
   let P : Measure ((Fin (a + 1) → ℝ) × ℝ) := ρ.prod U
-  let X : (Fin a × Bool) ⊕ Unit → (Fin (a + 1) → ℝ) × ℝ → ℝ
-    | .inl (i, false) => fun ω ↦ g (ω.1 i.castSucc, ω.2)
-    | .inl (i, true) => fun ω ↦ ω.1 i.castSucc - g (ω.1 i.castSucc, ω.2)
-    | .inr () => fun ω ↦ ω.1 (Fin.last a)
+  let X : (Fin a × Bool) ⊕ Unit → (Fin (a + 1) → ℝ) × ℝ → ℝ :=
+    Sum.elim (fun q ω ↦ if q.2 then ω.1 q.1.castSucc - g (ω.1 q.1.castSucc, ω.2)
+      else g (ω.1 q.1.castSucc, ω.2)) fun _ ω ↦ ω.1 (Fin.last a)
   have hS (i : Fin a) : Measurable fun ω : (Fin (a + 1) → ℝ) × ℝ ↦ ω.1 i.castSucc :=
     (measurable_pi_apply _).comp measurable_fst
   have hpair (i : Fin a) : Measurable fun ω : (Fin (a + 1) → ℝ) × ℝ ↦ (ω.1 i.castSucc, ω.2) :=
@@ -310,7 +314,7 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     rcases i with ⟨i, _ | _⟩ | _
     · exact hg.comp (hpair i)
     · exact (hS i).sub (hg.comp (hpair i))
-    · exact (measurable_pi_apply _).comp measurable_fst
+    · exact (measurable_pi_apply (Fin.last a)).comp measurable_fst
   -- the joint law of the summand `S i` and the uniform variable
   have hlaw1 (i : Fin a) : P.map (fun ω ↦ (ω.1 i.castSucc, ω.2)) = (F ∗ F).prod U := by
     have hi : ρ.map (fun x ↦ x i.castSucc) = F ∗ F := by simpa using hm i.castSucc
@@ -326,8 +330,9 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
   have hsnd : m.map Prod.snd = F := by
     rw [hmdef, Measure.map_map measurable_snd hψ]
     exact (Measure.map_fst_prod (μ := F) (ν := F)).trans (by simp)
+  have hsub : Measurable fun q : ℝ × ℝ ↦ q.1 - q.2 := measurable_fst.sub measurable_snd
   have hdiff : m.map (fun q ↦ q.1 - q.2) = F := by
-    rw [hmdef, Measure.map_map (measurable_fst.sub measurable_snd) hψ]
+    rw [hmdef, Measure.map_map hsub hψ]
     have : ((fun q : ℝ × ℝ ↦ q.1 - q.2) ∘ fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1)) = Prod.snd := by
       ext p; simp
     rw [this, Measure.map_snd_prod]
@@ -337,24 +342,26 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     (Fintype.equivFinOfCardEq (by simp [Fintype.card_sum, Fintype.card_prod]; ring)) hX
     (fun i ↦ ?_) c ?_
   · rcases i with ⟨i, _ | _⟩ | _
-    · simp only [X]
-      rw [← hsnd, ← hlaw2 i, Measure.map_map measurable_snd ((hS i).prodMk (hg.comp (hpair i)))]
-      rfl
-    · simp only [X]
-      rw [← hdiff, ← hlaw2 i,
-        Measure.map_map (measurable_fst.sub measurable_snd) ((hS i).prodMk (hg.comp (hpair i)))]
-      rfl
-    · simp only [X]
-      have := hm (Fin.last a)
-      simp only [Fin.snoc_last] at this
-      rw [← this, ← Measure.map_map (measurable_pi_apply _) measurable_fst,
-        Measure.map_fst_prod]
-      simp
+    · show P.map (fun ω ↦ g (ω.1 i.castSucc, ω.2)) = F
+      calc P.map (fun ω ↦ g (ω.1 i.castSucc, ω.2))
+          = (P.map (fun ω ↦ (ω.1 i.castSucc, g (ω.1 i.castSucc, ω.2)))).map Prod.snd :=
+            (Measure.map_map measurable_snd ((hS i).prodMk (hg.comp (hpair i)))).symm
+        _ = F := by rw [hlaw2 i, hsnd]
+    · show P.map (fun ω ↦ ω.1 i.castSucc - g (ω.1 i.castSucc, ω.2)) = F
+      calc P.map (fun ω ↦ ω.1 i.castSucc - g (ω.1 i.castSucc, ω.2))
+          = (P.map (fun ω ↦ (ω.1 i.castSucc, g (ω.1 i.castSucc, ω.2)))).map
+              (fun q ↦ q.1 - q.2) :=
+            (Measure.map_map hsub ((hS i).prodMk (hg.comp (hpair i)))).symm
+        _ = F := by rw [hlaw2 i, hdiff]
+    · show P.map (fun ω ↦ ω.1 (Fin.last a)) = F
+      have h := Measure.map_map (μ := ρ.prod U) (measurable_pi_apply (Fin.last a)) measurable_fst
+      rw [Measure.map_fst_prod, measure_univ, one_smul] at h
+      have h2 : ρ.map (fun x ↦ x (Fin.last a)) = F := by simpa using hm (Fin.last a)
+      exact h.symm.trans h2
   · filter_upwards [Measure.quasiMeasurePreserving_fst.ae hc] with ω hω
-    rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, X, Finset.univ_unique, Finset.sum_singleton, Unique.default_eq]
+    simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, Fintype.sum_bool, X,
+      Finset.univ_unique, Finset.sum_singleton]
     rw [← hω, Fin.sum_univ_castSucc]
-    simp only [add_sub_cancel]
-    rfl
+    simp
 
 end MathFin
