@@ -304,8 +304,11 @@ theorem measurable_quantile_param {β : Type*} [MeasurableSpace β] (μ : β →
         {p | p.2 ∉ Ioo (0 : ℝ) 1 ∧ 0 ≤ x} := by
     ext p
     by_cases h : p.2 ∈ Ioo (0 : ℝ) 1
-    · simp [h, quantile_le_iff h]
-    · simp [h]
+    · simp only [mem_preimage, mem_Iic, mem_union, mem_setOf_eq, if_pos h]
+      rw [quantile_le_iff h]
+      exact ⟨fun h1 ↦ Or.inl ⟨h, h1⟩, fun h1 ↦ h1.elim (fun h2 ↦ h2.2) fun h2 ↦ absurd h h2.1⟩
+    · simp only [mem_preimage, mem_Iic, mem_union, mem_setOf_eq, if_neg h]
+      exact ⟨fun h1 ↦ Or.inr ⟨h, h1⟩, fun h1 ↦ h1.elim (fun h2 ↦ absurd h2.1 h) fun h2 ↦ h2.2⟩
   rw [hset]
   exact ((measurable_snd measurableSet_Ioo).inter (measurableSet_le measurable_snd hc)).union
     ((measurable_snd measurableSet_Ioo).compl.inter (MeasurableSet.const _))

@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Risk.CompleteMixability
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Symmetrising a coupling
@@ -47,22 +46,28 @@ theorem JointlyMixable.of_average_snoc {ι Ω : Type*} [Fintype ι] [MeasurableS
     (hs : ∀ᵐ ω ∂P, ∑ i, X i ω + Y ω = s) {G E : Measure ℝ} (hE : P.map Y = E)
     (havg : ∑ i, P.map (X i) = (N : ℝ≥0∞) • G) :
     JointlyMixable (Fin.snoc (α := fun _ ↦ Measure ℝ) (fun _ : Fin N ↦ G) E) := by
-  haveI : NeZero N := ⟨hN0.ne'⟩
+  have : NeZero N := ⟨hN0.ne'⟩
   let e : ι ≃ Fin N := Fintype.equivFinOfCardEq hN
-  let ν : Measure (Fin N) := (PMF.uniformOfFintype (Fin N)).toMeasure
-  haveI : IsProbabilityMeasure ν :=
-    inferInstanceAs (IsProbabilityMeasure (PMF.uniformOfFintype (Fin N)).toMeasure)
+  let ν : Measure (Fin N) := (N : ℝ≥0∞)⁻¹ • Measure.count
+  have hcount : (Measure.count : Measure (Fin N)) univ = N := by
+    simpa using Measure.count_apply_finset (α := Fin N) Finset.univ
+  have : IsProbabilityMeasure ν :=
+    ⟨by
+      simp only [ν, Measure.smul_apply, hcount, smul_eq_mul]
+      exact ENNReal.inv_mul_cancel (by simpa using hN0.ne') (ENNReal.natCast_ne_top N)⟩
   have hν (r : Fin N) : ν {r} = (N : ℝ≥0∞)⁻¹ := by
-    simp [ν, PMF.toMeasure_apply_singleton]
+    simp [ν, Measure.count_singleton]
   let σ (j r : Fin N) : ι := e.symm (j + r)
   let X' : Fin (N + 1) → Ω × Fin N → ℝ := fun i ↦
     Fin.lastCases (fun p ↦ Y p.1) (fun j p ↦ X (σ j p.2) p.1) i
   have hm (j : Fin N) : Measurable fun p : Ω × Fin N ↦ X (σ j p.2) p.1 :=
-    measurable_from_prod_countable_right fun r ↦ hX _
+    measurable_from_prod_countable_left fun r ↦ hX _
   have hX' (i : Fin (N + 1)) : Measurable (X' i) := by
     refine Fin.lastCases ?_ (fun j ↦ ?_) i
-    · simpa [X'] using hY.comp measurable_fst
-    · simpa [X'] using hm j
+    · simp only [X', Fin.lastCases_last]
+      exact hY.comp measurable_fst
+    · simp only [X', Fin.lastCases_castSucc]
+      exact hm j
   refine JointlyMixable.of_hasLaw (P := P.prod ν) hX' (fun i ↦ ?_) s ?_
   · refine Fin.lastCases ?_ (fun j ↦ ?_) i
     · simp only [X', Fin.lastCases_last, Fin.snoc_last]
@@ -74,7 +79,7 @@ theorem JointlyMixable.of_average_snoc {ι Ω : Type*} [Fintype ι] [MeasurableS
       ext B hB
       have h1 (r : Fin N) :
           P ((fun x ↦ (x, r)) ⁻¹' ((fun p : Ω × Fin N ↦ X (σ j p.2) p.1) ⁻¹' B)) =
-            (P.map (X (σ j r))) B := (Measure.map_apply (hX _) hB).symm
+            (P.map (X (σ j r))) B := (Measure.map_apply (hX (σ j r)) hB).symm
       have hsum : ∑ i, (P.map (X i)) B = (N : ℝ≥0∞) * G B := by
         rw [← finset_sum_apply _ hB, havg, Measure.smul_apply, smul_eq_mul]
       have hperm : ∑ r, (P.map (X (σ j r))) B = ∑ i, (P.map (X i)) B :=
