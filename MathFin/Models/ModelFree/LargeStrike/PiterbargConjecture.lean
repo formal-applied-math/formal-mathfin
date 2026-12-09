@@ -186,7 +186,7 @@ positive price. For a scale `w` nondecreasing on `(0, ∞)` with `w K / log K �
 call prices by a multiple of `exp (−q · w K)` (`integral_call_le_mul_exp`), which is the
 hypothesis of `MathFin.limsup_impliedVol_le_piterbargValue` at the rate `p̂_w`. -/
 theorem limsup_impliedVol_le_piterbargValue {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hmono : MonotoneOn w (Ioi 0))
+    (hN : M.IsMoneyMarket r) (hmono : MonotoneOn w (Ioi 0))
     (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop) (hT : 0 < T)
     (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
     limsup (fun K ↦ ENNReal.ofReal (I K * √(w K) / Real.log K)) atTop
@@ -212,7 +212,7 @@ theorem limsup_impliedVol_le_piterbargValue {w I : ℝ → ℝ}
 `e^{−rT} exp (−p · w K)` at arbitrarily large strikes (`frequently_exp_le_integral_call`), which
 is the hypothesis of `MathFin.piterbargValue_le_limsup_impliedVol` at the rate `p̂_w`. -/
 theorem piterbargValue_le_limsup_impliedVol {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -238,7 +238,7 @@ calls at all large strikes. For every scale `w` that is nondecreasing on `(0, �
 `p̂_w = tailExpMomentIndex ρ w`; the identity is in `ℝ≥0∞` and includes `p̂_w = 0` and
 `p̂_w = ∞`. -/
 theorem limsup_impliedVol_eq_piterbargValue {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -252,7 +252,7 @@ theorem limsup_impliedVol_eq_piterbargValue {w I : ℝ → ℝ}
 finite positive number `p`, then `limsup_{K → ∞} I K · √(w K) / log K = 1 / √(2 T p)`, a `limsup`
 of real numbers. -/
 theorem limsup_impliedVol_eq_of_tailExpMomentIndex_eq {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hI : M.IsLargeStrikeImpliedVol Q r T I) {p : ℝ≥0} (hp : 0 < p)
@@ -270,7 +270,7 @@ theorem limsup_impliedVol_eq_of_tailExpMomentIndex_eq {w I : ℝ → ℝ}
 after his Theorem 4.2): by his formula the `limsup` is the value at `p̂_w`, and the value is
 strictly decreasing in the index. -/
 theorem piterbargFormula_iff {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -283,7 +283,7 @@ theorem piterbargFormula_iff {w I : ℝ → ℝ}
 Gulisashvili's formula, so `Q` is any measure (a pricing measure in the intended reading) and the
 hypothesis used is the positive value of the asset delivered at `T`: the `limsup` is at most the
 value at `p̂_w`, which is strictly below the value at `p̃_w`. -/
-theorem not_piterbargFormula_of_lt {w I : ℝ → ℝ} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
+theorem not_piterbargFormula_of_lt {w I : ℝ → ℝ} (hN : M.IsMoneyMarket r)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (hT : 0 < T) (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hI : M.IsLargeStrikeImpliedVol Q r T I)
@@ -302,7 +302,7 @@ satisfies Piterbarg's formula: under (57) the two indices agree
 (`tailExpMomentIndex_le_expMomentIndex`). The asset may vanish at `T` with positive
 probability. -/
 theorem piterbargFormula_of_hasNoSharpRises {w I : ℝ → ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q)
     (hmono : MonotoneOn w (Ioi 0)) (hw : Tendsto (fun K ↦ w K / Real.log K) atTop atTop)
     (h57 : HasNoSharpRises w) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -320,7 +320,7 @@ measure up to `T > 0`, let the asset at `T` be nonnegative almost surely and let
 delivered at `T` have a positive price. Then every implied volatility of the calls at large
 strikes has `limsup I K · √K / log K = 1 / √(2 T p̃)`, where `p̃` is the supremum of the `p` with
 `𝔼_Q[exp (p · S_T)] < ∞`. -/
-theorem piterbargFormula_id {I : ℝ → ℝ} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
+theorem piterbargFormula_id {I : ℝ → ℝ} (hN : M.IsMoneyMarket r)
     (hQ : M.IsPricingMeasure T Q) (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hS : 0 < M.price Q (.pay T (.obs () T))) (hI : M.IsLargeStrikeImpliedVol Q r T I) :
     M.PiterbargFormula Q id T I :=
@@ -360,7 +360,7 @@ theorem exists_market_not_piterbargFormula_of_lt {ρ : Measure ℝ} [IsProbabili
   obtain ⟨M, Q, x₀, hM, h0, hlaw⟩ :=
     Market.exists_isStockPriceModel_map_asset_eq ρ hint hnn hsupp r hT
   exact ⟨M, Q, x₀, hM, h0, hlaw, hM.exists_isLargeStrikeImpliedVol hT, fun I hI ↦
-    Market.not_piterbargFormula_of_lt hM.numeraire_eq hmono hw hT (hM.price_pay_obs_pos T) hI
+    Market.not_piterbargFormula_of_lt hM.isMoneyMarket hmono hw hT (hM.price_pay_obs_pos T) hI
       (by rwa [hlaw])⟩
 
 /-- **Gulisashvili's condition is necessary for Piterbarg's formula to hold for every law.** Let
@@ -418,7 +418,7 @@ theorem forall_piterbargFormula_iff_hasNoSharpRises {w : ℝ → ℝ} (hmono : M
       HasNoSharpRises w := by
   refine ⟨fun h ↦ by_contra fun hns ↦ ?_,
     fun h57 Ω _ M Q r x₀ T I _ hM hT _ hI ↦
-      Market.piterbargFormula_of_hasNoSharpRises hM.numeraire_eq (hM.isPricingMeasure T) hmono
+      Market.piterbargFormula_of_hasNoSharpRises hM.isMoneyMarket (hM.isPricingMeasure T) hmono
         hw h57 hT (.of_forall (hM.asset_nonneg T)) (hM.price_pay_obs_pos T) hI⟩
   obtain ⟨ρ, _, -, -, hmom, -, hmk⟩ :=
     exists_not_piterbargFormula_of_not_hasNoSharpRises hmono hpos hw hns
@@ -439,7 +439,7 @@ normalised implied volatility of the calls has `limsup` equal to `1 / √(6T)`, 
 Gulisashvili's formula at `p̂ = 3` (`Market.limsup_impliedVol_eq_of_tailExpMomentIndex_eq`). -/
 theorem limsup_impliedVol_of_tailExpMomentIndex_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {M : Market Unit Ω} {Q : Measure Ω} {r : ℝ} {T : ℝ≥0}
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)
+    (hN : M.IsMoneyMarket r) (hQ : M.IsPricingMeasure T Q) (hT : 0 < T)
     (hS : 0 < M.price Q (.pay T (.obs () T)))
     (hidx : tailExpMomentIndex (Q.map (M.asset () T)) scale = 3) {I : ℝ → ℝ}
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -457,7 +457,7 @@ of the tripling scale, the normalised implied volatility of the calls has `limsu
 `1 / √(6T)`, as a real number: Gulisashvili's formula at the tail index `3` of that law
 (`tailExpMomentIndex_law`). -/
 theorem limsup_impliedVol {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}
-    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
+    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : M.IsMoneyMarket r)
     (hQ : M.IsPricingMeasure T Q) (hlaw : Q.map (M.asset () T) = law) (hT : 0 < T) {I : ℝ → ℝ}
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
     limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) :=
@@ -475,7 +475,7 @@ Gulisashvili's formula at the tail index of that law (`tailExpMomentIndex_spread
 exponential-moment index is `1` for every `c` (`expMomentIndex_spreadLaw`), so Piterbarg's
 formula would give `1 / √(2T)`: the two agree at `c = 0` only. -/
 theorem limsup_impliedVol_spreadLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}
-    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : ∀ t ω, M.numeraire t ω = rexp (r * t))
+    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hN : M.IsMoneyMarket r)
     (hQ : M.IsPricingMeasure T Q) {c : ℝ} (hc : 0 ≤ c)
     (hlaw : Q.map (M.asset () T) = spreadLaw c) (hT : 0 < T) {I : ℝ → ℝ}
     (hI : M.IsLargeStrikeImpliedVol Q r T I) :
@@ -543,7 +543,7 @@ theorem exists_not_piterbargFormula :
       tendsto_scale_div_log (integrable_id_spreadLaw 2) ((ae_spreadLaw_pos 2).mono fun _ h ↦ h.le)
       (spreadLaw_Ioi_ne_zero 2) (by rw [expMomentIndex_spreadLaw, hidx]; norm_num) r hT
   exact ⟨M, Q, x₀, hM, h0, hlaw, hex, fun I hI ↦
-    ⟨limsup_impliedVol_of_tailExpMomentIndex_eq hM.numeraire_eq (hM.isPricingMeasure T) hT
+    ⟨limsup_impliedVol_of_tailExpMomentIndex_eq hM.isMoneyMarket (hM.isPricingMeasure T) hT
       (hM.price_pay_obs_pos T) (by rw [hlaw, hidx]) hI, hnot I hI⟩⟩
 
 end MathFin

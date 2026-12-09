@@ -72,7 +72,7 @@ hypothesis. It gives the start almost surely, as he has it; a market that starts
 every scenario says so beside the bundle. -/
 structure IsStockPriceModel (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ) : Prop where
   /-- The numéraire is the money market at the rate `r`. -/
-  numeraire_eq : ∀ t ω, M.numeraire t ω = Real.exp (r * t)
+  isMoneyMarket : M.IsMoneyMarket r
   /-- `Q` prices the market up to every horizon: the discounted asset is a `Q`-martingale. -/
   isPricingMeasure : ∀ T, M.IsPricingMeasure T Q
   /-- The initial price is positive. -/
@@ -97,18 +97,19 @@ all large strikes: a call struck lower is worth at least as much
 (`IsPricingMeasure.antitone_price_europeanCall`), and a call struck at a nonnegative level is
 worth at most the asset, whose price is `x₀` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
 theorem of_frequently_price_europeanCall_pos
-    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (hQ : ∀ T, M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket r) (hQ : ∀ T, M.IsPricingMeasure T Q)
     (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) (hnn : ∀ t ω, 0 ≤ M.asset () t ω)
     (hC : ∀ t : ℝ≥0, 0 < t → ∃ᶠ K in Filter.atTop, 0 < M.price Q (europeanCall K t)) :
     M.IsStockPriceModel Q r x₀ where
-  numeraire_eq := hN
+  isMoneyMarket := hN
   isPricingMeasure := hQ
   initial_pos := by
     -- a call of maturity `1` struck at some `K ≥ 0` is worth something, and at most the asset
     obtain ⟨K, hK, hK0⟩ := ((hC 1 one_pos).and_eventually (Filter.eventually_ge_atTop 0)).exists
     have := (hQ 1).isProb
     have hS := (hQ 1).integrable_asset_of_numeraire_exp hN
-    rw [← (hQ 1).price_pay_obs_of_ae_eq (hN 0) () h0 le_rfl, price_pay_obs_of_numeraire_exp hN]
+    rw [← (hQ 1).price_pay_obs_of_ae_eq (hN.numeraire_eq 0) () h0 le_rfl,
+      price_pay_obs_of_numeraire_exp hN]
     rw [price_europeanCall_of_numeraire_exp hN] at hK
     exact hK.trans_le (mul_le_mul_of_nonneg_left (integral_mono
       (hS.sub (integrable_const K)).pos_part hS fun ω ↦
@@ -127,7 +128,8 @@ theorem isProbabilityMeasure (h : M.IsStockPriceModel Q r x₀) : IsProbabilityM
 (`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
 theorem price_pay_obs (h : M.IsStockPriceModel Q r x₀) (t : ℝ≥0) :
     M.price Q (.pay t (.obs () t)) = x₀ :=
-  (h.isPricingMeasure t).price_pay_obs_of_ae_eq (h.numeraire_eq 0) () h.ae_asset_zero_eq le_rfl
+  (h.isPricingMeasure t).price_pay_obs_of_ae_eq (h.isMoneyMarket.numeraire_eq 0) ()
+    h.ae_asset_zero_eq le_rfl
 
 /-- The stock delivered at any date has a positive price. -/
 theorem price_pay_obs_pos (h : M.IsStockPriceModel Q r x₀) (t : ℝ≥0) :
@@ -140,7 +142,7 @@ level. -/
 theorem measure_lt_asset_ne_zero (h : M.IsStockPriceModel Q r x₀) {t : ℝ≥0} (ht : 0 < t)
     (K : ℝ) : Q {ω | K < M.asset () t ω} ≠ 0 := fun h0 ↦ by
   have hpos := h.price_europeanCall_pos t K ht
-  rw [price_europeanCall_of_numeraire_exp h.numeraire_eq, integral_eq_zero_of_ae, mul_zero]
+  rw [price_europeanCall_of_numeraire_exp h.isMoneyMarket, integral_eq_zero_of_ae, mul_zero]
     at hpos
   · exact lt_irrefl _ hpos
   · filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with ω hω

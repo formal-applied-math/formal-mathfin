@@ -96,7 +96,7 @@ measure `Q` up to `T`, if the asset at `T` is nonnegative `Q`-almost surely and 
 positive `Q`-probability, then the call struck at `K > 0` is worth less than the asset delivered
 at `T`: the difference of their payoffs is `min S_T K`, positive where the asset is. -/
 theorem IsPricingMeasure.price_europeanCall_lt_price_pay_obs (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (h0 : Q {ω | 0 < M.asset () T ω} ≠ 0) {K : ℝ} (hK : 0 < K) :
     M.price Q (europeanCall K T) < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
@@ -149,7 +149,7 @@ less than the asset, so exactly one positive volatility makes the Black–Schole
 price of the asset delivered at `T` as spot, equal to the price of the call. The asset may vanish
 with positive probability. -/
 theorem IsPricingMeasure.existsUnique_impliedVol (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hT : 0 < T) {K : ℝ} (hK : 0 < K) (hlo : Q {ω | M.asset () T ω < K} ≠ 0)
     (hhi : Q {ω | K < M.asset () T ω} ≠ 0) :
     ∃! σ, 0 < σ ∧
@@ -194,7 +194,7 @@ is a positive volatility that prices the call: `IsLargeStrikeImpliedVol` holds f
 statements about an arbitrary `I` with `IsLargeStrikeImpliedVol` therefore apply to it
 (`IsLargeStrikeImpliedVol.eventuallyEq`: it is the only one, at large strikes). -/
 theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hT : 0 < T) (hsupp : ∀ K, Q {ω | K < M.asset () T ω} ≠ 0) :
     M.IsLargeStrikeImpliedVol Q r T fun K ↦
       MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) := by
@@ -218,7 +218,7 @@ theorem IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol (hQ : M.IsPricingMea
 /-- **An unbounded nonnegative asset has an implied volatility at all large strikes**: the
 canonical one (`IsPricingMeasure.isLargeStrikeImpliedVol_impliedVol`). -/
 theorem IsPricingMeasure.exists_isLargeStrikeImpliedVol (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = rexp (r * t)) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
+    (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)
     (hT : 0 < T) (hsupp : ∀ K, Q {ω | K < M.asset () T ω} ≠ 0) :
     ∃ I, M.IsLargeStrikeImpliedVol Q r T I :=
   ⟨_, hQ.isLargeStrikeImpliedVol_impliedVol hN hnn hT hsupp⟩
@@ -231,7 +231,7 @@ theorem IsStockPriceModel.isLargeStrikeImpliedVol_impliedVol {x₀ : ℝ}
     (h : M.IsStockPriceModel Q r x₀) (hT : 0 < T) :
     M.IsLargeStrikeImpliedVol Q r T fun K ↦
       MathFin.impliedVol K r (M.price Q (.pay T (.obs () T))) T (M.price Q (europeanCall K T)) :=
-  (h.isPricingMeasure T).isLargeStrikeImpliedVol_impliedVol h.numeraire_eq
+  (h.isPricingMeasure T).isLargeStrikeImpliedVol_impliedVol h.isMoneyMarket
     (.of_forall (h.asset_nonneg T)) hT (h.measure_lt_asset_ne_zero hT)
 
 /-- A stock-price model has an implied volatility at all large strikes, at every positive

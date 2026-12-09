@@ -80,7 +80,8 @@ theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
-  refine hQ.price_pay_obs_pos (r := 0) (fun t ω ↦ by simp [hN]) (.of_forall fun ω ↦ (hpos ω).le) ?_
+  refine hQ.price_pay_obs_pos (r := 0) (.of_numeraire_eq_one hN)
+    (.of_forall fun ω ↦ (hpos ω).le) ?_
   rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
   exact one_ne_zero
 
