@@ -116,6 +116,7 @@ import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
 import MathFin.Markets.Microstructure.Kyle
+import MathFin.Markets.Microstructure.KyleUniqueness
 import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
@@ -2173,8 +2174,19 @@ attribute [blueprint "thm:kyle-equilibrium"
   equilibrium: $\varphi(v)$ maximises the expected profit $\mathbb E[(v - p(x + U))\,x]$ over the
   orders $x$ at every value $v$, and $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$
   almost surely; the price impact is $\lambda = \tau/(2\sigma)$. That no other equilibrium
-  exists is the frontier node `thm:kyle-equilibrium-unique`. -/)]
+  exists is `thm:kyle-equilibrium-unique`. -/)]
   MathFin.kyleEquilibrium_exists
+
+attribute [blueprint "thm:kyle-equilibrium-unique"
+  (title := "Uniqueness of the Kyle equilibrium")
+  (statement := /-- In the one-period Kyle model with Gaussian fundamental value $V \sim N(m, \tau^2)$
+  and independent Gaussian noise trading $U \sim N(0, \sigma^2)$, $\tau, \sigma > 0$, a Borel
+  strategy $\varphi$ and a Borel pricing rule $p$ form an equilibrium ($\varphi(v)$ maximises
+  $\mathbb E[(v - p(x + U))\,x]$ over the orders $x$ at every value $v$, and
+  $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$ almost surely) if and only if
+  $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
+  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
+  MathFin.kyleEquilibrium_iff
 
 attribute [blueprint "thm:kyle-market-pricing-measure"
   (title := "The Kyle market is priced by its own measure")

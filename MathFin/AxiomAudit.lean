@@ -3532,6 +3532,14 @@ end MathFin.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.kyleEquilibrium_exists
 
+/-- info: 'MathFin.kyleEquilibrium_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibrium_unique
+
+/-- info: 'MathFin.kyleEquilibrium_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibrium_iff
+
 /-- info: 'MathFin.kyleEquilibriumCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.kyleEquilibriumCoefficients

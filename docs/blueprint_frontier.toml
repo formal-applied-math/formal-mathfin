@@ -703,15 +703,6 @@ uses = ["def:emm", "thm:market-carr-madan"]
 area = "valuation/general"
 
 [[node]]
-label = "thm:kyle-equilibrium-unique"
-title = "Uniqueness of the Kyle equilibrium"
-statement = "In the one-period Gaussian Kyle model every equilibrium among Borel strategies is Kyle's affine one (MF-OP-008); a resolution is reported by Monteiro and Tourky (2026) and is not checked here."
-uses = ["thm:kyle-equilibrium", "thm:glosten-milgrom-quote"]
-lean = "MathFinFrontier.kyle_equilibrium_unique"
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "def:path-signature"
 title = "Signatures of paths"
 statement = "The signature of a path, the series of its iterated integrals in the tensor algebra, and for Brownian motion its Stratonovich signature up to a stopping time with the expected signature: the features of signature methods."

@@ -359,6 +359,11 @@ public import MathFin.Probability.Jumps.CompoundPoissonLaw
 public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
+-- A one-sided Stein inequality for monotone functions, smoothing by a standard normal, and the
+-- regression of a normal signal on a transform of it plus normal noise
+public import MathFin.Probability.Gaussian.MonotoneStein
+public import MathFin.Probability.Gaussian.GaussianShift
+public import MathFin.Probability.Gaussian.NormalRegression
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFin.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 -- Weak uniqueness for the constant-coefficient integrated weak forward equation, via
@@ -1140,6 +1145,9 @@ public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 public import MathFin.Markets.Microstructure.GlostenMilgromMarket
 public import MathFin.Markets.Microstructure.GlostenMilgromSequential
 public import MathFin.Markets.Microstructure.Kyle
+-- The one-period Gaussian Kyle equilibrium is unique among Borel strategies and pricing rules
+public import MathFin.Markets.Microstructure.KyleBestResponse
+public import MathFin.Markets.Microstructure.KyleUniqueness
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFin.Models.Binomial.TrinomialMomentMatching

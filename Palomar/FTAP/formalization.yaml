@@ -214,9 +214,9 @@ alignment:
       status: full 86 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 13 statements
+      lean: 14 statements
       module: benchmarks/market_microstructure.json
-      status: full 13 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 14 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: markov_chains (Saporito, Stochastic Processes)
       lean: 9 statements

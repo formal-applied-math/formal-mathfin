@@ -1,5 +1,5 @@
 {
-  "challenge_module": "MathFinFrontier.OpenProblems.KyleUniqueness",
+  "challenge_module": "Catedra.MF_OP_008.Challenge",
   "solution_module": "Catedra.MF_OP_008.Solution",
   "theorem_names": [
     "MathFinFrontier.kyle_equilibrium_unique"

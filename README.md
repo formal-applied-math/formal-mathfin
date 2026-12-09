@@ -154,7 +154,8 @@ Raphael Coelho maintains the library, with contributions from:
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
-  in the Itô-process price and the CIR bond loadings.
+  in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
+  theorem that the one-period Kyle equilibrium is unique.
 - [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
   boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
