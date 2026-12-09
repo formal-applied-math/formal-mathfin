@@ -51,7 +51,7 @@ private lemma volume_eq_of_subset_insert {X Y : Set ℝ} {a : ℝ} (h : X ⊆ in
   le_antisymm ((measure_mono h).trans (by rw [insert_eq]; exact (measure_union_le _ _).trans (by simp))) (measure_mono h')
 
 /-- The rotation `w ↦ frac (w + c)` of the unit circle preserves Lebesgue measure on `(0, 1)`. -/
-private lemma measurePreserving_fract_add {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) :
+theorem measurePreserving_fract_add {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) :
     MeasurePreserving (fun w : ℝ ↦ Int.fract (w + c)) (volume.restrict (Ioo 0 1))
       (volume.restrict (Ioo 0 1)) := by
   have hr : Measurable fun w : ℝ ↦ Int.fract (w + c) := measurable_fract.comp (measurable_add_const c)
@@ -289,5 +289,25 @@ theorem abs_sum_quantile_fract_sub_le {α L : ℝ} (hT : T (Icc α (α + L))ᶜ 
   rw [hsum, hgrid, hmean]
   refine (abs_sum_sub_le_of_monotoneOn (monotoneOn_quantileExt hT) hk hθ0 hθ1).trans_eq ?_
   rw [quantileExt_of_ge le_rfl, quantileExt_of_le le_rfl]; ring
+
+/-- **A jointly measurable quantile function.** For laws `μ b` depending measurably on a parameter
+`b`, `(b, p) ↦ quantile (μ b) p` for `p ∈ (0, 1)`, and `0` elsewhere, is measurable. -/
+theorem measurable_quantile_param {β : Type*} [MeasurableSpace β] (μ : β → Measure ℝ)
+    [∀ b, IsProbabilityMeasure (μ b)] (hμ : ∀ x, Measurable fun b ↦ μ b (Iic x)) :
+    Measurable fun p : β × ℝ ↦ if p.2 ∈ Ioo (0 : ℝ) 1 then quantile (μ p.1) p.2 else 0 := by
+  refine measurable_of_Iic fun x ↦ ?_
+  have hc : Measurable fun p : β × ℝ ↦ cdf (μ p.1) x := by
+    simp_rw [cdf_eq_real, measureReal_def]
+    exact ((hμ x).comp measurable_fst).ennreal_toReal
+  have hset : (fun p : β × ℝ ↦ if p.2 ∈ Ioo (0 : ℝ) 1 then quantile (μ p.1) p.2 else 0) ⁻¹'
+      Iic x = {p | p.2 ∈ Ioo (0 : ℝ) 1 ∧ p.2 ≤ cdf (μ p.1) x} ∪
+        {p | p.2 ∉ Ioo (0 : ℝ) 1 ∧ 0 ≤ x} := by
+    ext p
+    by_cases h : p.2 ∈ Ioo (0 : ℝ) 1
+    · simp [h, quantile_le_iff h]
+    · simp [h]
+  rw [hset]
+  exact ((measurable_snd measurableSet_Ioo).inter (measurableSet_le measurable_snd hc)).union
+    ((measurable_snd measurableSet_Ioo).compl.inter (MeasurableSet.const _))
 
 end MathFin

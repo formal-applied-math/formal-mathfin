@@ -113,6 +113,15 @@ theorem JointlyMixable.of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     exact hlaw i
   · exact (ae_map_iff hF.aemeasurable (measurableSet_sum_eq c)).2 hc
 
+/-- **Random variables indexed by any finite type** with a constant sum give a joint mix, once
+the index type is matched with `Fin n` by `e`. -/
+theorem JointlyMixable.of_hasLaw_equiv {Ω ι : Type*} [Fintype ι] [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {n : ℕ} (e : ι ≃ Fin n) {μ : Fin n → Measure E}
+    {X : ι → Ω → E} (hX : ∀ i, Measurable (X i)) (hlaw : ∀ i, P.map (X i) = μ (e i)) (c : E)
+    (hc : ∀ᵐ ω ∂P, ∑ i, X i ω = c) : JointlyMixable μ :=
+  .of_hasLaw (X := fun j ↦ X (e.symm j)) (fun j ↦ hX _) (fun j ↦ by simpa using hlaw (e.symm j)) c
+    (hc.mono fun ω h ↦ by rwa [Equiv.sum_comp e.symm fun i ↦ X i ω])
+
 /-- **An affine image of a joint mix is a joint mix.** -/
 theorem JointlyMixable.map_affine {n : ℕ} {μ : Fin n → Measure ℝ} (h : JointlyMixable μ)
     (a b : ℝ) : JointlyMixable fun i ↦ (μ i).map fun x ↦ a * x + b := by
@@ -336,7 +345,7 @@ private lemma circleVal_eq {y : ℝ} {z : UnitAddCircle} (hy : y ∈ Ioc (0 : �
     (by simpa using hy)).1 ((coe_circleVal z).trans h.symm)
 
 /-- The uniform law on `(0, 1]` maps onto the uniform law on `[a, b]` under `x ↦ (b - a) x + a`. -/
-private lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
+lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
     (volume.restrict (Ioc (0 : ℝ) 1)).map (fun x ↦ (b - a) * x + a) = volume[|Icc a b] := by
   have hp : 0 < b - a := sub_pos.2 hab
   let e : ℝ ≃ₜ ℝ := (Homeomorph.mulLeft₀ (b - a) hp.ne').trans (Homeomorph.addRight a)
@@ -361,7 +370,7 @@ private lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
     ENNReal.ofReal_inv_of_pos hp]
 
 private instance : IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) :=
-  ⟨by simp [Measure.restrict_apply_univ]⟩
+  ⟨by simp⟩
 
 private lemma measurePreserving_circleVal :
     MeasurePreserving circleVal volume (volume.restrict (Ioc (0 : ℝ) 1)) := by
@@ -405,7 +414,7 @@ theorem completelyMixable_three_uniformIoc :
     · rw [circleVal_eq (y := 1 - 2 * x) ⟨by linarith, by linarith⟩ (by
           rw [show 1 - 2 * x = (-2 : ℤ) • x + 1 by rw [zsmul_eq_mul]; push_cast; ring,
             AddCircle.coe_add, AddCircle.coe_zsmul, AddCircle.coe_period, add_zero]),
-        circleVal_eq (y := x + 1 / 2) ⟨by linarith, by linarith⟩ (AddCircle.coe_add _ _)]
+        circleVal_eq (y := x + 1 / 2) ⟨by linarith, by linarith⟩ (AddCircle.coe_add _ _ _)]
       ring
     · rw [circleVal_eq (y := 2 - 2 * x) ⟨by linarith, by linarith⟩ (by
           rw [show 2 - 2 * x = (-2 : ℤ) • x + 1 + 1 by rw [zsmul_eq_mul]; push_cast; ring,
