@@ -2208,7 +2208,7 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
   (`strictConvexOn_integral_call`): the butterfly payoff with distinct strikes is nonnegative and
   positive between its outer strikes.
 - The Breeden–Litzenberger chain, no longer a loop through the closed-form sign.
-  `bsV_strike_convexOn` is now the first lemma for the standard normal law
+  `convexOn_bsV_K` is now the first lemma for the standard normal law
   (`integral_bsCall_payoff_eq_bsV`, `integrable_bsTerminal_gaussianReal`), not the second-derivative
   test. So `lognormalTerminalPDF_nonneg_via_strike_convexity` derives the sign of the lognormal
   density from the convexity of the payoff and the positivity of the standard normal law (used as
@@ -2221,7 +2221,7 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
 - The jump-diffusion call. With a finite forward it is convex in the strike for every `σ`
   (`convexOn_jumpDiffusionCallPrice_strike`), and with `σ ≠ 0`, `τ > 0` and `S > 0` strictly convex
   on `(0, ∞)` (`strictConvexOn_jumpDiffusionCallPrice_strike`). The Black–Scholes price
-  (`bsV_strike_strictConvexOn`) and Merton's series at every expected jump count
+  (`strictConvexOn_bsV_K`) and Merton's series at every expected jump count
   (`mertonCallPrice_strictConvexOn_strike`) inherit it through `jumpDiffusionCallPrice_zero` and
   `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`. `StrictConvexOn.smul`, the strict
   counterpart of Mathlib's `ConvexOn.smul`, carries the discount factor.
@@ -2761,7 +2761,7 @@ Six entries added, all `full`: `mf-bs-call-strictly-convex-in-spot`,
   `Y` (`𝔼[e^Y] = 1`) that is not almost surely `0` puts the call strictly between `C_BS(S₀; σ)`
   and `S₀`. The lower bound is Jensen's inequality made strict
   (`Probability/Analysis/AffineMinorant.lt_integral_of_affine_lt`): the Black–Scholes price is strictly
-  convex in the spot (`bsV_spot_strictConvexOn`, from positive gamma), so it lies strictly above
+  convex in the spot (`strictConvexOn_bsV_S`, from positive gamma), so it lies strictly above
   its tangent away from `S₀` (`bsV_spot_tangent_lt`).
 - The Black–Scholes side, in `Models/BlackScholes/ImpliedVolatility.lean`: the call tends to the spot as
   `σ → ∞` (`tendsto_bsV_sigma_atTop`), so a price strictly between the Black–Scholes price at
@@ -3333,7 +3333,7 @@ renamed `hasDerivAt_Phi_bsd1_S` for what it states. The names `breedenLitzenberg
 `almgrenChrissPath_satisfies_EL` and `bondPortfolio_immunization_second_order` now label
 the genuine theorems.
 
-`bsV_strike_convexOn` and `bsV_spot_convexOn` use the new lemmas in place of four private
+`convexOn_bsV_K` and `convexOn_bsV_S` use the new lemmas in place of four private
 transport helpers. `lognormalTerminalPDF_nonneg_via_strike_convexity` now takes its sign
 from the strike convexity it is named for. Before, its convexity step was an unused
 `have`, so the `docs/open-problems.md` entry calling that route "already proved" was not
@@ -3357,7 +3357,7 @@ assumes neither continuity nor strictness. A strictly increasing `f` with
 `f σ = C` satisfies it, and then `σ` is the root. For the Black–Scholes call
 price,
 `bsV_continuousOn_sigma` and the intermediate value theorem supply the root;
-`bsV_strictMonoOn_sigma` makes it the threshold and the only positive implied
+`strictMonoOn_bsV_sigma` makes it the threshold and the only positive implied
 volatility.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
@@ -4524,10 +4524,10 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `mf-merton-dominance` — *jump risk is never free*,
 > `C_BS(S₀,σ) ≤ C_Merton(S₀,σ,k,δ,Λ)` for every `Λ`, `δ`, `k > −1`, proved
 > by pricing the two jump channels separately: per-term vol-monotonicity
-> (`bsV_strictMonoOn_sigma`, vega) lowers the jump vol to `δ = 0`, and there
+> (`strictMonoOn_bsV_sigma`, vega) lowers the jump vol to `δ = 0`, and there
 > a Jensen floor comes from the new spot-direction convexity
-> `bsV_spot_convexOn` (gamma ≥ 0 second-derivative test, the S-direction
-> dual of `bsV_strike_convexOn`; `SpotConvexity.lean`) whose supporting
+> `convexOn_bsV_S` (gamma ≥ 0 second-derivative test, the S-direction
+> dual of `convexOn_bsV_K`; `SpotConvexity.lean`) whose supporting
 > tangent at `S₀` has its linear term integrate to zero by the compensation
 > identity `integral_mertonSpot` (`MertonDominance.lean`). And
 > `mf-merton-classic-display` — the textbook `Λ′ = Λ(1+k)` form, driven by

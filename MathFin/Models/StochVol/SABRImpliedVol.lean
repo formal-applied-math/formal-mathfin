@@ -66,7 +66,7 @@ formulas
   scaled by `t_ex`, is positive, the ATM Black call (the statement's zero-rate,
   spot = strike = `f` instantiation, `0 < T`) priced at `sabrATMVol` is
   strictly above the same call priced at the backbone (via
-  `bsV_strictMonoOn_sigma`, `Models/BlackScholes/ImpliedVolatility.lean`).
+  `strictMonoOn_bsV_sigma`, `Models/BlackScholes/ImpliedVolatility.lean`).
 * `sabrATMVol_black_futures_price` — the ATM option priced, as the paper prescribes, by
   Black's formula at `σ_ATM = sabrATMVol`: under the Black-76 hypothesis at that vol,
   the discounted expected call payoff is `e^{−rT} · f · (2Φ(σ_ATM √T / 2) − 1)`. This
@@ -121,7 +121,7 @@ theorem sabrBackbone_pos {f α : ℝ} (β : ℝ) (hf : 0 < f) (hα : 0 < α) :
 /-- **A positive perturbation correction raises the ATM price**: whenever eq.
 2.18's bracketed stochastic-vol correction `(1-β)²/24·α²/f^(2-2β) + ρβαν/4/f^(1-β)
 + (2-3ρ²)/24·ν²`, scaled by `t_ex`, is positive, the full ATM vol `sabrATMVol`
-strictly exceeds the bare backbone `sabrBackbone` — and, by `bsV_strictMonoOn_sigma`
+strictly exceeds the bare backbone `sabrBackbone` — and, by `strictMonoOn_bsV_sigma`
 (`Models/BlackScholes/ImpliedVolatility.lean`, the strict monotonicity of the Black call
 price in its vol input), the ATM Black call priced at `sabrATMVol` is strictly more
 expensive than the same option priced at the backbone alone. The call compared is the
@@ -139,7 +139,7 @@ theorem sabrATMVol_bsV_gt_backbone_bsV {f α β ρ ν tex T : ℝ} (hf : 0 < f) 
   have hlt : sabrBackbone f α β < sabrATMVol f α β ρ ν tex := by
     unfold sabrATMVol
     nlinarith [mul_pos hpos hbracket]
-  exact bsV_strictMonoOn_sigma hf hT hf hpos (hpos.trans hlt) hlt
+  exact strictMonoOn_bsV_sigma hf hT hf hpos (hpos.trans hlt) hlt
 
 /-- **The ATM price as Black-76 at `sabrATMVol`**: Hagan et al. price European options by
 Black's formula with the implied vol `σ_B`; at the money that vol is eq. 2.18. The vol's own

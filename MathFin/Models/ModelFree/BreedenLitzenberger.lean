@@ -50,7 +50,7 @@ infinitesimal manifestation of a convexity chain:
 
 Every step is formal. Step 3 is step 2 for the standard normal law, the
 Black–Scholes price being the discounted expected payoff (`bs_call_formula`,
-`bsV_strike_convexOn`); it does not use the sign of the closed form. The
+`convexOn_bsV_K`); it does not use the sign of the closed form. The
 positivity of the standard normal law still enters, as `ϕ ≥ 0` inside
 `bs_call_formula` (Mathlib's `integral_gaussianReal_eq_integral_smul`), and that
 is also the fact `lognormalTerminalPDF_nonneg` uses. So the two proofs of the
@@ -120,7 +120,7 @@ theorem lognormalTerminalPDF_nonneg
 
 The proof of `lognormalTerminalPDF_nonneg` above uses direct positivity of the
 gaussian PDF (one-line). This section records the **structural derivation**
-through `bsV_strike_convexOn`, exhibiting PDF non-negativity as the
+through `convexOn_bsV_K`, exhibiting PDF non-negativity as the
 infinitesimal face of the K-convexity principle: convexity makes
 `0 ≤ ∂²_K bsV` (`deriv_deriv_nonneg_of_convexOn`), and Breeden-Litzenberger
 identifies `∂²_K bsV` with `e^{-rT} · PDF(K)`. -/
@@ -130,7 +130,7 @@ from the convexity of the payoff.
 
 The derivation chain made explicit:
 
-1. `bsV_strike_convexOn`: the BS call *price* is convex in K on `(0, ∞)`.
+1. `convexOn_bsV_K`: the BS call *price* is convex in K on `(0, ∞)`.
 2. `deriv_deriv_nonneg_of_convexOn`: so `0 ≤ ∂²_K bsV` there, since its strike
    derivative is monotone (`ConvexOn.monotoneOn_deriv`).
 3. `breedenLitzenberger`: `∂²_K bsV = e^{-rT} · PDF`.
@@ -138,7 +138,7 @@ The derivation chain made explicit:
 
 The complementary `lognormalTerminalPDF_nonneg` proof above is shorter
 (direct gaussian-PDF positivity); this proof takes the sign from
-`bsV`-convexity. `bsV_strike_convexOn` comes from the convexity of the
+`bsV`-convexity. `convexOn_bsV_K` comes from the convexity of the
 payoff integrated against the standard normal law (`convexOn_integral_call`,
 `bs_call_formula`), not from the sign of the closed form. The positivity of that
 law still enters: `bs_call_formula` evaluates the Gaussian integral through
@@ -148,7 +148,7 @@ their root; this one explains the sign rather than reading it off the formula. -
 theorem lognormalTerminalPDF_nonneg_via_strike_convexity
     {S_0 r σ T K : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     0 ≤ lognormalTerminalPDF S_0 r σ T K := by
-  have h := deriv_deriv_nonneg_of_convexOn (bsV_strike_convexOn (r := r) hS₀ hσ hT) isOpen_Ioi
+  have h := deriv_deriv_nonneg_of_convexOn (convexOn_bsV_K (r := r) hS₀ hσ hT) isOpen_Ioi
     (fun _ hk ↦ (hasDerivAt_bsV_K hS₀ hσ hk hT).differentiableAt) (Set.mem_Ioi.mpr hK)
   rw [(breedenLitzenberger hS₀ hσ hK hT).deriv] at h
   exact (mul_nonneg_iff_of_pos_left (Real.exp_pos _)).mp h

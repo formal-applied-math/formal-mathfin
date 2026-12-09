@@ -648,6 +648,7 @@ public import MathFin.Models.BlackScholes.BisectionIV
 -- Structural / principle modules:
 public import MathFin.Models.BlackScholes.StrikeConvexity
 public import MathFin.Models.BlackScholes.SpotConvexity
+public import MathFin.Models.BlackScholes.PayoffFlow
 public import MathFin.Models.ModelFree.PriceBounds
 public import MathFin.Models.ModelFree.CallPriceFunction
 public import MathFin.Models.ModelFree.MarketCallPrice
