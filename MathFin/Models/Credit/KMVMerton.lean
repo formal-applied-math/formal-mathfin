@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.GarmanNormalForm
+public import MathFin.Probability.Gaussian.NormalQuantile
 
 /-!
 # KMV-Merton structural credit (as a Garman-form specialisation)
@@ -43,6 +44,12 @@ PD-as-probability bounds.
 * `kmvPD_nonneg`, `kmvPD_le_one`: probability bounds.
 * `kmv_survival_eq_Phi_d2`: `1 − PD = Φ(d_2)`.
 * `bsTerminal_lt_iff`: the default event `V_T(z) < F ↔ z < −d₂`.
+* `kmvPD_eq_shift`: the default probability at the rate `r` is the one at the drift `m` displaced
+  along the normal axis by `(m − r)√T/σ` (Vasicek 2002, equation (6)).
+
+## References
+
+* [O. Vasicek, *Loan portfolio value*][Vasicek2002], equation (6)
 
 ## Tags
 
@@ -106,5 +113,45 @@ lemma bsTerminal_lt_iff {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ 
     show Real.log (K / S_0) = -Real.log (S_0 / K) by
       rw [Real.log_div hK.ne' hS_0.ne', Real.log_div hS_0.ne' hK.ne']; ring]
   constructor <;> intro h <;> linarith
+
+/-- The KMV-Merton distance to default at the drift `m` is the one at the rate `r` displaced
+by the drift difference over the volatility: `(m − r)√T/σ`. -/
+lemma kmvDistanceToDefault_add_driftShift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F)
+    (hσ : 0 < σ) (hT : 0 < T) :
+    kmvDistanceToDefault V_0 F m σ T
+        = kmvDistanceToDefault V_0 F r σ T + (m - r) * Real.sqrt T / σ := by
+  have hσT : 0 < σ * Real.sqrt T := mul_pos hσ (Real.sqrt_pos.mpr hT)
+  have hlog (a : ℝ) : Real.log (V_0 / (F * Real.exp (-(a * T))))
+      = Real.log (V_0 / F) + a * T := by
+    have hexp : V_0 / (F * Real.exp (-(a * T))) = V_0 / F * Real.exp (a * T) := by
+      rw [Real.exp_neg]
+      field_simp
+    rw [hexp, Real.log_mul (ne_of_gt (div_pos hV hF)) (Real.exp_ne_zero (a * T)),
+      Real.log_div hV.ne' hF.ne', Real.log_exp]
+  rw [kmvDistanceToDefault, kmvDistanceToDefault, gbsd2, gbsd2, gbsd1, gbsd1, hlog, hlog]
+  field_simp
+  rw [Real.sq_sqrt (show (0 : ℝ) ≤ T by linarith)]
+  ring
+
+/-- **The probability shift** (Vasicek 2002, equation (6)): the KMV-Merton default probability at
+the rate `r` is the one at the drift `m` displaced along the normal axis by `(m − r)√T/σ`:
+
+  `kmvPD V₀ F r σ T = Φ(Φ⁻¹(kmvPD V₀ F m σ T) + (m − r)√T/σ)`.
+
+In the paper's notation the displacement is `λ·ρ_M·√T`, with `λ = (µ_M − r)/σ_M` the market
+price of risk and `ρ_M` the correlation of the firm asset value with the market; a firm with
+drift `m` has `m − r = λ·ρ_M·σ`, which makes the two forms the same. The displacement is
+positive exactly when the drift `m` exceeds the rate `r`, so the default probability at `r` is
+the larger one. -/
+theorem kmvPD_eq_shift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F) (hσ : 0 < σ)
+    (hT : 0 < T) :
+    kmvPD V_0 F r σ T
+        = Phi (PhiInv (kmvPD V_0 F m σ T) + (m - r) * Real.sqrt T / σ) := by
+  have hPm : kmvPD V_0 F m σ T = Phi (-(kmvDistanceToDefault V_0 F m σ T)) := rfl
+  have hPr : kmvPD V_0 F r σ T = Phi (-(kmvDistanceToDefault V_0 F r σ T)) := rfl
+  rw [hPr, hPm, PhiInv_Phi,
+    kmvDistanceToDefault_add_driftShift V_0 F m r σ T hV hF hσ hT]
+  congr 1
+  ring
 
 end MathFin

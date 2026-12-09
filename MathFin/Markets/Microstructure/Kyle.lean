@@ -33,7 +33,8 @@ the market-maker reading of a price as a conditional expectation of the value: h
 `E[v | x + u] = p` is derived from the bivariate Gaussian projection of
 `Probability/Gaussian/BivariateGaussian.lean`. The prior mean `p₀` enters the model only as the
 location of `v` and of the price: no coefficient depends on its value. Uniqueness of the
-equilibrium among all demands is a separate open problem and is not claimed here.
+equilibrium among all Borel demands and pricing rules is `kyleEquilibrium_unique`
+(`Markets/Microstructure/KyleUniqueness.lean`).
 
 ## Main definitions
 
@@ -384,8 +385,8 @@ end BestResponse
 /-- **The Kyle equilibrium coefficients.** A pair `(β, lam)` whose linear demand is an
 unrestricted best response at every signal, with the payoff stated as the reduced quadratic
 `c·t − lam·t²`, and whose pricing rule is efficient satisfies `lam = σ_v/(2σ_u)` and
-`β = σ_u/σ_v`. The rule is anchored at `p₀`: that the intercept of an affine pair is forced to be
-`p₀` is not proved. The expected-profit integral form is `kyleEquilibriumCoefficients_of_profit`. -/
+`β = σ_u/σ_v`. The rule is anchored at `p₀`; `kyleEquilibrium_unique` covers every Borel
+rule. The expected-profit integral form is `kyleEquilibriumCoefficients_of_profit`. -/
 theorem kyleEquilibriumCoefficients (h : KyleModel P v u p₀ σ_v σ_u) {β lam : ℝ}
     (hb : ∀ c t : ℝ, c * (β * c) - lam * (β * c) ^ 2 ≥ c * t - lam * t ^ 2)
     (he : P[v | MeasurableSpace.comap (kyleFlow β v u p₀) inferInstance]
@@ -533,9 +534,8 @@ private theorem kyleModel_of_laws {μ : Measure Ω} {m : ℝ} {τ σ : ℝ≥0}
 rule `p(y) = m + (τ/(2σ)) y` form an equilibrium in the sense of the one-period model:
 `φ v` maximises the expected profit `E[(v − p(x + U))·x]` over every order `x`, at every value `v`,
 and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely; the order flow `φ(V) + U` is
-`kyleFlow (σ/τ) V U m`. Uniqueness among all equilibria is an open
-problem and is not claimed. In the notation
-of `KyleModel`, `τ = σ_v` is the standard deviation of the value and `σ = σ_u` that of the
+`kyleFlow (σ/τ) V U m`. Uniqueness among all Borel pairs is `kyleEquilibrium_unique`. In the
+notation of `KyleModel`, `τ = σ_v` is the standard deviation of the value and `σ = σ_u` that of the
 noise; the profit integral is reduced to the quadratic by `kyleProfit_integral`. -/
 theorem kyleEquilibrium_exists {μ : Measure Ω} [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0}
     (hτ : 0 < τ) (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)

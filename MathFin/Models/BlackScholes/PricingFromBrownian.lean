@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -46,6 +46,13 @@ the time-`T` marginal is used: nothing here concerns the price process before `T
   dividend yield `q`, as the closed form `bsPDiv`, from BM. Consumed by
   `Models/BlackScholes/American/AmericanPutEuropeanBound`, which bounds the American put value below
   by it.
+* `kmvPD_eq_shift_of_physicalDefault`: the Vasicek probability shift from the default event
+  `1 − μ{V_T > F}` of a Brownian firm value at the drift `m`.
+
+## References
+
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], the Black–Scholes formulas
+* [O. Vasicek, *Loan portfolio value*][Vasicek2002], equation (6): the probability shift
 
 ## Tags
 
@@ -228,5 +235,21 @@ theorem kmvPD_eq_one_sub_survival_probability_via_brownian
         (W T.toNNReal ω / Real.sqrt T) > F}).toReal :=
   kmvPD_eq_one_sub_survival_probability hV hF
     (BSCallHyp.of_isPreBrownian Q W hW hV hF hσ hT)
+
+/-- **The probability shift from the default event**: under a probability measure `μ` whose
+pre-Brownian motion `W` drives the firm's asset value at the drift `m`, the KMV-Merton default
+probability at the rate `r` is the displaced quantile of the default probability `1 − μ{V_T > F}`
+of that firm: `kmvPD V₀ F r σ T = Φ(Φ⁻¹(1 − μ{V_T > F}) + (m − r)√T/σ)`. This is the event form
+of `kmvPD_eq_shift` (Vasicek 2002, equation (6)), resting on the Brownian survival identification
+of `kmvPD`. -/
+theorem kmvPD_eq_shift_of_physicalDefault {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (W : ℝ≥0 → Ω → ℝ) (hW : IsPreBrownianReal W μ)
+    {V_0 F m r σ T : ℝ} (hV : 0 < V_0) (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < T) :
+    kmvPD V_0 F r σ T =
+      Phi (PhiInv (1 - (μ {ω | bsTerminal V_0 m σ T
+          (W T.toNNReal ω / Real.sqrt T) > F}).toReal) + (m - r) * Real.sqrt T / σ) := by
+  rw [← kmvPD_eq_one_sub_survival_probability_via_brownian μ W hW hV hF hσ hT (r := m)]
+  exact kmvPD_eq_shift V_0 F m r σ T hV hF hσ hT
 
 end MathFin

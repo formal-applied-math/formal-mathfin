@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Tasqo
 -/
 module
 
@@ -10,6 +10,7 @@ public import MathFin.Pricing.Market
 public import MathFin.Contracts.Instruments.Options
 public import MathFin.Models.BlackScholes.StrikeConvexity
 public import MathFin.Models.ModelFree.CallPriceFunction
+public import MathFin.Probability.Laws.CallTransform
 
 /-!
 # A pricing measure gives a normalised call price function
@@ -52,7 +53,7 @@ namespace MathFin
 /-- **The call prices of a positive mean-one variable are a normalised call price function.**
 Convexity is that of the payoff carried through the integral (`convexOn_integral_call`); the
 intrinsic bound is `𝔼[(X − K)⁺] ≥ 𝔼[X − K] = 1 − K`; the upper bound is `(X − K)⁺ ≤ X`; and the
-price vanishes at large strikes by dominated convergence. -/
+price vanishes at large strikes (`tendsto_integral_call_atTop`). -/
 theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX : Integrable X μ) (hpos : ∀ ω, 0 < X ω)
     (hmean : ∫ ω, X ω ∂μ = 1) :
@@ -66,17 +67,7 @@ theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace 
       _ ≤ _ := integral_mono (hX.sub (integrable_const K)) (hint K) fun ω ↦ le_max_left _ _
   · exact hmean ▸ integral_mono (hint K) hX fun ω ↦
       max_le (by linarith [Set.mem_Ioi.1 hK]) (hpos ω).le
-  · simpa using tendsto_integral_filter_of_dominated_convergence (l := atTop) (f := fun _ ↦ 0) X
-      (.of_forall fun k ↦ (hint k).1)
-      (by
-        filter_upwards [eventually_ge_atTop 0] with k hk
-        exact .of_forall fun ω ↦ by
-          rw [Real.norm_of_nonneg (le_max_right _ _)]
-          exact max_le (by linarith) (hpos ω).le)
-      hX
-      (.of_forall fun ω ↦ tendsto_const_nhds.congr' (by
-        filter_upwards [eventually_ge_atTop (X ω)] with k hk
-        exact (max_eq_right (by linarith)).symm))
+  · exact tendsto_integral_call_atTop hX
 
 namespace Market
 
@@ -89,15 +80,9 @@ theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
-  have hint := hQ.integrable_asset hN
-  have hF : M.price Q (.pay T (.obs () T)) = ∫ ω, M.asset () T ω ∂Q := by
-    simp [price, Contract.value_pay, Payoff.eval, scenarioAt, deflator, hN]
-  rw [hF]
-  refine (integral_pos_iff_support_of_nonneg (fun ω ↦ (hpos ω).le) hint).2 ?_
-  have hsupp : Function.support (M.asset () T) = univ :=
-    eq_univ_of_forall fun ω ↦ (hpos ω).ne'
-  rw [hsupp, measure_univ]
-  exact one_pos
+  refine hQ.price_pay_obs_pos (r := 0) (fun t ω ↦ by simp [hN]) (.of_forall fun ω ↦ (hpos ω).le) ?_
+  rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
+  exact one_ne_zero
 
 /-- **A pricing measure gives a normalised call price function.** In a market with unit numéraire
 and a positive asset, priced at `T` by `Q`, the forward `F` of the asset is its price, and the

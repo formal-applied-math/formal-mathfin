@@ -55,15 +55,18 @@ once for any continuous linear map, and each integral is an instance.
   `[0,T]` and at `wienerIntegralLp`. Corpus entries `sc-stochastic-fubini-ito` and
   `sc-stochastic-fubini-wiener`.
 * `StochasticFubini.stochFubini_itoProcessCLM`, `StochasticFubini.stochFubini_process` and
-  `StochasticFubini.stochFubini_itoContinuousMod`
+  `StochasticFubini.stochFubini_exists_versions`
   (`Probability/Brownian/Ito/StochasticFubiniProcess.lean`, on the general filtration): at each
   `t ≤ T` the parameter integral of the time-`t` Itô integrals is the time-`t` integral of the
-  integrated integrand in `L²(μ)`; and, almost surely, for all `t ≤ T` at once, the parameter
-  integral of **given** continuous versions of the integral processes is the continuous version of
-  the process of the integrated integrand. The versions, their joint measurability in `(u, ω)`,
-  their joint integrability and an integrable domination in `u` are hypotheses; their existence for
-  an arbitrary Bochner integrable family is not proved. Corpus entry `sc-stochastic-fubini-process`
-  (`full`, the scope says so).
+  integrated integrand in `L²(μ)`; for **given** jointly measurable, dominated, continuous
+  versions of the integral processes, almost surely and for all `t ≤ T` at once, their parameter
+  integral is the continuous version of the process of the integrated integrand; and such versions
+  exist for every Bochner integrable family `φ` with jointly integrable representatives `ψ`, over a
+  Brownian motion with continuous paths and `0 < T`, so the pathwise identity holds with no
+  hypothesis on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
+  continuous linear map `L²(trim_T) →L Lp C([0,T], ℝ) 2 μ` of norm at most `2` (Doob), and
+  `Lp.exists_jointVersion_ae` (`Probability/Analysis/JointVersion.lean`), a jointly measurable
+  version of an `Lp`-valued family. Corpus entry `sc-stochastic-fubini-process`.
 * `HJMModel.starDrift_eq_half_sq_iff` and `timeIntegral_eq_half_sq_iff`
   (`Models/Rates/HJMDriftCondition.lean`): step 5 as a deterministic identity at one `(t, ω)`. For
   drift and volatility continuous in the maturity on `[t, ∞)`, `α*(t,T) = ½σ*(t,T)²` for all `T ≥ t`
@@ -91,6 +94,15 @@ once for any continuous linear map, and each integral is an instance.
   `𝔼[D(t)] = P(0,t)`: the pricing hypothesis of `value_fixedFlows_hjm`, from the fixed-time
   log-bond dynamics at `T = t` and the Wiener exponential moment. Corpus entry
   `mf-hjm-expected-discount`.
+* `HJMModel.integral_discount_eq_of_detVol` (`Models/Rates/HJMDeterministicVol.lean`): the same
+  conclusion with the integrability hypotheses derived from a deterministic square integrable
+  volatility `σ` (the joint measurability of the stochastic term and the drift integrability stay
+  hypotheses).
+* `HJM.hoLee` (`Models/Rates/HJMHoLee.lean`): the Ho–Lee forward curve as an `HJMModel`, with the
+  drift condition, `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`, the coupon bond value, and the equality with the
+  short-rate bond price of `HoLeeBondPrice.lean` (through its Wiener representation `bondRate`) at
+  time `0` for the induced curve. Corpus entry
+  `mf-hjm-holee-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
@@ -104,22 +116,16 @@ once for any continuous linear map, and each integral is an instance.
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
-* The **existence** of a jointly measurable, dominated family of continuous versions of the Itô
-  integral processes `X u` of a Bochner integrable family `φ u`, which `stochFubini_process` takes
-  as hypotheses. `itoContinuousMod` chooses its approximating simple processes separately for each
-  `φ u`, so its measurability in `u` is not available; the route is to choose the approximation
-  measurably in `u` (simple functions of `u` into `L²`) and to bound `sup_t |X u t|` in `L²` by
-  Doob's inequality for the dominating function. With it `thm:stochastic-fubini-process` is
-  delivered.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
 * The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
-  only; the all-`t` form needs continuity of `t ↦ ∫_t^T f(t,u) du`, or `stochFubini_process`'s
-  continuous versions for the whole family), then the bond and discounted-bond dynamics (Itô's
-  formula for the exponential along `ito_formula_adapted_unbounded_process`, whose input is a
-  `localItoProcess`) and the equivalence of `α* = ½σ*²` with the local-martingale property of the
-  discounted bond (steps 2 to 4). The direction "local martingale ⇒ zero drift" needs uniqueness of
-  the semimartingale decomposition (a continuous local martingale of finite variation is constant),
-  which neither Mathlib nor BrownianMotion has; step 5 is proved as a deterministic identity.
+  only; the all-`t` form can now go through `stochFubini_process`, which since #444 holds with no
+  hypothesis on the versions), then the bond and discounted-bond dynamics (Itô's formula for the
+  exponential along `ito_formula_adapted_unbounded_process`, whose input is a `localItoProcess`)
+  and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
+  (steps 2 to 4). The direction "local martingale ⇒ zero drift" rests on the uniqueness of the
+  semimartingale decomposition, now proved (`ae_forall_eq_of_decomposition`) and applied in
+  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`, which is abstract in the martingale; its
+  instance at `localItoProcess` is #154. Step 5 is proved as a deterministic identity.
 * The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
   derivation of the Ho–Lee and Vasicek/Hull–White bond prices
   (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient

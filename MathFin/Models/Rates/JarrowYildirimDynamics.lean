@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Pricing.WienerIntegralForwardMeasure
+public import MathFin.Pricing.WienerIntegralNumeraireDrift
 public import MathFin.Models.Rates.Inflation
 
 /-!
@@ -168,6 +169,8 @@ correlation and the index volatility by `hρ : ⟪f, g⟫_ℝ = ρ_{rI}·σ_I·S
 `ρ_{rI}σ_rσ_I·S`: the quanto adjustment with the real rate in the place of the foreign asset and
 the price index in the place of the exchange rate, at one horizon. `Qʳ` is a probability measure
 by `forwardMeasure_isProbabilityMeasure` (the normalisation is `integral_jyExchangeDensity_eq_one`).
+The law is the bank-account case `u = T`, `m_A = ⟪g, g⟫/2`, `c_A = -1` of
+`hasLaw_forwardMeasure_wienerIntegralLp_stopped`.
 See `## Scope` for what is not claimed. -/
 theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
     (m σr ρrI σI : ℝ) (f g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (S : ℝ))))
@@ -176,16 +179,15 @@ theorem realRate_hasLaw_realMeasure (hB : IsPreBrownianReal B Qn) (S : ℝ≥0)
       (gaussianReal (m + ρrI * σr * σI * S)
         ((σr ^ 2 * ∫ s in Set.Ioc (0 : ℝ) (S : ℝ), f s ^ 2).toNNReal))
       (forwardMeasure Qn (jyRealMeasureAccount hB S g)) := by
-  have hlaw := wienerIntegralLp_hasLaw_const_add_mul hB S f m σr
-  have h := hasLaw_forwardMeasure_wienerIntegralLp hB S m (⟪g, g⟫_ℝ / 2) σr (-1) m f g hlaw
-  simp only [hρ, mul_neg_one, neg_mul, one_mul] at h
+  have h := hasLaw_forwardMeasure_wienerIntegralLp_stopped hB S (⟪g, g⟫_ℝ / 2) (-1) g f m σr S
   have hAcc : jyRealMeasureAccount hB S g
-      = fun ω ↦ Real.exp (⟪g, g⟫_ℝ / 2 + -wienerIntegralLp B hB S g ω) := by
+      = fun ω ↦ Real.exp (⟪g, g⟫_ℝ / 2 + -1 * wienerIntegralLp B hB S g ω) := by
     funext ω
     simp only [jyRealMeasureAccount]
     ring_nf
-  rw [show m + ρrI * σr * σI * S = m - -(σr * (ρrI * σI * S)) from by ring, hAcc]
-  exact h
+  rw [stoppedKernel_self, lp_two_norm_sq,
+    show m - σr * -1 * ⟪f, g⟫_ℝ = m + ρrI * σr * σI * S from by rw [hρ]; ring] at h
+  rwa [hAcc]
 
 /-! ### The identification -/
 

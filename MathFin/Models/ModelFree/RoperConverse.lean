@@ -333,7 +333,9 @@ the claim paying the asset is worth `1` and the call at every strike `k > 0` is 
 asset is `max ω 0` on `ℝ`, and the pricing measure is the law of
 `IsNormalizedCallPrice.exists_measure`, which is also the reference measure. The asset can vanish:
 the version with a strictly positive asset is false for a call price function with an atom
-at `0`. -/
+at `0`. The market has one date: it has no calls worth something at every maturity, so it is not
+a stock-price model; a market of a terminal law with such calls is
+`Market.exists_isStockPriceModel_map_asset_eq` (`Pricing/RevealedMarket.lean`). -/
 theorem exists_market_of_isNormalizedCallPrice {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) :
     ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧

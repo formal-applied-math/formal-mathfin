@@ -511,6 +511,48 @@
       }
     },
     {
+      "id": "sc-finite-variation-local-martingale",
+      "name": "A Continuous Local Martingale of Finite Variation Vanishes",
+      "description": "An adapted continuous local martingale (BrownianMotion's IsLocalMartingale) with M_0 = 0 whose paths are all continuous and of locally bounded variation is almost surely identically zero, at all times at once.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Martingales.FiniteVariationLocalMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- A continuous local martingale of locally bounded variation, started at `0`, is almost surely\nidentically `0`: it vanishes at all times at once. -/\ntheorem finite_variation_local_martingale\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}\n    (hM : IsLocalMartingale M 𝓕 P) (hadapt : StronglyAdapted 𝓕 M)\n    (hcont : ∀ ω, Continuous fun t ↦ M t ω)\n    (hbv : ∀ ω, LocallyBoundedVariationOn (fun t ↦ M t ω) Set.univ)\n    (h0 : ∀ ω, M 0 ω = 0) :\n    ∀ᵐ ω ∂P, ∀ t, M t ω = 0 :=\n  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation hM hadapt hcont hbv h0\n"
+      },
+      "metadata": {
+        "reference": "Revuz-Yor, Continuous Martingales and Brownian Motion, Ch. IV, Prop. 1.2",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "Ch. IV, Prop. 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation. The entry restates the everywhere version: every path continuous and of locally bounded variation, M_0 = 0 everywhere, M adapted, no usual conditions on the filtration, probability measure. Proof: stop M at the exit times of |M| + V (V the variation process) from (-(n+1), n+1); the stopped process is a bounded martingale of bounded variation; its second moment is the mean sum of squared increments over uniform partitions, at most V times the mean largest increment, which tends to 0 by dominated convergence; the exit times tend to infinity and continuity makes the vanishing simultaneous in t. Companion theorems in the same module: the version with variation only almost sure, which needs the filtration to be P-complete (the set of good paths must lie in F_0), and the uniqueness of the decomposition (ae_forall_eq_of_decomposition), which also needs completeness and assumes nothing of A, A' beyond almost sure locally bounded variation. Not covered: càdlàg local martingales (jumps), a constructed quadratic variation, and the filtration-free form without completeness for almost sure variation."
+      }
+    },
+    {
+      "id": "sc-local-martingale-iff-zero-drift",
+      "name": "An Itô Process Is a Local Martingale iff Its Drift Vanishes",
+      "description": "For X_t = X_0 + the integral of a over (0, t] + M_t almost surely at all times, with M an adapted continuous local martingale from 0, a a rate with almost surely continuous paths, X adapted and continuous, on a P-complete filtration: X - X_0 is a local martingale if and only if almost surely a_s = 0 for every s > 0.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.Ito.DriftUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin.AdaptedDrift\nopen scoped NNReal\n\n/-- `X - X 0` is a local martingale iff the drift rate `a` vanishes on `(0, ∞)`, for\n`X = X 0 + ∫₀ᵗ a ds + M` with `M` a continuous local martingale started at `0`. -/\ntheorem local_martingale_iff_zero_drift\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {X M a : ℝ≥0 → Ω → ℝ}\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)\n    (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M)\n    (hMc : ∀ ω, Continuous fun t ↦ M t ω) (hM0 : ∀ ω, M 0 ω = 0)\n    (ha : ∀ᵐ ω ∂P, Continuous fun s ↦ a s ω)\n    (hdec : ∀ᵐ ω ∂P, ∀ t, X t ω = X 0 ω + driftPath a t ω + M t ω) :\n    IsLocalMartingale (fun t ω ↦ X t ω - X 0 ω) 𝓕 P ↔ ∀ᵐ ω ∂P, ∀ s, 0 < s → a s ω = 0 :=\n  MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero hX hXc hM hMa hMc hM0 ha hdec\n"
+      },
+      "metadata": {
+        "reference": "Revuz-Yor, Continuous Martingales and Brownian Motion, Ch. IV, Prop. 1.2",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "Ch. IV, Prop. 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation, abstract in the martingale M: the entry is not instantiated to the library's concrete Itô integral process (that needs an everywhere-continuous local-martingale version of the Itô integral on a complete filtration, and adaptedness of the drift path). The rate has continuous paths, so the drift integral is continuous with locally bounded variation (difference of the monotone integrals of the positive and negative parts); the only-if direction applies the uniqueness of the decomposition to (X - X_0) - M, the if direction is the vanishing of the drift path. The vanishing of the rate is pathwise, for every s > 0 almost surely; the equivalence with ds x dP-almost-everywhere vanishing for jointly measurable rates (Fubini) is not proved. The filtration is assumed P-complete."
+      }
+    },
+    {
       "id": "sc-thm-9.2.1",
       "name": "Feynman-Kac for the Heat Equation",
       "description": "Theorem 9.2.1, FEYNMAN–KAC direction: the heat-kernel convolution ∫ g(z) K(t, z−x) dz equals the Brownian expectation E[g(x + B_t)] for every t > 0, with boundary condition u(0,x) = g(x). Uniqueness of the bounded classical solution of ∂_t u − ½ ∂_xx u = 0 is NOT delivered — the entry proves the identification, not a PDE well-posedness theorem.",
@@ -1407,15 +1449,15 @@
     },
     {
       "id": "sc-stochastic-fubini-process",
-      "name": "Stochastic Fubini for the Ito Integral Process, Pathwise in t, for Given Continuous Versions",
-      "description": "On a filtered pre-Brownian motion B (general filtration) with continuous paths and a horizon T > 0, let phi : A -> L2(trimMeasureT T) be a Bochner integrable family indexed by an s-finite (A, nu), psi jointly integrable representatives, and g in L2(trimMeasureT T) representing s -> int psi u s d nu(u). Let X u be a version of the Ito integral process of phi u and Y a version of that of g with almost surely continuous paths on [0, T]. If (u, omega) -> X u t omega is measurable for each t, jointly integrable on nu x mu for each t <= T, almost surely continuous in t for nu-almost every u, and dominated for almost every omega by an integrable function of u, then almost surely, for all t <= T at once, int X u t omega d nu(u) = Y t omega. The versions, their joint measurability and the integrable domination are hypotheses: the existence of such a family of continuous modifications for an arbitrary Bochner integrable phi is not proved (the library's itoContinuousMod is chosen separately for each phi u), so this is the pathwise-in-t Fubini theorem for given versions, not the unconditional theorem.",
+      "name": "Stochastic Fubini for the Ito Integral Process, Pathwise in t",
+      "description": "On a filtered pre-Brownian motion B (general filtration) with continuous paths and a horizon T > 0, let phi : A -> L2(trimMeasureT T) be a Bochner integrable family indexed by an s-finite (A, nu), psi jointly integrable representatives, and g in L2(trimMeasureT T) representing s -> int psi u s d nu(u). Then there are versions X u t omega of the Ito integral processes of phi u (for nu-almost every u), measurable in (u, omega) at each time t and continuous in t on [0, T] for every (u, omega), such that almost surely, for all t <= T at once, int X u t omega d nu(u) equals the continuous modification of the Ito integral process of g. Bochner integrability, joint integrability of the representatives and the class g are hypotheses; the versions are obtained by choice, from a jointly measurable representative of the path-valued Ito integral u -> phi u, and agree with the library's per-integrand continuous modification only almost surely, for almost every u. Brownian integrator and L2 integrands only.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin.StochasticFubini MathFin.FilteredIto MathFin.FilteredIto.CommonNoise\nopen MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonProcessGeneral\n\n/-- Almost surely, for all `t ≤ T` at once, the parameter integral of given versions of the\nItô integral processes is the continuous version of the process of the integrated integrand. -/\ntheorem stoch_fubini_process {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}\n    {ν : Measure A} [SFinite ν] (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T)\n    (hBmeas : ∀ u, Measurable (B u)) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)\n    (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))\n    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν)\n    (X : A → ℝ≥0 → Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ)\n    (hX : ∀ u, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u))\n    (hY : ∀ t ≤ T, Y t =ᵐ[μ] itoProcessCLM hB T t hBmeas g)\n    (hYc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T))\n    (hXm : ∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2)\n    (hXint : ∀ t ≤ T, JointIntegrable (fun u ω ↦ X u t ω) ν μ)\n    (hXc : ∀ᵐ ω ∂μ, ∀ᵐ u ∂ν, ContinuousOn (fun t ↦ X u t ω) (Icc 0 T))\n    (bound : A → Ω → ℝ) (hbound_int : ∀ᵐ ω ∂μ, Integrable (fun u ↦ bound u ω) ν)\n    (hbound : ∀ᵐ ω ∂μ, ∀ᵐ u ∂ν, ∀ t ≤ T, ‖X u t ω‖ ≤ bound u ω) :\n    ∀ᵐ ω ∂μ, ∀ t, t ≤ T → ∫ u, X u t ω ∂ν = Y t ω :=\n  stochFubini_process hB hT0 hBmeas φ hφ ψ hψ hφψ g hg X Y hX hY hYc hXm hXint hXc bound\n    hbound_int hbound\n"
+        "lean": "import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin.StochasticFubini MathFin.FilteredIto MathFin.FilteredIto.CommonNoise\nopen MathFin.FilteredIto.CommonPredictable MathFin.FilteredIto.CommonProcessGeneral\n\n/-- Almost surely, for all `t ≤ T` at once, the parameter integral of jointly measurable, continuous\nversions of the Itô integral processes is the continuous version of the process of the\nintegrated integrand; such versions exist. -/\ntheorem stoch_fubini_process {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}\n    {ν : Measure A} [SFinite ν] (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T)\n    (hBmeas : ∀ u, Measurable (B u)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)\n    (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))\n    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :\n    ∃ X : A → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2) ∧\n      (∀ u ω, ContinuousOn (fun t ↦ X u t ω) (Icc 0 T)) ∧\n      (∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t hBmeas (φ u)) ∧\n      ∀ᵐ ω ∂μ, ∀ t, t ≤ T →\n        ∫ u, X u t ω ∂ν = CommonContinuous.itoContinuousMod T hBmeas g t ω :=\n  stochFubini_exists_versions hB hT0 hBmeas hBcont φ hφ ψ hψ hφψ g hg\n"
       },
       "metadata": {
         "chapter": 7,
-        "reference": "Stochastic Fubini theorem for L2-valued integrands, pathwise in t for given continuous versions of the Ito integral processes (Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012), Thm 2.2; Karatzas and Shreve, sec. 3.2)",
+        "reference": "Stochastic Fubini theorem for L2-valued integrands, pathwise in t for continuous versions of the Ito integral processes (Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012), Thm 2.2; Karatzas and Shreve, sec. 3.2)",
         "citations": [
           {
             "key": "Veraar2012",
@@ -1428,7 +1470,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. stochFubini_process in MathFin/Probability/Brownian/Ito/StochasticFubiniProcess.lean: at each time t <= T the L2 identity is stochFubini_ofCLM at the continuous linear time-t integral itoProcessCLM, and coeFn_integral_ae_eq on Omega turns it into an almost sure identity of the pointwise parameter integral; both sides are almost surely continuous in t (dominated convergence on the left, hypothesis on the right) and agree almost surely on a countable dense set of times, hence at all t <= T. SCOPE: not the unconditional process-level Fubini theorem. The versions X u, their joint measurability in (u, omega), joint integrability, almost sure continuity and the integrable domination are hypotheses; that such versions exist for an arbitrary Bochner integrable phi is NOT proved (the library's continuous modification is chosen per integrand, so its measurability in u is unavailable). Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. stochFubini_exists_versions in MathFin/Probability/Brownian/Ito/StochasticFubiniProcess.lean. The Ito integral process of phi is made a continuous linear map itoPathCLM : L2(trimMeasureT T) -> Lp C([0,T], R) 2 mu (MathFin/Probability/Brownian/Ito/Filtered/CommonPathCLM.lean): its norm is at most 2 by Doob's L2 maximal inequality for the simple integrals and Fatou's lemma along the approximating sequence, and it is linear because continuous modifications that agree at each time are indistinguishable. So u -> itoPathCLM (phi u) is an Lp-valued family, and Lp.exists_jointVersion_ae (MathFin/Probability/Analysis/JointVersion.lean) gives it a jointly strongly measurable representative f; X u t omega is f (u, omega) at time t. stochFubini_process (given versions) then applies with the dominating function ||f (u, omega)||, which is nu-integrable for almost every omega because E int ||f|| d nu <= 2 int ||phi u|| d nu. SCOPE: Brownian integrator with continuous paths, L2 integrands; Bochner integrability of phi, joint integrability of the representatives psi and the class g are hypotheses; X is existential (obtained by choice, not given by a formula) and is a version of the per-integrand itoContinuousMod only up to a null set, for almost every u. Axioms-clean."
       }
     },
     {

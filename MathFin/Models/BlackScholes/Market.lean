@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Yang Ye
+Authors: Raphael Coelho, Yang Ye, Tasqo
 -/
 module
 
@@ -207,17 +207,24 @@ theorem price_europeanCall_eq_bsV {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
 
 omit [IsProbabilityMeasure μ] in
 include hW in
+/-- **The Black–Scholes asset starts at `S₀`**, almost surely under every measure `Q ≪ μ`:
+`W₀ = 0` `μ`-almost surely. -/
+theorem ae_asset_zero_eq {Q : Measure Ω} (hQμ : Q ≪ μ) :
+    ∀ᵐ ω ∂Q, (market μ hWmeas S_0 m r σ).asset () 0 ω = S_0 :=
+  hQμ.ae_le (hW.eval_zero_ae_eq_zero.mono fun ω h ↦ by simp [market, pathAssets, h])
+
+omit [IsProbabilityMeasure μ] in
+include hW in
 /-- **A pricing measure gives the discounted asset the mean `S₀`.** Under a pricing measure `Q ≪ μ`
 of the Black–Scholes market up to `T` the discounted asset `e^{−rT} S_T` is integrable with mean
-`S₀`: the deflated asset is a `Q`-martingale (`Market.IsPricingMeasure.price_pay_obs`) started at
-`S₀` because `W₀ = 0` `Q`-almost surely. It is the one fact about `Q` that put–call parity needs
-(`price_europeanPut_constGirsanovMeasure`), so it prices the put under every pricing measure
-`Q ≪ μ`, for instance those of `price_europeanCall_of_isPricingMeasure_withDensity`. -/
+`S₀`: the asset is priced at its initial price (`Market.IsPricingMeasure.price_pay_obs_of_ae_eq`),
+which is `S₀` `Q`-almost surely (`ae_asset_zero_eq`). It is the one fact about `Q` that put–call
+parity needs (`price_europeanPut_constGirsanovMeasure`), so it prices the put under every pricing
+measure `Q ≪ μ`, for instance those of `price_europeanCall_of_isPricingMeasure_withDensity`. -/
 theorem integrable_integral_discounted_pathAssets {Q : Measure Ω} {T : ℝ≥0}
     (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) (hQμ : Q ≪ μ) :
     Integrable (fun ω ↦ Real.exp (-r * T) * pathAssets S_0 m σ W () T ω) Q ∧
       ∫ ω, Real.exp (-r * T) * pathAssets S_0 m σ W () T ω ∂Q = S_0 := by
-  have := hQ.isProb
   have hdef (ω : Ω) : (market μ hWmeas S_0 m r σ).deflated () T ω
       = Real.exp (-r * T) * pathAssets S_0 m σ W () T ω := by
     simp [Market.deflated, market, Real.exp_neg, div_eq_inv_mul]
@@ -225,14 +232,10 @@ theorem integrable_integral_discounted_pathAssets {Q : Measure Ω} {T : ℝ≥0}
   · have h := (hQ.martingale ()).integrable T
     rw [min_self] at h
     exact h.congr (.of_forall hdef)
-  · have h := hQ.price_pay_obs (n₀ := 1) (fun ω ↦ by simp [market]) () (le_refl T)
+  · have h := hQ.price_pay_obs_of_ae_eq (n₀ := 1) (fun ω ↦ by simp [market]) ()
+      (ae_asset_zero_eq hW hWmeas hQμ) (le_refl T)
     rw [price_market, Contract.value_pay] at h
-    have h0 : ∀ᵐ ω ∂Q, W 0 ω = 0 := hQμ.ae_le hW.eval_zero_ae_eq_zero
-    simp only [Payoff.eval, scenarioAt, market] at h
-    refine h.trans ?_
-    rw [integral_congr_ae (g := fun _ ↦ S_0)
-      (by filter_upwards [h0] with ω hω; simp [pathAssets, hω])]
-    simp
+    simpa only [Payoff.eval, scenarioAt, market] using h
 
 /-- **The European put in the Black–Scholes market** is worth the Black–Scholes put formula
 `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)` under the same Girsanov pricing measure as the call: put–call

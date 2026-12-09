@@ -290,10 +290,8 @@ theorem Market.IsPricingMeasure.mem_martingaleProbVectors {mk : Market (Fin K) (
     have h := integral_fintype (f := fun _ : Fin L ↦ (1 : ℝ)) (μ := Q) Integrable.of_finite
     simpa using h.symm
   refine ⟨fun ω ↦ measureReal_nonneg, hsum, fun k ↦ ?_⟩
-  have h : ∫ ω, mk.deflator T ω * mk.asset k T ω ∂Q = ∫ ω, mk.asset k 0 ω ∂Q := by
-    rw [← hQ.price_pay_obs hN₀ k le_rfl, Market.price, Contract.value_pay]
-    simp [Payoff.eval, scenarioAt]
-  have h0 : ∫ ω, mk.asset k 0 ω ∂Q = pr k := by simp [hpr k]
+  have h : ∫ ω, mk.deflator T ω * mk.asset k T ω ∂Q = pr k :=
+    hQ.integral_deflator_mul_asset_of_ae_eq hN₀ k (.of_forall (hpr k)) le_rfl
   have h1 := integral_fintype (μ := Q) (f := fun ω ↦ mk.deflator T ω * mk.asset k T ω)
     Integrable.of_finite
   simp only [smul_eq_mul] at h1

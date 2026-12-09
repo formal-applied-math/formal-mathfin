@@ -23,7 +23,8 @@
 #            count (an American-put tower of 174 modules must not be 174 leaves):
 #            key, title, modules (prefixes), optional summit (the member whose statement the
 #            tower shows; else the member of best hop). Its height is the best hop among its
-#            members.
+#            members. The tower's card lists the `layers.FOLDER_ORDERS` chains rooted under it:
+#            each folder in order with its module count and its results.
 # [[standalone]]  a cluster that legitimately has no chain to the trunk (a law functional, an
 #            algebraic certificate, a deterministic mechanism, a convex programme): modules
 #            (prefixes), reason (one sentence: why it needs no link), socket (the market-side
@@ -151,7 +152,9 @@ title = "Positions and markets"
 blurb = "payoffs and contracts, the market and its numéraire, strategies and their gains, value under a measure, and the fundamental theorems: no arbitrage is the existence of an equivalent martingale measure"
 modules = [
   "MathFin.Contracts", "MathFin.Pricing.Market", "MathFin.Pricing.Numeraire",
-  "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket",
+  "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket", "MathFin.Pricing.StockPriceModel",
+  "MathFin.Pricing.RevealedMarket",
+  "MathFin.Pricing.RevealedMarketNotIntegrable",
   "MathFin.Pricing.EquivMartingaleMeasure", "MathFin.Pricing.FTAP", "MathFin.Pricing.NoArbitrageCore",
   "MathFin.Pricing.ContinuousMarket", "MathFin.Pricing.DiscreteMarket",
 ]
@@ -253,7 +256,10 @@ modules = [
   "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
   "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
   "MathFin.Markets.FxSmileQuotes", "MathFin.Models.BlackScholes.ImpliedVolatility",
-  "MathFin.Models.BlackScholes.BisectionIV",
+  "MathFin.Models.BlackScholes.BisectionIV", "MathFin.Models.BlackScholes.LargeStrikeBounds",
+  "MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
+  "MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol",
+  "MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [

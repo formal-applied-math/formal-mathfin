@@ -53,7 +53,9 @@ reading needs `π ∈ (0, 1)`, where `π` is each obligor's default probability
 * `oneFactorLossFraction`: the fraction of the first `m` obligors of the one-factor Gaussian
   threshold model whose asset value `√ρ F + √(1 − ρ) εᵢ` is at most `Φ⁻¹(π)`.
 * `asrfQuantile`: the asymptotic single-risk-factor quantile
-  `Φ((Φ⁻¹(π) + √ρ Φ⁻¹(α)) / √(1 − ρ))`, the Basel IRB worst-case default rate at confidence `α`.
+  `Φ((Φ⁻¹(π) + √ρ Φ⁻¹(α)) / √(1 − ρ))`, the Basel IRB worst-case default rate at confidence `α`
+  (`asrfQuantile_eq_oneFactorPD`: the conditional default probability at the factor value
+  `−Φ⁻¹(α)`).
 
 ## Main results
 
@@ -113,6 +115,12 @@ noncomputable def oneFactorLossFraction (π ρ : ℝ) (F : Ω → ℝ) (ε : ℕ
 confidence `α`: `Φ((Φ⁻¹(π) + √ρ Φ⁻¹(α))/√(1 − ρ))`. -/
 noncomputable def asrfQuantile (π ρ α : ℝ) : ℝ :=
   Phi ((PhiInv π + √ρ * PhiInv α) / √(1 - ρ))
+
+/-- The asymptotic single-risk-factor quantile is the conditional default probability at the
+factor value `−Φ⁻¹(α)`, the `α`-worst scenario of the systematic factor. -/
+lemma asrfQuantile_eq_oneFactorPD (π ρ α : ℝ) :
+    asrfQuantile π ρ α = oneFactorPD π ρ (-PhiInv α) := by
+  rw [asrfQuantile, oneFactorPD, mul_neg, sub_neg_eq_add]
 
 omit [IsProbabilityMeasure P] in
 lemma aemeasurable_oneFactorLossFraction {F : Ω → ℝ} {ε : ℕ → Ω → ℝ} (hF : AEMeasurable F P)

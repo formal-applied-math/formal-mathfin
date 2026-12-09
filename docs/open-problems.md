@@ -148,11 +148,13 @@ as a *bracketed gap in a mature theory*, not the pristine open problem the
 Uniqueness, or a counterexample, for physical solutions of the supercooled Stefan problem when
 jumps accumulate at time zero.
 
-### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: [MF-OP-008](research-problems/README.md)
+### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: solved ([MF-OP-008](research-problems/README.md))
 
-Whether the affine equilibrium is unique among Borel strategies. A resolution is reported and
-unchecked; the statement is `MathFinFrontier.kyle_equilibrium_unique`. The continuous-time
-Kyle–Back question needs its own exact hypotheses and is not catalogued.
+Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
+equilibrium is the only one. The theorem is `MathFin.kyleEquilibrium_unique` in
+`MathFin/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
+708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+catalogued.
 
 ### 10. Microfoundation of the square-root impact law
 **Class A · "one of the most fascinating puzzles in finance"**

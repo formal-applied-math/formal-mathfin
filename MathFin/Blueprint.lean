@@ -42,6 +42,8 @@ import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+import MathFin.Probability.Brownian.Ito.DriftUniqueness
+import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
@@ -64,7 +66,9 @@ import MathFin.Models.BlackScholes.PricingMeasureUnique
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
+import MathFin.Probability.Laws.MonteCarlo
 import MathFin.Probability.Laws.Quantile
+import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture
 import MathFin.Probability.Laws.QuantileConvergence
 import MathFin.Probability.Martingales.EquivMeasure
 import MathFin.Pricing.EquivMartingaleMeasure
@@ -99,11 +103,7 @@ import MathFin.Choice.Performance.Ratios
 import MathFin.Choice.Portfolio.CAPMEquilibrium
 import MathFin.Choice.Portfolio.ArbitragePricingTheory
 import MathFin.Choice.Portfolio.ConvexQPKKT
-import MathFin.Choice.Portfolio.MarkowitzLagrangian
-import MathFin.Choice.Portfolio.MarkowitzNAsset
-import MathFin.Choice.Portfolio.RiskParityFOC
 import MathFin.Choice.Utility.VonNeumannMorgenstern
-import MathFin.Contracts.Core
 import MathFin.Insurance.AnnuityValue
 import MathFin.Insurance.EsscherPremium
 import MathFin.Insurance.SurvivalModel
@@ -116,10 +116,9 @@ import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
 import MathFin.Markets.Microstructure.Kyle
+import MathFin.Markets.Microstructure.KyleUniqueness
 import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
-import MathFin.Models.Binomial.CRRClosedForm
-import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
@@ -127,87 +126,49 @@ import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
 import MathFin.Models.BlackScholes.BlackScholesAsian
-import MathFin.Models.BlackScholes.BlackScholesPhysical
-import MathFin.Models.BlackScholes.Call
-import MathFin.Models.BlackScholes.DeltaHedge
 import MathFin.Models.BlackScholes.ForwardStart
-import MathFin.Models.BlackScholes.GaussianGirsanov
 import MathFin.Models.BlackScholes.Market
-import MathFin.Models.BlackScholes.MargrabeGrounding
-import MathFin.Models.BlackScholes.PDE
 import MathFin.Models.ModelFree.CallPriceInterpolation
-import MathFin.Models.Credit.CVA
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
-import MathFin.Models.Forwards.FxForwardParity
-import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
-import MathFin.Models.Jumps.JumpDiffusionProcess
-import MathFin.Models.Jumps.JumpDiffusionVarianceSwap
 import MathFin.Models.Jumps.Market
 import MathFin.Models.LocalVol.Dupire
 import MathFin.Models.LocalVol.MarketCallSurface
 import MathFin.Models.LocalVol.TimeDependentVol
-import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.MarketCallPrice
 import MathFin.Models.ModelFree.RoperConverse
 import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
-import MathFin.Models.Rates.AffineTermStructurePDE
 import MathFin.Models.Rates.Caplet
 import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
-import MathFin.Models.Rates.HJM
-import MathFin.Models.Rates.Immunization
-import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.StochVol.Heston
 import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
-import MathFin.Pricing.EquivMartingaleMeasure
 import MathFin.Pricing.FTAP.FTAPComplete
 import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
-import MathFin.Pricing.MarketCompleteness
-import MathFin.Pricing.Numeraire
 import MathFin.Pricing.OneDateMarket
 import MathFin.Pricing.Parity
-import MathFin.Pricing.Value
-import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
-import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
+import MathFin.Pricing.RevealedMarket
 import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
-import MathFin.Probability.Brownian.Ito.ItoLemma2D
-import MathFin.Probability.Brownian.Ito.ItoProductRule
-import MathFin.Probability.Brownian.Ito.StochasticFubini
 import MathFin.Probability.Brownian.LevyCharacterization
 import MathFin.Probability.Brownian.MartingaleRepresentation
-import MathFin.Probability.Brownian.QuadraticVariationL2
-import MathFin.Probability.Brownian.SDE.SDEExistence
 import MathFin.Probability.Brownian.SDE.SDEUniqueness
 import MathFin.Probability.Dependence.Copula
-import MathFin.Probability.Dependence.GaussianCopula
 import MathFin.Probability.Dependence.HoeffdingCovariance
 import MathFin.Insurance.SurvivalUnification
-import MathFin.Probability.Dependence.MarshallOlkin
 import MathFin.Probability.Dependence.Sklar
 import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
-import MathFin.Probability.Discrete.MarkovPathMeasure
-import MathFin.Probability.Discrete.FiniteMarkovChain
-import MathFin.Probability.Discrete.MartingaleTransform
-import MathFin.Probability.Discrete.SnellEnvelope
-import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFin.Probability.Gaussian.NormalQuantile
-import MathFin.Probability.Gaussian.StandardNormal
 import MathFin.Probability.Jumps.CompoundPoissonMGF
-import MathFin.Probability.Laws.Quantile
-import MathFin.Probability.Laws.QuantileConvergence
-import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Risk.AcceptanceSet
-import MathFin.Risk.Coherent
 import MathFin.Risk.EntropicRisk
 import MathFin.Risk.LawInvariance
 import MathFin.Risk.ComponentVaR
@@ -216,7 +177,6 @@ import MathFin.Risk.Credit.OneFactorMerton
 import MathFin.Risk.Credit.TrancheLeg
 import MathFin.Risk.Credit.VasicekIRB
 import MathFin.Risk.Elicitability
-import MathFin.Risk.ExpectedShortfall
 import MathFin.Risk.ExposureMeasures
 import MathFin.Risk.GaussianExpectedShortfall
 import MathFin.Pricing.StatePrices
@@ -224,7 +184,6 @@ import MathFin.Risk.GaussianRiskMarkowitz
 import MathFin.Risk.Superhedging
 import MathFin.Risk.UtilityDerivation
 import MathFin.Risk.VaRSuperadditivity
-import MathFin.Risk.ValueAtRisk
 import Architect
 import MathFin.Models.Binomial.BarrierReflection
 import MathFin.Models.Binomial.BarrierMarket
@@ -241,6 +200,7 @@ import MathFin.Probability.Brownian.BrownianDoobMaximal
 import MathFin.Probability.Discrete.SnellDoobDecomposition
 import MathFin.Models.Credit.HazardCurve
 import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
+import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
 import MathFin.Probability.Brownian.NowhereDifferentiable
@@ -281,7 +241,7 @@ Regenerate after touching the nodes:
 
 @[expose] public section
 
--- ===== upstream: the driving noise =====
+-- ===== upstream: the driving noise and the local martingale =====
 
 attribute [blueprint "def:brownian-motion"
   (title := "Brownian motion (Mathlib, upstream)")
@@ -290,6 +250,13 @@ attribute [blueprint "def:brownian-motion"
   which this library also builds, supplies the continuous modification and the filtered
   versions. -/)]
   ProbabilityTheory.IsPreBrownianReal
+
+attribute [blueprint "def:local-martingale"
+  (title := "Local martingale (BrownianMotion, upstream)")
+  (statement := /-- A process $M$ is a local martingale for a filtration $\mathbb{F}$ when a
+  localizing sequence of stopping times $\tau_n$ makes each stopped process $M^{\tau_n}$ a
+  càdlàg martingale: `IsLocalMartingale`, from Rémy Degenne's `brownian-motion` package. -/)]
+  ProbabilityTheory.IsLocalMartingale
 
 -- ===== probability/discrete: Discrete time =====
 
@@ -411,6 +378,19 @@ attribute [blueprint "thm:bracket-compensator"
   realized quadratic variation is the frontier node `thm:bracket-quadratic-variation`. -/)]
   MathFin.BracketCompensator.condExp_sq_sub_bracket
 
+attribute [blueprint "thm:finite-variation-local-martingale"
+  (title := "A continuous local martingale of finite variation vanishes")
+  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose
+  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The
+  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the
+  stopped process is a bounded martingale of bounded variation, whose second moment is the mean
+  sum of squared increments, at most the variation times the mean largest increment, which tends
+  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of
+  locally bounded variation and needs nothing of the filtration; its companions in the module, the
+  almost-sure-variation version and the uniqueness of the semimartingale decomposition
+  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
+  MathFin.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
+
 -- ===== probability/brownian: Brownian calculus =====
 
 attribute [blueprint "thm:reflection-principle"
@@ -515,9 +495,22 @@ attribute [blueprint "thm:stochastic-fubini"
   integrable representatives $\psi$, $\int I_T(\varphi_u)\,d\nu(u) = I_T(g)$ in $L^2(\mu)$ for
   any $g$ representing $s \mapsto \int \psi_u(s)\,d\nu(u)$. The argument holds for any
   continuous linear map out of $L^2$ of a finite measure (`stochFubini_ofCLM`), the Wiener
-  integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is the
-  frontier node `thm:stochastic-fubini-process`. -/)]
+  integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is
+  `thm:stochastic-fubini-process`. -/)]
   MathFin.StochasticFubini.stochFubini_ito
+
+attribute [blueprint "thm:stochastic-fubini-process"
+  (title := "Stochastic Fubini for the integral process")
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths and $T > 0$. For a
+  Bochner-integrable family $\varphi : A \to L^2$ of integrands on $[0,T]$ with jointly integrable
+  representatives $\psi$, the Itô integral processes of $\varphi_u$ have versions $X_u$, for
+  $\nu$-almost every $u$, that are jointly measurable in $(u, \omega)$ and continuous in $t$, such
+  that almost surely, at every $t \le T$ at once, $\int X_u(t)\,d\nu(u)$ is the continuous
+  modification of the integral process of the integrated integrand $g$. The versions come from
+  making the integral path a continuous linear map into $L^2(\Omega; C([0,T]))$
+  (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of
+  that $L^2$-valued family (`stochFubini_exists_versions`). -/)]
+  MathFin.StochasticFubini.stochFubini_exists_versions
 
 attribute [blueprint "thm:ito-product-rule"
   (title := "Itô's product rule")
@@ -538,6 +531,17 @@ attribute [blueprint "thm:levy-characterization"
   martingale, not that a quadratic variation process $\langle M\rangle$ equals $t$: no
   quadratic variation is constructed for a general continuous local martingale. -/)]
   MathFin.LevyCharacterization.isBrownianReal_of_localMartingale
+
+attribute [blueprint "thm:local-martingale-iff-zero-drift"
+  (title := "A drift plus a local martingale is a local martingale iff the drift vanishes")
+  (statement := /-- Let $M$ be an adapted continuous local martingale with $M_0 = 0$ and $a$ a
+  rate with almost surely continuous paths, on a $P$-complete filtration. If $X_t = X_0 +
+  \int_0^t a_s\,ds + M_t$ almost surely for all $t$, with $X$ adapted and continuous, then $X -
+  X_0$ is a local martingale if and only if, almost surely, $a_s = 0$ for every $s > 0$. The
+  drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
+  decomposition applies, and a continuous rate with vanishing primitive vanishes. The statement is
+  abstract in $M$; it is not yet instantiated to the library's Itô integral process. -/)]
+  MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
   (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")
@@ -628,6 +632,22 @@ attribute [blueprint "thm:quantile-transform"
   distribution function $F$, then $F(X)$ is uniform on $(0,1)$ (`hasLaw_cdf`). -/)]
   MathFin.hasLaw_quantile
 
+attribute [blueprint "def:exp-moment-index"
+  (title := "The two exponential-moment indices of a law in a scale")
+  (statement := /-- For a law $\rho$ on the reals and a scale $w$, the exponential-moment index
+  is $\tilde p_w = \sup\{p \ge 0 :
+  e^{p\,w} \text{ is } \rho\text{-integrable}\}$ in $[0,\infty]$ (`expMomentIndex`), the right
+  end of the set of integrable exponents of $w$, and the tail index is $\hat p_w = \sup\{p \ge 0 :
+  \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
+  the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
+  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
+  $w(x)/\log x \to \infty$, $\tilde p_w \le \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),
+  and for such a scale that is nonnegative on $(0,\infty)$ the two agree for every probability
+  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$
+  has no sharp rises, Gulisashvili's condition
+  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  MathFin.expMomentIndex
+
 -- ===== probability/dependence: Dependence =====
 
 attribute [blueprint "thm:marshall-olkin"
@@ -717,6 +737,14 @@ attribute [blueprint "thm:empirical-cdf-strong-law"
   pointwise; uniformity (Glivenko–Cantelli) is not proved. -/)]
   MathFin.tendsto_empiricalCDF_ae
 
+attribute [blueprint "thm:monte-carlo-consistency"
+  (title := "Consistency of the Monte Carlo sample mean")
+  (statement := /-- For pairwise independent, identically distributed draws $Z_i$ in any
+  measurable space and a measurable payoff $H$ with $H(Z_0)$ integrable, the sample mean
+  $\frac1n\sum_{i<n} H(Z_i)$ converges almost surely to $E[H(Z_0)]$ (Etemadi's strong law). That
+  the mean is a price, and the central limit theorem for the error, are not part of this node. -/)]
+  MathFin.MonteCarlo.sampleMean_tendsto_ae
+
 -- ===== market: Positions and markets =====
 
 attribute [blueprint "def:contract"
@@ -746,6 +774,22 @@ attribute [blueprint "def:pricing-measure"
   $\mathcal{F}$-martingale. -/)]
   MathFin.Market.IsPricingMeasure
 
+attribute [blueprint "def:stock-price-model"
+  (title := "Stock-price model")
+  (statement := /-- A market with one asset and the money-market numéraire $e^{rt}$, with a
+  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,
+  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
+  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
+  standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
+  large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
+  every strike asks no more: with the other conditions, calls of every positive maturity that
+  are worth something at arbitrarily large strikes are worth something at every strike
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
+  positive probability (`Market.IsStockPriceModel.price_pay_obs`,
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
+  MathFin.Market.IsStockPriceModel
+
 attribute [blueprint "thm:change-of-numeraire"
   (title := "Change of numéraire")
   (statement := /-- For positive $B_T, N_T$ and $B_0 \ge 0$, $N_0 > 0$, the measure $Q^N$ with
@@ -761,8 +805,43 @@ attribute [blueprint "thm:one-date-market"
   information before $\tau$, is priced up to $\tau$ by every probability measure $Q$ equivalent
   to the reference measure with $X$ integrable and $E^Q[X] = s_0e^{r\tau}$. The claim paying $X$
   at $\tau$ is worth $E^Q[e^{-r\tau}X]$. The model has no dynamics before $\tau$; the
-  jump-diffusion and insured markets are its instances. -/)]
+  jump-diffusion and insured markets are its instances. Up to $\tau$ it is the market of a value
+  revealed at the deterministic date $\tau$, and its pricing measures are that market's
+  (`Market.IsPricingMeasure.congr`). -/)]
   MathFin.Market.isPricingMeasure_oneDate
+
+attribute [blueprint "thm:revealed-market"
+  (title := "The market of a value revealed at a random time")
+  (statement := /-- The market with one asset, worth $e^{rt}D$ from a random time $\theta$ on and
+  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at
+  $t$, the measurable events that contain $\{t < \theta\}$ or miss it, is priced up to every
+  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
+  and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
+  price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
+  For a measure under which $D$ is integrable the condition on the quote is also necessary
+  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every
+  measure: a measure that prices the market at every horizon is a probability measure equivalent
+  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).
+  With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the
+  market up to a horizon $T$ exactly when it is a probability measure with the same null events
+  as the reference measure among the events known at $T$, $D$ is integrable on
+  $\{\theta \le T\}$ and $\int_{\{t<\theta\le T\}} D\,dQ = s_0\,Q\{t < \theta \le T\}$ for
+  $0 \le t \le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events
+  says that the two measures have the same null events inside $\{\theta \le T\}$ and that
+  $\{T < \theta\}$ is null for both or for neither
+  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market
+  at every horizon, a value whose negative part is integrable is integrable, in particular a
+  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that
+  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
+  The one-date market is the case of a deterministic date: its information is defined as that
+  of a revelation at the date, and up to that date its asset is this market's
+  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
+  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
+  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of the asset of
+  a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every
+  scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,
+  where the rate is nonnegative, and his class $PF_\infty$. -/)]
+  MathFin.Market.isPricingMeasure_revealed
 
 -- ===== valuation/general: Arbitrage pricing =====
 
@@ -1771,6 +1850,46 @@ attribute [blueprint "thm:svi-market-realisation"
   a normalised call price function, and Roper's converse realises it. -/)]
   MathFin.SVI.exists_market_of_butterflyFreeFormula
 
+attribute [blueprint "thm:implied-vol-large-strike"
+  (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")
+  (statement := /-- In a market with the money-market numéraire $e^{rt}$ and a pricing measure
+  $Q$ up to $T > 0$, let $\rho$ be the $Q$-law of the asset at $T$, let the asset delivered at
+  $T$ have a positive price, and let $I$ be a Black--Scholes implied volatility of the calls at
+  all large strikes. For every scale $w$ that is nondecreasing on $(0,\infty)$ with $w(K)/\log K
+  \to \infty$, $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{2T\hat p_w}$, with $\hat
+  p_w$ the tail index of $\rho$; the identity is in $[0,\infty]$ and includes $\hat p_w = 0$ and
+  $\hat p_w = \infty$. This is Gulisashvili's Theorem 4.2, Piterbarg's formula with $\hat p_w$ in
+  place of $\tilde p_w$. Its Black--Scholes half, for a call price that decays like $e^{-\ell
+  w(K)}$ at a rate $\ell \in [0,\infty]$, is `MathFin.limsup_impliedVol_eq_piterbargValue`. -/)]
+  MathFin.Market.limsup_impliedVol_eq_piterbargValue
+
+attribute [blueprint "thm:piterbarg-criterion"
+  (title := "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises")
+  (statement := /-- For a scale $w$ that is nondecreasing and nonnegative on $(0,\infty)$ with
+  $w(K)/\log K \to \infty$, formula (55), $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K =
+  1/\sqrt{2T\tilde p_w}$, holds in every stock-price model (`def:stock-price-model`) at a rate
+  $r \ge 0$, at every maturity $T > 0$ at which the asset has all moments finite, for every
+  implied volatility $I$ at large strikes, if and only if $w$ has no sharp rises, Gulisashvili's
+  condition (57). In a given market the formula holds exactly when $\tilde p_w = \hat p_w$
+  (`Market.piterbargFormula_iff`), and under (57) it holds for every pricing measure up to $T$
+  with a nonnegative asset at $T$ of positive price (`Market.piterbargFormula_of_hasNoSharpRises`).
+  -/)]
+  MathFin.forall_piterbargFormula_iff_hasNoSharpRises
+
+attribute [blueprint "thm:piterbarg-counterexample"
+  (title := "A law and a continuous scale for which formula (55) fails")
+  (statement := /-- There are a law $\rho$ on the positive reals with a density, all moments
+  finite and unbounded support, and a continuous, strictly increasing, positive scale $w$ with
+  $w(K)/\log K \to \infty$ that has sharp rises (it violates (57)), with $e^{p\,w}$ $\rho$-integrable exactly
+  for $p < 1$ (its tail index is $3$, `TriplingScale.tailExpMomentIndex_spreadLaw_of_two_le`),
+  such that at every rate $r$ and maturity $T > 0$ a stock-price model
+  (`def:stock-price-model`) has the law $\rho$ at $T$, an implied volatility exists at large
+  strikes, and every such $I$ has $\limsup_{K\to\infty} I(K)\sqrt{w(K)}/\log K = 1/\sqrt{6T}$,
+  not the $1/\sqrt{2T}$ of formula (55). The witness market is a pure-law model (the value
+  revealed at one random time, deterministic before), so nothing is claimed for diffusion or
+  local-volatility models. -/)]
+  MathFin.exists_not_piterbargFormula
+
 -- ===== choice/preferences: Preferences =====
 
 attribute [blueprint "thm:expected-utility-axioms"
@@ -2055,8 +2174,19 @@ attribute [blueprint "thm:kyle-equilibrium"
   equilibrium: $\varphi(v)$ maximises the expected profit $\mathbb E[(v - p(x + U))\,x]$ over the
   orders $x$ at every value $v$, and $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$
   almost surely; the price impact is $\lambda = \tau/(2\sigma)$. That no other equilibrium
-  exists is the frontier node `thm:kyle-equilibrium-unique`. -/)]
+  exists is `thm:kyle-equilibrium-unique`. -/)]
   MathFin.kyleEquilibrium_exists
+
+attribute [blueprint "thm:kyle-equilibrium-unique"
+  (title := "Uniqueness of the Kyle equilibrium")
+  (statement := /-- In the one-period Kyle model with Gaussian fundamental value $V \sim N(m, \tau^2)$
+  and independent Gaussian noise trading $U \sim N(0, \sigma^2)$, $\tau, \sigma > 0$, a Borel
+  strategy $\varphi$ and a Borel pricing rule $p$ form an equilibrium ($\varphi(v)$ maximises
+  $\mathbb E[(v - p(x + U))\,x]$ over the orders $x$ at every value $v$, and
+  $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$ almost surely) if and only if
+  $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
+  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
+  MathFin.kyleEquilibrium_iff
 
 attribute [blueprint "thm:kyle-market-pricing-measure"
   (title := "The Kyle market is priced by its own measure")
