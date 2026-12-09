@@ -116,3 +116,32 @@ def test_every_tower_has_a_folder_order() -> None:
     for t in taxonomy.towers():
         roots = [r for r in layers.FOLDER_ORDERS if taxonomy.in_prefixes(r, t["modules"])]
         assert roots, t["key"]
+
+
+def test_every_record_hangs_on_a_node_of_the_tree() -> None:
+    from tools.verify import blueprint_issues as bi
+    from tools.verify import catedra, research_problems
+
+    records = research_problems.load()
+    problems = pt.problem_data(records, catedra.load_attempts())
+    assert [p["id"] for p in problems] == [r["id"] for r in records]
+    labels = set(bi.load_nodes())
+    pt.hang_problems(problems, [dict(l=label) for label in labels])
+    for p in problems:
+        assert p["blueprint"] and p["node"] == p["blueprint"] in labels, p["id"]
+
+
+def test_a_record_on_a_folded_node_hangs_on_its_tower() -> None:
+    tower = dict(l="tower:t", tw=2, sg=[dict(s=[["stage", 1, [["a", "A", "proved"]]]])],
+                 lo=[0, [["b", "B", "proved"]]])
+    problems = [dict(blueprint=b) for b in ("a", "b", "f", "gone")]
+    pt.hang_problems(problems, [tower, dict(l="f")])
+    assert [p["node"] for p in problems] == ["tower:t", "tower:t", "f", None]
+
+
+def test_open_problem_nodes_come_from_unsolved_records() -> None:
+    problems = [dict(blueprint="x", mathematical_status="open"),
+                dict(blueprint="y", mathematical_status="resolution_reported"),
+                dict(blueprint="z", mathematical_status="solved"),
+                dict(blueprint=None, mathematical_status="open")]
+    assert pt.open_problem_nodes(problems) == {"x", "y"}

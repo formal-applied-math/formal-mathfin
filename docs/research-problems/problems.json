@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-09",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -658,10 +658,7 @@
           "status": "solved",
           "reason": "The pinned statement is proved by MathFin.kyleEquilibrium_unique, by Alfredo Garcia (#740, closes #537)."
         }
-      ],
-      "attempts": {
-        "referee": 1
-      }
+      ]
     },
     {
       "id": "MF-OP-009",
@@ -992,8 +989,7 @@
       "known_results": [
         "Gerber 1969, Azcue-Muler: d=1 band strategies.",
         "Albrecher-Azcue-Muler (AAP 2017, arXiv 1505.03980): two insurers, value function smallest viscosity supersolution, curve strategies numerically optimal in an example.",
-        "Azcue-Muler (arXiv 1804.02547): n-dim switching problem, convergent numerical scheme, verification result; conjectures for optimal local control on boundaries.",
-        "Argument here (2026-11-27, n = 2, not formalised, not refereed outside this project), conditional on the value function being C¹ near the boundary point and on the local shape of the waiting region N: if N lies below a C¹ graph x₂ = φ(x₁) with p₂ − p₁φ′ > 0, company 2 paying at rate p₂ − p₁φ′, so that the surplus slides along the graph, is the unique optimal control until the next claim; if the boundary overhangs (N to the left of a graph x₁ = g(x₂) that the drift outruns, including the rightmost point), no finite-rate control is optimal and a lump straight down to the first point of N is optimal. This gives AM18's Example 1 conjecture and contradicts the Example 2 description on its overhang, where value iteration also finds lumps. C¹ regularity of V for n = 2 (only local Lipschitz continuity is known) and the boundary geometry are not proved."
+        "Azcue-Muler (arXiv 1804.02547): n-dim switching problem, convergent numerical scheme, verification result; conjectures for optimal local control on boundaries."
       ],
       "sources": [
         {
@@ -1043,6 +1039,11 @@
           "date": "2026-11-27",
           "status": "open",
           "reason": "A rate-or-lump dichotomy for the boundary control, proved conditional on C¹ regularity of the value function and on the local boundary geometry; the problem stays open until that regularity is established."
+        },
+        {
+          "date": "2026-12-09",
+          "status": "open",
+          "reason": "Partial results live on the issue and in the attempt log, not in the record (research program spec §5); the conditional boundary-control argument moved to the issue."
         }
       ],
       "issue_number": 549,
@@ -1077,12 +1078,11 @@
       ],
       "background": "The quantitative Halmos--Savage theorems and the robust FTAP for large financial markets of Cuchiero--Klein--Köstenberger--Schmidt assume l(L^infty)=E'; without it the multi-period extension of their robust asymptotic-arbitrage theory is not available.",
       "difficulty": "unassessed",
-      "mathematical_status": "resolution_reported",
+      "mathematical_status": "open",
       "known_results": [
         "For T=1, l(L^infty)=E' holds for the robust binomial model after a canonical extension (Klein--Köstenberger, arXiv 2605.04912, Section 5.3 and Corollary 46).",
         "l(L^infty) is always weak* dense in E' (Lemma 3.4 of arXiv 2504.06686), so the issue is weak* closedness.",
-        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly.",
-        "Argument here (2026-11-25, not formalised, not refereed outside this project): every law of the Blanchard–Carassus model is purely atomic (Y_t bijective, two-point laws per step), for every T. So the 𝒫-completion of the Borel σ-algebra is the power set; the point masses form a strictly disjointly supported localization (KK Example 30, Def. 1), and KK Thm 4 gives l(L^∞) = E' on that extension for every T ≥ 1. On the Borel σ-algebra and on its universal completion l is not onto (a non-universally-measurable set in the support). A variant with non-injective Y_t (non-atomic laws) is not covered."
+        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly."
       ],
       "sources": [
         {
@@ -1133,6 +1133,11 @@
           "date": "2026-11-25",
           "status": "resolution_reported",
           "reason": "Positive answer on the canonical extension for every T, by an internal argument checked by an adversarial second reading; thin (KK Example 30 specialised to point masses) and not confirmed with the authors, who may intend a non-injective variant."
+        },
+        {
+          "date": "2026-12-09",
+          "status": "open",
+          "reason": "The reported resolution is our own argument, neither kernel-checked nor published; it returns to open until it is formalised or published (research program spec §5). The argument moved to the issue."
         }
       ],
       "issue_number": 550,
@@ -1307,9 +1312,6 @@
             "statement_sha256": "649bd3eda4bd660c0f8d6267cfe518ccbcc782e52c041abea20c0dc669b61757"
           }
         }
-      },
-      "attempts": {
-        "referee": 1
       }
     },
     {
@@ -1411,10 +1413,6 @@
             "statement_sha256": "d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d"
           }
         }
-      },
-      "attempts": {
-        "referee": 1,
-        "prover": 1
       }
     },
     {

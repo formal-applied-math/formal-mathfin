@@ -94,8 +94,8 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Thirteen are open questions, three are formal resolutions proved here, and two are reported
-resolutions not yet checked. Two are stated in Lean, closed by `sorry`, in
+Fourteen are open questions, three are formal resolutions proved here, and one is a reported
+resolution not yet checked. Two are stated in Lean, closed by `sorry`, in
 `MathFinFrontier/OpenProblems/`: MF-OP-016 and MF-OP-017. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
@@ -151,8 +151,25 @@ first batch.
   `formalization.lean_statement.pinned` is the merge that pinned a statement (`commit`, `pr`) and
   `statement_sha256`, the hash of its text, so a statement changes only through a pull request
   that says why and updates the hash; `review.referee` is the Referee's verdict on faithfulness
-  (`verdict`, `date`, `comment`); `attempts` counts each chair's runs. Every stated problem has a
-  comparator config `comparator/<ID>.json`. `python3 -m tools.verify.catedra check` holds them.
+  (`verdict`, `date`, `comment`). Every stated problem has a comparator config
+  `comparator/<ID>.json`. `python3 -m tools.verify.catedra check` holds them, and the attempt log.
+- The attempt log, [attempts.jsonl](attempts.jsonl), has one row per chair run, successes and failures
+  alike: `date`, `chair`, `model` (the id the evidence names, else null), `target` (a record id
+  or `#<issue>`), `issue`, `outcome` (`statement`, `verdict`, `plan`, `proof`, `partial` for a
+  conditional theorem or a reduction, `numerics`, `counterexample`, `gap` for a gap found in a
+  claimed proof, `nothing` for a run that produced nothing usable), `tokens` (null when not
+  recorded), `link` and a short factual `note`. A record holds no attempt count: it is read off
+  the log (`python3 -m tools.verify.catedra status <ID>`). Rows before 2026-12-09 were
+  backfilled from the issue comments, the pull requests, the discovery experiments' commits and the
+  foundry's run telemetry (a `cal-bk-N` target there is issue `#N`); a
+  field the evidence does not give is null. A human contributor's proof is not a chair run and
+  has no row.
+- A partial result (a conditional theorem, a reduction, numerics) is an attempt: it goes on the
+  issue and in the log, never into `known_results` or the status
+  (`docs/specs/2026-12-09-research-program-design.md` §5). [drafts/](drafts/) holds comments
+  written for an issue and not yet posted.
+- `python3 -m tools.verify.catedra next` names the next chair for every open record and every
+  open `status:ready` issue that is no record's own.
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.
 
 The organization draws on [Ulam AI's UnsolvedMath](https://huggingface.co/datasets/ulamai/UnsolvedMath):
