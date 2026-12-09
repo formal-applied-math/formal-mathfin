@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Models.BlackScholes.Market
-public import MathFin.Models.BlackScholes.American.Stopping.AmericanValue
+public import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
 
 /-!
 # The American put dominates the Black–Scholes market's European put

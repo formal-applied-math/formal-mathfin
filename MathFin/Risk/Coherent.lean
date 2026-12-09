@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Pricing.FTAP.FTAPMultiState
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.RCLike.Lemmas
@@ -68,12 +69,6 @@ namespace MathFin
 open MeasureTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
-
-/-- A measure that charges every point of a countable space sees all of it: a property holds
-almost everywhere exactly when it holds everywhere. Counting measure is the case `P {ω} = 1`. -/
-lemma ae_iff_forall_of_singleton_ne_zero {P : Measure Ω} {p : Ω → Prop} [Countable Ω]
-    (hP : ∀ ω, P {ω} ≠ 0) : (∀ᵐ ω ∂P, p ω) ↔ ∀ ω, p ω :=
-  ae_iff_of_countable.trans <| forall_congr' fun ω ↦ ⟨fun h ↦ h (hP ω), fun h _ ↦ h⟩
 
 /-- The three axioms of a **convex risk measure** (Föllmer and Schied, *Convex measures of risk
 and trading constraints*, Finance Stoch. 6 (2002)) for a functional `ρ` on the integrable losses of

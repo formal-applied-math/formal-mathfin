@@ -55,7 +55,7 @@ example {u d r : ℝ} (h : BinomialNoArb u d r) :
 /-! ## `positivity`, `gcongr`, `fun_prop` on the hub definitions -/
 
 /-- A discounted digital: a bond times a normal probability. -/
-example (r t T x : ℝ) : 0 < zcb r t T * Phi x := by positivity
+example (r t T x : ℝ) : 0 < zcbFormula r t T * Phi x := by positivity
 
 /-- `Φ` is monotone in its argument, and `gcongr` knows it. -/
 example {S K K' r σ T : ℝ} (h : bsd2 S K' r σ T ≤ bsd2 S K r σ T) :

@@ -7,12 +7,13 @@ module
 
 public import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-!
 # The Wiener integral is the Itô integral of a deterministic integrand
 
 `WienerIntegralL2.wienerIntegralLp` (on `L²((0, T])`) and `ItoIntegralCLM.itoIntegralCLM` (on the
-predictable `L²` space `Lp ℝ 2 (trimMeasure T)`) are built by the same `extendOfNorm`
+predictable `L²` space `Lp ℝ 2 (trimMeasureT T)`) are built by the same `extendOfNorm`
 construction. This file identifies them: embedding `f ∈ L²((0, T])` as the deterministic process
 `(s, ω) ↦ f s` (`detEmbed`, an isometry), the Wiener integral is the Itô integral of that process,
 
@@ -20,12 +21,14 @@ construction. This file identifies them: embedding `f ∈ L²((0, T])` as the de
 
 ## Main definitions
 
-* `detEmbed`: the isometric embedding `L²((0, T]) → L²(trimMeasure T)` sending a kernel `f` to
+* `detEmbed`: the isometric embedding `L²((0, T]) → L²(trimMeasureT T)` sending a kernel `f` to
   the deterministic process `(s, ω) ↦ f s`.
 
 ## Main results
 
 * `wienerIntegralLp_eq_itoIntegralCLM` — the identification of the two continuous linear maps.
+* `coeFn_detEmbed` — the embedding of a kernel equal to `F` almost everywhere is the process
+  `(s, ω) ↦ F s`, almost everywhere.
 
 ## Scope
 
@@ -47,6 +50,9 @@ MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT iocSPT
+    ae_simpleAssemblyT_iocSPT)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -54,14 +60,14 @@ namespace MathFin
 namespace WienerIntegralIto
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- The coercion `ℝ≥0 → ℝ` carries the time measure `timeMeasureHorizon T` on `(0, T]` to Lebesgue
+/-- The coercion `ℝ≥0 → ℝ` carries the time measure `timeMeasureT T` on `(0, T]` to Lebesgue
 measure restricted to `(0, T] ⊆ ℝ`. -/
 lemma measurePreserving_coe_timeMeasureHorizon (T : ℝ≥0) :
-    MeasurePreserving ((↑) : ℝ≥0 → ℝ) (ItoIntegralCLM.timeMeasureHorizon T)
+    MeasurePreserving ((↑) : ℝ≥0 → ℝ) (timeMeasureT T)
       (volume.restrict (Set.Ioc (0 : ℝ) T)) := by
   refine ⟨measurable_coe_nnreal_real, ?_⟩
   ext A hA
-  rw [Measure.map_apply measurable_coe_nnreal_real hA, ItoIntegralCLM.timeMeasureHorizon,
+  rw [Measure.map_apply measurable_coe_nnreal_real hA, timeMeasureT,
     Measure.restrict_apply (measurable_coe_nnreal_real hA), ItoIntegralL2.timeMeasure,
     ItoIntegralL2.measurableEmbedding_nnrealCoe.comap_apply, Measure.restrict_apply hA]
   congr 1
@@ -90,38 +96,53 @@ lemma measurable_fst_predictable (𝓕 : Filtration ℝ≥0 mΩ) :
 
 variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 
-/-- The time coordinate carries the predictable trim `trimMeasure T` to `timeMeasureHorizon T`: the
+/-- The time coordinate carries the predictable trim `trimMeasureT T` to `timeMeasureT T`: the
 trim does not change the measure of a set measurable for the coarser σ-algebra, and `μ` is a
 probability measure. -/
 lemma measurePreserving_fst_trimMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     @MeasurePreserving _ _ (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable _
-      Prod.fst (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas)
-          (ItoIntegralCLM.timeMeasureHorizon T) := by
+      Prod.fst (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+          (timeMeasureT T) := by
   set 𝓕 := ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas
   let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
   refine ⟨measurable_fst_predictable 𝓕, ?_⟩
   ext A hA
-  rw [Measure.map_apply (measurable_fst_predictable 𝓕) hA, ItoIntegralCLM.trimMeasure,
+  rw [Measure.map_apply (measurable_fst_predictable 𝓕) hA, trimMeasureT,
     trim_measurableSet_eq _ ((measurable_fst_predictable 𝓕) hA), ← Set.prod_univ,
     Measure.prod_prod, measure_univ, mul_one]
 
 /-- **The deterministic integrands inside the Itô space**: the isometry
-`L²((0, T]) → L²(trimMeasure T)` sending `f` to the process `(s, ω) ↦ f s`, the composite of
+`L²((0, T]) → L²(trimMeasureT T)` sending `f` to the process `(s, ω) ↦ f s`, the composite of
 composition with the coercion `ℝ≥0 → ℝ` and with the time coordinate. -/
 noncomputable def detEmbed (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)) →ₗᵢ[ℝ]
-      Lp ℝ 2 (ItoIntegralCLM.trimMeasure (μ := μ) T hBmeas) :=
+      Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   (Lp.compMeasurePreservingₗᵢ ℝ Prod.fst (measurePreserving_fst_trimMeasure (μ := μ) T hBmeas)).comp
     (Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) (measurePreserving_coe_timeMeasureHorizon T))
 
+
+/-- **The deterministic embedding is the process `(s, ω) ↦ F s`**: if the kernel `f ∈ L²((0,H])`
+is `F` almost everywhere, `detEmbed f` is `(s, ω) ↦ F s` almost everywhere. -/
+theorem coeFn_detEmbed (H : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+    {f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) H))} {F : ℝ → ℝ}
+    (hf : ⇑f =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) H)] F) :
+    ⇑(detEmbed (μ := μ) H hBmeas f)
+      =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ F (p.1 : ℝ) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  have hcoe := measurePreserving_coe_timeMeasureHorizon H
+  have hfst := measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
+  have h1 : ⇑(Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe f)
+      =ᵐ[timeMeasureT H] fun s ↦ F (s : ℝ) :=
+    (Lp.coeFn_compMeasurePreserving f hcoe).trans (hcoe.quasiMeasurePreserving.ae_eq_comp hf)
+  exact (Lp.coeFn_compMeasurePreserving _ hfst).trans (hfst.quasiMeasurePreserving.ae_eq_comp h1)
 
 open WienerIntegralL2 ItoIntegralCLM in
 /-- The embedded step indicator `𝟙_{(lo, hi]}` is the `T`-bounded simple process
 `𝟙_{(lo, hi] × Ω}`. -/
 lemma detEmbed_stepIndicatorLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (i : StepIndex T) :
     detEmbed (μ := μ) T hBmeas (stepIndicatorLp T i) =
-      simpleAssemblyHorizon (μ := μ) T hBmeas
-        (iocSPHorizon hBmeas i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ) := by
+      simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+        (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ) := by
   let : MeasurableSpace (ℝ≥0 × Ω) := (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable
   refine Lp.ext ?_
   have hA := (Lp.coeFn_compMeasurePreserving (p := 2) (stepIndicatorLp T i)
@@ -135,7 +156,7 @@ lemma detEmbed_stepIndicatorLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) 
     ((Lp.compMeasurePreservingₗᵢ ℝ ((↑) : ℝ≥0 → ℝ) (measurePreserving_coe_timeMeasureHorizon T))
       (stepIndicatorLp T i))
     (measurePreserving_fst_trimMeasure (μ := μ) T hBmeas)
-  filter_upwards [h2, hB, ae_simpleAssemblyHorizon_iocSPHorizon (μ := μ) hBmeas i.2.1 i.2.2
+  filter_upwards [h2, hB, ae_simpleAssemblyT_iocSPT (μ := μ) (natFiltration hBmeas) i.2.1 i.2.2
       (F := Set.univ) MeasurableSet.univ]
     with z hz2 hz3 hz5
   refine (hz2.trans hz3).trans (Eq.trans ?_ hz5.symm)
@@ -154,11 +175,12 @@ open WienerIntegralL2 ItoIntegralCLM in
 lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (i : StepIndex T) :
-    ItoIntegralL2.itoSimpleLp hB hBmeas
-      (iocSPHorizon hBmeas i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
+    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas
+      (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
-  MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦ by
-    rw [itoSimple_iocSPHorizon, Set.indicator_univ])
+  MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
+    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) hBmeas i.2.1 i.2.2
+      (F := Set.univ) MeasurableSet.univ) ω).trans (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 ItoIntegralCLM in
 /-- **The Wiener integral is the Itô integral of the deterministic integrand.** On `L²((0, T])`

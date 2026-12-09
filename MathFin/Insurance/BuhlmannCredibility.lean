@@ -8,6 +8,8 @@ module
 public import MathFin.Choice.Portfolio.RegressionBeta
 public import MathFin.Choice.Portfolio.SingleIndexModel
 public import MathFin.Probability.Laws.FiniteWeights
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
 # Bühlmann credibility as a single-index model
@@ -37,6 +39,8 @@ As `n → ∞` the idiosyncratic term `s²/n` diversifies away and `Z → 1`
 
 * `MathFin.IsLatentModel`: `p` and each `w θ` are probability weights.
 * `MathFin.mixtureLaw`: the law on `Θ × (Fin n → Ξ)` with weight `p θ * ∏ i, w θ (x i)`.
+* `MathFin.iidKernel`: the kernel `θ ↦ Measure.pi fun _ : Fin n ↦ w θ` of `n` iid draws;
+  `MathFin.mixtureLaw_eq_compProd` shows `mixtureLaw` is the kernel mixture `Π ⊗ₘ iidKernel`.
 * `MathFin.condMean`, `MathFin.condVar`: the mean and variance of `v` under the weights `w θ`.
 * `MathFin.collectiveMean`, `MathFin.varianceHypotheticalMean`,
   `MathFin.expectedProcessVariance`, `MathFin.credibilityConstant`: `μ`, `a`, `s²`, `κ = s²/a`.
@@ -180,6 +184,35 @@ theorem isProbabilityMeasure_mixtureLaw (hm : IsLatentModel p w) :
   Measure.isProbabilityMeasure_ofWeights
     (fun ω _ ↦ mul_nonneg (hm.p_nonneg _) (Finset.prod_nonneg fun i _ ↦ hm.w_nonneg _ _))
     (by simp [Fintype.sum_prod_type, ← Finset.mul_sum, ← Fintype.prod_sum, hm.w_sum, hm.p_sum])
+
+omit [MeasurableSingletonClass Ξ] in
+/-- **The kernel of `n` iid draws**: the parameter `θ` goes to the product law
+`Measure.pi fun _ : Fin n ↦ w θ` of `n` observations iid with law `w θ`. -/
+noncomputable def iidKernel (n : ℕ) (w : Θ → Ξ → ℝ) : Kernel Θ (Fin n → Ξ) :=
+  Kernel.ofFunOfCountable fun θ ↦ Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ)
+
+/-- **The finite latent mixture is the kernel mixture**: `mixtureLaw n p w` is the prior
+`Measure.ofWeights Finset.univ p` composed with the kernel of `n` iid draws,
+`Π ⊗ₘ (θ ↦ Measure.pi fun _ : Fin n ↦ w θ)`, with Mathlib's `Measure.pi` carrying the iid
+structure. -/
+theorem mixtureLaw_eq_compProd (hm : IsLatentModel p w) :
+    mixtureLaw n p w = Measure.ofWeights Finset.univ p ⊗ₘ iidKernel n w := by
+  haveI : IsProbabilityMeasure (Measure.ofWeights Finset.univ p) :=
+    Measure.isProbabilityMeasure_ofWeights (fun θ _ ↦ hm.p_nonneg θ) hm.p_sum
+  haveI (θ : Θ) : IsProbabilityMeasure (Measure.ofWeights Finset.univ (w θ)) :=
+    Measure.isProbabilityMeasure_ofWeights (fun ξ _ ↦ hm.w_nonneg θ ξ) (hm.w_sum θ)
+  haveI : IsMarkovKernel (iidKernel n w) := ⟨fun θ ↦ by
+    change IsProbabilityMeasure (Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ))
+    infer_instance⟩
+  refine Measure.ext_of_singleton fun ⟨θ, x⟩ ↦ ?_
+  rw [← Set.singleton_prod_singleton,
+    Measure.compProd_apply_prod (measurableSet_singleton _) (measurableSet_singleton _),
+    lintegral_singleton, mixtureLaw, Set.singleton_prod_singleton, Measure.ofWeights_singleton,
+    Measure.ofWeights_singleton]
+  change _ = (Measure.pi fun _ : Fin n ↦ Measure.ofWeights Finset.univ (w θ)) {x} * _
+  rw [Measure.pi_singleton, ENNReal.ofReal_mul (hm.p_nonneg θ),
+    ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hm.w_nonneg θ (x i), mul_comm]
+  simp only [Measure.ofWeights_singleton]
 
 /-- Expectation of a function of the parameter alone. -/
 private lemma integral_comp_fst (hm : IsLatentModel p w) (F : Θ → ℝ) :

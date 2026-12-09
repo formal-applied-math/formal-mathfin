@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Yang Ye
+Authors: Raphael Coelho, Yang Ye, Tasqo
 -/
 module
 
@@ -27,8 +27,10 @@ on an interval is strictly monotone there, hence injective.
 As `σ → ∞` the call price tends to the spot. So a price above the Black–Scholes
 price at some `σ₀ > 0` and below the spot has an implied volatility, above `σ₀`.
 This is the existence result `JumpImpliedVol.lean` needs. Existence for every
-price in the no-arbitrage range would also need the `σ → 0` limit, which is not
-proved.
+price in the no-arbitrage range needs in addition the `σ → 0` limit, which this
+file does not prove: it is `ImpliedVolExistence.lean`'s `tendsto_bsV_sigma_zero`,
+and with it every price in the range has an implied volatility
+(`exists_impliedVol_of_lt` there).
 
 ## Main definitions
 
@@ -40,6 +42,8 @@ proved.
   strictly monotone on `(0, ∞)` for `K, S, T > 0`.
 * `implied_volatility_unique`: as a corollary, the implied volatility is
   unique whenever it exists.
+* `bsd1_eq_neg_sub`: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT` and `v = σ√T`, the
+  log-moneyness form of `d₁`, at any rate.
 * `impliedVol_put_eq_call`: under put-call parity, put and call implied volatilities coincide.
 * `tendsto_bsV_sigma_atTop`: the call price tends to the spot as `σ → ∞`.
 * `exists_impliedVol_gt_of_bsV_lt`: a price strictly between the Black–Scholes
@@ -49,8 +53,9 @@ proved.
 ## References
 
 * [J. Gatheral, *The Volatility Surface: A Practitioner's Guide*][Gatheral2006]
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 19.10
-* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.5
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §15.11 (11th ed.)
+* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII],
+  §4.5 (Black-Scholes-Merton Equation)
 
 ## Tags
 
@@ -138,6 +143,16 @@ lemma bsd1_eq_inv_add (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
     bsd1 S K r σ T = (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹ + Real.sqrt T / 2 * σ := by
   have h := bsd1_sq_eq S K r hσ (Real.sqrt_pos.2 hT)
   rwa [Real.sq_sqrt hT.le] at h
+
+/-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
+and `v = σ√T`. -/
+lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
+    bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
+  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
+  have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
+  rw [bsd1_eq_inv_add S K r hσ hT, hlog]
+  field_simp
+  ring
 
 /-- `d₁ → ∞` as `σ → ∞`. -/
 lemma tendsto_bsd1_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :

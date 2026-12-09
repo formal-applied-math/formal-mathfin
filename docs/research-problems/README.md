@@ -94,9 +94,9 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Fourteen are open questions, two are formal resolutions proved here, and two are reported
-resolutions not yet checked. Three are stated in Lean, closed by `sorry`, in
-`MathFinFrontier/OpenProblems/`: MF-OP-008, MF-OP-016 and MF-OP-017. An `open` status records a
+Thirteen are open questions, three are formal resolutions proved here, and two are reported
+resolutions not yet checked. Two are stated in Lean, closed by `sorry`, in
+`MathFinFrontier/OpenProblems/`: MF-OP-016 and MF-OP-017. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 
@@ -109,7 +109,7 @@ first batch.
 | MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/formal-mathfin/issues/330) |
 | MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/formal-mathfin/issues/175) |
 | MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/formal-mathfin/issues/174) |
-| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | resolution reported | stated (`sorry`) | — | [#537](https://github.com/formal-applied-math/formal-mathfin/issues/537) |
+| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/formal-mathfin/issues/537) |
 | MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature` | [#545](https://github.com/formal-applied-math/formal-mathfin/issues/545) |
 | MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/formal-mathfin/issues/546) |
 | MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | open | blocked | `def:convex-order`, `def:markov-martingale` | [#547](https://github.com/formal-applied-math/formal-mathfin/issues/547) |

@@ -23,8 +23,8 @@ at the horizon `T` (the price is a `Q`-martingale only up to `T`). The price `S`
 units of the numeraire, so cash is not discounted, `D ≡ 1`.
 
 The filtration of the model is `floorFiltration 𝓕`, `t ↦ 𝓕 ⌊t⌋₊`, the time change of `𝓕` along
-the step count `t ↦ ⌊t⌋₊` (`Filtration.comp`), and the frozen price is a martingale for it
-(`Martingale.comp`). The risk-neutral lemmas of `Pricing/Parity.lean` then
+the step count `t ↦ ⌊t⌋₊` (`Filtration.indexComap`), and the frozen price is a martingale for it
+(`Martingale.indexComap`). The risk-neutral lemmas of `Pricing/Parity.lean` then
 apply as they stand: the forward is worth `S₀ − K` and call minus put is `S₀ − K` at every
 maturity (`value_forward`, `value_europeanCall_sub_put`); at an integer maturity `n` the
 underlying is `S (min n T)` (`discreteAssets_natCast`). Parity is not re-proved here.
@@ -33,7 +33,7 @@ The discrete market is a `Market` (`toMarket`): the frozen price, the floor filt
 unit numéraire. An equivalent martingale measure is a pricing measure of it
 (`isPricingMeasure_toMarket_of_isEMM`), and a pricing measure, which is equivalent to `P` only on
 the information at the horizon, agrees there with an equivalent martingale measure
-(`isPricingMeasure_toMarket_iff`, the converse direction through `Martingale.of_comp` and
+(`isPricingMeasure_toMarket_iff`, the converse direction through `Martingale.of_indexComap` and
 `Market.IsPricingMeasure.exists_isEquivProbMeasure`). Its price is the contract value with `D ≡ 1`
 (`price_toMarket`).
 
@@ -50,7 +50,7 @@ the call's price less the put's is `S₀ − K`.
 ## Main definitions
 
 * `floorFiltration`: the continuous-time filtration `t ↦ 𝓕 ⌊t⌋₊` of a discrete one, the time
-  change `𝓕.comp Nat.floor_mono`.
+  change `𝓕.indexComap Nat.floor_mono`.
 * `discreteAssets`: the discrete market as a contract model map, frozen at the horizon.
 * `ofTimeChange`: a discrete price and numéraire read along a time change, as a `Market`.
 * `toMarket`: the discrete market as a `Market`, with the unit numéraire: `ofTimeChange` along
@@ -91,7 +91,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- The continuous-time filtration `t ↦ 𝓕 ⌊t⌋₊` of a discrete-time one: its time change along the
 step count. -/
 noncomputable abbrev floorFiltration (𝓕 : Filtration ℕ mΩ) : Filtration ℝ≥0 mΩ :=
-  𝓕.comp (Nat.floor_mono (R := ℝ≥0))
+  𝓕.indexComap (Nat.floor_mono (R := ℝ≥0))
 
 /-- A discrete-time price as a contract model map: constant between integer dates and frozen at
 the horizon `T`. -/
@@ -115,7 +115,8 @@ the floor filtration. -/
 theorem martingale_discreteAssets (hQ : IsEMM 𝓕 P S T Q) :
     Martingale (fun t ω ↦ (fun _ : ℝ≥0 ↦ (1 : ℝ)) t * discreteAssets S T () t ω)
       (floorFiltration 𝓕) Q := by
-  simpa only [one_mul, discreteAssets] using hQ.martingale.comp (Nat.floor_mono (R := ℝ≥0))
+  simpa only [one_mul, discreteAssets, Function.comp_def] using
+    hQ.martingale.indexComap (Nat.floor_mono (R := ℝ≥0))
 
 /-- **The forward's value under an equivalent martingale measure**: the forward struck at `K`, at
 any maturity, is worth `S₀ - K` (the price is in numeraire units, `D ≡ 1`), for a price starting
@@ -143,20 +144,20 @@ theorem value_europeanCall_sub_put (hQ : IsEMM 𝓕 P S T Q) (hS₀ : ∀ ω, S 
 /-! ### The discrete market as a `Market` -/
 
 /-- **A discrete-time market read along a time change `φ`**: a price `S` and a numéraire `B` indexed
-by the steps, the information of the steps made by `t` (`𝓕.comp hφ`), the price after them as the
-asset, and the numéraire after them as the numéraire. It is the one construction of a `Market` from
-a discrete one: `toMarket` is the step count `⌊t⌋₊` with the price frozen at the horizon and the
-unit numéraire, and the binomial market (`Binomial.market`) is the step count `⌊t / h⌋₊` with the
-spot and the money market `e^{ρ n}`. -/
-noncomputable def ofTimeChange (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) {φ : ℝ≥0 → ℕ}
-    (hφ : Monotone φ) (S : ℕ → Ω → ℝ) (B : ℕ → ℝ) (hB : ∀ n, 0 < B n)
-    (hS : StronglyAdapted 𝓕 S) : Market Unit Ω where
+by the steps, the information of the steps made by `t` (`𝓕.indexComap hφ`), the price after them as
+the asset, and the numéraire after them as the numéraire. It is the one construction of a `Market`
+from a discrete one: `toMarket` is the step count `⌊t⌋₊` with the price frozen at the horizon and
+the unit numéraire, and the binomial market (`Binomial.market`) is the step count `⌊t / h⌋₊` with
+the spot and the money market `e^{ρ n}`. -/
+noncomputable def ofTimeChange {ι : Type*} (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) {φ : ℝ≥0 → ℕ}
+    (hφ : Monotone φ) (S : ι → ℕ → Ω → ℝ) (B : ℕ → ℝ) (hB : ∀ n, 0 < B n)
+    (hS : ∀ i, StronglyAdapted 𝓕 (S i)) : Market ι Ω where
   P := P
-  𝓕 := 𝓕.comp hφ
-  asset _ t := S (φ t)
+  𝓕 := 𝓕.indexComap hφ
+  asset i t := S i (φ t)
   numeraire t _ := B (φ t)
   numeraire_pos _ _ := hB _
-  asset_adapted _ t := hS (φ t)
+  asset_adapted i t := hS i (φ t)
   numeraire_adapted _ := stronglyMeasurable_const
 
 /-- **The discrete market as a `Market`**: the price frozen at the horizon (`discreteAssets`), the
@@ -164,8 +165,8 @@ floor filtration, and the unit numéraire, since the price is already quoted in 
 price need only be adapted up to the horizon. It is `ofTimeChange` along the step count `⌊t⌋₊`. -/
 noncomputable def toMarket (P : Measure Ω) (𝓕 : Filtration ℕ mΩ) (S : ℕ → Ω → ℝ) (T : ℕ)
     (hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)) : Market Unit Ω :=
-  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun n ↦ S (min n T)) (fun _ ↦ 1)
-    (fun _ ↦ one_pos) fun n ↦ (hS (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
+  ofTimeChange P 𝓕 (Nat.floor_mono (R := ℝ≥0)) (fun _ n ↦ S (min n T)) (fun _ ↦ 1)
+    (fun _ ↦ one_pos) fun _ n ↦ (hS (min n T) (min_le_right _ _)).mono (𝓕.mono (min_le_left _ _))
 
 variable {hS : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (S n)}
 
@@ -189,21 +190,21 @@ theorem deflated_toMarket_min (u : Unit) :
   simp [Market.deflated, toMarket, ofTimeChange, discreteAssets, hfl, min_assoc]
 
 /-- **An equivalent martingale measure is a pricing measure of the discrete market**: the floor
-extension of the frozen price is a martingale for the floor filtration (`Martingale.comp`). -/
+extension of the frozen price is a martingale for the floor filtration (`Martingale.indexComap`). -/
 theorem isPricingMeasure_toMarket_of_isEMM (hQ : IsEMM 𝓕 P S T Q) :
     (toMarket P 𝓕 S T hS).IsPricingMeasure T Q :=
   .of_isEquivProbMeasure hQ.toIsEquivProbMeasure fun u ↦ by
     rw [deflated_toMarket_min]
-    exact hQ.martingale.comp (Nat.floor_mono (R := ℝ≥0))
+    exact hQ.martingale.indexComap (Nat.floor_mono (R := ℝ≥0))
 
 /-- **A pricing measure of the discrete market that is equivalent to `P` everywhere is an
 equivalent martingale measure**: the frozen price is read back from its floor extension at the
-integer dates (`Martingale.of_comp`, with the right inverse `Nat.cast`). -/
+integer dates (`Martingale.of_indexComap`, with the right inverse `Nat.cast`). -/
 theorem isEMM_of_isPricingMeasure_toMarket (hQ : (toMarket P 𝓕 S T hS).IsPricingMeasure T Q)
     (hQP : IsEquivProbMeasure P Q) : IsEMM 𝓕 P S T Q := by
   have hM := hQ.martingale ()
   rw [deflated_toMarket_min] at hM
-  exact ⟨hQP, Martingale.of_comp (f := fun n ↦ S (min n T)) (Nat.floor_mono (R := ℝ≥0))
+  exact ⟨hQP, Martingale.of_indexComap (f := fun n ↦ S (min n T)) (Nat.floor_mono (R := ℝ≥0))
     Nat.mono_cast Nat.floor_natCast hM⟩
 
 /-- **The pricing measures of the discrete market are the measures that agree with an equivalent

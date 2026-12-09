@@ -94,8 +94,8 @@ lemma kellyReturnMeasure_isProbability {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
 /-- `log` is integrable against the one-period law (a two-point measure). -/
 lemma integrable_log_kellyReturnMeasure (p b f : ℝ) :
     Integrable Real.log (kellyReturnMeasure p b f) :=
-  ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top).add_measure
-    ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
+  ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top).add_measure
+    ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
 
 /-- **One-period expected log-growth**: the expectation of `log` under the
 one-period wealth-multiplier law is exactly `kellyGrowth p b f`. -/
@@ -105,8 +105,8 @@ lemma integral_log_kellyReturnMeasure {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
   have hq : (0 : ℝ) ≤ 1 - p := by linarith
   unfold kellyReturnMeasure
   rw [integral_add_measure
-      ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
-      ((integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
+      ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top)
+      ((integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top),
     integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac,
     ENNReal.toReal_ofReal hp, ENNReal.toReal_ofReal hq]
   simp [kellyGrowth, smul_eq_mul]

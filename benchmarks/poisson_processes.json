@@ -110,6 +110,30 @@
         "formalization_status": "full",
         "formalization_scope": "Full derivation from primitives in MathFin.Probability.Laws.ErlangSum: the Gamma-exponential convolution identity gammaMeasure_conv_expMeasure (gammaMeasure a r ∗ expMeasure r = gammaMeasure (a+1) r — no Gamma convolution exists in Mathlib; the exponential factors merge so the Beta integral degenerates to ∫x^(a−1) = z^a/a, normalised by Γ(a+1) = a·Γ(a)), then induction over the index finset via IndepFun.map_add_eq_map_conv_map. The previous entry carried the conclusion as a structure field (hypothesis-smuggled); nothing is assumed now. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-compound-poisson-law-semigroup",
+      "name": "The Compound-Poisson Law: Characteristic Function and Convolution Semigroup",
+      "description": "The law compoundPoissonMeasure Λ ν of the sum of a Poisson(Λ) number of i.i.d. summands of law ν (the image of Poisson(Λ) ⊗ ν^ℕ under (n, x) ↦ Σ_{i<n} x_i) has characteristic function exp(Λ(φ_ν(t) − 1)) for every probability law ν on the reals and every rate Λ ≥ 0, and the laws form a convolution semigroup in the rate: CP(Λ₁, ν) ∗ CP(Λ₂, ν) = CP(Λ₁ + Λ₂, ν). No moment assumption on ν; the law is constructed, not assumed.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFin.Probability.Jumps.CompoundPoissonLaw\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compound_poisson_charFun (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] (t : ℝ) :\n    charFun (compoundPoissonMeasure Λ ν) t = Complex.exp (Λ * (charFun ν t - 1)) :=\n  charFun_compoundPoissonMeasure Λ ν t\n\ntheorem compound_poisson_semigroup (Λ₁ Λ₂ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :\n    compoundPoissonMeasure Λ₁ ν ∗ compoundPoissonMeasure Λ₂ ν\n      = compoundPoissonMeasure (Λ₁ + Λ₂) ν :=\n  compoundPoissonMeasure_conv Λ₁ Λ₂ ν\n"
+      },
+      "metadata": {
+        "chapter": 3,
+        "reference": "Compound Poisson distribution and its convolution semigroup (Sato, Lévy Processes and Infinitely Divisible Distributions; Cont and Tankov, Financial Modelling with Jump Processes)",
+        "citations": [
+          {
+            "key": "Sato1999"
+          },
+          {
+            "key": "ContTankov2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Jumps/CompoundPoissonLaw.lean: the characteristic function is computed count by count (independent summands, charFun of an i.i.d. sum) and integrated against the complex Poisson generating function; the semigroup follows because a law is determined by its characteristic function. The law is the image of a product measure, so it is constructed, not assumed. No stochastic process with these increments is built here."
+      }
     }
   ]
 }

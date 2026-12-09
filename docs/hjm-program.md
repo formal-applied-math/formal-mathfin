@@ -54,10 +54,59 @@ once for any continuous linear map, and each integral is an instance.
   (`Probability/Brownian/Ito/StochasticFubiniIto.lean`): the instances at the Itô isometry on
   `[0,T]` and at `wienerIntegralLp`. Corpus entries `sc-stochastic-fubini-ito` and
   `sc-stochastic-fubini-wiener`.
+* `StochasticFubini.stochFubini_itoProcessCLM`, `StochasticFubini.stochFubini_process` and
+  `StochasticFubini.stochFubini_exists_versions`
+  (`Probability/Brownian/Ito/StochasticFubiniProcess.lean`, on the general filtration): at each
+  `t ≤ T` the parameter integral of the time-`t` Itô integrals is the time-`t` integral of the
+  integrated integrand in `L²(μ)`; for **given** jointly measurable, dominated, continuous
+  versions of the integral processes, almost surely and for all `t ≤ T` at once, their parameter
+  integral is the continuous version of the process of the integrated integrand; and such versions
+  exist for every Bochner integrable family `φ` with jointly integrable representatives `ψ`, over a
+  Brownian motion with continuous paths and `0 < T`, so the pathwise identity holds with no
+  hypothesis on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
+  continuous linear map `L²(trim_T) →L Lp C([0,T], ℝ) 2 μ` of norm at most `2` (Doob), and
+  `Lp.exists_jointVersion_ae` (`Probability/Analysis/JointVersion.lean`), a jointly measurable
+  version of an `Lp`-valued family. Corpus entry `sc-stochastic-fubini-process`.
+* `HJMModel.starDrift_eq_half_sq_iff` and `timeIntegral_eq_half_sq_iff`
+  (`Models/Rates/HJMDriftCondition.lean`): step 5 as a deterministic identity at one `(t, ω)`. For
+  drift and volatility continuous in the maturity on `[t, ∞)`, `α*(t,T) = ½σ*(t,T)²` for all `T ≥ t`
+  iff `α(t,T) = σ(t,T) σ*(t,T)` for all `T ≥ t`. Corpus entry `mf-hjm-drift-condition-core`.
+  Its consequences `drift_of_const_vol` (constant volatility: `α = σ²(T − t)`, the Ho–Lee drift)
+  and `drift_of_exp_vol` (volatility `σ e^{-κ(u-t)}`: integrated volatility `σ B(T−t)` with
+  `B = vasicekBondB`, the Vasicek affine coefficient, and `α = σ² e^{-κ(T-t)} B(T−t)`); corpus
+  entries `mf-hjm-ho-lee-drift` and `mf-hjm-vasicek-volatility-drift`. These say nothing about the
+  bond dynamics or local martingales, and do not derive the Ho–Lee or Vasicek bond price.
+* `HJMModel.log_bond_eq` (`Models/Rates/HJMLogBond.lean`): step 1, **pathwise**. For a scenario whose
+  drift is jointly integrable on `(0,T]²`, `log P(t,T) = log P(0,T) + ∫₀ᵗ (r_s − α*(s,T)) ds − Ξ(t,T)`
+  with `Ξ(t,T) = ∫₀ᵀ S(w∧t, w) dw` (`logBondNoise`), `S` the stochastic term of the forward rate
+  (`stochTerm`). The moving boundary is the splitting `(0,T] = (0,t] ∪ (t,T]` of one integral over
+  the maturity, which is where `r_s = f(s,s)` enters; the drift term is Fubini on the strip
+  (`integral_integral_Ioc_min_swap`). No stochastic integral is involved.
+* `HJMModel.logBondNoise_ae_eq` and `HJMModel.log_bond_dynamics`
+  (`Models/Rates/HJMLogBondDynamics.lean`): at each **fixed** `t ≤ T ≤ H`, `Ξ(t,T) = (∫ σ*(·,T) dB)_t`
+  almost surely, by `stochFubini_ofCLM` for the family `w ↦ 𝟙_{(0,w]} σ(·,w)` (`volTrunc`) and the
+  locality `itoProcessCLM_sub_restrictAfterCLM`; hence the log-bond dynamics at fixed `t`. The
+  Bochner integrability of the family, the joint integrability of its representatives and of the
+  stochastic terms are hypotheses. Corpus entries `mf-hjm-log-bond-pathwise` and
+  `mf-hjm-log-bond-dynamics-fixed-time`.
+* `HJMModel.integral_discount_eq` (`Models/Rates/HJMDiscountExpectation.lean`): for a deterministic
+  integrated volatility `σ*(s,t) = F(s)`, `F ∈ L²`, and the integrated drift condition on `(0,t]`,
+  `𝔼[D(t)] = P(0,t)`: the pricing hypothesis of `value_fixedFlows_hjm`, from the fixed-time
+  log-bond dynamics at `T = t` and the Wiener exponential moment. Corpus entry
+  `mf-hjm-expected-discount`.
+* `HJMModel.integral_discount_eq_of_detVol` (`Models/Rates/HJMDeterministicVol.lean`): the same
+  conclusion with the integrability hypotheses derived from a deterministic square integrable
+  volatility `σ` (the joint measurability of the stochastic term and the drift integrability stay
+  hypotheses).
+* `HJM.hoLee` (`Models/Rates/HJMHoLee.lean`): the Ho–Lee forward curve as an `HJMModel`, with the
+  drift condition, `𝔼[D(t)] = exp(−∫₀ᵗ f₀)`, the coupon bond value, and the equality with the
+  short-rate bond price of `HoLeeBondPrice.lean` (through its Wiener representation `bondRate`) at
+  time `0` for the induced curve. Corpus entry
+  `mf-hjm-holee-expected-discount`.
 * `HJM.HJMModel` and its derived objects `bond`, `shortRate`, `integratedRate`, `bankAccount`,
   `discountedBond`, `starDrift`, `starVol` (`Models/Rates/HJM.lean`), with `bond_self`,
   `bond_pos`, `bankAccount_pos`, `discountedBond_pos`, and `bond_of_flat` (on a flat curve the bond
-  is `zcb r t T`).
+  is `zcbFormula r t T`).
 * `value_fixedFlows_hjm` and `value_fixedFlows_hjm_flat` (`Models/Rates/HJMBond.lean`): a schedule
   of fixed cash flows is worth `∑ P(0, tᵢ) cᵢ` given the pricing hypothesis `𝔼[D tᵢ] = P(0, tᵢ)`,
   and unconditionally on a flat deterministic curve. The hypothesis is what the drift condition
@@ -67,15 +116,22 @@ once for any continuous linear map, and each integral is an instance.
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
-* The pathwise lift of Fubini to all times `t` on the Itô integral process (a continuous
-  modification), which the bond dynamics need.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
-* The log-bond dynamics, the bond and discounted-bond dynamics, and the drift condition in
-  integrated, pointwise and converse form. None of these is stated in Lean yet.
-* The consequences: the short-rate model induced by `r(t) = f(t,t)`, Ho–Lee (constant volatility
-  gives `α(t,T) = σ²(T − t)`), the Vasicek and Hull–White affine term structure
-  (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive), and the Musiela
-  parametrization `r(t,x) = f(t,t+x)`, a stochastic PDE in its own right.
+* The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
+  only; the all-`t` form can now go through `stochFubini_process`, which since #444 holds with no
+  hypothesis on the versions), then the bond and discounted-bond dynamics (Itô's formula for the
+  exponential along `ito_formula_adapted_unbounded_process`, whose input is a `localItoProcess`)
+  and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
+  (steps 2 to 4). The direction "local martingale ⇒ zero drift" rests on the uniqueness of the
+  semimartingale decomposition, now proved (`ae_forall_eq_of_decomposition`) and applied in
+  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`, which is abstract in the martingale; its
+  instance at `localItoProcess` is #154. Step 5 is proved as a deterministic identity.
+* The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
+  derivation of the Ho–Lee and Vasicek/Hull–White bond prices
+  (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient
+  `vasicekBondB` is the only seam so far), and the Musiela parametrization `r(t,x) = f(t,t+x)`.
+* Removing the pricing hypothesis of `value_fixedFlows_hjm` once the drift condition is a theorem
+  about martingales.
 
 ## Open issues
 

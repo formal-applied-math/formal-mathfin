@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.Binomial.DriftLimit
 public import MathFin.Models.Binomial.Binomial
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Measure.LevyConvergence
@@ -49,11 +50,8 @@ Mathlib's CLT (`ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum_sub`) i
 *classic fixed-i.i.d.* one-dimensional theorem: for a single fixed law shared by every
 `Xₖ` (`iIndepFun` + `IdentDistrib (X i) (X 0)`), `(√n)⁻¹·∑ₖ(Xₖ − μ) ⇒ N(0, v)`. CRR is a
 **triangular array** — the step law `crrStepMeasure r σ T n` *depends on `n`* (support
-`±σ√(T/n)`, probability `pₙ` carrying the risk-neutral drift), so it is not the sum of a
-fixed i.i.d. sequence and the upstream CLT does not apply. Mathlib (pin `c5ea003`) has no
-triangular-array / Lindeberg CLT and no measure-convolution power, so this CRR limit is a
-genuinely distinct result, not a re-proof. It *does* consume the shared characteristic-
-function layer the upstream CLT is itself built on: `charFun`, `charFun_conv`,
+`±σ√(T/n)`, probability `pₙ` carrying the risk-neutral drift). The proof therefore works
+with the characteristic function of each row. It uses Mathlib's `charFun`, `charFun_conv`,
 `charFun_dirac`, `charFun_gaussianReal`, Lévy continuity
 (`ProbabilityMeasure.tendsto_of_tendsto_charFun`), and `tendsto_one_add_pow_exp_of_tendsto`
 (the same `(1+aₙ)ⁿ → exp` lemma Mathlib's own `Poisson/PoissonLimitThm` uses).
@@ -110,17 +108,6 @@ open scoped Topology
 
 /-! ### Real second-order trig limits at `0` -/
 
-/-- `sin u / u → 1` as `u → 0` (`u ≠ 0`): the value at `0` of Mathlib's continuous
-`Real.sinc` (`sinc u = sin u / u` off `0`, `sinc 0 = 1`). -/
-lemma tendsto_sin_div_one :
-    Tendsto (fun u : ℝ ↦ Real.sin u / u) (𝓝[≠] 0) (𝓝 1) := by
-  have h : Tendsto Real.sinc (𝓝[≠] (0 : ℝ)) (𝓝 (Real.sinc 0)) :=
-    (Real.continuous_sinc.tendsto 0).mono_left nhdsWithin_le_nhds
-  rw [Real.sinc_zero] at h
-  refine h.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with u hu
-  exact Real.sinc_of_ne_zero hu
-
 /-- `(1 − cos u)/u² → 1/2` as `u → 0` (`u ≠ 0`), via the half-angle identity
 `1 − cos u = 2 sin²(u/2)` and `sin v / v → 1`. -/
 lemma tendsto_one_sub_cos_div_sq :
@@ -133,7 +120,7 @@ lemma tendsto_one_sub_cos_div_sq :
     · filter_upwards [self_mem_nhdsWithin] with u hu
       exact div_ne_zero hu (by norm_num)
   have h_s : Tendsto (fun u : ℝ ↦ Real.sin (u / 2) / (u / 2)) (𝓝[≠] 0) (𝓝 1) :=
-    tendsto_sin_div_one.comp h_half
+    Real.tendsto_sin_div_nhdsNE_zero.comp h_half
   have h_sq : Tendsto (fun u : ℝ ↦ (1 / 2) * (Real.sin (u / 2) / (u / 2)) ^ 2)
       (𝓝[≠] 0) (𝓝 ((1 / 2) * 1 ^ 2)) := (h_s.pow 2).const_mul (1 / 2)
   rw [show ((1 : ℝ) / 2 * 1 ^ 2) = 1 / 2 from by norm_num] at h_sq
@@ -231,7 +218,7 @@ private lemma tendsto_n_mul_two_p_sub_one_mul_sin
   have hθ := tendsto_crrAngle_punctured hσ hT ht
   have h_sin : Tendsto (fun n : ℕ ↦
       Real.sin (σ * Real.sqrt (T / n) * t) / (σ * Real.sqrt (T / n) * t))
-      atTop (𝓝 1) := tendsto_sin_div_one.comp hθ
+      atTop (𝓝 1) := Real.tendsto_sin_div_nhdsNE_zero.comp hθ
   have h_dt : Tendsto (fun n : ℕ ↦
       (n : ℝ) * (2 * crrProb r σ T n - 1) * σ * Real.sqrt (T / n) * t)
       atTop (𝓝 ((r - σ ^ 2 / 2) * T * t)) := (crr_drift_limit_n (r := r) hσ hT).mul_const t
@@ -505,10 +492,9 @@ lemma integral_const_mul_exp_gaussian {r σ T S₀ : ℝ} (hT : 0 < T) :
     ∫ x, S₀ * Real.exp x ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal)
       = S₀ * Real.exp (r * T) := by
   rw [integral_const_mul]
-  have hmgf := congr_fun (mgf_id_gaussianReal (μ := (r - σ ^ 2 / 2) * T)
-    (v := (σ ^ 2 * T).toNNReal)) 1
-  rw [mgf] at hmgf
-  simp only [one_mul, id_eq] at hmgf
+  have hmgf := MathFin.integral_exp_mul_gaussianReal 1 ((r - σ ^ 2 / 2) * T)
+    (σ ^ 2 * T).toNNReal
+  simp only [one_mul] at hmgf
   rw [hmgf,
       show ((σ ^ 2 * T).toNNReal : ℝ) = σ ^ 2 * T from
         Real.coe_toNNReal _ (mul_nonneg (sq_nonneg σ) hT.le),

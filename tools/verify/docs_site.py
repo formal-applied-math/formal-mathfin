@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import chain_reach, doc_standard, library, taxonomy
+from . import chain_reach, contract_atlas, doc_standard, library, taxonomy
 from .blueprint_issues import issues_url
 from .program_tree import tree_data
 from .corpus import iter_entries
@@ -56,6 +56,8 @@ ASSETS = Path(__file__).with_name("site_assets")
 BLUEPRINT_NODES = Path("docs/blueprint_nodes.json")
 FRONTIER = Path("docs/blueprint_frontier.toml")
 LANDMARKS = Path("docs/landmarks.toml")
+TALKS = Path("docs/talks")
+PROBLEMS = Path("docs/research-problems/problems.json")
 
 # The layers of the map (its colour): the taxonomy's roots, trunk and limbs.
 LAYER_NAMES = {"roots": "Probability and statistics", "trunk": "Positions and markets",
@@ -308,7 +310,8 @@ class Site:
 # ------------------------------------------------------------------ page shell
 
 NAV = [("index.html", "Map"), ("landmarks.html", "Landmarks"), ("blueprint.html", "Blueprint"),
-       ("tree.html", "Tree"), ("joints.html", "Bridges"), ("corpus.html", "Corpus"),
+       ("tree.html", "Tree"), ("contracts.html", "Contracts"), ("joints.html", "Bridges"),
+       ("corpus.html", "Corpus"),
        ("subjects.html", "Subjects"), ("references.html", "References"),
        (GLOSSARY, "Glossary")]
 
@@ -713,14 +716,14 @@ def build_tree(site: Site, out: Path, nodes_json: list[dict], frontier: list[dic
     m = data["metrics"]
     strip = (
         '<div class="tiles t-metrics">'
-        f'<div class="tile"><div class="v">{m["R3"]:g}%</div><div class="k">close to the market '
-        f'<small>· of the {m["theorems"]:,} finance theorems, the share within three steps of '
-        f'the trunk</small></div></div>'
+        f'<div class="tile"><div class="v">{m["R3"]:g}%</div><div class="k">near the trunk '
+        f'<small>· of the {m["theorems"]:,} finance theorems, the share whose statement is '
+        f'at most three steps from a market object</small></div></div>'
         f'<div class="tile"><div class="v">{len(m["sockets"])}/{m["families"]}</div><div class="k">'
         f'priced in a market <small>· model families with a proved pricing measure on a market'
         f'</small></div></div>'
         f'<div class="tile"><div class="v">{m["span"]}</div><div class="k">across limbs '
-        f'<small>· theorems whose statements join two limbs</small></div></div>'
+        f'<small>· theorems whose statements join two limbs of the tree</small></div></div>'
         f'<div class="tile"><div class="v">{m["islands"]}</div><div class="k">not yet connected '
         f'<small>· proved clusters no proof ties to the rest; {m["unreached"]} with no stated '
         f'bridge and no declared reason</small></div></div></div>')
@@ -747,8 +750,7 @@ def build_tree(site: Site, out: Path, nodes_json: list[dict], frontier: list[dic
         for a, es in sorted(data["off"].items(), key=lambda kv: -len(kv[1])))
     partial = [n for n in data["nodes"] if n.get("core")]
     partial_rows = "".join(
-        f'<tr><td><button type="button" class="t-chip" data-focus="{esc(n["l"])}">'
-        f'{esc(n["t"])}</button></td><td>{", ".join(f"<code>{esc(c)}</code>" for c in n["core"])}'
+        f'<tr><td>{esc(n["t"])}</td><td>{", ".join(f"<code>{esc(c)}</code>" for c in n["core"])}'
         f"</td></tr>" for n in partial)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     fam_legend = '<div class="legend">' + "".join(
@@ -761,56 +763,57 @@ def build_tree(site: Site, out: Path, nodes_json: list[dict], frontier: list[dic
     public = sum(1 for d in site.idx.decls.values() if d.kind == "theorem" and not d.private)
     proved = sum(1 for n in nodes_json if n.get("leanOk", True))
     body = f"""<h1>The program tree</h1>
-<p class="lede ink2">The library as a tree: probability and statistics are the roots, positions
-and markets the {term("trunk")}, and valuation, choice and risk the three {term("limb", "limbs")}. On a limb, a result's
-height is its distance from the trunk: one step if its statement mentions a market object, two if
-it mentions an object one step away, and so on. The dark wood is what its proof uses, so a result
-the library has not yet connected stands high or floats beside its limb. Colour is the model
-family. The buttons add the gaps (stated bridges not yet proved, and unconnected clusters), the
-future work the open issues map out, the field's open problems, the corpus as leaves and, as
-Literature, how much the published field says in each cell. Click a
-node to trace its lineage; the panel beside the tree explains every mark.</p>
-<p class="ink2"><b>What the numbers count.</b> The library proves {public:,} public theorems.
-{m["theorems"]:,} of them are finance theorems on the limbs; the rest are probability tools in
-the roots, statements about the market itself, and lemmas. The tree draws {proved} of them as
-proved nodes: landmarks, the theorems that join two parts, and the shared definitions they rest
-on. The corpus is {total:,} benchmark entries, each a statement of its own re-proved by citing
-the library; they hang as leaves on the node their proof rests on.</p>
-{strip}
+<p class="lede ink2">Probability at the roots, markets and prices in the trunk, valuation, risk and
+choice as the limbs. Each dark node is a result proved in Lean, and the wood beneath it is what its
+proof uses. Click one.</p>
 <div class="t-box" id="tree-box"><div class="t-tools">
-<input id="t-q" type="search" placeholder="Find a node: Itô, VaR, Heston…" aria-label="Find a node" autocomplete="off">
-<button type="button" id="t-grow">Grow it again</button>
-<button type="button" data-layer="gaps" aria-pressed="true" title="stated bridges not yet proved, and unconnected clusters">Gaps</button>
-<button type="button" data-layer="future" aria-pressed="false" title="open issues, joined to the proved results they build on">Future work</button>
+<input id="t-q" type="search" placeholder="Find a result: Itô, VaR, Heston…" aria-label="Find a result" autocomplete="off">
+<button type="button" data-layer="future" aria-pressed="false" title="results stated and not yet proved, each carried by an open issue">Next</button>
 <button type="button" data-layer="open" aria-pressed="false" title="open problems of the field">Open problems</button>
-<button type="button" data-layer="leaves" aria-pressed="false" title="corpus entries, on the tree and on the ground">Leaves</button>
-{'<button type="button" data-layer="literature" aria-pressed="false" title="the field, cell by cell: shaded by its share of the literature, the three largest gaps outlined">Literature</button>' if data.get("literature") else ""}
+<button type="button" data-layer="leaves" aria-pressed="false" title="the corpus entries, hung on the result their proof rests on">Corpus</button>
+<button type="button" data-layer="gaps" aria-pressed="false" title="bridges stated and not yet proved">Gaps</button>
+{'<button type="button" data-layer="literature" aria-pressed="false" title="the published field, cell by cell">Literature</button>' if data.get("literature") else ""}
+<button type="button" id="t-grow">Grow it again</button>
 <span class="t-zoom"><button type="button" id="t-zin" aria-label="Zoom in">+</button><button type="button" id="t-zout" aria-label="Zoom out">−</button></span>
 <button type="button" id="t-reset">Reset view</button></div>
 <div class="t-stage"><svg id="tree" role="img" aria-label="The MathFin blueprint as a tree"></svg>
 <aside class="t-panel" id="tree-panel" aria-live="polite"></aside></div>
 <div id="tree-tip" hidden></div></div>
 {fam_legend}
-<h2>Where the corpus sits</h2>
-<p class="ink2">{on} of the {total} corpus entries are on the map: their proofs rest on a blueprint
-node, or a node's proof uses what they cite. {off} cite MathFin results in no relation the map
-records. They are proved, and the import graph connects them to the library, but the program map
-does not show them. The count is a ratchet (<code>corpus_off_blueprint</code>): it may fall and
-may not rise.</p>
-<div class="t-bars">{"".join(bars)}</div>
-{legend([(v, label, "") for _, label, v in TREE_KINDS])}
-<h2>Off the map, by cell</h2><p class="ink2">One dot per entry; hover for its id.</p>
-<div class="t-bed">{plots}</div>
-{literature}
-<h2>Frontier with a proved core</h2>
-<p class="ink2">Frontier results that corpus entries already prove in part (the node's
-<code>core</code>). They stay on the frontier until the whole statement is proved.</p>
-<table class="t-table"><tbody>{partial_rows}</tbody></table>
+<p class="ink2">{proved} results on the tree, {public:,} public theorems in the library, {total:,}
+corpus entries. <a href="tree-numbers.html">The tree in numbers</a>.</p>
 <script type="application/json" id="tree-data">{payload}</script>
 {"".join(f'<script src="{s}" defer></script>' for s in TREE_SCRIPTS)}"""
     (out / "tree.html").write_text(page("Program tree — MathFin", body, "", "tree.html",
                                         "The MathFin blueprint as a tree, with the corpus as "
                                         "its leaves."), encoding="utf-8")
+    numbers = f"""<h1>The tree in numbers</h1>
+<p class="lede ink2">The counts the library holds itself to, for the <a href="tree.html">program
+tree</a>. Each is a ratchet: it may move in one direction only.</p>
+<p class="ink2">The library proves {public:,} public theorems. {m["theorems"]:,} of them are
+finance theorems on the limbs; the rest are probability tools in the roots, statements about the
+market itself, and lemmas. The tree draws {proved} of them: landmarks, the theorems that join two
+parts, and the shared definitions they rest on. The corpus is {total:,} benchmark entries, each a
+statement of its own proved by citing the library.</p>
+{strip}
+<h2>Where the corpus sits</h2>
+<p class="ink2">{on} of the {total} corpus entries rest on a result of the tree, or a result of the
+tree uses what they cite. {off} cite library results in no relation the tree records: they are
+proved, and imported by the library, but the tree does not show them.</p>
+<div class="t-bars">{"".join(bars)}</div>
+{legend([(v, label, "") for _, label, v in TREE_KINDS])}
+<h2>Off the tree, by cell</h2><p class="ink2">One dot per entry; hover for its id.</p>
+<div class="t-bed">{plots}</div>
+{literature}
+<h2>Next results with a proved core</h2>
+<p class="ink2">Stated results that corpus entries already prove in part. They stay stated until
+the whole statement is proved.</p>
+<table class="t-table"><tbody>{partial_rows}</tbody></table>"""
+    (out / "tree-numbers.html").write_text(page("The tree in numbers — MathFin", numbers, "",
+                                                "tree-numbers.html",
+                                                "The program tree's counts: corpus placement, "
+                                                "reach and the literature beside it."),
+                                           encoding="utf-8")
 
 
 def _founding(f: dict) -> str:
@@ -1046,7 +1049,7 @@ def build_landmarks(site: Site, out: Path, landmarks: list[dict], nodes_json: li
     cards = "".join(landmark_card(site, link, e, anchors) for e in landmarks)
     toc = "".join(f'<li><a href="#{esc(e["decl"])}">{esc(e["title"])}</a></li>' for e in landmarks)
     body = f"""<h1>Landmarks</h1>
-<p class="lede ink2">The {term("landmark", "landmark")} results, one per line of the README's main results. Each shows the
+<p class="lede ink2">The {term("landmark", "landmark")} results: the headline theorems the README's main results summarise. Each shows the
 statement exactly as Lean elaborates it, read from the declaration index, with what the statement
 does not cover stated next to it. The prose above a statement is a reading aid; the statement is the claim.</p>
 <ul class="toc">{toc}</ul>{cards}"""
@@ -1054,6 +1057,154 @@ does not cover stated next to it. The prose above a statement is a reading aid; 
         page("Landmarks — MathFin", body, "", "landmarks.html",
              "The library's headline theorems with their exact Lean statements and scope."),
         encoding="utf-8")
+
+
+def build_contracts(site: Site, out: Path, nodes_json: list[dict], link: Linker) -> None:
+    """The contract atlas (docs/contracts.toml) as the contract × family matrix: for each of the
+    hundred contracts, what the language writes and where the library prices it."""
+    atlas = contract_atlas.load()
+    mat = contract_atlas.matrix(site.idx, atlas)
+    cols = contract_atlas.columns()
+    used = [(k, t) for k, t in cols if any(k in mat[r["n"]] for r in atlas["contracts"])]
+    decl_of = {n["label"]: n.get("name") for n in nodes_json if n.get("label")}
+    summ = contract_atlas.summary(atlas, mat)
+
+    def cell(names: list[str]) -> str:
+        if not names:
+            return '<td class="n muted">·</td>'
+        d = link.public.get(names[0])
+        tip = esc("\n".join(link.short(n) for n in names))
+        inner = (f'<a href="{decl_url(d)}" title="{tip}">{len(names)}</a>' if d
+                 else f'<span title="{tip}">{len(names)}</span>')
+        return f'<td class="n">{inner}</td>'
+
+    def node(label: str) -> str:
+        kind, bare = (label.split(":", 1) if label.startswith(("new:", "frontier:"))
+                      else ("", label))
+        d = link.public.get(decl_of.get(bare) or "")
+        tag = f'<a href="{decl_url(d)}">{esc(bare)}</a>' if d else esc(bare)
+        return f'<code>{tag}</code>' + (f' <span class="muted">({kind})</span>' if kind else "")
+
+    def chip(s: str) -> str:
+        return f'<span class="chip" title="{esc(contract_atlas.STATUSES[s])}">{s}</span>'
+
+    sections = []
+    for c in atlas["classes"]:
+        rows = []
+        for r in (r for r in atlas["contracts"] if r["class"] == c["key"]):
+            lean = ", ".join(
+                f'<a href="{decl_url(link.public[n])}"><code>{esc(link.short(n))}</code></a>'
+                if n in link.public else f"<code>{esc(link.short(n))}</code>"
+                for n in r.get("lean", []))
+            rows.append(
+                f'<tr id="c{r["n"]}" data-text="{esc((r["name"] + " " + r["pays"]).lower())}">'
+                f'<td class="n">{r["n"]}</td><td><b>{esc(r["name"])}</b>'
+                f'<div class="muted">{esc(r["pays"])}</div></td>'
+                f'<td>{"".join(chip(s) for s in r["status"])}'
+                f'{"<div>" + lean + "</div>" if lean else ""}</td>'
+                + "".join(cell(mat[r["n"]].get(k, [])) for k, _ in used)
+                + f'<td class="small">{_inline(esc(r["targets"]))}'
+                f'<div>{" ".join(node(n) for n in r.get("nodes", []))}</div></td></tr>')
+        sections.append(
+            f'<section id="{esc(c["key"])}"><h2>{esc(c["letter"])}. {esc(c["title"])}</h2>'
+            f'<p class="ink2">{esc(c["blurb"])}</p><div class="scroll-x"><table class="data">'
+            f'<thead><tr><th>#</th><th>Contract</th><th>Language</th>'
+            + "".join(f"<th>{esc(t)}</th>" for _, t in used)
+            + f'<th>Targets and nodes</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+            f'</section>')
+    legend_html = "".join(f"<li>{chip(k)} {esc(v)}</li>"
+                          for k, v in contract_atlas.STATUSES.items())
+    body = f"""<h1>Contracts</h1>
+<p class="lede ink2">The hundred contracts the formalization is organized around, in eleven classes by
+the structure of what they pay (<code>docs/contracts.toml</code>). A number in a family's column counts
+the theorems that state the contract's price — <code>Market.price</code>, <code>Contract.value</code>,
+<code>priceAt</code> or <code>americanPrice</code> — in a module of that family; <i>every market</i>
+counts the model-free ones. Hover a number for the theorems, click it for the first.</p>
+<div class="tiles"><div class="tile"><div class="v">{summ["W"]}</div><div class="k">written as a contract</div></div>
+<div class="tile"><div class="v">{summ["priced"]}</div><div class="k">priced in some family</div></div>
+<div class="tile"><div class="v">{summ["cells"]}</div><div class="k">cells filled</div></div></div>
+<details><summary>What the language column says</summary><ul class="toc">{legend_html}</ul></details>
+<input class="filter" type="search" placeholder="Filter contracts" data-filter="#atlas">
+<div id="atlas">{"".join(sections)}</div>
+<script>
+document.querySelectorAll('input[data-filter]').forEach(box => box.addEventListener('input', () => {{
+  const t = box.value.toLowerCase().trim(), root = document.querySelector(box.dataset.filter);
+  root.querySelectorAll('tbody tr').forEach(r => r.hidden = t && !r.dataset.text.includes(t));
+  root.querySelectorAll('section').forEach(s => s.hidden = ![...s.querySelectorAll('tbody tr')].some(r => !r.hidden));
+}}));
+</script>"""
+    (out / "contracts.html").write_text(
+        page("Contracts — MathFin", body, "", "contracts.html",
+             "The contract atlas: a hundred contracts, what the language writes and where the "
+             "library prices each."),
+        encoding="utf-8")
+
+
+TALK_KEYS = ("slug", "title", "event", "intro")
+
+
+def load_talks(talks_dir: Path = TALKS, landmarks: list[dict] | None = None,
+               problems_path: Path = PROBLEMS) -> list[dict]:
+    """The talk pages (docs/talks/*.toml). A talk selects landmarks and catalogue problems by
+    name and restates neither; a name that selects nothing is an error, never a dropped card."""
+    if not talks_dir.exists():
+        return []
+    known = {e["decl"] for e in (load_landmarks() if landmarks is None else landmarks)}
+    ids = ({p["id"] for p in json.loads(problems_path.read_text(encoding="utf-8"))["problems"]}
+           if problems_path.exists() else set())
+    talks = []
+    for path in sorted(talks_dir.glob("*.toml")):
+        t = tomllib.loads(path.read_text(encoding="utf-8"))
+        for k in TALK_KEYS:
+            if not isinstance(t.get(k), str) or not t[k].strip():
+                raise ValueError(f"{path}: missing or empty string key `{k}`")
+        if extra := set(t) - set(TALK_KEYS) - {"landmarks", "problems", "link"}:
+            raise ValueError(f"{path}: unknown keys {sorted(extra)}")
+        if bad := [d for d in t.get("landmarks", []) if d not in known]:
+            raise ValueError(f"{path}: landmarks not in {LANDMARKS}: {bad}")
+        if bad := [i for i in t.get("problems", []) if i not in ids]:
+            raise ValueError(f"{path}: problems not in {problems_path}: {bad}")
+        for ln in t.get("link", []):
+            if not all(isinstance(ln.get(k), str) and ln[k].strip() for k in ("title", "url", "text")):
+                raise ValueError(f"{path}: a [[link]] needs title, url and text")
+        talks.append(t)
+    return talks
+
+
+def problem_card(p: dict) -> str:
+    """One catalogue record: its question, its mathematical status and its Lean status, kept
+    apart as the catalogue keeps them."""
+    lean = p.get("formalization", {}).get("lean_statement", {}).get("status", "")
+    issue = (f' · <a href="{esc(p["issue_url"])}">discussion</a>' if p.get("issue_url") else "")
+    return (f'<section class="landmark" id="{esc(p["id"])}"><h2>{esc(p["id"])}: '
+            f'{esc(p["title"])}</h2><p class="lm-summary">{_inline(p["statement"])}</p>'
+            f'<p class="muted">Mathematical status: <strong>{esc(p["mathematical_status"].replace("_", " "))}</strong>'
+            f' · Lean statement: {esc(lean.replace("_", " ") or "none")}{issue}</p></section>')
+
+
+def build_talks(site: Site, out: Path, landmarks: list[dict], nodes_json: list[dict],
+                link: Linker) -> None:
+    by_decl = {e["decl"]: e for e in landmarks}
+    anchors = {n["name"]: n["title"] for n in nodes_json if n.get("name")}
+    anchors.update({e["decl"]: e["title"] for e in landmarks})
+    problems = ({p["id"]: p for p in json.loads(PROBLEMS.read_text(encoding="utf-8"))["problems"]}
+                if PROBLEMS.exists() else {})
+    for t in load_talks(landmarks=landmarks):
+        links = "".join(f'<li><a href="{esc(ln["url"])}">{esc(ln["title"])}</a>: {esc(ln["text"])}</li>'
+                        for ln in t.get("link", []))
+        cards = "".join(landmark_card(site, link, by_decl[d], anchors) for d in t.get("landmarks", []))
+        probs = "".join(problem_card(problems[i]) for i in t.get("problems", []))
+        body = f"""<h1>{esc(t["title"])}</h1>
+<p class="muted">{esc(t["event"])}</p>
+<p class="lede ink2">{_inline(t["intro"])}</p>
+<h2>Start here</h2><ul>{links}</ul>
+<h2>The results, as Lean states them</h2>{cards}
+<h2>Open problems in the catalogue</h2>
+<p class="muted">Each record has a precise statement, dated sources and a resolution search. Its
+mathematical status and its Lean status are separate: a problem can be solved on paper and not yet
+stated in Lean, or stated in Lean and still open.</p>{probs}"""
+        (out / f'{t["slug"]}.html').write_text(
+            page(f'{t["title"]} — MathFin', body, "", "", t["event"]), encoding="utf-8")
 
 
 def build_corpus(site: Site, out: Path) -> None:
@@ -1287,6 +1438,8 @@ def build(index_path: str | Path, out: str | Path, issues_path: str | Path | Non
     build_tree(site, out, nodes_json, frontier, issues, connectors)
     build_joints(site, out, nodes_json, frontier)
     build_landmarks(site, out, landmarks, nodes_json, Linker(site.idx, "", public))
+    build_contracts(site, out, nodes_json, Linker(site.idx, "", public))
+    build_talks(site, out, landmarks, nodes_json, Linker(site.idx, "", public))
     build_corpus(site, out)
     build_subjects(site, out)
     build_references(site, out)

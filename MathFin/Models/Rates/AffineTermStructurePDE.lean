@@ -34,7 +34,7 @@ Two models are instances:
   (`hasDerivAt_vasicekBondB`), the variance `vasicekBondV` has derivative `B²`
   (`hasDerivAt_vasicekBondV`), so `log vasicekBondA` solves `A' = −κθB + ½σ²B²`
   (`hasDerivAt_log_vasicekBondA`), and `vasicekBondA·exp(−B·r)` solves the Vasicek pricing PDE
-  (`vasicekBondPrice_solves_pde`). Here the closed form is the expectation:
+  (`vasicekBondFormula_solves_pde`). Here the closed form is the expectation:
   `vasicekBondPrice_affine` (`Models/Rates/VasicekBondPrice.lean`) derives
   `𝔼[exp(−∫₀ᵀ r_s ds)] = vasicekBondA·exp(−B·r₀)` from the Gaussian law of the integrated rate.
 
@@ -47,7 +47,7 @@ At zero volatility the two models coincide, and so do their rate loadings:
 * `cirBondPrice_solves_pde` — the CIR closed form solves the CIR PDE, for `σ ≠ 0`.
 * `hasDerivAt_vasicekBondB`, `hasDerivAt_vasicekBondV`, `hasDerivAt_log_vasicekBondA` — the
   Vasicek loadings solve their Riccati equations, for `κ ≠ 0`.
-* `vasicekBondPrice_solves_pde` — the Vasicek affine price solves the Vasicek PDE, for `κ ≠ 0`.
+* `vasicekBondFormula_solves_pde` — the Vasicek affine price solves the Vasicek PDE, for `κ ≠ 0`.
 * `cirBondB_zero_vol` — the CIR rate loading at `σ = 0` is the Vasicek rate loading.
 
 ## References
@@ -169,15 +169,15 @@ theorem hasDerivAt_log_vasicekBondA (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T
 `−∂_τ u + κ(θ − r)·∂_r u + ½σ²·∂²_r u − r·u = 0` (the affine PDE with `(α, β) = (σ², 0)`).
 By `vasicekBondPrice_affine`, for `κ > 0` and `τ = T ≥ 0` this `u` is the bond price
 `𝔼[exp(−∫₀ᵀ r_s ds)]` of the Vasicek short rate started at `r`. -/
-theorem vasicekBondPrice_solves_pde (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (τ r : ℝ) :
-    -deriv (fun t ↦ vasicekBondPrice θ σ κ t r) τ
-      + κ * (θ - r) * deriv (vasicekBondPrice θ σ κ τ) r
-      + σ ^ 2 / 2 * deriv (deriv (vasicekBondPrice θ σ κ τ)) r
-      - r * vasicekBondPrice θ σ κ τ r = 0 := by
-  have hfun : vasicekBondPrice θ σ κ
+theorem vasicekBondFormula_solves_pde (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (τ r : ℝ) :
+    -deriv (fun t ↦ vasicekBondFormula θ σ κ t r) τ
+      + κ * (θ - r) * deriv (vasicekBondFormula θ σ κ τ) r
+      + σ ^ 2 / 2 * deriv (deriv (vasicekBondFormula θ σ κ τ)) r
+      - r * vasicekBondFormula θ σ κ τ r = 0 := by
+  have hfun : vasicekBondFormula θ σ κ
       = fun t x ↦ Real.exp (Real.log (vasicekBondA θ σ κ t) - vasicekBondB κ t * x) := by
     funext t x
-    rw [vasicekBondPrice, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
+    rw [vasicekBondFormula, log_vasicekBondA, vasicekBondA, ← Real.exp_add]
     rfl
   simp only [hfun]
   have h := affineBondPrice_solves_pde (κ := κ) (θ := θ) (α := σ ^ 2) (β := 0)

@@ -38,7 +38,10 @@ it need not be integrable.
 Branching contracts (`ifThen`), currency, and the lifecycle layer (outstanding
 notional, termination, partial redemption). Each is additive and each waits for
 the corpus entry that forces it; see
-`docs/specs/2026-08-16-contracts-tower-design.md` §2.3.
+`docs/specs/2026-08-16-contracts-tower-design.md` §2.3. The autocallable note
+(`Contracts/Instruments/Autocall.lean`), which the spec expected to force branching and
+termination, does not: its first-passage structure is a product of indicators, so it is written
+with these constructors (spec §2.3, amendment of 2026-11-27).
 
 ## Main definitions
 
@@ -58,12 +61,21 @@ the corpus entry that forces it; see
 * `Contract.dates`: the payment dates of a contract's `pay` nodes.
 * `Contract.pathPV`: the present value of a contract along one scenario path, for a discount
   function `D : ℝ≥0 → ℝ`.
+* `Contract.Static`: contracts up to static equivalence, a real vector space (addition `both`,
+  scalar multiplication `scale`, zero `Contract.zero`) with the present value `Contract.Static.pvₗ`
+  an injective linear map into the functions of discount and scenario.
+* `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
+  value along every scenario under every discount function. The static parities of option theory
+  (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
+  turns each into an equality of values in every model (`Contract.value_eq_of_equiv`).
 
 ## Main results
 
-* `Contract.pathPV_both`, `Contract.pathPV_scale` — `pathPV` is additive over
-  `both` and homogeneous over `scale`. These are what `Pricing/Value.lean`
-  integrates to get linearity of `value`.
+* `Contract.pathPV_pay`, `Contract.pathPV_both`, `Contract.pathPV_scale` — a payment is worth its
+  discounted amount, and `pathPV` is additive over `both` and homogeneous over `scale`. These are
+  what `Pricing/Value.lean` integrates to get linearity of `value`.
+* `Contract.both_congr`, `Contract.scale_congr` — static equivalence is a congruence for `both`
+  and `scale`.
 * `Contract.pathPV_const` — a constant discount factor comes out of `pathPV`.
 * `Payoff.eval_congr`, `Contract.cashflows_congr` — a payoff, and a fixed-dated contract's cash
   flows, are the same on two scenarios that agree at the observations they read
@@ -146,6 +158,22 @@ noncomputable def Payoff.eval (s : Scenario ι) : Payoff ι → ℝ
   | .indicatorLt a b => if eval s a < eval s b then 1 else 0
   | .rpow a p => eval s a ^ (p : ℝ)
 
+/-- The **call payoff on an observable** `u`: `max (u − K) 0`. The underlying's own call
+(`Contracts.europeanCallPayoff`) is the call on its observation, and a caplet's is the call on an
+observed rate. -/
+abbrev Payoff.call (u : Payoff ι) (K : ℝ) : Payoff ι := .max (.sub u (.const K)) (.const 0)
+
+/-- The **put payoff on an observable** `u`: `max (K − u) 0`. -/
+abbrev Payoff.put (u : Payoff ι) (K : ℝ) : Payoff ι := .max (.sub (.const K) u) (.const 0)
+
+/-- **Put–call parity for payoffs**: on every scenario, the call less the put on an observable `u`
+pays `u − K`, since `(x)⁺ − (−x)⁺ = x`. -/
+theorem Payoff.eval_call_sub_put (s : Scenario ι) (u : Payoff ι) (K : ℝ) :
+    (u.call K).eval s - (u.put K).eval s = u.eval s - K := by
+  have h := max_zero_sub_max_neg_zero_eq_self (u.eval s - K)
+  rw [neg_sub] at h
+  exact h
+
 /-- The `(underlying, date)` observations a `Payoff` reads, found syntactically. An
 over-approximation: `Payoff.mul (.const 0) (.obs i t)` evaluates to `0` on every scenario, yet
 lists `(i, t)`. -/
@@ -217,6 +245,11 @@ theorem Contract.pathPV_payAtHit_of_eq_top (D : ℝ≥0 → ℝ) (s : Scenario �
     (a : Payoff ι) (h : s.hitTime i A = ⊤) : (Contract.payAtHit i A a).pathPV D s = 0 := by
   simp [pathPV, cashflows, h]
 
+/-- The present value of a single payment is the discount factor times the payoff. -/
+theorem Contract.pathPV_pay (D : ℝ≥0 → ℝ) (s : Scenario ι) (t : ℝ≥0) (a : Payoff ι) :
+    (Contract.pay t a).pathPV D s = D t * a.eval s := by
+  simp [pathPV, cashflows]
+
 theorem Contract.pathPV_both (D : ℝ≥0 → ℝ) (s : Scenario ι)
     (a b : Contract ι) :
     (Contract.both a b).pathPV D s = a.pathPV D s + b.pathPV D s := by
@@ -234,6 +267,142 @@ discounting the undiscounted present value by `a`. -/
 theorem Contract.pathPV_const (a : ℝ) (s : Scenario ι) (c : Contract ι) :
     c.pathPV (fun _ ↦ a) s = a * c.pathPV (fun _ ↦ 1) s := by
   simp [pathPV, List.sum_map_mul_left]
+
+/-! ### Static equivalence -/
+
+/-- **Static equivalence** of contracts: `a ≈ b` when they have the same present value along
+every scenario under every discount function, so that however the future turns out and however it
+is discounted, holding one is holding the other. It needs no model: equivalent contracts have the
+same value under every measure, deflator and model (`Contract.value_eq_of_equiv`), hence the same
+price in every market (`Market.price_eq_of_equiv`). The static parities are equivalences. The
+discount ranges over every function, not only positive decreasing curves: that is stronger than
+the equivalence a no-arbitrage argument needs, and every parity here holds at that strength. -/
+instance Contract.setoid : Setoid (Contract ι) where
+  r a b := ∀ D s, a.pathPV D s = b.pathPV D s
+  iseqv := ⟨fun _ _ _ ↦ rfl, fun h D s ↦ (h D s).symm, fun h h' D s ↦ (h D s).trans (h' D s)⟩
+
+theorem Contract.equiv_iff {a b : Contract ι} : a ≈ b ↔ ∀ D s, a.pathPV D s = b.pathPV D s :=
+  Iff.rfl
+
+/-- Static equivalence is a congruence for `both`: a portfolio of equivalent legs is equivalent. -/
+theorem Contract.both_congr {a a' b b' : Contract ι} (ha : a ≈ a') (hb : b ≈ b') :
+    a.both b ≈ a'.both b' := fun D s ↦ by
+  rw [pathPV_both, pathPV_both, ha D s, hb D s]
+
+/-- Static equivalence is a congruence for `scale`. -/
+theorem Contract.scale_congr (r : ℝ) {a a' : Contract ι} (ha : a ≈ a') :
+    a.scale r ≈ a'.scale r := fun D s ↦ by
+  rw [pathPV_scale, pathPV_scale, ha D s]
+
+/-- **Put–call parity on an observable**, statically: a payment of the call on `u` is a payment of
+the put on `u` together with a payment of `u − K`, on every scenario under every discount. The
+European call on an underlying and the caplet on an observed rate are two instances. -/
+theorem Contract.pay_call_equiv (T : ℝ≥0) (u : Payoff ι) (K : ℝ) :
+    Contract.pay T (u.call K)
+      ≈ (Contract.pay T (u.put K)).both (Contract.pay T (u.sub (.const K))) := fun D s ↦ by
+  have h := Payoff.eval_call_sub_put s u K
+  have e : (u.sub (.const K)).eval s = u.eval s - K := rfl
+  rw [pathPV_both, pathPV_pay, pathPV_pay, pathPV_pay, e]
+  linear_combination D T * h
+
+/-! ### Contracts up to static equivalence form a real vector space -/
+
+/-- **Contracts up to static equivalence**: the quotient of `Contract ι` by `≈`. Since `pathPV` is
+additive over `both`, homogeneous over `scale` and `zero` pays nothing, the classes form a real
+vector space (`Contract.Static.instModule`), embedded by `pathPV` in the functions
+`(ℝ≥0 → ℝ) → Scenario ι → ℝ` (`Contract.Static.pvₗ_injective`). Addition is `both`, scalar
+multiplication is `scale`, and the zero is `Contract.zero`. -/
+abbrev Contract.Static (ι : Type*) : Type _ := Quotient (Contract.setoid (ι := ι))
+
+namespace Contract.Static
+
+/-- The static class of a contract. -/
+abbrev mk (c : Contract ι) : Static ι := Quotient.mk _ c
+
+theorem mk_eq_mk {a b : Contract ι} : mk a = mk b ↔ a ≈ b :=
+  ⟨Quotient.exact, Quotient.sound⟩
+
+instance : Zero (Static ι) := ⟨mk .zero⟩
+
+instance : Add (Static ι) :=
+  ⟨Quotient.map₂ Contract.both fun _ _ ha _ _ hb ↦ Contract.both_congr ha hb⟩
+
+instance : SMul ℝ (Static ι) :=
+  ⟨fun r ↦ Quotient.map (Contract.scale r) fun _ _ h ↦ Contract.scale_congr r h⟩
+
+theorem zero_def : (0 : Static ι) = mk .zero := rfl
+
+theorem mk_both (a b : Contract ι) : mk (a.both b) = mk a + mk b := rfl
+
+theorem mk_scale (r : ℝ) (a : Contract ι) : mk (a.scale r) = r • mk a := rfl
+
+/-- The present value of a class along every scenario under every discount function. -/
+noncomputable def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
+  Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
+
+theorem pv_injective : Function.Injective (pv (ι := ι)) := by
+  intro x y
+  refine Quotient.inductionOn₂ x y fun a b h ↦ Quotient.sound fun D s ↦ ?_
+  exact congrFun (congrFun h D) s
+
+theorem pv_zero : pv (0 : Static ι) = 0 := funext fun D ↦ funext fun s ↦ by
+  change (Contract.zero : Contract ι).pathPV D s = 0
+  simp [Contract.pathPV, Contract.cashflows]
+
+theorem pv_add (x y : Static ι) : pv (x + y) = pv x + pv y := by
+  refine Quotient.inductionOn₂ x y fun a b ↦ ?_
+  funext D s
+  exact Contract.pathPV_both D s a b
+
+theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
+  refine Quotient.inductionOn x fun a ↦ ?_
+  funext D s
+  exact Contract.pathPV_scale D s r a
+
+instance : Neg (Static ι) := ⟨fun x ↦ (-1 : ℝ) • x⟩
+
+instance : Sub (Static ι) := ⟨fun x y ↦ x + -y⟩
+
+theorem pv_neg (x : Static ι) : pv (-x) = -pv x := by
+  change pv ((-1 : ℝ) • x) = _
+  rw [pv_smul, neg_one_smul]
+
+theorem pv_sub (x y : Static ι) : pv (x - y) = pv x - pv y := by
+  change pv (x + -y) = _
+  rw [pv_add, pv_neg, sub_eq_add_neg]
+
+/-- **Contracts up to static equivalence are an additive group**, and with `instModule` a vector
+space: transported along the injection `pv` into the functions of discount and scenario. The
+negative of a class is its `scale (-1)`. -/
+noncomputable instance instAddCommGroup : AddCommGroup (Static ι) :=
+  letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
+  letI : SMul ℤ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
+  Function.Injective.addCommGroup pv pv_injective pv_zero pv_add pv_neg pv_sub
+    (fun x n ↦ by
+      change pv ((n : ℝ) • x) = n • pv x
+      rw [pv_smul, Nat.cast_smul_eq_nsmul])
+    fun x n ↦ by
+      change pv ((n : ℝ) • x) = n • pv x
+      rw [pv_smul, Int.cast_smul_eq_zsmul]
+
+noncomputable instance instModule : Module ℝ (Static ι) :=
+  Function.Injective.module ℝ ⟨⟨pv, pv_zero⟩, pv_add⟩ pv_injective pv_smul
+
+/-- **The present value, as a linear map on the classes**: `pathPV` is additive over `both` and
+homogeneous over `scale`. It is injective (`pv_injective`): two contracts have the same class iff
+they have the same present value along every path under every discount. -/
+noncomputable def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario ι → ℝ where
+  toFun := pv
+  map_add' := pv_add
+  map_smul' r x := pv_smul r x
+
+theorem pvₗ_injective : Function.Injective (pvₗ (ι := ι)) := pv_injective
+
+/-- The present value of the class of a contract is its `pathPV`. -/
+theorem pvₗ_mk (c : Contract ι) (D : ℝ≥0 → ℝ) (s : Scenario ι) :
+    pvₗ (mk c) D s = c.pathPV D s := rfl
+
+end Contract.Static
 
 /-! ### Two scenarios that agree where the contract looks -/
 

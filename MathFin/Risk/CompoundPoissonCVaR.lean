@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Analysis.IdentDistribSum
 public import MathFin.Probability.Jumps.CompoundPoissonMGF
+public import MathFin.Probability.Jumps.CompoundSum
 public import MathFin.Risk.ExpectedShortfall
 public import MathFin.Risk.StopLossGap
 
@@ -33,12 +34,14 @@ by the Rockafellar–Uryasev theorem, once `L` is known to be integrable:
 
 ## Main results
 
-* `integrable_compoundPoisson` — the aggregate loss is integrable.
+* `integrable_compoundPoisson` — the aggregate loss is integrable
+  (`Probability/Jumps/CompoundSum.lean`).
 * `isLeast_rockafellarUryasev_compoundPoisson` — `ES_α(L)` is the least value of the objective.
 * `expectedShortfall_compoundPoisson_eq` — `ES_α(L) = VaR_α(L) + (1 − α)⁻¹ 𝔼[(L − VaR_α(L))⁺]`.
 * `integral_max_sub_compoundPoisson` — the Poisson-mixture expansion of `𝔼[(L − c)⁺]`.
 * `integral_max_sub_compoundPoisson_eq_tsum` — the same as a series over the claim count.
-* `ae_lattice_compoundPoisson` — lattice claims have a lattice aggregate.
+* `ae_lattice_compoundSum` — lattice claims have a lattice aggregate
+  (`Probability/Jumps/CompoundSum.lean`).
 * `integral_max_sub_succ_mul_compoundPoisson` — the stop-loss recursion for lattice claims.
 * `isLeast_rockafellarUryasev_compoundPoisson_lattice` — `ES_α(L)` is the least objective value over
   the lattice retentions.
@@ -49,7 +52,7 @@ by the Rockafellar–Uryasev theorem, once `L` is known to be integrable:
   Tools*][McNeilFreyEmbrechts], Section 8.2
 * [Rockafellar and Uryasev (2000)][RockafellarUryasev2000]
 * [Rockafellar and Uryasev (2002)][RockafellarUryasev2002]
-* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Thm 9.3
+* [Klugman, Panjer and Willmot, *Loss Models*][KlugmanPanjerWillmot], Ch. 9
 
 ## Tags
 
@@ -67,21 +70,6 @@ open scoped NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {lam : ℝ≥0} {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
 
-omit [IsProbabilityMeasure μ] in
-/-- **A compound-Poisson aggregate of lattice claims is a lattice variable**: if every claim `Xᵢ`
-lies in `hℤ` almost surely, so does `∑_{i<N} Xᵢ`. -/
-theorem ae_lattice_compoundPoisson {h : ℝ} (hlat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℤ, X i ω = k * h) :
-    ∀ᵐ ω ∂μ, ∃ n : ℤ, compoundSum N X ω = n * h := by
-  filter_upwards [ae_all_iff.2 hlat] with ω hω
-  have (m : ℕ) : ∃ n : ℤ, ∑ i ∈ Finset.range m, X i ω = n * h := by
-    induction m with
-    | zero => exact ⟨0, by simp⟩
-    | succ m ih =>
-      obtain ⟨n, hn⟩ := ih
-      obtain ⟨k, hk⟩ := hω m
-      exact ⟨n + k, by rw [Finset.sum_range_succ, hn, hk]; push_cast; ring⟩
-  exact this (N ω)
-
 section Wald
 
 variable (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hX : Integrable (X 0) μ)
@@ -89,28 +77,6 @@ include hident hX
 
 variable (hN : HasLaw N (poissonMeasure lam) μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)
 include hN hNX
-
-/-- **The compound-Poisson aggregate loss is integrable** (Wald-type bound). For a claim count
-`N ∼ Poisson(λ)` independent of identically distributed integrable claims, `∑_{i<N} Xᵢ` is
-integrable. -/
-theorem integrable_compoundPoisson :
-    Integrable (compoundSum N X) μ := by
-  have hgm (n : ℕ) : Measurable fun x : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, x i := by fun_prop
-  have hY : AEMeasurable (fun ω i ↦ X i ω) μ := .of_eval fun i ↦ (hident i).aemeasurable_fst
-  have hS (n : ℕ) : Integrable (fun ω ↦ ∑ i ∈ Finset.range n, X i ω) μ :=
-    integrable_finsetSum _ fun i _ ↦ (hident i).integrable_iff.mpr hX
-  refine (integrable_comp_prodMk_iff_of_indepFun (g := fun p ↦ ∑ i ∈ Finset.range p.1, p.2 i)
-    hNX hN.aemeasurable hY
-    (measurable_from_prod_countable_right hgm).aestronglyMeasurable).mpr
-    (integrable_prod_map_of_countable hY hgm hS ?_)
-  rw [hN.map_eq]
-  refine ((PoissonPgf.integrable_natCast_poissonMeasure lam).mul_const
-    (∫ ω, |X 0 ω| ∂μ)).mono' Measurable.of_discrete.aestronglyMeasurable
-    (ae_of_all _ fun n ↦ ?_)
-  rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
-  simp only [Real.norm_eq_abs]
-  have hW := integral_abs_sum_le_of_identDistrib (s := Finset.range n) (fun i _ ↦ hident i) hX
-  rwa [Finset.card_range] at hW
 
 /-- **The Poisson-mixture expansion of the Rockafellar–Uryasev expectation.** For a claim count
 `N ∼ Poisson(λ)` independent of identically distributed integrable claims, `𝔼[(L − c)⁺]` is
@@ -182,7 +148,7 @@ theorem integral_max_sub_succ_mul_compoundPoisson {h : ℝ} (hh : 0 ≤ h)
     ∫ ω, max (compoundSum N X ω - (j + 1) * h) 0 ∂μ =
       ∫ ω, max (compoundSum N X ω - j * h) 0 ∂μ - h * μ.real {ω | j * h < compoundSum N X ω} :=
   integral_max_sub_succ_mul_of_lattice (integrable_compoundPoisson hident hX hN hNX) hh
-    (ae_lattice_compoundPoisson hlat) j
+    (ae_lattice_compoundSum hlat) j
 
 /-- **Expected shortfall of a compound-Poisson aggregate of lattice claims is the least
 Rockafellar–Uryasev value on the lattice**: if the claims lie in `hℤ` almost surely with `h > 0`
@@ -194,7 +160,7 @@ theorem isLeast_rockafellarUryasev_compoundPoisson_lattice {h : ℝ} (hh : 0 < h
         rockafellarUryasev (compoundSum N X) μ α (j * h))
       (expectedShortfall (compoundSum N X) μ α) :=
   isLeast_rockafellarUryasev_lattice (integrable_compoundPoisson hident hX hN hNX) hh
-    (ae_lattice_compoundPoisson hlat) hα
+    (ae_lattice_compoundSum hlat) hα
 
 end Wald
 

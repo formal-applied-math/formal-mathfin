@@ -3,7 +3,11 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PATH="/root/.elan/bin:${PATH}"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Fall back to Ubuntu's Azure mirror when a runner cannot reach the default archive.
+RUN if ! apt-get update --error-on=any; then \
+        sed -Ei 's@(archive|security)\.ubuntu\.com/ubuntu@azure.archive.ubuntu.com/ubuntu@g' \
+            /etc/apt/sources.list.d/ubuntu.sources && apt-get update --error-on=any; \
+    fi && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     git \
@@ -44,6 +48,7 @@ COPY MathFinTest/ MathFinTest/
 COPY MathFinFrontier/ MathFinFrontier/
 COPY MathFinTools/ MathFinTools/
 COPY Palomar/ Palomar/
+COPY Catedra/ Catedra/
 RUN elan toolchain install "$(cat lean-toolchain)" \
     && lean --version \
     && lake --version \

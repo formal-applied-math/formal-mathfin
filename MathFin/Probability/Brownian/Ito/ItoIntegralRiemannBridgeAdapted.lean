@@ -38,6 +38,10 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonLocality (stepSP)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
+    ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 namespace ItoIntegralRiemannBridge
 
@@ -200,29 +204,31 @@ theorem itoIntegralCLM_of_bdd_adapted_cont (hBmeas : ∀ t, Measurable (B t))
         (processToLp (μ := μ) T hBmeas hadap hcont hbdd))) := by
   set f : ℕ → ℝ≥0 × Ω → ℝ := fun n ↦ Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val with hf
   set gθ_fn : ℝ≥0 × Ω → ℝ := Function.uncurry θ with hgθ
-  have hf_memLp : ∀ n, MemLp (f n) 2 (trimMeasure (μ := μ) T hBmeas) :=
-    fun n ↦ memLp_uncurry_trimMeasure T hBmeas _
-  have hgθ_memLp : MemLp gθ_fn 2 (trimMeasure (μ := μ) T hBmeas) :=
+  have hf_memLp : ∀ n, MemLp (f n) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    fun n ↦ memLp_uncurry_trimMeasureT T (natFiltration hBmeas) _
+  have hgθ_memLp : MemLp gθ_fn 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
     memLp_uncurry_of_bdd_adapted_cont T hBmeas hadap hcont hbdd
-  -- `trimMeasure` is supported on `(0,T] × Ω`
-  have hsupp := ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas
+  -- `trimMeasureT` is supported on `(0,T] × Ω`
+  have hsupp := ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)
   -- the uncurried step functions converge a.e. to `θ` (cell collapse + path continuity)
-  have hae_conv : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+  have hae_conv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       Tendsto (fun n ↦ f n z) atTop (𝓝 (gθ_fn z)) := by
     filter_upwards [hsupp] with z hz
     exact tendsto_uncurry_stepσ hBmeas hadap hbdd T hz (hcont z.2).continuousWithinAt
   -- uniform bound `|f n| ≤ C` a.e.
-  have hf_bdd : ∀ n, ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas), |f n z| ≤ C := fun n ↦ by
+  have hf_bdd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), |f n z| ≤ C := fun n ↦
+      by
     filter_upwards [hsupp] with z hz
     exact abs_uncurry_stepσ_le hBmeas hadap hbdd T n hz z.2
   -- L² convergence of the integrals (dominated convergence, bound `(2C)²`)
-  have hint : Tendsto (fun n ↦ ∫ z, (f n z - gθ_fn z) ^ 2 ∂(trimMeasure (μ := μ) T hBmeas))
+  have hint : Tendsto (fun n ↦ ∫ z, (f n z - gθ_fn z) ^ 2
+      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
       atTop (𝓝 0) := by
-    have hlim : ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+    have hlim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         Tendsto (fun n ↦ (f n z - gθ_fn z) ^ 2) atTop (𝓝 ((fun _ ↦ (0 : ℝ)) z)) := by
       filter_upwards [hae_conv] with z hz
       simpa using ((hz.sub_const (gθ_fn z)).pow 2)
-    have hbnd : ∀ n, ∀ᵐ z ∂(trimMeasure (μ := μ) T hBmeas),
+    have hbnd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
         ‖(f n z - gθ_fn z) ^ 2‖ ≤ (2 * C) ^ 2 := by
       intro n
       filter_upwards [hf_bdd n, hsupp] with z hzb hz

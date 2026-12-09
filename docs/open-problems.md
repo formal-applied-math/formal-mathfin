@@ -54,7 +54,7 @@ to expiry `τ > 0`, where `B` is the exercise boundary of the American put on a 
 motion with drift `r − q`. The theorems are
 `MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
 `brownianUsualStockBoundary_strictConvexOn` in
-`MathFin/Models/BlackScholes/American/Stopping/PhysicalBoundaryConvexity.lean`, from Robert
+`MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
 Martin's proof ([#212](https://github.com/formal-applied-math/formal-mathfin/pull/212)). Convexity
 is in the chord sense; `C²` regularity is not claimed, and for `q > r` the boundary is known not
 to be convex.
@@ -65,8 +65,10 @@ to be convex.
 in `(a,b,ρ,m,σ)` that holds exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the variance is positive and
 `g(k) ≥ 0` for every `k`. `extendedCertificateFormula_iff_bsSmile_convex` extends it to `σ = 0`
 and to convexity of the smiled call, and `butterflyFreeFormula_iff_isNormalizedCallPrice` adds the
-tail condition, all in `MathFin/Models/ModelFree/SVI/`. The formula is built by Hermite's
-trace-form signatures and is not expanded into a list of inequalities. Constructing the
+tail condition, all in `MathFin/Models/ModelFree/SVI/` (by role: `Parametrisation/`, `Durrleman/`,
+`Certificate/`, `Market/`). The formula is built by Hermite's trace-form signatures, whose general
+algebra (sign variations, companion and Hermite matrices, trace-form signatures) is in
+`MathFin/Probability/Analysis/RealRoots/`, and is not expanded into a list of inequalities. Constructing the
 risk-neutral law from such a call price function is not formalised.
 
 ### 3. Multidimensional shadow prices under transaction costs
@@ -146,11 +148,13 @@ as a *bracketed gap in a mature theory*, not the pristine open problem the
 Uniqueness, or a counterexample, for physical solutions of the supercooled Stefan problem when
 jumps accumulate at time zero.
 
-### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: [MF-OP-008](research-problems/README.md)
+### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: solved ([MF-OP-008](research-problems/README.md))
 
-Whether the affine equilibrium is unique among Borel strategies. A resolution is reported and
-unchecked; the statement is `MathFinFrontier.kyle_equilibrium_unique`. The continuous-time
-Kyle–Back question needs its own exact hypotheses and is not catalogued.
+Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
+equilibrium is the only one. The theorem is `MathFin.kyleEquilibrium_unique` in
+`MathFin/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
+708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+catalogued.
 
 ### 10. Microfoundation of the square-root impact law
 **Class A · "one of the most fascinating puzzles in finance"**

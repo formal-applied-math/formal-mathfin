@@ -96,7 +96,7 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     simpa using BSCallHyp.of_isPreBrownian Q B hB.toIsPreBrownianReal hS₀ one_pos hσ hT
   have hZ₂ : BSCallHyp Q 1 α r σ ((T : ℝ) - (t₁ : ℝ))
       (fun ω ↦ (B T ω - B t₁ ω) / Real.sqrt ((T : ℝ) - (t₁ : ℝ))) :=
-    ⟨one_pos, hα, hσ, sub_pos.2 hτ, hZlaw⟩
+    ⟨⟨one_pos, hσ, sub_pos.2 hτ, hZlaw⟩, hα⟩
   have hint₁ : Integrable (fun ω ↦ pathAssets S_0 r σ B () t₁ ω) Q := by
     rw [funext fun ω ↦ pathAssets_eq_bsTerminal B ht₁ S_0 r σ ω]
     exact integrable_bsTerminal hZ₁.Z_law S_0 r σ (t₁ : ℝ)

@@ -33,7 +33,7 @@
       "description": "Under CRR parameterization (u_n = e^{σ √Δt}, d_n = e^{-σ √Δt}, Δt = T/n), the risk-neutral up-probability p_n = (e^{rΔt} - d_n)/(u_n - d_n) satisfies p_n · u_n + (1 - p_n) · d_n = e^{rΔt}. The discrete-time discounted asset is a Q-martingale at each step. Exact algebraic identity, not asymptotic.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Binomial.CRRConvergence\n\nopen MathFin\n\n/-- CRR one-step risk-neutral martingale identity. -/\ntheorem crr_one_step_martingale_identity {σ T r : ℝ} {n : ℕ}\n    (h_du : crrDown σ T n < crrUp σ T n) :\n    crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n\n      = Real.exp (crrPerStepRate r T n) :=\n  MathFin.crr_one_step_martingale h_du\n"
+        "lean": "import MathFin.Models.Binomial.CRRConvergence\n\nopen MathFin\n\n/-- CRR one-step risk-neutral martingale identity. -/\ntheorem crr_one_step_martingale_identity {σ T r : ℝ} {n : ℕ}\n    (h_du : crrDown σ T n < crrUp σ T n) :\n    crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n\n      = Real.exp (crrPerStepRate r T n) :=\n  MathFin.crrUpProb_mul_up_add_of_lt (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n) h_du\n"
       },
       "metadata": {
         "chapter": 9,
@@ -164,77 +164,33 @@
       }
     },
     {
-      "id": "mf-american-intrinsic-bound",
-      "name": "American Option ≥ Intrinsic",
-      "description": "Along every coin-flip path the discounted intrinsic payoff is dominated by the discounted American value: e^(−rk)·g(S_k(ω)) ≤ e^(−rk)·americanPrice(N−k, S_k(ω)) — the dominance clause of the Snell-envelope characterization at path level, routed through the identification theorem rather than the scalar Bellman max (the American case E = univ of the exercise-set statement discounted_intrinsic_le_bermudanPrice).",
+      "id": "mf-crr-bs-digital-convergence",
+      "name": "CRR to Black–Scholes: Cash-or-Nothing Call Price Convergence",
+      "description": "For positive spot, strike, volatility and maturity, the n-step Cox–Ross–Rubinstein price of the payoff 1 on strict exercise S_T > K converges to e^{−rT} Φ(d₂) as n tends to infinity, assuming no arbitrage for every n ≥ 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Binomial.American\nimport MathFin.Models.Binomial.SnellEnvelope\n\nopen MathFin\n\ntheorem discounted_intrinsic_le_americanPrice_thm\n    (u d r : ℝ) (g : ℝ → ℝ) (S₀ : ℝ) (N k : ℕ) (ω : ℕ → Bool) :\n    Real.exp (-r * k) * g (MathFin.spotPath S₀ u d k ω)\n      ≤ Real.exp (-r * k) * MathFin.americanPrice u d r g (N - k)\n          (MathFin.spotPath S₀ u d k ω) :=\n  MathFin.discounted_intrinsic_le_bermudanPrice Set.univ u d r g S₀ (N := N) (k := k)\n    (Or.inr (Set.mem_univ _)) ω\n"
+        "lean": "import MathFin.Models.Binomial.CRRDigital\n\nopen MathFin Filter\nopen scoped Topology\n\n/-- The no-arbitrage CRR price of the unit cash-or-nothing call\nconverges to its Black–Scholes value. -/\ntheorem binomial_digital_call_price_tendsto_black_scholes {r σ T S₀ K : ℝ}\n    (hσ : 0 < σ) (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ binomialPrice (crrUp σ T n) (crrDown σ T n)\n        (crrPerStepRate r T n) ((Set.Ioi K).indicator (fun _ ↦ (1 : ℝ))) n S₀) atTop\n      (𝓝 (Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T))) :=\n  MathFin.binomialPrice_cash_or_nothing_tendsto_bs hσ hT hS₀ hK hna\n"
       },
       "metadata": {
         "chapter": 9,
-        "reference": "American option intrinsic bound (Shreve I 4.4)",
+        "reference": "CRR convergence and Black–Scholes cash-or-nothing call (Cox–Ross–Rubinstein 1979; Hull 26.10)",
         "citations": [
           {
-            "key": "ShreveSCFI",
-            "locator": "4.4"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full derivation (upgraded-properly 2026-06-04): the dominance clause of the Snell characterization at path level — the discounted intrinsic payoff e^{-rk}*g(S_k(omega)) is dominated by the discounted American value along every path, proved through the identification theorem snellAux_eq_discounted_bermudanPrice (an induction over the tree, Models/Binomial/SnellEnvelope.lean), not by le_max on the Bellman definition. Honest scope: this clause is the elementary corner of the characterization; the depth lives in the sibling clauses (supermartingale property, adaptedness, minimality over arbitrary path-processes) proved in the same module — see mf-american-supermartingale. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-american-supermartingale",
-      "name": "American Value Process is a Supermartingale (Snell Envelope)",
-      "description": "The discounted American value process X_k(ω) = e^(−rk)·americanPrice(N−k, S_k(ω)) on coin-flip paths is a supermartingale under the risk-neutral node average: q·X_{k+1}(up) + (1−q)·X_{k+1}(down) ≤ X_k — the conditional-expectation form E[X_{k+1}|ℱ_k] ≤ X_k on the finite tree, via the identification snellAux = e^(−rk)·americanPrice: the discounted American value is the Snell envelope of the discounted payoff.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.American\nimport MathFin.Models.Binomial.SnellEnvelope\n\nopen MathFin\n\ntheorem discounted_americanPrice_supermartingale_thm\n    (u d r : ℝ) (g : ℝ → ℝ) (S₀ : ℝ) {N k : ℕ} (hk : k < N) (ω : ℕ → Bool) :\n    MathFin.crrUpProb u d r * (Real.exp (-r * (k + 1 : ℕ)) *\n        MathFin.americanPrice u d r g (N - (k + 1))\n          (MathFin.spotPath S₀ u d (k + 1) (Function.update ω k true)))\n      + (1 - MathFin.crrUpProb u d r) * (Real.exp (-r * (k + 1 : ℕ)) *\n        MathFin.americanPrice u d r g (N - (k + 1))\n          (MathFin.spotPath S₀ u d (k + 1) (Function.update ω k false)))\n      ≤ Real.exp (-r * k) * MathFin.americanPrice u d r g (N - k)\n          (MathFin.spotPath S₀ u d k ω) :=\n  MathFin.discounted_bermudanPrice_supermartingale Set.univ u d r g S₀ hk ω\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "American supermartingale property (Shreve I 4.4, Hull 21.5)",
-        "citations": [
-          {
-            "key": "ShreveSCFI",
-            "locator": "4.4"
+            "key": "CoxRossRubinstein1979"
           },
           {
             "key": "Hull",
-            "locator": "21.5"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full derivation (upgraded-properly 2026-06-04): the genuine path-process supermartingale property of the discounted American value X_k(omega) = e^{-rk}*americanPrice(N-k, S_k(omega)) on coin-flip paths — q*X_{k+1}(up) + (1-q)*X_{k+1}(down) <= X_k, the explicit node-average form of E[X_{k+1}|F_k] (which on a finite tree IS the conditional expectation; same pathwise idiom as Models/Binomial/MartingaleRepresentation.lean). Proved via the identification theorem snellAux_eq_discounted_bermudanPrice (the scalar Bellman recursion is the Markov instance of the path-space Snell envelope) in Models/Binomial/SnellEnvelope.lean, where the FULL Snell characterization lives: payoff dominance, supermartingale, adaptedness (pathAdaptedAt clauses), and minimality over arbitrary path-processes (bermudanPrice_snell_minimal). Replaces the former le_max-on-the-Bellman-def shadow. Axioms-clean. The entry is the American case E = univ of discounted_bermudanPrice_supermartingale, which holds for every early-exercise step set."
-      }
-    },
-    {
-      "id": "mf-american-ge-european",
-      "name": "American ≥ European",
-      "description": "Under BinomialNoArb u d r, binomialPrice ≤ americanPrice for the same intrinsic g. The American option dominates the European with the same payoff — the early-exercise feature can only add value.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.Bermudan\n\nopen MathFin\n\ntheorem american_ge_european_thm {u d r : ℝ} (h : MathFin.BinomialNoArb u d r)\n    (g : ℝ → ℝ) (n : ℕ) (S : ℝ) :\n    MathFin.binomialPrice u d r g n S ≤ MathFin.americanPrice u d r g n S :=\n  MathFin.bermudanPrice_mono h g (Set.empty_subset _) n S\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "American ≥ European (Hull 11.5, Shreve I 4.4)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.5"
-          },
-          {
-            "key": "ShreveSCFI",
-            "locator": "4.4"
+            "locator": "26.10"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: monotonicity of the tree price in the early-exercise step set (bermudanPrice_mono, Models/Binomial/Bermudan.lean) for the sets empty subset univ, i.e. European = bermudanPrice with E empty and American = bermudanPrice with E = univ. The monotonicity is an instance of Snell minimality: the American price is a supermartingale dominating the payoff at maturity, so it dominates the European envelope. Axioms-clean."
+        "formalization_scope": "The theorem concerns the unit cash-or-nothing call with strict exercise, positive spot, strike, volatility and maturity, and no arbitrage at all positive tree sizes. Portmanteau applies to the log-return exercise half-line because its singleton frontier is null under the nondegenerate Gaussian. The recursive price is the discounted probability of exercise, and the standardized limiting Gaussian gives the stated Black–Scholes value. The no-arbitrage hypothesis on every positive-step tree is a hypothesis of the theorem; binomialNoArb_crr discharges it for all n > 0 when |r|·√T < σ, and the condition is sufficient, not necessary. The same limit through the contract tower, with the no-arbitrage hypothesis derived from |r|·√T < σ, is tendsto_binomial_value_digitalCall (entry mf-contract-binomial-to-black-scholes-digital).",
+        "provenance": {
+          "source": "mathfin",
+          "issue": 618,
+          "note": "The formalization was substantially AI-assisted using OpenAI Codex, following the proof route proposed in issue #618."
+        }
       }
     },
     {
@@ -286,32 +242,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Substitutes h_n = √(T/n) into the h-form tendsto_crr_drift_quotient, scales by σT, and closes the algebraic residual via linear_combination over the identity n · (√(T/n))² = T. Lives in MathFin/Models/Binomial/DriftLimit.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-bermudan-sandwich",
-      "name": "Bermudan Sandwich: European ≤ Bermudan ≤ American",
-      "description": "On the CRR binomial tree with BinomialNoArb, for every early-exercise step set E, the European price binomialPrice is at most the Bermudan price bermudanPrice E, which is at most the American price americanPrice, at every number of steps and every spot (all three are the one Bellman recursion bermudanPrice at E = empty, E, univ).",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.Bermudan\n\nopen Real\nopen MathFin\n\ntheorem bermudan_sandwich_thm {u d r : ℝ} (h : BinomialNoArb u d r)\n    (g : ℝ → ℝ) (E : Set ℕ) (n : ℕ) (S : ℝ) :\n    binomialPrice u d r g n S ≤ bermudanPrice E u d r g n S ∧\n      bermudanPrice E u d r g n S ≤ americanPrice u d r g n S :=\n  MathFin.binomialPrice_le_bermudanPrice_le_americanPrice h g E n S\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Bermudan sandwich (Hull 26.6, Rogers-Williams Vol 2)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "26.6"
-          },
-          {
-            "key": "RogersWilliams",
-            "locator": "Vol 2"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the price-tree sandwich binomialPrice <= bermudanPrice E <= americanPrice (binomialPrice_le_bermudanPrice_le_americanPrice, Models/Binomial/Bermudan.lean), from monotonicity of bermudanPrice in the exercise set (bermudanPrice_mono), itself an instance of Snell minimality (bermudanPrice_le_of_supermartingale_dominating). The abstract Finset.sup' form (bermudan_sandwich) is a separate lemma not stated in this entry. Axioms-clean."
       }
     },
     {
@@ -513,52 +443,6 @@
       }
     },
     {
-      "id": "mf-binomial-american-call-eq-european",
-      "name": "American Call Equals European Call in the Binomial Tree (No Dividends)",
-      "domain": "mathematical_finance",
-      "description": "In the n-step binomial tree with 0 < d < e^r < u, a nonnegative per-step rate r ≥ 0 and strike K ≥ 0, the American call price on a non-dividend-paying stock (backward induction with the Bellman maximum of exercise value and continuation value) equals the European call price at every step n and spot S: early exercise never adds value. The one-period continuation dominates the intrinsic value by Jensen's inequality for (·)⁺, the martingale identity qu + (1−q)d = e^r and e^{−r}K ≤ K; induction on n lifts it.",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.MertonAmericanCallTree\n\nopen MathFin\n\n/-- **American call = European call in the binomial tree.** Re-export of\n`MathFin.americanCallPrice_eq_binomialPrice`. -/\ntheorem binomial_american_call_eq_european {u d r K : ℝ} (h : BinomialNoArb u d r)\n    (hr : 0 ≤ r) (hK : 0 ≤ K) (n : ℕ) (S : ℝ) :\n    americanPrice u d r (fun S' ↦ max (S' - K) 0) n S =\n      binomialPrice u d r (fun S' ↦ max (S' - K) 0) n S :=\n  americanCallPrice_eq_binomialPrice h hr hK n S\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, Springer (2004), §4.5; R. C. Merton, Theory of Rational Option Pricing, Bell J. Econ. Manag. Sci. 4(1) (1973) 141–183",
-        "citations": [
-          {
-            "key": "ShreveSCFI",
-            "locator": "§4.5"
-          },
-          {
-            "key": "Merton1973"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.americanCallPrice_eq_binomialPrice (MathFin/Models/Binomial/MertonAmericanCallTree.lean): the case E = univ of bermudanCallPrice_eq_binomialPrice, proved by the Snell minimality of bermudanPrice E against the European price process (a martingale above the payoff, by induction from call_one_period_continuation_dominates_intrinsic), and bermudanPrice_mono for the exercise sets empty subset E (Models/Binomial/Bermudan). SCOPE: the discrete tree, no dividends, r ≥ 0, K ≥ 0. The continuous-time American = European statement is not part of this entry (mf-merton-1973-no-early-exercise proves the strict dominance bsV > S₀ − K only)."
-      }
-    },
-    {
-      "id": "mf-crr-american-call-tendsto-bs",
-      "name": "CRR American Call Converges to the Black–Scholes Call",
-      "domain": "mathematical_finance",
-      "description": "On the Cox–Ross–Rubinstein tree (u = e^{σ√(T/n)}, d = e^{−σ√(T/n)}, per-step rate rT/n) with r ≥ 0, σ, T, S₀, K > 0 and no-arbitrage at every step n ≥ 1, the n-step American call price on a non-dividend-paying stock converges as n → ∞ to the Black–Scholes European call price S₀Φ(d₁) − Ke^{−rT}Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ (binomialNoArb_crr). A statement about the tree prices: a continuous-time American call value is not defined or identified here.",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.MertonAmericanCallTree\n\nopen MathFin Filter\nopen scoped Topology\n\n/-- **The CRR American call converges to the Black–Scholes call.** Re-export of\n`MathFin.crr_americanCall_tendsto_bs`. -/\ntheorem crr_american_call_tendsto_black_scholes {r σ T S₀ K : ℝ} (hr : 0 ≤ r) (hσ : 0 < σ)\n    (hT : 0 < T) (hS₀ : 0 < S₀) (hK : 0 < K)\n    (hna : ∀ n, 0 < n → BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)) :\n    Tendsto (fun n : ℕ ↦ americanPrice (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n)\n        (fun x ↦ max (x - K) 0) n S₀) atTop\n      (𝓝 (S₀ * Phi (bsd1 S₀ K r σ T) - K * Real.exp (-(r * T)) * Phi (bsd2 S₀ K r σ T))) :=\n  crr_americanCall_tendsto_bs hr hσ hT hS₀ hK hna\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financial Econ. 7 (1979) 229–263",
-        "citations": [
-          {
-            "key": "CoxRossRubinstein1979"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.crr_americanCall_tendsto_bs (MathFin/Models/Binomial/MertonAmericanCallTree.lean): for n ≥ 1 the American and European CRR prices agree (americanCallPrice_eq_binomialPrice, the per-step rate rT/n being nonnegative), and the European prices converge to the closed form (binomialPrice_call_tendsto_bs_closed, Models/Binomial/CRRClosedForm). SCOPE: convergence of tree prices; no continuous-time optimal-stopping value is involved."
-      }
-    },
-    {
       "id": "mf-crr-log-return-moments-limit",
       "name": "Mean and Variance of the CRR Log-Return Law Converge to the Black–Scholes Values",
       "domain": "mathematical_finance",
@@ -576,7 +460,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.crrRowLaw_moments_tendsto (MathFin/Models/Binomial/CRRDiscreteIto.lean). General lemmas there: bounded support propagates through convolution powers (ae_abs_le_convPow), and convPow ν k has mean k·E_ν[X] and variance k·Var_ν(X) (integral_id_convPow, variance_convPow, via Mathlib's integral_conv and variance_eq_sub). The CRR step has mean (2p_n − 1)σ√(T/n) and variance 4p_n(1 − p_n)σ²T/n; the limits are crr_drift_limit_n and crr_variance_limit. No no-arbitrage hypothesis: p_n → 1/2, so the step law is a probability measure for large n. SCOPE: first two moments; higher moments and rates are not covered."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.crrRowLaw_moments_tendsto (MathFin/Models/Binomial/CRRDiscreteIto.lean). General lemmas there: a law with a second moment keeps one through convolution powers (memLp_id_convPow, from memLp_two_id_conv), and convPow ν k has mean k·E_ν[X] and variance k·Var_ν(X) (integral_id_convPow, variance_convPow, via integral_id_conv and variance_id_conv in MathFin/Probability/Analysis/ConvolutionMoments.lean). The CRR step has mean (2p_n − 1)σ√(T/n) and variance 4p_n(1 − p_n)σ²T/n; the limits are crr_drift_limit_n and crr_variance_limit. No no-arbitrage hypothesis: p_n → 1/2, so the step law is a probability measure for large n. SCOPE: first two moments; higher moments and rates are not covered."
       }
     },
     {
@@ -778,7 +662,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure and price_market_pay_eq_binomialPrice in MathFin/Models/Binomial/Market.lean: the deflated spot of Binomial.market is the discounted spot after floor(t/h) steps (deflated_market), a martingale for the flip filtration under the risk-neutral coin flips (martingale_discountedSpot), hence for its time change along the step count (Martingale.comp, MathFin/Probability/Martingales/TimeChange.lean), and frozen at T (martingale_min_of_martingale); the two coin-flip laws are equivalent on the information of the first floor(T/h) flips (coinFlipMeasure_trim_equiv, from the n-flip Girsanov density map_flips_coinFlipMeasure_equiv), which is all Market.IsPricingMeasure asks; on grid dates the deflator e^(-rho floor(t/h)) is the binomial discount, so the price is Contract.value under the binomial model (price_market), which value_pay_eq_binomialPrice evaluates. Axioms-clean."
+        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure and price_market_pay_eq_binomialPrice in MathFin/Models/Binomial/Market.lean: the deflated spot of Binomial.market is the discounted spot after floor(t/h) steps (deflated_market), a martingale for the flip filtration under the risk-neutral coin flips (martingale_discountedSpot), hence for its time change along the step count (Martingale.indexComap, MathFin/Probability/Martingales/TimeChange.lean), and frozen at T (martingale_min_of_martingale); the two coin-flip laws are equivalent on the information of the first floor(T/h) flips (coinFlipMeasure_trim_equiv, from the n-flip Girsanov density map_flips_coinFlipMeasure_equiv), which is all Market.IsPricingMeasure asks; on grid dates the deflator e^(-rho floor(t/h)) is the binomial discount, so the price is Contract.value under the binomial model (price_market), which value_pay_eq_binomialPrice evaluates. Axioms-clean."
       }
     },
     {
@@ -800,7 +684,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. trim_eq_of_isPricingMeasure and price_pay_eq_binomialPrice_of_isPricingMeasure in MathFin/Models/Binomial/Market.lean: under a pricing measure the deflated spot frozen at T is a martingale along the step count, so the discounted spot frozen at step N is one for the flip filtration (Martingale.of_comp with the right inverse n -> n h); the law of the first N flips under Q is then an equivalent martingale measure of the N-period tree (isEMM_horizonSpot_map, MathFin/Models/Binomial/MultiPeriodFTAP.lean), which is the risk-neutral horizon law (IsEMM.eq_horizonMeasure, node by node); the restrictions to flipFiltration N agree, and the discounted payoff depends on the first N flips only (stronglyMeasurable_flipFiltration_iff), so its integral is the same under Q and under the risk-neutral law (integral_trim), where value_pay_eq_binomialPrice evaluates it. The physical law P is arbitrary. Axioms-clean."
+        "formalization_scope": "Full formal proof. trim_eq_of_isPricingMeasure and price_pay_eq_binomialPrice_of_isPricingMeasure in MathFin/Models/Binomial/Market.lean: under a pricing measure the deflated spot frozen at T is a martingale along the step count, so the discounted spot frozen at step N is one for the flip filtration (Martingale.of_indexComap with the right inverse n -> n h); the law of the first N flips under Q is then an equivalent martingale measure of the N-period tree (isEMM_horizonSpot_map, MathFin/Models/Binomial/MultiPeriodFTAP.lean), which is the risk-neutral horizon law (IsEMM.eq_horizonMeasure, node by node); the restrictions to flipFiltration N agree, and the discounted payoff depends on the first N flips only (stronglyMeasurable_flipFiltration_iff), so its integral is the same under Q and under the risk-neutral law (integral_trim), where value_pay_eq_binomialPrice evaluates it. The physical law P is arbitrary. Axioms-clean."
       },
       "code": {
         "lean": "import MathFin.Models.Binomial.Market\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- Every pricing measure of the binomial market at a horizon of `N` steps is the risk-neutral law\non the first `N` flips, and prices a European payoff at its tree price. -/\ntheorem binomial_market_unique_price {S₀ u d ρ h : ℝ} {q : ℝ≥0} (hq : q ≤ 1) (hS₀ : 0 < S₀)\n    (hna : BinomialNoArb u d ρ) (hqcrr : crrUpProb u d ρ = q) (hh : 0 < h)\n    {P Q : Measure (ℕ → Bool)} {T : ℝ≥0} {N : ℕ} (hTN : (T : ℝ) / h = N) {a : Payoff Unit}\n    {g : ℝ → ℝ} (hg : ∀ s : Scenario Unit, a.eval s = g (s () T))\n    (hQ : (market P S₀ u d ρ hh.le).IsPricingMeasure T Q) :\n    Q.trim (flipFiltration.le N) = (coinFlipMeasure q hq).trim (flipFiltration.le N) ∧\n      (market P S₀ u d ρ hh.le).price Q (.pay T a) = binomialPrice u d ρ g N S₀ :=\n  ⟨trim_eq_of_isPricingMeasure hq hS₀ hna hqcrr hh hTN hQ,\n    price_pay_eq_binomialPrice_of_isPricingMeasure hS₀ hna hh hTN hg hQ⟩\n"
@@ -829,79 +713,6 @@
       },
       "code": {
         "lean": "import MathFin.Models.Binomial.Market\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- The binomial market has a pricing measure exactly when `d < e^ρ < u`. -/\ntheorem binomial_market_ftap {S₀ u d ρ h : ℝ} (hS₀ : 0 < S₀) (hd : 0 < d) (hdu : d < u)\n    (hh : 0 < h) {p : ℝ≥0} (hp0 : 0 < p) (hp : p < 1) {T : ℝ≥0} {N : ℕ} (hN : 0 < N)\n    (hTN : (T : ℝ) / h = N) :\n    (∃ Q, (market (coinFlipMeasure p hp.le) S₀ u d ρ hh.le).IsPricingMeasure T Q)\n      ↔ BinomialNoArb u d ρ :=\n  exists_isPricingMeasure_iff hS₀ hd hdu hh hp0 hp hN hTN\n"
-      }
-    },
-    {
-      "id": "mf-binomial-american-price-snell-envelope",
-      "name": "The Binomial American Price Is the Snell Envelope Under the Market's Pricing Measure",
-      "domain": "mathematical_finance",
-      "description": "Under no-arbitrage, the risk-neutral coin flips (up-probability crrUpProb u d ρ = q) are a pricing measure (Market.IsPricingMeasure) of the binomial market with unit step up to the horizon N, for the physical law of i.i.d. flips going up with any probability 0 < p < 1; and under them the Snell envelope, for Mathlib's conditional expectation on the flip filtration with exercise at every date and horizon N, of the discounted intrinsic value e^{−ρn} g(Sₙ) along the spot path is at time 0, almost surely, the binomial American price americanPrice u d ρ g N S₀. The two facts share the measure; the American price is not written as a Market.price of a contract. No stopping-time supremum representation and no statement at later times.",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.American\nimport MathFin.Models.Binomial.Market\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- **The binomial American price is the Snell envelope under the market's pricing measure.**\nUnder no-arbitrage the risk-neutral coin flips price the binomial market with unit step up to the\nhorizon `N`, for any physical law of i.i.d. flips, and under them the Snell envelope of the\ndiscounted intrinsic value `e^{−ρn} g(Sₙ)` is at time `0` almost surely the American price. -/\ntheorem american_price_eq_snell_envelope {S₀ u d ρ : ℝ} {p q : ℝ≥0} (hq : q ≤ 1) (hp0 : 0 < p)\n    (hp : p < 1) (hna : BinomialNoArb u d ρ) (hqcrr : crrUpProb u d ρ = q) (g : ℝ → ℝ)\n    (N : ℕ) :\n    (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).IsPricingMeasure N\n        (coinFlipMeasure q hq) ∧\n      ∀ᵐ ω ∂coinFlipMeasure q hq,\n        snellEnvelope (coinFlipMeasure q hq) flipFiltration Set.univ\n          (fun n ω ↦ Real.exp (-ρ * n) * g (spotPath S₀ u d n ω)) N 0 ω\n        = americanPrice u d ρ g N S₀ :=\n  ⟨isPricingMeasure_coinFlipMeasure hq hna hqcrr S₀ zero_le_one hp0 hp N,\n    americanPrice_eq_snellEnvelope hq hqcrr g S₀ N⟩\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, Springer (2004), §4.4",
-        "citations": [
-          {
-            "key": "ShreveSCFI",
-            "locator": "§4.4"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure (MathFin/Models/Binomial/Market.lean) and americanPrice_eq_snellEnvelope (MathFin/Models/Binomial/American.lean), the exercise-everywhere case at time 0 of snellEnvelope_discounted_bermudanPrice. SCOPE: the equality is almost sure under coinFlipMeasure q; no supremum-over-stopping-times representation; uniqueness of the pricing measure on the horizon information (trim_eq_of_isPricingMeasure) is not used, so the envelope is stated under the risk-neutral flips, not under an arbitrary pricing measure. The no-arbitrage hypothesis is used only for the pricing-measure half."
-      }
-    },
-    {
-      "id": "mf-binomial-american-put-market-price",
-      "name": "The Binomial American Put Is the Market's American Price",
-      "domain": "mathematical_finance",
-      "description": "Under no-arbitrage, the risk-neutral coin flips (up-probability crrUpProb u d ρ = q) are a pricing measure of the binomial market with unit step up to the horizon N, for the physical law of i.i.d. flips going up with any probability 0 < p < 1; and under them the American price of the put in that market (Market.americanPrice of the exercise right t ↦ (K − S_t)⁺: the supremum, over all stopping rules of the market's filtration bounded by N, of the expected deflated exercise value) equals the binomial American put price of the Bellman recursion with N steps. The put only, at time 0; the American price is not shown to be a superhedging price.",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.AmericanMarket\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- **The binomial American put is the market's American price.** Under no-arbitrage the\nrisk-neutral coin flips price the binomial market with unit step up to the horizon `N`, and under\nthem the American price of the put in that market, the supremum over its stopping rules of the\nexpected deflated exercise value, is the Bellman price of the tree with `N` steps. -/\ntheorem binomial_american_put_market_price {S₀ u d ρ K : ℝ} {p q : ℝ≥0} (hq : q ≤ 1)\n    (hp0 : 0 < p) (hp : p < 1) (hna : BinomialNoArb u d ρ) (hqcrr : crrUpProb u d ρ = q)\n    (N : ℕ) :\n    (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).IsPricingMeasure N\n        (coinFlipMeasure q hq) ∧\n      (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).americanPrice\n          (coinFlipMeasure q hq) (europeanPutPayoff K) N\n        = americanPrice u d ρ (fun S ↦ max (K - S) 0) N S₀ :=\n  ⟨isPricingMeasure_coinFlipMeasure hq hna hqcrr S₀ zero_le_one hp0 hp N, by\n    simpa using americanPrice_market_europeanPutPayoff zero_lt_one hq hqcrr\n      (coinFlipMeasure p hp.le) S₀ K N⟩\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, Springer (2004), §4.4",
-        "citations": [
-          {
-            "key": "ShreveSCFI",
-            "locator": "§4.4"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure (MathFin/Models/Binomial/Market.lean) and americanPrice_market_europeanPutPayoff (MathFin/Models/Binomial/AmericanMarket.lean): the deflated exercise value is the discounted put payoff read on the grid, stopping on the grid is discrete stopping (stoppingValue_comp_floorDiv, MathFin/Probability/Martingales/GridStopping.lean), and Snell's theorem (snellEnvelope_optimalStopping) identifies the discrete stopping value with the Snell envelope, which is the Bellman price (americanPrice_eq_snellEnvelope). SCOPE: the put payoff only (the exercise right europeanPutPayoff K); the price at time 0; the American price is not shown to be the superhedging price; uniqueness of the pricing measure is not used."
-      }
-    },
-    {
-      "id": "mf-american-put-premium",
-      "name": "American Put Early-Exercise Premium (Strict, Binomial Market)",
-      "description": "In the binomial market at unit step under the risk-neutral coin flips (a pricing measure), the price of the European put with strike K and horizon N is strictly below the market's American price of the put, whenever some node of the tree - j up-moves and i down-moves below the root, at least one step remaining - has immediate exercise max(K - S, 0) strictly above the one-period discounted continuation of the American price. Every node of the tree is reached with positive probability (the risk-neutral up-probability is in (0,1) under no-arbitrage), so the hypothesis is a strictly-optimal exercise node of positive probability.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFin.Models.Binomial.AmericanPutPremium\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- **In the binomial market the European put is strictly worth less than the American put\nwhenever some node makes immediate exercise strictly optimal.** -/\ntheorem binomial_market_put_strict_premium {S₀ u d ρ K : ℝ} {q p : ℝ≥0}\n    (hq : q ≤ 1) (hp0 : 0 < p) (hp : p < 1) (hS₀ : 0 < S₀) (hna : BinomialNoArb u d ρ)\n    (hqcrr : crrUpProb u d ρ = q) (N : ℕ)\n    (hw : ∃ j i : ℕ, j + i + 1 ≤ N ∧\n      binomialOptionPriceOnePeriod u d ρ\n        (americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1) (S₀ * u ^ j * d ^ i * u))\n        (americanPrice u d ρ (fun S' ↦ max (K - S') 0) (N - j - i - 1) (S₀ * u ^ j * d ^ i * d))\n      < max (K - S₀ * u ^ j * d ^ i) 0) :\n    (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).price (coinFlipMeasure q hq)\n        (europeanPut K (N : ℝ≥0))\n    < (market (coinFlipMeasure p hp.le) S₀ u d ρ zero_le_one).americanPrice\n        (coinFlipMeasure q hq) (europeanPutPayoff K) (N : ℝ≥0) :=\n  price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation\n    hq hp0 hp hS₀ hna hqcrr N hw"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., Pearson (2021), ch. 11 'Early exercise: puts' (the closed forms are derived in the tree, not transcribed); J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229-263; S. E. Shreve, Stochastic Calculus for Finance I, Springer (2004), 4.4",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "ch. 11, Early exercise: puts"
-          },
-          {
-            "key": "CoxRossRubinstein1979"
-          },
-          {
-            "key": "ShreveSCFI",
-            "locator": "4.4"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. price_europeanPut_lt_americanPrice_of_immediate_exercise_gt_continuation (MathFin/Models/Binomial/AmericanPutPremium.lean) composes the two market bridges price_pay_eq_binomialPrice_of_isPricingMeasure and americanPrice_market_europeanPutPayoff with the tree-level theorem binomialPrice_lt_americanPrice_put_of_immediate_exercise_gt_continuation: the American-minus-European premium dominates its one-period discounted continuation (americanPrice_premium_supermartingale), so along any path the root premium bounds the node premium times the discount and risk-neutral path weight (americanPrice_premium_mul_weight_le), and a strictly-optimal exercise node forces a strictly positive premium at the root. Deep in the money (S * u^n <= K) the closed forms are also proved: American = K - S (for 0 <= r), European = K * e^{-rn} - S, strict inequality binomialPrice < americanPrice, which with the two closed forms gives premium = K * (1 - e^{-rn}) > 0 for r > 0, n >= 1 (binomialPrice_lt_americanPrice_put_of_deep_in_the_money). SCOPE: the binomial tree at unit step, the price at time 0, the put payoff only; the market-level statement needs the physical law to be i.i.d. flips with 0 < p < 1; the continuous-time strict premium is not part of this entry."
       }
     },
     {
@@ -1000,6 +811,33 @@
         "difficulty": "medium",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. price_upAndIn_market in MathFin/Models/Binomial/BarrierMarket.lean. With d = u⁻¹ the spot after k ≤ n steps is S₀u^{W_k} (spotPath_inv_eq_zpow); the spot is at or above S₀uᵃ at a step k ≤ n exactly when the walk hits a (exists_le_spotPath_iff, through the discrete IVT HitsLevel_of_le_walkPos); the knock-in contract (upAndIn, MathFin/Contracts/Instruments/Options.lean, from the running maximum Payoff.obsMax and indicatorLt) pays f on those paths (eval_upAndInPayoff); f reads only the spot at T (Payoff.eval_congr), and binomial_upAndIn_reflection gives the reflection formula. The pricing-measure clause is isPricingMeasure_coinFlipMeasure. SCOPE: d = 1/u and risk-neutral up-probability exactly 1/2; monitoring at the step grid; the price at time 0; f must read the spot only at T."
+      }
+    },
+    {
+      "id": "mf-correlated-asset-trees",
+      "name": "The two-asset binomial tree with correlated moves: marginals, pricing measure, and the joint-move price",
+      "domain": "mathematical_finance",
+      "description": "For two assets on one step grid with no-arbitrage up/down factors u i, d i and rate r, and q1, q2 the two CRR up-probabilities: the i.i.d. step-pair law drawn from the correlated Bernoulli pair pairMass q1 q2 rho with any strictly feasible correlation is a pricing measure of the two-asset market at every horizon, and a cash flow at step T / h = N paying g of the two spots is priced at the discounted sum over the 4^N joint patterns weighted by the products of the one-step masses.",
+      "code": {
+        "lean": "import MathFin.Models.Binomial.CorrelatedTree\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts MathFin.Contracts.Binomial\n\n/-- **The correlated two-asset binomial market is priced by the joint law with CRR marginals.**\nFor two assets with no-arbitrage factors `u i`, `d i` and rate `r`, let `q1`, `q2` be the two\nCRR up-probabilities. The i.i.d. step-pair law drawn from the correlated Bernoulli pair\n`pairMass q1 q2 rho` with any strictly feasible correlation is a pricing measure of the\ntwo-asset market at every horizon; a cash flow at step `N = T / h` paying `g` of the two spots\nis priced at the discounted sum over the `4^N` joint patterns weighted by the products of the\none-step masses. -/\ntheorem binomial_two_asset_correlated_price {u d : Fin 2 → ℝ} {r h : ℝ} (hh : 0 ≤ h)\n    (hna1 : BinomialNoArb (u 0) (d 0) r) (hna2 : BinomialNoArb (u 1) (d 1) r)\n    {q1 q2 rho p1 p2 rhoP : ℝ}\n    (hq1crr : crrUpProb (u 0) (d 0) r = q1) (hq2crr : crrUpProb (u 1) (d 1) r = q2)\n    (hposQ : ∀ b, 0 < pairMass q1 q2 rho b) (hposP : ∀ b, 0 < pairMass p1 p2 rhoP b)\n    (S₀ : Fin 2 → ℝ) {T : ℝ≥0} {N : ℕ} (hTN : (T : ℝ) / h = N) {a : Payoff (Fin 2)}\n    {g : ℝ → ℝ → ℝ} (hg : ∀ s : Scenario (Fin 2), a.eval s = g (s 0 T) (s 1 T)) :\n    (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).IsPricingMeasure T\n          (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b)))\n      ∧ (twoAssetMarket (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))) S₀ u d r h hh).price\n          (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))) (.pay T a)\n        = Real.exp (-(r * N)) * ∑ x : Fin N → Bool × Bool,\n            (∏ i, pairMass q1 q2 rho (x i))\n              * g (spotPath (S₀ 0) (u 0) (d 0) N\n                    (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).1 else true))\n                  (spotPath (S₀ 1) (u 1) (d 1) N\n                    (fun n ↦ if hn : n < N then (x ⟨n, hn⟩).2 else true)) :=\n  ⟨isPricingMeasure_pairFlipMeasure S₀ u d r h hh hna1 hna2 hq1crr hq2crr hposQ hposP T,\n   price_twoAssetMarket_pay _ S₀ u d r h hh (fun b ↦ le_of_lt (hposQ b)) hTN hg⟩\n/-- Unequal interior marginals exclude perfect positive correlation. -/\ntheorem benchmark_rho_lt_one_of_pairMass_nonneg {q1 q2 ρ : ℝ} (h1 : 0 < q1) (h1' : q1 < 1)\n    (h2 : 0 < q2) (h2' : q2 < 1) (hne : q1 ≠ q2) (h : ∀ b, 0 ≤ pairMass q1 q2 ρ b) :\n    ρ < 1 :=\n  MathFin.rho_lt_one_of_pairMass_nonneg h1 h1' h2 h2' hne h\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "P. Tankov, Improved Frechet bounds and model-free pricing of multi-asset options, J. Appl. Probab. 48(2) (2011) 389-403, arXiv:1004.4153; J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229-263; S. E. Shreve, Stochastic Calculus for Finance I, ch. 1-2",
+        "citations": [
+          {
+            "key": "Tankov2010"
+          },
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "ShreveSCFI"
+          }
+        ],
+        "difficulty": "medium",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. isPricingMeasure_pairFlipMeasure in MathFin/Models/Binomial/CorrelatedTree.lean prices the two-asset market at horizon T under the joint law with marginals the two CRR up-probabilities and a strictly feasible correlation (every one-step mass strictly positive), for a physical law of i.i.d. step-pairs from any pair with strictly positive masses; each deflated spot is a pair-filtration martingale because the four-cell node average of one asset's discounted spot collapses to that asset's two-cell average (pairMass_firstCoordMoment, pairMass_secondCoordMoment). Also proved in the module, not restated in the snippet: the marginals clause (pairFlipMeasure_map_fst, pairFlipMeasure_map_snd: each asset's own moves are the one-asset coin-flip law), the row and column sums (pairMass_marginal_row, pairMass_marginal_col, pairMass_sum) and the feasibility characterisation (pairMass_nonneg_iff). The snippet proves the market-pricing and price conjuncts. price_twoAssetMarket_pay prices an option on the joint moves at the discounted sum over the 4^N step-pair patterns; at one step the discounted price is the four-cell table (twoAssetPrice_oneStep). The feasibility range is pairMass_nonneg_iff: every cell nonnegative iff pairCov q1 q2 rho is between -min(q1 q2, (1-q1)(1-q2)) and min(q1(1-q2), (1-q1)q2), with comonotone at the upper end and countermonotone at the lower. SCOPE: the correlation is constant across steps; monitoring is at the step grid; the tree is binomial in each asset (two moves per asset, so four joint moves per step, not a five-node Boyle lattice); the physical law is restricted to i.i.d. step-pairs with strictly positive masses; the joint-move price is under the joint law, so it is a correlation-dependent price; the i.i.d. pricing measures proved here form a one-parameter family, and non-uniqueness and the full set of pricing measures are not proved. For unequal interior marginals every feasible indicator correlation is strictly below one. With a degenerate marginal the covariance scale vanishes and the parameter no longer specifies a correlation."
       }
     }
   ]

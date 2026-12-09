@@ -597,9 +597,27 @@ function showTip(ev, html){
   tip.style.left = Math.min(r.width - 310, x + 14) + "px"; tip.style.top = (y + 16) + "px";
 }
 const hideTip = () => { tip.hidden = true; };
+const plural = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+function towerLine(n){
+  const ch = n.sg || [];
+  return ch.length ? `${plural(n.tw, "module")} in ${plural(ch.length, "ordered chain")}` : `group of ${plural(n.tw, "module")}`;
+}
+function towerSub(n){
+  const ch = n.sg || [], st = ch.reduce((a, c) => a + c.s.length, 0);
+  return ch.length ? `${plural(ch.length, "chain")}, ${plural(st, "stage")}, ${plural(n.tw, "module")}` : plural(n.tw, "module");
+}
+const STAT_MARK = { proved: "proved", partial: "proved in part" };
+function towerBody(n){
+  const ch = n.sg || [], lo = n.lo || [0, []];
+  const flow = g => g.map(x => `<span class="stage"><b>${esc(x[0])}</b> <span class="muted">${x[1]}</span></span>`).join(` <span class="muted">→</span> `);
+  const res = g => g.filter(x => x[2].length).map(x => `<li><b>${esc(x[0])}</b>: ${x[2].map(r => `${esc(r[1])} <span class="muted">(${STAT_MARK[r[2]] || esc(r[2])})</span>`).join("; ")}</li>`).join("");
+  const block = (head, why, g) => `<div class="tower-chain"><h3>${esc(head)}</h3>${why ? `<p class="reason muted">${esc((why.charAt(0).toUpperCase() + why.slice(1)).replace(/\.$/, ""))}.</p>` : ""}<p class="flow">${flow(g)}</p>${res(g) ? `<ul class="stage-results">${res(g)}</ul>` : ""}</div>`;
+  return ch.map(c => block(`${c.n} · ${plural(c.s.length, "stage")}`, c.r, c.s)).join("")
+    + (lo[0] || lo[1].length ? block("Outside the chains", "", [["modules in no stage", lo[0], lo[1]]]) : "");
+}
 function statusLine(n){
   if (isUp(n)) return "upstream (BrownianMotion)";
-  if (n.tw) return `group of ${n.tw} modules · ${n.hp == null ? "not yet connected" : n.hp + (n.hp === 1 ? " step" : " steps") + " from the trunk"}`;
+  if (n.tw) return `${towerLine(n)} · ${n.hp == null ? "not yet connected" : n.hp + (n.hp === 1 ? " step" : " steps") + " from the trunk"}`;
   if (isWood(n)) return (n.s === "partial" ? "proved in part" : "proved") + (n.e ? ` · ${n.e} corpus ${n.e === 1 ? "entry rests" : "entries rest"} here` : "")
     + (n.open.length ? ` · ${n.open.length} open ${n.open.length === 1 ? "issue" : "issues"}` : "");
   if (n.ph) return `stated bridge, not yet proved · proving it brings ${n.ph.gain} more ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk` + (n.open.length ? " · " + n.open.map(x => "#" + x[0]).join(" ") : "");
@@ -631,10 +649,12 @@ function nodePanel(n){
   const li = x => `<li><a class="num${x[1] === "o" ? "" : " closed"}" href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a><span class="${x[1] === "o" ? "" : "closed"}">${esc(x[3])}${x[2] ? " <span class='muted'>(PR)</span>" : ""}${x[1] === "o" && x[4][0] ? ` <span class="muted">· ${esc(STATUS_TXT[x[4][0]] || x[4][0])}</span>` : ""}${x[1] !== "o" ? " <span class='muted'>· closed</span>" : ""}</span></li>`;
   const uses = n.u.filter(u => N.has(u)), users = n.users;
   return `
-    <button class="backbtn" type="button" data-back>← How to read the tree</button>
+    <button class="backbtn" type="button" data-back>← Back</button>
     <div style="display:flex; gap:6px; flex-wrap:wrap">${kind}${st}<span class="pill">${esc(cellName(cellKey(n)))}</span>${n.f && FAM.get(n.f) ? `<span class="pill"><i style="background:${famVar(n)}"></i>${esc(FAM.get(n.f).title)}</span>` : ""}${isJoint(n) ? `<span class="pill">bridge between ${esc(n.j.map(partTitle).join(" and "))}</span>` : ""}</div>
     <h2>${esc(n.t)}</h2>
+    ${n.tw ? `<p class="muted">${esc(towerSub(n))}</p>` : ""}
     ${n.x ? `<p class="stmt">${prose(n.x)}</p>` : ""}
+    ${n.tw ? towerBody(n) : ""}
     ${n.ph ? `<div><h3>Stated bridge</h3><p>A theorem stated in MathFinFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk${n.hp ? `, and it would itself sit ${n.hp} ${n.hp === 1 ? "step" : "steps"} from the trunk` : ""}.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
     ${!n.ph && n.hp != null && kindOf(n) === "limb" ? `<div><h3>Distance from the trunk</h3><p>${n.hp} ${n.hp === 1 ? "step" : "steps"}: ${n.hp === 1 ? "its statement mentions the trunk itself" : `its statement mentions an object ${n.hp - 1} ${n.hp === 2 ? "statement" : "statements"} from the trunk`}.</p></div>` : ""}
     ${n.isl ? `<div><h3>Not yet connected</h3><p>No chain of statements joins this to the trunk. ${(D.islands.find(c => c.key === n.isl) || {}).declared ? "Declared standalone: " + esc(D.islands.find(c => c.key === n.isl).reason) : "No stated bridge reaches it, and no reason for standing alone is declared."}</p></div>` : ""}
@@ -669,54 +689,23 @@ function glyph(kind){
   }[kind];
   return `<svg viewBox="0 0 34 24" aria-hidden="true">${s}</svg>`;
 }
-function dots(){ return Object.entries({"ready to pick up":"--tr-ready","in progress":"--tr-progress",research:"--tr-research",blocked:"--tr-blocked"}).map(([t, v]) => `<span class="pill"><i style="background:var(${v})"></i>${t}</span>`).join(" "); }
 function defaultPanel(){
   const ops = D.nodes.filter(n => n.op);
   const ready = D.nodes.filter(n => n.s === "frontier" && n.st === "ready" && !n.op);
   folio.innerHTML = `
-    <h2>How to read the tree</h2>
-    <h3>Always on the tree</h3>
     <div class="legend">
-      <div>${glyph("ghost")}<span><b>The map</b>, in pale wood, is docs/taxonomy.toml: the tools as roots (probability in its branches, statistics), positions and markets as the trunk, and three limbs, one for each question asked of a position (choice, valuation, risk). A node's place on it is a reading, not a proof.</span></div>
-      <div>${glyph("hop")}<span><b>Height is measured</b>: on a limb a node sits at its distance from the trunk, in steps: one step if its statement mentions a market object, two if it mentions an object one step away, and so on. Probability tools stay in the roots.</span></div>
-      <div>${glyph("knot")}<span><b>Dark wood and knots</b>: the proved blueprint nodes and the main use each proof makes; select a node to see all of them. Wood thickens with the corpus it carries; a knot's size counts the corpus entries resting deepest on it.</span></div>
-      <div>${glyph("fam")}<span><b>Colour</b> is the model family, the same hue in every limb; a node in wood colour is general theory. A <b>bridge between limbs</b> sits in the fork between the two limbs its statement joins.</span></div>
-      <div>${glyph("tower")}<span><b>Module groups</b>: a family of modules drawn as one square node, the module count inside; it shows its headline result.</span></div>
-      <div>${glyph("sucker")}<span><b>Stems from the soil</b>: proved nodes off the roots that rest on no blueprint node, only on Mathlib.</span></div>
+      <div>${glyph("knot")}<span>proved in Lean</span></div>
+      <div>${glyph("bud")}<span>stated, not yet proved <span class="muted">(Next)</span></span></div>
+      <div>${glyph("star")}<span>open problem of the field</span></div>
+      <div>${glyph("leaf")}<span>a corpus entry</span></div>
     </div>
-    <h3>Gaps</h3>
-    <div class="legend">
-      <div>${glyph("island")}<span><b>Not yet connected</b>: proved clusters that no chain of statements joins to the trunk float beside their limb; a red outline means no stated bridge reaches them and no reason for standing alone is declared.</span></div>
-      <div>${glyph("phantom")}<span><b>Stated bridges</b>: hollow dashed dots between the nodes a stated, not yet proved theorem would join; the number is how many theorems proving it brings within three steps of the trunk.</span></div>
-    </div>
-    <h3>Future work</h3>
-    <div class="legend">
-      <div>${glyph("bud")}<span><b>Buds</b>: unproved blueprint nodes, each carried by an open issue and joined to the proved node it rests on; the centre shows the issue's state.</span></div>
-      <div>${glyph("issring")}<span><b>Ringed knots</b>: proved nodes an open issue works on (a refactor, an upgrade, a generalisation), ringed in the issue's state.</span></div>
-      <div>${glyph("core")}<span><b>Half-filled bud</b>: its core is already proved in the corpus.</span></div>
-      <div>${glyph("seed")}<span><b>Seedlings</b>: future work that grows straight from Mathlib or BrownianMotion.</span></div>
-    </div>
-    <h3>Open problems</h3>
-    <div class="legend">
-      <div>${glyph("star")}<span><b>Stars</b>: open problems of the field, statements nobody has proved, carried by an issue labelled open-problem.</span></div>
-    </div>
-    <h3>Leaves</h3>
-    <div class="legend">
-      <div>${glyph("leaf")}<span><b>Leaves</b>: the corpus entries, hung on the deepest node their proof rests on.</span></div>
-      <div>${glyph("fallen")}<span><b>Fallen leaves</b>: proved entries that rest on no node; each one is a missing tag or bridge.</span></div>
-    </div>
-    ${LIT ? `<h3>Literature</h3>
-    <div class="legend">
-      <div><span><b>Shaded cells</b>: the field's map. The deeper the blue, the larger the cell's share of ${LIT.corpus.placed.toLocaleString()} papers placed by a trained classifier; a dashed outline marks the three cells where the field's share most exceeds the library's. Hover a cell for its numbers and the works it rests on; the table under the tree has them all.</span></div>
-    </div>` : ""}
-    <div class="chips">${dots()}</div>
     <div><h3>Open problems</h3><div class="chips">${ops.map(n => chip(n.l)).join("")}</div></div>
     <div><h3>Ready to pick up · ${ready.length}</h3><div class="chips">${ready.sort((a, b) => a.t.localeCompare(b.t)).slice(0, 14).map(n => chip(n.l)).join("")}${ready.length > 14 ? ` <span class="muted" style="font-size:12.5px; align-self:center">and ${ready.length - 14} more on the tree</span>` : ""}</div></div>`;
 }
 function selectPile(a){
   selected = "pile:" + a; light(new Set(), selected); selRing.attr("visibility", "hidden");
   const list = piles.find(p => p.a === a)?.list || [];
-  folio.innerHTML = `<button class="backbtn" type="button" data-back>← How to read the tree</button>
+  folio.innerHTML = `<button class="backbtn" type="button" data-back>← Back</button>
     <span class="pill"><i style="background:var(--tr-fallen)"></i>off the map</span>
     <h2>${list.length} ${esc(pileName(a))} entries on the ground</h2>
     <p>Proved and imported by the library, but no constant they cite reaches a blueprint node, and no node depends on them. A tag on the object they share, or a bridge to the node they illustrate, lifts them onto the tree.</p>

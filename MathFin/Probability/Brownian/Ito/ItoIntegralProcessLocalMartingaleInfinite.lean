@@ -58,7 +58,7 @@ open scoped NNReal ENNReal
 namespace MathFin
 namespace ItoLocalMartingaleInfinite
 
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcess ItoIntegralProcessGeneral
+open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral ItoLocalMartingale
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}

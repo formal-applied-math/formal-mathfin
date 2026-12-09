@@ -290,7 +290,9 @@ Y_{tₙ} − Y_{tₙ₋₁}` are jointly independent. Each increment is independ
 (`hasIndepIncrements_of_indep_past`). -/
 theorem hasIndepIncrements_of_expMartingale (h : IsExpQMartingale Q 𝓕 Y T) :
     HasIndepIncrements (fun t : Set.Iic T ↦ Y t) Q :=
-  hasIndepIncrements_of_indep_past (fun t ↦ 𝓕 t) (fun _ _ hst ↦ 𝓕.mono hst)
+  hasIndepIncrements_of_indep_past
+    (⟨fun t : Set.Iic T ↦ 𝓕 t, fun _ _ hst ↦ 𝓕.mono hst, fun t ↦ 𝓕.le t⟩ :
+      Filtration (Set.Iic T) mΩ)
     (fun t ↦ (h.adapted t).measurable) fun _ t hst ↦ indep_increment_of_expMartingale h hst t.2
 
 /-- **`Y` is a Gaussian process on `[0,T]` under `Q`.** The marginals are `N(0,t)`

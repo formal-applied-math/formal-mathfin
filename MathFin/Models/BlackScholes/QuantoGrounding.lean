@@ -31,6 +31,8 @@ factorisation of the expectation.
 
 ## Main results
 
+* `quantoOrthogonalLoading_sq` — the squared loading of the density on the independent driver,
+  shared with `QuantoOption.lean`.
 * `quantoForward_of_gaussian` — the density-weighted foreign expectation of the foreign
   terminal equals `quantoForward`, deriving the `−ρ σ_S σ_FX` drift adjustment.
 
@@ -52,6 +54,16 @@ open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- **The orthogonal FX loading**: with the FX log-driver `Z_FX = ρ Z_S + √(1−ρ²) Z_⊥`, the
+coefficient `−σ_FX √(1−ρ²) √T` of the independent driver `Z_⊥` in the exponent of the FX density
+squares to `σ_FX² (1−ρ²) T`. It makes the `Z_⊥` factor of the density mean one
+(`quantoForward_of_gaussian`, `quantoOption_of_gaussian`). -/
+theorem quantoOrthogonalLoading_sq {ρ T : ℝ} (hρ : ρ ^ 2 ≤ 1) (hT : 0 ≤ T) (σ_FX : ℝ) :
+    (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T) ^ 2 = σ_FX ^ 2 * (1 - ρ ^ 2) * T := by
+  rw [show (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T) ^ 2
+      = σ_FX ^ 2 * (Real.sqrt (1 - ρ ^ 2)) ^ 2 * (Real.sqrt T) ^ 2 from by ring,
+    Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2), Real.sq_sqrt hT]
 
 omit [IsProbabilityMeasure μ] in
 /-- **The quanto forward, derived from a joint-Gaussian FX model.** With the foreign terminal
@@ -85,10 +97,7 @@ theorem quantoForward_of_gaussian
   rw [hpt, integral_const_mul, integral_exp_affine_indep hZS hZperp hZSm hZperpm hindep]
   -- Final algebra: the cross-term `−ρ σ_S σ_FX` emerges from `a²`.
   have ha2 : a ^ 2 = (σ_S - ρ * σ_FX) ^ 2 * T := by rw [ha, mul_pow, Real.sq_sqrt hT]
-  have hb2 : b ^ 2 = σ_FX ^ 2 * (1 - ρ ^ 2) * T := by
-    rw [hb, show (-(σ_FX * Real.sqrt (1 - ρ ^ 2)) * Real.sqrt T) ^ 2
-        = σ_FX ^ 2 * (Real.sqrt (1 - ρ ^ 2)) ^ 2 * (Real.sqrt T) ^ 2 from by ring,
-      Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2), Real.sq_sqrt hT]
+  have hb2 : b ^ 2 = σ_FX ^ 2 * (1 - ρ ^ 2) * T := quantoOrthogonalLoading_sq hρ hT σ_FX
   rw [quantoForward, ha2, hb2, hE,
     show (r_dom - ρ * σ_S * σ_FX) * T
       = ((r_dom - σ_S ^ 2 / 2) * T - σ_FX ^ 2 * T / 2)

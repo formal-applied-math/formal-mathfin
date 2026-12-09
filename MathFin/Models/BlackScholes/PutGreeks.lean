@@ -135,6 +135,7 @@ lemma hasDerivAt_bsP_sigma {K r : ℝ} (hK : 0 < K)
     funext s; exact bsP_eq_bsV K r s S τ
   rw [h_eq]
   have h_V := hasDerivAt_bsV_sigma (r := r) hK hS hσ hτ
+  unfold bsVega at h_V
   have h_const_S : HasDerivAt (fun _ : ℝ ↦ S) 0 σ := hasDerivAt_const _ _
   have h_const_disc : HasDerivAt (fun _ : ℝ ↦ K * Real.exp (-(r * τ))) 0 σ := hasDerivAt_const _ _
   have h := (h_V.sub h_const_S).add h_const_disc

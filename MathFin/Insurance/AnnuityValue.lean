@@ -18,7 +18,8 @@ A net premium is the value of a survival-contingent contract. The life annuity-d
 `∑_{k<n} B(0, k) S(k)` of flat-rate bond prices and survival probabilities, is the value
 (`Contract.value`) of the schedule of payments that pays one at each date `k < n` while the
 default indicator `1{τ ≤ k}` of the lifetime `τ` is still zero (`Contracts.payFlows`,
-`Contracts.defaultIndicator`), discounted on the flat-rate curve `zcb r 0`. The lifetime enters
+`Contracts.defaultIndicator`), discounted on the flat-rate curve `zcbFormula r 0`. The lifetime
+enters
 through its survival probabilities at the dates, which are those of the force of mortality `μ`.
 
 The other life contracts are contracts of the same language. The `n`-year term insurance
@@ -150,30 +151,31 @@ theorem value_pureEndowment (hτ : Measurable τ) (D : ℝ≥0 → ℝ) (n : ℕ
 
 /-- **The life annuity-due is a contract value.** If the lifetime `τ` has the survival
 probabilities of the force of mortality `μ` at the dates `k < n`, the annuity-due is the value, on
-the flat-rate discount `zcb r 0`, of the contract paying one at each date `k < n` while the
+the flat-rate discount `zcbFormula r 0`, of the contract paying one at each date `k < n` while the
 default indicator `1{τ ≤ k}` is still zero. The value is under the law of `τ`; the survival
 probabilities at the other dates are not used. -/
 theorem lifeAnnuityDue_eq_value (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)
     (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromForce μ k) :
     lifeAnnuityDue r μ n =
       (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value
-        Q (fun t _ ↦ zcb r 0 t) (defaultIndicator τ) :=
+        Q (fun t _ ↦ zcbFormula r 0 t) (defaultIndicator τ) :=
   Eq.trans (Finset.sum_congr rfl fun k hk ↦ by
     rw [NNReal.coe_natCast, hS k (Finset.mem_range.1 hk)])
-    (value_lifeAnnuityFlows Q hτ (fun s ↦ zcb r 0 s) n).symm
+    (value_lifeAnnuityFlows Q hτ (fun s ↦ zcbFormula r 0 s) n).symm
 
-/-- **Term insurance plus pure endowment on a lifetime**: on the flat-rate discount `zcb r 0`, the
+/-- **Term insurance plus pure endowment on a lifetime**: on the flat-rate discount
+`zcbFormula r 0`, the
 value of the `n`-year term insurance plus the `n`-year pure endowment is
 `1 - (1 - e^{-r}) ä`, with `ä` the value of the life annuity-due contract: the term form of
 `A = 1 - d ä`. A lifetime that is positive almost surely is all it needs. -/
 theorem termInsurance_add_pureEndowment_eq (hτ : Measurable τ) (hpos : ∀ᵐ ω ∂Q, 0 < τ ω)
     (r : ℝ) (n : ℕ) :
-    (termInsurance n).value Q (fun s _ ↦ zcb r 0 s) (defaultIndicator τ)
-      + (pureEndowment n).value Q (fun s _ ↦ zcb r 0 s) (defaultIndicator τ)
+    (termInsurance n).value Q (fun s _ ↦ zcbFormula r 0 s) (defaultIndicator τ)
+      + (pureEndowment n).value Q (fun s _ ↦ zcbFormula r 0 s) (defaultIndicator τ)
       = 1 - (1 - Real.exp (-r)) *
-          (lifeAnnuityFlows n).value Q (fun s _ ↦ zcb r 0 s) (defaultIndicator τ) := by
-  have hz (k : ℕ) : zcb r 0 ((k : ℝ≥0) : ℝ) = Real.exp (-r) ^ k := by
-    rw [NNReal.coe_natCast, zcb_zero_natCast]
+          (lifeAnnuityFlows n).value Q (fun s _ ↦ zcbFormula r 0 s) (defaultIndicator τ) := by
+  have hz (k : ℕ) : zcbFormula r 0 ((k : ℝ≥0) : ℝ) = Real.exp (-r) ^ k := by
+    rw [NNReal.coe_natCast, zcbFormula_zero_natCast]
   rw [value_termInsurance Q hτ, value_pureEndowment Q hτ, value_lifeAnnuityFlows Q hτ]
   simp only [hz]
   exact term_add_endowment_eq_annuityDue (fun k ↦ SurvivalModel.survivalFunction Q τ k)
@@ -185,10 +187,11 @@ of the year of death, `A = ∑_{k ≥ 0} e^{-r(k+1)} (S_τ(k) − S_τ(k + 1))`,
 `1 - (1 - e^{-r}) ä` with `ä = ∑_{k ≥ 0} e^{-rk} S_τ(k)` the life annuity-due. No summability is
 assumed: both series are dominated by the geometric series of the discount factor `e^{-r} < 1`. -/
 theorem wholeLife_epv_eq (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) {r : ℝ} (hr : 0 < r) :
-    ∑' k : ℕ, zcb r 0 (k + 1 : ℕ) *
+    ∑' k : ℕ, zcbFormula r 0 (k + 1 : ℕ) *
         (SurvivalModel.survivalFunction Q τ k - SurvivalModel.survivalFunction Q τ (k + 1 : ℕ))
-      = 1 - (1 - Real.exp (-r)) * ∑' k : ℕ, zcb r 0 k * SurvivalModel.survivalFunction Q τ k := by
-  simp only [zcb_zero_natCast]
+      = 1 - (1 - Real.exp (-r))
+        * ∑' k : ℕ, zcbFormula r 0 k * SurvivalModel.survivalFunction Q τ k := by
+  simp only [zcbFormula_zero_natCast]
   exact wholeLife_add_endowment_eq_annuityDue (fun k ↦ SurvivalModel.survivalFunction Q τ k)
     (by simpa using SurvivalModel.survivalFunction_zero hpos)
     (SurvivalModel.survivalFunction_antitone.comp_monotone Nat.mono_cast)
@@ -200,13 +203,13 @@ lifetime and a flat rate `r > 0`, the value of the `n`-year life annuity-due con
 `ä = ∑_{k ≥ 0} e^{-rk} S_τ(k)` as `n → ∞`. -/
 theorem tendsto_value_lifeAnnuityFlows (hτ : Measurable τ) {r : ℝ} (hr : 0 < r) :
     Filter.Tendsto
-      (fun n ↦ (lifeAnnuityFlows n).value Q (fun s _ ↦ zcb r 0 s) (defaultIndicator τ))
-      Filter.atTop (nhds (∑' k : ℕ, zcb r 0 k * SurvivalModel.survivalFunction Q τ k)) := by
+      (fun n ↦ (lifeAnnuityFlows n).value Q (fun s _ ↦ zcbFormula r 0 s) (defaultIndicator τ))
+      Filter.atTop (nhds (∑' k : ℕ, zcbFormula r 0 k * SurvivalModel.survivalFunction Q τ k)) := by
   have hv0 : 0 ≤ Real.exp (-r) := (Real.exp_pos _).le
   have hv1 : Real.exp (-r) < 1 := (Real.exp_lt_exp.2 (neg_neg_of_pos hr)).trans_eq Real.exp_zero
   simp only [value_lifeAnnuityFlows Q hτ, NNReal.coe_natCast]
   refine (Summable.of_nonneg_of_le (fun k ↦ ?_) (fun k ↦ ?_)
-    (summable_geometric_of_lt_one hv0 hv1)).hasSum.tendsto_sum_nat <;> rw [zcb_zero_natCast]
+    (summable_geometric_of_lt_one hv0 hv1)).hasSum.tendsto_sum_nat <;> rw [zcbFormula_zero_natCast]
   · exact mul_nonneg (pow_nonneg hv0 k) (SurvivalModel.survivalFunction_nonneg _)
   · exact mul_le_of_le_one_right (pow_nonneg hv0 k) (SurvivalModel.survivalFunction_le_one _)
 
@@ -217,15 +220,15 @@ annuity-due values (`tendsto_value_lifeAnnuityFlows`). -/
 theorem tendsto_value_termInsurance (hτ : Measurable τ) (hpos : ∀ᵐ ω ∂Q, 0 < τ ω) {r : ℝ}
     (hr : 0 < r) :
     Filter.Tendsto
-      (fun n ↦ (termInsurance n).value Q (fun s _ ↦ zcb r 0 s) (defaultIndicator τ))
+      (fun n ↦ (termInsurance n).value Q (fun s _ ↦ zcbFormula r 0 s) (defaultIndicator τ))
       Filter.atTop (nhds (1 - (1 - Real.exp (-r)) *
-        ∑' k : ℕ, zcb r 0 k * SurvivalModel.survivalFunction Q τ k)) := by
+        ∑' k : ℕ, zcbFormula r 0 k * SurvivalModel.survivalFunction Q τ k)) := by
   have hv0 : 0 ≤ Real.exp (-r) := (Real.exp_pos _).le
   have hv1 : Real.exp (-r) < 1 := (Real.exp_lt_exp.2 (neg_neg_of_pos hr)).trans_eq Real.exp_zero
   rw [← wholeLife_epv_eq Q hpos hr]
   simp only [value_termInsurance Q hτ, NNReal.coe_natCast]
   refine (Summable.of_nonneg_of_le (fun k ↦ ?_) (fun k ↦ ?_)
-    (summable_geometric_of_lt_one hv0 hv1)).hasSum.tendsto_sum_nat <;> rw [zcb_zero_natCast]
+    (summable_geometric_of_lt_one hv0 hv1)).hasSum.tendsto_sum_nat <;> rw [zcbFormula_zero_natCast]
   · exact mul_nonneg (pow_nonneg hv0 _)
       (sub_nonneg.2 (SurvivalModel.survivalFunction_antitone (Nat.cast_le.2 k.le_succ)))
   · have h1 := SurvivalModel.survivalFunction_le_one (P := Q) (X := τ) k

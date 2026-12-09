@@ -66,6 +66,8 @@ MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM QuadraticVariationL2
@@ -423,8 +425,8 @@ theorem cutoff_bddDeriv (hBmeas : ∀ t, Measurable (B t))
     (hg_tt : ∀ t x, |f_tt t x| ≤ C * Real.exp (lam * |x|))
     (hg_tx : ∀ t x, |f_tx t x| ≤ C * Real.exp (lam * |x|))
     (hg_xxx : ∀ t x, |f_xxx t x| ≤ C * Real.exp (lam * |x|)) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦
         f_x z.1 (S.cut n (B z.1 z.2)) * S.cutD1 n (B z.1 z.2)) ∧
       (fun ω ↦ fCut f S n T (B T ω) - fCut f S n 0 (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
@@ -682,18 +684,18 @@ theorem pathIntegral_expGrowth_memLp (hBmeas : ∀ t, Measurable (B t)) (T : ℝ
   -- Fatou: lift the uniform bound to the limit `P`
   refine (memLp_two_iff_integrable_sq hP_meas.aestronglyMeasurable).mpr ?_
   refine ⟨(hP_meas.pow_const 2).aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have hconv : ∀ ω, Tendsto (fun n ↦ ‖(Rsum n ω) ^ 2‖ₑ) atTop (𝓝 (‖(P ω) ^ 2‖ₑ)) := fun ω ↦
-    (continuous_enorm.tendsto _).comp ((hpath ω).pow 2)
+    (continuous_eNorm.tendsto _).comp ((hpath ω).pow 2)
   calc ∫⁻ ω, ‖(P ω) ^ 2‖ₑ ∂μ
       = ∫⁻ ω, liminf (fun n ↦ ‖(Rsum n ω) ^ 2‖ₑ) atTop ∂μ :=
         lintegral_congr fun ω ↦ (hconv ω).liminf_eq.symm
     _ ≤ liminf (fun n ↦ ∫⁻ ω, ‖(Rsum n ω) ^ 2‖ₑ ∂μ) atTop :=
-        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).enorm
+        lintegral_liminf_le fun n ↦ ((hR_meas n).pow_const 2).eNorm
     _ ≤ liminf (fun _ : ℕ ↦ ENNReal.ofReal Bnd) atTop := by
         refine liminf_le_liminf (Eventually.of_forall fun n ↦ ?_)
         have hee : (fun ω ↦ ‖(Rsum n ω) ^ 2‖ₑ) = fun ω ↦ ENNReal.ofReal ((Rsum n ω) ^ 2) :=
-          funext fun ω ↦ Real.enorm_eq_ofReal (sq_nonneg _)
+          funext fun ω ↦ Real.eNorm_eq_ofReal (sq_nonneg _)
         rw [hee,
             ← ofReal_integral_eq_lintegral_ofReal (hRsq_int n) (ae_of_all _ fun ω ↦ sq_nonneg _)]
         exact ENNReal.ofReal_le_ofReal (hRbound n)
@@ -1071,8 +1073,8 @@ theorem ito_formula_td_localized
     (hg_tt : ∀ t x, |f_tt t x| ≤ C * Real.exp (lam * |x|))
     (hg_tx : ∀ t x, |f_tx t x| ≤ C * Real.exp (lam * |x|))
     (hg_xxx : ∀ t x, |f_xxx t x| ≤ C * Real.exp (lam * |x|)) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       (fun ω ↦ f T (B T ω) - f 0 (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
           + ∫ s in Set.Ioc 0 T,

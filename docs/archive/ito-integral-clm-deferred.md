@@ -7,14 +7,14 @@
 > was obtained **without** the upstream elementary-set π-system: the
 > finite-horizon `predictableRect` π-system is T-independent and reused
 > verbatim, and the σ-finite exhaustion reduces each finite frame
-> `Ioc 0 (n+1) ×ˢ univ` to the finite `trimMeasure_T (n+1)` (via
-> `trimMeasure_T_eq_restrict`), where the finite-horizon
+> `Ioc 0 (n+1) ×ˢ univ` to the finite `trimMeasureT (n+1)` (via
+> `trimMeasureT_eq_restrict`), where the finite-horizon
 > `setIntegral_eq_zero_of_orthogonal_pred` applies; the `{0}×univ` complement
 > is `timeMeasure`-null. The rest of this document is kept as the historical
 > design record.
 
 > **Note (2026-05-30): the finite-horizon `[0,T]` Itô integral CLM is DONE.**
-> `itoIntegralCLM_T` in `Foundations/ItoIntegralCLM.lean` is built, axioms-clean,
+> `itoIntegralCLMT` in `Foundations/ItoIntegralCLM.lean` is built, axioms-clean,
 > AxiomAudit-pinned, with `∫₀ᵀ B dB = ½(B_T²−B₀²−T)` (`ItoIntegralBrownian.lean`)
 > as its first consumer. This document tracks only the *separate* infinite-horizon
 > variant — the `L2Predictable timeMeasure μ` integral over all of `ℝ≥0` — whose
@@ -158,16 +158,16 @@ integral-as-process work) against the two embedding chains:
 
 - **Infinite-horizon** (`ItoIntegralL2.lean`): `simpleProcessL2` (into
   `(timeMeasure.prod μ).trim`), `itoAssembly`, `simpleAssembly`, `assembly_isometry`.
-- **Finite `[0,T]`** (`ItoIntegralCLM.lean`): `simpleProcessL2_T` (into `trimMeasure_T`),
-  `itoAssembly_T`, `simpleAssembly_T`, `assembly_isometry_T`.
+- **Finite `[0,T]`** (`ItoIntegralCLM.lean`): `simpleProcessL2T` (into `trimMeasureT`),
+  `itoAssembly_T`, `simpleAssemblyT`, `norm_itoAssemblyT`.
 
 The `_T` layer **already consumes** the infinite-horizon layer at every substantive point:
-`memLp_uncurry_trim_T = (memLp_uncurry_trim …).restrict` (CLM:281–282);
+`memLp_uncurry_trimMeasureT = (memLp_uncurry_trim …).restrict` (CLM:281–282);
 `itoAssembly_T = ItoIntegralL2.itoAssembly.comp (TBoundedSP …).subtype` (CLM:419–421);
-`assembly_isometry_T` closes by `exact ItoIntegralL2.assembly_isometry` (CLM:431);
-`simpleProcessL2_T_norm_eq` unfolds to `ItoIntegralL2.simpleProcessL2` (CLM:395). The only
-standalone defs (`simpleProcessL2_T`, `simpleAssembly_T`) are genuine **distinct objects over
-the T-restricted measure `trimMeasure_T`** — the entire reason the fixed-`T` CLM exists —
+`norm_itoAssemblyT` closes by `exact ItoIntegralL2.assembly_isometry` (CLM:431);
+`simpleProcessL2T_norm_eq` unfolds to `ItoIntegralL2.simpleProcessL2` (CLM:395). The only
+standalone defs (`simpleProcessL2T`, `simpleAssemblyT`) are genuine **distinct objects over
+the T-restricted measure `trimMeasureT`** — the entire reason the fixed-`T` CLM exists —
 related to their infinite-horizon counterparts by the restrict/norm bridges already present.
 They cannot be collapsed to one definition (different measures), and forcing it would add
 coupling for cosmetic dedup.

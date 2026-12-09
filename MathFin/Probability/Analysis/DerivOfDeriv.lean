@@ -24,6 +24,9 @@ with the formula near the point, and so do their derivatives there.
 * `deriv_deriv_nonneg_of_convexOn`: the converse direction of the second-derivative test. A
   convex function's second derivative is non-negative on an open set where it is
   differentiable.
+* `monotoneOn_of_deriv_nonneg_of_differentiableAt`: the first-derivative test with its
+  hypotheses read at every point of a convex set, as a sensitivity formula delivers them; and
+  `antitoneOn_of_deriv_nonpos_of_differentiableAt`.
 
 ## Main results
 
@@ -31,10 +34,13 @@ with the formula near the point, and so do their derivatives there.
   `x` and `g` has derivative `g'` at `x`, then `s ↦ deriv (F s) y` has derivative `g'` at `x`.
 * `deriv_deriv_nonneg_of_convexOn`: a function convex on an open set `S` and differentiable at
   every point of `S` has `0 ≤ deriv (deriv f) x` for `x ∈ S`.
+* `monotoneOn_of_deriv_nonneg_of_differentiableAt`: differentiable at every point of a convex set
+  `D` with `0 ≤ deriv f` there gives `MonotoneOn f D`.
 
 ## Tags
 
-gamma, second derivative, convexity test, Greeks, sensitivity, differentiation of formula,
+gamma, second derivative, convexity test, monotonicity test, Greeks, sensitivity,
+differentiation of formula,
 MSC 91G20, JEL G13
 -/
 
@@ -71,5 +77,24 @@ theorem deriv_deriv_nonneg_of_convexOn {S : Set ℝ} {f : ℝ → ℝ} (hf : Con
     0 ≤ deriv (deriv f) x := by
   rw [← derivWithin_of_isOpen hS hx]
   exact (hf.monotoneOn_deriv hd).derivWithin_nonneg
+
+/-- A function differentiable at every point of a convex set, with non-negative derivative there,
+is monotone on it: `monotoneOn_of_deriv_nonneg`, whose continuity and differentiability
+hypotheses the pointwise ones give. -/
+theorem monotoneOn_of_deriv_nonneg_of_differentiableAt {D : Set ℝ} (hD : Convex ℝ D)
+    {f : ℝ → ℝ} (hf : ∀ x ∈ D, DifferentiableAt ℝ f x) (h : ∀ x ∈ D, 0 ≤ deriv f x) :
+    MonotoneOn f D :=
+  monotoneOn_of_deriv_nonneg hD (fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hf x (interior_subset hx)).differentiableWithinAt)
+    fun x hx ↦ h x (interior_subset hx)
+
+/-- A function differentiable at every point of a convex set, with non-positive derivative there,
+is antitone on it: `antitoneOn_of_deriv_nonpos` read pointwise. -/
+theorem antitoneOn_of_deriv_nonpos_of_differentiableAt {D : Set ℝ} (hD : Convex ℝ D)
+    {f : ℝ → ℝ} (hf : ∀ x ∈ D, DifferentiableAt ℝ f x) (h : ∀ x ∈ D, deriv f x ≤ 0) :
+    AntitoneOn f D :=
+  antitoneOn_of_deriv_nonpos hD (fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (hf x (interior_subset hx)).differentiableWithinAt)
+    fun x hx ↦ h x (interior_subset hx)
 
 end MathFin

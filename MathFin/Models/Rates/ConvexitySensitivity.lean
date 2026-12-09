@@ -44,8 +44,8 @@ second derivative of price, not a separately-defined moment.
 ## Main results
 
 * `hasDerivAt_modifiedNumerator`: `d/dy [ModNum(y)] = −ConvNum(y)`.
-* `hasDerivAt_bondPriceDisc_secondDeriv`: `d²P/dy² = ConvNum(y)` (stated as
-  the derivative of `P'(y) = −ModNum(y)`).
+* `hasDerivAt_bondPriceDisc_secondDeriv`: `d²P/dy² = ConvNum(y)`, stated as the derivative of
+  `deriv P`.
 
 ## Tags
 
@@ -98,8 +98,9 @@ theorem hasDerivAt_modifiedNumerator
   rw [this]
   ring
 
-/-- **Second derivative of bond price**: `P''(y) = ConvNum(y)`, stated as the
-derivative of `P'(y) = −ModNum(y)`.
+/-- **Second derivative of bond price**: `P''(y) = ConvNum(y)`, stated on the derivative of the
+price itself: `deriv P` has derivative `ConvNum(y)` at `y`, where `deriv P = −ModNum` on a
+neighbourhood of `y` (`hasDerivAt_bondPriceDisc`).
 
 Combined with `hasDerivAt_bondPriceDisc` (from `DurationSensitivity`), this
 gives the full discrete yield Taylor expansion of the bond price:
@@ -107,11 +108,13 @@ gives the full discrete yield Taylor expansion of the bond price:
   `P(y + Δy) ≈ P(y) − ModNum(y) · Δy + ½ · ConvNum(y) · (Δy)²`. -/
 theorem hasDerivAt_bondPriceDisc_secondDeriv
     (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) {y : ℝ} (hy : 1 + y ≠ 0) :
-    HasDerivAt (fun y' ↦ -modifiedNumerator s t c y')
-               (convexityNumerator s t c y) y := by
+    HasDerivAt (deriv (bondPriceDisc s t c)) (convexityNumerator s t c y) y := by
   have h := (hasDerivAt_modifiedNumerator s t c hy).neg
   rw [neg_neg] at h
-  exact h
+  refine h.congr_of_eventuallyEq ?_
+  filter_upwards [(show ContinuousAt (fun y' : ℝ ↦ 1 + y') y by fun_prop).eventually_ne hy]
+    with y' hy'
+  exact (hasDerivAt_bondPriceDisc s t c hy').deriv
 
 /-- **Convexity-sensitivity identity**: `P''(y)/P(y) = C(y) = ConvNum/P`. The
 percentage second derivative of price equals convexity, completing the
@@ -119,10 +122,9 @@ duration-convexity yield Taylor expansion. -/
 theorem bondPriceDisc_secondDeriv_eq_convexity_times_price
     (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) {y : ℝ}
     (hy : 1 + y ≠ 0) :
-    ∃ P'' : ℝ, HasDerivAt (fun y' ↦ -modifiedNumerator s t c y') P'' y ∧
+    ∃ P'' : ℝ, HasDerivAt (deriv (bondPriceDisc s t c)) P'' y ∧
       P'' / bondPriceDisc s t c y =
-        convexityNumerator s t c y / bondPriceDisc s t c y := by
-  refine ⟨convexityNumerator s t c y,
-          hasDerivAt_bondPriceDisc_secondDeriv s t c hy, rfl⟩
+        convexityNumerator s t c y / bondPriceDisc s t c y :=
+  ⟨_, hasDerivAt_bondPriceDisc_secondDeriv s t c hy, rfl⟩
 
 end MathFin

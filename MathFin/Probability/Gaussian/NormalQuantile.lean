@@ -34,6 +34,8 @@ equivariance under the affine map `z ↦ m + σ z` (`quantile_gaussianReal`).
 * `Phi_PhiInv`, `PhiInv_Phi`: the two inverse identities.
 * `PhiInv_one_sub`: symmetry, `Φ⁻¹(1 − p) = −Φ⁻¹(p)`.
 * `PhiInv_nonneg_iff`, `PhiInv_pos_iff`: `Φ⁻¹(p)` has the sign of `p − 1/2`.
+* `tendsto_PhiInv_nhdsGT_zero`, `tendsto_PhiInv_nhdsLT_one`: `Φ⁻¹` tends to `−∞` at `0⁺` and to
+  `+∞` at `1⁻`.
 * `quantile_gaussianReal`: the `p`-quantile of `N(m, σ²)` is `m + σ Φ⁻¹(p)`.
 
 ## References
@@ -152,6 +154,22 @@ theorem quantile_gaussianReal (m : ℝ) (v : ℝ≥0) (hp : p ∈ Ioo 0 1) :
     ((monotone_id.const_mul (by positivity)).add_const m)
     (by fun_prop : Continuous fun z : ℝ ↦ √(v : ℝ) * z + m).lowerSemicontinuous hp,
         PhiInv, add_comm]
+
+open Filter Topology in
+/-- The normal quantile function tends to `−∞` as its argument approaches `0` from the right. -/
+lemma tendsto_PhiInv_nhdsGT_zero : Tendsto PhiInv (𝓝[>] 0) atBot := by
+  refine tendsto_atBot.2 fun M ↦ ?_
+  have hmem : Ioo 0 (Phi M) ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (Phi_pos M)
+  filter_upwards [hmem] with p hp
+  exact (PhiInv_le_iff ⟨hp.1, hp.2.trans (Phi_mem_Ioo M).2⟩).2 hp.2.le
+
+open Filter Topology in
+/-- The normal quantile function tends to `+∞` as its argument approaches `1` from the left. -/
+lemma tendsto_PhiInv_nhdsLT_one : Tendsto PhiInv (𝓝[<] 1) atTop := by
+  refine tendsto_atTop.2 fun M ↦ ?_
+  have hmem : Ioo (Phi M) 1 ∈ 𝓝[<] (1 : ℝ) := Ioo_mem_nhdsLT (Phi_mem_Ioo M).2
+  filter_upwards [hmem] with p hp
+  exact ((lt_PhiInv_iff ⟨(Phi_pos M).trans hp.1, hp.2⟩).2 hp.1).le
 
 end MathFin
 
