@@ -136,7 +136,10 @@ log.
   - Every unit of work is an issue. It names its node (`Blueprint:`) and, for an open problem,
     its record.
   - A `chair:<name>` label says who works it next.
-  - The `status:ready` + `type:proof` issues are the Prover's queue for library growth.
+  - The `status:ready` + `type:proof` issues are the queue for library growth: the Formalizer
+    states each one, then the Prover proves it.
+  - A `type:research` issue gets its chair by label: it may be a question worked on paper or a
+    Lean upgrade, and the type does not say which.
   - The records' issues are the queue for open problems.
   - `catedra.py next` reads both.
 - **Two ways to run.**
@@ -152,10 +155,12 @@ log.
   pinned statement. Nothing reaches main another way.
 - **One attempt log:** `docs/research-problems/attempts.jsonl`, public.
   - One row per chair run: date, issue, record or node, chair, model, tokens, outcome, link.
-  - The outcome is one of: statement, verdict, proof, counterexample, gap found, nothing.
+  - The outcome is one of: statement, verdict, plan, proof, partial (a conditional theorem or a
+    reduction), numerics, counterexample, gap (found in a claimed proof), nothing.
   - The full transcript goes to the lab, private.
-  - The log backfills from what exists: the records' `attempts` counts, the foundry's run
-    telemetry, and the discovery experiments.
+  - The log backfills from what exists: the chairs' issue comments, the foundry's run
+    telemetry, and the discovery experiments. It replaces the records' `attempts` counts, which
+    carried no dates or links.
 - **Discovery is chair work.**
   - Numerics are the Disprover's.
   - Paper proofs are the Prover's: the MF-OP-013 argument, the MF-OP-018 certificates.

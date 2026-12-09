@@ -172,8 +172,9 @@ def next_chair(r: dict, log: list[dict] = ()) -> tuple[str | None, str]:
 def issue_chair(issue: dict, nodes: dict[str, bi.Node],
                 stated: set[str]) -> tuple[str | None, str]:
     """The chair that works a ready library issue next, and why: a `chair:<name>` label wins;
-    else a proof issue is the Formalizer's until a `MathFinFrontier/` statement names its node;
-    a research issue is the Prover's, on paper."""
+    else a proof issue is the Formalizer's until a `MathFinFrontier/` statement names its node.
+    A research issue needs a label: it may be a paper question (the Prover) or a Lean upgrade (the
+    Formalizer or the Prover), and the type does not say which."""
     labels = {x["name"] if isinstance(x, dict) else x for x in issue.get("labels", ())}
     for label in sorted(labels):
         if label.startswith("chair:"):
@@ -187,7 +188,8 @@ def issue_chair(issue: dict, nodes: dict[str, bi.Node],
             return "prover", "a statement in MathFinFrontier/ names its node: prove it"
         return "formalizer", "state it in Lean"
     if "type:research" in labels:
-        return "prover", "research question: work it on paper"
+        return None, ("research issue: label it `chair:prover` for a question worked on paper, or "
+                      "the chair of its Lean step")
     kinds = sorted(x for x in labels if x.startswith("type:")) or ["no type label"]
     return None, f"{', '.join(kinds)}: not chair work"
 

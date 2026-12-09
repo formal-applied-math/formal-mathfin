@@ -142,7 +142,8 @@ def test_a_ready_issue_gets_a_chair_or_a_reason():
     cases = [(_issue(1, "status:ready", "type:proof", "chair:referee"), "referee"),
              (_issue(2, "status:ready", "type:proof", body="Blueprint: thm:bare"), "formalizer"),
              (_issue(3, "status:ready", "type:proof", body="Blueprint: thm:stated"), "prover"),
-             (_issue(4, "status:ready", "type:research"), "prover"),
+             (_issue(4, "status:ready", "type:research"), None),
+             (_issue(8, "status:ready", "type:research", "chair:prover"), "prover"),
              (_issue(5, "status:ready", "type:docs"), None),
              (_issue(6, "status:ready", "chair:builder", "type:docs"), "builder"),
              (_issue(7, "status:ready", "chair:poet"), None)]
@@ -162,7 +163,7 @@ def test_next_lists_records_and_ready_issues(tmp_path, capsys):
     assert "MF-OP-013" in out and "#900" in out and "#901" in out and "#549" not in out
     assert "MF-OP-006" not in out                                 # solved: nothing to work
     summary = out.strip().splitlines()[-1]
-    assert "work items" in summary and "none 1" in summary
+    assert "work items" in summary and "none 2" in summary
     # every item gets a chair or a stated reason
     for line in out.strip().splitlines()[:-1]:
         assert line.rstrip().split("  ")[-1].strip()
