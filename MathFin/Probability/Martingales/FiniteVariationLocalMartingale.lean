@@ -195,11 +195,6 @@ section Bounded
 
 variable {𝓕 : Filtration ℝ≥0 mΩ} {N : ℝ≥0 → Ω → ℝ} {K : ℝ}
 
-private theorem integrable_sq_of_abs_le [IsFiniteMeasure P] {f : Ω → ℝ}
-    (hf : AEStronglyMeasurable f P) {C : ℝ} (hC : ∀ ω, |f ω| ≤ C) :
-    Integrable (fun ω ↦ f ω ^ 2) P :=
-  (LevyQuadraticSums.memLp_of_abs_le hf hC 2).integrable_sq
-
 /-- **The mean square of a martingale increment** over `[a, b]`, for a bounded martingale, is the
 increase of the mean square: `E[(N_b − N_a)²] = E[N_b²] − E[N_a²]`. The cross term
 `E[N_a (N_b − N_a)]` vanishes (`LevyQuadraticSums.integral_mul_increment_eq_zero`). -/
@@ -207,9 +202,11 @@ theorem integral_sq_increment_eq [IsFiniteMeasure P] (hN : Martingale N 𝓕 P)
     (hK : ∀ t ω, |N t ω| ≤ K) {a b : ℝ≥0} (hab : a ≤ b) :
     ∫ ω, (N b ω - N a ω) ^ 2 ∂P = ∫ ω, N b ω ^ 2 ∂P - ∫ ω, N a ω ^ 2 ∂P := by
   have hb : Integrable (fun ω ↦ N b ω ^ 2) P :=
-    integrable_sq_of_abs_le ((hN.stronglyAdapted b).mono (𝓕.le b)).aestronglyMeasurable (hK b)
+    (LevyQuadraticSums.memLp_of_abs_le
+      ((hN.stronglyAdapted b).mono (𝓕.le b)).aestronglyMeasurable (hK b) 2).integrable_sq
   have ha : Integrable (fun ω ↦ N a ω ^ 2) P :=
-    integrable_sq_of_abs_le ((hN.stronglyAdapted a).mono (𝓕.le a)).aestronglyMeasurable (hK a)
+    (LevyQuadraticSums.memLp_of_abs_le
+      ((hN.stronglyAdapted a).mono (𝓕.le a)).aestronglyMeasurable (hK a) 2).integrable_sq
   have hba : Integrable (fun ω ↦ N b ω ^ 2 - N a ω ^ 2) P := hb.sub ha
   have hc : Integrable (fun ω ↦ 2 * (N a ω * (N b ω - N a ω))) P :=
     (((hN.integrable b).sub (hN.integrable a)).bdd_mul
@@ -229,10 +226,10 @@ theorem integral_sum_sq_increment [IsFiniteMeasure P] (hN : Martingale N 𝓕 P)
     ∫ ω, ∑ k ∈ Finset.range n, (N (π (k + 1)) ω - N (π k) ω) ^ 2 ∂P
       = ∫ ω, N (π n) ω ^ 2 ∂P - ∫ ω, N (π 0) ω ^ 2 ∂P := by
   have hint (k : ℕ) : Integrable (fun ω ↦ (N (π (k + 1)) ω - N (π k) ω) ^ 2) P :=
-    integrable_sq_of_abs_le
+    (LevyQuadraticSums.memLp_of_abs_le
       (((hN.stronglyAdapted (π (k + 1))).mono (𝓕.le (π (k + 1)))).sub
         ((hN.stronglyAdapted (π k)).mono (𝓕.le (π k)))).aestronglyMeasurable
-      (LevyQuadraticSums.abs_sub_le_two_mul hK (π k) (π (k + 1)))
+      (LevyQuadraticSums.abs_sub_le_two_mul hK (π k) (π (k + 1))) 2).integrable_sq
   rw [integral_finsetSum _ fun k _ ↦ hint k]
   exact (Finset.sum_congr rfl fun k _ ↦ integral_sq_increment_eq hN hK (hπ k.le_succ)).trans
     (Finset.sum_range_sub (fun k ↦ ∫ ω, N (π k) ω ^ 2 ∂P) n)
@@ -288,12 +285,13 @@ theorem integral_sq_le_zero_of_martingale_of_variation_le [IsProbabilityMeasure 
   rw [unifPartIcc_self (zero_le) hn, unifPartIcc_zero] at hsum
   have hint : Integrable (fun ω ↦ ∑ k ∈ Finset.range n, (N (unifPartIcc 0 t n (k + 1)) ω
       - N (unifPartIcc 0 t n k) ω) ^ 2) P :=
-    integrable_finsetSum _ fun k _ ↦ integrable_sq_of_abs_le
+    integrable_finsetSum _ fun k _ ↦ (LevyQuadraticSums.memLp_of_abs_le
       (((hN.stronglyAdapted (unifPartIcc 0 t n (k + 1))).mono
         (𝓕.le (unifPartIcc 0 t n (k + 1)))).sub
         ((hN.stronglyAdapted (unifPartIcc 0 t n k)).mono
           (𝓕.le (unifPartIcc 0 t n k)))).aestronglyMeasurable
       (LevyQuadraticSums.abs_sub_le_two_mul hK (unifPartIcc 0 t n k) (unifPartIcc 0 t n (k + 1)))
+      2).integrable_sq
   have := integral_mono hint ((hmax n).const_mul V) hpath
   rw [hsum, integral_const_mul] at this
   simpa [h0] using this
@@ -307,7 +305,8 @@ theorem ae_eq_zero_of_martingale_of_variation_le [IsProbabilityMeasure P]
     N t =ᵐ[P] 0 := by
   have hle := integral_sq_le_zero_of_martingale_of_variation_le hN hK hcont h0 hV hvar
   have hint : Integrable (fun ω ↦ N t ω ^ 2) P :=
-    integrable_sq_of_abs_le ((hN.stronglyAdapted t).mono (𝓕.le t)).aestronglyMeasurable (hK t)
+    (LevyQuadraticSums.memLp_of_abs_le
+      ((hN.stronglyAdapted t).mono (𝓕.le t)).aestronglyMeasurable (hK t) 2).integrable_sq
   have hzero : ∫ ω, N t ω ^ 2 ∂P = 0 :=
     le_antisymm hle (integral_nonneg fun ω ↦ sq_nonneg _)
   filter_upwards [(integral_eq_zero_iff_of_nonneg (fun ω ↦ sq_nonneg (N t ω)) hint).1 hzero]

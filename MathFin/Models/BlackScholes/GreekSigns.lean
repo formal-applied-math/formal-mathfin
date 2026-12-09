@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Yang Ye
 module
 
 public import MathFin.Models.BlackScholes.PDE
+public import MathFin.Probability.Analysis.DerivOfDeriv
 public import MathFin.Models.BlackScholes.StrikeGreeks
 
 /-!
@@ -179,25 +180,11 @@ theorem bsP_partial_K_nonneg {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ) {K τ : 
 
 /-! ## Monotonicity of the price -/
 
-/-- A function differentiable on a convex set with `deriv ≥ 0` there is monotone on it. -/
-private lemma monotoneOn_of_deriv_nonneg_on {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
-    (hf : ∀ x ∈ D, DifferentiableAt ℝ f x) (h : ∀ x ∈ D, 0 ≤ deriv f x) : MonotoneOn f D :=
-  monotoneOn_of_deriv_nonneg hD (fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt)
-    (fun x hx ↦ (hf x (interior_subset hx)).differentiableWithinAt)
-    fun x hx ↦ h x (interior_subset hx)
-
-/-- A function differentiable on a convex set with `deriv ≤ 0` there is antitone on it. -/
-private lemma antitoneOn_of_deriv_nonpos_on {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
-    (hf : ∀ x ∈ D, DifferentiableAt ℝ f x) (h : ∀ x ∈ D, deriv f x ≤ 0) : AntitoneOn f D :=
-  antitoneOn_of_deriv_nonpos hD (fun x hx ↦ (hf x hx).continuousAt.continuousWithinAt)
-    (fun x hx ↦ (hf x (interior_subset hx)).differentiableWithinAt)
-    fun x hx ↦ h x (interior_subset hx)
-
 /-- **The call price is non-decreasing in the spot** on `(0, ∞)`: the delta `Φ(d₁)`
 (`hasDerivAt_bsV_S`) is non-negative. -/
 theorem bsV_monotoneOn_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     MonotoneOn (fun s ↦ bsV K r σ s τ) (Set.Ioi 0) :=
-  monotoneOn_of_deriv_nonneg_on (convex_Ioi 0)
+  monotoneOn_of_deriv_nonneg_of_differentiableAt (convex_Ioi 0)
     (fun _ hS ↦ (hasDerivAt_bsV_S hK hσ hS hτ).differentiableAt) fun _ hS ↦ by
       rw [(hasDerivAt_bsV_S hK hσ hS hτ).deriv]
       exact Phi_nonneg _
@@ -213,7 +200,7 @@ theorem bsV_monotone_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ
 (`bsV_partial_K_nonpos`). -/
 theorem bsV_antitoneOn_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     AntitoneOn (fun k ↦ bsV k r σ S τ) (Set.Ioi 0) :=
-  antitoneOn_of_deriv_nonpos_on (convex_Ioi 0)
+  antitoneOn_of_deriv_nonpos_of_differentiableAt (convex_Ioi 0)
     (fun _ hK ↦ (hasDerivAt_bsV_K hS hσ hK hτ).differentiableAt)
     fun _ hK ↦ bsV_partial_K_nonpos hS hσ hK hτ
 
@@ -222,7 +209,7 @@ theorem bsV_antitoneOn_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 
 theorem bsV_monotoneOn_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hr : 0 ≤ r)
     {S : ℝ} (hS : 0 < S) :
     MonotoneOn (fun t ↦ bsV K r σ S t) (Set.Ioi 0) :=
-  monotoneOn_of_deriv_nonneg_on (convex_Ioi 0)
+  monotoneOn_of_deriv_nonneg_of_differentiableAt (convex_Ioi 0)
     (fun _ hτ ↦ (hasDerivAt_bsV_tau hK hσ hS hτ).differentiableAt)
     fun _ hτ ↦ bsV_theta_tau_nonneg hK hσ hr hS hτ
 
@@ -230,7 +217,7 @@ theorem bsV_monotoneOn_tau {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hr : 0 �
 (`bsP_delta_nonpos`). -/
 theorem bsP_antitoneOn_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     AntitoneOn (fun s ↦ bsP K r σ s τ) (Set.Ioi 0) :=
-  antitoneOn_of_deriv_nonpos_on (convex_Ioi 0)
+  antitoneOn_of_deriv_nonpos_of_differentiableAt (convex_Ioi 0)
     (fun _ hS ↦ (hasDerivAt_bsP_S hK hσ hS hτ).differentiableAt)
     fun _ hS ↦ bsP_delta_nonpos hK hσ hS hτ
 
@@ -245,7 +232,7 @@ theorem bsP_antitone_r {K σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ
 (`bsP_partial_K_nonneg`). -/
 theorem bsP_monotoneOn_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     MonotoneOn (fun k ↦ bsP k r σ S τ) (Set.Ioi 0) :=
-  monotoneOn_of_deriv_nonneg_on (convex_Ioi 0)
+  monotoneOn_of_deriv_nonneg_of_differentiableAt (convex_Ioi 0)
     (fun _ hK ↦ (hasDerivAt_bsP_K hS hσ hK hτ).differentiableAt)
     fun _ hK ↦ bsP_partial_K_nonneg hS hσ hK hτ
 

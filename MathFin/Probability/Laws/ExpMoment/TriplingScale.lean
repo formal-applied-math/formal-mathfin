@@ -110,28 +110,6 @@ namespace MathFin
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
 
-/-- The unit cells `[n, n + 1]`, `n : ℕ`, are a locally finite family of subsets of the line. -/
-private theorem locallyFinite_Icc_natCast : LocallyFinite fun n : ℕ ↦ Icc (n : ℝ) (n + 1) := by
-  have hZ : LocallyFinite fun n : ℤ ↦ Icc (n : ℝ) (n + 1) :=
-    locallyFinite_Icc_of_tendsto tendsto_intCast_atTop_atTop
-      (tendsto_atBot_add_const_right _ 1 (tendsto_intCast_atBot_iff.2 tendsto_id))
-  simpa [Function.comp_def] using hZ.comp_injective Nat.cast_injective
-
-/-- **Gluing on the unit cells.** A function that agrees on each cell `[n, n + 1]`, `n : ℕ`, with
-a function continuous on that cell is continuous on `[0, ∞)`: the cells are a locally finite closed
-cover of the half-line, so this is Mathlib's `LocallyFinite.continuousOn_iUnion`. -/
-private theorem continuousOn_Ici_of_eqOn_Icc_natCast {Y : Type*} [TopologicalSpace Y] {g : ℝ → Y}
-    {F : ℕ → ℝ → Y} (hF : ∀ n : ℕ, ContinuousOn (F n) (Icc n (n + 1)))
-    (hg : ∀ n : ℕ, EqOn g (F n) (Icc n (n + 1))) : ContinuousOn g (Ici 0) := by
-  have hcover : ⋃ n : ℕ, Icc (n : ℝ) (n + 1) = Ici 0 := by
-    ext x
-    simp only [mem_iUnion, mem_Icc, mem_Ici]
-    exact ⟨fun ⟨n, hn, _⟩ ↦ (Nat.cast_nonneg n).trans hn,
-      fun hx ↦ ⟨⌊x⌋₊, Nat.floor_le hx, (Nat.lt_floor_add_one x).le⟩⟩
-  rw [← hcover]
-  exact locallyFinite_Icc_natCast.continuousOn_iUnion (fun _ ↦ isClosed_Icc)
-    fun n ↦ (hF n).congr (hg n)
-
 namespace TriplingScale
 
 /-! ### The scale -/
@@ -246,9 +224,22 @@ the integers. -/
 theorem continuous_scale : Continuous scale := by
   have h1 : ContinuousOn scale (Iic 0) :=
     (continuous_piece 0).continuousOn.congr fun u hu ↦ by rw [scale, Nat.floor_of_nonpos hu]
-  have h2 : ContinuousOn scale (Ici 0) :=
-    continuousOn_Ici_of_eqOn_Icc_natCast (fun n ↦ (continuous_piece n).continuousOn)
-      fun n u hu ↦ scale_eq_piece hu
+  -- the unit cells `[n, n + 1]` are a locally finite closed cover of `[0, ∞)`, and on each the
+  -- scale is a continuous piece: glue (`LocallyFinite.continuousOn_iUnion`)
+  have hlf : LocallyFinite fun n : ℕ ↦ Icc (n : ℝ) (n + 1) := by
+    have hZ : LocallyFinite fun n : ℤ ↦ Icc (n : ℝ) (n + 1) :=
+      locallyFinite_Icc_of_tendsto tendsto_intCast_atTop_atTop
+        (tendsto_atBot_add_const_right _ 1 (tendsto_intCast_atBot_iff.2 tendsto_id))
+    simpa [Function.comp_def] using hZ.comp_injective Nat.cast_injective
+  have hcover : ⋃ n : ℕ, Icc (n : ℝ) (n + 1) = Ici 0 := by
+    ext x
+    simp only [mem_iUnion, mem_Icc, mem_Ici]
+    exact ⟨fun ⟨n, hn, _⟩ ↦ (Nat.cast_nonneg n).trans hn,
+      fun hx ↦ ⟨⌊x⌋₊, Nat.floor_le hx, (Nat.lt_floor_add_one x).le⟩⟩
+  have h2 : ContinuousOn scale (Ici 0) := by
+    rw [← hcover]
+    exact hlf.continuousOn_iUnion (fun _ ↦ isClosed_Icc)
+      fun n ↦ (continuous_piece n).continuousOn.congr fun u hu ↦ scale_eq_piece hu
   rw [← continuousOn_univ, ← Iic_union_Ici (a := (0 : ℝ))]
   exact h1.union_of_isClosed h2 isClosed_Iic isClosed_Ici
 

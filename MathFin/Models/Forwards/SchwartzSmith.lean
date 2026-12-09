@@ -573,22 +573,6 @@ theorem log_schwartzSmithSpotMean_detrended_tendsto {κ σ₁ σ₂ x₀ ξ₀ �
 
 /-! ### The Gibson–Schwartz change of variables -/
 
-/-- The expected log spot, in closed form, is differentiable with the Gibson–Schwartz drift. -/
-private lemma hasDerivAt_logSpotMean {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ x₀ * Real.exp (-(κ * s)) + (ξ₀ + ν * s))
-      (ν - κ * (x₀ * Real.exp (-(κ * t)))) t := by
-  have h1 : HasDerivAt (fun s : ℝ ↦ x₀ * Real.exp (-(κ * s)))
-      (x₀ * (-(κ * Real.exp (-(κ * t))))) t := by
-    have hd := (Real.hasDerivAt_exp (-(κ * t))).comp t
-      (by simpa [mul_comm] using (hasDerivAt_id t).const_mul (-(κ : ℝ)))
-    simpa [mul_comm] using hd.const_mul x₀
-  have h2 : HasDerivAt (fun s : ℝ ↦ ξ₀ + ν * s) ν t := by
-    simpa using (hasDerivAt_id t).const_mul ν
-  have h12 := h1.add h2
-  have hring : x₀ * (-(κ * Real.exp (-(κ * t)))) + ν
-      = ν - κ * (x₀ * Real.exp (-(κ * t))) := by ring
-  refine h12.congr_deriv hring
-
 /-- **The Gibson–Schwartz drift reading**: with the convenience yield
 `δ_t := κχ_t`, the expected log spot drifts at the Gibson–Schwartz rate `ν − δ_t`:
 `d/dt 𝔼[ln S_t] = ν − κ𝔼[χ_t]` at every `t > 0`, with `𝔼[χ_t] = χ₀e^{−κt}`. The derivative is
@@ -600,7 +584,18 @@ theorem schwartzSmithGsDrift (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreB
     {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s : ℝ ↦ ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ s.toNNReal ω ∂μ)
       (ν - κ * (x₀ * Real.exp (-(κ * t)))) t := by
-  refine (hasDerivAt_logSpotMean (κ := κ) (x₀ := x₀) (ξ₀ := ξ₀) (ν := ν) t).congr_of_eventuallyEq ?_
+  -- the closed form of the expected log spot has the Gibson–Schwartz drift as its derivative
+  have hd : HasDerivAt (fun s : ℝ ↦ x₀ * Real.exp (-(κ * s)) + (ξ₀ + ν * s))
+      (ν - κ * (x₀ * Real.exp (-(κ * t)))) t := by
+    have h1 : HasDerivAt (fun s : ℝ ↦ x₀ * Real.exp (-(κ * s)))
+        (x₀ * (-(κ * Real.exp (-(κ * t))))) t := by
+      have hd := (Real.hasDerivAt_exp (-(κ * t))).comp t
+        (by simpa [mul_comm] using (hasDerivAt_id t).const_mul (-(κ : ℝ)))
+      simpa [mul_comm] using hd.const_mul x₀
+    have h2 : HasDerivAt (fun s : ℝ ↦ ξ₀ + ν * s) ν t := by
+      simpa using (hasDerivAt_id t).const_mul ν
+    exact (h1.add h2).congr_deriv (by ring)
+  refine hd.congr_of_eventuallyEq ?_
   filter_upwards [lt_mem_nhds ht] with s hs
   exact (schwartzSmithLogSpot_mean hB₁ hB₂ h₁m h₂m hind hκ hρ s.toNNReal).trans
     (by rw [Real.coe_toNNReal _ hs.le])

@@ -92,18 +92,6 @@ theorem sampleMean_clt_library [IsProbabilityMeasure μ] (hH : Measurable H)
   tendstoInDistribution_inv_sqrt_mul_sum_sub hY hL2 (hindep.comp (fun _ ↦ H) fun _ ↦ hH)
     fun i ↦ (hid i).comp hH
 
-/-- The algebraic identity equating the library CLT integrand with the desk estimator:
-`(√n)⁻¹ · (s − n·m) = √n · (s/n − m)`. -/
-private lemma inv_sqrt_mul_sub_eq (s m n : ℝ) (hn : 0 ≤ n) :
-    (Real.sqrt n)⁻¹ * (s - n * m) = Real.sqrt n * (s / n - m) := by
-  rcases eq_or_lt_of_le hn with h0 | hpos
-  · subst h0
-    simp
-  have hn0 : n ≠ 0 := ne_of_gt hpos
-  have hnz : Real.sqrt n ≠ 0 := Real.sqrt_ne_zero'.mpr hpos
-  field_simp [Real.mul_self_sqrt hn]
-  rw [Real.sq_sqrt hn]
-
 /-- **Monte Carlo error bars**, desk form: `√n · (sampleMean n − 𝔼[H ∘ Z 0]) ⇒ 𝓝(0, Var[H ∘ Z 0])`
 in distribution, for independent, identically distributed draws and `H ∘ Z 0 ∈ L²`. The limit is
 `gaussianReal 0 (Var[H ∘ Z 0; μ]).toNNReal`, not the standard normal. -/
@@ -118,9 +106,19 @@ theorem sampleMean_clt [IsProbabilityMeasure μ] (hH : Measurable H)
   have hlib := sampleMean_clt_library (μ' := gaussianReal 0
       (Var[fun ω ↦ H (Z 0 ω); μ]).toNNReal) (Y := (id : ℝ → ℝ))
     hH hL2 hid hindep ⟨by fun_prop, Measure.map_id⟩
+  -- the library's integrand is the desk estimator: `(√n)⁻¹ · (s − n·m) = √n · (s/n − m)`
+  have key (s m x : ℝ) (hx : 0 ≤ x) :
+      (Real.sqrt x)⁻¹ * (s - x * m) = Real.sqrt x * (s / x - m) := by
+    rcases eq_or_lt_of_le hx with h0 | hpos
+    · subst h0
+      simp
+    have hx0 : x ≠ 0 := ne_of_gt hpos
+    have hsx : Real.sqrt x ≠ 0 := Real.sqrt_ne_zero'.mpr hpos
+    field_simp [Real.mul_self_sqrt hx]
+    rw [Real.sq_sqrt hx]
   refine TendstoInDistribution.congr (fun n ↦ ?_) Filter.EventuallyEq.rfl hlib
   filter_upwards with ω
   simp only [sampleMean]
-  exact inv_sqrt_mul_sub_eq _ _ _ (by positivity)
+  exact key _ _ _ (by positivity)
 
 end MathFin.MonteCarlo

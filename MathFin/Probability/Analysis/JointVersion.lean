@@ -95,10 +95,6 @@ theorem stronglyMeasurable_uncurry_index {ρ : ℕ → Ω → E} (hρ : ∀ j, S
 
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)] {μ : Measure Ω}
 
-private lemma eLpNorm_coeFn_sub (a b : Lp E p μ) :
-    eLpNorm (⇑a - ⇑b) p μ = ENNReal.ofReal ‖a - b‖ := by
-  rw [← eLpNorm_congr_ae (Lp.coeFn_sub a b), ← Lp.eNorm_def, ofReal_norm]
-
 /-- **Jointly measurable version of a strongly measurable `Lp`-valued family.** For a complete
 normed `E`, `Fact (1 ≤ p)` and a strongly measurable `F : A → Lp E p μ` there is a strongly
 measurable `f : A × Ω → E` such that, for **every** `u`, `ω ↦ f (u, ω)` represents `F u`. -/
@@ -159,11 +155,10 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
         < ENNReal.ofReal (2 * (2⁻¹ : ℝ) ^ N) := by
     intro N n m hn hm
     show eLpNorm (⇑(d (idx n u)) - ⇑(d (idx m u))) p μ < _
-    rw [eLpNorm_coeFn_sub]
+    rw [← Lp.edist_def, edist_dist]
     refine (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 ?_
     have h1 : (2⁻¹ : ℝ) ^ n ≤ (2⁻¹) ^ N := pow_le_pow_of_le_one (by norm_num) (by norm_num) hn
     have h2 : (2⁻¹ : ℝ) ^ m ≤ (2⁻¹) ^ N := pow_le_pow_of_le_one (by norm_num) (by norm_num) hm
-    rw [← _root_.dist_eq_norm]
     linarith [dist_triangle_right (d (idx n u)) (d (idx m u)) (F u), hdist n, hdist m]
   have hae := ae_tendsto_of_cauchy_eLpNorm (p := p) hmeas Fact.out hBsum hcau
   have hlim : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ (d (idx k u) : Ω → E) ω) atTop
@@ -178,9 +173,9 @@ theorem Lp.exists_jointVersion [CompleteSpace E] {F : A → Lp E p μ} (hF : Str
       rwa [ENNReal.ofReal_zero] at this
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hzero
       (fun k ↦ zero_le) fun k ↦ ?_
-    rw [eLpNorm_coeFn_sub]
+    rw [← Lp.edist_def, edist_dist]
     refine ENNReal.ofReal_le_ofReal ?_
-    rw [← _root_.dist_eq_norm, dist_comm]
+    rw [dist_comm]
     exact (hdist k).le
   have hL' : Tendsto (fun k ↦ eLpNorm ((fun ω ↦ limUnder atTop fun k ↦
       (d (idx k u) : Ω → E) ω) - ⇑(d (idx k u))) p μ) atTop (𝓝 0) :=
