@@ -356,7 +356,7 @@ theorem lintegral_tail_law_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) :
 theorem frequently_mul_exp_le_integral_call_law {p : ℝ} (hp : 3 < p) :
     ∃ᶠ K in atTop,
       (expAtoms scale (fun n ↦ (n : ℝ) + 1) univ)⁻¹.toReal * rexp (-p * scale K)
-        ≤ ∫ x, max (x - K) 0 ∂law := by
+        ≤ callTransform law K := by
   refine tendsto_natCast_atTop_atTop.frequently (Eventually.frequently ?_)
   filter_upwards [eventually_ge_atTop ⌈3 / (p - 3)⌉₊] with n hn
   have hn' : 3 / (p - 3) ≤ n := Nat.ceil_le.1 hn
@@ -374,7 +374,7 @@ theorem frequently_mul_exp_le_integral_call_law {p : ℝ} (hp : 3 < p) :
         rw [add_sub_cancel_left, max_eq_left zero_le_one, mul_one]
         gcongr
         linarith
-    _ ≤ ∫ x, max (x - n) 0 ∂law := mul_exp_le_integral_call_expAtomLaw hint n
+    _ ≤ callTransform law n := mul_exp_le_integral_call_expAtomLaw hint n
 
 /-- **The tail exponential-moment index of the law is `3`.** Below `3` the tail integrals are
 finite (`lintegral_tail_law_lt_top`); above `3` they are infinite, because the call prices are

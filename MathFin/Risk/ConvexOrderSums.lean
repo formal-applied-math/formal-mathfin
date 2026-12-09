@@ -71,8 +71,7 @@ theorem expectedShortfall_le_of_convexOrder {X : Ω → ℝ} {Y : Ω' → ℝ} (
   set c := valueAtRisk Y P' α
   have hφ : Continuous fun x : ℝ ↦ max (x - c) 0 := by fun_prop
   have hcall : ∫ ω, max (X ω - c) 0 ∂P ≤ ∫ ω, max (Y ω - c) 0 ∂P' := by
-    rw [← integral_map hX.aemeasurable hφ.aestronglyMeasurable,
-      ← integral_map hY.aemeasurable hφ.aestronglyMeasurable]
+    rw [← callTransform_map hX.aemeasurable, ← callTransform_map hY.aemeasurable]
     exact h.callTransform_le c
       ((integrable_map_measure hφ.aestronglyMeasurable hX.aemeasurable).2
         (integrable_call hX c))
