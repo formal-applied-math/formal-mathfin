@@ -27,6 +27,7 @@ never "sound". A gate that cannot answer (no daemon, a draft that does not elabo
     python3 -m tools.verify.draft_gates Draft.lean                       # map, trunk, triviality, vacuity, disproof
     python3 -m tools.verify.draft_gates Draft.lean --gate depth --pointer MathFin/Pricing/Foo.lean
     python3 -m tools.verify.draft_gates Draft.lean --print-probe vacuity  # the Lean text, no daemon
+    python3 -m tools.verify.draft_gates --selftest   # the fixtures of tests/fixtures/draft_gates
 
 Exit 0: every gate passed; 1: a gate rejected; 2: a gate could not answer. The elaboration goes
 to the lean-repl daemon on 127.0.0.1:7878, the request ``scripts/lean-check.sh`` makes.
@@ -352,10 +353,30 @@ def run_gate(gate: str, text: str, check, **kwargs) -> dict:
     return {"gate": gate, **judge(gate, reply)}
 
 
+FIXTURES = Path("tests/fixtures/draft_gates")
+
+
+def selftest(check, fixtures: Path = FIXTURES) -> list[str]:
+    """Run each fixture's gates against `check` and compare with `expected.json`
+    (`{file: {gate: "pass" | "reject"}}`); the mismatches, as messages. An indeterminate answer
+    is a mismatch: the gate's Lean did not run."""
+    expected = json.loads((fixtures / "expected.json").read_text(encoding="utf-8"))
+    out = []
+    for name, gates in expected.items():
+        text = (fixtures / name).read_text(encoding="utf-8")
+        for gate, want in gates.items():
+            r = run_gate(gate, text, check)
+            got = "indeterminate" if r["indeterminate"] else "reject" if r["rejected"] else "pass"
+            print(f"{name:<14} {gate:<11} {got:<13} {r['verdict'][:100]}")
+            if got != want:
+                out.append(f"{name} {gate}: expected {want}, got {got} ({r['verdict'][:200]})")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m tools.verify.draft_gates",
                                  description="Gates on a drafted Lean statement.")
-    ap.add_argument("draft", help="Lean file: the draft statement, its proof `sorry`")
+    ap.add_argument("draft", nargs="?", help="Lean file: the draft statement, its proof `sorry`")
     ap.add_argument("--gate", action="append", choices=GATES,
                     help="gate to run (repeatable; default: all but depth)")
     ap.add_argument("--pointer", action="append", default=[],
@@ -366,7 +387,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--namespace", default="", help="namespace the draft declares its theorem in")
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("--print-probe", choices=GATES, help="print the Lean text of one gate and exit")
+    ap.add_argument("--selftest", action="store_true",
+                    help=f"run the fixtures of {FIXTURES} against the daemon")
     args = ap.parse_args(argv)
+    if args.selftest:
+        from .ledger import daemon_check
+
+        bad = selftest(lambda t: daemon_check(t, args.timeout))
+        print("\n".join(bad) or "selftest: every gate answered as expected")
+        return 1 if bad else 0
+    if not args.draft:
+        ap.error("a draft file is needed")
 
     text = Path(args.draft).read_text(encoding="utf-8")
     kwargs = {"root": args.root, "namespace": args.namespace, "pointers": args.pointer, "objects": args.objects}

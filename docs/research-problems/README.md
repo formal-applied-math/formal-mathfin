@@ -170,6 +170,11 @@ first batch.
   written for an issue and not yet posted.
 - `python3 -m tools.verify.catedra next` names the next chair for every open record and every
   open `status:ready` issue that is no record's own.
+- The scheduled runner, [catedra.yml](../../.github/workflows/catedra.yml), runs one chair a day
+  headless on a GitHub runner: `catedra pick` chooses the least-attempted Lean work item (a
+  question worked on paper waits for a session), `catedra brief` gives the chair its task, and
+  `catedra log` writes its row. A run that changed the repository opens a pull request; one that
+  did not adds its row to the `catedra/log` branch, whose single pull request collects them.
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.
 
 The organization draws on [Ulam AI's UnsolvedMath](https://huggingface.co/datasets/ulamai/UnsolvedMath):

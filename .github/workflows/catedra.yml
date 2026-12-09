@@ -15,10 +15,19 @@ name: catedra
 # workflow, so build.yml would not run on them). Without both the run says so and stops. The
 # chair itself gets neither GitHub token: it reads issues with the job's read-only token and
 # leaves its work in the tree.
+#
+# `selftest` runs no chair and needs no secret: it builds, starts the daemon and checks the draft
+# gates (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested
+# on its own. A pull request that changes the runner or the gates runs it.
 
 on:
   schedule:
     - cron: "23 4 * * *"
+  pull_request:
+    paths:
+      - .github/workflows/catedra.yml
+      - tools/verify/draft_gates.py
+      - tests/fixtures/draft_gates/**
   workflow_dispatch:
     inputs:
       target:
@@ -33,6 +42,11 @@ on:
         description: "the chair's turn budget"
         required: false
         default: "300"
+      selftest:
+        description: "run no chair: build, start the daemon and check the draft gates on their fixtures"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -40,8 +54,8 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: catedra
-  cancel-in-progress: false
+  group: catedra-${{ github.event_name == 'pull_request' && github.ref || 'chair' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   chair:
@@ -50,6 +64,7 @@ jobs:
     env:
       MODEL: claude-sonnet-5-5
       CLAUDE_CODE_VERSION: "2.1.322"
+      SELFTEST: ${{ github.event_name == 'pull_request' || inputs.selftest == true }}
     steps:
       - name: Secrets present
         id: secrets
@@ -65,14 +80,14 @@ jobs:
           fi
 
       - name: Checkout
-        if: steps.secrets.outputs.ok == 'true'
+        if: steps.secrets.outputs.ok == 'true' || env.SELFTEST == 'true'
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - name: Pick
         id: pick
-        if: steps.secrets.outputs.ok == 'true'
+        if: steps.secrets.outputs.ok == 'true' && env.SELFTEST != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ inputs.target }}
@@ -95,14 +110,14 @@ jobs:
 
       # The library, built as build.yml builds it, so the chair's checks find every olean.
       - name: Install elan
-        if: steps.pick.outputs.found == 'true'
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Mathlib cache (retried)
-        if: steps.pick.outputs.found == 'true'
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
         run: |
           for i in 1 2 3 4; do
             lake exe cache get && exit 0
@@ -112,13 +127,13 @@ jobs:
           exit 1
 
       - name: Build
-        if: steps.pick.outputs.found == 'true'
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
         uses: leanprover/lean-action@v1
         with:
           use-mathlib-cache: "false"
 
       - name: Start the daemon
-        if: steps.pick.outputs.found == 'true'
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
         run: |
           sudo apt-get install -y -qq netcat-openbsd > /dev/null
           pip install --quiet -e ".[all]"
@@ -129,6 +144,10 @@ jobs:
           done
           tail -50 "$RUNNER_TEMP/daemon.log"
           exit 1
+
+      - name: Draft gates on their fixtures
+        if: env.SELFTEST == 'true'
+        run: python3 -m tools.verify.draft_gates --selftest --timeout 600
 
       - name: Run the chair
         if: steps.pick.outputs.found == 'true'
@@ -214,5 +233,5 @@ jobs:
           fi
 
       - name: Daemon log
-        if: failure() && steps.pick.outputs.found == 'true'
+        if: failure() && (steps.pick.outputs.found == 'true' || env.SELFTEST == 'true')
         run: tail -80 "$RUNNER_TEMP/daemon.log" || true

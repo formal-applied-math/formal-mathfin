@@ -134,3 +134,15 @@ def test_cli_exit_codes(tmp_path, monkeypatch):
     assert g.main([str(f), "--gate", "triviality"]) == 1
     monkeypatch.setattr(ledger, "daemon_check", lambda t, timeout: {"errors": ["daemon error: x"]})
     assert g.main([str(f), "--gate", "vacuity"]) == 2
+
+
+def test_selftest_compares_with_the_expected_verdicts(capsys):
+    def check(text):  # a daemon that closes nothing and finds every probe clean
+        return {"errors": ["unsolved goals"] if "first | grind" in text or "first | rfl" in text
+                else [], "sorry_count": 0}
+    bad = g.selftest(check)
+    # the fake daemon passes every gate, so exactly the expected rejections are reported
+    import json
+    expected = json.loads((g.FIXTURES / "expected.json").read_text(encoding="utf-8"))
+    rejects = sum(v == "reject" for g in expected.values() for v in g.values())
+    assert len(bad) == rejects and all("expected reject, got pass" in b for b in bad)
