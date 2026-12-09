@@ -1046,6 +1046,7 @@ graph TD
   pricingFunctional --> keyRateMarketPrice
   keyRateDuration --> keyRateMarketPrice
   zeroCouponBondPrice --> keyRateMarketPrice
+  kyleEquilibrium --> kyleEquilibriumUnique
   market --> logOptimalNumeraireOnePeriod
   pricingMeasure --> logOptimalNumeraireOnePeriod
   marginalUtilityIsSdf --> logOptimalNumeraireOnePeriod
