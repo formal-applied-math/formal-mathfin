@@ -24,9 +24,9 @@ Height on the tree is measured, not ordered: a node on a limb sits at its **hop*
 in statements from the trunk that ``chain_reach`` computes from the same index (a theorem's hop;
 for a definition, its concept distance plus one). A node of infinite hop is an **island**, drawn
 beside its limb under its cluster's name (a declared ``[[standalone]]`` of the taxonomy, else its
-cell) and ringed when nothing reaches it. A ``[[tower]]`` of the taxonomy is one node. A
-**connector** (a frontier node with a ``lean`` field) is a phantom: placed between the nodes its
-statement mentions, at the hop it would have if proved, sized by ``connector_gains``.
+cell) and ringed when nothing reaches it. A **connector** (a frontier node with a ``lean`` field)
+is a phantom: placed between the nodes its statement mentions, at the hop it would have if
+proved, sized by ``connector_gains``.
 
     python3 -m tools.verify.program_tree decl-index.json                    # summary by cell
     python3 -m tools.verify.program_tree decl-index.json --off risk/credit  # a cell's off-map
@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .corpus import iter_entries
-from . import atlas, chain_reach, layers, taxonomy
+from . import atlas, chain_reach, taxonomy
 from .decl_index import DeclIndex
 from .mathfin_index import cited_constants, declaration_index
 
@@ -300,15 +300,12 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
         n.pop("area", None)
         n.pop("family", None)
     node_cells = [(n["p"] + ("/" + n["b"] if n["b"] else ""), n["s"]) for n in out_nodes]
-    # the measure: heights, towers, islands, phantoms
+    # the measure: heights, islands, phantoms
     records = chain_reach.records(idx)
     reach = chain_reach.compute(records)
-    by_rec = {r["name"]: r for r in records}
     hops = {r["name"]: reach.hop_of(r) for r in records}
     part_kind = {p["key"]: p["kind"] for p in taxonomy.parts()}
     assign_hops(out_nodes, hops)
-    out_nodes = collapse_towers(out_nodes, sorted({r["module"] for r in records}),
-                                taxonomy.towers())
     by_conn = {c["name"]: c for c in connectors}
     gains = chain_reach.connector_gains(records, list(connectors)) if connectors else {}
     conn_nodes = [(n["l"], by_conn[n["ln"]]) for n in out_nodes if n.get("ln") in by_conn]
@@ -379,69 +376,6 @@ def assign_hops(nodes: list[dict], hops: dict[str, float]) -> None:
     for n in nodes:
         if n["s"] == "frontier" and not n.get("d"):
             n["hp"] = frontier_hop(n["l"])
-
-
-def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -> list[dict]:
-    """Each tower of the taxonomy becomes one node. Its members' modules are counted in
-    ``modules`` (every module of the index), its hop is the best of its members', its summit
-    (the member whose statement it shows) the taxonomy's ``summit`` or else the member of best hop,
-    its corpus count the sum, its issues the union, and every ``uses`` edge into a member points
-    at the tower. A tower with no blueprint node stays absent. Its stages (``sg``) are the
-    ``layers.FOLDER_ORDERS`` chains rooted under it, each named (``n``: the root's last component, or the tower's title when the root is the
-    tower's own) with its reason, each folder in declared order with its module
-    count and its members as ``[label, title, status]``, plus, for a folder
-    whose modules form a chain (``layers.FILE_ORDERS``), a fourth entry ``{r, f}``: the reason and
-    the modules in import order, each ``[stem, labels of its blueprint nodes]``; the rest (``lo``) is the modules and
-    members in no chain."""
-    out = list(nodes)
-    for t in towers:
-        mem = [n for n in out if n["s"] != "frontier" and n.get("m")
-               and taxonomy.in_prefixes(n["m"], t["modules"])]
-        if not mem:
-            continue
-        gone = {n["l"] for n in mem}
-        hs = [n["hp"] for n in mem if n["hp"] is not None]
-        named = [n for n in mem if n["l"] == t.get("summit")]
-        summit = named[0] if named else min(
-            mem, key=lambda n: (n["hp"] is None, n["hp"] or 0, n["l"]))
-        label = "tower:" + t["key"]
-        count = sum(taxonomy.in_prefixes(m, t["modules"]) for m in modules)
-        uses = list(dict.fromkeys(label if u in gone else u for n in mem for u in n["u"]
-                                  if u not in gone))
-        sg, staged, placed = [], 0, set()
-        for root, (order, reason) in layers.FOLDER_ORDERS.items():
-            if not taxonomy.in_prefixes(root, t["modules"]):
-                continue
-            stages = []
-            for folder in order:
-                pre = f"{root}.{folder}"
-                inside = lambda m, pre=pre: m == pre or m.startswith(pre + ".")  # noqa: E731
-                got = [n for n in mem if inside(n["m"])]
-                placed |= {n["l"] for n in got}
-                k = sum(inside(m) for m in modules)
-                staged += k
-                stage = [folder, k, [[n["l"], n["t"], n["s"]] for n in got]]
-                if pre in layers.FILE_ORDERS:  # the folder's modules in import order
-                    stems, why = layers.FILE_ORDERS[pre]
-                    stage.append(dict(r=why, f=[[x, [n["l"] for n in got if n["m"] == f"{pre}.{x}"]]
-                                                for x in stems]))
-                stages.append(stage)
-            sg.append(dict(n=t["title"] if root in t["modules"] else root.rsplit(".", 1)[1],
-                           r=reason, s=stages))
-        lo = [count - staged, [[n["l"], n["t"], n["s"]] for n in mem if n["l"] not in placed]]
-        tower = dict(
-            summit, l=label, t=f"{t['title']} tower", tw=count, u=uses, sg=sg, lo=lo,
-            s="partial" if any(n["s"] == "partial" for n in mem) else "proved",
-            hp=min(hs) if hs else None, e=sum(n["e"] for n in mem),
-            i=[x for n in mem for x in n["i"]],
-            x=f"{len(mem)} blueprint nodes in {count} modules under "
-              f"{', '.join(t['modules'])}; the summit is {summit['t']}.")
-        out = [n for n in out if n["l"] not in gone]
-        for n in out:
-            if gone & set(n["u"]):
-                n["u"] = list(dict.fromkeys(label if u in gone else u for u in n["u"]))
-        out.append(tower)
-    return out
 
 
 def float_islands(nodes: list[dict], part_kind: dict[str, str], reached: set[str],
