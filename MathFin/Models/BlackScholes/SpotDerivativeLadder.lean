@@ -300,7 +300,7 @@ lemma bsSpotPolyDw_relation (n : ℕ) (w : ℝ) :
     have h2 : bsSpotPoly (0 + 2) w = (X + C w) * (X + 2 * C w) - 1 := bsSpotPoly_two w
     have h1 : bsSpotPoly (0 + 1) w = -(X + C w) := bsSpotPoly_one w
     rw [h2, h1, bsSpotPolyDw_zero, bsSpotPoly_zero]
-    simp only [Nat.cast_zero, zero_add, mul_zero, one_mul, map_mul, map_pow, map_add,
+    simp only [Nat.cast_zero, zero_add, mul_zero, one_mul, map_mul, map_pow, map_one,
       map_ofNat]
     ring
   | succ n ih =>
