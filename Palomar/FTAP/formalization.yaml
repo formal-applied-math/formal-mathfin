@@ -254,9 +254,9 @@ alignment:
       status: full 54 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: stochastic_calculus (Saporito, Stochastic Processes)
-      lean: 70 statements
+      lean: 71 statements
       module: benchmarks/stochastic_calculus.json
-      status: full 68 · wrapper 0 · reduced 2 · placeholder 0
+      status: full 69 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 14 statements

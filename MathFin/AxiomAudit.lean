@@ -4224,3 +4224,8 @@ Classical.choice, Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.SVI.ssviVariance_eq_variance
+
+/-- info: 'MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero

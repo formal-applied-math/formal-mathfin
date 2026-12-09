@@ -4912,14 +4912,34 @@ all times at once. The same module proves the version with almost surely locally
 (`ae_forall_eq_of_decomposition`), together with `isLocalMartingale_sub`, the difference of local
 martingales. `sc-local-martingale-iff-zero-drift`:
 `MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`
-(`MathFin/Probability/Brownian/Ito/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
+(`MathFin/Probability/Martingales/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
 rate `a` vanishes on `(0, ∞)` almost surely, for `X = X₀ + ∫₀ᵗ a ds + M` with `M` an adapted
 continuous local martingale from `0` and `a` with almost surely continuous paths, on a `P`-complete
-filtration. The entry is abstract in `M`: it is not instantiated to the library's concrete Itô
-integral process, and the rate's vanishing is pathwise (the Fubini equivalence with `ds ⊗ dP`-a.e.
-vanishing is not proved). Blueprint: `thm:finite-variation-local-martingale` and
-`thm:local-martingale-iff-zero-drift` tagged; the latter joins the `uses` of
-`thm:hjm-drift-condition`.
+filtration. The entry is abstract in `M` and the rate's vanishing is pathwise; its instance at the
+library's Itô process is the next section. Blueprint: `thm:finite-variation-local-martingale` and
+`thm:local-martingale-iff-zero-drift` tagged.
+
+### The Itô process is a local martingale iff its drift vanishes (2026-12-07)
+
+One `full` entry in `stochastic_calculus.json`, `sc-ito-process-local-martingale-iff-zero-drift`:
+`MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
+(`MathFin/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
+process `localItoProcess = x₀ + ∫ b ds + ∫ σ dB` (continuous adapted coefficients, no bound), that
+any process `X` adapted to the null-augmented Brownian filtration, continuous on every path, frozen
+at the horizon `T` and almost surely equal to it on `[0, T]` has `X - X₀` a local martingale iff
+almost surely `b_s = 0` for every `s ∈ (0, T]`. Such an `X` exists, `x₀ + ∫₀^{t∧T} b ds + M` with
+`M` the repaired Itô integral (`exists_decomposed_version_localItoProcess`), which needed the
+integral's adaptedness, its freezing at `T` and its zero start added to
+`exists_continuous_localMartingale_localItoIntegral` (`sc-ito-integral-unbounded-local-martingale`
+restated). The proof is the everywhere form of the uniqueness of the semimartingale decomposition,
+`DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, because the null-augmented
+filtration is complete only for the measurable null sets. The equivalent `ds ⊗ dP` form on
+`(0, T] × Ω` is the library lemma `isLocalMartingale_localItoProcess_iff_ae_prod` (Fubini,
+`DriftUniqueness.ae_forall_Ioc_eq_zero_iff_ae_prod`). `DriftPath` and `DriftUniqueness` moved from
+`Probability/Brownian/Ito/` to `Probability/Martingales/`, as neither is Brownian. Blueprint:
+`thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
+`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
+horizon only, and the version is for the null-augmented filtration, not the natural one.
 
 ## History
 
