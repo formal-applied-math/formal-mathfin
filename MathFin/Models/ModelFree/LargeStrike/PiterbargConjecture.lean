@@ -144,6 +144,7 @@ available.
   `PF_∞`) and Section 4
 * [Piterbarg, *Implied volatility smile asymptotics when all moments are finite*][Piterbarg2004]
 * [Lee, *The moment formula for implied volatility at extreme strikes*][Lee2004]
+* [Lucic, *A general moment formula*][Lucic2025]
 
 ## Tags
 

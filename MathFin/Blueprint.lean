@@ -1376,7 +1376,8 @@ attribute [blueprint "thm:american-put-classical-verification"
   \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
   because the price waits, and a martingale up to first contact; the same file identifies the
   boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. Existence of
-  such a solution is not proved; the statement is conditional on it. -/)]
+  such a solution is not proved here (the frontier node
+  `thm:american-put-smooth-boundary`); the statement is conditional on it. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
 
 attribute [blueprint "def:canonical-american-price"
@@ -1484,7 +1485,8 @@ attribute [blueprint "thm:american-put-free-boundary-solution"
   regularity and the pricing equation in the continuation region, the payoff on the exercise side,
   right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
   boundary is continuous, not claimed smooth: the contract with a smooth boundary
-  (`DividendPutSolution`) is not delivered. -/)]
+  (`DividendPutSolution`) is not delivered (the frontier node
+  `thm:american-put-smooth-boundary`). -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
@@ -1509,7 +1511,7 @@ attribute [blueprint "thm:american-put-obstacle-comparison"
   + (k-h-1)U_x - kU$ there. If $U \le p$ at time $0$ and on both lateral curves, then $U \le p$ on
   the whole strip (`DividendPutSolution.obstacle_comparison`). A contact on the exercise boundary
   is handled by a one-sided test-function argument and not by asserting the pricing equation
-  there. The classical solution is a hypothesis. -/)]
+  there. The classical solution is a hypothesis (`thm:american-put-smooth-boundary`). -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison
 
 attribute [blueprint "thm:american-put-near-expiry"
@@ -1519,8 +1521,9 @@ attribute [blueprint "thm:american-put-near-expiry"
   (`DividendPutSolution.boundary_ratio_tendsto_atBot`). The proof is a crude square-root bound,
   $b(t) < -\sqrt t/64$ near $0$, from an explicit quadratic subsolution on the shrinking strip
   $|x| \le \sqrt t$ and the obstacle comparison. No monotonicity or convexity of the boundary is
-  used. This is the classical-contract statement; for the stopping value the boundary tends to the
-  strike (`thm:american-put-optimal-exercise`). -/)]
+  used. This is the classical-contract statement, conditional on a classical solution
+  (`thm:american-put-smooth-boundary`); for the stopping value the boundary tends to the strike
+  (`thm:american-put-optimal-exercise`). -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
 
 attribute [blueprint "thm:american-put-time-monotonicity"
@@ -1529,7 +1532,8 @@ attribute [blueprint "thm:american-put-time-monotonicity"
   \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
   price is compared with its delay minus a small quadratic localisation supersolution by the local
   obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
-  a hypothesis. -/)]
+  a hypothesis; that the stopping value is one is the frontier node
+  `thm:american-put-smooth-boundary`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
 
 attribute [blueprint "thm:american-put-boundary-monotone"
@@ -1549,8 +1553,8 @@ attribute [blueprint "thm:american-put-classical-boundary-convexity"
   explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
   principle for the sign pattern of the difference. Weak curvature only; the strict stock
   curvature is `thm:american-put-stock-boundary-curvature`. The classical solution, whose
-  existence is open, is a hypothesis; the unconditional chord convexity of the stopping boundary
-  is `thm:american-put-boundary-convex`. -/)]
+  existence is not proved here (`thm:american-put-smooth-boundary`), is a hypothesis; the
+  unconditional chord convexity of the stopping boundary is `thm:american-put-boundary-convex`. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
 
 attribute [blueprint "thm:american-put-boundary-speed"
@@ -1560,7 +1564,7 @@ attribute [blueprint "thm:american-put-boundary-speed"
   $[T, \infty)$ by weak curvature and monotonicity (`boundary_flat_tail_of_zero_speed`), and a
   flat tail is excluded by a terminal Hopf barrier on a rectangle with a slanted edge strictly
   inside the continuation region (`boundary_no_flat_tail`). The classical solution is a
-  hypothesis. -/)]
+  hypothesis (`thm:american-put-smooth-boundary`). -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_deriv_neg
 
 attribute [blueprint "thm:american-put-stock-boundary-curvature"
@@ -1571,7 +1575,8 @@ attribute [blueprint "thm:american-put-stock-boundary-curvature"
   (`dividend_stock_curvature`), and so does the boundary in the time remaining
   (`dividend_remainingTime_curvature`). It combines the weak logarithmic curvature with the
   strictly negative speed; no extra speed assumption is made. The classical solution is a
-  hypothesis; strict logarithmic curvature is not asserted. -/)]
+  hypothesis (`thm:american-put-smooth-boundary`); strict logarithmic curvature is not
+  asserted. -/)]
   MathFin.BlackScholes.AmericanPut.Boundary.dividend_stock_curvature
 
 attribute [blueprint "thm:american-price-snell-envelope"
@@ -2193,17 +2198,6 @@ attribute [blueprint "thm:svi-durrleman-call-convexity"
   (`blackCall_convex_iff`). The second strike derivative is a positive Gaussian factor times $g$.
   Spot, maturity and discount factor are normalised to one. -/)]
   MathFin.SVI.blackCall_convex_iff
-
-attribute [blueprint "thm:svi-certificate-call-convexity"
-  (title := "The sign certificate is convexity of the Black–Scholes call at the SVI smile")
-  (statement := /-- With `bsSmile` the library's Black--Scholes call price `bsV` evaluated at the
-  SVI volatility strike by strike, with spot, maturity and discount factor normalised to one, the
-  finite sign formula `fullCertificateFormula` holds if and only if $\sigma > 0$, $b \ge 0$,
-  $\rho^2 \le 1$, the total variance is positive and `bsSmile` is convex on $(0,\infty)$
-  (`fullCertificateFormula_iff_bsSmile_convex`). It joins the certificate to the library's own
-  pricing function. Only $\sigma > 0$; the large-strike limit is not part of it
-  (`thm:svi-tail-condition`). -/)]
-  MathFin.SVI.fullCertificateFormula_iff_bsSmile_convex
 
 attribute [blueprint "thm:svi-sigma-zero-certificate"
   (title := "Convexity of the SVI call including the zero-scale slice")
