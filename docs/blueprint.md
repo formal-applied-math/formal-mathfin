@@ -59,6 +59,8 @@ with their faithfulness status.
 <!-- BEGIN GENERATED SPINE (tools/blueprint_render.py — do not hand-edit) -->
 ```mermaid
 graph TD
+  americanPutFreeBoundaryProblem["The free-boundary problem of the American put"]:::proved
+  americanPutValue["The American put value as a supremum over stopping rules"]:::proved
   blackScholesLaw["Black–Scholes terminal law"]:::proved
   brownianMotion["Brownian motion (Mathlib, upstream)"]:::upstream
   brownianNaturalFiltration["Natural Brownian filtration"]:::proved
@@ -88,6 +90,7 @@ graph TD
   market["Market"]:::proved
   portfolioVariance["Portfolio variance"]:::proved
   quantile["Quantile function"]:::proved
+  rawSvi["Raw SVI total variance"]:::proved
   riskContribution["Risk contribution"]:::proved
   sharpeRatio["Sharpe ratio"]:::proved
   snellEnvelope["Snell envelope"]:::proved
@@ -117,6 +120,7 @@ graph TD
   utilityStatePriceDensity["Marginal utility is a state-price density"]:::proved
   vasicekBondPde["The Vasicek bond price solves the term-structure equation"]:::proved
   americanPrice["The American price of an exercise right"]:::proved
+  canonicalAmericanPrice["The canonical American put price"]:::proved
   coherentRiskMeasure["Coherent risk measure"]:::proved
   commonFiltrationItoIntegral["Itô integral on a common filtration"]:::proved
   contractValue["Value of a contract"]:::proved
@@ -124,10 +128,17 @@ graph TD
   hjmModel["Heath–Jarrow–Morton model"]:::proved
   mertonDefaultProbability["Merton's default probability"]:::proved
   pricingMeasure["Pricing measure"]:::proved
+  sviDurrlemanFunction["Durrleman's function of an SVI slice"]:::proved
   valueAtRisk["Value-at-risk"]:::proved
   wienerIntegral["Wiener integral"]:::proved
   americanPriceSnellEnvelope["The binomial American price is the Snell envelope"]:::proved
-  americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
+  americanPutBoundaryMonotone["The exercise boundary is monotone in the time to expiry"]:::proved
+  americanPutObstacleComparison["Comparison with subsolutions across the exercise obstacle"]:::proved
+  americanPutSpotConvexity["Convexity of the American put value in the spot"]:::proved
+  americanPutTimeMonotonicity["More time to expiry cannot reduce the American put price"]:::proved
+  americanPutVerification["Verification theorem for the American put value"]:::proved
+  bermudanApproximation["Bermudan approximation of the American put value"]:::proved
+  bermudanSnellEnvelope["The Bermudan put value is the Snell envelope of the discounted payoff"]:::proved
   binomialBarrierReflection["Binomial barrier prices via reflection"]:::proved
   binomialRepresentation["Martingale representation in the binomial model"]:::proved
   breedenLitzenberger["Breeden–Litzenberger formula"]:::proved
@@ -168,6 +179,7 @@ graph TD
   marshallOlkin["Marshall–Olkin first-to-default"]:::proved
   martingaleConvergence["Convergence of L²-bounded martingales"]:::proved
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
+  pricingEquationDirichlet["Existence for the local Dirichlet problem of the pricing equation"]:::proved
   quadraticVariation["Quadratic variation of Brownian motion"]:::proved
   quantileTransform["Quantile transform and probability integral transform"]:::proved
   reflectionPrinciple["Reflection principle for Brownian motion"]:::proved
@@ -176,6 +188,8 @@ graph TD
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   snellOptionalSampling["Optional sampling under the Snell envelope"]:::proved
+  ssviSliceIsRawSvi["An SSVI slice is a raw SVI slice"]:::proved
+  sviPositiveVariance["Positivity of the raw SVI total variance"]:::proved
   thieleReserve["Thiele's differential equation"]:::proved
   unilateralCva["Credit valuation adjustment"]:::proved
   uniswapV3CoveredCall["A concentrated-liquidity position is dominated by a covered call"]:::proved
@@ -186,6 +200,8 @@ graph TD
   itoIntegralClm["Itô integral and Itô isometry"]:::proved
   pricingFunctional["The pricing functional"]:::proved
   aaveLiquidationKmv["Liquidation of a lending position is Merton default"]:::proved
+  americanPutNearExpiry["Near-expiry behaviour of the exercise boundary of a classical solution"]:::proved
+  americanPutWaitingInequality["Dynamic programming: the American put value dominates its discounted evolution"]:::proved
   binomialAmericanMarket["The binomial American put is the market's American price"]:::proved
   black76Caplet["Black's caplet formula, given a lognormal forward rate"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
@@ -215,6 +231,8 @@ graph TD
   staticParity["Static parity"]:::proved
   stochasticFubiniProcess["Stochastic Fubini for the integral process"]:::proved
   superhedgingCoherent["The superhedging price is a coherent risk measure"]:::proved
+  sviDurrlemanCallConvexity["Durrleman's condition is the convexity of the call in strike"]:::proved
+  sviPolynomialSignCertificate["Polynomial-sign certificate for butterfly-free raw SVI"]:::proved
   tangentPortfolioEfficient["Tangent portfolio"]:::proved
   trancheLegPrice["A CDO tranche leg is a contract"]:::proved
   varNotSubadditive["Value-at-risk is not subadditive"]:::proved
@@ -222,6 +240,8 @@ graph TD
   vasicekShortRateLaw["The Vasicek short rate is Gaussian"]:::proved
   vonNeumannMorgenstern["von Neumann–Morgenstern representation theorem"]:::proved
   stockPriceModel["Stock-price model"]:::proved
+  americanPutClassicalBoundaryConvexity["Convexity of the exercise boundary of a classical American put solution"]:::proved
+  americanPutDiscountedSupermartingale["The discounted American put price is a supermartingale"]:::proved
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   americanPutPremium["American put early-exercise premium"]:::proved
   aptPricing["APT exact-factor pricing"]:::proved
@@ -265,9 +285,12 @@ graph TD
   schwartzCommodityFutures["Schwartz commodity futures price"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   superhedgingDuality["Superhedging duality, one period and finitely many states"]:::proved
+  sviCertificateCallConvexity["The sign certificate is convexity of the Black–Scholes call at the SVI smile"]:::proved
   vasicekPriceSolvesPde["The Vasicek market price solves the Vasicek PDE"]:::proved
   zeroCouponBondPrice["The zero-coupon bond price is a price"]:::proved
-  americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
+  americanPutBoundarySpeed["Strictly negative speed of the exercise boundary"]:::proved
+  americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
+  americanPutOptimalExercise["Optimal exercise of the American put"]:::proved
   bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsArbitrageFreePrice["Uniqueness of the Black–Scholes pricing measure among square-integrable densities"]:::proved
   bsDeltaHedge["Black–Scholes delta hedging"]:::proved
@@ -285,12 +308,20 @@ graph TD
   piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
   piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
+  sviSigmaZeroCertificate["Convexity of the SVI call including the zero-scale slice"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   trinomialMomentMatching["Trinomial lattice step as a pricing measure"]:::proved
+  americanPutInteriorPde["The American put price solves the pricing equation in the continuation region"]:::proved
+  americanPutSmoothFit["Smooth fit for the American put"]:::proved
+  americanPutStockBoundaryCurvature["Strict convexity of the exercise boundary in stock units for a classical solution"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   kellyIsLogOptimal["The Kelly wealth is the numéraire portfolio of the betting market"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
+  sviTailCondition["The tail condition for raw SVI and butterfly-free slices"]:::proved
+  americanPutBoundaryContinuous["Continuity of the American put exercise boundary"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
+  americanPutFreeBoundarySolution["The American put price solves the free-boundary problem"]:::proved
+  americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     logOptimalNumeraire["Log-optimal portfolio is the numéraire"]:::frontier
@@ -462,6 +493,8 @@ graph TD
   end
 
   market --> americanPrice
+  americanPutValue --> canonicalAmericanPrice
+  brownianMotion --> canonicalAmericanPrice
   convexRiskMeasure --> coherentRiskMeasure
   brownianMotion --> commonFiltrationItoIntegral
   contract --> contractValue
@@ -470,13 +503,19 @@ graph TD
   brownianNaturalFiltration --> hjmModel
   standardNormalCdf --> mertonDefaultProbability
   market --> pricingMeasure
+  rawSvi --> sviDurrlemanFunction
   quantile --> valueAtRisk
   brownianMotion --> wienerIntegral
   coinFlipMeasure --> americanPriceSnellEnvelope
   crrRiskNeutralProbability --> americanPriceSnellEnvelope
   snellEnvelope --> americanPriceSnellEnvelope
-  brownianMotion --> americanPutOptimalExercise
-  snellEnvelope --> americanPutOptimalExercise
+  americanPutFreeBoundaryProblem --> americanPutBoundaryMonotone
+  americanPutFreeBoundaryProblem --> americanPutObstacleComparison
+  americanPutValue --> americanPutSpotConvexity
+  americanPutFreeBoundaryProblem --> americanPutTimeMonotonicity
+  americanPutValue --> americanPutVerification
+  americanPutValue --> bermudanApproximation
+  snellEnvelope --> bermudanSnellEnvelope
   coinFlipMeasure --> binomialBarrierReflection
   coinFlipMeasure --> binomialRepresentation
   carrMadan --> breedenLitzenberger
@@ -537,6 +576,8 @@ graph TD
   jumpDiffusionLogReturn --> mertonRiskNeutralDrift
   compoundPoissonMgf --> mertonRiskNeutralDrift
   exponentialMartingaleIndependentIncrements --> mertonRiskNeutralDrift
+  brownianMotion --> pricingEquationDirichlet
+  feynmanKacHeatEq --> pricingEquationDirichlet
   brownianMotion --> quadraticVariation
   quantile --> quantileTransform
   brownianMotion --> reflectionPrinciple
@@ -547,6 +588,8 @@ graph TD
   doobDecomposition --> snellDoobDecomposition
   snellEnvelope --> snellEnvelope
   snellEnvelope --> snellOptionalSampling
+  rawSvi --> ssviSliceIsRawSvi
+  rawSvi --> sviPositiveVariance
   hazardSurvival --> thieleReserve
   hazardSurvival --> unilateralCva
   standardNormalCdf --> unilateralCva
@@ -568,6 +611,13 @@ graph TD
   blackScholesLaw --> aaveLiquidationKmv
   mertonDefaultProbability --> aaveLiquidationKmv
   standardNormalCdf --> aaveLiquidationKmv
+  americanPutFreeBoundaryProblem --> americanPutNearExpiry
+  americanPutObstacleComparison --> americanPutNearExpiry
+  americanPutValue --> americanPutWaitingInequality
+  brownianMotion --> americanPutWaitingInequality
+  snellEnvelope --> americanPutWaitingInequality
+  bermudanApproximation --> americanPutWaitingInequality
+  bermudanSnellEnvelope --> americanPutWaitingInequality
   americanPrice --> binomialAmericanMarket
   coinFlipMeasure --> binomialAmericanMarket
   crrRiskNeutralProbability --> binomialAmericanMarket
@@ -664,6 +714,12 @@ graph TD
   coherentRiskMeasure --> superhedgingCoherent
   convexRiskMeasure --> superhedgingCoherent
   superhedgingPriceLowerBound --> superhedgingCoherent
+  rawSvi --> sviDurrlemanCallConvexity
+  standardNormalCdf --> sviDurrlemanCallConvexity
+  sviDurrlemanFunction --> sviDurrlemanCallConvexity
+  rawSvi --> sviPolynomialSignCertificate
+  sviDurrlemanFunction --> sviPolynomialSignCertificate
+  sviPositiveVariance --> sviPolynomialSignCertificate
   portfolioVariance --> tangentPortfolioEfficient
   markowitzLagrangian --> tangentPortfolioEfficient
   contract --> trancheLegPrice
@@ -683,6 +739,19 @@ graph TD
   market --> stockPriceModel
   pricingFunctional --> stockPriceModel
   pricingMeasure --> stockPriceModel
+  americanPutFreeBoundaryProblem --> americanPutClassicalBoundaryConvexity
+  americanPutBoundaryMonotone --> americanPutClassicalBoundaryConvexity
+  americanPutNearExpiry --> americanPutClassicalBoundaryConvexity
+  americanPutTimeMonotonicity --> americanPutClassicalBoundaryConvexity
+  americanPutValue --> americanPutDiscountedSupermartingale
+  brownianMotion --> americanPutDiscountedSupermartingale
+  canonicalAmericanPrice --> americanPutDiscountedSupermartingale
+  snellEnvelope --> americanPutDiscountedSupermartingale
+  americanPutSpotConvexity --> americanPutDiscountedSupermartingale
+  americanPutWaitingInequality --> americanPutDiscountedSupermartingale
+  bermudanApproximation --> americanPutDiscountedSupermartingale
+  bermudanSnellEnvelope --> americanPutDiscountedSupermartingale
+  americanPutValue --> americanPutDominatesEuropean
   brownianMotion --> americanPutDominatesEuropean
   brownianNaturalFiltration --> americanPutDominatesEuropean
   commonFiltrationItoIntegral --> americanPutDominatesEuropean
@@ -936,6 +1005,11 @@ graph TD
   coherentRiskRepresentation --> superhedgingDuality
   superhedgingCoherent --> superhedgingDuality
   superhedgingPriceLowerBound --> superhedgingDuality
+  rawSvi --> sviCertificateCallConvexity
+  standardNormalCdf --> sviCertificateCallConvexity
+  sviDurrlemanFunction --> sviCertificateCallConvexity
+  sviDurrlemanCallConvexity --> sviCertificateCallConvexity
+  sviPolynomialSignCertificate --> sviCertificateCallConvexity
   brownianMotion --> vasicekPriceSolvesPde
   brownianNaturalFiltration --> vasicekPriceSolvesPde
   contract --> vasicekPriceSolvesPde
@@ -950,23 +1024,39 @@ graph TD
   contractValue --> zeroCouponBondPrice
   market --> zeroCouponBondPrice
   pricingFunctional --> zeroCouponBondPrice
-  brownianMotion --> americanPutBoundaryConvex
-  brownianNaturalFiltration --> americanPutBoundaryConvex
-  commonFiltrationItoIntegral --> americanPutBoundaryConvex
-  localMartingale --> americanPutBoundaryConvex
-  snellEnvelope --> americanPutBoundaryConvex
-  americanPutOptimalExercise --> americanPutBoundaryConvex
-  feynmanKacHeatEq --> americanPutBoundaryConvex
-  itoFormulaC2 --> americanPutBoundaryConvex
+  americanPutFreeBoundaryProblem --> americanPutBoundarySpeed
+  americanPutBoundaryMonotone --> americanPutBoundarySpeed
+  americanPutClassicalBoundaryConvexity --> americanPutBoundarySpeed
+  americanPutTimeMonotonicity --> americanPutBoundarySpeed
+  americanPutFreeBoundaryProblem --> americanPutClassicalVerification
+  americanPutValue --> americanPutClassicalVerification
+  brownianMotion --> americanPutClassicalVerification
+  brownianNaturalFiltration --> americanPutClassicalVerification
+  commonFiltrationItoIntegral --> americanPutClassicalVerification
+  localMartingale --> americanPutClassicalVerification
+  americanPutVerification --> americanPutClassicalVerification
+  feynmanKacHeatEq --> americanPutClassicalVerification
+  itoFormulaC2 --> americanPutClassicalVerification
+  americanPutValue --> americanPutOptimalExercise
+  brownianMotion --> americanPutOptimalExercise
+  canonicalAmericanPrice --> americanPutOptimalExercise
+  snellEnvelope --> americanPutOptimalExercise
+  americanPutDiscountedSupermartingale --> americanPutOptimalExercise
+  americanPutSpotConvexity --> americanPutOptimalExercise
+  bermudanApproximation --> americanPutOptimalExercise
   americanPrice --> bsAmericanMarket
+  americanPutValue --> bsAmericanMarket
   brownianMotion --> bsAmericanMarket
   brownianNaturalFiltration --> bsAmericanMarket
+  canonicalAmericanPrice --> bsAmericanMarket
   commonFiltrationItoIntegral --> bsAmericanMarket
   continuousDoleansExponential --> bsAmericanMarket
   gbm --> bsAmericanMarket
   market --> bsAmericanMarket
   pricingMeasure --> bsAmericanMarket
   snellEnvelope --> bsAmericanMarket
+  bermudanApproximation --> bsAmericanMarket
+  bermudanSnellEnvelope --> bsAmericanMarket
   blackScholesMarket --> bsAmericanMarket
   girsanovBrownianCharacterisation --> bsAmericanMarket
   brownianMotion --> bsArbitrageFreePrice
@@ -1080,6 +1170,10 @@ graph TD
   pricingFunctional --> smileNoArbitrage
   pricingMeasure --> smileNoArbitrage
   oneDateMarket --> smileNoArbitrage
+  rawSvi --> sviSigmaZeroCertificate
+  standardNormalCdf --> sviSigmaZeroCertificate
+  sviDurrlemanFunction --> sviSigmaZeroCertificate
+  sviCertificateCallConvexity --> sviSigmaZeroCertificate
   brownianMotion --> timeDependentVolMarket
   brownianNaturalFiltration --> timeDependentVolMarket
   commonFiltrationItoIntegral --> timeDependentVolMarket
@@ -1091,6 +1185,41 @@ graph TD
   market --> trinomialMomentMatching
   pricingMeasure --> trinomialMomentMatching
   oneDateMarket --> trinomialMomentMatching
+  americanPutValue --> americanPutInteriorPde
+  brownianMotion --> americanPutInteriorPde
+  brownianNaturalFiltration --> americanPutInteriorPde
+  canonicalAmericanPrice --> americanPutInteriorPde
+  commonFiltrationItoIntegral --> americanPutInteriorPde
+  localMartingale --> americanPutInteriorPde
+  snellEnvelope --> americanPutInteriorPde
+  americanPutDiscountedSupermartingale --> americanPutInteriorPde
+  americanPutOptimalExercise --> americanPutInteriorPde
+  americanPutSpotConvexity --> americanPutInteriorPde
+  americanPutWaitingInequality --> americanPutInteriorPde
+  bermudanApproximation --> americanPutInteriorPde
+  bermudanSnellEnvelope --> americanPutInteriorPde
+  itoFormulaC2 --> americanPutInteriorPde
+  pricingEquationDirichlet --> americanPutInteriorPde
+  americanPutValue --> americanPutSmoothFit
+  brownianMotion --> americanPutSmoothFit
+  brownianNaturalFiltration --> americanPutSmoothFit
+  canonicalAmericanPrice --> americanPutSmoothFit
+  commonFiltrationItoIntegral --> americanPutSmoothFit
+  localMartingale --> americanPutSmoothFit
+  snellEnvelope --> americanPutSmoothFit
+  americanPutDiscountedSupermartingale --> americanPutSmoothFit
+  americanPutOptimalExercise --> americanPutSmoothFit
+  americanPutSpotConvexity --> americanPutSmoothFit
+  americanPutWaitingInequality --> americanPutSmoothFit
+  bermudanApproximation --> americanPutSmoothFit
+  bermudanSnellEnvelope --> americanPutSmoothFit
+  itoFormulaC2 --> americanPutSmoothFit
+  pricingEquationDirichlet --> americanPutSmoothFit
+  americanPutFreeBoundaryProblem --> americanPutStockBoundaryCurvature
+  americanPutBoundaryMonotone --> americanPutStockBoundaryCurvature
+  americanPutBoundarySpeed --> americanPutStockBoundaryCurvature
+  americanPutNearExpiry --> americanPutStockBoundaryCurvature
+  americanPutTimeMonotonicity --> americanPutStockBoundaryCurvature
   contract --> jumpDiffusionMarketIncomplete
   contractValue --> jumpDiffusionMarketIncomplete
   jumpDiffusionLogReturn --> jumpDiffusionMarketIncomplete
@@ -1116,13 +1245,71 @@ graph TD
   pricingFunctional --> quotesMarketRealisation
   pricingMeasure --> quotesMarketRealisation
   smileNoArbitrage --> quotesMarketRealisation
-  blackScholesLaw --> sviMarketRealisation
+  blackScholesLaw --> sviTailCondition
+  rawSvi --> sviTailCondition
+  standardNormalCdf --> sviTailCondition
+  sviSigmaZeroCertificate --> sviTailCondition
+  americanPutValue --> americanPutBoundaryContinuous
+  brownianMotion --> americanPutBoundaryContinuous
+  brownianNaturalFiltration --> americanPutBoundaryContinuous
+  canonicalAmericanPrice --> americanPutBoundaryContinuous
+  commonFiltrationItoIntegral --> americanPutBoundaryContinuous
+  localMartingale --> americanPutBoundaryContinuous
+  snellEnvelope --> americanPutBoundaryContinuous
+  americanPutDiscountedSupermartingale --> americanPutBoundaryContinuous
+  americanPutInteriorPde --> americanPutBoundaryContinuous
+  americanPutOptimalExercise --> americanPutBoundaryContinuous
+  americanPutSpotConvexity --> americanPutBoundaryContinuous
+  americanPutWaitingInequality --> americanPutBoundaryContinuous
+  bermudanApproximation --> americanPutBoundaryContinuous
+  bermudanSnellEnvelope --> americanPutBoundaryContinuous
+  itoFormulaC2 --> americanPutBoundaryContinuous
+  pricingEquationDirichlet --> americanPutBoundaryContinuous
   contract --> sviMarketRealisation
   market --> sviMarketRealisation
   pricingFunctional --> sviMarketRealisation
   pricingMeasure --> sviMarketRealisation
+  rawSvi --> sviMarketRealisation
   standardNormalCdf --> sviMarketRealisation
   smileNoArbitrage --> sviMarketRealisation
+  sviTailCondition --> sviMarketRealisation
+  americanPutFreeBoundaryProblem --> americanPutFreeBoundarySolution
+  americanPutValue --> americanPutFreeBoundarySolution
+  brownianMotion --> americanPutFreeBoundarySolution
+  brownianNaturalFiltration --> americanPutFreeBoundarySolution
+  canonicalAmericanPrice --> americanPutFreeBoundarySolution
+  commonFiltrationItoIntegral --> americanPutFreeBoundarySolution
+  localMartingale --> americanPutFreeBoundarySolution
+  snellEnvelope --> americanPutFreeBoundarySolution
+  americanPutBoundaryContinuous --> americanPutFreeBoundarySolution
+  americanPutDiscountedSupermartingale --> americanPutFreeBoundarySolution
+  americanPutInteriorPde --> americanPutFreeBoundarySolution
+  americanPutOptimalExercise --> americanPutFreeBoundarySolution
+  americanPutSpotConvexity --> americanPutFreeBoundarySolution
+  americanPutWaitingInequality --> americanPutFreeBoundarySolution
+  bermudanApproximation --> americanPutFreeBoundarySolution
+  bermudanSnellEnvelope --> americanPutFreeBoundarySolution
+  itoFormulaC2 --> americanPutFreeBoundarySolution
+  pricingEquationDirichlet --> americanPutFreeBoundarySolution
+  americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
+  americanPutValue --> americanPutBoundaryConvex
+  brownianMotion --> americanPutBoundaryConvex
+  brownianNaturalFiltration --> americanPutBoundaryConvex
+  canonicalAmericanPrice --> americanPutBoundaryConvex
+  commonFiltrationItoIntegral --> americanPutBoundaryConvex
+  localMartingale --> americanPutBoundaryConvex
+  snellEnvelope --> americanPutBoundaryConvex
+  americanPutBoundaryContinuous --> americanPutBoundaryConvex
+  americanPutBoundaryMonotone --> americanPutBoundaryConvex
+  americanPutDiscountedSupermartingale --> americanPutBoundaryConvex
+  americanPutFreeBoundarySolution --> americanPutBoundaryConvex
+  americanPutOptimalExercise --> americanPutBoundaryConvex
+  americanPutSpotConvexity --> americanPutBoundaryConvex
+  americanPutWaitingInequality --> americanPutBoundaryConvex
+  bermudanApproximation --> americanPutBoundaryConvex
+  bermudanSnellEnvelope --> americanPutBoundaryConvex
+  itoFormulaC2 --> americanPutBoundaryConvex
+  pricingEquationDirichlet --> americanPutBoundaryConvex
   brownianMotion --> brownianFamily
   emm --> calibratedMartingaleMeasures
   marketCarrMadan --> calibratedMartingaleMeasures
@@ -1313,6 +1500,8 @@ graph TD
 
 | node | status | issues |
 |---|---|---|
+| `def:american-put-free-boundary-problem` The free-boundary problem of the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-put-free-boundary-problem%22%20in%3Abody) |
+| `def:american-put-value` The American put value as a supremum over stopping rules | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-put-value%22%20in%3Abody) |
 | `def:black-scholes-law` Black–Scholes terminal law | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Ablack-scholes-law%22%20in%3Abody) |
 | `def:brownian-motion` Brownian motion (Mathlib, upstream) | ✅ upstream | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-motion%22%20in%3Abody) |
 | `def:brownian-natural-filtration` Natural Brownian filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-natural-filtration%22%20in%3Abody) |
@@ -1342,6 +1531,7 @@ graph TD
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarket%22%20in%3Abody) |
 | `def:portfolio-variance` Portfolio variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aportfolio-variance%22%20in%3Abody) |
 | `def:quantile` Quantile function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aquantile%22%20in%3Abody) |
+| `def:raw-svi` Raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Araw-svi%22%20in%3Abody) |
 | `def:risk-contribution` Risk contribution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Arisk-contribution%22%20in%3Abody) |
 | `def:sharpe-ratio` Sharpe ratio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asharpe-ratio%22%20in%3Abody) |
 | `def:snell-envelope` Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asnell-envelope%22%20in%3Abody) |
@@ -1371,6 +1561,7 @@ graph TD
 | `thm:utility-state-price-density` Marginal utility is a state-price density | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Autility-state-price-density%22%20in%3Abody) |
 | `thm:vasicek-bond-pde` The Vasicek bond price solves the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-bond-pde%22%20in%3Abody) |
 | `def:american-price` The American price of an exercise right | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aamerican-price%22%20in%3Abody) |
+| `def:canonical-american-price` The canonical American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acanonical-american-price%22%20in%3Abody) |
 | `def:coherent-risk-measure` Coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acoherent-risk-measure%22%20in%3Abody) |
 | `def:common-filtration-ito-integral` Itô integral on a common filtration | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acommon-filtration-ito-integral%22%20in%3Abody) |
 | `def:contract-value` Value of a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acontract-value%22%20in%3Abody) |
@@ -1378,10 +1569,17 @@ graph TD
 | `def:hjm-model` Heath–Jarrow–Morton model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Ahjm-model%22%20in%3Abody) |
 | `def:merton-default-probability` Merton's default probability | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amerton-default-probability%22%20in%3Abody) |
 | `def:pricing-measure` Pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Apricing-measure%22%20in%3Abody) |
+| `def:svi-durrleman-function` Durrleman's function of an SVI slice | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Asvi-durrleman-function%22%20in%3Abody) |
 | `def:value-at-risk` Value-at-risk | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Avalue-at-risk%22%20in%3Abody) |
 | `def:wiener-integral` Wiener integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Awiener-integral%22%20in%3Abody) |
 | `thm:american-price-snell-envelope` The binomial American price is the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-price-snell-envelope%22%20in%3Abody) |
-| `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
+| `thm:american-put-boundary-monotone` The exercise boundary is monotone in the time to expiry | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-monotone%22%20in%3Abody) |
+| `thm:american-put-obstacle-comparison` Comparison with subsolutions across the exercise obstacle | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-obstacle-comparison%22%20in%3Abody) |
+| `thm:american-put-spot-convexity` Convexity of the American put value in the spot | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-spot-convexity%22%20in%3Abody) |
+| `thm:american-put-time-monotonicity` More time to expiry cannot reduce the American put price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-time-monotonicity%22%20in%3Abody) |
+| `thm:american-put-verification` Verification theorem for the American put value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-verification%22%20in%3Abody) |
+| `thm:bermudan-approximation` Bermudan approximation of the American put value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abermudan-approximation%22%20in%3Abody) |
+| `thm:bermudan-snell-envelope` The Bermudan put value is the Snell envelope of the discounted payoff | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abermudan-snell-envelope%22%20in%3Abody) |
 | `thm:binomial-barrier-reflection` Binomial barrier prices via reflection | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-barrier-reflection%22%20in%3Abody) |
 | `thm:binomial-representation` Martingale representation in the binomial model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-representation%22%20in%3Abody) |
 | `thm:breeden-litzenberger` Breeden–Litzenberger formula | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abreeden-litzenberger%22%20in%3Abody) |
@@ -1422,6 +1620,7 @@ graph TD
 | `thm:marshall-olkin` Marshall–Olkin first-to-default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amarshall-olkin%22%20in%3Abody) |
 | `thm:martingale-convergence` Convergence of L²-bounded martingales | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amartingale-convergence%22%20in%3Abody) |
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |
+| `thm:pricing-equation-dirichlet` Existence for the local Dirichlet problem of the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apricing-equation-dirichlet%22%20in%3Abody) |
 | `thm:quadratic-variation` Quadratic variation of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquadratic-variation%22%20in%3Abody) |
 | `thm:quantile-transform` Quantile transform and probability integral transform | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquantile-transform%22%20in%3Abody) |
 | `thm:reflection-principle` Reflection principle for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Areflection-principle%22%20in%3Abody) |
@@ -1430,6 +1629,8 @@ graph TD
 | `thm:snell-doob-decomposition` Doob decomposition of the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-doob-decomposition%22%20in%3Abody) |
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
 | `thm:snell-optional-sampling` Optional sampling under the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asnell-optional-sampling%22%20in%3Abody) |
+| `thm:ssvi-slice-is-raw-svi` An SSVI slice is a raw SVI slice | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Assvi-slice-is-raw-svi%22%20in%3Abody) |
+| `thm:svi-positive-variance` Positivity of the raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-positive-variance%22%20in%3Abody) |
 | `thm:thiele-reserve` Thiele's differential equation | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Athiele-reserve%22%20in%3Abody) |
 | `thm:unilateral-cva` Credit valuation adjustment | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aunilateral-cva%22%20in%3Abody) |
 | `thm:uniswap-v3-covered-call` A concentrated-liquidity position is dominated by a covered call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Auniswap-v3-covered-call%22%20in%3Abody) |
@@ -1440,6 +1641,8 @@ graph TD
 | `def:ito-integral-clm` Itô integral and Itô isometry | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Aito-integral-clm%22%20in%3Abody) |
 | `def:pricing-functional` The pricing functional | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Apricing-functional%22%20in%3Abody) |
 | `thm:aave-liquidation-kmv` Liquidation of a lending position is Merton default | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aaave-liquidation-kmv%22%20in%3Abody) |
+| `thm:american-put-near-expiry` Near-expiry behaviour of the exercise boundary of a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-near-expiry%22%20in%3Abody) |
+| `thm:american-put-waiting-inequality` Dynamic programming: the American put value dominates its discounted evolution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-waiting-inequality%22%20in%3Abody) |
 | `thm:binomial-american-market` The binomial American put is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
 | `thm:black76-caplet` Black's caplet formula, given a lognormal forward rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack76-caplet%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
@@ -1469,6 +1672,8 @@ graph TD
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
 | `thm:stochastic-fubini-process` Stochastic Fubini for the integral process | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini-process%22%20in%3Abody) |
 | `thm:superhedging-coherent` The superhedging price is a coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-coherent%22%20in%3Abody) |
+| `thm:svi-durrleman-call-convexity` Durrleman's condition is the convexity of the call in strike | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-durrleman-call-convexity%22%20in%3Abody) |
+| `thm:svi-polynomial-sign-certificate` Polynomial-sign certificate for butterfly-free raw SVI | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-polynomial-sign-certificate%22%20in%3Abody) |
 | `thm:tangent-portfolio-efficient` Tangent portfolio | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atangent-portfolio-efficient%22%20in%3Abody) |
 | `thm:tranche-leg-price` A CDO tranche leg is a contract | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atranche-leg-price%22%20in%3Abody) |
 | `thm:var-not-subadditive` Value-at-risk is not subadditive | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avar-not-subadditive%22%20in%3Abody) |
@@ -1476,6 +1681,8 @@ graph TD
 | `thm:vasicek-short-rate-law` The Vasicek short rate is Gaussian | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-short-rate-law%22%20in%3Abody) |
 | `thm:von-neumann-morgenstern` von Neumann–Morgenstern representation theorem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avon-neumann-morgenstern%22%20in%3Abody) |
 | `def:stock-price-model` Stock-price model | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Astock-price-model%22%20in%3Abody) |
+| `thm:american-put-classical-boundary-convexity` Convexity of the exercise boundary of a classical American put solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-boundary-convexity%22%20in%3Abody) |
+| `thm:american-put-discounted-supermartingale` The discounted American put price is a supermartingale | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-discounted-supermartingale%22%20in%3Abody) |
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
 | `thm:apt-pricing` APT exact-factor pricing | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aapt-pricing%22%20in%3Abody) |
@@ -1519,9 +1726,12 @@ graph TD
 | `thm:schwartz-commodity-futures` Schwartz commodity futures price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aschwartz-commodity-futures%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:superhedging-duality` Superhedging duality, one period and finitely many states | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asuperhedging-duality%22%20in%3Abody) |
+| `thm:svi-certificate-call-convexity` The sign certificate is convexity of the Black–Scholes call at the SVI smile | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-certificate-call-convexity%22%20in%3Abody) |
 | `thm:vasicek-price-solves-pde` The Vasicek market price solves the Vasicek PDE | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Avasicek-price-solves-pde%22%20in%3Abody) |
 | `thm:zero-coupon-bond-price` The zero-coupon bond price is a price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Azero-coupon-bond-price%22%20in%3Abody) |
-| `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
+| `thm:american-put-boundary-speed` Strictly negative speed of the exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-speed%22%20in%3Abody) |
+| `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
+| `thm:american-put-optimal-exercise` Optimal exercise of the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-optimal-exercise%22%20in%3Abody) |
 | `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` Uniqueness of the Black–Scholes pricing measure among square-integrable densities | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:bs-delta-hedge` Black–Scholes delta hedging | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-delta-hedge%22%20in%3Abody) |
@@ -1539,12 +1749,20 @@ graph TD
 | `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
+| `thm:svi-sigma-zero-certificate` Convexity of the SVI call including the zero-scale slice | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-sigma-zero-certificate%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:trinomial-moment-matching` Trinomial lattice step as a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Atrinomial-moment-matching%22%20in%3Abody) |
+| `thm:american-put-interior-pde` The American put price solves the pricing equation in the continuation region | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-interior-pde%22%20in%3Abody) |
+| `thm:american-put-smooth-fit` Smooth fit for the American put | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-smooth-fit%22%20in%3Abody) |
+| `thm:american-put-stock-boundary-curvature` Strict convexity of the exercise boundary in stock units for a classical solution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-stock-boundary-curvature%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:kelly-is-log-optimal` The Kelly wealth is the numéraire portfolio of the betting market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Akelly-is-log-optimal%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
+| `thm:svi-tail-condition` The tail condition for raw SVI and butterfly-free slices | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-tail-condition%22%20in%3Abody) |
+| `thm:american-put-boundary-continuous` Continuity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
+| `thm:american-put-free-boundary-solution` The American put price solves the free-boundary problem | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-free-boundary-solution%22%20in%3Abody) |
+| `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibrated martingale measures of finite entropy | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
