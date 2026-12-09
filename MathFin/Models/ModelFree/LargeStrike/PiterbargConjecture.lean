@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Tasqo. All rights reserved.
+Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tasqo
+Authors: Pavel Gusev
 -/
 module
 
@@ -145,6 +145,8 @@ available.
 * [Piterbarg, *Implied volatility smile asymptotics when all moments are finite*][Piterbarg2004]
 * [Lee, *The moment formula for implied volatility at extreme strikes*][Lee2004]
 * [Lucic, *A general moment formula*][Lucic2025]
+* [Gusev, *Gulisashvili's form of Piterbarg's formula fails without condition (57): a
+  counterexample and a criterion, formalized in Lean 4*][Gusev2026], the preprint of this work
 
 ## Tags
 
