@@ -166,8 +166,7 @@ first batch.
   has no row.
 - A partial result (a conditional theorem, a reduction, numerics) is an attempt: it goes on the
   issue and in the log, never into `known_results` or the status
-  (`docs/specs/2026-12-09-research-program-design.md` §5). [drafts/](drafts/) holds comments
-  written for an issue and not yet posted.
+  (`docs/specs/2026-12-09-research-program-design.md` §5).
 - `python3 -m tools.verify.catedra next` names the next chair for every open record and every
   open `status:ready` issue that is no record's own.
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.

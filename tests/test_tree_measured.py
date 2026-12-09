@@ -1,4 +1,4 @@
-"""The measured tree's data (tools/verify/program_tree.py): heights, islands, towers, phantoms."""
+"""The measured tree's data (tools/verify/program_tree.py): heights, islands, phantoms."""
 
 from __future__ import annotations
 
@@ -18,28 +18,6 @@ def test_heights_follow_hops_and_frontier_inherits() -> None:
     pt.assign_hops(nodes, {"A": 2, "B": INF})
     by = {n["l"]: n["hp"] for n in nodes}
     assert by == {"a": 2, "b": None, "f": 3, "g": None}
-
-
-def test_towers_collapse_to_one_node() -> None:
-    nodes = [_n("x", d="X", m="MathFin.T.A.One", e=2, u=["root"]),
-             _n("y", d="Y", m="MathFin.T.A.Two", e=3, u=["x"]),
-             _n("z", d="Z", m="MathFin.Other", u=["y", "x"])]
-    pt.assign_hops(nodes, {"X": 4, "Y": 2, "Z": 3})
-    tw = [dict(key="t", title="T", modules=["MathFin.T.A"])]
-    mods = ["MathFin.T.A.One", "MathFin.T.A.Two", "MathFin.T.A.Two.Deep", "MathFin.Other"]
-    out = pt.collapse_towers(nodes, mods, tw)
-    tower = next(n for n in out if n["l"] == "tower:t")
-    assert len(out) == 2 and tower["tw"] == 3 and tower["hp"] == 2 and tower["e"] == 5
-    assert tower["d"] == "Y" and tower["u"] == ["root"]
-    assert next(n for n in out if n["l"] == "z")["u"] == ["tower:t"]
-
-
-def test_tower_shows_its_named_summit() -> None:
-    nodes = [_n("x", d="X", m="MathFin.T.A.One"), _n("y", d="Y", m="MathFin.T.A.Two")]
-    pt.assign_hops(nodes, {"X": 4, "Y": 2})
-    tw = [dict(key="t", title="T", modules=["MathFin.T.A"], summit="x")]
-    tower = pt.collapse_towers(nodes, ["MathFin.T.A.One", "MathFin.T.A.Two"], tw)[0]
-    assert tower["d"] == "X" and tower["hp"] == 2
 
 
 def test_islands_ring_unless_reached_or_declared() -> None:
@@ -94,43 +72,6 @@ def test_phantom_sits_between_its_ends_at_its_hop_with_its_gain() -> None:
     assert ph["gain"] >= 1
 
 
-def test_tower_carries_its_stages_in_folder_order(monkeypatch) -> None:
-    root = "MathFin.T.A"
-    monkeypatch.setattr(pt.layers, "FOLDER_ORDERS",
-                        {root: (("Base", "Top"), "base feeds top"), "MathFin.Else": (("X",), "r")})
-    nodes = [_n("x", d="X", m=root + ".Base.One"), _n("y", d="Y", m=root + ".Top.Two.Deep"),
-             _n("z", d="Z", m=root + ".Loose")]
-    pt.assign_hops(nodes, {"X": 1, "Y": 2, "Z": 3})
-    mods = [root + s for s in (".Base.One", ".Base.Two", ".Top.Two.Deep", ".Loose", ".Top.Two")]
-    tower = pt.collapse_towers(nodes, mods, [dict(key="t", title="T", modules=[root])])[0]
-    (chain,) = tower["sg"]
-    assert chain["n"] == "T" and [g[0] for g in chain["s"]] == ["Base", "Top"] and chain["r"] == "base feeds top"
-    assert [g[1] for g in chain["s"]] == [2, 2]
-    assert sum(g[1] for g in chain["s"]) + tower["lo"][0] == tower["tw"] == 5
-    members = [m[0] for g in chain["s"] for m in g[2]] + [m[0] for m in tower["lo"][1]]
-    assert sorted(members) == ["x", "y", "z"]
-
-
-def test_stage_carries_its_file_chain(monkeypatch) -> None:
-    root = "MathFin.T.A"
-    monkeypatch.setattr(pt.layers, "FOLDER_ORDERS", {root: (("Base", "Top"), "base feeds top")})
-    monkeypatch.setattr(pt.layers, "FILE_ORDERS",
-                        {root + ".Base": (("One", "Two"), "one feeds two")})
-    nodes = [_n("x", d="X", m=root + ".Base.Two"), _n("y", d="Y", m=root + ".Top.Three")]
-    pt.assign_hops(nodes, {"X": 1, "Y": 2})
-    mods = [root + s for s in (".Base.One", ".Base.Two", ".Top.Three")]
-    tower = pt.collapse_towers(nodes, mods, [dict(key="t", title="T", modules=[root])])[0]
-    base, top = tower["sg"][0]["s"]
-    assert base[3] == dict(r="one feeds two", f=[["One", []], ["Two", ["x"]]]) and len(top) == 3
-
-
-def test_every_tower_has_a_folder_order() -> None:
-    from tools.verify import layers, taxonomy
-    for t in taxonomy.towers():
-        roots = [r for r in layers.FOLDER_ORDERS if taxonomy.in_prefixes(r, t["modules"])]
-        assert roots, t["key"]
-
-
 def test_every_record_hangs_on_a_node_of_the_tree() -> None:
     from tools.verify import blueprint_issues as bi
     from tools.verify import catedra, research_problems
@@ -144,12 +85,10 @@ def test_every_record_hangs_on_a_node_of_the_tree() -> None:
         assert p["blueprint"] and p["node"] == p["blueprint"] in labels, p["id"]
 
 
-def test_a_record_on_a_folded_node_hangs_on_its_tower() -> None:
-    tower = dict(l="tower:t", tw=2, sg=[dict(s=[["stage", 1, [["a", "A", "proved"]]]])],
-                 lo=[0, [["b", "B", "proved"]]])
-    problems = [dict(blueprint=b) for b in ("a", "b", "f", "gone")]
-    pt.hang_problems(problems, [tower, dict(l="f")])
-    assert [p["node"] for p in problems] == ["tower:t", "tower:t", "f", None]
+def test_a_record_off_the_tree_hangs_nowhere() -> None:
+    problems = [dict(blueprint=b) for b in ("f", "gone", None)]
+    pt.hang_problems(problems, [dict(l="f")])
+    assert [p["node"] for p in problems] == ["f", None, None]
 
 
 def test_open_problem_nodes_come_from_unsolved_records() -> None:

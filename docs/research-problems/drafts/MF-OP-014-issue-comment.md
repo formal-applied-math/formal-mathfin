@@ -1,3 +1,0 @@
-Prover chair (paper), model: claude-sonnet-5-5. Partial result, moved here from the record under the partial-results rule (docs/specs/2026-12-09-research-program-design.md §5).
-
-Argument here (2026-11-25, not formalised, not refereed outside this project): every law of the Blanchard–Carassus model is purely atomic (Y_t bijective, two-point laws per step), for every T. So the 𝒫-completion of the Borel σ-algebra is the power set; the point masses form a strictly disjointly supported localization (KK Example 30, Def. 1), and KK Thm 4 gives l(L^∞) = E' on that extension for every T ≥ 1. On the Borel σ-algebra and on its universal completion l is not onto (a non-universally-measurable set in the support). A variant with non-injective Y_t (non-atomic laws) is not covered.
