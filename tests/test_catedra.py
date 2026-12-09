@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tools.verify import blueprint_issues as bi
 from tools.verify import catedra as c
 from tools.verify import research_problems as rp
@@ -167,3 +169,42 @@ def test_next_lists_records_and_ready_issues(tmp_path, capsys):
     # every item gets a chair or a stated reason
     for line in out.strip().splitlines()[:-1]:
         assert line.rstrip().split("  ")[-1].strip()
+
+
+def test_the_runner_picks_lean_work_least_attempted_first():
+    records = rp.load()
+    issues = [_issue(900, "status:ready", "type:proof"),
+              _issue(901, "status:ready", "type:proof"),
+              _issue(902, "status:ready", "type:research", "chair:prover")]
+    rows = [("#900", "a", "prover", "labelled"), ("#901", "b", "prover", "labelled"),
+            ("#902", "c", "prover", "labelled"), ("#903", "d", None, "not chair work"),
+            ("MF-OP-013", "boundary control", "prover", "on paper")]
+    log = [c.log_row("prover", "m", "#900", 900, "nothing", "stopped")]
+    skip = c.paper_work(records, issues)
+    assert "MF-OP-013" in skip and "#902" in skip and "#900" not in skip
+    assert c.pick(records, rows, log, ("prover",), skip=skip)["target"] == "#901"
+    assert c.pick(records, rows, [], ("prover",), skip=skip)["target"] == "#900"
+    assert c.pick(records, rows, [], ("formalizer",), skip=skip) is None
+    # a named target is worked even when it is paper work
+    item = c.pick(records, rows, [], ("prover",), target="MF-OP-013", skip=skip)
+    assert item["issue"] == 549 and item["chair"] == "prover"
+
+
+def test_the_brief_asks_for_the_report_and_the_comment():
+    text = c.brief({"target": "#900", "issue": 900, "chair": "prover", "title": "a lemma",
+                    "why": "labelled"}, "claude-sonnet-5-5")
+    assert "gh issue view 900" in text and str(c.REPORT) in text and str(c.COMMENT) in text
+    assert "Prover chair, model: claude-sonnet-5-5." in text
+    assert all(o in text for o in c.OUTCOMES)
+
+
+def test_log_appends_a_checked_row(tmp_path, monkeypatch):
+    monkeypatch.setattr(c, "ATTEMPTS", tmp_path / "attempts.jsonl")
+    assert c.main(["log", "--chair", "prover", "--model", "claude-sonnet-5-5", "--target", "#900",
+                   "--issue", "900", "--outcome", "proof", "--note", "proved it",
+                   "--link", "https://github.com/x/y/pull/1"]) == 0
+    row = c.load_attempts(tmp_path / "attempts.jsonl")[0]
+    assert row["target"] == "#900" and row["outcome"] == "proof" and row["tokens"] is None
+    with pytest.raises(SystemExit):
+        c.main(["log", "--chair", "prover", "--model", "m", "--target", "#900", "--issue", "901",
+                "--outcome", "proof", "--note", "x"])

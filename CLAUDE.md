@@ -106,6 +106,14 @@ docstring has Mathlib's layout — `# Title`, `## Main definitions` / `## Main r
 `## References` keyed to `docs/references.bib` (`* [Author, *Title*][Key], §2.3`), `## Tags`
 (search terms + JEL/MSC codes from the controlled vocabulary `docs/subjects.toml`; the HF
 dataset exports them as each entry's `subjects`). Missing sections are ratchet counts.
+**Gates on a draft** (`tools/verify/draft_gates.py`, `python3 -m tools.verify.draft_gates Draft.lean`):
+the ratchets above count debt on the built library; this asks the same of a drafted statement,
+in the daemon, before the proof. Gates: `depth` (the type consumes a declaration of the
+modules/objects it was told to build on), `map` (reaches a blueprint-tagged declaration), `trunk`
+(statement and proof reach no price the pricing functional has not founded), `triviality`
+(`first | rfl | simp` closes it), `vacuity` / `disproof` (a closer sweep proves `False` / the
+negated conclusion; a failed sweep is "not shown", never "sound"). `map` and `trunk` read
+`docs/blueprint_nodes.json` and `trunk.toml`. Exit 0 pass, 1 rejected, 2 no verdict.
 **`MathFin/Init.lean`** is imported by every module (a module importing no library module
 imports it directly; `test_architecture`): it holds the library's attributes, so far the grind
 set `pricing` (`@[pricing =]` on parity and tree identities, `grind [pricing]`, pinned
