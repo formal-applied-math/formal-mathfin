@@ -111,6 +111,19 @@ def test_tower_carries_its_stages_in_folder_order(monkeypatch) -> None:
     assert sorted(members) == ["x", "y", "z"]
 
 
+def test_stage_carries_its_file_chain(monkeypatch) -> None:
+    root = "MathFin.T.A"
+    monkeypatch.setattr(pt.layers, "FOLDER_ORDERS", {root: (("Base", "Top"), "base feeds top")})
+    monkeypatch.setattr(pt.layers, "FILE_ORDERS",
+                        {root + ".Base": (("One", "Two"), "one feeds two")})
+    nodes = [_n("x", d="X", m=root + ".Base.Two"), _n("y", d="Y", m=root + ".Top.Three")]
+    pt.assign_hops(nodes, {"X": 1, "Y": 2})
+    mods = [root + s for s in (".Base.One", ".Base.Two", ".Top.Three")]
+    tower = pt.collapse_towers(nodes, mods, [dict(key="t", title="T", modules=[root])])[0]
+    base, top = tower["sg"][0]["s"]
+    assert base[3] == dict(r="one feeds two", f=[["One", []], ["Two", ["x"]]]) and len(top) == 3
+
+
 def test_every_tower_has_a_folder_order() -> None:
     from tools.verify import layers, taxonomy
     for t in taxonomy.towers():
