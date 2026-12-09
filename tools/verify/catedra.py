@@ -21,10 +21,18 @@ reads once a solution module exists (`.github/workflows/comparator.yml`).
 `next_chair` is the rule the `/catedra` skill follows for a record, and `issue_chair` the rule for
 a ready library issue; `next` lists both. `check` holds the fields and the log to their shapes.
 
+The scheduled runner (`.github/workflows/catedra.yml`) is three commands: `pick` chooses one work
+item for a chair it can run on a GitHub runner (`RUNNER_CHAIRS`), the least-attempted first;
+`brief` writes the task the chair is given; `log` appends the run's row to the attempt log.
+
     python3 -m tools.verify.catedra status MF-OP-017
     python3 -m tools.verify.catedra check
     python3 -m tools.verify.catedra hash MF-OP-017
     python3 -m tools.verify.catedra next [--issues FILE]
+    python3 -m tools.verify.catedra pick [--chairs prover,formalizer] [--target ID] [--issues FILE]
+    python3 -m tools.verify.catedra brief ITEM.json --model M
+    python3 -m tools.verify.catedra log --chair C --model M --target T --issue N --outcome O \
+        --note TEXT [--tokens N] [--link URL]
 """
 
 from __future__ import annotations
@@ -34,6 +42,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -55,6 +64,11 @@ OUTCOMES = ("statement", "verdict", "plan", "proof", "partial", "numerics", "cou
 ATTEMPT_KEYS = frozenset({"date", "chair", "model", "target", "issue", "outcome", "tokens",
                           "link", "note"})
 REFEREE_ROUNDS = 2  # a not-faithful verdict goes back to the Formalizer twice, then to the maintainer
+# The chairs a GitHub runner can run: Lean work against the library. The Scout reads the private
+# corpus and the Disprover's numerics live in the lab, so both run interactively.
+RUNNER_CHAIRS = ("prover", "formalizer", "referee", "builder")
+REPORT = Path("catedra-report.json")      # what the chair says it produced: outcome and note
+COMMENT = Path("catedra-comment.md")      # the chair's comment for the issue
 
 
 def declaration(name: str, root: Path = FRONTIER) -> tuple[Path, str] | None:
@@ -205,6 +219,71 @@ def work_items(records: list[dict], issues: list[dict], log: list[dict], nodes: 
     return rows
 
 
+def paper_work(records: list[dict], issues: list[dict]) -> set[str]:
+    """The work items that may be questions worked on paper, which the runner leaves to a
+    session: records that ask for an answer, and research issues."""
+    return ({r["id"] for r in records
+             if r["formalization"]["lean_statement"]["status"] == "not_a_proposition"}
+            | {f"#{i['number']}" for i in issues
+               if "type:research" in {x["name"] if isinstance(x, dict) else x
+                                      for x in i.get("labels", ())}})
+
+
+def pick(records: list[dict], rows: list[tuple[str, str, str | None, str]], log: list[dict],
+         chairs: tuple[str, ...] = RUNNER_CHAIRS, target: str | None = None,
+         skip: frozenset[str] | set[str] = frozenset()) -> dict | None:
+    """One work item for the runner: the row of `target`, or else, among `rows` (`work_items`)
+    whose chair is in `chairs` and that are not in `skip` (`paper_work`), the one with the fewest
+    logged runs, earlier chairs in `chairs` first."""
+    counts = attempt_counts(log)
+    issue_of = {r["id"]: r.get("issue_number") for r in records}
+    cands = [(sum(counts.get(ident, Counter()).values()), chairs.index(chair), ident, title, chair,
+              why)
+             for ident, title, chair, why in rows
+             if chair in chairs and (ident == target if target else ident not in skip)]
+    if not cands:
+        return None
+    _, _, ident, title, chair, why = min(cands)
+    issue = int(ident[1:]) if ident.startswith("#") else issue_of.get(ident)
+    return {"target": ident, "issue": issue, "chair": chair, "title": title, "why": why}
+
+
+def brief(item: dict, model: str) -> str:
+    """The task a headless chair is given. The chair's own rules are its agent file
+    (`.claude/agents/<chair>.md`); this adds only what a runner run needs."""
+    issue = f"#{item['issue']}" if item.get("issue") else "(no issue)"
+    record = ("" if item["target"].startswith("#") else
+              f" It is the catalogue record {item['target']}: read it with "
+              f"`python3 -m tools.verify.catedra status {item['target']}`.")
+    return f"""Work issue {issue}, "{item['title']}", as the cátedra's {item['chair']}.{record}
+Why you: {item['why']}.
+
+You run headless on a GitHub runner, alone, with the library built. Read the issue and its
+comments (`gh issue view {item['issue']} --comments`) and start from the last attempt. Check Lean
+with `scripts/lean-check-shared.sh <file>` (the daemon is up). Do not run `lake build` of the whole
+library, and do not dispatch workflows.
+
+Leave your work in the working tree. Do not commit, push, open a pull request or post a comment:
+the workflow does that from what you leave. Before you stop, write two files at the repository
+root:
+- `{REPORT}`: {{"outcome": one of {", ".join(OUTCOMES)}, "note": one or two factual sentences
+  on what this run produced or where it stopped}};
+- `{COMMENT}`: your comment for the issue. Its first line is
+  "{item['chair'].capitalize()} chair, model: {model}." Then what you did, what is proved and
+  what is not, and where the next attempt should start. Plain prose; claim nothing the Lean does
+  not prove.
+"""
+
+
+def log_row(chair: str, model: str | None, target: str, issue: int | None, outcome: str,
+            note: str, tokens: int | None = None, link: str | None = None,
+            when: date | None = None) -> dict:
+    """One attempt-log row, dated today unless `when` is given."""
+    return {"date": (when or date.today()).isoformat(), "chair": chair, "model": model,
+            "target": target, "issue": issue, "outcome": outcome, "tokens": tokens,
+            "link": link, "note": note}
+
+
 def ready_issues() -> list[dict]:
     """The open `status:ready` issues, through the `gh` CLI."""
     out = subprocess.run(
@@ -257,13 +336,35 @@ def problems(records: list[dict], root: Path = FRONTIER,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="catedra")
-    ap.add_argument("cmd", choices=["status", "check", "hash", "next"])
-    ap.add_argument("id", nargs="?")
+    ap.add_argument("cmd", choices=["status", "check", "hash", "next", "pick", "brief", "log"])
+    ap.add_argument("id", nargs="?", help="a record id; for `brief`, the item file `pick` wrote")
     ap.add_argument("--issues", metavar="FILE",
-                    help="`next`: ready issues as `gh issue list --json number,title,labels,body`"
-                         " (default: ask GitHub)")
+                    help="`next`, `pick`: ready issues as `gh issue list --json "
+                         "number,title,labels,body` (default: ask GitHub)")
+    ap.add_argument("--chairs", default=",".join(RUNNER_CHAIRS),
+                    help="`pick`: the chairs to pick for, in order of preference")
+    ap.add_argument("--target", help="`pick`: this record id or `#<issue>` only; "
+                                     "`log`: the run's target")
+    for flag in ("chair", "model", "outcome", "note", "link"):
+        ap.add_argument(f"--{flag}")
+    ap.add_argument("--issue", type=int)
+    ap.add_argument("--tokens", type=int)
     args = ap.parse_args(argv)
     records, log = rp.load(), load_attempts()
+    if args.cmd == "brief":
+        if not args.id or not args.model:
+            ap.error("brief needs the item file and --model")
+        print(brief(json.loads(Path(args.id).read_text(encoding="utf-8")), args.model), end="")
+        return 0
+    if args.cmd == "log":
+        row = log_row(args.chair, args.model, args.target, args.issue, args.outcome, args.note,
+                      args.tokens, args.link)
+        errs = attempt_problems([row], records)
+        if errs:
+            ap.error("; ".join(e.split(": ", 1)[1] for e in errs))
+        with ATTEMPTS.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return 0
     if args.cmd == "check":
         errs = problems(records) + attempt_problems(log, records)
         for e in errs:
@@ -279,6 +380,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{ident:<10} {chair or '-':<11} {title[:60]:<60}  {why}")
         tally = Counter(chair or "none" for _, _, chair, _ in rows)
         print(f"{len(rows)} work items: " + ", ".join(f"{k} {n}" for k, n in sorted(tally.items())))
+        return 0
+    if args.cmd == "pick":
+        chairs = tuple(args.chairs.split(","))
+        if not set(chairs) <= set(CHAIRS):
+            ap.error(f"--chairs: chairs are {', '.join(CHAIRS)}")
+        issues = (json.loads(Path(args.issues).read_text(encoding="utf-8")) if args.issues
+                  else ready_issues())
+        rows = work_items(records, issues, log, bi.load_nodes(), bi.connector_names())
+        item = pick(records, rows, log, chairs, args.target, paper_work(records, issues))
+        if item is None:
+            print(f"nothing for {', '.join(chairs)}"
+                  + (f" at {args.target}" if args.target else ""), file=sys.stderr)
+            return 3
+        print(json.dumps(item, ensure_ascii=False))
         return 0
     r = next((x for x in records if x["id"] == args.id), None)
     if r is None:
