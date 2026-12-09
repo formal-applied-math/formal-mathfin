@@ -1,6 +1,6 @@
 # The research program: one loop from the literature to the kernel
 
-Status: draft 2026-12-09, for the maintainer's decisions in §8. It places the cátedra
+Status: adopted 2026-12-09, with every recommended option of §8. It places the cátedra
 (`2026-11-20-catedra-design.md`), the literature atlas (`2026-11-25-literature-atlas-design.md`),
 the autoformalization foundry and the private lab work in one design, and says what each becomes.
 Where this spec and an earlier one disagree, this one holds once adopted.
@@ -290,7 +290,7 @@ Exit: the atlas spec's milestone 4 exit.
 
 **P5 Steady state.** A monthly report, read from the program page.
 
-## 8. Decisions for the maintainer
+## 8. Decisions (2026-12-09: the recommended option of each was taken)
 
 1. **The foundry.**
    - Fold it into the cátedra: one implementation of each chair, and the runner calls them
