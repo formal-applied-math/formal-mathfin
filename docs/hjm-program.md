@@ -123,9 +123,23 @@ once for any continuous linear map, and each integral is an instance.
   exponential along `ito_formula_adapted_unbounded_process`, whose input is a `localItoProcess`)
   and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
   (steps 2 to 4). The direction "local martingale ⇒ zero drift" rests on the uniqueness of the
-  semimartingale decomposition, now proved (`ae_forall_eq_of_decomposition`) and applied in
-  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`, which is abstract in the martingale; its
-  instance at `localItoProcess` is #154. Step 5 is proved as a deterministic identity.
+  semimartingale decomposition, proved (`ae_forall_eq_of_decomposition`), applied in
+  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero` (abstract in the martingale) and
+  instantiated at the library's Itô process, `localItoProcess`
+  (`ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, entry
+  `sc-ito-process-local-martingale-iff-zero-drift`): for every continuous version `X` of the Itô
+  process on `[0, T]`, adapted to the null-augmented Brownian filtration and frozen at `T`, `X − X₀`
+  is a local martingale iff the drift rate vanishes on `(0, T]`. What the HJM drift condition still
+  needs from the model: the discounted bond as such an Itô process. `HJMModel` states the forward
+  curve only almost surely at each fixed `(t, T)` (`fwd_ito`), so `bond · T` and `discountedBond · T`
+  are not shown to have any pathwise regularity in `t`; the all-`t` log-bond dynamics, and the
+  coefficients `α*(·,T)`, `σ*(·,T)` as continuous adapted processes (needed to read the log bond as
+  a `localItoProcess`), need a version bundle beside `HJMModel` (a forward curve continuous in
+  `(t, u)` with the dynamics holding on every path of a version), and the integrated volatility's
+  Itô integral must be identified with `localItoIntegral` (the integral of the `L²` class `g`
+  representing `σ*(·,T)` is `itoProcessCLM`, while `localItoIntegral` is the clipped continuous
+  version).
+  Step 5 is proved as a deterministic identity.
 * The consequences that need the dynamics: the short-rate model induced by `r(t) = f(t,t)`, the
   derivation of the Ho–Lee and Vasicek/Hull–White bond prices
   (`vasicekBondPrice_affine`, which the bridge must land on, not re-derive; the shared coefficient

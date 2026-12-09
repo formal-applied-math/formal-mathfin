@@ -198,7 +198,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in two reductions: (1) per-term vol-monotonicity (bsV_strictMonoOn_sigma, vega > 0) lowers the jump vol to δ = 0; (2) at δ = 0 the mixture dominates bsV by the supporting-tangent bound bsV_spot_tangent_le, from the spot-direction strict convexity bsV_spot_strictConvexOn (gamma > 0, second-derivative test, SpotConvexity.lean — the spot-side counterpart of bsV_strike_strictConvexOn), and the tangent's linear term integrates to zero by the compensation identity integral_mertonSpot. Lives in MathFin/Models/Jumps/MertonDominance.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof in two reductions: (1) per-term vol-monotonicity (strictMonoOn_bsV_sigma, vega > 0) lowers the jump vol to δ = 0; (2) at δ = 0 the mixture dominates bsV by the supporting-tangent bound bsV_spot_tangent_le, from the spot-direction strict convexity strictConvexOn_bsV_S (gamma > 0, second-derivative test, SpotConvexity.lean — the spot-side counterpart of strictConvexOn_bsV_K), and the tangent's linear term integrates to zero by the compensation identity integral_mertonSpot. Lives in MathFin/Models/Jumps/MertonDominance.lean. Axioms-clean."
       }
     },
     {
@@ -484,7 +484,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsV) rewrites the price as E[C_BS(S₀e^Y)]; the tangent of the convex Black–Scholes price at S₀ (bsV_spot_tangent_le, the non-strict form of bsV_spot_tangent_lt, from the strict convexity bsV_spot_strictConvexOn) lies below it, and S₀e^Y has mean S₀, so Jensen's inequality through a supporting line (le_integral_of_affine_le, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) ≤ E[C_BS(S₀e^Y)] (bsV_le_jumpDiffusion_call). Upper bound: (S_T − K)⁺ ≤ S_T pointwise and E[e^{-rT}S_T] = S₀E[e^Y] (jumpDiffusion_call_le, jumpDiffusion_discounted_terminal). Merton's lognormal case, with the volatility and the spot channels separated, is bsV_le_mertonCallPrice (mf-merton-dominance), whose spot channel now uses the same lemma. Lives in MathFin/Models/Jumps/JumpDiffusionMixing.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsV) rewrites the price as E[C_BS(S₀e^Y)]; the tangent of the convex Black–Scholes price at S₀ (bsV_spot_tangent_le, the non-strict form of bsV_spot_tangent_lt, from the strict convexity strictConvexOn_bsV_S) lies below it, and S₀e^Y has mean S₀, so Jensen's inequality through a supporting line (le_integral_of_affine_le, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) ≤ E[C_BS(S₀e^Y)] (bsV_le_jumpDiffusion_call). Upper bound: (S_T − K)⁺ ≤ S_T pointwise and E[e^{-rT}S_T] = S₀E[e^Y] (jumpDiffusion_call_le, jumpDiffusion_discounted_terminal). Merton's lognormal case, with the volatility and the spot channels separated, is bsV_le_mertonCallPrice (mf-merton-dominance), whose spot channel now uses the same lemma. Lives in MathFin/Models/Jumps/JumpDiffusionMixing.lean. Axioms-clean."
       }
     },
     {
@@ -508,7 +508,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsV) rewrites C as E[C_BS(S₀e^Y)]; the Black–Scholes price lies strictly above its tangent at S₀ away from S₀ (bsV_spot_tangent_lt, from bsV_spot_strictConvexOn), and S₀e^Y = S₀ exactly where Y = 0, which fails with positive probability; strict Jensen through a supporting line (lt_integral_of_affine_lt, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) < C (bsV_lt_jumpDiffusion_call). Upper bound: e^{-rT}(S_T − K)⁺ < e^{-rT}S_T everywhere, so the two integrals differ: the integral is strictly monotone (integral_lt_integral_of_ae_le_of_not_ae_eq, Probability/Analysis/AffineMinorant.lean, also behind lt_integral_of_affine_lt), and E[e^{-rT}S_T] = S₀E[e^Y] = S₀ (jumpDiffusion_call_lt, jumpDiffusion_discounted_terminal). The strict form of mf-jump-diffusion-call-dominates-bs. Lives in MathFin/Models/Jumps/JumpImpliedVol.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsV) rewrites C as E[C_BS(S₀e^Y)]; the Black–Scholes price lies strictly above its tangent at S₀ away from S₀ (bsV_spot_tangent_lt, from strictConvexOn_bsV_S), and S₀e^Y = S₀ exactly where Y = 0, which fails with positive probability; strict Jensen through a supporting line (lt_integral_of_affine_lt, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) < C (bsV_lt_jumpDiffusion_call). Upper bound: e^{-rT}(S_T − K)⁺ < e^{-rT}S_T everywhere, so the two integrals differ: the integral is strictly monotone (integral_lt_integral_of_ae_le_of_not_ae_eq, Probability/Analysis/AffineMinorant.lean, also behind lt_integral_of_affine_lt), and E[e^{-rT}S_T] = S₀E[e^Y] = S₀ (jumpDiffusion_call_lt, jumpDiffusion_discounted_terminal). The strict form of mf-jump-diffusion-call-dominates-bs. Lives in MathFin/Models/Jumps/JumpImpliedVol.lean. Axioms-clean."
       }
     },
     {
@@ -1495,10 +1495,10 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. On (0, ∞) the jump-diffusion call price with jump rate 0 and drift r − σ²/2 is bsV (jumpDiffusionCallPrice_zero), and it is strictly convex there (strictConvexOn_jumpDiffusionCallPrice_strike, mf-jump-diffusion-call-convex-strike); Mathlib's StrictConvexOn.congr transfers it (bsV_strike_strictConvexOn). No strike derivative is taken. The spot side, mf-bs-call-strictly-convex-in-spot, is the second-derivative test. Lives in MathFin/Models/Jumps/JumpDiffusionStrikeConvexity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. On (0, ∞) the jump-diffusion call price with jump rate 0 and drift r − σ²/2 is bsV (jumpDiffusionCallPrice_zero), and it is strictly convex there (strictConvexOn_jumpDiffusionCallPrice_strike, mf-jump-diffusion-call-convex-strike); Mathlib's StrictConvexOn.congr transfers it (strictConvexOn_bsV_K). No strike derivative is taken. The spot side, mf-bs-call-strictly-convex-in-spot, is the second-derivative test. Lives in MathFin/Models/Jumps/JumpDiffusionStrikeConvexity.lean. Axioms-clean."
       },
       "code": {
-        "lean": "import MathFin.Models.Jumps.JumpDiffusionStrikeConvexity\n\nopen Set\n\n/-- **The Black–Scholes call price is strictly convex in the strike.** -/\ntheorem black_scholes_call_strictly_convex_strike_thm {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    (hτ : 0 < τ) : StrictConvexOn ℝ (Ioi 0) fun K ↦ MathFin.bsV K r σ S τ :=\n  MathFin.bsV_strike_strictConvexOn hS hσ hτ\n"
+        "lean": "import MathFin.Models.Jumps.JumpDiffusionStrikeConvexity\n\nopen Set\n\n/-- **The Black–Scholes call price is strictly convex in the strike.** -/\ntheorem black_scholes_call_strictly_convex_strike_thm {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    (hτ : 0 < τ) : StrictConvexOn ℝ (Ioi 0) fun K ↦ MathFin.bsV K r σ S τ :=\n  MathFin.strictConvexOn_bsV_K hS hσ hτ\n"
       }
     },
     {

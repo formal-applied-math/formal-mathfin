@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Risk.ExpectedShortfall
 
 /-!
@@ -177,7 +178,7 @@ theorem integral_pinballLoss (hX : Integrable X P) (hα : α ∈ Ioo 0 1) (x : �
     ∫ ω, pinballLoss α x (X ω) ∂P =
       (1 - α) * rockafellarUryasev X P α x - (1 - α) * ∫ ω, X ω ∂P := by
   have h1α : 1 - α ≠ 0 := (sub_pos.2 hα.2).ne'
-  have hpos : Integrable (fun ω ↦ max (X ω - x) 0) P := (hX.sub (integrable_const x)).pos_part
+  have hpos : Integrable (fun ω ↦ max (X ω - x) 0) P := integrable_call hX x
   have h1 : Integrable (fun ω ↦ max (X ω - x) 0 + (1 - α) * x) P := hpos.add (integrable_const _)
   have h2 : Integrable (fun ω ↦ (1 - α) * X ω) P := hX.const_mul _
   simp_rw [pinballLoss_eq_max_add]
@@ -310,7 +311,7 @@ theorem strictlyElicits_pinballLoss (hα : α ∈ Ioo 0 1) :
   rintro μ ⟨hμ, hint, huniq⟩
   have hvar : valueAtRisk id μ α = quantile μ α := by rw [valueAtRisk, Measure.map_id]
   refine ⟨fun x ↦ ?_, fun x hx ↦ ?_⟩
-  · have hp : Integrable (fun y : ℝ ↦ max (y - x) 0) μ := (hint.sub (integrable_const x)).pos_part
+  · have hp : Integrable (fun y : ℝ ↦ max (y - x) 0) μ := integrable_call hint x
     rw [show pinballLoss α x = fun y ↦ max (y - x) 0 + (1 - α) * x - (1 - α) * y from
       funext (pinballLoss_eq_max_add α x)]
     exact (hp.add (integrable_const _)).sub (hint.const_mul _)

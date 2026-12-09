@@ -34,7 +34,8 @@ In the Brownian coordinate the discounted price is a heat flow,
 `f(t, x) = e^{−rT} · u(σ²(T − t), log S₀ + (r − σ²/2)T + σx)`
 (`discountedCallBrownian_eq_heatFlow`), `u = feynmanU (ξ ↦ (e^ξ − K)⁺)`: `∂_t` moves only the
 time slot of `u` and `∂_x` only its space slot, so the heat equation `∂_τ u = ½ ∂_yy u`
-(`feynmanU_heat_equation`) gives `f_t + ½ f_xx = e^{−rT}·σ²·(−u_τ + ½ u_yy) = 0`.
+(`deriv_feynmanU_t_eq_half_deriv_deriv`, on `deriv` values) gives
+`f_t + ½ f_xx = e^{−rT}·σ²·(−u_τ + ½ u_yy) = 0`.
 
 Not proved here: the stochastic-integral statement itself, that `f(t, B_t)` is a local
 martingale on `[0, T)`. Applying the localized Itô formula to `f` needs exponential growth
@@ -111,7 +112,7 @@ differentiable in `t`, its `x`-derivative is differentiable in `x`, and
 
 the drift integrand of the time-dependent Itô formula for `f(t, B_t)`. Derived from the
 heat-flow form (`discountedCallBrownian_eq_heatFlow`) and the heat equation of the
-Feynman–Kac function (`feynmanU_heat_equation`). -/
+Feynman–Kac function (`deriv_feynmanU_t_eq_half_deriv_deriv`). -/
 theorem discountedCallBrownian_heat_equation {K r σ S₀ T t x : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hS₀ : 0 < S₀) (ht : t < T) :
     DifferentiableAt ℝ (fun s ↦ discountedCallBrownian K r σ S₀ T s x) t ∧
@@ -129,23 +130,23 @@ theorem discountedCallBrownian_heat_equation {K r σ S₀ T t x : ℝ} (hK : 0 <
       HasDerivAt (fun y' : ℝ ↦ Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * y') σ y := by
     simpa using ((hasDerivAt_id y).const_mul σ).const_add (Real.log S₀ + (r - σ ^ 2 / 2) * T)
   -- `∂_t`: only the time slot `σ²(T − s)` of the heat flow moves
-  have hdt := (((hasDerivAt_feynmanU_t hτ hhc hhb
-      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * x)).comp t
+  have hdt := ((((hasDerivAt_feynmanU_t hτ hhc hhb
+      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * x)).differentiableAt.hasDerivAt).comp t
       (show HasDerivAt (fun s : ℝ ↦ σ ^ 2 * (T - s)) (-σ ^ 2) t by
         simpa using ((hasDerivAt_id t).const_sub T).const_mul (σ ^ 2))).const_mul
       (Real.exp (-(r * T)))).congr_of_eventuallyEq
     ((eventually_lt_nhds ht).mono fun s hs ↦ discountedCallBrownian_eq_heatFlow hK hσ hS₀ hs x)
   -- `∂_x` and `∂_xx`: only the space slot `log S₀ + (r − σ²/2)T + σy` moves
-  have hdx (y : ℝ) := (((hasDerivAt_feynmanU_x hτ hhc hhb
-      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * y)).comp y (hlin y)).const_mul
-      (Real.exp (-(r * T)))).congr_of_eventuallyEq
+  have hdx (y : ℝ) := ((((hasDerivAt_feynmanU_x hτ hhc hhb
+      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * y)).differentiableAt.hasDerivAt).comp y
+      (hlin y)).const_mul (Real.exp (-(r * T)))).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y' ↦ discountedCallBrownian_eq_heatFlow hK hσ hS₀ ht y')
-  have hdxx := ((((hasDerivAt_feynmanU_xx hτ hhc hhb
-      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * x)).comp x (hlin x)).mul_const σ).const_mul
-      (Real.exp (-(r * T)))).congr_of_eventuallyEq
+  have hdxx := ((((differentiableAt_deriv_feynmanU hτ hhc hhb
+      (Real.log S₀ + (r - σ ^ 2 / 2) * T + σ * x)).hasDerivAt.comp x (hlin x)).mul_const
+      σ).const_mul (Real.exp (-(r * T)))).congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y ↦ (hdx y).deriv)
   refine ⟨hdt.differentiableAt, hdxx.differentiableAt, ?_⟩
-  rw [hdt.deriv, hdxx.deriv, feynmanU_heat_equation hτ]
+  rw [hdt.deriv, hdxx.deriv, deriv_feynmanU_t_eq_half_deriv_deriv hτ hhc hhb]
   ring
 
 end MathFin

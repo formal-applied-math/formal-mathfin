@@ -47,23 +47,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
-### The spot-derivative ladder of the Black-Scholes call (2026-12-06)
+### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
-price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). New module
+price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
 `MathFin/Models/BlackScholes/SpotDerivativeLadder.lean`. Proved: the closed-form ladder for
 every k >= 2 spot derivative (`iteratedDeriv_add_two_bsV_eq_spotPoly`:
-`phi(d1) P_{k-2}(d1, sigma sqrt tau) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly` the
-recursion `P_0 = 1`, `P_{j+1} = dP_j/dx - (x + (j+1) w) P_j`, defined by `deriv`), the same
-ladder for the call's market price in the Black-Scholes market as a function of the spot
+`phi(d1) P_{k-2}(d1) / (s sigma sqrt tau)^(k-1)` with `bsSpotPoly j w` a polynomial in `R[X]`
+defined by the recursion `P_0 = 1`, `P_{j+1} = P_j' - (X + (j+1) w) P_j`), the same ladder for
+the call's market price in the Black-Scholes market as a function of the spot
 (`iteratedDeriv_add_two_price_eq_spotPoly`, through `price_europeanCall_constGirsanovMeasure`),
-and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at the delta and gamma
-levels (`hasDerivAt_delta_bsV_pde`, `hasDerivAt_gamma_bsV_pde`), stated in the time to maturity
-with the spot derivatives of order 2, 3 and 4 as `iteratedDeriv` of the price. Not proved,
-disclosed in the entry's scope: that `bsSpotPoly j` is a polynomial in its first argument, the
-differentiated PDE for a symbolic `k` (it needs the `w`-partial derivatives of `bsSpotPoly`,
-whose recursion does not close on the `x`-recursion alone), and the martingale property of the
-exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
+the identity `P_j = (-1)^j He_j` at `w = 0` with Mathlib's `Polynomial.hermite`
+(`bsSpotPoly_zero_right`), and the differentiated Black-Scholes PDE of Gocsei-Sahel eq. (17) at
+every order (`hasDerivAt_iteratedDeriv_bsV_pde`; `k = 0` the delta level, `k = 1` the gamma
+level), stated in the time to maturity with the spot derivatives of order `k+1`, `k+2`, `k+3` as
+`iteratedDeriv` of the price. The proof differentiates the closed form in the time to maturity
+through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of `bsSpotPoly`
+being the polynomial `bsSpotPolyDw`, with `w ∂_w P_n` a combination of `P_n, P_{n+1}, P_{n+2}`
+(`bsSpotPolyDw_relation`). Not proved, disclosed in the entry's scope: the martingale property of
+the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
 form).
 
 ### Change-of-numeraire drift rule, one Wiener direction (2026-12-06)
@@ -2208,7 +2210,7 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
   (`strictConvexOn_integral_call`): the butterfly payoff with distinct strikes is nonnegative and
   positive between its outer strikes.
 - The Breeden–Litzenberger chain, no longer a loop through the closed-form sign.
-  `bsV_strike_convexOn` is now the first lemma for the standard normal law
+  `convexOn_bsV_K` is now the first lemma for the standard normal law
   (`integral_bsCall_payoff_eq_bsV`, `integrable_bsTerminal_gaussianReal`), not the second-derivative
   test. So `lognormalTerminalPDF_nonneg_via_strike_convexity` derives the sign of the lognormal
   density from the convexity of the payoff and the positivity of the standard normal law (used as
@@ -2221,7 +2223,7 @@ Five entries added, all `full`: `mf-call-price-convex-in-strike`,
 - The jump-diffusion call. With a finite forward it is convex in the strike for every `σ`
   (`convexOn_jumpDiffusionCallPrice_strike`), and with `σ ≠ 0`, `τ > 0` and `S > 0` strictly convex
   on `(0, ∞)` (`strictConvexOn_jumpDiffusionCallPrice_strike`). The Black–Scholes price
-  (`bsV_strike_strictConvexOn`) and Merton's series at every expected jump count
+  (`strictConvexOn_bsV_K`) and Merton's series at every expected jump count
   (`mertonCallPrice_strictConvexOn_strike`) inherit it through `jumpDiffusionCallPrice_zero` and
   `jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`. `StrictConvexOn.smul`, the strict
   counterpart of Mathlib's `ConvexOn.smul`, carries the discount factor.
@@ -2761,7 +2763,7 @@ Six entries added, all `full`: `mf-bs-call-strictly-convex-in-spot`,
   `Y` (`𝔼[e^Y] = 1`) that is not almost surely `0` puts the call strictly between `C_BS(S₀; σ)`
   and `S₀`. The lower bound is Jensen's inequality made strict
   (`Probability/Analysis/AffineMinorant.lt_integral_of_affine_lt`): the Black–Scholes price is strictly
-  convex in the spot (`bsV_spot_strictConvexOn`, from positive gamma), so it lies strictly above
+  convex in the spot (`strictConvexOn_bsV_S`, from positive gamma), so it lies strictly above
   its tangent away from `S₀` (`bsV_spot_tangent_lt`).
 - The Black–Scholes side, in `Models/BlackScholes/ImpliedVolatility.lean`: the call tends to the spot as
   `σ → ∞` (`tendsto_bsV_sigma_atTop`), so a price strictly between the Black–Scholes price at
@@ -3333,7 +3335,7 @@ renamed `hasDerivAt_Phi_bsd1_S` for what it states. The names `breedenLitzenberg
 `almgrenChrissPath_satisfies_EL` and `bondPortfolio_immunization_second_order` now label
 the genuine theorems.
 
-`bsV_strike_convexOn` and `bsV_spot_convexOn` use the new lemmas in place of four private
+`convexOn_bsV_K` and `convexOn_bsV_S` use the new lemmas in place of four private
 transport helpers. `lognormalTerminalPDF_nonneg_via_strike_convexity` now takes its sign
 from the strike convexity it is named for. Before, its convexity step was an unused
 `have`, so the `docs/open-problems.md` entry calling that route "already proved" was not
@@ -3357,7 +3359,7 @@ assumes neither continuity nor strictness. A strictly increasing `f` with
 `f σ = C` satisfies it, and then `σ` is the root. For the Black–Scholes call
 price,
 `bsV_continuousOn_sigma` and the intermediate value theorem supply the root;
-`bsV_strictMonoOn_sigma` makes it the threshold and the only positive implied
+`strictMonoOn_bsV_sigma` makes it the threshold and the only positive implied
 volatility.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
@@ -4524,10 +4526,10 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > `mf-merton-dominance` — *jump risk is never free*,
 > `C_BS(S₀,σ) ≤ C_Merton(S₀,σ,k,δ,Λ)` for every `Λ`, `δ`, `k > −1`, proved
 > by pricing the two jump channels separately: per-term vol-monotonicity
-> (`bsV_strictMonoOn_sigma`, vega) lowers the jump vol to `δ = 0`, and there
+> (`strictMonoOn_bsV_sigma`, vega) lowers the jump vol to `δ = 0`, and there
 > a Jensen floor comes from the new spot-direction convexity
-> `bsV_spot_convexOn` (gamma ≥ 0 second-derivative test, the S-direction
-> dual of `bsV_strike_convexOn`; `SpotConvexity.lean`) whose supporting
+> `convexOn_bsV_S` (gamma ≥ 0 second-derivative test, the S-direction
+> dual of `convexOn_bsV_K`; `SpotConvexity.lean`) whose supporting
 > tangent at `S₀` has its linear term integrate to zero by the compensation
 > identity `integral_mertonSpot` (`MertonDominance.lean`). And
 > `mf-merton-classic-display` — the textbook `Λ′ = Λ(1+k)` form, driven by
@@ -4912,14 +4914,34 @@ all times at once. The same module proves the version with almost surely locally
 (`ae_forall_eq_of_decomposition`), together with `isLocalMartingale_sub`, the difference of local
 martingales. `sc-local-martingale-iff-zero-drift`:
 `MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero`
-(`MathFin/Probability/Brownian/Ito/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
+(`MathFin/Probability/Martingales/DriftUniqueness.lean`) says `X - X₀` is a local martingale iff the
 rate `a` vanishes on `(0, ∞)` almost surely, for `X = X₀ + ∫₀ᵗ a ds + M` with `M` an adapted
 continuous local martingale from `0` and `a` with almost surely continuous paths, on a `P`-complete
-filtration. The entry is abstract in `M`: it is not instantiated to the library's concrete Itô
-integral process, and the rate's vanishing is pathwise (the Fubini equivalence with `ds ⊗ dP`-a.e.
-vanishing is not proved). Blueprint: `thm:finite-variation-local-martingale` and
-`thm:local-martingale-iff-zero-drift` tagged; the latter joins the `uses` of
-`thm:hjm-drift-condition`.
+filtration. The entry is abstract in `M` and the rate's vanishing is pathwise; its instance at the
+library's Itô process is the next section. Blueprint: `thm:finite-variation-local-martingale` and
+`thm:local-martingale-iff-zero-drift` tagged.
+
+### The Itô process is a local martingale iff its drift vanishes (2026-12-07)
+
+One `full` entry in `stochastic_calculus.json`, `sc-ito-process-local-martingale-iff-zero-drift`:
+`MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
+(`MathFin/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
+process `localItoProcess = x₀ + ∫ b ds + ∫ σ dB` (continuous adapted coefficients, no bound), that
+any process `X` adapted to the null-augmented Brownian filtration, continuous on every path, frozen
+at the horizon `T` and almost surely equal to it on `[0, T]` has `X - X₀` a local martingale iff
+almost surely `b_s = 0` for every `s ∈ (0, T]`. Such an `X` exists, `x₀ + ∫₀^{t∧T} b ds + M` with
+`M` the repaired Itô integral (`exists_decomposed_version_localItoProcess`), which needed the
+integral's adaptedness, its freezing at `T` and its zero start added to
+`exists_continuous_localMartingale_localItoIntegral` (`sc-ito-integral-unbounded-local-martingale`
+restated). The proof is the everywhere form of the uniqueness of the semimartingale decomposition,
+`DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, because the null-augmented
+filtration is complete only for the measurable null sets. The equivalent `ds ⊗ dP` form on
+`(0, T] × Ω` is the library lemma `isLocalMartingale_localItoProcess_iff_ae_prod` (Fubini,
+`DriftUniqueness.ae_forall_Ioc_eq_zero_iff_ae_prod`). `DriftPath` and `DriftUniqueness` moved from
+`Probability/Brownian/Ito/` to `Probability/Martingales/`, as neither is Brownian. Blueprint:
+`thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
+`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
+horizon only, and the version is for the null-augmented filtration, not the natural one.
 
 ## History
 

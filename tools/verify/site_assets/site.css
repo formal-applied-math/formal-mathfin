@@ -350,6 +350,9 @@ details.tableview summary { cursor: pointer; color: var(--ink-2); }
 .t-panel .flow { line-height: 1.7; margin: 4px 0 6px; }
 .t-panel .stage { white-space: nowrap; }
 .t-panel .stage-results { margin: 2px 0 8px; padding-left: 18px; font-size: 0.82rem; }
+.t-panel .file-chain { margin: 2px 0 6px; font-size: 0.85rem; }
+.t-panel .file-chain summary { cursor: pointer; }
+.t-panel .file-chain .flow { font-size: 0.8rem; }
 .t-panel .tower-chain .reason { font-size: 0.85rem; margin: 0 0 4px; }
 #tree-box .tower-n { font: 700 10px var(--sans); fill: var(--surface); pointer-events: none; }
 #tree-box .phantom { fill: var(--surface); fill-opacity: .92; stroke: var(--tr-blue); stroke-width: 2.2; stroke-dasharray: 4 3; }

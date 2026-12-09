@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Yang Ye, Tasqo
+Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 -/
 module
 
@@ -114,7 +114,7 @@ variable (μ : Measure Ω) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r σ : ℝ)
 /-- The deflator of the Black–Scholes market is the discount `e^{−rt}`. -/
 theorem deflator_market (t : ℝ≥0) (ω : Ω) :
     (market μ hWmeas S_0 m r σ).deflator t ω = Real.exp (-r * t) :=
-  Market.deflator_of_numeraire_exp (fun _ _ ↦ rfl) t ω
+  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ t ω
 
 /-- The deflated asset of the Black–Scholes market is `S₀ exp((m − r − σ²/2)t + σ W_t)`. -/
 theorem deflated_market (t : ℝ≥0) (ω : Ω) :

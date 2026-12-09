@@ -42,7 +42,8 @@ import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
 import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
-import MathFin.Probability.Brownian.Ito.DriftUniqueness
+import MathFin.Probability.Martingales.DriftUniqueness
+import MathFin.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
@@ -140,6 +141,36 @@ import MathFin.Models.LocalVol.TimeDependentVol
 import MathFin.Models.ModelFree.MarketCallPrice
 import MathFin.Models.ModelFree.RoperConverse
 import MathFin.Models.ModelFree.SVI.Market.MarketRealisation
+import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
+import MathFin.Models.ModelFree.SVI.Parametrisation.Admissibility
+import MathFin.Models.ModelFree.SVI.Certificate.DomainFormula
+import MathFin.Models.ModelFree.SVI.Durrleman.CallConvexity
+import MathFin.Models.ModelFree.SVI.Durrleman.BlackScholesBridge
+import MathFin.Models.ModelFree.SVI.SigmaZero.ExtendedFormula
+import MathFin.Models.ModelFree.SVI.Market.TailCondition
+import MathFin.Models.ModelFree.SVI.Market.SSVI
+import MathFin.Models.BlackScholes.American.Stopping.Value.AmericanValue
+import MathFin.Models.BlackScholes.American.Stopping.Value.SpotShape
+import MathFin.Models.BlackScholes.American.Stopping.Verification.VerificationPrinciple
+import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
+import MathFin.Models.BlackScholes.American.Stopping.Canonical.Price
+import MathFin.Models.BlackScholes.American.Stopping.HeatPricing.PricingDirichlet
+import MathFin.Models.BlackScholes.American.Stopping.Bermudan.BermudanConvergence
+import MathFin.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
+import MathFin.Models.BlackScholes.American.Stopping.Bermudan.AmericanWaiting
+import MathFin.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.BoundaryContinuity
+import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuousContract
+import MathFin.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
+import MathFin.Models.BlackScholes.American.Boundary.Obstacle.ObstacleComparison
+import MathFin.Models.BlackScholes.American.Boundary.Obstacle.NearExpiry
+import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.TimeMonotonicity
+import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonotonicity
+import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
+import MathFin.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
+import MathFin.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 import MathFin.Models.Rates.Caplet
 import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
@@ -540,8 +571,24 @@ attribute [blueprint "thm:local-martingale-iff-zero-drift"
   X_0$ is a local martingale if and only if, almost surely, $a_s = 0$ for every $s > 0$. The
   drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
   decomposition applies, and a continuous rate with vanishing primitive vanishes. The statement is
-  abstract in $M$; it is not yet instantiated to the library's Itô integral process. -/)]
+  abstract in $M$ and needs the filtration to be $P$-complete; its instance at the library's Itô
+  process, on a finite horizon and for the null-augmented Brownian filtration, is
+  \texttt{thm:ito-process-local-martingale-iff-zero-drift}. -/)]
   MathFin.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
+
+attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
+  (title := "An Itô process is a local martingale iff its drift vanishes")
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths, $\sigma$ and $b$ adapted to
+  its natural filtration with every path continuous (not bounded), $T \ge 0$, and $X$ a process
+  adapted to the null-augmented Brownian filtration, with every path continuous, frozen at $T$, and
+  almost surely equal at every $t \le T$ to the Itô process $x_0 + \int_0^t b\,ds + \int_0^t
+  \sigma\,dB$ built from the clipped $L^2$ integrals. Then $X - X_0$ is a local martingale if and
+  only if, almost surely, $b_s = 0$ for every $s \in (0, T]$; for the jointly measurable rate $b$
+  this is $b = 0$ for $ds \otimes dP$ on $(0, T] \times \Omega$. Such a version exists, $X = x_0 +
+  \int_0^{t \wedge T} b\,ds + M$ with $M$ the repaired Itô integral, and the proof is the
+  uniqueness of the semimartingale decomposition for it. The statement is for a version of the
+  process, continuous on every path, on the horizon $[0, T]$ only. -/)]
+  MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
 
 attribute [blueprint "thm:sde-pathwise-uniqueness"
   (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")
@@ -1280,6 +1327,267 @@ attribute [blueprint "thm:bs-american-market"
   over every Brownian motion with continuous paths. -/)]
   MathFin.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice
 
+-- The American put tower: the stopping value and its dynamic programming, the classical
+-- free-boundary problem, and the regularity of the price and of the boundary.
+
+attribute [blueprint "def:american-put-value"
+  (title := "The American put value as a supremum over stopping rules")
+  (statement := /-- For a process $W$ on a filtered probability space $(\Omega, \mathbb F, P)$, a
+  strike $K$, rates $r, q$, a volatility $\sigma$, a spot $S$ and a horizon $T$, the value is the
+  supremum, over the stopping rules of $\mathbb F$ bounded by $T$, of the expected discounted put
+  payoff $E[e^{-r\theta}(K - S e^{(r-q-\sigma^2/2)\theta + \sigma W_\theta})^+]$
+  (`stoppingValue`). It is a definition, with no PDE and no assumption that $W$ is Brownian; the
+  Brownian instances are `brownianAmericanPut` (the raw natural filtration) and
+  `brownianUsualAmericanPut` (the completed usual filtration). For a jointly measurable $W$, $K,
+  r, S \ge 0$ it lies in $[0, K]$, is monotone in the horizon and dominates the expected reward of
+  every rule, the European one included. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.americanPutValue
+
+attribute [blueprint "thm:american-put-spot-convexity"
+  (title := "Convexity of the American put value in the spot")
+  (statement := /-- For a jointly measurable $W$ on a filtered probability space, $K \ge 0$ and $r
+  \ge 0$, the American put value is convex on $[0,\infty)$ as a function of the spot at a fixed
+  horizon (`value_convexOn_spot`; `value_antitone_spot` is its monotone sibling). Each stopped
+  payoff is convex in the spot, and the integral and the supremum over rules preserve convexity.
+  The statement concerns the shape of the price in the spot, not the curvature of the exercise
+  boundary in time. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.value_convexOn_spot
+
+attribute [blueprint "thm:american-put-verification"
+  (title := "Verification theorem for the American put value")
+  (statement := /-- Let $U$ be a continuous-path supermartingale bounded by a constant $C$ that
+  dominates the discounted put reward at every deterministic time $t \le T$, and let $\theta$ be a
+  stopping rule bounded by $T$ at which $U$ meets the reward almost surely and such that $U$
+  stopped at $\theta$ is a martingale. Then, for a jointly measurable $W$ and $K, r, S \ge 0$, the
+  American put value equals $\int U_0\,dP$ (`value_eq_of_contact_martingale`), and the expected
+  reward at $\theta$ equals it (`expectedReward_eq_initial_of_contact_martingale`). The
+  supermartingale and the contact martingale are hypotheses here; the classical free-boundary
+  contract supplies them in `brownian_price_identification`, and the canonical price in
+  `canonicalDiscountedPrice_usual_supermartingale` and
+  `brownianUsualCanonicalContactRule_optimal`. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.value_eq_of_contact_martingale
+
+attribute [blueprint "thm:american-put-classical-verification"
+  (title := "A classical solution of the free-boundary problem is the American put value")
+  (statement := /-- Let $(p, b)$ be a `DividendPutSolution` at the normalised rates $2r/\sigma^2$
+  and $2q/\sigma^2$, that is a classical solution of the free-boundary problem with a boundary
+  smooth on $(0,\infty)$, and let $K, S, \sigma > 0$ and $r \ge 0$. The American put value of the
+  constructed Brownian model over its raw natural filtration at horizon $T$ is $K\,p(\log(S/K),
+  \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
+  because the price waits, and a martingale up to first contact; the same file identifies the
+  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. Existence of
+  such a solution is not proved here (the frontier node
+  `thm:american-put-smooth-boundary`); the statement is conditional on it. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownian_price_identification
+
+attribute [blueprint "def:canonical-american-price"
+  (title := "The canonical American put price")
+  (statement := /-- The American put value of the completed usual Brownian filtration under the
+  completed Gaussian limit measure, in normalised coordinates: strike $1$, interest rate $k$,
+  dividend yield $h$, volatility $\sqrt2$, spot $e^x$ and horizon $t$ (a negative $t$ is clamped
+  to $0$ to make the function total). Physical time equals normalised time at this volatility, and
+  the American put of the Black--Scholes market is $K$ times it at the normalised rate
+  $2r/\sigma^2$. No PDE or boundary is part of the definition; for $k \ge 0$ the price is jointly
+  continuous, between the payoff and $1$, and equal to the payoff at time $0$. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice
+
+attribute [blueprint "thm:pricing-equation-dirichlet"
+  (title := "Existence for the local Dirichlet problem of the pricing equation")
+  (statement := /-- For a continuous function $u$ on the plane, $L < R$, rates $k, h$ and times
+  $a, T$ there is a continuous $F$ that agrees with $u$ on the initial segment $[L,R]\times\{a\}$
+  and on both lateral sides over $[a,T]$, is $C^\infty$ on $(L,R)\times(a,T)$, and satisfies the
+  pricing equation $\partial_tF - F_{xx} - (k-h-1)F_x + kF = 0$ there
+  (`exists_pricing_dirichlet_solution`). It is built from the heat kernel by the exponential gauge
+  that removes the drift and the discount, plus a boundary correction. The solution is not claimed
+  to be a price; the library uses it to identify the canonical price locally by comparison. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.exists_pricing_dirichlet_solution
+
+attribute [blueprint "thm:bermudan-approximation"
+  (title := "Bermudan approximation of the American put value")
+  (statement := /-- For a jointly measurable $W$ with continuous paths, $K, r, S \ge 0$ and any
+  filtered probability space, the values of the put restricted to the exercise grid of mesh
+  $(n+1)^{-1}$ (`gridAmericanPutValue`) tend to the American put value, and the American value is
+  the supremum of the grid values (`americanValue_eq_sup_gridValues`). Only the exercise
+  opportunities are discretised: the process and the filtration are unchanged. No optimal rule and
+  no dynamic programming principle is assumed; on the usual Brownian filtration the canonical grid
+  price converges to `canonicalPrice` (`canonicalGridPrice_tendsto`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.gridValue_tendsto_americanValue
+
+attribute [blueprint "thm:bermudan-snell-envelope"
+  (title := "The Bermudan put value is the Snell envelope of the discounted payoff")
+  (statement := /-- For an adapted, jointly measurable $W$, $K, r, S \ge 0$ and a step $\delta >
+  0$, the Bermudan American put value on the exercise grid of step $\delta$ is the expectation at
+  index $0$ of the Snell envelope (`snellEnvelope`) of the grid reward on the sampled filtration,
+  over $\lceil T/\delta\rceil$ steps (`gridValue_eq_integral_snellEnvelope`). The Snell
+  first-contact rule attains the grid value (`optimalGridRule_attains_value`), and the expected
+  payoffs of the optimal grid rules converge to the canonical price as the grid is refined. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.gridValue_eq_integral_snellEnvelope
+
+attribute [blueprint "thm:american-put-waiting-inequality"
+  (title := "Dynamic programming: the American put value dominates its discounted evolution")
+  (statement := /-- For $K, r \ge 0$ and times $u, T$, the expected discounted American put value
+  at horizon $T$, started from the Brownian log state at time $u$ (the constructed Brownian model,
+  raw filtration), is at most the American put value at horizon $u + T$
+  (`brownianAmericanPut_wait_integral`): waiting $u$ and then acting optimally is an admissible
+  strategy. The same holds for `canonicalPrice`, which therefore waits (`PutWaiting`). One
+  direction of the dynamic programming principle only, proved from optimal delayed-grid rules by
+  dominated convergence, without an optimal continuous rule. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianAmericanPut_wait_integral
+
+attribute [blueprint "thm:american-put-discounted-supermartingale"
+  (title := "The discounted American put price is a supermartingale")
+  (statement := /-- For $k \ge 0$ the discounted canonical price, $e^{-k\min(t,T)}$ times
+  `canonicalPrice` at the Brownian log state and the remaining time, is a supermartingale for the
+  usual Brownian filtration under the completed Gaussian measure
+  (`canonicalDiscountedPrice_usual_supermartingale`). It dominates the discounted payoff, is
+  bounded by $1$ and has continuous paths. The proof is the generic supermartingale of a price
+  that waits, fed by the dynamic programming inequality; no classical solution is assumed. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice_usual_supermartingale
+
+attribute [blueprint "thm:american-put-interior-pde"
+  (title := "The American put price solves the pricing equation in the continuation region")
+  (statement := /-- For $k \ge 0$, at every point $(x, t)$ of the continuation region of the
+  canonical price, the time derivative of the price equals $u_{xx} + (k-h-1)u_x - ku$
+  (`canonicalPrice_continuation_pde`); the price is $C^\infty$ on the region
+  (`canonicalPrice_contDiffOn`). Local Dirichlet solutions are constructed from the continuous
+  price data and identified with the price by comparison, so no classical solution and no
+  derivative of the price is assumed. Nothing is said at the exercise boundary. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuation_pde
+
+attribute [blueprint "thm:american-put-smooth-fit"
+  (title := "Smooth fit for the American put")
+  (statement := /-- For $k > 0$, $0 \le h \le k$ and $t > 0$, the canonical price $x \mapsto
+  \texttt{canonicalPrice}\,k\,h\,x\,t$ is differentiable at every log spot $x$
+  (`canonicalPrice_differentiableAt_spatial`): its derivative is $-e^x$ at the exercise boundary
+  and on the exercise side, where the price equals the payoff, and the right derivative at the
+  boundary is the one of the payoff (`canonicalPrice_smooth_fit`). The proof compares the price
+  quotient from above through the optimal rule and from below through payoff domination. No second
+  derivative across the boundary, and no differentiability of the boundary, is asserted. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_differentiableAt_spatial
+
+attribute [blueprint "thm:american-put-boundary-continuous"
+  (title := "Continuity of the American put exercise boundary")
+  (statement := /-- For $k > 0$ and $0 \le h \le k$, the logarithmic exercise boundary of the
+  canonical price (`canonicalLogBoundary`, the logarithm of the exercise threshold: the supremum
+  of the in-the-money contact set at remaining time $t$) is continuous on $[0,\infty)$, expiry
+  included (`canonicalLogBoundary_continuousOn`); it is antitone in the remaining time
+  (`canonicalLogBoundary_antitoneOn`). Upper semicontinuity and monotonicity are combined with an
+  argument that a slice of the continuation region cannot jump down. No smooth fit or
+  differentiability of the boundary is assumed. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalLogBoundary_continuousOn
+
+attribute [blueprint "thm:american-put-free-boundary-solution"
+  (title := "The American put price solves the free-boundary problem")
+  (statement := /-- For $k > 0$ and $0 \le h \le k$, the canonical price with its logarithmic
+  exercise boundary is a `ContinuousBoundaryPutSolution`: every field of the classical contract is
+  proved for the stopping value on the usual Brownian filtration
+  (`canonicalPrice_continuousBoundaryPutSolution`), namely the payoff envelope, $C^\infty$
+  regularity and the pricing equation in the continuation region, the payoff on the exercise side,
+  right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
+  boundary is continuous, not claimed smooth: the contract with a smooth boundary
+  (`DividendPutSolution`) is not delivered (the frontier node
+  `thm:american-put-smooth-boundary`). -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
+
+attribute [blueprint "def:american-put-free-boundary-problem"
+  (title := "The free-boundary problem of the American put")
+  (statement := /-- In the normalised coordinates of Chen, Chadam, Jiang and Zheng (log spot $x$,
+  time to expiry $t$), for rates $k > 0$ and $0 \le h \le k$, a price $p$ with a continuous
+  boundary $b$, $b(0) = 0$, is a classical solution when $p$ is continuous, equal to the payoff at
+  time $0$, at least the payoff and at most $1$; $C^\infty$ on the continuation region $\{t > 0,\
+  x > b(t)\}$, strictly above the payoff there and solving $p_t = p_{xx} + (k-h-1)p_x - kp$; equal
+  to $1 - e^x$ for $x \le b(t)$; with a right smooth fit and a right gradient trace $-e^{b(t)}$ at
+  the boundary; and decaying as $x \to \infty$ (`ContinuousBoundaryPutSolution`). It is a solution
+  predicate and not an existence theorem: `DividendPutSolution` adds a boundary that is smooth on
+  $(0,\infty)$, and the stopping value satisfies the continuous-boundary contract
+  (`canonicalPrice_continuousBoundaryPutSolution`). -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
+
+attribute [blueprint "def:american-put-smooth-solution"
+  (title := "Classical solution of the American put problem with a smooth boundary")
+  (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
+  $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
+  verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
+  and speed of the boundary. That the canonical price with its boundary is one is the frontier
+  node `thm:american-put-smooth-boundary`. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution
+
+attribute [blueprint "thm:american-put-obstacle-comparison"
+  (title := "Comparison with subsolutions for a classical solution, across the obstacle")
+  (statement := /-- Let $(p, b)$ be a `DividendPutSolution`, $L, R$ continuous curves whose closed
+  strip $\{0 \le t \le T,\ L(t) \le x \le R(t)\}$ is compact (it may close at expiry and may cross
+  the free boundary), and $U$ continuous on the strip, $C^2$ in the interior, with $U_t \le U_{xx}
+  + (k-h-1)U_x - kU$ there. If $U \le p$ at time $0$ and on both lateral curves, then $U \le p$ on
+  the whole strip (`DividendPutSolution.obstacle_comparison`). A contact on the exercise boundary
+  is handled by a one-sided test-function argument and not by asserting the pricing equation
+  there. The classical solution is a hypothesis (`thm:american-put-smooth-boundary`). -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison
+
+attribute [blueprint "thm:american-put-near-expiry"
+  (title := "Near-expiry behaviour of the exercise boundary of a classical solution")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$, in log coordinates and time to expiry
+  $t$, the boundary satisfies $b(t)/t \to -\infty$ as $t \downarrow 0$
+  (`DividendPutSolution.boundary_ratio_tendsto_atBot`). The proof is a crude square-root bound,
+  $b(t) < -\sqrt t/64$ near $0$, from an explicit quadratic subsolution on the shrinking strip
+  $|x| \le \sqrt t$ and the obstacle comparison. No monotonicity or convexity of the boundary is
+  used. This is the classical-contract statement, conditional on a classical solution
+  (`thm:american-put-smooth-boundary`); for the stopping value the boundary tends to the strike
+  (`thm:american-put-optimal-exercise`). -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
+
+attribute [blueprint "thm:american-put-time-monotonicity"
+  (title := "More time to expiry cannot reduce the price of a classical solution")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$ and every log spot $x$, the price $t
+  \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
+  price is compared with its delay minus a small quadratic localisation supersolution by the local
+  obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
+  a hypothesis; that the stopping value is one is the frontier node
+  `thm:american-put-smooth-boundary`. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
+
+attribute [blueprint "thm:american-put-boundary-monotone"
+  (title := "The exercise boundary of a time-monotone solution is monotone")
+  (statement := /-- For a continuous-boundary classical solution whose price is nondecreasing in
+  the time to expiry on $[0,\infty)$ (`MonotonePutSolution`), the boundary is nonincreasing on
+  $[0,\infty)$ (`MonotonePutSolution.boundary_antitoneOn`). A `DividendPutSolution` is one
+  (`price_monotoneOn`), whence $b'(t) \le 0$ for $t > 0$, and so is the canonical price
+  (`canonicalPrice_monotonePutSolution`). The monotone price is a hypothesis of this statement. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.MonotonePutSolution.boundary_antitoneOn
+
+attribute [blueprint "thm:american-put-classical-boundary-convexity"
+  (title := "Convexity of the exercise boundary of a classical American put solution")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$ at rates $0 < k$, $0 \le h \le k$ (the
+  dividend range $0 \le q \le r$), the logarithmic boundary has a nonnegative second derivative,
+  $b''(t) \ge 0$ for every $t > 0$ (`dividend_log_curvature`). The proof compares the price with
+  explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
+  principle for the sign pattern of the difference. Weak curvature only; the strict stock
+  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution, whose
+  existence is not proved here (`thm:american-put-smooth-boundary`), is a hypothesis; the
+  unconditional chord convexity of the stopping boundary is `thm:american-put-boundary-convex`. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
+
+attribute [blueprint "thm:american-put-boundary-speed"
+  (title := "Strictly negative speed of the exercise boundary of a classical solution")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$ and every $t > 0$, $b'(t) < 0$
+  (`DividendPutSolution.boundary_deriv_neg`). A zero speed would make the boundary constant on
+  $[T, \infty)$ by weak curvature and monotonicity (`boundary_flat_tail_of_zero_speed`), and a
+  flat tail is excluded by a terminal Hopf barrier on a rectangle with a slanted edge strictly
+  inside the continuation region (`boundary_no_flat_tail`). The classical solution is a
+  hypothesis (`thm:american-put-smooth-boundary`). -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_deriv_neg
+
+attribute [blueprint "thm:american-put-stock-boundary-curvature"
+  (title := "Strict convexity of the exercise boundary in stock units for a classical solution")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$, a strike $E > 0$, a volatility $\sigma >
+  0$ and a calendar time $T$ before expiry, the stock-price boundary
+  $E\,e^{b(\sigma^2(\text{expiry} - T)/2)}$ has a strictly positive second derivative at $T$
+  (`dividend_stock_curvature`), and so does the boundary in the time remaining
+  (`dividend_remainingTime_curvature`). It combines the weak logarithmic curvature with the
+  strictly negative speed; no extra speed assumption is made. The classical solution is a
+  hypothesis (`thm:american-put-smooth-boundary`); strict logarithmic curvature is not
+  asserted. -/)]
+  MathFin.BlackScholes.AmericanPut.Boundary.dividend_stock_curvature
+
 attribute [blueprint "thm:american-price-snell-envelope"
   (title := "The binomial American price is the Snell envelope")
   (statement := /-- Under the risk-neutral coin flips, the Snell envelope of the discounted
@@ -1849,6 +2157,89 @@ attribute [blueprint "thm:svi-market-realisation"
   numéraire, a nonnegative asset of forward one and a pricing measure: the formula makes the smile
   a normalised call price function, and Roper's converse realises it. -/)]
   MathFin.SVI.exists_market_of_butterflyFreeFormula
+
+-- The SVI tower: the parametrisation, the polynomial-sign certificate, Durrleman's condition and
+-- its Black--Scholes bridge, the zero-scale slice, and the market.
+
+attribute [blueprint "def:raw-svi"
+  (title := "Raw SVI total variance")
+  (statement := /-- For five real parameters $(a, b, \rho, m, \sigma)$ (`Params`, with no sign
+  condition built in), the raw SVI total variance at log-strike $k$ is $w(k) = a + b(\rho(k - m) +
+  \sqrt{(k-m)^2 + \sigma^2})$ (`variance`). For $\sigma > 0$ its slope and curvature are the
+  explicit first and second derivatives of $w$ in $k$ (`variance_hasDerivAt`,
+  `slope_hasDerivAt`). -/)]
+  MathFin.SVI.variance
+
+attribute [blueprint "def:svi-durrleman-function"
+  (title := "Durrleman's function of an SVI slice")
+  (statement := /-- With $w$ the raw SVI total variance and $w'$, $w''$ its explicit slope and
+  curvature, Durrleman's function is $g(k) = (1 - k w'(k)/(2w(k)))^2 - (w'(k)^2/4)(1/w(k) + 1/4) +
+  w''(k)/2$ (`durrleman`). For $\sigma > 0$ and positive variance, $g \ge 0$ is exactly the
+  convexity of the Black call in strike (`thm:svi-durrleman-call-convexity`). -/)]
+  MathFin.SVI.durrleman
+
+attribute [blueprint "thm:svi-positive-variance"
+  (title := "Positivity of the raw SVI total variance")
+  (statement := /-- For $\sigma > 0$, $b \ge 0$ and $\rho^2 \le 1$, the polynomial gate
+  `varianceGate` ($b = 0$ and $0 < a$, or $0 < b$ and ($0 \le a$ or $a^2 < b^2\sigma^2(1 -
+  \rho^2)$)) holds if and only if the raw SVI total variance is positive at every log-strike
+  (`varianceGate_iff`). The cases $b = 0$ and $\rho = \pm 1$ are included. -/)]
+  MathFin.SVI.varianceGate_iff
+
+attribute [blueprint "thm:svi-polynomial-sign-certificate"
+  (title := "Polynomial-sign certificate for butterfly-free raw SVI")
+  (statement := /-- Robert Martin's certificate, a port of ButterflyFreeSVI. The finite Boolean
+  combination `fullCertificateFormula` of signs of polynomials in the five raw SVI parameters
+  evaluates to true if and only if $\sigma > 0$, $b \ge 0$, $\rho^2 \le 1$, the total variance is
+  positive at every log-strike and Durrleman's function $g(k)$ is nonnegative for every $k$
+  (`fullCertificateFormula_iff`). Behind it: the variance gate, the rationalised Durrleman
+  numerator as a degree-ten polynomial, a count of its positive critical points with negative
+  value by four Tarski queries evaluated as signatures of explicit determinant matrices, and a
+  finite sign program. Only the smooth case $\sigma > 0$; the zero-scale slice is
+  `thm:svi-sigma-zero-certificate`. -/)]
+  MathFin.SVI.fullCertificateFormula_iff
+
+attribute [blueprint "thm:svi-durrleman-call-convexity"
+  (title := "Durrleman's condition is the convexity of the call in strike")
+  (statement := /-- For $\sigma > 0$ and positive total variance at every log-strike, the
+  forward-normalised Black call whose total variance is the raw SVI slice, as a function of the
+  strike, is convex on $(0,\infty)$ if and only if Durrleman's function $g(k) \ge 0$ for every $k$
+  (`blackCall_convex_iff`). The second strike derivative is a positive Gaussian factor times $g$.
+  Spot, maturity and discount factor are normalised to one. -/)]
+  MathFin.SVI.blackCall_convex_iff
+
+attribute [blueprint "thm:svi-sigma-zero-certificate"
+  (title := "Convexity of the SVI call including the zero-scale slice")
+  (statement := /-- The extended sign formula, the smooth formula or the zero-scale branch (two
+  quadratic sign tests on each wing, for the piecewise-linear variance at $\sigma = 0$), holds if
+  and only if $\sigma \ge 0$, $b \ge 0$, $\rho^2 \le 1$, the total variance is positive and
+  `bsSmile` is convex on $(0,\infty)$ (`extendedCertificateFormula_iff_bsSmile_convex`). At
+  $\sigma = 0$ the Black call has a kink at $\log K = m$, with a nonnegative jump of the first
+  derivative and no smoothness assumed there, and convexity is equivalent to $g(k) \ge 0$ for $k
+  \ne m$. -/)]
+  MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex
+
+attribute [blueprint "thm:svi-tail-condition"
+  (title := "The tail condition for raw SVI and butterfly-free slices")
+  (statement := /-- The strike-convexity formula with one more sign atom, $2 - b(1+\rho) > 0$
+  (`butterflyFreeFormula`), holds if and only if $\sigma \ge 0$, $b \ge 0$, $\rho^2 \le 1$, the
+  total variance is positive and the SVI-smiled Black--Scholes call is a normalised call price
+  function (`IsNormalizedCallPrice`: convex, nonincreasing, between $(1 - K)^+$ and $1$, with
+  limit $1$ at $0^+$ and $0$ at large strikes) (`butterflyFreeFormula_iff_isNormalizedCallPrice`).
+  The atom is the large-strike condition of Gatheral and Jacquier: for $b \ge 0$ and positive
+  variance, $d_+ \to -\infty$ and the call tends to $0$ exactly when $b(1+\rho) < 2$. The left
+  wing needs no atom. -/)]
+  MathFin.SVI.butterflyFreeFormula_iff_isNormalizedCallPrice
+
+attribute [blueprint "thm:ssvi-slice-is-raw-svi"
+  (title := "An SSVI slice is a raw SVI slice")
+  (statement := /-- For $\varphi > 0$ and $\rho^2 \le 1$, the SSVI total variance of a slice with
+  at-the-money variance $\theta$, $(\theta/2)(1 + \rho\varphi k + \sqrt{(\varphi k + \rho)^2 + 1 -
+  \rho^2})$, is the raw SVI variance at $a = \theta(1-\rho^2)/2$, $b = \theta\varphi/2$, $\rho$,
+  $m = -\rho/\varphi$, $\sigma = \sqrt{1-\rho^2}/\varphi$ (`ssviVariance_eq_variance`), so every
+  result for raw SVI slices applies to it. One slice at a time: the surface, the dependence of
+  $\varphi$ on $\theta$ and its calendar-spread conditions are not formalised. -/)]
+  MathFin.SVI.ssviVariance_eq_variance
 
 attribute [blueprint "thm:implied-vol-large-strike"
   (title := "Gulisashvili's formula: implied volatility at large strikes and the tail index")

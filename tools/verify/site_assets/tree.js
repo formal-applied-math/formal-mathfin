@@ -630,7 +630,9 @@ function towerBody(n){
   const ch = n.sg || [], lo = n.lo || [0, []];
   const flow = g => g.map(x => `<span class="stage"><b>${esc(x[0])}</b> <span class="muted">${x[1]}</span></span>`).join(` <span class="muted">→</span> `);
   const res = g => g.filter(x => x[2].length).map(x => `<li><b>${esc(x[0])}</b>: ${x[2].map(r => `${esc(r[1])} <span class="muted">(${STAT_MARK[r[2]] || esc(r[2])})</span>`).join("; ")}</li>`).join("");
-  const block = (head, why, g) => `<div class="tower-chain"><h3>${esc(head)}</h3>${why ? `<p class="reason muted">${esc((why.charAt(0).toUpperCase() + why.slice(1)).replace(/\.$/, ""))}.</p>` : ""}<p class="flow">${flow(g)}</p>${res(g) ? `<ul class="stage-results">${res(g)}</ul>` : ""}</div>`;
+  const cap = t => esc((t.charAt(0).toUpperCase() + t.slice(1)).replace(/\.$/, "")) + ".";
+  const files = g => g.filter(x => x[3]).map(x => `<details class="file-chain"><summary><b>${esc(x[0])}</b>: ${plural(x[3].f.length, "module")} in import order</summary><p class="reason muted">${cap(x[3].r)}</p><p class="flow">${x[3].f.map(f => `<span class="stage${f[1].length ? " has-result" : ""}"${f[1].length ? ` title="${esc(f[1].join(", "))}"` : ""}>${esc(f[0])}${f[1].length ? " ★" : ""}</span>`).join(` <span class="muted">→</span> `)}</p></details>`).join("");
+  const block = (head, why, g) => `<div class="tower-chain"><h3>${esc(head)}</h3>${why ? `<p class="reason muted">${esc((why.charAt(0).toUpperCase() + why.slice(1)).replace(/\.$/, ""))}.</p>` : ""}<p class="flow">${flow(g)}</p>${res(g) ? `<ul class="stage-results">${res(g)}</ul>` : ""}${files(g)}</div>`;
   return ch.map(c => block(`${c.n} · ${plural(c.s.length, "stage")}`, c.r, c.s)).join("")
     + (lo[0] || lo[1].length ? block("Outside the chains", "", [["modules in no stage", lo[0], lo[1]]]) : "");
 }

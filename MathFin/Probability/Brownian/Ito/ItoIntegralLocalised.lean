@@ -230,6 +230,27 @@ theorem ae_localItoIntegral_eq :
   exact hω _ k t ht (abs_le_pathLevel (hcont ω).continuousOn)
 
 include hB hBcont in
+/-- **Every clipped integral starts at `0`**, almost surely: at time `0` the continuous Itô
+integral is a modification of the `L²` integral process, which starts at `0`
+(`itoProcessCLM_zero_time`). -/
+theorem ae_clipItoMod_zero (N : ℕ) :
+    ∀ᵐ ω ∂μ, clipItoMod (μ := μ) T hBmeas hadap hcont N 0 ω = 0 := by
+  filter_upwards [itoContinuousMod_modification hB T hBmeas hBcont
+    (processToLp (μ := μ) T hBmeas (clip_adapted hadap N) (clip_continuous hcont N)
+      (abs_clip_le N σ)) (zero_le : (0 : ℝ≥0) ≤ T), Lp.coeFn_zero ℝ 2 μ] with ω h h0
+  change itoContinuousMod T hBmeas (processToLp (μ := μ) T hBmeas (clip_adapted hadap N)
+    (clip_continuous hcont N) (abs_clip_le N σ)) 0 ω = 0
+  rw [h, itoProcessCLM_zero_time, h0, Pi.zero_apply]
+
+include hB hBcont in
+/-- **The integral starts at `0`**, almost surely: at time `0` it reads a clipped integral. -/
+theorem ae_localItoIntegral_zero :
+    ∀ᵐ ω ∂μ, localItoIntegral (μ := μ) T hBmeas hadap hcont 0 ω = 0 := by
+  filter_upwards [ae_all_iff.2 fun N ↦ ae_clipItoMod_zero hB T hBmeas hBcont hadap hcont N]
+    with ω h
+  exact h _
+
+include hB hBcont in
 /-- **The integral is adapted.** At time `t` it reads `σ` only on `[0, t]`: the level
 `pathLevel t` is `𝓕_t`-measurable (`measurable_pathLevel`), and so is each clipped integral at
 `t`, the continuous Itô integral being predictable (`itoContinuousMod_isStronglyPredictable`). -/
