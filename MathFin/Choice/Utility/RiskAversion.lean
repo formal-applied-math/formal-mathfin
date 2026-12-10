@@ -15,11 +15,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 The local risk aversion of a twice-differentiable utility `u` at wealth `x` is measured by the
 **Arrow–Pratt coefficients**: the absolute risk aversion `A(x) = −u''(x) / u'(x)` and the relative
-risk aversion `R(x) = x · A(x) = −x u''(x) / u'(x)` (Pratt 1964; Arrow 1965). A positive affine
-change `c u + b` of the utility, which leaves the expected-utility preference of
-`Choice/Utility/VonNeumannMorgenstern.lean` unchanged (`prefersEU_affine_invariant`), leaves both
-coefficients unchanged (`absoluteRiskAversion_affine`, `relativeRiskAversion_affine`): they are
-properties of the preference, not of the units of `u`.
+risk aversion `R(x) = x · A(x) = −x u''(x) / u'(x)` (Pratt 1964; Arrow 1965). A positive
+affine change `c u + b` of the utility leaves the expected-utility preference of
+`Choice/Utility/VonNeumannMorgenstern.lean` unchanged (`prefersEU_affine_invariant`), and both
+coefficients are unchanged by any such change with `c ≠ 0` (`absoluteRiskAversion_affine`,
+`relativeRiskAversion_affine`): they are properties of the preference, not of the units of `u`.
 
 The two classical families are the ones with a constant coefficient:
 
@@ -83,8 +83,8 @@ noncomputable def caraUtility (a x : ℝ) : ℝ :=
 noncomputable def crraUtility (γ x : ℝ) : ℝ :=
   x ^ (1 - γ) / (1 - γ)
 
-/-- The coefficient is unchanged by a positive affine rescaling: `A(c u + b) = A(u)` for
-`c ≠ 0`. It is the Arrow–Pratt counterpart of `prefersEU_affine_invariant`. -/
+/-- The coefficient is unchanged by an affine rescaling: `A(c u + b) = A(u)` for `c ≠ 0`. It is the
+Arrow–Pratt counterpart of `prefersEU_affine_invariant`. -/
 theorem absoluteRiskAversion_affine (u : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0) (b x : ℝ) :
     absoluteRiskAversion (fun y ↦ c * u y + b) x = absoluteRiskAversion u x := by
   have h1 : deriv (fun y ↦ c * u y + b) = fun y ↦ c * deriv u y := by

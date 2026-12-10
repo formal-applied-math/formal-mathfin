@@ -2706,7 +2706,7 @@ attribute [blueprint "thm:expected-utility-risk-aversion"
   one finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
   second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
   utility acceptance set is convex on the set where $u$ is concave (log utility on positive
-  wealth), and not a cone. -/)]
+  wealth), while the log-utility acceptance set of a fair coin is not a cone. -/)]
   MathFin.certaintyEquivalent_caraUtility_gaussianReal
 
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====

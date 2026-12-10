@@ -37,11 +37,12 @@ the variance. For a Gaussian position `X ~ N(m, v)`, whose loss is `−X`, that 
 (`entropicRisk_neg_gaussianReal`).
 
 The **dual representation** is the Gibbs variational principle: the entropic risk is the supremum
-over probability measures `Q ≪ P` of `E_Q[X] − γ⁻¹ H(Q | P)`, with the relative entropy
-`H(Q | P)` of Mathlib's `klDiv`, and the supremum is attained at the Esscher tilt
-`dQ/dP ∝ exp (γ X)` (`isGreatest_entropicRisk_dual`). The inequality is Gibbs' inequality for the
-relative entropy of `Q` against the tilt; the penalty `γ⁻¹ H(Q | P)` is the minimal penalty
-function of Föllmer and Schied's representation theorem for convex risk measures.
+over the probability measures `Q` of finite relative entropy `H(Q | P)` (Mathlib's `klDiv`)
+under which `X` is integrable of `E_Q[X] − γ⁻¹ H(Q | P)`, and the supremum is attained at the
+Esscher tilt `dQ/dP ∝ exp (γ X)` when `X` is integrable under it (`isGreatest_entropicRisk_dual`).
+The inequality is Gibbs' inequality for the relative entropy of `Q` against the tilt. The penalty
+`γ⁻¹ H(Q | P)` is the one in Föllmer and Schied's representation of the entropic risk measure; that
+representation theorem itself, for a general convex risk measure, is not proved here.
 
 The convexity and acceptance statements are made on a finite state space with a probability
 measure, where every loss is integrable and `exp (γ X)` is too: on a general space `E[exp (γ X)]`
