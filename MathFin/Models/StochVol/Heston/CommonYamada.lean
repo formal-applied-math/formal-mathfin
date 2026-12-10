@@ -221,26 +221,32 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     Integrable (fun ω ↦ |X₁ t ω - X₂ t ω|) μ ∧
       ∫ ω, |X₁ t ω - X₂ t ω| ∂μ ≤ p.b + (A / yamadaM p + c / (yamadaM p * p.a)) * t := by
   have hDproc : ItoProc hP T (fun _ : Unit ↦ fun s ω ↦ X₁ s ω - X₂ s ω) (fun _ ↦ 0)
-      (fun _ s ω ↦ a₁ s ω - a₂ s ω) (fun _ s ω ↦ b₁ s ω - b₂ s ω) (fun _ _ _ ↦ (0 : ℝ))
-      (fun _ ↦ H₁ - H₂) (fun _ ↦ 0) :=
+      (fun _ s ω ↦ a₁ s ω - a₂ s ω)
+      (fun _ j ↦ ![fun s ω ↦ b₁ s ω - b₂ s ω, fun _ _ ↦ (0 : ℝ)] j)
+      (fun _ j ↦ ![H₁ - H₂, 0] j) :=
     { proc := fun _ => ⟨fun s => (hX₁.adapted s).sub (hX₂.adapted s), hX₁.pred.sub hX₂.pred, by
         filter_upwards [hX₁.cont, hX₂.cont] with ω h1 h2
         exact h1.sub h2⟩
       drift := by
         filter_upwards [ha₁, ha₂] with ω h1 h2 _
         exact h1.sub h2
-      diffB := fun _ => ⟨fun s => (hb₁.adapted s).sub (hb₂.adapted s), hb₁.pred.sub hb₂.pred, by
-        filter_upwards [hb₁.cont, hb₂.cont] with ω h1 h2
-        exact h1.sub h2⟩
-      diffZ := fun _ => ⟨fun _ => measurable_const, measurable_const,
-        Eventually.of_forall fun _ => continuousOn_const⟩
-      kerB := fun _ => by
-        filter_upwards [Lp.coeFn_sub H₁ H₂, hH₁, hH₂] with z h1 h2 h3
-        rw [h1, Pi.sub_apply, h2, h3]
-      kerZ := fun _ => by
-        filter_upwards [Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)]
-          with z hz
-        rw [hz, Pi.zero_apply]
+      diff := fun _ j => by
+        fin_cases j
+        · exact ⟨fun s => (hb₁.adapted s).sub (hb₂.adapted s), hb₁.pred.sub hb₂.pred, by
+            filter_upwards [hb₁.cont, hb₂.cont] with ω h1 h2
+            exact h1.sub h2⟩
+        · exact ⟨fun _ => measurable_const, measurable_const,
+            Eventually.of_forall fun _ => continuousOn_const⟩
+      ker := fun _ j => by
+        fin_cases j
+        · show ⇑(H₁ - H₂) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ b₁ z.1 z.2 - b₂ z.1 z.2
+          filter_upwards [Lp.coeFn_sub H₁ H₂, hH₁, hH₂] with z h1 h2 h3
+          rw [h1, Pi.sub_apply, h2, h3]
+        · show ⇑(0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+            fun _ ↦ (0 : ℝ)
+          filter_upwards [Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)]
+            with z hz
+          rw [hz, Pi.zero_apply]
       eq := by
         filter_upwards [heq₁, heq₂, ha₁, ha₂, itoContinuousMod_sub_ae hP.left hBc T H₁ H₂,
           itoContinuousMod_zero_kernel hP.right hZc T] with ω e1 e2 h1 h2 e3 e4 _ s hs
@@ -249,8 +255,8 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
         have i2 : IntegrableOn (fun u ↦ a₂ u ω) (Set.Ioc 0 s) leb :=
           integrableOn_of_continuousOn (h2.mono (Set.Icc_subset_Icc le_rfl hs))
         show X₁ s ω - X₂ s ω = 0 + ∫ u in Set.Ioc 0 s, (a₁ u ω - a₂ u ω) ∂leb
-          + itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
-          + itoContinuousMod T hP.right.measurable_eval 0 s ω
+          + (itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
+          + itoContinuousMod T hP.right.measurable_eval 0 s ω)
         rw [e1 s hs, e2 s hs, integral_sub i1 i2, e3 s hs, e4 s hs]
         ring }
   have hd1 : deriv (yamadaPhi p) = yamadaPhiPrime p :=
@@ -262,10 +268,11 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (fun x => by rw [hd1]; exact yamada_abs_phiPrime_le_one p x)
     (fun x => by rw [hd2]; exact abs_yamada_psi_abs_le p x)
     (by rw [hd2]; exact yamada_psi_abs_unif p)
-  have hIto := ito_formula_at hP hBc hZc hDproc hf htT
+  have hIto := ito_formula_at hP (IsBrownianFamily.continuous_pair hBc hZc) hDproc hf htT
   have hd2' : deriv (yamadaPhiPrime p) = fun x ↦ yamadaPsi p (|x|) :=
     funext fun x => (yamada_hasDerivAt_phiPrime p x).deriv
-  simp only [Fintype.sum_unique] at hIto
+  simp only [Fintype.sum_unique, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.head_cons] at hIto
   set K := A / yamadaM p + c / (yamadaM p * p.a) with hK
   have hm := yamada_m_pos p
   have ha := p.ha_pos

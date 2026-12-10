@@ -31,6 +31,7 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.filtered`
 * `IsBrownianFamily.comp`
 * `IsBrownianFamily.indepFun_paths`
+* `IsBrownianFamily.continuous_pair`
 
 ## Source
 
@@ -148,6 +149,13 @@ theorem joint_future_independent (h : IsBrownianFamily ![B, Z] ℱ μ) {s : ℝ�
     IndepFun f (fun ω ↦ (fun u ↦ B (s + u) ω - B s ω, fun u ↦ Z (s + u) ω - Z s ω)) μ :=
   (h.indepFun_future hf).comp measurable_id
     ((measurable_pi_apply (0 : Fin 2)).prodMk (measurable_pi_apply (1 : Fin 2)))
+
+/-- Continuity of the paths of the two members, as continuity of the paths of the pair. -/
+theorem continuous_pair (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω)
+    (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω) (j : Fin 2) (ω : Ω) :
+    Continuous fun u : ℝ≥0 ↦ (![B, Z] j) u ω := by
+  fin_cases j
+  exacts [hBc ω, hZc ω]
 
 /-- The pair with its members exchanged. -/
 theorem swap (h : IsBrownianFamily ![B, Z] ℱ μ) : IsBrownianFamily ![Z, B] ℱ μ := by

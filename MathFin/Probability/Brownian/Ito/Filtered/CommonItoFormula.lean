@@ -913,7 +913,7 @@ lemma tendsto_integral_abs_of_sum {κ : Type*} [Fintype κ] {E : κ → ℕ → 
       ((hG n).mono fun ω h ↦ h.symm), ?_⟩
   refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) (fun n ↦ ?_) hsum
   calc ∫ ω, |G n ω| ∂μ = ∫ ω, |∑ p, E p n ω| ∂μ :=
-        integral_congr_ae ((hG n).mono fun ω h ↦ by rw [h])
+        integral_congr_ae ((hG n).mono fun ω h ↦ by simp only [h])
     _ ≤ ∑ p, ∫ ω, |E p n ω| ∂μ := integral_abs_sum_le Finset.univ fun p _ ↦ hE p n
 
 omit [IsProbabilityMeasure μ] in
@@ -930,8 +930,9 @@ lemma sum_range_cov_decomp {κ : Type*} [Fintype κ] [DecidableEq κ] (n : ℕ) 
           Finset.sum_congr rfl fun j _ ↦ by simp only [Finset.mul_sum, Finset.sum_mul]
       _ = ∑ m, ∑ j ∈ Finset.range n, ∑ m', w j * a m j * b m' j := Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun m _ ↦ Finset.sum_comm
+  have h2 (m : κ) : ∑ m', (if m = m' then L m else 0) = L m := by simp
   rw [h1, Fintype.sum_prod_type]
-  simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Finset.sum_sub_distrib, h2]
 
 omit [IsProbabilityMeasure μ] in
 /-- The Riemann–Stieltjes sum against `∑ₘ aₘ`, minus the sum of the limits, is the sum over the
@@ -1130,7 +1131,7 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
       (𝓝 (∫ s, 1 * ∑ m, b i m s ω * b i m s ω ∂(timeMeasureT T))) := by
     intro i
     refine (tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inr (Sum.inr i)))).congr fun m ↦ ?_
-    exact Finset.sum_congr rfl fun j _ ↦ one_mul _
+    exact Finset.sum_congr rfl fun j _ ↦ by rw [one_mul]
   have key := ito_assembly (T := T) hf (y := y) (Y := fun t l ↦ Y l t ω)
     (M := fun i t ↦ itoFamilyMod hB T (φ i) t ω) (a := fun i s ↦ a i s ω)
     hωeq hωa hωM hωY hω0M hns hRS hQ hQ1
