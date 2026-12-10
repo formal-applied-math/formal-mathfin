@@ -72,11 +72,6 @@ lemma tendsto_tikhonovWeight : Tendsto tikhonovWeight atTop (𝓝 0) :=
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F]
 
-lemma integrable_id_of_norm_le_one {ρ : Measure F} [IsProbabilityMeasure ρ]
-    (h : ∀ᵐ y ∂ρ, ‖y‖ ≤ 1) : Integrable (fun y : F ↦ y) ρ :=
-  Integrable.mono' (integrable_const (1 : ℝ)) aestronglyMeasurable_id
-    (by filter_upwards [h] with y hy; simpa using hy)
-
 /-- The first-order map `θ ↦ ∫ σ⟪θ, y⟫ • y ∂ρ` is continuous. -/
 lemma continuous_integral_logistic_smul {ρ : Measure F} [IsProbabilityMeasure ρ]
     (hρ : Integrable (fun y : F ↦ y) ρ) :
@@ -112,7 +107,7 @@ theorem exists_escape_direction (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
       ∀ ω ∈ A, ‖η ω‖ = 1 ∧ (∀ᵐ y ∂κ ω, inner ℝ (η ω) y ≤ (0 : ℝ)) ∧
         ¬ ∀ᵐ y ∂κ ω, inner ℝ (η ω) y = (0 : ℝ) := by
   classical
-  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := integrable_id_of_norm_le_one (hκ ω)
+  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := Integrable.of_bound aestronglyMeasurable_id 1 (hκ ω)
   obtain ⟨A, hAdef⟩ : ∃ A : Set Ω, A = {ω | ∀ K : ℕ, ∃ n, (K : ℝ) < ‖θ n ω‖} := ⟨_, rfl⟩
   have hA : MeasurableSet A := by
     have : A = ⋂ K : ℕ, ⋃ n, {ω | (K : ℝ) < ‖θ n ω‖} := by ext ω; simp [hAdef]
@@ -209,7 +204,7 @@ theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂�
     {A : Set Ω} (hA : MeasurableSet A) (hb : ∀ ω, ω ∉ A → ∃ K : ℝ, ∀ n, ‖θ n ω‖ ≤ K) :
     ∃ θ₀ : Ω → F, Measurable θ₀ ∧ ∀ ω, ω ∉ A → ∫ y, logistic (inner ℝ (θ₀ ω) y) • y ∂κ ω = 0 := by
   classical
-  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := integrable_id_of_norm_le_one (hκ ω)
+  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := Integrable.of_bound aestronglyMeasurable_id 1 (hκ ω)
   obtain ⟨u, hu⟩ : ∃ u : ℕ → Ω → F, ∀ n ω, u n ω = if ω ∈ A then 0 else θ n ω :=
     ⟨_, fun _ _ ↦ rfl⟩
   have hum n : Measurable (u n) := by
@@ -253,7 +248,7 @@ lemma measurable_tikhonovPotential (ε : ℝ) (θ : F) :
 minimisers `θ n ω` that are measurable in `ω`. -/
 theorem exists_tikhonovMinimiser (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1) :
     ∃ θ : ℕ → Ω → F, (∀ n, Measurable (θ n)) ∧ IsTikhonovMinimiser κ θ := by
-  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := integrable_id_of_norm_le_one (hκ ω)
+  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := Integrable.of_bound aestronglyMeasurable_id 1 (hκ ω)
   choose θ hθm hθ using fun n : ℕ ↦ exists_measurable_isMinOn
     (f := fun ω θ ↦ tikhonovPotential (κ ω) (tikhonovWeight n) θ)
     (fun θ ↦ measurable_tikhonovPotential (tikhonovWeight n) θ)
