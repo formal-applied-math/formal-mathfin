@@ -373,13 +373,6 @@ uses = ["thm:martingale-representation"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:novikov-girsanov"
-title = "Novikov Girsanov for unbounded θ"
-statement = "If a progressively measurable θ satisfies Novikov's condition E[exp(½∫₀ᵀ θ² dt)] < ∞, then the Doléans–Dade exponential of −∫θ dB is a true martingale and Girsanov's theorem holds for θ."
-uses = ["thm:girsanov-continuous-emm"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:perron-frobenius-markov"
 title = "Perron–Frobenius and finite Markov chain ergodicity"
 statement = "For a finite Markov chain with primitive transition matrix, the chain is recurrent, its law converges to the unique stationary distribution, and the ergodic theorem holds, proved by a renewal argument and the Perron–Frobenius theorem."

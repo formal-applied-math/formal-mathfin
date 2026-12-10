@@ -9,6 +9,9 @@ public import MathFin.Probability.Dependence.IndepPast
 public import MathFin.Probability.Laws.Esscher
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
@@ -83,7 +86,7 @@ moment generating function, Q-Brownian motion, MSC 60J65, MSC 60G44
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory
-open scoped NNReal ENNReal RealInnerProductSpace
+open scoped NNReal ENNReal RealInnerProductSpace BoundedContinuousFunction
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -403,8 +406,9 @@ theorem IsExpQMartingale.setIntegral_comp_increment (h : IsExpQMartingale Q 𝓕
     (g : ℝ →ᵇ ℝ) :
     ∫ ω in A, g (Y t ω - Y s ω) ∂Q = Q.real A * ∫ x, g x ∂gaussianReal 0 (t - s) := by
   have hD : Measurable fun ω ↦ Y t ω - Y s ω := (h.measurable t).sub (h.measurable s)
-  have hX : Measurable[(𝓕 s : MeasurableSpace Ω)] (A.indicator (1 : Ω → ℝ)) :=
-    measurable_one.indicator hA
+  have hX : Measurable[(𝓕 s : MeasurableSpace Ω)] (A.indicator (1 : Ω → ℝ)) := by
+    letI : MeasurableSpace Ω := 𝓕 s
+    exact measurable_one.indicator hA
   have hind := indepFun_comp_of_indep (indep_increment_of_expMartingale h hst htT) hX
     g.continuous.measurable
   have hAm : MeasurableSet A := 𝓕.le s A hA
@@ -470,6 +474,7 @@ theorem isExpQMartingale_of_setIntegral_comp_increment (hadapted : StronglyAdapt
       V = fun ω ↦ Real.exp (a * (Y t ω - Y s ω) - a ^ 2 * ((t : ℝ) - s) / 2) := ⟨_, rfl⟩
   have hfm : Measurable[(𝓕 s : MeasurableSpace Ω)] (A.indicator f) := by
     rw [hf]
+    letI : MeasurableSpace Ω := 𝓕 s
     exact (Real.measurable_exp.comp (((hadapted s).measurable.const_mul a).sub_const _)).indicator
       hA
   have hVm : Measurable V := by

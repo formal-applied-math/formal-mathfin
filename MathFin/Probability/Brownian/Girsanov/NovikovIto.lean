@@ -37,6 +37,8 @@ domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
   `E exp(−c·∫ψ dB − c²/2·∫₀ᵀψ² ds) = 1`.
 * `integral_contDoleansExp_eq_one_of_novikov`: if `θ` is predictable, `φ ∈ L²(trimMeasureT T)` is
   its class, and `E exp(½∫₀ᵀθ² ds) < ∞`, then `E exp(−∫θ dB − ½∫₀ᵀθ² ds) = 1`.
+* `exists_subseq_ae_tendsto_clip`: along a subsequence the Itô integrals of the clips of `θ`
+  and their quadratic variations converge almost surely.
 * `memLp_trim_of_novikov`: almost surely integrable slices `θ_·(ω)²` and `E exp(½∫₀ᵀθ² ds) < ∞`
   put `θ` in `L²(trimMeasureT T)`.
 * `exists_integral_contDoleansExp_eq_one_of_novikov`: Novikov's theorem for the Itô integral, with
@@ -44,10 +46,9 @@ domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
 
 ## What is not here
 
-Only `E Z_T = 1` is proved. That the process `t ↦ Z_t` is a martingale on `[0,T]`, and Girsanov's
-theorem for such a `θ` (that `B + ∫θ ds` is a Brownian motion under `Z_T·P`), are not: the
-bounded Girsanov development (`Btheta_isBrownianOn_predictable_of_bdd`) uses boundedness of `θ`
-for the uniform moment bounds of the simple approximants, and Novikov's `θ` has no such bound.
+Only `E Z_T = 1` is proved. That the process `t ↦ Z_t` is a martingale on `[0,T]` is not.
+Girsanov's theorem for such a `θ` (that `B + ∫θ ds` is a Brownian motion under `Z_T·P`) is
+`NovikovGirsanov`.
 
 ## References
 

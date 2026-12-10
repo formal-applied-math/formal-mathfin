@@ -10,6 +10,8 @@ public import Mathlib.MeasureTheory.Integral.MeanInequalities
 public import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -42,6 +44,9 @@ run on the truncations so that no stopping times are needed:
 
 ## Main results
 
+* `tendsto_integral_abs_sub_of_ae_tendsto`: Scheffé's lemma.
+* `tendsto_setIntegral_mul_of_ae_tendsto`: `∫_A Gₙ·Zₙ → ∫_A G·Z` for bounded converging `Gₙ` and
+  converging unit-mean densities `Zₙ`.
 * `lintegral_ofReal_exp_add_le`: Hölder's inequality for exponentials of two measurable functions.
 * `lintegral_limit_le_one`: Fatou, `E exp(c·M' − c²/2·A') ≤ 1` for the a.e. limit.
 * `lintegral_exp_eq_one_of_novikov`: if `E exp(½A') < ∞`, `0 ≤ Aₙ ≤ A'`, `Mₙ → M'`, `Aₙ → A'` a.e.,
@@ -51,9 +56,8 @@ run on the truncations so that no stopping times are needed:
 ## What is not here
 
 This module is analytic: no Itô integral appears in it (the link is `NovikovIto`). It is not
-Girsanov's theorem for unbounded `θ`: it does not show that `t ↦ Z_t` is a martingale and does not
-transfer the exponential-martingale property to `Q = Z·μ`. Those steps are what remains of the
-frontier node `thm:novikov-girsanov`.
+Girsanov's theorem for unbounded `θ`; `NovikovGirsanov` is, and uses the Scheffé-type limit
+`tendsto_setIntegral_mul_of_ae_tendsto` proved here.
 
 ## References
 
@@ -435,8 +439,9 @@ theorem tendsto_integral_abs_sub_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω
   have heq : ∀ n, ∫ ω, |Zn n ω - Z ω| ∂P
       = 2 * ∫ ω, Z ω ∂P - 2 * ∫ ω, min (Zn n ω) (Z ω) ∂P := by
     intro n
+    have hsum : Integrable (fun ω ↦ Zn n ω + Z ω) P := (hZn n).add hZ
     simp_rw [hpt]
-    rw [integral_sub ((hZn n).add hZ) ((hmin_int n).const_mul 2), integral_add (hZn n) hZ,
+    rw [integral_sub hsum ((hmin_int n).const_mul 2), integral_add (hZn n) hZ,
       integral_const_mul, hone n]
     ring
   simp_rw [heq]
