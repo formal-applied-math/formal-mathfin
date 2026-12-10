@@ -171,9 +171,14 @@ theorem hasFDerivAt_portfolioVaRN [Fintype ι] (hσ : ∀ i j, σ i j = σ j i)
   have hV : HasFDerivAt (fun y : ι → ℝ ↦ portfolioVarN Finset.univ y σ)
       (∑ i, (2 * marginalVariance Finset.univ σ x i) •
         (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+    have hc (i : ι) : HasFDerivAt (fun y : ι → ℝ ↦ y i)
+        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ) x := hasFDerivAt_apply i x
+    have hp (i j : ι) : HasFDerivAt (fun y : ι → ℝ ↦ y i * y j * σ i j)
+        (σ i j • (x i • (ContinuousLinearMap.proj j : (ι → ℝ) →L[ℝ] ℝ) +
+          x j • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ))) x :=
+      ((hc i).fun_mul (hc j)).mul_const (σ i j)
     have h := HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
-      HasFDerivAt.fun_sum (u := Finset.univ) fun j _ ↦
-        ((hasFDerivAt_apply i x).fun_mul (hasFDerivAt_apply j x)).mul_const (σ i j)
+      HasFDerivAt.fun_sum (u := Finset.univ) fun j _ ↦ hp i j
     refine h.congr_fderiv ?_
     ext d
     simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
