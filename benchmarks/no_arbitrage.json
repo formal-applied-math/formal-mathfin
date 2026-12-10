@@ -320,6 +320,27 @@
       }
     },
     {
+      "id": "mf-change-of-numeraire-between-numeraires",
+      "name": "Change of Numéraire Between Two Numéraires: One Measure Is the Other With a Density",
+      "domain": "mathematical_finance",
+      "description": "Given a reference numéraire B (measurable, positive, B0 >= 0) and two strictly positive measurable numéraires N1, N2 with N10, N20 > 0, the numéraire measure of N2 is the numéraire measure of N1 with density (N2_T N10)/(N1_T N20), and N20 E^{Q^{N2}}[X/N2_T] = N10 E^{Q^{N1}}[X/N1_T] for every claim X, with no integrability hypothesis. Equivalently N20 E^{Q^{N2}}[Y] = N10 E^{Q^{N1}}[Y N2_T/N1_T].",
+      "code": {
+        "lean": "import MathFin.Pricing.Numeraire\n\nopen MeasureTheory\n\n/-- Price invariance between two numéraires: the change of numéraire at `Q^{N₁}` with `N₁` in the\nreference seat. -/\ntheorem change_of_numeraire_between {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)\n    (X BT N₁T N₂T : Ω → ℝ) (B0 N₁0 N₂0 : ℝ) (hBTmeas : Measurable BT)\n    (hN₁meas : Measurable N₁T) (hN₂meas : Measurable N₂T) (hBTpos : ∀ ω, 0 < BT ω)\n    (hN₁pos : ∀ ω, 0 < N₁T ω) (hN₂pos : ∀ ω, 0 < N₂T ω) (hB0 : 0 ≤ B0) (hN₁0 : 0 < N₁0)\n    (hN₂0 : 0 < N₂0) :\n    N₂0 * ∫ ω, X ω / N₂T ω ∂(MathFin.numeraireMeasure Q BT N₂T B0 N₂0)\n      = N₁0 * ∫ ω, X ω / N₁T ω ∂(MathFin.numeraireMeasure Q BT N₁T B0 N₁0) :=\n  MathFin.changeOfNumeraire_numeraireMeasure X hBTmeas hN₁meas hN₂meas hBTpos hN₁pos hN₂pos hB0\n    hN₁0 hN₂0\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "Change of numéraire (Geman-El Karoui-Rochet); the measure of one numéraire seen from another",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.changeOfNumeraire_numeraireMeasure (MathFin/Pricing/Numeraire.lean): numeraireMeasure_numeraireMeasure shows that the numeraire measure of Q^{N1} with N1 in the reference seat is the numeraire measure of Q for N2 (the densities multiply, withDensity_mul), and changeOfNumeraire applies at Q^{N1}. SCOPE: measurability and strict positivity of the numeraire terminals and of N10, N20; no martingale (normalisation) condition is used, so the measures need not be probability measures."
+      }
+    },
+    {
       "id": "mf-ftap-two-state-iff",
       "name": "Two-State FTAP Biconditional",
       "domain": "mathematical_finance",

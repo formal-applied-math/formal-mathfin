@@ -86,6 +86,8 @@ import MathFin.Models.Rates.ZCB
 import MathFin.Models.Rates.HJM
 import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.AffineTermStructurePDE
+import MathFin.Models.Rates.CIRRiccati
+import MathFin.Models.Rates.CMSAdjustment
 import MathFin.Choice.Portfolio.MarkowitzNAsset
 import MathFin.Choice.Portfolio.MarkowitzLagrangian
 import MathFin.Choice.Portfolio.RiskParityFOC
@@ -132,6 +134,7 @@ import MathFin.Models.BlackScholes.Market
 import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
+import MathFin.Models.Credit.MertonSpread
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
 import MathFin.Models.Jumps.Market
@@ -1939,6 +1942,28 @@ attribute [blueprint "thm:black76-caplet"
   $P(0,T_1)\,\delta\,[F\Phi(d_1) - K\Phi(d_2)]$. -/)]
   MathFin.Contracts.value_caplet_black76
 
+attribute [blueprint "thm:cir-bond-loadings"
+  (title := "CIR bond-price loadings and forward curve")
+  (statement := /-- The closed-form CIR loadings $A$ and $B$ of the affine bond price
+  $P(0,T) = \exp(A(T) - B(T)r_0)$ solve the Riccati system $B' = 1 - \kappa B - \tfrac12\sigma^2B^2$,
+  $A' = -\kappa\theta B$ (`hasDerivAt_cirBondB`, `hasDerivAt_cirBondA`), and for $\sigma \ne 0$
+  the instantaneous forward rate $f(0,T) = -\partial_T\log P(0,T)$ is
+  $\kappa\theta B(T) + (1 - \kappa B(T) - \tfrac12\sigma^2B(T)^2)\,r_0$. The bond price is the
+  affine closed form, checked against its equations; that it is the expectation of
+  $\exp(-\int_0^T r)$ for the CIR process is not proved. -/)]
+  MathFin.hasDerivAt_neg_log_cirBondPrice
+
+attribute [blueprint "thm:cms-convexity-adjustment"
+  (title := "CMS convexity adjustment in the linear terminal swap-rate model")
+  (statement := /-- In a swap model with a $T_p$-bond of the same discount factor, the expected swap
+  rate under the $T_p$-forward measure exceeds today's par rate $S_0$ by
+  $\frac{A(0)}{P(0,T_p)}\mathrm{Cov}^A(S, R)$, with $R = P(T_0,T_p)/A(T_0)$ and $\mathrm{Cov}^A$ the
+  annuity-measure covariance (`cms_adjustment_eq_covariance`). If $R = a + \beta S$ (the linear
+  terminal swap-rate model, a hypothesis, not derived from a term-structure model) and $S$ is
+  square-integrable under the annuity measure, the gap is $\frac{A(0)\beta}{P(0,T_p)}
+  \mathrm{Var}^A(S)$, nonnegative for $\beta \ge 0$. -/)]
+  MathFin.Contracts.SwapModel.cms_adjustment_linear
+
 -- ===== valuation/default: Credit =====
 
 attribute [blueprint "thm:unilateral-cva"
@@ -1996,6 +2021,16 @@ attribute [blueprint "thm:intensity-default-model"
   with $\Lambda(t) = \int_0^t h$ has survival probability $P(\tau > t) = e^{-\Lambda(t)}$. A
   deterministic intensity: a stochastic intensity is not covered. -/)]
   MathFin.Cox.cox_survival_timeVarying
+
+attribute [blueprint "thm:merton-credit-spread"
+  (title := "Merton's credit spread")
+  (statement := /-- In the Black–Scholes market of the firm, under the Girsanov pricing measure, the
+  market price $D$ of the defaultable zero-coupon bond of face $F$ is $F e^{-rT}\Phi(d_2) +
+  V_0\Phi(-d_1)$ (the riskless value less the Black–Scholes put), and its credit spread
+  $-\frac1T\log\frac{D}{Fe^{-rT}}$ is $-\frac1T\log\bigl(\Phi(d_2) + \frac{V_0e^{rT}}{F}
+  \Phi(-d_1)\bigr)$ and nonnegative. Default at maturity only: first passage is not
+  covered. -/)]
+  MathFin.Contracts.Merton.creditSpread_defaultableZCB
 
 -- ===== valuation/insurance: Life and insurance contracts =====
 
@@ -2847,6 +2882,20 @@ attribute [blueprint "thm:tranche-leg-price"
   the discounted expected tranche loss $D_T\,\mathbb E_Q[\mathrm{tranchePayoff}(L_T)]$. The law
   of the loss fraction is not part of the statement. -/)]
   MathFin.Contracts.value_trancheLeg
+
+attribute [blueprint "thm:large-pool-loss"
+  (title := "Large homogeneous pool loss law")
+  (statement := /-- In the one-factor Gaussian model with a standard normal factor $F$ and $0 < \rho <
+  1$, the loss of the large homogeneous pool, the limit $p(F)$ of the loss fraction
+  (`tendsto_oneFactorLossFraction_ae`), has the Vasicek distribution function $P(p(F) \le x) =
+  \Phi\bigl((\sqrt{1-\rho}\,\Phi^{-1}(x) - \Phi^{-1}(\pi))/\sqrt\rho\bigr)$ for $x \in (0,1)$. The
+  expected loss of a tranche $[a,d]$ is the integral of the tranche payoff against that law,
+  $(N_2(\Phi^{-1}\pi,\Phi^{-1}d;\sqrt{1-\rho}) - N_2(\Phi^{-1}\pi,\Phi^{-1}a;\sqrt{1-\rho}))/(d-a)$
+  (`integral_tranchePayoff_oneFactorPD`), and the finite-pool tranche loss converges to it
+  (`tendsto_integral_tranchePayoff_oneFactorLossFraction`); `value_trancheLeg_oneFactorPD` prices
+  the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as
+  weak convergence of the laws. -/)]
+  MathFin.measureReal_oneFactorPD_le
 
 attribute [blueprint "thm:aave-liquidation-kmv"
   (title := "Liquidation of a lending position is Merton default")

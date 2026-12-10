@@ -179,7 +179,7 @@ theorem hasDerivAt_neg_log_cirBondPrice (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0
     HasDerivAt (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
       (κ * θ * cirBondB κ σ T
         + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T := by
-  have hH := ((hasDerivAt_cirBondB (by positivity) T).mul_const r₀).sub
+  have hH := ((hasDerivAt_cirBondB (κ := κ) (σ := σ) (by positivity) T).mul_const r₀).sub
     (hasDerivAt_cirBondA κ θ hσ T)
   have hfun : (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
       = fun s ↦ -Real.log (Real.exp (-(cirBondB κ σ s * r₀ - cirBondA κ θ σ s))) := by

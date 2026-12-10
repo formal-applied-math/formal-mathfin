@@ -1452,6 +1452,37 @@
       }
     },
     {
+      "id": "mf-contract-cms-convexity-adjustment-linear-tsr",
+      "name": "The CMS Convexity Adjustment Under the Payment-Date Forward Measure in the Linear Terminal Swap-Rate Model",
+      "domain": "mathematical_finance",
+      "description": "In a SwapModel for a stochastic discount factor D (underlyings b i positive measurable versions of P(T0,Ti), D T0 positive measurable, each D Ti integrable, sigma the par swap rate (1 - P(T0,Tn))/A(T0) almost surely, A(T0) = delta sum P(T0,Ti), delta > 0, Q^A the annuity measure with A(0) = delta sum P(0,Ti)), let bp carry a positive measurable bond price P(T0,Tp) of the same discount factor (HasBondPrice) with D Tp positive and measurable, so that the Tp-forward measure is forwardMeasure Q (1/D Tp) and P(0,Tp) = E[D Tp] > 0; let the swap rate S be F_{T0}-measurable with D Tp S integrable. Suppose the ratio R = P(T0,Tp)/A(T0) is affine in the swap rate under the annuity measure, R = a + beta S almost surely (the linear terminal swap-rate model, a hypothesis), and S is square-integrable under Q^A. Then E^{Tp}[S] - S0 = (A(0) beta/P(0,Tp)) Var^{Q^A}(S), S0 = (P(0,T0) - P(0,Tn))/A(0) the par rate of the zero curve; in particular E^{Tp}[S] >= S0 when beta >= 0. No term-structure model is asserted: a and beta are not identified. Without the linear hypothesis the same gap is (A(0)/P(0,Tp)) Cov^{Q^A}(S, R) (cms_adjustment_eq_covariance).",
+      "code": {
+        "lean": "import MathFin.Models.Rates.CMSAdjustment\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {σ : ι} {b : ℕ → ι}\n  {T : ℕ → ℝ≥0} {n : ℕ} {δ : ℝ} {bp : ι} {Tₚ : ℝ≥0}\n\ntheorem cms_convexity_adjustment_linear_tsr (h : SwapModel Q 𝓕 D X σ b T n δ)\n    (hbp : HasBondPrice Q 𝓕 D X bp (T 0) Tₚ) (hDpm : Measurable (D Tₚ))\n    (hDp : ∀ ω, 0 < D Tₚ ω) (hbpm : Measurable (X bp (T 0))) (hbpp : ∀ ω, 0 < X bp (T 0) ω)\n    (hS : StronglyMeasurable[𝓕 (T 0)] (X σ (T 0)))\n    (hint : Integrable (fun ω ↦ D Tₚ ω * X σ (T 0) ω) Q) {a β : ℝ}\n    (hlin : (fun ω ↦ X bp (T 0) ω\n        / CMS.annuityRandom δ (swapCurve X b (T 0)) (Finset.Icc 1 n) ω)\n      =ᵐ[swapAnnuityMeasure Q D X b T n δ] fun ω ↦ a + β * X σ (T 0) ω)\n    (hS2 : MemLp (X σ (T 0)) 2 (swapAnnuityMeasure Q D X b T n δ)) :\n    ∫ ω, X σ (T 0) ω ∂(forwardMeasure Q fun ω ↦ 1 / D Tₚ ω)\n        - parSwapRate (zeroCurve Q D (T 0)) (zeroCurve Q D (T n))\n          (annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n))\n      = annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n) * β / zeroCurve Q D Tₚ\n        * variance (X σ (T 0)) (swapAnnuityMeasure Q D X b T n δ) :=\n  h.cms_adjustment_linear hbp hDpm hDp hbpm hbpp hS hint hlin hS2\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Convexity Conundrums: Pricing CMS Swaps, Caps and Floors, Wilmott Magazine (March 2003), 38-44; Brigo and Mercurio, Interest Rate Models, 2nd ed., sec. 13.8; Geman, El Karoui and Rochet (1995). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hagan2003"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 13.8"
+          },
+          {
+            "key": "GemanElKarouiRochet1995"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. SwapModel.cms_adjustment_linear in MathFin/Models/Rates/CMSAdjustment.lean: SwapModel.cms_adjustment_eq_covariance (the gap is (A(0)/P(0,Tp)) times E^A[S R] - E^A[S] E^A[R]), assembled from SwapModel.integral_payDateMeasure (the numeraire measure of the bond P(T0,Tp) against that of the annuity, changeOfNumeraire_numeraireMeasure), integral_payDateMeasure_eq_forwardMeasure (the numeraire measure of the bond agrees with the library's Tp-forward measure on F_{T0}-measurable payoffs, by the tower property), SwapModel.integral_swapRate (E^A[S] = S0) and the annuity pricing of the bond (A(0) E^A[R] = P(0,Tp)); the linear relation turns the covariance into beta times the variance (ProbabilityTheory.variance_eq_sub). SCOPE: the linear terminal swap-rate relation R = a + beta S is a hypothesis, taken from Hagan's model, not derived from Hull-White or any other term-structure model, and a, beta are not identified; the swap rate is an observed underlying tied to the bond prices by SwapModel.rate_eq (Payoff has no division node); S must be adapted to F_{T0} (StronglyMeasurable) and square-integrable under the annuity measure; the sign statement SwapModel.cms_adjustment_linear_nonneg (beta >= 0) is a corollary. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-contract-cms-jensen-gap",
       "name": "The Swap Rate at the Mean Final Bond Price Is Below the Forward Swap Rate",
       "domain": "mathematical_finance",

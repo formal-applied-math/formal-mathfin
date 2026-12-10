@@ -80,7 +80,6 @@ noncomputable def payDateMeasure (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ) (
     (bp : ι) (T₀ Tₚ : ℝ≥0) : Measure Ω :=
   numeraireMeasure Q (fun ω ↦ (D T₀ ω)⁻¹) (X bp T₀) 1 (zeroCurve Q D Tₚ)
 
-omit [IsProbabilityMeasure Q] in
 /-- **The payment-date measure is the forward measure** on `𝓕 T₀`-measurable payoffs: for a bond
 `P(T₀, Tₚ)` of a stochastic discount factor with `D Tₚ` positive and measurable, an `𝓕 T₀`-
 measurable `Y` with `D Tₚ · Y` integrable has the same expectation under `payDateMeasure` and under
@@ -108,7 +107,6 @@ theorem integral_payDateMeasure_eq_forwardMeasure {bp : ι} {T₀ Tₚ : ℝ≥0
 
 variable {bp : ι} {Tₚ : ℝ≥0}
 
-omit [IsProbabilityMeasure Q] in
 /-- **Two numéraire measures of a swap model.** In a swap model, with `P(T₀, Tₚ)` a positive
 measurable bond price of the same stochastic discount factor and `P(0, Tₚ) > 0`, for every `Y`,
 `P(0, Tₚ) · 𝔼^{P}[Y] = A(0) · 𝔼^A[Y · P(T₀, Tₚ)/A(T₀)]`: the density of the payment-date measure
@@ -208,7 +206,7 @@ theorem SwapModel.cms_adjustment_linear (h : SwapModel Q 𝓕 D X σ b T n δ)
           (annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n))
       = annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n) * β / zeroCurve Q D Tₚ
         * variance (X σ (T 0)) (swapAnnuityMeasure Q D X b T n δ) := by
-  haveI := h.isProbabilityMeasure
+  have := h.isProbabilityMeasure
   rw [h.cms_adjustment_eq_covariance hbp hDpm hDp hbpm hbpp hS hint]
   set μ := swapAnnuityMeasure Q D X b T n δ
   have hS1 : Integrable (X σ (T 0)) μ := hS2.integrable one_le_two
@@ -231,7 +229,7 @@ theorem SwapModel.cms_adjustment_linear (h : SwapModel Q 𝓕 D X σ b T n δ)
     rw [integral_congr_ae this, integral_add (hS1.const_mul a) (hSq.const_mul β),
       integral_const_mul, integral_const_mul]
   have hv : variance (X σ (T 0)) μ
-      = ∫ ω, X σ (T 0) ω ^ 2 ∂μ - (∫ ω, X σ (T 0) ω ∂μ) ^ 2 := variance_def' hS2
+      = ∫ ω, X σ (T 0) ω ^ 2 ∂μ - (∫ ω, X σ (T 0) ω ∂μ) ^ 2 := variance_eq_sub hS2
   rw [eR, eSR, hv]
   ring
 

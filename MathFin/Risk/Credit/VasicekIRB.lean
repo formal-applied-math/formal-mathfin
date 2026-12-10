@@ -232,7 +232,7 @@ theorem measureReal_oneFactorPD_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal
   have h1 := Real.sqrt_pos.2 (sub_pos.2 hρ1)
   have h0 := Real.sqrt_pos.2 hρ0
   have key (y : ℝ) : Phi y ≤ x ↔ y ≤ PhiInv x := by
-    rw [← strictMono_Phi.le_iff_le, Phi_PhiInv hx]
+    simpa only [Phi_PhiInv hx] using strictMono_Phi.le_iff_le (a := y) (b := PhiInv x)
   rw [mem_ofPred_eq, mem_ofPred_eq, oneFactorPD, key, div_le_iff₀ h1, le_div_iff₀ h0]
   constructor <;> intro h <;> linarith
 
