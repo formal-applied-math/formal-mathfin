@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Choice.Portfolio.CAPM
+public import MathFin.Choice.Portfolio.CovariancePSD
 public import MathFin.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Matrix.Mul
@@ -67,6 +68,10 @@ pricing identity is a *consequence*, not a definition.
 * `CAPM_from_market_equilibrium`: if `w_M` satisfies the tangent-portfolio cross-product
   condition `μ_excess k · (Σw_M)_j = μ_excess j · (Σw_M)_k` and its variance is nonzero,
   then `μ_excess i = ((Σw_M)_i / Var(R_M)) · μ_M`.
+* `capm_from_market_equilibrium_covariance`: the same for square-integrable returns, with the
+  genuine beta `β_i = Cov(R_i, R_M) / Var(R_M)` of the market return `R_M = ∑ w_k R_k`: the
+  marginal variance `(Σw_M)_i` is `Cov(R_i, R_M)` (`mulVec_covariance_eq_covariance`) and the
+  quadratic form `w_M ⬝ᵥ (Σw_M)` is `Var(R_M)` (`dotProduct_mulVec_covariance_eq_variance`).
 * `expectedReturn_eq_SML_from_equilibrium`: with weights summing to one, the same condition for
   `μ − r_f` gives `μ i = securityMarketLine r_f β_i (∑ w_M k · μ k)` with
   `β_i = (Σw_M)_i / Var(R_M)`.
@@ -137,5 +142,32 @@ theorem expectedReturn_eq_SML_from_equilibrium (w_M μ : ι → ℝ) (rf : ℝ) 
     simp only [dotProduct, mul_sub, sum_sub_distrib, ← sum_mul, h_weights, one_mul]
   rw [h_mu_M] at h
   linarith
+
+section Random
+
+open MeasureTheory ProbabilityTheory
+
+/-- **CAPM from market equilibrium, for random returns.** Let `R_i` be square-integrable returns
+and `R_M = ∑ w_k R_k` the return of the market portfolio `w`. If the excess expected returns
+`μ_excess` meet the tangency cross-product condition against the covariances with the market,
+`μ_excess k · Cov(R_j, R_M) = μ_excess j · Cov(R_k, R_M)`, and `Var(R_M) ≠ 0`, then every
+asset's excess return is its beta times the market's:
+`μ_excess i = (Cov(R_i, R_M) / Var(R_M)) · (w ⬝ᵥ μ_excess)`. This is
+`CAPM_from_market_equilibrium` for the covariance matrix of the returns. The tangency condition is
+a hypothesis; that it follows from market clearing is not proved. -/
+theorem capm_from_market_equilibrium_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    (w μ_excess : ι → ℝ) (i : ι) (h_var : Var[∑ k, w k • R k; P] ≠ 0)
+    (h_FOC : ∀ j k, μ_excess k * cov[R j, ∑ l, w l • R l; P] =
+      μ_excess j * cov[R k, ∑ l, w l • R l; P]) :
+    μ_excess i =
+      beta cov[R i, ∑ k, w k • R k; P] Var[∑ k, w k • R k; P] * (w ⬝ᵥ μ_excess) := by
+  have h := CAPM_from_market_equilibrium w μ_excess (Matrix.of fun j k ↦ cov[R j, R k; P]) i
+    (by rwa [dotProduct_mulVec_covariance_eq_variance w R hR]) fun j k ↦ by
+      simpa only [mulVec_covariance_eq_covariance R hR w] using h_FOC j k
+  rwa [dotProduct_mulVec_covariance_eq_variance w R hR,
+    mulVec_covariance_eq_covariance R hR w i] at h
+
+end Random
 
 end MathFin

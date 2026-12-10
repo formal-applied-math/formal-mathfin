@@ -870,6 +870,31 @@
       }
     },
     {
+      "id": "mf-tangent-portfolio-random-returns",
+      "name": "Tangent Portfolio Is Minimum-Variance for Random Returns",
+      "domain": "mathematical_finance",
+      "description": "For square-integrable random returns R₁, …, Rₙ and a portfolio w with ∑ wᵢ = 1 whose covariances with the assets are proportional to the excess expected returns, ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ(μᵢ − r_f) for every asset: w is a tangent portfolio for the covariance matrix (the cross-product condition μ_excess j · (Σw)ᵢ = μ_excess i · (Σw)ⱼ), and Var[∑ wᵢ Rᵢ] ≤ Var[∑ vᵢ Rᵢ] for every portfolio v with ∑ vᵢ = 1 and the same expected return ∑ vᵢ μᵢ = ∑ wᵢ μᵢ. Sufficiency only: that an efficient portfolio is of this form is not claimed.",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix\nopen MathFin\n\n/-- **The tangent portfolio is mean–variance efficient, for random returns.** A fully invested\nportfolio whose covariances with the assets are proportional to the excess expected returns is\na tangent portfolio and minimises the variance of the portfolio return at its expected return. -/\ntheorem tangent_portfolio_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) {μ w : ι → ℝ} {rf lam : ℝ} (hw₁ : ∑ i, w i = 1)\n    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * (μ i - rf)) :\n    IsTangentPortfolioN (fun i ↦ μ i - rf) (Matrix.of fun i j ↦ cov[R i, R j; P]) w ∧\n      ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = w ⬝ᵥ μ →\n        Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] :=\n  MathFin.isTangentPortfolioN_covariance_and_variance_le R hR hw₁ h\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Merton, An Analytic Derivation of the Efficient Portfolio Frontier, J. Financial and Quantitative Analysis 7(4) (1972), §II; Sharpe (1964)",
+        "citations": [
+          {
+            "key": "Merton1972",
+            "locator": "§II"
+          },
+          {
+            "key": "Sharpe1964"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isTangentPortfolioN_covariance_and_variance_le (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean): tangency is isTangent_of_proportional (MathFin/Choice/Portfolio/TangentPortfolio.lean) and the variance inequality is variance_le_of_lagrangian_FOC with the multipliers (−λ r_f, λ). SCOPE: sufficiency of the proportionality condition; the means μ are given numbers (not required to be E[Rᵢ]); square-integrability on a finite measure is assumed; the converse (an efficient portfolio is proportional to Σ⁻¹(μ − r_f)) is not claimed."
+      }
+    },
+    {
       "id": "mf-kelly-numeraire-emm",
       "name": "Kelly Numéraire Deflator Makes the Bet Fair (Discrete, Two-Outcome)",
       "description": "In the two-outcome bet (win probability 0 < p < 1, odds b > 0), deflate the physical probabilities by the growth-optimal (Kelly) terminal wealth W*₊ = 1 + f*·b, W*₋ = 1 − f*, where f* = (p·b − (1 − p))/b is the Kelly fraction. The deflated weights q₊ = p/W*₊ and q₋ = (1 − p)/W*₋ give the bet zero expected return: q₊·b + q₋·(−1) = 0. This is the martingale half of the discrete numéraire-portfolio ⟹ EMM identity; the closed forms q₊ = 1/(b+1), q₋ = b/(b+1), their independence of p, and their summing to 1 (which makes q a probability) are not part of this entry's statement.",
@@ -1011,6 +1036,27 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. MathFin.capm_of_affine_discountFactor in MathFin/Choice/Portfolio/StochasticDiscountFactor.lean: integral_sub_eq_of_affine_discountFactor expands E[m R] = a E[R] − b E[R_m R] and E[m] = a − b E[R_m] and uses Cov(R, R_m) = E[R_m R] − E[R_m]E[R] (Mathlib covariance_eq_sub) to get E[R] − r_f = r_f b Cov(R, R_m) for every priced R; applied to R_i and to R_m (Cov(R_m, R_m) = Var R_m) it gives the SML. Moments are Mathlib's on a general probability space. No axioms beyond Mathlib defaults."
+      }
+    },
+    {
+      "id": "mf-capm-equilibrium-random-returns",
+      "name": "CAPM Beta Relation for Random Returns, Given Tangency of the Market Portfolio",
+      "domain": "mathematical_finance",
+      "description": "For square-integrable random returns R₁, …, Rₙ and the market return R_M = ∑ wₖ Rₖ, if the excess expected returns μ_excess meet the tangency cross-product condition against the covariances with the market, μ_excess k · cov(R_j, R_M) = μ_excess j · cov(R_k, R_M) for all j, k, and Var[R_M] ≠ 0, then μ_excess i = (cov(R_i, R_M) / Var[R_M]) · ∑ wₖ μ_excess k for every asset i: each asset's excess return is its beta, cov(R_i, R_M)/Var[R_M], times the market's excess return. The tangency condition is the hypothesis; that it follows from market clearing of optimising investors is not proved.",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.CAPMEquilibrium\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **CAPM beta relation for random returns.** Given the tangency cross-product condition\nagainst the covariances with the market return and a nonzero market variance, every asset's\nexcess return is its beta times the market's. -/\ntheorem capm_equilibrium_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) (w μ_excess : ι → ℝ) (i : ι)\n    (h_var : Var[∑ k, w k • R k; P] ≠ 0)\n    (h_FOC : ∀ j k, μ_excess k * cov[R j, ∑ l, w l • R l; P] =\n      μ_excess j * cov[R k, ∑ l, w l • R l; P]) :\n    μ_excess i =\n      beta cov[R i, ∑ k, w k • R k; P] Var[∑ k, w k • R k; P] * (w ⬝ᵥ μ_excess) :=\n  MathFin.capm_from_market_equilibrium_covariance R hR w μ_excess i h_var h_FOC\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "Sharpe (1964); Lintner (1965); Mossin (1966)",
+        "citations": [
+          {
+            "key": "Sharpe1964"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.capm_from_market_equilibrium_covariance (MathFin/Choice/Portfolio/CAPMEquilibrium.lean): CAPM_from_market_equilibrium for the covariance matrix of the returns, with the marginal variance (Σw)ᵢ identified as cov(Rᵢ, R_M) (mulVec_covariance_eq_covariance) and the quadratic form wᵀΣw as Var[R_M] (dotProduct_mulVec_covariance_eq_variance), both in MathFin/Choice/Portfolio/CovariancePSD.lean. SCOPE: the tangency cross-product condition is a hypothesis, not derived from market clearing; the nonvanishing of the market variance is a hypothesis; square-integrability on a finite measure is assumed."
       }
     },
     {
@@ -1169,6 +1215,32 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFin.variance_le_of_lagrangian_FOC (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean): posSemidef_covariance (MathFin/Choice/Portfolio/CovariancePSD.lean) derives Matrix.PosSemidef of the covariance matrix, dotProduct_mulVec_covariance_eq_variance identifies the quadratic form with Var[∑ wᵢ Rᵢ], and dotProduct_mulVec_le_of_lagrangian_FOC (KKT sufficiency) gives the inequality. SCOPE: sufficiency only; the means μ are given numbers (not required to be E[Rᵢ]); square-integrability on a finite measure is assumed."
+      }
+    },
+    {
+      "id": "mf-markowitz-lagrangian-necessary-random-returns",
+      "name": "Markowitz First-Order Conditions Are Necessary for Random Returns",
+      "domain": "mathematical_finance",
+      "description": "For square-integrable random returns R₁, …, Rₙ, a portfolio w with ∑ wᵢ = 1 and ∑ wᵢ μᵢ = m whose return has the least variance Var[∑ wᵢ Rᵢ] among all portfolios meeting the same two constraints satisfies ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ for every asset, for some λ₁, λ₂. This is the necessity half of Markowitz's first-order characterisation for the covariance matrix of random returns; the sufficient half is mf-markowitz-variance-random-returns. The constraints are affine, so no constraint qualification is needed; long-only constraints are not covered.",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix\nopen MathFin\n\n/-- **Markowitz's first-order conditions are necessary, for random returns.** A budget- and\ntarget-feasible portfolio that minimises the variance of the portfolio return among all feasible\nportfolios has covariances with the assets of the form `λ₁ + λ₂ μᵢ`. -/\ntheorem markowitz_lagrangian_necessary_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) {μ w : ι → ℝ} {m : ℝ}\n    (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)\n    (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m →\n      Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P]) :\n    ∃ lam₁ lam₂ : ℝ,\n      ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam₁ + lam₂ * μ i :=\n  MathFin.lagrangian_FOC_of_variance_isMin R hR hw₁ hwμ hmin\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Merton, An Analytic Derivation of the Efficient Portfolio Frontier, J. Financial and Quantitative Analysis 7(4) (1972), §II; Boyd and Vandenberghe, Convex Optimization (2004), §5.5.3",
+        "citations": [
+          {
+            "key": "Merton1972",
+            "locator": "§II"
+          },
+          {
+            "key": "BoydVandenberghe2004",
+            "locator": "§5.5.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.lagrangian_FOC_of_variance_isMin (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean): the variance Var[∑ wᵢ Rᵢ] is the quadratic form of the covariance matrix (dotProduct_mulVec_covariance_eq_variance, MathFin/Choice/Portfolio/CovariancePSD.lean), so the claim is lagrangian_FOC_of_isMin (an instance of kkt_necessary_of_eq) for that matrix, whose symmetry is posSemidef_covariance. SCOPE: finitely many assets, the budget and one return-target equality; the means μ are given numbers (not required to be E[Rᵢ]); square-integrability on a finite measure is assumed; no long-only or other inequality constraint."
       }
     },
     {

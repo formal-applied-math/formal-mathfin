@@ -75,6 +75,10 @@ that polynomial in `t` (no derivative statement is proved).
   meeting both constraints and the Lagrangian FOC has the least variance among all
   portfolios meeting the same constraints — the KKT sufficiency theorem
   `kkt_sufficient_of_eq` (`Choice/Portfolio/ConvexQPKKT.lean`) for the QP `min ½ wᵀΣw`.
+* `lagrangian_FOC_of_variance_isMin`: necessity for square-integrable random returns, from
+  `lagrangian_FOC_of_isMin` through `dotProduct_mulVec_covariance_eq_variance`.
+* `isTangentPortfolioN_covariance_and_variance_le`: the tangent-portfolio theorem for random
+  returns, from `variance_le_of_lagrangian_FOC`.
 * `posSemidef_covariance`, `variance_le_of_lagrangian_FOC`: the same for the covariance
   matrix of square-integrable random returns, whose positive semidefiniteness is derived
   (`posSemidef_covariance`, `Choice/Portfolio/CovariancePSD.lean`), stated for the variance of
@@ -270,6 +274,27 @@ theorem variance_le_of_lagrangian_FOC {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
   exact dotProduct_mulVec_le_of_lagrangian_FOC (posSemidef_covariance R hR) hw₁ hwμ h_FOC
     hv₁ hvμ
 
+/-- **Markowitz's first-order conditions are necessary, for random returns.** For
+square-integrable returns `R`, a portfolio `w` meeting the budget and the return target that
+minimises the variance `Var[∑ wᵢ Rᵢ]` of the portfolio return among the portfolios meeting them
+has covariances with the assets of the form `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ`, for some
+`λ₁, λ₂`.
+This is `lagrangian_FOC_of_isMin` for the covariance matrix, whose quadratic form is the variance
+(`dotProduct_mulVec_covariance_eq_variance`); with `variance_le_of_lagrangian_FOC` the first-order
+condition characterises the minimum-variance portfolio. -/
+theorem lagrangian_FOC_of_variance_isMin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m →
+      Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P]) :
+    ∃ lam₁ lam₂ : ℝ,
+      ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam₁ + lam₂ * μ i :=
+  lagrangian_FOC_of_isMin (isHermitian_iff_isSymm.mp (posSemidef_covariance R hR).isHermitian)
+    hw₁ hwμ fun v hv₁ hvμ ↦ by
+      rw [dotProduct_mulVec_covariance_eq_variance w R hR,
+        dotProduct_mulVec_covariance_eq_variance v R hR]
+      exact hmin v hv₁ hvμ
+
 /-- **The tangent portfolio is mean–variance efficient.** If `Σw = λ(μ − r_f)` and `∑ wᵢ = 1`,
 then `w` is a tangent portfolio, and it has the least variance among the portfolios with the same
 budget and expected return: the tangency condition is the Lagrangian condition with multipliers
@@ -282,6 +307,23 @@ theorem isTangentPortfolioN_and_dotProduct_mulVec_le {Sg : Matrix ι ι ℝ} (hS
   ⟨isTangent_of_proportional _ _ _ lam h,
     fun _ hv₁ hvμ ↦ dotProduct_mulVec_le_of_lagrangian_FOC (lam₁ := -(lam * rf)) (lam₂ := lam)
       hSg hw₁ rfl (fun i ↦ by rw [h i]; ring) hv₁ hvμ⟩
+
+/-- **The tangent portfolio is mean–variance efficient, for random returns.** For
+square-integrable returns `R` and a fully invested portfolio `w` whose covariances with the assets
+are proportional to the excess expected returns, `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ(μᵢ − r_f)`, `w` is
+a tangent portfolio for the covariance matrix and minimises the variance of the portfolio return
+`∑ wᵢ Rᵢ` among the fully invested portfolios with the same expected return. This is
+`variance_le_of_lagrangian_FOC` with multipliers `(−λ r_f, λ)`. -/
+theorem isTangentPortfolioN_covariance_and_variance_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    {μ w : ι → ℝ} {rf lam : ℝ} (hw₁ : ∑ i, w i = 1)
+    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * (μ i - rf)) :
+    IsTangentPortfolioN (fun i ↦ μ i - rf) (Matrix.of fun i j ↦ cov[R i, R j; P]) w ∧
+      ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = w ⬝ᵥ μ →
+        Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] :=
+  ⟨isTangent_of_proportional _ _ _ lam h,
+    fun _ hv₁ hvμ ↦ variance_le_of_lagrangian_FOC R hR (lam₁ := -(lam * rf)) (lam₂ := lam)
+      hw₁ rfl (fun i ↦ by rw [h i]; ring) hv₁ hvμ⟩
 
 end Global
 

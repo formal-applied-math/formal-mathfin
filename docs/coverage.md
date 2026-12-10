@@ -5645,6 +5645,34 @@ differences. The first-arrival lemmas of `Probability/Jumps/PoissonInterarrival.
 weaker hypotheses) stay, used by the Cox construction. Blueprint: `thm:poisson-interarrival-iid`
 tagged, frontier entry removed.
 
+### Markowitz, tangent portfolio, CAPM and Kyle: random-returns forms on the blueprint (2026-12-10)
+
+Retiring `portfolioVarN` for Mathlib's quadratic form `w ⬝ᵥ (Σ *ᵥ w)` left the Markowitz cluster
+and the CAPM node off the program tree: the deterministic theorems no longer touched
+`def:portfolio-variance`. The blueprint tags move to the random-returns forms, which use it
+(`dotProduct_mulVec_covariance_eq_variance`), and the deterministic forms stay as what they call.
+`thm:markowitz-lagrangian` is now `variance_le_of_lagrangian_FOC` (`thm:kkt-sufficiency` joins
+through the KKT sufficiency its proof reaches), `thm:markowitz-kkt-necessity` is the new
+`lagrangian_FOC_of_variance_isMin`, `thm:tangent-portfolio-efficient` the new
+`isTangentPortfolioN_covariance_and_variance_le` (`variance_le_of_lagrangian_FOC` with multipliers
+`(-λ r_f, λ)`), and `thm:capm-equilibrium` the new `capm_from_market_equilibrium_covariance`
+(`CAPM_from_market_equilibrium` for the covariance matrix, with `β_i = Cov(R_i, R_M) / Var(R_M)`;
+`mulVec_covariance_eq_covariance` moved from `StochasticDiscountFactor.lean` to
+`CovariancePSD.lean` for it). New corpus entries: `mf-markowitz-lagrangian-necessary-random-returns`,
+`mf-tangent-portfolio-random-returns`, `mf-capm-equilibrium-random-returns`. Scope as in the
+deterministic entries: the means are given numbers, the tangency condition of the CAPM entry is a
+hypothesis, long-only constraints are not covered.
+
+`thm:propagator-no-arbitrage` joins `thm:kyle-equilibrium` through the new bridge
+`kyleEquilibrium_noPriceManipulation` (`MathFin/Markets/Microstructure/KylePropagator.lean`,
+node `thm:kyle-permanent-impact-no-manipulation`, entry `mf-kyle-permanent-impact-no-manipulation`).
+The constant propagator `G ≡ c` is manipulation-free iff `c ≥ 0` (`noPriceManipulation_const_iff`),
+and the one-period Kyle equilibrium has `p y = m + λ y` with `λ = τ/(2σ) > 0`. This reads the
+one-period impact as a permanent propagator; it is not a derivation of the multi-period Kyle
+model. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
+compared in prose to the money-market account, but no tagged declaration of the library states a
+price in a market with that numéraire that the exchange rate is an instance of, so it stays apart.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
