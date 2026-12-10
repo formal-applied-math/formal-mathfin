@@ -241,7 +241,6 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
         + (itoContinuousMod T hP.left.measurable_eval (p.rho • Hx) t ω
         + itoContinuousMod T hP.right.measurable_eval (orthogonalWeight p.rho • Hx) t ω)
       rw [hX t ht, hW t ht, hsB t ht, hsZ t ht]
-      ring
     · show V t ω = v₀ + ∫ s in Set.Ioc 0 t, p.kappa * (p.theta - V s ω) ∂leb
         + (itoContinuousMod T hP.left.measurable_eval Hv t ω
         + itoContinuousMod T hP.right.measurable_eval
