@@ -330,6 +330,31 @@
           "note": "The theorem and the skeleton of the proof are the paper's. The Lean proof was drafted by Claude (Opus 5.5); several steps differ from the paper; the module docstring of KyleUniqueness.lean lists the main differences."
         }
       }
+    },
+    {
+      "id": "mf-kyle-permanent-impact-no-manipulation",
+      "name": "Kyle's Equilibrium Impact, as a Permanent Propagator, Admits No Price Manipulation",
+      "domain": "mathematical_finance",
+      "description": "In the one-period Gaussian Kyle model (V ~ N(m, τ²), independent noise U ~ N(0, σ²), τ, σ > 0) there are a strategy φ and a pricing rule p forming an equilibrium in the expected-profit and efficiency form of mf-kyle-equilibrium, with p(y) = m + λ y for λ = τ/(2σ) > 0, and the constant propagator G ≡ λ (a permanent linear impact of λ per unit traded) has nonnegative impact cost for every finite schedule at distinct trading times. The constant kernel G ≡ c admits no manipulation iff c ≥ 0 (noPriceManipulation_const_iff). Only the one-period model is covered: that the multi-period Kyle impact is this constant kernel is not claimed.",
+      "code": {
+        "lean": "import MathFin.Markets.Microstructure.KylePropagator\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem kyle_permanent_impact_no_manipulation {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0} (hτ : 0 < τ)\n    (hσ : 0 < σ) {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)\n    (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))\n    (hindep : IndepFun V U μ) :\n    ∃ φ p : ℝ → ℝ, Measurable φ ∧ Measurable p ∧ (∀ v, φ v = σ / τ * (v - m)) ∧\n      (∀ v x : ℝ,\n        ∫ ω, (v - p (x + U ω)) * x ∂μ ≤ ∫ ω, (v - p (φ v + U ω)) * φ v ∂μ) ∧\n      (fun ω ↦ p (φ (V ω) + U ω)) =ᵐ[μ]\n        μ[V | MeasurableSpace.comap (fun ω ↦ φ (V ω) + U ω) inferInstance] ∧\n      ∃ lam : ℝ, 0 < lam ∧ (∀ y, p y = m + lam * y) ∧\n        Propagator.NoPriceManipulation fun _ ↦ lam :=\n  kyleEquilibrium_noPriceManipulation m hτ hσ hV hU hVlaw hUlaw hindep\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "Kyle, Continuous auctions and insider trading (Econometrica 1985); Gatheral, No-dynamic-arbitrage and market impact (Quantitative Finance 2010)",
+        "citations": [
+          {
+            "key": "Kyle1985"
+          },
+          {
+            "key": "Gatheral2010",
+            "locator": "§2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Markets/Microstructure/KylePropagator.lean. The equilibrium is kyleEquilibrium_exists, whose pricing rule has slope τ/(2σ) > 0; the constant kernel G ≡ λ has propagator matrix λ·(all ones), with quadratic form λ(∑ xᵢ)², positive semidefinite for λ ≥ 0, so noPriceManipulation_iff_posSemidef (MathFin/Markets/Execution/PropagatorNoManipulation.lean) gives the conclusion (noPriceManipulation_const_iff). SCOPE: this is an interpretation bridge: the one-period Kyle price impact read as a permanent propagator, not a derivation of the multi-period Kyle (1985) model, whose impact is not proved to be this kernel. The model is the one-period Gaussian Kyle model with the laws given as hypotheses."
+      }
     }
   ]
 }

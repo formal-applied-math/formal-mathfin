@@ -4499,6 +4499,26 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Propagator.noPriceManipulation_iff_posSemidef
 
+/-- info: 'MathFin.lagrangian_FOC_of_variance_isMin' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.lagrangian_FOC_of_variance_isMin
+
+/-- info: 'MathFin.isTangentPortfolioN_covariance_and_variance_le' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isTangentPortfolioN_covariance_and_variance_le
+
+/-- info: 'MathFin.capm_from_market_equilibrium_covariance' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.capm_from_market_equilibrium_covariance
+
+/-- info: 'MathFin.kyleEquilibrium_noPriceManipulation' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.kyleEquilibrium_noPriceManipulation
+
 /-- info: 'MathFin.IsPoissonProcess.interarrival_iid' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in

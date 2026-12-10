@@ -141,6 +141,7 @@ import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
 import MathFin.Markets.Microstructure.Kyle
 import MathFin.Markets.Microstructure.KyleUniqueness
+import MathFin.Markets.Microstructure.KylePropagator
 import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
@@ -2695,23 +2696,28 @@ attribute [blueprint "thm:markowitz-lagrangian"
   (title := "Markowitz mean–variance optimality")
   (statement := /-- For a positive-semidefinite covariance $\Sigma$, a portfolio with $\sum
   w_i = 1$, mean return $m$ and $(\Sigma w)_i = \lambda_1 + \lambda_2\mu_i$ for every asset
-  has the least variance among all portfolios with $\sum v_i = 1$ and mean return $m$. The
-  same holds for square-integrable random returns (`variance_le_of_lagrangian_FOC`), and for
+  has the least variance among all portfolios with $\sum v_i = 1$ and mean return $m$
+  (`dotProduct_mulVec_le_of_lagrangian_FOC`). For square-integrable returns $R_i$ with $\Sigma_{ij}
+  = \mathrm{Cov}(R_i, R_j)$ the same holds for the variance $\mathrm{Var}(\sum_i w_iR_i)$ of
+  the portfolio return itself, the positive semidefiniteness of $\Sigma$ being derived; and for
   two assets the closed-form weight $w^*$ minimises the variance when $D = \sigma_1^2 -
   2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`dotProduct_mulVec_minVarWeightTwo_le`). Sufficiency of
   the first-order condition only; necessity is `thm:markowitz-kkt-necessity`. -/)]
-  MathFin.dotProduct_mulVec_le_of_lagrangian_FOC
+  MathFin.variance_le_of_lagrangian_FOC
 
 attribute [blueprint "thm:markowitz-kkt-necessity"
   (title := "Markowitz first-order conditions are necessary")
-  (statement := /-- For a symmetric covariance $\Sigma$ and a portfolio $w$ with $\sum w_i = 1$
-  and mean return $m$ that has the least variance among all such portfolios, $(\Sigma w)_i =
+  (statement := /-- For square-integrable returns $R_i$ with covariance matrix $\Sigma_{ij} =
+  \mathrm{Cov}(R_i, R_j)$ and a portfolio $w$ with $\sum w_i = 1$ and mean return $m$ whose
+  return $\sum w_iR_i$ has the least variance among all such portfolios, $(\Sigma w)_i =
   \lambda_1 + \lambda_2\mu_i$ for every asset and some $\lambda_1, \lambda_2$, that is $\Sigma w \in
-  \mathrm{span}\{1, \mu\}$. With sufficiency (`thm:markowitz-lagrangian`) the first-order
+  \mathrm{span}\{1, \mu\}$; for any symmetric $\Sigma$ in place of the covariance matrix, with
+  the quadratic form $w^\top\Sigma w$ in place of the variance, this is `lagrangian_FOC_of_isMin`.
+  With sufficiency (`thm:markowitz-lagrangian`) the first-order
   conditions characterise the minimum-variance portfolio when $\Sigma$ is positive semidefinite
   (`isMin_iff_lagrangian_FOC`). The constraints are affine, so no constraint qualification is
   needed; long-only constraints are not covered. -/)]
-  MathFin.lagrangian_FOC_of_isMin
+  MathFin.lagrangian_FOC_of_variance_isMin
 
 attribute [blueprint "thm:purged-cv-independence"
   (title := "Purged cross-validation: σ-algebra independence")
@@ -2747,10 +2753,12 @@ attribute [blueprint "thm:risk-parity-n-asset"
 
 attribute [blueprint "thm:tangent-portfolio-efficient"
   (title := "Tangent portfolio")
-  (statement := /-- For positive semidefinite $\Sigma$, a fully invested portfolio with
-  $\Sigma w = \lambda(\mu - r_f)$ is a tangent portfolio and has the least variance among the
-  fully invested portfolios with the same expected return. -/)]
-  MathFin.isTangentPortfolioN_and_dotProduct_mulVec_le
+  (statement := /-- For square-integrable returns $R_i$ with covariance matrix $\Sigma_{ij} =
+  \mathrm{Cov}(R_i, R_j)$, a fully invested portfolio with $\Sigma w = \lambda(\mu - r_f)$ is a
+  tangent portfolio and its return $\sum w_iR_i$ has the least variance among the fully invested
+  portfolios with the same expected return. For a positive semidefinite $\Sigma$ in general, with
+  $w^\top\Sigma w$ for the variance, this is `isTangentPortfolioN_and_dotProduct_mulVec_le`. -/)]
+  MathFin.isTangentPortfolioN_covariance_and_variance_le
 
 attribute [blueprint "thm:kkt-sufficiency"
   (title := "Karush–Kuhn–Tucker sufficiency for convex quadratic programs")
@@ -2829,12 +2837,15 @@ attribute [blueprint "thm:expected-utility-integral"
 
 attribute [blueprint "thm:capm-equilibrium"
   (title := "CAPM beta relation, given tangency of the market portfolio")
-  (statement := /-- If the market portfolio $w_M$ meets the tangency cross-product condition
-  and $w_M^\top \Sigma w_M \ne 0$, every asset's excess return is its beta times the market's:
-  $\mu_i - r_f = \beta_i (\mu_M - r_f)$ with $\beta_i = (\Sigma w_M)_i / w_M^\top \Sigma w_M$.
+  (statement := /-- For square-integrable returns $R_i$ and the market return $R_M = \sum_k w_kR_k$,
+  if the excess expected returns $\mu_i - r_f$ meet the tangency cross-product condition against
+  the covariances $\mathrm{Cov}(R_i, R_M)$ and $\mathrm{Var}(R_M) \ne 0$, every asset's excess
+  return is its beta times the market's: $\mu_i - r_f = \beta_i (\mu_M - r_f)$ with $\beta_i =
+  \mathrm{Cov}(R_i, R_M) / \mathrm{Var}(R_M)$ (for a general matrix $\Sigma$, $\beta_i =
+  (\Sigma w_M)_i / w_M^\top \Sigma w_M$: `CAPM_from_market_equilibrium`).
   The tangency condition is the hypothesis: that it follows from market clearing of optimising
   investors is not proved. -/)]
-  MathFin.CAPM_from_market_equilibrium
+  MathFin.capm_from_market_equilibrium_covariance
 
 attribute [blueprint "thm:apt-pricing"
   (title := "APT exact-factor pricing")
@@ -3278,6 +3289,16 @@ attribute [blueprint "thm:aave-health-factor-bound"
   E[\sum_i LT_i C_i]/D$ (Markov). The ratio of a sum of lognormals has no closed form, so these
   are bounds. A check at $T$ only. -/)]
   MathFin.prob_healthFactorV2_lt_one_le_kmvPD
+
+attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
+  (title := "Kyle's equilibrium impact admits no price manipulation")
+  (statement := /-- In the one-period Gaussian Kyle model there is an equilibrium whose pricing
+  rule is $p(y) = m + \lambda y$ with $\lambda = \tau/(2\sigma) > 0$, and the constant propagator
+  $G \equiv \lambda$, a permanent linear impact of $\lambda$ per unit traded, admits no price
+  manipulation: a constant kernel has cost $\tfrac{\lambda}{2}(\sum_i x_i)^2$, nonnegative iff
+  $\lambda \ge 0$. It joins `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`; the
+  multi-period Kyle impact is not covered. -/)]
+  MathFin.kyleEquilibrium_noPriceManipulation
 
 attribute [blueprint "thm:compound-exchange-rate-bridge"
   (title := "Compound's exchange rate against the borrow index")
