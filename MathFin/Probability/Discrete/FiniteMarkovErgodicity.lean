@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Discrete.MarkovErgodic
+public import MathFin.Probability.Discrete.FiniteMarkovChain
 
 /-!
-# Finite irreducible chains: positivity, recurrence, and the ergodic package
+# Finite irreducible chains: positivity and recurrence
 
 For a Markov chain on a finite state space with irreducible transition matrix this file adds the
 two facts the Perron–Frobenius picture needs beside what `FiniteMarkovChain` and `MarkovErgodic`
@@ -17,10 +17,6 @@ one, hence visits it infinitely often), and the stationary distribution is **str
 Recurrence is the divergence of `∑ₙ (Pⁿ) i i`: the row sums `∑ⱼ (Pⁿ) i j = 1` are not
 summable in `n`, so some column `j` has a divergent sum, and `(P^{n+m}) i i ≥ (Pⁿ) i j (Pᵐ) j i`
 with `(Pᵐ) j i > 0` transfers the divergence to the diagonal. No aperiodicity is used.
-
-The last theorem gathers the package for an irreducible aperiodic chain: a unique stationary
-distribution, positive; convergence of the law of `X_n` to it; recurrence; and the mean-square
-ergodic theorem.
 
 ## Main results
 
@@ -32,17 +28,10 @@ ergodic theorem.
   infinitely often with probability one.
 * `MathFin.FiniteMarkov.IsStationary.weights_pos`: a stationary distribution of an irreducible
   chain charges every state.
-* `MathFin.FiniteMarkov.finite_chain_ergodicity`: the package above.
-
-## Implementation notes
-
-The ergodic theorem in the package is the mean-square form of `MarkovErgodic`, not the almost-sure
-form of the textbook, and aperiodicity is assumed for the convergence and ergodic parts; neither
-the almost-sure theorem nor a rate is proved here.
 
 ## References
 
-* [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorems 1.3.12, 1.4.25, 1.4.32, 1.4.40
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorems 1.3.12 and 1.4.25
 
 ## Tags
 
@@ -114,27 +103,5 @@ lemma IsStationary.weights_pos (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrredu
     push_neg at h
     linarith [π.total_of_fintype, Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) ↦ h i]
   exact pos_of_isIrreducible hP hirr π.weights_nonneg hπ.sum_mul hi₁ j
-
-/-- **The ergodic package for a finite irreducible aperiodic chain**: there is a stationary
-distribution, it is strictly positive and the only one; the law of `X_n` converges to it from every
-starting state; every state is recurrent; and the time averages of every function converge to its
-stationary mean in mean square. -/
-theorem finite_chain_ergodicity [Nonempty S] [MeasurableSpace S] [MeasurableSingletonClass S]
-    (K : S → PMF S) (hirr : IsIrreducible (transitionMatrix K))
-    (hap : IsAperiodic (transitionMatrix K)) :
-    ∃ π : Convexity.StdSimplex ℝ S, IsStationary (transitionMatrix K) π ∧
-      (∀ j, 0 < π.weights j) ∧
-      (∀ ν, IsStationary (transitionMatrix K) ν → ν = π) ∧
-      (∀ i j, Tendsto (fun n : ℕ ↦ (chainLaw K i {ω | ω n = j}).toReal) atTop
-        (𝓝 (π.weights j))) ∧
-      (∀ i, chainLaw K i {ω | ∃ n, 0 < n ∧ ω n = i} = 1) ∧
-      (∀ (i : S) (f : S → ℝ), Tendsto (fun n : ℕ ↦ ∫ ω,
-        ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k) - ∑ j, π.weights j * f j) ^ 2
-          ∂chainLaw K i) atTop (𝓝 0)) := by
-  have hP := transitionMatrix_mem_rowStochastic K
-  obtain ⟨π, hπ⟩ := exists_isStationary_of_isIrreducible hP hirr
-  exact ⟨π, hπ, hπ.weights_pos hP hirr, fun ν hν ↦ hπ.eq_of_isIrreducible hP hirr hν,
-    tendsto_chainLaw_visit K hirr hap hπ, chainLaw_return_eq_one_of_isIrreducible K hirr,
-    fun i f ↦ tendsto_integral_sq_timeAverage K i hirr hap hπ f⟩
 
 end MathFin.FiniteMarkov

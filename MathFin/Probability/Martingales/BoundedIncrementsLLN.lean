@@ -155,6 +155,7 @@ lemma integral_moment_step [IsProbabilityMeasure μ] {X D : Ω → ℝ} (hX : AE
             (g := fun _ ↦ 2 * c ^ 3 + c ^ 4) (hint2.const_mul (6 * c ^ 2 + 2 * c ^ 3))
             (integrable_const _), integral_const_mul]
         simp
+        ring
 
 variable [IsProbabilityMeasure μ]
 
