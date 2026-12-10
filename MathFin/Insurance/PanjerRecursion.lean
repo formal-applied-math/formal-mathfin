@@ -415,7 +415,7 @@ theorem measureReal_compoundSum_eq (hN : Measurable N) (hXm : ∀ i, Measurable 
   have hψ : Measurable fun (x : ℕ → ℝ) (i : ℕ) ↦ ⌊x i⌋₊ :=
     measurable_pi_iff.2 fun i ↦ Nat.measurable_floor.comp (measurable_pi_apply i)
   have hNY : IndepFun N (fun ω i ↦ ⌊X i ω⌋₊) μ :=
-    hNX.comp (φ := id) (ψ := fun x i ↦ ⌊x i⌋₊) measurable_id hψ
+    hNX.comp (φ := id) (ψ := fun (x : ℕ → ℝ) (i : ℕ) ↦ ⌊x i⌋₊) measurable_id hψ
   have hfl (i : ℕ) : ∀ᵐ ω ∂μ, X i ω = (⌊X i ω⌋₊ : ℝ) := by
     filter_upwards [hnat i] with ω ⟨k, hk⟩
     rw [hk, Nat.floor_natCast]
