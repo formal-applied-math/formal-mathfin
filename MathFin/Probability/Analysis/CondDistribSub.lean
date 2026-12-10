@@ -76,10 +76,10 @@ noncomputable def condKernelSub (m : MeasurableSpace Ω) {m0 : MeasurableSpace �
     [IsFiniteMeasure ν] (X : Ω → F) : @Kernel Ω F m _ :=
   condDistrib (β := SubSigma m) X id ν
 
-set_option trace.Meta.synthInstance true in
 instance {m m0 : MeasurableSpace Ω} (ν : Measure Ω) [IsFiniteMeasure ν] (X : Ω → F) :
     IsMarkovKernel (condKernelSub m ν X) :=
-  by unfold condKernelSub; infer_instance
+  by unfold condKernelSub; exact (inferInstance : IsMarkovKernel
+    (condDistrib (β := SubSigma m) X id ν))
 
 section
 
