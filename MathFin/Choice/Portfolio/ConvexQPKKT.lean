@@ -39,7 +39,8 @@ active constraints. We prove:
 * **Uniqueness under `C` positive definite** (`kkt_point_unique_of_posDef`):
   any two feasible points each satisfying a sufficient-KKT system (possibly
   with different multipliers) for the same `c, C, a, b` coincide. A minimizer
-  not known to be a KKT point is not covered, since necessity is not proved.
+  not known to be a KKT point is not covered; with equality constraints only, necessity is
+  `kkt_necessary_of_eq`.
 
 We do **not** prove KKT **necessity** (optimal implies multipliers exist) for
 inequality constraints here. Necessity for inequality-constrained optimization is a genuine theorem

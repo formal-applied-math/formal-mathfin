@@ -139,10 +139,10 @@ exist scalars `lam_1, lam_2` such that `(Σw)_i = lam_1 + lam_2 · μ_i` for eve
 asset `i ∈ s`, then `w` is a constrained-variance critical point.
 
 The "Lagrangian FOC" `Σw = lam_1 · 1 + lam_2 · μ` is the textbook
-characterisation of efficient portfolios. Only this direction (FOC ⟹ critical
+characterisation of efficient portfolios. This direction (FOC ⟹ critical
 point) is proved here, together with FOC ⟹ global minimum for positive
 semidefinite `Σ` (`portfolioVarN_le_of_lagrangian_FOC`); that every
-variance-minimising portfolio satisfies the FOC is not proved.
+variance-minimising portfolio satisfies the FOC is `lagrangian_FOC_of_isMin`.
 
 Proof: substitute the FOC into the directional-derivative sum and use the
 perturbation's orthogonality to the constraint normals (`∑ δw = 0` kills
