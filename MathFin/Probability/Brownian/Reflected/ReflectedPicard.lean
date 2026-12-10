@@ -227,7 +227,7 @@ theorem memLp_reflectedPath (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     rw [hW t ht]
     have h := reflectedProc_enorm_le hc (continuousOn_const (c := (0 : ℝ))) ht
     simp only [runMax_zero, add_zero, sub_zero] at h
-    refine h.trans (mul_le_mul_left' ?_ 2)
+    refine h.trans (mul_le_mul' le_rfl ?_)
     calc ⨆ s ≤ t, ‖U s ω‖ₑ ≤ ⨆ s ≤ T, ‖U s ω‖ₑ := biSup_mono fun s hs ↦ hs.trans ht
       _ = M ω := iSup_enorm_eq_gridSup hc le_rfl
   have hsub : ∀ᵐ t ∂(timeMeasureT T), t ≤ T := by
@@ -246,7 +246,7 @@ theorem memLp_reflectedPath (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     rw [ENNReal.toReal_ofNat, ← two_mul_rpow_two]
     exact ENNReal.rpow_le_rpow (h1 z.1 h2) (by norm_num)
   refine lt_of_le_of_lt (lintegral_mono_ae hprod) ?_
-  rw [lintegral_const_mul _ ((hMmeas.pow_const _).comp measurable_snd),
+  rw [lintegral_const_mul' 4 _ (by simp),
     lintegral_prod _ ((hMmeas.pow_const _).comp measurable_snd).aemeasurable, lintegral_const]
   exact ENNReal.mul_lt_top ENNReal.ofNat_lt_top
     (ENNReal.mul_lt_top hMfin (measure_lt_top _ _))
@@ -291,7 +291,7 @@ theorem lintegral_enorm_reflectedPath_sub_sq_le
       itoContinuousMod_continuousOn (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont Hd]
       with ω hW hW' hc hc' hd hi hdc hic
     rw [hW t ht, hW' t ht]
-    refine (reflectedProc_enorm_le hc hc' ht).trans (mul_le_mul_left' ?_ 2)
+    refine (reflectedProc_enorm_le hc hc' ht).trans (mul_le_mul' le_rfl ?_)
     calc ⨆ s ≤ t, ‖unreflected T hBmeas hb hσ x₀ Z s ω - unreflected T hBmeas hb hσ x₀ Z' s ω‖ₑ
         ≤ ⨆ s ≤ t, (‖driftContinuousMod T hBmeas Gd s ω‖ₑ
             + ‖itoContinuousMod T hBmeas Hd s ω‖ₑ) := by
@@ -324,19 +324,20 @@ theorem lintegral_enorm_reflectedPath_sub_sq_le
         exact lintegral_const_mul' _ _ (by simp)
     _ ≤ 4 * (2 * (∫⁻ ω, (gridSup (fun s ↦ driftContinuousMod T hBmeas Gd s ω) t) ^ (2 : ℝ) ∂μ
           + ∫⁻ ω, (gridSup (fun s ↦ itoContinuousMod T hBmeas Hd s ω) t) ^ (2 : ℝ) ∂μ)) :=
-        mul_le_mul_left' (lintegral_add_rpow_two_le (measurable_gridSup hDm t)) _
+        mul_le_mul' le_rfl (lintegral_add_rpow_two_le (measurable_gridSup hDm t))
     _ ≤ 4 * (2 * (ENNReal.ofReal ((t : ℝ) * bandEnergy T t hBmeas Gd)
           + 4 * ENNReal.ofReal (bandEnergy T t hBmeas Hd))) :=
-        mul_le_mul_left' (mul_le_mul_left' (add_le_add
+        mul_le_mul' le_rfl (mul_le_mul' le_rfl (add_le_add
           (lintegral_gridSup_drift_sq_le T hBmeas hB hBcont Gd ht)
-          (lintegral_gridSup_ito_sq_le T hBmeas hB hBcont Hd ht)) _) _
+          (lintegral_gridSup_ito_sq_le T hBmeas hB hBcont Hd ht)))
     _ = ENNReal.ofReal
           (8 * ((t : ℝ) * bandEnergy T t hBmeas Gd) + 32 * bandEnergy T t hBmeas Hd) := by
         rw [show (8 : ℝ) * ((t : ℝ) * bandEnergy T t hBmeas Gd) + 32 * bandEnergy T t hBmeas Hd
             = 4 * (2 * ((t : ℝ) * bandEnergy T t hBmeas Gd + 4 * bandEnergy T t hBmeas Hd))
-            by ring, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_mul (by norm_num),
+            by ring, ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4),
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2),
           ENNReal.ofReal_add (mul_nonneg t.coe_nonneg hbG0) (by positivity),
-          ENNReal.ofReal_mul (by norm_num)]
+          ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 4)]
         norm_num
     _ ≤ ENNReal.ofReal (reflectedRate T Lb Lσ * bandEnergy T t hBmeas (Z - Z')) := by
         refine ENNReal.ofReal_le_ofReal ?_
