@@ -108,17 +108,8 @@ theorem sum_componentVaR_eq_portfolioVaRN (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
   rw [hsum, sum_riskContribution_eq_variance,
     div_eq_iff hsqrt, mul_assoc, hsq]
 
-/-- **The portfolio variance along a line** `x + t d` is the quadratic
-`Var(x) + t · ∑ᵢⱼ (dᵢxⱼ + xᵢdⱼ)σᵢⱼ + t² Var(d)`. -/
-lemma dotProduct_mulVec_add_mul (d : ι → ℝ) (t : ℝ) :
-    (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k)) =
-      x ⬝ᵥ (σ *ᵥ x) + t * ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j +
-        t ^ 2 * d ⬝ᵥ (σ *ᵥ d) := by
-  simp only [dotProduct_mulVec_eq_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-
-/-- For a symmetric kernel the linear coefficient of `dotProduct_mulVec_add_mul` is twice
-`∑ᵢ dᵢ (Σx)ᵢ`. -/
+/-- For a symmetric kernel the linear part of the polarised quadratic form
+`∑ᵢⱼ (dᵢxⱼ + xᵢdⱼ)σᵢⱼ` is twice `∑ᵢ dᵢ (Σx)ᵢ`. -/
 lemma sum_sum_add_mul_eq_two_mul (hσ : ∀ i, ∀ j, σ i j = σ j i) (d : ι → ℝ) :
     ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j =
       2 * ∑ i, d i * (σ *ᵥ x) i := by
@@ -137,34 +128,10 @@ lemma sum_sum_add_mul_eq_two_mul (hσ : ∀ i, ∀ j, σ i j = σ j i) (d : ι �
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **The marginal VaRs are the partial derivatives of the parametric VaR**: for a symmetric
-kernel and a positive portfolio variance, the derivative of `portfolioVaRN` at `x` along any
-direction `d` is `∑ᵢ dᵢ · marginalVaRᵢ`. -/
-theorem hasDerivAt_portfolioVaRN (hσ : ∀ i, ∀ j, σ i j = σ j i)
-    (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) (d : ι → ℝ) :
-    HasDerivAt (fun t ↦ portfolioVaRN (fun k ↦ x k + t * d k) σ α)
-      (∑ i, d i * marginalVaR x σ α i) 0 := by
-  set S := ∑ i, d i * (σ *ᵥ x) i with hS
-  have hfun : (fun t ↦ (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k))) =
-      fun t ↦ x ⬝ᵥ (σ *ᵥ x) + t * (2 * S) + t ^ 2 * d ⬝ᵥ (σ *ᵥ d) := by
-    funext t
-    rw [dotProduct_mulVec_add_mul, sum_sum_add_mul_eq_two_mul x σ hσ]
-  have hpoly : HasDerivAt (fun t ↦ (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k)))
-      (2 * S) 0 := by
-    rw [hfun]
-    exact ((((hasDerivAt_id' (x := (0 : ℝ))).mul_const (2 * S)).const_add _).add
-      ((hasDerivAt_pow 2 (0 : ℝ)).mul_const _)).congr_deriv (by simp)
-  have h0 : (fun k ↦ x k + 0 * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + 0 * d k)) = x ⬝ᵥ (σ *ᵥ x) := by simp
-  have hsqrt := (hpoly.sqrt (by rw [h0]; exact hvar.ne')).const_mul α
-  rw [h0] at hsqrt
-  refine hsqrt.congr_deriv ?_
-  simp only [marginalVaR, hS, Finset.mul_sum, Finset.sum_div]
-  field_simp
-
 /-- **The marginal VaRs are the gradient of the parametric VaR**: for a symmetric kernel and a
 positive portfolio variance, `y ↦ α √(y'Σy)` is Fréchet differentiable at `x` with derivative
-`d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`. The directional derivative `hasDerivAt_portfolioVaRN` is the
-restriction to a line; the quadratic form `y'Σy` has derivative `d ↦ 2 ∑ᵢ dᵢ (Σx)ᵢ` by the
+`d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`. The directional derivative `hasDerivAt_portfolioVaRN` is its
+composition with a line; the quadratic form `y'Σy` has derivative `d ↦ 2 ∑ᵢ dᵢ (Σx)ᵢ` by the
 product rule on the coordinates, and the square root composes with it. -/
 theorem hasFDerivAt_portfolioVaRN (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
     HasFDerivAt (fun y : ι → ℝ ↦ portfolioVaRN y σ α)
@@ -198,6 +165,20 @@ theorem hasFDerivAt_portfolioVaRN (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < x
     ContinuousLinearMap.proj_apply, smul_eq_mul, marginalVaR]
   rw [Finset.mul_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by field_simp
+
+/-- **The marginal VaRs are the partial derivatives of the parametric VaR**: for a symmetric
+kernel and a positive portfolio variance, the derivative of `portfolioVaRN` at `x` along any
+direction `d` is `∑ᵢ dᵢ · marginalVaRᵢ`. It is the gradient `hasFDerivAt_portfolioVaRN` composed
+with the line `t ↦ x + t d`. -/
+theorem hasDerivAt_portfolioVaRN (hσ : ∀ i, ∀ j, σ i j = σ j i)
+    (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) (d : ι → ℝ) :
+    HasDerivAt (fun t ↦ portfolioVaRN (fun k ↦ x k + t * d k) σ α)
+      (∑ i, d i * marginalVaR x σ α i) 0 := by
+  have hL : HasDerivAt (fun t : ℝ ↦ x + t • d) d 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const d).const_add x
+  refine ((hasFDerivAt_portfolioVaRN x σ α hσ hvar).comp_hasDerivAt_of_eq (0 : ℝ) hL
+    (by simp)).congr_deriv ?_
+  simp [mul_comm]
 
 end Euler
 
