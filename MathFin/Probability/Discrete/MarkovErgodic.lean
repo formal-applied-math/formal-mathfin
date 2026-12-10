@@ -69,8 +69,11 @@ theorem tendsto_integral_sq_timeAverage (hirr : IsIrreducible (transitionMatrix 
             rw [abs_mul, abs_of_nonneg (π.weights_nonneg j)]
             exact mul_le_mul_of_nonneg_left (hf j) (π.weights_nonneg j)
       _ = B := by rw [← Finset.sum_mul, π.total_of_fintype, one_mul]
-  refine (tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * B) ^ 2) (fun n ↦ ?_)
-    (integrable_const _) (fun n ↦ ae_of_all _ fun ω ↦ ?_) ?_).trans_eq (by simp)
+  suffices h : Tendsto (fun n : ℕ ↦ ∫ ω, ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k)
+      - ∑ j, π.weights j * f j) ^ 2 ∂chainLaw K i) atTop
+      (𝓝 (∫ _ : ℕ → S, (0 : ℝ) ∂chainLaw K i)) by simpa using h
+  refine tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * B) ^ 2) (fun n ↦ ?_)
+    (integrable_const _) (fun n ↦ ae_of_all _ fun ω ↦ ?_) ?_
   · have hm : Measurable fun ω : ℕ → S ↦ ∑ k ∈ Finset.range n, f (ω k) :=
       Finset.measurable_sum _ fun k _ ↦ (measurable_of_finite f).comp (measurable_pi_apply k)
     exact (((hm.const_mul _).sub_const _).pow_const 2).aestronglyMeasurable
