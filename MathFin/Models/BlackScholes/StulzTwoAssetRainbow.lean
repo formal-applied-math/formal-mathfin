@@ -19,8 +19,8 @@ applications", *Journal of Financial Economics* 10 (1982), 161–185) prices a c
 `max(S¹_T, S²_T)` or `min(S¹_T, S²_T)` struck at `K` by a pair of bivariate-normal-CDF closed
 forms. This module transcribes those closed forms; that the call on the maximum is its discounted
 expected payoff, for `K > 0`, is `stulz_call_max_price`, and for the call on the minimum
-`stulz_call_min_price` (both in `StulzDerivation.lean`; see **Scope**). Unlike `BasketMomentMatching.lean`'s
-`n`-asset moment-matching approximation, Stulz's formula is exact, but only for `n = 2`.
+`stulz_call_min_price` (both in `StulzDerivation.lean`; see **Scope**). Unlike
+`BasketMomentMatching.lean`'s `n`-asset moment-matching approximation, Stulz's formula is exact, but only for `n = 2`.
 
 The formulas are those of E. G. Haug, *The Complete Guide to Option Pricing Formulas*, 2nd ed.,
 McGraw-Hill (2007), in the cost-of-carry convention `bᵢ` (`bᵢ = r` for a non-dividend asset,
