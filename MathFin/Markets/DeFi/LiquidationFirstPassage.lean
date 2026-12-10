@@ -68,7 +68,7 @@ theorem prob_exists_isLiquidatable_eq_blackCoxPD (hB : IsBrownianReal B μ)
     (hD : 0 < D) (hLR : 0 < LR) (hC : LR * D < C_0) :
     (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ DeFi.Dai.isLiquidatable (pathAssets C_0 m σ B () s ω) D LR}).toReal
       = blackCoxPD C_0 (LR * D) m σ T := by
-  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (γ := 0) hT hσ (mul_pos hLR hD) hC
+  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (m := m) (γ := 0) hT hσ (mul_pos hLR hD) hC
   simp only [zero_mul, Real.exp_zero, mul_one, sub_zero] at h
   simp_rw [DeFi.Dai.isLiquidatable_iff_mul hD]
   exact h
@@ -83,7 +83,7 @@ theorem prob_exists_healthFactorV1_lt_one_eq_blackCoxPD (hB : IsBrownianReal B �
     (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧
         DeFi.Aave.healthFactorV1 (pathAssets C_0 m σ B () s ω) LT b F < 1}).toReal
       = blackCoxPD C_0 ((b + F) / LT) m σ T := by
-  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (γ := 0) hT hσ
+  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (m := m) (γ := 0) hT hσ
     (div_pos hdebt hLT) hC
   simp only [zero_mul, Real.exp_zero, mul_one, sub_zero] at h
   simp_rw [DeFi.Aave.healthFactorV1_lt_one_iff hdebt, ← lt_div_iff₀ hLT]
