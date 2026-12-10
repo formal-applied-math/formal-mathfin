@@ -246,6 +246,7 @@ import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
 import MathFin.Probability.Brownian.NowhereDifferentiable
+import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 
 /-!
@@ -444,6 +445,20 @@ attribute [blueprint "thm:reflection-principle"
   symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
   joint law of the maximum and the endpoint is not stated. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:reflected-ou-half-normal"
+  (title := "Reflected Ornstein–Uhlenbeck law at a fixed time")
+  (uses := ["def:brownian-motion", "thm:reflection-principle"])
+  (statement := /-- For $\nu, G > 0$ and a Brownian motion $B$ with continuous paths, a path-by-path
+  solution on $[0, H]$ of the Ornstein–Uhlenbeck equation $dX = -\nu X\,dt + G\,dB$ reflected at $0$
+  by the Skorokhod map and started at $0$ has, at each time $t \le H$, the law of
+  $|N(0, G^2(1 - e^{-2\nu t})/(2\nu))|$. The equation is solved path by path with the integrating
+  factor: $X_t = e^{-\nu t}\,\Gamma(M)_t$ for the pathwise integral $M$ of $G e^{\nu s}\,dB_s$,
+  which is a Brownian motion on the clock $G^2(e^{2\nu t} - 1)/(2\nu)$, and the reflection of a
+  Brownian path at a fixed time is the maximum of its time-reversed increments, whose law is given
+  by the reflection principle. Reflection at the zero floor and additive noise only; this is not
+  an instance of a Lipschitz-diffusion reflected SDE theorem. -/)]
+  MathFin.ReflectedOU.reflectedOUSolution_hasLaw
 
 attribute [blueprint "thm:brownian-nowhere-differentiable"
   (title := "Brownian paths are nowhere differentiable")

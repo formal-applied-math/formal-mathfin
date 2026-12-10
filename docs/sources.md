@@ -68,6 +68,35 @@ state leaves a ball, is the model of `ito_formula_localised` (`CommonItoLocal.le
 ported, encodings not: the library's exit time, Itô integrals and `ItoProc` replace his row
 structures. The modules that carry his argument name him in `Authors:`.
 
+The reflected-path chain is ported from the same commit, onto this library's objects rather than
+MindFormal's encodings. Modules whose header names him (`Authors: Anoop R. Menon, Raphael Coelho`)
+and what each took:
+
+* `MathFin/Probability/Brownian/Reflected/Skorokhod.lean`: the Skorokhod map at the zero floor
+  (`Skorokhod.lean`, `ReflectedProcess.lean`) with the running-maximum regulator, its Lipschitz
+  bound in the supremum norm and the product map; changed: uniqueness of the regulator is proved
+  by a last-contact argument on the difference of two regulators instead of MindFormal's
+  comparison of two solutions of the reflected integral equation, and `reflection_comp` is new.
+* `MathFin/Probability/Brownian/Reflected/ReflectedODE.lean`: the reflected Picard map for a
+  Lipschitz drift and a continuous driver, its iterated contraction and the unique fixed point
+  (`ReflectedODE.lean`, `ReflectedContraction.lean`); changed: the scalar equation is the
+  one-coordinate case of the vector one, and the horizon is a compact interval of `ℝ`.
+* `MathFin/Probability/Brownian/Reflected/ReflectedOUPath.lean`,
+  `ReflectedOUGaussian.lean`, `ReflectedOUHalfNormal.lean`: the integrating factor, the clock,
+  the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
+  integral is identified with the pathwise integral through
+  `MathFin/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
+  (Riemann sums, cut-off kernels) in place of his Itô filtration, and the law is stated as the
+  pushforward of a Gaussian by `abs`.
+* `MathFin/Probability/Brownian/Reflected/BrownianDrawup.lean` and
+  `MathFin/Probability/Gaussian/GaussianAbsTail.lean`: the time reversal of a Brownian motion, the
+  reflected endpoint as the maximum of the reversed increments, and the half-normal tail
+  (`BrownianTimeReversal.lean`, `HalfNormal.lean`); changed: the tail is derived from this
+  library's reflection principle.
+
+Not ported: the reflected SDE with a Lipschitz diffusion and the floors and caps
+(`IntervalReflection`); they sit on his own Itô filtration.
+
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
 Paul Bilokon, *The Contract Is Not the Model: Proof-Carrying Exotic Derivatives

@@ -122,6 +122,8 @@ public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralByParts
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralCut
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
@@ -357,6 +359,13 @@ public import MathFin.Probability.Brownian.SDE.OUSpectral
 public import MathFin.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
+-- the Skorokhod map and the reflected ODE with a continuous driver
+public import MathFin.Probability.Brownian.Reflected.Skorokhod
+public import MathFin.Probability.Brownian.Reflected.ReflectedODE
+public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
+public import MathFin.Probability.Brownian.Reflected.ReflectedOUGaussian
+public import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
+public import MathFin.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
@@ -367,6 +376,7 @@ public import MathFin.Probability.Jumps.CompoundPoissonLaw
 public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFin.Probability.Gaussian.GaussianAbsTail
 -- A one-sided Stein inequality for monotone functions, smoothing by a standard normal, and the
 -- regression of a normal signal on a transform of it plus normal noise
 public import MathFin.Probability.Gaussian.MonotoneStein
