@@ -94,20 +94,21 @@ jobs:
           GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          push=$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push 2>&1) || true
-          if [ "$push" != "true" ]; then
+          bad=0
+          push=$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push 2>&1 | tr '\n' ' ') || true
+          if [ "$push" != "true " ] && [ "$push" != "true" ]; then
             echo "::error::MAIN_PR_TOKEN cannot push to $GITHUB_REPOSITORY (GitHub answered: ${push:0:200})"
-            exit 1
+            bad=1
           fi
           npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           claude -p "Reply with the single word ok." --max-turns 1 --output-format json \
             > "$RUNNER_TEMP/ping.json" 2> "$RUNNER_TEMP/ping.err" || true
           if ! jq -e '.is_error == false' "$RUNNER_TEMP/ping.json" > /dev/null 2>&1; then
-            echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn"
-            jq -r '.result // empty' "$RUNNER_TEMP/ping.json" 2>/dev/null | head -c 400 || true
-            head -c 400 "$RUNNER_TEMP/ping.err"
-            exit 1
+            why=$( (jq -r '.result // empty' "$RUNNER_TEMP/ping.json" 2>/dev/null; cat "$RUNNER_TEMP/ping.err") | tr '\n' ' ' | head -c 300)
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn: $why"
+            bad=1
           fi
+          exit $bad
 
       - name: Checkout
         if: steps.secrets.outputs.ok == 'true' || env.SELFTEST == 'true'
