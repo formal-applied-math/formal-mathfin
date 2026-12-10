@@ -68,7 +68,8 @@ theorem prob_exists_isLiquidatable_eq_blackCoxPD (hB : IsBrownianReal B μ)
     (hD : 0 < D) (hLR : 0 < LR) (hC : LR * D < C_0) :
     (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ DeFi.Dai.isLiquidatable (pathAssets C_0 m σ B () s ω) D LR}).toReal
       = blackCoxPD C_0 (LR * D) m σ T := by
-  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (m := m) (γ := 0) hT hσ (mul_pos hLR hD) hC
+  have h := prob_exists_pathAssets_lt_eq_blackCoxPD hB hBmeas (m := m) (γ := 0) hT hσ
+    (mul_pos hLR hD) hC
   simp only [zero_mul, Real.exp_zero, mul_one, sub_zero] at h
   simp_rw [DeFi.Dai.isLiquidatable_iff_mul hD]
   exact h
