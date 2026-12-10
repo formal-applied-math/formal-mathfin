@@ -52,6 +52,7 @@ Hull–White or any other curve model, and `β`, `a` are not identified.
 ## References
 
 * [P. S. Hagan, *Convexity conundrums: pricing CMS swaps, caps, and floors*][Hagan2003]
+* [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   section 13.8
 * [H. Geman, N. El Karoui and J.-C. Rochet, *Changes of numéraire, changes of probability measure

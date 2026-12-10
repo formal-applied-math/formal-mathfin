@@ -42,6 +42,7 @@ same.
 * [A. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management*][McNeilFreyEmbrechts],
   §11
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 25
+* [O. Vasicek, *Loan portfolio value*][Vasicek2002]
 
 ## Tags
 
