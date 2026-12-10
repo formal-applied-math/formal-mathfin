@@ -117,7 +117,9 @@ theorem exerciseReward_sampleTimes (he : Function.Injective e) (n : ℕ) (ω : �
 
 theorem exerciseReward_neg (t : ℝ≥0) (ω : Ω) :
     exerciseReward D X e (fun k ↦ (c k).scale (-1)) t ω = -exerciseReward D X e c t ω := by
-  simp [exerciseReward, Contract.pathPV_scale, Finset.sum_neg_distrib]
+  simp only [exerciseReward, Contract.pathPV_scale, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  split_ifs <;> simp
 
 theorem sampledReward_neg (n : ℕ) (ω : Ω) :
     sampledReward D X (fun k ↦ (c k).scale (-1)) n ω = -sampledReward D X c n ω := by
@@ -146,6 +148,7 @@ theorem adapted_sampledReward (he : StrictMono e)
   have h : (fun ω ↦ exerciseReward D X e c (sampleTimes e n) ω)
       = fun ω ↦ (c (Fin.clamp n m)).pathPV (fun s ↦ D s ω) (scenarioAt X ω) :=
     funext fun ω ↦ exerciseReward_apply he.injective _ ω
+  beta_reduce
   rw [h]
   exact hmeas _
 
@@ -169,7 +172,7 @@ theorem bermudanValue_eq_integral_snellEnvelope (he : StrictMono e)
     bermudanValue Q 𝓕 D X e c
       = ∫ ω, snellEnvelope Q (ContinuousMarket.sampledFiltration 𝓕
           (monotone_sampleTimes he.monotone)) univ (sampledReward D X c) m 0 ω ∂Q := by
-  have h := BlackScholes.AmericanPut.Stopping.stoppingValue_valuedIn_range_eq_integral_snellEnvelope
+  have h := stoppingValue_valuedIn_range_eq_integral_snellEnvelope
     (Q := Q) (Z := exerciseReward D X e c) he rfl (adapted_sampledReward he hmeas)
     (integrable_sampledReward he hint)
   simpa only [exerciseReward_sampleTimes he.injective] using h
@@ -182,7 +185,7 @@ theorem exists_rule_eq (he : StrictMono e)
     (hint : ∀ k, Integrable (fun ω ↦ (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q) :
     ∃ θ ∈ StoppingRule.valuedIn 𝓕 (e (Fin.last m)) (range e),
       ∫ ω, exerciseReward D X e c (θ.time ω) ω ∂Q = bermudanValue Q 𝓕 D X e c :=
-  BlackScholes.AmericanPut.Stopping.exists_mem_valuedIn_range_integral_eq_stoppingValue
+  exists_mem_valuedIn_range_integral_eq_stoppingValue
     (Q := Q) (Z := exerciseReward D X e c) he rfl (adapted_sampledReward he hmeas)
     (integrable_sampledReward he hint)
 
@@ -199,11 +202,11 @@ theorem integral_le_bermudanValue (he : StrictMono e)
   refine integral_le_stoppingValue (C := ∫ ω, snellEnvelope Q (ContinuousMarket.sampledFiltration 𝓕
     (monotone_sampleTimes he.monotone)) univ (fun n ω ↦ exerciseReward D X e c (sampleTimes e n) ω)
       m 0 ω ∂Q) (fun η hη ↦ ?_) hθ
-  set η' := (BlackScholes.AmericanPut.Stopping.sampledRuleEquiv 𝓕 he rfl).symm ⟨η, hη⟩
+  set η' := (sampledRuleEquiv 𝓕 he rfl).symm ⟨η, hη⟩
   have h := congrArg (fun θ' : StoppingRule 𝓕 (e (Fin.last m)) ↦
     ∫ ω, exerciseReward D X e c (θ'.time ω) ω ∂Q)
     (congrArg Subtype.val
-      ((BlackScholes.AmericanPut.Stopping.sampledRuleEquiv 𝓕 he rfl).apply_symm_apply ⟨η, hη⟩))
+      ((sampledRuleEquiv 𝓕 he rfl).apply_symm_apply ⟨η, hη⟩))
   rw [← h]
   exact expected_discrete_payoff_le_snellEnvelope ha hi η'.stopping η'.le_horizon
 
@@ -260,8 +263,9 @@ theorem callableValue_eq_neg_integral_snellEnvelope (he : StrictMono e)
           (monotone_sampleTimes he.monotone)) univ (fun n ω ↦ -sampledReward D X c n ω) m 0 ω
           ∂Q := by
   rw [callableValue, bermudanValue_eq_integral_snellEnvelope he (measurable_neg_pathPV hmeas)
-    (integrable_neg_pathPV hint)]
-  simp only [sampledReward_neg]
+    (integrable_neg_pathPV hint),
+    show sampledReward D X (fun k ↦ (c k).scale (-1)) = fun n ω ↦ -sampledReward D X c n ω from
+      funext₂ fun n ω ↦ sampledReward_neg n ω]
 
 /-- **The minimiser's value is attained**: some rule on the schedule has expected discounted cost
 `callableValue`. -/
@@ -330,12 +334,11 @@ theorem obsList_obsSum (b : ℕ → ι) (t : ℝ≥0) (n : ℕ) :
 theorem obsList_payerSwaption (b : ℕ → ι) (T₀ : ℝ≥0) (n : ℕ) (δ K : ℝ) :
     ∀ p ∈ (payerSwaption b T₀ n δ K).obsList, p.2 = T₀ := by
   intro p hp
-  simp only [payerSwaption, Contract.obsList, Payoff.obsList, List.mem_append,
-    List.mem_singleton, List.not_mem_nil, or_false] at hp
-  rcases hp with (rfl | hp) | rfl
+  simp only [payerSwaption, Contract.obsList, Payoff.obsList, List.nil_append, List.append_nil,
+    List.mem_append, List.mem_singleton] at hp
+  rcases hp with rfl | hp
   · rfl
   · exact obsList_obsSum b T₀ n p hp
-  · rfl
 
 theorem measurable_pathPV_payerSwaption {u : ℝ≥0} (b : ℕ → ι) (n : ℕ) (δ K : ℝ)
     (hD : ∀ t, Measurable[𝓕 t] (D t)) (hX : ∀ i t, Measurable[𝓕 t] (X i t)) :
@@ -459,7 +462,8 @@ theorem value_callableBondCost [IsProbabilityMeasure Q] {t : ℕ → ℝ≥0}
     (hD : ∀ s, Integrable (D s) Q) :
     (callableBondCost t cpn call k : Contract ι).value Q D X
       = ∑ i ∈ Finset.range (k + 1), zeroCurve Q D (t i) * cpn i + zeroCurve Q D (t k) * call k := by
-  rw [callableBondCost, Contract.value_both _ _ _ _ _
+  rw [callableBondCost, Contract.value_both Q D X (fixedFlows t cpn (k + 1))
+    (.pay (t k) (.const (call k)))
     (Contract.integrable_pathPV_payFlows Q D X t _ (k + 1) fun i _ ↦ (hD _).mul_const _)
     (by simpa [Contract.pathPV_pay, Payoff.eval] using (hD _).mul_const _),
     value_fixedFlows X t cpn (k + 1) fun i _ ↦ hD _, Contract.value_pay]
@@ -487,7 +491,8 @@ theorem callableBond_eq_neg_integral_snellEnvelope (ht : StrictMono fun k : Fin 
           (fun n ω ↦ -sampledReward D X
             (fun k : Fin (m + 1) ↦ (callableBondCost t cpn call k : Contract ι)) n ω) m 0 ω ∂Q :=
   callableValue_eq_neg_integral_snellEnvelope ht
-    (fun k ↦ measurable_pathPV_callableBondCost (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn call
+    (fun k ↦ measurable_pathPV_callableBondCost (t := t) (k := (k : ℕ))
+      (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn call
       hD hX)
     fun k ↦ integrable_pathPV_callableBondCost cpn call k hDi
 
@@ -500,7 +505,8 @@ theorem callableBond_le_straight (ht : StrictMono fun k : Fin (m + 1) ↦ t k)
       ≤ ∑ i ∈ Finset.range (m + 1), zeroCurve Q D (t i) * cpn i + zeroCurve Q D (t m) * call m := by
   have h := callableValue_le_value (X := X) (c := fun k : Fin (m + 1) ↦
     (callableBondCost t cpn call k : Contract ι)) (𝓕 := 𝓕) (Q := Q) (e := fun k : Fin (m + 1) ↦ t k)
-    ht (fun k ↦ measurable_pathPV_callableBondCost (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn
+    ht (fun k ↦ measurable_pathPV_callableBondCost (t := t) (k := (k : ℕ))
+      (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn
       call hD hX)
     (fun k ↦ integrable_pathPV_callableBondCost cpn call k hDi) (Fin.last m)
   rw [Fin.val_last, value_callableBondCost cpn call m hDi] at h
