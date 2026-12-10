@@ -9,6 +9,8 @@ public import MathFin.Init
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # The Choquet integral of a submodular set function on a finite set
@@ -65,6 +67,7 @@ MSC 28A25, MSC 91G70, JEL G32
 namespace MathFin
 
 open Finset
+open Fin.NatCast
 
 section SetFunction
 
