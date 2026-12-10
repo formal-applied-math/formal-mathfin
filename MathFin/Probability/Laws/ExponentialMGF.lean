@@ -26,8 +26,8 @@ Laplace form `𝔼[e^{−a T}] = r / (r + a)` it is `a > −r`.
 
 * `MathFin.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
 * `ProbabilityTheory.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
-* `ProbabilityTheory.HasLaw.mgf_neg_expMeasure`: the Laplace transform `𝔼[e^{−a T}] = r / (r + a)` for
-  `a > −r`.
+* `ProbabilityTheory.HasLaw.mgf_neg_expMeasure`: the Laplace transform
+  `𝔼[e^{−a T}] = r / (r + a)` for `a > −r`.
 * `MathFin.integrable_exp_mul_expMeasure`, `MathFin.memLp_id_expMeasure`: `e^{t x}` is integrable
   against `expMeasure r` for `t < r`, so the identity has all moments.
 * `MathFin.integral_id_expMeasure`, `MathFin.variance_id_expMeasure`: the mean `1/r` and the
