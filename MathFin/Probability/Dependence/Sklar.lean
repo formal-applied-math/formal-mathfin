@@ -311,8 +311,8 @@ stretch of `F`), and on the atom at `q` the uniform `V` fills exactly the missin
 theorem measureReal_prod_distributionalTransform_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     (μ.prod (volume.restrict (Ioo (0 : ℝ) 1))).real
       {p | distributionalTransform μ p.1 p.2 ≤ u} = u := by
-  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1) with hν
-  set q := quantile μ u with hq
+  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+  set q := quantile μ u
   have hν_ae : ∀ᵐ v ∂ν, v ∈ Ioo (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioo
   have hS : MeasurableSet {p : ℝ × ℝ | distributionalTransform μ p.1 p.2 ≤ u} :=
     measurableSet_le (measurable_distributionalTransform μ) measurable_const
@@ -444,7 +444,7 @@ lemma ae_eq_of_ae_le_of_map_eq {Ω' : Type*} {m' : MeasurableSpace Ω'} {Q : Mea
     (hle : ∀ᵐ ω ∂Q, A ω ≤ B ω) (hmap : Q.map A = Q.map B) : A =ᵐ[Q] B := by
   have hr (r : ℚ) : ∀ᵐ ω ∂Q, (B ω ≤ r ↔ A ω ≤ r) := by
     have hsub : {ω | B ω ≤ r} ≤ᵐ[Q] {ω | A ω ≤ r} :=
-      hle.mono fun ω h hBω ↦ h.trans hBω
+      hle.mono fun ω h (hBω : B ω ≤ r) ↦ show A ω ≤ r from h.trans hBω
     have hge : Q {ω | A ω ≤ r} ≤ Q {ω | B ω ≤ r} := by
       have hA' : Q {ω | A ω ≤ r} = Q.map A (Iic (r : ℝ)) :=
         (Measure.map_apply_of_aemeasurable hA measurableSet_Iic).symm
@@ -470,12 +470,12 @@ Galois connection `quantile μᵢ u ≤ x ↔ u ≤ Fᵢ(x)` turns `{X ≤ x}` i
 theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
     ∃ C : Measure (ι → ℝ), IsCopula C ∧ ∀ x : ι → ℝ,
       P.real {ω | X ω ≤ x} = C.real (Iic fun i ↦ cdf (P.map fun ω ↦ X ω i) (x i)) := by
-  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1) with hν
-  set V : Measure (ι → ℝ) := Measure.pi fun _ ↦ ν with hV
+  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+  set V : Measure (ι → ℝ) := Measure.pi fun _ ↦ ν
   set R : Measure ((ι → ℝ) × (ι → ℝ)) := (P.map X).prod V with hR
-  set m : ι → Measure ℝ := fun i ↦ P.map fun ω ↦ X ω i with hm
+  set m : ι → Measure ℝ := fun i ↦ P.map fun ω ↦ X ω i
   set U : (ι → ℝ) × (ι → ℝ) → ι → ℝ :=
-    fun s i ↦ distributionalTransform (m i) (s.1 i) (s.2 i) with hU
+    fun s i ↦ distributionalTransform (m i) (s.1 i) (s.2 i)
   haveI : IsProbabilityMeasure ν := isProbabilityMeasure_volume_restrict_Ioo_zero_one
   haveI : IsProbabilityMeasure V :=
     inferInstanceAs (IsProbabilityMeasure (Measure.pi fun _ : ι ↦ ν))
@@ -504,12 +504,12 @@ theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
   have hlawU (i : ι) :
       HasLaw (fun s : (ι → ℝ) × (ι → ℝ) ↦ distributionalTransform (m i) (s.1 i) (s.2 i)) ν R :=
     (hasLaw_distributionalTransform (μ := m i)).comp (hpair i)
-  have hC : IsCopula (R.map U) where
-    isProbabilityMeasure := inferInstance
-    map_eval i := by
-      rw [AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable
-        hUm.aemeasurable]
-      exact (hlawU i).map_eq
+  have hC : IsCopula (R.map U) :=
+    { isProbabilityMeasure := inferInstance
+      map_eval := fun i ↦ by
+        rw [AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable
+          hUm.aemeasurable]
+        exact (hlawU i).map_eq }
   -- almost surely the distributional transform inverts to the base point
   have hae (i : ι) : ∀ᵐ s ∂R, U s i ∈ Ioo (0 : ℝ) 1 ∧ quantile (m i) (U s i) = s.1 i := by
     have hUi : ∀ᵐ s ∂R, U s i ∈ Ioo (0 : ℝ) 1 :=
@@ -524,7 +524,7 @@ theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
     have hle : ∀ᵐ s ∂R, quantile (m i) (U s i) ≤ s.1 i := by
       filter_upwards [hUi, hv] with s h1 h2
       exact (quantile_le_iff h1).2
-        (distributionalTransform_mem_Icc (s.1 i) (Ioo_subset_Icc_self h2)).2
+        (distributionalTransform_mem_Icc (μ := m i) (s.1 i) (Ioo_subset_Icc_self h2)).2
     have hmapA : R.map (fun s ↦ quantile (m i) (U s i)) = m i :=
       ((hasLaw_quantile (m i)).comp (hlawU i)).map_eq
     have hmapB : R.map (fun s : (ι → ℝ) × (ι → ℝ) ↦ s.1 i) = m i :=
