@@ -201,7 +201,7 @@ lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
 
 /-! ### The Yamada estimate on the common filtration -/
 
-theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
+theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : YamadaParams) {κ A c x₀ : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A) (hc : 0 ≤ c)
     {X₁ X₂ a₁ a₂ b₁ b₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -353,7 +353,7 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
 
 /-- **Pathwise uniqueness for dissipative Itô equations with Hölder-½ diffusion**, on the
 common filtration (Yamada–Watanabe). -/
-theorem pathwise_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem pathwise_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} {κ A x₀ : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A)
     {X₁ X₂ a₁ a₂ b₁ b₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -412,7 +412,7 @@ lemma contProcess_xi_sqrt {T : ℝ≥0} (p : Parameters) {V : ℝ≥0 → Ω →
 
 /-- **CIR pathwise uniqueness on the common filtration.** Any two continuous adapted solutions
 of `dV = κ(θ − V) dt + ξ √V dB` with the same initial value agree almost surely on `[0, T]`. -/
-theorem cir_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem cir_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
     {V₁ V₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -467,7 +467,7 @@ lemma lp_eq_of_pathwise {T : ℝ≥0} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ :=
 /-- **Pathwise uniqueness of the Heston state on the common filtration.** Two continuous
 predictable solutions `(X, V)` of the Heston system with the same initial data, driven by the
 same pair of independent Brownian motions, agree almost surely on `[0, T]`. -/
-theorem heston_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem heston_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hκ : 0 ≤ p.kappa) (hρ : |p.rho| ≤ 1) {x₀ v₀ : ℝ}
     {X₁ V₁ X₂ V₂ : ℝ≥0 → Ω → ℝ} {Hv₁ Hx₁ Hv₂ Hx₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}

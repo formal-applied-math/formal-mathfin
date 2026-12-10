@@ -111,7 +111,7 @@ theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
 /-- **Rotation of the continuous integrals.** Almost surely, for every `t ≤ T`, the continuous
 integral against the correlated noise is `ρ` times the `B`-integral plus `√(1 - ρ²)` times the
 `Z`-integral. -/
-theorem itoContinuousMod_correlated (hP : IndependentPair ℱ B Z μ)
+theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {ρ : ℝ} (hρ : |ρ| ≤ 1) {T : ℝ≥0} (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval φ t ω
@@ -172,7 +172,7 @@ def hestonKerZ (p : Parameters) {T : ℝ≥0} (Hx : Lp ℝ 2 (trimMeasureT (μ :
     Fin 3 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) := ![0, orthogonalWeight p.rho • Hx, 0]
 
 /-- **The Heston state is a three-dimensional Itô process** driven by `(B, Z)`. -/
-theorem hestonItoProc (hP : IndependentPair ℱ B Z μ)
+theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hρ : |p.rho| ≤ 1) {x₀ v₀ : ℝ}
     {X V : ℝ≥0 → Ω → ℝ} {Hv Hx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu
+Authors: Granville Gu, Anoop R. Menon
 -/
 module
 
@@ -11,32 +11,47 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonCovariationL2
 /-!
 # Itô's formula on the common filtration
 
-For an `ι`-indexed continuous Itô process
+For an `ι`-indexed continuous Itô process driven by a finite Brownian family `B : J → …` on a
+common filtration `ℱ` (`IsBrownianFamily`),
 
-  `Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∫₀ᵗ bⁱ dB + ∫₀ᵗ cⁱ dZ`
+  `Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∑ⱼ ∫₀ᵗ bⁱʲ dBⱼ`,
 
-driven by an independent pair `(B, Z)` of `ℱ`-Brownian motions, and a `C²` function `f`
-with bounded first and second derivatives and uniformly continuous second derivative,
+and a `C²` function `f` with bounded first and second derivatives and uniformly continuous
+second derivative,
 
-  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y)(bⁱbᵏ + cⁱcᵏ)) ds
-      + ∑ᵢ ∫₀ᵀ ∂ᵢf(Y) bⁱ dB + ∑ᵢ ∫₀ᵀ ∂ᵢf(Y) cⁱ dZ`   a.s.
+  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲbᵏʲ) ds
+      + ∑ᵢ ∑ⱼ ∫₀ᵀ ∂ᵢf(Y) bⁱʲ dBⱼ`   a.s.
 
 The proof is by uniform partitions: telescoping, second-order Taylor expansion with a
 uniform remainder, `L¹` convergence of the Riemann–Stieltjes and covariation sums
 (`CommonRiemann`, `CommonCovariationL2`), pathwise convergence of the drift sums, and a
-common almost surely convergent subsequence.
+common almost surely convergent subsequence. The martingale part is the sum over the members
+`j` of the continuous versions of the integrals (`itoFamilyMod`); in the covariation sums the
+same member contributes its quadratic variation and two different members a vanishing
+cross-variation (`tendsto_covariation_same_L2`, `tendsto_covariation_cross_L2`).
 
 ## Main definitions
 
 * `pd2`
 * `ItoTest`
+* `itoFamilyMod`
 * `ItoProc`
 
 ## Main results
 
-* `tendsto_rs_pair`
-* `tendsto_cov_pair`
+* `tendsto_rs_family`
+* `tendsto_cov_family`
 * `ito_formula`
+
+## Source
+
+The two-driver formula is Granville Gu's. Its generalisation to a finite family of drivers
+follows the formulation of Anoop R. Menon's finite-state Itô formula for many Brownian sources on
+one filtration (`finiteRowIto_boundedGradient`, MindFormal commit `f21542b`, Apache-2.0): the
+state is a vector, the martingale part is a sum over the sources, and the correction term is
+`½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`. Changes: the formula is proved here on the filtered integral of this
+stack (by uniform partitions) instead of his row integral and Stieltjes drift, and its
+two-driver case, `J = Fin 2`, is an instance.
 
 ## References
 
@@ -511,22 +526,22 @@ Riemann–Stieltjes sums and of the martingale covariation sums along a subseque
 partitions, the Taylor expansion of `f(Y_T) − f(y)` yields Itô's formula. -/
 theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
-    {y : ι → ℝ} {Y : ℝ≥0 → ι → ℝ} {MB MZ a : ι → ℝ≥0 → ℝ}
-    (hYeq : ∀ i, ∀ t ≤ T, Y t i = y i + ∫ s in Set.Ioc 0 t, a i s ∂leb + MB i t + MZ i t)
+    {y : ι → ℝ} {Y : ℝ≥0 → ι → ℝ} {M a : ι → ℝ≥0 → ℝ}
+    (hYeq : ∀ i, ∀ t ≤ T, Y t i = y i + ∫ s in Set.Ioc 0 t, a i s ∂leb + M i t)
     (ha : ∀ i, ContinuousOn (a i) (Set.Icc 0 T))
-    (hMB : ∀ i, ContinuousOn (MB i) (Set.Icc 0 T)) (hMZ : ∀ i, ContinuousOn (MZ i) (Set.Icc 0 T))
+    (hM : ∀ i, ContinuousOn (M i) (Set.Icc 0 T))
     (hYc : ∀ i, ContinuousOn (fun t ↦ Y t i) (Set.Icc 0 T))
-    (hMB0 : ∀ i, MB i 0 = 0) (hMZ0 : ∀ i, MZ i 0 = 0)
+    (hM0 : ∀ i, M i 0 = 0)
     {ns : ℕ → ℕ} (hns : StrictMono ns) {IR : ι → ℝ} {LQ : ι → ι → ℝ} {LQ1 : ι → ℝ}
     (hRS : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m), pd f i (Y (unifPart T (ns m) j)) *
-        (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))) atTop (𝓝 (IR i)))
+        gridIncr T (ns m) j (M i)) atTop (𝓝 (IR i)))
     (hQ : ∀ i k, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
         pd2 f i k (Y (unifPart T (ns m) j))
-          * (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))
-          * (gridIncr T (ns m) j (MB k) + gridIncr T (ns m) j (MZ k))) atTop (𝓝 (LQ i k)))
+          * gridIncr T (ns m) j (M i)
+          * gridIncr T (ns m) j (M k)) atTop (𝓝 (LQ i k)))
     (hQ1 : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
-        (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))
-          * (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))) atTop (𝓝 (LQ1 i))) :
+        gridIncr T (ns m) j (M i)
+          * gridIncr T (ns m) j (M i)) atTop (𝓝 (LQ1 i))) :
     f (Y T) = f y + ∑ i, ∫ s in Set.Ioc 0 T, pd f i (Y s) * a i s ∂leb
       + ∑ i, IR i + (1 / 2) * ∑ i, ∑ k, LQ i k := by
   have haI : ∀ i, IntegrableOn (a i) (Set.Ioc 0 T) leb := fun i =>
@@ -535,25 +550,25 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
   -- increments of the coordinates
   have hdec : ∀ n j, j < n → ∀ i, gridIncr T n j (fun t ↦ Y t i)
       = gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
-        + (gridIncr T n j (MB i) + gridIncr T n j (MZ i)) := by
+        + gridIncr T n j (M i) := by
     intro n j hj i
     simp only [gridIncr]
     rw [hYeq i _ (unifPart_le_T (Nat.succ_le_of_lt hj)), hYeq i _ (unifPart_le_T hj.le)]
     ring
   have hY0 : Y 0 = y := by
     funext i
-    rw [hYeq i 0 zero_le, hMB0, hMZ0]
+    rw [hYeq i 0 zero_le, hM0]
     simp
   -- the per-cell Taylor identity
   have hstep : ∀ n j, j < n → f (Y (unifPart T n (j + 1))) - f (Y (unifPart T n j)) =
       ∑ i, pd f i (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
-      + ∑ i, pd f i (Y (unifPart T n j)) * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))
+      + ∑ i, pd f i (Y (unifPart T n j)) * gridIncr T n j (M i)
       + (1 / 2) * ∑ i, ∑ k, (pd2 f i k (Y (unifPart T n j))
-            * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))
-            * (gridIncr T n j (MB k) + gridIncr T n j (MZ k))
+            * gridIncr T n j (M i)
+            * gridIncr T n j (M k)
           + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ Y t k)
             * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
-          + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ MB i t + MZ i t)
+          + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (M i)
             * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb))
       + (f (Y (unifPart T n (j + 1))) - f (Y (unifPart T n j))
           - fderiv ℝ f (Y (unifPart T n j)) (Y (unifPart T n (j + 1)) - Y (unifPart T n j))
@@ -566,7 +581,7 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     have e1 : fderiv ℝ f (Y (unifPart T n j)) (Y (unifPart T n (j + 1)) - Y (unifPart T n j))
         = ∑ i, pd f i (Y (unifPart T n j))
             * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
-          + ∑ i, pd f i (Y (unifPart T n j)) * (gridIncr T n j (MB i) + gridIncr T n j (MZ i)) := by
+          + ∑ i, pd f i (Y (unifPart T n j)) * gridIncr T n j (M i) := by
       rw [fderiv_apply_eq_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hd i, hdec n j hj i]
@@ -576,27 +591,22 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
           (Y (unifPart T n (j + 1)) - Y (unifPart T n j))
           (Y (unifPart T n (j + 1)) - Y (unifPart T n j))
         = ∑ i, ∑ k, (pd2 f i k (Y (unifPart T n j))
-              * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))
-              * (gridIncr T n j (MB k) + gridIncr T n j (MZ k))
+              * gridIncr T n j (M i)
+              * gridIncr T n j (M k)
             + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ Y t k)
               * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
-            + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ MB i t + MZ i t)
+            + pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (M i)
               * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb)) := by
       rw [fderiv2_apply_eq_sum]
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
       simp only [hd]
       have hi := hdec n j hj i
       have hk := hdec n j hj k
-      have hm : gridIncr T n j (fun t ↦ MB i t + MZ i t)
-          = gridIncr T n j (MB i) + gridIncr T n j (MZ i) := by
-        simp only [gridIncr]; ring
       simp only [pd2]
       linear_combination (gridIncr T n j (fun t ↦ Y t k)
           * fderiv ℝ (fderiv ℝ f) (Y (unifPart T n j)) (Pi.single i 1) (Pi.single k 1)) * hi
         + (fderiv ℝ (fderiv ℝ f) (Y (unifPart T n j)) (Pi.single i 1) (Pi.single k 1)
-          * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))) * hk
-        - (fderiv ℝ (fderiv ℝ f) (Y (unifPart T n j)) (Pi.single i 1) (Pi.single k 1)
-          * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb)) * hm
+          * gridIncr T n j (M i)) * hk
     rw [e1, e2]
     ring
   -- the telescoped identity
@@ -604,14 +614,14 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
       ∑ i, ∑ j ∈ Finset.range n, pd f i (Y (unifPart T n j))
           * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
       + ∑ i, ∑ j ∈ Finset.range n, pd f i (Y (unifPart T n j))
-          * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))
+          * gridIncr T n j (M i)
       + (1 / 2) * ∑ i, ∑ k, (∑ j ∈ Finset.range n, pd2 f i k (Y (unifPart T n j))
-            * (gridIncr T n j (MB i) + gridIncr T n j (MZ i))
-            * (gridIncr T n j (MB k) + gridIncr T n j (MZ k))
+            * gridIncr T n j (M i)
+            * gridIncr T n j (M k)
           + ∑ j ∈ Finset.range n, pd2 f i k (Y (unifPart T n j)) * gridIncr T n j (fun t ↦ Y t k)
             * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
           + ∑ j ∈ Finset.range n, pd2 f i k (Y (unifPart T n j))
-            * gridIncr T n j (fun t ↦ MB i t + MZ i t)
+            * gridIncr T n j (M i)
             * gridIncr T n j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb))
       + ∑ j ∈ Finset.range n, (f (Y (unifPart T n (j + 1))) - f (Y (unifPart T n j))
           - fderiv ℝ f (Y (unifPart T n j)) (Y (unifPart T n (j + 1)) - Y (unifPart T n j))
@@ -637,10 +647,10 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     fun i k => (tendsto_drift_cross (g := fun s ↦ pd2 f i k (Y s))
       (fun t => hf.abs_pd2_le i k (Y t)) (hYc k) (haI i)).comp hns.tendsto_atTop
   have hE2 : ∀ i k, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
-      pd2 f i k (Y (unifPart T (ns m) j)) * gridIncr T (ns m) j (fun t ↦ MB i t + MZ i t)
+      pd2 f i k (Y (unifPart T (ns m) j)) * gridIncr T (ns m) j (M i)
         * gridIncr T (ns m) j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb)) atTop (𝓝 0) :=
     fun i k => (tendsto_drift_cross (g := fun s ↦ pd2 f i k (Y s))
-      (fun t => hf.abs_pd2_le i k (Y t)) ((hMB i).add (hMZ i)) (haI k)).comp hns.tendsto_atTop
+      (fun t => hf.abs_pd2_le i k (Y t)) (hM i) (haI k)).comp hns.tendsto_atTop
   -- the squared increments converge along the subsequence
   have hSQ : Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
       ∑ i, gridIncr T (ns m) j (fun t ↦ Y t i) ^ 2) atTop (𝓝 (∑ i, LQ1 i)) := by
@@ -650,7 +660,7 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
       have h1 := (tendsto_drift_cross (g := fun _ ↦ (1 : ℝ)) (C := 1) (fun _ => by simp)
         (hYc i) (haI i)).comp hns.tendsto_atTop
       have h2 := (tendsto_drift_cross (g := fun _ ↦ (1 : ℝ)) (C := 1) (fun _ => by simp)
-        ((hMB i).add (hMZ i)) (haI i)).comp hns.tendsto_atTop
+        (hM i) (haI i)).comp hns.tendsto_atTop
       have := ((hQ1 i).add h1).add h2
       rw [add_zero, add_zero] at this
       refine this.congr fun m => ?_
@@ -659,8 +669,7 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
       have hi := hdec (ns m) j (Finset.mem_range.mp hj) i
       simp only [gridIncr, Pi.add_apply] at hi ⊢
       linear_combination (-(Y (unifPart T (ns m) (j + 1)) i - Y (unifPart T (ns m) j) i
-        + ((MB i (unifPart T (ns m) (j + 1)) - MB i (unifPart T (ns m) j))
-          + (MZ i (unifPart T (ns m) (j + 1)) - MZ i (unifPart T (ns m) j))))) * hi
+        + (M i (unifPart T (ns m) (j + 1)) - M i (unifPart T (ns m) j)))) * hi
     refine (tendsto_finsetSum Finset.univ fun i _ => hi1 i).congr fun m => ?_
     exact Finset.sum_comm
   -- the Taylor remainders vanish along the subsequence
@@ -718,15 +727,15 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
   have hconst : Tendsto (fun m ↦ ∑ i, ∑ j ∈ Finset.range (ns m), pd f i (Y (unifPart T (ns m) j))
           * gridIncr T (ns m) j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
       + ∑ i, ∑ j ∈ Finset.range (ns m), pd f i (Y (unifPart T (ns m) j))
-          * (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))
+          * gridIncr T (ns m) j (M i)
       + (1 / 2) * ∑ i, ∑ k, (∑ j ∈ Finset.range (ns m), pd2 f i k (Y (unifPart T (ns m) j))
-            * (gridIncr T (ns m) j (MB i) + gridIncr T (ns m) j (MZ i))
-            * (gridIncr T (ns m) j (MB k) + gridIncr T (ns m) j (MZ k))
+            * gridIncr T (ns m) j (M i)
+            * gridIncr T (ns m) j (M k)
           + ∑ j ∈ Finset.range (ns m), pd2 f i k (Y (unifPart T (ns m) j))
             * gridIncr T (ns m) j (fun t ↦ Y t k)
             * gridIncr T (ns m) j (fun t ↦ ∫ s in Set.Ioc 0 t, a i s ∂leb)
           + ∑ j ∈ Finset.range (ns m), pd2 f i k (Y (unifPart T (ns m) j))
-            * gridIncr T (ns m) j (fun t ↦ MB i t + MZ i t)
+            * gridIncr T (ns m) j (M i)
             * gridIncr T (ns m) j (fun t ↦ ∫ s in Set.Ioc 0 t, a k s ∂leb))
       + ∑ j ∈ Finset.range (ns m), (f (Y (unifPart T (ns m) (j + 1))) - f (Y (unifPart T (ns m) j))
           - fderiv ℝ f (Y (unifPart T (ns m) j))
@@ -741,11 +750,12 @@ theorem ito_assembly {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
   have huniq := tendsto_nhds_unique hconst hL
   linarith
 
-/-! ### Itô processes on the common filtration -/
+/-! ### Itô processes driven by a Brownian family -/
 
 section Probabilistic
 
-variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B Z W : ℝ≥0 → Ω → ℝ}
+variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
+  {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
 lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -797,20 +807,47 @@ lemma goodProcess_pd2 {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
     GoodProcess ℱ μ T (fun t ω ↦ pd2 f i k (fun l ↦ Y l t ω)) C₂ :=
   goodProcess_comp hY (hf.continuous_pd2 i k) (hf.abs_pd2_le i k)
 
-/-- An `ι`-indexed continuous Itô process driven by the independent pair `(B, Z)`:
-`Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∫₀ᵗ bⁱ dB + ∫₀ᵗ cⁱ dZ` for all `t ≤ T`, almost surely. -/
-structure ItoProc {ι : Type*} (hP : IndependentPair ℱ B Z μ) (T : ℝ≥0)
-    (Y : ι → ℝ≥0 → Ω → ℝ) (y : ι → ℝ) (a b c : ι → ℝ≥0 → Ω → ℝ)
-    (φB φZ : ι → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Prop where
+/-- The martingale part of an Itô process driven by a Brownian family: the continuous versions
+of the integrals `∫₀ᵗ φⱼ dBⱼ`, summed over the members `j`. -/
+def itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  ∑ j, itoContinuousMod T (hB.filtered j).measurable_eval (φ j) t ω
+
+lemma gridIncr_itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (n j : ℕ)
+    (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (ω : Ω) :
+    gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω) =
+      ∑ m, (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω) := by
+  simp only [gridIncr, itoFamilyMod, Finset.sum_sub_distrib]
+
+lemma itoFamilyMod_continuousOn (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)
+    (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ itoFamilyMod hB T φ t ω) (Set.Icc 0 T) := by
+  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_continuousOn (hB.filtered m) T
+    (hB.filtered m).measurable_eval (hBc m) (φ m)] with ω h
+  exact continuousOn_finsetSum _ fun m _ ↦ h m
+
+lemma itoFamilyMod_zero_ae (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)
+    (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∀ᵐ ω ∂μ, itoFamilyMod hB T φ 0 ω = 0 := by
+  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_zero_ae (hB.filtered m) T (hBc m)
+    (φ m)] with ω h
+  exact Finset.sum_eq_zero fun m _ ↦ h m
+
+/-- An `ι`-indexed continuous Itô process driven by the Brownian family `B`:
+`Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + ∑ⱼ ∫₀ᵗ bⁱʲ dBⱼ` for all `t ≤ T`, almost surely, the integrals being
+those of the `L²` kernels `φⁱʲ` represented by the continuous adapted processes `bⁱʲ`. -/
+structure ItoProc {ι : Type*} (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (Y : ι → ℝ≥0 → Ω → ℝ) (y : ι → ℝ) (a : ι → ℝ≥0 → Ω → ℝ) (b : ι → J → ℝ≥0 → Ω → ℝ)
+    (φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Prop where
   proc : ∀ i, ContProcess ℱ μ T (Y i)
   drift : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ a i t ω) (Set.Icc 0 T)
-  diffB : ∀ i, ContProcess ℱ μ T (b i)
-  diffZ : ∀ i, ContProcess ℱ μ T (c i)
-  kerB : ∀ i, ⇑(φB i) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b i p.1 p.2
-  kerZ : ∀ i, ⇑(φZ i) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ c i p.1 p.2
+  diff : ∀ i j, ContProcess ℱ μ T (b i j)
+  ker : ∀ i j, ⇑(φ i j) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b i j p.1 p.2
   eq : ∀ᵐ ω ∂μ, ∀ i, ∀ t ≤ T, Y i t ω = y i + ∫ s in Set.Ioc 0 t, a i s ω ∂leb
-    + itoContinuousMod T hP.left.measurable_eval (φB i) t ω
-    + itoContinuousMod T hP.right.measurable_eval (φZ i) t ω
+    + itoFamilyMod hB T (φ i) t ω
 
 /-- Time integrals of `w h₁ h₂` are integrable. -/
 lemma integrable_timeIntegral_mul (T : ℝ≥0) {w h₁ h₂ : ℝ≥0 → Ω → ℝ} {C₀ : ℝ}
@@ -837,25 +874,6 @@ lemma integrable_timeIntegral_mul (T : ℝ≥0) {w h₁ h₂ : ℝ≥0 → Ω �
     ring
   exact hI.integral_prod_right
 
-omit [IsProbabilityMeasure μ] in
-lemma integral_abs_le_four {f g₁ l₁ g₂ l₂ g₃ g₄ : Ω → ℝ} (h₁ : Integrable g₁ μ)
-    (k₁ : Integrable l₁ μ) (h₂ : Integrable g₂ μ) (k₂ : Integrable l₂ μ)
-    (h₃ : Integrable g₃ μ) (h₄ : Integrable g₄ μ)
-    (hle : ∀ᵐ ω ∂μ, |f ω| ≤ |g₁ ω - l₁ ω| + |g₂ ω - l₂ ω| + |g₃ ω| + |g₄ ω|) :
-    ∫ ω, |f ω| ∂μ ≤ ∫ ω, |g₁ ω - l₁ ω| ∂μ + ∫ ω, |g₂ ω - l₂ ω| ∂μ
-      + ∫ ω, |g₃ ω| ∂μ + ∫ ω, |g₄ ω| ∂μ := by
-  have a₁ : Integrable (fun ω ↦ |g₁ ω - l₁ ω|) μ := (h₁.sub k₁).abs
-  have a₂ : Integrable (fun ω ↦ |g₂ ω - l₂ ω|) μ := (h₂.sub k₂).abs
-  have a₃ : Integrable (fun ω ↦ |g₃ ω|) μ := h₃.abs
-  have a₄ : Integrable (fun ω ↦ |g₄ ω|) μ := h₄.abs
-  have i12 : Integrable (fun ω ↦ |g₁ ω - l₁ ω| + |g₂ ω - l₂ ω|) μ := a₁.add a₂
-  have i123 : Integrable (fun ω ↦ |g₁ ω - l₁ ω| + |g₂ ω - l₂ ω| + |g₃ ω|) μ := i12.add a₃
-  have i1234 : Integrable (fun ω ↦ |g₁ ω - l₁ ω| + |g₂ ω - l₂ ω| + |g₃ ω| + |g₄ ω|) μ :=
-    i123.add a₄
-  calc ∫ ω, |f ω| ∂μ ≤ ∫ ω, (|g₁ ω - l₁ ω| + |g₂ ω - l₂ ω| + |g₃ ω| + |g₄ ω|) ∂μ :=
-        integral_mono_of_nonneg (Eventually.of_forall fun ω => abs_nonneg _) i1234 hle
-    _ = _ := by rw [integral_add i123 a₄, integral_add i12 a₃, integral_add a₁ a₂]
-
 /-- Riemann–Stieltjes sums are square integrable. -/
 lemma memLp_rs (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T
       : ℝ≥0)
@@ -872,328 +890,271 @@ lemma memLp_rs (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous f
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
   exact mul_le_mul_of_nonneg_right ((hw.bdd _ _).trans (le_abs_self C)) (abs_nonneg _)
 
-/-- Riemann–Stieltjes sums against `M^B + M^Z` converge in `L¹`. -/
-theorem tendsto_rs_pair (hP : IndependentPair ℱ B Z μ)
-    (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
-    (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {C : ℝ} (hw : GoodProcess ℱ μ T w C)
-    (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (∀ n, Integrable (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ t ω))
-        - (itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω
-          + itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω)) μ) ∧
-    Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ t ω))
-        - (itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω
-          + itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω)| ∂μ)
-      atTop (𝓝 0) := by
-  have mB : ∀ n, MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T hP.left.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hP.left.measurable_eval φ (unifPart T n j) ω)
-      - itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω) 2 μ := fun n =>
-    (memLp_rs hP.left hBc T n hw φ).sub (Lp.memLp _)
-  have mZ : ∀ n, MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n j) ω)
-      - itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω) 2 μ := fun n =>
-    (memLp_rs hP.right hZc T n hw ψ).sub (Lp.memLp _)
-  have tB : Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T hP.left.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hP.left.measurable_eval φ (unifPart T n j) ω)
-      - itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω| ∂μ) atTop (𝓝 0) := by
-    have h2 := tendsto_riemannStieltjes hP.left T hP.left.measurable_eval hBc hw.adapted hw.pred
-      hw.bdd hw.cont φ
-    refine squeeze_zero (fun n => integral_nonneg fun ω => abs_nonneg _)
-      (fun n => MathFin.integral_abs_le_sqrt_integral_sq (mB n)) ?_
-    simpa using h2.sqrt
-  have tZ : Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n j) ω)
-      - itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω| ∂μ) atTop (𝓝 0) := by
-    have h2 := tendsto_riemannStieltjes hP.right T hP.right.measurable_eval hZc hw.adapted hw.pred
-      hw.bdd hw.cont ψ
-    refine squeeze_zero (fun n => integral_nonneg fun ω => abs_nonneg _)
-      (fun n => MathFin.integral_abs_le_sqrt_integral_sq (mZ n)) ?_
-    simpa using h2.sqrt
-  have hsplit : ∀ n ω, ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ t ω))
-        - (itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω
-          + itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω)
-      = (∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.left.measurable_eval φ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ (unifPart T n j) ω)
-          - itoIntegralCLMT hP.left T (mulKernel T hw.pred hw.bdd φ) ω)
-        + (∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval ψ (unifPart T n j) ω)
-          - itoIntegralCLMT hP.right T (mulKernel T hw.pred hw.bdd ψ) ω) := by
-    intro n ω
-    simp only [gridIncr, mul_add, Finset.sum_add_distrib]
-    ring
-  refine ⟨fun n => ?_, ?_⟩
-  · refine (((mB n).integrable one_le_two).add ((mZ n).integrable one_le_two)).congr
-      (Eventually.of_forall fun ω => ?_)
-    exact (hsplit n ω).symm
-  · refine squeeze_zero (fun n => integral_nonneg fun ω => abs_nonneg _) (fun n => ?_)
-      (by simpa using tB.add tZ)
-    have i1 := ((mB n).integrable one_le_two).abs
-    have i2 := ((mZ n).integrable one_le_two).abs
-    refine (integral_mono_of_nonneg (Eventually.of_forall fun ω => abs_nonneg _) (i1.add i2)
-      (Eventually.of_forall fun ω => ?_)).trans (le_of_eq (integral_add i1 i2))
-    exact (le_of_eq (congrArg abs (hsplit n ω))).trans (abs_add_le _ _)
+omit [IsProbabilityMeasure μ] in
+lemma integral_abs_sum_le {κ : Type*} (s : Finset κ) {F : κ → Ω → ℝ}
+    (hF : ∀ m ∈ s, Integrable (F m) μ) :
+    ∫ ω, |∑ m ∈ s, F m ω| ∂μ ≤ ∑ m ∈ s, ∫ ω, |F m ω| ∂μ := by
+  rw [← integral_finsetSum _ fun m hm ↦ (hF m hm).abs]
+  exact integral_mono_of_nonneg (Eventually.of_forall fun ω ↦ abs_nonneg _)
+    (integrable_finsetSum _ fun m hm ↦ (hF m hm).abs)
+    (Eventually.of_forall fun ω ↦ Finset.abs_sum_le_sum_abs _ _)
 
-/-- Martingale covariation sums for the pair `(M^B + M^Z)` converge in `L¹`. -/
-theorem tendsto_cov_pair (hP : IndependentPair ℱ B Z μ)
-    (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
-    (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {C₀ : ℝ} (hw : GoodProcess ℱ μ T w C₀)
-    {b₁ c₁ b₂ c₂ : ℝ≥0 → Ω → ℝ}
-    (hb₁ : ContProcess ℱ μ T b₁) (hc₁ : ContProcess ℱ μ T c₁)
-    (hb₂ : ContProcess ℱ μ T b₂) (hc₂ : ContProcess ℱ μ T c₂)
-    {φ₁ ψ₁ φ₂ ψ₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hφ₁ : ⇑φ₁ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b₁ p.1 p.2)
-    (hψ₁ : ⇑ψ₁ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ c₁ p.1 p.2)
-    (hφ₂ : ⇑φ₂ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b₂ p.1 p.2)
-    (hψ₂ : ⇑ψ₂ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ c₂ p.1 p.2) :
+omit [IsProbabilityMeasure μ] in
+/-- A sequence that is almost surely a finite sum of sequences tending to `0` in `L¹` is
+integrable and tends to `0` in `L¹`. -/
+lemma tendsto_integral_abs_of_sum {κ : Type*} [Fintype κ] {E : κ → ℕ → Ω → ℝ}
+    {G : ℕ → Ω → ℝ} (hE : ∀ p n, Integrable (E p n) μ)
+    (hlim : ∀ p, Tendsto (fun n ↦ ∫ ω, |E p n ω| ∂μ) atTop (𝓝 0))
+    (hG : ∀ n, ∀ᵐ ω ∂μ, G n ω = ∑ p, E p n ω) :
+    (∀ n, Integrable (G n) μ) ∧ Tendsto (fun n ↦ ∫ ω, |G n ω| ∂μ) atTop (𝓝 0) := by
+  have hsum : Tendsto (fun n ↦ ∑ p, ∫ ω, |E p n ω| ∂μ) atTop (𝓝 0) := by
+    simpa using tendsto_finsetSum Finset.univ fun p _ ↦ hlim p
+  refine ⟨fun n ↦ (integrable_finsetSum _ fun p _ ↦ hE p n).congr
+      ((hG n).mono fun ω h ↦ h.symm), ?_⟩
+  refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) (fun n ↦ ?_) hsum
+  calc ∫ ω, |G n ω| ∂μ = ∫ ω, |∑ p, E p n ω| ∂μ :=
+        integral_congr_ae ((hG n).mono fun ω h ↦ by rw [h])
+    _ ≤ ∑ p, ∫ ω, |E p n ω| ∂μ := integral_abs_sum_le Finset.univ fun p _ ↦ hE p n
+
+omit [IsProbabilityMeasure μ] in
+/-- The double sum `∑ⱼ w ⬝ (∑ₘ aₘ)(∑ₘ' bₘ')` read as the sum over pairs of members, minus the
+diagonal limits. -/
+lemma sum_range_cov_decomp {κ : Type*} [Fintype κ] [DecidableEq κ] (n : ℕ) (w : ℕ → ℝ)
+    (a b : κ → ℕ → ℝ) (L : κ → ℝ) :
+    ∑ j ∈ Finset.range n, w j * (∑ m, a m j) * (∑ m', b m' j) - ∑ m, L m
+      = ∑ p : κ × κ, ((∑ j ∈ Finset.range n, w j * a p.1 j * b p.2 j)
+          - if p.1 = p.2 then L p.1 else 0) := by
+  have h1 : ∑ j ∈ Finset.range n, w j * (∑ m, a m j) * (∑ m', b m' j)
+      = ∑ m, ∑ m', ∑ j ∈ Finset.range n, w j * a m j * b m' j := by
+    calc _ = ∑ j ∈ Finset.range n, ∑ m, ∑ m', w j * a m j * b m' j :=
+          Finset.sum_congr rfl fun j _ ↦ by simp only [Finset.mul_sum, Finset.sum_mul]
+      _ = ∑ m, ∑ j ∈ Finset.range n, ∑ m', w j * a m j * b m' j := Finset.sum_comm
+      _ = _ := Finset.sum_congr rfl fun m _ ↦ Finset.sum_comm
+  rw [h1, Fintype.sum_prod_type]
+  simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+
+omit [IsProbabilityMeasure μ] in
+/-- The Riemann–Stieltjes sum against `∑ₘ aₘ`, minus the sum of the limits, is the sum over the
+members of the single-member differences. -/
+lemma sum_range_rs_decomp {κ : Type*} [Fintype κ] (n : ℕ) (w : ℕ → ℝ) (a : κ → ℕ → ℝ)
+    (I : κ → ℝ) :
+    ∑ j ∈ Finset.range n, w j * (∑ m, a m j) - ∑ m, I m
+      = ∑ m, ((∑ j ∈ Finset.range n, w j * a m j) - I m) := by
+  rw [Finset.sum_sub_distrib]
+  congr 1
+  simp only [Finset.mul_sum]
+  exact Finset.sum_comm
+
+/-- Riemann–Stieltjes sums against the martingale part `∑ⱼ ∫ φⱼ dBⱼ` converge in `L¹`. -/
+theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {C : ℝ}
+    (hw : GoodProcess ℱ μ T w C) (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (∀ n, Integrable (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₁ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₁ t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₂ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₂ t ω))
-        - ∫ s, w s ω * (b₁ s ω * b₂ s ω + c₁ s ω * c₂ s ω) ∂(timeMeasureT T)) μ) ∧
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω)
+        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) μ) ∧
     Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₁ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₁ t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₂ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₂ t ω))
-        - ∫ s, w s ω * (b₁ s ω * b₂ s ω + c₁ s ω * c₂ s ω) ∂(timeMeasureT T)| ∂μ)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω)
+        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω| ∂μ)
       atTop (𝓝 0) := by
-  have hwm : ∀ t, Measurable (w t) := fun t => (hw.adapted t).mono (ℱ.le t) le_rfl
-  have iBB := fun n => integrable_frozenBilinear hP.left hBc hP.left hBc T n hwm hw.bdd φ₁ φ₂
-  have iZZ := fun n => integrable_frozenBilinear hP.right hZc hP.right hZc T n hwm hw.bdd ψ₁ ψ₂
-  have iBZ := fun n => integrable_frozenBilinear hP.left hBc hP.right hZc T n hwm hw.bdd φ₁ ψ₂
-  have iZB := fun n => integrable_frozenBilinear hP.left hBc hP.right hZc T n hwm hw.bdd φ₂ ψ₁
-  have iLBB := integrable_timeIntegral_mul T hw hφ₁ hφ₂
-  have iLZZ := integrable_timeIntegral_mul T hw hψ₁ hψ₂
-  have tBB := tendsto_covariation_same_L2 hP.left hBc T hw hb₁ hb₂ hφ₁ hφ₂
-  have tZZ := tendsto_covariation_same_L2 hP.right hZc T hw hc₁ hc₂ hψ₁ hψ₂
-  have tBZ := tendsto_covariation_cross_L2 hP hBc hZc T hw hb₁ hc₂ hφ₁ hψ₂
-  have tZB := tendsto_covariation_cross_L2 hP hBc hZc T hw hb₂ hc₁ hφ₂ hψ₁
-  have hLsplit : ∀ᵐ ω ∂μ, ∫ s, w s ω * (b₁ s ω * b₂ s ω + c₁ s ω * c₂ s ω) ∂(timeMeasureT T)
-      = ∫ s, w s ω * b₁ s ω * b₂ s ω ∂(timeMeasureT T)
-        + ∫ s, w s ω * c₁ s ω * c₂ s ω ∂(timeMeasureT T) := by
-    filter_upwards [hw.cont, hb₁.cont, hb₂.cont, hc₁.cont, hc₂.cont] with ω h0 h1 h2 h3 h4
-    have i1 : Integrable (fun s ↦ w s ω * b₁ s ω * b₂ s ω) (timeMeasureT T) :=
-      integrableOn_of_continuousOn ((h0.mul h1).mul h2)
-    have i2 : Integrable (fun s ↦ w s ω * c₁ s ω * c₂ s ω) (timeMeasureT T) :=
-      integrableOn_of_continuousOn ((h0.mul h3).mul h4)
-    rw [← integral_add i1 i2]
-    refine integral_congr_ae (Eventually.of_forall fun s => ?_)
-    show w s ω * (b₁ s ω * b₂ s ω + c₁ s ω * c₂ s ω)
-      = w s ω * b₁ s ω * b₂ s ω + w s ω * c₁ s ω * c₂ s ω
-    ring
-  have hQsplit : ∀ n ω, ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₁ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₁ t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₂ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₂ t ω))
-      = ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n j) ω)
-          * (itoContinuousMod T hP.left.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ₂ (unifPart T n j) ω)
-        + ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.right.measurable_eval ψ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval ψ₁ (unifPart T n j) ω)
-          * (itoContinuousMod T hP.right.measurable_eval ψ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval ψ₂ (unifPart T n j) ω)
-        + ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n j) ω)
-          * (itoContinuousMod T hP.right.measurable_eval ψ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval ψ₂ (unifPart T n j) ω)
-        + ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-          * (itoContinuousMod T hP.left.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ₂ (unifPart T n j) ω)
-          * (itoContinuousMod T hP.right.measurable_eval ψ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval ψ₁ (unifPart T n j) ω) := by
-    intro n ω
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [gridIncr]
-    ring
-  have hQi : ∀ n, Integrable (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₁ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₁ t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval φ₂ t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval ψ₂ t ω))) μ := by
-    intro n
-    refine ((((iBB n).add (iZZ n)).add (iBZ n)).add (iZB n)).congr
-      (Eventually.of_forall fun ω => ?_)
-    exact (hQsplit n ω).symm
-  have hLi : Integrable (fun ω ↦ ∫ s, w s ω * (b₁ s ω * b₂ s ω + c₁ s ω * c₂ s ω)
-      ∂(timeMeasureT T)) μ := by
-    refine (iLBB.add iLZZ).congr ?_
-    filter_upwards [hLsplit] with ω hω
-    exact hω.symm
-  refine ⟨fun n => (hQi n).sub hLi, ?_⟩
-  have hsum := ((tBB.add tZZ).add tBZ).add tZB
-  simp only [add_zero] at hsum
-  refine squeeze_zero (fun n => integral_nonneg fun ω => abs_nonneg _) (fun n => ?_) hsum
-  refine integral_abs_le_four (iBB n) iLBB (iZZ n) iLZZ (iBZ n) (iZB n) ?_
-  filter_upwards [hLsplit] with ω hω
-  rw [hω, hQsplit n ω]
-  exact (le_of_eq (congrArg abs (by ring))).trans ((abs_add_le _ _).trans
-    (add_le_add ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)) le_rfl))
+  have mE : ∀ (m : J) n, MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
+      * (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) 2 μ :=
+    fun m n ↦ (memLp_rs (hB.filtered m) (hBc m) T n hw (φ m)).sub (Lp.memLp _)
+  refine tendsto_integral_abs_of_sum (μ := μ) (κ := J)
+    (E := fun m n ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
+      * (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
+    (fun m n ↦ (mE m n).integrable one_le_two) (fun m ↦ ?_) (fun n ↦ ?_)
+  · have h2 := tendsto_riemannStieltjes (hB.filtered m) T (hB.filtered m).measurable_eval
+      (hBc m) hw.adapted hw.pred hw.bdd hw.cont (φ m)
+    refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _)
+      (fun n ↦ MathFin.integral_abs_le_sqrt_integral_sq (mE m n)) ?_
+    simpa using h2.sqrt
+  · refine Eventually.of_forall fun ω ↦ ?_
+    simp only [gridIncr_itoFamilyMod]
+    exact sum_range_rs_decomp n (fun j ↦ w (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      (fun m ↦ itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
+
+/-- Martingale covariation sums for the martingale parts `∑ₘ ∫ φ₁ₘ dBₘ`, `∑ₘ ∫ φ₂ₘ dBₘ` converge
+in `L¹` to `∫ w ∑ₘ b₁ₘ b₂ₘ ds`: the same member contributes its quadratic variation
+(`tendsto_covariation_same_L2`), two different members have vanishing covariation
+(`tendsto_covariation_cross_L2`). -/
+theorem tendsto_cov_family [DecidableEq J] (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {C₀ : ℝ}
+    (hw : GoodProcess ℱ μ T w C₀) {b₁ b₂ : J → ℝ≥0 → Ω → ℝ}
+    (hb₁ : ∀ m, ContProcess ℱ μ T (b₁ m)) (hb₂ : ∀ m, ContProcess ℱ μ T (b₂ m))
+    {φ₁ φ₂ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hφ₁ : ∀ m, ⇑(φ₁ m) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b₁ m p.1 p.2)
+    (hφ₂ : ∀ m, ⇑(φ₂ m) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b₂ m p.1 p.2) :
+    (∀ n, Integrable (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ₁ t ω)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ₂ t ω)
+        - ∫ s, w s ω * ∑ m, b₁ m s ω * b₂ m s ω ∂(timeMeasureT T)) μ) ∧
+    Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ₁ t ω)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ₂ t ω)
+        - ∫ s, w s ω * ∑ m, b₁ m s ω * b₂ m s ω ∂(timeMeasureT T)| ∂μ) atTop (𝓝 0) := by
+  have hwm : ∀ t, Measurable (w t) := fun t ↦ (hw.adapted t).mono (ℱ.le t) le_rfl
+  have iL : ∀ m, Integrable
+      (fun ω ↦ ∫ s, w s ω * b₁ m s ω * b₂ m s ω ∂(timeMeasureT T)) μ :=
+    fun m ↦ integrable_timeIntegral_mul T hw (hφ₁ m) (hφ₂ m)
+  have hLsum : ∀ᵐ ω ∂μ, ∫ s, w s ω * ∑ m, b₁ m s ω * b₂ m s ω ∂(timeMeasureT T)
+      = ∑ m, ∫ s, w s ω * b₁ m s ω * b₂ m s ω ∂(timeMeasureT T) := by
+    filter_upwards [hw.cont, ae_all_iff.mpr fun m ↦ (hb₁ m).cont,
+      ae_all_iff.mpr fun m ↦ (hb₂ m).cont] with ω h0 h1 h2
+    have hi : ∀ m, Integrable (fun s ↦ w s ω * b₁ m s ω * b₂ m s ω) (timeMeasureT T) :=
+      fun m ↦ integrableOn_of_continuousOn ((h0.mul (h1 m)).mul (h2 m))
+    rw [← integral_finsetSum _ fun m _ ↦ hi m]
+    refine integral_congr_ae (Eventually.of_forall fun s ↦ ?_)
+    show w s ω * ∑ m, b₁ m s ω * b₂ m s ω = ∑ m, w s ω * b₁ m s ω * b₂ m s ω
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun m _ ↦ (mul_assoc _ _ _).symm
+  refine tendsto_integral_abs_of_sum (μ := μ) (κ := J × J)
+    (E := fun p n ω ↦ (∑ j ∈ Finset.range n, w (unifPart T n j) ω
+        * (itoContinuousMod T (hB.filtered p.1).measurable_eval (φ₁ p.1) (unifPart T n (j + 1)) ω
+          - itoContinuousMod T (hB.filtered p.1).measurable_eval (φ₁ p.1) (unifPart T n j) ω)
+        * (itoContinuousMod T (hB.filtered p.2).measurable_eval (φ₂ p.2) (unifPart T n (j + 1)) ω
+          - itoContinuousMod T (hB.filtered p.2).measurable_eval (φ₂ p.2) (unifPart T n j) ω))
+        - if p.1 = p.2 then ∫ s, w s ω * b₁ p.1 s ω * b₂ p.1 s ω ∂(timeMeasureT T) else 0)
+    (fun p n ↦ ?_) (fun p ↦ ?_) (fun n ↦ ?_)
+  · refine (integrable_frozenBilinear (hB.filtered p.1) (hBc p.1) (hB.filtered p.2) (hBc p.2)
+      T n hwm hw.bdd (φ₁ p.1) (φ₂ p.2)).sub ?_
+    by_cases h : p.1 = p.2
+    · simp only [if_pos h]
+      exact iL _
+    · simp only [if_neg h]
+      exact integrable_zero _ _ _
+  · obtain ⟨m, m'⟩ := p
+    by_cases h : m = m'
+    · subst h
+      refine (tendsto_covariation_same_L2 (hB.filtered m) (hBc m) T hw (hb₁ m) (hb₂ m)
+        (hφ₁ m) (hφ₂ m)).congr fun n ↦ ?_
+      simp
+    · refine (tendsto_covariation_cross_L2 (hB.pair h) (hBc m) (hBc m') T hw (hb₁ m) (hb₂ m')
+        (hφ₁ m) (hφ₂ m')).congr fun n ↦ ?_
+      simp [h]
+  · filter_upwards [hLsum] with ω hL
+    rw [hL]
+    simp only [gridIncr_itoFamilyMod]
+    exact sum_range_cov_decomp n (fun j ↦ w (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ₁ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ₁ m) (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ₂ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (hB.filtered m).measurable_eval (φ₂ m) (unifPart T n j) ω)
+      (fun m ↦ ∫ s, w s ω * b₁ m s ω * b₂ m s ω ∂(timeMeasureT T))
 
 end Probabilistic
 
 section Main
 
-variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}
+variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}
+  {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- **Itô's formula on the common filtration** (terminal time `T`). For an `ι`-indexed continuous
-Itô process `Y` driven by the independent pair `(B, Z)` and a test function `f`,
+/-- **Itô's formula for a finite state driven by a Brownian family** (terminal time `T`). For an
+`ι`-indexed continuous Itô process `Y` driven by the Brownian family `B` and a test function `f`,
 almost surely
 
-  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y)(bⁱbᵏ + cⁱcᵏ)) ds
-      + ∑ᵢ ∫₀ᵀ ∂ᵢf(Y) bⁱ dB + ∑ᵢ ∫₀ᵀ ∂ᵢf(Y) cⁱ dZ`. -/
-theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] (hP : IndependentPair ℱ B Z μ)
-    (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a b c : ι → ℝ≥0 → Ω → ℝ}
-    {φB φZ : ι → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)} (hY : ItoProc hP T Y y a b c φB φZ)
-    {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
+  `f(Y_T) = f(y) + ∫₀ᵀ (∑ᵢ ∂ᵢf(Y) aⁱ + ½ ∑ᵢₖ ∂ᵢₖf(Y) ∑ⱼ bⁱʲ bᵏʲ) ds
+      + ∑ᵢ ∑ⱼ ∫₀ᵀ ∂ᵢf(Y) bⁱʲ dBⱼ`. -/
+theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] [DecidableEq J]
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
+    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
+    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
     ∀ᵐ ω ∂μ, f (fun i ↦ Y i T ω) = f y
       + ∫ s in Set.Ioc 0 T, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-              * (b i s ω * b k s ω + c i s ω * c k s ω)) ∂leb
-      + ∑ i, itoIntegralCLMT hP.left T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φB i)) ω
-      + ∑ i, itoIntegralCLMT hP.right T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φZ i)) ω := by
+              * ∑ m, b i m s ω * b k m s ω) ∂leb
+      + ∑ i, ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+          (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω := by
   obtain ⟨ns, hns, hae⟩ := exists_subseq_ae_of_integral_abs_fintype (μ := μ)
     (κ := ι ⊕ (ι × ι) ⊕ ι)
     (F := Sum.elim (fun i n ω ↦ ∑ j ∈ Finset.range n, pd f i (fun l ↦ Y l (unifPart T n j) ω)
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        - (itoIntegralCLMT hP.left T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φB i)) ω
-          + itoIntegralCLMT hP.right T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φZ i)) ω))
-      (Sum.elim (fun ik n ω ↦ ∑ j ∈ Finset.range n, pd2 f ik.1 ik.2 (fun l ↦ Y l (unifPart T n j) ω)
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB ik.1) t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ ik.1) t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB ik.2) t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ ik.2) t ω))
-        - ∫ s, pd2 f ik.1 ik.2 (fun l ↦ Y l s ω) * (b ik.1 s ω * b ik.2 s ω + c ik.1 s ω * c
-              ik.2 s ω) ∂(timeMeasureT T))
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
+        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+          (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω)
+      (Sum.elim (fun ik n ω ↦ ∑ j ∈ Finset.range n,
+          pd2 f ik.1 ik.2 (fun l ↦ Y l (unifPart T n j) ω)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ ik.1) t ω)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ ik.2) t ω)
+        - ∫ s, pd2 f ik.1 ik.2 (fun l ↦ Y l s ω) * ∑ m, b ik.1 m s ω * b ik.2 m s ω
+            ∂(timeMeasureT T))
       (fun i n ω ↦ ∑ j ∈ Finset.range n, 1
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        * (gridIncr T n j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T n j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        - ∫ s, 1 * (b i s ω * b i s ω + c i s ω * c i s ω) ∂(timeMeasureT T))))
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
+        * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
+        - ∫ s, 1 * ∑ m, b i m s ω * b i m s ω ∂(timeMeasureT T))))
     (by
       rintro (i | ik | i) n
-      · exact (tendsto_rs_pair hP hBc hZc T (goodProcess_pd hY.proc hf i) (φB i) (φZ i)).1 n
-      · exact (tendsto_cov_pair hP hBc hZc T (goodProcess_pd2 hY.proc hf ik.1 ik.2)
-          (hY.diffB ik.1) (hY.diffZ ik.1) (hY.diffB ik.2) (hY.diffZ ik.2)
-        (hY.kerB ik.1) (hY.kerZ ik.1) (hY.kerB ik.2) (hY.kerZ ik.2)).1 n
-      · exact (tendsto_cov_pair hP hBc hZc T (goodProcess_one T)
-          (hY.diffB i) (hY.diffZ i) (hY.diffB i) (hY.diffZ i)
-        (hY.kerB i) (hY.kerZ i) (hY.kerB i) (hY.kerZ i)).1 n)
+      · exact (tendsto_rs_family hB hBc T (goodProcess_pd hY.proc hf i) (φ i)).1 n
+      · exact (tendsto_cov_family hB hBc T (goodProcess_pd2 hY.proc hf ik.1 ik.2)
+          (hY.diff ik.1) (hY.diff ik.2) (hY.ker ik.1) (hY.ker ik.2)).1 n
+      · exact (tendsto_cov_family hB hBc T (goodProcess_one T)
+          (hY.diff i) (hY.diff i) (hY.ker i) (hY.ker i)).1 n)
     (by
       rintro (i | ik | i)
-      · exact (tendsto_rs_pair hP hBc hZc T (goodProcess_pd hY.proc hf i) (φB i) (φZ i)).2
-      · exact (tendsto_cov_pair hP hBc hZc T (goodProcess_pd2 hY.proc hf ik.1 ik.2)
-          (hY.diffB ik.1) (hY.diffZ ik.1) (hY.diffB ik.2) (hY.diffZ ik.2)
-        (hY.kerB ik.1) (hY.kerZ ik.1) (hY.kerB ik.2) (hY.kerZ ik.2)).2
-      · exact (tendsto_cov_pair hP hBc hZc T (goodProcess_one T)
-          (hY.diffB i) (hY.diffZ i) (hY.diffB i) (hY.diffZ i)
-        (hY.kerB i) (hY.kerZ i) (hY.kerB i) (hY.kerZ i)).2)
-  have hcB : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn
-      (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω) (Set.Icc 0 T) :=
-    ae_all_iff.mpr fun i => itoContinuousMod_continuousOn hP.left T hP.left.measurable_eval hBc
-          (φB i)
-  have hcZ : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn
-      (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω) (Set.Icc 0 T) :=
-    ae_all_iff.mpr fun i => itoContinuousMod_continuousOn hP.right T hP.right.measurable_eval
-          hZc (φZ i)
-  have h0B : ∀ᵐ ω ∂μ, ∀ i, itoContinuousMod T hP.left.measurable_eval (φB i) 0 ω = 0 :=
-    ae_all_iff.mpr fun i => itoContinuousMod_zero_ae hP.left T hBc (φB i)
-  have h0Z : ∀ᵐ ω ∂μ, ∀ i, itoContinuousMod T hP.right.measurable_eval (φZ i) 0 ω = 0 :=
-    ae_all_iff.mpr fun i => itoContinuousMod_zero_ae hP.right T hZc (φZ i)
+      · exact (tendsto_rs_family hB hBc T (goodProcess_pd hY.proc hf i) (φ i)).2
+      · exact (tendsto_cov_family hB hBc T (goodProcess_pd2 hY.proc hf ik.1 ik.2)
+          (hY.diff ik.1) (hY.diff ik.2) (hY.ker ik.1) (hY.ker ik.2)).2
+      · exact (tendsto_cov_family hB hBc T (goodProcess_one T)
+          (hY.diff i) (hY.diff i) (hY.ker i) (hY.ker i)).2)
+  have hcM : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ itoFamilyMod hB T (φ i) t ω) (Set.Icc 0 T) :=
+    ae_all_iff.mpr fun i ↦ itoFamilyMod_continuousOn hB hBc T (φ i)
+  have h0M : ∀ᵐ ω ∂μ, ∀ i, itoFamilyMod hB T (φ i) 0 ω = 0 :=
+    ae_all_iff.mpr fun i ↦ itoFamilyMod_zero_ae hB hBc T (φ i)
   have hYc : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ Y i t ω) (Set.Icc 0 T) :=
-    ae_all_iff.mpr fun i => (hY.proc i).cont
-  have hbc : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ b i t ω) (Set.Icc 0 T) :=
-    ae_all_iff.mpr fun i => (hY.diffB i).cont
-  have hcc : ∀ᵐ ω ∂μ, ∀ i, ContinuousOn (fun t ↦ c i t ω) (Set.Icc 0 T) :=
-    ae_all_iff.mpr fun i => (hY.diffZ i).cont
-  filter_upwards [hY.eq, hY.drift, hcB, hcZ, h0B, h0Z, hYc, hbc, hcc, hae]
-    with ω hωeq hωa hωB hωZ hω0B hω0Z hωY hωb hωc hωF
-  have hRS : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m), pd f i (fun l ↦ Y l (unifPart T
-        (ns m) j) ω)
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t
-                ω))) atTop
-      (𝓝 (itoIntegralCLMT hP.left T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φB i)) ω
-        + itoIntegralCLMT hP.right T (mulKernel T (goodProcess_pd hY.proc hf i).pred
-          (goodProcess_pd hY.proc hf i).bdd (φZ i)) ω)) := fun i =>
+    ae_all_iff.mpr fun i ↦ (hY.proc i).cont
+  have hbc : ∀ᵐ ω ∂μ, ∀ i m, ContinuousOn (fun t ↦ b i m t ω) (Set.Icc 0 T) :=
+    ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun m ↦ (hY.diff i m).cont
+  filter_upwards [hY.eq, hY.drift, hcM, h0M, hYc, hbc, hae]
+    with ω hωeq hωa hωM hω0M hωY hωb hωF
+  have hRS : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
+        pd f i (fun l ↦ Y l (unifPart T (ns m) j) ω)
+        * gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ i) t ω)) atTop
+      (𝓝 (∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+          (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω)) := fun i ↦
     tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inl i))
-  have hQ : ∀ i k, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m), pd2 f i k (fun l ↦ Y l (unifPart
-        T (ns m) j) ω)
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB k) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ k) t
-                ω))) atTop
-      (𝓝 (∫ s, pd2 f i k (fun l ↦ Y l s ω) * (b i s ω * b k s ω + c i s ω * c k s ω)
-            ∂(timeMeasureT T))) := fun i k =>
+  have hQ : ∀ i k, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
+        pd2 f i k (fun l ↦ Y l (unifPart T (ns m) j) ω)
+        * gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
+        * gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ k) t ω)) atTop
+      (𝓝 (∫ s, pd2 f i k (fun l ↦ Y l s ω) * ∑ m, b i m s ω * b k m s ω
+            ∂(timeMeasureT T))) := fun i k ↦
     tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inr (Sum.inl (i, k))))
   have hQ1 : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
-        (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t
-                ω))) atTop
-      (𝓝 (∫ s, 1 * (b i s ω * b i s ω + c i s ω * c i s ω) ∂(timeMeasureT T))) := by
+        gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
+        * gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ i) t ω)) atTop
+      (𝓝 (∫ s, 1 * ∑ m, b i m s ω * b i m s ω ∂(timeMeasureT T))) := by
     intro i
-    have h3 : Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m), 1
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        * (gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-          + gridIncr T (ns m) j (fun t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω))
-        - ∫ s, 1 * (b i s ω * b i s ω + c i s ω * c i s ω) ∂(timeMeasureT T)) atTop (𝓝 0) :=
-              hωF (Sum.inr (Sum.inr i))
-    refine (tendsto_sub_nhds_zero_iff.mp h3).congr fun m => Finset.sum_congr rfl fun j _ => ?_
-    ring
+    refine (tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inr (Sum.inr i)))).congr fun m ↦ ?_
+    exact Finset.sum_congr rfl fun j _ ↦ one_mul _
   have key := ito_assembly (T := T) hf (y := y) (Y := fun t l ↦ Y l t ω)
-    (MB := fun i t ↦ itoContinuousMod T hP.left.measurable_eval (φB i) t ω)
-    (MZ := fun i t ↦ itoContinuousMod T hP.right.measurable_eval (φZ i) t ω)
-    (a := fun i s ↦ a i s ω) hωeq hωa hωB hωZ hωY hω0B hω0Z hns hRS hQ hQ1
+    (M := fun i t ↦ itoFamilyMod hB T (φ i) t ω) (a := fun i s ↦ a i s ω)
+    hωeq hωa hωM hωY hω0M hns hRS hQ hQ1
   have hYv : ContinuousOn (fun t l ↦ Y l t ω) (Set.Icc 0 T) := continuousOn_pi.mpr hωY
   have hPi : ∀ i, IntegrableOn (fun s ↦ pd f i (fun l ↦ Y l s ω) * a i s ω) (Set.Ioc 0 T) leb :=
-    fun i => integrableOn_of_continuousOn (((hf.continuous_pd i).comp_continuousOn hYv).mul (hωa i))
+    fun i ↦ integrableOn_of_continuousOn (((hf.continuous_pd i).comp_continuousOn hYv).mul (hωa i))
   have hQi : ∀ i k, IntegrableOn (fun s ↦ pd2 f i k (fun l ↦ Y l s ω)
-      * (b i s ω * b k s ω + c i s ω * c k s ω)) (Set.Ioc 0 T) leb := fun i k =>
+      * ∑ m, b i m s ω * b k m s ω) (Set.Ioc 0 T) leb := fun i k ↦
     integrableOn_of_continuousOn (((hf.continuous_pd2 i k).comp_continuousOn hYv).mul
-      (((hωb i).mul (hωb k)).add ((hωc i).mul (hωc k))))
+      (continuousOn_finsetSum _ fun m _ ↦ (hωb i m).mul (hωb k m)))
   have hint : ∫ s in Set.Ioc 0 T, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
         + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-            * (b i s ω * b k s ω + c i s ω * c k s ω)) ∂leb
+            * ∑ m, b i m s ω * b k m s ω) ∂leb
       = ∑ i, ∫ s in Set.Ioc 0 T, pd f i (fun l ↦ Y l s ω) * a i s ω ∂leb
         + (1 / 2) * ∑ i, ∑ k, ∫ s in Set.Ioc 0 T, pd2 f i k (fun l ↦ Y l s ω)
-            * (b i s ω * b k s ω + c i s ω * c k s ω) ∂leb := by
-    rw [integral_add (integrable_finsetSum _ fun i _ => hPi i)
-      ((integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun k _ => hQi i k).const_mul _),
-      integral_finsetSum _ fun i _ => hPi i, integral_const_mul,
-      integral_finsetSum _ fun i _ => integrable_finsetSum _ fun k _ => hQi i k]
+            * ∑ m, b i m s ω * b k m s ω ∂leb := by
+    rw [integral_add (integrable_finsetSum _ fun i _ ↦ hPi i)
+      ((integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun k _ ↦ hQi i k).const_mul _),
+      integral_finsetSum _ fun i _ ↦ hPi i, integral_const_mul,
+      integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun k _ ↦ hQi i k]
     congr 2
-    exact Finset.sum_congr rfl fun i _ => integral_finsetSum _ fun k _ => hQi i k
+    exact Finset.sum_congr rfl fun i _ ↦ integral_finsetSum _ fun k _ ↦ hQi i k
   rw [hint]
-  simp only [timeMeasureT, Finset.sum_add_distrib] at key
+  simp only [timeMeasureT] at key
   linear_combination key
 
 end Main

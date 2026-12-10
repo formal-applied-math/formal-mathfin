@@ -47,7 +47,7 @@ open MathFin.FilteredIto.CommonHorizon
 /-- Restrict both stochastic integrals of a Heston state to a shorter horizon. -/
 theorem IsHestonState.restrict
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z μ}
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
     {s T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hBc : ∀ ω, Continuous (fun t ↦ B t ω)) (hZc : ∀ ω, Continuous (fun t ↦ Z t ω))
@@ -73,7 +73,7 @@ theorem IsHestonState.restrict
 Heston state driven by a prescribed independent Brownian pair. -/
 theorem IsHestonState.charFun_logSpot
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z μ}
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
     {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
@@ -115,7 +115,7 @@ theorem IsHestonState.charFun_logSpot
 with its principal square root and the difference of its two principal logarithms. -/
 theorem IsHestonState.charFun_logSpot_trap
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z μ}
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
     {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
@@ -140,7 +140,7 @@ theorem IsHestonState.charFun_logSpot_trap
 /-- Construct the state and identify its terminal log-spot law for every real frequency. -/
 theorem exists_hestonState_charFun
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
     (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
     (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :
@@ -153,7 +153,7 @@ theorem exists_hestonState_charFun
 with the explicit principal-log trap formula. -/
 theorem exists_hestonState_charFun_trap
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
     (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
     (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :
@@ -170,7 +170,7 @@ transform at the initial state. The drift uses the carry $r-q$. -/
 theorem IsHestonState.hasDerivWithinAt_charFun_logAsset
     {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (M : Market ι Ω) (i : ι) {B Z : ℝ≥0 → Ω → ℝ}
-    {hP : IndependentPair M.𝓕 B Z μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
+    {hP : IsBrownianFamily ![B, Z] M.𝓕 μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
     {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hasset : ∀ s ≤ T, M.asset i s =ᵐ[μ] fun ω ↦ Real.exp (X s ω))

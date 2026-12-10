@@ -65,7 +65,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 def locFun (X V : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ := fun t ω ↦ |X t ω| + V t ω
 
 /-- **Stopped affine identity for a real-linear functional `ℓ`.** -/
-theorem stopped_affine_ell (hP : IndependentPair ℱ B Z μ)
+theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) {u w : ℂ}
     (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0) {x₀ v₀ : ℝ} (hv₀ : 0 ≤ v₀)
@@ -193,7 +193,7 @@ theorem stopped_affine_ell (hP : IndependentPair ℱ B Z μ)
   exact affTest_eq_of_plateau p u w T δ hT hδ n ℓ hy0
 
 /-- **Stopped affine identity (complex form).** -/
-theorem stopped_affine (hP : IndependentPair ℱ B Z μ)
+theorem stopped_affine (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) {u w : ℂ}
     (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0) {x₀ v₀ : ℝ} (hv₀ : 0 ≤ v₀)

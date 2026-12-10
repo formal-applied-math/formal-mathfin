@@ -1,0 +1,163 @@
+/-
+Copyright (c) 2026 Anoop R. Menon, Granville Gu. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
+-/
+module
+
+public import MathFin.Probability.Brownian.Ito.Filtered.FilteredBrownian
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+
+/-!
+# Brownian families on one filtration
+
+A family `B : J → ℝ≥0 → Ω → ℝ` of Brownian motions on one filtration `ℱ`: each member is a
+Brownian motion adapted to `ℱ`, the whole paths of the members are independent, and for every
+time `s` the vector of all increments after `s` is independent of `ℱ s`. The last field is
+the joint form of the Markov property of a multi-dimensional Brownian motion: a filtration
+that reveals the joint future of the members is excluded even when each member's future is
+still independent of the past.
+
+The pair of independent drivers of the filtered Itô stack is the family on `Fin 2`, `![B, Z]`;
+the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) its users read.
+
+## Main definitions
+
+* `IsBrownianFamily`
+
+## Main results
+
+* `IsBrownianFamily.indepFun_future`
+* `IsBrownianFamily.filtered`
+* `IsBrownianFamily.comp`
+* `IsBrownianFamily.indepFun_paths`
+
+## Source
+
+The structure is Anoop R. Menon's `BrownianFiltration` (MindFormal, commit `f21542b`, file
+`MindFormal/Tools/BrownianFiltration.lean`, Apache-2.0). Changes in this port: the members are
+`IsPreBrownianReal` laws (continuity of paths is a separate hypothesis of the Itô formula, as in
+the filtered stack); the independence of the future is stated for the vector of increments
+indexed by `J → ℝ≥0`; the restriction to a subfamily, the filtered Brownian motion of each
+member and the `Fin 2` accessors are new, and replace Granville Gu's `IndependentPair`, which
+this structure generalises (its fields are the case `J = Fin 2`).
+
+## References
+
+* [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+
+## Tags
+
+Brownian motion, independent increments, filtration, MSC 60J65
+-/
+
+@[expose] public section
+
+noncomputable section
+namespace MathFin.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory
+open scoped NNReal ENNReal
+
+variable {Ω J K : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+  {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+
+/-- Brownian motions `B j` on one filtration `ℱ`: each is a Brownian motion under `μ` adapted
+to `ℱ`; their whole paths are independent; and for every time `s` the vector of all increments
+after `s` is independent of `ℱ s`. -/
+structure IsBrownianFamily (B : J → ℝ≥0 → Ω → ℝ) (ℱ : Filtration ℝ≥0 mΩ) (μ : Measure Ω) :
+    Prop where
+  law : ∀ j, IsPreBrownianReal (B j) μ
+  adapted : ∀ j, StronglyAdapted ℱ (B j)
+  paths_independent : iIndepFun (fun j ω t ↦ B j t ω) μ
+  future_independent : ∀ s : ℝ≥0, Indep (ℱ s)
+    (MeasurableSpace.comap (fun ω j u ↦ B j (s + u) ω - B j s ω) inferInstance) μ
+
+namespace IsBrownianFamily
+
+/-- What is known at `s` is independent of the vector of all increments after `s`. -/
+theorem indepFun_future (h : IsBrownianFamily B ℱ μ) {s : ℝ≥0} {f : Ω → ℝ}
+    (hf : Measurable[ℱ s] f) :
+    IndepFun f (fun ω j u ↦ B j (s + u) ω - B j s ω) μ := by
+  rw [IndepFun_iff_Indep]
+  exact indep_of_indep_of_le_left (h.future_independent s) hf.comap_le
+
+/-- Every member of a Brownian family is a Brownian motion of the filtration. -/
+theorem filtered (h : IsBrownianFamily B ℱ μ) (j : J) : IsFilteredPreBrownian (B j) ℱ μ :=
+  isFilteredPreBrownian_of_indep_shift (h.law j) (h.adapted j) fun _ _ hf ↦
+    (h.indepFun_future hf).comp measurable_id (measurable_pi_apply j)
+
+/-- Two distinct members have independent paths. -/
+theorem indepFun_paths (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
+    IndepFun (fun ω t ↦ B j t ω) (fun ω t ↦ B k t ω) μ :=
+  h.paths_independent.indepFun hjk
+
+/-- A subfamily of a Brownian family, along an injective reindexing, is a Brownian family. -/
+theorem comp (h : IsBrownianFamily B ℱ μ) {e : K → J} (he : Function.Injective e) :
+    IsBrownianFamily (fun k ↦ B (e k)) ℱ μ where
+  law k := h.law (e k)
+  adapted k := h.adapted (e k)
+  paths_independent := h.paths_independent.precomp he
+  future_independent s := by
+    refine indep_of_indep_of_le_right (h.future_independent s) ?_
+    rw [show (fun ω k u ↦ B (e k) (s + u) ω - B (e k) s ω) =
+        (fun (x : J → ℝ≥0 → ℝ) k ↦ x (e k)) ∘ (fun ω j u ↦ B j (s + u) ω - B j s ω) from rfl,
+      ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono
+      (measurable_pi_lambda _ fun k ↦ measurable_pi_apply (e k)).comap_le
+
+/-- Two distinct members form a Brownian family on `Fin 2`. -/
+theorem pair (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
+    IsBrownianFamily ![B j, B k] ℱ μ := by
+  have he : Function.Injective ![j, k] := by
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> first | rfl | simp [hjk, hjk.symm] at hab
+  have hfun : (fun i ↦ B (![j, k] i)) = ![B j, B k] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [← hfun]
+  exact h.comp he
+
+/-! ### Two members -/
+
+section Pair
+
+variable {B Z : ℝ≥0 → Ω → ℝ}
+
+theorem left_law (h : IsBrownianFamily ![B, Z] ℱ μ) : IsPreBrownianReal B μ := h.law 0
+
+theorem right_law (h : IsBrownianFamily ![B, Z] ℱ μ) : IsPreBrownianReal Z μ := h.law 1
+
+theorem left_adapted (h : IsBrownianFamily ![B, Z] ℱ μ) : StronglyAdapted ℱ B := h.adapted 0
+
+theorem right_adapted (h : IsBrownianFamily ![B, Z] ℱ μ) : StronglyAdapted ℱ Z := h.adapted 1
+
+/-- The first member of a pair is a Brownian motion of the filtration. -/
+theorem left (h : IsBrownianFamily ![B, Z] ℱ μ) : IsFilteredPreBrownian B ℱ μ := h.filtered 0
+
+/-- The second member of a pair is a Brownian motion of the filtration. -/
+theorem right (h : IsBrownianFamily ![B, Z] ℱ μ) : IsFilteredPreBrownian Z ℱ μ := h.filtered 1
+
+/-- The two members of a pair have independent paths. -/
+theorem paths_independent_pair (h : IsBrownianFamily ![B, Z] ℱ μ) :
+    IndepFun (fun ω t ↦ B t ω) (fun ω t ↦ Z t ω) μ :=
+  h.indepFun_paths (show (0 : Fin 2) ≠ 1 by decide)
+
+/-- What is known at `s` is independent of the joint future increments of the two members. -/
+theorem joint_future_independent (h : IsBrownianFamily ![B, Z] ℱ μ) {s : ℝ≥0} {f : Ω → ℝ}
+    (hf : Measurable[ℱ s] f) :
+    IndepFun f (fun ω ↦ (fun u ↦ B (s + u) ω - B s ω, fun u ↦ Z (s + u) ω - Z s ω)) μ :=
+  (h.indepFun_future hf).comp measurable_id
+    ((measurable_pi_apply (0 : Fin 2)).prodMk (measurable_pi_apply (1 : Fin 2)))
+
+/-- The pair with its members exchanged. -/
+theorem swap (h : IsBrownianFamily ![B, Z] ℱ μ) : IsBrownianFamily ![Z, B] ℱ μ := by
+  have hfun : (fun i ↦ ![B, Z] (![1, 0] i)) = ![Z, B] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [← hfun]
+  exact h.comp (by decide : Function.Injective (![1, 0] : Fin 2 → Fin 2))
+
+end Pair
+
+end IsBrownianFamily
+end MathFin.FilteredIto.CommonNoise
