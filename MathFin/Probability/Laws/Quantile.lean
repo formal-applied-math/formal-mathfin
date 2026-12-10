@@ -46,6 +46,8 @@ In risk management `quantile μ α` is the value-at-risk at level `α` of a loss
 
 * `quantile_le_iff`, `lt_quantile_iff`: the Galois connection with the CDF.
 * `le_cdf_quantile`: `p ≤ F (quantile μ p)`, from right-continuity of `F`.
+* `continuousAt_quantile_iff`: the quantile function is continuous at `p` iff `p < F x` for every
+  `x` above `quantile μ p`.
 * `monotoneOn_quantile`, `aemeasurable_quantile`: monotone, hence measurable, on `(0, 1)`.
 * `quantile_dirac`: a point mass is its own quantile.
 * `quantile_eq_iff`: a quantile is characterized by the CDF on both sides of it.
@@ -129,6 +131,24 @@ theorem lt_quantile_iff (hp : p ∈ Ioo 0 1) : x < quantile μ p ↔ cdf μ x < 
 /-- The quantile function is monotone on `(0, 1)`. -/
 lemma monotoneOn_quantile : MonotoneOn (quantile μ) (Ioo 0 1) := fun _ hp _ hq hpq ↦
   (quantile_le_iff hp).2 (hpq.trans (le_cdf_quantile hq))
+
+/-- **The quantile function is continuous at `p` exactly when the quantile is strict**: it is
+left-continuous, and right-continuous at `p` precisely when `p < F x` for every `x` above
+`quantile μ p`, that is, when `F` does not stay flat at level `p` just to the right of the
+quantile. -/
+lemma continuousAt_quantile_iff (hp : p ∈ Ioo 0 1) :
+    ContinuousAt (quantile μ) p ↔ ∀ x, quantile μ p < x → p < cdf μ x := by
+  refine ⟨fun h x hx ↦ ?_, fun h ↦ tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩⟩
+  · obtain ⟨l, u, ⟨hl, hu⟩, hsub⟩ := mem_nhds_iff_exists_Ioo_subset.1
+      ((h.eventually (gt_mem_nhds hx)).and (Ioo_mem_nhds hp.1 hp.2))
+    obtain ⟨p', hpp', hp'u⟩ := exists_between hu
+    obtain ⟨hlt, hp'⟩ := hsub ⟨hl.trans hpp', hp'u⟩
+    exact hpp'.trans_le ((quantile_le_iff hp').1 hlt.le)
+  · filter_upwards [Ioo_mem_nhds ((lt_quantile_iff hp).1 ha) hp.2] with q hq
+    exact (lt_quantile_iff ⟨(cdf_nonneg μ a).trans_lt hq.1, hq.2⟩).2 hq.1
+  · obtain ⟨c, hqc, hcb⟩ := exists_between hb
+    filter_upwards [Ioo_mem_nhds hp.1 (h c hqc)] with q hq
+    exact ((quantile_le_iff ⟨hq.1, hq.2.trans_le (cdf_le_one μ c)⟩).2 hq.2.le).trans_lt hcb
 
 /-- Monotone on `(0, 1)`, hence measurable for the uniform law there. -/
 lemma aemeasurable_quantile : AEMeasurable (quantile μ) (volume.restrict (Ioo 0 1)) :=

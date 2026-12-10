@@ -392,6 +392,8 @@ theorem scalarPicard_decay_reflection_lift {H : ℝ} (hH : 0 ≤ H) (ν : ℝ≥
     have he := lift_resolvent hH (ν : ℝ) w t
     change Real.exp (-ν * t) * M t + (∫ s in (0 : ℝ)..(t : ℝ), (ν : ℝ) * Real.exp (-ν * s) *
       M.IccExtend hH s) = w t at he
+    rw [show F t = 0 + (∫ s in (0 : ℝ)..(t : ℝ), ouDrift ν (X.IccExtend hH s)) + w t from
+      scalarInput_apply hH _ _ 0 w X t]
     change (0 + (∫ s in (0 : ℝ)..(t : ℝ), ouDrift ν (X.IccExtend hH s)) + w t) +
       (Real.exp (-ν * t) * K t + _) = Real.exp (-ν * t) * (M t + K t)
     rw [hi]

@@ -71,9 +71,9 @@ the Lean statements of selected results below and describes the scope of each.
   of expected losses over a set of probability vectors. Lundberg's bound on the probability of
   ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
 - **Markov chains.** The strong Markov property and the recurrence criterion on a countable state
-  space. A nonempty finite irreducible chain has a unique stationary distribution. With
-  aperiodicity, its transition probabilities converge to that distribution and its time averages
-  converge in mean square.
+  space. A nonempty finite irreducible chain has a unique stationary distribution, and its time
+  averages converge to the stationary mean almost surely and in mean square. With aperiodicity, its
+  transition probabilities converge to that distribution.
 
 ## How it is kept honest
 
