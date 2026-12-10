@@ -492,6 +492,7 @@ public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Forwards.TriangleArbitrage
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFin.Models.ModelFree.ModelFreeVariance
 public import MathFin.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
@@ -944,6 +945,7 @@ public import MathFin.Probability.Analysis.RealRoots.TraceForm
 public import MathFin.Probability.Analysis.RealRoots.TraceSignature
 -- The SVI tail condition d₊ → −∞ iff b(1+ρ) < 2, and the butterfly-free sign formula
 public import MathFin.Models.ModelFree.SVI.Market.TailCondition
+public import MathFin.Models.ModelFree.SVI.Market.SliceShape
 public import MathFin.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFin.Models.ModelFree.CalendarArbitrage
@@ -973,6 +975,7 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
+public import MathFin.Models.Forwards.SiegelParadox
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue
@@ -1211,5 +1214,8 @@ public import MathFin.Probability.Laws.ExpMoment.SharpRises
 public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFin.Models.BlackScholes.LargeStrikeBounds
 public import MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentFormula
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentMarket
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture
