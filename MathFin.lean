@@ -82,6 +82,7 @@ public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFin.Probability.Laws.Esscher
+public import MathFin.Probability.Laws.ConvolutionSemigroup
 public import MathFin.Probability.Laws.FiniteWeights
 public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 public import MathFin.Probability.Brownian.BrownianMartingale
