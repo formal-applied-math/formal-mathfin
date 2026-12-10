@@ -118,8 +118,12 @@ theorem ae_unreflected_zero (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont
       (lipComp T hBmeas σ Lσ hσ Z) (zero_le : (0 : ℝ≥0) ≤ T),
     Lp.coeFn_zero ℝ 2 μ] with ω hd hi hz
+  have h0 : itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) 0 ω = 0 := by
+    refine hi.trans ?_
+    rw [CommonProcessGeneral.itoProcessCLM_zero_time]
+    exact hz
   unfold unreflected
-  rw [hd 0 zero_le, hi, CommonProcessGeneral.itoProcessCLM_zero_time, hz]
+  rw [hd 0 zero_le, h0]
   simp
 
 /-- **A solution is the reflection of the unreflected path of its own class.** For a strong
@@ -214,13 +218,16 @@ theorem exists_reflected_lipschitz_sde_solution (hx₀ : 0 ≤ x₀) :
     memLp_reflectedPath T hBmeas hb hσ x₀ hB hBcont Z, hH, ?_, ?_⟩, ?_⟩
   · filter_upwards [ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
       driftContinuousMod_ae_eq_integral T hBmeas (f := fun s ω ↦ b (X s ω)) hG] with ω hW hdr t ht
-    rw [hW t ht]
-    unfold unreflected
-    rw [hdr t ht]
+    refine (hW t ht).trans ?_
+    have h := hdr t ht
+    simp only [unreflected, hLdef, h]
   · filter_upwards [ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Z,
       ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
       ae_unreflected_zero hB T hBmeas hBcont hb hσ x₀ Z] with ω hc hW h0
     exact (isRegulatorOn_runMax hc (by simpa [h0] using hx₀)).congr_left fun t ht ↦ by
+      show unreflected T hBmeas hb hσ x₀ Z t ω
+        = reflectedPath T hBmeas hb hσ x₀ hB hBcont Z t ω
+          - runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ Z s ω) t
       rw [hW t ht]; ring
   · filter_upwards [ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Z,
       ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z] with ω hc hW
