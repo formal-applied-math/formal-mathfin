@@ -113,6 +113,7 @@ for N assets with budget and target-return constraints (the standard textbook se
 * [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], ch. 7
 * [Boyd and Vandenberghe, *Convex Optimization*][BoydVandenberghe2004], §5.5.3
 * [H. Markowitz, *Portfolio selection*][Markowitz1952]
+* [Sharpe, *Capital asset prices*][Sharpe1964]
 * [R. C. Merton, *An analytic derivation of the efficient portfolio frontier*][Merton1972], §II
 
 ## Tags

@@ -76,6 +76,10 @@ pricing identity is a *consequence*, not a definition.
   `μ − r_f` gives `μ i = securityMarketLine r_f β_i (∑ w_M k · μ k)` with
   `β_i = (Σw_M)_i / Var(R_M)`.
 
+## References
+
+* [Sharpe, *Capital asset prices*][Sharpe1964]
+
 ## Tags
 
 capital asset pricing model, market equilibrium, tangent portfolio, security market line,
