@@ -239,8 +239,8 @@ lemma measurable_tikhonovPotential (ε : ℝ) (θ : F) :
     Measurable fun ω ↦ tikhonovPotential (κ ω) ε θ := by
   have h : Measurable fun p : Ω × F ↦ softplus (inner ℝ θ p.2) :=
     continuous_softplus.measurable.comp (measurable_const.inner measurable_snd)
-  exact (h.stronglyMeasurable.integral_kernel_prod_right' (κ := κ)).measurable.add
-    measurable_const
+  exact (StronglyMeasurable.integral_kernel_prod_right' (κ := κ)
+    h.stronglyMeasurable).measurable.add measurable_const
 
 /-- **Measurable minimisers.** The regularised potentials of fibres in the unit ball have
 minimisers `θ n ω` that are measurable in `ω`. -/
@@ -249,7 +249,8 @@ theorem exists_tikhonovMinimiser (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1
   have hint ω : Integrable (fun y : F ↦ y) (κ ω) := integrable_id_of_norm_le_one (hκ ω)
   choose θ hθm hθ using fun n : ℕ ↦ exists_measurable_isMinOn
     (f := fun ω θ ↦ tikhonovPotential (κ ω) (tikhonovWeight n) θ)
-    (fun θ ↦ measurable_tikhonovPotential (tikhonovWeight n) θ) (fun ω ↦ continuous_tikhonovPotential (hint ω) _)
+    (fun θ ↦ measurable_tikhonovPotential (tikhonovWeight n) θ)
+    (fun ω ↦ continuous_tikhonovPotential (hint ω) _)
     (fun ω ↦ tendsto_tikhonovPotential_cocompact (tikhonovWeight_pos n))
   exact ⟨θ, hθm, fun n ω θ' ↦ isMinOn_univ_iff.mp (hθ n ω) θ'⟩
 
