@@ -159,7 +159,8 @@ theorem exists_measurable_mapClusterPt (u : ℕ → Ω → E) (hu : ∀ k, Measu
       rw [hidx0]
       have hK := (hb ω).isCompact_closure
       obtain ⟨n, hn⟩ := hK.exists_frequently_mem_inter_closedBall
-        (Eventually.frequently (Eventually.of_forall fun k ↦ subset_closure ⟨k, rfl⟩)) hd
+        (Eventually.frequently (Eventually.of_forall fun k ↦ subset_closure ⟨k, rfl⟩ :
+          ∀ᶠ k in atTop, u k ω ∈ closure (Set.range fun k ↦ u k ω))) hd
         (show (0 : ℝ) < (1 / 2) ^ 0 by positivity)
       exact hT₀s ω ⟨n, hn.mono fun k hk ↦ hk.1⟩
     | succ j ih => exact (hlink j ω ih).mono fun k hk ↦ hk.1
@@ -206,7 +207,7 @@ theorem exists_measurable_isMinOn {f : Ω → E → ℝ} (hf : ∀ θ, Measurabl
   choose q hqm hqs using fun k : ℕ ↦ exists_measurable_nat_find
     (fun ω n ↦ ∀ j, f ω (d n) ≤ f ω (d j) + 1 / ((k : ℝ) + 1))
     fun n ↦ by
-      simpa only [Set.setOf_forall] using MeasurableSet.iInter fun j ↦
+      simpa only [Set.ofPred_forall] using MeasurableSet.iInter fun j ↦
         measurableSet_le (hf (d n)) ((hf (d j)).add_const (1 / ((k : ℝ) + 1)))
   have hnear (k : ℕ) (ω : Ω) (y : E) : f ω (d (q k ω)) ≤ f ω y + 1 / ((k : ℝ) + 1) := by
     have hcl : IsClosed {y | f ω (d (q k ω)) ≤ f ω y + 1 / ((k : ℝ) + 1)} :=
