@@ -220,7 +220,8 @@ lemma IsPoissonProcess.measure_inter_count_jump [IsProbabilityMeasure μ]
 lemma IsPoissonProcess.measure_count_eq_zero [IsProbabilityMeasure μ]
     (hP : IsPoissonProcess N rate μ) (t : ℝ≥0) :
     μ {ω | N t ω = 0} = ENNReal.ofReal (Real.exp (-((rate : ℝ) * t))) := by
-  have h := hP.measure_inter_count_stay zero_le (A := Set.univ) MeasurableSet.univ
+  have h := hP.measure_inter_count_stay (zero_le : (0 : ℝ≥0) ≤ t) (A := Set.univ)
+    MeasurableSet.univ
     (v := 0) (fun ω _ ↦ hP.zero ω)
   simpa using h
 
@@ -351,14 +352,14 @@ lemma counts_iff {m : ℕ} (x y : Fin (m + 1) → ℕ) (hxy : ∀ i j, i < j →
       intro i
       refine Fin.cases (by simp) (fun j ↦ ?_) i
       have h1 := (h j.castSucc).2
-      have h2 := hxy j.castSucc j.succ (Fin.castSucc_lt_succ j)
+      have h2 := hxy j.castSucc j.succ (Fin.castSucc_lt_succ)
       simp only [Fin.val_castSucc] at h1
       simpa using h1.trans h2
     have hx : ∀ i : Fin (m + 1), x i = i := fun i ↦
       le_antisymm (Nat.lt_succ_iff.1 (h i).1) (hlow i)
     refine ⟨⟨fun i ↦ ⟨hx _, ?_⟩, hx _⟩, (h (Fin.last m)).2⟩
     have h1 := (h i.castSucc).2
-    have h2 := hxy i.castSucc i.succ (Fin.castSucc_lt_succ i)
+    have h2 := hxy i.castSucc i.succ (Fin.castSucc_lt_succ)
     have h3 := hx i.succ
     simp only [Fin.val_castSucc, Fin.val_succ] at h1 h3
     omega
@@ -412,7 +413,8 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
   have hdiff : A₁ \ {ω | N (b (Fin.last m)).toNNReal ω = m} =
       A₁ ∩ {ω | m + 1 ≤ N (b (Fin.last m)).toNNReal ω} := by
     ext ω
-    have hmo := hP.mono ω (hab' (Fin.last m))
+    have hmo : N (a (Fin.last m)).toNNReal ω ≤ N (b (Fin.last m)).toNNReal ω :=
+      hP.mono ω (hab' (Fin.last m))
     constructor
     · rintro ⟨h1, h2⟩
       have h3 : N (a (Fin.last m)).toNNReal ω = m := h1.2
