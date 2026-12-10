@@ -103,7 +103,7 @@ theorem comp (h : IsBrownianFamily B ℱ μ) {e : K → J} (he : Function.Inject
         (fun (x : J → ℝ≥0 → ℝ) k ↦ x (e k)) ∘ (fun ω j u ↦ B j (s + u) ω - B j s ω) from rfl,
       ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono
-      (measurable_pi_lambda _ fun k ↦ measurable_pi_apply (e k)).comap_le
+      (measurable_pi_iff.mpr fun k ↦ measurable_pi_apply (e k)).comap_le
 
 /-- Two distinct members form a Brownian family on `Fin 2`. -/
 theorem pair (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
