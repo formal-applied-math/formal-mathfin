@@ -52,7 +52,7 @@ condition on, and the statements which need a probability measure assume `P (ali
 
 * [Y. Ito, *AFP Actuarial Mathematics*][ItoAFPActuarial], theory `Survival_Model`
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life
-  Contingent Risks*][DicksonHardyWaters2013], §§3.2–3.3
+  Contingent Risks*][DicksonHardyWaters2013], §§2.2–2.5
 
 ## Tags
 

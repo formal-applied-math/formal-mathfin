@@ -50,7 +50,7 @@ cash flows after `k`. It satisfies
 ## References
 
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life
-  Contingent Risks*][DicksonHardyWaters2013], Chapter 7 (policy values)
+  Contingent Risks*][DicksonHardyWaters2013], §7.4 (policy values)
 * [Bowers and others, *Actuarial Mathematics*][BowersEtAl], Chapter 8
 
 ## Tags

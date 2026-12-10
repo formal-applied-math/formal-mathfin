@@ -23,7 +23,7 @@ the conditional measure `P[|alive x]`.
   (`completeExpectation_eq_integral_survive`): the layer-cake formula of the future lifetime, whose
   tail `P(T(x) > t ∣ X > x)` is `tpₓ` by definition.
 * The **temporary complete expectation** `e̊_{x:n} = E[min(T(x), n)]` is `∫₀ⁿ tpₓ dt`
-  (`temporaryCompleteExpectation_eq`), for every lifetime.
+  (`temporaryCompleteExpectation_eq`), for a life that can reach age `x`.
 * The **temporary curtate expectation** `e_{x:n} = E[min(K(x), n)]` is `∑_{k=1}^{n} kpₓ`
   (`temporaryCurtateExpectation_eq`), and the **curtate expectation** `eₓ = E[K(x)]` is
   `∑_{k≥1} kpₓ` (`hasSum_survive_curtateExpectation`), the series being its limit. The two curtate
@@ -31,7 +31,7 @@ the conditional measure `P[|alive x]`.
 
 The complete and curtate expectations are Bochner integrals, so the statements assume the
 integrability of `T(x)` (resp. `K(x)`), that is, a finite expectation of life; the temporary
-expectations are expectations of bounded variables and assume nothing.
+expectations are expectations of bounded variables and need no integrability.
 
 ## Main definitions
 
@@ -51,7 +51,7 @@ expectations are expectations of bounded variables and assume nothing.
 
 * [Y. Ito, *AFP Actuarial Mathematics*][ItoAFPActuarial], theory `Survival_Model`
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life
-  Contingent Risks*][DicksonHardyWaters2013], §3.5
+  Contingent Risks*][DicksonHardyWaters2013], §§2.4–2.5
 
 ## Tags
 
