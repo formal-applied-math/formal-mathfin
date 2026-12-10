@@ -70,26 +70,29 @@ theorem integral_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleM
     integral_adapted_mul_compensated_eq_zero N (V.2.markMeasurable b hb) (V.2.markFinite b hb)
       (V.2.adapted b hb)
 
-/-- **Conditionally mean-zero increments.** If every box of the marked simple integrand `V` starts
-at or after `s`, the integral `∫ V dÑ` has zero conditional expectation given the past `𝓕_s`:
-each term `φ_b · Ñ((s_b, t_b] × A_b)` has `φ_b` adapted at `s_b ≥ s`, so against any `𝓕_s` event
-`F` the product `𝟙_F φ_b` is still adapted at `s_b` and the term integrates to zero. -/
-theorem condExp_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) {s : ℝ}
-    (hs : ∀ b ∈ V.1.support, s ≤ b.1) :
-    P[intSum N V | N.pastFiltration s] =ᵐ[P] 0 := by
+/-- **An integrable function whose integral vanishes over every event of a sub-`σ`-algebra has
+zero conditional expectation.** -/
+theorem condExp_eq_zero_of_setIntegral_eq_zero {m : MeasurableSpace Ω}
+    (hm : m ≤ (inferInstance : MeasurableSpace Ω)) {f : Ω → ℝ} (hf : Integrable f P)
+    (h : ∀ F, MeasurableSet[m] F → ∫ ω in F, f ω ∂P = 0) : P[f | m] =ᵐ[P] 0 := by
   symm
-  refine ae_eq_condExp_of_forall_setIntegral_eq (N.pastFiltration.le s)
-    ((memLp_intSum N V).integrable one_le_two) (fun _ _ _ ↦ integrableOn_zero) ?_
-    (aestronglyMeasurable_zero)
-  intro F hF _
+  exact ae_eq_condExp_of_forall_setIntegral_eq hm hf (fun _ _ _ ↦ integrableOn_zero)
+    (fun F hF _ ↦ by simp [h F hF]) aestronglyMeasurable_zero
+
+/-- **The elementary integral has zero integral over every past event.** If every box of the marked
+simple integrand `V` starts at or after `s`, then `∫_F ∫ V dÑ dP = 0` for every `F` in the past
+`𝓕_s`: against `F` the product `𝟙_F φ_b` of each coefficient is still adapted at the box start
+`s_b ≥ s`, so the term `φ_b · Ñ((s_b, t_b] × A_b)` integrates to zero. -/
+theorem setIntegral_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) {s : ℝ}
+    (hs : ∀ b ∈ V.1.support, s ≤ b.1) {F : Set Ω} (hF : MeasurableSet[N.pastFiltration s] F) :
+    ∫ ω in F, intSum N V ω ∂P = 0 := by
   have hFm : MeasurableSet F := N.pastFiltration.le s _ hF
   have hrw : intSum N V
       = fun ω ↦ ∑ b ∈ V.1.support, V.1 b ω * N.compensated (indexBox b) ω := by
     funext ω; simp only [intSum, Finsupp.sum, Finset.sum_apply]
-  simp only [Pi.zero_apply, integral_zero]
   rw [hrw, integral_finsetSum _ fun b hb ↦
     ((memLp_intTerm N V hb).integrable one_le_two).integrableOn]
-  refine (Finset.sum_eq_zero fun b hb ↦ ?_).symm
+  refine Finset.sum_eq_zero fun b hb ↦ ?_
   have hFb : MeasurableSet[N.pastFiltration b.1] F := N.pastFiltration.mono (hs b hb) _ hF
   rw [← integral_indicator hFm]
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_))
@@ -98,6 +101,14 @@ theorem condExp_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleMo
   by_cases h : ω ∈ F
   · simp only [Set.indicator_of_mem h]; rfl
   · simp only [Set.indicator_of_notMem h, zero_mul]
+
+/-- **Conditionally mean-zero increments.** If every box of the marked simple integrand `V` starts
+at or after `s`, the integral `∫ V dÑ` has zero conditional expectation given the past `𝓕_s`. -/
+theorem condExp_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) {s : ℝ}
+    (hs : ∀ b ∈ V.1.support, s ≤ b.1) :
+    P[intSum N V | N.pastFiltration s] =ᵐ[P] 0 :=
+  condExp_eq_zero_of_setIntegral_eq_zero (N.pastFiltration.le s)
+    ((memLp_intSum N V).integrable one_le_two) fun _ hF ↦ setIntegral_intSum_eq_zero N V hs hF
 
 /-! ### The extension to the `L²` closure -/
 

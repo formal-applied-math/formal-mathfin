@@ -74,6 +74,7 @@ public import MathFin.Probability.Jumps.PoissonCompensatedSimpleIntegrand
 public import MathFin.Probability.Jumps.PoissonCompensatedIntegralOperator
 public import MathFin.Probability.Jumps.PoissonCompensatedMartingale
 public import MathFin.Probability.Jumps.PoissonCompensatedJumpQV
+public import MathFin.Probability.Jumps.PoissonCompensatedClip
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFin.Probability.Brownian.Ito.ItoProcessQV
 public import MathFin.Probability.Gaussian.GaussianMoments
