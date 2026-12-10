@@ -210,9 +210,9 @@ theorem cond_curtate_eq [IsProbabilityMeasure P] (hX : Measurable X)
     ext ω
     simp only [Set.mem_setOf_eq, Set.mem_sdiff, not_le]
     omega
-  rw [hset, measureReal_sdiff
-      (fun ω (h : k + 1 ≤ curtateLifetime X x ω) ↦ (Nat.le_succ k).trans h)
-      (measurableSet_le measurable_const hK),
+  have hsub : {ω | k + 1 ≤ curtateLifetime X x ω} ⊆ {ω | k ≤ curtateLifetime X x ω} :=
+    fun ω h ↦ (Nat.le_succ k).trans h
+  rw [hset, measureReal_sdiff hsub (measurableSet_le measurable_const hK),
     cond_curtate_ge hX hna x k, cond_curtate_ge hX hna x (k + 1),
     dieDeferred_eq_die_sub hX x k.cast_nonneg zero_le_one, die, die]
   push_cast
@@ -244,7 +244,7 @@ theorem hasSum_cond_curtate [IsProbabilityMeasure P] (hX : Measurable X) {x : �
       show (⋃ k : ℕ, {ω | curtateLifetime X x ω = k}) = Set.univ from
         Set.iUnion_eq_univ_iff.2 fun ω ↦ ⟨_, rfl⟩]
     exact measure_univ
-  have hne : ∑' k : ℕ, (P[|alive X x]) {ω | curtateLifetime X x ω = k} ≠ ∞ := by
+  have hne : ∑' k : ℕ, (P[|alive X x]) {ω | curtateLifetime X x ω = k} ≠ ⊤ := by
     rw [htsum]
     exact ENNReal.one_ne_top
   have hs := ENNReal.summable_toReal hne

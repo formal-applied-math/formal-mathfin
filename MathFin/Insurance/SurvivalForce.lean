@@ -133,7 +133,9 @@ theorem forceOfMortality_eq_of_survivalFunction_eq {μ : ℝ → ℝ} (hμ : Con
     Filter.eventually_of_mem (Ioi_mem_nhds hu) fun s hs ↦ by
       simp only [hS s (le_of_lt (show 0 < s from hs))]
   have h : HasDerivAt (fun s ↦ Real.log (survivalFromForce μ s)) (-μ u) u := by
-    simpa using (force_eq_neg_log_deriv_survival u hμ).neg
+    convert (force_eq_neg_log_deriv_survival u hμ).neg using 1
+    funext s
+    simp
   rw [forceOfMortality, hev.deriv_eq, h.deriv, neg_neg]
 
 /-- **Gompertz law as a survival model**: for a lifetime whose survival function is the Gompertz
