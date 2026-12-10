@@ -245,7 +245,8 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.withDensity_exp_exists_ge
       _ = _ := gaussianReal_Ici_eq_ofReal_Phi hT _ _
   -- the part where it ends below `β`
   have hP2 : (Q.withDensity fun ω ↦ h (Y T ω)) (C ∩ {ω | Y T ω < β})
-      = ENNReal.ofReal (Real.exp (2 * ν * β)) * ENNReal.ofReal (Phi ((-ν * T - β) / Real.sqrt T)) := by
+      = ENNReal.ofReal (Real.exp (2 * ν * β))
+          * ENNReal.ofReal (Phi ((-ν * T - β) / Real.sqrt T)) := by
     rw [withDensity_apply' _ _, Set.inter_comm, ← Measure.restrict_restrict hA]
     calc ∫⁻ ω in {ω | Y T ω < β}, h (Y T ω) ∂(Q.restrict C)
         = ∫⁻ y in Set.Iio β, h y ∂((Q.restrict C).map (Y T)) :=

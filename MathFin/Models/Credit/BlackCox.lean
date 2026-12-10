@@ -33,7 +33,8 @@ reflection factor `barrierReflection V_0 K μ` (`Models/BlackScholes/BarrierRefl
 ## Main results
 
 * `prob_exists_pathAssets_le_eq_blackCoxPD`: the probability that the geometric Brownian motion
-  `pathAssets V_0 m σ B` reaches the barrier `K e^{γ s}` before `T` is `blackCoxPD V_0 K (m − γ) σ T`.
+  `pathAssets V_0 m σ B` reaches the barrier `K e^{γ s}` before `T` is
+  `blackCoxPD V_0 K (m − γ) σ T`.
 * `prob_exists_pathAssets_lt_eq_blackCoxPD`: the same for the strict inequality.
 * `kmvPD_le_blackCoxPD`: first passage is at least as likely as default at maturity.
 
