@@ -46,7 +46,7 @@ variable {T : Measure ℝ} [IsProbabilityMeasure T]
 /-! ### The rotation of the circle -/
 
 /-- A set squeezed between `Y` and `Y` plus one point has the measure of `Y`. -/
-private lemma volume_eq_of_subset_insert {X Y : Set ℝ} {a : ℝ} (h : X ⊆ insert a Y) (h' : Y ⊆ X) :
+lemma volume_eq_of_subset_insert {X Y : Set ℝ} {a : ℝ} (h : X ⊆ insert a Y) (h' : Y ⊆ X) :
     volume X = volume Y :=
   le_antisymm ((measure_mono h).trans
     (by rw [insert_eq]; exact (measure_union_le _ _).trans (by simp))) (measure_mono h')
@@ -125,7 +125,7 @@ theorem hasLaw_quantile_fract (k j : ℕ) :
 /-! ### The grid sum -/
 
 /-- Cyclic shifts permute `range k`. -/
-private lemma sum_range_mod_add (k n : ℕ) [NeZero k] (h : ℕ → ℝ) :
+lemma sum_range_mod_add (k n : ℕ) [NeZero k] (h : ℕ → ℝ) :
     ∑ j ∈ Finset.range k, h ((n + j) % k) = ∑ i ∈ Finset.range k, h i := by
   rw [Finset.sum_range, Finset.sum_range]
   refine (Finset.sum_congr rfl fun j _ ↦ ?_).trans
@@ -134,7 +134,7 @@ private lemma sum_range_mod_add (k n : ℕ) [NeZero k] (h : ℕ → ℝ) :
 
 /-- Off the grid `{m / k}`, the rotated grid `frac (w + j / k)`, `j < k`, is the grid
 `(i + θ) / k`, `i < k`, for some `θ ∈ (0, 1)`. -/
-private lemma sum_fract_grid {k : ℕ} (hk : 0 < k) {w : ℝ} (hw0 : 0 < w) (hw1 : w < 1)
+lemma sum_fract_grid {k : ℕ} (hk : 0 < k) {w : ℝ} (hw0 : 0 < w) (hw1 : w < 1)
     (hnat : ∀ m : ℕ, w ≠ m / k) (g : ℝ → ℝ) :
     ∃ θ : ℝ, 0 < θ ∧ θ < 1 ∧ ∑ j ∈ Finset.range k, g (Int.fract (w + j / k)) =
       ∑ i ∈ Finset.range k, g ((i + θ) / k) := by
@@ -161,7 +161,7 @@ private lemma sum_fract_grid {k : ℕ} (hk : 0 < k) {w : ℝ} (hw0 : 0 < w) (hw1
 
 /-- **Riemann sums of monotone functions.** For `f` monotone on `[0, 1]`, the sample at one
 point per cell `[i/k, (i+1)/k]` differs from `k ∫₀¹ f` by at most `f 1 - f 0`. -/
-private lemma abs_sum_sub_le_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Icc 0 1)) {k : ℕ}
+lemma abs_sum_sub_le_of_monotoneOn {f : ℝ → ℝ} (hf : MonotoneOn f (Icc 0 1)) {k : ℕ}
     (hk : 0 < k) {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) :
     |∑ i ∈ Finset.range k, f ((i + θ) / k) - k * ∫ x in (0 : ℝ)..1, f x| ≤ f 1 - f 0 := by
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk

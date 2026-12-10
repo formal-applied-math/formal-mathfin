@@ -45,7 +45,7 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Set Filter
 
 /-- `F ∗ F` is carried by `[2a, 2b]` when `F` is carried by `[a, b]`. -/
-private lemma conv_self_carried {F : Measure ℝ} {a b : ℝ}
+lemma conv_self_compl_Icc_null {F : Measure ℝ} {a b : ℝ}
     (hab : F (Icc a b)ᶜ = 0) : (F ∗ F) (Icc (2 * a) (2 * a + 2 * (b - a)))ᶜ = 0 := by
   have hab' : ∀ᵐ x ∂F, x ∈ Icc a b := ae_iff.2 hab
   have hmem : ∀ᵐ p ∂(F.prod F), p.1 + p.2 ∈ Icc (2 * a) (2 * a + 2 * (b - a)) := by
@@ -65,7 +65,7 @@ theorem eventually_completelyMixable_of_absolutelyContinuous {F : Measure ℝ}
     ⟨by rw [Measure.conv, Measure.map_apply measurable_add MeasurableSet.univ]; simp⟩
   have hF : F (Icc a (a + (b - a)))ᶜ = 0 := by rwa [add_sub_cancel]
   obtain ⟨N0, hN0⟩ := eventually_atTop.1
-    ((jointlyMixable_of_uniform_piece (conv_self_carried hab) hF hH hq hU).mono fun N h ↦
+    ((jointlyMixable_of_uniform_piece (conv_self_compl_Icc_null hab) hF hH hq hU).mono fun N h ↦
       completelyMixable_two_mul_add_one_of_conv h)
   refine eventually_atTop.2 ⟨4 * N0 + 3, fun n hn ↦ ?_⟩
   obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' n

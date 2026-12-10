@@ -88,6 +88,11 @@ instance isProbabilityMeasure_volume_restrict_Ioo_zero_one :
     IsProbabilityMeasure (volume.restrict (Ioo (0 : ℝ) 1)) :=
   ⟨by simp⟩
 
+/-- The uniform law on `(0, 1]` is a probability measure. -/
+instance isProbabilityMeasure_volume_restrict_Ioc_zero_one :
+    IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) :=
+  ⟨by simp⟩
+
 variable {μ : Measure ℝ} {p x : ℝ}
 
 /-! ### The Galois connection with the CDF -/

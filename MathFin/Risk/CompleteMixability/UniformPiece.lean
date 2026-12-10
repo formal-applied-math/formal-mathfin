@@ -63,11 +63,10 @@ open scoped ENNReal
 /-- The uniform law on `(0, 1)`. -/
 local notation "𝕌" => (volume.restrict (Ioo (0 : ℝ) 1) : Measure ℝ)
 
-private instance : IsProbabilityMeasure 𝕌 := ⟨by simp⟩
-
 /-! ### Uniform laws -/
 
-private lemma measurePreserving_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 - x) 𝕌 𝕌 := by
+/-- The reflection `x ↦ 1 - x` preserves the uniform law on `(0, 1)`. -/
+lemma measurePreserving_uniformIoo_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 - x) 𝕌 𝕌 := by
   have h := ((volume : Measure ℝ).measurePreserving_sub_left (1 : ℝ)).restrict_preimage
     (measurableSet_Ioo : MeasurableSet (Ioo (0 : ℝ) 1))
   have hpre : (fun x : ℝ ↦ 1 - x) ⁻¹' Ioo (0 : ℝ) 1 = Ioo 0 1 := by
@@ -76,28 +75,32 @@ private lemma measurePreserving_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 -
     constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
   rwa [hpre] at h
 
-private lemma map_affine_Ioo (A L : ℝ) (hL : 0 < L) :
+/-- The uniform law on `(0, 1)` maps onto the uniform law on `[A, A + L]` under
+`v ↦ A + L v`. -/
+lemma map_uniformIoo_affine (A L : ℝ) (hL : 0 < L) :
     (𝕌).map (fun v ↦ A + L * v) = volume[|Icc A (A + L)] := by
   have h := map_affine_uniform (a := A) (b := A + L) (by linarith)
   rw [show (fun x : ℝ ↦ (A + L - A) * x + A) = fun x ↦ A + L * x by funext x; ring] at h
   rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc]
   exact h
 
-private lemma map_affine_Ioo_refl (A L : ℝ) (hL : 0 < L) :
+/-- The same under the reflected map `v ↦ A + L (1 - v)`. -/
+lemma map_uniformIoo_affine_one_sub (A L : ℝ) (hL : 0 < L) :
     (𝕌).map (fun v ↦ A + L * (1 - v)) = volume[|Icc A (A + L)] := by
   have h1 : (𝕌).map (fun v ↦ A + L * (1 - v)) = ((𝕌).map fun v ↦ 1 - v).map fun v ↦ A + L * v :=
     (Measure.map_map (g := fun v : ℝ ↦ A + L * v) (f := fun v : ℝ ↦ 1 - v) (by fun_prop)
       (by fun_prop)).symm
-  rw [h1, measurePreserving_one_sub.map_eq, map_affine_Ioo A L hL]
+  rw [h1, measurePreserving_uniformIoo_one_sub.map_eq, map_uniformIoo_affine A L hL]
 
-private lemma map_slot {A H : ℝ} (hH : 0 < H) (p : Bool) :
+/-- `map_uniformIoo_affine` and its reflection, indexed by a boolean `p`. -/
+lemma map_uniformIoo_affine_ite {A H : ℝ} (hH : 0 < H) (p : Bool) :
     (𝕌).map (fun v ↦ A + H * (if p then 1 - v else v)) = volume[|Icc A (A + H)] := by
   cases p
-  · simpa using map_affine_Ioo A H hH
-  · simpa using map_affine_Ioo_refl A H hH
+  · simpa using map_uniformIoo_affine A H hH
+  · simpa using map_uniformIoo_affine_one_sub A H hH
 
 /-- The two half-interval uniform laws add up to twice the uniform law on the interval. -/
-private lemma cond_add_cond {c H : ℝ} (hH : 0 < H) :
+lemma cond_Icc_add_cond_Icc {c H : ℝ} (hH : 0 < H) :
     volume[|Icc c (c + H)] + volume[|Icc (c - H) (c - H + H)] =
       (2 : ℝ≥0∞) • volume[|Icc (c - H) (c + H)] := by
   rw [sub_add_cancel]
@@ -121,9 +124,9 @@ private lemma cond_add_cond {c H : ℝ} (hH : 0 < H) :
   exact add_comm _ _
 
 /-- The rotation `u ↦ frac (r - u)` preserves the uniform law on `(0, 1)`. -/
-private lemma map_fract_sub (r : ℝ) : (𝕌).map (fun u ↦ Int.fract (r - u)) = 𝕌 := by
+lemma map_uniformIoo_fract_sub (r : ℝ) : (𝕌).map (fun u ↦ Int.fract (r - u)) = 𝕌 := by
   have h := (measurePreserving_fract_add (c := Int.fract r) (Int.fract_nonneg r)
-    (Int.fract_lt_one r)).comp measurePreserving_one_sub
+    (Int.fract_lt_one r)).comp measurePreserving_uniformIoo_one_sub
   have hfun : (fun u : ℝ ↦ Int.fract (r - u)) =
       (fun w ↦ Int.fract (w + Int.fract r)) ∘ fun u ↦ 1 - u := by
     funext u
@@ -135,56 +138,25 @@ private lemma map_fract_sub (r : ℝ) : (𝕌).map (fun u ↦ Int.fract (r - u))
 
 /-- The rotation, with the angle depending measurably on an independent parameter, still gives
 a uniform variable. -/
-private lemma map_fract_sub_prod {β : Type*} [MeasurableSpace β] (Pβ : Measure β)
+lemma map_prod_uniformIoo_fract_sub {β : Type*} [MeasurableSpace β] (Pβ : Measure β)
     [IsProbabilityMeasure Pβ] {δ : β → ℝ} (hδ : Measurable δ) :
     (Pβ.prod 𝕌).map (fun p ↦ Int.fract (δ p.1 - p.2)) = 𝕌 := by
   have h := (MeasurePreserving.id Pβ).skew_product (μc := 𝕌) (μd := 𝕌)
     (g := fun b u ↦ Int.fract (δ b - u))
     (measurable_fract.comp ((hδ.comp measurable_fst).sub measurable_snd))
-    (Filter.Eventually.of_forall fun b ↦ map_fract_sub (δ b))
+    (Filter.Eventually.of_forall fun b ↦ map_uniformIoo_fract_sub (δ b))
   exact ((measurePreserving_snd (μ := Pβ) (ν := 𝕌)).comp h).map_eq
 
-private lemma integral_id_unif : ∫ x, x ∂𝕌 = 1 / 2 := by
+/-- The uniform law on `(0, 1)` has mean `1 / 2`. -/
+lemma integral_id_uniformIoo : ∫ x, x ∂𝕌 = 1 / 2 := by
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
   norm_num [integral_id]
 
-/-! ### Projections of product measures -/
-
-private lemma map_comp_fst {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure ν] (F : α → γ)
-    (hF : Measurable F) : (μ.prod ν).map (fun z ↦ F z.1) = μ.map F := by
-  have h := Measure.map_map (μ := μ.prod ν) hF measurable_fst
-  rw [Measure.map_fst_prod, measure_univ, one_smul] at h
-  exact h.symm
-
-private lemma map_comp_snd {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (F : β → γ) (hF : Measurable F) :
-    (μ.prod ν).map (fun z ↦ F z.2) = ν.map F := by
-  have h := Measure.map_map (μ := μ.prod ν) hF measurable_snd
-  rw [Measure.map_snd_prod, measure_univ, one_smul] at h
-  exact h.symm
-
-private lemma integral_prod_fst {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure ν] (g : α → ℝ) (hg : Measurable g) :
-    ∫ z, g z.1 ∂(μ.prod ν) = ∫ x, g x ∂μ := by
-  have h := integral_map (μ := μ.prod ν) measurable_fst.aemeasurable (f := g)
-    hg.aestronglyMeasurable
-  rw [Measure.map_fst_prod, measure_univ, one_smul] at h
-  exact h.symm
-
-private lemma integral_prod_snd {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (g : β → ℝ) (hg : Measurable g) : ∫ z, g z.2 ∂(μ.prod ν) = ∫ x, g x ∂ν := by
-  have h := integral_map (μ := μ.prod ν) measurable_snd.aemeasurable (f := g)
-    hg.aestronglyMeasurable
-  rw [Measure.map_snd_prod, measure_univ, one_smul] at h
-  exact h.symm
-
 /-! ### The half-interval pairs -/
 
-/-- The sums over `ℓ < a` and `ℓ ≥ a` of a function of whether `ℓ < a`. -/
-private lemma sum_ite_lt {n a : ℕ} (h : a ≤ n) {M : Type*} [AddCommMonoid M] (x y : M) :
+/-- A sum over `Fin n` of a function of whether `ℓ < a` has `a` terms of the first value and
+`n - a` of the second. -/
+lemma sum_fin_ite_lt {n a : ℕ} (h : a ≤ n) {M : Type*} [AddCommMonoid M] (x y : M) :
     ∑ ℓ : Fin n, (if ℓ.val < a then x else y) = a • x + (n - a) • y := by
   rw [Fin.sum_univ_eq_sum_range (fun i ↦ if i < a then x else y) n, Finset.sum_ite,
     Finset.sum_const, Finset.sum_const]
@@ -233,12 +205,12 @@ private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω
     · have : Prod.mk ω₀ ⁻¹' (blk c H a ℓ p ⁻¹' B) =
           (fun v ↦ c + H * (if p then 1 - v else v)) ⁻¹' B := by
         ext v; simp [blk, h]
-      rw [this, ← Measure.map_apply (hmv c) hB, map_slot hH p]
+      rw [this, ← Measure.map_apply (hmv c) hB, map_uniformIoo_affine_ite hH p]
       simp [h]
     · have : Prod.mk ω₀ ⁻¹' (blk c H a ℓ p ⁻¹' B) =
           (fun v ↦ (c - H) + H * (if p then 1 - v else v)) ⁻¹' B := by
         ext v; simp [blk, h]
-      rw [this, ← Measure.map_apply (hmv (c - H)) hB, map_slot hH p]
+      rw [this, ← Measure.map_apply (hmv (c - H)) hB, map_uniformIoo_affine_ite hH p]
       simp [h]
   rw [Measure.map_apply hm hB, Measure.prod_apply (hm hB), lintegral_congr hin,
     lintegral_add_left (measurable_const.indicator hA), lintegral_indicator_const hA,
@@ -266,7 +238,7 @@ private lemma sum_map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measur
       Measurable.ite (hA ℓ) measurable_const measurable_const, ← hmean]
     refine lintegral_congr_ae ?_
     filter_upwards [ha2] with ω hω
-    rw [sum_ite_lt hω]
+    rw [sum_fin_ite_lt hω]
     simp
   have hσ' : ∑ ℓ : Fin (2 * s), P₀ {ω | ℓ.val < a ω}ᶜ = s := by
     have h2 : ∑ ℓ : Fin (2 * s), (P₀ {ω | ℓ.val < a ω} + P₀ {ω | ℓ.val < a ω}ᶜ) =
@@ -281,29 +253,27 @@ private lemma sum_map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measur
   simp only [Fintype.sum_bool, map_blk P₀ hH ha]
   simp only [← two_smul ℝ≥0∞, ← Finset.smul_sum, Finset.sum_add_distrib, ← Finset.sum_smul, hσ,
     hσ']
-  rw [← smul_add, cond_add_cond hH, smul_smul, smul_smul]
+  rw [← smul_add, cond_Icc_add_cond_Icc hH, smul_smul, smul_smul]
   congr 1
   push_cast
   ring
 
 /-! ### Laws carried by an interval -/
 
-private lemma ae_mem_Icc_of_carried {T : Measure ℝ} {α R : ℝ} (hT : T (Icc α (α + R))ᶜ = 0) :
-    ∀ᵐ x ∂T, x ∈ Icc α (α + R) :=
-  ae_iff.2 hT
-
-private lemma integrable_id_of_carried {T : Measure ℝ} [IsFiniteMeasure T] {α R : ℝ}
+/-- A finite law carried by an interval has an integrable identity. -/
+lemma integrable_id_of_compl_Icc_null {T : Measure ℝ} [IsFiniteMeasure T] {α R : ℝ}
     (hT : T (Icc α (α + R))ᶜ = 0) : Integrable (fun x : ℝ ↦ x) T :=
   Integrable.of_bound aestronglyMeasurable_id (|α| + |α + R|)
-    ((ae_mem_Icc_of_carried hT).mono fun x hx ↦ by
+    ((ae_iff.2 hT : ∀ᵐ x ∂T, x ∈ Icc α (α + R)).mono fun x hx ↦ by
       rw [Real.norm_eq_abs, abs_le]
       constructor <;>
         linarith [abs_nonneg α, abs_nonneg (α + R), neg_abs_le α, le_abs_self (α + R), hx.1, hx.2])
 
-private lemma integral_mem_Icc_of_carried {T : Measure ℝ} [IsProbabilityMeasure T] {α R : ℝ}
+/-- The mean of a probability law carried by an interval lies in the interval. -/
+lemma integral_id_mem_Icc_of_compl_Icc_null {T : Measure ℝ} [IsProbabilityMeasure T] {α R : ℝ}
     (hT : T (Icc α (α + R))ᶜ = 0) : ∫ x, x ∂T ∈ Icc α (α + R) := by
-  have hint := integrable_id_of_carried hT
-  have hae := ae_mem_Icc_of_carried hT
+  have hint := integrable_id_of_compl_Icc_null hT
+  have hae : ∀ᵐ x ∂T, x ∈ Icc α (α + R) := ae_iff.2 hT
   constructor
   · simpa using integral_mono_ae (integrable_const α) hint (hae.mono fun x hx ↦ hx.1)
   · simpa using integral_mono_ae hint (integrable_const (α + R)) (hae.mono fun x hx ↦ hx.2)
@@ -352,7 +322,7 @@ private lemma integrable_qT_fract (T : Measure ℝ) [IsProbabilityMeasure T] {α
   have := (integrable_map_measure (μ := 𝕌) (f := fun w : ℝ ↦ qT T (Int.fract (w + j / k)))
     (g := fun x : ℝ ↦ x) aestronglyMeasurable_id hm.aemeasurable).1
   rw [map_qT_fract] at this
-  exact this (integrable_id_of_carried hT)
+  exact this (integrable_id_of_compl_Icc_null hT)
 
 private lemma integral_qT_fract (T : Measure ℝ) [IsProbabilityMeasure T] (k j : ℕ) :
     ∫ w, qT T (Int.fract (w + j / k)) ∂𝕌 = ∫ x, x ∂T := by
@@ -422,8 +392,8 @@ private lemma ae_shortfall_le {α R β L : ℝ} (hT : T (Icc α (α + R))ᶜ = 0
     ∀ᵐ b ∂((𝕌).prod E), |shortfall T E k b| ≤ R + L := by
   have h1 : ∀ᵐ w ∂𝕌, |gridSum T k w - k * ∫ x, x ∂T| ≤ R := abs_gridSum_sub_le T hT hk
   have h2 : ∀ᵐ y ∂E, |y - ∫ x, x ∂E| ≤ L := by
-    have hm := integral_mem_Icc_of_carried hE
-    filter_upwards [ae_mem_Icc_of_carried hE] with y hy
+    have hm := integral_id_mem_Icc_of_compl_Icc_null hE
+    filter_upwards [(ae_iff.2 hE : ∀ᵐ y ∂E, y ∈ Icc β (β + L))] with y hy
     rw [abs_le]
     constructor <;> linarith [hy.1, hy.2, hm.1, hm.2]
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae h1,
@@ -476,10 +446,11 @@ end Core
 private lemma map_fract_shiftOf (T E : Measure ℝ) [IsProbabilityMeasure T]
     [IsProbabilityMeasure E] (k : ℕ) (H : ℝ) :
     (((𝕌).prod E).prod 𝕌).map (fun ω ↦ Int.fract (shiftOf T E k H ω)) = 𝕌 :=
-  map_fract_sub_prod ((𝕌).prod E) (δ := fun b ↦ shortfall T E k b / (2 * H))
+  map_prod_uniformIoo_fract_sub ((𝕌).prod E) (δ := fun b ↦ shortfall T E k b / (2 * H))
     ((measurable_shortfall T E k).div_const _)
 
-private lemma integrable_id_unif : Integrable (fun x : ℝ ↦ x) 𝕌 :=
+/-- The identity is integrable for the uniform law on `(0, 1)`. -/
+lemma integrable_id_uniformIoo : Integrable (fun x : ℝ ↦ x) 𝕌 :=
   Integrable.of_bound aestronglyMeasurable_id 1
     ((ae_restrict_mem measurableSet_Ioo).mono fun x hx ↦ by
       rw [Real.norm_eq_abs, abs_le]
@@ -504,11 +475,15 @@ private lemma integral_shortfall {k : ℕ} :
       (integrable_gridSum T hT k)
   have h2 : Integrable (fun b : ℝ × ℝ ↦ b.2) ((𝕌).prod E) :=
     (measurePreserving_snd (μ := 𝕌) (ν := E)).integrable_comp_of_integrable
-      (integrable_id_of_carried hE)
-  have e1 : ∫ b : ℝ × ℝ, gridSum T k b.1 ∂((𝕌).prod E) = k * ∫ x, x ∂T :=
-    (integral_prod_fst 𝕌 E (gridSum T k) (measurable_gridSum T k)).trans (integral_gridSum T hT k)
-  have e2 : ∫ b : ℝ × ℝ, b.2 ∂((𝕌).prod E) = ∫ x, x ∂E :=
-    integral_prod_snd 𝕌 E (fun y ↦ y) measurable_id
+      (integrable_id_of_compl_Icc_null hE)
+  have e1 : ∫ b : ℝ × ℝ, gridSum T k b.1 ∂((𝕌).prod E) = k * ∫ x, x ∂T := by
+    have h := integral_fun_fst (μ := 𝕌) (ν := E) (gridSum T k)
+    rw [probReal_univ, one_smul] at h
+    exact h.trans (integral_gridSum T hT k)
+  have e2 : ∫ b : ℝ × ℝ, b.2 ∂((𝕌).prod E) = ∫ x, x ∂E := by
+    have h := integral_fun_snd (μ := 𝕌) (ν := E) (fun y : ℝ ↦ y)
+    rw [probReal_univ, one_smul] at h
+    exact h
   have hA : Integrable (fun b : ℝ × ℝ ↦ (k : ℝ) * ∫ x, x ∂T - gridSum T k b.1) ((𝕌).prod E) :=
     (integrable_const _).sub h1
   have hB : Integrable
@@ -524,7 +499,7 @@ private lemma integrable_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
   (((measurePreserving_fst (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
     (integrable_shortfall hT hE hk)).div_const _).sub
     ((measurePreserving_snd (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
-      integrable_id_unif)
+      integrable_id_uniformIoo)
 
 private lemma integral_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
     ∫ ω, shiftOf T E k H ω ∂(((𝕌).prod E).prod 𝕌) = -(1 / 2) := by
@@ -533,12 +508,15 @@ private lemma integral_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
       (integrable_shortfall hT hE hk)
   have h2 : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦ ω.2) (((𝕌).prod E).prod 𝕌) :=
     (measurePreserving_snd (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
-      integrable_id_unif
-  have e1 : ∫ ω : (ℝ × ℝ) × ℝ, shortfall T E k ω.1 ∂(((𝕌).prod E).prod 𝕌) = 0 :=
-    (integral_prod_fst ((𝕌).prod E) 𝕌 (shortfall T E k) (measurable_shortfall T E k)).trans
-      (integral_shortfall hT hE)
-  have e2 : ∫ ω : (ℝ × ℝ) × ℝ, ω.2 ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 :=
-    (integral_prod_snd ((𝕌).prod E) 𝕌 (fun y ↦ y) measurable_id).trans integral_id_unif
+      integrable_id_uniformIoo
+  have e1 : ∫ ω : (ℝ × ℝ) × ℝ, shortfall T E k ω.1 ∂(((𝕌).prod E).prod 𝕌) = 0 := by
+    have h := integral_fun_fst (μ := (𝕌).prod E) (ν := 𝕌) (shortfall T E k)
+    rw [probReal_univ, one_smul] at h
+    exact h.trans (integral_shortfall hT hE)
+  have e2 : ∫ ω : (ℝ × ℝ) × ℝ, ω.2 ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 := by
+    have h := integral_fun_snd (μ := (𝕌).prod E) (ν := 𝕌) (fun y : ℝ ↦ y)
+    rw [probReal_univ, one_smul] at h
+    exact h.trans integral_id_uniformIoo
   unfold shiftOf
   rw [integral_sub (h1.div_const _) h2, integral_div, e1, e2]
   simp
@@ -551,7 +529,7 @@ private lemma integral_fract_shiftOf (k : ℕ) (H : ℝ) :
   have h := integral_map (μ := ((𝕌).prod E).prod 𝕌) hm.aemeasurable (f := fun x : ℝ ↦ x)
     aestronglyMeasurable_id
   rw [map_fract_shiftOf] at h
-  exact h.symm.trans integral_id_unif
+  exact h.symm.trans integral_id_uniformIoo
 
 /-- The number of upward pairs has mean `s`. -/
 private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
@@ -609,7 +587,7 @@ private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
   set P : Measure (((ℝ × ℝ) × ℝ) × ℝ) := P₀.prod 𝕌
   let U : Measure ℝ := volume[|Icc (c - H) (c + H)]
   have hmU : (𝕌).map (fun v ↦ c - H + 2 * H * v) = U := by
-    have := map_affine_Ioo (c - H) (2 * H) (by linarith)
+    have := map_uniformIoo_affine (c - H) (2 * H) (by linarith)
     rwa [show c - H + 2 * H = c + H by ring] at this
   let X : ((Fin k ⊕ Bool) ⊕ (Fin (2 * s) × Bool)) → (((ℝ × ℝ) × ℝ) × ℝ) → ℝ :=
     Sum.elim (Sum.elim (fun j ω ↦ qT T (Int.fract (ω.1.1.1 + ((j : ℕ) : ℝ) / k)))
@@ -627,30 +605,40 @@ private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
           (measurable_fract.comp ((measurable_shiftOf T E k H).comp measurable_fst)))
     · exact measurable_blk (measurable_posCount T E k H s) q.1 q.2
   have hYm : Measurable fun ω : (((ℝ × ℝ) × ℝ) × ℝ) ↦ ω.1.1.2 := by fun_prop
-  have hYlaw : P.map (fun ω ↦ ω.1.1.2) = E := by
-    rw [map_comp_fst P₀ 𝕌 (fun z ↦ z.1.2) (by fun_prop),
-      map_comp_fst P₁ 𝕌 (fun z ↦ z.2) (by fun_prop),
-      map_comp_snd 𝕌 E (fun y ↦ y) measurable_id, Measure.map_id']
+  -- the coordinates of `P` are independent, with laws `𝕌`, `E`, `𝕌`, `𝕌`
+  have hπ0 : MeasurePreserving (fun ω : (((ℝ × ℝ) × ℝ) × ℝ) ↦ ω.1) P P₀ :=
+    measurePreserving_fst (μ := P₀) (ν := 𝕌)
+  have hπ1 : MeasurePreserving (fun z : (ℝ × ℝ) × ℝ ↦ z.1) P₀ P₁ :=
+    measurePreserving_fst (μ := P₁) (ν := 𝕌)
+  have hπ2 : MeasurePreserving (fun z : (ℝ × ℝ) × ℝ ↦ z.2) P₀ 𝕌 :=
+    measurePreserving_snd (μ := P₁) (ν := 𝕌)
+  have hπ3 : MeasurePreserving (fun b : ℝ × ℝ ↦ b.1) P₁ 𝕌 :=
+    measurePreserving_fst (μ := 𝕌) (ν := E)
+  have hπ4 : MeasurePreserving (fun b : ℝ × ℝ ↦ b.2) P₁ E :=
+    measurePreserving_snd (μ := 𝕌) (ν := E)
+  have hYlaw : P.map (fun ω ↦ ω.1.1.2) = E := (hπ4.comp (hπ1.comp hπ0)).map_eq
   have hgl (j : Fin k) : P.map (X (Sum.inl (Sum.inl j))) = T := by
     show P.map (fun ω ↦ qT T (Int.fract (ω.1.1.1 + ((j : ℕ) : ℝ) / k))) = T
-    rw [map_comp_fst P₀ 𝕌 (fun z ↦ qT T (Int.fract (z.1.1 + ((j : ℕ) : ℝ) / k)))
-        ((hgrid_m j).comp (measurable_fst.comp measurable_fst)),
-      map_comp_fst P₁ 𝕌 (fun b ↦ qT T (Int.fract (b.1 + ((j : ℕ) : ℝ) / k)))
-        ((hgrid_m j).comp measurable_fst),
-      map_comp_fst 𝕌 E (fun w ↦ qT T (Int.fract (w + ((j : ℕ) : ℝ) / k))) (hgrid_m j)]
+    have hπ := hπ3.comp (hπ1.comp hπ0)
+    refine (Measure.map_map (g := fun w : ℝ ↦ qT T (Int.fract (w + ((j : ℕ) : ℝ) / k)))
+      (hgrid_m j) hπ.measurable).symm.trans ?_
+    rw [hπ.map_eq]
     exact map_qT_fract T k j
   have hrot (p : Bool) : P.map (X (Sum.inl (Sum.inr p))) = U := by
     cases p
     · show P.map (fun ω ↦ c - H + 2 * H * ω.1.2) = U
-      rw [map_comp_fst P₀ 𝕌 (fun z ↦ c - H + 2 * H * z.2) (by fun_prop),
-        map_comp_snd P₁ 𝕌 (fun u ↦ c - H + 2 * H * u) (by fun_prop)]
+      have hg : Measurable fun v : ℝ ↦ c - H + 2 * H * v := by fun_prop
+      refine (Measure.map_map (g := fun v : ℝ ↦ c - H + 2 * H * v) hg
+        (hπ2.comp hπ0).measurable).symm.trans ?_
+      rw [(hπ2.comp hπ0).map_eq]
       exact hmU
     · show P.map (fun ω ↦ c - H + 2 * H * Int.fract (shiftOf T E k H ω.1)) = U
       have hf : Measurable fun z : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H z) :=
         measurable_fract.comp (measurable_shiftOf T E k H)
       have hg : Measurable fun v : ℝ ↦ c - H + 2 * H * v := by fun_prop
-      rw [map_comp_fst P₀ 𝕌 (fun z ↦ c - H + 2 * H * Int.fract (shiftOf T E k H z))
-        (hg.comp hf),
+      refine (Measure.map_map (g := fun z : (ℝ × ℝ) × ℝ ↦
+        c - H + 2 * H * Int.fract (shiftOf T E k H z)) (hg.comp hf) hπ0.measurable).symm.trans ?_
+      rw [hπ0.map_eq,
         show (fun z : (ℝ × ℝ) × ℝ ↦ c - H + 2 * H * Int.fract (shiftOf T E k H z)) =
           (fun v : ℝ ↦ c - H + 2 * H * v) ∘ fun z ↦ Int.fract (shiftOf T E k H z) from rfl,
         ← Measure.map_map hg hf, map_fract_shiftOf, hmU]
@@ -690,7 +678,7 @@ private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
           if ℓ.val < posCount T E k H s ω.1 then 2 * c + H else 2 * c - H := by
         rw [Fintype.sum_bool]
         by_cases h : ℓ.val < posCount T E k H s ω.1 <;> simp [blk, h] <;> ring
-      rw [Finset.sum_congr rfl fun ℓ _ ↦ h ℓ, sum_ite_lt hle, nsmul_eq_mul, nsmul_eq_mul]
+      rw [Finset.sum_congr rfl fun ℓ _ ↦ h ℓ, sum_fin_ite_lt hle, nsmul_eq_mul, nsmul_eq_mul]
     have hH0 : H ≠ 0 := hH.ne'
     have hx : 2 * H * shiftOf T E k H ω.1 =
         (k * ∫ x, x ∂T - gridSum T k ω.1.1.1 + ∫ x, x ∂E - ω.1.1.2) - 2 * H * ω.1.2 := by

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Laws.ConvexOrder
+public import MathFin.Probability.Laws.Quantile
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.ConditionalProbability
@@ -380,9 +381,6 @@ lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
   rw [Measure.restrict_congr_set Ioc_ae_eq_Icc, ← hpre, ← he.restrict_map, hmap,
     Measure.restrict_smul, ProbabilityTheory.cond, Real.volume_Icc, abs_of_pos (inv_pos.2 hp),
     ENNReal.ofReal_inv_of_pos hp]
-
-private instance : IsProbabilityMeasure (volume.restrict (Ioc (0 : ℝ) 1)) :=
-  ⟨by simp⟩
 
 private lemma measurePreserving_circleVal :
     MeasurePreserving circleVal volume (volume.restrict (Ioc (0 : ℝ) 1)) := by

@@ -52,8 +52,8 @@ open scoped ENNReal
 
 /-- An absolutely continuous law carried by `[a, b]` dominates a multiple of the uniform law on a
 set of positive measure. -/
-private lemma exists_set_density_ge {F : Measure ℝ} [IsProbabilityMeasure F] (hac : F ≪ volume)
-    {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :
+lemma exists_set_smul_restrict_le_of_ac {F : Measure ℝ} [IsProbabilityMeasure F]
+    (hac : F ≪ volume) {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :
     ∃ A : Set ℝ, MeasurableSet A ∧ A ⊆ Icc a b ∧ 0 < volume A ∧
       ∃ δ : ℝ≥0∞, δ ≠ 0 ∧ δ ≠ ∞ ∧ δ • volume.restrict A ≤ F := by
   set f := F.rnDeriv volume
@@ -101,7 +101,7 @@ private lemma exists_set_density_ge {F : Measure ℝ} [IsProbabilityMeasure F] (
 
 /-- Some reflection `x ↦ t - x` of a set of positive measure meets it in a set of positive
 measure. -/
-private lemma exists_pos_inter_reflect {A : Set ℝ} (hA : MeasurableSet A) (hpos : 0 < volume A) :
+lemma exists_pos_volume_inter_reflect {A : Set ℝ} (hA : MeasurableSet A) (hpos : 0 < volume A) :
     ∃ t : ℝ, 0 < volume {x | x ∈ A ∧ t - x ∈ A} := by
   by_contra hcon
   push Not at hcon
@@ -120,9 +120,9 @@ private lemma exists_pos_inter_reflect {A : Set ℝ} (hA : MeasurableSet A) (hpo
 
 /-- A set of positive measure contains a compact set of positive measure that is symmetric about a
 point. -/
-private lemma exists_symm_compact {A : Set ℝ} (hA : MeasurableSet A) (hpos : 0 < volume A) :
+lemma exists_isCompact_symm_pos_volume {A : Set ℝ} (hA : MeasurableSet A) (hpos : 0 < volume A) :
     ∃ t : ℝ, ∃ C : Set ℝ, IsCompact C ∧ C ⊆ A ∧ 0 < volume C ∧ ∀ x ∈ C, t - x ∈ C := by
-  obtain ⟨t, ht⟩ := exists_pos_inter_reflect hA hpos
+  obtain ⟨t, ht⟩ := exists_pos_volume_inter_reflect hA hpos
   have hm : MeasurableSet {x | x ∈ A ∧ t - x ∈ A} :=
     hA.inter ((measurable_const.sub measurable_id) hA)
   obtain ⟨K, hKA, hK, hKpos⟩ := hm.exists_lt_isCompact ht
@@ -136,7 +136,7 @@ private lemma exists_symm_compact {A : Set ℝ} (hA : MeasurableSet A) (hpos : 0
 
 /-- A compact set of positive measure overlaps its small translates in more than half of its
 measure (the quantitative form of Steinhaus's theorem). -/
-private lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompact C)
+lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompact C)
     (hpos : 0 < volume C) : ∀ᶠ g in 𝓝 (0 : ℝ), volume C / 2 < volume (C ∩ (g +ᵥ C)) := by
   have hfin : volume C ≠ ∞ := hC.measure_lt_top.ne
   have hCm : MeasurableSet C := hC.isClosed.measurableSet
@@ -155,7 +155,8 @@ private lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompac
 
 /-- For a compact set `C` symmetric about `t / 2`, the points `x` of `C` with `s - x ∈ C` form
 the overlap of `C` with its translate by `s - t`. -/
-private lemma setOf_mem_and_sub_mem {C : Set ℝ} {t : ℝ} (hsymm : ∀ x ∈ C, t - x ∈ C) (s : ℝ) :
+lemma setOf_mem_and_sub_mem_eq_inter_vadd {C : Set ℝ} {t : ℝ} (hsymm : ∀ x ∈ C, t - x ∈ C)
+    (s : ℝ) :
     {x | x ∈ C ∧ s - x ∈ C} = C ∩ ((s - t) +ᵥ C) := by
   ext x
   simp only [mem_setOf_eq, mem_inter_iff, mem_vadd_set, vadd_eq_add]
@@ -168,7 +169,7 @@ private lemma setOf_mem_and_sub_mem {C : Set ℝ} {t : ℝ} (hsymm : ∀ x ∈ C
 /-- **A lower bound for `F ∗ F` from a lower bound for the overlap measure.** If
 `δ • volume.restrict C ≤ F` and `volume {x ∈ C | s - x ∈ C} ≥ c₀` for all `s` in `B`, then
 `F ∗ F` charges `B` by at least `δ² c₀ volume B`. -/
-private lemma conv_apply_ge {F : Measure ℝ} [IsProbabilityMeasure F] {C : Set ℝ}
+lemma mul_mul_le_conv_apply {F : Measure ℝ} [IsProbabilityMeasure F] {C : Set ℝ}
     (hC : MeasurableSet C) {δ : ℝ≥0∞} (hδ : δ • volume.restrict C ≤ F) {B : Set ℝ}
     (hB : MeasurableSet B) {c₀ : ℝ≥0∞}
     (hc₀ : ∀ s ∈ B, c₀ ≤ volume {x | x ∈ C ∧ s - x ∈ C}) :
@@ -206,8 +207,8 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
       ENNReal.ofReal q • volume[|Icc (c - H) (c + H)] ≤ F ∗ F := by
   haveI : IsProbabilityMeasure (F ∗ F) :=
     ⟨by rw [Measure.conv, Measure.map_apply measurable_add MeasurableSet.univ]; simp⟩
-  obtain ⟨A, hAm, hAab, hApos, δ, hδ0, hδtop, hδ⟩ := exists_set_density_ge hac hab
-  obtain ⟨t, C, hCc, hCA, hCpos, hCsymm⟩ := exists_symm_compact hAm hApos
+  obtain ⟨A, hAm, hAab, hApos, δ, hδ0, hδtop, hδ⟩ := exists_set_smul_restrict_le_of_ac hac hab
+  obtain ⟨t, C, hCc, hCA, hCpos, hCsymm⟩ := exists_isCompact_symm_pos_volume hAm hApos
   have hCm : MeasurableSet C := hCc.isClosed.measurableSet
   have hfin : volume C ≠ ∞ := hCc.measure_lt_top.ne
   have hδC : δ • volume.restrict C ≤ F := by
@@ -220,7 +221,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
   have hH0 : 0 < H := half_pos hη
   set I := Icc (t - H) (t + H) with hI
   have hover (s : ℝ) (hs : s ∈ I) : volume C / 2 < volume {x | x ∈ C ∧ s - x ∈ C} := by
-    rw [setOf_mem_and_sub_mem hCsymm s]
+    rw [setOf_mem_and_sub_mem_eq_inter_vadd hCsymm s]
     refine hball ?_
     rw [Real.dist_eq, sub_zero, abs_lt]
     constructor <;> linarith [hs.1, hs.2]
@@ -246,7 +247,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
     refine le_trans ?_ (measure_mono (inter_subset_left : B ∩ I ⊆ B))
     calc κ * volume (B ∩ I) = δ * δ * (volume C / 2 * volume (B ∩ I)) := by
           rw [hκ]; exact mul_assoc _ _ _
-      _ ≤ (F ∗ F) (B ∩ I) := conv_apply_ge hCm hδC (hB.inter measurableSet_Icc)
+      _ ≤ (F ∗ F) (B ∩ I) := mul_mul_le_conv_apply hCm hδC (hB.inter measurableSet_Icc)
           (fun s hs ↦ (hover s hs.2).le)
   set q : ℝ := (κ * volume I).toReal with hq
   have hκI : κ * volume I ≠ ∞ := ENNReal.mul_ne_top hκfin hItop
@@ -266,7 +267,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
 
 /-- A measurable function of a point and a uniform variable whose law at each point is the given
 kernel: the quantile function of the kernel at that point. -/
-private lemma exists_param (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] :
+lemma exists_measurable_param_of_kernel (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] :
     ∃ g : ℝ × ℝ → ℝ, Measurable g ∧
       ∀ s, (volume.restrict (Ioo (0 : ℝ) 1)).map (fun ξ ↦ g (s, ξ)) = κ s := by
   refine ⟨_, measurable_quantile_param (fun s ↦ κ s)
@@ -276,7 +277,7 @@ private lemma exists_param (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] :
     (Eventually.of_forall fun ξ hξ ↦ by simp [hξ])
 
 /-- Sampling the kernel with a uniform variable gives the composition-product law. -/
-private lemma map_prod_param {ν : Measure ℝ} [IsProbabilityMeasure ν] (κ : Kernel ℝ ℝ)
+lemma map_prod_param_eq_compProd {ν : Measure ℝ} [IsProbabilityMeasure ν] (κ : Kernel ℝ ℝ)
     [IsMarkovKernel κ] {g : ℝ × ℝ → ℝ} (hg : Measurable g)
     (hκ : ∀ s, (volume.restrict (Ioo (0 : ℝ) 1)).map (fun ξ ↦ g (s, ξ)) = κ s) :
     (ν.prod (volume.restrict (Ioo (0 : ℝ) 1))).map (fun p ↦ (p.1, g p)) = ν ⊗ₘ κ := by
@@ -304,7 +305,7 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     rw [Measure.fst, hmdef, Measure.map_map measurable_fst hψ]
     rfl
   have hdis : (F ∗ F) ⊗ₘ m.condKernel = m := hmfst ▸ Measure.disintegrate m m.condKernel
-  obtain ⟨g, hg, hκ⟩ := exists_param m.condKernel
+  obtain ⟨g, hg, hκ⟩ := exists_measurable_param_of_kernel m.condKernel
   set U : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
   let P : Measure ((Fin (a + 1) → ℝ) × ℝ) := ρ.prod U
   let X : (Fin a × Bool) ⊕ Unit → (Fin (a + 1) → ℝ) × ℝ → ℝ :=
@@ -330,7 +331,7 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     have := Measure.map_map (μ := P) (measurable_fst.prodMk hg) (hpair i)
     rw [show (fun ω : (Fin (a + 1) → ℝ) × ℝ ↦ (ω.1 i.castSucc, g (ω.1 i.castSucc, ω.2))) =
         (fun p : ℝ × ℝ ↦ (p.1, g p)) ∘ fun ω ↦ (ω.1 i.castSucc, ω.2) from rfl, ← this,
-      hlaw1, map_prod_param m.condKernel hg hκ, hdis]
+      hlaw1, map_prod_param_eq_compProd m.condKernel hg hκ, hdis]
   have hsnd : m.map Prod.snd = F := by
     rw [hmdef, Measure.map_map measurable_snd hψ]
     exact (Measure.map_fst_prod (μ := F) (ν := F)).trans (by simp)

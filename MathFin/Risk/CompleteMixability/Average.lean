@@ -32,10 +32,6 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-private lemma finset_sum_apply {α ι : Type*} [MeasurableSpace α] [Fintype ι]
-    (m : ι → Measure α) {B : Set α} (hB : MeasurableSet B) : (∑ i, m i) B = ∑ i, m i B := by
-  rw [← Measure.sum_fintype, Measure.sum_apply _ hB, tsum_fintype]
-
 /-- **Symmetrisation.** Random variables `X i`, `i` in a type with `N` elements, and `Y` on a
 probability space, with an a.s. constant sum `∑ i, X i + Y`, law `E` for `Y` and average law `G`
 for the `X i` (`∑ i, law (X i) = N • G`), give a joint mix of `N` copies of `G` and one of `E`:
@@ -81,7 +77,9 @@ theorem JointlyMixable.of_average_snoc {ι Ω : Type*} [Fintype ι] [MeasurableS
           P ((fun x ↦ (x, r)) ⁻¹' ((fun p : Ω × Fin N ↦ X (σ j p.2) p.1) ⁻¹' B)) =
             (P.map (X (σ j r))) B := (Measure.map_apply (hX (σ j r)) hB).symm
       have hsum : ∑ i, (P.map (X i)) B = (N : ℝ≥0∞) * G B := by
-        rw [← finset_sum_apply _ hB, havg, Measure.smul_apply, smul_eq_mul]
+        have h : (∑ i, P.map (X i)) B = ∑ i, (P.map (X i)) B := by
+          rw [← Measure.sum_fintype, Measure.sum_apply _ hB, tsum_fintype]
+        rw [← h, havg, Measure.smul_apply, smul_eq_mul]
       have hperm : ∑ r, (P.map (X (σ j r))) B = ∑ i, (P.map (X i)) B :=
         Equiv.sum_comp ((Equiv.addLeft j).trans e.symm) fun i ↦ (P.map (X i)) B
       rw [Measure.map_apply (hm j) hB, Measure.prod_apply_symm (hm j hB), lintegral_fintype]
