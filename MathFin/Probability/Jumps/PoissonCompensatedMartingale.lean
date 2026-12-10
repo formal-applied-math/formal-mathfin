@@ -93,8 +93,8 @@ theorem condExp_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleMo
   have hFb : MeasurableSet[N.pastFiltration b.1] F := N.pastFiltration.mono (hs b hb) _ hF
   rw [← integral_indicator hFm]
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_))
-    (integral_adapted_mul_compensated_eq_zero N (V.2.markMeasurable b hb) (V.2.markFinite b hb)
-      (φ := F.indicator (V.1 b)) ((V.2.adapted b hb).indicator hFb))
+    (integral_adapted_mul_compensated_eq_zero N (t := b.2.1) (V.2.markMeasurable b hb)
+      (V.2.markFinite b hb) (φ := F.indicator (V.1 b)) ((V.2.adapted b hb).indicator hFb))
   by_cases h : ω ∈ F <;> simp [Set.indicator_of_mem, Set.indicator_of_notMem, h]
 
 /-! ### The extension to the `L²` closure -/
