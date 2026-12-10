@@ -523,7 +523,7 @@ then `s g(s)` is the `s`-th antidiagonal term of `Λ (a * g)`, a Cauchy product,
 `∑ₛ s g(s) = Λ A`. -/
 lemma hasSum_mul_of_recursion {a g : ℕ → ℝ} {A Λ : ℝ} (ha : ∀ n, 0 ≤ a n) (hg : ∀ n, 0 ≤ g n)
     (ha0 : a 0 = 0) (hA : HasSum a A) (hB : HasSum g 1)
-    (hrec : ∀ s, 0 < s → (s : ℝ) * g s = Λ * ∑ j ∈ Finset.Icc 1 s, a j * g (s - j)) :
+    (hrec : ∀ s : ℕ, 0 < s → (s : ℝ) * g s = Λ * ∑ j ∈ Finset.Icc 1 s, a j * g (s - j)) :
     HasSum (fun s : ℕ ↦ (s : ℝ) * g s) (Λ * A) := by
   have hanorm : Summable fun n ↦ ‖a n‖ :=
     hA.summable.congr fun n ↦ (Real.norm_of_nonneg (ha n)).symm
