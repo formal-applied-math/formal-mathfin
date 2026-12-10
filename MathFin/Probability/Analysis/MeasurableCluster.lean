@@ -149,7 +149,8 @@ theorem exists_measurable_mapClusterPt (u : ℕ → Ω → E) (hu : ∀ k, Measu
         closedBall (d (idx j ω)) ((1 / 2 : ℝ) ^ j) := by
     rw [hidxS j]
     obtain ⟨n, hn⟩ := (isCompact_closedBall (d (idx j ω))
-      ((1 / 2 : ℝ) ^ j)).exists_frequently_mem_inter_closedBall h hd (by positivity)
+      ((1 / 2 : ℝ) ^ j)).exists_frequently_mem_inter_closedBall h hd
+      (r := (1 / 2 : ℝ) ^ (j + 1)) (by positivity)
     exact hTs j (idx j ω) ω ⟨n, hn⟩
   have hB (j : ℕ) (ω : Ω) :
       ∃ᶠ k in atTop, u k ω ∈ closedBall (d (idx j ω)) ((1 / 2 : ℝ) ^ j) := by
