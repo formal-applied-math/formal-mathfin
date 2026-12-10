@@ -25,9 +25,8 @@ Laplace form `𝔼[e^{−a T}] = r / (r + a)` it is `a > −r`.
 ## Main results
 
 * `MathFin.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
-* `MathFin.integrable_exp_mul_expMeasure`: `e^{t x}` is integrable under `expMeasure r` for `t < r`.
-* `MathFin.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
-* `MathFin.HasLaw.mgf_neg_expMeasure`: the Laplace transform `𝔼[e^{−a T}] = r / (r + a)` for
+* `ProbabilityTheory.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
+* `ProbabilityTheory.HasLaw.mgf_neg_expMeasure`: the Laplace transform `𝔼[e^{−a T}] = r / (r + a)` for
   `a > −r`.
 * `MathFin.integrable_exp_mul_expMeasure`, `MathFin.memLp_id_expMeasure`: `e^{t x}` is integrable
   against `expMeasure r` for `t < r`, so the identity has all moments.
@@ -96,32 +95,6 @@ theorem _root_.ProbabilityTheory.HasLaw.mgf_neg_expMeasure {Ω : Type*} {mΩ : M
     {P : Measure Ω} {T : Ω → ℝ} {r a : ℝ} (hT : HasLaw T (expMeasure r) P) (hr : 0 < r)
     (ha : -r < a) : mgf T P (-a) = r / (r + a) := by
   rw [hT.mgf_expMeasure hr (by linarith), sub_neg_eq_add]
-
-/-- **`e^{t x}` is integrable against the exponential law** for `t < r`. -/
-theorem integrable_exp_mul_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
-    Integrable (fun x : ℝ ↦ Real.exp (t * x)) (expMeasure r) := by
-  have hmeas : Measurable (gammaPDF 1 r) := (measurable_gammaPDFReal 1 r).ennreal_ofReal
-  have hdens : ∀ x : ℝ, (gammaPDF 1 r x).toReal = gammaPDFReal 1 r x := fun x ↦
-    ENNReal.toReal_ofReal (gammaPDFReal_nonneg one_pos hr x)
-  unfold expMeasure gammaMeasure
-  rw [integrable_withDensity_iff_integrable_smul' hmeas
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have h : (fun x : ℝ ↦ (gammaPDF 1 r x).toReal • Real.exp (t * x))
-      = (Ici (0 : ℝ)).indicator (fun x ↦ r * Real.exp ((t - r) * x)) := by
-    funext x
-    rw [hdens x, smul_eq_mul]
-    by_cases hx : 0 ≤ x
-    · rw [indicator_of_mem (mem_Ici.2 hx), gammaPDFReal, if_pos hx]
-      simp only [Real.rpow_one, Real.Gamma_one, div_one, sub_self, Real.rpow_zero, mul_one]
-      rw [mul_assoc, ← Real.exp_add]
-      congr 2
-      ring
-    · rw [indicator_of_notMem (by simpa using hx)]
-      simp [gammaPDFReal, hx]
-  rw [h]
-  exact (Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi
-    ((integrableOn_exp_mul_Ioi (sub_neg.2 ht) 0).const_mul r)).integrable_indicator
-      measurableSet_Ici
 
 /-- The exponential moment set of the exponential law has `0` in its interior. -/
 theorem zero_mem_interior_integrableExpSet_expMeasure {r : ℝ} (hr : 0 < r) :
