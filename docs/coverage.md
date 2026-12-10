@@ -1960,10 +1960,9 @@ split by area. What each bridge proves, by area:
 - **Risk measures** (`risk_measures.json`, `actuarial.json`). Spectral risk on the quantile, with
   ES mixtures coherent (`mf-spectral-es-mixture-coherent`; step spectra only); expectiles strictly
   elicitable (`mf-expectile-elicitable`); the standard-deviation principle is VaR and ES at
-  Gaussian loadings (`mf-sd-principle-gaussian-var-es`); log-utility acceptance (with Mathlib's
-  `Real.log`, which is `log|x|` at nonpositive wealth) is not a cone, so it induces no coherent
-  risk measure (`mf-utility-acceptance-not-cone`, correcting a module that
-  claimed the ADEH characterisation); Gaussian Euler allocation and the VaR gradient
+  Gaussian loadings (`mf-sd-principle-gaussian-var-es`); log-utility acceptance on positive
+  wealth is not a cone, so it induces no coherent risk measure (`mf-utility-acceptance-not-cone`,
+  correcting a module that claimed the ADEH characterisation); Gaussian Euler allocation and the VaR gradient
   (`mf-component-var-gaussian-euler`); the discrete ES against the tail mean
   (`mf-discrete-es-vs-tail-mean`); Fissler–Ziegel joint elicitability
   (`mf-fissler-ziegel-joint-elicitability`); the SA-CCR effective notional as a standard deviation

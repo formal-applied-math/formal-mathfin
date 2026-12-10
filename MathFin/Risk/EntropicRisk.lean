@@ -71,6 +71,7 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
 ## References
 
 * [H. Föllmer and A. Schied, *Convex measures of risk and trading constraints*][FollmerSchied2002]
+* [J. W. Pratt, *Risk aversion in the small and in the large*][Pratt1964]
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete
   Time*][FollmerSchied], §4.9
 
