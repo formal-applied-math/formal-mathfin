@@ -211,6 +211,27 @@ itself and its symmetry identity — those are separate rows (the large-pool los
 paper's `lambda rho_M` form of the shift is connected to `(m - r) sqrt(T)/sigma` only through
 the drift relation `m - r = lambda rho_M sigma`, stated in the docstring, not derived.
 
+### Reflected Ornstein–Uhlenbeck process, half-normal law (2026-12-10)
+
+One `full` entry, `bm-reflected-ou-half-normal` (`benchmarks/brownian_motion.json`). For
+`ν, G > 0` and a Brownian motion `B` with continuous paths and measurable sections, the unique
+path-by-path solution on `[0, H]` of `x = Γ(−ν ∫ x + G (B − B₀))`, the Skorokhod map `Γ` at the
+zero floor, started at `0`, has at each `t ≤ H` the law `(gaussianReal 0 v).map abs` of
+`|N(0, v)|`, `v = G² (1 − e^{−2νt}) / (2ν)`
+(`MathFin.ReflectedOU.reflectedOUSolution_hasLaw`, `reflectedOU_hasLaw` for any pathwise
+solution). The pieces are new objects of the library: the Skorokhod map with the running-maximum
+regulator, its uniqueness and its `2`-Lipschitz bound in the supremum norm (`Reflected/Skorokhod`);
+the reflected Picard map and its unique fixed point (`Reflected/ReflectedODE`); the Wiener integral
+of a `C¹` kernel as a pathwise integration by parts (`Wiener/WienerIntegralByParts`) and the
+cut-off kernels over one horizon (`Wiener/WienerIntegralCut`); the time reversal of a Brownian
+motion (`Reflected/BrownianDrawup`). Ported from Anoop R. Menon's MindFormal (see `docs/sources.md`).
+
+Not proved: the reflected SDE with a state-dependent (Lipschitz) diffusion
+(`thm:reflected-sde-solution`, still on the frontier), floors other than `0` and caps, several
+coordinates, adaptedness to a filtration, and the statement for the whole process at once. The
+equation is solved path by path with additive noise; it is not an instance of an SDE existence
+theorem.
+
 ### Doob's Lᵖ maximal inequality in continuous time (2026-12-03)
 
 Two `full` entries. `cm-doob-lp-right-continuous` (`benchmarks/continuous_martingales.json`)

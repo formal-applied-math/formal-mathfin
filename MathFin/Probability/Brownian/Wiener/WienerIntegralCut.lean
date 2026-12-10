@@ -77,7 +77,10 @@ noncomputable def kernelCut (htT : t ≤ T) :
             (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet).toLp _)]
           with x h1 h2 h3 h4 h5
         rw [h5, Pi.add_apply, h2, h3, h1]
-        by_cases hx : x ∈ Ioc (0 : ℝ) t <;> simp [hx, h4]
+        by_cases hx : x ∈ Ioc (0 : ℝ) t
+        · simp only [Set.indicator_of_mem hx]
+          exact h4
+        · simp [hx]
       map_smul' := fun c f ↦ by
         refine Lp.ext ?_
         filter_upwards [MemLp.coeFn_toLp ((Lp.memLp (c • f)).indicator
@@ -92,7 +95,8 @@ noncomputable def kernelCut (htT : t ≤ T) :
         by_cases hx : x ∈ Ioc (0 : ℝ) t <;> simp [hx, h3] }
     1 fun f ↦ by
       rw [one_mul, LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp, Lp.norm_def]
-      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_indicator_le _)
+      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_indicator_le _
+        (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet)
 
 lemma kernelCut_coeFn (htT : t ≤ T) (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T))) :
     kernelCut htT f =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] (Ioc (0 : ℝ) t).indicator f :=

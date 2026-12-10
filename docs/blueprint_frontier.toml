@@ -598,13 +598,6 @@ uses = ["def:brownian-motion"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:reflected-ou-half-normal"
-title = "Reflected Ornstein–Uhlenbeck law at a fixed time"
-statement = "For ν > 0 and G > 0, the Ornstein–Uhlenbeck equation dX = −νX dt + G dW reflected at 0 by the Skorokhod map and started at 0 has, at each time t > 0, the half-normal law of |N(0, G²(1 − e^{−2νt})/(2ν))| (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
-uses = ["thm:reflected-sde-solution", "thm:reflection-principle"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or at given floors and caps (the Skorokhod problem), there is a unique continuous adapted solution with its regulator on every horizon (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."

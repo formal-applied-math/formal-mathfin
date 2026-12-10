@@ -55,6 +55,8 @@ Lipschitz-diffusion reflected SDE theorem; the equation is solved pathwise.
 * [A. R. Menon, *MindFormal*][MenonMindFormal], `MindFormal/Tools/ReflectedOU/Endpoint.lean`
 * [I. Karatzas, S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §2.8, §3.5
+* [A. V. Skorokhod, *Stochastic equations for diffusion processes in a bounded
+  region*][Skorokhod1961]
 * [P.-L. Lions, A.-S. Sznitman, *Stochastic differential equations with reflecting boundary
   conditions*][LionsSznitman1984]
 
