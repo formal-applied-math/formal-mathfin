@@ -213,6 +213,8 @@ public import MathFin.Probability.Brownian.Ito.DriftProcessModification
 -- The strong solution as a pathwise process: slicing the Picard fixed point (pathwise SDE
 -- existence)
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
+-- Feynman–Kac for a diffusion with variable coefficients (verification form)
+public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)

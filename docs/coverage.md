@@ -5050,6 +5050,28 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
+
+One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:
+`MathFin.FeynmanKacDiffusion.expectation_discounted_eq_of_pde`
+(`MathFin/Probability/Brownian/SDE/FeynmanKacDiffusion.lean`) says that for the Itô process
+`X = x₀ + ∫ b ds + ∫ σ dB` whose coefficients are the feedback of the state, `b_s = b(s, X_s)`,
+`σ_s = σ(s, X_s)`, and `u ∈ C^{1,2}` with `u`, `u_t`, `u_x`, `u_xx` bounded and continuous solving
+`u_t + b u_x + ½ σ² u_xx − r u = 0` on `t ≥ 0` (`r ≥ 0`), `𝔼[e^{−rT} u(T, X_T)] = u(0, x₀)`. The proof
+is `ito_formula_adapted_td_against` for `e^{−rt} u(t, x)`: the drift integrand is `e^{−rs}` times
+the equation at `(s, X_s)`, and the stochastic integral is centred. The bounds of
+`ito_formula_adapted_td_against` are now required at the times `t ≥ 0` only (they were for all real
+`t`, though the process lives on `t ≥ 0`); its two callers and the entry
+`sc-ito-formula-adapted-time-dependent` follow.
+
+Safe wording: "the verification form of Feynman–Kac for a one-dimensional diffusion with variable
+coefficients, for bounded data". Not covered: the construction of `u` as the conditional expectation
+(it is a hypothesis), Heston and every two-factor model, a state-dependent rate, the conditional
+form `𝔼[· | X_t = x]`, polynomial growth, and the existence of `X` for Lipschitz `(b, σ)` (the
+solution of `exists_continuous_lipschitz_sde` is continuous almost surely and time-independent;
+the bridge to the hypotheses is not made). Blueprint: `thm:feynman-kac-variable-coefficient`
+tagged. Issue #24.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
