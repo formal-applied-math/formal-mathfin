@@ -2382,7 +2382,7 @@ than definitionally, since `driftContinuousMod 0` is a `limUnder` along a chosen
 #print axioms MathFin.CompletelyMixable.exists_convexOrder_min
 
 /-- info: 'MathFin.eventually_completelyMixable_of_absolutelyContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFin.eventually_completelyMixable_of_absolutelyContinuous
 
 /-- info: 'MathFin.expectedShortfall_isCoherentRiskMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
