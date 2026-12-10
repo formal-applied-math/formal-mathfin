@@ -232,9 +232,6 @@ theorem compoundMass_panjer {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (
     rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (Nat.succ_pos s)]
     simp only [H0, zero_add]
     congr 1
-    ext j
-    simp only [Finset.mem_Ico, Finset.mem_Icc]
-    omega
   refine mul_left_cancel₀ hs' ?_
   rw [compoundMass_recursion hp hf0 s,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
