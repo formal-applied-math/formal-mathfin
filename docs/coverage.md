@@ -5069,8 +5069,9 @@ coefficients, for bounded data". Not covered: the construction of `u` as the con
 (it is a hypothesis), Heston and every two-factor model, a state-dependent rate, the conditional
 form `𝔼[· | X_t = x]`, polynomial growth, and the existence of `X` for Lipschitz `(b, σ)` (the
 solution of `exists_continuous_lipschitz_sde` is continuous almost surely and time-independent;
-the bridge to the hypotheses is not made). Blueprint: `thm:feynman-kac-variable-coefficient`
-tagged. Issue #24.
+the bridge to the hypotheses is not made). Blueprint: the node `thm:feynman-kac-variable-coefficient`
+asks for the other direction, the expectation solving the equation, and stays in the frontier with
+this entry as its `core`. Issue #24.
 
 ## History
 
