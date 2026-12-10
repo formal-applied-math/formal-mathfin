@@ -5308,18 +5308,10 @@ joint default probability is `∫ ∏ᵢ Φ((cᵢ − √ρ x)/√(1 − ρ)) dN
 from `IsGaussian.ext_covarianceBilinDual` (the existing characteristic-function proof stands), and
 the weak-convergence and Heaviside upgrades of the large-pool limits.
 
-### Siegel's paradox, the model-free variance strip and the raw SVI slice (2026-12-10)
+### The model-free variance strip and the raw SVI slice (2026-12-10)
 
-Three `full` entries; issues #109, #103 and #105.
+Two `full` entries; issues #103 and #105.
 
-- **Siegel's paradox** (`no_arbitrage.json`, `mf-siegel-paradox`; #109).
-  `MathFin.siegel_paradox` (`MathFin/Models/Forwards/SiegelParadox.lean`): under `LognormalHyp`,
-  `E[S_T]·E[1/S_T] = e^{σ²T} > 1`. The reciprocal `1/bsTerminal S₀ r σ T z` is
-  `bsTerminal S₀⁻¹ (σ²−r) σ T (−z)` and `−Z` is again standard normal, so
-  `expected_terminal_eq_forward` gives `E[1/S_T] = S₀⁻¹ e^{(σ²−r)T}`; the product is `e^{σ²T}`.
-  `integral_inv_bsTerminal_eq_inv_mul` is the convexity correction `E[1/S_T] = e^{σ²T}/E[S_T]` and
-  `integral_inv_bsTerminal_fx` reads it against `fxForward`. Blueprint `thm:siegel-paradox` tagged.
-  Not here: one lognormal law under one measure; no market holding both currencies.
 - **Model-free implied variance** (`jumps_and_variance_swaps.json`,
   `mf-model-free-variance-strip`; #103).
   `Market.IsPricingMeasure.integral_log_eq_strip`

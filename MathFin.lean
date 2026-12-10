@@ -975,7 +975,6 @@ public import MathFin.Models.Rates.CleanPriceAccrued
 public import MathFin.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFin.Models.Forwards.FxForwardParity
-public import MathFin.Models.Forwards.SiegelParadox
 -- Contango, backwardation and basis convergence for the cost-of-carry forward
 public import MathFin.Models.Forwards.ContangoBackwardation
 -- Loan amortization: bullet, equal-principal, and level-payment against annuityValue

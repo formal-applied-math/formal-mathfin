@@ -54,7 +54,6 @@ import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
-import MathFin.Models.Forwards.SiegelParadox
 import MathFin.Models.Forwards.ContangoBackwardation
 import MathFin.Models.Jumps.JumpDiffusionProcess
 import MathFin.Models.Jumps.JumpDiffusionVarianceSwap
@@ -1997,16 +1996,6 @@ attribute [blueprint "def:fx-forward"
   expected terminal (`uncovered_interest_parity`); the commodity cost-of-carry forward with a
   continuous convenience yield $\delta$ is the same formula. -/)]
   MathFin.fxForward
-
-attribute [blueprint "thm:siegel-paradox"
-  (title := "Siegel's paradox")
-  (statement := /-- If the terminal price $S_T$ is lognormal with log-variance $\sigma^2T$ under the
-  pricing measure (`LognormalHyp`), then $\mathbb E[S_T]\,\mathbb E[1/S_T] = e^{\sigma^2T} > 1$:
-  the reciprocal $1/S_T$ is lognormal with the sign of the noise flipped, so its mean is
-  $e^{\sigma^2T}$ times the reciprocal of the forward (`integral_inv_bsTerminal_eq_inv_mul`),
-  strictly above it. A statement about one lognormal law under one measure; no market holding both
-  currencies is built. -/)]
-  MathFin.siegel_paradox
 
 attribute [blueprint "thm:futures-basis-convergence"
   (title := "Contango, backwardation and basis convergence")

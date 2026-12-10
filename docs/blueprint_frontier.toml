@@ -755,3 +755,11 @@ statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price
 uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
 area = "valuation/american"
 family = "diffusions"
+
+[[node]]
+label = "thm:siegel-paradox"
+title = "Siegel's paradox"
+statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] = e^{σ²T} > 1."
+uses = ["thm:ito-formula-c2"]
+area = "valuation/forwards"
+family = "term"
