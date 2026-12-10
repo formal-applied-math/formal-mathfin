@@ -321,13 +321,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:feynman-kac-variable-coefficient"
-title = "Variable-coefficient Feynman–Kac"
-statement = "For a solution X of an SDE with Lipschitz variable coefficients, the function u(t,x) = E[g(X_T) | X_t = x] solves the associated backward parabolic PDE, which covers local-volatility and Heston-type generators and goes beyond the heat-kernel case."
-uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formula-c2"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:girsanov-continuous-emm"
 title = "Girsanov EMM from the Itô tower"
 statement = "For bounded adapted θ, the Doléans–Dade exponential of −∫θ dB is a martingale and defines an equivalent measure under which B + ∫θ ds is Brownian, so that the continuous-time equivalent martingale measure is derived from the Itô integral and no longer from the Wald exponential alone."

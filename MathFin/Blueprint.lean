@@ -58,6 +58,7 @@ import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.BlackScholes.DeltaHedge
 import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFin.Probability.Brownian.SDE.SDEExistence
+import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
 import MathFin.Probability.Brownian.Ito.StochasticFubini
 import MathFin.Pricing.FTAP.NoArbitrageLocal
 import MathFin.Pricing.FTAP.DensityPasting
@@ -481,6 +482,20 @@ attribute [blueprint "thm:ito-formula-c2"
   covered. -/)]
   MathFin.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
 
+attribute [blueprint "thm:feynman-kac-variable-coefficient"
+  (title := "Variable-coefficient Feynman–Kac")
+  (statement := /-- Let $X = x_0 + \int b\,ds + \int \sigma\,dB$ be an Itô process whose
+  coefficients are the feedback of the state, $b_s = b(s,X_s)$ and $\sigma_s = \sigma(s,X_s)$,
+  with bounded adapted path-continuous coefficient processes. If $u$ is $C^{1,2}$ with
+  continuous partials, $u$ and its partials are bounded for $t \ge 0$, $r \ge 0$, and $u_t +
+  b\,u_x + \tfrac12\sigma^2 u_{xx} - r u = 0$, then $E[e^{-rT}u(T,X_T)] = u(0,x_0)$, which for
+  the terminal value $u(T,\cdot) = g$ is $u(0,x_0) = E[e^{-rT}g(X_T)]$. It is the verification
+  direction: $u$ is given, not constructed from $g$. One state variable (local volatility, not
+  Heston's two), a constant rate, a deterministic start at time $0$; the conditional form
+  $E[\cdot \mid X_t = x]$ and the existence of such an $X$ for Lipschitz coefficients are not
+  covered. -/)]
+  MathFin.FeynmanKacDiffusion.expectation_discounted_eq_of_pde
+
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
   (statement := /-- Let $B$ be a Brownian motion with continuous paths and $\mathbb{F}^B$ its
@@ -647,8 +662,8 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
   `hasDerivAt_feynmanU_xx`), obtained by differentiating the kernel so that the call's kink is
   never differentiated. The expectation form $E[f(B_t)] = f(0) + \tfrac12\int_0^t
   E[f''(B_s)]\,ds$ for $f$ with $f, f', f''$ bounded and $f''$ continuous is
-  `expectation_ito`. Only the heat-equation case: variable coefficients, killing and the
-  terminal-value form are the frontier node `thm:feynman-kac-variable-coefficient`. -/)]
+  `expectation_ito`. Only the heat-equation case: variable coefficients and killing are the node
+  `thm:feynman-kac-variable-coefficient`. -/)]
   MathFin.FeynmanKacHeatEquation.feynmanU_heat_equation
 
 attribute [blueprint "def:standard-normal-cdf"
