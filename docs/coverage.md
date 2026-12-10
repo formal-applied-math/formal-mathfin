@@ -164,6 +164,26 @@ scope was not rechecked against the book in this session, so a reader who finds 
 theorem wider than the entry's statement should reopen #48. The Heston modules moved to the
 family; their statements did not change.
 
+### Dalang–Morton–Willinger for several assets (2026-12-10)
+
+One `full` entry, `mf-dmw-several-assets` (benchmarks/no_arbitrage.json; it replaces the
+`reduced_core` entry `mf-dmw-conditional`), module `MathFin/Pricing/FTAP/DalangMortonWillinger.lean`
+(`noArbitrage_iff_exists_isEMM`, `exists_isEMM_le_smul_of_noArbitrage`). It advances #313; the blueprint
+node is `thm:dmw-multi-asset`.
+
+Proved: for an adapted price valued in a finite-dimensional real inner product space on a filtered
+probability space with a finite horizon, with no integrability assumption, no arbitrage is
+equivalent to an equivalent martingale measure, and the measure can be taken with `Q ≤ C • P`,
+`C < ∞`. The one-period step (`exists_isOnePeriodDensity`, `ConditionalOnePeriod.lean`) is a
+measurable selection: the regular conditional law of the shrunk increment given `𝓕 t`
+(`CondDistribSub.lean`), measurable minimisers of the Tikhonov-regularised fibre potentials and a
+measurable cluster point (`MeasurableCluster.lean`, `TikhonovPotential.lean`,
+`ConditionalFibre.lean`). The hypothesis `ConditionalOnePeriodFTAP` is gone.
+`OneAsset.noArbitrage_iff_exists_isEMM` is the case `F = ℝ`.
+
+Not proved: continuous time (Delbaen–Schachermayer), and a normalised conditional density, which
+can fail to exist.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module

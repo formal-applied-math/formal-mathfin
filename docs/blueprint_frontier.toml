@@ -553,13 +553,6 @@ uses = ["def:ito-integral-clm", "thm:levy-characterization"]
 area = "probability/martingales"
 
 [[node]]
-label = "thm:dmw-multi-asset"
-title = "Dalang–Morton–Willinger for several assets"
-statement = "In discrete time with finitely many dates and d risky assets on a general probability space, there is no arbitrage if and only if there is an equivalent martingale measure, with bounded density; the library proves the case d = 1 (thm:dmw-ftap) and the finite-state case (thm:first-ftap)."
-uses = ["thm:dmw-ftap", "thm:cone-separation"]
-area = "market"
-
-[[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
 statement = "For a locally bounded semimartingale price process, no free lunch with vanishing risk holds if and only if there is an equivalent local martingale measure; the library proves only that an equivalent martingale measure excludes simple arbitrage (thm:continuous-ftap)."
