@@ -157,18 +157,16 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
         _ = A * Real.exp (-q * Real.log (t / 2)) := by
             rw [Real.rpow_def_of_pos hu]; congr 2; ring
     have hB : 0 ≤ A * (t / 2) ^ (-q - 1) := mul_nonneg hA0 (Real.rpow_nonneg hu.le _)
-    have h1 : ENNReal.ofReal (t / 2) * Q {a | t ≤ Y a} ≤
-        ENNReal.ofReal (t / 2) * ENNReal.ofReal (A * (t / 2) ^ (-q - 1)) := by
-      rw [← ENNReal.ofReal_mul hu.le, e]
-      exact ((mul_le_mul_right (measure_mono (μ := Q) hsub) _).trans hM).trans
-        (ENNReal.ofReal_le_ofReal hc)
-    have h2 := (ENNReal.mul_le_mul_iff_right (by simpa using hu.ne') ENNReal.ofReal_ne_top
-      ).1 h1
+    have h1 : t / 2 * Q.real {a | t ≤ Y a} ≤ t / 2 * (A * (t / 2) ^ (-q - 1)) := by
+      rw [e]
+      exact (mul_le_mul_of_nonneg_left
+        (measureReal_mono hsub) hu.le).trans (hM.trans hc)
+    have h2 : Q.real {a | t ≤ Y a} ≤ A * (t / 2) ^ (-q - 1) := le_of_mul_le_mul_left h1 hu
     calc Q {a | t ≤ Y a} * ENNReal.ofReal (t ^ p)
-        ≤ ENNReal.ofReal (A * (t / 2) ^ (-q - 1)) * ENNReal.ofReal (t ^ p) :=
-          mul_le_mul_left h2 _
-      _ = ENNReal.ofReal (A * (t / 2) ^ (-q - 1) * t ^ p) :=
-          (ENNReal.ofReal_mul hB).symm
+        = ENNReal.ofReal (Q.real {a | t ≤ Y a} * t ^ p) := by
+          rw [ENNReal.ofReal_mul measureReal_nonneg, ofReal_measureReal]
+      _ ≤ ENNReal.ofReal (A * (t / 2) ^ (-q - 1) * t ^ p) :=
+          ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h2 (Real.rpow_nonneg ht0.le _))
       _ = ENNReal.ofReal (Cc * t ^ (p - q - 1)) := by
           congr 1
           rw [Real.div_rpow ht0.le (by norm_num), hCc, show p - q - 1 = -q - 1 + p by ring,
@@ -261,5 +259,63 @@ theorem IsPricingMeasure.leeSlope_sSup_le_of_eventually_impliedVol_sq_le
   refine (leeSlope_le_iff hpos hβ0 hβ2).2 ?_
   rw [hq, div_le_iff₀ (by positivity)] at hqle
   linarith
+
+/-- **Lee's moment formula** (finite moment index). In a market with the money-market numéraire,
+a pricing measure `Q`, a nonnegative asset of positive price `S₀` and an implied volatility `I` of
+the calls at large strikes, if `p̃ = sup{p > 0 : 𝔼_Q[S_T^{1+p}] < ∞}` is a finite, attained-from-below
+supremum (the set nonempty and bounded above), then
+`limsup_{K→∞} I(K)² T / (log(K/S₀) − rT) = ψ(p̃)`, `ψ(p) = 2 − 4(√(p²+p) − p)`.
+The case `p̃ = ∞` (where `ψ → 0`) and the empty moment set are not covered. -/
+theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r) (hT : 0 < T)
+    (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω) (hS : 0 < M.price Q (.pay T (.obs () T)))
+    {I : ℝ → ℝ} (hI : M.IsLargeStrikeImpliedVol Q r T I)
+    (hne : {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}.Nonempty)
+    (hbdd : BddAbove {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}) :
+    limsup (fun K ↦ I K ^ 2 * T / (Real.log (K / M.price Q (.pay T (.obs () T))) - r * T))
+        atTop =
+      leeSlope (sSup {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}) := by
+  set S₀ := M.price Q (.pay T (.obs () T))
+  set P := {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q} with hP
+  obtain ⟨p₀, hp₀⟩ := hne
+  have hpos : 0 < sSup P := hp₀.1.trans_le (le_csSup hbdd hp₀)
+  set L := leeSlope (sSup P) with hL
+  have hL0 : 0 < L := leeSlope_pos hpos
+  have hL2 : L < 2 := leeSlope_lt_two hpos
+  have hlog : Tendsto (fun K : ℝ ↦ Real.log (K / S₀)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_id.atTop_div_const hS)
+  have hx : Tendsto (fun K ↦ Real.log (K / S₀) - r * T) atTop atTop := by
+    simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-(r * T)) hlog
+  have hx0 := hx.eventually_gt_atTop 0
+  have hratio0 : ∀ᶠ K in atTop, 0 ≤ I K ^ 2 * T / (Real.log (K / S₀) - r * T) := by
+    filter_upwards [hx0] with K hK
+    positivity
+  have hup (β : ℝ) (hβ : L < β) : ∀ᶠ K in atTop,
+      I K ^ 2 * T / (Real.log (K / S₀) - r * T) ≤ β := by
+    filter_upwards [hQ.eventually_impliedVol_sq_le_of_lt_sSup hN hT hnn hS hI ⟨p₀, hp₀⟩ hbdd hβ,
+      hx0] with K hK hK0
+    exact (div_le_iff₀ hK0).2 hK
+  have hcob : IsCoboundedUnder (· ≤ ·) atTop
+      (fun K ↦ I K ^ 2 * T / (Real.log (K / S₀) - r * T)) :=
+    isCoboundedUnder_le_of_eventually_le atTop hratio0
+  refine le_antisymm (le_of_forall_gt_imp_ge_of_dense fun a ha ↦ ?_) ?_
+  · exact limsup_le_of_le hcob (hup (min a ((L + 2) / 2)) (lt_min ha (by linarith)) |>.mono
+      fun K hK ↦ hK.trans (min_le_left _ _))
+  · refine le_of_forall_lt fun a ha ↦ ?_
+    have hb : IsBoundedUnder (· ≤ ·) atTop
+        (fun K ↦ I K ^ 2 * T / (Real.log (K / S₀) - r * T)) :=
+      ⟨(L + 2) / 2, hup _ (by linarith)⟩
+    refine lt_of_lt_of_le (b := (a + L) / 2) (by linarith) (le_limsup_of_frequently_le ?_ hb)
+    intro hev
+    rw [not_frequently] at hev
+    have hev' : ∀ᶠ K in atTop,
+        I K ^ 2 * T / (Real.log (K / S₀) - r * T) < (a + L) / 2 :=
+      hev.mono fun K hK ↦ not_le.1 hK
+    obtain ⟨K, hK1, hK2⟩ := (hev'.and hratio0).exists
+    have hapos : 0 < (a + L) / 2 := hK2.trans_lt hK1
+    refine absurd (hQ.leeSlope_sSup_le_of_eventually_impliedVol_sq_le hN hT hnn hS hI hbdd hapos
+      (by linarith) ?_) (by simp only [← hL]; linarith)
+    filter_upwards [hev', hx0] with K hK hK0
+    exact ((div_lt_iff₀ hK0).1 hK).le
 
 end MathFin.Market
