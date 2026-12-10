@@ -225,6 +225,7 @@ import MathFin.Models.Rates.VasicekMarketPDE
 import MathFin.Choice.Performance.KellyNumeraire
 import MathFin.Risk.JointElicitability
 import MathFin.Risk.CompleteMixability
+import MathFin.Risk.CompleteMixability.LargeN
 import MathFin.Risk.ConvexOrderSums
 import MathFin.Models.Binomial.PathMeasure
 import MathFin.Probability.Brownian.BrownianDoobMaximal
@@ -2752,6 +2753,16 @@ attribute [blueprint "thm:complete-mix-convex-order-minimum"
   $\mu$ (`convexOrder_sum_of_completelyMixable`): the constant is the common mean, and Jensen's
   inequality (`ConvexOrder.dirac_integral_le`) compares it with any law of that mean. -/)]
   MathFin.CompletelyMixable.exists_convexOrder_min
+
+attribute [blueprint "thm:bounded-law-complete-mixability"
+  (title := "Complete mixability of bounded absolutely continuous laws")
+  (statement := /-- If $F$ is an absolutely continuous probability law carried by a bounded
+  interval, then $F$ is $n$-completely mixable for all large $n$ (Wang 2015, Open Problem 7). The
+  convolution $F * F$ contains a uniform piece (`exists_uniform_le_conv_self`); many copies of a
+  law with a uniform piece, with one extra law, are jointly mixable (`jointlyMixable_of_uniform_piece`,
+  a quantile grid, a rotation and half-interval pairs); and splitting $F$ into pairs gives odd
+  $n$, whose sums give even $n$. -/)]
+  MathFin.eventually_completelyMixable_of_absolutelyContinuous
 
 attribute [blueprint "thm:expected-shortfall-coherent"
   (title := "Expected shortfall is a law-invariant coherent risk measure")

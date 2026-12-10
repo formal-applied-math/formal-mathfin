@@ -204,6 +204,7 @@ graph TD
   americanPutWaitingInequality["Dynamic programming: the American put value dominates its discounted evolution"]:::proved
   binomialAmericanMarket["The binomial American put is the market's American price"]:::proved
   black76Caplet["Black's caplet formula, given a lognormal forward rate"]:::proved
+  boundedLawCompleteMixability["Complete mixability of bounded absolutely continuous laws"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
   coherentRiskRepresentation["Robust representation of coherent risk measures on a finite space"]:::proved
   conditionalExpectationPricingMeasure["A conditional-expectation process is priced by its own measure"]:::proved
@@ -382,7 +383,6 @@ graph TD
     semimartingaleIntegral["The stochastic integral against a semimartingale"]:::frontier
   end
   subgraph frontier_riskAggregation["⏳ frontier · Risk · Aggregation and diversification"]
-    boundedLawCompleteMixability["Complete mixability of bounded absolutely continuous laws"]:::frontier
     convexOrderMinimalSum["Convex-order minimal sums"]:::frontier
     uniformConvexCompleteMixability["Complete mixability of uniform laws on convex bodies"]:::frontier
   end
@@ -633,6 +633,9 @@ graph TD
   contractValue --> black76Caplet
   standardNormalCdf --> black76Caplet
   forwardMeasure --> black76Caplet
+  completeMixability --> boundedLawCompleteMixability
+  quantile --> boundedLawCompleteMixability
+  quantileTransform --> boundedLawCompleteMixability
   brownianMotion --> bracketCompensator
   brownianNaturalFiltration --> bracketCompensator
   commonFiltrationItoIntegral --> bracketCompensator
@@ -1355,7 +1358,6 @@ graph TD
   binomialRepresentation --> binomialAmericanHedge
   reflectionPrinciple --> blackCoxDefault
   standardNormalCdf --> blackCoxDefault
-  frechetHoeffding --> boundedLawCompleteMixability
   bracketCompensator --> bracketQuadraticVariation
   quadraticVariation --> bracketQuadraticVariation
   itoIntegralMartingale --> bracketQuadraticVariation
@@ -1658,6 +1660,7 @@ graph TD
 | `thm:american-put-waiting-inequality` Dynamic programming: the American put value dominates its discounted evolution | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aamerican-put-waiting-inequality%22%20in%3Abody) |
 | `thm:binomial-american-market` The binomial American put is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
 | `thm:black76-caplet` Black's caplet formula, given a lognormal forward rate | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack76-caplet%22%20in%3Abody) |
+| `thm:bounded-law-complete-mixability` Complete mixability of bounded absolutely continuous laws | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abounded-law-complete-mixability%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
 | `thm:coherent-risk-representation` Robust representation of coherent risk measures on a finite space | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acoherent-risk-representation%22%20in%3Abody) |
 | `thm:conditional-expectation-pricing-measure` A conditional-expectation process is priced by its own measure | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aconditional-expectation-pricing-measure%22%20in%3Abody) |
@@ -1801,7 +1804,6 @@ graph TD
 | `thm:bermudan-callable-snell` Callable bonds and Bermudan swaptions by Snell envelope | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abermudan-callable-snell%22%20in%3Abody) |
 | `thm:binomial-american-hedge` The binomial American value is the cost of its hedge with consumption | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:black-cox-default` Black–Cox first-passage default | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-cox-default%22%20in%3Abody) |
-| `thm:bounded-law-complete-mixability` Complete mixability of bounded absolutely continuous laws | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abounded-law-complete-mixability%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` Bracket is the quadratic variation of an Itô integral | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
 | `thm:bs-pricing-measure-unique-general` Black–Scholes: the pricing measure is unique for every density | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-pricing-measure-unique-general%22%20in%3Abody) |
 | `thm:carr-lee-moment` Carr–Lee moment formula | ⏳ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acarr-lee-moment%22%20in%3Abody) |

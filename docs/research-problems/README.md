@@ -94,9 +94,8 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Fourteen are open questions, three are formal resolutions proved here, and one is a reported
-resolution not yet checked. Two are stated in Lean, closed by `sorry`, in
-`MathFinFrontier/OpenProblems/`: MF-OP-016 and MF-OP-017. An `open` status records a
+Fourteen are open questions and four are formal resolutions proved here. One is stated in Lean,
+closed by `sorry`, in `MathFinFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 
@@ -118,7 +117,7 @@ first batch.
 | MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | open | blocked | `def:nondominated-model` | [#550](https://github.com/formal-applied-math/formal-mathfin/issues/550) |
 | MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | blocked | `def:sabr-model` | [#551](https://github.com/formal-applied-math/formal-mathfin/issues/551) |
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/formal-mathfin/issues/552) |
-| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | resolution reported | stated (`sorry`) | — | [#553](https://github.com/formal-applied-math/formal-mathfin/issues/553) |
+| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/formal-mathfin/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/formal-mathfin/issues/554) |
 
 ## Record conventions

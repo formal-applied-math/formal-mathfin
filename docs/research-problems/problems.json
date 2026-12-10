@@ -1334,11 +1334,13 @@
         "complete-mixability",
         "convex-order",
         "Frechet-class",
-        "risk-aggregation"
+        "risk-aggregation",
+        "solved",
+        "lean"
       ],
       "background": "Sharp upper/lower bounds for VaR/ES of sums of risks with given marginals reduce to mixability and convex-order-minimal dependence.",
       "difficulty": "unassessed",
-      "mathematical_status": "resolution_reported",
+      "mathematical_status": "solved",
       "known_results": [
         "Density bounded below by 3/(n(b-a)) implies n-CM (Puccetti-Wang-Wang 2013).",
         "Necessary mean condition a+(b-a)/n <= mu <= b-(b-a)/n; sufficient for monotone densities (Wang-Wang 2011)."
@@ -1359,8 +1361,8 @@
           "url": "https://zenodo.org/records/24070253",
           "date": "2026-11-08",
           "locator": "Thm 1.1, Thm 1.2 (n >= (6R/H+1)/q if F >= q U[c-H,c+H]), Lemma 4.1-4.2",
-          "role": "resolution_claim",
-          "finding": "Proves every law on a bounded interval with nonzero a.c. part is n-CM for all n>=N(F); proof (6 pages) is short: quantile-grid coupling + linear tilts of uniform piece + pairing via F*F. I read it fully; steps look sound but it is unrefereed and AI-generated (Claude Opus 5.5 per its own declaration). Also rebuts Yin-Zhu (arXiv 1706.05499 v4) claimed negative example (Remark 5.3)."
+          "role": "resolution",
+          "finding": "Proves every law on a bounded interval with nonzero a.c. part is n-CM for all n>=N(F): a quantile-grid coupling, a uniform piece, and pairing through F*F. The Lean proof follows this outline (grid, uniform piece, pairing) and replaces the linear tilts of Proposition 3.1 by a circle rotation and half-interval pairs; the paper's own proof was not checked line by line. Also rebuts Yin-Zhu (arXiv 1706.05499 v4) claimed negative example (Remark 5.3)."
         },
         {
           "id": "yin-zhu",
@@ -1370,11 +1372,20 @@
           "locator": "claimed counterexample, as cited in Shmalo, Remark 5.3",
           "role": "resolution_claim",
           "finding": "Reported to give a negative example; known here only through Shmalo's rebuttal, not read in this review."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFin.eventually_completelyMixable_of_absolutelyContinuous",
+          "url": "https://github.com/formal-applied-math/formal-mathfin/blob/main/MathFin/Risk/CompleteMixability/LargeN.lean",
+          "date": "2026-12-09",
+          "locator": "MathFin/Risk/CompleteMixability/LargeN.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement: the absolutely continuous case of Shmalo's Theorem 1.1, so no absolutely continuous law on a bounded interval is a counterexample. The Yin-Zhu example was not read here, and the case of a nonzero absolutely continuous part is not formalised."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "unreviewed_resolution",
+        "checked_at": "2026-12-09",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2015-07-24",
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
@@ -1387,7 +1398,7 @@
           "Mutti-Semeraro 2309.17346 (symmetric Bernoulli minimal convex sums; text grepped, no resolution)",
           "Adversarial check 2026-11-19: killed provisionally by Shmalo (Thm 1.1–1.2); unrefereed, so recorded as resolution_reported."
         ],
-        "conclusion": "Two unrefereed claims conflict: Yin–Zhu (arXiv 1706.05499) report a counterexample; Shmalo (Zenodo 24070253, 2026-11-08, self-declared AI-generated) reports a proof and disputes that example. Neither is checked here.",
+        "conclusion": "Solved: the pinned statement is proved in this repository. That rules out any absolutely continuous counterexample; whether the Yin-Zhu example is one was not checked, since it was not read.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
@@ -1403,25 +1414,30 @@
           "date": "2026-11-19",
           "status": "resolution_reported",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-09",
+          "status": "solved",
+          "reason": "The pinned statement is proved by MathFin.eventually_completelyMixable_of_absolutelyContinuous (closes #553)."
         }
       ],
       "issue_number": 553,
       "issue_url": "https://github.com/formal-applied-math/formal-mathfin/issues/553",
       "formalization": {
-        "status": "stated",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "eventually_completelyMixable_of_absolutelyContinuous",
+          "jointlyMixable_of_uniform_piece",
+          "exists_uniform_le_conv_self",
+          "completelyMixable_two_mul_add_one_of_conv"
+        ],
         "lean_statement": {
-          "status": "stated",
+          "status": "proved",
           "blueprint": "thm:bounded-law-complete-mixability",
           "needs": [],
-          "lean": "MathFinFrontier.absolutelyContinuous_eventually_completelyMixable",
-          "note": "Stated in the positive direction; a proof settles the conflict between the two unrefereed claims.",
-          "pinned": {
-            "commit": "09f0f85ebf5afcbbe8badf166f136603bbc92834",
-            "pr": 555,
-            "statement_sha256": "d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d"
-          }
+          "lean": null,
+          "note": "Proved in MathFin/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d) is Catedra/MF_OP_017/Challenge.lean, and lake comparator checks the solution against it."
         }
       }
     },

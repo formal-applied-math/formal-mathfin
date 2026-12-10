@@ -807,15 +807,6 @@ lean = "MathFinFrontier.uniform_convex_completelyMixable"
 area = "risk/aggregation"
 
 [[node]]
-label = "thm:bounded-law-complete-mixability"
-title = "Complete mixability of bounded absolutely continuous laws"
-statement = "Open (MF-OP-017, Wang 2015): whether an absolutely continuous law on a bounded interval is n-completely mixable for all large n; two unrefereed resolution claims conflict, and neither is checked here."
-uses = ["thm:frechet-hoeffding"]
-ground = "Mathlib: Measure.map, AbsolutelyContinuous"
-lean = "MathFinFrontier.absolutelyContinuous_eventually_completelyMixable"
-area = "risk/aggregation"
-
-[[node]]
 label = "thm:convex-order-minimal-sum"
 title = "Convex-order minimal sums"
 statement = "Open (MF-OP-018, Wang 2015): which conditions on marginals F₁,…,Fₙ are necessary and sufficient for the sums with these marginals to have a smallest element in convex order."
