@@ -246,8 +246,9 @@ theorem memLp_reflectedPath (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     rw [ENNReal.toReal_ofNat, ← two_mul_rpow_two]
     exact ENNReal.rpow_le_rpow (h1 z.1 h2) (by norm_num)
   refine lt_of_le_of_lt (lintegral_mono_ae hprod) ?_
-  rw [lintegral_const_mul' 4 _ (by simp),
-    lintegral_prod _ ((hMmeas.pow_const _).comp measurable_snd).aemeasurable, lintegral_const]
+  have hm : Measurable fun z : ℝ≥0 × Ω ↦ M z.2 ^ (2 : ℝ) :=
+    (hMmeas.pow_const _).comp measurable_snd
+  rw [lintegral_const_mul' 4 _ (by simp), lintegral_prod _ hm.aemeasurable, lintegral_const]
   exact ENNReal.mul_lt_top ENNReal.ofNat_lt_top
     (ENNReal.mul_lt_top hMfin (measure_lt_top _ _))
 
@@ -308,7 +309,7 @@ theorem lintegral_enorm_reflectedPath_sub_sq_le
           iSup₂_le fun s hs ↦ add_le_add
             (le_iSup₂ (f := fun s (_ : s ≤ t) ↦ ‖driftContinuousMod T hBmeas Gd s ω‖ₑ) s hs)
             (le_iSup₂ (f := fun s (_ : s ≤ t) ↦ ‖itoContinuousMod T hBmeas Hd s ω‖ₑ) s hs)
-      _ = _ := by rw [iSup_enorm_eq_gridSup hdc (ht), iSup_enorm_eq_gridSup hic ht]
+      _ = _ := congrArg₂ (· + ·) (iSup_enorm_eq_gridSup hdc ht) (iSup_enorm_eq_gridSup hic ht)
   have hband := bandEnergy_nonneg T t hBmeas (Z - Z')
   have hbG0 := bandEnergy_nonneg T t hBmeas Gd
   have hbH0 := bandEnergy_nonneg T t hBmeas Hd
