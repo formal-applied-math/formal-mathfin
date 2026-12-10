@@ -130,12 +130,15 @@ theorem variance_neg (p : Params) (k : ℝ) :
 its asymptote `a + b(1 + ρ)(k − m)` and the asymptote shifted by `b|σ|`. -/
 theorem tendsto_variance_div_abs_atTop (p : Params) (hb : 0 ≤ p.b) :
     Tendsto (fun k ↦ variance p k / |k|) atTop (𝓝 (p.b * (1 + p.rho))) := by
+  have hdiv (c : ℝ) : Tendsto (fun k : ℝ ↦ c / k) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_id
   have hL : Tendsto (fun k : ℝ ↦ p.b * (1 + p.rho) + (p.a - p.b * (1 + p.rho) * p.m) / k) atTop
       (𝓝 (p.b * (1 + p.rho))) := by
-    simpa using tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_id)
+    simpa using (hdiv (p.a - p.b * (1 + p.rho) * p.m)).const_add (p.b * (1 + p.rho))
   have hU : Tendsto (fun k : ℝ ↦ p.b * (1 + p.rho) +
       (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|) / k) atTop (𝓝 (p.b * (1 + p.rho))) := by
-    simpa using tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_id)
+    simpa using (hdiv (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|)).const_add
+      (p.b * (1 + p.rho))
   refine (tendsto_of_tendsto_of_tendsto_of_le_of_le' hL hU ?_ ?_).congr' ?_
   · filter_upwards [eventually_gt_atTop 0] with k hk
     rw [le_div_iff₀ hk]
@@ -155,8 +158,9 @@ theorem tendsto_variance_div_abs_atTop (p : Params) (hb : 0 ≤ p.b) :
 reflected slice (`variance_neg`). -/
 theorem tendsto_variance_div_abs_atBot (p : Params) (hb : 0 ≤ p.b) :
     Tendsto (fun k ↦ variance p k / |k|) atBot (𝓝 (p.b * (1 - p.rho))) := by
-  have h := ((tendsto_variance_div_abs_atTop { p with rho := -p.rho, m := -p.m } hb).comp
-    tendsto_neg_atBot_atTop).congr fun k ↦ by simp [variance_neg]
+  have h : Tendsto (fun k ↦ variance p k / |k|) atBot (𝓝 (p.b * (1 + -p.rho))) :=
+    ((tendsto_variance_div_abs_atTop { p with rho := -p.rho, m := -p.m } hb).comp
+      tendsto_neg_atBot_atTop).congr fun k ↦ by simp [variance_neg]
   rwa [← sub_eq_add_neg] at h
 
 end SVI
