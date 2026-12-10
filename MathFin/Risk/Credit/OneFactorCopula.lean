@@ -189,7 +189,7 @@ theorem hasLaw_factors_stdNormalFactors {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) :
     HasLaw (fun ω ↦ (F ω, fun i ↦ ε i ω)) (stdNormalFactors n) P := by
   have hvec : AEMeasurable (fun ω i ↦ ε i ω) P :=
-    aemeasurable_pi_lambda _ fun i ↦ (hε i).aemeasurable
+    aemeasurable_pi_lambda fun i ↦ (hε i).aemeasurable
   refine ⟨hF.aemeasurable.prodMk hvec, ?_⟩
   rw [(indepFun_iff_map_prod_eq_prod_map_map hF.aemeasurable hvec).1 hFε, hF.map_eq,
     (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hε i).aemeasurable).1 hεind]
@@ -238,6 +238,7 @@ theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : M
     refine forall_congr' fun i ↦ ?_
     rw [le_div_iff₀ (Real.sqrt_pos.2 (sub_pos.2 hρ))]
     constructor <;> intro <;> linarith
+  beta_reduce
   rw [hbox, measureReal_def, stdNormalVec, Measure.pi_pi, ENNReal.toReal_prod]
   exact Finset.prod_congr rfl fun i _ ↦ (Phi_def _).symm
 
