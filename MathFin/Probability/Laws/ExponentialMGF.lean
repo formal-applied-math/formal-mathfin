@@ -47,6 +47,7 @@ exponential distribution, Laplace transform, moment generating function, MSC 60E
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Set
+open scoped NNReal
 
 /-- **The moment generating function of the exponential law**:
 `∫ e^{t x} d Exp(r)(x) = r / (r − t)` for `t < r`. -/
@@ -110,7 +111,7 @@ theorem integrable_exp_mul_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
     · rw [indicator_of_notMem (by simpa using hx)]
       simp [gammaPDFReal, hx]
   rw [h]
-  exact (integrableOn_Ici_iff_integrableOn_Ioi.2
+  exact (Iff.mpr integrableOn_Ici_iff_integrableOn_Ioi
     ((integrableOn_exp_mul_Ioi (sub_neg.2 ht) 0).const_mul r)).integrable_indicator
       measurableSet_Ici
 
@@ -128,7 +129,7 @@ theorem memLp_id_expMeasure {r : ℝ} (hr : 0 < r) (p : ℝ≥0) : MemLp id p (e
 private lemma hasDerivAt_div_sub {r t : ℝ} (ht : t < r) :
     HasDerivAt (fun u : ℝ ↦ r / (r - u)) (r / (r - t) ^ 2) t :=
   ((hasDerivAt_const t r).div ((hasDerivAt_id t).const_sub r) (sub_pos.2 ht).ne').congr_deriv
-    (by simp; ring)
+    (by simp)
 
 /-- Near `0` the moment generating function of the exponential law is `r / (r − t)`. -/
 private lemma mgf_id_expMeasure_eventuallyEq {r : ℝ} (hr : 0 < r) :
@@ -140,6 +141,7 @@ generating function `r / (r − t)`. -/
 theorem integral_id_expMeasure {r : ℝ} (hr : 0 < r) : (expMeasure r)[id] = 1 / r := by
   rw [← deriv_mgf_zero (zero_mem_interior_integrableExpSet_expMeasure hr),
     (mgf_id_expMeasure_eventuallyEq hr).deriv_eq, (hasDerivAt_div_sub hr).deriv]
+  simp only [sub_zero]
   field_simp
 
 /-- **The variance of the exponential law**: `Var Exp(r) = 1 / r²`. The second moment is the second
@@ -151,11 +153,12 @@ theorem variance_id_expMeasure {r : ℝ} (hr : 0 < r) : Var[id; expMeasure r] = 
       (Filter.eventuallyEq_of_mem (Iio_mem_nhds hr) fun _ ht ↦ (hasDerivAt_div_sub ht).deriv)
   have h2 : (expMeasure r)[id ^ 2] = 2 / r ^ 2 := by
     rw [← iteratedDeriv_mgf_zero h 2, iteratedDeriv_succ, iteratedDeriv_one, hd.deriv_eq]
-    have := ((hasDerivAt_const (0 : ℝ) r).div (((hasDerivAt_id (0 : ℝ)).const_sub r).pow 2)
-      (by simp [hr.ne'])).deriv
-    rw [this]
-    simp <;> field_simp
+    have hd2 : HasDerivAt (fun t : ℝ ↦ r / (r - t) ^ 2) (2 / r ^ 2) 0 :=
+      ((hasDerivAt_const (0 : ℝ) r).div (((hasDerivAt_id (0 : ℝ)).const_sub r).pow 2)
+        (by simp [hr.ne'])).congr_deriv (by simp <;> field_simp <;> ring)
+    rw [hd2.deriv]
   have h1 : (expMeasure r)[id] = 1 / r := integral_id_expMeasure hr
+  have := isProbabilityMeasure_expMeasure hr
   rw [variance_eq_sub (by simpa using memLp_id_expMeasure hr 2), h2, h1]
   field_simp
   ring

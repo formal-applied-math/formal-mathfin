@@ -332,7 +332,51 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.covariance_indicator_default_gaussianThresholds (MathFin/Risk/Credit/CreditMetrics.lean). SCOPE: the lowest calibrated bucket is (−∞, Φ⁻¹(P i 0)] (ratingBucket_gaussianThresholds_zero); the covariance of two indicators is P(A ∩ B) − P(A)P(B) (covariance_indicator_one, MathFin/Probability/Dependence/HoeffdingCovariance.lean); the joint default probability is N₂ (measureReal_default_prod_gaussianThresholds) and the margins are standard normal. Only joint default is covered; joint migration to other buckets is not stated. The asset correlation r is a parameter, not estimated."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.covariance_indicator_default_gaussianThresholds (MathFin/Risk/Credit/CreditMetrics.lean). SCOPE: the lowest calibrated bucket is (−∞, Φ⁻¹(P i 0)] (ratingBucket_gaussianThresholds_zero); the covariance of two indicators is P(A ∩ B) − P(A)P(B) (covariance_indicator_one, MathFin/Probability/Dependence/HoeffdingCovariance.lean); the joint default probability is N₂ (measureReal_default_prod_gaussianThresholds) and the margins are standard normal. Only joint default is covered; joint migration to other buckets is mf-creditmetrics-joint-migration-marginals and mf-creditmetrics-joint-migration-closed-form. The asset correlation r is a parameter, not estimated."
+      }
+    },
+    {
+      "id": "mf-creditmetrics-joint-migration-marginals",
+      "name": "Marginals of the CreditMetrics Joint Migration Matrix",
+      "domain": "mathematical_finance",
+      "description": "Two obligors in ratings i and k migrate by the calibrated CreditMetrics thresholds of a row-stochastic matrix P, with standard bivariate normal latent returns of asset correlation r (r^2 <= 1). The joint migration matrix J(j, l) = P(first lands in rating j, second in rating l) is the bivariate normal mass of the product of the two buckets. Its row sums are the first obligor's migration row, sum_l J(j, l) = P i j, and its column sums (for any r) are the second obligor's, sum_j J(j, l) = P k l.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.CreditMetrics\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The joint migration matrix of two obligors has the two migration rows as marginals. -/\ntheorem creditMetrics_joint_migration_marginals {m : ℕ} {P : Matrix (Fin m) (Fin m) ℝ}\n    (hP : P ∈ Matrix.rowStochastic ℝ (Fin m)) {r : ℝ} (hr : r ^ 2 ≤ 1) (i k : Fin m) :\n    (∀ j, ∑ l, jointMigration r P i k j l = P i j) ∧\n      ∀ l, ∑ j, jointMigration r P i k j l = P k l :=\n  ⟨sum_jointMigration_right hP hr i k, sum_jointMigration_left hP r i k⟩\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "CreditMetrics Technical Document (J.P. Morgan 1997), ch. 8 (joint migration from asset correlation)",
+        "citations": [
+          {
+            "key": "CreditMetrics1997",
+            "locator": "ch. 8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.sum_jointMigration_right and MathFin.sum_jointMigration_left (MathFin/Risk/Credit/CreditMetrics.lean). SCOPE: the buckets of each obligor partition the real line (iUnion_ratingBucket), so the rectangles of one bucket partition its strip, whose bivariate normal mass is the standard normal mass of the bucket (the margins of bivariateNormalLaw), equal to the matrix entry by calibration (thresholdMatrix_gaussianThresholds). The asset correlation r is a parameter, not estimated, and the matrix is one pair of obligors, not a portfolio."
+      }
+    },
+    {
+      "id": "mf-creditmetrics-joint-migration-closed-form",
+      "name": "CreditMetrics Joint Migration Probability as Bivariate Normal CDFs",
+      "domain": "mathematical_finance",
+      "description": "Two obligors in ratings i and k migrate by the calibrated CreditMetrics thresholds of a row-stochastic matrix P, with standard bivariate normal latent returns of asset correlation r. For a bucket j of the first and l of the second whose four cumulative probabilities (below and through each bucket) lie in (0, 1), the probability of migrating to (j, l) is N2(PhiInv d1, PhiInv d2; r) - N2(PhiInv c1, PhiInv d2; r) - N2(PhiInv d1, PhiInv c2; r) + N2(PhiInv c1, PhiInv c2; r), with c, d the cumulative row sums below and through the bucket. The extreme buckets (Default and the top rating) have an infinite end and are not covered.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.CreditMetrics\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The joint migration probability of two obligors with correlated returns, for interior buckets. -/\ntheorem creditMetrics_joint_migration_closed_form {m : ℕ} {P : Matrix (Fin m) (Fin m) ℝ}\n    (hP : P ∈ Matrix.rowStochastic ℝ (Fin m)) (r : ℝ) {i k j l : Fin m}\n    (hc₁ : cumulativeRow P i j.castSucc ∈ Ioo 0 1) (hd₁ : cumulativeRow P i j.succ ∈ Ioo 0 1)\n    (hc₂ : cumulativeRow P k l.castSucc ∈ Ioo 0 1) (hd₂ : cumulativeRow P k l.succ ∈ Ioo 0 1) :\n    jointMigration r P i k j l =\n      bivariateNormalCDF (PhiInv (cumulativeRow P i j.succ))\n          (PhiInv (cumulativeRow P k l.succ)) r\n        - bivariateNormalCDF (PhiInv (cumulativeRow P i j.castSucc))\n          (PhiInv (cumulativeRow P k l.succ)) r\n        - bivariateNormalCDF (PhiInv (cumulativeRow P i j.succ))\n          (PhiInv (cumulativeRow P k l.castSucc)) r\n        + bivariateNormalCDF (PhiInv (cumulativeRow P i j.castSucc))\n          (PhiInv (cumulativeRow P k l.castSucc)) r :=\n  MathFin.jointMigration_eq_of_mem_Ioo hP r hc₁ hd₁ hc₂ hd₂\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "CreditMetrics Technical Document (J.P. Morgan 1997), ch. 8 (joint migration from asset correlation)",
+        "citations": [
+          {
+            "key": "CreditMetrics1997",
+            "locator": "ch. 8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.jointMigration_eq_of_mem_Ioo (MathFin/Risk/Credit/CreditMetrics.lean). SCOPE: the calibrated bucket of an interior row position is the interval (PhiInv c, PhiInv d] (ratingBucket_gaussianThresholds_of_mem_Ioo) and the mass of a rectangle is the four-term difference of the joint distribution function (measureReal_Ioc_prod_Ioc). Interior buckets only: the extreme buckets reduce to fewer terms and are not stated; joint default is mf-creditmetrics-default-covariance. The asset correlation r is a parameter."
       }
     },
     {
@@ -357,7 +401,57 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.covariance_indicator_marshallOlkin (MathFin/Probability/Dependence/MarshallOlkin.lean). SCOPE: the covariance of the two indicators is computed on the joint law of (X₁, X₂) by covariance_indicator_one and measureReal_inter_sub_mul_compl (MathFin/Probability/Dependence/HoeffdingCovariance.lean), then read off the joint survival function marshallOlkin_survival and the exponential margins. The correlation of X₁ and X₂ themselves is not stated."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.covariance_indicator_marshallOlkin (MathFin/Probability/Dependence/MarshallOlkin.lean). SCOPE: the covariance of the two indicators is computed on the joint law of (X₁, X₂) by covariance_indicator_one and measureReal_inter_sub_mul_compl (MathFin/Probability/Dependence/HoeffdingCovariance.lean), then read off the joint survival function marshallOlkin_survival and the exponential margins. The covariance and correlation of the default times X₁, X₂ themselves are mf-marshall-olkin-default-time-covariance and mf-marshall-olkin-default-time-correlation."
+      }
+    },
+    {
+      "id": "mf-marshall-olkin-default-time-covariance",
+      "name": "Covariance of the Marshall-Olkin Default Times",
+      "domain": "mathematical_finance",
+      "description": "For independent exponential clocks T1, T2, T3 with rates l1, l2, l3 > 0 and default times X1 = min(T1, T3), X2 = min(T2, T3), Cov(X1, X2) = l3 / ((l1 + l3)(l2 + l3)(l1 + l2 + l3)). Proved through Hoeffding's covariance identity (the integral over the plane of P(X1 <= s, X2 <= t) - P(X1 <= s) P(X2 <= t)), whose integrand vanishes unless s, t >= 0 and is exp(-(l1+l3)s - (l2+l3)t)(exp(l3 min(s,t)) - 1) there.",
+      "code": {
+        "lean": "import MathFin.Probability.Dependence.MarshallOlkin\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The covariance of the default times of the Marshall–Olkin common-shock model. -/\ntheorem marshallOlkin_default_time_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T : Fin 3 → Ω → ℝ} {rate : Fin 3 → ℝ} (hrate : ∀ i, 0 < rate i)\n    (hT : ∀ i, HasLaw (T i) (expMeasure (rate i)) P) (hind : iIndepFun T P) :\n    cov[fun ω ↦ min (T 0 ω) (T 2 ω), fun ω ↦ min (T 1 ω) (T 2 ω); P] =\n      rate 2 / ((rate 0 + rate 2) * (rate 1 + rate 2) * (rate 0 + rate 1 + rate 2)) :=\n  MathFin.covariance_marshallOlkin hrate hT hind\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Marshall–Olkin (1967); QRM Exercise Book Ex. 7.23",
+        "citations": [
+          {
+            "key": "MarshallOlkin1967"
+          },
+          {
+            "key": "QRMExerciseBook",
+            "locator": "Ex. 7.23"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.covariance_marshallOlkin (MathFin/Probability/Dependence/MarshallOlkin.lean). SCOPE: the covariance of the default TIMES (not of the default indicators, which is mf-marshall-olkin-default-covariance). Hoeffding's identity covariance_eq_integral_cdf turns it into a plane integral, the integrand is read off the joint survival function (marshallOlkin_cdf_sub_mul), and the plane integral is computed by Fubini and explicit exponential integrals. The clocks are independent exponentials; no other dependence structure."
+      }
+    },
+    {
+      "id": "mf-marshall-olkin-default-time-correlation",
+      "name": "Correlation of the Marshall-Olkin Default Times",
+      "domain": "mathematical_finance",
+      "description": "For independent exponential clocks T1, T2, T3 with rates l1, l2, l3 > 0 and default times X1 = min(T1, T3), X2 = min(T2, T3), the correlation Cov(X1, X2) / sqrt(Var X1 Var X2) is l3 / (l1 + l2 + l3). The covariance is l3 / ((l1+l3)(l2+l3)(l1+l2+l3)); the margins are Exp(l1 + l3) and Exp(l2 + l3), of variances 1/(l1+l3)^2 and 1/(l2+l3)^2.",
+      "code": {
+        "lean": "import MathFin.Probability.Dependence.MarshallOlkin\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The correlation of the default times of the Marshall–Olkin common-shock model. -/\ntheorem marshallOlkin_default_time_correlation {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T : Fin 3 → Ω → ℝ} {rate : Fin 3 → ℝ} (hrate : ∀ i, 0 < rate i)\n    (hT : ∀ i, HasLaw (T i) (expMeasure (rate i)) P) (hind : iIndepFun T P) :\n    cov[fun ω ↦ min (T 0 ω) (T 2 ω), fun ω ↦ min (T 1 ω) (T 2 ω); P] /\n        √(Var[fun ω ↦ min (T 0 ω) (T 2 ω); P] * Var[fun ω ↦ min (T 1 ω) (T 2 ω); P])\n      = rate 2 / (rate 0 + rate 1 + rate 2) :=\n  MathFin.correlation_marshallOlkin hrate hT hind\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Marshall–Olkin (1967); QRM Exercise Book Ex. 7.23",
+        "citations": [
+          {
+            "key": "MarshallOlkin1967"
+          },
+          {
+            "key": "QRMExerciseBook",
+            "locator": "Ex. 7.23"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.correlation_marshallOlkin (MathFin/Probability/Dependence/MarshallOlkin.lean). SCOPE: the correlation of the default times, as the covariance (covariance_marshallOlkin) over the root of the product of the exponential variances (variance_id_expMeasure, from the derivatives at 0 of the Exp moment generating function). The clocks are independent exponentials; the correlation of the default indicators at a horizon is mf-marshall-olkin-default-covariance."
       }
     },
     {

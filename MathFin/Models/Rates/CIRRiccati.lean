@@ -153,7 +153,9 @@ theorem hasDerivAt_cirBondA (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T : ℝ) 
   have hA : HasDerivAt (cirBondA κ θ σ) _ T :=
     (hg.log (div_pos (by positivity) hD).ne').const_mul (2 * κ * θ / σ ^ 2)
   refine hA.congr_deriv ?_
-  simp only [cirBondB, cirDenom] at hD ⊢
+  have hF0 := (Real.exp_pos ((κ + cirGamma κ σ) * T / 2)).ne'
+  simp only [Pi.div_apply, cirBondB]
+  unfold cirDenom at *
   field_simp
   linear_combination κ * θ * (1 - Real.exp (cirGamma κ σ * T)) * hγ
 
