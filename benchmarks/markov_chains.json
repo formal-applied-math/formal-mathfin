@@ -198,6 +198,28 @@
         "formalization_status": "reduced_core",
         "formalization_scope": "Reduced core (special case): proved outright for a finite state space, in MathFin/Probability/Discrete/FiniteMarkovChain.lean (tendsto_pow_of_isStationary, through isPrimitive_of_isIrreducible_of_isAperiodic and Doeblin's contraction); the textbook statement is for a countable state space. No convergence rate is stated, though the proof gives a geometric one. The theorem is stated for any real row-stochastic matrix; for the chain with one-step laws K it applies to transitionMatrix K, and tendsto_chainLaw_visit restates it as ℙ_i(X_n = j) → π_j under chainLaw K i."
       }
+    },
+    {
+      "id": "mc-finite-chain-ergodicity",
+      "name": "Finite Irreducible Aperiodic Chains: Stationarity, Recurrence, Ergodicity",
+      "description": "For a Markov chain on a nonempty finite state space with irreducible aperiodic transition matrix: there is a stationary distribution π, it is strictly positive and the only one, the law of X_n converges to π from every starting state, every state is recurrent (the chain returns to its starting state with probability one), and for every f the time averages (1/n) Σ_{k<n} f(X_k) converge to Σ_j π_j f(j) in mean square. Mean-square, not almost-sure, convergence of the time averages.",
+      "domain": "markov_chains",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.FiniteMarkovErgodicity\n\nopen MeasureTheory Filter Topology MathFin MathFin.FiniteMarkov\n\n/-- A finite irreducible aperiodic chain: a unique positive stationary distribution, convergence\nof the law of `X_n` to it, recurrence of every state, and the mean-square ergodic theorem. -/\ntheorem finite_chain_ergodic_package {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]\n    [MeasurableSpace S] [MeasurableSingletonClass S] (K : S → PMF S)\n    (hirr : IsIrreducible (transitionMatrix K)) (hap : IsAperiodic (transitionMatrix K)) :\n    ∃ π : Convexity.StdSimplex ℝ S, IsStationary (transitionMatrix K) π ∧\n      (∀ j, 0 < π.weights j) ∧\n      (∀ ν, IsStationary (transitionMatrix K) ν → ν = π) ∧\n      (∀ i j, Tendsto (fun n : ℕ ↦ (chainLaw K i {ω | ω n = j}).toReal) atTop\n        (𝓝 (π.weights j))) ∧\n      (∀ i, chainLaw K i {ω | ∃ n, 0 < n ∧ ω n = i} = 1) ∧\n      (∀ (i : S) (f : S → ℝ), Tendsto (fun n : ℕ ↦ ∫ ω,\n        ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k) - ∑ j, π.weights j * f j) ^ 2 ∂chainLaw K i)\n        atTop (𝓝 0)) :=\n  finite_chain_ergodicity K hirr hap\n"
+      },
+      "metadata": {
+        "chapter": 1,
+        "reference": "Saporito, Theorems 1.3.12, 1.4.25, 1.4.32, 1.4.40",
+        "citations": [
+          {
+            "key": "Saporito",
+            "locator": "Theorems 1.3.12, 1.4.25, 1.4.32, 1.4.40"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, MathFin/Probability/Discrete/FiniteMarkovErgodicity.lean (finite_chain_ergodicity), gathering the finite-state convergence, uniqueness and mean-square ergodic theorems of FiniteMarkovChain.lean and MarkovErgodic.lean with two new facts: recurrence of an irreducible finite chain (chainLaw_return_eq_one_of_isIrreducible, from the recurrence criterion; no aperiodicity needed) and positivity of the stationary distribution. Finite state space, aperiodicity assumed, ergodic theorem in mean square only: the textbook almost-sure ergodic theorem (strong Markov property and the strong law for the i.i.d. excursions) is not proved here."
+      }
     }
   ]
 }
