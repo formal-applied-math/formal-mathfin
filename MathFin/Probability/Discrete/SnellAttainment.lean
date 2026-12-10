@@ -366,8 +366,8 @@ theorem integral_stoppedValue_snellLargestTime (ha : Adapted 𝓕 Z) (hi : ∀ i
     (N : ℕ) :
     ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P := by
   have hspec := ae_snellLargestTime_spec ha hi N
-  have h1 := integral_snellEnvelope_stopped ha hi (snellLargestTime_stopping (P := P) N)
-    (snellLargestTime_le (P := P) N)
+  have h1 := integral_snellEnvelope_stopped ha hi (snellLargestTime_stopping (P := P) (𝓕 := 𝓕) (Z := Z) N)
+    (snellLargestTime_le (P := P) (𝓕 := 𝓕) (Z := Z) N)
   have hcongr : ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =
       ∫ ω, snellEnvelope P 𝓕 Set.univ Z N (snellLargestTime P 𝓕 Z N ω) ω ∂P :=
     integral_congr_ae (by filter_upwards [hspec] with ω h using h.2.1.symm)
@@ -393,9 +393,11 @@ theorem ae_le_snellLargestTime (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z 
     simpa only [stoppedValue_natCast] using integrable_stoppedValue ℕ hτ hi hbound
   have hUτ : Integrable (fun ω ↦ U (τ ω) ω) P := by
     simpa only [stoppedValue_natCast] using integrable_stoppedValue ℕ hτ hUi hbound
-  have hMi : Martingale (martingalePart U 𝓕 P) 𝓕 P := martingale_martingalePart hUa hUi
+  set M := martingalePart U 𝓕 P
+  have hMi : Martingale M 𝓕 P := martingale_martingalePart hUa hUi
+  have hMA : M + A = U := martingalePart_add_predictablePart 𝓕 P U
   have hAi (n : ℕ) : Integrable (A n) P := by
-    have h := congrFun (martingalePart_add_predictablePart 𝓕 P U) n
+    have h := congrFun hMA n
     rw [Pi.add_apply] at h
     rw [eq_sub_of_add_eq' h]
     exact (hUi n).sub (hMi.integrable n)
