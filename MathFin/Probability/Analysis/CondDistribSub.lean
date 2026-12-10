@@ -74,11 +74,11 @@ variable {Ω : Type*} {F : Type*} [MeasurableSpace F] [StandardBorelSpace F] [No
 surely (`condKernelSub_condExp`). It is `condDistrib X id ν` for the identity into `SubSigma m`. -/
 noncomputable def condKernelSub (m : MeasurableSpace Ω) {m0 : MeasurableSpace Ω} (ν : Measure Ω)
     [IsFiniteMeasure ν] (X : Ω → F) : @Kernel Ω F m _ :=
-  condDistrib X (id : Ω → SubSigma m) ν
+  condDistrib (β := SubSigma m) X id ν
 
 instance {m m0 : MeasurableSpace Ω} (ν : Measure Ω) [IsFiniteMeasure ν] (X : Ω → F) :
     IsMarkovKernel (condKernelSub m ν X) :=
-  inferInstanceAs (IsMarkovKernel (condDistrib X (id : Ω → SubSigma m) ν))
+  inferInstanceAs (IsMarkovKernel (condDistrib (β := SubSigma m) X id ν))
 
 section
 
@@ -94,7 +94,7 @@ theorem condKernelSub_condExp [CompleteSpace G] (hm : m ≤ m0) (hX : Measurable
       fun ω ↦ ∫ x, f ω x ∂condKernelSub m ν X ω := by
   have h := condExp_prod_ae_eq_integral_condDistrib (μ := ν) (X := (id : Ω → SubSigma m))
     (Y := X) (f := Function.uncurry f) (measurable_id'' hm) hX.aemeasurable hf hint
-  rwa [MeasurableSpace.comap_id (m := (inferInstance : MeasurableSpace (SubSigma m)))] at h
+  rwa [MeasurableSpace.comap_id] at h
 
 /-- The kernel integrals of `condKernelSub` are `m`-measurable. -/
 theorem stronglyMeasurable_integral_condKernelSub
