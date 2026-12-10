@@ -31,9 +31,10 @@ with an equivalent martingale measure of the sampled price (`isPricingMeasure_to
   `ftap_discrete`): no arbitrage on the grid exists exactly when the market traded on the grid has
   a pricing measure.
 * On a general probability space the same equivalence holds with no assumption
-  (`Market.noArbitrage_iff_exists_isPricingMeasure`, Dalang–Morton–Willinger at `F = ℝ` through
-  `DalangMortonWillinger.lean`): no integrability of the price, no finiteness of the space, no measurable
-  selection. Several assets are not covered.
+  (`Market.noArbitrage_iff_exists_isPricingMeasure`, the Dalang–Morton–Willinger theorem
+  `noArbitrage_iff_exists_isEMM` at `F = ℝ`): no integrability of the price and no finiteness of
+  the space are assumed. A market of several traded assets is not stated here; the bare-process
+  theorem covers several assets.
 
 The bare-process theorems (`ftap_discrete`, `noArbitrage_iff_exists_isEMM` at `F = ℝ`) are what
 these are proved from; this page is the statement about markets.
