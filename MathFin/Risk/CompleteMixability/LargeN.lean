@@ -45,7 +45,7 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Set Filter
 
 /-- `F ∗ F` is carried by `[2a, 2b]` when `F` is carried by `[a, b]`. -/
-private lemma conv_self_carried {F : Measure ℝ} [IsProbabilityMeasure F] {a b : ℝ}
+private lemma conv_self_carried {F : Measure ℝ} {a b : ℝ}
     (hab : F (Icc a b)ᶜ = 0) : (F ∗ F) (Icc (2 * a) (2 * a + 2 * (b - a)))ᶜ = 0 := by
   have hab' : ∀ᵐ x ∂F, x ∈ Icc a b := ae_iff.2 hab
   have hmem : ∀ᵐ p ∂(F.prod F), p.1 + p.2 ∈ Icc (2 * a) (2 * a + 2 * (b - a)) := by

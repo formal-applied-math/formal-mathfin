@@ -151,9 +151,8 @@ private lemma integral_id_unif : ∫ x, x ∂𝕌 = 1 / 2 := by
 /-! ### Projections of product measures -/
 
 private lemma map_comp_fst {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (F : α → γ) (hF : Measurable F) :
-    (μ.prod ν).map (fun z ↦ F z.1) = μ.map F := by
+    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure ν] (F : α → γ)
+    (hF : Measurable F) : (μ.prod ν).map (fun z ↦ F z.1) = μ.map F := by
   have h := Measure.map_map (μ := μ.prod ν) hF measurable_fst
   rw [Measure.map_fst_prod, measure_univ, one_smul] at h
   exact h.symm
@@ -167,8 +166,8 @@ private lemma map_comp_snd {α β γ : Type*} [MeasurableSpace α] [MeasurableSp
   exact h.symm
 
 private lemma integral_prod_fst {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (g : α → ℝ) (hg : Measurable g) : ∫ z, g z.1 ∂(μ.prod ν) = ∫ x, g x ∂μ := by
+    (μ : Measure α) (ν : Measure β) [IsProbabilityMeasure ν] (g : α → ℝ) (hg : Measurable g) :
+    ∫ z, g z.1 ∂(μ.prod ν) = ∫ x, g x ∂μ := by
   have h := integral_map (μ := μ.prod ν) measurable_fst.aemeasurable (f := g)
     hg.aestronglyMeasurable
   rw [Measure.map_fst_prod, measure_univ, one_smul] at h
@@ -213,8 +212,7 @@ private lemma measurable_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] {c H : ℝ}
 
 /-- The law of a half-interval pair slot: the uniform law on `[c, c + H]` when `ℓ < a` and on
 `[c - H, c]` otherwise. -/
-private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω₀)
-    [IsProbabilityMeasure P₀] {c H : ℝ} (hH : 0 < H) {a : Ω₀ → ℕ} (ha : Measurable a) {s : ℕ}
+private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω₀) {c H : ℝ} (hH : 0 < H) {a : Ω₀ → ℕ} (ha : Measurable a) {s : ℕ}
     (ℓ : Fin (2 * s)) (p : Bool) :
     (P₀.prod 𝕌).map (blk c H a ℓ p) =
       P₀ {ω | ℓ.val < a ω} • volume[|Icc c (c + H)] +
@@ -402,6 +400,7 @@ section Core
 
 variable (T E : Measure ℝ) [IsProbabilityMeasure T] [IsProbabilityMeasure E]
 
+omit [IsProbabilityMeasure T] [IsProbabilityMeasure E] in
 private lemma measurable_shortfall (k : ℕ) : Measurable (shortfall T E k) :=
   (((measurable_const.sub ((measurable_gridSum T k).comp measurable_fst)).add
     measurable_const).sub measurable_snd)
@@ -432,6 +431,7 @@ private lemma ae_shortfall_le {α R β L : ℝ} (hT : T (Icc α (α + R))ᶜ = 0
   rw [abs_le]
   constructor <;> linarith [h1'.1, h1'.2, h2'.1, h2'.2]
 
+omit [IsProbabilityMeasure T] [IsProbabilityMeasure E] in
 private lemma posCount_facts {H R L : ℝ} (hH : 0 < H) {k s : ℕ} (hs : (R + L) / (2 * H) + 1 ≤ s)
     (ω : (ℝ × ℝ) × ℝ) (hb : |shortfall T E k ω.1| ≤ R + L) (hu : ω.2 ∈ Ioo (0 : ℝ) 1) :
     posCount T E k H s ω ≤ 2 * s ∧
@@ -494,7 +494,7 @@ private lemma integrable_shortfall {k : ℕ} (hk : 0 < k) :
   Integrable.of_bound (measurable_shortfall T E k).aestronglyMeasurable (R + L)
     ((ae_shortfall_le hT hE hk).mono fun b hb ↦ by rwa [Real.norm_eq_abs])
 
-private lemma integral_shortfall {k : ℕ} (hk : 0 < k) :
+private lemma integral_shortfall {k : ℕ} :
     ∫ b, shortfall T E k b ∂((𝕌).prod E) = 0 := by
   have h1 : Integrable (fun b : ℝ × ℝ ↦ gridSum T k b.1) ((𝕌).prod E) :=
     (measurePreserving_fst (μ := 𝕌) (ν := E)).integrable_comp_of_integrable
@@ -533,13 +533,14 @@ private lemma integral_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
       integrable_id_unif
   have e1 : ∫ ω : (ℝ × ℝ) × ℝ, shortfall T E k ω.1 ∂(((𝕌).prod E).prod 𝕌) = 0 :=
     (integral_prod_fst ((𝕌).prod E) 𝕌 (shortfall T E k) (measurable_shortfall T E k)).trans
-      (integral_shortfall hT hE hk)
+      (integral_shortfall hT hE)
   have e2 : ∫ ω : (ℝ × ℝ) × ℝ, ω.2 ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 :=
     (integral_prod_snd ((𝕌).prod E) 𝕌 (fun y ↦ y) measurable_id).trans integral_id_unif
   unfold shiftOf
   rw [integral_sub (h1.div_const _) h2, integral_div, e1, e2]
   simp
 
+omit hT hE in
 private lemma integral_fract_shiftOf (k : ℕ) (H : ℝ) :
     ∫ ω, Int.fract (shiftOf T E k H ω) ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 := by
   have hm : Measurable fun ω : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H ω) :=
@@ -579,7 +580,7 @@ private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
     rw [integral_congr_ae heq,
       integral_add hB (integrable_const _), integral_sub hA hfr,
       integral_add (integrable_const _) hx,
-      integral_shiftOf hT hE hk, integral_fract_shiftOf hT hE]
+      integral_shiftOf hT hE hk, integral_fract_shiftOf]
     simp
     ring
   have h := ofReal_integral_eq_lintegral_ofReal hint
