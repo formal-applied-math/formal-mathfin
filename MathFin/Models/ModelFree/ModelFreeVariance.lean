@@ -87,7 +87,8 @@ theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
   have hY : Integrable (M.asset () T) Q := hQ.integrable_asset hN
   have hm : AEMeasurable (M.asset () T) Q := hY.aemeasurable
   have hFpos : 0 < F := hF ▸ hQ.integral_asset_pos hN hpos
-  have : IsProbabilityMeasure (Q.map (M.asset () T)) := Measure.isProbabilityMeasure_map hm
+  have : IsProbabilityMeasure (Q.map (M.asset () T)) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hm MeasurableSet.univ, preimage_univ, measure_univ]⟩
   have eP (K : ℝ) : (K ^ 2)⁻¹ * ∫ y, max (K - y) 0 ∂(Q.map (M.asset () T)) =
       M.price Q (europeanPut K T) / K ^ 2 := by
     rw [integral_map hm (Measurable.aestronglyMeasurable (by fun_prop)),
