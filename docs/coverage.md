@@ -5397,8 +5397,8 @@ decomposition `U = M + A`, with `A` flat on the continuation region and optional
 compensator decreases is optimal, and every optimal stopping time is a.s. at most it. Not here:
 `snellContact` is not redefined as `snellContactAfter 0` (they agree by `rfl`,
 `snellContactAfter_zero`); the binomial-tree `snell` is bridged, not merged, with the general
-envelope; the callable-bond and Bermudan-swaption values (issue #70) need a rate model and are not
-proved.
+envelope. The callable-bond and Bermudan-swaption values (issue #70) are the next section, on a
+given filtration and reward; a short-rate model supplying them is not proved.
 
 ### Poisson superposition and thinning on the arrival-time constructions (2026-12-10)
 
