@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoBandMaximal
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPathCLM
 public import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
 
 /-!
@@ -19,7 +19,7 @@ the running supremum of each term over `[0, u]`, in terms of the band energy
 * the drift, `E[sup_{t ≤ u} |∫₀ᵗ G ds|²] ≤ u · bandEnergy u G`, by Cauchy–Schwarz on the time
   integral (the supremum is dominated by the integral of `|G|` over `(0, u]`);
 * the Itô integral, `E[sup_{t ≤ u} |(H ● B)_t|²] ≤ 4 · bandEnergy u H`, by Doob's inequality up to
-  `u` (`lintegral_iSup_itoContinuousMod_band_le`) and the Itô isometry on bands.
+  `u` (`CommonPathCLM.lintegral_iSup_itoContinuousMod_le`) and the Itô isometry on bands.
 
 The two continuous modifications are also linear in the integrand up to indistinguishability, which
 lets the estimates apply to differences of Picard iterates.
@@ -206,8 +206,8 @@ theorem lintegral_iSup_ito_sq_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natF
     {u : ℝ≥0} (hu : u ≤ T) :
     ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ 4 * ENNReal.ofReal (bandEnergy T u hBmeas φ) := by
-  refine (lintegral_iSup_itoContinuousMod_band_le (hB.isFilteredPreBrownian hBmeas) hBmeas hBcont T
-    φ hu).trans (le_of_eq ?_)
+  refine (CommonPathCLM.lintegral_iSup_itoContinuousMod_le (hB.isFilteredPreBrownian hBmeas) hBmeas
+    hBcont T φ hu).trans (le_of_eq ?_)
   congr 1
   rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num), Real.rpow_two]
   exact congrArg ENNReal.ofReal

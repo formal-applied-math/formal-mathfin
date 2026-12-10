@@ -97,7 +97,7 @@ and what each took:
 Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
 (`ReflectedLipschitzSDE`): the Picard map `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` on the library's filtered SDE
 layer, contracting in the band energy through Doob's inequality up to each band
-(`ItoBandMaximal`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
+(`CommonPathCLM.lintegral_iSup_itoContinuousMod_le`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
 the almost surely continuous modifications (`PredictableModification`, `ReflectedProcess`).
 Not ported: the vector equation with floors and caps (`IntervalReflection`), which needs a
 vector SDE layer the library does not have.
