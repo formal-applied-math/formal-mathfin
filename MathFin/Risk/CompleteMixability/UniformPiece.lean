@@ -19,7 +19,8 @@ The construction, for `N = k + 4 s + 2` and `G = (k T + (4 s + 2) U) / N` with `
 on `[c - H, c + H]`:
 
 * `k` copies of `T` on the quantile grid (`QuantileGrid.lean`), driven by a uniform variable `w`.
-  Their sum differs from `k` times the mean of `T` by at most the length of an interval carrying `T`.
+  Their sum differs from `k` times the mean of `T` by at most the length of an interval carrying
+  `T`.
 * One copy of `E`, `y`. Together with the grid it leaves the shortfall `δ`, bounded by the lengths
   of the two intervals, and of mean zero.
 * Two copies of `U`: `c - H + 2 H u` and the same with the rotated variable `fract (δ / (2 H) - u)`.
@@ -28,8 +29,8 @@ on `[c - H, c + H]`:
   `2 H`.
 * `2 s` pairs of half-interval uniforms `A + H v` and `A + H (1 - v)`, with `A = c` for the first
   `a` pairs and `A = c - H` for the others. A pair has sum `2 c ± H`, so the pairs absorb a whole
-  multiple of `2 H` exactly. With `a = s + ⌊δ / (2 H) - u⌋ + 1`, which has mean `s`, the total sum is
-  constant, and the laws of the `4 s` half-interval slots add up to `4 s` times `U` because
+  multiple of `2 H` exactly. With `a = s + ⌊δ / (2 H) - u⌋ + 1`, which has mean `s`, the total sum
+  is constant, and the laws of the `4 s` half-interval slots add up to `4 s` times `U` because
   `U[c, c + H] + U[c - H, c] = 2 U`.
 * A random cyclic shift of the positions (`Average.lean`) makes every coordinate have law `G`.
 
@@ -217,7 +218,8 @@ private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω
     (P₀.prod 𝕌).map (blk c H a ℓ p) =
       P₀ {ω | ℓ.val < a ω} • volume[|Icc c (c + H)] +
         P₀ {ω | ℓ.val < a ω}ᶜ • volume[|Icc (c - H) (c - H + H)] := by
-  have hA : MeasurableSet {ω | ℓ.val < a ω} := ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
+  have hA : MeasurableSet {ω | ℓ.val < a ω} :=
+    ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
   ext B hB
   have hm := measurable_blk (c := c) (H := H) ha ℓ p
   have hmv (A : ℝ) : Measurable fun v : ℝ ↦ A + H * (if p then 1 - v else v) := by
@@ -252,7 +254,8 @@ private lemma sum_map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measur
     (ha2 : ∀ᵐ ω ∂P₀, a ω ≤ 2 * s) (hmean : ∫⁻ ω, (a ω : ℝ≥0∞) ∂P₀ = s) :
     ∑ q : Fin (2 * s) × Bool, (P₀.prod 𝕌).map (blk c H a q.1 q.2) =
       ((4 * s : ℕ) : ℝ≥0∞) • volume[|Icc (c - H) (c + H)] := by
-  have hA (ℓ : Fin (2 * s)) : MeasurableSet {ω | ℓ.val < a ω} := ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
+  have hA (ℓ : Fin (2 * s)) : MeasurableSet {ω | ℓ.val < a ω} :=
+    ha (MeasurableSet.of_discrete (s := {n : ℕ | ℓ.val < n}))
   have hσ : ∑ ℓ : Fin (2 * s), P₀ {ω | ℓ.val < a ω} = s := by
     have h1 (ℓ : Fin (2 * s)) : P₀ {ω | ℓ.val < a ω} =
         ∫⁻ ω, (if ℓ.val < a ω then (1 : ℝ≥0∞) else 0) ∂P₀ := by

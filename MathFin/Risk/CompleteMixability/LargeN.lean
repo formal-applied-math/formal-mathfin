@@ -13,9 +13,9 @@ public import MathFin.Risk.CompleteMixability.Pairing
 
 Wang's Open Problem 7 (MF-OP-017): an absolutely continuous law `F` on a bounded interval is
 `n`-completely mixable for all large `n`. `F ∗ F` contains a uniform piece
-(`exists_uniform_le_conv_self`), so `a` copies of it, alone or with one copy of `F`, are jointly
-mixable for all large `a` (`jointlyMixable_of_uniform_piece`), and splitting the pairs gives
-`2a` and `2a + 1` copies of `F`.
+(`exists_uniform_le_conv_self`), so `a` copies of it and one copy of `F` are jointly mixable for
+all large `a` (`jointlyMixable_of_uniform_piece`). Splitting the pairs gives `2a + 1` copies of
+`F`, and adding two such mixes gives the even numbers.
 
 The outline is Shmalo's; the step for laws with a uniform piece is proved differently
 (`UniformPiece.lean`).

@@ -108,7 +108,8 @@ theorem JointlyMixable.of_hasLaw {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
     (hX : ∀ i, Measurable (X i)) (hlaw : ∀ i, P.map (X i) = μ i) (c : E)
     (hc : ∀ᵐ ω ∂P, ∑ i, X i ω = c) : JointlyMixable μ := by
   have hF : Measurable fun ω i ↦ X i ω := measurable_pi_iff.2 hX
-  refine ⟨P.map fun ω i ↦ X i ω, (Measure.isProbabilityMeasure_map_iff hF.aemeasurable).2 inferInstance, fun i ↦ ?_, c, ?_⟩
+  refine ⟨P.map fun ω i ↦ X i ω,
+    (Measure.isProbabilityMeasure_map_iff hF.aemeasurable).2 inferInstance, fun i ↦ ?_, c, ?_⟩
   · rw [Measure.map_map (measurable_pi_apply i) hF]
     exact hlaw i
   · exact (ae_map_iff hF.aemeasurable (measurableSet_sum_eq c)).2 hc
@@ -389,10 +390,11 @@ theorem completelyMixable_three_uniformIoc :
   have hmk : MeasurePreserving ((↑) : ℝ → UnitAddCircle) (volume.restrict (Ioc 0 1)) volume := by
     simpa using UnitAddCircle.measurePreserving_mk 0
   have h1 := (measurePreserving_circleVal.comp
-    (Measure.measurePreserving_zsmul (volume : Measure UnitAddCircle) (n := -2) (by norm_num))).comp hmk
+    (Measure.measurePreserving_zsmul (volume : Measure UnitAddCircle) (n := -2)
+      (by norm_num))).comp hmk
   have h2 := (measurePreserving_circleVal.comp
-    (measurePreserving_add_right (volume : Measure UnitAddCircle) ((1 / 2 : ℝ) : UnitAddCircle))).comp
-    hmk
+    (measurePreserving_add_right (volume : Measure UnitAddCircle)
+      ((1 / 2 : ℝ) : UnitAddCircle))).comp hmk
   refine CompletelyMixable.of_measurePreserving
     ![fun x ↦ x, fun x ↦ circleVal ((-2 : ℤ) • (x : UnitAddCircle)),
       fun x ↦ circleVal ((x : UnitAddCircle) + ((1 / 2 : ℝ) : UnitAddCircle))]

@@ -16,7 +16,7 @@ public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 Two facts about `F ∗ F`, the law of the sum of two independent copies of `F`, that reduce
 complete mixability of `F` to that of `F ∗ F`.
 
-* If `F` is carried by a bounded interval and has a nonzero absolutely continuous part, `F ∗ F`
+* If `F` is absolutely continuous and carried by a bounded interval, `F ∗ F`
   contains a multiple of a uniform law, even when `F` itself does not (a density supported on a
   fat Cantor set). `F` dominates a multiple of the uniform law on a set `A` of positive measure;
   a compact `C ⊆ A` symmetric about a point `t / 2` overlaps its translates by `g` near `0` in
@@ -61,11 +61,13 @@ private lemma exists_set_density_ge {F : Measure ℝ} [IsProbabilityMeasure F] (
   have hF : volume.withDensity f = F := Measure.withDensity_rnDeriv_eq F volume hac
   have hF1 : F (Icc a b) = 1 := (prob_compl_eq_zero_iff measurableSet_Icc).1 hab
   let A : ℕ → Set ℝ := fun n ↦ Icc a b ∩ {x | ((n : ℝ≥0∞) + 1)⁻¹ ≤ f x}
-  have hAm (n : ℕ) : MeasurableSet (A n) := measurableSet_Icc.inter (measurableSet_le measurable_const hf)
+  have hAm (n : ℕ) : MeasurableSet (A n) :=
+    measurableSet_Icc.inter (measurableSet_le measurable_const hf)
   suffices h : ∃ n, 0 < volume (A n) by
     obtain ⟨n, hn⟩ := h
     refine ⟨A n, hAm n, inter_subset_left, hn, ((n : ℝ≥0∞) + 1)⁻¹, ?_, ?_, ?_⟩
-    · exact ENNReal.inv_ne_zero.2 (ENNReal.add_ne_top.2 ⟨ENNReal.natCast_ne_top n, ENNReal.one_ne_top⟩)
+    · exact ENNReal.inv_ne_zero.2
+        (ENNReal.add_ne_top.2 ⟨ENNReal.natCast_ne_top n, ENNReal.one_ne_top⟩)
     · exact ENNReal.inv_ne_top.2 (by simp)
     · rw [← hF]
       refine Measure.le_iff.2 fun B hB ↦ ?_
@@ -146,7 +148,8 @@ private lemma eventually_half_lt_measure_inter_vadd {C : Set ℝ} (hC : IsCompac
   have : volume C < volume C := calc
     volume C = volume (C ∩ (g +ᵥ C)) + volume ((g +ᵥ C) \ C) := hsum.symm
     _ < volume C / 2 + volume C / 2 :=
-        ENNReal.add_lt_add_of_le_of_lt (ne_top_of_le_ne_top (ENNReal.div_ne_top hfin two_ne_zero) (not_lt.1 h)) (not_lt.1 h) hg
+        ENNReal.add_lt_add_of_le_of_lt
+          (ne_top_of_le_ne_top (ENNReal.div_ne_top hfin two_ne_zero) (not_lt.1 h)) (not_lt.1 h) hg
     _ = volume C := ENNReal.add_halves _
   exact lt_irrefl _ this
 
@@ -295,7 +298,8 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
   obtain ⟨ρ, hρ, hm, c, hc⟩ := h
   have hψ : Measurable fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1) := (measurable_add).prodMk measurable_fst
   set m : Measure (ℝ × ℝ) := (F.prod F).map fun p ↦ (p.1 + p.2, p.1) with hmdef
-  haveI : IsProbabilityMeasure m := (Measure.isProbabilityMeasure_map_iff hψ.aemeasurable).2 inferInstance
+  haveI : IsProbabilityMeasure m :=
+    (Measure.isProbabilityMeasure_map_iff hψ.aemeasurable).2 inferInstance
   have hmfst : m.fst = F ∗ F := by
     rw [Measure.fst, hmdef, Measure.map_map measurable_fst hψ]
     rfl

@@ -48,13 +48,15 @@ variable {T : Measure ℝ} [IsProbabilityMeasure T]
 /-- A set squeezed between `Y` and `Y` plus one point has the measure of `Y`. -/
 private lemma volume_eq_of_subset_insert {X Y : Set ℝ} {a : ℝ} (h : X ⊆ insert a Y) (h' : Y ⊆ X) :
     volume X = volume Y :=
-  le_antisymm ((measure_mono h).trans (by rw [insert_eq]; exact (measure_union_le _ _).trans (by simp))) (measure_mono h')
+  le_antisymm ((measure_mono h).trans
+    (by rw [insert_eq]; exact (measure_union_le _ _).trans (by simp))) (measure_mono h')
 
 /-- The rotation `w ↦ frac (w + c)` of the unit circle preserves Lebesgue measure on `(0, 1)`. -/
 theorem measurePreserving_fract_add {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) :
     MeasurePreserving (fun w : ℝ ↦ Int.fract (w + c)) (volume.restrict (Ioo 0 1))
       (volume.restrict (Ioo 0 1)) := by
-  have hr : Measurable fun w : ℝ ↦ Int.fract (w + c) := measurable_fract.comp (measurable_add_const c)
+  have hr : Measurable fun w : ℝ ↦ Int.fract (w + c) :=
+    measurable_fract.comp (measurable_add_const c)
   refine ⟨hr, Measure.ext fun s hs ↦ ?_⟩
   rw [Measure.map_apply hr hs, Measure.restrict_apply (hr hs), Measure.restrict_apply hs]
   have hfr1 {w : ℝ} (h0 : 0 ≤ w + c - 1) (h1 : w + c - 1 < 1) :

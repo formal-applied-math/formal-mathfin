@@ -47,6 +47,31 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Complete mixability of bounded absolutely continuous laws for all large n (2026-12-09)
+
+One `full` entry, `mf-bounded-law-complete-mixability` (benchmarks/risk_measures.json), modules
+`MathFin/Risk/CompleteMixability/` (`QuantileGrid`, `Average`, `Pairing`, `UniformPiece`,
+`LargeN`). It solves MF-OP-017.
+
+Proved (`eventually_completelyMixable_of_absolutelyContinuous`): an absolutely continuous
+probability law `F` on `ℝ` carried by a bounded interval is `n`-completely mixable for all large
+`n`, with no lower bound on the density. The theorem is Shmalo's (2026, Theorem 1.1), who
+resolved Wang's Open Problem 7 (2015). `lake comparator` checks the proof against the pinned
+statement (`Catedra/MF_OP_017/`).
+
+The proof follows Shmalo's outline. `F ∗ F` dominates a multiple of a uniform law
+(`exists_uniform_le_conv_self`, through the quantitative Steinhaus theorem). `N` copies of a law
+with a uniform piece and one copy of any law carried by an interval are jointly mixable for all
+large `N` (`jointlyMixable_of_uniform_piece`). A joint mix of `a` copies of `F ∗ F` and one of
+`F` gives `2a + 1` copies of `F` (`completelyMixable_two_mul_add_one_of_conv`), and adding two
+odd mixes gives the even numbers. The step for laws with a uniform piece is not Shmalo's: a
+quantile grid, a rotation of the circle and half-interval pairs replace the linear tilts of his
+Proposition 3.1, so the proof needs no criterion for monotone densities, no measurable selection
+and no limit. Every coupling is an explicit map of four independent uniform variables and a draw from the
+extra law, followed by a random cyclic shift (`JointlyMixable.of_average_snoc`).
+
+Not proved: an explicit threshold `N(F)`, and Shmalo's bound on it.
+
 ### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
