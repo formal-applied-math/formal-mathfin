@@ -1,5 +1,5 @@
 {
-  "challenge_module": "MathFinFrontier.OpenProblems.CompleteMixability",
+  "challenge_module": "Catedra.MF_OP_017.Challenge",
   "solution_module": "Catedra.MF_OP_017.Solution",
   "theorem_names": [
     "MathFinFrontier.absolutelyContinuous_eventually_completelyMixable"

@@ -1203,6 +1203,30 @@
       }
     },
     {
+      "id": "mf-bounded-law-complete-mixability",
+      "name": "Absolutely Continuous Laws on a Bounded Interval Are Completely Mixable for All Large n",
+      "description": "Let F be an absolutely continuous probability law on ℝ carried by a bounded interval [a, b]. Then for all sufficiently large n there are n random variables, each with law F, whose sum is almost surely constant: n-complete mixability, written as a coupling on Fin n → ℝ. No lower bound on the density is assumed. This solves the catalogued problem MF-OP-017 (Wang 2015, Open Problem 7). The theorem is Shmalo's; the Lean proof follows his outline, with a quantile grid, a uniform piece of F ∗ F and the pairing through F ∗ F, and proves the step for laws with a uniform piece by a circle rotation and half-interval pairs.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Risk.CompleteMixability.LargeN\n\nopen MeasureTheory ProbabilityTheory Set Filter\nopen MathFin\n\ntheorem bounded_law_completelyMixable_thm {F : Measure ℝ} [IsProbabilityMeasure F]\n    (hac : F ≪ volume) {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :\n    ∀ᶠ n in atTop, ∃ π : Measure (Fin n → ℝ), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = F) ∧ ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c :=\n  eventually_completelyMixable_of_absolutelyContinuous hac hab\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "Wang, Current open questions in complete mixability (2015), §2.6, Open Problem 7; Shmalo, Absolutely continuous laws on a bounded interval are completely mixable for all large n (2026), Theorem 1.1",
+        "citations": [
+          {
+            "key": "Wang2015CompleteMixability"
+          },
+          {
+            "key": "Shmalo2026CompleteMixability"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement pinned for MF-OP-017, which lake comparator checks (comparator/MF-OP-017.json). The threshold N(F) is not made explicit in the statement, and the proof does not give Shmalo's bound. F ∗ F contains a uniform piece because F has a density (exists_uniform_le_conv_self); N copies of a law with a uniform piece and one extra law are jointly mixable for all large N (jointlyMixable_of_uniform_piece: a quantile grid, a rotation and half-interval pairs, then a random cyclic shift); 2N + 1 copies of F follow by splitting each copy of F ∗ F into a pair, and even numbers by adding two odd mixes. Lives in MathFin/Risk/CompleteMixability/. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-complete-mix-convex-order-minimum",
       "name": "A Complete Mix Minimises the Sum in Convex Order",
       "description": "Let μ be an integrable law on ℝ, and let π couple n copies of μ so that their sum is almost surely a constant c. Then for every coupling π' of n copies of μ, the law of the sum under π (the point mass at c) is below the law of the sum under π' in convex order. So a completely mixable law has a sum that is smallest in convex order among all dependence structures; with mf-es-convex-order-consistent, its expected shortfall is the smallest at every level. This is the case of the open problem MF-OP-018 in which a minimum exists; when it exists in general is not resolved.",
