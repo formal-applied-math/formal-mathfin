@@ -162,7 +162,7 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
     linear_combination Real.exp (-r * s) * hpde s (X s ω)
   have hcentre : (fun ω ↦ f T (X T ω) - f 0 x₀) =ᵐ[μ] ⇑(itoIntegralAgainstCLM hB T hBmeas φ
       (integrandLp T hBmeas φ fun s ω ↦ Real.exp (-r * s) * u_x s (X s ω))) :=
-    hae.mono fun ω h ↦ by rw [h, hdrift ω, add_zero]
+    hae.mono fun ω h ↦ by simpa only [hdrift ω, add_zero] using h
   have hXm : Measurable (X T) :=
     (((adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont φ hb_adap hb_cont hb_bdd
       x₀).stronglyAdapted T).mono ((natFiltration hBmeas).le T)).measurable
