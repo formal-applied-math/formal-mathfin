@@ -825,6 +825,31 @@
       }
     },
     {
+      "id": "mf-distortion-risk-wang",
+      "name": "Concave Distortion Risk Measures and the Wang Transform Are Coherent on a Finite Space",
+      "domain": "mathematical_finance",
+      "description": "On a finite probability space, the distortion risk measure ρ_g(X) = ∑ₖ X x₍ₖ₎ (g(P A_k) − g(P A_{k+1})) (the Choquet integral of the capacity g ∘ P over the outcomes sorted by loss) is a coherent risk measure for every increasing concave g on [0,1] with g(0) = 0 and g(1) = 1: monotone for the almost-sure order, cash invariant, positively homogeneous and subadditive. Subadditivity is the Choquet integral of a submodular set function being the maximum of the pairings with the core of the capacity. The Wang transform g_λ(u) = Φ(Φ⁻¹(u) + λ) is increasing and concave for λ ≥ 0 (its derivative exp(−λΦ⁻¹(u) − λ²/2) is positive and decreasing), so the Wang risk measure of a finite loss is coherent. Finite probability spaces only.",
+      "code": {
+        "lean": "import MathFin.Risk.DistortionRisk\n\nopen MeasureTheory Set\nopen MathFin\n\n/-- A concave distortion function `g` (increasing, concave on `[0, 1]`, `g 0 = 0`, `g 1 = 1`)\ngives a coherent risk measure on a finite probability space: `ρ_g(X) = ∫ X d(g ∘ P)`, the\nChoquet integral, is monotone, cash invariant, positively homogeneous and subadditive. -/\ntheorem distortion_risk_coherent_thm {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] {g : ℝ → ℝ}\n    (hc : ConcaveOn ℝ (Icc 0 1) g) (hm : MonotoneOn g (Icc 0 1)) (h0 : g 0 = 0) (h1 : g 1 = 1) :\n    IsCoherentRiskMeasure P (distortionRisk g P) :=\n  isCoherentRiskMeasure_distortionRisk ⟨hc, hm, h0, h1⟩\n\n/-- The Wang transform `g_λ(u) = Φ(Φ⁻¹(u) + λ)` is an increasing concave distortion for `λ ≥ 0`:\ncontinuous on `[0, 1]` with `g 0 = 0` and `g 1 = 1`, with derivative\n`exp (−λ Φ⁻¹(u) − λ² / 2)` on `(0, 1)`. -/\ntheorem wang_transform_distortion_thm {lam : ℝ} (hlam : 0 ≤ lam) :\n    ConcaveOn ℝ (Icc 0 1) (wangTransform lam) ∧ MonotoneOn (wangTransform lam) (Icc 0 1) ∧\n      wangTransform lam 0 = 0 ∧ wangTransform lam 1 = 1 ∧\n      ∀ u ∈ Ioo (0 : ℝ) 1, HasDerivAt (wangTransform lam)\n        (Real.exp (-(lam * PhiInv u) - lam ^ 2 / 2)) u :=\n  ⟨(isConcaveDistortion_wangTransform hlam).concaveOn,\n    (isConcaveDistortion_wangTransform hlam).monotoneOn, wangTransform_zero lam,\n    wangTransform_one lam, fun _ hu ↦ hasDerivAt_wangTransform hu⟩\n\n/-- The Wang distortion risk measure of a finite loss is a coherent risk measure for `λ ≥ 0`. -/\ntheorem wang_risk_coherent_thm {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ}\n    (hlam : 0 ≤ lam) : IsCoherentRiskMeasure P (distortionRisk (wangTransform lam) P) :=\n  isCoherentRiskMeasure_distortionRisk_wangTransform hlam\n\n/-- **The Choquet integral of a submodular set function** on a finite set is the largest pairing\n`∑ q X` with a vector `q` of its core, and is therefore subadditive. -/\ntheorem choquet_submodular_thm {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [Nonempty Ω]\n    {ν : Finset Ω → ℝ} (hν : IsSubmodular ν) (h0 : ν ∅ = 0) (X Y : Ω → ℝ) :\n    IsGreatest ((fun q ↦ ∑ ω, q ω * X ω) '' core ν) (choquet ν X) ∧\n      choquet ν (fun ω ↦ X ω + Y ω) ≤ choquet ν X + choquet ν Y :=\n  ⟨isGreatest_choquet hν h0 X, choquet_add_le hν h0 X Y⟩\n"
+      },
+      "metadata": {
+        "chapter": 13,
+        "reference": "S. S. Wang, A class of distortion operators for pricing financial and insurance risks, Journal of Risk and Insurance 67(1) (2000), 15–36; D. Denneberg, Non-additive measure and integral, Kluwer (1994), Chapter 6",
+        "citations": [
+          {
+            "key": "Wang2000"
+          },
+          {
+            "key": "Denneberg1994",
+            "locator": "Chapter 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isCoherentRiskMeasure_distortionRisk, MathFin.isConcaveDistortion_wangTransform, MathFin.hasDerivAt_wangTransform, MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform (MathFin/Risk/DistortionRisk.lean) and MathFin.isGreatest_choquet, MathFin.choquet_add_le (MathFin/Risk/Choquet.lean). The Choquet integral is the sum over a sorted enumeration of the outcomes (Tuple.sort); for a submodular capacity with ν ∅ = 0 it is the greatest pairing with the core, by the greedy algorithm (the greedy vector is in the core by diminishing returns, every core vector pairs below it by summation by parts along the sorted chain), from which subadditivity, translation and positive homogeneity follow; monotonicity for the almost-sure order holds because a null outcome has greedy weight zero. The capacity g ∘ P is submodular because P is modular and g concave. The Wang transform is the piecewise function (0 at and below 0, 1 at and above 1, Φ(Φ⁻¹ u + λ) between), continuous on [0,1] by the limits of Φ and Φ⁻¹, with derivative computed through the inverse-function rule. SCOPE: finite probability spaces only; the continuous-law Choquet integral and the Gaussian value m + λσ of the Wang measure are not proved; VaR and expected shortfall as distortions are not stated here; the converse (every law-invariant comonotonic coherent measure is a distortion) is not proved. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-expectile-elicitable",
       "name": "Expectiles Are Elicited by the Asymmetric Squared Loss",
       "domain": "mathematical_finance",

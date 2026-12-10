@@ -1060,6 +1060,9 @@ public import MathFin.Risk.StudentTValueAtRisk
 public import MathFin.Risk.Elicitability
 public import MathFin.Risk.JointElicitability
 public import MathFin.Risk.Expectile
+public import MathFin.Probability.Analysis.ConcaveAddLe
+public import MathFin.Risk.Choquet
+public import MathFin.Risk.DistortionRisk
 public import MathFin.Risk.EntropicRisk
 public import MathFin.Risk.LawInvariance
 public import MathFin.Risk.Credit.BernoulliMixture

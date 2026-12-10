@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Laws.Quantile
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
 
 /-!
 # The standard normal quantile function `Φ⁻¹`
@@ -33,6 +34,8 @@ equivariance under the affine map `z ↦ m + σ z` (`quantile_gaussianReal`).
   `0 < Φ x` (`Phi_pos`, `evalPhi`).
 * `Phi_PhiInv`, `PhiInv_Phi`: the two inverse identities.
 * `continuousAt_PhiInv`: `Φ⁻¹` is continuous on `(0, 1)`.
+* `hasDerivAt_PhiInv`: `(Φ⁻¹)'(p) = 1 / φ (Φ⁻¹ p)`, and `gaussianPDFReal_zero_one_add`, the shift of
+  the density by `λ`.
 * `Phi_eq_iff`: `Φ z = p ↔ z = Φ⁻¹ p` for `p ∈ (0, 1)`.
 * `PhiInv_one_sub`: symmetry, `Φ⁻¹(1 − p) = −Φ⁻¹(p)`.
 * `PhiInv_nonneg_iff`, `PhiInv_pos_iff`: `Φ⁻¹(p)` has the sign of `p − 1/2`.
@@ -133,6 +136,21 @@ theorem continuousAt_PhiInv (hp : p ∈ Ioo 0 1) : ContinuousAt PhiInv p :=
       eq_univ_of_forall fun x ↦ ⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩
     rw [himg]
     exact Filter.univ_mem
+
+/-- The normal quantile function is differentiable on `(0, 1)`, with derivative `1 / φ (Φ⁻¹ p)`. -/
+theorem hasDerivAt_PhiInv (hp : p ∈ Ioo 0 1) :
+    HasDerivAt PhiInv (gaussianPDFReal 0 1 (PhiInv p))⁻¹ p :=
+  HasDerivAt.of_local_left_inverse (continuousAt_PhiInv hp) (hasDerivAt_Phi (PhiInv p))
+    (gaussianPDFReal_pos 0 1 _ one_ne_zero).ne'
+    (by filter_upwards [isOpen_Ioo.mem_nhds hp] with y hy; exact Phi_PhiInv hy)
+
+/-- Shifting the standard normal density by `λ` multiplies it by `exp (−λ x − λ² / 2)`. -/
+lemma gaussianPDFReal_zero_one_add (x lam : ℝ) :
+    gaussianPDFReal 0 1 (x + lam) =
+      Real.exp (-(lam * x) - lam ^ 2 / 2) * gaussianPDFReal 0 1 x := by
+  simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
+  rw [show -(x + lam) ^ 2 / 2 = (-(lam * x) - lam ^ 2 / 2) + -x ^ 2 / 2 by ring, Real.exp_add]
+  ring
 
 /-- **Symmetry of the normal quantile**: `Φ⁻¹(1 − p) = −Φ⁻¹(p)`. -/
 theorem PhiInv_one_sub (hp : p ∈ Ioo 0 1) : PhiInv (1 - p) = -PhiInv p := by

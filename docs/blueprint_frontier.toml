@@ -347,13 +347,6 @@ uses = ["thm:expected-shortfall-coherent", "def:coherent-risk-measure"]
 area = "risk/measures"
 
 [[node]]
-label = "thm:risk-measure-families"
-title = "Entropic, distortion and expectile risk measures"
-statement = "The entropic risk measure, the Wang distortion risk measures and the expectile risk measures satisfy their axioms: convexity and cash invariance, with coherence for the expectile at level τ ≥ ½."
-uses = ["def:coherent-risk-measure"]
-area = "risk/measures"
-
-[[node]]
 label = "thm:bates-cf"
 title = "Bates characteristic function"
 statement = "The characteristic function of the log-price in the Bates model, the Heston model with added Merton-type jumps in the price, is the product of the Heston characteristic function and the characteristic function of the compensated jump component."

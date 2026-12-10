@@ -224,6 +224,7 @@ import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Probability.Jumps.PoissonCompensatedProcess
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
+import MathFin.Risk.DistortionRisk
 import MathFin.Risk.LawInvariance
 import MathFin.Risk.ComponentVaR
 import MathFin.Risk.ContractRisk
@@ -2982,6 +2983,21 @@ attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (`isConvexRiskMeasure_entropicRisk`) and is not coherent
   (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin). -/)]
   MathFin.acceptableUnderUtility_exp_iff
+
+attribute [blueprint "thm:risk-measure-families"
+  (title := "Entropic, distortion and expectile risk measures")
+  (uses := ["def:coherent-risk-measure", "thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- On a finite probability space the Wang distortion risk measure
+  $\rho_\lambda(X) = \int X\, d(g_\lambda \circ P)$, the Choquet integral of the capacity
+  $g_\lambda\circ P$ for $g_\lambda(u) = \Phi(\Phi^{-1}(u) + \lambda)$, is a coherent risk
+  measure for $\lambda \ge 0$: the transform is increasing and concave, so the capacity is
+  submodular and the Choquet integral is subadditive (`isCoherentRiskMeasure_distortionRisk` for
+  every concave distortion). The expectile at level $\tau \ge 1/2$ is coherent
+  (`isCoherentRiskMeasure_expectile`), and the entropic risk measure is a convex risk measure
+  (`isConvexRiskMeasure_entropicRisk`, see `thm:entropic-risk-certainty-equivalent`). The
+  Choquet integral is treated on a finite space only, so the Gaussian value $m + \lambda\sigma$
+  of the Wang measure is not proved. -/)]
+  MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform
 
 attribute [blueprint "thm:expected-utility-risk-aversion"
   (title := "Expected utility and risk aversion")
