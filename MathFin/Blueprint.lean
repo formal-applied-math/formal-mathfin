@@ -198,6 +198,7 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Gaussian.NormalQuantile
+import MathFin.Probability.Gaussian.ErrorFunction
 import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
