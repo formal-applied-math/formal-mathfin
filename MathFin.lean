@@ -357,6 +357,7 @@ public import MathFin.Probability.Brownian.Reflected.Skorokhod
 public import MathFin.Probability.Brownian.Reflected.ReflectedODE
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUGaussian
+public import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 public import MathFin.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation

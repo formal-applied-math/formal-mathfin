@@ -50,6 +50,8 @@ probability in sight, the facts every reflected process rests on:
 * `MathFin.Skorokhod.IsRegulator.eq_regulatorCM`, `MathFin.Skorokhod.isRegulator_regulatorCM`,
   `MathFin.Skorokhod.existsUnique_isRegulator`: the Skorokhod problem has a unique solution.
 * `MathFin.Skorokhod.reflection_error`: `|Γ f t - Γ g t| ≤ 2 δ` when `|f - g| ≤ δ` up to `t`.
+* `MathFin.Skorokhod.reflection_comp`: the reflection at the end of a path read through a change of
+  time is the reflection of the original path at its own end.
 * `MathFin.Skorokhod.lipschitzWith_reflection_apply`: `f ↦ Γ f t` is `2`-Lipschitz.
 * `MathFin.Skorokhod.productReflection_lipschitz`: the product map is `2`-Lipschitz in the
   supremum norm.
@@ -340,6 +342,28 @@ floor: its regulator is the running maximum. -/
 theorem existsUnique_isRegulator {H : ℝ} (hH : 0 ≤ H) (f : C(HorizonTime H, ℝ))
     (hf : 0 ≤ f ⟨0, le_rfl, hH⟩) : ∃! k, IsRegulator hH f k :=
   ⟨regulatorCM f, isRegulator_regulatorCM hH f hf, fun _ hk ↦ hk.eq_regulatorCM⟩
+
+/-! ### Reflection along a change of time -/
+
+/-- **Reflection depends on the past through a change of time.** If a path `f` up to `t₀` is a path
+`g` read through a map `c` sending `[0, t₀]` onto `[0, t₁]` (and `t₀` to `t₁`), then the reflections
+agree: `Γ f t₀ = Γ g t₁`. The regulator is a running maximum, so only the set of values met up to
+the end matters. -/
+theorem reflection_comp {H K : ℝ} (f : C(HorizonTime H, ℝ)) (g : C(HorizonTime K, ℝ))
+    (t₀ : HorizonTime H) (t₁ : HorizonTime K) (c : HorizonTime H → HorizonTime K)
+    (hf : ∀ s ≤ t₀, f s = g (c s)) (hle : ∀ s ≤ t₀, c s ≤ t₁)
+    (hsurj : ∀ r ≤ t₁, ∃ s ≤ t₀, c s = r) (he : c t₀ = t₁) :
+    reflection f t₀ = reflection g t₁ := by
+  have hr : regulator f t₀ = regulator g t₁ := by
+    refine le_antisymm (regulator_le f t₀ (reflection_nonneg g t₁).1 fun s hs ↦ ?_)
+      (regulator_le g t₁ (reflection_nonneg f t₀).1 fun r hr ↦ ?_)
+    · rw [hf s hs]
+      exact (le_max_left _ _).trans (le_regulator g (c s) t₁ (hle s hs))
+    · obtain ⟨s, hs, rfl⟩ := hsurj r hr
+      rw [← hf s hs]
+      exact (le_max_left _ _).trans (le_regulator f s t₀ hs)
+  change f t₀ + regulator f t₀ = g t₁ + regulator g t₁
+  rw [hr, hf t₀ le_rfl, he]
 
 /-! ### Product reflection of vector paths -/
 

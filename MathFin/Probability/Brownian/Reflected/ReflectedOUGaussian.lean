@@ -85,6 +85,22 @@ theorem integralProcess_continuous (ν G : ℝ) {B : ℝ≥0 → Ω → ℝ} {ω
     ((intervalIntegral.continuous_primitive (fun a b ↦ hi.intervalIntegrable a b)
       (a := (0 : ℝ))).comp NNReal.continuous_coe)
 
+omit mΩ in
+theorem measurable_integralProcess [MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
+    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω) (ν G : ℝ) (t : ℝ≥0) :
+    Measurable (integralProcess ν G B t) := by
+  have hu : Measurable (Function.uncurry fun (s : ℝ) (ω : Ω) ↦
+      ν * Real.exp (ν * s) * (G * (B s.toNNReal ω - B 0 ω))) :=
+    measurable_uncurry_of_continuous_of_measurable
+      (fun ω ↦ (by fun_prop : Continuous (fun s : ℝ ↦ ν * Real.exp (ν * s))).mul
+        (continuous_const.mul ((hBc ω).comp continuous_real_toNNReal |>.sub continuous_const)))
+      (fun s ↦ ((hBm _).sub (hBm 0)).const_mul G |>.const_mul _)
+  have hi := (hu.comp measurable_swap).stronglyMeasurable.integral_prod_right'
+    (ν := volume.restrict (Ioc (0 : ℝ) (t : ℝ)))
+  unfold integralProcess
+  simp_rw [intervalIntegral.integral_of_le t.coe_nonneg]
+  exact (((hBm t).sub (hBm 0)).const_mul G |>.const_mul _).sub hi.measurable
+
 /-- The kernel `s ↦ G e^{νs}`. -/
 theorem continuous_expKernel (ν G : ℝ) : Continuous fun s : ℝ ↦ G * Real.exp (ν * s) := by
   fun_prop

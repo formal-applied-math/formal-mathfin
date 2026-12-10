@@ -123,7 +123,6 @@ theorem tendsto_riemann_byParts {β g g' : ℝ → ℝ} (hβ : Continuous β)
         (hg'.mul hβ).intervalIntegrable _ _
       rw [hgd k, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub h1 h2]
       refine intervalIntegral.integral_congr fun s _ ↦ ?_
-      simp only
       ring
     have habs : |u (k + 1) - u k| = h := by
       rw [hustep, add_sub_cancel_left, abs_of_nonneg hh0]
@@ -141,7 +140,8 @@ theorem tendsto_riemann_byParts {β g g' : ℝ → ℝ} (hβ : Continuous β)
             rw [hustep] at this
             linarith
           rw [norm_mul]
-          exact mul_le_mul (hC s hs') (by rw [Real.norm_eq_abs, ← Real.dist_eq]; exact hd.le) (norm_nonneg _) hC0)
+          exact mul_le_mul (hC s hs') (by rw [Real.norm_eq_abs, ← Real.dist_eq]; exact hd.le)
+            (norm_nonneg _) hC0)
       rwa [habs] at this
     have hΔg : |g (u (k + 1)) - g (u k)| ≤ C * h := by
       rw [hgd k, ← Real.norm_eq_abs]

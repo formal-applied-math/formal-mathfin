@@ -13,7 +13,8 @@ public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 # Wiener integrals over a common horizon
 
 The Wiener integral `∫₀ᵗ f dB` of a kernel on `(0, t]` is the Wiener integral on a longer horizon
-`T` of the kernel cut off at `t`: `wienerIntegralLp T (𝟙_{(0,t]} f) = wienerIntegralLp t (f|_{(0,t]})`.
+`T` of the kernel cut off at `t`:
+`wienerIntegralLp T (𝟙_{(0,t]} f) = wienerIntegralLp t (f|_{(0,t]})`.
 On one horizon every finite family of Wiener integrals is jointly Gaussian, so a stochastic
 process of integrals over varying upper limits is a Gaussian process.
 
@@ -54,37 +55,38 @@ open WienerIntegralL2
 
 variable {t T : ℝ≥0}
 
-/-- **Cutting a kernel off at `t`**: the continuous linear map `f ↦ 𝟙_{(0, t]} f` on `L²((0, T])`. -/
+/-- **Cutting a kernel off at `t`**: the continuous linear map `f ↦ 𝟙_{(0, t]} f` on
+`L²((0, T])`. -/
 noncomputable def kernelCut (htT : t ≤ T) :
     Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T)) →L[ℝ] Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ ((Lp.memLp f).indicator
-        (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))).toLp _
+        (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet).toLp _
       map_add' := fun f g ↦ by
         refine Lp.ext ?_
         filter_upwards [MemLp.coeFn_toLp ((Lp.memLp (f + g)).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))),
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet),
           MemLp.coeFn_toLp ((Lp.memLp f).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))),
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet),
           MemLp.coeFn_toLp ((Lp.memLp g).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))),
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet),
           Lp.coeFn_add f g,
           Lp.coeFn_add (((Lp.memLp f).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))).toLp _)
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet).toLp _)
             (((Lp.memLp g).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))).toLp _)]
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet).toLp _)]
           with x h1 h2 h3 h4 h5
         rw [h5, Pi.add_apply, h2, h3, h1]
         by_cases hx : x ∈ Ioc (0 : ℝ) t <;> simp [hx, h4]
       map_smul' := fun c f ↦ by
         refine Lp.ext ?_
         filter_upwards [MemLp.coeFn_toLp ((Lp.memLp (c • f)).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))),
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet),
           MemLp.coeFn_toLp ((Lp.memLp f).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))),
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet),
           Lp.coeFn_smul c f,
           Lp.coeFn_smul c (((Lp.memLp f).indicator
-            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ)))).toLp _)]
+            (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet).toLp _)]
           with x h1 h2 h3 h4
         rw [RingHom.id_apply, h4, Pi.smul_apply, h2, h1]
         by_cases hx : x ∈ Ioc (0 : ℝ) t <;> simp [hx, h3] }
@@ -95,7 +97,7 @@ noncomputable def kernelCut (htT : t ≤ T) :
 lemma kernelCut_coeFn (htT : t ≤ T) (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T))) :
     kernelCut htT f =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] (Ioc (0 : ℝ) t).indicator f :=
   MemLp.coeFn_toLp ((Lp.memLp f).indicator
-    (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))))
+    (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet)
 
 /-- The step `(s ∧ t, u ∧ t]` of a step `(s, u]`, as a step of the longer horizon `T`. -/
 def stepClipT (htT : t ≤ T) (i : StepIndex T) : StepIndex T :=
@@ -103,6 +105,7 @@ def stepClipT (htT : t ≤ T) (i : StepIndex T) : StepIndex T :=
 
 lemma kernelCut_stepIndicatorLp (htT : t ≤ T) (i : StepIndex T) :
     kernelCut htT (stepIndicatorLp T i) = stepIndicatorLp T (stepClipT htT i) := by
+  classical
   refine Lp.ext ?_
   have h2 : (stepIndicatorLp T i : ℝ → ℝ) =ᵐ[volume.restrict (Ioc (0 : ℝ) T)]
       (i.interval).indicator fun _ ↦ (1 : ℝ) := indicatorConstLp_coeFn
@@ -147,7 +150,9 @@ theorem wienerIntegralLp_kernelCut (hB : IsPreBrownianReal B μ) (htT : t ≤ T)
       wienerIntegralLp B hB t (kernelRestrict htT f)) f hcl fun x ↦ ?_
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
+  | add x y hx hy =>
+    simp only [map_add]
+    rw [hx, hy]
   | single i a =>
     rw [stepAssembly, Finsupp.linearCombination_single, map_smul, map_smul, map_smul, map_smul,
       kernelCut_stepIndicatorLp, kernelRestrict_stepIndicatorLp, wienerIntegralLp_stepIndicator,
