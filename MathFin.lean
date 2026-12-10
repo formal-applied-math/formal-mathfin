@@ -353,6 +353,7 @@ public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 -- the Skorokhod map and the reflected ODE with a continuous driver
 public import MathFin.Probability.Brownian.Reflected.Skorokhod
 public import MathFin.Probability.Brownian.Reflected.ReflectedODE
+public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:

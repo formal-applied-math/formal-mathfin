@@ -9,6 +9,7 @@ public import MathFin.Init
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.ContinuousMap.Ordered
 
 /-!
 # The Skorokhod map on continuous paths
