@@ -99,7 +99,7 @@ theorem lintegral_strip_pathwise {s F : ℝ} (hs : 0 < s) (hF : 0 < F) :
         max_eq_right (by linarith [hK.2]), zero_add, ← hval]
     rw [← lintegral_Ioc_ofReal_eq (g := fun K ↦ (K - s) / K ^ 2) hsF
       (((continuous_id.sub continuous_const).continuousOn).div (continuous_pow 2).continuousOn
-        fun K hK ↦ pow_ne_zero 2 (hs.trans_le hK.1).ne')
+        fun K (hK : K ∈ Icc s F) ↦ pow_ne_zero 2 (hs.trans_le hK.1).ne')
       (fun K hK ↦ div_nonneg (by linarith [hK.1]) (sq_nonneg _))
       fun K hK ↦ hder K (hs.trans_le hK.1).ne']
     exact setLIntegral_congr_fun measurableSet_Ioc fun K hK ↦ by
@@ -115,7 +115,7 @@ theorem lintegral_strip_pathwise {s F : ℝ} (hs : 0 < s) (hF : 0 < F) :
     rw [← lintegral_Ioc_ofReal_eq (A := fun K ↦ -(Real.log K + s / K))
       (g := fun K ↦ (s - K) / K ^ 2) hFs.le
       (((continuous_const.sub continuous_id).continuousOn).div (continuous_pow 2).continuousOn
-        fun K hK ↦ pow_ne_zero 2 (hF.trans_le hK.1).ne')
+        fun K (hK : K ∈ Icc F s) ↦ pow_ne_zero 2 (hF.trans_le hK.1).ne')
       (fun K hK ↦ div_nonneg (by linarith [hK.2]) (sq_nonneg _))
       fun K hK ↦ (hder K (hF.trans_le hK.1).ne').neg.congr_deriv (by ring)]
     exact setLIntegral_congr_fun measurableSet_Ioc fun K hK ↦ by
@@ -153,15 +153,17 @@ theorem IsPricingMeasure.lintegral_logStrip (hQ : M.IsPricingMeasure T Q)
   have hFpos : 0 < F := hF ▸ hQ.integral_asset_pos hN hpos
   have hP (K : ℝ) : ∫⁻ x, ENNReal.ofReal (max (K - M.asset () T x) 0 / K ^ 2) ∂Q =
       ENNReal.ofReal (M.price Q (europeanPut K T) / K ^ 2) := by
+    have hint : Integrable (fun x ↦ max (K - M.asset () T x) 0 / K ^ 2) Q :=
+      (((integrable_const K).sub hY).pos_part).div_const _
     rw [price_europeanPut_of_numeraire_eq_one hN, ← integral_div,
-      ofReal_integral_eq_lintegral_ofReal
-        ((((integrable_const K).sub hY).pos_part).div_const _)
+      ofReal_integral_eq_lintegral_ofReal hint
         (.of_forall fun x ↦ div_nonneg (le_max_right _ _) (sq_nonneg _))]
   have hC (K : ℝ) : ∫⁻ x, ENNReal.ofReal (max (M.asset () T x - K) 0 / K ^ 2) ∂Q =
       ENNReal.ofReal (M.price Q (europeanCall K T) / K ^ 2) := by
+    have hint : Integrable (fun x ↦ max (M.asset () T x - K) 0 / K ^ 2) Q :=
+      ((hY.sub (integrable_const K)).pos_part).div_const _
     rw [price_europeanCall_of_numeraire_eq_one hN, ← integral_div,
-      ofReal_integral_eq_lintegral_ofReal
-        (((hY.sub (integrable_const K)).pos_part).div_const _)
+      ofReal_integral_eq_lintegral_ofReal hint
         (.of_forall fun x ↦ div_nonneg (le_max_right _ _) (sq_nonneg _))]
   have key (ν : Measure ℝ) [SFinite ν] (G : ℝ → ℝ → ℝ≥0∞)
       (hG : Measurable (Function.uncurry G)) :

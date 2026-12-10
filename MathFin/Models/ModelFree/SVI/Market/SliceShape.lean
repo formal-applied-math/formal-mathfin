@@ -139,20 +139,22 @@ theorem tendsto_variance_div_abs_atTop (p : Params) (hb : 0 ≤ p.b) :
       (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|) / k) atTop (𝓝 (p.b * (1 + p.rho))) := by
     simpa using (hdiv (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|)).const_add
       (p.b * (1 + p.rho))
-  refine (tendsto_of_tendsto_of_tendsto_of_le_of_le' hL hU ?_ ?_).congr' ?_
-  · filter_upwards [eventually_gt_atTop 0] with k hk
-    rw [le_div_iff₀ hk]
-    have e : (p.b * (1 + p.rho) + (p.a - p.b * (1 + p.rho) * p.m) / k) * k =
-        p.a + p.b * (1 + p.rho) * (k - p.m) := by field_simp; ring
-    linarith [asymptote_le_variance p hb k]
-  · filter_upwards [eventually_gt_atTop (max 0 p.m)] with k hk
-    have hk0 : 0 < k := (le_max_left _ _).trans_lt hk
-    rw [div_le_iff₀ hk0]
-    have e : (p.b * (1 + p.rho) + (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|) / k) * k =
-        p.a + p.b * (1 + p.rho) * (k - p.m) + p.b * |p.sigma| := by field_simp; ring
-    linarith [variance_le_asymptote_add p hb ((le_max_right _ _).trans hk.le)]
-  · filter_upwards [eventually_gt_atTop 0] with k hk
-    rw [abs_of_pos hk]
+  have hsq : Tendsto (fun k ↦ variance p k / k) atTop (𝓝 (p.b * (1 + p.rho))) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hL hU ?_ ?_
+    · filter_upwards [eventually_gt_atTop 0] with k hk
+      rw [le_div_iff₀ hk]
+      have e : (p.b * (1 + p.rho) + (p.a - p.b * (1 + p.rho) * p.m) / k) * k =
+          p.a + p.b * (1 + p.rho) * (k - p.m) := by field_simp; ring
+      linarith [asymptote_le_variance p hb k]
+    · filter_upwards [eventually_gt_atTop (max 0 p.m)] with k hk
+      have hk0 : 0 < k := (le_max_left _ _).trans_lt hk
+      rw [div_le_iff₀ hk0]
+      have e : (p.b * (1 + p.rho) + (p.a - p.b * (1 + p.rho) * p.m + p.b * |p.sigma|) / k) * k =
+          p.a + p.b * (1 + p.rho) * (k - p.m) + p.b * |p.sigma| := by field_simp; ring
+      linarith [variance_le_asymptote_add p hb ((le_max_right _ _).trans hk.le)]
+  refine hsq.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with k hk
+  rw [abs_of_pos hk]
 
 /-- **The left wing.** For `b ≥ 0`, `w(k)/|k| → b(1 − ρ)` as `k → −∞`: the right wing of the
 reflected slice (`variance_neg`). -/
