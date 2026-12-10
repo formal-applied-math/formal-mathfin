@@ -30,7 +30,8 @@ deviation is `0` and the sample Sharpe is the junk `0`, not a Sharpe ratio of an
 (`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive period
 count the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
 initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`, at
-positive `p` and `n`).
+positive `p` and `n`); at zero observed periods CAGR is the junk `0`, a growth rate of no
+path (`cagr_junk_of_n_zero`).
 
 ## Main definitions
 
@@ -55,6 +56,8 @@ positive `p` and `n`).
   mean-shift and homogeneity identities the bridge rests on.
 * `sampleStdReturn_eq_zero_of_const`, `sampleStdReturn_one`: every zero-variance sample, the
   single-observation sample included, has standard deviation `0`.
+* `sampleStdReturn_two_points`: the two-point sample's standard deviation is `|a - b| / 2`,
+  which pins the population convention the identities use.
 * `cagr_eq_log_form`: CAGR equals its log form `exp((p / n) * (ln E_final - ln E_init)) - 1`
   at positive wealth levels.
 * `cagr_one_period`: over one observed period the exponent is `p`.
@@ -107,8 +110,9 @@ noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ
 /-- Compound annual growth rate of a wealth level rising from `E_init` to `E_final` over
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
 `E_init = 0` with positive `p` and `n` the value is the junk `-1`, not a growth rate
-(`cagr_junk_of_E_init_zero`); when the base `E_final / E_init` is non-positive the real
-power is junk, so the identities carry positivity hypotheses. -/
+(`cagr_junk_of_E_init_zero`); at `n = 0` the value is the junk `0` for every base
+(`cagr_junk_of_n_zero`); when the base `E_final / E_init` is non-positive the real power is
+junk, so the identities carry positivity hypotheses. -/
 noncomputable def cagr (p : ℝ) (n : ℕ) (E_init E_final : ℝ) : ℝ :=
   (E_final / E_init) ^ (p / n) - 1
 
@@ -266,6 +270,13 @@ theorem cagr_junk_of_E_init_zero {p : ℝ} {n : ℕ} (hp : 0 < p) (hn : 0 < n) (
     cagr p n 0 E_final = -1 := by
   unfold cagr
   rw [div_zero, Real.zero_rpow (ne_of_gt (div_pos hp (by exact_mod_cast hn))), zero_sub]
+
+/-- At zero observed periods CAGR is the junk `0` for every base: the exponent `p / n`
+is `0` and `x ^ 0 = 1`, so the value is `1 - 1` — a growth rate of no path. -/
+theorem cagr_junk_of_n_zero (p : ℝ) (E_init E_final : ℝ) :
+    cagr p 0 E_init E_final = 0 := by
+  unfold cagr
+  rw [Nat.cast_zero, div_zero, Real.rpow_zero, sub_self]
 
 /-- Over one observed period the CAGR exponent is `p`. -/
 theorem cagr_one_period (p : ℝ) (E_init E_final : ℝ) :
