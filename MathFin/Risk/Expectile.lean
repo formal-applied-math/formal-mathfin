@@ -186,7 +186,7 @@ theorem expectileGap_expectile (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) :
   obtain ⟨r, hr, -⟩ := existsUnique_expectileGap_eq_zero hY hα
   have hset : {e | expectileGap α Y P e ≤ 0} = Ici r := by
     ext e
-    simpa [hr] using (strictAnti_expectileGap hY hα).le_iff_le (a := e) (b := r)
+    simpa [hr] using StrictAnti.le_iff_le (strictAnti_expectileGap hY hα) (a := e) (b := r)
   rw [expectile, hset, csInf_Ici, hr]
 
 /-- **Expectiles are nondecreasing in the level** (QRM Exercise 8.13): raising the level raises
@@ -307,7 +307,7 @@ root at a linear rate (`expectileGap_sub_le`). -/
 lemma expectile_le_iff (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {e : ℝ} :
     expectile α Y P ≤ e ↔ expectileGap α Y P e ≤ 0 := by
   simpa [expectileGap_expectile hY hα] using
-    ((strictAnti_expectileGap hY hα).le_iff_le (a := e) (b := expectile α Y P)).symm
+    (StrictAnti.le_iff_le (strictAnti_expectileGap hY hα) (a := e) (b := expectile α Y P)).symm
 
 /-- Translating the loss by `c` translates the gap's threshold. -/
 lemma expectileGap_add_const (Y : Ω → ℝ) (c e : ℝ) :
