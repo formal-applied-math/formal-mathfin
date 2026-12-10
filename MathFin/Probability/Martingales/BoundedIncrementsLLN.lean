@@ -208,7 +208,7 @@ lemma integral_pow_four_le {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ μ) (
 theorem martingale_ae_tendsto_div {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ μ) (h0 : ∀ ω, M 0 ω = 0)
     {c : ℝ} (hc0 : 0 ≤ c) (hc : ∀ n ω, |M (n + 1) ω - M n ω| ≤ c) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ ↦ M n ω / n) atTop (𝓝 0) := by
-  set K : ℝ := (6 * c ^ 2 + 2 * c ^ 3) * c ^ 2 + 2 * c ^ 3 + c ^ 4 with hK
+  set K : ℝ := (6 * c ^ 2 + 2 * c ^ 3) * c ^ 2 + 2 * c ^ 3 + c ^ 4
   have hK0 : 0 ≤ K := by positivity
   have hXm : ∀ m, StronglyMeasurable (M m) := fun m ↦ (hM.stronglyMeasurable m).mono (ℱ.le m)
   have hint4 : ∀ m, Integrable (fun ω ↦ M m ω ^ 4) μ := fun m ↦ by

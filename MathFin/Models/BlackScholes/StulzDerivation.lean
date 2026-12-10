@@ -28,7 +28,7 @@ probability:
 
 * the density `e^{σ₁√T·W₁ − σ₁²T/2}` carried by `e^{−rT}S¹_T/S¹₀` is an Esscher tilt along the
   first coordinate, which shifts the standard bivariate normal law by `(c, ρc)`
-  (`integral_esscher_bivariateNormalLaw`, from `gaussianReal_withDensity_esscher` on the Cholesky
+  (`integral_esscher_bivariateNormalLaw`, from `gaussianReal_withDensity_exp` on the Cholesky
   factors);
 * after the shift, each event is a quadrant of a pair of unit-variance linear forms of the
   coordinates, whose law is again a standard bivariate normal law, with the correlation of the
@@ -73,7 +73,7 @@ open scoped ENNReal
 `ρ² ≤ 1`, the law with density `e^{cx − c²/2}` with respect to `bivariateNormalLaw ρ` is its image
 under the translation by `(c, ρc)`. On the Cholesky factors `(Z₁, Z₂)` of independent standard
 normals the density is `e^{cs·Z₁ − (cs)²/2}·e^{cρ·Z₂ − (cρ)²/2}`, `s = √(1 − ρ²)`, a product of
-the one-dimensional tilts `gaussianReal_withDensity_esscher`, each a translation of `N(0, 1)`. -/
+the one-dimensional tilts `gaussianReal_withDensity_exp`, each a translation of `N(0, 1)`. -/
 theorem bivariateNormalLaw_withDensity_esscher {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) :
     (bivariateNormalLaw ρ).withDensity (fun p ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2)))
       = (bivariateNormalLaw ρ).map (fun p ↦ (p.1 + c, p.2 + ρ * c)) := by
@@ -94,8 +94,10 @@ theorem bivariateNormalLaw_withDensity_esscher {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (
     linear_combination (c ^ 2 / 2) * hs2
   have hprod : stdNormalPair.withDensity (g ∘ choleskyPair ρ)
       = (gaussianReal (c * √(1 - ρ ^ 2)) 1).prod (gaussianReal (c * ρ) 1) := by
-    rw [hdens, stdNormalPair, ← prod_withDensity (hfa _) (hfa _),
-      gaussianReal_withDensity_esscher, gaussianReal_withDensity_esscher]
+    have hesc (c : ℝ) : (gaussianReal 0 1).withDensity
+        (fun x ↦ ENNReal.ofReal (Real.exp (c * x - c ^ 2 / 2))) = gaussianReal c 1 := by
+      simpa only [NNReal.coe_one, mul_one] using gaussianReal_withDensity_exp 1 c
+    rw [hdens, stdNormalPair, ← prod_withDensity (hfa _) (hfa _), hesc, hesc]
   have hshift (a b : ℝ) :
       (gaussianReal a 1).prod (gaussianReal b 1)
         = stdNormalPair.map (Prod.map (· + a) (· + b)) := by

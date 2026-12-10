@@ -61,6 +61,12 @@ section Aux
 
 variable {N : ℕ}
 
+/-- The value of a process at a stopping time with natural values. -/
+theorem stoppedValue_natCast (u : ℕ → Ω → ℝ) (τ : Ω → ℕ) :
+    stoppedValue u (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ u (τ ω) ω := by
+  funext ω
+  simp [stoppedValue]
+
 omit [IsProbabilityMeasure P] in
 /-- The maximum of `Z k - M k` over `k ≤ N` is integrable: its absolute value is at most the
 sum of the absolute values, each integrable. -/
@@ -102,18 +108,12 @@ theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq
     (hM : Martingale M 𝓕 P)
     {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
     ∫ ω, M (τ ω) ω ∂P = ∫ ω, M 0 ω ∂P := by
-  have hcoeq : stoppedValue M (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ M (τ ω) ω := by
-    funext ω
-    simp [stoppedValue]
-  have hcoeq2 : stoppedValue (-M) (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ -M (τ ω) ω := by
-    funext ω
-    simp [stoppedValue]
   have h1 := (hM.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
   have h2 := (hM.neg.submartingale).expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
-  rw [hcoeq] at h1
-  rw [hcoeq2] at h2
+  rw [stoppedValue_natCast M τ] at h1
+  rw [stoppedValue_natCast (-M) τ] at h2
   simp only [stoppedValue_const, Pi.neg_apply, integral_neg] at h1 h2
   linarith
 
@@ -136,18 +136,12 @@ theorem stoppingValue_le_integral_sup_sub (ha : Adapted 𝓕 Z) (hi : ∀ i, Int
       ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))
         (fun k ↦ Z k ω - M k ω) ∂P := by
   refine stoppingValue_le Set.univ_nonempty fun θ _ ↦ ?_
-  have hZeq : stoppedValue Z (fun ω ↦ ((θ.time ω : ℕ) : ℕ∞)) = fun ω ↦ Z (θ.time ω) ω := by
-    funext ω
-    simp [stoppedValue]
   have hintZ : Integrable (fun ω ↦ Z (θ.time ω) ω) P := by
-    rw [← hZeq]
+    rw [← stoppedValue_natCast Z θ.time]
     exact integrable_stoppedValue ℕ θ.stopping hi
       (fun ω ↦ WithTop.coe_le_coe.2 (θ.le_horizon ω))
-  have hMeq : stoppedValue M (fun ω ↦ ((θ.time ω : ℕ) : ℕ∞)) = fun ω ↦ M (θ.time ω) ω := by
-    funext ω
-    simp [stoppedValue]
   have hintM : Integrable (fun ω ↦ M (θ.time ω) ω) P := by
-    rw [← hMeq]
+    rw [← stoppedValue_natCast M θ.time]
     exact integrable_stoppedValue ℕ θ.stopping (fun i ↦ hM.integrable i)
       (fun ω ↦ WithTop.coe_le_coe.2 (θ.le_horizon ω))
   have hsplit := integral_sub hintZ hintM

@@ -165,8 +165,8 @@ author_endorsement = "not-contacted"
 note = "The proofs follow this book's one-asset argument for the first theorem and its proof of the second, with one change in the first: the one-period weights are left unnormalised and the total mass is normalised once, at the end, since a conditional one-period density of mean one can fail to exist."
 
 [[entries.main_results]]
-declaration = "MathFin.OneAsset.noArbitrage_iff_exists_isEMM"
-file = "MathFin/Pricing/FTAP/OneAssetDMW.lean"
+declaration = "MathFin.noArbitrage_iff_exists_isEMM"
+file = "MathFin/Pricing/FTAP/DalangMortonWillinger.lean"
 literature = "Dalang-Morton-Willinger theorem, one risky asset (Dalang, Morton and Willinger 1990)"
 source = "dalang-morton-willinger-1990"
 

@@ -47,7 +47,7 @@ law `ν` (`jumpDiffusionIncrementLaw`), whose Laplace exponent is `κ` (`jumpDif
   shifted jump mean.
 * `integral_call_tilted_zero_eq_bsV`: with no jumps the log-return law is Gaussian, and its
   Esscher transform is the Gaussian tilt that also gives the static Girsanov theorem
-  (`gaussianReal_tilted_const_mul`, behind `gaussianReal_withDensity_esscher`). The Esscher
+  (`gaussianReal_tilted_const_mul`, behind `gaussianReal_withDensity_exp`). The Esscher
   parameter is `θ = (r − b − σ²/2)/σ²` (`jumpDiffusionExponent_zero_esscher`), and the price is the
   Black–Scholes formula.
 

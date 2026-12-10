@@ -73,13 +73,8 @@ theorem exists_natCast_eq_of_le {x : ℕ∞} {N : ℕ} (h : x ≤ N) : ∃ k : �
 
 /-- The arbitrary-default projection `ℕ∞ → ℕ` returns the natural number of a finite value. -/
 theorem untopA_eq_of_eq_natCast {x : ℕ∞} {k : ℕ} (h : x = k) : x.untopA = k := by
-  first | (subst h; rfl) | simp [h]
-
-/-- The value of a process at a stopping time with natural values. -/
-theorem stoppedValue_natCast (u : ℕ → Ω → ℝ) (τ : Ω → ℕ) :
-    stoppedValue u (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ u (τ ω) ω := by
-  funext ω
-  simp [stoppedValue]
+  subst h
+  rfl
 
 /-- The first index in `[σ, N]` at which the Snell envelope meets the reward, that is at which
 `snellEnvelope P 𝓕 Set.univ Z N i - Z (min i N)` vanishes: the first contact at or after the

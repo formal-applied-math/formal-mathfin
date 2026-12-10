@@ -101,7 +101,6 @@ also = [
   "MathFin.noArbitrage_iff_noArbitrageLocal",
   "MathFin.exists_isEMM_of_onePeriodDensities",
   "MathFin.noArbitrage_iff_exists_isEMM",
-  "MathFin.OneAsset.noArbitrage_iff_exists_isEMM",
 ]
 
 [[landmark]]
