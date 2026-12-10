@@ -395,15 +395,6 @@ ground = "Mathlib: exponential and Poisson laws"
 area = "probability/jumps"
 
 [[node]]
-label = "thm:propagator-no-arbitrage"
-title = "Transient-impact propagator no-arbitrage"
-statement = "Open: whether a positive-semidefiniteness criterion on the propagator kernel characterises the absence of price manipulation under transient impact, with certified counterexamples where it fails."
-uses = []
-ground = "Mathlib: positive-semidefinite kernels"
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "thm:second-ftap-converse"
 title = "Second FTAP: uniqueness implies completeness"
 statement = "If a discrete-time market has a unique equivalent martingale measure, then it is complete, so that the market is complete if and only if the measure is unique."

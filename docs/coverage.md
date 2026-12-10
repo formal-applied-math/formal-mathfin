@@ -4989,6 +4989,22 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Transient-impact propagator (2026-12-10)
+
+`mf-propagator-no-manipulation` (`MathFin/Markets/Execution/PropagatorNoManipulation.lean`): for
+linear transient impact with decay kernel `G` and finitely many distinct trading times, the cost of
+a schedule above the unaffected price (each trade executed at the impact of the earlier trades plus
+half its own instantaneous impact `G 0 · xᵢ / 2`) equals `½ x ⬝ᵥ Γ x`, `Γᵢⱼ = G |tᵢ - tⱼ|`
+(`impactCost_eq_half_quadForm`), so every schedule has nonnegative cost iff every such `Γ` is
+`Matrix.PosSemidef` (`noPriceManipulation_iff_posSemidef`). The exponential kernel `exp (-ρ s)`,
+`ρ ≥ 0`, is positive semidefinite (`posSemidef_propagatorMatrix_exp`), and the nonincreasing kernel
+`1_{[0,1]}` admits a round trip of three trades with cost `-1`
+(`not_noRoundTripManipulation_indicator`). Blueprint: `thm:propagator-no-arbitrage` tagged. Not
+here: the continuous-time Bochner form, the Alfonsi–Schied theorem that a nonincreasing convex
+kernel admits no transaction-triggered manipulation, and the nonlinear and cross-impact cases of
+issue #176. Positive semidefiniteness is shown equivalent to nonnegative cost of every schedule,
+not of round trips only.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
