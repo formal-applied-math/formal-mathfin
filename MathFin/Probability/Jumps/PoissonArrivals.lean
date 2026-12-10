@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Dependence.IndepPast
+public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Laws.ArrivalCone
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Process.Filtration
@@ -42,6 +43,9 @@ law of the arrival times, in `PoissonInterarrivalIID.lean`.
 * `MathFin.countArrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
 * `MathFin.IsPoissonProcess.measure_arrivalVector_windowBox`: the probability that the first
   `n + 1` arrival times fall in a separated box.
+* `MathFin.IsPoissonProcess.isCompoundPoisson`, `MathFin.IsPoissonProcess.integral_compoundSum`:
+  at a fixed time `t`, i.i.d. claims independent of the count `N_t` give a compound Poisson sum of
+  intensity `λ t`, so `𝔼[∑_{i < N_t} Xᵢ] = λ t 𝔼[X₀]` (Wald's identity along the process).
 
 ## References
 
@@ -476,5 +480,32 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
   exact (ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 key
 
 end
+
+section CompoundSum
+
+variable {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} {μ : Measure Ω} {X : ℕ → Ω → ℝ}
+
+/-- **A Poisson process drives a compound Poisson sum at each time**: for a Poisson process `N` of
+rate `λ` and i.i.d. claims `X` independent of the count `N t`, the sum `∑_{i < N t} Xᵢ` is the
+compound Poisson model of intensity `λ t`. The count's law is the increment law from time `0`. -/
+theorem IsPoissonProcess.isCompoundPoisson (hN : IsPoissonProcess N rate μ) (t : ℝ≥0)
+    (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (hNX : IndepFun (N t) (fun ω i ↦ X i ω) μ) :
+    IsCompoundPoisson μ (rate * t) (N t) X where
+  hasLaw_N := ⟨(hN.measurable t).aemeasurable, by
+    simpa [hN.zero] using hN.map_increment (zero_le t)⟩
+  iIndepFun_X := hX
+  identDistrib_X := hid
+  indepFun_N_X := hNX
+
+/-- **Wald's identity along a Poisson process**: for i.i.d. integrable claims independent of the
+count `N t`, `𝔼[∑_{i < N t} Xᵢ] = λ t 𝔼[X₀]`. -/
+theorem IsPoissonProcess.integral_compoundSum (hN : IsPoissonProcess N rate μ) (t : ℝ≥0)
+    (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (hNX : IndepFun (N t) (fun ω i ↦ X i ω) μ) (hint : Integrable (X 0) μ) :
+    ∫ ω, compoundSum (N t) X ω ∂μ = rate * t * ∫ ω, X 0 ω ∂μ := by
+  simpa only [NNReal.coe_mul] using (hN.isCompoundPoisson t hX hid hNX).integral_compoundSum hint
+
+end CompoundSum
 
 end MathFin

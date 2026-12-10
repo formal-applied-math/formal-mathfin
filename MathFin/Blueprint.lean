@@ -784,6 +784,21 @@ attribute [blueprint "thm:compensated-poisson-integral"
   the closure. -/)]
   MathFin.martingale_levyIntegralProcess_eLpNorm_le
 
+attribute [blueprint "def:poisson-process"
+  (title := "Poisson process")
+  (statement := /-- A counting process $N$ of rate $\lambda$: measurable counts, $N_0 = 0$,
+  nondecreasing right-continuous paths, independent increments in Mathlib's sense, and
+  $N_t - N_s \sim \mathrm{Poisson}(\lambda(t-s))$ for $s \le t$. -/)]
+  MathFin.IsPoissonProcess
+
+attribute [blueprint "thm:poisson-process-wald"
+  (title := "Wald's identity along a Poisson process")
+  (statement := /-- For a Poisson process $N$ of rate $\lambda$ and i.i.d. integrable claims
+  $X_i$ independent of the count $N_t$, the sum $\sum_{i < N_t} X_i$ is compound Poisson of
+  intensity $\lambda t$, and $E[\sum_{i < N_t} X_i] = \lambda t\, E[X_0]$. Only the count at the
+  fixed time $t$ enters; the process-level compound Poisson process is not stated. -/)]
+  MathFin.IsPoissonProcess.integral_compoundSum
+
 attribute [blueprint "thm:poisson-interarrival-iid"
   (title := "Poisson interarrivals are iid exponential")
   (statement := /-- For a Poisson process $N$ of rate $\lambda > 0$ (right-continuous counting

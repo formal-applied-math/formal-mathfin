@@ -4534,3 +4534,12 @@ Classical.choice, Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.IsPoissonProcess.interarrival_iid
+
+/-- info: 'MathFin.IsPoissonProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.IsPoissonProcess
+
+/-- info: 'MathFin.IsPoissonProcess.integral_compoundSum' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsPoissonProcess.integral_compoundSum
