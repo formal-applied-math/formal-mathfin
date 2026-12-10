@@ -40,9 +40,10 @@ The proof has three steps.
 2. **The quantile of the limit** (`valueAtRisk_oneFactorPD`). `p(F) = h(−F)` with
    `h(z) = Φ((Φ⁻¹(π) + √ρ z)/√(1 − ρ))` continuous and increasing, and `−F` is standard normal. So
    `VaR_α(p(F)) = h(Φ⁻¹(α))`, by equivariance of VaR (`valueAtRisk_comp`).
-3. **VaR passes to the limit** (`tendsto_valueAtRisk_of_tendsto_ae`). The `α`-quantile of `p(F)`
-   is strict (`lt_measureReal_oneFactorPD_le`): the law of `p(F)` has no flat stretch at level `α`.
-   So the quantiles of the `L_m` converge by `tendsto_quantile_of_tendsto_ae`.
+3. **VaR passes to the limit** (`tendsto_quantile_of_tendstoInDistribution`). Almost-sure
+   convergence gives convergence in distribution, and the quantile function of the limit `p(F)` is
+   continuous at `α` (`continuousAt_quantile_oneFactorPD`), so the quantiles of the `L_m` converge
+   to that of `p(F)`.
 
 The statements hold for every `π` and every `ρ < 1` (with Lean's `√ρ = 0` for `ρ < 0`). The credit
 reading needs `π ∈ (0, 1)`, where `π` is each obligor's default probability
@@ -59,11 +60,10 @@ reading needs `π ∈ (0, 1)`, where `π` is each obligor's default probability
 
 ## Main results
 
-* `tendsto_valueAtRisk_of_tendsto_ae`: VaR converges along almost-sure convergence to a loss with
-  a strict quantile.
 * `oneFactorLossFraction_eq_empiricalCDF`: the loss fraction is an empirical CDF at a random point.
 * `tendsto_oneFactorLossFraction_ae`: `L_m → p(F)` almost surely.
 * `valueAtRisk_oneFactorPD`: `VaR_α(p(F)) = asrfQuantile π ρ α`.
+* `continuousAt_quantile_oneFactorPD`: the quantile function of `p(F)` is continuous on `(0, 1)`.
 * `tendsto_valueAtRisk_oneFactorLossFraction`: **the IRB formula is the limit of `VaR_α(L_m)`**.
 
 ## References
@@ -89,19 +89,6 @@ open MeasureTheory ProbabilityTheory Set Filter Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {π ρ α : ℝ}
-
-/-! ### VaR along almost-sure convergence -/
-
-/-- **VaR is continuous along almost-sure convergence** to a loss whose `α`-quantile is strict,
-meaning every level above `VaR_α(Y)` is reached with probability more than `α`. -/
-theorem tendsto_valueAtRisk_of_tendsto_ae {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
-    (hX : ∀ n, AEMeasurable (X n) P) (hY : AEMeasurable Y P)
-    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) (hα : α ∈ Ioo 0 1)
-    (hstrict : ∀ x, valueAtRisk Y P α < x → α < P.real {ω | Y ω ≤ x}) :
-    Tendsto (fun n ↦ valueAtRisk (X n) P α) atTop (𝓝 (valueAtRisk Y P α)) :=
-  tendsto_quantile_of_tendsto_ae hX hY hlim hα fun x hx ↦ by
-    rw [cdf_map_eq_measureReal hY]
-    exact hstrict x hx
 
 /-! ### The loss fraction of the one-factor model -/
 
@@ -149,9 +136,7 @@ theorem tendsto_oneFactorLossFraction_ae {ε : ℕ → Ω → ℝ}
     (hρ : ρ < 1) (F : Ω → ℝ) :
     ∀ᵐ ω ∂P, Tendsto (fun m ↦ oneFactorLossFraction π ρ F ε m ω) atTop
       (𝓝 (oneFactorPD π ρ (F ω))) := by
-  filter_upwards
-      [tendsto_empiricalCDF_ae hε hind (by rw [cdf_gaussianReal_zero_one]; exact continuous_Phi)]
-    with ω hω
+  filter_upwards [tendsto_empiricalCDF_ae hε hind] with ω hω
   simp_rw [oneFactorLossFraction_eq_empiricalCDF hρ]
   simpa only [cdf_gaussianReal_zero_one, oneFactorPD] using
     hω ((PhiInv π - √ρ * F ω) / √(1 - ρ))
@@ -188,29 +173,18 @@ theorem valueAtRisk_oneFactorPD {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 
     valueAtRisk_eq_quantile hG]
   rfl
 
-/-- **The `α`-quantile of the limiting loss is strict**: every level above
-`asrfQuantile π ρ α` is reached by `p(F)` with probability more than `α`. -/
-theorem lt_measureReal_oneFactorPD_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
-    (hρ : ρ < 1) (hα : α ∈ Ioo 0 1) {x : ℝ} (hx : asrfQuantile π ρ α < x) :
-    α < P.real {ω | oneFactorPD π ρ (F ω) ≤ x} := by
-  -- continuity of the profile at `Φ⁻¹(α)` gives `z > Φ⁻¹(α)` whose image is still below `x`
-  obtain ⟨z, hzx, hz⟩ := (((continuous_asrfProfile (π := π) (ρ := ρ)).tendsto (PhiInv α)).eventually
-    (gt_mem_nhds hx) |>.filter_mono nhdsWithin_le_nhds |>.and
-      (self_mem_nhdsWithin (s := Ioi (PhiInv α)))).exists
-  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
-    have h := gaussianReal_neg hF
-    rw [neg_zero] at h
-    exact h
-  have hNz : P.real {ω | -F ω ≤ z} = Phi z := by
-    rw [hG.measureReal_eq (p := (· ≤ z)) measurableSet_Iic,
-      ← cdf_gaussianReal_zero_one, cdf_eq_real]
-    rfl
-  calc α = Phi (PhiInv α) := (Phi_PhiInv hα).symm
-    _ < Phi z := strictMono_Phi hz
-    _ = P.real {ω | -F ω ≤ z} := hNz.symm
-    _ ≤ P.real {ω | oneFactorPD π ρ (F ω) ≤ x} := measureReal_mono fun ω hω ↦ by
-      rw [mem_ofPred_eq, oneFactorPD_eq]
-      exact (monotone_asrfProfile hρ hω).trans hzx.le
+/-- **The quantile function of the limiting loss is continuous** at every level `α ∈ (0, 1)`: it is
+the continuous profile `h` applied to the continuous `Φ⁻¹` (`valueAtRisk_oneFactorPD` at every
+level). -/
+theorem continuousAt_quantile_oneFactorPD {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
+    (hρ : ρ < 1) (hα : α ∈ Ioo 0 1) :
+    ContinuousAt (quantile (P.map fun ω ↦ oneFactorPD π ρ (F ω))) α := by
+  have hprof : ContinuousAt (fun u ↦ Phi ((PhiInv π + √ρ * PhiInv u) / √(1 - ρ))) α :=
+    continuous_Phi.continuousAt.comp (by
+      have := continuousAt_PhiInv hα
+      fun_prop)
+  refine hprof.congr (eventually_of_mem (Ioo_mem_nhds hα.1 hα.2) fun u hu ↦ ?_)
+  exact (valueAtRisk_oneFactorPD (π := π) hF hρ hu).symm
 
 /-! ### The IRB formula as a limit theorem -/
 
@@ -225,10 +199,12 @@ theorem tendsto_valueAtRisk_oneFactorLossFraction {F : Ω → ℝ} {ε : ℕ →
     Tendsto (fun m ↦ valueAtRisk (oneFactorLossFraction π ρ F ε m) P α) atTop
       (𝓝 (asrfQuantile π ρ α)) := by
   rw [← valueAtRisk_oneFactorPD hF hρ hα]
-  exact tendsto_valueAtRisk_of_tendsto_ae
-    (aemeasurable_oneFactorLossFraction hF.aemeasurable fun i ↦ (hε i).aemeasurable)
-    ((measurable_oneFactorPD π ρ).comp_aemeasurable hF.aemeasurable)
-    (tendsto_oneFactorLossFraction_ae hε hind hρ F) hα fun x hx ↦
-      lt_measureReal_oneFactorPD_le hF hρ hα (by rwa [valueAtRisk_oneFactorPD hF hρ hα] at hx)
+  have hZ : AEMeasurable (fun ω ↦ oneFactorPD π ρ (F ω)) P :=
+    (measurable_oneFactorPD π ρ).comp_aemeasurable hF.aemeasurable
+  exact tendsto_quantile_of_tendstoInDistribution
+    (tendstoInDistribution_of_ae_tendsto
+      (aemeasurable_oneFactorLossFraction hF.aemeasurable fun i ↦ (hε i).aemeasurable) hZ
+      (tendsto_oneFactorLossFraction_ae hε hind hρ F)) hα
+    (continuousAt_quantile_oneFactorPD hF hρ hα)
 
 end MathFin

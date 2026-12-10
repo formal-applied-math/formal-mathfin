@@ -830,6 +830,31 @@
       }
     },
     {
+      "id": "qrm-sklar-general-existence",
+      "name": "Sklar's Theorem: Existence of the Copula for Arbitrary Margins",
+      "description": "For any random vector X on a probability space, with arbitrary marginal CDFs F_i (atoms allowed), there is a copula C (a probability measure on the cube with uniform coordinates) such that P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x. Existence only: uniqueness holds for continuous margins (qrm-sklar-uniqueness) and is not proved for general margins.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Dependence.Sklar\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\ntheorem exists_isCopula_measureReal_le_eq_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ι → ℝ} (hX : AEMeasurable X P) :\n    ∃ C : Measure (ι → ℝ), IsCopula C ∧ ∀ x : ι → ℝ,\n      P.real {ω | X ω ≤ x} = C.real (Iic fun i ↦ cdf (P.map fun ω ↦ X ω i) (x i)) :=\n  MathFin.exists_isCopula_measureReal_le_eq hX\n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "McNeil, Frey and Embrechts (2015), Theorem 7.3; Sklar (1959)",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Theorem 7.3"
+          },
+          {
+            "key": "Sklar1959"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the existence half of Sklar's theorem for arbitrary margins. The copula is the law of the distributional transform (1 - V_i) F_i(X_i-) + V_i F_i(X_i) on the product of the law of X with independent uniforms; each coordinate is uniform and X_i = quantile(U_i) almost surely. Uniqueness for non-continuous margins (the copula is unique only on the product of the ranges of the F_i) is not proved. Lives in MathFin/Probability/Dependence/Sklar.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-sklar-uniqueness",
       "name": "Sklar's Theorem: Uniqueness for Continuous Margins",
       "description": "For a random vector X with continuous marginal CDFs, any copula C with P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x equals the copula of X.",
@@ -1247,6 +1272,50 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Galois connection and liminf of measures. Lives in MathFin/Probability/Laws/QuantileConvergence.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "qrm-quantile-convergence-in-distribution",
+      "name": "Quantiles Converge in Distribution",
+      "description": "If Xₙ converges in distribution to Z (Mathlib's TendstoInDistribution) and the quantile function of the law of Z is continuous at α ∈ (0, 1), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Z. The index set is an arbitrary filter, so sequences are a special case.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.QuantileConvergence\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFin\n\ntheorem tendsto_quantile_of_tendstoInDistribution_thm {ι : Type*} {L : Filter ι} {Ω₀ : Type*} {Ω' : ι → Type*} [∀ i, MeasurableSpace (Ω' i)] [MeasurableSpace Ω₀] {Q : ∀ i, Measure (Ω' i)} [∀ i, IsProbabilityMeasure (Q i)] {X : ∀ i, Ω' i → ℝ} {Z : Ω₀ → ℝ} {P : Measure Ω₀} [IsProbabilityMeasure P] (h : TendstoInDistribution X L Z Q P) {α : ℝ} (hα : α ∈ Ioo 0 1) (hq : ContinuousAt (quantile (P.map Z)) α) :\n    Tendsto (fun i ↦ quantile ((Q i).map (X i)) α) L (𝓝 (quantile (P.map Z) α)) :=\n  MathFin.tendsto_quantile_of_tendstoInDistribution h hα hq\n\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "van der Vaart (1998) Lemma 21.2",
+        "citations": [
+          {
+            "key": "VanDerVaart1998",
+            "locator": "Lemma 21.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the sufficient direction of the textbook lemma: convergence in distribution gives convergence of the quantiles at every continuity point of the limit quantile function. The converse direction (quantile convergence at all continuity points implies convergence in distribution) is not proved. Lives in MathFin/Probability/Laws/QuantileConvergence.lean, through Mathlib's portmanteau theorem. Axioms-clean."
+      }
+    },
+    {
+      "id": "qrm-glivenko-cantelli",
+      "name": "Glivenko–Cantelli Theorem",
+      "description": "For pairwise independent, identically distributed real random variables with law μ (atoms allowed), almost surely the empirical distribution function converges to the CDF of μ uniformly on ℝ. Pairwise independence is weaker than the classical i.i.d. hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.QuantileConvergence\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFin\n\ntheorem tendstoUniformly_empiricalCDF_ae_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {ε : ℕ → Ω → ℝ} {μ : Measure ℝ} [IsProbabilityMeasure μ] (hε : ∀ i, HasLaw (ε i) μ P) (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) :\n    ∀ᵐ ω ∂P, TendstoUniformly (fun m x ↦ empiricalCDF ε m ω x) (cdf μ) atTop :=\n  MathFin.tendstoUniformly_empiricalCDF_ae hε hind\n\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "van der Vaart (1998) Theorem 19.1",
+        "citations": [
+          {
+            "key": "VanDerVaart1998",
+            "locator": "Theorem 19.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, for pairwise independent identically distributed observations, which includes the i.i.d. case. Lives in MathFin/Probability/Laws/QuantileConvergence.lean: Etemadi's strong law at a finite quantile grid, for the half-lines (-inf, x] and (-inf, x), and monotonicity of the empirical CDF. Axioms-clean."
       }
     },
     {

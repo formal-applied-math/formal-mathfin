@@ -483,11 +483,12 @@ uses = ["thm:martingale-transform", "def:emm"]
 area = "valuation/general"
 
 [[node]]
-label = "thm:glivenko-cantelli"
-title = "Glivenko–Cantelli theorem"
-statement = "For an i.i.d. sample from a distribution function F, the empirical distribution function converges to F uniformly on ℝ almost surely."
-uses = ["thm:empirical-cdf-strong-law"]
-area = "statistics"
+label = "thm:expected-utility-risk-aversion"
+title = "Expected utility and risk aversion"
+statement = "For a von Neumann–Morgenstern utility, the Arrow–Pratt coefficients of absolute and relative risk aversion, the CARA certainty equivalent, the stochastic dominance orders and the utility acceptance sets satisfy their standard characterisations."
+uses = []
+ground = "Mathlib: convex functions and Jensen"
+area = "choice/preferences"
 
 [[node]]
 label = "thm:kusuoka"
@@ -495,21 +496,6 @@ title = "Kusuoka representation"
 statement = "On a standard nonatomic probability space, every law-invariant coherent risk measure with the Fatou property is the supremum, over a set of probability measures on the levels α, of the corresponding mixtures of CVaR_α (Kusuoka representation)."
 uses = ["thm:expected-shortfall-coherent", "def:coherent-risk-measure"]
 area = "risk/measures"
-
-[[node]]
-label = "thm:quantile-convergence-in-distribution"
-title = "Quantiles under convergence in distribution"
-statement = "If X_n → X in distribution then the quantiles converge at every continuity point of X's quantile function (Portmanteau), so the ASRF VaR limit holds in distribution."
-uses = ["def:quantile"]
-core = ["qrm-quantile-convergence"]
-area = "statistics"
-
-[[node]]
-label = "thm:sklar-general"
-title = "Sklar's theorem for arbitrary margins"
-statement = "Every joint distribution function F with margins F₁,…,F_d factors as F = C(F₁,…,F_d) for some copula C, without the assumption that the margins are continuous (the library proves the continuous case)."
-uses = ["def:quantile"]
-area = "probability/dependence"
 
 [[node]]
 label = "thm:bates-cf"

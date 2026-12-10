@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
+public import MathFin.Probability.Analysis.ConcaveAddLe
 public import MathFin.Risk.Choquet
 public import MathFin.Risk.Coherent
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
@@ -80,33 +81,6 @@ structure IsConcaveDistortion (g : ℝ → ℝ) : Prop where
   map_zero : g 0 = 0
   map_one : g 1 = 1
 
-/-- Concavity gives `g u + g l ≤ g a + g b` whenever `l ≤ a, b ≤ u` and `a + b = u + l`:
-the supermodularity of a concave function of a modular one. -/
-lemma ConcaveOn.add_le_add_of_add_eq {g : ℝ → ℝ} (hg : ConcaveOn ℝ (Icc 0 1) g) {l a b u : ℝ}
-    (hl : 0 ≤ l) (hu : u ≤ 1) (hla : l ≤ a) (hau : a ≤ u) (hlb : l ≤ b) (hbu : b ≤ u)
-    (hab : a + b = u + l) : g u + g l ≤ g a + g b := by
-  rcases (hla.trans hau).eq_or_lt with h | h
-  · have ha : a = l := le_antisymm (by rw [h]; exact hau) hla
-    have hb : b = l := le_antisymm (by rw [h]; exact hbu) hlb
-    have hgu : g u = g l := by rw [h]
-    rw [ha, hb]
-    linarith
-  · have hul : u - l ≠ 0 := (sub_pos.2 h).ne'
-    obtain ⟨t, ht⟩ : ∃ t, t = (a - l) / (u - l) := ⟨_, rfl⟩
-    have ht0 : 0 ≤ t := by rw [ht]; exact div_nonneg (sub_nonneg.2 hla) (sub_pos.2 h).le
-    have ht1 : t ≤ 1 := by rw [ht]; exact (div_le_one (sub_pos.2 h)).2 (by linarith)
-    have htl : t * (u - l) = a - l := by rw [ht]; field_simp
-    have hu' : u ∈ Icc (0 : ℝ) 1 := ⟨hl.trans h.le, hu⟩
-    have hl' : l ∈ Icc (0 : ℝ) 1 := ⟨hl, h.le.trans hu⟩
-    have ha' : a = t * u + (1 - t) * l := by nlinarith [htl]
-    have hb' : b = (1 - t) * u + t * l := by linarith
-    have h1 := hg.2 hu' hl' ht0 (sub_nonneg.2 ht1) (by ring : t + (1 - t) = 1)
-    have h2 := hg.2 hu' hl' (sub_nonneg.2 ht1) ht0 (by ring : (1 - t) + t = 1)
-    simp only [smul_eq_mul] at h1 h2
-    rw [← ha'] at h1
-    rw [← hb'] at h2
-    nlinarith
-
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The **distorted capacity** `B ↦ g (P B)` of a probability measure `P` on a finite set. -/
@@ -150,7 +124,8 @@ theorem isSubmodular_distortedCapacity [DecidableEq Ω] (hg : IsConcaveDistortio
     IsSubmodular (distortedCapacity g P) := fun A B ↦ by
   have hAB := measureReal_union_add_inter (μ := P) (s := (A : Set Ω)) B.measurableSet
   simp only [distortedCapacity, Finset.coe_union, Finset.coe_inter]
-  exact hg.concaveOn.add_le_add_of_add_eq measureReal_nonneg measureReal_le_one
+  exact hg.concaveOn.add_le_add_of_add_eq ⟨measureReal_nonneg, measureReal_le_one⟩
+    ⟨measureReal_nonneg, measureReal_le_one⟩
     (measureReal_mono Set.inter_subset_left) (measureReal_mono Set.subset_union_left)
     (measureReal_mono Set.inter_subset_right) (measureReal_mono Set.subset_union_right)
     (by linarith)
@@ -224,28 +199,6 @@ lemma wangTransform_of_mem {lam u : ℝ} (hu : u ∈ Ioo 0 1) :
 
 @[simp] lemma wangTransform_one (lam : ℝ) : wangTransform lam 1 = 1 := by
   norm_num [wangTransform]
-
-/-- The normal quantile function is continuous on `(0, 1)`. -/
-lemma continuousAt_PhiInv {u : ℝ} (hu : u ∈ Ioo 0 1) : ContinuousAt PhiInv u := by
-  have himg : PhiInv '' Ioo 0 1 = univ :=
-    eq_univ_of_forall fun x ↦ ⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩
-  exact strictMonoOn_PhiInv.continuousAt_of_image_mem_nhds (Ioo_mem_nhds hu.1 hu.2)
-    (by rw [himg]; exact univ_mem)
-
-/-- The normal quantile function is differentiable on `(0, 1)`, with derivative `1 / φ (Φ⁻¹ u)`. -/
-lemma hasDerivAt_PhiInv {u : ℝ} (hu : u ∈ Ioo 0 1) :
-    HasDerivAt PhiInv (gaussianPDFReal 0 1 (PhiInv u))⁻¹ u :=
-  HasDerivAt.of_local_left_inverse (continuousAt_PhiInv hu) (hasDerivAt_Phi (PhiInv u))
-    (gaussianPDFReal_pos 0 1 _ one_ne_zero).ne'
-    (by filter_upwards [isOpen_Ioo.mem_nhds hu] with y hy; exact Phi_PhiInv hy)
-
-/-- Shifting the standard normal density by `λ` multiplies it by `exp (−λ x − λ² / 2)`. -/
-lemma gaussianPDFReal_zero_one_add (x lam : ℝ) :
-    gaussianPDFReal 0 1 (x + lam) =
-      Real.exp (-(lam * x) - lam ^ 2 / 2) * gaussianPDFReal 0 1 x := by
-  simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
-  rw [show -(x + lam) ^ 2 / 2 = (-(lam * x) - lam ^ 2 / 2) + -x ^ 2 / 2 by ring, Real.exp_add]
-  ring
 
 /-- The derivative of the Wang transform on `(0, 1)` is `φ (Φ⁻¹ u + λ) / φ (Φ⁻¹ u) =
 exp (−λ Φ⁻¹ u − λ² / 2)`. -/

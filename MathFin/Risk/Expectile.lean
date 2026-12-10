@@ -61,6 +61,7 @@ off the gap. Subadditivity is the gap's form `(2α − 1) E[(Y − e)⁺] + (1 �
 ## Main results
 
 * `expectileGap_sub_le`: the gap falls at rate at least `min(α, 1 − α)`.
+* `strictAnti_expectileGap`: the gap is strictly decreasing.
 * `existsUnique_expectileGap_eq_zero`: for integrable `Y` and `α ∈ (0, 1)`, the gap has a unique
   root.
 * `expectileGap_expectile`: for integrable `Y` and `α ∈ (0, 1)`, the expectile is that root.
@@ -148,6 +149,12 @@ theorem expectileGap_sub_le (hY : Integrable Y P) {e e' : ℝ} (h : e ≤ e') :
   · nlinarith [mul_le_mul_of_nonpos_left h1 hs,
       mul_le_mul_of_nonneg_right (min_le_left α (1 - α)) (sub_nonneg.2 h)]
 
+/-- **The gap is strictly decreasing**: it falls at a linear rate (`expectileGap_sub_le`). -/
+theorem strictAnti_expectileGap (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) :
+    StrictAnti (expectileGap α Y P) := fun e e' h ↦ by
+  have := expectileGap_sub_le (α := α) hY h.le
+  nlinarith [mul_pos (lt_min hα.1 (sub_pos.2 hα.2)) (sub_pos.2 h)]
+
 /-- The gap is continuous: the upper partial moment is `1`-Lipschitz. -/
 lemma continuous_expectileGap (hY : Integrable Y P) : Continuous (expectileGap α Y P) := by
   have hm : Continuous fun e ↦ ∫ ω, max (Y ω - e) 0 ∂P := continuous_integral_call hY
@@ -170,28 +177,16 @@ theorem existsUnique_expectileGap_eq_zero (hY : Integrable Y P) (hα : α ∈ Io
     linarith [le_abs_self (G 0)]
   obtain ⟨r, -, hr⟩ := intermediate_value_Icc' (by linarith : -t ≤ t)
     (continuous_expectileGap hY).continuousOn ⟨hhi, hlo⟩
-  refine ⟨r, hr, fun r' hr' ↦ ?_⟩
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with h | h
-  · nlinarith [expectileGap_sub_le (α := α) hY h.le, mul_pos hc (sub_pos.2 h)]
-  · nlinarith [expectileGap_sub_le (α := α) hY h.le, mul_pos hc (sub_pos.2 h)]
+  exact ⟨r, hr, fun r' hr' ↦ (strictAnti_expectileGap hY hα).injective (hr'.trans hr.symm)⟩
 
 /-- **The expectile is the root of the gap**: the thresholds with a nonpositive gap are exactly
 `[e_α, ∞)`, so their infimum `expectile α Y P` is the root. -/
 theorem expectileGap_expectile (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) :
     expectileGap α Y P (expectile α Y P) = 0 := by
-  have hc : 0 < min α (1 - α) := lt_min hα.1 (sub_pos.2 hα.2)
   obtain ⟨r, hr, -⟩ := existsUnique_expectileGap_eq_zero hY hα
   have hset : {e | expectileGap α Y P e ≤ 0} = Ici r := by
     ext e
-    refine ⟨fun he ↦ ?_, fun he ↦ ?_⟩
-    · by_contra h
-      rw [mem_Ici, not_le] at h
-      have he' : expectileGap α Y P e ≤ 0 := he
-      nlinarith [expectileGap_sub_le (α := α) hY h.le, mul_pos hc (sub_pos.2 h)]
-    · have he' : r ≤ e := he
-      change expectileGap α Y P e ≤ 0
-      nlinarith [expectileGap_sub_le (α := α) hY he', mul_nonneg hc.le (sub_nonneg.2 he')]
+    simpa [hr] using StrictAnti.le_iff_ge (strictAnti_expectileGap hY hα) (a := e) (b := r)
   rw [expectile, hset, csInf_Ici, hr]
 
 /-- **Expectiles are nondecreasing in the level** (QRM Exercise 8.13): raising the level raises
@@ -206,10 +201,9 @@ theorem expectile_mono (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {β : ℝ} (
     rw [expectileGap] at h ⊢
     nlinarith [mul_nonneg (sub_nonneg.2 hαβ) hA, mul_nonneg (sub_nonneg.2 hαβ) hB]
   by_contra hlt
-  rw [not_le] at hlt
-  have := expectileGap_sub_le (α := β) hY hlt.le
+  have := strictAnti_expectileGap (α := β) hY hβ (not_le.1 hlt)
   rw [expectileGap_expectile hY hβ] at this
-  nlinarith [mul_pos (lt_min hβ.1 (sub_pos.2 hβ.2)) (sub_pos.2 hlt)]
+  linarith
 
 /-- **The `1/2`-expectile is the mean**: at the level `1/2` the gap is `(E[Y] − e)/2`
 (`expectileGap_eq`), whose root is `E[Y]`. -/
@@ -312,13 +306,8 @@ theorem strictlyElicits_expectileLoss (hα : α ∈ Ioo 0 1) :
 root at a linear rate (`expectileGap_sub_le`). -/
 lemma expectile_le_iff (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {e : ℝ} :
     expectile α Y P ≤ e ↔ expectileGap α Y P e ≤ 0 := by
-  have hc : 0 < min α (1 - α) := lt_min hα.1 (sub_pos.2 hα.2)
-  have h0 := expectileGap_expectile hY hα
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · nlinarith [expectileGap_sub_le (α := α) hY h, mul_nonneg hc.le (sub_nonneg.2 h)]
-  · by_contra hlt
-    rw [not_le] at hlt
-    nlinarith [expectileGap_sub_le (α := α) hY hlt.le, mul_pos hc (sub_pos.2 hlt)]
+  simpa [expectileGap_expectile hY hα] using
+    (StrictAnti.le_iff_ge (strictAnti_expectileGap hY hα) (a := e) (b := expectile α Y P)).symm
 
 /-- Translating the loss by `c` translates the gap's threshold. -/
 lemma expectileGap_add_const (Y : Ω → ℝ) (c e : ℝ) :
