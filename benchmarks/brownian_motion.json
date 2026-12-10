@@ -70,7 +70,28 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Derived in MathFin.Probability.Brownian.ReflectionPrinciple for every IsBrownianReal process (Mathlib's Brownian motion, indexed by ℝ≥0), for every t ≥ 0 and a > 0, as an equality of (outer) measures of the event {∃ s ≤ t, a ≤ B_s} and 2·P(a ≤ B_t). The proof is the reflection argument on a grid of mesh t/n: first passage of a decomposes the grid event into disjoint events measurable for the natural σ-algebra at the passage time, the weak Markov property at fixed times (shift_indep_natural) and the symmetry of the Gaussian law reflect the future increment, a fourth-moment Markov bound controls the overshoot, and path continuity with the absence of atoms of B_t pass to the limit n → ∞. No strong Markov property is used. The previous structure encoded the identity as a field."
+        "formalization_scope": "Derived in MathFin.Probability.Brownian.ReflectionPrinciple for every IsBrownianReal process (Mathlib's Brownian motion, indexed by ℝ≥0), for every t ≥ 0 and a > 0, as an equality of (outer) measures of the event {∃ s ≤ t, a ≤ B_s} and 2·P(a ≤ B_t). The proof is the reflection argument on a grid of mesh t/n: first passage of a decomposes the grid event into disjoint events measurable for the natural σ-algebra at the passage time, the weak Markov property at fixed times (shift_indep_natural) and the symmetry of the Gaussian law reflect the future increment, a fourth-moment Markov bound controls the overshoot, and path continuity with the absence of atoms of B_t pass to the limit n → ∞. No strong Markov property is used. The previous structure encoded the identity as a field. It is the case x = a of the joint reflection identity IsBrownianReal.reflection_inter_lt, proved by the same grid argument with the endpoint constraint carried along."
+      }
+    },
+    {
+      "id": "bm-joint-reflection-identity",
+      "name": "Joint Law of the Running Maximum and the Endpoint (Reflection Identity)",
+      "description": "For a Brownian motion B (IsBrownianReal), a time t, a level a > 0 and an endpoint x ≤ a, P(B_s ≥ a for some s ∈ [0,t] and B_t < x) = P(B_t > 2a − x): the paths that touch a and end below x are the reflections of the paths that end above 2a − x. The case x = a is the reflection principle P(max ≥ a) = 2·P(B_t ≥ a). The endpoint constraint is strict (B_t < x); the density of the pair (running maximum, endpoint) is not stated.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.ReflectionPrinciple\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- Joint reflection identity: the paths that touch `a > 0` by time `t` and end below `x ≤ a`\n    have the probability of ending above `2a − x`. -/\ntheorem brownian_joint_reflection_identity {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {t : ℝ≥0} {a x : ℝ}\n    (ha : 0 < a) (hx : x ≤ a) :\n    P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ B s ω} ∩ {ω | B t ω < x}) = P {ω | 2 * a - x < B t ω} :=\n  ProbabilityTheory.IsBrownianReal.reflection_inter_lt hB ha hx\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus (1991), §2.8, Proposition 2.8.1 (joint law of maximum and endpoint)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§2.8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derived in MathFin.Probability.Brownian.ReflectionPrinciple for every IsBrownianReal process, as an equality of (outer) measures. Same grid argument as the reflection principle with the endpoint constraint carried along: at the first grid passage of a the future increment is reflected (weak Markov property at fixed times and Gaussian symmetry), giving P(max_{k≤n} ≥ a, S_n < x) ≤ P(S_n > 2a − x) and, after controlling the overshoot by a fourth-moment bound, the converse up to 2δ; path continuity and the absence of atoms of B_t pass to the limit. No strong Markov property. The statement is for the strict endpoint constraint B_t < x and x ≤ a, a > 0; it does not give the density of (max, endpoint). The reflection principle P(max ≥ a) = 2·P(B_t ≥ a) is its case x = a."
       }
     },
     {

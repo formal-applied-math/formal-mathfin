@@ -647,6 +647,31 @@
       }
     },
     {
+      "id": "mf-bs-running-minimum-drift",
+      "name": "Running Minimum of a Brownian Motion with Drift",
+      "domain": "mathematical_finance",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), a volatility σ > 0, a drift m, a level b > 0 and a horizon T > 0, the probability that m·s + σ·B_s is at most −b for some s ∈ [0,T] equals Φ((−b − mT)/(σ√T)) + exp(−2mb/σ²)·Φ((−b + mT)/(σ√T)): the law of the running minimum P(min_{s≤T}(m s + σ B_s) ≤ −b). The probability is taken under the measure for which B is a Brownian motion; the density of the minimum and the joint law with the endpoint are not stated.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.RunningMinimumDrift\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal ENNReal\n\n/-- The probability that `m s + σ B_s` reaches `−b` by time `T` is the closed form\n`Φ((−b − mT)/(σ√T)) + exp(−2mb/σ²)·Φ((−b + mT)/(σ√T))`. -/\ntheorem bs_running_minimum_drift_law {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)\n    (hBmeas : ∀ t, Measurable (B t)) {σ m b : ℝ} (hσ : 0 < σ) (hb : 0 < b) {T : ℝ≥0}\n    (hT : T ≠ 0) :\n    P {ω | ∃ s : ℝ≥0, s ≤ T ∧ m * s + σ * B s ω ≤ -b}\n      = ENNReal.ofReal (Phi ((-b - m * T) / (σ * Real.sqrt T))\n          + Real.exp (-2 * m * b / σ ^ 2) * Phi ((-b + m * T) / (σ * Real.sqrt T))) :=\n  Contracts.BlackScholes.measure_exists_drift_le hB hBmeas hσ hb hT\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus (1991), §3.5.C (maximum of Brownian motion with drift); Shreve, Stochastic Calculus for Finance II, §7.2.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.5.C"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§7.2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/BlackScholes/RunningMinimumDrift.lean and MathFin/Probability/Brownian/TiltedBrownianMaximum.lean. The constant-θ Girsanov measure makes W_u + ν·min(u,T) a Brownian motion with continuous paths (isBrownianReal_girsanovDriver); the original measure is that measure tilted by exp(ν Y_T − ν²T/2) (withDensity_exp_constGirsanovMeasure); the tilted probability of reaching a level is the sum of the mass on {Y_T ≥ β}, a Gaussian N(νT, T) tail, and the mass of the reflected paths, from the joint reflection identity IsBrownianReal.reflection_inter_lt and the Gaussian tilt gaussianReal_withDensity_exp. The non-strict event is stated here; the strict event has the same probability (measure_exists_drift_lt). Requires T > 0, σ > 0, b > 0; B must have measurable sections. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-bgk-discrete-barrier-shift",
       "name": "Broadie–Glasserman–Kou Barrier Shift for Discrete Monitoring",
       "domain": "mathematical_finance",

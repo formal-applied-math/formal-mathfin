@@ -4989,6 +4989,31 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### The running minimum with drift, Black–Cox first passage, liquidation before maturity (2026-12-10)
+
+The joint reflection identity `IsBrownianReal.reflection_inter_lt`,
+`P(∃ s ≤ t, a ≤ B_s, B_t < x) = P(B_t > 2a − x)` for `a > 0`, `x ≤ a`
+(`bm-joint-reflection-identity`), replaces the two grid inequalities of the reflection principle by
+the same inequalities with the endpoint carried along; `reflection_principle`
+(`bm-thm-5.1.7`) is its case `x = a`. On top of it, `IsBrownianReal.withDensity_exp_exists_ge`
+gives the probability that a Brownian motion tilted by `exp(ν Y_T − ν²T/2)` reaches a level, and the
+constant-θ Girsanov driver (`isBrownianReal_girsanovDriver`, `withDensity_exp_constGirsanovMeasure`)
+turns it into the law of the running minimum of `m s + σ B_s`:
+`P(∃ s ≤ T, m s + σ B_s ≤ −b) = Φ((−b − mT)/(σ√T)) + e^{−2mb/σ²}·Φ((−b + mT)/(σ√T))`
+(`mf-bs-running-minimum-drift`; the strict event has the same probability). The Black–Cox default
+probability of a geometric Brownian firm value against a barrier `K e^{γ s}` is then
+`blackCoxPD = kmvPD + barrierReflection · Φ(d₂′)` (`mf-black-cox-first-passage-default`,
+blueprint `thm:black-cox-default`), and the probability that an Aave single-asset health factor
+falls below `1` before `T` is `blackCoxPD` with barrier `(B + F)/LT`
+(`mf-aave-health-factor-first-passage-liquidation-probability`, blueprint
+`thm:liquidation-first-passage`; the Dai vault version is `prob_exists_isLiquidatable_eq_blackCoxPD`
+without a corpus entry). Not here: the density of the pair (running maximum, endpoint), the
+first-passage time as a stopping time, bond and equity values under the Black–Cox barrier, the
+multi-asset health factor, and a debt that accrues inside the horizon in the liquidation corollaries
+(the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
+Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
+minimum under the pricing measure integrated against a payoff.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
