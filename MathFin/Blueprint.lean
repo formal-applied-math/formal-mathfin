@@ -45,6 +45,8 @@ import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFin.Probability.Martingales.DriftUniqueness
 import MathFin.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
+import MathFin.Probability.Brownian.Ito.Filtered.SDEGlobal
+import MathFin.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
@@ -516,9 +518,33 @@ attribute [blueprint "thm:sde-strong-solution"
   predictable $L^2$ space $E$ on $[0,T]$, the Picard map of $dX = b(X)dt + \sigma(X)dB$ has
   exactly one fixed point in $E$, with no smallness condition: its $n$-th iterate contracts
   with constant $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The fixed point is an $L^2(dt\otimes dP)$
-  class; a continuous adapted representative on every horizon is the frontier node
+  class; a continuous adapted representative on every horizon, with pathwise uniqueness, is
   `thm:sde-continuous-solution`. -/)]
   MathFin.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon
+
+attribute [blueprint "thm:sde-continuous-solution"
+  (title := "Continuous strong solutions on every horizon")
+  (statement := /-- For Lipschitz $b$, $\sigma$, any horizon $T$ and any initial value $x_0$, the
+  Picard fixed point of $dX = b(X)dt + \sigma(X)dB$ has a predictable representative $X$, square
+  integrable for $dt \otimes dP$, with almost surely continuous paths on $[0,T]$, and an
+  integrand $H = \sigma(X)$ such that, almost surely and for all $t \le T$ at once,
+  $X_t = x_0 + \int_0^t b(X_s)\,ds + \int_0^t H\,dB$, the stochastic integral being its
+  continuous modification. Every predictable $L^2$ process with this property is a Picard fixed
+  point, hence indistinguishable from $X$ on $[0,T]$ (pathwise uniqueness, with no continuity
+  assumed on the competitor). The Brownian motion is the natural filtration's, with continuous
+  paths. -/)]
+  MathFin.FilteredIto.exists_continuous_lipschitz_sde
+
+attribute [blueprint "thm:ito-integral-martingale"
+  (title := "General-integrand Itô process is a martingale")
+  (statement := /-- For a general predictable $L^2$ integrand $\varphi$ on $[0,T]$, the Itô
+  integral process $t \mapsto \int_0^t \varphi\,dB$, taken with an $\mathcal{F}^B_t$-measurable
+  representative at each time, is a `Martingale` in Mathlib's bundled sense for the natural
+  Brownian filtration, at all times $t \ge 0$. It is the object on which the gains-martingale
+  guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
+  are not claimed continuous here; the continuous modification is the local-martingale
+  statement. -/)]
+  MathFin.ItoIntegralProcessGeneral.itoProcess_isMartingale
 
 attribute [blueprint "thm:stochastic-fubini"
   (title := "Stochastic Fubini theorem for the Itô integral")

@@ -343,14 +343,6 @@ uses = ["thm:ito-formula-c2", "thm:ito-product-rule"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:ito-integral-martingale"
-title = "General-integrand Itô process is a martingale"
-statement = "For a general predictable L² integrand φ, the process t ↦ ∫₀ᵗ φ dB is a Martingale in Mathlib's sense, adapted and square-integrable, and composes with the library's self-financing guards."
-uses = ["def:ito-integral-clm", "thm:market-completeness"]
-core = ["sc-ito-general-martingale"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:ito-levy-formula"
 title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
@@ -582,13 +574,6 @@ statement = "Open (MF-OP-004): whether integrable Schrödinger potentials exist 
 uses = ["def:calibrated-martingale-measures", "thm:model-free-variance"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "thm:sde-continuous-solution"
-title = "Continuous strong solutions on every horizon"
-statement = "For Lipschitz b and σ and every horizon T, the Picard fixed point of dX = b(X)dt + σ(X)dB has a continuous adapted representative that solves the equation pathwise, and any two such solutions are indistinguishable."
-uses = ["thm:sde-strong-solution"]
-area = "probability/brownian"
 
 [[node]]
 label = "def:brownian-family"

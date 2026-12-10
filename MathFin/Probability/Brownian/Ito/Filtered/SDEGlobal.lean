@@ -16,11 +16,19 @@ public import MathFin.Probability.Brownian.Ito.Filtered.CommonRiemann
 The library's arbitrary-horizon Picard theorem supplies a fixed point in predictable
 L². This file realizes that equivalence class as a predictable process with almost surely
 continuous paths satisfying the stochastic integral equation simultaneously for all times
-up to the horizon. The construction uses the band energy of MathFin.SDEExistence.
+up to the horizon. The construction uses the band energy of MathFin.SDEExistence. The class of any
+predictable solution of the integral equation is a Picard fixed point, which is unique, so
+solutions are indistinguishable (pathwise uniqueness, with no continuity assumed of the
+competitor).
 
 Like `LipschitzSDE`, this file works on the **natural filtration** `natFiltration hBmeas` of the
 Brownian motion `B` (`IsPreBrownianReal`), not on an arbitrary filtration for which `B` is a
 filtered Brownian motion.
+
+## Main definitions
+
+* `IsLipschitzSDESolution`: a strong solution on `[0,T]` of `dX = b(X)dt + σ(X)dB`: predictable,
+  square integrable, with the integral equation at all times up to the horizon at once
 
 ## Main results
 
@@ -34,6 +42,7 @@ filtered Brownian motion.
 ## References
 
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Thm 8.2.5
 
 ## Tags
 
