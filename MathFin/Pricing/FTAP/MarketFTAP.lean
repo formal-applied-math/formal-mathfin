@@ -114,8 +114,8 @@ theorem noArbitrage_iff_exists_isPricingMeasure_of_finite [Finite Ω] [Nonempty 
 
 /-- **The fundamental theorem of asset pricing for a market** (Dalang–Morton–Willinger, one
 asset): on a probability space, no arbitrage on the grid is equivalent to a pricing measure of the
-market traded on the grid. The forward direction is `noArbitrage_iff_exists_isEMM` at `F = ℝ` for the
-sampled deflated price, which needs no integrability. -/
+market traded on the grid. The forward direction is `noArbitrage_iff_exists_isEMM` at `F = ℝ` for
+the sampled deflated price, which needs no integrability. -/
 theorem noArbitrage_iff_exists_isPricingMeasure [IsProbabilityMeasure M.P] :
     M.NoArbitrage ht N ↔ ∃ Q, (M.onGrid ht N).IsPricingMeasure N Q :=
   Contracts.DiscreteMarket.noArbitrage_iff_exists_isPricingMeasure
