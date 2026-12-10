@@ -100,6 +100,7 @@ theorem pd_mul {g h : (ι → ℝ) → ℝ} {z : ι → ℝ} (hg : Differentiabl
     (hh : DifferentiableAt ℝ h z) (i : ι) :
     pd (fun w ↦ g w * h w) i z = g z * pd h i z + h z * pd g i z := by
   simp only [pd]
+  change (fderiv ℝ (g * h) z) _ = _
   rw [(hg.hasFDerivAt.mul hh.hasFDerivAt).fderiv]
   simp
 
