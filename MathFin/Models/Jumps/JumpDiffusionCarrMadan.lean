@@ -65,7 +65,7 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
     (hE : Integrable rexp ν) {S κ : ℝ} (hS : 0 < S) (hκ : 0 < κ) (r : ℝ) (τ : ℝ≥0) :
     Real.log S + (b + Λ * ∫ x, x ∂ν) * τ
       = Real.log κ + κ⁻¹ * (S * rexp ((b + σ ^ 2 / 2 + Λ * (∫ x, rexp x ∂ν - 1)) * τ) - κ)
-        - rexp (r * τ) * ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * jumpDiffusionPutPrice S K r b σ Λ ν τ
+        - rexp (r * τ) * (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * jumpDiffusionPutPrice S K r b σ Λ ν τ)
         - rexp (r * τ) * ∫ K in Ioi κ, (K ^ 2)⁻¹ * jumpDiffusionCallPrice S K r b σ Λ ν τ := by
   have hf : Measurable fun y : ℝ ↦ S * rexp y := by fun_prop
   haveI : IsProbabilityMeasure ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) :=

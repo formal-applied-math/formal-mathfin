@@ -451,21 +451,24 @@ theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : Measurable
     have : (i : ℕ) ≤ j := hij
     dsimp only [t]
     gcongr
+  have hsucc (i : Fin (n + 1)) : t i.succ = (((i : ℕ) : ℝ≥0) + 1) * T / (n + 1) := by
+    simp [t, Fin.val_succ]
+  have hcast (i : Fin (n + 1)) : t i.castSucc = ((i : ℕ) : ℝ≥0) * T / (n + 1) := by
+    simp [t]
   have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
-      = fun ω ↦ X ((i + 1 : ℕ) * T / (n + 1)) ω - X ((i : ℕ) * T / (n + 1)) ω := rfl
+      = fun ω ↦ X ((((i : ℕ) : ℝ≥0) + 1) * T / (n + 1)) ω
+          - X (((i : ℕ) : ℝ≥0) * T / (n + 1)) ω := by
+    rw [hsucc i, hcast i]
   have hlaw (i : Fin (n + 1)) : HasLaw (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
       (μ (T / (n + 1))) P := by
     rw [hZ i]
-    simpa only [Nat.cast_add, Nat.cast_one] using hasLaw_increment_equipartition hX T n i
+    exact hasLaw_increment_equipartition hX T n i
   have hsum : (fun ω ↦ ∑ k ∈ Finset.range (n + 1),
         f (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω))
       = ∑ i : Fin (n + 1), fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω) := by
     funext ω
     rw [Finset.sum_range, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have e := congrFun (hZ i) ω
-    simp only [Nat.cast_add, Nat.cast_one] at e
-    exact congrArg f e.symm
+    exact Finset.sum_congr rfl fun i _ ↦ (congrArg f (congrFun (hZ i) ω)).symm
   have hv (i : Fin (n + 1)) :
       Var[fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω); P] = Var[f; μ (T / (n + 1))] := by
     rw [← (hlaw i).map_eq, variance_map hf.aemeasurable (hlaw i).aemeasurable]
