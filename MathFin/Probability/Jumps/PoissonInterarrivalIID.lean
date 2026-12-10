@@ -82,9 +82,9 @@ theorem IsPoissonProcess.map_arrivalVector (hP : IsPoissonProcess N rate μ) (hr
   have hr' : (0 : ℝ) < rate := hr
   haveI := isProbabilityMeasure_expMeasure hr'
   haveI : IsProbabilityMeasure (μ.map (arrivalVector N (m + 1))) :=
-    Measure.isProbabilityMeasure_map (measurable_arrivalVector hP _).aemeasurable
+    isProbabilityMeasure_map (measurable_arrivalVector hP _).aemeasurable
   haveI : IsProbabilityMeasure ((Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ)).map
-      cumsum) := Measure.isProbabilityMeasure_map measurable_cumsum.aemeasurable
+      cumsum) := isProbabilityMeasure_map measurable_cumsum.aemeasurable
   refine ext_of_windowBox ?_ fun a b hab ↦ ?_
   · rw [Measure.map_apply measurable_cumsum measurableSet_arrivalCone]
     exact pi_expMeasure_cumsum_mem_arrivalCone hr' _
@@ -116,7 +116,9 @@ theorem IsPoissonProcess.map_interarrival (hP : IsPoissonProcess N rate μ) (hr 
     (Fin.last k)).map_eq
   rw [← hP.map_interarrivalVector hr k, Measure.map_map (measurable_pi_apply _)
     (measurable_pi_iff.2 fun j ↦ measurable_interarrival hP _)] at h
-  simpa using h
+  refine Eq.trans (congrArg (fun f ↦ μ.map f) ?_) h
+  funext ω
+  simp
 
 /-- **The interarrival times of a Poisson process are independent.** -/
 theorem IsPoissonProcess.iIndepFun_interarrival (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
