@@ -94,6 +94,8 @@ import MathFin.Choice.Portfolio.CAPM
 import MathFin.Insurance.BuhlmannCredibility
 import MathFin.Insurance.ChainLadder
 import MathFin.Choice.Utility.StatePriceDensity
+import MathFin.Choice.Utility.CertaintyEquivalent
+import MathFin.Choice.Utility.StochasticDominance
 import MathFin.Choice.Portfolio.StochasticDiscountFactor
 import MathFin.Choice.Portfolio.MarketSDF
 import MathFin.Choice.Utility.MarketMarginalUtility
@@ -2691,6 +2693,21 @@ attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (`isConvexRiskMeasure_entropicRisk`) and is not coherent
   (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin). -/)]
   MathFin.acceptableUnderUtility_exp_iff
+
+attribute [blueprint "thm:expected-utility-risk-aversion"
+  (title := "Expected utility and risk aversion")
+  (uses := ["def:expected-utility", "thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For CARA utility $u(x) = -e^{-ax}$ with $a > 0$ and Gaussian wealth $X \sim
+  N(m, v)$, the certainty equivalent solving $u(\mathrm{CE}) = E[u(X)]$ is $m - av/2$, so the
+  risk premium $m - \mathrm{CE} = av/2$ is nonnegative; without the Gaussian assumption it is
+  minus the entropic risk of the loss $-X$. The Arrow--Pratt coefficient $A = -u''/u'$ is
+  constant $a$ for CARA, the relative one $R = xA$ is constant $\gamma$ for CRRA on positive
+  wealth and $1$ for log utility, both unchanged by $u \mapsto cu + b$. First-order dominance of
+  one finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
+  second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
+  utility acceptance set is convex on the set where $u$ is concave (log utility on positive
+  wealth), and not a cone. -/)]
+  MathFin.certaintyEquivalent_caraUtility_gaussianReal
 
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====
 

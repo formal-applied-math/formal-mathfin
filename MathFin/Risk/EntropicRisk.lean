@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Choice.Utility.CertaintyEquivalent
 public import MathFin.Risk.Coherent
 public import MathFin.Risk.LawInvariance
 public import MathFin.Risk.UtilityDerivation
@@ -62,6 +63,8 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
 * `isLawInvariant_entropicRisk`: `ρ_γ` depends on the loss only through its law.
 * `entropicRisk_gaussianReal`, `entropicRisk_neg_gaussianReal`: `ρ_γ(X) = m + γ v / 2` for a loss
   `X ~ N(m, v)`, and `−m + γ v / 2` for a position.
+* `certaintyEquivalent_caraUtility_eq_neg_entropicRisk`: the CARA certainty equivalent of a
+  position `X` is `−ρ_a(−X)`.
 * `integral_sub_inv_mul_klDiv_le_entropicRisk`, `isGreatest_entropicRisk_dual`: the dual
   representation `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))`.
 
@@ -335,5 +338,30 @@ theorem isGreatest_entropicRisk_dual_of_finite [Finite Ω] [MeasurableSingletonC
   isGreatest_entropicRisk_dual hγ .of_finite .of_finite
 
 end Dual
+
+/-! ### The certainty equivalent of exponential utility -/
+
+section CertaintyEquivalent
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}
+  {a : ℝ}
+
+/-- **The CARA certainty equivalent is minus the entropic risk**: for `a > 0` and wealth `X` with
+`exp (−a X)` integrable, the certainty equivalent of `X` under `−exp (−a x)` is `−ρ_a(−X)`, minus
+the entropic risk of the loss `−X`. For Gaussian wealth `N(m, v)` both sides are `m − a v / 2`
+(`certaintyEquivalent_caraUtility_gaussianReal`, `entropicRisk_neg_gaussianReal`). -/
+theorem certaintyEquivalent_caraUtility_eq_neg_entropicRisk (ha : 0 < a)
+    (hX : Integrable (fun ω ↦ exp (-a * X ω)) P) :
+    certaintyEquivalent (caraUtility a) X P = -entropicRisk (-X) P a := by
+  have ha0 : a ≠ 0 := ha.ne'
+  have hZ : 0 < ∫ ω, exp (-a * X ω) ∂P := integral_exp_pos (f := fun ω ↦ -a * X ω) hX
+  have e (ω : Ω) : a * (-X) ω = -a * X ω := by simp
+  refine certaintyEquivalent_eq_of (strictMono_caraUtility ha) ?_
+  simp only [entropicRisk, e, caraUtility, integral_neg]
+  have h : -a * -(a⁻¹ * log (∫ ω, exp (-a * X ω) ∂P)) = log (∫ ω, exp (-a * X ω) ∂P) := by
+    field_simp
+  rw [h, Real.exp_log hZ]
+
+end CertaintyEquivalent
 
 end MathFin
