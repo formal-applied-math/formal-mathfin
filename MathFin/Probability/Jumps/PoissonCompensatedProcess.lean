@@ -11,9 +11,9 @@ public import MathFin.Probability.Jumps.PoissonCompensatedJumpQV
 /-!
 # The compensated-Poisson integral as a martingale in time
 
-For `H` in the `L²` closure `levyClosure N` of the marked simple integrands, the integral over a time
-slab `(a, c]` is the continuous linear map `levySlabIntegral N a c : levyClosure N →L[ℝ] L²(P)`,
-the norm-continuous extension of `V ↦ ∫ (clipSimple a c V) dÑ` (truncation does not increase the
+For `H` in the `L²` closure `levyClosure N` of the marked simple integrands, the integral over a
+time slab `(a, c]` is the continuous linear map
+`levySlabIntegral N a c : levyClosure N →L[ℝ] L²(P)`, the norm-continuous extension of `V ↦ ∫ (clipSimple a c V) dÑ` (truncation does not increase the
 norm). Three facts hold on simple integrands and pass to the closure by density and continuity:
 
 * a past-event integral vanishes: `∫_F ∫_{(a,c]} H dÑ dP = 0` for every event `F` of the past `𝓕_a`;
@@ -57,8 +57,8 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
 
-/-- **The compensated-Poisson integral over the time slab `(a, c]`**, as a CLM on the `L²` closure of
-the marked simple integrands: the norm-continuous extension of `V ↦ ∫ (clipSimple a c V) dÑ`
+/-- **The compensated-Poisson integral over the time slab `(a, c]`**, as a CLM on the `L²` closure
+of the marked simple integrands: the norm-continuous extension of `V ↦ ∫ (clipSimple a c V) dÑ`
 along the dense embedding `embCorestrict`. -/
 noncomputable def levySlabIntegral (N : PoissonRandomMeasure P ν) (a c : ℝ) :
     levyClosure N →L[ℝ] Lp ℝ 2 P := by
@@ -171,7 +171,8 @@ theorem levySlabIntegral_add (N : PoissonRandomMeasure P ν) {i j : ℝ} (hij : 
         = N.compensated (indexBox (clipIdx 0 i b)) ω
           + N.compensated (indexBox (clipIdx (max 0 i) j b)) ω :=
     (Filter.eventually_all_finset _).2 fun b hb ↦ compensated_clip_add N V hij hb
-  filter_upwards [intAssembly_ae_eq N (clipSimple N 0 j V), intAssembly_ae_eq N (clipSimple N 0 i V),
+  filter_upwards [intAssembly_ae_eq N (clipSimple N 0 j V),
+    intAssembly_ae_eq N (clipSimple N 0 i V),
     intAssembly_ae_eq N (clipSimple N (max 0 i) j V),
     Lp.coeFn_add (intAssembly N (clipSimple N 0 i V)) (intAssembly N (clipSimple N (max 0 i) j V)),
     hall] with ω h1 h2 h3 h4 h5
