@@ -47,6 +47,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Dupire's formula on the discounted call surface (2026-12-10)
+
+One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
+`MathFin/Models/LocalVol/DupireDiscounted.lean` (`dupire_pointwise_discounted`). It advances #101.
+
+Proved: with `C̃(s, K) = e^{-rs} 𝔼[(X_s − K)⁺]` and the actual derivatives of `C̃`,
+`σloc(K)² = (∂_T C̃ + r K ∂_K C̃) / (½ K² ∂²_K C̃)` at every strike of the window with
+`∂²_K C > 0`, under the hypotheses of `dupire_pointwise_linearDrift` with `m = r`. The derivatives
+of `C̃` are `e^{-rt}` times those of the undiscounted surface, less `r C̃` in time, and the
+linear-drift theorem gives the rest. The derivation was found by the cátedra's Formalizer on a
+runner (#758) and moved into the library.
+
+Not proved: the general Dupire theorem. The class has bounded drift rate and diffusion, so with
+`r ≠ 0` the linear drift forces `X_t` to be bounded above, and the lognormal model is outside it;
+#101 stays open for that case.
+
 ### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call

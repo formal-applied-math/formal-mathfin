@@ -72,12 +72,13 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
   in the second half of this file (`dupire_pointwise`) carries C²-in-`K` / C¹-in-`T`
   regularity of the call surface (with continuous `C_KK`, jointly continuous `C_T`) plus a
   continuous version of `b̂²` as hypotheses.
-* Lognormal `δ = σ_loc·S`, and the textbook rates form for the discounted surface: the process
+* Lognormal `δ = σ_loc·S`: the process
   class has bounded drift rate and bounded diffusion (`GyongyMimicry.BoundedCoeffData`); the
   lognormal flat-vol check (Ex. 9.2) is therefore outside this module's bounded-coefficient
   class (removing boundedness by localization is not done). Nonzero drift is covered inside
   that class (`dupire_weak_drift`, `dupire_pointwise_drift`, `dupire_pointwise_linearDrift`),
-  for the *undiscounted* call surface `𝔼[(X_T − K)⁺]`.
+  for the *undiscounted* call surface `𝔼[(X_T − K)⁺]` and, in the textbook rates form, for the
+  discounted one (`dupire_pointwise_discounted`, in `DupireDiscounted.lean`).
 * Existence of the local-vol diffusion that reproduces `C` (`GyongyMimicry.gyongy_mimicry_gated`).
 
 ## Main definitions
@@ -626,7 +627,8 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
   the Dupire ratio is a version of `𝔼[δ_t² | X_t]`. These two and `dupire_pointwise_coeff`
   are stated with drift; `dupire_pointwise` and `dupire_localVol` are their zero-drift cases.
 * **`dupire_pointwise_drift`**, `driftTail_linear`, **`dupire_pointwise_linearDrift`** — the
-  pointwise formula with drift, and with a drift proportional to the state.
+  pointwise formula with drift, and with a drift proportional to the state. Its textbook form on
+  the discounted surface is `DupireDiscounted.lean`.
 * **`dupire_pointwise_coeff`**, **`dupire_pointwise`** (Thm 9.5 proper) — for any version of
   `b̂²(t, ·)` continuous on the window, the identity holds at *every* strike with `C_KK > 0`.
 * **`dupire_localVol`** — Def 9.4's Markov case `δ_s = v(s, X_s)` (carried as `hδloc`;
@@ -1273,9 +1275,9 @@ of the window with `C_KK > 0`
 
 i.e. `∂_T C = ½ σloc² K² ∂²_K C + m · (C − K ∂_K C)`, with `C = 𝔼[(X_t − K)⁺]` the *undiscounted*
 call surface (the defined `callSurface`). For the discounted surface `C̃ = e^{-rT} C` with `m = r`
-this is the textbook `∂_T C̃ = ½ σ² K² ∂²_K C̃ − r K ∂_K C̃`; that last algebraic step is not
-formalised here. Proof: `dupire_pointwise_drift`, then `driftTail_linear` and
-`strikeDeriv_callSurface_eq_neg_tail` (`∂_K C = −P(X_t > K)`).
+this is the textbook `∂_T C̃ = ½ σ² K² ∂²_K C̃ − r K ∂_K C̃`, which is
+`dupire_pointwise_discounted` (`DupireDiscounted.lean`). Proof: `dupire_pointwise_drift`, then
+`driftTail_linear` and `strikeDeriv_callSurface_eq_neg_tail` (`∂_K C = −P(X_t > K)`).
 
 **Scope.** The class is that of `dupire_weak_drift` (bounded drift rate `β` and bounded `δ`). The
 linear-drift hypothesis is restrictive inside it: `â(t, x) = 𝔼[β_t | X_t = x]`

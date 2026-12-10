@@ -3020,6 +3020,13 @@
       "input_hash": "d4fb72f4fcde04addaddd5339934701047e7350a44f87ff9124ed9155f4be43d",
       "verified_at_commit": "5643f8c"
     },
+    "mf-dupire-local-vol-discounted": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-10",
+      "elapsed_s": 3.4,
+      "input_hash": "ad169ef9e8864e14f9dac258044c58a4136b63eb04f13a415d21eca03c5d6a96",
+      "verified_at_commit": "3631e4c"
+    },
     "mf-dupire-tilted-smile-local-skew": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-09",
