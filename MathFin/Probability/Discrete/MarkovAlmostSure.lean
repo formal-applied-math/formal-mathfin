@@ -140,13 +140,14 @@ state. -/
 noncomputable def poissonMartingale (g : S → ℝ) (n : ℕ) (ω : ℕ → S) : ℝ :=
   ∑ k ∈ range n, (g (ω (k + 1)) - (transitionMatrix K *ᵥ g) (ω k))
 
-omit [DecidableEq S] [MeasurableSingletonClass S] in
+omit [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S] in
 lemma poissonMartingale_succ_sub (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
     poissonMartingale K g (n + 1) ω - poissonMartingale K g n ω =
       g (ω (n + 1)) - (transitionMatrix K *ᵥ g) (ω n) := by
   rw [poissonMartingale, poissonMartingale, Finset.sum_range_succ]
   ring
 
+omit [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S] in
 /-- The increments of the Poisson martingale are bounded. -/
 lemma abs_poissonMartingale_succ_sub_le (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
     |poissonMartingale K g (n + 1) ω - poissonMartingale K g n ω| ≤

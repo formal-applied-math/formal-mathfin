@@ -72,8 +72,9 @@ lemma tendsto_tikhonovWeight : Tendsto tikhonovWeight atTop (𝓝 0) :=
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F]
 
+omit [FiniteDimensional ℝ F] [BorelSpace F] in
 /-- The first-order map `θ ↦ ∫ σ⟪θ, y⟫ • y ∂ρ` is continuous. -/
-lemma continuous_integral_logistic_smul {ρ : Measure F} [IsProbabilityMeasure ρ]
+lemma continuous_integral_logistic_smul {ρ : Measure F}
     (hρ : Integrable (fun y : F ↦ y) ρ) :
     Continuous fun θ : F ↦ ∫ y, logistic (inner ℝ θ y) • y ∂ρ :=
   continuous_of_dominated (bound := fun y ↦ ‖y‖)

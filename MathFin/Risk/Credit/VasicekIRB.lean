@@ -198,6 +198,7 @@ theorem continuousAt_quantile_oneFactorPD {F : Ω → ℝ} (hF : HasLaw F (gauss
 
 /-! ### The loss distribution of the large pool -/
 
+omit [IsProbabilityMeasure P] in
 /-- **The Vasicek loss distribution** (Vasicek 1987, 2002): the loss `p(F)` of the large
 homogeneous pool, for a standard normal factor `F` and `0 < ρ < 1`, has the distribution function
 `P(p(F) ≤ x) = Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)` at every level `x ∈ (0, 1)`. The event

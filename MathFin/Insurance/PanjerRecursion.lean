@@ -556,9 +556,8 @@ section Mean
 
 open MeasureTheory ProbabilityTheory
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
-omit [IsProbabilityMeasure μ] in
 /-- **A function of a variable in `ℕ` is a series over its mass function.** For a measurable
 `K : Ω → ℕ` and `f : ℕ → ℝ` with `f ∘ K` integrable, `𝔼[f(K)] = ∑ₙ f(n) P(K = n)`, as a convergent
 series. -/
@@ -608,7 +607,8 @@ mean of its mass function. Summing the compound Poisson recursion
 `s g(s) = Λ ∑_{j=1}^{s} j f(j) g(s − j)` (`measureReal_compoundSum_poisson`) over `s` is a Cauchy
 product, so the series is `Λ ∑ⱼ j f(j) = Λ 𝔼[X₀]`; Wald's identity
 (`IsCompoundPoisson.integral_compoundSum`) says that this is `𝔼[∑_{i<N} Xᵢ]`. -/
-theorem hasSum_mul_measureReal_compoundSum_poisson {Λ : NNReal} (h : IsCompoundPoisson μ Λ N X)
+theorem hasSum_mul_measureReal_compoundSum_poisson [IsProbabilityMeasure μ] {Λ : NNReal}
+    (h : IsCompoundPoisson μ Λ N X)
     (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)
     (hX0 : μ {ω | X 0 ω = 0} = 0) (hX : Integrable (X 0) μ) :
     HasSum (fun s : ℕ ↦ (s : ℝ) * μ.real {ω | compoundSum N X ω = s})

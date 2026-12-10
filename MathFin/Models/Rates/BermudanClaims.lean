@@ -112,6 +112,7 @@ theorem exerciseReward_apply (he : Function.Injective e) (k : Fin (m + 1)) (ω :
     exerciseReward D X e c (e k) ω = (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω) := by
   simp [exerciseReward, he.eq_iff]
 
+omit [MeasurableSpace Ω] in
 theorem exerciseReward_sampleTimes (he : Function.Injective e) (n : ℕ) (ω : Ω) :
     exerciseReward D X e c (sampleTimes e n) ω = sampledReward D X c n ω :=
   exerciseReward_apply he _ ω

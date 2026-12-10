@@ -181,10 +181,9 @@ end Defs
 section Hedging
 
 variable {Ω : Type*} [Finite Ω] {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]
-  (𝓕 : Filtration ℕ mΩ) {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → ℝ} {T : ℕ}
+  (𝓕 : Filtration ℕ mΩ) {P : Measure Ω} {S : ℕ → Ω → ℝ} {T : ℕ}
   {Q : Measure Ω}
 
-omit [IsProbabilityMeasure P] in
 /-- **The gains of a market have mean zero under an equivalent martingale measure.** Each
 generator `𝟙_A (S_{t+1} − S_t)`, `A ∈ 𝓕_t`, of `gainsSubspace` has `Q`-mean zero by the martingale
 property of `S`, and the mean is linear. -/
@@ -210,7 +209,7 @@ theorem integral_eq_zero_of_mem_gainsSubspace (hQ : IsEMM 𝓕 P S T Q) {g : Ω 
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [integral_const_mul, ih, mul_zero]
 
-omit [Finite Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure P] in
+omit [Finite Ω] [MeasurableSingletonClass Ω] in
 /-- An equivalent martingale measure of a finite sample space with full-support `P` charges every
 state. -/
 theorem IsEMM.pos_singleton (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q {ω} :=
@@ -232,7 +231,6 @@ theorem mem_sup_span_one_iff (G : Submodule ℝ (Ω → ℝ)) (w : Ω → ℝ) :
     funext ω
     simp [add_comm]
 
-omit [IsProbabilityMeasure P] in
 /-- **Variance-optimal hedging, the characterisation.** Let `Q` be an equivalent martingale measure
 of a finite-state market and `G = gainsSubspace 𝓕 S T` its attainable gains. A pair `(c, g)` of an
 initial capital and a gain is variance-optimal for the claim `X` if and only if `c` is the
