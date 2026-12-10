@@ -47,6 +47,19 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
+
+`gir-emm-predictable-novikov` (benchmarks/girsanov_finance.json), `full`: `discounted_isEMM_of_novikov`
+(`MathFin/Pricing/Girsanov.lean`) advances #40 and delivers the blueprint node
+`thm:girsanov-continuous-emm`. For a market price of risk `θ` predictable for the natural filtration
+of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléans density of the Itô
+integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
+`Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
+the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
+`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`; the
+price is the exponential of the drift-corrected process, not the solution of an SDE with drift
+`r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
+
 ### Girsanov's theorem under Novikov's condition (2026-12-10)
 
 `sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
