@@ -70,9 +70,7 @@ the horizon, `1 − E[∑ LTᵢCᵢ]/D ≤ P(Hf < 1) ≤ kmvPD` of any single as
 lognormal laws only.
 
 Not proved. Risk budgets other than the equal one; long-only or other inequality constraints in the
-Markowitz characterisation. The liquidation probability before `T` as Black–Cox first passage
-(`thm:liquidation-first-passage`) waits for #94. #176 (the transient-impact propagator) is not
-started.
+Markowitz characterisation.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
