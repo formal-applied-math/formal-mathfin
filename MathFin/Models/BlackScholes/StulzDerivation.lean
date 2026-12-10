@@ -153,7 +153,7 @@ theorem integral_esscher_indicator {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) {E 
   rw [← integral_indicator_one hE', ← integral_esscher_bivariateNormalLaw hρ c
     ({q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E}.indicator 1)]
   refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
-  simp only [Set.indicator_apply, Set.mem_setOf_eq, sub_add_cancel, Prod.mk.eta, Pi.one_apply]
+  simp [Set.indicator_apply]
 
 /-! ### Quadrants of linear forms of the standard bivariate normal pair -/
 
@@ -522,13 +522,13 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     simp only [max_def, ite_and]
     split_ifs <;> first
       | (exfalso; linarith)
-      | ring
+      | ring1
       | (have e : a = K := by linarith
-         rw [e]; ring)
+         rw [e]; ring1)
       | (have e : b = K := by linarith
-         rw [e]; ring)
+         rw [e]; ring1)
       | (have e : a = b := by linarith
-         rw [e]; ring)
+         rw [e]; ring1)
   have hi1 := hfa.indicator hE1
   have hi2 := hfb.indicator hE2
   have hi3 := hfb.indicator hE3
@@ -703,7 +703,7 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
     generalize bsTerminal S2 r σ2 T (W₂ ω) = b
     generalize Real.exp (-(r * T)) = D
     simp only [min_def, max_def]
-    split_ifs <;> first | (exfalso; linarith) | ring
+    split_ifs <;> first | (exfalso; linarith) | ring1
   calc _ = ∫ ω, ((Real.exp (-(r * T)) * max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0
         + Real.exp (-(r * T)) * max (bsTerminal S2 r σ2 T (W₂ ω) - K) 0)
         - Real.exp (-(r * T)) *

@@ -139,7 +139,7 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
         + Aᶜ.indicator (fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
           max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ω) := by
     by_cases h : ω ∈ A
-    · rw [Set.indicator_of_mem h, Set.indicator_of_notMem (fun h' ↦ h' h), if_pos ((hmem ω).1 h),
+    · rw [Set.indicator_of_mem h, Set.indicator_of_notMem (by simp [h]), if_pos ((hmem ω).1 h),
         hexp]
       ring
     · rw [Set.indicator_of_notMem h, Set.indicator_of_mem (Set.mem_compl h),
@@ -154,7 +154,7 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
           (bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t)) := by
     filter_upwards [hcall, hput] with ω h₁ h₂
     by_cases h : ω ∈ A
-    · rw [Set.indicator_of_mem h, Set.indicator_of_notMem (fun h' ↦ h' h), h₁, add_zero,
+    · rw [Set.indicator_of_mem h, Set.indicator_of_notMem (by simp [h]), h₁, add_zero,
         max_eq_left ((hmem ω).1 h)]
     · rw [Set.indicator_of_notMem h, Set.indicator_of_mem (Set.mem_compl h), h₂, zero_add,
         max_eq_right (not_le.1 (mt (hmem ω).2 h)).le]
