@@ -476,10 +476,13 @@ theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : Measurable
       Var[fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω); P] = Var[f; μ (T / (n + 1))] := by
     rw [← (hlaw i).map_eq, variance_map hf.aemeasurable (hlaw i).aemeasurable]
     rfl
-  rw [hsum, IndepFun.variance_sum
-    (X := fun i ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω)) (s := Finset.univ)
-    (fun i _ ↦ (hlaw i).memLp_comp hL2)
-    (fun i _ j _ hij ↦ (hind (n + 1) t ht).indepFun hij |>.comp hf hf),
+  have hmem (i : Fin (n + 1)) :
+      MemLp (fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω)) 2 P := (hlaw i).memLp_comp hL2
+  have hpair (i j : Fin (n + 1)) (hij : i ≠ j) :
+      IndepFun (fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω))
+        (fun ω ↦ f (X (t j.succ) ω - X (t j.castSucc) ω)) P :=
+    ((hind (n + 1) t ht).indepFun hij).comp hf hf
+  rw [hsum, IndepFun.variance_sum (fun i _ ↦ hmem i) fun i _ j _ hij ↦ hpair i j hij,
     Finset.sum_congr rfl fun i _ ↦ hv i]
   simp
 
@@ -493,7 +496,7 @@ theorem variance_sum_sq_increment_equipartition (h : JumpDiffusionProcess P 𝓕
     Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),
         (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2; P]
       = (n + 1) * Var[fun y ↦ y ^ 2; jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))] := by
-  haveI := h.isProbabilityMeasure
+  have := h.isProbabilityMeasure
   exact variance_sum_comp_increment_equipartition (f := fun y : ℝ ↦ y ^ 2)
     (μ := jumpDiffusionIncrementLaw b σ Λ ν) h.law
     h.hasIndepIncrements (by fun_prop) T n (memLp_two_sq_jumpDiffusionIncrementLaw b σ Λ hν _)
