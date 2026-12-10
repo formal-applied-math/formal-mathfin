@@ -35,9 +35,10 @@ horizon follow from the unique fixed point.
 
 * `MathFin.ReflectedSDE.IsReflectedSDESolution.indistinguishable`: two solutions agree, together
   with their regulators, at all times `t ≤ T` almost surely.
-* `MathFin.ReflectedSDE.exists_reflected_lipschitz_sde`: for Lipschitz `b`, `σ`, any horizon and
-  any `x₀ ≥ 0`, a strong solution with continuous paths exists and is unique up to
-  indistinguishability.
+* `MathFin.ReflectedSDE.exists_reflected_lipschitz_sde_solution`: for Lipschitz `b`, `σ`, any
+  horizon and any `x₀ ≥ 0`, a strong solution exists.
+* `MathFin.ReflectedSDE.exists_continuous_reflected_lipschitz_sde`: it has continuous paths on
+  `[0, T]`, and every solution agrees with it, with its regulator, up to indistinguishability.
 
 ## References
 
