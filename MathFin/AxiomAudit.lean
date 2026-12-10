@@ -506,9 +506,9 @@ namespace MathFin.AxiomAudit
 
 /-! ## Certified cross-domain bridges -/
 
-/-- info: 'MathFin.portfolioVarN_diag_eq_herfindahl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_diag_eq_herfindahl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_diag_eq_herfindahl
+#print axioms MathFin.dotProduct_mulVec_diag_eq_herfindahl
 
 /-- info: 'MathFin.survivalFromForce_eq_hazardSurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -703,9 +703,9 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 
 /-! ## Path-1 upgrades (2026-06-04): reduced cores earned to full derivations -/
 
-/-- info: 'MathFin.portfolioVarN_covariance_eq_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_covariance_eq_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_covariance_eq_variance
+#print axioms MathFin.dotProduct_mulVec_covariance_eq_variance
 
 /-- info: 'MathFin.gaussianCVaR_isLeast_ruObjective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2457,9 +2457,9 @@ than definitionally, since `driftContinuousMod 0` is a `limUnder` along a chosen
 #guard_msgs in
 #print axioms MathFin.tendsto_valueAtRisk_oneFactorLossFraction
 
-/-- info: 'MathFin.isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN
+#print axioms MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec
 
 /-- info: 'MathFin.valueAtRisk_gbm_loss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2685,10 +2685,6 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.zcbFormula
 
-/-- info: 'MathFin.portfolioVarN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.portfolioVarN
-
 /-- info: 'MathFin.BinomialNoArb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.BinomialNoArb
@@ -2725,9 +2721,9 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.IsCompoundPoisson.integral_compoundSum
 
-/-- info: 'MathFin.portfolioVarN_le_of_lagrangian_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_le_of_lagrangian_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.portfolioVarN_le_of_lagrangian_FOC
+#print axioms MathFin.dotProduct_mulVec_le_of_lagrangian_FOC
 
 /-- info: 'MathFin.isRiskParity_of_uniform_log_barrier_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2819,10 +2815,6 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.IsLundbergAdjustmentCoefficient
 
-/-- info: 'MathFin.marginalVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.marginalVariance
-
 /-- info: 'MathFin.numeraireMeasure_isEquivProbMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.numeraireMeasure_isEquivProbMeasure
@@ -2882,13 +2874,13 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.CAPM_from_market_equilibrium
 
-/-- info: 'MathFin.isTangentPortfolioN_and_portfolioVarN_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.isTangentPortfolioN_and_dotProduct_mulVec_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.isTangentPortfolioN_and_portfolioVarN_le
+#print axioms MathFin.isTangentPortfolioN_and_dotProduct_mulVec_le
 
-/-- info: 'MathFin.portfolioVarN_minVarWeightTwo_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_minVarWeightTwo_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFin.portfolioVarN_minVarWeightTwo_le
+#print axioms MathFin.dotProduct_mulVec_minVarWeightTwo_le
 
 /-- info: 'MathFin.exists_pos_smul_eq_of_stationary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3950,17 +3942,17 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.clusterLikelihoodRatio_eq_one_iff
 
-/-- info: 'MathFin.portfolioVarN_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_covTwo_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_hedged
+#print axioms MathFin.dotProduct_mulVec_covTwo_hedged
 
-/-- info: 'MathFin.portfolioVarN_hedge_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_covTwo_hedge_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_hedge_min
+#print axioms MathFin.dotProduct_mulVec_covTwo_hedge_min
 
-/-- info: 'MathFin.portfolioVarN_hedge_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFin.dotProduct_mulVec_covTwo_hedge_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFin.portfolioVarN_hedge_min_eq
+#print axioms MathFin.dotProduct_mulVec_covTwo_hedge_min_eq
 
 /-- info: 'MathFin.hedgeWeight_eq_beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

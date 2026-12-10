@@ -86,6 +86,7 @@ import MathFin.Models.Rates.ZCB
 import MathFin.Models.Rates.HJM
 import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.AffineTermStructurePDE
+import MathFin.Choice.Portfolio.CovariancePSD
 import MathFin.Choice.Portfolio.MarkowitzNAsset
 import MathFin.Choice.Portfolio.MarkowitzLagrangian
 import MathFin.Choice.Portfolio.RiskParityFOC
@@ -2331,8 +2332,10 @@ attribute [blueprint "thm:utility-state-price-density"
 attribute [blueprint "def:portfolio-variance"
   (title := "Portfolio variance")
   (statement := /-- $\mathrm{Var}(w) = \sum_{i,j} w_i w_j \sigma_{ij}$, the variance of an
-  $N$-asset portfolio with weights $w$ and covariance $\sigma$. -/)]
-  MathFin.portfolioVarN
+  $N$-asset portfolio with weights $w$ and covariance $\sigma$, written `w ⬝ᵥ (Σ *ᵥ w)`; it
+  is the variance of the portfolio return $\sum_i w_i R_i$ when $\sigma$ is the covariance
+  matrix of the square-integrable returns $R_i$. -/)]
+  MathFin.dotProduct_mulVec_covariance_eq_variance
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
@@ -2375,9 +2378,9 @@ attribute [blueprint "thm:markowitz-lagrangian"
   has the least variance among all portfolios with $\sum v_i = 1$ and mean return $m$. The
   same holds for square-integrable random returns (`variance_le_of_lagrangian_FOC`), and for
   two assets the closed-form weight $w^*$ minimises the variance when $D = \sigma_1^2 -
-  2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`portfolioVarN_minVarWeightTwo_le`). Sufficiency of
+  2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`dotProduct_mulVec_minVarWeightTwo_le`). Sufficiency of
   the first-order condition only; necessity is `thm:markowitz-kkt-necessity`. -/)]
-  MathFin.portfolioVarN_le_of_lagrangian_FOC
+  MathFin.dotProduct_mulVec_le_of_lagrangian_FOC
 
 attribute [blueprint "thm:markowitz-kkt-necessity"
   (title := "Markowitz first-order conditions are necessary")
@@ -2427,7 +2430,7 @@ attribute [blueprint "thm:tangent-portfolio-efficient"
   (statement := /-- For positive semidefinite $\Sigma$, a fully invested portfolio with
   $\Sigma w = \lambda(\mu - r_f)$ is a tangent portfolio and has the least variance among the
   fully invested portfolios with the same expected return. -/)]
-  MathFin.isTangentPortfolioN_and_portfolioVarN_le
+  MathFin.isTangentPortfolioN_and_dotProduct_mulVec_le
 
 attribute [blueprint "thm:kkt-sufficiency"
   (title := "Karush–Kuhn–Tucker sufficiency for convex quadratic programs")

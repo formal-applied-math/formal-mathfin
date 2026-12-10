@@ -181,42 +181,44 @@ theorem capm_of_affine_discountFactor [IsProbabilityMeasure μ] {m Rm Ri : Ω �
 
 section MarketPortfolio
 
-variable {ι : Type*}
+variable {ι : Type*} [Fintype ι]
+
+open Matrix
 
 /-- The marginal variance `(Σ w)_i` of the market portfolio `∑ w_k R_k` is the covariance
 `Cov(R_i, R_m)`, when `Σ` is the covariance matrix of the returns. -/
-lemma marginalVariance_eq_covariance [IsFiniteMeasure μ] (s : Finset ι) (R : ι → Ω → ℝ)
+lemma mulVec_covariance_eq_covariance [IsFiniteMeasure μ] (R : ι → Ω → ℝ)
     (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) (i : ι) :
-    marginalVariance s (fun j k ↦ cov[R j, R k; μ]) w i = cov[R i, ∑ k ∈ s, w k • R k; μ] := by
+    ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i = cov[R i, ∑ k, w k • R k; μ] := by
   rw [covariance_sum_right' (fun k _ ↦ (hR k).const_smul (w k)) (hR i)]
-  simp only [marginalVariance]
+  simp only [mulVec, dotProduct, of_apply]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [covariance_smul_right]; ring
 
 /-- **`CAPM_from_market_equilibrium` from a discount factor.** Let `m = a - b R_m` be a discount
-factor affine in the return `R_m = ∑ w_k R_k` of a market portfolio of assets `R_k`, `k ∈ s`,
+factor affine in the return `R_m = ∑ w_k R_k` of a market portfolio of assets `R_k`
 that prices every asset (`E[m R_k] = 1`) and the riskless return (`r_f E[m] = 1`). Then the
 excess expected returns satisfy the tangent-portfolio cross-product condition (they are
 `r_f b` times the marginal variances), so `CAPM_from_market_equilibrium` gives
 `E[R_i] - r_f = β_i · (w · (E[R] - r_f))` with `β_i = (Σ w)_i / w ⬝ Σ w`, for the covariance
 matrix `Σ` of the returns, whenever `w ⬝ Σ w ≠ 0`. -/
-theorem capm_from_market_equilibrium_of_discountFactor [IsProbabilityMeasure μ] (s : Finset ι)
+theorem capm_from_market_equilibrium_of_discountFactor [IsProbabilityMeasure μ]
     (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) {m : Ω → ℝ} {a b rf : ℝ}
-    (hm : ∀ ω, m ω = a - b * (∑ k ∈ s, w k • R k) ω)
-    (hrf : rf * ∫ ω, m ω ∂μ = 1) (hprice : ∀ i ∈ s, ∫ ω, m ω * R i ω ∂μ = 1) {i : ι}
-    (hi : i ∈ s) (hvar : portfolioVarN s w (fun j k ↦ cov[R j, R k; μ]) ≠ 0) :
+    (hm : ∀ ω, m ω = a - b * (∑ k, w k • R k) ω)
+    (hrf : rf * ∫ ω, m ω ∂μ = 1) (hprice : ∀ i, ∫ ω, m ω * R i ω ∂μ = 1) (i : ι)
+    (hvar : w ⬝ᵥ ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) ≠ 0) :
     (∫ ω, R i ω ∂μ) - rf =
-      beta (marginalVariance s (fun j k ↦ cov[R j, R k; μ]) w i)
-          (portfolioVarN s w (fun j k ↦ cov[R j, R k; μ])) *
-        portfolioReturn s w (fun k ↦ (∫ ω, R k ω ∂μ) - rf) := by
-  have hRm : MemLp (∑ k ∈ s, w k • R k) 2 μ :=
-    memLp_finsetSum' s fun k _ ↦ (hR k).const_smul (w k)
-  have hex (k : ι) (hk : k ∈ s) : (∫ ω, R k ω ∂μ) - rf
-      = rf * b * marginalVariance s (fun j k ↦ cov[R j, R k; μ]) w k := by
-    rw [marginalVariance_eq_covariance s R hR w k]
-    exact integral_sub_eq_of_affine_discountFactor hm hRm (hR k) hrf (hprice k hk)
-  exact CAPM_from_market_equilibrium s w (fun k ↦ (∫ ω, R k ω ∂μ) - rf)
-    (fun j k ↦ cov[R j, R k; μ]) i hi hvar fun j hj k hk ↦ by
-      rw [hex j hj, hex k hk]; ring
+      beta (((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i)
+          (w ⬝ᵥ ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w)) *
+        (w ⬝ᵥ fun k ↦ (∫ ω, R k ω ∂μ) - rf) := by
+  have hRm : MemLp (∑ k, w k • R k) 2 μ :=
+    memLp_finsetSum' _ fun k _ ↦ (hR k).const_smul (w k)
+  have hex (k : ι) : (∫ ω, R k ω ∂μ) - rf
+      = rf * b * ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) k := by
+    rw [mulVec_covariance_eq_covariance R hR w k]
+    exact integral_sub_eq_of_affine_discountFactor hm hRm (hR k) hrf (hprice k)
+  exact CAPM_from_market_equilibrium w (fun k ↦ (∫ ω, R k ω ∂μ) - rf)
+    (Matrix.of fun j k ↦ cov[R j, R k; μ]) i hvar fun j k ↦ by
+      rw [hex j, hex k]; ring
 
 end MarketPortfolio
 
