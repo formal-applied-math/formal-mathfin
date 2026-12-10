@@ -2004,6 +2004,30 @@
       }
     },
     {
+      "id": "mf-carr-madan-log-contract-law",
+      "name": "Carr-Madan Log-Contract Replication Against a Law on (0, ∞)",
+      "domain": "mathematical_finance",
+      "description": "Let μ be a probability measure on ℝ carried by (0, ∞) under which y and log y are integrable, and let κ > 0. With P(K) = ∫(K − y)⁺ dμ and C(K) = ∫(y − K)⁺ dμ the expected put and call payoffs, ∫ log y dμ = log κ + κ⁻¹(∫ y dμ − κ) − ∫_{(0,κ]} K⁻² P(K) dK − ∫_{(κ,∞)} K⁻² C(K) dK. Pointwise, log S = log κ + κ⁻¹(S − κ) − ∫_{(0,κ]} (K − S)⁺/K² dK − ∫_{(κ,∞)} (S − K)⁺/K² dK for every S > 0. This is the Carr–Madan log-contract replication (mf-carr-madan-log-contract) over all strikes, for a law on (0, ∞) rather than a terminal in a compact range. The options' expected payoffs are not tied to a Market's prices: Market.IsPricingMeasure.integral_eq_carrMadan treats a terminal in a bounded range.",
+      "metadata": {
+        "chapter": 14,
+        "reference": "Variance-swap log-contract replication (Carr-Madan 2001; Demeterfi-Derman-Kamal 1999)",
+        "citations": [
+          {
+            "key": "CarrMadan2001"
+          },
+          {
+            "key": "DemeterfiDermanKamalZou1999"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. For S > 0 the compact-range identity carrMadan_log_spanning on [min κ S, max κ S] extends to the whole strike range, since the put payoff (K − S)⁺ vanishes for K ≤ S and the call payoff (S − K)⁺ for K ≥ S (log_eq_strip). Both legs are nonnegative and their sum is the integrable log κ + κ⁻¹(S − κ) − log S, so each is integrable against μ, and Tonelli's theorem swaps the integrals (integral_integral_swap_of_nonneg) without a hypothesis on the strikes' tails: integral_log_eq_strip. Lives in MathFin/Models/ModelFree/CarrMadanLaw.lean. Axioms-clean."
+      },
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.CarrMadanLaw\n\nopen MeasureTheory Set\n\n/-- **Carr–Madan replication of the log contract against a law on `(0, ∞)`.** -/\ntheorem carr_madan_log_contract_law_thm {μ : Measure ℝ} [IsProbabilityMeasure μ] {κ : ℝ}\n    (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ, 0 < y) (hid : Integrable (fun y : ℝ ↦ y) μ)\n    (hlog : Integrable Real.log μ) :\n    ∫ y, Real.log y ∂μ = Real.log κ + κ⁻¹ * (∫ y, y ∂μ - κ)\n      - (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * ∫ y, max (K - y) 0 ∂μ)\n      - ∫ K in Ioi κ, (K ^ 2)⁻¹ * ∫ y, max (y - K) 0 ∂μ :=\n  MathFin.integral_log_eq_strip hκ hpos hid hlog\n"
+      }
+    },
+    {
       "id": "mf-newton-raphson-fixed-at-root",
       "name": "Newton-Raphson Iteration: Local Quadratic Convergence",
       "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement.",

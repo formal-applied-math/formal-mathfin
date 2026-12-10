@@ -90,6 +90,7 @@ public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFin.Probability.Laws.Esscher
+public import MathFin.Probability.Laws.ConvolutionSemigroup
 public import MathFin.Probability.Laws.FiniteWeights
 public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 public import MathFin.Probability.Brownian.BrownianMartingale
@@ -493,6 +494,7 @@ public import MathFin.Models.Forwards.TriangleArbitrage
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Models.ModelFree.CarrMadanMarket
 public import MathFin.Models.ModelFree.ModelFreeVariance
+public import MathFin.Models.ModelFree.CarrMadanLaw
 public import MathFin.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
@@ -588,6 +590,8 @@ public import MathFin.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Models.Jumps.JumpDiffusionLevy
+public import MathFin.Models.Jumps.KouJumpDiffusion
+public import MathFin.Models.Jumps.JumpDiffusionCarrMadan
 -- Option prices at intermediate dates: a function of the current price and the
 -- remaining maturity
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices

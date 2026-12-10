@@ -25,6 +25,7 @@ Laplace form `𝔼[e^{−a T}] = r / (r + a)` it is `a > −r`.
 ## Main results
 
 * `MathFin.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
+* `MathFin.integrable_exp_mul_expMeasure`: `e^{t x}` is integrable under `expMeasure r` for `t < r`.
 * `MathFin.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
 * `MathFin.HasLaw.mgf_neg_expMeasure`: the Laplace transform `𝔼[e^{−a T}] = r / (r + a)` for
   `a > −r`.
@@ -75,6 +76,13 @@ theorem mgf_id_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
     setIntegral_congr_fun measurableSet_Ici h, integral_const_mul, integral_Ici_eq_integral_Ioi,
     integral_exp_mul_Ioi (sub_neg.2 ht), mul_zero, Real.exp_zero,
     show t - r = -(r - t) by ring, neg_div_neg_eq, mul_one_div]
+
+/-- The exponential law has the exponential moment of every order `t < r`. -/
+theorem integrable_exp_mul_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
+    Integrable (fun x ↦ Real.exp (t * x)) (expMeasure r) :=
+  Integrable.of_integral_ne_zero (by
+    rw [show ∫ x, Real.exp (t * x) ∂(expMeasure r) = r / (r - t) from mgf_id_expMeasure hr ht]
+    exact div_ne_zero hr.ne' (sub_pos.2 ht).ne')
 
 /-- **The moment generating function of a random variable with exponential law.** -/
 theorem _root_.ProbabilityTheory.HasLaw.mgf_expMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}

@@ -22,9 +22,10 @@ increments are those of a Lévy process with these characteristics; no path regu
 Without jumps, Brownian motion with drift is such a process
 (`IsFilteredPreBrownian.jumpDiffusionProcess`). With jumps, any process with independent increments
 of these laws, started at `0`, is one for its natural filtration
-(`JumpDiffusionProcess.of_hasIndepIncrements`); the existence of such a process with jump rate
-`Λ > 0` (a Kolmogorov extension of the convolution semigroup `jumpDiffusionIncrementLaw_conv`,
-`Models/Jumps/JumpDiffusionLevy.lean`) is not proved.
+(`JumpDiffusionProcess.of_hasIndepIncrements`), and such a process exists for every jump rate
+`Λ`, `Λ > 0` included (`exists_jumpDiffusionProcess` in `Models/Jumps/JumpDiffusionLevy.lean`: the
+Kolmogorov extension of the convolution semigroup `jumpDiffusionIncrementLaw_conv`, in
+`Probability/Laws/ConvolutionSemigroup.lean`).
 
 The log-return over `τ` has the moment-generating function `e^{κ(θ)τ}` at every `θ` with
 `∫ e^{θx} dν < ∞`, where `κ(θ) = bθ + σ²θ²/2 + Λ(∫ e^{θx} dν − 1)` is the Laplace exponent
@@ -299,8 +300,8 @@ jump-diffusion log-return over `t − s` (`jumpDiffusionIncrementLaw`): drift `b
 Gaussian part of variance `σ²(t − s)`, and a compound-Poisson part with `Poisson(Λ(t − s))` jumps
 of law `ν`. The price is `S_t = S₀e^{X_t}`. The structure is a hypothesis: it is satisfied
 without jumps (`IsFilteredPreBrownian.jumpDiffusionProcess`); with jumps, a process with independent
-increments of the right laws satisfies it (`of_hasIndepIncrements`), and the existence of one with
-jump rate `Λ > 0` is not proved. -/
+increments of the right laws satisfies it (`of_hasIndepIncrements`), and one exists for every jump
+rate, `Λ > 0` included (`exists_jumpDiffusionProcess`). -/
 structure JumpDiffusionProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     (𝓕 : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → ℝ) (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) : Prop where
   adapted : StronglyAdapted 𝓕 X

@@ -2826,7 +2826,8 @@ Two entries added, both `full`: `ce-conditional-freezing-lemma` and
 Safe wording: "given the information at `t`, a European payoff at `T` is the payoff averaged over
 the remaining log-return, started from the current state; the step is Shreve's independence lemma,
 proved for integrable payoffs". Not covered: path-dependent payoffs and random times (the strong
-Markov property); the existence of the process with jumps.
+Markov property). The existence of the process with jumps is proved later
+(`exists_jumpDiffusionProcess`, `mf-jump-diffusion-process-exists`).
 
 ### Coherence bridges: Brownian motion without jumps; Merton's model exists (2026-10-08)
 
@@ -2880,7 +2881,8 @@ Safe wording: "averaging a Black–Scholes call over a lognormal spot factor is 
 at the shifted spot and the enlarged volatility; with lognormal jumps the general jump-diffusion
 formula is Merton's 1976 series, and in a log-price process with independent jump-diffusion
 increments, at the compensated drift `b = r − σ²/2 − Λk`, it is the conditional value of the call
-and the put at every date before maturity". Not covered: the existence of the process with jumps.
+and the put at every date before maturity". The existence of the process with jumps is proved later (`exists_jumpDiffusionProcess`,
+`mf-jump-diffusion-process-exists`).
 
 ### Prices at every date; Merton's formula and the implied-volatility lift at every date (2026-10-08)
 
@@ -5347,6 +5349,67 @@ Two `full` entries; issues #103 and #105.
   plus Markov on the call) turns a call price `O(K^{−q})` into finiteness of `E[S^{1+p}]` for
   `p < q`. Blueprint `thm:carr-lee-moment` tagged. Not here: `p̃ = ∞` (where `ψ → 0`), an empty
   moment set, and the left wing; the ratio's denominator is `log(K/F)` for the forward `F = S₀e^{rT}`.
+
+### A jump-diffusion process with jump rate Λ > 0; Kou's jump law (2026-12-10)
+
+Two entries added, both `full`: `mf-jump-diffusion-process-exists` and `mf-kou-jump-mgf-compensator`.
+
+- `exists_jumpDiffusionProcess` (`Models/Jumps/JumpDiffusionLevy.lean`): for every drift, volatility,
+  jump rate `Λ` (`Λ > 0` included) and jump law there is a probability space, a log-price process and
+  a filtration for which the process is a `JumpDiffusionProcess`. The space is the path space
+  `ℝ≥0 → ℝ`. The construction is the Kolmogorov extension of the finite-dimensional laws of a
+  convolution semigroup (`IsConvolutionSemigroup`, `exists_hasIndepIncrements`,
+  `Probability/Laws/ConvolutionSemigroup.lean`), the construction `BrownianMotion` uses for
+  pre-Brownian motion with the covariance replaced by the semigroup: the law at the times `I` is the
+  cumulative sum of independent increments `μ (levyGap I s)`, its characteristic function is a
+  product (`charFunDual_levyFDD`), projectivity and the independence of increments follow from one
+  lemma on products of characteristic functions over disjoint cells (`prod_charFun_cells`), and the
+  jump-diffusion increment laws are a semigroup
+  (`isConvolutionSemigroup_jumpDiffusionIncrementLaw`). Safe wording: "a Lévy process in law with
+  the jump-diffusion's increments exists for every jump rate". Not covered: a càdlàg version of the
+  process; none is needed by the library's statements, which hold for any process with the stated
+  increments. The entries that assumed such a process now say it exists.
+- `KouJumpDiffusion` (`Models/Jumps/KouJumpDiffusion.lean`): Kou's double-exponential jump law
+  `kouJumpLaw p η₁ η₂` has the moment-generating function `p η₁/(η₁ − u) + (1 − p) η₂/(η₂ + u)` on
+  `−η₂ < u < η₁`, the compensator `ζ = p η₁/(η₁ − 1) + (1 − p) η₂/(η₂ + 1) − 1` for `η₁ > 1`, and the
+  discounted price of a jump-diffusion with these jumps is a martingale exactly at
+  `b = r − σ²/2 − Λζ` (`JumpDiffusionProcess.martingale_iff_kou`); the Laplace exponent of the
+  log-return is closed-form. Safe wording: "the jump law, its moment-generating function and the
+  risk-neutral drift". Not covered: Kou's closed-form call price, a Poisson mixture whose terms
+  involve the Hh function (#136). Blueprint: `thm:kou-jump-diffusion` stays a frontier node for the
+  call price, with `core = ["mf-kou-jump-mgf-compensator"]` naming what is proved of it.
+
+### The jump-diffusion law layer: realized-variance fluctuation, Carr–Madan under the law (2026-12-10)
+
+Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuation`,
+`mf-carr-madan-log-contract-law` and `mf-carr-madan-log-contract-jump-diffusion`.
+
+- The variance of the realized variance (`JumpDiffusionProcess.variance_sum_sq_increment_equipartition`,
+  `tendsto_variance_sum_sq_increment_equipartition`): along `n + 1` equal steps of `[0, T]` it is
+  `n + 1` times `Var[Y²]` for the log-return `Y` over one step, and tends to `Λ𝔼[J⁴]T`. The cumulants
+  of the log-return are the Laplace exponent's times `τ`, `κ₃ = Λ𝔼[J³]` and `κ₄ = Λ𝔼[J⁴]`
+  (`iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`),
+  the moments follow from the cumulants (`integral_pow_succ_eq_sum_iteratedDeriv_cgf`), and
+  `variance_sq_jumpDiffusionIncrementLaw` gives `κ₄τ + (4κ₁κ₃ + 2κ₂²)τ² + 4κ₁²κ₂τ³`. Safe wording:
+  "with jumps the variance of the realized variance does not vanish in the limit". Not covered: the
+  convergence in law of the realized variance to the random quadratic variation.
+- The Carr–Madan replication of the log contract against a law on `(0, ∞)`
+  (`integral_log_eq_strip`, `Models/ModelFree/CarrMadanLaw.lean`): the expected log payoff of a law
+  with integrable `id` and `log` is `log κ + κ⁻¹(𝔼[S] − κ)` minus the put strip over `(0, κ]` and the
+  call strip over `(κ, ∞)`, weighted by `K⁻²`, with no hypothesis on the strikes' tails; it extends
+  `carrMadan_log_spanning` from a compact strike range. Its instance for the jump-diffusion price law
+  is `integral_log_eq_strip_jumpDiffusion` (`Models/Jumps/JumpDiffusionCarrMadan.lean`), with the
+  options' expected payoffs the jump-diffusion put and call price functions times `e^{rτ}`. Safe
+  wording: "the log contract of a jump-diffusion is cash, a forward and a strip of options over all
+  strikes". Not covered: the tie of the strip to a `Market`'s prices
+  (`Market.IsPricingMeasure.integral_eq_carrMadan` needs a bounded terminal), and the variance
+  swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
+- `lintegral_mertonTerminalPDF_eq_one` is stated for any rate `r` and any expected jump count `ℓ`
+  (`mf-merton-price-law` restates it at `r = b + σ²/2 + Λk`, `ℓ = Λτ`).
+- Not done on #304: one time type across the lognormal and Merton density lemmas. The density
+  formulas and the nonnegativity lemmas take a real time `T`, while the lemmas relating them to the
+  log-return law take `τ : ℝ≥0` and coerce; unifying them moves the formulas' time type in
+  `BreedenLitzenberger`, `MertonStrikeGreeks`, `StrikeGreeks`, `LSVLeverage` and their entries.
 
 ## History
 
