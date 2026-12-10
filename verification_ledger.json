@@ -2012,6 +2012,13 @@
       "input_hash": "4eaca5c6aed1d8399dc352e9e21f2ac9686df271649957510b7de3f95ae0ed48",
       "verified_at_commit": "5643f8c"
     },
+    "mf-carr-madan-log-contract-jump-diffusion": {
+      "benchmark_file": "jumps_and_variance_swaps.json",
+      "date": "2026-12-10",
+      "elapsed_s": 3.1,
+      "input_hash": "463229ec00fb0470d4a2cb9eee56ddf87de3a9b137548f50ddb0bab5cbacd01a",
+      "verified_at_commit": "7b8d94f"
+    },
     "mf-carr-madan-log-contract-law": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
@@ -3222,6 +3229,13 @@
       "elapsed_s": 2.2,
       "input_hash": "26386dbb237bca3e276b5b38fc526d78dcacb820d0a4d6fbe3ef6795deebabed",
       "verified_at_commit": "365854f"
+    },
+    "mf-dmw-several-assets": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-10",
+      "elapsed_s": 2.1,
+      "input_hash": "3688097ff09ceda48f6cf0afd8ac2255f56fa7520674f7961be0777ef08e736d",
+      "verified_at_commit": "7b8d94f"
     },
     "mf-downside-performance-metrics": {
       "benchmark_file": "portfolio_and_performance.json",
