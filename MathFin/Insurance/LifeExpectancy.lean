@@ -122,8 +122,10 @@ theorem temporaryCompleteExpectation_eq [IsProbabilityMeasure P] (hX : Measurabl
   have hint : Integrable (fun ω ↦ min (futureLifetime X x ω) n) (P[|alive X x]) := by
     refine Integrable.mono' (integrable_const n) hmeas.aestronglyMeasurable ?_
     filter_upwards [ae_cond_mem (measurableSet_alive hX x)] with ω hω
+    have h0 : 0 ≤ min (futureLifetime X x ω) n :=
+      le_min (sub_pos.2 (show x < X ω from hω)).le hn
     show ‖min (futureLifetime X x ω) n‖ ≤ n
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_min (sub_pos.2 (show x < X ω from hω)).le hn)]
+    rw [Real.norm_eq_abs, abs_of_nonneg h0]
     exact min_le_right _ _
   have hzero : ∀ t ∈ Set.Ioi (0 : ℝ) \ Set.Ioc 0 n,
       (P[|alive X x]).real {a | t < min (futureLifetime X x a) n} = 0 := by
@@ -191,7 +193,7 @@ theorem temporaryCurtateExpectation_eq [IsProbabilityMeasure P] (hX : Measurable
         integral_congr_ae (Filter.Eventually.of_forall hpt)
     _ = ∑ k ∈ Finset.range n, ∫ ω,
           {ω | k + 1 ≤ curtateLifetime X x ω}.indicator (fun _ ↦ (1 : ℝ)) ω ∂(P[|alive X x]) :=
-        integral_finset_sum _ fun k _ ↦ (integrable_const (1 : ℝ)).indicator (hset k)
+        integral_finsetSum _ fun k _ ↦ (integrable_const (1 : ℝ)).indicator (hset k)
     _ = ∑ k ∈ Finset.range n, (P[|alive X x]).real {ω | k + 1 ≤ curtateLifetime X x ω} :=
         Finset.sum_congr rfl fun k _ ↦ by
           rw [integral_indicator_const _ (hset k), smul_eq_mul, mul_one]
@@ -209,7 +211,7 @@ theorem hasSum_survive_curtateExpectation [IsProbabilityMeasure P] (hX : Measura
   have hK := measurable_curtateLifetime hX x
   have hnn (k : ℕ) : 0 ≤ survive P X (k + 1 : ℕ) x := ENNReal.toReal_nonneg
   rw [hasSum_iff_tendsto_nat_of_nonneg hnn,
-    tendsto_congr fun n ↦ (temporaryCurtateExpectation_eq hX hna hx n).symm]
+    Filter.tendsto_congr fun n ↦ (temporaryCurtateExpectation_eq hX hna hx n).symm]
   show Filter.Tendsto
     (fun n : ℕ ↦ ∫ ω, ((min (curtateLifetime X x ω) n : ℕ) : ℝ) ∂(P[|alive X x]))
     Filter.atTop (nhds (∫ ω, (curtateLifetime X x ω : ℝ) ∂(P[|alive X x])))

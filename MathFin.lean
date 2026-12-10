@@ -1108,6 +1108,7 @@ public import MathFin.Insurance.SurvivalRelations
 public import MathFin.Insurance.LifeExpectancy
 public import MathFin.Insurance.SurvivalForce
 public import MathFin.Insurance.PolicyReserve
+public import MathFin.Insurance.PanjerRecursion
 public import MathFin.Insurance.ActuarialInsurance
 public import MathFin.Insurance.AnnuityValue
 public import MathFin.Insurance.BuhlmannCredibility
