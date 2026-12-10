@@ -162,7 +162,7 @@ lemma integrable_logistic_mul_inner (hρ : Integrable (fun x : F ↦ x) ρ) (θ 
 theorem integral_logistic_smul_add_smul_eq_zero (hρ : Integrable (fun x : F ↦ x) ρ) {ε : ℝ}
     {θ : F} (hmin : ∀ θ', tikhonovPotential ρ ε θ ≤ tikhonovPotential ρ ε θ') :
     ∫ x, logistic (inner ℝ θ x) • x ∂ρ + ε • θ = 0 := by
-  refine inner_self_eq_zero.mp ?_
+  refine (inner_self_eq_zero (𝕜 := ℝ)).mp ?_
   have hG := integrable_logistic_smul hρ θ
   have hu (u : F) : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ + ε • θ) u = 0 := by
     have h1 : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ) u =
