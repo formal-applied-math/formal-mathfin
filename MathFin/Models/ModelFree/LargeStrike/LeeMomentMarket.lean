@@ -109,7 +109,7 @@ theorem IsPricingMeasure.eventually_impliedVol_sq_le_of_lt_sSup (hQ : M.IsPricin
     (hβ : leeSlope (sSup {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}) < β) :
     ∀ᶠ K in atTop, I K ^ 2 * T ≤
       β * (Real.log (K / M.price Q (.pay T (.obs () T))) - r * T) := by
-  set P := {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q} with hP
+  set P := {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}
   obtain ⟨p₀, hp₀⟩ := hne
   have hpos : 0 < sSup P := hp₀.1.trans_le (le_csSup hbdd hp₀)
   have hcont : ContinuousAt leeSlope (sSup P) := by

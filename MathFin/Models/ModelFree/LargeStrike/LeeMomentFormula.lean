@@ -89,7 +89,7 @@ theorem mul_gaussianPDFReal_le_bsV_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK 
         gaussianPDFReal 0 1 ((Real.log (K / S) - r * T) / ((1 - η) * (σ * √T)) -
           (1 - η) * (σ * √T) / 2) ≤ bsV K r σ S T := by
   set k := Real.log (K / S) - r * T with hk_def
-  set D := k / ((1 - η) * (σ * √T)) - (1 - η) * (σ * √T) / 2 with hD
+  set D := k / ((1 - η) * (σ * √T)) - (1 - η) * (σ * √T) / 2
   have hs : 0 < √T := Real.sqrt_pos.2 hT
   have hn : 0 < σ * √T := mul_pos hσ hs
   have hk : 0 ≤ k := by nlinarith [sq_nonneg (σ * √T)]

@@ -81,7 +81,7 @@ theorem bivariateNormalLaw_withDensity_esscher {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (
   have hch := measurable_choleskyPair ρ
   have hfa (a : ℝ) : Measurable fun x : ℝ ↦ ENNReal.ofReal (Real.exp (a * x - a ^ 2 / 2)) :=
     (Real.measurable_exp.comp (by fun_prop)).ennreal_ofReal
-  set g : ℝ × ℝ → ℝ≥0∞ := fun p ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2)) with hgdef
+  set g : ℝ × ℝ → ℝ≥0∞ := fun p ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2))
   have hg : Measurable g := (Real.measurable_exp.comp (by fun_prop)).ennreal_ofReal
   -- the density, read on the Cholesky factors, is a product of two one-dimensional tilts
   have hdens : g ∘ choleskyPair ρ
