@@ -7,6 +7,7 @@ module
 
 public import MathFin.Choice.Performance.LabelUniqueness
 public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 public import Mathlib.Probability.BrownianMotion.Basic
 
 /-!
@@ -27,8 +28,10 @@ label and any test label sit on separated spans, so the weak Markov property of
 Brownian motion (`IsPreBrownianReal.indepFun_shift`: the increments after a time are
 independent of the path before it) makes them independent
 (`indepFun_of_purged`): no single test label carries information about a surviving
-training label. The statement is pairwise; joint independence of the whole test
-fold from the whole surviving training set is not proved. On the sample-weight side,
+training label. The joint statement, `indep_iSup_of_purged`, is at the σ-algebra level: the
+σ-algebra of any set of surviving training labels is independent of that of all test labels,
+even though test spans can lie on both sides of a training span (the increments inside the
+two groups of spans are jointly Gaussian and uncorrelated). On the sample-weight side,
 a surviving label's uniqueness (`Choice/Performance/LabelUniqueness.lean`) is the same
 whether computed on the training sample alone or on the pooled sample
 (`uniqueness_pooled_eq_of_purged`).
@@ -52,6 +55,8 @@ whether computed on the training sample alone or on the pooled sample
 * `IsSpanLabel.indepFun_of_le`, `indepFun_of_purged`: labels determined by
   the increments of a pre-Brownian motion over separated spans are independent; after
   purging, every test label is independent of every surviving training label.
+* `indep_iSup_of_purged`: after purging, `σ(surviving training labels)` is independent of
+  `σ(test labels)`.
 * `uniqueness_pooled_eq_of_purged`: purging keeps test labels out of a surviving training
   label's uniqueness.
 
@@ -185,6 +190,82 @@ theorem indepFun_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal 
   rcases lt_or_lt_of_not_overlapsTest (hspan i) (hspan' j) (hret j) with h | h
   · exact (hL i).indepFun_of_le hB h.le (hL' j)
   · exact ((hL' j).indepFun_of_le hB h.le (hL i)).symm
+
+/-- **After purging, the σ-algebra of the surviving training labels is independent of that of the
+test labels.** Let every label be determined by the increments of a pre-Brownian motion `B`
+over its own nonempty span (`IsSpanLabel`), and let `S` be a set of training labels that
+survive purging against every test label. Then `σ(Lᵢ, i ∈ S)` is independent of `σ(L'ⱼ, j)`.
+
+Test spans may lie on both sides of a surviving training span, and different training spans on
+different sides of the same test span, so the weak Markov property at one time does not suffice.
+Instead all the increments inside the surviving training spans and all those inside the test
+spans form one Gaussian family, and increments over disjoint windows are uncorrelated
+(`min u u' − min u s' − min s u' + min s s' = 0` for separated windows), so the two groups
+are independent (`IsGaussianProcess.indepFun_of_covariance_eq_zero`). `indepFun_of_purged` is
+the pairwise instance. The training side is stated over the set `S` of survivors, whatever its
+cardinality. -/
+theorem indep_iSup_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
+    {lo hi : ι → ℝ≥0} {lo' hi' : κ → ℝ≥0} (hspan : ∀ i, lo i ≤ hi i)
+    (hspan' : ∀ j, lo' j ≤ hi' j) {L : ι → Ω → E} {L' : κ → Ω → E'}
+    (hL : ∀ i, IsSpanLabel B (lo i) (hi i) (L i))
+    (hL' : ∀ j, IsSpanLabel B (lo' j) (hi' j) (L' j)) {S : Set ι}
+    (hS : ∀ i ∈ S, ∀ j, ¬ overlapsTest lo hi lo' hi' i j) :
+    Indep (⨆ i ∈ S, MeasurableSpace.comap (L i) ‹MeasurableSpace E›)
+      (⨆ j, MeasurableSpace.comap (L' j) ‹MeasurableSpace E'›) P := by
+  let X : (Σ i : S, Set.Icc (lo i) (hi i) × Set.Icc (lo i) (hi i)) → Ω → ℝ :=
+    fun p ω ↦ B p.2.2 ω - B p.2.1 ω
+  let Y : (Σ j : κ, Set.Icc (lo' j) (hi' j) × Set.Icc (lo' j) (hi' j)) → Ω → ℝ :=
+    fun q ω ↦ B q.2.2 ω - B q.2.1 ω
+  have hm (t : ℝ≥0) : MemLp (B t) 2 P := (hB.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+  have hinc (u v : ℝ≥0) : ∃ I : Finset ℝ≥0, ∃ f : (I → ℝ) →L[ℝ] ℝ,
+      ∀ ω, B u ω - B v ω = f (I.restrict (B · ω)) :=
+    ⟨{u, v}, { toFun x := x ⟨u, by simp⟩ - x ⟨v, by simp⟩
+               map_add' x y := by simp; abel
+               map_smul' c x := by simp; ring }, by simp⟩
+  have hG : IsGaussianProcess (Sum.elim X Y) P :=
+    hB.isGaussianProcess.of_isGaussianProcess (by rintro (p | q) <;> exact hinc _ _)
+  have hcov (p : Σ i : S, Set.Icc (lo i) (hi i) × Set.Icc (lo i) (hi i))
+      (q : Σ j : κ, Set.Icc (lo' j) (hi' j) × Set.Icc (lo' j) (hi' j)) : cov[X p, Y q; P] = 0 := by
+    obtain ⟨⟨i, hiS⟩, ⟨s, hs⟩, ⟨u, hu⟩⟩ := p
+    obtain ⟨j, ⟨s', hs'⟩, ⟨u', hu'⟩⟩ := q
+    change cov[fun ω ↦ B u ω - B s ω, fun ω ↦ B u' ω - B s' ω; P] = 0
+    rw [covariance_fun_sub_fun_sub (hm _) (hm _) (hm _) (hm _), hB.covariance_eval,
+      hB.covariance_eval, hB.covariance_eval, hB.covariance_eval]
+    have hl (a b : ℝ≥0) (h : a ≤ b) : min (a : ℝ) b = a := min_eq_left (NNReal.coe_le_coe.2 h)
+    have hr (a b : ℝ≥0) (h : b ≤ a) : min (a : ℝ) b = b := min_eq_right (NNReal.coe_le_coe.2 h)
+    try push_cast
+    rcases lt_or_lt_of_not_overlapsTest (hspan i) (hspan' j) (hS i hiS j) with h | h
+    · have hu_ := hu.2.trans_lt h
+      have hs_ := hs.2.trans_lt h
+      simp only [hl _ _ (hu_.le.trans hu'.1), hl _ _ (hu_.le.trans hs'.1),
+        hl _ _ (hs_.le.trans hu'.1), hl _ _ (hs_.le.trans hs'.1)]
+      ring
+    · have hu_ := hu'.2.trans_lt h
+      have hs_ := hs'.2.trans_lt h
+      simp only [hr _ _ (hu_.le.trans hu.1), hr _ _ (hu_.le.trans hs.1),
+        hr _ _ (hs_.le.trans hu.1), hr _ _ (hs_.le.trans hs.1)]
+      ring
+  have hind : IndepFun (fun ω p ↦ X p ω) (fun ω q ↦ Y q ω) P :=
+    hG.indepFun_of_covariance_eq_zero (fun _ ↦ (hB.aemeasurable _).sub (hB.aemeasurable _))
+      (fun _ ↦ (hB.aemeasurable _).sub (hB.aemeasurable _)) hcov
+  rw [IndepFun_iff_Indep] at hind
+  refine indep_of_indep_of_le_right (indep_of_indep_of_le_left hind ?_) ?_
+  · refine iSup₂_le fun i hiS ↦ ?_
+    obtain ⟨F, hF, hLi⟩ := hL i
+    let G : ((Σ i : S, Set.Icc (lo i) (hi i) × Set.Icc (lo i) (hi i)) → ℝ) → E :=
+      fun x ↦ F fun p ↦ x ⟨⟨i, hiS⟩, p⟩
+    have hGm : Measurable G := hF.comp (measurable_pi_lambda _ fun p ↦ measurable_pi_apply _)
+    have : L i = G ∘ fun ω p ↦ X p ω := hLi
+    rw [this, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono hGm.comap_le
+  · refine iSup_le fun j ↦ ?_
+    obtain ⟨F, hF, hLj⟩ := hL' j
+    let G : ((Σ j : κ, Set.Icc (lo' j) (hi' j) × Set.Icc (lo' j) (hi' j)) → ℝ) → E' :=
+      fun x ↦ F fun p ↦ x ⟨j, p⟩
+    have hGm : Measurable G := hF.comp (measurable_pi_lambda _ fun p ↦ measurable_pi_apply _)
+    have : L' j = G ∘ fun ω q ↦ Y q ω := hLj
+    rw [this, ← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono hGm.comap_le
 
 end Brownian
 

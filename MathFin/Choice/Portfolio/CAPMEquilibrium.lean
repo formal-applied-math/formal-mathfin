@@ -8,6 +8,7 @@ module
 public import MathFin.Choice.Portfolio.CAPM
 public import MathFin.Choice.Portfolio.MarkowitzNAsset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # CAPM from market equilibrium (first-principles derivation)
@@ -99,6 +100,17 @@ lemma portfolioVarN_eq_sum_mul_marginalVariance {ι : Type*} (s : Finset ι) (Sg
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
+open Matrix in
+/-- On a finite asset set the marginal-variance vector is the matrix–vector product. -/
+lemma marginalVariance_univ {ι : Type*} [Fintype ι] (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
+    marginalVariance Finset.univ Sg w = Sg *ᵥ w := rfl
+
+open Matrix in
+/-- On a finite asset set the portfolio variance is the quadratic form `w ⬝ᵥ (Σ *ᵥ w)`. -/
+lemma portfolioVarN_univ {ι : Type*} [Fintype ι] (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
+    portfolioVarN Finset.univ w Sg = w ⬝ᵥ (Sg *ᵥ w) :=
+  portfolioVarN_eq_sum_mul_marginalVariance Finset.univ Sg w
 
 /-- Portfolio expected return: `μ_w = w · μ = ∑_i w(i) · μ(i)`. -/
 def portfolioReturn {ι : Type*} (s : Finset ι) (w μ : ι → ℝ) : ℝ :=

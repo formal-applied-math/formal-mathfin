@@ -338,7 +338,7 @@ section NAsset
 
 open Matrix Filter Topology
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Sg : Matrix ι ι ℝ}
+variable {ι : Type*} [Fintype ι] {Sg : Matrix ι ι ℝ}
 
 /-- **Risk contributions are quadratic in the scale**: `RCᵢ(r w) = r² RCᵢ(w)`. -/
 lemma riskContribution_smul (Sg : Matrix ι ι ℝ) (r : ℝ) (w : ι → ℝ) (i : ι) :
@@ -368,6 +368,7 @@ lemma exists_pos_mul_sum_sq_le_dotProduct_mulVec [Nonempty ι] (hSg : Sg.PosDef)
           Finset.single_le_sum (f := fun j ↦ x j ^ 2) (fun j _ ↦ sq_nonneg _) (Finset.mem_univ i)
       _ = 1 := hx'
   obtain ⟨i₀⟩ := ‹Nonempty ι›
+  classical
   have hne : {x : ι → ℝ | ∑ i, x i ^ 2 = 1}.Nonempty :=
     ⟨Pi.single i₀ 1, by simp [Pi.single_apply]⟩
   obtain ⟨x₀, hx₀, hmin⟩ := hS.exists_isMinOn hne hq.continuousOn
@@ -423,8 +424,7 @@ lemma exists_forall_logBarrierObj_exp_le [Nonempty ι] (hSg : Sg.PosDef) :
   have hG (u : ι → ℝ) : logBarrierObj Finset.univ Sg (fun _ ↦ 1) (fun i ↦ Real.exp (u i)) =
       1 / 2 * ((fun i ↦ Real.exp (u i)) ⬝ᵥ (Sg *ᵥ fun i ↦ Real.exp (u i))) - ∑ i, u i := by
     simp only [logBarrierObj, Real.log_exp, one_mul]
-    rw [portfolioVarN_eq_sum_mul_marginalVariance]
-    rfl
+    rw [portfolioVarN_univ]
   have hc : Continuous fun u : ι → ℝ ↦
       logBarrierObj Finset.univ Sg (fun _ ↦ 1) (fun i ↦ Real.exp (u i)) := by
     simp only [hG]
@@ -455,6 +455,7 @@ objective (`exists_forall_logBarrierObj_exp_le`) minimises it over all `y > 0`
 (`hasDerivAt_logBarrierObj_update`), which reads `(Σx)ⱼ = 1 / xⱼ`. -/
 lemma exists_pos_riskContribution_eq_one [Nonempty ι] (hSg : Sg.PosDef) :
     ∃ x : ι → ℝ, (∀ i, 0 < x i) ∧ ∀ i, riskContribution Finset.univ Sg x i = 1 := by
+  classical
   obtain ⟨u, hu⟩ := exists_forall_logBarrierObj_exp_le hSg
   have hmin (y : ι → ℝ) (hy : ∀ i, 0 < y i) :
       logBarrierObj Finset.univ Sg (fun _ ↦ 1) (fun i ↦ Real.exp (u i)) ≤
@@ -469,7 +470,7 @@ lemma exists_pos_riskContribution_eq_one [Nonempty ι] (hSg : Sg.PosDef) :
     filter_upwards [Ioi_mem_nhds (Real.exp_pos (u j))] with t ht
     have hy (i : ι) : 0 < Function.update (fun i ↦ Real.exp (u i)) j t i := by
       rcases eq_or_ne i j with rfl | h
-      · rw [Function.update_self]; exact (Real.exp_pos _).trans ht
+      · rw [Function.update_self]; exact ht
       · rw [Function.update_of_ne h]; exact Real.exp_pos _
     have hx : Function.update (fun i ↦ Real.exp (u i)) j (Real.exp (u j)) =
         fun i ↦ Real.exp (u i) := Function.update_eq_self j _
@@ -482,7 +483,8 @@ lemma exists_pos_riskContribution_eq_one [Nonempty ι] (hSg : Sg.PosDef) :
   have h0 : marginalVariance Finset.univ Sg (fun i ↦ Real.exp (u i)) j =
       (Real.exp (u j))⁻¹ := by
     simpa [sub_eq_zero] using hloc.hasDerivAt_eq_zero hd
-  rw [riskContribution, h0]
+  change Real.exp (u j) * marginalVariance Finset.univ Sg (fun i ↦ Real.exp (u i)) j = 1
+  rw [h0]
   exact mul_inv_cancel₀ (Real.exp_pos _).ne'
 
 /-- **Uniqueness of the unit-risk-contribution solution.** For positive definite `Σ`, two
@@ -528,7 +530,7 @@ lemma exists_smul_riskContribution_eq_one [Nonempty ι] (hSg : Sg.PosDef) {w : �
     ∃ r : ℝ, 0 < r ∧ ∀ i, riskContribution Finset.univ Sg (r • w) i = 1 := by
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   have hvar : 0 < portfolioVarN Finset.univ w Sg := by
-    rw [portfolioVarN_eq_sum_mul_marginalVariance]
+    rw [portfolioVarN_univ]
     have := hSg.dotProduct_mulVec_pos (fun h : w = 0 ↦ (hw i₀).ne' (congr_fun h i₀))
     simp only [star_trivial] at this
     exact this
@@ -559,8 +561,10 @@ theorem existsUnique_isRiskParity_budget [Nonempty ι] (hSg : Sg.PosDef) :
     (fun i ↦ mul_pos hr' (hw'.1 i)) hr1 hr1'
   have hsum (v : ι → ℝ) (s : ℝ) (hv : ∑ i, v i = 1) : ∑ i, (s • v) i = s := by
     simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hv, mul_one]
-  have hrr : r = r' := by
-    rw [← hsum w r hw.2.1, ← hsum w' r' hw'.2.1, heq]
+  have hrr : r = r' :=
+    calc r = ∑ i, (r • w) i := (hsum w r hw.2.1).symm
+      _ = ∑ i, (r' • w') i := by rw [heq]
+      _ = r' := hsum w' r' hw'.2.1
   subst hrr
   exact funext fun i ↦ (mul_left_cancel₀ hr.ne' (congr_fun heq i)).symm
 

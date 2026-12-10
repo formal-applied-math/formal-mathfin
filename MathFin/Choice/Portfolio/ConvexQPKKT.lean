@@ -269,9 +269,10 @@ theorem kkt_sufficient_of_eq {c : ι → ℝ} {C : Matrix ι ι ℝ} (hpsd : C.P
 If `g ⬝ᵥ δ = 0` for every `δ` with `a k ⬝ᵥ δ = 0` for all `k`, then `g = ∑ k, ν k • a k` for
 some `ν`: the finite-dimensional duality `(⋂ ker aₖ)^⊥ = span {aₖ}`, from Mathlib's
 `mem_span_of_iInf_ker_le_ker` through the dot-product identification of `ι → ℝ` with its dual. -/
-theorem exists_fun_eq_sum_smul_of_dotProduct_eq_zero [DecidableEq ι] (a : κ → ι → ℝ)
+theorem exists_fun_eq_sum_smul_of_dotProduct_eq_zero (a : κ → ι → ℝ)
     (g : ι → ℝ) (h : ∀ δ, (∀ k, a k ⬝ᵥ δ = 0) → g ⬝ᵥ δ = 0) :
     ∃ ν : κ → ℝ, g = ∑ k, ν k • a k := by
+  classical
   have hK : dotProductEquiv ℝ ι g ∈
       Submodule.span ℝ (Set.range fun k ↦ dotProductEquiv ℝ ι (a k)) :=
     mem_span_of_iInf_ker_le_ker fun δ hδ ↦ LinearMap.mem_ker.2 <| h δ fun k ↦
@@ -279,13 +280,22 @@ theorem exists_fun_eq_sum_smul_of_dotProduct_eq_zero [DecidableEq ι] (a : κ �
   obtain ⟨ν, hν⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hK
   exact ⟨ν, (dotProductEquiv ℝ ι).injective (by rw [← hν, map_sum]; simp only [map_smul])⟩
 
-/-- A quadratic `t ↦ t * A + t ^ 2 * B` that is nonnegative for every `t` has `A = 0`: it has a
-minimum at `0`, where its derivative is `A`. -/
+/-- A quadratic `t ↦ t * A + t ^ 2 * B` that is nonnegative for every `t` has `A = 0`: at
+`t = −A / (|B| + 1)` it equals `A² (B − |B| − 1) / (|B| + 1)² < 0` unless `A = 0`. -/
 lemma eq_zero_of_forall_mul_add_sq_nonneg (A B : ℝ) (h : ∀ t : ℝ, 0 ≤ t * A + t ^ 2 * B) :
     A = 0 := by
-  have hd : HasDerivAt (fun t : ℝ ↦ t * A + t ^ 2 * B) A 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const A).add ((hasDerivAt_pow 2 (0 : ℝ)).mul_const B)
-  exact IsLocalMin.hasDerivAt_eq_zero (Filter.Eventually.of_forall fun t ↦ by simpa using h t) hd
+  by_contra hA
+  have hpos : 0 < |B| + 1 := by positivity
+  have h' := h (-A / (|B| + 1))
+  have heq : -A / (|B| + 1) * A + (-A / (|B| + 1)) ^ 2 * B =
+      A ^ 2 * (B - |B| - 1) / (|B| + 1) ^ 2 := by
+    field_simp
+    ring
+  rw [heq] at h'
+  have hA2 : 0 < A ^ 2 := by positivity
+  have : A ^ 2 * (B - |B| - 1) < 0 :=
+    mul_neg_of_pos_of_neg hA2 (by linarith [le_abs_self B])
+  exact absurd h' (not_le.2 (div_neg_of_neg_of_pos this (by positivity)))
 
 /-- **KKT necessity with equality constraints.** If `x0` minimises the QP objective
 `c ⬝ᵥ x + ½ x ⬝ᵥ (C *ᵥ x)` over the affine set `∀ k, a k ⬝ᵥ x = b k`, with `C` symmetric, then
@@ -298,7 +308,7 @@ vanishes; the Lagrange multipliers are the coordinates of `c + C x0` in `span {a
 (`exists_fun_eq_sum_smul_of_dotProduct_eq_zero`). Together with `kkt_sufficient_of_eq` this makes
 stationarity a characterisation of the minimisers of a positive semidefinite equality-constrained
 QP. -/
-theorem kkt_necessary_of_eq [DecidableEq ι] {c : ι → ℝ} {C : Matrix ι ι ℝ} (hC : C.IsSymm)
+theorem kkt_necessary_of_eq {c : ι → ℝ} {C : Matrix ι ι ℝ} (hC : C.IsSymm)
     {a : κ → ι → ℝ} {b : κ → ℝ} {x0 : ι → ℝ} (hfeas : ∀ k, a k ⬝ᵥ x0 = b k)
     (hmin : ∀ y, (∀ k, a k ⬝ᵥ y = b k) → ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y) :
     ∃ ν : κ → ℝ, c + C *ᵥ x0 = ∑ k, ν k • a k := by
@@ -309,7 +319,8 @@ theorem kkt_necessary_of_eq [DecidableEq ι] {c : ι → ℝ} {C : Matrix ι ι 
   have h := qp_grad_expansion c hC x0 (x0 + t • δ)
   simp only [add_sub_cancel_left, smul_dotProduct, dotProduct_smul, mulVec_smul,
     smul_eq_mul] at h
-  nlinarith [hmin _ hy, h, dotProduct_comm δ (c + C *ᵥ x0)]
+  rw [dotProduct_comm δ (c + C *ᵥ x0)] at h
+  nlinarith [hmin _ hy, h]
 
 omit [Fintype κ] in
 /-- **Feasible step size (ratio test)**: let `x0` be feasible and `d`

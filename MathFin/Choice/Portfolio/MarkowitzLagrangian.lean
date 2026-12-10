@@ -249,15 +249,6 @@ open Matrix MeasureTheory ProbabilityTheory
 
 variable {ι : Type*} [Fintype ι]
 
-/-- On a finite asset set the marginal-variance vector is the matrix–vector product. -/
-lemma marginalVariance_univ (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
-    marginalVariance Finset.univ Sg w = Sg *ᵥ w := rfl
-
-/-- On a finite asset set the portfolio variance is the quadratic form `w ⬝ᵥ (Σ *ᵥ w)`. -/
-lemma portfolioVarN_univ (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
-    portfolioVarN Finset.univ w Sg = w ⬝ᵥ (Sg *ᵥ w) :=
-  portfolioVarN_eq_sum_mul_marginalVariance Finset.univ Sg w
-
 /-- The budget and return constraints as the two linear equations `a k ⬝ᵥ x = b k` of
 `ConvexQP`: `∑ xᵢ = 1` and `∑ xᵢ μᵢ = m`. -/
 lemma forall_dotProduct_budget_return_iff (x μ : ι → ℝ) (m : ℝ) :
@@ -297,7 +288,7 @@ and the return target `∑ wᵢ μᵢ = m` and has the least variance among the 
 them, then `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset, for some multipliers `λ₁, λ₂`: that is,
 `Σw ∈ span {1, μ}`. This is `kkt_necessary_of_eq` for the QP `min ½ wᵀΣw`. Only the symmetry of
 `Σ` is used, and no constraint qualification (the constraints are affine). -/
-theorem lagrangian_FOC_of_isMin [DecidableEq ι] {Sg : Matrix ι ι ℝ} (hSg : Sg.IsSymm)
+theorem lagrangian_FOC_of_isMin {Sg : Matrix ι ι ℝ} (hSg : Sg.IsSymm)
     {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)
     (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → portfolioReturn Finset.univ v μ = m →
       portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg) :
@@ -318,7 +309,7 @@ positive semidefinite `Σ` and a portfolio `w` meeting the budget and the return
 the least variance among the portfolios meeting them iff `Σw ∈ span {1, μ}`, that is
 `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset and some `λ₁, λ₂`. The two directions are
 `lagrangian_FOC_of_isMin` and `portfolioVarN_le_of_lagrangian_FOC`. -/
-theorem isMin_iff_lagrangian_FOC [DecidableEq ι] {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
+theorem isMin_iff_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
     {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m) :
     (∀ v : ι → ℝ, ∑ i, v i = 1 → portfolioReturn Finset.univ v μ = m →
         portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg) ↔
