@@ -7,6 +7,7 @@ module
 
 public import MathFin.Pricing.FTAP.ConditionalFibre
 public import MathFin.Pricing.FTAP.DensityPasting
+public import MathFin.Pricing.FTAP.NoArbitrageLocal
 public import MathFin.Probability.Analysis.CondDistribSub
 
 /-!
@@ -67,7 +68,8 @@ variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 noncomputable def shrink (x : F) : F := (1 + ‖x‖)⁻¹ • x
 
 lemma continuous_shrink : Continuous (shrink : F → F) :=
-  ((continuous_const.add continuous_norm).inv₀ fun x ↦ by positivity).smul continuous_id
+  ((continuous_const.add continuous_norm).inv₀
+    fun x ↦ (add_pos_of_pos_of_nonneg one_pos (norm_nonneg x)).ne').smul continuous_id
 
 lemma norm_shrink_le (x : F) : ‖shrink x‖ ≤ 1 := by
   have hp : (0 : ℝ) < 1 + ‖x‖ := by positivity
@@ -102,6 +104,7 @@ lemma ae_norm_le_one_shrinkKernel {m m0 : MeasurableSpace Ω} (ν : Measure Ω) 
   exact (ae_map_iff continuous_shrink.measurable.aemeasurable
     (measurableSet_le measurable_norm measurable_const)).2 (ae_of_all _ norm_shrink_le)
 
+omit [FiniteDimensional ℝ F] in
 /-- A function `f ω (shrink (X ω))` with `f` measurable for `m ⊗ borel` is `m₀`-measurable. -/
 lemma stronglyMeasurable_comp_shrink {m m0 : MeasurableSpace Ω} (hm : m ≤ m0) {X : Ω → F}
     (hX : Measurable X) {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {f : Ω → F → G}
@@ -119,9 +122,10 @@ theorem condExp_shrinkKernel {m m0 : MeasurableSpace Ω} (hm : m ≤ m0) {ν : M
     (hf : StronglyMeasurable[m.prod inferInstance] (Function.uncurry f))
     (hint : Integrable (fun ω ↦ f ω (shrink (X ω))) ν) :
     ν[fun ω ↦ f ω (shrink (X ω)) | m] =ᵐ[ν] fun ω ↦ ∫ y, f ω y ∂shrinkKernel m ν X ω := by
+  have hmap : @Measurable (Ω × F) (Ω × F) (m.prod inferInstance) (m.prod inferInstance)
+      (Prod.map id shrink) := (measurable_id (mα := m)).prodMap continuous_shrink.measurable
   have hf' : StronglyMeasurable[m.prod inferInstance]
-      (Function.uncurry fun ω x ↦ f ω (shrink x)) :=
-    hf.comp_measurable ((measurable_id (m := m)).prodMap continuous_shrink.measurable)
+      (Function.uncurry fun ω x ↦ f ω (shrink x)) := hf.comp_measurable hmap
   filter_upwards [condKernelSub_condExp hm hX hf' hint] with ω hω
   rw [hω, shrinkKernel, Kernel.map_apply _ continuous_shrink.measurable]
   letI : MeasurableSpace Ω := m
@@ -200,7 +204,9 @@ theorem exists_onePeriodWeight {m m1 m0 : MeasurableSpace Ω} (hm : m ≤ m1) (h
       · simp only [if_pos hωA, inner_neg_left, Pi.zero_apply] at hω ⊢
         have h2 : inner ℝ (η ω) (shrink (X ω)) ≤ 0 := (le_max_left _ _).trans (le_of_eq hω)
         rw [hinner] at h2
-        have := (mul_nonpos_iff_pos_imp_nonpos.mp h2 (hc ω))
+        have : inner ℝ (η ω) (X ω) ≤ 0 := by
+          by_contra hpos
+          exact absurd h2 (not_le.2 (mul_pos (hc ω) (not_le.1 hpos)))
         linarith
       · simp [hωA]
     have hzero := hNA _ hθ'm hnn
@@ -252,12 +258,14 @@ theorem exists_onePeriodWeight {m m1 m0 : MeasurableSpace Ω} (hm : m ≤ m1) (h
     letI : MeasurableSpace Ω := m1
     exact (continuous_logistic.measurable.comp
         (hθ₀m1.inner (continuous_shrink.measurable.comp hXm1))).mul
-      ((continuous_const.add continuous_norm).inv₀ fun x ↦ by positivity).measurable.comp hXm1
+      (((continuous_const.add continuous_norm).inv₀
+        fun x ↦ (add_pos_of_pos_of_nonneg one_pos (norm_nonneg x)).ne').measurable.comp hXm1)
   refine ⟨fun ω ↦ logistic (inner ℝ (θ₀ ω) (shrink (X ω))) * (1 + ‖X ω‖)⁻¹, hZm.stronglyMeasurable,
     fun ω ↦ ⟨(mul_pos (logistic_pos _) (hc ω)).le, ?_⟩, fun ω ↦ mul_pos (logistic_pos _) (hc ω),
     fun g hg ⟨K, hK⟩ ↦ ?_⟩
-  · refine mul_le_one₀ (logistic_lt_one _).le (hc ω).le ?_
-    exact inv_le_one_of_one_le₀ (by linarith [norm_nonneg (X ω)])
+  · have hc1 : (1 + ‖X ω‖)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith [norm_nonneg (X ω)])
+    calc _ ≤ 1 * 1 := mul_le_mul (logistic_lt_one _).le hc1 (hc ω).le zero_le_one
+      _ = 1 := one_mul 1
   · have hpt (ω : Ω) : g ω • ((logistic (inner ℝ (θ₀ ω) (shrink (X ω))) * (1 + ‖X ω‖)⁻¹) • X ω)
         = g ω • (logistic (inner ℝ (θ₀ ω) (shrink (X ω))) • shrink (X ω)) := by
       rw [mul_smul]; rfl
@@ -265,11 +273,10 @@ theorem exists_onePeriodWeight {m m1 m0 : MeasurableSpace Ω} (hm : m ≤ m1) (h
     have hb3 (ω : Ω) : ‖g ω • (logistic (inner ℝ (θ₀ ω) (shrink (X ω))) • shrink (X ω))‖ ≤ K := by
       rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
         abs_of_pos (logistic_pos _)]
-      calc |g ω| * (logistic _ * ‖shrink (X ω)‖) ≤ K * (1 * 1) := by
-            gcongr
-            · exact (logistic_lt_one _).le
-            · exact norm_shrink_le _
-            · exact hK ω
+      calc |g ω| * (logistic _ * ‖shrink (X ω)‖) ≤ K * (1 * 1) :=
+            mul_le_mul (hK ω) (mul_le_mul (logistic_lt_one _).le (norm_shrink_le _)
+              (norm_nonneg _) zero_le_one) (mul_nonneg (logistic_pos _).le (norm_nonneg _))
+              ((abs_nonneg _).trans (hK ω))
         _ = K := by ring
     have hfm := stronglyMeasurable_uncurry_logistic hg.measurable hθ₀m
     have hint3 : Integrable (fun ω ↦ g ω • (logistic (inner ℝ (θ₀ ω) (shrink (X ω))) •
