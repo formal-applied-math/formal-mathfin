@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Init
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Analysis.PSeries

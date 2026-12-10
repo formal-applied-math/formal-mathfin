@@ -26,11 +26,18 @@ The proof goes through the Poisson equation instead of the excursions between re
 bounded increments. The strong law for such martingales
 (`MathFin.martingale_ae_tendsto_div`) gives `M_n / n → 0` almost surely, and `g` is bounded.
 
+## Main definitions
+
+* `MathFin.FiniteMarkov.poissonMartingale`: the martingale `∑_{k<n} (g(X_{k+1}) - (P g)(X_k))`.
+
 ## Main results
 
 * `MathFin.FiniteMarkov.setIntegral_step`: the Markov property in expectation,
   `E[1_A φ(X_{n+1})] = E[1_A (P φ)(X_n)]` for `A` in the history up to `n`.
+* `MathFin.FiniteMarkov.martingale_poissonMartingale`: it is a martingale of the natural filtration.
 * `MathFin.FiniteMarkov.ae_tendsto_timeAverage`: the almost-sure ergodic theorem.
+* `MathFin.FiniteMarkov.finite_chain_ergodicity`: the ergodic package of a finite irreducible
+  chain (stationary law positive and unique, recurrence, almost-sure ergodic theorem).
 
 ## References
 
