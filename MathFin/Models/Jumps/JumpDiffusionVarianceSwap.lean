@@ -449,11 +449,15 @@ theorem variance_sum_sq_increment_equipartition (h : JumpDiffusionProcess P 𝓕
     have : (i : ℕ) ≤ j := hij
     dsimp only [t]
     gcongr
-    exact_mod_cast this
   have hind := h.hasIndepIncrements (n + 1) t ht
-  have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
-      = fun ω ↦ X (((i : ℕ) + 1) * T / (n + 1)) ω - X ((i : ℕ) * T / (n + 1)) ω := by
+  have hsucc (i : Fin (n + 1)) : t i.succ = (((i : ℕ) : ℝ≥0) + 1) * T / (n + 1) := by
     simp [t, Fin.val_succ]
+  have hcast (i : Fin (n + 1)) : t i.castSucc = ((i : ℕ) : ℝ≥0) * T / (n + 1) := by
+    simp [t]
+  have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
+      = fun ω ↦ X ((((i : ℕ) : ℝ≥0) + 1) * T / (n + 1)) ω
+          - X (((i : ℕ) : ℝ≥0) * T / (n + 1)) ω := by
+    rw [hsucc i, hcast i]
   have hlaw (i : Fin (n + 1)) : HasLaw (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
       (jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))) P := by
     rw [hZ i]
@@ -466,8 +470,7 @@ theorem variance_sum_sq_increment_equipartition (h : JumpDiffusionProcess P 𝓕
         (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2)
       = ∑ i : Fin (n + 1), fun ω ↦ (X (t i.succ) ω - X (t i.castSucc) ω) ^ 2 := by
     funext ω
-    rw [← Fin.sum_univ_eq_sum_range (fun k ↦
-      (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2) (n + 1), Finset.sum_apply]
+    rw [Finset.sum_range, Finset.sum_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     exact (congrArg (· ^ 2) (congrFun (hZ i) ω)).symm
   have hv (i : Fin (n + 1)) :
@@ -504,6 +507,7 @@ theorem tendsto_variance_sum_sq_increment_equipartition
       variance_sq_jumpDiffusionIncrementLaw b σ Λ hν]
     push_cast
     field_simp
+    ring
   simp only [key]
   have h0 := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
   simpa using ((tendsto_const_nhds (x := Λ * (∫ x, x ^ 4 ∂ν) * T)).add (h0.const_mul A)).add

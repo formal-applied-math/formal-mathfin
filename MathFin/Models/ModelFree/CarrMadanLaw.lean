@@ -181,11 +181,11 @@ theorem integral_log_eq_strip {μ : Measure ℝ} [IsProbabilityMeasure μ] {κ :
   have sw1 := integral_integral_swap_of_nonneg (μ := μ) (ν := volume.restrict (Ioc 0 κ))
     (g := fun y K ↦ (K ^ 2)⁻¹ * max (K - y) 0) hg1
     (fun y K ↦ mul_nonneg (inv_nonneg.2 (sq_nonneg K)) (le_max_right _ _)) hfib1
-    (hAint.congr (Filter.Eventually.of_forall fun y ↦ (hAdef y).symm))
+    (hAint.congr (Filter.Eventually.of_forall hAdef))
   have sw2 := integral_integral_swap_of_nonneg (μ := μ) (ν := volume.restrict (Ioi κ))
     (g := fun y K ↦ (K ^ 2)⁻¹ * max (y - K) 0) hg2
     (fun y K ↦ mul_nonneg (inv_nonneg.2 (sq_nonneg K)) (le_max_right _ _)) hfib2
-    (hBint.congr (Filter.Eventually.of_forall fun y ↦ (hBdef y).symm))
+    (hBint.congr (Filter.Eventually.of_forall hBdef))
   have iA : ∫ y, A y ∂μ = ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * ∫ y, max (K - y) 0 ∂μ :=
     calc ∫ y, A y ∂μ = ∫ y, (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) ∂μ :=
           integral_congr_ae (Filter.Eventually.of_forall hAdef)
@@ -197,13 +197,17 @@ theorem integral_log_eq_strip {μ : Measure ℝ} [IsProbabilityMeasure μ] {κ :
       _ = _ := sw2
       _ = _ := setIntegral_congr_fun measurableSet_Ioi fun K _ ↦ integral_const_mul _ _
   have hF : ∫ y, (Real.log κ + κ⁻¹ * (y - κ)) ∂μ = Real.log κ + κ⁻¹ * (∫ y, y ∂μ - κ) := by
-    rw [integral_add (integrable_const _) ((hid.sub (integrable_const κ)).const_mul κ⁻¹),
-      integral_const, integral_const_mul, integral_sub hid (integrable_const κ), integral_const]
+    have h1 : ∫ y, (y - κ) ∂μ = ∫ y, y ∂μ - κ := by
+      rw [integral_sub hid (integrable_const κ)]
+      simp
+    have h2 : Integrable (fun y : ℝ ↦ κ⁻¹ * (y - κ)) μ :=
+      (hid.sub (integrable_const κ)).const_mul κ⁻¹
+    rw [integral_add (integrable_const _) h2, integral_const, integral_const_mul, h1]
     simp
   calc ∫ y, Real.log y ∂μ = ∫ y, ((Real.log κ + κ⁻¹ * (y - κ)) - (A y + B y)) ∂μ :=
         integral_congr_ae (hlogae.mono fun y hy ↦ by rw [hy]; ring)
     _ = ∫ y, (Real.log κ + κ⁻¹ * (y - κ)) ∂μ - (∫ y, A y ∂μ + ∫ y, B y ∂μ) := by
-        rw [integral_sub hFint (hAint.add hBint), integral_add hAint hBint]
+        rw [integral_sub hFint hsum, integral_add hAint hBint]
     _ = _ := by rw [hF, iA, iB]; ring
 
 end MathFin
