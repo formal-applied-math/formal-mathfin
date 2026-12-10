@@ -132,9 +132,9 @@ lemma integrableOn_putKernel {κ y : ℝ} (hy : 0 < y) :
     (Measurable.aestronglyMeasurable (by fun_prop))
     (ae_restrict_of_forall_mem measurableSet_Ioc fun K hK ↦ ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (inv_nonneg.2 (sq_nonneg K)) (le_max_right _ _))]
+  have hκ : 0 < κ := hK.1.trans_le hK.2
   rcases le_or_gt K y with h | h
   · rw [max_eq_right (by linarith), mul_zero]
-    have := hK.2
     positivity
   · rw [max_eq_left (by linarith), mul_comm]
     exact mul_le_mul (by linarith [hK.2])
@@ -145,7 +145,9 @@ lemma integrableOn_putKernel {κ y : ℝ} (hy : 0 < y) :
 are at most `y K⁻²`. -/
 lemma integrableOn_callKernel {κ y : ℝ} (hκ : 0 < κ) (hy : 0 ≤ y) :
     IntegrableOn (fun K : ℝ ↦ (K ^ 2)⁻¹ * max (y - K) 0) (Ioi κ) := by
-  refine Integrable.mono' ((integrableOn_Ioi_rpow_of_lt (by norm_num) hκ).const_mul y)
+  have hI : IntegrableOn (fun K : ℝ ↦ K ^ (-2 : ℝ)) (Ioi κ) :=
+    integrableOn_Ioi_rpow_of_lt (by norm_num) hκ
+  refine Integrable.mono' (hI.const_mul y)
     (Measurable.aestronglyMeasurable (by fun_prop))
     (ae_restrict_of_forall_mem measurableSet_Ioi fun K hK ↦ ?_)
   have hK0 : 0 < K := hκ.trans hK
@@ -249,7 +251,7 @@ theorem integrable_log_iff_integrable_legs (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ
     have hsum : Integrable (fun y ↦ (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) +
         ∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0) μ :=
       (hFint.sub hlog).congr (hlogae.mono fun y hy ↦ by
-        show (Real.log κ + κ⁻¹ * (y - κ)) - Real.log y = _
+        change (Real.log κ + κ⁻¹ * (y - κ)) - Real.log y = _
         rw [hy]
         ring)
     exact ⟨hsum.mono' hAmeas (Filter.Eventually.of_forall fun y ↦ by
@@ -260,7 +262,8 @@ theorem integrable_log_iff_integrable_legs (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ
         linarith [hA0 y])⟩
   · rintro ⟨hA, hB⟩
     exact (hFint.sub (hA.add hB)).congr (hlogae.mono fun y hy ↦ by
-      show (Real.log κ + κ⁻¹ * (y - κ)) - _ = Real.log y
+      change (Real.log κ + κ⁻¹ * (y - κ)) - ((∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) +
+        ∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0) = Real.log y
       rw [hy]
       ring)
 
@@ -300,9 +303,13 @@ theorem integral_log_eq_strip (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ, 0 < y)
   have hFint : Integrable (fun y : ℝ ↦ Real.log κ + κ⁻¹ * (y - κ)) μ :=
     (integrable_const _).add ((hid.sub (integrable_const κ)).const_mul κ⁻¹)
   have hF : ∫ y, (Real.log κ + κ⁻¹ * (y - κ)) ∂μ = Real.log κ + κ⁻¹ * (∫ y, y ∂μ - κ) := by
-    rw [integral_add (integrable_const _) ((hid.sub (integrable_const κ)).const_mul κ⁻¹),
-      integral_const, integral_const_mul, integral_sub hid (integrable_const κ)]
+    have h2 : Integrable (fun y : ℝ ↦ κ⁻¹ * (y - κ)) μ :=
+      (hid.sub (integrable_const κ)).const_mul κ⁻¹
+    rw [integral_add (integrable_const _) h2, integral_const, integral_const_mul,
+      integral_sub hid (integrable_const κ)]
     simp
+  have hsum : Integrable (fun y ↦ (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) +
+      ∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0) μ := hA.add hB
   calc ∫ y, Real.log y ∂μ
       = ∫ y, ((Real.log κ + κ⁻¹ * (y - κ)) - ((∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0)
           + ∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0)) ∂μ :=
@@ -310,7 +317,7 @@ theorem integral_log_eq_strip (hκ : 0 < κ) (hpos : ∀ᵐ y ∂μ, 0 < y)
     _ = ∫ y, (Real.log κ + κ⁻¹ * (y - κ)) ∂μ
           - ((∫ y, (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) ∂μ)
           + ∫ y, (∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0) ∂μ) := by
-        rw [integral_sub hFint (hA.add hB), integral_add hA hB]
+        rw [integral_sub hFint hsum, integral_add hA hB]
     _ = _ := by rw [hF, integral_putLeg hpos hA, integral_callLeg hκ hpos hB]; ring
 
 end MathFin
