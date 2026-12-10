@@ -101,7 +101,10 @@ theorem lift_samplePath (ν G : ℝ) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
   have hrH : r ∈ Icc (0 : ℝ) (H : ℝ) := ⟨hr.1, hr.2.trans s.2.2⟩
   change ν * Real.exp (ν * r) * (samplePath (drive_continuous G hBc) H ω).IccExtend
     H.coe_nonneg r = _
-  rw [Set.IccExtend_val H.coe_nonneg _ ⟨r, hrH⟩]
+  have hv : (samplePath (drive_continuous G hBc) H ω).IccExtend H.coe_nonneg r =
+      samplePath (drive_continuous G hBc) H ω ⟨r, hrH⟩ :=
+    Set.IccExtend_val H.coe_nonneg _ ⟨r, hrH⟩
+  rw [hv]
   have he : (⟨r, hr.1⟩ : ℝ≥0) = r.toNNReal := (Real.toNNReal_of_nonneg hr.1).symm
   simp only [samplePath, drive, ContinuousMap.coe_mk, he]
 
@@ -151,7 +154,9 @@ theorem solution_apply_eq {ν : ℝ≥0} (hν : (0 : ℝ) < ν) {G : ℝ} (hG : 
     rw [lift_samplePath ν G hBc ω s, integralProcess_clock hν hG B ⟨s, s.2.1⟩ ω]
     have he : (clockNN hν G ⟨s, s.2.1⟩ : ℝ≥0) =
         ⟨clock ν G (min (s : ℝ) t), clock_nonneg hν (le_min s.2.1 t.coe_nonneg)⟩ :=
-      NNReal.eq (by simp only [clockNN, NNReal.coe_mk, min_eq_left hs'])
+      NNReal.eq (by
+        change clock ν G ((⟨s, s.2.1⟩ : ℝ≥0) : ℝ) = clock ν G (min (s : ℝ) t)
+        rw [min_eq_left hs'])
     exact congrArg (fun r ↦ clockBrownian hν hG B r ω) he
   · let ρ : ℝ≥0 := ⟨r, r.2.1⟩
     let σ := inverseClock hν hG ρ
@@ -185,9 +190,10 @@ theorem reflectedOU_hasLaw (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurabl
   have hfun : (fun ω ↦ x ω ⟨t, t.coe_nonneg, htH⟩) = fun ω ↦ d *
       reflectedEndpoint (clockBrownian_continuous hν hG hBc) (clockNN hν G t) ω :=
     funext fun ω ↦ solution_apply_eq hν hG hBc htH ω (x ω) (hx ω)
-  have hv : (⟨d ^ 2, sq_nonneg d⟩ * clockNN hν G t : ℝ≥0) = (ouVariance ν G t).toNNReal := by
+  have hv : (NNReal.mk (d ^ 2) (sq_nonneg d) * clockNN hν G t) =
+      (ouVariance ν G t).toNNReal := by
     apply NNReal.coe_injective
-    rw [Real.coe_toNNReal _ (ouVariance_nonneg hν t.coe_nonneg), NNReal.coe_mul]
+    rw [Real.coe_toNNReal _ (ouVariance_nonneg hν t.coe_nonneg), NNReal.coe_mul, NNReal.coe_mk]
     exact exp_neg_sq_mul_clock
   have hlaw : (((gaussianReal 0 (clockNN hν G t)).map abs).map fun z ↦ d * z) =
       (gaussianReal 0 (ouVariance ν G t).toNNReal).map abs := by
