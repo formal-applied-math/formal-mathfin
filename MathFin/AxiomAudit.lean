@@ -2772,6 +2772,10 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.integral_itoLevyIntegralL2_eq_zero
 
+/-- info: 'MathFin.hasSum_mul_measureReal_compoundSum_poisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.hasSum_mul_measureReal_compoundSum_poisson
+
 /-- info: 'MathFin.martingale_levyIntegralProcess_eLpNorm_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.martingale_levyIntegralProcess_eLpNorm_le

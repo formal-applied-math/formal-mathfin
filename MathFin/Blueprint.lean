@@ -2363,6 +2363,16 @@ attribute [blueprint "thm:panjer-recursion"
   (`MathFin.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
   MathFin.measureReal_compoundSum_panjer
 
+attribute [blueprint "thm:panjer-mean"
+  (title := "The mean of Panjer's law is Wald's mean")
+  (statement := /-- In the compound Poisson model, with i.i.d. integrable claims $X_i$ in
+  $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \sum_{i<N} X_i$ has
+  $\mathbb E[S] = \sum_s s\,P(S = s)$. The compound Poisson recursion
+  $s\,g(s) = \Lambda\sum_{j=1}^{s} j f(j)\,g(s-j)$ summed over $s$ is a Cauchy product, so the
+  series is $\Lambda\,\mathbb E[X_0]$, which is $\mathbb E[S]$ by Wald's identity. The mean
+  only; the variance is not derived this way. -/)]
+  MathFin.hasSum_mul_measureReal_compoundSum_poisson
+
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
   (statement := /-- In a market with the unit numéraire, the claim paying the asset at $T$ is

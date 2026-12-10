@@ -515,6 +515,13 @@ mathematics (`docs/sources.md`).
   function is the law of the library's `compoundSum` for every `s` (`measureReal_compoundSum_eq`: the
   count conditioned on, and the law of `n` independent claims as the coefficient of `Xˢ` in `Fⁿ`),
   so Panjer's recursion holds for the law of the aggregate loss, and for `IsCompoundPoisson`.
+* `mf-compound-poisson-mean-of-mass-function` (same module), node `thm:panjer-mean`, tagged on
+  `MathFin.hasSum_mul_measureReal_compoundSum_poisson`: in the compound Poisson model with integrable
+  claims in `ℕ` of no size `0`, `𝔼[∑_{i<N} Xᵢ] = ∑ₛ s P(∑_{i<N} Xᵢ = s)`. The compound Poisson recursion
+  `s g(s) = Λ ∑_{j=1}^{s} j f(j) g(s − j)` summed over `s` is a Cauchy product, so the series is
+  `Λ 𝔼[X₀]` (`hasSum_mul_of_recursion`); Wald's identity (`IsCompoundPoisson.integral_compoundSum`,
+  `thm:compound-poisson-wald`) identifies it with `𝔼[S]`. It joins `thm:panjer-recursion` to
+  `thm:compound-poisson-wald`. Mean only; positive integer claims only.
 
 Not proved: the life-table layer of general `lₓ, eₓ` tables (issue #117); for Panjer, claim sizes
 with `f(0) > 0` (a separate argument), and the binomial and negative binomial instances of the
