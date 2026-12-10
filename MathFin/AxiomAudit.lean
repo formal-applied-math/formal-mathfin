@@ -4387,3 +4387,19 @@ Classical.choice, Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactor_measureReal_iInter_default_of_thresholds
+
+/-! ### The survival model; Panjer's recursion for the aggregate loss (#116, #86)
+
+`survive_eq_exp_neg_integral_force` writes the survival probability as the exponential of the
+integrated force of mortality; `measureReal_compoundSum_panjer` is Panjer's recursion for the law
+of the aggregate loss of an `(a, b, 0)` claim count with positive integer claims. -/
+
+/-- info: 'MathFin.survive_eq_exp_neg_integral_force' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.survive_eq_exp_neg_integral_force
+
+/-- info: 'MathFin.measureReal_compoundSum_panjer' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.measureReal_compoundSum_panjer
