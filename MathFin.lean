@@ -41,6 +41,7 @@ public import MathFin.Probability.Discrete.MarkovPathMeasure
 public import MathFin.Probability.Discrete.ExceptionClustering
 public import MathFin.Probability.Discrete.FiniteMarkovChain
 public import MathFin.Probability.Discrete.MarkovPathSpace
+public import MathFin.Probability.Discrete.FiniteMarkovErgodicity
 public import MathFin.Probability.Discrete.MarkovErgodic
 public import MathFin.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,

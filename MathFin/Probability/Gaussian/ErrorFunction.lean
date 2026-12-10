@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Gaussian.NormalQuantile
+public import MathFin.Probability.Gaussian.NormalTail
 
 /-!
 # The error function `erf`, `erfc` and `erfinv`
@@ -90,7 +90,8 @@ lemma erfc_zero : erfc 0 = 1 := by rw [erfc_eq_one_sub_erf, erf_zero, sub_zero]
 /-- `erf` takes values in `(-1, 1)`. -/
 lemma erf_mem_Ioo (x : ℝ) : erf x ∈ Ioo (-1) 1 := by
   have := Phi_mem_Ioo (√2 * x)
-  constructor <;> linarith [this.1, this.2, erf]
+  unfold erf
+  constructor <;> linarith [this.1, this.2]
 
 lemma erfc_mem_Ioo (x : ℝ) : erfc x ∈ Ioo 0 2 := by
   have := erf_mem_Ioo x
@@ -102,7 +103,7 @@ lemma erfc_mem_Ioo (x : ℝ) : erfc x ∈ Ioo 0 2 := by
   fun_prop
 
 @[fun_prop] lemma continuous_erfc : Continuous erfc := by
-  simp only [erfc_eq_one_sub_erf]
+  rw [show erfc = fun x ↦ 1 - erf x from funext erfc_eq_one_sub_erf]
   fun_prop
 
 /-- `erf` is strictly increasing. -/
@@ -130,11 +131,13 @@ lemma tendsto_erf_atBot : Tendsto erf atBot (𝓝 (-1)) := by
 
 lemma tendsto_erfc_atTop : Tendsto erfc atTop (𝓝 0) := by
   have := tendsto_erf_atTop.const_sub 1
-  simpa only [erfc_eq_one_sub_erf, sub_self] using this
+  rw [show erfc = fun x ↦ 1 - erf x from funext erfc_eq_one_sub_erf]
+  simpa only [sub_self] using this
 
 lemma tendsto_erfc_atBot : Tendsto erfc atBot (𝓝 2) := by
   have := tendsto_erf_atBot.const_sub 1
-  simpa only [erfc_eq_one_sub_erf, show (1 : ℝ) - -1 = 2 by norm_num] using this
+  rw [show erfc = fun x ↦ 1 - erf x from funext erfc_eq_one_sub_erf]
+  simpa only [show (1 : ℝ) - -1 = 2 by norm_num] using this
 
 /-- **The derivative of the error function**: `erf' x = (2/√π) e^{-x²}`. -/
 lemma hasDerivAt_erf (x : ℝ) :
@@ -157,8 +160,7 @@ theorem erf_eq_integral (x : ℝ) :
     erf x = 2 / √Real.pi * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2) := by
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := x)
     (fun t _ ↦ hasDerivAt_erf t)
-    ((by fun_prop : Continuous fun t : ℝ ↦ 2 / √Real.pi * Real.exp (-t ^ 2)).intervalIntegrable
-      0 x)
+    (Continuous.intervalIntegrable (by fun_prop) 0 x)
   rw [intervalIntegral.integral_const_mul, erf_zero, sub_zero] at h
   exact h.symm
 
