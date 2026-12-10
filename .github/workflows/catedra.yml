@@ -85,6 +85,31 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Both secrets are tried before the build, so a bad one fails the run in a minute and says
+      # which: the push token must reach this repository with write access, and the Claude token
+      # must answer one turn.
+      - name: Secrets work
+        if: steps.secrets.outputs.ok == 'true' && env.SELFTEST != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          bad=0
+          push=$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push 2>&1 | tr '\n' ' ') || true
+          if [ "$push" != "true " ] && [ "$push" != "true" ]; then
+            echo "::error::MAIN_PR_TOKEN cannot push to $GITHUB_REPOSITORY (GitHub answered: ${push:0:200})"
+            bad=1
+          fi
+          npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude -p "Reply with the single word ok." --max-turns 1 --output-format json \
+            > "$RUNNER_TEMP/ping.json" 2> "$RUNNER_TEMP/ping.err" || true
+          if ! jq -e '.is_error == false' "$RUNNER_TEMP/ping.json" > /dev/null 2>&1; then
+            why=$( (jq -r '.result // empty' "$RUNNER_TEMP/ping.json" 2>/dev/null; cat "$RUNNER_TEMP/ping.err") | tr '\n' ' ' | head -c 300)
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn: $why"
+            bad=1
+          fi
+          exit $bad
+
       - name: Checkout
         if: steps.secrets.outputs.ok == 'true' || env.SELFTEST == 'true'
         uses: actions/checkout@v4
@@ -150,13 +175,15 @@ jobs:
           CHAIR: ${{ steps.pick.outputs.chair }}
           TURNS: ${{ inputs.max_turns || '300' }}
         run: |
-          npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           python3 -m tools.verify.catedra brief "$RUNNER_TEMP/item.json" --model "$MODEL" \
             > "$RUNNER_TEMP/brief.md"
           claude -p "$(cat "$RUNNER_TEMP/brief.md")" --agent "$CHAIR" --model "$MODEL" \
             --max-turns "$TURNS" --permission-mode acceptEdits \
             --allowedTools "Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)" \
             --output-format json > "$RUNNER_TEMP/result.json" || echo "the chair exited with $?"
+          # how the run ended (no transcript: that goes to the lab, not to a public log)
+          jq '{is_error, subtype, num_turns, duration_ms, result: ((.result // "") | .[0:600])}' \
+            "$RUNNER_TEMP/result.json" || head -c 600 "$RUNNER_TEMP/result.json" || true
 
       - name: Deliver
         if: steps.pick.outputs.found == 'true'
