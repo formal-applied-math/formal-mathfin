@@ -193,6 +193,8 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
 -- `IsStochasticIntegral` (Riemann–Stieltjes values, dominated convergence, uniqueness)
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFin.Probability.Brownian.Ito.Filtered.PredictableModification
+public import MathFin.Probability.Brownian.Ito.Filtered.ItoBandMaximal
 public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
@@ -383,6 +385,10 @@ public import MathFin.Probability.Brownian.Reflected.ReflectedODE
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUGaussian
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
+public import MathFin.Probability.Brownian.Reflected.ReflectedProcess
+public import MathFin.Probability.Brownian.Reflected.ReflectedSDEBounds
+public import MathFin.Probability.Brownian.Reflected.ReflectedPicard
+public import MathFin.Probability.Brownian.Reflected.ReflectedLipschitzSDE
 public import MathFin.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation

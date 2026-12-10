@@ -47,6 +47,24 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Scalar reflected Lipschitz SDEs (2026-12-10)
+
+One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,
+module `MathFin/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean`
+(`exists_continuous_reflected_lipschitz_sde`). It advances #702. Proved: for Lipschitz `b`, `σ`,
+a Brownian motion with continuous paths on its natural filtration, any horizon `T` and any
+`x₀ ≥ 0`, the equation `dX = b(X)dt + σ(X)dB + dL` reflected at zero has a strong solution
+(`IsReflectedSDESolution`): a predictable square-integrable `X`, an integrand `H = σ(X)` and a
+process `L`, with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB + L_t` at all `t ≤ T` almost surely at once and
+`L` the Skorokhod regulator of `X − L` (starts at zero, continuous, nondecreasing, keeps `X`
+nonnegative, flat where `X` is positive). The solution has continuous paths on `[0,T]`, and every
+solution agrees with it, with its regulator, at all `t ≤ T` almost surely. The Picard map is the
+predictable reflection of the unreflected path (`reflectedPicardMap`); it contracts in the band
+energy with rate `8 (T L_b² + 4 L_σ²)` (Doob's inequality up to each band, Cauchy–Schwarz for the
+drift, the factor 2 of the Skorokhod map), and has a unique fixed point on every horizon. Not
+proved: the vector equation with floors and caps (node `thm:reflected-sde-solution` stays open),
+one process on all of `ℝ≥0`, arbitrary filtrations, non-Lipschitz coefficients.
+
 ### Strong solutions of Lipschitz SDEs on every horizon, and the Itô integral process as a martingale (2026-12-10)
 
 Two `full` entries in `benchmarks/stochastic_calculus.json`. They advance #312 and #186.

@@ -1640,6 +1640,32 @@
       }
     },
     {
+      "id": "sc-reflected-sde-strong-solution",
+      "name": "Strong Solutions of the Scalar Reflected Lipschitz SDE on Every Horizon, Unique up to Indistinguishability",
+      "description": "For Lipschitz b and sigma, a Brownian motion B with continuous paths on its natural filtration, any horizon T and any x0 >= 0, the SDE dX = b(X) dt + sigma(X) dB + dL reflected at zero has a strong solution (X, L, H): X predictable and square integrable on [0,T], H = sigma(X) a.e., X_t = x0 + int_0^t b(X_s) ds + int_0^t H dB + L_t for all t <= T almost surely at once, and L the Skorokhod regulator of X - L (zero at 0, continuous, nondecreasing, X >= 0, flat where X > 0). X has almost surely continuous paths on [0,T], and every strong solution agrees with it, together with its regulator, at all t <= T almost surely. One horizon at a time, zero floor only, natural filtration; the vector equation with floors and caps is not proved.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.Reflected.ReflectedLipschitzSDE\n\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\n\nopen MeasureTheory ProbabilityTheory MathFin.ReflectedSDE\nopen scoped NNReal\n\n/-- **Strong solutions of the scalar reflected Lipschitz SDE on every horizon, unique up to\nindistinguishability.** For Lipschitz `b`, `σ`, a horizon `T` and `x₀ ≥ 0`, there is a strong solution\n`(X, L, H)` of `dX = b(X)dt + σ(X)dB + dL` reflected at zero, with continuous paths on `[0,T]`, and\nevery strong solution agrees with it, together with its regulator, at all `t ≤ T` almost surely. -/\ntheorem sde_reflected_strong_solution\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ) (x₀ : ℝ)\n    (hx₀ : 0 ≤ x₀) :\n    ∃ (X L : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),\n      IsReflectedSDESolution T hBmeas b σ x₀ X L H ∧\n      (∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) ∧\n      ∀ (X' L' : ℝ≥0 → Ω → ℝ)\n        (H' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),\n        IsReflectedSDESolution T hBmeas b σ x₀ X' L' H' →\n          ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T → X' t ω = X t ω ∧ L' t ω = L t ω :=\n  exists_continuous_reflected_lipschitz_sde hB T hBmeas hBcont hb hσ x₀ hx₀\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "Skorokhod 1961 (reflected diffusions); Lions and Sznitman 1984 (SDEs with reflecting boundary conditions), scalar zero-floor Lipschitz case, pathwise form on every horizon",
+        "citations": [
+          {
+            "key": "Skorokhod1961",
+            "locator": ""
+          },
+          {
+            "key": "LionsSznitman1984",
+            "locator": "Thm 4.1"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. exists_continuous_reflected_lipschitz_sde in MathFin/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean. The Picard map sends Z to the predictable reflection of x0 + the continuous modifications of the drift and of the Ito integral of b(Z), sigma(Z) (reflectedPicardMap); the reflection is the adapted countable running maximum, equal to the Skorokhod regulator on continuous paths and predictable by a modification lemma that needs no completeness of the filtration (exists_predictable_modification). The map contracts in the band energy: the Skorokhod map is 2-Lipschitz in the running supremum, whose L2 norm is bounded by Doob's inequality up to the band for the Ito integral and Cauchy-Schwarz for the drift, giving a Volterra estimate with rate 8(T Lb^2 + 4 Lsigma^2) and a unique fixed point on every horizon (VolterraPicard). A strong solution (IsReflectedSDESolution) has its class fixed by the map, since its regulator is the running maximum of the unreflected path (IsRegulatorOn.eq_runMax), which gives uniqueness of X and L up to indistinguishability. HONEST SCOPE: (i) scalar equation, zero floor only, x0 >= 0: the vector equation with coordinate floors and caps is not proved and the blueprint node thm:reflected-sde-solution stays open; (ii) Brownian motion of the natural filtration (IsPreBrownianReal, continuous paths); (iii) one horizon T at a time; (iv) the notion of solution is the library's: the stochastic integral is the continuous modification of the Ito integral of H, and uniqueness is among such solutions; (v) Lipschitz b and sigma only. Axioms-clean."
+      }
+    },
+    {
       "id": "sc-stochastic-fubini-clm",
       "name": "Stochastic Fubini for a Continuous Linear Stochastic Integral on L2",
       "description": "Let m be a finite measure on S, nu an s-finite measure on a parameter space A, F a Banach space, and I : L2(m) -> F any continuous linear map (the Wiener and Ito integrals are, and are instantiated in sc-stochastic-fubini-wiener and sc-stochastic-fubini-ito; the Levy integral is too, but no Levy instance is stated). Let phi : A -> L2(m) be Bochner integrable with respect to nu, psi : A -> S -> R a family of representatives of phi (each psi u equal m-a.e. to phi u) that is jointly integrable on the product nu x m, and g in L2(m) a representative of the integrated integrand x -> int psi u x d nu(u). Then int I(phi u) d nu(u) = I(g) in F: the parameter integral of the stochastic integrals is the stochastic integral of the parameter integral. An L2-class statement: joint integrability of the representatives and the L2 membership (the class g) of the integrated integrand are hypotheses of the statement, not derived from a pointwise condition on a stochastic-process integrand; no semimartingale or non-L2 integrator is covered.",

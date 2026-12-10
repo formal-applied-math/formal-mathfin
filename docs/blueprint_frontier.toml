@@ -323,6 +323,7 @@ title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or at given floors and caps (the Skorokhod problem), there is a unique continuous adapted solution with its regulator on every horizon (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
 uses = ["thm:sde-strong-solution", "def:brownian-family"]
 area = "probability/brownian"
+core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 
 # ---- the one-trunk hinges (docs/specs/2026-11-07-one-trunk-design.md §5)
 
