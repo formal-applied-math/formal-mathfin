@@ -72,9 +72,9 @@ theorem integral_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleM
 
 /-- **An integrable function whose integral vanishes over every event of a sub-`σ`-algebra has
 zero conditional expectation.** -/
-theorem condExp_eq_zero_of_setIntegral_eq_zero {m : MeasurableSpace Ω}
-    (hm : m ≤ (inferInstance : MeasurableSpace Ω)) {f : Ω → ℝ} (hf : Integrable f P)
-    (h : ∀ F, MeasurableSet[m] F → ∫ ω in F, f ω ∂P = 0) : P[f | m] =ᵐ[P] 0 := by
+theorem condExp_eq_zero_of_setIntegral_eq_zero {α : Type*} {m m₀ : MeasurableSpace α}
+    {μ : @Measure α m₀} [IsFiniteMeasure μ] (hm : m ≤ m₀) {f : α → ℝ} (hf : Integrable f μ)
+    (h : ∀ F, MeasurableSet[m] F → ∫ x in F, f x ∂μ = 0) : μ[f | m] =ᵐ[μ] 0 := by
   symm
   exact ae_eq_condExp_of_forall_setIntegral_eq hm hf (fun _ _ _ ↦ integrableOn_zero)
     (fun F hF _ ↦ by simp [h F hF]) aestronglyMeasurable_zero
