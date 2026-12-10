@@ -433,57 +433,64 @@ theorem tendsto_integral_sum_sq_increment_equipartition (h : JumpDiffusionProces
       tendsto_one_div_add_atTop_nhds_zero_nat.const_mul ((b + Λ * ∫ x, x ∂ν) ^ 2 * (T : ℝ) ^ 2)
   simpa only [add_zero] using h0.const_add ((σ ^ 2 + Λ * ∫ x, x ^ 2 ∂ν) * (T : ℝ))
 
+/-- **The variance of a sum of a function of the increments along an equipartition.** If `X` has
+independent increments, each increment `X_t − X_s` (`s ≤ t`) has a law `μ (t − s)`, and `f` is
+measurable and square-integrable under the law of one step, then along `n + 1` equal steps of
+`[0, T]`, `Var[∑ₖ f(ΔXₖ)] = (n + 1)·Var[f; μ(T/(n + 1))]`: the terms are independent with one law
+(Mathlib's `IndepFun.variance_sum`). -/
+theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℝ≥0 → Ω → ℝ} {μ : ℝ≥0 → Measure ℝ}
+    (hX : ∀ s t, s ≤ t → HasLaw (fun ω ↦ X t ω - X s ω) (μ (t - s)) P)
+    (hind : HasIndepIncrements X P) {f : ℝ → ℝ} (hf : Measurable f) (T : ℝ≥0) (n : ℕ)
+    (hL2 : MemLp f 2 (μ (T / (n + 1)))) :
+    Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),
+        f (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω); P]
+      = (n + 1) * Var[f; μ (T / (n + 1))] := by
+  let t : Fin (n + 2) → ℝ≥0 := fun i ↦ i * T / (n + 1)
+  have ht : Monotone t := fun i j hij ↦ by
+    have : (i : ℕ) ≤ j := hij
+    dsimp only [t]
+    gcongr
+  have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
+      = fun ω ↦ X ((i + 1 : ℕ) * T / (n + 1)) ω - X ((i : ℕ) * T / (n + 1)) ω := rfl
+  have hlaw (i : Fin (n + 1)) : HasLaw (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
+      (μ (T / (n + 1))) P := by
+    rw [hZ i]
+    simpa only [Nat.cast_add, Nat.cast_one] using hasLaw_increment_equipartition hX T n i
+  have hsum : (fun ω ↦ ∑ k ∈ Finset.range (n + 1),
+        f (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω))
+      = ∑ i : Fin (n + 1), fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω) := by
+    funext ω
+    rw [Finset.sum_range, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have e := congrFun (hZ i) ω
+    simp only [Nat.cast_add, Nat.cast_one] at e
+    exact congrArg f e.symm
+  have hv (i : Fin (n + 1)) :
+      Var[fun ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω); P] = Var[f; μ (T / (n + 1))] := by
+    rw [← (hlaw i).map_eq, variance_map hf.aemeasurable (hlaw i).aemeasurable]
+    rfl
+  rw [hsum, IndepFun.variance_sum
+    (X := fun i ω ↦ f (X (t i.succ) ω - X (t i.castSucc) ω)) (s := Finset.univ)
+    (fun i _ ↦ (hlaw i).memLp_comp hL2)
+    (fun i _ j _ hij ↦ (hind (n + 1) t ht).indepFun hij |>.comp hf hf),
+    Finset.sum_congr rfl fun i _ ↦ hv i]
+  simp
+
 /-- **The variance of the realized variance along an equipartition**: over `n + 1` equal steps of
 `[0, T]`, the increments of a jump-diffusion are independent with one law, so the variance of
 `∑ₖ (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²` is `n + 1` times the variance of the square of the
 log-return over one step (`variance_sq_jumpDiffusionIncrementLaw`, the sum of the variances of
-independent terms, Mathlib's `IndepFun.variance_sum`). -/
+independent terms, `variance_sum_comp_increment_equipartition`). -/
 theorem variance_sum_sq_increment_equipartition (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     [IsProbabilityMeasure ν] (hν : 0 ∈ interior (integrableExpSet id ν)) (T : ℝ≥0) (n : ℕ) :
     Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),
         (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2; P]
       = (n + 1) * Var[fun y ↦ y ^ 2; jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))] := by
   haveI := h.isProbabilityMeasure
-  let t : Fin (n + 2) → ℝ≥0 := fun i ↦ i * T / (n + 1)
-  have ht : Monotone t := fun i j hij ↦ by
-    have : (i : ℕ) ≤ j := hij
-    dsimp only [t]
-    gcongr
-  have hind := h.hasIndepIncrements (n + 1) t ht
-  have hsucc (i : Fin (n + 1)) : t i.succ = (((i : ℕ) : ℝ≥0) + 1) * T / (n + 1) := by
-    simp [t, Fin.val_succ]
-  have hcast (i : Fin (n + 1)) : t i.castSucc = ((i : ℕ) : ℝ≥0) * T / (n + 1) := by
-    simp [t]
-  have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
-      = fun ω ↦ X ((((i : ℕ) : ℝ≥0) + 1) * T / (n + 1)) ω
-          - X (((i : ℕ) : ℝ≥0) * T / (n + 1)) ω := by
-    rw [hsucc i, hcast i]
-  have hlaw (i : Fin (n + 1)) : HasLaw (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
-      (jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))) P := by
-    rw [hZ i]
-    exact hasLaw_increment_equipartition h.law T n i
-  have hsq : MemLp (fun y : ℝ ↦ y ^ 2) 2
-      (jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))) :=
-    memLp_two_sq_jumpDiffusionIncrementLaw b σ Λ hν _
-  have hmeas : Measurable fun y : ℝ ↦ y ^ 2 := by fun_prop
-  have hsum : (fun ω ↦ ∑ k ∈ Finset.range (n + 1),
-        (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2)
-      = ∑ i : Fin (n + 1), fun ω ↦ (X (t i.succ) ω - X (t i.castSucc) ω) ^ 2 := by
-    funext ω
-    rw [Finset.sum_range, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    exact (congrArg (· ^ 2) (congrFun (hZ i) ω)).symm
-  have hv (i : Fin (n + 1)) :
-      Var[fun ω ↦ (X (t i.succ) ω - X (t i.castSucc) ω) ^ 2; P]
-        = Var[fun y : ℝ ↦ y ^ 2; jumpDiffusionIncrementLaw b σ Λ ν (T / (n + 1))] := by
-    rw [← (hlaw i).map_eq, variance_map hmeas.aemeasurable (hlaw i).aemeasurable]
-    rfl
-  rw [hsum, IndepFun.variance_sum
-    (X := fun i ω ↦ (X (t i.succ) ω - X (t i.castSucc) ω) ^ 2) (s := Finset.univ)
-    (fun i _ ↦ (hlaw i).memLp_comp hsq)
-    (fun i _ j _ hij ↦ (hind.indepFun hij).comp hmeas hmeas),
-    Finset.sum_congr rfl fun i _ ↦ hv i]
-  simp
+  exact variance_sum_comp_increment_equipartition (f := fun y : ℝ ↦ y ^ 2)
+    (μ := jumpDiffusionIncrementLaw b σ Λ ν) h.law
+    h.hasIndepIncrements (by fun_prop) T n (memLp_two_sq_jumpDiffusionIncrementLaw b σ Λ hν _)
 
 /-- **The realized variance does not concentrate at the jump-diffusion rate**: along the
 equipartition of `[0, T]`, `Var[∑ₖ (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²] → Λ𝔼[J⁴]T`. It is

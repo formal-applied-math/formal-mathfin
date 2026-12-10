@@ -46,7 +46,7 @@ options, JEL G13, MSC 91G20
 
 namespace MathFin
 
-open MeasureTheory Set Real
+open MeasureTheory ProbabilityTheory Set Real
 open scoped NNReal
 
 /-- **The log contract of a jump-diffusion price as a strip of options.** For `S > 0`, `κ > 0`, a
@@ -98,7 +98,7 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
     simp
   have e1 : ∫ y, y ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y)
       = S * rexp ((b + σ ^ 2 / 2 + Λ * (∫ x, rexp x ∂ν - 1)) * τ) := by
-    rw [integral_map hf.aemeasurable measurable_id.aestronglyMeasurable, integral_const_mul,
+    rw [integral_map hf.aemeasurable measurable_id'.aestronglyMeasurable, integral_const_mul,
       integral_exp_jumpDiffusionIncrementLaw b σ Λ hE τ]
   have e2 (K : ℝ) : ∫ y, max (K - y) 0 ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).map
       fun y ↦ S * rexp y) = rexp (r * τ) * jumpDiffusionPutPrice S K r b σ Λ ν τ := by
@@ -122,6 +122,6 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
     exact integral_congr_ae (Filter.Eventually.of_forall fun K ↦ by ring)
   simp_rw [e2, e3] at h
   rw [e0, e1, c2, c3] at h
-  exact h
+  linarith
 
 end MathFin
