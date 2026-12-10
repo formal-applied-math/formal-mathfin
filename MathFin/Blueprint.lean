@@ -1744,8 +1744,8 @@ attribute [blueprint "thm:merton-risk-neutral-drift"
   \kappa$ (`integral_exp_mertonJump`), the compensation $r - \lambda\kappa$. -/)]
   MathFin.JumpDiffusionProcess.martingale_iff
 
-attribute [blueprint "thm:kou-jump-diffusion"
-  (title := "Kou double-exponential jump-diffusion")
+attribute [blueprint "thm:kou-jump-mgf"
+  (title := "Kou jump law: moment-generating function and compensator")
   (statement := /-- For a jump-diffusion whose jump $J$ is double-exponential, $\mathrm{Exp}(\eta_1)$
   with probability $p$ and $-\mathrm{Exp}(\eta_2)$ with probability $1 - p$, the log-return over
   a period $\tau$ has the exponential moment $e^{\kappa(u)\tau}$ for $-\eta_2 < u < \eta_1$,
@@ -1754,7 +1754,7 @@ attribute [blueprint "thm:kou-jump-diffusion"
   exactly at the compensated drift $b = r - \sigma^2/2 - \Lambda\zeta$ with $\zeta =
   p\eta_1/(\eta_1 - 1) + (1 - p)\eta_2/(\eta_2 + 1) - 1$
   (`JumpDiffusionProcess.martingale_iff_kou`). Kou's closed-form call price, a Poisson mixture
-  with Hh-function terms, is not proved. -/)]
+  with Hh-function terms (`thm:kou-jump-diffusion`), is not proved. -/)]
   MathFin.integral_exp_mul_jumpDiffusionIncrementLaw_kou
 
 attribute [blueprint "thm:variance-swap-jump-bias"
