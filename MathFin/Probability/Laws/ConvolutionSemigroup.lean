@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import Mathlib.Probability.HasLaw
 public import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.Probability.Independence.CharacteristicFunction
@@ -133,10 +134,8 @@ lemma levyPred_eq_zero_or (I : Finset ℝ≥0) (s : ℝ≥0) :
 
 /-- The gaps of a finite set of times add up to its largest element. -/
 lemma sum_levyGap (K : Finset ℝ≥0) : ∑ s ∈ K, levyGap K s = K.sup id := by
-  induction K using Finset.induction_on_max with
-  | h0 => simp
-  | step a s hs ih =>
-    have ha : a ∉ s := fun h ↦ lt_irrefl _ (hs a h)
+  refine Finset.induction_on_max K (by simp) fun a s hs ih ↦ ?_
+  · have ha : a ∉ s := fun h ↦ lt_irrefl _ (hs a h)
     have hle : s.sup id ≤ a := Finset.sup_le fun x hx ↦ (hs x hx).le
     have h1 : levyGap (insert a s) a = a - s.sup id := by
       have : (insert a s).filter (· < a) = s := by
@@ -197,7 +196,7 @@ lemma sum_levyGap_Ioc (I : Finset ℝ≥0) {a b : ℝ≥0} (ha : a = 0 ∨ a ∈
       (Finset.le_sup (f := id) (mem_filter.2 ⟨hb, le_rfl⟩))
   have ha' : (I.filter (· ≤ a)).sup id = a := by
     rcases ha with rfl | ha
-    · exact le_antisymm (Finset.sup_le fun x hx ↦ (mem_filter.1 hx).2) (zero_le _)
+    · exact le_antisymm (Finset.sup_le fun x hx ↦ (mem_filter.1 hx).2) bot_le
     · exact le_antisymm (Finset.sup_le fun x hx ↦ (mem_filter.1 hx).2)
         (Finset.le_sup (f := id) (mem_filter.2 ⟨ha, le_rfl⟩))
   have h1 := sum_levyGap_filter_le I b
@@ -263,7 +262,7 @@ noncomputable def levyCumsum (I : Finset ℝ≥0) : (I → ℝ) →L[ℝ] (I →
   map_smul' c x := by
     funext t
     simp [mul_sum]
-  cont := continuous_pi fun t ↦ continuous_finset_sum _ fun s _ ↦ continuous_apply s
+  cont := by fun_prop
 
 lemma levyCumsum_apply (I : Finset ℝ≥0) (δ : I → ℝ) (t : I) :
     levyCumsum I δ t = ∑ s ∈ univ.filter (· ≤ t), δ s := rfl
@@ -275,7 +274,7 @@ noncomputable def levyFDD (μ : ℝ≥0 → Measure ℝ) (I : Finset ℝ≥0) : 
   (levyIncrements μ I).map (levyCumsum I)
 
 /-- The indicator of the times of `I` from `s` on: the cumulative sum of the increment at `s`. -/
-def levyTail (I : Finset ℝ≥0) (s : ℝ≥0) : I → ℝ := fun t ↦ if s ≤ t then 1 else 0
+noncomputable def levyTail (I : Finset ℝ≥0) (s : ℝ≥0) : I → ℝ := fun t ↦ if s ≤ t then 1 else 0
 
 lemma levyCumsum_single (I : Finset ℝ≥0) (s : I) :
     levyCumsum I (Pi.single s 1) = levyTail I s := by
@@ -289,15 +288,16 @@ lemma charFunDual_real (ν : Measure ℝ) (K : StrongDual ℝ ℝ) :
     simp only [smul_eq_mul, mul_one] at this
     rw [this, mul_comm]
   rw [charFunDual_apply, charFun_apply_real]
-  simp_rw [hK]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  rw [hK x]
   push_cast
-  rfl
+  ring_nf
 
 lemma IsConvolutionSemigroup.isProbabilityMeasure_levyFDD {μ : ℝ≥0 → Measure ℝ}
     (h : IsConvolutionSemigroup μ) (I : Finset ℝ≥0) : IsProbabilityMeasure (levyFDD μ I) := by
   haveI : ∀ s : I, IsProbabilityMeasure (μ (levyGap I s)) := fun s ↦ h.isProbabilityMeasure _
   unfold levyFDD levyIncrements
-  exact Measure.isProbabilityMeasure_map (levyCumsum I).continuous.measurable.aemeasurable
+  exact isProbabilityMeasure_map (levyCumsum I).continuous.measurable.aemeasurable
 
 /-- **The characteristic function of the finite-dimensional law**: for `L` a continuous linear
 functional of the values at the times `I`, `charFunDual (levyFDD μ I) L` is the product over
@@ -339,7 +339,7 @@ theorem map_restrict_levyFDD {μ : ℝ≥0 → Measure ℝ} (h : IsConvolutionSe
     rfl
   rw [hR, charFunDual_map, charFunDual_levyFDD h, charFunDual_levyFDD h]
   simp only [ContinuousLinearMap.comp_apply, levyRestrict_levyTail]
-  refine prod_charFun_cells h I J (levyPred J) id ?_ (fun v hv ↦ hJI hv) ?_ ?_ ?_
+  refine prod_charFun_cells h I J (levyPred J) id ?_ (fun v hv ↦ hJI hv) ?_ ?_
     (fun v ↦ L (levyTail J v)) (fun s ↦ L (levyTail J s)) ?_ ?_
   · exact fun v _ ↦ (levyPred_eq_zero_or J v).imp_right fun hp ↦ hJI hp.1
   · exact fun v _ ↦ levyPred_le J v
@@ -397,7 +397,7 @@ def pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) (ω : ℝ≥0 → ℝ
 
 lemma measurable_pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) :
     Measurable (pathIncrements t) :=
-  measurable_pi_lambda _ fun _ ↦ (measurable_pi_apply _).sub (measurable_pi_apply _)
+  measurable_pi_iff.2 fun _ ↦ (measurable_pi_apply _).sub (measurable_pi_apply _)
 
 /-- The indicator, as a real, of a cell `(a, b]`: for `a ≤ b` the difference of the indicators of
 `s ≤ b` and `s ≤ a`. -/
@@ -500,8 +500,10 @@ lemma map_increment (h : IsConvolutionSemigroup μ) [IsProbabilityMeasure P]
 lemma iIndepFun_increments (h : IsConvolutionSemigroup μ) [IsProbabilityMeasure P]
     (hP : IsProjectiveLimit P (levyFDD μ)) {n : ℕ} {t : Fin (n + 1) → ℝ≥0} (ht : Monotone t) :
     iIndepFun (fun (i : Fin n) (ω : ℝ≥0 → ℝ) ↦ ω (t i.succ) - ω (t i.castSucc)) P := by
-  refine (iIndepFun_iff_charFunDual_pi fun i ↦
-    ((measurable_pi_apply _).sub (measurable_pi_apply _)).aemeasurable).2 fun L ↦ ?_
+  have hX : ∀ i : Fin n, AEMeasurable
+      (fun ω : ℝ≥0 → ℝ ↦ ω (t i.succ) - ω (t i.castSucc)) P := fun i ↦
+    ((measurable_pi_apply _).sub (measurable_pi_apply _)).aemeasurable
+  refine (iIndepFun_iff_charFunDual_pi hX).2 fun L ↦ ?_
   refine (charFunDual_map_increments h hP ht L).trans (prod_congr rfl fun i _ ↦ ?_)
   refine Eq.trans ?_ (charFunDual_map_increment h hP ht i _).symm
   simp
