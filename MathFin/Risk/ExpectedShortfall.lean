@@ -117,7 +117,7 @@ lemma integrableOn_max_valueAtRisk_sub (hX : Integrable X P) (c : ℝ) :
 private lemma setIntegral_valueAtRisk_sub (hX : Integrable X P) (hα : α ∈ Ioo 0 1) (c : ℝ) :
     ∫ u in Ioo α 1, (valueAtRisk X P u - c) =
       (∫ u in Ioo α 1, valueAtRisk X P u) - (1 - α) * c := by
-  rw [integral_sub ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))
+  rw [integral_sub (integrableOn_valueAtRisk_Ioo hX hα)
     (integrableOn_const (by simp)), setIntegral_const, Real.volume_real_Ioo_of_le hα.2.le,
     smul_eq_mul]
 

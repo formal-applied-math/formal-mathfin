@@ -49,7 +49,6 @@ Limit theorems for the quantile layer of `Probability/Laws/Quantile.lean`.
 
 ## Main results
 
-* `cdf_map_eq_measureReal`: the CDF of a pushforward law.
 * `tendsto_quantile_of_tendsto_probabilityMeasure`, `tendsto_quantile_of_tendstoInDistribution`:
   quantiles converge along weak convergence, at continuity points of the limit quantile function.
 * `tendsto_quantile_of_tendsto_ae`: quantiles converge along almost-sure convergence to a limit
@@ -76,11 +75,6 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-
-/-- The CDF of the law of `X` at `x` is the probability of `{X ≤ x}`. -/
-lemma cdf_map_eq_measureReal [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : AEMeasurable X P)
-    (x : ℝ) : cdf (P.map X) x = P.real (X ⁻¹' Iic x) := by
-  rw [cdf_eq_real, map_measureReal_apply_of_aemeasurable hX measurableSet_Iic]
 
 /-! ### Quantiles along almost-sure convergence -/
 
