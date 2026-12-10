@@ -159,7 +159,7 @@ lemma jumpQV_ae_eq (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) :
 theorem integrable_jumpQV (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) :
     Integrable (jumpQV N V) P :=
   (integrable_finsetSum _ fun ba hba ↦ integrable_finsetSum _ fun bb hbb ↦
-    (integral_pair_count N V hba hbb).1).congr (jumpQV_ae_eq N V).symm
+    (integral_pair_count N V hba hbb).1).congr ((jumpQV_ae_eq N V).mono fun _ h ↦ h.symm)
 
 /-- **The mean of the realized jump quadratic variation** as the double box sum
 `∑_{a,b} 𝔼[φ_a φ_b] · ν̂(box a ∩ box b)`. -/
