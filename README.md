@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1025 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 975 are proved in
+The [corpus](docs/glossary.md#corpus) records 1026 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 976 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 31 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -156,6 +156,10 @@ Raphael Coelho maintains the library, with contributions from:
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
   theorem that the one-period Kyle equilibrium is unique.
+- [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
+  conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
+  by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
+  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
 - [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
   boundary, and the SVI polynomial-sign certificate, ported from his
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
@@ -165,9 +169,6 @@ Raphael Coelho maintains the library, with contributions from:
   [MindFormal](https://github.com/anoopmenon9/mindformal).
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
-- [Tasqo](https://github.com/Tasqo): implied volatility at large strikes and Piterbarg's
-  conjecture in the form of Gulisashvili's formula (55) (his theorem, the criterion by sharp rises
-  of the scale and a counterexample), and the market of a value revealed at a random time.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.

@@ -5,6 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Probability.Brownian.SDE.GyongyMimicry
 public import MathFin.Models.ModelFree.CallSpreadDigital
@@ -610,14 +611,14 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
 
 ## Proved
 
-* `abs_call_payoff_sub_le`, `tendsto_call_spread` — imported from
+* `tendsto_call_spread` — imported from
   `MathFin.Models.ModelFree.CallSpreadDigital` (they live there; this module consumes them).
 * `strikeDeriv_callSurface_eq_neg_tail` — converse Breeden–Litzenberger, first order:
   `∂_K C(s, K) = −P(X_s > K)` wherever the strike derivative exists.
 * `strikeDeriv2_callSurface_nonneg` — `C_KK ≥ 0` on the window.
 * `law_Ioc_eq_ofReal_integral`, `law_restrict_eq_withDensity` — on every `Ioc p q` inside the
   window, `law(X_t)` *is* `C_KK · Leb` (FTC + `Measure.ext_of_Ioc`).
-* `continuous_callSurface` — `K ↦ C(s, K)` is continuous (proved via a `1`-Lipschitz bound).
+* `continuous_callSurface` — `K ↦ C(s, K)` is continuous (`continuous_integral_call`).
 * `hasDerivAt_integral_mul_callSurface` — `d/ds ∫ψ C(s, ·) = ∫ψ C_T(t, ·)` (dominated
   differentiation under the integral).
 * `dupire_ae_window`, **`dupire_ae`** — a.e. on `{X_t ∈ window}`,
@@ -749,19 +750,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
   {X : ℝ≥0 → Ω → ℝ}
 
 /-- `K ↦ C(s, K)` is continuous. Proof route: the payoff is `1`-Lipschitz
-(`abs_call_payoff_sub_le`), so the surface is `1`-Lipschitz
-(`LipschitzWith.of_dist_le_mul`); the Lipschitz bound is the proof's engine, not a conclusion
-of this statement, which exposes `Continuous` only. -/
+(`abs_call_payoff_sub_le`), so the surface is Lipschitz in the strike, which is
+`continuous_integral_call` for the time-`s` marginal; only `Continuous` is exposed here. -/
 theorem continuous_callSurface {s : ℝ} (hX : Integrable (X (Real.toNNReal s)) μ) :
-    Continuous (callSurface μ X s) := by
-  have hcall (k : ℝ) : Integrable (fun ω => max (X (Real.toNNReal s) ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
-  refine (LipschitzWith.of_dist_le_mul (K := 1) fun K₁ K₂ => ?_).continuous
-  rw [Real.dist_eq, Real.dist_eq, callSurface, callSurface, ← integral_sub (hcall K₁) (hcall K₂)]
-  have h := norm_integral_le_of_norm_le_const (μ := μ) (C := |K₁ - K₂|)
-    (f := fun ω => max (X (Real.toNNReal s) ω - K₁) 0 - max (X (Real.toNNReal s) ω - K₂) 0)
-    (ae_of_all _ fun ω => abs_call_payoff_sub_le (X (Real.toNNReal s) ω) K₁ K₂)
-  simpa using h
+    Continuous (callSurface μ X s) :=
+  continuous_integral_call hX
 
 /-- **Maturity derivative under the strike integral.** If `s ↦ C(s, K)` has derivative
 `C_T(s, K)` on the rectangle `Ioo (t − ε) (t + ε) × Ioo a b`, jointly continuous there, and
@@ -1253,7 +1246,7 @@ theorem driftTail_linear {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [Is
       rw [max_eq_right (by linarith [not_lt.1 h])]
       ring
   have hset : MeasurableSet {ω | K < Y ω} := measurableSet_lt measurable_const hXm
-  have hc : Integrable (fun ω => max (Y ω - K) 0) μ := (hX.sub (integrable_const K)).pos_part
+  have hc : Integrable (fun ω => max (Y ω - K) 0) μ := integrable_call hX K
   have hi : Integrable (fun ω => (if K < Y ω then (1 : ℝ) else 0)) μ :=
     Integrable.of_bound
       (Measurable.ite hset measurable_const measurable_const).aestronglyMeasurable 1

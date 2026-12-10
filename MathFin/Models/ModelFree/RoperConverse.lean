@@ -9,7 +9,6 @@ public import MathFin.Init
 public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Measure.Stieltjes
 public import MathFin.Models.ModelFree.MarketCallPrice
 public import MathFin.Pricing.OneDateMarket
@@ -36,8 +35,8 @@ asset to a call price function, is `Market.IsPricingMeasure.isNormalizedCallPric
 
 * `ConvexOn.continuousWithinAt_Ici_rightDeriv`: the right derivative of a convex function on an
   open set is right-continuous.
-* `IsNormalizedCallPrice.exists_measure`: a normalised call price function is `K ↦ ∫ (x - K)⁺ dμ`
-  for a probability measure `μ` on `[0, ∞)` of mean one.
+* `IsNormalizedCallPrice.exists_measure`: a normalised call price function agrees on `K > 0` with
+  `callTransform μ` for a probability measure `μ` on `[0, ∞)` of mean one.
 * `exists_market_of_isNormalizedCallPrice`: **Roper's converse.** A market with unit numéraire,
   a nonnegative asset of forward one at time one and a pricing measure, under which the claim
   paying the asset is worth `1` and the call at every strike `K > 0` is worth `C K`.
@@ -253,25 +252,14 @@ theorem exists_measure_tail :
     ring
 
 /-- **Layer cake for the call.** A measure with upper tail `-C'₊` prices the call at `K > 0` at
-`C K`: `μ {t < (x - K)⁺} = μ (Ioi (K + t)) = -C'₊ (K + t)`, integrated over `t > 0`. -/
+`C K`: the call is the integral of the tail (`lintegral_Ioi_measure_Ioi`), `∫_K^∞ μ (u, ∞) du`,
+which is `∫_0^∞ -C'₊ (K + t) dt` after the shift `u = K + t`. -/
 theorem lintegral_call_of_tail {μ : Measure ℝ}
     (htail : ∀ y > 0, μ (Ioi y) = ENNReal.ofReal (-derivWithin C (Ioi y) y)) {K : ℝ} (hK : 0 < K) :
     ∫⁻ x, ENNReal.ofReal (max (x - K) 0) ∂μ = ENNReal.ofReal (C K) := by
-  rw [lintegral_eq_lintegral_meas_lt μ (f := fun x : ℝ ↦ max (x - K) 0)
-    (ae_of_all _ fun x ↦ le_max_right _ _)
-    (by fun_prop : Measurable fun x : ℝ ↦ max (x - K) 0).aemeasurable]
-  have hset (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) : μ {a | t < max (a - K) 0}
-      = ENNReal.ofReal (-derivWithin C (Ioi (K + t)) (K + t)) := by
-    have ht' : 0 < t := ht
-    have : {a : ℝ | t < max (a - K) 0} = Ioi (K + t) := by
-      ext a
-      simp only [mem_ofPred_eq, mem_Ioi, lt_max_iff]
-      constructor
-      · rintro (h | h) <;> linarith
-      · intro h
-        exact .inl (by linarith)
-    rw [this, htail _ (by linarith)]
-  rw [setLIntegral_congr_fun measurableSet_Ioi hset]
+  rw [← lintegral_Ioi_measure_Ioi,
+    setLIntegral_congr_fun measurableSet_Ioi fun u (hu : u ∈ Ioi K) ↦ htail u (hK.trans hu),
+    ← lintegral_Ioi_add_left (fun u ↦ ENNReal.ofReal (-derivWithin C (Ioi u) u)) K]
   obtain ⟨hint, hval⟩ := hC.integral_neg_rightDeriv hK
   have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))]
       fun t ↦ -derivWithin C (Ioi (K + t)) (K + t) :=
@@ -280,12 +268,13 @@ theorem lintegral_call_of_tail {μ : Measure ℝ}
   rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, hval]
 
 /-- **Every normalised call price function is the call price function of a law.** There is a
-probability measure `μ` on `[0, ∞)` with finite mean one such that `C K = ∫ (x - K)⁺ dμ` for
-every `K > 0`. The mean is the limit of the calls at `K ↓ 0` (monotone convergence), and the law
+probability measure `μ` on `[0, ∞)` with finite mean one such that
+`C K = callTransform μ K = ∫ (x - K)⁺ dμ` for every `K > 0`. The mean is the limit of the calls at
+`K ↓ 0` (monotone convergence), and the law
 need not be supported on `(0, ∞)`: it has an atom at `0` of mass `1 + C'₊ (0⁺)`. -/
 theorem exists_measure :
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Iio 0) = 0 ∧ Integrable id μ ∧
-      ∫ x, x ∂μ = 1 ∧ ∀ K > 0, ∫ x, max (x - K) 0 ∂μ = C K := by
+      ∫ x, x ∂μ = 1 ∧ ∀ K > 0, callTransform μ K = C K := by
   obtain ⟨μ, hprob, hneg, htail⟩ := hC.exists_measure_tail
   have hae : 0 ≤ᵐ[μ] fun x : ℝ ↦ x :=
     (measure_eq_zero_iff_ae_notMem.1 hneg).mono fun x hx ↦ not_lt.1 hx
@@ -315,7 +304,7 @@ theorem exists_measure :
       (by rw [hmean]; exact ENNReal.one_lt_top)⟩, ?_, fun K hK ↦ ?_⟩
   · rw [integral_eq_lintegral_of_nonneg_ae hae aestronglyMeasurable_id, hmean]
     simp
-  · rw [integral_eq_lintegral_of_nonneg_ae (f := fun x : ℝ ↦ max (x - K) 0)
+  · rw [callTransform, integral_eq_lintegral_of_nonneg_ae (f := fun x : ℝ ↦ max (x - K) 0)
       (ae_of_all _ fun x ↦ le_max_right _ _)
       (by fun_prop : Measurable fun x : ℝ ↦ max (x - K) 0).aestronglyMeasurable,
       hC.lintegral_call_of_tail htail hK, ENNReal.toReal_ofReal (hCnn hK)]
@@ -355,7 +344,7 @@ theorem exists_market_of_isNormalizedCallPrice {C : ℝ → ℝ} (hC : IsNormali
   · exact Market.isPricingMeasure_oneDate Measure.AbsolutelyContinuous.rfl
       Measure.AbsolutelyContinuous.rfl hXint (by simpa using hXmean)
   · simpa [hM, Market.price_pay_obs_oneDate] using hXmean
-  · rw [hM, Market.price_europeanCall_oneDate, ← hcall k hk]
+  · rw [hM, Market.price_europeanCall_oneDate, ← hcall k hk, callTransform]
     simp only [neg_zero, zero_mul, Real.exp_zero, one_mul]
     refine integral_congr_ae (.of_forall fun ω ↦ ?_)
     rcases le_total ω 0 with h | h

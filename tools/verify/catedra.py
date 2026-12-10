@@ -1,7 +1,8 @@
-"""The cátedra's state in the catalogue: pins, Referee verdicts, attempts, and the next chair.
+"""The cátedra's state in the catalogue: pins, Referee verdicts, the attempt log, and the next chair.
 
 The cátedra (`docs/specs/2026-11-20-catedra-design.md`) is six agent chairs working the
-open-problem catalogue, `docs/research-problems/problems.json`. Three record fields carry its
+open-problem catalogue, `docs/research-problems/problems.json`, and the library's ready issues
+(`docs/specs/2026-12-09-research-program-design.md` §3.3). Two record fields and one log carry its
 state:
 
 - `formalization.lean_statement.pinned`: the merge that pinned the Lean statement
@@ -10,16 +11,28 @@ state:
   why, and that pull request updates the hash; `check` fails on any other change.
 - `review.referee`: the Referee's verdict on faithfulness (`faithful`,
   `faithful_with_narrowing`, `not_faithful`), its `date` and the `comment` URL.
-- `attempts`: how many times each chair has worked the problem.
+- the attempt log, `docs/research-problems/attempts.jsonl`: one row per chair run, successes and
+  failures alike (`load_attempts`, `attempt_problems`). A record holds no attempt count: it is
+  read off the log (`attempt_counts`).
 
 Every stated problem also has a comparator config, `comparator/<id>.json`, which `lake comparator`
 reads once a solution module exists (`.github/workflows/comparator.yml`).
 
-`next_chair` is the rule the `/catedra` skill follows. `check` holds the fields to their shapes.
+`next_chair` is the rule the `/catedra` skill follows for a record, and `issue_chair` the rule for
+a ready library issue; `next` lists both. `check` holds the fields and the log to their shapes.
+
+The scheduled runner (`.github/workflows/catedra.yml`) is three commands: `pick` chooses one work
+item for a chair it can run on a GitHub runner (`RUNNER_CHAIRS`), the least-attempted first;
+`brief` writes the task the chair is given; `log` appends the run's row to the attempt log.
 
     python3 -m tools.verify.catedra status MF-OP-017
     python3 -m tools.verify.catedra check
     python3 -m tools.verify.catedra hash MF-OP-017
+    python3 -m tools.verify.catedra next [--issues FILE]
+    python3 -m tools.verify.catedra pick [--chairs prover,formalizer] [--target ID] [--issues FILE]
+    python3 -m tools.verify.catedra brief ITEM.json --model M
+    python3 -m tools.verify.catedra log --chair C --model M --target T --issue N --outcome O \
+        --note TEXT [--tokens N] [--link URL]
 """
 
 from __future__ import annotations
@@ -28,15 +41,34 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
+import sys
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
+from . import blueprint_issues as bi
 from . import research_problems as rp
 
 CHAIRS = ("scout", "formalizer", "referee", "prover", "disprover", "builder")
 VERDICTS = frozenset({"faithful", "faithful_with_narrowing", "not_faithful"})
 FRONTIER = Path("MathFinFrontier")
 COMPARATOR = Path("comparator")
+ATTEMPTS = Path("docs/research-problems/attempts.jsonl")
+# statement: a Lean statement drafted; verdict: a Referee judgment; plan: a lemma plan;
+# proof: a kernel-checked proof; partial: a conditional theorem or a reduction; numerics: a
+# computation; counterexample: a counterexample; gap: a gap found in a claimed proof;
+# nothing: a run that produced nothing usable (failures are logged as carefully as successes).
+OUTCOMES = ("statement", "verdict", "plan", "proof", "partial", "numerics", "counterexample",
+            "gap", "nothing")
+ATTEMPT_KEYS = frozenset({"date", "chair", "model", "target", "issue", "outcome", "tokens",
+                          "link", "note"})
 REFEREE_ROUNDS = 2  # a not-faithful verdict goes back to the Formalizer twice, then to the maintainer
+# The chairs a GitHub runner can run: Lean work against the library. The Scout reads the private
+# corpus and the Disprover's numerics live in the lab, so both run interactively.
+RUNNER_CHAIRS = ("prover", "formalizer", "referee", "builder")
+REPORT = Path("catedra-report.json")      # what the chair says it produced: outcome and note
+COMMENT = Path("catedra-comment.md")      # the chair's comment for the issue
 
 
 def declaration(name: str, root: Path = FRONTIER) -> tuple[Path, str] | None:
@@ -57,12 +89,87 @@ def module_of(path: Path) -> str:
     return ".".join(path.with_suffix("").parts)
 
 
-def next_chair(r: dict) -> tuple[str | None, str]:
-    """The chair that works the record next, and why."""
+def load_attempts(path: Path = ATTEMPTS) -> list[dict]:
+    """The attempt log: one row per chair run, in file order."""
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
+def attempt_counts(log: list[dict]) -> dict[str, Counter]:
+    """Per target (a record id or `#<issue>`), the number of runs of each chair."""
+    out: dict[str, Counter] = {}
+    for row in log:
+        out.setdefault(row["target"], Counter())[row["chair"]] += 1
+    return out
+
+
+def referee_rounds(log: list[dict], rid: str) -> int:
+    """How many times the Referee has given a verdict on the record."""
+    return sum(row["target"] == rid and row["chair"] == "referee" and row["outcome"] == "verdict"
+               for row in log)
+
+
+def attempt_problems(log: list[dict], records: list[dict]) -> list[str]:
+    """What is wrong with the attempt log's rows, as messages."""
+    by_id = {r["id"]: r for r in records}
+    out = []
+    for i, row in enumerate(log, 1):
+        at = f"attempts.jsonl:{i}"
+        if set(row) != ATTEMPT_KEYS:
+            out.append(f"{at}: keys must be exactly {sorted(ATTEMPT_KEYS)}, got {sorted(row)}")
+            continue
+        try:
+            date.fromisoformat(row["date"])
+        except (TypeError, ValueError):
+            out.append(f"{at}: date `{row['date']}` is not YYYY-MM-DD")
+        if row["chair"] not in CHAIRS:
+            out.append(f"{at}: chair `{row['chair']}` (chairs are {', '.join(CHAIRS)})")
+        if row["outcome"] not in OUTCOMES:
+            out.append(f"{at}: outcome `{row['outcome']}` (outcomes are {', '.join(OUTCOMES)})")
+        if row["model"] is not None and not (isinstance(row["model"], str) and row["model"]):
+            out.append(f"{at}: model is a model id or null")
+        tokens = row["tokens"]
+        if tokens is not None and not (isinstance(tokens, int) and not isinstance(tokens, bool)
+                                       and tokens >= 0):
+            out.append(f"{at}: tokens is a count or null")
+        if row["link"] is not None and not (isinstance(row["link"], str)
+                                            and row["link"].startswith("https://")):
+            out.append(f"{at}: link is an https URL or null")
+        if not isinstance(row["note"], str) or not row["note"].strip():
+            out.append(f"{at}: note is a short factual string")
+        target, issue = row["target"], row["issue"]
+        if issue is not None and not (isinstance(issue, int) and not isinstance(issue, bool)
+                                      and issue > 0):
+            out.append(f"{at}: issue is an issue number or null")
+        elif target in by_id:
+            if issue not in (None, by_id[target].get("issue_number")):
+                out.append(f"{at}: issue #{issue} is not the issue of {target}")
+        elif re.fullmatch(r"#[1-9][0-9]*", str(target)):
+            if issue != int(target[1:]):
+                out.append(f"{at}: target {target} needs issue {target[1:]}, got {issue}")
+        else:
+            out.append(f"{at}: target `{target}` is neither a record id nor `#<issue>`")
+    return out
+
+
+def next_chair(r: dict, log: list[dict] = ()) -> tuple[str | None, str]:
+    """The chair that works the record next, and why. `log` is the attempt log, which says
+    how many verdicts the Referee has given. A parked record has no chair: the maintainer parked
+    it, and unparks it when a route appears."""
+    if parked := r.get("parked"):
+        return None, f"parked {parked['date']}: {parked['reason']}"
     ls = r["formalization"]["lean_statement"]
     status, ref = ls["status"], (r.get("review") or {}).get("referee")
-    if status in ("proved", "not_a_proposition"):
-        return None, f"lean status `{status}`: nothing to do"
+    if status == "proved":
+        return None, "lean status `proved`: nothing to do"
+    if status == "not_a_proposition":
+        why = ("the question asks for an answer: work it on paper; once found it becomes a "
+               "proposition for the Formalizer")
+        if ls.get("needs"):
+            why += f"; the Builder builds {', '.join(ls['needs'])} in parallel"
+        return "prover", why
     if status == "blocked":
         return "builder", f"blocked on {', '.join(ls['needs'])}"
     if status == "statable":
@@ -72,11 +179,128 @@ def next_chair(r: dict) -> tuple[str | None, str]:
     if ref is None:
         return "referee", "pinned, never refereed"
     if ref["verdict"] == "not_faithful":
-        if r.get("attempts", {}).get("referee", 0) > REFEREE_ROUNDS:
+        if referee_rounds(log, r["id"]) > REFEREE_ROUNDS:
             return None, "not faithful after two rounds: the maintainer decides"
         return "formalizer", "the Referee found it not faithful"
     return "prover", (f"pinned and refereed ({ref['verdict']}); name the disprover instead "
                       "when the conjectured direction is in doubt")
+
+
+def issue_chair(issue: dict, nodes: dict[str, bi.Node],
+                stated: set[str]) -> tuple[str | None, str]:
+    """The chair that works a ready library issue next, and why: a `chair:<name>` label wins;
+    else a proof issue is the Formalizer's until a `MathFinFrontier/` statement names its node.
+    A research issue needs a label: it may be a paper question (the Prover) or a Lean upgrade (the
+    Formalizer or the Prover), and the type does not say which."""
+    labels = {x["name"] if isinstance(x, dict) else x for x in issue.get("labels", ())}
+    for label in sorted(labels):
+        if label.startswith("chair:"):
+            name = label.removeprefix("chair:")
+            if name in CHAIRS:
+                return name, f"labelled `{label}`"
+            return None, f"label `{label}` names no chair (chairs are {', '.join(CHAIRS)})"
+    if "type:proof" in labels:
+        names = bi.named_nodes(issue.get("body"))
+        if any(nodes.get(n, bi.Node("", "", "")).lean in stated for n in names):
+            return "prover", "a statement in MathFinFrontier/ names its node: prove it"
+        return "formalizer", "state it in Lean"
+    if "type:research" in labels:
+        return None, ("research issue: label it `chair:prover` for a question worked on paper, or "
+                      "the chair of its Lean step")
+    kinds = sorted(x for x in labels if x.startswith("type:")) or ["no type label"]
+    return None, f"{', '.join(kinds)}: not chair work"
+
+
+def work_items(records: list[dict], issues: list[dict], log: list[dict], nodes: dict[str, bi.Node],
+               stated: set[str]) -> list[tuple[str, str, str | None, str]]:
+    """Every open record and every ready issue that is no record's own: (id, title, chair, why)."""
+    own = {r.get("issue_number") for r in records}
+    rows = [(r["id"], r["title"], *next_chair(r, log)) for r in records
+            if r["mathematical_status"] not in ("solved", "disproved")]
+    rows += [(f"#{i['number']}", i["title"], *issue_chair(i, nodes, stated))
+             for i in issues if i["number"] not in own]
+    return rows
+
+
+def paper_work(records: list[dict], issues: list[dict], nodes: dict[str, bi.Node],
+               stated: set[str]) -> set[str]:
+    """The work items that are questions worked on paper, which the runner leaves to a session:
+    records that ask for an answer, and research issues given to the Prover while no
+    `MathFinFrontier/` statement names their node (a research issue with its Lean step stated, or
+    given to another chair, is Lean work)."""
+    def labels(i: dict) -> set[str]:
+        return {x["name"] if isinstance(x, dict) else x for x in i.get("labels", ())}
+    return ({r["id"] for r in records
+             if r["formalization"]["lean_statement"]["status"] == "not_a_proposition"}
+            | {f"#{i['number']}" for i in issues
+               if {"type:research", "chair:prover"} <= labels(i)
+               and not any(nodes.get(n, bi.Node("", "", "")).lean in stated
+                           for n in bi.named_nodes(i.get("body")))})
+
+
+def pick(records: list[dict], rows: list[tuple[str, str, str | None, str]], log: list[dict],
+         chairs: tuple[str, ...] = RUNNER_CHAIRS, target: str | None = None,
+         skip: frozenset[str] | set[str] = frozenset()) -> dict | None:
+    """One work item for the runner: the row of `target`, or else, among `rows` (`work_items`)
+    whose chair is in `chairs` and that are not in `skip` (`paper_work`), the one with the fewest
+    logged runs, earlier chairs in `chairs` first."""
+    counts = attempt_counts(log)
+    issue_of = {r["id"]: r.get("issue_number") for r in records}
+    cands = [(sum(counts.get(ident, Counter()).values()), chairs.index(chair), ident, title, chair,
+              why)
+             for ident, title, chair, why in rows
+             if chair in chairs and (ident == target if target else ident not in skip)]
+    if not cands:
+        return None
+    _, _, ident, title, chair, why = min(cands)
+    issue = int(ident[1:]) if ident.startswith("#") else issue_of.get(ident)
+    return {"target": ident, "issue": issue, "chair": chair, "title": title, "why": why}
+
+
+def brief(item: dict, model: str) -> str:
+    """The task a headless chair is given. The chair's own rules are its agent file
+    (`.claude/agents/<chair>.md`); this adds only what a runner run needs."""
+    issue = f"#{item['issue']}" if item.get("issue") else "(no issue)"
+    record = ("" if item["target"].startswith("#") else
+              f" It is the catalogue record {item['target']}: read it with "
+              f"`python3 -m tools.verify.catedra status {item['target']}`.")
+    return f"""Work issue {issue}, "{item['title']}", as the cátedra's {item['chair']}.{record}
+Why you: {item['why']}.
+
+You run headless on a GitHub runner, alone, with the library built. Read the issue and its
+comments (`gh issue view {item['issue']} --comments`) and start from the last attempt. Check Lean
+with `scripts/lean-check-shared.sh <file>`: here it runs one `lake env lean` (no daemon) and prints
+Lean's own messages, a minute or two per check. Do not run `lake build` of the whole library, and
+do not dispatch workflows.
+
+Leave your work in the working tree. Do not commit, push, open a pull request or post a comment:
+the workflow does that from what you leave. Before you stop, write two files at the repository
+root:
+- `{REPORT}`: {{"outcome": one of {", ".join(OUTCOMES)}, "note": one or two factual sentences
+  on what this run produced or where it stopped}};
+- `{COMMENT}`: your comment for the issue. Its first line is
+  "{item['chair'].capitalize()} chair, model: {model}." Then what you did, what is proved and
+  what is not, and where the next attempt should start. Plain prose; claim nothing the Lean does
+  not prove.
+"""
+
+
+def log_row(chair: str, model: str | None, target: str, issue: int | None, outcome: str,
+            note: str, tokens: int | None = None, link: str | None = None,
+            when: date | None = None) -> dict:
+    """One attempt-log row, dated today unless `when` is given."""
+    return {"date": (when or date.today()).isoformat(), "chair": chair, "model": model,
+            "target": target, "issue": issue, "outcome": outcome, "tokens": tokens,
+            "link": link, "note": note}
+
+
+def ready_issues() -> list[dict]:
+    """The open `status:ready` issues, through the `gh` CLI."""
+    out = subprocess.run(
+        ["gh", "issue", "list", "--repo", bi.REPO, "--state", "open", "--label", "status:ready",
+         "--limit", "500", "--json", "number,title,labels,body"],
+        check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
 
 
 def problems(records: list[dict], root: Path = FRONTIER,
@@ -86,9 +310,13 @@ def problems(records: list[dict], root: Path = FRONTIER,
     for r in records:
         rid, ls = r["id"], r["formalization"]["lean_statement"]
         pin, ref = ls.get("pinned"), (r.get("review") or {}).get("referee")
-        for chair, n in (r.get("attempts") or {}).items():
-            if chair not in CHAIRS or not isinstance(n, int) or n < 0:
-                out.append(f"{rid}: attempts `{chair}: {n}` (chairs are {', '.join(CHAIRS)})")
+        if "attempts" in r:
+            out.append(f"{rid}: `attempts` is derived from the attempt log; drop the field")
+        if (parked := r.get("parked")) is not None and (
+                not isinstance(parked, dict) or set(parked) != {"date", "reason", "comment"}
+                or not all(parked.values())):
+            out.append(f"{rid}: `parked` needs exactly a date, a reason and the comment URL "
+                       "that parks it")
         if ref is not None and (ref.get("verdict") not in VERDICTS or not ref.get("comment")
                                 or not ref.get("date")):
             out.append(f"{rid}: review.referee needs a verdict in {sorted(VERDICTS)}, "
@@ -123,16 +351,67 @@ def problems(records: list[dict], root: Path = FRONTIER,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="catedra")
-    ap.add_argument("cmd", choices=["status", "check", "hash"])
-    ap.add_argument("id", nargs="?")
+    ap.add_argument("cmd", choices=["status", "check", "hash", "next", "pick", "brief", "log"])
+    ap.add_argument("id", nargs="?", help="a record id; for `brief`, the item file `pick` wrote")
+    ap.add_argument("--issues", metavar="FILE",
+                    help="`next`, `pick`: ready issues as `gh issue list --json "
+                         "number,title,labels,body` (default: ask GitHub)")
+    ap.add_argument("--chairs", default=",".join(RUNNER_CHAIRS),
+                    help="`pick`: the chairs to pick for, in order of preference")
+    ap.add_argument("--target", help="`pick`: this record id or `#<issue>` only; "
+                                     "`log`: the run's target")
+    for flag in ("chair", "model", "outcome", "note", "link"):
+        ap.add_argument(f"--{flag}")
+    ap.add_argument("--issue", type=int)
+    ap.add_argument("--tokens", type=int)
     args = ap.parse_args(argv)
-    records = rp.load()
+    records, log = rp.load(), load_attempts()
+    if args.cmd == "brief":
+        if not args.id or not args.model:
+            ap.error("brief needs the item file and --model")
+        print(brief(json.loads(Path(args.id).read_text(encoding="utf-8")), args.model), end="")
+        return 0
+    if args.cmd == "log":
+        row = log_row(args.chair, args.model, args.target, args.issue, args.outcome, args.note,
+                      args.tokens, args.link)
+        errs = attempt_problems([row], records)
+        if errs:
+            ap.error("; ".join(e.split(": ", 1)[1] for e in errs))
+        with ATTEMPTS.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        return 0
     if args.cmd == "check":
-        errs = problems(records)
+        errs = problems(records) + attempt_problems(log, records)
         for e in errs:
             print(e)
-        print(f"cátedra fields: {len(records)} records, {len(errs)} problem(s)")
+        print(f"cátedra fields: {len(records)} records, {len(log)} attempts, "
+              f"{len(errs)} problem(s)")
         return 1 if errs else 0
+    if args.cmd == "next":
+        issues = (json.loads(Path(args.issues).read_text(encoding="utf-8")) if args.issues
+                  else ready_issues())
+        rows = work_items(records, issues, log, bi.load_nodes(), bi.connector_names())
+        for ident, title, chair, why in rows:
+            print(f"{ident:<10} {chair or '-':<11} {title[:60]:<60}  {why}")
+        tally = Counter(chair or "none" for _, _, chair, _ in rows)
+        print(f"{len(rows)} work items: " + ", ".join(f"{k} {n}" for k, n in sorted(tally.items())))
+        return 0
+    if args.cmd == "pick":
+        chairs = tuple(args.chairs.split(","))
+        if not set(chairs) <= set(CHAIRS):
+            ap.error(f"--chairs: chairs are {', '.join(CHAIRS)}")
+        issues = (json.loads(Path(args.issues).read_text(encoding="utf-8")) if args.issues
+                  else ready_issues())
+        nodes, stated = bi.load_nodes(), bi.connector_names()
+        rows = work_items(records, issues, log, nodes, stated)
+        item = pick(records, rows, log, chairs, args.target,
+                    paper_work(records, issues, nodes, stated))
+        if item is None:
+            print(f"nothing for {', '.join(chairs)}"
+                  + (f" at {args.target}" if args.target else ""), file=sys.stderr)
+            return 3
+        print(json.dumps(item, ensure_ascii=False))
+        return 0
     r = next((x for x in records if x["id"] == args.id), None)
     if r is None:
         ap.error(f"no record {args.id}")
@@ -143,15 +422,16 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"{args.id} has no statement in {FRONTIER}/")
         print(statement_hash(found[1]))
         return 0
-    chair, why = next_chair(r)
+    chair, why = next_chair(r, log)
     print(json.dumps({"id": r["id"], "title": r["title"],
                       "mathematical_status": r["mathematical_status"],
                       "lean_status": ls["status"], "lean": ls.get("lean"),
                       "file": str(found[0]) if found else None,
                       "blueprint": ls.get("blueprint"), "pinned": ls.get("pinned"),
                       "referee": (r.get("review") or {}).get("referee"),
-                      "attempts": r.get("attempts", {}), "issue": r.get("issue_url"),
-                      "next": chair, "why": why}, indent=1, ensure_ascii=False))
+                      "attempts": dict(attempt_counts(log).get(r["id"], {})),
+                      "issue": r.get("issue_url"), "next": chair, "why": why},
+                     indent=1, ensure_ascii=False))
     return 0
 
 

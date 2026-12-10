@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Tasqo
+Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
@@ -59,7 +59,7 @@ theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace 
     (hmean : ∫ ω, X ω ∂μ = 1) :
     IsNormalizedCallPrice fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ := by
   have hint (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
+    integrable_call hX k
   refine .of_convexOn ((convexOn_integral_call hX).subset (subset_univ _) (convex_Ioi 0))
     (fun K _ ↦ max_le ?_ (integral_nonneg fun ω ↦ le_max_right _ _))
     (fun K hK ↦ ?_) ?_
@@ -80,7 +80,8 @@ theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
     (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by
   have := hQ.isProb
-  refine hQ.price_pay_obs_pos (r := 0) (fun t ω ↦ by simp [hN]) (.of_forall fun ω ↦ (hpos ω).le) ?_
+  refine hQ.price_pay_obs_pos (r := 0) (.of_numeraire_eq_one hN)
+    (.of_forall fun ω ↦ (hpos ω).le) ?_
   rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
   exact one_ne_zero
 

@@ -19,12 +19,6 @@
 #                       proved lists none and has a frontier node with its key as `area`.
 # [[family]] key, title, blurb, hue (a tree colour token), modules (prefixes, longest wins)
 # [[joint]]  a theorem whose statement involves two limbs: limbs, node (blueprint label), title
-# [[tower]]  a deep module tree the program tree draws as ONE node, labelled with its module
-#            count (an American-put tower of 174 modules must not be 174 leaves):
-#            key, title, modules (prefixes), optional summit (the member whose statement the
-#            tower shows; else the member of best hop). Its height is the best hop among its
-#            members. The tower's card lists the `layers.FOLDER_ORDERS` chains rooted under it:
-#            each folder in order with its module count and its results.
 # [[standalone]]  a cluster that legitimately has no chain to the trunk (a law functional, an
 #            algebraic certificate, a deterministic mechanism, a convex programme): modules
 #            (prefixes), reason (one sentence: why it needs no link), socket (the market-side
@@ -591,16 +585,3 @@ title = "Superhedging duality"
 limbs = ["valuation", "risk"]
 node = "thm:esscher-premium-is-price"
 title = "The Esscher premium is a price"
-
-# ───────────────────────────── towers ─────────────────────────────
-
-[[tower]]
-key = "american-put"
-title = "American put"
-modules = ["MathFin.Models.BlackScholes.American"]
-summit = "thm:bs-american-market"
-
-[[tower]]
-key = "svi"
-title = "SVI"
-modules = ["MathFin.Models.ModelFree.SVI"]

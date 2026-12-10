@@ -13,7 +13,7 @@ public import MathFin.Probability.Analysis.BisectionStraddle
 # Implied volatility by bisection
 
 For `K, S, T > 0` the Black–Scholes call price is continuous and strictly
-increasing in `σ > 0` (`bsV_continuousOn_sigma`, `bsV_strictMonoOn_sigma`). Take
+increasing in `σ > 0` (`bsV_continuousOn_sigma`, `strictMonoOn_bsV_sigma`). Take
 a volatility bracket `0 < σ_lo < σ_hi` whose prices straddle a market price
 `C_obs`. The intermediate value theorem puts an implied volatility `σ` strictly
 inside the bracket, and strict monotonicity makes it the only positive one. It
@@ -57,7 +57,7 @@ theorem impliedVol_bisection_converges {K r T S σ_lo σ_hi C_obs : ℝ}
         (σ_hi - σ_lo) / 2 ^ (n + 1)) ∧
       Tendsto (bisectMid (fun v ↦ bsV K r v S T) C_obs σ_lo σ_hi) atTop (𝓝 σ) := by
   have hpos : Set.Icc σ_lo σ_hi ⊆ Set.Ioi 0 := fun v hv ↦ h_lo.trans_le hv.1
-  have hmono := (bsV_strictMonoOn_sigma (r := r) hK hT hS).mono hpos
+  have hmono := (strictMonoOn_bsV_sigma (r := r) hK hT hS).mono hpos
   obtain ⟨σ, ⟨hσ, rfl⟩, -⟩ := existsUnique_root_Ioo_of_strictMonoOn h_lo_hi
     ((bsV_continuousOn_sigma hK hT hS).mono hpos) hmono h_brkt
   have hσ' := Set.Ioo_subset_Icc_self hσ

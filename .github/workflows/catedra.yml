@@ -1,0 +1,253 @@
+name: catedra
+
+# One cátedra chair, headless, on one work item (docs/specs/2026-12-09-research-program-design.md
+# §3.3). The rules are the library's: `tools/verify/catedra.py` picks the item (`pick`), writes the
+# task (`brief`) and checks the attempt-log row (`log`); the chair's own rules are its agent file,
+# `.claude/agents/<chair>.md`. This file only checks out, builds, runs the chair and delivers what
+# it left:
+# - a pull request when it changed the repository, built by build.yml like any other;
+# - its comment on the issue, which names the chair and the model on its first line;
+# - its row in the attempt log, on the pull request, or else on the `catedra/log` branch, whose
+#   one open pull request collects the rows of runs that changed nothing.
+#
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN runs the chair (`claude setup-token`); MAIN_PR_TOKEN pushes,
+# opens the pull request and comments (pull requests opened with GITHUB_TOKEN trigger no
+# workflow, so build.yml would not run on them). Without both the run says so and stops. The
+# chair itself gets neither GitHub token: it reads issues with the job's read-only token and
+# leaves its work in the tree.
+#
+# There is no daemon here: MATHFIN_LEAN_DIRECT=1 makes `scripts/lean-check-shared.sh` and the draft
+# gates elaborate with one `lake env lean` at a time, as the build compiles a file. (The daemon
+# runs uncapped, with a cgroup as its backstop on a workstation; on a runner, the first gate
+# request under it took the runner down.)
+#
+# `selftest` runs no chair and needs no secret: it builds and checks the draft gates
+# (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested on its
+# own. A pull request that changes the runner or the gates runs it.
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  pull_request:
+    paths:
+      - .github/workflows/catedra.yml
+      - tools/verify/draft_gates.py
+      - tests/fixtures/draft_gates/**
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "a record id or #<issue> (default: the least-attempted item)"
+        required: false
+        default: ""
+      chairs:
+        description: "chairs to pick for, in order of preference"
+        required: false
+        default: "prover,formalizer"
+      max_turns:
+        description: "the chair's turn budget"
+        required: false
+        default: "300"
+      selftest:
+        description: "run no chair: build and check the draft gates on their fixtures"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: catedra-${{ github.event_name == 'pull_request' && github.ref || 'chair' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  chair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      MODEL: claude-sonnet-5-5
+      CLAUDE_CODE_VERSION: "2.1.322"
+      SELFTEST: ${{ github.event_name == 'pull_request' || inputs.selftest == true }}
+      MATHFIN_LEAN_DIRECT: "1"
+    steps:
+      - name: Secrets present
+        id: secrets
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PUSH: ${{ secrets.MAIN_PR_TOKEN }}
+        run: |
+          if [ -n "$OAUTH" ] && [ -n "$PUSH" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::catedra needs the secrets CLAUDE_CODE_OAUTH_TOKEN and MAIN_PR_TOKEN; nothing run"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Both secrets are tried before the build, so a bad one fails the run in a minute and says
+      # which: the push token must reach this repository with write access, and the Claude token
+      # must answer one turn.
+      - name: Secrets work
+        if: steps.secrets.outputs.ok == 'true' && env.SELFTEST != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          bad=0
+          push=$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push 2>&1 | tr '\n' ' ') || true
+          if [ "$push" != "true " ] && [ "$push" != "true" ]; then
+            echo "::error::MAIN_PR_TOKEN cannot push to $GITHUB_REPOSITORY (GitHub answered: ${push:0:200})"
+            bad=1
+          fi
+          npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude -p "Reply with the single word ok." --max-turns 1 --output-format json \
+            > "$RUNNER_TEMP/ping.json" 2> "$RUNNER_TEMP/ping.err" || true
+          if ! jq -e '.is_error == false' "$RUNNER_TEMP/ping.json" > /dev/null 2>&1; then
+            why=$( (jq -r '.result // empty' "$RUNNER_TEMP/ping.json" 2>/dev/null; cat "$RUNNER_TEMP/ping.err") | tr '\n' ' ' | head -c 300)
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn: $why"
+            bad=1
+          fi
+          exit $bad
+
+      - name: Checkout
+        if: steps.secrets.outputs.ok == 'true' || env.SELFTEST == 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Pick
+        id: pick
+        if: steps.secrets.outputs.ok == 'true' && env.SELFTEST != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+          CHAIRS: ${{ inputs.chairs || 'prover,formalizer' }}
+        run: |
+          set +e
+          python3 -m tools.verify.catedra pick --chairs "$CHAIRS" ${TARGET:+--target "$TARGET"} \
+            > "$RUNNER_TEMP/item.json"
+          rc=$?
+          set -e
+          if [ "$rc" -eq 3 ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$rc" -eq 0 ]
+          cat "$RUNNER_TEMP/item.json"
+          {
+            echo "found=true"
+            echo "chair=$(jq -r .chair "$RUNNER_TEMP/item.json")"
+            echo "target=$(jq -r .target "$RUNNER_TEMP/item.json")"
+            echo "issue=$(jq -r '.issue // empty' "$RUNNER_TEMP/item.json")"
+          } >> "$GITHUB_OUTPUT"
+
+      # The library, built as build.yml builds it, so the chair's checks find every olean.
+      - name: Install elan
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Mathlib cache (retried)
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
+        run: |
+          for i in 1 2 3 4; do
+            lake exe cache get && exit 0
+            echo "cache get failed (attempt $i), retrying in $((i * 20)) s"
+            sleep $((i * 20))
+          done
+          exit 1
+
+      - name: Build
+        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
+        uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: "false"
+
+      - name: Draft gates on their fixtures
+        if: env.SELFTEST == 'true'
+        run: python3 -u -m tools.verify.draft_gates --selftest --timeout 900
+
+      - name: Run the chair
+        if: steps.pick.outputs.found == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          CHAIR: ${{ steps.pick.outputs.chair }}
+          TURNS: ${{ inputs.max_turns || '300' }}
+        run: |
+          python3 -m tools.verify.catedra brief "$RUNNER_TEMP/item.json" --model "$MODEL" \
+            > "$RUNNER_TEMP/brief.md"
+          claude -p "$(cat "$RUNNER_TEMP/brief.md")" --agent "$CHAIR" --model "$MODEL" \
+            --max-turns "$TURNS" --permission-mode acceptEdits \
+            --allowedTools "Read,Grep,Glob,Edit,Write,WebFetch,Bash(scripts/lean-check-shared.sh:*),Bash(python3 -m tools.verify.:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(grep:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(head:*),Bash(sed -n:*)" \
+            --output-format json > "$RUNNER_TEMP/result.json" || echo "the chair exited with $?"
+          # how the run ended (no transcript: that goes to the lab, not to a public log)
+          jq '{is_error, subtype, num_turns, duration_ms, result: ((.result // "") | .[0:600])}' \
+            "$RUNNER_TEMP/result.json" || head -c 600 "$RUNNER_TEMP/result.json" || true
+
+      - name: Deliver
+        if: steps.pick.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          CHAIR: ${{ steps.pick.outputs.chair }}
+          TARGET: ${{ steps.pick.outputs.target }}
+          ISSUE: ${{ steps.pick.outputs.issue }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          T="$RUNNER_TEMP"
+          for f in catedra-report.json catedra-comment.md; do [ -f "$f" ] && mv "$f" "$T/"; done
+          if [ -f "$T/catedra-report.json" ] && jq -e '.outcome and .note' "$T/catedra-report.json" > /dev/null; then
+            OUTCOME=$(jq -r .outcome "$T/catedra-report.json"); NOTE=$(jq -r .note "$T/catedra-report.json")
+          else
+            OUTCOME=nothing; NOTE="The run ended without a report (turn budget or an error); its log is the run."
+          fi
+          if [ ! -s "$T/catedra-comment.md" ]; then
+            printf '%s chair, model: %s.\n\n%s\n' "${CHAIR^}" "$MODEL" "$NOTE" > "$T/catedra-comment.md"
+          fi
+          TOKENS=$(jq -r '[.usage.input_tokens, .usage.output_tokens, .usage.cache_creation_input_tokens, .usage.cache_read_input_tokens] | map(. // 0) | add // empty' "$T/result.json" 2>/dev/null || true)
+          SLUG=$(printf '%s' "$TARGET" | tr -c 'A-Za-z0-9-' '-')
+          PR=""
+          if [ -n "$(git status --porcelain)" ]; then
+            BRANCH="catedra/$CHAIR-${SLUG#-}-$GITHUB_RUN_ID"
+            git checkout -q -b "$BRANCH"
+            git add -A
+            git commit -q -m "$CHAIR on $TARGET: $OUTCOME" -m "$NOTE"
+            git push -q origin "$BRANCH"
+            { echo "$CHAIR run on $TARGET (model $MODEL, run $RUN_URL)."; echo;
+              echo "outcome: $OUTCOME. $NOTE"; } > "$T/pr.md"
+            PR=$(gh pr create --head "$BRANCH" --title "$CHAIR on $TARGET: $OUTCOME" --body-file "$T/pr.md")
+            printf '\nPull request: %s\n' "$PR" >> "$T/catedra-comment.md"
+          fi
+          printf '\nRun: %s\n' "$RUN_URL" >> "$T/catedra-comment.md"
+          COMMENT=""
+          if [ -n "$ISSUE" ]; then
+            COMMENT=$(gh issue comment "$ISSUE" --body-file "$T/catedra-comment.md")
+          fi
+          LINK="${PR:-${COMMENT:-}}"
+          if [ -z "$PR" ]; then
+            git fetch -q origin main
+            git checkout -q -B catedra/log origin/main
+            if git fetch -q origin catedra/log 2>/dev/null; then
+              git show FETCH_HEAD:docs/research-problems/attempts.jsonl > "$T/log.jsonl"
+              grep -vxF -f docs/research-problems/attempts.jsonl "$T/log.jsonl" \
+                >> docs/research-problems/attempts.jsonl || true
+            fi
+          fi
+          python3 -m tools.verify.catedra log --chair "$CHAIR" --model "$MODEL" --target "$TARGET" \
+            ${ISSUE:+--issue "$ISSUE"} --outcome "$OUTCOME" --note "$NOTE" \
+            ${TOKENS:+--tokens "$TOKENS"} ${LINK:+--link "$LINK"}
+          git add docs/research-problems/attempts.jsonl
+          git commit -q -m "attempt log: $CHAIR on $TARGET, $OUTCOME"
+          if [ -n "$PR" ]; then
+            git push -q origin HEAD
+          else
+            git push -q -f origin catedra/log
+            if [ -z "$(gh pr list --head catedra/log --state open --json number -q '.[].number')" ]; then
+              gh pr create --head catedra/log --title "attempt log" \
+                --body "rows of scheduled chair runs that changed nothing in the library. merge when convenient."
+            fi
+          fi

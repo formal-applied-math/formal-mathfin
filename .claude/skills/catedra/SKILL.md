@@ -16,7 +16,7 @@ python3 -m tools.verify.catedra status <id>
 ```
 
 It prints the record's statuses, the Lean statement and its file, the pin, the Referee's verdict,
-the attempts, and `next`: the chair the rule in `tools/verify/catedra.py` (`next_chair`) picks,
+the attempt counts read off the log, and `next`: the chair the rule in `tools/verify/catedra.py` (`next_chair`) picks,
 with `why`. A chair named in the arguments overrides it (the rule never picks the Disprover by
 itself: name it when the conjectured direction is in doubt). If `next` is null, say why and stop.
 
@@ -39,7 +39,13 @@ Give it, and only it:
 
 ## 3. Record what it produced
 
-- **Every chair:** add one to `attempts.<chair>` in the record.
+- **Every chair:** append a row to `docs/research-problems/attempts.jsonl`: `date`, `chair`, the
+  `model` id (null if you do not know it), `target` (the record id, or `#<issue>`), `issue`,
+  `outcome` (`statement`, `verdict`, `plan`, `proof`, `partial`, `numerics`, `counterexample`,
+  `gap`, `nothing`), `tokens` (null if unknown), the comment or PR `link`, and a short factual
+  `note`. A run that produced nothing usable gets a row too. A partial result (a conditional
+  theorem, a reduction, numerics) goes on the issue and in the log, never into the record's
+  `known_results` or status.
 - **Referee:** set `review.referee` to `{"verdict", "date", "comment"}` once the comment is posted.
   Before posting, show the maintainer the comment text (it goes out under their account). The
   comment opens with one line saying it is the cátedra's Referee pass, by a Sonnet agent that saw
@@ -60,5 +66,5 @@ check`, and put the record changes on a branch and in a pull request.
 
 - Solved means a kernel-checked proof of the pinned statement and a comparator pass.
 - Pinning a statement and merging a result are the maintainer's two steps.
-- Failures are recorded as carefully as successes: attempts, gaps found in claimed proofs,
+- Failures are recorded as carefully as successes: log rows, gaps found in claimed proofs,
   Referee rejections.

@@ -1,0 +1,32 @@
+{
+ "ok.lean": {
+  "map": "pass",
+  "trunk": "pass",
+  "triviality": "pass",
+  "vacuity": "pass",
+  "disproof": "pass"
+ },
+ "offmap.lean": {
+  "map": "reject",
+  "trunk": "pass",
+  "triviality": "pass",
+  "vacuity": "pass",
+  "disproof": "pass"
+ },
+ "vacuous.lean": {
+  "map": "pass",
+  "vacuity": "reject"
+ },
+ "trivial.lean": {
+  "map": "pass",
+  "triviality": "reject"
+ },
+ "false.lean": {
+  "map": "pass",
+  "triviality": "pass",
+  "disproof": "reject"
+ },
+ "offtrunk.lean": {
+  "trunk": "reject"
+ }
+}

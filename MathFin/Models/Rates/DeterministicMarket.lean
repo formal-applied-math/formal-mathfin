@@ -170,7 +170,7 @@ bonds of face `w i` and maturity `T i ≥ 0` (`bondPortfolioValue` at time `0`) 
 schedule `fixedFlows`. -/
 theorem bondPortfolioValue_eq_price_exp (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
     (w T : ℕ → ℝ) (hT : ∀ i, 0 ≤ T i) (M : Market ι Ω) (r : ℝ)
-    (hM : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) :
+    (hM : M.IsMoneyMarket r) :
     MathFin.bondPortfolioValue (Finset.range n) w T 0 r =
       M.price Q (fixedFlows (fun i ↦ (T i).toNNReal) w n) := by
   have hD : M.deflator = fun (s : ℝ≥0) _ ↦ Real.exp (-(r * s)) := by
@@ -202,7 +202,7 @@ prices** (`bondPortfolioValue_eq_price_exp`, `bondPriceDisc_eq_price`): the two 
 statement, one per numéraire, `e^{rt}` and `(1 + y)^⌊t⌋`. -/
 theorem bondPortfolioValue_eq_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)
     (w T : ℕ → ℝ) (hT : ∀ i, 0 ≤ T i) :
-    (∀ (M : Market ι Ω) (r : ℝ), (∀ t ω, M.numeraire t ω = Real.exp (r * t)) →
+    (∀ (M : Market ι Ω) (r : ℝ), M.IsMoneyMarket r →
       MathFin.bondPortfolioValue (Finset.range n) w T 0 r =
         M.price Q (fixedFlows (fun i ↦ (T i).toNNReal) w n)) ∧
     (∀ (M : Market ι Ω) (y : ℝ) (t : ℕ → ℕ),
@@ -235,9 +235,9 @@ the
 money market `e^{rt}`, under any finite measure, the price at `t` of one unit paid at `T` is
 `zcbFormula r t T` (`Market.priceAt_pay_one_of_numeraire`). -/
 theorem priceAt_pay_eq_zcbFormula (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] {r : ℝ}
-    (hN : ∀ t ω, M.numeraire t ω = Real.exp (r * t)) (t T : ℝ≥0) :
+    (hN : M.IsMoneyMarket r) (t T : ℝ≥0) :
     M.priceAt Q t (zeroCouponBond T) = fun _ ↦ MathFin.zcbFormula r t T := by
-  rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN]
+  rw [Market.priceAt_pay_one_of_numeraire (f := fun s ↦ Real.exp (r * s)) hN.numeraire_eq]
   funext ω
   rw [MathFin.zcbFormula, constantRateFactor, ← Real.exp_sub]
   congr 1
@@ -353,7 +353,7 @@ zero-coupon schedules (faces `wA`, `wL`, maturities `TA`, `TL ≥ 0`) is, as a f
 the difference of the portfolios' flat-rate values (`bondPortfolioValue_eq_price_exp`). -/
 theorem price_surplus_eq (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
     (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
-    (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) :
+    (M : ℝ → Market ι Ω) (hM : ∀ r, (M r).IsMoneyMarket r) :
     (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
         (M r').price Q (fixedFlows (fun i ↦ (TL i).toNNReal) wL m)) =
       fun r' ↦ MathFin.bondPortfolioValue (Finset.range n) wA TA 0 r' -
@@ -369,7 +369,7 @@ difference of the market prices of their cash-flow schedules is zero at `r`
 (`bondPortfolio_immunization_first_order`, through `price_surplus_eq`). -/
 theorem price_immunization_first_order (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
     (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
-    (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) (r : ℝ)
+    (M : ℝ → Market ι Ω) (hM : ∀ r, (M r).IsMoneyMarket r) (r : ℝ)
     (h_match : MathFin.bondPortfolioDur (Finset.range n) wA TA 0 r =
       MathFin.bondPortfolioDur (Finset.range m) wL TL 0 r) :
     HasDerivAt (fun r' ↦ (M r').price Q (fixedFlows (fun i ↦ (TA i).toNNReal) wA n) -
@@ -385,7 +385,7 @@ schedules has a local minimum at `r` (`bondPortfolio_surplus_isLocalMin`, throug
 `price_surplus_eq`). -/
 theorem price_surplus_isLocalMin (Q : Measure Ω) [IsProbabilityMeasure Q] (n m : ℕ)
     (wA TA wL TL : ℕ → ℝ) (hTA : ∀ i, 0 ≤ TA i) (hTL : ∀ i, 0 ≤ TL i)
-    (M : ℝ → Market ι Ω) (hM : ∀ r t ω, (M r).numeraire t ω = Real.exp (r * t)) (r : ℝ)
+    (M : ℝ → Market ι Ω) (hM : ∀ r, (M r).IsMoneyMarket r) (r : ℝ)
     (h_match : MathFin.bondPortfolioDur (Finset.range n) wA TA 0 r =
       MathFin.bondPortfolioDur (Finset.range m) wL TL 0 r)
     (h_conv : MathFin.bondPortfolioConv (Finset.range m) wL TL 0 r <

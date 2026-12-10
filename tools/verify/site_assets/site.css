@@ -292,6 +292,11 @@ details.tableview summary { cursor: pointer; color: var(--ink-2); }
 #tree-box .st-blocked-design, #tree-box .st-blocked-upstream, #tree-box .st-needs-info { fill: var(--tr-blocked); }
 #tree-box .star { fill: var(--tr-star); stroke: var(--surface); stroke-width: .8; }
 #tree-box .halo { fill: var(--tr-star); opacity: .16; }
+/* a catalogued problem (the Problems layer): a diamond coloured by mathematical status */
+#tree-box .prob { stroke: var(--surface); stroke-width: 1; }
+#tree-box .prob.open { fill: var(--tr-star); } #tree-box .prob.resolution_reported { fill: var(--tr-research); }
+#tree-box .prob.solved { fill: var(--tr-ready); }
+#tree-box .prob-tie { stroke: var(--tr-soil-ink); stroke-width: 1; opacity: .6; }
 #tree-box .hit { fill: transparent; cursor: pointer; }
 #tree-box .lbl { font-family: var(--sans); font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--surface);
                  stroke-opacity: .92; stroke-linejoin: round; pointer-events: none; display: none; }
@@ -313,7 +318,8 @@ details.tableview summary { cursor: pointer; color: var(--ink-2); }
 #tree-box .sel-ring { fill: none; stroke: var(--ink); stroke-width: 1.4; }
 /* layers behind the buttons (tree.js layerOf): hidden unless shown, except what a selection lights */
 #tree:not(.show-future) .layer-future, #tree:not(.show-open) .layer-open,
-#tree:not(.show-gaps) .layer-gaps, #tree:not(.show-leaves) .layer-leaves, #tree:not(.show-literature) .layer-literature { display: none; }
+#tree:not(.show-gaps) .layer-gaps, #tree:not(.show-leaves) .layer-leaves, #tree:not(.show-literature) .layer-literature,
+#tree:not(.show-problems) .layer-problems { display: none; }
 #tree.focus:not(.show-future) .layer-future.on, #tree.focus:not(.show-open) .layer-open.on { display: inline; }
 #tree-box .iss-ring { fill: none; stroke-width: 1.6; opacity: .9; }
 #tree.show-future .shoot.layer-future, #tree.show-open .shoot.layer-open { opacity: .55; }
@@ -333,19 +339,12 @@ details.tableview summary { cursor: pointer; color: var(--ink-2); }
 .t-seeds i { width: 7px; height: 7px; border-radius: 50%; background: var(--tr-fallen); display: block; }
 .t-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.88rem; }
 @media (prefers-reduced-motion: reduce) { #tree.focus .dimmable { transition: none; } }
-/* measured tree: towers, islands, connectors */
+/* measured tree: islands, connectors */
 #tree-box { --tr-alert: #c0392b; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) #tree-box { --tr-alert: #ff7b6b; } }
 :root[data-theme="dark"] #tree-box { --tr-alert: #ff7b6b; }
-#tree-box .tower { stroke: var(--surface); stroke-width: 1.2; }
-/* a tower's card: its folder chains, each stage in order, joined by arrows */
 .t-panel { overflow-wrap: anywhere; overflow-x: hidden; }
 .t-panel .pill { max-width: 100%; white-space: normal; }
-.t-panel .flow { line-height: 1.7; margin: 4px 0 6px; }
-.t-panel .stage { white-space: nowrap; }
-.t-panel .stage-results { margin: 2px 0 8px; padding-left: 18px; font-size: 0.82rem; }
-.t-panel .tower-chain .reason { font-size: 0.85rem; margin: 0 0 4px; }
-#tree-box .tower-n { font: 700 10px var(--sans); fill: var(--surface); pointer-events: none; }
 #tree-box .phantom { fill: var(--surface); fill-opacity: .92; stroke: var(--tr-blue); stroke-width: 2.2; stroke-dasharray: 4 3; }
 #tree-box .ph-n { font: 700 10.5px var(--sans); fill: var(--tr-blue); pointer-events: none; }
 #tree-box .shoot.ph { stroke-dasharray: 5 3; opacity: .85; }
