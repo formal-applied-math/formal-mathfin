@@ -2438,7 +2438,7 @@ attribute [blueprint "thm:model-free-variance"
   call prices is integrable. Then $\log S_T$ is $Q$-integrable and
   $E_Q[\log(F/S_T)] = \int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK$, so the fair
   variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
-  numéraire); without the integrability the identity holds in $[0,\infty]$. -/)]
+  numéraire); the strip is integrable exactly when the log contract has a finite price. -/)]
   MathFin.Market.IsPricingMeasure.integral_log_eq_strip
 
 attribute [blueprint "thm:carr-lee-moment"
