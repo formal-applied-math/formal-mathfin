@@ -59,14 +59,6 @@ area = "valuation/diffusions"
 family = "diffusions"
 
 [[node]]
-label = "thm:carr-lee-moment"
-title = "Carr–Lee moment formula"
-statement = "If the moments E[S_T^p] of the terminal price are finite exactly up to a critical order p*, then the implied total variance grows at most linearly in log-moneyness in the wings, with asymptotic slope bounded by a function of p* (Lee's moment formula)."
-uses = ["thm:bs-call"]
-area = "valuation/smile"
-family = "volatility"
-
-[[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
 statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."

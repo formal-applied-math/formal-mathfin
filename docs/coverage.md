@@ -5021,6 +5021,21 @@ Three `full` entries; issues #109, #103 and #105.
   `thm:smile-no-arbitrage` of the issue was already tagged (Roper's converse); no tag is added.
   Not here: no price, no butterfly or calendar condition (those are the other entries of the SVI
   tower and #318).
+- **Lee's moment formula** (`volatility_smile.json`, `mf-lee-moment-formula`; #17).
+  `Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope`
+  (`MathFin/Models/ModelFree/LargeStrike/LeeMomentConverse.lean`): in a market with the
+  money-market numéraire, a pricing measure `Q`, a nonnegative asset of price `S₀ > 0` and the
+  implied volatility `I` of its calls at large strikes, if the moment set
+  `{p > 0 : E_Q[S_T^{1+p}] < ∞}` is nonempty and bounded above with supremum `p̃`, then
+  `limsup I(K)²T / (log(K/S₀) − rT) = ψ(p̃)`, `ψ(p) = 2 − 4(√(p²+p) − p)` (`leeSlope`). The upper
+  bound is `eventually_impliedVol_sq_le_of_lt_sSup` (`LeeMomentMarket.lean`): Markov gives
+  `C(K) ≤ A K^{−p}`, compared with the Black–Scholes call along `σ²T = βx`, whose exponent is the
+  sharp lower bound `exists_exp_le_bsV_curve` (`LeeMomentFormula.lean`, from
+  `mul_gaussianPDFReal_le_bsV_sharp`). The converse is `leeSlope_sSup_le_of_eventually_impliedVol_sq_le`:
+  `bsV_curve_le` caps the call at `S exp(−x(2−β)²/(8β))` and `integrable_rpow_of_tail` (layer cake
+  plus Markov on the call) turns a call price `O(K^{−q})` into finiteness of `E[S^{1+p}]` for
+  `p < q`. Blueprint `thm:carr-lee-moment` tagged. Not here: `p̃ = ∞` (where `ψ → 0`), an empty
+  moment set, and the left wing; the ratio's denominator is `log(K/F)` for the forward `F = S₀e^{rT}`.
 
 ## History
 

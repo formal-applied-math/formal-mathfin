@@ -25,6 +25,7 @@ import MathFin.Pricing.MarketCompleteness
 import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.ModelFree.ModelFreeVariance
+import MathFin.Models.ModelFree.LargeStrike.LeeMomentConverse
 import MathFin.Models.BlackScholes.Call
 import MathFin.Models.Jumps.JumpDiffusionLevy
 import MathFin.Insurance.CramerLundbergProcess
@@ -2152,6 +2153,18 @@ attribute [blueprint "thm:model-free-variance"
   variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
   numéraire); without the integrability the identity holds in $[0,\infty]$. -/)]
   MathFin.Market.IsPricingMeasure.integral_log_eq_strip
+
+attribute [blueprint "thm:carr-lee-moment"
+  (title := "Lee's moment formula for implied variance at large strikes")
+  (statement := /-- In a market with the money-market numéraire, a pricing measure $Q$, a
+  nonnegative asset of price $S_0 > 0$ and the implied volatility $I$ of its calls at large
+  strikes, let $\tilde p = \sup\{p > 0 : E_Q[S_T^{1+p}] < \infty\}$, assumed nonempty and bounded
+  above. Then $\limsup_{K\to\infty} I(K)^2T/(\log(K/S_0) - rT) = \psi(\tilde p)$ with
+  $\psi(p) = 2 - 4(\sqrt{p^2+p} - p)$. Markov's inequality on the call and the Black--Scholes call
+  at total variance $\beta x$ give the upper bound; the Chernoff bound
+  $\mathrm{BS} \le S\exp(-x(2-\beta)^2/(8\beta))$ and the layer cake formula give the converse.
+  The right wing only; $\tilde p = \infty$ is not covered. -/)]
+  MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
 
 attribute [blueprint "thm:market-call-price-normalized"
   (title := "A pricing measure gives a normalised call price function")
