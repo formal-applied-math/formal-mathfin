@@ -13,8 +13,9 @@ public import MathFin.Probability.Jumps.PoissonCompensatedJumpQV
 
 For `H` in the `L²` closure `levyClosure N` of the marked simple integrands, the integral over a
 time slab `(a, c]` is the continuous linear map
-`levySlabIntegral N a c : levyClosure N →L[ℝ] L²(P)`, the norm-continuous extension of `V ↦ ∫ (clipSimple a c V) dÑ` (truncation does not increase the
-norm). Three facts hold on simple integrands and pass to the closure by density and continuity:
+`levySlabIntegral N a c : levyClosure N →L[ℝ] L²(P)`, the norm-continuous extension of
+`V ↦ ∫ (clipSimple a c V) dÑ` (truncation does not increase the norm). Three facts hold on simple integrands and pass to the
+closure by density and continuity:
 
 * a past-event integral vanishes: `∫_F ∫_{(a,c]} H dÑ dP = 0` for every event `F` of the past `𝓕_a`;
 * the slabs add: `∫_{(0,j]} = ∫_{(0,i]} + ∫_{(i ⊔ 0, j]}` for `i ≤ j`;
