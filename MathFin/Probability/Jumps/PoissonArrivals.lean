@@ -431,7 +431,7 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
     (fun i : Fin m ↦ (b i.castSucc).toNNReal) (fun i ↦ hab' _)
     (fun i j hij ↦ hsep' _ _ (Fin.castSucc_lt_castSucc_iff.2 hij)) _ hsub
   simp only [ha', hb'] at hstay hμ
-  have hsplit := measure_inter_add_diff A₁ hBm
+  have hsplit := measure_inter_add_diff (μ := μ) A₁ hBm
   rw [hdiff, hstay, hA₁def, hμ] at hsplit
   rw [hpre]
   have hP0 : 0 ≤ ∏ i : Fin m, (b i.castSucc - a i.castSucc) :=
