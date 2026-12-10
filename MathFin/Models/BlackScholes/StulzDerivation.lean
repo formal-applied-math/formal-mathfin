@@ -161,6 +161,7 @@ theorem integral_esscher_indicator {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) {E 
     rw [e]
   by_cases h : p ∈ E
   · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hmem.2 h)]
+    rfl
   · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (fun h' ↦ h (hmem.1 h'))]
 
 /-! ### Quadrants of linear forms of the standard bivariate normal pair -/
