@@ -74,7 +74,7 @@ theorem gridPoint_lt (ht : 0 < t) : gridPoint n t < t := by
 theorem gridPoint_le (t : ℝ≥0) : gridPoint n t ≤ t := by
   rcases eq_or_ne t 0 with rfl | ht
   · simp [gridPoint]
-  · exact (gridPoint_lt n ht.bot_lt).le
+  · exact (gridPoint_lt n (pos_iff_ne_zero.mpr ht)).le
 
 theorem le_gridPoint_add (t : ℝ≥0) : t ≤ gridPoint n t + 1 / ((n : ℝ≥0) + 1) := by
   have h1 : t * ((n : ℝ≥0) + 1) ≤ ((⌈t * ((n : ℝ≥0) + 1)⌉₊ - 1 : ℕ) : ℝ≥0) + 1 :=
@@ -86,7 +86,8 @@ theorem le_gridPoint_add (t : ℝ≥0) : t ≤ gridPoint n t + 1 / ((n : ℝ≥0
 theorem tendsto_gridPoint (t : ℝ≥0) : Tendsto (fun n : ℕ ↦ gridPoint n t) atTop (𝓝 t) := by
   rw [← NNReal.tendsto_coe]
   have hlow : Tendsto (fun n : ℕ ↦ (t : ℝ) - 1 / ((n : ℝ) + 1)) atTop (𝓝 t) := by
-    simpa using tendsto_const_nhds.sub tendsto_one_div_add_atTop_nhds_zero_nat
+    simpa using (tendsto_const_nhds (x := (t : ℝ)) (f := atTop (α := ℕ))).sub
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow tendsto_const_nhds (fun n ↦ ?_)
     (fun n ↦ NNReal.coe_le_coe.mpr (gridPoint_le n t))
   have := NNReal.coe_le_coe.mpr (le_gridPoint_add n t)
@@ -95,14 +96,14 @@ theorem tendsto_gridPoint (t : ℝ≥0) : Tendsto (fun n : ℕ ↦ gridPoint n t
 
 theorem gridPoint_eq_of_mem_Ioo {a s : ℝ≥0} (hs : s ∈ Ioo (gridPoint n a) a) :
     gridPoint n s = gridPoint n a := by
-  have ha : 0 < a := (zero_le _).trans_lt (hs.1.trans hs.2)
+  have ha : 0 < a := (zero_le).trans_lt (hs.1.trans hs.2)
   have hk : 0 < ⌈a * ((n : ℝ≥0) + 1)⌉₊ := Nat.ceil_pos.mpr (by positivity)
   have hceil : ⌈s * ((n : ℝ≥0) + 1)⌉₊ = ⌈a * ((n : ℝ≥0) + 1)⌉₊ := by
     refine (Nat.ceil_eq_iff hk.ne').mpr ⟨?_, ?_⟩
     · have := hs.1
       rw [gridPoint, div_lt_iff₀ (by positivity)] at this
       exact this
-    · exact (mul_le_mul_of_nonneg_right hs.2.le (zero_le _)).trans (Nat.le_ceil _)
+    · exact (mul_le_mul_of_nonneg_right hs.2.le (zero_le)).trans (Nat.le_ceil _)
   simp only [gridPoint, hceil]
 
 end Grid
@@ -115,9 +116,11 @@ theorem isStronglyPredictable_gridPoint {Y : ℝ≥0 → Ω → ℝ} (hY : Stron
   refine StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun t ↦ ?_) (fun ω a ↦ ?_)
   · exact (hY (gridPoint n t)).mono (ℱ.mono (gridPoint_le n t))
   · rcases eq_or_ne a 0 with rfl | ha
-    · simp [Set.Iio, nhdsWithin_empty]
-    · have hp := gridPoint_lt n ha.bot_lt
-      refine continuousWithinAt_const.congr_of_eventuallyEq ?_ (by simp)
+    · have h0 : Iio (0 : ℝ≥0) = ∅ := Set.eq_empty_of_forall_notMem fun x hx ↦ by simp at hx
+      rw [h0]
+      simp [ContinuousWithinAt]
+    · have hp := gridPoint_lt n (pos_iff_ne_zero.mpr ha)
+      refine (continuousWithinAt_const (b := Y (gridPoint n a) ω)).congr_of_eventuallyEq ?_ rfl
       filter_upwards [Ioo_mem_nhdsLT hp] with s hs
       rw [gridPoint_eq_of_mem_Ioo n hs]
 
@@ -134,8 +137,8 @@ theorem exists_predictable_modification {Y : ℝ≥0 → Ω → ℝ} (hY : Stron
   · filter_upwards [hc] with ω hω t ht
     refine Tendsto.limUnder_eq ?_
     have hmem : ∀ n, gridPoint n t ∈ Icc (0 : ℝ≥0) T := fun n ↦
-      ⟨zero_le _, (gridPoint_le n t).trans ht⟩
-    exact (hω t ⟨zero_le _, ht⟩).tendsto.comp
+      ⟨zero_le, (gridPoint_le n t).trans ht⟩
+    exact (hω t ⟨zero_le, ht⟩).tendsto.comp
       (tendsto_nhdsWithin_iff.mpr ⟨tendsto_gridPoint t, Eventually.of_forall hmem⟩)
 
 end MathFin.FilteredIto
