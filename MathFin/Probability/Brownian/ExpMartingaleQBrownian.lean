@@ -66,6 +66,10 @@ one theorem.
 * `MathFin.hasIndepIncrements_of_expMartingale` — `Y` has independent increments on `[0,T]`.
 * `MathFin.IsExpQMartingale.isGaussianProcess` — `Y` is a Gaussian process on `[0,T]`.
 * `MathFin.isBrownianOn_of_expMartingale` — `IsExpQMartingale Q 𝓕 Y T → IsBrownianOn Q T Y`.
+* `MathFin.IsExpQMartingale.setIntegral_comp_increment` and
+  `MathFin.isExpQMartingale_of_setIntegral_comp_increment` — the converse: Gaussian increments
+  independent of the past, stated as set integrals of bounded continuous functions of the increment,
+  give back the exponential martingale.
 * `MathFin.IsBrownianOn.congr_modification` — invariance under a modification.
 
 ## Tags
@@ -379,5 +383,134 @@ theorem. -/
 theorem isBrownianOn_of_expMartingale (h : IsExpQMartingale Q 𝓕 Y T) : IsBrownianOn Q T Y :=
   ⟨h.zero_start, fun _ _ hst htT ↦ increment_map_eq_gaussianReal_of_expMartingale h hst htT,
     hasIndepIncrements_of_expMartingale h⟩
+
+/-! ### The converse: Brownian increments give the exponential martingale -/
+
+/-- A random variable `X` measurable for a σ-algebra `m` independent of `σ(Δ)` is independent of
+every measurable function `F ∘ Δ` of `Δ`. -/
+private theorem indepFun_comp_of_indep {m : MeasurableSpace Ω} {Δ X : Ω → ℝ} {F : ℝ → ℝ}
+    (hind : Indep (MeasurableSpace.comap Δ inferInstance) m Q) (hX : Measurable[m] X)
+    (hF : Measurable F) : IndepFun X (fun ω ↦ F (Δ ω)) Q :=
+  (IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_right
+    (indep_of_indep_of_le_left hind.symm hX.comap_le)
+    (hF.comp (comap_measurable Δ)).comap_le)
+
+/-- **The set-integral form of a Brownian increment.** For `s ≤ t ≤ T`, `A ∈ 𝓕_s` and a bounded
+continuous `g`, `∫_A g(Y_t − Y_s) dQ = Q(A)·∫ g dN(0,t−s)`: the increment is independent of `𝓕_s`
+(`indep_increment_of_expMartingale`) with law `N(0,t−s)`. -/
+theorem IsExpQMartingale.setIntegral_comp_increment (h : IsExpQMartingale Q 𝓕 Y T) {s t : ℝ≥0}
+    (hst : s ≤ t) (htT : t ≤ T) {A : Set Ω} (hA : MeasurableSet[(𝓕 s : MeasurableSpace Ω)] A)
+    (g : ℝ →ᵇ ℝ) :
+    ∫ ω in A, g (Y t ω - Y s ω) ∂Q = Q.real A * ∫ x, g x ∂gaussianReal 0 (t - s) := by
+  have hD : Measurable fun ω ↦ Y t ω - Y s ω := (h.measurable t).sub (h.measurable s)
+  have hX : Measurable[(𝓕 s : MeasurableSpace Ω)] (A.indicator (1 : Ω → ℝ)) :=
+    measurable_one.indicator hA
+  have hind := indepFun_comp_of_indep (indep_increment_of_expMartingale h hst htT) hX
+    g.continuous.measurable
+  have hAm : MeasurableSet A := 𝓕.le s A hA
+  rw [← integral_indicator hAm]
+  calc ∫ ω, A.indicator (fun ω ↦ g (Y t ω - Y s ω)) ω ∂Q
+      = ∫ ω, ((A.indicator (1 : Ω → ℝ)) * fun ω ↦ g (Y t ω - Y s ω)) ω ∂Q := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+        by_cases hω : ω ∈ A <;> simp [hω]
+    _ = (∫ ω, A.indicator (1 : Ω → ℝ) ω ∂Q) * ∫ ω, g (Y t ω - Y s ω) ∂Q :=
+        hind.integral_mul_eq_mul_integral (hX.mono (𝓕.le s) le_rfl).aestronglyMeasurable
+          (g.continuous.measurable.comp hD).aestronglyMeasurable
+    _ = Q.real A * ∫ x, g x ∂gaussianReal 0 (t - s) := by
+        rw [integral_indicator_one hAm,
+          ← increment_map_eq_gaussianReal_of_expMartingale h hst htT,
+          integral_map hD.aemeasurable g.continuous.aestronglyMeasurable]
+
+/-- **Brownian increments give the exponential martingale.** The converse of
+`isBrownianOn_of_expMartingale`: if `Y` is adapted, starts at `0`, and for `s ≤ t ≤ T`, `A ∈ 𝓕_s`
+and every bounded continuous `g`, `∫_A g(Y_t − Y_s) dQ = Q(A)·∫ g dN(0,t−s)`, then `Y` is an
+`IsExpQMartingale`. The identity says the increment has the law `N(0,t−s)` and is independent of
+`𝓕_s` (two finite measures agreeing on bounded continuous functions are equal); the exponential
+martingale identity is then the factorisation `𝔼[𝟙_A e^{aY_s − a²s/2}·e^{a(Y_t−Y_s) − a²(t−s)/2}]`
+over independent factors, with the Gaussian moment-generating function. It is the form in which
+a limit of Girsanov identities passes to the limit: bounded test functions, no uniform integrability
+of the exponentials. -/
+theorem isExpQMartingale_of_setIntegral_comp_increment (hadapted : StronglyAdapted 𝓕 Y)
+    (h0 : Y 0 =ᵐ[Q] 0)
+    (h : ∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T → ∀ ⦃A : Set Ω⦄,
+      MeasurableSet[(𝓕 s : MeasurableSpace Ω)] A → ∀ g : ℝ →ᵇ ℝ,
+        ∫ ω in A, g (Y t ω - Y s ω) ∂Q = Q.real A * ∫ x, g x ∂gaussianReal 0 (t - s)) :
+    IsExpQMartingale Q 𝓕 Y T := by
+  refine ⟨hadapted, h0, fun a s t hst htT A hA ↦ ?_⟩
+  have hmeas : ∀ u, Measurable (Y u) := fun u ↦ hadapted.stronglyMeasurable.measurable
+  have hD : Measurable fun ω ↦ Y t ω - Y s ω := (hmeas t).sub (hmeas s)
+  have hAm : MeasurableSet A := 𝓕.le s A hA
+  -- the increment has law `N(0,t−s)` ...
+  have hlaw : Q.map (fun ω ↦ Y t ω - Y s ω) = gaussianReal 0 (t - s) := by
+    refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g ↦ ?_
+    rw [integral_map hD.aemeasurable g.continuous.aestronglyMeasurable]
+    simpa using h hst htT MeasurableSet.univ g
+  -- ... and is independent of `𝓕_s`
+  have hind : Indep (MeasurableSpace.comap (fun ω ↦ Y t ω - Y s ω) inferInstance) (𝓕 s) Q := by
+    refine (Indep_iff _ _ Q).2 fun _ A ⟨B, hB, hBA⟩ hA ↦ ?_
+    subst hBA
+    have : IsFiniteMeasure (Q A • gaussianReal 0 (t - s)) :=
+      Measure.smul_finite _ (measure_ne_top Q A)
+    have hrestrict : (Q.restrict A).map (fun ω ↦ Y t ω - Y s ω)
+        = Q A • gaussianReal 0 (t - s) := by
+      refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun g ↦ ?_
+      rw [integral_map hD.aemeasurable g.continuous.aestronglyMeasurable,
+        integral_smul_measure, h hst htT hA g]
+      rfl
+    have hN : gaussianReal 0 (t - s) B = Q ((fun ω ↦ Y t ω - Y s ω) ⁻¹' B) := by
+      rw [← hlaw, Measure.map_apply hD hB]
+    have hB' := congrArg (· B) hrestrict
+    simp only [Measure.map_apply hD hB, Measure.restrict_apply (hD hB), Measure.smul_apply,
+      smul_eq_mul, hN] at hB'
+    rw [hB', mul_comm]
+  -- factorise `exp(a·Y_t − a²t/2)` over the two independent pieces
+  obtain ⟨f, hf⟩ : ∃ f : Ω → ℝ, f = fun ω ↦ Real.exp (a * Y s ω - a ^ 2 * (s : ℝ) / 2) :=
+    ⟨_, rfl⟩
+  obtain ⟨V, hV⟩ : ∃ V : Ω → ℝ,
+      V = fun ω ↦ Real.exp (a * (Y t ω - Y s ω) - a ^ 2 * ((t : ℝ) - s) / 2) := ⟨_, rfl⟩
+  have hfm : Measurable[(𝓕 s : MeasurableSpace Ω)] (A.indicator f) := by
+    rw [hf]
+    exact (Real.measurable_exp.comp (((hadapted s).measurable.const_mul a).sub_const _)).indicator
+      hA
+  have hVm : Measurable V := by
+    rw [hV]
+    exact Real.measurable_exp.comp ((hD.const_mul a).sub_const _)
+  have hind' : IndepFun (A.indicator f) V Q := by
+    rw [hV]
+    exact indepFun_comp_of_indep hind hfm
+      (F := fun x ↦ Real.exp (a * x - a ^ 2 * ((t : ℝ) - s) / 2)) (by fun_prop)
+  have hmgf : ∫ ω, V ω ∂Q = 1 := by
+    have h1 := congrFun (mgf_id_gaussianReal (μ := 0) (v := t - s)) a
+    rw [← hlaw, mgf_id_map hD.aemeasurable] at h1
+    have h2 : ∫ ω, Real.exp (a * (Y t ω - Y s ω)) ∂Q = Real.exp (a ^ 2 * ((t : ℝ) - s) / 2) := by
+      simp only [mgf] at h1
+      rw [h1, NNReal.coe_sub hst]
+      congr 1
+      ring
+    calc ∫ ω, V ω ∂Q
+        = ∫ ω, Real.exp (-(a ^ 2 * ((t : ℝ) - s) / 2)) * Real.exp (a * (Y t ω - Y s ω)) ∂Q := by
+          refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+          simp only [hV]
+          rw [← Real.exp_add]
+          congr 1
+          ring
+      _ = 1 := by
+          rw [integral_const_mul, h2, ← Real.exp_add]
+          simp
+  rw [← integral_indicator hAm, ← integral_indicator hAm]
+  calc ∫ ω, A.indicator (fun ω ↦ Real.exp (a * Y t ω - a ^ 2 * (t : ℝ) / 2)) ω ∂Q
+      = ∫ ω, (A.indicator f * V) ω ∂Q := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+        by_cases hω : ω ∈ A
+        · simp only [Set.indicator_of_mem hω, Pi.mul_apply, hf, hV]
+          rw [← Real.exp_add]
+          congr 1
+          ring
+        · simp [hω]
+    _ = (∫ ω, A.indicator f ω ∂Q) * ∫ ω, V ω ∂Q :=
+        hind'.integral_mul_eq_mul_integral (hfm.mono (𝓕.le s) le_rfl).aestronglyMeasurable
+          hVm.aestronglyMeasurable
+    _ = ∫ ω, A.indicator (fun ω ↦ Real.exp (a * Y s ω - a ^ 2 * (s : ℝ) / 2)) ω ∂Q := by
+        rw [hmgf, mul_one, hf]
 
 end MathFin
