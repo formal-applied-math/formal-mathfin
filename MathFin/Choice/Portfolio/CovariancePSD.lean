@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
 /-!
@@ -29,6 +30,8 @@ IS a variance* — that is why covariance matrices are PSD.
 
 * `dotProduct_mulVec_covariance_eq_variance`: the Markowitz quadratic form with the
   genuine covariance matrix equals the variance of the portfolio return.
+* `mulVec_covariance_eq_covariance`: the marginal variance `(Σw)ᵢ` is the covariance
+  `cov(Rᵢ, ∑ wₖ Rₖ)` of the asset with the portfolio return.
 * `dotProduct_mulVec_covariance_nonneg`: the capstone non-negativity.
 * `posSemidef_covariance`: the covariance matrix is `Matrix.PosSemidef` — derived, not assumed.
 
@@ -68,6 +71,15 @@ theorem dotProduct_mulVec_covariance_eq_variance (w : ι → ℝ) (R : ι → Ω
   refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
   rw [covariance_smul_left, covariance_smul_right, of_apply]
   ring
+
+/-- The marginal variance `(Σ w)_i` of the market portfolio `∑ w_k R_k` is the covariance
+`Cov(R_i, R_m)`, when `Σ` is the covariance matrix of the returns. -/
+lemma mulVec_covariance_eq_covariance (R : ι → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) (i : ι) :
+    ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i = cov[R i, ∑ k, w k • R k; μ] := by
+  rw [covariance_sum_right' (fun k _ ↦ (hR k).const_smul (w k)) (hR i)]
+  simp only [mulVec, dotProduct, of_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [covariance_smul_right]; ring
 
 /-- **N-asset portfolio variance non-negativity from random returns**: with the
 genuine covariance matrix of square-integrable returns, the Markowitz portfolio

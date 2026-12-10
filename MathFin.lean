@@ -54,6 +54,10 @@ public import MathFin.Probability.Jumps.PoissonSuperposition
 public import MathFin.Probability.Jumps.PoissonThinning
 public import MathFin.Probability.Jumps.PoissonCounting
 public import MathFin.Probability.Jumps.PoissonInterarrival
+public import MathFin.Probability.Laws.ArrivalCone
+public import MathFin.Probability.Laws.ExpPartialSums
+public import MathFin.Probability.Jumps.PoissonArrivals
+public import MathFin.Probability.Jumps.PoissonInterarrivalIID
 -- Poisson probability generating function E[x^N] = e^{r(x−1)} (absent from
 -- Mathlib); the engine behind Merton-mixture compensation identities
 public import MathFin.Probability.Jumps.PoissonPgf

@@ -171,15 +171,6 @@ variable {ι : Type*} [Fintype ι]
 
 open Matrix
 
-/-- The marginal variance `(Σ w)_i` of the market portfolio `∑ w_k R_k` is the covariance
-`Cov(R_i, R_m)`, when `Σ` is the covariance matrix of the returns. -/
-lemma mulVec_covariance_eq_covariance [IsFiniteMeasure μ] (R : ι → Ω → ℝ)
-    (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) (i : ι) :
-    ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i = cov[R i, ∑ k, w k • R k; μ] := by
-  rw [covariance_sum_right' (fun k _ ↦ (hR k).const_smul (w k)) (hR i)]
-  simp only [mulVec, dotProduct, of_apply]
-  exact Finset.sum_congr rfl fun k _ ↦ by rw [covariance_smul_right]; ring
-
 /-- **`CAPM_from_market_equilibrium` from a discount factor.** Let `m = a - b R_m` be a discount
 factor affine in the return `R_m = ∑ w_k R_k` of a market portfolio of assets `R_k`
 that prices every asset (`E[m R_k] = 1`) and the riskless return (`r_f E[m] = 1`). Then the
