@@ -153,7 +153,14 @@ theorem integral_esscher_indicator {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) {E 
   rw [← integral_indicator_one hE', ← integral_esscher_bivariateNormalLaw hρ c
     ({q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E}.indicator 1)]
   refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
-  simp [Set.indicator_apply]
+  congr 1
+  have e : (p.1 - c + c, p.2 - ρ * c + ρ * c) = p := by simp
+  have hmem : (p.1 - c, p.2 - ρ * c) ∈ {q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E} ↔ p ∈ E := by
+    show (p.1 - c + c, p.2 - ρ * c + ρ * c) ∈ E ↔ p ∈ E
+    rw [e]
+  by_cases h : p ∈ E
+  · rw [Set.indicator_of_mem h, Set.indicator_of_mem (hmem.2 h)]
+  · rw [Set.indicator_of_notMem h, Set.indicator_of_notMem (fun h' ↦ h (hmem.1 h'))]
 
 /-! ### Quadrants of linear forms of the standard bivariate normal pair -/
 
@@ -602,8 +609,8 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
       (by norm_num) (by norm_num) (by ring)]
     congr 1
     ext p
-    have h1 := le_bsTerminal_shift_iff hS1 hK hσ1 hT (p.1 - σ1 * Real.sqrt T)
-    have h2 := le_bsTerminal_shift_iff hS2 hK hσ2 hT (p.2 - σ2 * Real.sqrt T)
+    have h1 := le_bsTerminal_shift_iff (r := r) hS1 hK hσ1 hT (p.1 - σ1 * Real.sqrt T)
+    have h2 := le_bsTerminal_shift_iff (r := r) hS2 hK hσ2 hT (p.2 - σ2 * Real.sqrt T)
     rw [sub_add_cancel] at h1 h2
     simp only [Set.mem_setOf_eq]
     rw [h1, h2]
@@ -678,7 +685,7 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
     hW₂.hasGaussianLaw.memLp_two
     (by rw [hW₁.variance_eq, variance_id_gaussianReal, NNReal.coe_one])
     (by rw [hW₂.variance_eq, variance_id_gaussianReal, NNReal.coe_one]) hcov
-  have hmax := stulz_call_max_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv
+  have hmax := stulz_call_max_price (r := r) hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv
   have hpar := stulzCallMax_add_stulzCallMin S1 S2 K r r r σ1 σ2 T hρ hS1 hS2 hK
   simp only [sub_self, zero_mul, Real.exp_zero, mul_one] at hpar
   have hcall {S σ : ℝ} {W : Ω → ℝ} (hS : 0 < S) (hσ : 0 < σ)
