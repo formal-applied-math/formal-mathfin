@@ -156,7 +156,6 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
         _ = A * (t / 2) ^ (1 + (-q - 1)) := by rw [← Real.rpow_add hu]
         _ = A * Real.exp (-q * Real.log (t / 2)) := by
             rw [Real.rpow_def_of_pos hu]; congr 2; ring
-    have hB : 0 ≤ A * (t / 2) ^ (-q - 1) := mul_nonneg hA0 (Real.rpow_nonneg hu.le _)
     have h1 : t / 2 * Q.real {a | t ≤ Y a} ≤ t / 2 * (A * (t / 2) ^ (-q - 1)) := by
       rw [e]
       exact (mul_le_mul_of_nonneg_left
@@ -307,7 +306,6 @@ theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
       ⟨(L + 2) / 2, hup _ (by linarith)⟩
     refine lt_of_lt_of_le (b := (a + L) / 2) (by linarith) (le_limsup_of_frequently_le ?_ hb)
     intro hev
-    rw [not_frequently] at hev
     have hev' : ∀ᶠ K in atTop,
         I K ^ 2 * T / (Real.log (K / S₀) - r * T) < (a + L) / 2 :=
       hev.mono fun K hK ↦ not_le.1 hK
