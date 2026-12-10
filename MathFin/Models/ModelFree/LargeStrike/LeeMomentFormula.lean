@@ -247,9 +247,10 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
     calc C K ≤ A * Real.exp (-p * Real.log K) := hCK
       _ = A * Real.exp (-p * (Real.log S + r * T)) * Real.exp (-(p - q) * x) *
             Real.exp (-q * x) := by
-          rw [hlogK, mul_assoc A, mul_assoc (A * _), ← Real.exp_add, ← Real.exp_add,
-            ← mul_assoc]
-          congr 2 <;> ring
+          have : -p * (x + (Real.log S + r * T)) =
+              -p * (Real.log S + r * T) + (-(p - q) * x + -q * x) := by ring
+          rw [hlogK, this, Real.exp_add, Real.exp_add]
+          ring
       _ < c * Real.exp (-q * x) := mul_lt_mul_of_pos_right hdec (Real.exp_pos _)
       _ ≤ bsV K r (√(β * x / T)) S T := hcurve K hK0 hx1
   have hIlt : I K < √(β * x / T) :=
