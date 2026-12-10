@@ -217,6 +217,21 @@ Today they are four repos.
     kernel-checked nor in the literature. Under this rule it returns to `open`, with the argument
     on its issue, until the argument is formalised or published.
 - **Failures count.** They are logged as carefully as successes.
+- **The runner reports only what happened** (2026-12-10). The foundry's three postmortems
+  (2026-09-01, 2026-09-27, 2026-11-12) found the same failure each time: the machinery broke and
+  its record read as a result. Fourteen of its fifteen `max_rounds` were crashes. It had weeks of
+  green runs that did nothing, and an alarm that could not ring. Over five months it opened ten
+  pull requests and three were merged. So:
+  - A run the machinery broke (a missing secret, a crash, no result, a malformed report) is
+    delivered nowhere: no log row, no comment, no pull request. The run fails.
+  - A run with nothing to do fails too. An empty queue is a state someone must act on.
+  - A chair that used its turn budget before reporting made a real attempt: the log records it
+    as `nothing`, and its edits are dropped.
+  - A failed run comments on the one open issue "cátedra runner is failing", and the next green
+    run closes it. The `drill` input fails a run on purpose, to show that the alarm rings.
+  - The runner's shell is tested: `tests/test_catedra_deliver.py` runs the delivery script
+    against a local repository on every build.
+  - Nothing is added to the runner until the P1 exit is met, except fixes of this kind.
 - **Credit.**
   - Records and entries credit human authors only.
   - A chair's comment names the chair and its model on its first line (decision 5).
@@ -267,6 +282,10 @@ Exit: `catedra.py next` names the next chair for every open record and every rea
 
 Exit: a scheduled Prover run on a ready library issue opens a PR that `build.yml` passes, using
 no foundry code.
+
+The foundry's scheduled workflows (the pipeline and its assembly canary) were disabled on
+2026-12-10. Its last run had proved and been refused the same target (cal-bk-72) a second time.
+The archive waits for this exit.
 
 **P2 Problems** (in parallel with P1).
 - MF-OP-017 delivered. The exit is the cátedra's Phase 1 exit, unchanged.

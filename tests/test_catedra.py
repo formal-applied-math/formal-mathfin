@@ -224,3 +224,30 @@ def test_log_appends_a_checked_row(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         c.main(["log", "--chair", "prover", "--model", "m", "--target", "#900", "--issue", "901",
                 "--outcome", "proof", "--note", "x"])
+
+
+def test_a_run_is_delivered_only_as_it_ended():
+    usage = {"usage": {"input_tokens": 3, "output_tokens": 4, "cache_read_input_tokens": 10}}
+    done = c.ending({"subtype": "success", "is_error": False, **usage},
+                    {"outcome": "proof", "note": " proved it "})
+    assert done == {"outcome": "proof", "note": "proved it", "tokens": 17, "keep": True}
+    out = c.ending({"subtype": "error_max_turns", "is_error": True, "num_turns": 300}, None)
+    assert out["outcome"] == "nothing" and not out["keep"] and "300 turns" in out["note"]
+    for result, report in (({}, None),                                   # claude never ran
+                           ({"subtype": "success", "is_error": False}, None),  # no report
+                           ({"subtype": "error_during_execution", "is_error": True}, None),
+                           ({"subtype": "success"}, {"outcome": "solved", "note": "x"}),
+                           ({"subtype": "success"}, {"outcome": "proof", "note": " "})):
+        with pytest.raises(ValueError):
+            c.ending(result, report)
+
+
+def test_ending_reads_the_files(tmp_path, capsys):
+    res, rep = tmp_path / "result.json", tmp_path / "report.json"
+    res.write_text('{"subtype": "success", "is_error": false}')
+    rep.write_text('{"outcome": "verdict", "note": "faithful"}')
+    assert c.main(["ending", str(res), "--report", str(rep)]) == 0
+    assert json.loads(capsys.readouterr().out)["outcome"] == "verdict"
+    res.write_text("")                                                   # a crash leaves nothing
+    assert c.main(["ending", str(res), "--report", str(tmp_path / "none.json")]) == 1
+    assert "not delivered" in capsys.readouterr().err

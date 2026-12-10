@@ -4,11 +4,20 @@ name: catedra
 # §3.3). The rules are the library's: `tools/verify/catedra.py` picks the item (`pick`), writes the
 # task (`brief`) and checks the attempt-log row (`log`); the chair's own rules are its agent file,
 # `.claude/agents/<chair>.md`. This file only checks out, builds, runs the chair and delivers what
-# it left:
+# it left (`scripts/catedra-deliver.sh`):
 # - a pull request when it changed the repository, built by build.yml like any other;
 # - its comment on the issue, which names the chair and the model on its first line;
 # - its row in the attempt log, on the pull request, or else on the `catedra/log` branch, whose
 #   one open pull request collects the rows of runs that changed nothing.
+# A run that used its turn budget before reporting is logged as `nothing`, and nothing else of it
+# is kept.
+#
+# A run the machinery broke is not a result, and a run with nothing to do is not a success (the
+# foundry's postmortems, 2026-09-01 and 2026-09-27: crashes logged as `max_rounds`, weeks of green
+# runs that did nothing). So a missing secret, an empty queue, a crash or a run that ended without
+# a report fails the run and delivers nothing. A failed run outside a pull request comments on
+# the one open issue "cátedra runner is failing", opening it if need be; the next green run closes
+# it. `drill` fails a run on purpose, to check that the alarm rings.
 #
 # Secrets: CLAUDE_CODE_OAUTH_TOKEN runs the chair (`claude setup-token`); MAIN_PR_TOKEN pushes,
 # opens the pull request and comments (pull requests opened with GITHUB_TOKEN trigger no
@@ -52,6 +61,11 @@ on:
         type: boolean
         required: false
         default: false
+      drill:
+        description: "fail this run on purpose, to check that the alarm issue is opened"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -80,10 +94,18 @@ jobs:
         run: |
           if [ -n "$OAUTH" ] && [ -n "$PUSH" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::catedra needs the secrets CLAUDE_CODE_OAUTH_TOKEN and MAIN_PR_TOKEN; nothing run"
+          elif [ "$SELFTEST" = true ]; then
             echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::catedra needs the secrets CLAUDE_CODE_OAUTH_TOKEN and MAIN_PR_TOKEN"
+            exit 1
           fi
+
+      - name: Alarm drill
+        if: inputs.drill == true
+        run: |
+          echo "::error::a drill: this run fails on purpose, so the alarm step opens its issue"
+          exit 1
 
       # Both secrets are tried before the build, so a bad one fails the run in a minute and says
       # which: the push token must reach this repository with write access, and the Claude token
@@ -129,7 +151,10 @@ jobs:
             > "$RUNNER_TEMP/item.json"
           rc=$?
           set -e
-          if [ "$rc" -eq 3 ]; then echo "found=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$rc" -eq 3 ]; then
+            echo "::error::nothing to work on for $CHAIRS${TARGET:+ at $TARGET}: label a ready issue chair:prover or chair:formalizer, or add a record"
+            exit 1
+          fi
           [ "$rc" -eq 0 ]
           cat "$RUNNER_TEMP/item.json"
           {
@@ -193,61 +218,38 @@ jobs:
           TARGET: ${{ steps.pick.outputs.target }}
           ISSUE: ${{ steps.pick.outputs.issue }}
         run: |
-          set -euo pipefail
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            T="$RUNNER_TEMP" scripts/catedra-deliver.sh
+
+      # One open issue says the runner is broken; the next green run closes it.
+      - name: Alarm
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          TITLE: cátedra runner is failing
+        run: |
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          T="$RUNNER_TEMP"
-          for f in catedra-report.json catedra-comment.md; do [ -f "$f" ] && mv "$f" "$T/"; done
-          if [ -f "$T/catedra-report.json" ] && jq -e '.outcome and .note' "$T/catedra-report.json" > /dev/null; then
-            OUTCOME=$(jq -r .outcome "$T/catedra-report.json"); NOTE=$(jq -r .note "$T/catedra-report.json")
+          BODY="the $GITHUB_EVENT_NAME run $RUN_URL failed; its log says why. the next green run closes this issue."
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" \
+                --json number,title -q ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -n "$N" ]; then
+            gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "$BODY"
           else
-            OUTCOME=nothing; NOTE="The run ended without a report (turn budget or an error); its log is the run."
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
           fi
-          if [ ! -s "$T/catedra-comment.md" ]; then
-            printf '%s chair, model: %s.\n\n%s\n' "${CHAIR^}" "$MODEL" "$NOTE" > "$T/catedra-comment.md"
-          fi
-          TOKENS=$(jq -r '[.usage.input_tokens, .usage.output_tokens, .usage.cache_creation_input_tokens, .usage.cache_read_input_tokens] | map(. // 0) | add // empty' "$T/result.json" 2>/dev/null || true)
-          SLUG=$(printf '%s' "$TARGET" | tr -c 'A-Za-z0-9-' '-')
-          PR=""
-          if [ -n "$(git status --porcelain)" ]; then
-            BRANCH="catedra/$CHAIR-${SLUG#-}-$GITHUB_RUN_ID"
-            git checkout -q -b "$BRANCH"
-            git add -A
-            git commit -q -m "$CHAIR on $TARGET: $OUTCOME" -m "$NOTE"
-            git push -q origin "$BRANCH"
-            { echo "$CHAIR run on $TARGET (model $MODEL, run $RUN_URL)."; echo;
-              echo "outcome: $OUTCOME. $NOTE"; } > "$T/pr.md"
-            PR=$(gh pr create --head "$BRANCH" --title "$CHAIR on $TARGET: $OUTCOME" --body-file "$T/pr.md")
-            printf '\nPull request: %s\n' "$PR" >> "$T/catedra-comment.md"
-          fi
-          printf '\nRun: %s\n' "$RUN_URL" >> "$T/catedra-comment.md"
-          COMMENT=""
-          if [ -n "$ISSUE" ]; then
-            COMMENT=$(gh issue comment "$ISSUE" --body-file "$T/catedra-comment.md")
-          fi
-          LINK="${PR:-${COMMENT:-}}"
-          if [ -z "$PR" ]; then
-            git fetch -q origin main
-            git checkout -q -B catedra/log origin/main
-            if git fetch -q origin catedra/log 2>/dev/null; then
-              git show FETCH_HEAD:docs/research-problems/attempts.jsonl > "$T/log.jsonl"
-              grep -vxF -f docs/research-problems/attempts.jsonl "$T/log.jsonl" \
-                >> docs/research-problems/attempts.jsonl || true
-            fi
-          fi
-          python3 -m tools.verify.catedra log --chair "$CHAIR" --model "$MODEL" --target "$TARGET" \
-            ${ISSUE:+--issue "$ISSUE"} --outcome "$OUTCOME" --note "$NOTE" \
-            ${TOKENS:+--tokens "$TOKENS"} ${LINK:+--link "$LINK"}
-          git add docs/research-problems/attempts.jsonl
-          git commit -q -m "attempt log: $CHAIR on $TARGET, $OUTCOME"
-          if [ -n "$PR" ]; then
-            git push -q origin HEAD
-          else
-            git push -q -f origin catedra/log
-            if [ -z "$(gh pr list --head catedra/log --state open --json number -q '.[].number')" ]; then
-              gh pr create --head catedra/log --title "attempt log" \
-                --body "rows of scheduled chair runs that changed nothing in the library. merge when convenient."
-            fi
+
+      - name: All clear
+        if: success() && github.event_name != 'pull_request' && env.SELFTEST != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          TITLE: cátedra runner is failing
+        run: |
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" \
+                --json number,title -q ".[] | select(.title == \"$TITLE\") | .number" | head -1)
+          if [ -n "$N" ]; then
+            gh issue close "$N" -R "$GITHUB_REPOSITORY" \
+              --comment "green again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           fi
