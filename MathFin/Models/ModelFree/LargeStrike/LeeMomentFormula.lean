@@ -134,6 +134,78 @@ theorem mul_gaussianPDFReal_le_bsV_sharp {K r σ S T η : ℝ} (hS : 0 < S) (hK 
     _ ≤ bsV K r σ S T - bsV K r ((1 - η) * σ) S T := hmvt
     _ ≤ bsV K r σ S T := by linarith
 
+/-- The square of the Gaussian argument at the sharp bound: for `m² = b x`,
+`(x/m − m/2)² = x(1/b − 1 + b/4)`. -/
+theorem sq_div_sub_eq {x m b : ℝ} (hb : 0 < b) (hm : 0 < m) (hm2 : m ^ 2 = b * x) (hx : 0 < x) :
+    (x / m - m / 2) ^ 2 = x * (1 / b - 1 + b / 4) := by
+  have h1 : x / m * m = x := div_mul_cancel₀ x hm.ne'
+  have h2 : (x / m - m / 2) ^ 2 = (x / m) ^ 2 - x + m ^ 2 / 4 := by
+    linear_combination (-1 : ℝ) * h1
+  rw [h2, div_pow, hm2]
+  field_simp
+  ring
+
+/-- **The Black–Scholes call along the curve `σ = √(βx/T)` decays like `exp(−q x)`** with `q < p`
+whenever `ψ(p) < β < 2`: there are `q < p` and `c > 0` such that for every `K > 0` with
+`x = log(K/S) − rT ≥ 1`, `c · exp(−q x) ≤ bsV K r √(βx/T) S T`. -/
+theorem exists_exp_le_bsV_curve {S r T p β : ℝ} (hS : 0 < S) (hT : 0 < T) (hp : 0 < p)
+    (hβ : leeSlope p < β) (hβ2 : β < 2) :
+    ∃ q c : ℝ, 0 < c ∧ q < p ∧ ∀ K : ℝ, 0 < K → 1 ≤ Real.log (K / S) - r * T →
+      c * Real.exp (-q * (Real.log (K / S) - r * T)) ≤
+        bsV K r (√(β * (Real.log (K / S) - r * T) / T)) S T := by
+  have hψ0 := leeSlope_pos hp
+  have hβ0 : 0 < β := hψ0.trans hβ
+  set b := (leeSlope p + β) / 2 with hb
+  have hb1 : leeSlope p < b := by rw [hb]; linarith
+  have hb2 : b < β := by rw [hb]; linarith
+  have hb0 : 0 < b := hψ0.trans hb1
+  have hE := sq_two_sub_lt_of_leeSlope_lt hp hb1 (hb2.trans hβ2)
+  set E := 1 / b - 1 + b / 4 with hEdef
+  have hE2 : E < 2 * p := by
+    have : E = (2 - b) ^ 2 / (4 * b) := by rw [hEdef]; field_simp; ring
+    rw [this, div_lt_iff₀ (by positivity)]
+    linarith
+  set ν := √(b / β) with hν
+  have hν0 : 0 < ν := Real.sqrt_pos.2 (by positivity)
+  have hν2 : ν ^ 2 = b / β := Real.sq_sqrt (by positivity)
+  have hν1 : ν < 1 := (Real.sqrt_lt' one_pos).2 (by rw [one_pow, div_lt_one hβ0]; exact hb2)
+  have hη0 : 0 < 1 - ν := by linarith
+  have hη1 : 1 - ν < 1 := by linarith
+  have hc₁0 : 0 < S * (1 - ν) * √β * (√(2 * π))⁻¹ := by positivity
+  refine ⟨E / 2, S * (1 - ν) * √β * (√(2 * π))⁻¹, hc₁0, by linarith, fun K hK0 hx1 ↦ ?_⟩
+  set x := Real.log (K / S) - r * T with hxdef
+  have hx0 : 0 < x := by linarith
+  set σβ := √(β * x / T) with hσβ
+  have hσβ0 : 0 < σβ := Real.sqrt_pos.2 (by positivity)
+  have hn2 : (σβ * √T) ^ 2 = β * x := by
+    rw [mul_pow, hσβ, Real.sq_sqrt (by positivity), Real.sq_sqrt hT.le]
+    field_simp
+  have hn0 : 0 < σβ * √T := mul_pos hσβ0 (Real.sqrt_pos.2 hT)
+  have hv : (σβ * √T) ^ 2 ≤ 2 * x := by rw [hn2]; nlinarith
+  have hlow : S * ((1 - ν) * (σβ * √T)) * gaussianPDFReal 0 1
+      (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ≤ bsV K r σβ S T := by
+    have := mul_gaussianPDFReal_le_bsV_sharp (r := r) hS hK0 hσβ0 hT hv hη0 hη1
+    rw [show 1 - (1 - ν) = ν by ring] at this
+    exact this
+  have hm2 : (ν * (σβ * √T)) ^ 2 = b * x := by
+    rw [mul_pow, hν2, hn2]; field_simp
+  have hD2 := sq_div_sub_eq hb0 (mul_pos hν0 hn0) hm2 hx0
+  have hφ : gaussianPDFReal 0 1 (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) =
+      (√(2 * π))⁻¹ * Real.exp (-(x * E / 2)) := by
+    simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
+    rw [hD2, neg_div]
+  rw [hφ] at hlow
+  have hsqrt : √β ≤ σβ * √T := by
+    rw [← Real.sqrt_sq hn0.le, hn2]
+    exact Real.sqrt_le_sqrt (by nlinarith)
+  calc S * (1 - ν) * √β * (√(2 * π))⁻¹ * Real.exp (-(E / 2) * x)
+      = (S * (1 - ν) * √β) * ((√(2 * π))⁻¹ * Real.exp (-(x * E / 2))) := by ring_nf
+    _ ≤ S * ((1 - ν) * (σβ * √T)) * ((√(2 * π))⁻¹ * Real.exp (-(x * E / 2))) := by
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_left hsqrt (by positivity)
+    _ ≤ bsV K r σβ S T := hlow
+
 /-- **A call price `O(K^{−p})` caps the implied variance (Lee's upper bound).** If the call price
 `C K ≤ A · exp(−p log K)` eventually, `p > 0`, and `I K` is the implied volatility, then for every
 `β > ψ(p)` eventually `I(K)² T ≤ β (log(K/S) − rT)`: the Black–Scholes call at total variance
@@ -143,9 +215,10 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
     (hC : ∀ᶠ K in atTop, C K ≤ A * Real.exp (-p * Real.log K)) {β : ℝ}
     (hβ : leeSlope p < β) :
     ∀ᶠ K in atTop, I K ^ 2 * T ≤ β * (Real.log (K / S) - r * T) := by
+  have hlog : Tendsto (fun K : ℝ ↦ Real.log (K / S)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_id.atTop_div_const hS)
   have hx : Tendsto (fun K ↦ Real.log (K / S) - r * T) atTop atTop := by
-    simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-(r * T))
-      (Real.tendsto_log_atTop.comp (tendsto_id.atTop_div_const hS))
+    simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-(r * T)) hlog
   have hψ2 := leeSlope_lt_two hp
   suffices key : ∀ β, leeSlope p < β → β < 2 →
       ∀ᶠ K in atTop, I K ^ 2 * T ≤ β * (Real.log (K / S) - r * T) by
@@ -154,95 +227,38 @@ theorem eventually_impliedVol_sq_le {S r T p : ℝ} (hS : 0 < S) (hT : 0 < T) (h
     filter_upwards [h, hx.eventually_ge_atTop 0] with K hK hx0
     exact hK.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hx0)
   intro β hβ hβ2
-  have hψ0 := leeSlope_pos hp
-  have hβ0 : 0 < β := hψ0.trans hβ
-  set b := (leeSlope p + β) / 2 with hb
-  have hb1 : leeSlope p < b := by rw [hb]; linarith
-  have hb2 : b < β := by rw [hb]; linarith
-  have hb0 : 0 < b := hψ0.trans hb1
-  have hE := sq_two_sub_lt_of_leeSlope_lt hp hb1 (hb2.trans hβ2)
-  -- the exponent gap
-  set E := 1 / b - 1 + b / 4 with hEdef
-  have hE2 : E < 2 * p := by
-    have : E = (2 - b) ^ 2 / (4 * b) := by rw [hEdef]; field_simp; ring
-    rw [this, div_lt_iff₀ (by positivity)]
-    linarith
-  set δ := p - E / 2 with hδ
-  have hδ0 : 0 < δ := by rw [hδ]; linarith
-  -- the shrinking factor `ν = √(b/β)`
-  set ν := √(b / β) with hν
-  have hν0 : 0 < ν := Real.sqrt_pos.2 (by positivity)
-  have hν2 : ν ^ 2 = b / β := Real.sq_sqrt (by positivity)
-  have hν1 : ν < 1 := (Real.sqrt_lt' one_pos).2 (by rw [one_pow, div_lt_one hβ0]; exact hb2)
-  set η := 1 - ν with hη
-  have hη0 : 0 < η := by rw [hη]; linarith
-  have hη1 : η < 1 := by rw [hη]; linarith
-  have hνη : 1 - η = ν := by rw [hη]; ring
-  set A' := A * Real.exp (-p * (Real.log S + r * T)) with hA'
-  set c₁ := S * η * √β * (√(2 * π))⁻¹ with hc₁
-  have hc₁0 : 0 < c₁ := by positivity
-  have hdecay : Tendsto (fun K ↦ A' * Real.exp (-δ * (Real.log (K / S) - r * T))) atTop (𝓝 0) := by
+  obtain ⟨q, c, hc, hq, hcurve⟩ := exists_exp_le_bsV_curve (r := r) hS hT hp hβ hβ2
+  have hdecay : Tendsto (fun K ↦ A * Real.exp (-p * (Real.log S + r * T)) *
+      Real.exp (-(p - q) * (Real.log (K / S) - r * T))) atTop (𝓝 0) := by
     have := (Real.tendsto_exp_atBot.comp
-      (hx.const_mul_atTop_of_neg (neg_neg_of_pos hδ0))).const_mul A'
+      (hx.const_mul_atTop_of_neg (neg_neg_of_pos (sub_pos.2 hq)))).const_mul
+        (A * Real.exp (-p * (Real.log S + r * T)))
     simpa using this
-  filter_upwards [hI, hC, hdecay.eventually (gt_mem_nhds hc₁0), hx.eventually_ge_atTop 1,
+  filter_upwards [hI, hC, hdecay.eventually (gt_mem_nhds hc), hx.eventually_ge_atTop 1,
     eventually_gt_atTop 0] with K hIK hCK hdec hx1 hK0
   set x := Real.log (K / S) - r * T with hxdef
-  have hx0 : 0 < x := by linarith
   have hlogK : Real.log K = x + (Real.log S + r * T) := by
     rw [hxdef, Real.log_div hK0.ne' hS.ne']; ring
-  -- the curve `σ_β`
-  set σβ := √(β * x / T) with hσβ
-  have hσβ0 : 0 < σβ := Real.sqrt_pos.2 (by positivity)
-  have hn2 : (σβ * √T) ^ 2 = β * x := by
-    rw [mul_pow, hσβ, Real.sq_sqrt (by positivity), Real.sq_sqrt hT.le]
-    field_simp
-  have hn0 : 0 < σβ * √T := mul_pos hσβ0 (Real.sqrt_pos.2 hT)
-  have hv : (σβ * √T) ^ 2 ≤ 2 * x := by rw [hn2]; nlinarith
-  have hlow : S * (η * (σβ * √T)) * gaussianPDFReal 0 1
-      (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ≤ bsV K r σβ S T := by
-    have := mul_gaussianPDFReal_le_bsV_sharp (r := r) hS hK0 hσβ0 hT hv hη0 hη1
-    rw [hνη] at this
-    exact this
-  -- the Gaussian exponent
-  have hm2 : (ν * (σβ * √T)) ^ 2 = b * x := by
-    rw [mul_pow, hν2, hn2]; field_simp
-  have hm0 : 0 < ν * (σβ * √T) := mul_pos hν0 hn0
-  have hD2 : (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ^ 2 = x * E := by
-    have : (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) ^ 2 =
-        x ^ 2 / (ν * (σβ * √T)) ^ 2 - x + (ν * (σβ * √T)) ^ 2 / 4 := by
-      field_simp; ring
-    rw [this, hm2, hEdef]; field_simp; ring
-  have hφ : gaussianPDFReal 0 1 (x / (ν * (σβ * √T)) - ν * (σβ * √T) / 2) =
-      (√(2 * π))⁻¹ * Real.exp (-(x * E / 2)) := by
-    rw [gaussianPDFReal_def, hD2]
-    simp only [NNReal.coe_one, mul_one, sub_zero]
-    ring_nf
-  rw [hφ] at hlow
-  -- compare
-  have hsqrt : √β ≤ σβ * √T := by
-    rw [← Real.sqrt_sq hn0.le, hn2]
-    exact Real.sqrt_le_sqrt (by nlinarith)
-  have hpx : Real.exp (-p * Real.log K) = Real.exp (-(x * E / 2)) * Real.exp (-δ * x) *
-      Real.exp (-p * (Real.log S + r * T)) := by
-    rw [hlogK, hδ, ← Real.exp_add, ← Real.exp_add]
-    congr 1
-    ring
-  have hstrict : C K < bsV K r σβ S T := by
+  have hσ0 : 0 < √(β * x / T) := Real.sqrt_pos.2 (by
+    have : 0 < x := by linarith
+    have hβ0 := (leeSlope_pos hp).trans hβ
+    positivity)
+  have hstrict : C K < bsV K r (√(β * x / T)) S T := by
     calc C K ≤ A * Real.exp (-p * Real.log K) := hCK
-      _ = A' * Real.exp (-δ * x) * Real.exp (-(x * E / 2)) := by rw [hpx, hA']; ring
-      _ < c₁ * Real.exp (-(x * E / 2)) := mul_lt_mul_of_pos_right hdec (Real.exp_pos _)
-      _ = (S * η * √β) * ((√(2 * π))⁻¹ * Real.exp (-(x * E / 2))) := by rw [hc₁]; ring
-      _ ≤ S * (η * (σβ * √T)) * ((√(2 * π))⁻¹ * Real.exp (-(x * E / 2))) := by
-          refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-          rw [← mul_assoc]
-          exact mul_le_mul_of_nonneg_left hsqrt (by positivity)
-      _ ≤ bsV K r σβ S T := hlow
-  have hIlt : I K < σβ :=
+      _ = A * Real.exp (-p * (Real.log S + r * T)) * Real.exp (-(p - q) * x) *
+            Real.exp (-q * x) := by
+          rw [hlogK, mul_assoc A, mul_assoc (A * _), ← Real.exp_add, ← Real.exp_add,
+            ← mul_assoc]
+          congr 2 <;> ring
+      _ < c * Real.exp (-q * x) := mul_lt_mul_of_pos_right hdec (Real.exp_pos _)
+      _ ≤ bsV K r (√(β * x / T)) S T := hcurve K hK0 hx1
+  have hIlt : I K < √(β * x / T) :=
     ((strictMonoOn_bsV_sigma (r := r) hK0 hT hS).lt_iff_lt (mem_Ioi.2 hIK.1)
-      (mem_Ioi.2 hσβ0)).1 (hIK.2.symm ▸ hstrict)
-  calc I K ^ 2 * T ≤ σβ ^ 2 * T :=
+      (mem_Ioi.2 hσ0)).1 (hIK.2.symm ▸ hstrict)
+  have hx0 : 0 < x := by linarith
+  have hβ0 := (leeSlope_pos hp).trans hβ
+  calc I K ^ 2 * T ≤ (√(β * x / T)) ^ 2 * T :=
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hIK.1.le hIlt.le 2) hT.le
-    _ = β * x := by rw [hσβ, Real.sq_sqrt (by positivity)]; field_simp
+    _ = β * x := by rw [Real.sq_sqrt (by positivity)]; field_simp
 
 end MathFin
