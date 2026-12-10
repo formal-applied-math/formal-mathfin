@@ -40,7 +40,8 @@ one input. This is the additive-noise reflected SDE, solved path by path.
 * `MathFin.Skorokhod.existsUnique_reflectedPicard_fixed`: existence and uniqueness of the
   solution on every finite horizon.
 * `MathFin.Skorokhod.reflectedPicard_initial`: the solution starts at `start`.
-* `MathFin.Skorokhod.existsUnique_scalarPicard_fixed`: the one-coordinate case, `scalarPicard`.
+* `MathFin.Skorokhod.existsUnique_scalarPicard_fixed`: the one-coordinate case, `scalarPicard`,
+  the vector Picard map at `I := Unit` read through its coordinate.
 
 ## Source
 
@@ -237,23 +238,6 @@ section Scalar
 
 variable {H : ℝ}
 
-/-- The free input of the scalar reflected equation: the start, the integrated drift `b ∘ x` and a
-continuous additive driver `w`. -/
-def scalarInput (hH : 0 ≤ H) (b : ℝ → ℝ) (hb : Continuous b) (start : ℝ)
-    (w x : C(HorizonTime H, ℝ)) : C(HorizonTime H, ℝ) :=
-  ⟨fun t ↦ start + (∫ s in (0 : ℝ)..(t : ℝ), b (x.IccExtend hH s)) + w t,
-    continuous_const.add
-      ((intervalIntegral.continuous_primitive
-        (hb.comp (x.IccExtend hH).continuous).intervalIntegrable 0).comp
-          continuous_subtype_val) |>.add w.continuous⟩
-
-/-- One scalar reflected Picard iteration: the Skorokhod reflection of `start + ∫ b(x) + w`. A fixed
-point solves `x = Γ(start + ∫ b(x) + w)`: the path `x` follows the drift and the driver, and is
-pushed up at the floor `0` by the minimal regulator. -/
-def scalarPicard (hH : 0 ≤ H) (b : ℝ → ℝ) (hb : Continuous b) (start : ℝ)
-    (w x : C(HorizonTime H, ℝ)) : C(HorizonTime H, ℝ) :=
-  reflection (scalarInput hH b hb start w x)
-
 /-- A scalar path as a path in the one-coordinate vector space. -/
 def toUnit (y : C(HorizonTime H, ℝ)) : C(HorizonTime H, Unit → ℝ) :=
   ⟨fun t _ ↦ y t, by fun_prop⟩
@@ -261,8 +245,8 @@ def toUnit (y : C(HorizonTime H, ℝ)) : C(HorizonTime H, Unit → ℝ) :=
 /-- A scalar drift acting on the single coordinate of `Unit → ℝ`. -/
 def unitDrift (b : ℝ → ℝ) (z : Unit → ℝ) : Unit → ℝ := fun _ ↦ b (z ())
 
-theorem pathCoordinate_toUnit (y : C(HorizonTime H, ℝ)) : pathCoordinate (toUnit y) () = y :=
-  rfl
+theorem unitDrift_continuous {b : ℝ → ℝ} (hb : Continuous b) : Continuous (unitDrift b) :=
+  continuous_pi fun _ ↦ hb.comp (continuous_apply ())
 
 theorem toUnit_pathCoordinate (x : C(HorizonTime H, Unit → ℝ)) :
     toUnit (pathCoordinate x ()) = x :=
@@ -274,26 +258,36 @@ theorem unitDrift_lipschitz {b : ℝ → ℝ} {L : ℝ≥0} (hb : LipschitzWith 
     (hb.dist_le_mul (z ()) (z' ())).trans
       (mul_le_mul_of_nonneg_left (dist_le_pi_dist z z' ()) L.coe_nonneg)
 
-/-- The scalar Picard map is the single coordinate of the vector one. -/
-theorem pathCoordinate_reflectedPicard_toUnit (hH : 0 ≤ H) {b : ℝ → ℝ} (hb : Continuous b)
-    (hb' : Continuous (unitDrift b)) (start : ℝ) (w x : C(HorizonTime H, ℝ)) :
-    pathCoordinate (reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb'
-      (fun _ ↦ start) (toUnit w) (toUnit x)) () = scalarPicard hH b hb start w x := by
-  have hin : pathCoordinate (reflectedInput hH (unitDrift b) hb' (fun _ ↦ start)
-      (toUnit w) (toUnit x)) () = scalarInput hH b hb start w x := by
-    ext t
-    have hi : IntervalIntegrable (fun s ↦ unitDrift b ((toUnit x).IccExtend hH s)) volume 0
-        (t : ℝ) :=
-      (hb'.comp ((toUnit x).IccExtend hH).continuous).intervalIntegrable _ _
-    have hc := (ContinuousLinearMap.proj () : (Unit → ℝ) →L[ℝ] ℝ).intervalIntegral_comp_comm hi
-    change (fun _ ↦ start) () + (∫ s in (0 : ℝ)..(t : ℝ),
-      unitDrift b ((toUnit x).IccExtend hH s)) () + w t = _
-    simp only [ContinuousLinearMap.proj_apply] at hc
-    rw [← hc]
-    rfl
-  change reflection (pathCoordinate (reflectedInput hH (unitDrift b) hb' (fun _ ↦ start)
-      (toUnit w) (toUnit x)) ()) = _
-  rw [hin]
+/-- The free input of the scalar reflected equation: the single coordinate of the vector free input
+`reflectedInput` on `Unit → ℝ`. -/
+def scalarInput (hH : 0 ≤ H) (b : ℝ → ℝ) (hb : Continuous b) (start : ℝ)
+    (w x : C(HorizonTime H, ℝ)) : C(HorizonTime H, ℝ) :=
+  pathCoordinate (reflectedInput hH (unitDrift b) (unitDrift_continuous hb) (fun _ ↦ start)
+    (toUnit w) (toUnit x)) ()
+
+/-- One scalar reflected Picard iteration: the single coordinate of the vector Picard map
+`reflectedPicard` on `Unit → ℝ`, with the coordinate reflected. It is the Skorokhod reflection of
+`start + ∫ b(x) + w` (`scalarInput_apply`): a fixed point solves `x = Γ(start + ∫ b(x) + w)`, the
+path `x` follows the drift and the driver and is pushed up at the floor `0` by the minimal
+regulator. -/
+def scalarPicard (hH : 0 ≤ H) (b : ℝ → ℝ) (hb : Continuous b) (start : ℝ)
+    (w x : C(HorizonTime H, ℝ)) : C(HorizonTime H, ℝ) :=
+  pathCoordinate (reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) (unitDrift_continuous hb)
+    (fun _ ↦ start) (toUnit w) (toUnit x)) ()
+
+/-- The scalar free input at time `t` is `start + ∫₀ᵗ b(x) + w t`. -/
+theorem scalarInput_apply (hH : 0 ≤ H) (b : ℝ → ℝ) (hb : Continuous b) (start : ℝ)
+    (w x : C(HorizonTime H, ℝ)) (t : HorizonTime H) :
+    scalarInput hH b hb start w x t
+      = start + (∫ s in (0 : ℝ)..(t : ℝ), b (x.IccExtend hH s)) + w t := by
+  have hi : IntervalIntegrable (fun s ↦ unitDrift b ((toUnit x).IccExtend hH s)) volume 0
+      (t : ℝ) :=
+    ((unitDrift_continuous hb).comp ((toUnit x).IccExtend hH).continuous).intervalIntegrable _ _
+  have hc := (ContinuousLinearMap.proj () : (Unit → ℝ) →L[ℝ] ℝ).intervalIntegral_comp_comm hi
+  change (fun _ ↦ start) () + (∫ s in (0 : ℝ)..(t : ℝ),
+    unitDrift b ((toUnit x).IccExtend hH s)) () + w t = _
+  simp only [ContinuousLinearMap.proj_apply] at hc
+  rw [← hc]
   rfl
 
 /-- **The scalar reflected ODE with a continuous driver.** On every finite horizon, for a globally
@@ -303,27 +297,11 @@ Lipschitz drift `b` and a continuous driver `w`, the scalar reflected equation
 theorem existsUnique_scalarPicard_fixed (hH : 0 ≤ H) {b : ℝ → ℝ} {L : ℝ≥0}
     (hb : LipschitzWith L b) (start : ℝ) (w : C(HorizonTime H, ℝ)) :
     ∃! x : C(HorizonTime H, ℝ), scalarPicard hH b hb.continuous start w x = x := by
-  have hb' := (unitDrift_lipschitz hb).continuous
   obtain ⟨x', hx', huniq⟩ := existsUnique_reflectedPicard_fixed hH (fun _ : Unit ↦ true)
     (unitDrift b) (unitDrift_lipschitz hb) (fun _ ↦ start) (toUnit w)
-  refine ⟨pathCoordinate x' (), ?_, fun y hy ↦ ?_⟩
-  · calc scalarPicard hH b hb.continuous start w (pathCoordinate x' ())
-        = pathCoordinate (reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb'
-            (fun _ ↦ start) (toUnit w) (toUnit (pathCoordinate x' ()))) () :=
-          (pathCoordinate_reflectedPicard_toUnit hH hb.continuous hb' start w _).symm
-      _ = pathCoordinate x' () := by
-        rw [toUnit_pathCoordinate]
-        exact congrArg (fun q ↦ pathCoordinate q ()) hx'
-  · have hy' : toUnit y = x' := huniq _ (by
-      calc reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb' (fun _ ↦ start)
-            (toUnit w) (toUnit y)
-          = toUnit (pathCoordinate (reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb'
-            (fun _ ↦ start) (toUnit w) (toUnit y)) ()) := rfl
-        _ = toUnit (scalarPicard hH b hb.continuous start w y) := by
-          rw [pathCoordinate_reflectedPicard_toUnit hH hb.continuous hb' start w y]
-        _ = toUnit y := by rw [hy])
-    rw [← hy']
-    rfl
+  refine ⟨pathCoordinate x' (), congrArg (fun q ↦ pathCoordinate q ()) hx', fun y hy ↦ ?_⟩
+  rw [← huniq (toUnit y) (congrArg toUnit hy)]
+  rfl
 
 /-- If the driver starts at zero and `start ≥ 0`, a fixed point of the scalar Picard map starts at
 `start`. -/
@@ -331,7 +309,7 @@ theorem scalarPicard_initial (hH : 0 ≤ H) {b : ℝ → ℝ} (hb : Continuous b
     (hs : 0 ≤ start) {w x : C(HorizonTime H, ℝ)} (hw : w ⟨0, le_rfl, hH⟩ = 0)
     (hx : scalarPicard hH b hb start w x = x) : x ⟨0, le_rfl, hH⟩ = start := by
   have hi : scalarInput hH b hb start w x ⟨0, le_rfl, hH⟩ = start := by
-    simp [scalarInput, hw]
+    simp [scalarInput_apply, hw]
   have he := (reflection_initial hH (scalarInput hH b hb start w x) (by rw [hi]; exact hs)).2
   change scalarPicard hH b hb start w x _ = _ at he
   simpa only [hx, hi] using he
