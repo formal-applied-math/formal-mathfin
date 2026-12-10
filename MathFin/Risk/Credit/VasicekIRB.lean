@@ -159,16 +159,12 @@ private lemma oneFactorPD_eq (f : ℝ) :
     oneFactorPD π ρ f = Phi ((PhiInv π + √ρ * -f) / √(1 - ρ)) := by
   rw [oneFactorPD, mul_neg, ← sub_eq_add_neg]
 
-/-- The negative of a standard normal is standard normal. -/
-lemma hasLaw_neg_gaussianReal {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) :
-    HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
-  have h := gaussianReal_neg hF
-  rwa [neg_zero] at h
-
 /-- The CDF of `−F`, for a standard normal `F`, is `Φ`: `P(−F ≤ z) = Φ(z)`. -/
 lemma measureReal_neg_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (z : ℝ) :
     P.real {ω | -F ω ≤ z} = Phi z := by
-  rw [(hasLaw_neg_gaussianReal hF).measureReal_eq (p := (· ≤ z)) measurableSet_Iic,
+  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P :=
+    (neg_zero : -(0:ℝ) = 0) ▸ gaussianReal_neg hF
+  rw [hG.measureReal_eq (p := (· ≤ z)) measurableSet_Iic,
     ← cdf_gaussianReal_zero_one, cdf_eq_real]
   rfl
 
@@ -178,7 +174,8 @@ profile `h` applied to the standard normal `−F`, and VaR commutes with `h`. -/
 theorem valueAtRisk_oneFactorPD {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ < 1)
     (hα : α ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P α = asrfQuantile π ρ α := by
-  have hG := hasLaw_neg_gaussianReal hF
+  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P :=
+    (neg_zero : -(0:ℝ) = 0) ▸ gaussianReal_neg hF
   simp_rw [oneFactorPD_eq]
   rw [valueAtRisk_comp (h := fun z ↦ Phi ((PhiInv π + √ρ * z) / √(1 - ρ))) hG.aemeasurable
     (monotone_asrfProfile hρ) continuous_asrfProfile.lowerSemicontinuous hα,
