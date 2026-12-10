@@ -34,23 +34,6 @@
 
 
 [[node]]
-label = "thm:panjer-recursion"
-title = "Panjer recursion"
-statement = "For an aggregate loss whose claim count has a distribution of the (a,b,0) class and whose claim sizes are i.i.d. on the nonnegative integers, Panjer's recursion computes the law of the aggregate loss."
-uses = ["thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
-label = "thm:survival-model"
-title = "Survival model and life tables"
-statement = "The survival function, curtate lifetime, expectation of life and life-table quantities (l_x, q_x, e_x) of a lifetime random variable satisfy the standard relations, so that the life-table layer is a theorem about one probabilistic survival model."
-uses = ["def:survival-function"]
-core = ["mf-survival-ccdf-ratio", "mf-survival-ccdf-zero", "mf-life-table-survival-ratio"]
-area = "valuation/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:barrier-lookback-closed-forms"
 title = "Barrier and lookback closed forms"
 statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."

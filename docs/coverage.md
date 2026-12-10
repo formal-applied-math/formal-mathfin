@@ -440,6 +440,45 @@ compensator's nonincrease, recorded in `SnellDoobDecomposition.lean`. The coroll
 maximum of the reward. Not proved: the Andersen–Broadie inner-simulation estimator of the dual
 martingale (Calculation 19.6 of the source) and any continuous-time form.
 
+### The survival model, the net premium reserve recursion and Panjer's recursion (2026-12-10)
+
+Fourteen `full` entries, in `MathFin/Insurance/`. The survival model is one object:
+`SurvivalModel.lean` (the lifetime and its conditional survival `survive`),
+`SurvivalRelations.lean`, `LifeExpectancy.lean` and `SurvivalForce.lean` (the force of mortality
+`−(log S)'` of the lifetime, joined to the deterministic calculus of `Mortality.lean`). They deliver
+the blueprint node `thm:survival-model`, tagged on `MathFin.survive_eq_exp_neg_integral_force`;
+the statements follow Yosuke Ito's AFP entry `Survival_Model` and the proofs are written from the
+mathematics (`docs/sources.md`).
+
+* `mf-survival-multiplicative-law`, `mf-deferred-mortality-probability`: `(s+t)pₓ = ₛpₓ · tp_{x+s}`
+  and `f|t qₓ = f pₓ · t q_{x+f}`, with no hypothesis beyond measurability.
+* `mf-curtate-lifetime-tail`, `mf-curtate-lifetime-mass`: for a lifetime without atoms, the curtate
+  future lifetime `K(x) = ⌊X − x⌋` has `P(K(x) ≥ k | X > x) = kpₓ` and mass `kpₓ · q_{x+k}`. The masses
+  sum to one (`hasSum_cond_curtate`, in the module, not a separate entry).
+* `mf-complete-expectation-integral`, `mf-temporary-complete-expectation`,
+  `mf-curtate-expectation-series`: `e̊ₓ = ∫₀^∞ tpₓ dt` and `e̊_{x:n} = ∫₀ⁿ tpₓ dt` by the layer-cake
+  formula, and `eₓ = ∑_{k≥1} kpₓ` by dominated convergence; integrability of the future (curtate)
+  lifetime is a hypothesis for the two untruncated forms.
+* `mf-survival-exp-neg-integral-force`, `mf-force-of-mortality-hazard-rate`: `tpₓ = exp(−∫ₓ^{x+t} μ)`
+  for the force `μ = −(log S)'` of the lifetime under regularity assumptions on `S`, and the force of
+  a lifetime with hazard rate `h` is `h`.
+* `mf-net-reserve-recursion` (`PolicyReserve.lean`): the discrete Thiele recursion
+  `(ₖV + πₖ)(1+i) = q_{x+k} bₖ + p_{x+k} ₖ₊₁V` for the prospective net reserve of an `n`-year policy.
+  The continuous equation stays `mf-thiele-reserve-ode`. Node `thm:thiele-reserve` is unchanged.
+* `mf-panjer-recursion`, `mf-compound-poisson-recursion` (`PanjerRecursion.lean`): Panjer's
+  recursion for the compound mass function `∑ₙ pₙ f^{*n}(s)` of a claim count in the `(a,b,0)` class
+  by generating functions in `PowerSeries`, and its Poisson case.
+* `mf-panjer-aggregate-loss-law`, `mf-compound-poisson-aggregate-law` (same module), node
+  `thm:panjer-recursion`, tagged on `MathFin.measureReal_compoundSum_panjer`: the compound mass
+  function is the law of the library's `compoundSum` for every `s` (`measureReal_compoundSum_eq`: the
+  count conditioned on, and the law of `n` independent claims as the coefficient of `Xˢ` in `Fⁿ`),
+  so Panjer's recursion holds for the law of the aggregate loss, and for `IsCompoundPoisson`.
+
+Not proved: the life-table layer of general `lₓ, eₓ` tables (issue #117); for Panjer, claim sizes
+with `f(0) > 0` (a separate argument), and the binomial and negative binomial instances of the
+`(a,b,0)` class (only Poisson is proved). The Panjer statements take a measurable count and
+measurable claims in `ℕ` almost surely. The curtate results assume a lifetime without atoms.
+
 ### The aggregate claims' mean and variance (2026-12-02)
 
 One `full` entry, `mf-aggregate-claims` (`MathFin/Insurance/AggregateClaims.lean`). It delivers
