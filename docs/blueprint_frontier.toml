@@ -320,13 +320,6 @@ area = "probability/brownian"
 core = ["sc-feynman-kac-variable-coefficient"]
 
 [[node]]
-label = "thm:ito-formula-2d"
-title = "Two-process Itô formula"
-statement = "For f of class C² in (t,x,y) and two Itô processes X and Y driven by one Brownian motion, f(t,X_t,Y_t) is an Itô process whose drift and diffusion are given by the Itô correction terms; the product case f = xy is already proved."
-uses = ["thm:ito-formula-c2", "thm:ito-product-rule"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:ito-levy-formula"
 title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
@@ -551,13 +544,6 @@ statement = "Open (MF-OP-004): whether integrable Schrödinger potentials exist 
 uses = ["def:calibrated-martingale-measures", "thm:model-free-variance"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "def:brownian-family"
-title = "Independent Brownian family on a filtration"
-statement = "For an index set J, a Brownian family on a filtration ℱ is a family (B_j)_{j ∈ J} of real Brownian motions, each adapted to ℱ, jointly independent as paths, whose increments after any time s, all members at once, are independent of ℱ_s; each member is then a filtered Brownian motion, and the two-member case is the independent pair under the correlated-noise and Heston modules (the shape of BrownianFiltration in Anoop R. Menon's MindFormal)."
-uses = ["def:brownian-motion"]
-area = "probability/brownian"
 
 [[node]]
 label = "thm:reflected-ou-half-normal"

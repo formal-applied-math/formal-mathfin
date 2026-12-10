@@ -19,9 +19,8 @@ times.
 
 ## Main definitions
 
-* `hestonDiffZ`
-* `hestonKerB`
-* `hestonKerZ`
+* `hestonDiff`
+* `hestonKer`
 
 ## Main results
 
@@ -111,7 +110,7 @@ theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
 /-- **Rotation of the continuous integrals.** Almost surely, for every `t ≤ T`, the continuous
 integral against the correlated noise is `ρ` times the `B`-integral plus `√(1 - ρ²)` times the
 `Z`-integral. -/
-theorem itoContinuousMod_correlated (hP : IndependentPair ℱ B Z μ)
+theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {ρ : ℝ} (hρ : |ρ| ≤ 1) {T : ℝ≥0} (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval φ t ω
@@ -155,24 +154,21 @@ def hestonDrift (p : Parameters) (V : ℝ≥0 → Ω → ℝ) : Fin 3 → ℝ≥
   ![fun _ _ ↦ 1, fun s ω ↦ (p.r - p.q) - (1 / 2 : ℝ) * V s ω,
     fun s ω ↦ p.kappa * (p.theta - V s ω)]
 
-/-- `B`-diffusion coefficients `(0, ρ √V, ξ √V)`. -/
-def hestonDiffB (p : Parameters) (V : ℝ≥0 → Ω → ℝ) : Fin 3 → ℝ≥0 → Ω → ℝ :=
-  ![fun _ _ ↦ 0, fun s ω ↦ p.rho * Real.sqrt (V s ω), fun s ω ↦ p.xi * Real.sqrt (V s ω)]
+/-- Diffusion matrix of the Heston state: row `i` holds the coefficients of the `(B, Z)`
+drivers, `(0, 0)` for the clock, `(ρ √V, √(1 - ρ²) √V)` for the log-price and `(ξ √V, 0)` for the
+variance. -/
+def hestonDiff (p : Parameters) (V : ℝ≥0 → Ω → ℝ) : Fin 3 → Fin 2 → ℝ≥0 → Ω → ℝ :=
+  ![![fun _ _ ↦ 0, fun _ _ ↦ 0],
+    ![fun s ω ↦ p.rho * Real.sqrt (V s ω), fun s ω ↦ orthogonalWeight p.rho * Real.sqrt (V s ω)],
+    ![fun s ω ↦ p.xi * Real.sqrt (V s ω), fun _ _ ↦ 0]]
 
-/-- `Z`-diffusion coefficients `(0, √(1 - ρ²) √V, 0)`. -/
-def hestonDiffZ (p : Parameters) (V : ℝ≥0 → Ω → ℝ) : Fin 3 → ℝ≥0 → Ω → ℝ :=
-  ![fun _ _ ↦ 0, fun s ω ↦ orthogonalWeight p.rho * Real.sqrt (V s ω), fun _ _ ↦ 0]
-
-/-- `L²` kernels of the `B`-integrals. -/
-def hestonKerB (p : Parameters) {T : ℝ≥0} (Hv Hx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    Fin 3 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) := ![0, p.rho • Hx, Hv]
-
-/-- `L²` kernels of the `Z`-integrals. -/
-def hestonKerZ (p : Parameters) {T : ℝ≥0} (Hx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    Fin 3 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) := ![0, orthogonalWeight p.rho • Hx, 0]
+/-- `L²` kernels of the integrals against `(B, Z)`, row by row as `hestonDiff`. -/
+def hestonKer (p : Parameters) {T : ℝ≥0} (Hv Hx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Fin 3 → Fin 2 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  ![![0, 0], ![p.rho • Hx, orthogonalWeight p.rho • Hx], ![Hv, 0]]
 
 /-- **The Heston state is a three-dimensional Itô process** driven by `(B, Z)`. -/
-theorem hestonItoProc (hP : IndependentPair ℱ B Z μ)
+theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hρ : |p.rho| ≤ 1) {x₀ v₀ : ℝ}
     {X V : ℝ≥0 → Ω → ℝ} {Hv Hx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -187,8 +183,8 @@ theorem hestonItoProc (hP : IndependentPair ℱ B Z μ)
     (heqX : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = x₀
       + (∫ s in Set.Ioc 0 t, (p.r - p.q) - (1 / 2 : ℝ) * V s ω ∂leb)
       + itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval Hx t ω) :
-    ItoProc hP T (hestonY X V) (hestonY0 x₀ v₀) (hestonDrift p V) (hestonDiffB p V)
-      (hestonDiffZ p V) (hestonKerB p Hv Hx) (hestonKerZ p Hx) where
+    ItoProc hP T (hestonY X V) (hestonY0 x₀ v₀) (hestonDrift p V) (hestonDiff p V)
+      (hestonKer p Hv Hx) where
   proc i := by
     fin_cases i
     · exact contProcess_time T
@@ -200,33 +196,28 @@ theorem hestonItoProc (hP : IndependentPair ℱ B Z μ)
     · exact continuousOn_const
     · exact continuousOn_const.sub (continuousOn_const.mul hω)
     · exact continuousOn_const.mul (continuousOn_const.sub hω)
-  diffB i := by
+  diff i j := by
     have hV := contProcess_of_predictable hpV hcV
-    fin_cases i
+    fin_cases i <;> fin_cases j
+    · exact contProcess_zero T
     · exact contProcess_zero T
     · exact contProcess_const_mul_sqrt p.rho hV
-    · exact contProcess_const_mul_sqrt p.xi hV
-  diffZ i := by
-    have hV := contProcess_of_predictable hpV hcV
-    fin_cases i
-    · exact contProcess_zero T
     · exact contProcess_const_mul_sqrt (orthogonalWeight p.rho) hV
+    · exact contProcess_const_mul_sqrt p.xi hV
     · exact contProcess_zero T
-  kerB i := by
-    fin_cases i
+  ker i j := by
+    fin_cases i <;> fin_cases j
+    · exact Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)
     · exact Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)
     · show ⇑(p.rho • Hx) =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun z ↦ p.rho * Real.sqrt (V z.1 z.2)
       filter_upwards [Lp.coeFn_smul p.rho Hx, hHx] with z h1 h2
       rw [h1, Pi.smul_apply, h2, smul_eq_mul]
-    · exact hHv
-  kerZ i := by
-    fin_cases i
-    · exact Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)
     · show ⇑(orthogonalWeight p.rho • Hx) =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun z ↦ orthogonalWeight p.rho * Real.sqrt (V z.1 z.2)
       filter_upwards [Lp.coeFn_smul (orthogonalWeight p.rho) Hx, hHx] with z h1 h2
       rw [h1, Pi.smul_apply, h2, smul_eq_mul]
+    · exact hHv
     · exact Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)
   eq := by
     filter_upwards [heqX, heqV, itoContinuousMod_zero_kernel hP.left hBc T,
@@ -235,22 +226,25 @@ theorem hestonItoProc (hP : IndependentPair ℱ B Z μ)
       itoContinuousMod_smul_ae hP.left hBc p.rho Hx,
       itoContinuousMod_smul_ae hP.right hZc (orthogonalWeight p.rho) Hx]
       with ω hX hV h0B h0Z hW hsB hsZ i t ht
+    rw [itoFamilyMod_pair hP]
     fin_cases i
     · show (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
-        + itoContinuousMod T hP.left.measurable_eval 0 t ω
-        + itoContinuousMod T hP.right.measurable_eval 0 t ω
+        + (itoContinuousMod T hP.left.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω
+        + itoContinuousMod T hP.right.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω)
       rw [h0B t ht, h0Z t ht, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
         MathFin.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
         ENNReal.toReal_ofReal (NNReal.coe_nonneg t)]
       ring
     · show X t ω = x₀ + ∫ s in Set.Ioc 0 t, ((p.r - p.q) - (1 / 2 : ℝ) * V s ω) ∂leb
-        + itoContinuousMod T hP.left.measurable_eval (p.rho • Hx) t ω
-        + itoContinuousMod T hP.right.measurable_eval (orthogonalWeight p.rho • Hx) t ω
+        + (itoContinuousMod T hP.left.measurable_eval (p.rho • Hx) t ω
+        + itoContinuousMod T hP.right.measurable_eval (orthogonalWeight p.rho • Hx) t ω)
       rw [hX t ht, hW t ht, hsB t ht, hsZ t ht]
-      ring
     · show V t ω = v₀ + ∫ s in Set.Ioc 0 t, p.kappa * (p.theta - V s ω) ∂leb
-        + itoContinuousMod T hP.left.measurable_eval Hv t ω
-        + itoContinuousMod T hP.right.measurable_eval 0 t ω
+        + (itoContinuousMod T hP.left.measurable_eval Hv t ω
+        + itoContinuousMod T hP.right.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω)
       rw [hV t ht, h0Z t ht]
       ring
 

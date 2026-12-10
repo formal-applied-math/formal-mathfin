@@ -64,9 +64,10 @@ One-time laws only; this is not the SDE statement of Bagaria's eq. (17.9) or Cal
 The mean shift is a statement about the terminal distribution of the real rate at `S`: that the
 rate follows an SDE with the shifted drift `δ = −ρ_{rI}σ_rσ_I` per unit time at every `t`, and
 the Itô product rule on `I·Pʳ(t,T)`, are not claimed. The library's Itô formulae cover one
-Brownian driver (`MathFin.ItoFormulaAdapted`) and an independent Brownian pair with bounded
-spatial derivatives (`MathFin.FilteredIto.CommonIto.ito_formula`), while `I·Pʳ` rides correlated
-drivers with unbounded (linear) tests.
+Brownian driver (`MathFin.ItoFormulaAdapted`) and a Brownian family on one filtration, with
+bounded spatial derivatives (`MathFin.FilteredIto.CommonIto.ito_formula`) or for a `C²` test
+stopped at an exit time (`ito_formula_localised`), while `I·Pʳ` rides correlated drivers with
+unbounded (linear) tests on the whole horizon.
 
 The identification holds by construction. It is the terminal-slice form of the tradability of
 `I·Pʳ(t,T)`: the exchange rate `I·Bʳ/Bⁿ = I₀·ε` is a normalized exponential martingale at the

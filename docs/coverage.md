@@ -26,7 +26,7 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 
 ## Heston characteristic function
 
-An independent pair of continuous Brownian drivers is supplied on a common filtration,
+A pair of continuous Brownian drivers forming a Brownian family is supplied on a common filtration,
 with joint future increments independent of its past. At a finite deterministic horizon,
 the constructed log-spot law has an explicit characteristic function at every real frequency.
 The initial state is deterministic, the initial variance, mean reversion and long-run variance
@@ -36,7 +36,7 @@ are nonnegative, volatility of volatility is positive, and both endpoint correla
 | --- | --- |
 | `mf-heston-characteristic-function` | Existence of a Heston state and the characteristic function of its terminal log-spot law. |
 | `mf-heston-linear-flow-real-moment` | At zero terminal variance weight and real exponent strictly between 0 and 1, the constructed transform agrees with `hestonTransform` at carry `r - q`. |
-| `sc-ito-two-state-two-drivers` | A two-coordinate Itô formula at a fixed finite horizon, with the stochastic terms given by the integral on the common filtration. The test function has bounded first and second derivatives and uniformly continuous Hessian. Drift and diffusion coefficients have almost surely continuous paths. |
+| `sc-ito-two-state-two-drivers` | An Itô formula for a finite state driven by a Brownian family on the common filtration (two drivers is the family on two members), at a fixed finite horizon, with the stochastic terms given by the integral on the common filtration. The test function has bounded first and second derivatives and uniformly continuous Hessian. Drift and diffusion coefficients have almost surely continuous paths. |
 | `sc-stochastic-integral-filtration-lift` | The continuous modification after lifting a natural-filtration kernel represents the same integrator for BrownianMotion's stochastic-integral characterization. |
 
 The linear-flow construction and the explicit little-trap formula give the same characteristic
@@ -137,6 +137,32 @@ integrand the realized jump quadratic variation on `(0, T]` has mean `𝔼[(∫_
 Not proved: the realized quadratic variation for a general `H` of the closure (a class of
 `L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
 martingale (only its mean), and any pathwise statement.
+
+### The Brownian family and Itô's formula for a finite state driven by it (2026-12-10)
+
+One new `full` entry, `sc-ito-family-localised` (benchmarks/stochastic_calculus.json), module
+`MathFin/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
+rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIntegral`); and
+`sc-thm-7.5.2`, `reduced_core → full` (#48), whose proof is unchanged. `def:brownian-family` and
+`thm:ito-formula-2d` are tagged on the blueprint.
+
+Proved: `IsBrownianFamily` (`.../Filtered/BrownianFamily.lean`), independent Brownian motions on
+one filtration with the joint future increments independent of the past; it replaces
+`IndependentPair`, the independent pair being the family on `Fin 2`. Itô's formula for a finite
+state `Y` driven by the family, `ito_formula` (`CommonItoFormula.lean`): for a test function with
+bounded first and second derivatives and uniformly continuous Hessian, `f(Y_T)` is `f(y)` plus the
+integral of `∑ᵢ ∂ᵢf aⁱ + ½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`, plus `∑ᵢⱼ ∫ ∂ᵢf bⁱʲ dBⱼ`; the same at a random
+time and for the stopped process (`CommonItoTime.lean`). `ito_formula_localised` removes the
+bound: for any `C²` function, started inside the `ℓ¹`-ball of radius `n`, at the exit time of the
+ball, the formula holds with a martingale part that is integrable with mean zero.
+
+Not proved: the formula on the whole horizon for a test function with unbounded derivatives (a
+local-martingale statement for every `n` at once), and the formula for a process with a general
+time-dependent unbounded coefficient structure driven by independent Brownian motions. The scope
+of `sc-thm-7.5.2` is the one-Brownian-motion statement named in its title; the textbook's own
+scope was not rechecked against the book in this session, so a reader who finds the book's
+theorem wider than the entry's statement should reopen #48. The Heston modules moved to the
+family; their statements did not change.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 

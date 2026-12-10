@@ -657,7 +657,7 @@ theorem tendsto_covariation_same (hW : IsFilteredPreBrownian W ℱ μ)
 
 /-- **Quadratic covariation, independent drivers.** For an independent pair `(B, Z)`,
 `∑ⱼ w(tⱼ)·ΔMⱼ·ΔNⱼ → 0` in `L¹`, where `M = ∫ φ₁ dB`, `N = ∫ φ₂ dZ`. -/
-theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)
+theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     (T : ℝ≥0) {w h₁ h₂ : ℝ≥0 → Ω → ℝ} {C₀ C₁ C₂ : ℝ} (hw : GoodProcess ℱ μ T w C₀)
     (hg₁ : GoodProcess ℱ μ T h₁ C₁) (hg₂ : GoodProcess ℱ μ T h₂ C₂)

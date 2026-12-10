@@ -606,7 +606,7 @@ theorem tendsto_covariation_same_L2 (hW : IsFilteredPreBrownian W ℱ μ)
 
 /-- Independent drivers, continuous adapted integrands (no boundedness):
 `Σ_j w(t_j) ΔM^B_j ΔM^Z_j → 0` in `L¹(μ)`. -/
-theorem tendsto_covariation_cross_L2 {B Z : ℝ≥0 → Ω → ℝ} (hP : IndependentPair ℱ B Z μ)
+theorem tendsto_covariation_cross_L2 {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     (T : ℝ≥0) {w h₁ h₂ : ℝ≥0 → Ω → ℝ} {C₀ : ℝ} (hw : GoodProcess ℱ μ T w C₀)
     (hc₁ : ContProcess ℱ μ T h₁) (hc₂ : ContProcess ℱ μ T h₂)
