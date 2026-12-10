@@ -132,7 +132,7 @@ theorem continuousAt_PhiInv (hp : p ∈ Ioo 0 1) : ContinuousAt PhiInv p :=
     have himg : PhiInv '' Ioo 0 1 = univ :=
       eq_univ_of_forall fun x ↦ ⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩
     rw [himg]
-    exact univ_mem
+    exact Filter.univ_mem
 
 /-- **Symmetry of the normal quantile**: `Φ⁻¹(1 − p) = −Φ⁻¹(p)`. -/
 theorem PhiInv_one_sub (hp : p ∈ Ioo 0 1) : PhiInv (1 - p) = -PhiInv p := by
