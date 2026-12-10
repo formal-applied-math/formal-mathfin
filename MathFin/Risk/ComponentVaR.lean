@@ -27,7 +27,9 @@ partial derivatives of `portfolioVaRN`: its derivative along any direction `d` i
 `∑ᵢ dᵢ · marginalVaRᵢ` (`hasDerivAt_portfolioVaRN`). With this definition the component VaR
 `xᵢ · marginalVaRᵢ` is `α/√(x'Σx)` times the risk contribution `xᵢ(Σx)ᵢ` of
 `Choice/Portfolio/RiskParityFOC.lean`, and the Euler identity reduces to
-`sum_riskContribution_eq_variance`.
+`sum_riskContribution_eq_variance`. On a finite index type the marginal VaRs are the gradient of
+`portfolioVaRN` in the Fréchet sense (`hasFDerivAt_portfolioVaRN`), not only its derivative along
+each line.
 
 ## Main definitions
 
@@ -42,6 +44,8 @@ partial derivatives of `portfolioVaRN`: its derivative along any direction `d` i
   `0 < x'Σx` (strictly positive portfolio variance).
 * `hasDerivAt_portfolioVaRN`: for symmetric `σ` and `0 < x'Σx`, the derivative of `portfolioVaRN`
   along any direction `d` is `∑ᵢ dᵢ · marginalVaRᵢ`.
+* `hasFDerivAt_portfolioVaRN`: for symmetric `σ` and `0 < x'Σx` on a finite index type,
+  `portfolioVaRN` is Fréchet differentiable with derivative `d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`.
 * `valueAtRisk_portfolio_gaussian_eq_portfolioVaRN`: the VaR of a Gaussian portfolio loss is its
   mean plus `portfolioVaRN` at `Φ⁻¹(α)`.
 * `sum_componentVaR_eq_valueAtRisk_sub`: the component VaRs at `Φ⁻¹(α)` allocate the VaR of a
@@ -152,6 +156,41 @@ theorem hasDerivAt_portfolioVaRN (hσ : ∀ i ∈ s, ∀ j ∈ s, σ i j = σ j 
   refine hsqrt.congr_deriv ?_
   simp only [marginalVaR, hS, Finset.mul_sum, Finset.sum_div]
   field_simp
+
+/-- **The marginal VaRs are the gradient of the parametric VaR**: for a symmetric kernel and a
+positive portfolio variance, `y ↦ α √(y'Σy)` is Fréchet differentiable at `x` with derivative
+`d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`. The directional derivative `hasDerivAt_portfolioVaRN` is the
+restriction to a line; the quadratic form `y'Σy` has derivative `d ↦ 2 ∑ᵢ dᵢ (Σx)ᵢ` by the
+product rule on the coordinates, and the square root composes with it. -/
+theorem hasFDerivAt_portfolioVaRN [Fintype ι] (hσ : ∀ i j, σ i j = σ j i)
+    (hvar : 0 < portfolioVarN Finset.univ x σ) :
+    HasFDerivAt (fun y : ι → ℝ ↦ portfolioVaRN Finset.univ y σ α)
+      (∑ i, marginalVaR Finset.univ x σ α i •
+        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+  have hs : Real.sqrt (portfolioVarN Finset.univ x σ) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
+  have hV : HasFDerivAt (fun y : ι → ℝ ↦ portfolioVarN Finset.univ y σ)
+      (∑ i, (2 * marginalVariance Finset.univ σ x i) •
+        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+    have h := HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
+      HasFDerivAt.fun_sum (u := Finset.univ) fun j _ ↦
+        ((hasFDerivAt_apply i x).fun_mul (hasFDerivAt_apply j x)).mul_const (σ i j)
+    refine h.congr_fderiv ?_
+    ext d
+    simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
+      ContinuousLinearMap.add_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
+    calc _ = ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j :=
+          Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      _ = 2 * ∑ i, d i * marginalVariance Finset.univ σ x i :=
+          sum_sum_add_mul_eq_two_mul _ x σ (fun i _ j _ ↦ hσ i j) d
+      _ = _ := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ ↦ by ring
+  refine ((hV.sqrt hvar.ne').const_mul α).congr_fderiv ?_
+  ext d
+  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply,
+    ContinuousLinearMap.proj_apply, smul_eq_mul, marginalVaR]
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ ↦ by field_simp
 
 end Euler
 

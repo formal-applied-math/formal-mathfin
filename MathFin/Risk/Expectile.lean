@@ -405,8 +405,8 @@ theorem expectile_add_le {X : Ω → ℝ} (hX : Integrable X P) (hY : Integrable
   nlinarith [mul_le_mul_of_nonneg_left hint (by linarith : (0 : ℝ) ≤ 2 * α - 1)]
 
 /-- **The expectile at level `α ∈ [1/2, 1)` is a coherent risk measure** (it is also elicited by
-the asymmetric squared loss, `strictlyElicits_expectileLoss`): monotone, cash invariant, positively homogeneous and
-subadditive, on the integrable losses of a probability space. -/
+the asymmetric squared loss, `strictlyElicits_expectileLoss`): monotone, cash invariant,
+positively homogeneous and subadditive, on the integrable losses of a probability space. -/
 theorem isCoherentRiskMeasure_expectile (hα : α ∈ Ioo 0 1) (hα2 : 1 / 2 ≤ α) :
     IsCoherentRiskMeasure P fun Y ↦ expectile α Y P where
   mono _ _ hX hY h := expectile_mono_of_ae_le hX hY hα h

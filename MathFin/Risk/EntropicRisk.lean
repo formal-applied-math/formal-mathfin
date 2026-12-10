@@ -9,6 +9,9 @@ public import MathFin.Risk.Coherent
 public import MathFin.Risk.LawInvariance
 public import MathFin.Risk.UtilityDerivation
 public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
@@ -26,6 +29,18 @@ The entropic risk measure is the standard example of a **convex risk measure tha
 (weighted AM-GM under the expectation), and positive homogeneity fails because `ρ_γ(c X)` is the
 entropic risk at aversion `c γ`, not `c ρ_γ(X)`. It is law invariant
 (`isLawInvariant_entropicRisk`).
+
+For a Gaussian loss `N(m, v)` the Gaussian moment generating function gives the closed form
+`ρ_γ(X) = m + γ v / 2` (`entropicRisk_gaussianReal`): the mean plus a risk premium proportional to
+the variance. For a Gaussian position `X ~ N(m, v)`, whose loss is `−X`, that is `−m + γ v / 2`
+(`entropicRisk_neg_gaussianReal`).
+
+The **dual representation** is the Gibbs variational principle: the entropic risk is the supremum
+over probability measures `Q ≪ P` of `E_Q[X] − γ⁻¹ H(Q | P)`, with the relative entropy
+`H(Q | P)` of Mathlib's `klDiv`, and the supremum is attained at the Esscher tilt
+`dQ/dP ∝ exp (γ X)` (`isGreatest_entropicRisk_dual`). The inequality is Gibbs' inequality for the
+relative entropy of `Q` against the tilt; the penalty `γ⁻¹ H(Q | P)` is the minimal penalty
+function of Föllmer and Schied's representation theorem for convex risk measures.
 
 The convexity and acceptance statements are made on a finite state space with a probability
 measure, where every loss is integrable and `exp (γ X)` is too: on a general space `E[exp (γ X)]`
@@ -45,6 +60,10 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
 * `acceptableUnderUtility_exp_iff`: the position `−L` is acceptable under exponential utility at
   wealth `0` iff `ρ_γ(L) ≤ 0`.
 * `isLawInvariant_entropicRisk`: `ρ_γ` depends on the loss only through its law.
+* `entropicRisk_gaussianReal`, `entropicRisk_neg_gaussianReal`: `ρ_γ(X) = m + γ v / 2` for a loss
+  `X ~ N(m, v)`, and `−m + γ v / 2` for a position.
+* `integral_sub_inv_mul_klDiv_le_entropicRisk`, `isGreatest_entropicRisk_dual`: the dual
+  representation `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))`.
 
 ## References
 
@@ -55,7 +74,8 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
 ## Tags
 
 entropic risk, certainty equivalent, exponential utility, convex risk measure, acceptance set,
-Hölder inequality, MSC 91G70, MSC 91B16, JEL G32, JEL D81
+Hölder inequality, Gibbs variational principle, relative entropy, Gaussian, MSC 91G70, MSC 91B16,
+JEL G32, JEL D81
 -/
 
 @[expose] public section
@@ -215,5 +235,105 @@ theorem not_isCoherentRiskMeasure_entropicRisk {γ : ℝ} (hγ : 0 < γ) :
     (h3.trans (by rw [Real.log_pow]; norm_num) : log ((exp γ ^ 2 + 1) / 2) =
       log (((exp γ + 1) / 2) ^ 2))
   nlinarith [mul_pos (sub_pos.2 hu1) (sub_pos.2 hu1)]
+
+/-! ### The Gaussian closed form -/
+
+section Gaussian
+
+open ProbabilityTheory
+open scoped NNReal
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ} {m : ℝ} {v : ℝ≥0}
+
+/-- **Entropic risk of a Gaussian loss**: for `X ~ N(m, v)` and `γ ≠ 0`,
+`ρ_γ(X) = m + γ v / 2`, since `E[exp (γ X)] = exp (m γ + v γ² / 2)`. -/
+theorem entropicRisk_gaussianReal (hX : HasLaw X (gaussianReal m v) P) {γ : ℝ} (hγ : γ ≠ 0) :
+    entropicRisk X P γ = m + γ * v / 2 := by
+  have h : ∫ ω, exp (γ * X ω) ∂P = exp (m * γ + v * γ ^ 2 / 2) := mgf_gaussianReal hX γ
+  rw [entropicRisk, h, Real.log_exp, inv_mul_eq_iff_eq_mul₀ hγ]
+  ring
+
+/-- **Entropic risk of a Gaussian position**: the position `X ~ N(m, v)` is the loss `−X`, and
+`ρ_γ(−X) = −m + γ v / 2`: minus the mean plus a risk premium proportional to the variance. -/
+theorem entropicRisk_neg_gaussianReal (hX : HasLaw X (gaussianReal m v) P) {γ : ℝ} (hγ : γ ≠ 0) :
+    entropicRisk (-X) P γ = -m + γ * v / 2 :=
+  entropicRisk_gaussianReal (gaussianReal_neg hX) hγ
+
+end Gaussian
+
+/-! ### The dual representation -/
+
+section Dual
+
+open InformationTheory
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}
+  {γ : ℝ}
+
+/-- **Gibbs' variational inequality** for the entropic risk: for every probability measure `Q`
+with finite relative entropy against `P` and `X` integrable under `Q`,
+`E_Q[X] − γ⁻¹ H(Q | P) ≤ ρ_γ(X)`. It is Gibbs' inequality `H(Q | P̃) ≥ 0` for the Esscher tilt
+`P̃ ∝ exp (γ X) P`, since `H(Q | P̃) = H(Q | P) − γ E_Q[X] + log E_P[exp (γ X)]`. -/
+theorem integral_sub_inv_mul_klDiv_le_entropicRisk (hγ : 0 < γ)
+    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P) {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQ : klDiv Q P ≠ ∞) (hXQ : Integrable X Q) :
+    ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal ≤ entropicRisk X P γ := by
+  obtain ⟨hQP, hllr⟩ := klDiv_ne_top_iff.1 hQ
+  have hfQ : Integrable (fun ω ↦ γ * X ω) Q := hXQ.const_mul γ
+  haveI : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+  have hQt : Q ≪ P.tilted fun ω ↦ γ * X ω := hQP.trans (absolutelyContinuous_tilted hX)
+  have h0 := integral_llr_add_sub_measure_univ_nonneg hQt
+    (integrable_llr_tilted_right (f := fun ω ↦ γ * X ω) hQP hfQ hllr hX)
+  rw [integral_llr_tilted_right (f := fun ω ↦ γ * X ω) hQP hfQ hX hllr, integral_const_mul] at h0
+  simp only [probReal_univ] at h0
+  rw [toReal_klDiv_of_measure_eq hQP (by rw [measure_univ, measure_univ]), entropicRisk]
+  calc ∫ ω, X ω ∂Q - γ⁻¹ * ∫ ω, llr Q P ω ∂Q
+      = γ⁻¹ * (γ * ∫ ω, X ω ∂Q - ∫ ω, llr Q P ω ∂Q) := by
+        rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ hγ.ne', one_mul]
+    _ ≤ γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P) :=
+        mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.2 hγ.le)
+
+/-- **The dual representation of the entropic risk**: `ρ_γ(X)` is the largest value of
+`E_Q[X] − γ⁻¹ H(Q | P)` over the probability measures `Q` with finite relative entropy against
+`P` under which `X` is integrable, and the Esscher tilt `Q ∝ exp (γ X) P` attains it. This is the
+representation `ρ(X) = sup_Q (E_Q[X] − α(Q))` of a convex risk measure, with the penalty
+`α(Q) = γ⁻¹ H(Q | P)`. On a finite space the integrability of `X` under the tilt is automatic
+(`isGreatest_entropicRisk_dual_of_finite`). -/
+theorem isGreatest_entropicRisk_dual (hγ : 0 < γ) (hX : Integrable (fun ω ↦ exp (γ * X ω)) P)
+    (hXt : Integrable X (P.tilted fun ω ↦ γ * X ω)) :
+    IsGreatest {r | ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ klDiv Q P ≠ ∞ ∧ Integrable X Q ∧
+        r = ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal} (entropicRisk X P γ) := by
+  refine ⟨?_, ?_⟩
+  · haveI : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+    have hfm : AEMeasurable (fun ω ↦ γ * X ω) P :=
+      (Real.measurable_log.comp_aemeasurable hX.aemeasurable).congr
+        (ae_of_all _ fun ω ↦ by simp [Real.log_exp])
+    have hac := tilted_absolutelyContinuous P fun ω ↦ γ * X ω
+    have hll : llr (P.tilted fun ω ↦ γ * X ω) P =ᵐ[P.tilted fun ω ↦ γ * X ω]
+        fun ω ↦ γ * X ω - log (∫ z, exp (γ * X z) ∂P) := by
+      filter_upwards [hac.ae_le (llr_tilted_left (Measure.AbsolutelyContinuous.refl P) hX hfm),
+        hac.ae_le (llr_self P)] with ω h1 h2
+      simp [h1, h2]
+    have hfQ : Integrable (fun ω ↦ γ * X ω) (P.tilted fun ω ↦ γ * X ω) := hXt.const_mul γ
+    have hK : klDiv (P.tilted fun ω ↦ γ * X ω) P ≠ ∞ :=
+      klDiv_ne_top hac ((integrable_congr hll).2 (hfQ.sub (integrable_const _)))
+    refine ⟨P.tilted fun ω ↦ γ * X ω, inferInstance, hK, hXt, ?_⟩
+    rw [toReal_klDiv_of_measure_eq hac (by rw [measure_univ, measure_univ]),
+      integral_congr_ae hll, integral_sub hfQ (integrable_const _), integral_const, probReal_univ,
+      one_smul, integral_const_mul, entropicRisk, mul_sub, ← mul_assoc, inv_mul_cancel₀ hγ.ne',
+      one_mul, sub_sub_cancel]
+  · rintro r ⟨Q, hQ, hK, hXQ, rfl⟩
+    haveI := hQ
+    exact integral_sub_inv_mul_klDiv_le_entropicRisk hγ hX hK hXQ
+
+/-- On a finite probability space the dual representation of the entropic risk holds with no
+integrability hypotheses beyond `γ > 0`. -/
+theorem isGreatest_entropicRisk_dual_of_finite [Finite Ω] [MeasurableSingletonClass Ω]
+    (hγ : 0 < γ) :
+    IsGreatest {r | ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ klDiv Q P ≠ ∞ ∧ Integrable X Q ∧
+        r = ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal} (entropicRisk X P γ) :=
+  isGreatest_entropicRisk_dual hγ .of_finite .of_finite
+
+end Dual
 
 end MathFin
