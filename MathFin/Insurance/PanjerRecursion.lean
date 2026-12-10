@@ -46,6 +46,7 @@ that `p` sums to one, the relation holds for the Poisson law (`isAB0_poissonMeas
 * `compoundMass_panjer`: Panjer's recursion `g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j)`.
 * `compoundMass_zero`: `g(0) = p₀`.
 * `isAB0_poissonMeasure`: the Poisson mass function is `(0, λ, 0)`.
+* `compoundMass_poisson`, `compoundMass_poisson_zero`: the compound Poisson recursion.
 
 ## References
 
@@ -99,7 +100,7 @@ lemma IsAB0.mul_eq {a b : ℝ} {p : ℕ → ℝ} (hp : IsAB0 a b p) (n : ℕ) :
     ((n : ℝ) + 1) * p (n + 1) = (a * ((n : ℝ) + 1) + b) * p n := by
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
   rw [hp n]
-  first | (field_simp; ring) | field_simp
+  field_simp
 
 /-- The **compound mass function** `g(s) = ∑ₙ pₙ f^{*n}(s)` of the aggregate loss `X₁ + ⋯ + X_N`,
 for a claim count `N` with mass function `p` and claim sizes on `ℕ` with mass function `f`,
@@ -226,7 +227,8 @@ theorem compoundMass_panjer {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (
   have hIcc : ∀ H : ℕ → ℝ, H 0 = 0 → ∑ i ∈ range (s + 1), H i = ∑ j ∈ Finset.Icc 1 s, H j := by
     intro H H0
     rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (Nat.succ_pos s)]
-    simp only [H0, zero_add, Finset.Ico_add_one_right_eq_Icc]
+    simp only [H0, zero_add]
+    rw [Nat.Ico_succ_right]
   refine mul_left_cancel₀ hs' ?_
   rw [compoundMass_recursion hp hf0 s,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
@@ -234,7 +236,7 @@ theorem compoundMass_panjer {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (
     hIcc (fun i ↦ (a * s + b * i) * f i * compoundMass p f (s - i)) (by simp [hf0]),
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  first | (field_simp; ring) | field_simp
+  field_simp
 
 /-! ### The Poisson count -/
 
@@ -246,6 +248,25 @@ theorem isAB0_poissonMeasure (r : NNReal) :
   intro n
   simp only [poissonMeasure_real_singleton, Nat.factorial_succ]
   push_cast
-  first | (field_simp; ring) | field_simp
+  field_simp
+  ring
+
+open ProbabilityTheory in
+/-- **The compound Poisson recursion**: for a `Poisson(λ)` claim count and positive claim sizes
+with mass function `f` (`f 0 = 0`), the compound mass function of the aggregate loss satisfies, for
+`s ≥ 1`, `g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j)`, with `g(0) = e^{-λ}`: Panjer's recursion at
+`a = 0`, `b = λ`. -/
+theorem compoundMass_poisson {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) {s : ℕ} (hs : 0 < s) :
+    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f s
+      = ∑ j ∈ Finset.Icc 1 s,
+          (r * j / s) * f j * compoundMass (fun n ↦ (poissonMeasure r).real {n}) f (s - j) := by
+  simpa only [zero_add] using compoundMass_panjer (isAB0_poissonMeasure r) hf0 hs
+
+open ProbabilityTheory in
+/-- The compound Poisson mass at zero is `e^{-λ}`: the aggregate loss vanishes exactly when no claim
+occurs. -/
+theorem compoundMass_poisson_zero {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) :
+    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f 0 = Real.exp (-r) := by
+  simp [compoundMass_zero hf0, poissonMeasure_real_singleton]
 
 end MathFin

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Insurance.SurvivalRelations
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
@@ -113,7 +114,7 @@ theorem completeExpectation_eq_integral_survive (hX : Measurable X) {x : ℝ}
 theorem temporaryCompleteExpectation_eq [IsProbabilityMeasure P] (hX : Measurable X) {x : ℝ}
     (hx : P (alive X x) ≠ 0) {n : ℝ} (hn : 0 ≤ n) :
     temporaryCompleteExpectation P X x n = ∫ t in (0 : ℝ)..n, survive P X t x := by
-  haveI : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
   have hmeas : Measurable fun ω ↦ min (futureLifetime X x ω) n :=
     (hX.sub_const x).min measurable_const
   have hnn : 0 ≤ᵐ[P[|alive X x]] fun ω ↦ min (futureLifetime X x ω) n := by
@@ -177,7 +178,7 @@ reach age `x`. -/
 theorem temporaryCurtateExpectation_eq [IsProbabilityMeasure P] (hX : Measurable X)
     (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0) (n : ℕ) :
     temporaryCurtateExpectation P X x n = ∑ k ∈ Finset.range n, survive P X (k + 1 : ℕ) x := by
-  haveI : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
   have hK := measurable_curtateLifetime hX x
   have hset (k : ℕ) : MeasurableSet {ω | k + 1 ≤ curtateLifetime X x ω} :=
     measurableSet_le measurable_const hK

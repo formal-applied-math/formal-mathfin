@@ -20,7 +20,7 @@ Mathematics* by Yosuke Ito (theory `Survival_Model`: `survive`, `die`, `die_defe
 A life aged `x` is conditioned on `alive x = {X > x}`; where that event is null there is nothing to
 condition on, and the statements which need a probability measure assume `P (alive X x) ≠ 0`.
 
-* **Survival composes.** `(s+t)pₓ = sp ₓ · tp_{x+s}` (`survive_add_eq_mul`): the multiplicative
+* **Survival composes.** `(s+t)pₓ = ₛpₓ · tp_{x+s}` (`survive_add_eq_mul`): the multiplicative
   law, with no hypothesis beyond measurability, since both sides vanish when `S_X(x+s) = 0`.
 * **Complementary events.** `tqₓ = P(X ≤ x+t ∣ X > x)` (`die_eq_real_cond`), so
   `tpₓ + tqₓ = 1` (`survive_add_die`) is the complement of one conditional probability.
@@ -41,7 +41,7 @@ condition on, and the statements which need a probability measure assume `P (ali
 
 ## Main results
 
-* `survive_add_eq_mul`: `(s+t)pₓ = sp ₓ · tp_{x+s}`.
+* `survive_add_eq_mul`: `(s+t)pₓ = ₛpₓ · tp_{x+s}`.
 * `die_eq_real_cond`: `tqₓ` is the conditional probability of dying within `t` years.
 * `dieDeferred_eq_mul`, `dieDeferred_eq_die_sub`: `f|t qₓ = fpₓ · t q_{x+f} = (f+t)qₓ − f qₓ`.
 * `cond_curtate_ge`: `P(K(x) ≥ k) = kpₓ`.
@@ -70,7 +70,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}
 
 /-! ### The multiplicative law and the death probabilities -/
 
-/-- **Survival composes**: `(s+t)pₓ = sp ₓ · tp_{x+s}` for `s, t ≥ 0`. Both sides are the survival
+/-- **Survival composes**: `(s+t)pₓ = ₛpₓ · tp_{x+s}` for `s, t ≥ 0`. Both sides are the survival
 ratio `S_X(x+s+t) / S_X(x)` (`survive_eq_survivalFunction_div`), and both are `0` when
 `S_X(x+s) = 0`. -/
 lemma survive_add_eq_mul [IsProbabilityMeasure P] (hX : Measurable X) (x : ℝ) {s t : ℝ}
@@ -98,7 +98,7 @@ lemma survive_natCast_succ [IsProbabilityMeasure P] (hX : Measurable X) (y : ℝ
 lemma die_eq_real_cond [IsProbabilityMeasure P] (hX : Measurable X) {x : ℝ}
     (hx : P (alive X x) ≠ 0) (t : ℝ) :
     die P X t x = (P[|alive X x]).real {ω | X ω ≤ x + t} := by
-  haveI : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
   have h : alive X (x + t) = {ω | X ω ≤ x + t}ᶜ := by
     ext ω
     simp [alive]
@@ -203,7 +203,7 @@ theorem cond_curtate_ge (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0)
 theorem cond_curtate_eq [IsProbabilityMeasure P] (hX : Measurable X)
     (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0) (k : ℕ) :
     (P[|alive X x]).real {ω | curtateLifetime X x ω = k} = dieDeferred P X k 1 x := by
-  haveI : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
   have hK := measurable_curtateLifetime hX x
   have hset : {ω | curtateLifetime X x ω = k}
       = {ω | k ≤ curtateLifetime X x ω} \ {ω | k + 1 ≤ curtateLifetime X x ω} := by
@@ -231,7 +231,7 @@ for a life that can reach age `x`. -/
 theorem hasSum_cond_curtate [IsProbabilityMeasure P] (hX : Measurable X) {x : ℝ}
     (hx : P (alive X x) ≠ 0) :
     HasSum (fun k : ℕ ↦ (P[|alive X x]).real {ω | curtateLifetime X x ω = k}) 1 := by
-  haveI : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
+  have : IsProbabilityMeasure (P[|alive X x]) := cond_isProbabilityMeasure hx
   have hK := measurable_curtateLifetime hX x
   have hmeas (k : ℕ) : MeasurableSet {ω | curtateLifetime X x ω = k} :=
     hK (measurableSet_singleton k)

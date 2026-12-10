@@ -108,6 +108,11 @@ import MathFin.Choice.Utility.VonNeumannMorgenstern
 import MathFin.Insurance.AnnuityValue
 import MathFin.Insurance.EsscherPremium
 import MathFin.Insurance.SurvivalModel
+import MathFin.Insurance.SurvivalForce
+import MathFin.Insurance.SurvivalRelations
+import MathFin.Insurance.LifeExpectancy
+import MathFin.Insurance.PolicyReserve
+import MathFin.Insurance.PanjerRecursion
 import MathFin.Markets.DeFi.LPContract
 import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 import MathFin.Markets.DeFi.ConstantMeanAMM
@@ -2029,8 +2034,34 @@ attribute [blueprint "thm:thiele-reserve"
   $\pi$ and death benefit $b$ on $[0, T]$, the prospective reserve $V(t)$, the discounted future
   death benefits less premiums plus the terminal payment (discounted by $e^{-\int \delta}$ times the
   survival factor of the force $\mu$, a probability when $\mu \ge 0$), satisfies
-  $V'(t) = (\delta + \mu) V(t) + \pi - \mu b$ for $0 < t < T$. The discrete one-step recursion is not covered. -/)]
+  $V'(t) = (\delta + \mu) V(t) + \pi - \mu b$ for $0 < t < T$. The discrete one-step recursion
+  is a separate theorem, `MathFin.SurvivalModel.netReserve_recursion`. -/)]
   MathFin.hasDerivAt_thieleReserve
+
+attribute [blueprint "thm:survival-model"
+  (title := "Survival model and life tables")
+  (statement := /-- For a lifetime random variable $X$ with survival function $S(t) = P(X > t)$ and a
+  life that can reach age $x$, the conditional survival probability $_tp_x = P(X > x + t \mid X > x)$
+  is $S(x+t)/S(x)$ and composes, $_{s+t}p_x = {}_sp_x\,{}_tp_{x+s}$; the curtate future lifetime
+  $K(x) = \lfloor X - x \rfloor$ has $P(K(x) \ge k) = {}_kp_x$ and mass ${}_kp_x q_{x+k}$ when
+  $X$ has no atoms; the complete, curtate and temporary expectations of life are $\int_0^\infty
+  {}_tp_x\,dt$, $\sum_{k \ge 1} {}_kp_x$ and $\int_0^n {}_tp_x\,dt$ (given integrability); and the
+  force of mortality $\mu = -(\log S)'$ rebuilds the survival function,
+  ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is the last, `MathFin.survive_eq_exp_neg_integral_force`;
+  the others are in `Insurance/SurvivalRelations.lean` and `Insurance/LifeExpectancy.lean`). The
+  life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
+  MathFin.survive_eq_exp_neg_integral_force
+
+attribute [blueprint "thm:panjer-recursion"
+  (title := "Panjer recursion")
+  (statement := /-- Let the claim count have mass function $p$ in the $(a,b,0)$ class,
+  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, and let the claim sizes on $\mathbb N$ have mass function
+  $f$ with $f(0) = 0$. The compound mass function $g(s) = \sum_n p_n f^{*n}(s)$, with $f^{*n}$ the
+  $n$-fold convolution, satisfies $g(0) = p_0$ and
+  $g(s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,g(s-j)$ for $s \ge 1$. The statement is on mass
+  functions: that $g$ is the law of $\sum_{i \le N} X_i$ for independent random variables is not
+  proved, and $f(0) > 0$ is not covered. -/)]
+  MathFin.compoundMass_panjer
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
