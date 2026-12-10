@@ -1229,7 +1229,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.certaintyEquivalent_caraUtility_gaussianReal, MathFin.sub_certaintyEquivalent_caraUtility_gaussianReal (MathFin/Choice/Utility/CertaintyEquivalent.lean) and MathFin.certaintyEquivalent_caraUtility_eq_neg_entropicRisk (MathFin/Risk/EntropicRisk.lean). certaintyEquivalent is the infimum of the sure wealths whose utility is at least E[u(X)]; for a strictly increasing utility with u(X) integrable a solution of u(c) = E[u(X)] is that infimum (certaintyEquivalent_eq_of). The Gaussian computation is the normal moment generating function E[exp(−aX)] = exp(−am + a²v/2). SCOPE: CARA utility with a > 0; existence of a certainty equivalent for a general utility and law is not asserted. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.certaintyEquivalent_caraUtility_gaussianReal, MathFin.sub_certaintyEquivalent_caraUtility_gaussianReal (MathFin/Choice/Utility/CertaintyEquivalent.lean) and MathFin.certaintyEquivalent_caraUtility_eq_neg_entropicRisk (MathFin/Risk/EntropicRisk.lean). certaintyEquivalent is the infimum of the sure wealths whose utility is at least E[u(X)]; for a strictly increasing utility a solution of u(c) = E[u(X)] is that infimum (certaintyEquivalent_eq_of). The Gaussian computation is the normal moment generating function E[exp(−aX)] = exp(−am + a²v/2). SCOPE: CARA utility with a > 0; existence of a certainty equivalent for a general utility and law is not asserted. Axioms-clean."
       }
     },
     {
