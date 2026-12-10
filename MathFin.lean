@@ -559,6 +559,7 @@ public import MathFin.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Models.Jumps.JumpDiffusionLevy
+public import MathFin.Models.Jumps.KouJumpDiffusion
 -- Option prices at intermediate dates: a function of the current price and the
 -- remaining maturity
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices

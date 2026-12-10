@@ -26,6 +26,7 @@ import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
 import MathFin.Models.BlackScholes.Call
 import MathFin.Models.Jumps.JumpDiffusionLevy
+import MathFin.Models.Jumps.KouJumpDiffusion
 import MathFin.Insurance.CramerLundbergProcess
 import MathFin.Insurance.CompensatedClaims
 import MathFin.Models.BlackScholes.PDE
@@ -1742,6 +1743,19 @@ attribute [blueprint "thm:merton-risk-neutral-drift"
   - \Lambda(\mathbb{E}[e^J] - 1)$. Merton's log-normal jumps have $\mathbb{E}[e^J] - 1 =
   \kappa$ (`integral_exp_mertonJump`), the compensation $r - \lambda\kappa$. -/)]
   MathFin.JumpDiffusionProcess.martingale_iff
+
+attribute [blueprint "thm:kou-jump-diffusion"
+  (title := "Kou double-exponential jump-diffusion")
+  (statement := /-- For a jump-diffusion whose jump $J$ is double-exponential, $\mathrm{Exp}(\eta_1)$
+  with probability $p$ and $-\mathrm{Exp}(\eta_2)$ with probability $1 - p$, the log-return over
+  a period $\tau$ has the exponential moment $e^{\kappa(u)\tau}$ for $-\eta_2 < u < \eta_1$,
+  with $\kappa(u) = bu + \sigma^2u^2/2 + \Lambda\bigl(p\eta_1/(\eta_1 - u) + (1 -
+  p)\eta_2/(\eta_2 + u) - 1\bigr)$, and for $\eta_1 > 1$ the discounted price is a martingale
+  exactly at the compensated drift $b = r - \sigma^2/2 - \Lambda\zeta$ with $\zeta =
+  p\eta_1/(\eta_1 - 1) + (1 - p)\eta_2/(\eta_2 + 1) - 1$
+  (`JumpDiffusionProcess.martingale_iff_kou`). Kou's closed-form call price, a Poisson mixture
+  with Hh-function terms, is not proved. -/)]
+  MathFin.integral_exp_mul_jumpDiffusionIncrementLaw_kou
 
 attribute [blueprint "thm:variance-swap-jump-bias"
   (title := "Variance swap and the log contract")

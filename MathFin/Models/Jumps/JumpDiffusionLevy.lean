@@ -51,10 +51,14 @@ and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg m
 * `variance_id_jumpDiffusionIncrementLaw_of_memLp`: its variance `(σ² + Λ𝔼[J²])τ` from
   `𝔼[J²] < ∞`.
 * `JumpDiffusionProcess.martingale_sub_mean`: `X_t − (b + Λ𝔼[J])t` is an `𝓕`-martingale.
+* `exists_jumpDiffusionProcess`: a `JumpDiffusionProcess` exists for every jump rate, `Λ > 0`
+  included: the Kolmogorov extension of the convolution semigroup
+  (`isConvolutionSemigroup_jumpDiffusionIncrementLaw`, `exists_hasIndepIncrements`).
 
 ## References
 
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004], Ch. 3-4
+* [K. Sato, *Lévy Processes and Infinitely Divisible Distributions*][Sato1999], Ch. 1
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
 
 ## Tags
@@ -231,7 +235,7 @@ theorem exists_jumpDiffusionProcess :
     exists_hasIndepIncrements (isConvolutionSemigroup_jumpDiffusionIncrementLaw b σ Λ ν)
   haveI := hP
   have hX : ∀ t, Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω 0 :=
-    fun t ↦ (measurable_pi_apply t).sub (measurable_pi_apply 0)
+    fun t ↦ by fun_prop
   refine ⟨P, _, _, hP, JumpDiffusionProcess.of_hasIndepIncrements hX
     (funext fun ω ↦ sub_self (ω 0)) hind fun s t hst ↦ ?_⟩
   convert hlaw s t hst using 2

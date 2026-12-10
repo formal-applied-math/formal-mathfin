@@ -67,14 +67,6 @@ area = "valuation/smile"
 family = "volatility"
 
 [[node]]
-label = "thm:kou-jump-diffusion"
-title = "Kou double-exponential jump-diffusion"
-statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."
-uses = ["thm:jump-diffusion-law", "thm:bs-call"]
-area = "valuation/jumps"
-family = "jumps"
-
-[[node]]
 label = "thm:margrabe-numeraire"
 title = "Margrabe and chooser via the S²-numéraire"
 statement = "Margrabe's exchange-option price, and the one-step Markov property that prices the chooser option, follow under the measure that takes the squared asset price (S²) as numéraire."

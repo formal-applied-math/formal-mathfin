@@ -289,6 +289,7 @@ lemma charFunDual_real (ν : Measure ℝ) (K : StrongDual ℝ ℝ) :
     rw [this, mul_comm]
   rw [charFunDual_apply, charFun_apply_real]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  show Complex.exp (↑(K x) * Complex.I) = Complex.exp (↑(K 1) * ↑x * Complex.I)
   rw [hK x]
   push_cast
   ring_nf
@@ -297,7 +298,9 @@ lemma IsConvolutionSemigroup.isProbabilityMeasure_levyFDD {μ : ℝ≥0 → Meas
     (h : IsConvolutionSemigroup μ) (I : Finset ℝ≥0) : IsProbabilityMeasure (levyFDD μ I) := by
   haveI : ∀ s : I, IsProbabilityMeasure (μ (levyGap I s)) := fun s ↦ h.isProbabilityMeasure _
   unfold levyFDD levyIncrements
-  exact isProbabilityMeasure_map (levyCumsum I).continuous.measurable.aemeasurable
+  refine ⟨?_⟩
+  rw [Measure.map_apply (levyCumsum I).continuous.measurable MeasurableSet.univ,
+    Set.preimage_univ, measure_univ]
 
 /-- **The characteristic function of the finite-dimensional law**: for `L` a continuous linear
 functional of the values at the times `I`, `charFunDual (levyFDD μ I) L` is the product over
@@ -397,7 +400,7 @@ def pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) (ω : ℝ≥0 → ℝ
 
 lemma measurable_pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) :
     Measurable (pathIncrements t) :=
-  measurable_pi_iff.2 fun _ ↦ (measurable_pi_apply _).sub (measurable_pi_apply _)
+  measurable_pi_iff.2 fun _ ↦ by fun_prop
 
 /-- The indicator, as a real, of a cell `(a, b]`: for `a ≤ b` the difference of the indicators of
 `s ≤ b` and `s ≤ a`. -/
@@ -502,7 +505,7 @@ lemma iIndepFun_increments (h : IsConvolutionSemigroup μ) [IsProbabilityMeasure
     iIndepFun (fun (i : Fin n) (ω : ℝ≥0 → ℝ) ↦ ω (t i.succ) - ω (t i.castSucc)) P := by
   have hX : ∀ i : Fin n, AEMeasurable
       (fun ω : ℝ≥0 → ℝ ↦ ω (t i.succ) - ω (t i.castSucc)) P := fun i ↦
-    ((measurable_pi_apply _).sub (measurable_pi_apply _)).aemeasurable
+    (by fun_prop : Measurable fun ω : ℝ≥0 → ℝ ↦ ω (t i.succ) - ω (t i.castSucc)).aemeasurable
   refine (iIndepFun_iff_charFunDual_pi hX).2 fun L ↦ ?_
   refine (charFunDual_map_increments h hP ht L).trans (prod_congr rfl fun i _ ↦ ?_)
   refine Eq.trans ?_ (charFunDual_map_increment h hP ht i _).symm
@@ -536,7 +539,7 @@ theorem exists_hasIndepIncrements {μ : ℝ≥0 → Measure ℝ} (h : IsConvolut
   · have hm : Monotone (![s, t] : Fin 2 → ℝ≥0) := by
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all [Fin.le_def]
-    exact ⟨((measurable_pi_apply _).sub (measurable_pi_apply _)).aemeasurable,
+    exact ⟨(by fun_prop : Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω s).aemeasurable,
       map_increment h hP hm (0 : Fin 1)⟩
 
 end MathFin
