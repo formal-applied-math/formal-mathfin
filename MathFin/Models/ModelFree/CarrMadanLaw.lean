@@ -92,7 +92,8 @@ lemma integral_integral_swap_of_nonneg {μ ν : Measure ℝ} [SFinite μ] [SFini
     (hfib : ∀ᵐ y ∂μ, Integrable (g y) ν) (hA : Integrable (fun y ↦ ∫ K, g y K ∂ν) μ) :
     ∫ y, ∫ K, g y K ∂ν ∂μ = ∫ K, ∫ y, g y K ∂μ ∂ν := by
   refine integral_integral_swap ((integrable_prod_iff hg.aestronglyMeasurable).2 ⟨hfib, ?_⟩)
-  simpa only [Real.norm_of_nonneg (hnn _ _)] using hA
+  exact hA.congr (Filter.Eventually.of_forall fun y ↦ integral_congr_ae
+    (Filter.Eventually.of_forall fun K ↦ (Real.norm_of_nonneg (hnn y K)).symm))
 
 /-- **The Carr–Madan decomposition of the expected log payoff of a law on `(0, ∞)`.** For a
 probability measure `μ` carried by `(0, ∞)` under which `y` and `log y` are integrable, and
@@ -145,11 +146,11 @@ theorem integral_log_eq_strip {μ : Measure ℝ} [IsProbabilityMeasure μ] {κ :
     rw [show B = _ from funext hBdef]
     exact h.aestronglyMeasurable
   have hAint : Integrable A μ :=
-    hsum.mono' hAmeas (Eventually.of_forall fun y ↦ by
+    hsum.mono' hAmeas (Filter.Eventually.of_forall fun y ↦ by
       rw [Real.norm_of_nonneg (hA0 y)]
       linarith [hB0 y])
   have hBint : Integrable B μ :=
-    hsum.mono' hBmeas (Eventually.of_forall fun y ↦ by
+    hsum.mono' hBmeas (Filter.Eventually.of_forall fun y ↦ by
       rw [Real.norm_of_nonneg (hB0 y)]
       linarith [hA0 y])
   have hfib1 : ∀ᵐ y ∂μ, Integrable (fun K : ℝ ↦ (K ^ 2)⁻¹ * max (K - y) 0)
@@ -180,19 +181,19 @@ theorem integral_log_eq_strip {μ : Measure ℝ} [IsProbabilityMeasure μ] {κ :
   have sw1 := integral_integral_swap_of_nonneg (μ := μ) (ν := volume.restrict (Ioc 0 κ))
     (g := fun y K ↦ (K ^ 2)⁻¹ * max (K - y) 0) hg1
     (fun y K ↦ mul_nonneg (inv_nonneg.2 (sq_nonneg K)) (le_max_right _ _)) hfib1
-    (hAint.congr (Eventually.of_forall fun y ↦ (hAdef y).symm))
+    (hAint.congr (Filter.Eventually.of_forall fun y ↦ (hAdef y).symm))
   have sw2 := integral_integral_swap_of_nonneg (μ := μ) (ν := volume.restrict (Ioi κ))
     (g := fun y K ↦ (K ^ 2)⁻¹ * max (y - K) 0) hg2
     (fun y K ↦ mul_nonneg (inv_nonneg.2 (sq_nonneg K)) (le_max_right _ _)) hfib2
-    (hBint.congr (Eventually.of_forall fun y ↦ (hBdef y).symm))
+    (hBint.congr (Filter.Eventually.of_forall fun y ↦ (hBdef y).symm))
   have iA : ∫ y, A y ∂μ = ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * ∫ y, max (K - y) 0 ∂μ :=
-    calc ∫ y, A y ∂μ = ∫ y, ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0 ∂μ :=
-          integral_congr_ae (Eventually.of_forall hAdef)
+    calc ∫ y, A y ∂μ = ∫ y, (∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * max (K - y) 0) ∂μ :=
+          integral_congr_ae (Filter.Eventually.of_forall hAdef)
       _ = _ := sw1
       _ = _ := setIntegral_congr_fun measurableSet_Ioc fun K _ ↦ integral_const_mul _ _
   have iB : ∫ y, B y ∂μ = ∫ K in Ioi κ, (K ^ 2)⁻¹ * ∫ y, max (y - K) 0 ∂μ :=
-    calc ∫ y, B y ∂μ = ∫ y, ∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0 ∂μ :=
-          integral_congr_ae (Eventually.of_forall hBdef)
+    calc ∫ y, B y ∂μ = ∫ y, (∫ K in Ioi κ, (K ^ 2)⁻¹ * max (y - K) 0) ∂μ :=
+          integral_congr_ae (Filter.Eventually.of_forall hBdef)
       _ = _ := sw2
       _ = _ := setIntegral_congr_fun measurableSet_Ioi fun K _ ↦ integral_const_mul _ _
   have hF : ∫ y, (Real.log κ + κ⁻¹ * (y - κ)) ∂μ = Real.log κ + κ⁻¹ * (∫ y, y ∂μ - κ) := by

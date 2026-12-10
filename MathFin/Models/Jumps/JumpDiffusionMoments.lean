@@ -278,10 +278,11 @@ theorem variance_sq_jumpDiffusionIncrementLaw (b σ : ℝ) (Λ : ℝ≥0) {ν : 
   have r2 := integral_pow_succ_eq_sum_iteratedDeriv_cgf hY 2
   have r3 := integral_pow_succ_eq_sum_iteratedDeriv_cgf hY 3
   norm_num [Finset.sum_range_succ, Nat.choose] at r0 r1 r2 r3
-  rw [c1] at r0
-  rw [c2, r0] at r1
-  rw [c3, r1, r0] at r2
-  rw [c4, r2, r1, r0] at r3
+  rw [iteratedDeriv_one] at c1
+  simp only [c1, c2, c3, c4] at r0 r1 r2 r3
+  simp only [r0] at r1 r2 r3
+  simp only [r1] at r2 r3
+  simp only [r2] at r3
   rw [variance_eq_sub (memLp_two_sq_jumpDiffusionIncrementLaw b σ Λ hν τ)]
   simp only [Pi.pow_apply]
   have e4 : ∫ y, ((y ^ 2) ^ 2) ∂μ = ∫ y, y ^ 4 ∂μ := by

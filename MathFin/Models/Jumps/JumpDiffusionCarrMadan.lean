@@ -76,7 +76,7 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
   have hexp := integrable_exp_jumpDiffusionIncrementLaw b σ Λ hE τ
   have hpos : ∀ᵐ y ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y), 0 < y :=
     (ae_map_iff hf.aemeasurable (measurableSet_lt measurable_const measurable_id)).2
-      (Eventually.of_forall fun y ↦ mul_pos hS (exp_pos y))
+      (Filter.Eventually.of_forall fun y ↦ mul_pos hS (exp_pos y))
   have hlogeq (y : ℝ) : Real.log (S * rexp y) = Real.log S + y := by
     rw [Real.log_mul hS.ne' (exp_pos y).ne', Real.log_exp]
   have hid : Integrable (fun y : ℝ ↦ y)
@@ -87,7 +87,7 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
       ((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y) :=
     (integrable_map_measure Real.measurable_log.aestronglyMeasurable hf.aemeasurable).2
       (((integrable_const (Real.log S)).add hY).congr
-        (Eventually.of_forall fun y ↦ (hlogeq y).symm))
+        (Filter.Eventually.of_forall fun y ↦ (hlogeq y).symm))
   have h := integral_log_eq_strip hκ hpos hid hlog
   have e0 : ∫ y, Real.log y ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).map fun y ↦ S * rexp y)
       = Real.log S + (b + Λ * ∫ x, x ∂ν) * τ := by
@@ -115,11 +115,11 @@ theorem integral_log_eq_strip_jumpDiffusion (b σ : ℝ) (Λ : ℝ≥0) {ν : Me
   have c2 : ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * (rexp (r * τ) * jumpDiffusionPutPrice S K r b σ Λ ν τ)
       = rexp (r * τ) * ∫ K in Ioc 0 κ, (K ^ 2)⁻¹ * jumpDiffusionPutPrice S K r b σ Λ ν τ := by
     rw [← integral_const_mul]
-    exact integral_congr_ae (Eventually.of_forall fun K ↦ by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun K ↦ by ring)
   have c3 : ∫ K in Ioi κ, (K ^ 2)⁻¹ * (rexp (r * τ) * jumpDiffusionCallPrice S K r b σ Λ ν τ)
       = rexp (r * τ) * ∫ K in Ioi κ, (K ^ 2)⁻¹ * jumpDiffusionCallPrice S K r b σ Λ ν τ := by
     rw [← integral_const_mul]
-    exact integral_congr_ae (Eventually.of_forall fun K ↦ by ring)
+    exact integral_congr_ae (Filter.Eventually.of_forall fun K ↦ by ring)
   simp_rw [e2, e3] at h
   rw [e0, e1, c2, c3] at h
   exact h
