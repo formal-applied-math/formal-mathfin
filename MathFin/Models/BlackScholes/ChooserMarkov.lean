@@ -53,7 +53,7 @@ open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-  {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} [hB : IsFilteredPreBrownian B 𝓕 P]
+  {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
 
 /-- **The chooser option on a Brownian filtration.** Let `B` be a filtered Brownian motion,
 `S_u = S₀e^{(r − σ²/2)u + σB_u}`, `0 < t < T`, and let `C_t = bsV K r σ S_t (T − t)`,
@@ -68,7 +68,8 @@ they are, given `𝓕_t` (`IsFilteredPreBrownian.condExp_call_eq_bsV`, `condExp_
 the tower property for the `𝓕_t`-measurable choice
 (`integral_indicator_add_indicator_compl_condExp`) reduces the payoff to
 `e^{−rt}max(C_t, P_t)`, whose mean is `chooser_price_eq_expected_payoff`. -/
-theorem integral_chooser_brownian {S_0 K r σ : ℝ} (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
+theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r σ : ℝ}
+    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
     ∫ ω, rexp (-r * T) *
         (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
@@ -81,6 +82,7 @@ theorem integral_chooser_brownian {S_0 K r σ : ℝ} (hS : 0 < S_0) (hK : 0 < K)
   have htT' : (t : ℝ) < T := NNReal.coe_lt_coe.2 htT
   have hτ : ((T - t : ℝ≥0) : ℝ) = (T : ℝ) - t := NNReal.coe_sub htT.le
   -- the conditional values of the call and the put at `t`
+  haveI := hB
   have hcall := IsFilteredPreBrownian.condExp_call_eq_bsV (P := P) (𝓕 := 𝓕) (B := B) (r := r)
     hS hK hσ htT
   have hput := IsFilteredPreBrownian.condExp_put_eq_bsPut (P := P) (𝓕 := 𝓕) (B := B) (r := r)
