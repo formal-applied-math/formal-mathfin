@@ -5827,6 +5827,13 @@
       "input_hash": "7efa4f97d5dc49315445417378d3522ebfe7b4b52cb5ef39a665e4d73b0e113d",
       "verified_at_commit": "5643f8c"
     },
+    "mf-two-correlated-gaussian-drivers": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-10",
+      "elapsed_s": 2.9,
+      "input_hash": "51a2dbade146baed3acb8d72f5902cb33b33ef20303a0a057b960e783d7f3b33",
+      "verified_at_commit": "af1c42a"
+    },
     "mf-uncorrelated-gaussian-var-herfindahl": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-10",
