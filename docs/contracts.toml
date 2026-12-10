@@ -387,7 +387,7 @@ lean = ["MathFin.Contracts.exchangeOption"]
 library = ["MathFin.Contracts.BlackScholes.value_exchangeOption", "MathFin.price_twoAssetMarket"]
 have = "`value_exchangeOption`, `price_twoAssetMarket` (binomial)"
 targets = "Margrabe through the S²-numéraire"
-nodes = ["thm:margrabe", "frontier:thm:margrabe-numeraire"]
+nodes = ["thm:margrabe", "thm:margrabe-numeraire"]
 
 [[contract]]
 n = 26

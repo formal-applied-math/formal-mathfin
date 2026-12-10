@@ -413,7 +413,7 @@ theorem margrabe_exchange_price_numeraire
   have hNTpos (ω : Ω) : 0 < bsTerminal S2 r σ₂ T (W₂ ω) := mul_pos hS2 (Real.exp_pos _)
   have hBTpos (_ : Ω) : 0 < Real.exp (r * T) := Real.exp_pos _
   have hdisc (f : Ω → ℝ) : ∫ ω, f ω / Real.exp (r * T) ∂P = ∫ ω, Real.exp (-(r * T)) * f ω ∂P :=
-    integral_congr_ae (ae_of_all _ fun ω ↦ by rw [Real.exp_neg, inv_mul_eq_div])
+    integral_congr_ae (ae_of_all _ fun ω ↦ by simp only [Real.exp_neg, inv_mul_eq_div])
   refine ⟨numeraireMeasure_isEquivProbMeasure (BT := fun _ ↦ Real.exp (r * T))
     (NT := fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) hNTpos hBTpos one_pos hS2
     ((integrable_bsTerminal hW₂ _ _ _ _).div_const _) ?_, ?_⟩

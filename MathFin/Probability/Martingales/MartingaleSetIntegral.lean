@@ -66,7 +66,7 @@ theorem integral_indicator_add_indicator_compl_condExp {m : MeasurableSpace Ω} 
     (hf : Integrable f μ) (hg : Integrable g μ) :
     ∫ ω, (A.indicator f ω + Aᶜ.indicator g ω) ∂μ
       = ∫ ω, (A.indicator (μ[f | m]) ω + Aᶜ.indicator (μ[g | m]) ω) ∂μ := by
-  have hA' : MeasurableSet A := hm _ hA
+  have hA' : @MeasurableSet Ω m0 A := hm _ hA
   rw [integral_add (hf.indicator hA') (hg.indicator hA'.compl),
     integral_add (integrable_condExp.indicator hA') (integrable_condExp.indicator hA'.compl),
     integral_indicator hA', integral_indicator hA'.compl, integral_indicator hA',
