@@ -982,8 +982,19 @@ attribute [blueprint "thm:dmw-ftap"
   has a pricing measure. The bare process version is that an adapted real price has no
   arbitrage up to a finite horizon if and only if it has an equivalent martingale measure
   (`OneAsset.noArbitrage_iff_exists_isEMM`), built by backward induction with unnormalised
-  one-period weights. Several assets ($d > 1$) are not covered. -/)]
+  one-period weights; several assets are `thm:dmw-multi-asset`. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
+
+attribute [blueprint "thm:dmw-multi-asset"
+  (title := "Dalang–Morton–Willinger for several assets")
+  (statement := /-- In discrete time with finitely many dates and a finite-dimensional space of
+  assets on a general probability space, with no integrability assumption, there is no
+  arbitrage if and only if there is an equivalent martingale measure, whose density with
+  respect to the reference measure is bounded (`exists_isEMM_of_noArbitrage`). Conditional
+  no arbitrage in each period yields a measurable one-period weight by a measurable selection
+  of the minimisers of the fibre potentials of the conditional law of the increment
+  (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]
+  MathFin.noArbitrage_iff_exists_isEMM
 
 attribute [blueprint "def:state-price-pricing"
   (title := "Pricing by state prices")

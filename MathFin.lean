@@ -126,6 +126,8 @@ public import MathFin.Probability.Analysis.ExponentialDiscount
 -- Jensen for the exponential in ENNReal form, and the running integral of a random family
 public import MathFin.Probability.Analysis.MixingJensen
 public import MathFin.Probability.Analysis.Bisection
+public import MathFin.Probability.Analysis.MeasurableCluster
+public import MathFin.Probability.Analysis.CondDistribSub
 -- The straddle form of the bisection method: a step preserves the straddle, and continuity
 -- plus an initial straddle converge the nested endpoints to a root
 public import MathFin.Probability.Analysis.BisectionStraddle
@@ -432,6 +434,9 @@ public import MathFin.Pricing.FTAP.FTAPOnePeriodVector
 -- the Dalang–Morton–Willinger theorem: the reduction, pasting and the one-asset theorem
 public import MathFin.Pricing.FTAP.NoArbitrageLocal
 public import MathFin.Pricing.FTAP.DensityPasting
+public import MathFin.Pricing.FTAP.TikhonovPotential
+public import MathFin.Pricing.FTAP.ConditionalFibre
+public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.OneAssetDMW
 public import MathFin.Pricing.FTAP.MarketFTAP

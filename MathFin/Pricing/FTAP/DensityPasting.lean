@@ -124,19 +124,21 @@ variable {P : Measure Ω} {N : ℕ}
 /-- **Normalising once, at the end.** If a finite measure `ν`, equivalent to the probability
 measure `P`, makes `S` integrable and every increment `S (s+1) − S s`, `s < N`, fair against every
 bounded `𝓕 s`-measurable position, then `ν` normalised to total mass one is an equivalent martingale
-measure for `S` up to the horizon `N`. -/
+measure for `S` up to the horizon `N`, with density at most `1 / ν Ω` with respect to `P` when
+`ν ≤ P`. -/
 theorem exists_isEMM_of_fair_measure [IsProbabilityMeasure P] {ν : Measure Ω} [IsFiniteMeasure ν]
-    (hνP : ν ≪ P) (hPν : P ≪ ν) (hS : ∀ t ≤ N, StronglyMeasurable[𝓕 t] (S t))
+    (hνP : ν ≤ P) (hPν : P ≪ ν) (hS : ∀ t ≤ N, StronglyMeasurable[𝓕 t] (S t))
     (hint : ∀ t ≤ N, Integrable (S t) ν)
     (hfair : ∀ s < N, ∀ g : Ω → ℝ, StronglyMeasurable[𝓕 s] g → (∃ K, ∀ ω, |g ω| ≤ K) →
       ∫ ω, g ω • (S (s + 1) ω - S s ω) ∂ν = 0) :
-    ∃ Q, IsEMM 𝓕 P S N Q := by
+    ∃ Q, IsEMM 𝓕 P S N Q ∧ ∃ C : ℝ≥0∞, C ≠ ∞ ∧ Q ≤ C • P := by
   have hν0 : ν Set.univ ≠ 0 := fun h ↦ by simpa using hPν h
   have hc0 : (ν Set.univ)⁻¹ ≠ 0 := ENNReal.inv_ne_zero.2 (measure_ne_top _ _)
   have hcT : (ν Set.univ)⁻¹ ≠ ∞ := ENNReal.inv_ne_top.2 hν0
   set Q : Measure Ω := (ν Set.univ)⁻¹ • ν
   have hQprob : IsProbabilityMeasure Q :=
     ⟨by simp [Q, ENNReal.inv_mul_cancel hν0 (measure_ne_top _ _)]⟩
+  have hνP' := Measure.absolutelyContinuous_of_le hνP
   have hQν : Q ≪ ν := fun A hA ↦ by simp [Q, hA]
   have hνQ : ν ≪ Q := Measure.absolutelyContinuous_smul hc0
   have hQint (t : ℕ) (ht : t ≤ N) : Integrable (S t) Q := (hint t ht).smul_measure hcT
@@ -151,12 +153,15 @@ theorem exists_isEMM_of_fair_measure [IsProbabilityMeasure P] {ν : Measure Ω} 
     rw [h2, integral_indicator (𝓕.le t A hA), integral_sub (hint (t + 1) ht).integrableOn
       (hint t ht.le).integrableOn] at h1
     exact (sub_eq_zero.1 h1).symm
-  exact ⟨Q, IsEMM.of_condExp_succ ⟨hQprob, hQν.trans hνP, hPν.trans hνQ⟩ hS hQint
+  refine ⟨Q, IsEMM.of_condExp_succ ⟨hQprob, hQν.trans hνP', hPν.trans hνQ⟩ hS hQint
     fun t ht ↦ ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le t) (hQint (t + 1) ht)
       (fun A _ _ ↦ (hQint t ht.le).integrableOn)
       (fun A hA _ ↦ by
         simp only [Q, Measure.restrict_smul, integral_smul_measure, hfair' t ht A hA])
-      (hS t ht.le).aestronglyMeasurable⟩
+      (hS t ht.le).aestronglyMeasurable,
+    (ν Set.univ)⁻¹, hcT, Measure.le_iff'.2 fun A ↦ by
+      simp only [Q, Measure.smul_apply, smul_eq_mul]
+      exact mul_le_mul_left' (hνP A) _⟩
 
 /-- **One-period densities paste to an equivalent martingale measure.** For an adapted integrable
 price `S` on a filtered probability space, if for every period `t < N` and every finite measure
@@ -171,7 +176,7 @@ theorem exists_isEMM_of_onePeriodDensities [IsProbabilityMeasure P]
     ∃ Q, IsEMM 𝓕 P S N Q := by
   obtain ⟨ν, hνP, hPν, hν⟩ := exists_measure_fair_increments hZ N le_rfl
   have : IsFiniteMeasure ν := isFiniteMeasure_of_le P hνP
-  exact exists_isEMM_of_fair_measure (Measure.absolutelyContinuous_of_le hνP) hPν hS
-    (fun t ht ↦ (hint t ht).mono_measure hνP) fun s hs ↦ hν s (by omega) hs
+  exact (exists_isEMM_of_fair_measure hνP hPν hS
+    (fun t ht ↦ (hint t ht).mono_measure hνP) fun s hs ↦ hν s (by omega) hs).imp fun _ h ↦ h.1
 
 end MathFin
