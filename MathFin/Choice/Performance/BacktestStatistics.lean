@@ -106,8 +106,8 @@ noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ
 /-- Compound annual growth rate of a wealth level rising from `E_init` to `E_final` over
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
 `E_init = 0` the value is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`);
-at a non-positive wealth level the real power is junk, so the identities carry positivity
-hypotheses. -/
+when the base `E_final / E_init` is non-positive the real power is junk, so the identities
+carry positivity hypotheses. -/
 noncomputable def cagr (p : ℝ) (n : ℕ) (E_init E_final : ℝ) : ℝ :=
   (E_final / E_init) ^ (p / n) - 1
 
@@ -124,7 +124,7 @@ theorem sampleMeanReturn_const_sub {n : ℕ} (r : Fin n → ℝ) (hn : 0 < n) (c
   field_simp
 
 /-- Subtracting a constant `c` from every observation leaves the sample standard deviation
-unchanged: the deviations from the mean are. -/
+unchanged: the deviations from the mean, `r i - sampleMeanReturn r`, do not move. -/
 theorem sampleStdReturn_const_sub {n : ℕ} (r : Fin n → ℝ) (c : ℝ) :
     sampleStdReturn (fun i => r i - c) = sampleStdReturn r := by
   rcases Nat.eq_zero_or_pos n with hn0 | hn0

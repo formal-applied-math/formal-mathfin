@@ -53,8 +53,8 @@ One `full` entry, `mf-sample-sharpe-cagr-annualized-vol`
 (benchmarks/portfolio_and_performance.json), module
 `MathFin/Choice/Performance/BacktestStatistics.lean` (`sampleSharpe_eq_sharpeRatio_sample`,
 `cagr_eq_log_form`, `annualizedVol_freq_rescale`, and `sampleStdReturn_two_points`, whose
-`|a − b|/2` evaluation pins the population convention the identities use). Map-gap item: no
-upstream issue.
+`|a − b|/2` evaluation pins the population convention the identities use). No upstream issue
+tracks this result.
 
 Proved: over a finite return sample `r : Fin n → ℝ`, the sample mean and the sample standard
 deviation in the population convention (dividing by `n`); the annualized volatility
@@ -73,7 +73,7 @@ standard error (Lo 2002) — and the unbiased `n − 1` standard deviation conve
 states definitions and exact deterministic identities only, and says so.
 
 The entry sits beside the drawdown cluster (`maximumDrawdown`, `calmarRatio`) in the same
-directory, completing the performance-statistics half of coverage-map item #21.
+directory: together they cover the performance statistics the drawdown cluster had alone.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
