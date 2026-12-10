@@ -129,7 +129,9 @@ theorem exists_escape_direction (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
   have hub ω : Bornology.IsBounded (Set.range fun k ↦ u k ω) := by
     refine (Metric.isBounded_closedBall (x := (0 : F)) (r := 1)).subset ?_
     rintro _ ⟨k, rfl⟩
-    rw [mem_closedBall_zero_iff, hu, norm_smul, norm_inv, norm_norm]
+    rw [mem_closedBall_zero_iff]
+    show ‖u k ω‖ ≤ 1
+    rw [hu k ω, norm_smul, norm_inv, norm_norm]
     rcases eq_or_ne ‖ϑ k ω‖ 0 with h | h
     · simp [h]
     · rw [inv_mul_cancel₀ h]
@@ -140,7 +142,7 @@ theorem exists_escape_direction (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
     obtain ⟨K, hK⟩ := hω
     exact ⟨K, hK⟩
   · have hω' : ∀ K : ℕ, ∃ n, (K : ℝ) < ‖θ n ω‖ := by rw [hAdef] at hω; exact hω
-    have hbig k : (k : ℝ) < ‖ϑ k ω‖ := by rw [hϑ]; exact hTs k ω (hω' k)
+    have hbig (k : ℕ) : (k : ℝ) < ‖ϑ k ω‖ := by rw [hϑ]; exact hTs k ω (hω' k)
     have hne k : ‖ϑ k ω‖ ≠ 0 := (lt_of_le_of_lt (Nat.cast_nonneg k) (hbig k)).ne'
     have hnorm k : ‖u k ω‖ = 1 := by
       rw [hu, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hne k)]
@@ -171,7 +173,9 @@ theorem exists_escape_direction (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
       exact div_le_div_of_nonneg_left (by norm_num)
         (by exact_mod_cast hk : (0 : ℝ) < k) (hbig k).le
     have h2 : ∫ y, max (inner ℝ (η ω) y) 0 ∂κ ω = 0 :=
-      eq_of_mapClusterPt_of_tendsto ((hηc ω).continuousAt_comp hcont.continuousAt) hlim
+      eq_of_mapClusterPt_of_tendsto
+        ((hηc ω).continuousAt_comp (f := fun θ' : F ↦ ∫ y, max (inner ℝ θ' y) 0 ∂κ ω)
+          hcont.continuousAt) hlim
     have hmaxint := integrable_posPart_inner (κ ω) (fun y : F ↦ y) (hint ω) (η ω)
     have hae := (integral_eq_zero_iff_of_nonneg (fun y ↦ le_max_right _ _) hmaxint).1 h2
     refine ⟨h1, ?_, fun H ↦ ?_⟩
@@ -184,7 +188,8 @@ theorem exists_escape_direction (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
         rw [hu, real_inner_smul_left, hϑ, this, mul_zero]
       have h3 : inner ℝ (η ω) (η ω) = (0 : ℝ) :=
         eq_of_mapClusterPt_of_tendsto
-          ((hηc ω).continuousAt_comp (continuous_id.inner continuous_const).continuousAt)
+          ((hηc ω).continuousAt_comp (f := fun v : F ↦ inner ℝ v (η ω))
+            (continuous_id.inner continuous_const : Continuous fun v : F ↦ inner ℝ v (η ω)).continuousAt)
           (by simp only [Function.comp_def, horth]; exact tendsto_const_nhds)
       rw [real_inner_self_eq_norm_sq, h1] at h3
       norm_num at h3
@@ -225,7 +230,9 @@ theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂�
       exact mul_le_mul_of_nonneg_left (hK n) (tikhonovWeight_pos n).le
     · simpa using tendsto_tikhonovWeight.mul_const K
   exact eq_of_mapClusterPt_of_tendsto
-    ((hθ₀c ω).continuousAt_comp (continuous_integral_logistic_smul (hint ω)).continuousAt) hlim
+    ((hθ₀c ω).continuousAt_comp
+      (f := fun θ' : F ↦ ∫ y, logistic (inner ℝ θ' y) • y ∂κ ω)
+      (continuous_integral_logistic_smul (hint ω)).continuousAt) hlim
 
 end Fibre
 
