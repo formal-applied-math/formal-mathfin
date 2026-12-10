@@ -195,9 +195,9 @@ theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsPreBrownianReal B μ
 /-- **The `Q`-measure of a set is the `μ`-integral of the density over it.** -/
 lemma measureReal_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable Z μ)
     (hZ0 : ∀ ω, 0 ≤ Z ω) {A : Set Ω} (hA : MeasurableSet A) :
-    (μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)).real A = ∫ ω in A, 1 * Z ω ∂μ := by
-  rw [← setIntegral_withDensity_ofReal hZ hZ0 (fun _ ↦ (1 : ℝ)) hA, setIntegral_const,
-    smul_eq_mul, mul_one]
+    (μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)).real A = ∫ ω in A, Z ω ∂μ := by
+  have h := setIntegral_withDensity_ofReal hZ hZ0 (fun _ ↦ (1 : ℝ)) hA
+  simpa only [one_mul, setIntegral_const, smul_eq_mul, mul_one] using h
 
 /-- **Girsanov's theorem under Novikov's condition, as exponential-martingale data.** Let `θ` be
 predictable for the natural filtration of a Brownian motion `B`, let `φ ∈ L²(trimMeasureT T)` be
@@ -277,7 +277,7 @@ theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ 
     have hstep : ∀ k, ∫ ω in A, g (BthetaPred (μ := μ) T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ)
           t ω - BthetaPred (μ := μ) T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) s ω)
           * ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ
-        = (∫ ω in A, 1 * ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ)
+        = (∫ ω in A, ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ)
           * ∫ x, g x ∂gaussianReal 0 (t - s) := by
       intro k
       have := (hbd (ns k)).2.2
@@ -313,6 +313,7 @@ theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ 
       (fun k ↦ (hbd (ns k)).2.1.trans hZone.symm) hZlim
       (fun _ ↦ aestronglyMeasurable_const) aestronglyMeasurable_const (fun _ _ ↦ by simp)
       (ae_of_all _ fun _ ↦ tendsto_const_nhds)
+    simp only [one_mul] at hone
     have key := tendsto_nhds_unique hG
       ((hone.mul_const (∫ x, g x ∂gaussianReal 0 (t - s))).congr fun k ↦ (hstep k).symm)
     exact ((setIntegral_withDensity_ofReal hZmeas.aestronglyMeasurable hZ0
