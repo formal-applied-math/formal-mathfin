@@ -1104,6 +1104,10 @@ public import MathFin.Insurance.Insurance
 public import MathFin.Insurance.Mortality
 -- Survival model (re-formalized from Yosuke Ito's AFP `Survival_Model`, BSD, cited)
 public import MathFin.Insurance.SurvivalModel
+public import MathFin.Insurance.SurvivalRelations
+public import MathFin.Insurance.LifeExpectancy
+public import MathFin.Insurance.SurvivalForce
+public import MathFin.Insurance.PolicyReserve
 public import MathFin.Insurance.ActuarialInsurance
 public import MathFin.Insurance.AnnuityValue
 public import MathFin.Insurance.BuhlmannCredibility
