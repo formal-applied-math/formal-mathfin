@@ -722,9 +722,12 @@ id = "callable-and-puttable-bonds"
 name = "Callable and puttable bonds"
 class = "exercise"
 pays = "coupon bond with an issuer (holder) redemption right"
-status = ["V"]
-targets = "callable = bond − Bermudan receiver swaption (parity); the Snell envelope"
-nodes = ["frontier:thm:bermudan-callable-snell"]
+status = ["W"]
+lean = ["MathFin.Contracts.callableBondCost"]
+library = ["MathFin.Contracts.callableBond_eq_neg_integral_snellEnvelope", "MathFin.Contracts.callableBond_le_straight"]
+have = "`callableBondCost` (the issuer's cost of calling at each date), `callableBond_eq_neg_integral_snellEnvelope`, `callableBond_le_straight`"
+targets = "callable = bond − Bermudan receiver swaption (parity); a rate lattice for the filtration"
+nodes = ["thm:bermudan-callable-snell"]
 
 [[contract]]
 n = 56
@@ -824,9 +827,12 @@ id = "bermudan-swaption"
 name = "Bermudan swaption"
 class = "rates"
 pays = "the right to enter the swap at T₀ < … < Tₙ₋₁"
-status = ["V"]
-targets = "the Snell envelope over the exercise dates"
-nodes = ["frontier:thm:bermudan-callable-snell"]
+status = ["W"]
+lean = ["MathFin.Contracts.bermudanSwaptionExercise"]
+library = ["MathFin.Contracts.bermudanSwaption_eq_integral_snellEnvelope", "MathFin.Contracts.value_payerSwaption_le_bermudanSwaption"]
+have = "`bermudanSwaptionExercise` (the payer swaption at each exercise date), `bermudanSwaption_eq_integral_snellEnvelope`, `value_payerSwaption_le_bermudanSwaption`"
+targets = "a rate lattice (Hull–White, Ho–Lee) for the filtration; the receiver Bermudan and the callable parity"
+nodes = ["thm:bermudan-callable-snell"]
 
 [[contract]]
 n = 65

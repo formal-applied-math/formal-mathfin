@@ -57,7 +57,8 @@ the pair of counts satisfies the marking hypothesis (`thinned_streams_of_iid_mar
 * `PoissonThinning.measure_marksIn_eq` — the number of the first `n` i.i.d. marks in `A` is
   `Binomial(n, P(Y 0 ∈ A))`.
 * `PoissonThinning.thinned_streams_of_arrival_times` — the same at time `t ≥ 0` for the count of an
-  arrival-time construction (i.i.d. `Exp(r)` interarrival times) with i.i.d. marks independent of it.
+  arrival-time construction (i.i.d. `Exp(r)` interarrival times) with i.i.d. marks independent of
+  it.
 * `PoissonThinning.thinned_streams_of_iid_marks` — Theorem 3.3.10 from the mechanism: for a
   `Poisson(r)` count with i.i.d. marks independent of it, the counts of marks in `A` and in
   `Aᶜ` are independent with laws `Poisson(p·r)` and `Poisson((1−p)·r)`.
