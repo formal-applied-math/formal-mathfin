@@ -2389,6 +2389,7 @@ attribute [blueprint "def:chain-ladder-prediction"
   MathFin.chainPrediction
 
 attribute [blueprint "thm:markowitz-lagrangian"
+  (uses := ["def:portfolio-variance"])
   (title := "Markowitz mean–variance optimality")
   (statement := /-- For a positive-semidefinite covariance $\Sigma$, a portfolio with $\sum
   w_i = 1$, mean return $m$ and $(\Sigma w)_i = \lambda_1 + \lambda_2\mu_i$ for every asset
@@ -2400,6 +2401,7 @@ attribute [blueprint "thm:markowitz-lagrangian"
   MathFin.dotProduct_mulVec_le_of_lagrangian_FOC
 
 attribute [blueprint "thm:markowitz-kkt-necessity"
+  (uses := ["def:portfolio-variance"])
   (title := "Markowitz first-order conditions are necessary")
   (statement := /-- For a symmetric covariance $\Sigma$ and a portfolio $w$ with $\sum w_i = 1$
   and mean return $m$ that has the least variance among all such portfolios, $(\Sigma w)_i =
@@ -2525,6 +2527,7 @@ attribute [blueprint "thm:expected-utility-integral"
 -- ===== choice/equilibrium: Equilibrium =====
 
 attribute [blueprint "thm:capm-equilibrium"
+  (uses := ["def:portfolio-variance"])
   (title := "CAPM beta relation, given tangency of the market portfolio")
   (statement := /-- If the market portfolio $w_M$ meets the tangency cross-product condition
   and $w_M^\top \Sigma w_M \ne 0$, every asset's excess return is its beta times the market's:
@@ -2917,6 +2920,7 @@ attribute [blueprint "thm:aave-health-factor-bound"
   MathFin.prob_healthFactorV2_lt_one_le_kmvPD
 
 attribute [blueprint "thm:compound-exchange-rate-bridge"
+  (uses := ["thm:bond-immunization"])
   (title := "Compound's exchange rate against the borrow index")
   (statement := /-- When the pool's borrows accrue at the borrow index (growth $g$), cash and
   supply are fixed and a fraction $\varphi$ of the interest goes to reserves, the cToken exchange
@@ -3011,6 +3015,7 @@ attribute [blueprint "thm:lundberg-ruin-bound"
   MathFin.cramerLundberg_ruin_le
 
 attribute [blueprint "thm:propagator-no-arbitrage"
+  (uses := ["thm:kyle-equilibrium"])
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
   (statement := /-- With linear transient price impact of decay kernel $G$, a schedule $x$ at distinct
   times $t_1, \dots, t_n$ costs, above the unaffected price, $\tfrac12 \sum_{i,j} x_i x_j\,
