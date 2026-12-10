@@ -161,7 +161,7 @@ theorem exists_isEMM_of_fair_measure [IsProbabilityMeasure P] {ν : Measure Ω} 
       (hS t ht.le).aestronglyMeasurable,
     (ν Set.univ)⁻¹, hcT, Measure.le_iff'.2 fun A ↦ by
       simp only [Q, Measure.smul_apply, smul_eq_mul]
-      exact mul_le_mul_left' (hνP A) _⟩
+      exact mul_le_mul' le_rfl (hνP A)⟩
 
 /-- **One-period densities paste to an equivalent martingale measure.** For an adapted integrable
 price `S` on a filtered probability space, if for every period `t < N` and every finite measure
