@@ -572,6 +572,30 @@
       }
     },
     {
+      "id": "mf-one-factor-heterogeneous-thresholds",
+      "name": "Joint Default Probability of the One-Factor Model With Heterogeneous Thresholds",
+      "domain": "mathematical_finance",
+      "description": "Let F and eps_1, ..., eps_n be independent standard normals on a probability space, rho < 1, and c_1, ..., c_n real thresholds. The probability that every name falls below its own threshold, sqrt(rho) F + sqrt(1 - rho) eps_i <= c_i for all i, is the integral over the factor of the product of the conditional default probabilities, int prod_i Phi((c_i - sqrt(rho) x)/sqrt(1 - rho)) dN(0,1)(x). It is read on the factor space: the vector (F, eps_1, ..., eps_n) has the law stdNormalFactors n of the Gaussian factor copula (hasLaw_factors_stdNormalFactors). One asset correlation rho for all names; the thresholds c_i are arbitrary reals (default probabilities Phi(c_i)).",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.OneFactorCopula\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- Joint default probability of the one-factor model with heterogeneous thresholds. -/\ntheorem one_factor_heterogeneous_thresholds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {n : ℕ} {ρ : ℝ} {F : Ω → ℝ} {ε : Fin n → Ω → ℝ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)\n    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (c : Fin n → ℝ) :\n    P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})\n      = ∫ x, ∏ i, Phi ((c i - √ρ * x) / √(1 - ρ)) ∂gaussianReal 0 1 :=\n  MathFin.oneFactor_measureReal_iInter_default_of_thresholds hF hε hεind hFε hρ c\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); J. Hull and A. White, Valuation of a CDO and an n-th to default CDS without Monte Carlo simulation (2004)",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "HullWhite2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.oneFactor_measureReal_iInter_default_of_thresholds (MathFin/Risk/Credit/OneFactorCopula.lean): the joint law of (F, eps_1, ..., eps_n) is stdNormalFactors n (hasLaw_factors_stdNormalFactors, from independence and the laws), Fubini on N(0,1) x N(0,1)^n turns the event into a box in the idiosyncratic coordinates whose Measure.pi mass is the product of the normal CDFs. SCOPE: one asset correlation rho for all names and one systematic factor; the thresholds are heterogeneous. Recovery and rating migration are not part of this entry."
+      }
+    },
+    {
       "id": "mf-survival-tpx-hazard",
       "name": "Actuarial Survival Probability From a Hazard Rate",
       "domain": "mathematical_finance",

@@ -43,6 +43,10 @@ so that the library's parameter is the asset correlation `ρ`:
   bivariate normal CDF at correlation `ρ`.
 * `oneFactor_measureReal_inter_default`: two names default together with probability
   `N₂(Φ⁻¹(π), Φ⁻¹(π); ρ)` in the one-factor Gaussian threshold model.
+* `hasLaw_factors_stdNormalFactors`: for independent standard normals `F`, `ε₁, …, εₙ`, the vector
+  `(F, ε₁, …, εₙ)` has the law `stdNormalFactors n`, the factor space of the copula.
+* `oneFactor_measureReal_iInter_default_of_thresholds`: with heterogeneous thresholds `cᵢ`, the
+  probability that every name falls below its threshold is `∫ ∏ᵢ Φ((cᵢ − √ρ x)/√(1 − ρ)) dN(0,1)`.
 
 ## References
 
@@ -172,5 +176,69 @@ theorem oneFactor_measureReal_inter_default {Ω : Type*} {mΩ : MeasurableSpace 
   rw [Finset.card_pair hij, integral_oneFactorPD_sq hρ0 hρ1, Finset.set_biInter_insert,
     Finset.set_biInter_singleton] at h
   exact h
+
+/-! ### One joint law, and heterogeneous thresholds -/
+
+/-- **One joint law for the one-factor draws.** Let `F` and `ε₁, …, εₙ` be independent standard
+normals on any probability space. The vector `(F, ε₁, …, εₙ)` has the law `stdNormalFactors n`, the
+factor space of the Gaussian factor copula: every statement about the latent variables of the
+one-factor model is a statement on that space. -/
+theorem hasLaw_factors_stdNormalFactors {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {F : Ω → ℝ} {ε : Fin n → Ω → ℝ}
+    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)
+    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) :
+    HasLaw (fun ω ↦ (F ω, fun i ↦ ε i ω)) (stdNormalFactors n) P := by
+  have hvec : AEMeasurable (fun ω i ↦ ε i ω) P :=
+    aemeasurable_pi_lambda _ fun i ↦ (hε i).aemeasurable
+  refine ⟨hF.aemeasurable.prodMk hvec, ?_⟩
+  rw [(indepFun_iff_map_prod_eq_prod_map_map hF.aemeasurable hvec).1 hFε, hF.map_eq,
+    (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hε i).aemeasurable).1 hεind]
+  congr 1
+  exact congrArg Measure.pi (funext fun i ↦ (hε i).map_eq)
+
+/-- **Joint default probability with heterogeneous thresholds.** With `F` and the `εᵢ` independent
+standard normals and `ρ < 1`, the probability that every name `i` falls below its own threshold
+`cᵢ`, `√ρ F + √(1 − ρ) εᵢ ≤ cᵢ`, is `∫ ∏ᵢ Φ((cᵢ − √ρ x)/√(1 − ρ)) dN(0,1)(x)`: the product of the
+conditional default probabilities, mixed over the factor. With every `cᵢ = Φ⁻¹(π)` it is
+`oneFactor_measureReal_iInter_default` for all names. -/
+theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsProbabilityMeasure P] {ρ : ℝ} {F : Ω → ℝ} {ε : Fin n → Ω → ℝ}
+    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)
+    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (c : Fin n → ℝ) :
+    P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})
+      = ∫ x, ∏ i, Phi ((c i - √ρ * x) / √(1 - ρ)) ∂gaussianReal 0 1 := by
+  set S : Set (ℝ × (Fin n → ℝ)) := {z | ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i} with hSdef
+  have hS : MeasurableSet S := by
+    have : S = ⋂ i, {z : ℝ × (Fin n → ℝ) | √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i} := by
+      ext z
+      simp [S]
+    rw [this]
+    exact MeasurableSet.iInter fun i ↦ measurableSet_le (by fun_prop) measurable_const
+  have h1 : P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})
+      = (stdNormalFactors n).real S := by
+    rw [← (hasLaw_factors_stdNormalFactors hF hε hεind hFε).measureReal_eq
+      (p := fun z ↦ ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i) hS]
+    congr 1
+    ext ω
+    simp
+  -- Fubini on `N(0,1) ⊗ N(0,1)ⁿ`
+  have hfub : (stdNormalFactors n).real S
+      = ∫ x, (stdNormalVec (Fin n)).real (Prod.mk x ⁻¹' S) ∂gaussianReal 0 1 := by
+    rw [measureReal_def, Measure.prod_apply hS, integral_eq_lintegral_of_nonneg_ae
+      (ae_of_all _ fun _ ↦ measureReal_nonneg)
+      (measurable_measure_prodMk_left hS).ennreal_toReal.aestronglyMeasurable]
+    congr 1
+    exact lintegral_congr fun x ↦ (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
+  rw [h1, hfub]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  have hbox : Prod.mk x ⁻¹' S
+      = Set.pi univ fun i ↦ Iic ((c i - √ρ * x) / √(1 - ρ)) := by
+    ext y
+    simp only [S, mem_preimage, mem_setOf_eq, Set.mem_pi, mem_univ, mem_Iic, true_implies]
+    refine forall_congr' fun i ↦ ?_
+    rw [le_div_iff₀ (Real.sqrt_pos.2 (sub_pos.2 hρ))]
+    constructor <;> intro <;> linarith
+  rw [hbox, measureReal_def, stdNormalVec, Measure.pi_pi, ENNReal.toReal_prod]
+  exact Finset.prod_congr rfl fun i _ ↦ (Phi_def _).symm
 
 end MathFin

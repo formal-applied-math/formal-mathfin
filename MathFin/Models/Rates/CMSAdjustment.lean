@@ -102,7 +102,7 @@ theorem integral_payDateMeasure_eq_forwardMeasure {bp : ι} {T₀ Tₚ : ℝ≥0
       = ∫ ω, Y ω ∂(payDateMeasure Q D X bp T₀ Tₚ) :=
     integral_congr_ae (ae_of_all _ fun ω ↦ mul_div_cancel_right₀ _ (hbpp ω).ne')
   have e2 : ∫ ω, Y ω * X bp T₀ ω / (D T₀ ω)⁻¹ ∂Q = ∫ ω, D T₀ ω * X bp T₀ ω * Y ω ∂Q :=
-    integral_congr_ae (ae_of_all _ fun ω ↦ by rw [div_inv_eq_mul]; ring)
+    integral_congr_ae (ae_of_all _ fun ω ↦ by simp only [div_inv_eq_mul]; ring)
   rw [e1, e2, one_mul, ← hbp.integral_discount_mul hY hint, ← hfwd] at hpay
   exact mul_left_cancel₀ hP0.ne' hpay
 

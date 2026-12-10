@@ -99,8 +99,8 @@ theorem value_trancheLeg_oneFactorPD {Ω : Type*} [MeasurableSpace Ω] (Q : Meas
         bivariateNormalCDF (PhiInv π) (PhiInv a) √(1 - ρ)) / (d - a)) := by
   rw [value_trancheLeg, ← integral_tranchePayoff_oneFactorPD hπ hρ0 hρ1 ha had hd]
   simp_rw [hX]
-  exact congrArg _ (hF.integral_comp
-    ((continuous_tranchePayoff a d).comp_measurable
+  exact congrArg _ (hF.integral_comp (f := fun x ↦ tranchePayoff a d (oneFactorPD π ρ x))
+    ((continuous_tranchePayoff a d).measurable.comp
       (measurable_oneFactorPD π ρ)).aestronglyMeasurable)
 
 end MathFin.Contracts
