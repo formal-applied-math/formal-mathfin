@@ -180,6 +180,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
+public import MathFin.Probability.Martingales.BoundedIncrementsLLN
 public import MathFin.Probability.Martingales.BracketCompensator
 public import MathFin.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
