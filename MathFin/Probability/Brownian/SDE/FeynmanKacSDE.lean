@@ -30,6 +30,10 @@ The hypotheses of the earlier one-dimensional verification theorem
 only almost surely continuous paths and unbounded coefficients; this theorem needs neither: it
 asks for no bound on the derivatives of `u`, only for `u` bounded on `[0, T] × ℝ`.
 
+## Main definitions
+
+* `sdeState`: the space-time state `(t, X_t)` of a process `X`, indexed by `Fin 2`.
+
 ## Main results
 
 * `isBrownianFamily_natFiltration`: a Brownian motion is a Brownian family with one member on its
