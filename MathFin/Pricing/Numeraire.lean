@@ -66,7 +66,9 @@ choosing `B`, `N` and reading off the density.
   `N₀·𝔼^{Q^N}[X/N_T] = B₀·𝔼^Q[X/B_T]`.
 * `MathFin.numeraireMeasure_numeraireMeasure`, `MathFin.changeOfNumeraire_numeraireMeasure` — the
   measure of one numéraire is the measure of another with density `(N₂_T·N₁₀)/(N₁_T·N₂₀)`, and
-  price invariance between the two: `N₂₀·𝔼^{Q^{N₂}}[X/N₂_T] = N₁₀·𝔼^{Q^{N₁}}[X/N₁_T]`.
+  the expectations transport between the two: `N₂₀·𝔼^{Q^{N₂}}[X/N₂_T] = N₁₀·𝔼^{Q^{N₁}}[X/N₁_T]`.
+  This is measure transport on the densities; no martingale condition is used, so neither measure
+  need be a pricing measure.
 * `MathFin.changeOfNumeraire_setIntegral_eq` — the **dynamic** change of numéraire: if
   `t ↦ (B₀/N₀)(X_t/B_t)` and `t ↦ (B₀/N₀)(N_t/B_t)` are `Q`-martingales (and the mixed product is
   integrable) then `X/N` has the set-integral martingale property under `Q^N`. Obtained by
@@ -237,7 +239,7 @@ theorem numeraireMeasure_numeraireMeasure {N₁T N₂T : Ω → ℝ} {N₁0 N₂
   have := (hBTpos ω).ne'
   field_simp
 
-/-- **Price invariance between two numéraires.** `N₂₀ · 𝔼^{Q^{N₂}}[X/N₂_T] =
+/-- **Change of measure between two numéraires.** `N₂₀ · 𝔼^{Q^{N₂}}[X/N₂_T] =
 N₁₀ · 𝔼^{Q^{N₁}}[X/N₁_T]`: `changeOfNumeraire` at the measure `Q^{N₁}` with `N₁` as reference,
 transported back by `numeraireMeasure_numeraireMeasure`. Taking `X = Y · N₂_T` gives
 `N₂₀ · 𝔼^{Q^{N₂}}[Y] = N₁₀ · 𝔼^{Q^{N₁}}[Y · N₂_T/N₁_T]`. -/

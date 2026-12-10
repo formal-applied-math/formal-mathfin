@@ -34,9 +34,9 @@ cost of every fixed exercise date.
   `value_payerSwaption` when the shifted data form a `SwapModel`.
 * **Callable bond.** Calling at `t k` costs the issuer the coupons `cpn 0, …, cpn k` and the call
   price `call k` at `t k` (`callableBondCost`; `call m` is the redemption at maturity), and
-  `callableBond` is the value of the issuer's cost, so the callable bond is worth the straight
-  bond less the call option. The cost of calling at `t k` is priced off the zero curve
-  (`value_callableBondCost`).
+  `callableBond` is the value of the issuer's cost. The cost of calling at `t k` is priced off
+  the zero curve (`value_callableBondCost`). The decomposition "callable bond = straight bond less
+  a Bermudan call" is the usual reading; it is not proved here.
 
 ## What is not here
 

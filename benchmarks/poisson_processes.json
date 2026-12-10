@@ -47,7 +47,7 @@
     },
     {
       "id": "pp-thm-3.3.9",
-      "name": "Superposition of Poisson Processes",
+      "name": "Superposition of Poisson Processes: the Merged Count at a Fixed Time",
       "description": "Theorem 3.3.9, fixed-time form on the arrival-time construction: for two independent families of i.i.d. Exp(r1) and Exp(r2) interarrival times and the counting processes N1, N2 they generate, the merged count N1_t + N2_t has law Poisson((r1 + r2)t) at every time t >= 0. The component laws are derived from the construction, not assumed. Delivered as the one-time marginal of the merged count from time 0; the law of increments N_t - N_s, the general finite family, and 'the superposition is a Poisson process' are not delivered.",
       "domain": "poisson_processes",
       "code": {
@@ -69,7 +69,7 @@
     },
     {
       "id": "pp-thm-3.3.10",
-      "name": "Splitting (Thinning) of a Poisson Process",
+      "name": "Thinning of a Poisson Stream: the Type Counts at a Fixed Time",
       "description": "Theorem 3.3.10, fixed-time form on the arrival-time construction: thinning a stream with i.i.d. Exp(r) interarrival times by i.i.d. marks independent of it, the numbers of the first N_t marks in A and in its complement are independent at every time t >= 0, with laws Poisson(p r t) and Poisson((1-p) r t), p = P(Y_0 in A). The marking mechanism is derived from the i.i.d. marks, not assumed. Delivered as the time-t marginals from time 0 for one set of marks; increments over [s, t], the general finite type set, and process-level independence of the whole streams are not delivered.",
       "domain": "poisson_processes",
       "code": {

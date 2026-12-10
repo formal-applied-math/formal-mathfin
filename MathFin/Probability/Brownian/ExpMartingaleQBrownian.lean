@@ -77,8 +77,8 @@ one theorem.
 
 ## Tags
 
-Girsanov theorem, Lévy characterization, exponential martingale, Brownian increments,
-moment generating function, Q-Brownian motion, MSC 60J65, MSC 60G44
+Girsanov theorem, MGF characterisation of Brownian motion, exponential martingale,
+Brownian increments, moment generating function, Q-Brownian motion, MSC 60J65, MSC 60G44
 -/
 
 @[expose] public section

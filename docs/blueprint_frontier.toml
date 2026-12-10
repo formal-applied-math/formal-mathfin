@@ -321,7 +321,7 @@ family = "volatility"
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or at given floors and caps (the Skorokhod problem), there is a unique continuous adapted solution with its regulator on every horizon (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
-uses = ["thm:sde-strong-solution", "def:brownian-family"]
+uses = ["thm:sde-continuous-solution", "def:brownian-family"]
 area = "probability/brownian"
 core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 
@@ -375,7 +375,7 @@ area = "market"
 label = "def:stochastic-volterra-equation"
 title = "Stochastic Volterra equations"
 statement = "A solution of X_t = x₀ + ∫₀ᵗ K(t−s) b(X_s) ds + ∫₀ᵗ K(t−s) σ(X_s) dB_s for a kernel K ∈ L²_loc, possibly singular at 0: a continuous adapted process equal to the right side almost surely at every t, the Itô integral taken for each t of its own integrand s ↦ K(t−s) σ(X_s). Rough volatility is stated in it."
-uses = ["def:ito-integral-clm", "thm:sde-strong-solution"]
+uses = ["def:ito-integral-clm", "thm:sde-continuous-solution"]
 area = "valuation/volatility"
 family = "volatility"
 
@@ -391,7 +391,7 @@ family = "default"
 label = "def:relaxed-controlled-diffusion"
 title = "Relaxed controlled diffusions"
 statement = "Relaxed Markov policies π(x, du) on a compact action set, the controlled generator L^π f = ∫_U (b·∇f + ½ tr(a D²f)) π(·, du) with action-dependent covariance a(x, u), and the reward of a policy along its diffusion: the setting of time-inconsistent control."
-uses = ["thm:sde-strong-solution"]
+uses = ["thm:sde-continuous-solution"]
 area = "choice/dynamic"
 
 [[node]]
@@ -449,7 +449,7 @@ area = "risk/insurance"
 label = "def:sabr-model"
 title = "The SABR model"
 statement = "Forward dF = σ F^β dW, volatility dσ = ν σ dZ with d⟨W, Z⟩ = ρ dt and absorption at zero for β < 1: the stochastic-volatility model behind the Hagan smile, stated as a weak solution with its law."
-uses = ["thm:sde-strong-solution"]
+uses = ["thm:sde-continuous-solution"]
 area = "valuation/smile"
 family = "volatility"
 

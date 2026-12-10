@@ -22,10 +22,9 @@ with two linear wings. For `b ≥ 0` and `ρ² ≤ 1`:
 * its wings are linear, `w(k)/|k| → b(1 + ρ)` as `k → +∞` and `w(k)/|k| → b(1 − ρ)` as
   `k → −∞` (`tendsto_variance_div_abs_atTop`, `tendsto_variance_div_abs_atBot`).
 
-The wing slopes are `b(1 + ρ)` on the right and `b(1 − ρ)` on the left: the issue's text has them
-the other way round, against the formula of `variance`. These are the facts about a single slice
-that need no price; that the slice is free of butterfly arbitrage is `butterflyFreeFormula_iff` and
-the tail condition `b(1 + ρ) < 2` of `TailCondition.lean`.
+The wing slopes are `b(1 + ρ)` on the right and `b(1 − ρ)` on the left. These are the facts
+about a single slice that need no price; that the slice is free of butterfly arbitrage is
+`butterflyFreeFormula_iff` and the tail condition `b(1 + ρ) < 2` of `TailCondition.lean`.
 
 ## Main results
 

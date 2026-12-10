@@ -36,8 +36,10 @@ With the terminal condition `u(T, ·) = g` this is the Feynman–Kac representat
 * The starting point is time `0` and a deterministic `x₀`. A start at time `t₀` is the same
   theorem for the shifted data `σ(t₀ + ·, ·)`, `b(t₀ + ·, ·)`, `u(t₀ + ·, ·)` and a Brownian
   motion restarted at `t₀`; the conditional form `𝔼[· | X_t = x]` is not stated.
-* One state variable. The Heston system has two, and needs the two-factor Itô formula
-  (`ItoFormulaTwoFactor`) with a correlated pair of Brownian motions; it is not covered.
+* One state variable. Several state variables driven by a Brownian family, Heston among them,
+  are `FilteredIto.CommonIto.feynman_kac_family` (`FeynmanKacFamily.lean`), which needs no bound
+  on the derivatives of `u`; this file's adapted Itô process is not yet an `ItoProc` of a
+  one-member family, so the scalar case is not derived from it.
 * The rate `r` is a constant `≥ 0`; a state-dependent rate needs the discount as a second
   process.
 * The coefficient processes are bounded, adapted and have every path continuous, as in

@@ -621,7 +621,7 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   MathFin.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:sde-strong-solution"
-  (title := "Existence and uniqueness of solutions of Lipschitz SDEs")
+  (title := "The Picard map of a Lipschitz SDE has a unique fixed point on every horizon")
   (statement := /-- For Lipschitz $b$, $\sigma$, any horizon $T$ and any initial value in the
   predictable $L^2$ space $E$ on $[0,T]$, the Picard map of $dX = b(X)dt + \sigma(X)dB$ has
   exactly one fixed point in $E$, with no smallness condition: its $n$-th iterate contracts
@@ -1450,9 +1450,7 @@ attribute [blueprint "thm:margrabe-numeraire"
   $S^2_T/(S^2_0e^{rT})$ with respect to $P$. It is an equivalent probability measure and
   $S^2_0\,E^{Q^{(2)}}[(S^1_T/S^2_T - 1)^+]$ is Margrabe's price: the change of numéraire carries
   the discounted expected exchange payoff to the ratio call. The Esscher tilt along the spread
-  alone is not this measure. The chooser's Markov step on a Brownian filtration is
-  `integral_chooser_brownian`: the call-or-put chosen at $t$ by comparing the Black–Scholes values
-  has discounted mean the chooser price, the conditional values being derived. -/)]
+  alone is not this measure. -/)]
   MathFin.margrabe_exchange_price_numeraire
 
 attribute [blueprint "thm:physical-measure-pricing"
@@ -3065,11 +3063,11 @@ attribute [blueprint "thm:risk-measure-families"
   $g_\lambda\circ P$ for $g_\lambda(u) = \Phi(\Phi^{-1}(u) + \lambda)$, is a coherent risk
   measure for $\lambda \ge 0$: the transform is increasing and concave, so the capacity is
   submodular and the Choquet integral is subadditive (`isCoherentRiskMeasure_distortionRisk` for
-  every concave distortion). The expectile at level $\tau \ge 1/2$ is coherent
-  (`isCoherentRiskMeasure_expectile`), and the entropic risk measure is a convex risk measure
-  (`isConvexRiskMeasure_entropicRisk`, see `thm:entropic-risk-certainty-equivalent`). The
-  Choquet integral is treated on a finite space only, so the Gaussian value $m + \lambda\sigma$
-  of the Wang measure is not proved. -/)]
+  every concave distortion). The Choquet integral is treated on a finite space only, so the
+  Gaussian value $m + \lambda\sigma$ of the Wang measure is not proved. Proved beside it, in
+  their own declarations and not through this node: the expectile at level $\tau \ge 1/2$ is
+  coherent (`isCoherentRiskMeasure_expectile`); the entropic risk measure is convex
+  (`thm:entropic-risk-certainty-equivalent`). -/)]
   MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform
 
 attribute [blueprint "thm:expected-utility-risk-aversion"
@@ -3077,14 +3075,15 @@ attribute [blueprint "thm:expected-utility-risk-aversion"
   (uses := ["def:expected-utility", "thm:entropic-risk-certainty-equivalent"])
   (statement := /-- For CARA utility $u(x) = -e^{-ax}$ with $a > 0$ and Gaussian wealth $X \sim
   N(m, v)$, the certainty equivalent solving $u(\mathrm{CE}) = E[u(X)]$ is $m - av/2$, so the
-  risk premium $m - \mathrm{CE} = av/2$ is nonnegative; without the Gaussian assumption it is
-  minus the entropic risk of the loss $-X$. The Arrow--Pratt coefficient $A = -u''/u'$ is
-  constant $a$ for CARA, the relative one $R = xA$ is constant $\gamma$ for CRRA on positive
-  wealth and $1$ for log utility, both unchanged by $u \mapsto cu + b$. First-order dominance of
-  one finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
+  risk premium $m - \mathrm{CE} = av/2$ is nonnegative. Proved beside it, in their own
+  declarations and not through this node: without the Gaussian assumption the certainty
+  equivalent is minus the entropic risk of the loss $-X$; the Arrow--Pratt coefficient $A = -u''/u'$
+  is constant $a$ for CARA, the relative one $R = xA$ is constant $\gamma$ for CRRA on positive
+  wealth and $1$ for log utility, both unchanged by $u \mapsto cu + b$. First-order dominance of one
+  finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
   second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
-  utility acceptance set is convex on the set where $u$ is concave (log utility on positive
-  wealth), while the log-utility acceptance set of a fair coin is not a cone. -/)]
+  utility acceptance set is convex on the set where $u$ is concave (log utility on positive wealth),
+  while the log-utility acceptance set of a fair coin is not a cone. -/)]
   MathFin.certaintyEquivalent_caraUtility_gaussianReal
 
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====

@@ -12,17 +12,17 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 
 /-!
-# CAPM from market equilibrium (first-principles derivation)
+# CAPM from the tangency of the market portfolio
 
 The pre-existing `Choice.Portfolio.CAPM` defines `β_i = Cov(R_i, R_M) / Var(R_M)`
 and the Security Market Line `SML(β) = R_f + β (E[R_M] − R_f)`, and proves
 that the CAPM pricing identity `E[R_i] = SML(β_i)` is equivalent to `α_i = 0`.
 It treats CAPM as a definitional algebraic statement.
 
-This file closes the equilibrium-derivation gap. CAPM is *derived* from the
-fact that the market portfolio satisfies the tangent-portfolio cross-product
-FOC (i.e., in equilibrium, every investor holds the tangent portfolio, so
-aggregating gives the market portfolio = tangent portfolio).
+This file derives the CAPM identity from one hypothesis: the market portfolio satisfies the
+tangent-portfolio cross-product condition. The economic step that justifies the hypothesis (in
+equilibrium every investor holds the tangent portfolio, so market clearing makes the market
+portfolio the tangent portfolio) is not formalised here; it is assumed.
 
 ## Setup
 
@@ -34,15 +34,14 @@ aggregating gives the market portfolio = tangent portfolio).
 * `w_M ⬝ᵥ (Sg *ᵥ w_M)` — the market variance `Var(R_M)`.
 * `w_M ⬝ᵥ μ_excess` — the market excess return `μ_M`.
 
-## The equilibrium hypothesis
+## The tangency hypothesis
 
 `h_FOC`: `∀ j k, μ_excess(k) · (Σw_M)_j = μ_excess(j) · (Σw_M)_k`.
 
-This is exactly the tangent-portfolio cross-product FOC `IsTangentPortfolioN`
-from `Choice.Portfolio.TangentPortfolio`, evaluated at `w = w_M`. The economic
-content: in equilibrium, the market portfolio satisfies the tangent FOC.
+This is the tangent-portfolio cross-product condition `IsTangentPortfolioN`
+from `Choice.Portfolio.TangentPortfolio`, evaluated at `w = w_M`.
 
-## The CAPM identity (derived, not assumed)
+## The CAPM identity
 
 `theorem CAPM_from_market_equilibrium`:
 
@@ -50,16 +49,8 @@ content: in equilibrium, the market portfolio satisfies the tangent FOC.
 
 where `β_i = (Σw_M)_i / Var(R_M)`. This is the *operational* form of CAPM:
 an asset's expected excess return is its beta times the market's expected
-excess return.
-
-## Why this is "first principles"
-
-Existing CAPM library content stated the SML and proved consistency
-relations (`jensenAlpha_eq_zero_iff`, beta linearity). It did
-not derive the SML from a market-equilibrium argument. This file does:
-given the equilibrium hypothesis (`h_FOC`, which itself follows from
-optimal portfolio choice via `Choice.Portfolio.TangentPortfolio`), the CAPM
-pricing identity is a *consequence*, not a definition.
+excess return. Given tangency of the market portfolio it is a consequence, not a definition;
+deriving tangency from market clearing is the open step (a backlog item).
 
 ## Main definitions
 

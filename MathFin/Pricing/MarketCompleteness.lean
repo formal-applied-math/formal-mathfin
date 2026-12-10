@@ -103,8 +103,10 @@ implies the other.
 * `integral_eq_of_pricesGainsAtZero` — every such measure prices every replicable claim at
   `𝔼_μ[H]`.
 * `measure_eq_of_pricesGainsAtZero` — and agrees with `μ` on `𝓕ᴮ_T`.
-* `emm_unique_of_complete` — **EMM uniqueness from completeness**, on `IsEMM`: two EMMs that both
-  satisfy `PricesGainsAtZero` agree on `𝓕ᴮ_T` (that hypothesis is not derived from `IsEMM`).
+* `emm_unique_of_complete` — **uniqueness of gains-neutral measures from completeness**, stated on
+  `IsEMM`: two EMMs that both satisfy `PricesGainsAtZero` agree on `𝓕ᴮ_T`. That hypothesis is not
+  derived from `IsEMM` (there is no `∫ φ dS` in the library), so the martingale field of `IsEMM`
+  is not used.
 * `Market.IsPricingMeasure.of_pricesGainsAtZero` — on the trunk: in a market on `𝓕ᴮ` for which
   `μ` is a pricing measure up to `T`, so is every measure dominated by `μ` that prices the traded
   gains at zero.
