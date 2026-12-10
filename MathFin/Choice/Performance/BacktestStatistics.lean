@@ -178,6 +178,28 @@ theorem sampleStdReturn_one (r : Fin 1 → ℝ) : sampleStdReturn r = 0 := by
   have h : ∀ i, r i = r 0 := fun i => by rw [Subsingleton.elim i 0]
   exact sampleStdReturn_eq_zero_of_const r h
 
+/-- The sample standard deviation of a two-point sample `a, b` is `|a - b| / 2` — the
+population convention (dividing by the observation count `n = 2`) in action. Under the
+unbiased `n - 1` convention the value would be `|a - b| / √2`, so this theorem pins the
+convention. -/
+theorem sampleStdReturn_two_points (a b : ℝ) :
+    sampleStdReturn (fun i : Fin 2 => if i = 0 then a else b) = |a - b| / 2 := by
+  have hm : sampleMeanReturn (fun i : Fin 2 => if i = 0 then a else b) = (a + b) / 2 := by
+    unfold sampleMeanReturn
+    simp only []
+    rw [Fin.sum_univ_two]
+    norm_num
+  have hsq : ∑ i : Fin 2,
+      ((fun i : Fin 2 => if i = 0 then a else b) i - (a + b) / 2) ^ 2 = (a - b) ^ 2 / 2 := by
+    simp only []
+    rw [Fin.sum_univ_two]
+    simp
+    ring
+  unfold sampleStdReturn
+  rw [hm, hsq]
+  have hq : (a - b) ^ 2 / 2 / (2 : ℕ) = ((a - b) / 2) ^ 2 := by ring
+  rw [hq, Real.sqrt_sq_eq_abs, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+
 /-- The empty sample's mean is the junk `0` (division by zero), not a statistic. -/
 theorem sampleMeanReturn_empty (r : Fin 0 → ℝ) : sampleMeanReturn r = 0 := by
   simp [sampleMeanReturn]

@@ -52,7 +52,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 One `full` entry, `mf-sample-sharpe-cagr-annualized-vol`
 (benchmarks/portfolio_and_performance.json), module
 `MathFin/Choice/Performance/BacktestStatistics.lean` (`sampleSharpe_eq_sharpeRatio_sample`,
-`cagr_eq_log_form`, `annualizedVol_freq_rescale`). Map-gap item: no upstream issue.
+`cagr_eq_log_form`, `annualizedVol_freq_rescale`, and `sampleStdReturn_two_points`, whose
+`|a − b|/2` evaluation pins the population convention the identities use). Map-gap item: no
+upstream issue.
 
 Proved: over a finite return sample `r : Fin n → ℝ`, the sample mean and the sample standard
 deviation in the population convention (dividing by `n`); the annualized volatility
