@@ -22,7 +22,7 @@ The reflection is Lipschitz only in the running supremum, so the map contracts i
 `∫_{(0,s]×Ω} Z²` through the running-maximum bounds of `ReflectedSDEBounds` (Doob's inequality for
 the stochastic integral, Cauchy–Schwarz for the drift): with `K = 8 (T L_b² + 4 L_σ²)`,
 `band(ΦX − ΦY)(s) ≤ K ∫₀ˢ band(X − Y)(u) du`.
-The Volterra iteration `MathFin.SDEExistence.existsUnique_fixedPoint_of_volterra` then gives a
+The Volterra iteration `MathFin.Volterra.existsUnique_fixedPoint_of_volterra` then gives a
 unique fixed point on every horizon.
 
 ## Main definitions
@@ -56,7 +56,7 @@ noncomputable section
 namespace MathFin.ReflectedSDE
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-open MathFin.SDEExistence MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
+open MathFin.SDEExistence MathFin.Volterra MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM
 open MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralProcessContinuousModification
 open MathFin.FilteredIto MathFin.ReflectedProcess
 open MathFin.FilteredIto.CommonContinuous

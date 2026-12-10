@@ -20,10 +20,10 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 
 ## Main results
 
-* `MathFin.SDEExistence.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
-* `MathFin.SDEExistence.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
+* `MathFin.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
+* `MathFin.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
-* `MathFin.SDEExistence.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
+* `MathFin.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
   whose band energies satisfy the Volterra inequality has exactly one fixed point.
 
 ## References
@@ -41,7 +41,7 @@ MSC 60H10
 open MeasureTheory Filter Topology
 open scoped NNReal
 
-namespace MathFin.SDEExistence
+namespace MathFin.Volterra
 
 open MathFin.ItoIntegralL2 (timeMeasure)
 open MathFin.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
@@ -60,7 +60,7 @@ theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
   rw [timeMeasure_Ioc_eq_interval (g := fun u : ℝ≥0 ↦ (u : ℝ) ^ n), hcongr, integral_pow]
   simp
 
-section Volterra
+section Picard
 
 variable {E : Type*} [NormedAddCommGroup E] (Φ : E → E) (band : ℝ≥0 → E → ℝ) (T : ℝ≥0) (K : ℝ)
 
@@ -124,6 +124,6 @@ theorem existsUnique_fixedPoint_of_volterra [CompleteSpace E] (hK : 0 ≤ K)
   exact ⟨hc.fixedPoint _, hc.isFixedPt_fixedPoint_iterate,
     fun y hy ↦ hc.fixedPoint_unique (Function.IsFixedPt.iterate hy n)⟩
 
-end Volterra
+end Picard
 
-end MathFin.SDEExistence
+end MathFin.Volterra

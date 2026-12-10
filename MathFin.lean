@@ -194,7 +194,6 @@ public import MathFin.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- `IsStochasticIntegral` (Riemann–Stieltjes values, dominated convergence, uniqueness)
 public import MathFin.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 public import MathFin.Probability.Brownian.Ito.Filtered.PredictableModification
-public import MathFin.Probability.Brownian.Ito.Filtered.ItoBandMaximal
 public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
