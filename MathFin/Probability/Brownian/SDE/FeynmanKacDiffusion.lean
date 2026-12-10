@@ -160,9 +160,6 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
     simp only
     rw [hb s ω, hσ s ω]
     linear_combination Real.exp (-r * s) * hpde s (X s ω)
-  have hcentre : (fun ω ↦ f T (X T ω) - f 0 x₀) =ᵐ[μ] ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-      (integrandLp T hBmeas φ fun s ω ↦ Real.exp (-r * s) * u_x s (X s ω))) :=
-    hae.mono fun ω h ↦ by simpa only [hdrift ω, add_zero] using h
   have hXm : Measurable (X T) :=
     (((adaptedItoProcess_isStronglyPredictable hB T hBmeas hBcont φ hb_adap hb_cont hb_bdd
       x₀).stronglyAdapted T).mono ((natFiltration hBmeas).le T)).measurable
@@ -171,7 +168,9 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
       |>.measurable.comp hXm).aestronglyMeasurable) Cu
       (ae_of_all _ fun ω ↦ (Real.norm_eq_abs _).trans_le (abs_exp_mul_le hr T.2 (hbu T _)))
   have h0 : ∫ ω, (f T (X T ω) - f 0 x₀) ∂μ = 0 := by
-    rw [integral_congr_ae hcentre, itoIntegralAgainstCLM_apply]
+    refine (integral_congr_ae hae).trans ?_
+    simp only [hdrift, add_zero]
+    rw [itoIntegralAgainstCLM_apply]
     exact integral_itoIntegralCLM hB T hBmeas _
   rw [integral_sub hfT (integrable_const _), integral_const] at h0
   simpa [hf, sub_eq_zero] using h0
