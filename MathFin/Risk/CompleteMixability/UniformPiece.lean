@@ -502,9 +502,13 @@ private lemma integral_shortfall {k : ℕ} (hk : 0 < k) :
     (integral_prod_fst 𝕌 E (gridSum T k) (measurable_gridSum T k)).trans (integral_gridSum T hT k)
   have e2 : ∫ b : ℝ × ℝ, b.2 ∂((𝕌).prod E) = ∫ x, x ∂E :=
     integral_prod_snd 𝕌 E (fun y ↦ y) measurable_id
+  have hA : Integrable (fun b : ℝ × ℝ ↦ (k : ℝ) * ∫ x, x ∂T - gridSum T k b.1) ((𝕌).prod E) :=
+    (integrable_const _).sub h1
+  have hB : Integrable
+      (fun b : ℝ × ℝ ↦ (k : ℝ) * ∫ x, x ∂T - gridSum T k b.1 + ∫ x, x ∂E) ((𝕌).prod E) :=
+    hA.add (integrable_const _)
   unfold shortfall
-  rw [integral_sub (((integrable_const _).sub h1).add (integrable_const _)) h2,
-    integral_add ((integrable_const _).sub h1) (integrable_const _),
+  rw [integral_sub hB h2, integral_add hA (integrable_const _),
     integral_sub (integrable_const _) h1, e1, e2]
   simp
 
@@ -556,16 +560,21 @@ private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
   have heq : (fun ω ↦ (posCount T E k H s ω : ℝ)) =ᵐ[((𝕌).prod E).prod 𝕌]
       fun ω ↦ (s : ℝ) + shiftOf T E k H ω - Int.fract (shiftOf T E k H ω) + 1 :=
     (ae_posCount hH hT hE hk hs).mono fun ω h ↦ by
+      dsimp only
       rw [h.2]
       simp only [Int.fract]
       ring
+  have hA : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦ (s : ℝ) + shiftOf T E k H ω)
+      (((𝕌).prod E).prod 𝕌) := (integrable_const _).add hx
+  have hB : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦
+      (s : ℝ) + shiftOf T E k H ω - Int.fract (shiftOf T E k H ω)) (((𝕌).prod E).prod 𝕌) :=
+    hA.sub hfr
   have hint : Integrable (fun ω ↦ (posCount T E k H s ω : ℝ)) (((𝕌).prod E).prod 𝕌) :=
-    ((((integrable_const (s : ℝ)).add hx).sub hfr).add (integrable_const (1 : ℝ))).congr
-      heq.symm
+    (hB.add (integrable_const (1 : ℝ))).congr heq.symm
   have hmean : ∫ ω, (posCount T E k H s ω : ℝ) ∂(((𝕌).prod E).prod 𝕌) = s := by
     rw [integral_congr_ae heq,
-      integral_add (((integrable_const _).add hx).sub hfr) (integrable_const _),
-      integral_sub ((integrable_const _).add hx) hfr, integral_add (integrable_const _) hx,
+      integral_add hB (integrable_const _), integral_sub hA hfr,
+      integral_add (integrable_const _) hx,
       integral_shiftOf hT hE hk, integral_fract_shiftOf]
     simp
   have h := ofReal_integral_eq_lintegral_ofReal hint
@@ -636,7 +645,7 @@ private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
         show (fun z : (ℝ × ℝ) × ℝ ↦ c - H + 2 * H * Int.fract (shiftOf T E k H z)) =
           (fun v : ℝ ↦ c - H + 2 * H * v) ∘ fun z ↦ Int.fract (shiftOf T E k H z) from rfl,
         ← Measure.map_map hg hf, map_fract_shiftOf, hmU]
-  have hblk := sum_map_blk P₀ hH (measurable_posCount T E k H s)
+  have hblk := sum_map_blk P₀ (c := c) hH (measurable_posCount T E k H s)
     ((ae_posCount hH hT hE hk hs).mono fun ω h ↦ h.1) (lintegral_posCount hT hE hH hk hs)
   have havg : ∑ i, P.map (X i) = ((k + (4 * s + 2) : ℕ) : ℝ≥0∞) • G := by
     have e1 : ∑ j : Fin k, P.map (X (Sum.inl (Sum.inl j))) = (k : ℝ≥0∞) • T := by
@@ -718,6 +727,10 @@ theorem jointlyMixable_of_uniform_piece {G E : Measure ℝ} [IsProbabilityMeasur
   set U : Measure ℝ := volume[|Icc (c - H) (c + H)]
   set m : ℝ≥0∞ := ((4 * s + 2 : ℕ) : ℝ≥0∞)
   set n : ℝ≥0∞ := ((k + (4 * s + 2) : ℕ) : ℝ≥0∞)
+  haveI : IsFiniteMeasure (m • U) :=
+    ⟨by
+      rw [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+      exact (ENNReal.natCast_ne_top _).lt_top⟩
   have hle : m • U ≤ n • G := by
     refine Measure.le_iff'.2 fun B ↦ ?_
     rw [Measure.smul_apply, Measure.smul_apply, smul_eq_mul, smul_eq_mul]
@@ -740,7 +753,7 @@ theorem jointlyMixable_of_uniform_piece {G E : Measure ℝ} [IsProbabilityMeasur
   have hTc : T (Icc α (α + R))ᶜ = 0 := by
     have h0 : (n • G) (Icc α (α + R))ᶜ = 0 := by simp [hG]
     have h1 : (n • G - m • U) (Icc α (α + R))ᶜ = 0 :=
-      le_antisymm ((Measure.le_iff'.1 Measure.sub_le _).trans h0.le) (zero_le _)
+      le_antisymm ((Measure.le_iff'.1 Measure.sub_le _).trans h0.le) zero_le
     simp [T, h1]
   have hG' : (k : ℝ≥0∞) • T + m • U = n • G := by
     rw [hkT, Measure.sub_add_cancel_of_le hle]
