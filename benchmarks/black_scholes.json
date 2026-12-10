@@ -2415,6 +2415,31 @@
       }
     },
     {
+      "id": "mf-dupire-local-vol-discounted",
+      "name": "Dupire's Formula on the Discounted Call Surface",
+      "description": "Dupire's local-vol formula in the rates form σ_loc(K)² = (∂_T C̃ + rK ∂_K C̃)/(½K² ∂²_K C̃), on the discounted call surface C̃(s,K) = e^{-rs} E[(X_s − K)⁺], with the actual derivatives of C̃. The process is X = c + ∫β ds + ∫δ dB with β and δ bounded, adapted and path-continuous, and its Gyöngy drift E[β_t | X_t = x] is r·x above the strike window; σ_loc(K)²K² is a continuous version of E[δ_t² | X_t = K] on the window, and the undiscounted surface is C² in strike and C¹ in time there (assumed). The identity holds at every strike of the window with ∂²_K C > 0. Since the drift is bounded, for r ≠ 0 the linear-drift hypothesis can hold only if X_t is bounded above: lognormal models are outside the class, and the general Dupire theorem is not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.LocalVol.DupireDiscounted\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nnamespace MathFin\nopen Dupire GyongyMimicry\nopen ItoIntegralL2 ItoIntegralProcessGeneral\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Dupire's formula in the rates form, on the discounted call surface\n`C̃(s, K) = e^{-rs} 𝔼[(X_s − K)⁺]`, for a process whose Gyöngy drift is `r·x` above the window:\n`σloc(K)² = (∂_T C̃ + r K ∂_K C̃) / (½ K² ∂²_K C̃)` at every strike of the window with\n`C_KK > 0`. -/\ntheorem dupire_local_vol_discounted\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}\n    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))\n    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)\n    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)\n    {δ : ℝ≥0 → Ω → ℝ}\n    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)\n    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)\n    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)\n    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)\n    {afn : ℝ → ℝ → ℝ}\n    (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω\n      = afn s (X (Real.toNNReal s) ω))\n    (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)\n    {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}\n    (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)\n    (hCKK : ∀ K ∈ Ioo a b, HasDerivAt CK (CKK K) K)\n    (hCKKc : ContinuousOn CKK (Ioo a b))\n    (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,\n      HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)\n    (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))\n    {r : ℝ} (hlin : ∀ x, a < x → afn t x = r * x)\n    {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))\n    (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →\n      diffCoeffSq μ (reindexed X) (reindexed δ) t ω\n        = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :\n    ∀ K ∈ Ioo a b, 0 < CKK K →\n      σloc K ^ 2 =\n        (deriv (fun s ↦ Real.exp (-(r * s)) * callSurface μ X s K) t\n          + r * K * deriv (fun K' ↦ Real.exp (-(r * t)) * callSurface μ X t K') K)\n        / (1 / 2 * K ^ 2 * deriv (fun K' ↦\n            deriv (fun K'' ↦ Real.exp (-(r * t)) * callSurface μ X t K'') K') K) :=\n  MathFin.Dupire.dupire_pointwise_discounted hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn\n    t ht htT ha hε hCK hCKK hCKKc hCt hCtc hlin hσc hσrep\n\nend MathFin\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Dupire's local-vol formula with rates (Dupire 1994; Bagaria ch. 9)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 9"
+          },
+          {
+            "key": "Dupire1994"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, MathFin/Models/LocalVol/DupireDiscounted.lean (dupire_pointwise_discounted): the derivatives of the discounted surface are e^{-rt} times those of the undiscounted one (less r C̃ in time), and dupire_pointwise_linearDrift with m = r gives the rest. Bounded drift rate and diffusion, so with r ≠ 0 the hypotheses force X_t to be bounded above; the lognormal model and the general Dupire theorem are not covered. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-market-call-prices-breeden-litzenberger",
       "name": "Breeden–Litzenberger for a Market's Call Prices",
       "description": "In a market with unit numéraire and a pricing measure Q up to T (the deflated asset a Q-martingale), the call price at strike K is the call surface E_Q[(S_T − K)⁺], and for every smooth compactly supported ψ: ∫ ψ''(K)·price(call K, T) dK = E_Q[ψ(S_T)], i.e. the second strike derivative of the market's call prices is the Q-law of S_T as a distribution. Dupire's equation is not part of this entry: it needs an Itô-process asset, which a market does not carry.",
