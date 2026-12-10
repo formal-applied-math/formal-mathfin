@@ -93,8 +93,8 @@ theorem lintegral_strip_pathwise {s F : ℝ} (hs : 0 < s) (hF : 0 < F) :
   rcases le_or_gt s F with hsF | hFs
   · rw [hzero measurableSet_Ioi (f := fun K ↦ max (s - K) 0) fun K hK ↦
       max_eq_right (by linarith [mem_Ioi.1 hK]), add_zero, ← Ioc_union_Ioc_eq_Ioc hs.le hsF,
-      lintegral_union measurableSet_Ioc (Set.disjoint_left.2 fun K h1 h2 ↦
-        absurd h2.1 (not_lt.2 h1.2)),
+      lintegral_union measurableSet_Ioc (Set.disjoint_left.2
+        fun K (h1 : K ∈ Ioc 0 s) (h2 : K ∈ Ioc s F) ↦ absurd h2.1 (not_lt.2 h1.2)),
       hzero measurableSet_Ioc (f := fun K ↦ max (K - s) 0) fun K hK ↦
         max_eq_right (by linarith [hK.2]), zero_add, ← hval]
     rw [← lintegral_Ioc_ofReal_eq (g := fun K ↦ (K - s) / K ^ 2) hsF
@@ -106,8 +106,8 @@ theorem lintegral_strip_pathwise {s F : ℝ} (hs : 0 < s) (hF : 0 < F) :
       rw [max_eq_left (by linarith [hK.1])]
   · rw [hzero measurableSet_Ioc (f := fun K ↦ max (K - s) 0) fun K hK ↦
       max_eq_right (by linarith [hK.2]), zero_add, ← Ioc_union_Ioi_eq_Ioi hFs.le,
-      lintegral_union measurableSet_Ioi (Set.disjoint_left.2 fun K h1 h2 ↦
-        absurd h1.2 (not_le.2 (mem_Ioi.1 h2))),
+      lintegral_union measurableSet_Ioi (Set.disjoint_left.2
+        fun K (h1 : K ∈ Ioc F s) (h2 : K ∈ Ioi s) ↦ absurd h1.2 (not_le.2 (mem_Ioi.1 h2))),
       hzero measurableSet_Ioi (f := fun K ↦ max (s - K) 0) fun K hK ↦
         max_eq_right (by linarith [mem_Ioi.1 hK]), add_zero, ← hval,
       show Real.log F + s / F - (Real.log s + s / s)
