@@ -1409,6 +1409,19 @@ attribute [blueprint "thm:margrabe"
   \sigma_2^2 - 2\rho\sigma_1\sigma_2}$, by splitting off an independent residual. -/)]
   MathFin.margrabe_exchange_price
 
+attribute [blueprint "thm:margrabe-numeraire"
+  (title := "Margrabe's formula under the $S^2$-numéraire measure")
+  (uses := ["thm:margrabe", "thm:change-of-numeraire"])
+  (statement := /-- In the two-asset Black–Scholes model of `thm:margrabe`, let $Q^{(2)}$ be the
+  numéraire measure of the second asset against the bank account, with density
+  $S^2_T/(S^2_0e^{rT})$ with respect to $P$. It is an equivalent probability measure and
+  $S^2_0\,E^{Q^{(2)}}[(S^1_T/S^2_T - 1)^+]$ is Margrabe's price: the change of numéraire carries
+  the discounted expected exchange payoff to the ratio call. The Esscher tilt along the spread
+  alone is not this measure. The chooser's Markov step on a Brownian filtration is
+  `integral_chooser_brownian`: the call-or-put chosen at $t$ by comparing the Black–Scholes values
+  has discounted mean the chooser price, the conditional values being derived. -/)]
+  MathFin.margrabe_exchange_price_numeraire
+
 attribute [blueprint "thm:physical-measure-pricing"
   (title := "Black–Scholes pricing under the physical measure")
   (statement := /-- For the physical asset $S_u = S_0 e^{(m-\sigma^2/2)u + \sigma W_u}$ and

@@ -1439,6 +1439,10 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.margrabe_exchange_price
 
+/-- info: 'MathFin.margrabe_exchange_price_numeraire' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.margrabe_exchange_price_numeraire
+
 -- Values round 6 (2026-06-09): Andre's reflection-principle counting
 -- bijection (Models/Binomial/PathReflection.lean), wired to the corpus as
 -- `mf-reflection-principle-counting`.

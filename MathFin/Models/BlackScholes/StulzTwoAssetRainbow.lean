@@ -17,9 +17,11 @@ public import Mathlib.Algebra.Order.Star.Real
 R. M. Stulz ("Options on the minimum or the maximum of two risky assets: analysis and
 applications", *Journal of Financial Economics* 10 (1982), 161–185) prices a call on
 `max(S¹_T, S²_T)` or `min(S¹_T, S²_T)` struck at `K` by a pair of bivariate-normal-CDF closed
-forms. This module transcribes those closed forms; that they are the discounted expected payoffs
-is Stulz's theorem and is not proved here (see **Scope**). Unlike `BasketMomentMatching.lean`'s
-`n`-asset moment-matching approximation, Stulz's formula is exact, but only for `n = 2`.
+forms. This module transcribes those closed forms; that the call on the maximum is its discounted
+expected payoff, for `K > 0`, is `stulz_call_max_price`, and for the call on the minimum
+`stulz_call_min_price` (both in `StulzDerivation.lean`; see **Scope**). Unlike
+`BasketMomentMatching.lean`'s `n`-asset moment-matching approximation, Stulz's formula is exact,
+but only for `n = 2`.
 
 The formulas are those of E. G. Haug, *The Complete Guide to Option Pricing Formulas*, 2nd ed.,
 McGraw-Hill (2007), in the cost-of-carry convention `bᵢ` (`bᵢ = r` for a non-dividend asset,
@@ -46,8 +48,9 @@ the call-on-the-max and call-on-the-min prices are
   cost-of-carry.
 * `stulzD`: the Margrabe-style `d₁` of the ratio `S¹/S²` at the spread volatility.
 * `stulzCallMax`, `stulzCallMin`: the closed forms of Stulz (1982), as transcribed by Haug, for
-  calls on the maximum and the minimum of two assets. That they equal discounted expected
-  payoffs is not proved here.
+  calls on the maximum and the minimum of two assets. That the maximum's equals the discounted
+  expected payoff is `stulz_call_max_price` (`StulzDerivation.lean`); the minimum's is
+  `stulz_call_min_price`.
 
 ## Main results
 
@@ -75,8 +78,8 @@ the call-on-the-max and call-on-the-min prices are
   which drop out in the limit.
 * `tendsto_stulzCallMax_zero_strike_betterOfTwo`: in the two-GBM model of
   `MargrabeGrounding.lean`, that limit is the discounted expected better-of-two payoff
-  `𝔼_P[e^{−rT}max(S¹_T, S²_T)]` (`integral_betterOfTwo`). Stulz's formula itself, for `K > 0`,
-  is still not derived as an expected payoff.
+  `𝔼_P[e^{−rT}max(S¹_T, S²_T)]` (`integral_betterOfTwo`). Stulz's formula itself, for `K > 0`, is
+  derived as an expected payoff in `StulzDerivation.lean` (`stulz_call_max_price`).
 
 **Scope.** `stulzCallMax_add_stulzCallMin` is a partial consistency check on the closed forms.
 Its proof uses only `ρ₁² ≤ 1` and `ρ₂² ≤ 1`, so it holds for any values of `d`, `v`, `ρ₁`, `ρ₂`
@@ -133,9 +136,9 @@ noncomputable def stulzD (S1 S2 b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
     (stulzEffVol σ1 σ2 ρ * Real.sqrt T)
 
 /-- **Stulz's closed form for a call on the maximum of two assets**, struck at `K` — the
-textbook interpretation is `𝔼[e^{−rT}max(max(S¹_T,S²_T)−K,0)]`, but that expectation identity is
-not proved here (see the module docstring's "Scope" note); this `def` is only the closed-form
-formula itself. -/
+textbook interpretation is `𝔼[e^{−rT}max(max(S¹_T,S²_T)−K,0)]`; that expectation identity is
+`stulz_call_max_price` (`StulzDerivation.lean`); this `def` is only the closed-form formula
+itself. -/
 noncomputable def stulzCallMax (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
   let v := stulzEffVol σ1 σ2 ρ
   let ρ1 := stulzRho1 σ1 σ2 ρ
@@ -149,9 +152,9 @@ noncomputable def stulzCallMax (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
       (1 - bivariateNormalCDF (-y1 + σ1 * Real.sqrt T) (-y2 + σ2 * Real.sqrt T) ρ)
 
 /-- **Stulz's closed form for a call on the minimum of two assets**, struck at `K` — the
-textbook interpretation is `𝔼[e^{−rT}max(min(S¹_T,S²_T)−K,0)]`, but that expectation identity is
-not proved here (see the module docstring's "Scope" note); this `def` is only the closed-form
-formula itself. -/
+textbook interpretation is `𝔼[e^{−rT}max(min(S¹_T,S²_T)−K,0)]`; that expectation identity is
+`stulz_call_min_price` (`StulzDerivation.lean`); this `def` is only the closed-form formula
+itself. -/
 noncomputable def stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
   let v := stulzEffVol σ1 σ2 ρ
   let ρ1 := stulzRho1 σ1 σ2 ρ

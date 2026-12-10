@@ -132,10 +132,10 @@
     {
       "id": "mf-exchange-numeraire",
       "name": "Exchange Option in the S²-Numéraire (change-of-numéraire instance)",
-      "description": "Margrabe's exchange option valued in the second-asset (S²) numéraire is a genuine instance of the general change of numéraire: S²₀·E^{Q^(S²)}[max(S¹/S²−1,0)] = E^Q[max(S¹−S²,0)], where Q^(S²) = numeraireMeasure Q 1 S²_T 1 S²₀. Composes changeOfNumeraire (X = the exchange payoff, N = S²) with the payoff reduction max(S¹−S²,0) = S²·max(S¹/S²−1,0).",
+      "description": "Margrabe's exchange option valued in the second-asset (S²) numéraire is a genuine instance of the general change of numéraire, against any reference numéraire B: S²₀·E^{Q^(S²)}[max(S¹/S²−1,0)] = B₀·E^Q[max(S¹−S²,0)/B_T], where Q^(S²) = numeraireMeasure Q B_T S²_T B₀ S²₀. Composes changeOfNumeraire (X = the exchange payoff, N = S²) with the payoff reduction max(S¹−S²,0) = S²·max(S¹/S²−1,0).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.BlackScholes.ExchangeOption\n\nopen MeasureTheory MathFin\n\n/-- **The exchange option in the S²-numéraire is a change-of-numéraire instance.** With\nthe second asset `S²` as numéraire (`numeraireMeasure Q 1 S²_T 1 S²₀`, density\n`dQ^(S²)/dQ = S²_T/S²₀`), the option's `S²`-numéraire value equals its value under the\nreference measure `Q`:\n`S²₀·𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = 𝔼^Q[max(S¹_T − S²_T, 0)]`. This is the general\n`changeOfNumeraire` law at `X =` the exchange payoff, `N = S²`, composed with the payoff\nreduction `max(S¹−S²,0) = S²·max(S¹/S²−1,0)`; no integrability hypothesis is needed. Re-\nexports `MathFin.exchangeOption_numeraire_price`. -/\ntheorem exchange_option_numeraire_price {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) (S1T S2T : Ω → ℝ) (S2_0 : ℝ)\n    (hS2meas : Measurable S2T) (hS2pos : ∀ ω, 0 < S2T ω) (hS20 : 0 < S2_0) :\n    S2_0 * ∫ ω, max (S1T ω / S2T ω - 1) 0\n        ∂(MathFin.numeraireMeasure Q (fun _ => 1) S2T 1 S2_0)\n      = ∫ ω, max (S1T ω - S2T ω) 0 ∂Q :=\n  MathFin.exchangeOption_numeraire_price Q S1T S2T S2_0 hS2meas hS2pos hS20\n"
+        "lean": "import MathFin.Models.BlackScholes.ExchangeOption\n\nopen MeasureTheory MathFin\n\n/-- **The exchange option in the S²-numéraire is a change-of-numéraire instance.** With\nthe second asset `S²` as numéraire against a reference numéraire `B` (`numeraireMeasure Q B_T\nS²_T B₀ S²₀`, density `dQ^(S²)/dQ = S²_T B₀/(S²₀ B_T)`), the option's `S²`-numéraire value equals\nits `B`-discounted value under `Q`:\n`S²₀·𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = B₀·𝔼^Q[max(S¹_T − S²_T, 0)/B_T]`. This is the general\n`changeOfNumeraire` law at `X =` the exchange payoff, `N = S²`, composed with the payoff\nreduction `max(S¹−S²,0) = S²·max(S¹/S²−1,0)`; no integrability hypothesis is needed. Re-\nexports `MathFin.exchangeOption_numeraire_price`. -/\ntheorem exchange_option_numeraire_price {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (Q : Measure Ω) (S1T S2T BT : Ω → ℝ) (S2_0 B0 : ℝ)\n    (hS2meas : Measurable S2T) (hBTmeas : Measurable BT) (hS2pos : ∀ ω, 0 < S2T ω)\n    (hBTpos : ∀ ω, 0 < BT ω) (hB0 : 0 ≤ B0) (hS20 : 0 < S2_0) :\n    S2_0 * ∫ ω, max (S1T ω / S2T ω - 1) 0 ∂(MathFin.numeraireMeasure Q BT S2T B0 S2_0)\n      = B0 * ∫ ω, max (S1T ω - S2T ω) 0 / BT ω ∂Q :=\n  MathFin.exchangeOption_numeraire_price Q S1T S2T BT S2_0 B0 hS2meas hBTmeas hS2pos hBTpos\n    hB0 hS20\n"
       },
       "metadata": {
         "chapter": 10,
@@ -150,7 +150,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.exchangeOption_numeraire_price (MathFin/Models/BlackScholes/ExchangeOption.lean): the exchange option's value in the S²-numéraire equals its value under the reference measure Q, as an instance of the general changeOfNumeraire law (Pricing/Numeraire.lean) at X = the exchange payoff, N = S², B ≡ 1, composed with the existing exchange_payoff_eq_ratio. Needs no integrability hypothesis, only strict positivity S²_T > 0. NOTE: ExchangeOption and GarmanNormalForm otherwise contain NO withDensity measure (their numéraire content is payoff algebra / d₁-d₂ closed form), so this is the one genuine measure-level numéraire instance they support — not a fabricated wrapper. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.exchangeOption_numeraire_price (MathFin/Models/BlackScholes/ExchangeOption.lean): the exchange option's value in the S²-numéraire equals its B-discounted value under the reference measure Q, as an instance of the general changeOfNumeraire law (Pricing/Numeraire.lean) at X = the exchange payoff, N = S², composed with the existing exchange_payoff_eq_ratio. Needs no integrability hypothesis, only strict positivity S²_T > 0 and B_T > 0 and measurability of S²_T and B_T. The Margrabe price under this measure, with B the bank account, is mf-margrabe-numeraire-measure. No axioms beyond Mathlib defaults."
       }
     },
     {
@@ -367,7 +367,7 @@
       "id": "mf-chooser-price-bs",
       "name": "Chooser Option Price in the Black–Scholes Model",
       "domain": "mathematical_finance",
-      "description": "With the spot at the chooser date t₁ lognormal and the chooser-date call and put valued at their Black–Scholes prices bsV, bsP of S_{t₁} with remaining maturity T − t₁, the discounted expected chooser payoff e^{−rt₁}·E[max(C_{t₁}, P_{t₁})] equals bsV(K, T) + bsP(K·e^{−r(T−t₁)}, t₁). That the chooser-date values are conditional expectations of the maturity payoffs is assumed, not derived.",
+      "description": "With the spot at the chooser date t₁ lognormal and the chooser-date call and put valued at their Black–Scholes prices bsV, bsP of S_{t₁} with remaining maturity T − t₁, the discounted expected chooser payoff e^{−rt₁}·E[max(C_{t₁}, P_{t₁})] equals bsV(K, T) + bsP(K·e^{−r(T−t₁)}, t₁). That the chooser-date values are conditional expectations of the maturity payoffs is assumed here, not derived; mf-chooser-brownian-markov derives it on a Brownian filtration.",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.ChooserComposition\n\nopen MeasureTheory\nopen MathFin\n\n/-- **Rubinstein's chooser formula as an expected payoff.** Re-exports\n`MathFin.chooser_price_eq_expected_payoff`. -/\ntheorem chooser_price_bs {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {S_0 K r σ T t_1 : ℝ} {Z : Ω → ℝ}\n    (h : BSCallHyp Q S_0 K r σ t_1 Z) (ht : t_1 < T) :\n    ∫ ω, Real.exp (-r * t_1) * max (bsV K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1))\n        (bsP K r σ (bsTerminal S_0 r σ t_1 (Z ω)) (T - t_1)) ∂Q\n      = chooserPrice S_0 K r σ T t_1 :=\n  MathFin.chooser_price_eq_expected_payoff h ht\n"
       },
@@ -381,7 +381,28 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.chooser_price_eq_expected_payoff (MathFin/Models/BlackScholes/ChooserComposition.lean): put–call parity at t₁, bs_put_formula, and integral_discounted_bsV_at_date (the discounted call price averaged over the lognormal law of S_{t₁} via integral_bsV_mul_exp_gaussianReal_of_sq). SCOPE: the chooser-date option values are taken to be the Black–Scholes price functions of S_{t₁}; the conditional-expectation (Markov) step is not re-derived."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.chooser_price_eq_expected_payoff (MathFin/Models/BlackScholes/ChooserComposition.lean): put–call parity at t₁, bs_put_formula, and integral_discounted_bsV_at_date (the discounted call price averaged over the lognormal law of S_{t₁} via integral_bsV_mul_exp_gaussianReal_of_sq). SCOPE: the chooser-date option values are taken to be the Black–Scholes price functions of S_{t₁}; the conditional-expectation (Markov) step is not re-derived here; on a filtered Brownian motion it is derived in mf-chooser-brownian-markov."
+      }
+    },
+    {
+      "id": "mf-chooser-brownian-markov",
+      "name": "The Chooser Option on a Brownian Filtration, Markov Step Derived",
+      "domain": "mathematical_finance",
+      "description": "On a filtered Brownian motion B, with S_u = S₀·exp((r − σ²/2)u + σB_u) and 0 < t < T, the discounted expected payoff of the option that pays the call payoff (S_T − K)⁺ when bsP(S_t, T−t) ≤ bsV(S_t, T−t) and the put payoff (K − S_T)⁺ otherwise equals Rubinstein's chooser price chooserPrice S₀ K r σ T t. The chooser-date values bsV, bsP are not assumed to be the conditional values of the call and the put: they are, given F_t (IsFilteredPreBrownian.condExp_call_eq_bsV, condExp_put_eq_bsPut), and the F_t-measurable choice is handled by the tower property.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.ChooserMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin Real\n\n/-- **The chooser option as the payoff it is, on a Brownian filtration.** Re-exports\n`MathFin.integral_chooser_brownian`. -/\ntheorem chooser_brownian_expected_payoff {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r σ : ℝ}\n    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :\n    ∫ ω, rexp (-r * T) *\n        (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)\n            ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then\n          max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0\n        else max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ∂P\n      = chooserPrice S_0 K r σ T t :=\n  MathFin.integral_chooser_brownian hB hS hK hσ ht htT\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "M. Rubinstein, Options for the undecided, Risk 4(4) (1991) 43",
+        "citations": [
+          {
+            "key": "Rubinstein1991"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_chooser_brownian (MathFin/Models/BlackScholes/ChooserMarkov.lean): the conditional values of the discounted call and put payoffs given F_t are bsV and bsP of the spot (IsFilteredPreBrownian.condExp_call_eq_bsV, condExp_put_eq_bsPut, the jump-diffusion at rate 0), the choice event is F_t-measurable, so the tower property (integral_indicator_add_indicator_compl_condExp, MathFin/Probability/Martingales/MartingaleSetIntegral.lean) replaces the payoffs by their conditional values, and the mean of e^{-rt}max(C_t, P_t) is chooser_price_eq_expected_payoff. This closes the Markov step that mf-chooser-price-bs takes as a hypothesis. SCOPE: Brownian motion with respect to a filtration, constant r and σ, no dividends, 0 < t < T."
       }
     },
     {
@@ -430,7 +451,7 @@
       "id": "mf-stulz-call-max-zero-strike",
       "name": "Stulz's Call on the Maximum at Zero Strike",
       "domain": "mathematical_finance",
-      "description": "Reduced core: proves that, for two Black–Scholes terminal prices driven by a jointly Gaussian pair of standard normals with correlation ρ (σ₁, σ₂, T > 0, non-degenerate spread variance) and equal costs of carry b₁ = b₂ = r, Stulz's transcribed closed form for a call on max(S¹, S²) tends, as the strike K ↓ 0, to the discounted expected better-of-two payoff E[e^{−rT}·max(S¹_T, S²_T)] = S²₀ + Margrabe. Stulz's formula for K > 0 is not derived as a discounted expected payoff, and its correlation parameters ρ₁, ρ₂ are not checked by this limit.",
+      "description": "Reduced core: proves that, for two Black–Scholes terminal prices driven by a jointly Gaussian pair of standard normals with correlation ρ (σ₁, σ₂, T > 0, non-degenerate spread variance) and equal costs of carry b₁ = b₂ = r, Stulz's transcribed closed form for a call on max(S¹, S²) tends, as the strike K ↓ 0, to the discounted expected better-of-two payoff E[e^{−rT}·max(S¹_T, S²_T)] = S²₀ + Margrabe. This limit does not check the correlation parameters ρ₁, ρ₂, and Stulz's formula for K > 0 as a discounted expected payoff is not derived here (see mf-stulz-call-max-expected-payoff).",
       "code": {
         "lean": "import MathFin.Models.BlackScholes.StulzTwoAssetRainbow\n\nopen Filter Topology MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- **Stulz's call on the max at zero strike is the better-of-two payoff.** Re-exports\n`MathFin.tendsto_stulzCallMax_zero_strike_betterOfTwo`. -/\ntheorem stulz_call_max_zero_strike {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {S1 S2 r σ1 σ2 ρ T : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁meas : Measurable W₁) (hW₂meas : Measurable W₂)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hσ1 : 0 < σ1) (hσ2 : 0 < σ2)\n    (hT : 0 < T) (hv : 0 < σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2) :\n    Tendsto (fun K ↦ stulzCallMax S1 S2 K r r r σ1 σ2 ρ T) (𝓝[>] 0)\n      (𝓝 (∫ ω, Real.exp (-(r * T)) *\n        max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) ∂P)) :=\n  MathFin.tendsto_stulzCallMax_zero_strike_betterOfTwo hjoint hW₁meas hW₂meas hW₁ hW₂ hcov\n    hS1 hS2 hσ1 hσ2 hT hv\n"
       },
@@ -444,7 +465,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. Re-export of MathFin.tendsto_stulzCallMax_zero_strike_betterOfTwo (MathFin/Models/BlackScholes/StulzTwoAssetRainbow.lean): the closed-form limit tendsto_stulzCallMax_zero_strike (using tendsto_bivariateNormalCDF_atTop_fst, MathFin/Probability/Gaussian/BivariateNormalCDF.lean) composed with integral_betterOfTwo (MathFin/Models/BlackScholes/MargrabeGrounding.lean). SCOPE: the K ↓ 0 limit only; it checks stulzD and stulzEffVol. NOT PROVED: Stulz's pricing identity for K > 0 (the closed form as the discounted expected payoff), and the parameters ρ₁, ρ₂, which drop out in the limit."
+        "formalization_scope": "Reduced core. Re-export of MathFin.tendsto_stulzCallMax_zero_strike_betterOfTwo (MathFin/Models/BlackScholes/StulzTwoAssetRainbow.lean): the closed-form limit tendsto_stulzCallMax_zero_strike (using tendsto_bivariateNormalCDF_atTop_fst, MathFin/Probability/Gaussian/BivariateNormalCDF.lean) composed with integral_betterOfTwo (MathFin/Models/BlackScholes/MargrabeGrounding.lean). SCOPE: the K ↓ 0 limit only; it checks stulzD and stulzEffVol. The pricing identity for K > 0 (the closed form as the discounted expected payoff, with the parameters ρ₁, ρ₂) is mf-stulz-call-max-expected-payoff; the parameters drop out of this limit."
       }
     },
     {
@@ -469,6 +490,30 @@
       }
     },
     {
+      "id": "mf-margrabe-numeraire-measure",
+      "name": "Margrabe's Formula Under the S²-Numéraire Measure",
+      "domain": "mathematical_finance",
+      "description": "In the two-Black–Scholes model driven by a jointly Gaussian pair of standard normals with correlation ρ and σ_eff > 0 (σ_eff² = σ₁² + σ₂² − 2ρσ₁σ₂), the measure Q^(S²) = numeraireMeasure P e^{rT} S²_T 1 S²₀ of the second asset against the bank account is an equivalent probability measure, and the ratio call has value S²₀·E^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = Margrabe's price S¹₀Φ(d₁) − S²₀Φ(d₂). Under Q^(S²) this is the measure of the numéraire change itself, not an Esscher tilt along the spread.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.MargrabeGrounding\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- **Margrabe's formula under the `S²`-numéraire measure.** Re-exports\n`MathFin.margrabe_exchange_price_numeraire`. -/\ntheorem margrabe_numeraire_measure {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff S1 S2 r T : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁meas : Measurable W₁) (hW₂meas : Measurable W₂)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ)\n    (hS1 : 0 < S1) (hS2 : 0 < S2) (hσeff : 0 < σeff) (hT : 0 < T)\n    (hσeff_sq : σeff ^ 2 = σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂) :\n    IsEquivProbMeasure P (numeraireMeasure P (fun _ ↦ Real.exp (r * T))\n        (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) 1 S2) ∧\n      S2 * ∫ ω, max (bsTerminal S1 r σ₁ T (W₁ ω) / bsTerminal S2 r σ₂ T (W₂ ω) - 1) 0\n          ∂(numeraireMeasure P (fun _ ↦ Real.exp (r * T))\n            (fun ω ↦ bsTerminal S2 r σ₂ T (W₂ ω)) 1 S2)\n        = margrabePrice S1 S2 σeff T :=\n  MathFin.margrabe_exchange_price_numeraire hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2\n    hσeff hT hσeff_sq\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "W. Margrabe, The value of an option to exchange one asset for another, Journal of Finance 33(1) (1978) 177–186; H. Geman, N. El Karoui, J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, Journal of Applied Probability 32 (1995) 443–458",
+        "citations": [
+          {
+            "key": "Margrabe1978"
+          },
+          {
+            "key": "GemanElKarouiRochet1995"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.margrabe_exchange_price_numeraire (MathFin/Models/BlackScholes/MargrabeGrounding.lean): the numéraire measure of the second asset against the bank account is an equivalent probability measure (numeraireMeasure_isEquivProbMeasure, the discounted S²_T having mean S²₀ by integral_discounted_bsTerminal), and the ratio call's value under it is, by exchangeOption_numeraire_price, the discounted expected exchange payoff, which is margrabe_exchange_price. SCOPE: joint Gaussianity of the two standard-normal drivers is a hypothesis; the two assets share the rate r and pay no dividends; the bank account is the deterministic e^{rT}."
+      }
+    },
+    {
       "id": "mf-better-of-two-closed-form",
       "name": "The Better-of-Two Option: the Second Asset plus Margrabe",
       "domain": "mathematical_finance",
@@ -488,7 +533,49 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_betterOfTwo (MathFin/Models/BlackScholes/MargrabeGrounding.lean): max(x, y) = y + max(x − y, 0), the discounted second asset has expectation S²₀ (discounted_terminal_eq_S0), and the exchange part is margrabe_exchange_price. SCOPE: zero strike only (Stulz's call on the maximum for K > 0 is not derived, see mf-stulz-call-max-zero-strike); joint Gaussianity of the two standard-normal drivers is a hypothesis; the two assets share the rate r and pay no dividends."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_betterOfTwo (MathFin/Models/BlackScholes/MargrabeGrounding.lean): max(x, y) = y + max(x − y, 0), the discounted second asset has expectation S²₀ (discounted_terminal_eq_S0), and the exchange part is margrabe_exchange_price. SCOPE: zero strike only (Stulz's call on the maximum for K > 0 is mf-stulz-call-max-expected-payoff); joint Gaussianity of the two standard-normal drivers is a hypothesis; the two assets share the rate r and pay no dividends."
+      }
+    },
+    {
+      "id": "mf-stulz-call-max-expected-payoff",
+      "name": "Stulz's Call on the Maximum of Two Assets, Derived",
+      "domain": "mathematical_finance",
+      "description": "For two Black–Scholes terminal prices S^i_T = S^i_0·exp((r − σ_i²/2)T + σ_i√T·W_i) driven by a jointly Gaussian pair of standard normals with correlation ρ, a strike K > 0, σ₁, σ₂, T > 0 and positive spread volatility √(σ₁² + σ₂² − 2ρσ₁σ₂), the discounted expected payoff E[e^{−rT}·max(max(S¹_T, S²_T) − K, 0)] equals Stulz's closed form stulzCallMax S¹₀ S²₀ K r r r σ₁ σ₂ ρ T, with the bivariate normal CDF terms. The case of zero spread volatility (ρ = 1, σ₁ = σ₂) is not covered.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.StulzDerivation\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- **Stulz's call on the maximum as the discounted expected payoff.** Re-exports\n`MathFin.stulz_call_max_price`. -/\ntheorem stulz_call_max_expected {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ1 σ2 ρ S1 S2 K r T : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)\n    (hσ1 : 0 < σ1) (hσ2 : 0 < σ2) (hT : 0 < T) (hv : 0 < stulzEffVol σ1 σ2 ρ) :\n    ∫ ω, Real.exp (-(r * T)) *\n        max (max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0 ∂P\n      = stulzCallMax S1 S2 K r r r σ1 σ2 ρ T :=\n  MathFin.stulz_call_max_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "R. M. Stulz, Options on the minimum or the maximum of two risky assets: analysis and applications, Journal of Financial Economics 10 (1982) 161–185",
+        "citations": [
+          {
+            "key": "Stulz1982"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.stulz_call_max_price (MathFin/Models/BlackScholes/StulzDerivation.lean): the payoff splits over closed events (inside integral_stulz_payoff; no tie needs a null set); the asset terms are Esscher shifts of the standard bivariate normal law (integral_esscher_bivariateNormalLaw) followed by quadrants of unit-variance linear forms (real_quadrant_bivariateNormalLaw); the second asset is the first by swap invariance (bivariateNormalLaw_map_swap); the sign-flip and survival identities of BivariateNormalCDF.lean assemble Stulz's signs. SCOPE: all costs of carry equal the rate r (no dividends); K > 0; positive spread volatility; joint Gaussianity of the two standard-normal drivers is a hypothesis. The Heynen–Kat barrier formula is not derived; the call on the minimum is mf-stulz-call-min-expected-payoff."
+      }
+    },
+    {
+      "id": "mf-stulz-call-min-expected-payoff",
+      "name": "Stulz's Call on the Minimum of Two Assets, Derived",
+      "domain": "mathematical_finance",
+      "description": "For two Black–Scholes terminal prices S^i_T = S^i_0·exp((r − σ_i²/2)T + σ_i√T·W_i) driven by a jointly Gaussian pair of standard normals with correlation ρ, a strike K > 0, σ₁, σ₂, T > 0 and positive spread volatility √(σ₁² + σ₂² − 2ρσ₁σ₂), the discounted expected payoff E[e^{−rT}·max(min(S¹_T, S²_T) − K, 0)] equals Stulz's closed form stulzCallMin S¹₀ S²₀ K r r r σ₁ σ₂ ρ T. The case of zero spread volatility (ρ = 1, σ₁ = σ₂) is not covered.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.StulzDerivation\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- **Stulz's call on the minimum as the discounted expected payoff.** Re-exports\n`MathFin.stulz_call_min_price`. -/\ntheorem stulz_call_min_expected {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ1 σ2 ρ S1 S2 K r T : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)\n    (hσ1 : 0 < σ1) (hσ2 : 0 < σ2) (hT : 0 < T) (hv : 0 < stulzEffVol σ1 σ2 ρ) :\n    ∫ ω, Real.exp (-(r * T)) *\n        max (min (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0 ∂P\n      = stulzCallMin S1 S2 K r r r σ1 σ2 ρ T :=\n  MathFin.stulz_call_min_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "R. M. Stulz, Options on the minimum or the maximum of two risky assets: analysis and applications, Journal of Financial Economics 10 (1982) 161–185",
+        "citations": [
+          {
+            "key": "Stulz1982"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.stulz_call_min_price (MathFin/Models/BlackScholes/StulzDerivation.lean): pointwise (min(a,b) − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max(a,b) − K)⁺, so the price is the two Black–Scholes calls (bs_call_formula, bsV_eq_bsVGarman_standard) minus the call on the maximum (mf-stulz-call-max-expected-payoff), which is stulzCallMin by the price-level parity stulzCallMax_add_stulzCallMin. SCOPE: equal costs of carry b = r (no dividends); K > 0; positive spread volatility. At zero spread volatility (ρ = 1, σ₁ = σ₂) the drivers coincide and the two prices are comonotone, but the closed form's ratio argument d = (log(S¹/S²) + v²T/2)/(v√T) is a division by zero (0 in Lean), so the statement is excluded, not a degenerate instance."
       }
     },
     {
