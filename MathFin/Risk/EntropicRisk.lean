@@ -269,6 +269,7 @@ end Gaussian
 section Dual
 
 open InformationTheory
+open scoped ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}
   {γ : ℝ}
