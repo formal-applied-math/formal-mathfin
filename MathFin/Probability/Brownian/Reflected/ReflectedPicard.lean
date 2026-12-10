@@ -248,7 +248,8 @@ theorem memLp_reflectedPath (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
   refine lt_of_le_of_lt (lintegral_mono_ae hprod) ?_
   have hm : Measurable fun z : ℝ≥0 × Ω ↦ M z.2 ^ (2 : ℝ) :=
     (hMmeas.pow_const _).comp measurable_snd
-  rw [lintegral_const_mul' 4 _ (by simp), lintegral_prod _ hm.aemeasurable, lintegral_const]
+  rw [lintegral_const_mul' 4 _ (by simp), lintegral_prod _ hm.aemeasurable]
+  simp only [lintegral_const]
   exact ENNReal.mul_lt_top ENNReal.ofNat_lt_top
     (ENNReal.mul_lt_top hMfin (measure_lt_top _ _))
 
