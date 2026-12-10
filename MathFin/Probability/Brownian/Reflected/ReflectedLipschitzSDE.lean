@@ -120,7 +120,9 @@ theorem ae_unreflected_zero (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     Lp.coeFn_zero ℝ 2 μ] with ω hd hi hz
   have h0 : itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) 0 ω = 0 := by
     refine hi.trans ?_
-    rw [CommonProcessGeneral.itoProcessCLM_zero_time]
+    have hz0 : CommonProcessGeneral.itoProcessCLM hf T 0 hBmeas (lipComp T hBmeas σ Lσ hσ Z) = 0 :=
+      CommonProcessGeneral.itoProcessCLM_zero_time hf T hBmeas _
+    rw [hz0]
     exact hz
   unfold unreflected
   rw [hd 0 zero_le, h0]
@@ -218,9 +220,14 @@ theorem exists_reflected_lipschitz_sde_solution (hx₀ : 0 ≤ x₀) :
     memLp_reflectedPath T hBmeas hb hσ x₀ hB hBcont Z, hH, ?_, ?_⟩, ?_⟩
   · filter_upwards [ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
       driftContinuousMod_ae_eq_integral T hBmeas (f := fun s ω ↦ b (X s ω)) hG] with ω hW hdr t ht
-    refine (hW t ht).trans ?_
     have h := hdr t ht
-    simp only [unreflected, hLdef, h]
+    have e : unreflected T hBmeas hb hσ x₀ Z t ω
+        = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
+          + itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) t ω := by
+      unfold unreflected
+      rw [h]
+    exact (hW t ht).trans
+      (congrArg (· + runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ Z s ω) t) e)
   · filter_upwards [ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Z,
       ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
       ae_unreflected_zero hB T hBmeas hBcont hb hσ x₀ Z] with ω hc hW h0
