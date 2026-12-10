@@ -212,7 +212,8 @@ private lemma measurable_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] {c H : ℝ}
 
 /-- The law of a half-interval pair slot: the uniform law on `[c, c + H]` when `ℓ < a` and on
 `[c - H, c]` otherwise. -/
-private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω₀) {c H : ℝ} (hH : 0 < H) {a : Ω₀ → ℕ} (ha : Measurable a) {s : ℕ}
+private lemma map_blk {Ω₀ : Type*} [MeasurableSpace Ω₀] (P₀ : Measure Ω₀) {c H : ℝ} (hH : 0 < H)
+    {a : Ω₀ → ℕ} (ha : Measurable a) {s : ℕ}
     (ℓ : Fin (2 * s)) (p : Bool) :
     (P₀.prod 𝕌).map (blk c H a ℓ p) =
       P₀ {ω | ℓ.val < a ω} • volume[|Icc c (c + H)] +
@@ -400,14 +401,16 @@ section Core
 
 variable (T E : Measure ℝ) [IsProbabilityMeasure T] [IsProbabilityMeasure E]
 
-omit [IsProbabilityMeasure T] [IsProbabilityMeasure E] in
+omit [IsProbabilityMeasure E] in
 private lemma measurable_shortfall (k : ℕ) : Measurable (shortfall T E k) :=
   (((measurable_const.sub ((measurable_gridSum T k).comp measurable_fst)).add
     measurable_const).sub measurable_snd)
 
+omit [IsProbabilityMeasure E] in
 private lemma measurable_shiftOf (k : ℕ) (H : ℝ) : Measurable (shiftOf T E k H) :=
   (((measurable_shortfall T E k).comp measurable_fst).div_const _).sub measurable_snd
 
+omit [IsProbabilityMeasure E] in
 private lemma measurable_posCount (k : ℕ) (H : ℝ) (s : ℕ) : Measurable (posCount T E k H s) :=
   Measurable.of_discrete.comp (measurable_const.add
     ((Int.measurable_floor.comp (measurable_shiftOf T E k H)).add measurable_const))
