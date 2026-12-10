@@ -3291,13 +3291,14 @@ attribute [blueprint "thm:aave-health-factor-bound"
   MathFin.prob_healthFactorV2_lt_one_le_kmvPD
 
 attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
-  (title := "Kyle's equilibrium impact admits no price manipulation")
+  (title := "Kyle's equilibrium slope, as a constant propagator, admits no price manipulation")
   (statement := /-- In the one-period Gaussian Kyle model there is an equilibrium whose pricing
-  rule is $p(y) = m + \lambda y$ with $\lambda = \tau/(2\sigma) > 0$, and the constant propagator
-  $G \equiv \lambda$, a permanent linear impact of $\lambda$ per unit traded, admits no price
-  manipulation: a constant kernel has cost $\tfrac{\lambda}{2}(\sum_i x_i)^2$, nonnegative iff
-  $\lambda \ge 0$. It joins `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`; the
-  multi-period Kyle impact is not covered. -/)]
+  rule is $p(y) = m + \lambda y$ with $\lambda > 0$, and the constant propagator kernel
+  $G \equiv \lambda$ admits no price manipulation: a constant kernel has cost
+  $\tfrac{\lambda}{2}(\sum_i x_i)^2$, nonnegative iff $\lambda \ge 0$. It joins
+  `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`. Reading Kyle's one-period slope as a
+  permanent propagator is an interpretation, not a theorem; the multi-period Kyle impact is not
+  covered. -/)]
   MathFin.kyleEquilibrium_noPriceManipulation
 
 attribute [blueprint "thm:compound-exchange-rate-bridge"
