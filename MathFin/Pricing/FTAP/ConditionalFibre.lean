@@ -7,7 +7,7 @@ module
 
 public import MathFin.Pricing.FTAP.TikhonovPotential
 public import MathFin.Probability.Analysis.MeasurableCluster
-public import Mathlib.Probability.Kernel.Defs
+public import Mathlib.Probability.Kernel.MeasurableIntegral
 
 /-!
 # The fibre analysis of the conditional one-period theorem
