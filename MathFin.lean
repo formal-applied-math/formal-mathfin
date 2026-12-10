@@ -721,6 +721,7 @@ public import MathFin.Models.BlackScholes.MargrabeGrounding
 public import MathFin.Models.BlackScholes.KirkSpreadApproximation
 -- Phase 25: chooser option as call + put portfolio via PCP at chooser date
 public import MathFin.Models.BlackScholes.ChooserComposition
+public import MathFin.Models.BlackScholes.ChooserMarkov
 -- Phase 46: BS PDE derived from Itô drift + no-arbitrage
 public import MathFin.Models.BlackScholes.PDEFromIto
 -- Feynman–Kac → BS PDE keystone (step 2: the FK price representation)
