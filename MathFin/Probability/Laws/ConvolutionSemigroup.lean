@@ -400,7 +400,7 @@ def pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) (ω : ℝ≥0 → ℝ
 
 lemma measurable_pathIncrements {n : ℕ} (t : Fin (n + 1) → ℝ≥0) :
     Measurable (pathIncrements t) :=
-  measurable_pi_iff.2 fun _ ↦ by fun_prop
+  measurable_pi_iff.2 fun _ ↦ (measurable_pi_apply _).sub (measurable_pi_apply _)
 
 /-- The indicator, as a real, of a cell `(a, b]`: for `a ≤ b` the difference of the indicators of
 `s ≤ b` and `s ≤ a`. -/
@@ -439,10 +439,10 @@ lemma charFunDual_map_increments (h : IsConvolutionSemigroup μ)
     intro i j s his hsi hij hjs
     rcases lt_or_gt_of_ne hij with hlt | hlt
     · have : t i.succ ≤ t j.castSucc :=
-        ht (by simp only [Fin.le_def, Fin.val_succ, Fin.coe_castSucc]; exact hlt)
+        ht (by simp only [Fin.le_def, Fin.val_succ, Fin.val_castSucc]; exact hlt)
       exact absurd (hsi.trans this) (not_le.2 hjs.1)
     · have : t j.succ ≤ t i.castSucc :=
-        ht (by simp only [Fin.le_def, Fin.val_succ, Fin.coe_castSucc]; exact hlt)
+        ht (by simp only [Fin.le_def, Fin.val_succ, Fin.val_castSucc]; exact hlt)
       exact absurd (hjs.2.trans this) (not_le.2 his)
   refine Eq.trans ?_ (prod_charFun_cells h I univ (fun i ↦ t i.castSucc) (fun i ↦ t i.succ)
     (fun i _ ↦ Or.inr (hcast i)) (fun i _ ↦ hsucc i)
