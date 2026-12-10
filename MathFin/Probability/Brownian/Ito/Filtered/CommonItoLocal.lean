@@ -173,7 +173,7 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
               + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
                 * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω := by
   set g : ℝ≥0 → Ω → ℝ := fun t ω ↦ ∑ i, |Y i t ω| with hg
-  set σ : Ω → ℝ≥0 := exitTime T g n with hσ
+  set σ : Ω → ℝ≥0 := exitTime T g n
   have hσT : ∀ ω, σ ω ≤ T := exitTime_le T g n
   have hgad : ∀ t, Measurable[ℱ t] (g t) := fun t ↦
     Finset.measurable_sum _ fun i _ ↦ continuous_abs.measurable.comp ((hY.proc i).adapted t)

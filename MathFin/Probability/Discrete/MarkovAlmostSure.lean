@@ -79,7 +79,7 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
     ∫ ω in frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B, φ (ω (n + 1)) ∂markovPathMeasure init K =
       ∫ ω in frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B,
         (transitionMatrix K *ᵥ φ) (ω n) ∂markovPathMeasure init K := by
-  set μ := markovPathMeasure init K with hμ
+  set μ := markovPathMeasure init K
   set A : Set (ℕ → S) := frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B with hAdef
   have hA : MeasurableSet A := measurable_frestrictLe (X := fun _ : ℕ ↦ S) n
     (Set.toFinite B).measurableSet
@@ -167,8 +167,8 @@ with any initial distribution. -/
 theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
     Martingale (poissonMartingale K g) (Filtration.piLE (X := fun _ : ℕ ↦ S))
       (markovPathMeasure init K) := by
-  set μ := markovPathMeasure init K with hμ
-  set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y| with hc
+  set μ := markovPathMeasure init K
+  set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y|
   have hc0 : 0 ≤ c :=
     add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
       (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
@@ -227,7 +227,7 @@ theorem ae_tendsto_timeAverage [Nonempty S] (hirr : IsIrreducible (transitionMat
   obtain ⟨g, hg⟩ := exists_poisson_solution (transitionMatrix_mem_rowStochastic K) hirr hπ f
   have hgx (x : S) : g x - (transitionMatrix K *ᵥ g) x = f x - ∑ j, π.weights j * f j :=
     congrFun hg x
-  set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y| with hc
+  set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y|
   have hc0 : 0 ≤ c :=
     add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
       (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
@@ -243,7 +243,7 @@ theorem ae_tendsto_timeAverage [Nonempty S] (hirr : IsIrreducible (transitionMat
       rw [Finset.sum_range_succ, ih]
       push_cast
       linarith
-  set G := ∑ y, |g y| with hG
+  set G := ∑ y, |g y|
   have hbdd : Tendsto (fun n : ℕ ↦ (g (ω 0) - g (ω n)) / n) atTop (𝓝 0) := by
     refine squeeze_zero_norm (fun n ↦ ?_) (tendsto_const_div_atTop_nhds_zero_nat (2 * G))
     rw [Real.norm_eq_abs, abs_div, Nat.abs_cast]
