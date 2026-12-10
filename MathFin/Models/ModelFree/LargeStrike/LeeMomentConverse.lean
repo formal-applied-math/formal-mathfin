@@ -278,7 +278,7 @@ theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
   set P := {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q} with hP
   obtain ⟨p₀, hp₀⟩ := hne
   have hpos : 0 < sSup P := hp₀.1.trans_le (le_csSup hbdd hp₀)
-  set L := leeSlope (sSup P) with hL
+  set L := leeSlope (sSup P)
   have hL0 : 0 < L := leeSlope_pos hpos
   have hL2 : L < 2 := leeSlope_lt_two hpos
   have hlog : Tendsto (fun K : ℝ ↦ Real.log (K / S₀)) atTop atTop :=

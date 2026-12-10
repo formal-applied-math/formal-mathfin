@@ -207,7 +207,7 @@ theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : M
     (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (c : Fin n → ℝ) :
     P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})
       = ∫ x, ∏ i, Phi ((c i - √ρ * x) / √(1 - ρ)) ∂gaussianReal 0 1 := by
-  set S : Set (ℝ × (Fin n → ℝ)) := {z | ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i} with hSdef
+  set S : Set (ℝ × (Fin n → ℝ)) := {z | ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i}
   have hS : MeasurableSet S := by
     have : S = ⋂ i, {z : ℝ × (Fin n → ℝ) | √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i} := by
       ext z

@@ -5693,9 +5693,9 @@ hypothesis, long-only constraints are not covered.
 `kyleEquilibrium_noPriceManipulation` (`MathFin/Markets/Microstructure/KylePropagator.lean`,
 node `thm:kyle-permanent-impact-no-manipulation`, entry `mf-kyle-permanent-impact-no-manipulation`).
 The constant propagator `G ≡ c` is manipulation-free iff `c ≥ 0` (`noPriceManipulation_const_iff`),
-and the one-period Kyle equilibrium has `p y = m + λ y` with `λ = τ/(2σ) > 0`. This reads the
-one-period impact as a permanent propagator; it is not a derivation of the multi-period Kyle
-model. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
+and the one-period Kyle equilibrium has `p y = m + λ y` with `λ = τ/(2σ) > 0`. Kyle's
+one-period slope, read as a constant (permanent) propagator kernel, is manipulation-free; that
+reading is an interpretation, not a theorem, and the multi-period Kyle model is not covered. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
 compared in prose to the money-market account, but no tagged declaration of the library states a
 price in a market with that numéraire that the exchange rate is an instance of, so it stays apart.
 

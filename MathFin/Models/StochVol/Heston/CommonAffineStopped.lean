@@ -144,7 +144,7 @@ theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
   have hIto := ito_formula_random_time hP (IsBrownianFamily.continuous_pair hBc hZc) hY hf hσT
   set Mf : Fin 3 → Fin 2 → Ω → ℝ := fun i m ω ↦ itoContinuousMod T (hP.filtered m).measurable_eval
     (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd
-      (hestonKer p Hv Hx i m)) (σ ω) ω with hMf
+      (hestonKer p Hv Hx i m)) (σ ω) ω
   set c := affTest p u w T δ hT hδ n ℓ (hestonY0 x₀ v₀) with hc
   have key : ∀ (L R I M : ℝ), L = R + I + M → I = 0 → L = R + M := by
     intro L R I M h1 h2; rw [h1, h2]; ring

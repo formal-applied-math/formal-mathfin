@@ -359,7 +359,8 @@ theorem certaintyEquivalent_caraUtility_eq_neg_entropicRisk (ha : 0 < a)
   have ha0 : a ≠ 0 := ha.ne'
   have hZ : 0 < ∫ ω, exp (-a * X ω) ∂P := integral_exp_pos (f := fun ω ↦ -a * X ω) hX
   have e (ω : Ω) : a * (-X) ω = -a * X ω := by simp
-  refine certaintyEquivalent_eq_of (strictMono_caraUtility ha) ?_
+  refine certaintyEquivalent_eq_of (show Integrable (fun ω ↦ caraUtility a (X ω)) P from hX.neg)
+    (strictMono_caraUtility ha) ?_
   simp only [entropicRisk, e, caraUtility, integral_neg]
   have h : -a * -(a⁻¹ * log (∫ ω, exp (-a * X ω) ∂P)) = log (∫ ω, exp (-a * X ω) ∂P) := by
     field_simp
