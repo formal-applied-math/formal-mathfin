@@ -173,6 +173,10 @@ first batch.
   question worked on paper waits for a session), `catedra brief` gives the chair its task, and
   `catedra log` writes its row. A run that changed the repository opens a pull request; one that
   did not adds its row to the `catedra/log` branch, whose single pull request collects them.
+  `catedra ending` decides first: a crash, a missing result or a malformed report delivers
+  nothing and fails the run, and so does an empty queue; a chair out of turns is logged as
+  `nothing`. A failed run comments on the open issue "cátedra runner is failing", and the next
+  green run closes it (§5 of the design, "The runner reports only what happened").
 - `issue_number` and `issue_url` connect records to GitHub. This table is a summary of the JSON.
 
 The organization draws on [Ulam AI's UnsolvedMath](https://huggingface.co/datasets/ulamai/UnsolvedMath):
