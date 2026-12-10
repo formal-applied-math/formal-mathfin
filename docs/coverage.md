@@ -5020,6 +5020,38 @@ Two entries added, both `full`: `mf-jump-diffusion-process-exists` and `mf-kou-j
   involve the Hh function (#136). Blueprint: `thm:kou-jump-diffusion` stays a frontier node for the
   call price, with `core = ["mf-kou-jump-mgf-compensator"]` naming what is proved of it.
 
+### The jump-diffusion law layer: realized-variance fluctuation, Carr–Madan under the law (2026-12-10)
+
+Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuation`,
+`mf-carr-madan-log-contract-law` and `mf-carr-madan-log-contract-jump-diffusion`.
+
+- The variance of the realized variance (`JumpDiffusionProcess.variance_sum_sq_increment_equipartition`,
+  `tendsto_variance_sum_sq_increment_equipartition`): along `n + 1` equal steps of `[0, T]` it is
+  `n + 1` times `Var[Y²]` for the log-return `Y` over one step, and tends to `Λ𝔼[J⁴]T`. The cumulants
+  of the log-return are the Laplace exponent's times `τ`, `κ₃ = Λ𝔼[J³]` and `κ₄ = Λ𝔼[J⁴]`
+  (`iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`),
+  the moments follow from the cumulants (`integral_pow_succ_eq_sum_iteratedDeriv_cgf`), and
+  `variance_sq_jumpDiffusionIncrementLaw` gives `κ₄τ + (4κ₁κ₃ + 2κ₂²)τ² + 4κ₁²κ₂τ³`. Safe wording:
+  "with jumps the variance of the realized variance does not vanish in the limit". Not covered: the
+  convergence in law of the realized variance to the random quadratic variation.
+- The Carr–Madan replication of the log contract against a law on `(0, ∞)`
+  (`integral_log_eq_strip`, `Models/ModelFree/CarrMadanLaw.lean`): the expected log payoff of a law
+  with integrable `id` and `log` is `log κ + κ⁻¹(𝔼[S] − κ)` minus the put strip over `(0, κ]` and the
+  call strip over `(κ, ∞)`, weighted by `K⁻²`, with no hypothesis on the strikes' tails; it extends
+  `carrMadan_log_spanning` from a compact strike range. Its instance for the jump-diffusion price law
+  is `integral_log_eq_strip_jumpDiffusion` (`Models/Jumps/JumpDiffusionCarrMadan.lean`), with the
+  options' expected payoffs the jump-diffusion put and call price functions times `e^{rτ}`. Safe
+  wording: "the log contract of a jump-diffusion is cash, a forward and a strip of options over all
+  strikes". Not covered: the tie of the strip to a `Market`'s prices
+  (`Market.IsPricingMeasure.integral_eq_carrMadan` needs a bounded terminal), and the variance
+  swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
+- `lintegral_mertonTerminalPDF_eq_one` is stated for any rate `r` and any expected jump count `ℓ`
+  (`mf-merton-price-law` restates it at `r = b + σ²/2 + Λk`, `ℓ = Λτ`).
+- Not done on #304: one time type across the lognormal and Merton density lemmas. The density
+  formulas and the nonnegativity lemmas take a real time `T`, while the lemmas relating them to the
+  log-return law take `τ : ℝ≥0` and coerce; unifying them moves the formulas' time type in
+  `BreedenLitzenberger`, `MertonStrikeGreeks`, `StrikeGreeks`, `LSVLeverage` and their entries.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
