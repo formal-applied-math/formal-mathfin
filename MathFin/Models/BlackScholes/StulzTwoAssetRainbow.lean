@@ -18,8 +18,8 @@ R. M. Stulz ("Options on the minimum or the maximum of two risky assets: analysi
 applications", *Journal of Financial Economics* 10 (1982), 161–185) prices a call on
 `max(S¹_T, S²_T)` or `min(S¹_T, S²_T)` struck at `K` by a pair of bivariate-normal-CDF closed
 forms. This module transcribes those closed forms; that the call on the maximum is its discounted
-expected payoff, for `K > 0`, is `stulz_call_max_price` (`StulzDerivation.lean`), and for the call
-on the minimum it is not proved (see **Scope**). Unlike `BasketMomentMatching.lean`'s
+expected payoff, for `K > 0`, is `stulz_call_max_price`, and for the call on the minimum
+`stulz_call_min_price` (both in `StulzDerivation.lean`; see **Scope**). Unlike `BasketMomentMatching.lean`'s
 `n`-asset moment-matching approximation, Stulz's formula is exact, but only for `n = 2`.
 
 The formulas are those of E. G. Haug, *The Complete Guide to Option Pricing Formulas*, 2nd ed.,
@@ -48,8 +48,8 @@ the call-on-the-max and call-on-the-min prices are
 * `stulzD`: the Margrabe-style `d₁` of the ratio `S¹/S²` at the spread volatility.
 * `stulzCallMax`, `stulzCallMin`: the closed forms of Stulz (1982), as transcribed by Haug, for
   calls on the maximum and the minimum of two assets. That the maximum's equals the discounted
-  expected payoff is `stulz_call_max_price` (`StulzDerivation.lean`); the minimum's is not
-  proved.
+  expected payoff is `stulz_call_max_price` (`StulzDerivation.lean`); the minimum's is
+  `stulz_call_min_price`.
 
 ## Main results
 
@@ -151,9 +151,9 @@ noncomputable def stulzCallMax (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
       (1 - bivariateNormalCDF (-y1 + σ1 * Real.sqrt T) (-y2 + σ2 * Real.sqrt T) ρ)
 
 /-- **Stulz's closed form for a call on the minimum of two assets**, struck at `K` — the
-textbook interpretation is `𝔼[e^{−rT}max(min(S¹_T,S²_T)−K,0)]`, but that expectation identity is
-not proved here (see the module docstring's "Scope" note); this `def` is only the closed-form
-formula itself. -/
+textbook interpretation is `𝔼[e^{−rT}max(min(S¹_T,S²_T)−K,0)]`; that expectation identity is
+`stulz_call_min_price` (`StulzDerivation.lean`); this `def` is only the closed-form formula
+itself. -/
 noncomputable def stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
   let v := stulzEffVol σ1 σ2 ρ
   let ρ1 := stulzRho1 σ1 σ2 ρ

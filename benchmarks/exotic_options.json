@@ -554,7 +554,28 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.stulz_call_max_price (MathFin/Models/BlackScholes/StulzDerivation.lean): the payoff splits over closed events (inside integral_stulz_payoff; no tie needs a null set); the asset terms are Esscher shifts of the standard bivariate normal law (integral_esscher_bivariateNormalLaw) followed by quadrants of unit-variance linear forms (real_quadrant_bivariateNormalLaw); the second asset is the first by swap invariance (bivariateNormalLaw_map_swap); the sign-flip and survival identities of BivariateNormalCDF.lean assemble Stulz's signs. SCOPE: all costs of carry equal the rate r (no dividends); K > 0; positive spread volatility; joint Gaussianity of the two standard-normal drivers is a hypothesis. The call on the minimum and the Heynen–Kat barrier formula are not derived."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.stulz_call_max_price (MathFin/Models/BlackScholes/StulzDerivation.lean): the payoff splits over closed events (inside integral_stulz_payoff; no tie needs a null set); the asset terms are Esscher shifts of the standard bivariate normal law (integral_esscher_bivariateNormalLaw) followed by quadrants of unit-variance linear forms (real_quadrant_bivariateNormalLaw); the second asset is the first by swap invariance (bivariateNormalLaw_map_swap); the sign-flip and survival identities of BivariateNormalCDF.lean assemble Stulz's signs. SCOPE: all costs of carry equal the rate r (no dividends); K > 0; positive spread volatility; joint Gaussianity of the two standard-normal drivers is a hypothesis. The Heynen–Kat barrier formula is not derived; the call on the minimum is mf-stulz-call-min-expected-payoff."
+      }
+    },
+    {
+      "id": "mf-stulz-call-min-expected-payoff",
+      "name": "Stulz's Call on the Minimum of Two Assets, Derived",
+      "domain": "mathematical_finance",
+      "description": "For two Black–Scholes terminal prices S^i_T = S^i_0·exp((r − σ_i²/2)T + σ_i√T·W_i) driven by a jointly Gaussian pair of standard normals with correlation ρ, a strike K > 0, σ₁, σ₂, T > 0 and positive spread volatility √(σ₁² + σ₂² − 2ρσ₁σ₂), the discounted expected payoff E[e^{−rT}·max(min(S¹_T, S²_T) − K, 0)] equals Stulz's closed form stulzCallMin S¹₀ S²₀ K r r r σ₁ σ₂ ρ T. The case of zero spread volatility (ρ = 1, σ₁ = σ₂) is not covered.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.StulzDerivation\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- **Stulz's call on the minimum as the discounted expected payoff.** Re-exports\n`MathFin.stulz_call_min_price`. -/\ntheorem stulz_call_min_expected {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ1 σ2 ρ S1 S2 K r T : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)\n    (hσ1 : 0 < σ1) (hσ2 : 0 < σ2) (hT : 0 < T) (hv : 0 < stulzEffVol σ1 σ2 ρ) :\n    ∫ ω, Real.exp (-(r * T)) *\n        max (min (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0 ∂P\n      = stulzCallMin S1 S2 K r r r σ1 σ2 ρ T :=\n  MathFin.stulz_call_min_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "R. M. Stulz, Options on the minimum or the maximum of two risky assets: analysis and applications, Journal of Financial Economics 10 (1982) 161–185",
+        "citations": [
+          {
+            "key": "Stulz1982"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.stulz_call_min_price (MathFin/Models/BlackScholes/StulzDerivation.lean): pointwise (min(a,b) − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max(a,b) − K)⁺, so the price is the two Black–Scholes calls (bs_call_formula, bsV_eq_bsVGarman_standard) minus the call on the maximum (mf-stulz-call-max-expected-payoff), which is stulzCallMin by the price-level parity stulzCallMax_add_stulzCallMin. SCOPE: equal costs of carry b = r (no dividends); K > 0; positive spread volatility. At zero spread volatility (ρ = 1, σ₁ = σ₂) the drivers coincide and the two prices are comonotone, but the closed form's ratio argument d = (log(S¹/S²) + v²T/2)/(v√T) is a division by zero (0 in Lean), so the statement is excluded, not a degenerate instance."
       }
     },
     {

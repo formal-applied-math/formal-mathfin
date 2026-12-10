@@ -4993,7 +4993,7 @@ horizon only, and the version is for the null-augmented filtration, not the natu
 
 ### Margrabe under the S²-numéraire measure, the chooser's Markov step, Stulz for every strike (2026-12-10)
 
-Three `full` entries in `exotic_options.json`. `mf-margrabe-numeraire-measure`:
+Four `full` entries in `exotic_options.json`. `mf-margrabe-numeraire-measure`:
 `MathFin.margrabe_exchange_price_numeraire` (`Models/BlackScholes/MargrabeGrounding.lean`) says that
 in the two-GBM model the measure `numeraireMeasure P e^{rT} S²_T 1 S²₀` is an equivalent probability
 measure and `S²₀·𝔼[max(S¹_T/S²_T − 1, 0)]` under it is Margrabe's price. For this,
@@ -5010,8 +5010,9 @@ lemma `integral_indicator_add_indicator_compl_condExp` (`Probability/Martingales
 `𝔼[e^{−rT}(max(S¹_T, S²_T) − K)⁺] = stulzCallMax S¹₀ S²₀ K r r r σ₁ σ₂ ρ T` for `K > 0`, from the Esscher shift of the
 standard bivariate normal law (`integral_esscher_bivariateNormalLaw`) and quadrants of unit-variance linear forms
 (`real_quadrant_bivariateNormalLaw`). Blueprint: `thm:margrabe-numeraire` tagged and removed from the frontier;
-`thm:two-asset-option-formulas` stays in the frontier, since Heynen–Kat and the call on the minimum are not derived.
-Not here: equal costs of carry `b = r` only, spread volatility `> 0`, the bank account deterministic.
+`mf-stulz-call-min-expected-payoff` (`stulz_call_min_price`) gives the call on the minimum by `(min − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max − K)⁺`.
+`thm:two-asset-option-formulas` stays in the frontier, since Heynen–Kat is not derived (it needs the joint law of a correlated Brownian pair's terminal value and running minimum).
+Not here: equal costs of carry `b = r` only, spread volatility `> 0` (at `ρ = 1`, `σ₁ = σ₂` the closed form divides by zero), the bank account deterministic.
 
 ## History
 

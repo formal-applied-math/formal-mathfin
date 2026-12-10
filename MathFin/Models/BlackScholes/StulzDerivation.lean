@@ -45,6 +45,8 @@ probability:
 * `integral_stulz_payoff`: the discounted payoff `e^{−rT}(max(a, b) − K)⁺` integrated against
   `bivariateNormalLaw ρ` is `stulzCallMax`.
 * `stulz_call_max_price`: the same for the two-GBM model, over a probability space.
+* `stulz_call_min_price`: the call on the minimum, `(min − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max − K)⁺`,
+  is `stulzCallMin`: the two Black–Scholes calls minus the call on the maximum.
 
 ## References
 
@@ -656,5 +658,60 @@ theorem stulz_call_max_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
     fun_prop
   exact (hlaw.integral_comp hmeas.aestronglyMeasurable).trans
     (integral_stulz_payoff hρ hS1 hS2 hK hσ1 hσ2 hT hv)
+
+/-- **The call on the minimum, derived** in the same model and under the same hypotheses as
+`stulz_call_max_price`:
+`𝔼[e^{−rT}·(min(S¹_T, S²_T) − K)⁺] = stulzCallMin S¹₀ S²₀ K r r r σ₁ σ₂ ρ T`.
+Pointwise `(min(a, b) − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max(a, b) − K)⁺`, so the price is the two
+Black–Scholes calls (`bs_call_formula`) minus the call on the maximum (`stulz_call_max_price`),
+which is `stulzCallMin` by the price-level parity `stulzCallMax_add_stulzCallMin`. -/
+theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ1 σ2 ρ S1 S2 K r T : ℝ}
+    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
+    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)
+    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)
+    (hσ1 : 0 < σ1) (hσ2 : 0 < σ2) (hT : 0 < T) (hv : 0 < stulzEffVol σ1 σ2 ρ) :
+    ∫ ω, Real.exp (-(r * T)) *
+        max (min (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0 ∂P
+      = stulzCallMin S1 S2 K r r r σ1 σ2 ρ T := by
+  have hρ := sq_le_one_of_covariance_unit hW₁.hasGaussianLaw.memLp_two
+    hW₂.hasGaussianLaw.memLp_two
+    (by rw [hW₁.variance_eq, variance_id_gaussianReal, NNReal.coe_one])
+    (by rw [hW₂.variance_eq, variance_id_gaussianReal, NNReal.coe_one]) hcov
+  have hmax := stulz_call_max_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ1 hσ2 hT hv
+  have hpar := stulzCallMax_add_stulzCallMin S1 S2 K r r r σ1 σ2 T hρ hS1 hS2 hK
+  simp only [sub_self, zero_mul, Real.exp_zero, mul_one] at hpar
+  have hcall {S σ : ℝ} {W : Ω → ℝ} (hS : 0 < S) (hσ : 0 < σ)
+      (hW : HasLaw W (gaussianReal 0 1) P) :
+      ∫ ω, Real.exp (-(r * T)) * max (bsTerminal S r σ T (W ω) - K) 0 ∂P
+        = bsVGarman S K (Real.exp (-(r * T))) σ T := by
+    rw [← bsV_eq_bsVGarman_standard K r σ S T hS hK]
+    simpa only [bsV, neg_mul] using
+      bs_call_formula (⟨⟨hS, hσ, hT, hW⟩, hK⟩ : BSCallHyp P S K r σ T W)
+  have hA := integrable_bsTerminal hW₁ S1 r σ1 T
+  have hB := integrable_bsTerminal hW₂ S2 r σ2 T
+  have ia := ((hA.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have ib := ((hB.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have im := (((hA.sup hB).sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have hpt (ω : Ω) : Real.exp (-(r * T)) *
+        max (min (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0
+      = (Real.exp (-(r * T)) * max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0
+        + Real.exp (-(r * T)) * max (bsTerminal S2 r σ2 T (W₂ ω) - K) 0)
+        - Real.exp (-(r * T)) *
+          max (max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0 := by
+    generalize bsTerminal S1 r σ1 T (W₁ ω) = a
+    generalize bsTerminal S2 r σ2 T (W₂ ω) = b
+    generalize Real.exp (-(r * T)) = D
+    simp only [min_def, max_def]
+    split_ifs <;> first | (exfalso; linarith) | ring
+  calc _ = ∫ ω, ((Real.exp (-(r * T)) * max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0
+        + Real.exp (-(r * T)) * max (bsTerminal S2 r σ2 T (W₂ ω) - K) 0)
+        - Real.exp (-(r * T)) *
+          max (max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0) ∂P :=
+        integral_congr_ae (ae_of_all _ hpt)
+    _ = stulzCallMin S1 S2 K r r r σ1 σ2 ρ T := by
+        rw [integral_sub (ia.add ib) im, integral_add ia ib, hcall hS1 hσ1 hW₁,
+          hcall hS2 hσ2 hW₂, hmax]
+        linarith
 
 end MathFin
