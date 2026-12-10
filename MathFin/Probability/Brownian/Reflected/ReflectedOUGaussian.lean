@@ -130,7 +130,7 @@ is the Wiener integral over the horizon `T` of the cut-off kernel `G e^{ν·} �
 theorem integralProcess_ae_eq_wiener (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (hBc : ∀ ω, Continuous fun s ↦ B s ω) (ν G : ℝ) {t T : ℝ≥0} (htT : t ≤ T) :
     integralProcess ν G B t =ᵐ[μ]
-      wienerIntegralLp B hB T (kernelCut htT (kernelLp (continuous_expKernel ν G) T)) := by
+      wienerIntegralLp B hB T (kernelCut t (kernelLp (continuous_expKernel ν G) T)) := by
   rw [wienerIntegralLp_kernelCut hB htT, kernelRestrict_kernelLp (continuous_expKernel ν G) htT]
   filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBm hBc (continuous_expKernel ν G)
     (hasDerivAt_expKernel ν G) (by fun_prop) t, hB.eval_zero_ae_eq_zero] with ω h1 h0
@@ -152,7 +152,7 @@ theorem isGaussianProcess_integralProcess (hB : IsPreBrownianReal B μ)
   let T := I.sup id
   have hT (i : I) : (i : ℝ≥0) ≤ T := Finset.le_sup (f := id) i.2
   refine (hasGaussianLaw_wienerIntegralLp hB T fun i : I ↦
-    kernelCut (hT i) (kernelLp (continuous_expKernel ν G) T)).congr ?_
+    kernelCut (i : ℝ≥0) (kernelLp (continuous_expKernel ν G) T)).congr ?_
   filter_upwards [ae_all_iff.mpr fun i : I ↦
     integralProcess_ae_eq_wiener hB hBm hBc ν G (hT i)] with ω hω
   funext i
@@ -187,27 +187,27 @@ theorem integral_expKernel_sq {ν : ℝ} (hν : 0 < ν) (G : ℝ) (t : ℝ≥0) 
   simp only [mul_zero, Real.exp_zero, mul_one, clock]
   ring
 
-theorem kernelCut_kernelLp_coeFn {g : ℝ → ℝ} (hgc : Continuous g) {t T : ℝ≥0} (htT : t ≤ T) :
-    kernelCut htT (kernelLp hgc T) =ᵐ[volume.restrict (Ioc (0 : ℝ) T)]
+theorem kernelCut_kernelLp_coeFn {g : ℝ → ℝ} (hgc : Continuous g) (t : ℝ≥0) {T : ℝ≥0} :
+    kernelCut t (kernelLp hgc T) =ᵐ[volume.restrict (Ioc (0 : ℝ) T)]
       (Ioc (0 : ℝ) t).indicator g := by
   have hx : ∀ᵐ x ∂volume.restrict (Ioc (0 : ℝ) T), (kernelLp hgc T) x = g x :=
     MemLp.coeFn_toLp (memLp_kernel hgc T)
-  filter_upwards [kernelCut_coeFn htT (kernelLp hgc T), hx] with x h1 h2
+  filter_upwards [kernelCut_coeFn t (kernelLp hgc T), hx] with x h1 h2
   rw [h1]
   simp only [Set.indicator_apply, h2]
 
 /-- The inner product of two cut-off kernels is the energy up to the earlier cut. -/
-theorem inner_kernelCut {ν : ℝ} (hν : 0 < ν) (G : ℝ) {s t T : ℝ≥0} (hs : s ≤ T) (ht : t ≤ T) :
-    ⟪kernelCut hs (kernelLp (continuous_expKernel ν G) T),
-      kernelCut ht (kernelLp (continuous_expKernel ν G) T)⟫_ℝ = clock ν G (min s t) := by
+theorem inner_kernelCut {ν : ℝ} (hν : 0 < ν) (G : ℝ) {s t T : ℝ≥0} (hs : s ≤ T) :
+    ⟪kernelCut s (kernelLp (continuous_expKernel ν G) T),
+      kernelCut t (kernelLp (continuous_expKernel ν G) T)⟫_ℝ = clock ν G (min s t) := by
   rw [L2.inner_def]
   simp only [RCLike.inner_apply, conj_trivial]
   calc
     _ = ∫ r in Ioc (0 : ℝ) (T : ℝ), (Ioc (0 : ℝ) ((min s t : ℝ≥0) : ℝ)).indicator
           (fun r ↦ (G * Real.exp (ν * r)) ^ 2) r := by
       apply integral_congr_ae
-      filter_upwards [kernelCut_kernelLp_coeFn (continuous_expKernel ν G) hs,
-        kernelCut_kernelLp_coeFn (continuous_expKernel ν G) ht] with r hr hr'
+      filter_upwards [kernelCut_kernelLp_coeFn (continuous_expKernel ν G) s,
+        kernelCut_kernelLp_coeFn (continuous_expKernel ν G) t] with r hr hr'
       rw [hr, hr']
       simp only [Set.indicator_apply, Set.mem_Ioc, NNReal.coe_min]
       by_cases h0 : 0 < r <;> by_cases h1 : r ≤ (s : ℝ) <;> by_cases h2 : r ≤ (t : ℝ) <;>
@@ -223,9 +223,9 @@ theorem integralProcess_covariance (hB : IsPreBrownianReal B μ) (hBm : ∀ s, M
     (hBc : ∀ ω, Continuous fun s ↦ B s ω) {ν : ℝ} (hν : 0 < ν) (G : ℝ) (s t : ℝ≥0) :
     cov[integralProcess ν G B s, integralProcess ν G B t; μ] = clock ν G (min s t) := by
   have hcov := covariance_wienerIntegralLp hB (max s t)
-    (kernelCut (le_max_left s t) (kernelLp (continuous_expKernel ν G) (max s t)))
-    (kernelCut (le_max_right s t) (kernelLp (continuous_expKernel ν G) (max s t)))
-  rw [inner_kernelCut hν G (le_max_left s t) (le_max_right s t)] at hcov
+    (kernelCut s (kernelLp (continuous_expKernel ν G) (max s t)))
+    (kernelCut t (kernelLp (continuous_expKernel ν G) (max s t)))
+  rw [inner_kernelCut hν G (le_max_left s t)] at hcov
   rw [← hcov, covariance, covariance, integralProcess_mean hB hBm hBc ν G s,
     integralProcess_mean hB hBm hBc ν G t, integral_wienerIntegralLp hB,
     integral_wienerIntegralLp hB]

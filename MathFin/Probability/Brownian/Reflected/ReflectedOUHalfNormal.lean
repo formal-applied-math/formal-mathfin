@@ -227,6 +227,6 @@ theorem reflectedOUSolution_hasLaw (hB : IsPreBrownianReal B μ) (hBm : ∀ s, M
     HasLaw (fun ω ↦ reflectedOUSolution ν H.coe_nonneg (samplePath (drive_continuous G hBc) H ω)
         ⟨t, t.coe_nonneg, htH⟩)
       ((gaussianReal 0 (ouVariance ν G t).toNNReal).map abs) μ :=
-  reflectedOU_hasLaw hB hBm hBc hν hG htH _ fun ω ↦ reflectedOUSolution_fixed ν _ _
+  reflectedOU_hasLaw hB hBm hBc hν hG htH _ fun _ ↦ reflectedOUSolution_fixed ν _ _
 
 end MathFin.ReflectedOU

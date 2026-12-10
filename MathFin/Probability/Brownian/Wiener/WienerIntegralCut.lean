@@ -57,7 +57,7 @@ variable {t T : ℝ≥0}
 
 /-- **Cutting a kernel off at `t`**: the continuous linear map `f ↦ 𝟙_{(0, t]} f` on
 `L²((0, T])`. -/
-noncomputable def kernelCut (htT : t ≤ T) :
+noncomputable def kernelCut (t : ℝ≥0) {T : ℝ≥0} :
     Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T)) →L[ℝ] Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T)) :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ ((Lp.memLp f).indicator
@@ -98,8 +98,8 @@ noncomputable def kernelCut (htT : t ≤ T) :
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_indicator_le _
         (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet)
 
-lemma kernelCut_coeFn (htT : t ≤ T) (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T))) :
-    kernelCut htT f =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] (Ioc (0 : ℝ) t).indicator f :=
+lemma kernelCut_coeFn (t : ℝ≥0) {T : ℝ≥0} (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T))) :
+    kernelCut t f =ᵐ[volume.restrict (Ioc (0 : ℝ) T)] (Ioc (0 : ℝ) t).indicator f :=
   MemLp.coeFn_toLp ((Lp.memLp f).indicator
     (measurableSet_Ioc : MeasurableSet (Ioc (0 : ℝ) (t : ℝ))).nullMeasurableSet)
 
@@ -108,14 +108,14 @@ def stepClipT (htT : t ≤ T) (i : StepIndex T) : StepIndex T :=
   ⟨(min i.1.1 t, min i.1.2 t), min_le_min_right _ i.2.1, (min_le_right _ _).trans htT⟩
 
 lemma kernelCut_stepIndicatorLp (htT : t ≤ T) (i : StepIndex T) :
-    kernelCut htT (stepIndicatorLp T i) = stepIndicatorLp T (stepClipT htT i) := by
+    kernelCut t (stepIndicatorLp T i) = stepIndicatorLp T (stepClipT htT i) := by
   classical
   refine Lp.ext ?_
   have h2 : (stepIndicatorLp T i : ℝ → ℝ) =ᵐ[volume.restrict (Ioc (0 : ℝ) T)]
       (i.interval).indicator fun _ ↦ (1 : ℝ) := indicatorConstLp_coeFn
   have h3 : (stepIndicatorLp T (stepClipT htT i) : ℝ → ℝ) =ᵐ[volume.restrict (Ioc (0 : ℝ) T)]
       ((stepClipT htT i).interval).indicator fun _ ↦ (1 : ℝ) := indicatorConstLp_coeFn
-  filter_upwards [kernelCut_coeFn htT (stepIndicatorLp T i), h2, h3] with x h1 h2 h3
+  filter_upwards [kernelCut_coeFn t (stepIndicatorLp T i), h2, h3] with x h1 h2 h3
   have hiff : (x ∈ Ioc (0 : ℝ) t ∧ x ∈ i.interval) ↔ x ∈ (stepClipT htT i).interval := by
     simp only [StepIndex.interval, StepIndex.lo, StepIndex.hi, stepClipT, mem_Ioc, NNReal.coe_min,
       min_lt_iff, le_min_iff]
@@ -143,14 +143,14 @@ linear in `f` and agree on step indicators, where both are the Brownian incremen
 clipped endpoints. -/
 theorem wienerIntegralLp_kernelCut (hB : IsPreBrownianReal B μ) (htT : t ≤ T)
     (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T))) :
-    wienerIntegralLp B hB T (kernelCut htT f) = wienerIntegralLp B hB t (kernelRestrict htT f) := by
+    wienerIntegralLp B hB T (kernelCut t f) = wienerIntegralLp B hB t (kernelRestrict htT f) := by
   have hcl : IsClosed {f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) T)) |
-      wienerIntegralLp B hB T (kernelCut htT f) =
+      wienerIntegralLp B hB T (kernelCut t f) =
         wienerIntegralLp B hB t (kernelRestrict htT f)} :=
-    isClosed_eq ((wienerIntegralLp B hB T).continuous.comp (kernelCut htT).continuous)
+    isClosed_eq ((wienerIntegralLp B hB T).continuous.comp (kernelCut t).continuous)
       ((wienerIntegralLp B hB t).continuous.comp (kernelRestrict htT).continuous)
   refine (stepAssembly_denseRange T).induction_on (p := fun f ↦
-    wienerIntegralLp B hB T (kernelCut htT f) =
+    wienerIntegralLp B hB T (kernelCut t f) =
       wienerIntegralLp B hB t (kernelRestrict htT f)) f hcl fun x ↦ ?_
   induction x using Finsupp.induction_linear with
   | zero => simp

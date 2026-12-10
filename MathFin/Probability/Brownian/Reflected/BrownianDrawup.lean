@@ -224,7 +224,7 @@ theorem reflectedEndpoint_hasLaw (hB : IsBrownianReal B μ) (hm : ∀ t, Measura
     rw [gaussianReal_map_abs_real_Ici_of_nonpos _ ha']
     have hx : {ω | a ≤ reflectedEndpoint hc T ω} = univ := by
       ext ω
-      simp only [mem_setOf_eq, mem_univ, iff_true]
+      simp only [mem_ofPred_eq, mem_univ, iff_true]
       exact ha'.trans (reflection_nonneg (samplePath hc T ω) _).2
     rw [hx, probReal_univ]
 
