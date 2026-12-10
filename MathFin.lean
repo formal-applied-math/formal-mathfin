@@ -619,6 +619,7 @@ public import MathFin.Models.ModelFree.Spreads
 public import MathFin.Models.ModelFree.CallSpreadDigital
 public import MathFin.Models.BlackScholes.DeltaHedge
 public import MathFin.Models.LocalVol.Dupire
+public import MathFin.Models.LocalVol.DupireDiscounted
 -- The Heston 2D affine transform at the generator/PDE level: the rho-shifted Riccati
 -- closed forms, the pricing PDE, and the gated real-moment profile
 public import MathFin.Models.StochVol.Heston
