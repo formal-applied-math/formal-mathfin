@@ -113,7 +113,7 @@ theorem mertonCreditSpread_eq {V₀ F : ℝ} (hF : 0 < F) (r σ T : ℝ) :
 theorem mertonCreditSpread_nonneg {V₀ F : ℝ} (hV₀ : 0 < V₀) (hF : 0 < F) {σ T : ℝ} (hσ : 0 < σ)
     (hT : 0 < T) (r : ℝ) : 0 ≤ mertonCreditSpread V₀ F r σ T := by
   have hB : 0 < F * exp (-r * T) := by positivity
-  refine mul_nonneg_of_nonpos_of_nonpos (by simp [hT]) (log_nonpos ?_ ?_)
+  refine mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.2 (by positivity)) (log_nonpos ?_ ?_)
   · exact (div_pos (mertonDebtValue_pos hV₀ hF r σ T) hB).le
   · exact (div_le_one hB).2 (mertonDebtValue_le hV₀ hF hσ hT r)
 

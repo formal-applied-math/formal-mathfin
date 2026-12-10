@@ -845,6 +845,7 @@ public import MathFin.Models.Binomial.Market
 public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
 public import MathFin.Models.Rates.CMSContract
+public import MathFin.Models.Rates.CMSAdjustment
 public import MathFin.Models.Rates.ShortRate
 public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBond
