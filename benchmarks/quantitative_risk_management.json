@@ -129,6 +129,28 @@
       }
     },
     {
+      "id": "qrm-error-function",
+      "name": "The Error Function and its Inverse",
+      "description": "The error function erf(x) = 2Φ(√2 x) − 1, defined through the standard normal CDF Φ, equals (2/√π)∫₀ˣ e^{-t²} dt; with erfc := 2Φ(−√2 x) one has erf + erfc = 1; and erfinv(y) = Φ⁻¹((y+1)/2)/√2 is a two-sided inverse of erf on (−1, 1). The library also proves erf odd, strictly increasing and continuous with limits ±1 and derivative (2/√π)e^{-x²}.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Gaussian.ErrorFunction\n\nopen Set MathFin\n\n/-- The error function `erf x = 2 Φ(√2 x) − 1` is the integral `(2/√π) ∫₀ˣ e^{-t²} dt`, is\ncomplementary to `erfc`, and `erfinv` is its two-sided inverse on `(-1, 1)`. -/\ntheorem erf_integral_and_inverse :\n    (∀ x : ℝ, erf x = 2 / √Real.pi * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2)) ∧\n      (∀ x : ℝ, erf x + erfc x = 1) ∧\n      (∀ y ∈ Ioo (-1 : ℝ) 1, erf (erfinv y) = y) ∧ (∀ x : ℝ, erfinv (erf x) = x) :=\n  ⟨erf_eq_integral, erf_add_erfc, fun _ hy ↦ erf_erfinv hy, erfinv_erf⟩\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "NIST DLMF §7.2, §7.17",
+        "citations": [
+          {
+            "key": "DLMF",
+            "locator": "§7.2, §7.17"
+          }
+        ],
+        "difficulty": "basic",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, MathFin/Probability/Gaussian/ErrorFunction.lean. erf is defined from the library's Φ (the integral formula is the theorem erf_eq_integral, from the derivative of Φ), not as a separate object; Mathlib has no error function. The entry restates the integral formula, erf + erfc = 1 and the two inverse identities; oddness, monotonicity, limits and the derivative are further lemmas of the module. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-var-comonotone-additive",
       "name": "VaR Is Additive for Monotone Functions of a Common Factor",
       "description": "For a loss factor Z and monotone lower-semicontinuous f, g, VaR_α(f(Z) + g(Z)) = VaR_α(f(Z)) + VaR_α(g(Z)) for every α ∈ (0, 1) (comonotone additivity in its common-factor form).",

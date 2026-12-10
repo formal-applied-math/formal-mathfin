@@ -657,6 +657,15 @@ attribute [blueprint "def:standard-normal-cdf"
   prices, Greeks and Gaussian risk figures of the library are written in. -/)]
   MathFin.Phi
 
+attribute [blueprint "def:real-erf"
+  (title := "The error function erf, erfc and erfinv")
+  (statement := /-- $\operatorname{erf}(x) = 2\Phi(\sqrt2 x) - 1$, defined through the library's
+  normal distribution function, with $\operatorname{erfc} = 1 - \operatorname{erf}$ and
+  $\operatorname{erfinv}$ the inverse of $\operatorname{erf}$ on $(-1,1)$: odd, strictly
+  increasing, with limits $\pm1$ and derivative $\tfrac{2}{\sqrt\pi}e^{-x^2}$, so that
+  $\operatorname{erf}(x) = \tfrac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$. -/)]
+  MathFin.erf
+
 attribute [blueprint "thm:gaussian-quantile"
   (title := "Gaussian quantile function")
   (statement := /-- For $p \in (0,1)$ the $p$-quantile of $N(m, v)$ is $m +

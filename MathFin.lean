@@ -135,6 +135,7 @@ public import MathFin.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
 public import MathFin.Probability.Laws.Quantile
+public import MathFin.Probability.Gaussian.ErrorFunction
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
