@@ -7,6 +7,7 @@ module
 
 public import MathFin.Pricing.FTAP.TikhonovPotential
 public import MathFin.Probability.Analysis.MeasurableCluster
+public import Mathlib.Probability.Kernel.Defs
 
 /-!
 # The fibre analysis of the conditional one-period theorem
@@ -72,7 +73,7 @@ lemma integrable_id_of_norm_le_one {ρ : Measure F} [IsProbabilityMeasure ρ]
     (by filter_upwards [h] with y hy; simpa using hy)
 
 /-- The first-order map `θ ↦ ∫ σ⟪θ, y⟫ • y ∂ρ` is continuous. -/
-lemma continuous_integral_logistic_smul {ρ : Measure F} (hρ : Integrable (fun y : F ↦ y) ρ) :
+lemma continuous_integral_logistic_smul {ρ : Measure F} [IsProbabilityMeasure ρ] (hρ : Integrable (fun y : F ↦ y) ρ) :
     Continuous fun θ : F ↦ ∫ y, logistic (inner ℝ θ y) • y ∂ρ :=
   continuous_of_dominated (bound := fun y ↦ ‖y‖)
     (fun θ ↦ (integrable_logistic_smul hρ θ).aestronglyMeasurable)
