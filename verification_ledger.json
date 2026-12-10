@@ -1413,9 +1413,9 @@
     "mf-bounded-law-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "69ca316884a42c70a0ec518a1bdc10727cdf4b4da39ac4856263b6eec07b6248",
-      "verified_at_commit": "60eb350"
+      "elapsed_s": 4.1,
+      "input_hash": "fe5e5a286e105ffaf64462f406fa93aa0d0ea735e068bad138437343d623e7c7",
+      "verified_at_commit": "2c2b3cb"
     },
     "mf-box-spread-identity": {
       "benchmark_file": "black_scholes.json",
