@@ -7,6 +7,7 @@ module
 
 public import MathFin.Choice.Performance.Ratios
 public import MathFin.Choice.Portfolio.CAPMEquilibrium
+public import MathFin.Choice.Portfolio.CovariancePSD
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Probability.Moments.Covariance
