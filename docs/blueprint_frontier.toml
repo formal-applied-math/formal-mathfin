@@ -548,6 +548,7 @@ title = "Dupire local volatility"
 statement = "If call prices C(T,K) are sufficiently smooth in the maturity T and the strike K, then the local volatility consistent with them is determined by σ²(T,K) = (∂_T C + rK ∂_K C)/(½K² ∂²_K C)."
 uses = ["thm:bs-pde", "thm:feynman-kac-variable-coefficient", "thm:dupire-zero-rates"]
 core = ["mf-dupire-local-vol"]
+lean = "MathFinFrontier.dupire_discounted"
 area = "valuation/volatility"
 family = "volatility"
 
