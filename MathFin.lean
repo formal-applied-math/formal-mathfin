@@ -221,6 +221,8 @@ public import MathFin.Probability.Brownian.SDE.SDEPathwise
 public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
 -- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
 public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+-- Feynman–Kac for the library's Lipschitz SDE solution
+public import MathFin.Probability.Brownian.SDE.FeynmanKacSDE
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)

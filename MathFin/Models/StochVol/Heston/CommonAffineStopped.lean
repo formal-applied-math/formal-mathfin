@@ -54,6 +54,7 @@ open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
   MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonRiemann
         MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada
   MathFin.FilteredIto.CommonOptional MathFin.Heston.CommonHestonIto MathFin.Heston.CommonAffine
+  MathFin.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure

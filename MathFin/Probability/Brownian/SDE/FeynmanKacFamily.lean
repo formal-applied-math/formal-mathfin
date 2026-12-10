@@ -93,13 +93,15 @@ theorem hasFDerivAt_discount (r : ℝ) (c : ι) (z : ι → ℝ) :
   ((hasFDerivAt_apply c z).const_mul (-r)).exp
 
 theorem contDiff_discount (r : ℝ) (c : ι) {n : WithTop ℕ∞} : ContDiff ℝ n (discount r c) :=
-  Real.contDiff_exp.comp (contDiff_const.mul (contDiff_apply ℝ ℝ c))
+  Real.contDiff_exp.comp (contDiff_const.mul
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) c).contDiff)
 
 theorem pd_mul {g h : (ι → ℝ) → ℝ} {z : ι → ℝ} (hg : DifferentiableAt ℝ g z)
     (hh : DifferentiableAt ℝ h z) (i : ι) :
     pd (fun w ↦ g w * h w) i z = g z * pd h i z + h z * pd g i z := by
-  simp only [pd, (hg.hasFDerivAt.mul hh.hasFDerivAt).fderiv, ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.smul_apply, smul_eq_mul]
+  simp only [pd]
+  rw [(hg.hasFDerivAt.mul hh.hasFDerivAt).fderiv]
+  simp
 
 theorem pd_discount (r : ℝ) (c i : ι) (z : ι → ℝ) :
     pd (discount r c) i z = if i = c then -r * discount r c z else 0 := by
@@ -239,7 +241,7 @@ theorem integral_eq_of_generator_eq_zero
     · filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont] with ω hc
       have hgc : ContinuousOn (fun t ↦ ∑ i, |Y i t ω|) (Set.Icc 0 T) :=
         continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
-      have h := (tendsto_add_atTop_nat N₀).eventually (eventually_exitTime_eq hgc)
+      have h := (tendsto_add_atTop_nat N₀).eventually (eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc)
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [h] with k hk
       simp only [hG]
