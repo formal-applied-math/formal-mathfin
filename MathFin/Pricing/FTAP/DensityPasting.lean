@@ -31,8 +31,9 @@ bounded folds into the position of any later period. Only then is the total mass
 (`exists_isEMM_of_onePeriodDensities`).
 
 That conditional one-period no arbitrage *produces* such densities is the remaining step of the
-Dalang–Morton–Willinger theorem. For one real asset it is proved in `OneAssetDMW.lean`; for
-`d > 1` assets it is the hypothesis of `DalangMortonWillinger.lean`.
+Dalang–Morton–Willinger theorem, proved for a price in any finite-dimensional inner product space
+in `ConditionalOnePeriod.lean` (`exists_isOnePeriodDensity`) and assembled in
+`DalangMortonWillinger.lean`.
 
 ## Main definitions
 

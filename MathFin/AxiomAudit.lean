@@ -3417,11 +3417,7 @@ end MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.SVI.exists_market_of_butterflyFreeFormula
 
-/-! ### Dalang–Morton–Willinger for one asset on a general space (`OneAssetDMW.lean`) -/
-
-/-- info: 'MathFin.exists_weight_of_noArbitrage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.exists_weight_of_noArbitrage
+/-! ### The market FTAP on a general space -/
 
 /-- info: 'MathFin.Market.noArbitrage_iff_exists_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

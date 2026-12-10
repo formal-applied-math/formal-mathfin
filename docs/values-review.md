@@ -131,7 +131,7 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
-## 2026-12-10 — corpus 1113, modules 1062 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
+## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
 Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and
 4+7 with the standing first pass. Half A was Probability and Pricing; half B was Models, Risk, Choice,
@@ -176,7 +176,9 @@ Each place below said more than its statement, and each was fixed:
   - It is retitled. The four frontier nodes that needed a continuous adapted solution now use
     `thm:sde-continuous-solution`.
 - **The one-asset weight.** `OneAssetDMW` said the one-period weight *is* `E[X⁻|m]/(E[X⁺|m] +
-  E[X⁻|m])`. The statement asserts existence, and the docstring now says the proof constructs it.
+  E[X⁻|m])`, but the statement asserts only existence. That is `exists_isOnePeriodDensity` at
+  `F = ℝ`, and nothing consumed the module once the one-asset theorem became the general one's
+  case, so it was retired (see the upgrades).
 - **Corpus names and descriptions (nine).**
   - Two entry names were changed because the statements are narrower:
     - `pp-thm-3.3.9` and `pp-thm-3.3.10` are now named for the fixed-time marginal they prove.
@@ -208,7 +210,9 @@ Each place below said more than its statement, and each was fixed:
      `MonteCarloGreeks` is gone.
    - `stoppedValue_natCast` had four inline proofs and is now one lemma.
    - `OneAsset.noArbitrage_iff_exists_isEMM` was the general Dalang–Morton–Willinger at `F = ℝ`
-     and is gone; `mf-dmw-one-asset` cites the general theorem.
+     and is gone; `mf-dmw-one-asset` cites the general theorem. The rest of `OneAssetDMW`, the
+     one-period weight by balancing conditional means, asserted only what
+     `exists_isOnePeriodDensity` gives at `F = ℝ` and had no consumer; the module is retired.
    - Doob's L² bound up to a band (`ItoBandMaximal`) copied `lintegral_enorm_path_le` with one
      parameter changed. The `CommonPathCLM` lemmas now take the horizon, and the module is gone.
    - `hasLaw_neg_gaussianReal` and `integrable_id_of_norm_le_one` were wrappers over Mathlib and
@@ -268,7 +272,7 @@ All in #763, ranked:
 8. The survival aliases and Thiele. [#763]
 9. The reflected layer's grids and regulator transcription. [#763]
 10. The variance-optimal hedge on Mathlib's projection. [#763]
-11. `OneAssetDMW`'s explicit weight. [#763]
+11. `OneAssetDMW`'s explicit weight. [retired: the module is removed; an explicit one-asset weight returns only as a statement that names the formula]
 12. Smaller register items. [#763]
 13. Larger mathematics: CAPM from market clearing, multi-period Kyle, the callable bond as
     straight less Bermudan, the vector reflected SDE (#702). [#763]
