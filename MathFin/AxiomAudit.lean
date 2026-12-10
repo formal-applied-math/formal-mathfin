@@ -4265,3 +4265,18 @@ Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoIntegralProcessGeneral.itoProcess_ae_eq
+
+/-! ### Girsanov under Novikov's condition; the EMM of a predictable θ (#311, #40)
+
+`girsanov_of_novikov` is Girsanov's theorem for a predictable θ under Novikov's condition at the
+horizon; `discounted_isEMM_of_novikov` is the equivalent martingale measure it gives. -/
+
+/-- info: 'MathFin.girsanov_of_novikov' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.girsanov_of_novikov
+
+/-- info: 'MathFin.discounted_isEMM_of_novikov' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.discounted_isEMM_of_novikov

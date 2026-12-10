@@ -63,7 +63,7 @@ With the terminal condition `u(T, ·) = g` this is the Feynman–Kac representat
 ## Tags
 
 Feynman–Kac formula, backward Kolmogorov equation, parabolic PDE, local volatility,
-Itô process, verification theorem, MSC 60H30, MSC 35K10, JEL C65
+Itô process, verification theorem, MSC 60H30, MSC 35K10, JEL C02
 -/
 
 @[expose] public section
