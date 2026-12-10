@@ -813,6 +813,13 @@ def itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ j, itoContinuousMod T (hB.filtered j).measurable_eval (φ j) t ω
 
+/-- On two members the martingale part is the sum of the two continuous Itô integrals. -/
+lemma itoFamilyMod_pair {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
+    (φ : Fin 2 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) :
+    itoFamilyMod hP T φ t ω = itoContinuousMod T hP.left.measurable_eval (φ 0) t ω
+      + itoContinuousMod T hP.right.measurable_eval (φ 1) t ω :=
+  Fin.sum_univ_two _
+
 lemma gridIncr_itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (n j : ℕ)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (ω : Ω) :
     gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω) =

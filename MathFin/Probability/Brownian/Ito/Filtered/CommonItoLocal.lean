@@ -50,6 +50,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
       MathFin.FilteredIto.CommonIntegral MathFin.FilteredIto.CommonContinuous
       MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonOptional
+      MathFin.FilteredIto.CommonRiemann
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure

@@ -226,7 +226,7 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
       itoContinuousMod_smul_ae hP.left hBc p.rho Hx,
       itoContinuousMod_smul_ae hP.right hZc (orthogonalWeight p.rho) Hx]
       with ω hX hV h0B h0Z hW hsB hsZ i t ht
-    simp only [itoFamilyMod, Fin.sum_univ_two]
+    rw [itoFamilyMod_pair hP]
     fin_cases i
     · show (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
         + (itoContinuousMod T hP.left.measurable_eval

@@ -254,6 +254,7 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
           integrableOn_of_continuousOn (h1.mono (Set.Icc_subset_Icc le_rfl hs))
         have i2 : IntegrableOn (fun u ↦ a₂ u ω) (Set.Ioc 0 s) leb :=
           integrableOn_of_continuousOn (h2.mono (Set.Icc_subset_Icc le_rfl hs))
+        rw [itoFamilyMod_pair hP]
         show X₁ s ω - X₂ s ω = 0 + ∫ u in Set.Ioc 0 s, (a₁ u ω - a₂ u ω) ∂leb
           + (itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
           + itoContinuousMod T hP.right.measurable_eval
