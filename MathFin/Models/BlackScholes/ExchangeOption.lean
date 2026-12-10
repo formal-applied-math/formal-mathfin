@@ -207,8 +207,8 @@ This closes the price-level reduction. The exchange option, valued in the
 struck at `1` with zero rate and effective vol `σ`. The pricing primitive is
 `BSCallHyp` for the *ratio* — exactly the abstraction `bs_call_formula` takes
 for any underlying; here the underlying is `R`. Its construction from a joint two-GBM
-model, under an Esscher tilt not shown to be the `S²`-numeraire measure, is
-`MargrabeGrounding.lean`. -/
+model, under an Esscher tilt along the spread (not the `S²`-numeraire measure, which is
+`margrabe_exchange_price_numeraire`), is `MargrabeGrounding.lean`. -/
 
 /-- **Bridge**: standard BS `d₁` of the ratio `R₀ = S¹₀/S²₀` (strike `1`,
 zero rate) is the Margrabe `d₁`. -/

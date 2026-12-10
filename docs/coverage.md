@@ -1939,12 +1939,14 @@ split by area. What each bridge proves, by area:
   exchange payoff under the two-GBM model (`mf-margrabe-exchange-expected-payoff`), and the
   better-of-two option as the second asset plus Margrabe (`mf-better-of-two-closed-form`, #57), which makes
   Kirk at zero strike exact (`mf-kirk-zero-strike-margrabe`) and gives Stulz's call-on-max its
-  better-of-two limit (`mf-stulz-call-max-zero-strike`, `reduced_core`: Stulz for `K > 0` is not
-  derived); the geometric Asian price below the arithmetic expected payoff
+  better-of-two limit (`mf-stulz-call-max-zero-strike`, `reduced_core`), and Stulz's call on the maximum
+  for every strike `K > 0` as the discounted expected payoff (`mf-stulz-call-max-expected-payoff`);
+  Margrabe under the `S²`-numéraire measure (`mf-margrabe-numeraire-measure`); the geometric Asian price below the arithmetic expected payoff
   (`mf-asian-geom-price-le-arith`); barrier in–out parity at the Black–Scholes price
   (`mf-barrier-inout-parity-bs`); a lookback above the call (`mf-lookback-call-ge-bs-call`); basket
   moments in the joint lognormal model (`mf-basket-moment-match-single-asset`,
-  `mf-basket-lognormal-moments`); the chooser as an expected payoff (`mf-chooser-price-bs`);
+  `mf-basket-lognormal-moments`); the chooser as an expected payoff (`mf-chooser-price-bs`, and with its Markov step derived on a
+  Brownian filtration, `mf-chooser-brownian-markov`);
   Heynen–Kat at zero correlation as Black–Scholes times a barrier factor
   (`mf-heynen-kat-independent-bs-factor`, `reduced_core`); the normalised spread is standard normal
   (`mf-margrabe-normalized-spread-normal`); the GBM log return law (`mf-gbm-log-return-law`);
@@ -4988,6 +4990,28 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
+
+### Margrabe under the S²-numéraire measure, the chooser's Markov step, Stulz for every strike (2026-12-10)
+
+Three `full` entries in `exotic_options.json`. `mf-margrabe-numeraire-measure`:
+`MathFin.margrabe_exchange_price_numeraire` (`Models/BlackScholes/MargrabeGrounding.lean`) says that
+in the two-GBM model the measure `numeraireMeasure P e^{rT} S²_T 1 S²₀` is an equivalent probability
+measure and `S²₀·𝔼[max(S¹_T/S²_T − 1, 0)]` under it is Margrabe's price. For this,
+`exchangeOption_numeraire_price` was generalised from the bank account `B ≡ 1` to a reference
+numéraire `B` (`S²₀·𝔼^{Q^(S²)}[max(S¹/S²−1,0)] = B₀·𝔼^Q[max(S¹−S²,0)/B_T]`); the entry
+`mf-exchange-numeraire` restates it. `mf-chooser-brownian-markov`: `MathFin.integral_chooser_brownian`
+(`Models/BlackScholes/ChooserMarkov.lean`) writes the chooser as the call payoff on `{P_t ≤ C_t}` and
+the put payoff off it, on a filtered Brownian motion, and proves its discounted mean is
+`chooserPrice`. The conditional values of call and put given `𝓕_t` come from
+`condExp_call_eq_bsV`/`condExp_put_eq_bsPut`; the `𝓕_t`-measurable choice is handled by the new tower
+lemma `integral_indicator_add_indicator_compl_condExp` (`Probability/Martingales/MartingaleSetIntegral.lean`).
+`mf-chooser-price-bs`, which assumes that step, keeps its statement. `mf-stulz-call-max-expected-payoff`:
+`MathFin.stulz_call_max_price` (`Models/BlackScholes/StulzDerivation.lean`) proves
+`𝔼[e^{−rT}(max(S¹_T, S²_T) − K)⁺] = stulzCallMax S¹₀ S²₀ K r r r σ₁ σ₂ ρ T` for `K > 0`, from the Esscher shift of the
+standard bivariate normal law (`integral_esscher_bivariateNormalLaw`) and quadrants of unit-variance linear forms
+(`real_quadrant_bivariateNormalLaw`). Blueprint: `thm:margrabe-numeraire` tagged and removed from the frontier;
+`thm:two-asset-option-formulas` stays in the frontier, since Heynen–Kat and the call on the minimum are not derived.
+Not here: equal costs of carry `b = r` only, spread volatility `> 0`, the bank account deterministic.
 
 ## History
 

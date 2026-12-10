@@ -65,7 +65,9 @@ Gaussian pair being independent, `HasGaussianLaw.indepFun_of_covariance_eq_zero`
 
 ## References
 
-* [W. Margrabe, *The value of an option to exchange one asset for another*][Margrabe1978]
+* [H. Geman, N. El Karoui and J. C. Rochet, *Changes of numéraire, changes of probability measure
+  and option pricing*][GemanElKarouiRochet1995]
+* [W. Margrabe,*The value of an option to exchange one asset for another*][Margrabe1978]
 * [R. M. Stulz, *Options on the minimum or the maximum of two risky assets: analysis and
   applications*][Stulz1982]
 

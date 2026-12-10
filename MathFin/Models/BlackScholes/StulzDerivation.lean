@@ -14,15 +14,17 @@ public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 
 `StulzTwoAssetRainbow.lean` transcribes Stulz's closed form `stulzCallMax` for the call on the
 maximum of two correlated lognormal assets. Here it is derived: in the two-GBM model (the two
-drivers `(W₁, W₂)` jointly Gaussian standard normals of covariance `ρ`, `Sⁱ_T = bsTerminal Sⁱ₀ r σᵢ T Wᵢ`),
-for every strike `K > 0`, every `ρ` with `v := √(σ₁² + σ₂² − 2ρσ₁σ₂) > 0`,
+drivers `(W₁, W₂)` jointly Gaussian standard normals of covariance `ρ`,
+`Sⁱ_T = bsTerminal Sⁱ₀ r σᵢ T Wᵢ`), for every strike `K > 0` and every `ρ` with
+`v := √(σ₁² + σ₂² − 2ρσ₁σ₂) > 0`,
 
   `𝔼[e^{−rT}·(max(S¹_T, S²_T) − K)⁺] = stulzCallMax S¹₀ S²₀ K r r r σ₁ σ₂ ρ T`.
 
-The proof splits the payoff over the events `{S¹ ≥ K, S¹ ≥ S²}`, `{S² ≥ K, S² > S¹}` and the
-strike events, `(max(a, b) − K)⁺ = a·1{K ≤ a, b ≤ a} + b·1{K ≤ b} − b·1{K ≤ b, b ≤ a} −
-K·(1{K ≤ a} + 1{K ≤ b} − 1{K ≤ a, K ≤ b})` (`stulz_payoff_decomp`), so that every event is closed
-and no tie needs a null set. Each term is a bivariate normal probability:
+The proof splits the payoff over closed events, with `a = S¹_T`, `b = S²_T`:
+`(max(a, b) − K)⁺ = a·1{K ≤ a, b ≤ a} + b·1{K ≤ b} − b·1{K ≤ b, b ≤ a} −
+K·(1{K ≤ a} + 1{K ≤ b} − 1{K ≤ a, K ≤ b})` (the pointwise identity `hpt` in
+`integral_stulz_payoff`), so that no tie needs a null set. Each term is a bivariate normal
+probability:
 
 * the density `e^{σ₁√T·W₁ − σ₁²T/2}` carried by `e^{−rT}S¹_T/S¹₀` is an Esscher tilt along the
   first coordinate, which shifts the standard bivariate normal law by `(c, ρc)`
@@ -75,43 +77,42 @@ theorem bivariateNormalLaw_withDensity_esscher {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (
       = (bivariateNormalLaw ρ).map (fun p ↦ (p.1 + c, p.2 + ρ * c)) := by
   have hs2 : √(1 - ρ ^ 2) ^ 2 = 1 - ρ ^ 2 := Real.sq_sqrt (by linarith)
   have hch := measurable_choleskyPair ρ
-  have hg : Measurable fun p : ℝ × ℝ ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2)) :=
-    (Real.measurable_exp.comp (by fun_prop)).ennreal_ofReal
   have hfa (a : ℝ) : Measurable fun x : ℝ ↦ ENNReal.ofReal (Real.exp (a * x - a ^ 2 / 2)) :=
     (Real.measurable_exp.comp (by fun_prop)).ennreal_ofReal
+  set g : ℝ × ℝ → ℝ≥0∞ := fun p ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2)) with hgdef
+  have hg : Measurable g := (Real.measurable_exp.comp (by fun_prop)).ennreal_ofReal
   -- the density, read on the Cholesky factors, is a product of two one-dimensional tilts
-  have hdens : (fun p : ℝ × ℝ ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2))) ∘ choleskyPair ρ
+  have hdens : g ∘ choleskyPair ρ
       = fun z ↦ ENNReal.ofReal (Real.exp ((c * √(1 - ρ ^ 2)) * z.1 - (c * √(1 - ρ ^ 2)) ^ 2 / 2))
           * ENNReal.ofReal (Real.exp ((c * ρ) * z.2 - (c * ρ) ^ 2 / 2)) := by
     funext z
-    rw [Function.comp_apply, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
-      choleskyPair_apply]
+    simp only [g, Function.comp_apply]
+    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add, choleskyPair_apply]
     refine congrArg _ (congrArg _ ?_)
     linear_combination (c ^ 2 / 2) * hs2
-  -- a density factoring through the Cholesky map
-  have hmap : ((stdNormalPair.withDensity
-      ((fun p : ℝ × ℝ ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2))) ∘ choleskyPair ρ)).map
-        (choleskyPair ρ))
-      = (stdNormalPair.map (choleskyPair ρ)).withDensity
-          (fun p : ℝ × ℝ ↦ ENNReal.ofReal (Real.exp (c * p.1 - c ^ 2 / 2))) := by
-    ext s hs
-    rw [Measure.map_apply hch hs, withDensity_apply _ (hch hs), withDensity_apply _ hs,
-      setLIntegral_map hs hg hch]
-    rfl
+  have hprod : stdNormalPair.withDensity (g ∘ choleskyPair ρ)
+      = (gaussianReal (c * √(1 - ρ ^ 2)) 1).prod (gaussianReal (c * ρ) 1) := by
+    rw [hdens, stdNormalPair, ← prod_withDensity (hfa _) (hfa _),
+      gaussianReal_withDensity_esscher, gaussianReal_withDensity_esscher]
   have hshift (a b : ℝ) :
-      (gaussianReal a 1).prod (gaussianReal b 1) = stdNormalPair.map (Prod.map (· + a) (· + b)) := by
+      (gaussianReal a 1).prod (gaussianReal b 1)
+        = stdNormalPair.map (Prod.map (· + a) (· + b)) := by
     rw [stdNormalPair, ← Measure.map_prod_map _ _ (by fun_prop) (by fun_prop),
       gaussianReal_map_add_const, gaussianReal_map_add_const, zero_add, zero_add]
-  rw [bivariateNormalLaw, ← hmap, hdens, stdNormalPair,
-    ← Measure.prod_withDensity (hfa _) (hfa _), gaussianReal_withDensity_esscher,
-    gaussianReal_withDensity_esscher, ← stdNormalPair, hshift,
-    Measure.map_map hch (by fun_prop), Measure.map_map (by fun_prop) hch]
-  congr 1
-  funext z
-  simp only [Function.comp_apply, Prod.map, choleskyPair_apply, Prod.mk.injEq]
-  constructor
-  · linear_combination c * hs2
-  · ring
+  calc (bivariateNormalLaw ρ).withDensity g
+      = (stdNormalPair.withDensity (g ∘ choleskyPair ρ)).map (choleskyPair ρ) :=
+        (map_withDensity_comp _ hch hg).symm
+    _ = (stdNormalPair.map (Prod.map (· + c * √(1 - ρ ^ 2)) (· + c * ρ))).map (choleskyPair ρ) := by
+        rw [hprod, hshift]
+    _ = (bivariateNormalLaw ρ).map (fun p ↦ (p.1 + c, p.2 + ρ * c)) := by
+        rw [bivariateNormalLaw, Measure.map_map hch (by fun_prop),
+          Measure.map_map (by fun_prop) hch]
+        congr 1
+        funext z
+        simp only [Function.comp_apply, Prod.map, choleskyPair_apply, Prod.mk.injEq]
+        constructor
+        · linear_combination c * hs2
+        · ring
 
 /-- **The Esscher identity for the standard bivariate normal law**: for `ρ² ≤ 1`, any `c` and any
 `f`,
@@ -147,7 +148,8 @@ theorem integral_esscher_indicator {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) {E 
       = (bivariateNormalLaw ρ).real {q | (q.1 + c, q.2 + ρ * c) ∈ E} := by
   have hE' : MeasurableSet {q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E} :=
     (show Measurable fun q : ℝ × ℝ ↦ (q.1 + c, q.2 + ρ * c) by fun_prop) hE
-  rw [← integral_indicator_one hE', ← integral_esscher_bivariateNormalLaw hρ c]
+  rw [← integral_indicator_one hE', ← integral_esscher_bivariateNormalLaw hρ c
+    ({q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E}.indicator 1)]
   refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
   simp only [Set.indicator_apply, Set.mem_setOf_eq, sub_add_cancel, Prod.mk.eta, Pi.one_apply]
 
@@ -182,7 +184,7 @@ theorem map_bivariateNormalLaw_linear {ρ ρ' a₁ b₁ a₂ b₂ : ℝ} (hρ : 
     simpa only [ContinuousLinearMap.prod_apply, ContinuousLinearMap.add_apply,
       ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
       smul_eq_mul] using
-      (IsGaussian.hasGaussianLaw_id (μ := bivariateNormalLaw ρ)).map_fun
+      hUV.map_fun
         ((a₁ • ContinuousLinearMap.fst ℝ ℝ ℝ + b₁ • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
           (a₂ • ContinuousLinearMap.fst ℝ ℝ ℝ + b₂ • ContinuousLinearMap.snd ℝ ℝ ℝ))
   have hcov' : cov[fun p : ℝ × ℝ ↦ a₁ * p.1 + b₁ * p.2, fun p : ℝ × ℝ ↦ a₂ * p.1 + b₂ * p.2;
@@ -222,7 +224,7 @@ theorem real_halfplane_bivariateNormalLaw {ρ a₁ b₁ : ℝ} (hρ : ρ ^ 2 ≤
 lemma bsTerminal_eq_exp {S : ℝ} (hS : 0 < S) (r σ T w : ℝ) :
     bsTerminal S r σ T w = Real.exp (Real.log S + ((r - σ ^ 2 / 2) * T + σ * Real.sqrt T * w)) := by
   unfold bsTerminal
-  rw [Real.exp_add, Real.exp_log hS]
+  rw [Real.exp_add (Real.log S), Real.exp_log hS, Real.exp_add]
 
 /-- **The strike event after the shift by `σ√T`**: `K ≤ S_T` at the driver `u + σ√T` iff
 `−u ≤ y`, with `y = (log(S/K) + (r + σ²/2)T)/(σ√T)` the Black–Scholes `d₁`
@@ -233,7 +235,8 @@ lemma le_bsTerminal_shift_iff {S K r σ T : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ 
   have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 hT
   have hss : Real.sqrt T * Real.sqrt T = T := Real.mul_self_sqrt hT.le
   have hσs : 0 < σ * Real.sqrt T := mul_pos hσ hs
-  have hmul : σ * Real.sqrt T * (σ * Real.sqrt T) = σ ^ 2 * T := by rw [← hss]; ring
+  have hmul : σ * Real.sqrt T * (σ * Real.sqrt T) = σ ^ 2 * T := by
+    linear_combination σ ^ 2 * hss
   rw [bsTerminal_eq_exp hS, ← Real.log_le_iff_le_exp hK, stulzY1, le_div_iff₀ hσs,
     Real.log_div hS.ne' hK.ne']
   constructor <;> intro h <;> linarith [hmul]
@@ -251,13 +254,14 @@ lemma bsTerminal_le_shift_iff {S1 S2 r σ1 σ2 ρ T v : ℝ} (hS1 : 0 < S1) (hS2
   have hss : Real.sqrt T * Real.sqrt T = T := Real.mul_self_sqrt hT.le
   have hvs : 0 < v * Real.sqrt T := mul_pos hv hs
   have hvne : v ≠ 0 := hv.ne'
-  have h11 : σ1 * Real.sqrt T * (σ1 * Real.sqrt T) = σ1 ^ 2 * T := by rw [← hss]; ring
+  have h11 : σ1 * Real.sqrt T * (σ1 * Real.sqrt T) = σ1 ^ 2 * T := by
+    linear_combination σ1 ^ 2 * hss
   have h12 : σ2 * Real.sqrt T * (ρ * (σ1 * Real.sqrt T)) = ρ * σ1 * σ2 * T := by
-    rw [← hss]; ring
+    linear_combination ρ * σ1 * σ2 * hss
   have hvT : v ^ 2 * T = (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2) * T := by rw [hv2]
   have e1 : ((-σ1 / v) * u + (σ2 / v) * w) * (v * Real.sqrt T)
       = Real.sqrt T * (-σ1 * u + σ2 * w) := by
-    field_simp
+    field_simp <;> ring
   rw [bsTerminal_eq_exp hS2, bsTerminal_eq_exp hS1, Real.exp_le_exp, le_div_iff₀ hvs, e1,
     Real.log_div hS1.ne' hS2.ne']
   constructor <;> intro h <;> linarith [h11, h12, hvT]
@@ -274,13 +278,14 @@ lemma bsTerminal_ge_shift_iff {S1 S2 r σ1 σ2 ρ T v : ℝ} (hS1 : 0 < S1) (hS2
   have hss : Real.sqrt T * Real.sqrt T = T := Real.mul_self_sqrt hT.le
   have hvs : 0 < v * Real.sqrt T := mul_pos hv hs
   have hvne : v ≠ 0 := hv.ne'
-  have h11 : σ1 * Real.sqrt T * (σ1 * Real.sqrt T) = σ1 ^ 2 * T := by rw [← hss]; ring
+  have h11 : σ1 * Real.sqrt T * (σ1 * Real.sqrt T) = σ1 ^ 2 * T := by
+    linear_combination σ1 ^ 2 * hss
   have h12 : σ2 * Real.sqrt T * (ρ * (σ1 * Real.sqrt T)) = ρ * σ1 * σ2 * T := by
-    rw [← hss]; ring
+    linear_combination ρ * σ1 * σ2 * hss
   have hvT : v ^ 2 * T = (σ1 ^ 2 + σ2 ^ 2 - 2 * ρ * σ1 * σ2) * T := by rw [hv2]
   have e1 : ((σ1 / v) * u + (-σ2 / v) * w) * (v * Real.sqrt T)
       = Real.sqrt T * (σ1 * u - σ2 * w) := by
-    field_simp
+    field_simp <;> ring
   rw [bsTerminal_eq_exp hS1, bsTerminal_eq_exp hS2, Real.exp_le_exp, ← neg_div,
     le_div_iff₀ hvs, e1, Real.log_div hS1.ne' hS2.ne']
   constructor <;> intro h <;> linarith [h11, h12, hvT]
@@ -303,7 +308,7 @@ theorem integral_indicator_bsTerminal_fst {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S r �
     unfold bsTerminal
     rw [mul_left_comm, ← Real.exp_add]
     refine congrArg _ (congrArg _ ?_)
-    linear_combination (-1 / 2) * hc2
+    linear_combination (1 / 2) * hc2
   calc ∫ p, E.indicator (fun p ↦ Real.exp (-(r * T)) * bsTerminal S r σ T p.1) p
           ∂bivariateNormalLaw ρ
       = ∫ p, S * (Real.exp (σ * Real.sqrt T * p.1 - (σ * Real.sqrt T) ^ 2 / 2)
@@ -442,7 +447,7 @@ lemma real_strike_fst {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S K r σ T : ℝ} (hS : 0
   rw [← real_halfplane_bivariateNormalLaw (a₁ := -1) (b₁ := 0) hρ (by norm_num)]
   congr 1
   ext p
-  have h := le_bsTerminal_shift_iff hS hK hσ hT (p.1 - σ * Real.sqrt T)
+  have h := le_bsTerminal_shift_iff (r := r) hS hK hσ hT (p.1 - σ * Real.sqrt T)
   rw [sub_add_cancel] at h
   simp only [Set.mem_setOf_eq]
   rw [h]
@@ -516,8 +521,12 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     split_ifs <;> first
       | (exfalso; linarith)
       | ring
-      | (obtain rfl : a = b := by linarith
-         ring)
+      | (have e : a = K := by linarith
+         rw [e]; ring)
+      | (have e : b = K := by linarith
+         rw [e]; ring)
+      | (have e : a = b := by linarith
+         rw [e]; ring)
   have hi1 := hfa.indicator hE1
   have hi2 := hfb.indicator hE2
   have hi3 := hfb.indicator hE3
@@ -563,7 +572,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     rw [← integral_stulz_first_strike hρ hS2 hK hσ2 hT (r := r),
       ← integral_swap_bivariateNormalLaw hρ]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
-    simp only [Set.indicator_apply, Set.mem_setOf_eq, Prod.fst_swap]
+    simp only [Set.indicator_apply, Set.mem_setOf_eq, Prod.fst_swap, Prod.snd_swap]
   have t3 : ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2 ∧
         bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1}.indicator
       (fun p ↦ Real.exp (-(r * T)) * bsTerminal S2 r σ2 T p.2) p ∂bivariateNormalLaw ρ
@@ -577,10 +586,12 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
   have p1 := real_strike_fst hρ hS1 hK hσ1 hT (r := r)
   have p2 : (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}
       = Phi (stulzY1 S2 K r σ2 T - σ2 * Real.sqrt T) := by
-    rw [← real_strike_fst hρ hS2 hK hσ2 hT (r := r), ← map_measureReal_apply measurable_swap
-      (measurableSet_le measurable_const (measurable_bsTerminal_fst S2 r σ2 T)),
+    rw [← real_strike_fst hρ hS2 hK hσ2 hT (r := r),
+      show {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}
+        = Prod.swap ⁻¹' {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.1} from rfl,
+      ← map_measureReal_apply measurable_swap
+        (measurableSet_le measurable_const (measurable_bsTerminal_fst S2 r σ2 T)),
       bivariateNormalLaw_map_swap hρ]
-    rfl
   have p12 : (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
       K ≤ bsTerminal S2 r σ2 T p.2}
       = bivariateNormalCDF (stulzY1 S1 K r σ1 T - σ1 * Real.sqrt T)
@@ -601,7 +612,8 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
       = -((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)) + v * Real.sqrt T := by
     have hl : Real.log (S2 / S1) = -Real.log (S1 / S2) := by
       rw [← Real.log_inv, inv_div]
-    have hvv : v * Real.sqrt T * (v * Real.sqrt T) = v ^ 2 * T := by rw [← hss]; ring
+    have hvv : v * Real.sqrt T * (v * Real.sqrt T) = v ^ 2 * T := by
+      linear_combination v ^ 2 * hss
     have key : -Real.log (S1 / S2) + v ^ 2 / 2 * T
         = -(Real.log (S1 / S2) + v ^ 2 / 2 * T) + v * Real.sqrt T * (v * Real.sqrt T) := by
       rw [hvv]; ring

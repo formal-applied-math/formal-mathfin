@@ -88,13 +88,17 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
   have hput := IsFilteredPreBrownian.condExp_put_eq_bsPut (P := P) (𝓕 := 𝓕) (B := B) (r := r)
     hS hK hσ htT
   rw [hτ] at hcall hput
-  replace hput := hput.trans (ae_of_all _ fun ω ↦ by simp only [bsP, neg_mul])
+  replace hput : P[fun ω ↦ rexp (-r * ((T : ℝ) - t)) *
+        max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0 | 𝓕 t]
+      =ᵐ[P] fun ω ↦ bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) ((T : ℝ) - t) :=
+    hput.trans (ae_of_all _ fun ω ↦ by simp only [bsP, neg_mul])
   -- the spot at a positive date is `bsTerminal` of the standardised Brownian value
   have hyp {u : ℝ≥0} (hu : 0 < (u : ℝ)) :
       BSCallHyp P S_0 K r σ u (fun ω ↦ B u ω / Real.sqrt u) := by
     simpa using BSCallHyp.of_isPreBrownian P B hB.toIsPreBrownianReal hS hK hσ hu
   have hSu {u : ℝ≥0} (hu : 0 < (u : ℝ)) (ω : Ω) :
-      bsTerminal S_0 r σ u (B u ω / Real.sqrt u) = S_0 * rexp ((r - σ ^ 2 / 2) * u + σ * B u ω) := by
+      bsTerminal S_0 r σ u (B u ω / Real.sqrt u)
+        = S_0 * rexp ((r - σ ^ 2 / 2) * u + σ * B u ω) := by
     simpa using bsTerminal_via_brownian B (S_0 := S_0) (r := r) (σ := σ) hu ω
   have hST : Integrable (fun ω ↦ S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) P :=
     (integrable_bsTerminal (hyp hT').Z_law S_0 r σ T).congr (ae_of_all _ (hSu hT'))
