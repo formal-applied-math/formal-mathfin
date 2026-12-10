@@ -190,7 +190,7 @@ the factor integrals is the modelling bridge (linearity of the Wiener integral
 under the kernel merge), cited, not derived, as for `vasicekIntegratedRate` and
 `gsrIntegratedRate`. -/
 noncomputable def twoFactorIntegratedRate {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {B₁ B₂ : ℝ≥0 → Ω → ℝ}
+    {μ : Measure Ω} {B₁ B₂ : ℝ≥0 → Ω → ℝ}
     (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (x₀ θx σx y₀ θy σy ρ : ℝ) {κ₁ κ₂ : ℝ} (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂)
     (T : ℝ≥0) (ω : Ω) : ℝ :=

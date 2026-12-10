@@ -58,6 +58,10 @@ a genuinely stochastic discount factor, which this file does not build.
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 6
   §6.2, Example 6.3, eq. (6.14)–(6.16) — the printed form of `d₁`, `d₂` and the
   two drift shifts, verified against the chapter PDF.
+* [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*,
+  2nd ed.][BrigoMercurio2006], sec. 3.4 — the two-factor Gaussian model whose
+  numeraire seam this file and its companion module
+  (`MathFin/Models/Rates/TwoFactorShortRate.lean`) formalize.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*, 11th ed.][Hull], ch. 14
   (correlated Wiener processes; the slide deck's text run carries no printed
   formulas — the printed forms above are taken from Bagaria).
@@ -90,16 +94,6 @@ alone. -/
 noncomputable def bsd2Bond (S_0 K r σ σ₂ ρ T : ℝ) : ℝ :=
   bsd2 S_0 K r σ T + σ₂ * ρ * Real.sqrt T
 
-/-- The two loading squares of the bond's driver sum to the bond variance: with
-`ρ² ≤ 1`, `(σ₂ρ√T)² + (σ₂√(1−ρ²)√T)² = σ₂²T` — the normalization that makes the
-exponential tilt a probability density. -/
-private lemma loading_sq {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {T : ℝ} (hT : 0 ≤ T) (σ₂ : ℝ) :
-    (σ₂ * ρ * Real.sqrt T) ^ 2 + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2
-      = σ₂ ^ 2 * T := by
-  simp only [mul_pow, Real.sq_sqrt hT,
-    Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2)]
-  ring
-
 /-- The **tilted tail integral over an independent standard pair**: the weight
 `exp(c + aZ + bZ')` on the half-line `Z > cut` integrates to
 `e^{c + (a²+b²)/2}·Φ(a − cut)`. The inner integral against `Z'` is the full
@@ -108,7 +102,7 @@ completing-the-square tail (`integral_exp_mul_gaussianPDFReal_Ioi`), and the two
 split by the independence of `Z` and `Z'`. This is the one Gaussian computation
 of the file. -/
 private lemma integral_indicator_tilt_indep {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {Z Z' : Ω → ℝ}
+    {μ : Measure Ω} {Z Z' : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) μ) (hZ' : HasLaw Z' (gaussianReal 0 1) μ)
     (hindep : IndepFun Z Z' μ) (c a b cut : ℝ) :
     ∫ ω, (Set.Ioi cut).indicator (fun z ↦ Real.exp (c + a * z + b * Z' ω)) (Z ω) ∂μ
@@ -173,9 +167,9 @@ private lemma integral_indicator_tilt_indep {Ω : Type*} {mΩ : MeasurableSpace 
 
 /-- **The lognormal bond's drift is the short rate**: `𝔼[e^{−rT}·B_T] = 1`, for
 every real bond volatility `σ₂` — the exponential tilt `e^{−rT}·B_T` is a
-probability density (`integral_exp_affine_indep` and `loading_sq`). -/
+probability density (`integral_exp_affine_indep`). -/
 theorem bsBondTerminal_mean_one {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {Z Z' : Ω → ℝ}
+    {μ : Measure Ω} {Z Z' : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) μ) (hZ' : HasLaw Z' (gaussianReal 0 1) μ)
     (hZm : Measurable Z) (hZ'm : Measurable Z') (hindep : IndepFun Z Z' μ)
     (r σ₂ ρ T : ℝ) (hT : 0 < T) (hρ : ρ ^ 2 ≤ 1) :
@@ -197,7 +191,10 @@ theorem bsBondTerminal_mean_one {Ω : Type*} {mΩ : MeasurableSpace Ω}
       + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2 / 2 = 0 := by
     have h2 : (σ₂ * ρ * Real.sqrt T) ^ 2 / 2
         + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2 / 2 = σ₂ ^ 2 * T / 2 := by
-      rw [← add_div, loading_sq hρ hT.le σ₂]
+      rw [← add_div]
+      simp only [mul_pow, Real.sq_sqrt hT.le,
+        Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2)]
+      ring
     linarith
   rw [hpt, integral_exp_affine_indep hZ hZ' hZm hZ'm hindep
     (-(σ₂ ^ 2 * T / 2)) (σ₂ * ρ * Real.sqrt T)
@@ -213,7 +210,7 @@ ordinary risk-neutral exercise probability. The stock's volatility `σ` is the o
 volatility in `d₂`: `σ₂` and `ρ` enter through the covariance drift alone
 (Bagaria, Example 6.3, eq. (6.14)–(6.16)). -/
 theorem bondNumeraire_exercise_probability
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     {Z Z' : Ω → ℝ}
     (hZ : HasLaw Z (gaussianReal 0 1) μ) (hZ' : HasLaw Z' (gaussianReal 0 1) μ)
     (hindep : IndepFun Z Z' μ)
@@ -260,10 +257,16 @@ theorem bondNumeraire_exercise_probability
   rw [integral_indicator_tilt_indep hZ hZ' hindep (-(σ₂ ^ 2 * T / 2))
     (σ₂ * ρ * Real.sqrt T) (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T)
     (-bsd2 S_0 K r σ T)]
-  rw [show ((σ₂ * ρ * Real.sqrt T) ^ 2
-        + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2) / 2 = σ₂ ^ 2 * T / 2 from
-    by rw [← loading_sq hρ hT.le σ₂]]
-  rw [show (-(σ₂ ^ 2 * T / 2) + σ₂ ^ 2 * T / 2) = 0 from by ring, Real.exp_zero, one_mul]
+  have hfrac : ((σ₂ * ρ * Real.sqrt T) ^ 2
+      + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2) / 2 = σ₂ ^ 2 * T / 2 := by
+    have hsq : (σ₂ * ρ * Real.sqrt T) ^ 2
+        + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2 = σ₂ ^ 2 * T := by
+      simp only [mul_pow, Real.sq_sqrt hT.le,
+        Real.sq_sqrt (by linarith : (0 : ℝ) ≤ 1 - ρ ^ 2)]
+      ring
+    rw [hsq]
+  rw [hfrac, show (-(σ₂ ^ 2 * T / 2) + σ₂ ^ 2 * T / 2) = 0 from by ring, Real.exp_zero,
+    one_mul]
   congr 1
   rw [bsd2Bond]
   ring

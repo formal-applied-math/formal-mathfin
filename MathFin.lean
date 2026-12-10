@@ -704,6 +704,7 @@ public import MathFin.Models.Binomial.CRRDigital
 public import MathFin.Models.BlackScholes.RiskNeutralProbabilities
 -- Phase 22: delta as stock-numeraire probability (Φ(d_1) = Q^(S)(S_T > K))
 public import MathFin.Models.BlackScholes.StockNumeraire
+public import MathFin.Models.BlackScholes.BondNumeraire
 -- Phase 24: powered call closed form via reduction to BS-call (effective spot/vol)
 public import MathFin.Models.BlackScholes.PowerCall
 -- BS-family Garman normal form (`V = A·Φ(d_1) − K·DF·Φ(d_2)`): the single
@@ -845,6 +846,7 @@ public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
 public import MathFin.Models.Rates.CMSContract
 public import MathFin.Models.Rates.ShortRate
+public import MathFin.Models.Rates.TwoFactorShortRate
 public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBond
 public import MathFin.Models.Rates.HullWhiteBond

@@ -2965,6 +2965,36 @@
         "formalization_status": "full",
         "formalization_scope": "Real exponent strictly between zero and one, zero terminal variance weight, nonnegative maturity, positive volatility of volatility and absolute correlation at most one. The rate argument of the existing profile is the carry r minus q."
       }
+    },
+    {
+      "id": "mf-two-correlated-gaussian-drivers",
+      "name": "Two Correlated Gaussian Drivers: the Bond-Numeraire Exercise Probability and the Two-Factor Bond Price",
+      "domain": "mathematical_finance",
+      "description": "For two independent standard normal samples Z, Z' with rho^2 <= 1, the bond-numeraire half of the Black assembly with a lognormal T-maturity discount bond of volatility sigma_2 driven by rho*Z + sqrt(1-rho^2)*Z': the e^{-rT}*B_T-weighted integral of the exercise indicator {S_T > K} equals Phi(bsd2Bond), where d2 = bsd2 + sigma_2*rho*sqrt(T) carries the stock's volatility sigma alone and the bond volatility enters through the covariance drift only (bondNumeraire_exercise_probability); the stock-numeraire half Phi(d1) is stockNumeraire_exercise_probability, unchanged. For the same two-driver idiom on the Wiener side, the integrated two-factor Gaussian short rate - the Vasicek integrated means of the two factors plus the first driver carrying sigma_x*G(kappa_1) + rho*sigma_y*G(kappa_2) and the independent driver the orthogonal share sqrt(1-rho^2)*sigma_y*G(kappa_2) - has Gaussian exponential moment exp(-M_1 - M_2 + (sigma_x^2*V_1 + sigma_y^2*V_2 + 2*rho*sigma_x*sigma_y*C)/2), where V_i are the one-factor Vasicek variances and C = [T - B(kappa_1) - B(kappa_2) + B(kappa_1+kappa_2)]/(kappa_1*kappa_2) is the cross inner product of the two kernels (twoFactorBondPrice_eq; the price is derived from the Wiener exponential moment, not posited). The price factors affinely A*exp(-B(kappa_1)*x_0 - B(kappa_2)*y_0) (twoFactorBondPrice_affine), at rho = 0 it is the product of the two one-factor Vasicek prices (twoFactorBondPrice_independent), and a coupon bond discounted along the two-factor rate is worth sum P(0,t_i)*c_i as a contract value (value_fixedFlows_twoFactor).",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.BondNumeraire\nimport MathFin.Models.Rates.TwoFactorShortRate\n\nopen MeasureTheory ProbabilityTheory Real MathFin\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {Z Z' : Ω → ℝ} {B₁ B₂ : ℝ≥0 → Ω → ℝ} {ι : Type*}\n\n/-- The two correlated Gaussian drivers: the bond-numeraire exercise probability, the\ntwo-factor bond price, and the coupon bond as a contract value. -/\ntheorem two_correlated_gaussian_drivers\n    (hZ : HasLaw Z (gaussianReal 0 1) μ) (hZ' : HasLaw Z' (gaussianReal 0 1) μ)\n    (hindepZ : IndepFun Z Z' μ)\n    (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)\n    (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))\n    (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)\n    (S_0 K r σ σ₂ ρ x₀ θx σx y₀ θy σy κ₁ κ₂ : ℝ)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hρ : ρ ^ 2 ≤ 1)\n    (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (T : ℝ≥0) (hT : 0 < T)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :\n    (∫ ω, Set.indicator {ν : Ω | MathFin.bsTerminal S_0 r σ T (Z ν) > K}\n        (fun ν : Ω ↦ Real.exp (-r * T) * MathFin.bsBondTerminal r σ₂ ρ T (Z ν) (Z' ν)) ω ∂μ\n      = MathFin.Phi (MathFin.bsd2Bond S_0 K r σ σ₂ ρ T)) ∧\n    (∫ ω, Real.exp\n        (-(MathFin.twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T ω)) ∂μ\n      = MathFin.twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (T : ℝ)) ∧\n    ((MathFin.Contracts.fixedFlows t c n : MathFin.Contracts.Contract ι).value μ\n        (MathFin.Contracts.shortRateDiscount\n          (MathFin.twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂)) X\n      = ∑ i ∈ Finset.range n,\n        MathFin.twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t i) * c i) :=\n  ⟨MathFin.bondNumeraire_exercise_probability hZ hZ' hindepZ S_0 K r σ σ₂ ρ T hS_0 hK hσ hT\n    hρ, MathFin.twoFactorBondPrice_eq hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T hρ,\n    MathFin.Contracts.value_fixedFlows_twoFactor hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ\n    hκ₁ hκ₂ hρ X t c n⟩\n"
+      },
+      "metadata": {
+        "chapter": 6,
+        "reference": "Bagaria, 'Notes on Fixed Income Derivative Pricing', ch. 6 sec. 6.2, Example 6.3, eq. (6.14)-(6.16) for the printed form of d1, d2 and the two drift shifts (verified against the chapter PDF); the two-factor bond price is Bagaria ch. 12's n-factor Gaussian reconstruction specialized to two correlated factors, whose standard closed form is Brigo and Mercurio (2006) sec. 3.4 (G2++) - neither transcribed: the price is derived from the Wiener exponential moment of the integrated rate. Hull ch. 14 for correlated Wiener processes (the slide deck's text run carries no printed formulas).",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 6 sec. 6.2, Example 6.3, eq. (6.14)-(6.16); ch. 12"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.4"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 14"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, for independent standard normal samples Z, Z' with rho^2 <= 1, of: the bond-numeraire exercise probability Phi(d2) with d2 = bsd2 + sigma_2*rho*sqrt(T) under the e^{-rT}*B_T density (which has mean one - the bond's drift under the money measure is the short rate); the two-factor bond price closed form with the correlation's only entry the cross term 2*rho*sigma_x*sigma_y*C of the two Vasicek kernels; the affine factorization A*exp(-B(kappa_1)*x_0 - B(kappa_2)*y_0); the rho = 0 product split; and the coupon bond as a contract value off the two-factor zero curve. SCOPE NARROWINGS: the printed assembly V_0 = S_0*Phi(d1) - K*B(0,T)*Phi(d2) is not derived - with the deterministic discount factor e^{-rT} the T-forward measure coincides with the pricing measure and the assembly is the ordinary Black-Scholes formula bs_call_formula; the shifted d2 prices the option under a genuinely stochastic discount factor, which this module does not build; the two exercise probabilities are therefore stated separately. The integrated two-factor rate is a modelling bridge, cited not derived (linearity of the Wiener integral under the kernel merge, as for vasicekIntegratedRate and gsrIntegratedRate): its Wiener representation is the hypothesis, the exponential moment is what is proved. The n-factor matrix state, the two-factor dynamics as the solution of an SDE system, and the process-level cross-variation <W1, W2>_t = rho*t (covered upstream for the same driver, ItoIntegralCovariation) are out of scope; the rotation-idiom correlation is the static two-driver route used by SchwartzSmith and quantoForward_of_gaussian. Helper lemmas private. Lives in MathFin/Models/BlackScholes/BondNumeraire.lean and MathFin/Models/Rates/TwoFactorShortRate.lean. Axioms-clean."
+      }
     }
   ]
 }
