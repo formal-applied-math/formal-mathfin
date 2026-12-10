@@ -52,6 +52,7 @@ In risk management `quantile μ α` is the value-at-risk at level `α` of a loss
 * `quantile_expMeasure`: the exponential quantile `−log(1 − p)/r`.
 * `uniformIoo_Iic`: the uniform law on `(0, 1)` gives `(-∞, c]` mass `c`.
 * `hasLaw_quantile`: the quantile transform.
+* `measure_Iio_quantile_le`: the mass strictly below the `p`-quantile is at most `p`.
 * `integral_eq_setIntegral_quantile`: expectations as integrals of the quantile function.
 * `continuous_cdf`: a law without atoms has a continuous CDF.
 * `cdf_quantile`, `hasLaw_cdf`: the probability integral transform.
@@ -192,6 +193,19 @@ theorem hasLaw_quantile (μ : Measure ℝ) [IsProbabilityMeasure μ] :
     rw [Measure.map_apply_of_aemeasurable aemeasurable_quantile measurableSet_Iic,
       Measure.restrict_apply' measurableSet_Ioo, hset, ← Measure.restrict_apply measurableSet_Iic,
       uniformIoo_Iic (cdf_nonneg μ a) (cdf_le_one μ a), ofReal_cdf]
+
+/-- The mass strictly below the `p`-quantile is at most `p`: under the quantile transform, the
+levels whose quantile lies below `quantile μ p` are levels below `p`. -/
+lemma measure_Iio_quantile_le [IsProbabilityMeasure μ] (hp : p ∈ Ioo 0 1) :
+    μ (Iio (quantile μ p)) ≤ ENNReal.ofReal p :=
+  calc μ (Iio (quantile μ p))
+      = volume.restrict (Ioo 0 1) {u | quantile μ u < quantile μ p} :=
+        ((hasLaw_quantile μ).measure_eq (p := fun x ↦ x < quantile μ p) measurableSet_Iio).symm
+    _ = volume ({u | quantile μ u < quantile μ p} ∩ Ioo 0 1) :=
+        Measure.restrict_apply' measurableSet_Ioo
+    _ ≤ volume (Ioo 0 p) := measure_mono fun u ⟨hu, hu01⟩ ↦
+        ⟨hu01.1, lt_of_not_ge fun h ↦ (monotoneOn_quantile hp hu01 h).not_gt hu⟩
+    _ = ENNReal.ofReal p := by simp
 
 /-- **Expectations as integrals of the quantile function**: `∫ f dμ = ∫₀¹ f (quantile μ p) dp`. -/
 theorem integral_eq_setIntegral_quantile [IsProbabilityMeasure μ] {E : Type*}
