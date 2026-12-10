@@ -1,0 +1,192 @@
+/-
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho
+-/
+module
+
+public import MathFin.Probability.Brownian.Reflected.Skorokhod
+public import MathFin.Probability.Brownian.Ito.Filtered.PredictableModification
+
+/-!
+# Reflected processes: the Skorokhod map on adapted processes
+
+The Skorokhod map `Γ y = y + sup_{s ≤ t} (−y s)⁺` of `Skorokhod` acts on paths indexed by a compact
+real interval. A reflected stochastic process lives on `ℝ≥0 × Ω` and has to be adapted and, in the
+filtered Itô layer, predictable with no completeness assumption on the filtration. This file moves
+the map to that setting in three steps.
+
+* `runMax y t` is the same running maximum, taken over the countable grid `{j / (n + 1)}` only, so
+  that it is a countable supremum and hence `ℱ t`-measurable when `y` is adapted. On a path that is
+  continuous on `[0, T]` it equals the regulator of `Skorokhod` (`runMax_eq_regulator`), by
+  approximating each time by grid points from below.
+* `reflectedProc Y t ω = Y t ω + runMax (Y · ω) t` is adapted when `Y` is, and has continuous paths
+  where `Y` does.
+* `exists_predictable_reflection` makes it predictable everywhere, for an adapted `Y` with
+  almost surely continuous paths, by the left-grid modification of `PredictableModification`.
+
+## Main definitions
+
+* `MathFin.ReflectedProcess.runMax`: the adapted running negative-part maximum.
+* `MathFin.ReflectedProcess.pathOf`: a path continuous on `[0, T]` as a continuous map on
+  `HorizonTime T`.
+* `MathFin.ReflectedProcess.reflectedProc`: `Y + runMax Y`.
+
+## Main results
+
+* `MathFin.ReflectedProcess.runMax_eq_regulator`: on a path continuous on `[0, T]`, `runMax` is the
+  regulator of the Skorokhod problem.
+* `MathFin.ReflectedProcess.stronglyAdapted_reflectedProc`: adaptedness of `reflectedProc Y`.
+* `MathFin.ReflectedProcess.reflectedProc_error`: the Skorokhod map is `2`-Lipschitz in the
+  running supremum norm, at the level of `reflectedProc`.
+* `MathFin.ReflectedProcess.exists_predictable_reflection`: a predictable version, with no
+  completeness assumption.
+
+## References
+
+* [A. V. Skorokhod, *Stochastic equations for diffusion processes in a bounded
+  region*][Skorokhod1961]
+* [P.-L. Lions, A.-S. Sznitman, *Stochastic differential equations with reflecting boundary
+  conditions*][LionsSznitman1984]
+
+## Tags
+
+Skorokhod map, reflected process, running maximum, adapted process, predictable process,
+MSC 60J65, MSC 60H10
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory Filter Topology Set MathFin.Skorokhod MathFin.FilteredIto
+open scoped NNReal
+
+namespace MathFin.ReflectedProcess
+
+/-- The `p`-th time of the dyadic-like grid `{j / (n + 1)}`, for `p = (n, j)`. -/
+def gridTime (p : ℕ × ℕ) : ℝ≥0 := (p.2 : ℝ≥0) / ((p.1 : ℝ≥0) + 1)
+
+/-- The running negative-part maximum `sup_{s ≤ t} (−y s)⁺`, taken over the countable grid. A
+countable supremum, so measurable when `y` is adapted; on a continuous path it is the regulator
+(`runMax_eq_regulator`). -/
+def runMax (y : ℝ≥0 → ℝ) (t : ℝ≥0) : ℝ :=
+  ⨆ p : ℕ × ℕ, if gridTime p ≤ t then max (-y (gridTime p)) 0 else 0
+
+/-- A path continuous on `[0, T]`, as a continuous map on the compact interval `HorizonTime T`. -/
+def pathOf (y : ℝ≥0 → ℝ) (T : ℝ≥0) (hy : ContinuousOn y (Icc 0 T)) :
+    C(HorizonTime (T : ℝ), ℝ) :=
+  ⟨fun s ↦ y s.1.toNNReal, hy.comp_continuous (Real.continuous_toNNReal.comp continuous_subtype_val)
+    fun s ↦ ⟨zero_le, Real.toNNReal_le_iff_le_coe.mpr s.2.2⟩⟩
+
+theorem pathOf_apply {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) {x : ℝ≥0}
+    (hx : x ≤ T) :
+    pathOf y T hy ⟨x, x.coe_nonneg, by exact_mod_cast hx⟩ = y x := by
+  simp [pathOf]
+
+/-- **The adapted running maximum is the regulator.** On a path continuous on `[0, T]`, the grid
+supremum `runMax y t` is the regulator of `Skorokhod` at `t ≤ T`. -/
+theorem runMax_eq_regulator {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) {t : ℝ≥0}
+    (ht : t ≤ T) :
+    runMax y t = regulator (pathOf y T hy) ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩ := by
+  set P := pathOf y T hy
+  set τ : HorizonTime (T : ℝ) := ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩ with hτ
+  have hterm : ∀ p : ℕ × ℕ,
+      (if gridTime p ≤ t then max (-y (gridTime p)) 0 else 0) ≤ regulator P τ := by
+    intro p
+    split_ifs with h
+    · have hT : gridTime p ≤ T := h.trans ht
+      have := le_regulator P ⟨(gridTime p : ℝ), (gridTime p).coe_nonneg, by exact_mod_cast hT⟩ τ
+        (by exact_mod_cast h)
+      rwa [pathOf_apply hy hT] at this
+    · exact (reflection_nonneg P τ).1
+  have hbdd : BddAbove (range fun p : ℕ × ℕ ↦
+      if gridTime p ≤ t then max (-y (gridTime p)) 0 else 0) :=
+    ⟨regulator P τ, forall_mem_range.2 hterm⟩
+  refine le_antisymm (ciSup_le hterm) ?_
+  obtain ⟨s, hs, hreg⟩ := regulator_attained P τ
+  rw [hreg]
+  set x : ℝ≥0 := ⟨s.1, s.2.1⟩ with hx
+  have hxt : x ≤ t := by exact_mod_cast hs
+  have hxT : x ≤ T := hxt.trans ht
+  have hs' : s = ⟨(x : ℝ), x.coe_nonneg, by exact_mod_cast hxT⟩ := rfl
+  rw [hs', pathOf_apply hy hxT]
+  have hlim : Tendsto (fun n : ℕ ↦ max (-y (gridPoint n x)) 0) atTop (𝓝 (max (-y x) 0)) := by
+    have hmem : ∀ n, gridPoint n x ∈ Icc (0 : ℝ≥0) T := fun n ↦
+      ⟨zero_le, (gridPoint_le n x).trans hxT⟩
+    have hyt : Tendsto (fun n : ℕ ↦ y (gridPoint n x)) atTop (𝓝 (y x)) :=
+      (hy x ⟨zero_le, hxT⟩).tendsto.comp
+        (tendsto_nhdsWithin_iff.mpr ⟨tendsto_gridPoint x, Eventually.of_forall hmem⟩)
+    exact (hyt.neg.max tendsto_const_nhds)
+  refine le_of_tendsto' hlim fun n ↦ ?_
+  set m := ⌈x * ((n : ℝ≥0) + 1)⌉₊ - 1 with hm
+  have hgt : gridTime (n, m) = gridPoint n x := rfl
+  have hle : gridTime (n, m) ≤ t := hgt ▸ (gridPoint_le n x).trans hxt
+  have := le_ciSup hbdd (n, m)
+  simpa [hle, hgt] using this
+
+/-- The reflected process `Y + runMax Y`: the Skorokhod map of every path. -/
+def reflectedProc {Ω : Type*} (Y : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  Y t ω + runMax (fun s ↦ Y s ω) t
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+
+/-- **The reflected process of an adapted process is adapted.** `runMax` is a countable
+supremum of `ℱ t`-measurable terms. -/
+theorem stronglyAdapted_reflectedProc {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
+    StronglyAdapted ℱ (reflectedProc Y) := by
+  intro t
+  letI : MeasurableSpace Ω := ℱ t
+  refine Measurable.stronglyMeasurable ?_
+  refine (hY t).measurable.add ?_
+  refine Measurable.iSup fun p ↦ ?_
+  by_cases h : gridTime p ≤ t
+  · simp only [h, if_true]
+    exact ((hY (gridTime p)).measurable.mono (ℱ.mono h) le_rfl).neg.max measurable_const
+  · simp only [h, if_false]
+    exact measurable_const
+
+/-- The reflected process has continuous paths wherever the input does. -/
+theorem continuousOn_reflectedProc {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) :
+    ContinuousOn (fun t ↦ y t + runMax y t) (Icc 0 T) := by
+  set P := pathOf y T hy
+  have hc : Continuous fun t : ℝ≥0 ↦ reflection P
+      (Set.projIcc (0 : ℝ) (T : ℝ) T.coe_nonneg (t : ℝ)) :=
+    (reflection P).continuous.comp (continuous_projIcc.comp NNReal.continuous_coe)
+  refine hc.continuousOn.congr fun t ht ↦ ?_
+  have htT : t ≤ T := ht.2
+  have hproj : Set.projIcc (0 : ℝ) (T : ℝ) T.coe_nonneg (t : ℝ)
+      = ⟨t, t.coe_nonneg, by exact_mod_cast htT⟩ :=
+    Set.projIcc_of_mem _ ⟨t.coe_nonneg, by exact_mod_cast htT⟩
+  rw [hproj, runMax_eq_regulator hy htT]
+  change y t + _ = P ⟨t, _⟩ + _
+  rw [pathOf_apply hy htT]
+
+/-- **The Skorokhod map is `2`-Lipschitz in the running supremum norm.** If two paths continuous on
+`[0, T]` stay within `δ` of each other up to `t`, their reflections at `t` are within `2δ`. -/
+theorem reflectedProc_error {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    (hy' : ContinuousOn y' (Icc 0 T)) {t : ℝ≥0} (ht : t ≤ T) {δ : ℝ} (hδ : 0 ≤ δ)
+    (h : ∀ s ≤ t, |y s - y' s| ≤ δ) :
+    |(y t + runMax y t) - (y' t + runMax y' t)| ≤ 2 * δ := by
+  have := reflection_error (pathOf y T hy) (pathOf y' T hy')
+    ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩ hδ fun s hs ↦ by
+      have hxT : s.1.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr s.2.2
+      have hxt : s.1.toNNReal ≤ t := by
+        rw [Real.toNNReal_le_iff_le_coe]; exact hs
+      exact h _ hxt
+  have e1 := runMax_eq_regulator hy ht
+  have e2 := runMax_eq_regulator hy' ht
+  rw [e1, e2]
+  convert this using 3 <;> simp [reflection, pathOf_apply hy ht, pathOf_apply hy' ht]
+
+/-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
+on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
+`[0, T]`, with no completeness assumption on the filtration. -/
+theorem exists_predictable_reflection {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) (T : ℝ≥0)
+    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T)) :
+    ∃ W : ℝ≥0 → Ω → ℝ, IsStronglyPredictable ℱ W ∧
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, W t ω = Y t ω + runMax (fun s ↦ Y s ω) t :=
+  exists_predictable_modification (stronglyAdapted_reflectedProc hY) T
+    (hc.mono fun ω hω ↦ continuousOn_reflectedProc hω)
+
+end MathFin.ReflectedProcess
