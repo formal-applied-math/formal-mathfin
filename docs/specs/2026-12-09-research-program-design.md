@@ -275,9 +275,16 @@ no foundry code.
     function is C¹;
   - C¹ regularity and the boundary geometry proved under the model's own hypotheses;
   - a counterexample to the conjectured picture.
+
+  Parked 2026-12-09 after two rounds on paper, each checked (#549). They reduce the question to
+  the conjectured slide and lump under three hypotheses the model does not yet give: optimal
+  paths avoid the axes, the boundary is a C¹ curve the drift crosses, and loss above it is
+  strict. It reopens when a route to one of them, or a counterexample, appears.
 - The Scout at scale to 100 records over the corpus. The exit is the cátedra's Phase 2 exit,
   unchanged.
-- MF-OP-014 is parked (2026-12-09).
+- MF-OP-014 is parked (2026-12-09): its next step is correspondence with the model's authors.
+- A parked record carries `parked` (date, reason, the comment that parks it), and `catedra next`
+  gives it no chair.
 
 **P3 The lab.**
 - The repos merged.
