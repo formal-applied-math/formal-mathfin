@@ -143,7 +143,6 @@ theorem sq_div_sub_eq {x m b : ℝ} (hb : 0 < b) (hm : 0 < m) (hm2 : m ^ 2 = b *
     linear_combination (-1 : ℝ) * h1
   rw [h2, div_pow, hm2]
   field_simp
-  ring
 
 /-- **The Black–Scholes call along the curve `σ = √(βx/T)` decays like `exp(−q x)`** with `q < p`
 whenever `ψ(p) < β < 2`: there are `q < p` and `c > 0` such that for every `K > 0` with

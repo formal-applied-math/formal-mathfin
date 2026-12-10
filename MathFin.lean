@@ -1183,5 +1183,6 @@ public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFin.Models.BlackScholes.LargeStrikeBounds
 public import MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
 public import MathFin.Models.ModelFree.LargeStrike.LeeMomentFormula
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture
