@@ -95,7 +95,12 @@ and what each took:
   library's reflection principle.
 
 Not ported: the reflected SDE with a Lipschitz diffusion and the floors and caps
-(`IntervalReflection`); they sit on his own Itô filtration.
+(`IntervalReflection`). The deterministic Skorokhod map and the reflected Picard contraction
+are in the library; what is missing is the stochastic layer on the library's filtered SDE
+(`IsLipschitzSDESolution`): a Picard map for `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` that contracts in the
+band energy of `SDEExistence` (Doob's L² inequality for the Itô integral stopped at each band,
+through `itoPathCLM`, plus the 2-Lipschitz bound of `Γ`), predictability of `Γ` applied to the
+almost surely continuous continuous-modification processes, and the all-horizon extension.
 
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
