@@ -493,7 +493,7 @@ theorem IsPoissonProcess.isCompoundPoisson (hN : IsPoissonProcess N rate μ) (t 
     (hNX : IndepFun (N t) (fun ω i ↦ X i ω) μ) :
     IsCompoundPoisson μ (rate * t) (N t) X where
   hasLaw_N := ⟨(hN.measurable t).aemeasurable, by
-    simpa [hN.zero] using hN.map_increment (zero_le t)⟩
+    simpa [hN.zero] using hN.map_increment (show (0 : ℝ≥0) ≤ t from zero_le)⟩
   iIndepFun_X := hX
   identDistrib_X := hid
   indepFun_N_X := hNX
