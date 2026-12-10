@@ -27,6 +27,11 @@ sequence `θ n` that need no measure on `Ω` at all, both with the measurable cl
   `∫ σ⟪θ₀ ω, y⟫ • y ∂κ ω = 0` at every `ω` off `A`, the first-order condition without the
   regularisation, since `ε_n θ n ω → 0` where `θ n ω` stays bounded.
 
+## Main definitions
+
+* `tikhonovWeight n`: the regularisation weight `1 / (n + 1)`.
+* `IsTikhonovMinimiser κ θ`: `θ n ω` minimises the weight-`n` Tikhonov potential of the fibre `κ ω`.
+
 ## Main results
 
 * `exists_escape_direction`
