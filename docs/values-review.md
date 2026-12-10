@@ -171,14 +171,21 @@ Nine places said more than their statement, and all were fixed.
    `linarith` and stays), a stray rename of
    `Measure.smul_apply` in untouched code was reverted, and thirteen lines over 100 characters were
    wrapped (the ratchet holds `long_lines` at `0`).
+4. **No private copies of upstream.** The index ratchet found 33 private lemmas with Mathlib-only
+   statements and one duplicate instance. `map_comp_fst/snd`, `integral_prod_fst/snd`,
+   `finset_sum_apply` and an `ae_iff` step now call Mathlib (`measurePreserving_fst/snd`,
+   `integral_fun_fst/snd`); the uniform law on `(0, 1)` is the library's instance, and the one on
+   `(0, 1]` joined it in `Probability/Laws/Quantile.lean`. The rest are genuine facts, now public
+   under names that say what they prove (`exists_measurable_param_of_kernel`,
+   `abs_sum_sub_le_of_monotoneOn`, `map_uniformIoo_affine`, `sum_fin_ite_lt`, …).
 
 | Lens | Exemplar in this wave | Next upgrade |
 | --- | --- | --- |
 | Inspired math | `jointlyMixable_of_uniform_piece`: a rotation pair absorbs any shortfall up to a whole multiple of `2H`, and half-interval pairs absorb that multiple exactly. | The absorber as its own lemma, out of the 110-line ladder of `jointlyMixable_core`. [#754] |
 | Upstream coherence | `exists_uniform_le_conv_self` takes the overlap of a set with its translates from Mathlib's quantitative Steinhaus theorem. | One rotation of the circle from `AddCircle` translation invariance, for the three copies. [#754] |
-| Zero slop | The new files consume `quantile`, `hasLaw_quantile` and `integral_eq_setIntegral_quantile`, and start no parallel quantile development. | `map_comp_fst/snd`, `integral_prod_fst/snd`, `sum_ite_lt`, `finset_sum_apply` retired into Mathlib's forms. [#754] |
+| Zero slop | The new files consume `quantile`, `hasLaw_quantile` and `integral_eq_setIntegral_quantile`, and start no parallel quantile development. | The public uniform-law and carried-by-an-interval lemmas moved out of `UniformPiece`, beside the quantile. [#754] |
 | Architecture | `JointlyMixable.of_average_snoc`: the cyclic-shift symmetrisation, general and isolated in `Average`. | The general probability (kernel as a quantile, the extended quantile, the uniform laws) in `Probability/Laws/`. [#754] |
-| First principles | `QuantileGrid`: a rotated grid replaces Shmalo's random bijection, and the error telescopes cell by cell. | The Riemann-sum bound for monotone functions public, or through Mathlib's sum–integral comparison. [#754] |
+| First principles | `QuantileGrid`: a rotated grid replaces Shmalo's random bijection, and the error telescopes cell by cell. | The Riemann-sum bound for monotone functions (now public) through Mathlib's sum–integral comparison. [#754] |
 | Lean conventions | Every new module has Mathlib's docstring layout, with references keyed to the bibliography. | The joint-mix API in its own module, `CompletelyMixable` as joint mixability of one law pinned in `MathFinTest/`. [#754] |
 | Claim clarity | The corpus scope names what is not proved: the threshold, Shmalo's bound, the nonzero-absolutely-continuous-part case. | A consumer: the convex-order minimum for large `n`. [#754] |
 | Mathematical elegance | `eventually_completelyMixable_of_absolutelyContinuous`: three lemmas composed in twenty lines. | Shmalo's Theorem 1.1 in full, if the Steinhaus step needs only a nonzero absolutely continuous part. [#754] |
@@ -186,8 +193,8 @@ Nine places said more than their statement, and all were fixed.
 ### Ranked backlog
 
 All in #754: the absorber lemma and the split of `UniformPiece`; one circle rotation; the general
-probability moved to `Probability/Laws/`; the Mathlib-shaped privates retired; the monotone
-Riemann-sum bound; the joint-mix module; a consumer through convex order; Shmalo's Theorem 1.1 in
+probability moved to `Probability/Laws/` (now public, still in the mixability modules); the
+monotone Riemann-sum bound through Mathlib's sum–integral comparison; the joint-mix module; a consumer through convex order; Shmalo's Theorem 1.1 in
 full.
 
 ## 2026-12-09 — corpus 1026, modules 982 — the fourth wave: Kyle uniqueness, the call transform, the Greeks from the payoff, and the zero-drift theorem at the Itô process
