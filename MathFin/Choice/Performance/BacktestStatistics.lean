@@ -30,8 +30,8 @@ deviation is `0` and the sample Sharpe is the junk `0`, not a Sharpe ratio of an
 (`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive period
 count the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
 initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`, at
-positive `p` and `n`); at zero observed periods CAGR is the junk `0`, a growth rate of no
-path (`cagr_junk_of_n_zero`).
+nonzero `p` and positive `n`); at zero observed periods CAGR is the junk `0`, a growth rate
+of no path (`cagr_junk_of_n_zero`).
 
 ## Main definitions
 
@@ -62,8 +62,8 @@ path (`cagr_junk_of_n_zero`).
   at positive wealth levels.
 * `cagr_one_period`: over one observed period the exponent is `p`.
 * `sampleMeanReturn_empty`, `sampleStdReturn_empty`, `annualizedVol_junk_of_p_nonpos`,
-  `sampleSharpe_junk_of_std_zero`, `cagr_junk_of_E_init_zero`: the junk values at the
-  boundary.
+  `sampleSharpe_junk_of_std_zero`, `cagr_junk_of_E_init_zero`, `cagr_junk_of_n_zero`: the
+  junk values at the boundary.
 
 ## References
 
@@ -109,14 +109,16 @@ noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ
 
 /-- Compound annual growth rate of a wealth level rising from `E_init` to `E_final` over
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
-`E_init = 0` with positive `p` and `n` the value is the junk `-1`, not a growth rate
+`E_init = 0` with nonzero `p` and positive `n` the value is the junk `-1`, not a growth rate
 (`cagr_junk_of_E_init_zero`); at `n = 0` the value is the junk `0` for every base
 (`cagr_junk_of_n_zero`); when the base `E_final / E_init` is non-positive the real power is
 junk, so the identities carry positivity hypotheses. -/
 noncomputable def cagr (p : ℝ) (n : ℕ) (E_init E_final : ℝ) : ℝ :=
   (E_final / E_init) ^ (p / n) - 1
 
-/-- Subtracting a constant `c` from every observation subtracts `c` from the sample mean. -/
+/-- Subtracting a constant `c` from every observation subtracts `c` from the sample mean
+of a nonempty sample (at the empty sample the mean is the junk `0`, so the identity needs
+`0 < n`). -/
 theorem sampleMeanReturn_const_sub {n : ℕ} (r : Fin n → ℝ) (hn : 0 < n) (c : ℝ) :
     sampleMeanReturn (fun i => r i - c) = sampleMeanReturn r - c := by
   have hn0 : n ≠ 0 := ne_of_gt hn
@@ -222,7 +224,7 @@ theorem annualizedVol_scale {n : ℕ} (p : ℝ) (r : Fin n → ℝ) {c : ℝ} (h
 
 /-- Reinterpreting the same return sample at a new period frequency `p'` instead of `p`
 multiplies the annualized volatility by `√(p' / p)` — the frequency-rescaling identity
-behind the `√p` annualization. -/
+behind the `√p` annualization, at positive frequencies `p` and `p'`. -/
 theorem annualizedVol_freq_rescale {n : ℕ} {p p' : ℝ} (hp : 0 < p) (hp' : 0 < p')
     (r : Fin n → ℝ) :
     annualizedVol p' r = Real.sqrt (p' / p) * annualizedVol p r := by
@@ -264,12 +266,14 @@ theorem cagr_eq_log_form {p : ℝ} {n : ℕ} {E_init E_final : ℝ} (hEi : 0 < E
     Real.log_div (ne_of_gt hEf) (ne_of_gt hEi),
     mul_comm (Real.log E_final - Real.log E_init) (p / n)]
 
-/-- At zero initial wealth CAGR is the junk `-1`: the division-by-zero convention makes
-the base `0` and the value `-1`, not a growth rate of anything. -/
-theorem cagr_junk_of_E_init_zero {p : ℝ} {n : ℕ} (hp : 0 < p) (hn : 0 < n) (E_final : ℝ) :
+/-- At zero initial wealth, with nonzero `p` and positive `n`, CAGR is the junk `-1`: the
+division-by-zero convention makes the base `0` and the value `-1`, not a growth rate of
+anything (at `p = 0` the exponent is `0` and the value is `0`). -/
+theorem cagr_junk_of_E_init_zero {p : ℝ} {n : ℕ} (hp : p ≠ 0) (hn : 0 < n) (E_final : ℝ) :
     cagr p n 0 E_final = -1 := by
+  have hcn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (ne_of_gt hn)
   unfold cagr
-  rw [div_zero, Real.zero_rpow (ne_of_gt (div_pos hp (by exact_mod_cast hn))), zero_sub]
+  rw [div_zero, Real.zero_rpow (div_ne_zero hp hcn), zero_sub]
 
 /-- At zero observed periods CAGR is the junk `0` for every base: the exponent `p / n`
 is `0` and `x ^ 0 = 1`, so the value is `1 - 1` — a growth rate of no path. -/

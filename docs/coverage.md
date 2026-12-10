@@ -66,7 +66,8 @@ and standard deviation; CAGR `(E_final/E_init)^(p/n) − 1` equal to its log for
 `exp((p/n) · (ln E_final − ln E_init)) − 1` at positive wealth levels, and the one-period
 exponent. Junk values at the boundary are proved, not assumed: empty sample `0`,
 zero-variance Sharpe `0` (single observation included), non-positive `p` volatility `0`,
-zero initial wealth CAGR `−1` (at positive `p` and `n`), zero observed periods CAGR `0`.
+zero initial wealth CAGR `−1` (at nonzero `p` and positive `n`; `0` at `p = 0`), zero
+observed periods CAGR `0`.
 
 Not proved: the statistical theory of the sample Sharpe ratio — its sampling distribution and
 standard error (Lo 2002) — and the unbiased `n − 1` standard deviation convention; the module
