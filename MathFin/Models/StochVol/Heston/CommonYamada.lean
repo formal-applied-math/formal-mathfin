@@ -256,7 +256,8 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
           integrableOn_of_continuousOn (h2.mono (Set.Icc_subset_Icc le_rfl hs))
         show X₁ s ω - X₂ s ω = 0 + ∫ u in Set.Ioc 0 s, (a₁ u ω - a₂ u ω) ∂leb
           + (itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
-          + itoContinuousMod T hP.right.measurable_eval 0 s ω)
+          + itoContinuousMod T hP.right.measurable_eval
+            (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) s ω)
         rw [e1 s hs, e2 s hs, integral_sub i1 i2, e3 s hs, e4 s hs]
         ring }
   have hd1 : deriv (yamadaPhi p) = yamadaPhiPrime p :=
@@ -271,8 +272,8 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
   have hIto := ito_formula_at hP (IsBrownianFamily.continuous_pair hBc hZc) hDproc hf htT
   have hd2' : deriv (yamadaPhiPrime p) = fun x ↦ yamadaPsi p (|x|) :=
     funext fun x => (yamada_hasDerivAt_phiPrime p x).deriv
-  simp only [Fintype.sum_unique, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons] at hIto
+  simp only [Fintype.sum_unique, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at hIto
   set K := A / yamadaM p + c / (yamadaM p * p.a) with hK
   have hm := yamada_m_pos p
   have ha := p.ha_pos
@@ -283,7 +284,7 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
   obtain ⟨iM₂, eM₂⟩ := integral_itoContinuousMod hP.right hZc htT
     (mulKernel T (goodProcess_pd hDproc.proc hf default).pred
       (goodProcess_pd hDproc.proc hf default).bdd (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)))
-  have key : ∀ (D b I M N K' t' : ℝ), |D| - b ≤ 0 + I + M + N → I ≤ K' * t' →
+  have key : ∀ (D b I M N K' t' : ℝ), |D| - b ≤ 0 + I + (M + N) → I ≤ K' * t' →
       |D| ≤ b + K' * t' + (M + N) := by
     intro D b I M N K' t' h1 h2
     linarith

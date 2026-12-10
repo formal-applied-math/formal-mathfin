@@ -229,8 +229,10 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
     simp only [itoFamilyMod, Fin.sum_univ_two]
     fin_cases i
     · show (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
-        + (itoContinuousMod T hP.left.measurable_eval 0 t ω
-        + itoContinuousMod T hP.right.measurable_eval 0 t ω)
+        + (itoContinuousMod T hP.left.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω
+        + itoContinuousMod T hP.right.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω)
       rw [h0B t ht, h0Z t ht, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
         MathFin.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
         ENNReal.toReal_ofReal (NNReal.coe_nonneg t)]
@@ -242,7 +244,8 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
       ring
     · show V t ω = v₀ + ∫ s in Set.Ioc 0 t, p.kappa * (p.theta - V s ω) ∂leb
         + (itoContinuousMod T hP.left.measurable_eval Hv t ω
-        + itoContinuousMod T hP.right.measurable_eval 0 t ω)
+        + itoContinuousMod T hP.right.measurable_eval
+          (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω)
       rw [hV t ht, h0Z t ht]
       ring
 

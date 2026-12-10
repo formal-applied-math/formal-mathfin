@@ -188,7 +188,8 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hY0 : ∀ᵐ ω ∂μ, ∀ i, Y i 0 ω = y i := by
     filter_upwards [hY.eq, ae_all_iff.mpr fun i ↦ itoFamilyMod_zero_ae hB hBc T (φ i)]
       with ω h1 h2 i
-    rw [h1 i 0 (zero_le : (0 : ℝ≥0) ≤ T), h2 i, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
+    rw [h1 i 0 (zero_le : (0 : ℝ≥0) ≤ T), h2 i, Set.Ioc_self, Measure.restrict_empty,
+      integral_zero_measure]
     ring
   -- the state stays in the ball up to `σ`
   have hbd : ∀ᵐ ω ∂μ, ∀ s : ℝ≥0, s ≤ σ ω → ∑ i, |Y i s ω| ≤ n := by
@@ -212,16 +213,17 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
         simp only [hfR, bump.one_of_mem_closedBall (Metric.ball_subset_closedBall hz), one_mul]
     exact ⟨fun i ↦ by simp only [pd, hev.fderiv_eq],
       fun i k ↦ by simp only [pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]⟩
+  have hopt (i : ι) (m : J) := itoContinuousMod_optional (hB.filtered m) (hBc m)
+    (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
+    hσopt hσT
   refine ⟨fun ω ↦ ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval
       (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
       (σ ω) ω, ?_, ?_, ?_⟩
-  · exact integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun m _ ↦
-      (itoContinuousMod_optional (hB.filtered m) (hBc m) _ hσopt hσT).1
-  · rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun m _ ↦
-      (itoContinuousMod_optional (hB.filtered m) (hBc m) _ hσopt hσT).1]
+  · exact integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun m _ ↦ (hopt i m).1
+  · rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun m _ ↦ (hopt i m).1]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun m _ ↦ (itoContinuousMod_optional (hB.filtered m) (hBc m) _ hσopt hσT).1]
-    exact Finset.sum_eq_zero fun m _ ↦ (itoContinuousMod_optional (hB.filtered m) (hBc m) _ hσopt hσT).2
+    rw [integral_finsetSum _ fun m _ ↦ (hopt i m).1]
+    exact Finset.sum_eq_zero fun m _ ↦ (hopt i m).2
   · filter_upwards [hIto, hbd, hY0] with ω h1 hbω h0
     have hfy : fR y = f y := by
       have hy : ∑ i, |y i| ≤ n := hn.le

@@ -11,7 +11,8 @@ public import MathFin.Models.StochVol.Heston.LaplaceGenerator
 /-!
 # Calculus for affine Itô test functions
 
-Generic facts: partial derivatives can be read off from derivatives along coordinate lines.  Riccati facts: the
+Generic facts: partial derivatives can be read off from derivatives along coordinate lines.
+Riccati facts: the
 global Laplace coefficients `C, D` are `C²` on a neighbourhood `(-δ, ∞)` of `[0, ∞)`.
 
 ## Main results
