@@ -234,6 +234,43 @@ theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂�
       (f := fun θ' : F ↦ ∫ y, logistic (inner ℝ θ' y) • y ∂κ ω)
       (continuous_integral_logistic_smul (hint ω)).continuousAt) hlim
 
+/-- The regularised potential of the fibres is measurable in the base point. -/
+lemma measurable_tikhonovPotential (ε : ℝ) (θ : F) :
+    Measurable fun ω ↦ tikhonovPotential (κ ω) ε θ := by
+  have h : Measurable fun p : Ω × F ↦ softplus (inner ℝ θ p.2) :=
+    continuous_softplus.measurable.comp (measurable_const.inner measurable_snd)
+  exact (h.stronglyMeasurable.integral_kernel_prod_right' (κ := κ)).measurable.add
+    measurable_const
+
+/-- **Measurable minimisers.** The regularised potentials of fibres in the unit ball have
+minimisers `θ n ω` that are measurable in `ω`. -/
+theorem exists_tikhonovMinimiser (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1) :
+    ∃ θ : ℕ → Ω → F, (∀ n, Measurable (θ n)) ∧ IsTikhonovMinimiser κ θ := by
+  have hint ω : Integrable (fun y : F ↦ y) (κ ω) := integrable_id_of_norm_le_one (hκ ω)
+  choose θ hθm hθ using fun n : ℕ ↦ exists_measurable_isMinOn
+    (f := fun ω θ ↦ tikhonovPotential (κ ω) (tikhonovWeight n) θ)
+    (fun θ ↦ measurable_tikhonovPotential (tikhonovWeight n) θ) (fun ω ↦ continuous_tikhonovPotential (hint ω) _)
+    (fun ω ↦ tendsto_tikhonovPotential_cocompact (tikhonovWeight_pos n))
+  exact ⟨θ, hθm, fun n ω θ' ↦ isMinOn_univ_iff.mp (hθ n ω) θ'⟩
+
+open Classical in
+/-- The integrand `ω, y ↦ 1_A(ω) φ⟪η ω, y⟫` is jointly measurable. -/
+lemma stronglyMeasurable_uncurry_ite {A : Set Ω} (hA : MeasurableSet A) {η : Ω → F}
+    (hη : Measurable η) {φ : ℝ → ℝ} (hφ : Measurable φ) :
+    StronglyMeasurable (Function.uncurry fun ω y ↦
+      if ω ∈ A then φ (inner ℝ (η ω) y) else 0) :=
+  (Measurable.ite (measurable_fst hA) (hφ.comp ((hη.comp measurable_fst).inner measurable_snd))
+    measurable_const).stronglyMeasurable
+
+/-- The integrand `ω, y ↦ g ω • σ⟪θ₀ ω, y⟫ • y` is jointly measurable. -/
+lemma stronglyMeasurable_uncurry_logistic {g : Ω → ℝ} (hg : Measurable g) {θ₀ : Ω → F}
+    (hθ₀ : Measurable θ₀) :
+    StronglyMeasurable (Function.uncurry fun ω y ↦
+      g ω • (logistic (inner ℝ (θ₀ ω) y) • y)) :=
+  ((hg.comp measurable_fst).smul
+    ((continuous_logistic.measurable.comp ((hθ₀.comp measurable_fst).inner measurable_snd)).smul
+      measurable_snd)).stronglyMeasurable
+
 end Fibre
 
 end MathFin.OnePeriodVector
