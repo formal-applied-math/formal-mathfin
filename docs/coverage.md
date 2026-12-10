@@ -49,8 +49,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### Risk measures and expected utility: expectile, entropic, risk aversion, dominance (2026-12-10)
 
-Six `full` entries in `benchmarks/risk_measures.json`, advancing #74, #76, #79, #80, #81 and #295
-(the node `thm:expected-utility-risk-aversion` is tagged; `thm:risk-measure-families` waits for #75).
+Seven `full` entries in `benchmarks/risk_measures.json`, advancing #74, #75, #76, #79, #80, #81 and
+#295 (the nodes `thm:expected-utility-risk-aversion` and `thm:risk-measure-families` are tagged).
 
 - `mf-expectile-coherent` (`MathFin/Risk/Expectile.lean`, `isCoherentRiskMeasure_expectile`):
   for `α ∈ [1/2, 1)` the expectile is monotone, cash invariant, positively homogeneous and
@@ -69,6 +69,13 @@ Six `full` entries in `benchmarks/risk_measures.json`, advancing #74, #76, #79, 
   (`MathFin/Choice/Utility/StochasticDominance.lean`): first-order dominance gives the
   expected-utility ordering for nondecreasing `u`, second-order dominance for nondecreasing
   concave `u`, on finite grids with equal total mass.
+- `mf-distortion-risk-wang` (`MathFin/Risk/Choquet.lean`, `MathFin/Risk/DistortionRisk.lean`): on
+  a finite probability space the Choquet integral of a submodular set function is the largest
+  pairing with the core of the capacity (`isGreatest_choquet`, the greedy algorithm) and hence
+  subadditive; `ρ_g(X) = ∫ X d(g ∘ P)` is a coherent risk measure for every increasing concave `g`
+  with `g 0 = 0`, `g 1 = 1` (`isCoherentRiskMeasure_distortionRisk`); the Wang transform
+  `g_λ(u) = Φ(Φ⁻¹(u) + λ)` is such a `g` for `λ ≥ 0`, so the Wang risk measure of a finite loss is
+  coherent (`isCoherentRiskMeasure_distortionRisk_wangTransform`).
 - `mf-component-var-gradient` (`MathFin/Risk/ComponentVaR.lean`, `hasFDerivAt_portfolioVaRN`): the
   marginal VaRs are the Fréchet gradient of `y ↦ α √(y'Σy)`.
 
@@ -79,7 +86,8 @@ losses with positive wealth in every state; the `Real.log` caveat is gone.
 
 Not proved: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
 image of the exponential) and of the dominance theorems; dominance for general laws on `ℝ`; the
-distortion risk measure and the Wang transform (#75); the Euler allocation derived from degree-1
+continuous-law distortion integral and the Wang value `m + λσ` on a Gaussian loss (the finite-space
+theory only); VaR and expected shortfall as distortions; the Euler allocation derived from degree-1
 homogeneity (it remains the algebraic identity `sum_componentVaR_eq_portfolioVaRN`).
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
