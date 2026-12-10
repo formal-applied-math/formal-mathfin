@@ -1006,7 +1006,7 @@ status = ["U"]
 library = ["MathFin.firstToDefault_spread_eq_sum_hazards"]
 have = "`firstToDefault_spread_eq_sum_hazards`"
 targets = "first-to-default spread = Σ hazards under independence; copula dependence"
-nodes = ["frontier:thm:one-factor-copula-default"]
+nodes = ["thm:one-factor-copula-default"]
 
 [[contract]]
 n = 80
