@@ -117,7 +117,7 @@ lemma integrableOn_max_valueAtRisk_sub (hX : Integrable X P) (c : ℝ) :
 private lemma setIntegral_valueAtRisk_sub (hX : Integrable X P) (hα : α ∈ Ioo 0 1) (c : ℝ) :
     ∫ u in Ioo α 1, (valueAtRisk X P u - c) =
       (∫ u in Ioo α 1, valueAtRisk X P u) - (1 - α) * c := by
-  rw [integral_sub ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))
+  rw [integral_sub (integrableOn_valueAtRisk_Ioo hX hα)
     (integrableOn_const (by simp)), setIntegral_const, Real.volume_real_Ioo_of_le hα.2.le,
     smul_eq_mul]
 
@@ -254,19 +254,6 @@ theorem expectedShortfall_eq_setIntegral_tail (hX : Integrable X P)
     expectedShortfall X P α = (1 - α)⁻¹ * ∫ ω in {ω | valueAtRisk X P α < X ω}, X ω ∂P := by
   rw [expectedShortfall_eq_acerbiTasche hX hα, measureReal_valueAtRisk_lt hX.aemeasurable hF hα]
   ring
-
-/-- The mass strictly below the `α`-quantile is at most `α`: under the quantile transform, the
-levels whose quantile lies below `quantile μ α` are levels below `α`. -/
-lemma measure_Iio_quantile_le {μ : Measure ℝ} [IsProbabilityMeasure μ] (hα : α ∈ Ioo 0 1) :
-    μ (Iio (quantile μ α)) ≤ ENNReal.ofReal α :=
-  calc μ (Iio (quantile μ α))
-      = volume.restrict (Ioo 0 1) {u | quantile μ u < quantile μ α} :=
-        ((hasLaw_quantile μ).measure_eq (p := fun x ↦ x < quantile μ α) measurableSet_Iio).symm
-    _ = volume ({u | quantile μ u < quantile μ α} ∩ Ioo 0 1) :=
-        Measure.restrict_apply' measurableSet_Ioo
-    _ ≤ volume (Ioo 0 α) := measure_mono fun u ⟨hu, hu01⟩ ↦
-        ⟨hu01.1, lt_of_not_ge fun h ↦ (monotoneOn_quantile hα hu01 h).not_gt hu⟩
-    _ = ENNReal.ofReal α := by simp
 
 /-- **ES dominates every stress expectation**: for a density `D` with `0 ≤ D ≤ (1 − α)⁻¹` and
 `E[D] = 1`, `E[D·X] ≤ ES_α(X)`. Pointwise `D·X ≤ q·D + (1 − α)⁻¹ (X − q)⁺` with

@@ -230,6 +230,10 @@ public import MathFin.Probability.Brownian.Ito.DriftProcessModification
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
 -- Feynman–Kac for a diffusion with variable coefficients (verification form)
 public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
+-- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
+public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+-- Feynman–Kac for the library's Lipschitz SDE solution
+public import MathFin.Probability.Brownian.SDE.FeynmanKacSDE
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -665,6 +669,8 @@ public import MathFin.Models.StochVol.HestonSmallVolOfVol
 public import MathFin.Models.StochVol.HestonCharacteristic
 public import MathFin.Models.StochVol.HestonCharacteristicReal
 public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+-- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
+public import MathFin.Models.StochVol.Heston.CommonFeynmanKac
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
@@ -748,6 +754,7 @@ public import MathFin.Models.BlackScholes.BasketMomentMatching
 public import MathFin.Models.BlackScholes.ExchangeOption
 -- Two-asset closed forms (Stulz rainbow, Heynen–Kat barrier) on the bivariate normal CDF
 public import MathFin.Models.BlackScholes.StulzTwoAssetRainbow
+public import MathFin.Models.BlackScholes.StulzDerivation
 public import MathFin.Models.BlackScholes.HeynenKatTwoAssetBarrier
 -- Margrabe BSCallHyp grounding from a joint two-GBM gaussian model (leap-3 closure)
 public import MathFin.Models.BlackScholes.MargrabeGrounding
@@ -755,6 +762,7 @@ public import MathFin.Models.BlackScholes.MargrabeGrounding
 public import MathFin.Models.BlackScholes.KirkSpreadApproximation
 -- Phase 25: chooser option as call + put portfolio via PCP at chooser date
 public import MathFin.Models.BlackScholes.ChooserComposition
+public import MathFin.Models.BlackScholes.ChooserMarkov
 -- Phase 46: BS PDE derived from Itô drift + no-arbitrage
 public import MathFin.Models.BlackScholes.PDEFromIto
 -- Feynman–Kac → BS PDE keystone (step 2: the FK price representation)
@@ -1058,6 +1066,9 @@ public import MathFin.Risk.StudentTValueAtRisk
 public import MathFin.Risk.Elicitability
 public import MathFin.Risk.JointElicitability
 public import MathFin.Risk.Expectile
+public import MathFin.Probability.Analysis.ConcaveAddLe
+public import MathFin.Risk.Choquet
+public import MathFin.Risk.DistortionRisk
 public import MathFin.Risk.EntropicRisk
 public import MathFin.Risk.LawInvariance
 public import MathFin.Risk.Credit.BernoulliMixture
@@ -1125,6 +1136,9 @@ public import MathFin.Choice.Performance.PurgedCV
 -- plus invariance of the preference under positive affine rescaling of the utility)
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
 public import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
+public import MathFin.Choice.Utility.RiskAversion
+public import MathFin.Choice.Utility.CertaintyEquivalent
+public import MathFin.Choice.Utility.StochasticDominance
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
@@ -1142,6 +1156,11 @@ public import MathFin.Insurance.Insurance
 public import MathFin.Insurance.Mortality
 -- Survival model (re-formalized from Yosuke Ito's AFP `Survival_Model`, BSD, cited)
 public import MathFin.Insurance.SurvivalModel
+public import MathFin.Insurance.SurvivalRelations
+public import MathFin.Insurance.LifeExpectancy
+public import MathFin.Insurance.SurvivalForce
+public import MathFin.Insurance.PolicyReserve
+public import MathFin.Insurance.PanjerRecursion
 public import MathFin.Insurance.ActuarialInsurance
 public import MathFin.Insurance.AnnuityValue
 public import MathFin.Insurance.BuhlmannCredibility

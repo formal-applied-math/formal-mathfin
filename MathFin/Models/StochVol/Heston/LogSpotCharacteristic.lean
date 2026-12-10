@@ -80,7 +80,7 @@ theorem IsHestonState.charFun_logSpot
     (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀) (k : ℝ) :
     charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
   have hm : Measurable (X T) :=
-    ((MathFin.Heston.CommonYamada.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
+    ((MathFin.FilteredIto.CommonClock.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
           (ℱ.le T) le_rfl
   have hf : Continuous (fun x : ℝ ↦ Complex.exp ((k : ℂ) * x * Complex.I)) := by fun_prop
   rw [charFun_apply_real, integral_map hm.aemeasurable hf.aestronglyMeasurable]

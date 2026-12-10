@@ -348,7 +348,7 @@ status = ["U"]
 library = ["MathFin.integral_logContract"]
 have = "`integral_logContract` (formula)"
 targets = "−2× log contract + a forward replicates variance on continuous paths (Neuberger)"
-nodes = ["frontier:thm:model-free-variance"]
+nodes = ["thm:model-free-variance"]
 
 [[contract]]
 n = 23
@@ -387,7 +387,7 @@ lean = ["MathFin.Contracts.exchangeOption"]
 library = ["MathFin.Contracts.BlackScholes.value_exchangeOption", "MathFin.price_twoAssetMarket"]
 have = "`value_exchangeOption`, `price_twoAssetMarket` (binomial)"
 targets = "Margrabe through the S²-numéraire"
-nodes = ["thm:margrabe", "frontier:thm:margrabe-numeraire"]
+nodes = ["thm:margrabe", "thm:margrabe-numeraire"]
 
 [[contract]]
 n = 26
@@ -880,7 +880,7 @@ status = ["P", "U"]
 library = ["MathFin.varianceSwap_fairStrike", "MathFin.varianceSwap_log_contribution"]
 have = "`varianceSwap_fairStrike`, `varianceSwap_log_contribution`"
 targets = "K = (2/T)(rT − 𝔼 log(S_T/S₀)) on continuous paths, by the log contract; the jump bias"
-nodes = ["thm:quadratic-variation", "thm:variance-swap-jump-bias", "frontier:thm:model-free-variance"]
+nodes = ["thm:quadratic-variation", "thm:variance-swap-jump-bias", "thm:model-free-variance"]
 
 [[contract]]
 n = 69
@@ -1135,7 +1135,7 @@ library = ["MathFin.integral_max_sub_add_of_gap"]
 modules = ["MathFin.Insurance.AggregateClaims"]
 have = "`integral_max_sub_add_of_gap`, `AggregateClaims`"
 targets = "a call on the aggregate loss; the premium principles as prices; the ruin of the retained risk"
-nodes = ["thm:premium-is-price", "frontier:thm:panjer-recursion", "thm:lundberg-ruin-bound"]
+nodes = ["thm:premium-is-price", "thm:panjer-recursion", "thm:lundberg-ruin-bound"]
 
 [[contract]]
 n = 91

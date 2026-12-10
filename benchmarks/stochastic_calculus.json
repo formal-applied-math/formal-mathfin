@@ -368,6 +368,84 @@
       }
     },
     {
+      "id": "sc-feynman-kac-brownian-family",
+      "name": "Feynman–Kac for a Finite State Driven by a Brownian Family (Verification Form)",
+      "description": "Let Y be an ι-indexed (finite ι) continuous Itô process driven by a finite Brownian family B on one filtration, Yⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + Σⱼ ∫₀ᵗ bⁱʲ dBⱼ (ItoProc), whose coefficients are the feedback of the state, aⁱ = bⁱ(Y) and bⁱʲ = σⁱʲ(Y), with a clock coordinate c (Y_c(t) = t, drift 1, no diffusion) and a set S which the state does not leave on [0, T]. If u is C² on ℝ^ι, bounded on S, and Σᵢ bⁱ ∂ᵢu + ½ Σᵢₖ (Σⱼ σⁱʲσᵏʲ) ∂ᵢₖu − r u = 0 on S (the term of the clock being ∂ₜu), then E[e^{−rT} u(Y_T)] = u(y). It is the verification direction: u is given and solves the equation, it is not constructed from a terminal value as a conditional expectation. The start is deterministic at time 0 and r is a constant. No bound on the derivatives of u is assumed, only its boundedness along the state.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.SDE.FeynmanKacFamily\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.FilteredIto\nopen MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable\n  MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonIto\nopen scoped NNReal\n\n/-- **Feynman–Kac for a finite state driven by a Brownian family (verification form).** `Y` is an\n    `ι`-indexed Itô process driven by the Brownian family `B`, whose coefficients are the feedback\n    of the state, `aⁱ = bⁱ(Y)` and `bⁱʲ = σⁱʲ(Y)`; `c` is a clock coordinate (`Y_c(t) = t`, drift\n    `1`, no diffusion) and `S` a set the state does not leave on `[0, T]`. If `u` is `C²`, bounded\n    on `S`, and `∑ᵢ bⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲσᵏʲ) ∂ᵢₖu − r u = 0` on `S`, then\n    `𝔼[e^{−rT} u(Y_T)] = u(y)`. -/\ntheorem feynman_kac_family\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ}\n    {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}\n    (hY : ItoProc hB T Y y a b φ) (c : ι) (hclock : ∀ s ω, Y c s ω = s) (hy : y c = 0)\n    (bf : ι → (ι → ℝ) → ℝ) (σf : ι → J → (ι → ℝ) → ℝ)\n    (ha : ∀ i s ω, a i s ω = bf i (fun l ↦ Y l s ω))\n    (hb : ∀ i m s ω, b i m s ω = σf i m (fun l ↦ Y l s ω))\n    (hbc : ∀ z, bf c z = 1) (hσc : ∀ m z, σf c m z = 0)\n    (S : Set (ι → ℝ)) (hS : ∀ᵐ ω ∂μ, ∀ s ≤ T, (fun l ↦ Y l s ω) ∈ S)\n    {r : ℝ} {u : (ι → ℝ) → ℝ} (hu : ContDiff ℝ 2 u) {Cu : ℝ} (hbu : ∀ z ∈ S, |u z| ≤ Cu)\n    (hpde : ∀ z ∈ S, ∑ i, bf i z * pd u i z\n      + (1 / 2) * ∑ i, ∑ k, (∑ m, σf i m z * σf k m z) * pd2 u i k z - r * u z = 0) :\n    ∫ ω, Real.exp (-r * T) * u (fun i ↦ Y i T ω) ∂μ = u y :=\n  CommonIto.feynman_kac_family hB hBc hY c hclock hy bf σf ha hb hbc hσc S hS hu hbu hpde\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Feynman–Kac representation of the solution of a backward parabolic equation as a discounted expectation along a diffusion (Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6; Oksendal, Stochastic Differential Equations, Theorem 8.2.1), in its verification form",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 8.2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.FilteredIto.CommonIto.feynman_kac_family (MathFin/Probability/Brownian/SDE/FeynmanKacFamily.lean), from integral_eq_of_generator_eq_zero (E[f(Y_T)] = f(y) when the generator of f vanishes along the state and f is bounded along it) applied to f = discount * u, the generator of which is discount * (L u - r u) (generator_discount_mul, for a clock coordinate with drift 1 and no diffusion). SCOPE. Verification direction: u is a hypothesis solving the equation, the construction of u as the conditional expectation is not proved. Deterministic start at time 0; a constant discount rate; u is C^2 on the whole state space with the equation and the bound required on the region the state does not leave; the growth condition is boundedness along the state, and no bound on the derivatives of u is assumed (the localised Ito formula ito_formula_localised stops the state at its exit time from a ball, the stochastic term has mean zero there, and the exit times are eventually T on a path continuous on [0, T], so dominated convergence passes to the limit). The state is any ItoProc over a finite Brownian family; the SDE solution (sc-feynman-kac-sde-solution) and the Heston state (sc-feynman-kac-heston) are instances. The earlier sc-feynman-kac-variable-coefficient is stated on the natural-filtration adaptedItoProcess with bounded partials and is kept for that object: the adapted Ito process is not an ItoProc of a Brownian family on a common filtration without a bridge that is not made."
+      }
+    },
+    {
+      "id": "sc-feynman-kac-sde-solution",
+      "name": "Feynman–Kac for the Strong Solution of a Lipschitz SDE (Verification Form)",
+      "description": "Let X be a strong solution on [0, T] of dX = b(X) dt + σ(X) dB, X₀ = x₀, with Lipschitz b and σ (the library's IsLipschitzSDESolution: predictable, square integrable, the integral equation at all times up to T at once; one exists and is unique up to indistinguishability). If u(t, x) is C² on ℝ², bounded for t ∈ [0, T], and ∂ₜu + b(x) ∂ₓu + ½ σ(x)² ∂ₓₓu − r u = 0 for t ∈ [0, T], then E[e^{−rT} u(T, X_T)] = u(0, x₀). The state (t, X_t) is an Itô process on a two-coordinate state driven by the Brownian motion, whose coefficients are the feedback of the state. It is the verification direction (u is given); the coefficients do not depend on time, the start is deterministic at time 0, r is a constant, and no bound on the derivatives of u is assumed.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.SDE.FeynmanKacSDE\n\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MeasureTheory ProbabilityTheory MathFin MathFin.FilteredIto MathFin.FilteredIto.CommonIto\nopen scoped NNReal\n\n/-- **Feynman–Kac for the library's Lipschitz SDE solution (verification form).** `X` is a strong\n    solution on `[0, T]` of `dX = b(X) dt + σ(X) dB`, `X₀ = x₀`, with Lipschitz `b`, `σ`. If\n    `u(t, x)` (a function of `z 0 = t`, `z 1 = x`) is `C²`, bounded for `t ∈ [0, T]`, and\n    `∂ₜu + b ∂ₓu + ½ σ² ∂ₓₓu − r u = 0` for `t ∈ [0, T]`, then `𝔼[e^{−rT} u(T, X_T)] = u(0, x₀)`. -/\ntheorem feynman_kac_sde\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0}\n    (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ) {x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ}\n    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}\n    (hX : IsLipschitzSDESolution T hBmeas b σ x₀ X H)\n    {r : ℝ} {u : (Fin 2 → ℝ) → ℝ} (hu : ContDiff ℝ 2 u) {Cu : ℝ}\n    (hbu : ∀ z : Fin 2 → ℝ, 0 ≤ z 0 → z 0 ≤ T → |u z| ≤ Cu)\n    (hpde : ∀ z : Fin 2 → ℝ, 0 ≤ z 0 → z 0 ≤ T →\n      pd u 0 z + b (z 1) * pd u 1 z + 1 / 2 * (σ (z 1) ^ 2 * pd2 u 1 1 z) - r * u z = 0) :\n    ∫ ω, Real.exp (-r * T) * u ![(T : ℝ), X T ω] ∂μ = u ![0, x₀] :=\n  CommonIto.feynman_kac_sde hB T hBmeas hBcont hb hσ hX hu hbu hpde\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Feynman–Kac representation of the solution of a backward parabolic equation as a discounted expectation along a diffusion (Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6; Oksendal, Stochastic Differential Equations, Theorem 8.2.1), in its verification form",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 8.2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.FilteredIto.CommonIto.feynman_kac_sde (MathFin/Probability/Brownian/SDE/FeynmanKacSDE.lean). The bridge: a Brownian motion is a one-member Brownian family on its natural filtration (isBrownianFamily_natFiltration, from shift_indep_natural), and the space-time state of a strong solution (t, X_t) is an ItoProc on Fin 2 with drift (1, b(X)) and diffusion (0, sigma(X)) (sdeItoProc: the continuity of the paths of X holds almost surely by uniqueness, exists_continuous_lipschitz_sde); feynman_kac_family then applies with the clock coordinate 0. SCOPE. Verification direction: u is a hypothesis solving the equation, the construction of u as the conditional expectation is not proved. Deterministic start at time 0; a constant discount rate; u is C^2 on the whole state space with the equation and the bound required on the region the state does not leave; the growth condition is boundedness along the state, and no bound on the derivatives of u is assumed (the localised Ito formula ito_formula_localised stops the state at its exit time from a ball, the stochastic term has mean zero there, and the exit times are eventually T on a path continuous on [0, T], so dominated convergence passes to the limit). The coefficients b, sigma are time independent (the library's SDE solution); time dependent coefficients would put time in the feedback of the state, which feynman_kac_family allows, but no existence theorem for them is in the library."
+      }
+    },
+    {
+      "id": "sc-feynman-kac-heston",
+      "name": "Feynman–Kac for the Heston State (Verification Form)",
+      "description": "For a Heston state (X, V) on [0, T] driven by the independent pair (B, Z) on a common filtration (IsHestonState: predictable, almost surely continuous, V ≥ 0, the integral equations of the log-price and of the variance with the correlation ρ) and a C² function u(t, x, v) on ℝ³, bounded for t ∈ [0, T] and v ≥ 0, such that ∂ₜu + (r − q − v/2) ∂ₓu + κ(θ − v) ∂ᵥu + ½ v ∂ₓₓu + ρ ξ v ∂ₓᵥu + ½ ξ² v ∂ᵥᵥu − r u = 0 for t ∈ [0, T], v ≥ 0, we have E[e^{−rT} u(T, X_T, V_T)] = u(0, x₀, v₀). This is the Heston generator, the correlation entering through the mixing matrix of the Brownian family. It is the verification direction (u is given, not the conditional expectation of a payoff); the discount rate is the rate r of the parameters, the start (0, x₀, v₀) is deterministic, and no bound on the derivatives of u is assumed. The square-root diffusion is not Lipschitz at v = 0, which the theorem does not need: the state is an Itô process of the family and the equation is required on v ≥ 0 only.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Heston.CommonFeynmanKac\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Heston MathFin.FilteredIto\nopen MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonIto\nopen MathFin.Heston.CommonAffineTransform\nopen scoped NNReal\n\n/-- **Feynman–Kac for the Heston state (verification form).** For a Heston state `(X, V)` and a\n    `C²` function `u(t, x, v)` on `ℝ³`, bounded for `t ∈ [0, T]`, `v ≥ 0`, with\n    `∂ₜu + (r − q − v/2) ∂ₓu + κ(θ − v) ∂ᵥu + ½ v ∂ₓₓu + ρ ξ v ∂ₓᵥu + ½ ξ² v ∂ᵥᵥu − r u = 0`\n    for `t ∈ [0, T]`, `v ≥ 0`: `𝔼[e^{−rT} u(T, X_T, V_T)] = u(0, x₀, v₀)`. -/\ntheorem feynman_kac_heston\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : ℝ≥0}\n    {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}\n    (hS : IsHestonState hP T p hρ x₀ v₀ X V)\n    (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)\n    {u : (Fin 3 → ℝ) → ℝ} (hu : ContDiff ℝ 2 u) {Cu : ℝ}\n    (hbu : ∀ z : Fin 3 → ℝ, 0 ≤ z 0 → z 0 ≤ T → 0 ≤ z 2 → |u z| ≤ Cu)\n    (hpde : ∀ z : Fin 3 → ℝ, 0 ≤ z 0 → z 0 ≤ T → 0 ≤ z 2 →\n      pd u 0 z + (p.r - p.q - z 2 / 2) * pd u 1 z + p.kappa * (p.theta - z 2) * pd u 2 z\n        + 1 / 2 * (z 2 * pd2 u 1 1 z + 2 * p.rho * p.xi * z 2 * pd2 u 1 2 z\n          + p.xi ^ 2 * z 2 * pd2 u 2 2 z) - p.r * u z = 0) :\n    ∫ ω, Real.exp (-p.r * T) * u ![(T : ℝ), X T ω, V T ω] ∂μ = u ![0, x₀, v₀] :=\n  hS.feynman_kac hBc hZc hu hbu hpde\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "Feynman–Kac representation for the Heston generator (Heston, A closed-form solution for options with stochastic volatility, 1993; Karatzas and Shreve, Theorem 5.7.6), in its verification form",
+        "citations": [
+          {
+            "key": "Heston1993",
+            "locator": "Section 2"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Re-export of MathFin.Heston.CommonAffineTransform.IsHestonState.feynman_kac (MathFin/Models/StochVol/Heston/CommonFeynmanKac.lean). The Heston state (t, X_t, V_t) is an ItoProc on Fin 3 driven by (B, Z) (hestonItoProc) with drift (1, r - q - V/2, kappa (theta - V)) and diffusion rows (0, 0), (rho sqrt V, sqrt(1 - rho^2) sqrt V), (xi sqrt V, 0), the feedback of the state; feynman_kac_family applies with the clock coordinate 0 on the set {0 <= t <= T, v >= 0} the state does not leave, and the generator equation of the family becomes the Heston equation using rho^2 + (sqrt(1 - rho^2))^2 = 1, (sqrt v)^2 = v and the symmetry of the second derivative. SCOPE. Verification direction: u is a hypothesis solving the equation, the construction of u as the conditional expectation is not proved. Deterministic start at time 0; a constant discount rate; u is C^2 on the whole state space with the equation and the bound required on the region the state does not leave; the growth condition is boundedness along the state, and no bound on the derivatives of u is assumed (the localised Ito formula ito_formula_localised stops the state at its exit time from a ball, the stochastic term has mean zero there, and the exit times are eventually T on a path continuous on [0, T], so dominated convergence passes to the limit). The existence of a Heston state is exists_isHestonState, and pathwise uniqueness heston_unique_common; a C^2 solution u of the equation on all of R^3 bounded for v >= 0 is the hypothesis, and none is exhibited here."
+      }
+    },
+    {
       "id": "sc-ito-integral-continuous-adapted-unbounded",
       "name": "The Itô Integral of an Unbounded Continuous Adapted Integrand",
       "description": "For B a Brownian motion and σ adapted to the natural (uncompleted) filtration of B, every path of B and σ being continuous but σ not necessarily bounded (so ∫₀ᵀ σ² ds need not be integrable), the library constructs ∫ σ dB on [0, T] (localItoIntegral) and proves five facts about it. For every t ≤ T the left-point Riemann sums Σₖ σ(tₖ)(B_{tₖ₊₁} − B_{tₖ}) on the uniform partitions of [0, t] converge in probability to it at t, which characterises it as the Itô integral. It is adapted to the natural filtration of B. Almost every path of it is continuous on [0, T]. Built at horizons T ≤ T′, it is almost surely the same path on [0, T]. When σ is bounded it is almost surely the same path on [0, T] as the continuous modification of the L² Itô integral. The construction clips σ to [−N, N], takes the L² integrals of the clipped integrands, and reads at time t, on each path, the one at the least N bounding that path on [0, t]; no stopping times are used. Past T its values are not the integral, though adaptedness holds at every time. Its local-martingale property is the entry sc-ito-integral-unbounded-local-martingale.",

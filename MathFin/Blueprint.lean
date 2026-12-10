@@ -104,6 +104,8 @@ import MathFin.Choice.Portfolio.CAPM
 import MathFin.Insurance.BuhlmannCredibility
 import MathFin.Insurance.ChainLadder
 import MathFin.Choice.Utility.StatePriceDensity
+import MathFin.Choice.Utility.CertaintyEquivalent
+import MathFin.Choice.Utility.StochasticDominance
 import MathFin.Choice.Portfolio.StochasticDiscountFactor
 import MathFin.Choice.Portfolio.MarketSDF
 import MathFin.Choice.Utility.MarketMarginalUtility
@@ -118,6 +120,11 @@ import MathFin.Choice.Utility.VonNeumannMorgenstern
 import MathFin.Insurance.AnnuityValue
 import MathFin.Insurance.EsscherPremium
 import MathFin.Insurance.SurvivalModel
+import MathFin.Insurance.SurvivalForce
+import MathFin.Insurance.SurvivalRelations
+import MathFin.Insurance.LifeExpectancy
+import MathFin.Insurance.PolicyReserve
+import MathFin.Insurance.PanjerRecursion
 import MathFin.Markets.DeFi.LPContract
 import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 import MathFin.Markets.DeFi.ConstantMeanAMM
@@ -217,6 +224,7 @@ import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Probability.Jumps.PoissonCompensatedProcess
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
+import MathFin.Risk.DistortionRisk
 import MathFin.Risk.LawInvariance
 import MathFin.Risk.ComponentVaR
 import MathFin.Risk.ContractRisk
@@ -864,8 +872,19 @@ attribute [blueprint "thm:sklar"
   (`copulaOf`, a copula by `isCopula_copulaOf`). Conversely, for any copula $C$ and any
   margins $\mu_i$, the quantile transform $(q_{\mu_i}(V_i))_i$ of $V \sim C$ has joint
   distribution function $C(F_{\mu_i}(x_i))$ (`measureReal_quantile_le_eq`). Continuous margins
-  for the first statement: the general case is the frontier node `thm:sklar-general`. -/)]
+  for the first statement; arbitrary margins are `thm:sklar-general`. -/)]
   MathFin.measureReal_le_eq_copulaOf
+
+attribute [blueprint "thm:sklar-general"
+  (title := "Sklar's theorem for arbitrary margins")
+  (statement := /-- For every random vector $X$ on a probability space there is a copula $C$ with
+  $P(X \le x) = C(F_1(x_1), \dots, F_d(x_d))$ for all $x$, the margins $F_i$ being arbitrary,
+  atoms included. The copula is the law of the distributional transforms
+  $U_i = (1 - V_i)F_i(X_i-) + V_i F_i(X_i)$ with independent uniforms $V_i$ filling the jumps,
+  which are uniform (`hasLaw_distributionalTransform`); $X_i = q_i(U_i)$ almost surely. Only
+  existence: the copula is not unique when a margin has atoms, and uniqueness is not proved
+  there. -/)]
+  MathFin.exists_isCopula_measureReal_le_eq
 
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
@@ -905,10 +924,27 @@ attribute [blueprint "def:sharpe-ratio"
 
 attribute [blueprint "thm:empirical-cdf-strong-law"
   (title := "Strong law for the empirical distribution function")
-  (statement := /-- For pairwise independent draws with a common law whose CDF is continuous,
-  almost surely the empirical CDF converges to that CDF at every point. The convergence is
-  pointwise; uniformity (Glivenko–Cantelli) is not proved. -/)]
+  (statement := /-- For pairwise independent draws with a common law, almost surely the empirical
+  CDF converges to that CDF at every point. No continuity of the law is assumed. The uniform
+  convergence is `thm:glivenko-cantelli`. -/)]
   MathFin.tendsto_empiricalCDF_ae
+
+attribute [blueprint "thm:glivenko-cantelli"
+  (title := "Glivenko–Cantelli theorem")
+  (statement := /-- For pairwise independent draws with a common law $\mu$, atoms allowed, the
+  empirical distribution function converges to the CDF of $\mu$ uniformly on $\mathbb{R}$
+  almost surely. Etemadi's strong law at the points of a finite quantile grid, for the half-lines
+  $(-\infty, x]$ and $(-\infty, x)$, plus monotonicity. -/)]
+  MathFin.tendstoUniformly_empiricalCDF_ae
+
+attribute [blueprint "thm:quantile-convergence-in-distribution"
+  (title := "Quantiles under convergence in distribution")
+  (statement := /-- If $X_n \to Z$ in distribution and the quantile function of the law of $Z$ is
+  continuous at $\alpha \in (0,1)$, then the $\alpha$-quantiles of the laws of $X_n$ converge
+  to the $\alpha$-quantile of the law of $Z$ (portmanteau at atomless points on either side of
+  the quantile). The converse direction is not proved, and the large-portfolio limit of
+  `Risk/Credit/VasicekIRB.lean` is stated through almost-sure convergence. -/)]
+  MathFin.tendsto_quantile_of_tendstoInDistribution
 
 attribute [blueprint "thm:monte-carlo-consistency"
   (title := "Consistency of the Monte Carlo sample mean")
@@ -1373,6 +1409,19 @@ attribute [blueprint "thm:margrabe"
   price: a Black–Scholes call on the ratio at effective volatility $\sqrt{\sigma_1^2 +
   \sigma_2^2 - 2\rho\sigma_1\sigma_2}$, by splitting off an independent residual. -/)]
   MathFin.margrabe_exchange_price
+
+attribute [blueprint "thm:margrabe-numeraire"
+  (title := "Margrabe's formula under the $S^2$-numéraire measure")
+  (uses := ["thm:margrabe", "thm:change-of-numeraire"])
+  (statement := /-- In the two-asset Black–Scholes model of `thm:margrabe`, let $Q^{(2)}$ be the
+  numéraire measure of the second asset against the bank account, with density
+  $S^2_T/(S^2_0e^{rT})$ with respect to $P$. It is an equivalent probability measure and
+  $S^2_0\,E^{Q^{(2)}}[(S^1_T/S^2_T - 1)^+]$ is Margrabe's price: the change of numéraire carries
+  the discounted expected exchange payoff to the ratio call. The Esscher tilt along the spread
+  alone is not this measure. The chooser's Markov step on a Brownian filtration is
+  `integral_chooser_brownian`: the call-or-put chosen at $t$ by comparing the Black–Scholes values
+  has discounted mean the chooser price, the conditional values being derived. -/)]
+  MathFin.margrabe_exchange_price_numeraire
 
 attribute [blueprint "thm:physical-measure-pricing"
   (title := "Black–Scholes pricing under the physical measure")
@@ -2222,8 +2271,35 @@ attribute [blueprint "thm:thiele-reserve"
   $\pi$ and death benefit $b$ on $[0, T]$, the prospective reserve $V(t)$, the discounted future
   death benefits less premiums plus the terminal payment (discounted by $e^{-\int \delta}$ times the
   survival factor of the force $\mu$, a probability when $\mu \ge 0$), satisfies
-  $V'(t) = (\delta + \mu) V(t) + \pi - \mu b$ for $0 < t < T$. The discrete one-step recursion is not covered. -/)]
+  $V'(t) = (\delta + \mu) V(t) + \pi - \mu b$ for $0 < t < T$. The discrete one-step recursion
+  is a separate theorem, `MathFin.SurvivalModel.netReserve_recursion`. -/)]
   MathFin.hasDerivAt_thieleReserve
+
+attribute [blueprint "thm:survival-model"
+  (title := "Survival model and life tables")
+  (statement := /-- For a lifetime random variable $X$ with survival function $S(t) = P(X > t)$ and a
+  life that can reach age $x$, the conditional survival probability $_tp_x = P(X > x + t \mid X > x)$
+  is $S(x+t)/S(x)$ and composes, $_{s+t}p_x = {}_sp_x\,{}_tp_{x+s}$; the curtate future lifetime
+  $K(x) = \lfloor X - x \rfloor$ has $P(K(x) \ge k) = {}_kp_x$ and mass ${}_kp_x q_{x+k}$ when
+  $X$ has no atoms; the complete, curtate and temporary expectations of life are $\int_0^\infty
+  {}_tp_x\,dt$, $\sum_{k \ge 1} {}_kp_x$ and $\int_0^n {}_tp_x\,dt$ (given integrability); and the
+  force of mortality $\mu = -(\log S)'$ rebuilds the survival function,
+  ${}_tp_x = \exp(-\int_x^{x+t}\mu)$ (this tag is the last, `MathFin.survive_eq_exp_neg_integral_force`;
+  the others are in `Insurance/SurvivalRelations.lean` and `Insurance/LifeExpectancy.lean`). The
+  life-table quantities $l_x$, $e_x$ of a general table are not covered. -/)]
+  MathFin.survive_eq_exp_neg_integral_force
+
+attribute [blueprint "thm:panjer-recursion"
+  (title := "Panjer recursion")
+  (statement := /-- Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,
+  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, be independent of i.i.d. claims $X_i$ with values in
+  $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the
+  aggregate loss $S = \sum_{i \le N} X_i$ (the library's compound sum) is
+  $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
+  $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
+  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
+  (`MathFin.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
+  MathFin.measureReal_compoundSum_panjer
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
@@ -2907,6 +2983,36 @@ attribute [blueprint "thm:entropic-risk-certainty-equivalent"
   (`isConvexRiskMeasure_entropicRisk`) and is not coherent
   (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin). -/)]
   MathFin.acceptableUnderUtility_exp_iff
+
+attribute [blueprint "thm:risk-measure-families"
+  (title := "Entropic, distortion and expectile risk measures")
+  (uses := ["def:coherent-risk-measure", "thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- On a finite probability space the Wang distortion risk measure
+  $\rho_\lambda(X) = \int X\, d(g_\lambda \circ P)$, the Choquet integral of the capacity
+  $g_\lambda\circ P$ for $g_\lambda(u) = \Phi(\Phi^{-1}(u) + \lambda)$, is a coherent risk
+  measure for $\lambda \ge 0$: the transform is increasing and concave, so the capacity is
+  submodular and the Choquet integral is subadditive (`isCoherentRiskMeasure_distortionRisk` for
+  every concave distortion). The expectile at level $\tau \ge 1/2$ is coherent
+  (`isCoherentRiskMeasure_expectile`), and the entropic risk measure is a convex risk measure
+  (`isConvexRiskMeasure_entropicRisk`, see `thm:entropic-risk-certainty-equivalent`). The
+  Choquet integral is treated on a finite space only, so the Gaussian value $m + \lambda\sigma$
+  of the Wang measure is not proved. -/)]
+  MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform
+
+attribute [blueprint "thm:expected-utility-risk-aversion"
+  (title := "Expected utility and risk aversion")
+  (uses := ["def:expected-utility", "thm:entropic-risk-certainty-equivalent"])
+  (statement := /-- For CARA utility $u(x) = -e^{-ax}$ with $a > 0$ and Gaussian wealth $X \sim
+  N(m, v)$, the certainty equivalent solving $u(\mathrm{CE}) = E[u(X)]$ is $m - av/2$, so the
+  risk premium $m - \mathrm{CE} = av/2$ is nonnegative; without the Gaussian assumption it is
+  minus the entropic risk of the loss $-X$. The Arrow--Pratt coefficient $A = -u''/u'$ is
+  constant $a$ for CARA, the relative one $R = xA$ is constant $\gamma$ for CRRA on positive
+  wealth and $1$ for log utility, both unchanged by $u \mapsto cu + b$. First-order dominance of
+  one finite lottery over another gives the expected-utility ordering for nondecreasing $u$,
+  second-order dominance for nondecreasing concave $u$ (finite grids, one direction); and the
+  utility acceptance set is convex on the set where $u$ is concave (log utility on positive
+  wealth), while the log-utility acceptance set of a fair coin is not a cone. -/)]
+  MathFin.certaintyEquivalent_caraUtility_gaussianReal
 
 -- ===== risk/law-invariant: Value at risk and expected shortfall =====
 

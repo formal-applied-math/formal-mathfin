@@ -711,6 +711,52 @@
       }
     },
     {
+      "id": "mf-arrow-pratt-risk-aversion",
+      "name": "Arrow–Pratt Risk Aversion: Constant for CARA and CRRA Utility",
+      "domain": "mathematical_finance",
+      "description": "The Arrow–Pratt absolute risk aversion A(x) = −u″(x)/u′(x) and relative risk aversion R(x) = x A(x), defined through deriv, are unchanged by the affine rescaling u ↦ cu + b (c ≠ 0). The exponential utility −exp(−ax) (a ≠ 0) has A ≡ a; the power utility x^(1−γ)/(1−γ) (γ ≠ 1) has A(x) = γ/x and R(x) = γ for x > 0; the logarithm has R(x) = 1 for x ≠ 0. Only the implications family ⇒ constant coefficient are proved, not the converses.",
+      "code": {
+        "lean": "import MathFin.Choice.Utility.RiskAversion\n\nopen MathFin\n\n/-- CARA: the utility `−exp (−a x)` has constant absolute risk aversion `a`. -/\ntheorem cara_absolute_risk_aversion_thm {a : ℝ} (ha : a ≠ 0) (x : ℝ) :\n    absoluteRiskAversion (fun y ↦ -Real.exp (-a * y)) x = a :=\n  absoluteRiskAversion_caraUtility ha x\n\n/-- CRRA: the utility `x^(1−γ) / (1−γ)` has constant relative risk aversion `γ` on positive\nwealth. -/\ntheorem crra_relative_risk_aversion_thm {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : 0 < x) :\n    relativeRiskAversion (fun y ↦ y ^ (1 - γ) / (1 - γ)) x = γ :=\n  relativeRiskAversion_crraUtility hγ hx\n\n/-- Log utility has relative risk aversion `1`. -/\ntheorem log_relative_risk_aversion_thm {x : ℝ} (hx : x ≠ 0) :\n    relativeRiskAversion Real.log x = 1 :=\n  relativeRiskAversion_log hx\n\n/-- The Arrow–Pratt coefficient is unchanged by an affine rescaling of the utility. -/\ntheorem absolute_risk_aversion_affine_thm (u : ℝ → ℝ) {c : ℝ} (hc : c ≠ 0) (b x : ℝ) :\n    absoluteRiskAversion (fun y ↦ c * u y + b) x = absoluteRiskAversion u x :=\n  absoluteRiskAversion_affine u hc b x\n"
+      },
+      "metadata": {
+        "reference": "J. W. Pratt, Risk aversion in the small and in the large, Econometrica 32(1–2) (1964), 122–136; K. J. Arrow, Aspects of the Theory of Risk-Bearing (1965)",
+        "citations": [
+          {
+            "key": "Pratt1964"
+          },
+          {
+            "key": "Arrow1965"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.absoluteRiskAversion_caraUtility, MathFin.relativeRiskAversion_crraUtility, MathFin.relativeRiskAversion_log and MathFin.absoluteRiskAversion_affine (MathFin/Choice/Utility/RiskAversion.lean). The coefficients are defined by deriv, so where u′ vanishes the quotient is Lean's x / 0 = 0; the theorems hold on the domain of each family, where u′ > 0. SCOPE: the implications CARA ⇒ constant A and CRRA ⇒ constant R; the converse (constant A forces an affine image of the exponential utility) is not proved."
+      }
+    },
+    {
+      "id": "mf-stochastic-dominance-expected-utility",
+      "name": "First- and Second-Order Stochastic Dominance Imply the Expected-Utility Ordering",
+      "domain": "mathematical_finance",
+      "description": "For two lotteries given by weights p, q on a common finite grid x₀ ≤ … ≤ xₙ with equal total mass: if the distribution function of p is pointwise at most that of q (first-order dominance), then the expected utility Σ pᵢ u(xᵢ) is at least Σ qᵢ u(xᵢ) for every nondecreasing u; if the grid is strictly increasing and the integral of the distribution function of p over [x₀, x_k] is at most that of q at every grid point (second-order dominance), the same holds for every nondecreasing concave u. One direction only: the converses are not proved.",
+      "code": {
+        "lean": "import MathFin.Choice.Utility.StochasticDominance\n\nopen Finset\nopen MathFin\n\n/-- First-order dominance on a common grid gives the expected-utility ordering for every\nnondecreasing utility. -/\ntheorem first_order_dominance_expected_utility_thm {n : ℕ} {x p q : ℕ → ℝ} {u : ℝ → ℝ}\n    (hmass : ∑ i ∈ range (n + 1), p i = ∑ i ∈ range (n + 1), q i)\n    (hd : ∀ k ≤ n, ∑ i ∈ range (k + 1), p i ≤ ∑ i ∈ range (k + 1), q i)\n    (hx : Monotone x) (hu : Monotone u) :\n    ∑ i ∈ range (n + 1), q i * u (x i) ≤ ∑ i ∈ range (n + 1), p i * u (x i) :=\n  expectedUtility_le_of_firstOrderDominates hmass hd hx hu\n\n/-- Second-order dominance on a common strictly increasing grid gives the expected-utility\nordering for every nondecreasing concave utility. -/\ntheorem second_order_dominance_expected_utility_thm {n : ℕ} {x p q : ℕ → ℝ} {u : ℝ → ℝ}\n    (hmass : ∑ i ∈ range (n + 1), p i = ∑ i ∈ range (n + 1), q i)\n    (hd : ∀ k ≤ n, ∑ j ∈ range k, (x (j + 1) - x j) * ∑ i ∈ range (j + 1), p i ≤\n      ∑ j ∈ range k, (x (j + 1) - x j) * ∑ i ∈ range (j + 1), q i)\n    (hx : StrictMono x) (hu : Monotone u) (hc : ConcaveOn ℝ Set.univ u) :\n    ∑ i ∈ range (n + 1), q i * u (x i) ≤ ∑ i ∈ range (n + 1), p i * u (x i) :=\n  expectedUtility_le_of_secondOrderDominates hmass hd hx hu hc\n"
+      },
+      "metadata": {
+        "reference": "J. Hadar and W. R. Russell, Rules for ordering uncertain prospects, American Economic Review 59(1) (1969), 25–34; M. Rothschild and J. E. Stiglitz, Increasing risk: I. A definition, Journal of Economic Theory 2(3) (1970), 225–243",
+        "citations": [
+          {
+            "key": "HadarRussell1969"
+          },
+          {
+            "key": "RothschildStiglitz1970"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.expectedUtility_le_of_firstOrderDominates and MathFin.expectedUtility_le_of_secondOrderDominates (MathFin/Choice/Utility/StochasticDominance.lean); the snippet unfolds the library predicates FirstOrderDominates and SecondOrderDominates (the distribution function at the k-th grid point is the cumulative weight, and the integral of the step distribution function over [x₀, x_k] is Σ_{j<k} (x_{j+1} − x_j) F(x_j)) and the expectation is the von Neumann–Morgenstern expectedUtility. Proof: summation by parts against the increments of u, and for second order a second summation by parts against the decreasing slopes of the concave u. SCOPE: finite grids with weights of equal total mass (not required to be probabilities); the distribution-function form for general laws on ℝ and the converses are not proved. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-saccr-ead-mono",
       "name": "SA-CCR Exposure at Default Is Jointly Monotone",
       "description": "Basel SA-CCR's EAD = alpha * (RC + PFE) is jointly nondecreasing in the replacement cost RC and the PFE add-on, for any fixed alpha >= 0 -- raising either component never lowers the capital exposure.",
@@ -779,6 +825,31 @@
       }
     },
     {
+      "id": "mf-distortion-risk-wang",
+      "name": "Concave Distortion Risk Measures and the Wang Transform Are Coherent on a Finite Space",
+      "domain": "mathematical_finance",
+      "description": "On a finite probability space, the distortion risk measure ρ_g(X) = ∑ₖ X x₍ₖ₎ (g(P A_k) − g(P A_{k+1})) (the Choquet integral of the capacity g ∘ P over the outcomes sorted by loss) is a coherent risk measure for every increasing concave g on [0,1] with g(0) = 0 and g(1) = 1: monotone for the almost-sure order, cash invariant, positively homogeneous and subadditive. Subadditivity is the Choquet integral of a submodular set function being the maximum of the pairings with the core of the capacity. The Wang transform g_λ(u) = Φ(Φ⁻¹(u) + λ) is increasing and concave for λ ≥ 0 (its derivative exp(−λΦ⁻¹(u) − λ²/2) is positive and decreasing), so the Wang risk measure of a finite loss is coherent. Finite probability spaces only.",
+      "code": {
+        "lean": "import MathFin.Risk.DistortionRisk\n\nopen MeasureTheory Set\nopen MathFin\n\n/-- A concave distortion function `g` (increasing, concave on `[0, 1]`, `g 0 = 0`, `g 1 = 1`)\ngives a coherent risk measure on a finite probability space: `ρ_g(X) = ∫ X d(g ∘ P)`, the\nChoquet integral, is monotone, cash invariant, positively homogeneous and subadditive. -/\ntheorem distortion_risk_coherent_thm {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] {g : ℝ → ℝ}\n    (hc : ConcaveOn ℝ (Icc 0 1) g) (hm : MonotoneOn g (Icc 0 1)) (h0 : g 0 = 0) (h1 : g 1 = 1) :\n    IsCoherentRiskMeasure P (distortionRisk g P) :=\n  isCoherentRiskMeasure_distortionRisk ⟨hc, hm, h0, h1⟩\n\n/-- The Wang transform `g_λ(u) = Φ(Φ⁻¹(u) + λ)` is an increasing concave distortion for `λ ≥ 0`:\ncontinuous on `[0, 1]` with `g 0 = 0` and `g 1 = 1`, with derivative\n`exp (−λ Φ⁻¹(u) − λ² / 2)` on `(0, 1)`. -/\ntheorem wang_transform_distortion_thm {lam : ℝ} (hlam : 0 ≤ lam) :\n    ConcaveOn ℝ (Icc 0 1) (wangTransform lam) ∧ MonotoneOn (wangTransform lam) (Icc 0 1) ∧\n      wangTransform lam 0 = 0 ∧ wangTransform lam 1 = 1 ∧\n      ∀ u ∈ Ioo (0 : ℝ) 1, HasDerivAt (wangTransform lam)\n        (Real.exp (-(lam * PhiInv u) - lam ^ 2 / 2)) u :=\n  ⟨(isConcaveDistortion_wangTransform hlam).concaveOn,\n    (isConcaveDistortion_wangTransform hlam).monotoneOn, wangTransform_zero lam,\n    wangTransform_one lam, fun _ hu ↦ hasDerivAt_wangTransform hu⟩\n\n/-- The Wang distortion risk measure of a finite loss is a coherent risk measure for `λ ≥ 0`. -/\ntheorem wang_risk_coherent_thm {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ}\n    (hlam : 0 ≤ lam) : IsCoherentRiskMeasure P (distortionRisk (wangTransform lam) P) :=\n  isCoherentRiskMeasure_distortionRisk_wangTransform hlam\n\n/-- **The Choquet integral of a submodular set function** on a finite set is the largest pairing\n`∑ q X` with a vector `q` of its core, and is therefore subadditive. -/\ntheorem choquet_submodular_thm {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [Nonempty Ω]\n    {ν : Finset Ω → ℝ} (hν : IsSubmodular ν) (h0 : ν ∅ = 0) (X Y : Ω → ℝ) :\n    IsGreatest ((fun q ↦ ∑ ω, q ω * X ω) '' core ν) (choquet ν X) ∧\n      choquet ν (fun ω ↦ X ω + Y ω) ≤ choquet ν X + choquet ν Y :=\n  ⟨isGreatest_choquet hν h0 X, choquet_add_le hν h0 X Y⟩\n"
+      },
+      "metadata": {
+        "chapter": 13,
+        "reference": "S. S. Wang, A class of distortion operators for pricing financial and insurance risks, Journal of Risk and Insurance 67(1) (2000), 15–36; D. Denneberg, Non-additive measure and integral, Kluwer (1994), Chapter 6",
+        "citations": [
+          {
+            "key": "Wang2000"
+          },
+          {
+            "key": "Denneberg1994",
+            "locator": "Chapter 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isCoherentRiskMeasure_distortionRisk, MathFin.isConcaveDistortion_wangTransform, MathFin.hasDerivAt_wangTransform, MathFin.isCoherentRiskMeasure_distortionRisk_wangTransform (MathFin/Risk/DistortionRisk.lean) and MathFin.isGreatest_choquet, MathFin.choquet_add_le (MathFin/Risk/Choquet.lean). The Choquet integral is the sum over a sorted enumeration of the outcomes (Tuple.sort); for a submodular capacity with ν ∅ = 0 it is the greatest pairing with the core, by the greedy algorithm (the greedy vector is in the core by diminishing returns, every core vector pairs below it by summation by parts along the sorted chain), from which subadditivity, translation and positive homogeneity follow; monotonicity for the almost-sure order holds because a null outcome has greedy weight zero. The capacity g ∘ P is submodular because P is modular and g concave. The Wang transform is the piecewise function (0 at and below 0, 1 at and above 1, Φ(Φ⁻¹ u + λ) between), continuous on [0,1] by the limits of Φ and Φ⁻¹, with derivative computed through the inverse-function rule. SCOPE: finite probability spaces only; the continuous-law Choquet integral and the Gaussian value m + λσ of the Wang measure are not proved; VaR and expected shortfall as distortions are not stated here; the converse (every law-invariant comonotonic coherent measure is a distortion) is not proved. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-expectile-elicitable",
       "name": "Expectiles Are Elicited by the Asymmetric Squared Loss",
       "domain": "mathematical_finance",
@@ -799,7 +870,32 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.strictlyElicits_expectileLoss and MathFin.expectile_half (MathFin/Risk/Expectile.lean). StrictlyElicits is the strict-consistency notion of MathFin/Risk/Elicitability.lean (finite expected scores, unique minimizer). Proof: the loss is strongly convex in the forecast with modulus min(α, 1 − α) (expectileLoss_ge, a four-case pointwise bound); integrating at the expectile, where the expectile gap vanishes, gives E[S(e, Y)] − E[S(e_α, Y)] ≥ min(α, 1 − α)(e − e_α)². SCOPE: laws with finite second moment; the characterization of all consistent scoring functions for expectiles and the coherence of expectiles for α ≥ 1/2 are not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.strictlyElicits_expectileLoss and MathFin.expectile_half (MathFin/Risk/Expectile.lean). StrictlyElicits is the strict-consistency notion of MathFin/Risk/Elicitability.lean (finite expected scores, unique minimizer). Proof: the loss is strongly convex in the forecast with modulus min(α, 1 − α) (expectileLoss_ge, a four-case pointwise bound); integrating at the expectile, where the expectile gap vanishes, gives E[S(e, Y)] − E[S(e_α, Y)] ≥ min(α, 1 − α)(e − e_α)². SCOPE: laws with finite second moment; the characterization of all consistent scoring functions for expectiles are not proved; the coherence of expectiles for α ≥ 1/2 is the entry mf-expectile-coherent."
+      }
+    },
+    {
+      "id": "mf-expectile-coherent",
+      "name": "Expectiles Are Coherent Risk Measures for Levels at Least One Half",
+      "domain": "mathematical_finance",
+      "description": "For an integrable loss Y on a probability space and α ∈ (0, 1), the α-expectile e_α(Y) is the unique root e of the first-order condition α E[(Y − e)⁺] = (1 − α) E[(e − Y)⁺] (the stationarity condition of the asymmetric squared loss), it is cash invariant, e_α(Y + c) = e_α(Y) + c, and positively homogeneous, e_α(cY) = c e_α(Y) for c ≥ 0. For α ∈ [1/2, 1) it is also monotone and subadditive, so Y ↦ e_α(Y) satisfies the four axioms of a coherent risk measure of losses (IsCoherentRiskMeasure) on the integrable losses.",
+      "code": {
+        "lean": "import MathFin.Risk.Expectile\n\nopen MeasureTheory Set\nopen MathFin\n\n/-- For `α ∈ [1/2, 1)` the `α`-expectile is a coherent risk measure of losses on a probability\nspace: monotone, cash invariant, positively homogeneous and subadditive. -/\ntheorem expectile_coherent_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {α : ℝ} (hα : α ∈ Ioo 0 1) (hα2 : 1 / 2 ≤ α) :\n    IsCoherentRiskMeasure P fun Y ↦ expectile α Y P :=\n  isCoherentRiskMeasure_expectile hα hα2\n\n/-- The expectile is the root of the first-order condition\n`α E[(Y − e)⁺] = (1 − α) E[(e − Y)⁺]`, and the root is unique. -/\ntheorem expectile_first_order_condition_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {Y : Ω → ℝ} {α : ℝ} (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) :\n    α * ∫ ω, max (Y ω - expectile α Y P) 0 ∂P =\n        (1 - α) * ∫ ω, max (expectile α Y P - Y ω) 0 ∂P ∧\n      ∀ e, α * ∫ ω, max (Y ω - e) 0 ∂P = (1 - α) * ∫ ω, max (e - Y ω) 0 ∂P →\n        e = expectile α Y P := by\n  refine ⟨sub_eq_zero.1 (expectileGap_expectile hY hα), fun e he ↦ ?_⟩\n  obtain ⟨r, -, hr⟩ := existsUnique_expectileGap_eq_zero hY hα\n  rw [hr e (sub_eq_zero.2 he), hr _ (expectileGap_expectile hY hα)]\n\n/-- Cash invariance of the expectile: `e_α(Y + c) = e_α(Y) + c`. -/\ntheorem expectile_add_const_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {Y : Ω → ℝ} {α : ℝ} (hY : Integrable Y P) (hα : α ∈ Ioo 0 1)\n    (c : ℝ) : expectile α (fun ω ↦ Y ω + c) P = expectile α Y P + c :=\n  expectile_add_const hY hα c\n\n/-- Positive homogeneity of the expectile: `e_α(c Y) = c e_α(Y)` for `c ≥ 0`. -/\ntheorem expectile_const_mul_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {Y : Ω → ℝ} {α : ℝ} (hY : Integrable Y P) (hα : α ∈ Ioo 0 1)\n    {c : ℝ} (hc : 0 ≤ c) : expectile α (fun ω ↦ c * Y ω) P = c * expectile α Y P :=\n  expectile_const_mul hY hα hc\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "A. Bellini, B. Klar, A. Müller and E. Rosazza Gianin, Generalized quantiles as risk measures, Insurance: Mathematics and Economics 54 (2014), 41–48; W. K. Newey and J. L. Powell, Asymmetric Least Squares Estimation and Testing, Econometrica 55(4) (1987), 819–847; A. J. McNeil, R. Frey and P. Embrechts, Quantitative Risk Management, Section 8.2.6",
+        "citations": [
+          {
+            "key": "NeweyPowell1987"
+          },
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Section 8.2.6"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isCoherentRiskMeasure_expectile, MathFin.expectile_add_const, MathFin.expectile_const_mul, MathFin.expectileGap_expectile and MathFin.existsUnique_expectileGap_eq_zero (MathFin/Risk/Expectile.lean). The expectile is defined as the infimum of the thresholds with a nonpositive gap and shown to be the root of the first-order condition; IsCoherentRiskMeasure is the library bundle of MathFin/Risk/Coherent.lean (loss convention, almost-sure monotonicity). Proof of subadditivity: for α ≥ 1/2 the gap is (2α − 1) E[(Y − e)⁺] + (1 − α)(E[Y] − e), and (a + b)⁺ ≤ a⁺ + b⁺ bounds the gap of X + Y at e_α(X) + e_α(Y) by the sum of the two gaps, which vanish. SCOPE: probability spaces and integrable losses; the argmin characterisation by the asymmetric squared loss is the entry mf-expectile-elicitable (finite second moment); the converse that the expectile is the only elicitable coherent law-invariant measure is not proved. Axioms-clean."
       }
     },
     {
@@ -828,9 +924,9 @@
       "id": "mf-utility-acceptance-not-cone",
       "name": "Expected-Utility Acceptance Sets Are Convex but Need Not Be Coherent",
       "domain": "mathematical_finance",
-      "description": "On a finite state space with weights p ≥ 0, a position X is acceptable to an expected-utility agent with utility u and wealth W if u(W) ≤ Σ p_i u(W + X_i). For concave u, every convex combination of two acceptable positions is acceptable. A binary Kelly bet of fraction f at odds b (win probability p) is acceptable under log utility at unit wealth iff its expected log-growth p log(1 + fb) + (1 − p) log(1 − f) is nonnegative. On a fair coin at unit wealth, log utility accepts X = (1/2, −1/4) but rejects 3X, so no coherent risk measure of losses (Artzner–Delbaen–Eber–Heath axioms in the loss convention, for any finite measure on the two states) has the log-utility acceptance set {L : ρ(L) ≤ 0}, where a loss L is acceptable when the position −L is (log is Mathlib's Real.log, equal to log|x| at nonpositive wealth). Only this explicit counterexample is proved, not a general statement about all strictly concave utilities.",
+      "description": "On a finite state space with weights p ≥ 0, a position X is acceptable to an expected-utility agent with utility u and wealth W if u(W) ≤ Σ p_i u(W + X_i). For u concave on a set S of wealth levels, every convex combination of two acceptable positions whose wealth stays in S is acceptable; log utility is the instance S = (0, ∞). A binary Kelly bet of fraction f at odds b (win probability p) is acceptable under log utility at unit wealth iff its expected log-growth p log(1 + fb) + (1 − p) log(1 − f) is nonnegative. On a fair coin at unit wealth, log utility accepts X = (1/2, −1/4) but rejects 3X (both keep wealth positive), so no coherent risk measure of losses (Artzner–Delbaen–Eber–Heath axioms in the loss convention, for any finite measure on the two states) has the log-utility acceptance set {L : ρ(L) ≤ 0} on the losses that keep wealth positive, where a loss L is acceptable when the position −L is. Only this explicit counterexample is proved, not a general statement about all strictly concave utilities.",
       "code": {
-        "lean": "import MathFin.Risk.UtilityDerivation\n\nopen MathFin\n\n/-- A concave utility makes the acceptance set convex. -/\ntheorem utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) (u : ℝ → ℝ)\n    (W : ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)\n    (hu : ∀ x y : ℝ, ∀ α : ℝ, 0 ≤ α → α ≤ 1 →\n      α * u x + (1 - α) * u y ≤ u (α * x + (1 - α) * y))\n    {X Y : ι → ℝ} {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p u W X) (hY : acceptableUnderUtility s p u W Y) :\n    acceptableUnderUtility s p u W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_convex s p u W hp hu hα hα1 hX hY\n\n/-- A Kelly bet is acceptable under log utility at unit wealth iff its expected log-growth is\nnonnegative. -/\ntheorem kelly_log_acceptance_thm (p b f : ℝ) :\n    acceptableUnderUtility Finset.univ ![p, 1 - p] Real.log 1 ![f * b, -f] ↔\n      0 ≤ kellyGrowth p b f :=\n  acceptableUnderUtility_log_iff_kellyGrowth p b f\n\n/-- The log-utility acceptance set of a fair coin is the acceptance set of no coherent risk\nmeasure of losses: it is not a cone. -/\ntheorem log_acceptance_not_coherent_thm :\n    ¬∃ (P : MeasureTheory.Measure (Fin 2)) (_ : MeasureTheory.IsFiniteMeasure P)\n      (ρ : (Fin 2 → ℝ) → ℝ), IsCoherentRiskMeasure P ρ ∧\n      ∀ L, ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L) :=\n  not_exists_isCoherentRiskMeasure_log_acceptance\n"
+        "lean": "import MathFin.Risk.UtilityDerivation\n\nopen MathFin\n\n/-- A utility concave on a set `S` of wealth levels makes the acceptance set convex, for\npositions that keep wealth in `S`. -/\ntheorem utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) {S : Set ℝ}\n    {u : ℝ → ℝ} (hu : ConcaveOn ℝ S u) (W : ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)\n    {X Y : ι → ℝ} (hXS : ∀ i ∈ s, W + X i ∈ S) (hYS : ∀ i ∈ s, W + Y i ∈ S)\n    {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p u W X) (hY : acceptableUnderUtility s p u W Y) :\n    acceptableUnderUtility s p u W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_convex s p hu W hp hXS hYS hα hα1 hX hY\n\n/-- Log utility, concave on positive wealth, gives a convex acceptance set there. -/\ntheorem log_utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) (W : ℝ)\n    (hp : ∀ i ∈ s, 0 ≤ p i) {X Y : ι → ℝ} (hXS : ∀ i ∈ s, 0 < W + X i)\n    (hYS : ∀ i ∈ s, 0 < W + Y i) {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p Real.log W X) (hY : acceptableUnderUtility s p Real.log W Y) :\n    acceptableUnderUtility s p Real.log W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_log_convex s p W hp hXS hYS hα hα1 hX hY\n\n/-- A Kelly bet is acceptable under log utility at unit wealth iff its expected log-growth is\nnonnegative. -/\ntheorem kelly_log_acceptance_thm (p b f : ℝ) :\n    acceptableUnderUtility Finset.univ ![p, 1 - p] Real.log 1 ![f * b, -f] ↔\n      0 ≤ kellyGrowth p b f :=\n  acceptableUnderUtility_log_iff_kellyGrowth p b f\n\n/-- The log-utility acceptance set of a fair coin, on the losses that keep wealth positive, is\nthe acceptance set of no coherent risk measure of losses: it is not a cone. -/\ntheorem log_acceptance_not_coherent_thm :\n    ¬∃ (P : MeasureTheory.Measure (Fin 2)) (_ : MeasureTheory.IsFiniteMeasure P)\n      (ρ : (Fin 2 → ℝ) → ℝ), IsCoherentRiskMeasure P ρ ∧\n      ∀ L, (∀ i, 0 < 1 + (-L) i) →\n        (ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L)) :=\n  not_exists_isCoherentRiskMeasure_log_acceptance\n"
       },
       "metadata": {
         "chapter": 13,
@@ -848,7 +944,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.acceptableUnderUtility_convex, MathFin.acceptableUnderUtility_log_iff_kellyGrowth and MathFin.not_exists_isCoherentRiskMeasure_log_acceptance (MathFin/Risk/UtilityDerivation.lean). acceptableUnderUtility is defined through the von Neumann–Morgenstern expectedUtility (MathFin/Choice/Utility/VonNeumannMorgenstern.lean); kellyGrowth is from MathFin/Choice/Performance/Ratios.lean; IsCoherentRiskMeasure (MathFin/Risk/Coherent.lean) and its cone property are from MathFin/Risk/AcceptanceSet.lean. The coherence axioms are the library's loss convention (monotone a.s., ρ(L + m) = ρ(L) + m, positively homogeneous, subadditive) for an arbitrary finite measure on the two states; a loss L is acceptable when the position −L is. SCOPE: finite state spaces; the risk measure inf{m : X + m acceptable} induced by the acceptance set is not constructed, and its convexity is not proved; the non-coherence is one explicit counterexample (log utility, fair coin, odds 2, fractions 1/4 and 3/4). Real.log extends to nonpositive wealth as log|x| (log 0 = 0), so the stated acceptance set also admits positions that make wealth nonpositive. The two counterexample positions keep wealth positive, but the positive-wealth acceptance set itself is not the set stated."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.acceptableUnderUtility_convex, MathFin.acceptableUnderUtility_log_convex, MathFin.acceptableUnderUtility_log_iff_kellyGrowth and MathFin.not_exists_isCoherentRiskMeasure_log_acceptance (MathFin/Risk/UtilityDerivation.lean). acceptableUnderUtility is defined through the von Neumann–Morgenstern expectedUtility (MathFin/Choice/Utility/VonNeumannMorgenstern.lean); kellyGrowth is from MathFin/Choice/Performance/Ratios.lean; IsCoherentRiskMeasure (MathFin/Risk/Coherent.lean) and its cone property are from MathFin/Risk/AcceptanceSet.lean. The coherence axioms are the library's loss convention (monotone a.s., ρ(L + m) = ρ(L) + m, positively homogeneous, subadditive) for an arbitrary finite measure on the two states; a loss L is acceptable when the position −L is. SCOPE: finite state spaces; the risk measure inf{m : X + m acceptable} induced by the acceptance set is not constructed, and its convexity is not proved; the non-coherence is one explicit counterexample (log utility, fair coin, odds 2, fractions 1/4 and 3/4). The convexity theorem takes a utility concave on a set S and positions whose wealth stays in S, so log utility is an instance on S = (0, ∞); the non-coherence claim is made on the losses whose wealth is positive in every state."
       }
     },
     {
@@ -874,6 +970,30 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFin.valueAtRisk_portfolio_gaussian_eq_portfolioVaRN, MathFin.sum_componentVaR_eq_valueAtRisk_sub and MathFin.hasDerivAt_portfolioVaRN (MathFin/Risk/ComponentVaR.lean), built on valueAtRisk_portfolio_gaussian (MathFin/Risk/GaussianRiskMarkowitz.lean) and the algebraic Euler identity sum_componentVaR_eq_portfolioVaRN (Σ xᵢ(Σx)ᵢ = xᵀΣx). SCOPE: Gaussian risk factors for the VaR identities; the derivative statement is the directional derivative of the parametric formula α√(xᵀΣx) for a symmetric kernel, not a derivative of VaR under a general law; non-Gaussian (elliptical) laws are not treated."
+      }
+    },
+    {
+      "id": "mf-component-var-gradient",
+      "name": "Marginal VaR Is the Gradient of the Parametric Portfolio VaR",
+      "domain": "mathematical_finance",
+      "description": "For a finite index set, a symmetric covariance kernel σ and positions x with positive portfolio variance x′Σx, the map y ↦ α √(y′Σy) is Fréchet differentiable at x, and its derivative is d ↦ Σᵢ dᵢ · marginalVaRᵢ, where marginalVaRᵢ = α (Σx)ᵢ / √(x′Σx).",
+      "code": {
+        "lean": "import MathFin.Risk.ComponentVaR\n\nopen MathFin\n\n/-- For a symmetric kernel and positive portfolio variance, the parametric VaR `α √(x'Σx)` is\nFréchet differentiable with the marginal VaRs as its gradient. -/\ntheorem portfolio_var_gradient_thm {ι : Type*} [Fintype ι] (x : ι → ℝ) (σ : ι → ι → ℝ) (α : ℝ)\n    (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < portfolioVarN Finset.univ x σ) :\n    HasFDerivAt (fun y : ι → ℝ ↦ portfolioVaRN Finset.univ y σ α)\n      (∑ i, marginalVaR Finset.univ x σ α i •\n        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x :=\n  hasFDerivAt_portfolioVaRN x σ α hσ hvar\n"
+      },
+      "metadata": {
+        "reference": "A. J. McNeil, R. Frey and P. Embrechts, Quantitative Risk Management, Corollary 8.43; D. Tasche, Capital allocation to business units and sub-portfolios: the Euler principle",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Corollary 8.43"
+          },
+          {
+            "key": "Tasche2008"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.hasFDerivAt_portfolioVaRN (MathFin/Risk/ComponentVaR.lean). Proof: the quadratic form has derivative d ↦ 2 Σᵢ dᵢ (Σx)ᵢ by the product rule on the coordinates and symmetry of σ; the square root composes with it. This upgrades the directional derivative of mf-component-var-gaussian-euler (hasDerivAt_portfolioVaRN) to the Fréchet derivative. SCOPE: a finite index type, a symmetric kernel and positive variance; the Euler allocation Σᵢ xᵢ marginalVaRᵢ = VaR is the algebraic identity of mf-component-var-gaussian-euler, not re-derived here from homogeneity. Axioms-clean."
       }
     },
     {
@@ -1062,6 +1182,54 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. acceptableUnderUtility_exp_iff in MathFin/Risk/EntropicRisk.lean, stated against acceptableUnderUtility (MathFin/Risk/UtilityDerivation.lean), which works on finite weights: the state space is finite and the weights are p i = P {i}. The same module proves the entropic risk measure is a convex risk measure on a finite probability space (isConvexRiskMeasure_entropicRisk, by Hölder) and is not coherent (not_isCoherentRiskMeasure_entropicRisk, an existence statement: positive homogeneity fails on a fair coin for every γ > 0), and that it is law invariant on any space (isLawInvariant_entropicRisk). SCOPE: this entry states only the acceptance equivalence; convexity is stated on finite state spaces because on a general space E[exp(γX)] may be infinite, which the Bochner integral reads as 0. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-entropic-risk-gaussian-dual",
+      "name": "Entropic Risk: Gaussian Closed Form and the Gibbs Dual Representation",
+      "domain": "mathematical_finance",
+      "description": "The entropic risk ρ_γ(X) = γ⁻¹ log E[exp(γX)] of a loss X ~ N(m, v) is m + γv/2 for every γ ≠ 0, and of a Gaussian position X ~ N(m, v) (loss −X) it is −m + γv/2. On a finite probability space and for γ > 0 it is a convex risk measure (monotone, cash invariant, convex). On any probability space, for γ > 0 and X with exp(γX) integrable, ρ_γ(X) is the largest value of E_Q[X] − γ⁻¹ H(Q | P) over the probability measures Q with finite relative entropy H(Q | P) = klDiv Q P under which X is integrable, attained at the Esscher tilt dQ/dP ∝ exp(γX), provided X is integrable under the tilt.",
+      "code": {
+        "lean": "import MathFin.Risk.EntropicRisk\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin InformationTheory\n\n/-- The entropic risk of a Gaussian loss `X ~ N(m, v)` is `m + γ v / 2`. -/\ntheorem entropic_risk_gaussian_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}\n    {m : ℝ} {v : ℝ≥0} (hX : HasLaw X (gaussianReal m v) P) {γ : ℝ} (hγ : γ ≠ 0) :\n    γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P) = m + γ * v / 2 :=\n  entropicRisk_gaussianReal hX hγ\n\n/-- The entropic risk of a Gaussian position `X ~ N(m, v)`, whose loss is `−X`, is\n`−m + γ v / 2`. -/\ntheorem entropic_risk_gaussian_position_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    {X : Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hX : HasLaw X (gaussianReal m v) P) {γ : ℝ} (hγ : γ ≠ 0) :\n    γ⁻¹ * log (∫ ω, exp (γ * -X ω) ∂P) = -m + γ * v / 2 :=\n  entropicRisk_neg_gaussianReal hX hγ\n\n/-- The entropic risk measure is a convex risk measure on a finite probability space. -/\ntheorem entropic_risk_convex_risk_measure_thm {ι : Type*} [Fintype ι] [MeasurableSpace ι]\n    [MeasurableSingletonClass ι] {P : Measure ι} [IsProbabilityMeasure P] {γ : ℝ} (hγ : 0 < γ) :\n    IsConvexRiskMeasure P fun X ↦ γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P) :=\n  isConvexRiskMeasure_entropicRisk hγ\n\n/-- **The dual representation**: the entropic risk is the largest value of\n`E_Q[X] − γ⁻¹ H(Q | P)` over probability measures `Q` with finite relative entropy, attained at\nthe Esscher tilt. -/\ntheorem entropic_risk_dual_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X : Ω → ℝ} {γ : ℝ} (hγ : 0 < γ)\n    (hX : Integrable (fun ω ↦ exp (γ * X ω)) P)\n    (hXt : Integrable X (P.tilted fun ω ↦ γ * X ω)) :\n    IsGreatest {r | ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ klDiv Q P ≠ ⊤ ∧ Integrable X Q ∧\n        r = ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal}\n      (γ⁻¹ * log (∫ ω, exp (γ * X ω) ∂P)) :=\n  isGreatest_entropicRisk_dual hγ hX hXt\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Section 4.9; H. Föllmer and A. Schied, Convex measures of risk and trading constraints, Finance and Stochastics 6 (2002), 429–447",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Section 4.9"
+          },
+          {
+            "key": "FollmerSchied2002"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.entropicRisk_gaussianReal, MathFin.entropicRisk_neg_gaussianReal, MathFin.isConvexRiskMeasure_entropicRisk and MathFin.isGreatest_entropicRisk_dual (MathFin/Risk/EntropicRisk.lean). The Gaussian form is the Gaussian moment generating function; convexity is Hölder. The dual representation is Gibbs' inequality for the relative entropy (Mathlib klDiv) of Q against the Esscher tilt: H(Q | P̃) = H(Q | P) − γ E_Q[X] + log E_P[exp(γX)] ≥ 0, with equality at Q = P̃. SCOPE: convexity is on finite state spaces (on a general space E[exp(γX)] may be infinite, which the Bochner integral reads as 0); the dual representation is on any probability space, with X integrable under the competing Q and, for the attainment, under the tilt (automatic on a finite space, isGreatest_entropicRisk_dual_of_finite); measures Q of infinite relative entropy are outside the set (they would contribute −∞), so the statement is a maximum over that set, not a supremum over all measures absolutely continuous with respect to P. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-certainty-equivalent-cara-gaussian",
+      "name": "Certainty Equivalent of CARA Utility: the Mean–Variance Criterion",
+      "domain": "mathematical_finance",
+      "description": "For the exponential utility u(x) = −exp(−ax), a > 0, and Gaussian wealth X ~ N(m, v), the certainty equivalent of X (the sure wealth c with u(c) = E[u(X)], defined for a strictly increasing utility as the left end of the wealths c with E[u(X)] ≤ u(c)) is m − av/2, and the risk premium m − CE = av/2 is nonnegative. For any wealth X on a probability space with exp(−aX) integrable the CARA certainty equivalent is minus the entropic risk of the loss −X.",
+      "code": {
+        "lean": "import MathFin.Risk.EntropicRisk\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFin\n\n/-- For CARA utility `−exp (−a x)` and Gaussian wealth `X ~ N(m, v)`, the certainty equivalent is\n`m − a v / 2`. -/\ntheorem certainty_equivalent_cara_gaussian_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    {X : Ω → ℝ} {m : ℝ} {v : ℝ≥0} {a : ℝ} (ha : 0 < a)\n    (hX : HasLaw X (gaussianReal m v) P) :\n    certaintyEquivalent (fun x ↦ -exp (-a * x)) X P = m - a * v / 2 :=\n  certaintyEquivalent_caraUtility_gaussianReal ha hX\n\n/-- The risk premium `m − CE = a v / 2` is nonnegative. -/\ntheorem cara_risk_premium_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    {X : Ω → ℝ} {m : ℝ} {v : ℝ≥0} {a : ℝ} (ha : 0 < a)\n    (hX : HasLaw X (gaussianReal m v) P) :\n    m - certaintyEquivalent (fun x ↦ -exp (-a * x)) X P = a * v / 2 ∧\n      0 ≤ m - certaintyEquivalent (fun x ↦ -exp (-a * x)) X P :=\n  sub_certaintyEquivalent_caraUtility_gaussianReal ha hX\n\n/-- The CARA certainty equivalent is minus the entropic risk of the loss `−X`. -/\ntheorem certainty_equivalent_cara_entropic_thm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X : Ω → ℝ} {a : ℝ} (ha : 0 < a)\n    (hX : Integrable (fun ω ↦ exp (-a * X ω)) P) :\n    certaintyEquivalent (fun x ↦ -exp (-a * x)) X P =\n      -(a⁻¹ * log (∫ ω, exp (a * -X ω) ∂P)) :=\n  certaintyEquivalent_caraUtility_eq_neg_entropicRisk ha hX\n"
+      },
+      "metadata": {
+        "reference": "J. W. Pratt, Risk aversion in the small and in the large, Econometrica 32(1–2) (1964), 122–136; H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Section 2.3",
+        "citations": [
+          {
+            "key": "Pratt1964"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "Section 2.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.certaintyEquivalent_caraUtility_gaussianReal, MathFin.sub_certaintyEquivalent_caraUtility_gaussianReal (MathFin/Choice/Utility/CertaintyEquivalent.lean) and MathFin.certaintyEquivalent_caraUtility_eq_neg_entropicRisk (MathFin/Risk/EntropicRisk.lean). certaintyEquivalent is the infimum of the sure wealths whose utility is at least E[u(X)]; for a strictly increasing utility a solution of u(c) = E[u(X)] is that infimum (certaintyEquivalent_eq_of). The Gaussian computation is the normal moment generating function E[exp(−aX)] = exp(−am + a²v/2). SCOPE: CARA utility with a > 0; existence of a certainty equivalent for a general utility and law is not asserted. Axioms-clean."
       }
     },
     {

@@ -36,9 +36,15 @@ coordinate by coordinate.
   unchanged (`copulaOf_comp_strictMono`, MFE Proposition 7.7). The probability-integral transform
   of `Tᵢ(Xᵢ)` at `Tᵢ(y)` is that of `Xᵢ` at `y`.
 
-The existence and uniqueness halves assume continuous margins. For general margins a copula still
-exists, but the construction needs the randomized distributional transform, and uniqueness holds
-only on the product of the ranges of the `Fᵢ`. Neither is formalized here.
+* **Existence (arbitrary margins).** For general margins the probability-integral transform is not
+  uniform: it jumps over the atoms of `Fᵢ`. The *distributional transform*
+  `Uᵢ = (1 - Vᵢ) Fᵢ(Xᵢ-) + Vᵢ Fᵢ(Xᵢ)`, with an independent uniform `Vᵢ` filling each jump, is
+  (`hasLaw_distributionalTransform`). On the product of the law of `X` with `d` independent
+  uniforms, the law of `U` is a copula, `quantile μᵢ (Uᵢ) = Xᵢ` almost surely, and the Galois
+  connection turns `{X ≤ x}` into `{U ≤ F(x)}` (`exists_isCopula_measureReal_le_eq`).
+
+Uniqueness holds only for continuous margins, and in general only on the product of the ranges of
+the `Fᵢ`; that is not formalized here.
 
 ## Main definitions
 
@@ -48,7 +54,10 @@ only on the product of the ranges of the `Fᵢ`. Neither is formalized here.
 ## Main results
 
 * `isCopula_copulaOf`, `measureReal_le_eq_copulaOf`: Sklar's theorem, existence (continuous
-  margins).
+  margins), with the explicit copula `copulaOf`.
+* `exists_isCopula_measureReal_le_eq`: **Sklar's theorem, existence for arbitrary margins**.
+* `distributionalTransform`, `hasLaw_distributionalTransform`: the randomized transform, and its
+  uniformity.
 * `eq_copulaOf_of_measureReal_le`: Sklar's theorem, uniqueness (continuous margins).
 * `hasLaw_quantile_coord`, `measureReal_quantile_le_eq`: the converse of Sklar's theorem.
 * `copulaOf_comp_strictMono`: the copula is invariant under strictly increasing transformations.
@@ -218,5 +227,331 @@ theorem copulaOf_comp_strictMono (hX : AEMeasurable X P)
     ext ω
     exact (hT i).le_iff_le
   simp only [copulaOf, hcdf]
+
+/-! ### Sklar's theorem for arbitrary margins -/
+
+section General
+
+/-- The **distributional transform** of a law `μ` on `ℝ` at the point `y`, randomized by
+`v ∈ [0, 1]`: the point `(1 - v) F(y-) + v F(y)` of the jump `[F(y-), F(y)]` of the CDF `F` of `μ`
+at `y`, where `F(y-) = μ(-∞, y)`. For continuous `F` it is `F(y)`, the probability-integral
+transform; in general it carries an independent uniform `v` into the atom, which is what makes the
+transformed variable uniform. -/
+noncomputable def distributionalTransform (μ : Measure ℝ) (y v : ℝ) : ℝ :=
+  (1 - v) * μ.real (Iio y) + v * cdf μ y
+
+variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
+
+/-- The mass strictly below `y` is at most the CDF at `y`. -/
+lemma measureReal_Iio_le_cdf (y : ℝ) : μ.real (Iio y) ≤ cdf μ y := by
+  rw [cdf_eq_real]
+  exact measureReal_mono Iio_subset_Iic_self
+
+/-- The CDF is the mass strictly below `y` plus the atom at `y`. -/
+lemma cdf_eq_measureReal_Iio_add (y : ℝ) : cdf μ y = μ.real (Iio y) + μ.real {y} := by
+  rw [cdf_eq_real, ← Iio_union_right,
+    measureReal_union (Set.disjoint_singleton_right.2 (by simp)) (measurableSet_singleton y)]
+
+/-- The mass strictly below `y` is monotone in `y`. -/
+lemma monotone_measureReal_Iio : Monotone fun y ↦ μ.real (Iio y) :=
+  fun _ _ h ↦ measureReal_mono (Iio_subset_Iio h)
+
+variable (μ) in
+/-- The distributional transform is jointly measurable. -/
+lemma measurable_distributionalTransform :
+    Measurable fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2 :=
+  ((measurable_const.sub measurable_snd).mul
+    ((monotone_measureReal_Iio (μ := μ)).measurable.comp measurable_fst)).add
+    (measurable_snd.mul ((monotone_cdf μ).measurable.comp measurable_fst))
+
+/-- For `v ∈ [0, 1]` the distributional transform lies in the jump `[F(y-), F(y)]`. -/
+lemma distributionalTransform_mem_Icc (y : ℝ) {v : ℝ} (hv : v ∈ Icc (0 : ℝ) 1) :
+    μ.real (Iio y) ≤ distributionalTransform μ y v ∧ distributionalTransform μ y v ≤ cdf μ y := by
+  have h := measureReal_Iio_le_cdf (μ := μ) y
+  unfold distributionalTransform
+  constructor <;>
+    nlinarith [mul_nonneg hv.1 (sub_nonneg.2 h), mul_nonneg (sub_nonneg.2 hv.2) (sub_nonneg.2 h)]
+
+/-- For `v ∈ (0, 1)`, the distributional transform exceeds `u` as soon as the jump does not lie
+below it: `u ≤ F(y-)` and `u < F(y)`. -/
+lemma lt_distributionalTransform {u y v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1)
+    (hA : u ≤ μ.real (Iio y)) (hF : u < cdf μ y) : u < distributionalTransform μ y v := by
+  have h := measureReal_Iio_le_cdf (μ := μ) y
+  unfold distributionalTransform
+  rcases h.lt_or_eq with h | h
+  · nlinarith [mul_pos hv.1 (sub_pos.2 h)]
+  · rw [h]
+    linarith
+
+/-- Beyond the `α`-quantile, the CDF is almost surely above its value there: a law gives no mass to
+the flat stretch of its CDF to the right of a quantile. Under the quantile transform such a point
+would be `quantile μ w` for a level `w` above `cdf μ (quantile μ α)`, where the CDF exceeds `w`. -/
+lemma measure_Ioi_cdf_le_cdf_quantile {α : ℝ} (hα : α ∈ Ioo 0 1) :
+    μ {y | quantile μ α < y ∧ cdf μ y ≤ cdf μ (quantile μ α)} = 0 := by
+  have hmeas : MeasurableSet {y | quantile μ α < y ∧ cdf μ y ≤ cdf μ (quantile μ α)} :=
+    (measurableSet_lt measurable_const measurable_id).inter
+      (measurableSet_le (monotone_cdf μ).measurable measurable_const)
+  have h := (hasLaw_quantile μ).measure_eq
+    (p := fun y ↦ quantile μ α < y ∧ cdf μ y ≤ cdf μ (quantile μ α)) hmeas
+  rw [← h, Measure.restrict_apply' measurableSet_Ioo]
+  refine measure_mono_null (t := ∅) (fun w hw ↦ ?_) measure_empty
+  obtain ⟨⟨h1, h2⟩, hw01⟩ := hw
+  exfalso
+  have h4 : ¬ quantile μ w ≤ quantile μ α := not_le.2 h1
+  rw [quantile_le_iff hw01] at h4
+  have h3 := le_cdf_quantile (μ := μ) hw01
+  linarith [not_le.1 h4]
+
+/-- **The distributional transform is uniform**, the key step of Sklar's theorem for arbitrary
+margins: if `Y ∼ μ` and `V` is uniform on `(0, 1)` and independent of `Y`, then
+`(1 - V) F(Y-) + V F(Y)` is uniform on `(0, 1)`, whether or not `F` has jumps. The mass at level
+`u` is computed on the slices `{Y < q}`, `{Y = q}`, `{Y > q}` around the `u`-quantile `q`: the
+slice below lies entirely under `u`, the slice above entirely over it (up to the null flat
+stretch of `F`), and on the atom at `q` the uniform `V` fills exactly the missing mass
+`u - F(q-)`. -/
+theorem measureReal_prod_distributionalTransform_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
+    (μ.prod (volume.restrict (Ioo (0 : ℝ) 1))).real
+      {p | distributionalTransform μ p.1 p.2 ≤ u} = u := by
+  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+  set q := quantile μ u
+  have hν_ae : ∀ᵐ v ∂ν, v ∈ Ioo (0 : ℝ) 1 := ae_restrict_mem measurableSet_Ioo
+  have hS : MeasurableSet {p : ℝ × ℝ | distributionalTransform μ p.1 p.2 ≤ u} :=
+    measurableSet_le (measurable_distributionalTransform μ) measurable_const
+  have hSy (y : ℝ) : MeasurableSet {v | distributionalTransform μ y v ≤ u} :=
+    measurableSet_le ((measurable_distributionalTransform μ).comp
+      (measurable_const.prodMk measurable_id)) measurable_const
+  have hA : μ.real (Iio q) ≤ u :=
+    ENNReal.toReal_le_of_le_ofReal hu.1.le (measure_Iio_quantile_le hu)
+  have hB : u ≤ cdf μ q := le_cdf_quantile hu
+  -- the slice over `y < q` has full mass
+  have hlt (y : ℝ) (hy : y < q) : ν {v | distributionalTransform μ y v ≤ u} = 1 :=
+    (prob_compl_eq_zero_iff (hSy y)).1 <| measure_eq_zero_iff_ae_notMem.2 <| by
+      filter_upwards [hν_ae] with v hv
+      exact not_not.2 (((distributionalTransform_mem_Icc y (Ioo_subset_Icc_self hv)).2).trans
+        ((lt_quantile_iff hu).1 hy).le)
+  -- the slice over `y > q` is null, off the flat stretch of the CDF
+  have hgt (y : ℝ) (hy : q < y) (hy' : cdf μ q < cdf μ y) :
+      ν {v | distributionalTransform μ y v ≤ u} = 0 :=
+    measure_eq_zero_iff_ae_notMem.2 <| by
+      filter_upwards [hν_ae] with v hv
+      refine not_le.2 (lt_distributionalTransform hv ?_ (hB.trans_lt hy'))
+      exact hB.trans ((cdf_eq_real μ q).le.trans (measureReal_mono (Iic_subset_Iio.2 hy)))
+  -- the slice over the atom `q`: the uniform `v` fills the missing mass
+  have hφq : (ν {v | distributionalTransform μ q v ≤ u}).toReal * μ.real {q} =
+      u - μ.real (Iio q) := by
+    have hm := cdf_eq_measureReal_Iio_add (μ := μ) q
+    rcases (measureReal_nonneg (μ := μ) (s := {q})).eq_or_lt with hm0 | hm0
+    · rw [← hm0, mul_zero]
+      linarith
+    · set t := (u - μ.real (Iio q)) / μ.real {q} with ht
+      have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.2 hA) hm0.le
+      have ht1 : t ≤ 1 := (div_le_one hm0).2 (by linarith)
+      have hslice : ν {v | distributionalTransform μ q v ≤ u} = ENNReal.ofReal t := by
+        rw [← uniformIoo_Iic ht0 ht1]
+        refine measure_congr (Filter.eventuallyEq_set.2 ?_)
+        filter_upwards [hν_ae] with v hv
+        have hdt : distributionalTransform μ q v = μ.real (Iio q) + v * μ.real {q} := by
+          unfold distributionalTransform
+          rw [hm]
+          ring
+        show distributionalTransform μ q v ≤ u ↔ v ≤ t
+        rw [hdt, ht, le_div_iff₀ hm0]
+        constructor <;> intro h <;> linarith
+      rw [hslice, ENNReal.toReal_ofReal ht0, ht, div_mul_cancel₀ _ hm0.ne']
+  rw [measureReal_def, Measure.prod_apply hS]
+  have hφae : (fun y ↦ ν (Prod.mk y ⁻¹' {p : ℝ × ℝ | distributionalTransform μ p.1 p.2 ≤ u})) =ᵐ[μ]
+      fun y ↦ (Iio q).indicator 1 y +
+        ({q} : Set ℝ).indicator (fun _ ↦ ν {v | distributionalTransform μ q v ≤ u}) y := by
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_Ioi_cdf_le_cdf_quantile (μ := μ) hu)]
+      with y hy
+    rcases lt_trichotomy y q with h | h | h
+    · show ν {v | distributionalTransform μ y v ≤ u} = _
+      simp [hlt y h, h, h.ne]
+    · subst h
+      show ν {v | distributionalTransform μ q v ≤ u} = _
+      simp
+    · have hc : cdf μ q < cdf μ y := lt_of_not_ge fun hc ↦ hy ⟨h, hc⟩
+      show ν {v | distributionalTransform μ y v ≤ u} = _
+      simp [hgt y h hc, h.not_gt, h.ne']
+  rw [lintegral_congr_ae hφae, lintegral_add_left (measurable_one.indicator measurableSet_Iio),
+    lintegral_indicator_one measurableSet_Iio,
+    lintegral_indicator_const (measurableSet_singleton q)]
+  rw [ENNReal.toReal_add (measure_ne_top _ _) (ENNReal.mul_ne_top (measure_ne_top _ _)
+    (measure_ne_top _ _)), ENNReal.toReal_mul]
+  simp only [measureReal_def] at hφq
+  linarith
+
+/-- **The distributional transform is uniform**: the law of `(1 - V) F(Y-) + V F(Y)`, for
+`Y ∼ μ` and `V` an independent uniform on `(0, 1)`, is the uniform law on `(0, 1)`. -/
+theorem hasLaw_distributionalTransform :
+    HasLaw (fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2) (volume.restrict (Ioo (0 : ℝ) 1))
+      (μ.prod (volume.restrict (Ioo (0 : ℝ) 1))) where
+  aemeasurable := (measurable_distributionalTransform μ).aemeasurable
+  map_eq := by
+    set ρ := μ.prod (volume.restrict (Ioo (0 : ℝ) 1))
+    have hK (u : ℝ) (hu : u ∈ Ioo (0 : ℝ) 1) :
+        (ρ.map fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2).real (Iic u) = u := by
+      rw [map_measureReal_apply (measurable_distributionalTransform μ) measurableSet_Iic]
+      exact measureReal_prod_distributionalTransform_le hu
+    have hmono : Monotone fun u ↦
+        (ρ.map fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2).real (Iic u) :=
+      fun a b hab ↦ measureReal_mono (Iic_subset_Iic.2 hab)
+    refine Measure.ext_of_Iic _ _ fun u ↦ ?_
+    rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _),
+      ← measureReal_def, ← measureReal_def]
+    rcases le_or_gt u 0 with hu0 | hu0
+    · -- no mass at or below `0`
+      have hQ : (volume.restrict (Ioo (0 : ℝ) 1)).real (Iic u) = 0 := by
+        rw [measureReal_def, Measure.restrict_apply measurableSet_Iic,
+          show Iic u ∩ Ioo (0 : ℝ) 1 = ∅ from eq_empty_of_forall_notMem fun w hw ↦
+            (hu0.trans_lt hw.2.1).not_ge hw.1, measure_empty, ENNReal.toReal_zero]
+      rw [hQ]
+      refine le_antisymm (le_of_forall_pos_le_add fun e he ↦ ?_) measureReal_nonneg
+      have h1 : (ρ.map fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2).real (Iic u) ≤
+          min (e / 2) (1 / 2) := by
+        have := hK (min (e / 2) (1 / 2)) ⟨lt_min (by linarith) (by norm_num),
+          (min_le_right _ _).trans_lt (by norm_num)⟩
+        rw [← this]
+        exact hmono (hu0.trans (lt_min (by linarith) (by norm_num)).le)
+      linarith [min_le_left (e / 2) (1 / 2)]
+    · rcases lt_or_ge u 1 with hu1 | hu1
+      · rw [hK u ⟨hu0, hu1⟩, uniformIoo_real_Iic hu0.le hu1.le]
+      · -- all the mass is at or below `1`
+        have hQ : (volume.restrict (Ioo (0 : ℝ) 1)).real (Iic u) = 1 := by
+          rw [measureReal_def, Measure.restrict_apply measurableSet_Iic,
+            inter_eq_right.2
+              ((Ioo_subset_Ioc_self.trans Ioc_subset_Iic_self).trans (Iic_subset_Iic.2 hu1))]
+          simp
+        rw [hQ]
+        refine le_antisymm measureReal_le_one (le_of_forall_pos_le_add fun e he ↦ ?_)
+        have hmin : 0 < min (e / 2) (1 / 2) := lt_min (half_pos he) (by norm_num)
+        have hmin' : min (e / 2) (1 / 2) ≤ 1 / 2 := min_le_right _ _
+        have h1 : 1 - min (e / 2) (1 / 2) ≤
+            (ρ.map fun p : ℝ × ℝ ↦ distributionalTransform μ p.1 p.2).real (Iic u) := by
+          have := hK (1 - min (e / 2) (1 / 2)) ⟨by linarith, by linarith⟩
+          rw [← this]
+          exact hmono (by linarith)
+        linarith [min_le_left (e / 2) (1 / 2)]
+
+end General
+
+/-! ### Existence of the copula -/
+
+section Existence
+
+/-- If `A ≤ B` almost surely and `A`, `B` have the same law, then `A = B` almost surely. -/
+lemma ae_eq_of_ae_le_of_map_eq {Ω' : Type*} {m' : MeasurableSpace Ω'} {Q : Measure Ω'}
+    [IsFiniteMeasure Q] {A B : Ω' → ℝ} (hA : AEMeasurable A Q) (hB : AEMeasurable B Q)
+    (hle : ∀ᵐ ω ∂Q, A ω ≤ B ω) (hmap : Q.map A = Q.map B) : A =ᵐ[Q] B := by
+  have hr (r : ℚ) : ∀ᵐ ω ∂Q, (B ω ≤ r ↔ A ω ≤ r) := by
+    have hsub : {ω | B ω ≤ r} ≤ᵐ[Q] {ω | A ω ≤ r} :=
+      hle.mono fun ω h (hBω : B ω ≤ r) ↦ show A ω ≤ r from h.trans hBω
+    have hge : Q {ω | A ω ≤ r} ≤ Q {ω | B ω ≤ r} := by
+      have hA' : Q {ω | A ω ≤ r} = Q.map A (Iic (r : ℝ)) :=
+        (Measure.map_apply_of_aemeasurable hA measurableSet_Iic).symm
+      have hB' : Q {ω | B ω ≤ r} = Q.map B (Iic (r : ℝ)) :=
+        (Measure.map_apply_of_aemeasurable hB measurableSet_Iic).symm
+      rw [hA', hB', hmap]
+    exact Filter.eventuallyEq_set.1 (ae_eq_of_ae_subset_of_measure_ge hsub hge
+      (hB.nullMeasurableSet_preimage measurableSet_Iic) (measure_ne_top _ _))
+  filter_upwards [ae_all_iff.2 hr, hle] with ω hω hAB
+  refine le_antisymm hAB (le_of_not_gt fun h ↦ ?_)
+  obtain ⟨r, hAr, hrB⟩ := exists_rat_btwn h
+  exact absurd ((hω r).2 hAr.le) (not_le.2 hrB)
+
+/-- **Sklar's theorem for arbitrary margins, existence of the copula.** For every random vector `X`
+there is a copula `C` with `P(X ≤ x) = C(F₁(x₁), …, F_d(x_d))` for all `x`, where `Fᵢ` is the CDF of
+the `i`-th coordinate. The margins may have atoms, in which case the copula is not unique.
+
+The copula is the law of the *distributional transform* `Uᵢ = (1 - Vᵢ) Fᵢ(Xᵢ-) + Vᵢ Fᵢ(Xᵢ)` of the
+coordinates, with `V` an independent vector of uniforms on `(0, 1)`, built on the product space.
+Each `Uᵢ` is uniform (`hasLaw_distributionalTransform`), so its law is a copula. Moreover
+`quantile μᵢ (Uᵢ) ≤ Xᵢ`, with the same law, so `quantile μᵢ (Uᵢ) = Xᵢ` almost surely, and the
+Galois connection `quantile μᵢ u ≤ x ↔ u ≤ Fᵢ(x)` turns `{X ≤ x}` into `{U ≤ F(x)}`. -/
+theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
+    ∃ C : Measure (ι → ℝ), IsCopula C ∧ ∀ x : ι → ℝ,
+      P.real {ω | X ω ≤ x} = C.real (Iic fun i ↦ cdf (P.map fun ω ↦ X ω i) (x i)) := by
+  set ν : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
+  set V : Measure (ι → ℝ) := Measure.pi fun _ ↦ ν
+  set R : Measure ((ι → ℝ) × (ι → ℝ)) := (P.map X).prod V with hR
+  set m : ι → Measure ℝ := fun i ↦ P.map fun ω ↦ X ω i
+  set U : (ι → ℝ) × (ι → ℝ) → ι → ℝ :=
+    fun s i ↦ distributionalTransform (m i) (s.1 i) (s.2 i)
+  haveI : IsProbabilityMeasure ν := isProbabilityMeasure_volume_restrict_Ioo_zero_one
+  haveI : IsProbabilityMeasure V :=
+    inferInstanceAs (IsProbabilityMeasure (Measure.pi fun _ : ι ↦ ν))
+  haveI : IsProbabilityMeasure R :=
+    inferInstanceAs (IsProbabilityMeasure ((P.map X).prod V))
+  haveI (i : ι) : IsProbabilityMeasure (m i) :=
+    inferInstanceAs (IsProbabilityMeasure (P.map fun ω ↦ X ω i))
+  have hpairm (i : ι) : Measurable fun s : (ι → ℝ) × (ι → ℝ) ↦ (s.1 i, s.2 i) := by fun_prop
+  have hUm : Measurable U := Measurable.of_eval fun i ↦
+    (measurable_distributionalTransform (m i)).comp (hpairm i)
+  -- the `i`-th coordinate of the base point and of the randomization
+  have hpair (i : ι) :
+      HasLaw (fun s : (ι → ℝ) × (ι → ℝ) ↦ (s.1 i, s.2 i)) ((m i).prod ν) R :=
+    { aemeasurable := (hpairm i).aemeasurable
+      map_eq := by
+        have h1 : (P.map X).map (fun y : ι → ℝ ↦ y i) = m i :=
+          AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable hX
+        have h2 : V.map (fun v : ι → ℝ ↦ v i) = ν :=
+          (measurePreserving_eval (fun _ : ι ↦ ν) i).map_eq
+        rw [← h1, ← h2, Measure.map_prod_map _ _ (measurable_pi_apply i) (measurable_pi_apply i)]
+        try rfl }
+  have hfst (i : ι) : HasLaw (Prod.fst : ℝ × ℝ → ℝ) (m i) ((m i).prod ν) :=
+    ⟨measurable_fst.aemeasurable, by rw [Measure.map_fst_prod, measure_univ, one_smul]⟩
+  have hlawU (i : ι) :
+      HasLaw (fun s : (ι → ℝ) × (ι → ℝ) ↦ distributionalTransform (m i) (s.1 i) (s.2 i)) ν R :=
+    (hasLaw_distributionalTransform (μ := m i)).comp (hpair i)
+  have hC : IsCopula (R.map U) :=
+    { isProbabilityMeasure := inferInstance
+      map_eval := fun i ↦ by
+        rw [AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable
+          hUm.aemeasurable]
+        exact (hlawU i).map_eq }
+  -- almost surely the distributional transform inverts to the base point
+  have hae (i : ι) : ∀ᵐ s ∂R, U s i ∈ Ioo (0 : ℝ) 1 ∧ quantile (m i) (U s i) = s.1 i := by
+    have hUi : ∀ᵐ s ∂R, U s i ∈ Ioo (0 : ℝ) 1 :=
+      ae_of_ae_map (p := fun y ↦ y ∈ Ioo (0 : ℝ) 1) (hlawU i).aemeasurable (by
+        rw [(hlawU i).map_eq]
+        exact ae_restrict_mem measurableSet_Ioo)
+    have hv : ∀ᵐ s ∂R, s.2 i ∈ Ioo (0 : ℝ) 1 :=
+      ae_of_ae_map (p := fun p : ℝ × ℝ ↦ p.2 ∈ Ioo (0 : ℝ) 1) (hpair i).aemeasurable (by
+        rw [(hpair i).map_eq]
+        exact Measure.quasiMeasurePreserving_snd.ae
+          (p := fun y ↦ y ∈ Ioo (0 : ℝ) 1) (ae_restrict_mem measurableSet_Ioo))
+    have hle : ∀ᵐ s ∂R, quantile (m i) (U s i) ≤ s.1 i := by
+      filter_upwards [hUi, hv] with s h1 h2
+      exact (quantile_le_iff h1).2
+        (distributionalTransform_mem_Icc (μ := m i) (s.1 i) (Ioo_subset_Icc_self h2)).2
+    have hmapA : R.map (fun s ↦ quantile (m i) (U s i)) = m i :=
+      ((hasLaw_quantile (m i)).comp (hlawU i)).map_eq
+    have hmapB : R.map (fun s : (ι → ℝ) × (ι → ℝ) ↦ s.1 i) = m i :=
+      ((hfst i).comp (hpair i)).map_eq
+    have := ae_eq_of_ae_le_of_map_eq
+      (((hasLaw_quantile (m i)).comp (hlawU i)).aemeasurable)
+      (((hfst i).comp (hpair i)).aemeasurable) hle (hmapA.trans hmapB.symm)
+    filter_upwards [hUi, this] with s h1 h2
+    exact ⟨h1, h2⟩
+  have hae' : ∀ᵐ s ∂R, ∀ i, U s i ∈ Ioo (0 : ℝ) 1 ∧ quantile (m i) (U s i) = s.1 i :=
+    ae_all_iff.2 hae
+  refine ⟨R.map U, hC, fun x ↦ ?_⟩
+  have h1 : R.map Prod.fst = P.map X := by
+    rw [hR, Measure.map_fst_prod, measure_univ, one_smul]
+  calc P.real {ω | X ω ≤ x} = (P.map X).real (Iic x) :=
+        (map_measureReal_apply_of_aemeasurable hX measurableSet_Iic).symm
+    _ = (R.map Prod.fst).real (Iic x) := by rw [h1]
+    _ = R.real {s | s.1 ≤ x} := map_measureReal_apply measurable_fst measurableSet_Iic
+    _ = R.real {s | U s ≤ fun i ↦ cdf (m i) (x i)} := by
+        refine measureReal_congr (Filter.eventuallyEq_set.2 ?_)
+        filter_upwards [hae'] with s hs
+        simp only [mem_setOf_eq, Pi.le_def]
+        refine forall_congr' fun i ↦ ?_
+        rw [← (hs i).2]
+        exact quantile_le_iff (hs i).1
+    _ = (R.map U).real (Iic fun i ↦ cdf (m i) (x i)) :=
+        (map_measureReal_apply hUm measurableSet_Iic).symm
+
+end Existence
 
 end MathFin

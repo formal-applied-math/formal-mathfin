@@ -34,23 +34,6 @@
 
 
 [[node]]
-label = "thm:panjer-recursion"
-title = "Panjer recursion"
-statement = "For an aggregate loss whose claim count has a distribution of the (a,b,0) class and whose claim sizes are i.i.d. on the nonnegative integers, Panjer's recursion computes the law of the aggregate loss."
-uses = ["thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
-label = "thm:survival-model"
-title = "Survival model and life tables"
-statement = "The survival function, curtate lifetime, expectation of life and life-table quantities (l_x, q_x, e_x) of a lifetime random variable satisfy the standard relations, so that the life-table layer is a theorem about one probabilistic survival model."
-uses = ["def:survival-function"]
-core = ["mf-survival-ccdf-ratio", "mf-survival-ccdf-zero", "mf-life-table-survival-ratio"]
-area = "valuation/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:barrier-lookback-closed-forms"
 title = "Barrier and lookback closed forms"
 statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."
@@ -66,14 +49,6 @@ uses = ["thm:jump-diffusion-law", "thm:bs-call"]
 core = ["mf-kou-jump-mgf-compensator"]
 area = "valuation/jumps"
 family = "jumps"
-
-[[node]]
-label = "thm:margrabe-numeraire"
-title = "Margrabe and chooser via the S²-numéraire"
-statement = "Margrabe's exchange-option price, and the one-step Markov property that prices the chooser option, follow under the measure that takes the squared asset price (S²) as numéraire."
-uses = ["thm:margrabe", "thm:change-of-numeraire"]
-area = "valuation/diffusions"
-family = "diffusions"
 
 [[node]]
 label = "thm:merton-pide"
@@ -251,7 +226,7 @@ title = "Variable-coefficient Feynman–Kac"
 statement = "For a solution X of an SDE with Lipschitz variable coefficients, the function u(t,x) = E[g(X_T) | X_t = x] solves the associated backward parabolic PDE, which covers local-volatility and Heston-type generators and goes beyond the heat-kernel case."
 uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formula-c2"]
 area = "probability/brownian"
-core = ["sc-feynman-kac-variable-coefficient"]
+core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
 [[node]]
 label = "thm:ito-levy-formula"
@@ -365,40 +340,11 @@ ground = "Mathlib: convex functions and Jensen"
 area = "choice/preferences"
 
 [[node]]
-label = "thm:glivenko-cantelli"
-title = "Glivenko–Cantelli theorem"
-statement = "For an i.i.d. sample from a distribution function F, the empirical distribution function converges to F uniformly on ℝ almost surely."
-uses = ["thm:empirical-cdf-strong-law"]
-area = "statistics"
-
-[[node]]
 label = "thm:kusuoka"
 title = "Kusuoka representation"
 statement = "On a standard nonatomic probability space, every law-invariant coherent risk measure with the Fatou property is the supremum, over a set of probability measures on the levels α, of the corresponding mixtures of CVaR_α (Kusuoka representation)."
 uses = ["thm:expected-shortfall-coherent", "def:coherent-risk-measure"]
 area = "risk/measures"
-
-[[node]]
-label = "thm:quantile-convergence-in-distribution"
-title = "Quantiles under convergence in distribution"
-statement = "If X_n → X in distribution then the quantiles converge at every continuity point of X's quantile function (Portmanteau), so the ASRF VaR limit holds in distribution."
-uses = ["def:quantile"]
-core = ["qrm-quantile-convergence"]
-area = "statistics"
-
-[[node]]
-label = "thm:risk-measure-families"
-title = "Entropic, distortion and expectile risk measures"
-statement = "The entropic risk measure, the Wang distortion risk measures and the expectile risk measures satisfy their axioms: convexity and cash invariance, with coherence for the expectile at level τ ≥ ½."
-uses = ["def:coherent-risk-measure"]
-area = "risk/measures"
-
-[[node]]
-label = "thm:sklar-general"
-title = "Sklar's theorem for arbitrary margins"
-statement = "Every joint distribution function F with margins F₁,…,F_d factors as F = C(F₁,…,F_d) for some copula C, without the assumption that the margins are continuous (the library proves the continuous case)."
-uses = ["def:quantile"]
-area = "probability/dependence"
 
 [[node]]
 label = "thm:bates-cf"

@@ -8,7 +8,7 @@ module
 public import MathFin.Choice.Performance.Ratios
 public import MathFin.Choice.Portfolio.CAPMEquilibrium
 public import MathFin.Choice.Utility.StatePriceDensity
-public import Mathlib.Algebra.QuadraticDiscriminant
+public import MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
@@ -32,12 +32,11 @@ the returns.
   discount-factor pricing.
 
 The moments are those of Mathlib (`ProbabilityTheory.covariance`, `variance`) on a probability
-space. Cauchy–Schwarz for the covariance is proved from the non-negativity of
-`Var(X + t Y)` (`covariance_sq_le_variance_mul`).
+space. Cauchy–Schwarz for the covariance is `covariance_sq_le_variance_mul`, in
+`MathFin.Probability.Analysis.FiniteMeasureCauchySchwarz`.
 
 ## Main results
 
-* `covariance_sq_le_variance_mul`: `Cov(X, Y)² ≤ Var X · Var Y` for square-integrable `X, Y`.
 * `hansenJagannathan_sq`: `(E[m] E[x])² ≤ Var m · Var x` when `E[m x] = 0`.
 * `hansenJagannathan_bound`: `|E[x]| / √Var x ≤ √Var m / E[m]` for an excess return `x`.
 * `abs_sharpeRatio_le_of_discountFactor`: the same for a gross return `R` priced by `m`, as a
@@ -72,19 +71,6 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-
-/-- **Cauchy–Schwarz for the covariance**: `Cov(X, Y)² ≤ Var X · Var Y` for square-integrable
-`X` and `Y`. The quadratic `t ↦ Var(X + t Y) = Var Y t² + 2 Cov(X, Y) t + Var X` is non-negative,
-so its discriminant is non-positive. -/
-lemma covariance_sq_le_variance_mul [IsFiniteMeasure μ] {X Y : Ω → ℝ} (hX : MemLp X 2 μ)
-    (hY : MemLp Y 2 μ) : cov[X, Y; μ] ^ 2 ≤ Var[X; μ] * Var[Y; μ] := by
-  have h (t : ℝ) : 0 ≤ Var[Y; μ] * (t * t) + 2 * cov[X, Y; μ] * t + Var[X; μ] := by
-    have := variance_nonneg (X + t • Y) μ
-    rw [variance_add hX (hY.const_smul t), covariance_smul_right, variance_smul] at this
-    nlinarith [this]
-  have := discrim_le_zero h
-  unfold discrim at this
-  nlinarith [this]
 
 /-- **Hansen–Jagannathan, moment form.** If the discount factor `m` prices the excess return `x`
 (`E[m x] = 0`), then `(E[m] E[x])² ≤ Var m · Var x`: the covariance `Cov(m, x) = -E[m] E[x]`

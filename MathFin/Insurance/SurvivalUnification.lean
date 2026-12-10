@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Insurance.Mortality
+public import MathFin.Insurance.SurvivalForce
 public import MathFin.Insurance.SurvivalModel
 public import MathFin.Models.Credit.HazardCurve
 public import MathFin.Models.Credit.DefaultDensity
@@ -31,6 +32,8 @@ form the credit layer uses: `P(τ ≤ a) = 1 − exp(−∫₀ᵃ h)` for `a ≥
 * `survive_eq_exp_neg_integral`: `ₜpₓ = P(τ > x + t ∣ τ > x) = exp(−∫ₓ^{x+t} h)` for `x, t ≥ 0`;
 * `hasDerivAt_survivalFunction`: `S_τ' = −h · S_τ` on `t > 0`, so `h` is the force of mortality
   `−S_τ'/S_τ` of the lifetime;
+* `forceOfMortality_eq_hazard`: the force of mortality of `Insurance/SurvivalForce.lean`, read off
+  the random lifetime as `−(log S_τ)'`, is `h` at every age `t > 0`;
 * `marshallOlkin_firstToDefault_survivalFunction`: the first-to-default time of two names under a
   Marshall–Olkin common shock has survival function `hazardSurvival` of the constant hazard
   `λ₁ + λ₂ + λ₃`;
@@ -56,6 +59,8 @@ the survival probability is the mixture `E[exp(−Λ_t)]` (`Cox.cox_mixing_survi
 * `survivalFunction_div_eq_survivalProbability`, `survive_eq_survivalProbability`: for a lifetime
   with law `expMeasure h₀`, `h₀ > 0`, the ratio `S_τ(T) / S_τ(t)` is the credit layer's
   `survivalProbability h₀ t T` for `t, T ≥ 0`, and for `0 ≤ t ≤ T` it is `_{T−t}p_t`.
+* `forceOfMortality_eq_hazard`: under those hypotheses and `h` continuous, the force of mortality
+  of `τ` (`forceOfMortality P τ`, `−(log S_τ)'`) is `h t` at every `t > 0`.
 * `survive_eq_exp_neg_integral`: under those hypotheses and `h` continuous, `ₜpₓ` of `τ` is
   `exp (-∫ s in x..x + t, h s)` for `x, t ≥ 0`.
 * `hasDerivAt_survivalFunction`: under the same hypotheses, the survival function has derivative
@@ -69,6 +74,7 @@ the survival probability is the mixture `E[exp(−Λ_t)]` (`Cox.cox_mixing_survi
 
 ## References
 
+* [Y. Ito, *AFP Actuarial Mathematics*][ItoAFPActuarial], theory `Survival_Model`
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life Contingent
   Risks*][DicksonHardyWaters2013], §§2.3–2.4
 
@@ -121,6 +127,15 @@ theorem survivalFunction_eq_hazardSurvival (hnn : ∀ s, 0 ≤ h s) (hτ : Measu
     measure_compl (measurableSet_le hτ measurable_const) (measure_ne_top _ _), measure_univ,
     hcdf t ht, ENNReal.sub_sub_cancel ENNReal.one_ne_top (ENNReal.ofReal_le_one.2 hQ),
     ENNReal.toReal_ofReal (hazardSurvival_pos h t).le]
+
+/-- **The force of mortality of a lifetime with hazard `h` is `h`**: if `P(τ ≤ a) = 1 − exp(−∫₀ᵃ h)`
+for `a ≥ 0`, with `h` continuous and nonnegative, then `−(log S_τ)'(t) = h t` for `t > 0`. The
+probabilistic force of mortality of `Insurance/SurvivalForce.lean` meets the credit hazard rate. -/
+theorem forceOfMortality_eq_hazard (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
+    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) {t : ℝ}
+    (ht : 0 < t) : forceOfMortality P τ t = h t :=
+  forceOfMortality_eq_of_survivalFunction_eq hh
+    (fun _ hs ↦ survivalFunction_eq_hazardSurvival hnn hτ hcdf hs) ht
 
 omit [IsProbabilityMeasure P] in
 /-- **The exponential law has the constant-hazard distribution function**: a lifetime `τ` with law

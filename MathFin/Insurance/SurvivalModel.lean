@@ -37,6 +37,12 @@ that the life reaches age `x`. Its survival function is the conditional probabil
 `tpₓ = P(X > x + t ∣ X > x)`, which for `t ≥ 0` collapses to the survival ratio
 `tpₓ = S_X(x + t) / S_X(x)` — the keystone of the theory.
 
+The rest of the survival model builds on this file: `Insurance/SurvivalRelations.lean` (the
+multiplicative law, deferred mortality, the curtate future lifetime and its law),
+`Insurance/LifeExpectancy.lean` (complete, curtate and temporary expectations of life) and
+`Insurance/SurvivalForce.lean` (the force of mortality `−(log S_X)'` of this lifetime, tied to the
+deterministic calculus of `Insurance/Mortality.lean`).
+
 ## Correspondence with the AFP source (cross-reference only)
 
 For readers coming from the AFP entry, our declarations line up with its `Survival_Model` names:
