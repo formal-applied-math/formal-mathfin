@@ -123,8 +123,8 @@ theorem driftContinuousMod_sq_le_ae {u : ℝ≥0} (hu : u ≤ T) :
       ≤ ∫ s in Set.Ioc 0 u, (φ (s, ω)) ^ 2 ∂timeMeasure := by
     refine setIntegral_mono_set ?_ (ae_of_all _ fun _ => sq_nonneg _)
       (ae_of_all _ fun x hx ↦ Set.Ioc_subset_Ioc_right ht hx)
-    rw [← timeMeasureT_restrict_Ioc T hu]
-    exact hsl.restrict
+    have := hsl.restrict (s := Set.Ioc 0 u)
+    rwa [timeMeasureT_restrict_Ioc T hu] at this
   have hu0 : (0 : ℝ) ≤ u := u.coe_nonneg
   have hI0 : 0 ≤ ∫ s in Set.Ioc 0 t, (φ (s, ω)) ^ 2 ∂timeMeasure :=
     integral_nonneg fun _ => sq_nonneg _
@@ -230,6 +230,7 @@ theorem itoContinuousMod_sub_ae (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (na
     CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont ψ ht,
     Lp.coeFn_sub (CommonProcessGeneral.itoProcessCLM hf T t hBmeas φ)
       (CommonProcessGeneral.itoProcessCLM hf T t hBmeas ψ)] with ω h1 h2 h3 h4
+  beta_reduce at h1 h2 h3
   rw [h1, h2, h3, map_sub, h4]
   rfl
 

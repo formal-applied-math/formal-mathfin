@@ -262,6 +262,96 @@ theorem gridSup_add_le (f g : ℝ≥0 → ℝ) (t : ℝ≥0) :
 theorem gridSup_const_le (c : ℝ) (t : ℝ≥0) : gridSup (fun _ ↦ c) t ≤ ‖c‖ₑ :=
   iSup_le fun p ↦ by split_ifs <;> simp
 
+/-- **The Skorokhod problem at the zero floor on `[0, T]`**, for paths indexed by `ℝ≥0`: `k` is a
+regulator of `y` if it starts at `0`, is continuous and nondecreasing, keeps `y + k` nonnegative,
+and is constant on every interval where `y + k` is positive. -/
+structure IsRegulatorOn (T : ℝ≥0) (y k : ℝ≥0 → ℝ) : Prop where
+  /-- The regulator starts at zero. -/
+  initial : k 0 = 0
+  /-- The regulator is continuous. -/
+  continuousOn : ContinuousOn k (Icc 0 T)
+  /-- The regulator is nondecreasing. -/
+  monotoneOn : MonotoneOn k (Icc 0 T)
+  /-- The corrected path stays nonnegative. -/
+  nonneg : ∀ t ≤ T, 0 ≤ y t + k t
+  /-- The regulator is flat on any interval where the corrected path is positive. -/
+  flat : ∀ a b : ℝ≥0, a ≤ b → b ≤ T → (∀ t ∈ Icc a b, 0 < y t + k t) → k a = k b
+
+/-- The Skorokhod problem on `[0, T]` only sees the path on `[0, T]`. -/
+theorem IsRegulatorOn.congr_left {T : ℝ≥0} {y y' k : ℝ≥0 → ℝ} (hk : IsRegulatorOn T y k)
+    (h : ∀ t ≤ T, y t = y' t) : IsRegulatorOn T y' k where
+  initial := hk.initial
+  continuousOn := hk.continuousOn
+  monotoneOn := hk.monotoneOn
+  nonneg t ht := h t ht ▸ hk.nonneg t ht
+  flat a b hab hb hpos := hk.flat a b hab hb fun t ht ↦ by
+    rw [h t (ht.2.trans hb)]
+    exact hpos t ht
+
+/-- **The running maximum solves the Skorokhod problem** for a continuous path starting at or above
+the floor. -/
+theorem isRegulatorOn_runMax {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    (hy0 : 0 ≤ y 0) : IsRegulatorOn T y (runMax y) := by
+  set P := pathOf y T hy
+  have hH : (0 : ℝ) ≤ T := T.coe_nonneg
+  have hP0 : 0 ≤ P ⟨0, le_rfl, hH⟩ := by simpa [P, pathOf] using hy0
+  have hreg := isRegulator_regulatorCM hH P hP0
+  have hrun : ∀ t (ht : t ≤ T), runMax y t
+      = regulatorCM P ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩ := fun t ht ↦
+    runMax_eq_regulator hy ht
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hrun 0 zero_le]
+    exact hreg.initial
+  · refine ((continuousOn_reflectedProc hy).sub hy).congr fun t _ ↦ ?_
+    simp
+  · intro s hs t ht hst
+    rw [hrun s hs.2, hrun t ht.2]
+    exact hreg.monotone (show (⟨s, s.coe_nonneg, by exact_mod_cast hs.2⟩ : HorizonTime (T : ℝ))
+      ≤ ⟨t, t.coe_nonneg, by exact_mod_cast ht.2⟩ from by exact_mod_cast hst)
+  · intro t ht
+    rw [← reflection_pathOf_apply hy ht]
+    exact (reflection_nonneg P _).2
+  · intro a b hab hbT hpos
+    rw [hrun a (hab.trans hbT), hrun b hbT]
+    refine hreg.flat _ _ (by exact_mod_cast hab) fun τ hτ ↦ ?_
+    have hτT : τ.1.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr τ.2.2
+    have hτmem : τ.1.toNNReal ∈ Icc a b :=
+      ⟨(Real.le_toNNReal_iff_coe_le τ.2.1).mpr hτ.1, Real.toNNReal_le_iff_le_coe.mpr hτ.2⟩
+    have hτeq : τ = ⟨(τ.1.toNNReal : ℝ), NNReal.coe_nonneg _, by exact_mod_cast hτT⟩ :=
+      Subtype.ext (Real.coe_toNNReal _ τ.2.1).symm
+    exact (hpos _ hτmem).trans_eq
+      ((reflection_pathOf_apply hy hτT).symm.trans (congrArg (reflection P) hτeq.symm))
+
+/-- **Uniqueness for the Skorokhod problem on `[0, T]`.** Every regulator of a continuous path is
+its running maximum. -/
+theorem IsRegulatorOn.eq_runMax {y k : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    (hk : IsRegulatorOn T y k) : ∀ t ≤ T, k t = runMax y t := by
+  set P := pathOf y T hy
+  set K := pathOf k T hk.continuousOn
+  have hreg : IsRegulator T.coe_nonneg P K := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simpa [K, pathOf] using hk.initial
+    · intro s t hst
+      exact hk.monotoneOn ⟨zero_le, Real.toNNReal_le_iff_le_coe.mpr s.2.2⟩
+        ⟨zero_le, Real.toNNReal_le_iff_le_coe.mpr t.2.2⟩ (Real.toNNReal_le_toNNReal hst)
+    · intro t
+      exact hk.nonneg _ (Real.toNNReal_le_iff_le_coe.mpr t.2.2)
+    · intro a b hab hpos
+      refine hk.flat _ _ (Real.toNNReal_le_toNNReal hab)
+        (Real.toNNReal_le_iff_le_coe.mpr b.2.2) fun r hr ↦ ?_
+      have hrT : r ≤ T := hr.2.trans (Real.toNNReal_le_iff_le_coe.mpr b.2.2)
+      have hτ : (⟨(r : ℝ), r.coe_nonneg, by exact_mod_cast hrT⟩ : HorizonTime (T : ℝ))
+          ∈ Set.Icc a b :=
+        ⟨(Real.toNNReal_le_iff_le_coe.mp hr.1), (Real.le_toNNReal_iff_coe_le b.2.1).mp hr.2⟩
+      simpa [P, K, pathOf] using hpos _ hτ
+  intro t ht
+  have h := congrArg (fun F : C(HorizonTime (T : ℝ), ℝ) ↦
+    F ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩) hreg.eq_regulatorCM
+  simp only at h
+  rw [pathOf_apply hk.continuousOn ht] at h
+  rw [h, runMax_eq_regulator hy ht]
+  rfl
+
 /-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
 on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
 `[0, T]`, with no completeness assumption on the filtration. -/
