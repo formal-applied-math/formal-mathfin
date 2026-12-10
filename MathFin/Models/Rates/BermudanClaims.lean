@@ -175,7 +175,9 @@ theorem bermudanValue_eq_integral_snellEnvelope (he : StrictMono e)
   have h := stoppingValue_valuedIn_range_eq_integral_snellEnvelope
     (Q := Q) (Z := exerciseReward D X e c) he rfl (adapted_sampledReward he hmeas)
     (integrable_sampledReward he hint)
-  simpa only [exerciseReward_sampleTimes he.injective] using h
+  rw [show (fun n ω ↦ exerciseReward D X e c (sampleTimes e n) ω) = sampledReward D X c from
+    funext₂ fun n ω ↦ exerciseReward_sampleTimes he.injective n ω] at h
+  exact h
 
 /-- **The value of an exercise claim is attained**: some rule that stops only on the schedule, the
 first contact of the Snell envelope read back in continuous time, has expected discounted reward
