@@ -4383,8 +4383,8 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
 
-/-- info: 'MathFin.oneFactor_measureReal_iInter_default_of_thresholds' depends on axioms: [propext, Classical.choice,
-Quot.sound] -/
+/-- info: 'MathFin.oneFactor_measureReal_iInter_default_of_thresholds' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.oneFactor_measureReal_iInter_default_of_thresholds
 
