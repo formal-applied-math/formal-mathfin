@@ -64,6 +64,7 @@ import MathFin.Pricing.FTAP.DensityPasting
 import MathFin.Pricing.FTAP.OneAssetDMW
 import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
+import MathFin.Models.BlackScholes.RunningMinimumDrift
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
@@ -113,6 +114,7 @@ import MathFin.Insurance.SurvivalModel
 import MathFin.Markets.DeFi.LPContract
 import MathFin.Markets.DeFi.Compound
 import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
+import MathFin.Markets.DeFi.LiquidationFirstPassage
 import MathFin.Markets.DeFi.ConstantMeanAMM
 import MathFin.Markets.DeFi.ConstantMeanLPContract
 import MathFin.Markets.DeFi.UniswapMechanics
@@ -136,6 +138,7 @@ import MathFin.Models.BlackScholes.Market
 import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
+import MathFin.Models.Credit.BlackCox
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
 import MathFin.Models.Jumps.Market
@@ -239,6 +242,7 @@ import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.TiltedBrownianMaximum
 import MathFin.Probability.Brownian.NowhereDifferentiable
 import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
 
@@ -435,9 +439,21 @@ attribute [blueprint "thm:reflection-principle"
   (statement := /-- For a Brownian motion $B$, $t \ge 0$ and $a > 0$,
   $P(B_s \ge a \text{ for some } s \le t) = 2P(B_t \ge a)$. Proved without the strong Markov
   property: first passages on finite grids, the Markov property at fixed times and Gaussian
-  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
-  joint law of the maximum and the endpoint is not stated. -/)]
+  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. It is
+  the case $x = a$ of the joint law of the maximum and the endpoint,
+  $P(B_s \ge a \text{ for some } s \le t,\ B_t < x) = P(B_t > 2a - x)$ for $x \le a$
+  (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:running-minimum-drift"
+  (title := "Running minimum of a Brownian motion with drift")
+  (uses := ["thm:reflection-principle", "def:standard-normal-cdf"])
+  (statement := /-- For a Brownian motion $B$, $\sigma > 0$, $b > 0$, $T > 0$ and a drift $m$,
+  $P(m s + \sigma B_s \le -b \text{ for some } s \le T) = \Phi\big(\tfrac{-b - mT}{\sigma\sqrt T}\big)
+  + e^{-2mb/\sigma^2}\,\Phi\big(\tfrac{-b + mT}{\sigma\sqrt T}\big)$. Girsanov removes the
+  drift, and the joint law of the running maximum and the endpoint, tilted by the Girsanov density,
+  gives the two terms; the strict inequality has the same probability. -/)]
+  MathFin.Contracts.BlackScholes.measure_exists_drift_le
 
 attribute [blueprint "thm:brownian-nowhere-differentiable"
   (title := "Brownian paths are nowhere differentiable")
@@ -2909,6 +2925,25 @@ attribute [blueprint "thm:compound-exchange-rate-bridge"
   rate is therefore not in general the money-market account at the borrow rate; this records where
   the two differ. -/)]
   MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff
+
+attribute [blueprint "thm:black-cox-default"
+  (title := "Black–Cox first-passage default")
+  (uses := ["thm:running-minimum-drift", "def:standard-normal-cdf"])
+  (statement := /-- For a firm value $V_s = V_0 \exp((m - \sigma^2/2)s + \sigma B_s)$ and a barrier
+  $K e^{\gamma s}$ with $K < V_0$, the probability that $V$ reaches the barrier by time $T > 0$ is
+  the Merton default probability $\Phi(-d_2)$ plus the reflection term
+  $(K/V_0)^{2\mu}\,\Phi(d_2')$, with $r = m - \gamma$, $\mu = (r - \sigma^2/2)/\sigma^2$ and $d_2'$
+  the $d_2$ of the reflected image $(K, V_0)$. -/)]
+  MathFin.prob_exists_pathAssets_le_eq_blackCoxPD
+
+attribute [blueprint "thm:liquidation-first-passage"
+  (title := "Liquidation before maturity as first passage")
+  (uses := ["thm:black-cox-default", "thm:aave-liquidation-kmv"])
+  (statement := /-- With lognormal collateral driven by a Brownian motion, liquidation threshold
+  $LT > 0$, debt $B + F > 0$ and a position that starts healthy, the probability that the
+  single-collateral (v1) health factor is below $1$ at some time before $T$ is the Black–Cox
+  first-passage default probability with barrier $(B + F)/LT$. -/)]
+  MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD
 
 attribute [blueprint "thm:large-portfolio-limit"
   (title := "Vasicek's large-portfolio limit")

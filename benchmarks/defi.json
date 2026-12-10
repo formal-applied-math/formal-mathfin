@@ -125,6 +125,30 @@
       }
     },
     {
+      "id": "mf-aave-health-factor-first-passage-liquidation-probability",
+      "name": "Aave Health-Factor Liquidation Before the Horizon",
+      "domain": "mathematical_finance",
+      "description": "If the collateral value is the geometric Brownian motion C_s = C_0·exp((m − σ²/2)s + σ B_s) driven by a Brownian motion B (IsBrownianReal with measurable sections), the liquidation threshold LT > 0 and the total debt borrows + fees > 0 are fixed, T > 0 and the position starts healthy ((borrows + fees)/LT < C_0), then the probability that the Aave single-asset health factor C_s·LT/(borrows + fees) is below 1 at some time s ≤ T equals the Black–Cox first-passage default probability blackCoxPD C_0 ((borrows + fees)/LT) m σ T = kmvPD + barrierReflection·Φ(d₂′), the terminal Merton probability plus the reflection term. One risky collateral asset, debt fixed in time, no liquidation penalty or partial liquidation; the multi-asset health factor is not covered.",
+      "code": {
+        "lean": "import MathFin.Markets.DeFi.LiquidationFirstPassage\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The probability that an Aave health factor falls below one at some time before `T`, for\nlognormal collateral, is the Black–Cox first-passage default probability with barrier\n`(borrows + fees) / LT`. -/\ntheorem aave_health_factor_first_passage_probability {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {C_0 LT b F m σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0)\n    (hσ : 0 < σ) (hdebt : 0 < b + F) (hLT : 0 < LT) (hC : (b + F) / LT < C_0) :\n    (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ MathFin.DeFi.Aave.healthFactorV1\n        (C_0 * Real.exp ((m - σ ^ 2 / 2) * s + σ * B s ω)) LT b F < 1}).toReal\n      = blackCoxPD C_0 ((b + F) / LT) m σ T :=\n  prob_exists_healthFactorV1_lt_one_eq_blackCoxPD hB hBmeas hT hσ hdebt hLT hC\n"
+      },
+      "metadata": {
+        "reference": "Aave, Aave Protocol V2 whitepaper (2020), §5 Formal Definitions (health factor; HF < 1 can be liquidated); F. Black and J. C. Cox, Valuing corporate securities: some effects of bond indenture provisions, J. Finance 31 (1976) 351-367",
+        "citations": [
+          {
+            "key": "Aave2020",
+            "locator": "§5"
+          },
+          {
+            "key": "BlackCox1976"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD (MathFin/Markets/DeFi/LiquidationFirstPassage.lean): the liquidation event {∃ s ≤ T, HF_s < 1} is rewritten to {∃ s ≤ T, C_s < (B+F)/LT} (MathFin.DeFi.Aave.healthFactorV1_lt_one_iff) and its probability is the strict-barrier Black–Cox first-passage probability MathFin.prob_exists_pathAssets_lt_eq_blackCoxPD at γ = 0 (running minimum of Brownian motion with drift, Girsanov and the joint reflection identity). SCOPE: one collateral asset following a geometric Brownian motion under the measure of the statement (m the collateral drift under that measure); debt and fees fixed in time; the position starts healthy; the multi-asset healthFactorV2 is not covered; no liquidation bonus. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-cpmm-impermanent-loss-nonpositive",
       "name": "Constant-Product Impermanent Loss Is Nonpositive",
       "domain": "mathematical_finance",
