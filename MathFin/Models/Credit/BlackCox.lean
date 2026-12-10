@@ -125,6 +125,39 @@ lemma pathAssets_lt_barrier_iff {S_0 H : ℝ} (hS : 0 < S_0) (hH : 0 < H) (m γ 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
+/-- The barrier rewrite shared by the non-strict and strict Black–Cox theorems: for a comparison
+`R` (`≤` or `<`) that the geometric Brownian motion and the Brownian part with drift
+`m − γ − σ²/2` satisfy together (`hiff`), the first-passage probability of the geometric
+Brownian motion is `blackCoxPD`, once the drifted Brownian motion reaches `−log (V_0/K)` with the
+closed-form probability (`hdrift`). -/
+lemma toReal_measure_exists_pathAssets_eq_blackCoxPD {R : ℝ → ℝ → Prop} {V_0 K m γ σ : ℝ}
+    {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ) (hK : 0 < K) (hKV : K < V_0)
+    (hiff : ∀ (s : ℝ≥0) (x : ℝ), R (V_0 * Real.exp ((m - σ ^ 2 / 2) * s + σ * x))
+        (K * Real.exp (γ * s)) ↔ R ((m - γ - σ ^ 2 / 2) * s + σ * x) (Real.log (K / V_0)))
+    (hdrift : μ {ω | ∃ s : ℝ≥0, s ≤ T ∧
+        R ((m - γ - σ ^ 2 / 2) * s + σ * B s ω) (-Real.log (V_0 / K))}
+      = ENNReal.ofReal (Phi ((-Real.log (V_0 / K) - (m - γ - σ ^ 2 / 2) * T) / (σ * Real.sqrt T))
+          + Real.exp (-2 * (m - γ - σ ^ 2 / 2) * Real.log (V_0 / K) / σ ^ 2)
+            * Phi ((-Real.log (V_0 / K) + (m - γ - σ ^ 2 / 2) * T) / (σ * Real.sqrt T)))) :
+    (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ R (pathAssets V_0 m σ B () s ω) (K * Real.exp (γ * s))}).toReal
+      = blackCoxPD V_0 K (m - γ) σ T := by
+  have hV : 0 < V_0 := hK.trans hKV
+  have hTpos : (0 : ℝ) < T := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT)
+  have hlog : Real.log (K / V_0) = -Real.log (V_0 / K) := by
+    rw [Real.log_div hK.ne' hV.ne', Real.log_div hV.ne' hK.ne']
+    ring
+  have hset : {ω | ∃ s : ℝ≥0, s ≤ T ∧ R (pathAssets V_0 m σ B () s ω) (K * Real.exp (γ * s))}
+      = {ω | ∃ s : ℝ≥0, s ≤ T ∧
+          R ((m - γ - σ ^ 2 / 2) * s + σ * B s ω) (-Real.log (V_0 / K))} := by
+    ext ω
+    simp only [Set.mem_setOf_eq]
+    refine exists_congr fun s ↦ and_congr_right fun _ ↦ ?_
+    rw [← hlog]
+    exact hiff s (B s ω)
+  rw [hset, hdrift, ENNReal.toReal_ofReal
+    (add_nonneg (Phi_nonneg _) (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))),
+    blackCoxPD_eq hV hK hσ hTpos]
+
 /-- **Black–Cox first-passage default** (Black and Cox 1976). For a Brownian motion `B`, the
 geometric Brownian motion `V_s = V_0 exp((m − σ²/2)s + σ B_s)` (`pathAssets V_0 m σ B`) and a
 barrier `K e^{γ s}` below the starting value, the probability that `V` reaches the barrier by time
@@ -136,22 +169,10 @@ theorem prob_exists_pathAssets_le_eq_blackCoxPD (hB : IsBrownianReal B μ)
     (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ pathAssets V_0 m σ B () s ω ≤ K * Real.exp (γ * s)}).toReal
       = blackCoxPD V_0 K (m - γ) σ T := by
   have hV : 0 < V_0 := hK.trans hKV
-  have hTpos : (0 : ℝ) < T := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT)
   have hb : 0 < Real.log (V_0 / K) := Real.log_pos ((one_lt_div hK).2 hKV)
-  have hlog : Real.log (K / V_0) = -Real.log (V_0 / K) := by
-    rw [Real.log_div hK.ne' hV.ne', Real.log_div hV.ne' hK.ne']
-    ring
-  have hset : {ω | ∃ s : ℝ≥0, s ≤ T ∧ pathAssets V_0 m σ B () s ω ≤ K * Real.exp (γ * s)}
-      = {ω | ∃ s : ℝ≥0, s ≤ T ∧
-          (m - γ - σ ^ 2 / 2) * s + σ * B s ω ≤ -Real.log (V_0 / K)} := by
-    ext ω
-    simp only [Set.mem_setOf_eq]
-    refine exists_congr fun s ↦ and_congr_right fun _ ↦ ?_
-    rw [← hlog]
-    exact pathAssets_le_barrier_iff hV hK m γ σ s (B s ω)
-  rw [hset, measure_exists_drift_le hB hBmeas hσ hb hT, ENNReal.toReal_ofReal
-    (add_nonneg (Phi_nonneg _) (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))),
-    blackCoxPD_eq hV hK hσ hTpos]
+  exact toReal_measure_exists_pathAssets_eq_blackCoxPD (R := (· ≤ ·)) hT hσ hK hKV
+    (fun s x ↦ pathAssets_le_barrier_iff hV hK m γ σ s x)
+    (measure_exists_drift_le hB hBmeas hσ hb hT)
 
 /-- **Black–Cox first-passage default, strict barrier**: the probability that `V` goes strictly
 below the barrier `K e^{γ s}` before `T` is the same `blackCoxPD V_0 K (m − γ) σ T`. -/
@@ -161,21 +182,9 @@ theorem prob_exists_pathAssets_lt_eq_blackCoxPD (hB : IsBrownianReal B μ)
     (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ pathAssets V_0 m σ B () s ω < K * Real.exp (γ * s)}).toReal
       = blackCoxPD V_0 K (m - γ) σ T := by
   have hV : 0 < V_0 := hK.trans hKV
-  have hTpos : (0 : ℝ) < T := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT)
   have hb : 0 < Real.log (V_0 / K) := Real.log_pos ((one_lt_div hK).2 hKV)
-  have hlog : Real.log (K / V_0) = -Real.log (V_0 / K) := by
-    rw [Real.log_div hK.ne' hV.ne', Real.log_div hV.ne' hK.ne']
-    ring
-  have hset : {ω | ∃ s : ℝ≥0, s ≤ T ∧ pathAssets V_0 m σ B () s ω < K * Real.exp (γ * s)}
-      = {ω | ∃ s : ℝ≥0, s ≤ T ∧
-          (m - γ - σ ^ 2 / 2) * s + σ * B s ω < -Real.log (V_0 / K)} := by
-    ext ω
-    simp only [Set.mem_setOf_eq]
-    refine exists_congr fun s ↦ and_congr_right fun _ ↦ ?_
-    rw [← hlog]
-    exact pathAssets_lt_barrier_iff hV hK m γ σ s (B s ω)
-  rw [hset, measure_exists_drift_lt hB hBmeas hσ hb hT, ENNReal.toReal_ofReal
-    (add_nonneg (Phi_nonneg _) (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _))),
-    blackCoxPD_eq hV hK hσ hTpos]
+  exact toReal_measure_exists_pathAssets_eq_blackCoxPD (R := (· < ·)) hT hσ hK hKV
+    (fun s x ↦ pathAssets_lt_barrier_iff hV hK m γ σ s x)
+    (measure_exists_drift_lt hB hBmeas hσ hb hT)
 
 end MathFin
