@@ -446,15 +446,18 @@ theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : Measurable
     Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),
         f (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω); P]
       = (n + 1) * Var[f; μ (T / (n + 1))] := by
-  let t : Fin (n + 2) → ℝ≥0 := fun i ↦ i * T / (n + 1)
+  obtain ⟨t, htdef⟩ : ∃ t : Fin (n + 2) → ℝ≥0, ∀ i, t i = ((i : ℕ) : ℝ≥0) * T / (n + 1) :=
+    ⟨_, fun _ ↦ rfl⟩
   have ht : Monotone t := fun i j hij ↦ by
     have : (i : ℕ) ≤ j := hij
-    dsimp only [t]
+    rw [htdef, htdef]
     gcongr
   have hsucc (i : Fin (n + 1)) : t i.succ = (((i : ℕ) : ℝ≥0) + 1) * T / (n + 1) := by
-    simp [t, Fin.val_succ]
+    rw [htdef]
+    simp [Fin.val_succ]
   have hcast (i : Fin (n + 1)) : t i.castSucc = ((i : ℕ) : ℝ≥0) * T / (n + 1) := by
-    simp [t]
+    rw [htdef]
+    simp
   have hZ (i : Fin (n + 1)) : (fun ω ↦ X (t i.succ) ω - X (t i.castSucc) ω)
       = fun ω ↦ X ((((i : ℕ) : ℝ≥0) + 1) * T / (n + 1)) ω
           - X (((i : ℕ) : ℝ≥0) * T / (n + 1)) ω := by
