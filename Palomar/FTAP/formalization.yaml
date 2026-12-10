@@ -63,8 +63,8 @@ status:
     - Classical.choice
     - Quot.sound
   main_results:
-    - declaration: MathFin.OneAsset.noArbitrage_iff_exists_isEMM
-      file: MathFin/Pricing/FTAP/OneAssetDMW.lean
+    - declaration: MathFin.noArbitrage_iff_exists_isEMM
+      file: MathFin/Pricing/FTAP/DalangMortonWillinger.lean
       sorry_count: 0
       axioms:
         - propext
