@@ -32,6 +32,8 @@ difference.
 ## References
 
 * [Carr and Madan (2001)][CarrMadan2001]
+* [Demeterfi, Derman, Kamal and Zou, *More than you ever wanted to know about volatility
+  swaps*][DemeterfiDermanKamalZou1999]
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
 
 ## Tags

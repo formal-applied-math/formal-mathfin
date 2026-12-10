@@ -500,7 +500,8 @@ theorem tendsto_variance_sum_sq_increment_equipartition
   have key (n : ℕ) : Var[fun ω ↦ ∑ k ∈ Finset.range (n + 1),
         (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2; P]
       = Λ * (∫ x, x ^ 4 ∂ν) * T + A * (1 / ((n : ℝ) + 1)) + B * (1 / ((n : ℝ) + 1)) ^ 2 := by
-    rw [h.variance_sum_sq_increment_equipartition hν, variance_sq_jumpDiffusionIncrementLaw b σ Λ hν]
+    rw [h.variance_sum_sq_increment_equipartition hν,
+      variance_sq_jumpDiffusionIncrementLaw b σ Λ hν]
     push_cast
     field_simp
   simp only [key]
