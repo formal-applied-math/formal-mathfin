@@ -86,8 +86,7 @@ theorem isBrownianFamily_natFiltration (hB : IsPreBrownianReal B μ)
   paths_independent := iIndepFun.of_subsingleton
   future_independent s := by
     refine indep_of_indep_of_le_right (MathFin.shift_indep_natural hB hBmeas s).symm ?_
-    refine Measurable.comap_le (m := MeasurableSpace.comap _ _) ?_
-    exact measurable_pi_lambda _ fun _ ↦ comap_measurable _
+    exact Measurable.comap_le (measurable_pi_lambda _ fun _ ↦ comap_measurable _)
 
 /-- The space-time state `(t, X_t)` of a process `X`. -/
 def sdeState (X : ℝ≥0 → Ω → ℝ) : Fin 2 → ℝ≥0 → Ω → ℝ := ![fun t _ ↦ (t : ℝ), X]
@@ -132,13 +131,13 @@ theorem sdeItoProc (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, 
           = itoContinuousMod T hBmeas (φ ()) t ω :=
       Fintype.sum_unique _
     fin_cases i
-    · show (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
+    · change (t : ℝ) = 0 + ∫ s in Set.Ioc 0 t, (1 : ℝ) ∂leb
         + itoFamilyMod (isBrownianFamily_natFiltration hB hBmeas) T (fun _ ↦ 0) t ω
       rw [hsum, h0 t ht, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
         MathFin.ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
         ENNReal.toReal_ofReal (NNReal.coe_nonneg t)]
       ring
-    · show X t ω = x₀ + ∫ s in Set.Ioc 0 t, b (X s ω) ∂leb
+    · change X t ω = x₀ + ∫ s in Set.Ioc 0 t, b (X s ω) ∂leb
         + itoFamilyMod (isBrownianFamily_natFiltration hB hBmeas) T (fun _ ↦ H) t ω
       rw [hsum]
       exact hω t ht

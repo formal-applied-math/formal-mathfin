@@ -92,7 +92,7 @@ theorem IsHestonState.feynman_kac {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : �
       ![fun z ↦ p.rho * Real.sqrt (z 2), fun z ↦ orthogonalWeight p.rho * Real.sqrt (z 2)],
       ![fun z ↦ p.xi * Real.sqrt (z 2), fun _ ↦ 0]] i j z)
     (fun i s ω ↦ by fin_cases i <;> rfl) (fun i m s ω ↦ by fin_cases i <;> fin_cases m <;> rfl)
-    (fun _ ↦ rfl) (fun _ _ ↦ rfl) {z | 0 ≤ z 0 ∧ z 0 ≤ T ∧ 0 ≤ z 2}
+    (fun _ ↦ rfl) (fun m z ↦ by fin_cases m <;> rfl) {z | 0 ≤ z 0 ∧ z 0 ≤ T ∧ 0 ≤ z 2}
     (by
       filter_upwards [hS.nonneg] with ω h s hs
       exact ⟨s.2, by exact_mod_cast hs, h s hs⟩)
@@ -101,7 +101,8 @@ theorem IsHestonState.feynman_kac {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : �
       have hsq : Real.sqrt (z 2) ^ 2 = z 2 := Real.sq_sqrt hz.2.2
       have hos := sq_add_orthogonalWeight_sq hρ
       have hsym : pd2 u 1 2 z = pd2 u 2 1 z := by
-        have := (hu.contDiffAt (x := z)).isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])
+        have := ContDiffAt.isSymmSndFDerivAt (hu.contDiffAt (x := z))
+          (by rw [minSmoothness_of_isRCLikeNormedField])
         exact this _ _
       have := hpde z hz.1 hz.2.1 hz.2.2
       simp [Fin.sum_univ_three, Fin.sum_univ_two]
