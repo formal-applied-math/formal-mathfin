@@ -11,6 +11,8 @@ public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # The Choquet integral of a submodular set function on a finite set
@@ -360,7 +362,7 @@ theorem choquet_le_choquet [Nonempty Ω] (hν : IsSubmodular ν) (h0 : ν ∅ = 
     {X Y : Ω → ℝ} (h : ∀ ω, greedyWeight (sortEnum X) ν ω ≠ 0 → X ω ≤ Y ω) :
     choquet ν X ≤ choquet ν Y :=
   calc choquet ν X = ∑ ω, greedyWeight (sortEnum X) ν ω * X ω := rfl
-    _ ≤ ∑ ω, greedyWeight (sortEnum X) ν ω * Y ω := sum_le_sum fun ω _ ↦ by
+    _ ≤ ∑ ω, greedyWeight (sortEnum X) ν ω * Y ω := Finset.sum_le_sum fun ω _ ↦ by
         by_cases hω : greedyWeight (sortEnum X) ν ω = 0
         · simp [hω]
         · exact mul_le_mul_of_nonneg_left (h ω hω) (greedyWeight_nonneg _ hm ω)
