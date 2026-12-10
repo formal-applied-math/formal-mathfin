@@ -74,6 +74,7 @@ the survival probability is the mixture `E[exp(−Λ_t)]` (`Cox.cox_mixing_survi
 
 ## References
 
+* [Y. Ito, *AFP Actuarial Mathematics*][ItoAFPActuarial], theory `Survival_Model`
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life Contingent
   Risks*][DicksonHardyWaters2013], §§2.3–2.4
 

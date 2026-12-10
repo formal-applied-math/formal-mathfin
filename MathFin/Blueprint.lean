@@ -2059,8 +2059,8 @@ attribute [blueprint "thm:panjer-recursion"
   $f$ with $f(0) = 0$. The compound mass function $g(s) = \sum_n p_n f^{*n}(s)$, with $f^{*n}$ the
   $n$-fold convolution, satisfies $g(0) = p_0$ and
   $g(s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,g(s-j)$ for $s \ge 1$. The statement is on mass
-  functions: that $g$ is the law of $\sum_{i \le N} X_i$ for independent random variables is not
-  proved, and $f(0) > 0$ is not covered. -/)]
+  functions: that $g$ is the law of $\sum_{i \le N} X_i$ for independent random variables is
+  proved only at $s = 0$, and $f(0) > 0$ is not covered. -/)]
   MathFin.compoundMass_panjer
 
 attribute [blueprint "thm:esscher-premium-is-price"

@@ -1129,7 +1129,7 @@ library = ["MathFin.integral_max_sub_add_of_gap"]
 modules = ["MathFin.Insurance.AggregateClaims"]
 have = "`integral_max_sub_add_of_gap`, `AggregateClaims`"
 targets = "a call on the aggregate loss; the premium principles as prices; the ruin of the retained risk"
-nodes = ["thm:premium-is-price", "frontier:thm:panjer-recursion", "thm:lundberg-ruin-bound"]
+nodes = ["thm:premium-is-price", "thm:panjer-recursion", "thm:lundberg-ruin-bound"]
 
 [[contract]]
 n = 91

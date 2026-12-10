@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Jumps.CompoundSum
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -47,6 +48,8 @@ that `p` sums to one, the relation holds for the Poisson law (`isAB0_poissonMeas
 * `compoundMass_zero`: `g(0) = p₀`.
 * `isAB0_poissonMeasure`: the Poisson mass function is `(0, λ, 0)`.
 * `compoundMass_poisson`, `compoundMass_poisson_zero`: the compound Poisson recursion.
+* `measureReal_compoundSum_eq_zero`, `measureReal_compoundSum_eq_zero_of_isCompoundPoisson`: the
+  probability that the library's `compoundSum` vanishes is `g(0)`, `e^{-λ}` for a Poisson count.
 
 ## References
 
@@ -268,5 +271,51 @@ occurs. -/
 theorem compoundMass_poisson_zero {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) :
     compoundMass (fun n ↦ (poissonMeasure r).real {n}) f 0 = Real.exp (-r) := by
   simp [compoundMass_zero hf0, poissonMeasure_real_singleton]
+
+/-! ### The aggregate loss -/
+
+section CompoundSum
+
+open MeasureTheory ProbabilityTheory
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
+
+/-- With every claim at least `1`, the aggregate loss `∑_{i<N} Xᵢ` is zero exactly when there is no
+claim. -/
+lemma compoundSum_eq_zero_iff {ω : Ω} (hω : ∀ i, 1 ≤ X i ω) :
+    compoundSum N X ω = 0 ↔ N ω = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by simp [compoundSum, h]⟩
+  by_contra hn
+  have : 0 < ∑ i ∈ range (N ω), X i ω :=
+    Finset.sum_pos (fun i _ ↦ by linarith [hω i]) (Finset.nonempty_range_iff.2 hn)
+  exact this.ne' h
+
+/-- **The aggregate loss vanishes with probability `g(0)`**: for a claim count `N` and claims `Xᵢ`
+that are almost surely at least `1` (the least positive integer size), the probability of no
+aggregate loss is the compound mass at `0`, `g(0) = p₀` (`compoundMass_zero`), whatever the
+claim-size mass function `f` with `f(0) = 0`. This is the `s = 0` case of "`g` is the law of
+`∑_{i<N} Xᵢ`", the library's `compoundSum`; the case `s > 0` is not proved here. -/
+theorem measureReal_compoundSum_eq_zero (hN : AEMeasurable N μ) (hX : ∀ i, ∀ᵐ ω ∂μ, 1 ≤ X i ω)
+    {f : ℕ → ℝ} (hf0 : f 0 = 0) :
+    μ.real {ω | compoundSum N X ω = 0}
+      = compoundMass (fun n ↦ (μ.map N).real {n}) f 0 := by
+  rw [compoundMass_zero hf0]
+  show μ.real {ω | compoundSum N X ω = 0} = (μ.map N).real {0}
+  rw [measureReal_def, measureReal_def,
+    Measure.map_apply_of_aemeasurable hN (measurableSet_singleton 0)]
+  refine congrArg ENNReal.toReal (measure_congr (Filter.eventuallyEqSet_iff.2 ?_))
+  filter_upwards [ae_all_iff.2 hX] with ω hω
+  exact compoundSum_eq_zero_iff hω
+
+/-- **No aggregate loss in the compound Poisson model**: for a `Poisson(Λ)` claim count and claims
+almost surely at least `1`, `P(∑_{i<N} Xᵢ = 0) = e^{-Λ}`. -/
+theorem measureReal_compoundSum_eq_zero_of_isCompoundPoisson {Λ : NNReal}
+    (h : IsCompoundPoisson μ Λ N X) (hX : ∀ i, ∀ᵐ ω ∂μ, 1 ≤ X i ω) :
+    μ.real {ω | compoundSum N X ω = 0} = Real.exp (-Λ) := by
+  rw [measureReal_compoundSum_eq_zero h.hasLaw_N.aemeasurable hX (f := fun _ ↦ 0) rfl,
+    h.hasLaw_N.map_eq]
+  exact compoundMass_poisson_zero rfl Λ
+
+end CompoundSum
 
 end MathFin

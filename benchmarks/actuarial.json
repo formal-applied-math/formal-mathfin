@@ -84,6 +84,48 @@
       }
     },
     {
+      "id": "mf-panjer-recursion",
+      "name": "Panjer's Recursion for the (a,b,0) Claim-Count Class",
+      "domain": "mathematical_finance",
+      "description": "Let p be a claim-count mass function on ℕ in the (a,b,0) class, p(n+1) = (a + b/(n+1)) p(n) (IsAB0), and f a claim-size mass function on ℕ with f(0) = 0. The compound mass function compoundMass p f s = ∑ₙ pₙ f^{*n}(s), where f^{*n}(s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j) (and g(0) = p(0), compoundMass_zero, in the same module). SCOPE: the statement is on mass functions, with the convolution powers in the mixture; that g is the law of ∑_{i≤N} Xᵢ for independent random variables is not proved here beyond the case s = 0 (P(compoundSum = 0) = g(0)), and claim sizes with f(0) > 0 are not covered. p is not required to sum to 1.",
+      "code": {
+        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset\nopen MathFin\n\n/-- Panjer's recursion for a claim count in the `(a, b, 0)` class. -/\ntheorem panjer_recursion {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (hf0 : f 0 = 0) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass p f s\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * f j * compoundMass p f (s - j) :=\n  compoundMass_panjer hp hf0 hs\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, which is on mass functions. compoundMass_panjer in MathFin/Insurance/PanjerRecursion.lean, by generating functions in Mathlib's PowerSeries: for the truncation G_M = ∑_{n≤M} pₙ Fⁿ of the compound series, with F = ∑ f(j) Xʲ, the (a,b,0) relation gives the differential identity (1 − aF) G_M' = (a + b) F' G_M − c F^M F' (derivation_key, by induction on M with Derivation.leibniz_pow), the last term has no coefficient below degree M when f(0) = 0, and the coefficient of X^s of X times the identity is s·g(s) = ∑_{i+j=s} (a s + b i) f(i) g(j) (compoundMass_recursion), from which the textbook form follows. SCOPE: mass functions, not random variables: the identification of g with the law of the aggregate loss ∑_{i≤N} Xᵢ for independent claims (compoundSum) is proved only at s = 0 (measureReal_compoundSum_eq_zero: P(compoundSum = 0) = g(0)), not for s > 0; claim sizes are positive (f(0) = 0), the f(0) > 0 case is not covered; the class is the relation on p, without normalisation. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-compound-poisson-recursion",
+      "name": "Compound Poisson Recursion g(s) = ∑ (λ j / s) f(j) g(s − j)",
+      "domain": "mathematical_finance",
+      "description": "For a Poisson(λ) claim count, whose mass function is in the (a,b,0) class with a = 0 and b = λ (isAB0_poissonMeasure), and positive claim sizes with mass function f (f(0) = 0), the compound mass function g = compoundMass (Poisson masses) f satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j). The value g(0) = e^{−λ} is compoundMass_poisson_zero in the same module. SCOPE: on mass functions, as in mf-panjer-recursion; the identification with the law of the compound Poisson sum of MathFin.compoundSum is not proved here.",
+      "code": {
+        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset ProbabilityTheory\nopen MathFin\n\n/-- The compound Poisson recursion. -/\ntheorem compound_poisson_recursion {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f s\n      = ∑ j ∈ Finset.Icc 1 s,\n          (r * j / s) * f j * compoundMass (fun n ↦ (poissonMeasure r).real {n}) f (s - j) :=\n  compoundMass_poisson hf0 r hs\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. compoundMass_poisson in MathFin/Insurance/PanjerRecursion.lean: Panjer's recursion (compoundMass_panjer) at a = 0, b = λ, the Poisson mass function being (0, λ, 0) by Mathlib's poissonMeasure_real_singleton (isAB0_poissonMeasure). SCOPE: mass functions, positive claim sizes, as in mf-panjer-recursion. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-survival-ccdf-ratio",
       "name": "Survival Ratio tpₓ = S_X(x+t)/S_X(x)",
       "description": "Keystone of the survival model (Ito's ccdfTx_ccdfX): the conditional survival probability tpₓ = P(X>x+t | X>x) equals the ratio S_X(x+t)/S_X(x) of unconditional survival probabilities, for t ≥ 0.",
@@ -276,6 +318,267 @@
       }
     },
     {
+      "id": "mf-survival-multiplicative-law",
+      "name": "Survival Composes: (s+t)pₓ = ₛpₓ · tp_{x+s}",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X on a probability space (measurable, no further hypothesis) and ages and durations s, t ≥ 0, the conditional survival probability (survive, P(X > x + t | X > x) under Mathlib's conditional measure) composes: (s+t)pₓ = ₛpₓ · tp_{x+s}. Both sides are the survival-function ratio, and when S_X(x+s) = 0 both are 0 (division by zero), so no positivity hypothesis is needed.",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The multiplicative law of survival probabilities. -/\ntheorem survival_multiplicative_law\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    survive P X (s + t) x = survive P X s x * survive P X t (x + s) :=\n  survive_add_eq_mul hX x hs ht\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), Chapter 2",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "Chapter 2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. survive_add_eq_mul in MathFin/Insurance/SurvivalRelations.lean: both sides are rewritten as survival-function ratios by survive_eq_survivalFunction_div, and the two cases S_X(x+s) = 0 (both sides vanish, S_X being antitone) and S_X(x+s) ≠ 0 (cancellation) are split. SCOPE: real ages and durations; the conditional probability is the one defined through Mathlib's cond, so a life that cannot reach age x has all survival probabilities 0 by the division-by-zero convention. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 113,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, theory Survival_Model; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-deferred-mortality-probability",
+      "name": "Deferred Mortality f|t qₓ = f pₓ · t q_{x+f}",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable) and f, t ≥ 0, the deferred mortality probability dieDeferred P X f t x, the conditional probability P(x + f < X ≤ x + f + t | X > x) that a life aged x survives f years and then dies within t more, equals the product of the survival probability f pₓ and the death probability t q_{x+f} (die, one minus the survival probability).",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- Deferred mortality factors as survival then death. -/\ntheorem deferred_mortality_probability\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (x : ℝ) {f t : ℝ} (hf : 0 ≤ f) (ht : 0 ≤ t) :\n    dieDeferred P X f t x = survive P X f x * die P X t (x + f) :=\n  dieDeferred_eq_mul hX x hf ht\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), Chapter 2",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "Chapter 2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. dieDeferred_eq_mul in MathFin/Insurance/SurvivalRelations.lean: dieDeferred is the conditional probability of the interval event {x + f < X ≤ x + f + t}, equal to (S_X(x+f) − S_X(x+f+t)) / S_X(x) (dieDeferred_eq_div, by cond_apply and the sub-event structure), and the product with the survival ratio is checked by cases on S_X(x+f) = 0. SCOPE: real f, t ≥ 0; the conditional measure convention for a life that cannot reach age x (all probabilities 0). Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 113,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, die_defer; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-curtate-lifetime-tail",
+      "name": "Curtate Future Lifetime: P(K(x) ≥ k | X > x) = kpₓ",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable) with no atoms (P(X = a) = 0 for all a), the curtate future lifetime K(x) = ⌊X − x⌋ of a life aged x (curtateLifetime, a natural number) has, under the conditional law given X > x, the tail P(K(x) ≥ k) = kpₓ for every k ∈ ℕ. The no-atom hypothesis is what removes the event {X = x + k}.",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The tail of the curtate future lifetime is the survival probability. -/\ntheorem curtate_lifetime_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) (x : ℝ) (k : ℕ) :\n    (P[|alive X x]).real {ω | k ≤ curtateLifetime X x ω} = survive P X k x :=\n  cond_curtate_ge hX hna x k\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_ge in MathFin/Insurance/SurvivalRelations.lean: {k ≤ ⌊X − x⌋₊} is {X ≥ x + k} up to the null event {X = x + k} (ae_curtate_ge_iff), which is the event alive (x + k) almost everywhere under the conditional law (cond_absolutelyContinuous). SCOPE: a lifetime without atoms (the continuous-lifetime assumption of the textbook); the curtate lifetime is the floor of the future lifetime, defined for every outcome, and its law is taken under the conditional measure given X > x. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 114,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the curtate future lifetime; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-curtate-lifetime-mass",
+      "name": "Curtate Future Lifetime Mass Function P(K(x) = k | X > x) = kpₓ · q_{x+k}",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable) with no atoms and a life that can reach age x (P(X > x) ≠ 0), the curtate future lifetime K(x) = ⌊X − x⌋ has, under the conditional law given X > x, the mass function P(K(x) = k) = kpₓ · q_{x+k} (one-year death probability die P X 1 (x + k)) for every k ∈ ℕ. The companion theorem hasSum_cond_curtate in the same module, not part of this entry, says these masses sum to one.",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalRelations\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The mass function of the curtate future lifetime. -/\ntheorem curtate_lifetime_mass\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0) (k : ℕ) :\n    (P[|alive X x]).real {ω | curtateLifetime X x ω = k}\n      = survive P X k x * die P X 1 (x + k) :=\n  cond_curtate_eq_mul hX hna hx k\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. cond_curtate_eq_mul in MathFin/Insurance/SurvivalRelations.lean: {K = k} is {K ≥ k} minus {K ≥ k + 1}, whose conditional probabilities are kpₓ and (k+1)pₓ (cond_curtate_ge), the difference being the deferred mortality probability k|1 qₓ (cond_curtate_eq), which factors as kpₓ · q_{x+k} (dieDeferred_eq_mul). SCOPE: a lifetime without atoms, and a life that can reach age x so that the conditional measure is a probability measure. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 114,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the curtate lifetime mass function; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-complete-expectation-integral",
+      "name": "Complete Expectation of Life as the Integral of Survival Probabilities",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable) and a life aged x whose future lifetime X − x is integrable under the conditional law given X > x, the complete expectation of life completeExpectation P X x = E[X − x | X > x] equals the integral ∫₀^∞ tpₓ dt of the survival probabilities over the Lebesgue measure on (0, ∞). Integrability of the future lifetime is a hypothesis, as in the textbook finiteness assumption.",
+      "code": {
+        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The complete expectation of life is the integral of the survival probabilities. -/\ntheorem complete_expectation_integral\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ} (hX : Measurable X) {x : ℝ}\n    (hint : Integrable (futureLifetime X x) (P[|alive X x])) :\n    completeExpectation P X x = ∫ t in Set.Ioi 0, survive P X t x :=\n  completeExpectation_eq_integral_survive hX hint\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.4"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. completeExpectation_eq_integral_survive in MathFin/Insurance/LifeExpectancy.lean: Mathlib's layer-cake formula (Integrable.integral_eq_integral_meas_lt) for the nonnegative future lifetime under the conditional law, with {T(x) > t} = alive (x + t) (setOf_lt_futureLifetime). SCOPE: integrability of the future lifetime under the conditional law is assumed; for a life that cannot reach age x the conditional law is the zero measure and both sides are 0. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 115,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the complete expectation of life; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-temporary-complete-expectation",
+      "name": "Temporary Complete Expectation of Life e̊_{x:n} = ∫₀ⁿ tpₓ dt",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable), a life that can reach age x (P(X > x) ≠ 0) and a horizon n ≥ 0, the temporary complete expectation of life temporaryCompleteExpectation P X x n = E[min(X − x, n) | X > x] equals ∫₀ⁿ tpₓ dt. No integrability hypothesis is needed: the truncated variable is bounded.",
+      "code": {
+        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The temporary complete expectation of life is the integral over `[0, n]`. -/\ntheorem temporary_complete_expectation\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x : ℝ} (hx : P (alive X x) ≠ 0) {n : ℝ} (hn : 0 ≤ n) :\n    temporaryCompleteExpectation P X x n = ∫ t in (0 : ℝ)..n, survive P X t x :=\n  temporaryCompleteExpectation_eq hX hx hn\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.4"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. temporaryCompleteExpectation_eq in MathFin/Insurance/LifeExpectancy.lean: the layer-cake formula for the bounded variable min(X − x, n) under the conditional law, whose level sets {min(T, n) > t} are alive (x + t) for t ∈ (0, n) and empty beyond n, converted from the open interval to the interval integral over [0, n]. SCOPE: a life that can reach age x, a real horizon n ≥ 0. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 115,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the temporary complete expectation of life; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-curtate-expectation-series",
+      "name": "Curtate Expectation of Life eₓ = ∑_{k≥1} kpₓ",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable) with no atoms, a life that can reach age x (P(X > x) ≠ 0) and a curtate future lifetime K(x) = ⌊X − x⌋ that is integrable under the conditional law, the series ∑_{k≥0} (k+1)pₓ of survival probabilities converges (HasSum) to the curtate expectation of life curtateExpectation P X x = E[K(x) | X > x]. The partial sums are the temporary curtate expectations e_{x:n} = ∑_{k<n} (k+1)pₓ (temporaryCurtateExpectation_eq in the same module), which increase to E[K(x)] by dominated convergence.",
+      "code": {
+        "lean": "import MathFin.Insurance.LifeExpectancy\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The curtate expectation of life is the sum of the survival probabilities. -/\ntheorem curtate_expectation_series\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hna : ∀ a, P {ω | X ω = a} = 0) {x : ℝ} (hx : P (alive X x) ≠ 0)\n    (hint : Integrable (fun ω ↦ (curtateLifetime X x ω : ℝ)) (P[|alive X x])) :\n    HasSum (fun k : ℕ ↦ survive P X (k + 1 : ℕ) x) (curtateExpectation P X x) :=\n  hasSum_survive_curtateExpectation hX hna hx hint\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.5",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. hasSum_survive_curtateExpectation in MathFin/Insurance/LifeExpectancy.lean: the temporary curtate expectation e_{x:n} is the sum ∑_{k<n} (k+1)pₓ (min(K, n) is ∑_{k<n} 1{K ≥ k+1}, and cond_curtate_ge), and e_{x:n} → E[K(x)] by dominated convergence with the bound K(x) (hasSum_iff_tendsto_nat_of_nonneg for the nonnegative terms). SCOPE: a lifetime without atoms; integrability of the curtate lifetime under the conditional law is assumed (it is the finiteness of eₓ). Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 115,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the curtate expectation of life; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-survival-exp-neg-integral-force",
+      "name": "Survival Probability from the Force of Mortality: tpₓ = exp(−∫ₓ^{x+t} μ)",
+      "domain": "mathematical_finance",
+      "description": "For a lifetime random variable X (measurable, positive almost surely) with survival function S continuous on [0, x+t], differentiable on (0, x+t), positive at x+t, and with integrable force of mortality μ = −(log S)' (forceOfMortality, defined from the survival function of X itself), the conditional survival probability is tpₓ = exp(−∫ₓ^{x+t} μ), for x, t ≥ 0. The hypotheses are regularity assumptions on S, not on a given hazard; for a lifetime with a prescribed hazard h the force is h (mf-force-of-mortality-hazard-rate).",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalForce\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin MathFin.SurvivalModel\n\n/-- The survival probability rebuilt from the force of mortality of the lifetime. -/\ntheorem survive_exp_neg_integral_force\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) (hpos : ∀ᵐ ω ∂P, 0 < X ω) {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t)\n    (hSxt : 0 < survivalFunction P X (x + t))\n    (hcont : ContinuousOn (survivalFunction P X) (Set.Icc 0 (x + t)))\n    (hdiff : ∀ s ∈ Set.Ioo 0 (x + t), DifferentiableAt ℝ (survivalFunction P X) s)\n    (hint : IntervalIntegrable (forceOfMortality P X) volume 0 (x + t)) :\n    survive P X t x = Real.exp (-∫ s in x..x + t, forceOfMortality P X s) :=\n  MathFin.survive_eq_exp_neg_integral_force hX hpos hx ht hSxt hcont hdiff hint\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §§2.3–2.4",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§§2.3–2.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFin/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromForce (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFin/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 116,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the force-of-mortality calculus; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
+      "id": "mf-force-of-mortality-hazard-rate",
+      "name": "Force of Mortality of a Lifetime with Hazard Rate h Is h",
+      "domain": "mathematical_finance",
+      "description": "Let τ be a measurable random time with P(τ ≤ a) = 1 − exp(−∫₀ᵃ h) for a ≥ 0, h continuous and nonnegative. Then the force of mortality of the lifetime, forceOfMortality P τ t = −(log S_τ)'(t) with S_τ(t) = P(τ > t), equals h(t) at every t > 0. It ties the probabilistic force of mortality to the reduced-form credit hazard rate.",
+      "code": {
+        "lean": "import MathFin.Insurance.SurvivalUnification\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The force of mortality of a lifetime with hazard rate `h` is `h`. -/\ntheorem force_of_mortality_hazard_rate\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n    {h : ℝ → ℝ} {τ : Ω → ℝ}\n    (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) {t : ℝ}\n    (ht : 0 < t) : forceOfMortality P τ t = h t :=\n  forceOfMortality_eq_hazard hh hnn hτ hcdf ht\n"
+      },
+      "metadata": {
+        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
+        "citations": [
+          {
+            "key": "ItoAFPActuarial"
+          },
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§2.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFin/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve hazardSurvival h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromForce h, and forceOfMortality_eq_of_survivalFunction_eq of MathFin/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
+        "provenance": {
+          "source": "afp-actuarial-mathematics",
+          "issue": 116,
+          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD, the force-of-mortality calculus; the proof is written in Lean from the mathematics, the entry is cited"
+        }
+      }
+    },
+    {
       "id": "mf-term-insurance-plus-pure-endowment",
       "name": "Term Insurance Plus Pure Endowment Is One Minus d Times the Life Annuity-Due",
       "domain": "mathematical_finance",
@@ -378,6 +681,27 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFin/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFin/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion V_t = v q b + v p V_{t+1} - pi is not proved here. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-net-reserve-recursion",
+      "name": "Discrete Net Premium Reserve Recursion (ₖV + πₖ)(1+i) = q·bₖ + p·ₖ₊₁V",
+      "domain": "mathematical_finance",
+      "description": "For an n-year insurance on a life aged x with death benefits b_k paid at the end of the year of death, a survival benefit E at time n, premiums π_k paid at the start of year k and annual discount factor v with v(1+i) = 1, let ₖV = netReserve P X x v b π E n k be the prospective net reserve, the expected present value at time k of the benefits less the premiums, given survival to x + k. For k < n and a life that can reach age x + k, (ₖV + π_k)(1 + i) = q_{x+k} · b_k + p_{x+k} · ₖ₊₁V, with q_{x+k} and p_{x+k} the one-year death and survival probabilities. Thiele's recursion in discrete time.",
+      "code": {
+        "lean": "import MathFin.Insurance.PolicyReserve\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin.SurvivalModel\n\n/-- The discrete net premium reserve recursion. -/\ntheorem net_reserve_recursion\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hX : Measurable X) {x v i : ℝ} (hv : v * (1 + i) = 1) {b π : ℕ → ℝ} {E : ℝ} {n k : ℕ}\n    (hk : k < n) (hxk : P (alive X (x + k)) ≠ 0) :\n    (netReserve P X x v b π E n k + π k) * (1 + i)\n      = die P X 1 (x + k) * b k + survive P X 1 (x + k) * netReserve P X x v b π E n (k + 1) :=\n  netReserve_recursion hX hv hk hxk\n"
+      },
+      "metadata": {
+        "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §7.4",
+        "citations": [
+          {
+            "key": "DicksonHardyWaters2013",
+            "locator": "§7.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. netReserve_recursion in MathFin/Insurance/PolicyReserve.lean: netReserve is the prospective expected present value defined from the survival model (the sum of reserveTerm over the remaining years plus the discounted survival benefit); netReserve_eq expands one year by the multiplicative law survive_add_eq_mul, and the one-year survival probability p = 1 − q together with v(1+i) = 1 give the recursion. The module also proves the terminal value ₙV = E (netReserve_self), the initial value ₀V = A − prem ä (netReserve_zero) and that the net premium makes ₀V vanish (netReserve_zero_of_netPremium, via net_premium_principle). SCOPE: integer policy years, benefits paid at the end of the year of death, premiums at the start of each year; the continuous-time equation is a separate entry (mf-thiele-reserve-ode). Axioms-clean."
       }
     },
     {
