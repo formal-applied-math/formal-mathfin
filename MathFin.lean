@@ -1073,6 +1073,7 @@ public import MathFin.Choice.Portfolio.ConvexQPKKT
 public import MathFin.Choice.Portfolio.PosSemidefCauchySchwarz
 public import MathFin.Choice.Performance.Ratios
 public import MathFin.Choice.Performance.RatiosExtended
+public import MathFin.Choice.Performance.BacktestStatistics
 public import MathFin.Choice.Performance.DownsideMetrics
 public import MathFin.Choice.Performance.RelativeDrawdown
 public import MathFin.Choice.Performance.Kelly

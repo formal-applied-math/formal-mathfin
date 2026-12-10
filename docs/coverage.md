@@ -47,6 +47,32 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Sample Sharpe ratio, CAGR, and annualized volatility (2026-12-11)
+
+One `full` entry, `mf-sample-sharpe-cagr-annualized-vol`
+(benchmarks/portfolio_and_performance.json), module
+`MathFin/Choice/Performance/BacktestStatistics.lean` (`sampleSharpe_eq_sharpeRatio_sample`,
+`cagr_eq_log_form`, `annualizedVol_freq_rescale`). Map-gap item: no upstream issue.
+
+Proved: over a finite return sample `r : Fin n → ℝ`, the sample mean and the sample standard
+deviation in the population convention (dividing by `n`); the annualized volatility
+`√p · sampleStdReturn r` with its frequency-rescaling identity `annualizedVol p' r =
+√(p'/p) · annualizedVol p r` and return homogeneity; the sample Sharpe ratio
+`√p · mean(r − r_f)/std(r − r_f)` and its bridge to the population Sharpe ratio,
+`sampleSharpe_eq_sharpeRatio_sample`: it equals `√p · sharpeRatio` at the sample's own mean
+and standard deviation; CAGR `(E_final/E_init)^(p/n) − 1` equal to its log form
+`exp((p/n) · (ln E_final − ln E_init)) − 1` at positive wealth levels, and the one-period
+exponent. Junk values at the boundary are proved, not assumed: empty sample `0`,
+zero-variance Sharpe `0` (single observation included), non-positive `p` volatility `0`,
+zero initial wealth CAGR `−1`.
+
+Not proved: the statistical theory of the sample Sharpe ratio — its sampling distribution and
+standard error (Lo 2002) — and the unbiased `n − 1` standard deviation convention; the module
+states definitions and exact deterministic identities only, and says so.
+
+The entry sits beside the drawdown cluster (`maximumDrawdown`, `calmarRatio`) in the same
+directory, completing the performance-statistics half of coverage-map item #21.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
