@@ -197,7 +197,7 @@ measurable selection: the regular conditional law of the shrunk increment given 
 (`CondDistribSub.lean`), measurable minimisers of the Tikhonov-regularised fibre potentials and a
 measurable cluster point (`MeasurableCluster.lean`, `TikhonovPotential.lean`,
 `ConditionalFibre.lean`). The hypothesis `ConditionalOnePeriodFTAP` is gone.
-`OneAsset.noArbitrage_iff_exists_isEMM` is the case `F = ℝ`.
+The one-asset theorem is the case `F = ℝ` of `noArbitrage_iff_exists_isEMM`.
 
 Not proved: continuous time (Delbaen–Schachermayer), and a normalised conditional density, which
 can fail to exist.

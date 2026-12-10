@@ -69,6 +69,7 @@ import MathFin.Probability.Brownian.SDE.SDEExistence
 import MathFin.Probability.Brownian.Ito.StochasticFubini
 import MathFin.Pricing.FTAP.NoArbitrageLocal
 import MathFin.Pricing.FTAP.DensityPasting
+import MathFin.Pricing.FTAP.DalangMortonWillinger
 import MathFin.Pricing.FTAP.OneAssetDMW
 import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
@@ -1199,7 +1200,7 @@ attribute [blueprint "thm:dmw-ftap"
   arbitrage when trading at the dates of a grid if and only if the market traded on the grid
   has a pricing measure. The bare process version is that an adapted real price has no
   arbitrage up to a finite horizon if and only if it has an equivalent martingale measure
-  (`OneAsset.noArbitrage_iff_exists_isEMM`), built by backward induction with unnormalised
+  (`noArbitrage_iff_exists_isEMM` at `F = ℝ`), built by backward induction with unnormalised
   one-period weights; several assets are `thm:dmw-multi-asset`. -/)]
   MathFin.Market.noArbitrage_iff_exists_isPricingMeasure
 
