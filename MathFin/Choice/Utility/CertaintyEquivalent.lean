@@ -68,11 +68,15 @@ solution of `u(c) = E[u(X)]` whenever one exists (`certaintyEquivalent_eq_of`). 
 noncomputable def certaintyEquivalent (u : ℝ → ℝ) (X : Ω → ℝ) (P : Measure Ω) : ℝ :=
   sInf {c | ∫ ω, u (X ω) ∂P ≤ u c}
 
+section Solution
+
+variable {u : ℝ → ℝ} {X : Ω → ℝ} {P : Measure Ω} (hint : Integrable (fun ω ↦ u (X ω)) P)
+
+include hint in
 /-- **A solution of `u(c) = E[u(X)]` is the certainty equivalent** of a strictly increasing
 utility, for a wealth whose utility `u ∘ X` is integrable (without it the Bochner integral is the
 junk value `0`, and `E[u(X)]` is not an expectation). -/
-theorem certaintyEquivalent_eq_of {u : ℝ → ℝ} (hu : StrictMono u) {X : Ω → ℝ} {P : Measure Ω}
-    (_hint : Integrable (fun ω ↦ u (X ω)) P) {c : ℝ} (h : u c = ∫ ω, u (X ω) ∂P) :
+theorem certaintyEquivalent_eq_of (hu : StrictMono u) {c : ℝ} (h : u c = ∫ ω, u (X ω) ∂P) :
     certaintyEquivalent u X P = c := by
   have hset : {c' | ∫ ω, u (X ω) ∂P ≤ u c'} = Set.Ici c := by
     ext c'
@@ -80,13 +84,15 @@ theorem certaintyEquivalent_eq_of {u : ℝ → ℝ} (hu : StrictMono u) {X : Ω 
     exact hu.le_iff_le
   rw [certaintyEquivalent, hset, csInf_Ici]
 
+end Solution
+
 /-- On a finite state space, a sure wealth with the utility of the lottery of point masses
 `P {i}` (the von Neumann–Morgenstern `expectedUtility`) is the certainty equivalent. -/
 theorem certaintyEquivalent_eq_of_expectedUtility [Fintype Ω] [MeasurableSingletonClass Ω]
     {u : ℝ → ℝ} (hu : StrictMono u) {X : Ω → ℝ} {P : Measure Ω} [IsFiniteMeasure P] {c : ℝ}
     (h : u c = expectedUtility Finset.univ (fun i ↦ u (X i)) (fun i ↦ P.real {i})) :
     certaintyEquivalent u X P = c :=
-  certaintyEquivalent_eq_of hu .of_finite (h.trans (expectedUtility_univ_real_eq_integral P _))
+  certaintyEquivalent_eq_of .of_finite hu (h.trans (expectedUtility_univ_real_eq_integral P _))
 
 /-- **The mean–variance criterion**: for CARA utility `−exp (−a x)` with `a > 0` and Gaussian
 wealth `X ~ N(m, v)`, the certainty equivalent is `m − a v / 2`, since
@@ -99,7 +105,7 @@ theorem certaintyEquivalent_caraUtility_gaussianReal {a : ℝ} (ha : 0 < a) {X :
     refine (integrable_map_measure hg.aestronglyMeasurable hX.aemeasurable).1 ?_
     rw [hX.map_eq]
     exact (integrable_exp_mul_gaussianReal (-a)).neg
-  refine certaintyEquivalent_eq_of (strictMono_caraUtility ha) hint ?_
+  refine certaintyEquivalent_eq_of hint (strictMono_caraUtility ha) ?_
   have h : ∫ ω, exp (-a * X ω) ∂P = exp (m * -a + v * (-a) ^ 2 / 2) := mgf_gaussianReal hX (-a)
   simp only [caraUtility, integral_neg, h]
   rw [show -a * (m - a * v / 2) = m * -a + v * (-a) ^ 2 / 2 by ring]
