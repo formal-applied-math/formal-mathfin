@@ -7,6 +7,7 @@ module
 
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -149,7 +150,7 @@ theorem relativeRiskAversion_crraUtility {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (
 /-- **Log utility has absolute risk aversion `1 / x`** at every nonzero wealth. -/
 theorem absoluteRiskAversion_log {x : ℝ} (hx : x ≠ 0) :
     absoluteRiskAversion Real.log x = x⁻¹ := by
-  have h : deriv Real.log = fun y ↦ y⁻¹ := funext deriv_log
+  have h : deriv Real.log = fun y ↦ y⁻¹ := funext Real.deriv_log
   simp only [absoluteRiskAversion, h, deriv_inv]
   field_simp
 
