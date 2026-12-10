@@ -69,6 +69,30 @@
       }
     },
     {
+      "id": "mf-model-free-variance-strip",
+      "name": "Model-Free Implied Variance as a 1/K² Strip of Out-of-the-Money Options",
+      "description": "In a market with unit numeraire and a pricing measure Q up to T under which the asset S_T is almost surely positive, with forward F = E_Q[S_T], if the strip K ↦ P(K)/K² on (0, F] and K ↦ C(K)/K² on (F, ∞), with P and C the market's put and call prices at maturity T, is integrable, then log S_T is Q-integrable and E_Q[log(F/S_T)] = ∫₀^F P(K)/K² dK + ∫_F^∞ C(K)/K² dK; the fair variance (2/T)·E_Q[log(F/S_T)] is (2/T) times the strip, for every model. Zero rates (unit numeraire); the integrability of the strip is a hypothesis (the identity holds in [0, ∞] without it, lintegral_logStrip).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.ModelFreeVariance\n\nopen MeasureTheory MathFin MathFin.Contracts Set\nopen scoped NNReal\n\n/-- **Model-free implied variance.** In a market with unit numeraire and a pricing measure `Q`\nup to `T` under which the asset is positive, with forward `F = E_Q[S_T]`, if the `1/K²`-weighted\nstrip of out-of-the-money option prices is integrable, then `log S_T` is integrable and\n`E_Q[log(F/S_T)]` is the strip. -/\ntheorem model_free_variance_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)\n    (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ} (hF : ∫ x, M.asset () T x ∂Q = F)\n    (hP : IntegrableOn (fun K ↦ M.price Q (europeanPut K T) / K ^ 2) (Ioc 0 F))\n    (hC : IntegrableOn (fun K ↦ M.price Q (europeanCall K T) / K ^ 2) (Ioi F)) :\n    Integrable (fun x ↦ Real.log (M.asset () T x)) Q ∧\n      ∫ x, Real.log (F / M.asset () T x) ∂Q =\n        (∫ K in Ioc 0 F, M.price Q (europeanPut K T) / K ^ 2) +\n          ∫ K in Ioi F, M.price Q (europeanCall K T) / K ^ 2 :=\n  hQ.integral_log_eq_strip hN hpos hF hP hC\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Model-free implied variance, the VIX replication (Demeterfi-Derman-Kamal-Zou 1999; Carr-Madan 1998)",
+        "citations": [
+          {
+            "key": "DemeterfiDermanKamalZou1999"
+          },
+          {
+            "key": "CarrMadan1998"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.Market.IsPricingMeasure.integral_log_eq_strip (MathFin/Models/ModelFree/ModelFreeVariance.lean). Proof: the pathwise identity s/F − 1 − log(s/F) = ∫₀^F (K − s)⁺/K² dK + ∫_F^∞ (s − K)⁺/K² dK (lintegral_strip_pathwise, primitive log K + s/K), integrated against Q by Tonelli (both sides nonnegative, so no integrability is needed: lintegral_logStrip), then E_Q[S_T/F − 1] = 0. SCOPE: unit numeraire, so zero rates and the forward is the Q-mean of the asset; the discounted form with e^{rT} is not stated. The strike range is all of (0, ∞), not a bounded interval as in the Carr–Madan market entry. The Black–Scholes value σ²T/2 of the strip is not derived here (mf-variance-swap-log gives E[log(F/S_T)] for the lognormal law)."
+      }
+    },
+    {
       "id": "mf-gamma-swap-replication",
       "name": "Gamma-swap floating leg and option strip on a bounded forward",
       "description": "On a positive compact strike band, the payoff x log(x/κ) − x + κ is replicated by a 1/K strip of puts and calls. In a unit-numéraire pricing market the strip equals the expected payoff. If the forward starts at κ, is a driftless Itô process and stays in the band, the normalized strip equals the expected annualized floating leg, the integral of the squared absolute diffusion divided by the forward, normalized by κT. The unbounded-strike, nonzero-rate formula is not derived here.",

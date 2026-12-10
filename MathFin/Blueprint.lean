@@ -24,6 +24,7 @@ import MathFin.Pricing.FTAP.ContinuousFTAP
 import MathFin.Pricing.MarketCompleteness
 import MathFin.Models.ModelFree.CarrMadan
 import MathFin.Models.ModelFree.CarrMadanMarket
+import MathFin.Models.ModelFree.ModelFreeVariance
 import MathFin.Models.BlackScholes.Call
 import MathFin.Models.Jumps.JumpDiffusionLevy
 import MathFin.Insurance.CramerLundbergProcess
@@ -48,6 +49,7 @@ import MathFin.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFin.Models.Forwards.SchwartzOneFactor
 import MathFin.Models.Credit.CVA
 import MathFin.Models.Forwards.FxForwardParity
+import MathFin.Models.Forwards.SiegelParadox
 import MathFin.Models.Forwards.ContangoBackwardation
 import MathFin.Models.Jumps.JumpDiffusionProcess
 import MathFin.Models.Jumps.JumpDiffusionVarianceSwap
@@ -1836,6 +1838,16 @@ attribute [blueprint "def:fx-forward"
   continuous convenience yield $\delta$ is the same formula. -/)]
   MathFin.fxForward
 
+attribute [blueprint "thm:siegel-paradox"
+  (title := "Siegel's paradox")
+  (statement := /-- If the terminal price $S_T$ is lognormal with log-variance $\sigma^2T$ under the
+  pricing measure (`LognormalHyp`), then $\mathbb E[S_T]\,\mathbb E[1/S_T] = e^{\sigma^2T} > 1$:
+  the reciprocal $1/S_T$ is lognormal with the sign of the noise flipped, so its mean is
+  $e^{\sigma^2T}$ times the reciprocal of the forward (`integral_inv_bsTerminal_eq_inv_mul`),
+  strictly above it. A statement about one lognormal law under one measure; no market holding both
+  currencies is built. -/)]
+  MathFin.siegel_paradox
+
 attribute [blueprint "thm:futures-basis-convergence"
   (title := "Contango, backwardation and basis convergence")
   (statement := /-- For the cost-of-carry forward $F(T) = Se^{(r-\delta)T}$ with $S > 0$ — the
@@ -2129,6 +2141,17 @@ attribute [blueprint "thm:market-carr-madan"
   $C(K)$ are the market's prices of the European put and call at strike $K$ and maturity $T$.
   Bounded strike range and zero rates only. -/)]
   MathFin.Market.IsPricingMeasure.integral_eq_carrMadan
+
+attribute [blueprint "thm:model-free-variance"
+  (title := "Model-free implied variance as a $1/K^2$ strip of options")
+  (statement := /-- In a market with unit numéraire, let $Q$ be a pricing measure up to $T$ under
+  which the asset is positive, with forward $F = E_Q[S_T]$, and suppose the strip
+  $K \mapsto P(K)/K^2$ on $(0, F]$ and $K \mapsto C(K)/K^2$ on $(F, \infty)$ of the market's put and
+  call prices is integrable. Then $\log S_T$ is $Q$-integrable and
+  $E_Q[\log(F/S_T)] = \int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK$, so the fair
+  variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
+  numéraire); without the integrability the identity holds in $[0,\infty]$. -/)]
+  MathFin.Market.IsPricingMeasure.integral_log_eq_strip
 
 attribute [blueprint "thm:market-call-price-normalized"
   (title := "A pricing measure gives a normalised call price function")

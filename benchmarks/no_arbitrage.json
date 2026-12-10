@@ -530,6 +530,30 @@
       }
     },
     {
+      "id": "mf-siegel-paradox",
+      "name": "Siegel's Paradox: E[S_T]·E[1/S_T] = e^{σ²T} > 1",
+      "domain": "mathematical_finance",
+      "description": "If the terminal exchange rate S_T is lognormal under the domestic risk-neutral measure (LognormalHyp: spot S_0 > 0, rate r, volatility σ > 0, maturity T > 0), then E[S_T]·E[1/S_T] = e^{σ²T}, and e^{σ²T} > 1. Hence E[1/S_T] = e^{σ²T}/E[S_T] exceeds 1/E[S_T] strictly (the reciprocal-rate convexity correction). A statement about the lognormal law under one pricing measure; no two-currency market is built.",
+      "code": {
+        "lean": "import MathFin.Models.Forwards.SiegelParadox\n\nopen MathFin MeasureTheory\n\n/-- **Siegel's paradox.** For a lognormal terminal price, `E[S_T] · E[1/S_T] = e^{σ²T} > 1`. -/\ntheorem siegel_paradox_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {S_0 r σ T : ℝ} {Z : Ω → ℝ} (h : LognormalHyp Q S_0 r σ T Z) :\n    (∫ ω, bsTerminal S_0 r σ T (Z ω) ∂Q) * ∫ ω, (bsTerminal S_0 r σ T (Z ω))⁻¹ ∂Q =\n        Real.exp (σ ^ 2 * T) ∧\n      1 < Real.exp (σ ^ 2 * T) :=\n  siegel_paradox h\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Siegel's paradox (Siegel 1972, Risk, interest rates and the forward exchange; Hull, Options, Futures, and Other Derivatives, forward on a foreign currency)",
+        "citations": [
+          {
+            "key": "Siegel1972"
+          },
+          {
+            "key": "Hull"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.siegel_paradox (MathFin/Models/Forwards/SiegelParadox.lean). Proof: 1/bsTerminal S_0 r σ T z is bsTerminal S_0⁻¹ (σ² − r) σ T (−z) (inv_bsTerminal) and −Z is again a standard normal, so expected_terminal_eq_forward gives E[1/S_T] = S_0⁻¹ e^{(σ²−r)T} (integral_inv_bsTerminal); the product with E[S_T] = S_0 e^{rT} is e^{σ²T}. integral_inv_bsTerminal_fx reads the same at drift r_d − r_f against the covered-interest-parity forward. SCOPE: one lognormal law under one measure; the strictness is the elementary e^x > 1 for x > 0; no foreign-currency measure and no market holding both currencies is constructed."
+      }
+    },
+    {
       "id": "mf-replication-determines-pricing-measure",
       "name": "Replication Determines the Pricing Measure (Abstract Second FTAP, Easy Direction)",
       "domain": "mathematical_finance",

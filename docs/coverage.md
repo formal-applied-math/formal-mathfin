@@ -4989,6 +4989,39 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Siegel's paradox, the model-free variance strip and the raw SVI slice (2026-12-10)
+
+Three `full` entries; issues #109, #103 and #105.
+
+- **Siegel's paradox** (`no_arbitrage.json`, `mf-siegel-paradox`; #109).
+  `MathFin.siegel_paradox` (`MathFin/Models/Forwards/SiegelParadox.lean`): under `LognormalHyp`,
+  `E[S_T]·E[1/S_T] = e^{σ²T} > 1`. The reciprocal `1/bsTerminal S₀ r σ T z` is
+  `bsTerminal S₀⁻¹ (σ²−r) σ T (−z)` and `−Z` is again standard normal, so
+  `expected_terminal_eq_forward` gives `E[1/S_T] = S₀⁻¹ e^{(σ²−r)T}`; the product is `e^{σ²T}`.
+  `integral_inv_bsTerminal_eq_inv_mul` is the convexity correction `E[1/S_T] = e^{σ²T}/E[S_T]` and
+  `integral_inv_bsTerminal_fx` reads it against `fxForward`. Blueprint `thm:siegel-paradox` tagged.
+  Not here: one lognormal law under one measure; no market holding both currencies.
+- **Model-free implied variance** (`jumps_and_variance_swaps.json`,
+  `mf-model-free-variance-strip`; #103).
+  `Market.IsPricingMeasure.integral_log_eq_strip`
+  (`MathFin/Models/ModelFree/ModelFreeVariance.lean`): in a unit-numéraire market, with a positive
+  asset of forward `F = E_Q[S_T]` and the `1/K²` strip of its put and call prices integrable,
+  `log S_T` is integrable and `E_Q[log(F/S_T)] = ∫₀^F P/K² + ∫_F^∞ C/K²`. The pathwise identity
+  `s/F − 1 − log(s/F) = ∫₀^F (K−s)⁺/K² + ∫_F^∞ (s−K)⁺/K²` (`lintegral_strip_pathwise`) is
+  integrated by Tonelli, so `lintegral_logStrip` holds in `[0, ∞]` with no integrability
+  hypothesis. Blueprint `thm:model-free-variance` tagged. Not here: zero rates only (the discounted
+  form with `e^{rT}` is not stated), and the Black–Scholes value `σ²T/2` of the strip is not
+  derived from it.
+- **Raw SVI slice** (`volatility_smile.json`, `mf-svi-slice-shape`; #105).
+  `SVI.variance_nonneg_iff`, `SVI.convexOn_variance`, `SVI.tendsto_variance_div_abs_atTop`,
+  `SVI.tendsto_variance_div_abs_atBot` (`MathFin/Models/ModelFree/SVI/Market/SliceShape.lean`): for
+  `b ≥ 0`, `σ > 0`, `ρ² < 1` the variance is nonnegative everywhere iff
+  `a + bσ√(1−ρ²) ≥ 0` (the minimum, attained), it is convex, and `w(k)/|k|` tends to `b(1+ρ)` at
+  `+∞` and `b(1−ρ)` at `−∞` (the issue text has the two slopes swapped). The blueprint node
+  `thm:smile-no-arbitrage` of the issue was already tagged (Roper's converse); no tag is added.
+  Not here: no price, no butterfly or calendar condition (those are the other entries of the SVI
+  tower and #318).
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

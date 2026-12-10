@@ -496,6 +496,30 @@
       }
     },
     {
+      "id": "mf-svi-slice-shape",
+      "name": "Raw SVI Slice: Non-Negativity, Convexity and Linear Wings",
+      "domain": "mathematical_finance",
+      "description": "For raw SVI parameters with b ≥ 0, σ > 0 and ρ² < 1, the total variance w(k) = a + b(ρ(k − m) + √((k − m)² + σ²)) is nonnegative at every log-strike exactly when a + bσ√(1 − ρ²) ≥ 0 (its minimum value, attained at k = m − ρσ/√(1 − ρ²)); it is convex in k; and w(k)/|k| tends to b(1 + ρ) as k → +∞ and to b(1 − ρ) as k → −∞. A single slice and its total variance only: no price, no butterfly or calendar-spread condition.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.SliceShape\n\nopen Filter Topology MathFin\n\n/-- **The shape of a raw SVI slice.** For `b ≥ 0`, `σ > 0`, `ρ² < 1`: the total variance is\nnonnegative exactly when `a + bσ√(1 − ρ²) ≥ 0`, it is convex, and `w(k)/|k|` tends to `b(1 + ρ)`\nat `+∞` and `b(1 − ρ)` at `−∞`. -/\ntheorem svi_slice_shape_thm (p : SVI.Params) (hb : 0 ≤ p.b) (hσ : 0 < p.sigma)\n    (hρ : p.rho ^ 2 < 1) :\n    ((∀ k, 0 ≤ SVI.variance p k) ↔\n        0 ≤ p.a + p.b * (p.sigma * Real.sqrt (1 - p.rho ^ 2))) ∧\n      ConvexOn ℝ Set.univ (SVI.variance p) ∧\n      Tendsto (fun k ↦ SVI.variance p k / |k|) atTop (𝓝 (p.b * (1 + p.rho))) ∧\n      Tendsto (fun k ↦ SVI.variance p k / |k|) atBot (𝓝 (p.b * (1 - p.rho))) :=\n  ⟨SVI.variance_nonneg_iff p hb hσ hρ, SVI.convexOn_variance p hb hσ,\n    SVI.tendsto_variance_div_abs_atTop p hb, SVI.tendsto_variance_div_abs_atBot p hb⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "The raw SVI parametrisation (Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, 2014; Gatheral, The Volatility Surface, 2006)",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.SVI.variance_nonneg_iff, convexOn_variance, tendsto_variance_div_abs_atTop and tendsto_variance_div_abs_atBot (MathFin/Models/ModelFree/SVI/Market/SliceShape.lean). Proof: (ρx + √(x² + σ²))² − σ²(1 − ρ²) = (x + ρ√(x² + σ²))², so the minimum is a + bσ√(1 − ρ²), attained at the stated point; convexity from the nonnegative second derivative bσ²/((k − m)² + σ²)^{3/2}; the wings squeeze w between the asymptote a + b(1 + ρ)(k − m) and that asymptote shifted by b|σ|, the left wing by reflecting k ↦ −k. SCOPE: the wing slopes are b(1 + ρ) on the right and b(1 − ρ) on the left, the reverse of the issue text. The b = 0 and σ = 0 degenerate slices are outside the convexity statement (variance_ge covers σ ≥ 0)."
+      }
+    },
+    {
       "id": "mf-ssvi-tail-condition",
       "name": "The Tail Condition for an SSVI Slice, by Instantiation of Raw SVI",
       "description": "For one SSVI slice with at-the-money total variance theta >= 0, skew-scale phi > 0 and rho^2 <= 1, whose total variance (theta/2)(1 + rho phi k + sqrt((phi k + rho)^2 + 1 - rho^2)) is positive at every log-moneyness, the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when theta phi (1 + rho) < 4. The slice is the raw SVI slice with a = theta(1-rho^2)/2, b = theta phi/2, m = -rho/phi, sigma = sqrt(1-rho^2)/phi (ssviVariance_eq_variance), and the condition is the raw tail condition b(1+rho) < 2 at those parameters. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, theta phi (1 + rho) < 4 holds: the market's normalised calls vanish at large strikes.",
