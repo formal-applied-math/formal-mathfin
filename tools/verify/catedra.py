@@ -156,7 +156,10 @@ def attempt_problems(log: list[dict], records: list[dict]) -> list[str]:
 
 def next_chair(r: dict, log: list[dict] = ()) -> tuple[str | None, str]:
     """The chair that works the record next, and why. `log` is the attempt log, which says
-    how many verdicts the Referee has given."""
+    how many verdicts the Referee has given. A parked record has no chair: the maintainer parked
+    it, and unparks it when a route appears."""
+    if parked := r.get("parked"):
+        return None, f"parked {parked['date']}: {parked['reason']}"
     ls = r["formalization"]["lean_statement"]
     status, ref = ls["status"], (r.get("review") or {}).get("referee")
     if status == "proved":
@@ -309,6 +312,11 @@ def problems(records: list[dict], root: Path = FRONTIER,
         pin, ref = ls.get("pinned"), (r.get("review") or {}).get("referee")
         if "attempts" in r:
             out.append(f"{rid}: `attempts` is derived from the attempt log; drop the field")
+        if (parked := r.get("parked")) is not None and (
+                not isinstance(parked, dict) or set(parked) != {"date", "reason", "comment"}
+                or not all(parked.values())):
+            out.append(f"{rid}: `parked` needs exactly a date, a reason and the comment URL "
+                       "that parks it")
         if ref is not None and (ref.get("verdict") not in VERDICTS or not ref.get("comment")
                                 or not ref.get("date")):
             out.append(f"{rid}: review.referee needs a verdict in {sorted(VERDICTS)}, "

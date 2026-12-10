@@ -1061,6 +1061,11 @@
           "lean": null,
           "note": "The question asks to determine the optimal local control; the authors' conjectured description becomes a proposition once the problem is defined."
         }
+      },
+      "parked": {
+        "date": "2026-12-09",
+        "reason": "two checked rounds on paper reduce it to the conjectured slide and lump under three hypotheses not derived from the model (axis avoidance, a C1 boundary crossed by the drift, strict loss); no route to them yet",
+        "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/549#issuecomment-7572215560"
       }
     },
     {
@@ -1155,6 +1160,11 @@
           "lean": null,
           "note": "Needs the quasi-sure L^∞ space of a nondominated model; the binomial path measure exists."
         }
+      },
+      "parked": {
+        "date": "2026-12-09",
+        "reason": "the argument on the issue is unformalised and unpublished; its next step needs correspondence with the model's authors",
+        "comment": "https://github.com/formal-applied-math/formal-mathfin/issues/550#issuecomment-7569693505"
       }
     },
     {

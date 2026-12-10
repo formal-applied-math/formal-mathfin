@@ -60,6 +60,7 @@ def test_shapes_and_missing_config(tmp_path, monkeypatch):
         "attempts": dict(_record(), attempts={"referee": 1}),
         "review.referee": _record(referee={"verdict": "fine", "date": "2026-11-26", "comment": "u"}),
         "pinned, but": _record(status="blocked", lean=None, pinned={"commit": "0" * 40}),
+        "`parked` needs": dict(_record(), parked={"date": "2026-12-09", "reason": "no route"}),
     }
     for fragment, rec in bad.items():
         errs = c.problems([rec], root_rel, comp_rel)
@@ -101,6 +102,12 @@ def test_a_question_that_asks_for_an_answer_goes_to_the_prover():
     chair, why = c.next_chair(rec)
     assert chair == "prover" and "work it on paper" in why and "Builder builds def:a, def:b" in why
     assert "Builder" not in c.next_chair(_record(status="not_a_proposition", lean=None))[1]
+
+
+def test_a_parked_record_has_no_chair():
+    rec = dict(_record(status="not_a_proposition", lean=None),
+               parked={"date": "2026-12-09", "reason": "no route", "comment": "u"})
+    assert c.next_chair(rec) == (None, "parked 2026-12-09: no route")
 
 
 def test_the_attempt_log_holds_and_counts():
@@ -165,7 +172,8 @@ def test_next_lists_records_and_ready_issues(tmp_path, capsys):
     assert "MF-OP-013" in out and "#900" in out and "#901" in out and "#549" not in out
     assert "MF-OP-006" not in out                                 # solved: nothing to work
     summary = out.strip().splitlines()[-1]
-    assert "work items" in summary and "none 2" in summary
+    parked = sum(1 for r in rp.load() if r.get("parked"))     # parked records have no chair
+    assert "work items" in summary and f"none {2 + parked}" in summary
     # every item gets a chair or a stated reason
     for line in out.strip().splitlines()[:-1]:
         assert line.rstrip().split("  ")[-1].strip()
