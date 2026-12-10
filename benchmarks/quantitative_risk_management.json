@@ -830,6 +830,31 @@
       }
     },
     {
+      "id": "qrm-sklar-general-existence",
+      "name": "Sklar's Theorem: Existence of the Copula for Arbitrary Margins",
+      "description": "For any random vector X on a probability space, with arbitrary marginal CDFs F_i (atoms allowed), there is a copula C (a probability measure on the cube with uniform coordinates) such that P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x. Existence only: uniqueness holds for continuous margins (qrm-sklar-uniqueness) and is not proved for general margins.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Dependence.Sklar\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\ntheorem exists_isCopula_measureReal_le_eq_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ι → ℝ} (hX : AEMeasurable X P) :\n    ∃ C : Measure (ι → ℝ), IsCopula C ∧ ∀ x : ι → ℝ,\n      P.real {ω | X ω ≤ x} = C.real (Iic fun i ↦ cdf (P.map fun ω ↦ X ω i) (x i)) :=\n  MathFin.exists_isCopula_measureReal_le_eq hX\n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "McNeil, Frey and Embrechts (2015), Theorem 7.3; Sklar (1959)",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Theorem 7.3"
+          },
+          {
+            "key": "Sklar1959"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the existence half of Sklar's theorem for arbitrary margins. The copula is the law of the distributional transform (1 - V_i) F_i(X_i-) + V_i F_i(X_i) on the product of the law of X with independent uniforms; each coordinate is uniform and X_i = quantile(U_i) almost surely. Uniqueness for non-continuous margins (the copula is unique only on the product of the ranges of the F_i) is not proved. Lives in MathFin/Probability/Dependence/Sklar.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-sklar-uniqueness",
       "name": "Sklar's Theorem: Uniqueness for Continuous Margins",
       "description": "For a random vector X with continuous marginal CDFs, any copula C with P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x equals the copula of X.",

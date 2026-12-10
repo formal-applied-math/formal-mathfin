@@ -739,8 +739,19 @@ attribute [blueprint "thm:sklar"
   (`copulaOf`, a copula by `isCopula_copulaOf`). Conversely, for any copula $C$ and any
   margins $\mu_i$, the quantile transform $(q_{\mu_i}(V_i))_i$ of $V \sim C$ has joint
   distribution function $C(F_{\mu_i}(x_i))$ (`measureReal_quantile_le_eq`). Continuous margins
-  for the first statement: the general case is the frontier node `thm:sklar-general`. -/)]
+  for the first statement; arbitrary margins are `thm:sklar-general`. -/)]
   MathFin.measureReal_le_eq_copulaOf
+
+attribute [blueprint "thm:sklar-general"
+  (title := "Sklar's theorem for arbitrary margins")
+  (statement := /-- For every random vector $X$ on a probability space there is a copula $C$ with
+  $P(X \le x) = C(F_1(x_1), \dots, F_d(x_d))$ for all $x$, the margins $F_i$ being arbitrary,
+  atoms included. The copula is the law of the distributional transforms
+  $U_i = (1 - V_i)F_i(X_i-) + V_i F_i(X_i)$ with independent uniforms $V_i$ filling the jumps,
+  which are uniform (`hasLaw_distributionalTransform`); $X_i = q_i(U_i)$ almost surely. Only
+  existence: the copula is not unique when a margin has atoms, and uniqueness is not proved
+  there. -/)]
+  MathFin.exists_isCopula_measureReal_le_eq
 
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
@@ -780,10 +791,27 @@ attribute [blueprint "def:sharpe-ratio"
 
 attribute [blueprint "thm:empirical-cdf-strong-law"
   (title := "Strong law for the empirical distribution function")
-  (statement := /-- For pairwise independent draws with a common law whose CDF is continuous,
-  almost surely the empirical CDF converges to that CDF at every point. The convergence is
-  pointwise; uniformity (Glivenko–Cantelli) is not proved. -/)]
+  (statement := /-- For pairwise independent draws with a common law, almost surely the empirical
+  CDF converges to that CDF at every point. No continuity of the law is assumed. The uniform
+  convergence is `thm:glivenko-cantelli`. -/)]
   MathFin.tendsto_empiricalCDF_ae
+
+attribute [blueprint "thm:glivenko-cantelli"
+  (title := "Glivenko–Cantelli theorem")
+  (statement := /-- For pairwise independent draws with a common law $\mu$, atoms allowed, the
+  empirical distribution function converges to the CDF of $\mu$ uniformly on $\mathbb{R}$
+  almost surely. Etemadi's strong law at the points of a finite quantile grid, for the half-lines
+  $(-\infty, x]$ and $(-\infty, x)$, plus monotonicity. -/)]
+  MathFin.tendstoUniformly_empiricalCDF_ae
+
+attribute [blueprint "thm:quantile-convergence-in-distribution"
+  (title := "Quantiles under convergence in distribution")
+  (statement := /-- If $X_n \to Z$ in distribution and the quantile function of the law of $Z$ is
+  continuous at $\alpha \in (0,1)$, then the $\alpha$-quantiles of the laws of $X_n$ converge
+  to the $\alpha$-quantile of the law of $Z$ (portmanteau at atomless points on either side of
+  the quantile). The converse direction is not proved, and the large-portfolio limit of
+  `Risk/Credit/VasicekIRB.lean` is stated through almost-sure convergence. -/)]
+  MathFin.tendsto_quantile_of_tendstoInDistribution
 
 attribute [blueprint "thm:monte-carlo-consistency"
   (title := "Consistency of the Monte Carlo sample mean")
