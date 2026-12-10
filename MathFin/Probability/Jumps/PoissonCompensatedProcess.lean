@@ -270,8 +270,11 @@ theorem jumpQV_clipSimple (N : PoissonRandomMeasure P ν) (T : ℝ) (V : levySim
     jumpQV N (clipSimple N 0 T V) ω
       = ∫ z in Set.Ioc 0 T ×ˢ Set.univ, (embFun N V (ω, z)) ^ 2 ∂(N.N ω) := by
   unfold jumpQV
-  simp only [embFun_clipSimple, indicator_mul_sq]
-  exact integral_indicator (measurableSet_Ioc.prod MeasurableSet.univ)
+  rw [← integral_indicator (measurableSet_Ioc.prod MeasurableSet.univ)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+  beta_reduce
+  rw [embFun_clipSimple]
+  exact indicator_mul_sq (Set.Ioc 0 T ×ˢ Set.univ) (fun z ↦ embFun N V (ω, z)) z
 
 /-- **Quadratic variation on `[0, T]`**: the mean of the sum of the squared jumps of `H` up to `T`
 is the second moment of the integral up to `T`, `𝔼[∫_{(0,T]} H² dN] = 𝔼[(∫_{(0,T]} H dÑ)²]`, for a
