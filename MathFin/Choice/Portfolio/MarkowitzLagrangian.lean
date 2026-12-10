@@ -307,14 +307,14 @@ theorem portfolioVarTwo_eq_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
     · exact h₂
   have h := dotProduct_mulVec_covariance_eq_variance ![w, 1 - w] ![R₁, R₂] hR
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
-  have hΣ : covTwo σ₁ σ₂ ρ = Matrix.of fun i j ↦ cov[(![R₁, R₂] : Fin 2 → Ω → ℝ) i,
+  have hcovTwo : covTwo σ₁ σ₂ ρ = Matrix.of fun i j ↦ cov[(![R₁, R₂] : Fin 2 → Ω → ℝ) i,
       (![R₁, R₂] : Fin 2 → Ω → ℝ) j; P] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [covTwo, covariance_self h₁.aestronglyMeasurable.aemeasurable,
         covariance_self h₂.aestronglyMeasurable.aemeasurable, covariance_comm R₂ R₁, hv₁, hv₂,
         hc]
-  rw [portfolioVarTwo_eq_dotProduct, hΣ]
+  rw [portfolioVarTwo_eq_dotProduct, hcovTwo]
   exact h
 
 /-- **The minimum-variance mix equalises marginal variances.** At the two-asset

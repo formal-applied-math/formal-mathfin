@@ -265,7 +265,7 @@ theorem hasDerivAt_logBarrierObj_update
           (if k = j then (1 : ℝ) else 0) * (∑ l, Sg k l * w l)
             = if k = j then (∑ l, Sg k l * w l) else 0 := by
         intro k; by_cases hk : k = j <;> simp [hk]
-      rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' Finset.univ j,
+      rw [Finset.sum_congr rfl fun k _ ↦ hcongr k, Finset.sum_ite_eq' Finset.univ j,
         ite_eq_left (Finset.mem_univ j)]
       rfl
     have h2 : (∑ k, w k * Sg k j) = (Sg *ᵥ w) j := by
