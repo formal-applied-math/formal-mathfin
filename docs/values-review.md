@@ -131,6 +131,148 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-10 — corpus 1113, modules 1062 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
+
+Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and
+4+7 with the standing first pass. Half A was Probability and Pricing; half B was Models, Risk, Choice,
+Insurance and Markets. A seventh reader, with all eight lenses, read the reflected-SDE branch, which
+landed after the panel started. The change merges about thirty agent branches:
+- Granville Gu's independent pair grown into a Brownian family, and the J-driver Itô formula
+  (#702, crediting Anoop R. Menon's MindFormal for the design);
+- the scalar reflected SDE at a zero floor, the reflected OU law;
+- Feynman–Kac for a Brownian family, for the library's SDE solution and for Heston;
+- the jumps work (#305 and its neighbours);
+- Dalang–Morton–Willinger for several assets;
+- the ready formalizer issues of `catedra next`.
+
+### The standing first pass
+
+Each place below said more than its statement, and each was fixed:
+- **CAPM.** `CAPMEquilibrium` called itself a first-principles derivation of CAPM from
+  equilibrium. The tangency of the market portfolio is a hypothesis, and market clearing is not
+  formalised. The docstring now says so.
+- **Callable bonds.** `BermudanClaims` said the callable bond is the straight bond less the call.
+  No theorem says that.
+- **Distortion risk.** `DistortionRisk` said VaR and ES *are* distortions, with a convention at
+  odds with `Spectral.esSpectrum`. Coverage listed the same claim as not proved.
+- **The Kyle propagator.**
+  - The module, its blueprint node and the corpus entry said Kyle's equilibrium impact "is" a
+    manipulation-free propagator.
+  - The statement now keeps the equilibrium (measurability, best response, efficiency) and adds
+    only the constant kernel at its slope.
+  - The prose calls the propagator reading an interpretation.
+- **Numéraires.** `changeOfNumeraire_numeraireMeasure` was "price invariance". It is measure
+  transport with no martingale condition.
+- **Completeness.** `emm_unique_of_complete` gives uniqueness of gains-neutral measures, stated on
+  `IsEMM`, whose martingale field it never reads.
+- **Three blueprint tags.**
+  - `thm:expected-utility-risk-aversion` claimed Arrow–Pratt, dominance and acceptance sets, and
+    `thm:risk-measure-families` claimed expectiles and entropic convexity. Neither tagged
+    declaration reaches those results. `thm:margrabe-numeraire` carried a sentence on the chooser.
+  - Each now states its declaration, and names the rest as proved beside it, not through the node.
+- **The SDE fixed point.**
+  - `thm:sde-strong-solution` was titled "existence and uniqueness of solutions" on the L² Picard
+    fixed point.
+  - It is retitled. The four frontier nodes that needed a continuous adapted solution now use
+    `thm:sde-continuous-solution`.
+- **The one-asset weight.** `OneAssetDMW` said the one-period weight *is* `E[X⁻|m]/(E[X⁺|m] +
+  E[X⁻|m])`. The statement asserts existence, and the docstring now says the proof constructs it.
+- **Corpus names and descriptions (nine).**
+  - Two entry names were changed because the statements are narrower:
+    - `pp-thm-3.3.9` and `pp-thm-3.3.10` are now named for the fixed-time marginal they prove.
+    - `sc-ito-family-localised` is Dynkin's formula; its martingale part is an integrable
+      mean-zero variable, not an identified integral.
+  - Six descriptions or scopes were corrected:
+    - `sc-feynman-kac-sde-solution` asserted existence and uniqueness that belong to another
+      entry.
+    - `mf-model-free-variance-strip` called the strip the fair variance. That needs continuous
+      paths.
+    - `mf-markowitz-n-psd` stated an equality its snippet does not.
+    - `mf-entropic-risk-gaussian-dual` named a maximiser its statement does not.
+    - The `sc-feynman-kac-variable-coefficient` scope covered local volatility without the bounded
+      feedback it needs.
+    - The `sc-sde-existence-any-horizon` scope pointed at a stale node.
+  - `mf-marchenko-pastur-edges` now opens by saying nothing probabilistic is proved.
+- **Small residue.**
+  - `SliceShape` quoted "the issue's text".
+  - `ExpMartingaleQBrownian` was tagged with Lévy's characterisation; it proves the MGF one.
+  - `ReflectedLipschitzSDE` listed a theorem that does not exist.
+  - The Snell coverage section denied the Bermudan section below it.
+
+### Upgrades executed
+
+1. **Duplicates retired, callers moved, no alias.**
+   - The Gaussian tilt `gaussianReal_withDensity_esscher` is the `v = 1` case of
+     `gaussianReal_withDensity_exp`, now in `Laws/Esscher.lean`.
+   - The `N(c, T)` tails moved to `Gaussian/StandardNormal.lean`, and the private copy in
+     `MonteCarloGreeks` is gone.
+   - `stoppedValue_natCast` had four inline proofs and is now one lemma.
+   - `OneAsset.noArbitrage_iff_exists_isEMM` was the general Dalang–Morton–Willinger at `F = ℝ`
+     and is gone; `mf-dmw-one-asset` cites the general theorem.
+   - Doob's L² bound up to a band (`ItoBandMaximal`) copied `lintegral_enorm_path_le` with one
+     parameter changed. The `CommonPathCLM` lemmas now take the horizon, and the module is gone.
+   - `hasLaw_neg_gaussianReal` and `integrable_id_of_norm_le_one` were wrappers over Mathlib and
+     are gone.
+2. **Weaker parallels derived from the stronger theorem.**
+   - The mean-square ergodic theorem (`MarkovErgodic`) had its own Cesàro argument under
+     aperiodicity. It is now dominated convergence on the almost-sure theorem, aperiodicity is
+     dropped, and eight helpers are deleted.
+   - `tendsto_quantile_of_tendsto_ae` is now `tendsto_quantile_of_tendstoInDistribution` through
+     Mathlib's convergence in measure, with `continuousAt_quantile_iff` proved once.
+   - The directional VaR derivative is the gradient composed with a line.
+   - The scalar reflected Picard map is the `Unit` coordinate of the vector one, and its 60-line
+     bridge is gone.
+   - The Black–Cox strict and non-strict barrier theorems share one rewrite.
+3. **Register.**
+   - Unused `set … with` bindings were dropped in eleven places; `LeeMomentFormula`'s `hD` stays,
+     because `linarith` reads it.
+   - `measureReal_withDensity_ofReal` lost a `1 *` left by its proof.
+   - A dead `first | … | …` branch was removed.
+   - `VolterraPicard` has its own namespace.
+4. **The tree is one again.** The merges left five proved nodes tied to nothing. Four are joined
+   by theorems their proofs use, and one tag was removed:
+   - CIR through the Riccati pair, which the bond PDE and the forward curve now consume; the affine
+     bond PDE is its own joint.
+   - The compensated-Poisson integral is a martingale bounded in L² through the isometry-extension
+     kernel it shares with the Wiener, Itô and Itô–Lévy isometries.
+   - Panjer: the mean of the recursion's mass function is Wald's mean.
+   - Poisson interarrivals: `IsPoissonProcess` is the shared definition, and Wald's identity along
+     the process joins it to `thm:compound-poisson-wald`.
+   - The compound exchange-rate tag had no honest bridge and was removed (#296).
+5. **One fix declined.** `certaintyEquivalent_eq_of` was given an integrability hypothesis its
+   proof never reads, included so the unused-binder count would not see it. It was reverted. The
+   junk value is in `certaintyEquivalent` itself, which is backlog.
+
+| Lens | Exemplar in this wave | Next upgrade |
+| --- | --- | --- |
+| Inspired math | `MarkovAlmostSure`: the ergodic theorem for a finite chain with no strong Markov property, from the Poisson equation and a bounded-increment strong law. | A general bounded-increment martingale SLLN, Mathlib-shaped. [#763] |
+| Upstream coherence | `isGreatest_entropicRisk_dual` reads Gibbs' inequality off Mathlib's `klDiv` and `Measure.tilted`. | ES and VaR as `distortionRisk`, one coherence proof for the spectral family. [#763] |
+| Zero slop | `CovariancePSD`: the Markowitz form PSD in three lines on `variance_sum'`. | `JumpDiffusionMoments`: one cumulant lemma by induction for the copied third and fourth derivative ladders. [#763] |
+| Architecture | `isGreatest_choquet`: one greedy-algorithm lemma gives coherence for every submodular capacity. | One trunk for Feynman–Kac: `adaptedItoProcess` as an `ItoProc` of a one-member family, `FeynmanKacDiffusion` an instance. [#763] |
+| First principles | `noArbitrage_iff_exists_isEMM` for several assets replaces the `reduced_core` entry that assumed the one-period theorem. | `∫ φ dS`, so `IsEMM` supplies `PricesGainsAtZero` and completeness gives EMM uniqueness outright. [#763] |
+| Lean conventions | `MertonSpread`, `SurvivalForce`: short terms, no have-ladders. | A two-GBM driver bundle for the four-hypothesis block repeated in nine statements. [#763] |
+| Claim clarity | `PropagatorNoManipulation`: each claim paired with its lemma, and a section on what is not proved. | One landmark per result on the risk and utility nodes; the chooser on its own node. [#763] |
+| Mathematical elegance | `IsRegulator` is the Skorokhod problem, the running maximum its solution, uniqueness `eq_regulatorCM`, and the reflected SDE a Picard fixed point on it. | The vector reflected SDE with floors and caps (#702). |
+
+### Ranked backlog
+
+All in #763, ranked:
+1. `∫ φ dS`, so `IsEMM` gives `PricesGainsAtZero`: the second FTAP in continuous time. [#763]
+2. Feynman–Kac on one trunk. [#763]
+3. ES, VaR and spectral risk as distortions. [#763]
+4. The Poisson process as the claim count, with the increment law that restores process-level
+   superposition and thinning. [#763]
+5. `certaintyEquivalent` carrying existence and integrability. [#763]
+6. The two-GBM driver bundle. [#763]
+7. The jump-diffusion cumulants by induction. [#763]
+8. The survival aliases and Thiele. [#763]
+9. The reflected layer's grids and regulator transcription. [#763]
+10. The variance-optimal hedge on Mathlib's projection. [#763]
+11. `OneAssetDMW`'s explicit weight. [#763]
+12. Smaller register items. [#763]
+13. Larger mathematics: CAPM from market clearing, multi-period Kyle, the callable bond as
+    straight less Bermudan, the vector reflected SDE (#702). [#763]
+
 ## 2026-12-09 — corpus 1027, modules 987 — MF-OP-017: complete mixability for all large n
 
 Three readers, the lenses split 1+5+8, 2+6+3, and 4+7 with the standing first pass, read
