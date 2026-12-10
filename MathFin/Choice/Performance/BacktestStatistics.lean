@@ -29,7 +29,8 @@ are `0` (`sampleMeanReturn_empty`, `sampleStdReturn_empty`); at a zero-variance 
 deviation is `0` and the sample Sharpe is the junk `0`, not a Sharpe ratio of anything
 (`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive period
 count the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
-initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`).
+initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`, at
+positive `p` and `n`).
 
 ## Main definitions
 
@@ -105,9 +106,9 @@ noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ
 
 /-- Compound annual growth rate of a wealth level rising from `E_init` to `E_final` over
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
-`E_init = 0` the value is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`);
-when the base `E_final / E_init` is non-positive the real power is junk, so the identities
-carry positivity hypotheses. -/
+`E_init = 0` with positive `p` and `n` the value is the junk `-1`, not a growth rate
+(`cagr_junk_of_E_init_zero`); when the base `E_final / E_init` is non-positive the real
+power is junk, so the identities carry positivity hypotheses. -/
 noncomputable def cagr (p : ℝ) (n : ℕ) (E_init E_final : ℝ) : ℝ :=
   (E_final / E_init) ^ (p / n) - 1
 
