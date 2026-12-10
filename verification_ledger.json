@@ -5410,9 +5410,9 @@
     "mf-sample-sharpe-cagr-annualized-vol": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.6,
-      "input_hash": "04c1c4264f34ddade50b0f4930227e00f44869f25e3496123e45b312cdc1601c",
-      "verified_at_commit": "79e181c"
+      "elapsed_s": 3.1,
+      "input_hash": "8a7213ea4f181f1f77ac183315838ae04a02c942b75503d70982227ac296f71d",
+      "verified_at_commit": "610e69f"
     },
     "mf-schwartz-futures-price": {
       "benchmark_file": "commodities.json",
