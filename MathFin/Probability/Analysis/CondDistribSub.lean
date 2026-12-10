@@ -78,7 +78,7 @@ noncomputable def condKernelSub (m : MeasurableSpace Ω) {m0 : MeasurableSpace �
 
 instance {m m0 : MeasurableSpace Ω} (ν : Measure Ω) [IsFiniteMeasure ν] (X : Ω → F) :
     IsMarkovKernel (condKernelSub m ν X) :=
-  inferInstanceAs (IsMarkovKernel (condDistrib (β := SubSigma m) X id ν))
+  by unfold condKernelSub; infer_instance
 
 section
 
