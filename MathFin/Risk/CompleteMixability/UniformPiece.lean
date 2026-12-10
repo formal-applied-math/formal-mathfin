@@ -577,6 +577,7 @@ private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
       integral_add (integrable_const _) hx,
       integral_shiftOf hT hE hk, integral_fract_shiftOf]
     simp
+    ring
   have h := ofReal_integral_eq_lintegral_ofReal hint
     (Filter.Eventually.of_forall fun ω ↦ Nat.cast_nonneg _)
   simpa [hmean] using h.symm
@@ -651,6 +652,7 @@ private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
     have e1 : ∑ j : Fin k, P.map (X (Sum.inl (Sum.inl j))) = (k : ℝ≥0∞) • T := by
       rw [Finset.sum_congr rfl fun j _ ↦ hgl j]
       simp
+      exact (Nat.cast_smul_eq_nsmul ℝ≥0∞ k T).symm
     have e2 : ∑ p : Bool, P.map (X (Sum.inl (Sum.inr p))) = (2 : ℝ≥0∞) • U := by
       rw [Fintype.sum_bool, hrot true, hrot false, two_smul]
     have e3 : ∑ q : Fin (2 * s) × Bool, P.map (X (Sum.inr q)) =
