@@ -309,7 +309,8 @@ lemma marshallOlkin_cdf_sub_mul (hrate : ∀ i, 0 < rate i)
     measurableSet_Iic.preimage measurable_fst
   have hB : MeasurableSet (Prod.snd ⁻¹' Iic t : Set (ℝ × ℝ)) :=
     measurableSet_Iic.preimage measurable_snd
-  have : IsProbabilityMeasure (P.map Z) := isProbabilityMeasure_map hZ
+  have : IsProbabilityMeasure (P.map Z) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZ MeasurableSet.univ, preimage_univ, measure_univ]⟩
   have e₀ : {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
       = Z ⁻¹' (Prod.fst ⁻¹' Iic s ∩ Prod.snd ⁻¹' Iic t) := by
     ext ω
@@ -519,11 +520,15 @@ theorem covariance_marshallOlkin (hrate : ∀ i, 0 < rate i)
   have hint : Integrable F := integrable_cdf_sub_mul hX hY
   have hF₁ : ∀ s t, s < 0 → F (s, t) = 0 := fun s t hs ↦ by
     have : P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t} = 0 :=
-      le_antisymm ((measureReal_mono fun ω h ↦ h.1).trans_eq (hP₁ s hs)) measureReal_nonneg
+      le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+        ⊆ {ω | min (T 0 ω) (T 2 ω) ≤ s} from fun ω h ↦ h.1)).trans_eq (hP₁ s hs))
+        measureReal_nonneg
     simp [hF, this, hP₁ s hs]
   have hF₂ : ∀ s t, t < 0 → F (s, t) = 0 := fun s t ht ↦ by
     have : P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t} = 0 :=
-      le_antisymm ((measureReal_mono fun ω h ↦ h.2).trans_eq (hP₂ t ht)) measureReal_nonneg
+      le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+        ⊆ {ω | min (T 1 ω) (T 2 ω) ≤ t} from fun ω h ↦ h.2)).trans_eq (hP₂ t ht))
+        measureReal_nonneg
     simp [hF, this, hP₂ t ht]
   have hF₃ : ∀ s t, 0 ≤ s → 0 ≤ t → F (s, t) =
       Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
