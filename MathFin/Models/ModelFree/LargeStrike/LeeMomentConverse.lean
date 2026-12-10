@@ -146,8 +146,8 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
       (hY.sub (integrable_const _)).pos_part
     have hM := mul_meas_ge_le_integral_of_nonneg (μ := Q)
       (.of_forall fun ω ↦ le_max_right _ _) hf (t / 2)
-    have hsub : {a | t ≤ Y a} ⊆ {a | t / 2 ≤ max (Y a - t / 2) 0} := fun a ha ↦
-      le_max_of_le_left (by simp only [mem_setOf_eq] at ha; linarith)
+    have hsub : {a | t ≤ Y a} ⊆ {a | t / 2 ≤ max (Y a - t / 2) 0} := fun a (ha : t ≤ Y a) ↦
+      le_max_of_le_left (by linarith)
     have hc := hA (t / 2) (by linarith)
     have e : t / 2 * (A * (t / 2) ^ (-q - 1)) = A * Real.exp (-q * Real.log (t / 2)) := by
       calc t / 2 * (A * (t / 2) ^ (-q - 1))
@@ -159,13 +159,13 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
     have h1 : ENNReal.ofReal (t / 2) * Q {a | t ≤ Y a} ≤
         ENNReal.ofReal (t / 2) * ENNReal.ofReal (A * (t / 2) ^ (-q - 1)) := by
       rw [← ENNReal.ofReal_mul hu.le, e]
-      exact ((mul_le_mul_left' (measure_mono (μ := Q) hsub) _).trans hM).trans
+      exact ((mul_le_mul_right (measure_mono (μ := Q) hsub) _).trans hM).trans
         (ENNReal.ofReal_le_ofReal hc)
     have h2 := (ENNReal.mul_le_mul_iff_right (by simpa using hu.ne') ENNReal.ofReal_ne_top
       ).1 h1
     calc Q {a | t ≤ Y a} * ENNReal.ofReal (t ^ p)
         ≤ ENNReal.ofReal (A * (t / 2) ^ (-q - 1)) * ENNReal.ofReal (t ^ p) :=
-          mul_le_mul_right' h2 _
+          mul_le_mul_left h2 _
       _ = ENNReal.ofReal (A * (t / 2) ^ (-q - 1) * t ^ p) :=
           (ENNReal.ofReal_mul hB).symm
       _ = ENNReal.ofReal (Cc * t ^ (p - q - 1)) := by
@@ -183,7 +183,7 @@ theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Mea
         (by linarith : (-1 : ℝ) < p)).1
     calc ∫⁻ t in Ioc 0 (2 * K₀), Q {a | t ≤ Y a} * ENNReal.ofReal (t ^ p)
         ≤ ∫⁻ t in Ioc 0 (2 * K₀), ENNReal.ofReal (t ^ p) :=
-          lintegral_mono fun t ↦ (mul_le_mul_right' prob_le_one _).trans_eq (one_mul _)
+          lintegral_mono fun t ↦ (mul_le_mul_left prob_le_one _).trans_eq (one_mul _)
       _ < ∞ := hint.lintegral_lt_top
   · have hint : IntegrableOn (fun t : ℝ ↦ Cc * t ^ (p - q - 1)) (Ioi (2 * K₀)) :=
       (integrableOn_Ioi_rpow_of_lt (by linarith) (by linarith)).const_mul Cc
@@ -253,7 +253,7 @@ theorem IsPricingMeasure.leeSlope_sSup_le_of_eventually_impliedVol_sq_le
     exact hp.1.trans_le (le_csSup hbdd hp)
   have hqle : q ≤ sSup P := by
     by_contra h
-    push_neg at h
+    rw [not_le] at h
     have hm := hmem ((sSup P + q) / 2) (by linarith) (by linarith)
     have := le_csSup hbdd hm
     linarith
