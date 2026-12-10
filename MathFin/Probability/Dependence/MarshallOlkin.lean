@@ -507,12 +507,12 @@ theorem covariance_marshallOlkin (hrate : ∀ i, 0 < rate i)
     rw [(hasLaw_marshallOlkin_fst hrate hT hind).measureReal_eq (p := (· ≤ s))
       measurableSet_Iic]
     change (expMeasure _).real (Iic s) = 0
-    rw [← cdf_eq_real, cdf_expMeasure_eq h02, if_neg (not_le.2 hs)]
+    rw [← cdf_eq_real, cdf_expMeasure_eq h02, ite_eq_right (not_le.2 hs)]
   have hP₂ : ∀ t < 0, P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0 := fun t ht ↦ by
     rw [(hasLaw_marshallOlkin_snd hrate hT hind).measureReal_eq (p := (· ≤ t))
       measurableSet_Iic]
     change (expMeasure _).real (Iic t) = 0
-    rw [← cdf_eq_real, cdf_expMeasure_eq h12, if_neg (not_le.2 ht)]
+    rw [← cdf_eq_real, cdf_expMeasure_eq h12, ite_eq_right (not_le.2 ht)]
   rw [covariance_eq_integral_cdf hX hY]
   set F : ℝ × ℝ → ℝ := fun p ↦
     P.real {ω | min (T 0 ω) (T 2 ω) ≤ p.1 ∧ min (T 1 ω) (T 2 ω) ≤ p.2}
