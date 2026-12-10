@@ -31,9 +31,9 @@ cash flows after `k`. It satisfies
 * **the terminal value** `ₙV = E` (`netReserve_self`): nothing, for a term insurance, and the
   endowment `E` for an endowment insurance;
 * **the initial value** `₀V = A − prem ä` for the level premium `prem` (`netReserve_zero`), with
-  `A` the value of the benefits (`netBenefitValue`) and `ä` the premium annuity (`netPremiumAnnuity`), so
-  that `₀V = 0` is the equivalence principle `prem ä = A`, and the net premium `prem = A / ä` has a
-  zero initial reserve (`netReserve_zero_of_netPremium`).
+  `A` the value of the benefits (`netBenefitValue`) and `ä` the premium annuity
+  (`netPremiumAnnuity`), so that `₀V = 0` is the equivalence principle `prem ä = A`, and the net
+  premium `prem = A / ä` has a zero initial reserve (`netReserve_zero_of_netPremium`).
 
 ## Main definitions
 
