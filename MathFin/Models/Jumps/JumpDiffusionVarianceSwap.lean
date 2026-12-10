@@ -43,8 +43,9 @@ function is finite near `0` and at `1`, `S > 0` and `τ > 0`:
   contract is `σ² + 2Λ(k − log(1 + k) + δ²/2)` and the variance per unit time is
   `σ² + Λ((log(1 + k) − δ²/2)² + δ²)`.
 
-On a jump-diffusion process `X` (`JumpDiffusionProcess`, a hypothesis structure whose existence with
-jumps is not proved), both functionals are taken under one measure `P`:
+On a jump-diffusion process `X` (`JumpDiffusionProcess`, a hypothesis structure that is satisfiable
+for every jump rate, `exists_jumpDiffusionProcess`), both functionals are taken under one measure
+`P`:
 
 * `integral_sum_comp_increment_equipartition`: for any process whose increments have laws that
   depend only on their length, `𝔼[∑ f(ΔX)]` along `n + 1` equal steps is `n + 1` times the mean of
@@ -54,6 +55,11 @@ jumps is not proved), both functionals are taken under one measure `P`:
   variance is `(σ² + Λ𝔼[J²])T + (b + Λ𝔼[J])²T²/(n + 1)`, which tends to `(σ² + Λ𝔼[J²])T` whatever
   the drift, as in Black–Scholes (`expected_bsLogPrice_equipartition_sum`,
   `tendsto_expected_bsLogPrice_equipartition_sum`);
+* `JumpDiffusionProcess.variance_sum_sq_increment_equipartition`,
+  `JumpDiffusionProcess.tendsto_variance_sum_sq_increment_equipartition`: the increments are
+  independent with one law, so the variance of the realized variance is `n + 1` times the variance
+  of the square of one step (`variance_sq_jumpDiffusionIncrementLaw`), and it tends to `Λ𝔼[J⁴]T`:
+  the realized variance does not concentrate when `Λ > 0` and `𝔼[J⁴] > 0`;
 * `JumpDiffusionProcess.integral_logContract_of_martingale`: if the discounted price
   `e^{−rt}Se^{X_t}` is a `P`-martingale, the log contract on `S_T = Se^{X_T}` has expected payoff
   `σ² + 2Λ𝔼[e^J − 1 − J]` under `P` (the martingale forces the compensated drift,

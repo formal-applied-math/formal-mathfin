@@ -69,8 +69,9 @@ family = "volatility"
 [[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
-statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the European call price is given in closed form: a Poisson mixture of Black–Scholes-type values whose terms involve the Hh function. The moment generating function of the log-price and the compensator are `thm:kou-jump-mgf`."
-uses = ["thm:kou-jump-mgf", "thm:bs-call"]
+statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the European call price is given in closed form: a Poisson mixture of Black–Scholes-type values whose terms involve the Hh function. The moment generating function of the jump law and the risk-neutral drift are proved."
+uses = ["thm:jump-diffusion-law", "thm:bs-call"]
+core = ["mf-kou-jump-mgf-compensator"]
 area = "valuation/jumps"
 family = "jumps"
 

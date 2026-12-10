@@ -5017,9 +5017,8 @@ Two entries added, both `full`: `mf-jump-diffusion-process-exists` and `mf-kou-j
   `b = r − σ²/2 − Λζ` (`JumpDiffusionProcess.martingale_iff_kou`); the Laplace exponent of the
   log-return is closed-form. Safe wording: "the jump law, its moment-generating function and the
   risk-neutral drift". Not covered: Kou's closed-form call price, a Poisson mixture whose terms
-  involve the Hh function (#136). Blueprint: `thm:kou-jump-mgf` tagged with the log-return
-  moment-generating function and the drift; the call price stays the frontier node
-  `thm:kou-jump-diffusion`, whose `uses` now name it.
+  involve the Hh function (#136). Blueprint: `thm:kou-jump-diffusion` stays a frontier node for the
+  call price, with `core = ["mf-kou-jump-mgf-compensator"]` naming what is proved of it.
 
 ## History
 

@@ -28,7 +28,8 @@ derivatives at `0` are the first two cumulants per unit time, `κ'(0) = b + Λ�
 
 The hypothesis on the moment-generating function is the one the cumulant generating function
 needs. The mean itself needs only `𝔼|J| < ∞` and the variance `𝔼[J²] < ∞`; those weaker forms are
-not formalized.
+`integral_id_jumpDiffusionIncrementLaw_of_integrable` and
+`variance_id_jumpDiffusionIncrementLaw_of_memLp` in `JumpDiffusionLevy.lean`.
 
 ## Main results
 
@@ -40,6 +41,12 @@ not formalized.
 * `variance_id_jumpDiffusionIncrementLaw`: the variance of the log-return is `(σ² + Λ𝔼[J²])τ`.
 * `integral_sq_jumpDiffusionIncrementLaw`: the second moment is the variance plus the squared mean,
   `(σ² + Λ𝔼[J²])τ + ((b + Λ𝔼[J])τ)²`.
+* `iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`:
+  the third and fourth cumulants per unit time are `Λ𝔼[J³]` and `Λ𝔼[J⁴]`.
+* `integral_pow_succ_eq_sum_iteratedDeriv_cgf`: moments from cumulants, for any random variable
+  with exponential moments near `0`.
+* `variance_sq_jumpDiffusionIncrementLaw`: `Var[Y²] = κ₄τ + (4κ₁κ₃ + 2κ₂²)τ² + 4κ₁²κ₂τ³`, with
+  leading term the fourth cumulant `Λ𝔼[J⁴]τ`.
 
 ## References
 
