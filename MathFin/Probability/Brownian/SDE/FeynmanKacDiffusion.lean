@@ -126,7 +126,6 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
     ∫ ω, Real.exp (-r * T) * u T (adaptedItoProcess T hBmeas
       (processToLp (μ := μ) T hBmeas hadap hcont hbdd) x₀ b T ω) ∂μ = u 0 x₀ := by
   set φ := processToLp (μ := μ) T hBmeas hadap hcont hbdd
-  set X := adaptedItoProcess T hBmeas φ x₀ b
   -- the discounted function and its partials
   set f : ℝ → ℝ → ℝ := fun t x ↦ Real.exp (-r * t) * u t x with hf
   have hE (t : ℝ) : HasDerivAt (fun s : ℝ ↦ Real.exp (-r * s)) (Real.exp (-r * t) * -r) t :=
@@ -150,6 +149,7 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
     (hEc.mul (hu_t_cont.sub (continuous_const.mul hu_cont))) (hEc.mul hu_x_cont)
     (hEc.mul hu_xx_cont) hbt' (fun t x ↦ abs_exp_mul_le hr t.2 (hbx t x))
     (fun t x ↦ abs_exp_mul_le hr t.2 (hbxx t x))
+  set X := adaptedItoProcess T hBmeas φ x₀ b
   -- the drift of the discounted process vanishes by the equation
   have hdrift (ω : Ω) : ∫ s in Set.Ioc 0 T, (Real.exp (-r * s) * (u_t s (X s ω) - r * u s (X s ω))
         + Real.exp (-r * s) * u_x s (X s ω) * b s ω
