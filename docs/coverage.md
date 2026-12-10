@@ -5031,6 +5031,38 @@ adjustment is `(A(0)/P(0, Tₚ))·Cov^A(S, P(T₀, Tₚ)/A(T₀))`
 `(A(0)β/P(0, Tₚ))·Var^A(S)`, nonnegative for `β ≥ 0` (`SwapModel.cms_adjustment_linear`). The
 Hull–White form of the adjustment is not proved.
 
+### Default-time correlation, joint migration, exponential moments (2026-12-10)
+
+Four entries added, all `full`: `mf-marshall-olkin-default-time-covariance`,
+`mf-marshall-olkin-default-time-correlation`, `mf-creditmetrics-joint-migration-marginals` and
+`mf-creditmetrics-joint-migration-closed-form`.
+
+`Probability/Dependence/MarshallOlkin.lean`: for the common-shock default times
+`X₁ = min(T₁, T₃)`, `X₂ = min(T₂, T₃)` the covariance is
+`λ₃ / ((λ₁ + λ₃)(λ₂ + λ₃)(λ₁ + λ₂ + λ₃))` (`covariance_marshallOlkin`) and the correlation is
+`λ₃ / (λ₁ + λ₂ + λ₃)` (`correlation_marshallOlkin`). The proof is Hoeffding's identity
+`covariance_eq_integral_cdf`, a Fubini over the plane, and the explicit integrand
+`marshallOlkin_cdf_sub_mul`, which the default-indicator covariance also uses. The first-to-default
+survival and spreads were already proved; the clocks are independent exponentials.
+`Probability/Laws/ExponentialMGF.lean` gains the mean `1/r` and the variance `1/r²` of
+`expMeasure r` (`integral_id_expMeasure`, `variance_id_expMeasure`), from the derivatives of the
+moment generating function.
+
+`Risk/Credit/CreditMetrics.lean`: `jointMigration r P i k` is the matrix of joint migration
+probabilities of two obligors with bivariate normal returns. Its row sums are the first obligor's
+migration row (`sum_jointMigration_right`, for `r² ≤ 1`) and its column sums the second's
+(`sum_jointMigration_left`), and for buckets whose four cumulative probabilities lie in `(0, 1)` its
+entry is the four-term bivariate normal CDF difference (`jointMigration_eq_of_mem_Ioo`). The extreme
+buckets (Default, top rating) are not given in closed form here; joint default was already proved.
+
+`Risk/Credit/OneFactorCopula.lean`: the vector `(F, ε₁, …, εₙ)` of independent standard normals has
+the law `stdNormalFactors n` (`hasLaw_factors_stdNormalFactors`), and the heterogeneous-threshold
+joint default probability is `∫ ∏ᵢ Φ((cᵢ − √ρ x)/√(1 − ρ)) dN(0, 1)(x)`
+(`oneFactor_measureReal_iInter_default_of_thresholds`, entry
+`mf-one-factor-heterogeneous-thresholds`). Not done under #293: re-deriving `eq_bivariateNormalLaw`
+from `IsGaussian.ext_covarianceBilinDual` (the existing characteristic-function proof stands), and
+the weak-convergence and Heaviside upgrades of the large-pool limits.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
