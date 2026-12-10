@@ -70,7 +70,7 @@ Itô process, verification theorem, MSC 60H30, MSC 35K10, JEL C65
 
 open MathFin.ItoIntegralL2 (natFiltration)
 open MathFin.ItoFormulaAdapted MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralAgainstMartingale
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 namespace MathFin.FeynmanKacDiffusion
