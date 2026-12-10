@@ -483,10 +483,11 @@ theorem exists_isCopula_measureReal_le_eq (hX : AEMeasurable X P) :
     inferInstanceAs (IsProbabilityMeasure ((P.map X).prod V))
   haveI (i : ι) : IsProbabilityMeasure (m i) :=
     inferInstanceAs (IsProbabilityMeasure (P.map fun ω ↦ X ω i))
-  have hUm : Measurable U := Measurable.of_eval fun i ↦
-    (measurable_distributionalTransform (m i)).comp
+  have hUm : Measurable U := Measurable.of_eval fun i ↦ by
+    have := (measurable_distributionalTransform (m i)).comp
       (((measurable_pi_apply i).comp measurable_fst).prodMk
         ((measurable_pi_apply i).comp measurable_snd))
+    exact this
   -- the `i`-th coordinate of the base point and of the randomization
   have hpair (i : ι) :
       HasLaw (fun s : (ι → ℝ) × (ι → ℝ) ↦ (s.1 i, s.2 i)) ((m i).prod ν) R :=
