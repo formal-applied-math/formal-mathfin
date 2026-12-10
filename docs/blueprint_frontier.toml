@@ -190,14 +190,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:bermudan-callable-snell"
-title = "Callable bonds and Bermudan swaptions by Snell envelope"
-statement = "The value of a callable bond and of a Bermudan swaption is the Snell envelope of the discounted exercise payoff under the pricing measure, taken over the exercise dates."
-uses = ["thm:snell-envelope"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:cir-bond-loadings"
 title = "CIR bond-price loadings"
 statement = "In the CIR model the bond-price loadings A and B solve the Riccati system B' = 1 − κB − σ²B²/2, A' = −κθB, and the forward curve implied by them is given in closed form."

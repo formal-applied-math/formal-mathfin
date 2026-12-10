@@ -5007,6 +5007,33 @@ compensator decreases is optimal, and every optimal stopping time is a.s. at mos
 envelope; the callable-bond and Bermudan-swaption values (issue #70) need a rate model and are not
 proved.
 
+### Poisson superposition and thinning on the arrival-time constructions (2026-12-10)
+
+`pp-thm-3.3.9` and `pp-thm-3.3.10` (`poisson_processes.json`) no longer state their theorems
+through the assumption structures `SuperposedPoissonSpec` and `ThinnedPoissonSpec`, which are
+retired with their snippets. 3.3.9 re-exports `PoissonSuperposition.map_add_count_eq_poissonMeasure`:
+for two independent families of i.i.d. exponential interarrival times, the merged count at a time
+`t ≥ 0` is `Poisson((r₁ + r₂)t)`. 3.3.10 re-exports the new
+`PoissonThinning.thinned_streams_of_arrival_times`: the counts of the first `N t` i.i.d. marks in
+`A` and in `Aᶜ` are independent with laws `Poisson(p r t)` and `Poisson((1 - p) r t)`. Both are the
+time-`t` marginals from time `0`; the law of an increment `N_t - N_s` needs the increment law of the
+arrival-time construction, which is not in the library, so the former increment form is not stated
+and the entries say so.
+
+### Callable bonds and Bermudan swaptions as exercise claims (2026-12-10)
+
+Three `full` entries in `contracts.json`. `mf-exercise-claim-snell`
+(`MathFin/Models/Rates/BermudanClaims.lean`): for contracts `c k` exercised at dates `e k`, the
+stopping value over the rules on the schedule is the expectation at `0` of the Snell envelope of the
+discounted reward (`bermudanValue_eq_integral_snellEnvelope`), attained, and at least every
+European `Contract.value`. `mf-bermudan-swaption-snell`: the instance with the payer swaption
+`payerSwaption` on the swap from `T k` at each exercise date. `mf-callable-bond-snell`: the issuer
+minimises, `callableValue` is `-bermudanValue` of the claims scaled by `-1`, equal to minus the
+expected Snell envelope of the negated cost and at most the straight bond priced off the zero
+curve. Blueprint: `thm:bermudan-callable-snell` tagged, frontier node removed. Not here: a short-rate
+lattice (Hull-White, Ho-Lee) supplying the filtration, the holder's value as a theorem
+(straight bond less the call), and path-dependent call prices.
+
 ### Variance-optimal hedging in a finite-state market (2026-12-10)
 
 One `full` entry in `no_arbitrage.json`, `mf-variance-optimal-hedge`:

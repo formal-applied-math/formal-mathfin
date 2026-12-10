@@ -171,6 +171,7 @@ import MathFin.Models.BlackScholes.American.Boundary.Monotonicity.BoundaryMonoto
 import MathFin.Models.BlackScholes.American.Boundary.Comparison.ComparisonConclusion
 import MathFin.Models.BlackScholes.American.Boundary.Speed.StrictBoundarySpeed
 import MathFin.Models.BlackScholes.American.Boundary.Speed.StockConclusion
+import MathFin.Models.Rates.BermudanClaims
 import MathFin.Models.Rates.Caplet
 import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
@@ -964,6 +965,19 @@ attribute [blueprint "thm:variance-optimal-hedging"
   less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period
   increment-indicators of the price, each the gain of a predictable strategy. -/)]
   MathFin.existsUnique_isVarianceOptimal
+
+attribute [blueprint "thm:bermudan-callable-snell"
+  (title := "Callable bonds and Bermudan swaptions by Snell envelope")
+  (statement := /-- Let $e_0 < \dots < e_m$ be exercise dates and $c_k$ the contract received on
+  exercising at $e_k$, with deflated present value $\mathcal F_{e_k}$-measurable and integrable under
+  the pricing measure. The stopping value of the discounted reward over the rules that stop only
+  on the dates is the expectation at $0$ of the Snell envelope of the discounted reward for the
+  filtration $k \mapsto \mathcal F_{e_k}$; it is attained and at least the value of every
+  European exercise. A Bermudan payer swaption (exercise $k$ is the payer swaption on the swap
+  from $T_k$) and a callable bond (the issuer minimises, the Snell problem for the negated cost)
+  are instances. The deflator, the bond prices and the exercise values are hypotheses: no
+  term-structure model is asserted. -/)]
+  MathFin.Contracts.bermudanValue_eq_integral_snellEnvelope
 
 attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")
