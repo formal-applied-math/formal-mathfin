@@ -58,6 +58,7 @@ import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.BlackScholes.DeltaHedge
 import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFin.Probability.Brownian.Girsanov.NovikovGirsanov
+import MathFin.Pricing.Girsanov
 import MathFin.Probability.Brownian.SDE.SDEExistence
 import MathFin.Probability.Brownian.Ito.StochasticFubini
 import MathFin.Pricing.FTAP.NoArbitrageLocal
@@ -523,6 +524,18 @@ attribute [blueprint "thm:novikov-girsanov"
   the input, passed to the limit over the truncations of $\theta$. That $t \mapsto Z_t$ is a
   martingale and the path continuity of $B^\theta$ are not stated. -/)]
   MathFin.girsanov_of_novikov
+
+attribute [blueprint "thm:girsanov-continuous-emm"
+  (title := "Girsanov EMM from the Itô tower")
+  (statement := /-- Let $\theta$ be a market price of risk, predictable for the natural filtration
+  of a Brownian motion $B$, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
+  $Q = Z_T\,\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\theta$. Then
+  $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
+  $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
+  equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
+  The martingale property is the exponential-martingale field of `thm:novikov-girsanov` at
+  $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
+  MathFin.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:sde-strong-solution"
   (title := "Existence and uniqueness of solutions of Lipschitz SDEs")

@@ -328,14 +328,6 @@ uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formu
 area = "probability/brownian"
 
 [[node]]
-label = "thm:girsanov-continuous-emm"
-title = "Girsanov EMM from the Itô tower"
-statement = "For bounded adapted θ, the Doléans–Dade exponential of −∫θ dB is a martingale and defines an equivalent measure under which B + ∫θ ds is Brownian, so that the continuous-time equivalent martingale measure is derived from the Itô integral and no longer from the Wald exponential alone."
-uses = ["thm:continuous-ftap", "thm:ito-formula-c2", "thm:esscher-tilt"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:ito-formula-2d"
 title = "Two-process Itô formula"
 statement = "For f of class C² in (t,x,y) and two Itô processes X and Y driven by one Brownian motion, f(t,X_t,Y_t) is an Itô process whose drift and diffusion are given by the Itô correction terms; the product case f = xy is already proved."

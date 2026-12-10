@@ -165,7 +165,7 @@ private theorem integrable_expY (h : IsExpQMartingale Q 𝓕 Y T) (a : ℝ) {u :
 
 /-- **Integrability of the exponential martingale's terms.** `exp(a·Y_u − ½a²u)` is
 `Q`-integrable for `u ≤ T`. -/
-private theorem integrable_expY_sub (h : IsExpQMartingale Q 𝓕 Y T) (a : ℝ) {u : ℝ≥0}
+theorem integrable_expY_sub (h : IsExpQMartingale Q 𝓕 Y T) (a : ℝ) {u : ℝ≥0}
     (huT : u ≤ T) : Integrable (fun ω ↦ Real.exp (a * Y u ω - a ^ 2 * (u : ℝ) / 2)) Q :=
   ((integrable_expY h a huT).const_mul (Real.exp (-(a ^ 2 * (u : ℝ) / 2)))).congr
     (Filter.Eventually.of_forall fun ω ↦
