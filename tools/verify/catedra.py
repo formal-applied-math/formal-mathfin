@@ -21,9 +21,10 @@ reads once a solution module exists (`.github/workflows/comparator.yml`).
 `next_chair` is the rule the `/catedra` skill follows for a record, and `issue_chair` the rule for
 a ready library issue; `next` lists both. `check` holds the fields and the log to their shapes.
 
-The scheduled runner (`.github/workflows/catedra.yml`) is three commands: `pick` chooses one work
+The scheduled runner (`.github/workflows/catedra.yml`) is four commands: `pick` chooses one work
 item for a chair it can run on a GitHub runner (`RUNNER_CHAIRS`), the least-attempted first;
-`brief` writes the task the chair is given; `log` appends the run's row to the attempt log.
+`brief` writes the task the chair is given; `ending` reads how the chair's run ended and refuses
+a run that must not be delivered; `log` appends the run's row to the attempt log.
 
     python3 -m tools.verify.catedra status MF-OP-017
     python3 -m tools.verify.catedra check
@@ -31,6 +32,7 @@ item for a chair it can run on a GitHub runner (`RUNNER_CHAIRS`), the least-atte
     python3 -m tools.verify.catedra next [--issues FILE]
     python3 -m tools.verify.catedra pick [--chairs prover,formalizer] [--target ID] [--issues FILE]
     python3 -m tools.verify.catedra brief ITEM.json --model M
+    python3 -m tools.verify.catedra ending RESULT.json [--report catedra-report.json]
     python3 -m tools.verify.catedra log --chair C --model M --target T --issue N --outcome O \
         --note TEXT [--tokens N] [--link URL]
 """
@@ -295,6 +297,38 @@ def log_row(chair: str, model: str | None, target: str, issue: int | None, outco
             "link": link, "note": note}
 
 
+def ending(result: dict | None, report: dict | None) -> dict:
+    """How a chair's run ended, from `claude -p`'s JSON result and the chair's report: the
+    `outcome` and `note` to log, the `tokens` it used, and `keep`, whether its work and comment
+    are delivered.
+
+    A run that reported is delivered as it reported. A run that used its turn budget first is a
+    real attempt: it is logged as `nothing`, and its unreported edits and comment are dropped.
+    Anything else (no result, a crash, a malformed report, a run that ended without reporting)
+    raises `ValueError`, and the runner delivers nothing and fails: a run the machinery broke is
+    not a result (the foundry logged fourteen crashes as `max_rounds`, 2026-09-27)."""
+    result = result if isinstance(result, dict) else {}
+    usage = result.get("usage") or {}
+    tokens = sum(usage.get(k) or 0 for k in ("input_tokens", "output_tokens",
+                                             "cache_creation_input_tokens",
+                                             "cache_read_input_tokens")) or None
+    if report is not None:
+        if not (isinstance(report, dict) and report.get("outcome") in OUTCOMES
+                and isinstance(report.get("note"), str) and report["note"].strip()):
+            raise ValueError(f"the chair's report is malformed: {json.dumps(report)[:300]}")
+        return {"outcome": report["outcome"], "note": report["note"].strip(), "tokens": tokens,
+                "keep": True}
+    if result.get("subtype") == "error_max_turns":
+        return {"outcome": "nothing", "tokens": tokens, "keep": False,
+                "note": f"The chair used its turn budget ({result.get('num_turns')} turns) "
+                        "before reporting; its edits were not kept."}
+    if not result:
+        raise ValueError("the chair left no result: `claude -p` did not run or did not finish")
+    raise ValueError(f"the chair ended without a report (subtype {result.get('subtype')}, "
+                     f"error {result.get('is_error')}): "
+                     f"{str(result.get('result') or '')[:300]}")
+
+
 def ready_issues() -> list[dict]:
     """The open `status:ready` issues, through the `gh` CLI."""
     out = subprocess.run(
@@ -352,7 +386,8 @@ def problems(records: list[dict], root: Path = FRONTIER,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="catedra")
-    ap.add_argument("cmd", choices=["status", "check", "hash", "next", "pick", "brief", "log"])
+    ap.add_argument("cmd", choices=["status", "check", "hash", "next", "pick", "brief", "ending",
+                                    "log"])
     ap.add_argument("id", nargs="?", help="a record id; for `brief`, the item file `pick` wrote")
     ap.add_argument("--issues", metavar="FILE",
                     help="`next`, `pick`: ready issues as `gh issue list --json "
@@ -364,8 +399,26 @@ def main(argv: list[str] | None = None) -> int:
     for flag in ("chair", "model", "outcome", "note", "link"):
         ap.add_argument(f"--{flag}")
     ap.add_argument("--issue", type=int)
+    ap.add_argument("--report", help="`ending`: the chair's report file, if it wrote one")
     ap.add_argument("--tokens", type=int)
     args = ap.parse_args(argv)
+    if args.cmd == "ending":
+        def read(path: str | None) -> dict | None:
+            p = Path(path) if path else None
+            if not (p and p.is_file() and p.stat().st_size):
+                return None
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as e:
+                return {"unparsable": f"{p}: {e}"}
+        if not args.id:
+            ap.error("ending needs the result file")
+        try:
+            print(json.dumps(ending(read(args.id), read(args.report)), ensure_ascii=False))
+        except ValueError as e:
+            print(f"not delivered: {e}", file=sys.stderr)
+            return 1
+        return 0
     records, log = rp.load(), load_attempts()
     if args.cmd == "brief":
         if not args.id or not args.model:
