@@ -88,8 +88,8 @@ theorem isBrownianFamily_natFiltration (hB : IsPreBrownianReal B μ)
     refine indep_of_indep_of_le_right (MathFin.shift_indep_natural hB hBmeas s).symm ?_
     have hg : Measurable (fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f) :=
       measurable_pi_iff.2 fun _ ↦ measurable_id
-    rw [← MeasurableSpace.comap_comp]
-    exact MeasurableSpace.comap_mono hg.comap_le
+    exact le_of_eq_of_le (MeasurableSpace.comap_comp (f := fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f)
+      (g := fun ω (t : ℝ≥0) ↦ B (s + t) ω - B s ω)).symm (MeasurableSpace.comap_mono hg.comap_le)
 
 /-- The space-time state `(t, X_t)` of a process `X`. -/
 def sdeState (X : ℝ≥0 → Ω → ℝ) : Fin 2 → ℝ≥0 → Ω → ℝ := ![fun t _ ↦ (t : ℝ), X]
