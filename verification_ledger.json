@@ -1410,6 +1410,13 @@
       "input_hash": "1d461a3c27f9a8e5aac3756ec51b3addf78bee0bce186bc1d11599ba0fcbe3ee",
       "verified_at_commit": "5643f8c"
     },
+    "mf-bounded-law-complete-mixability": {
+      "benchmark_file": "risk_measures.json",
+      "date": "2026-12-10",
+      "elapsed_s": 2.2,
+      "input_hash": "69ca316884a42c70a0ec518a1bdc10727cdf4b4da39ac4856263b6eec07b6248",
+      "verified_at_commit": "60eb350"
+    },
     "mf-box-spread-identity": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-09",
@@ -2147,10 +2154,10 @@
     },
     "mf-complete-mix-convex-order-minimum": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-09",
-      "elapsed_s": 2.6,
-      "input_hash": "a04a4a21af4d39d545be04ac3c6e9ae1681ddfe23505020f9b20bcae1b60bab4",
-      "verified_at_commit": "5643f8c"
+      "date": "2026-12-10",
+      "elapsed_s": 3.1,
+      "input_hash": "a5b4d898359f0e42e43dff7aac9c228a79767aab53b8454f181feac26ded2ec8",
+      "verified_at_commit": "60eb350"
     },
     "mf-component-var-gaussian-euler": {
       "benchmark_file": "risk_measures.json",
@@ -5458,10 +5465,10 @@
     },
     "mf-simplex-complete-mixability": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-09",
-      "elapsed_s": 1.9,
-      "input_hash": "d72cd6ce150ffd3aa587dc1e1ea20eb1e4f07feb9c2dcdc0a8570bd1cd31e922",
-      "verified_at_commit": "5643f8c"
+      "date": "2026-12-10",
+      "elapsed_s": 2.2,
+      "input_hash": "a00df2842271f40163cf3d6fbaac6994c453cf4a7a8c387421e01c8a2b166325",
+      "verified_at_commit": "60eb350"
     },
     "mf-single-index-beta-capm": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5710,10 +5717,10 @@
     },
     "mf-symmetric-complete-mixability": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-09",
-      "elapsed_s": 1.5,
-      "input_hash": "125d11e6e8acdd6a2409e5b5947f03bacb0572c09961d6bf4a9cb52047dee82c",
-      "verified_at_commit": "5643f8c"
+      "date": "2026-12-10",
+      "elapsed_s": 2.2,
+      "input_hash": "22539d74fdb9926fd3b8e3c0621e0717ed7fd8109d60087f24a5a7b7411120d9",
+      "verified_at_commit": "60eb350"
     },
     "mf-tangent-portfolio-N-sufficient": {
       "benchmark_file": "portfolio_and_performance.json",
