@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Models.BlackScholes.BlackScholesExchange
 public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.BlackScholes.StulzTwoAssetRainbow
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
@@ -47,6 +48,9 @@ probability:
 * `stulz_call_max_price`: the same for the two-GBM model, over a probability space.
 * `stulz_call_min_price`: the call on the minimum, `(min − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max − K)⁺`,
   is `stulzCallMin`: the two Black–Scholes calls minus the call on the maximum.
+* `BlackScholes.value_callOnMax`, `BlackScholes.value_callOnMin`: the contracts `callOnMax K T`
+  and `callOnMin K T` on the two-asset market `BlackScholes.assets₂` are worth `stulzCallMax` and
+  `stulzCallMin`.
 
 ## References
 
@@ -734,3 +738,44 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
         linarith
 
 end MathFin
+
+/-! ### The rainbow contracts on the two-asset market -/
+
+namespace MathFin.Contracts.BlackScholes
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
+
+/-- **The call on the maximum is worth Stulz's price.** On the two-asset Black–Scholes market
+`assets₂`, driven by a jointly Gaussian pair of standard-normal drivers with correlation `ρ`,
+the contract `callOnMax K T` at the discount `e^{−rT}` is worth `stulzCallMax`. -/
+theorem value_callOnMax {P : Measure Ω} [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ}
+    {σ₁ σ₂ ρ S1 S2 K r : ℝ} {T : ℝ≥0} (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
+    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)
+    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)
+    (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) (hT : 0 < (T : ℝ)) (hv : 0 < stulzEffVol σ₁ σ₂ ρ) :
+    (callOnMax K T).value P (fun _ _ ↦ Real.exp (-(r * T))) (assets₂ S1 S2 r σ₁ σ₂ T W₁ W₂)
+      = stulzCallMax S1 S2 K r r r σ₁ σ₂ ρ T := by
+  rw [callOnMax, Contract.value_pay]
+  refine Eq.trans ?_ (stulz_call_max_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ₁ hσ₂ hT hv)
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  simp [Payoff.eval, scenarioAt, assets₂]
+
+/-- **The call on the minimum is worth Stulz's price.** On the two-asset Black–Scholes market
+`assets₂`, driven by a jointly Gaussian pair of standard-normal drivers with correlation `ρ`,
+the contract `callOnMin K T` at the discount `e^{−rT}` is worth `stulzCallMin`. -/
+theorem value_callOnMin {P : Measure Ω} [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ}
+    {σ₁ σ₂ ρ S1 S2 K r : ℝ} {T : ℝ≥0} (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)
+    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)
+    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K)
+    (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) (hT : 0 < (T : ℝ)) (hv : 0 < stulzEffVol σ₁ σ₂ ρ) :
+    (callOnMin K T).value P (fun _ _ ↦ Real.exp (-(r * T))) (assets₂ S1 S2 r σ₁ σ₂ T W₁ W₂)
+      = stulzCallMin S1 S2 K r r r σ₁ σ₂ ρ T := by
+  rw [callOnMin, Contract.value_pay]
+  refine Eq.trans ?_ (stulz_call_min_price hjoint hW₁ hW₂ hcov hS1 hS2 hK hσ₁ hσ₂ hT hv)
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  simp [Payoff.eval, scenarioAt, assets₂]
+
+end MathFin.Contracts.BlackScholes

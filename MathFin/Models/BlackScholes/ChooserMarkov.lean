@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFin.Models.BlackScholes.BlackScholesChooser
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
 public import MathFin.Models.BlackScholes.ChooserComposition
 public import MathFin.Models.Jumps.JumpDiffusionBrownian
@@ -33,6 +34,8 @@ may be replaced by their conditional values, and what is left is
 
 * `integral_chooser_brownian`: for a filtered Brownian motion, the discounted expected payoff of
   the call-or-put chosen at `t` by comparing `C_t` and `P_t` is `chooserPrice S₀ K r σ T t`.
+* `integral_chooser_brownian_eq_value`: that payoff is worth what the chooser contract
+  `Contracts.chooser K r T t` (the call at `T` and the put at `t` that replicate it) is worth.
 
 ## References
 
@@ -173,3 +176,21 @@ theorem integral_chooser_brownian (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r
         simp only [hSu ht'] at this
         rw [integral_const_mul] at this
         exact this
+
+/-- **The holder's choice is worth the chooser contract.** On a filtered Brownian motion, the
+discounted expected payoff of the call-or-put chosen at `t` (`integral_chooser_brownian`) equals
+the value of the reified chooser `Contracts.chooser K r T t`, the call at `T` together with the put
+at `t` that replicate it, on the geometric Brownian path `pathAssets S₀ r σ B` at the discount
+`e^{−ru}`: both are `chooserPrice S₀ K r σ T t`. -/
+theorem integral_chooser_brownian_eq_value (hB : IsFilteredPreBrownian B 𝓕 P) {S_0 K r σ : ℝ}
+    (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) {t T : ℝ≥0} (ht : 0 < t) (htT : t < T) :
+    ∫ ω, rexp (-r * T) *
+        (if bsP K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t)
+            ≤ bsV K r σ (S_0 * rexp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t) then
+          max (S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω) - K) 0
+        else max (K - S_0 * rexp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) ∂P
+      = (Contracts.chooser K r T t).value P (fun u _ ↦ rexp (-r * u))
+          (Contracts.BlackScholes.pathAssets S_0 r σ B) :=
+  (integral_chooser_brownian hB hS hK hσ ht htT).trans
+    (Contracts.BlackScholes.value_chooser hB.toIsPreBrownianReal
+      (NNReal.coe_pos.2 (ht.trans htT)) (NNReal.coe_pos.2 ht) hS hK hσ).symm

@@ -38,7 +38,8 @@ residual.
   ratio, in the `w ⬝ᵥ (covTwo *ᵥ w)` form.
 * `dotProduct_mulVec_covTwo_hedge_min`, `dotProduct_mulVec_covTwo_hedge_min_eq`: the weight
   `(1, −ρ·σ₁/σ₂)` minimises the hedged position's variance, at `σ₁²·(1 − ρ²)`.
-* `hedgeWeight_eq_beta`: the minimising weight is `beta (ρ·σ₁·σ₂) (σ₂²)`.
+* `hedgeWeight_eq_beta`, `isMinOn_dotProduct_mulVec_covTwo_beta`: the minimising weight is
+  `beta (ρ·σ₁·σ₂) (σ₂²)`, the minimiser of the hedged variance over all hedge ratios.
 * `variance_hedged`, `variance_hedged_min_eq_beta`, `variance_hedged_min_eq`: the same
   minimisation for the variance of `Y − h·X`; the minimiser is the regression slope
   `beta cov[Y, X; P] Var[X; P]` and the minimum is `Var[Y] − Cov²/Var[X]`.
@@ -106,6 +107,16 @@ theorem hedgeWeight_eq_beta (σ₁ σ₂ ρ : ℝ) :
   by_cases hσ₂ : σ₂ = 0
   · simp [hσ₂]
   · field_simp
+
+/-- **The beta is the minimum-variance hedge ratio**: over all hedge ratios `h`, the variance
+`w ⬝ᵥ (Σ *ᵥ w)` of the hedged position `w = (1, −h)` under the two-asset covariance `Σ` is least
+at `h = beta (ρ·σ₁·σ₂) (σ₂²)`, the covariance of the two changes over the hedge's variance. -/
+theorem isMinOn_dotProduct_mulVec_covTwo_beta (σ₁ σ₂ ρ : ℝ) :
+    IsMinOn (fun h ↦ ![1, -h] ⬝ᵥ (covTwo σ₁ σ₂ ρ *ᵥ ![1, -h])) Set.univ
+      (beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)) :=
+  isMinOn_iff.2 fun _ _ ↦ by
+    rw [← hedgeWeight_eq_beta]
+    exact dotProduct_mulVec_covTwo_hedge_min
 
 /-! ### The probability shape (`Var` of the hedged random variable) -/
 

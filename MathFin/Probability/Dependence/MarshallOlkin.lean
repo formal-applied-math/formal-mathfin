@@ -388,28 +388,25 @@ theorem covariance_indicator_marshallOlkin (hrate : ∀ i, 0 < rate i)
 
 /-! ### The default-time covariance and correlation -/
 
-/-- `∫_{t > u} e^{−c t} dt = e^{−c u} / c` for `c > 0`. -/
-private lemma integral_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
-    ∫ t in Ioi u, Real.exp (-(c * t)) = Real.exp (-(c * u)) / c := by
-  have := integral_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
-  simp only [neg_mul] at this
-  rw [this, neg_div_neg_eq]
-
-private lemma integrableOn_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
-    IntegrableOn (fun t : ℝ ↦ Real.exp (-(c * t))) (Ioi u) := by
-  simpa only [neg_mul] using integrableOn_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
-
 /-- **The inner Hoeffding integral of the Marshall–Olkin default times.** For `s ≥ 0` and rates
 `λ₁, λ₂, λ₃ > 0`, `∫_{t > 0} exp(−(λ₁ + λ₃)s − (λ₂ + λ₃)t)(exp(λ₃ min(s, t)) − 1) dt` equals
 `λ₃ / (λ₂ (λ₂ + λ₃)) · (exp(−(λ₁ + λ₃)s) − exp(−(λ₁ + λ₂ + λ₃)s))`. The integrand is split at
 `t = s`: it is `e^{−(λ₁+λ₃)s}(e^{−λ₂t} − e^{−(λ₂+λ₃)t})` on `(0, ∞)` less the correction
 `e^{−(λ₁+λ₃)s}(e^{−λ₂t} − e^{λ₃s}e^{−(λ₂+λ₃)t})` on `(s, ∞)`. -/
-private lemma integral_marshallOlkin_inner {l₁ l₂ l₃ : ℝ} (h₂ : 0 < l₂)
+theorem integral_marshallOlkin_inner {l₁ l₂ l₃ : ℝ} (h₂ : 0 < l₂)
     (h₃ : 0 < l₃) {s : ℝ} (hs : 0 ≤ s) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-((l₁ + l₃) * s) - (l₂ + l₃) * t) *
         (Real.exp (l₃ * min s t) - 1)
       = l₃ / (l₂ * (l₂ + l₃)) *
         (Real.exp (-((l₁ + l₃) * s)) - Real.exp (-((l₁ + l₂ + l₃) * s))) := by
+  have integral_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+      ∫ t in Ioi u, Real.exp (-(c * t)) = Real.exp (-(c * u)) / c := by
+    have := integral_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
+    simp only [neg_mul] at this
+    rw [this, neg_div_neg_eq]
+  have integrableOn_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+      IntegrableOn (fun t : ℝ ↦ Real.exp (-(c * t))) (Ioi u) := by
+    simpa only [neg_mul] using integrableOn_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
   have hb : 0 < l₂ + l₃ := add_pos h₂ h₃
   set A := Real.exp (-((l₁ + l₃) * s)) with hA
   have hpt : ∀ t ∈ Ioi (0 : ℝ),
@@ -471,11 +468,19 @@ private lemma integral_marshallOlkin_inner {l₁ l₂ l₃ : ℝ} (h₂ : 0 < l�
 /-- **The outer Hoeffding integral of the Marshall–Olkin default times**:
 `∫_{s > 0} λ₃ / (λ₂ (λ₂ + λ₃)) · (e^{−(λ₁+λ₃)s} − e^{−(λ₁+λ₂+λ₃)s}) ds
   = λ₃ / ((λ₁ + λ₃)(λ₂ + λ₃)(λ₁ + λ₂ + λ₃))`. -/
-private lemma integral_marshallOlkin_outer {l₁ l₂ l₃ : ℝ} (h₁ : 0 < l₁) (h₂ : 0 < l₂)
+theorem integral_marshallOlkin_outer {l₁ l₂ l₃ : ℝ} (h₁ : 0 < l₁) (h₂ : 0 < l₂)
     (h₃ : 0 < l₃) :
     ∫ s in Ioi (0 : ℝ), l₃ / (l₂ * (l₂ + l₃)) *
         (Real.exp (-((l₁ + l₃) * s)) - Real.exp (-((l₁ + l₂ + l₃) * s)))
       = l₃ / ((l₁ + l₃) * (l₂ + l₃) * (l₁ + l₂ + l₃)) := by
+  have integral_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+      ∫ t in Ioi u, Real.exp (-(c * t)) = Real.exp (-(c * u)) / c := by
+    have := integral_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
+    simp only [neg_mul] at this
+    rw [this, neg_div_neg_eq]
+  have integrableOn_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+      IntegrableOn (fun t : ℝ ↦ Real.exp (-(c * t))) (Ioi u) := by
+    simpa only [neg_mul] using integrableOn_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
   rw [integral_const_mul, integral_sub (integrableOn_exp_neg_mul_Ioi (add_pos h₁ h₃) 0)
     (integrableOn_exp_neg_mul_Ioi (add_pos (add_pos h₁ h₂) h₃) 0),
     integral_exp_neg_mul_Ioi (add_pos h₁ h₃),

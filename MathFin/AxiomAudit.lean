@@ -4535,6 +4535,22 @@ Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.IsPoissonProcess
 
+/-! ### Shared definitions tagged in the 2026-12-10 run -/
+
+/-- info: 'MathFin.constantRateFactor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.constantRateFactor
+
+/-- info: 'MathFin.PoissonRandomMeasure' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.PoissonRandomMeasure
+
+/-- info: 'MathFin.SurvivalModel.survive' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.SurvivalModel.survive
+
 /-- info: 'MathFin.IsPoissonProcess.integral_compoundSum' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

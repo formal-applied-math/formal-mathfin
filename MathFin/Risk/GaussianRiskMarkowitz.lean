@@ -70,6 +70,8 @@ the instance proved.
   Markowitz portfolios (QRM Ex. 8.6).
 * `valueAtRisk_portfolio_add_le`: VaR is subadditive on Gaussian portfolio losses for `α ≥ 1/2`
   (QRM Ex. 8.4).
+* `valueAtRisk_portfolio_equicorrelated`: the VaR of a Gaussian portfolio whose covariance is
+  `σ²` times the equicorrelation matrix `C_ρ`, `∑ wᵢ 𝔼[Xᵢ] + σ √(wᵀ C_ρ w) Φ⁻¹(α)`.
 * `valueAtRisk_equal_weight_equicorrelated`: the VaR of an equally weighted equicorrelated
   Gaussian portfolio, `m + σ √(ρ + (1 − ρ)/d) Φ⁻¹(α)` (QRM Ex. 6.16).
 
@@ -304,6 +306,20 @@ theorem valueAtRisk_portfolio_add_le (hX : HasGaussianLaw (fun ω ↦ (X · ω))
   valueAtRisk_add_le_of_hasGaussianLaw (hasGaussianLaw_portfolio_pair hX w w')
     ⟨by linarith [hα.1], hα.2⟩ hα.1
 
+/-- **The VaR of an equicorrelated Gaussian portfolio.** If jointly Gaussian losses `Xᵢ` have a
+common standard deviation `σ` and a common correlation `ρ`, the portfolio `∑ wᵢ Xᵢ` has
+`VaR_α = ∑ wᵢ 𝔼[Xᵢ] + σ √(wᵀ C_ρ w) Φ⁻¹(α)`, with `C_ρ` the equicorrelation matrix (`1` on the
+diagonal, `ρ` off it): the covariance matrix is `σ² C_ρ`. -/
+theorem valueAtRisk_portfolio_equicorrelated [DecidableEq ι]
+    (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) {σ ρ : ℝ} (hσ : 0 ≤ σ)
+    (hvar : ∀ i, Var[X i; P] = σ ^ 2) (hcov : ∀ i j, i ≠ j → cov[X i, X j; P] = ρ * σ ^ 2)
+    (w : ι → ℝ) (hα : α ∈ Ioo 0 1) :
+    valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
+      ∑ i, w i * P[X i] + σ * √(w ⬝ᵥ (equicorrelationMatrix ι ρ *ᵥ w)) * PhiInv α := by
+  rw [valueAtRisk_portfolio_gaussian hX w hα,
+    dotProduct_mulVec_covariance_eq_mul_equicorrelation X (fun i ↦ (hX.eval i).aemeasurable) hvar
+      hcov, Real.sqrt_mul (sq_nonneg σ), Real.sqrt_sq hσ]
+
 /-- **The diversification floor for VaR** (QRM Exercise 6.16): if `d` jointly Gaussian losses have
 a common mean `m`, a common standard deviation `σ` and a common correlation `ρ`, their average
 has `VaR_α = m + σ √(ρ + (1 − ρ)/d) Φ⁻¹(α)`. As `d` grows the idiosyncratic term `(1 − ρ)/d`
@@ -316,10 +332,8 @@ theorem valueAtRisk_equal_weight_equicorrelated [Nonempty ι]
       m + σ * √(ρ + (1 - ρ) / Fintype.card ι) * PhiInv α := by
   classical
   have hd : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  rw [valueAtRisk_portfolio_gaussian hX _ hα,
-    dotProduct_mulVec_covariance_eq_mul_equicorrelation X (fun i ↦ (hX.eval i).aemeasurable) hvar
-      hcov, dotProduct_mulVec_equicorrelation_equal_weights, Real.sqrt_mul (sq_nonneg σ),
-    Real.sqrt_sq hσ]
+  rw [valueAtRisk_portfolio_equicorrelated hX hσ hvar hcov _ hα,
+    dotProduct_mulVec_equicorrelation_equal_weights]
   simp only [hmean, ← Finset.sum_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_inv_cancel₀ hd, one_mul]
 

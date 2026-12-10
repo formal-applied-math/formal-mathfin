@@ -392,7 +392,7 @@ theorem isBrownianOn_of_expMartingale (h : IsExpQMartingale Q 𝓕 Y T) : IsBrow
 omit [IsProbabilityMeasure Q] in
 /-- A random variable `X` measurable for a σ-algebra `m` independent of `σ(Δ)` is independent of
 every measurable function `F ∘ Δ` of `Δ`. -/
-private theorem indepFun_comp_of_indep {m : MeasurableSpace Ω} {Δ X : Ω → ℝ} {F : ℝ → ℝ}
+theorem indepFun_comp_of_indep {m : MeasurableSpace Ω} {Δ X : Ω → ℝ} {F : ℝ → ℝ}
     (hind : Indep (MeasurableSpace.comap Δ inferInstance) m Q) (hX : Measurable[m] X)
     (hF : Measurable F) : IndepFun X (fun ω ↦ F (Δ ω)) Q :=
   (IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_right

@@ -418,11 +418,12 @@ n = 28
 id = "best-of-and-worst-of"
 name = "Best-of and worst-of (rainbow)"
 class = "multi-asset"
-pays = "(max(S¹, S²) − K)⁺"
-status = ["E"]
-library = ["MathFin.stulzCallMax"]
-have = "`stulzCallMax` (formula)"
-targets = "Stulz as a price; max(S¹,S²) = S² + (S¹ − S²)⁺ (parity)"
+pays = "(max(S¹, S²) − K)⁺, (min(S¹, S²) − K)⁺"
+status = ["W"]
+lean = ["MathFin.Contracts.callOnMax", "MathFin.Contracts.callOnMin"]
+library = ["MathFin.Contracts.BlackScholes.value_callOnMax", "MathFin.Contracts.BlackScholes.value_callOnMin", "MathFin.stulzCallMax"]
+have = "`value_callOnMax`, `value_callOnMin` (Stulz, derived on the two-asset Black–Scholes market)"
+targets = "Stulz as `Market.price`; max(S¹,S²) = S² + (S¹ − S²)⁺ (parity)"
 nodes = ["frontier:thm:two-asset-option-formulas"]
 
 [[contract]]

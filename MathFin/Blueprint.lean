@@ -769,6 +769,15 @@ attribute [blueprint "thm:compound-poisson-wald"
   Cramér–Lundberg model and the jump part of the jump-diffusion mean. -/)]
   MathFin.IsCompoundPoisson.integral_compoundSum
 
+attribute [blueprint "def:poisson-random-measure"
+  (title := "Poisson random measure")
+  (statement := /-- A random measure $N$ on $\mathbb R \times E$ with intensity
+  $\hat\nu = \mathrm{Leb}|_{[0,\infty)} \otimes \nu$: the count $N(B)$ of every region of finite
+  intensity is $\mathrm{Poisson}(\hat\nu(B))$, and the counts on all the regions disjoint from
+  $D$ are jointly independent of $N(D)$. The jump object of the compensated-Poisson integral and
+  of its martingales. -/)]
+  MathFin.PoissonRandomMeasure
+
 attribute [blueprint "thm:compensated-poisson-integral"
   (title := "Compensated-Poisson integral")
   (statement := /-- Against a Poisson random measure $N$ with mark-intensity $\nu$, every $H$ in the
@@ -945,6 +954,14 @@ attribute [blueprint "thm:hoeffding-covariance"
   MathFin.covariance_eq_integral_copulaOf
 
 -- ===== probability/analysis: Analysis and convexity =====
+
+attribute [blueprint "def:constant-rate-factor"
+  (title := "Constant-rate factor")
+  (statement := /-- $e^{-r(T-t)}$, the factor of a flat rate $r$ over $[t, T]$: the discount
+  factor of a flat short rate and the survival probability of a flat hazard rate. The
+  zero-coupon bond formula and the flat-hazard survival probability are defined as it, and the
+  survival curve of an intensity is it when the intensity is constant. -/)]
+  MathFin.constantRateFactor
 
 attribute [blueprint "thm:cone-separation"
   (title := "Separation theorem for closed convex cones")
@@ -2321,6 +2338,13 @@ attribute [blueprint "def:survival-function"
   (statement := /-- $S_X(t) = P(X > t)$, the probability that the age at death $X$ exceeds
   $t$. -/)]
   MathFin.SurvivalModel.survivalFunction
+
+attribute [blueprint "def:survival-probability"
+  (title := "Survival probability of a life aged x")
+  (statement := /-- ${}_tp_x = P(X > x + t \mid X > x)$, the probability that a life alive at age
+  $x$ lives $t$ more years: a conditional probability of the age at death $X$. The curtate and
+  complete expectations of life are a series and an integral of it. -/)]
+  MathFin.SurvivalModel.survive
 
 attribute [blueprint "thm:premium-is-price"
   (title := "The life annuity-due is a contract value")
