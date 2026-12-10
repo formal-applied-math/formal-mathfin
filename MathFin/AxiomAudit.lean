@@ -4336,3 +4336,19 @@ Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.measureReal_oneFactorPD_le
+
+/-! ### The Brownian family; the two-process Itô formula (#702, #48)
+
+`IsBrownianFamily` is a family of Brownian motions on one filtration, independent with jointly
+independent future increments; `ito_formula_adapted_two_factor_process` is Itô's formula for
+`f(t, X_t, Y_t)` along two Itô processes driven by one Brownian motion. -/
+
+/-- info: 'MathFin.FilteredIto.CommonNoise.IsBrownianFamily' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.CommonNoise.IsBrownianFamily
+
+/-- info: 'MathFin.ItoFormulaAdapted.ito_formula_adapted_two_factor_process' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
