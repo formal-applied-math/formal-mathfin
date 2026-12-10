@@ -20,8 +20,8 @@ Limit theorems for the quantile layer of `Probability/Laws/Quantile.lean`.
   function of `μ` is continuous (`tendsto_quantile_of_tendsto_probabilityMeasure`; for random
   variables `tendsto_quantile_of_tendstoInDistribution`, on Mathlib's `TendstoInDistribution`). The
   half below `q` and the half above it each pick an atomless point on the right side of `q`, where
-  the portmanteau theorem makes the CDFs converge; continuity of the quantile function is exactly
-  strictness of the quantile (`α < F(x)` for `x > q`).
+  the portmanteau theorem makes the CDFs converge; continuity of the quantile function at `α`
+  supplies the strictness `α < F(x)` for `x > q` that the half above needs.
 * **Quantiles are continuous along almost-sure convergence.** If `X n → Y` almost surely and the
   `α`-quantile `q` of `Y` is *strict*, meaning `α < P(Y ≤ x)` for every `x > q`, then the
   `α`-quantiles of the `X n` converge to `q` (`tendsto_quantile_of_tendsto_ae`). The half below `q`
