@@ -219,6 +219,8 @@ public import MathFin.Probability.Brownian.Ito.DriftProcessModification
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
 -- Feynman–Kac for a diffusion with variable coefficients (verification form)
 public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
+-- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
+public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
