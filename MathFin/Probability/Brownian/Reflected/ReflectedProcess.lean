@@ -347,7 +347,6 @@ theorem IsRegulatorOn.eq_runMax {y k : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Cont
   intro t ht
   have h := congrArg (fun F : C(HorizonTime (T : ℝ), ℝ) ↦
     F ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩) hreg.eq_regulatorCM
-  simp only at h
   rw [pathOf_apply hk.continuousOn ht] at h
   rw [h, runMax_eq_regulator hy ht]
   rfl
