@@ -7,6 +7,7 @@ module
 
 public import MathFin.Markets.DeFi.Aave
 public import MathFin.Markets.DeFi.Dai
+public import MathFin.Models.BlackScholes.Forward
 public import MathFin.Models.Credit.KMVMerton
 
 /-!
