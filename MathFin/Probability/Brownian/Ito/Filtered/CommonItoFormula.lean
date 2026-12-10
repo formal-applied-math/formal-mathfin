@@ -927,7 +927,8 @@ lemma sum_range_cov_decomp {κ : Type*} [Fintype κ] [DecidableEq κ] (n : ℕ) 
   have h1 : ∑ j ∈ Finset.range n, w j * (∑ m, a m j) * (∑ m', b m' j)
       = ∑ m, ∑ m', ∑ j ∈ Finset.range n, w j * a m j * b m' j := by
     calc _ = ∑ j ∈ Finset.range n, ∑ m, ∑ m', w j * a m j * b m' j :=
-          Finset.sum_congr rfl fun j _ ↦ by simp only [Finset.mul_sum, Finset.sum_mul]
+          Finset.sum_congr rfl fun j _ ↦ by
+            simp only [Finset.mul_sum, Finset.sum_mul]; exact Finset.sum_comm
       _ = ∑ m, ∑ j ∈ Finset.range n, ∑ m', w j * a m j * b m' j := Finset.sum_comm
       _ = _ := Finset.sum_congr rfl fun m _ ↦ Finset.sum_comm
   have h2 (m : κ) : ∑ m', (if m = m' then L m else 0) = L m := by simp
