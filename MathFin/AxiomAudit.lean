@@ -4255,3 +4255,8 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff
+
+/-- info: 'MathFin.Propagator.noPriceManipulation_iff_posSemidef' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Propagator.noPriceManipulation_iff_posSemidef

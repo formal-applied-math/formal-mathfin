@@ -116,6 +116,7 @@ import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 import MathFin.Markets.DeFi.ConstantMeanAMM
 import MathFin.Markets.DeFi.ConstantMeanLPContract
 import MathFin.Markets.DeFi.UniswapMechanics
+import MathFin.Markets.Execution.PropagatorNoManipulation
 import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
@@ -2973,3 +2974,13 @@ attribute [blueprint "thm:lundberg-ruin-bound"
   hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
   most $e^{-Ru}$. -/)]
   MathFin.cramerLundberg_ruin_le
+
+attribute [blueprint "thm:propagator-no-arbitrage"
+  (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
+  (statement := /-- With linear transient price impact of decay kernel $G$, a schedule $x$ at distinct
+  times $t_1, \dots, t_n$ costs, above the unaffected price, $\tfrac12 \sum_{i,j} x_i x_j\,
+  G(|t_i - t_j|)$, each trade executing at the impact of the earlier trades plus half of its own
+  instantaneous impact. Hence every finite schedule has nonnegative cost if and only if every
+  matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
+  the continuous-time Bochner form is not proved. -/)]
+  MathFin.Propagator.noPriceManipulation_iff_posSemidef

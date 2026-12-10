@@ -1124,6 +1124,7 @@ public import MathFin.Insurance.CompensatedClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
+public import MathFin.Markets.Execution.PropagatorNoManipulation
 public import MathFin.Markets.Microstructure.MarketMakingRiccati
 public import MathFin.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)

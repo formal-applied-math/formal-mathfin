@@ -24,6 +24,32 @@
       }
     },
     {
+      "id": "mf-propagator-no-manipulation",
+      "name": "Transient Impact: No Price Manipulation iff Propagator Positive Semidefinite (discrete)",
+      "domain": "mathematical_finance",
+      "description": "For linear transient price impact with decay kernel G and finitely many distinct trading times, a schedule x costs (above the unaffected price, each trade executing at the impact of the earlier trades plus half its own instantaneous impact) one half of x'Γx with Γ_ij = G(|t_i - t_j|); so every schedule has nonnegative cost iff every such Γ is positive semidefinite. Also proved: the exponential kernel exp(-ρs), ρ ≥ 0, is positive semidefinite, and the nonincreasing kernel 1_[0,1] admits a round trip of three trades with cost -1. Discrete times only: the continuous-time Bochner form, the Alfonsi-Schied convexity theorem and the nonlinear and cross-impact cases are not proved.",
+      "code": {
+        "lean": "import MathFin.Markets.Execution.PropagatorNoManipulation\n\n/-- **Transient impact: no price manipulation iff the propagator is positive semidefinite.**\nEvery finite schedule at distinct times has nonnegative impact cost exactly when every matrix\n`G |tᵢ - tⱼ|` of distinct times is `Matrix.PosSemidef`. Re-exports\n`MathFin.Propagator.noPriceManipulation_iff_posSemidef`. -/\ntheorem propagator_no_manipulation_iff_psd (G : ℝ → ℝ) :\n    MathFin.Propagator.NoPriceManipulation G ↔\n      ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t →\n        (MathFin.Propagator.propagatorMatrix G t).PosSemidef :=\n  MathFin.Propagator.noPriceManipulation_iff_posSemidef G\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "Gatheral, No-dynamic-arbitrage and market impact (Quantitative Finance 2010); Alfonsi, Schied, Slynko (SIAM J. Financial Math. 2012)",
+        "citations": [
+          {
+            "key": "Gatheral2010",
+            "locator": "§2"
+          },
+          {
+            "key": "AlfonsiSchiedSlynko2012",
+            "locator": "§1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the discrete-time statement in MathFin/Markets/Execution/PropagatorNoManipulation.lean. The cost is derived from the transient impact I(s) = sum over earlier trades of G(s - t_j) x_j with trades executed at the unaffected price plus I(t_i-) plus half the own instantaneous impact G(0) x_i/2 (a convention, stated in the docstring), and equals half the quadratic form for pairwise distinct times (impactCost_eq_half_quadForm). The unaffected price is a martingale of which only the mean enters, so round trips (sum x = 0) pay no unaffected-price term. 'No manipulation' is quantified over all schedules, not only round trips; PSD implies no round-trip manipulation, and the converse (round trips only give PSD on sum x = 0) is not claimed. Not proved: the continuous-time Bochner/Fourier form, the Alfonsi-Schied theorem that a nonincreasing convex kernel admits no transaction-triggered manipulation, and the nonlinear and cross-impact cases. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-mm-riccati",
       "name": "Market-Making Riccati Coefficient — Closed Form",
       "domain": "mathematical_finance",
