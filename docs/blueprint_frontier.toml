@@ -115,14 +115,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:black-cox-default"
-title = "Black–Cox first-passage default"
-statement = "In the Black–Cox model, where default occurs when the firm value first hits a barrier, the default probability P(τ ≤ T) is given in closed form in terms of the normal distribution function."
-uses = ["thm:reflection-principle", "def:standard-normal-cdf"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:large-pool-loss"
 title = "Large homogeneous pool loss law"
 statement = "As the number of names in a homogeneous one-factor pool tends to infinity, the portfolio loss fraction converges to the Vasicek distribution, and the expected loss of a CDO tranche is the integral of the tranche payoff against that law."
@@ -170,14 +162,6 @@ title = "Compound's exchange rate as a money-market account"
 statement = "Compound's cToken exchange rate equals the deposit index of a money-market account accruing at the borrow index, which ties Markets/DeFi/Compound to the library's lending indices, or the statement records exactly where the two differ."
 uses = ["thm:bond-immunization"]
 area = "valuation/model-free"
-family = "mechanisms"
-
-[[node]]
-label = "thm:liquidation-first-passage"
-title = "Liquidation before maturity as first passage"
-statement = "The probability that a lending position is liquidated before time T equals the Black–Cox first-passage probability of its collateral ratio through the liquidation threshold."
-uses = ["thm:black-cox-default", "thm:aave-liquidation-kmv"]
-area = "risk/credit"
 family = "mechanisms"
 
 [[node]]
