@@ -17,10 +17,11 @@ public import MathFin.Choice.Portfolio.RegressionBeta
 A spot exposure `ΔS` hedged with a futures position `h · ΔF` has the hedged variance
 `Var(ΔS − h·ΔF) = Var ΔS − 2h·Cov + h²·Var ΔF`, a quadratic in the hedge ratio. This file
 proves the minimiser in both of the library's shapes. In the quadratic-form shape, the hedged
-position is the two-asset portfolio `portfolioVarN` of the weights `(1, −h)` under `covTwo`
-(`portfolioVarN_hedged`); the minimising weight is `h* = ρ·σ₁/σ₂` (`portfolioVarN_hedge_min`),
-the minimised variance is `σ₁²·(1 − ρ²)` (`portfolioVarN_hedge_min_eq`), and `h*` is the beta
-of `ΔS` against `ΔF` (`hedgeWeight_eq_beta`). In the probability shape, the same quadratic is
+position is the two-asset portfolio of the weights `(1, −h)` under `covTwo`, with variance
+`w ⬝ᵥ (covTwo *ᵥ w)` (`dotProduct_mulVec_covTwo_hedged`); the minimising weight is
+`h* = ρ·σ₁/σ₂` (`dotProduct_mulVec_covTwo_hedge_min`), the minimised variance is `σ₁²·(1 − ρ²)`
+(`dotProduct_mulVec_covTwo_hedge_min_eq`), and `h*` is the beta of `ΔS` against `ΔF`
+(`hedgeWeight_eq_beta`). In the probability shape, the same quadratic is
 the variance of the random variable `Y − h·X` (`variance_hedged`); the minimiser is the
 regression slope `beta cov[Y, X] Var[X]` (`variance_hedged_min_eq_beta`), and the least variance
 is `Var Y − Cov² / Var X` (`variance_hedged_min_eq`) — the minimum-variance hedge ratio is the
@@ -33,10 +34,10 @@ residual.
 
 ## Main results
 
-* `portfolioVarN_hedged`: the hedged position's variance as a quadratic in the hedge ratio, in
-  the `portfolioVarN`/`covTwo` form.
-* `portfolioVarN_hedge_min`, `portfolioVarN_hedge_min_eq`: the weight `(1, −ρ·σ₁/σ₂)` minimises
-  the hedged position's `portfolioVarN`, at `σ₁²·(1 − ρ²)`.
+* `dotProduct_mulVec_covTwo_hedged`: the hedged position's variance as a quadratic in the hedge
+  ratio, in the `w ⬝ᵥ (covTwo *ᵥ w)` form.
+* `dotProduct_mulVec_covTwo_hedge_min`, `dotProduct_mulVec_covTwo_hedge_min_eq`: the weight
+  `(1, −ρ·σ₁/σ₂)` minimises the hedged position's variance, at `σ₁²·(1 − ρ²)`.
 * `hedgeWeight_eq_beta`: the minimising weight is `beta (ρ·σ₁·σ₂) (σ₂²)`.
 * `variance_hedged`, `variance_hedged_min_eq_beta`, `variance_hedged_min_eq`: the same
   minimisation for the variance of `Y − h·X`; the minimiser is the regression slope
@@ -58,39 +59,39 @@ MSC 91G10, MSC 91G20, JEL G11, JEL G13
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Finset
+open MeasureTheory ProbabilityTheory Finset Matrix
 
-/-! ### The quadratic-form shape (`portfolioVarN` under `covTwo`) -/
+/-! ### The quadratic-form shape (`w ⬝ᵥ (covTwo *ᵥ w)`) -/
 
-/-- The hedged position `(1, −h)` under the two-asset covariance kernel: its `portfolioVarN`
+/-- The hedged position `(1, −h)` under the two-asset covariance kernel: its variance `w ⬝ᵥ (Σ *ᵥ w)`
 is a quadratic in the hedge ratio `h`. -/
-theorem portfolioVarN_hedged (σ₁ σ₂ ρ h : ℝ) :
-    portfolioVarN Finset.univ ![1, -h] (covTwo σ₁ σ₂ ρ)
+theorem dotProduct_mulVec_covTwo_hedged (σ₁ σ₂ ρ h : ℝ) :
+    ![1, -h] ⬝ᵥ ((covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])
       = σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₂ ^ 2 * h ^ 2 := by
-  simp [portfolioVarN, covTwo, Fin.sum_univ_two]
+  simp [dotProduct, mulVec, covTwo, Fin.sum_univ_two]
   ring
 
 /-- The minimised hedged variance: `σ₁²·(1 − ρ²)` -- the part of the spot variance that no
 futures hedge removes. -/
-theorem portfolioVarN_hedge_min_eq (σ₁ σ₂ ρ : ℝ) (hσ₂ : σ₂ ≠ 0) :
-    portfolioVarN Finset.univ ![1, -(ρ * σ₁ / σ₂)] (covTwo σ₁ σ₂ ρ)
+theorem dotProduct_mulVec_covTwo_hedge_min_eq (σ₁ σ₂ ρ : ℝ) (hσ₂ : σ₂ ≠ 0) :
+    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])
       = σ₁ ^ 2 * (1 - ρ ^ 2) := by
-  rw [portfolioVarN_hedged]
+  rw [dotProduct_mulVec_covTwo_hedged]
   field_simp
   ring
 
 /-- **The minimum-variance hedge weight**: the second asset's weight `-h*` with
-`h* = ρ·σ₁/σ₂` minimises the hedged position's `portfolioVarN` over all hedge ratios `h` --
-the bridge form "the weight `h` minimising `portfolioVarN` of the hedged position is
+`h* = ρ·σ₁/σ₂` minimises the hedged position's variance `w ⬝ᵥ (Σ *ᵥ w)` over all hedge ratios `h` --
+the bridge form "the weight `h` minimising the variance `w ⬝ᵥ (Σ *ᵥ w)` of the hedged position is
 Cov/Var", with Cov `= ρ·σ₁·σ₂` and Var `= σ₂²`. -/
-theorem portfolioVarN_hedge_min {σ₁ σ₂ ρ h : ℝ} :
-    portfolioVarN Finset.univ ![1, -(ρ * σ₁ / σ₂)] (covTwo σ₁ σ₂ ρ)
-      ≤ portfolioVarN Finset.univ ![1, -h] (covTwo σ₁ σ₂ ρ) := by
+theorem dotProduct_mulVec_covTwo_hedge_min {σ₁ σ₂ ρ h : ℝ} :
+    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])
+      ≤ ![1, -h] ⬝ᵥ ((covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h]) := by
   by_cases hσ₂ : σ₂ = 0
   · subst hσ₂
-    rw [portfolioVarN_hedged, portfolioVarN_hedged]
+    rw [dotProduct_mulVec_covTwo_hedged, dotProduct_mulVec_covTwo_hedged]
     simp
-  rw [portfolioVarN_hedge_min_eq σ₁ σ₂ ρ (by exact hσ₂), portfolioVarN_hedged]
+  rw [dotProduct_mulVec_covTwo_hedge_min_eq σ₁ σ₂ ρ (by exact hσ₂), dotProduct_mulVec_covTwo_hedged]
   have hexp : (σ₂ * h - ρ * σ₁) ^ 2
       = σ₂ ^ 2 * h ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₁ ^ 2 * ρ ^ 2 := by ring
   have hsq : (0 : ℝ) ≤ (σ₂ * h - ρ * σ₁) ^ 2 := sq_nonneg _

@@ -14,10 +14,10 @@ public import MathFin.Risk.GaussianRiskMarkowitz
 
 For uncorrelated assets of common variance `σ²`, the N-asset Markowitz portfolio
 variance equals `σ²` times the Herfindahl–Hirschman concentration index
-(`portfolioVarN_diag_eq_herfindahl`). This ties `Risk/Concentration.lean` to
+(`dotProduct_mulVec_diag_eq_herfindahl`). This ties `Risk/Concentration.lean` to
 `Choice/Portfolio/MarkowitzNAsset.lean`: the diversifiable part of portfolio variance *is* the
 concentration metric. It is the `ρ = 0` case of the equicorrelated decomposition
-`portfolioVarN_equicorrelated_eq_herfindahl` (`Risk/EquicorrelationConcentration.lean`),
+`dotProduct_mulVec_equicorrelated_eq_herfindahl` (`Risk/EquicorrelationConcentration.lean`),
 `Var(w) = v ((1 − ρ) HHI(w) + ρ (∑ wᵢ)²)`, where the systematic term vanishes.
 
 For a Gaussian vector of pairwise uncorrelated risk factors with common variance `v`, the
@@ -29,8 +29,8 @@ known textbook facts, not new finance.
 
 ## Main results
 
-* `portfolioVarN_diag_eq_herfindahl`: if the covariances `σ i j` vanish off the diagonal on `s`
-  and `σ i i = σ_sq` on `s`, then `portfolioVarN s w σ = σ_sq * herfindahl s w`.
+* `dotProduct_mulVec_diag_eq_herfindahl`: if the covariances `σ i j` vanish off the diagonal
+  and `σ i i = σ_sq`, then `w ⬝ᵥ (σ *ᵥ w) = σ_sq * herfindahl univ w`.
 * `valueAtRisk_portfolio_gaussian_uncorrelated`: for a Gaussian vector `X` of pairwise
   uncorrelated factors with common variance `v` and `α ∈ (0, 1)`, `valueAtRisk` of `∑ wᵢXᵢ` at
   level `α` is `∑ wᵢ E Xᵢ + √(v * herfindahl univ w) * PhiInv α`.
@@ -51,22 +51,21 @@ Gaussian value-at-risk, MSC 91G10, MSC 91G70, JEL G11
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set Matrix
 
 /-- **Concentration ✕ variance bridge.** Diagonal covariance with common
 variance `σ_sq` ⇒ `Var(w) = σ_sq · HHI(w)`. This is the `ρ = 0` case of
-`portfolioVarN_equicorrelated_eq_herfindahl`. -/
-theorem portfolioVarN_diag_eq_herfindahl {ι : Type*} (s : Finset ι)
-    (w : ι → ℝ) (σ : ι → ι → ℝ) (σ_sq : ℝ)
-    (h_diag : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → σ i j = 0)
-    (h_var : ∀ i ∈ s, σ i i = σ_sq) :
-    portfolioVarN s w σ = σ_sq * herfindahl s w := by
-  rw [portfolioVarN_diag s w σ h_diag]
+`dotProduct_mulVec_equicorrelated_eq_herfindahl`. -/
+theorem dotProduct_mulVec_diag_eq_herfindahl {ι : Type*} [Fintype ι] (w : ι → ℝ)
+    (σ : Matrix ι ι ℝ) (σ_sq : ℝ) (h_diag : ∀ i j, i ≠ j → σ i j = 0)
+    (h_var : ∀ i, σ i i = σ_sq) :
+    w ⬝ᵥ (σ *ᵥ w) = σ_sq * herfindahl Finset.univ w := by
+  rw [dotProduct_mulVec_of_offDiag_eq_zero σ w h_diag]
   unfold herfindahl
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl ?_
-  intro i hi
-  rw [h_var i hi]; ring
+  intro i _
+  rw [h_var i]; ring
 
 /-- **Uncorrelated Gaussian VaR is concentration**: for a Gaussian vector `X` of pairwise
 uncorrelated risk factors with common variance `v` and `α ∈ (0, 1)`,
@@ -78,7 +77,7 @@ theorem valueAtRisk_portfolio_gaussian_uncorrelated {ι : Type*} [Fintype ι]
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
       ∑ i, w i * P[X i] + √(v * herfindahl Finset.univ w) * PhiInv α := by
   rw [valueAtRisk_portfolio_gaussian hX w hα,
-    portfolioVarN_diag_eq_herfindahl Finset.univ w _ v (fun i _ j _ hij ↦ hcov i j hij)
-      fun i _ ↦ (covariance_self (hX.eval i).aemeasurable).trans (hvar i)]
+    dotProduct_mulVec_diag_eq_herfindahl w (Matrix.of fun i j ↦ cov[X i, X j; P]) v (fun i j hij ↦ hcov i j hij)
+      fun i ↦ (covariance_self (hX.eval i).aemeasurable).trans (hvar i)]
 
 end MathFin

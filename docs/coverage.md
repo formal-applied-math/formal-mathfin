@@ -227,6 +227,31 @@ continuous-law distortion integral and the Wang value `m + λσ` on a Gaussian l
 theory only); VaR and expected shortfall as distortions; the Euler allocation derived from degree-1
 homogeneity (it remains the algebraic identity `sum_componentVaR_eq_portfolioVaRN`).
 
+### Portfolio necessity and N-asset risk parity, purged σ-algebras, DeFi bounds (2026-12-10)
+
+Five `full` entries. #299 (all three pieces): `mf-markowitz-lagrangian-iff`, `mf-risk-parity-n-asset-unique`
+(benchmarks/portfolio_and_performance.json), `mf-purged-cv-sigma-algebra-independence`. #296 (two of
+three pieces): `mf-compound-exchange-rate-vs-borrow-index`, `mf-aave-health-factor-v2-liquidation-bounds`
+(benchmarks/defi.json).
+
+Proved. For positive semidefinite `Σ`, a portfolio meeting the budget and return target has the
+least variance among such portfolios iff `Σw ∈ span{1, μ}` (`isMin_iff_lagrangian_FOC`; necessity is
+`kkt_necessary_of_eq` for equality-constrained QPs and finite-dimensional duality, no constraint
+qualification). For positive definite `Σ` there is exactly one long-only budget portfolio with equal
+risk contributions (`existsUnique_isRiskParity_budget`: the log-barrier objective in the
+coordinates `exp u` is coercive, and uniqueness is an identity from strict convexity). For a
+pre-Brownian motion, the σ-algebra of any set of surviving training labels is independent of the
+σ-algebra of all test labels, test spans on both sides allowed (`indep_iSup_of_purged`, through the
+Gaussian family of increments inside the spans). The Compound exchange rate grows like the borrow index
+iff `g = 1` or `cash − reserves + φ·borrows = 0`, so it is not a money-market account at the borrow
+rate in general (`exchangeRate_accrued_eq_mul_iff`). The multi-asset Aave health factor satisfies, at
+the horizon, `1 − E[∑ LTᵢCᵢ]/D ≤ P(Hf < 1) ≤ kmvPD` of any single asset
+(`prob_healthFactorV2_lt_one_le_kmvPD`, `one_sub_div_le_prob_healthFactorV2_lt_one`), marginal
+lognormal laws only.
+
+Not proved. Risk budgets other than the equal one; long-only or other inequality constraints in the
+Markowitz characterisation.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
@@ -769,7 +794,7 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
 
 - **`mf-implied-correlation-dispersion`** (MathFin/Choice/Portfolio/Dispersion.lean): the
   dispersion identities of an index over its components, read off the equicorrelation quadratic
-  form `portfolioVarN` (`def:portfolio-variance`). Proved: the equicorrelated index variance
+  form `w ⬝ᵥ (Σ *ᵥ w)` (`def:portfolio-variance`). Proved: the equicorrelated index variance
   `(1 − ρ)·∑ wᵢ²σᵢ² + ρ·(∑ wᵢσᵢ)²` (`indexVar_equicorrelation`), the implied correlation
   `ρ_imp = (V − ∑ wᵢ²σᵢ²)/((∑ wᵢσᵢ)² − ∑ wᵢ²σᵢ²)` with its defining equation
   (`indexVar_impliedCorrelation`), uniqueness of the solve while the squared weighted-volatility
@@ -947,9 +972,9 @@ All four axiom-clean.
 
 One `full` entry, `mf-futures-hedge-min-var` (`benchmarks/portfolio_and_performance.json`),
 in `MathFin/Choice/Portfolio/FuturesHedge.lean`. The hedged position `(1, -h)` under `covTwo`
-has `portfolioVarN` quadratic in the hedge ratio (`MathFin.portfolioVarN_hedged`); the weight
-`h* = rho*sigma1/sigma2` minimises it (`MathFin.portfolioVarN_hedge_min`) at
-`sigma1^2 (1 - rho^2)` (`MathFin.portfolioVarN_hedge_min_eq`), and `h*` is the beta of the
+has the quadratic form `w ⬝ᵥ (covTwo *ᵥ w)` quadratic in the hedge ratio (`MathFin.dotProduct_mulVec_covTwo_hedged`); the weight
+`h* = rho*sigma1/sigma2` minimises it (`MathFin.dotProduct_mulVec_covTwo_hedge_min`) at
+`sigma1^2 (1 - rho^2)` (`MathFin.dotProduct_mulVec_covTwo_hedge_min_eq`), and `h*` is the beta of the
 spot change against the futures change (`MathFin.hedgeWeight_eq_beta`, on `MathFin.beta`). In
 the probability shape the quadratic is `Var[Y - h X]` (`MathFin.variance_hedged`), minimised
 at the regression slope `beta cov[Y, X] Var[X]`
@@ -1589,7 +1614,7 @@ tree (767 full before, 768 after; 785 → 786 delivery-ready).
   noise/signal cut (`mpUpperEdge_inv`, `mpLowerEdge_inv`) — and the quadratic scaling
   `λ±(kσ, c) = k²λ±(σ, c)` (`mpUpperEdge_const_mul`, `mpLowerEdge_const_mul`). The snippet
   additionally composes the equal-weight diversification floor `ρ + (1 − ρ)/d` of QRM Ex. 6.16
-  (`portfolioVarN_equicorrelation_equal_weights`) with the `c ≤ 1` sandwich. A bridge to
+  (`dotProduct_mulVec_equicorrelation_equal_weights`) with the `c ≤ 1` sandwich. A bridge to
   the portfolio layer: an equicorrelation matrix's trace is its dimension, so its average
   eigenvalue is `1 = σ²` for a correlation matrix — the variance the `σ = 1` support interval
   sandwiches for every `c ≤ 1` (`trace_equicorrelationMatrix_eq_card`, importing
@@ -2250,19 +2275,23 @@ split by area. What each bridge proves, by area:
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
   are sufficient for the global minimum, by the convex-QP KKT hub (`mf-markowitz-lagrangian-sufficient`,
   `mf-markowitz-variance-random-returns`, `mf-markowitz-two-asset-variance-of-returns`,
-  `mf-markowitz-gmv-equal-marginal-variance`; necessity not proved); two-asset risk parity unique
-  (`mf-risk-parity-two-asset-unique`); Black–Litterman as GLS (`mf-black-litterman-gls-minimizer`);
+  `mf-markowitz-gmv-equal-marginal-variance`; necessity `mf-markowitz-lagrangian-iff`); risk parity unique,
+  for two assets in closed form and for N assets (`mf-risk-parity-two-asset-unique`,
+  `mf-risk-parity-n-asset-unique`); Black–Litterman as GLS (`mf-black-litterman-gls-minimizer`);
   the single-index covariance and CAPM beta from returns (`mf-single-index-variance-from-returns`,
   `mf-single-index-beta-capm`); the sigmoid bet size at the z-statistic is the Kelly fraction
   (`mf-bet-size-sigmoid-zscore-kelly`); fractional-differencing weights as a binomial series, and the
   differenced drift estimator's law (`mf-frac-diff-binomial-series`,
   `mf-drift-estimator-differenced-law`); `E|Z| = √(2v/π)` (`mf-gaussian-mean-abs-deviation`); purged
   cross-validation leaves test labels independent of training labels when labels are functions of
-  Brownian increments (`mf-purged-cv-no-leakage-brownian`, pairwise).
+  Brownian increments (`mf-purged-cv-no-leakage-brownian`, pairwise;
+  `mf-purged-cv-sigma-algebra-independence`, σ-algebras).
 - **DeFi and microstructure** (`defi.json`, `market_microstructure.json`). Lending indices as periodic
   compounding against the zero-coupon bond (`mf-compound-borrow-index-continuous-limit`,
   `mf-dai-stability-fee-continuous-rate`); Aave liquidation at `T` as the Merton/KMV default
-  probability (`mf-aave-health-factor-terminal-liquidation-probability`; terminal only); impermanent
+  probability (`mf-aave-health-factor-terminal-liquidation-probability`; terminal only), and the
+  multi-asset health factor bounded two ways (`mf-aave-health-factor-v2-liquidation-bounds`); the
+  Compound exchange rate against the borrow index (`mf-compound-exchange-rate-vs-borrow-index`); impermanent
   loss nonpositive, zero iff the price is unchanged (`mf-cpmm-impermanent-loss-nonpositive`, #90);
   the Uniswap v3 position against a covered call, and its price bound
   (`mf-uniswap-v3-position-covered-call`, `mf-uniswap-v3-position-bs-price-bound`, #92); the LP
@@ -3404,10 +3433,10 @@ What is not covered:
 | `qrm-large-portfolio-lln` | In the one-factor Gaussian threshold model with pairwise independent N(0, 1) idiosyncratic terms (any factor F, any π, ρ < 1), the default fraction of the first m obligors converges almost surely to p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)). | `MathFin/Risk/Credit/VasicekIRB.lean`, `MathFin.tendsto_oneFactorLossFraction_ae` | `full` |
 | `qrm-basel-irb-formula` | In the one-factor Gaussian threshold model (standard normal factor, pairwise independent standard normal idiosyncratic terms, α ∈ (0, 1), ρ < 1), VaR_α of the default fraction of the first m obligors converges as m → ∞ to Φ((Φ⁻¹(π) + √ρ·Φ⁻¹(α))/√(1 − ρ)) (asrfQuantile), the worst-case default rate at the core of the Basel IRB formula. Loss given default, expected-loss subtraction and the maturity adjustment are not modelled. | `MathFin/Risk/Credit/VasicekIRB.lean`, `MathFin.tendsto_valueAtRisk_oneFactorLossFraction` | `full` |
 | `qrm-equicorrelation-psd` | For d ≥ 2, the matrix with ones on the diagonal and ρ off it is positive semidefinite if and only if −1/(d − 1) ≤ ρ ≤ 1. | `MathFin/Choice/Portfolio/Equicorrelation.lean`, `MathFin.posSemidef_equicorrelationMatrix_iff` | `full` |
-| `qrm-var-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN` | `full` |
-| `qrm-es-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN` | `full` |
+| `qrm-var-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec` | `full` |
+| `qrm-es-optimal-is-markowitz` | For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S. | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` | `full` |
 | `qrm-var-subadditive-gaussian-portfolios` | For a Gaussian random vector X, α ∈ [1/2, 1) and weight vectors w, w': VaR_α(⟨w, X⟩ + ⟨w', X⟩) ≤ VaR_α(⟨w, X⟩) + VaR_α(⟨w', X⟩). | `MathFin/Risk/GaussianRiskMarkowitz.lean`, `MathFin.valueAtRisk_portfolio_add_le` | `full` |
-| `qrm-systematic-floor` | For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `portfolioVarN_equicorrelated_of_sum_eq_one`). | `MathFin/Risk/EquicorrelationConcentration.lean`, `MathFin.mul_le_portfolioVarN_equicorrelated` | `full` |
+| `qrm-systematic-floor` | For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`). | `MathFin/Risk/EquicorrelationConcentration.lean`, `MathFin.mul_le_dotProduct_mulVec_equicorrelated` | `full` |
 | `qrm-square-root-of-time` | For a geometric Brownian motion S_t = S₀exp((μ − σ²/2)t + σB_t) driven by a pre-Brownian motion and σ ≥ 0: the h-period log-loss −log(S_{t+h}/S_t) has VaR_α = −(μ − σ²/2)h + σ√h·Φ⁻¹(α), so the volatility term scales with √h. | `MathFin/Risk/SquareRootOfTime.lean`, `MathFin.valueAtRisk_gbm_loss` | `full` |
 | `qrm-expectile-exists-unique` | For an integrable loss Y and α ∈ (0, 1) there is exactly one e with α·E[(Y − e)⁺] = (1 − α)·E[(e − Y)⁺] (the α-expectile). | `MathFin/Risk/Expectile.lean`, `MathFin.existsUnique_expectileGap_eq_zero` | `full` |
 | `qrm-expectile-monotone` | For an integrable loss Y and 0 < α ≤ β < 1, the α-expectile is at most the β-expectile. | `MathFin/Risk/Expectile.lean`, `MathFin.expectile_mono` | `full` |
@@ -5083,7 +5112,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > verbatim) and documents the BrownianMotion package's `sorry`-stubbed `⊓`-form
 > sibling as an upstream-donation candidate (since removed, 2026-12-04: BrownianMotion
 > proved the `⊓` form, and `mart-thm-2.3.6` wraps it);
-> `portfolioVarN_covariance_eq_variance` consumes `variance_sum'` instead of
+> `dotProduct_mulVec_covariance_eq_variance` consumes `variance_sum'` instead of
 > re-tracing its bilinearity chain; **Newton sharpened to the textbook
 > constant** — `(L/(2m))·e²` via the integral form of the Taylor remainder,
 > basin relaxed to `L·δ ≤ m` (the uniform mean-value bound had silently cost a
@@ -5551,6 +5580,47 @@ standard bivariate normal law (`integral_esscher_bivariateNormalLaw`) and quadra
 `mf-stulz-call-min-expected-payoff` (`stulz_call_min_price`) gives the call on the minimum by `(min − K)⁺ = (a − K)⁺ + (b − K)⁺ − (max − K)⁺`.
 `thm:two-asset-option-formulas` stays in the frontier, since Heynen–Kat is not derived (it needs the joint law of a correlated Brownian pair's terminal value and running minimum).
 Not here: equal costs of carry `b = r` only, spread volatility `> 0` (at `ρ = 1`, `σ₁ = σ₂` the closed form divides by zero), the bank account deterministic.
+
+### Transient-impact propagator (2026-12-10)
+
+`mf-propagator-no-manipulation` (`MathFin/Markets/Execution/PropagatorNoManipulation.lean`): for
+linear transient impact with decay kernel `G` and finitely many distinct trading times, the cost of
+a schedule above the unaffected price (each trade executed at the impact of the earlier trades plus
+half its own instantaneous impact `G 0 · xᵢ / 2`) equals `½ x ⬝ᵥ Γ x`, `Γᵢⱼ = G |tᵢ - tⱼ|`
+(`impactCost_eq_half_quadForm`), so every schedule has nonnegative cost iff every such `Γ` is
+`Matrix.PosSemidef` (`noPriceManipulation_iff_posSemidef`). The exponential kernel `exp (-ρ s)`,
+`ρ ≥ 0`, is positive semidefinite (`posSemidef_propagatorMatrix_exp`), and the nonincreasing kernel
+`1_{[0,1]}` admits a round trip of three trades with cost `-1`
+(`not_noRoundTripManipulation_indicator`). Blueprint: `thm:propagator-no-arbitrage` tagged. Not
+here: the continuous-time Bochner form, the Alfonsi–Schied theorem that a nonincreasing convex
+kernel admits no transaction-triggered manipulation, and the nonlinear and cross-impact cases of
+issue #176. Positive semidefiniteness is shown equivalent to nonnegative cost of every schedule,
+not of round trips only.
+
+### The running minimum with drift, Black–Cox first passage, liquidation before maturity (2026-12-10)
+
+The joint reflection identity `IsBrownianReal.reflection_inter_lt`,
+`P(∃ s ≤ t, a ≤ B_s, B_t < x) = P(B_t > 2a − x)` for `a > 0`, `x ≤ a`
+(`bm-joint-reflection-identity`), replaces the two grid inequalities of the reflection principle by
+the same inequalities with the endpoint carried along; `reflection_principle`
+(`bm-thm-5.1.7`) is its case `x = a`. On top of it, `IsBrownianReal.withDensity_exp_exists_ge`
+gives the probability that a Brownian motion tilted by `exp(ν Y_T − ν²T/2)` reaches a level, and the
+constant-θ Girsanov driver (`isBrownianReal_girsanovDriver`, `withDensity_exp_constGirsanovMeasure`)
+turns it into the law of the running minimum of `m s + σ B_s`:
+`P(∃ s ≤ T, m s + σ B_s ≤ −b) = Φ((−b − mT)/(σ√T)) + e^{−2mb/σ²}·Φ((−b + mT)/(σ√T))`
+(`mf-bs-running-minimum-drift`; the strict event has the same probability). The Black–Cox default
+probability of a geometric Brownian firm value against a barrier `K e^{γ s}` is then
+`blackCoxPD = kmvPD + barrierReflection · Φ(d₂′)` (`mf-black-cox-first-passage-default`,
+blueprint `thm:black-cox-default`), and the probability that an Aave single-asset health factor
+falls below `1` before `T` is `blackCoxPD` with barrier `(B + F)/LT`
+(`mf-aave-health-factor-first-passage-liquidation-probability`, blueprint
+`thm:liquidation-first-passage`; the Dai vault version is `prob_exists_isLiquidatable_eq_blackCoxPD`
+without a corpus entry). Not here: the density of the pair (running maximum, endpoint), the
+first-passage time as a stopping time, bond and equity values under the Black–Cox barrier, the
+multi-asset health factor, and a debt that accrues inside the horizon in the liquidation corollaries
+(the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
+Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
+minimum under the pricing measure integrated against a payoff.
 
 ## History
 

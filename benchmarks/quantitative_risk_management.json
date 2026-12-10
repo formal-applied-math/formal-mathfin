@@ -1517,7 +1517,7 @@
       "description": "For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ :=\n  MathFin.isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN hX hα hS hw₀\n\n"
+        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1543,7 +1543,7 @@
       "description": "For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ :=\n  MathFin.isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN hX hα hS hw₀\n\n"
+        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFin.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1584,10 +1584,10 @@
     {
       "id": "qrm-systematic-floor",
       "name": "Systematic Variance Floor of Equicorrelated Portfolios",
-      "description": "For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `portfolioVarN_equicorrelated_of_sum_eq_one`).",
+      "description": "For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.EquicorrelationConcentration\n\nopen Set Filter Topology\nopen MathFin\n\ntheorem mul_le_portfolioVarN_equicorrelated_thm {ι : Type*} [DecidableEq ι] {s : Finset ι} {w : ι → ℝ} {σ : ι → ι → ℝ} {v : ℝ} {ρ : ℝ} (h_var : ∀ i ∈ s, σ i i = v) (h_cov : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → σ i j = ρ * v) (h_sum : ∑ i ∈ s, w i = 1) (hv : 0 ≤ v) (hρ : ρ ≤ 1) :\n    ρ * v ≤ portfolioVarN s w σ :=\n  MathFin.mul_le_portfolioVarN_equicorrelated h_var h_cov h_sum hv hρ\n\n"
+        "lean": "import MathFin.Risk.EquicorrelationConcentration\n\nopen Set Filter Topology Matrix\nopen MathFin\n\ntheorem mul_le_dotProduct_mulVec_equicorrelated_thm {ι : Type*} [Fintype ι] {w : ι → ℝ} {σ : Matrix ι ι ℝ} {v : ℝ} {ρ : ℝ} (h_var : ∀ i, σ i i = v) (h_cov : ∀ i j, i ≠ j → σ i j = ρ * v) (h_sum : ∑ i, w i = 1) (hv : 0 ≤ v) (hρ : ρ ≤ 1) :\n    ρ * v ≤ w ⬝ᵥ (σ *ᵥ w) :=\n  MathFin.mul_le_dotProduct_mulVec_equicorrelated h_var h_cov h_sum hv hρ\n"
       },
       "metadata": {
         "chapter": 6,

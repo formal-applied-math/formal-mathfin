@@ -33,8 +33,8 @@ each line.
 
 ## Main definitions
 
-* `portfolioVaRN`: the parametric portfolio VaR `α · √(x'Σx)`, with `x'Σx` the `portfolioVarN`
-  of positions `x` against the kernel `σ`.
+* `portfolioVaRN`: the parametric portfolio VaR `α · √(x'Σx)`, with `x'Σx` the portfolio variance
+  `x ⬝ᵥ (σ *ᵥ x)` of positions `x` against the covariance matrix `σ`.
 * `marginalVaR`: the marginal VaR `α (Σx)ᵢ / √(x'Σx)`, defined as this closed form.
 * `componentVaR`: the component VaR `xᵢ · marginalVaR i`.
 
@@ -70,87 +70,91 @@ namespace MathFin
 
 section Euler
 
-variable {ι : Type*} (s : Finset ι) (x : ι → ℝ) (σ : ι → ι → ℝ) (α : ℝ)
+open Matrix
+
+variable {ι : Type*} [Fintype ι] (x : ι → ℝ) (σ : Matrix ι ι ℝ) (α : ℝ)
 
 /-- Parametric portfolio VaR `α · √(x'Σx)`, with `x'Σx` the N-asset portfolio variance of
 `Choice/Portfolio/MarkowitzNAsset.lean`. -/
-noncomputable def portfolioVaRN : ℝ := α * Real.sqrt (portfolioVarN s x σ)
+noncomputable def portfolioVaRN : ℝ := α * Real.sqrt (x ⬝ᵥ (σ *ᵥ x))
 
 /-- **Marginal VaR**: *defined* as the textbook closed form `α·(Σx)ᵢ/√(x'Σx)`, with
-`(Σx)ᵢ = marginalVariance s σ x i`. For symmetric `σ` and positive portfolio variance it is the
+`(Σx)ᵢ = (σ *ᵥ x) i`. For symmetric `σ` and positive portfolio variance it is the
 partial derivative of `portfolioVaRN` in `xᵢ` (`hasDerivAt_portfolioVaRN`). -/
 noncomputable def marginalVaR (i : ι) : ℝ :=
-  α * marginalVariance s σ x i / Real.sqrt (portfolioVarN s x σ)
+  α * (σ *ᵥ x) i / Real.sqrt (x ⬝ᵥ (σ *ᵥ x))
 
 /-- **Component VaR**: `CVaRᵢ = xᵢ · marginalVaRᵢ`, i.e. `α/√(x'Σx)` times the risk contribution
-`riskContribution s σ x i = xᵢ(Σx)ᵢ`. -/
-noncomputable def componentVaR (i : ι) : ℝ := x i * marginalVaR s x σ α i
+`riskContribution σ x i = xᵢ(Σx)ᵢ`. -/
+noncomputable def componentVaR (i : ι) : ℝ := x i * marginalVaR x σ α i
 
 /-- **Euler allocation of VaR**: the component VaRs sum to the portfolio VaR, `∑ᵢ CVaRᵢ = VaR`,
 whenever the portfolio variance is (strictly) positive. This is the identity Euler's theorem
 predicts for the degree-1-homogeneous map `x ↦ α√(x'Σx)`; since `marginalVaR` is defined by its
 closed form, the proof is the algebra `∑ᵢ xᵢ(Σx)ᵢ = x'Σx` (`sum_riskContribution_eq_variance`). -/
-theorem sum_componentVaR_eq_portfolioVaRN (hvar : 0 < portfolioVarN s x σ) :
-    ∑ i ∈ s, componentVaR s x σ α i = portfolioVaRN s x σ α := by
-  have hsqrt : Real.sqrt (portfolioVarN s x σ) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
+theorem sum_componentVaR_eq_portfolioVaRN (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
+    ∑ i, componentVaR x σ α i = portfolioVaRN x σ α := by
+  have hsqrt : Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
   unfold componentVaR marginalVaR portfolioVaRN
   have hsum :
-      ∑ i ∈ s, x i * (α * marginalVariance s σ x i / Real.sqrt (portfolioVarN s x σ)) =
-        α * (∑ i ∈ s, riskContribution s σ x i) / Real.sqrt (portfolioVarN s x σ) := by
+      ∑ i, x i * (α * (σ *ᵥ x) i / Real.sqrt (x ⬝ᵥ (σ *ᵥ x))) =
+        α * (∑ i, riskContribution σ x i) / Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) := by
     rw [Finset.mul_sum, Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     unfold riskContribution
     ring
-  have hsq : Real.sqrt (portfolioVarN s x σ) * Real.sqrt (portfolioVarN s x σ) =
-      portfolioVarN s x σ := Real.mul_self_sqrt hvar.le
+  have hsq : Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) * Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) =
+      x ⬝ᵥ (σ *ᵥ x) := Real.mul_self_sqrt hvar.le
   rw [hsum, sum_riskContribution_eq_variance,
     div_eq_iff hsqrt, mul_assoc, hsq]
 
 /-- **The portfolio variance along a line** `x + t d` is the quadratic
 `Var(x) + t · ∑ᵢⱼ (dᵢxⱼ + xᵢdⱼ)σᵢⱼ + t² Var(d)`. -/
-lemma portfolioVarN_add_mul (d : ι → ℝ) (t : ℝ) :
-    portfolioVarN s (fun k ↦ x k + t * d k) σ =
-      portfolioVarN s x σ + t * ∑ i ∈ s, ∑ j ∈ s, (d i * x j + x i * d j) * σ i j +
-        t ^ 2 * portfolioVarN s d σ := by
-  simp only [portfolioVarN, Finset.mul_sum, ← Finset.sum_add_distrib]
+lemma dotProduct_mulVec_add_mul (d : ι → ℝ) (t : ℝ) :
+    (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k)) =
+      x ⬝ᵥ (σ *ᵥ x) + t * ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j +
+        t ^ 2 * d ⬝ᵥ (σ *ᵥ d) := by
+  simp only [dotProduct_mulVec_eq_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- For a symmetric kernel the linear coefficient of `portfolioVarN_add_mul` is twice
+/-- For a symmetric kernel the linear coefficient of `dotProduct_mulVec_add_mul` is twice
 `∑ᵢ dᵢ (Σx)ᵢ`. -/
-lemma sum_sum_add_mul_eq_two_mul (hσ : ∀ i ∈ s, ∀ j ∈ s, σ i j = σ j i) (d : ι → ℝ) :
-    ∑ i ∈ s, ∑ j ∈ s, (d i * x j + x i * d j) * σ i j =
-      2 * ∑ i ∈ s, d i * marginalVariance s σ x i := by
-  have h2 : ∑ i ∈ s, ∑ j ∈ s, x i * d j * σ i j = ∑ i ∈ s, ∑ j ∈ s, d i * x j * σ i j := by
+lemma sum_sum_add_mul_eq_two_mul (hσ : ∀ i, ∀ j, σ i j = σ j i) (d : ι → ℝ) :
+    ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j =
+      2 * ∑ i, d i * (σ *ᵥ x) i := by
+  have h2 : ∑ i, ∑ j, x i * d j * σ i j = ∑ i, ∑ j, d i * x j * σ i j := by
     rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i hi ↦ Finset.sum_congr rfl fun j hj ↦ by
-      rw [hσ j hj i hi]; ring
-  calc ∑ i ∈ s, ∑ j ∈ s, (d i * x j + x i * d j) * σ i j
-      = ∑ i ∈ s, ∑ j ∈ s, d i * x j * σ i j + ∑ i ∈ s, ∑ j ∈ s, x i * d j * σ i j := by
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+      rw [hσ j i]; ring
+  calc ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j
+      = ∑ i, ∑ j, d i * x j * σ i j + ∑ i, ∑ j, x i * d j * σ i j := by
         simp only [add_mul, Finset.sum_add_distrib]
-    _ = 2 * ∑ i ∈ s, ∑ j ∈ s, d i * x j * σ i j := by rw [h2, two_mul]
-    _ = 2 * ∑ i ∈ s, d i * marginalVariance s σ x i := by
+    _ = 2 * ∑ i, ∑ j, d i * x j * σ i j := by rw [h2, two_mul]
+    _ = 2 * ∑ i, d i * (σ *ᵥ x) i := by
         congr 1
         exact Finset.sum_congr rfl fun i _ ↦ by
-          rw [marginalVariance, Finset.mul_sum]
+          change ∑ j, d i * x j * σ i j = d i * ∑ j, σ i j * x j
+          rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 /-- **The marginal VaRs are the partial derivatives of the parametric VaR**: for a symmetric
 kernel and a positive portfolio variance, the derivative of `portfolioVaRN` at `x` along any
 direction `d` is `∑ᵢ dᵢ · marginalVaRᵢ`. -/
-theorem hasDerivAt_portfolioVaRN (hσ : ∀ i ∈ s, ∀ j ∈ s, σ i j = σ j i)
-    (hvar : 0 < portfolioVarN s x σ) (d : ι → ℝ) :
-    HasDerivAt (fun t ↦ portfolioVaRN s (fun k ↦ x k + t * d k) σ α)
-      (∑ i ∈ s, d i * marginalVaR s x σ α i) 0 := by
-  set S := ∑ i ∈ s, d i * marginalVariance s σ x i with hS
-  have hfun : (fun t ↦ portfolioVarN s (fun k ↦ x k + t * d k) σ) =
-      fun t ↦ portfolioVarN s x σ + t * (2 * S) + t ^ 2 * portfolioVarN s d σ := by
+theorem hasDerivAt_portfolioVaRN (hσ : ∀ i, ∀ j, σ i j = σ j i)
+    (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) (d : ι → ℝ) :
+    HasDerivAt (fun t ↦ portfolioVaRN (fun k ↦ x k + t * d k) σ α)
+      (∑ i, d i * marginalVaR x σ α i) 0 := by
+  set S := ∑ i, d i * (σ *ᵥ x) i with hS
+  have hfun : (fun t ↦ (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k))) =
+      fun t ↦ x ⬝ᵥ (σ *ᵥ x) + t * (2 * S) + t ^ 2 * d ⬝ᵥ (σ *ᵥ d) := by
     funext t
-    rw [portfolioVarN_add_mul, sum_sum_add_mul_eq_two_mul s x σ hσ]
-  have hpoly : HasDerivAt (fun t ↦ portfolioVarN s (fun k ↦ x k + t * d k) σ) (2 * S) 0 := by
+    rw [dotProduct_mulVec_add_mul, sum_sum_add_mul_eq_two_mul x σ hσ]
+  have hpoly : HasDerivAt (fun t ↦ (fun k ↦ x k + t * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + t * d k)))
+      (2 * S) 0 := by
     rw [hfun]
     exact ((((hasDerivAt_id' (x := (0 : ℝ))).mul_const (2 * S)).const_add _).add
       ((hasDerivAt_pow 2 (0 : ℝ)).mul_const _)).congr_deriv (by simp)
-  have h0 : portfolioVarN s (fun k ↦ x k + 0 * d k) σ = portfolioVarN s x σ := by simp
+  have h0 : (fun k ↦ x k + 0 * d k) ⬝ᵥ (σ *ᵥ (fun k ↦ x k + 0 * d k)) = x ⬝ᵥ (σ *ᵥ x) := by simp
   have hsqrt := (hpoly.sqrt (by rw [h0]; exact hvar.ne')).const_mul α
   rw [h0] at hsqrt
   refine hsqrt.congr_deriv ?_
@@ -162,15 +166,12 @@ positive portfolio variance, `y ↦ α √(y'Σy)` is Fréchet differentiable at
 `d ↦ ∑ᵢ dᵢ · marginalVaRᵢ`. The directional derivative `hasDerivAt_portfolioVaRN` is the
 restriction to a line; the quadratic form `y'Σy` has derivative `d ↦ 2 ∑ᵢ dᵢ (Σx)ᵢ` by the
 product rule on the coordinates, and the square root composes with it. -/
-theorem hasFDerivAt_portfolioVaRN [Fintype ι] (hσ : ∀ i j, σ i j = σ j i)
-    (hvar : 0 < portfolioVarN Finset.univ x σ) :
-    HasFDerivAt (fun y : ι → ℝ ↦ portfolioVaRN Finset.univ y σ α)
-      (∑ i, marginalVaR Finset.univ x σ α i •
-        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
-  have hs : Real.sqrt (portfolioVarN Finset.univ x σ) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
-  have hV : HasFDerivAt (fun y : ι → ℝ ↦ portfolioVarN Finset.univ y σ)
-      (∑ i, (2 * marginalVariance Finset.univ σ x i) •
-        (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+theorem hasFDerivAt_portfolioVaRN (hσ : ∀ i j, σ i j = σ j i) (hvar : 0 < x ⬝ᵥ (σ *ᵥ x)) :
+    HasFDerivAt (fun y : ι → ℝ ↦ portfolioVaRN y σ α)
+      (∑ i, marginalVaR x σ α i • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
+  have hs : Real.sqrt (x ⬝ᵥ (σ *ᵥ x)) ≠ 0 := (Real.sqrt_pos.mpr hvar).ne'
+  have hV : HasFDerivAt (fun y : ι → ℝ ↦ y ⬝ᵥ (σ *ᵥ y))
+      (∑ i, (2 * (σ *ᵥ x) i) • (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ)) x := by
     have hc (i : ι) : HasFDerivAt (fun y : ι → ℝ ↦ y i)
         (ContinuousLinearMap.proj i : (ι → ℝ) →L[ℝ] ℝ) x := hasFDerivAt_apply i x
     have hp (i j : ι) : HasFDerivAt (fun y : ι → ℝ ↦ y i * y j * σ i j)
@@ -179,14 +180,15 @@ theorem hasFDerivAt_portfolioVaRN [Fintype ι] (hσ : ∀ i j, σ i j = σ j i)
       ((hc i).fun_mul (hc j)).mul_const (σ i j)
     have h := HasFDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
       HasFDerivAt.fun_sum (u := Finset.univ) fun j _ ↦ hp i j
+    rw [show (fun y : ι → ℝ ↦ y ⬝ᵥ (σ *ᵥ y)) = fun y ↦ ∑ i, ∑ j, y i * y j * σ i j from
+      funext fun y ↦ dotProduct_mulVec_eq_sum σ y]
     refine h.congr_fderiv ?_
     ext d
     simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
       ContinuousLinearMap.add_apply, ContinuousLinearMap.proj_apply, smul_eq_mul]
     calc _ = ∑ i, ∑ j, (d i * x j + x i * d j) * σ i j :=
           Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-      _ = 2 * ∑ i, d i * marginalVariance Finset.univ σ x i :=
-          sum_sum_add_mul_eq_two_mul _ x σ (fun i _ j _ ↦ hσ i j) d
+      _ = 2 * ∑ i, d i * (σ *ᵥ x) i := sum_sum_add_mul_eq_two_mul x σ hσ d
       _ = _ := by
           rw [Finset.mul_sum]
           exact Finset.sum_congr rfl fun i _ ↦ by ring
@@ -203,7 +205,7 @@ end Euler
 
 section Gaussian
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set Matrix
 
 variable {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
   {X : ι → Ω → ℝ} {α : ℝ}
@@ -216,7 +218,7 @@ theorem valueAtRisk_portfolio_gaussian_eq_portfolioVaRN
     (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) (hα : α ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
       ∑ i, w i * P[X i] +
-        portfolioVaRN Finset.univ w (fun i j ↦ cov[X i, X j; P]) (PhiInv α) := by
+        portfolioVaRN w (Matrix.of fun i j ↦ cov[X i, X j; P]) (PhiInv α) := by
   rw [valueAtRisk_portfolio_gaussian hX w hα, portfolioVaRN, mul_comm (PhiInv α)]
 
 /-- **Euler allocation of a Gaussian VaR**: for a Gaussian vector `X`, weights `w` with positive
@@ -224,10 +226,10 @@ portfolio variance and `α ∈ (0, 1)`, the component VaRs at the multiplier `Φ
 of the portfolio loss in excess of its mean: `∑ᵢ CVaRᵢ = VaR_α(∑ wᵢXᵢ) − ∑ wᵢ E Xᵢ`. -/
 theorem sum_componentVaR_eq_valueAtRisk_sub
     (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) (hα : α ∈ Ioo 0 1)
-    (hvar : 0 < portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) :
-    ∑ i, componentVaR Finset.univ w (fun i j ↦ cov[X i, X j; P]) (PhiInv α) i =
+    (hvar : 0 < w ⬝ᵥ ((Matrix.of fun i j ↦ cov[X i, X j; P]) *ᵥ w)) :
+    ∑ i, componentVaR w (Matrix.of fun i j ↦ cov[X i, X j; P]) (PhiInv α) i =
       valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α - ∑ i, w i * P[X i] := by
-  rw [sum_componentVaR_eq_portfolioVaRN _ _ _ _ hvar,
+  rw [sum_componentVaR_eq_portfolioVaRN _ _ _ hvar,
     valueAtRisk_portfolio_gaussian_eq_portfolioVaRN hX w hα, add_sub_cancel_left]
 
 end Gaussian

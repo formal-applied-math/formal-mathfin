@@ -970,8 +970,10 @@ name = "Black–Cox first-passage bond"
 class = "credit"
 pays = "default at the first hit of a barrier"
 status = ["P", "H"]
-targets = "Black–Cox from the reflection principle"
-nodes = ["frontier:thm:black-cox-default"]
+library = ["MathFin.blackCoxPD", "MathFin.prob_exists_pathAssets_le_eq_blackCoxPD"]
+have = "`blackCoxPD` and `prob_exists_pathAssets_le_eq_blackCoxPD` (the default probability before `T`)"
+targets = "the Black–Cox bond value under first-passage default"
+nodes = ["thm:black-cox-default"]
 
 [[contract]]
 n = 77
@@ -1223,7 +1225,7 @@ pays = "the growth of the exchange-rate index"
 status = ["U"]
 have = "the Compound and Aave modules (formulas)"
 targets = "the exchange rate is a money-market account"
-nodes = ["frontier:thm:compound-exchange-rate-bridge"]
+nodes = ["thm:compound-exchange-rate-bridge"]
 
 [[contract]]
 n = 99
@@ -1232,10 +1234,10 @@ name = "Over-collateralized loan with liquidation"
 class = "mechanisms"
 pays = "repayment, or liquidation at the first passage of the health factor"
 status = ["H"]
-library = ["MathFin.prob_isLiquidatable_eq_kmvPD"]
-have = "`prob_isLiquidatable_eq_kmvPD`"
+library = ["MathFin.prob_isLiquidatable_eq_kmvPD", "MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD"]
+have = "`prob_isLiquidatable_eq_kmvPD`, `prob_exists_healthFactorV1_lt_one_eq_blackCoxPD`"
 targets = "a defaultable bond with first-passage default"
-nodes = ["thm:aave-liquidation-kmv", "frontier:thm:liquidation-first-passage"]
+nodes = ["thm:aave-liquidation-kmv", "thm:liquidation-first-passage"]
 
 [[contract]]
 n = 100

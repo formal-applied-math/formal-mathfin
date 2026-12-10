@@ -200,6 +200,30 @@
       }
     },
     {
+      "id": "mf-black-cox-first-passage-default",
+      "name": "Black-Cox First-Passage Default Probability",
+      "domain": "mathematical_finance",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s), a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the probability that V reaches the barrier at some time s ≤ T equals kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)): the Merton default probability Φ(−d₂) at maturity plus the reflection term (K/V_0)^{2μ}·Φ(d₂′). Default is the event that the path reaches the barrier by T; the first-passage time, the defaultable bond value and the recovery are not defined here.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.BlackCox\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The Black–Cox default probability before `T`: the Merton probability plus the reflection\nterm. -/\ntheorem black_cox_first_passage_default {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)\n    (hK : 0 < K) (hKV : K < V_0) :\n    (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧\n        V_0 * Real.exp ((m - σ ^ 2 / 2) * s + σ * B s ω) ≤ K * Real.exp (γ * s)}).toReal\n      = kmvPD V_0 K (m - γ) σ T\n        + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2) * Phi (bsd2 K V_0 (m - γ) σ T) :=\n  prob_exists_pathAssets_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV\n"
+      },
+      "metadata": {
+        "reference": "F. Black and J. C. Cox, Valuing corporate securities: some effects of bond indenture provisions, J. Finance 31 (1976) 351-367; Shreve, Stochastic Calculus for Finance II, §7.3",
+        "citations": [
+          {
+            "key": "BlackCox1976"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean. The event {V_s ≤ K e^{γ s}} is the event that m' s + σ B_s ≤ log(K/V_0) with m' = m − γ − σ²/2 (pathAssets_le_barrier_iff), whose probability is the running-minimum law MathFin.Contracts.BlackScholes.measure_exists_drift_le (Girsanov plus the joint reflection identity); the closed form is rewritten as blackCoxPD = kmvPD + barrierReflection·Φ(d₂′) (blackCoxPD_eq, bsd2_eq, kmvDistanceToDefault_eq_bsd2). The measure of the statement is the one under which B is a Brownian motion; the drift m is a parameter, so it covers the physical and the pricing measure. SCOPE: barrier below the starting value; default is the event that the path reaches the barrier by T (the first-passage time is not defined); no bond or equity value, no recovery. The strict event has the same probability (prob_exists_pathAssets_lt_eq_blackCoxPD). Axioms-clean."
+      }
+    },
+    {
       "id": "mf-cds-fair-spread",
       "name": "CDS Fair Spread: c = h · (1 − R)",
       "description": "Under constant hazard h with recovery R, the fair CDS spread c = h · (1 − R), via leg equality.",

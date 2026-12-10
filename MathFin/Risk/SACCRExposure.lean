@@ -50,17 +50,17 @@ formula is symmetric in `d₁, d₂`, so the same holds for `d₂` by relabellin
 stated).
 
 **The effective notional is a standard deviation.** Its radicand is the Markowitz quadratic form
-`∑ᵢⱼ DᵢDⱼρᵢⱼ` (`portfolioVarN`, `Choice/Portfolio/MarkowitzNAsset.lean`) of the bucket notionals
+`∑ᵢⱼ DᵢDⱼρᵢⱼ` (`w ⬝ᵥ (Sg *ᵥ w)`, `Choice/Portfolio/MarkowitzNAsset.lean`) of the bucket notionals
 under the
-supervisory correlation matrix `saccrIRCorrelation` (`effNotionalIR_eq_sqrt_portfolioVarN`). So if
+supervisory correlation matrix `saccrIRCorrelation` (`effNotionalIR_eq_sqrt_dotProduct_mulVec`). So if
 the three bucket risk factors `Zᵢ` have unit variances and the supervisory correlations as
 covariances, `effNotionalIR` is the standard deviation of the hedging-set exposure `∑ Dᵢ Zᵢ`
-(`effNotionalIR_eq_sqrt_variance`, through `portfolioVarN_covariance_eq_variance` of
+(`effNotionalIR_eq_sqrt_variance`, through `dotProduct_mulVec_covariance_eq_variance` of
 `Choice/Portfolio/CovariancePSD.lean`). The supervisory matrix is positive semidefinite: the
 radicand is a sum of squares, nonnegative for every hedging set, so the square root never truncates
 (`effNotionalIR_radicand_nonneg`, `effNotionalIR_sq`). The bound "never more than adding the
 absolute notionals" holds for every kernel with entries in `[-1, 1]`
-(`sqrt_portfolioVarN_le_sum_abs`), and both `effNotionalIR_le_abs_add` and
+(`sqrt_dotProduct_mulVec_le_sum_abs`), and both `effNotionalIR_le_abs_add` and
 `effNotionalPair_le_abs_add` are proved as its instances. The bucket risk factors themselves are
 not part of the Basel formula; the theorem says which variance the formula computes.
 
@@ -86,9 +86,9 @@ not part of the Basel formula; the theorem says which variance the formula compu
   `|D₁| + |D₂| + |D₃|`.
 * `effNotionalIR_third_zero`, `effNotionalIR_second_zero`: with one bucket empty it is
   `effNotionalPair` at `0.7` or `0.3`.
-* `sqrt_portfolioVarN_le_sum_abs`: for a kernel with entries in `[-1, 1]`, the square root of the
+* `sqrt_dotProduct_mulVec_le_sum_abs`: for a kernel with entries in `[-1, 1]`, the square root of the
   quadratic form never exceeds the sum of the absolute weights.
-* `effNotionalIR_eq_sqrt_portfolioVarN`, `effNotionalPair_eq_sqrt_portfolioVarN`: the effective
+* `effNotionalIR_eq_sqrt_dotProduct_mulVec`, `effNotionalPair_eq_sqrt_dotProduct_mulVec`: the effective
   notionals as square roots of Markowitz quadratic forms.
 * `effNotionalIR_eq_sqrt_variance`: the effective notional is the standard deviation of the
   hedging-set exposure under unit-variance factors with the supervisory correlations.
@@ -113,7 +113,7 @@ replacement cost, potential future exposure, MSC 91G40, MSC 91G70, JEL G28, JEL 
 
 namespace MathFin
 
-open Real
+open Real Matrix
 
 /-! ## Exposure at default -/
 
@@ -222,28 +222,29 @@ theorem effNotionalIR_second_zero (D₁ D₃ : ℝ) :
 /-- **No negative diversification for a correlation-bounded kernel**: if every entry of the kernel
 `c` on `s` lies in `[-1, 1]`, the square root of the quadratic form `∑ᵢⱼ wᵢwⱼcᵢⱼ` never exceeds
 `∑ᵢ |wᵢ|`, because each term is at most `|wᵢ||wⱼ|`. -/
-theorem sqrt_portfolioVarN_le_sum_abs {ι : Type*} (s : Finset ι) (w : ι → ℝ) {c : ι → ι → ℝ}
-    (hc : ∀ i ∈ s, ∀ j ∈ s, |c i j| ≤ 1) :
-    √(portfolioVarN s w c) ≤ ∑ i ∈ s, |w i| := by
-  unfold portfolioVarN
-  rw [Real.sqrt_le_left (Finset.sum_nonneg fun i _ ↦ abs_nonneg (w i)), sq, Finset.sum_mul_sum]
-  refine Finset.sum_le_sum fun i hi ↦ Finset.sum_le_sum fun j hj ↦ ?_
+theorem sqrt_dotProduct_mulVec_le_sum_abs {ι : Type*} [Fintype ι] (w : ι → ℝ)
+    {c : Matrix ι ι ℝ} (hc : ∀ i j, |c i j| ≤ 1) :
+    √(w ⬝ᵥ (c *ᵥ w)) ≤ ∑ i, |w i| := by
+  rw [dotProduct_mulVec_eq_sum,
+    Real.sqrt_le_left (Finset.sum_nonneg fun i _ ↦ abs_nonneg (w i)), sq, Finset.sum_mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
   calc w i * w j * c i j ≤ |w i * w j * c i j| := le_abs_self _
     _ = |w i| * |w j| * |c i j| := by rw [abs_mul, abs_mul]
-    _ ≤ |w i| * |w j| * 1 := mul_le_mul_of_nonneg_left (hc i hi j hj) (by positivity)
+    _ ≤ |w i| * |w j| * 1 := mul_le_mul_of_nonneg_left (hc i j) (by positivity)
     _ = |w i| * |w j| := mul_one _
 
 /-- The supervisory correlations between the three maturity buckets of an interest-rate hedging
 set (Basel Framework CRE52.57): `1` on the diagonal, `0.7` between adjacent buckets and `0.3`
 between the first and the third. -/
-noncomputable def saccrIRCorrelation : Fin 3 → Fin 3 → ℝ :=
-  ![![1, 7 / 10, 3 / 10], ![7 / 10, 1, 7 / 10], ![3 / 10, 7 / 10, 1]]
+noncomputable def saccrIRCorrelation : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![1, 7 / 10, 3 / 10; 7 / 10, 1, 7 / 10; 3 / 10, 7 / 10, 1]
 
 /-- **The effective notional is the square root of a Markowitz quadratic form**: `effNotionalIR`
 is `√(∑ᵢⱼ DᵢDⱼρᵢⱼ)` with the supervisory correlations `ρ = saccrIRCorrelation`. -/
-theorem effNotionalIR_eq_sqrt_portfolioVarN (D : Fin 3 → ℝ) :
-    effNotionalIR (D 0) (D 1) (D 2) = √(portfolioVarN Finset.univ D saccrIRCorrelation) := by
-  simp only [effNotionalIR, portfolioVarN, saccrIRCorrelation, Fin.sum_univ_three,
+theorem effNotionalIR_eq_sqrt_dotProduct_mulVec (D : Fin 3 → ℝ) :
+    effNotionalIR (D 0) (D 1) (D 2) = √(D ⬝ᵥ (saccrIRCorrelation *ᵥ D)) := by
+  simp only [effNotionalIR, saccrIRCorrelation, dotProduct, Matrix.mulVec, Fin.sum_univ_three,
+    Matrix.of_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons]
   congr 1
@@ -251,33 +252,34 @@ theorem effNotionalIR_eq_sqrt_portfolioVarN (D : Fin 3 → ℝ) :
 
 /-- The two-bucket aggregation is the square root of the quadratic form of the correlation
 matrix `!![1, ρ; ρ, 1]`. -/
-theorem effNotionalPair_eq_sqrt_portfolioVarN (ρ d₁ d₂ : ℝ) :
-    effNotionalPair ρ d₁ d₂ = √(portfolioVarN Finset.univ ![d₁, d₂] ![![1, ρ], ![ρ, 1]]) := by
-  simp only [effNotionalPair, portfolioVarN, Fin.sum_univ_two, Matrix.cons_val_zero,
+theorem effNotionalPair_eq_sqrt_dotProduct_mulVec (ρ d₁ d₂ : ℝ) :
+    effNotionalPair ρ d₁ d₂ = √(![d₁, d₂] ⬝ᵥ (!![1, ρ; ρ, 1] *ᵥ ![d₁, d₂])) := by
+  simp only [effNotionalPair, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.of_apply,
+    Matrix.cons_val_zero,
     Matrix.cons_val_one]
   congr 1
   ring
 
 /-- For a correlation `ρ ∈ [-1, 1]` (which contains Basel's `0.7` and `0.3`), the aggregated
 notional never exceeds the sum of the absolute bucket notionals: there is no *negative*
-diversification from this formula. This is `sqrt_portfolioVarN_le_sum_abs` at the kernel
+diversification from this formula. This is `sqrt_dotProduct_mulVec_le_sum_abs` at the kernel
 `!![1, ρ; ρ, 1]`. The bound fails outside `[-1, 1]`, e.g. `ρ = -5`, `d₁ = 1`, `d₂ = -1` gives
 `effNotionalPair = √12 > 2`. -/
 theorem effNotionalPair_le_abs_add {ρ : ℝ} (hρ1 : -1 ≤ ρ) (hρ2 : ρ ≤ 1) (d₁ d₂ : ℝ) :
     effNotionalPair ρ d₁ d₂ ≤ |d₁| + |d₂| := by
-  have h := sqrt_portfolioVarN_le_sum_abs Finset.univ ![d₁, d₂] (c := ![![1, ρ], ![ρ, 1]])
+  have h := sqrt_dotProduct_mulVec_le_sum_abs ![d₁, d₂] (c := !![1, ρ; ρ, 1])
     (by norm_num [Fin.forall_fin_succ, abs_le, hρ1, hρ2])
-  rw [← effNotionalPair_eq_sqrt_portfolioVarN] at h
+  rw [← effNotionalPair_eq_sqrt_dotProduct_mulVec] at h
   simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] using h
 
 /-- **No negative diversification across the three buckets**: the SA-CCR interest-rate effective
 notional never exceeds the sum of the absolute bucket notionals. This is
-`sqrt_portfolioVarN_le_sum_abs` at the supervisory correlations, whose entries lie in `[0, 1]`. -/
+`sqrt_dotProduct_mulVec_le_sum_abs` at the supervisory correlations, whose entries lie in `[0, 1]`. -/
 theorem effNotionalIR_le_abs_add (D₁ D₂ D₃ : ℝ) :
     effNotionalIR D₁ D₂ D₃ ≤ |D₁| + |D₂| + |D₃| := by
-  have h := sqrt_portfolioVarN_le_sum_abs Finset.univ ![D₁, D₂, D₃] (c := saccrIRCorrelation)
+  have h := sqrt_dotProduct_mulVec_le_sum_abs ![D₁, D₂, D₃] (c := saccrIRCorrelation)
     (by norm_num [Fin.forall_fin_succ, saccrIRCorrelation, Matrix.cons_val_two, abs_le])
-  rw [← effNotionalIR_eq_sqrt_portfolioVarN] at h
+  rw [← effNotionalIR_eq_sqrt_dotProduct_mulVec] at h
   simpa only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] using h
 
@@ -289,14 +291,15 @@ open MeasureTheory ProbabilityTheory
 three bucket risk factors `Zᵢ` are square-integrable with covariances equal to the supervisory
 correlations (unit variances, `0.7` between adjacent buckets, `0.3` between the first and the
 third), then `effNotionalIR D₀ D₁ D₂ = sd(∑ᵢ Dᵢ Zᵢ)`. This is
-`portfolioVarN_covariance_eq_variance` at the supervisory kernel. -/
+`dotProduct_mulVec_covariance_eq_variance` at the supervisory kernel. -/
 theorem effNotionalIR_eq_sqrt_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] {Z : Fin 3 → Ω → ℝ} (hZ : ∀ i, MemLp (Z i) 2 μ)
     (hcov : ∀ i j, cov[Z i, Z j; μ] = saccrIRCorrelation i j) (D : Fin 3 → ℝ) :
     effNotionalIR (D 0) (D 1) (D 2) = √Var[∑ i, D i • Z i; μ] := by
-  have hk : (fun i j ↦ cov[Z i, Z j; μ]) = saccrIRCorrelation := funext₂ hcov
-  rw [effNotionalIR_eq_sqrt_portfolioVarN, ← hk,
-    portfolioVarN_covariance_eq_variance _ D Z fun i _ ↦ hZ i]
+  have hk : (Matrix.of fun i j ↦ cov[Z i, Z j; μ]) = saccrIRCorrelation :=
+    Matrix.ext hcov
+  rw [effNotionalIR_eq_sqrt_dotProduct_mulVec, ← hk,
+    dotProduct_mulVec_covariance_eq_variance D Z hZ]
 
 end Variance
 

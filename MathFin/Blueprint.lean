@@ -72,6 +72,7 @@ import MathFin.Pricing.FTAP.DensityPasting
 import MathFin.Pricing.FTAP.OneAssetDMW
 import MathFin.Models.BlackScholes.BlackScholesPhysical
 import MathFin.Models.BlackScholes.PricingMeasureUnique
+import MathFin.Models.BlackScholes.RunningMinimumDrift
 import MathFin.Probability.Brownian.Ito.ItoProductRule
 import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFin.Probability.Gaussian.StandardNormal
@@ -96,6 +97,7 @@ import MathFin.Models.Rates.Immunization
 import MathFin.Models.Rates.AffineTermStructurePDE
 import MathFin.Models.Rates.CIRRiccati
 import MathFin.Models.Rates.CMSAdjustment
+import MathFin.Choice.Portfolio.CovariancePSD
 import MathFin.Choice.Portfolio.MarkowitzNAsset
 import MathFin.Choice.Portfolio.MarkowitzLagrangian
 import MathFin.Choice.Portfolio.RiskParityFOC
@@ -112,6 +114,7 @@ import MathFin.Choice.Utility.MarketMarginalUtility
 import MathFin.Probability.Laws.FiniteWeights
 import MathFin.Choice.Portfolio.TangentPortfolio
 import MathFin.Choice.Performance.Kelly
+import MathFin.Choice.Performance.PurgedCV
 import MathFin.Choice.Performance.Ratios
 import MathFin.Choice.Portfolio.CAPMEquilibrium
 import MathFin.Choice.Portfolio.ArbitragePricingTheory
@@ -126,10 +129,13 @@ import MathFin.Insurance.LifeExpectancy
 import MathFin.Insurance.PolicyReserve
 import MathFin.Insurance.PanjerRecursion
 import MathFin.Markets.DeFi.LPContract
+import MathFin.Markets.DeFi.Compound
 import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
+import MathFin.Markets.DeFi.LiquidationFirstPassage
 import MathFin.Markets.DeFi.ConstantMeanAMM
 import MathFin.Markets.DeFi.ConstantMeanLPContract
 import MathFin.Markets.DeFi.UniswapMechanics
+import MathFin.Markets.Execution.PropagatorNoManipulation
 import MathFin.Markets.Microstructure.GlostenMilgromCondExp
 import MathFin.Markets.Microstructure.GlostenMilgromMarket
 import MathFin.Markets.Microstructure.GlostenMilgromSequential
@@ -150,6 +156,7 @@ import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
 import MathFin.Models.Credit.MertonSpread
+import MathFin.Models.Credit.BlackCox
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
 import MathFin.Models.Jumps.Market
@@ -260,6 +267,7 @@ import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.TiltedBrownianMaximum
 import MathFin.Probability.Brownian.NowhereDifferentiable
 import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
@@ -467,8 +475,10 @@ attribute [blueprint "thm:reflection-principle"
   (statement := /-- For a Brownian motion $B$, $t \ge 0$ and $a > 0$,
   $P(B_s \ge a \text{ for some } s \le t) = 2P(B_t \ge a)$. Proved without the strong Markov
   property: first passages on finite grids, the Markov property at fixed times and Gaussian
-  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. The
-  joint law of the maximum and the endpoint is not stated. -/)]
+  symmetry bound the grid maxima from both sides, and path continuity passes to the limit. It is
+  the case $x = a$ of the joint law of the maximum and the endpoint,
+  $P(B_s \ge a \text{ for some } s \le t,\ B_t < x) = P(B_t > 2a - x)$ for $x \le a$
+  (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
 
 attribute [blueprint "thm:reflected-ou-half-normal"
@@ -484,6 +494,16 @@ attribute [blueprint "thm:reflected-ou-half-normal"
   by the reflection principle. Reflection at the zero floor and additive noise only; this is not
   an instance of a Lipschitz-diffusion reflected SDE theorem. -/)]
   MathFin.ReflectedOU.reflectedOUSolution_hasLaw
+
+attribute [blueprint "thm:running-minimum-drift"
+  (title := "Running minimum of a Brownian motion with drift")
+  (uses := ["thm:reflection-principle", "def:standard-normal-cdf"])
+  (statement := /-- For a Brownian motion $B$, $\sigma > 0$, $b > 0$, $T > 0$ and a drift $m$,
+  $P(m s + \sigma B_s \le -b \text{ for some } s \le T) = \Phi\big(\tfrac{-b - mT}{\sigma\sqrt T}\big)
+  + e^{-2mb/\sigma^2}\,\Phi\big(\tfrac{-b + mT}{\sigma\sqrt T}\big)$. Girsanov removes the
+  drift, and the joint law of the running maximum and the endpoint, tilted by the Girsanov density,
+  gives the two terms; the strict inequality has the same probability. -/)]
+  MathFin.Contracts.BlackScholes.measure_exists_drift_le
 
 attribute [blueprint "thm:brownian-nowhere-differentiable"
   (title := "Brownian paths are nowhere differentiable")
@@ -2621,8 +2641,10 @@ attribute [blueprint "thm:utility-state-price-density"
 attribute [blueprint "def:portfolio-variance"
   (title := "Portfolio variance")
   (statement := /-- $\mathrm{Var}(w) = \sum_{i,j} w_i w_j \sigma_{ij}$, the variance of an
-  $N$-asset portfolio with weights $w$ and covariance $\sigma$. -/)]
-  MathFin.portfolioVarN
+  $N$-asset portfolio with weights $w$ and covariance $\sigma$, written `w ⬝ᵥ (Σ *ᵥ w)`; it
+  is the variance of the portfolio return $\sum_i w_i R_i$ when $\sigma$ is the covariance
+  matrix of the square-integrable returns $R_i$. -/)]
+  MathFin.dotProduct_mulVec_covariance_eq_variance
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
@@ -2665,10 +2687,29 @@ attribute [blueprint "thm:markowitz-lagrangian"
   has the least variance among all portfolios with $\sum v_i = 1$ and mean return $m$. The
   same holds for square-integrable random returns (`variance_le_of_lagrangian_FOC`), and for
   two assets the closed-form weight $w^*$ minimises the variance when $D = \sigma_1^2 -
-  2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`portfolioVarN_minVarWeightTwo_le`). Sufficiency of
-  the first-order condition only; necessity is the frontier node
-  `thm:markowitz-kkt-necessity`. -/)]
-  MathFin.portfolioVarN_le_of_lagrangian_FOC
+  2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`dotProduct_mulVec_minVarWeightTwo_le`). Sufficiency of
+  the first-order condition only; necessity is `thm:markowitz-kkt-necessity`. -/)]
+  MathFin.dotProduct_mulVec_le_of_lagrangian_FOC
+
+attribute [blueprint "thm:markowitz-kkt-necessity"
+  (title := "Markowitz first-order conditions are necessary")
+  (statement := /-- For a symmetric covariance $\Sigma$ and a portfolio $w$ with $\sum w_i = 1$
+  and mean return $m$ that has the least variance among all such portfolios, $(\Sigma w)_i =
+  \lambda_1 + \lambda_2\mu_i$ for every asset and some $\lambda_1, \lambda_2$, that is $\Sigma w \in
+  \mathrm{span}\{1, \mu\}$. With sufficiency (`thm:markowitz-lagrangian`) the first-order
+  conditions characterise the minimum-variance portfolio when $\Sigma$ is positive semidefinite
+  (`isMin_iff_lagrangian_FOC`). The constraints are affine, so no constraint qualification is
+  needed; long-only constraints are not covered. -/)]
+  MathFin.lagrangian_FOC_of_isMin
+
+attribute [blueprint "thm:purged-cv-independence"
+  (title := "Purged cross-validation: σ-algebra independence")
+  (statement := /-- For a pre-Brownian motion and labels that are measurable functions of its
+  increments over their own deterministic spans, the $\sigma$-algebra generated by any set of
+  training labels that survive purging against every test span is independent of the
+  $\sigma$-algebra generated by all test labels. Test spans may lie on both sides of a training
+  span: the increments inside the two groups of spans are jointly Gaussian and uncorrelated. -/)]
+  MathFin.indep_iSup_of_purged
 
 attribute [blueprint "def:risk-contribution"
   (title := "Risk contribution")
@@ -2683,12 +2724,22 @@ attribute [blueprint "thm:risk-parity-foc"
   (the uniform-budget log-barrier first-order condition), all risk contributions are equal. -/)]
   MathFin.isRiskParity_of_uniform_log_barrier_FOC
 
+attribute [blueprint "thm:risk-parity-n-asset"
+  (title := "N-asset risk parity exists and is unique")
+  (statement := /-- For a positive definite covariance matrix $\Sigma$ on finitely many assets
+  there is exactly one portfolio with $w_i > 0$, $\sum w_i = 1$ and equal risk contributions
+  $w_i(\Sigma w)_i$. Existence: the log-barrier objective $\tfrac12 x^\top\Sigma x - \sum
+  \log x_i$ is continuous and coercive in the coordinates $x_i = e^{u_i}$, and a minimiser has
+  $x_i(\Sigma x)_i = 1$; uniqueness: $(x-y)^\top\Sigma(x-y) = -\sum (x_i-y_i)^2/(x_iy_i)$ for two
+  such solutions. Equal risk budgets only. -/)]
+  MathFin.existsUnique_isRiskParity_budget
+
 attribute [blueprint "thm:tangent-portfolio-efficient"
   (title := "Tangent portfolio")
   (statement := /-- For positive semidefinite $\Sigma$, a fully invested portfolio with
   $\Sigma w = \lambda(\mu - r_f)$ is a tangent portfolio and has the least variance among the
   fully invested portfolios with the same expected return. -/)]
-  MathFin.isTangentPortfolioN_and_portfolioVarN_le
+  MathFin.isTangentPortfolioN_and_dotProduct_mulVec_le
 
 attribute [blueprint "thm:kkt-sufficiency"
   (title := "Karush–Kuhn–Tucker sufficiency for convex quadratic programs")
@@ -3207,6 +3258,45 @@ attribute [blueprint "thm:aave-liquidation-kmv"
   horizon is the Merton–KMV default probability with barrier $(B+F)/LT$. -/)]
   MathFin.prob_healthFactorV1_lt_one_eq_kmvPD
 
+attribute [blueprint "thm:aave-health-factor-bound"
+  (title := "Aave multi-asset health factor: a liquidation bound")
+  (statement := /-- For collateral values with lognormal marginals (no joint law), positive
+  liquidation thresholds $LT_i$ and total debt $D > 0$, the probability at the horizon that the
+  multi-asset health factor $\sum_i C_i LT_i / D$ is below $1$ is at most the Merton--KMV default
+  probability of any single asset $i$ with barrier $D/LT_i$, and at least $1 - \mathbb
+  E[\sum_i LT_i C_i]/D$ (Markov). The ratio of a sum of lognormals has no closed form, so these
+  are bounds. A check at $T$ only. -/)]
+  MathFin.prob_healthFactorV2_lt_one_le_kmvPD
+
+attribute [blueprint "thm:compound-exchange-rate-bridge"
+  (title := "Compound's exchange rate against the borrow index")
+  (statement := /-- When the pool's borrows accrue at the borrow index (growth $g$), cash and
+  supply are fixed and a fraction $\varphi$ of the interest goes to reserves, the cToken exchange
+  rate grows by exactly the index factor $g$ iff $g = 1$ or $\text{cash} - \text{reserves} +
+  \varphi\cdot\text{borrows} = 0$; otherwise it is the index mixed with idle cash. The exchange
+  rate is therefore not in general the money-market account at the borrow rate; this records where
+  the two differ. -/)]
+  MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff
+
+attribute [blueprint "thm:black-cox-default"
+  (title := "Black–Cox first-passage default")
+  (uses := ["thm:running-minimum-drift", "def:standard-normal-cdf"])
+  (statement := /-- For a firm value $V_s = V_0 \exp((m - \sigma^2/2)s + \sigma B_s)$ and a barrier
+  $K e^{\gamma s}$ with $K < V_0$, the probability that $V$ reaches the barrier by time $T > 0$ is
+  the Merton default probability $\Phi(-d_2)$ plus the reflection term
+  $(K/V_0)^{2\mu}\,\Phi(d_2')$, with $r = m - \gamma$, $\mu = (r - \sigma^2/2)/\sigma^2$ and $d_2'$
+  the $d_2$ of the reflected image $(K, V_0)$. -/)]
+  MathFin.prob_exists_pathAssets_le_eq_blackCoxPD
+
+attribute [blueprint "thm:liquidation-first-passage"
+  (title := "Liquidation before maturity as first passage")
+  (uses := ["thm:black-cox-default", "thm:aave-liquidation-kmv"])
+  (statement := /-- With lognormal collateral driven by a Brownian motion, liquidation threshold
+  $LT > 0$, debt $B + F > 0$ and a position that starts healthy, the probability that the
+  single-collateral (v1) health factor is below $1$ at some time before $T$ is the Black–Cox
+  first-passage default probability with barrier $(B + F)/LT$. -/)]
+  MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD
+
 attribute [blueprint "thm:large-portfolio-limit"
   (title := "Vasicek's large-portfolio limit")
   (statement := /-- In the one-factor model with pairwise independent standard normal
@@ -3281,3 +3371,13 @@ attribute [blueprint "def:brownian-family"
   $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
   correlated-noise and Heston modules is the family on two members. -/)]
   MathFin.FilteredIto.CommonNoise.IsBrownianFamily
+
+attribute [blueprint "thm:propagator-no-arbitrage"
+  (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
+  (statement := /-- With linear transient price impact of decay kernel $G$, a schedule $x$ at distinct
+  times $t_1, \dots, t_n$ costs, above the unaffected price, $\tfrac12 \sum_{i,j} x_i x_j\,
+  G(|t_i - t_j|)$, each trade executing at the impact of the earlier trades plus half of its own
+  instantaneous impact. Hence every finite schedule has nonnegative cost if and only if every
+  matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
+  the continuous-time Bochner form is not proved. -/)]
+  MathFin.Propagator.noPriceManipulation_iff_posSemidef

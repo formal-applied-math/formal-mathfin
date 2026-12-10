@@ -36,6 +36,7 @@ public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
 public import MathFin.Probability.Brownian.NowhereDifferentiable
 public import MathFin.Probability.Brownian.ReflectionPrinciple
+public import MathFin.Probability.Brownian.TiltedBrownianMaximum
 -- Markov-chain path law derived from the pin's Ionescu–Tulcea trajectory
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
@@ -786,6 +787,7 @@ public import MathFin.Models.Rates.TimingAdjustment
 public import MathFin.Models.Rates.Vasicek
 -- Phase 13 additions:
 public import MathFin.Models.Credit.KMVMerton
+public import MathFin.Models.Credit.BlackCox
 -- Phase 21: first-principles duration-as-price-sensitivity
 public import MathFin.Models.Rates.DurationSensitivity
 -- Phase 22: first-principles convexity-as-second-derivative
@@ -876,6 +878,7 @@ public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PricingMeasureUnique
+public import MathFin.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 -- The replicating holding in the stock is the delta
@@ -1181,6 +1184,7 @@ public import MathFin.Insurance.CompensatedClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
+public import MathFin.Markets.Execution.PropagatorNoManipulation
 public import MathFin.Markets.Microstructure.MarketMakingRiccati
 public import MathFin.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
@@ -1204,6 +1208,7 @@ public import MathFin.Markets.Microstructure.RollSpread
 public import MathFin.Markets.DeFi.ConstantProductLPLognormal
 public import MathFin.Markets.DeFi.LossVersusRebalancing
 public import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
+public import MathFin.Markets.DeFi.LiquidationFirstPassage
 public import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice
 public import MathFin.Markets.DeFi.LPContract
 public import MathFin.Markets.Microstructure.GlostenMilgromCondExp

@@ -7,6 +7,11 @@ module
 
 public import MathFin.Init
 public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.Dual
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
@@ -21,7 +26,7 @@ positive definite.
 
 ## Scope actually proved (read before citing as "the KKT theorem")
 
-Not proved here: KKT necessity, a separate mixed equality/inequality
+Not proved here: KKT necessity for inequality constraints, a separate mixed equality/inequality
 statement, and uniqueness of the multipliers under linearly independent
 active constraints. We prove:
 
@@ -34,10 +39,11 @@ active constraints. We prove:
 * **Uniqueness under `C` positive definite** (`kkt_point_unique_of_posDef`):
   any two feasible points each satisfying a sufficient-KKT system (possibly
   with different multipliers) for the same `c, C, a, b` coincide. A minimizer
-  not known to be a KKT point is not covered, since necessity is not proved.
+  not known to be a KKT point is not covered; with equality constraints only, necessity is
+  `kkt_necessary_of_eq`.
 
-We do **not** prove KKT **necessity** (optimal implies multipliers exist)
-here. Necessity for inequality-constrained optimization is a genuine theorem
+We do **not** prove KKT **necessity** (optimal implies multipliers exist) for
+inequality constraints here. Necessity for inequality-constrained optimization is a genuine theorem
 of the alternative (Farkas'/Gordan's lemma applied to the active-constraint
 gradients, under a constraint qualification such as LICQ or Slater). Mathlib
 has the general cone-separation form of Farkas' lemma
@@ -81,6 +87,12 @@ set) is not proved.
 * `kkt_sufficient`: KKT sufficiency for the inequality-constrained convex QP.
 * `kkt_sufficient_of_eq`: KKT sufficiency for the equality-constrained convex QP, with
   multipliers of either sign.
+* `kkt_necessary_of_eq`: KKT necessity for the equality-constrained QP: a minimiser over
+  `∀ k, a k ⬝ᵥ x = b k` satisfies stationarity for some multipliers (symmetric `C`; affine
+  constraints need no qualification), so stationarity characterises the minimisers when `C` is
+  positive semidefinite.
+* `exists_fun_eq_sum_smul_of_dotProduct_eq_zero`: finite-dimensional duality
+  `(⋂ ker aₖ)^⊥ = span {aₖ}` in dot-product form.
 * `kkt_point_unique_of_posDef`: uniqueness of the feasible KKT point under `C ≻ 0`.
 * `feasible_step_preserved`: the ratio-test feasibility-preservation lemma.
 
@@ -253,6 +265,63 @@ theorem kkt_sufficient_of_eq {c : ι → ℝ} {C : Matrix ι ι ℝ} (hpsd : C.P
         rw [max_zero_sub_max_neg_zero_eq_self],
     sub_smul]
   abel
+
+/-- **A functional vanishing on a common kernel is a combination of the constraint normals.**
+If `g ⬝ᵥ δ = 0` for every `δ` with `a k ⬝ᵥ δ = 0` for all `k`, then `g = ∑ k, ν k • a k` for
+some `ν`: the finite-dimensional duality `(⋂ ker aₖ)^⊥ = span {aₖ}`, from Mathlib's
+`mem_span_of_iInf_ker_le_ker` through the dot-product identification of `ι → ℝ` with its dual. -/
+theorem exists_fun_eq_sum_smul_of_dotProduct_eq_zero (a : κ → ι → ℝ)
+    (g : ι → ℝ) (h : ∀ δ, (∀ k, a k ⬝ᵥ δ = 0) → g ⬝ᵥ δ = 0) :
+    ∃ ν : κ → ℝ, g = ∑ k, ν k • a k := by
+  classical
+  have hK : dotProductEquiv ℝ ι g ∈
+      Submodule.span ℝ (Set.range fun k ↦ dotProductEquiv ℝ ι (a k)) :=
+    mem_span_of_iInf_ker_le_ker fun δ hδ ↦ LinearMap.mem_ker.2 <| h δ fun k ↦
+      LinearMap.mem_ker.1 ((Submodule.mem_iInf _).1 hδ k)
+  obtain ⟨ν, hν⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hK
+  exact ⟨ν, (dotProductEquiv ℝ ι).injective (by rw [← hν, map_sum]; simp only [map_smul])⟩
+
+/-- A quadratic `t ↦ t * A + t ^ 2 * B` that is nonnegative for every `t` has `A = 0`: at
+`t = −A / (|B| + 1)` it equals `A² (B − |B| − 1) / (|B| + 1)² < 0` unless `A = 0`. -/
+lemma eq_zero_of_forall_mul_add_sq_nonneg (A B : ℝ) (h : ∀ t : ℝ, 0 ≤ t * A + t ^ 2 * B) :
+    A = 0 := by
+  by_contra hA
+  have hpos : 0 < |B| + 1 := by positivity
+  have h' := h (-A / (|B| + 1))
+  have heq : -A / (|B| + 1) * A + (-A / (|B| + 1)) ^ 2 * B =
+      A ^ 2 * (B - |B| - 1) / (|B| + 1) ^ 2 := by
+    field_simp
+    ring
+  rw [heq] at h'
+  have hA2 : 0 < A ^ 2 := by positivity
+  have : A ^ 2 * (B - |B| - 1) < 0 :=
+    mul_neg_of_pos_of_neg hA2 (by linarith [le_abs_self B])
+  exact absurd h' (not_le.2 (div_neg_of_neg_of_pos this (by positivity)))
+
+/-- **KKT necessity with equality constraints.** If `x0` minimises the QP objective
+`c ⬝ᵥ x + ½ x ⬝ᵥ (C *ᵥ x)` over the affine set `∀ k, a k ⬝ᵥ x = b k`, with `C` symmetric, then
+stationarity holds: `c + C *ᵥ x0 = ∑ k, ν k • a k` for some multipliers `ν`.
+
+Affine constraints need no constraint qualification. Along a feasible direction `δ`
+(`a k ⬝ᵥ δ = 0`) the objective is the quadratic `t ↦ t (c + C x0) ⬝ᵥ δ + ½ t² δ ⬝ᵥ (C δ)`
+(`qp_grad_expansion`), which is nonnegative for all `t`, so its slope `(c + C x0) ⬝ᵥ δ`
+vanishes; the Lagrange multipliers are the coordinates of `c + C x0` in `span {aₖ}`
+(`exists_fun_eq_sum_smul_of_dotProduct_eq_zero`). Together with `kkt_sufficient_of_eq` this makes
+stationarity a characterisation of the minimisers of a positive semidefinite equality-constrained
+QP. -/
+theorem kkt_necessary_of_eq {c : ι → ℝ} {C : Matrix ι ι ℝ} (hC : C.IsSymm)
+    {a : κ → ι → ℝ} {b : κ → ℝ} {x0 : ι → ℝ} (hfeas : ∀ k, a k ⬝ᵥ x0 = b k)
+    (hmin : ∀ y, (∀ k, a k ⬝ᵥ y = b k) → ConvexQP.obj c C x0 ≤ ConvexQP.obj c C y) :
+    ∃ ν : κ → ℝ, c + C *ᵥ x0 = ∑ k, ν k • a k := by
+  refine exists_fun_eq_sum_smul_of_dotProduct_eq_zero a _ fun δ hδ ↦ ?_
+  refine eq_zero_of_forall_mul_add_sq_nonneg _ ((1 / 2) * (δ ⬝ᵥ (C *ᵥ δ))) fun t ↦ ?_
+  have hy : ∀ k, a k ⬝ᵥ (x0 + t • δ) = b k := fun k ↦ by
+    rw [dotProduct_add, dotProduct_smul, hδ k, hfeas k, smul_zero, add_zero]
+  have h := qp_grad_expansion c hC x0 (x0 + t • δ)
+  simp only [add_sub_cancel_left, smul_dotProduct, dotProduct_smul, mulVec_smul,
+    smul_eq_mul] at h
+  rw [dotProduct_comm δ (c + C *ᵥ x0)] at h
+  nlinarith [hmin _ hy, h]
 
 omit [Fintype κ] in
 /-- **Feasible step size (ratio test)**: let `x0` be feasible and `d`

@@ -83,44 +83,12 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:black-cox-default"
-title = "Black–Cox first-passage default"
-statement = "In the Black–Cox model, where default occurs when the firm value first hits a barrier, the default probability P(τ ≤ T) is given in closed form in terms of the normal distribution function."
-uses = ["thm:reflection-principle", "def:standard-normal-cdf"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
 statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
 uses = ["def:supercooled-stefan-solution"]
 area = "valuation/default"
 family = "default"
-
-[[node]]
-label = "thm:aave-health-factor-bound"
-title = "Aave multi-asset health factor: a liquidation bound"
-statement = "For a lending position collateralised by several lognormal assets, an upper bound on the probability that Aave's multi-asset health factor falls below 1; the bound is for a single asset or in terms of moments, since the ratio of sums of lognormals has no closed form."
-uses = ["thm:aave-liquidation-kmv"]
-area = "risk/credit"
-family = "mechanisms"
-
-[[node]]
-label = "thm:compound-exchange-rate-bridge"
-title = "Compound's exchange rate as a money-market account"
-statement = "Compound's cToken exchange rate equals the deposit index of a money-market account accruing at the borrow index, which ties Markets/DeFi/Compound to the library's lending indices, or the statement records exactly where the two differ."
-uses = ["thm:bond-immunization"]
-area = "valuation/model-free"
-family = "mechanisms"
-
-[[node]]
-label = "thm:liquidation-first-passage"
-title = "Liquidation before maturity as first passage"
-statement = "The probability that a lending position is liquidated before time T equals the Black–Cox first-passage probability of its collateral ratio through the liquidation threshold."
-uses = ["thm:black-cox-default", "thm:aave-liquidation-kmv"]
-area = "risk/credit"
-family = "mechanisms"
 
 [[node]]
 label = "thm:affine-term-structure"
@@ -259,15 +227,6 @@ ground = "Mathlib: exponential and Poisson laws"
 area = "probability/jumps"
 
 [[node]]
-label = "thm:propagator-no-arbitrage"
-title = "Transient-impact propagator no-arbitrage"
-statement = "Open: whether a positive-semidefiniteness criterion on the propagator kernel characterises the absence of price manipulation under transient impact, with certified counterexamples where it fails."
-uses = []
-ground = "Mathlib: positive-semidefinite kernels"
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "thm:second-ftap-converse"
 title = "Second FTAP: uniqueness implies completeness"
 statement = "If a discrete-time market has a unique equivalent martingale measure, then it is complete, so that the market is complete if and only if the measure is unique."
@@ -296,33 +255,12 @@ uses = ["thm:change-of-numeraire", "thm:continuous-ftap"]
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:markowitz-kkt-necessity"
-title = "Markowitz first-order conditions are necessary"
-statement = "At every budget- and return-constrained variance minimiser, Σw lies in span{1, μ}, so the KKT conditions characterise the Markowitz optimum (sufficiency is proved)."
-uses = ["thm:markowitz-lagrangian"]
-area = "choice/portfolio"
-
-[[node]]
 label = "thm:merton-portfolio-fraction"
 title = "Merton myopic risky fraction"
 statement = "In the Black–Scholes market with CRRA utility of relative risk aversion γ, the optimal constant fraction of wealth in the risky asset is the myopic Merton fraction (μ − r)/(γσ²), the first-order maximiser of the CRRA and mean-variance objectives."
 uses = ["thm:ito-formula-c2", "def:portfolio-variance"]
 area = "choice/dynamic"
 family = "diffusions"
-
-[[node]]
-label = "thm:purged-cv-independence"
-title = "Purged cross-validation: σ-algebra independence"
-statement = "After purging, the σ-algebra of the surviving training labels is independent of that of the test labels (the pairwise statement is proved)."
-uses = ["def:brownian-motion"]
-area = "statistics"
-
-[[node]]
-label = "thm:risk-parity-n-asset"
-title = "N-asset risk parity exists and is unique"
-statement = "Among long-only portfolios there is exactly one equal-risk-contribution portfolio, from strict convexity of the log-barrier objective (two assets are proved)."
-uses = ["thm:risk-parity-foc"]
-area = "choice/portfolio"
 
 [[node]]
 label = "thm:time-inconsistent-equilibrium"

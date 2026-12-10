@@ -354,7 +354,7 @@ theorem variance_sampleMean (hm : IsLatentModel p w) (hn : 0 < n) :
       = varianceHypotheticalMean p w v + expectedProcessVariance p w v / n := by
   have := isProbabilityMeasure_mixtureLaw (n := n) hm
   have h := variance_singleIndex_portfolio (P := mixtureLaw n p w) (RM := latentMean n w v)
-    (ε := shock n w v) Finset.univ (fun _ : Fin n ↦ (1 : ℝ) / n) (fun _ ↦ 1)
+    (ε := shock n w v) (fun _ : Fin n ↦ (1 : ℝ) / n) (fun _ ↦ 1)
     (√Var[latentMean n w v; mixtureLaw n p w]) (memLp_mixtureLaw hm _)
     (fun _ ↦ memLp_mixtureLaw hm _) (covariance_latentMean_shock hm)
     (fun _ _ ↦ covariance_shock_shock hm) (Real.sq_sqrt (variance_nonneg _ _)).symm
