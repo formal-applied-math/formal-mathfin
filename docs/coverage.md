@@ -66,11 +66,16 @@ large `N` (`jointlyMixable_of_uniform_piece`). A joint mix of `a` copies of `F â
 `F` gives `2a + 1` copies of `F` (`completelyMixable_two_mul_add_one_of_conv`), and adding two
 odd mixes gives the even numbers. The step for laws with a uniform piece is not Shmalo's: a
 quantile grid, a rotation of the circle and half-interval pairs replace the linear tilts of his
-Proposition 3.1, so the proof needs no criterion for monotone densities, no measurable selection
-and no limit. Every coupling is an explicit map of four independent uniform variables and a draw from the
-extra law, followed by a random cyclic shift (`JointlyMixable.of_average_snoc`).
+Proposition 3.1, so that step needs no criterion for monotone densities, no measurable selection
+and no limit. Its couplings are explicit maps of four independent uniform variables and a draw
+from the extra law, followed by a random cyclic shift (`JointlyMixable.of_average_snoc`).
+Splitting the pairs draws each pair from the conditional law of `(X, X')` given `X + X'`, a
+disintegration with a quantile parametrisation.
 
-Not proved: an explicit threshold `N(F)`, and Shmalo's bound on it.
+Not proved: an explicit threshold `N(F)` and Shmalo's bound on it, and the rest of his
+Theorem 1.1, which covers every law on a bounded interval with a nonzero absolutely continuous
+part. Yin and Zhu's claimed counterexample, which Shmalo rebuts, was not read here: the proof rules
+out only absolutely continuous counterexamples.
 
 ### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
 

@@ -56,7 +56,7 @@ private lemma exists_set_density_ge {F : Measure ℝ} [IsProbabilityMeasure F] (
     {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :
     ∃ A : Set ℝ, MeasurableSet A ∧ A ⊆ Icc a b ∧ 0 < volume A ∧
       ∃ δ : ℝ≥0∞, δ ≠ 0 ∧ δ ≠ ∞ ∧ δ • volume.restrict A ≤ F := by
-  set f := F.rnDeriv volume with hfdef
+  set f := F.rnDeriv volume
   have hf : Measurable f := Measure.measurable_rnDeriv _ _
   have hF : volume.withDensity f = F := Measure.withDensity_rnDeriv_eq F volume hac
   have hF1 : F (Icc a b) = 1 := (prob_compl_eq_zero_iff measurableSet_Icc).1 hab
@@ -173,7 +173,7 @@ private lemma conv_apply_ge {F : Measure ℝ} [IsProbabilityMeasure F] {C : Set 
     (hB : MeasurableSet B) {c₀ : ℝ≥0∞}
     (hc₀ : ∀ s ∈ B, c₀ ≤ volume {x | x ∈ C ∧ s - x ∈ C}) :
     δ * δ * (c₀ * volume B) ≤ (F ∗ F) B := by
-  set S : Set (ℝ × ℝ) := (fun p ↦ p.1 + p.2) ⁻¹' B with hSdef
+  set S : Set (ℝ × ℝ) := (fun p ↦ p.1 + p.2) ⁻¹' B
   have hS : MeasurableSet S := measurable_add hB
   have hconv : (F ∗ F) B = (F.prod F) S := Measure.map_apply measurable_add hB
   have hmono : ((δ • volume.restrict C).prod (δ • volume.restrict C)) S ≤ (F.prod F) S := by
@@ -216,7 +216,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
     exact mul_le_mul' le_rfl (Measure.le_iff'.1 (Measure.restrict_mono hCA le_rfl) B)
   obtain ⟨η, hη, hball⟩ :=
     Metric.eventually_nhds_iff.1 (eventually_half_lt_measure_inter_vadd hCc hCpos)
-  set H := η / 2 with hH
+  set H := η / 2
   have hH0 : 0 < H := half_pos hη
   set I := Icc (t - H) (t + H) with hI
   have hover (s : ℝ) (hs : s ∈ I) : volume C / 2 < volume {x | x ∈ C ∧ s - x ∈ C} := by
@@ -305,7 +305,7 @@ theorem completelyMixable_two_mul_add_one_of_conv {F : Measure ℝ} [IsProbabili
     rfl
   have hdis : (F ∗ F) ⊗ₘ m.condKernel = m := hmfst ▸ Measure.disintegrate m m.condKernel
   obtain ⟨g, hg, hκ⟩ := exists_param m.condKernel
-  set U : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1) with hU
+  set U : Measure ℝ := volume.restrict (Ioo (0 : ℝ) 1)
   let P : Measure ((Fin (a + 1) → ℝ) × ℝ) := ρ.prod U
   let X : (Fin a × Bool) ⊕ Unit → (Fin (a + 1) → ℝ) × ℝ → ℝ :=
     Sum.elim (fun q ω ↦ if q.2 then ω.1 q.1.castSucc - g (ω.1 q.1.castSucc, ω.2)

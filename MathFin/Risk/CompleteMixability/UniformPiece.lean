@@ -13,7 +13,7 @@ public import MathFin.Risk.CompleteMixability.Average
 
 If a law `G` carried by an interval contains `q` times the uniform law on `[c - H, c + H]`, then
 `N` copies of `G` and one copy of any law `E` carried by an interval are jointly mixable for all
-large `N`. Nothing else is assumed about `G`.
+large `N`. No density bound is assumed.
 
 The construction, for `N = k + 4 s + 2` and `G = (k T + (4 s + 2) U) / N` with `U` the uniform law
 on `[c - H, c + H]`:
@@ -36,7 +36,8 @@ on `[c - H, c + H]`:
 
 This replaces the linear tilts of Shmalo's Proposition 3.1, whose complete mixability rests on
 Wang and Wang's criterion for monotone densities, and the measurable selection or weak limit his
-proof needs: every coupling here is an explicit map of four independent uniform variables and `E`.
+proof needs: before the random cyclic shift, every coupling here is an explicit map of four
+independent uniform variables and `E`.
 
 ## Main results
 

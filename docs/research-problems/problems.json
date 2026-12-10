@@ -1380,7 +1380,7 @@
           "date": "2026-12-09",
           "locator": "MathFin/Risk/CompleteMixability/LargeN.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof of the pinned statement, which settles the conflict between the two reports in favour of Shmalo's."
+          "finding": "Kernel-checked proof of the pinned statement: the absolutely continuous case of Shmalo's Theorem 1.1, so no absolutely continuous law on a bounded interval is a counterexample. The Yin-Zhu example was not read here, and the case of a nonzero absolutely continuous part is not formalised."
         }
       ],
       "review": {
@@ -1398,7 +1398,7 @@
           "Mutti-Semeraro 2309.17346 (symmetric Bernoulli minimal convex sums; text grepped, no resolution)",
           "Adversarial check 2026-11-19: killed provisionally by Shmalo (Thm 1.1–1.2); unrefereed, so recorded as resolution_reported."
         ],
-        "conclusion": "Solved: the pinned statement is proved in this repository, which settles the conflict between Yin-Zhu and Shmalo in favour of Shmalo.",
+        "conclusion": "Solved: the pinned statement is proved in this repository. That rules out any absolutely continuous counterexample; whether the Yin-Zhu example is one was not checked, since it was not read.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",

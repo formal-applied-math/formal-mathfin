@@ -35,17 +35,26 @@ the set:
   the vertices cyclically, `b j ↦ b (j + k)`: in barycentric coordinates the images of `x` add
   up to `b₀ + ⋯ + b_{n−1}`.
 
+On the line the uniform law on an interval is `n`-mixable for every `n ≥ 2`: `2` by reflection
+and `3` through three measure-preserving maps of the circle `ℝ/ℤ`. The file also carries joint
+mixability, a constant-sum coupling of possibly different laws, which the large-`n` theorem
+(`CompleteMixability/LargeN.lean`) builds on.
+
 Whether the uniform law on every convex body of `ℝᵈ` is `n`-mixable for all `n ≥ d + 1` is open
 (MF-OP-016, Wang 2015, Open Problem 5); the simplex result is its boundary case `n = d + 1` for
 simplices, and the frontier statement is `MathFinFrontier.uniform_convex_completelyMixable`.
 
 ## Main definitions
 
+* `JointlyMixable μ`: there is a coupling of the laws `μ i` with an a.s. constant sum.
 * `CompletelyMixable n μ`: there is a coupling of `n` copies of `μ` with an a.s. constant sum.
 * `simplexShift b k`: the affine map of an affine basis `b` sending `b j` to `b (j + k)`.
 
 ## Main results
 
+* `JointlyMixable.of_hasLaw`, `JointlyMixable.of_hasLaw_equiv`: random variables with the given
+  laws and an a.s. constant sum give a joint mix; `JointlyMixable.map_affine`: so does an affine
+  image of one.
 * `CompletelyMixable.of_measurePreserving`: measure-preserving maps with a constant sum give a
   complete mix.
 * `CompletelyMixable.add`, `CompletelyMixable.mul`: mixes concatenate.
@@ -55,6 +64,8 @@ simplices, and the frontier statement is `MathFinFrontier.uniform_convex_complet
   `2k`-completely mixable.
 * `completelyMixable_simplex`: the uniform law on a simplex with `n` vertices is
   `n`-completely mixable.
+* `completelyMixable_three_uniformIoc`, `completelyMixable_uniformIcc`: the uniform law on an
+  interval is `3`-, and `n`-completely mixable for every `n ≥ 2`.
 * `convexOrder_sum_of_completelyMixable`: the sum of a complete mix is below, in convex order,
   the sum of every other coupling of the same law.
 
@@ -270,7 +281,7 @@ lemma measurePreserving_of_preimage_eq (f : E →ᵃ[ℝ] E) (hf : Function.Bije
     exact (measurable_add_const _).aemeasurable
   have hr : r = 1 := by
     have h := congrArg (· C) hmap
-    simp only [Measure.map_apply hmeas hC, hfC, smul_apply, smul_eq_mul] at h
+    simp only [Measure.map_apply hmeas hC, hfC, Measure.smul_apply, smul_eq_mul] at h
     exact (ENNReal.mul_eq_right h0 htop).1 h.symm
   exact ⟨hmeas, by rw [hmap, hr, one_smul]⟩
 

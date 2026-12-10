@@ -18,7 +18,8 @@ all large `a` (`jointlyMixable_of_uniform_piece`). Splitting the pairs gives `2a
 `F`, and adding two such mixes gives the even numbers.
 
 The outline is Shmalo's; the step for laws with a uniform piece is proved differently
-(`UniformPiece.lean`).
+(`UniformPiece.lean`). His Theorem 1.1 says more than is proved here: it covers every law on a
+bounded interval with a nonzero absolutely continuous part, and gives an explicit threshold.
 
 ## Main results
 
@@ -54,8 +55,8 @@ private lemma conv_self_carried {F : Measure ℝ} [IsProbabilityMeasure F] {a b 
   rw [Measure.conv, Measure.map_apply measurable_add measurableSet_Icc.compl]
   exact ae_iff.1 hmem
 
-/-- **MF-OP-017, solved**: an absolutely continuous law carried by a bounded interval is
-`n`-completely mixable for all large `n`. -/
+/-- **An absolutely continuous law carried by a bounded interval is `n`-completely mixable for all
+large `n`** (Wang's Open Problem 7, MF-OP-017). The threshold is not explicit. -/
 theorem eventually_completelyMixable_of_absolutelyContinuous {F : Measure ℝ}
     [IsProbabilityMeasure F] (hac : F ≪ volume) {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :
     ∀ᶠ n in atTop, CompletelyMixable n F := by
