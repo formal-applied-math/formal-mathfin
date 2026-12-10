@@ -339,7 +339,8 @@ theorem impactCost_indicator_roundTrip :
 and nonnegative, yet it admits a round trip of negative cost. -/
 theorem not_noRoundTripManipulation_indicator : ¬ NoRoundTripManipulation indicatorKernel := by
   intro h
-  have := h 3 (fun i : Fin 3 ↦ ((i : ℕ) : ℝ)) injective_natCast_fin3 ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
+  have := h 3 (fun i : Fin 3 ↦ ((i : ℕ) : ℝ)) injective_natCast_fin3
+    ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
   rw [impactCost_indicator_roundTrip] at this
   norm_num at this
 
