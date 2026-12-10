@@ -312,7 +312,7 @@ theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope
     obtain ⟨K, hK1, hK2⟩ := (hev'.and hratio0).exists
     have hapos : 0 < (a + L) / 2 := hK2.trans_lt hK1
     refine absurd (hQ.leeSlope_sSup_le_of_eventually_impliedVol_sq_le hN hT hnn hS hI hbdd hapos
-      (by linarith) ?_) (by simp only [← hL]; linarith)
+      (by linarith) ?_) (not_le.2 (by linarith))
     filter_upwards [hev', hx0] with K hK hK0
     exact ((div_lt_iff₀ hK0).1 hK).le
 
