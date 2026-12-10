@@ -396,15 +396,14 @@ theorem scalarPicard_decay_reflection_lift {H : ℝ} (hH : 0 ≤ H) (ν : ℝ≥
       (Real.exp (-ν * t) * K t + _) = Real.exp (-ν * t) * (M t + K t)
     rw [hi]
     linarith
-  have hreg : IsRegulator hH F (lowerRegulator hH ν K) where
-    initial := by simp [lowerRegulator, decay, hK0]
-    monotone := lowerRegulator_monotone hH ν.coe_nonneg K (regulator_monotone M)
-    nonneg t := by
-      rw [hXeq]
-      show 0 ≤ Real.exp (-ν * t) * reflection M t
+  have hreg : IsRegulator hH F (lowerRegulator hH ν K) := by
+    refine ⟨?_, ?_, fun t ↦ ?_, fun a b hab hp ↦ ?_⟩
+    · simp [lowerRegulator, decay, hK0]
+    · exact lowerRegulator_monotone hH ν.coe_nonneg K (regulator_monotone M)
+    · rw [hXeq]
+      change 0 ≤ Real.exp (-ν * t) * reflection M t
       exact mul_nonneg (Real.exp_pos _).le (reflection_nonneg M t).2
-    flat a b hab hp := by
-      apply lowerRegulator_flat hH ν K a b hab
+    · apply lowerRegulator_flat hH ν K a b hab
       have he : K a = K b := regulator_flat M a b hab (by
         intro r hr
         have hh := hp r hr

@@ -329,7 +329,7 @@ theorem IsRegulator.eq_regulatorCM {H : ℝ} {hH : 0 ≤ H} {f k : C(HorizonTime
   · have hk0 : 0 ≤ k t := by
       have := hk.monotone (show (⟨0, le_rfl, hH⟩ : HorizonTime H) ≤ t from t.2.1)
       rwa [hk.initial] at this
-    show regulator f t ≤ k t
+    change regulator f t ≤ k t
     refine regulator_le f t hk0 fun s hs ↦ ?_
     have h := hk.nonneg s
     have := hk.monotone hs

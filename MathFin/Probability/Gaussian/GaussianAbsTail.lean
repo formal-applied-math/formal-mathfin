@@ -56,7 +56,7 @@ theorem gaussianReal_map_abs_real_Ici {v : ℝ≥0} {a : ℝ} (ha : 0 < a) :
       simp only [mem_preimage, mem_Ici, mem_Iic]
       constructor <;> intro h <;> linarith
     simpa only [he] using h
-  rw [map_measureReal_apply measurable_abs measurableSet_Ici]
+  rw [map_measureReal_apply continuous_abs.measurable measurableSet_Ici]
   have he : abs ⁻¹' Ici a = Ici a ∪ Iic (-a) := by
     ext x
     simp only [mem_preimage, mem_Ici, mem_union, mem_Iic, le_abs]
@@ -75,7 +75,7 @@ theorem gaussianReal_map_abs_real_Ici {v : ℝ≥0} {a : ℝ} (ha : 0 < a) :
 /-- The half-normal law charges every ray `[a, ∞)` with `a ≤ 0` fully. -/
 theorem gaussianReal_map_abs_real_Ici_of_nonpos (v : ℝ≥0) {a : ℝ} (ha : a ≤ 0) :
     ((gaussianReal 0 v).map abs).real (Ici a) = 1 := by
-  rw [map_measureReal_apply measurable_abs measurableSet_Ici]
+  rw [map_measureReal_apply continuous_abs.measurable measurableSet_Ici]
   have hp : abs ⁻¹' Ici a = univ := by
     ext x
     simp only [mem_preimage, mem_Ici, mem_univ, iff_true]

@@ -118,6 +118,7 @@ public import MathFin.Probability.Brownian.Wiener.WienerIntegralGaussian
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIto
+public import MathFin.Probability.Brownian.Wiener.WienerIntegralByParts
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
