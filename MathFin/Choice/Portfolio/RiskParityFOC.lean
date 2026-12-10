@@ -69,6 +69,11 @@ formalized here.
   `dᵀΣd = −∑ dᵢ² / (xᵢ yᵢ) ≤ 0`, so `d = 0` (`eq_of_riskContribution_eq_one`); a risk-parity
   portfolio rescales to such a solution.
 
+## References
+
+* [Maillard, Roncalli and Teïletche, *The properties of equally weighted risk contribution
+  portfolios*][MaillardRoncalliTeiletche2010], §2
+
 ## Tags
 
 risk parity, risk budgeting, log-barrier, equal risk contribution, Roncalli, first-order condition,
@@ -474,7 +479,7 @@ lemma exists_pos_riskContribution_eq_one [Nonempty ι] (hSg : Sg.PosDef) :
       · rw [Function.update_of_ne h]; exact Real.exp_pos _
     have hx : Function.update (fun i ↦ Real.exp (u i)) j (Real.exp (u j)) =
         fun i ↦ Real.exp (u i) := Function.update_eq_self j _
-    show logBarrierObj Finset.univ Sg (fun _ ↦ 1)
+    change logBarrierObj Finset.univ Sg (fun _ ↦ 1)
         (Function.update (fun i ↦ Real.exp (u i)) j (Real.exp (u j))) ≤ _
     rw [hx]
     exact hmin _ hy

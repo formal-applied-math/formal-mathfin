@@ -4238,3 +4238,28 @@ Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
+
+/-- info: 'MathFin.lagrangian_FOC_of_isMin' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.lagrangian_FOC_of_isMin
+
+/-- info: 'MathFin.existsUnique_isRiskParity_budget' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_isRiskParity_budget
+
+/-- info: 'MathFin.indep_iSup_of_purged' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.indep_iSup_of_purged
+
+/-- info: 'MathFin.prob_healthFactorV2_lt_one_le_kmvPD' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.prob_healthFactorV2_lt_one_le_kmvPD
+
+/-- info: 'MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff

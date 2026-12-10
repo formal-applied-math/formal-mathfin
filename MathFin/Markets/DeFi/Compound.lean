@@ -149,7 +149,7 @@ theorem exchangeRate_accrued_eq_mul_iff {cash borrows reserves totalSupply : ℝ
         exchangeRate cash borrows reserves totalSupply * g ↔
       (g - 1) * (cash - reserves + φ * borrows) = 0 := by
   unfold exchangeRate
-  rw [div_mul_eq_mul_div, div_left_inj' hS]
+  rw [div_mul_eq_mul_div, div_left_inj₀ hS]
   constructor <;> intro h <;> linear_combination (-1 : ℝ) * h
 
 /-- **Constant per-period rate: the exchange rate against the library's compounding.** At a

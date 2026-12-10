@@ -121,7 +121,7 @@ theorem one_sub_integral_div_le_prob_lt {f : Ω → ℝ} {D : ℝ} (hD : 0 < D) 
       _ ≤ _ := measureReal_union_le _ _
   have h2 : Q.real {ω | D ≤ f ω} ≤ (∫ ω, f ω ∂Q) / D := by
     rw [le_div_iff₀ hD]; linarith
-  show 1 - _ ≤ Q.real _
+  change 1 - _ ≤ Q.real _
   linarith
 
 section HealthFactor
@@ -167,7 +167,7 @@ theorem one_sub_div_le_prob_healthFactorV2_lt_one (hB : 0 < ∑ i ∈ s, B i)
     (integrable_bsTerminal (h i hi).Z_law _ _ _ _).mul_const _
   have hE : ∫ ω, ∑ i ∈ s, bsTerminal (C_0 i) (μ i) (σ i) T (Z i ω) * LT i ∂Q =
       ∑ i ∈ s, C_0 i * Real.exp (μ i * T) * LT i := by
-    rw [integral_finset_sum _ hint]
+    rw [integral_finsetSum _ hint]
     refine Finset.sum_congr rfl fun i hi ↦ ?_
     rw [integral_mul_const, expected_terminal_eq_forward (h i hi)]
   have hset : {ω | DeFi.Aave.healthFactorV2 s
@@ -179,7 +179,7 @@ theorem one_sub_div_le_prob_healthFactorV2_lt_one (hB : 0 < ∑ i ∈ s, B i)
   exact one_sub_integral_div_le_prob_lt hB
     (fun ω ↦ Finset.sum_nonneg fun i hi ↦ mul_nonneg
       (by have := (h i hi).S_0_pos; unfold bsTerminal; positivity) (hLT i hi))
-    (integrable_finset_sum _ hint)
+    (integrable_finsetSum _ hint)
 
 end HealthFactor
 
