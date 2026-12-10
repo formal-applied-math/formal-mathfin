@@ -136,7 +136,7 @@ theorem integralProcess_ae_eq_wiener (hB : IsPreBrownianReal B μ) (hBm : ∀ s,
     (hasDerivAt_expKernel ν G) (by fun_prop) t, hB.eval_zero_ae_eq_zero] with ω h1 h0
   have hI : ∫ s in (0 : ℝ)..(t : ℝ), ν * Real.exp (ν * s) * (G * B s.toNNReal ω) =
       ∫ s in (0 : ℝ)..(t : ℝ), G * ν * Real.exp (ν * s) * B s.toNNReal ω :=
-    intervalIntegral.integral_congr fun s _ ↦ by simp only; ring
+    intervalIntegral.integral_congr fun s _ ↦ by ring
   rw [h1]
   simp only [integralProcess, h0, sub_zero]
   rw [hI]
