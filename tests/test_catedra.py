@@ -4,6 +4,7 @@ stated problem has a comparator config (docs/specs/2026-11-20-catedra-design.md)
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -205,6 +206,12 @@ def test_the_brief_asks_for_the_report_and_the_comment():
     assert "gh issue view 900" in text and str(c.REPORT) in text and str(c.COMMENT) in text
     assert "Prover chair, model: claude-sonnet-5-5." in text
     assert all(o in text for o in c.OUTCOMES)
+    assert "On a library issue" in text and "catedra status" not in text
+    rec = c.brief({"target": "MF-OP-017", "issue": 553, "chair": "prover", "title": "t",
+                   "why": "pinned"}, "m")
+    assert "catedra status MF-OP-017" in rec and "On a library issue" not in rec
+    for chair in ("formalizer", "prover"):                     # the section the brief points at
+        assert "## On a library issue" in Path(f".claude/agents/{chair}.md").read_text()
 
 
 def test_log_appends_a_checked_row(tmp_path, monkeypatch):

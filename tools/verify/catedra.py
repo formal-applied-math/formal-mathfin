@@ -261,7 +261,8 @@ def brief(item: dict, model: str) -> str:
     """The task a headless chair is given. The chair's own rules are its agent file
     (`.claude/agents/<chair>.md`); this adds only what a runner run needs."""
     issue = f"#{item['issue']}" if item.get("issue") else "(no issue)"
-    record = ("" if item["target"].startswith("#") else
+    record = (" It is a library issue, not a catalogue record: follow your agent file's section "
+              "\"On a library issue\"." if item["target"].startswith("#") else
               f" It is the catalogue record {item['target']}: read it with "
               f"`python3 -m tools.verify.catedra status {item['target']}`.")
     return f"""Work issue {issue}, "{item['title']}", as the cátedra's {item['chair']}.{record}

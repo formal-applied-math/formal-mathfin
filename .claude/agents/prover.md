@@ -1,6 +1,6 @@
 ---
 name: prover
-description: The cátedra's Prover. Proves a pinned, refereed open-problem statement in MathFin/, lemma by lemma, and delivers it through the comparator. Use on a record whose next chair is the prover.
+description: The cátedra's Prover. Proves a pinned, refereed open-problem statement in MathFin/, lemma by lemma, and delivers it through the comparator; or proves the MathFinFrontier/ statement of a ready library issue. Use on a record whose next chair is the prover, or a library issue whose node has a stated theorem.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch
 model: sonnet
 ---
@@ -34,6 +34,15 @@ the record has a `resolution_claim` source.
 Check Lean only with `scripts/lean-check-shared.sh <file>` (one Lean process on this box, ever),
 and confirm on CI (`gh workflow run lean-build.yml --ref <branch>`). Proofs follow the house
 style in CLAUDE.md: no `sorry`, `admit`, `native_decide`; automation is a scout, not an author.
+
+## On a library issue
+
+The statement is the `MathFinFrontier` theorem that the issue's node names in its `lean` field
+(`docs/blueprint_frontier.toml`). Prove it in `MathFin/` under a name of its own, with the same
+statement; there is no comparator and no `Catedra/` step. Delivery: tag the theorem in
+`MathFin/Blueprint.lean` under the node's label, delete the frontier entry and the `MathFinFrontier`
+statement, add the corpus entry the issue's acceptance criteria ask for, and close the issue on
+merge.
 
 ## On failure
 
