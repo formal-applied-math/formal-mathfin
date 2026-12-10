@@ -198,9 +198,17 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
       have hsucc : poissonMartingale K g (n + 1) = fun ω ↦ poissonMartingale K g n ω
           + (g (ω (n + 1)) - (transitionMatrix K *ᵥ g) (ω n)) := by
         funext ω; rw [← poissonMartingale_succ_sub]; ring
-      rw [hsucc, integral_add (hint n).integrableOn
-        (((hψ g (n + 1)).sub (hψ _ n)).integrableOn), integral_sub (hψ g (n + 1)).integrableOn
-        (hψ _ n).integrableOn, setIntegral_step K init n B g]
+      have e1 := integral_add (μ := μ.restrict (frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B))
+        (f := fun ω ↦ poissonMartingale K g n ω)
+        (g := fun ω ↦ g (ω (n + 1)) - (transitionMatrix K *ᵥ g) (ω n))
+        (hint n).integrableOn ((hψ g (n + 1)).sub (hψ _ n)).integrableOn
+      have e2 := integral_sub (μ := μ.restrict (frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B))
+        (f := fun ω ↦ g (ω (n + 1))) (g := fun ω ↦ (transitionMatrix K *ᵥ g) (ω n))
+        (hψ g (n + 1)).integrableOn (hψ _ n).integrableOn
+      rw [hsucc]
+      show _ = ∫ x in frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B,
+        (poissonMartingale K g n x + (g (x (n + 1)) - (transitionMatrix K *ᵥ g) (x n))) ∂μ
+      rw [e1, e2, setIntegral_step K init n B g]
       try ring
     · refine Finset.sum_congr rfl fun k hk ↦ ?_
       have := Finset.mem_range.1 hk
