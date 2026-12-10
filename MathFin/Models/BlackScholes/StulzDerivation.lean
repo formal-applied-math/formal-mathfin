@@ -153,6 +153,7 @@ theorem integral_esscher_indicator {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) (c : ℝ) {E 
   rw [← integral_indicator_one hE', ← integral_esscher_bivariateNormalLaw hρ c
     ({q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E}.indicator 1)]
   refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
+  beta_reduce
   congr 1
   have e : (p.1 - c + c, p.2 - ρ * c + ρ * c) = p := by simp
   have hmem : (p.1 - c, p.2 - ρ * c) ∈ {q : ℝ × ℝ | (q.1 + c, q.2 + ρ * c) ∈ E} ↔ p ∈ E := by
@@ -697,9 +698,17 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
       bs_call_formula (⟨⟨hS, hσ, hT, hW⟩, hK⟩ : BSCallHyp P S K r σ T W)
   have hA := integrable_bsTerminal hW₁ S1 r σ1 T
   have hB := integrable_bsTerminal hW₂ S2 r σ2 T
-  have ia := ((hA.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
-  have ib := ((hB.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
-  have im := (((hA.sup hB).sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have ia : Integrable (fun ω ↦ Real.exp (-(r * T)) *
+      max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0) P :=
+    ((hA.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have ib : Integrable (fun ω ↦ Real.exp (-(r * T)) *
+      max (bsTerminal S2 r σ2 T (W₂ ω) - K) 0) P :=
+    ((hB.sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have im : Integrable (fun ω ↦ Real.exp (-(r * T)) *
+      max (max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0) P :=
+    (((hA.sup hB).sub' (integrable_const K)).pos_part).const_mul (Real.exp (-(r * T)))
+  have iab : Integrable (fun ω ↦ Real.exp (-(r * T)) * max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0
+      + Real.exp (-(r * T)) * max (bsTerminal S2 r σ2 T (W₂ ω) - K) 0) P := ia.add ib
   have hpt (ω : Ω) : Real.exp (-(r * T)) *
         max (min (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0
       = (Real.exp (-(r * T)) * max (bsTerminal S1 r σ1 T (W₁ ω) - K) 0
@@ -717,7 +726,7 @@ theorem stulz_call_min_price {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
           max (max (bsTerminal S1 r σ1 T (W₁ ω)) (bsTerminal S2 r σ2 T (W₂ ω)) - K) 0) ∂P :=
         integral_congr_ae (ae_of_all _ hpt)
     _ = stulzCallMin S1 S2 K r r r σ1 σ2 ρ T := by
-        rw [integral_sub (ia.add ib) im, integral_add ia ib, hcall hS1 hσ1 hW₁,
+        rw [integral_sub iab im, integral_add ia ib, hcall hS1 hσ1 hW₁,
           hcall hS2 hσ2 hW₂, hmax]
         linarith
 
