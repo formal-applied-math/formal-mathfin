@@ -35,6 +35,9 @@ Together they give that `t ↦ ∫_{(0,t]} H dÑ` is a martingale for the past f
 * `condExp_levySlabIntegral_eq_zero`: `𝔼[∫_{(a,c]} H dÑ | 𝓕_a] = 0`.
 * `levySlabIntegral_add`: the slab integrals add.
 * `martingale_levyIntegralProcess`: `t ↦ ∫_{(0,t]} H dÑ` is a `Martingale` for `N.pastFiltration`.
+* `norm_levySlabIntegral_le`: the slab integral does not increase the `L²` norm.
+* `martingale_levyIntegralProcess_eLpNorm_le`: that martingale has `L²` norm at most
+  `‖∫ H dÑ‖ = ‖H‖` at every time.
 * `jumpQV_clipSimple`: the realized jump quadratic variation on `(0, T]` of a simple integrand.
 * `integral_jumpQV_clipSimple`: its mean is `𝔼[(∫_{(0,T]} V dÑ)²]`.
 
@@ -259,6 +262,34 @@ theorem martingale_levyIntegralProcess (N : PoissonRandomMeasure P ν) (H : levy
     condExp_add (hint 0 i) (hint (max 0 i) j) (N.pastFiltration i), hA, hB,
     levyIntegralProcess_ae_eq N H i] with ω h1 h2 h3 h4 h5
   rw [h1, h2, Pi.add_apply, h3, h4, Pi.zero_apply, add_zero, h5]
+
+/-- **Truncation to a time slab does not increase the `L²` norm**: `‖∫_{(a,c]} H dÑ‖ ≤ ‖H‖`
+for every `H` in the closure. It holds on simple integrands (`norm_intAssembly_clipSimple_le`)
+and passes to the closure by density. -/
+theorem norm_levySlabIntegral_le (N : PoissonRandomMeasure P ν) (a c : ℝ) (H : levyClosure N) :
+    ‖levySlabIntegral N a c H‖ ≤ ‖H‖ := by
+  refine (embCorestrict_denseRange N).induction_on
+    (p := fun H ↦ ‖levySlabIntegral N a c H‖ ≤ ‖H‖) H
+    (isClosed_le (levySlabIntegral N a c).continuous.norm continuous_norm) fun V ↦ ?_
+  show ‖levySlabIntegral N a c (embCorestrict N V)‖ ≤ ‖embCorestrict N V‖
+  rw [levySlabIntegral_embCorestrict, ← Submodule.norm_coe]
+  exact norm_intAssembly_clipSimple_le N a c V
+
+/-- **The compensated-Poisson integral is an `L²`-bounded martingale in time.** For every `H` in
+the `L²` closure of the marked simple integrands, `t ↦ ∫_{(0,t]} H dÑ` is a martingale for the past
+filtration of `N` (`martingale_levyIntegralProcess`) whose `L²` norm at every time is at most the
+`L²` norm of the whole integral `∫ H dÑ`, which by the Itô–Lévy isometry (`itoLevyIntegralL2_norm`)
+is `‖H‖`. -/
+theorem martingale_levyIntegralProcess_eLpNorm_le (N : PoissonRandomMeasure P ν)
+    (H : levyClosure N) :
+    Martingale (levyIntegralProcess N H) N.pastFiltration P ∧
+      ∀ t, eLpNorm (levyIntegralProcess N H t) 2 P ≤ ENNReal.ofReal ‖itoLevyIntegralL2 N H‖ :=
+  ⟨martingale_levyIntegralProcess N H, fun t ↦ by
+    rw [eLpNorm_congr_ae (levyIntegralProcess_ae_eq N H t)]
+    calc eLpNorm (⇑(levySlabIntegral N 0 t H)) 2 P = ENNReal.ofReal ‖levySlabIntegral N 0 t H‖ := by
+          rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top _)]
+      _ ≤ _ := ENNReal.ofReal_le_ofReal
+          ((norm_levySlabIntegral_le N 0 t H).trans_eq (itoLevyIntegralL2_norm N H).symm)⟩
 
 /-- A square of a slab-indicator product is the indicator of the squared function. -/
 lemma indicator_mul_sq {α : Type*} (S : Set α) (f : α → ℝ) (z : α) :

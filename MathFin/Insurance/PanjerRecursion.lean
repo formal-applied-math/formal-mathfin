@@ -5,7 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Jumps.CompoundSum
+public import MathFin.Probability.Jumps.CompoundPoissonMoments
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.RingTheory.PowerSeries.Derivative
@@ -67,6 +68,11 @@ formalized.
 * `measureReal_compoundSum_of_isCompoundPoisson`, `measureReal_compoundSum_poisson`,
   `measureReal_compoundSum_poisson_zero`: the compound Poisson law, its recursion and
   `g(0) = e^{-λ}`.
+* `hasSum_mul_of_recursion`: a recursion `s g(s) = Λ ∑_{j=1}^{s} a(j) g(s − j)` sums to the mean
+  `∑ₛ s g(s) = Λ ∑ a`, by the Cauchy product.
+* `hasSum_mul_measureReal_compoundSum_poisson`: in the compound Poisson model with integrable claims
+  in `ℕ` and `f(0) = 0`, `𝔼[∑_{i<N} Xᵢ] = ∑ₛ s P(∑_{i<N} Xᵢ = s)`: the compound Poisson recursion
+  summed over `s` gives `Λ 𝔼[X₀]`, which is Wald's mean.
 
 ## References
 
@@ -508,5 +514,126 @@ theorem measureReal_compoundSum_poisson_zero {Λ : NNReal} (h : IsCompoundPoisso
   exact compoundMass_poisson_zero (f := fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) hf0 Λ
 
 end Law
+
+/-! ### The mean of Panjer's law is Wald's mean -/
+
+/-- **Summing a recursion of Panjer's shape gives the mean.** Let `a ≥ 0` with `a 0 = 0` sum to `A`
+and let the mass function `g ≥ 0` sum to `1`. If `s g(s) = Λ ∑_{j=1}^{s} a(j) g(s − j)` for `s ≥ 1`,
+then `s g(s)` is the `s`-th antidiagonal term of `Λ (a * g)`, a Cauchy product, so
+`∑ₛ s g(s) = Λ A`. -/
+lemma hasSum_mul_of_recursion {a g : ℕ → ℝ} {A Λ : ℝ} (ha : ∀ n, 0 ≤ a n) (hg : ∀ n, 0 ≤ g n)
+    (ha0 : a 0 = 0) (hA : HasSum a A) (hB : HasSum g 1)
+    (hrec : ∀ s : ℕ, 0 < s → (s : ℝ) * g s = Λ * ∑ j ∈ Finset.Icc 1 s, a j * g (s - j)) :
+    HasSum (fun s : ℕ ↦ (s : ℝ) * g s) (Λ * A) := by
+  have hanorm : Summable fun n ↦ ‖a n‖ :=
+    hA.summable.congr fun n ↦ (Real.norm_of_nonneg (ha n)).symm
+  have hgnorm : Summable fun n ↦ ‖g n‖ :=
+    hB.summable.congr fun n ↦ (Real.norm_of_nonneg (hg n)).symm
+  have hcs : HasSum (fun n ↦ ∑ kl ∈ Finset.antidiagonal n, a kl.1 * g kl.2) (A * 1) := by
+    have := (summable_norm_sum_mul_antidiagonal_of_summable_norm hanorm hgnorm).of_norm.hasSum
+    rwa [← tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hanorm hgnorm, hA.tsum_eq,
+      hB.tsum_eq] at this
+  have hfun : (fun s : ℕ ↦ (s : ℝ) * g s)
+      = fun n ↦ Λ * ∑ kl ∈ Finset.antidiagonal n, a kl.1 * g kl.2 := by
+    funext n
+    rcases n.eq_zero_or_pos with rfl | hn
+    · simp [ha0]
+    · rw [hrec n hn]
+      congr 1
+      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun x y ↦ a x * g y) n]
+      refine Finset.sum_subset ?_ fun j hj hj' ↦ ?_
+      · intro j hj
+        simp only [Finset.mem_Icc, Finset.mem_range] at hj ⊢
+        omega
+      · have : j = 0 := by
+          simp only [Finset.mem_Icc, Finset.mem_range] at hj hj'
+          omega
+        simp [this, ha0]
+  rw [hfun, show Λ * A = Λ * (A * 1) by ring]
+  exact hcs.mul_left Λ
+
+section Mean
+
+open MeasureTheory ProbabilityTheory
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- **A function of a variable in `ℕ` is a series over its mass function.** For a measurable
+`K : Ω → ℕ` and `f : ℕ → ℝ` with `f ∘ K` integrable, `𝔼[f(K)] = ∑ₙ f(n) P(K = n)`, as a convergent
+series. -/
+lemma hasSum_mul_measureReal_of_measurable_nat {K : Ω → ℕ} (hK : Measurable K) {f : ℕ → ℝ}
+    (hf : Integrable (fun ω ↦ f (K ω)) μ) :
+    HasSum (fun n : ℕ ↦ f n * μ.real {ω | K ω = n}) (∫ ω, f (K ω) ∂μ) := by
+  have hfν : Integrable f (μ.map K) :=
+    (integrable_map_measure (measurable_of_countable f).aestronglyMeasurable
+      hK.aemeasurable).2 hf
+  have hsum := hasSum_integral_measure (μ := fun a : ℕ ↦ (μ.map K) {a} • Measure.dirac a)
+    (f := f) (by rwa [Measure.sum_smul_dirac])
+  rw [Measure.sum_smul_dirac,
+    integral_map hK.aemeasurable (measurable_of_countable f).aestronglyMeasurable] at hsum
+  simp only [integral_smul_measure, integral_dirac] at hsum
+  convert hsum using 2 with n
+  rw [Measure.map_apply hK (measurableSet_singleton n), smul_eq_mul, mul_comm, measureReal_def]
+  rfl
+
+/-- **The same for a real variable in `ℕ` almost surely**, the mass function read at `Y = n`. -/
+lemma hasSum_mul_measureReal_of_ae_nat {Y : Ω → ℝ} (hY : Measurable Y)
+    (hnat : ∀ᵐ ω ∂μ, ∃ k : ℕ, Y ω = k) {f : ℕ → ℝ}
+    (hf : Integrable (fun ω ↦ f ⌊Y ω⌋₊) μ) :
+    HasSum (fun n : ℕ ↦ f n * μ.real {ω | Y ω = n}) (∫ ω, f ⌊Y ω⌋₊ ∂μ) := by
+  have hset (n : ℕ) : μ.real {ω | ⌊Y ω⌋₊ = n} = μ.real {ω | Y ω = n} :=
+    measureReal_congr (Filter.eventuallyEqSet_iff.2 (by
+      filter_upwards [hnat] with ω ⟨k, hk⟩
+      simp [hk]))
+  simpa only [hset] using hasSum_mul_measureReal_of_measurable_nat
+    (K := fun ω ↦ ⌊Y ω⌋₊) (Nat.measurable_floor.comp hY) hf
+
+/-- **The mean of a variable in `ℕ` is the first moment of its mass function**:
+`𝔼[Y] = ∑ₙ n P(Y = n)` for an integrable `Y` with values in `ℕ` almost surely. -/
+lemma hasSum_natCast_mul_measureReal {Y : Ω → ℝ} (hY : Measurable Y)
+    (hnat : ∀ᵐ ω ∂μ, ∃ k : ℕ, Y ω = k) (hint : Integrable Y μ) :
+    HasSum (fun n : ℕ ↦ (n : ℝ) * μ.real {ω | Y ω = n}) (∫ ω, Y ω ∂μ) := by
+  have hfl : (fun ω ↦ ((⌊Y ω⌋₊ : ℕ) : ℝ)) =ᵐ[μ] Y := by
+    filter_upwards [hnat] with ω ⟨k, hk⟩
+    simp [hk]
+  have := hasSum_mul_measureReal_of_ae_nat hY hnat (f := fun n : ℕ ↦ (n : ℝ)) (hint.congr hfl.symm)
+  rwa [integral_congr_ae hfl] at this
+
+variable {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
+
+/-- **The mean of Panjer's law is Wald's mean.** In the compound Poisson model with integrable
+claims in `ℕ` of no size `0`, the aggregate loss has `𝔼[∑_{i<N} Xᵢ] = ∑ₛ s P(∑_{i<N} Xᵢ = s)`: the
+mean of its mass function. Summing the compound Poisson recursion
+`s g(s) = Λ ∑_{j=1}^{s} j f(j) g(s − j)` (`measureReal_compoundSum_poisson`) over `s` is a Cauchy
+product, so the series is `Λ ∑ⱼ j f(j) = Λ 𝔼[X₀]`; Wald's identity
+(`IsCompoundPoisson.integral_compoundSum`) says that this is `𝔼[∑_{i<N} Xᵢ]`. -/
+theorem hasSum_mul_measureReal_compoundSum_poisson {Λ : NNReal} (h : IsCompoundPoisson μ Λ N X)
+    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)
+    (hX0 : μ {ω | X 0 ω = 0} = 0) (hX : Integrable (X 0) μ) :
+    HasSum (fun s : ℕ ↦ (s : ℝ) * μ.real {ω | compoundSum N X ω = s})
+      (∫ ω, compoundSum N X ω ∂μ) := by
+  have hfl (i : ℕ) : ∀ᵐ ω ∂μ, X i ω = (⌊X i ω⌋₊ : ℝ) := by
+    filter_upwards [hnat i] with ω ⟨k, hk⟩
+    rw [hk, Nat.floor_natCast]
+  have hSnat : ∀ᵐ ω ∂μ, ∃ k : ℕ, compoundSum N X ω = k := by
+    filter_upwards [ae_all_iff.2 hfl] with ω hω
+    refine ⟨∑ i ∈ Finset.range (N ω), ⌊X i ω⌋₊, ?_⟩
+    rw [compoundSum, Nat.cast_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ hω i
+  have hSm : Measurable (compoundSum N X) :=
+    measurable_sum_range_prod.comp (hN.prodMk (measurable_pi_iff.2 hXm))
+  have hmass : HasSum (fun s : ℕ ↦ μ.real {ω | compoundSum N X ω = s}) 1 := by
+    simpa [integral_const] using hasSum_mul_measureReal_of_ae_nat hSm hSnat
+      (f := fun _ ↦ (1 : ℝ)) (integrable_const _)
+  rw [h.integral_compoundSum hX]
+  refine hasSum_mul_of_recursion (a := fun j : ℕ ↦ (j : ℝ) * μ.real {ω | X 0 ω = j})
+    (fun _ ↦ mul_nonneg (Nat.cast_nonneg _) measureReal_nonneg) (fun _ ↦ measureReal_nonneg)
+    (by simp) (hasSum_natCast_mul_measureReal (hXm 0) (hnat 0) hX) hmass fun s hs ↦ ?_
+  have hs0 : (s : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hs.ne'
+  rw [measureReal_compoundSum_poisson h hN hXm hnat hX0 hs, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  field_simp <;> ring
+
+end Mean
 
 end MathFin

@@ -52,6 +52,7 @@ Only these equations are proved. The bond price `𝔼[exp(−∫₀ᵀ r_s ds)]`
 * `hasDerivAt_cirBondB`: `B' = 1 − κB − ½σ²B²` at every `T`, for `κ² + 2σ² > 0`.
 * `cirBondA_zero`: `A(0) = 0`.
 * `hasDerivAt_cirBondA`: `A' = −κθB` at every `T`, for `σ ≠ 0`.
+* `hasDerivAt_cirBond_riccati`: the two together, the Riccati system.
 * `hasDerivAt_neg_log_cirBondPrice`: the CIR forward curve, for `σ ≠ 0`.
 
 ## References
@@ -159,6 +160,14 @@ theorem hasDerivAt_cirBondA (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T : ℝ) 
   field_simp
   linear_combination κ * θ * (1 - Real.exp (cirGamma κ σ * T)) * hγ
 
+/-- **The CIR loadings solve the Riccati system** `B' = 1 − κB − ½σ²B²`, `A' = −κθB` (for
+`σ ≠ 0`), the system an affine bond price `exp(A − B r)` must satisfy
+(`affineBondPrice_solves_pde`). -/
+theorem hasDerivAt_cirBond_riccati (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T : ℝ) :
+    HasDerivAt (cirBondB κ σ) (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) T ∧
+      HasDerivAt (cirBondA κ θ σ) (-(κ * θ) * cirBondB κ σ T) T :=
+  ⟨hasDerivAt_cirBondB (by positivity) T, hasDerivAt_cirBondA κ θ hσ T⟩
+
 /-- The affine form of the CIR bond price at the short rate `r₀`: `P(0, T) = exp(A(T) − B(T) r₀)`
 with the loadings `cirBondA`, `cirBondB`. That it is the expectation `𝔼[exp(−∫₀ᵀ r_s ds)]` of the
 CIR process is not proved. -/
@@ -173,8 +182,8 @@ theorem hasDerivAt_neg_log_cirBondPrice (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0
     HasDerivAt (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
       (κ * θ * cirBondB κ σ T
         + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T := by
-  have hH := ((hasDerivAt_cirBondB (κ := κ) (σ := σ) (by positivity) T).mul_const r₀).sub
-    (hasDerivAt_cirBondA κ θ hσ T)
+  obtain ⟨hB, hA⟩ := hasDerivAt_cirBond_riccati κ θ hσ T
+  have hH := (hB.mul_const r₀).sub hA
   have hfun : (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))
       = fun s ↦ -Real.log (Real.exp (-(cirBondB κ σ s * r₀ - cirBondA κ θ σ s))) := by
     funext s

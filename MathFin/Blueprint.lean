@@ -775,12 +775,14 @@ attribute [blueprint "thm:compensated-poisson-integral"
   (statement := /-- Against a Poisson random measure $N$ with mark-intensity $\nu$, every $H$ in the
   $L^2$ closure of the marked simple integrands gives a process $t \mapsto \int_{(0,t]} H\,d\tilde N$
   that is an $L^2$ martingale for the past filtration of $N$ (`martingale_levyIntegralProcess`),
-  with mean zero and conditionally mean-zero increments over $(s,t]$. For a marked simple integrand
-  the realized jump quadratic variation $\int_{(0,T]\times E} H^2\,dN$ has mean
-  $\mathbb E[(\int_{(0,T]} H\,d\tilde N)^2]$ and its difference from $\int H^2\,d\hat\nu$ has
-  mean zero (`integral_jumpQV_clipSimple`, `integral_jumpQV_sub_compensator`). The quadratic
-  variation is not stated for a general $H$ of the closure. -/)]
-  MathFin.martingale_levyIntegralProcess
+  with mean zero and conditionally mean-zero increments over $(s,t]$, and its $L^2$ norm at every
+  time is at most $\|\int H\,d\tilde N\|_{L^2} = \|H\|$, the norm in the Itô–Lévy isometry
+  (`itoLevyIntegralL2_norm`). For a marked simple integrand the realized jump quadratic variation
+  $\int_{(0,T]\times E} H^2\,dN$ has mean $\mathbb E[(\int_{(0,T]} H\,d\tilde N)^2]$ and its
+  difference from $\int H^2\,d\hat\nu$ has mean zero (`integral_jumpQV_clipSimple`,
+  `integral_jumpQV_sub_compensator`). The quadratic variation is not stated for a general $H$ of
+  the closure. -/)]
+  MathFin.martingale_levyIntegralProcess_eLpNorm_le
 
 attribute [blueprint "thm:poisson-interarrival-iid"
   (title := "Poisson interarrivals are iid exponential")
@@ -946,6 +948,15 @@ attribute [blueprint "thm:stiemke"
   engine of the finite-space fundamental theorem: applied to the gains subspace it yields
   the equivalent martingale measure. -/)]
   MathFin.exists_pos_dual_of_disjoint_stdSimplex
+
+attribute [blueprint "thm:isometry-extension"
+  (title := "An isometry on a dense subspace extends to the closure")
+  (statement := /-- If a linear map $f$ is a pointwise isometry along a linear map $e$ of dense
+  range, $\|f x\| = \|e x\|$, then its norm-continuous extension along $e$ is an isometry on
+  the whole completion: $\|\bar f y\| = \|y\|$. The shared kernel of every $L^2$ isometry by
+  density in the library: the Wiener integral, the Itô integral and the Itô–Lévy integral
+  against a compensated Poisson random measure. -/)]
+  LinearMap.norm_extendOfNorm_eq_of_isometry
 
 -- ===== statistics: Statistics =====
 
@@ -2180,16 +2191,35 @@ attribute [blueprint "thm:black76-caplet"
   $P(0,T_1)\,\delta\,[F\Phi(d_1) - K\Phi(d_2)]$. -/)]
   MathFin.Contracts.value_caplet_black76
 
+attribute [blueprint "thm:affine-bond-pde"
+  (title := "Affine bond prices solve the term-structure equation")
+  (statement := /-- In a one-factor affine short-rate model with drift $\kappa(\theta - r)$ and
+  variance $\alpha + \beta r$, if the loadings satisfy the Riccati equations
+  $A' = -\kappa\theta B + \tfrac12\alpha B^2$ and $B' = 1 - \kappa B - \tfrac12\beta B^2$ at
+  $\tau$, then $u(\tau, r) = \exp(A(\tau) - B(\tau)r)$ satisfies $-\partial_\tau u +
+  \kappa(\theta - r)\partial_r u + \tfrac12(\alpha + \beta r)\partial_r^2 u - ru = 0$ at
+  $(\tau, r)$. That the Riccati system characterises the bond price (Duffie--Kan) is not
+  proved. -/)]
+  MathFin.affineBondPrice_solves_pde
+
 attribute [blueprint "thm:cir-bond-loadings"
-  (title := "CIR bond-price loadings and forward curve")
+  (title := "CIR bond-price loadings")
   (statement := /-- The closed-form CIR loadings $A$ and $B$ of the affine bond price
   $P(0,T) = \exp(A(T) - B(T)r_0)$ solve the Riccati system $B' = 1 - \kappa B - \tfrac12\sigma^2B^2$,
-  $A' = -\kappa\theta B$ (`hasDerivAt_cirBondB`, `hasDerivAt_cirBondA`), and for $\sigma \ne 0$
-  the instantaneous forward rate $f(0,T) = -\partial_T\log P(0,T)$ is
-  $\kappa\theta B(T) + (1 - \kappa B(T) - \tfrac12\sigma^2B(T)^2)\,r_0$. The bond price is the
-  affine closed form, checked against its equations; that it is the expectation of
-  $\exp(-\int_0^T r)$ for the CIR process is not proved. -/)]
-  MathFin.hasDerivAt_neg_log_cirBondPrice
+  $A' = -\kappa\theta B$, for $\sigma \ne 0$. They give the instantaneous forward rate
+  $f(0,T) = -\partial_T\log P(0,T) = \kappa\theta B(T) + (1 - \kappa B(T) -
+  \tfrac12\sigma^2B(T)^2)\,r_0$ (`hasDerivAt_neg_log_cirBondPrice`). The bond price is the affine
+  closed form, checked against its equations; that it is the expectation of $\exp(-\int_0^T r)$
+  for the CIR process is not proved. -/)]
+  MathFin.hasDerivAt_cirBond_riccati
+
+attribute [blueprint "thm:cir-bond-pde"
+  (title := "The CIR bond price solves the CIR term-structure equation")
+  (statement := /-- For $\sigma \ne 0$, $u(\tau, r) = \exp(A(\tau) - B(\tau)r)$ with the CIR
+  loadings satisfies $-\partial_\tau u + \kappa(\theta - r)\partial_r u +
+  \tfrac12\sigma^2r\,\partial_r^2 u - ru = 0$: the affine equation with $(\alpha, \beta) =
+  (0, \sigma^2)$, as the Vasicek bond price is the instance $(\sigma^2, 0)$. -/)]
+  MathFin.cirBondPrice_solves_pde
 
 attribute [blueprint "thm:cms-convexity-adjustment"
   (title := "CMS convexity adjustment in the linear terminal swap-rate model")
@@ -2331,6 +2361,16 @@ attribute [blueprint "thm:panjer-recursion"
   the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
   (`MathFin.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
   MathFin.measureReal_compoundSum_panjer
+
+attribute [blueprint "thm:panjer-mean"
+  (title := "The mean of Panjer's law is Wald's mean")
+  (statement := /-- In the compound Poisson model, with i.i.d. integrable claims $X_i$ in
+  $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, the aggregate loss $S = \sum_{i<N} X_i$ has
+  $\mathbb E[S] = \sum_s s\,P(S = s)$. The compound Poisson recursion
+  $s\,g(s) = \Lambda\sum_{j=1}^{s} j f(j)\,g(s-j)$ summed over $s$ is a Cauchy product, so the
+  series is $\Lambda\,\mathbb E[X_0]$, which is $\mathbb E[S]$ by Wald's identity. The mean
+  only; the variance is not derived this way. -/)]
+  MathFin.hasSum_mul_measureReal_compoundSum_poisson
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")
@@ -3300,16 +3340,6 @@ attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
   permanent propagator is an interpretation, not a theorem; the multi-period Kyle impact is not
   covered. -/)]
   MathFin.kyleEquilibrium_noPriceManipulation
-
-attribute [blueprint "thm:compound-exchange-rate-bridge"
-  (title := "Compound's exchange rate against the borrow index")
-  (statement := /-- When the pool's borrows accrue at the borrow index (growth $g$), cash and
-  supply are fixed and a fraction $\varphi$ of the interest goes to reserves, the cToken exchange
-  rate grows by exactly the index factor $g$ iff $g = 1$ or $\text{cash} - \text{reserves} +
-  \varphi\cdot\text{borrows} = 0$; otherwise it is the index mixed with idle cash. The exchange
-  rate is therefore not in general the money-market account at the borrow rate; this records where
-  the two differ. -/)]
-  MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff
 
 attribute [blueprint "thm:black-cox-default"
   (title := "Black–Cox first-passage default")

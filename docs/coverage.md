@@ -152,6 +152,12 @@ and the integral up to `t` is `𝓕_t`-measurable on the closure, so `t ↦ ∫_
 `Martingale` for `N.pastFiltration` for every `H` in `levyClosure N`; and for a marked simple
 integrand the realized jump quadratic variation on `(0, T]` has mean `𝔼[(∫_{(0,T]} V dÑ)²]`.
 
+The martingale is bounded in `L²` by the isometry norm: `‖∫_{(0,t]} H dÑ‖₂ ≤ ‖itoLevyIntegralL2 H‖ = ‖H‖`
+(`norm_levySlabIntegral_le`, `itoLevyIntegralL2_norm`; `martingale_levyIntegralProcess_eLpNorm_le`).
+Its proof reaches `LinearMap.norm_extendOfNorm_eq_of_isometry`, the density-extension kernel the Wiener
+and Itô integrals use too (blueprint `thm:isometry-extension`), which joins `thm:compensated-poisson-integral`
+to the Brownian tree.
+
 Not proved: the realized quadratic variation for a general `H` of the closure (a class of
 `L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
 martingale (only its mean), and any pathwise statement.
@@ -262,7 +268,10 @@ pre-Brownian motion, the σ-algebra of any set of surviving training labels is i
 σ-algebra of all test labels, test spans on both sides allowed (`indep_iSup_of_purged`, through the
 Gaussian family of increments inside the spans). The Compound exchange rate grows like the borrow index
 iff `g = 1` or `cash − reserves + φ·borrows = 0`, so it is not a money-market account at the borrow
-rate in general (`exchangeRate_accrued_eq_mul_iff`). The multi-asset Aave health factor satisfies, at
+rate in general (`exchangeRate_accrued_eq_mul_iff`); the theorem stays and carries no blueprint tag
+(`thm:compound-exchange-rate-bridge`, #296): it compares the exchange rate to a money-market account
+only in prose, no tagged declaration states a price in a market with that numéraire, so it is recorded
+as having no honest bridge. The multi-asset Aave health factor satisfies, at
 the horizon, `1 − E[∑ LTᵢCᵢ]/D ≤ P(Hf < 1) ≤ kmvPD` of any single asset
 (`prob_healthFactorV2_lt_one_le_kmvPD`, `one_sub_div_le_prob_healthFactorV2_lt_one`), marginal
 lognormal laws only.
@@ -524,6 +533,13 @@ mathematics (`docs/sources.md`).
   function is the law of the library's `compoundSum` for every `s` (`measureReal_compoundSum_eq`: the
   count conditioned on, and the law of `n` independent claims as the coefficient of `Xˢ` in `Fⁿ`),
   so Panjer's recursion holds for the law of the aggregate loss, and for `IsCompoundPoisson`.
+* `mf-compound-poisson-mean-of-mass-function` (same module), node `thm:panjer-mean`, tagged on
+  `MathFin.hasSum_mul_measureReal_compoundSum_poisson`: in the compound Poisson model with integrable
+  claims in `ℕ` of no size `0`, `𝔼[∑_{i<N} Xᵢ] = ∑ₛ s P(∑_{i<N} Xᵢ = s)`. The compound Poisson recursion
+  `s g(s) = Λ ∑_{j=1}^{s} j f(j) g(s − j)` summed over `s` is a Cauchy product, so the series is
+  `Λ 𝔼[X₀]` (`hasSum_mul_of_recursion`); Wald's identity (`IsCompoundPoisson.integral_compoundSum`,
+  `thm:compound-poisson-wald`) identifies it with `𝔼[S]`. It joins `thm:panjer-recursion` to
+  `thm:compound-poisson-wald`. Mean only; positive integer claims only.
 
 Not proved: the life-table layer of general `lₓ, eₓ` tables (issue #117); for Panjer, claim sizes
 with `f(0) > 0` (a separate argument), and the binomial and negative binomial instances of the

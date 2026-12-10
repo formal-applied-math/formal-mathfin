@@ -168,6 +168,27 @@
       }
     },
     {
+      "id": "mf-compound-poisson-mean-of-mass-function",
+      "name": "Mean of the Compound Poisson Mass Function: ∑ s P(S = s) = E[S]",
+      "domain": "mathematical_finance",
+      "description": "For a compound Poisson model (IsCompoundPoisson with Poisson(λ) count N independent of i.i.d. claims Xᵢ), claims in ℕ almost surely with P(X₀ = 0) = 0 and X₀ integrable, the aggregate loss S = compoundSum N X has E[S] equal to the sum of the series ∑ₛ s·P(S = s) (HasSum). SCOPE: the proof sums the compound Poisson recursion s g(s) = λ ∑_{j=1}^{s} j f(j) g(s − j) over s as a Cauchy product, giving λ·E[X₀], and identifies it with E[S] by Wald's identity; it is a consistency statement tying the Panjer mass function to the expectation, for positive integer claims only.",
+      "code": {
+        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The mean of the compound Poisson aggregate loss is the first moment of its mass function. -/\ntheorem compound_poisson_mean_of_mass_function\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0)\n    (hX : Integrable (X 0) μ) :\n    HasSum (fun s : ℕ ↦ (s : ℝ) * μ.real {ω | compoundSum N X ω = s})\n      (∫ ω, compoundSum N X ω ∂μ) :=\n  hasSum_mul_measureReal_compoundSum_poisson h hN hXm hnat hX0 hX\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. hasSum_mul_measureReal_compoundSum_poisson in MathFin/Insurance/PanjerRecursion.lean: the recursion measureReal_compoundSum_poisson gives s·g(s) = Λ ∑_{j=1}^{s} (j f(j)) g(s − j) with f(j) = P(X₀ = j); with j f(j) summable to E[X₀] (the mean of an integrable ℕ-valued variable is the first moment of its mass function, hasSum_natCast_mul_measureReal) and g summing to 1, hasSum_mul_of_recursion reads the left side as the antidiagonal term of the Cauchy product of j f(j) and g, so ∑ₛ s g(s) = Λ E[X₀], which is E[∑_{i<N} Xᵢ] by IsCompoundPoisson.integral_compoundSum (Wald). SCOPE: claims in ℕ almost surely with no mass at 0, as in mf-panjer-aggregate-loss-law; a statement on the mean, not the variance. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-survival-ccdf-ratio",
       "name": "Survival Ratio tpₓ = S_X(x+t)/S_X(x)",
       "description": "Keystone of the survival model (Ito's ccdfTx_ccdfX): the conditional survival probability tpₓ = P(X>x+t | X>x) equals the ratio S_X(x+t)/S_X(x) of unconditional survival probabilities, for t ≥ 0.",
