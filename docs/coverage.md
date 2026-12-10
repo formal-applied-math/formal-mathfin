@@ -4989,6 +4989,22 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Variance-optimal hedging in a finite-state market (2026-12-10)
+
+One `full` entry in `no_arbitrage.json`, `mf-variance-optimal-hedge`:
+`MathFin.existsUnique_isVarianceOptimal` and `MathFin.isVarianceOptimal_iff`
+(`MathFin/Pricing/VarianceOptimalHedge.lean`) say that in a discrete market on a finite sample space
+with full-support `P` and an equivalent martingale measure `Q`, every claim `X` has a unique pair
+`(c, g)` of initial capital and attainable gain (`gainsSubspace`) minimising `𝔼_Q[(X - c - g)²]`,
+and that a pair is optimal iff `g` is a gain, `c = 𝔼_Q[X]` and `X - c - g` is `Q`-orthogonal to
+every gain. The Hilbert-space step is Mathlib's `Submodule.starProjection` in `L²(Q)` (the linear
+map `toL2`); `isMin_integral_sq_iff` is the normal equations on functions, and
+`integral_eq_zero_of_mem_gainsSubspace` (gains have `Q`-mean zero) makes the constants orthogonal to
+the gains. `integral_sq_residual_eq` gives the error `Var_Q(X) - 𝔼_Q[g²]`. Blueprint:
+`thm:variance-optimal-hedging` tagged. Not here: one scalar asset only, `Q` as the `L²` measure (not
+the physical measure), the hedge unique as a function on `Ω` and not as a strategy, and no
+continuous-time or incomplete-information version.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

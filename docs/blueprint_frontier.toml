@@ -476,13 +476,6 @@ uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:variance-optimal-hedging"
-title = "Variance-optimal hedging"
-statement = "In a finite-state market, for every claim the variance-optimal hedge, the strategy minimising the expected squared hedging error, exists and is characterised by orthogonality of the residual to the discounted gains."
-uses = ["thm:martingale-transform", "def:emm"]
-area = "valuation/general"
-
-[[node]]
 label = "thm:expected-utility-risk-aversion"
 title = "Expected utility and risk aversion"
 statement = "For a von Neumann–Morgenstern utility, the Arrow–Pratt coefficients of absolute and relative risk aversion, the CARA certainty equivalent, the stochastic dominance orders and the utility acceptance sets satisfy their standard characterisations."

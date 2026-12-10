@@ -186,6 +186,7 @@ import MathFin.Pricing.Market
 import MathFin.Pricing.OneDateMarket
 import MathFin.Pricing.Parity
 import MathFin.Pricing.RevealedMarket
+import MathFin.Pricing.VarianceOptimalHedge
 import MathFin.Probability.Brownian.Ito.ItoIntegralCovariation
 import MathFin.Probability.Brownian.LevyCharacterization
 import MathFin.Probability.Brownian.MartingaleRepresentation
@@ -951,6 +952,18 @@ attribute [blueprint "thm:first-ftap"
   (`IsEMM.noArbitrage`), and the general discrete-time theorem for one asset is
   `thm:dmw-ftap`. -/)]
   MathFin.ftap_discrete
+
+attribute [blueprint "thm:variance-optimal-hedging"
+  (title := "Variance-optimal hedging in a finite-state market")
+  (statement := /-- On a finite probability space with $P\{\omega\} > 0$ and an equivalent martingale
+  measure $Q$ of a discrete one-asset market, every claim $X$ has a unique variance-optimal
+  hedge: the pair $(c, g)$ of an initial capital and an attainable gain minimising
+  $E_Q[(X - c - g)^2]$ over all capitals and gains. It is characterised by $c = E_Q[X]$ and
+  orthogonality of the residual $X - c - g$ in $L^2(Q)$ to every attainable gain, so $g$ is the
+  orthogonal projection of $X - E_Q[X]$ on the gains, and the hedging error is the variance of $X$
+  less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period
+  increment-indicators of the price, each the gain of a predictable strategy. -/)]
+  MathFin.existsUnique_isVarianceOptimal
 
 attribute [blueprint "thm:second-ftap"
   (title := "Second fundamental theorem on a finite space")

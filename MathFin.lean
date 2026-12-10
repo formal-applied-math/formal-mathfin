@@ -423,6 +423,7 @@ public import MathFin.Pricing.PricingKernel
 -- Phase 42: Multi-state FTAP backward (hypothesis-form, forward direction proved)
 public import MathFin.Pricing.FTAP.FTAPMultiState
 public import MathFin.Pricing.FTAP.FTAPDiscrete
+public import MathFin.Pricing.VarianceOptimalHedge
 public import MathFin.Pricing.FTAP.FTAPComplete
 -- General-Ω one-period FTAP (Föllmer–Schied §1.2 / one-period DMW, scalar)
 public import MathFin.Pricing.FTAP.FTAPOnePeriod
