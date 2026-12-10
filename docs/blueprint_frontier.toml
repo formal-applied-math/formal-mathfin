@@ -262,14 +262,6 @@ uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:expected-utility-risk-aversion"
-title = "Expected utility and risk aversion"
-statement = "For a von Neumann–Morgenstern utility, the Arrow–Pratt coefficients of absolute and relative risk aversion, the CARA certainty equivalent, the stochastic dominance orders and the utility acceptance sets satisfy their standard characterisations."
-uses = []
-ground = "Mathlib: convex functions and Jensen"
-area = "choice/preferences"
-
-[[node]]
 label = "thm:kusuoka"
 title = "Kusuoka representation"
 statement = "On a standard nonatomic probability space, every law-invariant coherent risk measure with the Fatou property is the supremum, over a set of probability measures on the levels α, of the corresponding mixtures of CVaR_α (Kusuoka representation)."
