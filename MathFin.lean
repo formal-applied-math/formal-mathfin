@@ -1125,6 +1125,9 @@ public import MathFin.Choice.Performance.PurgedCV
 -- plus invariance of the preference under positive affine rescaling of the utility)
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
 public import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
+public import MathFin.Choice.Utility.RiskAversion
+public import MathFin.Choice.Utility.CertaintyEquivalent
+public import MathFin.Choice.Utility.StochasticDominance
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
