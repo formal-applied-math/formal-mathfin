@@ -18,8 +18,8 @@ claim count `N` has mass function `p` and the claim sizes are i.i.d. on `ℕ` wi
 `f`, independent of `N`, then
 `g(s) = ∑ₙ pₙ f^{*n}(s)`, with `f^{*n}` the `n`-fold convolution of `f`. Computing this directly
 needs the convolution powers; Panjer's recursion avoids them when the claim count is in the
-`(a, b, 0)` class, `pₙ = (a + b/n) pₙ₋₁` for `n ≥ 1`, which holds for the Poisson, binomial and
-negative binomial laws:
+`(a, b, 0)` class, `pₙ = (a + b/n) pₙ₋₁` for `n ≥ 1` (the Poisson, binomial and negative binomial
+laws; the Poisson law is proved to be in it here):
 
   `g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j)`, `g(0) = p₀`.
 
@@ -31,10 +31,20 @@ the `(a, b, 0)` relation gives the identity `(1 − aF) G_M' = (a + b) F' G_M` u
 (`derivation_key`); the coefficient of `X^{s}` of its product with `X` is the recursion
 (`compoundMass_recursion`).
 
-The severities are positive, `f(0) = 0`, the form in which the recursion has no `g(s)` on its right
-hand side. The `(a, b, 0)` class is the relation on the mass function `p`; `IsAB0` does not ask
-that `p` sums to one, the relation holds for the Poisson law (`isAB0_poissonMeasure`, `a = 0`,
-`b = λ`), and the binomial and negative binomial laws satisfy it with their own `a, b`.
+The law of the aggregate loss. The mixture `compoundMass` is the law of the library's
+`compoundSum` (`Probability/Jumps/CompoundSum.lean`) for a claim count independent of i.i.d.
+claims in `ℕ`: `P(∑_{i<N} Xᵢ = s) = compoundMass p f s` for every `s`
+(`measureReal_compoundSum_eq`, with no assumption on `f(0)`), by conditioning on the count and the
+law of `n` independent claims, the coefficient of `Xˢ` in `Fⁿ`
+(`measureReal_sum_range_eq_coeff`). Panjer's recursion is then a statement on that law
+(`measureReal_compoundSum_panjer`), and so is its compound Poisson case
+(`measureReal_compoundSum_poisson`, for `IsCompoundPoisson`).
+
+The claims are positive, `f(0) = 0`, in the recursion: the form in which it has no `g(s)` on its
+right hand side. The case `f(0) > 0` is a separate argument and is not covered. The `(a, b, 0)`
+class is the relation on the mass function `p` of the count (`IsAB0`); the Poisson law is in it
+(`isAB0_poissonMeasure`, `a = 0`, `b = λ`), the binomial and negative binomial instances are not
+formalized.
 
 ## Main definitions
 
@@ -48,8 +58,14 @@ that `p` sums to one, the relation holds for the Poisson law (`isAB0_poissonMeas
 * `compoundMass_zero`: `g(0) = p₀`.
 * `isAB0_poissonMeasure`: the Poisson mass function is `(0, λ, 0)`.
 * `compoundMass_poisson`, `compoundMass_poisson_zero`: the compound Poisson recursion.
-* `measureReal_compoundSum_eq_zero`, `measureReal_compoundSum_eq_zero_of_isCompoundPoisson`: the
-  probability that the library's `compoundSum` vanishes is `g(0)`, `e^{-λ}` for a Poisson count.
+* `measureReal_sum_range_eq_coeff`: the law of `n` independent integer claims is the coefficient of
+  `Xˢ` in `Fⁿ`.
+* `measureReal_compoundSum_eq`: `P(compoundSum N X = s) = compoundMass (P(N = ·)) (P(X₀ = ·)) s`,
+  the law of the aggregate loss, for every `s`.
+* `measureReal_compoundSum_panjer`: Panjer's recursion for that law (positive claims).
+* `measureReal_compoundSum_of_isCompoundPoisson`, `measureReal_compoundSum_poisson`,
+  `measureReal_compoundSum_poisson_zero`: the compound Poisson law, its recursion and
+  `g(0) = e^{-λ}`.
 
 ## References
 
@@ -272,50 +288,222 @@ theorem compoundMass_poisson_zero {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal)
     compoundMass (fun n ↦ (poissonMeasure r).real {n}) f 0 = Real.exp (-r) := by
   simp [compoundMass_zero hf0, poissonMeasure_real_singleton]
 
-/-! ### The aggregate loss -/
+/-! ### The law of the aggregate loss -/
 
-section CompoundSum
+section Law
 
 open MeasureTheory ProbabilityTheory
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- With every claim at least `1`, the aggregate loss `∑_{i<N} Xᵢ` is zero exactly when there is no
-claim. -/
-lemma compoundSum_eq_zero_iff {ω : Ω} (hω : ∀ i, 1 ≤ X i ω) :
-    compoundSum N X ω = 0 ↔ N ω = 0 := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by simp [compoundSum, h]⟩
-  by_contra hn
-  have : 0 < ∑ i ∈ range (N ω), X i ω :=
-    Finset.sum_pos (fun i _ ↦ by linarith [hω i]) (Finset.nonempty_range_iff.2 hn)
-  exact this.ne' h
+/-- **The law of a sum of `n` independent integer claims is the `n`-th power of the generating
+series**: for independent `ℕ`-valued claims `Yᵢ` with mass function `f`,
+`P(Y₀ + ⋯ + Yₙ₋₁ = s) = f^{*n}(s)`, the coefficient of `Xˢ` in `(∑ⱼ f(j) Xʲ)ⁿ`. By induction on
+`n`: the next claim is independent of the sum so far, and the law of the sum of two independent
+integer variables is the Cauchy product of the series. -/
+theorem measureReal_sum_range_eq_coeff {Y : ℕ → Ω → ℕ} (hY : ∀ i, Measurable (Y i))
+    (hind : iIndepFun Y μ) {f : ℕ → ℝ} (hf : ∀ i k, μ.real {ω | Y i ω = k} = f k) (n s : ℕ) :
+    μ.real {ω | ∑ i ∈ range n, Y i ω = s} = coeff s ((mk f : ℝ⟦X⟧) ^ n) := by
+  induction n generalizing s with
+  | zero =>
+    rw [pow_zero, coeff_one]
+    by_cases hs : s = 0
+    · simp [hs, measureReal_def]
+    · simp [hs, Ne.symm hs, measureReal_def]
+  | succ n ih =>
+    have hind' := hind.indepFun_sum_range_succ hY n
+    have hset : {ω | ∑ i ∈ range (n + 1), Y i ω = s}
+        = ⋃ p ∈ antidiagonal s,
+            ({ω | ∑ i ∈ range n, Y i ω = p.1} ∩ {ω | Y n ω = p.2}) := by
+      ext ω
+      simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_inter_iff, mem_antidiagonal,
+        exists_prop]
+      constructor
+      · intro h
+        exact ⟨(∑ i ∈ range n, Y i ω, Y n ω), by
+          show ∑ i ∈ range n, Y i ω + Y n ω = s
+          rw [← Finset.sum_range_succ]
+          exact h, rfl, rfl⟩
+      · rintro ⟨p, hp, h1, h2⟩
+        rw [Finset.sum_range_succ, h1, h2]
+        exact hp
+    have hmeas (p : ℕ × ℕ) : MeasurableSet
+        ({ω | ∑ i ∈ range n, Y i ω = p.1} ∩ {ω | Y n ω = p.2}) :=
+      ((Finset.measurable_sum _ fun i _ ↦ hY i) (measurableSet_singleton p.1)).inter
+        (hY n (measurableSet_singleton p.2))
+    have hdisj : Set.PairwiseDisjoint (↑(antidiagonal s : Finset (ℕ × ℕ)))
+        fun p : ℕ × ℕ ↦ {ω | ∑ i ∈ range n, Y i ω = p.1} ∩ {ω | Y n ω = p.2} := by
+      intro p hp q hq hne
+      have hp' := mem_antidiagonal.1 hp
+      have hq' := mem_antidiagonal.1 hq
+      refine Set.disjoint_left.2 fun ω h h' ↦ hne ?_
+      have h1 : ∑ i ∈ range n, Y i ω = p.1 := h.1
+      have h2 : ∑ i ∈ range n, Y i ω = q.1 := h'.1
+      have h3 := h1.symm.trans h2
+      exact Prod.ext h3 (by omega)
+    have key (p : ℕ × ℕ) : μ.real ({ω | ∑ i ∈ range n, Y i ω = p.1} ∩ {ω | Y n ω = p.2})
+        = coeff p.1 ((mk f : ℝ⟦X⟧) ^ n) * coeff p.2 (mk f : ℝ⟦X⟧) := by
+      have h := hind'.measure_inter_preimage_eq_mul {p.1} {p.2} (measurableSet_singleton _)
+        (measurableSet_singleton _)
+      have e1 : (∑ j ∈ range n, Y j) ⁻¹' {p.1} = {ω | ∑ i ∈ range n, Y i ω = p.1} := by
+        ext ω
+        simp [Finset.sum_apply]
+      have e2 : Y n ⁻¹' {p.2} = {ω | Y n ω = p.2} := rfl
+      rw [e1, e2] at h
+      rw [measureReal_def, h, ENNReal.toReal_mul, ← measureReal_def, ← measureReal_def, ih p.1,
+        hf n p.2, coeff_mk]
+    rw [hset, measureReal_biUnion_finset hdisj fun p _ ↦ hmeas p, pow_succ, coeff_mul]
+    exact Finset.sum_congr rfl fun p _ ↦ key p
 
-/-- **The aggregate loss vanishes with probability `g(0)`**: for a claim count `N` and claims `Xᵢ`
-that are almost surely at least `1` (the least positive integer size), the probability of no
-aggregate loss is the compound mass at `0`, `g(0) = p₀` (`compoundMass_zero`), whatever the
-claim-size mass function `f` with `f(0) = 0`. This is the `s = 0` case of "`g` is the law of
-`∑_{i<N} Xᵢ`", the library's `compoundSum`; the case `s > 0` is not proved here. -/
-theorem measureReal_compoundSum_eq_zero (hN : AEMeasurable N μ) (hX : ∀ i, ∀ᵐ ω ∂μ, 1 ≤ X i ω)
-    {f : ℕ → ℝ} (hf0 : f 0 = 0) :
-    μ.real {ω | compoundSum N X ω = 0}
-      = compoundMass (fun n ↦ (μ.map N).real {n}) f 0 := by
-  rw [compoundMass_zero hf0]
-  show μ.real {ω | compoundSum N X ω = 0} = (μ.map N).real {0}
-  rw [measureReal_def, measureReal_def,
-    Measure.map_apply_of_aemeasurable hN (measurableSet_singleton 0)]
-  refine congrArg ENNReal.toReal (measure_congr (Filter.eventuallyEqSet_iff.2 ?_))
-  filter_upwards [ae_all_iff.2 hX] with ω hω
-  exact compoundSum_eq_zero_iff hω
+/-- **The law of an aggregate loss with integer claims is the compound mass function**: for a
+claim count `N` independent of i.i.d. `ℕ`-valued claims `Yᵢ` with mass function `f`,
+`P(∑_{i<N} Yᵢ = s) = ∑ₙ P(N = n) f^{*n}(s)`. Condition on `N`, independent of the claims, then
+the law of `n` independent claims (`measureReal_sum_range_eq_coeff`). -/
+theorem measureReal_sum_count_eq {N : Ω → ℕ} {Y : ℕ → Ω → ℕ} (hN : Measurable N)
+    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hNY : IndepFun N (fun ω i ↦ Y i ω) μ) {f : ℕ → ℝ}
+    (hf : ∀ i k, μ.real {ω | Y i ω = k} = f k) (s : ℕ) :
+    μ.real {ω | ∑ i ∈ range (N ω), Y i ω = s}
+      = compoundMass (fun n ↦ μ.real {ω | N ω = n}) f s := by
+  have hset : {ω | ∑ i ∈ range (N ω), Y i ω = s}
+      = ⋃ n, ({ω | N ω = n} ∩ {ω | ∑ i ∈ range n, Y i ω = s}) := by
+    ext ω
+    simp only [Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_inter_iff]
+    constructor
+    · intro h
+      exact ⟨N ω, rfl, h⟩
+    · rintro ⟨n, hn, h⟩
+      rw [hn]
+      exact h
+  have hSm (n : ℕ) : MeasurableSet {ω | ∑ i ∈ range n, Y i ω = s} :=
+    (Finset.measurable_sum _ fun i _ ↦ hY i) (measurableSet_singleton s)
+  have hmeas (n : ℕ) : MeasurableSet ({ω | N ω = n} ∩ {ω | ∑ i ∈ range n, Y i ω = s}) :=
+    (hN (measurableSet_singleton n)).inter (hSm n)
+  have hdisj : Pairwise (Function.onFun Disjoint fun n : ℕ ↦
+      {ω | N ω = n} ∩ {ω | ∑ i ∈ range n, Y i ω = s}) :=
+    fun m n hmn ↦ Set.disjoint_left.2 fun ω h h' ↦ by
+      have h1 : N ω = m := h.1
+      have h2 : N ω = n := h'.1
+      exact hmn (h1.symm.trans h2)
+  have hprod (n : ℕ) : μ ({ω | N ω = n} ∩ {ω | ∑ i ∈ range n, Y i ω = s})
+      = μ {ω | N ω = n} * μ {ω | ∑ i ∈ range n, Y i ω = s} :=
+    hNY.measure_inter_preimage_eq_mul {n} {x : ℕ → ℕ | ∑ i ∈ range n, x i = s}
+      (measurableSet_singleton n)
+      ((Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i) (measurableSet_singleton s))
+  unfold compoundMass
+  rw [hset, measureReal_def, measure_iUnion hdisj hmeas,
+    ENNReal.tsum_toReal_eq fun n ↦ measure_ne_top _ _]
+  refine tsum_congr fun n ↦ ?_
+  rw [hprod, ENNReal.toReal_mul, ← measureReal_def, ← measureReal_def,
+    measureReal_sum_range_eq_coeff hY hind hf n s]
 
-/-- **No aggregate loss in the compound Poisson model**: for a `Poisson(Λ)` claim count and claims
-almost surely at least `1`, `P(∑_{i<N} Xᵢ = 0) = e^{-Λ}`. -/
-theorem measureReal_compoundSum_eq_zero_of_isCompoundPoisson {Λ : NNReal}
-    (h : IsCompoundPoisson μ Λ N X) (hX : ∀ i, ∀ᵐ ω ∂μ, 1 ≤ X i ω) :
+variable {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
+
+/-- **The law of the aggregate loss is the compound mass function.** For a claim count `N`
+independent of i.i.d. claims `Xᵢ` taking values in `ℕ` almost surely, with mass function
+`f k = P(X₀ = k)`, the library's `compoundSum` has `P(∑_{i<N} Xᵢ = s) = ∑ₙ P(N = n) f^{*n}(s)`, for
+every `s : ℕ` (`compoundMass`). No assumption on `f 0`. -/
+theorem measureReal_compoundSum_eq (hN : Measurable N) (hXm : ∀ i, Measurable (X i))
+    (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (hNX : IndepFun N (fun ω i ↦ X i ω) μ) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (s : ℕ) :
+    μ.real {ω | compoundSum N X ω = s}
+      = compoundMass (fun n ↦ μ.real {ω | N ω = n}) (fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) s := by
+  have hY (i : ℕ) : Measurable fun ω ↦ ⌊X i ω⌋₊ := Nat.measurable_floor.comp (hXm i)
+  have hindY : iIndepFun (fun i ω ↦ ⌊X i ω⌋₊) μ :=
+    hind.comp (fun _ ↦ Nat.floor) fun _ ↦ Nat.measurable_floor
+  have hNY : IndepFun N (fun ω i ↦ ⌊X i ω⌋₊) μ :=
+    hNX.comp (φ := id) (ψ := fun x i ↦ ⌊x i⌋₊) measurable_id
+      (measurable_pi_lambda _ fun i ↦ Nat.measurable_floor.comp (measurable_pi_apply i))
+  have hfl (i : ℕ) : ∀ᵐ ω ∂μ, X i ω = (⌊X i ω⌋₊ : ℝ) := by
+    filter_upwards [hnat i] with ω ⟨k, hk⟩
+    rw [hk, Nat.floor_natCast]
+  have hf (i : ℕ) (k : ℕ) :
+      μ.real {ω | ⌊X i ω⌋₊ = k} = μ.real {ω | X 0 ω = k} := by
+    have h1 : {ω | ⌊X i ω⌋₊ = k} =ᵐ[μ] {ω | X i ω = k} := by
+      refine Filter.eventuallyEqSet_iff.2 ?_
+      filter_upwards [hnat i] with ω ⟨j, hj⟩
+      simp [hj]
+    rw [measureReal_congr h1, measureReal_def, measureReal_def]
+    exact congrArg ENNReal.toReal ((hid i).measure_mem_eq (measurableSet_singleton (k : ℝ)))
+  have hmain := measureReal_sum_count_eq hN hY hindY hNY (fun i k ↦ hf i k) s
+  rw [← hmain]
+  refine measureReal_congr (Filter.eventuallyEqSet_iff.2 ?_)
+  filter_upwards [ae_all_iff.2 hfl] with ω hω
+  show compoundSum N X ω = s ↔ ∑ i ∈ range (N ω), ⌊X i ω⌋₊ = s
+  have : compoundSum N X ω = ((∑ i ∈ range (N ω), ⌊X i ω⌋₊ : ℕ) : ℝ) := by
+    rw [compoundSum, Nat.cast_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ hω i
+  rw [this, Nat.cast_inj]
+
+/-- The mass function of the count, read off the law of `N`. -/
+lemma measureReal_count_eq_map (hN : Measurable N) (n : ℕ) :
+    μ.real {ω | N ω = n} = (μ.map N).real {n} := by
+  rw [measureReal_def, measureReal_def]
+  exact congrArg ENNReal.toReal (Measure.map_apply hN (measurableSet_singleton n)).symm
+
+/-- **Panjer's recursion for the law of the aggregate loss.** Let the claim count `N` have the
+`(a, b, 0)` mass function `P(N = n)`, be independent of i.i.d. claims `Xᵢ` in `ℕ` with no claim of
+size `0`, and let `f j = P(X₀ = j)`. Then `g s = P(∑_{i<N} Xᵢ = s)` satisfies, for `s ≥ 1`,
+`g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j)`. The corollary of `measureReal_compoundSum_eq` and
+`compoundMass_panjer`. -/
+theorem measureReal_compoundSum_panjer {a b : ℝ} (hN : Measurable N)
+    (hXm : ∀ i, Measurable (X i)) (hind : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
+    (hNX : IndepFun N (fun ω i ↦ X i ω) μ) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)
+    (hp : IsAB0 a b fun n ↦ μ.real {ω | N ω = n}) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}
+    (hs : 0 < s) :
+    μ.real {ω | compoundSum N X ω = s}
+      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * μ.real {ω | X 0 ω = j}
+          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} := by
+  have hg := measureReal_compoundSum_eq hN hXm hind hid hNX hnat
+  have hf0 : (fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) 0 = 0 := by
+    simp [measureReal_def, hX0]
+  rw [hg s]
+  refine (compoundMass_panjer (f := fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) hp hf0 hs).trans
+    (Finset.sum_congr rfl fun j _ ↦ ?_)
+  rw [hg (s - j)]
+
+/-- **The compound Poisson law**: for a compound Poisson model with integer claims,
+`P(∑_{i<N} Xᵢ = s) = ∑ₙ e^{-λ} λⁿ/n! · f^{*n}(s)` for every `s`. -/
+theorem measureReal_compoundSum_of_isCompoundPoisson {Λ : NNReal}
+    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))
+    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (s : ℕ) :
+    μ.real {ω | compoundSum N X ω = s}
+      = compoundMass (fun n ↦ (poissonMeasure Λ).real {n})
+          (fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) s := by
+  have hp : (fun n ↦ μ.real {ω | N ω = n}) = fun n ↦ (poissonMeasure Λ).real {n} :=
+    funext fun n ↦ by rw [measureReal_count_eq_map hN, h.hasLaw_N.map_eq]
+  rw [← hp]
+  exact measureReal_compoundSum_eq hN hXm h.iIndepFun_X h.identDistrib_X h.indepFun_N_X hnat s
+
+/-- **The compound Poisson recursion for the law**: in the compound Poisson model with integer
+claims of no size `0` and `f j = P(X₀ = j)`, `g s = P(∑_{i<N} Xᵢ = s)` satisfies
+`g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j)` for `s ≥ 1`. -/
+theorem measureReal_compoundSum_poisson {Λ : NNReal} (h : IsCompoundPoisson μ Λ N X)
+    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)
+    (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ} (hs : 0 < s) :
+    μ.real {ω | compoundSum N X ω = s}
+      = ∑ j ∈ Finset.Icc 1 s, (Λ * j / s) * μ.real {ω | X 0 ω = j}
+          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} := by
+  have hp : IsAB0 0 Λ fun n ↦ μ.real {ω | N ω = n} := by
+    have : (fun n ↦ μ.real {ω | N ω = n}) = fun n ↦ (poissonMeasure Λ).real {n} :=
+      funext fun n ↦ by rw [measureReal_count_eq_map hN, h.hasLaw_N.map_eq]
+    rw [this]
+    exact isAB0_poissonMeasure Λ
+  simpa only [zero_add] using measureReal_compoundSum_panjer hN hXm h.iIndepFun_X
+    h.identDistrib_X h.indepFun_N_X hnat hp hX0 hs
+
+/-- The compound Poisson aggregate loss vanishes with probability `e^{-λ}`, when no claim has size
+`0`. -/
+theorem measureReal_compoundSum_poisson_zero {Λ : NNReal} (h : IsCompoundPoisson μ Λ N X)
+    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)
+    (hX0 : μ {ω | X 0 ω = 0} = 0) :
     μ.real {ω | compoundSum N X ω = 0} = Real.exp (-Λ) := by
-  rw [measureReal_compoundSum_eq_zero h.hasLaw_N.aemeasurable hX (f := fun _ ↦ 0) rfl,
-    h.hasLaw_N.map_eq]
-  exact compoundMass_poisson_zero rfl Λ
+  have hf0 : (fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) 0 = 0 := by simp [measureReal_def, hX0]
+  have := measureReal_compoundSum_of_isCompoundPoisson h hN hXm hnat 0
+  rw [Nat.cast_zero] at this
+  rw [this]
+  exact compoundMass_poisson_zero (f := fun k : ℕ ↦ μ.real {ω | X 0 ω = k}) hf0 Λ
 
-end CompoundSum
+end Law
 
 end MathFin
