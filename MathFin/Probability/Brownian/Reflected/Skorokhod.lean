@@ -50,6 +50,7 @@ probability in sight, the facts every reflected process rests on:
 * `MathFin.Skorokhod.IsRegulator.eq_regulatorCM`, `MathFin.Skorokhod.isRegulator_regulatorCM`,
   `MathFin.Skorokhod.existsUnique_isRegulator`: the Skorokhod problem has a unique solution.
 * `MathFin.Skorokhod.reflection_error`: `|Γ f t - Γ g t| ≤ 2 δ` when `|f - g| ≤ δ` up to `t`.
+* `MathFin.Skorokhod.lipschitzWith_reflection_apply`: `f ↦ Γ f t` is `2`-Lipschitz.
 * `MathFin.Skorokhod.productReflection_lipschitz`: the product map is `2`-Lipschitz in the
   supremum norm.
 
@@ -229,6 +230,14 @@ theorem reflection_error {H : ℝ} (f g : C(HorizonTime H, ℝ))
   rw [show (f t + regulator f t) - (g t + regulator g t) =
       (f t - g t) + (regulator f t - regulator g t) by ring]
   exact (abs_add_le _ _).trans (by linarith)
+
+/-- Evaluation of the Skorokhod map at a fixed time is `2`-Lipschitz for the uniform norm. -/
+theorem lipschitzWith_reflection_apply {H : ℝ} (t : HorizonTime H) :
+    LipschitzWith 2 fun f : C(HorizonTime H, ℝ) ↦ reflection f t := by
+  refine LipschitzWith.of_dist_le_mul fun f g ↦ ?_
+  rw [Real.dist_eq]
+  simpa using reflection_error f g t dist_nonneg fun s _ ↦ by
+    simpa [Real.dist_eq] using ContinuousMap.dist_apply_le_dist (f := f) (g := g) s
 
 /-! ### Last contact, and uniqueness of the regulator -/
 

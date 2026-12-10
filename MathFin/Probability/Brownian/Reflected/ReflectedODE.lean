@@ -285,8 +285,7 @@ theorem pathCoordinate_reflectedPicard_toUnit (hH : 0 ≤ H) {b : ℝ → ℝ} (
     have hi : IntervalIntegrable (fun s ↦ unitDrift b ((toUnit x).IccExtend hH s)) volume 0
         (t : ℝ) :=
       (hb'.comp ((toUnit x).IccExtend hH).continuous).intervalIntegrable _ _
-    have hc := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Unit ↦ ℝ) ()
-      ).intervalIntegral_comp_comm hi
+    have hc := (ContinuousLinearMap.proj () : (Unit → ℝ) →L[ℝ] ℝ).intervalIntegral_comp_comm hi
     change (fun _ ↦ start) () + (∫ s in (0 : ℝ)..(t : ℝ),
       unitDrift b ((toUnit x).IccExtend hH s)) () + w t = _
     simp only [ContinuousLinearMap.proj_apply] at hc
@@ -312,7 +311,9 @@ theorem existsUnique_scalarPicard_fixed (hH : 0 ≤ H) {b : ℝ → ℝ} {L : �
         = pathCoordinate (reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb'
             (fun _ ↦ start) (toUnit w) (toUnit (pathCoordinate x' ()))) () :=
           (pathCoordinate_reflectedPicard_toUnit hH hb.continuous hb' start w _).symm
-      _ = pathCoordinate x' () := by rw [toUnit_pathCoordinate]; exact congrArg _ hx'
+      _ = pathCoordinate x' () := by
+        rw [toUnit_pathCoordinate]
+        exact congrArg (fun q ↦ pathCoordinate q ()) hx'
   · have hy' : toUnit y = x' := huniq _ (by
       calc reflectedPicard hH (fun _ : Unit ↦ true) (unitDrift b) hb' (fun _ ↦ start)
             (toUnit w) (toUnit y)

@@ -354,6 +354,7 @@ public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
 public import MathFin.Probability.Brownian.Reflected.Skorokhod
 public import MathFin.Probability.Brownian.Reflected.ReflectedODE
 public import MathFin.Probability.Brownian.Reflected.ReflectedOUPath
+public import MathFin.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
@@ -364,6 +365,7 @@ public import MathFin.Probability.Jumps.CompoundPoissonLaw
 public import MathFin.Probability.Jumps.CompoundPoissonMoments
 public import MathFin.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFin.Probability.Gaussian.GaussianPartialMoments
+public import MathFin.Probability.Gaussian.GaussianAbsTail
 -- A one-sided Stein inequality for monotone functions, smoothing by a standard normal, and the
 -- regression of a normal signal on a transform of it plus normal noise
 public import MathFin.Probability.Gaussian.MonotoneStein
