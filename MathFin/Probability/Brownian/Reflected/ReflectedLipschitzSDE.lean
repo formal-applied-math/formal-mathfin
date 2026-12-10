@@ -41,14 +41,12 @@ horizon follow from the unique fixed point.
 
 ## References
 
-* [A. V. Skorokhod, *Stochastic equations for diffusion processes in a bounded region*]
-  [Skorokhod1961]
-* [P.-L. Lions and A.-S. Sznitman, *Stochastic differential equations with reflecting boundary
-  conditions*][LionsSznitman1984]
+* [Skorokhod, *Diffusion processes in a bounded region*][Skorokhod1961]
+* [Lions, Sznitman, *SDEs with reflecting boundary conditions*][LionsSznitman1984]
 
 ## Tags
 
-reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, MSC 60H10, MSC 60G17
+reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, MSC 60H10
 -/
 
 @[expose] public section

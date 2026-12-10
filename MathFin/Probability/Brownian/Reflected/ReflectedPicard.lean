@@ -42,12 +42,11 @@ unique fixed point on every horizon.
 
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §3.6 and §5.2
-* [A. V. Skorokhod, *Stochastic equations for diffusion processes in a bounded region*]
-  [Skorokhod1961]
+* [Skorokhod, *Diffusion processes in a bounded region*][Skorokhod1961]
 
 ## Tags
 
-reflected SDE, Skorokhod map, Picard iteration, Doob maximal inequality, MSC 60H10, MSC 60G17
+reflected SDE, Skorokhod map, Picard iteration, Doob maximal inequality, MSC 60H10
 -/
 
 @[expose] public section

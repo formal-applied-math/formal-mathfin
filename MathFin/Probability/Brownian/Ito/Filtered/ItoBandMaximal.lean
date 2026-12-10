@@ -18,8 +18,8 @@ integral at time `u` (which the Itô isometry identifies with the band energy of
 
   `E[sup_{t ≤ u} |(φ ● B)_t|²] ≤ 4 E[(φ ● B)_u²]`.
 
-The proof is that of `lintegral_enorm_path_le` with the horizon `u` in the maximal inequality: Doob's
-inequality for the simple integrals, which are martingales with right-continuous paths, then
+The proof is that of `lintegral_enorm_path_le` with the horizon `u` in the maximal inequality:
+Doob's inequality for the simple integrals, which are martingales with right-continuous paths, then
 Fatou's lemma along the approximating sequence that defines the continuous modification.
 
 ## Main results

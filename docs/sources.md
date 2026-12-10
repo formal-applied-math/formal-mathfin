@@ -94,13 +94,13 @@ and what each took:
   (`BrownianTimeReversal.lean`, `HalfNormal.lean`); changed: the tail is derived from this
   library's reflection principle.
 
-Not ported: the reflected SDE with a Lipschitz diffusion and the floors and caps
-(`IntervalReflection`). The deterministic Skorokhod map and the reflected Picard contraction
-are in the library; what is missing is the stochastic layer on the library's filtered SDE
-(`IsLipschitzSDESolution`): a Picard map for `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` that contracts in the
-band energy of `SDEExistence` (Doob's L² inequality for the Itô integral stopped at each band,
-through `itoPathCLM`, plus the 2-Lipschitz bound of `Γ`), predictability of `Γ` applied to the
-almost surely continuous continuous-modification processes, and the all-horizon extension.
+Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
+(`ReflectedLipschitzSDE`): the Picard map `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` on the library's filtered SDE
+layer, contracting in the band energy through Doob's inequality up to each band
+(`ItoBandMaximal`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
+the almost surely continuous modifications (`PredictableModification`, `ReflectedProcess`).
+Not ported: the vector equation with floors and caps (`IntervalReflection`), which needs a
+vector SDE layer the library does not have.
 
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
