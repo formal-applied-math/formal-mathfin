@@ -101,12 +101,15 @@ lemma integral_moment_step [IsProbabilityMeasure μ] {X D : Ω → ℝ} (hX : AE
   have hint4 : Integrable (fun ω ↦ X ω ^ 4) μ := by simpa using I 4 0
   have hD2i : Integrable (fun ω ↦ D ω ^ 2) μ := by simpa using I 0 2
   have hXD : Integrable (fun ω ↦ X ω * D ω) μ := by simpa using I 1 1
+  have hX3D : Integrable (fun ω ↦ X ω ^ 3 * D ω) μ := by simpa using I 3 1
   constructor
   · calc ∫ ω, (X ω + D ω) ^ 2 ∂μ = ∫ ω, (X ω ^ 2 + 2 * (X ω * D ω) + D ω ^ 2) ∂μ :=
           integral_congr_ae (ae_of_all _ fun ω ↦ by ring)
       _ = ∫ ω, X ω ^ 2 ∂μ + 2 * ∫ ω, X ω * D ω ∂μ + ∫ ω, D ω ^ 2 ∂μ := by
-          rw [integral_add (hint2.add (hXD.const_mul 2)) hD2i, integral_add hint2
-            (hXD.const_mul 2), integral_const_mul]
+          rw [integral_add (f := fun ω ↦ X ω ^ 2 + 2 * (X ω * D ω)) (g := fun ω ↦ D ω ^ 2)
+            (hint2.add (hXD.const_mul 2)) hD2i,
+            integral_add (f := fun ω ↦ X ω ^ 2) (g := fun ω ↦ 2 * (X ω * D ω)) hint2
+              (hXD.const_mul 2), integral_const_mul]
       _ ≤ ∫ ω, X ω ^ 2 ∂μ + c ^ 2 := by
           rw [h1, mul_zero, add_zero]
           gcongr
@@ -132,7 +135,8 @@ lemma integral_moment_step [IsProbabilityMeasure μ] {X D : Ω → ℝ} (hX : AE
       nlinarith [e1, e2, e5, e4]
     have hrhs : Integrable (fun ω ↦ X ω ^ 4 + 4 * (X ω ^ 3 * D ω)
         + ((6 * c ^ 2 + 2 * c ^ 3) * X ω ^ 2 + (2 * c ^ 3 + c ^ 4))) μ :=
-      (hint4.add ((I 3 1).const_mul 4)).add ((hint2.const_mul _).add (integrable_const _))
+      (hint4.add (hX3D.const_mul 4)).add
+        ((hint2.const_mul (6 * c ^ 2 + 2 * c ^ 3)).add (integrable_const (2 * c ^ 3 + c ^ 4)))
     have hlhs : Integrable (fun ω ↦ (X ω + D ω) ^ 4) μ := by
       refine Integrable.of_bound ((hX.add hD).pow 4) ((a + c) ^ 4) (ae_of_all _ fun ω ↦ ?_)
       rw [Real.norm_eq_abs, abs_pow]
@@ -141,10 +145,15 @@ lemma integral_moment_step [IsProbabilityMeasure μ] {X D : Ω → ℝ} (hX : AE
           + ((6 * c ^ 2 + 2 * c ^ 3) * X ω ^ 2 + (2 * c ^ 3 + c ^ 4))) ∂μ :=
         integral_mono hlhs hrhs hpt
       _ = _ := by
-        rw [integral_add (hint4.add ((I 3 1).const_mul 4))
-            ((hint2.const_mul _).add (integrable_const _)),
-          integral_add hint4 ((I 3 1).const_mul 4), integral_const_mul, h3,
-          integral_add (hint2.const_mul _) (integrable_const _), integral_const_mul]
+        rw [integral_add (f := fun ω ↦ X ω ^ 4 + 4 * (X ω ^ 3 * D ω))
+            (g := fun ω ↦ (6 * c ^ 2 + 2 * c ^ 3) * X ω ^ 2 + (2 * c ^ 3 + c ^ 4))
+            (hint4.add (hX3D.const_mul 4))
+            ((hint2.const_mul (6 * c ^ 2 + 2 * c ^ 3)).add (integrable_const (2 * c ^ 3 + c ^ 4))),
+          integral_add (f := fun ω ↦ X ω ^ 4) (g := fun ω ↦ 4 * (X ω ^ 3 * D ω)) hint4
+            (hX3D.const_mul 4), integral_const_mul, h3,
+          integral_add (f := fun ω ↦ (6 * c ^ 2 + 2 * c ^ 3) * X ω ^ 2)
+            (g := fun _ ↦ 2 * c ^ 3 + c ^ 4) (hint2.const_mul (6 * c ^ 2 + 2 * c ^ 3))
+            (integrable_const _), integral_const_mul]
         simp
 
 variable [IsProbabilityMeasure μ]
@@ -225,15 +234,16 @@ theorem martingale_ae_tendsto_div {M : ℕ → Ω → ℝ} (hM : Martingale M �
           measureReal_mono hsub
         have h2 : (ε * m) ^ 4 * μ.real {ω | (ε * m) ^ 4 ≤ M (n + 1) ω ^ 4} ≤ K * m ^ 2 :=
           hmk.trans (by simpa [hm] using hb)
-        refine h1.trans ((le_div_iff₀ ht).2 (by rw [mul_comm]; exact h2) |>.trans_eq ?_)
-        field_simp
+        have h3 : μ.real {ω | (ε * m) ^ 4 ≤ M (n + 1) ω ^ 4} ≤ K * m ^ 2 / (ε * m) ^ 4 :=
+          (le_div_iff₀ ht).2 ((mul_comm _ _).le.trans h2)
+        exact h1.trans (h3.trans_eq (by field_simp))
       rw [← ENNReal.ofReal_toReal (measure_ne_top μ (s n))]
       exact ENNReal.ofReal_le_ofReal hreal
     have hsum : ∑' n, μ (s n) ≠ ⊤ := by
       have hsm : Summable (fun n : ℕ ↦ K / ε ^ 4 * (1 / ((n + 1 : ℕ) : ℝ) ^ 2)) :=
         ((summable_nat_add_iff 1).2
           (Real.summable_one_div_nat_pow.2 one_lt_two)).mul_left _
-      refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hbound)
+      refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hbound)
       rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ by positivity) hsm]
       exact ENNReal.ofReal_ne_top
     filter_upwards [ae_eventually_notMem hsum] with ω hω
