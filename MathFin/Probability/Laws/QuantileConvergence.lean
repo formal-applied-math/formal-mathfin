@@ -196,8 +196,8 @@ theorem tendsto_quantile_of_tendstoInDistribution {ι : Type*} {L : Filter ι} {
     (hq : ContinuousAt (quantile (P.map Z)) α) :
     Tendsto (fun i ↦ quantile ((Q i).map (X i)) α) L (𝓝 (quantile (P.map Z) α)) :=
   tendsto_quantile_of_tendsto_probabilityMeasure
-    (μs := fun i ↦ ⟨(Q i).map (X i), Measure.isProbabilityMeasure_map (h.forall_aemeasurable i)⟩)
-    (μ := ⟨P.map Z, Measure.isProbabilityMeasure_map h.aemeasurable_limit⟩) h.tendsto hα hq
+    (μs := fun i ↦ ⟨(Q i).map (X i), inferInstance⟩) (μ := ⟨P.map Z, inferInstance⟩)
+    h.tendsto hα hq
 
 /-! ### The strong law for the empirical CDF -/
 
