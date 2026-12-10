@@ -6,7 +6,7 @@
 # it, and which objects encode one concept twice. Everything else is computed.
 #
 # A law functional (valueAtRisk, a quantile), a ratio of moments (sharpeRatio), a quadratic
-# form (portfolioVarN) or a variance (vasicekBondV, the variance of the Vasicek integrated
+# form (`w ⬝ᵥ (Σ *ᵥ w)`) or a variance (vasicekBondV, the variance of the Vasicek integrated
 # short rate) is not a price, and is not listed under `prices`: it rests on a root by its nature.
 
 [trunk]
@@ -95,11 +95,6 @@ concept = "survival function"
 canonical = "MathFin.SurvivalModel.survivalFunction"
 members = ["MathFin.survivalProbability", "MathFin.hazardSurvival",
            "MathFin.survivalFromIntensity", "MathFin.survivalFromForce"]
-
-[[duplicate]]
-concept = "portfolio variance"
-canonical = "MathFin.portfolioVarN"
-members = ["MathFin.portfolioVarTwo"]
 
 [[duplicate]]
 concept = "Black–Scholes call"

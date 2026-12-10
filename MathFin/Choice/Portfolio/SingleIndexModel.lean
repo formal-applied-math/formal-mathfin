@@ -21,14 +21,14 @@ bilinearity of covariance. With the self-dot identity of `Choice/Portfolio/Covar
 gives
 the variance of the random portfolio return (`variance_singleIndex_portfolio`), and the loading
 `βᵢ` is the CAPM beta `cov(Rᵢ, R_M)/Var[R_M]` of `Choice/Portfolio/CAPM.lean` (`beta_singleIndex`).
-On the kernel itself, with `Choice/Portfolio/MarkowitzNAsset.lean`'s sum-form portfolio variance:
+On the kernel itself, with the quadratic-form portfolio variance `w ⬝ᵥ (Σ *ᵥ w)`:
 
   `Var(Rp) = (w'β)² σ_M² + w'D_εw`,
 
 in which, for nonnegative, uniformly bounded idiosyncratic variances and the equal-weight
 portfolio, the idiosyncratic term tends to `0` as `n → ∞`: idiosyncratic risk diversifies away.
 The limit is stated for the idiosyncratic term alone; that `Var(Rp)` minus the systematic term
-`(β_p σ_M)²` tends to `0` follows with `portfolioVarN_singleIndex_eq` but is not stated.
+`(β_p σ_M)²` tends to `0` follows with `dotProduct_mulVec_singleIndex` but is not stated.
 
 ## Main definitions
 
@@ -37,7 +37,7 @@ The limit is stated for the idiosyncratic term alone; that `Var(Rp)` minus the s
 
 ## Main results
 
-* `portfolioVarN_singleIndex_eq`: `Var(Rp) = (∑ wᵢβᵢ)² σ_M² + ∑ wᵢ² D_ε(i)`.
+* `dotProduct_mulVec_singleIndex`: `Var(Rp) = (∑ wᵢβᵢ)² σ_M² + ∑ wᵢ² D_ε(i)`.
 * `idiosyncraticTerm_equalWeight_le`: for equal weights `1/n` and idiosyncratic variances
   bounded by `M`, the idiosyncratic term is at most `M / n`.
 * `tendsto_idiosyncraticTerm_equalWeight_zero`: hence, for nonnegative variances bounded by `M`,
@@ -61,7 +61,7 @@ market model, beta, MSC 91G10, MSC 62P05, JEL G11
 
 namespace MathFin
 
-open Filter Topology
+open Filter Topology Matrix
 
 variable {ι : Type*} (s : Finset ι) (w β : ι → ℝ) (σM : ℝ) (Dε : ι → ℝ)
 
@@ -69,39 +69,35 @@ variable {ι : Type*} (s : Finset ι) (w β : ι → ℝ) (σM : ℝ) (Dε : ι 
 def singleIndexKernel [DecidableEq ι] (i j : ι) : ℝ :=
   β i * β j * σM ^ 2 + if i = j then Dε i else 0
 
-/-- `portfolioVarN` is additive in the covariance kernel: `Var` of a sum-kernel is the sum of the
-`Var`s. Pure linearity of the double `Finset.sum`. -/
-lemma portfolioVarN_add_kernel (f g : ι → ι → ℝ) :
-    portfolioVarN s w (fun i j ↦ f i j + g i j) = portfolioVarN s w f + portfolioVarN s w g := by
-  unfold portfolioVarN
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun j _ ↦ by ring
-
 /-- The rank-one ("market") kernel's portfolio variance is `σ_M² · (∑ wᵢβᵢ)²`: the double sum over
 a rank-one kernel `βᵢβⱼ` factors into the product of two copies of the same single sum. -/
-lemma portfolioVarN_rankOne_eq :
-    portfolioVarN s w (fun i j ↦ β i * β j * σM ^ 2) = σM ^ 2 * (∑ i ∈ s, w i * β i) ^ 2 := by
-  unfold portfolioVarN
-  have heq : ∑ i ∈ s, ∑ j ∈ s, w i * w j * (β i * β j * σM ^ 2) =
-      (∑ i ∈ s, w i * β i * σM) * ∑ j ∈ s, w j * β j * σM :=
+lemma dotProduct_mulVec_rankOne [Fintype ι] :
+    w ⬝ᵥ (Matrix.of (fun i j ↦ β i * β j * σM ^ 2) *ᵥ w) = σM ^ 2 * (∑ i, w i * β i) ^ 2 := by
+  rw [dotProduct_mulVec_eq_sum]
+  simp only [Matrix.of_apply]
+  have heq : ∑ i, ∑ j, w i * w j * (β i * β j * σM ^ 2) =
+      (∑ i, w i * β i * σM) * ∑ j, w j * β j * σM :=
     (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ show
         w i * w j * (β i * β j * σM ^ 2) = (w i * β i * σM) * (w j * β j * σM) by ring).trans
-      (Finset.sum_mul_sum s s (fun i ↦ w i * β i * σM) (fun j ↦ w j * β j * σM)).symm
-  have hX : (∑ i ∈ s, w i * β i * σM) = σM * ∑ i ∈ s, w i * β i := by
+      (Finset.sum_mul_sum Finset.univ Finset.univ (fun i ↦ w i * β i * σM)
+        (fun j ↦ w j * β j * σM)).symm
+  have hX : (∑ i, w i * β i * σM) = σM * ∑ i, w i * β i := by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
   rw [heq, hX]
   ring
 
 /-- **Single-index portfolio variance**: `Var(Rp) = (∑ wᵢβᵢ)² σ_M² + ∑ wᵢ² D_ε(i)`. -/
-theorem portfolioVarN_singleIndex_eq [DecidableEq ι] :
-    portfolioVarN s w (singleIndexKernel β σM Dε) =
-      (∑ i ∈ s, w i * β i) ^ 2 * σM ^ 2 + ∑ i ∈ s, w i ^ 2 * Dε i := by
-  unfold singleIndexKernel
-  rw [portfolioVarN_add_kernel s w, portfolioVarN_rankOne_eq,
-    portfolioVarN_diag s w _ fun i _ j _ hij ↦ ite_eq_right hij]
-  simp
+theorem dotProduct_mulVec_singleIndex [Fintype ι] [DecidableEq ι] :
+    w ⬝ᵥ (Matrix.of (singleIndexKernel β σM Dε) *ᵥ w) =
+      (∑ i, w i * β i) ^ 2 * σM ^ 2 + ∑ i, w i ^ 2 * Dε i := by
+  have hk : Matrix.of (singleIndexKernel β σM Dε) =
+      Matrix.of (fun i j ↦ β i * β j * σM ^ 2) + Matrix.diagonal Dε := by
+    ext i j
+    simp [singleIndexKernel, Matrix.diagonal_apply]
+  rw [hk, Matrix.add_mulVec, dotProduct_add, dotProduct_mulVec_rankOne,
+    dotProduct_mulVec_of_offDiag_eq_zero (Matrix.diagonal Dε) w fun i j hij ↦
+      Matrix.diagonal_apply_ne _ hij]
+  simp only [Matrix.diagonal_apply_eq]
   ring
 
 /-- **Idiosyncratic-term bound under equal weighting**: with weights `1/n` on an index set of
@@ -121,7 +117,7 @@ lemma idiosyncraticTerm_equalWeight_le {n : ℕ} (M : ℝ)
 /-- **Diversification**: the idiosyncratic term under equal weighting on an index set of
 cardinality `n` tends to `0` as `n → ∞`, for nonnegative idiosyncratic variances uniformly bounded
 by `M` — idiosyncratic risk diversifies away. The statement is about the idiosyncratic term
-alone; the systematic term `(β_p σ_M)²` that remains in `portfolioVarN_singleIndex_eq` does not
+alone; the systematic term `(β_p σ_M)²` that remains in `dotProduct_mulVec_singleIndex` does not
 enter it. -/
 theorem tendsto_idiosyncraticTerm_equalWeight_zero
     (t : ℕ → Finset ι) (D : ℕ → ι → ℝ) (M : ℝ)
@@ -171,19 +167,19 @@ theorem covariance_singleIndex [DecidableEq ι] (hRM : MemLp RM 2 P)
 /-- **Single-index portfolio variance from the return model.** Under the hypotheses of
 `covariance_singleIndex`, the variance of the portfolio return `∑ wᵢ Rᵢ` is
 `(∑ wᵢβᵢ)² σ_M² + ∑ wᵢ² Var[εᵢ]`. The self-dot identity
-`portfolioVarN_covariance_eq_variance` turns the variance into the quadratic form of the
+`dotProduct_mulVec_covariance_eq_variance` turns the variance into the quadratic form of the
 covariance kernel, which `covariance_singleIndex` identifies and
-`portfolioVarN_singleIndex_eq` evaluates. -/
-theorem variance_singleIndex_portfolio (hRM : MemLp RM 2 P)
+`dotProduct_mulVec_singleIndex` evaluates. -/
+theorem variance_singleIndex_portfolio [Fintype ι] (hRM : MemLp RM 2 P)
     (hε : ∀ i, MemLp (ε i) 2 P) (hRMε : ∀ i, cov[RM, ε i; P] = 0)
     (hεε : ∀ i j, i ≠ j → cov[ε i, ε j; P] = 0) (hσM : Var[RM; P] = σM ^ 2) :
-    Var[∑ i ∈ s, w i • (β i • RM + ε i); P] =
-      (∑ i ∈ s, w i * β i) ^ 2 * σM ^ 2 + ∑ i ∈ s, w i ^ 2 * Var[ε i; P] := by
+    Var[∑ i, w i • (β i • RM + ε i); P] =
+      (∑ i, w i * β i) ^ 2 * σM ^ 2 + ∑ i, w i ^ 2 * Var[ε i; P] := by
   classical
-  rw [← portfolioVarN_covariance_eq_variance s w (fun i ↦ β i • RM + ε i)
-    fun i _ ↦ (hRM.const_smul _).add (hε i)]
+  rw [← dotProduct_mulVec_covariance_eq_variance w (fun i ↦ β i • RM + ε i)
+    fun i ↦ (hRM.const_smul _).add (hε i)]
   simp_rw [covariance_singleIndex β σM hRM hε hRMε hεε hσM]
-  exact portfolioVarN_singleIndex_eq s w β σM _
+  exact dotProduct_mulVec_singleIndex w β σM _
 
 /-- **The single-index loading is the CAPM beta.** Under the return model, the CAPM beta
 `cov(Rᵢ, R_M) / Var[R_M]` (`beta`, `Choice/Portfolio/CAPM.lean`) of asset `i` is its loading `βᵢ`,

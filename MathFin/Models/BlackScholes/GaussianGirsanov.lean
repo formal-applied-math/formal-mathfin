@@ -101,12 +101,12 @@ theorem gaussianReal_withDensity_esscher (c : ℝ) :
   simpa only [← Real.exp_sub] using h
 
 /-- **Pushforward commutes with a density that factors through the map**:
-for measurable `W : Ω → ℝ` and `g : ℝ → ℝ≥0∞`, the law of `W` under
+for measurable `W : Ω → β` and `g : β → ℝ≥0∞`, the law of `W` under
 `P.withDensity (g ∘ W)` is `(law of W under P).withDensity g`. This is the
 plumbing that lets a change of measure defined on `Ω` (via a density in the
 driver `W`) be read entirely at the level of `W`'s law. -/
-theorem map_withDensity_comp {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (P : Measure Ω) {W : Ω → ℝ} (hW : Measurable W) {g : ℝ → ℝ≥0∞}
+theorem map_withDensity_comp {Ω β : Type*} {mΩ : MeasurableSpace Ω} {mβ : MeasurableSpace β}
+    (P : Measure Ω) {W : Ω → β} (hW : Measurable W) {g : β → ℝ≥0∞}
     (hg : Measurable g) :
     (P.withDensity (g ∘ W)).map W = (P.map W).withDensity g := by
   ext s hs

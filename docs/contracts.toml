@@ -348,7 +348,7 @@ status = ["U"]
 library = ["MathFin.integral_logContract"]
 have = "`integral_logContract` (formula)"
 targets = "−2× log contract + a forward replicates variance on continuous paths (Neuberger)"
-nodes = ["frontier:thm:model-free-variance"]
+nodes = ["thm:model-free-variance"]
 
 [[contract]]
 n = 23
@@ -387,7 +387,7 @@ lean = ["MathFin.Contracts.exchangeOption"]
 library = ["MathFin.Contracts.BlackScholes.value_exchangeOption", "MathFin.price_twoAssetMarket"]
 have = "`value_exchangeOption`, `price_twoAssetMarket` (binomial)"
 targets = "Margrabe through the S²-numéraire"
-nodes = ["thm:margrabe", "frontier:thm:margrabe-numeraire"]
+nodes = ["thm:margrabe", "thm:margrabe-numeraire"]
 
 [[contract]]
 n = 26
@@ -722,9 +722,12 @@ id = "callable-and-puttable-bonds"
 name = "Callable and puttable bonds"
 class = "exercise"
 pays = "coupon bond with an issuer (holder) redemption right"
-status = ["V"]
-targets = "callable = bond − Bermudan receiver swaption (parity); the Snell envelope"
-nodes = ["frontier:thm:bermudan-callable-snell"]
+status = ["W"]
+lean = ["MathFin.Contracts.callableBondCost"]
+library = ["MathFin.Contracts.callableBond_eq_neg_integral_snellEnvelope", "MathFin.Contracts.callableBond_le_straight"]
+have = "`callableBondCost` (the issuer's cost of calling at each date), `callableBond_eq_neg_integral_snellEnvelope`, `callableBond_le_straight`"
+targets = "callable = bond − Bermudan receiver swaption (parity); a rate lattice for the filtration"
+nodes = ["thm:bermudan-callable-snell"]
 
 [[contract]]
 n = 56
@@ -824,9 +827,12 @@ id = "bermudan-swaption"
 name = "Bermudan swaption"
 class = "rates"
 pays = "the right to enter the swap at T₀ < … < Tₙ₋₁"
-status = ["V"]
-targets = "the Snell envelope over the exercise dates"
-nodes = ["frontier:thm:bermudan-callable-snell"]
+status = ["W"]
+lean = ["MathFin.Contracts.bermudanSwaptionExercise"]
+library = ["MathFin.Contracts.bermudanSwaption_eq_integral_snellEnvelope", "MathFin.Contracts.value_payerSwaption_le_bermudanSwaption"]
+have = "`bermudanSwaptionExercise` (the payer swaption at each exercise date), `bermudanSwaption_eq_integral_snellEnvelope`, `value_payerSwaption_le_bermudanSwaption`"
+targets = "a rate lattice (Hull–White, Ho–Lee) for the filtration; the receiver Bermudan and the callable parity"
+nodes = ["thm:bermudan-callable-snell"]
 
 [[contract]]
 n = 65
@@ -874,7 +880,7 @@ status = ["P", "U"]
 library = ["MathFin.varianceSwap_fairStrike", "MathFin.varianceSwap_log_contribution"]
 have = "`varianceSwap_fairStrike`, `varianceSwap_log_contribution`"
 targets = "K = (2/T)(rT − 𝔼 log(S_T/S₀)) on continuous paths, by the log contract; the jump bias"
-nodes = ["thm:quadratic-variation", "thm:variance-swap-jump-bias", "frontier:thm:model-free-variance"]
+nodes = ["thm:quadratic-variation", "thm:variance-swap-jump-bias", "thm:model-free-variance"]
 
 [[contract]]
 n = 69
@@ -964,8 +970,10 @@ name = "Black–Cox first-passage bond"
 class = "credit"
 pays = "default at the first hit of a barrier"
 status = ["P", "H"]
-targets = "Black–Cox from the reflection principle"
-nodes = ["frontier:thm:black-cox-default"]
+library = ["MathFin.blackCoxPD", "MathFin.prob_exists_pathAssets_le_eq_blackCoxPD"]
+have = "`blackCoxPD` and `prob_exists_pathAssets_le_eq_blackCoxPD` (the default probability before `T`)"
+targets = "the Black–Cox bond value under first-passage default"
+nodes = ["thm:black-cox-default"]
 
 [[contract]]
 n = 77
@@ -1000,7 +1008,7 @@ status = ["U"]
 library = ["MathFin.firstToDefault_spread_eq_sum_hazards"]
 have = "`firstToDefault_spread_eq_sum_hazards`"
 targets = "first-to-default spread = Σ hazards under independence; copula dependence"
-nodes = ["frontier:thm:one-factor-copula-default"]
+nodes = ["thm:one-factor-copula-default"]
 
 [[contract]]
 n = 80
@@ -1129,7 +1137,7 @@ library = ["MathFin.integral_max_sub_add_of_gap"]
 modules = ["MathFin.Insurance.AggregateClaims"]
 have = "`integral_max_sub_add_of_gap`, `AggregateClaims`"
 targets = "a call on the aggregate loss; the premium principles as prices; the ruin of the retained risk"
-nodes = ["thm:premium-is-price", "frontier:thm:panjer-recursion", "thm:lundberg-ruin-bound"]
+nodes = ["thm:premium-is-price", "thm:panjer-recursion", "thm:lundberg-ruin-bound"]
 
 [[contract]]
 n = 91
@@ -1217,7 +1225,7 @@ pays = "the growth of the exchange-rate index"
 status = ["U"]
 have = "the Compound and Aave modules (formulas)"
 targets = "the exchange rate is a money-market account"
-nodes = ["frontier:thm:compound-exchange-rate-bridge"]
+nodes = ["thm:compound-exchange-rate-bridge"]
 
 [[contract]]
 n = 99
@@ -1226,10 +1234,10 @@ name = "Over-collateralized loan with liquidation"
 class = "mechanisms"
 pays = "repayment, or liquidation at the first passage of the health factor"
 status = ["H"]
-library = ["MathFin.prob_isLiquidatable_eq_kmvPD"]
-have = "`prob_isLiquidatable_eq_kmvPD`"
+library = ["MathFin.prob_isLiquidatable_eq_kmvPD", "MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD"]
+have = "`prob_isLiquidatable_eq_kmvPD`, `prob_exists_healthFactorV1_lt_one_eq_blackCoxPD`"
 targets = "a defaultable bond with first-passage default"
-nodes = ["thm:aave-liquidation-kmv", "frontier:thm:liquidation-first-passage"]
+nodes = ["thm:aave-liquidation-kmv", "thm:liquidation-first-passage"]
 
 [[contract]]
 n = 100

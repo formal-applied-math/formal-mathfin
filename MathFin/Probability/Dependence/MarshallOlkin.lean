@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Dependence.HoeffdingCovariance
 public import MathFin.Probability.Laws.ExpMin
+public import MathFin.Probability.Laws.ExponentialMGF
 
 /-!
 # The Marshall–Olkin common-shock model
@@ -31,6 +32,9 @@ Section 7.2.2; Marshall and Olkin 1967). In Lean the clocks are `T 0`, `T 1`, `T
   default indicators `𝟙{X₁ ≤ s}`, `𝟙{X₂ ≤ t}` have covariance
   `exp(−(λ₁ + λ₃)s − (λ₂ + λ₃)t) (exp(λ₃ min(s, t)) − 1)`, by the indicator covariance
   `covariance_indicator_one` of `Probability/Dependence/HoeffdingCovariance.lean`.
+* **Default-time correlation** (`covariance_marshallOlkin`, `correlation_marshallOlkin`): the
+  default times `X₁, X₂` have covariance `λ₃ / ((λ₁ + λ₃)(λ₂ + λ₃)(λ₁ + λ₂ + λ₃))` and
+  correlation `λ₃ / (λ₁ + λ₂ + λ₃)`, by Hoeffding's identity `covariance_eq_integral_cdf`.
 * **First to default** (`marshallOlkin_firstToDefault_survival`,
   `marshallOlkin_firstToDefault_spread_lt`): `min(X₁, X₂) = min(T₁, T₂, T₃)` survives to `t` with
   probability `exp(−(λ₁ + λ₂ + λ₃) t)`. So the first-to-default intensity is `λ₁ + λ₂ + λ₃`. That
@@ -61,6 +65,11 @@ For independent exponential clocks `T i` of positive rates `rate i`:
 * `marshallOlkin_diagonal_pos`: `P(X₁ = X₂) > 0`.
 * `covariance_indicator_marshallOlkin`: for `s, t ≥ 0`, `Cov(𝟙{X₁ ≤ s}, 𝟙{X₂ ≤ t})` is
   `exp(−(λ₁+λ₃)s − (λ₂+λ₃)t)·(exp(λ₃ min(s, t)) − 1)`.
+* `marshallOlkin_cdf_sub_mul`: for `s, t ≥ 0`, `P(X₁ ≤ s, X₂ ≤ t) − P(X₁ ≤ s) P(X₂ ≤ t)` is
+  `exp(−(λ₁+λ₃)s − (λ₂+λ₃)t)·(exp(λ₃ min(s, t)) − 1)`.
+* `covariance_marshallOlkin`: `Cov(X₁, X₂) = λ₃ / ((λ₁+λ₃)(λ₂+λ₃)(λ₁+λ₂+λ₃))`, by Hoeffding's
+  identity.
+* `correlation_marshallOlkin`: `Corr(X₁, X₂) = λ₃ / (λ₁ + λ₂ + λ₃)`.
 * `marshallOlkin_firstToDefault_survival`: for `t ≥ 0`, `P(min(X₁, X₂) > t) = exp(−(λ₁+λ₂+λ₃)t)`.
 * `marshallOlkin_firstToDefault_spread`, `marshallOlkin_single_name_spread_fst`,
   `marshallOlkin_single_name_spread_snd`: for `t > 0`, `−log P(·)/t` equals `λ₁+λ₂+λ₃` for the
@@ -281,6 +290,71 @@ theorem marshallOlkin_diagonal_pos (hrate : ∀ i, 0 < rate i)
       (ENNReal.prod_ne_top fun i _ ↦ measure_ne_top _ _)
   exact hS.trans_le (measureReal_mono hsub)
 
+/-- **The Hoeffding integrand of the Marshall–Olkin default times**: for `s, t ≥ 0`,
+`P(X₁ ≤ s, X₂ ≤ t) − P(X₁ ≤ s) P(X₂ ≤ t) = exp(−(λ₁ + λ₃)s − (λ₂ + λ₃)t)·(exp(λ₃ min(s, t)) − 1)`.
+It is read off the joint survival function (`marshallOlkin_survival`) and the margins, since
+`P(A ∩ B) − P(A) P(B)` is unchanged under complementing both events
+(`measureReal_inter_sub_mul_compl`). -/
+lemma marshallOlkin_cdf_sub_mul (hrate : ∀ i, 0 < rate i)
+    (hT : ∀ i, HasLaw (T i) (expMeasure (rate i)) P) (hind : iIndepFun T P) {s t : ℝ}
+    (hs : 0 ≤ s) (ht : 0 ≤ t) :
+    P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+        - P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} =
+      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
+        (Real.exp (rate 2 * min s t) - 1) := by
+  set Z : Ω → ℝ × ℝ := fun ω ↦ (min (T 0 ω) (T 2 ω), min (T 1 ω) (T 2 ω))
+  have hZ : AEMeasurable Z P := ((hT 0).aemeasurable.min (hT 2).aemeasurable).prodMk
+    ((hT 1).aemeasurable.min (hT 2).aemeasurable)
+  have hA : MeasurableSet (Prod.fst ⁻¹' Iic s : Set (ℝ × ℝ)) :=
+    measurableSet_Iic.preimage measurable_fst
+  have hB : MeasurableSet (Prod.snd ⁻¹' Iic t : Set (ℝ × ℝ)) :=
+    measurableSet_Iic.preimage measurable_snd
+  have : IsProbabilityMeasure (P.map Z) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZ MeasurableSet.univ, preimage_univ, measure_univ]⟩
+  have e₀ : {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+      = Z ⁻¹' (Prod.fst ⁻¹' Iic s ∩ Prod.snd ⁻¹' Iic t) := by
+    ext ω
+    simp [Z]
+  have e₀' : {ω | min (T 0 ω) (T 2 ω) ≤ s} = Z ⁻¹' (Prod.fst ⁻¹' Iic s) := by
+    ext ω
+    simp [Z]
+  have e₀'' : {ω | min (T 1 ω) (T 2 ω) ≤ t} = Z ⁻¹' (Prod.snd ⁻¹' Iic t) := by
+    ext ω
+    simp [Z]
+  have e₁ : Z ⁻¹' ((Prod.fst ⁻¹' Iic s)ᶜ ∩ (Prod.snd ⁻¹' Iic t)ᶜ) =
+      {ω | s < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)} := by
+    ext ω
+    simp [Z]
+  have e₂ : Z ⁻¹' (Prod.fst ⁻¹' Iic s)ᶜ = {ω | s < min (T 0 ω) (T 2 ω)} := by
+    ext ω
+    simp [Z]
+  have e₃ : Z ⁻¹' (Prod.snd ⁻¹' Iic t)ᶜ = {ω | t < min (T 1 ω) (T 2 ω)} := by
+    ext ω
+    simp [Z]
+  rw [e₀, e₀', e₀'', ← map_measureReal_apply_of_aemeasurable hZ (hA.inter hB),
+    ← map_measureReal_apply_of_aemeasurable hZ hA, ← map_measureReal_apply_of_aemeasurable hZ hB,
+    ← measureReal_inter_sub_mul_compl hA hB,
+    map_measureReal_apply_of_aemeasurable hZ (hA.compl.inter hB.compl),
+    map_measureReal_apply_of_aemeasurable hZ hA.compl,
+    map_measureReal_apply_of_aemeasurable hZ hB.compl, e₁, e₂, e₃,
+    marshallOlkin_survival hrate hT hind hs ht,
+    measureReal_lt_min_of_hasLaw_expMeasure hrate hT hind (i := 0) (j := 2) (by decide),
+    measureReal_lt_min_of_hasLaw_expMeasure hrate hT hind (i := 1) (j := 2) (by decide),
+    expMeasure_real_Ioi (add_pos (hrate 0) (hrate 2)),
+    expMeasure_real_Ioi (add_pos (hrate 1) (hrate 2)), max_eq_left hs, max_eq_left ht]
+  have hmax : max s t = s + t - min s t := by linarith [min_add_max s t]
+  have h₁ : Real.exp (-(rate 0 * s) - rate 1 * t - rate 2 * max s t) =
+      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
+        Real.exp (rate 2 * min s t) := by
+    rw [← Real.exp_add, hmax]
+    congr 1
+    ring
+  have h₂ : Real.exp (-((rate 0 + rate 2) * s)) * Real.exp (-((rate 1 + rate 2) * t)) =
+      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) := by
+    rw [← Real.exp_add, sub_eq_add_neg]
+  rw [h₁, h₂]
+  ring
+
 /-- **Default covariance under a common shock**: for horizons `s, t ≥ 0`, the default indicators
 `𝟙{X₁ ≤ s}` and `𝟙{X₂ ≤ t}` have covariance
 `exp(−(λ₁ + λ₃)s − (λ₂ + λ₃)t) · (exp(λ₃ min(s, t)) − 1)`, positive when `λ₃ min(s, t) > 0`. The
@@ -307,37 +381,209 @@ theorem covariance_indicator_marshallOlkin (hrate : ∀ i, 0 < rate i)
       cov[(Prod.fst ⁻¹' Iic s).indicator 1, (Prod.snd ⁻¹' Iic t).indicator 1; P.map Z] :=
     (covariance_map_fun (measurable_one.indicator hA).aestronglyMeasurable
       (measurable_one.indicator hB).aestronglyMeasurable hZ).symm
-  have e₁ : Z ⁻¹' ((Prod.fst ⁻¹' Iic s)ᶜ ∩ (Prod.snd ⁻¹' Iic t)ᶜ) =
-      {ω | s < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)} := by
-    ext ω
-    simp [Z]
-  have e₂ : Z ⁻¹' (Prod.fst ⁻¹' Iic s)ᶜ = {ω | s < min (T 0 ω) (T 2 ω)} := by
-    ext ω
-    simp [Z]
-  have e₃ : Z ⁻¹' (Prod.snd ⁻¹' Iic t)ᶜ = {ω | t < min (T 1 ω) (T 2 ω)} := by
-    ext ω
-    simp [Z]
-  rw [hcov, covariance_indicator_one hA hB, ← measureReal_inter_sub_mul_compl hA hB,
-    map_measureReal_apply_of_aemeasurable hZ (hA.compl.inter hB.compl),
-    map_measureReal_apply_of_aemeasurable hZ hA.compl,
-    map_measureReal_apply_of_aemeasurable hZ hB.compl, e₁, e₂, e₃,
-    marshallOlkin_survival hrate hT hind hs ht,
-    measureReal_lt_min_of_hasLaw_expMeasure hrate hT hind (i := 0) (j := 2) (by decide),
-    measureReal_lt_min_of_hasLaw_expMeasure hrate hT hind (i := 1) (j := 2) (by decide),
-    expMeasure_real_Ioi (add_pos (hrate 0) (hrate 2)),
-    expMeasure_real_Ioi (add_pos (hrate 1) (hrate 2)), max_eq_left hs, max_eq_left ht]
-  have hmax : max s t = s + t - min s t := by linarith [min_add_max s t]
-  have h₁ : Real.exp (-(rate 0 * s) - rate 1 * t - rate 2 * max s t) =
-      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
-        Real.exp (rate 2 * min s t) := by
-    rw [← Real.exp_add, hmax]
+  rw [hcov, covariance_indicator_one hA hB,
+    map_measureReal_apply_of_aemeasurable hZ (hA.inter hB),
+    map_measureReal_apply_of_aemeasurable hZ hA, map_measureReal_apply_of_aemeasurable hZ hB]
+  exact marshallOlkin_cdf_sub_mul hrate hT hind hs ht
+
+/-! ### The default-time covariance and correlation -/
+
+/-- `∫_{t > u} e^{−c t} dt = e^{−c u} / c` for `c > 0`. -/
+private lemma integral_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+    ∫ t in Ioi u, Real.exp (-(c * t)) = Real.exp (-(c * u)) / c := by
+  have := integral_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
+  simp only [neg_mul] at this
+  rw [this, neg_div_neg_eq]
+
+private lemma integrableOn_exp_neg_mul_Ioi {c : ℝ} (hc : 0 < c) (u : ℝ) :
+    IntegrableOn (fun t : ℝ ↦ Real.exp (-(c * t))) (Ioi u) := by
+  simpa only [neg_mul] using integrableOn_exp_mul_Ioi (a := -c) (neg_neg_of_pos hc) u
+
+/-- **The inner Hoeffding integral of the Marshall–Olkin default times.** For `s ≥ 0` and rates
+`λ₁, λ₂, λ₃ > 0`, `∫_{t > 0} exp(−(λ₁ + λ₃)s − (λ₂ + λ₃)t)(exp(λ₃ min(s, t)) − 1) dt` equals
+`λ₃ / (λ₂ (λ₂ + λ₃)) · (exp(−(λ₁ + λ₃)s) − exp(−(λ₁ + λ₂ + λ₃)s))`. The integrand is split at
+`t = s`: it is `e^{−(λ₁+λ₃)s}(e^{−λ₂t} − e^{−(λ₂+λ₃)t})` on `(0, ∞)` less the correction
+`e^{−(λ₁+λ₃)s}(e^{−λ₂t} − e^{λ₃s}e^{−(λ₂+λ₃)t})` on `(s, ∞)`. -/
+private lemma integral_marshallOlkin_inner {l₁ l₂ l₃ : ℝ} (h₂ : 0 < l₂)
+    (h₃ : 0 < l₃) {s : ℝ} (hs : 0 ≤ s) :
+    ∫ t in Ioi (0 : ℝ), Real.exp (-((l₁ + l₃) * s) - (l₂ + l₃) * t) *
+        (Real.exp (l₃ * min s t) - 1)
+      = l₃ / (l₂ * (l₂ + l₃)) *
+        (Real.exp (-((l₁ + l₃) * s)) - Real.exp (-((l₁ + l₂ + l₃) * s))) := by
+  have hb : 0 < l₂ + l₃ := add_pos h₂ h₃
+  set A := Real.exp (-((l₁ + l₃) * s)) with hA
+  have hpt : ∀ t ∈ Ioi (0 : ℝ),
+      Real.exp (-((l₁ + l₃) * s) - (l₂ + l₃) * t) * (Real.exp (l₃ * min s t) - 1)
+        = A * ((Real.exp (-(l₂ * t)) - Real.exp (-((l₂ + l₃) * t)))
+          - (Ioi s).indicator
+              (fun t ↦ Real.exp (-(l₂ * t)) - Real.exp (l₃ * s) * Real.exp (-((l₂ + l₃) * t)))
+              t) := by
+    intro t _
+    have hAB : Real.exp (-((l₁ + l₃) * s) - (l₂ + l₃) * t)
+        = A * Real.exp (-((l₂ + l₃) * t)) := by
+      rw [hA, ← Real.exp_add, sub_eq_add_neg]
+    have hBL : Real.exp (-((l₂ + l₃) * t)) * Real.exp (l₃ * t) = Real.exp (-(l₂ * t)) := by
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    rw [hAB]
+    rcases le_or_gt t s with hts | hst
+    · rw [min_eq_right hts, indicator_of_notMem (by simpa using hts)]
+      linear_combination A * hBL
+    · rw [min_eq_left hst.le, indicator_of_mem (by simpa using hst)]
+      ring
+  rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul]
+  have hk : IntegrableOn (fun t : ℝ ↦ Real.exp (-(l₂ * t)) - Real.exp (-((l₂ + l₃) * t)))
+      (Ioi 0) :=
+    (integrableOn_exp_neg_mul_Ioi h₂ 0).sub (integrableOn_exp_neg_mul_Ioi hb 0)
+  have hm : IntegrableOn
+      (fun t : ℝ ↦ Real.exp (-(l₂ * t)) - Real.exp (l₃ * s) * Real.exp (-((l₂ + l₃) * t)))
+      (Ioi s) :=
+    (integrableOn_exp_neg_mul_Ioi h₂ s).sub ((integrableOn_exp_neg_mul_Ioi hb s).const_mul _)
+  have hmi : IntegrableOn ((Ioi s).indicator
+      (fun t : ℝ ↦ Real.exp (-(l₂ * t)) - Real.exp (l₃ * s) * Real.exp (-((l₂ + l₃) * t))))
+      (Ioi 0) :=
+    (hm.integrable_indicator measurableSet_Ioi).integrableOn
+  rw [integral_sub hk hmi, setIntegral_indicator measurableSet_Ioi,
+    Ioi_inter_Ioi, sup_eq_right.2 hs, integral_sub (integrableOn_exp_neg_mul_Ioi h₂ 0)
+      (integrableOn_exp_neg_mul_Ioi hb 0), integral_sub (integrableOn_exp_neg_mul_Ioi h₂ s)
+      ((integrableOn_exp_neg_mul_Ioi hb s).const_mul _), integral_const_mul,
+    integral_exp_neg_mul_Ioi h₂, integral_exp_neg_mul_Ioi hb, integral_exp_neg_mul_Ioi h₂,
+    integral_exp_neg_mul_Ioi hb]
+  have hE : Real.exp (l₃ * s) * Real.exp (-((l₂ + l₃) * s)) = Real.exp (-(l₂ * s)) := by
+    rw [← Real.exp_add]
     congr 1
     ring
-  have h₂ : Real.exp (-((rate 0 + rate 2) * s)) * Real.exp (-((rate 1 + rate 2) * t)) =
-      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) := by
-    rw [← Real.exp_add, sub_eq_add_neg]
-  rw [h₁, h₂]
+  have hL : Real.exp (-((l₁ + l₂ + l₃) * s)) = A * Real.exp (-(l₂ * s)) := by
+    rw [hA, ← Real.exp_add]
+    congr 1
+    ring
+  rw [hL]
+  simp only [mul_zero, neg_zero, Real.exp_zero]
+  have hE' : Real.exp (l₃ * s) * (Real.exp (-((l₂ + l₃) * s)) / (l₂ + l₃))
+      = Real.exp (-(l₂ * s)) / (l₂ + l₃) := by
+    rw [← hE]
+    ring
+  rw [hE']
+  field_simp
   ring
+
+/-- **The outer Hoeffding integral of the Marshall–Olkin default times**:
+`∫_{s > 0} λ₃ / (λ₂ (λ₂ + λ₃)) · (e^{−(λ₁+λ₃)s} − e^{−(λ₁+λ₂+λ₃)s}) ds
+  = λ₃ / ((λ₁ + λ₃)(λ₂ + λ₃)(λ₁ + λ₂ + λ₃))`. -/
+private lemma integral_marshallOlkin_outer {l₁ l₂ l₃ : ℝ} (h₁ : 0 < l₁) (h₂ : 0 < l₂)
+    (h₃ : 0 < l₃) :
+    ∫ s in Ioi (0 : ℝ), l₃ / (l₂ * (l₂ + l₃)) *
+        (Real.exp (-((l₁ + l₃) * s)) - Real.exp (-((l₁ + l₂ + l₃) * s)))
+      = l₃ / ((l₁ + l₃) * (l₂ + l₃) * (l₁ + l₂ + l₃)) := by
+  rw [integral_const_mul, integral_sub (integrableOn_exp_neg_mul_Ioi (add_pos h₁ h₃) 0)
+    (integrableOn_exp_neg_mul_Ioi (add_pos (add_pos h₁ h₂) h₃) 0),
+    integral_exp_neg_mul_Ioi (add_pos h₁ h₃),
+    integral_exp_neg_mul_Ioi (add_pos (add_pos h₁ h₂) h₃)]
+  simp only [mul_zero, neg_zero, Real.exp_zero]
+  field_simp
+  ring
+
+/-- **The covariance of the Marshall–Olkin default times** (QRM Exercise Book Ex. 7.23): for the
+independent exponential clocks `T i` of rates `λᵢ > 0`,
+`Cov(min(T₁, T₃), min(T₂, T₃)) = λ₃ / ((λ₁ + λ₃)(λ₂ + λ₃)(λ₁ + λ₂ + λ₃))`. By Hoeffding's identity
+(`covariance_eq_integral_cdf`) the covariance is the integral over the plane of
+`P(X₁ ≤ s, X₂ ≤ t) − P(X₁ ≤ s) P(X₂ ≤ t)`, which vanishes unless `s, t ≥ 0`, where it is
+`exp(−(λ₁+λ₃)s − (λ₂+λ₃)t)(exp(λ₃ min(s, t)) − 1)` (`marshallOlkin_cdf_sub_mul`). -/
+theorem covariance_marshallOlkin (hrate : ∀ i, 0 < rate i)
+    (hT : ∀ i, HasLaw (T i) (expMeasure (rate i)) P) (hind : iIndepFun T P) :
+    cov[fun ω ↦ min (T 0 ω) (T 2 ω), fun ω ↦ min (T 1 ω) (T 2 ω); P] =
+      rate 2 / ((rate 0 + rate 2) * (rate 1 + rate 2) * (rate 0 + rate 1 + rate 2)) := by
+  have h02 := add_pos (hrate 0) (hrate 2)
+  have h12 := add_pos (hrate 1) (hrate 2)
+  have hX : MemLp (fun ω ↦ min (T 0 ω) (T 2 ω)) 2 P :=
+    (hasLaw_marshallOlkin_fst hrate hT hind).memLp (by simpa using memLp_id_expMeasure h02 2)
+  have hY : MemLp (fun ω ↦ min (T 1 ω) (T 2 ω)) 2 P :=
+    (hasLaw_marshallOlkin_snd hrate hT hind).memLp (by simpa using memLp_id_expMeasure h12 2)
+  have := isProbabilityMeasure_expMeasure h02
+  have := isProbabilityMeasure_expMeasure h12
+  -- no mass below `0`
+  have hP₁ : ∀ s < 0, P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} = 0 := fun s hs ↦ by
+    rw [(hasLaw_marshallOlkin_fst hrate hT hind).measureReal_eq (p := (· ≤ s))
+      measurableSet_Iic]
+    change (expMeasure _).real (Iic s) = 0
+    rw [← cdf_eq_real, cdf_expMeasure_eq h02, ite_eq_right (not_le.2 hs)]
+  have hP₂ : ∀ t < 0, P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0 := fun t ht ↦ by
+    rw [(hasLaw_marshallOlkin_snd hrate hT hind).measureReal_eq (p := (· ≤ t))
+      measurableSet_Iic]
+    change (expMeasure _).real (Iic t) = 0
+    rw [← cdf_eq_real, cdf_expMeasure_eq h12, ite_eq_right (not_le.2 ht)]
+  rw [covariance_eq_integral_cdf hX hY]
+  set F : ℝ × ℝ → ℝ := fun p ↦
+    P.real {ω | min (T 0 ω) (T 2 ω) ≤ p.1 ∧ min (T 1 ω) (T 2 ω) ≤ p.2}
+      - P.real {ω | min (T 0 ω) (T 2 ω) ≤ p.1} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ p.2} with hF
+  have hint : Integrable F := integrable_cdf_sub_mul hX hY
+  have hF₁ : ∀ s t, s < 0 → F (s, t) = 0 := fun s t hs ↦ by
+    have : P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t} = 0 :=
+      le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+        ⊆ {ω | min (T 0 ω) (T 2 ω) ≤ s} from fun ω h ↦ h.1)).trans_eq (hP₁ s hs))
+        measureReal_nonneg
+    change P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+      - P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0
+    rw [this, hP₁ s hs]
+    ring
+  have hF₂ : ∀ s t, t < 0 → F (s, t) = 0 := fun s t ht ↦ by
+    have : P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t} = 0 :=
+      le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+        ⊆ {ω | min (T 1 ω) (T 2 ω) ≤ t} from fun ω h ↦ h.2)).trans_eq (hP₂ t ht))
+        measureReal_nonneg
+    change P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+      - P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0
+    rw [this, hP₂ t ht]
+    ring
+  have hF₃ : ∀ s t, 0 ≤ s → 0 ≤ t → F (s, t) =
+      Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
+        (Real.exp (rate 2 * min s t) - 1) := fun s t hs ht ↦
+    marshallOlkin_cdf_sub_mul hrate hT hind hs ht
+  rw [Measure.volume_eq_prod] at hint ⊢
+  rw [integral_prod F hint]
+  set G : ℝ → ℝ := fun s ↦ rate 2 / (rate 1 * (rate 1 + rate 2)) *
+    (Real.exp (-((rate 0 + rate 2) * s)) - Real.exp (-((rate 0 + rate 1 + rate 2) * s))) with hG
+  have hinner : ∀ s, ∫ t, F (s, t) = (Ici (0 : ℝ)).indicator G s := fun s ↦ by
+    by_cases hs : 0 ≤ s
+    · rw [indicator_of_mem (mem_Ici.2 hs)]
+      have : ∀ t, F (s, t) = (Ici (0 : ℝ)).indicator (fun t ↦
+          Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
+            (Real.exp (rate 2 * min s t) - 1)) t := fun t ↦ by
+        by_cases ht : 0 ≤ t
+        · rw [indicator_of_mem (mem_Ici.2 ht), hF₃ s t hs ht]
+        · rw [indicator_of_notMem (by simpa using ht), hF₂ s t (not_le.1 ht)]
+      simp_rw [this]
+      rw [integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi]
+      exact integral_marshallOlkin_inner (hrate 1) (hrate 2) hs
+    · rw [indicator_of_notMem (by simpa using hs)]
+      simp [hF₁ s _ (not_le.1 hs)]
+  simp_rw [hinner]
+  rw [integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi]
+  exact integral_marshallOlkin_outer (hrate 0) (hrate 1) (hrate 2)
+
+/-- **The default correlation of the Marshall–Olkin default times** (QRM Exercise Book Ex. 7.23):
+`Corr(min(T₁, T₃), min(T₂, T₃)) = λ₃ / (λ₁ + λ₂ + λ₃)`. The covariance is
+`covariance_marshallOlkin` and the margins are `Exp(λ₁ + λ₃)`, `Exp(λ₂ + λ₃)`
+(`hasLaw_marshallOlkin_fst`), of variances `1/(λ₁ + λ₃)²`, `1/(λ₂ + λ₃)²`
+(`variance_id_expMeasure`). -/
+theorem correlation_marshallOlkin (hrate : ∀ i, 0 < rate i)
+    (hT : ∀ i, HasLaw (T i) (expMeasure (rate i)) P) (hind : iIndepFun T P) :
+    cov[fun ω ↦ min (T 0 ω) (T 2 ω), fun ω ↦ min (T 1 ω) (T 2 ω); P] /
+        √(Var[fun ω ↦ min (T 0 ω) (T 2 ω); P] * Var[fun ω ↦ min (T 1 ω) (T 2 ω); P])
+      = rate 2 / (rate 0 + rate 1 + rate 2) := by
+  have h02 := add_pos (hrate 0) (hrate 2)
+  have h12 := add_pos (hrate 1) (hrate 2)
+  rw [covariance_marshallOlkin hrate hT hind,
+    (hasLaw_marshallOlkin_fst hrate hT hind).variance_eq,
+    (hasLaw_marshallOlkin_snd hrate hT hind).variance_eq, variance_id_expMeasure h02,
+    variance_id_expMeasure h12,
+    show 1 / (rate 0 + rate 2) ^ 2 * (1 / (rate 1 + rate 2) ^ 2)
+      = (1 / ((rate 0 + rate 2) * (rate 1 + rate 2))) ^ 2 by field_simp,
+    Real.sqrt_sq (by positivity)]
+  have := hrate 0
+  have := hrate 1
+  field_simp
 
 /-! ### First to default under a common shock -/
 

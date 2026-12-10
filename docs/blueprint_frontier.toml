@@ -34,23 +34,6 @@
 
 
 [[node]]
-label = "thm:panjer-recursion"
-title = "Panjer recursion"
-statement = "For an aggregate loss whose claim count has a distribution of the (a,b,0) class and whose claim sizes are i.i.d. on the nonnegative integers, Panjer's recursion computes the law of the aggregate loss."
-uses = ["thm:compound-poisson-mgf"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
-label = "thm:survival-model"
-title = "Survival model and life tables"
-statement = "The survival function, curtate lifetime, expectation of life and life-table quantities (l_x, q_x, e_x) of a lifetime random variable satisfy the standard relations, so that the life-table layer is a theorem about one probabilistic survival model."
-uses = ["def:survival-function"]
-core = ["mf-survival-ccdf-ratio", "mf-survival-ccdf-zero", "mf-life-table-survival-ratio"]
-area = "valuation/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:barrier-lookback-closed-forms"
 title = "Barrier and lookback closed forms"
 statement = "In the Black–Scholes model the down-and-out call and the floating-strike lookback call have closed-form prices, obtained from the reflection principle for Brownian motion with drift."
@@ -59,28 +42,13 @@ area = "valuation/diffusions"
 family = "diffusions"
 
 [[node]]
-label = "thm:carr-lee-moment"
-title = "Carr–Lee moment formula"
-statement = "If the moments E[S_T^p] of the terminal price are finite exactly up to a critical order p*, then the implied total variance grows at most linearly in log-moneyness in the wings, with asymptotic slope bounded by a function of p* (Lee's moment formula)."
-uses = ["thm:bs-call"]
-area = "valuation/smile"
-family = "volatility"
-
-[[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
-statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the moment generating function of the log-price, the compensator that makes the discounted price a martingale, and the European call price are given in closed form."
+statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the European call price is given in closed form: a Poisson mixture of Black–Scholes-type values whose terms involve the Hh function. The moment generating function of the jump law and the risk-neutral drift are proved."
 uses = ["thm:jump-diffusion-law", "thm:bs-call"]
+core = ["mf-kou-jump-mgf-compensator"]
 area = "valuation/jumps"
 family = "jumps"
-
-[[node]]
-label = "thm:margrabe-numeraire"
-title = "Margrabe and chooser via the S²-numéraire"
-statement = "Margrabe's exchange-option price, and the one-step Markov property that prices the chooser option, follow under the measure that takes the squared asset price (S²) as numéraire."
-uses = ["thm:margrabe", "thm:change-of-numeraire"]
-area = "valuation/diffusions"
-family = "diffusions"
 
 [[node]]
 label = "thm:merton-pide"
@@ -115,23 +83,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:black-cox-default"
-title = "Black–Cox first-passage default"
-statement = "In the Black–Cox model, where default occurs when the firm value first hits a barrier, the default probability P(τ ≤ T) is given in closed form in terms of the normal distribution function."
-uses = ["thm:reflection-principle", "def:standard-normal-cdf"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
-label = "thm:one-factor-copula-default"
-title = "One-factor Gaussian copula default"
-statement = "In the one-factor Gaussian copula, a name defaults when its latent variable falls below a threshold c, and its default probability conditional on the common factor M is p(M) = Φ((c − √ρ M)/√(1 − ρ)); the joint law, heterogeneous thresholds, recovery and rating migration are built on this."
-uses = ["def:gaussian-factor-copula", "def:standard-normal-cdf", "thm:large-portfolio-limit"]
-core = ["mf-one-factor-copula-joint-default"]
-area = "risk/credit"
-family = "default"
-
-[[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
 statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
@@ -140,43 +91,11 @@ area = "valuation/default"
 family = "default"
 
 [[node]]
-label = "thm:aave-health-factor-bound"
-title = "Aave multi-asset health factor: a liquidation bound"
-statement = "For a lending position collateralised by several lognormal assets, an upper bound on the probability that Aave's multi-asset health factor falls below 1; the bound is for a single asset or in terms of moments, since the ratio of sums of lognormals has no closed form."
-uses = ["thm:aave-liquidation-kmv"]
-area = "risk/credit"
-family = "mechanisms"
-
-[[node]]
-label = "thm:compound-exchange-rate-bridge"
-title = "Compound's exchange rate as a money-market account"
-statement = "Compound's cToken exchange rate equals the deposit index of a money-market account accruing at the borrow index, which ties Markets/DeFi/Compound to the library's lending indices, or the statement records exactly where the two differ."
-uses = ["thm:bond-immunization"]
-area = "valuation/model-free"
-family = "mechanisms"
-
-[[node]]
-label = "thm:liquidation-first-passage"
-title = "Liquidation before maturity as first passage"
-statement = "The probability that a lending position is liquidated before time T equals the Black–Cox first-passage probability of its collateral ratio through the liquidation threshold."
-uses = ["thm:black-cox-default", "thm:aave-liquidation-kmv"]
-area = "risk/credit"
-family = "mechanisms"
-
-[[node]]
 label = "thm:affine-term-structure"
 title = "Affine term structure"
 statement = "A short-rate model whose bond prices have the form P(t,T) = exp(A(T−t) − B(T−t)r_t) is an affine term structure, a single abstraction of which the Vasicek, Ho–Lee and Hull–White models are instances."
 uses = ["thm:vasicek-bond-pde"]
 core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:bermudan-callable-snell"
-title = "Callable bonds and Bermudan swaptions by Snell envelope"
-statement = "The value of a callable bond and of a Bermudan swaption is the Snell envelope of the discounted exercise payoff under the pricing measure, taken over the exercise dates."
-uses = ["thm:snell-envelope"]
 area = "valuation/term"
 family = "term"
 
@@ -248,13 +167,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "def:real-erf"
-title = "erf / erfc / erfinv for Mathlib"
-statement = "Real.erf, Real.erfc and Real.erfinv, defined in Mathlib style with their basic identities (oddness, erf + erfc = 1, monotonicity, erfinv as the inverse of erf), upstreamed to Mathlib."
-uses = ["def:standard-normal-cdf"]
-area = "probability/gaussian"
-
-[[node]]
 label = "thm:bracket-quadratic-variation"
 title = "Bracket is the quadratic variation of an Itô integral"
 statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."
@@ -282,7 +194,7 @@ title = "Variable-coefficient Feynman–Kac"
 statement = "For a solution X of an SDE with Lipschitz variable coefficients, the function u(t,x) = E[g(X_T) | X_t = x] solves the associated backward parabolic PDE, which covers local-volatility and Heston-type generators and goes beyond the heat-kernel case."
 uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formula-c2"]
 area = "probability/brownian"
-core = ["sc-feynman-kac-variable-coefficient"]
+core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
 [[node]]
 label = "thm:ito-levy-formula"
@@ -307,28 +219,12 @@ uses = ["thm:martingale-representation"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:perron-frobenius-markov"
-title = "Perron–Frobenius and finite Markov chain ergodicity"
-statement = "For a finite Markov chain with primitive transition matrix, the chain is recurrent, its law converges to the unique stationary distribution, and the ergodic theorem holds, proved by a renewal argument and the Perron–Frobenius theorem."
-uses = ["thm:markov-path-law"]
-area = "probability/discrete"
-
-[[node]]
 label = "thm:poisson-interarrival-iid"
 title = "Poisson interarrivals are iid exponential"
 statement = "The whole sequence of interarrival times of a Poisson process of rate λ is i.i.d. with the Exp(λ) law, which upgrades the reduced-core entry pp-prop-3.3.6 on the first arrival."
 uses = []
 ground = "Mathlib: exponential and Poisson laws"
 area = "probability/jumps"
-
-[[node]]
-label = "thm:propagator-no-arbitrage"
-title = "Transient-impact propagator no-arbitrage"
-statement = "Open: whether a positive-semidefiniteness criterion on the propagator kernel characterises the absence of price manipulation under transient impact, with certified counterexamples where it fails."
-uses = []
-ground = "Mathlib: positive-semidefinite kernels"
-area = "choice/trading"
-family = "mechanisms"
 
 [[node]]
 label = "thm:second-ftap-converse"
@@ -352,26 +248,11 @@ uses = ["thm:stochastic-fubini"]
 area = "probability/jumps"
 
 [[node]]
-label = "thm:siegel-paradox"
-title = "Siegel's paradox"
-statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] = e^{σ²T} > 1."
-uses = ["thm:ito-formula-c2"]
-area = "valuation/forwards"
-family = "term"
-
-[[node]]
 label = "thm:log-optimal-numeraire"
 title = "Log-optimal portfolio is the numéraire"
 statement = "Prices deflated by the growth-optimal (log-optimal) portfolio are martingales under the physical measure, so an equivalent martingale measure is identified with the change of numéraire to that portfolio."
 uses = ["thm:change-of-numeraire", "thm:continuous-ftap"]
 area = "choice/dynamic"
-
-[[node]]
-label = "thm:markowitz-kkt-necessity"
-title = "Markowitz first-order conditions are necessary"
-statement = "At every budget- and return-constrained variance minimiser, Σw lies in span{1, μ}, so the KKT conditions characterise the Markowitz optimum (sufficiency is proved)."
-uses = ["thm:markowitz-lagrangian"]
-area = "choice/portfolio"
 
 [[node]]
 label = "thm:merton-portfolio-fraction"
@@ -382,32 +263,11 @@ area = "choice/dynamic"
 family = "diffusions"
 
 [[node]]
-label = "thm:purged-cv-independence"
-title = "Purged cross-validation: σ-algebra independence"
-statement = "After purging, the σ-algebra of the surviving training labels is independent of that of the test labels (the pairwise statement is proved)."
-uses = ["def:brownian-motion"]
-area = "statistics"
-
-[[node]]
-label = "thm:risk-parity-n-asset"
-title = "N-asset risk parity exists and is unique"
-statement = "Among long-only portfolios there is exactly one equal-risk-contribution portfolio, from strict convexity of the log-barrier objective (two assets are proved)."
-uses = ["thm:risk-parity-foc"]
-area = "choice/portfolio"
-
-[[node]]
 label = "thm:time-inconsistent-equilibrium"
 title = "Relaxed equilibria under time inconsistency"
 statement = "Open (MF-OP-003): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action."
 uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
-
-[[node]]
-label = "thm:variance-optimal-hedging"
-title = "Variance-optimal hedging"
-statement = "In a finite-state market, for every claim the variance-optimal hedge, the strategy minimising the expected squared hedging error, exists and is characterised by orthogonality of the residual to the discounted gains."
-uses = ["thm:martingale-transform", "def:emm"]
-area = "valuation/general"
 
 [[node]]
 label = "thm:expected-utility-risk-aversion"
@@ -418,40 +278,11 @@ ground = "Mathlib: convex functions and Jensen"
 area = "choice/preferences"
 
 [[node]]
-label = "thm:glivenko-cantelli"
-title = "Glivenko–Cantelli theorem"
-statement = "For an i.i.d. sample from a distribution function F, the empirical distribution function converges to F uniformly on ℝ almost surely."
-uses = ["thm:empirical-cdf-strong-law"]
-area = "statistics"
-
-[[node]]
 label = "thm:kusuoka"
 title = "Kusuoka representation"
 statement = "On a standard nonatomic probability space, every law-invariant coherent risk measure with the Fatou property is the supremum, over a set of probability measures on the levels α, of the corresponding mixtures of CVaR_α (Kusuoka representation)."
 uses = ["thm:expected-shortfall-coherent", "def:coherent-risk-measure"]
 area = "risk/measures"
-
-[[node]]
-label = "thm:quantile-convergence-in-distribution"
-title = "Quantiles under convergence in distribution"
-statement = "If X_n → X in distribution then the quantiles converge at every continuity point of X's quantile function (Portmanteau), so the ASRF VaR limit holds in distribution."
-uses = ["def:quantile"]
-core = ["qrm-quantile-convergence"]
-area = "statistics"
-
-[[node]]
-label = "thm:risk-measure-families"
-title = "Entropic, distortion and expectile risk measures"
-statement = "The entropic risk measure, the Wang distortion risk measures and the expectile risk measures satisfy their axioms: convexity and cash invariance, with coherence for the expectile at level τ ≥ ½."
-uses = ["def:coherent-risk-measure"]
-area = "risk/measures"
-
-[[node]]
-label = "thm:sklar-general"
-title = "Sklar's theorem for arbitrary margins"
-statement = "Every joint distribution function F with margins F₁,…,F_d factors as F = C(F₁,…,F_d) for some copula C, without the assumption that the margins are continuous (the library proves the continuous case)."
-uses = ["def:quantile"]
-area = "probability/dependence"
 
 [[node]]
 label = "thm:bates-cf"
@@ -477,14 +308,6 @@ uses = ["thm:bs-pde", "thm:feynman-kac-variable-coefficient", "thm:dupire-zero-r
 core = ["mf-dupire-local-vol"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "thm:model-free-variance"
-title = "Model-free implied variance replication"
-statement = "The model-free implied variance, the quantity behind the VIX, is a strip of out-of-the-money options with weights proportional to 1/K², independently of the volatility model."
-uses = ["thm:market-carr-madan"]
-area = "valuation/model-free"
-family = "model-free"
 
 [[node]]
 label = "thm:rough-heston-pathwise-uniqueness"
@@ -552,13 +375,6 @@ title = "The stochastic integral against a semimartingale"
 statement = "For a continuous semimartingale X = M + A and a locally bounded predictable integrand H, the integral ∫H dX exists, is the limit in probability of its Riemann sums and is a semimartingale; the library's stochastic integral is Brownian only (def:ito-integral-clm), and this node is the gap that keeps the general fundamental theorems out of reach."
 uses = ["def:ito-integral-clm", "thm:levy-characterization"]
 area = "probability/martingales"
-
-[[node]]
-label = "thm:dmw-multi-asset"
-title = "Dalang–Morton–Willinger for several assets"
-statement = "In discrete time with finitely many dates and d risky assets on a general probability space, there is no arbitrage if and only if there is an equivalent martingale measure, with bounded density; the library proves the case d = 1 (thm:dmw-ftap) and the finite-state case (thm:first-ftap)."
-uses = ["thm:dmw-ftap", "thm:cone-separation"]
-area = "market"
 
 [[node]]
 label = "thm:delbaen-schachermayer"
@@ -825,3 +641,11 @@ statement = "For rates k > 0 and 0 ≤ h ≤ k, the canonical American put price
 uses = ["thm:american-put-free-boundary-solution", "def:american-put-smooth-solution"]
 area = "valuation/american"
 family = "diffusions"
+
+[[node]]
+label = "thm:siegel-paradox"
+title = "Siegel's paradox"
+statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] = e^{σ²T} > 1."
+uses = ["thm:ito-formula-c2"]
+area = "valuation/forwards"
+family = "term"

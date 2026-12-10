@@ -82,16 +82,15 @@ title = "Fundamental theorem of asset pricing"
 summary = """A discrete-time, finite-horizon market with one discounted risky asset has no \
 arbitrage if and only if it has an equivalent martingale measure, on a finite probability space \
 of full support (Harrison–Pliska) and on any probability space (Dalang–Morton–Willinger, \
-OneAsset.noArbitrage_iff_exists_isEMM); the one-period theorem holds on any probability space \
-with finitely many assets."""
-scope = """The multi-period theorem is proved for one asset only, on any probability space, \
-with no integrability assumption. For several assets on a general space, multi-period no \
-arbitrage is equivalent to conditional one-period no arbitrage \
-(noArbitrage_iff_noArbitrageLocal) and unnormalised one-period densities paste backward to an \
-equivalent martingale measure (exists_isEMM_of_onePeriodDensities), so the \
-Dalang–Morton–Willinger theorem follows from a conditional one-period hypothesis \
-(ConditionalOnePeriodFTAP of noArbitrage_iff_exists_isEMM: conditional no arbitrage yields such a \
-density), the step proved for one asset (OneAsset.exists_onePeriodDensity) and open for several. In continuous time \
+MathFin.noArbitrage_iff_exists_isEMM, with several assets); the one-period theorem holds on any \
+probability space with finitely many assets."""
+scope = """The multi-period theorem is proved for any finite number of assets, on any probability \
+space, with no integrability assumption (MathFin.noArbitrage_iff_exists_isEMM): multi-period no \
+arbitrage is equivalent to conditional one-period no arbitrage (noArbitrage_iff_noArbitrageLocal), \
+conditional one-period no arbitrage yields an unnormalised one-period density by a measurable \
+selection (exists_isOnePeriodDensity), and the densities paste backward to an equivalent \
+martingale measure (exists_isEMM_of_onePeriodDensities); the density of the measure is not \
+claimed to be bounded. In continuous time \
 only the easy direction is proved: an equivalent martingale measure precludes arbitrage by simple \
 strategies. The second theorem (completeness iff a unique measure) is proved in both directions \
 only for one risky asset on a finite space of full support; in the Brownian market only \

@@ -6,6 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonClock
 public import MathFin.Models.StochVol.Heston.CIRYamada
 
 /-!
@@ -13,7 +14,6 @@ public import MathFin.Models.StochVol.Heston.CIRYamada
 
 ## Main results
 
-* `contProcess_of_predictable`
 * `lp_eq_of_pathwise`
 * `heston_unique_common`
 
@@ -40,7 +40,7 @@ open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
         MathFin.FilteredIto.CommonContinuous
   MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
         MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
-  MathFin.FilteredIto.CommonHorizon MathFin.FilteredIto.CommonIto
+  MathFin.FilteredIto.CommonHorizon MathFin.FilteredIto.CommonIto MathFin.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
@@ -176,17 +176,6 @@ lemma itoContinuousMod_sub_ae (hW : IsFilteredPreBrownian W ℱ μ)
             hW.measurable_eval ψ)]
       with ω e1 e2 e3 e4
     rw [e1, map_sub, e4, Pi.sub_apply, ← e2, ← e3]
-
-lemma itoContinuousMod_zero_kernel (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T,
-      itoContinuousMod T hW.measurable_eval (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
-    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
-    (Eventually.of_forall fun _ => continuousOn_const) fun t ht => ?_
-  filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc 0 ht,
-    Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
-  rw [e1, map_zero, e2, Pi.zero_apply]
 
 lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) {t T : ℝ≥0} (htT : t ≤ T)
@@ -449,12 +438,6 @@ theorem cir_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     exact cirSqrtDiffusion_sub_sq_le p _ _
 
 /-! ### Heston pair uniqueness -/
-
-omit [IsProbabilityMeasure μ] in
-/-- A predictable process with a.s. continuous paths on `[0, T]` is a `ContProcess`. -/
-lemma contProcess_of_predictable {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} (hX : IsStronglyPredictable ℱ X)
-    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) : ContProcess ℱ μ T X :=
-  ⟨fun t => (hX.stronglyAdapted t).measurable, hX.measurable, hc⟩
 
 /-- Two `L²` kernels representing integrands that agree pathwise a.s. on `[0, T]` coincide. -/
 lemma lp_eq_of_pathwise {T : ℝ≥0} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}

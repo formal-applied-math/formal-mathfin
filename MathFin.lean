@@ -28,6 +28,7 @@ public import MathFin.Init
 -- Probability
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Discrete.DoobDecomposition
+public import MathFin.Probability.Discrete.SnellAttainment
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
@@ -35,12 +36,16 @@ public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
 public import MathFin.Probability.Brownian.NowhereDifferentiable
 public import MathFin.Probability.Brownian.ReflectionPrinciple
+public import MathFin.Probability.Brownian.TiltedBrownianMaximum
 -- Markov-chain path law derived from the pin's Ionescu–Tulcea trajectory
 -- kernels (Saporito 1.1.2)
 public import MathFin.Probability.Discrete.MarkovPathMeasure
 public import MathFin.Probability.Discrete.ExceptionClustering
 public import MathFin.Probability.Discrete.FiniteMarkovChain
 public import MathFin.Probability.Discrete.MarkovPathSpace
+public import MathFin.Probability.Discrete.FiniteMarkovErgodicity
+public import MathFin.Probability.Discrete.FiniteMarkovPoisson
+public import MathFin.Probability.Discrete.MarkovAlmostSure
 public import MathFin.Probability.Discrete.MarkovErgodic
 public import MathFin.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
@@ -86,6 +91,7 @@ public import MathFin.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFin.Probability.Laws.Esscher
+public import MathFin.Probability.Laws.ConvolutionSemigroup
 public import MathFin.Probability.Laws.FiniteWeights
 public import MathFin.Probability.Gaussian.FeynmanKacHeatEquation
 public import MathFin.Probability.Brownian.BrownianMartingale
@@ -132,6 +138,8 @@ public import MathFin.Probability.Analysis.ExponentialDiscount
 -- Jensen for the exponential in ENNReal form, and the running integral of a random family
 public import MathFin.Probability.Analysis.MixingJensen
 public import MathFin.Probability.Analysis.Bisection
+public import MathFin.Probability.Analysis.MeasurableCluster
+public import MathFin.Probability.Analysis.CondDistribSub
 -- The straddle form of the bisection method: a step preserves the straddle, and continuity
 -- plus an initial straddle converge the nested endpoints to a root
 public import MathFin.Probability.Analysis.BisectionStraddle
@@ -141,6 +149,7 @@ public import MathFin.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
 public import MathFin.Probability.Laws.Quantile
+public import MathFin.Probability.Gaussian.ErrorFunction
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
@@ -186,6 +195,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
+public import MathFin.Probability.Martingales.BoundedIncrementsLLN
 public import MathFin.Probability.Martingales.BracketCompensator
 public import MathFin.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
@@ -223,6 +233,10 @@ public import MathFin.Probability.Brownian.Ito.DriftProcessModification
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
 -- Feynman–Kac for a diffusion with variable coefficients (verification form)
 public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
+-- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
+public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+-- Feynman–Kac for the library's Lipschitz SDE solution
+public import MathFin.Probability.Brownian.SDE.FeynmanKacSDE
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -446,6 +460,7 @@ public import MathFin.Pricing.PricingKernel
 -- Phase 42: Multi-state FTAP backward (hypothesis-form, forward direction proved)
 public import MathFin.Pricing.FTAP.FTAPMultiState
 public import MathFin.Pricing.FTAP.FTAPDiscrete
+public import MathFin.Pricing.VarianceOptimalHedge
 public import MathFin.Pricing.FTAP.FTAPComplete
 -- General-Ω one-period FTAP (Föllmer–Schied §1.2 / one-period DMW, scalar)
 public import MathFin.Pricing.FTAP.FTAPOnePeriod
@@ -455,6 +470,9 @@ public import MathFin.Pricing.FTAP.FTAPOnePeriodVector
 -- the Dalang–Morton–Willinger theorem: the reduction, pasting and the one-asset theorem
 public import MathFin.Pricing.FTAP.NoArbitrageLocal
 public import MathFin.Pricing.FTAP.DensityPasting
+public import MathFin.Pricing.FTAP.TikhonovPotential
+public import MathFin.Pricing.FTAP.ConditionalFibre
+public import MathFin.Pricing.FTAP.ConditionalOnePeriod
 public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.FTAP.OneAssetDMW
 public import MathFin.Pricing.FTAP.MarketFTAP
@@ -486,6 +504,8 @@ public import MathFin.Models.BlackScholes.GaussianGirsanov
 public import MathFin.Models.Forwards.TriangleArbitrage
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Models.ModelFree.CarrMadanMarket
+public import MathFin.Models.ModelFree.ModelFreeVariance
+public import MathFin.Models.ModelFree.CarrMadanLaw
 public import MathFin.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFin.Models.BlackScholes.BSCallHypFromBrownian
@@ -581,6 +601,8 @@ public import MathFin.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFin.Models.Jumps.JumpDiffusionProcess
 public import MathFin.Models.Jumps.JumpDiffusionLevy
+public import MathFin.Models.Jumps.KouJumpDiffusion
+public import MathFin.Models.Jumps.JumpDiffusionCarrMadan
 -- Option prices at intermediate dates: a function of the current price and the
 -- remaining maturity
 public import MathFin.Models.Jumps.JumpDiffusionOptionPrices
@@ -654,6 +676,8 @@ public import MathFin.Models.StochVol.HestonSmallVolOfVol
 public import MathFin.Models.StochVol.HestonCharacteristic
 public import MathFin.Models.StochVol.HestonCharacteristicReal
 public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+-- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
+public import MathFin.Models.StochVol.Heston.CommonFeynmanKac
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
@@ -737,6 +761,7 @@ public import MathFin.Models.BlackScholes.BasketMomentMatching
 public import MathFin.Models.BlackScholes.ExchangeOption
 -- Two-asset closed forms (Stulz rainbow, Heynen–Kat barrier) on the bivariate normal CDF
 public import MathFin.Models.BlackScholes.StulzTwoAssetRainbow
+public import MathFin.Models.BlackScholes.StulzDerivation
 public import MathFin.Models.BlackScholes.HeynenKatTwoAssetBarrier
 -- Margrabe BSCallHyp grounding from a joint two-GBM gaussian model (leap-3 closure)
 public import MathFin.Models.BlackScholes.MargrabeGrounding
@@ -744,6 +769,7 @@ public import MathFin.Models.BlackScholes.MargrabeGrounding
 public import MathFin.Models.BlackScholes.KirkSpreadApproximation
 -- Phase 25: chooser option as call + put portfolio via PCP at chooser date
 public import MathFin.Models.BlackScholes.ChooserComposition
+public import MathFin.Models.BlackScholes.ChooserMarkov
 -- Phase 46: BS PDE derived from Itô drift + no-arbitrage
 public import MathFin.Models.BlackScholes.PDEFromIto
 -- Feynman–Kac → BS PDE keystone (step 2: the FK price representation)
@@ -767,6 +793,7 @@ public import MathFin.Models.Rates.TimingAdjustment
 public import MathFin.Models.Rates.Vasicek
 -- Phase 13 additions:
 public import MathFin.Models.Credit.KMVMerton
+public import MathFin.Models.Credit.BlackCox
 -- Phase 21: first-principles duration-as-price-sensitivity
 public import MathFin.Models.Rates.DurationSensitivity
 -- Phase 22: first-principles convexity-as-second-derivative
@@ -857,6 +884,7 @@ public import MathFin.Models.BlackScholes.BlackScholesStockHedge
 public import MathFin.Models.BlackScholes.BlackScholesPhysical
 public import MathFin.Models.BlackScholes.Market
 public import MathFin.Models.BlackScholes.PricingMeasureUnique
+public import MathFin.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFin.Models.BlackScholes.BlackScholesSelfFinancing
 -- The replicating holding in the stock is the delta
@@ -867,6 +895,7 @@ public import MathFin.Models.Binomial.BinomialLimit
 public import MathFin.Models.Binomial.Market
 public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
+public import MathFin.Models.Rates.BermudanClaims
 public import MathFin.Models.Rates.CMSContract
 public import MathFin.Models.Rates.CMSAdjustment
 public import MathFin.Models.Rates.ShortRate
@@ -937,6 +966,7 @@ public import MathFin.Probability.Analysis.RealRoots.TraceForm
 public import MathFin.Probability.Analysis.RealRoots.TraceSignature
 -- The SVI tail condition d₊ → −∞ iff b(1+ρ) < 2, and the butterfly-free sign formula
 public import MathFin.Models.ModelFree.SVI.Market.TailCondition
+public import MathFin.Models.ModelFree.SVI.Market.SliceShape
 public import MathFin.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFin.Models.ModelFree.CalendarArbitrage
@@ -1045,6 +1075,9 @@ public import MathFin.Risk.StudentTValueAtRisk
 public import MathFin.Risk.Elicitability
 public import MathFin.Risk.JointElicitability
 public import MathFin.Risk.Expectile
+public import MathFin.Probability.Analysis.ConcaveAddLe
+public import MathFin.Risk.Choquet
+public import MathFin.Risk.DistortionRisk
 public import MathFin.Risk.EntropicRisk
 public import MathFin.Risk.LawInvariance
 public import MathFin.Risk.Credit.BernoulliMixture
@@ -1112,6 +1145,9 @@ public import MathFin.Choice.Performance.PurgedCV
 -- plus invariance of the preference under positive affine rescaling of the utility)
 public import MathFin.Choice.Utility.VonNeumannMorgenstern
 public import MathFin.Choice.Utility.VonNeumannMorgensternRepresentation
+public import MathFin.Choice.Utility.RiskAversion
+public import MathFin.Choice.Utility.CertaintyEquivalent
+public import MathFin.Choice.Utility.StochasticDominance
 public import MathFin.Choice.Utility.StatePriceDensity
 public import MathFin.Choice.Utility.MarketMarginalUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
@@ -1129,6 +1165,11 @@ public import MathFin.Insurance.Insurance
 public import MathFin.Insurance.Mortality
 -- Survival model (re-formalized from Yosuke Ito's AFP `Survival_Model`, BSD, cited)
 public import MathFin.Insurance.SurvivalModel
+public import MathFin.Insurance.SurvivalRelations
+public import MathFin.Insurance.LifeExpectancy
+public import MathFin.Insurance.SurvivalForce
+public import MathFin.Insurance.PolicyReserve
+public import MathFin.Insurance.PanjerRecursion
 public import MathFin.Insurance.ActuarialInsurance
 public import MathFin.Insurance.AnnuityValue
 public import MathFin.Insurance.BuhlmannCredibility
@@ -1149,6 +1190,7 @@ public import MathFin.Insurance.CompensatedClaims
 
 -- Markets
 public import MathFin.Markets.Execution.AlmgrenChriss
+public import MathFin.Markets.Execution.PropagatorNoManipulation
 public import MathFin.Markets.Microstructure.MarketMakingRiccati
 public import MathFin.Markets.Microstructure.MatrixMarketMakingRiccati
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
@@ -1172,6 +1214,7 @@ public import MathFin.Markets.Microstructure.RollSpread
 public import MathFin.Markets.DeFi.ConstantProductLPLognormal
 public import MathFin.Markets.DeFi.LossVersusRebalancing
 public import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
+public import MathFin.Markets.DeFi.LiquidationFirstPassage
 public import MathFin.Markets.DeFi.UniswapV3CoveredCallPrice
 public import MathFin.Markets.DeFi.LPContract
 public import MathFin.Markets.Microstructure.GlostenMilgromCondExp
@@ -1204,5 +1247,8 @@ public import MathFin.Probability.Laws.ExpMoment.SharpRises
 public import MathFin.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFin.Models.BlackScholes.LargeStrikeBounds
 public import MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentFormula
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentMarket
+public import MathFin.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture

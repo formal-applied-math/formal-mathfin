@@ -133,7 +133,13 @@ Cite the tradition, not only the nearest author.
 ## Ito, AFP `Actuarial Mathematics`
 
 Yosuke Ito's entry in the Archive of Formal Proofs, in particular its `Survival_Model` theory, is
-the source for the classical result set of the actuarial survival layer. It is not a port: the
-design and the Lean are the library's, and `MathFin/Insurance/SurvivalModel.lean` lines its
-declarations up with the AFP names for readers coming from Isabelle. See the module docstrings in
+the source for the classical result set of the actuarial survival layer. The design and the
+Lean are the library's, and `MathFin/Insurance/SurvivalModel.lean` lines its declarations up with
+the AFP names for readers coming from Isabelle. The statements of `SurvivalRelations.lean` (survival
+relations, deferred mortality, the curtate future lifetime and its law), `LifeExpectancy.lean`
+(complete, curtate and temporary expectations of life) and `SurvivalForce.lean` (the force of
+mortality and the survival function rebuilt from it) follow the entry's theorems in the theory
+`Survival_Model`; the proofs are written in Lean from the mathematics, with Mathlib's conditional
+measure, layer-cake formula and dominated convergence in place of the entry's measure-theoretic
+infrastructure, and the entry is credited in each module docstring. See the module docstrings in
 `MathFin/Insurance/`.

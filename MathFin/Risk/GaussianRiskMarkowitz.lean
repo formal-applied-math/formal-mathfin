@@ -38,8 +38,8 @@ with the same expected loss, VaR at any level `α > 1/2` and ES at any such leve
 exactly as the portfolio variance does (`valueAtRisk_portfolio_le_iff`,
 `expectedShortfall_portfolio_le_iff`). Consequently a portfolio minimizes VaR, or ES, over any
 admissible set of weights with a common expected loss exactly when it is a Markowitz
-minimum-variance portfolio there (`isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN`,
-`isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN`). This is a certified unification of two
+minimum-variance portfolio there (`isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec`,
+`isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`). This is a certified unification of two
 known textbook facts, not new finance.
 
 On the linear space of portfolio losses VaR is also **subadditive** at every level `α ≥ 1/2`
@@ -65,8 +65,8 @@ the instance proved.
 * `valueAtRisk_portfolio_gaussian`, `expectedShortfall_portfolio_gaussian`: the closed forms.
 * `valueAtRisk_portfolio_le_iff`, `expectedShortfall_portfolio_le_iff`: VaR, ES and variance order
   equal-mean portfolios identically (`α > 1/2`).
-* `isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN`,
-  `isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN`: VaR- and ES-optimal portfolios are the
+* `isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec`,
+  `isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec`: VaR- and ES-optimal portfolios are the
   Markowitz portfolios (QRM Ex. 8.6).
 * `valueAtRisk_portfolio_add_le`: VaR is subadditive on Gaussian portfolio losses for `α ≥ 1/2`
   (QRM Ex. 8.4).
@@ -89,7 +89,7 @@ elliptical distributions, MSC 91G70, MSC 91G10, JEL G32
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set Matrix
 open scoped NNReal
 
 /-! ### The location–scale principle -/
@@ -175,12 +175,12 @@ theorem hasGaussianLaw_portfolio_pair (hX : HasGaussianLaw (fun ω ↦ (X · ω)
 theorem hasLaw_portfolio_gaussianReal (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :
     HasLaw (fun ω ↦ ∑ i, w i * X i ω)
       (gaussianReal (∑ i, w i * P[X i])
-        (portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]).toNNReal) P := by
+        (w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)).toNNReal) P := by
   have := hX.isProbabilityMeasure
   have hL := (hasGaussianLaw_portfolio_pair hX w w).fst
   refine ⟨hL.aemeasurable, ?_⟩
   rw [hL.map_eq_gaussianReal,
-    portfolioVarN_covariance_eq_variance Finset.univ w X fun i _ ↦ (hX.eval i).memLp_two]
+    dotProduct_mulVec_covariance_eq_variance w X fun i ↦ (hX.eval i).memLp_two]
   congr 1
   · rw [integral_finsetSum _ fun i _ ↦ (hX.eval i).integrable.const_mul (w i)]
     simp_rw [integral_const_mul]
@@ -189,19 +189,19 @@ theorem hasLaw_portfolio_gaussianReal (hX : HasGaussianLaw (fun ω ↦ (X · ω)
     simp
 
 /-- The Markowitz variance of a Gaussian portfolio is nonnegative. -/
-lemma portfolioVarN_gaussian_nonneg (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :
-    0 ≤ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P] :=
+lemma dotProduct_mulVec_gaussian_nonneg (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :
+    0 ≤ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) :=
   have := hX.isProbabilityMeasure
-  portfolioVarN_covariance_nonneg Finset.univ w X fun i _ ↦ (hX.eval i).memLp_two
+  dotProduct_mulVec_covariance_nonneg w X fun i ↦ (hX.eval i).memLp_two
 
 /-- A Gaussian portfolio loss is `mean + (standard deviation) · Z` in law, `Z ~ N(0, 1)`. -/
 lemma map_portfolio_eq_affine (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ) :
     P.map (fun ω ↦ ∑ i, w i * X i ω) =
       (gaussianReal 0 1).map fun z ↦
-        ∑ i, w i * P[X i] + √(portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) * z := by
+        ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * z := by
   rw [(hasLaw_portfolio_gaussianReal hX w).map_eq,
     gaussianReal_eq_map_standard (∑ i, w i * P[X i]),
-    Real.coe_toNNReal _ (portfolioVarN_gaussian_nonneg hX w)]
+    Real.coe_toNNReal _ (dotProduct_mulVec_gaussian_nonneg hX w)]
   congr 1
   ext z
   ring
@@ -210,10 +210,10 @@ lemma map_portfolio_eq_affine (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w 
 theorem valueAtRisk_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (w : ι → ℝ)
     (hα : α ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
-      ∑ i, w i * P[X i] + √(portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) * PhiInv α := by
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) * PhiInv α := by
   have := hX.isProbabilityMeasure
   rw [valueAtRisk_eq_quantile (hasLaw_portfolio_gaussianReal hX w), quantile_gaussianReal _ _ hα,
-    Real.coe_toNNReal _ (portfolioVarN_gaussian_nonneg hX w)]
+    Real.coe_toNNReal _ (dotProduct_mulVec_gaussian_nonneg hX w)]
 
 /-- The VaR of the standard normal law is `Φ⁻¹(α)`. -/
 lemma valueAtRisk_id_gaussianReal (α : ℝ) :
@@ -224,7 +224,7 @@ lemma valueAtRisk_id_gaussianReal (α : ℝ) :
 theorem expectedShortfall_portfolio_gaussian (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
     (w : ι → ℝ) (hα : α ∈ Ioo 0 1) :
     expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α =
-      ∑ i, w i * P[X i] + √(portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) *
+      ∑ i, w i * P[X i] + √(w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) *
         expectedShortfall id (gaussianReal 0 1) α :=
   expectedShortfall_of_map_eq_affine IsGaussian.integrable_id (Real.sqrt_nonneg _)
     (map_portfolio_eq_affine hX w) hα
@@ -242,14 +242,14 @@ theorem valueAtRisk_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X · ω))
     (hα : α ∈ Ioo (1 / 2) 1) {w w' : ι → ℝ}
     (hmean : ∑ i, w i * P[X i] = ∑ i, w' i * P[X i]) :
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α ≤ valueAtRisk (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
-      portfolioVarN Finset.univ w (fun i j ↦ cov[X i, X j; P]) ≤
-        portfolioVarN Finset.univ w' fun i j ↦ cov[X i, X j; P] := by
+      w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
+        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
   have h' := map_portfolio_eq_affine hX w'
   rw [← hmean] at h'
   rw [valueAtRisk_le_iff_of_map_eq_affine IsGaussian.integrable_id.aemeasurable
     (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h'
     ⟨by linarith [hα.1], hα.2⟩ (zero_lt_valueAtRisk_id_gaussianReal hα),
-    Real.sqrt_le_sqrt_iff (portfolioVarN_gaussian_nonneg hX w')]
+    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
 
 /-- **The bridge for ES** (QRM Exercise 8.6): among Gaussian portfolios with the same expected
 loss, ES at a level `α > 1/2` orders portfolios exactly as the Markowitz variance does. -/
@@ -258,8 +258,8 @@ theorem expectedShortfall_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X �
     (hmean : ∑ i, w i * P[X i] = ∑ i, w' i * P[X i]) :
     expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α ≤
         expectedShortfall (fun ω ↦ ∑ i, w' i * X i ω) P α ↔
-      portfolioVarN Finset.univ w (fun i j ↦ cov[X i, X j; P]) ≤
-        portfolioVarN Finset.univ w' fun i j ↦ cov[X i, X j; P] := by
+      w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w) ≤
+        w' ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w') := by
   have hα' : α ∈ Ioo 0 1 := ⟨by linarith [hα.1], hα.2⟩
   have h' := map_portfolio_eq_affine hX w'
   rw [← hmean] at h'
@@ -267,16 +267,16 @@ theorem expectedShortfall_portfolio_le_iff (hX : HasGaussianLaw (fun ω ↦ (X �
     (Real.sqrt_nonneg _) (map_portfolio_eq_affine hX w) h' hα'
     ((zero_lt_valueAtRisk_id_gaussianReal hα).trans_le
       (valueAtRisk_le_expectedShortfall IsGaussian.integrable_id hα')),
-    Real.sqrt_le_sqrt_iff (portfolioVarN_gaussian_nonneg hX w')]
+    Real.sqrt_le_sqrt_iff (dotProduct_mulVec_gaussian_nonneg hX w')]
 
 /-- **VaR-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
 admissible weights sharing a common expected loss, a portfolio minimizes VaR at a level
 `α > 1/2` exactly when it minimizes the Markowitz variance. -/
-theorem isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
+theorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P)
     (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c)
     {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
-      IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ := by
+      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by
   simp only [isMinOn_iff]
   exact forall₂_congr fun w hw ↦
     valueAtRisk_portfolio_le_iff hX hα ((hS w₀ hw₀).trans (hS w hw).symm)
@@ -284,11 +284,11 @@ theorem isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN (hX : HasGaussianLaw (fun 
 /-- **ES-optimal portfolios are Markowitz portfolios** (QRM Exercise 8.6): on any set of
 admissible weights sharing a common expected loss, a portfolio minimizes ES at a level
 `α > 1/2` exactly when it minimizes the Markowitz variance. -/
-theorem isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN
+theorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec
     (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ}
     (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :
     IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔
-      IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ := by
+      IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ := by
   simp only [isMinOn_iff]
   exact forall₂_congr fun w hw ↦
     expectedShortfall_portfolio_le_iff hX hα ((hS w₀ hw₀).trans (hS w hw).symm)
@@ -317,8 +317,8 @@ theorem valueAtRisk_equal_weight_equicorrelated [Nonempty ι]
   classical
   have hd : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [valueAtRisk_portfolio_gaussian hX _ hα,
-    portfolioVarN_covariance_eq_mul_equicorrelation X (fun i ↦ (hX.eval i).aemeasurable) hvar
-      hcov, portfolioVarN_equicorrelation_equal_weights, Real.sqrt_mul (sq_nonneg σ),
+    dotProduct_mulVec_covariance_eq_mul_equicorrelation X (fun i ↦ (hX.eval i).aemeasurable) hvar
+      hcov, dotProduct_mulVec_equicorrelation_equal_weights, Real.sqrt_mul (sq_nonneg σ),
     Real.sqrt_sq hσ]
   simp only [hmean, ← Finset.sum_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_inv_cancel₀ hd, one_mul]

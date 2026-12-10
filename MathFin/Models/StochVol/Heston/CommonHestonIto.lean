@@ -50,7 +50,7 @@ open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonPredictable
   MathFin.FilteredIto.CommonProcessGeneral MathFin.FilteredIto.CommonContinuous
         MathFin.FilteredIto.CommonStopping
   MathFin.FilteredIto.CommonCovariation MathFin.FilteredIto.CommonHorizon
-        MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada
+        MathFin.FilteredIto.CommonIto MathFin.Heston.CommonYamada MathFin.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
@@ -59,27 +59,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {B Z W : ℝ≥0 → Ω → ℝ}
 
 /-! ### Elementary processes -/
-
-omit [IsProbabilityMeasure μ] in
-lemma measurable_time_predictable :
-    Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ (p.1 : ℝ)) := by
-  have hfst : Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ p.1) := by
-    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
-    refine measurable_of_Ioi fun x => ?_
-    have h : (fun p : ℝ≥0 × Ω ↦ p.1) ⁻¹' Set.Ioi x = Set.Ioi x ×ˢ Set.univ := by
-      ext p; simp
-    rw [h]
-    exact measurableSet_predictable_Ioi_prod (@MeasurableSet.univ Ω (ℱ x))
-  exact measurable_coe_nnreal_real.comp hfst
-
-omit [IsProbabilityMeasure μ] in
-lemma contProcess_time (T : ℝ≥0) : ContProcess ℱ μ T (fun t _ ↦ (t : ℝ)) :=
-  ⟨fun _ => measurable_const, measurable_time_predictable,
-    Eventually.of_forall fun _ => NNReal.continuous_coe.continuousOn⟩
-
-omit [IsProbabilityMeasure μ] in
-lemma contProcess_zero (T : ℝ≥0) : ContProcess ℱ μ T (fun _ _ ↦ (0 : ℝ)) :=
-  ⟨fun _ => measurable_const, measurable_const, Eventually.of_forall fun _ => continuousOn_const⟩
 
 omit [IsProbabilityMeasure μ] in
 lemma contProcess_const_mul_sqrt {T : ℝ≥0} (c : ℝ) {V : ℝ≥0 → Ω → ℝ}
