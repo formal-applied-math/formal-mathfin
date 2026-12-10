@@ -81,10 +81,6 @@ theorem IsPoissonProcess.map_arrivalVector (hP : IsPoissonProcess N rate μ) (hr
       (Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ)).map cumsum := by
   have hr' : (0 : ℝ) < rate := hr
   haveI := isProbabilityMeasure_expMeasure hr'
-  haveI : IsProbabilityMeasure (μ.map (arrivalVector N (m + 1))) :=
-    isProbabilityMeasure_map (measurable_arrivalVector hP _).aemeasurable
-  haveI : IsProbabilityMeasure ((Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ)).map
-      cumsum) := isProbabilityMeasure_map measurable_cumsum.aemeasurable
   refine ext_of_windowBox ?_ fun a b hab ↦ ?_
   · rw [Measure.map_apply measurable_cumsum measurableSet_arrivalCone]
     exact pi_expMeasure_cumsum_mem_arrivalCone hr' _
