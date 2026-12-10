@@ -167,7 +167,7 @@ theorem integral_logistic_smul_add_smul_eq_zero (hρ : Integrable (fun x : F ↦
   have hu (u : F) : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ + ε • θ) u = 0 := by
     have h1 : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ) u =
         ∫ x, logistic (inner ℝ θ x) * inner ℝ u x ∂ρ := by
-      rw [real_inner_comm u, ← integral_inner hG]
+      rw [real_inner_comm u, ← integral_inner (𝕜 := ℝ) hG u]
       simp_rw [real_inner_smul_right]
     rw [inner_add_left, h1, real_inner_smul_left]
     exact integral_logistic_mul_inner_add_eq_zero hρ hmin u
