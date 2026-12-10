@@ -913,6 +913,7 @@ public import MathFin.Probability.Analysis.RealRoots.TraceForm
 public import MathFin.Probability.Analysis.RealRoots.TraceSignature
 -- The SVI tail condition d₊ → −∞ iff b(1+ρ) < 2, and the butterfly-free sign formula
 public import MathFin.Models.ModelFree.SVI.Market.TailCondition
+public import MathFin.Models.ModelFree.SVI.Market.SliceShape
 public import MathFin.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFin.Models.ModelFree.CalendarArbitrage
