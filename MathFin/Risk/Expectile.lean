@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Laws.CallTransform
+public import MathFin.Risk.Coherent
 public import MathFin.Risk.Elicitability
 
 /-!
@@ -40,8 +41,15 @@ expectile, so integrating the bound there gives
 expectile, in the sense of `StrictlyElicits` (`Risk/Elicitability.lean`), on the laws with
 finite second moment (`strictlyElicits_expectileLoss`). The quantile is elicited by the pinball
 loss (`strictlyElicits_pinballLoss`); expected shortfall is not elicitable
-(`not_isElicitable_expectedShortfall`). Whether the expectile is a coherent risk measure for
-`α ≥ 1/2` is not treated here.
+(`not_isElicitable_expectedShortfall`).
+
+The expectile at level `α ≥ 1/2` is a **coherent risk measure**
+(`isCoherentRiskMeasure_expectile`), and by `strictlyElicits_expectileLoss` it is elicitable. The
+expectile is at most a threshold exactly when the gap
+there is nonpositive (`expectile_le_iff`); monotonicity, translation and positive homogeneity read
+off the gap. Subadditivity is the gap's form `(2α − 1) E[(Y − e)⁺] + (1 − α)(E[Y] − e)` for
+`α ≥ 1/2`, with the subadditive `(a + b)⁺ ≤ a⁺ + b⁺` under the expectation: the gap of `X + Y` at
+`e_α(X) + e_α(Y)` is at most the sum of the two gaps, which vanish.
 
 ## Main definitions
 
@@ -58,6 +66,10 @@ loss (`strictlyElicits_pinballLoss`); expected shortfall is not elicitable
 * `expectileGap_expectile`: for integrable `Y` and `α ∈ (0, 1)`, the expectile is that root.
 * `expectile_mono`: expectiles are nondecreasing in the level.
 * `expectile_half`: the `1/2`-expectile is the mean.
+* `expectile_le_iff`: the expectile is at most `e` iff the gap at `e` is nonpositive.
+* `expectile_add_const`, `expectile_const_mul`, `expectile_mono_of_ae_le`, `expectile_add_le`: the
+  four coherence axioms (subadditivity for `α ≥ 1/2`).
+* `isCoherentRiskMeasure_expectile`: for `α ∈ [1/2, 1)` the expectile is a coherent risk measure.
 * `expectileLoss_ge`: a strong-convexity inequality for the asymmetric squared loss.
 * `strictlyElicits_expectileLoss`: the asymmetric squared loss strictly elicits the expectile on
   the probability laws with a finite second moment.
@@ -293,5 +305,113 @@ theorem strictlyElicits_expectileLoss (hα : α ∈ Ioo 0 1) :
   have hpos : 0 < min α (1 - α) * (e - r) ^ 2 :=
     mul_pos (lt_min hα.1 (sub_pos.2 hα.2)) (sq_pos_of_ne_zero (sub_ne_zero.2 he'))
   linarith
+
+/-! ### Coherence for `α ≥ 1/2` -/
+
+/-- **The expectile is at most `e` iff the gap at `e` is nonpositive**: the gap falls through its
+root at a linear rate (`expectileGap_sub_le`). -/
+lemma expectile_le_iff (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {e : ℝ} :
+    expectile α Y P ≤ e ↔ expectileGap α Y P e ≤ 0 := by
+  have hc : 0 < min α (1 - α) := lt_min hα.1 (sub_pos.2 hα.2)
+  have h0 := expectileGap_expectile hY hα
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · nlinarith [expectileGap_sub_le (α := α) hY h, mul_nonneg hc.le (sub_nonneg.2 h)]
+  · by_contra hlt
+    rw [not_le] at hlt
+    nlinarith [expectileGap_sub_le (α := α) hY hlt.le, mul_pos hc (sub_pos.2 hlt)]
+
+/-- Translating the loss by `c` translates the gap's threshold. -/
+lemma expectileGap_add_const (Y : Ω → ℝ) (c e : ℝ) :
+    expectileGap α (fun ω ↦ Y ω + c) P e = expectileGap α Y P (e - c) := by
+  have h1 (ω : Ω) : max (Y ω + c - e) 0 = max (Y ω - (e - c)) 0 := by congr 1; ring
+  have h2 (ω : Ω) : max (e - (Y ω + c)) 0 = max ((e - c) - Y ω) 0 := by congr 1; ring
+  simp only [expectileGap, h1, h2]
+
+/-- **Cash invariance**: `e_α(Y + c) = e_α(Y) + c`. -/
+theorem expectile_add_const (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) (c : ℝ) :
+    expectile α (fun ω ↦ Y ω + c) P = expectile α Y P + c := by
+  have hYc : Integrable (fun ω ↦ Y ω + c) P := hY.add (integrable_const c)
+  refine le_antisymm ?_ ?_
+  · rw [expectile_le_iff hYc hα, expectileGap_add_const, add_sub_cancel_right]
+    exact (expectileGap_expectile hY hα).le
+  · have h0 : expectileGap α Y P (expectile α (fun ω ↦ Y ω + c) P - c) ≤ 0 := by
+      rw [← expectileGap_add_const]
+      exact (expectileGap_expectile hYc hα).le
+    linarith [(expectile_le_iff hY hα).2 h0]
+
+/-- Scaling the loss by `c ≥ 0` scales the gap and its threshold. -/
+lemma expectileGap_const_mul {c : ℝ} (hc : 0 ≤ c) (Y : Ω → ℝ) (e : ℝ) :
+    expectileGap α (fun ω ↦ c * Y ω) P (c * e) = c * expectileGap α Y P e := by
+  have h1 (ω : Ω) : max (c * Y ω - c * e) 0 = c * max (Y ω - e) 0 := by
+    rw [← mul_sub, mul_max_of_nonneg _ _ hc, mul_zero]
+  have h2 (ω : Ω) : max (c * e - c * Y ω) 0 = c * max (e - Y ω) 0 := by
+    rw [← mul_sub, mul_max_of_nonneg _ _ hc, mul_zero]
+  simp only [expectileGap, h1, h2, integral_const_mul]
+  ring
+
+/-- **Positive homogeneity**: `e_α(c Y) = c e_α(Y)` for `c ≥ 0`. -/
+theorem expectile_const_mul (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {c : ℝ} (hc : 0 ≤ c) :
+    expectile α (fun ω ↦ c * Y ω) P = c * expectile α Y P := by
+  have hcY := hY.const_mul c
+  rcases hc.eq_or_lt with rfl | hc
+  · have h0 : expectileGap α (fun ω ↦ (0 : ℝ) * Y ω) P 0 = 0 := by simp [expectileGap]
+    rw [zero_mul]
+    exact (existsUnique_expectileGap_eq_zero hcY hα).unique (expectileGap_expectile hcY hα) h0
+  · refine (existsUnique_expectileGap_eq_zero hcY hα).unique (expectileGap_expectile hcY hα) ?_
+    rw [expectileGap_const_mul hc.le, expectileGap_expectile hY hα, mul_zero]
+
+/-- **Monotonicity**: a loss that is almost surely smaller has the smaller expectile. -/
+theorem expectile_mono_of_ae_le {X : Ω → ℝ} (hX : Integrable X P) (hY : Integrable Y P)
+    (hα : α ∈ Ioo 0 1) (h : X ≤ᵐ[P] Y) : expectile α X P ≤ expectile α Y P := by
+  set e := expectile α Y P
+  have hXp : Integrable (fun ω ↦ max (X ω - e) 0) P := (hX.sub (integrable_const e)).pos_part
+  have hYp : Integrable (fun ω ↦ max (Y ω - e) 0) P := (hY.sub (integrable_const e)).pos_part
+  have hXn : Integrable (fun ω ↦ max (e - X ω) 0) P := ((integrable_const e).sub hX).pos_part
+  have hYn : Integrable (fun ω ↦ max (e - Y ω) 0) P := ((integrable_const e).sub hY).pos_part
+  have h1 : ∫ ω, max (X ω - e) 0 ∂P ≤ ∫ ω, max (Y ω - e) 0 ∂P :=
+    integral_mono_ae hXp hYp (h.mono fun ω hω ↦ max_le_max (sub_le_sub_right hω e) le_rfl)
+  have h2 : ∫ ω, max (e - Y ω) 0 ∂P ≤ ∫ ω, max (e - X ω) 0 ∂P :=
+    integral_mono_ae hYn hXn (h.mono fun ω hω ↦ max_le_max (sub_le_sub_left hω e) le_rfl)
+  rw [expectile_le_iff hX hα]
+  have h0 := expectileGap_expectile hY hα
+  unfold expectileGap at h0 ⊢
+  nlinarith [mul_le_mul_of_nonneg_left h1 hα.1.le,
+    mul_le_mul_of_nonneg_left h2 (sub_pos.2 hα.2).le]
+
+/-- **Subadditivity for `α ≥ 1/2`**: `e_α(X + Y) ≤ e_α(X) + e_α(Y)`. The gap of `X + Y` at
+`e_α(X) + e_α(Y)` is `(2α − 1) E[(X + Y − e_X − e_Y)⁺] + (1 − α)(E[X] + E[Y] − e_X − e_Y)`, and
+`(a + b)⁺ ≤ a⁺ + b⁺` bounds it by the sum of the two gaps, which vanish. -/
+theorem expectile_add_le {X : Ω → ℝ} (hX : Integrable X P) (hY : Integrable Y P)
+    (hα : α ∈ Ioo 0 1) (hα2 : 1 / 2 ≤ α) :
+    expectile α (fun ω ↦ X ω + Y ω) P ≤ expectile α X P + expectile α Y P := by
+  have hXY : Integrable (fun ω ↦ X ω + Y ω) P := hX.add hY
+  have hx := expectileGap_expectile hX hα
+  have hy := expectileGap_expectile hY hα
+  rw [expectileGap_eq hX] at hx
+  rw [expectileGap_eq hY] at hy
+  set x := expectile α X P
+  set y := expectile α Y P
+  have hXp : Integrable (fun ω ↦ max (X ω - x) 0) P := (hX.sub (integrable_const x)).pos_part
+  have hYp : Integrable (fun ω ↦ max (Y ω - y) 0) P := (hY.sub (integrable_const y)).pos_part
+  have hZp : Integrable (fun ω ↦ max (X ω + Y ω - (x + y)) 0) P :=
+    (hXY.sub (integrable_const (x + y))).pos_part
+  have hint : ∫ ω, max (X ω + Y ω - (x + y)) 0 ∂P ≤
+      ∫ ω, max (X ω - x) 0 ∂P + ∫ ω, max (Y ω - y) 0 ∂P := by
+    rw [← integral_add hXp hYp]
+    refine integral_mono hZp (hXp.add hYp) fun ω ↦ max_le ?_ ?_
+    · linarith [le_max_left (X ω - x) 0, le_max_left (Y ω - y) 0]
+    · exact add_nonneg (le_max_right _ _) (le_max_right _ _)
+  rw [expectile_le_iff hXY hα, expectileGap_eq hXY, integral_add hX hY]
+  nlinarith [mul_le_mul_of_nonneg_left hint (by linarith : (0 : ℝ) ≤ 2 * α - 1)]
+
+/-- **The expectile at level `α ∈ [1/2, 1)` is a coherent risk measure** (it is also elicited by
+the asymmetric squared loss, `strictlyElicits_expectileLoss`): monotone, cash invariant,
+positively homogeneous and subadditive, on the integrable losses of a probability space. -/
+theorem isCoherentRiskMeasure_expectile (hα : α ∈ Ioo 0 1) (hα2 : 1 / 2 ≤ α) :
+    IsCoherentRiskMeasure P fun Y ↦ expectile α Y P where
+  mono _ _ hX hY h := expectile_mono_of_ae_le hX hY hα h
+  add_const _ hX m := expectile_add_const hX hα m
+  const_mul _ hX _ hc := expectile_const_mul hX hα hc
+  add_le _ _ hX hY := expectile_add_le hX hY hα hα2
 
 end MathFin

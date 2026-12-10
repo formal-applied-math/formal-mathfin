@@ -47,6 +47,41 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Risk measures and expected utility: expectile, entropic, risk aversion, dominance (2026-12-10)
+
+Six `full` entries in `benchmarks/risk_measures.json`, advancing #74, #76, #79, #80, #81 and #295
+(the node `thm:expected-utility-risk-aversion` is tagged; `thm:risk-measure-families` waits for #75).
+
+- `mf-expectile-coherent` (`MathFin/Risk/Expectile.lean`, `isCoherentRiskMeasure_expectile`):
+  for `α ∈ [1/2, 1)` the expectile is monotone, cash invariant, positively homogeneous and
+  subadditive on the integrable losses of a probability space, an instance of
+  `IsCoherentRiskMeasure`; the first-order condition and uniqueness were already proved.
+- `mf-entropic-risk-gaussian-dual` (`MathFin/Risk/EntropicRisk.lean`): `ρ_γ(X) = m + γv/2` for
+  `X ~ N(m, v)` (`−m + γv/2` for a position), and the Gibbs dual representation
+  `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))` with Mathlib's `klDiv`, attained at the Esscher tilt.
+  Convexity and cash invariance were already proved (`isConvexRiskMeasure_entropicRisk`).
+- `mf-certainty-equivalent-cara-gaussian` (`MathFin/Choice/Utility/CertaintyEquivalent.lean`):
+  `CE = m − av/2` for CARA utility and Gaussian wealth, the nonnegative premium `av/2`, and the
+  bridge `CE = −ρ_a(−X)` to the entropic risk.
+- `mf-arrow-pratt-risk-aversion` (`MathFin/Choice/Utility/RiskAversion.lean`): `A ≡ a` for CARA,
+  `R ≡ γ` for CRRA on positive wealth, `R ≡ 1` for log, and invariance under `u ↦ cu + b`.
+- `mf-stochastic-dominance-expected-utility`
+  (`MathFin/Choice/Utility/StochasticDominance.lean`): first-order dominance gives the
+  expected-utility ordering for nondecreasing `u`, second-order dominance for nondecreasing
+  concave `u`, on finite grids with equal total mass.
+- `mf-component-var-gradient` (`MathFin/Risk/ComponentVaR.lean`, `hasFDerivAt_portfolioVaRN`): the
+  marginal VaRs are the Fréchet gradient of `y ↦ α √(y'Σy)`.
+
+`mf-utility-acceptance-not-cone` is restated on positive wealth: `acceptableUnderUtility_convex`
+takes `ConcaveOn ℝ S u` and positions that keep the wealth in `S` (log utility is the instance
+`S = (0, ∞)`, `acceptableUnderUtility_log_convex`), and the non-coherence claim is made on the
+losses with positive wealth in every state; the `Real.log` caveat is gone.
+
+Not proved: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
+image of the exponential) and of the dominance theorems; dominance for general laws on `ℝ`; the
+distortion risk measure and the Wang transform (#75); the Euler allocation derived from degree-1
+homogeneity (it remains the algebraic identity `sum_componentVaR_eq_portfolioVaRN`).
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
@@ -1925,10 +1960,9 @@ split by area. What each bridge proves, by area:
 - **Risk measures** (`risk_measures.json`, `actuarial.json`). Spectral risk on the quantile, with
   ES mixtures coherent (`mf-spectral-es-mixture-coherent`; step spectra only); expectiles strictly
   elicitable (`mf-expectile-elicitable`); the standard-deviation principle is VaR and ES at
-  Gaussian loadings (`mf-sd-principle-gaussian-var-es`); log-utility acceptance (with Mathlib's
-  `Real.log`, which is `log|x|` at nonpositive wealth) is not a cone, so it induces no coherent
-  risk measure (`mf-utility-acceptance-not-cone`, correcting a module that
-  claimed the ADEH characterisation); Gaussian Euler allocation and the VaR gradient
+  Gaussian loadings (`mf-sd-principle-gaussian-var-es`); log-utility acceptance on positive
+  wealth is not a cone, so it induces no coherent risk measure (`mf-utility-acceptance-not-cone`,
+  correcting a module that claimed the ADEH characterisation); Gaussian Euler allocation and the VaR gradient
   (`mf-component-var-gaussian-euler`); the discrete ES against the tail mean
   (`mf-discrete-es-vs-tail-mean`); Fissler–Ziegel joint elicitability
   (`mf-fissler-ziegel-joint-elicitability`); the SA-CCR effective notional as a standard deviation
