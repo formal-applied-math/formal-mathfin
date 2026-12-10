@@ -57,7 +57,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℝ≥0 → Ω → ℕ} {r
 /-- **The `k`-th interarrival time** `T_k = S_{k+1} − S_k` of a counting process (real-valued,
 with `S₀ = 0`). -/
 noncomputable def interarrival (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ :=
-  (arrivalTime N (k + 1) ω).toReal - (arrivalTime N k ω).toReal
+  (countArrivalTime N (k + 1) ω).toReal - (countArrivalTime N k ω).toReal
 
 lemma measurable_interarrival (hP : IsPoissonProcess N rate μ) (k : ℕ) :
     Measurable (interarrival N k) :=
@@ -68,8 +68,8 @@ lemma measurable_interarrival (hP : IsPoissonProcess N rate μ) (k : ℕ) :
 lemma cumsum_interarrival (m : ℕ) (ω : Ω) :
     cumsum (fun j : Fin (m + 1) ↦ interarrival N j ω) = arrivalVector N (m + 1) ω := by
   funext i
-  have := cumsum_telescope (fun k ↦ (arrivalTime N k ω).toReal) m i
-  simpa [interarrival, arrivalVector, arrivalTime_zero] using this
+  have := cumsum_telescope (fun k ↦ (countArrivalTime N k ω).toReal) m i
+  simpa [interarrival, arrivalVector, countArrivalTime_zero] using this
 
 variable [IsProbabilityMeasure μ]
 

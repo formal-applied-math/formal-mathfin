@@ -34,12 +34,12 @@ law of the arrival times, in `PoissonInterarrivalIID.lean`.
 ## Main definitions
 
 * `MathFin.IsPoissonProcess`: the counting process with Poisson increments.
-* `MathFin.arrivalTime`: `S_k = inf {t | N_t ≥ k}`, valued in `[0, ∞]`.
+* `MathFin.countArrivalTime`: `S_k = inf {t | N_t ≥ k}`, valued in `[0, ∞]`.
 * `MathFin.arrivalVector`: the vector of the first `n` arrival times.
 
 ## Main results
 
-* `MathFin.arrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
+* `MathFin.countArrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
 * `MathFin.IsPoissonProcess.measure_arrivalVector_windowBox`: the probability that the first
   `n + 1` arrival times fall in a separated box.
 
@@ -83,27 +83,27 @@ structure IsPoissonProcess (N : ℝ≥0 → Ω → ℕ) (rate : ℝ≥0) (μ : M
 
 /-- **The `k`-th arrival time** `S_k = inf {t | N_t ≥ k}` of a counting process, `∞` if the path
 never reaches `k`. -/
-noncomputable def arrivalTime (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ≥0∞ :=
+noncomputable def countArrivalTime (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ⨅ (t : ℝ≥0) (_ : k ≤ N t ω), (t : ℝ≥0∞)
 
 /-- The vector `(S₁, …, S_n)` of the first `n` arrival times, real-valued (`0` where an arrival
 time is infinite, which has probability zero for a Poisson process). -/
 noncomputable def arrivalVector (N : ℝ≥0 → Ω → ℕ) (n : ℕ) (ω : Ω) : Fin n → ℝ :=
-  fun i ↦ (arrivalTime N ((i : ℕ) + 1) ω).toReal
+  fun i ↦ (countArrivalTime N ((i : ℕ) + 1) ω).toReal
 
-lemma arrivalTime_zero (N : ℝ≥0 → Ω → ℕ) (ω : Ω) : arrivalTime N 0 ω = 0 :=
+lemma countArrivalTime_zero (N : ℝ≥0 → Ω → ℕ) (ω : Ω) : countArrivalTime N 0 ω = 0 :=
   le_antisymm ((iInf₂_le (0 : ℝ≥0) (Nat.zero_le _)).trans (by simp)) zero_le
 
 /-- **`{S_k ≤ t} = {N_t ≥ k}`** for a path that is nondecreasing and right-continuous. -/
-lemma arrivalTime_le_iff {N : ℝ≥0 → Ω → ℕ} {ω : Ω} (hmono : Monotone fun t ↦ N t ω)
+lemma countArrivalTime_le_iff {N : ℝ≥0 → Ω → ℕ} {ω : Ω} (hmono : Monotone fun t ↦ N t ω)
     (hrc : ∀ t, ContinuousWithinAt (fun s ↦ N s ω) (Ici t) t) {k : ℕ} {t : ℝ≥0} :
-    arrivalTime N k ω ≤ t ↔ k ≤ N t ω := by
+    countArrivalTime N k ω ≤ t ↔ k ≤ N t ω := by
   refine ⟨fun h ↦ ?_, fun h ↦ iInf₂_le t h⟩
   by_contra hk
   have hev : ∀ᶠ s in 𝓝[≥] t, N s ω = N t ω :=
     (hrc t).tendsto.eventually_mem (IsOpen.mem_nhds (isOpen_discrete {N t ω}) rfl)
   obtain ⟨u, hu, hsub⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 hev
-  have hu' : (u : ℝ≥0∞) ≤ arrivalTime N k ω := by
+  have hu' : (u : ℝ≥0∞) ≤ countArrivalTime N k ω := by
     refine le_iInf₂ fun s hs ↦ ENNReal.coe_le_coe.2 ?_
     by_contra hus
     push_neg at hus
@@ -119,14 +119,14 @@ section
 variable {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} {μ : Measure Ω}
 
 lemma measurable_arrivalTime (hP : IsPoissonProcess N rate μ) (k : ℕ) :
-    Measurable (arrivalTime N k) := by
+    Measurable (countArrivalTime N k) := by
   refine measurable_of_Iic fun x ↦ ?_
   induction x using ENNReal.recTopCoe with
   | top => simp
   | coe t =>
-    have : arrivalTime N k ⁻¹' Iic (t : ℝ≥0∞) = N t ⁻¹' Ici k := by
+    have : countArrivalTime N k ⁻¹' Iic (t : ℝ≥0∞) = N t ⁻¹' Ici k := by
       ext ω
-      exact arrivalTime_le_iff (hP.mono ω) (hP.rightCont ω)
+      exact countArrivalTime_le_iff (hP.mono ω) (hP.rightCont ω)
     rw [this]
     exact (hP.measurable t) MeasurableSet.of_discrete
 
@@ -314,24 +314,24 @@ count at `a` is below `i + 1` and the count at `b` has reached `i + 1`. -/
 lemma toReal_arrivalTime_mem_Ioc_iff {N : ℝ≥0 → Ω → ℕ} {ω : Ω} (hmono : Monotone fun t ↦ N t ω)
     (hrc : ∀ t, ContinuousWithinAt (fun s ↦ N s ω) (Ici t) t) (k : ℕ) {a b : ℝ} (ha : 0 ≤ a)
     (hb : 0 ≤ b) :
-    (arrivalTime N k ω).toReal ∈ Ioc a b ↔ N a.toNNReal ω < k ∧ k ≤ N b.toNNReal ω := by
-  have hle := fun t : ℝ≥0 ↦ arrivalTime_le_iff (k := k) hmono hrc (t := t)
+    (countArrivalTime N k ω).toReal ∈ Ioc a b ↔ N a.toNNReal ω < k ∧ k ≤ N b.toNNReal ω := by
+  have hle := fun t : ℝ≥0 ↦ countArrivalTime_le_iff (k := k) hmono hrc (t := t)
   constructor
   · rintro ⟨h1, h2⟩
-    have hS : arrivalTime N k ω ≠ ∞ := fun h ↦ by simp [h] at h1; linarith
+    have hS : countArrivalTime N k ω ≠ ∞ := fun h ↦ by simp [h] at h1; linarith
     refine ⟨?_, ?_⟩
     · by_contra hc
-      have : arrivalTime N k ω ≤ ((a.toNNReal : ℝ≥0) : ℝ≥0∞) := (hle _).2 (not_lt.1 hc)
+      have : countArrivalTime N k ω ≤ ((a.toNNReal : ℝ≥0) : ℝ≥0∞) := (hle _).2 (not_lt.1 hc)
       have h3 := ENNReal.toReal_mono (by simp) this
       rw [ENNReal.coe_toReal, Real.coe_toNNReal _ ha] at h3
       linarith
     · rw [← hle, ← ENNReal.ofReal_toReal hS]
       exact ENNReal.ofReal_le_ofReal h2
   · rintro ⟨h1, h2⟩
-    have h3 : arrivalTime N k ω ≤ ((b.toNNReal : ℝ≥0) : ℝ≥0∞) := (hle _).2 h2
-    have hS : arrivalTime N k ω ≠ ∞ := ne_top_of_le_ne_top (by simp) h3
+    have h3 : countArrivalTime N k ω ≤ ((b.toNNReal : ℝ≥0) : ℝ≥0∞) := (hle _).2 h2
+    have hS : countArrivalTime N k ω ≠ ∞ := ne_top_of_le_ne_top (by simp) h3
     refine ⟨?_, ?_⟩
-    · have h4 : ¬ arrivalTime N k ω ≤ ((a.toNNReal : ℝ≥0) : ℝ≥0∞) := fun h ↦
+    · have h4 : ¬ countArrivalTime N k ω ≤ ((a.toNNReal : ℝ≥0) : ℝ≥0∞) := fun h ↦
         absurd ((hle _).1 h) (not_le.2 h1)
       have h5 := (ENNReal.toReal_lt_toReal (by simp) hS).2 (not_le.1 h4)
       rwa [ENNReal.coe_toReal, Real.coe_toNNReal _ ha] at h5
