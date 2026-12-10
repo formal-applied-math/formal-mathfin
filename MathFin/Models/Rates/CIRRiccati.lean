@@ -119,14 +119,11 @@ theorem hasDerivAt_cirBondB {κ σ : ℝ} (h : 0 < κ ^ 2 + 2 * σ ^ 2) (T : ℝ
       (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) T := by
   have hγ := cirGamma_sq κ σ
   have hD := (cirDenom_pos h T).ne'
-  have hB := (((hasDerivAt_exp_cirGamma κ σ T).sub_const 1).const_mul 2).div
-    (hasDerivAt_cirDenom κ σ T) hD
-  have hfun : cirBondB κ σ =
-      (fun t ↦ 2 * (Real.exp (cirGamma κ σ * t) - 1)) / fun t ↦ cirDenom κ σ t := rfl
-  rw [hfun]
+  have hB : HasDerivAt (cirBondB κ σ) _ T :=
+    (((hasDerivAt_exp_cirGamma κ σ T).sub_const 1).const_mul 2).div
+      (hasDerivAt_cirDenom κ σ T) hD
   refine hB.congr_deriv ?_
-  simp only [Pi.div_apply]
-  unfold cirDenom at *
+  simp only [cirBondB, cirDenom] at hD ⊢
   field_simp
   linear_combination -(Real.exp (cirGamma κ σ * T) - 1) ^ 2 * hγ
 
@@ -153,15 +150,10 @@ theorem hasDerivAt_cirBondA (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T : ℝ) 
     simpa using (((hasDerivAt_id T).const_mul (κ + cirGamma κ σ)).div_const 2).exp.const_mul
       (2 * cirGamma κ σ)
   have hg := hF.div (hasDerivAt_cirDenom κ σ T) hD.ne'
-  have hA := (hg.log (div_pos (by positivity) hD).ne').const_mul (2 * κ * θ / σ ^ 2)
-  have hfun : cirBondA κ θ σ = fun t ↦ 2 * κ * θ / σ ^ 2 *
-      Real.log (((fun t ↦ 2 * cirGamma κ σ * Real.exp ((κ + cirGamma κ σ) * t / 2)) /
-        fun t ↦ cirDenom κ σ t) t) := rfl
-  rw [hfun]
+  have hA : HasDerivAt (cirBondA κ θ σ) _ T :=
+    (hg.log (div_pos (by positivity) hD).ne').const_mul (2 * κ * θ / σ ^ 2)
   refine hA.congr_deriv ?_
-  have hF0 := (Real.exp_pos ((κ + cirGamma κ σ) * T / 2)).ne'
-  simp only [Pi.div_apply, cirBondB]
-  unfold cirDenom at *
+  simp only [cirBondB, cirDenom] at hD ⊢
   field_simp
   linear_combination κ * θ * (1 - Real.exp (cirGamma κ σ * T)) * hγ
 
