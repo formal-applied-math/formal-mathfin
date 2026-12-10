@@ -69,7 +69,8 @@ Itô process, verification theorem, MSC 60H30, MSC 35K10, JEL C65
 @[expose] public section
 
 open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.ItoFormulaAdapted MathFin.ItoIntegralProcessGeneral MathFin.ItoIntegralAgainstMartingale
+open MathFin.ItoFormulaAdapted MathFin.ItoIntegralProcessGeneral
+  MathFin.ItoIntegralAgainstMartingale MathFin.StochasticIntegralCharacterisation
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
@@ -154,8 +155,8 @@ theorem expectation_discounted_eq_of_pde (hB : IsPreBrownianReal B μ) (T : ℝ�
         + Real.exp (-r * s) * u_x s (X s ω) * b s ω
         + 1 / 2 * (Real.exp (-r * s) * u_xx s (X s ω) * σ s ω ^ 2))
       ∂ItoIntegralL2.timeMeasure = 0 := by
-    refine (setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_).trans
-      (setIntegral_zero (μ := ItoIntegralL2.timeMeasure) _)
+    refine (setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ (0 : ℝ)) fun s _ ↦ ?_).trans
+      (by simp)
     simp only
     rw [hb s ω, hσ s ω]
     linear_combination Real.exp (-r * s) * hpde s (X s ω)
