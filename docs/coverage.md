@@ -4989,6 +4989,24 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Snell envelope: optimal stopping, conditional attainment, largest optimal time (2026-12-10)
+
+Three `full` entries in `stochastic_foundations.json`. `mf-snell-optimal-stopping` re-exports
+`MathFin.snellEnvelope_optimalStopping` (the envelope is a supermartingale, the least dominating
+one, `stoppingValue = 𝔼[U_0]`, attained at first contact; blueprint `thm:snell-envelope`).
+`mf-snell-conditional-attainment` re-exports `exists_condExp_stoppedValue_eq_snellEnvelope`
+(`MathFin/Probability/Discrete/SnellAttainment.lean`): at a stopping time `σ ≤ N` the first contact
+`snellContactAfter` after `σ` is a stopping time with `𝔼[Z_τ | 𝓕_σ] = U_σ` a.s., so `U_σ` is the
+maximum of the conditional expected rewards over stopping times in `[σ, N]`; the proof is the Doob
+decomposition `U = M + A`, with `A` flat on the continuation region and optional sampling for `M`.
+`mf-snell-largest-optimal-time` re-exports `snellLargestTime_stopping`,
+`integral_stoppedValue_snellLargestTime` and `ae_le_snellLargestTime`: the first index at which the
+compensator decreases is optimal, and every optimal stopping time is a.s. at most it. Not here:
+`snellContact` is not redefined as `snellContactAfter 0` (they agree by `rfl`,
+`snellContactAfter_zero`); the binomial-tree `snell` is bridged, not merged, with the general
+envelope; the callable-bond and Bermudan-swaption values (issue #70) need a rate model and are not
+proved.
+
 ### Variance-optimal hedging in a finite-state market (2026-12-10)
 
 One `full` entry in `no_arbitrage.json`, `mf-variance-optimal-hedge`:

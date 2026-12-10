@@ -366,7 +366,8 @@ theorem integral_stoppedValue_snellLargestTime (ha : Adapted 𝓕 Z) (hi : ∀ i
     (N : ℕ) :
     ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P := by
   have hspec := ae_snellLargestTime_spec ha hi N
-  have h1 := integral_snellEnvelope_stopped ha hi (snellLargestTime_stopping (P := P) (𝓕 := 𝓕) (Z := Z) N)
+  have h1 := integral_snellEnvelope_stopped ha hi
+    (snellLargestTime_stopping (P := P) (𝓕 := 𝓕) (Z := Z) N)
     (snellLargestTime_le (P := P) (𝓕 := 𝓕) (Z := Z) N)
   have hcongr : ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =
       ∫ ω, snellEnvelope P 𝓕 Set.univ Z N (snellLargestTime P 𝓕 Z N ω) ω ∂P :=

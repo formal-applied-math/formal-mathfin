@@ -275,9 +275,9 @@ theorem isVarianceOptimal_iff (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}
     simp
 
 /-- **Variance-optimal hedging, existence and uniqueness.** In a finite-state market with an
-equivalent martingale measure `Q` and full-support `P`, every claim `X` has a unique variance-optimal
-hedge: the initial capital `𝔼_Q[X]` and the gain `g`, the `L²(Q)`-orthogonal projection of
-`X − 𝔼_Q[X]` on the attainable gains. -/
+equivalent martingale measure `Q` and full-support `P`, every claim `X` has a unique
+variance-optimal hedge: the initial capital `𝔼_Q[X]` and the gain `g`, the `L²(Q)`-orthogonal
+projection of `X − 𝔼_Q[X]` on the attainable gains. -/
 theorem existsUnique_isVarianceOptimal (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω})
     (X : Ω → ℝ) :
     ∃! p : ℝ × (Ω → ℝ), IsVarianceOptimal Q (gainsSubspace 𝓕 S T) X p.1 p.2 := by
