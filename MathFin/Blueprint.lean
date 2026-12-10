@@ -199,8 +199,7 @@ import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Gaussian.NormalQuantile
 import MathFin.Probability.Jumps.CompoundPoissonMGF
-import MathFin.Probability.Jumps.PoissonCompensatedJumpQV
-import MathFin.Probability.Jumps.PoissonCompensatedMartingale
+import MathFin.Probability.Jumps.PoissonCompensatedProcess
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
 import MathFin.Risk.LawInvariance
@@ -640,14 +639,14 @@ attribute [blueprint "thm:compound-poisson-wald"
 attribute [blueprint "thm:compensated-poisson-integral"
   (title := "Compensated-Poisson integral")
   (statement := /-- Against a Poisson random measure $N$ with mark-intensity $\nu$, every $H$ in the
-  $L^2$ closure of the marked simple integrands has $\mathbb E[\int H\,d\tilde N] = 0$; for a
-  marked simple integrand all of whose boxes start at or after $s$, the integral has zero
-  conditional expectation given the past $\mathcal F_s$ (`condExp_intSum_eq_zero`); and the
-  realized jump quadratic variation $\int H(\omega,z)^2\,dN(\omega)(z)$ of a marked simple
-  integrand has mean $\mathbb E[(\int H\,d\tilde N)^2]$, its difference from
-  $\int H^2\,d\hat\nu$ having mean zero (`integral_jumpQV_sub_compensator`). The process
-  martingale property of the closure-level integral and the time-horizon form are not proved. -/)]
-  MathFin.integral_itoLevyIntegralL2_eq_zero
+  $L^2$ closure of the marked simple integrands gives a process $t \mapsto \int_{(0,t]} H\,d\tilde N$
+  that is an $L^2$ martingale for the past filtration of $N$ (`martingale_levyIntegralProcess`),
+  with mean zero and conditionally mean-zero increments over $(s,t]$. For a marked simple integrand
+  the realized jump quadratic variation $\int_{(0,T]\times E} H^2\,dN$ has mean
+  $\mathbb E[(\int_{(0,T]} H\,d\tilde N)^2]$ and its difference from $\int H^2\,d\hat\nu$ has
+  mean zero (`integral_jumpQV_clipSimple`, `integral_jumpQV_sub_compensator`). The quadratic
+  variation is not stated for a general $H$ of the closure. -/)]
+  MathFin.martingale_levyIntegralProcess
 
 -- ===== probability/gaussian: Gaussian analysis =====
 

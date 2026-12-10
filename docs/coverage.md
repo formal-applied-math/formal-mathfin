@@ -49,8 +49,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
 
-Two `full` entries (benchmarks/stochastic_calculus.json), modules
-`MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean` and `PoissonCompensatedJumpQV.lean`.
+Three `full` entries (benchmarks/stochastic_calculus.json), modules
+`MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean`, `PoissonCompensatedJumpQV.lean` and
+`PoissonCompensatedProcess.lean`.
 They advance #125 and #126 (node `thm:compensated-poisson-integral`).
 
 `sc-levy-integral-mean-zero` (`integral_itoLevyIntegralL2_eq_zero`, `condExp_intSum_eq_zero`):
@@ -63,9 +64,17 @@ continuity of `f ↦ 𝔼[f]` on `L²(P)` and density of the simple integrands.
 for a marked simple integrand, the realized jump quadratic variation `∫ H(ω, z)² dN(ω)(z)` has
 mean `𝔼[(∫ V dÑ)²]`, and minus the predictable `∫ H(ω, ·)² dν̂` it has mean zero.
 
-Not proved: the conditional statement and the quadratic variation for general `H` in the closure
-(time truncation of a closure element), the martingale property as a process in `t`, and a finite
-time horizon `T` in the quadratic variation (the whole horizon is taken).
+`sc-levy-integral-martingale` (`levySlabIntegral`, `martingale_levyIntegralProcess`,
+`integral_jumpQV_clipSimple`, module `PoissonCompensatedProcess`): the integral over a time slab
+`(a, c]` is the continuous extension to `levyClosure N` of the integral of the simple integrand cut to
+the slab (`clipSimple`, which does not increase the `L²` norm). Past-event integrals vanish, slabs add
+and the integral up to `t` is `𝓕_t`-measurable on the closure, so `t ↦ ∫_{(0,t]} H dÑ` is a Mathlib
+`Martingale` for `N.pastFiltration` for every `H` in `levyClosure N`; and for a marked simple
+integrand the realized jump quadratic variation on `(0, T]` has mean `𝔼[(∫_{(0,T]} V dÑ)²]`.
+
+Not proved: the realized quadratic variation for a general `H` of the closure (a class of
+`L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
+martingale (only its mean), and any pathwise statement.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
