@@ -9,7 +9,7 @@ public import MathFin.Init
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -127,7 +127,7 @@ lemma enumTail_zero : enumTail e 0 = univ := by simp [enumTail]
 
 lemma enumTail_card : enumTail e N = ∅ := by
   ext ω
-  simpa [enumTail] using (e.symm ω).isLt
+  simp [enumTail]
 
 lemma enumTail_succ_subset (k : ℕ) : enumTail e (k + 1) ⊆ enumTail e k := fun ω h ↦ by
   simp only [enumTail, mem_filter, mem_univ, true_and] at h ⊢
