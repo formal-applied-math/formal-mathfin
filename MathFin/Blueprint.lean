@@ -2054,14 +2054,15 @@ attribute [blueprint "thm:survival-model"
 
 attribute [blueprint "thm:panjer-recursion"
   (title := "Panjer recursion")
-  (statement := /-- Let the claim count have mass function $p$ in the $(a,b,0)$ class,
-  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, and let the claim sizes on $\mathbb N$ have mass function
-  $f$ with $f(0) = 0$. The compound mass function $g(s) = \sum_n p_n f^{*n}(s)$, with $f^{*n}$ the
-  $n$-fold convolution, satisfies $g(0) = p_0$ and
-  $g(s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,g(s-j)$ for $s \ge 1$. The statement is on mass
-  functions: that $g$ is the law of $\sum_{i \le N} X_i$ for independent random variables is
-  proved only at $s = 0$, and $f(0) > 0$ is not covered. -/)]
-  MathFin.compoundMass_panjer
+  (statement := /-- Let the claim count $N$ have a mass function $P(N = n)$ in the $(a,b,0)$ class,
+  $p_n = (a + b/n)\,p_{n-1}$ for $n \ge 1$, be independent of i.i.d. claims $X_i$ with values in
+  $\mathbb N$ almost surely and $P(X_0 = 0) = 0$, with $f(j) = P(X_0 = j)$. Then the law of the
+  aggregate loss $S = \sum_{i \le N} X_i$ (the library's compound sum) is
+  $P(S = s) = \sum_n P(N = n) f^{*n}(s)$ for every $s$, and for $s \ge 1$
+  $P(S = s) = \sum_{j=1}^{s}(a + bj/s)\,f(j)\,P(S = s-j)$. The count and the claims are measurable;
+  the case $f(0) > 0$ is not covered, and the Poisson count is the instance proved
+  (`MathFin.measureReal_compoundSum_poisson`); binomial and negative binomial counts are not. -/)]
+  MathFin.measureReal_compoundSum_panjer
 
 attribute [blueprint "thm:esscher-premium-is-price"
   (title := "The Esscher premium is a price")

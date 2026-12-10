@@ -87,7 +87,7 @@
       "id": "mf-panjer-recursion",
       "name": "Panjer's Recursion for the (a,b,0) Claim-Count Class",
       "domain": "mathematical_finance",
-      "description": "Let p be a claim-count mass function on ℕ in the (a,b,0) class, p(n+1) = (a + b/(n+1)) p(n) (IsAB0), and f a claim-size mass function on ℕ with f(0) = 0. The compound mass function compoundMass p f s = ∑ₙ pₙ f^{*n}(s), where f^{*n}(s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j) (and g(0) = p(0), compoundMass_zero, in the same module). SCOPE: the statement is on mass functions, with the convolution powers in the mixture; that g is the law of ∑_{i≤N} Xᵢ for independent random variables is not proved here beyond the case s = 0 (P(compoundSum = 0) = g(0)), and claim sizes with f(0) > 0 are not covered. p is not required to sum to 1.",
+      "description": "Let p be a claim-count mass function on ℕ in the (a,b,0) class, p(n+1) = (a + b/(n+1)) p(n) (IsAB0), and f a claim-size mass function on ℕ with f(0) = 0. The compound mass function compoundMass p f s = ∑ₙ pₙ f^{*n}(s), where f^{*n}(s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (a + b j / s) f(j) g(s − j) (and g(0) = p(0), compoundMass_zero, in the same module). SCOPE: the statement is on mass functions, with the convolution powers in the mixture; that compoundMass is the law of the aggregate loss, and Panjer's recursion for that law, are the separate entry mf-panjer-aggregate-loss-law. Claim sizes with f(0) > 0 are not covered. p is not required to sum to 1.",
       "code": {
         "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset\nopen MathFin\n\n/-- Panjer's recursion for a claim count in the `(a, b, 0)` class. -/\ntheorem panjer_recursion {a b : ℝ} {p f : ℕ → ℝ} (hp : IsAB0 a b p) (hf0 : f 0 = 0) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass p f s\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * f j * compoundMass p f (s - j) :=\n  compoundMass_panjer hp hf0 hs\n"
       },
@@ -101,14 +101,14 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, which is on mass functions. compoundMass_panjer in MathFin/Insurance/PanjerRecursion.lean, by generating functions in Mathlib's PowerSeries: for the truncation G_M = ∑_{n≤M} pₙ Fⁿ of the compound series, with F = ∑ f(j) Xʲ, the (a,b,0) relation gives the differential identity (1 − aF) G_M' = (a + b) F' G_M − c F^M F' (derivation_key, by induction on M with Derivation.leibniz_pow), the last term has no coefficient below degree M when f(0) = 0, and the coefficient of X^s of X times the identity is s·g(s) = ∑_{i+j=s} (a s + b i) f(i) g(j) (compoundMass_recursion), from which the textbook form follows. SCOPE: mass functions, not random variables: the identification of g with the law of the aggregate loss ∑_{i≤N} Xᵢ for independent claims (compoundSum) is proved only at s = 0 (measureReal_compoundSum_eq_zero: P(compoundSum = 0) = g(0)), not for s > 0; claim sizes are positive (f(0) = 0), the f(0) > 0 case is not covered; the class is the relation on p, without normalisation. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written, which is on mass functions. compoundMass_panjer in MathFin/Insurance/PanjerRecursion.lean, by generating functions in Mathlib's PowerSeries: for the truncation G_M = ∑_{n≤M} pₙ Fⁿ of the compound series, with F = ∑ f(j) Xʲ, the (a,b,0) relation gives the differential identity (1 − aF) G_M' = (a + b) F' G_M − c F^M F' (derivation_key, by induction on M with Derivation.leibniz_pow), the last term has no coefficient below degree M when f(0) = 0, and the coefficient of X^s of X times the identity is s·g(s) = ∑_{i+j=s} (a s + b i) f(i) g(j) (compoundMass_recursion), from which the textbook form follows. SCOPE: mass functions, not random variables: the identification of compoundMass with the law of the aggregate loss is the separate entry mf-panjer-aggregate-loss-law; claim sizes are positive (f(0) = 0), the f(0) > 0 case is not covered; the class is the relation on p, without normalisation. Axioms-clean."
       }
     },
     {
       "id": "mf-compound-poisson-recursion",
       "name": "Compound Poisson Recursion g(s) = ∑ (λ j / s) f(j) g(s − j)",
       "domain": "mathematical_finance",
-      "description": "For a Poisson(λ) claim count, whose mass function is in the (a,b,0) class with a = 0 and b = λ (isAB0_poissonMeasure), and positive claim sizes with mass function f (f(0) = 0), the compound mass function g = compoundMass (Poisson masses) f satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j). The value g(0) = e^{−λ} is compoundMass_poisson_zero in the same module. SCOPE: on mass functions, as in mf-panjer-recursion; the identification with the law of the compound Poisson sum of MathFin.compoundSum is not proved here.",
+      "description": "For a Poisson(λ) claim count, whose mass function is in the (a,b,0) class with a = 0 and b = λ (isAB0_poissonMeasure), and positive claim sizes with mass function f (f(0) = 0), the compound mass function g = compoundMass (Poisson masses) f satisfies, for s ≥ 1, g(s) = ∑_{j=1}^{s} (λ j / s) f(j) g(s − j). The value g(0) = e^{−λ} is compoundMass_poisson_zero in the same module. SCOPE: on mass functions, as in mf-panjer-recursion; the law of the compound Poisson sum of MathFin.compoundSum is the separate entry mf-compound-poisson-aggregate-law.",
       "code": {
         "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen Finset ProbabilityTheory\nopen MathFin\n\n/-- The compound Poisson recursion. -/\ntheorem compound_poisson_recursion {f : ℕ → ℝ} (hf0 : f 0 = 0) (r : NNReal) {s : ℕ}\n    (hs : 0 < s) :\n    compoundMass (fun n ↦ (poissonMeasure r).real {n}) f s\n      = ∑ j ∈ Finset.Icc 1 s,\n          (r * j / s) * f j * compoundMass (fun n ↦ (poissonMeasure r).real {n}) f (s - j) :=\n  compoundMass_poisson hf0 r hs\n"
       },
@@ -123,6 +123,48 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. compoundMass_poisson in MathFin/Insurance/PanjerRecursion.lean: Panjer's recursion (compoundMass_panjer) at a = 0, b = λ, the Poisson mass function being (0, λ, 0) by Mathlib's poissonMeasure_real_singleton (isAB0_poissonMeasure). SCOPE: mass functions, positive claim sizes, as in mf-panjer-recursion. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-panjer-aggregate-loss-law",
+      "name": "Panjer's Recursion for the Law of the Aggregate Loss",
+      "domain": "mathematical_finance",
+      "description": "Let the claim count N : Ω → ℕ be measurable with (a,b,0) mass function n ↦ P(N = n) (IsAB0), independent of i.i.d. measurable claims X_i (iIndepFun, identically distributed, N independent of the whole sequence) that take values in ℕ almost surely and are never 0 (P(X_0 = 0) = 0). Then, for s ≥ 1, the law of the library's aggregate loss compoundSum N X = ∑_{i<N} X_i satisfies P(∑_{i<N} X_i = s) = ∑_{j=1}^{s} (a + b j / s) P(X_0 = j) P(∑_{i<N} X_i = s − j). It is Panjer's recursion for the law itself: the law of the aggregate loss is the compound mass function ∑ₙ P(N = n) f^{*n}(s) (measureReal_compoundSum_eq, for every s and with no assumption on f(0), same module; conditioning on N and the law of n independent claims as the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ, measureReal_sum_range_eq_coeff), to which the generating-function recursion of mf-panjer-recursion applies. SCOPE: claims in ℕ and nonzero (f(0) = 0); the f(0) > 0 case is a separate argument and is not covered; the claim count and the claims are measurable random variables.",
+      "code": {
+        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- Panjer's recursion for the law of the aggregate loss. -/\ntheorem panjer_recursion_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {a b : ℝ}\n    (hN : Measurable N) (hXm : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)\n    (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k)\n    (hp : IsAB0 a b fun n ↦ μ.real {ω | N ω = n}) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (a + b * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_panjer hN hXm hind hid hNX hnat hp hX0 hs\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_panjer in MathFin/Insurance/PanjerRecursion.lean, a corollary of two results of the module: measureReal_compoundSum_eq (the law of compoundSum N X at s is compoundMass of the count and claim mass functions: the event {∑_{i<N} X_i = s} is the disjoint union over n of {N = n} ∩ {∑_{i<n} X_i = s}, whose probabilities factor by the independence of N and the claims, and P(∑_{i<n} X_i = s) is the coefficient of X^s in (∑ⱼ f(j) Xʲ)ⁿ by induction on n with the independence of the next claim and the Cauchy product, measureReal_sum_range_eq_coeff; the real-valued claims are replaced by their floors, equal almost surely) and compoundMass_panjer (the generating-function recursion, by a differential identity for the truncated compound series in PowerSeries). SCOPE: claims in ℕ almost surely and positive (P(X_0 = 0) = 0), the f(0) > 0 case is not covered; measurable count and claims; the (a,b,0) relation is hypothesised on the count's mass function (the Poisson instance is mf-compound-poisson-aggregate-law; binomial and negative binomial instances are not formalized). Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-compound-poisson-aggregate-law",
+      "name": "The Compound Poisson Aggregate Loss: Law and Recursion",
+      "domain": "mathematical_finance",
+      "description": "In the compound Poisson model (IsCompoundPoisson: a Poisson(λ) count independent of i.i.d. claims) with measurable count and claims taking values in ℕ almost surely and never 0, the library's aggregate loss compoundSum N X = ∑_{i<N} X_i has, for s ≥ 1, P(∑_{i<N} X_i = s) = ∑_{j=1}^{s} (λ j / s) P(X_0 = j) P(∑_{i<N} X_i = s − j): Panjer's recursion at a = 0, b = λ for the law of the aggregate loss. SCOPE: as in mf-panjer-aggregate-loss-law (claims in ℕ and nonzero; measurable count and claims); the law itself, P(∑_{i<N} X_i = s) = ∑ₙ e^{-λ} λⁿ/n! f^{*n}(s) for every s with no condition on f(0), is measureReal_compoundSum_of_isCompoundPoisson, and P(∑ = 0) = e^{-λ} is measureReal_compoundSum_poisson_zero, in the same module.",
+      "code": {
+        "lean": "import MathFin.Insurance.PanjerRecursion\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- The compound Poisson recursion for the law of the aggregate loss. -/\ntheorem compound_poisson_aggregate_loss_law\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : NNReal}\n    (h : IsCompoundPoisson μ Λ N X) (hN : Measurable N) (hXm : ∀ i, Measurable (X i))\n    (hnat : ∀ i, ∀ᵐ ω ∂μ, ∃ k : ℕ, X i ω = k) (hX0 : μ {ω | X 0 ω = 0} = 0) {s : ℕ}\n    (hs : 0 < s) :\n    μ.real {ω | compoundSum N X ω = s}\n      = ∑ j ∈ Finset.Icc 1 s, (Λ * j / s) * μ.real {ω | X 0 ω = j}\n          * μ.real {ω | compoundSum N X ω = ((s - j : ℕ) : ℝ)} :=\n  measureReal_compoundSum_poisson h hN hXm hnat hX0 hs\n"
+      },
+      "metadata": {
+        "reference": "S. A. Klugman, H. H. Panjer and G. E. Willmot, Loss Models: From Data to Decisions, §7.2 (Panjer recursion for the (a, b, 0) class)",
+        "citations": [
+          {
+            "key": "KlugmanPanjerWillmot",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. measureReal_compoundSum_poisson in MathFin/Insurance/PanjerRecursion.lean: the count's mass function is the Poisson mass function (the law of N is poissonMeasure Λ), which is (0, λ, 0) (isAB0_poissonMeasure, from Mathlib's poissonMeasure_real_singleton), and measureReal_compoundSum_panjer applies with the independence and identical distribution of the compound Poisson structure. SCOPE: as in mf-panjer-aggregate-loss-law. Axioms-clean."
       }
     },
     {
