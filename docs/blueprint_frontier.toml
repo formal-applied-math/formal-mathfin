@@ -226,7 +226,7 @@ title = "Variable-coefficient Feynman–Kac"
 statement = "For a solution X of an SDE with Lipschitz variable coefficients, the function u(t,x) = E[g(X_T) | X_t = x] solves the associated backward parabolic PDE, which covers local-volatility and Heston-type generators and goes beyond the heat-kernel case."
 uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formula-c2"]
 area = "probability/brownian"
-core = ["sc-feynman-kac-variable-coefficient"]
+core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
 [[node]]
 label = "thm:ito-levy-formula"

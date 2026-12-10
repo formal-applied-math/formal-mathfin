@@ -5261,6 +5261,38 @@ the bridge to the hypotheses is not made). Blueprint: the node `thm:feynman-kac-
 asks for the other direction, the expectation solving the equation, and stays in the frontier with
 this entry as its `core`. Issue #24.
 
+### Feynman–Kac for a Brownian family, the library's SDE solution and the Heston state (2026-12-10)
+
+Three `full` entries in `stochastic_calculus.json`, after `sc-feynman-kac-variable-coefficient`.
+`sc-feynman-kac-brownian-family`: `MathFin.FilteredIto.CommonIto.feynman_kac_family`
+(`MathFin/Probability/Brownian/SDE/FeynmanKacFamily.lean`) says that for an `ItoProc` `Y` on a finite
+state space `ι` driven by a Brownian family, whose coefficients are the feedback of the state
+(`aⁱ = bⁱ(Y)`, `bⁱʲ = σⁱʲ(Y)`), with a clock coordinate `c` (`Y_c(t) = t`) and a set `S` the state
+does not leave on `[0, T]`, a `C²` function `u` bounded on `S` with `Σᵢ bⁱ ∂ᵢu + ½ Σᵢₖ (Σⱼ σⁱʲσᵏʲ)
+∂ᵢₖu − r u = 0` on `S` satisfies `𝔼[e^{−rT} u(Y_T)] = u(y)`. The proof is the localised Itô formula
+`ito_formula_localised` at the exit times of the state from a ball, then dominated convergence:
+no derivative of `u` is assumed bounded, only `u` along the state.
+`sc-feynman-kac-sde-solution`: `feynman_kac_sde` (`FeynmanKacSDE.lean`) is the theorem for the
+strong solution `IsLipschitzSDESolution` of `dX = b(X) dt + σ(X) dB` with Lipschitz `b`, `σ`, through
+`isBrownianFamily_natFiltration` (a Brownian motion is a one-member family on its natural filtration)
+and `sdeItoProc` (the state `(t, X_t)` is an `ItoProc` on `Fin 2`); the almost sure continuity of the
+paths comes from `exists_continuous_lipschitz_sde` and indistinguishability. `sc-feynman-kac-heston`:
+`IsHestonState.feynman_kac` (`Models/StochVol/Heston/CommonFeynmanKac.lean`) is the Heston
+generator `∂ₜu + (r−q−v/2)∂ₓu + κ(θ−v)∂ᵥu + ½v∂ₓₓu + ρξv∂ₓᵥu + ½ξ²v∂ᵥᵥu − ru = 0` on `v ≥ 0`, the
+correlation entering through `√(1−ρ²)` in the mixing matrix. The non-Lipschitz `√v` is no obstacle
+since the state is an `ItoProc` by hypothesis and the equation is needed on `v ≥ 0` only. The clock
+lemmas shared with the Heston files moved to `Probability/Brownian/Ito/Filtered/CommonClock.lean`.
+
+Safe wording: "the verification form of Feynman–Kac for a finite-dimensional Itô diffusion driven by
+a Brownian family, for the library's Lipschitz SDE solution and for the Heston state". Not covered:
+the construction of `u` as the conditional expectation (the other direction, the frontier node's
+content), a `C²` solution of the Heston equation, time-dependent coefficients for the SDE solution
+(none exists in the library), a state-dependent rate, and the conditional form. The earlier
+one-dimensional theorem is kept: it is stated on `adaptedItoProcess` with bounded partials and is not
+an instance of the family theorem without a bridge between the two process types, which is not made.
+Blueprint: `thm:feynman-kac-variable-coefficient` stays in the frontier with the four entries as
+`core`. Issue #24.
+
 ### Merton's credit spread; the Vasicek loss law and large-pool tranche legs; the CIR forward curve; the CMS adjustment (2026-12-10)
 
 Seven entries added, all `full`: `mf-merton-credit-spread`, `mf-lhp-loss-distribution`,

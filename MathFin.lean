@@ -230,6 +230,10 @@ public import MathFin.Probability.Brownian.Ito.DriftProcessModification
 public import MathFin.Probability.Brownian.SDE.SDEPathwise
 -- Feynman–Kac for a diffusion with variable coefficients (verification form)
 public import MathFin.Probability.Brownian.SDE.FeynmanKacDiffusion
+-- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
+public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+-- Feynman–Kac for the library's Lipschitz SDE solution
+public import MathFin.Probability.Brownian.SDE.FeynmanKacSDE
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFin.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -665,6 +669,8 @@ public import MathFin.Models.StochVol.HestonSmallVolOfVol
 public import MathFin.Models.StochVol.HestonCharacteristic
 public import MathFin.Models.StochVol.HestonCharacteristicReal
 public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+-- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
+public import MathFin.Models.StochVol.Heston.CommonFeynmanKac
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
