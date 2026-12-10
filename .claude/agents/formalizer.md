@@ -52,10 +52,18 @@ no comparator. The issue names its frontier node (`Blueprint: <label>`, an entry
   maintainer can tag the node and close the issue. If part of it, state the missing part, and
   say in the comment what is already there.
 - Write `theorem MathFinFrontier.<name> ... := by sorry` in `MathFinFrontier/<Topic>.lean` (module
-  header, `@[expose] public section`), consuming the library's own objects. The docstring says
+  header, `@[expose] public section`), consuming the library's own objects. Leave it `sorry` even
+  when the proof looks short: `MathFinFrontier/` is outside the verified library and the ledger,
+  so a proof there counts for nothing. Proving is the Prover's, in `MathFin/`; say in the comment
+  that it looks short. The docstring says
   what the issue asks and where the statement narrows it.
 - Run the draft gates on it (`--gate depth --pointer <module>` for each module the issue says to
-  build on), and add a vacuity probe as for a record.
+  build on), and add a vacuity probe as for a record. Both are required: a statement whose gates
+  were not run, or whose hypotheses were not shown to hold together, is not done, and the outcome
+  is `partial`.
+- If the statement narrows the issue (a smaller class, a special case), say so in its docstring,
+  in the comment and in the first line of the pull request: whether a narrowed statement may
+  carry the node is the maintainer's call at review.
 - Set the node's `lean` field to the theorem's full name. No record, no comparator, no pin: the
   pull request that adds the statement is where the maintainer reviews it.
 
