@@ -129,8 +129,9 @@ theorem strictMonoOn_PhiInv : StrictMonoOn PhiInv (Ioo 0 1) := fun _ hp _ hq hpq
 /-- `Φ⁻¹` is continuous on `(0, 1)`: it is strictly increasing there and onto `ℝ`. -/
 theorem continuousAt_PhiInv (hp : p ∈ Ioo 0 1) : ContinuousAt PhiInv p :=
   strictMonoOn_PhiInv.continuousAt_of_image_mem_nhds (Ioo_mem_nhds hp.1 hp.2) <| by
-    rw [eq_univ_of_forall fun x ↦ (⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩ :
-      x ∈ PhiInv '' Ioo 0 1)]
+    have himg : PhiInv '' Ioo 0 1 = univ :=
+      eq_univ_of_forall fun x ↦ ⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩
+    rw [himg]
     exact univ_mem
 
 /-- **Symmetry of the normal quantile**: `Φ⁻¹(1 − p) = −Φ⁻¹(p)`. -/
