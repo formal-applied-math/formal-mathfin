@@ -107,7 +107,7 @@ lemma ae_norm_le_one_shrinkKernel {m m0 : MeasurableSpace Ω} (ν : Measure Ω) 
 omit [FiniteDimensional ℝ F] in
 /-- A function `f ω (shrink (X ω))` with `f` measurable for `m ⊗ borel` is `m₀`-measurable. -/
 lemma stronglyMeasurable_comp_shrink {m m0 : MeasurableSpace Ω} (hm : m ≤ m0) {X : Ω → F}
-    (hX : Measurable X) {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {f : Ω → F → G}
+    (hX : Measurable X) {G : Type*} [NormedAddCommGroup G] {f : Ω → F → G}
     (hf : StronglyMeasurable[m.prod inferInstance] (Function.uncurry f)) :
     StronglyMeasurable (fun ω ↦ f ω (shrink (X ω))) :=
   hf.comp_measurable

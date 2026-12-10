@@ -24,7 +24,7 @@ formula `limsup I(K)² T/ log(K/F) = ψ(p̃)`
 
 * `bsV_curve_le`: `bsV ≤ S exp(−x(2 − β)²/(8β))` at the total variance `βx`, for `0 < β < 2`.
 * `integrable_rpow_of_tail`: a call price `O(K^{−q})` makes `Y^{1+p}` integrable for `p < q`.
-* `leeSlope_le_iff`: for `0 < β < 2`, `ψ(p) ≤ β` iff `(2 − β)² ≤ 8pβ`.
+* `leeSlope_le_iff`: for `β < 2`, `ψ(p) ≤ β` iff `(2 − β)² ≤ 8pβ`.
 * `Market.IsPricingMeasure.integrable_rpow_of_eventually_impliedVol_sq_le`: if the implied
   variance is eventually at most `β log(K/S₀)`, `0 < β < 2`, then `𝔼[S_T^{1+p}] < ∞` for
   `0 < p < (2 − β)²/(8β)`.
@@ -47,8 +47,8 @@ namespace MathFin
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
 
-/-- For `0 < β < 2` and `p > 0`: `ψ(p) ≤ β` iff `(2 − β)² ≤ 8pβ`, that is `p ≥ (2 − β)²/(8β)`. -/
-theorem leeSlope_le_iff {p β : ℝ} (hp : 0 < p) (hβ0 : 0 < β) (hβ2 : β < 2) :
+/-- For `β < 2` and `p > 0`: `ψ(p) ≤ β` iff `(2 − β)² ≤ 8pβ` (for `β > 0`, `p ≥ (2 − β)²/(8β)`). -/
+theorem leeSlope_le_iff {p β : ℝ} (hp : 0 < p) (hβ2 : β < 2) :
     leeSlope p ≤ β ↔ (2 - β) ^ 2 ≤ 8 * p * β := by
   have hs2 : √(p ^ 2 + p) ^ 2 = p ^ 2 + p := Real.sq_sqrt (by positivity)
   have hs0 : 0 ≤ √(p ^ 2 + p) := Real.sqrt_nonneg _
@@ -124,7 +124,7 @@ Then `Y^{1+p}` is integrable for `0 < p < q`: the layer cake formula and Markov'
 `Q(Y ≥ 2K) ≤ 𝔼[(Y − K)⁺]/K`. -/
 theorem integrable_rpow_of_tail {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
     [IsProbabilityMeasure Q] {Y : Ω → ℝ} (hY : Integrable Y Q) (hnn : 0 ≤ᵐ[Q] Y)
-    {A q K₀ p : ℝ} (hA0 : 0 ≤ A) (hK₀ : 0 < K₀) (hp : 0 < p) (hpq : p < q)
+    {A q K₀ p : ℝ} (hK₀ : 0 < K₀) (hp : 0 < p) (hpq : p < q)
     (hA : ∀ K ≥ K₀, ∫ ω, max (Y ω - K) 0 ∂Q ≤ A * Real.exp (-q * Real.log K)) :
     Integrable (fun ω ↦ Y ω ^ (1 + p)) Q := by
   have hp1 : 0 < 1 + p := by linarith
@@ -219,7 +219,7 @@ theorem IsPricingMeasure.integrable_rpow_of_eventually_impliedVol_sq_le
   set S₀ := M.price Q (.pay T (.obs () T))
   set q := (2 - β) ^ 2 / (8 * β) with hq
   refine integrable_rpow_of_tail hY hnn (A := Real.exp (r * T) *
-      (S₀ * Real.exp (q * (Real.log S₀ + r * T)))) (q := q) (K₀ := max K₁ 1) (by positivity)
+      (S₀ * Real.exp (q * (Real.log S₀ + r * T)))) (q := q) (K₀ := max K₁ 1)
     (by positivity) hp hpq fun K hK ↦ ?_
   have h := price_europeanCall_of_numeraire_exp hN Q K T
   have hint : ∫ ω, max (M.asset () T ω - K) 0 ∂Q =
@@ -255,7 +255,7 @@ theorem IsPricingMeasure.leeSlope_sSup_le_of_eventually_impliedVol_sq_le
     have hm := hmem ((sSup P + q) / 2) (by linarith) (by linarith)
     have := le_csSup hbdd hm
     linarith
-  refine (leeSlope_le_iff hpos hβ0 hβ2).2 ?_
+  refine (leeSlope_le_iff hpos hβ2).2 ?_
   rw [hq, div_le_iff₀ (by positivity)] at hqle
   linarith
 

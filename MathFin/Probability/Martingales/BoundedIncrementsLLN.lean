@@ -51,7 +51,7 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtrat
 
 /-- A product of powers of two bounded, strongly measurable variables is integrable. -/
 lemma integrable_pow_mul_pow [IsFiniteMeasure μ] {X D : Ω → ℝ} (hX : AEStronglyMeasurable X μ)
-    (hD : AEStronglyMeasurable D μ) {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (hD : AEStronglyMeasurable D μ) {a c : ℝ} (ha : 0 ≤ a)
     (hXb : ∀ ω, |X ω| ≤ a) (hDb : ∀ ω, |D ω| ≤ c) (i j : ℕ) :
     Integrable (fun ω ↦ X ω ^ i * D ω ^ j) μ := by
   refine Integrable.of_bound ((hX.pow i).mul (hD.pow j)) (a ^ i * c ^ j) (ae_of_all _ fun ω ↦ ?_)
@@ -95,7 +95,7 @@ lemma integral_moment_step [IsProbabilityMeasure μ] {X D : Ω → ℝ} (hX : AE
       ∫ ω, (X ω + D ω) ^ 4 ∂μ ≤
         ∫ ω, X ω ^ 4 ∂μ + (6 * c ^ 2 + 2 * c ^ 3) * ∫ ω, X ω ^ 2 ∂μ + (2 * c ^ 3 + c ^ 4) := by
   have I : ∀ i j : ℕ, Integrable (fun ω ↦ X ω ^ i * D ω ^ j) μ :=
-    integrable_pow_mul_pow hX hD ha hc hXb hDb
+    integrable_pow_mul_pow hX hD ha hXb hDb
   have hD2 : ∀ ω, D ω ^ 2 ≤ c ^ 2 := fun ω ↦
     (sq_abs (D ω)).symm.le.trans (pow_le_pow_left₀ (abs_nonneg _) (hDb ω) 2)
   have hint2 : Integrable (fun ω ↦ X ω ^ 2) μ := by simpa using I 2 0
@@ -214,7 +214,7 @@ theorem martingale_ae_tendsto_div {M : ℕ → Ω → ℝ} (hM : Martingale M �
   have hint4 : ∀ m, Integrable (fun ω ↦ M m ω ^ 4) μ := fun m ↦ by
     simpa using integrable_pow_mul_pow (μ := μ) (X := M m) (D := M m)
       (hXm m).aestronglyMeasurable (hXm m).aestronglyMeasurable
-      (a := m * c) (c := m * c) (by positivity) (by positivity)
+      (a := m * c) (c := m * c) (by positivity)
       (abs_le_mul_of_abs_sub_le h0 hc m) (abs_le_mul_of_abs_sub_le h0 hc m) 4 0
   have key : ∀ ε : ℝ, 0 < ε → ∀ᵐ ω ∂μ, ∀ᶠ n : ℕ in atTop, |M n ω / n| < ε := by
     intro ε hε

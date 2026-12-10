@@ -61,6 +61,7 @@ section Aux
 
 variable {N : ℕ}
 
+omit [MeasurableSpace Ω] in
 /-- The value of a process at a stopping time with natural values. -/
 theorem stoppedValue_natCast (u : ℕ → Ω → ℝ) (τ : Ω → ℕ) :
     stoppedValue u (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ u (τ ω) ω := by

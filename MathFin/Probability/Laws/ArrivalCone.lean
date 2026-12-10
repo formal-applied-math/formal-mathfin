@@ -214,7 +214,6 @@ lemma borel_eq_generateFrom_boxSystem :
 
 /-- **Two finite measures that agree on every separated window agree on the arrival cone.** -/
 theorem ext_restrict_arrivalCone {ν₁ ν₂ : Measure (Fin n → ℝ)} [IsFiniteMeasure ν₁]
-    [IsFiniteMeasure ν₂]
     (h : ∀ a b, IsSeparated a b → ν₁ (windowBox a b) = ν₂ (windowBox a b)) :
     ν₁.restrict (arrivalCone n) = ν₂.restrict (arrivalCone n) := by
   refine Measure.ext_of_generateFrom_of_cover_subset (S := boxSystem n)

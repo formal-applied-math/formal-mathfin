@@ -286,7 +286,7 @@ lemma lt_distributionalTransform {u y v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1)
 /-- Beyond the `α`-quantile, the CDF is almost surely above its value there: a law gives no mass to
 the flat stretch of its CDF to the right of a quantile. Under the quantile transform such a point
 would be `quantile μ w` for a level `w` above `cdf μ (quantile μ α)`, where the CDF exceeds `w`. -/
-lemma measure_Ioi_cdf_le_cdf_quantile {α : ℝ} (hα : α ∈ Ioo 0 1) :
+lemma measure_Ioi_cdf_le_cdf_quantile (α : ℝ) :
     μ {y | quantile μ α < y ∧ cdf μ y ≤ cdf μ (quantile μ α)} = 0 := by
   have hmeas : MeasurableSet {y | quantile μ α < y ∧ cdf μ y ≤ cdf μ (quantile μ α)} :=
     (measurableSet_lt measurable_const measurable_id).inter
@@ -362,7 +362,7 @@ theorem measureReal_prod_distributionalTransform_le {u : ℝ} (hu : u ∈ Ioo (0
   have hφae : (fun y ↦ ν (Prod.mk y ⁻¹' {p : ℝ × ℝ | distributionalTransform μ p.1 p.2 ≤ u})) =ᵐ[μ]
       fun y ↦ (Iio q).indicator 1 y +
         ({q} : Set ℝ).indicator (fun _ ↦ ν {v | distributionalTransform μ q v ≤ u}) y := by
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_Ioi_cdf_le_cdf_quantile (μ := μ) hu)]
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_Ioi_cdf_le_cdf_quantile (μ := μ) u)]
       with y hy
     rcases lt_trichotomy y q with h | h | h
     · show ν {v | distributionalTransform μ y v ≤ u} = _

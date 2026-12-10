@@ -125,6 +125,7 @@ lemma pathAssets_lt_barrier_iff {S_0 H : ℝ} (hS : 0 < S_0) (hH : 0 < H) (m γ 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
 /-- The barrier rewrite shared by the non-strict and strict Black–Cox theorems: for a comparison
 `R` (`≤` or `<`) that the geometric Brownian motion and the Brownian part with drift
 `m − γ − σ²/2` satisfy together (`hiff`), the first-passage probability of the geometric

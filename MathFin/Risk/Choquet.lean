@@ -318,6 +318,7 @@ theorem choquet_add_le [Nonempty Ω] (hν : IsSubmodular ν) (h0 : ν ∅ = 0) (
     _ = ∑ ω, q ω * X ω + ∑ ω, q ω * Y ω := by simp only [mul_add, sum_add_distrib]
     _ ≤ choquet ν X + choquet ν Y := add_le_add hX hY
 
+omit [DecidableEq Ω] in
 /-- Pairing a core vector with `X + m` adds `m ν Ω`. -/
 lemma sum_mul_add_const {q : Ω → ℝ} (hq : q ∈ core ν) (X : Ω → ℝ) (m : ℝ) :
     ∑ ω, q ω * (X ω + m) = ∑ ω, q ω * X ω + m * ν univ := by

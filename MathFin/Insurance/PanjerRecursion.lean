@@ -558,6 +558,7 @@ open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
 /-- **A function of a variable in `ℕ` is a series over its mass function.** For a measurable
 `K : Ω → ℕ` and `f : ℕ → ℝ` with `f ∘ K` integrable, `𝔼[f(K)] = ∑ₙ f(n) P(K = n)`, as a convergent
 series. -/

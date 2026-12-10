@@ -51,6 +51,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
 /-- The box index `b = (s, t, A)` cut to the time slab `(a, c]`: `(s ⊔ a, t ⊓ c, A)`. -/
 def clipIdx (a c : ℝ) (b : ℝ × ℝ × Set E) : ℝ × ℝ × Set E := (b.1 ⊔ a, b.2.1 ⊓ c, b.2.2)
 
+omit [MeasurableSpace E] in
 /-- The cut box is the box intersected with the slab `(a, c] × E`. -/
 lemma indexBox_clipIdx (a c : ℝ) (b : ℝ × ℝ × Set E) :
     indexBox (clipIdx a c b) = indexBox b ∩ (Set.Ioc a c ×ˢ Set.univ) := by

@@ -309,6 +309,7 @@ lemma expectile_le_iff (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) {e : ℝ} :
   simpa [expectileGap_expectile hY hα] using
     (StrictAnti.le_iff_ge (strictAnti_expectileGap hY hα) (a := e) (b := expectile α Y P)).symm
 
+omit [IsProbabilityMeasure P] in
 /-- Translating the loss by `c` translates the gap's threshold. -/
 lemma expectileGap_add_const (Y : Ω → ℝ) (c e : ℝ) :
     expectileGap α (fun ω ↦ Y ω + c) P e = expectileGap α Y P (e - c) := by
@@ -328,6 +329,7 @@ theorem expectile_add_const (hY : Integrable Y P) (hα : α ∈ Ioo 0 1) (c : �
       exact (expectileGap_expectile hYc hα).le
     linarith [(expectile_le_iff hY hα).2 h0]
 
+omit [IsProbabilityMeasure P] in
 /-- Scaling the loss by `c ≥ 0` scales the gap and its threshold. -/
 lemma expectileGap_const_mul {c : ℝ} (hc : 0 ≤ c) (Y : Ω → ℝ) (e : ℝ) :
     expectileGap α (fun ω ↦ c * Y ω) P (c * e) = c * expectileGap α Y P e := by

@@ -62,6 +62,7 @@ of the squared jumps `∑ H(ω, (τ, y))²`. -/
 noncomputable def jumpQV (N : PoissonRandomMeasure P ν) (V : levySimpleModule N) (ω : Ω) : ℝ :=
   ∫ z, (embFun N V (ω, z)) ^ 2 ∂(N.N ω)
 
+omit [MeasurableSpace E] in
 /-- The intersection of two boxes is a box. -/
 lemma indexBox_inter (a b : ℝ × ℝ × Set E) :
     indexBox a ∩ indexBox b = Set.Ioc (a.1 ⊔ b.1) (a.2.1 ⊓ b.2.1) ×ˢ (a.2.2 ∩ b.2.2) := by

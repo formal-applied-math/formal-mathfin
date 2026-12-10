@@ -103,6 +103,7 @@ lemma driftContinuousMod_ae_eq_integral (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
   rw [h1]
   exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Set.Ioc_subset_Ioc_right hu) h2)
 
+omit mΩ in
 /-- **The drifts of the clips converge.** If the slice `s ↦ θ s ω` is measurable with `θ²`
 integrable on `(0, T]`, then `∫₀ᵘ clip N θ ds → ∫₀ᵘ θ ds` for `u ≤ T`: dominated convergence, with
 `|clip N θ| ≤ |θ| ≤ 1 + θ²`. -/
@@ -192,6 +193,7 @@ theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsPreBrownianReal B μ
     ← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one hone)
       (ae_of_all _ fun ω ↦ (contDoleansExp_pos _ _ _ ω).le), hone, ENNReal.ofReal_one]
 
+omit [IsProbabilityMeasure μ] in
 /-- **The `Q`-measure of a set is the `μ`-integral of the density over it.** -/
 lemma measureReal_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable Z μ)
     (hZ0 : ∀ ω, 0 ≤ Z ω) {A : Set Ω} (hA : MeasurableSet A) :

@@ -99,6 +99,7 @@ section Coherence
 
 variable {P : Measure Ω} [IsProbabilityMeasure P] {g : ℝ → ℝ}
 
+omit [IsProbabilityMeasure P] in
 lemma distortedCapacity_empty (hg : IsConcaveDistortion g) :
     distortedCapacity g P ∅ = 0 := by
   simp [distortedCapacity, hg.map_zero]
@@ -134,6 +135,7 @@ theorem isSubmodular_distortedCapacity [DecidableEq Ω] (hg : IsConcaveDistortio
 
 variable [Fintype Ω]
 
+omit [MeasurableSingletonClass Ω] in
 lemma distortedCapacity_univ (hg : IsConcaveDistortion g) :
     distortedCapacity g P Finset.univ = 1 := by
   simp [distortedCapacity, hg.map_one]

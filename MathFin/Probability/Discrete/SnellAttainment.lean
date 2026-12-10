@@ -298,8 +298,10 @@ noncomputable def snellLargestTime (P : Measure Ω) (𝓕 : Filtration ℕ ‹Me
   hittingBtwn (fun i ω ↦ predictablePart (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P (i + 1) ω -
     predictablePart (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P i ω) (Iio 0) 0 N
 
+omit [IsProbabilityMeasure P] in
 theorem snellLargestTime_le (N : ℕ) (ω : Ω) : snellLargestTime P 𝓕 Z N ω ≤ N := hittingBtwn_le ω
 
+omit [IsProbabilityMeasure P] in
 theorem snellLargestTime_stopping (N : ℕ) :
     IsStoppingTime 𝓕 fun ω ↦ ((snellLargestTime P 𝓕 Z N ω : ℕ) : ℕ∞) := by
   unfold snellLargestTime

@@ -232,6 +232,7 @@ theorem mem_sup_span_one_iff (G : Submodule ℝ (Ω → ℝ)) (w : Ω → ℝ) :
     funext ω
     simp [add_comm]
 
+omit [IsProbabilityMeasure P] in
 /-- **Variance-optimal hedging, the characterisation.** Let `Q` be an equivalent martingale measure
 of a finite-state market and `G = gainsSubspace 𝓕 S T` its attainable gains. A pair `(c, g)` of an
 initial capital and a gain is variance-optimal for the claim `X` if and only if `c` is the

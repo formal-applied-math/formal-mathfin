@@ -198,7 +198,7 @@ common law `μ`, then almost surely the frequency of every fixed measurable set 
 `m` observations converges to `μ s`. This is Etemadi's strong law
 (`MonteCarlo.sampleMean_tendsto_ae`) for the indicator of `s`. -/
 theorem tendsto_empiricalFrequency_ae [IsProbabilityMeasure P] {ε : ℕ → Ω → ℝ} {μ : Measure ℝ}
-    [IsProbabilityMeasure μ] (hε : ∀ i, HasLaw (ε i) μ P)
+    (hε : ∀ i, HasLaw (ε i) μ P)
     (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) {s : Set ℝ} (hs : MeasurableSet s) :
     ∀ᵐ ω ∂P, Tendsto (fun m ↦ empiricalFrequency ε m ω s) atTop (𝓝 (μ.real s)) := by
   have hf : Measurable (s.indicator (1 : ℝ → ℝ)) := measurable_const.indicator hs

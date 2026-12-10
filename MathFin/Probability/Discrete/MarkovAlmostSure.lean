@@ -59,9 +59,10 @@ open MeasureTheory Filter Topology Finset Matrix Preorder
 variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
   (K : S → PMF S) (init : PMF S)
 
+omit [DecidableEq S] in
 /-- A function of one coordinate of a path integrates as a finite sum over the values of the
 coordinate. -/
-lemma setIntegral_apply_eq_sum {A : Set (ℕ → S)} (hA : MeasurableSet A) (ψ : S → ℝ) (t : ℕ) :
+lemma setIntegral_apply_eq_sum (A : Set (ℕ → S)) (ψ : S → ℝ) (t : ℕ) :
     ∫ ω in A, ψ (ω t) ∂markovPathMeasure init K =
       ∑ y, (markovPathMeasure init K).real ({ω | ω t = y} ∩ A) * ψ y := by
   have hmeas : Measurable fun ω : ℕ → S ↦ ω t := measurable_pi_apply t
@@ -81,10 +82,8 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
         (transitionMatrix K *ᵥ φ) (ω n) ∂markovPathMeasure init K := by
   set μ := markovPathMeasure init K
   set A : Set (ℕ → S) := frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹' B with hAdef
-  have hA : MeasurableSet A := measurable_frestrictLe (X := fun _ : ℕ ↦ S) n
-    (Set.toFinite B).measurableSet
-  rw [setIntegral_apply_eq_sum K init hA φ (n + 1),
-    setIntegral_apply_eq_sum K init hA (transitionMatrix K *ᵥ φ) n]
+  rw [setIntegral_apply_eq_sum K init A φ (n + 1),
+    setIntegral_apply_eq_sum K init A (transitionMatrix K *ᵥ φ) n]
   show ∑ y, μ.real ({ω | ω (n + 1) = y} ∩ A) * φ y =
     ∑ j, μ.real ({ω | ω n = j} ∩ A) * (transitionMatrix K *ᵥ φ) j
   have hkey (y : S) : μ.real ({ω | ω (n + 1) = y} ∩ A) =
@@ -120,6 +119,7 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
 
 /-! ### The Poisson martingale -/
 
+omit [DecidableEq S] in
 /-- A real function of a path that depends only on the coordinates `0, …, n` is measurable for the
 natural filtration at time `n`. -/
 lemma stronglyMeasurable_piLE_of_prefix [Nonempty S] (n : ℕ) {Z : (ℕ → S) → ℝ}
@@ -140,6 +140,7 @@ state. -/
 noncomputable def poissonMartingale (g : S → ℝ) (n : ℕ) (ω : ℕ → S) : ℝ :=
   ∑ k ∈ range n, (g (ω (k + 1)) - (transitionMatrix K *ᵥ g) (ω k))
 
+omit [DecidableEq S] [MeasurableSingletonClass S] in
 lemma poissonMartingale_succ_sub (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
     poissonMartingale K g (n + 1) ω - poissonMartingale K g n ω =
       g (ω (n + 1)) - (transitionMatrix K *ᵥ g) (ω n) := by
@@ -156,6 +157,7 @@ lemma abs_poissonMartingale_succ_sub_le (g : S → ℝ) (n : ℕ) (ω : ℕ → 
   · exact Finset.single_le_sum (f := fun y ↦ |(transitionMatrix K *ᵥ g) y|)
       (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ _)
 
+omit [DecidableEq S] in
 lemma measurable_poissonMartingale (g : S → ℝ) (n : ℕ) :
     Measurable (poissonMartingale K g n) :=
   Finset.measurable_sum _ fun k _ ↦

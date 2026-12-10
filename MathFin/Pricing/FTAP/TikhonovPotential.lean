@@ -91,10 +91,12 @@ noncomputable def tikhonovPotential (ε : ℝ) (θ : F) : ℝ :=
 
 variable {ρ}
 
+omit [FiniteDimensional ℝ F] [BorelSpace F] in
 lemma continuous_tikhonovPotential (hρ : Integrable (fun x : F ↦ x) ρ) (ε : ℝ) :
     Continuous (tikhonovPotential ρ ε) :=
   (continuous_potential ρ (fun x : F ↦ x) hρ).add (continuous_const.mul (continuous_norm.pow 2))
 
+omit [BorelSpace F] [IsProbabilityMeasure ρ] in
 /-- **Coercivity**: for `ε > 0` the regularised potential tends to `∞` at infinity, whatever the
 law. -/
 lemma tendsto_tikhonovPotential_cocompact {ε : ℝ} (hε : 0 < ε) :
@@ -133,6 +135,7 @@ lemma integral_logistic_mul_inner_add_eq_zero (hρ : Integrable (fun x : F ↦ x
     Filter.Eventually.of_forall fun t ↦ by simp only [zero_smul, add_zero]; exact hmin _
   exact hmin0.hasDerivAt_eq_zero (hasDerivAt_tikhonovPotential_dir hρ ε θ u)
 
+omit [FiniteDimensional ℝ F] [BorelSpace F] [IsProbabilityMeasure ρ] in
 lemma integrable_logistic_smul (hρ : Integrable (fun x : F ↦ x) ρ) (θ : F) :
     Integrable (fun x : F ↦ logistic (inner ℝ θ x) • x) ρ := by
   refine Integrable.mono' hρ.norm
@@ -143,6 +146,7 @@ lemma integrable_logistic_smul (hρ : Integrable (fun x : F ↦ x) ρ) (θ : F) 
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (logistic_pos _)]
   exact mul_le_of_le_one_left (norm_nonneg _) (logistic_lt_one _).le
 
+omit [FiniteDimensional ℝ F] [BorelSpace F] [IsProbabilityMeasure ρ] in
 lemma integrable_logistic_mul_inner (hρ : Integrable (fun x : F ↦ x) ρ) (θ u : F) :
     Integrable (fun x : F ↦ logistic (inner ℝ θ x) * inner ℝ u x) ρ := by
   have hm : AEStronglyMeasurable (fun x : F ↦ inner ℝ u x) ρ :=

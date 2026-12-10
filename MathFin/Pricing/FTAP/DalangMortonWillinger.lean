@@ -72,6 +72,7 @@ variable {Ω : Type*} {m0 : MeasurableSpace Ω} {𝓕 : Filtration ℕ m0} {P : 
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] {S : ℕ → Ω → F}
 
+omit [FiniteDimensional ℝ F] in
 /-- **Integrability is a change of equivalent measure.** On a finite measure space, an adapted
 price up to the horizon `T` is integrable under the equivalent finite measure with density
 `exp (-∑ₙ ‖S n‖)`, which is positive and at most `1`: `‖S n‖ exp (-‖S n‖) ≤ 1`. -/

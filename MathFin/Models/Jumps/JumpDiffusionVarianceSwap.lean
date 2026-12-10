@@ -439,7 +439,7 @@ measurable and square-integrable under the law of one step, then along `n + 1` e
 `[0, T]`, `Var[∑ₖ f(ΔXₖ)] = (n + 1)·Var[f; μ(T/(n + 1))]`: the terms are independent with one law
 (Mathlib's `IndepFun.variance_sum`). -/
 theorem variance_sum_comp_increment_equipartition {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℝ≥0 → Ω → ℝ} {μ : ℝ≥0 → Measure ℝ}
+    {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ} {μ : ℝ≥0 → Measure ℝ}
     (hX : ∀ s t, s ≤ t → HasLaw (fun ω ↦ X t ω - X s ω) (μ (t - s)) P)
     (hind : HasIndepIncrements X P) {f : ℝ → ℝ} (hf : Measurable f) (T : ℝ≥0) (n : ℕ)
     (hL2 : MemLp f 2 (μ (T / (n + 1)))) :

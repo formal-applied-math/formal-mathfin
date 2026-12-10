@@ -107,6 +107,7 @@ noncomputable def sampledReward (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0
 variable {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {e : Fin (m + 1) → ℝ≥0}
   {c : Fin (m + 1) → Contract ι}
 
+omit [MeasurableSpace Ω] in
 theorem exerciseReward_apply (he : Function.Injective e) (k : Fin (m + 1)) (ω : Ω) :
     exerciseReward D X e c (e k) ω = (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω) := by
   simp [exerciseReward, he.eq_iff]
@@ -115,12 +116,14 @@ theorem exerciseReward_sampleTimes (he : Function.Injective e) (n : ℕ) (ω : �
     exerciseReward D X e c (sampleTimes e n) ω = sampledReward D X c n ω :=
   exerciseReward_apply he _ ω
 
+omit [MeasurableSpace Ω] in
 theorem exerciseReward_neg (t : ℝ≥0) (ω : Ω) :
     exerciseReward D X e (fun k ↦ (c k).scale (-1)) t ω = -exerciseReward D X e c t ω := by
   simp only [exerciseReward, Contract.pathPV_scale, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   split_ifs <;> simp
 
+omit [MeasurableSpace Ω] in
 theorem sampledReward_neg (n : ℕ) (ω : Ω) :
     sampledReward D X (fun k ↦ (c k).scale (-1)) n ω = -sampledReward D X c n ω := by
   simp [sampledReward, Contract.pathPV_scale]
@@ -152,6 +155,7 @@ theorem adapted_sampledReward (he : StrictMono e)
   rw [h]
   exact hmeas _
 
+omit [IsProbabilityMeasure Q] in
 theorem integrable_sampledReward (he : StrictMono e)
     (hint : ∀ k, Integrable (fun ω ↦ (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q) (n : ℕ) :
     Integrable (fun ω ↦ exerciseReward D X e c (sampleTimes e n) ω) Q := by
@@ -248,6 +252,7 @@ theorem measurable_neg_pathPV
   simp only [Contract.pathPV_scale]
   exact (hmeas k).const_mul _
 
+omit [IsProbabilityMeasure Q] in
 theorem integrable_neg_pathPV
     (hint : ∀ k, Integrable (fun ω ↦ (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q)
     (k : Fin (m + 1)) :
@@ -447,7 +452,7 @@ theorem measurable_pathPV_callableBondCost {t : ℕ → ℝ≥0} {k : ℕ} (hk :
       · exact dates_payFlows_le _ _ _ (fun i hi ↦ hk i (Nat.lt_succ_iff.1 hi)) s hs
       · exact le_rfl)
 
-theorem integrable_pathPV_callableBondCost [IsProbabilityMeasure Q] {t : ℕ → ℝ≥0}
+theorem integrable_pathPV_callableBondCost {t : ℕ → ℝ≥0}
     (cpn call : ℕ → ℝ) (k : ℕ)
     (hD : ∀ s, Integrable (D s) Q) :
     Integrable (fun ω ↦ (callableBondCost t cpn call k : Contract ι).pathPV (fun s ↦ D s ω)
@@ -459,7 +464,7 @@ theorem integrable_pathPV_callableBondCost [IsProbabilityMeasure Q] {t : ℕ →
 /-- **The cost of calling at `t k` is priced off the zero curve**: the coupons up to `k` and the
 call price, each discounted by the zero-coupon price of its date,
 `∑ P(0, tᵢ) cpnᵢ + P(0, tₖ) callₖ`. -/
-theorem value_callableBondCost [IsProbabilityMeasure Q] {t : ℕ → ℝ≥0}
+theorem value_callableBondCost {t : ℕ → ℝ≥0}
     (cpn call : ℕ → ℝ) (k : ℕ)
     (hD : ∀ s, Integrable (D s) Q) :
     (callableBondCost t cpn call k : Contract ι).value Q D X

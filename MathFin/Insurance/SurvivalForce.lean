@@ -141,7 +141,7 @@ theorem forceOfMortality_eq_of_survivalFunction_eq {μ : ℝ → ℝ} (hμ : Con
 /-- **Gompertz law as a survival model**: for a lifetime whose survival function is the Gompertz
 survival `exp(−∫₀ˢ B e^{cu} du)` on `s ≥ 0`, a life aged `x ≥ 0` survives `t ≥ 0` more years with
 probability `exp(−(B/c)(e^{c(x+t)} − e^{cx}))`, `c ≠ 0`. -/
-theorem survive_gompertz [IsProbabilityMeasure P] (hX : Measurable X) {B c : ℝ} (hc : c ≠ 0)
+theorem survive_gompertz (hX : Measurable X) {B c : ℝ} (hc : c ≠ 0)
     (hS : ∀ s, 0 ≤ s →
       survivalFunction P X s = survivalFromForce (fun u ↦ B * Real.exp (c * u)) s)
     {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t) :

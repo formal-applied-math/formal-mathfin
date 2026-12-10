@@ -87,11 +87,13 @@ def generator (a : ι → ℝ) (A : ι → ι → ℝ) (f : (ι → ℝ) → ℝ
 /-- The discount `z ↦ e^{−r z_c}` along the clock coordinate `c`. -/
 def discount (r : ℝ) (c : ι) (z : ι → ℝ) : ℝ := Real.exp (-r * z c)
 
+omit [DecidableEq ι] in
 theorem hasFDerivAt_discount (r : ℝ) (c : ι) (z : ι → ℝ) :
     HasFDerivAt (discount r c)
       (discount r c z • ((-r) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) c)) z :=
   ((hasFDerivAt_apply c z).const_mul (-r)).exp
 
+omit [DecidableEq ι] in
 theorem contDiff_discount (r : ℝ) (c : ι) {n : WithTop ℕ∞} : ContDiff ℝ n (discount r c) :=
   Real.contDiff_exp.comp (contDiff_const.mul
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) c).contDiff)

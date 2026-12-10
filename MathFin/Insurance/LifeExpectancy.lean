@@ -87,6 +87,7 @@ of whole years lived in the next `n` by a life aged `x`. AFP: `temp_curt_life_ex
 noncomputable def temporaryCurtateExpectation (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
   ∫ ω, ((min (curtateLifetime X x ω) n : ℕ) : ℝ) ∂(P[|alive X x])
 
+omit [MeasurableSpace Ω] in
 /-- The event that the future lifetime exceeds `t` is the event that the life reaches age
 `x + t`. -/
 lemma setOf_lt_futureLifetime (X : Ω → ℝ) (x t : ℝ) :

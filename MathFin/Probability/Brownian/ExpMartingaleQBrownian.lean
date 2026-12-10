@@ -389,6 +389,7 @@ theorem isBrownianOn_of_expMartingale (h : IsExpQMartingale Q 𝓕 Y T) : IsBrow
 
 /-! ### The converse: Brownian increments give the exponential martingale -/
 
+omit [IsProbabilityMeasure Q] in
 /-- A random variable `X` measurable for a σ-algebra `m` independent of `σ(Δ)` is independent of
 every measurable function `F ∘ Δ` of `Δ`. -/
 private theorem indepFun_comp_of_indep {m : MeasurableSpace Ω} {Δ X : Ω → ℝ} {F : ℝ → ℝ}

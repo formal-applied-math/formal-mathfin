@@ -159,6 +159,7 @@ private lemma oneFactorPD_eq (f : ℝ) :
     oneFactorPD π ρ f = Phi ((PhiInv π + √ρ * -f) / √(1 - ρ)) := by
   rw [oneFactorPD, mul_neg, ← sub_eq_add_neg]
 
+omit [IsProbabilityMeasure P] in
 /-- The CDF of `−F`, for a standard normal `F`, is `Φ`: `P(−F ≤ z) = Φ(z)`. -/
 lemma measureReal_neg_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (z : ℝ) :
     P.real {ω | -F ω ≤ z} = Phi z := by

@@ -87,6 +87,7 @@ structure IsReflectedSDESolution (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
   nondecreasing, keeps `X` nonnegative and is flat where `X` is positive. -/
   regulator : ∀ᵐ ω ∂μ, IsRegulatorOn T (fun t ↦ X t ω - L t ω) (fun t ↦ L t ω)
 
+omit [IsProbabilityMeasure μ] in
 /-- Two predictable processes agreeing at all times `t ≤ T` almost surely agree almost everywhere
 for the predictable measure. -/
 theorem ae_trim_eq_of_ae_forall_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))

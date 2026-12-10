@@ -79,6 +79,7 @@ theorem two_mul_rpow_two (a : ℝ≥0∞) : (2 * a) ^ (2 : ℝ) = 4 * a ^ (2 : �
   rw [ENNReal.mul_rpow_of_nonneg _ _ (by norm_num), ENNReal.rpow_two]
   norm_num
 
+omit [IsProbabilityMeasure μ] in
 /-- The `L²` triangle inequality for the squares of two functions, one of them measurable. -/
 theorem lintegral_add_rpow_two_le {f g : Ω → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ ω, (f ω + g ω) ^ (2 : ℝ) ∂μ
@@ -160,6 +161,7 @@ variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {b σ : ℝ → ℝ} {
 
 include hB hBcont
 
+omit hB hBcont in
 /-- The grid running maximum of the drift in `L²`. -/
 theorem lintegral_gridSup_drift_sq_le
     (G : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {u : ℝ≥0} (hu : u ≤ T) :
@@ -184,7 +186,7 @@ theorem lintegral_gridSup_unreflected_lt_top
   have hD : Measurable fun ω ↦ gridSup (fun s ↦ driftContinuousMod T hBmeas G s ω) T :=
     measurable_gridSup (measurable_of_isStronglyPredictable hBmeas
       (driftContinuousMod_isStronglyPredictable T hBmeas G)) T
-  have hdrift := lintegral_gridSup_drift_sq_le T hBmeas hB hBcont G (le_refl T)
+  have hdrift := lintegral_gridSup_drift_sq_le T hBmeas G (le_refl T)
   have hito := lintegral_gridSup_ito_sq_le T hBmeas hB hBcont H (le_refl T)
   have hc : ∫⁻ _ : Ω, ‖x₀‖ₑ ^ (2 : ℝ) ∂μ < ⊤ := by
     rw [lintegral_const, measure_univ, mul_one]
@@ -329,7 +331,7 @@ theorem lintegral_enorm_reflectedPath_sub_sq_le
     _ ≤ 4 * (2 * (ENNReal.ofReal ((t : ℝ) * bandEnergy T t hBmeas Gd)
           + 4 * ENNReal.ofReal (bandEnergy T t hBmeas Hd))) :=
         mul_le_mul' le_rfl (mul_le_mul' le_rfl (add_le_add
-          (lintegral_gridSup_drift_sq_le T hBmeas hB hBcont Gd ht)
+          (lintegral_gridSup_drift_sq_le T hBmeas Gd ht)
           (lintegral_gridSup_ito_sq_le T hBmeas hB hBcont Hd ht)))
     _ = ENNReal.ofReal
           (8 * ((t : ℝ) * bandEnergy T t hBmeas Gd) + 32 * bandEnergy T t hBmeas Hd) := by
