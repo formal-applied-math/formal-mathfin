@@ -373,13 +373,6 @@ uses = ["thm:girsanov-continuous-emm"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:perron-frobenius-markov"
-title = "Perron–Frobenius and finite Markov chain ergodicity"
-statement = "For a finite Markov chain with primitive transition matrix, the chain is recurrent, its law converges to the unique stationary distribution, and the ergodic theorem holds, proved by a renewal argument and the Perron–Frobenius theorem."
-uses = ["thm:markov-path-law"]
-area = "probability/discrete"
-
-[[node]]
 label = "thm:poisson-interarrival-iid"
 title = "Poisson interarrivals are iid exponential"
 statement = "The whole sequence of interarrival times of a Poisson process of rate λ is i.i.d. with the Exp(λ) law, which upgrades the reduced-core entry pp-prop-3.3.6 on the first arrival."

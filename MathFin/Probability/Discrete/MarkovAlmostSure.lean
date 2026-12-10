@@ -47,7 +47,7 @@ stationary distribution, MSC 60J10, MSC 37A25, MSC 60F15
 
 namespace MathFin.FiniteMarkov
 
-open MeasureTheory Filter Topology Finset Matrix
+open MeasureTheory Filter Topology Finset Matrix Preorder
 
 variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
   (K : S → PMF S) (init : PMF S)
@@ -60,7 +60,7 @@ lemma setIntegral_apply_eq_sum {A : Set (ℕ → S)} (hA : MeasurableSet A) (ψ 
   have hmeas : Measurable fun ω : ℕ → S ↦ ω t := measurable_pi_apply t
   rw [← integral_map (μ := (markovPathMeasure init K).restrict A) hmeas.aemeasurable
       (measurable_of_finite ψ).aestronglyMeasurable,
-    integral_fintype _ (Integrable.of_finite)]
+    integral_fintype Integrable.of_finite]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [smul_eq_mul, map_measureReal_apply hmeas (measurableSet_singleton y),
     measureReal_restrict_apply (hmeas (measurableSet_singleton y))]
@@ -81,11 +81,9 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
   have hkey (y : S) : μ.real ({ω | ω (n + 1) = y} ∩ A) =
       ∑ j, μ.real ({ω | ω n = j} ∩ A) * transitionMatrix K j y := by
     have hmeas : Measurable fun ω : ℕ → S ↦ ω n := measurable_pi_apply n
-    have hE : MeasurableSet ({ω : ℕ → S | ω (n + 1) = y} ∩ A) :=
-      ((measurable_pi_apply (n + 1)) (measurableSet_singleton y)).inter hA
     have hpart := sum_measureReal_preimage_singleton (μ := μ.restrict
       ({ω : ℕ → S | ω (n + 1) = y} ∩ A)) Finset.univ (f := fun ω : ℕ → S ↦ ω n)
-      (fun j _ ↦ hmeas (measurableSet_singleton j))
+      (fun j _ ↦ measurableSet_visit j n)
     simp only [Finset.coe_univ, Set.preimage_univ, measureReal_restrict_apply_univ,
       measureReal_restrict_apply (hmeas (measurableSet_singleton _))] at hpart
     rw [← hpart]
@@ -93,7 +91,7 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
     show μ.real ({ω | ω n = j} ∩ ({ω | ω (n + 1) = y} ∩ A)) = _
     have h := markovPathMeasure_inter_shift init K n (j := j)
       ({h | h ⟨n, Finset.mem_Iic.2 le_rfl⟩ = j} ∩ B) (fun h hh ↦ hh.1)
-      (A := {ω : ℕ → S | ω 1 = y}) ((measurable_pi_apply 1) (measurableSet_singleton y))
+      (A := {ω : ℕ → S | ω 1 = y}) (measurableSet_visit y 1)
     have e1 : frestrictLe (π := fun _ : ℕ ↦ S) n ⁻¹'
         ({h | h ⟨n, Finset.mem_Iic.2 le_rfl⟩ = j} ∩ B) = {ω | ω n = j} ∩ A := by
       ext ω; simp [hAdef]
@@ -152,7 +150,7 @@ lemma measurable_poissonMartingale (g : S → ℝ) (n : ℕ) :
     Measurable (poissonMartingale K g n) :=
   Finset.measurable_sum _ fun k _ ↦
     ((measurable_of_finite g).comp (measurable_pi_apply (k + 1))).sub
-      ((measurable_of_finite _).comp (measurable_pi_apply k))
+      ((measurable_of_finite (transitionMatrix K *ᵥ g)).comp (measurable_pi_apply k))
 
 /-- **The Poisson martingale is a martingale** of the natural filtration under the law of the chain
 with any initial distribution. -/
@@ -161,7 +159,9 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
       (markovPathMeasure init K) := by
   set μ := markovPathMeasure init K with hμ
   set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y| with hc
-  have hc0 : 0 ≤ c := by positivity
+  have hc0 : 0 ≤ c :=
+    add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+      (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
   have hint (n : ℕ) : Integrable (poissonMartingale K g n) μ := by
     refine Integrable.of_bound (measurable_poissonMartingale K g n).aestronglyMeasurable (n * c)
       (ae_of_all _ fun ω ↦ ?_)
@@ -179,7 +179,8 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
   · refine Finset.sum_congr rfl fun k hk ↦ ?_
     have := Finset.mem_range.1 hk
     rw [h k (by omega), h (k + 1) (by omega)]
-  · refine (ae_eq_condExp_of_forall_setIntegral_eq (Filtration.piLE (X := fun _ : ℕ ↦ S)).le n
+  · refine (ae_eq_condExp_of_forall_setIntegral_eq
+      (Filtration.le (Filtration.piLE (X := fun _ : ℕ ↦ S)) n)
       (hint (n + 1)) (fun s _ _ ↦ (hint n).integrableOn) (fun s hs _ ↦ ?_)
       (stronglyMeasurable_piLE_of_prefix n fun ω ω' h ↦ ?_).aestronglyMeasurable).symm
     · rw [Filtration.piLE_eq_comap_frestrictLe] at hs
@@ -209,7 +210,9 @@ theorem ae_tendsto_timeAverage [Nonempty S] (hirr : IsIrreducible (transitionMat
   have hgx (x : S) : g x - (transitionMatrix K *ᵥ g) x = f x - ∑ j, π.weights j * f j :=
     congrFun hg x
   set c := ∑ y, |g y| + ∑ y, |(transitionMatrix K *ᵥ g) y| with hc
-  have hc0 : 0 ≤ c := by positivity
+  have hc0 : 0 ≤ c :=
+    add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+      (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
   filter_upwards [martingale_ae_tendsto_div (martingale_poissonMartingale K init g)
     (fun ω ↦ by simp [poissonMartingale]) hc0 (abs_poissonMartingale_succ_sub_le K g)] with ω hω
   have hid (n : ℕ) : ∑ k ∈ range n, f (ω k) = n * ∑ j, π.weights j * f j
@@ -236,6 +239,7 @@ theorem ae_tendsto_timeAverage [Nonempty S] (hirr : IsIrreducible (transitionMat
   rw [add_zero, add_zero] at hlim
   refine hlim.congr' (eventually_atTop.2 ⟨1, fun n hn ↦ ?_⟩)
   have hn0 : (n : ℝ) ≠ 0 := by positivity
+  dsimp only
   rw [hid n]
   field_simp
   ring

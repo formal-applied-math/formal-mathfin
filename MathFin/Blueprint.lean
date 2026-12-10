@@ -199,6 +199,7 @@ import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Gaussian.NormalQuantile
 import MathFin.Probability.Gaussian.ErrorFunction
+import MathFin.Probability.Discrete.MarkovAlmostSure
 import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
@@ -313,6 +314,16 @@ attribute [blueprint "thm:finite-chain-visit-convergence"
   (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
   the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
   MathFin.FiniteMarkov.tendsto_chainLaw_visit
+
+attribute [blueprint "thm:perron-frobenius-markov"
+  (title := "Ergodicity of a finite irreducible Markov chain")
+  (statement := /-- For a finite Markov chain with irreducible transition matrix $P$: there is a
+  unique stationary distribution $\pi$, strictly positive; every state is recurrent; for every
+  initial law and every $f$ the time averages $\frac1n\sum_{k<n} f(X_k)$ converge almost surely
+  to $\pi f$; and if $P$ is aperiodic the law of $X_n$ converges to $\pi$. The almost-sure
+  theorem is proved through the Poisson equation $(I-P)g = f - \pi f$ and a strong law for the
+  martingale $\sum_{k<n}(g(X_{k+1}) - Pg(X_k))$, with no excursion theory. -/)]
+  MathFin.FiniteMarkov.finite_chain_ergodicity
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
