@@ -61,6 +61,8 @@ open scoped ENNReal
 /-- The uniform law on `(0, 1)`. -/
 local notation "𝕌" => (volume.restrict (Ioo (0 : ℝ) 1) : Measure ℝ)
 
+private instance : IsProbabilityMeasure 𝕌 := ⟨by simp⟩
+
 /-! ### Uniform laws -/
 
 private lemma measurePreserving_one_sub : MeasurePreserving (fun x : ℝ ↦ 1 - x) 𝕌 𝕌 := by
@@ -461,5 +463,287 @@ private lemma ae_posCount {H R L : ℝ} (hH : 0 < H) {α β : ℝ} (hT : T (Icc 
   exact posCount_facts hH hs ω h1 h2
 
 end Core
+
+/-! ### The mean of the number of upward pairs -/
+
+private lemma map_fract_shiftOf (T E : Measure ℝ) [IsProbabilityMeasure T]
+    [IsProbabilityMeasure E] (k : ℕ) (H : ℝ) :
+    (((𝕌).prod E).prod 𝕌).map (fun ω ↦ Int.fract (shiftOf T E k H ω)) = 𝕌 :=
+  map_fract_sub_prod ((𝕌).prod E) (δ := fun b ↦ shortfall T E k b / (2 * H))
+    ((measurable_shortfall T E k).div_const _)
+
+private lemma integrable_id_unif : Integrable (fun x : ℝ ↦ x) 𝕌 :=
+  Integrable.of_bound aestronglyMeasurable_id 1
+    ((ae_restrict_mem measurableSet_Ioo).mono fun x hx ↦ by
+      rw [Real.norm_eq_abs, abs_le]
+      constructor <;> linarith [hx.1, hx.2])
+
+section Mean
+
+variable {T E : Measure ℝ} [IsProbabilityMeasure T] [IsProbabilityMeasure E]
+  {α R β L : ℝ} (hT : T (Icc α (α + R))ᶜ = 0) (hE : E (Icc β (β + L))ᶜ = 0)
+
+include hT hE
+
+private lemma integrable_shortfall {k : ℕ} (hk : 0 < k) :
+    Integrable (shortfall T E k) ((𝕌).prod E) :=
+  Integrable.of_bound (measurable_shortfall T E k).aestronglyMeasurable (R + L)
+    ((ae_shortfall_le hT hE hk).mono fun b hb ↦ by rwa [Real.norm_eq_abs])
+
+private lemma integral_shortfall {k : ℕ} (hk : 0 < k) :
+    ∫ b, shortfall T E k b ∂((𝕌).prod E) = 0 := by
+  have h1 : Integrable (fun b : ℝ × ℝ ↦ gridSum T k b.1) ((𝕌).prod E) :=
+    (measurePreserving_fst (μ := 𝕌) (ν := E)).integrable_comp_of_integrable
+      (integrable_gridSum T hT k)
+  have h2 : Integrable (fun b : ℝ × ℝ ↦ b.2) ((𝕌).prod E) :=
+    (measurePreserving_snd (μ := 𝕌) (ν := E)).integrable_comp_of_integrable
+      (integrable_id_of_carried hE)
+  have e1 : ∫ b : ℝ × ℝ, gridSum T k b.1 ∂((𝕌).prod E) = k * ∫ x, x ∂T :=
+    (integral_prod_fst 𝕌 E (gridSum T k) (measurable_gridSum T k)).trans (integral_gridSum T hT k)
+  have e2 : ∫ b : ℝ × ℝ, b.2 ∂((𝕌).prod E) = ∫ x, x ∂E :=
+    integral_prod_snd 𝕌 E (fun y ↦ y) measurable_id
+  unfold shortfall
+  rw [integral_sub (((integrable_const _).sub h1).add (integrable_const _)) h2,
+    integral_add ((integrable_const _).sub h1) (integrable_const _),
+    integral_sub (integrable_const _) h1, e1, e2]
+  simp
+
+private lemma integrable_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
+    Integrable (shiftOf T E k H) (((𝕌).prod E).prod 𝕌) :=
+  (((measurePreserving_fst (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
+    (integrable_shortfall hT hE hk)).div_const _).sub
+    ((measurePreserving_snd (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
+      integrable_id_unif)
+
+private lemma integral_shiftOf {k : ℕ} (hk : 0 < k) (H : ℝ) :
+    ∫ ω, shiftOf T E k H ω ∂(((𝕌).prod E).prod 𝕌) = -(1 / 2) := by
+  have h1 : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦ shortfall T E k ω.1) (((𝕌).prod E).prod 𝕌) :=
+    (measurePreserving_fst (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
+      (integrable_shortfall hT hE hk)
+  have h2 : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦ ω.2) (((𝕌).prod E).prod 𝕌) :=
+    (measurePreserving_snd (μ := (𝕌).prod E) (ν := 𝕌)).integrable_comp_of_integrable
+      integrable_id_unif
+  have e1 : ∫ ω : (ℝ × ℝ) × ℝ, shortfall T E k ω.1 ∂(((𝕌).prod E).prod 𝕌) = 0 :=
+    (integral_prod_fst ((𝕌).prod E) 𝕌 (shortfall T E k) (measurable_shortfall T E k)).trans
+      (integral_shortfall hT hE hk)
+  have e2 : ∫ ω : (ℝ × ℝ) × ℝ, ω.2 ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 :=
+    (integral_prod_snd ((𝕌).prod E) 𝕌 (fun y ↦ y) measurable_id).trans integral_id_unif
+  unfold shiftOf
+  rw [integral_sub (h1.div_const _) h2, integral_div, e1, e2]
+  simp
+
+private lemma integral_fract_shiftOf (k : ℕ) (H : ℝ) :
+    ∫ ω, Int.fract (shiftOf T E k H ω) ∂(((𝕌).prod E).prod 𝕌) = 1 / 2 := by
+  have hm : Measurable fun ω : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H ω) :=
+    measurable_fract.comp (measurable_shiftOf T E k H)
+  have h := integral_map (μ := ((𝕌).prod E).prod 𝕌) hm.aemeasurable (f := fun x : ℝ ↦ x)
+    aestronglyMeasurable_id
+  rw [map_fract_shiftOf] at h
+  exact h.symm.trans integral_id_unif
+
+/-- The number of upward pairs has mean `s`. -/
+private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
+    (hs : (R + L) / (2 * H) + 1 ≤ s) :
+    ∫⁻ ω, (posCount T E k H s ω : ℝ≥0∞) ∂(((𝕌).prod E).prod 𝕌) = s := by
+  have hm : Measurable fun ω : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H ω) :=
+    measurable_fract.comp (measurable_shiftOf T E k H)
+  have hx := integrable_shiftOf hT hE hk H
+  have hfr : Integrable (fun ω : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H ω))
+      (((𝕌).prod E).prod 𝕌) :=
+    Integrable.of_bound hm.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun ω ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (Int.fract_nonneg _)]
+      exact (Int.fract_lt_one _).le)
+  have heq : (fun ω ↦ (posCount T E k H s ω : ℝ)) =ᵐ[((𝕌).prod E).prod 𝕌]
+      fun ω ↦ (s : ℝ) + shiftOf T E k H ω - Int.fract (shiftOf T E k H ω) + 1 :=
+    (ae_posCount hH hT hE hk hs).mono fun ω h ↦ by
+      rw [h.2]
+      simp only [Int.fract]
+      ring
+  have hint : Integrable (fun ω ↦ (posCount T E k H s ω : ℝ)) (((𝕌).prod E).prod 𝕌) :=
+    ((((integrable_const (s : ℝ)).add hx).sub hfr).add (integrable_const (1 : ℝ))).congr
+      heq.symm
+  have hmean : ∫ ω, (posCount T E k H s ω : ℝ) ∂(((𝕌).prod E).prod 𝕌) = s := by
+    rw [integral_congr_ae heq,
+      integral_add (((integrable_const _).add hx).sub hfr) (integrable_const _),
+      integral_sub ((integrable_const _).add hx) hfr, integral_add (integrable_const _) hx,
+      integral_shiftOf hT hE hk, integral_fract_shiftOf]
+    simp
+  have h := ofReal_integral_eq_lintegral_ofReal hint
+    (Filter.Eventually.of_forall fun ω ↦ Nat.cast_nonneg _)
+  simpa [hmean] using h.symm
+
+end Mean
+
+/-! ### The coupling -/
+
+/-- **The core.** With `k` copies of `T`, `4 s + 2` uniform copies and one copy of `E` realised
+on four independent uniform coordinates: the grid of quantiles of `T`, a rotation pair, and
+`2 s` half-interval pairs, whose number of upward pairs absorbs the error of the grid and `E`. -/
+private theorem jointlyMixable_core {T E : Measure ℝ} [IsProbabilityMeasure T]
+    [IsProbabilityMeasure E] {α R β L c H : ℝ} (hT : T (Icc α (α + R))ᶜ = 0)
+    (hE : E (Icc β (β + L))ᶜ = 0) (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
+    (hs : (R + L) / (2 * H) + 1 ≤ s) {G : Measure ℝ}
+    (hG : (k : ℝ≥0∞) • T + ((4 * s + 2 : ℕ) : ℝ≥0∞) • volume[|Icc (c - H) (c + H)] =
+      ((k + (4 * s + 2) : ℕ) : ℝ≥0∞) • G) :
+    JointlyMixable (Fin.snoc (α := fun _ ↦ Measure ℝ) (fun _ : Fin (k + (4 * s + 2)) ↦ G) E) := by
+  set P₁ : Measure (ℝ × ℝ) := (𝕌).prod E
+  set P₀ : Measure ((ℝ × ℝ) × ℝ) := P₁.prod 𝕌
+  set P : Measure (((ℝ × ℝ) × ℝ) × ℝ) := P₀.prod 𝕌
+  let U : Measure ℝ := volume[|Icc (c - H) (c + H)]
+  have hmU : (𝕌).map (fun v ↦ c - H + 2 * H * v) = U := by
+    have := map_affine_Ioo (c - H) (2 * H) (by linarith)
+    rwa [show c - H + 2 * H = c + H by ring] at this
+  let X : ((Fin k ⊕ Bool) ⊕ (Fin (2 * s) × Bool)) → (((ℝ × ℝ) × ℝ) × ℝ) → ℝ :=
+    Sum.elim (Sum.elim (fun j ω ↦ qT T (Int.fract (ω.1.1.1 + ((j : ℕ) : ℝ) / k)))
+      fun p ω ↦ c - H + 2 * H * cond p (Int.fract (shiftOf T E k H ω.1)) ω.1.2)
+      fun q ω ↦ blk c H (posCount T E k H s) q.1 q.2 ω
+  have hqT := measurable_qT T
+  have hgrid_m (j : Fin k) : Measurable fun z : ℝ ↦ qT T (Int.fract (z + ((j : ℕ) : ℝ) / k)) :=
+    hqT.comp (measurable_fract.comp (measurable_add_const _))
+  have hX : ∀ i, Measurable (X i) := by
+    rintro ((j | p) | q)
+    · exact (hgrid_m j).comp (measurable_fst.comp (measurable_fst.comp measurable_fst))
+    · cases p
+      · exact measurable_const.add (measurable_const.mul (measurable_snd.comp measurable_fst))
+      · exact measurable_const.add (measurable_const.mul
+          (measurable_fract.comp ((measurable_shiftOf T E k H).comp measurable_fst)))
+    · exact measurable_blk (measurable_posCount T E k H s) q.1 q.2
+  have hYm : Measurable fun ω : (((ℝ × ℝ) × ℝ) × ℝ) ↦ ω.1.1.2 := by fun_prop
+  have hYlaw : P.map (fun ω ↦ ω.1.1.2) = E := by
+    rw [map_comp_fst P₀ 𝕌 (fun z ↦ z.1.2) (by fun_prop),
+      map_comp_fst P₁ 𝕌 (fun z ↦ z.2) (by fun_prop),
+      map_comp_snd 𝕌 E (fun y ↦ y) measurable_id, Measure.map_id']
+  have hgl (j : Fin k) : P.map (X (Sum.inl (Sum.inl j))) = T := by
+    show P.map (fun ω ↦ qT T (Int.fract (ω.1.1.1 + ((j : ℕ) : ℝ) / k))) = T
+    rw [map_comp_fst P₀ 𝕌 (fun z ↦ qT T (Int.fract (z.1.1 + ((j : ℕ) : ℝ) / k)))
+        ((hgrid_m j).comp (measurable_fst.comp measurable_fst)),
+      map_comp_fst P₁ 𝕌 (fun b ↦ qT T (Int.fract (b.1 + ((j : ℕ) : ℝ) / k)))
+        ((hgrid_m j).comp measurable_fst),
+      map_comp_fst 𝕌 E (fun w ↦ qT T (Int.fract (w + ((j : ℕ) : ℝ) / k))) (hgrid_m j)]
+    exact map_qT_fract T k j
+  have hrot (p : Bool) : P.map (X (Sum.inl (Sum.inr p))) = U := by
+    cases p
+    · show P.map (fun ω ↦ c - H + 2 * H * ω.1.2) = U
+      rw [map_comp_fst P₀ 𝕌 (fun z ↦ c - H + 2 * H * z.2) (by fun_prop),
+        map_comp_snd P₁ 𝕌 (fun u ↦ c - H + 2 * H * u) (by fun_prop)]
+      exact hmU
+    · show P.map (fun ω ↦ c - H + 2 * H * Int.fract (shiftOf T E k H ω.1)) = U
+      have hf : Measurable fun z : (ℝ × ℝ) × ℝ ↦ Int.fract (shiftOf T E k H z) :=
+        measurable_fract.comp (measurable_shiftOf T E k H)
+      have hg : Measurable fun v : ℝ ↦ c - H + 2 * H * v := by fun_prop
+      rw [map_comp_fst P₀ 𝕌 (fun z ↦ c - H + 2 * H * Int.fract (shiftOf T E k H z))
+        (hg.comp hf),
+        show (fun z : (ℝ × ℝ) × ℝ ↦ c - H + 2 * H * Int.fract (shiftOf T E k H z)) =
+          (fun v : ℝ ↦ c - H + 2 * H * v) ∘ fun z ↦ Int.fract (shiftOf T E k H z) from rfl,
+        ← Measure.map_map hg hf, map_fract_shiftOf, hmU]
+  have hblk := sum_map_blk P₀ hH (measurable_posCount T E k H s)
+    ((ae_posCount hH hT hE hk hs).mono fun ω h ↦ h.1) (lintegral_posCount hT hE hH hk hs)
+  have havg : ∑ i, P.map (X i) = ((k + (4 * s + 2) : ℕ) : ℝ≥0∞) • G := by
+    have e1 : ∑ j : Fin k, P.map (X (Sum.inl (Sum.inl j))) = (k : ℝ≥0∞) • T := by
+      rw [Finset.sum_congr rfl fun j _ ↦ hgl j]
+      simp
+    have e2 : ∑ p : Bool, P.map (X (Sum.inl (Sum.inr p))) = (2 : ℝ≥0∞) • U := by
+      rw [Fintype.sum_bool, hrot true, hrot false, two_smul]
+    have e3 : ∑ q : Fin (2 * s) × Bool, P.map (X (Sum.inr q)) =
+        ((4 * s : ℕ) : ℝ≥0∞) • U := hblk
+    have h2 : (2 : ℝ≥0∞) + ((4 * s : ℕ) : ℝ≥0∞) = ((4 * s + 2 : ℕ) : ℝ≥0∞) := by
+      push_cast
+      ring
+    rw [← hG, Fintype.sum_sum_type, Fintype.sum_sum_type, e1, e2, e3, add_assoc, ← add_smul, h2]
+  have hsum : ∀ᵐ ω ∂P, ∑ i, X i ω + ω.1.1.2 =
+      ((4 * s + 2 : ℕ) : ℝ) * c + k * ∫ x, x ∂T + ∫ x, x ∂E := by
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae (ae_posCount hH hT hE hk hs)] with
+      ω hω
+    obtain ⟨hle, hcast⟩ := hω
+    have e1 : ∑ j : Fin k, X (Sum.inl (Sum.inl j)) ω = gridSum T k ω.1.1.1 :=
+      Fin.sum_univ_eq_sum_range
+        (fun j : ℕ ↦ qT T (Int.fract (ω.1.1.1 + (j : ℝ) / k))) k
+    have e2 : ∑ p : Bool, X (Sum.inl (Sum.inr p)) ω =
+        (c - H + 2 * H * Int.fract (shiftOf T E k H ω.1)) + (c - H + 2 * H * ω.1.2) := by
+      rw [Fintype.sum_bool]
+      rfl
+    have e3 : ∑ q : Fin (2 * s) × Bool, X (Sum.inr q) ω =
+        (posCount T E k H s ω.1 : ℝ) * (2 * c + H) +
+          ((2 * s - posCount T E k H s ω.1 : ℕ) : ℝ) * (2 * c - H) := by
+      show ∑ q : Fin (2 * s) × Bool, blk c H (posCount T E k H s) q.1 q.2 ω = _
+      rw [Fintype.sum_prod_type]
+      have h (ℓ : Fin (2 * s)) : ∑ p : Bool, blk c H (posCount T E k H s) ℓ p ω =
+          if ℓ.val < posCount T E k H s ω.1 then 2 * c + H else 2 * c - H := by
+        rw [Fintype.sum_bool]
+        by_cases h : ℓ.val < posCount T E k H s ω.1 <;> simp [blk, h] <;> ring
+      rw [Finset.sum_congr rfl fun ℓ _ ↦ h ℓ, sum_ite_lt hle, nsmul_eq_mul, nsmul_eq_mul]
+    have hH0 : H ≠ 0 := hH.ne'
+    have hx : 2 * H * shiftOf T E k H ω.1 =
+        (k * ∫ x, x ∂T - gridSum T k ω.1.1.1 + ∫ x, x ∂E - ω.1.1.2) - 2 * H * ω.1.2 := by
+      unfold shiftOf shortfall
+      field_simp
+    rw [Fintype.sum_sum_type, Fintype.sum_sum_type, e1, e2, e3, Nat.cast_sub hle]
+    simp only [Int.fract]
+    push_cast
+    linear_combination hx + (2 * H) * hcast
+  exact JointlyMixable.of_average_snoc
+    (by simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]; ring)
+    (by omega) hX hYm hsum hYlaw havg
+
+/-- **Laws with a uniform piece.** If `G` carries `q` times the uniform law on `[c - H, c + H]`,
+then `N` copies of `G` and one copy of any law `E` carried by an interval are jointly mixable
+for all large `N`. -/
+theorem jointlyMixable_of_uniform_piece {G E : Measure ℝ} [IsProbabilityMeasure G]
+    [IsProbabilityMeasure E] {α R β L c H q : ℝ} (hG : G (Icc α (α + R))ᶜ = 0)
+    (hE : E (Icc β (β + L))ᶜ = 0) (hH : 0 < H) (hq : 0 < q)
+    (hGU : ENNReal.ofReal q • volume[|Icc (c - H) (c + H)] ≤ G) :
+    ∀ᶠ N in Filter.atTop,
+      JointlyMixable (Fin.snoc (α := fun _ ↦ Measure ℝ) (fun _ : Fin N ↦ G) E) := by
+  set s : ℕ := ⌈(R + L) / (2 * H) + 1⌉₊
+  have hs : (R + L) / (2 * H) + 1 ≤ s := Nat.le_ceil _
+  have hU : IsProbabilityMeasure (volume[|Icc (c - H) (c + H)] : Measure ℝ) :=
+    cond_isProbabilityMeasure_of_finite
+      (by rw [Real.volume_Icc]; exact (ENNReal.ofReal_pos.2 (by linarith)).ne') (by simp)
+  have hm : 0 < 4 * s + 2 := by omega
+  filter_upwards [Filter.eventually_ge_atTop ⌈((4 * s + 2 : ℕ) : ℝ) / q⌉₊,
+    Filter.eventually_ge_atTop (4 * s + 3)] with N hN1 hN2
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 4 * s + 2 ≤ N by omega)
+  have hk : 0 < k := by omega
+  have hmq : ((4 * s + 2 : ℕ) : ℝ) ≤ q * ((k + (4 * s + 2) : ℕ) : ℝ) := by
+    have := (div_le_iff₀ hq).1 ((Nat.le_ceil _).trans (Nat.cast_le.2 hN1))
+    linarith
+  have hmq' : ((4 * s + 2 : ℕ) : ℝ≥0∞) ≤
+      ((k + (4 * s + 2) : ℕ) : ℝ≥0∞) * ENNReal.ofReal q :=
+    calc ((4 * s + 2 : ℕ) : ℝ≥0∞) = ENNReal.ofReal ((4 * s + 2 : ℕ) : ℝ) :=
+          (ENNReal.ofReal_natCast _).symm
+      _ ≤ ENNReal.ofReal (q * ((k + (4 * s + 2) : ℕ) : ℝ)) := ENNReal.ofReal_le_ofReal hmq
+      _ = _ := by
+          rw [ENNReal.ofReal_mul hq.le, ENNReal.ofReal_natCast]
+          exact mul_comm _ _
+  set U : Measure ℝ := volume[|Icc (c - H) (c + H)]
+  set m : ℝ≥0∞ := ((4 * s + 2 : ℕ) : ℝ≥0∞)
+  set n : ℝ≥0∞ := ((k + (4 * s + 2) : ℕ) : ℝ≥0∞)
+  have hle : m • U ≤ n • G := by
+    refine Measure.le_iff'.2 fun B ↦ ?_
+    rw [Measure.smul_apply, Measure.smul_apply, smul_eq_mul, smul_eq_mul]
+    calc m * U B ≤ (n * ENNReal.ofReal q) * U B := mul_le_mul' hmq' le_rfl
+      _ = n * ((ENNReal.ofReal q • U) B) := by rw [Measure.smul_apply, smul_eq_mul, mul_assoc]
+      _ ≤ n * G B := mul_le_mul' le_rfl (hGU B)
+  set T : Measure ℝ := (k : ℝ≥0∞)⁻¹ • (n • G - m • U)
+  have hk0 : (k : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
+  have hkt : (k : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top k
+  have hkT : (k : ℝ≥0∞) • T = n • G - m • U := by
+    rw [smul_smul, ENNReal.mul_inv_cancel hk0 hkt, one_smul]
+  have hTprob : IsProbabilityMeasure T := by
+    refine ⟨?_⟩
+    have : (n • G - m • U) univ = k := by
+      rw [Measure.sub_apply MeasurableSet.univ hle]
+      simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one, n, m]
+      rw [Nat.cast_add]
+      exact ENNReal.add_sub_cancel_right (ENNReal.natCast_ne_top _)
+    rw [Measure.smul_apply, this, smul_eq_mul, ENNReal.inv_mul_cancel hk0 hkt]
+  have hTc : T (Icc α (α + R))ᶜ = 0 := by
+    have h0 : (n • G) (Icc α (α + R))ᶜ = 0 := by simp [hG]
+    have h1 : (n • G - m • U) (Icc α (α + R))ᶜ = 0 :=
+      le_antisymm ((Measure.le_iff'.1 Measure.sub_le _).trans h0.le) (zero_le _)
+    simp [T, h1]
+  have hG' : (k : ℝ≥0∞) • T + m • U = n • G := by
+    rw [hkT, Measure.sub_add_cancel_of_le hle]
+  exact jointlyMixable_core hTc hE hH hk hs hG'
 
 end MathFin
