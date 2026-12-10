@@ -60,7 +60,7 @@ MSC 60J65, MSC 60H10
 noncomputable section
 
 open MeasureTheory Filter Topology Set MathFin.Skorokhod MathFin.FilteredIto
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFin.ReflectedProcess
 
@@ -181,6 +181,30 @@ theorem reflectedProc_error {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Continu
         rw [Real.toNNReal_le_iff_le_coe]; exact hs
       exact h _ hxt
   rwa [reflection_pathOf_apply hy ht, reflection_pathOf_apply hy' ht] at this
+
+@[simp] theorem runMax_zero : runMax (fun _ ↦ (0 : ℝ)) = fun _ ↦ 0 := by
+  funext t
+  simp [runMax]
+
+/-- The Skorokhod map in `ℝ≥0∞` form: the distance of two reflected paths at `t` is at most twice
+the running supremum of the distance of the paths. -/
+theorem reflectedProc_enorm_le {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    (hy' : ContinuousOn y' (Icc 0 T)) {t : ℝ≥0} (ht : t ≤ T) :
+    ‖(y t + runMax y t) - (y' t + runMax y' t)‖ₑ ≤ 2 * ⨆ s ≤ t, ‖y s - y' s‖ₑ := by
+  set S := ⨆ s ≤ t, ‖y s - y' s‖ₑ with hS
+  rcases eq_or_ne S ⊤ with h | h
+  · rw [h, ENNReal.mul_top two_ne_zero]
+    exact le_top
+  · have hδ : ∀ s ≤ t, |y s - y' s| ≤ S.toReal := fun s hs ↦ by
+      have h1 : ‖y s - y' s‖ₑ ≤ S := le_iSup₂ (f := fun s (_ : s ≤ t) ↦ ‖y s - y' s‖ₑ) s hs
+      have h2 := (ENNReal.ofReal_le_iff_le_toReal h).1 ((ofReal_norm _).le.trans h1)
+      simpa using h2
+    have h3 := reflectedProc_error hy hy' ht ENNReal.toReal_nonneg hδ
+    rw [← ofReal_norm, Real.norm_eq_abs]
+    calc ENNReal.ofReal |(y t + runMax y t) - (y' t + runMax y' t)|
+        ≤ ENNReal.ofReal (2 * S.toReal) := ENNReal.ofReal_le_ofReal h3
+      _ = 2 * S := by rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_toReal h,
+          ENNReal.ofReal_ofNat]
 
 /-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
 on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
