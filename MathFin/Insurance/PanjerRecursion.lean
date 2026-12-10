@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Probability.Jumps.CompoundSum
+public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -413,7 +414,7 @@ theorem measureReal_compoundSum_eq (hN : Measurable N) (hXm : ∀ i, Measurable 
     hind.comp (fun _ ↦ Nat.floor) fun _ ↦ Nat.measurable_floor
   have hNY : IndepFun N (fun ω i ↦ ⌊X i ω⌋₊) μ :=
     hNX.comp (φ := id) (ψ := fun x i ↦ ⌊x i⌋₊) measurable_id
-      (measurable_pi_lambda _ fun i ↦ Nat.measurable_floor.comp (measurable_pi_apply i))
+      (Measurable.of_eval fun i ↦ Nat.measurable_floor.comp (measurable_pi_apply i))
   have hfl (i : ℕ) : ∀ᵐ ω ∂μ, X i ω = (⌊X i ω⌋₊ : ℝ) := by
     filter_upwards [hnat i] with ω ⟨k, hk⟩
     rw [hk, Nat.floor_natCast]
@@ -435,6 +436,7 @@ theorem measureReal_compoundSum_eq (hN : Measurable N) (hXm : ∀ i, Measurable 
     exact Finset.sum_congr rfl fun i _ ↦ hω i
   rw [this, Nat.cast_inj]
 
+omit [IsProbabilityMeasure μ] in
 /-- The mass function of the count, read off the law of `N`. -/
 lemma measureReal_count_eq_map (hN : Measurable N) (n : ℕ) :
     μ.real {ω | N ω = n} = (μ.map N).real {n} := by
