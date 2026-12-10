@@ -167,7 +167,8 @@ Nine places said more than their statement, and all were fixed.
 2. **The headline reads as mathematics.** The docstring of
    `eventually_completelyMixable_of_absolutelyContinuous` states the theorem and that the threshold is
    not explicit, instead of "MF-OP-017, solved".
-3. **Register.** Four unused `set … with` bindings were dropped, a stray rename of
+3. **Register.** Three unused `set … with` bindings were dropped (a fourth, which looked unused, feeds
+   `linarith` and stays), a stray rename of
    `Measure.smul_apply` in untouched code was reverted, and thirteen lines over 100 characters were
    wrapped (the ratchet holds `long_lines` at `0`).
 

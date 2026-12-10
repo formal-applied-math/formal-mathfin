@@ -216,7 +216,7 @@ theorem exists_uniform_le_conv_self {F : Measure ℝ} [IsProbabilityMeasure F] (
     exact mul_le_mul' le_rfl (Measure.le_iff'.1 (Measure.restrict_mono hCA le_rfl) B)
   obtain ⟨η, hη, hball⟩ :=
     Metric.eventually_nhds_iff.1 (eventually_half_lt_measure_inter_vadd hCc hCpos)
-  set H := η / 2
+  set H := η / 2 with hH
   have hH0 : 0 < H := half_pos hη
   set I := Icc (t - H) (t + H) with hI
   have hover (s : ℝ) (hs : s ∈ I) : volume C / 2 < volume {x | x ∈ C ∧ s - x ∈ C} := by
