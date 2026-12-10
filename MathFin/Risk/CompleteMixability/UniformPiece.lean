@@ -9,37 +9,37 @@ public import MathFin.Risk.CompleteMixability.QuantileGrid
 public import MathFin.Risk.CompleteMixability.Average
 
 /-!
-# Laws with a uniform piece are completely mixable in many copies
+# Laws with a uniform piece are jointly mixable in many copies
 
-If a law `G` on an interval of length `R` contains `q` times the uniform law on `[c - H, c + H]`,
-then `N` copies of `G` and one copy of any law `E` on an interval of length `L` are jointly
-mixable once `N ≥ (2(2R + L)/H + 9)/q`. Nothing is assumed about the rest of `G`.
+If a law `G` carried by an interval contains `q` times the uniform law on `[c - H, c + H]`, then
+`N` copies of `G` and one copy of any law `E` carried by an interval are jointly mixable for all
+large `N`. Nothing else is assumed about `G`.
 
-The construction, for `G = q U + (1 - q) T`:
+The construction, for `N = k + 4 s + 2` and `G = (k T + (4 s + 2) U) / N` with `U` the uniform law
+on `[c - H, c + H]`:
 
-* `K` copies of `T` on the quantile grid (`QuantileGrid.lean`), with `K` one of the two
-  integers next to `N(1 - q)` and mean `N(1 - q)`. Their sum misses its mean by at most `R`.
-* The error `C` left for the uniform copies is bounded by `2R + L` and has mean zero. Two
-  copies `c + Z` and `c + Z'`, with `Z` uniform on `[-H, H)` and `Z' = wrap (d - Z)` for
-  `d = C mod 2H`, absorb it up to a multiple `2H J`: a rotation of the circle keeps `Z'`
-  uniform whatever `d` is.
-* `4|J|` copies of the half-interval uniform `U[c, c + H]` (or `U[c - H, c]` when `J < 0`),
-  completely mixed, and the rest of the copies of `U[c - H, c + H]`, completely mixed, absorb
-  `2H J` exactly: each half-interval copy moves the sum by `H/2`.
-* A uniform random permutation of the positions.
-
-A position's law is the average of the slots' laws. The half-interval copies enter it
-affinely in `J`, as `4J (U[c, c + H] - U)` since `U[c - H, c] = 2U - U[c, c + H]`, and
-`E J = 0`, so every position has law `G`.
+* `k` copies of `T` on the quantile grid (`QuantileGrid.lean`), driven by a uniform variable `w`.
+  Their sum differs from `k` times the mean of `T` by at most the length of an interval carrying `T`.
+* One copy of `E`, `y`. Together with the grid it leaves the shortfall `δ`, bounded by the lengths
+  of the two intervals, and of mean zero.
+* Two copies of `U`: `c - H + 2 H u` and the same with the rotated variable `fract (δ / (2 H) - u)`.
+  The rotation of the circle keeps it uniform whatever `δ` is, and the pair has sum
+  `2 c - 2 H + 2 H (δ / (2 H) - ⌊δ / (2 H) - u⌋)`, so it absorbs `δ` up to a whole multiple of
+  `2 H`.
+* `2 s` pairs of half-interval uniforms `A + H v` and `A + H (1 - v)`, with `A = c` for the first
+  `a` pairs and `A = c - H` for the others. A pair has sum `2 c ± H`, so the pairs absorb a whole
+  multiple of `2 H` exactly. With `a = s + ⌊δ / (2 H) - u⌋ + 1`, which has mean `s`, the total sum is
+  constant, and the laws of the `4 s` half-interval slots add up to `4 s` times `U` because
+  `U[c, c + H] + U[c - H, c] = 2 U`.
+* A random cyclic shift of the positions (`Average.lean`) makes every coordinate have law `G`.
 
 This replaces the linear tilts of Shmalo's Proposition 3.1, whose complete mixability rests on
 Wang and Wang's criterion for monotone densities, and the measurable selection or weak limit his
-proof needs: every coupling here is an explicit map of finitely many independent uniforms.
+proof needs: every coupling here is an explicit map of four independent uniform variables and `E`.
 
 ## Main results
 
-* `MathFin.jointlyMixable_of_uniform_piece`: the joint version, with one extra law `E`.
-* `MathFin.completelyMixable_of_uniform_piece`: the case `E = δ₀` (Shmalo, Theorem 1.2).
+* `MathFin.jointlyMixable_of_uniform_piece`: `N` copies of `G` and one of `E`, for all large `N`.
 
 ## References
 
@@ -575,7 +575,7 @@ private lemma lintegral_posCount {H : ℝ} (hH : 0 < H) {k s : ℕ} (hk : 0 < k)
     rw [integral_congr_ae heq,
       integral_add hB (integrable_const _), integral_sub hA hfr,
       integral_add (integrable_const _) hx,
-      integral_shiftOf hT hE hk, integral_fract_shiftOf]
+      integral_shiftOf hT hE hk, integral_fract_shiftOf hT hE]
     simp
     ring
   have h := ofReal_integral_eq_lintegral_ofReal hint

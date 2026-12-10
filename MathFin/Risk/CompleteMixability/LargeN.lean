@@ -43,11 +43,33 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Set Filter
 
+/-- `F ∗ F` is carried by `[2a, 2b]` when `F` is carried by `[a, b]`. -/
+private lemma conv_self_carried {F : Measure ℝ} [IsProbabilityMeasure F] {a b : ℝ}
+    (hab : F (Icc a b)ᶜ = 0) : (F ∗ F) (Icc (2 * a) (2 * a + 2 * (b - a)))ᶜ = 0 := by
+  have hab' : ∀ᵐ x ∂F, x ∈ Icc a b := ae_iff.2 hab
+  have hmem : ∀ᵐ p ∂(F.prod F), p.1 + p.2 ∈ Icc (2 * a) (2 * a + 2 * (b - a)) := by
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hab',
+      Measure.quasiMeasurePreserving_snd.ae hab'] with p h1 h2
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  rw [Measure.conv, Measure.map_apply measurable_add measurableSet_Icc.compl]
+  exact ae_iff.1 hmem
+
 /-- **MF-OP-017, solved**: an absolutely continuous law carried by a bounded interval is
 `n`-completely mixable for all large `n`. -/
 theorem eventually_completelyMixable_of_absolutelyContinuous {F : Measure ℝ}
     [IsProbabilityMeasure F] (hac : F ≪ volume) {a b : ℝ} (hab : F (Icc a b)ᶜ = 0) :
     ∀ᶠ n in atTop, CompletelyMixable n F := by
-  sorry
+  obtain ⟨c, H, q, hH, hq, -, -, hU⟩ := exists_uniform_le_conv_self hac hab
+  haveI : IsProbabilityMeasure (F ∗ F) :=
+    ⟨by rw [Measure.conv, Measure.map_apply measurable_add MeasurableSet.univ]; simp⟩
+  have hF : F (Icc a (a + (b - a)))ᶜ = 0 := by rwa [add_sub_cancel]
+  obtain ⟨N0, hN0⟩ := eventually_atTop.1
+    ((jointlyMixable_of_uniform_piece (conv_self_carried hab) hF hH hq hU).mono fun N h ↦
+      completelyMixable_two_mul_add_one_of_conv h)
+  refine eventually_atTop.2 ⟨4 * N0 + 3, fun n hn ↦ ?_⟩
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' n
+  · have h := (hN0 N0 le_rfl).add (hN0 (j - 1 - N0) (by omega))
+    rwa [show 2 * N0 + 1 + (2 * (j - 1 - N0) + 1) = 2 * j by omega] at h
+  · exact hN0 j (by omega)
 
 end MathFin
