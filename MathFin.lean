@@ -760,6 +760,7 @@ public import MathFin.Models.Credit.KMVMertonStructural
 public import MathFin.Models.Credit.MertonMarket
 -- The two-equation calibration of the Merton model
 public import MathFin.Models.Credit.MertonCalibration
+public import MathFin.Models.Credit.MertonSpread
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
 public import MathFin.Models.Credit.Cox
@@ -851,6 +852,7 @@ public import MathFin.Models.Binomial.Market
 public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
 public import MathFin.Models.Rates.CMSContract
+public import MathFin.Models.Rates.CMSAdjustment
 public import MathFin.Models.Rates.ShortRate
 public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBond

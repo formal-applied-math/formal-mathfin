@@ -64,6 +64,8 @@ reading needs `π ∈ (0, 1)`, where `π` is each obligor's default probability
 * `oneFactorLossFraction_eq_empiricalCDF`: the loss fraction is an empirical CDF at a random point.
 * `tendsto_oneFactorLossFraction_ae`: `L_m → p(F)` almost surely.
 * `valueAtRisk_oneFactorPD`: `VaR_α(p(F)) = asrfQuantile π ρ α`.
+* `measureReal_oneFactorPD_le`: **the Vasicek loss distribution**,
+  `P(p(F) ≤ x) = Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)`.
 * `tendsto_valueAtRisk_oneFactorLossFraction`: **the IRB formula is the limit of `VaR_α(L_m)`**.
 
 ## References
@@ -172,16 +174,26 @@ private lemma oneFactorPD_eq (f : ℝ) :
     oneFactorPD π ρ f = Phi ((PhiInv π + √ρ * -f) / √(1 - ρ)) := by
   rw [oneFactorPD, mul_neg, ← sub_eq_add_neg]
 
+/-- The negative of a standard normal is standard normal. -/
+lemma hasLaw_neg_gaussianReal {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) :
+    HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
+  have h := gaussianReal_neg hF
+  rwa [neg_zero] at h
+
+/-- The CDF of `−F`, for a standard normal `F`, is `Φ`: `P(−F ≤ z) = Φ(z)`. -/
+lemma measureReal_neg_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (z : ℝ) :
+    P.real {ω | -F ω ≤ z} = Phi z := by
+  rw [(hasLaw_neg_gaussianReal hF).measureReal_eq (p := (· ≤ z)) measurableSet_Iic,
+    ← cdf_gaussianReal_zero_one, cdf_eq_real]
+  rfl
+
 /-- **The quantile of the limiting loss**: for a standard normal factor `F`,
 `VaR_α(p(F)) = Φ((Φ⁻¹(π) + √ρ Φ⁻¹(α))/√(1 − ρ))`. The loss `p(F)` is the increasing continuous
 profile `h` applied to the standard normal `−F`, and VaR commutes with `h`. -/
 theorem valueAtRisk_oneFactorPD {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ < 1)
     (hα : α ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P α = asrfQuantile π ρ α := by
-  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
-    have h := gaussianReal_neg hF
-    rw [neg_zero] at h
-    exact h
+  have hG := hasLaw_neg_gaussianReal hF
   simp_rw [oneFactorPD_eq]
   rw [valueAtRisk_comp (h := fun z ↦ Phi ((PhiInv π + √ρ * z) / √(1 - ρ))) hG.aemeasurable
     (monotone_asrfProfile hρ) continuous_asrfProfile.lowerSemicontinuous hα,
@@ -197,20 +209,32 @@ theorem lt_measureReal_oneFactorPD_le {F : Ω → ℝ} (hF : HasLaw F (gaussianR
   obtain ⟨z, hzx, hz⟩ := (((continuous_asrfProfile (π := π) (ρ := ρ)).tendsto (PhiInv α)).eventually
     (gt_mem_nhds hx) |>.filter_mono nhdsWithin_le_nhds |>.and
       (self_mem_nhdsWithin (s := Ioi (PhiInv α)))).exists
-  have hG : HasLaw (fun ω ↦ -F ω) (gaussianReal 0 1) P := by
-    have h := gaussianReal_neg hF
-    rw [neg_zero] at h
-    exact h
-  have hNz : P.real {ω | -F ω ≤ z} = Phi z := by
-    rw [hG.measureReal_eq (p := (· ≤ z)) measurableSet_Iic,
-      ← cdf_gaussianReal_zero_one, cdf_eq_real]
-    rfl
   calc α = Phi (PhiInv α) := (Phi_PhiInv hα).symm
     _ < Phi z := strictMono_Phi hz
-    _ = P.real {ω | -F ω ≤ z} := hNz.symm
+    _ = P.real {ω | -F ω ≤ z} := (measureReal_neg_le hF z).symm
     _ ≤ P.real {ω | oneFactorPD π ρ (F ω) ≤ x} := measureReal_mono fun ω hω ↦ by
       rw [mem_ofPred_eq, oneFactorPD_eq]
       exact (monotone_asrfProfile hρ hω).trans hzx.le
+
+/-! ### The loss distribution of the large pool -/
+
+/-- **The Vasicek loss distribution** (Vasicek 1987, 2002): the loss `p(F)` of the large
+homogeneous pool, for a standard normal factor `F` and `0 < ρ < 1`, has the distribution function
+`P(p(F) ≤ x) = Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)` at every level `x ∈ (0, 1)`. The event
+`p(F) ≤ x` is `−F ≤ (√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ`, and `−F` is standard normal. -/
+theorem measureReal_oneFactorPD_le {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    P.real {ω | oneFactorPD π ρ (F ω) ≤ x}
+      = Phi ((√(1 - ρ) * PhiInv x - PhiInv π) / √ρ) := by
+  rw [← measureReal_neg_le hF]
+  congr 1
+  ext ω
+  have h1 := Real.sqrt_pos.2 (sub_pos.2 hρ1)
+  have h0 := Real.sqrt_pos.2 hρ0
+  have key (y : ℝ) : Phi y ≤ x ↔ y ≤ PhiInv x := by
+    simpa only [Phi_PhiInv hx] using strictMono_Phi.le_iff_le (a := y) (b := PhiInv x)
+  rw [mem_ofPred_eq, mem_ofPred_eq, oneFactorPD, key, div_le_iff₀ h1, le_div_iff₀ h0]
+  constructor <;> intro h <;> linarith
 
 /-! ### The IRB formula as a limit theorem -/
 

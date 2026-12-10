@@ -123,23 +123,6 @@ area = "valuation/default"
 family = "default"
 
 [[node]]
-label = "thm:large-pool-loss"
-title = "Large homogeneous pool loss law"
-statement = "As the number of names in a homogeneous one-factor pool tends to infinity, the portfolio loss fraction converges to the Vasicek distribution, and the expected loss of a CDO tranche is the integral of the tranche payoff against that law."
-uses = ["thm:one-factor-copula-default", "def:gaussian-factor-copula", "def:standard-normal-cdf", "thm:large-portfolio-limit"]
-core = ["mf-lhp-stop-loss-closed-form"]
-area = "risk/credit"
-family = "default"
-
-[[node]]
-label = "thm:merton-credit-spread"
-title = "Merton structural credit spread"
-statement = "In the Merton structural model, where default is a shortfall of firm value against debt at maturity T, the credit spread s(T) of the debt is given in closed form in terms of leverage, volatility and maturity."
-uses = ["thm:bs-call"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:one-factor-copula-default"
 title = "One-factor Gaussian copula default"
 statement = "In the one-factor Gaussian copula, a name defaults when its latent variable falls below a threshold c, and its default probability conditional on the common factor M is p(M) = Φ((c − √ρ M)/√(1 − ρ)); the joint law, heterogeneous thresholds, recovery and rating migration are built on this."
@@ -194,24 +177,6 @@ label = "thm:bermudan-callable-snell"
 title = "Callable bonds and Bermudan swaptions by Snell envelope"
 statement = "The value of a callable bond and of a Bermudan swaption is the Snell envelope of the discounted exercise payoff under the pricing measure, taken over the exercise dates."
 uses = ["thm:snell-envelope"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:cir-bond-loadings"
-title = "CIR bond-price loadings"
-statement = "In the CIR model the bond-price loadings A and B solve the Riccati system B' = 1 − κB − σ²B²/2, A' = −κθB, and the forward curve implied by them is given in closed form."
-uses = ["thm:affine-term-structure"]
-core = ["mf-cir-bond-loading-riccati", "mf-cir-bond-level-loading"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:cms-convexity-adjustment"
-title = "CMS convexity adjustment"
-statement = "Under the forward measure of the payment date, the expected CMS rate differs from the forward swap rate by an explicit convexity adjustment."
-uses = ["thm:change-of-numeraire"]
-core = ["mf-contract-cms-swaplet-adjustment-nonneg"]
 area = "valuation/term"
 family = "term"
 

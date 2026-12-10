@@ -89,7 +89,7 @@ lean = ["MathFin.Contracts.zeroCouponBond"]
 library = ["MathFin.Contracts.bondPrice", "MathFin.Contracts.bondPrice_deflator_eq_priceAt", "MathFin.Contracts.value_zeroCouponBond", "MathFin.Rates.priceAt_pay_eq_zcbFormula", "MathFin.zcbFormula"]
 have = "`bondPrice` (its `priceAt`, `bondPrice_deflator_eq_priceAt`), `value_zeroCouponBond`, `priceAt_pay_eq_zcbFormula`; `zcbFormula` (formula), Vasicek, Hull–White, Ho–Lee and GSR bond prices"
 targets = "`zcbFormula` re-founded as a price (M1); affine bond prices as `Market.price` theorems; CIR"
-nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "frontier:thm:cir-bond-loadings"]
+nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "thm:cir-bond-loadings"]
 
 [[contract]]
 n = 2
@@ -839,7 +839,7 @@ lean = ["MathFin.Contracts.cmsCaplet", "MathFin.Contracts.cmsFloorlet", "MathFin
 library = ["MathFin.Contracts.value_cmsCaplet", "MathFin.Contracts.SwapModel.value_cmsSwaplet_eq"]
 have = "`value_cmsCaplet`, `value_cmsSwaplet_eq`"
 targets = "the convexity adjustment"
-nodes = ["frontier:thm:cms-convexity-adjustment"]
+nodes = ["thm:cms-convexity-adjustment"]
 
 [[contract]]
 n = 66
@@ -955,7 +955,7 @@ library = ["MathFin.Contracts.Merton.price_defaultableZCB_add_price_europeanCall
 modules = ["MathFin.Models.Credit.MertonCalibration"]
 have = "`price_defaultableZCB_add_price_europeanCall`, `kmvPD`, `MertonCalibration`"
 targets = "the Merton credit spread"
-nodes = ["thm:merton-structural-default", "frontier:thm:merton-credit-spread"]
+nodes = ["thm:merton-structural-default", "thm:merton-credit-spread"]
 
 [[contract]]
 n = 76
@@ -1013,7 +1013,7 @@ lean = ["MathFin.Contracts.trancheLeg", "MathFin.Contracts.trancheLossPayoff"]
 library = ["MathFin.Contracts.value_trancheLeg", "MathFin.tendsto_integral_tranchePayoff_oneFactorLossFraction"]
 have = "`value_trancheLeg`, `tendsto_integral_tranchePayoff_oneFactorLossFraction`"
 targets = "the tranche as a call spread on the loss (parity); the large-pool price"
-nodes = ["thm:tranche-leg-price", "thm:large-portfolio-limit", "frontier:thm:large-pool-loss"]
+nodes = ["thm:tranche-leg-price", "thm:large-portfolio-limit", "thm:large-pool-loss"]
 
 [[contract]]
 n = 81

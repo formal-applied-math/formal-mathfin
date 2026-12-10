@@ -501,6 +501,101 @@
       }
     },
     {
+      "id": "mf-lhp-loss-distribution",
+      "name": "The Vasicek Large-Pool Loss Distribution Function",
+      "domain": "mathematical_finance",
+      "description": "In the large-homogeneous-pool limit of the one-factor Gaussian model, with standard normal factor F, default probability pi, asset correlation rho in (0, 1), the loss p(F) = Phi((Phi^{-1}(pi) - sqrt(rho) F)/sqrt(1 - rho)) has the distribution function P(p(F) <= x) = Phi((sqrt(1 - rho) Phi^{-1}(x) - Phi^{-1}(pi))/sqrt(rho)) at every x in (0, 1) (Vasicek's loss distribution). It is the law of the limit loss; that the loss fraction of m names converges almost surely to p(F) is tendsto_oneFactorLossFraction_ae.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.VasicekIRB\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\n/-- The Vasicek large-pool loss distribution function. -/\ntheorem vasicek_loss_distribution {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {π ρ : ℝ} {F : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)\n    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) :\n    P.real {ω | oneFactorPD π ρ (F ω) ≤ x}\n      = Phi ((√(1 - ρ) * PhiInv x - PhiInv π) / √ρ) :=\n  MathFin.measureReal_oneFactorPD_le hF hρ0 hρ1 hx\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); O. Vasicek, Probability of loss on loan portfolio, KMV (1987)",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.measureReal_oneFactorPD_le (MathFin/Risk/Credit/VasicekIRB.lean). The event p(F) <= x is -F <= (sqrt(1 - rho) Phi^{-1}(x) - Phi^{-1}(pi))/sqrt(rho) (Phi strictly increasing, Phi(Phi^{-1} x) = x), and -F is standard normal (measureReal_neg_le). SCOPE: the distribution of the limit loss p(F), at zero recovery, for a standard normal factor; the convergence of the finite-pool loss fraction to p(F) is the separate almost-sure statement tendsto_oneFactorLossFraction_ae, and the distribution function of the finite-pool loss is not stated. 0 < rho < 1 (at rho = 0 the loss is the constant pi)."
+      }
+    },
+    {
+      "id": "mf-lhp-tranche-leg-value",
+      "name": "A Large-Pool Tranche Leg Is Worth the Discount Factor Times the Bivariate Normal Closed Form",
+      "domain": "mathematical_finance",
+      "description": "On a deterministic discount curve D, in a probability model where the portfolio loss fraction at T is the conditional default probability p(F) = Phi((Phi^{-1}(pi) - sqrt(rho) F)/sqrt(1 - rho)) of the one-factor Gaussian model for a standard normal factor F (the large homogeneous pool at zero recovery), with pi in (0, 1), rho in [0, 1) and 0 < a < d < 1, the tranche leg trancheLeg a d T (the tranche loss ((L - a)+ - (L - d)+)/(d - a) paid at T) has Contract.value D(T) (N2(Phi^{-1}(pi), Phi^{-1}(d); sqrt(1 - rho)) - N2(Phi^{-1}(pi), Phi^{-1}(a); sqrt(1 - rho)))/(d - a). Undiscounted losses, single period, zero recovery.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.TrancheLeg\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- The large-pool tranche leg is worth the discount factor times the closed form. -/\ntheorem lhp_tranche_leg_value {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)\n    (D : ℝ≥0 → ℝ) (X : Unit → ℝ≥0 → Ω → ℝ) {F : Ω → ℝ} {π ρ a d : ℝ} {T : ℝ≥0}\n    (hF : HasLaw F (gaussianReal 0 1) Q) (hX : ∀ ω, X () T ω = oneFactorPD π ρ (F ω))\n    (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (ha : 0 < a) (had : a < d) (hd : d < 1) :\n    (trancheLeg a d T).value Q (fun t _ ↦ D t) X\n      = D T * ((bivariateNormalCDF (PhiInv π) (PhiInv d) √(1 - ρ) -\n        bivariateNormalCDF (PhiInv π) (PhiInv a) √(1 - ρ)) / (d - a)) :=\n  value_trancheLeg_oneFactorPD Q D X hF hX hπ hρ0 hρ1 ha had hd\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); J. C. Hull, Options, Futures, and Other Derivatives, ch. 25",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 25"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.Contracts.value_trancheLeg_oneFactorPD (MathFin/Risk/Credit/TrancheLeg.lean): value_trancheLeg (the leg is the discount factor times the expected tranche payoff on a deterministic curve) composed with integral_tranchePayoff_oneFactorPD (MathFin/Risk/Credit/TrancheLoss.lean) through the law of the factor. SCOPE: the portfolio loss is the large-pool limit p(F), taken as the underlying of the contract (not the finite pool); zero recovery; deterministic discounting."
+      }
+    },
+    {
+      "id": "mf-lhp-tranche-loss-limit-recovery",
+      "name": "Finite-Pool Tranche Expected Loss at Recovery R Converges to the Rescaled LHP Closed Form",
+      "domain": "mathematical_finance",
+      "description": "In the one-factor Gaussian threshold model with standard normal F and pairwise independent standard normal eps_i (independence of F from the eps_i is not assumed), pi in (0, 1), rho in [0, 1), a recovery rate R < 1 common to all names, and 0 < a < d < 1 - R, the expected loss of the tranche [a, d] of the pool loss (1 - R) times the default fraction of the first m obligors converges as m -> infinity to (N2(Phi^{-1}(pi), Phi^{-1}(d/(1 - R)); sqrt(1 - rho)) - N2(Phi^{-1}(pi), Phi^{-1}(a/(1 - R)); sqrt(1 - rho)))/(d/(1 - R) - a/(1 - R)): the tranche [a, d] of the loss (1 - R) L is the tranche [a/(1 - R), d/(1 - R)] of the default fraction L. Detachment points d >= 1 - R, where the tranche reaches the largest possible loss, are not covered.",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.TrancheLoss\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- The finite-pool tranche expected loss at recovery `R` converges to the rescaled LHP closed\nform. -/\ntheorem tranche_expected_loss_limit_recovery {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {π ρ R a d : ℝ} {F : Ω → ℝ} {ε : ℕ → Ω → ℝ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)\n    (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1)\n    (hR : R < 1) (ha : 0 < a) (had : a < d) (hd : d < 1 - R) :\n    Tendsto (fun m ↦\n        ∫ ω, tranchePayoff a d ((1 - R) * oneFactorLossFraction π ρ F ε m ω) ∂P) atTop\n      (𝓝 ((bivariateNormalCDF (PhiInv π) (PhiInv (d / (1 - R))) √(1 - ρ) -\n        bivariateNormalCDF (PhiInv π) (PhiInv (a / (1 - R))) √(1 - ρ)) /\n          (d / (1 - R) - a / (1 - R)))) :=\n  MathFin.tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery hF hε hind hπ hρ0 hρ1\n    hR ha had hd\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); J. C. Hull, Options, Futures, and Other Derivatives, ch. 25",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 25"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery (MathFin/Risk/Credit/TrancheLoss.lean): tranchePayoff_mul rescales the tranche of the loss (1 - R) L to the tranche [a/(1 - R), d/(1 - R)] of L, and the zero-recovery limit tendsto_integral_tranchePayoff_oneFactorLossFraction applies at the rescaled tranche. SCOPE: one recovery rate R < 1 common to all names and deterministic (loss given default 1 - R); detachment d < 1 - R; undiscounted, single period, homogeneous pool. Random or factor-dependent recovery is not covered."
+      }
+    },
+    {
+      "id": "mf-one-factor-heterogeneous-thresholds",
+      "name": "Joint Default Probability of the One-Factor Model With Heterogeneous Thresholds",
+      "domain": "mathematical_finance",
+      "description": "Let F and eps_1, ..., eps_n be independent standard normals on a probability space, rho < 1, and c_1, ..., c_n real thresholds. The probability that every name falls below its own threshold, sqrt(rho) F + sqrt(1 - rho) eps_i <= c_i for all i, is the integral over the factor of the product of the conditional default probabilities, int prod_i Phi((c_i - sqrt(rho) x)/sqrt(1 - rho)) dN(0,1)(x). It is read on the factor space: the vector (F, eps_1, ..., eps_n) has the law stdNormalFactors n of the Gaussian factor copula (hasLaw_factors_stdNormalFactors). One asset correlation rho for all names; the thresholds c_i are arbitrary reals (default probabilities Phi(c_i)).",
+      "code": {
+        "lean": "import MathFin.Risk.Credit.OneFactorCopula\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- Joint default probability of the one-factor model with heterogeneous thresholds. -/\ntheorem one_factor_heterogeneous_thresholds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {n : ℕ} {ρ : ℝ} {F : Ω → ℝ} {ε : Fin n → Ω → ℝ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)\n    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (c : Fin n → ℝ) :\n    P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})\n      = ∫ x, ∏ i, Phi ((c i - √ρ * x) / √(1 - ρ)) ∂gaussianReal 0 1 :=\n  MathFin.oneFactor_measureReal_iInter_default_of_thresholds hF hε hεind hFε hρ c\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); J. Hull and A. White, Valuation of a CDO and an n-th to default CDS without Monte Carlo simulation (2004)",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "HullWhite2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.oneFactor_measureReal_iInter_default_of_thresholds (MathFin/Risk/Credit/OneFactorCopula.lean): the joint law of (F, eps_1, ..., eps_n) is stdNormalFactors n (hasLaw_factors_stdNormalFactors, from independence and the laws), Fubini on N(0,1) x N(0,1)^n turns the event into a box in the idiosyncratic coordinates whose Measure.pi mass is the product of the normal CDFs. SCOPE: one asset correlation rho for all names and one systematic factor; the thresholds are heterogeneous. Recovery and rating migration are not part of this entry."
+      }
+    },
+    {
       "id": "mf-survival-tpx-hazard",
       "name": "Actuarial Survival Probability From a Hazard Rate",
       "domain": "mathematical_finance",
@@ -694,6 +789,31 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. merton_market in MathFin/Models/Credit/MertonMarket.lean: the pricing measure and the call price are isPricingMeasure_constGirsanovMeasure and price_europeanCall_constGirsanovMeasure (MathFin/Models/BlackScholes/Market.lean); the debt price is price_defaultableZCB_add_price_europeanCall (min(V_T, F) + (V_T - F)^+ = V_T, integrable by the martingale property, and the price of the claim paying V_T is V0 by Market.IsPricingMeasure.price_pay_obs); the default probability is kmvPD_eq_one_sub_survival_probability_via_brownian read on the Brownian motion B^theta of the Girsanov measure, the market asset being Q-almost surely the risk-neutral asset. SCOPE: default only at the maturity T, one asset (the firm), constant rate and volatility, Brownian motion without path continuity; no uniqueness of the pricing measure."
+      }
+    },
+    {
+      "id": "mf-merton-credit-spread",
+      "name": "Merton's Credit Spread: Closed Form and Nonnegativity for the Market Price of the Defaultable Bond",
+      "domain": "mathematical_finance",
+      "description": "In the Black-Scholes market of the firm (pre-Brownian motion W, spot V0 > 0, physical drift m, rate r, volatility sigma > 0), with debt of face F > 0 due at T <= H, T > 0, and Q the Girsanov measure of the market price of risk (m - r)/sigma at horizon H: the credit spread of the defaultable zero-coupon bond, -(1/T) log (D/(F e^{-rT})) with D the market price (Market.price) of defaultableZCB F T, equals -(1/T) log (Phi(d2) + (V0 e^{rT}/F) Phi(-d1)), and is nonnegative, d1 and d2 the Black-Scholes parameters of the assets V0 against the face value F. The market price D is the Merton debt value F e^{-rT} Phi(d2) + V0 Phi(-d1) (mertonDebtValue). Default is the event at the maturity T only: first-passage default, coupons and a stochastic rate are not covered.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.MertonSpread\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- Merton's credit spread of the market price of the defaultable bond: the closed form\n`-(1/T) log (Φ(d₂) + (V₀ e^{rT}/F) Φ(-d₁))`, and `0 ≤ s(T)`. -/\ntheorem merton_credit_spread {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV₀ : 0 < V₀)\n    (hF : 0 < F) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :\n    -(1 / (T : ℝ)) * Real.log ((market μ hWmeas V₀ m r σ).price\n        (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (defaultableZCB F T)\n          / (F * Real.exp (-r * T)))\n      = -(1 / (T : ℝ)) * Real.log (Phi (bsd2 V₀ F r σ T)\n          + V₀ * Real.exp (r * T) / F * Phi (-bsd1 V₀ F r σ T)) ∧\n    0 ≤ -(1 / (T : ℝ)) * Real.log ((market μ hWmeas V₀ m r σ).price\n        (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (defaultableZCB F T)\n          / (F * Real.exp (-r * T))) :=\n  Merton.creditSpread_defaultableZCB hW hWmeas hTH hV₀ hF hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "R. C. Merton, On the pricing of corporate debt: the risk structure of interest rates, J. Finance 29 (1974) 449-470; D. Lando, Credit Risk Modeling, Princeton (2004), sec. 2.2",
+        "citations": [
+          {
+            "key": "Merton1974"
+          },
+          {
+            "key": "Lando2004",
+            "locator": "sec. 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Merton.creditSpread_defaultableZCB in MathFin/Models/Credit/MertonSpread.lean: the market price of the bond is mertonDebtValue (price_defaultableZCB_eq_mertonDebtValue, from price_defaultableZCB_constGirsanovMeasure and the put-call algebra mertonDebtValue_eq_sub_bsV), the closed form is mertonCreditSpread_eq (the ratio D/(F e^{-rT}) is Phi(d2) + V0 e^{rT} Phi(-d1)/F), and nonnegativity is mertonCreditSpread_nonneg: D = F e^{-rT} - bsP (mertonDebtValue_eq_sub_bsP) with the Black-Scholes put nonnegative (bsP_nonneg_of_pos), and D > 0 since Phi(-d1) > 0. SCOPE: the spread is the continuously compounded yield of the debt in excess of r, defined from the market price; default at the maturity T only, one asset, constant rate and volatility; the closed form is for the market price under the Girsanov measure, whose uniqueness is not claimed."
       }
     },
     {

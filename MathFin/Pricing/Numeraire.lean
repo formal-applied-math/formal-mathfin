@@ -64,6 +64,9 @@ choosing `B`, `N` and reading off the density.
   component.
 * `MathFin.changeOfNumeraire` — price invariance
   `N₀·𝔼^{Q^N}[X/N_T] = B₀·𝔼^Q[X/B_T]`.
+* `MathFin.numeraireMeasure_numeraireMeasure`, `MathFin.changeOfNumeraire_numeraireMeasure` — the
+  measure of one numéraire is the measure of another with density `(N₂_T·N₁₀)/(N₁_T·N₂₀)`, and
+  price invariance between the two: `N₂₀·𝔼^{Q^{N₂}}[X/N₂_T] = N₁₀·𝔼^{Q^{N₁}}[X/N₁_T]`.
 * `MathFin.changeOfNumeraire_setIntegral_eq` — the **dynamic** change of numéraire: if
   `t ↦ (B₀/N₀)(X_t/B_t)` and `t ↦ (B₀/N₀)(N_t/B_t)` are `Q`-martingales (and the mixed product is
   integrable) then `X/N` has the set-integral martingale property under `Q^N`. Obtained by
@@ -207,6 +210,45 @@ theorem changeOfNumeraire (X : Ω → ℝ)
   have hcancel : N0 * (B0 / N0 * ∫ ω, X ω / BT ω ∂Q) = B0 * ∫ ω, X ω / BT ω ∂Q := by
     field_simp [hN0.ne']
   exact hcancel
+
+/-- **The measure of a numéraire, seen from another numéraire.** The measure of the numéraire `N₂`
+is the measure of the numéraire `N₁` with density `(N₂_T · N₁₀)/(N₁_T · N₂₀)`: the numéraire
+measure of `Q^{N₁}`, with `N₁` in the reference seat, is the numéraire measure of `Q` for `N₂`.
+The densities multiply: `(N₁_T B₀/(N₁₀ B_T)) · (N₂_T N₁₀/(N₂₀ N₁_T)) = N₂_T B₀/(N₂₀ B_T)`. -/
+theorem numeraireMeasure_numeraireMeasure {N₁T N₂T : Ω → ℝ} {N₁0 N₂0 : ℝ}
+    (hBTmeas : Measurable BT) (hN₁meas : Measurable N₁T) (hN₂meas : Measurable N₂T)
+    (hBTpos : ∀ ω, 0 < BT ω) (hN₁pos : ∀ ω, 0 < N₁T ω) (hB0 : 0 ≤ B0) (hN₁0 : 0 < N₁0)
+    (hN₂0 : 0 < N₂0) :
+    numeraireMeasure (numeraireMeasure Q BT N₁T B0 N₁0) N₁T N₂T N₁0 N₂0
+      = numeraireMeasure Q BT N₂T B0 N₂0 := by
+  have hd₁ : Measurable (numeraireDensity BT N₁T B0 N₁0) :=
+    ((hN₁meas.mul measurable_const).div (measurable_const.mul hBTmeas)).ennreal_ofReal
+  have hd₂ : Measurable (numeraireDensity N₁T N₂T N₁0 N₂0) :=
+    ((hN₂meas.mul measurable_const).div (measurable_const.mul hN₁meas)).ennreal_ofReal
+  unfold numeraireMeasure
+  rw [← withDensity_mul _ hd₁ hd₂]
+  congr 1
+  funext ω
+  have h₁ := numeraireDensity_toReal_nonneg hN₁pos hBTpos hB0 hN₁0 ω
+  simp only [Pi.mul_apply, numeraireDensity]
+  rw [← ENNReal.ofReal_mul h₁]
+  congr 1
+  have := (hN₁pos ω).ne'
+  have := (hBTpos ω).ne'
+  field_simp
+
+/-- **Price invariance between two numéraires.** `N₂₀ · 𝔼^{Q^{N₂}}[X/N₂_T] =
+N₁₀ · 𝔼^{Q^{N₁}}[X/N₁_T]`: `changeOfNumeraire` at the measure `Q^{N₁}` with `N₁` as reference,
+transported back by `numeraireMeasure_numeraireMeasure`. Taking `X = Y · N₂_T` gives
+`N₂₀ · 𝔼^{Q^{N₂}}[Y] = N₁₀ · 𝔼^{Q^{N₁}}[Y · N₂_T/N₁_T]`. -/
+theorem changeOfNumeraire_numeraireMeasure {N₁T N₂T : Ω → ℝ} {N₁0 N₂0 : ℝ} (X : Ω → ℝ)
+    (hBTmeas : Measurable BT) (hN₁meas : Measurable N₁T) (hN₂meas : Measurable N₂T)
+    (hBTpos : ∀ ω, 0 < BT ω) (hN₁pos : ∀ ω, 0 < N₁T ω) (hN₂pos : ∀ ω, 0 < N₂T ω)
+    (hB0 : 0 ≤ B0) (hN₁0 : 0 < N₁0) (hN₂0 : 0 < N₂0) :
+    N₂0 * ∫ ω, X ω / N₂T ω ∂(numeraireMeasure Q BT N₂T B0 N₂0)
+      = N₁0 * ∫ ω, X ω / N₁T ω ∂(numeraireMeasure Q BT N₁T B0 N₁0) := by
+  rw [← numeraireMeasure_numeraireMeasure hBTmeas hN₁meas hN₂meas hBTpos hN₁pos hB0 hN₁0 hN₂0]
+  exact changeOfNumeraire X hN₂meas hN₁meas hN₂pos hN₁pos hN₁0.le hN₂0
 
 end
 

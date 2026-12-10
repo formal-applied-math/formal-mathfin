@@ -5131,6 +5131,48 @@ the bridge to the hypotheses is not made). Blueprint: the node `thm:feynman-kac-
 asks for the other direction, the expectation solving the equation, and stays in the frontier with
 this entry as its `core`. Issue #24.
 
+### Merton's credit spread; the Vasicek loss law and large-pool tranche legs; the CIR forward curve; the CMS adjustment (2026-12-10)
+
+Seven entries added, all `full`: `mf-merton-credit-spread`, `mf-lhp-loss-distribution`,
+`mf-lhp-tranche-leg-value`, `mf-lhp-tranche-loss-limit-recovery`, `mf-cir-forward-curve`,
+`mf-change-of-numeraire-between-numeraires` and `mf-contract-cms-convexity-adjustment-linear-tsr`.
+
+`Models/Credit/MertonSpread.lean`: the market price of `defaultableZCB` under the Girsanov pricing
+measure is `mertonDebtValue = F e^{−rT} Φ(d₂) + V₀ Φ(−d₁)` (the riskless value less the
+Black–Scholes put), the credit spread `−(1/T) log (D/(F e^{−rT}))` is
+`−(1/T) log (Φ(d₂) + (V₀ e^{rT}/F) Φ(−d₁))` and is nonnegative
+(`Merton.creditSpread_defaultableZCB`). Default at the maturity only, as in `merton_market`.
+
+`Risk/Credit/VasicekIRB.lean`, `TrancheLeg.lean`, `TrancheLoss.lean`: the large-pool loss `p(F)` has
+the distribution function `Φ((√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ)` for `0 < ρ < 1`
+(`measureReal_oneFactorPD_le`); the tranche leg on a deterministic curve is the discount factor
+times the bivariate normal closed form (`value_trancheLeg_oneFactorPD`); at a common recovery
+`R < 1` the tranche `[a, d]` of the loss `(1 − R)·p(F)` is the tranche `[a/(1 − R), d/(1 − R)]` of
+`p(F)` (`tranchePayoff_mul`), so the closed form and the finite-pool limit hold at the rescaled
+tranche for `d < 1 − R` (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`). The
+distribution of the finite-pool loss and its weak convergence to the Vasicek law are not stated
+(the convergence of the loss fraction is almost sure); random recovery is not covered. The
+tranche part of #97 is not what the contributor PR #741 proves (that is the uniqueness of the loss
+law from the strip); the two are independent.
+
+`Models/Rates/CIRRiccati.lean`: `cirBondPrice = exp(A − B r₀)` and the forward curve
+`f(0, T) = −∂_T log P(0, T) = κθ B(T) + (1 − κB(T) − ½σ²B(T)²) r₀` for `σ ≠ 0`
+(`hasDerivAt_neg_log_cirBondPrice`), by `rate_eq_neg_log_deriv`. The derivation of the loadings
+through the linear equation for `u` is not carried out: `B = (2/σ²)·u'/u` needs `σ ≠ 0`, while
+`hasDerivAt_cirBondB` holds at `σ = 0`, and a proof of the same Riccati equations through `u`
+would restate statements the library already proves.
+
+`Pricing/Numeraire.lean`, `Models/Rates/CMSAdjustment.lean`: the numéraire measure of `Q^{N₁}` with
+`N₁` in the reference seat is that of `N₂` (`numeraireMeasure_numeraireMeasure`), with the price
+invariance between the two (`changeOfNumeraire_numeraireMeasure`). With the annuity and the
+`Tₚ`-bond, and the bond's measure identified with the library's `Tₚ`-forward measure on
+`𝓕 T₀`-measurable payoffs (`integral_payDateMeasure_eq_forwardMeasure`), the CMS convexity
+adjustment is `(A(0)/P(0, Tₚ))·Cov^A(S, P(T₀, Tₚ)/A(T₀))`
+(`SwapModel.cms_adjustment_eq_covariance`), and in the linear terminal swap-rate model
+`P(T₀, Tₚ)/A(T₀) = a + βS` (a hypothesis, not derived from a term-structure model) it is
+`(A(0)β/P(0, Tₚ))·Var^A(S)`, nonnegative for `β ≥ 0` (`SwapModel.cms_adjustment_linear`). The
+Hull–White form of the adjustment is not proved.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
