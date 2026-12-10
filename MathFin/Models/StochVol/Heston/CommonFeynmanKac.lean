@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.StochVol.Heston.CommonAffineTransform
 public import MathFin.Probability.Brownian.SDE.FeynmanKacFamily
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-! # Feynman–Kac for the Heston state
 

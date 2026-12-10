@@ -86,7 +86,10 @@ theorem isBrownianFamily_natFiltration (hB : IsPreBrownianReal B μ)
   paths_independent := iIndepFun.of_subsingleton
   future_independent s := by
     refine indep_of_indep_of_le_right (MathFin.shift_indep_natural hB hBmeas s).symm ?_
-    exact Measurable.comap_le (measurable_pi_lambda _ fun _ ↦ comap_measurable _)
+    have : Measurable[MeasurableSpace.comap (fun ω (u : ℝ≥0) ↦ B (s + u) ω - B s ω) inferInstance]
+        (fun ω (_ : Unit) (u : ℝ≥0) ↦ B (s + u) ω - B s ω) :=
+      measurable_pi_lambda _ fun _ ↦ comap_measurable _
+    exact this.comap_le
 
 /-- The space-time state `(t, X_t)` of a process `X`. -/
 def sdeState (X : ℝ≥0 → Ω → ℝ) : Fin 2 → ℝ≥0 → Ω → ℝ := ![fun t _ ↦ (t : ℝ), X]
