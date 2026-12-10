@@ -76,7 +76,7 @@ def runMax (y : ℝ≥0 → ℝ) (t : ℝ≥0) : ℝ :=
 /-- A path continuous on `[0, T]`, as a continuous map on the compact interval `HorizonTime T`. -/
 def pathOf (y : ℝ≥0 → ℝ) (T : ℝ≥0) (hy : ContinuousOn y (Icc 0 T)) :
     C(HorizonTime (T : ℝ), ℝ) :=
-  ⟨fun s ↦ y s.1.toNNReal, hy.comp_continuous (Real.continuous_toNNReal.comp continuous_subtype_val)
+  ⟨fun s ↦ y s.1.toNNReal, hy.comp_continuous (continuous_real_toNNReal.comp continuous_subtype_val)
     fun s ↦ ⟨zero_le, Real.toNNReal_le_iff_le_coe.mpr s.2.2⟩⟩
 
 theorem pathOf_apply {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) {x : ℝ≥0}
@@ -123,7 +123,14 @@ theorem runMax_eq_regulator {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Continuous
   have hgt : gridTime (n, m) = gridPoint n x := rfl
   have hle : gridTime (n, m) ≤ t := hgt ▸ (gridPoint_le n x).trans hxt
   have := le_ciSup hbdd (n, m)
-  simpa [hle, hgt] using this
+  rw [if_pos hle] at this
+  exact this
+
+theorem reflection_pathOf_apply {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    {t : ℝ≥0} (ht : t ≤ T) :
+    reflection (pathOf y T hy) ⟨t, t.coe_nonneg, by exact_mod_cast ht⟩ = y t + runMax y t := by
+  rw [runMax_eq_regulator hy ht, reflection, ContinuousMap.add_apply, pathOf_apply hy ht]
+  rfl
 
 /-- The reflected process `Y + runMax Y`: the Skorokhod map of every path. -/
 def reflectedProc {Ω : Type*} (Y : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
@@ -158,9 +165,8 @@ theorem continuousOn_reflectedProc {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Con
   have hproj : Set.projIcc (0 : ℝ) (T : ℝ) T.coe_nonneg (t : ℝ)
       = ⟨t, t.coe_nonneg, by exact_mod_cast htT⟩ :=
     Set.projIcc_of_mem _ ⟨t.coe_nonneg, by exact_mod_cast htT⟩
-  rw [hproj, runMax_eq_regulator hy htT]
-  change y t + _ = P ⟨t, _⟩ + _
-  rw [pathOf_apply hy htT]
+  show y t + runMax y t = reflection P (Set.projIcc (0 : ℝ) (T : ℝ) T.coe_nonneg (t : ℝ))
+  rw [hproj, reflection_pathOf_apply hy htT]
 
 /-- **The Skorokhod map is `2`-Lipschitz in the running supremum norm.** If two paths continuous on
 `[0, T]` stay within `δ` of each other up to `t`, their reflections at `t` are within `2δ`. -/
@@ -174,10 +180,7 @@ theorem reflectedProc_error {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Continu
       have hxt : s.1.toNNReal ≤ t := by
         rw [Real.toNNReal_le_iff_le_coe]; exact hs
       exact h _ hxt
-  have e1 := runMax_eq_regulator hy ht
-  have e2 := runMax_eq_regulator hy' ht
-  rw [e1, e2]
-  convert this using 3 <;> simp [reflection, pathOf_apply hy ht, pathOf_apply hy' ht]
+  rwa [reflection_pathOf_apply hy ht, reflection_pathOf_apply hy' ht] at this
 
 /-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
 on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
