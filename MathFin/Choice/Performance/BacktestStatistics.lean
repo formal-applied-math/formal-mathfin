@@ -27,8 +27,8 @@ of scope, and the `√p` annualization is an identity of definitions, not a samp
 Junk values are stated at the boundary: at the empty sample the mean and standard deviation
 are `0` (`sampleMeanReturn_empty`, `sampleStdReturn_empty`); at a zero-variance sample the standard
 deviation is `0` and the sample Sharpe is the junk `0`, not a Sharpe ratio of anything
-(`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive period
-count the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
+(`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive
+frequency `p` the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
 initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`, at
 nonzero `p` and positive `n`); at zero observed periods CAGR is the junk `0`, a growth rate
 of no path (`cagr_junk_of_n_zero`).
@@ -49,7 +49,7 @@ of no path (`cagr_junk_of_n_zero`).
   evaluated at the sample's own mean and standard deviation — the bridge to the population
   Sharpe ratio of `MathFin.Choice.Performance.Ratios`.
 * `annualizedVol_freq_rescale`: reinterpreting the same sample at a new period frequency
-  multiplies the annualized volatility by `√(p' / p)`.
+  multiplies the annualized volatility by `√(p' / p)`, at positive frequencies `p` and `p'`.
 * `annualizedVol_scale`: scaling every return by `c ≥ 0` scales the annualized volatility
   by `c`.
 * `sampleMeanReturn_const_sub`, `sampleStdReturn_const_sub`, `sampleStdReturn_scale`: the
@@ -232,7 +232,7 @@ theorem annualizedVol_freq_rescale {n : ℕ} {p p' : ℝ} (hp : 0 < p) (hp' : 0 
   unfold annualizedVol
   rw [← mul_assoc, ← Real.sqrt_mul (div_nonneg hp'.le hp.le), hpp]
 
-/-- At a non-positive period count the annualized volatility is the junk `0`. -/
+/-- At a non-positive frequency `p` the annualized volatility is the junk `0`. -/
 theorem annualizedVol_junk_of_p_nonpos {n : ℕ} {p : ℝ} (hp : p ≤ 0) (r : Fin n → ℝ) :
     annualizedVol p r = 0 := by
   unfold annualizedVol
