@@ -95,7 +95,9 @@ theorem condExp_intSum_eq_zero (N : PoissonRandomMeasure P ν) (V : levySimpleMo
   refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_))
     (integral_adapted_mul_compensated_eq_zero N (t := b.2.1) (V.2.markMeasurable b hb)
       (V.2.markFinite b hb) (φ := F.indicator (V.1 b)) ((V.2.adapted b hb).indicator hFb))
-  by_cases h : ω ∈ F <;> simp [Set.indicator_of_mem, Set.indicator_of_notMem, h]
+  by_cases h : ω ∈ F
+  · simp only [Set.indicator_of_mem h]; rfl
+  · simp only [Set.indicator_of_notMem h, zero_mul]
 
 /-! ### The extension to the `L²` closure -/
 
