@@ -92,7 +92,7 @@ noncomputable def arrivalVector (N : ℝ≥0 → Ω → ℕ) (n : ℕ) (ω : Ω)
   fun i ↦ (arrivalTime N ((i : ℕ) + 1) ω).toReal
 
 lemma arrivalTime_zero (N : ℝ≥0 → Ω → ℕ) (ω : Ω) : arrivalTime N 0 ω = 0 :=
-  le_antisymm ((iInf₂_le (0 : ℝ≥0) (Nat.zero_le _)).trans (by simp)) (zero_le _)
+  le_antisymm ((iInf₂_le (0 : ℝ≥0) (Nat.zero_le _)).trans (by simp)) zero_le
 
 /-- **`{S_k ≤ t} = {N_t ≥ k}`** for a path that is nondecreasing and right-continuous. -/
 lemma arrivalTime_le_iff {N : ℝ≥0 → Ω → ℕ} {ω : Ω} (hmono : Monotone fun t ↦ N t ω)
@@ -132,7 +132,7 @@ lemma measurable_arrivalTime (hP : IsPoissonProcess N rate μ) (k : ℕ) :
 
 lemma measurable_arrivalVector (hP : IsPoissonProcess N rate μ) (n : ℕ) :
     Measurable (arrivalVector N n) :=
-  measurable_pi_lambda _ fun i ↦ ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _)
+  measurable_pi_iff.2 fun i ↦ ENNReal.measurable_toReal.comp (measurable_arrivalTime hP _)
 
 /-! ### The natural filtration and the one-step formula -/
 
@@ -220,7 +220,7 @@ lemma IsPoissonProcess.measure_inter_count_jump [IsProbabilityMeasure μ]
 lemma IsPoissonProcess.measure_count_eq_zero [IsProbabilityMeasure μ]
     (hP : IsPoissonProcess N rate μ) (t : ℝ≥0) :
     μ {ω | N t ω = 0} = ENNReal.ofReal (Real.exp (-((rate : ℝ) * t))) := by
-  have h := hP.measure_inter_count_stay (zero_le t) (A := Set.univ) MeasurableSet.univ
+  have h := hP.measure_inter_count_stay zero_le (A := Set.univ) MeasurableSet.univ
     (v := 0) (fun ω _ ↦ hP.zero ω)
   simpa using h
 
@@ -345,7 +345,6 @@ lemma counts_iff {m : ℕ} (x y : Fin (m + 1) → ℕ) (hxy : ∀ i j, i < j →
     (∀ i : Fin (m + 1), x i < (i : ℕ) + 1 ∧ (i : ℕ) + 1 ≤ y i) ↔
       ((∀ i : Fin m, x i.castSucc = i ∧ y i.castSucc = i + 1) ∧ x (Fin.last m) = m) ∧
         m + 1 ≤ y (Fin.last m) := by
-  rw [Fin.forall_fin_succ']
   constructor
   · intro h
     have hlow : ∀ i : Fin (m + 1), (i : ℕ) ≤ x i := by
@@ -364,7 +363,7 @@ lemma counts_iff {m : ℕ} (x y : Fin (m + 1) → ℕ) (hxy : ∀ i j, i < j →
     simp only [Fin.val_castSucc, Fin.val_succ] at h1 h3
     omega
   · rintro ⟨⟨h, hl⟩, hr⟩
-    refine ⟨fun i ↦ ?_, by simpa [hl] using hr⟩
+    refine Fin.forall_fin_succ'.2 ⟨fun i ↦ ?_, by simp [hl], by simpa using hr⟩
     simp [(h i).1, (h i).2]
 
 variable [IsProbabilityMeasure μ]
@@ -414,8 +413,17 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
       A₁ ∩ {ω | m + 1 ≤ N (b (Fin.last m)).toNNReal ω} := by
     ext ω
     have hmo := hP.mono ω (hab' (Fin.last m))
-    simp only [Set.mem_diff, Set.mem_inter_iff, Set.mem_setOf_eq, hA₁def, countWindows]
-    omega
+    constructor
+    · rintro ⟨h1, h2⟩
+      have h3 : N (a (Fin.last m)).toNNReal ω = m := h1.2
+      have h4 : ¬ N (b (Fin.last m)).toNNReal ω = m := h2
+      exact ⟨h1, show m + 1 ≤ N (b (Fin.last m)).toNNReal ω by omega⟩
+    · rintro ⟨h1, h2⟩
+      have h3 : N (a (Fin.last m)).toNNReal ω = m := h1.2
+      have h4 : m + 1 ≤ N (b (Fin.last m)).toNNReal ω := h2
+      exact ⟨h1, fun h ↦ by
+        have h5 : N (b (Fin.last m)).toNNReal ω = m := h
+        omega⟩
   have hstay := hP.measure_inter_count_stay (hab' (Fin.last m)) hA₁ (fun ω h ↦ h.2)
   have hμ := hP.measure_countWindows m (fun i : Fin m ↦ (a i.castSucc).toNNReal)
     (fun i : Fin m ↦ (b i.castSucc).toNNReal) (fun i ↦ hab' _)

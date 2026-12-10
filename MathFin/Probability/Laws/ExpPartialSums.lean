@@ -21,8 +21,8 @@ separated windows `(aᵢ, bᵢ]` with probability
 
 `rⁿ · ∏_{i<n} (bᵢ − aᵢ) · (e^{−r a_n} − e^{−r b_n})`,
 
-the value of the density `rⁿ⁺¹ e^{−r s_n}` of `(S₀, …, S_n)` on the box. The proof peels off the last
-variable (`lintegral_pi_succ`), reduces to a *tilted* integral
+the value of the density `rⁿ⁺¹ e^{−r s_n}` of `(S₀, …, S_n)` on the box. The proof peels off the
+last variable (`lintegral_pi_succ`), reduces to a *tilted* integral
 `E[1{S ∈ box} e^{r (T₀ + ⋯ + T_{n-1})}] = rⁿ ∏ (bᵢ − aᵢ)`, where the weight `e^{r t}` cancels the
 exponential density of the last variable, and iterates.
 
@@ -88,11 +88,11 @@ lemma cumsum_castSucc (t : Fin (n + 1) → ℝ) (i : Fin n) :
 lemma cumsum_last (t : Fin (n + 1) → ℝ) :
     cumsum t (Fin.last n) = ∑ j : Fin n, t j.castSucc + t (Fin.last n) := by
   rw [cumsum_apply, Fin.sum_univ_castSucc]
-  simp
+  simp [Fin.le_last]
 
 lemma sum_eq_cumsum_last (y : Fin (n + 1) → ℝ) : ∑ j, y j = cumsum y (Fin.last n) := by
   rw [cumsum_apply]
-  simp
+  simp [Fin.le_last]
 
 /-- Partial sums of positive numbers lie in the arrival cone. -/
 lemma cumsum_mem_arrivalCone {t : Fin n → ℝ} (ht : ∀ i, 0 < t i) : cumsum t ∈ arrivalCone n := by
@@ -154,7 +154,8 @@ lemma lintegral_pi_succ {μ : Measure ℝ} [SigmaFinite μ] (F : (Fin n → ℝ)
           ∂Measure.pi (fun _ : Fin (n + 1) ↦ μ) := by
         simp only [hval]
     _ = ∫⁻ z, F (z.2, z.1) ∂μ.prod (Measure.pi fun _ : Fin n ↦ μ) :=
-        hmp.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _) _
+        hmp.lintegral_comp_emb (MeasurableEquiv.measurableEmbedding _)
+          (fun z : ℝ × (Fin n → ℝ) ↦ F (z.2, z.1))
     _ = ∫⁻ y, ∫⁻ x, F (y, x) ∂μ ∂Measure.pi (fun _ : Fin n ↦ μ) :=
         lintegral_prod_symm' _ (hF.comp measurable_swap)
 
@@ -174,7 +175,10 @@ lemma expMeasure_Ioc {r : ℝ} (hr : 0 < r) {c d : ℝ} (hc : 0 ≤ c) :
   · have hd : 0 ≤ d := hc.trans hcd.le
     have hq : 0 ≤ 1 - rexp (-(r * c)) :=
       sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hr.le hc)))
-    rw [← Set.Iic_diff_Iic, measure_diff (Iic_subset_Iic.2 hcd.le)
+    have hIoc : Ioc c d = Iic d \ Iic c := by
+      ext x
+      simp [and_comm]
+    rw [hIoc, measure_diff (Iic_subset_Iic.2 hcd.le)
       measurableSet_Iic.nullMeasurableSet (measure_ne_top _ _), expMeasure_Iic r hr hd,
       expMeasure_Iic r hr hc, ← ENNReal.ofReal_sub _ hq]
     congr 1
@@ -248,7 +252,7 @@ lemma lintegral_lastWindow_slice {a b : Fin (n + 1) → ℝ} (G : (Fin n → ℝ
     · rw [indicator_of_mem ((hset x).2 hx), indicator_of_mem hx]
     · rw [indicator_of_notMem (fun h ↦ hx ((hset x).1 h)), indicator_of_notMem hx, mul_zero]
   · have h0 : ∀ x, (lastWindow a b).indicator (fun p ↦ G p.1 * g p.2) (y, x) = 0 :=
-      fun x ↦ indicator_of_notMem (fun h ↦ hy h.1) _
+      fun x ↦ indicator_of_notMem (show (y, x) ∉ lastWindow a b from fun h ↦ hy h.1) _
     rw [indicator_of_notMem (show y ∉ cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc)
       (fun i : Fin n ↦ b i.castSucc) from hy), zero_mul, lintegral_congr h0, lintegral_zero]
 
@@ -304,7 +308,8 @@ theorem lintegral_tilt {r : ℝ} (hr : 0 < r) :
         (fun p : (Fin n → ℝ) × ℝ ↦ ENNReal.ofReal (rexp (r * ∑ j, p.1 j))
           * ENNReal.ofReal (rexp (r * p.2))) (y, x) ∂expMeasure r
         = ENNReal.ofReal (r * (b (Fin.last n) - a (Fin.last n))) *
-          (cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc) (fun i : Fin n ↦ b i.castSucc)).indicator
+          (cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc)
+            (fun i : Fin n ↦ b i.castSucc)).indicator
             (fun y : Fin n → ℝ ↦ ENNReal.ofReal (rexp (r * ∑ j, y j))) y := by
       intro y
       rw [lintegral_lastWindow_slice (fun y : Fin n → ℝ ↦ ENNReal.ofReal (rexp (r * ∑ j, y j)))
@@ -354,7 +359,8 @@ theorem pi_expMeasure_cumsum_windowBox {r : ℝ} (hr : 0 < r) (n : ℕ) {a b : F
   have h2 : ∀ y : Fin n → ℝ, ∫⁻ x, (lastWindow a b).indicator
       (fun p : (Fin n → ℝ) × ℝ ↦ (1 : ℝ≥0∞) * 1) (y, x) ∂expMeasure r
       = ENNReal.ofReal (rexp (-(r * a (Fin.last n))) - rexp (-(r * b (Fin.last n)))) *
-        (cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc) (fun i : Fin n ↦ b i.castSucc)).indicator
+        (cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc)
+            (fun i : Fin n ↦ b i.castSucc)).indicator
           (fun y : Fin n → ℝ ↦ ENNReal.ofReal (rexp (r * ∑ j, y j))) y := by
     intro y
     rw [lintegral_lastWindow_slice (fun _ : Fin n → ℝ ↦ (1 : ℝ≥0∞)) (g := fun _ ↦ (1 : ℝ≥0∞))
@@ -372,7 +378,8 @@ theorem pi_expMeasure_cumsum_windowBox {r : ℝ} (hr : 0 < r) (n : ℕ) {a b : F
         rw [← Real.exp_add]
         congr 1
         ring
-      rw [Set.indicator_of_mem (Set.mem_preimage.2 hy), Set.indicator_of_mem (Set.mem_preimage.2 hy),
+      rw [Set.indicator_of_mem (Set.mem_preimage.2 hy),
+        Set.indicator_of_mem (Set.mem_preimage.2 hy),
         setLIntegral_one, expMeasure_Ioc hr hc, one_mul, e1, e2, ← sub_mul,
         ENNReal.ofReal_mul hK]
     · rw [Set.indicator_of_notMem (show y ∉ cumsum ⁻¹' windowBox (fun i : Fin n ↦ a i.castSucc)
@@ -391,7 +398,8 @@ theorem pi_expMeasure_cumsum_mem_arrivalCone {r : ℝ} (hr : 0 < r) (n : ℕ) :
     Measure.pi (fun _ : Fin n ↦ expMeasure r) (cumsum ⁻¹' arrivalCone n) = 1 := by
   haveI := isProbabilityMeasure_expMeasure hr
   refine le_antisymm prob_le_one ?_
-  calc (1 : ℝ≥0∞) = Measure.pi (fun _ : Fin n ↦ expMeasure r) (Set.univ.pi fun _ ↦ Ioi (0 : ℝ)) := by
+  calc (1 : ℝ≥0∞)
+      = Measure.pi (fun _ : Fin n ↦ expMeasure r) (Set.univ.pi fun _ ↦ Ioi (0 : ℝ)) := by
         rw [Measure.pi_pi]
         simp [expMeasure_Ioi r hr le_rfl]
     _ ≤ _ := measure_mono fun t ht ↦ cumsum_mem_arrivalCone fun i ↦ ht i (mem_univ i)

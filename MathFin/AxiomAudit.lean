@@ -4238,3 +4238,8 @@ Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
+
+/-- info: 'MathFin.IsPoissonProcess.interarrival_iid' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.IsPoissonProcess.interarrival_iid

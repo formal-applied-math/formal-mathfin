@@ -387,14 +387,6 @@ uses = ["thm:markov-path-law"]
 area = "probability/discrete"
 
 [[node]]
-label = "thm:poisson-interarrival-iid"
-title = "Poisson interarrivals are iid exponential"
-statement = "The whole sequence of interarrival times of a Poisson process of rate λ is i.i.d. with the Exp(λ) law, which upgrades the reduced-core entry pp-prop-3.3.6 on the first arrival."
-uses = []
-ground = "Mathlib: exponential and Poisson laws"
-area = "probability/jumps"
-
-[[node]]
 label = "thm:propagator-no-arbitrage"
 title = "Transient-impact propagator no-arbitrage"
 statement = "Open: whether a positive-semidefiniteness criterion on the propagator kernel characterises the absence of price manipulation under transient impact, with certified counterexamples where it fails."

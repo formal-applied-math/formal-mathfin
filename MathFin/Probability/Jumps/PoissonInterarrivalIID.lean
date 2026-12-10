@@ -99,7 +99,7 @@ theorem IsPoissonProcess.map_interarrivalVector (hP : IsPoissonProcess N rate μ
     μ.map (fun ω (j : Fin (m + 1)) ↦ interarrival N j ω) =
       Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ) := by
   have hmeas : Measurable fun ω (j : Fin (m + 1)) ↦ interarrival N j ω :=
-    measurable_pi_lambda _ fun j ↦ measurable_interarrival hP _
+    measurable_pi_iff.2 fun j ↦ measurable_interarrival hP _
   have h := hP.map_arrivalVector hr m
   have hcomp : arrivalVector N (m + 1) =
       cumsum ∘ fun ω (j : Fin (m + 1)) ↦ interarrival N j ω :=
@@ -115,7 +115,7 @@ theorem IsPoissonProcess.map_interarrival (hP : IsPoissonProcess N rate μ) (hr 
   have h := (measurePreserving_eval (fun _ : Fin (k + 1) ↦ expMeasure (rate : ℝ))
     (Fin.last k)).map_eq
   rw [← hP.map_interarrivalVector hr k, Measure.map_map (measurable_pi_apply _)
-    (measurable_pi_lambda _ fun j ↦ measurable_interarrival hP _)] at h
+    (measurable_pi_iff.2 fun j ↦ measurable_interarrival hP _)] at h
   simpa using h
 
 /-- **The interarrival times of a Poisson process are independent.** -/

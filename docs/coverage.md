@@ -3309,8 +3309,8 @@ Seven structure entries encoded "independent increments" the same pairwise way, 
 `sc-thm-9.1.1`, whose assumed conclusion is Gaussian independent increments; and `sc-thm-9.1.8`,
 which has both. The two definitions also move from the index `ℝ` to `ℝ≥0`: indexed by `ℝ`, the
 Brownian increment law constrained negative times as well. The specifications keep the index `ℝ`,
-over which their conclusions are stated. `pp-prop-3.3.6` keeps its pairwise hypothesis, which is
-what its proof uses; assuming less makes its theorem stronger, not weaker.
+over which their conclusions are stated. `pp-prop-3.3.6` kept its pairwise hypothesis until it was
+restated on `IsPoissonProcess` (see the 2026-12-10 section below).
 
 ### Girsanov: what the increment statements prove (2026-09-25)
 
@@ -4988,6 +4988,29 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
+
+### Poisson interarrival times are iid exponential (2026-12-10)
+
+`pp-prop-3.3.6` moves from `reduced_core` to `full`. It was the first-arrival form on a structure that
+carried the first arrival time as a field. It is now `MathFin.IsPoissonProcess.interarrival_iid`
+(`MathFin/Probability/Jumps/PoissonInterarrivalIID.lean`): for `IsPoissonProcess N rate μ`, the
+library's one Poisson-process object (`MathFin/Probability/Jumps/PoissonArrivals.lean`: `N 0 = 0`,
+nondecreasing right-continuous integer paths, Mathlib's `HasIndepIncrements`, and
+`N t - N s ~ Poisson(rate (t - s))`), and `0 < rate`, the interarrival times
+`T_k = S_{k+1} - S_k` of the arrival times `S_k = inf {t | N_t >= k}` are independent and each
+`Exp(rate)`. The proof identifies the law of `(S_1, ..., S_n)` with the law of the partial sums of
+`n` iid `Exp(rate)` variables on every box of separated windows `(a_i, b_i]`: on the process side,
+`measure_arrivalVector_windowBox` multiplies the Poisson probabilities of the increments through
+`indep_increment_natural`, and on the exponential side `pi_expMeasure_cumsum_windowBox`
+(`Laws/ExpPartialSums.lean`) peels off the last variable and cancels the exponential density against
+the tilt. Such boxes determine a law carried by the arrival cone (`Laws/ArrivalCone.lean`), and the
+inverse of the partial-sum matrix returns the interarrival vector. No strong Markov property and no
+joint density is used. Unit jumps and finiteness of the arrival times are not hypotheses; the cone
+mass on the exponential side gives them. Scope: the arrival times are read through `ENNReal.toReal`
+(junk `0` on the null event of an infinite arrival time), so the statement is about those real
+differences. The first-arrival lemmas of `Probability/Jumps/PoissonInterarrival.lean` (real time,
+weaker hypotheses) stay, used by the Cox construction. Blueprint: `thm:poisson-interarrival-iid`
+tagged, frontier entry removed.
 
 ## History
 
