@@ -4411,3 +4411,36 @@ Classical.choice, Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.measureReal_compoundSum_panjer
+
+/-! ### Ergodicity of a finite chain, the reflected OU law, the error function, the
+multi-asset FTAP, the model-free variance strip and Lee's moment formula
+(#21, #702, #18, #313, #103, #17) -/
+
+/-- info: 'MathFin.FiniteMarkov.finite_chain_ergodicity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FiniteMarkov.finite_chain_ergodicity
+
+/-- info: 'MathFin.ReflectedOU.reflectedOUSolution_hasLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ReflectedOU.reflectedOUSolution_hasLaw
+
+/-- info: 'MathFin.erf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.erf
+
+/-- info: 'MathFin.noArbitrage_iff_exists_isEMM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.noArbitrage_iff_exists_isEMM
+
+/-- info: 'MathFin.Market.IsPricingMeasure.integral_log_eq_strip' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.integral_log_eq_strip
+
+/-- info: 'MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope

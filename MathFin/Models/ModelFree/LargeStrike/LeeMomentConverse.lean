@@ -261,8 +261,8 @@ theorem IsPricingMeasure.leeSlope_sSup_le_of_eventually_impliedVol_sq_le
 
 /-- **Lee's moment formula** (finite moment index). In a market with the money-market numéraire,
 a pricing measure `Q`, a nonnegative asset of positive price `S₀` and an implied volatility `I` of
-the calls at large strikes, if `p̃ = sup{p > 0 : 𝔼_Q[S_T^{1+p}] < ∞}` is a finite, attained-from-below
-supremum (the set nonempty and bounded above), then
+the calls at large strikes, if `p̃ = sup{p > 0 : 𝔼_Q[S_T^{1+p}] < ∞}` is a finite supremum (the set
+nonempty and bounded above), then
 `limsup_{K→∞} I(K)² T / (log(K/S₀) − rT) = ψ(p̃)`, `ψ(p) = 2 − 4(√(p²+p) − p)`.
 The case `p̃ = ∞` (where `ψ → 0`) and the empty moment set are not covered. -/
 theorem IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope

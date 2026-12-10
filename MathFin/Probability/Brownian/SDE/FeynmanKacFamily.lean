@@ -242,7 +242,8 @@ theorem integral_eq_of_generator_eq_zero
     · filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont] with ω hc
       have hgc : ContinuousOn (fun t ↦ ∑ i, |Y i t ω|) (Set.Icc 0 T) :=
         continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
-      have h := (tendsto_add_atTop_nat N₀).eventually (eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc)
+      have h := (tendsto_add_atTop_nat N₀).eventually
+        (eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc)
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [h] with k hk
       simp only [hG]

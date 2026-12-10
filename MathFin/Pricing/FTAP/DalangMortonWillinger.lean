@@ -44,8 +44,8 @@ martingale measure produced has a bounded density with respect to `P`.
 
 * `exists_integrable_equivalent`: an adapted price is integrable under an equivalent finite measure
   below `P`.
-* `exists_isEMM_le_smul_of_noArbitrage`: no arbitrage gives an equivalent martingale measure with bounded
-  density.
+* `exists_isEMM_le_smul_of_noArbitrage`: no arbitrage gives an equivalent martingale measure with
+  bounded density.
 * `noArbitrage_iff_exists_isEMM`: no arbitrage is equivalent to the existence of an equivalent
   martingale measure; the converse is `IsEMM.noArbitrage`.
 
