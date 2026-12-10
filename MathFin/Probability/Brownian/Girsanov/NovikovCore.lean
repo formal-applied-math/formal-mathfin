@@ -435,7 +435,7 @@ theorem tendsto_integral_abs_sub_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω
     hZ.mono' (hmeas n) (hle n)
   have hmin : Tendsto (fun n ↦ ∫ ω, min (Zn n ω) (Z ω) ∂P) atTop (𝓝 (∫ ω, Z ω ∂P)) :=
     tendsto_integral_of_dominated_convergence Z hmeas hZ hle
-      (hlim.mono fun ω h ↦ by simpa using h.min tendsto_const_nhds)
+      (hlim.mono fun ω h ↦ by simpa using h.min (tendsto_const_nhds (x := Z ω)))
   have heq : ∀ n, ∫ ω, |Zn n ω - Z ω| ∂P
       = 2 * ∫ ω, Z ω ∂P - 2 * ∫ ω, min (Zn n ω) (Z ω) ∂P := by
     intro n
@@ -481,7 +481,7 @@ theorem tendsto_setIntegral_mul_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω 
       (fun n ↦ ((hdiff n).mul hZ.1).restrict) ((hZ.const_mul (2 * C)).restrict)
       (fun n ↦ ae_restrict_of_ae (hbd n))
       (ae_restrict_of_ae (hGlim.mono fun ω h ↦ by
-        simpa using ((h.sub tendsto_const_nhds).abs).mul_const (Z ω)))
+        simpa using ((h.sub (tendsto_const_nhds (x := G' ω))).abs).mul_const (Z ω)))
     simpa using this
   have hup : Tendsto (fun n ↦ C * ∫ ω, |Zn n ω - Z ω| ∂P
       + ∫ ω in A, |G n ω - G' ω| * Z ω ∂P) atTop (𝓝 0) := by

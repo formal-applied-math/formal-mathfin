@@ -47,6 +47,31 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Girsanov's theorem under Novikov's condition (2026-12-10)
+
+`sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
+structure specification whose conclusion was a field is replaced by `girsanov_of_novikov`
+(`MathFin/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
+blueprint node `thm:novikov-girsanov`.
+
+Proved: for a pre-Brownian `B` with measurable coordinates and a predictable `θ` for its natural
+filtration with `∫₀ᵀθ² ds < ∞` almost surely and `𝔼 exp(½∫₀ᵀθ² ds) < ∞`, the density
+`Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` defines a probability measure `Q = Z_T·μ`, and
+`B^θ_u = B_u + ∫₀ᵘθ ds` (its adapted modification) is Brownian on `[0, T]` under `Q`: zero start,
+`N(0, t − s)` increments, `HasIndepIncrements`, and each increment independent of `𝓕_s`.
+
+The proof passes to the limit in the bounded predictable theorem over the truncations of `θ`, with
+no uniform moment bound: the densities of the truncations converge almost surely along a
+subsequence (`exists_subseq_ae_tendsto_clip`) and so in `L¹` (Scheffé), the drifts converge almost
+surely, and bounded continuous functions of the increments pass to the limit
+(`tendsto_setIntegral_mul_of_ae_tendsto`). The limit identity is turned back into
+`IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
+`isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
+
+Not proved: that `t ↦ Z_t` is a martingale; path continuity of `B^θ`; progressive `θ` that is not
+predictable. Novikov's condition is at the single horizon `T`. The bounded theorems are the input,
+not instances of this one.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module

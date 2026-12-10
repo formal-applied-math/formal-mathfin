@@ -77,9 +77,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-! ### Slices and drifts -/
 
-/-- **A class agrees with its representative on almost every `ω`-slice.** If `φ ∈ L²(trimMeasureT T)`
-is almost everywhere `f` for the trimmed product measure, then for `μ`-almost every `ω` the path
-`s ↦ φ(s, ω)` is `s ↦ f s ω` for `timeMeasureT T`-almost every `s`. -/
+/-- **A class agrees with its representative on almost every `ω`-slice.** If
+`φ ∈ L²(trimMeasureT T)` is almost everywhere `f` for the trimmed product measure, then for
+`μ`-almost every `ω` the path `s ↦ φ(s, ω)` is `s ↦ f s ω` for `timeMeasureT T`-almost every
+`s`. -/
 lemma ae_ae_slice_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {f : ℝ≥0 → Ω → ℝ}
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry f) :
@@ -164,6 +165,15 @@ lemma ZTpred_ae_eq_clip (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurabl
 
 /-! ### The change of measure -/
 
+/-- The Doléans density of the Itô integral of a class `φ` and a predictable `θ` is measurable. -/
+lemma measurable_contDoleansExp (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+    Measurable (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T) :=
+  Real.measurable_exp.comp (((Lp.stronglyMeasurable _).measurable.neg).sub
+    ((measurable_integral_sq (stronglyMeasurable_uncurry_of_predictable hBmeas hpred) T).const_mul
+      (2⁻¹ : ℝ)))
+
 /-- **The Novikov density is positive, measurable, of unit mean.** The Doléans density
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` of a predictable `θ` with class `φ` under Novikov's condition
 defines a probability measure `Z_T·μ`. -/
@@ -212,9 +222,7 @@ theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ 
   have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
   have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   have hSMθ := stronglyMeasurable_uncurry_of_predictable hBmeas hpred
-  have hZmeas : Measurable (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T) :=
-    Real.measurable_exp.comp (((Lp.stronglyMeasurable _).measurable.neg).sub
-      ((measurable_integral_sq hSMθ T).const_mul (2⁻¹ : ℝ)))
+  have hZmeas := measurable_contDoleansExp hB hBmeas T hpred φ
   have hZ0 : ∀ ω, 0 ≤ contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω :=
     fun ω ↦ (contDoleansExp_pos _ _ _ ω).le
   have hZone := integral_contDoleansExp_eq_one_of_novikov hB hBmeas T hpred φ hφ hNov
