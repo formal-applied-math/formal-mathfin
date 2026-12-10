@@ -3030,9 +3030,9 @@
     "mf-dupire-local-vol-discounted": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
-      "elapsed_s": 3.4,
-      "input_hash": "ad169ef9e8864e14f9dac258044c58a4136b63eb04f13a415d21eca03c5d6a96",
-      "verified_at_commit": "3631e4c"
+      "elapsed_s": 4.0,
+      "input_hash": "cf1a731eb41f1f952bdd638b6ce51eb00b18dd8a777aa8477e77e326dbeb98a8",
+      "verified_at_commit": "073eee0"
     },
     "mf-dupire-tilted-smile-local-skew": {
       "benchmark_file": "black_scholes.json",
