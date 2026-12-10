@@ -159,7 +159,7 @@ theorem wienerIntegralLp_kernelCut (hB : IsPreBrownianReal B μ) (htT : t ≤ T)
     rw [hx, hy]
   | single i a =>
     rw [stepAssembly, Finsupp.linearCombination_single, map_smul, map_smul, map_smul, map_smul,
-      kernelCut_stepIndicatorLp, kernelRestrict_stepIndicatorLp, wienerIntegralLp_stepIndicator,
+      kernelCut_stepIndicatorLp htT, kernelRestrict_stepIndicatorLp, wienerIntegralLp_stepIndicator,
       wienerIntegralLp_stepIndicator]
     rfl
 
