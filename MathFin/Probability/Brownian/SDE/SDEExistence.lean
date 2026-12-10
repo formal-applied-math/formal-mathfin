@@ -102,6 +102,7 @@ open scoped NNReal ENNReal
 namespace MathFin
 open MathFin.FilteredIto.CommonContinuous (itoContinuousMod itoContinuousMod_isStronglyPredictable)
 namespace SDEExistence
+open MathFin.Volterra
 open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral
   ItoIntegralProcessContinuousModification
 
