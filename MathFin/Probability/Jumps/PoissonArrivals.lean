@@ -471,7 +471,8 @@ theorem IsPoissonProcess.measure_arrivalVector_windowBox (hP : IsPoissonProcess 
       ENNReal.ofReal ((rate : ℝ) ^ m * (∏ i : Fin m, (b i.castSucc - a i.castSucc)) *
         (Real.exp (-((rate : ℝ) * a (Fin.last m))) -
           Real.exp (-((rate : ℝ) * b (Fin.last m))))) := by
-    rw [← ENNReal.ofReal_add (mul_nonneg hX hE) hZ, ← heq, ← ENNReal.ofReal_mul hX, ← hsplit]
+    rw [← ENNReal.ofReal_add (mul_nonneg hX hE) hZ, ← heq, ENNReal.ofReal_mul hX]
+    exact hsplit
   exact (ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 key
 
 end
