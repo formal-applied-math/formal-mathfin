@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Markets.Execution.AlmgrenChriss
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 
@@ -44,6 +45,8 @@ of three trades (`impactCost_indicator_roundTrip`).
 * `impactCost_eq_half_quadForm`: `impactCost G t x = ½ x ⬝ᵥ (Γ *ᵥ x)` for distinct times.
 * `noPriceManipulation_iff_posSemidef`: no manipulation iff every `Γ` is `Matrix.PosSemidef`.
 * `posSemidef_propagatorMatrix_exp`, `noPriceManipulation_exp`: the exponential kernel.
+* `impactCost_memorylessKernel_eq_liquidationCost`: the memoryless kernel `2η/Δ · 1_{s = 0}` gives
+  the temporary-impact part of the Almgren–Chriss `liquidationCost` (the case `c = 0`).
 * `not_noRoundTripManipulation_indicator`: a nonincreasing kernel admitting a round-trip
   manipulation, with `impactCost_indicator_roundTrip` the certificate `-1`.
 
@@ -118,7 +121,7 @@ theorem impactCost_eq_half_quadForm (G : ℝ → ℝ) {t : Fin n → ℝ} (ht : 
     (x : Fin n → ℝ) :
     impactCost G t x = 1 / 2 * (x ⬝ᵥ (propagatorMatrix G t *ᵥ x)) := by
   have hrow (i : Fin n) : x i * (impact G t x (t i) + G 0 * x i / 2) =
-      (∑ j, if t j < t i then x i * (G (t i - t j) * x j) else 0) + G 0 * x i ^ 2 / 2 := by
+      (∑ j, if t j < t i then x i * (G (t i - t j) * x j) else 0) + 1 / 2 * (G 0 * x i ^ 2) := by
     simp only [impact, mul_add, mul_sum, mul_ite, mul_zero]
     ring
   have hkey (i j : Fin n) : x i * x j * G |t i - t j| =
@@ -130,7 +133,7 @@ theorem impactCost_eq_half_quadForm (G : ℝ → ℝ) {t : Fin n → ℝ} (ht : 
         if_neg fun e ↦ h.ne (congrArg t e)]
       ring
     · obtain rfl := ht h
-      simp only [sub_self, abs_zero, lt_self_iff_false, eq_self_iff_true, if_true, if_false]
+      simp only [sub_self, abs_zero, lt_self_iff_false, if_true, if_false]
       ring
     · rw [abs_of_pos (sub_pos.2 h), if_pos h, if_neg (not_lt.2 h.le),
         if_neg fun e ↦ h.ne (congrArg t e).symm]
@@ -139,7 +142,7 @@ theorem impactCost_eq_half_quadForm (G : ℝ → ℝ) {t : Fin n → ℝ} (ht : 
       ∑ i, ∑ j, if t j < t i then x i * (G (t i - t j) * x j) else 0 := sum_comm
   have hD : (∑ i, ∑ j : Fin n, if i = j then G 0 * x i ^ 2 else 0) = ∑ i, G 0 * x i ^ 2 := by
     simp
-  have hdiv : ∑ i, G 0 * x i ^ 2 / 2 = (∑ i, G 0 * x i ^ 2) / 2 := (sum_div ..).symm
+  have hdiv : ∑ i, 1 / 2 * (G 0 * x i ^ 2) = 1 / 2 * ∑ i, G 0 * x i ^ 2 := (mul_sum ..).symm
   rw [quadForm_propagatorMatrix]
   simp only [impactCost, hrow, hkey, sum_add_distrib, hU, hD, hdiv]
   ring
@@ -152,7 +155,8 @@ theorem propagatorMatrix_isHermitian (G : ℝ → ℝ) (t : Fin n → ℝ) :
 always symmetric). -/
 theorem posSemidef_propagatorMatrix_iff (G : ℝ → ℝ) (t : Fin n → ℝ) :
     (propagatorMatrix G t).PosSemidef ↔ ∀ x, 0 ≤ x ⬝ᵥ (propagatorMatrix G t *ᵥ x) := by
-  simp [posSemidef_iff_dotProduct_mulVec, propagatorMatrix_isHermitian]
+  rw [posSemidef_iff_dotProduct_mulVec]
+  simp only [propagatorMatrix_isHermitian, true_and, star_trivial]
 
 /-- **No price manipulation iff the propagator is positive semidefinite** (Gatheral 2010; the
 discrete form): every finite schedule at distinct times has nonnegative impact cost exactly when
@@ -185,7 +189,7 @@ proof peels off the latest time `m`: with `p` the latest of the others and
 `a = exp (-ρ (t m - t p)) ≤ 1`, the Markov property `K m i = a · K p i` shows that the form is
 that of the remaining times with the trade at `m` folded into `p` (as `a x m`), plus
 `(1 - a²) (x m)²`. -/
-theorem sum_exp_quadForm_nonneg {ι : Type*} {ρ : ℝ} (hρ : 0 ≤ ρ) (t : ι → ℝ) :
+theorem sum_exp_quadForm_nonneg {ι : Type*} [DecidableEq ι] {ρ : ℝ} (hρ : 0 ≤ ρ) (t : ι → ℝ) :
     ∀ (k : ℕ) (s : Finset ι), s.card = k → ∀ x : ι → ℝ,
       0 ≤ ∑ i ∈ s, ∑ j ∈ s, x i * x j * exp (-ρ * |t i - t j|) := by
   intro k
@@ -283,6 +287,32 @@ theorem posSemidef_propagatorMatrix_exp {ρ : ℝ} (hρ : 0 ≤ ρ) (t : Fin n �
 theorem noPriceManipulation_exp {ρ : ℝ} (hρ : 0 ≤ ρ) :
     NoPriceManipulation (fun s ↦ exp (-ρ * s)) :=
   (noPriceManipulation_iff_posSemidef _).2 fun _ t _ ↦ posSemidef_propagatorMatrix_exp hρ t
+
+/-! ### The Almgren–Chriss temporary impact is the memoryless propagator -/
+
+/-- The memoryless propagator `g · 1_{s = 0}`: an impact that has decayed completely by the next
+trade, the temporary impact of Almgren and Chriss. -/
+noncomputable def memorylessKernel (g s : ℝ) : ℝ := if s = 0 then g else 0
+
+theorem impact_memorylessKernel (g : ℝ) (t x : Fin n → ℝ) (s : ℝ) :
+    impact (memorylessKernel g) t x s = 0 :=
+  sum_eq_zero fun j _ ↦ by
+    split_ifs with h
+    · simp [memorylessKernel, (sub_pos.2 h).ne']
+    · rfl
+
+/-- **The Almgren–Chriss temporary impact is the memoryless propagator**: trading the increments
+`xₖ₊₁ - xₖ` of an inventory path at the times `kΔ` against the memoryless kernel `(2η/Δ) 1_{s = 0}`
+costs exactly the impact part `∑ₖ η ((xₖ₊₁ - xₖ)/Δ)² Δ` of `liquidationCost` (`c = 0`). The
+risk term `c xₖ²` of `liquidationCost` is not an impact cost and is not represented. -/
+theorem impactCost_memorylessKernel_eq_liquidationCost {N : ℕ} {Δ : ℝ} (η : ℝ) (hΔ : 0 < Δ)
+    (x : Fin (N + 1) → ℝ) :
+    impactCost (memorylessKernel (2 * η / Δ)) (fun k : Fin N ↦ (k : ℕ) * Δ)
+        (fun k ↦ x k.succ - x k.castSucc) = liquidationCost N Δ η 0 x := by
+  simp only [impactCost, impact_memorylessKernel, liquidationCost]
+  refine sum_congr rfl fun k _ ↦ ?_
+  simp only [memorylessKernel, ↓reduceIte, zero_add, zero_mul, add_zero]
+  field_simp <;> ring
 
 /-! ### A nonincreasing kernel that admits manipulation -/
 
