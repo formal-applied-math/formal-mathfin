@@ -59,6 +59,8 @@ import MathFin.Probability.Dependence.MarshallOlkin
 import MathFin.Models.Rates.KeyRateDuration
 import MathFin.Models.BlackScholes.DeltaHedge
 import MathFin.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFin.Probability.Brownian.Girsanov.NovikovGirsanov
+import MathFin.Pricing.Girsanov
 import MathFin.Probability.Brownian.SDE.SDEExistence
 import MathFin.Probability.Brownian.Ito.StochasticFubini
 import MathFin.Pricing.FTAP.NoArbitrageLocal
@@ -509,8 +511,33 @@ attribute [blueprint "thm:girsanov-brownian-characterisation"
   motion for the natural filtration of $B$ on all of $[0,\infty)$: $\mathcal{N}(0,t-s)$
   increments independent of $\mathcal{F}_s$. With continuous paths for $B$ it is a Brownian
   motion under $Q$ (`Btheta_isBrownianReal_predictable_of_bdd`). The measure is the
-  horizon-$T$ one; unbounded $\theta$ and Novikov's condition are not covered. -/)]
+  horizon-$T$ one; unbounded $\theta$ under Novikov's condition is `thm:novikov-girsanov`. -/)]
   MathFin.Btheta_isFilteredPreBrownian_predictable_of_bdd
+
+attribute [blueprint "thm:novikov-girsanov"
+  (title := "Girsanov's theorem under Novikov's condition")
+  (statement := /-- Let $\theta$ be predictable for the natural filtration of a Brownian motion $B$,
+  with $\int_0^T\theta^2\,ds < \infty$ almost surely and
+  $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$. Then
+  $Z_T = \exp(-\int_0^T\theta\,dB - \tfrac12\int_0^T\theta^2\,ds)$ has $\mathbb{E}Z_T = 1$
+  (`integral_contDoleansExp_eq_one_of_novikov`), and under $Q = Z_T\,\mu$ the process $B^\theta$,
+  a modification of $B + \int_0^{\cdot}\theta\,ds$, is Brownian on $[0,T]$: zero start,
+  $\mathcal{N}(0,t-s)$ increments, each independent of $\mathcal{F}_s$. The bounded theorem is
+  the input, passed to the limit over the truncations of $\theta$. That $t \mapsto Z_t$ is a
+  martingale and the path continuity of $B^\theta$ are not stated. -/)]
+  MathFin.girsanov_of_novikov
+
+attribute [blueprint "thm:girsanov-continuous-emm"
+  (title := "Girsanov EMM from the Itô tower")
+  (statement := /-- Let $\theta$ be a market price of risk, predictable for the natural filtration
+  of a Brownian motion $B$, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
+  $Q = Z_T\,\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\theta$. Then
+  $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
+  $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
+  equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.
+  The martingale property is the exponential-martingale field of `thm:novikov-girsanov` at
+  $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
+  MathFin.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:sde-strong-solution"
   (title := "Existence and uniqueness of solutions of Lipschitz SDEs")

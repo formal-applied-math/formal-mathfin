@@ -70,6 +70,43 @@ filtration, at all times. `pricesGainsAtZero_self` is now derived through
 `pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
 exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
 (the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).
+### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
+
+`gir-emm-predictable-novikov` (benchmarks/girsanov_finance.json), `full`: `discounted_isEMM_of_novikov`
+(`MathFin/Pricing/Girsanov.lean`) advances #40 and delivers the blueprint node
+`thm:girsanov-continuous-emm`. For a market price of risk `θ` predictable for the natural filtration
+of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléans density of the Itô
+integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
+`Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
+the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
+`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`; the
+price is the exponential of the drift-corrected process, not the solution of an SDE with drift
+`r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
+
+### Girsanov's theorem under Novikov's condition (2026-12-10)
+
+`sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
+structure specification whose conclusion was a field is replaced by `girsanov_of_novikov`
+(`MathFin/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
+blueprint node `thm:novikov-girsanov`.
+
+Proved: for a pre-Brownian `B` with measurable coordinates and a predictable `θ` for its natural
+filtration with `∫₀ᵀθ² ds < ∞` almost surely and `𝔼 exp(½∫₀ᵀθ² ds) < ∞`, the density
+`Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` defines a probability measure `Q = Z_T·μ`, and
+`B^θ_u = B_u + ∫₀ᵘθ ds` (its adapted modification) is Brownian on `[0, T]` under `Q`: zero start,
+`N(0, t − s)` increments, `HasIndepIncrements`, and each increment independent of `𝓕_s`.
+
+The proof passes to the limit in the bounded predictable theorem over the truncations of `θ`, with
+no uniform moment bound: the densities of the truncations converge almost surely along a
+subsequence (`exists_subseq_ae_tendsto_clip`) and so in `L¹` (Scheffé), the drifts converge almost
+surely, and bounded continuous functions of the increments pass to the limit
+(`tendsto_setIntegral_mul_of_ae_tendsto`). The limit identity is turned back into
+`IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
+`isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
+
+Not proved: that `t ↦ Z_t` is a martingale; path continuity of `B^θ`; progressive `θ` that is not
+predictable. Novikov's condition is at the single horizon `T`. The bounded theorems are the input,
+not instances of this one.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 

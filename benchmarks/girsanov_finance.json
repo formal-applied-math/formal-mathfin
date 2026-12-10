@@ -220,6 +220,32 @@
       }
     },
     {
+      "id": "gir-emm-predictable-novikov",
+      "name": "The Girsanov Measure of a Predictable Market Price of Risk Is an Equivalent Martingale Measure",
+      "description": "For a market price of risk theta predictable for the natural filtration of a Brownian motion, with E exp(1/2 int_0^T theta^2 ds) finite, the measure Q = Z_T.mu with Z_T the Doleans density built from the Ito integral of theta is a probability measure equivalent to mu, and the discounted price S_0 exp(sigma B^theta_t - sigma^2 t/2), B^theta = B + int theta ds, stopped at T, is a Q-martingale for the natural filtration: Q is an equivalent martingale measure of the continuous-market frame at the horizon T. Not proved: that t -> Z_t is a martingale, and any path regularity of B^theta.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.Girsanov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFin MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIsometryAdapted\n  MathFin.ItoIntegralBrownian MathFin.ItoIntegralRiemannBridge MathFin.SimpleDoleansMoments\n  MathFin.ItoIntegralProcessContinuousModification MathFin.ItoIntegralLocalised\nopen Filter Topology\n\n/-- **Girsanov EMM for a predictable market price of risk.** Re-exports\n    `MathFin.discounted_isEMM_of_novikov`. -/\ntheorem emm_predictable_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}\n    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)\n    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)\n    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *\n      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (S_0 σ : ℝ) :\n    IsEMM (natFiltration hBmeas) μ\n      (fun (t : ℝ≥0) ω => S_0 * Real.exp\n        (σ * (B t ω + driftContinuousMod T hBmeas φ t ω) - σ ^ 2 * (t : ℝ) / 2)) T\n      (μ.withDensity fun ω =>\n        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) :=\n  discounted_isEMM_of_novikov hB hBmeas T hpred φ hφ hNov S_0 σ\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Girsanov change of measure / risk-neutral pricing under Novikov's condition (Saporito Ch 9; Shreve II Ch 5.2-5.4)",
+        "citations": [
+          {
+            "key": "Saporito",
+            "locator": "Ch 9"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Ch 5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, MathFin.discounted_isEMM_of_novikov in MathFin/Pricing/Girsanov.lean, on the exponential-martingale field of isExpQMartingale_of_novikov (MathFin/Probability/Brownian/Girsanov/NovikovGirsanov.lean) at a = sigma. Equivalence: the density is positive and a probability density (isProbabilityMeasure_withDensity_of_novikov). Martingale: the set-integral identity from the exponential martingale, integrability from the N(0,t) law of B^theta_t under Q, assembled by martingale_stopped_of_setIntegral_eq. HONEST SCOPE: theta predictable for the natural filtration of B, Novikov's condition at the single horizon T, the L2 class phi of theta fixed by hypothesis; martingale on [0,T] only; the martingale property of t -> Z_t and path continuity of B^theta are not stated; the price is the exponential of the drift-corrected process, so the physical drift r + sigma theta_t is by construction, not derived from an SDE."
+      }
+    },
+    {
       "id": "gir-thm-9.3.4",
       "name": "Martingale Representation Theorem (process form)",
       "description": "Corollary 9.3.4: every square-integrable martingale M on the Brownian filtration is its initial value plus an Itô integral process, M_t = M_0 + ∫₀ᵗ φ dB for every t ≤ T, with a predictable L² integrand φ.",

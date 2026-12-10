@@ -328,14 +328,6 @@ uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formu
 area = "probability/brownian"
 
 [[node]]
-label = "thm:girsanov-continuous-emm"
-title = "Girsanov EMM from the Itô tower"
-statement = "For bounded adapted θ, the Doléans–Dade exponential of −∫θ dB is a martingale and defines an equivalent measure under which B + ∫θ ds is Brownian, so that the continuous-time equivalent martingale measure is derived from the Itô integral and no longer from the Wald exponential alone."
-uses = ["thm:continuous-ftap", "thm:ito-formula-c2", "thm:esscher-tilt"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:ito-formula-2d"
 title = "Two-process Itô formula"
 statement = "For f of class C² in (t,x,y) and two Itô processes X and Y driven by one Brownian motion, f(t,X_t,Y_t) is an Itô process whose drift and diffusion are given by the Itô correction terms; the product case f = xy is already proved."
@@ -362,13 +354,6 @@ label = "thm:martingale-representation-vector"
 title = "Vector martingale representation"
 statement = "Every square-integrable martingale of the filtration of a d-dimensional Brownian motion is its initial value plus an Itô integral of a predictable d-dimensional integrand against the vector driver."
 uses = ["thm:martingale-representation"]
-area = "probability/brownian"
-
-[[node]]
-label = "thm:novikov-girsanov"
-title = "Novikov Girsanov for unbounded θ"
-statement = "If a progressively measurable θ satisfies Novikov's condition E[exp(½∫₀ᵀ θ² dt)] < ∞, then the Doléans–Dade exponential of −∫θ dB is a true martingale and Girsanov's theorem holds for θ."
-uses = ["thm:girsanov-continuous-emm"]
 area = "probability/brownian"
 
 [[node]]
