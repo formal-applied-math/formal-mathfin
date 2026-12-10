@@ -191,7 +191,7 @@ theorem reflectedEndpoint_tail (hB : IsBrownianReal B μ)
   have he : {ω | a ≤ reflectedEndpoint hc T ω} =ᵐ[μ]
       {ω | ∃ t ≤ T, a ≤ reverse B T t ω} := by
     filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
-    exact propext (le_reflectedEndpoint_iff hc T hω a)
+    exact le_reflectedEndpoint_iff hc T hω a
   have hrev := reverse_brownian hB T
   have h1 : μ {ω | ∃ t ≤ T, a ≤ reverse B T t ω} = 2 * μ {ω | a ≤ reverse B T T ω} :=
     hrev.reflection_principle ha
@@ -217,7 +217,7 @@ theorem reflectedEndpoint_hasLaw (hB : IsBrownianReal B μ) (hm : ∀ t, Measura
   apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)).mp
   change (μ.map (reflectedEndpoint hc T)).real (Ici a) = _
   rw [map_measureReal_apply hmeas measurableSet_Ici]
-  change μ.real {ω | a ≤ reflectedEndpoint hc T ω} = _
+  change μ.real {ω | a ≤ reflectedEndpoint hc T ω} = ((gaussianReal 0 T).map abs).real (Ici a)
   by_cases ha : 0 < a
   · rw [reflectedEndpoint_tail hB hc T ha, gaussianReal_map_abs_real_Ici ha]
   · have ha' : a ≤ 0 := le_of_not_gt ha

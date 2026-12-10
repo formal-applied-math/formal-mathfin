@@ -117,12 +117,16 @@ theorem tendsto_riemann_byParts {β g g' : ℝ → ℝ} (hβ : Continuous β)
       ⟨hk0.1.trans hs.1, hs.2.trans hk1.2⟩
     have hA : β (u k) * (g (u (k + 1)) - g (u k)) - ∫ s in u k..u (k + 1), g' s * β s =
         ∫ s in u k..u (k + 1), g' s * (β (u k) - β s) := by
-      rw [hgd k, ← intervalIntegral.integral_const_mul,
-        ← intervalIntegral.integral_sub ((by fun_prop : Continuous _).intervalIntegrable _ _)
-          ((hg'.mul hβ).intervalIntegrable _ _)]
+      have h1 : IntervalIntegrable (fun s ↦ β (u k) * g' s) volume (u k) (u (k + 1)) :=
+        (continuous_const.mul hg').intervalIntegrable _ _
+      have h2 : IntervalIntegrable (fun s ↦ g' s * β s) volume (u k) (u (k + 1)) :=
+        (hg'.mul hβ).intervalIntegrable _ _
+      rw [hgd k, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub h1 h2]
       refine intervalIntegral.integral_congr fun s _ ↦ ?_
       simp only
       ring
+    have habs : |u (k + 1) - u k| = h := by
+      rw [hustep, add_sub_cancel_left, abs_of_nonneg hh0]
     have hAb : |β (u k) * (g (u (k + 1)) - g (u k)) - ∫ s in u k..u (k + 1), g' s * β s| ≤
         C * e * h := by
       rw [hA, ← Real.norm_eq_abs]
@@ -137,15 +141,15 @@ theorem tendsto_riemann_byParts {β g g' : ℝ → ℝ} (hβ : Continuous β)
             rw [hustep] at this
             linarith
           rw [norm_mul]
-          exact mul_le_mul (hC s hs') (by rw [← Real.dist_eq]; exact hd.le) (norm_nonneg _) hC0)
-      rwa [hustep, add_sub_cancel_left, abs_of_nonneg hh0] at this
+          exact mul_le_mul (hC s hs') (by rw [Real.norm_eq_abs, ← Real.dist_eq]; exact hd.le) (norm_nonneg _) hC0)
+      rwa [habs] at this
     have hΔg : |g (u (k + 1)) - g (u k)| ≤ C * h := by
       rw [hgd k, ← Real.norm_eq_abs]
       have := intervalIntegral.norm_integral_le_of_norm_le_const (a := u k) (b := u (k + 1))
         (C := C) (f := g') (fun s hs ↦ by
           rw [Set.uIoc_of_le (hle k)] at hs
           exact hC s (hsub s ⟨hs.1.le, hs.2⟩))
-      rwa [hustep, add_sub_cancel_left, abs_of_nonneg hh0] at this
+      rwa [habs] at this
     have hΔβ : |β (u (k + 1)) - β (u k)| ≤ e := by
       have := hδβ _ hk1 _ hk0 (by
         rw [Real.dist_eq, hustep, add_sub_cancel_left, abs_of_nonneg hh0]; exact hhδ)
@@ -153,8 +157,7 @@ theorem tendsto_riemann_byParts {β g g' : ℝ → ℝ} (hβ : Continuous β)
       exact this.le
     calc _ ≤ |β (u k) * (g (u (k + 1)) - g (u k)) - ∫ s in u k..u (k + 1), g' s * β s| +
           |(g (u (k + 1)) - g (u k)) * (β (u (k + 1)) - β (u k))| := by
-          rw [neg_sub_left]
-          exact (abs_sub _ _).trans_eq (by rw [abs_neg, ← abs_neg (_ - _), neg_neg] <;> ring_nf)
+          exact (abs_sub _ _).trans_eq (by rw [abs_neg])
       _ ≤ C * e * h + C * h * e := by
           rw [abs_mul]
           exact add_le_add hAb (mul_le_mul hΔg hΔβ (abs_nonneg _) (by positivity))
@@ -229,7 +232,7 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     refine ae_of_all _ fun ω ↦ ?_
     have hβ : Continuous fun x : ℝ ↦ B x.toNNReal ω := (hBc ω).comp continuous_real_toNNReal
     have h := tendsto_riemann_byParts hβ hg hg' t
-    simp only [Real.toNNReal_coe] at h
+    simp only [Real.toNNReal_coe, Real.toNNReal_zero] at h
     refine h.congr fun n ↦ ?_
     refine (Finset.sum_congr rfl fun k hk ↦ ?_).symm
     have hkn : unifPart t n k ≤ t := unifPart_le_T (Finset.mem_range.1 hk).le
