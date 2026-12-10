@@ -324,20 +324,22 @@ theorem antitone_indicatorKernel : Antitone indicatorKernel := by
   simp only [indicatorKernel]
   split_ifs <;> first | exact le_rfl | (exfalso; linarith) | norm_num
 
+theorem injective_natCast_fin3 : Function.Injective fun i : Fin 3 ↦ ((i : ℕ) : ℝ) :=
+  Nat.cast_injective.comp Fin.val_injective
+
 /-- **A certified round-trip manipulation**: with the propagator `1_{[0, 1]}`, buying one unit at
 time `0`, selling two at time `1` and buying one at time `2` closes the position and costs `-1`:
 the trader is paid `1` in expectation. -/
 theorem impactCost_indicator_roundTrip :
     impactCost indicatorKernel (fun i : Fin 3 ↦ ((i : ℕ) : ℝ)) ![1, -2, 1] = -1 := by
-  rw [impactCost_eq_half_quadForm _ (Nat.cast_injective.comp Fin.val_injective)]
+  rw [impactCost_eq_half_quadForm _ injective_natCast_fin3]
   simp [propagatorMatrix, dotProduct, mulVec, Fin.sum_univ_three, indicatorKernel] <;> norm_num
 
 /-- **Nonincreasing propagators can admit round-trip manipulation**: `1_{[0, 1]}` is nonincreasing
 and nonnegative, yet it admits a round trip of negative cost. -/
 theorem not_noRoundTripManipulation_indicator : ¬ NoRoundTripManipulation indicatorKernel := by
   intro h
-  have := h 3 (fun i : Fin 3 ↦ ((i : ℕ) : ℝ)) (Nat.cast_injective.comp Fin.val_injective)
-    ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
+  have := h 3 (fun i : Fin 3 ↦ ((i : ℕ) : ℝ)) injective_natCast_fin3 ![1, -2, 1] (by norm_num [Fin.sum_univ_three])
   rw [impactCost_indicator_roundTrip] at this
   norm_num at this
 
