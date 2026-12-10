@@ -55,7 +55,8 @@ theorem IsPricingMeasure.price_europeanCall_le_of_integrable_rpow (hQ : M.IsPric
     (hN : M.IsMoneyMarket r) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω) {p : ℝ} (hp : 0 < p)
     (hint : Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q) {K : ℝ} (hK : 0 < K) :
     M.price Q (europeanCall K T) ≤
-      Real.exp (-r * T) * ∫ ω, M.asset () T ω ^ (1 + p) ∂Q * Real.exp (-p * Real.log K) := by
+      Real.exp (-r * T) * (∫ ω, M.asset () T ω ^ (1 + p) ∂Q) * Real.exp (-p * Real.log K) := by
+  have := hQ.isProb
   have hY : Integrable (M.asset () T) Q := hQ.integrable_asset_of_numeraire_exp hN
   have hKp : 0 < K ^ p := Real.rpow_pos_of_pos hK p
   have hpt (s : ℝ) (hs : 0 ≤ s) : max (s - K) 0 ≤ s ^ (1 + p) / K ^ p := by
@@ -91,7 +92,7 @@ theorem IsPricingMeasure.eventually_impliedVol_sq_le (hQ : M.IsPricingMeasure T 
     (hint : Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q) {β : ℝ} (hβ : leeSlope p < β) :
     ∀ᶠ K in atTop, I K ^ 2 * T ≤
       β * (Real.log (K / M.price Q (.pay T (.obs () T))) - r * T) :=
-  eventually_impliedVol_sq_le hS (NNReal.coe_pos.2 hT) hp hI
+  MathFin.eventually_impliedVol_sq_le hS (NNReal.coe_pos.2 hT) hp hI
     ((eventually_gt_atTop 0).mono fun K hK ↦
       hQ.price_europeanCall_le_of_integrable_rpow hN hnn hp hint hK) hβ
 
