@@ -24,12 +24,10 @@ Limit theorems for the quantile layer of `Probability/Laws/Quantile.lean`.
   supplies the strictness `α < F(x)` for `x > q` that the half above needs.
 * **Quantiles are continuous along almost-sure convergence.** If `X n → Y` almost surely and the
   `α`-quantile `q` of `Y` is *strict*, meaning `α < P(Y ≤ x)` for every `x > q`, then the
-  `α`-quantiles of the `X n` converge to `q` (`tendsto_quantile_of_tendsto_ae`). The half below `q`
-  needs nothing: there `P(Y ≤ x) < α` by the Galois connection, and continuity of `P` along the
-  decreasing events `⋃_{n ≥ N} {X n ≤ x}` pushes the strict inequality onto the `X n`. The half
-  above `q` runs the same argument with the increasing events `⋂_{n ≥ N} {X n ≤ x}`, and it is
-  where strictness enters: across a flat stretch of the limit CDF at level `α` the quantiles of the
-  `X n` are free to oscillate.
+  `α`-quantiles of the `X n` converge to `q` (`tendsto_quantile_of_tendsto_ae`). Strictness is
+  exactly continuity of the quantile function of `Y` at `α` (`continuousAt_quantile_iff`), and
+  almost-sure convergence implies convergence in distribution, so this is the previous item. Across
+  a flat stretch of the limit CDF at level `α` the quantiles of the `X n` are free to oscillate.
 * **Glivenko–Cantelli.** For pairwise independent, identically distributed `εᵢ` with law `μ`,
   almost surely the empirical CDF `x ↦ (1/m) #{i < m | εᵢ ≤ x}` converges to `cdf μ` uniformly on
   `ℝ` (`tendstoUniformly_empiricalCDF_ae`), whether or not `μ` has atoms. The Monte Carlo strong
@@ -75,61 +73,6 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Set Filter Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-
-/-! ### Quantiles along almost-sure convergence -/
-
-/-- **Quantiles converge along almost-sure convergence.** If `X n → Y` almost surely and the
-`α`-quantile of `Y` is strict (`α < P(Y ≤ x)` for every `x` above it), then the `α`-quantiles of the
-laws of the `X n` converge to the `α`-quantile of the law of `Y`. -/
-theorem tendsto_quantile_of_tendsto_ae [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
-    (hX : ∀ n, AEMeasurable (X n) P) (hY : AEMeasurable Y P)
-    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) {α : ℝ} (hα : α ∈ Ioo 0 1)
-    (hstrict : ∀ x, quantile (P.map Y) α < x → α < cdf (P.map Y) x) :
-    Tendsto (fun n ↦ quantile (P.map (X n)) α) atTop (𝓝 (quantile (P.map Y) α)) := by
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
-  · -- below the quantile: `P(Y ≤ a) < α`, and the events `⋃_{n ≥ N} {X n ≤ a}` decrease into
-    -- `{Y ≤ a}` up to a null set
-    rw [lt_quantile_iff hα, cdf_map_eq_measureReal hY, measureReal_def] at ha
-    have hYa := (ENNReal.lt_ofReal_iff_toReal_lt (measure_ne_top _ _)).2 ha
-    let B : ℕ → Set Ω := fun N ↦ ⋃ n ≥ N, X n ⁻¹' Iic a
-    have hB : Antitone B := fun N M hNM ω hω ↦ by
-      obtain ⟨n, hn, h⟩ := mem_iUnion₂.1 hω
-      exact mem_iUnion₂.2 ⟨n, hNM.trans hn, h⟩
-    have hBlim := tendsto_measure_iInter_atTop (fun N ↦ .iUnion fun n ↦ .iUnion fun _ ↦
-      (hX n).nullMeasurableSet_preimage measurableSet_Iic) hB ⟨0, measure_ne_top _ _⟩
-    have hinter : P (⋂ N, B N) ≤ P (Y ⁻¹' Iic a) := by
-      refine measure_mono_ae <| hlim.mono fun ω hω hmem ↦ ?_
-      change Y ω ≤ a
-      by_contra! h
-      obtain ⟨N, hN⟩ := eventually_atTop.1 (hω.eventually (lt_mem_nhds h))
-      obtain ⟨n, hn, hle⟩ := mem_iUnion₂.1 (mem_iInter.1 hmem N)
-      exact (hN n hn).not_ge hle
-    obtain ⟨N, hN⟩ := (hBlim.eventually (gt_mem_nhds (hinter.trans_lt hYa))).exists
-    filter_upwards [eventually_ge_atTop N] with n hn
-    rw [lt_quantile_iff hα, cdf_map_eq_measureReal (hX n), measureReal_def,
-      ← ENNReal.lt_ofReal_iff_toReal_lt (measure_ne_top _ _)]
-    exact (measure_mono fun ω h ↦ mem_iUnion₂.2 ⟨n, hn, h⟩).trans_lt hN
-  · -- above the quantile: take `q < c < b' < b`; strictness gives `α < P(Y ≤ c)`, and the events
-    -- `⋂_{n ≥ N} {X n ≤ b'}` increase to a set containing `{Y ≤ c}` up to a null set
-    obtain ⟨b', hqb', hb'b⟩ := exists_between hb
-    obtain ⟨c, hqc, hcb'⟩ := exists_between hqb'
-    have hYc := hstrict c hqc
-    rw [cdf_map_eq_measureReal hY, measureReal_def] at hYc
-    have hYc' := (ENNReal.ofReal_lt_iff_lt_toReal hα.1.le (measure_ne_top _ _)).2 hYc
-    let A : ℕ → Set Ω := fun N ↦ ⋂ n ≥ N, X n ⁻¹' Iic b'
-    have hA : Monotone A := fun N M hNM ω hω ↦
-      mem_iInter₂.2 fun n hn ↦ mem_iInter₂.1 hω n (hNM.trans hn)
-    have hunion : P (Y ⁻¹' Iic c) ≤ P (⋃ N, A N) := by
-      refine measure_mono_ae <| hlim.mono fun ω hω (hYω : Y ω ≤ c) ↦ ?_
-      obtain ⟨N, hN⟩ := eventually_atTop.1 (hω.eventually (gt_mem_nhds (hYω.trans_lt hcb')))
-      exact mem_iUnion.2 ⟨N, mem_iInter₂.2 fun n hn ↦ (hN n hn).le⟩
-    obtain ⟨N, hN⟩ :=
-      ((tendsto_measure_iUnion_atTop hA).eventually (lt_mem_nhds (hYc'.trans_le hunion))).exists
-    filter_upwards [eventually_ge_atTop N] with n hn
-    refine lt_of_le_of_lt ((quantile_le_iff hα).2 ?_) hb'b
-    rw [cdf_map_eq_measureReal (hX n), measureReal_def]
-    exact ((ENNReal.ofReal_lt_iff_lt_toReal hα.1.le (measure_ne_top _ _)).1
-      (hN.trans_le (measure_mono fun ω hω ↦ mem_iInter₂.1 hω n hn))).le
 
 /-! ### Quantiles along convergence in distribution -/
 
@@ -192,6 +135,23 @@ theorem tendsto_quantile_of_tendstoInDistribution {ι : Type*} {L : Filter ι} {
   tendsto_quantile_of_tendsto_probabilityMeasure
     (μs := fun i ↦ ⟨(Q i).map (X i), inferInstance⟩) (μ := ⟨P.map Z, inferInstance⟩)
     h.tendsto hα hq
+
+/-! ### Quantiles along almost-sure convergence -/
+
+/-- **Quantiles converge along almost-sure convergence.** If `X n → Y` almost surely and the
+`α`-quantile of `Y` is strict (`α < P(Y ≤ x)` for every `x` above it), then the `α`-quantiles of the
+laws of the `X n` converge to the `α`-quantile of the law of `Y`. Strictness is continuity of the
+quantile function at `α` (`continuousAt_quantile_iff`), and almost-sure convergence is convergence
+in probability, hence in distribution. -/
+theorem tendsto_quantile_of_tendsto_ae [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {Y : Ω → ℝ}
+    (hX : ∀ n, AEMeasurable (X n) P) (hY : AEMeasurable Y P)
+    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) {α : ℝ} (hα : α ∈ Ioo 0 1)
+    (hstrict : ∀ x, quantile (P.map Y) α < x → α < cdf (P.map Y) x) :
+    Tendsto (fun n ↦ quantile (P.map (X n)) α) atTop (𝓝 (quantile (P.map Y) α)) :=
+  tendsto_quantile_of_tendstoInDistribution (Q := fun _ ↦ P)
+    ((tendstoInMeasure_of_tendsto_ae (fun n ↦ (hX n).aestronglyMeasurable) hlim
+      ).tendstoInDistribution_of_aemeasurable hX hY) hα
+    ((continuousAt_quantile_iff hα).2 hstrict)
 
 /-! ### The strong law for the empirical CDF -/
 
