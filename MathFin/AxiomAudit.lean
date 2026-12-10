@@ -4258,3 +4258,8 @@ Quot.sound] -/
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.measureReal_oneFactorPD_le
+
+/-- info: 'MathFin.oneFactor_measureReal_iInter_default_of_thresholds' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.oneFactor_measureReal_iInter_default_of_thresholds

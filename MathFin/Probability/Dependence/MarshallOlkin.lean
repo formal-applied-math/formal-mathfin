@@ -523,13 +523,19 @@ theorem covariance_marshallOlkin (hrate : ∀ i, 0 < rate i)
       le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
         ⊆ {ω | min (T 0 ω) (T 2 ω) ≤ s} from fun ω h ↦ h.1)).trans_eq (hP₁ s hs))
         measureReal_nonneg
-    simp [hF, this, hP₁ s hs]
+    change P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+      - P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0
+    rw [this, hP₁ s hs]
+    ring
   have hF₂ : ∀ s t, t < 0 → F (s, t) = 0 := fun s t ht ↦ by
     have : P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t} = 0 :=
       le_antisymm ((measureReal_mono (show {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
         ⊆ {ω | min (T 1 ω) (T 2 ω) ≤ t} from fun ω h ↦ h.2)).trans_eq (hP₂ t ht))
         measureReal_nonneg
-    simp [hF, this, hP₂ t ht]
+    change P.real {ω | min (T 0 ω) (T 2 ω) ≤ s ∧ min (T 1 ω) (T 2 ω) ≤ t}
+      - P.real {ω | min (T 0 ω) (T 2 ω) ≤ s} * P.real {ω | min (T 1 ω) (T 2 ω) ≤ t} = 0
+    rw [this, hP₂ t ht]
+    ring
   have hF₃ : ∀ s t, 0 ≤ s → 0 ≤ t → F (s, t) =
       Real.exp (-((rate 0 + rate 2) * s) - (rate 1 + rate 2) * t) *
         (Real.exp (rate 2 * min s t) - 1) := fun s t hs ht ↦

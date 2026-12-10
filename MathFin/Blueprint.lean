@@ -207,6 +207,7 @@ import MathFin.Risk.EntropicRisk
 import MathFin.Risk.LawInvariance
 import MathFin.Risk.ComponentVaR
 import MathFin.Risk.ContractRisk
+import MathFin.Risk.Credit.OneFactorCopula
 import MathFin.Risk.Credit.OneFactorMerton
 import MathFin.Risk.Credit.TrancheLeg
 import MathFin.Risk.Credit.VasicekIRB
@@ -2896,6 +2897,22 @@ attribute [blueprint "thm:large-pool-loss"
   the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as
   weak convergence of the laws. -/)]
   MathFin.measureReal_oneFactorPD_le
+
+attribute [blueprint "thm:one-factor-copula-default"
+  (title := "One-factor Gaussian copula default")
+  (statement := /-- In the one-factor Gaussian model, a name defaults when its latent variable
+  $\sqrt\rho F + \sqrt{1-\rho}\,\varepsilon_i$ falls below a threshold $c_i$, and its default
+  probability given the factor is $p(F) = \Phi((c_i - \sqrt\rho F)/\sqrt{1-\rho})$. The vector
+  $(F, \varepsilon_1, \dots, \varepsilon_n)$ of independent standard normals has the law
+  `stdNormalFactors` of the Gaussian factor copula (`hasLaw_factors_stdNormalFactors`), and the
+  probability that all names default is $\int \prod_i \Phi((c_i - \sqrt\rho x)/\sqrt{1-\rho})\,
+  d\mathcal N(0,1)(x)$ for any thresholds (`oneFactor_measureReal_iInter_default_of_thresholds`).
+  Zero-recovery limits extend to a common recovery by rescaling the tranche
+  (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`), and two obligors' joint
+  rating migration is the bivariate normal mass of the product of their buckets, with the two
+  migration rows as marginals (`sum_jointMigration_right`). Weak convergence of the loss laws and
+  the Heaviside limit at $\rho \to 1$ are not stated. -/)]
+  MathFin.oneFactor_measureReal_iInter_default_of_thresholds
 
 attribute [blueprint "thm:aave-liquidation-kmv"
   (title := "Liquidation of a lending position is Merton default")

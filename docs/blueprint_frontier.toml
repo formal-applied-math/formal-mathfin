@@ -123,15 +123,6 @@ area = "valuation/default"
 family = "default"
 
 [[node]]
-label = "thm:one-factor-copula-default"
-title = "One-factor Gaussian copula default"
-statement = "In the one-factor Gaussian copula, a name defaults when its latent variable falls below a threshold c, and its default probability conditional on the common factor M is p(M) = Φ((c − √ρ M)/√(1 − ρ)); the joint law, heterogeneous thresholds, recovery and rating migration are built on this."
-uses = ["def:gaussian-factor-copula", "def:standard-normal-cdf", "thm:large-portfolio-limit"]
-core = ["mf-one-factor-copula-joint-default"]
-area = "risk/credit"
-family = "default"
-
-[[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
 statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
