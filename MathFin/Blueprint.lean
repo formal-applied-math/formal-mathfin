@@ -10,6 +10,8 @@ import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFin.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFin.Probability.Brownian.Ito.Filtered.CommonIntegral
+import MathFin.Probability.Brownian.Ito.Filtered.BrownianFamily
+import MathFin.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFin.Probability.Martingales.BracketCompensator
 import MathFin.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFin.Probability.Discrete.DiscreteIto
@@ -480,6 +482,19 @@ attribute [blueprint "thm:ito-formula-c2"
   motion and a finite horizon $[0,T]$; the multi-dimensional formula and jumps are not
   covered. -/)]
   MathFin.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
+
+attribute [blueprint "thm:ito-formula-2d"
+  (title := "Two-process Itô formula")
+  (uses := ["thm:ito-formula-c2"])
+  (statement := /-- For $X = x_0 + \int b\,ds + \int \sigma\,dB$ and $Y = y_0 + \int c\,ds + \int
+  \tau\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$
+  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost
+  surely for every $t \in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \int_0^t (f_t + f_x b +
+  f_y c + \tfrac12 f_{xx}\sigma^2 + f_{xy}\sigma\tau + \tfrac12 f_{yy}\tau^2)\,ds + \bigl(\int
+  (f_x\sigma + f_y\tau)\,dB\bigr)_t$; the cross term $\sigma\tau$ is derived. One driver, the
+  natural filtration; the formula for a finite state driven by a Brownian family on one
+  filtration is `ito_formula` and `ito_formula_localised`. -/)]
+  MathFin.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -2919,3 +2934,13 @@ attribute [blueprint "thm:lundberg-ruin-bound"
   hypotheses of the embedded walk, the probability that the surplus is negative at some time is at
   most $e^{-Ru}$. -/)]
   MathFin.cramerLundberg_ruin_le
+
+attribute [blueprint "def:brownian-family"
+  (title := "Independent Brownian family on a filtration")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For an index set $J$, a Brownian family on a filtration $\mathcal F$ is a family
+  $(B_j)_{j\in J}$ of real Brownian motions, each adapted to $\mathcal F$, jointly independent as
+  paths, whose increments after any time $s$, all members at once, are independent of
+  $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
+  correlated-noise and Heston modules is the family on two members. -/)]
+  MathFin.FilteredIto.CommonNoise.IsBrownianFamily

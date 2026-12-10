@@ -336,13 +336,6 @@ area = "valuation/diffusions"
 family = "diffusions"
 
 [[node]]
-label = "thm:ito-formula-2d"
-title = "Two-process Itô formula"
-statement = "For f of class C² in (t,x,y) and two Itô processes X and Y driven by one Brownian motion, f(t,X_t,Y_t) is an Itô process whose drift and diffusion are given by the Itô correction terms; the product case f = xy is already proved."
-uses = ["thm:ito-formula-c2", "thm:ito-product-rule"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:ito-integral-martingale"
 title = "General-integrand Itô process is a martingale"
 statement = "For a general predictable L² integrand φ, the process t ↦ ∫₀ᵗ φ dB is a Martingale in Mathlib's sense, adapted and square-integrable, and composes with the library's self-financing guards."
@@ -588,13 +581,6 @@ label = "thm:sde-continuous-solution"
 title = "Continuous strong solutions on every horizon"
 statement = "For Lipschitz b and σ and every horizon T, the Picard fixed point of dX = b(X)dt + σ(X)dB has a continuous adapted representative that solves the equation pathwise, and any two such solutions are indistinguishable."
 uses = ["thm:sde-strong-solution"]
-area = "probability/brownian"
-
-[[node]]
-label = "def:brownian-family"
-title = "Independent Brownian family on a filtration"
-statement = "For an index set J, a Brownian family on a filtration ℱ is a family (B_j)_{j ∈ J} of real Brownian motions, each adapted to ℱ, jointly independent as paths, whose increments after any time s, all members at once, are independent of ℱ_s; each member is then a filtered Brownian motion, and the two-member case is the independent pair under the correlated-noise and Heston modules (the shape of BrownianFiltration in Anoop R. Menon's MindFormal)."
-uses = ["def:brownian-motion"]
 area = "probability/brownian"
 
 [[node]]

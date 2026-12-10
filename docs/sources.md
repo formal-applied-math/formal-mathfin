@@ -57,6 +57,17 @@ statements as corollaries. The discrete-time inequality `maximal_ineq_Lp` and th
 Brownian bound `E[sup_{s ≤ t} B_s²] ≤ 4t` are now instances of it. MindFormal in turn carries a
 ported copy of this library for its Itô integral.
 
+His `BrownianFiltration` (independent Brownian motions on one filtration, with the joint future
+increments independent of the past) is ported as `IsBrownianFamily`
+(`MathFin/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
+and the independent pair is the family on `Fin 2`. His finite-state Itô formula
+(`finiteRowIto_boundedGradient`) is the model of `CommonIto.ito_formula`, Itô's formula for a
+finite state driven by the family (drift plus `∑ⱼ ∫ bⁱʲ dBⱼ`, correction
+`½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`), and his `localizedRowIto`, a cutoff of the test function stopped where the
+state leaves a ball, is the model of `ito_formula_localised` (`CommonItoLocal.lean`). Argument
+ported, encodings not: the library's exit time, Itô integrals and `ItoProc` replace his row
+structures. The modules that carry his argument name him in `Authors:`.
+
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
 Paul Bilokon, *The Contract Is Not the Model: Proof-Carrying Exotic Derivatives
