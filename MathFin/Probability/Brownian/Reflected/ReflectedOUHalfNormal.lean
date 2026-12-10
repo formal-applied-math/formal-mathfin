@@ -103,7 +103,7 @@ theorem lift_samplePath (ν G : ℝ) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
     H.coe_nonneg r = _
   have hv : (samplePath (drive_continuous G hBc) H ω).IccExtend H.coe_nonneg r =
       samplePath (drive_continuous G hBc) H ω ⟨r, hrH⟩ :=
-    Set.IccExtend_val H.coe_nonneg _ ⟨r, hrH⟩
+    Set.IccExtend_val H.coe_nonneg (samplePath (drive_continuous G hBc) H ω) ⟨r, hrH⟩
   rw [hv]
   have he : (⟨r, hr.1⟩ : ℝ≥0) = r.toNNReal := (Real.toNNReal_of_nonneg hr.1).symm
   simp only [samplePath, drive, ContinuousMap.coe_mk, he]
