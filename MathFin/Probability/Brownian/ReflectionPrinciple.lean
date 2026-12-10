@@ -561,13 +561,12 @@ section Main
 /-- The probability that a pre-Brownian motion sits at a level `a` at time `t` is zero when
 `a > 0`; hence `P(a ≤ B_t) = P(a < B_t)`. -/
 lemma BrownianReflection.measure_Ici_eq_Ioi_of_pos (hX : IsPreBrownianReal X P) (t : ℝ≥0)
-    {a : ℝ} (ha : 0 < a) : P {ω | a ≤ X t ω} = P {ω | a < X t ω} :=
-  le_antisymm (calc
-    P {ω | a ≤ X t ω} ≤ P ({ω | a < X t ω} ∪ {ω | X t ω = a}) :=
-          measure_mono fun ω hω ↦ (lt_or_eq_of_le (show a ≤ X t ω from hω)).imp id Eq.symm
-      _ ≤ P {ω | a < X t ω} + P {ω | X t ω = a} := measure_union_le _ _
-      _ = P {ω | a < X t ω} := by rw [measure_level_eq_zero_of_pos hX t ha, add_zero])
-    (measure_mono fun ω hω ↦ (show a < X t ω from hω).le)
+    {a : ℝ} (ha : 0 < a) : P {ω | a ≤ X t ω} = P {ω | a < X t ω} := by
+  refine le_antisymm ?_ (measure_mono fun ω hω ↦ (show a < X t ω from hω).le)
+  calc P {ω | a ≤ X t ω} ≤ P ({ω | a < X t ω} ∪ {ω | X t ω = a}) :=
+        measure_mono fun ω hω ↦ (lt_or_eq_of_le (show a ≤ X t ω from hω)).imp id Eq.symm
+    _ ≤ P {ω | a < X t ω} + P {ω | X t ω = a} := measure_union_le _ _
+    _ = P {ω | a < X t ω} := by rw [measure_level_eq_zero_of_pos hX t ha, add_zero]
 
 /-- **The joint reflection identity, for sections that are measurable.** -/
 theorem BrownianReflection.reflection_inter_of_measurable (hB : IsBrownianReal X P)
@@ -620,7 +619,8 @@ theorem BrownianReflection.reflection_of_measurable (hB : IsBrownianReal X P)
     simp only [Set.mem_diff, Set.mem_setOf_eq, not_lt]
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨⟨t, le_rfl, h⟩, h⟩⟩
   have h := measure_inter_add_diff
-    {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} (μ := P) (measurableSet_lt (hm t) measurable_const)
+    {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} (μ := P)
+    (measurableSet_lt (hm t) measurable_const : MeasurableSet {ω | X t ω < a})
   have h2a : 2 * a - a = a := by ring
   rw [hdiff, reflection_inter_of_measurable hB hm ha le_rfl, h2a] at h
   rw [← h, ← measure_Ici_eq_Ioi_of_pos hB.toIsPreBrownianReal t ha, two_mul]
