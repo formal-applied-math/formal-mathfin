@@ -1261,6 +1261,69 @@
       }
     },
     {
+      "id": "sc-levy-integral-mean-zero",
+      "name": "Compensated-Poisson Integral: Mean Zero and Conditionally Mean-Zero Increments",
+      "description": "The compensated-Poisson (Ito-Levy) integral has mean zero on the whole L2 closure of the marked simple integrands, E[itoLevyIntegralL2 N H] = 0, and for a marked simple integrand whose boxes all start at or after s its conditional expectation given the PRM past filtration F_s is zero. Proved for the simple integrands and extended to the closure by continuity of the expectation functional on L2(P). Does not construct the integral as a process in time or prove the martingale property of the closure-level integral (that needs the time truncation of a general integrand).",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Jumps.PoissonCompensatedMartingale\n\nopen MeasureTheory ProbabilityTheory\n\n/-- **The compensated-Poisson integral has mean zero, with conditionally mean-zero increments.**\n\n    For a Poisson random measure `N` with mark-intensity `ν`, every `H` in the `L²` closure of the\n    marked simple integrands has `𝔼[∫ H dÑ] = 0` (the integral is the CLM `itoLevyIntegralL2`);\n    and for a marked simple integrand `V` all of whose boxes start at or after `s`, the integral\n    has zero conditional expectation given the past `𝓕_s = N.pastFiltration s`.\n\n    Real derivation in `MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean`: each term\n    `φ_b · Ñ((s_b,t_b] × A_b)` is a past-adapted factor times a fresh compensated increment, so\n    independent of it with mean zero; the closure statement is the continuity of `f ↦ 𝔼[f]` on\n    `L²(P)` plus density of the simple integrands. -/\ntheorem levy_integral_mean_zero\n    {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n    (N : MathFin.PoissonRandomMeasure P ν)\n    (H : MathFin.levyClosure N) :\n    (∫ ω, MathFin.itoLevyIntegralL2 N H ω ∂P = 0) ∧\n    (∀ (V : MathFin.levySimpleModule N) (s : ℝ), (∀ b ∈ V.1.support, s ≤ b.1) →\n      P[MathFin.intSum N V | N.pastFiltration s] =ᵐ[P] 0) :=\n  ⟨MathFin.integral_itoLevyIntegralL2_eq_zero N H,\n    fun V _ hs => MathFin.condExp_intSum_eq_zero N V hs⟩\n"
+      },
+      "metadata": {
+        "reference": "Applebaum 2009, Thm 4.2.3",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "Thm 4.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full for the two statements made. (1) E[int H dNtilde] = 0 for every H in levyClosure N: each simple term phi_b * Ntilde(box b) has phi_b adapted at the box start, hence independent of the fresh increment (adapted_indepFun_compensated) of mean zero; the continuous functional f -> <1, f> = E[f] on L2(P) vanishes on the dense range of the elementary integral, so on the closure (DenseRange.induction_on, with itoLevyIntegralL2 agreeing with intAssembly on simple integrands). (2) For a simple V with every box start >= s, P[intSum V | F_s] = 0 a.e., by the set-integral characterisation of conditional expectation: against an F_s event F the product 1_F phi_b is still adapted at the box start. Declared scope limit: the conditional statement is for marked simple integrands only (the time-truncated closure-level martingale, which needs splitting boxes at s and t, is not proved), and no process in t is built. Not a definitional rfl. Axioms: only [propext, Classical.choice, Quot.sound]."
+      }
+    },
+    {
+      "id": "sc-levy-jump-qv",
+      "name": "Realized Jump Quadratic Variation of the Compensated-Poisson Integral",
+      "description": "For a marked simple integrand V, the realized jump quadratic variation [int V dNtilde](omega) = int H(omega,z)^2 dN(omega)(z) (the sum of squared jumps along a path) has expectation equal to E[(int V dNtilde)^2], and its difference from the predictable quadratic variation int H(omega,.)^2 dnuhat has mean zero. Over the whole time horizon (no time cutoff T), for marked simple integrands only; not stated for the L2 closure and the compensated-martingale property of the difference is only its zero mean.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Jumps.PoissonCompensatedJumpQV\n\nopen MeasureTheory ProbabilityTheory\n\n/-- **Realized jump quadratic variation of the compensated-Poisson integral.**\n\n    For a marked simple integrand `V` with integrand function `H(ω, z) = ∑_b φ_b(ω) 𝟙_{box b}(z)`,\n    the realized quadratic variation `[∫ V dÑ](ω) = ∫ H(ω, z)² dN(ω)(z)` has the isometry value in\n    mean, `𝔼[[∫ V dÑ]] = 𝔼[(∫ V dÑ)²]`, and its difference from the predictable quadratic variation\n    `∫ H(ω, ·)² dν̂` has mean zero.\n\n    Real derivation in `MathFin/Probability/Jumps/PoissonCompensatedJumpQV.lean`: `H²` expands as a\n    double sum over boxes, `∫ H² dN(ω) = ∑_{a,b} φ_a φ_b N(box a ∩ box b)`, and each term has mean\n    `𝔼[φ_a φ_b] ν̂(box a ∩ box b)` by independence of the future count from the past; this is the\n    term-by-term value that `assembly_isometry` sums. -/\ntheorem levy_jump_qv\n    {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n    (N : MathFin.PoissonRandomMeasure P ν)\n    (V : MathFin.levySimpleModule N) :\n    (∫ ω, MathFin.jumpQV N V ω ∂P = ∫ ω, (MathFin.intSum N V ω) ^ 2 ∂P) ∧\n    (∫ ω, (MathFin.jumpQV N V ω\n        - ∫ z, (MathFin.embFun N V (ω, z)) ^ 2 ∂(MathFin.referenceIntensity ν)) ∂P = 0) :=\n  ⟨MathFin.integral_jumpQV_eq_integral_sq N V, MathFin.integral_jumpQV_sub_compensator N V⟩\n"
+      },
+      "metadata": {
+        "reference": "Applebaum 2009, Thm 4.2.3",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "Thm 4.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full for the two statements made, on marked simple integrands. jumpQV N V omega is defined as the N(omega)-integral of embFun^2, then shown a.s. equal to the double box sum sum_{a,b} phi_a phi_b N(box a cap box b) (counts a.s. finite). Each term has mean E[phi_a phi_b] nuhat(box a cap box b) because box a cap box b is a box after max(s_a,s_b), where phi_a phi_b is adapted, so independent of the future count (adapted_mul_count). The sum is the double sum of the isometry (pair_integral_eq, pair_embTerm_integral), whence E[jumpQV] = E[(int V dNtilde)^2] = int embFun^2 d(P x nuhat), and E[jumpQV - int embFun(omega,.)^2 dnuhat] = 0 by Fubini. Declared scope limit: whole-horizon QV (a finite horizon T is the same statement for an integrand supported in (0,T]); simple integrands only, no extension to the L2 closure; the difference is shown mean-zero, not proved a martingale in time. Not a definitional rfl. Axioms: only [propext, Classical.choice, Quot.sound]."
+      }
+    },
+    {
+      "id": "sc-levy-integral-martingale",
+      "name": "Compensated-Poisson Integral as a Martingale in Time",
+      "description": "For every H in the L2 closure of the marked simple integrands, the process t -> int_(0,t] H dNtilde (the slab integral levySlabIntegral N 0 t H, a strongly adapted representative) is a Mathlib Martingale for the past filtration of the Poisson random measure N; and for a marked simple integrand V the mean of the realized jump quadratic variation on (0,T], E[int_(0,T]xE H^2 dN], equals E[(int_(0,T] V dNtilde)^2]. The quadratic variation is stated for simple integrands only, not for a general H of the closure, and [M]-<M> is shown mean-zero only (sc-levy-jump-qv), not a martingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFin.Probability.Jumps.PoissonCompensatedProcess\n\nopen MeasureTheory ProbabilityTheory\n\n/-- **The compensated-Poisson integral is a martingale in time, with quadratic variation on `[0, T]`.**\n\n    For a Poisson random measure `N` with mark-intensity `ν` and every `H` in the `L²` closure of the\n    marked simple integrands, the process `t ↦ ∫_{(0,t]} H dÑ` (a strongly adapted representative\n    of the slab integral `levySlabIntegral N 0 t H`) is a `Martingale` for the past filtration of\n    `N`; and for a marked simple integrand `V`, the mean of the realized jump quadratic variation\n    on `(0, T]`, `𝔼[∫_{(0,T]×E} H² dN]`, is the second moment `𝔼[(∫_{(0,T]} V dÑ)²]`.\n\n    Real derivation in `MathFin/Probability/Jumps/PoissonCompensatedProcess.lean`: the slab integral\n    is the norm-continuous extension of the integral of the truncated simple integrand (truncation\n    does not increase the `L²(P ⊗ ν̂)` norm); past-event integrals vanish, slabs add, and `𝓕_t`\n    measurability are closed conditions that hold on simple integrands. -/\ntheorem levy_integral_martingale\n    {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n    (N : MathFin.PoissonRandomMeasure P ν) (H : MathFin.levyClosure N) :\n    (Martingale (MathFin.levyIntegralProcess N H) N.pastFiltration P) ∧\n    (∀ t : ℝ, MathFin.levyIntegralProcess N H t =ᵐ[P] ⇑(MathFin.levySlabIntegral N 0 t H)) ∧\n    (∀ (T : ℝ) (V : MathFin.levySimpleModule N),\n      ∫ ω, (∫ z in Set.Ioc 0 T ×ˢ Set.univ, (MathFin.embFun N V (ω, z)) ^ 2 ∂(N.N ω)) ∂P\n        = ∫ ω, (MathFin.intSum N (MathFin.clipSimple N 0 T V) ω) ^ 2 ∂P) :=\n  ⟨MathFin.martingale_levyIntegralProcess N H, MathFin.levyIntegralProcess_ae_eq N H,\n    fun T V => MathFin.integral_jumpQV_clipSimple N T V⟩\n"
+      },
+      "metadata": {
+        "reference": "Applebaum 2009, Thm 4.2.3",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "Thm 4.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full for the statements made. The slab integral levySlabIntegral N a c is the extendOfNorm extension, along the dense embedding of the marked simple integrands, of V -> intAssembly (clipSimple a c V), where clipSimple cuts every box to (s max a, t min c] with the same coefficient (a linear endomorphism of the simple integrands built with Finsupp.mapDomain); truncation multiplies the integrand by a slab indicator so does not increase the L2(P x nuhat) norm, which is the bound extendOfNorm needs. Three closed conditions are proved on simple integrands and extended by density: the integral over (a,c] vanishes over every event of the past F_a (single-increment independence), the slab integrals add (a.e. additivity of the compensated increment on the split box), and the integral up to t is F_t-measurable (the F_t-measurable classes are a closed subspace of L2). They give the Martingale property: the increment over (i,j] is the slab integral over (0 max i, j], with zero conditional expectation given F_i. The process is a strongly adapted representative (AEStronglyMeasurable.mk) of the L2 classes. Declared scope limits: the realized quadratic variation on (0,T] is for marked simple integrands only (jumpQV_clipSimple, integral_jumpQV_clipSimple); there is no pathwise statement and no [M]-<M> martingale. Not a definitional rfl. Axioms: only [propext, Classical.choice, Quot.sound]."
+      }
+    },
+    {
       "id": "sc-ito-chain-rule",
       "name": "Itô Chain Rule: the Integral against an Itô Integral",
       "description": "For a predictable L² driver φ and M = φ●B, the integral of ψ against M equals the integral of ψφ against B — the chain rule (associativity) of the Itô integral. The integrands are those square-integrable against the bracket d⟨M⟩ = φ² ds.",

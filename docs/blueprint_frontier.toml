@@ -304,15 +304,6 @@ uses = ["thm:martingale-representation"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:compensated-poisson-integral"
-title = "Compensated-Poisson integral"
-statement = "For a square-integrable predictable integrand H, the integral of H against the compensated Poisson process is a mean-zero L² martingale whose quadratic variation is the jump sum ∫∫H² dN."
-uses = []
-ground = "Mathlib: Poisson measure; the L² extension of an isometry"
-core = ["sc-levy-integral-clm-isometry"]
-area = "probability/jumps"
-
-[[node]]
 label = "thm:esscher-emm-levy"
 title = "Esscher EMM for exponential-Lévy markets"
 statement = "In an exponential-Lévy market whose Lévy measure has the required exponential moments, there is an Esscher parameter for which the Esscher transform of the physical measure is an equivalent martingale measure for the discounted price."

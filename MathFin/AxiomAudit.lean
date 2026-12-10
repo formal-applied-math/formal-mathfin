@@ -2725,6 +2725,14 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.IsCompoundPoisson.integral_compoundSum
 
+/-- info: 'MathFin.integral_itoLevyIntegralL2_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.integral_itoLevyIntegralL2_eq_zero
+
+/-- info: 'MathFin.martingale_levyIntegralProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.martingale_levyIntegralProcess
+
 /-- info: 'MathFin.portfolioVarN_le_of_lagrangian_FOC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.portfolioVarN_le_of_lagrangian_FOC

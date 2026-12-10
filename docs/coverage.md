@@ -70,6 +70,7 @@ filtration, at all times. `pricesGainsAtZero_self` is now derived through
 `pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
 exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
 (the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).
+
 ### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
 
 `gir-emm-predictable-novikov` (benchmarks/girsanov_finance.json), `full`: `discounted_isEMM_of_novikov`
@@ -107,6 +108,35 @@ surely, and bounded continuous functions of the increments pass to the limit
 Not proved: that `t ↦ Z_t` is a martingale; path continuity of `B^θ`; progressive `θ` that is not
 predictable. Novikov's condition is at the single horizon `T`. The bounded theorems are the input,
 not instances of this one.
+
+### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
+
+Three `full` entries (benchmarks/stochastic_calculus.json), modules
+`MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean`, `PoissonCompensatedJumpQV.lean` and
+`PoissonCompensatedProcess.lean`.
+They advance #125 and #126 (node `thm:compensated-poisson-integral`).
+
+`sc-levy-integral-mean-zero` (`integral_itoLevyIntegralL2_eq_zero`, `condExp_intSum_eq_zero`):
+`𝔼[∫ H dÑ] = 0` for every `H` in `levyClosure N`, and for a marked simple integrand all of whose
+boxes start at or after `s`, `𝔼[∫ V dÑ | 𝓕_s] = 0` with `𝓕_s = N.pastFiltration s`. The simple
+case is a past-adapted factor against a fresh compensated increment; the closure case is
+continuity of `f ↦ 𝔼[f]` on `L²(P)` and density of the simple integrands.
+
+`sc-levy-jump-qv` (`jumpQV`, `integral_jumpQV_eq_integral_sq`, `integral_jumpQV_sub_compensator`):
+for a marked simple integrand, the realized jump quadratic variation `∫ H(ω, z)² dN(ω)(z)` has
+mean `𝔼[(∫ V dÑ)²]`, and minus the predictable `∫ H(ω, ·)² dν̂` it has mean zero.
+
+`sc-levy-integral-martingale` (`levySlabIntegral`, `martingale_levyIntegralProcess`,
+`integral_jumpQV_clipSimple`, module `PoissonCompensatedProcess`): the integral over a time slab
+`(a, c]` is the continuous extension to `levyClosure N` of the integral of the simple integrand cut to
+the slab (`clipSimple`, which does not increase the `L²` norm). Past-event integrals vanish, slabs add
+and the integral up to `t` is `𝓕_t`-measurable on the closure, so `t ↦ ∫_{(0,t]} H dÑ` is a Mathlib
+`Martingale` for `N.pastFiltration` for every `H` in `levyClosure N`; and for a marked simple
+integrand the realized jump quadratic variation on `(0, T]` has mean `𝔼[(∫_{(0,T]} V dÑ)²]`.
+
+Not proved: the realized quadratic variation for a general `H` of the closure (a class of
+`L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
+martingale (only its mean), and any pathwise statement.
 
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
@@ -563,6 +593,7 @@ The names are market conventions, not Hull's. The closed forms match Haug's (200
 reproduced on Wikipedia's "Greeks (finance)" page, the secondary source opened. Not proved here:
 these higher-order Greeks for the put or with a dividend yield `q` (the first-order Greeks and gamma
 are in `PutGreeks.lean` and `DividendsGreeks.lean`), and the σ-sensitivities of vanna and charm.
+
 ### APT exact-factor pricing (2026-11-25)
 
 One `full` entry in `benchmarks/portfolio_and_performance.json`.
@@ -1133,6 +1164,7 @@ price formulas under the money-market numéraire moved to `MathFin/Pricing/Marke
 them, and `bsV_le_S` is now derived from the sharper `bsV_le_mul_Phi_bsd1` in `PriceBounds.lean`.
 The edits to those modules, to `ImpliedVolatility.lean` and to `NormalTail.lean` restaled the
 ledger rows of every entry that imports them; they were re-verified with the new ones.
+
 ### The 2026-11-25 merge
 
 Eleven contributed pull requests (#558, #577–#586) landed together. The corpus goes from 906 to
