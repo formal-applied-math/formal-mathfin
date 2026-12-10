@@ -108,7 +108,7 @@ docstring has Mathlib's layout — `# Title`, `## Main definitions` / `## Main r
 dataset exports them as each entry's `subjects`). Missing sections are ratchet counts.
 **Gates on a draft** (`tools/verify/draft_gates.py`, `python3 -m tools.verify.draft_gates Draft.lean`):
 the ratchets above count debt on the built library; this asks the same of a drafted statement,
-in the daemon, before the proof. Gates: `depth` (the type consumes a declaration of the
+in the daemon (or one `lake env lean` with `--direct`, as on a runner), before the proof. Gates: `depth` (the type consumes a declaration of the
 modules/objects it was told to build on), `map` (reaches a blueprint-tagged declaration), `trunk`
 (statement and proof reach no price the pricing functional has not founded), `triviality`
 (`first | rfl | simp` closes it), `vacuity` / `disproof` (a closer sweep proves `False` / the

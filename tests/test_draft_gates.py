@@ -146,3 +146,18 @@ def test_selftest_compares_with_the_expected_verdicts(capsys):
     expected = json.loads((g.FIXTURES / "expected.json").read_text(encoding="utf-8"))
     rejects = sum(v == "reject" for g in expected.values() for v in g.values())
     assert len(bad) == rejects and all("expected reject, got pass" in b for b in bad)
+
+
+def test_lean_output_is_read_in_the_daemons_shape():
+    out = ("/tmp/x.lean:4:8: warning: declaration uses 'sorry'\n"
+           "/tmp/x.lean:9:2: error: unsolved goals\nx : ℝ\n⊢ False\n"
+           "/tmp/x.lean:12:0: error: map-gate: the statement reaches no declaration\n")
+    reply = g.parse_lean_output(out)
+    assert reply["sorry_count"] == 1 and len(reply["errors"]) == 2
+    assert reply["errors"][0].startswith("unsolved goals\nx : ℝ")
+    assert g.marker_verdict(reply, g.MAP_MARKER)["rejected"]
+
+
+def test_the_build_options_go_after_the_imports():
+    text = g.without_auto_implicit("import A\nimport B\n\ntheorem t : True := trivial\n")
+    assert text.splitlines()[2] == "set_option autoImplicit false"

@@ -266,8 +266,9 @@ Why you: {item['why']}.
 
 You run headless on a GitHub runner, alone, with the library built. Read the issue and its
 comments (`gh issue view {item['issue']} --comments`) and start from the last attempt. Check Lean
-with `scripts/lean-check-shared.sh <file>` (the daemon is up). Do not run `lake build` of the whole
-library, and do not dispatch workflows.
+with `scripts/lean-check-shared.sh <file>`: here it runs one `lake env lean` (no daemon) and prints
+Lean's own messages, a minute or two per check. Do not run `lake build` of the whole library, and
+do not dispatch workflows.
 
 Leave your work in the working tree. Do not commit, push, open a pull request or post a comment:
 the workflow does that from what you leave. Before you stop, write two files at the repository

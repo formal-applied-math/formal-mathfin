@@ -3,8 +3,8 @@ name: catedra
 # One cátedra chair, headless, on one work item (docs/specs/2026-12-09-research-program-design.md
 # §3.3). The rules are the library's: `tools/verify/catedra.py` picks the item (`pick`), writes the
 # task (`brief`) and checks the attempt-log row (`log`); the chair's own rules are its agent file,
-# `.claude/agents/<chair>.md`. This file only checks out, builds, starts the daemon, runs the chair
-# and delivers what it left:
+# `.claude/agents/<chair>.md`. This file only checks out, builds, runs the chair and delivers what
+# it left:
 # - a pull request when it changed the repository, built by build.yml like any other;
 # - its comment on the issue, which names the chair and the model on its first line;
 # - its row in the attempt log, on the pull request, or else on the `catedra/log` branch, whose
@@ -16,9 +16,14 @@ name: catedra
 # chair itself gets neither GitHub token: it reads issues with the job's read-only token and
 # leaves its work in the tree.
 #
-# `selftest` runs no chair and needs no secret: it builds, starts the daemon and checks the draft
-# gates (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested
-# on its own. A pull request that changes the runner or the gates runs it.
+# There is no daemon here: MATHFIN_LEAN_DIRECT=1 makes `scripts/lean-check-shared.sh` and the draft
+# gates elaborate with one `lake env lean` at a time, as the build compiles a file. (The daemon
+# runs uncapped, with a cgroup as its backstop on a workstation; on a runner, the first gate
+# request under it took the runner down.)
+#
+# `selftest` runs no chair and needs no secret: it builds and checks the draft gates
+# (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested on its
+# own. A pull request that changes the runner or the gates runs it.
 
 on:
   schedule:
@@ -43,7 +48,7 @@ on:
         required: false
         default: "300"
       selftest:
-        description: "run no chair: build, start the daemon and check the draft gates on their fixtures"
+        description: "run no chair: build and check the draft gates on their fixtures"
         type: boolean
         required: false
         default: false
@@ -65,6 +70,7 @@ jobs:
       MODEL: claude-sonnet-5-5
       CLAUDE_CODE_VERSION: "2.1.322"
       SELFTEST: ${{ github.event_name == 'pull_request' || inputs.selftest == true }}
+      MATHFIN_LEAN_DIRECT: "1"
     steps:
       - name: Secrets present
         id: secrets
@@ -132,22 +138,9 @@ jobs:
         with:
           use-mathlib-cache: "false"
 
-      - name: Start the daemon
-        if: steps.pick.outputs.found == 'true' || env.SELFTEST == 'true'
-        run: |
-          sudo apt-get install -y -qq netcat-openbsd > /dev/null
-          pip install --quiet -e ".[all]"
-          nohup python3 -m tools.verify.lean_repl > "$RUNNER_TEMP/daemon.log" 2>&1 &
-          for i in $(seq 1 120); do
-            grep -q READY "$RUNNER_TEMP/daemon.log" && exit 0
-            sleep 15
-          done
-          tail -50 "$RUNNER_TEMP/daemon.log"
-          exit 1
-
       - name: Draft gates on their fixtures
         if: env.SELFTEST == 'true'
-        run: python3 -m tools.verify.draft_gates --selftest --timeout 600
+        run: python3 -u -m tools.verify.draft_gates --selftest --timeout 900
 
       - name: Run the chair
         if: steps.pick.outputs.found == 'true'
@@ -231,7 +224,3 @@ jobs:
                 --body "rows of scheduled chair runs that changed nothing in the library. merge when convenient."
             fi
           fi
-
-      - name: Daemon log
-        if: failure() && (steps.pick.outputs.found == 'true' || env.SELFTEST == 'true')
-        run: tail -80 "$RUNNER_TEMP/daemon.log" || true

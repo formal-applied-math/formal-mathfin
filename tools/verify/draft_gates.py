@@ -30,16 +30,20 @@ never "sound". A gate that cannot answer (no daemon, a draft that does not elabo
     python3 -m tools.verify.draft_gates --selftest   # the fixtures of tests/fixtures/draft_gates
 
 Exit 0: every gate passed; 1: a gate rejected; 2: a gate could not answer. The elaboration goes
-to the lean-repl daemon on 127.0.0.1:7878, the request ``scripts/lean-check.sh`` makes.
-Host-side, stdlib only.
+to the lean-repl daemon on 127.0.0.1:7878, the request ``scripts/lean-check.sh`` makes; with
+``--direct`` or ``MATHFIN_LEAN_DIRECT=1`` (a GitHub runner, which has no daemon) it is one
+``lake env lean`` per probe instead (``lake_check``). Host-side, stdlib only.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 DEPTH_MARKER = "depth-gate:"
@@ -296,6 +300,63 @@ def closed_verdict(reply: dict, what: str) -> dict:
             "verdict": f"closed by the sweep: {what}" if closed else ""}
 
 
+# ---------------------------------------------------------------- elaborating without the daemon
+
+_MESSAGE = re.compile(r"^.*?:\d+:\d+: (error|warning|info): ?(.*)$")
+
+
+def parse_lean_output(output: str) -> dict:
+    """Lean's own messages, in the daemon's reply shape: ``errors``, ``warnings`` and
+    ``sorry_count`` (the warnings that a declaration uses ``sorry``). A message runs from its
+    ``file:line:col: severity:`` header to the next header."""
+    msgs: list[list[str]] = []
+    for line in output.splitlines():
+        m = _MESSAGE.match(line)
+        if m:
+            msgs.append([m.group(1), m.group(2)])
+        elif msgs:
+            msgs[-1][1] += "\n" + line
+    errors = [text for sev, text in msgs if sev == "error"]
+    warnings = [text for sev, text in msgs if sev == "warning"]
+    return {"errors": errors, "warnings": warnings,
+            "sorry_count": sum("declaration uses 'sorry'" in w for w in warnings)}
+
+
+def without_auto_implicit(text: str) -> str:
+    """``text`` with ``set_option autoImplicit false`` after its imports, as the build has it."""
+    lines = text.splitlines()
+    last = max((i for i, l in enumerate(lines) if re.match(r"(public )?import ", l)), default=-1)
+    return "\n".join(lines[:last + 1] + ["set_option autoImplicit false"] + lines[last + 1:]) + "\n"
+
+
+def lake_check(text: str, timeout: float) -> dict:
+    """Elaborate ``text`` with one ``lake env lean`` from the repository root, and answer in the
+    daemon's reply shape. Raises ``OSError`` when Lean does not finish or exits with no message."""
+    with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False, encoding="utf-8") as f:
+        f.write(without_auto_implicit(text))
+    try:
+        run = subprocess.run(["lake", "env", "lean", f.name], capture_output=True, text=True,
+                             timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        raise OSError(f"lean did not finish in {timeout:.0f} s") from e
+    finally:
+        os.unlink(f.name)
+    reply = parse_lean_output(run.stdout + run.stderr)
+    if run.returncode != 0 and not reply["errors"]:
+        raise OSError(f"lean exited with {run.returncode}: {(run.stdout + run.stderr)[-300:]}")
+    return reply
+
+
+def checker(direct: bool, timeout: float):
+    """``check(lean_text) -> reply``: the daemon, or ``lake_check`` when ``direct`` or
+    ``MATHFIN_LEAN_DIRECT=1``."""
+    if direct or os.environ.get("MATHFIN_LEAN_DIRECT") == "1":
+        return lambda t: lake_check(t, timeout)
+    from .ledger import daemon_check
+
+    return lambda t: daemon_check(t, timeout)
+
+
 # ---------------------------------------------------------------- the gates
 
 GATES = ("depth", "map", "trunk", "triviality", "vacuity", "disproof")
@@ -367,7 +428,7 @@ def selftest(check, fixtures: Path = FIXTURES) -> list[str]:
         for gate, want in gates.items():
             r = run_gate(gate, text, check)
             got = "indeterminate" if r["indeterminate"] else "reject" if r["rejected"] else "pass"
-            print(f"{name:<14} {gate:<11} {got:<13} {r['verdict'][:100]}")
+            print(f"{name:<14} {gate:<11} {got:<13} {r['verdict'][:100]}", flush=True)
             if got != want:
                 out.append(f"{name} {gate}: expected {want}, got {got} ({r['verdict'][:200]})")
     return out
@@ -388,12 +449,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timeout", type=float, default=300)
     ap.add_argument("--print-probe", choices=GATES, help="print the Lean text of one gate and exit")
     ap.add_argument("--selftest", action="store_true",
-                    help=f"run the fixtures of {FIXTURES} against the daemon")
+                    help=f"run the fixtures of {FIXTURES} and compare with their expected verdicts")
+    ap.add_argument("--direct", action="store_true",
+                    help="elaborate with `lake env lean`, not the daemon (also MATHFIN_LEAN_DIRECT=1)")
     args = ap.parse_args(argv)
     if args.selftest:
-        from .ledger import daemon_check
-
-        bad = selftest(lambda t: daemon_check(t, args.timeout))
+        bad = selftest(checker(args.direct, args.timeout))
         print("\n".join(bad) or "selftest: every gate answered as expected")
         return 1 if bad else 0
     if not args.draft:
@@ -405,10 +466,8 @@ def main(argv: list[str] | None = None) -> int:
         print(probe_text(args.print_probe, text, **kwargs) or "does not apply")
         return 0
 
-    from .ledger import daemon_check
-
-    results = [run_gate(g, text, lambda t: daemon_check(t, args.timeout), **kwargs)
-               for g in args.gate or DEFAULT_GATES]
+    check = checker(args.direct, args.timeout)
+    results = [run_gate(g, text, check, **kwargs) for g in args.gate or DEFAULT_GATES]
     print(json.dumps(results, indent=2, ensure_ascii=False))
     if any(r["rejected"] for r in results):
         return 1
