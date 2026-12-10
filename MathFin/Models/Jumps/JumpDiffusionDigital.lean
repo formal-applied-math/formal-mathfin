@@ -405,14 +405,19 @@ theorem jumpDiffusionIncrementLaw_gaussian_map_mul_exp (b : ℝ) {S σ k δ : �
   dsimp only
   rw [jumpDiffusionDensity_gaussian_div_eq_mertonTerminalPDF b hS hK hσ hk Λ hτ]
 
-/-- **Merton's density integrates to one** over `(0, ∞)`: it is the density of the law of the
-price (`jumpDiffusionIncrementLaw_gaussian_map_mul_exp`), a probability measure. The mixture is
-nonnegative there (`mertonTerminalPDF_nonneg`), so this is a probability density. -/
-theorem lintegral_mertonTerminalPDF_eq_one (b : ℝ) {S σ k δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
-    (hk : -1 < k) (Λ : ℝ≥0) {τ : ℝ≥0} (hτ : 0 < τ) :
-    ∫⁻ K in Ioi 0, ENNReal.ofReal (mertonTerminalPDF S (b + σ ^ 2 / 2 + Λ * k) σ τ k δ (Λ * τ) K)
-      = 1 :=
-  lintegral_eq_one_of_map_eq_withDensity (by fun_prop)
-    (jumpDiffusionIncrementLaw_gaussian_map_mul_exp b (δ := δ) hS hσ hk Λ hτ)
+/-- **Merton's density integrates to one** over `(0, ∞)`, in the formula's own parameters: for any
+rate `r`, any expected jump count `ℓ`, `σ > 0`, `k > −1`, `S > 0` and `τ > 0`. It is the density of
+the law of the price (`jumpDiffusionIncrementLaw_gaussian_map_mul_exp`) at the jump rate `ℓ/τ` and
+the drift `r − σ²/2 − (ℓ/τ)k`, which gives the parameters `r` and `(ℓ/τ)τ = ℓ`, and a law is a
+probability measure. The mixture is nonnegative there (`mertonTerminalPDF_nonneg`), so this is a
+probability density. -/
+theorem lintegral_mertonTerminalPDF_eq_one (r : ℝ) (ℓ : ℝ≥0) {S σ k δ : ℝ} (hS : 0 < S)
+    (hσ : 0 < σ) (hk : -1 < k) {τ : ℝ≥0} (hτ : 0 < τ) :
+    ∫⁻ K in Ioi 0, ENNReal.ofReal (mertonTerminalPDF S r σ τ k δ ℓ K) = 1 := by
+  have hmap := jumpDiffusionIncrementLaw_gaussian_map_mul_exp
+    (r - σ ^ 2 / 2 - ((ℓ / τ : ℝ≥0) : ℝ) * k) (δ := δ) hS hσ hk (ℓ / τ) hτ
+  rw [div_mul_cancel₀ ℓ hτ.ne', show r - σ ^ 2 / 2 - ((ℓ / τ : ℝ≥0) : ℝ) * k + σ ^ 2 / 2
+    + ((ℓ / τ : ℝ≥0) : ℝ) * k = r by ring] at hmap
+  exact lintegral_eq_one_of_map_eq_withDensity (by fun_prop) hmap
 
 end MathFin
