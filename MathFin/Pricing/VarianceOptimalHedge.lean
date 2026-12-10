@@ -26,8 +26,8 @@ statement on functions:
   orthogonal to `T` (normal equations); one exists and it is unique
   (`isMin_integral_sq_iff`, `existsUnique_isMin_integral_sq`);
 * the gains of a market have `Q`-mean zero when `Q` is an equivalent martingale measure
-  (`integral_eq_zero_of_mem_gainsSubspace`), so the constants are `Q`-orthogonal to the gains and the
-  optimal initial capital is the risk-neutral price `𝔼_Q[X]`
+  (`integral_eq_zero_of_mem_gainsSubspace`), so the constants are `Q`-orthogonal to the gains and
+  the optimal initial capital is the risk-neutral price `𝔼_Q[X]`
   (`IsVarianceOptimal.initialCapital_eq_integral`, `isVarianceOptimal_iff`);
 * the optimal hedge is the `L²(Q)`-projection of the claim on the gains, unique, and the residual
   variance is the variance of `X` less the variance of the hedge
@@ -40,7 +40,8 @@ statement on functions:
 
 ## Main results
 
-* `isMin_integral_sq_iff`: the normal equations characterise the least-squares fit on a finite space.
+* `isMin_integral_sq_iff`: the normal equations characterise the least-squares fit on a finite
+  space.
 * `isVarianceOptimal_iff`: under an equivalent martingale measure, `(c, g)` is variance-optimal
   iff `g` is a gain, `c = 𝔼_Q[X]` and `X − c − g` is `Q`-orthogonal to every gain.
 * `existsUnique_isVarianceOptimal`: a variance-optimal hedge exists and is unique.
@@ -67,7 +68,7 @@ open MeasureTheory ProbabilityTheory
 
 section LeastSquares
 
-variable {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]
+variable {Ω : Type*} [Finite Ω] {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]
   (Q : Measure Ω) [IsFiniteMeasure Q]
 
 /-- A function on a finite sample space, read as a class in `L²(Q)`: the linear map whose image of
@@ -85,8 +86,8 @@ of `X` on the image of `T` in `L²(Q)`. -/
 theorem exists_integral_mul_eq_zero (T : Submodule ℝ (Ω → ℝ)) (X : Ω → ℝ) :
     ∃ g ∈ T, ∀ h ∈ T, ∫ ω, (X ω - g ω) * h ω ∂Q = 0 := by
   set K : Submodule ℝ (Lp ℝ 2 Q) := T.map (toL2 Q)
-  haveI : FiniteDimensional ℝ K := inferInstanceAs (FiniteDimensional ℝ (T.map (toL2 Q)))
-  haveI : CompleteSpace K := FiniteDimensional.completeSpace ℝ K
+  have : FiniteDimensional ℝ K := inferInstanceAs (FiniteDimensional ℝ (T.map (toL2 Q)))
+  have : CompleteSpace K := FiniteDimensional.completeSpace ℝ K
   obtain ⟨g, hg, hgp⟩ := Submodule.mem_map.1 (K.starProjection_apply_mem (toL2 Q X))
   refine ⟨g, hg, fun h hh ↦ ?_⟩
   have horth := Submodule.starProjection_inner_eq_zero (toL2 Q X) (toL2 Q h)
@@ -114,6 +115,7 @@ theorem integral_sq_sub_eq_add {X g h : Ω → ℝ}
 /-- **Definiteness of the `L²(Q)` norm on a finite space with full support.** -/
 theorem eq_zero_of_integral_sq_eq_zero (hQ : ∀ ω, 0 < Q {ω}) {f : Ω → ℝ}
     (h : ∫ ω, f ω ^ 2 ∂Q = 0) : f = 0 := by
+  cases nonempty_fintype Ω
   rw [integral_fintype (μ := Q) Integrable.of_finite] at h
   simp only [smul_eq_mul] at h
   funext ω
@@ -178,16 +180,17 @@ end Defs
 
 section Hedging
 
-variable {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]
+variable {Ω : Type*} [Finite Ω] {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω]
   (𝓕 : Filtration ℕ mΩ) {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → ℝ} {T : ℕ}
   {Q : Measure Ω}
 
+omit [IsProbabilityMeasure P] in
 /-- **The gains of a market have mean zero under an equivalent martingale measure.** Each
 generator `𝟙_A (S_{t+1} − S_t)`, `A ∈ 𝓕_t`, of `gainsSubspace` has `Q`-mean zero by the martingale
 property of `S`, and the mean is linear. -/
 theorem integral_eq_zero_of_mem_gainsSubspace (hQ : IsEMM 𝓕 P S T Q) {g : Ω → ℝ}
     (hg : g ∈ gainsSubspace 𝓕 S T) : ∫ ω, g ω ∂Q = 0 := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   have hi (f : Ω → ℝ) : Integrable f Q := Integrable.of_finite
   have hi' (f : Ω → ℝ) (s : Set Ω) : Integrable f (Q.restrict s) := Integrable.of_finite
   induction hg using Submodule.span_induction with
@@ -207,11 +210,13 @@ theorem integral_eq_zero_of_mem_gainsSubspace (hQ : IsEMM 𝓕 P S T Q) {g : Ω 
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [integral_const_mul, ih, mul_zero]
 
+omit [Finite Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure P] in
 /-- An equivalent martingale measure of a finite sample space with full-support `P` charges every
 state. -/
 theorem IsEMM.pos_singleton (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q {ω} :=
   pos_iff_ne_zero.2 fun h0 ↦ (hP ω).ne' (hQ.ac' h0)
 
+omit [Finite Ω] in
 /-- The terminal wealths of the strategies financed by a capital `c` and gains in `G` are the
 elements of `G ⊔ ℝ·1`. -/
 theorem mem_sup_span_one_iff (G : Submodule ℝ (Ω → ℝ)) (w : Ω → ℝ) :
@@ -237,7 +242,7 @@ theorem isVarianceOptimal_iff (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}
     IsVarianceOptimal Q (gainsSubspace 𝓕 S T) X c g ↔
       g ∈ gainsSubspace 𝓕 S T ∧ c = ∫ ω, X ω ∂Q ∧
         ∀ h ∈ gainsSubspace 𝓕 S T, ∫ ω, (X ω - (c + g ω)) * h ω ∂Q = 0 := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   have hi (f : Ω → ℝ) : Integrable f Q := Integrable.of_finite
   have hpos := hQ.pos_singleton 𝓕 hP
   set G := gainsSubspace 𝓕 S T
@@ -265,7 +270,7 @@ theorem isVarianceOptimal_iff (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}
         fun ω ↦ a * (X ω - (c + g ω)) + (X ω - (c + g ω)) * h' ω := by
       funext ω
       ring
-    show ∫ ω, (X ω - (c + g ω)) * (a + h' ω) ∂Q = 0
+    change ∫ ω, (X ω - (c + g ω)) * (a + h' ω) ∂Q = 0
     rw [hsplit, integral_add (hi _) (hi _), integral_const_mul, hmean hg, hort h' hh', hc]
     simp
 
@@ -276,13 +281,13 @@ hedge: the initial capital `𝔼_Q[X]` and the gain `g`, the `L²(Q)`-orthogonal
 theorem existsUnique_isVarianceOptimal (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω})
     (X : Ω → ℝ) :
     ∃! p : ℝ × (Ω → ℝ), IsVarianceOptimal Q (gainsSubspace 𝓕 S T) X p.1 p.2 := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   have hpos := hQ.pos_singleton 𝓕 hP
   set G := gainsSubspace 𝓕 S T
   have hsub (c : ℝ) (g : Ω → ℝ) (ω : Ω) : (X ω - c) - g ω = X ω - (c + g ω) := by ring
   obtain ⟨g₀, hg₀, hort₀⟩ := exists_integral_mul_eq_zero Q G fun ω ↦ X ω - ∫ ω', X ω' ∂Q
   refine ⟨(∫ ω, X ω ∂Q, g₀), (isVarianceOptimal_iff 𝓕 hQ hP).2 ⟨hg₀, rfl, fun h hh ↦ ?_⟩, ?_⟩
-  · show ∫ ω, (X ω - (∫ ω', X ω' ∂Q + g₀ ω)) * h ω ∂Q = 0
+  · change ∫ ω, (X ω - (∫ ω', X ω' ∂Q + g₀ ω)) * h ω ∂Q = 0
     simpa only [hsub] using hort₀ h hh
   · rintro ⟨c, g⟩ hcg
     have hcg' : IsVarianceOptimal Q G X c g := hcg
@@ -300,7 +305,7 @@ for the projection). -/
 theorem integral_sq_residual_eq (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}) {X : Ω → ℝ}
     {c : ℝ} {g : Ω → ℝ} (h : IsVarianceOptimal Q (gainsSubspace 𝓕 S T) X c g) :
     ∫ ω, (X ω - (c + g ω)) ^ 2 ∂Q = ∫ ω, (X ω - ∫ ω', X ω' ∂Q) ^ 2 ∂Q - ∫ ω, g ω ^ 2 ∂Q := by
-  haveI := hQ.isProb
+  have := hQ.isProb
   obtain ⟨hg, hc, hort⟩ := (isVarianceOptimal_iff 𝓕 hQ hP).1 h
   have hid := integral_sq_sub_eq_add Q (X := X) (g := fun ω ↦ c + g ω) (h := fun _ ↦ c)
     (by simpa using hort g hg)

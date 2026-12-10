@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -32,8 +32,9 @@ the value of stopping with perfect foresight.
   expected maximum of `Z k - M k` over martingales `M` with `M 0 = 0`; the proof attains it at the
   recentred Doob martingale of the Snell envelope.
 * `stoppingValue_le_integral_sup`: the perfect-foresight bound (`M ≡ 0`).
-* `MeasureTheory.Martingale.integral_stoppedValue_eq_zero`: the expectation of a martingale with
-  `M 0 = 0` at a bounded stopping time is `0`.
+* `MeasureTheory.Martingale.integral_stoppedValue_eq`: the expectation of a martingale at a bounded
+  stopping time is its expected initial value; `integral_stoppedValue_eq_zero` is the case
+  `M 0 = 0`.
 * `integrable_sup_sub_martingale`: the maximum of `Z k - M k` over `k ≤ N` is integrable.
 
 ## References
@@ -95,13 +96,12 @@ theorem integrable_sup_sub_martingale (ha : Adapted 𝓕 Z) (hi : ∀ i, Integra
   · refine Finset.sup'_le (nonempty_range_add_one (n := N)) (fun k ↦ Z k ω - M k ω) fun k hk ↦ ?_
     exact le_trans (le_abs_self _) (hmem k hk)
 
-/-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`: the
-expectation form of optional sampling, from `expected_stoppedValue_mono` applied to `M` and to
-`-M`. -/
-theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq_zero
-    (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0)
+/-- **Optional stopping in expectation.** The expected value of a martingale at a bounded stopping
+time is its expected initial value, from `expected_stoppedValue_mono` applied to `M` and to `-M`. -/
+theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq
+    (hM : Martingale M 𝓕 P)
     {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
-    ∫ ω, M (τ ω) ω ∂P = 0 := by
+    ∫ ω, M (τ ω) ω ∂P = ∫ ω, M 0 ω ∂P := by
   have hcoeq : stoppedValue M (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) = fun ω ↦ M (τ ω) ω := by
     funext ω
     simp [stoppedValue]
@@ -114,12 +114,16 @@ theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq_zero
     (fun (ω : Ω) ↦ WithTop.coe_nonneg.2 (Nat.zero_le (τ ω))) (fun ω ↦ WithTop.coe_le_coe.2 (hb ω))
   rw [hcoeq] at h1
   rw [hcoeq2] at h2
-  simp only [stoppedValue_const, Pi.neg_apply, integral_neg] at h2
-  simp only [stoppedValue_const] at h1
-  rw [hM0] at h1 h2
-  simp only [Pi.zero_apply, integral_zero] at h2
-  simp only [Pi.zero_apply, integral_zero] at h1
+  simp only [stoppedValue_const, Pi.neg_apply, integral_neg] at h1 h2
   linarith
+
+/-- The expected value of a martingale with `M 0 = 0` at a bounded stopping time is `0`. -/
+theorem _root_.MeasureTheory.Martingale.integral_stoppedValue_eq_zero
+    (hM : Martingale M 𝓕 P) (hM0 : M 0 = 0)
+    {τ : Ω → ℕ} (hτ : IsStoppingTime 𝓕 fun ω ↦ ((τ ω : ℕ) : ℕ∞)) (hb : ∀ ω, τ ω ≤ N) :
+    ∫ ω, M (τ ω) ω ∂P = 0 := by
+  rw [hM.integral_stoppedValue_eq hτ hb, hM0]
+  simp
 
 end Aux
 
