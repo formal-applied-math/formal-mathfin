@@ -206,6 +206,62 @@ theorem reflectedProc_enorm_le {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Cont
       _ = 2 * S := by rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_toReal h,
           ENNReal.ofReal_ofNat]
 
+/-- The running supremum `sup_{s ≤ t} ‖y s‖` over the countable grid, in `ℝ≥0∞`. -/
+def gridSup (y : ℝ≥0 → ℝ) (t : ℝ≥0) : ℝ≥0∞ :=
+  ⨆ p : ℕ × ℕ, if gridTime p ≤ t then ‖y (gridTime p)‖ₑ else 0
+
+theorem gridSup_le_iSup (y : ℝ≥0 → ℝ) (t : ℝ≥0) : gridSup y t ≤ ⨆ s ≤ t, ‖y s‖ₑ :=
+  iSup_le fun p ↦ by
+    split_ifs with h
+    · exact le_iSup₂ (f := fun s (_ : s ≤ t) ↦ ‖y s‖ₑ) _ h
+    · exact zero_le
+
+/-- The grid supremum of an adapted process is measurable. -/
+theorem measurable_gridSup {Ω : Type*} {mΩ : MeasurableSpace Ω} {Y : ℝ≥0 → Ω → ℝ}
+    (hY : ∀ s, Measurable (Y s)) (t : ℝ≥0) : Measurable fun ω ↦ gridSup (fun s ↦ Y s ω) t :=
+  Measurable.iSup fun p ↦ by
+    split_ifs
+    · exact (hY _).enorm
+    · exact measurable_const
+
+/-- On a path continuous on `[0, T]`, every value up to `t ≤ T` is below the grid supremum. -/
+theorem enorm_le_gridSup {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) {s t : ℝ≥0}
+    (hst : s ≤ t) (htT : t ≤ T) : ‖y s‖ₑ ≤ gridSup y t := by
+  have hsT : s ≤ T := hst.trans htT
+  have hlim : Tendsto (fun n : ℕ ↦ ‖y (gridPoint n s)‖ₑ) atTop (𝓝 ‖y s‖ₑ) := by
+    have hmem : ∀ n, gridPoint n s ∈ Icc (0 : ℝ≥0) T := fun n ↦
+      ⟨zero_le, (gridPoint_le n s).trans hsT⟩
+    exact ((hy s ⟨zero_le, hsT⟩).tendsto.comp
+      (tendsto_nhdsWithin_iff.mpr ⟨tendsto_gridPoint s, Eventually.of_forall hmem⟩)).enorm
+  refine le_of_tendsto' hlim fun n ↦ ?_
+  set m := ⌈s * ((n : ℝ≥0) + 1)⌉₊ - 1 with hm
+  have hgt : gridTime (n, m) = gridPoint n s := rfl
+  have hle : gridTime (n, m) ≤ t := hgt ▸ (gridPoint_le n s).trans hst
+  have : (if gridTime (n, m) ≤ t then ‖y (gridTime (n, m))‖ₑ else 0) ≤ gridSup y t :=
+    le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖y (gridTime p)‖ₑ else 0) (n, m)
+  rw [if_pos hle, hgt] at this
+  exact this
+
+/-- On a path continuous on `[0, T]`, the grid supremum is the supremum over all times. -/
+theorem iSup_enorm_eq_gridSup {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
+    {u : ℝ≥0} (hu : u ≤ T) : ⨆ s ≤ u, ‖y s‖ₑ = gridSup y u :=
+  le_antisymm (iSup₂_le fun s hs ↦ enorm_le_gridSup hy hs hu) (gridSup_le_iSup y u)
+
+theorem gridSup_add_le (f g : ℝ≥0 → ℝ) (t : ℝ≥0) :
+    gridSup (fun s ↦ f s + g s) t ≤ gridSup f t + gridSup g t :=
+  iSup_le fun p ↦ by
+    split_ifs with h
+    · have hf : (if gridTime p ≤ t then ‖f (gridTime p)‖ₑ else 0) ≤ gridSup f t :=
+        le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖f (gridTime p)‖ₑ else 0) p
+      have hg : (if gridTime p ≤ t then ‖g (gridTime p)‖ₑ else 0) ≤ gridSup g t :=
+        le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖g (gridTime p)‖ₑ else 0) p
+      rw [if_pos h] at hf hg
+      exact (enorm_add_le _ _).trans (add_le_add hf hg)
+    · exact zero_le
+
+theorem gridSup_const_le (c : ℝ) (t : ℝ≥0) : gridSup (fun _ ↦ c) t ≤ ‖c‖ₑ :=
+  iSup_le fun p ↦ by split_ifs <;> simp
+
 /-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
 on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
 `[0, T]`, with no completeness assumption on the filtration. -/

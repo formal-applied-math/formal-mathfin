@@ -122,7 +122,7 @@ theorem driftContinuousMod_sq_le_ae {u : ℝ≥0} (hu : u ≤ T) :
   have hsq : ∫ s in Set.Ioc 0 t, (φ (s, ω)) ^ 2 ∂timeMeasure
       ≤ ∫ s in Set.Ioc 0 u, (φ (s, ω)) ^ 2 ∂timeMeasure := by
     refine setIntegral_mono_set ?_ (ae_of_all _ fun _ => sq_nonneg _)
-      (Set.Ioc_subset_Ioc_right ht).eventuallyLE
+      (ae_of_all _ fun x hx ↦ Set.Ioc_subset_Ioc_right ht hx)
     rw [← timeMeasureT_restrict_Ioc T hu]
     exact hsl.restrict
   have hu0 : (0 : ℝ) ≤ u := u.coe_nonneg
@@ -154,7 +154,7 @@ theorem lintegral_iSup_drift_sq_le {u : ℝ≥0} (hu : u ≤ T) :
             ≤ (ENNReal.ofReal (Real.sqrt ((u : ℝ) * I ω))) ^ (2 : ℝ) :=
               ENNReal.rpow_le_rpow hsup (by norm_num)
           _ = ENNReal.ofReal ((Real.sqrt ((u : ℝ) * I ω)) ^ (2 : ℝ)) :=
-              ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) (by norm_num) |>.symm
+              ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) (by norm_num)
           _ = ENNReal.ofReal ((u : ℝ) * I ω) := by
               rw [Real.rpow_two, Real.sq_sqrt (mul_nonneg u.coe_nonneg (hI0 ω))]
     _ = ENNReal.ofReal (∫ ω, (u : ℝ) * I ω ∂μ) := by
@@ -182,7 +182,7 @@ theorem driftContinuousMod_sub_ae (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (nat
   have hsub : ⇑(φ - ψ) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
       Function.uncurry fun s ω ↦ φ (s, ω) - ψ (s, ω) := by
     filter_upwards [Lp.coeFn_sub φ ψ] with z hz
-    simpa using hz
+    exact hz
   filter_upwards [driftContinuousMod_ae_eq_integral T hBmeas hsub,
     driftContinuousMod_eq_setIntegral_all T hBmeas φ,
     driftContinuousMod_eq_setIntegral_all T hBmeas ψ,
@@ -196,6 +196,8 @@ section Ito
 
 variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   (hB : IsPreBrownianReal B μ) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
+
+include hB hBcont
 
 /-- **The running maximum of the Itô integral in `L²`.** For `u ≤ T`,
 `E[sup_{t ≤ u} |(φ ● B)_t|²] ≤ 4 · bandEnergy u φ`: Doob's inequality up to `u` and the Itô isometry
