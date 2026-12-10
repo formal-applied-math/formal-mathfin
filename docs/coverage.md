@@ -47,6 +47,35 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Portfolio necessity and N-asset risk parity, purged σ-algebras, DeFi bounds (2026-12-10)
+
+Five `full` entries. #299 (all three pieces): `mf-markowitz-lagrangian-iff`, `mf-risk-parity-n-asset-unique`
+(benchmarks/portfolio_and_performance.json), `mf-purged-cv-sigma-algebra-independence`. #296 (two of
+three pieces): `mf-compound-exchange-rate-vs-borrow-index`, `mf-aave-health-factor-v2-liquidation-bounds`
+(benchmarks/defi.json).
+
+Proved. For positive semidefinite `Σ`, a portfolio meeting the budget and return target has the
+least variance among such portfolios iff `Σw ∈ span{1, μ}` (`isMin_iff_lagrangian_FOC`; necessity is
+`kkt_necessary_of_eq` for equality-constrained QPs and finite-dimensional duality, no constraint
+qualification). For positive definite `Σ` there is exactly one long-only budget portfolio with equal
+risk contributions (`existsUnique_isRiskParity_budget`: the log-barrier objective in the
+coordinates `exp u` is coercive, and uniqueness is an identity from strict convexity). For a
+pre-Brownian motion, the σ-algebra of any set of surviving training labels is independent of the
+σ-algebra of all test labels, test spans on both sides allowed (`indep_iSup_of_purged`, through the
+Gaussian family of increments inside the spans). The Compound exchange rate grows like the borrow index
+iff `g = 1` or `cash − reserves + φ·borrows = 0`, so it is not a money-market account at the borrow
+rate in general (`exchangeRate_accrued_eq_mul_iff`). The multi-asset Aave health factor satisfies, at
+the horizon, `1 − E[∑ LTᵢCᵢ]/D ≤ P(Hf < 1) ≤ kmvPD` of any single asset
+(`prob_healthFactorV2_lt_one_le_kmvPD`, `one_sub_div_le_prob_healthFactorV2_lt_one`), marginal
+lognormal laws only.
+
+Not proved. Risk budgets other than the equal one; long-only or other inequality constraints in the
+Markowitz characterisation; the retirement of the bespoke `marginalVariance` and `portfolioVarN` sums
+for `Sg *ᵥ w` and `w ⬝ᵥ (Sg *ᵥ w)` (#299 asks for it; only `marginalVariance_univ` and
+`portfolioVarN_univ` tie them). The liquidation probability before `T` as Black–Cox first passage
+(`thm:liquidation-first-passage`) waits for #94. #176 (the transient-impact propagator) is not
+started.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
@@ -2007,19 +2036,23 @@ split by area. What each bridge proves, by area:
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
   are sufficient for the global minimum, by the convex-QP KKT hub (`mf-markowitz-lagrangian-sufficient`,
   `mf-markowitz-variance-random-returns`, `mf-markowitz-two-asset-variance-of-returns`,
-  `mf-markowitz-gmv-equal-marginal-variance`; necessity not proved); two-asset risk parity unique
-  (`mf-risk-parity-two-asset-unique`); Black–Litterman as GLS (`mf-black-litterman-gls-minimizer`);
+  `mf-markowitz-gmv-equal-marginal-variance`; necessity `mf-markowitz-lagrangian-iff`); risk parity unique,
+  for two assets in closed form and for N assets (`mf-risk-parity-two-asset-unique`,
+  `mf-risk-parity-n-asset-unique`); Black–Litterman as GLS (`mf-black-litterman-gls-minimizer`);
   the single-index covariance and CAPM beta from returns (`mf-single-index-variance-from-returns`,
   `mf-single-index-beta-capm`); the sigmoid bet size at the z-statistic is the Kelly fraction
   (`mf-bet-size-sigmoid-zscore-kelly`); fractional-differencing weights as a binomial series, and the
   differenced drift estimator's law (`mf-frac-diff-binomial-series`,
   `mf-drift-estimator-differenced-law`); `E|Z| = √(2v/π)` (`mf-gaussian-mean-abs-deviation`); purged
   cross-validation leaves test labels independent of training labels when labels are functions of
-  Brownian increments (`mf-purged-cv-no-leakage-brownian`, pairwise).
+  Brownian increments (`mf-purged-cv-no-leakage-brownian`, pairwise;
+  `mf-purged-cv-sigma-algebra-independence`, σ-algebras).
 - **DeFi and microstructure** (`defi.json`, `market_microstructure.json`). Lending indices as periodic
   compounding against the zero-coupon bond (`mf-compound-borrow-index-continuous-limit`,
   `mf-dai-stability-fee-continuous-rate`); Aave liquidation at `T` as the Merton/KMV default
-  probability (`mf-aave-health-factor-terminal-liquidation-probability`; terminal only); impermanent
+  probability (`mf-aave-health-factor-terminal-liquidation-probability`; terminal only), and the
+  multi-asset health factor bounded two ways (`mf-aave-health-factor-v2-liquidation-bounds`); the
+  Compound exchange rate against the borrow index (`mf-compound-exchange-rate-vs-borrow-index`); impermanent
   loss nonpositive, zero iff the price is unchanged (`mf-cpmm-impermanent-loss-nonpositive`, #90);
   the Uniswap v3 position against a covered call, and its price bound
   (`mf-uniswap-v3-position-covered-call`, `mf-uniswap-v3-position-bs-price-bound`, #92); the LP

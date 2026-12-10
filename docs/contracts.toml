@@ -1217,7 +1217,7 @@ pays = "the growth of the exchange-rate index"
 status = ["U"]
 have = "the Compound and Aave modules (formulas)"
 targets = "the exchange rate is a money-market account"
-nodes = ["frontier:thm:compound-exchange-rate-bridge"]
+nodes = ["thm:compound-exchange-rate-bridge"]
 
 [[contract]]
 n = 99

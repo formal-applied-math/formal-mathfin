@@ -28,6 +28,27 @@
       }
     },
     {
+      "id": "mf-compound-exchange-rate-vs-borrow-index",
+      "name": "Compound cToken Exchange Rate Against the Borrow Index",
+      "domain": "mathematical_finance",
+      "description": "In the Compound pool let the borrows accrue at the borrow index, borrows ↦ borrows·g with g the index growth, while cash and the cToken supply (nonzero) are unchanged and a fraction φ of the accrued interest is cut to reserves, reserves ↦ reserves + φ·borrows·(g − 1). The cToken exchange rate (cash + borrows − reserves)/totalSupply then grows by exactly the factor g, as a money-market account at the borrow index would, if and only if g = 1 or cash − reserves + φ·borrows = 0 (for a pool without reserves, full utilisation, cash = 0). Otherwise it grows by the mixture 1 + θ(g − 1) of that account and idle cash. So the exchange rate is not in general the deposit index of a money-market account at the borrow rate; the entry states exactly where the two differ. Cash, supply and the reserve factor held fixed over the period; one accrual step.",
+      "code": {
+        "lean": "import MathFin.Markets.DeFi.Compound\n\nopen MathFin.DeFi.Compound\n\n/-- **The exchange rate grows like the borrow index iff `g = 1` or\n`cash − reserves + φ · borrows = 0`.** -/\ntheorem compound_exchange_rate_vs_borrow_index_thm {cash borrows reserves totalSupply : ℝ}\n    (hS : totalSupply ≠ 0) (φ g : ℝ) :\n    exchangeRate cash (borrows * g) (reserves + φ * borrows * (g - 1)) totalSupply =\n        exchangeRate cash borrows reserves totalSupply * g ↔\n      (g - 1) * (cash - reserves + φ * borrows) = 0 :=\n  exchangeRate_accrued_eq_mul_iff hS φ g\n"
+      },
+      "metadata": {
+        "reference": "Leshner and Hayes, Compound: The Money Market Protocol, whitepaper v1.0 (2019), §3.1 (cToken exchange rate) and §3.2.1 (interest-rate index)",
+        "citations": [
+          {
+            "key": "LeshnerHayes2019",
+            "locator": "§3.1, §3.2.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.DeFi.Compound.exchangeRate_accrued_eq_mul_iff (MathFin/Markets/DeFi/Compound.lean), from the accrual identity exchangeRate_accrued (the exchange rate moves by the suppliers' share (1 − φ)·borrows·(g − 1)/totalSupply of the interest). The module also bounds the exchange rate at a constant per-block rate against the library's zero-coupon bond (exchangeRate_accrued_le_inv_zcbFormula). SCOPE: a single accrual period with cash, supply and the reserve factor fixed; the index growth g is a parameter (borrowIndex_eq_mul_pow gives it as (1 + rt)^n at a constant rate); the deployed contract's reserves-netted utilisation is not modelled."
+      }
+    },
+    {
       "id": "mf-dai-stability-fee-continuous-rate",
       "name": "Dai Stability-Fee Compounding Is Continuous Compounding",
       "domain": "mathematical_finance",
@@ -77,6 +98,30 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFin.prob_healthFactorV1_lt_one_eq_kmvPD (MathFin/Markets/DeFi/LiquidationAsStructuralDefault.lean): the liquidation set {HF < 1} is rewritten to {C_T < (B+F)/LT} (MathFin.DeFi.Aave.healthFactorV1_lt_one_iff) and its probability computed by MathFin.prob_bsTerminal_lt_eq_kmvPD (the strict shortfall region z < -d2, the standard normal's null singletons, Phi_def, kmvDistanceToDefault_eq_bsd2). SCOPE: terminal check at T only (protocols liquidate at the first crossing, a first-passage probability not computed here); debt and fees fixed at T; single collateral asset; the multi-asset healthFactorV2 is not covered."
+      }
+    },
+    {
+      "id": "mf-aave-health-factor-v2-liquidation-bounds",
+      "name": "Aave Multi-Asset Health Factor: Bounds on the Liquidation Probability at a Horizon",
+      "domain": "mathematical_finance",
+      "description": "Let the collateral values at T be lognormal, Cᵢ = C₀ᵢ·exp((μᵢ − σᵢ²/2)T + σᵢ√T Zᵢ) with each Zᵢ standard normal (no joint law of the assets is assumed), let the liquidation thresholds LTᵢ be positive and the total debt D = ∑ Bᵢ positive. Then the probability that the multi-asset health factor ∑ Cᵢ·LTᵢ / D is below 1 at T lies between 1 − (∑ LTᵢ·C₀ᵢ·e^{μᵢT})/D (a Markov bound from first moments) and the single-asset Merton/KMV default probability kmvPD of any one asset i with barrier D/LTᵢ. The ratio of a sum of lognormals has no closed form, so the entry bounds the probability and does not compute it. A check at the single date T; the first-passage probability before T is not derived.",
+      "code": {
+        "lean": "import MathFin.Markets.DeFi.LiquidationAsStructuralDefault\n\nopen MathFin MeasureTheory ProbabilityTheory\n\n/-- **Bounds on the multi-asset liquidation probability at the horizon.** -/\ntheorem aave_health_factor_v2_liquidation_bounds_thm {Ω ι : Type*} {mΩ : MeasurableSpace Ω}\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {s : Finset ι} {C_0 LT B μ σ : ι → ℝ} {T : ℝ}\n    {Z : ι → Ω → ℝ} (hB : 0 < ∑ i ∈ s, B i) (hLT : ∀ i ∈ s, 0 < LT i)\n    (h : ∀ i ∈ s, LognormalHyp Q (C_0 i) (μ i) (σ i) T (Z i)) {i : ι} (hi : i ∈ s) :\n    1 - (∑ j ∈ s, C_0 j * Real.exp (μ j * T) * LT j) / ∑ j ∈ s, B j ≤\n        (Q {ω | MathFin.DeFi.Aave.healthFactorV2 s\n          (fun j ↦ bsTerminal (C_0 j) (μ j) (σ j) T (Z j ω)) LT B < 1}).toReal ∧\n      (Q {ω | MathFin.DeFi.Aave.healthFactorV2 s\n          (fun j ↦ bsTerminal (C_0 j) (μ j) (σ j) T (Z j ω)) LT B < 1}).toReal ≤\n        kmvPD (C_0 i) ((∑ j ∈ s, B j) / LT i) (μ i) (σ i) T :=\n  ⟨one_sub_div_le_prob_healthFactorV2_lt_one hB (fun j hj ↦ (hLT j hj).le) h,\n    prob_healthFactorV2_lt_one_le_kmvPD hB hLT h hi⟩\n"
+      },
+      "metadata": {
+        "reference": "Aave, Aave Protocol V2 whitepaper (2020), §5 Formal Definitions (health factor); R. C. Merton, On the pricing of corporate debt: the risk structure of interest rates, J. Finance 29 (1974) 449-470",
+        "citations": [
+          {
+            "key": "Aave2020",
+            "locator": "§5"
+          },
+          {
+            "key": "Merton1974"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.prob_healthFactorV2_lt_one_le_kmvPD and MathFin.one_sub_div_le_prob_healthFactorV2_lt_one (MathFin/Markets/DeFi/LiquidationAsStructuralDefault.lean). Upper bound: every term of the numerator is nonnegative, so {Hf < 1} ⊆ {LTᵢ·Cᵢ < D} for each i, and prob_bsTerminal_lt_eq_kmvPD gives its probability. Lower bound: one_sub_integral_div_le_prob_lt (Markov) with E[Cᵢ] = C₀ᵢe^{μᵢT} (expected_terminal_eq_forward). SCOPE: terminal check at T only; only the marginal laws of the collateral values are used, so the bounds are not tight in general; the debt is fixed at T."
       }
     },
     {

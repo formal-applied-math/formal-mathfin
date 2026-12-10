@@ -380,7 +380,7 @@ lemma exists_pos_mul_sum_sq_le_dotProduct_mulVec [Nonempty ι] (hSg : Sg.PosDef)
     simpa using hSg.posSemidef.dotProduct_mulVec_nonneg x
   · set s := ∑ i, x i ^ 2
     have hy : (√s)⁻¹ • x ∈ {x : ι → ℝ | ∑ i, x i ^ 2 = 1} := by
-      simp only [Set.mem_setOf_eq, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum,
+      simp only [Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum,
         inv_pow, Real.sq_sqrt hs.le]
       exact inv_mul_cancel₀ hs.ne'
     have h : x₀ ⬝ᵥ (Sg *ᵥ x₀) ≤ ((√s)⁻¹ • x) ⬝ᵥ (Sg *ᵥ ((√s)⁻¹ • x)) :=
@@ -557,8 +557,8 @@ theorem existsUnique_isRiskParity_budget [Nonempty ι] (hSg : Sg.PosDef) :
   refine ⟨w, hw, fun w' hw' ↦ ?_⟩
   obtain ⟨r, hr, hr1⟩ := exists_smul_riskContribution_eq_one hSg hw.1 hw.2.2
   obtain ⟨r', hr', hr1'⟩ := exists_smul_riskContribution_eq_one hSg hw'.1 hw'.2.2
-  have heq := eq_of_riskContribution_eq_one hSg (fun i ↦ mul_pos hr (hw.1 i))
-    (fun i ↦ mul_pos hr' (hw'.1 i)) hr1 hr1'
+  have heq := eq_of_riskContribution_eq_one hSg (x := r • w) (y := r' • w')
+    (fun i ↦ mul_pos hr (hw.1 i)) (fun i ↦ mul_pos hr' (hw'.1 i)) hr1 hr1'
   have hsum (v : ι → ℝ) (s : ℝ) (hv : ∑ i, v i = 1) : ∑ i, (s • v) i = s := by
     simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hv, mul_one]
   have hrr : r = r' :=

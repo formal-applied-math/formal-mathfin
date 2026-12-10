@@ -157,22 +157,6 @@ area = "valuation/default"
 family = "default"
 
 [[node]]
-label = "thm:aave-health-factor-bound"
-title = "Aave multi-asset health factor: a liquidation bound"
-statement = "For a lending position collateralised by several lognormal assets, an upper bound on the probability that Aave's multi-asset health factor falls below 1; the bound is for a single asset or in terms of moments, since the ratio of sums of lognormals has no closed form."
-uses = ["thm:aave-liquidation-kmv"]
-area = "risk/credit"
-family = "mechanisms"
-
-[[node]]
-label = "thm:compound-exchange-rate-bridge"
-title = "Compound's exchange rate as a money-market account"
-statement = "Compound's cToken exchange rate equals the deposit index of a money-market account accruing at the borrow index, which ties Markets/DeFi/Compound to the library's lending indices, or the statement records exactly where the two differ."
-uses = ["thm:bond-immunization"]
-area = "valuation/model-free"
-family = "mechanisms"
-
-[[node]]
 label = "thm:liquidation-first-passage"
 title = "Liquidation before maturity as first passage"
 statement = "The probability that a lending position is liquidated before time T equals the Black–Cox first-passage probability of its collateral ratio through the liquidation threshold."
@@ -440,33 +424,12 @@ uses = ["thm:change-of-numeraire", "thm:continuous-ftap"]
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:markowitz-kkt-necessity"
-title = "Markowitz first-order conditions are necessary"
-statement = "At every budget- and return-constrained variance minimiser, Σw lies in span{1, μ}, so the KKT conditions characterise the Markowitz optimum (sufficiency is proved)."
-uses = ["thm:markowitz-lagrangian"]
-area = "choice/portfolio"
-
-[[node]]
 label = "thm:merton-portfolio-fraction"
 title = "Merton myopic risky fraction"
 statement = "In the Black–Scholes market with CRRA utility of relative risk aversion γ, the optimal constant fraction of wealth in the risky asset is the myopic Merton fraction (μ − r)/(γσ²), the first-order maximiser of the CRRA and mean-variance objectives."
 uses = ["thm:ito-formula-c2", "def:portfolio-variance"]
 area = "choice/dynamic"
 family = "diffusions"
-
-[[node]]
-label = "thm:purged-cv-independence"
-title = "Purged cross-validation: σ-algebra independence"
-statement = "After purging, the σ-algebra of the surviving training labels is independent of that of the test labels (the pairwise statement is proved)."
-uses = ["def:brownian-motion"]
-area = "statistics"
-
-[[node]]
-label = "thm:risk-parity-n-asset"
-title = "N-asset risk parity exists and is unique"
-statement = "Among long-only portfolios there is exactly one equal-risk-contribution portfolio, from strict convexity of the log-barrier objective (two assets are proved)."
-uses = ["thm:risk-parity-foc"]
-area = "choice/portfolio"
 
 [[node]]
 label = "thm:time-inconsistent-equilibrium"

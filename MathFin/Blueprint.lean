@@ -2374,9 +2374,19 @@ attribute [blueprint "thm:markowitz-lagrangian"
   same holds for square-integrable random returns (`variance_le_of_lagrangian_FOC`), and for
   two assets the closed-form weight $w^*$ minimises the variance when $D = \sigma_1^2 -
   2\rho\sigma_1\sigma_2 + \sigma_2^2 > 0$ (`portfolioVarN_minVarWeightTwo_le`). Sufficiency of
-  the first-order condition only; necessity is the frontier node
-  `thm:markowitz-kkt-necessity`. -/)]
+  the first-order condition only; necessity is `thm:markowitz-kkt-necessity`. -/)]
   MathFin.portfolioVarN_le_of_lagrangian_FOC
+
+attribute [blueprint "thm:markowitz-kkt-necessity"
+  (title := "Markowitz first-order conditions are necessary")
+  (statement := /-- For a symmetric covariance $\Sigma$ and a portfolio $w$ with $\sum w_i = 1$
+  and mean return $m$ that has the least variance among all such portfolios, $(\Sigma w)_i =
+  \lambda_1 + \lambda_2\mu_i$ for every asset and some $\lambda_1, \lambda_2$, that is $\Sigma w \in
+  \mathrm{span}\{1, \mu\}$. With sufficiency (`thm:markowitz-lagrangian`) the first-order
+  conditions characterise the minimum-variance portfolio when $\Sigma$ is positive semidefinite
+  (`isMin_iff_lagrangian_FOC`). The constraints are affine, so no constraint qualification is
+  needed; long-only constraints are not covered. -/)]
+  MathFin.lagrangian_FOC_of_isMin
 
 attribute [blueprint "def:risk-contribution"
   (title := "Risk contribution")
@@ -2390,6 +2400,16 @@ attribute [blueprint "thm:risk-parity-foc"
   (statement := /-- If every asset's marginal variance equals $c / w_i$ for one constant $c$
   (the uniform-budget log-barrier first-order condition), all risk contributions are equal. -/)]
   MathFin.isRiskParity_of_uniform_log_barrier_FOC
+
+attribute [blueprint "thm:risk-parity-n-asset"
+  (title := "N-asset risk parity exists and is unique")
+  (statement := /-- For a positive definite covariance matrix $\Sigma$ on finitely many assets
+  there is exactly one portfolio with $w_i > 0$, $\sum w_i = 1$ and equal risk contributions
+  $w_i(\Sigma w)_i$. Existence: the log-barrier objective $\tfrac12 x^\top\Sigma x - \sum
+  \log x_i$ is continuous and coercive in the coordinates $x_i = e^{u_i}$, and a minimiser has
+  $x_i(\Sigma x)_i = 1$; uniqueness: $(x-y)^\top\Sigma(x-y) = -\sum (x_i-y_i)^2/(x_iy_i)$ for two
+  such solutions. Equal risk budgets only. -/)]
+  MathFin.existsUnique_isRiskParity_budget
 
 attribute [blueprint "thm:tangent-portfolio-efficient"
   (title := "Tangent portfolio")

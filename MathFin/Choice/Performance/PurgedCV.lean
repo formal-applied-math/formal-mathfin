@@ -7,6 +7,7 @@ module
 
 public import MathFin.Choice.Performance.LabelUniqueness
 public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 public import Mathlib.Probability.BrownianMotion.Basic
 
@@ -212,6 +213,7 @@ theorem indep_iSup_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianRea
     (hS : ∀ i ∈ S, ∀ j, ¬ overlapsTest lo hi lo' hi' i j) :
     Indep (⨆ i ∈ S, MeasurableSpace.comap (L i) ‹MeasurableSpace E›)
       (⨆ j, MeasurableSpace.comap (L' j) ‹MeasurableSpace E'›) P := by
+  have := hB.isGaussianProcess.isProbabilityMeasure
   let X : (Σ i : S, Set.Icc (lo i) (hi i) × Set.Icc (lo i) (hi i)) → Ω → ℝ :=
     fun p ω ↦ B p.2.2 ω - B p.2.1 ω
   let Y : (Σ j : κ, Set.Icc (lo' j) (hi' j) × Set.Icc (lo' j) (hi' j)) → Ω → ℝ :=
@@ -254,7 +256,7 @@ theorem indep_iSup_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianRea
     obtain ⟨F, hF, hLi⟩ := hL i
     let G : ((Σ i : S, Set.Icc (lo i) (hi i) × Set.Icc (lo i) (hi i)) → ℝ) → E :=
       fun x ↦ F fun p ↦ x ⟨⟨i, hiS⟩, p⟩
-    have hGm : Measurable G := hF.comp (measurable_pi_lambda _ fun p ↦ measurable_pi_apply _)
+    have hGm : Measurable G := hF.comp (.of_eval fun p ↦ measurable_pi_apply _)
     have : L i = G ∘ fun ω p ↦ X p ω := hLi
     rw [this, ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono hGm.comap_le
@@ -262,7 +264,7 @@ theorem indep_iSup_of_purged {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianRea
     obtain ⟨F, hF, hLj⟩ := hL' j
     let G : ((Σ j : κ, Set.Icc (lo' j) (hi' j) × Set.Icc (lo' j) (hi' j)) → ℝ) → E' :=
       fun x ↦ F fun p ↦ x ⟨j, p⟩
-    have hGm : Measurable G := hF.comp (measurable_pi_lambda _ fun p ↦ measurable_pi_apply _)
+    have hGm : Measurable G := hF.comp (.of_eval fun p ↦ measurable_pi_apply _)
     have : L' j = G ∘ fun ω q ↦ Y q ω := hLj
     rw [this, ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono hGm.comap_le

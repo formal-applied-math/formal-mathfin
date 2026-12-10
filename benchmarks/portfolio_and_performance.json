@@ -1098,7 +1098,7 @@
       "id": "mf-markowitz-lagrangian-sufficient",
       "name": "Markowitz Lagrangian First-Order Condition Is Sufficient for Minimum Variance",
       "domain": "mathematical_finance",
-      "description": "For a positive semidefinite covariance matrix Σ, a portfolio w with budget ∑ wᵢ = 1, target return ∑ wᵢ μᵢ = m and Lagrangian first-order condition (Σw)ᵢ = λ₁ + λ₂ μᵢ for every asset has variance wᵀΣw no larger than that of any portfolio meeting the same two constraints. Sufficiency only: that every minimum-variance portfolio satisfies the first-order condition is not proved.",
+      "description": "For a positive semidefinite covariance matrix Σ, a portfolio w with budget ∑ wᵢ = 1, target return ∑ wᵢ μᵢ = m and Lagrangian first-order condition (Σw)ᵢ = λ₁ + λ₂ μᵢ for every asset has variance wᵀΣw no larger than that of any portfolio meeting the same two constraints. Sufficiency only; necessity is mf-markowitz-lagrangian-iff.",
       "code": {
         "lean": "import MathFin.Choice.Portfolio.MarkowitzLagrangian\n\nopen MathFin\n\n/-- **The Lagrangian FOC is sufficient for minimum variance.** For positive semidefinite `Sg`,\na portfolio `w` meeting the budget and the return target with `(Sg w)ᵢ = λ₁ + λ₂ μᵢ` has\nvariance at most that of every portfolio `v` meeting the same constraints. -/\ntheorem markowitz_lagrangian_sufficient_thm {ι : Type*} [Fintype ι] {Sg : Matrix ι ι ℝ}\n    (hSg : Sg.PosSemidef) {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}\n    (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)\n    (h_FOC : ∀ i, marginalVariance Finset.univ Sg w i = lam₁ + lam₂ * μ i)\n    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : portfolioReturn Finset.univ v μ = m) :\n    portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg :=\n  MathFin.portfolioVarN_le_of_lagrangian_FOC hSg hw₁ hwμ h_FOC hv₁ hvμ\n"
       },
@@ -1117,7 +1117,33 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.portfolioVarN_le_of_lagrangian_FOC (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean), proved as an instance of the KKT sufficiency theorem kkt_sufficient_of_eq (MathFin/Choice/Portfolio/ConvexQPKKT.lean) for the QP min ½ wᵀΣw with the equality constraints 1·w = 1, μ·w = m. SCOPE: sufficiency of the first-order condition for a global minimum among feasible portfolios; positive semidefiniteness of Σ is a hypothesis; necessity (every minimiser satisfies the FOC) and the closed-form frontier are not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.portfolioVarN_le_of_lagrangian_FOC (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean), proved as an instance of the KKT sufficiency theorem kkt_sufficient_of_eq (MathFin/Choice/Portfolio/ConvexQPKKT.lean) for the QP min ½ wᵀΣw with the equality constraints 1·w = 1, μ·w = m. SCOPE: sufficiency of the first-order condition for a global minimum among feasible portfolios; positive semidefiniteness of Σ is a hypothesis; necessity is the entry mf-markowitz-lagrangian-iff; the closed-form frontier is not proved."
+      }
+    },
+    {
+      "id": "mf-markowitz-lagrangian-iff",
+      "name": "Markowitz First-Order Conditions Characterise the Minimum-Variance Portfolio",
+      "domain": "mathematical_finance",
+      "description": "For a positive semidefinite covariance matrix Σ over finitely many assets and a portfolio w with budget ∑ wᵢ = 1 and target return ∑ wᵢ μᵢ = m, w has variance wᵀΣw no larger than that of any portfolio meeting the same two constraints if and only if there are λ₁, λ₂ with (Σw)ᵢ = λ₁ + λ₂ μᵢ for every asset, that is Σw ∈ span{1, μ}. The two directions are the KKT sufficiency of the equality-constrained convex QP and a necessity proof from finite-dimensional duality (the dual of the common kernel of the constraint normals is their span); the constraints are affine, so no constraint qualification is needed. The long-only inequality constraint is not covered.",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.MarkowitzLagrangian\n\nopen MathFin\n\n/-- **Markowitz's first-order conditions characterise the minimum-variance portfolio.** For\npositive semidefinite `Sg`, a portfolio `w` meeting the budget and the return target has the\nleast variance among such portfolios iff `Sg w ∈ span {1, μ}`. -/\ntheorem markowitz_lagrangian_iff_thm {ι : Type*} [Fintype ι] {Sg : Matrix ι ι ℝ}\n    (hSg : Sg.PosSemidef) {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1)\n    (hwμ : portfolioReturn Finset.univ w μ = m) :\n    (∀ v : ι → ℝ, ∑ i, v i = 1 → portfolioReturn Finset.univ v μ = m →\n        portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg) ↔\n      ∃ lam₁ lam₂ : ℝ, ∀ i, marginalVariance Finset.univ Sg w i = lam₁ + lam₂ * μ i :=\n  MathFin.isMin_iff_lagrangian_FOC hSg hw₁ hwμ\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Merton, An Analytic Derivation of the Efficient Portfolio Frontier, J. Financial and Quantitative Analysis 7(4) (1972), §II; Boyd and Vandenberghe, Convex Optimization (2004), §5.5.3",
+        "citations": [
+          {
+            "key": "Merton1972",
+            "locator": "§II"
+          },
+          {
+            "key": "BoydVandenberghe2004",
+            "locator": "§5.5.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isMin_iff_lagrangian_FOC (MathFin/Choice/Portfolio/MarkowitzLagrangian.lean). Sufficiency is portfolioVarN_le_of_lagrangian_FOC (kkt_sufficient_of_eq). Necessity is lagrangian_FOC_of_isMin, an instance of kkt_necessary_of_eq (MathFin/Choice/Portfolio/ConvexQPKKT.lean): along a direction δ orthogonal to 1 and μ the variance is a quadratic in the step whose minimum at 0 forces (Σw)·δ = 0, and exists_fun_eq_sum_smul_of_dotProduct_eq_zero (Mathlib's mem_span_of_iInf_ker_le_ker) puts Σw in span{1, μ}. SCOPE: finitely many assets, the budget and one return-target equality, positive semidefinite Σ (necessity uses only symmetry); no long-only or other inequality constraint, no risk-free asset."
       }
     },
     {
@@ -1211,7 +1237,29 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.isRiskParity_two_iff (MathFin/Choice/Portfolio/RiskParity.lean), using the risk-parity predicate IsRiskParity (MathFin/Choice/Portfolio/RiskParityFOC.lean) and covTwo (MathFin/Choice/Portfolio/Markowitz.lean). The key step is RC₁ − RC₂ = (w₁σ₁ − w₂σ₂)(w₁σ₁ + w₂σ₂). SCOPE: two assets, long-only weights; the N-asset existence and uniqueness of the equal-risk-contribution portfolio are not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.isRiskParity_two_iff (MathFin/Choice/Portfolio/RiskParity.lean), using the risk-parity predicate IsRiskParity (MathFin/Choice/Portfolio/RiskParityFOC.lean) and covTwo (MathFin/Choice/Portfolio/Markowitz.lean). The key step is RC₁ − RC₂ = (w₁σ₁ − w₂σ₂)(w₁σ₁ + w₂σ₂). SCOPE: two assets, long-only weights; the N-asset existence and uniqueness of the equal-risk-contribution portfolio is the entry mf-risk-parity-n-asset-unique."
+      }
+    },
+    {
+      "id": "mf-risk-parity-n-asset-unique",
+      "name": "N-Asset Risk Parity: A Unique Long-Only Equal-Risk-Contribution Portfolio",
+      "domain": "mathematical_finance",
+      "description": "For a positive definite covariance matrix Σ over finitely many (at least one) assets there is exactly one long-only budget portfolio (wᵢ > 0, ∑ wᵢ = 1) with equal risk contributions wᵢ(Σw)ᵢ. Existence comes from a minimiser of the log-barrier objective ½xᵀΣx − ∑ log xᵢ (continuous and coercive in the coordinates xᵢ = exp uᵢ), whose stationarity is xᵢ(Σx)ᵢ = 1, normalised to the budget; uniqueness from the strict convexity of that objective, as the identity (x − y)ᵀΣ(x − y) = −∑ (xᵢ − yᵢ)²/(xᵢyᵢ). Equal risk budgets only; positive definiteness is the hypothesis.",
+      "code": {
+        "lean": "import MathFin.Choice.Portfolio.RiskParityFOC\n\nopen MathFin\n\n/-- **The N-asset risk-parity portfolio exists and is unique.** -/\ntheorem risk_parity_n_asset_unique_thm {ι : Type*} [Fintype ι] [Nonempty ι]\n    {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) :\n    ∃! w : ι → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧ IsRiskParity Finset.univ Sg w :=\n  MathFin.existsUnique_isRiskParity_budget hSg\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Maillard, Roncalli and Teïletche, The Properties of Equally Weighted Risk Contribution Portfolios, J. Portfolio Management 36(4) (2010) 60–70, §2; Spinu, An algorithm for computing risk parity weights, SSRN 2297383 (2013)",
+        "citations": [
+          {
+            "key": "MaillardRoncalliTeiletche2010",
+            "locator": "§2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.existsUnique_isRiskParity_budget (MathFin/Choice/Portfolio/RiskParityFOC.lean). Existence: exists_forall_logBarrierObj_exp_le (the objective in the coordinates exp u is continuous and at least ‖u‖ − n/l, with l the least value of the quadratic form on the unit sphere) gives a minimiser, and the coordinate derivative hasDerivAt_logBarrierObj_update gives xᵢ(Σx)ᵢ = 1; exists_isRiskParity_budget normalises it. Uniqueness: eq_of_riskContribution_eq_one, applied to the rescalings (√c)⁻¹•w of two risk-parity portfolios. SCOPE: positive definite Σ (the proof uses it for coercivity and strict convexity; not claimed necessary); equal risk budgets, not general budgets bᵢ; long-only with the budget constraint."
       }
     },
     {
@@ -1385,7 +1433,7 @@
       "id": "mf-purged-cv-no-leakage-brownian",
       "name": "Purged Cross-Validation: Surviving Training Labels Are Independent of Test Labels",
       "domain": "mathematical_finance",
-      "description": "Let every label be a measurable function of the increments of a pre-Brownian motion over its own nonempty span [lo, hi] ⊆ [0, ∞). If a training label survives purging (its span neither starts inside, ends inside nor envelops any test span), then it is independent of every test label. Pairwise only: joint independence of the whole test fold from the whole surviving training set, embargoing, and labels with random spans are not covered.",
+      "description": "Let every label be a measurable function of the increments of a pre-Brownian motion over its own nonempty span [lo, hi] ⊆ [0, ∞). If a training label survives purging (its span neither starts inside, ends inside nor envelops any test span), then it is independent of every test label. Pairwise only: the σ-algebra statement is mf-purged-cv-sigma-algebra-independence; embargoing and labels with random spans are not covered.",
       "code": {
         "lean": "import MathFin.Choice.Performance.PurgedCV\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin\n\n/-- **After purging, test labels are independent of surviving training labels.** -/\ntheorem purged_cv_no_leakage_brownian_thm {ι κ Ω E E' : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [MeasurableSpace E] [MeasurableSpace E'] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B P) {lo hi : ι → ℝ≥0} {lo' hi' : κ → ℝ≥0}\n    (hspan : ∀ i, lo i ≤ hi i) (hspan' : ∀ j, lo' j ≤ hi' j) {L : ι → Ω → E}\n    {L' : κ → Ω → E'} (hL : ∀ i, IsSpanLabel B (lo i) (hi i) (L i))\n    (hL' : ∀ j, IsSpanLabel B (lo' j) (hi' j) (L' j)) {i : ι}\n    (hret : ∀ j, ¬ overlapsTest lo hi lo' hi' i j) (j : κ) :\n    IndepFun (L i) (L' j) P :=\n  MathFin.indepFun_of_purged hB hspan hspan' hL hL' hret j\n"
       },
@@ -1404,7 +1452,33 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.indepFun_of_purged (MathFin/Choice/Performance/PurgedCV.lean): lt_or_lt_of_not_overlapsTest turns survival of purging into strict separation of the spans, and IsSpanLabel.indepFun_of_le applies Mathlib's weak Markov property IsPreBrownianReal.indepFun_shift. SCOPE: labels are measurable functions of the increment family (B u − B s)_{s,u ∈ span} (IsSpanLabel) over deterministic spans; the conclusion is pairwise independence; features, embargo and joint independence of folds are not treated."
+        "formalization_scope": "Full formal proof. Re-export of MathFin.indepFun_of_purged (MathFin/Choice/Performance/PurgedCV.lean): lt_or_lt_of_not_overlapsTest turns survival of purging into strict separation of the spans, and IsSpanLabel.indepFun_of_le applies Mathlib's weak Markov property IsPreBrownianReal.indepFun_shift. SCOPE: labels are measurable functions of the increment family (B u − B s)_{s,u ∈ span} (IsSpanLabel) over deterministic spans; the conclusion is pairwise independence; features and embargo are not treated; joint independence of the folds is the entry mf-purged-cv-sigma-algebra-independence."
+      }
+    },
+    {
+      "id": "mf-purged-cv-sigma-algebra-independence",
+      "name": "Purged Cross-Validation: The σ-Algebra of Surviving Training Labels Is Independent of the Test Labels",
+      "domain": "mathematical_finance",
+      "description": "Let every label be a measurable function of the increments of a pre-Brownian motion over its own nonempty span [lo, hi] ⊆ [0, ∞), and let S be any set of training labels each of which survives purging against every test span (its span neither starts inside, ends inside nor envelops one). Then the σ-algebra generated by the labels in S is independent of the σ-algebra generated by all the test labels. Test spans may lie on both sides of a training span: the increments inside the two groups of spans are jointly Gaussian and uncorrelated, since increments over disjoint windows have zero covariance. Deterministic spans; embargoing and random spans are not covered.",
+      "code": {
+        "lean": "import MathFin.Choice.Performance.PurgedCV\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin\n\n/-- **After purging, the σ-algebra of the surviving training labels is independent of the\ntest labels'.** -/\ntheorem purged_cv_sigma_algebra_independence_thm {ι κ Ω E E' : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [MeasurableSpace E] [MeasurableSpace E'] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B P) {lo hi : ι → ℝ≥0} {lo' hi' : κ → ℝ≥0}\n    (hspan : ∀ i, lo i ≤ hi i) (hspan' : ∀ j, lo' j ≤ hi' j) {L : ι → Ω → E}\n    {L' : κ → Ω → E'} (hL : ∀ i, IsSpanLabel B (lo i) (hi i) (L i))\n    (hL' : ∀ j, IsSpanLabel B (lo' j) (hi' j) (L' j)) {S : Set ι}\n    (hS : ∀ i ∈ S, ∀ j, ¬ overlapsTest lo hi lo' hi' i j) :\n    Indep (⨆ i ∈ S, MeasurableSpace.comap (L i) ‹MeasurableSpace E›)\n      (⨆ j, MeasurableSpace.comap (L' j) ‹MeasurableSpace E'›) P :=\n  MathFin.indep_iSup_of_purged hB hspan hspan' hL hL' hS\n"
+      },
+      "metadata": {
+        "chapter": 10,
+        "reference": "López de Prado, Advances in Financial Machine Learning, Wiley (2018), ch. 7, §7.4 (purging); Karatzas and Shreve, Brownian Motion and Stochastic Calculus, 2nd ed., Springer (1991), §2.1 (independent increments)",
+        "citations": [
+          {
+            "key": "LopezDePrado2018",
+            "locator": "ch. 7, §7.4"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§2.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.indep_iSup_of_purged (MathFin/Choice/Performance/PurgedCV.lean): lt_or_lt_of_not_overlapsTest separates each surviving training span from each test span strictly; the increments inside the surviving training spans and inside the test spans form one Gaussian family (IsGaussianProcess.of_isGaussianProcess) whose cross covariances min u u' − min u s' − min s u' + min s s' vanish for separated windows, so Mathlib's IsGaussianProcess.indepFun_of_covariance_eq_zero makes the two groups independent, and each label's σ-algebra sits inside its group's. SCOPE: labels are measurable functions of the increment family (B u − B s) over deterministic spans (IsSpanLabel); no features, embargo or random spans; the training side is any set of survivors."
       }
     },
     {
