@@ -100,6 +100,7 @@ import MathFin.Choice.Utility.MarketMarginalUtility
 import MathFin.Probability.Laws.FiniteWeights
 import MathFin.Choice.Portfolio.TangentPortfolio
 import MathFin.Choice.Performance.Kelly
+import MathFin.Choice.Performance.PurgedCV
 import MathFin.Choice.Performance.Ratios
 import MathFin.Choice.Portfolio.CAPMEquilibrium
 import MathFin.Choice.Portfolio.ArbitragePricingTheory
@@ -109,6 +110,7 @@ import MathFin.Insurance.AnnuityValue
 import MathFin.Insurance.EsscherPremium
 import MathFin.Insurance.SurvivalModel
 import MathFin.Markets.DeFi.LPContract
+import MathFin.Markets.DeFi.Compound
 import MathFin.Markets.DeFi.LiquidationAsStructuralDefault
 import MathFin.Markets.DeFi.ConstantMeanAMM
 import MathFin.Markets.DeFi.ConstantMeanLPContract
