@@ -201,7 +201,7 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
       rw [hsucc, integral_add (hint n).integrableOn
         (((hψ g (n + 1)).sub (hψ _ n)).integrableOn), integral_sub (hψ g (n + 1)).integrableOn
         (hψ _ n).integrableOn, setIntegral_step K init n B g]
-      ring
+      try ring
     · refine Finset.sum_congr rfl fun k hk ↦ ?_
       have := Finset.mem_range.1 hk
       rw [h k (by omega), h (k + 1) (by omega)]
