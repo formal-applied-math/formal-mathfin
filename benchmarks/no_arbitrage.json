@@ -639,7 +639,7 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. OneAsset.noArbitrage_iff_exists_isEMM in MathFin/Pricing/FTAP/OneAssetDMW.lean. The converse (an equivalent martingale measure precludes arbitrage) is IsEMM.noArbitrage. The forward direction, OneAsset.exists_isEMM_of_noArbitrage, is the case F = R of exists_isEMM_of_noArbitrage (mf-dmw-several-assets). The one-asset file also proves the explicit one-period weight, equal on {X>0} to E[X^-|F_t]/(E[X^+|F_t]+E[X^-|F_t]) and on {X<0} to E[X^+|F_t]/(E[X^+|F_t]+E[X^-|F_t]) for an integrable increment X (exists_weight_of_noArbitrage, OneAsset.exists_onePeriodDensity). SCOPE: one real-valued asset, finite horizon, price quoted in numeraire units. Axioms-clean."
+        "formalization_scope": "Full formal proof. OneAsset.noArbitrage_iff_exists_isEMM in MathFin/Pricing/FTAP/OneAssetDMW.lean. The converse (an equivalent martingale measure precludes arbitrage) is IsEMM.noArbitrage. The forward direction, OneAsset.exists_isEMM_of_noArbitrage, is the case F = R of exists_isEMM_le_smul_of_noArbitrage (mf-dmw-several-assets). The one-asset file also proves the explicit one-period weight, equal on {X>0} to E[X^-|F_t]/(E[X^+|F_t]+E[X^-|F_t]) and on {X<0} to E[X^+|F_t]/(E[X^+|F_t]+E[X^-|F_t]) for an integrable increment X (exists_weight_of_noArbitrage, OneAsset.exists_onePeriodDensity). SCOPE: one real-valued asset, finite horizon, price quoted in numeraire units. Axioms-clean."
       }
     },
     {

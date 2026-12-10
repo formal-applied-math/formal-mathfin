@@ -299,11 +299,11 @@ theorem exists_onePeriodDensity {ν : Measure Ω} [IsFiniteMeasure ν] {t : ℕ}
   exact ⟨Z, hZm, hZ01, hZpos, fun g hg hgb ↦ by simpa using hZ g hg hgb⟩
 
 /-- **Dalang–Morton–Willinger for one asset on a general probability space**: the case `F = ℝ`
-of `MathFin.exists_isEMM_of_noArbitrage`. -/
+of `MathFin.exists_isEMM_le_smul_of_noArbitrage`. -/
 theorem exists_isEMM_of_noArbitrage [IsProbabilityMeasure P]
     (hS : ∀ t ≤ N, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S N) :
     ∃ Q, IsEMM 𝓕 P S N Q :=
-  (MathFin.exists_isEMM_of_noArbitrage hS hNA).imp fun _ h ↦ h.1
+  (MathFin.exists_isEMM_le_smul_of_noArbitrage hS hNA).imp fun _ h ↦ h.1
 
 /-- **The fundamental theorem of asset pricing for one asset on a general probability space**
 (Dalang–Morton–Willinger, `d = 1`): an adapted real price has no arbitrage up to the horizon if and

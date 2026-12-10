@@ -44,7 +44,7 @@ martingale measure produced has a bounded density with respect to `P`.
 
 * `exists_integrable_equivalent`: an adapted price is integrable under an equivalent finite measure
   below `P`.
-* `exists_isEMM_of_noArbitrage`: no arbitrage gives an equivalent martingale measure with bounded
+* `exists_isEMM_le_smul_of_noArbitrage`: no arbitrage gives an equivalent martingale measure with bounded
   density.
 * `noArbitrage_iff_exists_isEMM`: no arbitrage is equivalent to the existence of an equivalent
   martingale measure; the converse is `IsEMM.noArbitrage`.
@@ -117,7 +117,7 @@ First `P` is replaced by an equivalent measure making `S` integrable
 applied under the measure already weighted by the later periods
 (`exists_measure_fair_increments`). The weights are not normalised period by period; only the total
 mass is normalised, at the end (`exists_isEMM_of_fair_measure`). -/
-theorem exists_isEMM_of_noArbitrage [IsProbabilityMeasure P]
+theorem exists_isEMM_le_smul_of_noArbitrage [IsProbabilityMeasure P]
     (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T) :
     ∃ Q, IsEMM 𝓕 P S T Q ∧ ∃ C : ℝ≥0∞, C ≠ ∞ ∧ Q ≤ C • P := by
   obtain ⟨P', hP'P, hPP', hint⟩ := exists_integrable_equivalent (P := P) hS
@@ -140,7 +140,7 @@ is `IsEMM.noArbitrage`. -/
 theorem noArbitrage_iff_exists_isEMM [IsProbabilityMeasure P]
     (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) :
     NoArbitrage 𝓕 P S T ↔ ∃ Q, IsEMM 𝓕 P S T Q :=
-  ⟨fun hNA ↦ (exists_isEMM_of_noArbitrage hS hNA).imp fun _ h ↦ h.1,
+  ⟨fun hNA ↦ (exists_isEMM_le_smul_of_noArbitrage hS hNA).imp fun _ h ↦ h.1,
     fun ⟨_, hQ⟩ ↦ hQ.noArbitrage⟩
 
 end MathFin

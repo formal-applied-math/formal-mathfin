@@ -990,7 +990,7 @@ attribute [blueprint "thm:dmw-multi-asset"
   (statement := /-- In discrete time with finitely many dates and a finite-dimensional space of
   assets on a general probability space, with no integrability assumption, there is no
   arbitrage if and only if there is an equivalent martingale measure, whose density with
-  respect to the reference measure is bounded (`exists_isEMM_of_noArbitrage`). Conditional
+  respect to the reference measure is bounded (`exists_isEMM_le_smul_of_noArbitrage`). Conditional
   no arbitrage in each period yields a measurable one-period weight by a measurable selection
   of the minimisers of the fibre potentials of the conditional law of the increment
   (`exists_isOnePeriodDensity`), and the weights paste backward. -/)]

@@ -51,7 +51,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One `full` entry, `mf-dmw-several-assets` (benchmarks/no_arbitrage.json; it replaces the
 `reduced_core` entry `mf-dmw-conditional`), module `MathFin/Pricing/FTAP/DalangMortonWillinger.lean`
-(`noArbitrage_iff_exists_isEMM`, `exists_isEMM_of_noArbitrage`). It advances #313; the blueprint
+(`noArbitrage_iff_exists_isEMM`, `exists_isEMM_le_smul_of_noArbitrage`). It advances #313; the blueprint
 node is `thm:dmw-multi-asset`.
 
 Proved: for an adapted price valued in a finite-dimensional real inner product space on a filtered
