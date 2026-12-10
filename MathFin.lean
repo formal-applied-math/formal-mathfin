@@ -28,6 +28,7 @@ public import MathFin.Init
 -- Probability
 public import MathFin.Probability.Gaussian.StandardNormal
 public import MathFin.Probability.Discrete.DoobDecomposition
+public import MathFin.Probability.Discrete.SnellAttainment
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
@@ -447,6 +448,7 @@ public import MathFin.Pricing.PricingKernel
 -- Phase 42: Multi-state FTAP backward (hypothesis-form, forward direction proved)
 public import MathFin.Pricing.FTAP.FTAPMultiState
 public import MathFin.Pricing.FTAP.FTAPDiscrete
+public import MathFin.Pricing.VarianceOptimalHedge
 public import MathFin.Pricing.FTAP.FTAPComplete
 -- General-Ω one-period FTAP (Föllmer–Schied §1.2 / one-period DMW, scalar)
 public import MathFin.Pricing.FTAP.FTAPOnePeriod
@@ -871,6 +873,7 @@ public import MathFin.Models.Binomial.BinomialLimit
 public import MathFin.Models.Binomial.Market
 public import MathFin.Models.LocalVol.TimeDependentVol
 public import MathFin.Models.Rates.Caplet
+public import MathFin.Models.Rates.BermudanClaims
 public import MathFin.Models.Rates.CMSContract
 public import MathFin.Models.Rates.CMSAdjustment
 public import MathFin.Models.Rates.ShortRate

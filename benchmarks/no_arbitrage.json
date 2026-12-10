@@ -255,6 +255,27 @@
       }
     },
     {
+      "id": "mf-variance-optimal-hedge",
+      "name": "Variance-Optimal Hedging in a Finite-State Market",
+      "description": "In a discrete-time market on a finite sample space with full-support P and an equivalent martingale measure Q for a scalar discounted price, every claim X has a unique variance-optimal hedge: the pair (c, g) of an initial capital and an attainable gain (an element of the span of the one-period increment-indicators of the price, each the terminal gain of a predictable strategy) minimising E_Q[(X - c - g)^2]. A pair is variance-optimal iff g is an attainable gain, c = E_Q[X] and the residual X - c - g is Q-orthogonal in L^2(Q) to every attainable gain, so g is the orthogonal projection of X - E_Q[X] on the gains. The squared error is minimised over the pair (c, h); the L^2 projection is the Hilbert-space projection theorem, which the proof takes from Mathlib.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.VarianceOptimalHedge\n\nopen MeasureTheory\n\n/-- **Variance-optimal hedging in a finite-state market.** Under an equivalent martingale measure\n`Q`, a claim `X` has a unique variance-optimal hedge `(c, g)`, and `(c, g)` is variance-optimal iff\n`g` is an attainable gain, `c = 𝔼_Q[X]` and the residual `X - c - g` is `Q`-orthogonal to every\nattainable gain. Re-exports `MathFin.existsUnique_isVarianceOptimal` and\n`MathFin.isVarianceOptimal_iff`. -/\ntheorem variance_optimal_hedge {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] (𝓕 : Filtration ℕ mΩ) (P : Measure Ω) [IsProbabilityMeasure P]\n    (S : ℕ → Ω → ℝ) (T : ℕ) (Q : Measure Ω) (hQ : MathFin.IsEMM 𝓕 P S T Q)\n    (hP : ∀ ω, 0 < P {ω}) (X : Ω → ℝ) :\n    (∃! p : ℝ × (Ω → ℝ),\n      MathFin.IsVarianceOptimal Q (MathFin.gainsSubspace 𝓕 S T) X p.1 p.2) ∧\n    ∀ (c : ℝ) (g : Ω → ℝ),\n      MathFin.IsVarianceOptimal Q (MathFin.gainsSubspace 𝓕 S T) X c g ↔\n        g ∈ MathFin.gainsSubspace 𝓕 S T ∧ c = ∫ ω, X ω ∂Q ∧\n          ∀ h ∈ MathFin.gainsSubspace 𝓕 S T, ∫ ω, (X ω - (c + g ω)) * h ω ∂Q = 0 :=\n  ⟨MathFin.existsUnique_isVarianceOptimal 𝓕 hQ hP X, fun _ _ ↦ MathFin.isVarianceOptimal_iff 𝓕 hQ hP⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Variance-optimal (quadratic) hedging as the L2 projection of the claim on the gains space; Rudin, Real and Complex Analysis, Theorem 4.11 (projection theorem)",
+        "citations": [
+          {
+            "key": "Rudin1987"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. existsUnique_isVarianceOptimal and isVarianceOptimal_iff in MathFin/Pricing/VarianceOptimalHedge.lean. The Hilbert-space step (exists_integral_mul_eq_zero) reads a subspace of Ω → ℝ in L²(Q) through the linear map toL2 and applies Mathlib's Submodule.starProjection; isMin_integral_sq_iff turns it into the normal equations and existsUnique_isMin_integral_sq into existence and uniqueness; integral_eq_zero_of_mem_gainsSubspace (gains have Q-mean zero by the martingale property of S) makes the constants Q-orthogonal to the gains, so the optimal capital is E_Q[X]. SCOPE: finite sample space with P{ω} > 0 for every ω, one scalar discounted asset, finite horizon T, the gains space gainsSubspace of Pricing/FTAP/FTAPDiscrete.lean (the span of 1_A (S_{t+1} - S_t), A in F_t; each of its elements is the gain of a predictable strategy by mem_gains_imp_predictable, and the converse is not used or claimed), and the risk-neutral measure Q as the L² measure; a variance-optimal hedge under the physical measure P, and the minimisation of the error with the capital fixed, are not covered. The hedge is unique as a function on Ω (Q has full support), not as a strategy. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-ftap-one-period-general",
       "name": "General-Ω One-Period FTAP (Föllmer–Schied)",
       "description": "On an arbitrary probability space, a single scalar discounted excess return Y ∈ L⁰ admits no arbitrage ⟺ there is an equivalent martingale measure Q ~ P under which Y is integrable with E_Q[Y] = 0. The Föllmer–Schied / one-period Dalang–Morton–Willinger theorem — the measure-theoretic step beyond finite Ω — obtained as the F = ℝ case of the d-asset theorem (backward via a bounded-density reduction to L¹ and an explicit logistic tilt; no Hahn–Banach, no Kreps–Yan).",

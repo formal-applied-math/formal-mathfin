@@ -173,14 +173,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:bermudan-callable-snell"
-title = "Callable bonds and Bermudan swaptions by Snell envelope"
-statement = "The value of a callable bond and of a Bermudan swaption is the Snell envelope of the discounted exercise payoff under the pricing measure, taken over the exercise dates."
-uses = ["thm:snell-envelope"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:futures-forward-convexity"
 title = "Futures–forward convexity adjustment"
 statement = "In a Gaussian short-rate model the futures price of an asset differs from its forward price by an explicit convexity adjustment determined by the model's volatility."
@@ -387,13 +379,6 @@ title = "Relaxed equilibria under time inconsistency"
 statement = "Open (MF-OP-003): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action."
 uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
-
-[[node]]
-label = "thm:variance-optimal-hedging"
-title = "Variance-optimal hedging"
-statement = "In a finite-state market, for every claim the variance-optimal hedge, the strategy minimising the expected squared hedging error, exists and is characterised by orthogonality of the residual to the discounted gains."
-uses = ["thm:martingale-transform", "def:emm"]
-area = "valuation/general"
 
 [[node]]
 label = "thm:expected-utility-risk-aversion"

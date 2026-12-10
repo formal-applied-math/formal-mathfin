@@ -1706,6 +1706,20 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ftap_discrete
 
+-- Variance-optimal hedging (`VarianceOptimalHedge.lean`): in a finite-state market with an EMM
+-- the hedge is the unique L²(Q) projection of the claim on the gains.
+/-- info: 'MathFin.existsUnique_isVarianceOptimal' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.existsUnique_isVarianceOptimal
+
+-- Bermudan swaptions and callable bonds (`Models/Rates/BermudanClaims.lean`): an exercise claim is
+-- worth the expected Snell envelope of its discounted reward.
+/-- info: 'MathFin.Contracts.bermudanValue_eq_integral_snellEnvelope' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.bermudanValue_eq_integral_snellEnvelope
+
 -- General-Ω one-period FTAP (`FTAPOnePeriod.lean`): NoArbitrage ⟺ ∃ EMM for a
 -- scalar L⁰ return on an arbitrary probability space (Föllmer–Schied §1.2 /
 -- one-period DMW). A corollary of the vector theorem at `F = ℝ` (the logistic tilt

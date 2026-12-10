@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Probability.Jumps.PoissonSuperposition
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Topology.UniformSpace.Uniformizable
@@ -55,6 +56,9 @@ the pair of counts satisfies the marking hypothesis (`thinned_streams_of_iid_mar
   same statement for a.e.-measurable counts.
 * `PoissonThinning.measure_marksIn_eq` — the number of the first `n` i.i.d. marks in `A` is
   `Binomial(n, P(Y 0 ∈ A))`.
+* `PoissonThinning.thinned_streams_of_arrival_times` — the same at time `t ≥ 0` for the count of an
+  arrival-time construction (i.i.d. `Exp(r)` interarrival times) with i.i.d. marks independent of
+  it.
 * `PoissonThinning.thinned_streams_of_iid_marks` — Theorem 3.3.10 from the mechanism: for a
   `Poisson(r)` count with i.i.d. marks independent of it, the counts of marks in `A` and in
   `Aᶜ` are independent with laws `Poisson(p·r)` and `Poisson((1−p)·r)`.
@@ -409,6 +413,37 @@ theorem thinned_streams_of_iid_marks [IsProbabilityMeasure μ] {r : ℝ≥0} {N 
     ENNReal.ofReal_mul (Nat.cast_nonneg _), ENNReal.ofReal_natCast,
     ENNReal.ofReal_pow (NNReal.coe_nonneg p), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_pow hq0,
     ENNReal.ofReal_sub _ (NNReal.coe_nonneg p), ENNReal.ofReal_one, ENNReal.ofReal_coe_nnreal]
+
+/-- **Thinning an arrival-time construction (Theorem 3.3.10 at a fixed time).** Let `ξ` be i.i.d.
+`Exp(r)` interarrival times, `N` the counting process they generate and `Y` i.i.d. marks
+independent of `ξ`. Then at every time `t ≥ 0` the numbers of the first `N t` marks in `A` and in
+`Aᶜ`, the type-one and type-two counts by time `t`, are independent, with laws
+`Poisson(p·r·t)` and `Poisson((1 − p)·r·t)`, where `p = P(Y 0 ∈ A)`.
+
+The Poisson law of `N t` is `PoissonCounting.map_count_eq_poissonMeasure`, and `N t` is independent
+of the marks because it is a function of `ξ` (`PoissonSuperposition.measurable_count_comap`); the
+rest is `thinned_streams_of_iid_marks`. Only the time-`t` marginals are stated, not the increments
+of the thinned streams. -/
+theorem thinned_streams_of_arrival_times [IsProbabilityMeasure μ] {r : ℝ≥0} (hr : 0 < r)
+    {ξ : ℕ → Ω → ℝ} (hξm : ∀ i, Measurable (ξ i)) (hξ0 : ∀ i ω, 0 ≤ ξ i ω)
+    (hξlaw : ∀ i, μ.map (ξ i) = expMeasure r) (hξind : iIndepFun ξ μ)
+    {N : ℝ → Ω → ℕ}
+    (hN : ∀ t k ω, N t ω = k ↔
+      (∑ i ∈ Finset.range k, ξ i ω) ≤ t ∧ t < ∑ i ∈ Finset.range (k + 1), ξ i ω)
+    {Y : ℕ → Ω → α} {A : Set α} (hA : MeasurableSet A) (hY : ∀ i, Measurable (Y i))
+    (hind : iIndepFun Y μ) (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hξY : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ Y i ω) μ) {t : ℝ} (ht : 0 ≤ t) :
+    μ.map (fun ω ↦ marksIn Y A (N t ω) ω)
+        = poissonMeasure ((μ (Y 0 ⁻¹' A)).toNNReal * (r * ⟨t, ht⟩)) ∧
+      μ.map (fun ω ↦ marksIn Y Aᶜ (N t ω) ω)
+        = poissonMeasure ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * (r * ⟨t, ht⟩)) ∧
+      IndepFun (fun ω ↦ marksIn Y A (N t ω) ω) (fun ω ↦ marksIn Y Aᶜ (N t ω) ω) μ :=
+  thinned_streams_of_iid_marks hA
+    ⟨((PoissonSuperposition.measurable_count_comap hN t).mono
+      (show Measurable fun ω i ↦ ξ i ω from measurable_pi_iff.2 hξm).comap_le le_rfl).aemeasurable,
+      PoissonCounting.map_count_eq_poissonMeasure hr hξm hξ0 hξlaw hξind hN ht⟩ hY hind hid
+    ((IndepFun_iff_Indep _ _ _).2 (indep_of_indep_of_le_left ((IndepFun_iff_Indep _ _ _).1 hξY)
+      (PoissonSuperposition.measurable_count_comap hN t).comap_le))
 
 end IidMarks
 

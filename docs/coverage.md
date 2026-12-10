@@ -5215,6 +5215,67 @@ adjustment is `(A(0)/P(0, Tₚ))·Cov^A(S, P(T₀, Tₚ)/A(T₀))`
 `(A(0)β/P(0, Tₚ))·Var^A(S)`, nonnegative for `β ≥ 0` (`SwapModel.cms_adjustment_linear`). The
 Hull–White form of the adjustment is not proved.
 
+### Snell envelope: optimal stopping, conditional attainment, largest optimal time (2026-12-10)
+
+Three `full` entries in `stochastic_foundations.json`. `mf-snell-optimal-stopping` re-exports
+`MathFin.snellEnvelope_optimalStopping` (the envelope is a supermartingale, the least dominating
+one, `stoppingValue = 𝔼[U_0]`, attained at first contact; blueprint `thm:snell-envelope`).
+`mf-snell-conditional-attainment` re-exports `exists_condExp_stoppedValue_eq_snellEnvelope`
+(`MathFin/Probability/Discrete/SnellAttainment.lean`): at a stopping time `σ ≤ N` the first contact
+`snellContactAfter` after `σ` is a stopping time with `𝔼[Z_τ | 𝓕_σ] = U_σ` a.s., so `U_σ` is the
+maximum of the conditional expected rewards over stopping times in `[σ, N]`; the proof is the Doob
+decomposition `U = M + A`, with `A` flat on the continuation region and optional sampling for `M`.
+`mf-snell-largest-optimal-time` re-exports `snellLargestTime_stopping`,
+`integral_stoppedValue_snellLargestTime` and `ae_le_snellLargestTime`: the first index at which the
+compensator decreases is optimal, and every optimal stopping time is a.s. at most it. Not here:
+`snellContact` is not redefined as `snellContactAfter 0` (they agree by `rfl`,
+`snellContactAfter_zero`); the binomial-tree `snell` is bridged, not merged, with the general
+envelope; the callable-bond and Bermudan-swaption values (issue #70) need a rate model and are not
+proved.
+
+### Poisson superposition and thinning on the arrival-time constructions (2026-12-10)
+
+`pp-thm-3.3.9` and `pp-thm-3.3.10` (`poisson_processes.json`) no longer state their theorems
+through the assumption structures `SuperposedPoissonSpec` and `ThinnedPoissonSpec`, which are
+retired with their snippets. 3.3.9 re-exports `PoissonSuperposition.map_add_count_eq_poissonMeasure`:
+for two independent families of i.i.d. exponential interarrival times, the merged count at a time
+`t ≥ 0` is `Poisson((r₁ + r₂)t)`. 3.3.10 re-exports the new
+`PoissonThinning.thinned_streams_of_arrival_times`: the counts of the first `N t` i.i.d. marks in
+`A` and in `Aᶜ` are independent with laws `Poisson(p r t)` and `Poisson((1 - p) r t)`. Both are the
+time-`t` marginals from time `0`; the law of an increment `N_t - N_s` needs the increment law of the
+arrival-time construction, which is not in the library, so the former increment form is not stated
+and the entries say so.
+
+### Callable bonds and Bermudan swaptions as exercise claims (2026-12-10)
+
+Three `full` entries in `contracts.json`. `mf-exercise-claim-snell`
+(`MathFin/Models/Rates/BermudanClaims.lean`): for contracts `c k` exercised at dates `e k`, the
+stopping value over the rules on the schedule is the expectation at `0` of the Snell envelope of the
+discounted reward (`bermudanValue_eq_integral_snellEnvelope`), attained, and at least every
+European `Contract.value`. `mf-bermudan-swaption-snell`: the instance with the payer swaption
+`payerSwaption` on the swap from `T k` at each exercise date. `mf-callable-bond-snell`: the issuer
+minimises, `callableValue` is `-bermudanValue` of the claims scaled by `-1`, equal to minus the
+expected Snell envelope of the negated cost and at most the straight bond priced off the zero
+curve. Blueprint: `thm:bermudan-callable-snell` tagged, frontier node removed. Not here: a short-rate
+lattice (Hull-White, Ho-Lee) supplying the filtration, the holder's value as a theorem
+(straight bond less the call), and path-dependent call prices.
+
+### Variance-optimal hedging in a finite-state market (2026-12-10)
+
+One `full` entry in `no_arbitrage.json`, `mf-variance-optimal-hedge`:
+`MathFin.existsUnique_isVarianceOptimal` and `MathFin.isVarianceOptimal_iff`
+(`MathFin/Pricing/VarianceOptimalHedge.lean`) say that in a discrete market on a finite sample space
+with full-support `P` and an equivalent martingale measure `Q`, every claim `X` has a unique pair
+`(c, g)` of initial capital and attainable gain (`gainsSubspace`) minimising `𝔼_Q[(X - c - g)²]`,
+and that a pair is optimal iff `g` is a gain, `c = 𝔼_Q[X]` and `X - c - g` is `Q`-orthogonal to
+every gain. The Hilbert-space step is Mathlib's `Submodule.starProjection` in `L²(Q)` (the linear
+map `toL2`); `isMin_integral_sq_iff` is the normal equations on functions, and
+`integral_eq_zero_of_mem_gainsSubspace` (gains have `Q`-mean zero) makes the constants orthogonal to
+the gains. `integral_sq_residual_eq` gives the error `Var_Q(X) - 𝔼_Q[g²]`. Blueprint:
+`thm:variance-optimal-hedging` tagged. Not here: one scalar asset only, `Q` as the `L²` measure (not
+the physical measure), the hedge unique as a function on `Ω` and not as a strategy, and no
+continuous-time or incomplete-information version.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
