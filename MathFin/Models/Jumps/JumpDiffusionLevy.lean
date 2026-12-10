@@ -239,7 +239,6 @@ theorem exists_jumpDiffusionProcess :
   refine ⟨P, _, _, hP, JumpDiffusionProcess.of_hasIndepIncrements hX
     (funext fun ω ↦ sub_self (ω 0)) hind fun s t hst ↦ ?_⟩
   convert hlaw s t hst using 2
-  funext ω
   ring
 
 end MathFin
