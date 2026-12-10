@@ -307,7 +307,8 @@ margins: if `Y ∼ μ` and `V` is uniform on `(0, 1)` and independent of `Y`, th
 `(1 - V) F(Y-) + V F(Y)` is uniform on `(0, 1)`, whether or not `F` has jumps. The mass at level
 `u` is computed on the slices `{Y < q}`, `{Y = q}`, `{Y > q}` around the `u`-quantile `q`: the
 slice below lies entirely under `u`, the slice above entirely over it (up to the null flat
-stretch of `F`), and on the atom at `q` the uniform `V` fills exactly the missing mass `u - F(q-)`. -/
+stretch of `F`), and on the atom at `q` the uniform `V` fills exactly the missing mass
+`u - F(q-)`. -/
 theorem measureReal_prod_distributionalTransform_le {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     (μ.prod (volume.restrict (Ioo (0 : ℝ) 1))).real
       {p | distributionalTransform μ p.1 p.2 ≤ u} = u := by
