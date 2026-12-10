@@ -2843,7 +2843,7 @@ Corpus 490 → 496. The tilt lives in `Probability/Laws/Esscher.lean`, the jump-
   exponential moment. A Gaussian law has its mean shifted: `N(m, v)` tilted is `N(m + θv, v)`
   (`gaussianReal_tilted_const_mul`).
 - One file, three users. The static Girsanov change of measure
-  `gaussianReal_withDensity_esscher` (behind `BSCallHyp.exists_of_physical`) is the case `N(0, 1)`
+  `gaussianReal_withDensity_exp` (behind `BSCallHyp.exists_of_physical`) is the case `N(0, 1)`
   of the Gaussian tilt; its pdf proof `gaussian_esscher_pdf`, used nowhere else, is removed. The
   exponential-martingale characterization of Brownian motion (`ExpMartingaleQBrownian`)
   identifies the Gaussian increment law with `measure_eq_of_mgf_id_eq` instead of its own copy of

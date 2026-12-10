@@ -30,7 +30,6 @@ theorem for the whole time line lives, in `Models/BlackScholes`.
 
 ## Main results
 
-* `gaussianReal_withDensity_exp`: the tilt `e^{θy − θ²v/2}` takes `N(0, v)` to `N(θv, v)`.
 * `ProbabilityTheory.IsBrownianReal.withDensity_exp_exists_ge`: the probability above.
 
 ## References
@@ -52,60 +51,6 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
-
-section Gaussian
-
-/-- **The exponential tilt of a centred Gaussian.** `e^{θy − θ²v/2}` is the density of `N(θv, v)`
-with respect to `N(0, v)` (Mathlib's `Measure.tilted` with the exponential moment divided out,
-`gaussianReal_tilted_const_mul`). -/
-lemma gaussianReal_withDensity_exp (v : ℝ≥0) (θ : ℝ) :
-    (gaussianReal 0 v).withDensity
-        (fun y ↦ ENNReal.ofReal (Real.exp (θ * y - θ ^ 2 * v / 2)))
-      = gaussianReal (θ * v) v := by
-  have hint : ∫ x, Real.exp (θ * x) ∂(gaussianReal 0 v) = Real.exp (v * θ ^ 2 / 2) := by
-    rw [integral_exp_mul_gaussianReal, zero_mul, zero_add]
-  calc (gaussianReal 0 v).withDensity
-        (fun y ↦ ENNReal.ofReal (Real.exp (θ * y - θ ^ 2 * v / 2)))
-      = (gaussianReal 0 v).tilted (θ * ·) := by
-        rw [Measure.tilted]
-        refine withDensity_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
-        beta_reduce
-        rw [hint, ← Real.exp_sub]
-        congr 2
-        ring
-    _ = gaussianReal (0 + θ * v) v := gaussianReal_tilted_const_mul 0 v θ
-    _ = gaussianReal (θ * v) v := by rw [zero_add]
-
-/-- **The upper tail of a Gaussian in terms of `Φ`.** For `T ≠ 0`,
-`N(c, T)((b, ∞)) = Φ((c − b)/√T)`. -/
-lemma gaussianReal_Ioi_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
-    gaussianReal c T (Set.Ioi b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
-  have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT))
-  have hlaw : HasLaw (fun x : ℝ ↦ (x - c) / Real.sqrt T) (gaussianReal 0 1) (gaussianReal c T) :=
-    hasLaw_sub_div_of_gaussianReal HasLaw.id hs (Real.sq_sqrt (NNReal.coe_nonneg T)).symm
-  have hset : {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} = Set.Ioi b := by
-    ext x
-    simp only [Set.mem_setOf_eq, Set.mem_Ioi]
-    rw [div_lt_div_iff_of_pos_right hs]
-    constructor <;> intro h <;> linarith
-  calc gaussianReal c T (Set.Ioi b)
-      = gaussianReal c T {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} := by
-        rw [hset]
-    _ = gaussianReal 0 1 (Set.Ioi ((b - c) / Real.sqrt T)) :=
-        hlaw.measure_eq (p := fun y ↦ (b - c) / Real.sqrt T < y) measurableSet_Ioi
-    _ = ENNReal.ofReal (Phi (-((b - c) / Real.sqrt T))) := by
-        rw [← gaussianReal_Ioi_toReal, ENNReal.ofReal_toReal (measure_ne_top _ _)]
-    _ = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
-        rw [← neg_div, neg_sub]
-
-/-- The same for the closed tail, since `N(c, T)` has no atoms. -/
-lemma gaussianReal_Ici_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
-    gaussianReal c T (Set.Ici b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
-  haveI := nullSingletonClass_gaussianReal (μ := c) hT
-  rw [← gaussianReal_Ioi_eq_ofReal_Phi hT c b]
-  exact (measure_congr Ioi_ae_eq_Ici).symm
-
-end Gaussian
 
 section Tilted
 

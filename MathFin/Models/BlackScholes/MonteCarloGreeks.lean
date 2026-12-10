@@ -317,21 +317,6 @@ theorem pathwiseDelta_deriv {Q : Measure Ω} [IsProbabilityMeasure Q]
 /-! ### The likelihood-ratio delta -/
 
 omit [IsProbabilityMeasure Q] in
-/-- The tail mass of `N(m,1)`: `∫_(a,∞) ϕ(m,1,z) dz = Φ(m − a)`. -/
-private lemma integral_gaussianPDFReal_m_Ioi (m a : ℝ) :
-    ∫ z in Set.Ioi a, gaussianPDFReal m 1 z = Phi (m - a) := by
-  rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi m]
-  have hshift : gaussianReal m (1 : ℝ≥0) (Set.Ioi a)
-      = gaussianReal (0 : ℝ) 1 (Set.Ioi (a - m)) := by
-    have hmap : (gaussianReal (0 : ℝ) 1).map (fun y ↦ y + m) = gaussianReal m 1 := by
-      rw [gaussianReal_map_add_const, zero_add]
-    rw [← hmap, Measure.map_apply (by fun_prop) measurableSet_Ioi]
-    congr 1
-    ext y
-    simp [Set.mem_Ioi, sub_lt_iff_lt_add, add_comm]
-  rw [hshift, gaussianReal_Ioi_toReal, neg_sub]
-
-omit [IsProbabilityMeasure Q] in
 /-- The truncated first moment of `N(m,1)`: `∫_(a,∞) z·ϕ(m,1,z) dz = m·Φ(m−a) + ϕ(m,1,a)` —
 the centered moment plus the shifted mass. -/
 private lemma integral_id_mul_gaussianPDFReal_m_Ioi (m a : ℝ) :
@@ -352,7 +337,9 @@ private lemma integral_id_mul_gaussianPDFReal_m_Ioi (m a : ℝ) :
       funext fun z ↦ by ring,
     integral_add hint1 hint2, integral_sub_id_mul_gaussianPDFReal_Ioi, add_comm]
   have hmass : ∫ z in Set.Ioi a, m * gaussianPDFReal m 1 z = m * Phi (m - a) := by
-    rw [integral_const_mul, integral_gaussianPDFReal_m_Ioi]
+    rw [integral_const_mul, setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi m,
+      gaussianReal_Ioi_eq_ofReal_Phi one_ne_zero, ENNReal.toReal_ofReal (Phi_nonneg _)]
+    simp
   rw [hmass]
 
 omit [IsProbabilityMeasure Q] in
