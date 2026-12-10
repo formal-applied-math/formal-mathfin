@@ -24,7 +24,10 @@ Height on the tree is measured, not ordered: a node on a limb sits at its **hop*
 in statements from the trunk that ``chain_reach`` computes from the same index (a theorem's hop;
 for a definition, its concept distance plus one). A node of infinite hop is an **island**, drawn
 beside its limb under its cluster's name (a declared ``[[standalone]]`` of the taxonomy, else its
-cell) and ringed when nothing reaches it. A **connector** (a frontier node with a ``lean`` field)
+cell) and ringed when nothing reaches it. A record of the research-problem catalogue
+(``docs/research-problems/problems.json``) is a node of its own, hung on its blueprint node
+(``problems``), and a frontier node is an open-problem node (``op``) exactly when an unsolved
+record names it. A **connector** (a frontier node with a ``lean`` field)
 is a phantom: placed between the nodes its statement mentions, at the hop it would have if
 proved, sized by ``connector_gains``.
 
@@ -42,7 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .corpus import iter_entries
-from . import atlas, chain_reach, taxonomy
+from . import atlas, catedra, chain_reach, research_problems, taxonomy
 from .decl_index import DeclIndex
 from .mathfin_index import cited_constants, declaration_index
 
@@ -256,15 +259,45 @@ def _statement(text: str, limit: int = 480) -> str:
     return cut + " …"
 
 
+def problem_data(records: list[dict], log: list[dict]) -> list[dict]:
+    """The catalogue's records as the tree draws them: each hangs on its blueprint node, coloured
+    by its mathematical status, with the chair that works it next."""
+    out = []
+    for r in records:
+        ls = r["formalization"]["lean_statement"]
+        out.append(dict(id=r["id"], title=r["title"], mathematical_status=r["mathematical_status"],
+                        lean_status=ls["status"], blueprint=ls.get("blueprint"),
+                        needs=ls.get("needs", []), next=catedra.next_chair(r, log)[0],
+                        issue=r.get("issue_number")))
+    return out
+
+
+def open_problem_nodes(problems: list[dict]) -> set[str]:
+    """The nodes the tree marks as open problems: those an unsolved record names."""
+    return {p["blueprint"] for p in problems
+            if p["blueprint"] and p["mathematical_status"] not in ("solved", "disproved")}
+
+
+def hang_problems(problems: list[dict], nodes: list[dict]) -> None:
+    """Set ``node`` on each problem: its blueprint node when that is on the tree, else ``None``."""
+    on_tree = {n["l"] for n in nodes}
+    for p in problems:
+        p["node"] = p["blueprint"] if p["blueprint"] in on_tree else None
+
+
 def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
-              issues: list[dict] | None = None, connectors: list[dict] = ()) -> dict:
+              issues: list[dict] | None = None, connectors: list[dict] = (),
+              catalogue: list[dict] | None = None, log: list[dict] | None = None) -> dict:
     """Everything the tree page draws, as one JSON-ready dict. ``connectors`` are the records
-    of the connector library's index (``MathFinFrontier.*``)."""
+    of the connector library's index (``MathFinFrontier.*``); ``catalogue`` and ``log`` are the
+    research-problem catalogue and the attempt log (read from the repository when omitted)."""
+    problems = problem_data(research_problems.load() if catalogue is None else catalogue,
+                            catedra.load_attempts() if log is None else log)
+    open_problem = open_problem_nodes(problems)
     places = place_corpus(idx, nodes)
     exceptions = load_map()
     nearest = Counter(p.nearest for p in places if p.nearest)
     named: dict[str, list[list]] = defaultdict(list)
-    open_problem: set[str] = set()  # nodes an open `open-problem` issue carries
     for i in issues or ():
         from .blueprint_issues import named_nodes
 
@@ -272,8 +305,6 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
             status = [x.split(":", 1)[1] for x in i.get("labels", ()) if x.startswith("status:")]
             named[label].append([i["number"], i["state"][0], int(bool(i.get("is_pr"))),
                                  i["title"][:120], status[:1]])
-            if i["state"][0] == "o" and "open-problem" in i.get("labels", ()):
-                open_problem.add(label)
     out_nodes = []
     for n in nodes:
         status = ("upstream" if not n.get("module", "").startswith("MathFin")
@@ -322,6 +353,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
             n["ph"] = dict(gain=0)
     reached = {e for ph in phantom.values() for e in ph["ends"]}
     island_list = float_islands(out_nodes, part_kind, reached)
+    hang_problems(problems, out_nodes)
     metric = metrics(reach, len(taxonomy.families()), island_list)
     by_cell: dict[str, Counter] = defaultdict(Counter)
     off: dict[str, list[list[str]]] = defaultdict(list)
@@ -335,7 +367,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
         Counter(c for c, st in node_cells if st == "proved"),
         Counter(c for c, st in node_cells if st == "frontier"),
         Counter(taxonomy.cell_of(m) for m in {r["module"] for r in records}))
-    return dict(nodes=out_nodes, areas={a: dict(c) for a, c in by_cell.items()},
+    return dict(nodes=out_nodes, problems=problems, areas={a: dict(c) for a, c in by_cell.items()},
                 literature=lit and dict(cells=lit, corpus=field["corpus"],
                                         classifier=field["classifier"],
                                         generated=field["generated"], limits=field["limits"]),

@@ -28,6 +28,10 @@ goes to the Builder, and the record becomes `blocked` with that node in `needs`.
   1. a known case from the record's `known_results`, proved against the same hypotheses;
   2. a vacuity probe: a proved instance showing the hypotheses can all hold;
   3. a disproof probe where it is cheap.
+- Before the anchors, run the draft gates on the statement with its proof `sorry`:
+  `python3 -m tools.verify.draft_gates <draft.lean>` (map, trunk, triviality, vacuity, disproof;
+  `--gate depth --pointer <module>` when the issue names what to build on). A rejection is a
+  defect of the statement, not of the gate; exit 2 means no verdict, so say so.
 - Add the frontier node to `docs/blueprint_frontier.toml` (`lean` = the theorem, `uses` or
   `ground`), set the record's `lean_statement` to `stated` with `lean` and `blueprint`, and add
   `comparator/<id>.json` (copy an existing one).

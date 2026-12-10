@@ -75,7 +75,8 @@ const TRUNK = D.parts.find(p => p.kind === "trunk").key;
 // the map and joints always show. "gaps": connectors and islands; "future": the mapped future
 // work, the unproved blueprint nodes the open issues carry, joined in full to the proved node each
 // rests on, and a ring on every proved node an open issue works on; "open": the open problems of the
-// field (issues labelled open-problem); "leaves": the corpus, on the tree and on the ground.
+// field (frontier nodes an unsolved record of the catalogue names); "problems": the catalogue's records,
+// each hung on its node; "leaves": the corpus, on the tree and on the ground.
 const layerOf = n => n.ph ? "gaps" : n.op ? "open" : !isWood(n) && !isUp(n) ? "future" : null;
 function layerOn(l){ return svg.classed("show-" + l); }   // svg is drawn before any caller runs
 function shown(n){ return !layerOf(n) || layerOn(layerOf(n)); }
@@ -506,7 +507,25 @@ nodeSel.each(function(d){
   g.append("circle").attr("r", d.up ? 14 : 9).attr("class", "hit");
 });
 
-nodeSel.filter(d => d.data.node.ph).raise();   // connectors sit above everything else
+nodeSel.filter(d => d.data.node.ph).raise();
+
+// the Problems layer (docs/research-problems/problems.json): each record a diamond hung beside its node,
+// coloured by its mathematical status; a click opens its issue
+const PSTAT = {open:"open", resolution_reported:"resolution reported", solved:"solved"};
+const probG = view.append("g").attr("class", "layer-problems dimmable");
+{ const seen = new Map();
+  for (const p of D.problems || []){
+    const d = p.node && byId.get(p.node); if (!d) continue;
+    const k = seen.get(p.node) || 0; seen.set(p.node, k + 1);
+    const x = d.px + 15 + 15 * k, y = d.py - 15;
+    const g = probG.append("g").attr("class", "prob-nd").attr("transform", `translate(${x},${y})`).style("cursor", "pointer");
+    probG.insert("line", ".prob-nd").attr("class", "prob-tie").attr("x1", d.px).attr("y1", d.py).attr("x2", x).attr("y2", y);
+    g.append("path").attr("class", "prob " + p.mathematical_status).attr("d", "M0,-7 L7,0 L0,7 L-7,0Z");
+    g.append("circle").attr("r", 10).attr("class", "hit");
+    const tip = `<b>${esc(p.id)} · ${esc(p.title)}</b>${esc(PSTAT[p.mathematical_status] || p.mathematical_status)} · Lean ${esc(p.lean_status.replace(/_/g, " "))} · next: ${esc(p.next || "none")}`;
+    g.on("mousemove", ev => showTip(ev, tip)).on("mouseleave", () => hideTip())
+      .on("click", ev => { ev.stopPropagation(); if (p.issue) window.open(GH + p.issue, "_blank", "noopener"); }); } }
+   // connectors sit above everything else
 
 // labels: sized in screen pixels, tried at four spots around the node, never over a knot or another label
 const lblG = view.append("g");
@@ -653,6 +672,7 @@ function glyph(kind){
     bud:`<path class="shoot" d="M2,22 C12,18 18,12 26,8"/><circle class="bud" cx="27" cy="8" r="4.6"/><circle class="bud-dot st-ready" cx="27" cy="8" r="1.7"/>`,
     core:`<circle class="bud" cx="17" cy="12" r="6"/><path class="bud-core" d="M17,6 A6,6 0 0 0 17,18 Z"/>`,
     star:`<circle class="halo" cx="17" cy="12" r="11"/><path class="star" transform="translate(17,12)" d="M${STAR(7.5).join("L")}Z"/>`,
+    problem:`<path class="prob open" d="M17,4 L25,12 L17,20 L9,12Z"/>`,
     fallen:`<path class="fallen" d="${LEAF}" transform="translate(4,16) rotate(-8) scale(1.5)"/><path class="fallen" d="${LEAF}" transform="translate(16,19) rotate(160) scale(1.2)"/><line x1="0" x2="34" y1="21" y2="21" class="ground-line"/>`,
     sucker:`<rect x="0" y="18" width="34" height="8" class="soil-1"/><path class="branch" d="M7,22 C8,14 13,10 18,7 L19,8.5 C14,12 10,15 9.5,22Z"/><circle class="knot" cx="19" cy="7" r="3.6"/>`,
     seed:`<rect x="0" y="18" width="34" height="8" class="soil-1"/><path class="shoot" d="M8,22 C10,14 16,10 20,6"/><circle class="bud" cx="20" cy="6" r="4.2"/><circle class="bud-dot st-ready" cx="20" cy="6" r="1.6"/>`,
@@ -674,6 +694,7 @@ function defaultPanel(){
       <div>${glyph("knot")}<span>proved in Lean</span></div>
       <div>${glyph("bud")}<span>stated, not yet proved <span class="muted">(Next)</span></span></div>
       <div>${glyph("star")}<span>open problem of the field</span></div>
+      <div>${glyph("problem")}<span>a catalogued problem <span class="muted">(Problems)</span></span></div>
       <div>${glyph("leaf")}<span>a corpus entry</span></div>
     </div>
     <div><h3>Open problems</h3><div class="chips">${ops.map(n => chip(n.l)).join("")}</div></div>

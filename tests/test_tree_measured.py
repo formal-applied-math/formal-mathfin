@@ -70,3 +70,30 @@ def test_phantom_sits_between_its_ends_at_its_hop_with_its_gain() -> None:
                      gains)["conn"]
     assert set(ph["ends"]) == {"m", "c"} and ph["hp"] == 1 and ph["gain"] == gains[conn["name"]]
     assert ph["gain"] >= 1
+
+
+def test_every_record_hangs_on_a_node_of_the_tree() -> None:
+    from tools.verify import blueprint_issues as bi
+    from tools.verify import catedra, research_problems
+
+    records = research_problems.load()
+    problems = pt.problem_data(records, catedra.load_attempts())
+    assert [p["id"] for p in problems] == [r["id"] for r in records]
+    labels = set(bi.load_nodes())
+    pt.hang_problems(problems, [dict(l=label) for label in labels])
+    for p in problems:
+        assert p["blueprint"] and p["node"] == p["blueprint"] in labels, p["id"]
+
+
+def test_a_record_off_the_tree_hangs_nowhere() -> None:
+    problems = [dict(blueprint=b) for b in ("f", "gone", None)]
+    pt.hang_problems(problems, [dict(l="f")])
+    assert [p["node"] for p in problems] == ["f", None, None]
+
+
+def test_open_problem_nodes_come_from_unsolved_records() -> None:
+    problems = [dict(blueprint="x", mathematical_status="open"),
+                dict(blueprint="y", mathematical_status="resolution_reported"),
+                dict(blueprint="z", mathematical_status="solved"),
+                dict(blueprint=None, mathematical_status="open")]
+    assert pt.open_problem_nodes(problems) == {"x", "y"}
