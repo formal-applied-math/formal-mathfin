@@ -15,8 +15,8 @@ two facts the Perron–Frobenius picture needs beside what `FiniteMarkovChain` a
 prove: every state is **recurrent** (the chain started at `i` returns to `i` with probability
 one, hence visits it infinitely often), and the stationary distribution is **strictly positive**.
 Recurrence is the divergence of `∑ₙ (Pⁿ) i i`: the row sums `∑ⱼ (Pⁿ) i j = 1` are not
-summable in `n`, so some column `j` has a divergent sum, and `(P^{n+m}) i i ≥ (Pⁿ) i j (Pᵐ) j i` with
-`(Pᵐ) j i > 0` transfers the divergence to the diagonal. No aperiodicity is used.
+summable in `n`, so some column `j` has a divergent sum, and `(P^{n+m}) i i ≥ (Pⁿ) i j (Pᵐ) j i`
+with `(Pᵐ) j i > 0` transfers the divergence to the diagonal. No aperiodicity is used.
 
 The last theorem gathers the package for an irreducible aperiodic chain: a unique stationary
 distribution, positive; convergence of the law of `X_n` to it; recurrence; and the mean-square
@@ -82,7 +82,7 @@ lemma not_summable_pow_diag (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducib
     funext fun n ↦ (Matrix.mem_rowStochastic_iff_sum.1 (pow_mem hP n)).2 i
   have := summable_sum (s := Finset.univ) fun j _ ↦ hcol j
   rw [hone] at this
-  exact one_ne_zero (summable_const_iff.1 this)
+  exact one_ne_zero ((summable_const_iff _).1 this)
 
 section Chain
 
@@ -129,8 +129,8 @@ theorem finite_chain_ergodicity [Nonempty S] [MeasurableSpace S] [MeasurableSing
         (𝓝 (π.weights j))) ∧
       (∀ i, chainLaw K i {ω | ∃ n, 0 < n ∧ ω n = i} = 1) ∧
       (∀ (i : S) (f : S → ℝ), Tendsto (fun n : ℕ ↦ ∫ ω,
-        ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k) - ∑ j, π.weights j * f j) ^ 2 ∂chainLaw K i)
-        atTop (𝓝 0)) := by
+        ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k) - ∑ j, π.weights j * f j) ^ 2
+          ∂chainLaw K i) atTop (𝓝 0)) := by
   have hP := transitionMatrix_mem_rowStochastic K
   obtain ⟨π, hπ⟩ := exists_isStationary_of_isIrreducible hP hirr
   exact ⟨π, hπ, hπ.weights_pos hP hirr, fun ν hν ↦ hπ.eq_of_isIrreducible hP hirr hν,
