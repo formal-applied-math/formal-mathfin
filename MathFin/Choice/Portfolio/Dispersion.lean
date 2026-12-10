@@ -147,7 +147,8 @@ sum different from the weighted variance sum, the equicorrelated index variance 
 `impliedCorrelation w σ V` is the observed variance `V`. -/
 theorem indexVar_impliedCorrelation (w σ : n → ℝ) (V : ℝ)
     (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :
-    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n (impliedCorrelation w σ V) i j) *ᵥ w) = V := by
+    w ⬝ᵥ (Matrix.of (fun i j ↦
+      σ i * σ j * equicorrelationMatrix n (impliedCorrelation w σ V) i j) *ᵥ w) = V := by
   rw [indexVar_eq_add_mul_sub, impliedCorrelation]
   field_simp
   ring
@@ -273,13 +274,20 @@ equal-weight diversification floor `dotProduct_mulVec_equicorrelation_equal_weig
 index both sides are `0`, the right side as the junk `0/0`; the weights' reading `wᵢ = 1/d` is
 for a nonempty index, the domain the cited floor gates with `[Nonempty n]`. -/
 theorem indexVar_equicorrelation_flat_weights (σ : n → ℝ) (ρ : ℝ) :
-    (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ (fun _ ↦ (Fintype.card n : ℝ)⁻¹))
+    (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ
+        (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ
+          (fun _ ↦ (Fintype.card n : ℝ)⁻¹))
       = ((1 - ρ) * ∑ i, σ i ^ 2 + ρ * (∑ i, σ i) ^ 2) / (Fintype.card n : ℝ) ^ 2 := by
-  have hscale : (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ (fun _ ↦ (Fintype.card n : ℝ)⁻¹))
+  have hscale : (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ
+        (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ
+          (fun _ ↦ (Fintype.card n : ℝ)⁻¹))
       = ((Fintype.card n : ℝ)⁻¹) ^ 2 * σ ⬝ᵥ ((equicorrelationMatrix n ρ) *ᵥ σ) := by
     have h1 := smul_dotProduct_mulVec_smul (equicorrelationMatrix n ρ) σ (Fintype.card n : ℝ)⁻¹
-    have h2 : ((Fintype.card n : ℝ)⁻¹ • σ) ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ ((Fintype.card n : ℝ)⁻¹ • σ))
-        = (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ (fun _ ↦ (Fintype.card n : ℝ)⁻¹)) := by
+    have h2 : ((Fintype.card n : ℝ)⁻¹ • σ) ⬝ᵥ
+          (equicorrelationMatrix n ρ *ᵥ ((Fintype.card n : ℝ)⁻¹ • σ))
+        = (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ
+          (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ
+            (fun _ ↦ (Fintype.card n : ℝ)⁻¹)) := by
       simp only [dotProduct_mulVec_eq_sum, of_apply, Pi.smul_apply, smul_eq_mul]
       exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
     rw [← h2, h1]

@@ -29,7 +29,8 @@ reads `Var(w) = v · ((1 − ρ) · HHI(w) + ρ)` (`dotProduct_mulVec_equicorrel
   (`mul_le_dotProduct_mulVec_equicorrelated`).
 
 The uncorrelated case `ρ = 0` is `Risk/ConcentrationVariance.lean`
-(`dotProduct_mulVec_diag_eq_herfindahl`): there the floor vanishes and variance is pure concentration.
+(`dotProduct_mulVec_diag_eq_herfindahl`): there the floor vanishes and variance is pure
+concentration.
 The floor `ρ v` is the Markowitz face of the large-portfolio limit of the one-factor credit model
 (`Risk/Credit/VasicekIRB.lean`): there too the idiosyncratic risk averages out and the factor risk
 remains. A certified unification of two known textbook facts, not new finance.
@@ -39,8 +40,8 @@ remains. A certified unification of two known textbook facts, not new finance.
 * `dotProduct_mulVec_equicorrelated_eq_herfindahl`: `Var(w) = v ((1 − ρ) HHI(w) + ρ (∑ wᵢ)²)`.
 * `dotProduct_mulVec_equicorrelated_of_sum_eq_one`: `Var(w) = v ((1 − ρ) HHI(w) + ρ)` when fully
   invested.
-* `dotProduct_mulVec_equicorrelated_ge`, `dotProduct_mulVec_equicorrelated_equal_weights`: equal weights
-  minimize the variance of a fully invested equicorrelated portfolio (`ρ ≤ 1`, `v ≥ 0`).
+* `dotProduct_mulVec_equicorrelated_ge`, `dotProduct_mulVec_equicorrelated_equal_weights`: equal
+  weights minimize the variance of a fully invested equicorrelated portfolio (`ρ ≤ 1`, `v ≥ 0`).
 * `mul_le_dotProduct_mulVec_equicorrelated`: the systematic floor `ρ v ≤ Var(w)`.
 
 ## References

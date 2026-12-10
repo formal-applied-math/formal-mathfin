@@ -51,8 +51,8 @@ stated).
 
 **The effective notional is a standard deviation.** Its radicand is the Markowitz quadratic form
 `∑ᵢⱼ DᵢDⱼρᵢⱼ` (`w ⬝ᵥ (Sg *ᵥ w)`, `Choice/Portfolio/MarkowitzNAsset.lean`) of the bucket notionals
-under the
-supervisory correlation matrix `saccrIRCorrelation` (`effNotionalIR_eq_sqrt_dotProduct_mulVec`). So if
+under the supervisory correlation matrix `saccrIRCorrelation`
+(`effNotionalIR_eq_sqrt_dotProduct_mulVec`). So if
 the three bucket risk factors `Zᵢ` have unit variances and the supervisory correlations as
 covariances, `effNotionalIR` is the standard deviation of the hedging-set exposure `∑ Dᵢ Zᵢ`
 (`effNotionalIR_eq_sqrt_variance`, through `dotProduct_mulVec_covariance_eq_variance` of
@@ -86,10 +86,10 @@ not part of the Basel formula; the theorem says which variance the formula compu
   `|D₁| + |D₂| + |D₃|`.
 * `effNotionalIR_third_zero`, `effNotionalIR_second_zero`: with one bucket empty it is
   `effNotionalPair` at `0.7` or `0.3`.
-* `sqrt_dotProduct_mulVec_le_sum_abs`: for a kernel with entries in `[-1, 1]`, the square root of the
-  quadratic form never exceeds the sum of the absolute weights.
-* `effNotionalIR_eq_sqrt_dotProduct_mulVec`, `effNotionalPair_eq_sqrt_dotProduct_mulVec`: the effective
-  notionals as square roots of Markowitz quadratic forms.
+* `sqrt_dotProduct_mulVec_le_sum_abs`: for a kernel with entries in `[-1, 1]`, the square root of
+  the quadratic form never exceeds the sum of the absolute weights.
+* `effNotionalIR_eq_sqrt_dotProduct_mulVec`, `effNotionalPair_eq_sqrt_dotProduct_mulVec`: the
+  effective notionals as square roots of Markowitz quadratic forms.
 * `effNotionalIR_eq_sqrt_variance`: the effective notional is the standard deviation of the
   hedging-set exposure under unit-variance factors with the supervisory correlations.
 * `effNotionalIR_radicand_nonneg`, `effNotionalIR_sq`: the supervisory correlation matrix is
@@ -274,7 +274,8 @@ theorem effNotionalPair_le_abs_add {ρ : ℝ} (hρ1 : -1 ≤ ρ) (hρ2 : ρ ≤ 
 
 /-- **No negative diversification across the three buckets**: the SA-CCR interest-rate effective
 notional never exceeds the sum of the absolute bucket notionals. This is
-`sqrt_dotProduct_mulVec_le_sum_abs` at the supervisory correlations, whose entries lie in `[0, 1]`. -/
+`sqrt_dotProduct_mulVec_le_sum_abs` at the supervisory correlations, whose entries lie in
+`[0, 1]`. -/
 theorem effNotionalIR_le_abs_add (D₁ D₂ D₃ : ℝ) :
     effNotionalIR D₁ D₂ D₃ ≤ |D₁| + |D₂| + |D₃| := by
   have h := sqrt_dotProduct_mulVec_le_sum_abs ![D₁, D₂, D₃] (c := saccrIRCorrelation)

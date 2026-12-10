@@ -138,7 +138,8 @@ theorem posSemidef_equicorrelationMatrix_iff (hn : 2 ≤ Fintype.card n) :
 weighted portfolio of `d` assets has kernel variance `ρ + (1 − ρ)/d`. Adding assets removes only
 the idiosyncratic part `(1 − ρ)/d`; the common part `ρ` stays. -/
 lemma dotProduct_mulVec_equicorrelation_equal_weights [Nonempty n] :
-    (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ fun _ ↦ (Fintype.card n : ℝ)⁻¹) =
+    (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ
+        (equicorrelationMatrix n ρ *ᵥ fun _ ↦ (Fintype.card n : ℝ)⁻¹) =
       ρ + (1 - ρ) / Fintype.card n := by
   have hd : (Fintype.card n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
   rw [dotProduct_mulVec_equicorrelation]

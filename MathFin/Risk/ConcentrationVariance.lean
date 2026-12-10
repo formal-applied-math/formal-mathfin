@@ -77,7 +77,8 @@ theorem valueAtRisk_portfolio_gaussian_uncorrelated {ι : Type*} [Fintype ι]
     valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α =
       ∑ i, w i * P[X i] + √(v * herfindahl Finset.univ w) * PhiInv α := by
   rw [valueAtRisk_portfolio_gaussian hX w hα,
-    dotProduct_mulVec_diag_eq_herfindahl w (Matrix.of fun i j ↦ cov[X i, X j; P]) v (fun i j hij ↦ hcov i j hij)
+    dotProduct_mulVec_diag_eq_herfindahl w (Matrix.of fun i j ↦ cov[X i, X j; P]) v
+      (fun i j hij ↦ hcov i j hij)
       fun i ↦ (covariance_self (hX.eval i).aemeasurable).trans (hvar i)]
 
 end MathFin

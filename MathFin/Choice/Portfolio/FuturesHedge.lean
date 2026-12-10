@@ -63,8 +63,8 @@ open MeasureTheory ProbabilityTheory Finset Matrix
 
 /-! ### The quadratic-form shape (`w ⬝ᵥ (covTwo *ᵥ w)`) -/
 
-/-- The hedged position `(1, −h)` under the two-asset covariance kernel: its variance `w ⬝ᵥ (Σ *ᵥ w)`
-is a quadratic in the hedge ratio `h`. -/
+/-- The hedged position `(1, −h)` under the two-asset covariance kernel: its variance
+`w ⬝ᵥ (Σ *ᵥ w)` is a quadratic in the hedge ratio `h`. -/
 theorem dotProduct_mulVec_covTwo_hedged (σ₁ σ₂ ρ h : ℝ) :
     ![1, -h] ⬝ᵥ ((covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])
       = σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ * h + σ₂ ^ 2 * h ^ 2 := by
