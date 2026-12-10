@@ -67,6 +67,11 @@ that polynomial in `t` (no derivative statement is proved).
   the variance objective as a self-dot, and the explicit linear coefficient
   `(Σw) · δw` of a perturbation of `(1/2) wᵀΣw` for symmetric `Σ` — the
   directional-derivative content underlying the FOC.
+* `lagrangian_FOC_of_isMin`, `isMin_iff_lagrangian_FOC`: necessity. A minimiser of the
+  variance over the budget and return constraints has `Σw ∈ span {1, μ}`
+  (`kkt_necessary_of_eq`, from the finite-dimensional duality
+  `exists_fun_eq_sum_smul_of_dotProduct_eq_zero`), so for positive semidefinite `Σ` the
+  Lagrangian FOC characterises the minimum-variance portfolio.
 * `portfolioVarN_le_of_lagrangian_FOC`: for positive semidefinite `Σ`, a portfolio
   meeting both constraints and the Lagrangian FOC has the least variance among all
   portfolios meeting the same constraints — the KKT sufficiency theorem
@@ -87,13 +92,10 @@ that polynomial in `t` (no derivative statement is proved).
 
 ## What is *not* in this file
 
-Necessity — "every constrained minimiser (or critical point) satisfies the Lagrangian
-FOC for some multipliers" — is not proved. It requires showing `Σw ∈ span{1, μ}`, which by
-the orthogonal-complement characterization is equivalent to
-`Σw ⊥ {δw : 1·δw = 0 ∧ μ·δw = 0}`; in finite dimensions this needs
-`Submodule.orthogonalComplement` machinery. The file proves the converse direction: every
-weight satisfying the Lagrangian equations is a critical point and, for positive
-semidefinite `Σ`, a global minimiser.
+Necessity is proved for minimisers (`lagrangian_FOC_of_isMin`), not for the weaker notion of a
+critical point: a point with `(Σw)ᵀδw = 0` on the admissible directions is a critical point
+(`IsConstrainedVarianceCriticalPoint`), and for positive semidefinite `Σ` such a point is
+already a minimiser, but that converse of `isCriticalPoint_of_lagrangian_FOC` is not stated.
 
 ## Why this is "first principles"
 
@@ -256,14 +258,22 @@ lemma portfolioVarN_univ (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
     portfolioVarN Finset.univ w Sg = w ⬝ᵥ (Sg *ᵥ w) :=
   portfolioVarN_eq_sum_mul_marginalVariance Finset.univ Sg w
 
+/-- The budget and return constraints as the two linear equations `a k ⬝ᵥ x = b k` of
+`ConvexQP`: `∑ xᵢ = 1` and `∑ xᵢ μᵢ = m`. -/
+lemma forall_dotProduct_budget_return_iff (x μ : ι → ℝ) (m : ℝ) :
+    (∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k) ↔
+      ∑ i, x i = 1 ∧ portfolioReturn Finset.univ x μ = m := by
+  simp [Fin.forall_fin_two, dotProduct, portfolioReturn, mul_comm]
+
 /-- **The Lagrangian FOC is sufficient for minimum variance.** Let `Σ` be positive
 semidefinite and let `w` meet the budget `∑ wᵢ = 1` and the return target `∑ wᵢ μᵢ = m`.
 If `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset, then `w` has the least variance among all
 portfolios meeting the same two constraints.
 
 This is `kkt_sufficient_of_eq` for the QP `min ½ wᵀΣw` with the equality constraints
-`1 ⬝ᵥ w = 1`, `μ ⬝ᵥ w = m` and multipliers `(λ₁, λ₂)`. Only sufficiency is proved: that
-every minimiser satisfies the FOC is not. -/
+`1 ⬝ᵥ w = 1`, `μ ⬝ᵥ w = m` and multipliers `(λ₁, λ₂)`. That every
+minimiser satisfies the FOC is `lagrangian_FOC_of_isMin`; the two together are
+`isMin_iff_lagrangian_FOC`. -/
 theorem portfolioVarN_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
     {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}
     (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)
@@ -271,11 +281,8 @@ theorem portfolioVarN_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.Pos
     {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : portfolioReturn Finset.univ v μ = m) :
     portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg := by
   have hfeas (x : ι → ℝ) (h₁ : ∑ i, x i = 1) (hμ : portfolioReturn Finset.univ x μ = m) :
-      ∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k := by
-    intro k
-    fin_cases k
-    · simpa [dotProduct] using h₁
-    · simpa [dotProduct, portfolioReturn, mul_comm] using hμ
+      ∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k :=
+    (forall_dotProduct_budget_return_iff x μ m).2 ⟨h₁, hμ⟩
   have hstat : 0 + Sg *ᵥ w = ∑ k, ![lam₁, lam₂] k • ![fun _ ↦ (1 : ℝ), μ] k := by
     rw [zero_add, ← marginalVariance_univ]
     funext i
@@ -284,6 +291,40 @@ theorem portfolioVarN_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.Pos
   simp only [ConvexQP.obj, zero_dotProduct, zero_add] at key
   rw [portfolioVarN_univ, portfolioVarN_univ]
   linarith
+
+/-- **The Lagrangian FOC is necessary for minimum variance.** If `w` meets the budget `∑ wᵢ = 1`
+and the return target `∑ wᵢ μᵢ = m` and has the least variance among the portfolios meeting
+them, then `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset, for some multipliers `λ₁, λ₂`: that is,
+`Σw ∈ span {1, μ}`. This is `kkt_necessary_of_eq` for the QP `min ½ wᵀΣw`. Only the symmetry of
+`Σ` is used, and no constraint qualification (the constraints are affine). -/
+theorem lagrangian_FOC_of_isMin [DecidableEq ι] {Sg : Matrix ι ι ℝ} (hSg : Sg.IsSymm)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)
+    (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → portfolioReturn Finset.univ v μ = m →
+      portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg) :
+    ∃ lam₁ lam₂ : ℝ, ∀ i, marginalVariance Finset.univ Sg w i = lam₁ + lam₂ * μ i := by
+  obtain ⟨ν, hν⟩ := kkt_necessary_of_eq (c := 0) (a := ![fun _ ↦ (1 : ℝ), μ]) (b := ![1, m])
+    hSg ((forall_dotProduct_budget_return_iff w μ m).2 ⟨hw₁, hwμ⟩) fun v hv ↦ by
+      obtain ⟨hv₁, hvμ⟩ := (forall_dotProduct_budget_return_iff v μ m).1 hv
+      have := hmin v hv₁ hvμ
+      simp only [ConvexQP.obj, zero_dotProduct, zero_add]
+      rw [portfolioVarN_univ, portfolioVarN_univ] at this
+      linarith
+  refine ⟨ν 0, ν 1, fun i ↦ ?_⟩
+  have := congr_fun hν i
+  simpa [Finset.sum_apply, Fin.sum_univ_two, marginalVariance_univ] using this
+
+/-- **Markowitz's first-order conditions characterise the minimum-variance portfolio.** For
+positive semidefinite `Σ` and a portfolio `w` meeting the budget and the return target, `w` has
+the least variance among the portfolios meeting them iff `Σw ∈ span {1, μ}`, that is
+`(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset and some `λ₁, λ₂`. The two directions are
+`lagrangian_FOC_of_isMin` and `portfolioVarN_le_of_lagrangian_FOC`. -/
+theorem isMin_iff_lagrangian_FOC [DecidableEq ι] {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m) :
+    (∀ v : ι → ℝ, ∑ i, v i = 1 → portfolioReturn Finset.univ v μ = m →
+        portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg) ↔
+      ∃ lam₁ lam₂ : ℝ, ∀ i, marginalVariance Finset.univ Sg w i = lam₁ + lam₂ * μ i :=
+  ⟨lagrangian_FOC_of_isMin (isHermitian_iff_isSymm.mp hSg.isHermitian) hw₁ hwμ,
+    fun ⟨_, _, h⟩ _ hv₁ hvμ ↦ portfolioVarN_le_of_lagrangian_FOC hSg hw₁ hwμ h hv₁ hvμ⟩
 
 omit [Fintype ι] in
 /-- **Covariance matrices are positive semidefinite** (in Mathlib's `Matrix.PosSemidef`
@@ -305,7 +346,7 @@ meeting the budget and the return target whose covariances with the assets satis
 Lagrangian FOC `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ` minimises the variance of the portfolio
 return `∑ wᵢ Rᵢ` among all portfolios meeting the same constraints. The positive
 semidefiniteness that `portfolioVarN_le_of_lagrangian_FOC` needs is derived
-(`posSemidef_covariance`), not assumed. Sufficiency only. -/
+(`posSemidef_covariance`), not assumed. -/
 theorem variance_le_of_lagrangian_FOC {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
     {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}
