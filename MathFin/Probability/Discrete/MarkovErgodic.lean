@@ -62,6 +62,7 @@ theorem tendsto_integral_sq_timeAverage (hirr : IsIrreducible (transitionMatrix 
   set B := ∑ x, |f x| with hB
   have hf (x : S) : |f x| ≤ B :=
     Finset.single_le_sum (f := fun y ↦ |f y|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ x)
+  have hB0 : 0 ≤ B := Finset.sum_nonneg fun x _ ↦ abs_nonneg (f x)
   have hc : |∑ j, π.weights j * f j| ≤ B := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     calc ∑ j, |π.weights j * f j| ≤ ∑ j, π.weights j * B :=
@@ -77,15 +78,16 @@ theorem tendsto_integral_sq_timeAverage (hirr : IsIrreducible (transitionMatrix 
   · have hm : Measurable fun ω : ℕ → S ↦ ∑ k ∈ Finset.range n, f (ω k) :=
       Finset.measurable_sum _ fun k _ ↦ (measurable_of_finite f).comp (measurable_pi_apply k)
     exact (((hm.const_mul _).sub_const _).pow_const 2).aestronglyMeasurable
-  · rw [norm_pow, sq_abs]
+  · rw [norm_pow, Real.norm_eq_abs]
     refine pow_le_pow_left₀ (abs_nonneg _) ((abs_sub _ _).trans ?_) 2
     rw [two_mul]
     refine add_le_add ?_ hc
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simpa using (Finset.sum_nonneg fun x _ ↦ abs_nonneg (f x))
-    · rw [abs_mul, abs_inv, Nat.abs_cast, inv_mul_le_iff₀ (by positivity)]
+    · simpa using hB0
+    · rw [abs_mul, abs_inv, Nat.abs_cast, inv_mul_le_iff₀ (Nat.cast_pos.2 hn)]
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-      simpa using Finset.sum_le_card_nsmul _ _ B fun k _ ↦ hf (ω k)
+      simpa using Finset.sum_le_card_nsmul (Finset.range n) (fun k ↦ |f (ω k)|) B
+        fun k _ ↦ hf (ω k)
   · filter_upwards [ae_tendsto_timeAverage K (PMF.pure i) hirr hπ f] with ω hω
     simpa using ((hω.sub_const (∑ j, π.weights j * f j)).pow 2)
 
