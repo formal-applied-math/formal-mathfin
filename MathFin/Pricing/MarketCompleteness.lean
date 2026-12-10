@@ -51,7 +51,8 @@ The traded-gains condition is therefore hypothesised, under its own name: `Price
 says every terminal Itô integral is `Q`-integrable with zero `Q`-mean — a fair game for this
 strategy class, and precisely what `∫ φ dS` would deliver from `IsEMM`. Two facts keep that
 hypothesis honest rather than convenient. It is *satisfied*: `pricesGainsAtZero_self` shows `μ`
-itself is such a measure, so nothing here is vacuous. And it is *implied by the textbook
+itself is such a measure, so nothing here is vacuous, and it shows it through the second fact, the
+Itô integral process being a `μ`-martingale from `0`. And it is *implied by the textbook
 condition*: `pricesGainsAtZero_of_gains_martingale` derives it from a gains process that is a
 `Q`-martingale started at `0`.
 
@@ -96,7 +97,8 @@ implies the other.
 * `exists_replicating_strategy` — **completeness**: every `L²` `𝓕ᴮ_T`-claim is replicated from
   its price `𝔼_μ[H]`, by a unique hedge.
 * `superReplication_eq_emm_price` — superreplication duality: that price is `𝔼_μ[H]`.
-* `pricesGainsAtZero_self` — `μ` prices its own traded gains at zero.
+* `pricesGainsAtZero_self` — `μ` prices its own traded gains at zero, derived through
+  `pricesGainsAtZero_of_gains_martingale` from the Itô integral process (`itoProcess`).
 * `pricesGainsAtZero_of_gains_martingale` — the textbook hypothesis implies it.
 * `integral_eq_of_pricesGainsAtZero` — every such measure prices every replicable claim at
   `𝔼_μ[H]`.
@@ -209,13 +211,6 @@ def PricesGainsAtZero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (Q : Meas
     Integrable (itoIntegralCLM hB T hBmeas φ) Q ∧
       ∫ ω, itoIntegralCLM hB T hBmeas φ ω ∂Q = 0
 
-/-- **The hypothesis has a witness**: the reference measure prices its own traded gains at zero,
-the Itô integral being centered. -/
-theorem pricesGainsAtZero_self (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    PricesGainsAtZero hB T hBmeas μ := fun φ ↦
-  ⟨(Lp.memLp (itoIntegralCLM hB T hBmeas φ)).integrable one_le_two,
-    integral_itoIntegralCLM hB T hBmeas φ⟩
-
 /-- A `Q`-martingale started at `0` has zero mean at every time: condition down to time `0`,
 where `integral_condExp` preserves the mean. -/
 theorem integral_eq_zero_of_martingale_zero_start {Q : Measure Ω} [IsFiniteMeasure Q]
@@ -239,6 +234,18 @@ theorem pricesGainsAtZero_of_gains_martingale (T : ℝ≥0) (hBmeas : ∀ t, Mea
   ⟨((hmart φ).integrable T).congr (hterm φ),
     (integral_congr_ae (hterm φ)).symm.trans
       (integral_eq_zero_of_martingale_zero_start (hmart φ) (hzero φ) T)⟩
+
+/-- **The hypothesis has a witness, through the textbook condition**: the reference measure prices
+its own traded gains at zero because the gains process of every integrand, the Itô integral
+process `itoProcess`, is a `μ`-martingale that starts at `0` and ends at `∫₀ᵀ φ dB`. So
+`pricesGainsAtZero_of_gains_martingale` is exhibited with all three hypotheses inhabited. -/
+theorem pricesGainsAtZero_self (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
+    PricesGainsAtZero hB T hBmeas μ :=
+  pricesGainsAtZero_of_gains_martingale hB T hBmeas (V := itoProcess hB T hBmeas)
+    (itoProcess_isMartingale hB T hBmeas)
+    (fun φ ↦ (itoProcess_ae_eq hB T hBmeas φ 0).trans
+      (by rw [itoProcessCLM_zero_time]; exact Lp.coeFn_zero ℝ 2 μ))
+    (fun φ ↦ (itoProcess_ae_eq hB T hBmeas φ T).trans (by rw [itoProcessCLM_terminal_eq]))
 
 /-- **Every gains-neutral measure prices every claim at the reference expectation.** Completeness
 supplies a replicating strategy; the strategy's gains are worth zero under `Q`, so only the

@@ -4238,3 +4238,30 @@ Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
+
+/-! ### Strong SDE solutions on every horizon; the Itô integral process as a martingale (#312, #186)
+
+`exists_continuous_lipschitz_sde` is a continuous strong solution of a Lipschitz SDE on every
+horizon, with every strong solution indistinguishable from it; `itoProcess_isMartingale` is the
+Itô integral process of a general integrand as a bundled `Martingale`, through which
+`pricesGainsAtZero_self` is now derived. -/
+
+/-- info: 'MathFin.FilteredIto.exists_continuous_lipschitz_sde' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.FilteredIto.exists_continuous_lipschitz_sde
+
+/-- info: 'MathFin.ItoIntegralProcessGeneral.itoProcess_isMartingale' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ItoIntegralProcessGeneral.itoProcess_isMartingale
+
+/-- info: 'MathFin.pricesGainsAtZero_self' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.pricesGainsAtZero_self
+
+/-- info: 'MathFin.ItoIntegralProcessGeneral.itoProcess_ae_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.ItoIntegralProcessGeneral.itoProcess_ae_eq

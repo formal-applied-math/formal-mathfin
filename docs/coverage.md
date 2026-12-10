@@ -47,6 +47,30 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Strong solutions of Lipschitz SDEs on every horizon, and the Itô integral process as a martingale (2026-12-10)
+
+Two `full` entries in `benchmarks/stochastic_calculus.json`. They advance #312 and #186.
+
+`sc-sde-strong-solution-any-horizon`, module `MathFin/Probability/Brownian/Ito/Filtered/SDEGlobal.lean`
+(`exists_continuous_lipschitz_sde`). Proved: for Lipschitz `b`, `σ`, a Brownian motion with
+continuous paths on its natural filtration, any horizon `T` and any `x₀`, there is a predictable,
+square-integrable `X` with almost surely continuous paths on `[0,T]` and an integrand `H = σ(X)`
+with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB` almost surely at all `t ≤ T` at once, the integral being
+the continuous modification. Every predictable square-integrable process with that property (no
+continuity assumed) is a fixed point of the Picard map, so any two are indistinguishable on `[0,T]`
+(`IsLipschitzSDESolution.indistinguishable`). The existence half, on every horizon, was Granville
+Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved: one process on all of
+`ℝ≥0` (the solutions are per horizon), arbitrary filtrations, local-Lipschitz coefficients.
+
+`sc-ito-process-bundled-martingale`, module `MathFin/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
+(`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
+for a general predictable `L²` integrand `φ`, the Itô integral process, with an `𝓕ᴮ_t`-measurable
+representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense for the natural
+filtration, at all times. `pricesGainsAtZero_self` is now derived through
+`pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
+exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
+(the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
