@@ -3605,8 +3605,8 @@ Seven structure entries encoded "independent increments" the same pairwise way, 
 `sc-thm-9.1.1`, whose assumed conclusion is Gaussian independent increments; and `sc-thm-9.1.8`,
 which has both. The two definitions also move from the index `ℝ` to `ℝ≥0`: indexed by `ℝ`, the
 Brownian increment law constrained negative times as well. The specifications keep the index `ℝ`,
-over which their conclusions are stated. `pp-prop-3.3.6` keeps its pairwise hypothesis, which is
-what its proof uses; assuming less makes its theorem stronger, not weaker.
+over which their conclusions are stated. `pp-prop-3.3.6` kept its pairwise hypothesis until it was
+restated on `IsPoissonProcess` (see the 2026-12-10 section below).
 
 ### Girsanov: what the increment statements prove (2026-09-25)
 
@@ -5485,9 +5485,11 @@ Two `full` entries; issues #103 and #105.
   (`MathFin/Models/ModelFree/ModelFreeVariance.lean`): in a unit-numéraire market, with a positive
   asset of forward `F = E_Q[S_T]` and the `1/K²` strip of its put and call prices integrable,
   `log S_T` is integrable and `E_Q[log(F/S_T)] = ∫₀^F P/K² + ∫_F^∞ C/K²`. The pathwise identity
-  `s/F − 1 − log(s/F) = ∫₀^F (K−s)⁺/K² + ∫_F^∞ (s−K)⁺/K²` (`lintegral_strip_pathwise`) is
-  integrated by Tonelli, so `lintegral_logStrip` holds in `[0, ∞]` with no integrability
-  hypothesis. Blueprint `thm:model-free-variance` tagged. Not here: zero rates only (the discounted
+  `log s = log F + (s−F)/F − ∫₀^F (K−s)⁺/K² − ∫_F^∞ (s−K)⁺/K²` (`log_eq_strip`, on
+  `carrMadan_log_spanning`) is integrated against the law of `S_T`: the market theorem is the
+  instance at `κ = F` of the law-level `integral_log_eq_strip` (`Models/ModelFree/CarrMadanLaw.lean`),
+  with unit numéraire tying the prices to the payoffs' expectations. The strip is integrable exactly
+  when `log S_T` is (`integrable_log_iff_integrableOn_strip`). Blueprint `thm:model-free-variance` tagged. Not here: zero rates only (the discounted
   form with `e^{rT}` is not stated), and the Black–Scholes value `σ²T/2` of the strip is not
   derived from it.
 - **Raw SVI slice** (`volatility_smile.json`, `mf-svi-slice-shape`; #105).
@@ -5559,16 +5561,22 @@ Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuatio
   "with jumps the variance of the realized variance does not vanish in the limit". Not covered: the
   convergence in law of the realized variance to the random quadratic variation.
 - The Carr–Madan replication of the log contract against a law on `(0, ∞)`
-  (`integral_log_eq_strip`, `Models/ModelFree/CarrMadanLaw.lean`): the expected log payoff of a law
-  with integrable `id` and `log` is `log κ + κ⁻¹(𝔼[S] − κ)` minus the put strip over `(0, κ]` and the
-  call strip over `(κ, ∞)`, weighted by `K⁻²`, with no hypothesis on the strikes' tails; it extends
-  `carrMadan_log_spanning` from a compact strike range. Its instance for the jump-diffusion price law
-  is `integral_log_eq_strip_jumpDiffusion` (`Models/Jumps/JumpDiffusionCarrMadan.lean`), with the
-  options' expected payoffs the jump-diffusion put and call price functions times `e^{rτ}`. Safe
-  wording: "the log contract of a jump-diffusion is cash, a forward and a strip of options over all
-  strikes". Not covered: the tie of the strip to a `Market`'s prices
-  (`Market.IsPricingMeasure.integral_eq_carrMadan` needs a bounded terminal), and the variance
-  swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
+  (`integral_log_eq_strip`, `Models/ModelFree/CarrMadanLaw.lean`): for a law with integrable `id`
+  and the `K⁻²`-weighted strips of its expected put and call payoffs integrable, `log` is
+  integrable and its mean is `log κ + κ⁻¹(𝔼[S] − κ)` minus the put strip over `(0, κ]` and the call
+  strip over `(κ, ∞)`, with no hypothesis on the strikes' tails; it extends `carrMadan_log_spanning`
+  from a compact strike range, and `integrable_log_iff_integrableOn_strip` says the strips are
+  integrable exactly when `log` is. It is the one law-level statement: the market theorem
+  `Market.IsPricingMeasure.integral_log_eq_strip` (`Models/ModelFree/ModelFreeVariance.lean`, the
+  law of `S_T` under `Q` at `κ = F`, unit numéraire) and the jump-diffusion price law
+  `integral_log_eq_strip_jumpDiffusion` (`Models/Jumps/JumpDiffusionCarrMadan.lean`) are its
+  instances. The jump-diffusion statement is in prices of `JumpDiffusion.market` under the reference
+  law (`jumpDiffusionPutPrice_eq_price_market`, `jumpDiffusionCallPrice_eq_price_market`: they are
+  the price functions), times `e^{rτ}`, so it rests on the pricing functional. Safe wording: "the
+  log contract of a jump-diffusion is cash, a forward and a strip of options over all strikes".
+  Not covered: the unit-numéraire market theorem is the only one tied to a general `Market`'s
+  prices (a money-market numéraire at `r ≠ 0` is not stated for a general `Market`), and the
+  variance swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
 - `lintegral_mertonTerminalPDF_eq_one` is stated for any rate `r` and any expected jump count `ℓ`
   (`mf-merton-price-law` restates it at `r = b + σ²/2 + Λk`, `ℓ = Λτ`).
 - Not done on #304: one time type across the lognormal and Merton density lemmas. The density
@@ -5639,6 +5647,29 @@ multi-asset health factor, and a debt that accrues inside the horizon in the liq
 (the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
 Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
 minimum under the pricing measure integrated against a payoff.
+
+### Poisson interarrival times are iid exponential (2026-12-10)
+
+`pp-prop-3.3.6` moves from `reduced_core` to `full`. It was the first-arrival form on a structure that
+carried the first arrival time as a field. It is now `MathFin.IsPoissonProcess.interarrival_iid`
+(`MathFin/Probability/Jumps/PoissonInterarrivalIID.lean`): for `IsPoissonProcess N rate μ`, the
+library's one Poisson-process object (`MathFin/Probability/Jumps/PoissonArrivals.lean`: `N 0 = 0`,
+nondecreasing right-continuous integer paths, Mathlib's `HasIndepIncrements`, and
+`N t - N s ~ Poisson(rate (t - s))`), and `0 < rate`, the interarrival times
+`T_k = S_{k+1} - S_k` of the arrival times `S_k = inf {t | N_t >= k}` are independent and each
+`Exp(rate)`. The proof identifies the law of `(S_1, ..., S_n)` with the law of the partial sums of
+`n` iid `Exp(rate)` variables on every box of separated windows `(a_i, b_i]`: on the process side,
+`measure_arrivalVector_windowBox` multiplies the Poisson probabilities of the increments through
+`indep_increment_natural`, and on the exponential side `pi_expMeasure_cumsum_windowBox`
+(`Laws/ExpPartialSums.lean`) peels off the last variable and cancels the exponential density against
+the tilt. Such boxes determine a law carried by the arrival cone (`Laws/ArrivalCone.lean`), and the
+inverse of the partial-sum matrix returns the interarrival vector. No strong Markov property and no
+joint density is used. Unit jumps and finiteness of the arrival times are not hypotheses; the cone
+mass on the exponential side gives them. Scope: the arrival times are read through `ENNReal.toReal`
+(junk `0` on the null event of an infinite arrival time), so the statement is about those real
+differences. The first-arrival lemmas of `Probability/Jumps/PoissonInterarrival.lean` (real time,
+weaker hypotheses) stay, used by the Cox construction. Blueprint: `thm:poisson-interarrival-iid`
+tagged, frontier entry removed.
 
 ## History
 

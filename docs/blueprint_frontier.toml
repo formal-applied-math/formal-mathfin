@@ -219,14 +219,6 @@ uses = ["thm:martingale-representation"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:poisson-interarrival-iid"
-title = "Poisson interarrivals are iid exponential"
-statement = "The whole sequence of interarrival times of a Poisson process of rate λ is i.i.d. with the Exp(λ) law, which upgrades the reduced-core entry pp-prop-3.3.6 on the first arrival."
-uses = []
-ground = "Mathlib: exponential and Poisson laws"
-area = "probability/jumps"
-
-[[node]]
 label = "thm:second-ftap-converse"
 title = "Second FTAP: uniqueness implies completeness"
 statement = "If a discrete-time market has a unique equivalent martingale measure, then it is complete, so that the market is complete if and only if the measure is unique."

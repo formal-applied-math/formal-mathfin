@@ -59,7 +59,8 @@ which law of `X` and which `Q` they read in it.
 * `Market.integral_eq_of_isPricingMeasure_oneDate`: the converse for `τ > 0`: a pricing measure
   makes `X` integrable with mean `s₀ e^{rτ}`.
 * `Market.price_pay_obs_oneDate`: the claim paying the asset at `τ` is worth `𝔼_Q[e^{−rτ} X]`.
-* `Market.price_europeanCall_oneDate`: the call struck at `K` is worth `𝔼_Q[e^{−rτ} (X − K)⁺]`.
+* `Market.price_europeanCall_oneDate`: the call struck at `K` is worth `𝔼_Q[e^{−rτ} (X − K)⁺]`;
+  `Market.price_europeanPut_oneDate`: the put is worth `𝔼_Q[e^{−rτ} (K − X)⁺]`.
 
 ## References
 
@@ -206,6 +207,14 @@ theorem price_europeanCall_oneDate (Q : Measure Ω) (K : ℝ) :
     (oneDate P hX s₀ r τ).price Q (europeanCall K τ)
       = ∫ ω, Real.exp (-r * τ) * max (X ω - K) 0 ∂Q := by
   rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  simp only [asset_oneDate_self]
+
+/-- **The European put in the one-date market** is worth `𝔼_Q[e^{−rτ} (K − X)⁺]` under any
+measure `Q`. -/
+theorem price_europeanPut_oneDate (Q : Measure Ω) (K : ℝ) :
+    (oneDate P hX s₀ r τ).price Q (europeanPut K τ)
+      = ∫ ω, Real.exp (-r * τ) * max (K - X ω) 0 ∂Q := by
+  rw [price_europeanPut_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
   simp only [asset_oneDate_self]
 
 /-- **A pricing measure of the one-date market has the quoted mean.** For a date `τ > 0`, a

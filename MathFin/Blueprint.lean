@@ -229,6 +229,7 @@ import MathFin.Probability.Gaussian.ErrorFunction
 import MathFin.Probability.Discrete.MarkovAlmostSure
 import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Probability.Jumps.PoissonCompensatedProcess
+import MathFin.Probability.Jumps.PoissonInterarrivalIID
 import MathFin.Risk.AcceptanceSet
 import MathFin.Risk.EntropicRisk
 import MathFin.Risk.DistortionRisk
@@ -778,6 +779,16 @@ attribute [blueprint "thm:compensated-poisson-integral"
   mean zero (`integral_jumpQV_clipSimple`, `integral_jumpQV_sub_compensator`). The quadratic
   variation is not stated for a general $H$ of the closure. -/)]
   MathFin.martingale_levyIntegralProcess
+
+attribute [blueprint "thm:poisson-interarrival-iid"
+  (title := "Poisson interarrivals are iid exponential")
+  (statement := /-- For a Poisson process $N$ of rate $\lambda > 0$ (right-continuous counting
+  paths from $0$, independent increments, $N_t - N_s \sim \mathrm{Poisson}(\lambda(t-s))$), the
+  interarrival times $T_k = S_{k+1} - S_k$ of the arrival times $S_k = \inf\{t : N_t \ge k\}$
+  are independent and each has the $\mathrm{Exp}(\lambda)$ law. The law of $(S_1, \dots, S_n)$ is
+  identified with that of the partial sums of $n$ i.i.d. $\mathrm{Exp}(\lambda)$ variables on
+  boxes of separated windows, without the strong Markov property or joint densities. -/)]
+  MathFin.IsPoissonProcess.interarrival_iid
 
 -- ===== probability/gaussian: Gaussian analysis =====
 
@@ -2427,7 +2438,7 @@ attribute [blueprint "thm:model-free-variance"
   call prices is integrable. Then $\log S_T$ is $Q$-integrable and
   $E_Q[\log(F/S_T)] = \int_0^F P(K)K^{-2}\,dK + \int_F^\infty C(K)K^{-2}\,dK$, so the fair
   variance $(2/T)E_Q[\log(F/S_T)]$ is the strip, for every model of the asset. Zero rates (unit
-  numéraire); without the integrability the identity holds in $[0,\infty]$. -/)]
+  numéraire); the strip is integrable exactly when the log contract has a finite price. -/)]
   MathFin.Market.IsPricingMeasure.integral_log_eq_strip
 
 attribute [blueprint "thm:carr-lee-moment"
