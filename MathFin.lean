@@ -350,6 +350,9 @@ public import MathFin.Probability.Brownian.SDE.OUSpectral
 public import MathFin.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFin.Probability.Brownian.SDE.OUSemigroupGenerator
+-- the Skorokhod map and the reflected ODE with a continuous driver
+public import MathFin.Probability.Brownian.Reflected.Skorokhod
+public import MathFin.Probability.Brownian.Reflected.ReflectedODE
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
 public import MathFin.Probability.Laws.Estimation
 -- Phase 13 additions:
