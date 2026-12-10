@@ -49,7 +49,7 @@ minimiser by continuity.
 ## Tags
 
 measurable selection, cluster point, Bolzano-Weierstrass, measurable minimiser, argmin,
-M-estimator, coercive function
+M-estimator, coercive function, MSC 28B20
 -/
 
 @[expose] public section
