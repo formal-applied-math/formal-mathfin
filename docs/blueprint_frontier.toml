@@ -248,13 +248,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "def:real-erf"
-title = "erf / erfc / erfinv for Mathlib"
-statement = "Real.erf, Real.erfc and Real.erfinv, defined in Mathlib style with their basic identities (oddness, erf + erfc = 1, monotonicity, erfinv as the inverse of erf), upstreamed to Mathlib."
-uses = ["def:standard-normal-cdf"]
-area = "probability/gaussian"
-
-[[node]]
 label = "thm:bracket-quadratic-variation"
 title = "Bracket is the quadratic variation of an Itô integral"
 statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."
@@ -305,13 +298,6 @@ title = "Vector martingale representation"
 statement = "Every square-integrable martingale of the filtration of a d-dimensional Brownian motion is its initial value plus an Itô integral of a predictable d-dimensional integrand against the vector driver."
 uses = ["thm:martingale-representation"]
 area = "probability/brownian"
-
-[[node]]
-label = "thm:perron-frobenius-markov"
-title = "Perron–Frobenius and finite Markov chain ergodicity"
-statement = "For a finite Markov chain with primitive transition matrix, the chain is recurrent, its law converges to the unique stationary distribution, and the ergodic theorem holds, proved by a renewal argument and the Perron–Frobenius theorem."
-uses = ["thm:markov-path-law"]
-area = "probability/discrete"
 
 [[node]]
 label = "thm:poisson-interarrival-iid"

@@ -207,6 +207,8 @@ import MathFin.Probability.Discrete.DoobDecomposition
 import MathFin.Probability.Discrete.DoobLpMaximalInequality
 import MathFin.Probability.Discrete.L2MartingaleConvergence
 import MathFin.Probability.Gaussian.NormalQuantile
+import MathFin.Probability.Gaussian.ErrorFunction
+import MathFin.Probability.Discrete.MarkovAlmostSure
 import MathFin.Probability.Jumps.CompoundPoissonMGF
 import MathFin.Probability.Jumps.PoissonCompensatedProcess
 import MathFin.Risk.AcceptanceSet
@@ -323,6 +325,16 @@ attribute [blueprint "thm:finite-chain-visit-convergence"
   (statement := /-- For a finite irreducible aperiodic chain with stationary distribution $\pi$,
   the probability of visiting state $j$ at step $n$ from state $i$ tends to $\pi_j$. -/)]
   MathFin.FiniteMarkov.tendsto_chainLaw_visit
+
+attribute [blueprint "thm:perron-frobenius-markov"
+  (title := "Ergodicity of a finite irreducible Markov chain")
+  (statement := /-- For a finite Markov chain with irreducible transition matrix $P$: there is a
+  unique stationary distribution $\pi$, strictly positive; every state is recurrent; for every
+  initial law and every $f$ the time averages $\frac1n\sum_{k<n} f(X_k)$ converge almost surely
+  to $\pi f$; and if $P$ is aperiodic the law of $X_n$ converges to $\pi$. The almost-sure
+  theorem is proved through the Poisson equation $(I-P)g = f - \pi f$ and a strong law for the
+  martingale $\sum_{k<n}(g(X_{k+1}) - Pg(X_k))$, with no excursion theory. -/)]
+  MathFin.FiniteMarkov.finite_chain_ergodicity
 
 attribute [blueprint "def:snell-envelope"
   (title := "Snell envelope")
@@ -755,6 +767,15 @@ attribute [blueprint "def:standard-normal-cdf"
   (statement := /-- $\Phi(x) = P(Z \le x)$ for $Z \sim N(0,1)$: the function the closed-form
   prices, Greeks and Gaussian risk figures of the library are written in. -/)]
   MathFin.Phi
+
+attribute [blueprint "def:real-erf"
+  (title := "The error function erf, erfc and erfinv")
+  (statement := /-- $\operatorname{erf}(x) = 2\Phi(\sqrt2 x) - 1$, defined through the library's
+  normal distribution function, with $\operatorname{erfc} = 1 - \operatorname{erf}$ and
+  $\operatorname{erfinv}$ the inverse of $\operatorname{erf}$ on $(-1,1)$: odd, strictly
+  increasing, with limits $\pm1$ and derivative $\tfrac{2}{\sqrt\pi}e^{-x^2}$, so that
+  $\operatorname{erf}(x) = \tfrac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$. -/)]
+  MathFin.erf
 
 attribute [blueprint "thm:gaussian-quantile"
   (title := "Gaussian quantile function")

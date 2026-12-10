@@ -41,6 +41,9 @@ public import MathFin.Probability.Discrete.MarkovPathMeasure
 public import MathFin.Probability.Discrete.ExceptionClustering
 public import MathFin.Probability.Discrete.FiniteMarkovChain
 public import MathFin.Probability.Discrete.MarkovPathSpace
+public import MathFin.Probability.Discrete.FiniteMarkovErgodicity
+public import MathFin.Probability.Discrete.FiniteMarkovPoisson
+public import MathFin.Probability.Discrete.MarkovAlmostSure
 public import MathFin.Probability.Discrete.MarkovErgodic
 public import MathFin.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
@@ -143,6 +146,7 @@ public import MathFin.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
 public import MathFin.Probability.Laws.Quantile
+public import MathFin.Probability.Gaussian.ErrorFunction
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
@@ -186,6 +190,7 @@ public import MathFin.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFin.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
+public import MathFin.Probability.Martingales.BoundedIncrementsLLN
 public import MathFin.Probability.Martingales.BracketCompensator
 public import MathFin.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
