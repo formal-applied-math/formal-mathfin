@@ -85,6 +85,8 @@ theorem setIntegral_step (n : ℕ) (B : Set (Π _ : Finset.Iic n, S)) (φ : S �
     (Set.toFinite B).measurableSet
   rw [setIntegral_apply_eq_sum K init hA φ (n + 1),
     setIntegral_apply_eq_sum K init hA (transitionMatrix K *ᵥ φ) n]
+  show ∑ y, μ.real ({ω | ω (n + 1) = y} ∩ A) * φ y =
+    ∑ j, μ.real ({ω | ω n = j} ∩ A) * (transitionMatrix K *ᵥ φ) j
   have hkey (y : S) : μ.real ({ω | ω (n + 1) = y} ∩ A) =
       ∑ j, μ.real ({ω | ω n = j} ∩ A) * transitionMatrix K j y := by
     have hmeas : Measurable fun ω : ℕ → S ↦ ω n := measurable_pi_apply n
@@ -141,7 +143,8 @@ noncomputable def poissonMartingale (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
 lemma poissonMartingale_succ_sub (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
     poissonMartingale K g (n + 1) ω - poissonMartingale K g n ω =
       g (ω (n + 1)) - (transitionMatrix K *ᵥ g) (ω n) := by
-  simp [poissonMartingale, Finset.sum_range_succ]
+  rw [poissonMartingale, poissonMartingale, Finset.sum_range_succ]
+  ring
 
 /-- The increments of the Poisson martingale are bounded. -/
 lemma abs_poissonMartingale_succ_sub_le (g : S → ℝ) (n : ℕ) (ω : ℕ → S) :
@@ -186,10 +189,10 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
   · refine Finset.sum_congr rfl fun k hk ↦ ?_
     have := Finset.mem_range.1 hk
     rw [h k (by omega), h (k + 1) (by omega)]
-  · refine (ae_eq_condExp_of_forall_setIntegral_eq
+  · refine ae_eq_condExp_of_forall_setIntegral_eq
       (Filtration.le (Filtration.piLE (X := fun _ : ℕ ↦ S)) n)
       (hint (n + 1)) (fun s _ _ ↦ (hint n).integrableOn) (fun s hs _ ↦ ?_)
-      (stronglyMeasurable_piLE_of_prefix n fun ω ω' h ↦ ?_).aestronglyMeasurable).symm
+      (stronglyMeasurable_piLE_of_prefix n fun ω ω' h ↦ ?_).aestronglyMeasurable
     · rw [Filtration.piLE_eq_comap_frestrictLe] at hs
       obtain ⟨B, -, rfl⟩ := hs
       have hsucc : poissonMartingale K g (n + 1) = fun ω ↦ poissonMartingale K g n ω
