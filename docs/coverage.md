@@ -47,6 +47,26 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
+
+Two `full` entries (benchmarks/stochastic_calculus.json), modules
+`MathFin/Probability/Jumps/PoissonCompensatedMartingale.lean` and `PoissonCompensatedJumpQV.lean`.
+They advance #125 and #126 (node `thm:compensated-poisson-integral`).
+
+`sc-levy-integral-mean-zero` (`integral_itoLevyIntegralL2_eq_zero`, `condExp_intSum_eq_zero`):
+`𝔼[∫ H dÑ] = 0` for every `H` in `levyClosure N`, and for a marked simple integrand all of whose
+boxes start at or after `s`, `𝔼[∫ V dÑ | 𝓕_s] = 0` with `𝓕_s = N.pastFiltration s`. The simple
+case is a past-adapted factor against a fresh compensated increment; the closure case is
+continuity of `f ↦ 𝔼[f]` on `L²(P)` and density of the simple integrands.
+
+`sc-levy-jump-qv` (`jumpQV`, `integral_jumpQV_eq_integral_sq`, `integral_jumpQV_sub_compensator`):
+for a marked simple integrand, the realized jump quadratic variation `∫ H(ω, z)² dN(ω)(z)` has
+mean `𝔼[(∫ V dÑ)²]`, and minus the predictable `∫ H(ω, ·)² dν̂` it has mean zero.
+
+Not proved: the conditional statement and the quadratic variation for general `H` in the closure
+(time truncation of a closure element), the martingale property as a process in `t`, and a finite
+time horizon `T` in the quadratic variation (the whole horizon is taken).
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module
