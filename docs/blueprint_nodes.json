@@ -4447,7 +4447,7 @@
   "Finitely many call-price quotes at increasing strikes $0 = K_0 < \\dots < K_n$,\n  with $C_0 = 1$, $C_n = 0$, non-increasing, with non-decreasing secant slopes, and above the\n  intrinsic value $(1-K_i)^+$, are the call prices at maturity one of a market with unit\n  numéraire, a nonnegative asset of forward one and a pricing measure. The piecewise-linear\n  interpolant, continued by $0$ beyond $K_n$, is a normalised call price function, and Roper's\n  converse realises it.",
   "name": "MathFin.exists_market_of_isArbitrageFreeQuotes",
   "module": "MathFin.Models.ModelFree.CallPriceInterpolation",
-  "line": 509,
+  "line": 507,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:quotes-market-realisation",
