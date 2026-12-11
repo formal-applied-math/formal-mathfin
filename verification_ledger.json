@@ -586,24 +586,24 @@
     },
     "mf-aave-health-factor-first-passage-liquidation-probability": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "4ea3a8311afc7021842206edff1054e4a8d4a44cb2cd7e96ef2ec501dee9b145",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.4,
+      "input_hash": "bdf9e3042ae350f553c641e19ef6a0480651b0b3945483905b4ac272c17cec44",
+      "verified_at_commit": "e54748b"
     },
     "mf-aave-health-factor-terminal-liquidation-probability": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "b3492f07ff654edc609228958bc4a6526f03cb35bd4b955b6c1941b017359854",
-      "verified_at_commit": "365854f"
+      "date": "2026-12-11",
+      "elapsed_s": 3.3,
+      "input_hash": "3af05d8e77327329b9e652fb74e046f73bdde3beac321bdf7250d4eee95d68ec",
+      "verified_at_commit": "e54748b"
     },
     "mf-aave-health-factor-v2-liquidation-bounds": {
       "benchmark_file": "defi.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.2,
-      "input_hash": "c36dc6cdc02d3d903ed65cc38b14bfe35a2018e9850f950bad360f64663eebea",
-      "verified_at_commit": "365854f"
+      "input_hash": "e356b1cb1d5558e4329f22dabd9235f229e119f75966b9ac9ec3a9dad778a967",
+      "verified_at_commit": "e54748b"
     },
     "mf-abcd-black76-rms-volatility": {
       "benchmark_file": "interest_rates.json",
@@ -677,10 +677,10 @@
     },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.5,
-      "input_hash": "46827a580562077495c95995423177392c850574b1633b7c659407cc16078822",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.4,
+      "input_hash": "1434b23c9def7ace509b1a31826b95d8858fb29d19a16f06a3bb025c88bf7588",
+      "verified_at_commit": "e54748b"
     },
     "mf-american-put-ge-market-european-put": {
       "benchmark_file": "american_options.json",
@@ -1209,10 +1209,10 @@
     },
     "mf-black-cox-first-passage-default": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "590968eb6c28b0cda05a4c04e6b62a2262e63d715a320581375a70bbff276e14",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.3,
+      "input_hash": "9d07082a7ba03bbbe00ef06b9dad2f0fb05d291bd35f435bcd9516773e8e6bb7",
+      "verified_at_commit": "e54748b"
     },
     "mf-black-futures": {
       "benchmark_file": "black_scholes.json",
@@ -4646,17 +4646,17 @@
     },
     "mf-kmv-merton-pd": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.1,
-      "input_hash": "37ab479c9bc43f9b6900813f2f59d018fa10733e4e3ead9f9478d6947bbef917",
-      "verified_at_commit": "365854f"
+      "input_hash": "c3c85d8d2037279fa8e2ddfd362b960c9b63d061ca6838727c769a648e65ccb4",
+      "verified_at_commit": "e54748b"
     },
     "mf-kmv-survival-Phi-d2": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.2,
-      "input_hash": "8c0cde11806da833601f6959495648b3593a021b33a2938b692e4288c9d1eac6",
-      "verified_at_commit": "365854f"
+      "input_hash": "42f8b3f57e29b1f15733bc3c888771a7013a0be97d5249ffaad01de91a01f051",
+      "verified_at_commit": "e54748b"
     },
     "mf-kou-jump-mgf-compensator": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5157,10 +5157,10 @@
     },
     "mf-merton-credit-spread": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.5,
-      "input_hash": "5f2686c823c3e5084d3fd7c7094a3428f6cdb2c19aa34b0794c1ffbefd36d796",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.4,
+      "input_hash": "920670229842d227fd75effeef3f3d6674c375b302ba08a680bb303aee87704e",
+      "verified_at_commit": "e54748b"
     },
     "mf-merton-delta": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5255,17 +5255,17 @@
     },
     "mf-merton-structural-market": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.3,
-      "input_hash": "8dda5dd2631ab2a69bf4d630a1c41fb673f9b6d227eb0450b920b50e118f91a5",
-      "verified_at_commit": "4c25719"
+      "input_hash": "cd9e6fabf38358d5130424e0d8e6e6cd436fc1ec513326f65197839957824674",
+      "verified_at_commit": "e54748b"
     },
     "mf-merton-two-equation-calibration": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.3,
-      "input_hash": "5a6cf3338202bdb3ce82e601f8fbab80b8bf24a65299db6f2d24bdb614fe855c",
-      "verified_at_commit": "4c25719"
+      "input_hash": "792cf65a94bc4f49c88c3e592cb9ea59dcc0efa980baee5dcc5f9bc2a2274fe3",
+      "verified_at_commit": "e54748b"
     },
     "mf-merton-vega": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -5423,10 +5423,10 @@
     },
     "mf-one-factor-ends-pd-shift": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.2,
-      "input_hash": "1714bc6118aacc79d6518a0ef58ba044a61272a25afb855303d8331728302a09",
-      "verified_at_commit": "4c25719"
+      "input_hash": "dd8f79c4881354f113ecd082a1020b25b4f95d29d0b57db6c09469607693b523",
+      "verified_at_commit": "e54748b"
     },
     "mf-one-factor-heterogeneous-thresholds": {
       "benchmark_file": "credit.json",
@@ -5437,10 +5437,10 @@
     },
     "mf-one-factor-is-merton": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "elapsed_s": 2.2,
-      "input_hash": "9817dd09dccd47f6c757ade8bab367640b2444c3c1f6476ea0cc48f3c2d00771",
-      "verified_at_commit": "365854f"
+      "input_hash": "d30d0a08cb5b966ab6cbe3c4bc5d5f5644e1cda07ec86f7ae8b82daae1b458c0",
+      "verified_at_commit": "e54748b"
     },
     "mf-one-factor-pairwise-default-bivariate-normal": {
       "benchmark_file": "credit.json",
