@@ -53,8 +53,9 @@ of no path (`cagr_junk_of_n_zero`).
   multiplies the annualized volatility by `√(p' / p)`, at positive frequencies `p` and `p'`.
 * `annualizedVol_scale`: scaling every return by `c ≥ 0` scales the annualized volatility
   by `c`.
-* `sampleMeanReturn_const_sub`, `sampleStdReturn_const_sub`, `sampleStdReturn_scale`: the
-  mean-shift and homogeneity identities the bridge rests on.
+* `sampleMeanReturn_const_sub`, `sampleStdReturn_const_sub`: the mean-shift identities the
+  bridge rests on. `sampleStdReturn_scale`: the homogeneity identity behind
+  `annualizedVol_scale`.
 * `sampleStdReturn_eq_zero_of_const`, `sampleStdReturn_one`: every zero-variance sample, the
   single-observation sample included, has standard deviation `0`.
 * `sampleStdReturn_two_points`: the two-point sample's standard deviation is `|a - b| / 2`,
@@ -112,7 +113,7 @@ denominator is `0` and the value is the junk `0`, not a Sharpe ratio of anything
 noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ :=
   Real.sqrt p * (sampleMeanReturn (fun i => r i - r_f) / sampleStdReturn (fun i => r i - r_f))
 
-/-- Compound annual growth rate of a wealth level rising from `E_init` to `E_final` over
+/-- Compound annual growth rate of a wealth level moving from `E_init` to `E_final` over
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
 `E_init = 0` with nonzero `p` and positive `n` the value is the junk `-1`, not a growth rate
 (`cagr_junk_of_E_init_zero`); at `n = 0` the value is the junk `0` for every base
