@@ -10,6 +10,8 @@ public import Mathlib.MeasureTheory.Integral.MeanInequalities
 public import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -42,6 +44,9 @@ run on the truncations so that no stopping times are needed:
 
 ## Main results
 
+* `tendsto_integral_abs_sub_of_ae_tendsto`: Scheffé's lemma.
+* `tendsto_setIntegral_mul_of_ae_tendsto`: `∫_A Gₙ·Zₙ → ∫_A G·Z` for bounded converging `Gₙ` and
+  converging unit-mean densities `Zₙ`.
 * `lintegral_ofReal_exp_add_le`: Hölder's inequality for exponentials of two measurable functions.
 * `lintegral_limit_le_one`: Fatou, `E exp(c·M' − c²/2·A') ≤ 1` for the a.e. limit.
 * `lintegral_exp_eq_one_of_novikov`: if `E exp(½A') < ∞`, `0 ≤ Aₙ ≤ A'`, `Mₙ → M'`, `Aₙ → A'` a.e.,
@@ -51,9 +56,8 @@ run on the truncations so that no stopping times are needed:
 ## What is not here
 
 This module is analytic: no Itô integral appears in it (the link is `NovikovIto`). It is not
-Girsanov's theorem for unbounded `θ`: it does not show that `t ↦ Z_t` is a martingale and does not
-transfer the exponential-martingale property to `Q = Z·μ`. Those steps are what remains of the
-frontier node `thm:novikov-girsanov`.
+Girsanov's theorem for unbounded `θ`; `NovikovGirsanov` is, and uses the Scheffé-type limit
+`tendsto_setIntegral_mul_of_ae_tendsto` proved here.
 
 ## References
 
@@ -407,5 +411,109 @@ theorem integral_exp_eq_one_of_novikov [IsProbabilityMeasure P] {M A : ℕ → �
     hm.aestronglyMeasurable,
     lintegral_exp_eq_one_of_novikov hM hA hM' hA' hA0 hAle hmart hMlim hAlim hNov,
     ENNReal.toReal_one]
+
+/-! ### Integrals against converging densities -/
+
+/-- **Scheffé's lemma.** Nonnegative integrable `Zₙ → Z` almost everywhere with `∫ Zₙ = ∫ Z` for
+all `n` converge in `L¹`: `|a − b| = a + b − 2·min a b`, and `min(Zₙ, Z) → Z` by dominated
+convergence. -/
+theorem tendsto_integral_abs_sub_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω → ℝ}
+    (hZn : ∀ n, Integrable (Zn n) P) (hZ : Integrable Z P) (hZn0 : ∀ n ω, 0 ≤ Zn n ω)
+    (hZ0 : ∀ ω, 0 ≤ Z ω) (hone : ∀ n, ∫ ω, Zn n ω ∂P = ∫ ω, Z ω ∂P)
+    (hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ Zn n ω) atTop (𝓝 (Z ω))) :
+    Tendsto (fun n ↦ ∫ ω, |Zn n ω - Z ω| ∂P) atTop (𝓝 0) := by
+  have hpt (a b : ℝ) : |a - b| = a + b - 2 * min a b := by
+    rcases le_total a b with h | h
+    · rw [min_eq_left h, abs_of_nonpos (by linarith)]; ring
+    · rw [min_eq_right h, abs_of_nonneg (by linarith)]; ring
+  have hmeas : ∀ n, AEStronglyMeasurable (fun ω ↦ min (Zn n ω) (Z ω)) P := fun n ↦
+    continuous_min.comp_aestronglyMeasurable ((hZn n).1.prodMk hZ.1)
+  have hle : ∀ n, ∀ᵐ ω ∂P, ‖min (Zn n ω) (Z ω)‖ ≤ Z ω := fun n ↦ ae_of_all _ fun ω ↦ by
+    rw [Real.norm_eq_abs, abs_of_nonneg (le_min (hZn0 n ω) (hZ0 ω))]
+    exact min_le_right _ _
+  have hmin_int : ∀ n, Integrable (fun ω ↦ min (Zn n ω) (Z ω)) P := fun n ↦
+    hZ.mono' (hmeas n) (hle n)
+  have hmin : Tendsto (fun n ↦ ∫ ω, min (Zn n ω) (Z ω) ∂P) atTop (𝓝 (∫ ω, Z ω ∂P)) :=
+    tendsto_integral_of_dominated_convergence Z hmeas hZ hle
+      (hlim.mono fun ω h ↦ by simpa using h.min (tendsto_const_nhds (x := Z ω)))
+  have heq : ∀ n, ∫ ω, |Zn n ω - Z ω| ∂P
+      = 2 * ∫ ω, Z ω ∂P - 2 * ∫ ω, min (Zn n ω) (Z ω) ∂P := by
+    intro n
+    have hsum : Integrable (fun ω ↦ Zn n ω + Z ω) P := (hZn n).add hZ
+    simp_rw [hpt]
+    rw [integral_sub hsum ((hmin_int n).const_mul 2), integral_add (hZn n) hZ,
+      integral_const_mul, hone n]
+    ring
+  simp_rw [heq]
+  simpa using (tendsto_const_nhds (x := 2 * ∫ ω, Z ω ∂P)).sub (hmin.const_mul 2)
+
+/-- **Integrals of bounded converging functions against converging unit-mean densities.** If
+`Zₙ → Z` almost everywhere, all of the same integral, and `Gₙ → G` almost everywhere with
+`|Gₙ| ≤ C`, then `∫_A Gₙ·Zₙ → ∫_A G·Z` on every measurable set `A`. The difference is bounded by
+`C·∫|Zₙ − Z|` (Scheffé, `tendsto_integral_abs_sub_of_ae_tendsto`) plus `∫_A |Gₙ − G|·Z`, which
+vanishes by dominated convergence. -/
+theorem tendsto_setIntegral_mul_of_ae_tendsto {Zn : ℕ → Ω → ℝ} {Z : Ω → ℝ} {G : ℕ → Ω → ℝ}
+    {G' : Ω → ℝ} {C : ℝ} (hC : 0 ≤ C) {A : Set Ω}
+    (hZn : ∀ n, Integrable (Zn n) P) (hZ : Integrable Z P) (hZn0 : ∀ n ω, 0 ≤ Zn n ω)
+    (hZ0 : ∀ ω, 0 ≤ Z ω) (hone : ∀ n, ∫ ω, Zn n ω ∂P = ∫ ω, Z ω ∂P)
+    (hZlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ Zn n ω) atTop (𝓝 (Z ω)))
+    (hG : ∀ n, AEStronglyMeasurable (G n) P) (hG' : AEStronglyMeasurable G' P)
+    (hGC : ∀ n ω, |G n ω| ≤ C)
+    (hGlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ G n ω) atTop (𝓝 (G' ω))) :
+    Tendsto (fun n ↦ ∫ ω in A, G n ω * Zn n ω ∂P) atTop (𝓝 (∫ ω in A, G' ω * Z ω ∂P)) := by
+  have hG'C : ∀ᵐ ω ∂P, |G' ω| ≤ C := hGlim.mono fun ω h ↦
+    le_of_tendsto h.abs (Eventually.of_forall fun n ↦ hGC n ω)
+  have hS := tendsto_integral_abs_sub_of_ae_tendsto hZn hZ hZn0 hZ0 hone hZlim
+  have hdiff : ∀ n, AEStronglyMeasurable (fun ω ↦ |G n ω - G' ω|) P := fun n ↦
+    continuous_abs.comp_aestronglyMeasurable ((hG n).sub hG')
+  have hbd : ∀ n, ∀ᵐ ω ∂P, ‖|G n ω - G' ω| * Z ω‖ ≤ 2 * C * Z ω := fun n ↦ by
+    filter_upwards [hG'C] with ω h
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (abs_nonneg _) (hZ0 ω))]
+    have h1 := abs_le.1 (hGC n ω)
+    have h2 := abs_le.1 h
+    exact mul_le_mul_of_nonneg_right
+      (abs_le.2 ⟨by linarith [h1.1, h2.2], by linarith [h1.2, h2.1]⟩) (hZ0 ω)
+  have hdiffZ : ∀ n, Integrable (fun ω ↦ |G n ω - G' ω| * Z ω) P := fun n ↦
+    (hZ.const_mul (2 * C)).mono' ((hdiff n).mul hZ.1) (hbd n)
+  have h2 : Tendsto (fun n ↦ ∫ ω in A, |G n ω - G' ω| * Z ω ∂P) atTop (𝓝 0) := by
+    have := tendsto_integral_of_dominated_convergence (μ := P.restrict A)
+      (F := fun n ω ↦ |G n ω - G' ω| * Z ω) (f := fun _ ↦ (0 : ℝ)) (fun ω ↦ 2 * C * Z ω)
+      (fun n ↦ ((hdiff n).mul hZ.1).restrict) ((hZ.const_mul (2 * C)).restrict)
+      (fun n ↦ ae_restrict_of_ae (hbd n))
+      (ae_restrict_of_ae (hGlim.mono fun ω h ↦ by
+        simpa using ((h.sub (tendsto_const_nhds (x := G' ω))).abs).mul_const (Z ω)))
+    simpa using this
+  have hup : Tendsto (fun n ↦ C * ∫ ω, |Zn n ω - Z ω| ∂P
+      + ∫ ω in A, |G n ω - G' ω| * Z ω ∂P) atTop (𝓝 0) := by
+    simpa using (hS.const_mul C).add h2
+  refine tendsto_iff_norm_sub_tendsto_zero.2
+    (squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_) hup)
+  have hGZ : Integrable (fun ω ↦ G n ω * Zn n ω) P := ((hZn n).const_mul C).mono'
+    ((hG n).mul (hZn n).1) (ae_of_all _ fun ω ↦ by
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hZn0 n ω)]
+      exact mul_le_mul_of_nonneg_right (hGC n ω) (hZn0 n ω))
+  have hG'Z : Integrable (fun ω ↦ G' ω * Z ω) P := (hZ.const_mul C).mono' (hG'.mul hZ.1) (by
+    filter_upwards [hG'C] with ω h
+    rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hZ0 ω)]
+    exact mul_le_mul_of_nonneg_right h (hZ0 ω))
+  have hint : Integrable (fun ω ↦ |Zn n ω - Z ω|) P := ((hZn n).sub hZ).abs
+  calc ‖∫ ω in A, G n ω * Zn n ω ∂P - ∫ ω in A, G' ω * Z ω ∂P‖
+      = ‖∫ ω in A, (G n ω * Zn n ω - G' ω * Z ω) ∂P‖ := by
+        rw [integral_sub hGZ.restrict hG'Z.restrict]
+    _ ≤ ∫ ω in A, (C * |Zn n ω - Z ω| + |G n ω - G' ω| * Z ω) ∂P :=
+        norm_integral_le_of_norm_le ((hint.const_mul C).restrict.add (hdiffZ n).restrict)
+          (ae_of_all _ fun ω ↦ by
+            have e : G n ω * Zn n ω - G' ω * Z ω
+                = G n ω * (Zn n ω - Z ω) + (G n ω - G' ω) * Z ω := by ring
+            rw [Real.norm_eq_abs, e]
+            refine (abs_add_le _ _).trans (add_le_add ?_ (le_of_eq ?_))
+            · rw [abs_mul]
+              exact mul_le_mul_of_nonneg_right (hGC n ω) (abs_nonneg _)
+            · rw [abs_mul, abs_of_nonneg (hZ0 ω)])
+    _ = C * ∫ ω in A, |Zn n ω - Z ω| ∂P + ∫ ω in A, |G n ω - G' ω| * Z ω ∂P := by
+        rw [integral_add (hint.const_mul C).restrict (hdiffZ n).restrict, integral_const_mul]
+    _ ≤ C * ∫ ω, |Zn n ω - Z ω| ∂P + ∫ ω in A, |G n ω - G' ω| * Z ω ∂P :=
+        add_le_add_left (mul_le_mul_of_nonneg_left
+          (setIntegral_le_integral hint (ae_of_all _ fun ω ↦ abs_nonneg _)) hC) _
 
 end MathFin

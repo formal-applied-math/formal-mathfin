@@ -49,6 +49,7 @@ legs needs only their integrability (`Pricing/Parity.lean`).
 * `forwardStartCall` — the call whose strike is set at a reset date `t₁` as the multiple `α` of the
   then-observed price, paying `max (S_T − α S_{t₁}) 0` at `T`.
 * `exchangeOption` — pays `max (S¹_T − S²_T) 0`.
+* `callOnMax`, `callOnMin` — the calls on the maximum and on the minimum of two underlyings.
 
 ## Main results
 
@@ -246,6 +247,16 @@ noncomputable def forwardStartCall (α : ℝ) (t₁ T : ℝ≥0) : Contract Unit
 `max (S¹_T - S²_T) 0` at maturity `T`. -/
 noncomputable def exchangeOption (T : ℝ≥0) : Contract (Fin 2) :=
   .pay T (.max (.sub (.obs 0 T) (.obs 1 T)) (.const 0))
+
+/-- The reified call on the maximum of two underlyings indexed by `Fin 2` (Stulz): pays
+`max (max (S¹_T, S²_T) − K) 0` at maturity `T`. -/
+noncomputable def callOnMax (K : ℝ) (T : ℝ≥0) : Contract (Fin 2) :=
+  .pay T (.max (.sub (.max (.obs 0 T) (.obs 1 T)) (.const K)) (.const 0))
+
+/-- The reified call on the minimum of two underlyings indexed by `Fin 2` (Stulz): pays
+`max (min (S¹_T, S²_T) − K) 0` at maturity `T`. -/
+noncomputable def callOnMin (K : ℝ) (T : ℝ≥0) : Contract (Fin 2) :=
+  .pay T (.max (.sub (.min (.obs 0 T) (.obs 1 T)) (.const K)) (.const 0))
 
 /-- The reified forward struck at `K`: pays `S_T − K` at maturity `T`. -/
 noncomputable def forward (K : ℝ) (T : ℝ≥0) : Contract Unit :=

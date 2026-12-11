@@ -21,11 +21,13 @@ Common-filtration extension for Heston, 2026-10-18.
 
 * `itoProcessLM`
 * `itoProcessCLM`
+* `itoProcess`: an adapted representative of the Itô integral process
 
 ## Main results
 
 * `itoProcessCLM_norm_terminal`
 * `integral_itoIntegralCLMT`
+* `itoProcess_martingale`: the Itô integral of a general integrand is a `Martingale`
 * `itoIntegralProcessGen_l2_continuous`
 
 ## References
@@ -238,6 +240,31 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measu
     rw [dist_eq_norm, ← map_sub]
     exact lt_of_le_of_lt (itoProcessCLM_norm_le hB T t hBmeas (φ - g n)) hn
   exact huniform.continuous (Filter.Eventually.of_forall hcont_n).frequently
+
+/-- **The Itô integral process `t ↦ ∫₀ᵗ φ dB` as a process.** At each time `t`, an `ℱ t`-strongly
+measurable representative of the `L²` class `itoProcessCLM t φ`
+(`itoProcessCLM_aeStronglyMeasurable`), so that the family is a `Martingale` in Mathlib's sense
+(`itoProcess_martingale`), not only a family of a.e.-adapted classes. Paths are not claimed
+continuous; the continuous modification is `CommonContinuous.itoContinuousMod`. -/
+noncomputable def itoProcess (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) : Ω → ℝ :=
+  (itoProcessCLM_aeStronglyMeasurable hB T t hBmeas φ).mk _
+
+/-- The process is a representative of the `L²` class at every time. -/
+theorem itoProcess_ae_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) :
+    itoProcess hB T hBmeas φ t =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) :=
+  (itoProcessCLM_aeStronglyMeasurable hB T t hBmeas φ).ae_eq_mk.symm
+
+/-- **The Itô integral of a general predictable integrand is a martingale**, in Mathlib's sense:
+strongly adapted to `ℱ`, with `μ[M_j | ℱ_i] = M_i` for `i ≤ j`. -/
+theorem itoProcess_martingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Martingale (itoProcess hB T hBmeas φ) ℱ μ :=
+  ⟨fun t ↦ (itoProcessCLM_aeStronglyMeasurable hB T t hBmeas φ).stronglyMeasurable_mk,
+    fun _ j hij ↦ (condExp_congr_ae (itoProcess_ae_eq hB T hBmeas φ j)).trans
+      ((itoIntegralProcessGen_isMartingale hB T hBmeas φ hij).trans
+        (itoProcess_ae_eq hB T hBmeas φ _).symm)⟩
 
 end CommonProcessGeneral
 end MathFin.FilteredIto

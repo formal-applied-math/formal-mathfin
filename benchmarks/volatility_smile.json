@@ -496,6 +496,30 @@
       }
     },
     {
+      "id": "mf-svi-slice-shape",
+      "name": "Raw SVI Slice: Non-Negativity, Convexity and Linear Wings",
+      "domain": "mathematical_finance",
+      "description": "For raw SVI parameters with b ≥ 0, σ > 0 and ρ² < 1, the total variance w(k) = a + b(ρ(k − m) + √((k − m)² + σ²)) is nonnegative at every log-strike exactly when a + bσ√(1 − ρ²) ≥ 0 (its minimum value, attained at k = m − ρσ/√(1 − ρ²)); it is convex in k; and w(k)/|k| tends to b(1 + ρ) as k → +∞ and to b(1 − ρ) as k → −∞. A single slice and its total variance only: no price, no butterfly or calendar-spread condition.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.SVI.Market.SliceShape\n\nopen Filter Topology MathFin\n\n/-- **The shape of a raw SVI slice.** For `b ≥ 0`, `σ > 0`, `ρ² < 1`: the total variance is\nnonnegative exactly when `a + bσ√(1 − ρ²) ≥ 0`, it is convex, and `w(k)/|k|` tends to `b(1 + ρ)`\nat `+∞` and `b(1 − ρ)` at `−∞`. -/\ntheorem svi_slice_shape_thm (p : SVI.Params) (hb : 0 ≤ p.b) (hσ : 0 < p.sigma)\n    (hρ : p.rho ^ 2 < 1) :\n    ((∀ k, 0 ≤ SVI.variance p k) ↔\n        0 ≤ p.a + p.b * (p.sigma * Real.sqrt (1 - p.rho ^ 2))) ∧\n      ConvexOn ℝ Set.univ (SVI.variance p) ∧\n      Tendsto (fun k ↦ SVI.variance p k / |k|) atTop (𝓝 (p.b * (1 + p.rho))) ∧\n      Tendsto (fun k ↦ SVI.variance p k / |k|) atBot (𝓝 (p.b * (1 - p.rho))) :=\n  ⟨SVI.variance_nonneg_iff p hb hσ hρ, SVI.convexOn_variance p hb hσ,\n    SVI.tendsto_variance_div_abs_atTop p hb, SVI.tendsto_variance_div_abs_atBot p hb⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "The raw SVI parametrisation (Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, 2014; Gatheral, The Volatility Surface, 2006)",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014"
+          },
+          {
+            "key": "Gatheral2006"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.SVI.variance_nonneg_iff, convexOn_variance, tendsto_variance_div_abs_atTop and tendsto_variance_div_abs_atBot (MathFin/Models/ModelFree/SVI/Market/SliceShape.lean). Proof: (ρx + √(x² + σ²))² − σ²(1 − ρ²) = (x + ρ√(x² + σ²))², so the minimum is a + bσ√(1 − ρ²), attained at the stated point; convexity from the nonnegative second derivative bσ²/((k − m)² + σ²)^{3/2}; the wings squeeze w between the asymptote a + b(1 + ρ)(k − m) and that asymptote shifted by b|σ|, the left wing by reflecting k ↦ −k. SCOPE: the wing slopes are b(1 + ρ) on the right and b(1 − ρ) on the left, the reverse of the issue text. The b = 0 and σ = 0 degenerate slices are outside the convexity statement (variance_ge covers σ ≥ 0)."
+      }
+    },
+    {
       "id": "mf-ssvi-tail-condition",
       "name": "The Tail Condition for an SSVI Slice, by Instantiation of Raw SVI",
       "description": "For one SSVI slice with at-the-money total variance theta >= 0, skew-scale phi > 0 and rho^2 <= 1, whose total variance (theta/2)(1 + rho phi k + sqrt((phi k + rho)^2 + 1 - rho^2)) is positive at every log-moneyness, the SVI-smiled Black–Scholes call tends to 0 at large strikes exactly when theta phi (1 + rho) < 4. The slice is the raw SVI slice with a = theta(1-rho^2)/2, b = theta phi/2, m = -rho/phi, sigma = sqrt(1-rho^2)/phi (ssviVariance_eq_variance), and the condition is the raw tail condition b(1+rho) < 2 at those parameters. Consequently, in a market with unit numeraire, a positive asset and a pricing measure Q up to T whose forward-normalised calls at every strike k > 0 are this smiled call, theta phi (1 + rho) < 4 holds: the market's normalised calls vanish at large strikes.",
@@ -759,6 +783,27 @@
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Sufficiency (Market.piterbargFormula_of_hasNoSharpRises, Gulisashvili's Remark 4.5): under (57) the two indices of the law of the asset at T agree (entry mf-exp-moment-indices-agree-iff-no-sharp-rises, which allows an atom at 0), and the formula holds exactly when they do (entry mf-piterbarg-formula-iff-indices-agree); it uses a pricing measure up to T, a nonnegative asset at T and a positive price of the asset delivered at T, and neither the moments nor the other maturities. In a market of the class that price is the spot x₀ (Market.IsStockPriceModel.price_pay_obs). The moments are in the statement of (i) so that the refuting law of the necessity half is of the class the equivalence is about. Necessity: a scale with sharp rises carries a law with a density, all moments, unbounded support, exponential-moment index 1 and tail index greater than 1 (exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises, statement (ii) of entry mf-exp-moment-indices-agree-iff-no-sharp-rises: atoms at sharp rises after which the scale gains at most 1 over a short stretch, each spread uniformly over a short interval inside that stretch), and exists_market_not_piterbargFormula_of_lt builds its market: the market of a value revealed at an independent time, uniform on (0, T] (entry mf-revealed-value-market, Market.exists_isStockPriceModel_map_asset_eq), with an implied volatility at large strikes (Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol) that fails the formula (Market.not_piterbargFormula_of_lt). In the statement the law, the market and the measure are bare existentials; their form is in the proof. In (i) the proof of necessity takes the rate 0 and the maturity 1; (ii) gives a refuting market at every rate and maturity. The condition is necessary for the formula to hold for every law, not for a given one: a law can satisfy the formula for a scale with sharp rises. The quantifier over markets ranges over sample spaces in Type; the refuting market lives on the plane ℝ × ℝ. The class asks for positive calls at every strike, where the paper's PF_∞ asks for strikes K ≥ x₀e^{rT} only (the two agree: under the money-market numéraire and a pricing measure a call struck lower is worth at least as much, Market.IsPricingMeasure.antitone_price_europeanCall, so, with the other conditions of the class, calls of every positive maturity that are worth something at arbitrarily large strikes give a stock-price model, Market.IsStockPriceModel.of_frequently_price_europeanCall_pos, statement (ii) of entry mf-revealed-value-market), and for a rate r ≥ 0, as the paper does; sufficiency (iii) holds at every real rate, and the refuting markets of (ii) exist at every real rate. In the class the asset is nonnegative in every scenario; sufficiency (iii) asks this almost surely and at the maturity only. The class asks the start at x₀ almost surely, as the paper does; the refuting markets of (ii) start at x₀ in every scenario. As in mf-piterbarg-formula-counterexample, whether the necessity is already in print (the journal version of the paper and the later literature were seen only through search-result summaries of their abstracts, and none was read) was not checked. Lives in MathFin/Models/ModelFree/LargeStrike/PiterbargConjecture.lean, MathFin/Probability/Laws/ExpMoment/SharpRises.lean and MathFin/Pricing/RevealedMarket.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-lee-moment-formula",
+      "name": "Lee's Moment Formula: Implied Variance at Large Strikes and the Moment Index",
+      "domain": "mathematical_finance",
+      "description": "In a market with the money-market numeraire e^{rt}, a pricing measure Q, a nonnegative asset of positive price S0 and the implied volatility I of its calls at all large strikes, let p~ be the supremum of the p > 0 with E_Q[S_T^{1+p}] < infinity, assumed nonempty and bounded above. Then limsup_{K to infinity} I(K)^2 T / (log(K/S0) - rT) = psi(p~), where psi(p) = 2 - 4(sqrt(p^2+p) - p). Both inequalities are proved: the upper bound from Markov's inequality on the call and the Black-Scholes call along sigma^2 T = beta x, the lower bound from the Chernoff bound at the sharp exponent (2-beta)^2/(8 beta) and a layer-cake integrability argument. Not covered: p~ = infinity (psi tends to 0) and a moment set that is empty, the denominator log(K/S0) - rT is log(K/F) for the forward F = S0 e^{rT}.",
+      "code": {
+        "lean": "import MathFin.Models.ModelFree.LargeStrike.LeeMomentConverse\n\nopen Filter MeasureTheory MathFin MathFin.Market\nopen scoped NNReal\n\n/-- **Lee's moment formula** for a market. With the money-market numéraire, a pricing measure `Q`,\na nonnegative asset of positive price `S₀` and the implied volatility `I` of its calls at large\nstrikes, if the moment set `{p > 0 : 𝔼_Q[S_T^{1+p}] < ∞}` is nonempty and bounded above, then\n`limsup I(K)² T / (log(K/S₀) − rT) = ψ(p̃)` with `ψ(p) = 2 − 4(√(p²+p) − p)` and\n`p̃` the supremum of the moment set. -/\ntheorem lee_moment_formula_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}\n    {Q : Measure Ω} {r : ℝ} {T : ℝ≥0} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    (hT : 0 < T) (hnn : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω)\n    (hS : 0 < M.price Q (.pay T (.obs () T))) {I : ℝ → ℝ}\n    (hI : M.IsLargeStrikeImpliedVol Q r T I)\n    (hne : {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}.Nonempty)\n    (hbdd : BddAbove {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}) :\n    limsup (fun K ↦ I K ^ 2 * T / (Real.log (K / M.price Q (.pay T (.obs () T))) - r * T))\n        atTop =\n      leeSlope (sSup {p : ℝ | 0 < p ∧ Integrable (fun ω ↦ M.asset () T ω ^ (1 + p)) Q}) :=\n  MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope hQ hN hT hnn hS hI hne hbdd\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Lee, The moment formula for implied volatility at extreme strikes, Mathematical Finance 14 (2004)",
+        "citations": [
+          {
+            "key": "Lee2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the right-wing statement for a finite moment index. Re-export of MathFin.Market.IsPricingMeasure.limsup_impliedVol_sq_eq_leeSlope (MathFin/Models/ModelFree/LargeStrike/LeeMomentConverse.lean), assembled from eventually_impliedVol_sq_le_of_lt_sSup (LeeMomentMarket.lean: Markov bound C(K) <= A K^{-p} and the sharp Black-Scholes lower bound S eta v phi(x/(nu v) - nu v/2) along sigma^2 T = beta x, LeeMomentFormula.lean) and leeSlope_sSup_le_of_eventually_impliedVol_sq_le (bsV_curve_le: the call at total variance beta x is at most S exp(-x(2-beta)^2/(8 beta)); integrable_rpow_of_tail: a call price O(K^{-q}) makes E[S^{1+p}] finite for p < q, by the layer cake formula). SCOPE: right wing only; the moment set {p > 0 : E[S_T^{1+p}] < infinity} must be nonempty and bounded above, so p~ = infinity (where psi tends to 0) and the case of no finite moment beyond the first are not stated; the ratio is I^2 T / (log(K/S0) - rT), the log-forward-moneyness for the money-market numeraire with S0 the asset price, equal to log(K/F) for the forward F = S0 e^{rT}; the market has a money-market numeraire and a nonnegative asset, with IsLargeStrikeImpliedVol as the hypothesis on I."
       }
     }
   ]

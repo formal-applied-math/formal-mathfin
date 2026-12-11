@@ -57,7 +57,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- A Heston state on `[0, T]` driven by the independent pair `(B, Z)` on the common
 filtration: continuous predictable processes solving the Heston system. -/
-structure IsHestonState (hP : IndependentPair ℱ B Z μ) (T : ℝ≥0) (p : Parameters)
+structure IsHestonState (hP : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0) (p : Parameters)
     (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (X V : ℝ≥0 → Ω → ℝ) : Prop where
   predX : IsStronglyPredictable ℱ X
   predV : IsStronglyPredictable ℱ V
@@ -75,7 +75,7 @@ structure IsHestonState (hP : IndependentPair ℱ B Z μ) (T : ℝ≥0) (p : Par
       + itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval Hx t ω)
 
 /-- Heston states exist (non-vacuity), for every horizon. -/
-theorem exists_isHestonState (hP : IndependentPair ℱ B Z μ) (T : ℝ≥0)
+theorem exists_isHestonState (hP : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
     (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)
     (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
     (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv₀ : 0 ≤ v₀) :
@@ -84,7 +84,7 @@ theorem exists_isHestonState (hP : IndependentPair ℱ B Z μ) (T : ℝ≥0)
     MathFin.Heston.CommonState.exists_heston_state hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv₀
   exact ⟨X, V, hpX, hpV, hcX, hcV, hnn, Hv, Hx, hHv, hHx, heqV, heqX⟩
 
-variable {hP : IndependentPair ℱ B Z μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
+variable {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
   {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
 
 /-- The localization times `σₙ` (rational exit times of `|X| + V`, shifted so that the level
