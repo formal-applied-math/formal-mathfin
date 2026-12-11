@@ -59,7 +59,8 @@ tracks this result.
 Proved: over a finite return sample `r : Fin n → ℝ`, the sample mean and the sample standard
 deviation in the population convention (dividing by `n`); the annualized volatility
 `√p · sampleStdReturn r` with its frequency-rescaling identity `annualizedVol p' r =
-√(p'/p) · annualizedVol p r` (at positive frequencies `p` and `p'`) and return homogeneity;
+√(p'/p) · annualizedVol p r` (at positive frequencies `p` and `p'`) and return homogeneity
+(for `c ≥ 0`);
 the sample Sharpe ratio
 `√p · mean(r − r_f)/std(r − r_f)` and its bridge to the population Sharpe ratio,
 `sampleSharpe_eq_sharpeRatio_sample`: it equals `√p · sharpeRatio` at the sample's own mean

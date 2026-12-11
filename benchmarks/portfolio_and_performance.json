@@ -1697,7 +1697,7 @@
       },
       "metadata": {
         "chapter": 15,
-        "reference": "Sharpe, The Sharpe Ratio, J. Portfolio Management 21(1) (1994); Lo, The Statistics of Sharpe Ratios, Financial Analysts Journal 58(4) (2002)",
+        "reference": "Sample Sharpe ratio (Sharpe, The Sharpe Ratio, J. Portfolio Management 21(1) (1994)); its statistics (Lo, The Statistics of Sharpe Ratios, Financial Analysts Journal 58(4) (2002)); CAGR (Bacon, Practical Portfolio Performance Measurement and Attribution, 2nd ed. (2008))",
         "citations": [
           {
             "key": "Sharpe1994",
@@ -1706,6 +1706,9 @@
           {
             "key": "Lo2002",
             "locator": "pp. 36-52"
+          },
+          {
+            "key": "Bacon2008"
           }
         ],
         "difficulty": "intermediate",

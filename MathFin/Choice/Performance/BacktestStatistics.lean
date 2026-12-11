@@ -74,6 +74,7 @@ of no path (`cagr_junk_of_n_zero`).
 
 * [W. F. Sharpe, *The Sharpe Ratio*][Sharpe1994]
 * [A. W. Lo, *The Statistics of Sharpe Ratios*][Lo2002]
+* [C. Bacon, *Practical Portfolio Performance Measurement and Attribution*][Bacon2008]
 
 ## Tags
 
