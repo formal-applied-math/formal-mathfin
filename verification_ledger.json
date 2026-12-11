@@ -4163,17 +4163,17 @@
     },
     "mf-jarrow-yildirim-yoy-forward-convexity": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "46913e467a77b928e4f87c2b0189cfe148a05f8dc864bcbb3301d76510d2ce0b",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 3.6,
+      "input_hash": "e272d0a049070f5c299d9171f6ad77ea5d514660c1479413eafa9275a2eebb5a",
+      "verified_at_commit": "fdb62f4"
     },
     "mf-jarrow-yildirim-zc-inflation-caplet": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 1.9,
-      "input_hash": "c6a39bbf1028855ea472c1cec5a3c8d2d87092336d82bdcbc08659234a7f93be",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.7,
+      "input_hash": "74768e3b189d7cbb531aa792d389517162fbd6af80671b750b9bbde53da54bea",
+      "verified_at_commit": "fdb62f4"
     },
     "mf-joint-stdev-triangle": {
       "benchmark_file": "risk_measures.json",
