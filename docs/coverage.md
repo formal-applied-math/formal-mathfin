@@ -5301,6 +5301,33 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Two correlated Gaussian drivers: the bond-numeraire exercise probability and the two-factor bond price (2026-12-10)
+
+One `full` entry in `black_scholes.json`, `mf-two-correlated-gaussian-drivers`, over two modules.
+`MathFin.bondNumeraire_exercise_probability`
+(`MathFin/Models/BlackScholes/BondNumeraire.lean`) is the bond-numeraire half of Bagaria's
+Example 6.3 assembly: with the lognormal T-maturity bond's terminal value driven by
+`ρZ + √(1−ρ²)Z'` against the stock's driver `Z`, the `e^{−rT}·B_T`-weighted exercise integral is
+`Φ(d₂)` with `d₂ = bsd2 + σ₂ρ√T` — the stock's volatility `σ` alone in `d₂`, the bond volatility
+entering through the covariance drift; the weight is a probability density
+(`bsBondTerminal_mean_one`), and at `σ₂ = 0` the statement is the ordinary risk-neutral exercise
+probability. `MathFin.twoFactorBondPrice_eq` (`MathFin/Models/Rates/TwoFactorShortRate.lean`)
+derives (not posits) the two-factor bond price
+`exp(−M₁ − M₂ + (σx²V₁ + σy²V₂ + 2ρσxσy·C)/2)` from the Wiener exponential moment of the
+integrated rate, with `C = twoFactorKernelCross = [T − B(κ₁) − B(κ₂) + B(κ₁+κ₂)]/(κ₁κ₂)` the
+cross inner product of the two Vasicek kernels (ρ's only entry), the affine factorization
+(`twoFactorBondPrice_affine`), the `ρ = 0` product split (`twoFactorBondPrice_independent`),
+and the coupon bond as a contract value off the two-factor zero curve
+(`Contracts.value_fixedFlows_twoFactor`, the contract-value bridge). Corpus counts before this
+entry: 1027 results, 987 modules (cadence slack); after: +1 result, +2 modules. Not proved: the
+printed assembly `V₀ = S₀Φ(d₁) − KB(0,T)Φ(d₂)` — with the deterministic discount factor the
+T-forward measure is the pricing measure and the assembly is `bs_call_formula`; the shifted `d₂`
+prices under a genuinely stochastic discount factor, which is not built, so the two exercise
+probabilities are stated separately. The integrated rate's Wiener representation is the
+modelling bridge (cited, not derived, as for `vasicekIntegratedRate`); the n-factor matrix state
+and the SDE system are out of scope; the process cross-variation `⟨W¹,W²⟩_t = ρt` is upstream's
+(ItoIntegralCovariation), the static rotation idiom is what both modules use. No blueprint tag
+(no-issue path); helper lemmas private.
 ### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
 
 One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:

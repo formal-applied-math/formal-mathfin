@@ -1945,6 +1945,52 @@ as a genuine `changeOfNumeraire` instance (`X` = the exchange payoff, `N = S²`)
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exchangeOption_numeraire_price
 
+/-! ## Two correlated Gaussian drivers: the bond-numéraire exercise probability and the two-factor bond price (2026-12-10)
+
+The two-driver Gaussian seam behind Bagaria's Example 6.3: with the lognormal bond's terminal
+value driven by `ρ Z + √(1−ρ²) Z'` against the stock's driver `Z` (`Z`, `Z'` independent standard
+normals, `ρ² ≤ 1`), the `e^{−rT}·B_T`-weighted exercise integral is `Φ(d₂)` with
+`d₂ = bsd2 + σ₂ρ√T` (`bondNumeraire_exercise_probability`), the bond-numéraire half of the two
+exercise probabilities the printed assembly consumes (`stockNumeraire_exercise_probability` is
+the stock half; the two are stated separately — with the deterministic discount factor the
+printed assembly collapses to `bs_call_formula` and is not re-derived). The same two-driver idiom
+drives the two-factor Gaussian short rate (`TwoFactorShortRate.lean`): the correlation's only
+entry is the cross term `2ρσxσy·C` of the two Vasicek kernels, the bond price
+`twoFactorBondPrice_eq` is derived from the Wiener exponential moment (not posited), it factors
+affinely (`twoFactorBondPrice_affine`), and at `ρ = 0` it is the product of the two one-factor
+Vasicek prices (`twoFactorBondPrice_independent`); the coupon bond is a contract value off the
+two-factor zero curve (`value_fixedFlows_twoFactor`). -/
+
+/-- info: 'MathFin.bondNumeraire_exercise_probability' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.bondNumeraire_exercise_probability
+
+/-- info: 'MathFin.twoFactorBondPrice_eq' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_eq
+
+/-- info: 'MathFin.twoFactorBondPrice_affine' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_affine
+
+/-- info: 'MathFin.twoFactorBondPrice_independent' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_independent
+
+/-- info: 'MathFin.Contracts.twoFactorZeroCurve_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.twoFactorZeroCurve_eq
+
+/-- info: 'MathFin.Contracts.value_fixedFlows_twoFactor' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_fixedFlows_twoFactor
+
 /-! ## Distributional Girsanov (Track-α): the increment laws of `B^θ` under `Q` — constant → simple → continuous adapted (2026-07-09)
 
 Three of the four defining Brownian properties of the drift-corrected process (all but path
