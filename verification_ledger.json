@@ -4791,6 +4791,13 @@
       "input_hash": "355a5db2dd41684bf072c5a782655e3c479b4c00dc268a19b65ce8a03acda271",
       "verified_at_commit": "365854f"
     },
+    "mf-longstaff-schwartz-population": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-10",
+      "elapsed_s": 2.9,
+      "input_hash": "d8647ae35319c7d8d727bb785395f43225e19c1dc062940de8feddef9b75fd7e",
+      "verified_at_commit": "dc93cbae"
+    },
     "mf-lookback-call-ge-bs-call": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-10",

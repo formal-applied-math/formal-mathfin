@@ -615,7 +615,8 @@ family = "diffusions"
 label = "thm:longstaff-schwartz"
 title = "Longstaff–Schwartz regression for American options"
 statement = "For a Bermudan option on a Markov state, the Longstaff–Schwartz algorithm, which estimates the continuation value at each exercise date by least-squares regression on a basis of the state along simulated paths and exercises when the payoff exceeds it, converges to the Snell envelope value as the number of paths and the size of the basis grow."
-uses = ["thm:snell-envelope", "thm:american-put-optimal-exercise", "thm:monte-carlo-pricing"]
+uses = ["thm:longstaff-schwartz-population", "thm:american-put-optimal-exercise", "thm:monte-carlo-pricing"]
+core = ["mf-longstaff-schwartz-population"]
 area = "valuation/american"
 family = "diffusions"
 

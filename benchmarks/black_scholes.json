@@ -2989,6 +2989,35 @@
         "formalization_status": "full",
         "formalization_scope": "Real exponent strictly between zero and one, zero terminal variance weight, nonnegative maturity, positive volatility of volatility and absolute correlation at most one. The rate argument of the existing profile is the carry r minus q."
       }
+    },
+    {
+      "id": "mf-longstaff-schwartz-population",
+      "name": "Population Longstaff-Schwartz: Expected Exercise Payoff Converges to the Snell Value",
+      "description": "On a filtered probability space, for adapted square-integrable discounted rewards and a fixed finite exercise horizon, all-path population Longstaff-Schwartz regression yields feasible stopping rules whose expected rewards converge to the existing Snell optimal-stopping value. The regression spaces are nested, finite dimensional, measurable at each exercise date, and their closed spans contain the exact Snell continuation values. Density in the full date-measurable L2 space suffices; the theorem also allows smaller spaces when they approximate those continuations. Empirical least squares, the simulated-path limit, in-the-money-only regression, and a derived Markov-state instance are not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.LongstaffSchwartz\n\nopen MeasureTheory ProbabilityTheory Filter MathFin MathFin.LongstaffSchwartz\nopen scoped Topology\n\ntheorem longstaff_schwartz_population {Ω : Type*} [MeasurableSpace Ω]\n    (P : Measure Ω) [IsProbabilityMeasure P] (𝓕 : Filtration ℕ ‹MeasurableSpace Ω›)\n    (Z : ℕ → Ω → ℝ) (ha : Adapted 𝓕 Z) (hZ : ∀ i, MemLp (Z i) 2 P)\n    (K : ℕ → ℕ → Submodule ℝ (Lp ℝ 2 P)) [∀ i m, FiniteDimensional ℝ (K i m)]\n    (hK : ∀ i m, K i m ≤ lpMeas ℝ ℝ (𝓕 i) 2 P) (hmono : ∀ i, Monotone (K i))\n    (N : ℕ) (happrox : ∀ j < N,\n      (condExpL2 ℝ ℝ (𝓕.le j) ((memLp_snellEnvelope 𝓕 Z hZ N (j + 1)).toLp\n        (snellEnvelope P 𝓕 Set.univ Z N (j + 1))) : Lp ℝ 2 P) ∈\n          (⨆ m, K j m).topologicalClosure) :\n    Tendsto (fun m ↦ ∫ ω, Z ((rule P 𝓕 Z ha hZ (fun j ↦ K j m) N).time ω) ω ∂P)\n      atTop (𝓝 (stoppingValue P 𝓕 Z N)) :=\n  integral_rule_payoff_tendsto_of_mem_closure P 𝓕 Z ha hZ K hK hmono N happrox\n"
+      },
+      "metadata": {
+        "reference": "Clement, Lamberton and Protter (2002), An analysis of a least squares regression method for American option pricing; population approximation stage. Longstaff and Schwartz (2001), Valuing American Options by Simulation.",
+        "citations": [
+          {
+            "key": "ClementLambertonProtter2002"
+          },
+          {
+            "key": "LongstaffSchwartz2001"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the stated all-path population, finite-horizon convergence theorem. The actual stopping rule is constructed, its realized reward is square integrable, and regression_future_payoff identifies the implemented recursion with orthogonal regression of future stopped cashflows. Conditional policy values converge in L2; expected rewards converge to MathFin.stoppingValue. Approximation of the exact continuations is a closed-span membership hypothesis, discharged by full L2 density in the companion theorem. No convergence of stopping times or realized cashflows, finite-sample estimator, joint sampling/basis limit, in-the-money variant, or concrete Markov model is claimed. The full issue 616 remains open.",
+        "provenance": {
+          "source": "contributed",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/616",
+          "note": "Contributed for Huishu Xue with AI-assisted proof development and native Codex peer review; reuses MathFin optimal stopping and pinned Mathlib Hilbert projections.",
+          "model": "OpenAI Codex"
+        }
+      }
     }
   ]
 }
