@@ -2099,9 +2099,9 @@
     "mf-cds-grid-accrual-cs01": {
       "benchmark_file": "credit.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.0,
-      "input_hash": "622a70505b8cbc191e74cd147fb85149b61e1222444a47fb6be828384afd16c7",
-      "verified_at_commit": "365854f"
+      "elapsed_s": 2.3,
+      "input_hash": "8421956a832b50938879f0c48150677a6c0f809b0e135427305cb2c565eeec48",
+      "verified_at_commit": "dc93cbae"
     },
     "mf-cds-protection-leg-expectation": {
       "benchmark_file": "credit.json",
@@ -2407,9 +2407,9 @@
     "mf-continuous-funding-limit": {
       "benchmark_file": "credit.json",
       "date": "2026-12-10",
-      "elapsed_s": 1.8,
-      "input_hash": "3d4c11ef7f5f421cb1e062bdb7b2ba52bbf259bfa48f6124bb2ce88f5a5fa2fe",
-      "verified_at_commit": "365854f"
+      "elapsed_s": 2.2,
+      "input_hash": "24f04bfec4dd9ab9f5630fd559e64edbe6db6bbf00836789d6f34c4b16aead57",
+      "verified_at_commit": "dc93cbae"
     },
     "mf-continuous-lookback-floating-strike": {
       "benchmark_file": "exotic_options.json",
@@ -2638,16 +2638,16 @@
     "mf-contract-cds-losses-mesh-limit": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "94a0c53c1979b234b8a1bfc94c56a70d4cafa4ed1e5ea13690ac344f6d1aba07",
-      "verified_at_commit": "365854f"
+      "elapsed_s": 2.2,
+      "input_hash": "3e3f5bd0988ae93398ed5612869179fe7196262ea0ab05d498d43e5db46fddea",
+      "verified_at_commit": "dc93cbae"
     },
     "mf-contract-cds-mesh-convergence": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.3,
-      "input_hash": "581cee75fc5ffea669d600919142a354a254321774d0e8788ac5a89c0ff8994a",
-      "verified_at_commit": "365854f"
+      "elapsed_s": 2.2,
+      "input_hash": "7bf026fc109ee235fd43a21d862185ad4d355f224a88f544e9996a1f4721ed47",
+      "verified_at_commit": "dc93cbae"
     },
     "mf-contract-cds-protection-at-default": {
       "benchmark_file": "contracts.json",
@@ -2659,9 +2659,9 @@
     "mf-contract-cds-protection-grid-limit": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-10",
-      "elapsed_s": 2.8,
-      "input_hash": "46c8ba698d04d77b97d306dbd20a9020d98aab7eb6724891983134bae677a286",
-      "verified_at_commit": "365854f"
+      "elapsed_s": 2.2,
+      "input_hash": "de426004b89cb9eda143b2c81b4367648e5280c22a567d5d8b3d97e3bd42c6cb",
+      "verified_at_commit": "dc93cbae"
     },
     "mf-contract-cds-recovery-timing": {
       "benchmark_file": "contracts.json",
