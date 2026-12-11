@@ -2712,6 +2712,26 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.Contracts.Contract.value
 
+/-- info: 'MathFin.Contracts.HasCashflows.value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.HasCashflows.value
+
+/-- info: 'MathFin.Market.IsPricingMeasure.monteCarlo_european' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Market.IsPricingMeasure.monteCarlo_european
+
+/-- info: 'MathFin.Contracts.BlackScholes.monteCarlo_european_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BlackScholes.monteCarlo_european_price
+
+/-- info: 'MathFin.Contracts.BlackScholes.monteCarlo_call_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BlackScholes.monteCarlo_call_price
+
+/-- info: 'MathFin.Contracts.BlackScholes.monteCarlo_put_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BlackScholes.monteCarlo_put_price
+
 /-- info: 'MathFin.Market.price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Market.price

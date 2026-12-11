@@ -2191,13 +2191,13 @@
   "label": "thm:dmw-multi-asset",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Pricing/FTAP/DalangMortonWillinger.lean"},
- {"uses": ["def:contract"],
-  "title": "Value of a contract",
+ {"uses": [],
+  "title": "Value of a cashflow claim",
   "text":
-  "The value of a contract is the $Q$-expectation of its discounted pathwise\n  present value, against a model that turns each observation the contract makes into a random\n  variable.",
-  "name": "MathFin.Contracts.Contract.value",
+  "The value of a finite-cashflow claim is the $Q$-expectation of its discounted\n  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share\n  this evaluator, against a model that makes the assets random variables.",
+  "name": "MathFin.Contracts.HasCashflows.value",
   "module": "MathFin.Pricing.Value",
-  "line": 137,
+  "line": 140,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:contract-value",
@@ -2741,8 +2741,8 @@
    "def:contract",
    "def:pricing-functional",
    "def:black-scholes-law",
-   "def:contract-value",
-   "thm:compound-poisson-mgf"],
+   "thm:compound-poisson-mgf",
+   "def:contract-value"],
   "title": "Jump-diffusion prices under the Esscher pricing measure",
   "text":
   "In the one-date jump-diffusion market, under the Esscher pricing measure the\n  European call of strike $K > 0$ is worth Merton's formula for the tilted characteristics: the\n  $\\mathrm{Poisson}(\\Lambda m(\\theta)\\tau)$ mixture of Black--Scholes prices over jumps of law\n  $\\nu_\\theta$, for $\\sigma > 0$ and the exponential moments of the Esscher parameter.",
@@ -2845,7 +2845,7 @@
   "label": "thm:local-martingale-iff-zero-drift",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Martingales/DriftUniqueness.lean"},
- {"uses": ["def:market", "def:contract", "def:contract-value"],
+ {"uses": ["def:market", "def:contract-value"],
   "title": "The pricing functional",
   "text":
   "A market is a filtered space with traded assets and a positive numéraire. A\n  pricing measure up to $T$ is a probability measure equivalent to the reference measure on\n  $\\mathcal F_T$ under which every deflated asset, frozen at $T$, is a martingale, and the price of\n  a contract under it is the expectation of its deflated cash flows. State-price pricing, the\n  change of numéraire, the conditional bond price, superreplication and gains-neutral measures are\n  instances.",
@@ -2975,8 +2975,8 @@
    "def:pricing-functional",
    "thm:one-date-market",
    "thm:jump-diffusion-market",
-   "def:contract-value",
    "thm:compound-poisson-mgf",
+   "def:contract-value",
    "thm:jump-diffusion-incompleteness"],
   "title": "The jump-diffusion market has two pricing measures",
   "text":
@@ -4596,4 +4596,20 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:pricing-functional",
+   "thm:monte-carlo-consistency"],
+  "title": "Monte Carlo pricing of a measurable European payoff",
+  "text":
+  "In a market with money-market numeraire $e^{rt}$ and a pricing measure $Q$\n  up to $T$, every measurable payoff $g(S_T)$ in $L^2(Q)$ defines a terminal claim. Independent\n  draws with the $Q$-law of $S_T$ give discounted sample means converging almost surely to\n  `Market.price`; their $\\sqrt{n}$-scaled errors converge in distribution to the centered Gaussian\n  with the variance of $e^{-rT}g(S_T)$ under $Q$. In the companion module\n  `Models/BlackScholes/MonteCarloMarket.lean`, normal simulation is connected to the physical\n  market under its Girsanov pricing measure, and the existing call and put are instances.\n  The CLT uses the true variance; no studentized confidence interval\n  or discretization-error bound is asserted.",
+  "name": "MathFin.Market.IsPricingMeasure.monteCarlo_european",
+  "module": "MathFin.Pricing.MonteCarlo",
+  "line": 97,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:monte-carlo-pricing",
+  "file":
+  "MathFin/Pricing/MonteCarlo.lean"}]

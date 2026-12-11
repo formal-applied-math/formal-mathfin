@@ -419,6 +419,7 @@ public import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 public import MathFin.Contracts.Instruments.CallPayoff
 -- Contracts tower: a reified payoff language, model-agnostic until priced
 -- (Bilokon, "The Contract Is Not the Model", 9 August 2026)
+public import MathFin.Contracts.Claim
 public import MathFin.Contracts.Core
 public import MathFin.Contracts.Adapted
 public import MathFin.Contracts.Instruments.Options
@@ -486,6 +487,7 @@ public import MathFin.Pricing.NoArbitrageDerivations
 public import MathFin.Pricing.SuperhedgingDuality
 public import MathFin.Pricing.Value
 public import MathFin.Pricing.Market
+public import MathFin.Pricing.MonteCarlo
 public import MathFin.Pricing.BondPrice
 public import MathFin.Pricing.AmericanPrice
 public import MathFin.Pricing.OneDateMarket
@@ -525,6 +527,7 @@ public import MathFin.Models.ModelFree.VarianceSwapDriftImmunity
 public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Models.Rates.HullWhiteBondPriceAt
 public import MathFin.Models.Rates.HoLeeBondPrice
+public import MathFin.Models.BlackScholes.MonteCarloMarket
 public import MathFin.Models.BlackScholes.MonteCarloPricer
 public import MathFin.Models.BlackScholes.MonteCarloGreeks
 -- Phase 45: Variance swap log-payoff and QV-limit form equivalence

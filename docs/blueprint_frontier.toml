@@ -595,15 +595,6 @@ area = "probability/gaussian"
 
 
 [[node]]
-label = "thm:monte-carlo-pricing"
-title = "Monte Carlo pricing of a European payoff"
-statement = "For a European payoff of the terminal value of a model with a known simulation scheme, the Monte Carlo sample mean of the discounted payoff along independent copies of the scheme converges almost surely to the arbitrage price under the pricing measure, and √n times its error converges in distribution to a centred normal law whose variance is that of the discounted payoff, so that the estimator and its confidence interval are justified for payoffs beyond the Black–Scholes put and call."
-uses = ["thm:bs-call", "thm:bs-arbitrage-free-price", "thm:monte-carlo-consistency"]
-core = ["mf-monte-carlo-put-call-consistency", "mf-monte-carlo-sample-mean-consistency"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:finite-difference-scheme"
 title = "Finite-difference schemes for the Black–Scholes equation"
 statement = "The implicit and Crank–Nicolson finite-difference schemes for the Black–Scholes equation on a grid are stable and consistent, and so converge to the closed-form price at the order of the scheme as the grid is refined."

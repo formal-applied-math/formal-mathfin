@@ -241,7 +241,8 @@ theorem price_europeanCall_of_isPricingMeasure_withDensity
     Real.exp (-r * T) * max (S_0 * Real.exp ((m - σ ^ 2 / 2) * T + σ * x) - K) 0 with hF
   have hprice (P : Measure Ω) :
       (market μ hWmeas S_0 m r σ).price P (europeanCall K T) = ∫ ω, F (W T ω) ∂P := by
-    simp [price_market, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
+    rw [price_market]
+    simp [europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
       scenarioAt, pathAssets, hF]
   have hFm : StronglyMeasurable[natFiltration hWmeas T] fun ω ↦ F (W T ω) :=
     (by fun_prop : Continuous F).comp_stronglyMeasurable (stronglyAdapted_natFiltration hWmeas T)

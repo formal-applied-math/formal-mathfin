@@ -155,7 +155,7 @@ modules = [
 subjects = ["MSC 91G15", "MSC 91G20", "JEL G10"]
 landmarks = [
   "MathFin.Market", "MathFin.Market.IsPricingMeasure", "MathFin.Contracts.Contract",
-  "MathFin.Contracts.Contract.value", "MathFin.changeOfNumeraire",
+  "MathFin.Contracts.HasCashflows.value", "MathFin.changeOfNumeraire",
   "MathFin.IsEMM", "MathFin.ftap_discrete", "MathFin.ftap_two",
   "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
   "MathFin.ContinuousMarket.isEMM_noArbitrageSimple",

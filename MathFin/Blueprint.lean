@@ -210,6 +210,7 @@ import MathFin.Pricing.FTAP.FTAPDiscrete
 import MathFin.Pricing.FTAP.MarketFTAP
 import MathFin.Pricing.ForwardMeasure
 import MathFin.Pricing.Market
+import MathFin.Pricing.MonteCarlo
 import MathFin.Pricing.OneDateMarket
 import MathFin.Pricing.Parity
 import MathFin.Pricing.RevealedMarket
@@ -1029,6 +1030,19 @@ attribute [blueprint "thm:monte-carlo-consistency"
   the mean is a price, and the central limit theorem for the error, are not part of this node. -/)]
   MathFin.MonteCarlo.sampleMean_tendsto_ae
 
+attribute [blueprint "thm:monte-carlo-pricing"
+  (title := "Monte Carlo pricing of a measurable European payoff")
+  (statement := /-- In a market with money-market numeraire $e^{rt}$ and a pricing measure $Q$
+  up to $T$, every measurable payoff $g(S_T)$ in $L^2(Q)$ defines a terminal claim. Independent
+  draws with the $Q$-law of $S_T$ give discounted sample means converging almost surely to
+  `Market.price`; their $\sqrt{n}$-scaled errors converge in distribution to the centered Gaussian
+  with the variance of $e^{-rT}g(S_T)$ under $Q$. In the companion module
+  `Models/BlackScholes/MonteCarloMarket.lean`, normal simulation is connected to the physical
+  market under its Girsanov pricing measure, and the existing call and put are instances.
+  The CLT uses the true variance; no studentized confidence interval
+  or discretization-error bound is asserted. -/)]
+  MathFin.Market.IsPricingMeasure.monteCarlo_european
+
 -- ===== market: Positions and markets =====
 
 attribute [blueprint "def:contract"
@@ -1037,11 +1051,11 @@ attribute [blueprint "def:contract"
   MathFin.Contracts.Contract
 
 attribute [blueprint "def:contract-value"
-  (title := "Value of a contract")
-  (statement := /-- The value of a contract is the $Q$-expectation of its discounted pathwise
-  present value, against a model that turns each observation the contract makes into a random
-  variable. -/)]
-  MathFin.Contracts.Contract.value
+  (title := "Value of a cashflow claim")
+  (statement := /-- The value of a finite-cashflow claim is the $Q$-expectation of its discounted
+  pathwise present value. Syntactic contracts and arbitrary measurable terminal claims share
+  this evaluator, against a model that makes the assets random variables. -/)]
+  MathFin.Contracts.HasCashflows.value
 
 attribute [blueprint "def:market"
   (title := "Market")

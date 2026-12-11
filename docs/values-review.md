@@ -131,6 +131,52 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+
+## 2026-12-10 — corpus 1115 — general European Monte Carlo pricing
+
+Scope: issue #614 and its authorized extension to measurable terminal claims. Three fresh,
+read-only native source reviews split lenses 2/4/6, 1/5/8 and 3/7. They ran no Lean. These are
+same-family provisional reviews, with no independently attested provider identity. The final
+reader compared the original issue with the declarations, expanded types and axiom transcript.
+The full build, lint, ten-declaration audit, declaration index and ratchet pass. All audited
+foundations are `propext`, `Classical.choice` and `Quot.sound`. All 354 affected corpus snippets
+reverified, all 1115 ledger rows are fresh, and all 211 Python tests pass with zero skips.
+The branch-mode blueprint/issue check passes; label drift is left to merge-time automation.
+
+### Upgrades executed and lens gradients
+
+- Lenses 1, 4 and 5: one `HasCashflows.value` interprets both existing contracts and arbitrary
+  measurable `TerminalClaim` payoffs. The exemplar is the actual-law connection: Girsanov and
+  Brownian scaling identify the simulated stock with the physical market asset under its pricing
+  measure, then transport L2, mean and variance. Call and put use the general theorem.
+- Lenses 2 and 6: reuse `IdentDistrib`, the existing sample mean and probability limit theorems.
+  The canonical normal sequence space now supplies a compiled downstream example. Constructor
+  inference, partial pricing functions, abstract claim types and a sine payoff are checked.
+- Lens 3: `Contract.value_eq_integral` replaces repeated interpreter unfolds at the existing
+  callers. The two short undiscounting proofs already use `MemLp.const_mul`; a local wrapper
+  around exponential cancellation would obscure that mechanism without improving the API.
+- Lens 7: the general theorem's variance is explicitly discounted. Blueprint prose distinguishes
+  the companion Black-Scholes results, and the unrestricted initial-spot statement describes a
+  simulated terminal law without claiming lognormality for nonpositive initial spot. The coverage
+  page explains direct function payoffs and links to the checked examples.
+- Lens 8: expectation and variance identification are law-invariance arguments; no closed-form
+  option-price integration is repeated. The next broader direction is vector payoffs using a
+  joint terminal law, not merely marginal laws.
+
+### Ranked backlog
+
+1. General measurable claim representation and common market pricing, advancing #614.
+   [done: `Contracts/Claim.lean`, `Pricing/MonteCarlo.lean`]
+2. Stabilize old valuation proof callers and check both claim representations downstream.
+   [done: `Contract.value_eq_integral`, `MathFinTest/TerminalClaim.lean`]
+3. Construct the sampler in an example and correct the two prose scope mismatches.
+   [done: `MathFinTest/TerminalClaim.lean`, `Blueprint.lean`, `MonteCarloMarket.lean`, `docs/coverage.md`]
+4. A local nonzero-scalar L2 wrapper solely to share two cancellation calculations.
+   [retired: the pinned `MemLp.const_mul` is already consumed; no additional thin wrapper]
+5. Joint-vector pricing and a broader cleanup of the existing Black-Scholes L2 hypotheses.
+   [retired: outside this scalar European contribution; no separate issue opened during local work]
+
+
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
 Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and

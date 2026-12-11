@@ -130,7 +130,7 @@ theorem price_market (P Q : Measure (ℕ → Bool)) (S₀ : ℝ) (hh : 0 ≤ h) 
     (hc : c.FixedDated) (hgrid : ∀ t ∈ c.dates, ∃ n : ℕ, (t : ℝ) / h = n) :
     (market P S₀ u d ρ hh).price Q c
       = c.value Q (fun t _ ↦ discount ρ h t) (assets S₀ u d h) := by
-  simp only [Market.price, Contract.value]
+  simp only [Market.price_contract, Contract.value_eq_integral]
   refine integral_congr_ae (.of_forall fun ω ↦ c.pathPV_congr hc (fun t ht ↦ ?_) fun _ _ ↦ rfl)
   obtain ⟨n, hn⟩ := hgrid t ht
   simp [Market.deflator, market, DiscreteMarket.ofTimeChange, discount, hn, Real.exp_neg]

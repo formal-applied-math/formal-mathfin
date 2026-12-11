@@ -145,7 +145,7 @@ theorem price_constantMeanPayoff {Ω : Type*} [MeasurableSpace Ω] (M : Market U
     (Q : Measure Ω) (T : ℝ≥0) (V : ℝ) (w : ℝ≥0) :
     M.price Q (.pay T (constantMeanPayoff V w T)) =
       ∫ ω, M.deflator T ω * (constantMeanPayoff V w T).eval (scenarioAt M.asset ω) ∂Q := by
-  rw [Market.price, Contract.value_pay]
+  rw [Market.price_contract, Contract.value_pay]
 
 /-- **The constant-mean position is priced as its reserves at the pool's own spot price.** In a
 market whose price of X in Y at `T` equals the pool's spot price `y / (1-w) / (x / w)` of a
@@ -160,7 +160,7 @@ theorem price_constantMeanPayoff_eq_hodl {Ω : Type*} [MeasurableSpace Ω] (M : 
     (hspot : ∀ᵐ ω ∂Q, M.asset () T ω = spotPrice (![x, y] : Fin 2 → ℝ) ![↑w, 1 - ↑w] 0 1) :
     M.price Q (.pay T (constantMeanPayoff (constantMeanInvariant ![x, y] ![↑w, 1 - ↑w]) w T)) =
       M.price Q (.pay T (hodlPayoff x y T)) := by
-  simp only [Market.price, Contract.value_pay]
+  simp only [Market.price_contract, Contract.value_pay]
   refine integral_congr_ae (hspot.mono fun ω h ↦ ?_)
   simp only [eval_hodlPayoff]
   exact congrArg _ (eval_constantMeanPayoff_eq_reserves x y w hx hy hw hw1 T _ h)

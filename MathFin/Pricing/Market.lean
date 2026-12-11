@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Pavel Gusev
+Authors: Raphael Coelho, Pavel Gusev, Huishu Xue
 -/
 module
 
@@ -71,7 +71,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
 * `Market.deflator`: `N 0 / N t`. `Market.deflated`: `S i t / N t`.
 * `Market.IsPricingMeasure`: a probability measure equivalent to `P` on `𝓕 T` making every
   deflated asset a martingale up to the horizon `T`.
-* `Market.price`: the value of a contract under a measure, deflated by the numéraire.
+* `Market.price`: the value of a finite-cashflow claim under a measure, deflated by the numéraire.
+  Existing contracts and arbitrary measurable terminal claims use the same interpreter.
 * `Market.priceAt`: the price at an intermediate date, a random variable.
 * `Market.withNumeraire`: the same market with another numéraire.
 * `Market.IsMoneyMarket`: the numéraire is the bank account `e^{rt}`; the hypothesis of the
@@ -79,6 +80,9 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   (`Market.IsMoneyMarket.of_numeraire_eq_one`).
 
 ## Main results
+
+* `Market.price_contract`, `Market.price_terminalClaim`: the common price specializes to the
+  existing contract value and to the discounted measurable terminal-payoff integral.
 
 * `Market.price_eq_value_of_numeraire`: a deterministic numéraire prices by the deterministic
   deflator `f 0 / f t`; `Market.price_europeanCall_of_numeraire_eq_one` and
@@ -176,12 +180,26 @@ structure IsPricingMeasure (M : Market ι Ω) (T : ℝ≥0) (Q : Measure Ω) : P
   ac' : M.P.trim (M.𝓕.le T) ≪ Q.trim (M.𝓕.le T)
   martingale (i : ι) : Martingale (fun t ↦ M.deflated i (min t T)) M.𝓕 Q
 
-/-- **The price of a contract** under `Q`: its value with the deflator `N 0 / N t` on the market's
-assets. It is a price when `Q` is a pricing measure (`IsPricingMeasure`) and the deflated cash flows
-are `Q`-integrable. Under another measure it is an integral with no pricing meaning, and for a
-non-integrable contract it is the Bochner integral's junk value `0`. -/
-noncomputable def price (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι) : ℝ :=
-  c.value Q M.deflator M.asset
+/-- **The price of a cashflow claim** under `Q`: its value with the deflator `N 0 / N t`
+on the market's assets. It is a price when `Q` is a pricing measure (`IsPricingMeasure`) and
+the deflated cash flows are `Q`-integrable. Contracts and measurable terminal claims share this
+cashflow interpreter.
+Under another measure it is an integral with no pricing meaning, and for a non-integrable claim
+it is the Bochner integral's junk value `0`. -/
+noncomputable def price {C : Type*} [HasCashflows ι C]
+    (M : Market ι Ω) (Q : Measure Ω) (c : C) : ℝ :=
+  HasCashflows.value Q M.deflator M.asset c
+
+/-- Existing contracts have exactly their original value under the generalized price. -/
+theorem price_contract (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι) :
+    M.price Q c = c.value Q M.deflator M.asset := rfl
+
+/-- The price of a measurable terminal claim is its discounted terminal-payoff integral.
+As for any price, the financial interpretation requires a pricing measure and integrability. -/
+theorem price_terminalClaim (M : Market ι Ω) (Q : Measure Ω) (c : TerminalClaim ι) :
+    M.price Q c = ∫ ω, M.deflator c.maturity ω *
+      c.payoff (fun i ↦ M.asset i c.maturity ω) ∂Q := by
+  simp only [price, HasCashflows.value, TerminalClaim.pathPV_eq, scenarioAt]
 
 theorem deflator_pos (M : Market ι Ω) (t : ℝ≥0) (ω : Ω) : 0 < M.deflator t ω :=
   div_pos (M.numeraire_pos 0 ω) (M.numeraire_pos t ω)
@@ -254,7 +272,7 @@ discounted by `e^{−rT}`, under any measure `Q`. -/
 theorem price_pay_of_numeraire_exp {M : Market ι Ω} {r : ℝ}
     (hN : M.IsMoneyMarket r) (Q : Measure Ω) (T : ℝ≥0) (a : Payoff ι) :
     M.price Q (.pay T a) = Real.exp (-r * T) * ∫ ω, a.eval (scenarioAt M.asset ω) ∂Q := by
-  rw [price, Contract.value_pay, ← integral_const_mul]
+  rw [price_contract, Contract.value_pay, ← integral_const_mul]
   simp only [deflator_of_numeraire_exp hN]
 
 /-- **The asset delivered at `T`, under the money-market numéraire**, is worth the discounted mean
@@ -397,7 +415,7 @@ theorem IsPricingMeasure.price_pay_obs {M : Market ι Ω} {T : ℝ≥0} {Q : Mea
     have h := (hQ.martingale i).condExp_ae_eq (zero_le (a := t))
     rwa [min_eq_left ht, min_eq_left (zero_le (a := T))] at h
   calc M.price Q (.pay t (.obs i t)) = n₀ * ∫ ω, M.deflated i t ω ∂Q := by
-        rw [price, Contract.value_pay, ← integral_const_mul]
+        rw [price_contract, Contract.value_pay, ← integral_const_mul]
         refine integral_congr_ae (.of_forall fun ω ↦ ?_)
         simp only [deflator, deflated, Payoff.eval, scenarioAt, hN₀]
         ring
@@ -427,7 +445,7 @@ theorem IsPricingMeasure.integral_deflator_mul_asset_of_ae_eq {M : Market ι Ω}
     {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀)
     (i : ι) {x₀ : ℝ} (h0 : ∀ᵐ ω ∂Q, M.asset i 0 ω = x₀) {t : ℝ≥0} (ht : t ≤ T) :
     ∫ ω, M.deflator t ω * M.asset i t ω ∂Q = x₀ := by
-  simpa [price, Contract.value_pay, Payoff.eval, scenarioAt] using
+  simpa [price_contract, Contract.value_pay, Payoff.eval, scenarioAt] using
     hQ.price_pay_obs_of_ae_eq hN₀ i h0 ht
 
 /-- **A deflated asset is integrable under a pricing measure.** With a deterministic initial
@@ -542,7 +560,7 @@ theorem price_pay_withNumeraire [Nonempty Ω] (M : Market ι Ω) (Q : Measure Ω
   calc (M.withNumeraire N hN hNa).price (numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) (.pay T a)
       = n₀ * ∫ ω, a.eval (scenarioAt M.asset ω) / N T ω
           ∂(numeraireMeasure Q (M.numeraire T) (N T) b₀ n₀) := by
-        rw [price, Contract.value_pay, ← integral_const_mul]
+        rw [price_contract, Contract.value_pay, ← integral_const_mul]
         refine integral_congr_ae (.of_forall fun ω ↦ ?_)
         simp only [deflator, withNumeraire, hN₀]
         ring
@@ -550,7 +568,7 @@ theorem price_pay_withNumeraire [Nonempty Ω] (M : Market ι Ω) (Q : Measure Ω
         changeOfNumeraire _ ((hNa T).mono (M.𝓕.le T)).measurable (M.measurable_numeraire T)
           (hN T) (M.numeraire_pos T) hb₀.le hn₀
     _ = M.price Q (.pay T a) := by
-        rw [price, Contract.value_pay, ← integral_const_mul]
+        rw [price_contract, Contract.value_pay, ← integral_const_mul]
         refine integral_congr_ae (.of_forall fun ω ↦ ?_)
         simp only [deflator, hB₀]
         ring
@@ -572,7 +590,7 @@ theorem price_pay_eq_statePricePricing [Fintype Ω] [MeasurableSingletonClass Ω
     (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q] (t : ℝ≥0) (a : Payoff ι) :
     M.price Q (.pay t a)
       = statePricePricing Finset.univ (M.statePrice Q t) fun ω ↦ a.eval (scenarioAt M.asset ω) := by
-  rw [price, Contract.value_pay, integral_fintype Integrable.of_finite, statePricePricing]
+  rw [price_contract, Contract.value_pay, integral_fintype Integrable.of_finite, statePricePricing]
   exact Finset.sum_congr rfl fun ω _ ↦ by simp only [statePrice, smul_eq_mul]; ring
 
 end Market

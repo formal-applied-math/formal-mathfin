@@ -152,7 +152,7 @@ theorem price_pay_deterministicMarket (P : Measure Ω) (N : ℝ≥0 → ℝ) (hN
     (τ : ι → ℝ≥0) (Q : Measure Ω) [IsProbabilityMeasure Q] (i : ι) (ω : Ω) :
     (deterministicMarket P N hN τ).price Q (.pay (τ i) (.const 1))
       = (deterministicMarket P N hN τ).asset i 0 ω := by
-  rw [Market.price, Contract.value_pay]
+  rw [Market.price_contract, Contract.value_pay]
   simp [Payoff.eval, Market.deflator, deterministicMarket]
 
 /-- **A schedule of fixed cash flows is worth its flows discounted by the numéraire**: in the
@@ -176,7 +176,7 @@ theorem bondPortfolioValue_eq_price_exp (Q : Measure Ω) [IsProbabilityMeasure Q
   have hD : M.deflator = fun (s : ℝ≥0) _ ↦ Real.exp (-(r * s)) := by
     funext s ω
     simp only [Market.deflator_of_numeraire_exp hM, neg_mul]
-  rw [Market.price, hD, value_fixedFlows_deterministic, MathFin.bondPortfolioValue]
+  rw [Market.price_contract, hD, value_fixedFlows_deterministic, MathFin.bondPortfolioValue]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Real.coe_toNNReal _ (hT i), sub_zero]
   ring
@@ -192,7 +192,7 @@ theorem bondPriceDisc_eq_price (Q : Measure Ω) [IsProbabilityMeasure Q] (n : �
   have hD : M.deflator = fun (s : ℝ≥0) _ ↦ ((1 + y) ^ ⌊s⌋₊)⁻¹ := by
     funext s ω
     simp only [Market.deflator_of_numeraire hM, Nat.floor_zero, pow_zero, one_div]
-  rw [Market.price, hD, value_fixedFlows_deterministic, MathFin.bondPriceDisc_eq_sum]
+  rw [Market.price_contract, hD, value_fixedFlows_deterministic, MathFin.bondPriceDisc_eq_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Nat.floor_natCast]
   ring
