@@ -1231,6 +1231,7 @@ public import MathFin.Markets.Microstructure.KylePropagator
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFin.Models.Binomial.TrinomialMomentMatching
 public import MathFin.Models.Binomial.WillowTree
+public import MathFin.Models.ModelFree.Knots
 public import MathFin.Models.ModelFree.CallPriceInterpolation
 public import MathFin.Models.ModelFree.CubicSplineSmile
 public import MathFin.Markets.FxSmileQuotes

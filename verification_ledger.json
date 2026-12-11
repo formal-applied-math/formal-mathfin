@@ -3113,10 +3113,10 @@
     },
     "mf-cubic-spline-moments-unique": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-05",
-      "elapsed_s": 3.5,
-      "input_hash": "9494b59143180530e11c201b47d7ece9e6253d76edd4f7bbf0a2fb1f972d8c95",
-      "verified_at_commit": "8c0c193"
+      "date": "2026-12-11",
+      "elapsed_s": 3.2,
+      "input_hash": "39d9d63af0e7e08874e159e0bb5950eb5ede895a446c3a699edf4c7e9b42e103",
+      "verified_at_commit": "63b227c"
     },
     "mf-curtate-expectation-series": {
       "benchmark_file": "actuarial.json",
@@ -5346,10 +5346,10 @@
     },
     "mf-natural-cubic-spline-exists-unique": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-05",
-      "elapsed_s": 1.8,
-      "input_hash": "4099cdc450d1137d8d9c314c2ba882c435a4d89a88130361d9b39ad400b14f48",
-      "verified_at_commit": "8c0c193"
+      "date": "2026-12-11",
+      "elapsed_s": 2.2,
+      "input_hash": "3636d27776ddc9c3859798282e79dfbaa557781f68724e7faae4d98a37bc1def",
+      "verified_at_commit": "63b227c"
     },
     "mf-net-reserve-recursion": {
       "benchmark_file": "actuarial.json",
@@ -5507,10 +5507,10 @@
     },
     "mf-piecewise-linear-arbitrage-free-interpolation": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.1,
-      "input_hash": "97d2dc30fe1568e8ba780d7cf7fa2a01aa18a27c563e46fa3f91caa3c9774fa1",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 3.4,
+      "input_hash": "0a06001a426865c3a18f73934bb93a02a164a1916ff99e5c66a233e0dabd4a01",
+      "verified_at_commit": "500ede5"
     },
     "mf-piterbarg-counterexample-limsup": {
       "benchmark_file": "volatility_smile.json",
@@ -5654,10 +5654,10 @@
     },
     "mf-quotes-market-realisation": {
       "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-10",
-      "elapsed_s": 1.9,
-      "input_hash": "3828ae6a64a0830b5ad86d50de50f414d8c4bad3e3c8432b585daece754c5397",
-      "verified_at_commit": "4c25719"
+      "date": "2026-12-11",
+      "elapsed_s": 2.1,
+      "input_hash": "af95c8916c7cc527f2b752820aae5a0f1ab07aae4e9363eeff30f23449919222",
+      "verified_at_commit": "4d81e7c"
     },
     "mf-reflection-principle-counting": {
       "benchmark_file": "binomial.json",

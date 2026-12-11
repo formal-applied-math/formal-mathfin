@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.LinearAlgebra.Matrix.Gershgorin
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathFin.Models.ModelFree.Knots
 public import MathFin.Models.ModelFree.SVI.Parametrisation.Reduction
 
 /-!
@@ -31,8 +32,12 @@ spline system (stated on the same unknowns `M i`, with diagonal `2(h (i-1) + h i
 R. L. Burden & J. D. Faires, *Numerical Analysis*, 9th ed. (2011), Theorem 3.11; the
 strict-diagonal-dominance step formalized here is the same nonsingularity argument that
 theorem's proof uses, run on the normalized system.
-Distinct from the parametric SVI smile already in the repository
-(`MathFin.SVI`): this is a pillar-interpolation scheme, not a functional form.
+The knots themselves — nodes, values, count, strict monotonicity — are carried by the
+shared structure `MathFin.Knots` (`Knots.lean`), which the call-price interpolant
+(`CallPriceInterpolation.lean`) and its quote predicate consume as well; the
+knot-consuming theorems below are stated over it. Distinct from the parametric SVI smile
+already in the repository (`MathFin.SVI`): this is a pillar-interpolation scheme, not a
+functional form.
 
 ## Main definitions
 
@@ -119,9 +124,9 @@ noncomputable def rhs (x y : ℕ → ℝ) (i : ℕ) : ℝ :=
   6 / (gap x (i - 1) + gap x i) *
     ((y (i + 1) - y i) / gap x i - (y i - y (i - 1)) / gap x (i - 1))
 
-theorem gap_pos {n : ℕ} (x : ℕ → ℝ) (hgap : StrictMonoOn x (Set.Iic n)) {i : ℕ} (hi : i < n) :
-    0 < gap x i :=
-  sub_pos.mpr (hgap (Set.mem_Iic.2 hi.le) (Set.mem_Iic.2 hi) (Nat.lt_succ_self _))
+theorem gap_pos {n : ℕ} (q : Knots n) {i : ℕ} (hi : i < n) :
+    0 < gap q.node i :=
+  sub_pos.mpr (q.node_mono (Set.mem_Iic.2 hi.le) (Set.mem_Iic.2 hi) (Nat.lt_succ_self _))
 
 theorem mu_nonneg (x : ℕ → ℝ) {i : ℕ} (h1 : 0 < gap x (i - 1)) (h2 : 0 < gap x i) :
     0 ≤ mu x i :=
@@ -166,24 +171,24 @@ theorem sum_fin_ite_const_le {m : ℕ} (P : Fin m → Prop) [DecidablePred P]
 /-- **Strict row diagonal dominance of the moment-system matrix.** Every row has diagonal
 entry `2` and off-diagonal entries `μ, λ ≥ 0` summing to at most `μ + λ = 1 < 2`, since a row
 has at most two nonzero off-diagonal entries (the left and right tridiagonal neighbours). -/
-theorem momentMatrix_dominant {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : StrictMonoOn x (Set.Iic n)) (j : Fin (n - 1)) :
-    ∑ k ∈ Finset.univ.erase j, ‖momentMatrix x n j k‖ < ‖momentMatrix x n j j‖ := by
+theorem momentMatrix_dominant {n : ℕ} (q : Knots n) (hn : 2 ≤ n) (j : Fin (n - 1)) :
+    ∑ k ∈ Finset.univ.erase j, ‖momentMatrix q.node n j k‖ < ‖momentMatrix q.node n j j‖ := by
   have hjn : (j : ℕ) < n := by omega
   have hjn' : (j : ℕ) + 1 < n := by omega
-  have h1 : 0 < gap x (j : ℕ) := gap_pos x hgap hjn
-  have h2 : 0 < gap x ((j : ℕ) + 1) := gap_pos x hgap hjn'
-  have h1' : 0 < gap x (((j : ℕ) + 1) - 1) := by
+  have h1 : 0 < gap q.node (j : ℕ) := gap_pos q hjn
+  have h2 : 0 < gap q.node ((j : ℕ) + 1) := gap_pos q hjn'
+  have h1' : 0 < gap q.node (((j : ℕ) + 1) - 1) := by
     have heq : ((j : ℕ) + 1) - 1 = (j : ℕ) := by omega
     rwa [heq]
-  have hmunn : 0 ≤ mu x ((j : ℕ) + 1) := mu_nonneg x h1' h2
-  have hlamnn : 0 ≤ lam x ((j : ℕ) + 1) := lam_nonneg x h1' h2
-  have hsum1 : mu x ((j : ℕ) + 1) + lam x ((j : ℕ) + 1) = 1 := mu_add_lam_eq_one x h1' h2
-  have hdiag : momentMatrix x n j j = 2 := momentMatrix_apply_self x n j
+  have hmunn : 0 ≤ mu q.node ((j : ℕ) + 1) := mu_nonneg q.node h1' h2
+  have hlamnn : 0 ≤ lam q.node ((j : ℕ) + 1) := lam_nonneg q.node h1' h2
+  have hsum1 : mu q.node ((j : ℕ) + 1) + lam q.node ((j : ℕ) + 1) = 1 :=
+    mu_add_lam_eq_one q.node h1' h2
+  have hdiag : momentMatrix q.node n j j = 2 := momentMatrix_apply_self q.node n j
   rw [hdiag, Real.norm_eq_abs, abs_of_pos (by norm_num : (0:ℝ) < 2)]
-  have hpt (k : Fin (n - 1)) (hk : k ∈ Finset.univ.erase j) : ‖momentMatrix x n j k‖ ≤
-      (if (k : ℕ) + 1 = (j : ℕ) then mu x ((j : ℕ) + 1) else 0) +
-        (if (j : ℕ) + 1 = (k : ℕ) then lam x ((j : ℕ) + 1) else 0) := by
+  have hpt (k : Fin (n - 1)) (hk : k ∈ Finset.univ.erase j) : ‖momentMatrix q.node n j k‖ ≤
+      (if (k : ℕ) + 1 = (j : ℕ) then mu q.node ((j : ℕ) + 1) else 0) +
+        (if (j : ℕ) + 1 = (k : ℕ) then lam q.node ((j : ℕ) + 1) else 0) := by
     have hkj : k ≠ j := Finset.ne_of_mem_erase hk
     by_cases ha : (k : ℕ) + 1 = (j : ℕ)
     · have hb : ¬ (j : ℕ) + 1 = (k : ℕ) := by omega
@@ -197,20 +202,20 @@ theorem momentMatrix_dominant {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
       · simp only [momentMatrix, Matrix.of_apply, ite_eq_right hkj, ite_eq_right ha,
           ite_eq_right hb]
         simp
-  calc ∑ k ∈ Finset.univ.erase j, ‖momentMatrix x n j k‖
+  calc ∑ k ∈ Finset.univ.erase j, ‖momentMatrix q.node n j k‖
       ≤ ∑ k ∈ Finset.univ.erase j,
-          ((if (k : ℕ) + 1 = (j : ℕ) then mu x ((j : ℕ) + 1) else 0) +
-            (if (j : ℕ) + 1 = (k : ℕ) then lam x ((j : ℕ) + 1) else 0)) :=
+          ((if (k : ℕ) + 1 = (j : ℕ) then mu q.node ((j : ℕ) + 1) else 0) +
+            (if (j : ℕ) + 1 = (k : ℕ) then lam q.node ((j : ℕ) + 1) else 0)) :=
         Finset.sum_le_sum hpt
     _ ≤ ∑ k : Fin (n - 1),
-          ((if (k : ℕ) + 1 = (j : ℕ) then mu x ((j : ℕ) + 1) else 0) +
-            (if (j : ℕ) + 1 = (k : ℕ) then lam x ((j : ℕ) + 1) else 0)) := by
+          ((if (k : ℕ) + 1 = (j : ℕ) then mu q.node ((j : ℕ) + 1) else 0) +
+            (if (j : ℕ) + 1 = (k : ℕ) then lam q.node ((j : ℕ) + 1) else 0)) := by
         refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _) fun k _ _ ↦ ?_
         positivity
-    _ = (∑ k : Fin (n - 1), (if (k : ℕ) + 1 = (j : ℕ) then mu x ((j : ℕ) + 1) else 0)) +
-          ∑ k : Fin (n - 1), (if (j : ℕ) + 1 = (k : ℕ) then lam x ((j : ℕ) + 1) else 0) :=
+    _ = (∑ k : Fin (n - 1), (if (k : ℕ) + 1 = (j : ℕ) then mu q.node ((j : ℕ) + 1) else 0)) +
+          ∑ k : Fin (n - 1), (if (j : ℕ) + 1 = (k : ℕ) then lam q.node ((j : ℕ) + 1) else 0) :=
         Finset.sum_add_distrib
-    _ ≤ mu x ((j : ℕ) + 1) + lam x ((j : ℕ) + 1) := by
+    _ ≤ mu q.node ((j : ℕ) + 1) + lam q.node ((j : ℕ) + 1) := by
         gcongr
         · exact sum_fin_ite_const_le (fun k : Fin (n - 1) ↦ (k : ℕ) + 1 = (j : ℕ))
             (fun a b ha hb ↦ Fin.ext (by omega)) hmunn
@@ -225,23 +230,23 @@ normalized moment system of Stoer & Bulirsch, *Introduction to Numerical Analysi
 ed. (2002), §2.4.2): the moment system's coefficient matrix is a unit. A strictly row
 diagonally dominant real matrix has nonzero determinant (`det_ne_zero_of_sum_row_lt_diag`,
 Mathlib's `Gershgorin.lean`), hence is a unit (`Matrix.isUnit_iff_isUnit_det`). -/
-theorem momentMatrix_invertible {n : ℕ} (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : StrictMonoOn x (Set.Iic n)) :
-    IsUnit (momentMatrix x n) := by
+theorem momentMatrix_invertible {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
+    IsUnit (momentMatrix q.node n) := by
   rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  exact det_ne_zero_of_sum_row_lt_diag (momentMatrix_dominant x hn hgap)
+  exact det_ne_zero_of_sum_row_lt_diag (momentMatrix_dominant q hn)
 
 /-- **Existence and uniqueness of the natural cubic spline's interior moments.** The linear
-system `momentMatrix x n *ᵥ M = d` — the natural-boundary moment system, with `d` the
-right-hand side `rhs` at each interior pillar — has exactly one solution `M`. -/
-theorem exists_unique_moments {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : StrictMonoOn x (Set.Iic n)) :
+system `momentMatrix q.node n *ᵥ M = d` of the knots `q` — the natural-boundary moment
+system, with `d` the right-hand side `rhs` at each interior pillar — has exactly one
+solution `M`. -/
+theorem exists_unique_moments {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃! M : Fin (n - 1) → ℝ,
-      (momentMatrix x n).mulVec M = fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1) := by
-  have hU : IsUnit (momentMatrix x n) := momentMatrix_invertible x hn hgap
-  have hdet : IsUnit (momentMatrix x n).det := (Matrix.isUnit_iff_isUnit_det _).mp hU
-  refine ⟨(momentMatrix x n)⁻¹.mulVec (fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1)), ?_,
-    fun M' hM' ↦ ?_⟩
+      (momentMatrix q.node n).mulVec M =
+        fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1) := by
+  have hU : IsUnit (momentMatrix q.node n) := momentMatrix_invertible q hn
+  have hdet : IsUnit (momentMatrix q.node n).det := (Matrix.isUnit_iff_isUnit_det _).mp hU
+  refine ⟨(momentMatrix q.node n)⁻¹.mulVec
+    (fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1)), ?_, fun M' hM' ↦ ?_⟩
   · dsimp only
     rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
   · apply Matrix.mulVec_injective_iff_isUnit.mpr hU
@@ -434,42 +439,42 @@ theorem momentMatrix_mulVec_apply {n : ℕ} (x M : ℕ → ℝ) (hM0 : M 0 = 0) 
 
 /-- **The moment system is exactly the `C¹` gluing condition.** For moments with natural ends
 `M 0 = M n = 0`, the interior moments solve the moment system if and only if every pair of
-adjacent pieces `interpSpline x y M i`, `interpSpline x y M (i+1)` has the same slope at the
-shared pillar `x (i+1)`. -/
-theorem momentMatrix_mulVec_eq_iff {n : ℕ} (x y M : ℕ → ℝ)
-    (hgap : StrictMonoOn x (Set.Iic n)) (hM0 : M 0 = 0) (hMn : M n = 0) :
-    (momentMatrix x n).mulVec (fun k : Fin (n - 1) ↦ M ((k : ℕ) + 1)) =
-        (fun j : Fin (n - 1) ↦ rhs x y ((j : ℕ) + 1)) ↔
+adjacent pieces `interpSpline q.node q.value M i`, `interpSpline q.node q.value M (i+1)` has
+the same slope at the shared node `q.node (i+1)`. -/
+theorem momentMatrix_mulVec_eq_iff {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
+    (hM0 : M 0 = 0) (hMn : M n = 0) :
+    (momentMatrix q.node n).mulVec (fun k : Fin (n - 1) ↦ M ((k : ℕ) + 1)) =
+        (fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1)) ↔
       ∀ i, i + 2 ≤ n →
-        deriv (interpSpline x y M i) (x (i + 1)) =
-          deriv (interpSpline x y M (i + 1)) (x (i + 1)) := by
+        deriv (interpSpline q.node q.value M i) (q.node (i + 1)) =
+          deriv (interpSpline q.node q.value M (i + 1)) (q.node (i + 1)) := by
   constructor
   · intro h i hi
     have := congrFun h ⟨i, by omega⟩
-    rw [momentMatrix_mulVec_apply x M hM0 hMn] at this
-    exact (deriv_interpSpline_match_iff x y M (gap_pos x hgap (by omega))
-      (gap_pos x hgap (by omega))).2 this
+    rw [momentMatrix_mulVec_apply q.node M hM0 hMn] at this
+    exact (deriv_interpSpline_match_iff q.node q.value M (gap_pos q (by omega))
+      (gap_pos q (by omega))).2 this
   · refine fun h ↦ funext fun j ↦ ?_
-    rw [momentMatrix_mulVec_apply x M hM0 hMn]
-    exact (deriv_interpSpline_match_iff x y M (gap_pos x hgap (by omega))
-      (gap_pos x hgap (by omega))).1 (h j (by omega))
+    rw [momentMatrix_mulVec_apply q.node M hM0 hMn]
+    exact (deriv_interpSpline_match_iff q.node q.value M (gap_pos q (by omega))
+      (gap_pos q (by omega))).1 (h j (by omega))
 
-/-- **The natural cubic spline exists and is unique.** For strictly increasing pillars
-`x 0 < ⋯ < x n` (`2 ≤ n`) and any values `y`, there is a moment sequence with natural ends
+/-- **The natural cubic spline exists and is unique.** For knots `q : Knots n` with `2 ≤ n`
+(strictly increasing nodes, values `q.value`), there is a moment sequence with natural ends
 `M 0 = M n = 0` for which adjacent pieces of `interpSpline` match in slope at every interior
 pillar, and it is the only one on `0, …, n`. Separately, each piece interpolates the data
-(`interpSpline_left_eq`, `interpSpline_right_eq`) and has second derivative `M i` at `x i` from
-the right and `M (i+1)` at `x (i+1)` from the left (`deriv_deriv_interpSpline_left`,
+(`interpSpline_left_eq`, `interpSpline_right_eq`) and has second derivative `M i` at `q.node i`
+from the right and `M (i+1)` at `q.node (i+1)` from the left (`deriv_deriv_interpSpline_left`,
 `deriv_deriv_interpSpline_right`); this theorem makes no `C²` claim. -/
-theorem exists_unique_natural_spline_moments {n : ℕ} (x y : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : StrictMonoOn x (Set.Iic n)) :
+theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧
-      (∀ i, i + 2 ≤ n → deriv (interpSpline x y M i) (x (i + 1)) =
-        deriv (interpSpline x y M (i + 1)) (x (i + 1))) ∧
+      (∀ i, i + 2 ≤ n → deriv (interpSpline q.node q.value M i) (q.node (i + 1)) =
+        deriv (interpSpline q.node q.value M (i + 1)) (q.node (i + 1))) ∧
       ∀ M' : ℕ → ℝ, M' 0 = 0 → M' n = 0 →
-        (∀ i, i + 2 ≤ n → deriv (interpSpline x y M' i) (x (i + 1)) =
-          deriv (interpSpline x y M' (i + 1)) (x (i + 1))) → ∀ k ≤ n, M' k = M k := by
-  obtain ⟨Mv, hMv, huniq⟩ := exists_unique_moments x y hn hgap
+        (∀ i, i + 2 ≤ n → deriv (interpSpline q.node q.value M' i) (q.node (i + 1)) =
+          deriv (interpSpline q.node q.value M' (i + 1)) (q.node (i + 1))) →
+        ∀ k ≤ n, M' k = M k := by
+  obtain ⟨Mv, hMv, huniq⟩ := exists_unique_moments q hn
   let M : ℕ → ℝ := fun k ↦ if h : 1 ≤ k ∧ k < n then Mv ⟨k - 1, by omega⟩ else 0
   have hM0 : M 0 = 0 := dite_eq_right (by omega)
   have hMn : M n = 0 := dite_eq_right (by omega)
@@ -478,10 +483,10 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (x y : ℕ → ℝ) (hn :
     have h : 1 ≤ (k : ℕ) + 1 ∧ (k : ℕ) + 1 < n := ⟨by omega, by have := k.2; omega⟩
     simp only [M, dite_eq_left h]
     rfl
-  refine ⟨M, hM0, hMn, (momentMatrix_mulVec_eq_iff x y M hgap hM0 hMn).1 (hMk ▸ hMv), ?_⟩
+  refine ⟨M, hM0, hMn, (momentMatrix_mulVec_eq_iff q M hM0 hMn).1 (hMk ▸ hMv), ?_⟩
   intro M' h0 hn' hmatch k hk
   have hM' := huniq (fun k : Fin (n - 1) ↦ M' ((k : ℕ) + 1))
-    ((momentMatrix_mulVec_eq_iff x y M' hgap h0 hn').2 hmatch)
+    ((momentMatrix_mulVec_eq_iff q M' h0 hn').2 hmatch)
   rcases Nat.eq_zero_or_pos k with rfl | hk0
   · rw [h0, hM0]
   · by_cases hkn : k = n
@@ -492,30 +497,30 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (x y : ℕ → ℝ) (hn :
 
 /-! ## Connection to the SVI smile -/
 
-/-- **Pillar interpolation of an SVI smile.** If a smile's pillar values are samples of a
-raw-SVI slice's total variance `MathFin.SVI.variance p` at the pillar log-strikes `x i`, the
-natural-cubic-spline piecewise formula reproduces that sampled total variance exactly at
-both pillars of the piece `[x i, x (i+1)]`, for any candidate moment sequence `M`. This is
-the pillar-interpolation reading of SVI's parametric smile: distinct from, and does not
-derive, the parametric curve `MathFin.SVI.variance` itself between pillars. -/
-theorem svi_pillar_interpSpline_eq (p : SVI.Params) (x M : ℕ → ℝ) {i : ℕ}
-    (hgap : gap x i ≠ 0) :
-    interpSpline x (fun j ↦ SVI.variance p (x j)) M i (x i) = SVI.variance p (x i) ∧
-      interpSpline x (fun j ↦ SVI.variance p (x j)) M i (x (i + 1)) =
-        SVI.variance p (x (i + 1)) :=
-  ⟨interpSpline_left_eq x _ M hgap, interpSpline_right_eq x _ M hgap⟩
+/-- **Pillar interpolation of an SVI smile.** If the knot values sample a raw-SVI slice's
+total variance at the nodes (`q.value j = MathFin.SVI.variance p (q.node j)` for every `j`),
+the natural-cubic-spline piecewise formula reproduces that sampled total variance exactly at
+both pillars of the piece `[q.node i, q.node (i+1)]`, for any candidate moment sequence `M`
+and any piece whose gap is nonzero (`gap q.node i ≠ 0`). This is the
+pillar-interpolation reading of SVI's parametric smile: distinct from, and does
+not derive, the parametric curve `MathFin.SVI.variance` itself between pillars. -/
+theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
+    (hv : ∀ j, q.value j = SVI.variance p (q.node j)) {i : ℕ} (hgap : gap q.node i ≠ 0) :
+    interpSpline q.node q.value M i (q.node i) = SVI.variance p (q.node i) ∧
+      interpSpline q.node q.value M i (q.node (i + 1)) = SVI.variance p (q.node (i + 1)) :=
+  ⟨(interpSpline_left_eq q.node q.value M hgap).trans (hv i),
+    (interpSpline_right_eq q.node q.value M hgap).trans (hv (i + 1))⟩
 
 /-- **Unique natural-spline moments for an SVI-sampled smile.** Specializing
-`exists_unique_moments` to pillar values `y j = MathFin.SVI.variance p (x j)` sampled from a
-raw-SVI slice: the natural cubic spline interpolating an SVI smile's own pillar samples has
-exactly one moment vector, for any strictly increasing pillars `x` and any SVI parameters
-`p`. -/
-theorem svi_pillar_moments_unique {n : ℕ} (p : SVI.Params) (x : ℕ → ℝ) (hn : 2 ≤ n)
-    (hgap : StrictMonoOn x (Set.Iic n)) :
+`exists_unique_moments` to the knots whose nodes are the smile's pillar log-strikes: the
+natural cubic spline interpolating samples of a raw-SVI slice's total variance
+`MathFin.SVI.variance p` at strictly increasing nodes has exactly one moment vector, for any
+knots `q` with `2 ≤ n` and any SVI parameters `p`. -/
+theorem svi_pillar_moments_unique (p : SVI.Params) {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃! M : Fin (n - 1) → ℝ,
-      (momentMatrix x n).mulVec M =
-        fun j : Fin (n - 1) ↦ rhs x (fun k ↦ SVI.variance p (x k)) ((j : ℕ) + 1) :=
-  exists_unique_moments x (fun k ↦ SVI.variance p (x k)) hn hgap
+      (momentMatrix q.node n).mulVec M =
+        fun j : Fin (n - 1) ↦ rhs q.node (fun k ↦ SVI.variance p (q.node k)) ((j : ℕ) + 1) :=
+  exists_unique_moments ⟨q.node, fun k ↦ SVI.variance p (q.node k), q.node_mono⟩ hn
 
 end CubicSpline
 end MathFin
