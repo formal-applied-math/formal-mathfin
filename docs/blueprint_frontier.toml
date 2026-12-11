@@ -634,3 +634,12 @@ statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] 
 uses = ["thm:ito-formula-c2"]
 area = "valuation/forwards"
 family = "term"
+
+[[node]]
+label = "thm:crr-bs-convergence-rate"
+title = "CRR → Black–Scholes at rate 1/n"
+statement = "For positive volatility, maturity, spot and strike and real interest rate, the n-step CRR binomial European call price is within C/n of the Black–Scholes closed form for all large n, with C depending on the parameters only."
+uses = ["thm:crr-bs-convergence"]
+area = "valuation/trees"
+family = "trees"
+lean = "MathFinFrontier.crr_bs_call_error_le"
