@@ -439,8 +439,8 @@ theorem momentMatrix_mulVec_apply {n : ℕ} (x M : ℕ → ℝ) (hM0 : M 0 = 0) 
 
 /-- **The moment system is exactly the `C¹` gluing condition.** For moments with natural ends
 `M 0 = M n = 0`, the interior moments solve the moment system if and only if every pair of
-adjacent pieces `interpSpline x y M i`, `interpSpline x y M (i+1)` has the same slope at the
-shared pillar `x (i+1)`. -/
+adjacent pieces `interpSpline q.node q.value M i`, `interpSpline q.node q.value M (i+1)` has
+the same slope at the shared node `q.node (i+1)`. -/
 theorem momentMatrix_mulVec_eq_iff {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
     (hM0 : M 0 = 0) (hMn : M n = 0) :
     (momentMatrix q.node n).mulVec (fun k : Fin (n - 1) ↦ M ((k : ℕ) + 1)) =
@@ -500,8 +500,9 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤
 /-- **Pillar interpolation of an SVI smile.** If the knot values sample a raw-SVI slice's
 total variance at the nodes (`q.value j = MathFin.SVI.variance p (q.node j)` for every `j`),
 the natural-cubic-spline piecewise formula reproduces that sampled total variance exactly at
-both pillars of the piece `[q.node i, q.node (i+1)]`, for any candidate moment sequence `M`.
-This is the pillar-interpolation reading of SVI's parametric smile: distinct from, and does
+both pillars of the piece `[q.node i, q.node (i+1)]`, for any candidate moment sequence `M`
+and any piece whose end gap is nonzero (`gap q.node i ≠ 0`). This is the
+pillar-interpolation reading of SVI's parametric smile: distinct from, and does
 not derive, the parametric curve `MathFin.SVI.variance` itself between pillars. -/
 theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
     (hv : ∀ j, q.value j = SVI.variance p (q.node j)) {i : ℕ} (hgap : gap q.node i ≠ 0) :

@@ -416,8 +416,8 @@ call prices of a market: the piecewise-linear interpolant, continued by `0` beyo
 is a normalised call price function, and Roper's converse
 (`exists_market_of_isNormalizedCallPrice`) realises it. -/
 
-/-- The piecewise-linear interpolant through `n + 1` quotes, continued by `0` beyond the last
-strike `K n`: the candidate call price function on `(0, ∞)`. -/
+/-- The piecewise-linear interpolant through the `n + 1` quotes carried by `q`, continued by
+`0` beyond the last node `q.node n`: the candidate call price function on `(0, ∞)`. -/
 noncomputable def callPriceExtension {n : ℕ} (q : Knots n) (x : ℝ) : ℝ :=
   if x ≤ q.node n then piecewiseLinear q.node q.value n x else 0
 
