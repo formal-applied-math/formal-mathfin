@@ -73,6 +73,7 @@ statement = "For two correlated lognormal assets, the Stulz price of the call on
 uses = ["thm:margrabe", "thm:bs-call"]
 area = "valuation/diffusions"
 family = "diffusions"
+core = ["mf-stulz-call-max-expected-payoff", "mf-stulz-call-min-expected-payoff"]
 
 [[node]]
 label = "thm:variance-gamma-call"
