@@ -28,7 +28,8 @@ Junk values are stated at the boundary: at the empty sample the mean and standar
 are `0` (`sampleMeanReturn_empty`, `sampleStdReturn_empty`); at a zero-variance sample the standard
 deviation is `0` and the sample Sharpe is the junk `0`, not a Sharpe ratio of anything
 (`sampleStdReturn_eq_zero_of_const`, `sampleSharpe_junk_of_std_zero`); at a non-positive
-frequency `p` the annualized volatility is the junk `0` (`annualizedVol_junk_of_p_nonpos`); at zero
+frequency `p` the annualized volatility and the sample Sharpe are the junk `0`
+(`annualizedVol_junk_of_p_nonpos`, `sampleSharpe_junk_of_p_nonpos`); at zero
 initial wealth CAGR is the junk `-1`, not a growth rate (`cagr_junk_of_E_init_zero`, at
 nonzero `p` and positive `n`); at zero observed periods CAGR is the junk `0`, a growth rate
 of no path (`cagr_junk_of_n_zero`).
@@ -61,9 +62,12 @@ of no path (`cagr_junk_of_n_zero`).
 * `cagr_eq_log_form`: CAGR equals its log form `exp((p / n) * (ln E_final - ln E_init)) - 1`
   at positive wealth levels.
 * `cagr_one_period`: over one observed period the exponent is `p`.
+* `cagr_total_loss_of_E_final_zero`: at zero final wealth the CAGR is `-1` — the
+  total-loss rate at positive initial wealth (the same value the zero-wealth junk corner
+  gives at `E_init = 0`).
 * `sampleMeanReturn_empty`, `sampleStdReturn_empty`, `annualizedVol_junk_of_p_nonpos`,
-  `sampleSharpe_junk_of_std_zero`, `cagr_junk_of_E_init_zero`, `cagr_junk_of_n_zero`: the
-  junk values at the boundary.
+  `sampleSharpe_junk_of_p_nonpos`, `sampleSharpe_junk_of_std_zero`,
+  `cagr_junk_of_E_init_zero`, `cagr_junk_of_n_zero`: the junk values at the boundary.
 
 ## References
 
@@ -102,8 +106,9 @@ noncomputable def annualizedVol (p : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ :=
 /-- Sample Sharpe ratio of a finite return sample at the risk-free rate `r_f` and `p`
 periods per year: `√p · mean(r - r_f) / std(r - r_f)`. At a zero-variance sample the
 denominator is `0` and the value is the junk `0`, not a Sharpe ratio of anything
-(`sampleSharpe_junk_of_std_zero`); `sampleSharpe_eq_sharpeRatio_sample` is the bridge to
-the population `sharpeRatio`. -/
+(`sampleSharpe_junk_of_std_zero`); at a non-positive frequency `p` the value is the junk
+`0` for every sample (`sampleSharpe_junk_of_p_nonpos`);
+`sampleSharpe_eq_sharpeRatio_sample` is the bridge to the population `sharpeRatio`. -/
 noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ :=
   Real.sqrt p * (sampleMeanReturn (fun i => r i - r_f) / sampleStdReturn (fun i => r i - r_f))
 
@@ -111,8 +116,10 @@ noncomputable def sampleSharpe (p r_f : ℝ) {n : ℕ} (r : Fin n → ℝ) : ℝ
 `n` observed periods at `p` periods per year: `(E_final / E_init) ^ (p / n) - 1`. At
 `E_init = 0` with nonzero `p` and positive `n` the value is the junk `-1`, not a growth rate
 (`cagr_junk_of_E_init_zero`); at `n = 0` the value is the junk `0` for every base
-(`cagr_junk_of_n_zero`); when the base `E_final / E_init` is non-positive the real power is
-junk, so the identities carry positivity hypotheses. -/
+(`cagr_junk_of_n_zero`); at a negative base the real power is junk, so the identities
+carry positivity hypotheses; at the zero base `E_final = 0` the value is `-1` — the honest
+total-loss rate at positive `E_init`, the junk value of the zero-wealth corner otherwise
+(`cagr_total_loss_of_E_final_zero`). -/
 noncomputable def cagr (p : ℝ) (n : ℕ) (E_init E_final : ℝ) : ℝ :=
   (E_final / E_init) ^ (p / n) - 1
 
@@ -255,6 +262,13 @@ theorem sampleSharpe_junk_of_std_zero {n : ℕ} (r : Fin n → ℝ) (p r_f : ℝ
   unfold sampleSharpe
   rw [sampleStdReturn_const_sub r r_f, h, div_zero, mul_zero]
 
+/-- At a non-positive frequency `p` the sample Sharpe ratio is the junk `0`: `√p = 0`
+kills the product for every sample, whatever its variance. -/
+theorem sampleSharpe_junk_of_p_nonpos {n : ℕ} {p : ℝ} (hp : p ≤ 0) (r_f : ℝ)
+    (r : Fin n → ℝ) : sampleSharpe p r_f r = 0 := by
+  unfold sampleSharpe
+  rw [Real.sqrt_eq_zero_of_nonpos hp, zero_mul]
+
 /-- CAGR equals its log form: for positive wealth levels,
 `(E_final / E_init) ^ (p / n) - 1 = exp((p / n) * (ln E_final - ln E_init)) - 1`. -/
 theorem cagr_eq_log_form {p : ℝ} {n : ℕ} {E_init E_final : ℝ} (hEi : 0 < E_init)
@@ -274,6 +288,16 @@ theorem cagr_junk_of_E_init_zero {p : ℝ} {n : ℕ} (hp : p ≠ 0) (hn : 0 < n)
   have hcn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (ne_of_gt hn)
   unfold cagr
   rw [div_zero, Real.zero_rpow (div_ne_zero hp hcn), zero_sub]
+
+/-- At zero final wealth, nonzero `p` and positive `n`, CAGR is `-1`: the base is `0` and
+`0 ^ (p / n) = 0`. At positive initial wealth this is the honest total-loss rate, not a
+junk value; at zero initial wealth the same value arises from the junk division of
+`cagr_junk_of_E_init_zero`. -/
+theorem cagr_total_loss_of_E_final_zero {p : ℝ} {n : ℕ} (hp : p ≠ 0) (hn : 0 < n)
+    (E_init : ℝ) : cagr p n E_init 0 = -1 := by
+  have hcn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (ne_of_gt hn)
+  unfold cagr
+  rw [zero_div, Real.zero_rpow (div_ne_zero hp hcn), zero_sub]
 
 /-- At zero observed periods CAGR is the junk `0` for every base: the exponent `p / n`
 is `0` and `x ^ 0 = 1`, so the value is `1 - 1` — a growth rate of no path. -/
