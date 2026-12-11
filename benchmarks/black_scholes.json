@@ -2989,6 +2989,62 @@
         "formalization_status": "full",
         "formalization_scope": "Real exponent strictly between zero and one, zero terminal variance weight, nonnegative maturity, positive volatility of volatility and absolute correlation at most one. The rate argument of the existing profile is the carry r minus q."
       }
+    },
+    {
+      "id": "mf-monte-carlo-european-price",
+      "name": "General European Monte Carlo Pricing: Strong Law and Central Limit Theorem",
+      "domain": "mathematical_finance",
+      "description": "In a market with money-market numeraire exp(rt), a pricing measure Q up to T, and an arbitrary measurable terminal payoff g(S_T) in L2(Q), independent simulations with the Q-law of S_T have discounted sample means converging almost surely to Market.price Q (TerminalClaim.onAsset i T g). Their sqrt(n)-scaled pricing errors converge in distribution to a centered Gaussian with the variance of exp(-rT) g(S_T) under Q. The simulation and market sample spaces may differ. This is exact-law simulation and a true-variance CLT, without a time-discretization error bound or a studentized confidence interval.",
+      "code": {
+        "lean": "import MathFin.Pricing.MonteCarlo\nopen MathFin MathFin.Contracts MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n/-- Exact independent terminal simulation prices any measurable square-integrable payoff. -/\ntheorem monte_carlo_european_price {ι Ω Ωs : Type*}\n    [MeasurableSpace Ω] [MeasurableSpace Ωs] {M : Market ι Ω}\n    {Q : Measure Ω} {μ : Measure Ωs} [IsProbabilityMeasure μ] {T : ℝ≥0}\n    (hQ : M.IsPricingMeasure T Q) {r : ℝ} (hN : M.IsMoneyMarket r)\n    {i : ι} {g : ℝ → ℝ} (hg : Measurable g) (hL2 : MemLp (g ∘ M.asset i T) 2 Q)\n    {Y : ℕ → Ωs → ℝ} (hlaw : ∀ j, IdentDistrib (Y j) (M.asset i T) μ Q)\n    (hindep : iIndepFun Y μ) :\n    (∀ᵐ ω ∂μ, Tendsto\n      (fun n ↦ MonteCarlo.sampleMean (fun x ↦ Real.exp (-r * T) * g x) Y n ω)\n      atTop (𝓝 (M.price Q (TerminalClaim.onAsset i T g hg)))) ∧\n    TendstoInDistribution\n      (fun (n : ℕ) ω ↦ Real.sqrt (n : ℝ) *\n        (MonteCarlo.sampleMean (fun x ↦ Real.exp (-r * T) * g x) Y n ω -\n          M.price Q (TerminalClaim.onAsset i T g hg)))\n      atTop (id : ℝ → ℝ) (fun _ ↦ μ)\n      (gaussianReal 0 (Var[fun ω ↦ Real.exp (-r * T) * g (M.asset i T ω); Q]).toNNReal) :=\n  MathFin.Market.IsPricingMeasure.monteCarlo_european hQ hN hg hL2 hlaw hindep\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), §1.1; §1.1.2",
+        "citations": [
+          {
+            "key": "Glasserman2003",
+            "locator": "§1.1; §1.1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The measurable TerminalClaim representation shares HasCashflows.value and Market.price with the existing Contract language, so no syntactic payoff-representability condition remains. IdentDistrib transports integrability, expectation and variance to the existing MonteCarlo strong law and CLT. Deterministic money-market discounting makes the undiscounted L2 assumption sufficient. The BlackScholes.MonteCarloMarket module separately derives the normal simulation law under the physical market's Girsanov pricing measure and instantiates the general theorem for the existing call and put contracts, deriving their L2 hypotheses. No convergence rate, stochastic-discretization guarantee or estimated-variance confidence interval is claimed.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFin.Probability.Laws.MonteCarlo; MathFin.Models.BlackScholes.Market; MathFin.Models.BlackScholes.MonteCarloPricer",
+          "note": "Developed for Huishu Xue, reusing the existing sample mean and probability limit theorems and extending the shared pricing functional to measurable terminal claims.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
+      "id": "mf-monte-carlo-bs-market-price",
+      "name": "Normal Monte Carlo Simulation Estimates the Physical Black-Scholes Market Price",
+      "domain": "mathematical_finance",
+      "description": "For a physical Black-Scholes market driven by a measurable pre-Brownian motion, nonzero volatility, and positive maturity T no later than the Girsanov horizon H, any measurable payoff g composed with bsTerminal that is square-integrable under the standard normal law has exact normal Monte Carlo sample means converging almost surely to its TerminalClaim price in that market under the derived Girsanov pricing measure. The terminal simulation law is proved, rather than assumed equal to the market asset law. This entry states consistency only.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.MonteCarloMarket\nopen MathFin MathFin.Contracts MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n/-- Normal terminal simulation estimates the physical market price of a measurable payoff. -/\ntheorem monte_carlo_bs_market_price {Ω Ωs : Type*}\n    [MeasurableSpace Ω] [MeasurableSpace Ωs] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {ν : Measure Ωs} [IsProbabilityMeasure ν] {Z : ℕ → Ωs → ℝ}\n    (hZ : ∀ j, HasLaw (Z j) (gaussianReal 0 1) ν) (hindep : iIndepFun Z ν)\n    {S₀ m r σ : ℝ} {T H : ℝ≥0} (hσ : σ ≠ 0) (hT : 0 < (T : ℝ)) (hTH : T ≤ H)\n    {g : ℝ → ℝ} (hg : Measurable g)\n    (hL2 : MemLp (g ∘ bsTerminal S₀ r σ T) 2 (gaussianReal 0 1)) :\n    ∀ᵐ ω ∂ν, Tendsto\n      (fun n ↦ MonteCarlo.sampleMean\n        (fun z ↦ Real.exp (-r * T) * g (bsTerminal S₀ r σ T z)) Z n ω) atTop\n      (𝓝 ((BlackScholes.market μ hWmeas S₀ m r σ).price\n        (BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (TerminalClaim.onAsset () T g hg))) :=\n  (BlackScholes.monteCarlo_european_price hW hWmeas hZ hindep hσ hT hTH hg hL2).1\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2003), §1.1; §1.1.2",
+        "citations": [
+          {
+            "key": "Glasserman2003",
+            "locator": "§1.1; §1.1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Almost-sure consistency for exact normal simulation, with the physical-market pricing-measure law derived from the Girsanov Brownian law and the almost-sure asset identity. Square integrability is imposed on g composed with bsTerminal under the standard normal measure and transported to the market. The module also proves the CLT and derives call and put instances with their L2 hypotheses discharged; those are not restated in this snippet. Positive maturity, nonzero volatility and T no later than the Girsanov horizon are explicit. No discretization bound or studentized confidence interval.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFin.Probability.Laws.MonteCarlo; MathFin.Models.BlackScholes.Market; MathFin.Models.BlackScholes.MonteCarloPricer",
+          "note": "Developed for Huishu Xue, reusing the existing sample mean and probability limit theorems and extending the shared pricing functional to measurable terminal claims.",
+          "model": "OpenAI Codex"
+        }
+      }
     }
   ]
 }

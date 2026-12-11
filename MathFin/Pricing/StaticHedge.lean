@@ -85,7 +85,8 @@ theorem value_callPortfolio [IsFiniteMeasure Q] (hX : Integrable (fun ω ↦ D T
     (callPortfolio T L).value Q (fun t _ ↦ D t) X
       = (L.map fun p ↦ p.2 * (europeanCall p.1 T).value Q (fun t _ ↦ D t) X).sum := by
   induction L with
-  | nil => simp [callPortfolio, Contract.value, Contract.pathPV, Contract.cashflows]
+  | nil => simp [callPortfolio, Contract.value_eq_integral, Contract.pathPV,
+      Contract.cashflows]
   | cons p L ih =>
     have hcall : Integrable (fun ω ↦
         (Contract.scale p.2 (europeanCall p.1 T)).pathPV D (scenarioAt X ω)) Q := by

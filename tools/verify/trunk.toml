@@ -21,7 +21,7 @@ anchors = [
   "MathFin.HasEMMTwoState",
   "MathFin.NoArbitrage",
   "MathFin.IsCompleteMarket",
-  "MathFin.Contracts.Contract.value",
+  "MathFin.Contracts.HasCashflows.value",
   "MathFin.numeraireMeasure",
   "MathFin.statePricePricing",
   "MathFin.superReplicationPrice",

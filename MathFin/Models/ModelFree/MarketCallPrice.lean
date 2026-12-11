@@ -98,7 +98,7 @@ theorem IsPricingMeasure.isNormalizedCallPrice (hQ : M.IsPricingMeasure T Q)
   have hint : Integrable (M.asset () T) Q :=
     ((hQ.martingale ()).integrable T).congr (.of_forall fun ω ↦ by simp [deflated, hN])
   have hF' : F = ∫ ω, M.asset () T ω ∂Q := by
-    simp [hF, price, Contract.value_pay, Payoff.eval, scenarioAt, deflator, hN]
+    simp [hF, price_contract, Contract.value_pay, Payoff.eval, scenarioAt, deflator, hN]
   have hFpos : 0 < F := by
     rw [hF]
     exact hQ.price_obs_pos hN hpos

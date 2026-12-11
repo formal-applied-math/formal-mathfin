@@ -24,6 +24,21 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## General European Monte Carlo pricing
+
+`mf-monte-carlo-european-price` is a `full` result for an arbitrary measurable terminal payoff
+in L2 under a pricing measure, with a money-market numeraire. Exact independent terminal draws
+produce sample means converging almost surely to `Market.price`, and their scaled errors satisfy
+the CLT with the discounted-payoff variance. `TerminalClaim` and existing `Contract` values use
+one cashflow interpreter. The Black-Scholes normal simulation law is derived under the physical
+market's Girsanov pricing measure, and the call and put are instances of the general theorem.
+The CLT uses the true variance; no studentized interval or time-discretization bound is asserted.
+
+To supply a payoff directly, construct `TerminalClaim.onAsset i T g hg`, where `hg` proves
+`Measurable g`. Apply `hQ.monteCarlo_european` with the money-market hypothesis, payoff L2,
+terminal simulation law and independence. The [checked API examples](../MathFinTest/TerminalClaim.lean)
+include a sine payoff and a call estimator on the library's canonical normal sequence space.
+
 ## Heston characteristic function
 
 A pair of continuous Brownian drivers forming a Brownian family is supplied on a common filtration,
