@@ -240,7 +240,8 @@ system, with `d` the right-hand side `rhs` at each interior pillar — has exact
 solution `M`. -/
 theorem exists_unique_moments {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃! M : Fin (n - 1) → ℝ,
-      (momentMatrix q.node n).mulVec M = fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1) := by
+      (momentMatrix q.node n).mulVec M =
+        fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1) := by
   have hU : IsUnit (momentMatrix q.node n) := momentMatrix_invertible q hn
   have hdet : IsUnit (momentMatrix q.node n).det := (Matrix.isUnit_iff_isUnit_det _).mp hU
   refine ⟨(momentMatrix q.node n)⁻¹.mulVec
