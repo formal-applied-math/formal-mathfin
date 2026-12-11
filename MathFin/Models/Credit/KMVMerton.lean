@@ -139,8 +139,9 @@ price of risk and `ρ_M` the correlation of the firm asset value with the market
 drift `m` has `m − r = λ·ρ_M·σ`, which makes the two forms the same. The displacement is
 positive exactly when the drift `m` exceeds the rate `r`, so the default probability at `r` is
 the larger one. The market-level sibling is
-`Contracts.Merton.real_default_constGirsanovMeasure`, which names the same event as the default
-probability of Merton's market under the Girsanov measure of the constant market price of risk. -/
+`Contracts.Merton.real_default_constGirsanovMeasure`, the default probability of Merton's market
+under the Girsanov measure of the constant market price of risk: the same maturity-default
+event, with probability `kmvPD V₀ F r σ T`. -/
 theorem kmvPD_eq_shift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F) (hσ : 0 < σ)
     (hT : 0 < T) :
     kmvPD V_0 F r σ T
