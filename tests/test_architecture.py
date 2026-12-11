@@ -43,10 +43,7 @@ NOTATION_RE = re.compile(r"^[ \t]*(?:@\[[^\]]*\][ \t]*)?(?:(scoped|local)[ \t]+)
                          r"(?:notation|infixl|infixr|infix|prefix|postfix)\b[ \t]*[\"(:]", re.M)
 
 # module -> open issue whose work adds its consumer. Keep it short-lived.
-STAGING: dict[str, str] = {
-    "MathFin.Pricing.Fourier.StrikePutFourier": "https://github.com/formal-applied-math/formal-mathfin/issues/25",
-    "MathFin.Probability.Fourier.SignedRowSpectrum": "https://github.com/formal-applied-math/formal-mathfin/issues/25",
-}
+STAGING: dict[str, str] = {}
 
 
 def _all_modules() -> dict[str, list[str]]:

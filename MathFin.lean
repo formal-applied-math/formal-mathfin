@@ -750,6 +750,7 @@ public import MathFin.Models.Binomial.CRRCharFun
 -- CRR → BS in literal closed form `S₀Φ(d₁) − Ke^{−rT}Φ(d₂)` (Φ-landing corollary)
 public import MathFin.Models.Binomial.CRRClosedForm
 public import MathFin.Models.Binomial.CRRDigital
+public import MathFin.Models.Binomial.CRRFourierUpper
 public import MathFin.Models.BlackScholes.RiskNeutralProbabilities
 -- Phase 22: delta as stock-numeraire probability (Φ(d_1) = Q^(S)(S_T > K))
 public import MathFin.Models.BlackScholes.StockNumeraire

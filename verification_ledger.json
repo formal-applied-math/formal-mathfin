@@ -3055,6 +3055,13 @@
       "input_hash": "6fe6bd286d228effb68067df3f508c3d1e064d63cd4dfe49a691212e0e336fc0",
       "verified_at_commit": "0c39b1ef"
     },
+    "mf-crr-bs-call-rate": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-12-11",
+      "elapsed_s": 3.2,
+      "input_hash": "12d8aef14fbcd530b6c5928fd4f79cb0737dac4cfe83f5fdf455044bc89510f0",
+      "verified_at_commit": "e9e43760"
+    },
     "mf-crr-bs-digital-convergence": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-11",
