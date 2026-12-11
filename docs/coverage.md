@@ -47,6 +47,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Bates terminal characteristic function (2026-12-10)
+
+Entry `mf-bates-characteristic-function`, module
+[`Bates.lean`](../MathFin/Models/StochVol/Bates.lean), advances #137 and `thm:bates-cf`.
+For an actual Heston state at a fixed deterministic maturity, an independent Poisson sum
+of Gaussian log-jumps with its exponential compensator subtracted has characteristic
+function equal to the Heston trap formula times the compensated jump factor. The count is
+independent of the entire iid jump sequence; the sum is independent of the terminal Heston
+log-price. The Heston factor retains carry `r - q`, so compensation is applied once.
+Zero jump intensity, maturity and jump variance are admitted; Heston volatility of variance
+must be positive. A companion theorem proves that the compensated exponential jump law
+is integrable and has expectation one.
+
+The entry is `full` for this fixed-maturity characteristic-function statement. It does not
+construct a joint stochastic process, prove discounted-price martingality, or derive vanilla
+option prices by Fourier inversion. Those parts of #137 remain separate obligations.
+
 ### Dupire's formula on the discounted call surface (2026-12-10)
 
 One `full` entry, `mf-dupire-local-vol-discounted` (benchmarks/black_scholes.json), module

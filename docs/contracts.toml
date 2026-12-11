@@ -217,8 +217,8 @@ pays = "(S_T − K)⁺"
 status = ["W"]
 lean = ["MathFin.Contracts.europeanCall", "MathFin.Contracts.europeanCallPayoff"]
 have = "Black–Scholes, binomial (CRR → BS), Bachelier, jump-diffusion, local vol, Carr–Madan, Breeden–Litzenberger, Roper, SVI"
-targets = "the reference row. Missing as `Market.price` theorems: Heston (characteristic function only), CEV, SABR, variance gamma, Kou"
-nodes = ["thm:bs-call", "thm:bachelier-call", "thm:jump-diffusion-price", "frontier:thm:cev-call", "frontier:thm:variance-gamma-call", "frontier:thm:kou-jump-diffusion", "frontier:thm:bates-cf"]
+targets = "the reference row. Missing as `Market.price` theorems: Heston and Bates (characteristic functions only), CEV, SABR, variance gamma, Kou"
+nodes = ["thm:bs-call", "thm:bachelier-call", "thm:jump-diffusion-price", "frontier:thm:cev-call", "frontier:thm:variance-gamma-call", "frontier:thm:kou-jump-diffusion", "thm:bates-cf"]
 
 [[contract]]
 n = 13

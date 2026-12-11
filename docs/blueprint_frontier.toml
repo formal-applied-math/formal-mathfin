@@ -527,14 +527,6 @@ uses = ["def:quantile"]
 area = "probability/dependence"
 
 [[node]]
-label = "thm:bates-cf"
-title = "Bates characteristic function"
-statement = "The characteristic function of the log-price in the Bates model, the Heston model with added Merton-type jumps in the price, is the product of the Heston characteristic function and the characteristic function of the compensated jump component."
-uses = ["thm:heston-cf", "thm:jump-diffusion-law"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:cev-call"
 title = "CEV European call"
 statement = "In the CEV model, whose volatility is a power of the asset price, the European call price is given in closed form through the non-central chi-squared distribution function."

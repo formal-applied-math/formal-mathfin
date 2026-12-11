@@ -2946,6 +2946,40 @@
       }
     },
     {
+      "id": "mf-bates-characteristic-function",
+      "name": "Bates compensated terminal log-price characteristic function",
+      "domain": "mathematical_finance",
+      "description": "For an actual Heston state at a fixed deterministic maturity, adding an independent compound-Poisson sum of Gaussian log-jumps and subtracting its exponential compensator gives the principal-root Heston characteristic function times the explicit compensated Gaussian jump factor at every real frequency. This is a terminal-law formula; joint process construction, discounted-price martingality and Fourier option pricing are not asserted.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Bates\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Heston\nopen MathFin.FilteredIto.CommonNoise MathFin.Heston.CommonAffineTransform\nopen scoped NNReal\n\ntheorem benchmark_bates_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z Q}\n    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}\n    (hS : IsHestonState hP T p hρ x₀ v₀ X V)\n    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))\n    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀)\n    {intensity : ℝ≥0} {m : ℝ} {v : ℝ≥0} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}\n    (hJ : IsCompoundPoisson Q (intensity * T) N J) (hJlaw : HasLaw (J 0) (gaussianReal m v) Q)\n    (hind : IndepFun (X T) (compoundSum N J) Q) (u : ℝ) :\n    charFun (Q.map (fun ω ↦ X T ω + compoundSum N J ω\n      - (intensity * T : ℝ≥0) * (Real.exp (m + v / 2) - 1))) u\n      = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho (Complex.I * u)\n          (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀\n        * Bates.jumpFactor (intensity * T) m v u :=\n  hS.charFun_bates hBc hZc hξ hκ hθ hv hJ hJlaw hind u\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Bates (1996), Heston (1993)",
+        "citations": [
+          {
+            "key": "Bates1996"
+          },
+          {
+            "key": "Heston1993"
+          },
+          {
+            "key": "ContTankov2004",
+            "locator": "Ch. 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Fixed finite deterministic maturity T, expected jump count lambda*T, Gaussian log-jump mean m and nonnegative variance v. The Heston state has deterministic initial log-price and nonnegative initial variance, nonnegative mean-reversion parameters, positive volatility of variance and absolute correlation at most one. The count is Poisson, the log-jumps are iid and independent of the count, and their random sum is independent of the Heston terminal log-price. The compensator lambda*T*(exp(m+v/2)-1) is subtracted once while Heston carry remains r-q. Zero jump intensity, maturity and jump variance are admitted. The companion law theorem proves integrability and unit expectation of the compensated exponential jump factor. Fourier inversion, option prices, a joint-process construction and discounted-price martingality require separate results.",
+        "provenance": {
+          "source": "Original AI-assisted contribution",
+          "upstream": "formal-applied-math/formal-mathfin at f2673c31e5c4f80776e6a407ef8521b469dd0bdf",
+          "note": "Drafted with Codex by composing the existing Heston, compound-Poisson, Gaussian and independence theorems.",
+          "model": "GPT-6 (Codex)"
+        }
+      }
+    },
+    {
       "id": "mf-heston-linear-flow-real-moment",
       "name": "Identification of real-strip Heston coefficients",
       "domain": "mathematical_finance",
