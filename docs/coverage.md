@@ -63,7 +63,7 @@ deviation in the population convention (dividing by `n`); the annualized volatil
 the sample Sharpe ratio
 `√p · mean(r − r_f)/std(r − r_f)` and its bridge to the population Sharpe ratio,
 `sampleSharpe_eq_sharpeRatio_sample`: it equals `√p · sharpeRatio` at the sample's own mean
-and standard deviation; CAGR `(E_final/E_init)^(p/n) − 1` equal to its log form
+and standard deviation, at a nonempty sample; CAGR `(E_final/E_init)^(p/n) − 1` equal to its log form
 `exp((p/n) · (ln E_final − ln E_init)) − 1` at positive wealth levels, and the one-period
 exponent. Junk values at the boundary are proved, not assumed: empty sample `0`,
 zero-variance Sharpe `0` (single observation included), non-positive `p` volatility `0`
