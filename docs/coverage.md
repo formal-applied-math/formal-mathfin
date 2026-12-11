@@ -682,22 +682,29 @@ in the entry's statement. Not proved: the exact `τ`-dated accrual, the leading 
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
-### The two-equation Merton calibration: existence and reduction to one equation (2026-12-01)
+### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
-One `reduced_core` entry, `mf-merton-two-equation-calibration`
-(`MathFin/Models/Credit/MertonCalibration.lean`, beside `MertonMarket.lean`). The module defines
-`Merton.impliedFirmVol`, the firm volatility the equity volatility implies at the firm's
-`d₂ = z`, and `Merton.calibrationResidual`, the residual of the two calibration equations at
-`z = d₂`. A zero of the residual gives a calibrated pair (`Merton.calibration_of_residual_eq_zero`:
-`0 < V₀`, `0 < σ_V`, equity price `E₀`, `σ_V V₀ Φ(d₁) = σ_E E₀`); every calibrated pair lies on
-the curve at its own `d₂` (`Merton.calibration_curve`), which reduces the system to
-`calibrationResidual = 0`; a zero exists for every `E₀ > 0`, `σ_E > 0`, `F > 0`, `r` and `T > 0`
-(`Merton.calibration_exists`, by the intermediate value theorem); and the constructed pair prices
-the equity at `E₀` under `merton_market`'s Girsanov pricing measure
-(`Merton.calibration_exists_market`). Not proved: uniqueness, since the monotonicity of the
-residual is not established. The relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is posited as the calibration
-equation, not derived from the equity's dynamics, and Hull's worked example (ch. 24) is not
-checked.
+Two `full` entries extend the existing Merton market and calibration reduction.
+`mf-merton-two-equation-calibration` identifies exactly one positive firm value and annualized
+firm volatility from a positive equity price and initial relative equity volatility, for
+positive debt face and maturity and any real rate. The existing `MertonCalibration.lean`
+supplies existence and the exact scalar reduction. `MertonCalibrationUniqueness.lean` proves
+that a positive integrating factor makes the residual strictly increasing, using a strict
+Gaussian Mills-ratio inequality derived from a positive centered tail second moment. The
+proof does not require monotonicity of the unweighted residual. The final theorem calibrates
+the actual market price and `equityVolatility` itself.
+
+`mf-merton-equity-dynamics` states the physical-measure integral equation of the call value
+on the actual firm asset: drift `r E + (m-r) V Phi(d1)` and diffusion
+`equityVolatility * E = sigma_V V Phi(d1)`, inside the genuine `predItoIntegral`. The initial
+capital is the equity's actual market price under the Girsanov pricing measure. The proof
+in `MertonEquityDynamics.lean` applies the existing Itô formula and Black-Scholes derivatives;
+neither the equity SDE nor the volatility equation is a hypothesis. For each fixed cutoff
+`T' < T <= H`, the equation holds almost surely for all `t <= T'` simultaneously, for measurable
+Brownian sections and a continuous-path version. The pricing-measure counterpart is also
+proved in the module. The calibrated scalar is the initial model coefficient; later relative
+equity volatility is state-dependent. Statistical estimation and numerical calibration,
+including Hull's worked example, are outside these statements.
 
 ### The quanto option on the quanto forward (2026-11-29)
 

@@ -157,6 +157,7 @@ import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
 import MathFin.Models.Credit.MertonSpread
+import MathFin.Models.Credit.MertonCalibrationUniqueness
 import MathFin.Models.Credit.BlackCox
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
@@ -2292,6 +2293,16 @@ attribute [blueprint "thm:merton-structural-default"
   \Phi(d_2)$ (`kmv_survival_eq_Phi_d2`). Default at maturity only: first passage (Black–Cox)
   is not covered. -/)]
   MathFin.kmvPD_eq_one_sub_survival_probability
+
+attribute [blueprint "thm:merton-calibration"
+  (title := "Unique Merton calibration from equity value and volatility")
+  (statement := /-- For positive equity value $E_0$, initial relative equity volatility
+  $\sigma_E$, debt face $F$ and maturity $T$, there is exactly one positive firm value and
+  annualized volatility $(V_0,\sigma_V)$ whose Merton market equity price is $E_0$ and whose
+  initial `equityVolatility` is $\sigma_E$. The rate and physical drift are arbitrary real
+  numbers. The coefficient is $\sigma_V V_0\Phi(d_1)/E_0$; the companion equity-dynamics
+  theorem derives its physical instantaneous-diffusion interpretation. -/)]
+  MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
 
 attribute [blueprint "thm:credit-portfolio-is-merton"
   (title := "The one-factor credit portfolio is Merton's")

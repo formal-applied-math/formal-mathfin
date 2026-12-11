@@ -131,6 +131,55 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-10 — corpus 1114, modules 1064 — Merton calibration and derived equity volatility
+
+Three independent read-only Codex readers covered lenses 1+5+8, 2+3+6, and 4+7 with the
+standing prose-versus-statement pass. These were same-family source reviews, not independent
+compiler executions or cross-family acceptance. The contribution extends the existing
+calibration existence theorem and actual Black-Scholes market for issue #691.
+
+The first pass checked positivity before normalization, physical versus pricing measures,
+initial scalar versus state-dependent equity volatility, and the fixed-cutoff almost-sure
+quantifier. The physical equation uses the original Brownian driver and the actual market
+asset; its explicit normalized coefficient occurs inside `predItoIntegral`. The unique pair
+is stated through the actual market price and initial `equityVolatility`.
+
+### Upgrades executed
+
+- A positive centered Gaussian tail second moment supplies the strict Mills inequality;
+  an integrating factor proves uniqueness without a raw-residual monotonicity hypothesis.
+- The physical coefficient is derived directly through the existing Itô process and call
+  derivatives; equivalence of measures is not used as an unproved SDE-transfer shortcut.
+- The existing `delta_mul_diffusion` is public and consumed by the new physical proof.
+  The Gaussian shift and decay consume the existing library and Mathlib identities.
+- The corpus has separate short statements for unique calibration and physical dynamics,
+  with model-assisted provenance. The former reduced-core disclosure is replaced by the
+  exact positive-domain theorem, and cutoff wording follows the Lean quantifiers.
+
+### Lens gradients
+
+| Lens | Current exemplar | Next opportunity |
+|---|---|---|
+| Inspired mathematics | Truncated-normal variance supplies the positive forcing term. | Use the same sign in calibration sensitivity. |
+| Library coherence | Actual market, Itô process and Girsanov driver are reused. | Share call regularity when an external consumer needs it. |
+| Zero slop | Density shift and undiscounting consume existing identities. | Keep later coefficient calculations on these identities. |
+| Architecture | Tail moments lead through the existing calibration curve to market uniqueness. | Expose the residual derivative at a root for an implicit-function consumer. |
+| First principles | Neither equity dynamics nor positive tail variance is assumed. | Preserve these derivations in later structural-credit models. |
+| Idiomatic register | `∃!` describes the actual price and normalized coefficient. | Place generic call regularity in the Black-Scholes API when generalized. |
+| Concept clarity | Initial calibration and the later process are distinct in both corpus entries. | Add an initial process-coefficient rewrite when a downstream proof needs it. |
+| Elegant mathematics | A positive integrating factor keeps the original reduction intact. | Reuse the mechanism if another scalar calibration needs it. |
+
+### Ranked backlog
+
+1. Connect the calibrated scalar to the initial normalized model coefficient, and state the
+   physical equation in its own corpus snippet. [done: calibration_existsUnique_market_equityVolatility and mf-merton-equity-dynamics]
+2. Remove duplicated supporting calculations by consuming the existing delta identity,
+   Gaussian shift and Gaussian decay theorem. [done: MertonEquityDynamics, MertonCalibrationUniqueness and GaussianPartialMoments]
+3. Align fixed-cutoff and residual-monotonicity prose with the statements, preserving prior
+   authorship and adding Huishu Xue's contribution. [done: module docstrings, corpus metadata and coverage]
+4. Broaden call regularity and expose calibration sensitivities in this contribution.
+   [retired: these APIs are deferred until a downstream consumer requires them; the issue 691 obligations do not require them]
+
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
 Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and

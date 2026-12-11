@@ -19,8 +19,8 @@ volatility `σ_E > 0`, recover the firm's value `V₀` and volatility `σ_V`. Th
 of the model is the delta-scaled firm volatility, `σ_E E₀ = σ_V V₀ Φ(d₁)`: the equity's
 instantaneous volatility is its delta `Φ(d₁)` (the replicating asset holding, `hedgeDelta`)
 times the firm's volatility `σ_V`, scaled by the leverage `V₀/E₀`. That relation is stated here
-as the calibration equation; its derivation from the claim's dynamics is not proved in this
-module.
+as the calibration equation; `MertonEquityDynamics` derives it from the actual equity
+process under both the physical and pricing measures.
 
 Solving the two equations in the two unknowns `V₀, σ_V` reduces to one equation in the firm's
 `d₂`. Every calibrated pair satisfies `σ_V √T = impliedFirmVol σ_E E₀ F r T z` and
@@ -28,14 +28,14 @@ Solving the two equations in the two unknowns `V₀, σ_V` reduces to one equati
 (`calibration_curve`), and the calibrated pairs are exactly the curve points whose `z = d₂` is
 a zero of the residual (`calibration_of_residual_eq_zero`, `calibration_curve`). The residual is
 continuous, tends to `−E₀ < 0` at `−∞` and is eventually positive at `+∞`, so a zero exists for
-every admissible parameter set (`calibration_exists`, `calibration_exists_market`). The
-monotonicity of the residual is not established here, and with it the uniqueness of its zero —
-the standard claim that the two-equation calibration has one solution; the solution set is
-described exactly by the zeros of the residual.
+every admissible parameter set (`calibration_exists`, `calibration_exists_market`).
+`MertonCalibrationUniqueness` proves uniqueness by a positive integrating factor and a strict
+Gaussian Mills-ratio inequality; monotonicity of the original residual is not required. This module
+supplies the existence proof and the exact reduction of calibrated pairs to residual zeros.
 
 ## Main definitions
 
-* `MathFin.Contracts.Merton.impliedFirmVol σ_E E₀ F r T z`: the firm volatility implied by the
+* `MathFin.Contracts.Merton.impliedFirmVol σ_E E₀ F r T z`: the total firm volatility implied by the
   equity volatility `σ_E` at the firm's `d₂ = z`, `σ_E √T / (1 + (F e^{−rT}/E₀) Φ(z))`.
 * `MathFin.Contracts.Merton.calibrationResidual σ_E E₀ F r T z`: the residual of the two
   calibration equations at the firm's `d₂ = z`; a zero is exactly a calibrated pair.
@@ -410,8 +410,8 @@ equity volatility `σ_E > 0`, debt face `F > 0`, rate `r` and maturity `T > 0` t
 value `V₀ > 0` and volatility `σ_V > 0` whose equity is worth `E₀` by the Black–Scholes call
 formula and whose volatility relation `σ_V V₀ Φ(d₁) = σ_E E₀` holds. The statement is the closed
 form; the market form, with the equity priced in the Merton market, is
-`calibration_exists_market`. Uniqueness of the pair is not claimed; every solution is described
-by `calibration_curve`. -/
+`calibration_exists_market`. Every solution is described by `calibration_curve`;
+`calibration_existsUnique` in `MertonCalibrationUniqueness` adds uniqueness. -/
 theorem calibration_exists (hσE : 0 < σ_E) (hE : 0 < E₀) (hF : 0 < F) (hT : 0 < T) :
     ∃ V₀ σ_V : ℝ, 0 < V₀ ∧ 0 < σ_V ∧
       V₀ * Phi (bsd1 V₀ F r σ_V T) - F * Real.exp (-r * T) * Phi (bsd2 V₀ F r σ_V T) = E₀ ∧

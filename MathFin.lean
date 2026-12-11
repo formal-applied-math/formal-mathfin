@@ -156,6 +156,7 @@ public import MathFin.Probability.Laws.Quantile
 public import MathFin.Probability.Gaussian.ErrorFunction
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
+public import MathFin.Probability.Gaussian.NormalMillsRatio
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
 public import MathFin.Probability.Laws.StudentT
 -- QRM foundations: quantile convergence, copulas and Sklar's theorem, Hoeffding's covariance
@@ -805,6 +806,8 @@ public import MathFin.Models.Credit.KMVMertonStructural
 public import MathFin.Models.Credit.MertonMarket
 -- The two-equation calibration of the Merton model
 public import MathFin.Models.Credit.MertonCalibration
+public import MathFin.Models.Credit.MertonCalibrationUniqueness
+public import MathFin.Models.Credit.MertonEquityDynamics
 public import MathFin.Models.Credit.MertonSpread
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying

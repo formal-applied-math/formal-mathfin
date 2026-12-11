@@ -1008,11 +1008,11 @@
     },
     {
       "id": "mf-merton-two-equation-calibration",
-      "name": "The Two-Equation Merton Calibration Has a Solution: Equity Value and Equity Volatility Admit a Firm Value and Volatility",
-      "description": "For every observed equity value E0 > 0 and equity volatility sigma_E > 0, debt face F > 0, rate r and maturity T > 0, there are a firm value V0 > 0 and firm volatility sigma_V > 0 such that the equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 holds and the Merton market's pricing measure (merton_market) prices the equity, the European call on the assets, at exactly E0. The volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is posited as the calibration equation (the equity's delta times the firm volatility, scaled by the leverage); it is not derived from the equity's dynamics. The uniqueness half of the classical two-equation calibration is not proved here: the monotonicity of the reduced residual is not established, and that the solution is unique is not derived.",
+      "name": "Unique Merton Calibration from Equity Price and Initial Equity Volatility",
+      "description": "For every equity value E0 > 0 and initial relative equity volatility sigma_E > 0, debt face F > 0, real rate r and maturity T > 0, exactly one positive firm value and annualized firm volatility give the actual Merton market equity price E0 and model initial equityVolatility sigma_E. The model coefficient is sigma_V V Phi(d1) divided by the strictly positive equity value, so this is the usual two-equation calibration. Its physical-dynamics interpretation is proved in the companion entry mf-merton-equity-dynamics. The observed scalar calibrates the initial coefficient; later equity volatility is state-dependent.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Models.Credit.MertonCalibration\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- The two-equation Merton calibration has a solution, and the solution prices the\nequity at the given value in the Merton market with the volatility relation holding. -/\ntheorem merton_two_equation_calibration {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :\n    ∃ V₀ σ : ℝ, 0 < V₀ ∧ 0 < σ ∧\n      (market μ hWmeas V₀ m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n          (europeanCall F T) = E₀ ∧\n      σ * V₀ * Phi (bsd1 V₀ F r σ T) = σ_E * E₀ :=\n  Merton.calibration_exists_market hW hWmeas hTH hF hE hσE hT\n"
+        "lean": "import MathFin.Models.Credit.MertonCalibrationUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised Set\nopen scoped NNReal\n\n/-- The actual market equity price and its initial relative diffusion coefficient identify\nexactly one positive firm-value and firm-volatility pair. -/\ntheorem merton_two_equation_calibration {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) {F m r σ_E E₀ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hF : 0 < F) (hE : 0 < E₀) (hσE : 0 < σ_E) (hT : 0 < (T : ℝ)) :\n    ∃! p : ℝ × ℝ, 0 < p.1 ∧ 0 < p.2 ∧\n      (market μ hWmeas p.1 m r p.2).price\n        (constGirsanovMeasure hW hWmeas ((m - r) / p.2) H) (europeanCall F T) = E₀ ∧\n      equityVolatility F r p.2 p.1 T = σ_E :=\n  Merton.calibration_existsUnique_market_equityVolatility hW hWmeas hTH hF hE hσE hT\n"
       },
       "metadata": {
         "reference": "R. C. Merton, On the pricing of corporate debt: the risk structure of interest rates, J. Finance 29 (1974) 449-470; E. I. Ronn and A. K. Verma, Pricing Risk-Adjusted Deposit Insurance: An Option-Based Model, J. Finance 41 (1986) 871-895; J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., ch. 24",
@@ -1029,8 +1029,47 @@
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Full formal proof of what is stated. reduced_core because the uniqueness half of the classical two-equation calibration is not proved: the monotonicity of the reduced residual is not established, the calibrated pairs are described exactly by the curve points whose z = d2 is a zero of calibrationResidual (calibration_of_residual_eq_zero and calibration_curve in the same module, beside the theorem the snippet states), and that the zero - hence the calibrated pair - is unique is not established here. The equity-volatility relation sigma_V V0 Phi(d1) = sigma_E E0 is stated as the calibration equation in the delta-elasticity form (the equity's delta times the firm volatility, scaled by the leverage); its derivation from the claim's dynamics is not proved in the module."
+        "formalization_status": "full",
+        "formalization_scope": "Unique positive calibration in the existing Black-Scholes/Merton market, for positive E0, initial relative equity volatility, debt face and maturity, and unrestricted physical drift and interest rate. MertonCalibrationUniqueness extends the original existence and curve reduction: strict positivity of a centered Gaussian tail second moment gives a Mills-ratio inequality, and a positive integrating factor makes the actual calibration residual have at most one zero. Raw-residual monotonicity is not required. The snippet identifies the model's initial equityVolatility itself, using its proved normalization by the actual market price. The physical instantaneous diffusion interpretation is established separately by MertonEquityDynamics and the companion mf-merton-equity-dynamics entry. No statistical estimator or numerical calibration algorithm is asserted.",
+        "provenance": {
+          "source": "codex-assisted",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/691",
+          "note": "Huishu Xue: model-assisted uniqueness proof and dynamics bridge extending the existing Merton calibration existence and curve reduction by Yang Ye. The original authorship is preserved.",
+          "model": "GPT-6 (Codex)"
+        }
+      }
+    },
+    {
+      "id": "mf-merton-equity-dynamics",
+      "name": "Merton Equity Volatility Derived from Physical Dynamics",
+      "description": "For a firm following the existing Black-Scholes market asset process with physical drift m and positive constant volatility sigma_V, the call value representing Merton equity satisfies dE = (r E + (m-r) V Phi(d1)) dt + sigma_E(t) E dW under the physical measure. Here sigma_E(t) is equityVolatility, equal to sigma_V V Phi(d1) divided by the strictly positive equity value. The snippet states the genuine predItoIntegral with that explicit coefficient and the actual Girsanov-measure market price as initial capital. Debt face, initial firm value, volatility and maturity are positive; Brownian sections are measurable and paths continuous. For each fixed cutoff T' < T <= H, the identity holds almost surely for all t <= T' simultaneously.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory Set MathFin MathFin.Contracts MathFin.Contracts.BlackScholes\n  MathFin.Contracts.Merton MathFin.ItoIntegralL2 MathFin.ItoIntegralLocalised\nopen scoped NNReal\n\ntheorem merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    {V₀ F m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hV₀ : 0 < V₀) (hF : 0 < F)\n    (hσ : 0 < σ) (hT : 0 < (T : ℝ)) (T' : ℝ≥0) (hT' : T' < T) :\n    let Q := constGirsanovMeasure hW hWmeas ((m - r) / σ) H\n    let M := market μ hWmeas V₀ m r σ\n    let E := fun (s : ℝ≥0) ω ↦ bsV F r σ (M.asset () s ω) (T - s)\n    let σE := fun (s : ℝ≥0) ω ↦ equityVolatility F r σ (M.asset () s ω) (T - s)\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',\n      E t ω = M.price Q (europeanCall F T) +\n        (∫ s in Ioc 0 t, (r * E s ω + (m - r) * M.asset () s ω *\n          Phi (bsd1 (M.asset () s ω) F r σ (T - s))) ∂timeMeasure) +\n        predItoIntegral (μ := μ) (σ := fun s ω ↦ σE s ω * E s ω) T' hWmeas\n          (equityGain_isStronglyPredictable hWmeas hWcont F r σ V₀ m T) t ω :=\n  Merton.equity_dynamics_physical hW hWmeas hWcont hTH hV₀ hF hσ hT T' hT'\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton (1974), On the pricing of corporate debt; F. Black and M. Scholes (1973), The pricing of options and corporate liabilities; S. E. Shreve, Stochastic Calculus for Finance II, section 4.5.",
+        "citations": [
+          {
+            "key": "Merton1974"
+          },
+          {
+            "key": "BlackScholes1973"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "section 4.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The actual market asset's call value is used, and its physical-measure SDE is derived by the existing Itô formula applied to W_t + ((m-r)/sigma_V)t, together with proved Black-Scholes derivatives. The equity SDE and volatility identity are not hypotheses. The normalized coefficient occurs explicitly inside predItoIntegral; positivity of the call value justifies the normalization. The initial capital is proved equal to the market price under the model's Girsanov pricing measure. The result is stated on each fixed strictly pre-maturity interval for a continuous-path Brownian version. The pricing-measure counterpart, with drift r E, is proved in the same module but is not part of this snippet. This is model instantaneous volatility, not statistical estimation.",
+        "provenance": {
+          "source": "codex-assisted",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/691",
+          "note": "Huishu Xue: model-assisted formalization using the existing Merton market, Black-Scholes derivatives, Girsanov driver, and Itô integral.",
+          "model": "GPT-6 (Codex)"
+        }
       }
     },
     {

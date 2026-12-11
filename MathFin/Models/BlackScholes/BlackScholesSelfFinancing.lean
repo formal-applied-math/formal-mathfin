@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Huishu Xue
 -/
 module
 
@@ -41,6 +41,8 @@ its drift integral plus the Brownian integral of `Δ σ S`.
 
 ## Main results
 
+* `BlackScholes.delta_mul_diffusion`: the stock diffusion times delta equals the
+  undiscounted hedge integrand.
 * `BlackScholes.europeanCall_selfFinancing`: the self-financing equation above.
 
 ## References
@@ -80,7 +82,7 @@ noncomputable def hedgeBank (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → ℝ) (s
 
 /-- The delta times the diffusion `σ S` of the stock is `e^{rs}` times the discounted hedge
 integrand. -/
-private theorem delta_mul_diffusion (K r σ S_0 T : ℝ) (s x : ℝ) :
+theorem delta_mul_diffusion (K r σ S_0 T : ℝ) (s x : ℝ) :
     Phi (bsd1 (gbmValue S_0 r σ s x) K r σ (T - s)) * (σ * gbmValue S_0 r σ s x)
       = Real.exp (r * s) * deltaHedgeIntegrand K r σ S_0 T s x := by
   unfold deltaHedgeIntegrand
