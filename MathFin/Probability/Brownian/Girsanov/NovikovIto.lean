@@ -37,6 +37,8 @@ domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
   `E exp(−c·∫ψ dB − c²/2·∫₀ᵀψ² ds) = 1`.
 * `integral_contDoleansExp_eq_one_of_novikov`: if `θ` is predictable, `φ ∈ L²(trimMeasureT T)` is
   its class, and `E exp(½∫₀ᵀθ² ds) < ∞`, then `E exp(−∫θ dB − ½∫₀ᵀθ² ds) = 1`.
+* `exists_subseq_ae_tendsto_clip`: along a subsequence the Itô integrals of the clips of `θ`
+  and their quadratic variations converge almost surely.
 * `memLp_trim_of_novikov`: almost surely integrable slices `θ_·(ω)²` and `E exp(½∫₀ᵀθ² ds) < ∞`
   put `θ` in `L²(trimMeasureT T)`.
 * `exists_integral_contDoleansExp_eq_one_of_novikov`: Novikov's theorem for the Itô integral, with
@@ -44,10 +46,9 @@ domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
 
 ## What is not here
 
-Only `E Z_T = 1` is proved. That the process `t ↦ Z_t` is a martingale on `[0,T]`, and Girsanov's
-theorem for such a `θ` (that `B + ∫θ ds` is a Brownian motion under `Z_T·P`), are not: the
-bounded Girsanov development (`Btheta_isBrownianOn_predictable_of_bdd`) uses boundedness of `θ`
-for the uniform moment bounds of the simple approximants, and Novikov's `θ` has no such bound.
+Only `E Z_T = 1` is proved. That the process `t ↦ Z_t` is a martingale on `[0,T]` is not.
+Girsanov's theorem for such a `θ` (that `B + ∫θ ds` is a Brownian motion under `Z_T·P`) is
+`NovikovGirsanov`.
 
 ## References
 
@@ -189,6 +190,61 @@ lemma lintegral_exp_scaled_eq_one (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
 
 /-! ### Novikov's criterion for the Itô integral -/
 
+/-- **Almost-sure convergence along a subsequence for the clips.** For a predictable `θ` with class
+`φ ∈ L²(trimMeasureT T)`, along a subsequence `ns` the Itô integrals of the clips `clip (ns k) θ`
+converge almost surely to that of `φ` (they converge in `L²`, hence in measure), and the quadratic
+variations `∫₀ᵀ(clip (ns k) θ)² ds` converge to `∫₀ᵀθ² ds` almost surely (dominated convergence on
+the almost surely integrable slices of the square-integrable `θ`). -/
+theorem exists_subseq_ae_tendsto_clip (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
+    ∃ ns : ℕ → ℕ, StrictMono ns ∧
+      (∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLM hB T hBmeas
+        (processToLpPredictable (μ := μ) T hBmeas
+          (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ)) ω) atTop
+        (𝓝 (itoIntegralCLM hB T hBmeas φ ω))) ∧
+      (∀ᵐ ω ∂μ, Tendsto
+        (fun k ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure) atTop
+        (𝓝 (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure))) := by
+  have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
+    stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+  set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
+    processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+      (abs_clip_le N θ) with hφn
+  have hlim : Tendsto φn atTop (𝓝 φ) :=
+    tendsto_processToLpPredictable_clip hBmeas hpred φ hφ
+  -- the Itô integrals of the clips converge in measure, hence a.e. along a subsequence
+  have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T hBmeas (φn n))) atTop
+      ⇑(itoIntegralCLM hB T hBmeas φ) :=
+    tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLM hB T hBmeas).continuous.tendsto φ).comp hlim)
+  obtain ⟨ns, hns, hae⟩ := hWlim.exists_seq_tendsto_ae
+  have hint := ae_integrable_sq_slice hBmeas T φ hφ
+  have hclip_le : ∀ (n : ℕ) (s : ℝ≥0) (ω : Ω), clip n θ s ω ^ 2 ≤ θ s ω ^ 2 := fun n s ω ↦
+    sq_le_sq.2 (abs_clampM_le_abs (Nat.cast_nonneg n) _)
+  have hAlim : ∀ᵐ ω ∂μ, Tendsto
+      (fun k ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure) atTop
+      (𝓝 (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) := by
+    filter_upwards [hint] with ω hω
+    have hmeas : ∀ N : ℕ, AEStronglyMeasurable (fun s ↦ clip N θ s ω ^ 2)
+        (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := fun N ↦
+      (((hSM N).measurable.comp
+        (measurable_prodMk_right (y := ω))).pow_const 2).aestronglyMeasurable
+    have hbound : ∀ N : ℕ, ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)),
+        ‖clip N θ s ω ^ 2‖ ≤ θ s ω ^ 2 := fun N ↦ ae_of_all _ fun s ↦ by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      exact hclip_le N s ω
+    have hpt : ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)),
+        Tendsto (fun N : ℕ ↦ clip N θ s ω ^ 2) atTop (𝓝 (θ s ω ^ 2)) := ae_of_all _ fun s ↦ by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [eventually_ge_atTop ⌈|θ s ω|⌉₊] with N hN
+      have hle : |θ s ω| ≤ N := (Nat.le_ceil _).trans (Nat.cast_le.2 hN)
+      rw [clip_eq_self hle]
+    exact (tendsto_integral_of_dominated_convergence (fun s ↦ θ s ω ^ 2) hmeas hω hbound hpt).comp
+      hns.tendsto_atTop
+  exact ⟨ns, hns, hae, hAlim⟩
+
 /-- **Novikov's criterion for the Itô integral.** Let `θ` be predictable for the natural
 filtration of a Brownian motion `B`, let `φ ∈ L²(trimMeasureT T)` be its class (that is, `θ` is
 square-integrable on `(0,T] × Ω`), and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Then the Doléans
@@ -211,19 +267,13 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω ∂μ = 1 := by
+  obtain ⟨ns, hns, hae, hAlim⟩ := exists_subseq_ae_tendsto_clip hB hBmeas T hpred φ hφ
   have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
     stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hBmeas hpred N)
   have hSMθ := stronglyMeasurable_uncurry_of_predictable hBmeas hpred
   set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
     processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
       (abs_clip_le N θ) with hφn
-  have hlim : Tendsto φn atTop (𝓝 φ) :=
-    tendsto_processToLpPredictable_clip hBmeas hpred φ hφ
-  -- the Itô integrals of the clips converge in measure, hence a.e. along a subsequence
-  have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T hBmeas (φn n))) atTop
-      ⇑(itoIntegralCLM hB T hBmeas φ) :=
-    tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLM hB T hBmeas).continuous.tendsto φ).comp hlim)
-  obtain ⟨ns, hns, hae⟩ := hWlim.exists_seq_tendsto_ae
   have hint := ae_integrable_sq_slice hBmeas T φ hφ
   have hclip_le : ∀ (n : ℕ) (s : ℝ≥0) (ω : Ω), clip n θ s ω ^ 2 ≤ θ s ω ^ 2 := fun n s ω ↦
     sq_le_sq.2 (abs_clampM_le_abs (Nat.cast_nonneg n) _)
@@ -242,26 +292,6 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
     filter_upwards [hint] with ω hω k
     exact integral_mono_of_nonneg (ae_of_all _ fun s ↦ sq_nonneg _) hω
       (ae_of_all _ fun s ↦ hclip_le _ s ω)
-  have hAlim : ∀ᵐ ω ∂μ, Tendsto
-      (fun k ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure) atTop
-      (𝓝 (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) := by
-    filter_upwards [hint] with ω hω
-    have hmeas : ∀ N : ℕ, AEStronglyMeasurable (fun s ↦ clip N θ s ω ^ 2)
-        (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := fun N ↦
-      (((hSM N).measurable.comp
-        (measurable_prodMk_right (y := ω))).pow_const 2).aestronglyMeasurable
-    have hbound : ∀ N : ℕ, ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)),
-        ‖clip N θ s ω ^ 2‖ ≤ θ s ω ^ 2 := fun N ↦ ae_of_all _ fun s ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact hclip_le N s ω
-    have hpt : ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)),
-        Tendsto (fun N : ℕ ↦ clip N θ s ω ^ 2) atTop (𝓝 (θ s ω ^ 2)) := ae_of_all _ fun s ↦ by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop ⌈|θ s ω|⌉₊] with N hN
-      have hle : |θ s ω| ≤ N := (Nat.le_ceil _).trans (Nat.cast_le.2 hN)
-      rw [clip_eq_self hle]
-    exact (tendsto_integral_of_dominated_convergence (fun s ↦ θ s ω ^ 2) hmeas hω hbound hpt).comp
-      hns.tendsto_atTop
   have hmart : ∀ k (c : ℝ), ∫⁻ ω, ENNReal.ofReal (Real.exp
       (c * -(itoIntegralCLM hB T hBmeas (φn (ns k)) ω)
         - c ^ 2 / 2 * ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure)) ∂μ = 1 :=

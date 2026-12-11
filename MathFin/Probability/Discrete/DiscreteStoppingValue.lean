@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, Raphael Coelho
 -/
 module
 
@@ -27,6 +27,11 @@ and the Snell first-contact rule attains it.
 * `snellEnvelope_optimalStopping`: Snell's theorem — the envelope is the least supermartingale
   dominating the reward, and its expectation at `0` is the stopping value, attained at first
   contact.
+
+## References
+
+* [D. Lamberton and B. Lapeyre, *Introduction to Stochastic Calculus Applied to
+  Finance*][LambertonLapeyre2008], §2.2
 
 ## Tags
 

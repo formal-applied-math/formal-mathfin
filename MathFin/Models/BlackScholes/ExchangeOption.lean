@@ -39,10 +39,11 @@ in the `S²`-numeraire as a vanilla `bs_call_formula` call on the ratio
 abstraction `bs_call_formula` takes for any underlying.
 `MathFin/Models/BlackScholes/MargrabeGrounding.lean` (`margrabe_bsCallHyp_of_gaussian`) constructs
 that primitive from a joint two-GBM Gaussian model: under an Esscher tilt `Q` of the model
-measure, a standard-normal driver drives the actual ratio `S¹_T/S²_T` (that `Q` is the
-`S²`-numéraire measure is not proved). The same file proves the price-level statement directly
-under the model measure: `margrabe_exchange_price` shows that `margrabePrice` is the
-discounted expected exchange payoff.
+measure, a standard-normal driver drives the actual ratio `S¹_T/S²_T` (`Q` is not the
+`S²`-numéraire measure: see that file). The same file proves the price-level statement directly
+under the model measure, `margrabe_exchange_price`: `margrabePrice` is the discounted expected
+exchange payoff; and under the `S²`-numéraire measure itself
+(`margrabe_exchange_price_numeraire`), by `exchangeOption_numeraire_price` below.
 
 ## Main definitions
 
@@ -61,6 +62,8 @@ discounted expected exchange payoff.
 * `margrabe_parity`: `Margrabe(S²,S¹) = Margrabe(S¹,S²) − S¹ + S²` (tagged `@[pricing =]`).
 * `margrabe_price_via_call`: the exchange option is a `bs_call_formula` call
   on the ratio (price-level reduction).
+* `exchangeOption_numeraire_price`: the `S²`-numéraire value of the exchange option is its
+  discounted value under the reference measure (`changeOfNumeraire`).
 
 ## References
 
@@ -204,8 +207,8 @@ This closes the price-level reduction. The exchange option, valued in the
 struck at `1` with zero rate and effective vol `σ`. The pricing primitive is
 `BSCallHyp` for the *ratio* — exactly the abstraction `bs_call_formula` takes
 for any underlying; here the underlying is `R`. Its construction from a joint two-GBM
-model, under an Esscher tilt not shown to be the `S²`-numeraire measure, is
-`MargrabeGrounding.lean`. -/
+model, under an Esscher tilt along the spread (not the `S²`-numeraire measure, which is
+`margrabe_exchange_price_numeraire`), is `MargrabeGrounding.lean`. -/
 
 /-- **Bridge**: standard BS `d₁` of the ratio `R₀ = S¹₀/S²₀` (strike `1`,
 zero rate) is the Margrabe `d₁`. -/
@@ -250,30 +253,28 @@ turns that algebraic fact into a genuine measure statement — the option's valu
 law, rather than a bespoke reduction. -/
 
 /-- **Exchange option in the S²-numéraire — a change-of-numéraire instance.** With the
-second asset `S²` as numéraire (`numeraireMeasure Q 1 S²_T 1 S²₀`, density
-`dQ^(S²)/dQ = S²_T/S²₀`), the option's `S²`-numéraire value is its value under the
-reference measure `Q`:
+second asset `S²` as numéraire (`numeraireMeasure Q B_T S²_T B₀ S²₀`, density
+`dQ^(S²)/dQ = (S²_T·B₀)/(S²₀·B_T)`) against a reference numéraire `B`, the option's
+`S²`-numéraire value is its `B`-discounted value under the reference measure `Q`:
 
-  `S²₀ · 𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = 𝔼^Q[max(S¹_T − S²_T, 0)]`.
+  `S²₀ · 𝔼^{Q^(S²)}[max(S¹_T/S²_T − 1, 0)] = B₀ · 𝔼^Q[max(S¹_T − S²_T, 0)/B_T]`.
 
-This is `changeOfNumeraire` at `X = ` the exchange payoff, `N = S²`, `B ≡ 1`, composed
-with `exchange_payoff_eq_ratio` (`max(S¹−S²,0) = S²·max(S¹/S²−1,0)`). No integrability
-hypothesis is needed — only strict positivity of the numéraire `S²_T > 0`. -/
+This is `changeOfNumeraire` at `X = ` the exchange payoff, `N = S²`, composed with
+`exchange_payoff_eq_ratio` (`max(S¹−S²,0) = S²·max(S¹/S²−1,0)`). No integrability hypothesis
+is needed — only strict positivity of the numéraires. With `B_T = e^{rT}` and `B₀ = 1` the
+right side is the discounted expected exchange payoff. -/
 theorem exchangeOption_numeraire_price
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (Q : Measure Ω) (S1T S2T : Ω → ℝ) (S2_0 : ℝ)
-    (hS2meas : Measurable S2T) (hS2pos : ∀ ω, 0 < S2T ω) (hS20 : 0 < S2_0) :
-    S2_0 * ∫ ω, max (S1T ω / S2T ω - 1) 0
-        ∂(numeraireMeasure Q (fun _ ↦ 1) S2T 1 S2_0)
-      = ∫ ω, max (S1T ω - S2T ω) 0 ∂Q := by
+    (Q : Measure Ω) (S1T S2T BT : Ω → ℝ) (S2_0 B0 : ℝ)
+    (hS2meas : Measurable S2T) (hBTmeas : Measurable BT)
+    (hS2pos : ∀ ω, 0 < S2T ω) (hBTpos : ∀ ω, 0 < BT ω) (hB0 : 0 ≤ B0) (hS20 : 0 < S2_0) :
+    S2_0 * ∫ ω, max (S1T ω / S2T ω - 1) 0 ∂(numeraireMeasure Q BT S2T B0 S2_0)
+      = B0 * ∫ ω, max (S1T ω - S2T ω) 0 / BT ω ∂Q := by
   have hL : ∀ ω, max (S1T ω / S2T ω - 1) 0 = max (S1T ω - S2T ω) 0 / S2T ω := fun ω ↦ by
     rw [exchange_payoff_eq_ratio (S1T ω) (S2T ω) (hS2pos ω),
         mul_div_cancel_left₀ _ (hS2pos ω).ne']
-  have hkey := changeOfNumeraire (Q := Q) (X := fun ω ↦ max (S1T ω - S2T ω) 0)
-      (BT := fun _ ↦ (1 : ℝ)) (NT := S2T) (B0 := (1 : ℝ)) (N0 := S2_0)
-      hS2meas measurable_const hS2pos (fun _ ↦ one_pos) zero_le_one hS20
-  simp_rw [div_one, one_mul] at hkey
   simp_rw [hL]
-  exact hkey
+  exact changeOfNumeraire (Q := Q) (X := fun ω ↦ max (S1T ω - S2T ω) 0) (BT := BT) (NT := S2T)
+    hS2meas hBTmeas hS2pos hBTpos hB0 hS20
 
 end MathFin

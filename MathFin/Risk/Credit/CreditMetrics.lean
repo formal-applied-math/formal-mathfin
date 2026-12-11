@@ -39,8 +39,13 @@ entry `P i j` is the probability of moving from rating `i` to rating `j`. Mathli
   in the threshold ordering) with probability `N₂(Φ⁻¹(P i 0), Φ⁻¹(P k 0); r)`
   (`measureReal_default_prod_gaussianThresholds`), and the covariance of their default indicators
   is `N₂(Φ⁻¹(P i 0), Φ⁻¹(P k 0); r) − P i 0 · P k 0`
-  (`covariance_indicator_default_gaussianThresholds`, by `covariance_indicator_one`). Joint
-  migration to buckets other than Default is not stated.
+  (`covariance_indicator_default_gaussianThresholds`, by `covariance_indicator_one`).
+* **Joint migration.** For any pair of buckets `(j, l)` the joint migration probability
+  `jointMigration r P i k j l` is the `bivariateNormalLaw r`-mass of the rectangle of the two
+  buckets. Its rows add up to the first obligor's migration row and its columns to the second's
+  (`sum_jointMigration_right`, `sum_jointMigration_left`), and for buckets with interior
+  thresholds it is the four-term bivariate normal CDF difference
+  (`jointMigration_eq_of_mem_Ioo`, from `measureReal_Ioc_prod_Ioc`).
 
 ## Main definitions
 
@@ -64,6 +69,9 @@ entry `P i j` is the probability of moving from rating `i` to rating `j`. Mathli
   reproduce the matrix.
 * `measureReal_default_prod_gaussianThresholds`, `covariance_indicator_default_gaussianThresholds`:
   joint default and default covariance of two obligors with correlated returns.
+* `jointMigration`: the joint migration matrix of two obligors with correlated returns.
+* `sum_jointMigration_right`, `sum_jointMigration_left`: its marginals are the two migration rows.
+* `jointMigration_eq_of_mem_Ioo`: the closed form for interior buckets.
 
 ## References
 
@@ -299,5 +307,160 @@ theorem covariance_indicator_default_gaussianThresholds
     ← map_measureReal_apply measurable_snd measurableSet_Iic, map_fst_bivariateNormalLaw hr,
     map_snd_bivariateNormalLaw, ← cdf_eq_real, ← cdf_eq_real, cdf_gaussianReal_zero_one,
     Phi_PhiInv hi, Phi_PhiInv hk, bivariateNormalCDF_eq_law, Set.prod_eq]
+
+/-! ### Joint migration of two obligors -/
+
+/-- The cumulative probability of the whole row is `1`. -/
+lemma cumulativeRow_last {P : Matrix (Fin m) (Fin m) ℝ} (hP : P ∈ rowStochastic ℝ (Fin m))
+    (i : Fin m) : cumulativeRow P i (Fin.last m) = 1 := by
+  rw [cumulativeRow, Finset.filter_true_of_mem fun k _ ↦ Fin.castSucc_lt_last k]
+  exact (mem_rowStochastic_iff_sum.1 hP).2 i
+
+/-- The calibrated thresholds of a row are monotone. -/
+lemma monotone_gaussianThresholds {P : Matrix (Fin m) (Fin m) ℝ}
+    (hP : P ∈ rowStochastic ℝ (Fin m)) (i : Fin m) : Monotone (gaussianThresholds P i) :=
+  fun j j' hjj' ↦ gaussianThreshold_mono <|
+    Finset.sum_le_sum_of_subset_of_nonneg
+      (fun k hk ↦ by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
+        exact hk.trans_le hjj')
+      fun _ _ _ ↦ nonneg_of_mem_rowStochastic hP
+
+lemma gaussianThresholds_zero (P : Matrix (Fin m) (Fin m) ℝ) (i : Fin m) :
+    gaussianThresholds P i 0 = ⊥ := by
+  rw [gaussianThresholds, cumulativeRow_zero, gaussianThreshold_zero]
+
+lemma gaussianThresholds_last {P : Matrix (Fin m) (Fin m) ℝ} (hP : P ∈ rowStochastic ℝ (Fin m))
+    (i : Fin m) : gaussianThresholds P i (Fin.last m) = ⊤ := by
+  rw [gaussianThresholds, cumulativeRow_last hP, gaussianThreshold, if_neg (by norm_num),
+    if_pos le_rfl]
+
+/-- The **joint migration matrix** of two obligors: starting from the ratings `i` and `k`, entry
+`(j, l)` is the probability that the first lands in rating `j` and the second in rating `l`, when
+both migrate by the calibrated thresholds of `P` and their latent returns are standard bivariate
+normal with asset correlation `r`: the `bivariateNormalLaw r`-mass of the rectangle of the two
+buckets. -/
+noncomputable def jointMigration (r : ℝ) (P : Matrix (Fin m) (Fin m) ℝ) (i k : Fin m) :
+    Matrix (Fin m) (Fin m) ℝ :=
+  of fun j l ↦ (bivariateNormalLaw r).real
+    (ratingBucket (gaussianThresholds P i) j ×ˢ ratingBucket (gaussianThresholds P k) l)
+
+/-- The rows of the joint migration matrix add up to the migration row of the first obligor:
+`∑ₗ J(j, l) = P i j`. The buckets of the second obligor partition `ℝ`, so the rectangles of a
+fixed bucket `j` partition its strip, whose mass is the standard normal mass of the bucket, which
+is `P i j` by calibration. -/
+theorem sum_jointMigration_right {P : Matrix (Fin m) (Fin m) ℝ}
+    (hP : P ∈ rowStochastic ℝ (Fin m)) {r : ℝ} (hr : r ^ 2 ≤ 1) (i k j : Fin m) :
+    ∑ l, jointMigration r P i k j l = P i j := by
+  have hB := measurableSet_ratingBucket (gaussianThresholds P i) j
+  simp only [jointMigration, of_apply]
+  rw [← measureReal_iUnion_fintype
+      (f := fun l ↦
+        ratingBucket (gaussianThresholds P i) j ×ˢ ratingBucket (gaussianThresholds P k) l)
+      (fun l l' hll' ↦
+        ((pairwise_disjoint_ratingBucket (monotone_gaussianThresholds hP k)) hll').set_prod_right
+          _ _)
+      (fun l ↦ hB.prod (measurableSet_ratingBucket _ l)),
+    ← Set.prod_iUnion, iUnion_ratingBucket (gaussianThresholds_zero P k)
+      (gaussianThresholds_last hP k)]
+  have : ratingBucket (gaussianThresholds P i) j ×ˢ (univ : Set ℝ)
+      = Prod.fst ⁻¹' ratingBucket (gaussianThresholds P i) j := by
+    ext
+    simp
+  rw [this, ← map_measureReal_apply measurable_fst hB, map_fst_bivariateNormalLaw hr]
+  simpa [thresholdMatrix] using congrFun (congrFun (thresholdMatrix_gaussianThresholds hP) i) j
+
+/-- The columns of the joint migration matrix add up to the migration row of the second obligor:
+`∑ⱼ J(j, l) = P k l`. -/
+theorem sum_jointMigration_left {P : Matrix (Fin m) (Fin m) ℝ}
+    (hP : P ∈ rowStochastic ℝ (Fin m)) (r : ℝ) (i k l : Fin m) :
+    ∑ j, jointMigration r P i k j l = P k l := by
+  have hC := measurableSet_ratingBucket (gaussianThresholds P k) l
+  simp only [jointMigration, of_apply]
+  rw [← measureReal_iUnion_fintype
+      (f := fun j ↦
+        ratingBucket (gaussianThresholds P i) j ×ˢ ratingBucket (gaussianThresholds P k) l)
+      (fun j j' hjj' ↦
+        ((pairwise_disjoint_ratingBucket (monotone_gaussianThresholds hP i)) hjj').set_prod_left
+          _ _)
+      (fun j ↦ (measurableSet_ratingBucket _ j).prod hC),
+    ← Set.iUnion_prod_const, iUnion_ratingBucket (gaussianThresholds_zero P i)
+      (gaussianThresholds_last hP i)]
+  have : (univ : Set ℝ) ×ˢ ratingBucket (gaussianThresholds P k) l
+      = Prod.snd ⁻¹' ratingBucket (gaussianThresholds P k) l := by
+    ext
+    simp
+  rw [this, ← map_measureReal_apply measurable_snd hC, map_snd_bivariateNormalLaw]
+  simpa [thresholdMatrix] using congrFun (congrFun (thresholdMatrix_gaussianThresholds hP) k) l
+
+/-- **The mass of a rectangle from the joint distribution function**: for `a₁ ≤ b₁` and
+`a₂ ≤ b₂`, `μ((a₁, b₁] × (a₂, b₂]) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂)`, where
+`F(a, b) = μ((−∞, a] × (−∞, b])`. -/
+lemma measureReal_Ioc_prod_Ioc {μ : Measure (ℝ × ℝ)} [IsFiniteMeasure μ] {a₁ b₁ a₂ b₂ : ℝ}
+    (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂) :
+    μ.real (Ioc a₁ b₁ ×ˢ Ioc a₂ b₂) =
+      μ.real (Iic b₁ ×ˢ Iic b₂) - μ.real (Iic a₁ ×ˢ Iic b₂) - μ.real (Iic b₁ ×ˢ Iic a₂)
+        + μ.real (Iic a₁ ×ˢ Iic a₂) := by
+  have stage₁ {S : Set ℝ} (hS : MeasurableSet S) :
+      μ.real (Ioc a₁ b₁ ×ˢ S) = μ.real (Iic b₁ ×ˢ S) - μ.real (Iic a₁ ×ˢ S) := by
+    have e : Ioc a₁ b₁ ×ˢ S = Iic b₁ ×ˢ S \ Iic a₁ ×ˢ S := by
+      ext ⟨x, y⟩
+      simp only [mem_prod, mem_Ioc, mem_Iic, mem_diff, not_and, not_le]
+      grind
+    rw [e, measureReal_sdiff (Set.prod_mono (Iic_subset_Iic.2 h₁) subset_rfl)
+      (measurableSet_Iic.prod hS)]
+  have stage₂ (S : Set ℝ) (hS : MeasurableSet S) :
+      μ.real (S ×ˢ Ioc a₂ b₂) = μ.real (S ×ˢ Iic b₂) - μ.real (S ×ˢ Iic a₂) := by
+    have e : S ×ˢ Ioc a₂ b₂ = S ×ˢ Iic b₂ \ S ×ˢ Iic a₂ := by
+      ext ⟨x, y⟩
+      simp only [mem_prod, mem_Ioc, mem_Iic, mem_diff, not_and, not_le]
+      grind
+    rw [e, measureReal_sdiff (Set.prod_mono subset_rfl (Iic_subset_Iic.2 h₂))
+      (hS.prod measurableSet_Iic)]
+  rw [stage₁ measurableSet_Ioc, stage₂ _ measurableSet_Iic, stage₂ _ measurableSet_Iic]
+  ring
+
+/-- Between two interior cumulative probabilities `c ≤ d` of a row, the calibrated bucket is the
+interval `(Φ⁻¹(c), Φ⁻¹(d)]`. -/
+lemma ratingBucket_gaussianThresholds_of_mem_Ioo {P : Matrix (Fin m) (Fin m) ℝ} {i j : Fin m}
+    (hc : cumulativeRow P i j.castSucc ∈ Ioo 0 1) (hd : cumulativeRow P i j.succ ∈ Ioo 0 1) :
+    ratingBucket (gaussianThresholds P i) j
+      = Ioc (PhiInv (cumulativeRow P i j.castSucc)) (PhiInv (cumulativeRow P i j.succ)) := by
+  ext x
+  simp only [ratingBucket, gaussianThresholds, gaussianThreshold_of_mem_Ioo hc,
+    gaussianThreshold_of_mem_Ioo hd, mem_ofPred_eq, mem_Ioc, EReal.coe_lt_coe_iff,
+    EReal.coe_le_coe_iff]
+
+/-- **The CreditMetrics joint migration probability in closed form.** For two obligors with
+standard bivariate normal latent returns of asset correlation `r`, and buckets `j` of the first and
+`l` of the second whose four cumulative probabilities (`c₁ ≤ d₁` for the first, `c₂ ≤ d₂` for the
+second, the cumulative row sums below and through the bucket) lie in `(0, 1)`, the probability of
+migrating to `(j, l)` is
+`N₂(Φ⁻¹d₁, Φ⁻¹d₂; r) − N₂(Φ⁻¹c₁, Φ⁻¹d₂; r) − N₂(Φ⁻¹d₁, Φ⁻¹c₂; r) + N₂(Φ⁻¹c₁, Φ⁻¹c₂; r)`.
+The extreme buckets (Default, the top rating) have an infinite end and are not covered. -/
+theorem jointMigration_eq_of_mem_Ioo {P : Matrix (Fin m) (Fin m) ℝ}
+    (hP : P ∈ rowStochastic ℝ (Fin m)) (r : ℝ) {i k j l : Fin m}
+    (hc₁ : cumulativeRow P i j.castSucc ∈ Ioo 0 1) (hd₁ : cumulativeRow P i j.succ ∈ Ioo 0 1)
+    (hc₂ : cumulativeRow P k l.castSucc ∈ Ioo 0 1) (hd₂ : cumulativeRow P k l.succ ∈ Ioo 0 1) :
+    jointMigration r P i k j l =
+      bivariateNormalCDF (PhiInv (cumulativeRow P i j.succ))
+          (PhiInv (cumulativeRow P k l.succ)) r
+        - bivariateNormalCDF (PhiInv (cumulativeRow P i j.castSucc))
+          (PhiInv (cumulativeRow P k l.succ)) r
+        - bivariateNormalCDF (PhiInv (cumulativeRow P i j.succ))
+          (PhiInv (cumulativeRow P k l.castSucc)) r
+        + bivariateNormalCDF (PhiInv (cumulativeRow P i j.castSucc))
+          (PhiInv (cumulativeRow P k l.castSucc)) r := by
+  have mono (i j : Fin m) : cumulativeRow P i j.castSucc ≤ cumulativeRow P i j.succ := by
+    rw [cumulativeRow_succ]
+    linarith [nonneg_of_mem_rowStochastic hP (i := i) (j := j)]
+  have h₁ : PhiInv (cumulativeRow P i j.castSucc) ≤ PhiInv (cumulativeRow P i j.succ) :=
+    strictMonoOn_PhiInv.monotoneOn hc₁ hd₁ (mono i j)
+  have h₂ : PhiInv (cumulativeRow P k l.castSucc) ≤ PhiInv (cumulativeRow P k l.succ) :=
+    strictMonoOn_PhiInv.monotoneOn hc₂ hd₂ (mono k l)
+  rw [jointMigration, of_apply, ratingBucket_gaussianThresholds_of_mem_Ioo hc₁ hd₁,
+    ratingBucket_gaussianThresholds_of_mem_Ioo hc₂ hd₂, measureReal_Ioc_prod_Ioc h₁ h₂,
+    bivariateNormalCDF_eq_law, bivariateNormalCDF_eq_law, bivariateNormalCDF_eq_law,
+    bivariateNormalCDF_eq_law]
 
 end MathFin

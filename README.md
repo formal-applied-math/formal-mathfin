@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1029 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 979 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 31 are
+The [corpus](docs/glossary.md#corpus) records 1113 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1067 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -71,25 +71,26 @@ the Lean statements of selected results below and describes the scope of each.
   of expected losses over a set of probability vectors. Lundberg's bound on the probability of
   ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
 - **Markov chains.** The strong Markov property and the recurrence criterion on a countable state
-  space. A nonempty finite irreducible chain has a unique stationary distribution. With
-  aperiodicity, its transition probabilities converge to that distribution and its time averages
-  converge in mean square.
+  space. A nonempty finite irreducible chain has a unique stationary distribution, and its time
+  averages converge to the stationary mean almost surely and in mean square. With aperiodicity, its
+  transition probabilities converge to that distribution.
 
 ## How it is kept honest
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Thirty-one of the results prove less than the theorem they are named after.
-  Two assume a structure whose fields include the textbook conclusion, seven rest on a named
-  hypothesis that is not proved, and twenty prove a special case or part of the theorem. The
+- **Reduced cores.** Twenty-seven of the results prove less than the theorem they are named after.
+  One assumes a structure whose fields include the textbook conclusion, six rest on a named
+  hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
   or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
-- **Known gaps.** Girsanov is proved for bounded θ only; under Novikov's condition only
-  E[Z_T] = 1 is proved. In the Brownian market only completeness ⇒ uniqueness of the pricing
+- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon;
+  that t ↦ Z_t is a martingale is not stated. In the Brownian market only completeness ⇒ uniqueness of the pricing
   measure is proved, and the hedge of a general claim is not identified with a formula
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)).
-  The two-factor Itô formula covers a single driver with time-dependent tests. A separate formula
-  on a common filtration treats an independent Brownian pair with bounded spatial derivatives.
+  Itô's formula covers a finite state driven by a finite Brownian family on one filtration, for
+  tests with bounded derivatives; a C² test with no bound is handled stopped at exit times from
+  balls, with the martingale part not identified.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.

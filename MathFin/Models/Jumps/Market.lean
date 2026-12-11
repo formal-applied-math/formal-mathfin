@@ -47,6 +47,9 @@ not proved here.
 
 * `JumpDiffusion.isPricingMeasure_esscher`: the Esscher law is a pricing measure.
 * `JumpDiffusion.isPricingMeasure_merton`: the Merton measure's law is a pricing measure.
+* `JumpDiffusion.jumpDiffusionCallPrice_eq_price_market`,
+  `JumpDiffusion.jumpDiffusionPutPrice_eq_price_market`: the call and put price functions are the
+  market's prices under the physical law.
 * `JumpDiffusion.price_europeanCall_esscher`: under the Esscher pricing measure the call is worth
   the Poisson mixture of Black–Scholes prices.
 * `JumpDiffusion.exists_isPricingMeasure_price_call_ne`: two pricing measures price some call
@@ -140,6 +143,31 @@ theorem price_europeanCall_market (Q : Measure ℝ) (K : ℝ) :
     (market b σ Λ ν S r τ).price Q (europeanCall K τ)
       = ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0 ∂Q :=
   Market.price_europeanCall_oneDate Q K
+
+omit [IsProbabilityMeasure ν] in
+/-- The price of the European put in the jump-diffusion market under a measure `Q`:
+`𝔼_Q[e^{−rτ} (K − S e^y)⁺]`. -/
+theorem price_europeanPut_market (Q : Measure ℝ) (K : ℝ) :
+    (market b σ Λ ν S r τ).price Q (europeanPut K τ)
+      = ∫ y, rexp (-r * τ) * max (K - S * rexp y) 0 ∂Q :=
+  Market.price_europeanPut_oneDate Q K
+
+omit [IsProbabilityMeasure ν] in
+/-- **The jump-diffusion call price function is the market's price under the physical law.**
+`jumpDiffusionCallPrice` is the market's price of the European call under the reference measure
+`jumpDiffusionIncrementLaw b σ Λ ν τ`: the discounted expected payoff. -/
+theorem jumpDiffusionCallPrice_eq_price_market (K : ℝ) :
+    jumpDiffusionCallPrice S K r b σ Λ ν τ
+      = (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw b σ Λ ν τ) (europeanCall K τ) :=
+  (price_europeanCall_market _ K).symm
+
+omit [IsProbabilityMeasure ν] in
+/-- **The jump-diffusion put price function is the market's price under the physical law**, the
+put twin of `jumpDiffusionCallPrice_eq_price_market`. -/
+theorem jumpDiffusionPutPrice_eq_price_market (K : ℝ) :
+    jumpDiffusionPutPrice S K r b σ Λ ν τ
+      = (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw b σ Λ ν τ) (europeanPut K τ) :=
+  (price_europeanPut_market _ K).symm
 
 /-- **Esscher pricing of the call, in the market.** Under the Esscher pricing measure
 (`isPricingMeasure_esscher`) the market's price of the European call is Merton's formula for the

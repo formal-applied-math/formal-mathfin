@@ -47,6 +47,7 @@ Subadditivity of expected shortfall, the one coherence axiom that value-at-risk 
   homogeneity.
 * `valueAtRisk_add_of_comonotone`: VaR is additive for comonotone losses.
 * `integrableOn_valueAtRisk`: an integrable loss has an integrable VaR curve.
+* `integrableOn_valueAtRisk_Ioo`: the same on every tail `(α, 1)`.
 * `valueAtRisk_le_expectedShortfall`: `VaR_α ≤ ES_α`.
 * `expectedShortfall_add_const`, `expectedShortfall_const_mul`, `expectedShortfall_mono`.
 * `valueAtRisk_const`, `expectedShortfall_const`: a constant loss is its own VaR and ES.
@@ -164,6 +165,11 @@ theorem integrableOn_valueAtRisk (hX : Integrable X P) :
   exact (integrableOn_comp_quantile_iff (f := id) aestronglyMeasurable_id).2 <|
     (integrable_map_measure aestronglyMeasurable_id hX.aemeasurable).2 hX
 
+/-- An integrable loss has an integrable VaR curve on every tail `(α, 1)`. -/
+lemma integrableOn_valueAtRisk_Ioo (hX : Integrable X P) (hα : α ∈ Ioo 0 1) :
+    IntegrableOn (fun u ↦ valueAtRisk X P u) (Ioo α 1) :=
+  (integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le)
+
 omit [IsProbabilityMeasure P] in
 /-- The VaR curve is monotone in the confidence level. -/
 lemma valueAtRisk_mono_level (hα : α ∈ Ioo 0 1) {β : ℝ} (hβ : β ∈ Ioo 0 1) (hαβ : α ≤ β) :
@@ -180,7 +186,7 @@ theorem valueAtRisk_le_expectedShortfall (hX : Integrable X P) (hα : α ∈ Ioo
         rw [setIntegral_const, Real.volume_real_Ioo_of_le hα.2.le, smul_eq_mul]
     _ ≤ ∫ u in Ioo α 1, valueAtRisk X P u :=
         setIntegral_mono_on (integrableOn_const (by simp))
-          ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))
+          (integrableOn_valueAtRisk_Ioo hX hα)
           measurableSet_Ioo fun u hu ↦
             valueAtRisk_mono_level hα ⟨hα.1.trans hu.1, hu.2⟩ hu.1.le
 
@@ -189,7 +195,7 @@ theorem expectedShortfall_add_const (hX : Integrable X P) (hα : α ∈ Ioo 0 1)
     expectedShortfall (fun ω ↦ X ω + m) P α = expectedShortfall X P α + m := by
   have h1α : 0 < 1 - α := sub_pos.2 hα.2
   have hint : IntegrableOn (fun u ↦ valueAtRisk X P u) (Ioo α 1) :=
-    (integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le)
+    integrableOn_valueAtRisk_Ioo hX hα
   rw [expectedShortfall, expectedShortfall,
     setIntegral_congr_fun measurableSet_Ioo fun u hu ↦
       valueAtRisk_add_const hX.aemeasurable ⟨hα.1.trans hu.1, hu.2⟩ m,
@@ -211,8 +217,8 @@ theorem expectedShortfall_mono (hX : Integrable X P) (hY : Integrable Y P) (hXY 
     (hα : α ∈ Ioo 0 1) : expectedShortfall X P α ≤ expectedShortfall Y P α := by
   have h1α : 0 < 1 - α := sub_pos.2 hα.2
   refine mul_le_mul_of_nonneg_left (setIntegral_mono_on
-    ((integrableOn_valueAtRisk hX).mono_set (Ioo_subset_Ioo_left hα.1.le))
-    ((integrableOn_valueAtRisk hY).mono_set (Ioo_subset_Ioo_left hα.1.le)) measurableSet_Ioo
+    (integrableOn_valueAtRisk_Ioo hX hα)
+    (integrableOn_valueAtRisk_Ioo hY hα) measurableSet_Ioo
     fun u hu ↦ valueAtRisk_mono hX.aemeasurable hY.aemeasurable hXY ⟨hα.1.trans hu.1, hu.2⟩)
     (inv_nonneg.2 h1α.le)
 

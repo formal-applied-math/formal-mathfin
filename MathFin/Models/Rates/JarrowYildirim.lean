@@ -345,9 +345,7 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
 assume `hmart` (`𝔼^T[I_T | m_S] = I_S·R_S`, the martingale property of `F(·,T)`), that `I_S` is
 `m_S`-measurable and positive, and that `I_T` and `I_T/I_S` are `μ`-integrable. Then
 `𝔼^T[I_T/I_S] = 𝔼^T[R_S]`. The proof pulls the factor `1/I_S` through the conditional expectation
-(`condExp_mul_of_stronglyMeasurable_left`, `integral_condExp`); the same pull-out is
-`MathFin.integral_mul_condExp` (`Pricing/FTAP/OneAssetDMW.lean`), not imported here to keep this
-module's import closure free of the FTAP chain. -/
+(`condExp_mul_of_stronglyMeasurable_left`, `integral_condExp`). -/
 theorem jyYoyForward_eq_bondRatio {mS : MeasurableSpace Ω} (hmS : mS ≤ m)
     [SigmaFinite (μ.trim hmS)] (IS IT RS : Ω → ℝ)
     (hIS : StronglyMeasurable[mS] IS) (hISpos : ∀ ω, 0 < IS ω)

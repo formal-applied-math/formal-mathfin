@@ -128,7 +128,7 @@ lemma IsRealization.hasLaw_add (h : b.IsRealization P X) :
   convert hasLaw_portfolio_gaussianReal h.gaussian (fun _ ↦ 1) using 3
   · simp [Fin.sum_univ_two]
   · simp [Fin.sum_univ_two, h.mean]
-  · simp only [portfolioVarN, Fin.sum_univ_two, one_mul,
+  · simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.of_apply, one_mul, mul_one,
       covariance_self (h.gaussian.eval _).aemeasurable, covariance_comm (X 1) (X 0), h.var, h.cov,
       jointVol, Real.sq_sqrt b.jointVar_pos.le]
     ring
