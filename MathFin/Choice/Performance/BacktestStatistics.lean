@@ -47,8 +47,8 @@ of no path (`cagr_junk_of_n_zero`).
 ## Main results
 
 * `sampleSharpe_eq_sharpeRatio_sample`: the sample Sharpe ratio equals `√p · sharpeRatio`
-  evaluated at the sample's own mean and standard deviation — the bridge to the population
-  Sharpe ratio of `MathFin.Choice.Performance.Ratios`.
+  evaluated at the sample's own mean and standard deviation, at a nonempty sample — the
+  bridge to the population Sharpe ratio of `MathFin.Choice.Performance.Ratios`.
 * `annualizedVol_freq_rescale`: reinterpreting the same sample at a new period frequency
   multiplies the annualized volatility by `√(p' / p)`, at positive frequencies `p` and `p'`.
 * `annualizedVol_scale`: scaling every return by `c ≥ 0` scales the annualized volatility
@@ -247,8 +247,8 @@ theorem annualizedVol_junk_of_p_nonpos {n : ℕ} {p : ℝ} (hp : p ≤ 0) (r : F
 
 /-- The sample Sharpe ratio equals `√p` times the population `sharpeRatio` evaluated at
 the sample's own mean and standard deviation: the sample statistic is the population
-formula applied to the sample estimates. At a zero-variance sample both sides are the junk
-`0`. -/
+formula applied to the sample estimates, at a nonempty sample (the shift identity the
+proof consumes needs `0 < n`). At a zero-variance sample both sides are the junk `0`. -/
 theorem sampleSharpe_eq_sharpeRatio_sample {n : ℕ} (r : Fin n → ℝ) (p r_f : ℝ) (hn : 0 < n) :
     sampleSharpe p r_f r =
       Real.sqrt p * sharpeRatio (sampleMeanReturn r) r_f (sampleStdReturn r) := by
