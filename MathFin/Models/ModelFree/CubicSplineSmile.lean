@@ -463,8 +463,8 @@ theorem momentMatrix_mulVec_eq_iff {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
 (strictly increasing nodes, values `q.value`), there is a moment sequence with natural ends
 `M 0 = M n = 0` for which adjacent pieces of `interpSpline` match in slope at every interior
 pillar, and it is the only one on `0, …, n`. Separately, each piece interpolates the data
-(`interpSpline_left_eq`, `interpSpline_right_eq`) and has second derivative `M i` at `x i` from
-the right and `M (i+1)` at `x (i+1)` from the left (`deriv_deriv_interpSpline_left`,
+(`interpSpline_left_eq`, `interpSpline_right_eq`) and has second derivative `M i` at `q.node i`
+from the right and `M (i+1)` at `q.node (i+1)` from the left (`deriv_deriv_interpSpline_left`,
 `deriv_deriv_interpSpline_right`); this theorem makes no `C²` claim. -/
 theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃ M : ℕ → ℝ, M 0 = 0 ∧ M n = 0 ∧
