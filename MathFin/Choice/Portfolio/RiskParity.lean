@@ -87,20 +87,20 @@ volatilities and any correlation `ρ`, a long-only budget portfolio `(w₁, w₂
 second factor is positive. -/
 theorem isRiskParity_two_iff {σ₁ σ₂ w₁ w₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂) (hw₁ : 0 < w₁)
     (hw₂ : 0 < w₂) (hsum : w₁ + w₂ = 1) (ρ : ℝ) :
-    IsRiskParity Finset.univ (covTwo σ₁ σ₂ ρ) ![w₁, w₂] ↔ w₁ = riskParityWeightTwo σ₁ σ₂ := by
-  have hRC : riskContribution Finset.univ (covTwo σ₁ σ₂ ρ) ![w₁, w₂] 0 -
-      riskContribution Finset.univ (covTwo σ₁ σ₂ ρ) ![w₁, w₂] 1 =
+    IsRiskParity (covTwo σ₁ σ₂ ρ) ![w₁, w₂] ↔ w₁ = riskParityWeightTwo σ₁ σ₂ := by
+  have hRC : riskContribution (covTwo σ₁ σ₂ ρ) ![w₁, w₂] 0 -
+      riskContribution (covTwo σ₁ σ₂ ρ) ![w₁, w₂] 1 =
       (w₁ * σ₁ - w₂ * σ₂) * (w₁ * σ₁ + w₂ * σ₂) := by
-    simp [riskContribution, marginalVariance, covTwo, Fin.sum_univ_two]
+    simp [riskContribution, Matrix.mulVec, dotProduct, covTwo, Fin.sum_univ_two]
     ring
   have hpos : w₁ * σ₁ + w₂ * σ₂ ≠ 0 := (add_pos (mul_pos hw₁ hσ₁) (mul_pos hw₂ hσ₂)).ne'
   rw [riskParityWeightTwo, eq_div_iff (add_pos hσ₁ hσ₂).ne']
   constructor
   · intro h
     have h0 := (mul_eq_zero.1 (hRC.symm.trans (sub_eq_zero.2
-      (h 0 (Finset.mem_univ _) 1 (Finset.mem_univ _))))).resolve_right hpos
+      (h 0 1)))).resolve_right hpos
     linear_combination h0 + σ₂ * hsum
-  · intro h i _ j _
+  · intro h i j
     have h01 := sub_eq_zero.1 (hRC.trans (by
       rw [show w₁ * σ₁ - w₂ * σ₂ = 0 by linear_combination h - σ₂ * hsum, zero_mul]))
     fin_cases i <;> fin_cases j

@@ -7,6 +7,7 @@ module
 
 public import MathFin.Init
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.Ring.RingNF
 
@@ -54,6 +55,8 @@ optimal risky portfolio, MSC 91G10, JEL G11
 
 namespace MathFin
 
+open Matrix
+
 /-- Two-asset tangent portfolio weight on asset 1.
 
 `w₁^T = (σ₂² r₁ − ρ σ₁ σ₂ r₂) / (σ₂² r₁ + σ₁² r₂ − ρ σ₁ σ₂ (r₁ + r₂))`. -/
@@ -83,23 +86,20 @@ For `N` risky assets, the tangent portfolio satisfies the cross-product FOC
 case above is the `i = 1, j = 2` instance written out. -/
 
 /-- **N-asset tangent portfolio cross-product FOC**: the marginal-variance
-vector `(Σw)_i = ∑_k Σ_{i,k} w_k` is parallel to the excess-return vector
+vector `Σw`, with entries `(Σw)_i = ∑_k Σ_{i,k} w_k`, is parallel to the excess-return vector
 `μ_excess`. -/
-def IsTangentPortfolioN {ι : Type*} (s : Finset ι) (μ_excess : ι → ℝ)
-    (Sg : ι → ι → ℝ) (w : ι → ℝ) : Prop :=
-  ∀ i ∈ s, ∀ j ∈ s,
-    μ_excess j * (∑ k ∈ s, Sg i k * w k) =
-      μ_excess i * (∑ k ∈ s, Sg j k * w k)
+def IsTangentPortfolioN {ι : Type*} [Fintype ι] (μ_excess : ι → ℝ) (Sg : Matrix ι ι ℝ)
+    (w : ι → ℝ) : Prop :=
+  ∀ i j, μ_excess j * (Sg *ᵥ w) i = μ_excess i * (Sg *ᵥ w) j
 
 /-- **Sufficient condition for tangency**: if `Σw = λ · μ_excess` for some
 scalar `λ`, then `w` is a tangent portfolio. Captures the matrix-inverse
-characterisation `w ∝ Σ⁻¹ · μ_excess` without requiring matrix machinery. -/
-theorem isTangent_of_proportional {ι : Type*} (s : Finset ι) (μ_excess : ι → ℝ)
-    (Sg : ι → ι → ℝ) (w : ι → ℝ) (lam : ℝ)
-    (h : ∀ i ∈ s, (∑ k ∈ s, Sg i k * w k) = lam * μ_excess i) :
-    IsTangentPortfolioN s μ_excess Sg w := by
-  intro i hi j hj
-  rw [h i hi, h j hj]
+characterisation `w ∝ Σ⁻¹ · μ_excess` without requiring a matrix inverse. -/
+theorem isTangent_of_proportional {ι : Type*} [Fintype ι] (μ_excess : ι → ℝ)
+    (Sg : Matrix ι ι ℝ) (w : ι → ℝ) (lam : ℝ) (h : ∀ i, (Sg *ᵥ w) i = lam * μ_excess i) :
+    IsTangentPortfolioN μ_excess Sg w := by
+  intro i j
+  rw [h i, h j]
   ring
 
 /-- **The two-asset FOC is the `N = 2` instance of `IsTangentPortfolioN`** — the
@@ -110,12 +110,11 @@ weights `![Dw, D(1−w)]` into the general cross-product FOC recovers exactly
 `tangentTwo_satisfies_FOC`. So the bespoke two-asset result is not a parallel
 tower: it is `IsTangentPortfolioN` written out. -/
 theorem tangentTwo_isTangentPortfolioN (r₁ r₂ σ₁ σ₂ ρ : ℝ) :
-    IsTangentPortfolioN (Finset.univ : Finset (Fin 2))
-      ![r₁, r₂]
-      (fun i j ↦ ![![σ₁ ^ 2, ρ * σ₁ * σ₂], ![ρ * σ₁ * σ₂, σ₂ ^ 2]] i j)
+    IsTangentPortfolioN ![r₁, r₂] !![σ₁ ^ 2, ρ * σ₁ * σ₂; ρ * σ₁ * σ₂, σ₂ ^ 2]
       ![σ₂ ^ 2 * r₁ - ρ * σ₁ * σ₂ * r₂, σ₁ ^ 2 * r₂ - ρ * σ₁ * σ₂ * r₁] := by
-  intro i _ j _
+  intro i j
   fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+      Matrix.cons_val_one] <;> ring
 
 end MathFin

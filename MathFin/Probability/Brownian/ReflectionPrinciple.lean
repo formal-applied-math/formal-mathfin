@@ -12,9 +12,11 @@ public import BrownianMotion.Gaussian.BrownianMotion
 /-!
 # The reflection principle for Brownian motion
 
-For a Brownian motion `B` and levels `a > 0`,
+For a Brownian motion `B`, levels `a > 0` and endpoints `x ≤ a`,
 
-  `P(B_s ≥ a for some s ∈ [0, t]) = 2 · P(B_t ≥ a)`.
+  `P(B_s ≥ a for some s ∈ [0, t], B_t < x) = P(B_t > 2a − x)`,
+
+and, at `x = a`, `P(B_s ≥ a for some s ∈ [0, t]) = 2 · P(B_t ≥ a)`.
 
 The proof is the reflection argument on a grid of mesh `τ = t/n`, then a limit as `n → ∞`; it
 needs only the simple Markov property at *fixed* grid times (`shift_indep_natural`) and the
@@ -26,21 +28,26 @@ their union is the grid event `H_n = {max_{k ≤ n} S_k ≥ a}`. The increment `
 independent of `E_k` and symmetric, so `P(F ∩ {Z_k < −c}) = P(F ∩ {Z_k > c})` for every
 `F ∈ 𝓕_{kτ}` (`BrownianReflection.measure_inter_increment_lt_neg_eq`).
 
-* *Upper bound.* On `E_k`, `S_k ≥ a`, so `{S_n < a} ⊆ {Z_k < 0}`, and reflecting,
-  `P(E_k ∩ {S_n < a}) ≤ P(E_k ∩ {Z_k > 0}) ≤ P(E_k ∩ {S_n > a})`. Summing over the disjoint
-  `E_k`: `P(H_n) ≤ P(S_n ≥ a) + P(S_n > a)`.
+* *Upper bound.* On `E_k ∩ {S_n < x}`, `S_k ≥ a`, so `Z_k < −(a − x)`; reflecting,
+  `P(E_k ∩ {S_n < x}) ≤ P(E_k ∩ {Z_k > a − x}) ≤ P(E_k ∩ {S_n > 2a − x})`. Summing over the
+  disjoint `E_k`: `P(H_n ∩ {S_n < x}) ≤ P(S_n > 2a − x)`.
 * *Lower bound.* The overshoot `S_k − a` at the first passage is at most `δ` unless some grid
   increment exceeds `δ`, an event of probability at most `n · 3τ²/δ⁴ = 3t²/(nδ⁴) → 0` by Markov's
-  inequality for the fourth moment. On the good event, reflecting at `δ` gives
-  `P(S_n ≥ a) + P(S_n > a + 2δ) ≤ P(H_n) + P(bad)`.
+  inequality for the fourth moment. On the good event, if `S_n > 2a − x + 2δ` then
+  `Z_k > a − x + δ`, and reflecting gives `S_n < x`:
+  `P(S_n > 2a − x + 2δ) ≤ P(H_n ∩ {S_n < x}) + P(bad)`.
 
 By continuity, every strict crossing on `[0, t]` is detected on all sufficiently fine grids.
-The absence of atoms of the Gaussian law removes the level shifts `ε, δ`.
+The absence of atoms of the Gaussian law removes the level shifts `ε, δ`. The marginal law of the
+running maximum is the case `x = a`, since `{B_t ≥ a}` lies inside the crossing event.
 
 ## Main results
 
-* `measure_exists_grid_le`: the grid inequality `P(H_n) ≤ P(S_n ≥ a) + P(S_n > a)`
-* `measure_ge_add_le`: the grid inequality `P(S_n ≥ a) + P(S_n > a + 2δ) ≤ P(H_n) + P(bad)`
+* `measure_exists_grid_inter_lt_le`: the grid inequality
+  `P(H_n ∩ {S_n < x}) ≤ P(S_n > 2a − x)`
+* `measure_lt_add_le`: the grid inequality `P(S_n > 2a − x + 2δ) ≤ P(H_n ∩ {S_n < x}) + P(bad)`
+* `ProbabilityTheory.IsBrownianReal.reflection_inter_lt`: the joint reflection identity
+  `P(∃ s ≤ t, a ≤ B_s, B_t < x) = P(2a − x < B_t)` for `a > 0`, `x ≤ a`
 * `ProbabilityTheory.IsBrownianReal.reflection_principle`: the reflection principle
   `P(∃ s ≤ t, a ≤ B_s) = 2 · P(a ≤ B_t)` for `a > 0`
 
@@ -219,51 +226,47 @@ open BrownianReflection
 
 section Discrete
 
-/-- **The grid inequality (Lévy).** `P(max_{k ≤ n} X (kτ) ≥ a) ≤ P(X (nτ) ≥ a) + P(X (nτ) > a)`. -/
-theorem measure_exists_grid_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (X t))
-    (τ : ℝ≥0) (n : ℕ) (a : ℝ) :
-    P {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
-      ≤ P {ω | a ≤ X ((n : ℝ≥0) * τ) ω} + P {ω | a < X ((n : ℝ≥0) * τ) ω} := by
-  have hG₁ : MeasurableSet {ω | a ≤ X ((n : ℝ≥0) * τ) ω} := measurableSet_le measurable_const (hm _)
-  have hG₂ : MeasurableSet {ω | a < X ((n : ℝ≥0) * τ) ω} := measurableSet_lt measurable_const (hm _)
-  have hk : ∀ k ∈ Finset.range (n + 1), P (firstHit X τ a k)
-      ≤ P (firstHit X τ a k ∩ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-        + P (firstHit X τ a k ∩ {ω | a < X ((n : ℝ≥0) * τ) ω}) := by
+/-- **The grid inequality (Lévy), with the endpoint.** Reflecting the future increment at the
+first grid passage of `a` gives
+`P(max_{k ≤ n} X (kτ) ≥ a, X (nτ) < x) ≤ P(X (nτ) > 2a − x)`. -/
+theorem measure_exists_grid_inter_lt_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (X t))
+    (τ : ℝ≥0) (n : ℕ) (a x : ℝ) :
+    P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} ∩ {ω | X ((n : ℝ≥0) * τ) ω < x})
+      ≤ P {ω | 2 * a - x < X ((n : ℝ≥0) * τ) ω} := by
+  have hG : MeasurableSet {ω | 2 * a - x < X ((n : ℝ≥0) * τ) ω} :=
+    measurableSet_lt measurable_const (hm _)
+  have hk : ∀ k ∈ Finset.range (n + 1),
+      P (firstHit X τ a k ∩ {ω | X ((n : ℝ≥0) * τ) ω < x})
+        ≤ P (firstHit X τ a k ∩ {ω | 2 * a - x < X ((n : ℝ≥0) * τ) ω}) := by
     intro k hkn
     have hkn' : k ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hkn)
-    calc P (firstHit X τ a k)
-        ≤ P (firstHit X τ a k ∩ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-          + P (firstHit X τ a k \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω}) :=
-          measure_le_inter_add_sdiff _ _ _
+    calc P (firstHit X τ a k ∩ {ω | X ((n : ℝ≥0) * τ) ω < x})
+        ≤ P (firstHit X τ a k
+            ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x)}) := by
+          refine measure_mono fun ω ⟨hE, hG⟩ ↦ ⟨hE, ?_⟩
+          have h1 : X ((n : ℝ≥0) * τ) ω < x := hG
+          have h2 := (mem_firstHit.1 hE).2
+          show X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x)
+          linarith
+      _ = P (firstHit X τ a k
+            ∩ {ω | a - x < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω}) :=
+          measure_inter_grid_increment_lt_neg_eq hX hm τ hkn'
+            (measurableSet_natural_firstHit hm τ a k) (a - x)
       _ ≤ _ := by
-          refine add_le_add le_rfl ?_
-          calc P (firstHit X τ a k \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-              ≤ P (firstHit X τ a k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -0}) := by
-                refine measure_mono fun ω ⟨hE, hG⟩ ↦ ⟨hE, ?_⟩
-                have h1 : ¬ a ≤ X ((n : ℝ≥0) * τ) ω := hG
-                have h2 := (mem_firstHit.1 hE).2
-                show X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -0
-                rw [neg_zero]
-                linarith [not_le.1 h1]
-            _ = P (firstHit X τ a k ∩ {ω | 0 < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω}) :=
-                measure_inter_grid_increment_lt_neg_eq hX hm τ hkn'
-                  (measurableSet_natural_firstHit hm τ a k) 0
-            _ ≤ P (firstHit X τ a k ∩ {ω | a < X ((n : ℝ≥0) * τ) ω}) := by
-                refine measure_mono fun ω ⟨hE, hZ⟩ ↦ ⟨hE, ?_⟩
-                have h2 := (mem_firstHit.1 hE).2
-                have hZ' : 0 < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω := hZ
-                show a < X ((n : ℝ≥0) * τ) ω
-                linarith
-  calc P {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
-      = P (⋃ k ∈ Finset.range (n + 1), firstHit X τ a k) := by rw [biUnion_firstHit]
-    _ ≤ ∑ k ∈ Finset.range (n + 1), P (firstHit X τ a k) := measure_biUnion_finset_le _ _
+          refine measure_mono fun ω ⟨hE, hZ⟩ ↦ ⟨hE, ?_⟩
+          have h2 := (mem_firstHit.1 hE).2
+          have hZ' : a - x < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω := hZ
+          show 2 * a - x < X ((n : ℝ≥0) * τ) ω
+          linarith
+  calc P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} ∩ {ω | X ((n : ℝ≥0) * τ) ω < x})
+      = P (⋃ k ∈ Finset.range (n + 1),
+          firstHit X τ a k ∩ {ω | X ((n : ℝ≥0) * τ) ω < x}) := by
+        rw [← biUnion_firstHit (X := X) τ a n, Set.iUnion₂_inter]
+    _ ≤ ∑ k ∈ Finset.range (n + 1), P (firstHit X τ a k ∩ {ω | X ((n : ℝ≥0) * τ) ω < x}) :=
+        measure_biUnion_finset_le _ _
     _ ≤ ∑ k ∈ Finset.range (n + 1),
-          (P (firstHit X τ a k ∩ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-            + P (firstHit X τ a k ∩ {ω | a < X ((n : ℝ≥0) * τ) ω})) := Finset.sum_le_sum hk
-    _ = ∑ k ∈ Finset.range (n + 1), P (firstHit X τ a k ∩ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-          + ∑ k ∈ Finset.range (n + 1), P (firstHit X τ a k ∩ {ω | a < X ((n : ℝ≥0) * τ) ω}) :=
-        Finset.sum_add_distrib
-    _ ≤ _ := add_le_add (sum_firstHit_inter_le hm τ a n hG₁) (sum_firstHit_inter_le hm τ a n hG₂)
+          P (firstHit X τ a k ∩ {ω | 2 * a - x < X ((n : ℝ≥0) * τ) ω}) := Finset.sum_le_sum hk
+    _ ≤ _ := sum_firstHit_inter_le hm τ a n hG
 
 /-- The probability that some grid increment exceeds `δ`, or the path starts above `a`, is at
 most `n · 3τ²/δ⁴`. -/
@@ -304,16 +307,16 @@ lemma BrownianReflection.measure_large_grid_increment_le (hX : IsPreBrownianReal
     _ = n * ENNReal.ofReal (3 * (τ : ℝ) ^ 2 / δ ^ 4) := by
         rw [zero_add, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
-/-- **The overshoot grid inequality.** At the first grid passage of `a > 0` the overshoot is at
-most `δ` unless some grid increment exceeds `δ`; reflecting at `δ` gives
-`P(X (nτ) ≥ a) + P(X (nτ) > a + 2δ) ≤ P(max_{k ≤ n} X (kτ) ≥ a) + n · 3τ²/δ⁴`. -/
-theorem measure_ge_add_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (X t))
-    (τ : ℝ≥0) (n : ℕ) {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
-    P {ω | a ≤ X ((n : ℝ≥0) * τ) ω} + P {ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω}
-      ≤ P {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
+/-- **The overshoot grid inequality, with the endpoint.** At the first grid passage of `a > 0`
+the overshoot is at most `δ` unless some grid increment exceeds `δ`; reflecting at `δ` gives, for
+`x ≤ a`,
+`P(X (nτ) > 2a − x + 2δ) ≤ P(max_{k ≤ n} X (kτ) ≥ a, X (nτ) < x) + n · 3τ²/δ⁴`. -/
+theorem measure_lt_add_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (X t))
+    (τ : ℝ≥0) (n : ℕ) {a x δ : ℝ} (ha : 0 < a) (hx : x ≤ a) (hδ : 0 < δ) :
+    P {ω | 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω}
+      ≤ P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} ∩ {ω | X ((n : ℝ≥0) * τ) ω < x})
         + n * ENNReal.ofReal (3 * (τ : ℝ) ^ 2 / δ ^ 4) := by
   classical
-  have hG₁ : MeasurableSet {ω | a ≤ X ((n : ℝ≥0) * τ) ω} := measurableSet_le measurable_const (hm _)
   -- the sets `W k`: first passage at `k` with overshoot at most `δ`
   let W : ℕ → Set Ω := fun k ↦ firstHit X τ a k ∩ X ((k : ℝ≥0) * τ) ⁻¹' Set.Iic (a + δ)
   have hWn : ∀ k : ℕ, MeasurableSet[Filtration.natural X (fun u ↦ (hm u).stronglyMeasurable)
@@ -328,21 +331,12 @@ theorem measure_ge_add_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (
   let Bad : Set Ω := {ω | a ≤ X (((0 : ℕ) : ℝ≥0) * τ) ω}
     ∪ ⋃ j ∈ Finset.range n,
       {ω | δ < X (((j + 1 : ℕ) : ℝ≥0) * τ) ω - X ((j : ℝ≥0) * τ) ω}
-  -- (1) `P H = P G₁ + P (H \ G₁)`
-  have hdecomp : P {ω | a ≤ X ((n : ℝ≥0) * τ) ω}
-      + P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})
-      = P {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} := by
-    have h := measure_inter_add_sdiff
-      {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} (μ := P) hG₁
-    have hsub : {ω | a ≤ X ((n : ℝ≥0) * τ) ω} ⊆ {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} :=
-      fun _ hω ↦ ⟨n, le_rfl, hω⟩
-    rwa [Set.inter_eq_right.2 hsub] at h
-  -- (2) reflected pieces fit inside `H \ G₁`
+  -- (1) the reflected pieces fit inside the target event
   have hRefl : ∑ k ∈ Finset.range (n + 1),
-        P (W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -δ})
-      ≤ P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω}) := by
+        P (W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x + δ)})
+      ≤ P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} ∩ {ω | X ((n : ℝ≥0) * τ) ω < x}) := by
     refine (measure_biUnion_firstHit (f := fun k ↦
-        W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -δ})
+        W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x + δ)})
       (fun k ↦ Set.inter_subset_left.trans (hWE k))
       (fun k ↦ (hW k).inter
         (measurableSet_lt ((hm _).sub (hm _)) measurable_const)) n).symm.trans_le ?_
@@ -350,18 +344,16 @@ theorem measure_ge_add_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (
     rintro ω ⟨⟨hE, hle⟩, hZ⟩
     have hE' := mem_firstHit.1 hE
     have hle' : X ((k : ℝ≥0) * τ) ω ≤ a + δ := hle
-    have hZ' : X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -δ := hZ
-    refine ⟨?_, ?_⟩
-    · exact ⟨k, Nat.lt_succ_iff.1 (Finset.mem_range.1 hk), hE'.2⟩
-    · show ¬ a ≤ X ((n : ℝ≥0) * τ) ω
-      intro h
-      linarith
-  -- (3) the unreflected pieces cover the good part of `G₂`
-  have hCover : {ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad
+    have hZ' : X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x + δ) := hZ
+    refine ⟨⟨k, Nat.lt_succ_iff.1 (Finset.mem_range.1 hk), hE'.2⟩, ?_⟩
+    show X ((n : ℝ≥0) * τ) ω < x
+    linarith
+  -- (2) the unreflected pieces cover the good part of the event
+  have hCover : {ω | 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad
       ⊆ ⋃ k ∈ Finset.range (n + 1),
-        W k ∩ {ω | δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω} := by
+        W k ∩ {ω | a - x + δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω} := by
     intro ω ⟨hG, hB⟩
-    have hG' : a + 2 * δ < X ((n : ℝ≥0) * τ) ω := hG
+    have hG' : 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω := hG
     have hS0 : X (((0 : ℕ) : ℝ≥0) * τ) ω < a := by
       by_contra h
       exact hB ((Set.mem_union _ _ _).2 (Or.inl (not_lt.1 h)))
@@ -378,45 +370,38 @@ theorem measure_ge_add_le (hX : IsPreBrownianReal X P) (hm : ∀ t, Measurable (
     · exact absurd hk_spec (not_le.2 hS0)
     · have hSj := hk_min j (Nat.lt_succ_self j)
       have hincj := hinc j (Nat.lt_of_succ_le hkn)
+      have hle : X (((j + 1 : ℕ) : ℝ≥0) * τ) ω ≤ a + δ := by linarith
       refine Set.mem_iUnion₂.2 ⟨j + 1, Finset.mem_range.2 (Nat.lt_succ_of_le hkn),
-        ⟨⟨mem_firstHit.2 ⟨hk_min, hk_spec⟩, ?_⟩, ?_⟩⟩
-      · show X (((j + 1 : ℕ) : ℝ≥0) * τ) ω ≤ a + δ
-        linarith
-      · show δ < X ((n : ℝ≥0) * τ) ω - X (((j + 1 : ℕ) : ℝ≥0) * τ) ω
-        linarith
-  -- (4) assemble
-  have hG₂ : P {ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω}
-      ≤ P Bad + P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
-        \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω}) := by
-    calc P {ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω}
-        ≤ P Bad + P ({ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad) := by
-          refine (measure_mono (t := Bad ∪ ({ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad))
-            ?_).trans (measure_union_le _ _)
-          intro ω hω
-          by_cases hb : ω ∈ Bad
-          · exact Or.inl hb
-          · exact Or.inr ⟨hω, hb⟩
-      _ ≤ P Bad + ∑ k ∈ Finset.range (n + 1),
-            P (W k ∩ {ω | δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω}) := by
-          refine add_le_add le_rfl ?_
-          refine (measure_mono hCover).trans ?_
-          exact (measure_biUnion_firstHit (f := fun k ↦
-              W k ∩ {ω | δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω})
-            (fun k ↦ Set.inter_subset_left.trans (hWE k))
-            (fun k ↦ (hW k).inter (measurableSet_lt measurable_const ((hm _).sub (hm _)))) n).le
-      _ = P Bad + ∑ k ∈ Finset.range (n + 1),
-            P (W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -δ}) := by
-          congr 1
-          refine Finset.sum_congr rfl fun k hk ↦ ?_
-          exact (measure_inter_grid_increment_lt_neg_eq hX hm τ
-            (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)) (hWn k) δ).symm
-      _ ≤ _ := add_le_add le_rfl hRefl
-  calc P {ω | a ≤ X ((n : ℝ≥0) * τ) ω} + P {ω | a + 2 * δ < X ((n : ℝ≥0) * τ) ω}
-      ≤ P {ω | a ≤ X ((n : ℝ≥0) * τ) ω} + (P Bad + P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
-        \ {ω | a ≤ X ((n : ℝ≥0) * τ) ω})) := add_le_add le_rfl hG₂
-    _ = P {ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω} + P Bad := by
-        rw [add_left_comm, hdecomp, add_comm]
-    _ ≤ _ := add_le_add le_rfl (measure_large_grid_increment_le hX τ n ha hδ)
+        ⟨⟨mem_firstHit.2 ⟨hk_min, hk_spec⟩, hle⟩, ?_⟩⟩
+      show a - x + δ < X ((n : ℝ≥0) * τ) ω - X (((j + 1 : ℕ) : ℝ≥0) * τ) ω
+      linarith
+  -- (3) assemble
+  calc P {ω | 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω}
+      ≤ P Bad + P ({ω | 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad) := by
+        refine (measure_mono (t := Bad ∪ ({ω | 2 * a - x + 2 * δ < X ((n : ℝ≥0) * τ) ω} \ Bad))
+          ?_).trans (measure_union_le _ _)
+        intro ω hω
+        by_cases hb : ω ∈ Bad
+        · exact Or.inl hb
+        · exact Or.inr ⟨hω, hb⟩
+    _ ≤ P Bad + ∑ k ∈ Finset.range (n + 1),
+          P (W k ∩ {ω | a - x + δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω}) := by
+        refine add_le_add le_rfl ((measure_mono hCover).trans ?_)
+        exact (measure_biUnion_firstHit (f := fun k ↦
+            W k ∩ {ω | a - x + δ < X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω})
+          (fun k ↦ Set.inter_subset_left.trans (hWE k))
+          (fun k ↦ (hW k).inter (measurableSet_lt measurable_const ((hm _).sub (hm _)))) n).le
+    _ = P Bad + ∑ k ∈ Finset.range (n + 1),
+          P (W k ∩ {ω | X ((n : ℝ≥0) * τ) ω - X ((k : ℝ≥0) * τ) ω < -(a - x + δ)}) := by
+        congr 1
+        refine Finset.sum_congr rfl fun k hk ↦ ?_
+        exact (measure_inter_grid_increment_lt_neg_eq hX hm τ
+          (Nat.lt_succ_iff.1 (Finset.mem_range.1 hk)) (hWn k) (a - x + δ)).symm
+    _ ≤ P Bad + P ({ω | ∃ k ≤ n, a ≤ X ((k : ℝ≥0) * τ) ω}
+          ∩ {ω | X ((n : ℝ≥0) * τ) ω < x}) := add_le_add le_rfl hRefl
+    _ ≤ _ := by
+        rw [add_comm]
+        exact add_le_add le_rfl (measure_large_grid_increment_le hX τ n ha hδ)
 
 end Discrete
 
@@ -484,57 +469,58 @@ lemma BrownianReflection.measure_level_eq_zero_of_pos (hX : IsPreBrownianReal X 
     exact ((hX.hasLaw_eval t).measure_eq (p := fun x ↦ x = a) (measurableSet_singleton a)).trans
       (measure_singleton a)
 
-/-- **Upper bound for the maximum over `[0, t]`.** For a Brownian motion with measurable sections,
-`P(∃ s ≤ t, b < B_s) ≤ 2 P(b ≤ B_t)`. -/
-lemma BrownianReflection.measure_strict_crossing_le (hB : IsBrownianReal X P)
-    (hm : ∀ t, Measurable (X t))
-    (t : ℝ≥0) (b : ℝ) :
-    P {ω | ∃ s : ℝ≥0, s ≤ t ∧ b < X s ω} ≤ 2 * P {ω | b ≤ X t ω} := by
-  let H : ℕ → Set Ω := fun m ↦ {ω | ∃ k ≤ m + 1, b ≤ X ((k : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0))) ω}
+/-- **Upper bound for the maximum over `[0, t]`, with the endpoint.** For a Brownian motion with
+measurable sections, `P(∃ s ≤ t, b < B_s, B_t < x) ≤ P(2b − x < B_t)`. -/
+lemma BrownianReflection.measure_strict_crossing_inter_le (hB : IsBrownianReal X P)
+    (hm : ∀ t, Measurable (X t)) (t : ℝ≥0) (b x : ℝ) :
+    P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ b < X s ω} ∩ {ω | X t ω < x})
+      ≤ P {ω | 2 * b - x < X t ω} := by
+  let H : ℕ → Set Ω := fun m ↦
+    {ω | ∃ k ≤ m + 1, b ≤ X ((k : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0))) ω} ∩ {ω | X t ω < x}
   let F : ℕ → Set Ω := fun N ↦ ⋂ m ≥ N, H m
-  have hH : ∀ m, P (H m) ≤ 2 * P {ω | b ≤ X t ω} := by
+  have hH : ∀ m, P (H m) ≤ P {ω | 2 * b - x < X t ω} := by
     intro m
     have hn : ((m + 1 : ℕ) : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero m)
-    have h := measure_exists_grid_le hB.toIsPreBrownianReal hm (t / ((m + 1 : ℕ) : ℝ≥0)) (m + 1) b
+    have h := measure_exists_grid_inter_lt_le hB.toIsPreBrownianReal hm
+      (t / ((m + 1 : ℕ) : ℝ≥0)) (m + 1) b x
     rw [mul_div_cancel₀ t hn] at h
-    refine h.trans ?_
-    rw [two_mul]
-    exact add_le_add le_rfl (measure_mono fun ω hω ↦ (show b < X t ω from hω).le)
+    exact h
   have hmono : Monotone F := fun N N' hNN' ω hω ↦ by
     simp only [F, Set.mem_iInter] at hω ⊢
     exact fun m hm ↦ hω m (hNN'.trans hm)
-  have hL : P (⋃ N, F N) ≤ 2 * P {ω | b ≤ X t ω} := by
+  have hL : P (⋃ N, F N) ≤ P {ω | 2 * b - x < X t ω} := by
     rw [hmono.measure_iUnion]
     exact iSup_le fun N ↦ (measure_mono (Set.iInter₂_subset N le_rfl)).trans (hH N)
   refine (measure_mono_ae ?_).trans hL
-  filter_upwards [hB.cont] with ω hω ⟨s, hst, hb⟩
+  filter_upwards [hB.cont] with ω hω ⟨⟨s, hst, hb⟩, hG⟩
   obtain ⟨N, hN⟩ := eventually_exists_grid_ge_of_lt hω hst hb
-  exact Set.mem_iUnion.2 ⟨N, Set.mem_iInter₂.2 fun m hm ↦ hN m hm⟩
+  exact Set.mem_iUnion.2 ⟨N, Set.mem_iInter₂.2 fun m hm ↦ ⟨hN m hm, hG⟩⟩
 
-/-- **Lower bound for the maximum over `[0, t]`.** For a pre-Brownian motion with measurable
-sections and `a > 0`, `P(a ≤ B_t) + P(a < B_t) ≤ P(∃ s ≤ t, a ≤ B_s)`. -/
-lemma BrownianReflection.measure_add_le_crossing (hX : IsPreBrownianReal X P)
-    (hm : ∀ t, Measurable (X t))
-    (t : ℝ≥0) {a : ℝ} (ha : 0 < a) :
-    P {ω | a ≤ X t ω} + P {ω | a < X t ω} ≤ P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} := by
+/-- **Lower bound for the maximum over `[0, t]`, with the endpoint.** For a pre-Brownian motion
+with measurable sections, `a > 0` and `x ≤ a`,
+`P(2a − x < B_t) ≤ P(∃ s ≤ t, a ≤ B_s, B_t < x)`. -/
+lemma BrownianReflection.measure_lt_le_crossing_inter (hX : IsPreBrownianReal X P)
+    (hm : ∀ t, Measurable (X t)) (t : ℝ≥0) {a x : ℝ} (ha : 0 < a) (hx : x ≤ a) :
+    P {ω | 2 * a - x < X t ω}
+      ≤ P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x}) := by
   -- first, for each `δ > 0`, the grid inequality in the limit `n → ∞`
-  have hδ : ∀ δ : ℝ, 0 < δ →
-      P {ω | a ≤ X t ω} + P {ω | a + 2 * δ < X t ω} ≤ P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} := by
+  have hδ : ∀ δ : ℝ, 0 < δ → P {ω | 2 * a - x + 2 * δ < X t ω}
+      ≤ P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x}) := by
     intro δ hδ
-    have hbound : ∀ m : ℕ, P {ω | a ≤ X t ω} + P {ω | a + 2 * δ < X t ω}
-        ≤ P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω}
+    have hbound : ∀ m : ℕ, P {ω | 2 * a - x + 2 * δ < X t ω}
+        ≤ P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x})
           + ENNReal.ofReal (3 * (t : ℝ) ^ 2 / δ ^ 4 * (1 / ((m : ℝ) + 1))) := by
       intro m
       have hn : ((m + 1 : ℕ) : ℝ≥0) ≠ 0 := Nat.cast_ne_zero.2 (Nat.succ_ne_zero m)
-      have h := measure_ge_add_le hX hm (t / ((m + 1 : ℕ) : ℝ≥0)) (m + 1) ha hδ
+      have h := measure_lt_add_le hX hm (t / ((m + 1 : ℕ) : ℝ≥0)) (m + 1) ha hx hδ
       rw [mul_div_cancel₀ t hn] at h
       refine h.trans (add_le_add ?_ ?_)
-      · exact measure_mono fun ω ⟨k, hk, hak⟩ ↦
-          ⟨(k : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0)), by
+      · exact measure_mono fun ω ⟨⟨k, hk, hak⟩, hG⟩ ↦
+          ⟨⟨(k : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0)), by
             calc (k : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0))
                 ≤ ((m + 1 : ℕ) : ℝ≥0) * (t / ((m + 1 : ℕ) : ℝ≥0)) :=
                   mul_le_mul_of_nonneg_right (Nat.cast_le.2 hk) zero_le
-              _ = t := mul_div_cancel₀ t hn, hak⟩
+              _ = t := mul_div_cancel₀ t hn, hak⟩, hG⟩
       · rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
         refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
         push_cast
@@ -545,18 +531,17 @@ lemma BrownianReflection.measure_add_le_crossing (hX : IsPreBrownianReal X P)
         (3 * (t : ℝ) ^ 2 / δ ^ 4)
     have h1 := ENNReal.tendsto_ofReal h0
     rw [ENNReal.ofReal_zero] at h1
-    have h2 : Tendsto (fun m : ℕ ↦ P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω}
-        + ENNReal.ofReal (3 * (t : ℝ) ^ 2 / δ ^ 4 * (1 / ((m : ℝ) + 1)))) atTop
-        (𝓝 (P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} + 0)) := tendsto_const_nhds.add h1
+    have h2 := tendsto_const_nhds (x := P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω}
+      ∩ {ω | X t ω < x})) |>.add h1
     rw [add_zero] at h2
     exact ge_of_tendsto' h2 hbound
   -- then `δ ↓ 0`
-  let C : ℕ → Set Ω := fun j ↦ {ω | a + 2 * (1 / ((j : ℝ) + 1)) < X t ω}
+  let C : ℕ → Set Ω := fun j ↦ {ω | 2 * a - x + 2 * (1 / ((j : ℝ) + 1)) < X t ω}
   have hCmono : Monotone C := fun i j hij ω hω ↦ by
     have : (1 : ℝ) / ((j : ℝ) + 1) ≤ 1 / ((i : ℝ) + 1) :=
       one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hij 1)
-    exact lt_of_le_of_lt (by linarith) (show a + 2 * (1 / ((i : ℝ) + 1)) < X t ω from hω)
-  have hCunion : (⋃ j, C j) = {ω | a < X t ω} := by
+    exact lt_of_le_of_lt (by linarith) (show 2 * a - x + 2 * (1 / ((i : ℝ) + 1)) < X t ω from hω)
+  have hCunion : (⋃ j, C j) = {ω | 2 * a - x < X t ω} := by
     ext ω
     simp only [C, Set.mem_iUnion, Set.mem_setOf_eq]
     constructor
@@ -564,81 +549,124 @@ lemma BrownianReflection.measure_add_le_crossing (hX : IsPreBrownianReal X P)
       have : (0 : ℝ) < 1 / ((j : ℝ) + 1) := by positivity
       linarith
     · intro hω
-      obtain ⟨j, hj⟩ := exists_nat_one_div_lt (show 0 < (X t ω - a) / 2 by linarith)
+      obtain ⟨j, hj⟩ := exists_nat_one_div_lt (show 0 < (X t ω - (2 * a - x)) / 2 by linarith)
       exact ⟨j, by linarith⟩
-  have hsup : P {ω | a ≤ X t ω} + P {ω | a < X t ω}
-      = ⨆ j, (P {ω | a ≤ X t ω} + P (C j)) := by
-    rw [← hCunion, hCmono.measure_iUnion, ENNReal.add_iSup]
-  rw [hsup]
+  rw [← hCunion, hCmono.measure_iUnion]
   exact iSup_le fun j ↦ hδ _ (by positivity)
 
 end Limit
 
 section Main
 
-/-- **The reflection principle, for sections that are measurable.** -/
-theorem BrownianReflection.reflection_of_measurable (hB : IsBrownianReal X P)
-    (hm : ∀ t, Measurable (X t)) {t : ℝ≥0} {a : ℝ} (ha : 0 < a) :
-    P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} = 2 * P {ω | a ≤ X t ω} := by
+/-- The probability that a pre-Brownian motion sits at a level `a` at time `t` is zero when
+`a > 0`; hence `P(a ≤ B_t) = P(a < B_t)`. -/
+lemma BrownianReflection.measure_Ici_eq_Ioi_of_pos (hX : IsPreBrownianReal X P) (t : ℝ≥0)
+    {a : ℝ} (ha : 0 < a) : P {ω | a ≤ X t ω} = P {ω | a < X t ω} := by
+  refine le_antisymm ?_ (measure_mono fun ω hω ↦ (show a < X t ω from hω).le)
+  calc P {ω | a ≤ X t ω} ≤ P ({ω | a < X t ω} ∪ {ω | X t ω = a}) :=
+        measure_mono fun ω hω ↦ (lt_or_eq_of_le (show a ≤ X t ω from hω)).imp id Eq.symm
+    _ ≤ P {ω | a < X t ω} + P {ω | X t ω = a} := measure_union_le _ _
+    _ = P {ω | a < X t ω} := by rw [measure_level_eq_zero_of_pos hX t ha, add_zero]
+
+/-- **The joint reflection identity, for sections that are measurable.** -/
+theorem BrownianReflection.reflection_inter_of_measurable (hB : IsBrownianReal X P)
+    (hm : ∀ t, Measurable (X t)) {t : ℝ≥0} {a x : ℝ} (ha : 0 < a) (hx : x ≤ a) :
+    P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x}) = P {ω | 2 * a - x < X t ω} := by
   haveI : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
-  have hnull := measure_level_eq_zero_of_pos hB.toIsPreBrownianReal t ha
-  -- `P(a ≤ B_t) ≤ P(a < B_t)`, since `B_t = a` is null
-  have hge : P {ω | a ≤ X t ω} ≤ P {ω | a < X t ω} := by
-    calc P {ω | a ≤ X t ω} ≤ P ({ω | a < X t ω} ∪ {ω | X t ω = a}) :=
-          measure_mono fun ω hω ↦ (lt_or_eq_of_le (show a ≤ X t ω from hω)).imp id Eq.symm
-      _ ≤ P {ω | a < X t ω} + P {ω | X t ω = a} := measure_union_le _ _
-      _ = P {ω | a < X t ω} := by rw [hnull, add_zero]
+  have hnull := measure_level_eq_zero_of_pos hB.toIsPreBrownianReal t
+    (show 0 < 2 * a - x by linarith)
   apply le_antisymm
   · -- upper bound, shifting the level down by `1/(j+1)`
-    let D : ℕ → Set Ω := fun j ↦ {ω | a - 1 / ((j : ℝ) + 1) ≤ X t ω}
+    let D : ℕ → Set Ω := fun j ↦ {ω | 2 * (a - 1 / ((j : ℝ) + 1)) - x < X t ω}
     have hDanti : Antitone D := fun i j hij ω hω ↦ by
       have : (1 : ℝ) / ((j : ℝ) + 1) ≤ 1 / ((i : ℝ) + 1) :=
         one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hij 1)
-      exact le_trans (by linarith) (show a - 1 / ((j : ℝ) + 1) ≤ X t ω from hω)
-    have hDinter : (⋂ j, D j) = {ω | a ≤ X t ω} := by
+      exact lt_of_le_of_lt (by linarith)
+        (show 2 * (a - 1 / ((j : ℝ) + 1)) - x < X t ω from hω)
+    have hDinter : (⋂ j, D j) = {ω | 2 * a - x ≤ X t ω} := by
       ext ω
       simp only [D, Set.mem_iInter, Set.mem_setOf_eq]
       constructor
       · intro h
         by_contra hlt
-        obtain ⟨j, hj⟩ := exists_nat_one_div_lt (show 0 < a - X t ω by linarith [not_le.1 hlt])
+        obtain ⟨j, hj⟩ := exists_nat_one_div_lt
+          (show 0 < (2 * a - x - X t ω) / 2 by linarith [not_le.1 hlt])
         linarith [h j]
       · intro h j
         have : (0 : ℝ) < 1 / ((j : ℝ) + 1) := by positivity
         linarith
     have hDmeas : ∀ j, NullMeasurableSet (D j) P := fun j ↦
-      (measurableSet_le measurable_const (hm t)).nullMeasurableSet
+      (measurableSet_lt measurable_const (hm t)).nullMeasurableSet
     have hlim := tendsto_measure_iInter_atTop hDmeas hDanti ⟨0, measure_ne_top _ _⟩
-    rw [hDinter] at hlim
-    have hlim2 := ENNReal.Tendsto.const_mul (a := 2) hlim (Or.inr ENNReal.ofNat_ne_top)
-    refine ge_of_tendsto' hlim2 fun j ↦ ?_
-    refine le_trans ?_ (measure_strict_crossing_le hB hm t (a - 1 / ((j : ℝ) + 1)))
-    apply measure_mono
-    rintro ω ⟨s, hst, has⟩
-    refine ⟨s, hst, ?_⟩
+    rw [hDinter, measure_Ici_eq_Ioi_of_pos hB.toIsPreBrownianReal t
+      (show 0 < 2 * a - x by linarith)] at hlim
+    refine ge_of_tendsto' hlim fun j ↦ ?_
+    refine le_trans ?_ (measure_strict_crossing_inter_le hB hm t (a - 1 / ((j : ℝ) + 1)) x)
+    refine measure_mono fun ω ⟨⟨s, hst, has⟩, hG⟩ ↦ ⟨⟨s, hst, ?_⟩, hG⟩
     have : (0 : ℝ) < 1 / ((j : ℝ) + 1) := by positivity
-    linarith
-  · calc 2 * P {ω | a ≤ X t ω} = P {ω | a ≤ X t ω} + P {ω | a ≤ X t ω} := two_mul _
-      _ ≤ P {ω | a ≤ X t ω} + P {ω | a < X t ω} := add_le_add le_rfl hge
-      _ ≤ _ := measure_add_le_crossing hB.toIsPreBrownianReal hm t ha
+    show a - 1 / ((j : ℝ) + 1) < X s ω
+    linarith [show a ≤ X s ω from has]
+  · exact measure_lt_le_crossing_inter hB.toIsPreBrownianReal hm t ha hx
+
+/-- **The reflection principle, for sections that are measurable.** The case `x = a` of
+`reflection_inter_of_measurable`: a path that ends below `a` after touching it is the reflection
+of a path that ends above `a`. -/
+theorem BrownianReflection.reflection_of_measurable (hB : IsBrownianReal X P)
+    (hm : ∀ t, Measurable (X t)) {t : ℝ≥0} {a : ℝ} (ha : 0 < a) :
+    P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} = 2 * P {ω | a ≤ X t ω} := by
+  have hdiff : {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} \ {ω | X t ω < a} = {ω | a ≤ X t ω} := by
+    ext ω
+    simp only [Set.mem_diff, Set.mem_setOf_eq, not_lt]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨⟨t, le_rfl, h⟩, h⟩⟩
+  have h := measure_inter_add_diff
+    {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} (μ := P)
+    (measurableSet_lt (hm t) measurable_const : MeasurableSet {ω | X t ω < a})
+  have h2a : 2 * a - a = a := by ring
+  rw [hdiff, reflection_inter_of_measurable hB hm ha le_rfl, h2a] at h
+  rw [← h, ← measure_Ici_eq_Ioi_of_pos hB.toIsPreBrownianReal t ha, two_mul]
+
+/-- A Brownian motion has a modification with measurable sections that is again a Brownian motion
+and agrees with it almost surely on all paths. -/
+lemma BrownianReflection.exists_measurable_modification (hB : IsBrownianReal X P) :
+    ∃ Y : ℝ≥0 → Ω → ℝ, (∀ t, Measurable (Y t)) ∧ IsBrownianReal Y P
+      ∧ ∀ᵐ ω ∂P, ∀ t, Y t ω = X t ω :=
+  ⟨IsPreBrownianReal.mk X hB.toIsPreBrownianReal, fun t ↦ hB.toIsPreBrownianReal.measurable_mk t,
+    hB.toIsPreBrownianReal.isBrownianReal_mk, hB.mk_ae_forall_eq⟩
+
+/-- **The joint reflection identity** (Karatzas–Shreve, Prop. 2.8.1). For a Brownian motion `B`,
+a time `t`, a level `a > 0` and an endpoint `x ≤ a`,
+
+  `P(B_s ≥ a for some s ∈ [0, t], B_t < x) = P(B_t > 2a − x)`.
+
+The paths that touch `a` and end below `x` are the reflections, about `a` at the first passage, of
+the paths that end above `2a − x`. The grid argument of `MathFin.measure_exists_grid_inter_lt_le`
+and `MathFin.measure_lt_add_le` is the one of the reflection principle, with the endpoint
+constraint carried along. -/
+theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_inter_lt
+    (hB : IsBrownianReal X P) {t : ℝ≥0} {a x : ℝ} (ha : 0 < a) (hx : x ≤ a) :
+    P ({ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x}) = P {ω | 2 * a - x < X t ω} := by
+  obtain ⟨Y, hYm, hYB, hYX⟩ := exists_measurable_modification hB
+  have h1 : {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} ∩ {ω | X t ω < x}
+      =ᵐ[P] {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ Y s ω} ∩ {ω | Y t ω < x} := by
+    filter_upwards [hYX] with ω hω
+    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, hω]
+  have h2 : {ω | 2 * a - x < X t ω} =ᵐ[P] {ω | 2 * a - x < Y t ω} := by
+    filter_upwards [hYX] with ω hω
+    simp only [Set.mem_setOf_eq, hω]
+  rw [measure_congr h1, measure_congr h2]
+  exact reflection_inter_of_measurable hYB hYm ha hx
 
 /-- **The reflection principle** (Saporito, Theorem 5.1.7). For a Brownian motion `B`, a time
 `t` and a level `a > 0`,
 
   `P(B_s ≥ a for some s ∈ [0, t]) = 2 · P(B_t ≥ a)`.
 
-Only the independence and Gaussianity of the increments at fixed times are used, through the
-grid argument of `MathFin.measure_exists_grid_le` and `MathFin.measure_ge_add_le`; continuity of
-paths passes from the grid to `[0, t]`. -/
+It is the case `x = a` of the joint reflection identity `IsBrownianReal.reflection_inter_lt`. -/
 theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_principle
     (hB : IsBrownianReal X P) {t : ℝ≥0} {a : ℝ}
     (ha : 0 < a) :
     P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} = 2 * P {ω | a ≤ X t ω} := by
-  have hP := hB.toIsPreBrownianReal
-  obtain ⟨Y, hYm, hYB, hYX⟩ : ∃ Y : ℝ≥0 → Ω → ℝ, (∀ t, Measurable (Y t)) ∧ IsBrownianReal Y P
-      ∧ ∀ᵐ ω ∂P, ∀ t, Y t ω = X t ω :=
-    ⟨IsPreBrownianReal.mk X hP, fun t ↦ hP.measurable_mk t, hP.isBrownianReal_mk,
-      hB.mk_ae_forall_eq⟩
+  obtain ⟨Y, hYm, hYB, hYX⟩ := exists_measurable_modification hB
   have h1 : {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ X s ω} =ᵐ[P] {ω | ∃ s : ℝ≥0, s ≤ t ∧ a ≤ Y s ω} := by
     filter_upwards [hYX] with ω hω
     simp only [Set.mem_setOf_eq, hω]

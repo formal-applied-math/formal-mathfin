@@ -6,36 +6,29 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Choice.Portfolio.Markowitz
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # N-asset Markowitz portfolio variance (sum form)
 
-Closed-form algebraic identities for the n-asset portfolio variance as an
-explicit Finset double sum:
+The `n`-asset portfolio variance is Mathlib's matrix quadratic form `w ⬝ᵥ (Σ *ᵥ w)`, with `Σ` the
+covariance matrix; its marginal contributions are the entries of `Σ *ᵥ w`. This file unfolds it
+to the textbook double sum
 
-  `Var(w) = ∑_{i, j ∈ s} w_i · w_j · σ_{ij}`.
+  `Var(w) = ∑ᵢ ∑ⱼ wᵢ · wⱼ · σᵢⱼ`
 
-We avoid the matrix-algebra layer (`Matrix.mulVec`, `Matrix.PosDef`) and work
-directly with sums — this keeps the file lightweight while still covering the
-core textbook identities.
-
-## Main definitions
-
-* `portfolioVarN`: the `n`-asset portfolio variance `∑_{i,j ∈ s} wᵢ wⱼ σᵢⱼ`, a double sum over a
-  finite index set `s` against a kernel `σ`.
+(`dotProduct_mulVec_eq_sum`) and proves the core identities from there.
 
 ## Main results
 
-* `portfolioVarN_smul`: scaling `Var(c · w) = c² · Var(w)`.
-* `portfolioVarN_diag`: when `σ` is diagonal (`σ_{ij} = 0` for `i ≠ j`),
-  `Var(w) = ∑ w_i² · σ_{ii}`.
-* `portfolioVarN_equal_weights_iid`: equal-weights / iid case gives
+* `dotProduct_mulVec_eq_sum`: the quadratic form `w ⬝ᵥ (A *ᵥ w)` is the double sum
+  `∑ᵢ ∑ⱼ wᵢ wⱼ Aᵢⱼ`.
+* `smul_dotProduct_mulVec_smul`: scaling `Var(c · w) = c² · Var(w)`.
+* `dotProduct_mulVec_of_offDiag_eq_zero`: when `A` is diagonal (`Aᵢⱼ = 0` for `i ≠ j`),
+  `Var(w) = ∑ wᵢ² · Aᵢᵢ`.
+* `dotProduct_mulVec_const_of_diag`: equal-weights / iid case gives
   `Var(c · 1) = c² · n · σ²` (a diversification scaling identity).
-* `portfolioVarN_nonneg_of_psd`: if the kernel `σ` defines a non-negative
-  quadratic form, then `Var(w) ≥ 0`.
-* `portfolioVarN_two_asset_compat`: when the index set has cardinality 2,
-  the double sum is the two-asset `portfolioVarTwo` of `Markowitz.lean`.
 
 ## References
 
@@ -51,82 +44,45 @@ JEL G11
 
 namespace MathFin
 
-/-- N-asset portfolio variance: `Var(w) = ∑_{i,j} w_i · w_j · σ_{ij}`. -/
-noncomputable def portfolioVarN
-    {ι : Type*} (s : Finset ι) (w : ι → ℝ) (σ : ι → ι → ℝ) : ℝ :=
-  ∑ i ∈ s, ∑ j ∈ s, w i * w j * σ i j
+open Finset Matrix
+
+variable {ι : Type*} [Fintype ι]
+
+/-- **The quadratic form is the double sum**: `w ⬝ᵥ (A *ᵥ w) = ∑ᵢ ∑ⱼ wᵢ wⱼ Aᵢⱼ`, the textbook
+form of the `n`-asset portfolio variance `Var(w) = ∑ᵢⱼ wᵢ wⱼ σᵢⱼ`. -/
+lemma dotProduct_mulVec_eq_sum (A : Matrix ι ι ℝ) (w : ι → ℝ) :
+    w ⬝ᵥ (A *ᵥ w) = ∑ i, ∑ j, w i * w j * A i j := by
+  simp only [dotProduct, mulVec, mul_sum]
+  exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
 
 /-- **Quadratic scaling**: `Var(c · w) = c² · Var(w)`. -/
-lemma portfolioVarN_smul {ι : Type*} (s : Finset ι)
-    (w : ι → ℝ) (σ : ι → ι → ℝ) (c : ℝ) :
-    portfolioVarN s (fun i ↦ c * w i) σ = c ^ 2 * portfolioVarN s w σ := by
-  unfold portfolioVarN
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl ?_
-  intro i _
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl ?_
-  intro j _
+lemma smul_dotProduct_mulVec_smul (A : Matrix ι ι ℝ) (w : ι → ℝ) (c : ℝ) :
+    (c • w) ⬝ᵥ (A *ᵥ (c • w)) = c ^ 2 * (w ⬝ᵥ (A *ᵥ w)) := by
+  rw [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- **Diagonal covariance**: when `σ_{ij} = 0` for `i ≠ j`, the portfolio
-variance collapses to `∑ w_i² · σ_{ii}`. -/
-lemma portfolioVarN_diag {ι : Type*} (s : Finset ι)
-    (w : ι → ℝ) (σ : ι → ι → ℝ)
-    (h_diag : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → σ i j = 0) :
-    portfolioVarN s w σ = ∑ i ∈ s, w i ^ 2 * σ i i := by
+/-- **Diagonal covariance**: when `Aᵢⱼ = 0` for `i ≠ j`, the portfolio variance collapses to
+`∑ wᵢ² · Aᵢᵢ`. -/
+lemma dotProduct_mulVec_of_offDiag_eq_zero (A : Matrix ι ι ℝ) (w : ι → ℝ)
+    (h_diag : ∀ i j, i ≠ j → A i j = 0) :
+    w ⬝ᵥ (A *ᵥ w) = ∑ i, w i ^ 2 * A i i := by
   classical
-  unfold portfolioVarN
-  refine Finset.sum_congr rfl ?_
-  intro i hi
-  have h_inner : ∀ j ∈ s, w i * w j * σ i j =
-      if j = i then w i ^ 2 * σ i i else 0 := by
-    intro j hj
+  rw [dotProduct_mulVec_eq_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  have h_inner (j : ι) : w i * w j * A i j = if j = i then w i ^ 2 * A i i else 0 := by
     by_cases hij : j = i
     · subst hij; simp [sq]
-    · have : σ i j = 0 := h_diag i hi j hj (fun h ↦ hij h.symm)
-      rw [this]; simp [hij]
-  rw [Finset.sum_congr rfl h_inner]
-  rw [Finset.sum_ite_eq' s i]
-  simp [hi]
+    · rw [h_diag i j (Ne.symm hij)]; simp [hij]
+  rw [sum_congr rfl fun j _ ↦ h_inner j, sum_ite_eq' univ i]
+  simp
 
-/-- **Diversification under iid assets**: equal weights `c` across an index set
-`s` of cardinality `n`, with zero cross-covariances and common variance `σ²`,
-gives `Var(c · 1) = c² · n · σ²`. -/
-lemma portfolioVarN_equal_weights_iid {ι : Type*}
-    (s : Finset ι) (c σ_sq : ℝ)
-    (kernel : ι → ι → ℝ)
-    (h_diag : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → kernel i j = 0)
-    (h_var : ∀ i ∈ s, kernel i i = σ_sq) :
-    portfolioVarN s (fun _ ↦ c) kernel = c ^ 2 * s.card * σ_sq := by
-  rw [portfolioVarN_diag s _ kernel h_diag]
-  have h_eq : ∀ i ∈ s, c ^ 2 * kernel i i = c ^ 2 * σ_sq :=
-    fun i hi ↦ by rw [h_var i hi]
-  rw [Finset.sum_congr rfl h_eq, Finset.sum_const, nsmul_eq_mul]
-  ring
-
-/-- **Non-negativity from PSD kernel**: if `σ` defines a non-negative quadratic
-form (`∀ v, ∑∑ v_i v_j σ_{ij} ≥ 0`), then `Var(w) ≥ 0`. -/
-lemma portfolioVarN_nonneg_of_psd
-    {ι : Type*} (s : Finset ι) (w : ι → ℝ) (σ : ι → ι → ℝ)
-    (h_psd : ∀ v : ι → ℝ, 0 ≤ ∑ i ∈ s, ∑ j ∈ s, v i * v j * σ i j) :
-    0 ≤ portfolioVarN s w σ := h_psd w
-
-/-- **Two-asset compatibility**: for an index set `{0, 1} ⊆ Fin 2` with weights
-`w 0 = w` and `w 1 = 1 − w` and the covariance kernel
-`σ 0 0 = σ₁², σ 1 1 = σ₂², σ 0 1 = σ 1 0 = ρ · σ₁ · σ₂`, the n-asset variance
-is the two-asset `portfolioVarTwo σ₁ σ₂ ρ w` of `Markowitz.lean`. -/
-lemma portfolioVarN_two_asset_compat (w σ₁ σ₂ ρ : ℝ) :
-    portfolioVarN (Finset.univ : Finset (Fin 2))
-        (fun i ↦ if i = 0 then w else 1 - w)
-        (fun i j ↦
-          if i = 0 ∧ j = 0 then σ₁ ^ 2
-          else if i = 1 ∧ j = 1 then σ₂ ^ 2
-          else ρ * σ₁ * σ₂) =
-      portfolioVarTwo σ₁ σ₂ ρ w := by
-  unfold portfolioVarN portfolioVarTwo
-  rw [show (Finset.univ : Finset (Fin 2)) = {0, 1} from rfl]
-  simp [Finset.sum_insert, Finset.mem_singleton, Finset.sum_singleton]
+/-- **Diversification under iid assets**: equal weights `c` across `n` assets, with zero
+cross-covariances and common variance `σ²`, gives `Var(c · 1) = c² · n · σ²`. -/
+lemma dotProduct_mulVec_const_of_diag (c σ_sq : ℝ) (A : Matrix ι ι ℝ)
+    (h_diag : ∀ i j, i ≠ j → A i j = 0) (h_var : ∀ i, A i i = σ_sq) :
+    (fun _ ↦ c) ⬝ᵥ (A *ᵥ fun _ ↦ c) = c ^ 2 * Fintype.card ι * σ_sq := by
+  rw [dotProduct_mulVec_of_offDiag_eq_zero A _ h_diag]
+  simp only [h_var, sum_const, card_univ, nsmul_eq_mul]
   ring
 
 end MathFin

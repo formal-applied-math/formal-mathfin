@@ -6,6 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonClock
 public import MathFin.Models.StochVol.Heston.CIRYamada
 
 /-!
@@ -13,7 +14,6 @@ public import MathFin.Models.StochVol.Heston.CIRYamada
 
 ## Main results
 
-* `contProcess_of_predictable`
 * `lp_eq_of_pathwise`
 * `heston_unique_common`
 
@@ -40,7 +40,7 @@ open MathFin.FilteredIto.CommonNoise MathFin.FilteredIto.CommonL2
         MathFin.FilteredIto.CommonContinuous
   MathFin.FilteredIto.CommonLocality MathFin.FilteredIto.CommonStopping
         MathFin.FilteredIto.CommonRiemann MathFin.FilteredIto.CommonCovariation
-  MathFin.FilteredIto.CommonHorizon MathFin.FilteredIto.CommonIto
+  MathFin.FilteredIto.CommonHorizon MathFin.FilteredIto.CommonIto MathFin.FilteredIto.CommonClock
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFin.ItoIntegralL2.timeMeasure
@@ -177,17 +177,6 @@ lemma itoContinuousMod_sub_ae (hW : IsFilteredPreBrownian W ℱ μ)
       with ω e1 e2 e3 e4
     rw [e1, map_sub, e4, Pi.sub_apply, ← e2, ← e3]
 
-lemma itoContinuousMod_zero_kernel (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T,
-      itoContinuousMod T hW.measurable_eval (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
-  refine MathFin.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
-    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
-    (Eventually.of_forall fun _ => continuousOn_const) fun t ht => ?_
-  filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc 0 ht,
-    Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
-  rw [e1, map_zero, e2, Pi.zero_apply]
-
 lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) {t T : ℝ≥0} (htT : t ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -201,7 +190,7 @@ lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
 
 /-! ### The Yamada estimate on the common filtration -/
 
-theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
+theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : YamadaParams) {κ A c x₀ : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A) (hc : 0 ≤ c)
     {X₁ X₂ a₁ a₂ b₁ b₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -221,26 +210,32 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
     Integrable (fun ω ↦ |X₁ t ω - X₂ t ω|) μ ∧
       ∫ ω, |X₁ t ω - X₂ t ω| ∂μ ≤ p.b + (A / yamadaM p + c / (yamadaM p * p.a)) * t := by
   have hDproc : ItoProc hP T (fun _ : Unit ↦ fun s ω ↦ X₁ s ω - X₂ s ω) (fun _ ↦ 0)
-      (fun _ s ω ↦ a₁ s ω - a₂ s ω) (fun _ s ω ↦ b₁ s ω - b₂ s ω) (fun _ _ _ ↦ (0 : ℝ))
-      (fun _ ↦ H₁ - H₂) (fun _ ↦ 0) :=
+      (fun _ s ω ↦ a₁ s ω - a₂ s ω)
+      (fun _ j ↦ ![fun s ω ↦ b₁ s ω - b₂ s ω, fun _ _ ↦ (0 : ℝ)] j)
+      (fun _ j ↦ ![H₁ - H₂, 0] j) :=
     { proc := fun _ => ⟨fun s => (hX₁.adapted s).sub (hX₂.adapted s), hX₁.pred.sub hX₂.pred, by
         filter_upwards [hX₁.cont, hX₂.cont] with ω h1 h2
         exact h1.sub h2⟩
       drift := by
         filter_upwards [ha₁, ha₂] with ω h1 h2 _
         exact h1.sub h2
-      diffB := fun _ => ⟨fun s => (hb₁.adapted s).sub (hb₂.adapted s), hb₁.pred.sub hb₂.pred, by
-        filter_upwards [hb₁.cont, hb₂.cont] with ω h1 h2
-        exact h1.sub h2⟩
-      diffZ := fun _ => ⟨fun _ => measurable_const, measurable_const,
-        Eventually.of_forall fun _ => continuousOn_const⟩
-      kerB := fun _ => by
-        filter_upwards [Lp.coeFn_sub H₁ H₂, hH₁, hH₂] with z h1 h2 h3
-        rw [h1, Pi.sub_apply, h2, h3]
-      kerZ := fun _ => by
-        filter_upwards [Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)]
-          with z hz
-        rw [hz, Pi.zero_apply]
+      diff := fun _ j => by
+        fin_cases j
+        · exact ⟨fun s => (hb₁.adapted s).sub (hb₂.adapted s), hb₁.pred.sub hb₂.pred, by
+            filter_upwards [hb₁.cont, hb₂.cont] with ω h1 h2
+            exact h1.sub h2⟩
+        · exact ⟨fun _ => measurable_const, measurable_const,
+            Eventually.of_forall fun _ => continuousOn_const⟩
+      ker := fun _ j => by
+        fin_cases j
+        · show ⇑(H₁ - H₂) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ b₁ z.1 z.2 - b₂ z.1 z.2
+          filter_upwards [Lp.coeFn_sub H₁ H₂, hH₁, hH₂] with z h1 h2 h3
+          rw [h1, Pi.sub_apply, h2, h3]
+        · show ⇑(0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+            fun _ ↦ (0 : ℝ)
+          filter_upwards [Lp.coeFn_zero (E := ℝ) (p := 2) (μ := trimMeasureT (μ := μ) T ℱ)]
+            with z hz
+          rw [hz, Pi.zero_apply]
       eq := by
         filter_upwards [heq₁, heq₂, ha₁, ha₂, itoContinuousMod_sub_ae hP.left hBc T H₁ H₂,
           itoContinuousMod_zero_kernel hP.right hZc T] with ω e1 e2 h1 h2 e3 e4 _ s hs
@@ -248,9 +243,11 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
           integrableOn_of_continuousOn (h1.mono (Set.Icc_subset_Icc le_rfl hs))
         have i2 : IntegrableOn (fun u ↦ a₂ u ω) (Set.Ioc 0 s) leb :=
           integrableOn_of_continuousOn (h2.mono (Set.Icc_subset_Icc le_rfl hs))
+        rw [itoFamilyMod_pair hP]
         show X₁ s ω - X₂ s ω = 0 + ∫ u in Set.Ioc 0 s, (a₁ u ω - a₂ u ω) ∂leb
-          + itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
-          + itoContinuousMod T hP.right.measurable_eval 0 s ω
+          + (itoContinuousMod T hP.left.measurable_eval (H₁ - H₂) s ω
+          + itoContinuousMod T hP.right.measurable_eval
+            (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) s ω)
         rw [e1 s hs, e2 s hs, integral_sub i1 i2, e3 s hs, e4 s hs]
         ring }
   have hd1 : deriv (yamadaPhi p) = yamadaPhiPrime p :=
@@ -262,10 +259,11 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
     (fun x => by rw [hd1]; exact yamada_abs_phiPrime_le_one p x)
     (fun x => by rw [hd2]; exact abs_yamada_psi_abs_le p x)
     (by rw [hd2]; exact yamada_psi_abs_unif p)
-  have hIto := ito_formula_at hP hBc hZc hDproc hf htT
+  have hIto := ito_formula_at hP (IsBrownianFamily.continuous_pair hBc hZc) hDproc hf htT
   have hd2' : deriv (yamadaPhiPrime p) = fun x ↦ yamadaPsi p (|x|) :=
     funext fun x => (yamada_hasDerivAt_phiPrime p x).deriv
-  simp only [Fintype.sum_unique] at hIto
+  simp only [Fintype.sum_unique, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at hIto
   set K := A / yamadaM p + c / (yamadaM p * p.a) with hK
   have hm := yamada_m_pos p
   have ha := p.ha_pos
@@ -276,7 +274,7 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
   obtain ⟨iM₂, eM₂⟩ := integral_itoContinuousMod hP.right hZc htT
     (mulKernel T (goodProcess_pd hDproc.proc hf default).pred
       (goodProcess_pd hDproc.proc hf default).bdd (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)))
-  have key : ∀ (D b I M N K' t' : ℝ), |D| - b ≤ 0 + I + M + N → I ≤ K' * t' →
+  have key : ∀ (D b I M N K' t' : ℝ), |D| - b ≤ 0 + I + (M + N) → I ≤ K' * t' →
       |D| ≤ b + K' * t' + (M + N) := by
     intro D b I M N K' t' h1 h2
     linarith
@@ -353,7 +351,7 @@ theorem yamada_estimate_common (hP : IndependentPair ℱ B Z μ)
 
 /-- **Pathwise uniqueness for dissipative Itô equations with Hölder-½ diffusion**, on the
 common filtration (Yamada–Watanabe). -/
-theorem pathwise_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem pathwise_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} {κ A x₀ : ℝ} (hκ : 0 ≤ κ) (hA : 0 ≤ A)
     {X₁ X₂ a₁ a₂ b₁ b₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -412,7 +410,7 @@ lemma contProcess_xi_sqrt {T : ℝ≥0} (p : Parameters) {V : ℝ≥0 → Ω →
 
 /-- **CIR pathwise uniqueness on the common filtration.** Any two continuous adapted solutions
 of `dV = κ(θ − V) dt + ξ √V dB` with the same initial value agree almost surely on `[0, T]`. -/
-theorem cir_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem cir_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
     {V₁ V₂ : ℝ≥0 → Ω → ℝ} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
@@ -441,12 +439,6 @@ theorem cir_unique_common (hP : IndependentPair ℱ B Z μ)
 
 /-! ### Heston pair uniqueness -/
 
-omit [IsProbabilityMeasure μ] in
-/-- A predictable process with a.s. continuous paths on `[0, T]` is a `ContProcess`. -/
-lemma contProcess_of_predictable {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} (hX : IsStronglyPredictable ℱ X)
-    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) : ContProcess ℱ μ T X :=
-  ⟨fun t => (hX.stronglyAdapted t).measurable, hX.measurable, hc⟩
-
 /-- Two `L²` kernels representing integrands that agree pathwise a.s. on `[0, T]` coincide. -/
 lemma lp_eq_of_pathwise {T : ℝ≥0} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     {f₁ f₂ : ℝ≥0 × Ω → ℝ}
@@ -467,7 +459,7 @@ lemma lp_eq_of_pathwise {T : ℝ≥0} {H₁ H₂ : Lp ℝ 2 (trimMeasureT (μ :=
 /-- **Pathwise uniqueness of the Heston state on the common filtration.** Two continuous
 predictable solutions `(X, V)` of the Heston system with the same initial data, driven by the
 same pair of independent Brownian motions, agree almost surely on `[0, T]`. -/
-theorem heston_unique_common (hP : IndependentPair ℱ B Z μ)
+theorem heston_unique_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {T : ℝ≥0} (p : Parameters) (hκ : 0 ≤ p.kappa) (hρ : |p.rho| ≤ 1) {x₀ v₀ : ℝ}
     {X₁ V₁ X₂ V₂ : ℝ≥0 → Ω → ℝ} {Hv₁ Hx₁ Hv₂ Hx₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}

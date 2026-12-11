@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -52,6 +52,10 @@ the second is `N₂` at correlation `√(1 − ρ)`, since `√(1 − (√(1 −
   bivariate normal CDFs.
 * `tendsto_integral_tranchePayoff_oneFactorLossFraction`: the finite-pool tranche expected loss
   converges to the LHP closed form.
+* `tranchePayoff_mul`, `integral_tranchePayoff_oneFactorPD_recovery`,
+  `tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`: at recovery `R`, the portfolio
+  loss is `(1 − R)` times the default fraction, and the tranche `[a, d]` of that loss is the tranche
+  `[a/(1 − R), d/(1 − R)]` of the default fraction; the closed form and the limit follow.
 
 ## References
 
@@ -209,5 +213,55 @@ theorem tendsto_integral_tranchePayoff_oneFactorLossFraction {Ω : Type*} {mΩ :
     exact h.2
   · filter_upwards [tendsto_oneFactorLossFraction_ae hε hind hρ1 F] with ω hω
     exact (hcont.tendsto _).comp hω
+
+/-! ### Recovery -/
+
+/-- **A tranche of a scaled loss is a rescaled tranche.** For `c > 0` the tranche `[a, d]` of the
+loss `c L` is the tranche `[a/c, d/c]` of `L`: `(cL − a)⁺ = c (L − a/c)⁺`, and the width
+`d − a` scales like `c`. -/
+lemma tranchePayoff_mul {c : ℝ} (hc : 0 < c) (a d L : ℝ) :
+    tranchePayoff a d (c * L) = tranchePayoff (a / c) (d / c) L := by
+  have hc0 := hc.ne'
+  have h (x : ℝ) : (c * L - x)⁺ = c * (L - x / c)⁺ := by
+    rw [show c * L - x = c * (L - x / c) by field_simp, posPart_def, posPart_def,
+      mul_max_of_nonneg _ _ hc.le, mul_zero]
+  unfold tranchePayoff
+  rw [h a, h d, ← mul_sub, ← sub_div, div_div_eq_mul_div, mul_comm c]
+
+/-- **The LHP tranche expected loss at recovery `R`.** With a common recovery rate `R < 1`, the
+loss fraction of the pool is `(1 − R) p(F)`, `(1 − R)` times the default fraction, and for
+`0 < a < d < 1 − R` the tranche `[a, d]` has expected loss
+`(N₂(Φ⁻¹(π), Φ⁻¹(d/(1 − R)); √(1 − ρ)) − N₂(Φ⁻¹(π), Φ⁻¹(a/(1 − R)); √(1 − ρ)))/
+(d/(1 − R) − a/(1 − R))`: `integral_tranchePayoff_oneFactorPD` at the rescaled tranche
+(`tranchePayoff_mul`). -/
+theorem integral_tranchePayoff_oneFactorPD_recovery {π ρ R a d : ℝ} (hπ : π ∈ Ioo 0 1)
+    (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hR : R < 1) (ha : 0 < a) (had : a < d) (hd : d < 1 - R) :
+    ∫ f, tranchePayoff a d ((1 - R) * oneFactorPD π ρ f) ∂gaussianReal 0 1 =
+      (bivariateNormalCDF (PhiInv π) (PhiInv (d / (1 - R))) √(1 - ρ) -
+        bivariateNormalCDF (PhiInv π) (PhiInv (a / (1 - R))) √(1 - ρ)) /
+          (d / (1 - R) - a / (1 - R)) := by
+  have hc : 0 < 1 - R := sub_pos.2 hR
+  simp_rw [tranchePayoff_mul hc]
+  exact integral_tranchePayoff_oneFactorPD hπ hρ0 hρ1 (div_pos ha hc)
+    (div_lt_div_of_pos_right had hc) ((div_lt_one hc).2 hd)
+
+/-- **The finite-pool tranche expected loss at recovery `R` converges to the LHP closed form.**
+`tendsto_integral_tranchePayoff_oneFactorLossFraction` for the loss `(1 − R)` times the default
+fraction of the first `m` obligors, with the same hypotheses and `0 < a < d < 1 − R`. -/
+theorem tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {π ρ R a d : ℝ}
+    {F : Ω → ℝ} {ε : ℕ → Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
+    (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P) (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j)
+    (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (hR : R < 1) (ha : 0 < a) (had : a < d)
+    (hd : d < 1 - R) :
+    Tendsto (fun m ↦
+        ∫ ω, tranchePayoff a d ((1 - R) * oneFactorLossFraction π ρ F ε m ω) ∂P) atTop
+      (𝓝 ((bivariateNormalCDF (PhiInv π) (PhiInv (d / (1 - R))) √(1 - ρ) -
+        bivariateNormalCDF (PhiInv π) (PhiInv (a / (1 - R))) √(1 - ρ)) /
+          (d / (1 - R) - a / (1 - R)))) := by
+  have hc : 0 < 1 - R := sub_pos.2 hR
+  simp_rw [tranchePayoff_mul hc]
+  exact tendsto_integral_tranchePayoff_oneFactorLossFraction hF hε hind hπ hρ0 hρ1
+    (div_pos ha hc) (div_lt_div_of_pos_right had hc) ((div_lt_one hc).2 hd)
 
 end MathFin

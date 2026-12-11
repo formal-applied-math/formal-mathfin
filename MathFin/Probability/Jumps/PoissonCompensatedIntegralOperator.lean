@@ -307,6 +307,35 @@ lemma embFun_sq_integral (N : PoissonRandomMeasure P ν) (V : levySimpleModule N
   exact integral_finsetSum V.1.support fun bb hbb =>
     integrable_embPair N V hba hbb
 
+/-- **The `L²(P ⊗ ν̂)` pairing of two integrand terms** is `𝔼[φ_ba φ_bb] · ν̂(box ba ∩ box bb)`:
+Fubini (`integral_prod_mul`) on the product measure, the two box indicators multiplying to the
+indicator of the intersection. -/
+lemma pair_embTerm_integral (N : PoissonRandomMeasure P ν) (V : levySimpleModule N)
+    {ba bb : ℝ × ℝ × Set E} (hba : ba ∈ V.1.support) (hbb : bb ∈ V.1.support) :
+    ∫ p, (V.1 ba p.1 * (indexBox ba).indicator (fun _ => (1 : ℝ)) p.2)
+        * (V.1 bb p.1 * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2)
+          ∂(P.prod (referenceIntensity ν))
+      = (∫ ω, V.1 ba ω * V.1 bb ω ∂P)
+          * (referenceIntensity ν (indexBox ba ∩ indexBox bb)).toReal := by
+  have hboxams : MeasurableSet (indexBox ba) := measurableSet_Ioc.prod (V.2.markMeasurable ba hba)
+  have hboxbms : MeasurableSet (indexBox bb) := measurableSet_Ioc.prod (V.2.markMeasurable bb hbb)
+  have hind : (fun z : ℝ × E => (indexBox ba).indicator (fun _ => (1 : ℝ)) z
+        * (indexBox bb).indicator (fun _ => (1 : ℝ)) z)
+      = (indexBox ba ∩ indexBox bb).indicator (fun _ => (1 : ℝ)) := by
+    funext z; by_cases hzi : z ∈ indexBox ba <;> by_cases hzj : z ∈ indexBox bb <;>
+      simp [Set.indicator_of_mem, Set.indicator_of_notMem, Set.mem_inter_iff, hzi, hzj]
+  rw [show (fun p : Ω × (ℝ × E) =>
+          (V.1 ba p.1 * (indexBox ba).indicator (fun _ => (1 : ℝ)) p.2)
+            * (V.1 bb p.1 * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2))
+        = fun p => (V.1 ba p.1 * V.1 bb p.1)
+            * ((indexBox ba).indicator (fun _ => (1 : ℝ)) p.2
+                * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2) from by funext p; ring,
+    integral_prod_mul (fun ω => V.1 ba ω * V.1 bb ω)
+      (fun z => (indexBox ba).indicator (fun _ => (1 : ℝ)) z
+        * (indexBox bb).indicator (fun _ => (1 : ℝ)) z),
+    hind, integral_indicator (hboxams.inter hboxbms), setIntegral_const, smul_eq_mul, mul_one,
+    measureReal_def]
+
 /-- **The per-pair identity** connecting the two double sums: the compensated-integral pairing of
 two box terms equals the `L²(P ⊗ ν̂)` pairing of the two integrand terms — both are
 `𝔼[φ_ba φ_bb] · ν̂(box ba ∩ box bb)`. The `⟵` is the overlapping-box bilinear pairing
@@ -320,8 +349,6 @@ lemma pair_integral_eq (N : PoissonRandomMeasure P ν) (V : levySimpleModule N)
               * (V.1 bb p.1 * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2)
           ∂(P.prod (referenceIntensity ν)) := by
   obtain ⟨C, _, hC⟩ := V.2.bound_coe
-  have hboxams : MeasurableSet (indexBox ba) := measurableSet_Ioc.prod (V.2.markMeasurable ba hba)
-  have hboxbms : MeasurableSet (indexBox bb) := measurableSet_Ioc.prod (V.2.markMeasurable bb hbb)
   -- the compensated pairing equals `𝔼[φ_ba φ_bb] · ν̂(box ba ∩ box bb)` (WLOG order by start)
   have hLHS : ∫ ω, (V.1 ba ω * N.compensated (indexBox ba) ω)
         * (V.1 bb ω * N.compensated (indexBox bb) ω) ∂P
@@ -347,28 +374,7 @@ lemma pair_integral_eq (N : PoissonRandomMeasure P ν) (V : levySimpleModule N)
             rw [Set.inter_comm (indexBox bb) (indexBox ba)]
             congr 1
             exact integral_congr_ae (Filter.Eventually.of_forall fun ω => by ring)
-  -- the integrand pairing equals the same, by Fubini
-  have hRHS : ∫ p, (V.1 ba p.1 * (indexBox ba).indicator (fun _ => (1 : ℝ)) p.2)
-        * (V.1 bb p.1 * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2)
-          ∂(P.prod (referenceIntensity ν))
-      = (∫ ω, V.1 ba ω * V.1 bb ω ∂P)
-          * (referenceIntensity ν (indexBox ba ∩ indexBox bb)).toReal := by
-    have hind : (fun z : ℝ × E => (indexBox ba).indicator (fun _ => (1 : ℝ)) z
-          * (indexBox bb).indicator (fun _ => (1 : ℝ)) z)
-        = (indexBox ba ∩ indexBox bb).indicator (fun _ => (1 : ℝ)) := by
-      funext z; by_cases hzi : z ∈ indexBox ba <;> by_cases hzj : z ∈ indexBox bb <;>
-        simp [Set.indicator_of_mem, Set.indicator_of_notMem, Set.mem_inter_iff, hzi, hzj]
-    rw [show (fun p : Ω × (ℝ × E) =>
-            (V.1 ba p.1 * (indexBox ba).indicator (fun _ => (1 : ℝ)) p.2)
-              * (V.1 bb p.1 * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2))
-          = fun p => (V.1 ba p.1 * V.1 bb p.1)
-              * ((indexBox ba).indicator (fun _ => (1 : ℝ)) p.2
-                  * (indexBox bb).indicator (fun _ => (1 : ℝ)) p.2) from by funext p; ring,
-      integral_prod_mul (fun ω => V.1 ba ω * V.1 bb ω)
-        (fun z => (indexBox ba).indicator (fun _ => (1 : ℝ)) z
-          * (indexBox bb).indicator (fun _ => (1 : ℝ)) z),
-      hind, integral_indicator (hboxams.inter hboxbms), setIntegral_const, smul_eq_mul, mul_one,
-      measureReal_def]
+  have hRHS := pair_embTerm_integral N V hba hbb
   rw [hLHS, hRHS]
 
 /-- **The Itô–Lévy isometry on marked simple integrands** (the identity `extendOfNorm` consumes):

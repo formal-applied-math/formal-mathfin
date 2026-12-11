@@ -44,7 +44,7 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-theorem exists_heston_state (h : IndependentPair ℱ B Z μ) (T : ℝ≥0)
+theorem exists_heston_state (h : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
     (hcB : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
     (hcZ : ∀ ω, Continuous fun t : ℝ≥0 => Z t ω)
     (p : MathFin.Heston.Parameters) (hk : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)

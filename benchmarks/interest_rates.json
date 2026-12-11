@@ -743,6 +743,31 @@
       }
     },
     {
+      "id": "mf-cir-forward-curve",
+      "name": "The CIR Forward Curve From the Riccati Loadings",
+      "domain": "mathematical_finance",
+      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondPrice, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; that it is the expectation of exp(-int_0^T r) for the CIR process is not proved.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.CIRRiccati\n\nopen MathFin\n\n/-- The CIR forward curve `f(0, T) = −∂_T log P(0, T)`. -/\ntheorem cir_forward_curve (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :\n    HasDerivAt (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))\n      (κ * θ * cirBondB κ σ T\n        + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T :=\n  hasDerivAt_neg_log_cirBondPrice κ θ hσ r₀ T\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Cox, Ingersoll and Ross 1985, A Theory of the Term Structure of Interest Rates; the forward curve of an affine model (Brigo-Mercurio sec. 3.2.3)",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.hasDerivAt_neg_log_cirBondPrice (MathFin/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations, not the expectation of exp(-int_0^T r_s ds) of the CIR process (the Feynman-Kac step is not formalized); the forward curve is the derivative at today's short rate r0."
+      }
+    },
+    {
       "id": "mf-cir-squared-ou-mean",
       "name": "Mean of a Sum of Two Squared OU Fluctuations (Feller-Borderline CIR Mean)",
       "description": "The sum of squares of two OU fluctuations e^{-kt/2}(x_{i0} + s∫₀ᵗ e^{ku/2}dB_i) has mean θ(1−e^{−kt}) + v₀e^{−kt}, θ = 2s²/k, the mean of the Feller-borderline CIR process. That V solves the CIR SDE (which needs B₁, B₂ independent) is not proved.",

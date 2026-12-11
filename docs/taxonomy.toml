@@ -348,8 +348,8 @@ blurb = "mean–variance, the efficient frontier, risk parity, Black–Litterman
 modules = ["MathFin.Choice.Portfolio", "MathFin.Choice.Performance.BetSizeSigmoid"]
 subjects = ["MSC 91G10", "JEL G11"]
 landmarks = [
-  "MathFin.portfolioVarN_le_of_lagrangian_FOC",
-  "MathFin.isTangentPortfolioN_and_portfolioVarN_le",
+  "MathFin.variance_le_of_lagrangian_FOC",
+  "MathFin.isTangentPortfolioN_covariance_and_variance_le",
   "MathFin.isRiskParity_of_uniform_log_barrier_FOC", "MathFin.kkt_sufficient",
 ]
 
@@ -363,7 +363,7 @@ modules = [
   "MathFin.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
-landmarks = ["MathFin.CAPM_from_market_equilibrium"]
+landmarks = ["MathFin.capm_from_market_equilibrium_covariance"]
 
 [[cell]]
 key = "choice/dynamic"

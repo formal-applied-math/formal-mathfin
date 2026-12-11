@@ -57,6 +57,51 @@ statements as corollaries. The discrete-time inequality `maximal_ineq_Lp` and th
 Brownian bound `E[sup_{s ≤ t} B_s²] ≤ 4t` are now instances of it. MindFormal in turn carries a
 ported copy of this library for its Itô integral.
 
+His `BrownianFiltration` (independent Brownian motions on one filtration, with the joint future
+increments independent of the past) is ported as `IsBrownianFamily`
+(`MathFin/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
+and the independent pair is the family on `Fin 2`. His finite-state Itô formula
+(`finiteRowIto_boundedGradient`) is the model of `CommonIto.ito_formula`, Itô's formula for a
+finite state driven by the family (drift plus `∑ⱼ ∫ bⁱʲ dBⱼ`, correction
+`½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`), and his `localizedRowIto`, a cutoff of the test function stopped where the
+state leaves a ball, is the model of `ito_formula_localised` (`CommonItoLocal.lean`). Argument
+ported, encodings not: the library's exit time, Itô integrals and `ItoProc` replace his row
+structures. The modules that carry his argument name him in `Authors:`.
+
+The reflected-path chain is ported from the same commit, onto this library's objects rather than
+MindFormal's encodings. Modules whose header names him (`Authors: Anoop R. Menon, Raphael Coelho`)
+and what each took:
+
+* `MathFin/Probability/Brownian/Reflected/Skorokhod.lean`: the Skorokhod map at the zero floor
+  (`Skorokhod.lean`, `ReflectedProcess.lean`) with the running-maximum regulator, its Lipschitz
+  bound in the supremum norm and the product map; changed: uniqueness of the regulator is proved
+  by a last-contact argument on the difference of two regulators instead of MindFormal's
+  comparison of two solutions of the reflected integral equation, and `reflection_comp` is new.
+* `MathFin/Probability/Brownian/Reflected/ReflectedODE.lean`: the reflected Picard map for a
+  Lipschitz drift and a continuous driver, its iterated contraction and the unique fixed point
+  (`ReflectedODE.lean`, `ReflectedContraction.lean`); changed: the scalar equation is the
+  one-coordinate case of the vector one, and the horizon is a compact interval of `ℝ`.
+* `MathFin/Probability/Brownian/Reflected/ReflectedOUPath.lean`,
+  `ReflectedOUGaussian.lean`, `ReflectedOUHalfNormal.lean`: the integrating factor, the clock,
+  the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
+  integral is identified with the pathwise integral through
+  `MathFin/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
+  (Riemann sums, cut-off kernels) in place of his Itô filtration, and the law is stated as the
+  pushforward of a Gaussian by `abs`.
+* `MathFin/Probability/Brownian/Reflected/BrownianDrawup.lean` and
+  `MathFin/Probability/Gaussian/GaussianAbsTail.lean`: the time reversal of a Brownian motion, the
+  reflected endpoint as the maximum of the reversed increments, and the half-normal tail
+  (`BrownianTimeReversal.lean`, `HalfNormal.lean`); changed: the tail is derived from this
+  library's reflection principle.
+
+Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
+(`ReflectedLipschitzSDE`): the Picard map `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` on the library's filtered SDE
+layer, contracting in the band energy through Doob's inequality up to each band
+(`CommonPathCLM.lintegral_iSup_itoContinuousMod_le`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
+the almost surely continuous modifications (`PredictableModification`, `ReflectedProcess`).
+Not ported: the vector equation with floors and caps (`IntervalReflection`), which needs a
+vector SDE layer the library does not have.
+
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
 Paul Bilokon, *The Contract Is Not the Model: Proof-Carrying Exotic Derivatives
@@ -88,7 +133,13 @@ Cite the tradition, not only the nearest author.
 ## Ito, AFP `Actuarial Mathematics`
 
 Yosuke Ito's entry in the Archive of Formal Proofs, in particular its `Survival_Model` theory, is
-the source for the classical result set of the actuarial survival layer. It is not a port: the
-design and the Lean are the library's, and `MathFin/Insurance/SurvivalModel.lean` lines its
-declarations up with the AFP names for readers coming from Isabelle. See the module docstrings in
+the source for the classical result set of the actuarial survival layer. The design and the
+Lean are the library's, and `MathFin/Insurance/SurvivalModel.lean` lines its declarations up with
+the AFP names for readers coming from Isabelle. The statements of `SurvivalRelations.lean` (survival
+relations, deferred mortality, the curtate future lifetime and its law), `LifeExpectancy.lean`
+(complete, curtate and temporary expectations of life) and `SurvivalForce.lean` (the force of
+mortality and the survival function rebuilt from it) follow the entry's theorems in the theory
+`Survival_Model`; the proofs are written in Lean from the mathematics, with Mathlib's conditional
+measure, layer-cake formula and dominated convergence in place of the entry's measure-theoretic
+infrastructure, and the entry is credited in each module docstring. See the module docstrings in
 `MathFin/Insurance/`.

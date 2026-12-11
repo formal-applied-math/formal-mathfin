@@ -5,14 +5,14 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonItoLocal
 public import MathFin.Models.StochVol.Heston.LaplaceGenerator
 
 /-!
 # Calculus for affine Itô test functions
 
-Generic facts: compactly supported `C²` functions are Itô test functions, and partial
-derivatives can be read off from derivatives along coordinate lines.  Riccati facts: the
+Generic facts: partial derivatives can be read off from derivatives along coordinate lines.
+Riccati facts: the
 global Laplace coefficients `C, D` are `C²` on a neighbourhood `(-δ, ∞)` of `[0, ∞)`.
 
 ## Main results
@@ -45,97 +45,6 @@ open scoped NNReal ENNReal
 
 section Generic
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- Operator norm of a bilinear form on `ι → ℝ` (sup norm) is at most the sum of the absolute
-values of its entries. -/
-lemma opNorm_bilinear_le_sum (A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) :
-    ‖A‖ ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| := by
-  have hM : 0 ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| :=
-    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => abs_nonneg _
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun v => ?_
-  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hM (norm_nonneg v)) fun w => ?_
-  have hexp : A v w = ∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1) := by
-    rw [clm_apply_eq_sum A v, _root_.sum_apply]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [_root_.smul_apply, clm_apply_eq_sum (A (Pi.single i 1)) w, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp only [smul_eq_mul]
-    ring
-  rw [hexp, Real.norm_eq_abs]
-  calc |∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1)|
-      ≤ ∑ i, ∑ k, |v i * w k * A (Pi.single i 1) (Pi.single k 1)| :=
-        (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _)
-    _ ≤ ∑ i, ∑ k, ‖v‖ * ‖w‖ * |A (Pi.single i 1) (Pi.single k 1)| := by
-        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => ?_
-        rw [abs_mul, abs_mul]
-        have hv : |v i| ≤ ‖v‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v i
-        have hw : |w k| ≤ ‖w‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm w k
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul hv hw (abs_nonneg _) (norm_nonneg _)) (abs_nonneg _)
-    _ = (∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)|) * ‖v‖ * ‖w‖ := by
-        rw [Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        ring
-
-/-- A compactly supported `C²` function is an Itô test function. -/
-theorem itoTest_of_hasCompactSupport {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
-    (hc : HasCompactSupport f) : ∃ C₁ C₂, ItoTest f C₁ C₂ := by
-  have h1 : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right one_add_one_eq_two.le
-  have hc1 : Continuous (fderiv ℝ f) := hf.continuous_fderiv (by norm_num)
-  have hc2 : Continuous (fderiv ℝ (fderiv ℝ f)) := h1.continuous_fderiv one_ne_zero
-  have hs1 : HasCompactSupport (fderiv ℝ f) := hc.fderiv (𝕜 := ℝ)
-  have hs2 : HasCompactSupport (fderiv ℝ (fderiv ℝ f)) := hs1.fderiv (𝕜 := ℝ)
-  obtain ⟨C₁, hC₁⟩ := hs1.exists_bound_of_continuous hc1
-  -- the matrix of second partial derivatives
-  set Hm : (ι → ℝ) → (ι × ι → ℝ) := fun y ik ↦ pd2 f ik.1 ik.2 y with hHm
-  have hHc : Continuous Hm := continuous_pi fun ik =>
-    (hc2.clm_apply continuous_const).clm_apply continuous_const
-  have hHs : HasCompactSupport Hm := by
-    refine hs2.mono fun y hy => ?_
-    intro h0
-    apply hy
-    funext ik
-    simp only [hHm, pd2, h0, _root_.zero_apply, Pi.zero_apply]
-  obtain ⟨K, hK⟩ := hHs.exists_bound_of_continuous hHc
-  have hentry : ∀ y i k, |pd2 f i k y| ≤ K := fun y i k => by
-    have := norm_le_pi_norm (Hm y) (i, k)
-    rw [Real.norm_eq_abs] at this
-    exact this.trans (hK y)
-  set N : ℝ := (Fintype.card ι : ℝ) * (Fintype.card ι : ℝ) with hN
-  have hsum_const : ∀ c : ℝ, ∑ _i : ι, ∑ _k : ι, c = N * c := fun c => by
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hN]; ring
-  refine ⟨C₁, N * K, hf, hC₁, fun y => ?_, fun ε hε => ?_⟩
-  · refine (opNorm_bilinear_le_sum _).trans ?_
-    calc ∑ i, ∑ k, |fderiv ℝ (fderiv ℝ f) y (Pi.single i 1) (Pi.single k 1)|
-        ≤ ∑ _i : ι, ∑ _k : ι, K :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => hentry y i k
-      _ = N * K := hsum_const K
-  · have hu := hHs.uniformContinuous_of_continuous hHc
-    have hN0 : 0 ≤ N := by positivity
-    set ε' := ε / (N + 1) with hε'
-    have hε'pos : 0 < ε' := div_pos hε (by linarith)
-    obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuous_iff.1 hu ε' hε'pos
-    refine ⟨δ, hδ, fun y z hyz => ?_⟩
-    have hd := h (show dist y z < δ by rwa [dist_eq_norm])
-    have hcomp : ∀ i k, |pd2 f i k y - pd2 f i k z| < ε' := fun i k => by
-      have := dist_le_pi_dist (Hm y) (Hm z) (i, k)
-      rw [Real.dist_eq] at this
-      exact lt_of_le_of_lt this hd
-    refine (opNorm_bilinear_le_sum _).trans_lt ?_
-    calc ∑ i, ∑ k, |(fderiv ℝ (fderiv ℝ f) y - fderiv ℝ (fderiv ℝ f) z)
-          (Pi.single i 1) (Pi.single k 1)|
-        = ∑ i, ∑ k, |pd2 f i k y - pd2 f i k z| := by
-          simp only [_root_.sub_apply, pd2]
-      _ ≤ ∑ _i : ι, ∑ _k : ι, ε' :=
-          Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => (hcomp i k).le
-      _ = N * ε' := hsum_const ε'
-      _ < ε := by
-          rw [hε', mul_div_assoc']
-          rw [div_lt_iff₀ (by linarith)]
-          nlinarith
 
 lemma hasDerivAt_line (y : ι → ℝ) (i : ι) :
     HasDerivAt (fun s : ℝ ↦ y + s • (Pi.single i 1 : ι → ℝ)) (Pi.single i 1) 0 := by

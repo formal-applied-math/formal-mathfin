@@ -464,11 +464,6 @@ section Copula
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {X Y : Ω → ℝ}
 
-/-- The distribution function of `X` at `s` is `P(X ≤ s)`. -/
-lemma cdf_map_eq_measureReal_le (hX : AEMeasurable X P) (s : ℝ) :
-    cdf (P.map X) s = P.real {ω | X ω ≤ s} := by
-  rw [cdf_eq_real, map_measureReal_apply_of_aemeasurable hX measurableSet_Iic] <;> rfl
-
 /-- **Hoeffding's covariance identity in copula form**: for square-integrable `X, Y` with
 continuous marginal distribution functions `F_X, F_Y`, the joint law of `(F_X(X), F_Y(Y))` is a
 copula `C` (Sklar's theorem), and
@@ -498,7 +493,11 @@ theorem covariance_eq_integral_copulaOf (hX : MemLp X 2 P) (hY : MemLp Y 2 P)
   have h := measureReal_le_eq_copulaOf hZ hF ![p.1, p.2]
   rw [e₁, e₂] at h
   dsimp only
-  rw [h, ← cdf_map_eq_measureReal_le hX.aemeasurable, ← cdf_map_eq_measureReal_le hY.aemeasurable]
+  have hx : cdf (P.map X) p.1 = P.real {ω | X ω ≤ p.1} :=
+    cdf_map_eq_measureReal hX.aemeasurable p.1
+  have hy : cdf (P.map Y) p.2 = P.real {ω | Y ω ≤ p.2} :=
+    cdf_map_eq_measureReal hY.aemeasurable p.2
+  rw [h, ← hx, ← hy]
 
 end Copula
 

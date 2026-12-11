@@ -140,7 +140,7 @@ theorem sample_checked :
       minPortfolioVarTwo sample.vol₁ sample.vol₂ sample.corr = 0.03375 ∧
       (∀ w, 0.03375 ≤ portfolioVarTwo sample.vol₁ sample.vol₂ sample.corr w) ∧
       portfolioVarTwo sample.vol₁ sample.vol₂ sample.corr (3 / 4) = 0.03375 ∧
-      IsConstrainedVarianceCriticalPoint Finset.univ
+      IsConstrainedVarianceCriticalPoint
         (covTwo sample.vol₁ sample.vol₂ sample.corr) 0 ![3 / 4, 1 - 3 / 4] ∧
       (0.03375 : ℝ) < sample.vol₁ ^ 2 ∧ (0.03375 : ℝ) < sample.vol₂ ^ 2 ∧
       (∃ R₁ R₂ : ℝ × ℝ → ℝ, MemLp R₁ 2 (bivariateNormalLaw sample.corr) ∧
