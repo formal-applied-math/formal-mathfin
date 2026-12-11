@@ -501,7 +501,7 @@ theorem exists_unique_natural_spline_moments {n : ℕ} (q : Knots n) (hn : 2 ≤
 total variance at the nodes (`q.value j = MathFin.SVI.variance p (q.node j)` for every `j`),
 the natural-cubic-spline piecewise formula reproduces that sampled total variance exactly at
 both pillars of the piece `[q.node i, q.node (i+1)]`, for any candidate moment sequence `M`
-and any piece whose end gap is nonzero (`gap q.node i ≠ 0`). This is the
+and any piece whose gap is nonzero (`gap q.node i ≠ 0`). This is the
 pillar-interpolation reading of SVI's parametric smile: distinct from, and does
 not derive, the parametric curve `MathFin.SVI.variance` itself between pillars. -/
 theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
