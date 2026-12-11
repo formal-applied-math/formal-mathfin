@@ -112,8 +112,8 @@ through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of
 being the polynomial `bsSpotPolyDw`, with `w ∂_w P_n` a combination of `P_n, P_{n+1}, P_{n+2}`
 (`bsSpotPolyDw_relation`). Extended 2026-12-11: each `P_j` has degree exactly `j`, with
 leading coefficient `(-1)^j` (`natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`) — the
-recursion's exactness, upgrading the earlier `at most j` bound. Not proved, disclosed in the entry's scope:
-the martingale property of
+recursion's exactness, upgrading the earlier `at most j` bound. Not proved, disclosed in
+the entry's scope: the martingale property of
 the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
 form).
 
