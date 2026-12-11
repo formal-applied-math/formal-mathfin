@@ -5508,9 +5508,9 @@
     "mf-piecewise-linear-arbitrage-free-interpolation": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-11",
-      "elapsed_s": 3.5,
-      "input_hash": "ce22e2f75f4c431d3061b5e8966a51adb09d41d340b44a2ee43f1dbbde666ff0",
-      "verified_at_commit": "4d81e7c"
+      "elapsed_s": 3.4,
+      "input_hash": "0a06001a426865c3a18f73934bb93a02a164a1916ff99e5c66a233e0dabd4a01",
+      "verified_at_commit": "500ede5"
     },
     "mf-piterbarg-counterexample-limsup": {
       "benchmark_file": "volatility_smile.json",
