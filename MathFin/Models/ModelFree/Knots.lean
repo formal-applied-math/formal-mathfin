@@ -13,10 +13,11 @@ public import Mathlib.Order.Interval.Set.Monotone
 # The knot structure shared by the spline, the interpolant and the quotes
 
 A smile dataset is `n + 1` knots: nodes, the values carried at them, and the strict
-monotonicity of the nodes across `0, …, n`. One structure carries the four together, so the
-natural cubic spline (`CubicSplineSmile.lean`), the arbitrage-free call-price interpolant
-(`CallPriceInterpolation.lean`) and its quote predicate consume the same object instead of
-each carrying nodes, values, a count and a monotonicity hypothesis separately.
+monotonicity of the nodes across `0, …, n`. One structure carries them together, the count
+as its type parameter, so the natural cubic spline (`CubicSplineSmile.lean`), the
+arbitrage-free call-price interpolant (`CallPriceInterpolation.lean`) and its quote
+predicate consume the same object instead of each carrying nodes, values, a count and a
+monotonicity hypothesis separately.
 
 `restrict` keeps the same node and value functions and shrinks the monotonicity to an
 initial segment — the shape the interpolant's induction on the number of segments needs,
@@ -52,8 +53,8 @@ variable {n m : ℕ}
 
 /-- **One set of knots**: `n + 1` nodes, the values carried at them, and the nodes strictly
 increasing across `0, …, n`. The cubic-spline smile and the arbitrage-free call-price
-interpolant consume this structure; their knots, values, count and monotonicity hypothesis
-are its fields. -/
+interpolant consume this structure; nodes, values and the monotonicity hypothesis are its
+fields, and the count is the type parameter `n`. -/
 structure Knots (n : ℕ) where
   /-- The nodes, for example the pillar strikes of a quoted smile. -/
   node : ℕ → ℝ
@@ -61,6 +62,7 @@ structure Knots (n : ℕ) where
   value : ℕ → ℝ
   /-- The nodes are strictly increasing across the knot range. -/
   node_mono : StrictMonoOn node (Set.Iic n)
+
 
 /-- The same nodes and values, with the monotonicity restricted to `0, …, m` for `m ≤ n`. -/
 def Knots.restrict (q : Knots n) (hmn : m ≤ n) : Knots m where

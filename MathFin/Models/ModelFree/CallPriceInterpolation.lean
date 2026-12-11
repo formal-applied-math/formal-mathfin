@@ -30,8 +30,8 @@ Floc'h, arXiv:2004.08650: "two embedded non-linear minimizations", "not proven .
 names the shape of the pieces but does not reproduce the equations that pin them down. None of
 that is enough to transcribe faithfully, so this file does not attempt the `C²` scheme.
 The quoted dataset itself is the shared knot structure `MathFin.Knots` (`Knots.lean`), which
-the cubic spline (`CubicSplineSmile.lean`) consumes as well; the quote predicate and every
-theorem below are stated over it.
+the cubic spline (`CubicSplineSmile.lean`) consumes as well; the quote predicate and the
+knot-consuming theorems below are stated over it.
 
 **What is formalised instead.** The static no-arbitrage conditions Kahalé's interpolant must
 preserve — convexity in the strike (no butterfly arbitrage) and monotonicity (no vertical-spread
