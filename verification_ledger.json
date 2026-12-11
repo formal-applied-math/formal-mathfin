@@ -3114,9 +3114,9 @@
     "mf-cubic-spline-moments-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-11",
-      "elapsed_s": 1.8,
-      "input_hash": "b675fa568365ce0a4271d59727372d3534ab5d4768468f1868cbbc3baba3806a",
-      "verified_at_commit": "4d81e7c"
+      "elapsed_s": 3.2,
+      "input_hash": "39d9d63af0e7e08874e159e0bb5950eb5ede895a446c3a699edf4c7e9b42e103",
+      "verified_at_commit": "63b227c"
     },
     "mf-curtate-expectation-series": {
       "benchmark_file": "actuarial.json",
@@ -5347,9 +5347,9 @@
     "mf-natural-cubic-spline-exists-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-11",
-      "elapsed_s": 1.8,
-      "input_hash": "85d2fd7eedc5a0ddd0722a3977f620fa0d56ec81a7b17cc1878f67addf29471f",
-      "verified_at_commit": "4d81e7c"
+      "elapsed_s": 2.2,
+      "input_hash": "3636d27776ddc9c3859798282e79dfbaa557781f68724e7faae4d98a37bc1def",
+      "verified_at_commit": "63b227c"
     },
     "mf-net-reserve-recursion": {
       "benchmark_file": "actuarial.json",
