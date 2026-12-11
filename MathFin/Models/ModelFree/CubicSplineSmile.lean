@@ -32,11 +32,12 @@ spline system (stated on the same unknowns `M i`, with diagonal `2(h (i-1) + h i
 R. L. Burden & J. D. Faires, *Numerical Analysis*, 9th ed. (2011), Theorem 3.11; the
 strict-diagonal-dominance step formalized here is the same nonsingularity argument that
 theorem's proof uses, run on the normalized system.
-The knots themselves - nodes, values, count, strict monotonicity - are carried by the
+The knots themselves — nodes, values, count, strict monotonicity — are carried by the
 shared structure `MathFin.Knots` (`Knots.lean`), which the call-price interpolant
-(`CallPriceInterpolation.lean`) and its quote predicate consume as well; every theorem
-below is stated over it. Distinct from the parametric SVI smile already in the repository
-(`MathFin.SVI`): this is a pillar-interpolation scheme, not a functional form.
+(`CallPriceInterpolation.lean`) and its quote predicate consume as well; the
+knot-consuming theorems below are stated over it. Distinct from the parametric SVI smile
+already in the repository (`MathFin.SVI`): this is a pillar-interpolation scheme, not a
+functional form.
 
 ## Main definitions
 
@@ -510,22 +511,15 @@ theorem svi_pillar_interpSpline_eq (p : SVI.Params) {n : ℕ} (q : Knots n) (M :
     (interpSpline_right_eq q.node q.value M hgap).trans (hv (i + 1))⟩
 
 /-- **Unique natural-spline moments for an SVI-sampled smile.** Specializing
-`exists_unique_moments` to knots whose values sample a raw-SVI slice (`q.value j =
-MathFin.SVI.variance p (q.node j)`): the natural cubic spline interpolating the smile's own
-sampled values has exactly one moment vector, for any knots `q` with `2 ≤ n` and any SVI
-parameters `p`. -/
-theorem svi_pillar_moments_unique (p : SVI.Params) {n : ℕ} (q : Knots n) (hn : 2 ≤ n)
-    (hv : ∀ j, q.value j = SVI.variance p (q.node j)) :
+`exists_unique_moments` to the knots whose nodes are the smile's pillar log-strikes: the
+natural cubic spline interpolating samples of a raw-SVI slice's total variance
+`MathFin.SVI.variance p` at strictly increasing nodes has exactly one moment vector, for any
+knots `q` with `2 ≤ n` and any SVI parameters `p`. -/
+theorem svi_pillar_moments_unique (p : SVI.Params) {n : ℕ} (q : Knots n) (hn : 2 ≤ n) :
     ∃! M : Fin (n - 1) → ℝ,
       (momentMatrix q.node n).mulVec M =
-        fun j : Fin (n - 1) ↦ rhs q.node (fun k ↦ SVI.variance p (q.node k)) ((j : ℕ) + 1) := by
-  have hrhs : (fun j : Fin (n - 1) ↦ rhs q.node (fun k ↦ SVI.variance p (q.node k))
-        ((j : ℕ) + 1)) =
-      fun j : Fin (n - 1) ↦ rhs q.node q.value ((j : ℕ) + 1) := by
-    funext j
-    exact congrArg (fun f : ℕ → ℝ ↦ rhs q.node f ((j : ℕ) + 1)) (funext hv).symm
-  rw [hrhs]
-  exact exists_unique_moments q hn
+        fun j : Fin (n - 1) ↦ rhs q.node (fun k ↦ SVI.variance p (q.node k)) ((j : ℕ) + 1) :=
+  exists_unique_moments ⟨q.node, fun k ↦ SVI.variance p (q.node k), q.node_mono⟩ hn
 
 end CubicSpline
 end MathFin

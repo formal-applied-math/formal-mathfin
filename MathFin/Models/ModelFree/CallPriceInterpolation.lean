@@ -352,7 +352,6 @@ private theorem piecewiseLinear_spec (n : ℕ) : 1 ≤ n → ∀ q : Knots n, Is
           subst hieq
           exact haffine x hx
 
-
 /-! ### The public interface -/
 
 /-- **A finite arbitrage-free smile admits a piecewise-linear arbitrage-free interpolant.**
@@ -505,7 +504,6 @@ theorem isNormalizedCallPrice_callPriceExtension {n : ℕ} (hn : 1 ≤ n) {q : K
     (tendsto_const_nhds.congr' (by
       filter_upwards [eventually_gt_atTop (q.node n)] with x hx using (hEgt x hx).symm))
 
-
 /-- **Arbitrage-free quotes are the call prices of a market.** Arbitrage-free quotes that
 start at the forward `1` at strike `0`, end at the worthless call `0` and lie above intrinsic
 value are the call prices, at the quoted nodes, of a market with unit numéraire, a
@@ -525,6 +523,5 @@ theorem exists_market_of_isArbitrageFreeQuotes {n : ℕ} {q : Knots n} (hn : 1 �
   have hKi : 0 < q.node i := h0 ▸ q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 hin) hi1
   rw [hcall _ hKi, callPriceExtension, ite_eq_left (q.node_mono.monotoneOn (mem_Iic.2 hin)
     (mem_Iic.2 le_rfl) hin), piecewiseLinear_eq_knot hn hq hin]
-
 
 end MathFin

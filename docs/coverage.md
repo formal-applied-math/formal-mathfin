@@ -5717,16 +5717,17 @@ price in a market with that numéraire that the exchange rate is an instance of,
 
 ### One knot structure for the spline, the interpolant and the quotes (2026-12-11)
 
-Refactor, no corpus growth (1000 entries before and after; the four affected snippets restate
-the same claims). New module `MathFin/Models/ModelFree/Knots.lean`: `MathFin.Knots n` bundles
+Refactor, no corpus growth (the four affected snippets restate the same claims; no other
+benchmark file is touched). New module `MathFin/Models/ModelFree/Knots.lean`: `MathFin.Knots n` bundles
 nodes, the values carried at them, the count and `StrictMonoOn node (Set.Iic n)`, with
 `Knots.restrict` keeping the node and value functions while shrinking the monotonicity.
 
 - `CubicSplineSmile.lean`: the knot-consuming theorems (`gap_pos`, `momentMatrix_dominant`,
   `momentMatrix_invertible`, `exists_unique_moments`, `momentMatrix_mulVec_eq_iff`,
-  `exists_unique_natural_spline_moments`) now take `q : Knots n` and are stated over
-  `q.node`/`q.value`; the two SVI bridge theorems carry the sampling as a hypothesis
-  (`q.value j = SVI.variance p (q.node j)`), so every field is load-bearing. The per-piece
+  `exists_unique_natural_spline_moments`) take `q : Knots n` and are stated over
+  `q.node`/`q.value`; the pillar-interpolation SVI bridge carries the sampling as a
+  hypothesis (`q.value j = SVI.variance p (q.node j)`), so every field is load-bearing;
+  the moments-uniqueness SVI bridge takes the knots alone. The per-piece
   derivative facts and the weight algebra keep their function signatures (they need only a
   nonzero gap). Definitions unchanged.
 - `CallPriceInterpolation.lean`: `IsArbitrageFreeQuotes q` keeps only the two price-shape
@@ -5738,7 +5739,8 @@ nodes, the values carried at them, the count and `StrictMonoOn node (Set.Iic n)`
   unchanged in content, stated in the knots' terms.
 - Corpus snippets updated: `mf-cubic-spline-moments-unique`,
   `mf-natural-cubic-spline-exists-unique`, `mf-piecewise-linear-arbitrage-free-interpolation`
-  (old-style wrappers construct the structure inline), `mf-quotes-market-realisation`
+  (their wrappers construct the structure inline from a node function, a value function and
+  a monotonicity hypothesis), `mf-quotes-market-realisation`
   (restated in the knots' terms). All four compile standalone.
 
 ## History
