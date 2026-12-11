@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.Filtered.FilteredBrownian
+public import MathFin.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
@@ -24,8 +24,8 @@ integrals, Heston solutions, local martingales or transform identities.
 ## Main results
 
 * `sq_add_orthogonalWeight_sq`
-* `IndependentPair.correlated_brownian`
-* `IndependentPair.covariance_correlated`
+* `IsBrownianFamily.correlated_brownian`
+* `IsBrownianFamily.covariance_correlated`
 
 ## References
 
@@ -47,48 +47,25 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-/-- Primitive assumptions for a two-dimensional standard Brownian noise.
-The joint independence condition excludes filtrations revealing future joint
-information even when individual future components remain independent. -/
-structure IndependentPair (ℱ : Filtration ℝ≥0 mΩ)
-    (B Z : ℝ≥0 → Ω → ℝ) (μ : Measure Ω) : Prop where
-  left_law : IsPreBrownianReal B μ
-  right_law : IsPreBrownianReal Z μ
-  left_adapted : StronglyAdapted ℱ B
-  right_adapted : StronglyAdapted ℱ Z
-  paths_independent : IndepFun (fun ω t => B t ω) (fun ω t => Z t ω) μ
-  joint_future_independent : ∀ (s : ℝ≥0), ∀ {f : Ω → ℝ}, Measurable[ℱ s] f →
-    IndepFun f (fun ω => (fun u => B (s+u) ω - B s ω, fun u => Z (s+u) ω - Z s ω)) μ
-
-theorem IndependentPair.left (h : IndependentPair ℱ B Z μ) : IsFilteredPreBrownian B ℱ μ := by
-  apply isFilteredPreBrownian_of_indep_shift h.left_law h.left_adapted
-  intro s f hf
-  exact (h.joint_future_independent s hf).comp measurable_id measurable_fst
-
-theorem IndependentPair.right (h : IndependentPair ℱ B Z μ) : IsFilteredPreBrownian Z ℱ μ := by
-  apply isFilteredPreBrownian_of_indep_shift h.right_law h.right_adapted
-  intro s f hf
-  exact (h.joint_future_independent s hf).comp measurable_id measurable_snd
-
-theorem IndependentPair.joint_independent (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.joint_independent (h : IsBrownianFamily ![B, Z] ℱ μ)
     {s t : ℝ≥0} (hst : s ≤ t) {f : Ω → ℝ} (hf : Measurable[ℱ s] f) :
     IndepFun f (fun ω => (B t ω - B s ω, Z t ω - Z s ω)) μ := by
-  have hi := (h.joint_future_independent s hf).comp measurable_id
+  have hi := (h.joint_future_independent hf).comp measurable_id
     (show Measurable (fun p : (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) => (p.1 (t-s), p.2 (t-s))) by fun_prop)
   simpa only [Function.comp_def, id_eq, add_tsub_cancel_of_le hst] using hi
 
-theorem IndependentPair.independent_eval (h : IndependentPair ℱ B Z μ) (s t : ℝ≥0) :
+theorem IsBrownianFamily.independent_eval (h : IsBrownianFamily ![B, Z] ℱ μ) (s t : ℝ≥0) :
     IndepFun (B s) (Z t) μ :=
-  h.paths_independent.comp (measurable_pi_apply s) (measurable_pi_apply t)
+  h.paths_independent_pair.comp (measurable_pi_apply s) (measurable_pi_apply t)
 
-theorem IndependentPair.independent_increment (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.independent_increment (h : IsBrownianFamily ![B, Z] ℱ μ)
     (s t u v : ℝ≥0) :
     IndepFun (fun ω => B t ω - B s ω) (fun ω => Z v ω - Z u ω) μ :=
-  h.paths_independent.comp ((measurable_pi_apply t).sub (measurable_pi_apply s))
+  h.paths_independent_pair.comp ((measurable_pi_apply t).sub (measurable_pi_apply s))
     ((measurable_pi_apply v).sub (measurable_pi_apply u))
 
 /-- Independent noise components have zero mixed increment moment. -/
-theorem IndependentPair.integral_increment_mul (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.integral_increment_mul (h : IsBrownianFamily ![B, Z] ℱ μ)
     (s t u v : ℝ≥0) :
     (∫ ω, (B t ω - B s ω) * (Z v ω - Z u ω) ∂μ) = 0 := by
   rw [(h.independent_increment s t u v).integral_fun_mul_eq_mul_integral
@@ -101,7 +78,7 @@ theorem IndependentPair.integral_increment_mul (h : IndependentPair ℱ B Z μ)
 
 /-- The genuinely adapted mixed kernel: coefficients may depend on the past
 of BOTH drivers.  This is the diagonal input to the mixed integral isometry. -/
-theorem IndependentPair.integral_adapted_cross (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.integral_adapted_cross (h : IsBrownianFamily ![B, Z] ℱ μ)
     {s t : ℝ≥0} (hst : s ≤ t) {f : Ω → ℝ} (hf : Measurable[ℱ s] f) :
     (∫ ω, f ω * ((B t ω - B s ω) * (Z t ω - Z s ω)) ∂μ) = 0 := by
   have hi := (h.joint_independent hst hf).comp measurable_id
@@ -118,19 +95,19 @@ theorem IndependentPair.integral_adapted_cross (h : IndependentPair ℱ B Z μ)
 def linearNoise (a b : ℝ) (B Z : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   fun t ω => a * B t ω + b * Z t ω
 
-theorem IndependentPair.linear_gaussian (h : IndependentPair ℱ B Z μ) (a b : ℝ) :
+theorem IsBrownianFamily.linear_gaussian (h : IsBrownianFamily ![B, Z] ℱ μ) (a b : ℝ) :
     IsGaussianProcess (linearNoise a b B Z) μ := by
   constructor
   intro I
   have hx := (h.left_law.isGaussianProcess.smul (fun _ => a)).hasGaussianLaw I
   have hy := (h.right_law.isGaussianProcess.smul (fun _ => b)).hasGaussianLaw I
-  have hi := h.paths_independent.comp
+  have hi := h.paths_independent_pair.comp
     (show Measurable (fun p : ℝ≥0 → ℝ => fun t : I => a * p t) by fun_prop)
     (show Measurable (fun p : ℝ≥0 → ℝ => fun t : I => b * p t) by fun_prop)
   simpa only [linearNoise, Function.comp_def, Pi.add_def, Pi.smul_def,
     smul_eq_mul, Finset.restrict] using! iIndepFun.hasGaussianLaw_fun_add hx hy hi
 
-theorem IndependentPair.covariance_linear (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.covariance_linear (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b c d : ℝ) (s t : ℝ≥0) :
     cov[linearNoise a b B Z s, linearNoise c d B Z t; μ] =
       (a * c + b * d) * (min s t : ℝ≥0) := by
@@ -152,7 +129,7 @@ theorem IndependentPair.covariance_linear (h : IndependentPair ℱ B Z μ)
   ring
 
 /-- A unit rotation is Brownian relative to the SAME filtration. -/
-theorem IndependentPair.linear_brownian (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.linear_brownian (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) :
     IsFilteredPreBrownian (linearNoise a b B Z) ℱ μ := by
   haveI : IsProbabilityMeasure μ := h.left_law.isGaussianProcess.isProbabilityMeasure
@@ -171,7 +148,7 @@ theorem IndependentPair.linear_brownian (h : IndependentPair ℱ B Z μ)
   · intro t
     exact ((h.left_adapted t).const_mul a).add ((h.right_adapted t).const_mul b)
   · intro s f hf
-    have hi := (h.joint_future_independent s hf).comp measurable_id
+    have hi := (h.joint_future_independent hf).comp measurable_id
       (show Measurable (fun z : (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) => fun u => a * z.1 u + b * z.2 u) by
             fun_prop)
     have he : (fun ω u => linearNoise a b B Z (s+u) ω - linearNoise a b B Z s ω) =
@@ -197,11 +174,11 @@ theorem sq_add_orthogonalWeight_sq {ρ : ℝ} (hρ : |ρ| ≤ 1) :
 def correlatedNoise (ρ : ℝ) (B Z : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   linearNoise ρ (orthogonalWeight ρ) B Z
 
-theorem IndependentPair.correlated_brownian (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.correlated_brownian (h : IsBrownianFamily ![B, Z] ℱ μ)
     {ρ : ℝ} (hρ : |ρ| ≤ 1) : IsFilteredPreBrownian (correlatedNoise ρ B Z) ℱ μ :=
   h.linear_brownian ρ (orthogonalWeight ρ) (sq_add_orthogonalWeight_sq hρ)
 
-theorem IndependentPair.covariance_correlated (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.covariance_correlated (h : IsBrownianFamily ![B, Z] ℱ μ)
     (ρ : ℝ) (s t : ℝ≥0) :
     cov[correlatedNoise ρ B Z s, B t; μ] = ρ * (min s t : ℝ≥0) := by
   have he := h.covariance_linear ρ (orthogonalWeight ρ) 1 0 s t

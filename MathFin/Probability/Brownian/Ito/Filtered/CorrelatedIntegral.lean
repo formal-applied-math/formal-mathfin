@@ -18,9 +18,9 @@ while being integrated against the correlated price driver.
 
 ## Main results
 
-* `IndependentPair.itoSimpleLp_rotation`
-* `IndependentPair.itoIntegral_rotation`
-* `IndependentPair.itoIntegral_correlated`
+* `IsBrownianFamily.itoSimpleLp_rotation`
+* `IsBrownianFamily.itoIntegral_rotation`
+* `IsBrownianFamily.itoIntegral_correlated`
 
 ## References
 
@@ -43,7 +43,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 omit [IsProbabilityMeasure μ] in
-theorem IndependentPair.itoSimple_rotation (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.itoSimple_rotation (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) (V : SimpleProcess ℝ ℱ) :
     CommonL2.itoSimple (h.linear_brownian a b hab).measurable_eval V =
       a • CommonL2.itoSimple h.left.measurable_eval V +
@@ -56,7 +56,7 @@ theorem IndependentPair.itoSimple_rotation (h : IndependentPair ℱ B Z μ)
   dsimp [linearNoise]
   ring
 
-theorem IndependentPair.itoSimpleLp_rotation (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.itoSimpleLp_rotation (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) (V : SimpleProcess ℝ ℱ) :
     CommonL2.itoSimpleLp (h.linear_brownian a b hab) (h.linear_brownian a b hab).measurable_eval V =
       a • CommonL2.itoSimpleLp h.left h.left.measurable_eval V +
@@ -86,7 +86,7 @@ theorem IndependentPair.itoSimpleLp_rotation (h : IndependentPair ℱ B Z μ)
 
 /-- The correlated stochastic integral is the corresponding linear combination
 of the two independent-driver integrals, for every common predictable L2 kernel. -/
-theorem IndependentPair.itoIntegral_rotation (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.itoIntegral_rotation (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT (h.linear_brownian a b hab) T f =
@@ -102,7 +102,7 @@ theorem IndependentPair.itoIntegral_rotation (h : IndependentPair ℱ B Z μ)
     exact h.itoSimpleLp_rotation a b hab V.val
   exact congrFun he f
 
-theorem IndependentPair.itoIntegral_correlated (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.itoIntegral_correlated (h : IsBrownianFamily ![B, Z] ℱ μ)
     {ρ : ℝ} (hρ : |ρ| ≤ 1) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT (h.correlated_brownian hρ) T f =

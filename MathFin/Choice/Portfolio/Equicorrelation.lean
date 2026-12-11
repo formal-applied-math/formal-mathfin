@@ -24,16 +24,15 @@ perfect negative dependence is not: in three or more dimensions, three variables
 pairwise perfectly anticorrelated.
 
 The proof reads the quadratic form as a Markowitz portfolio variance. For weights `w`,
-`wᵀ (equicorrelation) w = (1 − ρ) ∑ wᵢ² + ρ (∑ wᵢ)²` (`portfolioVarN_equicorrelation`).
+`wᵀ (equicorrelation) w = (1 − ρ) ∑ wᵢ² + ρ (∑ wᵢ)²` (`dotProduct_mulVec_equicorrelation`).
 
 * Sufficiency is the Cauchy–Schwarz bound `(∑ wᵢ)² ≤ d ∑ wᵢ²`, the same inequality behind the
   Herfindahl lower bound.
 * Necessity tests two portfolios. The equal-weight portfolio gives `d (1 + (d − 1) ρ) ≥ 0`. The
   long–short pair `eᵢ − eⱼ` gives `2 (1 − ρ) ≥ 0`.
 
-Mathlib's `Matrix.PosSemidef` quadratic form `x ⬝ᵥ (M *ᵥ x)` and the library's sum-form
-`portfolioVarN` are identified by `dotProduct_mulVec_eq_portfolioVarN`, so the matrix statement
-and the portfolio statement are the same theorem.
+Mathlib's `Matrix.PosSemidef` quadratic form `x ⬝ᵥ (M *ᵥ x)` is the library's portfolio variance
+(`MarkowitzNAsset.lean`), so the matrix statement and the portfolio statement are the same theorem.
 
 The probabilistic reading (`neg_inv_le_and_le_one_of_covariance`) follows from
 `Choice/Portfolio/CovariancePSD.lean`. Square-integrable variables with a common positive variance
@@ -47,13 +46,11 @@ the equicorrelation matrix. So their common correlation satisfies `−1/(d − 1
 
 ## Main results
 
-* `dotProduct_mulVec_eq_portfolioVarN`: Mathlib's matrix quadratic form is the Markowitz double
-  sum.
-* `portfolioVarN_equicorrelation`: `wᵀ E w = (1 − ρ) ∑ wᵢ² + ρ (∑ wᵢ)²`.
+* `dotProduct_mulVec_equicorrelation`: `wᵀ E w = (1 − ρ) ∑ wᵢ² + ρ (∑ wᵢ)²`.
 * `posSemidef_equicorrelationMatrix_iff`: for `d ≥ 2`, PSD `⟺ −1/(d − 1) ≤ ρ ≤ 1` (QRM Ex. 6.26).
-* `portfolioVarN_equicorrelation_equal_weights`: the equal-weight variance `ρ + (1 − ρ)/d`, the
+* `dotProduct_mulVec_equicorrelation_equal_weights`: the equal-weight variance `ρ + (1 − ρ)/d`, the
   diversification floor of QRM Ex. 6.16.
-* `portfolioVarN_covariance_eq_mul_equicorrelation`: an equicorrelated covariance kernel is `σ²`
+* `dotProduct_mulVec_covariance_eq_mul_equicorrelation`: an equicorrelated covariance kernel is `σ²`
   times the equicorrelation matrix.
 * `neg_inv_le_and_le_one_of_covariance`: the bound for a common correlation of random variables.
 
@@ -85,24 +82,16 @@ omit [Fintype n] in
 lemma isHermitian_equicorrelationMatrix : (equicorrelationMatrix n ρ).IsHermitian :=
   IsHermitian.ext fun i j ↦ by simp [equicorrelationMatrix, eq_comm]
 
-omit [DecidableEq n] in
-/-- Mathlib's matrix quadratic form `x ⬝ᵥ (M *ᵥ x)` is the Markowitz double sum
-`portfolioVarN univ x M = ∑ᵢ ∑ⱼ xᵢ xⱼ Mᵢⱼ`. -/
-lemma dotProduct_mulVec_eq_portfolioVarN (M : Matrix n n ℝ) (x : n → ℝ) :
-    x ⬝ᵥ (M *ᵥ x) = portfolioVarN univ x M := by
-  simp only [dotProduct, mulVec, portfolioVarN, mul_sum]
-  exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
-
 /-- **Portfolio variance against an equicorrelated kernel**:
 `∑ᵢ ∑ⱼ wᵢ wⱼ Eᵢⱼ = (1 − ρ) ∑ wᵢ² + ρ (∑ wᵢ)²`. -/
-lemma portfolioVarN_equicorrelation (w : n → ℝ) :
-    portfolioVarN univ w (equicorrelationMatrix n ρ) =
+lemma dotProduct_mulVec_equicorrelation (w : n → ℝ) :
+    w ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ w) =
       (1 - ρ) * ∑ i, w i ^ 2 + ρ * (∑ i, w i) ^ 2 := by
   have hterm (i j : n) : w i * w j * equicorrelationMatrix n ρ i j =
       ρ * (w i * w j) + (1 - ρ) * (if i = j then w i * w j else 0) := by
     by_cases hij : i = j <;> simp [equicorrelationMatrix, hij] <;> ring
-  simp only [portfolioVarN, hterm, sum_add_distrib, ← mul_sum, sum_ite_eq, mem_univ, ite_true,
-    sq, sum_mul_sum]
+  simp only [dotProduct_mulVec_eq_sum, hterm, sum_add_distrib, ← mul_sum, sum_ite_eq, mem_univ,
+    ite_true, sq, sum_mul_sum]
   ring
 
 /-- **Admissible common correlations** (QRM Exercise 6.26): for `d ≥ 2` the equicorrelation
@@ -113,7 +102,7 @@ theorem posSemidef_equicorrelationMatrix_iff (hn : 2 ≤ Fintype.card n) :
   have hd : 1 < d := by simp only [d]; exact_mod_cast hn
   have hform (x : n → ℝ) : star x ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ x) =
       (1 - ρ) * ∑ i, x i ^ 2 + ρ * (∑ i, x i) ^ 2 := by
-    rw [star_trivial, dotProduct_mulVec_eq_portfolioVarN, portfolioVarN_equicorrelation]
+    rw [star_trivial, dotProduct_mulVec_equicorrelation]
   rw [posSemidef_iff_dotProduct_mulVec, div_le_iff₀ (by linarith)]
   simp only [hform, isHermitian_equicorrelationMatrix, true_and]
   constructor
@@ -148,11 +137,12 @@ theorem posSemidef_equicorrelationMatrix_iff (hn : 2 ≤ Fintype.card n) :
 /-- **The diversification floor** (QRM Exercise 6.16): with a common correlation `ρ`, the equally
 weighted portfolio of `d` assets has kernel variance `ρ + (1 − ρ)/d`. Adding assets removes only
 the idiosyncratic part `(1 − ρ)/d`; the common part `ρ` stays. -/
-lemma portfolioVarN_equicorrelation_equal_weights [Nonempty n] :
-    portfolioVarN univ (fun _ ↦ (Fintype.card n : ℝ)⁻¹) (equicorrelationMatrix n ρ) =
+lemma dotProduct_mulVec_equicorrelation_equal_weights [Nonempty n] :
+    (fun _ ↦ (Fintype.card n : ℝ)⁻¹) ⬝ᵥ
+        (equicorrelationMatrix n ρ *ᵥ fun _ ↦ (Fintype.card n : ℝ)⁻¹) =
       ρ + (1 - ρ) / Fintype.card n := by
   have hd : (Fintype.card n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  rw [portfolioVarN_equicorrelation]
+  rw [dotProduct_mulVec_equicorrelation]
   simp only [sum_const, card_univ, nsmul_eq_mul]
   field_simp
   ring
@@ -160,25 +150,25 @@ lemma portfolioVarN_equicorrelation_equal_weights [Nonempty n] :
 /-- A covariance kernel with a common variance `σ²` and a common pairwise covariance `ρ σ²` is
 `σ²` times the equicorrelation matrix, so its Markowitz form is `σ²` times the equicorrelation
 form. -/
-lemma portfolioVarN_covariance_eq_mul_equicorrelation {Ω : Type*} {mΩ : MeasurableSpace Ω}
+lemma dotProduct_mulVec_covariance_eq_mul_equicorrelation {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} (X : n → Ω → ℝ) (hX : ∀ i, AEMeasurable (X i) μ) {σ2 : ℝ}
     (hvar : ∀ i, Var[X i; μ] = σ2) (hcov : ∀ i j, i ≠ j → cov[X i, X j; μ] = ρ * σ2)
     (w : n → ℝ) :
-    portfolioVarN univ w (fun i j ↦ cov[X i, X j; μ]) =
-      σ2 * portfolioVarN univ w (equicorrelationMatrix n ρ) := by
+    w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; μ]) *ᵥ w) =
+      σ2 * (w ⬝ᵥ (equicorrelationMatrix n ρ *ᵥ w)) := by
   have hkernel (i j : n) : cov[X i, X j; μ] = σ2 * equicorrelationMatrix n ρ i j := by
     by_cases hij : i = j
     · subst hij
       simp [equicorrelationMatrix, covariance_self, hX, hvar]
     · simp [equicorrelationMatrix, hij, hcov i j hij, mul_comm]
-  simp only [hkernel, portfolioVarN, mul_sum]
+  simp only [hkernel, dotProduct_mulVec_eq_sum, of_apply, mul_sum]
   exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by ring
 
 omit [DecidableEq n] in
 /-- **A common correlation of random variables obeys the equicorrelation bound**: if
 square-integrable `X₁, …, X_d` (`d ≥ 2`) have a common variance `σ² > 0` and a common pairwise
 covariance `ρ σ²`, then `−1/(d − 1) ≤ ρ ≤ 1`. Their covariance kernel is `σ²` times the
-equicorrelation matrix, and a covariance kernel is PSD (`covariance_kernel_psd`). -/
+equicorrelation matrix, and a covariance matrix is PSD (`posSemidef_covariance`). -/
 theorem neg_inv_le_and_le_one_of_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] (X : n → Ω → ℝ) (hX : ∀ i, MemLp (X i) 2 μ) {σ2 : ℝ} (hσ2 : 0 < σ2)
     (hvar : ∀ i, Var[X i; μ] = σ2) (hcov : ∀ i j, i ≠ j → cov[X i, X j; μ] = ρ * σ2)
@@ -187,11 +177,11 @@ theorem neg_inv_le_and_le_one_of_covariance {Ω : Type*} {mΩ : MeasurableSpace 
   classical
   refine (posSemidef_equicorrelationMatrix_iff hn).1 <|
     posSemidef_iff_dotProduct_mulVec.2 ⟨isHermitian_equicorrelationMatrix, fun x ↦ ?_⟩
-  have hpsd : 0 ≤ portfolioVarN univ x fun i j ↦ cov[X i, X j; μ] :=
-    covariance_kernel_psd univ X (fun i _ ↦ hX i) x
-  rw [portfolioVarN_covariance_eq_mul_equicorrelation X
+  have hpsd : 0 ≤ x ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; μ]) *ᵥ x) :=
+    dotProduct_mulVec_covariance_nonneg x X hX
+  rw [dotProduct_mulVec_covariance_eq_mul_equicorrelation X
     (fun i ↦ (hX i).aestronglyMeasurable.aemeasurable) hvar hcov] at hpsd
-  rw [star_trivial, dotProduct_mulVec_eq_portfolioVarN]
+  rw [star_trivial]
   exact (mul_nonneg_iff_of_pos_left hσ2).1 hpsd
 
 end MathFin

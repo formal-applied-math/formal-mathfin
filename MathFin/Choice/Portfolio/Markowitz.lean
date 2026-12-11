@@ -18,7 +18,7 @@ mean-variance setting where the covariance matrix is the primitive. That the for
 below is the variance of the random portfolio return `w R₁ + (1 − w) R₂` is proved in
 `Choice/Portfolio/MarkowitzLagrangian.lean` (`portfolioVarTwo_eq_variance`), together with the
 first-order condition the minimum-variance weight satisfies there
-(`marginalVariance_minVarWeightTwo`).
+(`covTwo_mulVec_minVarWeightTwo`).
 
 For a two-asset portfolio with weight `w` on asset 1 and `1 - w` on asset 2:
 

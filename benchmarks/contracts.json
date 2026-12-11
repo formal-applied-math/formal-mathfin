@@ -1452,6 +1452,37 @@
       }
     },
     {
+      "id": "mf-contract-cms-convexity-adjustment-linear-tsr",
+      "name": "The CMS Convexity Adjustment Under the Payment-Date Forward Measure in the Linear Terminal Swap-Rate Model",
+      "domain": "mathematical_finance",
+      "description": "In a SwapModel for a stochastic discount factor D (underlyings b i positive measurable versions of P(T0,Ti), D T0 positive measurable, each D Ti integrable, sigma the par swap rate (1 - P(T0,Tn))/A(T0) almost surely, A(T0) = delta sum P(T0,Ti), delta > 0, Q^A the annuity measure with A(0) = delta sum P(0,Ti)), let bp carry a positive measurable bond price P(T0,Tp) of the same discount factor (HasBondPrice) with D Tp positive and measurable, so that the Tp-forward measure is forwardMeasure Q (1/D Tp) and P(0,Tp) = E[D Tp] > 0; let the swap rate S be F_{T0}-measurable with D Tp S integrable. Suppose the ratio R = P(T0,Tp)/A(T0) is affine in the swap rate under the annuity measure, R = a + beta S almost surely (the linear terminal swap-rate model, a hypothesis), and S is square-integrable under Q^A. Then E^{Tp}[S] - S0 = (A(0) beta/P(0,Tp)) Var^{Q^A}(S), S0 = (P(0,T0) - P(0,Tn))/A(0) the par rate of the zero curve; in particular E^{Tp}[S] >= S0 when beta >= 0. No term-structure model is asserted: a and beta are not identified. Without the linear hypothesis the same gap is (A(0)/P(0,Tp)) Cov^{Q^A}(S, R) (cms_adjustment_eq_covariance).",
+      "code": {
+        "lean": "import MathFin.Models.Rates.CMSAdjustment\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {σ : ι} {b : ℕ → ι}\n  {T : ℕ → ℝ≥0} {n : ℕ} {δ : ℝ} {bp : ι} {Tₚ : ℝ≥0}\n\ntheorem cms_convexity_adjustment_linear_tsr (h : SwapModel Q 𝓕 D X σ b T n δ)\n    (hbp : HasBondPrice Q 𝓕 D X bp (T 0) Tₚ) (hDpm : Measurable (D Tₚ))\n    (hDp : ∀ ω, 0 < D Tₚ ω) (hbpm : Measurable (X bp (T 0))) (hbpp : ∀ ω, 0 < X bp (T 0) ω)\n    (hS : StronglyMeasurable[𝓕 (T 0)] (X σ (T 0)))\n    (hint : Integrable (fun ω ↦ D Tₚ ω * X σ (T 0) ω) Q) {a β : ℝ}\n    (hlin : (fun ω ↦ X bp (T 0) ω\n        / CMS.annuityRandom δ (swapCurve X b (T 0)) (Finset.Icc 1 n) ω)\n      =ᵐ[swapAnnuityMeasure Q D X b T n δ] fun ω ↦ a + β * X σ (T 0) ω)\n    (hS2 : MemLp (X σ (T 0)) 2 (swapAnnuityMeasure Q D X b T n δ)) :\n    ∫ ω, X σ (T 0) ω ∂(forwardMeasure Q fun ω ↦ 1 / D Tₚ ω)\n        - parSwapRate (zeroCurve Q D (T 0)) (zeroCurve Q D (T n))\n          (annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n))\n      = annuity δ (fun i ↦ zeroCurve Q D (T i)) (Finset.Icc 1 n) * β / zeroCurve Q D Tₚ\n        * variance (X σ (T 0)) (swapAnnuityMeasure Q D X b T n δ) :=\n  h.cms_adjustment_linear hbp hDpm hDp hbpm hbpp hS hint hlin hS2\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Hagan, Convexity Conundrums: Pricing CMS Swaps, Caps and Floors, Wilmott Magazine (March 2003), 38-44; Brigo and Mercurio, Interest Rate Models, 2nd ed., sec. 13.8; Geman, El Karoui and Rochet (1995). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "Hagan2003"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 13.8"
+          },
+          {
+            "key": "GemanElKarouiRochet1995"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. SwapModel.cms_adjustment_linear in MathFin/Models/Rates/CMSAdjustment.lean: SwapModel.cms_adjustment_eq_covariance (the gap is (A(0)/P(0,Tp)) times E^A[S R] - E^A[S] E^A[R]), assembled from SwapModel.integral_payDateMeasure (the numeraire measure of the bond P(T0,Tp) against that of the annuity, changeOfNumeraire_numeraireMeasure), integral_payDateMeasure_eq_forwardMeasure (the numeraire measure of the bond agrees with the library's Tp-forward measure on F_{T0}-measurable payoffs, by the tower property), SwapModel.integral_swapRate (E^A[S] = S0) and the annuity pricing of the bond (A(0) E^A[R] = P(0,Tp)); the linear relation turns the covariance into beta times the variance (ProbabilityTheory.variance_eq_sub). SCOPE: the linear terminal swap-rate relation R = a + beta S is a hypothesis, taken from Hagan's model, not derived from Hull-White or any other term-structure model, and a, beta are not identified; the swap rate is an observed underlying tied to the bond prices by SwapModel.rate_eq (Payoff has no division node); S must be adapted to F_{T0} (StronglyMeasurable) and square-integrable under the annuity measure; the sign statement SwapModel.cms_adjustment_linear_nonneg (beta >= 0) is a corollary. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-contract-cms-jensen-gap",
       "name": "The Swap Rate at the Mean Final Bond Price Is Below the Forward Swap Rate",
       "domain": "mathematical_finance",
@@ -1545,6 +1576,93 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. value_payerSwaption_black_forwardSwapRate in MathFin/Models/Rates/CMSContract.lean: value_payerSwaption, then black_futures_formula (MathFin/Models/Forwards/Black76.lean) on Q^A, and discounted_terminal_eq_S0 with SwapModel.integral_swapRate to identify F as the forward swap rate. SCOPE: The swap rate is an observed underlying tied to the bond prices by the SwapModel hypothesis rate_eq (Payoff has no division node, by design: a quotient by a possibly zero annuity would be a junk value); no term-structure model is asserted. The payment is at the fixing date T0; a CMS rate paid at a later date Tp needs the Tp-forward measure and is not covered. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-exercise-claim-snell",
+      "name": "A Claim Exercised Along a Schedule Is Worth the Expected Snell Envelope",
+      "description": "For a strictly increasing exercise schedule e 0 < ... < e m and a contract c k for each exercise date (what the holder receives on exercising at e k), whose deflated present value under a deflator D in a model X is F(e k)-measurable and Q-integrable: the stopping value of the discounted reward over the stopping rules that stop only on the schedule equals the Q-expectation at 0 of the Snell envelope (all dates exercisable) of the discounted reward for the filtration k -> F(e k); some stopping rule on the schedule attains it; and it is at least the value (Contract.value) of each European exercise c k. The measurability, integrability and the exercise contracts are hypotheses; no term-structure model is asserted.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.BermudanClaims\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- **An exercise claim is worth the expected Snell envelope of its discounted reward.** For a\nstrictly increasing exercise schedule `e 0 < ⋯ < e m`, a contract `c k` for each exercise date whose\ndeflated present value is `𝓕 (e k)`-measurable and integrable, the stopping value of the\ndiscounted reward over the rules that stop only on the schedule is the expectation at `0` of the\nSnell envelope of the reward for the filtration sampled at the exercise dates; some rule on the\nschedule attains it, and it is at least the value of each European exercise `c k`. Re-export of\n`bermudanValue_eq_integral_snellEnvelope`, `exists_rule_eq` and `value_le_bermudanValue`. -/\ntheorem exercise_claim_snell {ι Ω : Type*} [MeasurableSpace Ω] {m : ℕ} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {D : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {e : Fin (m + 1) → ℝ≥0} {c : Fin (m + 1) → Contract ι}\n    (he : StrictMono e)\n    (hmeas : ∀ k, Measurable[𝓕 (e k)] fun ω ↦ (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω))\n    (hint : ∀ k, Integrable (fun ω ↦ (c k).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q) :\n    bermudanValue Q 𝓕 D X e c\n        = ∫ ω, snellEnvelope Q (ContinuousMarket.sampledFiltration 𝓕\n            (monotone_sampleTimes he.monotone)) Set.univ (sampledReward D X c) m 0 ω ∂Q ∧\n      (∃ θ ∈ StoppingRule.valuedIn 𝓕 (e (Fin.last m)) (Set.range e),\n        ∫ ω, exerciseReward D X e c (θ.time ω) ω ∂Q = bermudanValue Q 𝓕 D X e c) ∧\n      ∀ k, (c k).value Q D X ≤ bermudanValue Q 𝓕 D X e c :=\n  ⟨bermudanValue_eq_integral_snellEnvelope he hmeas hint, exists_rule_eq he hmeas hint,\n    value_le_bermudanValue he hmeas hint⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models --- Theory and Practice, 2nd ed., Springer (2006), sections 1.4 and 6.12; D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), section 2.2. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 1.4 and 6.12"
+          },
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "section 2.2"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. bermudanValue_eq_integral_snellEnvelope, exists_rule_eq and value_le_bermudanValue in MathFin/Models/Rates/BermudanClaims.lean. The value is stoppingValue of exerciseReward over StoppingRule.valuedIn the range of the schedule; the Snell identification and attainment are the sampled-rule equivalence of Models/BlackScholes/American/Stopping/Grid/SampledRules.lean (stoppingValue_valuedIn_range_eq_integral_snellEnvelope, exists_mem_valuedIn_range_integral_eq_stoppingValue) with the general snellEnvelope of Probability/Discrete; the domination of each European value bounds every rule on the schedule through the discrete expected-payoff bound and the equivalence of rules. SCOPE: a finite exercise schedule with deterministic dates, the contracts c k given (Contract has no choice node, the choice is the stopping problem), the filtration F(e k) sampled from a continuous-time one; adaptedness and integrability are hypotheses on the exercise values. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-bermudan-swaption-snell",
+      "name": "A Bermudan Payer Swaption Is Worth the Expected Snell Envelope of Its Exercise Values",
+      "description": "For exercise dates T 0 < ... < T m, the Bermudan payer swaption exercised at T k gives the payer swaption contract (payerSwaption) at T k on the swap with fixed dates T (k+1), ..., T n, fixed rate K and accrual delta, where b j is the underlying carrying the bond price maturing at T j. For a deflator D and observed bond prices X adapted to F, with integrable deflated payoffs, its value (stopping value over the rules valued in the exercise dates) equals the Q-expectation at 0 of the Snell envelope of the discounted payer-swaption payoffs for the filtration k -> F(T k), and it is at least the value of each European exercise payerSwaption (b (k + .)) (T k) (n - k) delta K. When the swap from T k forms a SwapModel that European value is the annuity-measure integral value_payerSwaption (annuity_call_le_bermudanSwaption).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.BermudanClaims\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- **A Bermudan payer swaption is worth the expected Snell envelope of its discounted exercise\nvalues, and at least each European exercise.** For exercise dates `T 0 < ⋯ < T m`, exercising at\n`T k` gives the payer swaption on the swap with fixed dates `T (k + 1), …, T n` (rate `K`, accrual\n`δ`, `b j` the bond maturing at `T j`). With a deflator and bond prices adapted to `𝓕` and integrable\ndeflated payoffs, the value over the exercise rules is the expectation at `0` of the Snell envelope\nof the discounted payoffs for the filtration sampled at the exercise dates, and it is at least the\nvalue of each European exercise. Re-export of `bermudanSwaption_eq_integral_snellEnvelope` and\n`value_payerSwaption_le_bermudanSwaption`. -/\ntheorem bermudan_swaption_snell {ι Ω : Type*} [MeasurableSpace Ω] {m n : ℕ} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {D : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {b : ℕ → ι} {T : ℕ → ℝ≥0} {δ K : ℝ}\n    (hT : StrictMono fun k : Fin (m + 1) ↦ T k)\n    (hD : ∀ t, Measurable[𝓕 t] (D t)) (hX : ∀ i t, Measurable[𝓕 t] (X i t))\n    (hint : ∀ k : Fin (m + 1), Integrable (fun ω ↦\n      (bermudanSwaptionExercise b T n δ K k).pathPV (fun s ↦ D s ω) (scenarioAt X ω)) Q) :\n    bermudanSwaption Q 𝓕 D X b T n m δ K\n        = ∫ ω, snellEnvelope Q (ContinuousMarket.sampledFiltration 𝓕\n            (monotone_sampleTimes hT.monotone)) Set.univ\n            (sampledReward D X fun k : Fin (m + 1) ↦ bermudanSwaptionExercise b T n δ K k)\n            m 0 ω ∂Q ∧\n      ∀ k : Fin (m + 1),\n        (payerSwaption (fun j ↦ b (k + j)) (T k) (n - k) δ K).value Q D X\n          ≤ bermudanSwaption Q 𝓕 D X b T n m δ K :=\n  ⟨bermudanSwaption_eq_integral_snellEnvelope hT hD hX hint,\n    value_payerSwaption_le_bermudanSwaption hT hD hX hint⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models --- Theory and Practice, 2nd ed., Springer (2006), sections 1.4 and 6.12; D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), section 2.2. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 1.4 and 6.12"
+          },
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "section 2.2"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. bermudanSwaption_eq_integral_snellEnvelope and value_payerSwaption_le_bermudanSwaption in MathFin/Models/Rates/BermudanClaims.lean, the instance at c k = bermudanSwaptionExercise b T n delta K k of bermudanValue_eq_integral_snellEnvelope and value_le_bermudanValue (mf-exercise-claim-snell); adaptedness of the exercise values is Contract.measurable_pathPV_of_le, the payoff reading its bonds only at the exercise date (obsList_payerSwaption). SCOPE: co-terminal exercise (the swap on the dates T (k+1), ..., T n at exercise date T k); the deflator, the bond prices and the integrability of the discounted payoffs are hypotheses, no short-rate lattice or term-structure model is asserted (a Hull-White or Ho-Lee tree would supply the filtration); the lower bound by European values is not a pricing formula for the Bermudan. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-callable-bond-snell",
+      "name": "A Callable Bond Is Worth the Negative Expected Snell Envelope of the Issuer's Negated Cost",
+      "description": "The issuer of a callable bond calling at date t k pays the coupons cpn 0, ..., cpn k at t 0, ..., t k and the call price call k at t k (call m is the redemption at maturity). For call dates t 0 < ... < t m and a deflator D adapted to F with integrable discount factors, the issuer's optimal expected discounted cost (the negative of the stopping value of the negated cost over the rules valued in the call dates) equals minus the Q-expectation at 0 of the Snell envelope of the negated discounted cost for the filtration k -> F(t k), and it is at most the cost of holding to maturity, which is sum_{i<=m} P(0,t i) cpn i + P(0,t m) call m with P the zero curve of D. The minimum is attained by a stopping rule on the call dates (exists_rule_eq_callableValue, in the module).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.Rates.BermudanClaims\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFin MathFin.Contracts\n\n/-- **A callable bond is worth the negative expected Snell envelope of the negated discounted\ncost, and at most the straight bond.** The issuer calling at `t k` pays the coupons `cpn 0, …,\ncpn k` and the call price `call k` at `t k` (`call m` the redemption at maturity). For call dates\n`t 0 < ⋯ < t m` and a deflator adapted to `𝓕` with integrable discount factors, the issuer's\noptimal expected cost is `-𝔼[U₀]`, `U` the Snell envelope of the negated discounted cost for the\nfiltration sampled at the call dates, and it is at most the cost of holding to maturity, priced off\nthe zero curve. Re-export of `callableBond_eq_neg_integral_snellEnvelope` and\n`callableBond_le_straight`. -/\ntheorem callable_bond_snell {ι Ω : Type*} [MeasurableSpace Ω] {m : ℕ} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {D : ℝ≥0 → Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} {t : ℕ → ℝ≥0} {cpn call : ℕ → ℝ}\n    (ht : StrictMono fun k : Fin (m + 1) ↦ t k)\n    (hD : ∀ s, Measurable[𝓕 s] (D s)) (hX : ∀ i s, Measurable[𝓕 s] (X i s))\n    (hDi : ∀ s, Integrable (D s) Q) :\n    callableBond Q 𝓕 D X t cpn call m\n        = -∫ ω, snellEnvelope Q (ContinuousMarket.sampledFiltration 𝓕\n            (monotone_sampleTimes ht.monotone)) Set.univ\n            (fun n ω ↦ -sampledReward D X\n              (fun k : Fin (m + 1) ↦ (callableBondCost t cpn call k : Contract ι)) n ω) m 0 ω\n            ∂Q ∧\n      callableBond Q 𝓕 D X t cpn call m\n        ≤ ∑ i ∈ Finset.range (m + 1), zeroCurve Q D (t i) * cpn i\n          + zeroCurve Q D (t m) * call m :=\n  ⟨callableBond_eq_neg_integral_snellEnvelope ht hD hX hDi,\n    callableBond_le_straight ht hD hX hDi⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "D. Brigo and F. Mercurio, Interest Rate Models --- Theory and Practice, 2nd ed., Springer (2006), sections 1.4 and 6.12; D. Lamberton and B. Lapeyre, Introduction to Stochastic Calculus Applied to Finance, 2nd ed., Chapman & Hall/CRC (2008), section 2.2. Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sections 1.4 and 6.12"
+          },
+          {
+            "key": "LambertonLapeyre2008",
+            "locator": "section 2.2"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. callableBond_eq_neg_integral_snellEnvelope and callableBond_le_straight in MathFin/Models/Rates/BermudanClaims.lean: callableValue is the negative of bermudanValue of the claims scaled by -1 (Contract.scale), so the minimiser's problem is the Snell problem for the negated reward (sampledReward_neg, exerciseReward_neg), and the bound is callableValue_le_value at the last date with value_callableBondCost (coupons by value_fixedFlows off the zero curve). SCOPE: the cost contract callableBondCost with fixed coupons and call prices, one call date per coupon date, a deterministic call schedule; the deflator is adapted and its discount factors integrable (hypotheses), no term-structure model is asserted; the holder's value (straight bond less the call option) is not stated as a theorem. Axioms-clean."
       }
     },
     {
@@ -2028,7 +2146,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. exists_isPricingMeasure_parity in MathFin/Pricing/DiscreteMarket.lean: OneAsset.exists_isEMM_of_noArbitrage (the one-asset Dalang-Morton-Willinger theorem, mf-dmw-one-asset) gives an equivalent martingale measure Q, which is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, through Martingale.indexComap along the floor filtration t -> 𝓕 floor(t)); the price in toMarket is the contract value with D = 1 (price_toMarket), and value_forward and value_europeanCall_sub_put (the risk-neutral lemmas of Pricing/Parity.lean applied to the model map discreteAssets S T, the price frozen at the horizon) give the two identities. SCOPE: one asset, undiscounted price in numeraire units (unit numeraire), contracts the forward and the European call and put of Contracts/Instruments/Options.lean; between integer dates the underlying is constant. Not a legal instrument. Axioms-clean."
+        "formalization_scope": "Full formal proof. exists_isPricingMeasure_parity in MathFin/Pricing/DiscreteMarket.lean: noArbitrage_iff_exists_isEMM at F = R (the one-asset Dalang-Morton-Willinger theorem, mf-dmw-one-asset) gives an equivalent martingale measure Q, which is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, through Martingale.indexComap along the floor filtration t -> 𝓕 floor(t)); the price in toMarket is the contract value with D = 1 (price_toMarket), and value_forward and value_europeanCall_sub_put (the risk-neutral lemmas of Pricing/Parity.lean applied to the model map discreteAssets S T, the price frozen at the horizon) give the two identities. SCOPE: one asset, undiscounted price in numeraire units (unit numeraire), contracts the forward and the European call and put of Contracts/Instruments/Options.lean; between integer dates the underlying is constant. Not a legal instrument. Axioms-clean."
       }
     },
     {

@@ -347,11 +347,10 @@ include hB hBcont hb_adap hb_cont hb_bdd hf_t hf_x hf_xx hf_t_cont hf_x_cont hf_
 surely
 
 `f(T, X_T) − f(0, x₀) = ∫₀ᵀ f_x(s, X_s) dM_s + ∫₀ᵀ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds`,
-
 where `∫ f_x(·, X) dM` is the integral against `M` of the class of the weight `f_x(s, X_s)`
-(`integrandLp`). -/
-theorem ito_formula_adapted_td_against {Ct C₁ C₂ : ℝ} (hbt : ∀ t x, |f_t t x| ≤ Ct)
-    (hbx : ∀ t x, |f_x t x| ≤ C₁) (hbxx : ∀ t x, |f_xx t x| ≤ C₂) :
+(`integrandLp`). The bounds are required at the times `t ≥ 0` only, where the process lives. -/
+theorem ito_formula_adapted_td_against {Ct C₁ C₂ : ℝ} (hbt : ∀ (t : ℝ≥0) x, |f_t t x| ≤ Ct)
+    (hbx : ∀ (t : ℝ≥0) x, |f_x t x| ≤ C₁) (hbxx : ∀ (t : ℝ≥0) x, |f_xx t x| ≤ C₂) :
     (fun ω ↦ f T (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hadap hcont hbdd)
         x₀ b T ω) - f 0 x₀) =ᵐ[μ] fun ω ↦
       itoIntegralAgainstCLM hB T hBmeas (processToLp T hBmeas hadap hcont hbdd)
@@ -499,7 +498,8 @@ theorem ito_formula_adapted_td_local :
   filter_upwards [ito_formula_adapted_td_against hB T hBmeas hBcont hadap hcont hbdd hb_adap
       hb_cont hb_bdd x₀ (fTrunc_hasDerivAt_t hf_t S (L N)) (fTrunc_hasDerivAt_x hf_x S (L N))
       (fTrunc_hasDerivAt_xx hf_xx S (L N)) (fTruncT_continuous S (L N) hf_t_cont) (hxc N)
-      (fTruncXX_continuous S (L N) hf_x_cont hf_xx_cont) (hCt N) (hC₁ N) (hC₂ N),
+      (fTruncXX_continuous S (L N) hf_x_cont hf_xx_cont) (fun t x ↦ hCt N t x)
+      (fun t x ↦ hC₁ N t x) (fun t x ↦ hC₂ N t x),
     adaptedItoProcess_zero hB T hBmeas hBcont φ x₀ (b := b)] with ω hk h0 hω
   have hx₀ : |x₀| ≤ L N := by
     rw [← show X 0 ω = x₀ from h0]

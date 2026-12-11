@@ -66,7 +66,7 @@ theorem mul_setIntegral_pow_div_factorial (C : ℝ) (n : ℕ) (t : ℝ≥0) :
   have hfun : (fun s : ℝ≥0 => (C * s) ^ n / (n.factorial : ℝ))
       = fun s : ℝ≥0 => (C ^ n / (n.factorial : ℝ)) * (s : ℝ) ^ n := by
     funext s; rw [mul_pow]; ring
-  rw [hfun, integral_const_mul, MathFin.SDEExistence.setIntegral_pow_Ioc_timeMeasure,
+  rw [hfun, integral_const_mul, MathFin.Volterra.setIntegral_pow_Ioc_timeMeasure,
     Nat.factorial_succ, Nat.cast_mul,
     mul_pow]
   have hf : (n.factorial : ℝ) ≠ 0 := by positivity
