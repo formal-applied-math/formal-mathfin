@@ -5409,10 +5409,10 @@
     },
     "mf-sample-sharpe-cagr-annualized-vol": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-10",
-      "elapsed_s": 3.1,
-      "input_hash": "8a7213ea4f181f1f77ac183315838ae04a02c942b75503d70982227ac296f71d",
-      "verified_at_commit": "610e69f"
+      "date": "2026-12-11",
+      "elapsed_s": 6.0,
+      "input_hash": "0d3e44b0af14dc1199542d0d6f404654e63ab0ec08d8995ac4bae5a52040cb22",
+      "verified_at_commit": "d1becca"
     },
     "mf-schwartz-futures-price": {
       "benchmark_file": "commodities.json",
