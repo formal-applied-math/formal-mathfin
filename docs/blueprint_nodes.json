@@ -3910,4 +3910,16 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": ["def:brownian-motion", "def:common-filtration-ito-integral"],
+  "title": "Bates terminal log-price characteristic function",
+  "text":
+  "At a fixed deterministic maturity, take a Heston state with nonnegative\n  initial variance and mean-reversion parameters, positive volatility of variance and\n  $|\\rho| \\le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum\n  of independent Gaussian log-jumps, independent of the count and of the terminal Heston\n  log-price, and subtract its exponential compensator. Its characteristic function is the\n  principal-root Heston trap formula times the compensated Gaussian compound-Poisson factor.\n  This is a terminal-law result; it does not construct a joint process or prove Fourier\n  option pricing.",
+  "name": "MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates",
+  "module": "MathFin.Models.StochVol.Bates",
+  "line": 130,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bates-cf",
+  "file":
+  "MathFin/Models/StochVol/Bates.lean"}]

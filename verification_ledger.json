@@ -955,6 +955,13 @@
       "input_hash": "a8ff2925164c9342c4c4ea79640cfabbd7afaa0b8a39371d55c88982542c9723",
       "verified_at_commit": "490e774"
     },
+    "mf-bates-characteristic-function": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-10",
+      "elapsed_s": 2.5,
+      "input_hash": "626a45500e3c1fc2428c095546866a7a102c558c420f80be924030463dae5560",
+      "verified_at_commit": "f2673c3"
+    },
     "mf-bermudan-sandwich": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-05",
