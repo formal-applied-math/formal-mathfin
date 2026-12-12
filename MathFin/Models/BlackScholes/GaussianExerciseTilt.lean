@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Probability.Brownian.BrownianMartingale
+public import MathFin.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 
 /-!
 # Exercise probability under a Gaussian exponential tilt
@@ -47,12 +48,13 @@ MSC 91G20, JEL G13
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Real
+open FilteredIto.CommonNoise
 open scoped NNReal
 
 /-- The normalized exponential tilt of the rotated Gaussian driver at time `T`. -/
 noncomputable def gaussianExerciseWeight (σ₂ ρ T z z' : ℝ) : ℝ :=
   Real.exp (-(σ₂ ^ 2 * T / 2) + σ₂ * ρ * Real.sqrt T * z
-    + σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T * z')
+    + σ₂ * orthogonalWeight ρ * Real.sqrt T * z')
 
 /-- The argument of the standard normal CDF after the Gaussian tilt. -/
 noncomputable def bsd2GaussianTilt (S_0 K r σ σ₂ ρ T : ℝ) : ℝ :=
@@ -60,9 +62,12 @@ noncomputable def bsd2GaussianTilt (S_0 K r σ σ₂ ρ T : ℝ) : ℝ :=
 
 /-- The normalizing exponent equals half the squared length of the two loadings. -/
 private lemma gaussianExercise_loadings_sq (σ₂ ρ T : ℝ) (hT : 0 ≤ T) (hρ : ρ ^ 2 ≤ 1) :
-    (σ₂ * ρ * Real.sqrt T) ^ 2 + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2 = σ₂ ^ 2 * T := by
-  simp only [mul_pow, Real.sq_sqrt hT, Real.sq_sqrt (sub_nonneg.mpr hρ)]
-  ring
+    (σ₂ * ρ * Real.sqrt T) ^ 2 + (σ₂ * orthogonalWeight ρ * Real.sqrt T) ^ 2 = σ₂ ^ 2 * T := by
+  calc
+    _ = σ₂ ^ 2 * (ρ ^ 2 + orthogonalWeight ρ ^ 2) * T := by
+      simp only [mul_pow, Real.sq_sqrt hT]
+      ring
+    _ = _ := by rw [sq_add_orthogonalWeight_sq ((sq_le_one_iff_abs_le_one ρ).1 hρ), mul_one]
 
 /-- The **tilted tail integral over an independent standard pair**: the weight
 `exp(c + aZ + bZ')` on the half-line `Z > cut` integrates to
@@ -144,11 +149,11 @@ theorem gaussianExerciseWeight_integral {Ω : Type*} {mΩ : MeasurableSpace Ω}
     ∫ ω, gaussianExerciseWeight σ₂ ρ T (Z ω) (Z' ω) ∂μ = 1 := by
   have hnorm := gaussianExercise_loadings_sq σ₂ ρ T hT hρ
   have hex : -(σ₂ ^ 2 * T / 2) + (σ₂ * ρ * Real.sqrt T) ^ 2 / 2
-      + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2 / 2 = 0 := by linarith
+      + (σ₂ * orthogonalWeight ρ * Real.sqrt T) ^ 2 / 2 = 0 := by linarith
   simp only [gaussianExerciseWeight]
   rw [integral_exp_affine_indep hZ hZ' hZm hZ'm hindep
     (-(σ₂ ^ 2 * T / 2)) (σ₂ * ρ * Real.sqrt T)
-    (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T), hex, Real.exp_zero]
+    (σ₂ * orthogonalWeight ρ * Real.sqrt T), hex, Real.exp_zero]
 
 /-- An exponential tilt of the Gaussian exercise indicator adds `σ₂ρ√T` to `bsd2`. -/
 theorem gaussianTilt_exercise_probability
@@ -175,9 +180,9 @@ theorem gaussianTilt_exercise_probability
   simp_rw [hregion, gaussianExerciseWeight]
   have hnorm := gaussianExercise_loadings_sq σ₂ ρ T hT.le hρ
   have hex : -(σ₂ ^ 2 * T / 2) + ((σ₂ * ρ * Real.sqrt T) ^ 2
-      + (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T) ^ 2) / 2 = 0 := by linarith
+      + (σ₂ * orthogonalWeight ρ * Real.sqrt T) ^ 2) / 2 = 0 := by linarith
   rw [integral_indicator_tilt_indep hZ hZ' hindep (-(σ₂ ^ 2 * T / 2))
-    (σ₂ * ρ * Real.sqrt T) (σ₂ * Real.sqrt (1 - ρ ^ 2) * Real.sqrt T)
+    (σ₂ * ρ * Real.sqrt T) (σ₂ * orthogonalWeight ρ * Real.sqrt T)
     (-bsd2 S_0 K r σ T), hex, Real.exp_zero, one_mul]
   congr 1
   rw [bsd2GaussianTilt]
