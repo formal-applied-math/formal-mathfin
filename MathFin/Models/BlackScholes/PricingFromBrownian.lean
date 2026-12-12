@@ -241,7 +241,8 @@ pre-Brownian motion `W` drives the firm's asset value at the drift `m`, the KMV-
 probability at the rate `r` is the displaced quantile of the default probability `1 − μ{V_T > F}`
 of that firm: `kmvPD V₀ F r σ T = Φ(Φ⁻¹(1 − μ{V_T > F}) + (m − r)√T/σ)`. This is the event form
 of `kmvPD_eq_shift` (Vasicek 2002, equation (6)), resting on the Brownian survival identification
-of `kmvPD`. -/
+of `kmvPD`; the market-level sibling is
+`Contracts.Merton.real_default_constGirsanovMeasure`. -/
 theorem kmvPD_eq_shift_of_physicalDefault {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ]
     (W : ℝ≥0 → Ω → ℝ) (hW : IsPreBrownianReal W μ)
