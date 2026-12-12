@@ -173,6 +173,17 @@ lemma measurableSet_forall_infDist_lt {β : Type*} [PseudoMetricSpace β] [Measu
   simpa using measurableSet_lt
     ((Metric.continuous_infDist_pt s).measurable.comp (hXmeas _ hq)) measurable_const
 
+/-- **A continuous path is in a closed set at its finite hitting time.** If the hitting time of
+`s` after `n` is a finite time `σ`, the path is in `s` at `σ`. Mathlib's `hittingAfter_mem_set`
+needs a well-founded time order; here continuity and closedness replace it. -/
+lemma hittingAfter_mem_of_isClosed {β : Type*} [TopologicalSpace β] {X : ℝ≥0 → Ω → β}
+    {s : Set β} (hs : IsClosed s) {ω : Ω} (hX : Continuous fun t ↦ X t ω) {n σ : ℝ≥0}
+    (hσ : hittingAfter X s n ω = σ) : X σ ω ∈ s := by
+  obtain ⟨u, ⟨hnu, huσ⟩, hu⟩ := (hittingAfter_le_iff_of_isClosed hs hX n σ).1 hσ.le
+  obtain rfl : u = σ := huσ.antisymm <| not_lt.1 fun h ↦
+    notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 h) hnu hu
+  exact hu
+
 /-- **The hitting time of a closed set by a continuous adapted process is a stopping time**, for
 any filtration: no right-continuity is needed. By `hittingAfter_le_iff_forall_infDist_lt` the event
 `{τ ≤ i}` is the countable `⋂ₘ ⋃_{q ≤ i rational} {dist(X_q, s) < 1/(m+1)}`. Mathlib's

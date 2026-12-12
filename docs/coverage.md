@@ -54,20 +54,26 @@ the paths are continuous (`measurable_randomShift`, the limit of the restarts at
 BrownianMotion's dyadic stopping times `nnrealApproxSeq τ n`). For a stopping time with countably
 many values the law of the restarted path on `A ∈ 𝓕_τ` is `P(A)·gaussianLimit`, by the simple
 Markov property on each `{τ = t}`; for a general stopping time the identity passes to the
-limit on every finite-dimensional marginal by dominated convergence. Hence the strong Markov
-property: the process restarted at `τ` is a pre-Brownian motion independent of `𝓕_τ`
-(`strong_markov`, `strong_markov_of_isBrownianReal`, and `strong_markov_natural` for the natural
-filtration; `bm-strong-markov-property`). The stopping time need only be finite almost surely, and the paths
-continuous almost surely (`strong_markov_of_isBrownianReal`, through the continuous modification).
+limit on every finite-dimensional marginal by dominated convergence. The simple Markov property
+holds for every filtration for which `X` is a filtered pre-Brownian motion (BrownianMotion's
+`IsFilteredPreBrownian`): the path restarted at `t` is independent of `𝓕 t`
+(`IsFilteredPreBrownian.indep_randomShift`). Hence the strong Markov property: for a filtered
+pre-Brownian motion with paths continuous almost surely and an almost surely finite stopping time
+`τ`, the process restarted at `τ` is a Brownian motion independent of `𝓕_τ`
+(`IsFilteredPreBrownian.strong_markov`; `IsBrownianReal.strong_markov` for the natural filtration,
+`bm-strong-markov-property`). It is narrower than Karatzas–Shreve's Theorem 2.6.15: a stopping time
+and `𝓕_τ`, not an optional time and `𝓕_{τ+}`.
+
 Its first consumer is the first-passage times `τ_c = hittingAfter X (Set.Ici c) 0`
-(`Probability/Brownian/FirstPassage.lean`). A Brownian motion reaches every level `a > 0` almost
-surely, since `P(τ_a ≤ t) = 2Φ(−a/√t)` by the reflection principle
-(`IsBrownianReal.ae_hittingAfter_Ici_ne_top`, `measure_hittingAfter_Ici_le_eq`). The first-passage
-times have independent, stationary increments: for `A ∈ 𝓕_{τ_a}`,
-`P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A)·P(τ_b ≤ t)` (`measure_inter_hittingAfter_Ici_add_le`;
-`bm-first-passage-increments`), for paths continuous everywhere and the natural filtration.
-Not here: Lévy's `M − B` theorem, and the first-passage time as a subordinator (the process
-`a ↦ τ_a` with its Laplace transform).
+(`Probability/Brownian/FirstPassage.lean`). A Brownian motion with measurable sections reaches every
+positive level almost surely, since `P(τ_a ≤ t) = 2Φ(−a/√t)` by the reflection principle
+(`IsBrownianReal.ae_hittingAfter_Ici_ne_top`, `measure_hittingAfter_Ici_le_eq`). An increment of
+the first-passage times is independent of the past, with the law of a first-passage time: for
+`A ∈ 𝓕_{τ_a}`, `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A)·P(τ_b ≤ t)`
+(`measure_inter_hittingAfter_Ici_add_le`; `bm-first-passage-increments`), for paths continuous
+everywhere and the natural filtration. Not here: the joint independence of several increments
+(`a ↦ τ_a` as a process with independent increments, a subordinator, with its Laplace transform),
+and Lévy's `M − B` theorem.
 
 ### Explicit CRR European call convergence rate (2026-12-11)
 

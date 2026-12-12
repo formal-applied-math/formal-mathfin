@@ -197,7 +197,7 @@ Raphael Coelho maintains the library, with contributions from:
   the chain ladder with its exact rational evaluation.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, and the strong Markov property of
-  Brownian motion with the independent increments of its first-passage times.
+  Brownian motion with a first application to its first-passage times.
 
 Each module's header names its authors.
 

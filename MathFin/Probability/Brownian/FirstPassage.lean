@@ -18,13 +18,14 @@ The first-passage time of a Brownian motion `X` to a level `a` is the hitting ti
 none. On a continuous path that reaches `a` it is the first such time, and the path equals `a`
 there when it starts below `a`. This file proves two classical facts about it.
 
-A Brownian motion reaches every level: by the reflection principle
+A Brownian motion reaches every positive level: by the reflection principle
 `P(τ_a ≤ t) = 2 · P(X_t ≥ a) = 2 Φ(−a/√t)`, which tends to `2 Φ(0) = 1`.
 
-The first-passage times have independent, stationary increments. For levels `a > 0` and `b ≥ 0`,
-the extra time `τ_{a+b} − τ_a` needed to climb from `a` to `a + b` is independent of the
-stopping-time σ-algebra `𝓕_{τ_a}` and has the law of `τ_b`. This is an application of the strong
-Markov property (`strong_markov_natural`): after `τ_a` the path is `a` plus a new Brownian motion
+An increment of the first-passage times is independent of the past and stationary. For levels
+`a > 0` and `b ≥ 0`, the extra time `τ_{a+b} − τ_a` needed to climb from `a` to `a + b` is
+independent of the stopping-time σ-algebra `𝓕_{τ_a}` and has the law of `τ_b`, stated on the
+events `{τ_{a+b} ≤ τ_a + t}`. This is an application of the strong Markov property
+(`IsBrownianReal.strong_markov`): after `τ_a` the path is `a` plus a new Brownian motion
 independent of the past, and it climbs `b` more in the time a Brownian motion takes to reach `b`.
 
 ## Main definitions
@@ -34,20 +35,22 @@ independent of the past, and it climbs `b` more in the time a Brownian motion ta
 
 ## Main results
 
-* `IsBrownianReal.ae_hittingAfter_Ici_ne_top`: a Brownian motion reaches every level `a > 0`
-  almost surely, `τ_a < ∞` a.s.
+* `IsBrownianReal.ae_hittingAfter_Ici_ne_top`: a Brownian motion reaches every positive level
+  `a` almost surely, `τ_a < ∞` a.s.
 * `measure_hittingAfter_Ici_le_eq`: `P(τ_a ≤ t) = 2 Φ(−a/√t)` for `t > 0`.
-* `measure_inter_hittingAfter_Ici_add_le`: **independent, stationary increments of the
-  first-passage times**: for `A ∈ 𝓕_{τ_a}` and every `t`,
+* `measure_inter_hittingAfter_Ici_add_le`: **an increment of the first-passage times is
+  independent of the past, with the law of a first-passage time**: for `A ∈ 𝓕_{τ_a}` and every `t`,
   `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t)`.
 
 ## Scope
 
-Reaching a level and its law need only `IsBrownianReal` (paths continuous almost surely). The
-increments theorem uses the natural filtration of `X` and asks for paths continuous everywhere,
-so that `τ_a` is a stopping time; `X 0 = 0` is still only almost sure. The increment is stated as
-`τ_{a+b} ≤ τ_a + t` in `WithTop ℝ≥0`, which avoids subtraction there; the event `A = Ω` gives the
-law alone.
+The law of `τ_a` needs only `IsBrownianReal` (paths continuous almost surely); reaching the
+level also asks for measurable sections. The increment theorem uses the natural filtration of `X`
+and asks for paths continuous everywhere, so that `τ_a` is a stopping time; `X 0 = 0` is still only
+almost sure. The increment is stated on the events `τ_{a+b} ≤ τ_a + t` in `WithTop ℝ≥0`, which
+avoids subtraction there; the event `A = Ω` gives the law alone. Only one increment is treated,
+not the joint independence of several, which would make `a ↦ τ_a` a process with independent
+increments.
 
 ## References
 
@@ -57,7 +60,7 @@ law alone.
 
 ## Tags
 
-first-passage time, hitting time, strong Markov property, Brownian motion, recurrence,
+first-passage time, hitting time, strong Markov property, Brownian motion,
 independent increments, MSC 60J65, MSC 60G40
 -/
 
@@ -93,7 +96,7 @@ theorem measure_hittingAfter_Ici_le_eq (hB : IsBrownianReal X P) {a : ℝ} (ha :
     (hB.hasLaw_eval t).measure_eq (p := fun x ↦ a ≤ x) measurableSet_Ici,
     show {x : ℝ | a ≤ x} = Set.Ici a from rfl, gaussianReal_Ici_eq_ofReal_Phi ht, zero_sub]
 
-/-- **A Brownian motion reaches every level.** For `a > 0` the first-passage time
+/-- **A Brownian motion reaches every positive level.** For `a > 0` the first-passage time
 `τ_a = hittingAfter X (Set.Ici a) 0` is finite almost surely: `P(τ_a ≤ t) = 2 Φ(−a/√t)` tends to
 `2 Φ(0) = 1` as `t → ∞`. -/
 theorem _root_.ProbabilityTheory.IsBrownianReal.ae_hittingAfter_Ici_ne_top
@@ -129,7 +132,7 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.ae_hittingAfter_Ici_ne_top
   rw [ae_iff]
   simpa using le_antisymm (ge_of_tendsto' hlim hle) bot_le
 
-/-! ### Independent, stationary increments -/
+/-! ### The increments of the first-passage times -/
 
 /-- The first-passage time of a continuous process to `[a, ∞)` is a stopping time of its natural
 filtration. -/
@@ -160,14 +163,6 @@ lemma mem_reachSet_iff {w : ℝ≥0 → ℝ} (hw : Continuous w) (b : ℝ) (t : 
     Set.nonempty_Ici hw t).symm.trans
       (hittingAfter_Ici_le_iff (X := fun s (w : ℝ≥0 → ℝ) ↦ w s) hw b t)
 
-/-- At a finite first-passage time to a closed set, a continuous path is in the set. -/
-lemma mem_of_hittingAfter_eq {s : Set ℝ} (hs : IsClosed s) {ω : Ω}
-    (hX : Continuous fun t ↦ X t ω) {σ : ℝ≥0} (hσ : hittingAfter X s 0 ω = σ) : X σ ω ∈ s := by
-  obtain ⟨u, ⟨-, huσ⟩, hu⟩ := (hittingAfter_le_iff_of_isClosed hs hX 0 σ).1 hσ.le
-  obtain rfl : u = σ := huσ.antisymm <| not_lt.1 fun h ↦
-    notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 h) zero_le hu
-  exact hu
-
 /-- **The path after the first passage.** On a continuous path with `X 0 < a`, the time to reach
 `a + b` is at most `τ_a + t` exactly when the path restarted at `τ_a` reaches `b` by time `t`. -/
 lemma hittingAfter_Ici_add_le_iff {ω : Ω} (hX : Continuous fun t ↦ X t ω) {a b : ℝ}
@@ -179,7 +174,7 @@ lemma hittingAfter_Ici_add_le_iff {ω : Ω} (hX : Continuous fun t ↦ X t ω) {
   have hbelow (u : ℝ≥0) (hu : u < σ) : X u ω < a :=
     not_le.1 (notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 hu) zero_le)
   have hXσ : X σ ω = a := by
-    refine le_antisymm ?_ (mem_of_hittingAfter_eq isClosed_Ici hX hσ)
+    refine le_antisymm ?_ (hittingAfter_mem_of_isClosed isClosed_Ici hX hσ)
     rcases (zero_le : (0 : ℝ≥0) ≤ σ).eq_or_lt with h | h
     · exact h ▸ h0.le
     · have hcl : closure (Set.Iio σ) ⊆ {u | X u ω ≤ a} :=
@@ -194,13 +189,14 @@ lemma hittingAfter_Ici_add_le_iff {ω : Ω} (hX : Continuous fun t ↦ X t ω) {
   · rintro ⟨s, hs, hab⟩
     exact ⟨σ + s, by gcongr, by linarith⟩
 
-/-- **Independent, stationary increments of the first-passage times.** For a Brownian motion with
-continuous paths, levels `a > 0` and `b ≥ 0`, an event `A` of the stopping-time σ-algebra of
-`τ_a = hittingAfter X (Set.Ici a) 0` (natural filtration), and a time `t`,
+/-- **An increment of the first-passage times is independent of the past.** For a Brownian
+motion with continuous paths, levels `a > 0` and `b ≥ 0`, an event `A` of the stopping-time
+σ-algebra of `τ_a = hittingAfter X (Set.Ici a) 0` (natural filtration), and a time `t`,
 `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t)`.
 
-So the extra time `τ_{a+b} − τ_a` is independent of `𝓕_{τ_a}` and has the law of `τ_b`. The proof
-restarts the path at `τ_a` (`strong_markov_natural`, with `τ_a < ∞` a.s. by
+So the extra time `τ_{a+b} − τ_a`, read on the events `{τ_{a+b} ≤ τ_a + t}`, is independent of
+`𝓕_{τ_a}` and has the law of `τ_b`. The proof
+restarts the path at `τ_a` (`IsBrownianReal.strong_markov`, with `τ_a < ∞` a.s. by
 `ae_hittingAfter_Ici_ne_top`) and reads both events through the measurable set of paths
 `reachSet b t`. -/
 theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
@@ -212,7 +208,7 @@ theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
       = P A * P {ω | hittingAfter X (Set.Ici b) 0 ω ≤ (t : WithTop ℝ≥0)} := by
   have hτ := isStoppingTime_hittingAfter_Ici hX hcont a
   set W := randomShift X fun ω ↦ (hittingAfter X (Set.Ici a) 0 ω).untopD 0
-  obtain ⟨hW, hind⟩ := strong_markov_natural hB hX hτ (hB.ae_hittingAfter_Ici_ne_top hX ha)
+  obtain ⟨hW, hind⟩ := hB.strong_markov hX hτ (hB.ae_hittingAfter_Ici_ne_top hX ha)
   have hWm : Measurable W := measurable_randomShift hX hcont hτ
   have hpath : Measurable fun ω (s : ℝ≥0) ↦ X s ω := .of_eval hX
   have hC := measurableSet_reachSet b t
@@ -241,7 +237,7 @@ theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
       rw [hittingAfter_Ici_le_iff (hcont ω), mem_reachSet_iff (w := fun s ↦ X s ω) (hcont ω)]
     rw [hX', ← Measure.map_apply hpath hC, ← Measure.map_apply hWm hC,
       (hB.toIsPreBrownianReal.hasLaw_gaussianLimit hpath.aemeasurable).map_eq,
-      (hW.hasLaw_gaussianLimit hWm.aemeasurable).map_eq]
+      (hW.toIsPreBrownianReal.hasLaw_gaussianLimit hWm.aemeasurable).map_eq]
   rw [measure_congr (EventuallyEqSet.rfl.inter hevent), hlaw, Set.inter_comm, mul_comm]
   exact (Indep_iff _ _ P).1 hind _ _ ⟨_, hC, rfl⟩ hA
 

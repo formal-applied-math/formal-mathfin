@@ -2626,7 +2626,7 @@
   "For a firm value $V_s = V_0 \\exp((m - \\sigma^2/2)s + \\sigma B_s)$ and a barrier\n  $K e^{\\gamma s}$ with $K < V_0$, the probability that $V$ reaches the barrier by time $T > 0$ is\n  the Merton default probability $\\Phi(-d_2)$ plus the reflection term\n  $(K/V_0)^{2\\mu}\\,\\Phi(d_2')$, with $r = m - \\gamma$, $\\mu = (r - \\sigma^2/2)/\\sigma^2$ and $d_2'$\n  the $d_2$ of the reflected image $(K, V_0)$.",
   "name": "MathFin.prob_exists_pathAssets_le_eq_blackCoxPD",
   "module": "MathFin.Models.Credit.BlackCox",
-  "line": 162,
+  "line": 174,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-cox-default",
@@ -4562,6 +4562,34 @@
   "label": "thm:reflection-principle",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/ReflectionPrinciple.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Strong Markov property of Brownian motion",
+  "text":
+  "Let $X$ be a pre-Brownian motion for a filtration $(\\mathcal F_t)$, adapted with\n  increments $X_v - X_u$ independent of $\\mathcal F_u$, whose paths are continuous almost surely.\n  For an almost surely finite stopping time $\\tau$, the restarted process\n  $s \\mapsto X_{\\tau + s} - X_\\tau$ is a Brownian motion independent of $\\mathcal F_\\tau$. The\n  simple Markov property at fixed times passes to stopping times with countably many values, and\n  to a general stopping time through its dyadic approximations, by dominated convergence on the\n  finite-dimensional marginals. A stopping time and $\\mathcal F_\\tau$, not an optional time and\n  $\\mathcal F_{\\tau+}$.",
+  "name": "ProbabilityTheory.IsFilteredPreBrownian.strong_markov",
+  "module": "MathFin.Probability.Brownian.BrownianStrongMarkov",
+  "line": 432,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:strong-markov",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/BrownianStrongMarkov.lean"},
+ {"uses":
+  ["thm:strong-markov",
+   "def:brownian-motion",
+   "thm:reflection-principle",
+   "def:standard-normal-cdf"],
+  "title": "First-passage increments of Brownian motion",
+  "text":
+  "For a Brownian motion $X$ with continuous paths and the first-passage times\n  $\\tau_c = \\inf\\{t : X_t \\ge c\\}$, levels $a > 0$, $b \\ge 0$, an event $A \\in \\mathcal F_{\\tau_a}$\n  of the natural filtration and $t \\ge 0$,\n  $P(A \\cap \\{\\tau_{a+b} \\le \\tau_a + t\\}) = P(A)\\,P(\\tau_b \\le t)$: the time to climb from $a$ to\n  $a + b$ is independent of the past and has the law of $\\tau_b$. The level is reached almost\n  surely, since $P(\\tau_a \\le t) = 2\\Phi(-a/\\sqrt t) \\to 1$ by the reflection principle, and the\n  strong Markov property restarts the path at $\\tau_a$.",
+  "name": "MathFin.measure_inter_hittingAfter_Ici_add_le",
+  "module": "MathFin.Probability.Brownian.FirstPassage",
+  "line": 192,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:first-passage-increment",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/FirstPassage.lean"},
  {"uses": ["def:heston-affine-intercept"],
   "title": "The explicit Heston transform",
   "text":
