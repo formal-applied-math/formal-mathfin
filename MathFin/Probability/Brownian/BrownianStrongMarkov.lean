@@ -422,7 +422,8 @@ theorem _root_.ProbabilityTheory.IsFilteredPreBrownian.indep_randomShift
   exact indep_iSup_of_monotone hG hGle (𝓕.le t) fun _ _ hJ ↦
     biSup_mono fun _ hu ↦ Finset.mem_of_subset hJ hu
 
-/-- **The strong Markov property of Brownian motion** (the stopping-time form of Karatzas–Shreve, Theorem 2.6.16). Let
+/-- **The strong Markov property of Brownian motion**, the stopping-time form of
+Karatzas–Shreve, Theorem 2.6.16. Let
 `X` be a pre-Brownian motion for a filtration `𝓕` (`IsFilteredPreBrownian`: adapted, with
 increments `X_v − X_u` independent of `𝓕 u`) whose paths are continuous almost surely. For an
 almost surely finite `𝓕`-stopping time `τ`, the process restarted at `τ`, `s ↦ X_{τ+s} − X_τ`, is
