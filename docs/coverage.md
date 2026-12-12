@@ -62,6 +62,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The strong Markov property of Brownian motion (2026-12-12)
+
+Joint measurability of `X` when the sections are measurable and every path is continuous gives
+measurability of the restarted path at a stopping time (`measurable_randomShift`). For a stopping time with countably
+many values the law of the restarted path on `A ∈ 𝓕_τ` is `P(A)·gaussianLimit`, by the simple
+Markov property on each `{τ = t}`; for a general stopping time the identity passes to the
+limit on every finite-dimensional marginal by dominated convergence along BrownianMotion's
+dyadic stopping times `nnrealApproxSeq τ n`. The simple Markov property
+holds for every filtration for which `X` is a filtered pre-Brownian motion (BrownianMotion's
+`IsFilteredPreBrownian`): the path restarted at `t` is independent of `𝓕 t`
+(`IsFilteredPreBrownian.indep_randomShift`). Hence the strong Markov property: for a filtered
+pre-Brownian motion with paths continuous almost surely and an almost surely finite stopping time
+`τ`, the process restarted at `τ` is a Brownian motion independent of `𝓕_τ`
+(`IsFilteredPreBrownian.strong_markov`; `IsBrownianReal.strong_markov` for the natural filtration,
+`bm-strong-markov-property`). It is narrower than Karatzas–Shreve's Theorem 2.6.16: a stopping time
+and `𝓕_τ`, not an optional time and `𝓕_{τ+}`.
+
+Its first consumer is the first-passage times `τ_c = hittingAfter X (Set.Ici c) 0`
+(`Probability/Brownian/FirstPassage.lean`). A Brownian motion with measurable sections reaches every
+positive level `a` almost surely. For `t > 0`, `P(τ_a ≤ t) = 2Φ(−a/√t)` by the reflection principle
+(`IsBrownianReal.ae_hittingAfter_Ici_ne_top`, `measure_hittingAfter_Ici_le_eq`). An increment of
+the first-passage times is independent of the past, with the law of a first-passage time: for
+`A ∈ 𝓕_{τ_a}`, `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A)·P(τ_b ≤ t)`
+(`measure_inter_hittingAfter_Ici_add_le`; `bm-first-passage-increments`), for paths continuous
+everywhere and the natural filtration. Not here: the joint independence of several increments
+(`a ↦ τ_a` as a process with independent increments, a subordinator, with its Laplace transform),
+and Lévy's `M − B` theorem.
+
 ### The loss law from all real tranche strikes (2026-12-08)
 
 The `full` entry `mf-strip-implied-loss-distribution` proves that two probability models with
@@ -5769,8 +5797,9 @@ closed set and a process with continuous paths the hitting time is attained inst
 right-continuity (`isStoppingTime_hittingAfter_of_isClosed`), and with paths continuous only almost
 surely its `≤` events are null-measurable (`nullMeasurableSet_hittingAfter_le`); the exit time of
 the localization toolkit is now the case `{x : N ≤ |x|}`. The Black–Cox default time
-`blackCoxDefaultTime`, the first time the firm value is at or below `K e^{γ s}` (`⊤` if never), is
-a stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
+`blackCoxDefaultTime`, the infimum of the times when the firm value is at or below `K e^{γ s}`
+(`⊤` if there are none; the first such time on continuous paths that reach the barrier), is a
+stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
 probability is `P(T < τ) = 1 − blackCoxPD` (`mf-black-cox-default-time-law`). Not here: the
 density of `τ`, and bond and equity values priced on `τ`.
 
