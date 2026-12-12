@@ -174,6 +174,31 @@
       }
     },
     {
+      "id": "bm-strong-markov-property",
+      "name": "Brownian Strong Markov Property",
+      "description": "For a Brownian motion X (IsBrownianReal: pre-Brownian with almost surely continuous paths) with measurable sections, and a stopping time τ of its natural filtration σ(X_u : u ≤ t) that is finite almost surely, the process restarted at τ, s ↦ X_{τ+s} − X_τ (restarted at time 0 on the null event {τ = ∞}), is a pre-Brownian motion and is independent of the stopping-time σ-algebra 𝓕_τ.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.BrownianStrongMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The strong Markov property: after an almost surely finite stopping time `τ` of the natural\nfiltration, a Brownian motion restarts as a pre-Brownian motion, independent of the stopping-time\nσ-algebra `𝓕_τ`. -/\ntheorem brownian_strong_markov_property {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) {τ : Ω → WithTop ℝ≥0}\n    (hτ : IsStoppingTime (Filtration.natural X fun t ↦ (hX t).stronglyMeasurable) τ)\n    (hfin : ∀ᵐ ω ∂P, τ ω ≠ ⊤) :\n    IsPreBrownianReal (fun s ω ↦ X ((τ ω).untopD 0 + s) ω - X ((τ ω).untopD 0) ω) P ∧\n      Indep (MeasurableSpace.comap\n          (fun ω (s : ℝ≥0) ↦ X ((τ ω).untopD 0 + s) ω - X ((τ ω).untopD 0) ω) inferInstance)\n        hτ.measurableSpace P :=\n  MathFin.strong_markov_natural hB hX hτ hfin\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 2.6.15",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 2.6.15"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Brownian/BrownianStrongMarkov.lean (strong_markov_natural, the instance of strong_markov for the natural filtration, whose independence hypothesis is the simple Markov property shift_indep_natural). For a stopping time with countably many values the identity (P|_A).map W = P(A)·gaussianLimit for A ∈ 𝓕_τ is the fixed-time Markov property on each {τ = t} (map_restrict_randomShift_of_countable). A general τ is the decreasing limit of BrownianMotion's dyadic stopping times nnrealApproxSeq τ n; the restarted path is measurable as the pointwise limit of the restarts at those times (measurable_randomShift), and the identity passes to the limit on each finite-dimensional marginal by dominated convergence against bounded continuous test functions (ext_of_forall_integral_eq_of_IsFiniteMeasure), the marginals determining the measure (IsProjectiveLimit.unique). The law gaussianLimit gives IsPreBrownianReal (HasLaw.IsPreBrownianReal). Almost surely finite τ: the null event {τ = ⊤} drops out of the identity, and the restarted path is measurable without finiteness. Almost surely continuous paths: strong_markov applies to the continuous modification IsPreBrownianReal.mk, which agrees with X at all times off a null set (IsBrownianReal.mk_ae_forall_eq), and independence and the law pass back along that almost sure equality (indep_comap_of_ae_eq, IsPreBrownianReal.congr) (strong_markov_of_isBrownianReal). SCOPE: the general-filtration forms strong_markov and strong_markov_of_isBrownianReal ask that the path restarted at each fixed time t be independent of 𝓕 t; on {τ = ⊤} the path is restarted at time 0. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction, following Karatzas–Shreve's proof of Theorem 2.6.15."
+        }
+      }
+    },
+    {
       "id": "bm-rmk-5.1.6-square",
       "name": "B_t² - t is a Martingale",
       "description": "Remark 5.1.6: The process X_t = B_t² - t is a martingale w.r.t. the natural filtration of BM",

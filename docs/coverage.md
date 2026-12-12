@@ -47,6 +47,20 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The strong Markov property of Brownian motion (2026-12-12)
+
+The path restarted at a random time, `randomShift X σ`, is measurable at any stopping time when
+the paths are continuous (`measurable_randomShift`, the limit of the restarts at
+BrownianMotion's dyadic stopping times `nnrealApproxSeq τ n`). For a stopping time with countably
+many values the law of the restarted path on `A ∈ 𝓕_τ` is `P(A)·gaussianLimit`, by the simple
+Markov property on each `{τ = t}`; for a general stopping time the identity passes to the
+limit on every finite-dimensional marginal by dominated convergence. Hence the strong Markov
+property: the process restarted at `τ` is a pre-Brownian motion independent of `𝓕_τ`
+(`strong_markov`, `strong_markov_of_isBrownianReal`, and `strong_markov_natural` for the natural
+filtration; `bm-strong-markov-property`). The stopping time need only be finite almost surely, and the paths
+continuous almost surely (`strong_markov_of_isBrownianReal`, through the continuous modification).
+Not here: the consequences (hitting-time laws, Lévy's `M − B` theorem).
+
 ### Explicit CRR European call convergence rate (2026-12-11)
 
 One `full` entry in `benchmarks/binomial.json`, `mf-crr-bs-call-rate`. With positive spot, strike, volatility and
@@ -5691,8 +5705,9 @@ closed set and a process with continuous paths the hitting time is attained inst
 right-continuity (`isStoppingTime_hittingAfter_of_isClosed`), and with paths continuous only almost
 surely its `≤` events are null-measurable (`nullMeasurableSet_hittingAfter_le`); the exit time of
 the localization toolkit is now the case `{x : N ≤ |x|}`. The Black–Cox default time
-`blackCoxDefaultTime`, the first time the firm value is at or below `K e^{γ s}` (`⊤` if never), is
-a stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
+`blackCoxDefaultTime`, the infimum of the times when the firm value is at or below `K e^{γ s}`
+(`⊤` if there are none; the first such time on continuous paths that reach the barrier), is a
+stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
 probability is `P(T < τ) = 1 − blackCoxPD` (`mf-black-cox-default-time-law`). Not here: the
 density of `τ`, and bond and equity values priced on `τ`.
 

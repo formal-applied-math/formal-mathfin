@@ -66,6 +66,13 @@
       "input_hash": "259131c2cd89ad033b86a65b394dedd885131fddee8407f2738e407894175be7",
       "verified_at_commit": "972a7e2"
     },
+    "bm-strong-markov-property": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-12",
+      "elapsed_s": 7.3,
+      "input_hash": "118f953a36b540b20e5e19071808d2c0f0b1e4447f3d0be15f618820271dd87b",
+      "verified_at_commit": "d2d6d2aa"
+    },
     "bm-thm-5.1.4": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-01",
