@@ -5725,6 +5725,35 @@ reading is an interpretation, not a theorem, and the multi-period Kyle model is 
 compared in prose to the money-market account, but no tagged declaration of the library states a
 price in a market with that numéraire that the exchange rate is an instance of, so it stays apart.
 
+### One knot structure for the spline, the interpolant and the quotes (2026-12-11)
+
+Refactor, no corpus growth (the four affected snippets restate the same claims; no other
+benchmark file is touched). New module `MathFin/Models/ModelFree/Knots.lean`: `MathFin.Knots n`
+carries the nodes, the values carried at them and `StrictMonoOn node (Set.Iic n)`, with the
+count as its type parameter; `Knots.restrict` keeps the node and value functions while
+shrinking the monotonicity.
+
+- `CubicSplineSmile.lean`: the knot-consuming theorems (`gap_pos`, `momentMatrix_dominant`,
+  `momentMatrix_invertible`, `exists_unique_moments`, `momentMatrix_mulVec_eq_iff`,
+  `exists_unique_natural_spline_moments`) take `q : Knots n` and are stated over
+  `q.node`/`q.value`; the pillar-interpolation SVI bridge carries the sampling as a
+  hypothesis (`q.value j = SVI.variance p (q.node j)`), so the values are load-bearing
+  there; the moments-uniqueness SVI bridge takes the knots alone. The per-piece
+  derivative facts and the weight algebra keep their function signatures (they need only
+  gap positivity). Definitions unchanged.
+- `CallPriceInterpolation.lean`: `IsArbitrageFreeQuotes q` keeps only the two price-shape
+  fields; the strikes' strict monotonicity is the structure's `node_mono`. The private
+  induction carries the knots with the segment count. The four public interpolant theorems
+  are stated over `q`; `isArbitrageFreeQuotes_of_isNormalizedCallPrice` takes the sampling
+  as a hypothesis; `callPriceExtension` takes the knots;
+  `exists_market_of_isArbitrageFreeQuotes` (the `thm:quotes-market-realisation` node) is
+  unchanged in content, stated in the knots' terms.
+- Corpus snippets updated: `mf-cubic-spline-moments-unique`,
+  `mf-natural-cubic-spline-exists-unique`, `mf-piecewise-linear-arbitrage-free-interpolation`
+  (their wrappers construct the structure inline from a node function, a value function and
+  a monotonicity hypothesis), `mf-quotes-market-realisation`
+  (restated in the knots' terms). All four compile standalone.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

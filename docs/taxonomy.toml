@@ -246,6 +246,7 @@ title = "The smile"
 blurb = "call prices across strikes and their static no-arbitrage: Roper's theorem, implied volatility, SVI"
 modules = [
   "MathFin.Models.ModelFree.SVI", "MathFin.Models.ModelFree.CallPriceFunction",
+  "MathFin.Models.ModelFree.Knots",
   "MathFin.Models.ModelFree.CallPriceInterpolation", "MathFin.Models.ModelFree.CubicSplineSmile",
   "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
   "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
