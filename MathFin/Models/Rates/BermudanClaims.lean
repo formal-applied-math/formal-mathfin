@@ -226,7 +226,8 @@ theorem value_le_bermudanValue (he : StrictMono e)
   have h := integral_le_bermudanValue he hmeas hint
     (θ := StoppingRule.constant 𝓕 (e (Fin.last m)) (e k) (he.monotone (Fin.le_last k)))
     fun _ ↦ ⟨k, rfl⟩
-  simpa only [StoppingRule.constant, exerciseReward_apply he.injective, Contract.value] using h
+  simpa only [StoppingRule.constant, exerciseReward_apply he.injective,
+    Contract.value_eq_integral] using h
 
 /-! ### The party that chooses to minimise -/
 

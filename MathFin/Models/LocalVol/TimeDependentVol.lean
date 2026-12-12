@@ -166,7 +166,7 @@ theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH :
     simp only [europeanCallPayoff, Payoff.eval, scenarioAt, market]
     rw [hmax]
     simp
-  rw [Market.price, europeanCall, Contract.value_pay]
+  rw [Market.price_contract, europeanCall, Contract.value_pay]
   refine hint.trans (hBS.trans ?_)
   simp
 
