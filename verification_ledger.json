@@ -584,6 +584,13 @@
       "input_hash": "e2e9cd2eeb68d946452d4f15f1e14bf99588c8f314222a22a704fbb741032688",
       "verified_at_commit": "5a0ae0b"
     },
+    "mf-aave-health-factor-first-passage-liquidation-probability": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-12",
+      "elapsed_s": 2.3,
+      "input_hash": "bf5d59be7ed42cb61ed4b71dfb3a795eeea61be4604e1095fe62d5f750a589d4",
+      "verified_at_commit": "da38185"
+    },
     "mf-aave-health-factor-terminal-liquidation-probability": {
       "benchmark_file": "defi.json",
       "date": "2026-12-11",
@@ -667,6 +674,13 @@
       "elapsed_s": 2.2,
       "input_hash": "95764caead64650376a9a8f52cca9f63c72f99b9979af13e9d4bf279eb9d3bcf",
       "verified_at_commit": "0c39b1e"
+    },
+    "mf-american-put-ge-bsm-european-put": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-12",
+      "elapsed_s": 1.9,
+      "input_hash": "c8057bb42d30a907fa3e84819c382b7d2e71420d7db26939f930babbf2f64ed7",
+      "verified_at_commit": "da38185"
     },
     "mf-american-put-ge-market-european-put": {
       "benchmark_file": "american_options.json",
@@ -1196,9 +1210,16 @@
     "mf-black-cox-default-time-law": {
       "benchmark_file": "credit.json",
       "date": "2026-12-12",
-      "elapsed_s": 2.7,
-      "input_hash": "6a95d38175b81cf195340dd49b401d63b2bb13471f825850c595dc27b812e646",
-      "verified_at_commit": "0c39b1e"
+      "elapsed_s": 1.9,
+      "input_hash": "8f0624bf0197498bbacd4281633c9ce6947844c63142d5d7d5a015072562cfb8",
+      "verified_at_commit": "da38185"
+    },
+    "mf-black-cox-first-passage-default": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-12",
+      "elapsed_s": 1.9,
+      "input_hash": "f6e53c09497ac517718a68014ac92d152f967779ed00cd7c6a6a69b901650afd",
+      "verified_at_commit": "da38185"
     },
     "mf-black-futures": {
       "benchmark_file": "black_scholes.json",
@@ -1745,6 +1766,13 @@
       "elapsed_s": 2.2,
       "input_hash": "a8b4a7e68ebdb31e530878f07908b10a9e196c9111fb743fb59550fa3513c11c",
       "verified_at_commit": "365854f"
+    },
+    "mf-bs-spot-derivative-ladder": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-12",
+      "elapsed_s": 1.9,
+      "input_hash": "3fdf26bd626d68e287355d9e37ee6da3d11969d2c7826685be275ae44d4e7055",
+      "verified_at_commit": "da38185"
     },
     "mf-bs-vanna": {
       "benchmark_file": "black_scholes.json",
