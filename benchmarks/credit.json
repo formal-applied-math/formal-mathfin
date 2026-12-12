@@ -203,7 +203,7 @@
       "id": "mf-black-cox-first-passage-default",
       "name": "Black-Cox First-Passage Default Probability",
       "domain": "mathematical_finance",
-      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s), a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the probability that V reaches the barrier at some time s ≤ T equals kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)): the Merton default probability Φ(−d₂) at maturity plus the reflection term (K/V_0)^{2μ}·Φ(d₂′). Default is the event that the path reaches the barrier by T; the first-passage time, the defaultable bond value and the recovery are not defined here.",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s), a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the probability that V reaches the barrier at some time s ≤ T equals kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)): the Merton default probability Φ(−d₂) at maturity plus the reflection term (K/V_0)^{2μ}·Φ(d₂′). Default is the event that the path reaches the barrier by T; the defaultable bond value and the recovery are not defined here (the default time itself is mf-black-cox-default-time-law).",
       "code": {
         "lean": "import MathFin.Models.Credit.BlackCox\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The Black–Cox default probability before `T`: the Merton probability plus the reflection\nterm. -/\ntheorem black_cox_first_passage_default {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)\n    (hK : 0 < K) (hKV : K < V_0) :\n    (μ {ω | ∃ s : ℝ≥0, s ≤ T ∧\n        V_0 * Real.exp ((m - σ ^ 2 / 2) * s + σ * B s ω) ≤ K * Real.exp (γ * s)}).toReal\n      = kmvPD V_0 K (m - γ) σ T\n        + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2) * Phi (bsd2 K V_0 (m - γ) σ T) :=\n  prob_exists_pathAssets_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV\n"
       },
@@ -220,7 +220,35 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean. The event {V_s ≤ K e^{γ s}} is the event that m' s + σ B_s ≤ log(K/V_0) with m' = m − γ − σ²/2 (pathAssets_le_barrier_iff), whose probability is the running-minimum law MathFin.Contracts.BlackScholes.measure_exists_drift_le (Girsanov plus the joint reflection identity); the closed form is rewritten as blackCoxPD = kmvPD + barrierReflection·Φ(d₂′) (blackCoxPD_eq, bsd2_eq, kmvDistanceToDefault_eq_bsd2). The measure of the statement is the one under which B is a Brownian motion; the drift m is a parameter, so it covers the physical and the pricing measure. SCOPE: barrier below the starting value; default is the event that the path reaches the barrier by T (the first-passage time is not defined); no bond or equity value, no recovery. The strict event has the same probability (prob_exists_pathAssets_lt_eq_blackCoxPD). Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean. The event {V_s ≤ K e^{γ s}} is the event that m' s + σ B_s ≤ log(K/V_0) with m' = m − γ − σ²/2 (pathAssets_le_barrier_iff), whose probability is the running-minimum law MathFin.Contracts.BlackScholes.measure_exists_drift_le (Girsanov plus the joint reflection identity); the closed form is rewritten as blackCoxPD = kmvPD + barrierReflection·Φ(d₂′) (blackCoxPD_eq, bsd2_eq, kmvDistanceToDefault_eq_bsd2). The measure of the statement is the one under which B is a Brownian motion; the drift m is a parameter, so it covers the physical and the pricing measure. SCOPE: barrier below the starting value; default is the event that the path reaches the barrier by T (the default time τ and the law P(τ ≤ T) are mf-black-cox-default-time-law); no bond or equity value, no recovery. The strict event has the same probability (prob_exists_pathAssets_lt_eq_blackCoxPD). Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-black-cox-default-time-law",
+      "name": "Black-Cox Default Time: Stopping Time and Law",
+      "domain": "mathematical_finance",
+      "description": "For a Brownian motion B (IsBrownianReal with measurable sections), the firm value V_s = V_0·exp((m − σ²/2)s + σ B_s) and a barrier K·exp(γ s) with 0 < K < V_0, σ > 0 and T > 0, the default time τ = inf {s : V_s ≤ K e^{γ s}} (blackCoxDefaultTime, the hittingAfter of (−∞, 0] by V_s − K e^{γ s}, ⊤ if never) is a stopping time for any filtration to which B is adapted when every path of B is continuous; P(τ ≤ T) = kmvPD V_0 K (m − γ) σ T + barrierReflection V_0 K ((m − γ − σ²/2)/σ²)·Φ(d₂(K, V_0, m − γ, σ, T)), the Black–Cox default probability; and the survival probability P(T < τ) is one minus it. The law of τ is given through its distribution function at each T > 0; no density, bond value or recovery is derived.",
+      "code": {
+        "lean": "import MathFin.Models.Credit.BlackCox\n\nopen MathFin MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The Black–Cox default time, the first time the firm value is at or below the barrier, is a\nstopping time; it is at most `T` with the Black–Cox default probability, and exceeds `T` with\nthe complementary survival probability. -/\ntheorem black_cox_default_time_law {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)\n    (hK : 0 < K) (hKV : K < V_0) :\n    (∀ 𝓕 : Filtration ℝ≥0 mΩ, Adapted 𝓕 B →\n        (∀ ω, Continuous fun s ↦ B s ω) →\n        IsStoppingTime 𝓕 (blackCoxDefaultTime V_0 K m γ σ B))\n    ∧ (μ {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)}).toReal\n        = kmvPD V_0 K (m - γ) σ T\n          + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2) * Phi (bsd2 K V_0 (m - γ) σ T)\n    ∧ (μ {ω | (T : WithTop ℝ≥0) < blackCoxDefaultTime V_0 K m γ σ B ω}).toReal\n        = 1 - (kmvPD V_0 K (m - γ) σ T\n          + barrierReflection V_0 K ((m - γ - σ ^ 2 / 2) / σ ^ 2)\n            * Phi (bsd2 K V_0 (m - γ) σ T)) :=\n  ⟨fun _ hBF hBc ↦ isStoppingTime_blackCoxDefaultTime hBF hBc,\n    prob_blackCoxDefaultTime_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV,\n    prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD hB hBmeas hT hσ hK hKV⟩\n"
+      },
+      "metadata": {
+        "reference": "F. Black and J. C. Cox, Valuing corporate securities: some effects of bond indenture provisions, J. Finance 31 (1976) 351-367; Shreve, Stochastic Calculus for Finance II, §7.3",
+        "citations": [
+          {
+            "key": "BlackCox1976"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Models/Credit/BlackCox.lean, on the general hitting-time lemmas of MathFin/Probability/Brownian/ExitTime.lean. blackCoxDefaultTime is Mathlib's hittingAfter of the closed set (−∞, 0] by the continuous-path process V_s − K e^{γ s}. hittingAfter_le_iff_of_isClosed (IsClosed.csInf_mem; Mathlib's hittingAfter_le_iff needs WellFoundedLT, which ℝ≥0 fails) turns {τ ≤ T} into {∃ s ≤ T, V_s ≤ K e^{γ s}} on each continuous path; isStoppingTime_hittingAfter_of_isClosed writes that event as the countable rational ⋂ₘ ⋃_{q ≤ T} {dist(X_q, s) < 1/(m+1)} (no right-continuity of the filtration). Since IsBrownianReal gives continuous paths only almost surely, P(τ ≤ T) is obtained by measure_congr from prob_exists_pathAssets_le_eq_blackCoxPD, and the survival probability by probReal_compl_eq_one_sub₀ with nullMeasurableSet_hittingAfter_le. SCOPE: barrier below the starting value; the stopping-time clause asks for every path of B to be continuous, the probabilities only almost surely; the distribution function of τ at each T > 0, no density; no bond or equity value, no recovery. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction: the closed-set hitting-time lemmas of ExitTime.lean and the Black–Cox default time on top of the maintainer's prob_exists_pathAssets_le_eq_blackCoxPD."
+        }
       }
     },
     {

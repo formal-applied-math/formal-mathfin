@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFin.Models.BlackScholes.BarrierReflection
 public import MathFin.Models.BlackScholes.RunningMinimumDrift
 public import MathFin.Models.Credit.KMVMerton
+public import MathFin.Probability.Brownian.ExitTime
 
 /-!
 # Black–Cox first-passage default
@@ -29,6 +30,8 @@ reflection factor `barrierReflection V_0 K μ` (`Models/BlackScholes/BarrierRefl
 ## Main definitions
 
 * `blackCoxPD`: the closed form `kmvPD + barrierReflection · Φ(d₂′)`.
+* `blackCoxDefaultTime`: the infimum of the times when the asset value is at or below the barrier,
+  attained for continuous paths that hit the barrier, and `⊤` if the hit set is empty.
 
 ## Main results
 
@@ -37,14 +40,23 @@ reflection factor `barrierReflection V_0 K μ` (`Models/BlackScholes/BarrierRefl
   `blackCoxPD V_0 K (m − γ) σ T`.
 * `prob_exists_pathAssets_lt_eq_blackCoxPD`: the same for the strict inequality.
 * `kmvPD_le_blackCoxPD`: first passage is at least as likely as default at maturity.
+* `isStoppingTime_blackCoxDefaultTime`: the default time is a stopping time for any filtration to
+  which `B` is adapted, when every path of `B` is continuous.
+* `prob_blackCoxDefaultTime_le_eq_blackCoxPD`: the default time is at most `T` with probability
+  `blackCoxPD V_0 K (m − γ) σ T`.
+* `prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD`: the firm survives past `T` with probability
+  `1 − blackCoxPD V_0 K (m − γ) σ T`.
 
 ## Scope
 
 The barrier lies below the initial value (`K < V_0`) and the Brownian motion is the one the
 asset is driven by, under the measure of the statement; its drift `m` is a parameter, so the
 statement holds under the physical measure (`m` the real-world drift) and under the pricing measure
-(`m = r`, the interest rate). Default is the event that the path reaches the barrier by `T`; the
-first-passage time itself is not defined, and no recovery or bond value is computed.
+(`m = r`, the interest rate). Default is the event that the path reaches the barrier by `T`,
+which for the default time `τ` is the event `τ ≤ T`; the law of `τ` is given through `P(τ ≤ T)`
+at each `T > 0` (no density is derived), and no recovery or bond value is computed. The
+stopping-time property asks for every path of `B` to be continuous; the probabilities need it
+only almost surely.
 
 ## References
 
@@ -187,5 +199,85 @@ theorem prob_exists_pathAssets_lt_eq_blackCoxPD (hB : IsBrownianReal B μ)
   exact toReal_measure_exists_pathAssets_eq_blackCoxPD (R := (· < ·)) hT hσ hK hKV
     (fun s x ↦ pathAssets_lt_barrier_iff hV hK m γ σ s x)
     (measure_exists_drift_lt hB hBmeas hσ hb hT)
+
+/-! ### The default time -/
+
+/-- **The Black–Cox default time** is the infimum of the times when the asset value
+`V_s = V_0 exp((m − σ²/2)s + σ B_s)` (`pathAssets V_0 m σ B`) is at or below the barrier
+`K e^{γ s}`. It is `⊤` if the hit set is empty, and the first hit is attained on continuous paths
+with a nonempty hit set. -/
+noncomputable def blackCoxDefaultTime (V_0 K m γ σ : ℝ) (B : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
+  hittingAfter (fun s ω ↦ pathAssets V_0 m σ B () s ω - K * Real.exp (γ * s)) (Set.Iic 0) 0
+
+/-- On a continuous path, the asset value minus the barrier is continuous. -/
+lemma continuous_pathAssets_sub_barrier {V_0 m σ K γ : ℝ} {ω : Ω}
+    (hB : Continuous fun s ↦ B s ω) :
+    Continuous fun s : ℝ≥0 ↦ pathAssets V_0 m σ B () s ω - K * Real.exp (γ * s) := by
+  simp only [pathAssets]
+  fun_prop
+
+/-- At a time where `B` is measurable, so is the asset value minus the barrier. -/
+lemma measurable_pathAssets_sub_barrier {m₀ : MeasurableSpace Ω} {V_0 m σ K γ : ℝ} {t : ℝ≥0}
+    (hB : Measurable[m₀] (B t)) :
+    Measurable[m₀] fun ω ↦ pathAssets V_0 m σ B () t ω - K * Real.exp (γ * t) := by
+  simp only [pathAssets]
+  fun_prop
+
+/-- **Default by `T` is a path event.** On a continuous path the default time is at most `T`
+exactly when the asset value is at or below the barrier at some time `s ≤ T`: the hit set is
+closed, so the first hitting time is attained (`hittingAfter_le_iff_of_isClosed`). -/
+lemma blackCoxDefaultTime_le_iff {V_0 m σ K γ : ℝ} {ω : Ω} (hB : Continuous fun s ↦ B s ω)
+    (T : ℝ≥0) :
+    blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)
+      ↔ ∃ s : ℝ≥0, s ≤ T ∧ pathAssets V_0 m σ B () s ω ≤ K * Real.exp (γ * s) := by
+  rw [blackCoxDefaultTime,
+    hittingAfter_le_iff_of_isClosed isClosed_Iic (continuous_pathAssets_sub_barrier hB)]
+  simp
+
+/-- **The Black–Cox default time is a stopping time** for any filtration to which `B` is adapted,
+when every path of `B` is continuous (`isStoppingTime_hittingAfter_of_isClosed`). -/
+theorem isStoppingTime_blackCoxDefaultTime {𝓕 : Filtration ℝ≥0 mΩ} {V_0 K m γ σ : ℝ}
+    (hBmeas : Adapted 𝓕 B) (hBcont : ∀ ω, Continuous fun s ↦ B s ω) :
+    IsStoppingTime 𝓕 (blackCoxDefaultTime V_0 K m γ σ B) :=
+  isStoppingTime_hittingAfter_of_isClosed
+    (fun t ↦ measurable_pathAssets_sub_barrier (hBmeas t))
+    (fun ω ↦ continuous_pathAssets_sub_barrier (hBcont ω)) isClosed_Iic
+
+/-- **The law of the Black–Cox default time.** For a Brownian motion `B` and a barrier `K e^{γ s}`
+below the starting value, the default time `τ` (`blackCoxDefaultTime`) satisfies
+`P(τ ≤ T) = blackCoxPD V_0 K (m − γ) σ T` for `T > 0`. The paths of `B` are continuous almost
+surely, and on those paths `{τ ≤ T}` is the first-passage event of
+`prob_exists_pathAssets_le_eq_blackCoxPD`. -/
+theorem prob_blackCoxDefaultTime_le_eq_blackCoxPD (hB : IsBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)
+    (hK : 0 < K) (hKV : K < V_0) :
+    (μ {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)}).toReal
+      = blackCoxPD V_0 K (m - γ) σ T := by
+  rw [← prob_exists_pathAssets_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV]
+  congr 1
+  refine measure_congr ?_
+  rw [Filter.eventuallyEqSet_iff]
+  filter_upwards [hB.cont] with ω hω
+  exact blackCoxDefaultTime_le_iff hω T
+
+/-- **The Black–Cox survival probability**: under the hypotheses of
+`prob_blackCoxDefaultTime_le_eq_blackCoxPD`, the firm survives past `T` (`T < τ`, the paths that
+never default, `τ = ⊤`, included) with probability `1 − blackCoxPD V_0 K (m − γ) σ T`. -/
+theorem prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD (hB : IsBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) {V_0 K m γ σ : ℝ} {T : ℝ≥0} (hT : T ≠ 0) (hσ : 0 < σ)
+    (hK : 0 < K) (hKV : K < V_0) :
+    (μ {ω | (T : WithTop ℝ≥0) < blackCoxDefaultTime V_0 K m γ σ B ω}).toReal
+      = 1 - blackCoxPD V_0 K (m - γ) σ T := by
+  have hnull : NullMeasurableSet {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)} μ :=
+    nullMeasurableSet_hittingAfter_le
+      (X := fun s ω ↦ pathAssets V_0 m σ B () s ω - K * Real.exp (γ * s))
+      (fun t ↦ measurable_pathAssets_sub_barrier (hBmeas t))
+      (hB.cont.mono fun _ ↦ continuous_pathAssets_sub_barrier) isClosed_Iic T
+  have hcompl : {ω | (T : WithTop ℝ≥0) < blackCoxDefaultTime V_0 K m γ σ B ω}
+      = {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)}ᶜ := by
+    ext ω
+    exact (not_le (α := WithTop ℝ≥0)).symm
+  rw [hcompl, ← measureReal_def, probReal_compl_eq_one_sub₀ hnull, measureReal_def,
+    prob_blackCoxDefaultTime_le_eq_blackCoxPD hB hBmeas hT hσ hK hKV]
 
 end MathFin
