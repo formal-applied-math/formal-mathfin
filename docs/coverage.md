@@ -47,6 +47,16 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Explicit CRR European call convergence rate (2026-12-11)
+
+One `full` entry in `benchmarks/binomial.json`, `mf-crr-bs-call-rate`. With positive spot, strike, volatility and
+maturity and any real interest rate, the absolute error between the recursive CRR
+European call price and the closed-form Black–Scholes price is bounded by `C/n`
+from an explicit no-arbitrage cutoff. The constant is uniform in positive spot.
+The proof uses the existing CRR characteristic function, new finite-step drift and
+variance estimates, Fourier inversion of the put payoff, and put–call parity.
+See [`CRRFourierUpper.lean`](../MathFin/Models/Binomial/CRRFourierUpper.lean).
+
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
 One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,
