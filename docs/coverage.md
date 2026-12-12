@@ -47,6 +47,20 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Sample Sharpe ratio and CAGR identities (2026-12-11)
+
+The `full` entry `mf-sample-sharpe-cagr-annualized-vol` exports two deterministic identities
+from `MathFin/Choice/Performance/BacktestStatistics.lean`. For a nonempty return sample, its
+sample Sharpe statistic equals `√p · sharpeRatio` evaluated at the sample mean and standard
+deviation with divisor `n`. For positive initial and final wealth, the CAGR expression equals
+`exp((p/n) · (ln E_final − ln E_init)) − 1`. An annual rate uses positive frequency and an
+observation count greater than zero. A financial Sharpe ratio also requires positive sample
+standard deviation.
+
+The module separately proves annualized-volatility scaling and describes the values of the
+totalized formulas on their boundary. With positive frequency, period count and initial wealth,
+zero final wealth gives a total-loss rate of `−1`.
+
 ### Bates terminal characteristic function (2026-12-10)
 
 Entry `mf-bates-characteristic-function`, module
