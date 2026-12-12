@@ -157,6 +157,7 @@ public import MathFin.Probability.Laws.Quantile
 public import MathFin.Probability.Gaussian.ErrorFunction
 public import MathFin.Probability.Gaussian.NormalQuantile
 public import MathFin.Probability.Gaussian.NormalTail
+public import MathFin.Probability.Gaussian.NormalMillsRatio
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
 public import MathFin.Probability.Laws.StudentT
 -- QRM foundations: quantile convergence, copulas and Sklar's theorem, Hoeffding's covariance
@@ -681,6 +682,7 @@ public import MathFin.Models.StochVol.HestonCharacteristicReal
 public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 -- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
 public import MathFin.Models.StochVol.Heston.CommonFeynmanKac
+public import MathFin.Models.StochVol.Bates
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback
@@ -755,6 +757,7 @@ public import MathFin.Models.Binomial.CRRFourierUpper
 public import MathFin.Models.BlackScholes.RiskNeutralProbabilities
 -- Phase 22: delta as stock-numeraire probability (Φ(d_1) = Q^(S)(S_T > K))
 public import MathFin.Models.BlackScholes.StockNumeraire
+public import MathFin.Models.BlackScholes.GaussianExerciseTilt
 -- Phase 24: powered call closed form via reduction to BS-call (effective spot/vol)
 public import MathFin.Models.BlackScholes.PowerCall
 -- BS-family Garman normal form (`V = A·Φ(d_1) − K·DF·Φ(d_2)`): the single
@@ -807,6 +810,8 @@ public import MathFin.Models.Credit.KMVMertonStructural
 public import MathFin.Models.Credit.MertonMarket
 -- The two-equation calibration of the Merton model
 public import MathFin.Models.Credit.MertonCalibration
+public import MathFin.Models.Credit.MertonCalibrationUniqueness
+public import MathFin.Models.Credit.MertonEquityDynamics
 public import MathFin.Models.Credit.MertonSpread
 -- Phase 28: CDS fair spread under time-varying hazard (cash-flow balance)
 public import MathFin.Models.Credit.CDSTimeVarying
@@ -903,6 +908,7 @@ public import MathFin.Models.Rates.BermudanClaims
 public import MathFin.Models.Rates.CMSContract
 public import MathFin.Models.Rates.CMSAdjustment
 public import MathFin.Models.Rates.ShortRate
+public import MathFin.Models.Rates.TwoFactorShortRate
 public import MathFin.Models.Rates.ShortRateMarket
 public import MathFin.Models.Rates.VasicekBond
 public import MathFin.Models.Rates.HullWhiteBond
@@ -1089,6 +1095,8 @@ public import MathFin.Risk.Credit.CreditMetrics
 public import MathFin.Risk.Credit.VasicekIRB
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFin.Risk.Credit.TrancheLoss
+-- The loss distribution implied by the tranche strip: equal leg values give one loss law
+public import MathFin.Risk.Credit.TrancheStrip
 public import MathFin.Risk.SACCRExposure
 -- Bridges (certified cross-domain unifications)
 public import MathFin.Risk.ConcentrationVariance
@@ -1135,6 +1143,7 @@ public import MathFin.Choice.Portfolio.ConvexQPKKT
 public import MathFin.Choice.Portfolio.PosSemidefCauchySchwarz
 public import MathFin.Choice.Performance.Ratios
 public import MathFin.Choice.Performance.RatiosExtended
+public import MathFin.Choice.Performance.BacktestStatistics
 public import MathFin.Choice.Performance.DownsideMetrics
 public import MathFin.Choice.Performance.RelativeDrawdown
 public import MathFin.Choice.Performance.Kelly

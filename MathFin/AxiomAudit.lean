@@ -474,6 +474,18 @@ namespace MathFin.AxiomAudit
 #guard_msgs in
 #print axioms MathFin.sharpeRatio_affine_invariant
 
+/-- info: 'MathFin.sampleSharpe_eq_sharpeRatio_sample' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.sampleSharpe_eq_sharpeRatio_sample
+
+/-- info: 'MathFin.cagr_eq_log_form' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.cagr_eq_log_form
+
+/-- info: 'MathFin.annualizedVol_freq_rescale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.annualizedVol_freq_rescale
+
 /-- info: 'ProbabilityTheory.studentT_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ProbabilityTheory.studentT_one
@@ -1950,6 +1962,42 @@ as a genuine `changeOfNumeraire` instance (`X` = the exchange payoff, `N = S²`)
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exchangeOption_numeraire_price
 
+/-! ## Gaussian exercise tilt and two-factor rates
+
+The exercise probability under the normalized Gaussian weight is `Φ(bsd2 + σ₂ρ√T)`.
+The two-factor bond price is an exponential moment of integrated Gaussian rates. The coupon
+bond prices follow through `value_fixedFlows_twoFactor`. -/
+
+/-- info: 'MathFin.gaussianTilt_exercise_probability' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianTilt_exercise_probability
+
+/-- info: 'MathFin.twoFactorBondPrice_eq' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_eq
+
+/-- info: 'MathFin.twoFactorBondPrice_affine' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_affine
+
+/-- info: 'MathFin.twoFactorBondPrice_independent' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_independent
+
+/-- info: 'MathFin.Contracts.twoFactorZeroCurve_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.twoFactorZeroCurve_eq
+
+/-- info: 'MathFin.Contracts.value_fixedFlows_twoFactor' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_fixedFlows_twoFactor
+
 /-! ## Distributional Girsanov (Track-α): the increment laws of `B^θ` under `Q` — constant → simple → continuous adapted (2026-07-09)
 
 Three of the four defining Brownian properties of the drift-corrected process (all but path
@@ -3296,6 +3344,14 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
+/-- info: 'MathFin.Bates.exp_compensatedJumpLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Bates.exp_compensatedJumpLaw
+
+/-- info: 'MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+
 /-- info: 'MathFin.Heston.CommonAffineTransform.IsHestonState.restrict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.Heston.CommonAffineTransform.IsHestonState.restrict
@@ -3318,6 +3374,10 @@ end MathFin.AxiomAudit
 /-- info: 'MathFin.Contracts.value_trancheLeg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.value_trancheLeg
+
+/-- info: 'MathFin.Contracts.map_eq_of_trancheLeg_values_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.map_eq_of_trancheLeg_values_eq
 
 /-- info: 'MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4116,6 +4176,58 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.Merton.calibration_curve
+
+/-! ### Merton calibration: uniqueness and derived equity dynamics (2026-12-10) -/
+
+/-- info: 'MathFin.integral_sq_mul_gaussianPDFReal_Ioi' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_sq_mul_gaussianPDFReal_Ioi
+
+/-- info: 'MathFin.gaussianPDFReal_sq_add_mul_Phi_lt' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianPDFReal_sq_add_mul_Phi_lt
+
+/-- info: 'MathFin.Contracts.Merton.calibrationResidual_eq_zero_unique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibrationResidual_eq_zero_unique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_unique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_unique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique_market' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique_market
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
+
+/-- info: 'MathFin.Contracts.Merton.equityVolatility_mul_market_price' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equityVolatility_mul_market_price
+
+/-- info: 'MathFin.Contracts.Merton.equity_dynamics_constGirsanovMeasure' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equity_dynamics_constGirsanovMeasure
+
+/-- info: 'MathFin.Contracts.Merton.equity_dynamics_physical' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equity_dynamics_physical
 
 /-- info: 'MathFin.ItoIntegralL2.natFiltration' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/

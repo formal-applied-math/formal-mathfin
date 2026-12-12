@@ -131,6 +131,45 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1120, modules 1078 — calibration, jumps, tranche quotes and return samples
+
+The claim pass checked the drift and volatility actually proved for Merton equity, the two
+separate Bates independence assumptions, the tranche quantifier over all real strikes, and the
+two identities exported by the backtest benchmark.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | A positive integrating factor makes the scalar Merton calibration residual strictly increasing. |
+| Upstream coherence | The Bates terminal characteristic function combines the Heston state transform and the compound-Poisson jump law. |
+| Zero slop | Tranche spreads and log-return call spreads share the same right-limit argument for equality of tails. |
+| Architecture | The tranche result follows the contract value through the call-spread payoff to the loss law. |
+| First principles | The strict Gaussian tail-moment bound supplies the sign in the calibration proof, and the equity volatility comes from the Itô equation. |
+| Lean conventions | The shared call-spread lemma states tail equality under finite measures at one strike. |
+| Claim clarity | Bates gives a terminal characteristic function. The performance benchmark exposes only the sample Sharpe bridge and the CAGR log identity. |
+| Mathematical elegance | Equality of tranche spreads passes to digital tails as the width shrinks. |
+
+### Ranked backlog
+
+1. Connect the terminal Bates law to option prices through Carr–Madan. [#137]
+2. Share the first-order call-spread law argument across tranche and log-return pricing. [done: CallSpreadDigital.lean, #741]
+
+## 2026-12-12 — corpus 1117, modules 1074 — Gaussian exercise tilt and correlated rates
+
+The exercise calculation concerns a normalized static Gaussian weight. The bond pricing
+calculation uses the Wiener representation of an integrated short rate. The benchmark states
+the shifted exercise probability, the discount expectation, and the coupon-bond value.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | The orthogonal rotation leaves the squared length of the Gaussian loadings unchanged. |
+| Coherence and architecture | The coupon result consumes the existing scheduled cash flows and short-rate discount. |
+| Zero slop and Lean conventions | Both Gaussian integrals consume one squared-loading identity. |
+| First principles and claim clarity | The static density and the modeled short-rate price have distinct inputs. The proof treats the Wiener representation as a hypothesis. |
+
+### Ranked backlog
+
+1. State the Gaussian exercise result for its actual normalized weight and share its normalization argument. [done: GaussianExerciseTilt.lean, #770]
+
 ## 2026-12-12 — corpus 1116, modules 1072 — credit timing, population stopping and the spot ladder
 
 The independent readers checked the stated payoffs, measures, stopping rules and benchmark scopes.
@@ -286,6 +325,55 @@ now appear at their standalone claims.
 3. **Reusable regularity and projection API.** Owner: a focused Longstaff-Schwartz API follow-up.
    Generalize Snell Lp preservation beside the Snell definitions and let the projection engine
    use `HasOrthogonalProjection`; keep finite-dimensional regression in the algorithm theorem. [#616]
+
+## 2026-12-10 — corpus 1114, modules 1064 — Merton calibration and derived equity volatility
+
+Three independent read-only Codex readers covered lenses 1+5+8, 2+3+6, and 4+7 with the
+standing prose-versus-statement pass. These were same-family source reviews, not independent
+compiler executions or cross-family acceptance. The contribution extends the existing
+calibration existence theorem and actual Black-Scholes market for issue #691.
+
+The first pass checked positivity before normalization, physical versus pricing measures,
+initial scalar versus state-dependent equity volatility, and the fixed-cutoff almost-sure
+quantifier. The physical equation uses the original Brownian driver and the actual market
+asset; its explicit normalized coefficient occurs inside `predItoIntegral`. The unique pair
+is stated through the actual market price and initial `equityVolatility`.
+
+### Upgrades executed
+
+- A positive centered Gaussian tail second moment supplies the strict Mills inequality;
+  an integrating factor proves uniqueness without a raw-residual monotonicity hypothesis.
+- The physical coefficient is derived directly through the existing Itô process and call
+  derivatives; equivalence of measures is not used as an unproved SDE-transfer shortcut.
+- The existing `delta_mul_diffusion` is public and consumed by the new physical proof.
+  The Gaussian shift and decay consume the existing library and Mathlib identities.
+- The corpus has separate short statements for unique calibration and physical dynamics,
+  with model-assisted provenance. The former reduced-core disclosure is replaced by the
+  exact positive-domain theorem, and cutoff wording follows the Lean quantifiers.
+
+### Lens gradients
+
+| Lens | Current exemplar | Next opportunity |
+|---|---|---|
+| Inspired mathematics | Truncated-normal variance supplies the positive forcing term. | Use the same sign in calibration sensitivity. |
+| Library coherence | Actual market, Itô process and Girsanov driver are reused. | Share call regularity when an external consumer needs it. |
+| Zero slop | Density shift and undiscounting consume existing identities. | Keep later coefficient calculations on these identities. |
+| Architecture | Tail moments lead through the existing calibration curve to market uniqueness. | Expose the residual derivative at a root for an implicit-function consumer. |
+| First principles | Neither equity dynamics nor positive tail variance is assumed. | Preserve these derivations in later structural-credit models. |
+| Idiomatic register | `∃!` describes the actual price and normalized coefficient. | Place generic call regularity in the Black-Scholes API when generalized. |
+| Concept clarity | Initial calibration and the later process are distinct in both corpus entries. | Add an initial process-coefficient rewrite when a downstream proof needs it. |
+| Elegant mathematics | A positive integrating factor keeps the original reduction intact. | Reuse the mechanism if another scalar calibration needs it. |
+
+### Ranked backlog
+
+1. Connect the calibrated scalar to the initial normalized model coefficient, and state the
+   physical equation in its own corpus snippet. [done: calibration_existsUnique_market_equityVolatility and mf-merton-equity-dynamics]
+2. Remove duplicated supporting calculations by consuming the existing delta identity,
+   Gaussian shift and Gaussian decay theorem. [done: MertonEquityDynamics, MertonCalibrationUniqueness and GaussianPartialMoments]
+3. Align fixed-cutoff and residual-monotonicity prose with the statements, preserving prior
+   authorship and adding Huishu Xue's contribution. [done: module docstrings, corpus metadata and coverage]
+4. Broaden call regularity and expose calibration sensitivities in this contribution.
+   [retired: these APIs are deferred until a downstream consumer requires them; the issue 691 obligations do not require them]
 
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 

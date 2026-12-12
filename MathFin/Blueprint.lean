@@ -160,6 +160,7 @@ import MathFin.Models.ModelFree.CallPriceInterpolation
 import MathFin.Models.Credit.Cox
 import MathFin.Models.Credit.KMVMertonStructural
 import MathFin.Models.Credit.MertonSpread
+import MathFin.Models.Credit.MertonCalibrationUniqueness
 import MathFin.Models.Credit.BlackCox
 import MathFin.Models.Jumps.JumpDiffusionIncompleteness
 import MathFin.Models.Jumps.JumpDiffusionMixing
@@ -206,6 +207,7 @@ import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
 import MathFin.Models.StochVol.Heston
 import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+import MathFin.Models.StochVol.Bates
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
@@ -1976,6 +1978,20 @@ attribute [blueprint "thm:heston-cf"
   log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
   MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
 
+attribute [blueprint "thm:bates-terminal-cf"
+  (title := "Bates terminal log-price characteristic function")
+  (uses := ["thm:heston-cf", "thm:jump-diffusion-law"])
+  (statement := /-- At a fixed deterministic maturity, take a Heston state with nonnegative
+  initial variance and mean-reversion parameters, positive volatility of variance and
+  $|\rho| \le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum
+  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the
+  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.
+  The resulting characteristic function is the principal-root Heston trap formula times the
+  compensated Gaussian compound-Poisson factor.
+  This is a terminal-law result; it does not construct a joint process or prove Fourier
+  option pricing. -/)]
+  MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
   (statement := /-- For an Itô process whose local variance $\sigma_{loc}(K)^2 K^2$ is a
@@ -2302,6 +2318,16 @@ attribute [blueprint "thm:merton-structural-default"
   \Phi(d_2)$ (`kmv_survival_eq_Phi_d2`). Default at maturity only: first passage (Black–Cox)
   is not covered. -/)]
   MathFin.kmvPD_eq_one_sub_survival_probability
+
+attribute [blueprint "thm:merton-calibration"
+  (title := "Unique Merton calibration from equity value and volatility")
+  (statement := /-- For positive equity value $E_0$, initial relative equity volatility
+  $\sigma_E$, debt face $F$ and maturity $T$, there is exactly one positive firm value and
+  annualized volatility $(V_0,\sigma_V)$ whose Merton market equity price is $E_0$ and whose
+  initial `equityVolatility` is $\sigma_E$. The rate and physical drift are arbitrary real
+  numbers. The coefficient is $\sigma_V V_0\Phi(d_1)/E_0$; the companion equity-dynamics
+  theorem derives its physical instantaneous-diffusion interpretation. -/)]
+  MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
 
 attribute [blueprint "thm:credit-portfolio-is-merton"
   (title := "The one-factor credit portfolio is Merton's")

@@ -47,6 +47,48 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The loss law from all real tranche strikes (2026-12-08)
+
+The `full` entry `mf-strip-implied-loss-distribution` proves that two probability models with
+equal tranche-leg values for every real attachment and detachment pair `a < d` have the same
+loss law at the payment date. The loss is measurable and integrable under each model, and the
+deterministic discount factor is positive on that date. `value_trancheLeg` identifies each price
+with a discounted call spread. The shared `measureReal_lt_eq_of_call_spreads_eq` gives equality
+of loss tails, and `Measure.ext_of_Iic` identifies the laws. The result gives uniqueness from
+the entire family of spreads at one maturity. A finite set of quoted tranches has fewer inputs
+than this theorem requires.
+
+### Sample Sharpe ratio and CAGR identities (2026-12-11)
+
+The `full` entry `mf-sample-sharpe-cagr-annualized-vol` exports two deterministic identities
+from `MathFin/Choice/Performance/BacktestStatistics.lean`. For a nonempty return sample, its
+sample Sharpe statistic equals `√p · sharpeRatio` evaluated at the sample mean and standard
+deviation with divisor `n`. For positive initial and final wealth, the CAGR expression equals
+`exp((p/n) · (ln E_final − ln E_init)) − 1`. An annual rate uses positive frequency and an
+observation count greater than zero. A financial Sharpe ratio also requires positive sample
+standard deviation.
+
+The module separately proves annualized-volatility scaling and describes the values of the
+totalized formulas on their boundary. With positive frequency, period count and initial wealth,
+zero final wealth gives a total-loss rate of `−1`.
+
+### Bates terminal characteristic function (2026-12-10)
+
+Entry `mf-bates-characteristic-function`, module
+[`Bates.lean`](../MathFin/Models/StochVol/Bates.lean), advances #137 and `thm:bates-terminal-cf`.
+For an actual Heston state at a fixed deterministic maturity, an independent Poisson sum
+of Gaussian log-jumps with its exponential compensator subtracted has characteristic
+function equal to the Heston trap formula times the compensated jump factor. The count is
+independent of the entire iid jump sequence; the sum is independent of the terminal Heston
+log-price. The Heston factor retains carry `r - q`, so compensation is applied once.
+Zero jump intensity, maturity and jump variance are admitted; Heston volatility of variance
+must be positive. A companion theorem proves that the compensated exponential jump law
+is integrable and has expectation one.
+
+The entry is `full` for this fixed-maturity characteristic-function statement. It does not
+construct a joint stochastic process, prove discounted-price martingality, or derive vanilla
+option prices by Fourier inversion. Those parts of #137 remain separate obligations.
+
 ### Explicit CRR European call convergence rate (2026-12-11)
 
 One `full` entry in `benchmarks/binomial.json`, `mf-crr-bs-call-rate`. With positive spot, strike, volatility and
@@ -701,22 +743,29 @@ users can use Mathlib's uniform continuity on compact sets. Not proved: the exac
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
-### The two-equation Merton calibration: existence and reduction to one equation (2026-12-01)
+### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
-One `reduced_core` entry, `mf-merton-two-equation-calibration`
-(`MathFin/Models/Credit/MertonCalibration.lean`, beside `MertonMarket.lean`). The module defines
-`Merton.impliedFirmVol`, the firm volatility the equity volatility implies at the firm's
-`d₂ = z`, and `Merton.calibrationResidual`, the residual of the two calibration equations at
-`z = d₂`. A zero of the residual gives a calibrated pair (`Merton.calibration_of_residual_eq_zero`:
-`0 < V₀`, `0 < σ_V`, equity price `E₀`, `σ_V V₀ Φ(d₁) = σ_E E₀`); every calibrated pair lies on
-the curve at its own `d₂` (`Merton.calibration_curve`), which reduces the system to
-`calibrationResidual = 0`; a zero exists for every `E₀ > 0`, `σ_E > 0`, `F > 0`, `r` and `T > 0`
-(`Merton.calibration_exists`, by the intermediate value theorem); and the constructed pair prices
-the equity at `E₀` under `merton_market`'s Girsanov pricing measure
-(`Merton.calibration_exists_market`). Not proved: uniqueness, since the monotonicity of the
-residual is not established. The relation `σ_E E₀ = σ_V V₀ Φ(d₁)` is posited as the calibration
-equation, not derived from the equity's dynamics, and Hull's worked example (ch. 24) is not
-checked.
+Two `full` entries extend the existing Merton market and calibration reduction.
+`mf-merton-two-equation-calibration` identifies exactly one positive firm value and annualized
+firm volatility from a positive equity price and initial relative equity volatility, for
+positive debt face and maturity and any real rate. The existing `MertonCalibration.lean`
+supplies existence and the exact scalar reduction. `MertonCalibrationUniqueness.lean` proves
+that a positive integrating factor makes the residual strictly increasing, using a strict
+Gaussian Mills-ratio inequality derived from a positive centered tail second moment. The
+proof does not require monotonicity of the unweighted residual. The final theorem calibrates
+the actual market price and `equityVolatility` itself.
+
+`mf-merton-equity-dynamics` states the physical-measure integral equation of the call value
+on the actual firm asset: drift `r E + (m-r) V Phi(d1)` and diffusion
+`equityVolatility * E = sigma_V V Phi(d1)`, inside the genuine `predItoIntegral`. The initial
+capital is the equity's actual market price under the Girsanov pricing measure. The proof
+in `MertonEquityDynamics.lean` applies the existing Itô formula and Black-Scholes derivatives;
+neither the equity SDE nor the volatility equation is a hypothesis. For each fixed cutoff
+`T' < T <= H`, the equation holds almost surely for all `t <= T'` simultaneously, for measurable
+Brownian sections and a continuous-path version. The pricing-measure counterpart is also
+proved in the module. The calibrated scalar is the initial model coefficient; later relative
+equity volatility is state-dependent. Statistical estimation and numerical calibration,
+including Hull's worked example, are outside these statements.
 
 ### The quanto option on the quanto forward (2026-11-29)
 
@@ -5319,6 +5368,20 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
+
+### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
+
+`mf-two-correlated-gaussian-drivers` exports a static Gaussian exercise tilt and two bond
+pricing identities. The weight in `GaussianExerciseTilt.lean` is normalized under independent
+standard normal drivers. Its exercise probability is `Φ(bsd2 + σ₂ρ√T)`. The weight describes a
+change of Gaussian law. A bond paying one at its maturity produces a forward measure through
+the normalized reciprocal of the reference bank account at that maturity.
+
+`TwoFactorShortRate.lean` uses the Wiener representation of the integrated two-factor rate.
+The Gaussian exponential moment gives the zero-coupon price, with correlation entering through
+the cross inner product of the Vasicek kernels. `value_fixedFlows_twoFactor` prices scheduled
+coupon cash flows using that zero curve. Exponential-affine factorization and the product split
+at zero correlation are companion results in the module.
 
 ### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
 

@@ -2970,6 +2970,40 @@
       }
     },
     {
+      "id": "mf-bates-characteristic-function",
+      "name": "Bates compensated terminal log-price characteristic function",
+      "domain": "mathematical_finance",
+      "description": "For an actual Heston state at a fixed deterministic maturity, adding an independent compound-Poisson sum of Gaussian log-jumps and subtracting its exponential compensator gives the principal-root Heston characteristic function times the explicit compensated Gaussian jump factor at every real frequency. This is a terminal-law formula; joint process construction, discounted-price martingality and Fourier option pricing are not asserted.",
+      "code": {
+        "lean": "import MathFin.Models.StochVol.Bates\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Heston\nopen MathFin.FilteredIto.CommonNoise MathFin.Heston.CommonAffineTransform\nopen scoped NNReal\n\ntheorem benchmark_bates_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ Q}\n    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}\n    (hS : IsHestonState hP T p hρ x₀ v₀ X V)\n    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))\n    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀)\n    {intensity : ℝ≥0} {m : ℝ} {v : ℝ≥0} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}\n    (hJ : IsCompoundPoisson Q (intensity * T) N J) (hJlaw : HasLaw (J 0) (gaussianReal m v) Q)\n    (hind : IndepFun (X T) (compoundSum N J) Q) (u : ℝ) :\n    charFun (Q.map (fun ω ↦ X T ω + compoundSum N J ω\n      - (intensity * T : ℝ≥0) * (Real.exp (m + v / 2) - 1))) u\n      = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho (Complex.I * u)\n          (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀\n        * Bates.jumpFactor (intensity * T) m v u :=\n  hS.charFun_bates hBc hZc hξ hκ hθ hv hJ hJlaw hind u\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Bates (1996), Heston (1993)",
+        "citations": [
+          {
+            "key": "Bates1996"
+          },
+          {
+            "key": "Heston1993"
+          },
+          {
+            "key": "ContTankov2004",
+            "locator": "Ch. 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Fixed finite deterministic maturity T, expected jump count lambda*T, Gaussian log-jump mean m and nonnegative variance v. The Heston state has deterministic initial log-price and nonnegative initial variance, nonnegative mean-reversion parameters, positive volatility of variance and absolute correlation at most one. The count is Poisson, the log-jumps are iid and independent of the count, and their random sum is independent of the Heston terminal log-price. The compensator lambda*T*(exp(m+v/2)-1) is subtracted once while Heston carry remains r-q. Zero jump intensity, maturity and jump variance are admitted. The companion law theorem proves integrability and unit expectation of the compensated exponential jump factor. Fourier inversion, option prices, a joint-process construction and discounted-price martingality require separate results.",
+        "provenance": {
+          "source": "Original AI-assisted contribution",
+          "upstream": "formal-applied-math/formal-mathfin at f2673c31e5c4f80776e6a407ef8521b469dd0bdf",
+          "note": "Drafted with Codex by composing the existing Heston, compound-Poisson, Gaussian and independence theorems.",
+          "model": "GPT-6 (Codex)"
+        }
+      }
+    },
+    {
       "id": "mf-heston-linear-flow-real-moment",
       "name": "Identification of real-strip Heston coefficients",
       "domain": "mathematical_finance",
@@ -3017,6 +3051,36 @@
           "note": "Contributed for Huishu Xue with AI-assisted proof development and native Codex peer review; reuses MathFin optimal stopping and pinned Mathlib Hilbert projections.",
           "model": "OpenAI Codex"
         }
+      }
+    },
+    {
+      "id": "mf-two-correlated-gaussian-drivers",
+      "name": "Gaussian Exercise Tilt and Two-Factor Gaussian Bond Pricing",
+      "domain": "mathematical_finance",
+      "description": "For independent standard normal draws, the normalized exponential weight with loadings sigma_2*rho*sqrt(T) and sigma_2*sqrt(1-rho^2)*sqrt(T) changes the Black-Scholes exercise probability to Phi(bsd2 + sigma_2*rho*sqrt(T)). Separately, the Wiener representation of the integrated two-factor Gaussian short rate gives its closed-form discount expectation, with correlation entering through the cross inner product of the two Vasicek kernels. The contract value of scheduled coupons is the sum of each cash flow times the two-factor zero price at its date.",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.GaussianExerciseTilt\nimport MathFin.Models.Rates.TwoFactorShortRate\n\nopen MeasureTheory ProbabilityTheory Real MathFin\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {Z Z' : Ω → ℝ} {B₁ B₂ : ℝ≥0 → Ω → ℝ} {ι : Type*}\n\n/-- The two correlated Gaussian drivers: the Gaussian-tilted exercise probability, the\ntwo-factor bond price, and the coupon bond as a contract value. -/\ntheorem two_correlated_gaussian_drivers\n    (hZ : HasLaw Z (gaussianReal 0 1) μ) (hZ' : HasLaw Z' (gaussianReal 0 1) μ)\n    (hindepZ : IndepFun Z Z' μ)\n    (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)\n    (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))\n    (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)\n    (S_0 K r σ σ₂ ρ x₀ θx σx y₀ θy σy κ₁ κ₂ : ℝ)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hρ : ρ ^ 2 ≤ 1)\n    (hκ₁ : 0 < κ₁) (hκ₂ : 0 < κ₂) (T : ℝ≥0) (hT : 0 < T)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :\n    (∫ ω, Set.indicator {ν : Ω | MathFin.bsTerminal S_0 r σ T (Z ν) > K}\n        (fun ν : Ω ↦ MathFin.gaussianExerciseWeight σ₂ ρ T (Z ν) (Z' ν)) ω ∂μ\n      = MathFin.Phi (MathFin.bsd2GaussianTilt S_0 K r σ σ₂ ρ T)) ∧\n    (∫ ω, Real.exp\n        (-(MathFin.twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T ω)) ∂μ\n      = MathFin.twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (T : ℝ)) ∧\n    ((MathFin.Contracts.fixedFlows t c n : MathFin.Contracts.Contract ι).value μ\n        (MathFin.Contracts.shortRateDiscount\n          (MathFin.twoFactorIntegratedRate hB₁ hB₂ x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂)) X\n      = ∑ i ∈ Finset.range n,\n        MathFin.twoFactorBondPrice x₀ θx σx y₀ θy σy ρ κ₁ κ₂ (t i) * c i) :=\n  ⟨MathFin.gaussianTilt_exercise_probability hZ hZ' hindepZ S_0 K r σ σ₂ ρ T hS_0 hK hσ hT\n    hρ, MathFin.twoFactorBondPrice_eq hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ hκ₁ hκ₂ T hρ,\n    MathFin.Contracts.value_fixedFlows_twoFactor hB₁ hB₂ h₁m h₂m hind x₀ θx σx y₀ θy σy ρ\n    hκ₁ hκ₂ hρ X t c n⟩\n"
+      },
+      "metadata": {
+        "chapter": 6,
+        "reference": "Bagaria, 'Notes on Fixed Income Derivative Pricing', ch. 6 sec. 6.2, Example 6.3, eq. (6.14)-(6.16) for the printed form of d1, d2 and the two drift shifts (verified against the chapter PDF); the two-factor bond price is Bagaria ch. 12's n-factor Gaussian reconstruction specialized to two correlated factors, whose standard closed form is Brigo and Mercurio (2006) sec. 3.4 (G2++) - neither transcribed: the price is derived from the Wiener exponential moment of the integrated rate. Hull ch. 14 for correlated Wiener processes (the slide deck's text run carries no printed formulas).",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 6 sec. 6.2, Example 6.3, eq. (6.14)-(6.16); ch. 12"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.4"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 14"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The exercise theorem is a static tilt of two independent Gaussian coordinates. The statement does not identify that weight with the terminal payoff of a bond. The rate theorem assumes the Wiener representation, derives the discount expectation, and prices coupon cash flows through Contract.value. The affine factorization and zero-correlation product split are companion theorems in the rates module."
       }
     }
   ]
