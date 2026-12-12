@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1113 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1067 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
+The [corpus](docs/glossary.md#corpus) records 1114 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1069 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 26 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -79,7 +79,7 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-seven of the results prove less than the theorem they are named after.
+- **Reduced cores.** Twenty-six of the results prove less than the theorem they are named after.
   One assumes a structure whose fields include the textbook conclusion, six rest on a named
   hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
   kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
@@ -173,6 +173,8 @@ Raphael Coelho maintains the library, with contributions from:
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.
+- [Huishu Xue](https://github.com/IvyXRobotics): uniqueness of Merton calibration and equity
+  volatility derived from the physical and pricing-measure dynamics.
 - [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
   in Lean and proves the limits and special cases the code handles by hand: the integrated
   Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and

@@ -4112,6 +4112,58 @@ Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.Contracts.Merton.calibration_curve
 
+/-! ### Merton calibration: uniqueness and derived equity dynamics (2026-12-10) -/
+
+/-- info: 'MathFin.integral_sq_mul_gaussianPDFReal_Ioi' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.integral_sq_mul_gaussianPDFReal_Ioi
+
+/-- info: 'MathFin.gaussianPDFReal_sq_add_mul_Phi_lt' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianPDFReal_sq_add_mul_Phi_lt
+
+/-- info: 'MathFin.Contracts.Merton.calibrationResidual_eq_zero_unique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibrationResidual_eq_zero_unique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_unique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_unique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique_market' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique_market
+
+/-- info: 'MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility
+
+/-- info: 'MathFin.Contracts.Merton.equityVolatility_mul_market_price' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equityVolatility_mul_market_price
+
+/-- info: 'MathFin.Contracts.Merton.equity_dynamics_constGirsanovMeasure' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equity_dynamics_constGirsanovMeasure
+
+/-- info: 'MathFin.Contracts.Merton.equity_dynamics_physical' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.Merton.equity_dynamics_physical
+
 /-- info: 'MathFin.ItoIntegralL2.natFiltration' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -4596,4 +4596,34 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:brownian-natural-filtration",
+   "def:market",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:standard-normal-cdf",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:girsanov-brownian-characterisation",
+   "def:pricing-measure",
+   "thm:black-scholes-market",
+   "def:merton-default-probability",
+   "def:black-scholes-law",
+   "thm:merton-structural-default",
+   "thm:bs-call",
+   "def:contract-value"],
+  "title": "Unique Merton calibration from equity value and volatility",
+  "text":
+  "For positive equity value $E_0$, initial relative equity volatility\n  $\\sigma_E$, debt face $F$ and maturity $T$, there is exactly one positive firm value and\n  annualized volatility $(V_0,\\sigma_V)$ whose Merton market equity price is $E_0$ and whose\n  initial `equityVolatility` is $\\sigma_E$. The rate and physical drift are arbitrary real\n  numbers. The coefficient is $\\sigma_V V_0\\Phi(d_1)/E_0$; the companion equity-dynamics\n  theorem derives its physical instantaneous-diffusion interpretation.",
+  "name":
+  "MathFin.Contracts.Merton.calibration_existsUnique_market_equityVolatility",
+  "module": "MathFin.Models.Credit.MertonCalibrationUniqueness",
+  "line": 251,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:merton-calibration",
+  "file":
+  "MathFin/Models/Credit/MertonCalibrationUniqueness.lean"}]
