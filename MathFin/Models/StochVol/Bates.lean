@@ -125,7 +125,7 @@ end Bates
 
 namespace Heston.CommonAffineTransform
 
-open MathFin.FilteredIto
+open MathFin.FilteredIto MathFin.FilteredIto.CommonNoise
 
 /-- The Bates characteristic function at a fixed maturity, derived from an actual Heston
 state and an independent Poisson sum of Gaussian log-jumps, with the exponential compensator.
