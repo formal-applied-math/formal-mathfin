@@ -682,6 +682,7 @@ public import MathFin.Models.StochVol.HestonCharacteristicReal
 public import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
 -- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
 public import MathFin.Models.StochVol.Heston.CommonFeynmanKac
+public import MathFin.Models.StochVol.Bates
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)
 public import MathFin.Models.BlackScholes.Lookback

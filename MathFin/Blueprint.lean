@@ -207,6 +207,7 @@ import MathFin.Models.Rates.DeterministicMarket
 import MathFin.Models.Rates.VasicekMarket
 import MathFin.Models.StochVol.Heston
 import MathFin.Models.StochVol.Heston.LogSpotCharacteristic
+import MathFin.Models.StochVol.Bates
 import MathFin.Pricing.ContinuousMarket
 import MathFin.Pricing.Duality.ConvexDuality
 import MathFin.Pricing.FTAP.FTAPComplete
@@ -1976,6 +1977,19 @@ attribute [blueprint "thm:heston-cf"
   positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
   log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
   MathFin.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
+
+attribute [blueprint "thm:bates-terminal-cf"
+  (title := "Bates terminal log-price characteristic function")
+  (uses := ["thm:heston-cf", "thm:jump-diffusion-law"])
+  (statement := /-- At a fixed deterministic maturity, take a Heston state with nonnegative
+  initial variance and mean-reversion parameters, positive volatility of variance and
+  $|\rho| \le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum
+  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the
+  sum is independent of the terminal Heston log-price. Subtract the exponential compensator. Its characteristic function is the
+  principal-root Heston trap formula times the compensated Gaussian compound-Poisson factor.
+  This is a terminal-law result; it does not construct a joint process or prove Fourier
+  option pricing. -/)]
+  MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
