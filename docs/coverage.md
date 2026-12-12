@@ -335,7 +335,7 @@ Theorem 1.1, which covers every law on a bounded interval with a nonzero absolut
 part. Yin and Zhu's claimed counterexample, which Shmalo rebuts, was not read here: the proof rules
 out only absolutely continuous counterexamples.
 
-### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07)
+### The spot-derivative ladder of the Black-Scholes call (2026-12-06, revised 2026-12-07, extended 2026-12-11)
 
 Entry `mf-bs-spot-derivative-ladder` (the k-th spot derivatives of the Black-Scholes call
 price and the differentiated Black-Scholes PDE, Gocsei-Sahel Appendix A, eq. (17)). Module
@@ -352,7 +352,10 @@ level), stated in the time to maturity with the spot derivatives of order `k+1`,
 `iteratedDeriv` of the price. The proof differentiates the closed form in the time to maturity
 through `d1` and through the width `w = sigma sqrt tau`, the width-derivative of `bsSpotPoly`
 being the polynomial `bsSpotPolyDw`, with `w ∂_w P_n` a combination of `P_n, P_{n+1}, P_{n+2}`
-(`bsSpotPolyDw_relation`). Not proved, disclosed in the entry's scope: the martingale property of
+(`bsSpotPolyDw_relation`). Each `P_j` has degree exactly `j`, with
+leading coefficient `(-1)^j` (`natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`) — the
+recursion's exactness, upgrading the earlier `at most j` bound. Not proved, disclosed in
+the entry's scope: the martingale property of
 the exponentially adjusted derivative processes of Lemma A.2 (Corollary A.3 is its expectation
 form).
 
@@ -686,9 +689,15 @@ Jump to default (Def. 16.9): the protection paid at an immediate default is wort
 `(1 − R)(D 0 − losses) + s · risky annuity`
 (`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaultTime`). The
-module also bounds the grid's discretisation error to first order in the mesh
-(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le`); these are not
-in the entry's statement. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
+explicit loss and annuity bounds live in `DefaultTimeMesh`
+(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`), and the accrual bound
+`abs_cdsAccrualGrid_le` remains in `DefaultTimeAccrual`; these are not in the entry's statement.
+The deterministic annuity quadrature bound uses `|r + h(z)| exp(-r*z) S(z) <= K`, retaining
+rate-hazard cancellation for signed `h`. The CDS interpretation uses a valid nonnegative hazard.
+The existing mesh
+convergence witnesses now follow from these explicit bounds and compact boundedness,
+including a zero horizon. The unused `exists_oscillation_le` wrapper was removed; direct
+users can use Mathlib's uniform continuity on compact sets. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
@@ -5668,11 +5677,24 @@ falls below `1` before `T` is `blackCoxPD` with barrier `(B + F)/LT`
 (`mf-aave-health-factor-first-passage-liquidation-probability`, blueprint
 `thm:liquidation-first-passage`; the Dai vault version is `prob_exists_isLiquidatable_eq_blackCoxPD`
 without a corpus entry). Not here: the density of the pair (running maximum, endpoint), the
-first-passage time as a stopping time, bond and equity values under the Black–Cox barrier, the
+density of the first-passage time, bond and equity values under the Black–Cox barrier, the
 multi-asset health factor, and a debt that accrues inside the horizon in the liquidation corollaries
 (the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
 Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
 minimum under the pricing measure integrated against a payoff.
+
+### The Black–Cox default time (2026-12-12)
+
+Mathlib's `hittingAfter_le_iff` asks for a well-founded order on time, which `ℝ≥0` is not. For a
+closed set and a process with continuous paths the hitting time is attained instead
+(`hittingAfter_le_iff_of_isClosed`), it is a stopping time for any filtration, with no
+right-continuity (`isStoppingTime_hittingAfter_of_isClosed`), and with paths continuous only almost
+surely its `≤` events are null-measurable (`nullMeasurableSet_hittingAfter_le`); the exit time of
+the localization toolkit is now the case `{x : N ≤ |x|}`. The Black–Cox default time
+`blackCoxDefaultTime`, the first time the firm value is at or below `K e^{γ s}` (`⊤` if never), is
+a stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
+probability is `P(T < τ) = 1 − blackCoxPD` (`mf-black-cox-default-time-law`). Not here: the
+density of `τ`, and bond and equity values priced on `τ`.
 
 ### Poisson interarrival times are iid exponential (2026-12-10)
 
@@ -5753,6 +5775,22 @@ shrinking the monotonicity.
   (their wrappers construct the structure inline from a node function, a value function and
   a monotonicity hypothesis), `mf-quotes-market-realisation`
   (restated in the knots' terms). All four compile standalone.
+
+### Population Longstaff-Schwartz convergence (2026-12-10)
+
+One `full` entry, `mf-longstaff-schwartz-population`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz.lean`. On a filtered probability space,
+for adapted square-integrable discounted rewards and a fixed finite horizon, nested
+finite-dimensional all-path regression spaces measurable at each decision date yield stopping
+rules whose expected payoffs converge to the existing `stoppingValue`, provided their closed
+spans contain the exact Snell continuation values. Density in each date's full measurable
+L2 space suffices.
+The constructed stopping rule has a square-integrable realized payoff; the tower and
+projection identities show that regressing the future conditional policy value gives the
+same fitted continuation as regressing its realized stopped payoff.
+Conditional policy values converge in L2; stopping-time or realized-payoff convergence is
+not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
+and a derived Markov-state instance remain open under issue 616.
 
 ## History
 

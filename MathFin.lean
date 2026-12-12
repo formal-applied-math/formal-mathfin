@@ -32,6 +32,7 @@ public import MathFin.Probability.Discrete.SnellAttainment
 public import MathFin.Probability.Discrete.SnellDoobDecomposition
 public import MathFin.Probability.Discrete.SnellDuality
 public import MathFin.Probability.Discrete.SnellEnvelope
+public import MathFin.Probability.Discrete.LongstaffSchwartz
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
 public import MathFin.Probability.Brownian.NowhereDifferentiable

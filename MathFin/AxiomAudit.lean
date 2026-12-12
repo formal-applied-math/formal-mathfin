@@ -4560,3 +4560,25 @@ Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.IsPoissonProcess.integral_compoundSum
+
+/-! ### Population Longstaff-Schwartz (2026-12-10) -/
+
+/-- info: 'MathFin.LongstaffSchwartz.regression_future_payoff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.regression_future_payoff
+
+/-- info: 'MathFin.LongstaffSchwartz.valueAux_tendsto_of_mem_closure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.valueAux_tendsto_of_mem_closure
+
+/-- info: 'MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure
+
+/-- info: 'MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto

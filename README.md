@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1114 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1068 are proved in
+The [corpus](docs/glossary.md#corpus) records 1116 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1070 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -151,6 +151,8 @@ from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documen
 
 Raphael Coelho maintains the library, with contributions from:
 
+- [Huishu Xue](https://github.com/IvyXRobotics): population Longstaff-Schwartz convergence
+  to the Snell optimal-stopping value.
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
@@ -173,6 +175,7 @@ Raphael Coelho maintains the library, with contributions from:
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
 - [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
   pin-bump policy.
+- [Huishu Xue](https://github.com/IvyXRobotics), CDS grid error bounds and convergence proofs.
 - [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
   in Lean and proves the limits and special cases the code handles by hand: the integrated
   Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
@@ -192,6 +195,8 @@ Raphael Coelho maintains the library, with contributions from:
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
   the chain ladder with its exact rational evaluation.
+- [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, and the
+  Black–Cox default time as a stopping time with its law.
 
 Each module's header names its authors.
 

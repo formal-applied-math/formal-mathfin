@@ -5,6 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
+import MathFin.Probability.Discrete.LongstaffSchwartz
+
 import MathFin.Probability.Brownian.QuadraticVariationL2
 import MathFin.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFin.Probability.Brownian.Ito.ItoIsometryAdapted
@@ -3490,3 +3492,15 @@ attribute [blueprint "thm:propagator-no-arbitrage"
   matrix $(G(|t_i - t_j|))_{ij}$ of distinct times is positive semidefinite. Discrete times only;
   the continuous-time Bochner form is not proved. -/)]
   MathFin.Propagator.noPriceManipulation_iff_posSemidef
+
+attribute [blueprint "thm:longstaff-schwartz-population"
+  (title := "Population Longstaff-Schwartz convergence")
+  (statement := /-- On a filtered probability space with square-integrable adapted rewards
+  and a finite horizon, nested finite-dimensional regression spaces measurable at each decision
+  date produce feasible stopping rules whose expected rewards converge to the Snell value,
+  when their closed spans contain the exact continuation values. Regression uses all paths and
+  exact population projections. Regressing the future conditional policy value gives the same
+  fitted continuation as regressing its realized stopped payoff.
+  Full density in each date's measurable $L^2$ space suffices. Empirical least squares,
+  simulated-path convergence, and in-the-money regression remain separate obligations. -/)]
+  MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure

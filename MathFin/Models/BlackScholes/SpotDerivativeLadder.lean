@@ -22,10 +22,11 @@ For every `k`, the `k`-th spot derivative of the Black–Scholes call price is e
   `∂_S^k V = ϕ(d₁) · P_{k−2}(d₁) / (s w)^{k−1}`  (`iteratedDeriv_add_two_bsV_eq_spotPoly`),
 
 where `P_j = bsSpotPoly j w` is a polynomial in `d₁` with `P_0 = 1` and
-`P_{j+1} = P_j' − (X + (j+1) w) P_j` (a deformed Hermite recursion, `P_j` of degree at most
-`j`). The ladder is built by one induction: the derivative of the `k`-th closed form is the
-`(k+1)`-th, the recursion for `P` absorbing both the chain rule through `d₁` and the derivative
-of the power `(s w)^{−(k−1)}`.
+`P_{j+1} = P_j' − (X + (j+1) w) P_j` (a deformed Hermite recursion; each `P_j` has degree
+exactly `j`, with leading coefficient `(−1)^j` — `natDegree_bsSpotPoly_eq`,
+`coeff_bsSpotPoly_self`). The ladder is built by one induction: the derivative of the `k`-th
+closed form is the `(k+1)`-th, the recursion for `P` absorbing both the chain rule through `d₁`
+and the derivative of the power `(s w)^{−(k−1)}`.
 
 At `w = 0` the recursion is `P_{j+1} = P_j' − X P_j`, the negative of the probabilists' Hermite
 recursion `He_{j+1} = X He_j − He_j'`, and `P_j = (−1)^j He_j` (`bsSpotPoly_zero_right`,
@@ -62,6 +63,8 @@ Lemma A.2 (Corollary A.3 is its expectation form).
 * `iteratedDeriv_add_two_bsV_eq_spotPoly`: the closed form of the `k`-th spot derivative, for
   every `k ≥ 2`.
 * `bsSpotPoly_zero_right`: `P_j = (−1)^j He_j` at `w = 0`.
+* `natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`: each `P_j` has degree exactly `j`, with
+  leading coefficient `(−1)^j`.
 * `hasDerivAt_iteratedDeriv_bsV_pde`: the differentiated PDE at every order, with the spot
   derivatives as `iteratedDeriv`.
 * `bsSpotPoly_zero`, `bsSpotPoly_one`, `bsSpotPoly_two`: the first three polynomials,
@@ -95,7 +98,8 @@ open scoped NNReal
 /-- The coefficient polynomials of the spot-derivative ladder, for the width `w = σ√τ`:
 `P_0 = 1` and `P_{j+1} = P_j' − (X + (j+1) w) P_j`. The first values are `P_1 = −(X + w)` and
 `P_2 = (X + w)(X + 2 w) − 1`; at `w = 0` they are the Hermite polynomials up to the sign
-`(−1)^j` (`bsSpotPoly_zero_right`). -/
+`(−1)^j` (`bsSpotPoly_zero_right`). Each `P_j` has degree exactly `j`, with leading
+coefficient `(−1)^j` (`natDegree_bsSpotPoly_eq`, `coeff_bsSpotPoly_self`). -/
 noncomputable def bsSpotPoly : ℕ → ℝ → ℝ[X]
   | 0, _w => 1
   | j + 1, w => derivative (bsSpotPoly j w) - (X + C (((j : ℝ) + 1) * w)) * bsSpotPoly j w
@@ -188,6 +192,38 @@ private lemma natDegree_bsSpotPolyDw_le (j : ℕ) (w : ℝ) : (bsSpotPolyDw j w)
       rw [natDegree_X_add_C]
       omega
     · exact (natDegree_C_mul_le _ _).trans ((natDegree_bsSpotPoly_le j w).trans (by omega))
+
+/-- The recursion step on the leading coefficient: the derivative in `P_{j+1} = P_j' −
+(X + (j+1) w) P_j` has degree below `j + 1`, and the product's `(j + 1)`-st coefficient reads off
+`P_j`'s `j`-th. -/
+private lemma coeff_bsSpotPoly_succ_self (j : ℕ) (w : ℝ) :
+    (bsSpotPoly (j + 1) w).coeff (j + 1) = -(bsSpotPoly j w).coeff j := by
+  have hj := natDegree_bsSpotPoly_le j w
+  have h1 : (bsSpotPoly j w).coeff (j + 1) = 0 :=
+    coeff_eq_zero_of_natDegree_lt (Nat.lt_of_le_of_lt hj (by omega))
+  have h2 : (bsSpotPoly j w).coeff (j + 1 + 1) = 0 :=
+    coeff_eq_zero_of_natDegree_lt (Nat.lt_of_le_of_lt hj (by omega))
+  have hx : ((X + C (((j : ℝ) + 1) * w)) * bsSpotPoly j w).coeff (j + 1)
+      = (bsSpotPoly j w).coeff j := by
+    rw [add_mul, coeff_add, coeff_X_mul, coeff_C_mul, h1]
+    ring
+  rw [bsSpotPoly_succ, coeff_sub, coeff_derivative, h2, hx]
+  ring
+
+/-- The leading coefficient of the ladder polynomial `P_j` is `(−1)^j`: the recursion
+`P_{j+1} = P_j' − (X + (j+1) w) P_j` negates it at every rung, from `P_0 = 1`. -/
+theorem coeff_bsSpotPoly_self (j : ℕ) (w : ℝ) : (bsSpotPoly j w).coeff j = (-1 : ℝ) ^ j := by
+  induction j with
+  | zero => simp [bsSpotPoly_zero]
+  | succ j ih => rw [coeff_bsSpotPoly_succ_self, ih, pow_succ]; ring
+
+/-- The ladder polynomial `P_j` has degree exactly `j`, not merely at most `j`. -/
+theorem natDegree_bsSpotPoly_eq (j : ℕ) (w : ℝ) : (bsSpotPoly j w).natDegree = j := by
+  have hne : (bsSpotPoly j w).coeff j ≠ 0 := by
+    rw [coeff_bsSpotPoly_self]
+    exact pow_ne_zero j (by norm_num)
+  have hge : ¬ ((bsSpotPoly j w).natDegree < j) := fun h => hne (coeff_eq_zero_of_natDegree_lt h)
+  exact le_antisymm (natDegree_bsSpotPoly_le j w) (by omega)
 
 private lemma hasDerivAt_coeff_bsSpotPoly (j : ℕ) (w : ℝ) :
     ∀ i, HasDerivAt (fun v ↦ (bsSpotPoly j v).coeff i) ((bsSpotPolyDw j w).coeff i) w := by

@@ -131,6 +131,29 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1116, modules 1072 — credit timing, population stopping and the spot ladder
+
+The independent readers checked the stated payoffs, measures, stopping rules and benchmark scopes.
+Black–Cox now describes the default time as an infimum, with attainment on continuous paths. The
+CDS coverage distinguishes the signed deterministic quadrature bound from a valid hazard model.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | The population Longstaff–Schwartz policy converges in value under approximation of the Snell continuation values. |
+| Upstream coherence | The closed-set hitting lemma uses Mathlib's `hittingAfter`; the KMV proof consumes the existing log-ratio bridge. |
+| Zero slop | One countable rational event suffices for both filtration measurability and null measurability. |
+| Architecture | Exit-time localization and Black–Cox default share a hitting-time argument. |
+| First principles | The CDS convergence witnesses follow from the quantitative mesh estimates, including zero horizon. |
+| Lean conventions | The Black–Scholes polynomial recurrence determines the next coefficient at its exact degree. |
+| Claim clarity | Population regression advances #616 under the stated approximation hypotheses. Its simulated regression step stays on the frontier. |
+| Mathematical elegance | The derivative and the constant part cannot contribute at the new top degree, so the leading coefficient changes sign at each step. |
+
+### Ranked backlog
+
+1. Derive simulated-path regression convergence for the Longstaff–Schwartz policy. [#616]
+2. Connect the Black–Cox default CDF to the maturity-only KMV model. [#94]
+3. Express mesh convergence through explicit loss and annuity bounds. [done: DefaultTimeMesh.lean, #772]
+
 ## 2026-12-12 — corpus 1114, modules 1070 — CRR call rate, shared knots and inflation caplet
 
 Three independent readers reviewed this wave. The claim pass checked the CRR cutoff and
@@ -152,6 +175,117 @@ lognormal-law and bond-pricing assumptions in the inflation caplet.
 
 1. Derive the inflation index law and its variance from the rate and index dynamics. [#605]
 2. Replace the duplicated spline and quote knot assumptions with a shared structure. [done: Knots.lean, #777]
+
+## 2026-12-10 — corpus 1113, modules 1061 — CDS grid bounds and convergence (#692)
+
+Scope: the remaining annuity derivative hypothesis and convergence-from-explicit-bounds
+items after PRs 719 and 726. Three read-only agent reviewers covered all eight lenses:
+statement/first principles/elegance (1, 5, 8), upstream API/idiom (2, 3, 6), and
+architecture/prose (4, 7). These are same-family provisional reviews, adjudicated by the
+implementing agent; maintainer review remains for a future PR. No reviewer ran Lean.
+
+### Prose against statement
+
+The annuity hypothesis is exactly the absolute derivative
+`|r + h(z)| exp(-r*z) S(z) <= K`. The equivalence preserves rate-hazard cancellation;
+no nonnegative-hazard or nonnegative-mesh premise was added. Loss convergence retains an
+arbitrary real horizon: a supplied grid itself implies a nonnegative endpoint. Both
+convergence witnesses use positive compact bounds, including zero derivatives and maturity.
+The existing corpus statements and statuses are unchanged. Their scope text now identifies
+the explicit bound and its module rather than the removed uniform-continuity proof route.
+
+### Lens gradients and executed upgrades
+
+- **1 and 8:** the quantitative estimate now supplies the convergence witness; the cell
+  proof uses the single ordered segment already present in the grid hypotheses.
+- **2 and 6:** the proof consumes Mathlib's mean-value bound and compact boundedness directly,
+  with the existing grid, default density, and CDS leg definitions.
+- **3:** duplicated integral-to-leg calculations disappear from the convergence proofs,
+  along with the unused uniform-continuity scaffold and unnecessary ordering case split.
+- **4:** explicit leg bounds live in `DefaultTimeMesh`, before their convergence consumers.
+  `DefaultTimeAccrual` imports them; the already-public survival monotonicity theorem stays
+  beside its sole accrual consumer.
+- **5:** compact boundedness constructs a positive derivative constant before quantifying
+  over grids. No target error estimate or convergence witness is assumed.
+- **7:** the old raw-hypothesis caller, exact cancellation at `h = -r`, and the empty
+  zero-horizon grid exercise the stated domain in `MathFinTest/CreditGrid.lean`.
+
+### Ranked upgrades and dispositions
+
+1. Derive both mesh witnesses from the existing explicit error bounds, and express the
+   annuity derivative exactly without strengthening it. [done: `DefaultTimeMesh.lean`]
+2. Correct the stale loss-limit benchmark narrative and the locations of the explicit
+   estimates. [done: `benchmarks/contracts.json`, `benchmarks/credit.json`, `docs/coverage.md`]
+3. Preserve the zero-horizon and cancellation interfaces at actual callers.
+   [done: `MathFinTest/CreditGrid.lean`]
+4. Move and golf the already-public `hazardSurvival_antitone` helper.
+   [retired: its sole consumer remains in `DefaultTimeAccrual`; neither remaining issue
+   obligation requires that ownership change or proof rewrite.]
+
+## 2026-12-10 — corpus 1114, modules 1063 — population Longstaff-Schwartz
+
+Three source readers covered lenses 1/5/7, 2/4/6, and 3/8 after implementation.
+They read the two new modules, their Snell and stopping-value consumers, and the corpus
+and blueprint claims. The reviews used native Codex, were same-family and provisional,
+and did not execute Lean. Earlier implementation helpers also reviewed their contributions;
+those readings are not counted as independent reproduction.
+
+Before publication, three fresh read-only native reviewers repeated the lenses after the
+current-main transplant and private-helper repair. They confirmed the population scope;
+one found a bibliography merge delimiter, another qualified the generic recursion
+interpretation to probability spaces. Both findings were repaired. These reviews remain
+same-family and provisional.
+
+### The standing first pass
+
+The population claim is separate from the full sampling frontier in issue 616. The theorem
+constructs a feasible policy, identifies its value as the conditional expectation of its
+realized stopped reward, and proves expected-payoff convergence under approximation of the exact Snell
+continuations. It does not assume convergence of the approximate policies. The corpus
+entry explicitly excludes empirical least squares, joint sampling/basis limits, in-the-money
+regression, a derived Markov-state instance, and convergence of stopping times or cashflows.
+
+Three prose repairs matter: projection identification needs a finite measure; regression
+spaces must be measurable at the decision date; and the two regression responses have
+equal fitted projections, not necessarily equal random-variable values. These qualifications
+now appear at their standalone claims.
+
+### Exemplars and gradients
+
+| Lens | Exemplar | Next upgrade |
+|---|---|---|
+| 1. Inspired mathematics | Continuation-closure approximation suffices; full-information density is a corollary. | Expose the finite-basis value-error bound. |
+| 2. Library coherence | Mathlib supplies projection convergence, contraction, and nested projection composition. | Allow general orthogonally complemented spaces in the projection engine. |
+| 3. Zero slop | The four-case exercise inequality includes boundary ties. | Keep one consumed proof of each projection identity. |
+| 4. Architecture | Actual cashflows connect the recursion to `StoppingRule` and `stoppingValue`. | Move generalized Snell regularity to the Snell API. |
+| 5. First principles | Feasibility, integrability, and policy convergence are derived. | Discharge continuation approximation in a concrete Markov model. |
+| 6. Idiomatic register | Equality for selected regressions, a.e. equality for conditional cashflows. | Reuse canonical indicator and projection rewrites. |
+| 7. Concept clarity | Population, empirical, and in-the-money variants are distinguished. | Keep the full frontier open through the sampling extension. |
+| 8. Elegant mathematics | A tie-safe value estimate combines with projection continuity. | State the resulting quantitative backward error propagation. |
+
+### Upgrades executed
+
+- Replaced full-filtration density in the headline by approximation of the exact continuations.
+- Strengthened `regression_condExp` to equality and consumed it in `regression_future_payoff`,
+  removing the repeated nested-projection argument.
+- Removed the unused regression-density specialization; the public value-density corollaries
+  remain and derive measurable-space containment from density.
+- Applied Mathlib conditional-expectation addition and indicator lemmas directly in the
+  stopped-payoff proof, removing the one-use private piecewise wrapper.
+- Corrected the standalone scope statements and retained the full Longstaff-Schwartz frontier.
+- Qualified the generic `valueAux` interpretation to probability spaces, where its
+  connection to actual conditional stopped rewards is proved.
+
+### Ranked backlog
+
+1. **Finite-basis error bound.** Owner: the next Longstaff-Schwartz proof contribution. Expose
+   `error_i <= 2 * error_(i+1) + projection_bias_i` and its finite-horizon sum. [#616]
+2. **Markov-state application and sampling.** Owner: the next contributor to the full frontier.
+   Derive continuation measurability and basis approximation in a concrete state model, then
+   prove the empirical-regression limit separately. [#616]
+3. **Reusable regularity and projection API.** Owner: a focused Longstaff-Schwartz API follow-up.
+   Generalize Snell Lp preservation beside the Snell definitions and let the projection engine
+   use `HasOrthogonalProjection`; keep finite-dimensional regression in the algorithm theorem. [#616]
 
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
