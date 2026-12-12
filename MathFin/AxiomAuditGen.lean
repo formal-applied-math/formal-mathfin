@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1545 MathFin constants, 30 upstream). Citations
+corpus (1548 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -4425,6 +4425,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.isRiskParity_two_iff
 
+/-- info: 'MathFin.isStoppingTime_blackCoxDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.isStoppingTime_blackCoxDefaultTime
+
 /-- info: 'MathFin.isStoppingTime_hittingAfter_of_open' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.isStoppingTime_hittingAfter_of_open
@@ -5253,6 +5257,10 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.pricedReturn_le_of_kkt
 
+/-- info: 'MathFin.prob_blackCoxDefaultTime_le_eq_blackCoxPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.prob_blackCoxDefaultTime_le_eq_blackCoxPD
+
 /-- info: 'MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.prob_exists_healthFactorV1_lt_one_eq_blackCoxPD
@@ -5268,6 +5276,10 @@ namespace MathFin.AxiomAuditGen
 /-- info: 'MathFin.prob_healthFactorV2_lt_one_le_kmvPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.prob_healthFactorV2_lt_one_le_kmvPD
+
+/-- info: 'MathFin.prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD
 
 /-- info: 'MathFin.processToLpPredictable_coeFn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
