@@ -199,6 +199,71 @@ the explicit bound and its module rather than the removed uniform-continuity pro
    [retired: its sole consumer remains in `DefaultTimeAccrual`; neither remaining issue
    obligation requires that ownership change or proof rewrite.]
 
+## 2026-12-10 — corpus 1114, modules 1063 — population Longstaff-Schwartz
+
+Three source readers covered lenses 1/5/7, 2/4/6, and 3/8 after implementation.
+They read the two new modules, their Snell and stopping-value consumers, and the corpus
+and blueprint claims. The reviews used native Codex, were same-family and provisional,
+and did not execute Lean. Earlier implementation helpers also reviewed their contributions;
+those readings are not counted as independent reproduction.
+
+Before publication, three fresh read-only native reviewers repeated the lenses after the
+current-main transplant and private-helper repair. They confirmed the population scope;
+one found a bibliography merge delimiter, another qualified the generic recursion
+interpretation to probability spaces. Both findings were repaired. These reviews remain
+same-family and provisional.
+
+### The standing first pass
+
+The population claim is separate from the full sampling frontier in issue 616. The theorem
+constructs a feasible policy, identifies its value as the conditional expectation of its
+realized stopped reward, and proves expected-payoff convergence under approximation of the exact Snell
+continuations. It does not assume convergence of the approximate policies. The corpus
+entry explicitly excludes empirical least squares, joint sampling/basis limits, in-the-money
+regression, a derived Markov-state instance, and convergence of stopping times or cashflows.
+
+Three prose repairs matter: projection identification needs a finite measure; regression
+spaces must be measurable at the decision date; and the two regression responses have
+equal fitted projections, not necessarily equal random-variable values. These qualifications
+now appear at their standalone claims.
+
+### Exemplars and gradients
+
+| Lens | Exemplar | Next upgrade |
+|---|---|---|
+| 1. Inspired mathematics | Continuation-closure approximation suffices; full-information density is a corollary. | Expose the finite-basis value-error bound. |
+| 2. Library coherence | Mathlib supplies projection convergence, contraction, and nested projection composition. | Allow general orthogonally complemented spaces in the projection engine. |
+| 3. Zero slop | The four-case exercise inequality includes boundary ties. | Keep one consumed proof of each projection identity. |
+| 4. Architecture | Actual cashflows connect the recursion to `StoppingRule` and `stoppingValue`. | Move generalized Snell regularity to the Snell API. |
+| 5. First principles | Feasibility, integrability, and policy convergence are derived. | Discharge continuation approximation in a concrete Markov model. |
+| 6. Idiomatic register | Equality for selected regressions, a.e. equality for conditional cashflows. | Reuse canonical indicator and projection rewrites. |
+| 7. Concept clarity | Population, empirical, and in-the-money variants are distinguished. | Keep the full frontier open through the sampling extension. |
+| 8. Elegant mathematics | A tie-safe value estimate combines with projection continuity. | State the resulting quantitative backward error propagation. |
+
+### Upgrades executed
+
+- Replaced full-filtration density in the headline by approximation of the exact continuations.
+- Strengthened `regression_condExp` to equality and consumed it in `regression_future_payoff`,
+  removing the repeated nested-projection argument.
+- Removed the unused regression-density specialization; the public value-density corollaries
+  remain and derive measurable-space containment from density.
+- Applied Mathlib conditional-expectation addition and indicator lemmas directly in the
+  stopped-payoff proof, removing the one-use private piecewise wrapper.
+- Corrected the standalone scope statements and retained the full Longstaff-Schwartz frontier.
+- Qualified the generic `valueAux` interpretation to probability spaces, where its
+  connection to actual conditional stopped rewards is proved.
+
+### Ranked backlog
+
+1. **Finite-basis error bound.** Owner: the next Longstaff-Schwartz proof contribution. Expose
+   `error_i <= 2 * error_(i+1) + projection_bias_i` and its finite-horizon sum. [#616]
+2. **Markov-state application and sampling.** Owner: the next contributor to the full frontier.
+   Derive continuation measurability and basis approximation in a concrete state model, then
+   prove the empirical-regression limit separately. [#616]
+3. **Reusable regularity and projection API.** Owner: a focused Longstaff-Schwartz API follow-up.
+   Generalize Snell Lp preservation beside the Snell definitions and let the projection engine
+   use `HasOrthogonalProjection`; keep finite-dimensional regression in the algorithm theorem. [#616]
+
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
 Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and

@@ -4615,4 +4615,17 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": ["def:snell-envelope"],
+  "title": "Population Longstaff-Schwartz convergence",
+  "text":
+  "On a filtered probability space with square-integrable adapted rewards\n  and a finite horizon, nested finite-dimensional regression spaces measurable at each decision\n  date produce feasible stopping rules whose expected rewards converge to the Snell value,\n  when their closed spans contain the exact continuation values. Regression uses all paths and\n  exact population projections. Regressing the future conditional policy value gives the same\n  fitted continuation as regressing its realized stopped payoff.\n  Full density in each date's measurable $L^2$ space suffices. Empirical least squares,\n  simulated-path convergence, and in-the-money regression remain separate obligations.",
+  "name":
+  "MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure",
+  "module": "MathFin.Probability.Discrete.LongstaffSchwartz",
+  "line": 305,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:longstaff-schwartz-population",
+  "file":
+  "MathFin/Probability/Discrete/LongstaffSchwartz.lean"}]

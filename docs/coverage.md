@@ -5772,6 +5772,22 @@ shrinking the monotonicity.
   a monotonicity hypothesis), `mf-quotes-market-realisation`
   (restated in the knots' terms). All four compile standalone.
 
+### Population Longstaff-Schwartz convergence (2026-12-10)
+
+One `full` entry, `mf-longstaff-schwartz-population`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz.lean`. On a filtered probability space,
+for adapted square-integrable discounted rewards and a fixed finite horizon, nested
+finite-dimensional all-path regression spaces measurable at each decision date yield stopping
+rules whose expected payoffs converge to the existing `stoppingValue`, provided their closed
+spans contain the exact Snell continuation values. Density in each date's full measurable
+L2 space suffices.
+The constructed stopping rule has a square-integrable realized payoff; the tower and
+projection identities show that regressing the future conditional policy value gives the
+same fitted continuation as regressing its realized stopped payoff.
+Conditional policy values converge in L2; stopping-time or realized-payoff convergence is
+not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
+and a derived Markov-state instance remain open under issue 616.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
