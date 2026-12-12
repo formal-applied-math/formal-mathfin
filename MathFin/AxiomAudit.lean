@@ -1950,6 +1950,42 @@ as a genuine `changeOfNumeraire` instance (`X` = the exchange payoff, `N = S²`)
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.exchangeOption_numeraire_price
 
+/-! ## Gaussian exercise tilt and two-factor rates
+
+The exercise probability under the normalized Gaussian weight is `Φ(bsd2 + σ₂ρ√T)`.
+The two-factor bond price is an exponential moment of integrated Gaussian rates. The coupon
+bond prices follow through `value_fixedFlows_twoFactor`. -/
+
+/-- info: 'MathFin.gaussianTilt_exercise_probability' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gaussianTilt_exercise_probability
+
+/-- info: 'MathFin.twoFactorBondPrice_eq' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_eq
+
+/-- info: 'MathFin.twoFactorBondPrice_affine' depends on axioms: [propext, Classical.choice,
+Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_affine
+
+/-- info: 'MathFin.twoFactorBondPrice_independent' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.twoFactorBondPrice_independent
+
+/-- info: 'MathFin.Contracts.twoFactorZeroCurve_eq' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.twoFactorZeroCurve_eq
+
+/-- info: 'MathFin.Contracts.value_fixedFlows_twoFactor' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.Contracts.value_fixedFlows_twoFactor
+
 /-! ## Distributional Girsanov (Track-α): the increment laws of `B^θ` under `Q` — constant → simple → continuous adapted (2026-07-09)
 
 Three of the four defining Brownian properties of the drift-corrected process (all but path
