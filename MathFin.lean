@@ -1048,6 +1048,7 @@ public import MathFin.Risk.Coherent
 public import MathFin.Risk.CompleteMixability
 public import MathFin.Risk.CompleteMixability.Average
 public import MathFin.Risk.CompleteMixability.LargeN
+public import MathFin.Risk.CompleteMixability.Parallelotope
 public import MathFin.Risk.CompleteMixability.Pairing
 public import MathFin.Risk.CompleteMixability.QuantileGrid
 public import MathFin.Risk.CompleteMixability.UniformPiece

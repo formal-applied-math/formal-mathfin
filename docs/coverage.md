@@ -62,6 +62,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The uniform law on a parallelotope is completely mixable (2026-12-12)
+
+One `full` entry in `benchmarks/risk_measures.json`, `mf-parallelotope-complete-mixability`. Products
+and affine images keep complete mixability (`CompletelyMixable.pi`,
+`JointlyMixable.map_affineMap`), and an affine bijection carries a uniform law to the uniform law
+on the image (`map_affineEquiv_cond_addHaar`). With the uniform law on an interval this gives boxes
+(`completelyMixable_uniform_box`) and parallelotopes of `ℝᵈ` (`completelyMixable_parallelotope`):
+the uniform law on a parallelotope is `n`-completely mixable for every `n ≥ 2`. For `d ≥ 1` this
+proves the parallelotope case of MF-OP-016, odd `n` included; the problem itself stays open (open
+cases include, e.g., a triangle for `n` not a multiple of `3` and a general convex body at
+`n = d + 1`). The same lemmas now carry the symmetric and simplex cases: the general
+`JointlyMixable.map_affineMap` replaces the real-line `JointlyMixable.map_affine`, and
+`measurePreserving_cond_of_image_eq` replaces `measurePreserving_of_preimage_eq`; the symmetric
+case no longer asks for `C` to be measurable. See
+[`Parallelotope.lean`](../MathFin/Risk/CompleteMixability/Parallelotope.lean).
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

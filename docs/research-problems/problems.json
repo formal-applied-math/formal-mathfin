@@ -1250,7 +1250,8 @@
       "known_results": [
         "d=1: uniform on an interval is n-CM for n>=2 (Gaffke-Ruschendorf 1981).",
         "Projection of an n-CM law to any subspace is n-CM; concave-density laws on R are n-CM for n>=3 (Puccetti-Wang-Wang 2012).",
-        "Proved here (2026-11-25, MathFin/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM. Odd n for parallelograms and general convex bodies remain open."
+        "Proved here (2026-11-25, MathFin/Risk/CompleteMixability.lean): the uniform law on a simplex of R^d is k(d+1)-CM for every k >= 1 (cyclic vertex shifts; the case n = d+1 for simplices), and the uniform law on a centrally symmetric set is 2k-CM.",
+        "Proved here (2026-12-12, MathFin/Risk/CompleteMixability/Parallelotope.lean): products and affine images of n-CM laws are n-CM, so the uniform law on a parallelotope of R^d (the affine image of the unit cube) is n-CM for every n >= 2, odd n included."
       ],
       "sources": [
         {
@@ -1299,6 +1300,11 @@
           "date": "2026-11-25",
           "status": "open",
           "reason": "Partial results formalised: simplices at n = k(d+1), centrally symmetric sets at even n (entries mf-simplex-complete-mixability, mf-symmetric-complete-mixability). The problem stays open."
+        },
+        {
+          "date": "2026-12-12",
+          "status": "open",
+          "reason": "Partial result formalised: parallelotopes at every n >= 2 (entry mf-parallelotope-complete-mixability). The problem stays open."
         }
       ],
       "issue_number": 552,
@@ -1308,7 +1314,8 @@
         "scope": "this repository",
         "declarations": [
           "MathFin.completelyMixable_simplex",
-          "MathFin.completelyMixable_of_symmetric"
+          "MathFin.completelyMixable_of_symmetric",
+          "MathFin.completelyMixable_parallelotope"
         ],
         "lean_statement": {
           "status": "stated",
