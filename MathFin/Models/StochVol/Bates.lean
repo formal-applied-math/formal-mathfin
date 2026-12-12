@@ -125,14 +125,14 @@ end Bates
 
 namespace Heston.CommonAffineTransform
 
-open MathFin.FilteredIto.CommonNoise
+open MathFin.FilteredIto
 
 /-- The Bates characteristic function at a fixed maturity, derived from an actual Heston
 state and an independent Poisson sum of Gaussian log-jumps, with the exponential compensator.
 The Heston factor uses its principal-square-root, principal-logarithm trap formula. -/
 theorem IsHestonState.charFun_bates
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IndependentPair ℱ B Z Q}
+    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ Q}
     {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
@@ -147,7 +147,7 @@ theorem IsHestonState.charFun_bates
           (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀
         * Bates.jumpFactor (intensity * T) m v u := by
   have hX : Measurable (X T) :=
-    ((MathFin.Heston.CommonYamada.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
+    ((CommonClock.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
       (ℱ.le T) le_rfl
   have hsum : HasLaw (compoundSum N J)
       (compoundPoissonMeasure (intensity * T) (gaussianReal m v)) Q := by
