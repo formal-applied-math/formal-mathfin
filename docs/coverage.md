@@ -686,9 +686,14 @@ Jump to default (Def. 16.9): the protection paid at an immediate default is wort
 `(1 − R)(D 0 − losses) + s · risky annuity`
 (`value_cdsProtectionAtDefault_immediate_sub_cdsBuyerAccrual`). Under the
 Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaultTime`). The
-module also bounds the grid's discretisation error to first order in the mesh
-(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`, `abs_cdsAccrualGrid_le`); these are not
-in the entry's statement. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
+explicit loss and annuity bounds live in `DefaultTimeMesh`
+(`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`), and the accrual bound
+`abs_cdsAccrualGrid_le` remains in `DefaultTimeAccrual`; these are not in the entry's statement.
+The annuity derivative hypothesis is exactly `|r + h(z)| exp(-r*z) S(z) <= K`, retaining
+rate-hazard cancellation without a nonnegative-hazard assumption. The existing mesh
+convergence witnesses now follow from these explicit bounds and compact boundedness,
+including a zero horizon. The unused `exists_oscillation_le` wrapper was removed; direct
+users can use Mathlib's uniform continuity on compact sets. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
