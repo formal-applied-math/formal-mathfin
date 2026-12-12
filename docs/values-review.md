@@ -131,6 +131,29 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1116, modules 1072 — credit timing, population stopping and the spot ladder
+
+The independent readers checked the stated payoffs, measures, stopping rules and benchmark scopes.
+Black–Cox now describes the default time as an infimum, with attainment on continuous paths. The
+CDS coverage distinguishes the signed deterministic quadrature bound from a valid hazard model.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | The population Longstaff–Schwartz policy converges in value under approximation of the Snell continuation values. |
+| Upstream coherence | The closed-set hitting lemma uses Mathlib's `hittingAfter`; the KMV proof consumes the existing log-ratio bridge. |
+| Zero slop | One countable rational event suffices for both filtration measurability and null measurability. |
+| Architecture | Exit-time localization and Black–Cox default share a hitting-time argument. |
+| First principles | The CDS convergence witnesses follow from the quantitative mesh estimates, including zero horizon. |
+| Lean conventions | The Black–Scholes polynomial recurrence determines the next coefficient at its exact degree. |
+| Claim clarity | Population regression advances #616 under the stated approximation hypotheses. Its simulated regression step stays on the frontier. |
+| Mathematical elegance | The derivative and the constant part cannot contribute at the new top degree, so the leading coefficient changes sign at each step. |
+
+### Ranked backlog
+
+1. Derive simulated-path regression convergence for the Longstaff–Schwartz policy. [#616]
+2. Connect the Black–Cox default CDF to the maturity-only KMV model. [#94]
+3. Express mesh convergence through explicit loss and annuity bounds. [done: DefaultTimeMesh.lean, #772]
+
 ## 2026-12-12 — corpus 1114, modules 1070 — CRR call rate, shared knots and inflation caplet
 
 Three independent readers reviewed this wave. The claim pass checked the CRR cutoff and

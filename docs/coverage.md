@@ -692,8 +692,9 @@ Cox default time the hypotheses are discharged (`value_cdsBuyerAccrual_coxDefaul
 explicit loss and annuity bounds live in `DefaultTimeMesh`
 (`abs_cdsLossesGrid_sub_le`, `abs_cdsAnnuityGrid_sub_le`), and the accrual bound
 `abs_cdsAccrualGrid_le` remains in `DefaultTimeAccrual`; these are not in the entry's statement.
-The annuity derivative hypothesis is exactly `|r + h(z)| exp(-r*z) S(z) <= K`, retaining
-rate-hazard cancellation without a nonnegative-hazard assumption. The existing mesh
+The deterministic annuity quadrature bound uses `|r + h(z)| exp(-r*z) S(z) <= K`, retaining
+rate-hazard cancellation for signed `h`. The CDS interpretation uses a valid nonnegative hazard.
+The existing mesh
 convergence witnesses now follow from these explicit bounds and compact boundedness,
 including a zero horizon. The unused `exists_oscillation_le` wrapper was removed; direct
 users can use Mathlib's uniform continuity on compact sets. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
