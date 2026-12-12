@@ -5369,6 +5369,20 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
+### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
+
+`mf-two-correlated-gaussian-drivers` exports a static Gaussian exercise tilt and two bond
+pricing identities. The weight in `GaussianExerciseTilt.lean` is normalized under independent
+standard normal drivers. Its exercise probability is `Φ(bsd2 + σ₂ρ√T)`. The weight describes a
+change of Gaussian law. A bond paying one at its maturity produces a forward measure through
+the normalized reciprocal of the reference bank account at that maturity.
+
+`TwoFactorShortRate.lean` uses the Wiener representation of the integrated two-factor rate.
+The Gaussian exponential moment gives the zero-coupon price, with correlation entering through
+the cross inner product of the Vasicek kernels. `value_fixedFlows_twoFactor` prices scheduled
+coupon cash flows using that zero curve. Exponential-affine factorization and the product split
+at zero correlation are companion results in the module.
+
 ### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
 
 One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:
