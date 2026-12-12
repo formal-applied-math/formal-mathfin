@@ -459,7 +459,7 @@ theorem momentMatrix_mulVec_eq_iff {n : ℕ} (q : Knots n) (M : ℕ → ℝ)
     exact (deriv_interpSpline_match_iff q.node q.value M (gap_pos q (by omega))
       (gap_pos q (by omega))).1 (h j (by omega))
 
-/-- **The natural cubic spline exists and is unique.** For knots `q : Knots n` with `2 ≤ n`
+/-- **The natural cubic-spline moments exist and are unique.** For knots `q : Knots n` with `2 ≤ n`
 (strictly increasing nodes, values `q.value`), there is a moment sequence with natural ends
 `M 0 = M n = 0` for which adjacent pieces of `interpSpline` match in slope at every interior
 pillar, and it is the only one on `0, …, n`. Separately, each piece interpolates the data
