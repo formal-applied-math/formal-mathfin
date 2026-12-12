@@ -190,7 +190,7 @@ theorem price_europeanCall_constGirsanovMeasure {K : ℝ} {T H : ℝ≥0} (hTH :
         (europeanCall K T)
       = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) := by
   rw [price_market, ← value_europeanCall_physical hW hWmeas (m := m) hTH hS₀ hK hσ hT]
-  unfold Contract.value
+  simp only [Contract.value_eq_integral]
   refine integral_congr_ae (.of_forall fun ω ↦ (europeanCall K T).pathPV_congr
     (by simp [europeanCall, Contract.FixedDated]) (fun t ht ↦ ?_) fun _ _ ↦ rfl)
   obtain rfl : t = T := by simpa [europeanCall, Contract.dates] using ht

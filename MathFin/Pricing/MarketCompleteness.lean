@@ -355,7 +355,9 @@ theorem Market.superReplicationPrice_eq_price (hBmeas : ∀ t, Measurable (B t))
   have hT := hcT.congr hc.coeFn_toLp.symm
   rw [superReplicationPrice_congr_ae hB T hBmeas hc.coeFn_toLp.symm,
     superReplication_eq_emm_price hB hBmeas hBcont T _ hT,
-    ← integral_eq_of_pricesGainsAtZero hB hBmeas hBcont T hQ hg _ hT, Market.price, Contract.value]
+    ← integral_eq_of_pricesGainsAtZero hB hBmeas hBcont T hQ hg _ hT,
+    Market.price_contract]
+  simp only [Contract.value_eq_integral]
   exact integral_congr_ae (hQ.ae_le hc.coeFn_toLp)
 
 end MathFin

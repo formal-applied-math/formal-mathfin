@@ -98,7 +98,7 @@ theorem esscherPremium_eq_price (M : Market Unit Ω) (hN : ∀ t ω, M.numeraire
     (h : ℝ) :
     M.price (M.P.tilted fun ω ↦ h * M.asset () T ω) (.pay T (.obs () T))
       = esscherPremium M.P (M.asset () T) h := by
-  rw [← integral_tilted_eq_esscherPremium, Market.price, Contract.value_pay]
+  rw [← integral_tilted_eq_esscherPremium, Market.price_contract, Contract.value_pay]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   simp [Market.deflator, hN, Payoff.eval, scenarioAt]
 

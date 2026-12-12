@@ -72,8 +72,9 @@ pricing content when `Q` is a pricing measure and the three calls are integrable
 which is not stated here. -/
 theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
     (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :
-    0 ≤ M.price Q (butterfly K h T) :=
-  integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
+    0 ≤ M.price Q (butterfly K h T) := by
+  simp only [Market.price_contract, Contract.value_eq_integral]
+  exact integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
 
 end Contracts
 

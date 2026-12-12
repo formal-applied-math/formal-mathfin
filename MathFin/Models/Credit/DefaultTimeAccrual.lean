@@ -158,7 +158,8 @@ theorem value_cdsAccrualLeg (hτ : Measurable τ) (hS : ∀ u : ℝ≥0, Q.real 
     (D : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (s : ℝ) (n : ℕ) :
     (cdsAccrualLeg t s n).value Q (fun t _ ↦ D t) (defaultIndicator τ)
       = s * cdsAccrualGrid D S t n := by
-  simp only [Contract.value, pathPV_cdsAccrualLeg, scenarioAt, cdsAccrualGrid, Finset.mul_sum]
+  simp only [Contract.value_eq_integral, pathPV_cdsAccrualLeg, scenarioAt, cdsAccrualGrid,
+    Finset.mul_sum]
   rw [integral_finsetSum _ fun i _ ↦
     ((integrable_sub_defaultIndicator hτ (t (i + 1)) (t i)).const_mul _).const_mul _]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
