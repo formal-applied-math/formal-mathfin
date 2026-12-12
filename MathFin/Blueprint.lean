@@ -275,6 +275,7 @@ import MathFin.Probability.Brownian.Ito.StochasticFubiniIto
 import MathFin.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFin.Models.StochVol.HestonSmallVolOfVol
 import MathFin.Probability.Brownian.ReflectionPrinciple
+import MathFin.Probability.Brownian.FirstPassage
 import MathFin.Probability.Brownian.TiltedBrownianMaximum
 import MathFin.Probability.Brownian.NowhereDifferentiable
 import MathFin.Probability.Brownian.Reflected.ReflectedOUHalfNormal
@@ -488,6 +489,32 @@ attribute [blueprint "thm:reflection-principle"
   $P(B_s \ge a \text{ for some } s \le t,\ B_t < x) = P(B_t > 2a - x)$ for $x \le a$
   (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:strong-markov"
+  (title := "Strong Markov property of Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- Let $X$ be a pre-Brownian motion for a filtration $(\mathcal F_t)$, adapted with
+  increments $X_v - X_u$ independent of $\mathcal F_u$, whose paths are continuous almost surely.
+  For an almost surely finite stopping time $\tau$, the restarted process
+  $s \mapsto X_{\tau + s} - X_\tau$ is a Brownian motion independent of $\mathcal F_\tau$. The
+  simple Markov property at fixed times passes to stopping times with countably many values, and
+  to a general stopping time through its dyadic approximations, by dominated convergence on the
+  finite-dimensional marginals. A stopping time and $\mathcal F_\tau$, not an optional time and
+  $\mathcal F_{\tau+}$. -/)]
+  ProbabilityTheory.IsFilteredPreBrownian.strong_markov
+
+attribute [blueprint "thm:first-passage-increment"
+  (title := "First-passage increments of Brownian motion")
+  (uses := ["thm:strong-markov", "thm:reflection-principle"])
+  (statement := /-- For a Brownian motion $X$ with measurable sections, continuous paths and
+  first-passage times
+  $\tau_c = \inf\{t : X_t \ge c\}$, levels $a > 0$, $b \ge 0$, an event $A \in \mathcal F_{\tau_a}$
+  of the natural filtration and $t \ge 0$,
+  $P(A \cap \{\tau_{a+b} \le \tau_a + t\}) = P(A)\,P(\tau_b \le t)$: the time to climb from $a$ to
+  $a + b$ is independent of the past and has the law of $\tau_b$. For $u>0$, the reflection
+  principle gives $P(\tau_a \le u) = 2\Phi(-a/\sqrt u)$, which tends to one as $u$ grows. The
+  strong Markov property restarts the path at $\tau_a$. -/)]
+  MathFin.measure_inter_hittingAfter_Ici_add_le
 
 attribute [blueprint "thm:reflected-ou-half-normal"
   (title := "Reflected Ornstein–Uhlenbeck law at a fixed time")

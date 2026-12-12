@@ -174,6 +174,56 @@
       }
     },
     {
+      "id": "bm-strong-markov-property",
+      "name": "Brownian Strong Markov Property",
+      "description": "For a Brownian motion X (IsBrownianReal: pre-Brownian with almost surely continuous paths) with measurable sections, and a stopping time τ of its natural filtration σ(X_u : u ≤ t) that is finite almost surely, the process restarted at τ, s ↦ X_{τ+s} − X_τ (restarted at time 0 on the null event {τ = ∞}), is a Brownian motion (IsBrownianReal) and is independent of the stopping-time σ-algebra 𝓕_τ. This is narrower than Karatzas–Shreve's Theorem 2.6.16, which takes an optional time S, the σ-algebra 𝓕_{S+} and conditions on {S < ∞}: here τ is a stopping time of the natural filtration, finite almost surely, and the σ-algebra is 𝓕_τ.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.BrownianStrongMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The strong Markov property: after an almost surely finite stopping time `τ` of the natural\nfiltration, a Brownian motion restarts as a Brownian motion, independent of the stopping-time\nσ-algebra `𝓕_τ`. -/\ntheorem brownian_strong_markov_property {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) {τ : Ω → WithTop ℝ≥0}\n    (hτ : IsStoppingTime (Filtration.natural X fun t ↦ (hX t).stronglyMeasurable) τ)\n    (hfin : ∀ᵐ ω ∂P, τ ω ≠ ⊤) :\n    IsBrownianReal (fun s ω ↦ X ((τ ω).untopD 0 + s) ω - X ((τ ω).untopD 0) ω) P ∧\n      Indep (MeasurableSpace.comap\n          (fun ω (s : ℝ≥0) ↦ X ((τ ω).untopD 0 + s) ω - X ((τ ω).untopD 0) ω) inferInstance)\n        hτ.measurableSpace P :=\n  ProbabilityTheory.IsBrownianReal.strong_markov hB hX hτ hfin\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 2.6.16",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 2.6.16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Brownian/BrownianStrongMarkov.lean (IsBrownianReal.strong_markov, the instance for the natural filtration of IsFilteredPreBrownian.strong_markov, through BrownianMotion's IsPreBrownianReal.isFilteredPreBrownian). For a filtered pre-Brownian motion (IsFilteredPreBrownian: adapted, increments X_v − X_u independent of 𝓕 u), the path restarted at a fixed time t is independent of 𝓕 t (IsFilteredPreBrownian.indep_randomShift): the increments over finitely many times are added one at a time (indep_sup_of_indep_sup) and the finite families generate the path's σ-algebra (indep_iSup_of_monotone). For a stopping time with countably many values the identity (P|_A).map W = P(A)·gaussianLimit for A ∈ 𝓕_τ is the fixed-time Markov property on each {τ = t} (map_restrict_randomShift_of_countable). A general τ is the decreasing limit of BrownianMotion's dyadic stopping times nnrealApproxSeq τ n; joint measurability of the original process gives measurability of the restarted path (measurable_randomShift), and the identity passes to the limit on each finite-dimensional marginal by dominated convergence against bounded continuous test functions (ext_of_forall_integral_eq_of_IsFiniteMeasure), the marginals determining the measure (IsProjectiveLimit.unique). The law gaussianLimit gives IsPreBrownianReal (HasLaw.IsPreBrownianReal), and the restarted paths are continuous where those of X are, so the restarted process is IsBrownianReal (strong_markov_of_indep). Almost surely continuous paths: strong_markov_of_indep applies to the continuous modification IsPreBrownianReal.mk, which agrees with X at all times off a null set (IsBrownianReal.mk_ae_forall_eq), and independence and the law pass back along that almost sure equality (indep_comap_of_ae_eq, IsPreBrownianReal.congr). SCOPE: narrower than Karatzas–Shreve Theorem 2.6.16: a stopping time rather than an optional time, the σ-algebra 𝓕_τ rather than 𝓕_{τ+}, τ finite almost surely rather than conditioning on {τ < ∞}; this entry states the natural filtration, the library form IsFilteredPreBrownian.strong_markov any filtration for which X is filtered pre-Brownian. On {τ = ⊤} the path is restarted at time 0. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction, using dyadic stopping-time approximation."
+        }
+      }
+    },
+    {
+      "id": "bm-first-passage-increments",
+      "name": "Brownian First-Passage Increment Independent of the Past",
+      "description": "For a Brownian motion X (IsBrownianReal) with measurable sections and paths continuous everywhere, let τ_c = hittingAfter X [c, ∞) 0 be the first-passage time to c (the infimum of the times when X ≥ c, attained when finite, since the paths are continuous). For levels a > 0 and b ≥ 0, every event A of the stopping-time σ-algebra of τ_a (natural filtration) and every time t ≥ 0, P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t): the extra time τ_{a+b} − τ_a, read on these events, is independent of 𝓕_{τ_a} and has the law of τ_b. Only one increment is treated, not the joint independence of several increments of a ↦ τ_a. The increment is stated as τ_{a+b} ≤ τ_a + t in [0, ∞], without subtraction.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.FirstPassage\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- An increment of the first-passage times of a Brownian motion is independent of the past: the time\n`τ_{a+b} − τ_a` to climb from `a` to `a + b` is independent of `𝓕_{τ_a}` and has the law of `τ_b`,\nstated as `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t)` for `A ∈ 𝓕_{τ_a}`. -/\ntheorem brownian_first_passage_increments {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) (hcont : ∀ ω, Continuous fun t ↦ X t ω) {a b : ℝ}\n    (ha : 0 < a) (hb : 0 ≤ b) {A : Set Ω}\n    (hA : MeasurableSet[(MathFin.isStoppingTime_hittingAfter_Ici hX hcont a).measurableSpace] A)\n    (t : ℝ≥0) :\n    P (A ∩ {ω | hittingAfter X (Set.Ici (a + b)) 0 ω ≤ hittingAfter X (Set.Ici a) 0 ω + t})\n      = P A * P {ω | hittingAfter X (Set.Ici b) 0 ω ≤ (t : WithTop ℝ≥0)} :=\n  MathFin.measure_inter_hittingAfter_Ici_add_le hB hX hcont ha hb hA t\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 2.8, Remark 8.3 and Proposition 8.5",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 2.8, Remark 8.3 and Proposition 8.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Brownian/FirstPassage.lean (measure_inter_hittingAfter_Ici_add_le), an application of the strong Markov property IsBrownianReal.strong_markov. τ_a is a stopping time of the natural filtration (isStoppingTime_hittingAfter_Ici) and is finite almost surely (IsBrownianReal.ae_hittingAfter_Ici_ne_top): by the reflection principle P(τ_a ≤ t) = 2Φ(−a/√t) for t > 0 (measure_hittingAfter_Ici_le_eq; measurable sections are used for the null-measurability of {τ_a ≤ t}), which tends to 2Φ(0) = 1. On a continuous path with X_0 < a, the path is below a before τ_a and equals a at τ_a, so τ_{a+b} ≤ τ_a + t exactly when the path restarted at τ_a reaches b by time t (hittingAfter_Ici_add_le_iff). That event is read through the measurable set of paths reachSet b t (rational times; the hitting time itself is not measurable on the product σ-algebra), and independence of the restarted path from 𝓕_{τ_a} together with its Wiener law gaussianLimit, shared with X, gives the product formula. SCOPE: paths continuous everywhere and the natural filtration; X_0 = 0 is used only almost surely; one increment, not the joint independence of several. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction, following the classical strong Markov argument (Karatzas–Shreve, Section 2.8, Remark 8.3 and Proposition 8.5)."
+        }
+      }
+    },
+    {
       "id": "bm-rmk-5.1.6-square",
       "name": "B_t² - t is a Martingale",
       "description": "Remark 5.1.6: The process X_t = B_t² - t is a martingale w.r.t. the natural filtration of BM",

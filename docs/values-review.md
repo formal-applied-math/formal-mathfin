@@ -131,6 +131,23 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1125, modules 1085 — Strong Markov and Brownian first passage
+
+Three readers checked the filtered Brownian hypotheses, the full restarted-path law and the
+single-increment first-passage statement. The finite hitting-time lemma uses the closed-set
+hitting characterization already shared by Brownian exit times and Black–Cox default.
+
+| Lenses | Work to carry forward |
+| --- | --- |
+| Inspired math and elegance | Countable stopping times use fixed-time independence on each event `τ = t`. The dyadic approximants carry that independence to the finite-dimensional laws of the restarted path. |
+| Upstream coherence and zero slop | Mathlib's joint measurability theorem gives the measurable restart, and BrownianMotion supplies the starting value almost surely. |
+| Architecture and first principles | The filtered pre-Brownian interface gives fixed-time independence. The first-passage theorem consumes the resulting Strong Markov property. |
+| Lean conventions and claim clarity | The first-passage law uses a positive time and the increment is stated as a CDF identity for one increment. |
+
+### Ranked backlog
+
+1. Use the restarted Brownian law and the closed-set hitting API to identify one first-passage increment. [done: FirstPassage.lean, #788]
+
 ## 2026-12-12 — corpus 1122, modules 1081 — one cashflow interpreter for Monte Carlo pricing
 
 The claim pass read both limits against their statements. Almost-sure consistency uses the
