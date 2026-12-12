@@ -42,6 +42,7 @@ import MathFin.Models.BlackScholes.MargrabeGrounding
 import MathFin.Models.Binomial.MartingaleRepresentation
 import MathFin.Models.Binomial.CRRCharFun
 import MathFin.Models.Binomial.CRRClosedForm
+import MathFin.Models.Binomial.CRRFourierUpper
 import MathFin.Models.Jumps.MertonDominance
 import MathFin.Probability.Discrete.MarkovPathMeasure
 import MathFin.Probability.Discrete.FiniteMarkovChain
@@ -1326,6 +1327,13 @@ attribute [blueprint "thm:crr-bs-convergence"
   Lévy continuity → weak convergence, with put–call parity lifting the (bounded) put's
   convergence to the call. -/)]
   MathFin.binomialPrice_call_tendsto_bs_closed
+
+attribute [blueprint "thm:crr-bs-call-rate"
+  (title := "An explicit inverse-step error bound for the CRR European call")
+  (statement := /-- For positive spot, strike, volatility and maturity and any real interest
+  rate, the actual recursive CRR call price differs from its closed Black--Scholes value
+  by an explicit constant divided by the step count once the explicit cutoff holds. -/)]
+  MathFin.abs_binomialPrice_call_sub_bs_le_inverse_steps
 
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")

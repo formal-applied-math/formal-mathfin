@@ -289,6 +289,7 @@ graph TD
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
   carrLeeMoment["Lee's moment formula for implied variance at large strikes"]:::proved
+  crrBsCallRate["An explicit inverse-step error bound for the CRR European call"]:::proved
   crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
@@ -903,6 +904,13 @@ graph TD
   pricingFunctional --> carrLeeMoment
   pricingMeasure --> carrLeeMoment
   standardNormalCdf --> carrLeeMoment
+  blackScholesLaw --> crrBsCallRate
+  coinFlipMeasure --> crrBsCallRate
+  contract --> crrBsCallRate
+  contractValue --> crrBsCallRate
+  crrRiskNeutralProbability --> crrBsCallRate
+  standardNormalCdf --> crrBsCallRate
+  staticParity --> crrBsCallRate
   blackScholesLaw --> crrBsConvergence
   coinFlipMeasure --> crrBsConvergence
   contract --> crrBsConvergence
@@ -1846,6 +1854,7 @@ graph TD
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
 | `thm:carr-lee-moment` Lee's moment formula for implied variance at large strikes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acarr-lee-moment%22%20in%3Abody) |
+| `thm:crr-bs-call-rate` An explicit inverse-step error bound for the CRR European call | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-call-rate%22%20in%3Abody) |
 | `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/formal-mathfin/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |

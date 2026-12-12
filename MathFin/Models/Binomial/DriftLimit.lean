@@ -9,19 +9,15 @@ public import MathFin.Models.Binomial.CRRConvergence
 public import Mathlib.Algebra.Order.Ring.Star
 
 /-!
-# CRR drift limit (Phase 3 closeout)
+# Finite-step error and limit of the CRR log-return drift
 
-This file proves the second classical-analytic step of the CRR-to-BS
-correspondence (the variance step `crr_variance_limit` is already in
-`BinomialCRRConvergence.lean`):
+The mean log return of the CRR row is `n (2 p_n − 1) σ √(T/n)`.
+Its distance from the Black–Scholes drift `(r − σ²/2) T` has an explicit inverse-step
+bound once the calibration cutoff is reached. An expansion of the risk-neutral up-probability
+also yields the drift limit in step-size and step-count coordinates.
+The corresponding variance estimates are in `CRRConvergence.lean`.
 
-  `n · (2 p_n − 1) · σ √(T/n) → (r − σ² / 2) T`  as `n → ∞`.
-
-This combined with `crrProb_tendsto_half` and `crr_variance_limit` pins down
-the BS log-return moments matched by the CRR tree. Full distributional
-convergence `binomialPrice → bs_call_price` is proved in
-`Models/Binomial/CRRCharFun.lean` (`binomialPrice_call_tendsto_bs`), via a
-characteristic-function/Lévy route plus put-call parity.
+For convergence of the call price, see `binomialPrice_call_tendsto_bs` in `CRRCharFun.lean`.
 
 ## Main results
 
@@ -29,6 +25,7 @@ characteristic-function/Lévy route plus put-call parity.
   as `h → 0`. Uses the algebraic identity
   `e^{σh} + e^{-σh} − 2 = e^{−σh} · (e^{σh} − 1)²` to reduce to existing
   `tendsto_exp_sub_one_div`.
+* `crr_drift_error_le`: the explicit error bound for the row at a finite step count.
 * `tendsto_crr_drift_quotient` / `crr_drift_limit_n`: the headline
   `n · (2 p_n − 1) · σ √(T/n) → (r − σ²/2) T`, in `h`-parametrised and
   `n`-indexed form.
@@ -146,6 +143,15 @@ lemma tendsto_crr_drift_quotient {σ : ℝ} (hσ : σ ≠ 0) (r : ℝ) :
   rcases eq_or_ne (Real.exp (σ * h) - Real.exp (-(σ * h))) 0 with hden0 | hden0
   · simp [hden0]
   · field_simp
+
+/-- The finite CRR log-return drift approximates the Black–Scholes drift to order
+`1/n` at every step count from the calibration cutoff onward. -/
+theorem crr_drift_error_le {r σ T : ℝ} {n : ℕ} (hσ : 0 < σ) (hT : 0 < T)
+    (hn : crrCalibrationCutoff r σ T ≤ n) :
+    |(n : ℝ) * (2 * crrProb r σ T n - 1) * σ * Real.sqrt (T / n) - (r - σ ^ 2 / 2) * T| ≤
+      crrCalibrationDrift r σ * (σ ^ 2 * T) ^ 2 / n := by
+  simpa only [crrStep, mul_assoc, mul_left_comm, mul_comm] using
+    (crr_calibration hσ hT hn).drift_error
 
 /-- **CRR drift limit (textbook n-form)**: as `n → ∞`,
 `n · (2 p_n − 1) · σ · √(T/n) → (r − σ²/2) · T`.

@@ -54,9 +54,8 @@ first used. This module records what follows without the SDE calculus.
   factors). `jyVariance_zero_rate_vols`: `V(0,T) = σ_I²T` when `σ_r = σ_n = 0`.
 * `jyZcCaplet_price`: if the index-linked bond is priced on the real curve and the index is
   lognormal under `Q^T`, the priced caplet payoff `𝔼^{Qn}[(I_T − K)⁺/B_T]` is `Pⁿ(0,T)` times the
-  Black caplet on the curve forward `F` at total variance `V` (by
-  `MathFin.Contracts.value_caplet_black76`; the strike convention is in `jyZcCaplet_price`'s
-  docstring).
+  Black caplet on the curve forward `F` at total variance `V` (by `MathFin.forwardMeasure_price` and
+  `black_futures_formula`; the strike convention is in `jyZcCaplet_price`'s docstring).
   `jyForwardIndex_lognormal_eq_curves` puts the lognormal index on `F`.
   `jyZcCaplet_price_deterministic_rates`: for `σ_r = σ_n = 0` it is `Pⁿ(0,T)` times the Black caplet
   at volatility `σ_I` and maturity `T` (by `blackCaplet_sqrt_variance`).
@@ -252,19 +251,16 @@ theorem jyForwardIndex_lognormal_eq_curves (BT : Ω → ℝ) (Pn0T Pr0T I0 F0 V 
 forward.** For `F₀ > 0` (the `Q^T`-mean of the lognormal index law), `V > 0`, `K > 0`, under `hZ`
 (`I_T = bsTerminal F₀ 0 √V 1 Z` with `Z ~ N(0,1)` under `Q^T`), `hident`
 (`𝔼^{Qn}[I_T/B_T] = I₀·Pʳ(0,T)`) and `0 < Pⁿ(0,T) = 𝔼^{Qn}[1/B_T]` with `B_T` positive and
-measurable, and `Qn` a probability measure (inherited from the section variable of
-`value_caplet_black76`): `𝔼^{Qn}[(I_T − K)⁺/B_T] = Pⁿ(0,T)·blackCaplet F K √V 1 1` with
+measurable: `𝔼^{Qn}[(I_T − K)⁺/B_T] = Pⁿ(0,T)·blackCaplet F K √V 1 1` with
 `F = I₀·Pʳ(0,T)/Pⁿ(0,T)` the curve forward, i.e. `Pⁿ(0,T)·[F Φ(d₁) − K Φ(d₂)]` with
 `d₁ = bsd1 F K 0 √V 1`, `d₂ = bsd2 F K 0 √V 1`. That `Q^T` is a probability measure follows from
-`hZ`. The caplet is the contract `caplet () 0 0 1 K` of `MathFin.Contracts.value_caplet_black76`
-with deflator `D = fun _ ↦ 1/B_T` and observed index `fun _ _ ↦ I_T`; both are time-constant, so
-the contract's reset and payment dates `0, 0` are placeholders and the payment date `T` enters only
-through `B_T`, hence `zeroCurve Qn D 0 = Pⁿ(0,T)`; `jyForwardIndex_lognormal_eq_curves` gives
-`F₀ = F`. Strike convention: the market payoff `N[(I_T/I₀ − 1) − κ]⁺` (notional `N`, `κ` the total,
-non-annualised strike over `[0,T]`) is `(N/I₀)·(I_T − K)⁺` with `K = I₀(1+κ)`; an annual quoted
-strike `k` is `K = I₀(1+k)^T`. `V` is a free input here; the statement does not identify it with
-`jyVariance`. -/
-theorem jyZcCaplet_price [IsProbabilityMeasure Qn] (BT : Ω → ℝ)
+`hZ`. The proof changes numéraire with `MathFin.forwardMeasure_price` (no integrability hypothesis
+and no `IsProbabilityMeasure Qn` is needed) and prices the call under `Q^T` with
+`black_futures_formula`; `jyForwardIndex_lognormal_eq_curves` gives `F₀ = F`. Strike convention: the
+market payoff `N[(I_T/I₀ − 1) − κ]⁺` (notional `N`, `κ` the total, non-annualised strike over
+`[0,T]`) is `(N/I₀)·(I_T − K)⁺` with `K = I₀(1+κ)`; an annual quoted strike `k` is `K = I₀(1+k)^T`.
+`V` is a free input here; the statement does not identify it with `jyVariance`. -/
+theorem jyZcCaplet_price (BT : Ω → ℝ)
     (Pn0T Pr0T I0 F0 V K : ℝ) (Z : Ω → ℝ)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)
     (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)
@@ -275,41 +271,27 @@ theorem jyZcCaplet_price [IsProbabilityMeasure Qn] (BT : Ω → ℝ)
       = Pn0T * blackCaplet (I0 * Pr0T / Pn0T) K (Real.sqrt V) 1 1 := by
   have hF := jyForwardIndex_lognormal_eq_curves BT Pn0T Pr0T I0 F0 V Z hBTpos hBTmeas hPn0T hP
     hident hZ
-  have hQ' : IsProbabilityMeasure (MathFin.forwardMeasure Qn BT) :=
+  have : IsProbabilityMeasure (MathFin.forwardMeasure Qn BT) :=
     hZ.isProbabilityMeasure_iff.2 inferInstance
-  have hint : Integrable (fun ω ↦ 1 / BT ω) Qn :=
-    Integrable.of_integral_ne_zero (by rw [← hP]; exact hPn0T.ne')
   have hyp : BSCallHyp (MathFin.forwardMeasure Qn BT) F0 K 0 (Real.sqrt V) 1 Z :=
     ⟨⟨hF0, Real.sqrt_pos.2 hV, one_pos, hZ⟩, hK⟩
-  have hfm : (MathFin.forwardMeasure Qn BT)
-      = MathFin.forwardMeasure Qn fun ω ↦ 1 / (fun (_ : ℝ≥0) ω ↦ 1 / BT ω) 0 ω := by
-    congr 1
-    funext ω
-    simp
-  have key := Contracts.value_caplet_black76 (Q := Qn)
-    (D := fun (_ : ℝ≥0) ω ↦ 1 / BT ω) (X := fun (_ : Unit) (_ : ℝ≥0) ω ↦
-      bsTerminal F0 0 (Real.sqrt V) 1 (Z ω)) (ℓ := ()) (T₀ := 0) (T₁ := 0) (δ := 1)
-    (hQ' := hfm) (fun ω ↦ by simpa using hBTpos ω) (measurable_const.div hBTmeas) hint hyp
-    (Filter.Eventually.of_forall fun _ ↦ rfl)
-  have hz : Contracts.zeroCurve Qn (fun (_ : ℝ≥0) ω ↦ 1 / BT ω) 0 = Pn0T := by
-    simp [Contracts.zeroCurve, hP]
-  simp only [Contracts.caplet, Contracts.Contract.value_pay, Contracts.capletPayoff,
-    Contracts.Payoff.eval, Contracts.scenarioAt, hz] at key
-  rw [← hF]
-  have key' : ∫ ω, max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0 / BT ω ∂Qn
-      = Pn0T * blackCaplet F0 K (Real.sqrt V) 1 1 := by
-    rw [← key]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-    simp [div_eq_inv_mul]
-  rw [key']
+  have hprice := MathFin.forwardMeasure_price (Q := Qn)
+    (fun ω ↦ max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0) hBTmeas hBTpos (hP ▸ hPn0T)
+  rw [← hP] at hprice
+  rw [← hprice]
+  have h := black_futures_formula hyp 0
+  simp only [neg_zero, zero_mul, Real.exp_zero, one_mul] at h
+  rw [h, ← hF]
+  unfold blackCaplet
+  ring
 
 /-- **Deterministic rates reduce the caplet to `Pⁿ(0,T)` times the Black caplet at the index
 volatility.** With `σ_r = σ_n = 0`, `σ_I > 0` and `T > 0`, `jyVariance … = σ_I²T`
 (`jyVariance_zero_rate_vols`) and `jyZcCaplet_price` at `V := jyVariance …` gives
-`Pⁿ(0,T)·blackCaplet F K σ_I T 1`. Hypotheses: those of `jyZcCaplet_price` (including
-`[IsProbabilityMeasure Qn]`) except `hV` (`0 < V`), which follows from `σ_I > 0` and `T > 0`;
+`Pⁿ(0,T)·blackCaplet F K σ_I T 1`. Hypotheses: those of `jyZcCaplet_price` except `hV` (`0 < V`),
+which follows from `σ_I > 0` and `T > 0`;
 `hident` is stated at `V := jyVariance ar an σI 0 0 ρrI ρnI ρnr T`. -/
-theorem jyZcCaplet_price_deterministic_rates [IsProbabilityMeasure Qn] (BT : Ω → ℝ)
+theorem jyZcCaplet_price_deterministic_rates (BT : Ω → ℝ)
     (ar an σI ρrI ρnI ρnr T : ℝ) (Pn0T Pr0T I0 F0 K : ℝ) (Z : Ω → ℝ)
     (hσI : 0 < σI) (hT : 0 < T)
     (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)

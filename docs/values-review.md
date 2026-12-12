@@ -131,6 +131,28 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1114, modules 1070 — CRR call rate, shared knots and inflation caplet
+
+Three independent readers reviewed this wave. The claim pass checked the CRR cutoff and
+constant against the Lean statement, the preserved spline and quote hypotheses, and the
+lognormal-law and bond-pricing assumptions in the inflation caplet.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | Fourier inversion bounds the put uniformly in its log strike. Put–call parity transfers the bound to calls. |
+| Upstream coherence | `forwardMeasure_price` and `black_futures_formula` price the caplet directly from the index law. The old `value_caplet_black76` route in the historical review used a contract with placeholder dates. |
+| Zero slop | The spline and call interpolant share `Knots.node_mono` and `Knots.restrict`. |
+| Architecture | The signed-row Fourier estimates live in Probability. The put estimate lives in Pricing and the CRR calibration in Models. |
+| First principles | The CRR calibration derives no-arbitrage from the explicit cutoff for every real rate. The caplet retains its bond-price and lognormal-law hypotheses. |
+| Lean conventions | The CRR variance and drift bounds sit beside the existing limit lemmas, and moving the parameter definitions preserves their public names. |
+| Claim clarity | The CRR bound concerns the European call and is uniform over positive spot. The caplet remains a reduced core with free positive log variance. |
+| Mathematical elegance | The CRR put and call share an error through parity, so the lattice spectrum is estimated only once. |
+
+### Ranked backlog
+
+1. Derive the inflation index law and its variance from the rate and index dynamics. [#605]
+2. Replace the duplicated spline and quote knot assumptions with a shared structure. [done: Knots.lean, #777]
+
 ## 2026-12-10 — corpus 1113, modules 1061 — the big run: the Brownian family, reflected SDEs, jumps, the ready issues
 
 Six readers read `w/integration` at `bbfb1884`, two per half, with the lenses split 1+5+8, 2+6+3 and
