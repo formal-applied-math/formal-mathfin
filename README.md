@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1113 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1067 are proved in
+The [corpus](docs/glossary.md#corpus) records 1114 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1068 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -153,7 +153,7 @@ Raphael Coelho maintains the library, with contributions from:
 
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
-- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit.
+- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
 - [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
   in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
   theorem that the one-period Kyle equilibrium is unique.

@@ -120,7 +120,7 @@ landmarks = [
 key = "probability/analysis"
 title = "Analysis and convexity"
 blurb = "separation and convex duality, isometries, bisection, the inequalities the limbs share"
-modules = ["MathFin.Probability.Analysis", "MathFin.Pricing.Duality"]
+modules = ["MathFin.Probability.Analysis", "MathFin.Probability.Fourier", "MathFin.Pricing.Duality"]
 subjects = ["MSC 90C25", "MSC 60E15"]
 landmarks = ["MathFin.exists_separating_of_not_mem_cone"]
 
@@ -246,6 +246,7 @@ title = "The smile"
 blurb = "call prices across strikes and their static no-arbitrage: Roper's theorem, implied volatility, SVI"
 modules = [
   "MathFin.Models.ModelFree.SVI", "MathFin.Models.ModelFree.CallPriceFunction",
+  "MathFin.Models.ModelFree.Knots",
   "MathFin.Models.ModelFree.CallPriceInterpolation", "MathFin.Models.ModelFree.CubicSplineSmile",
   "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
   "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
