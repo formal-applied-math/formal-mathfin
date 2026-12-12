@@ -59,7 +59,15 @@ property: the process restarted at `τ` is a pre-Brownian motion independent of 
 (`strong_markov`, `strong_markov_of_isBrownianReal`, and `strong_markov_natural` for the natural
 filtration; `bm-strong-markov-property`). The stopping time need only be finite almost surely, and the paths
 continuous almost surely (`strong_markov_of_isBrownianReal`, through the continuous modification).
-Not here: the consequences (hitting-time laws, Lévy's `M − B` theorem).
+Its first consumer is the first-passage times `τ_c = hittingAfter X (Set.Ici c) 0`
+(`Probability/Brownian/FirstPassage.lean`). A Brownian motion reaches every level `a > 0` almost
+surely, since `P(τ_a ≤ t) = 2Φ(−a/√t)` by the reflection principle
+(`IsBrownianReal.ae_hittingAfter_Ici_ne_top`, `measure_hittingAfter_Ici_le_eq`). The first-passage
+times have independent, stationary increments: for `A ∈ 𝓕_{τ_a}`,
+`P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A)·P(τ_b ≤ t)` (`measure_inter_hittingAfter_Ici_add_le`;
+`bm-first-passage-increments`), for paths continuous everywhere and the natural filtration.
+Not here: Lévy's `M − B` theorem, and the first-passage time as a subordinator (the process
+`a ↦ τ_a` with its Laplace transform).
 
 ### Explicit CRR European call convergence rate (2026-12-11)
 

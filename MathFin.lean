@@ -36,6 +36,7 @@ public import MathFin.Probability.Discrete.LongstaffSchwartz
 public import MathFin.Probability.Discrete.L2MartingaleConvergence
 public import MathFin.Probability.Brownian.BrownianMarkov
 public import MathFin.Probability.Brownian.BrownianStrongMarkov
+public import MathFin.Probability.Brownian.FirstPassage
 public import MathFin.Probability.Brownian.NowhereDifferentiable
 public import MathFin.Probability.Brownian.ReflectionPrinciple
 public import MathFin.Probability.Brownian.TiltedBrownianMaximum

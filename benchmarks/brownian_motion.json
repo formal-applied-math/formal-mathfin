@@ -199,6 +199,31 @@
       }
     },
     {
+      "id": "bm-first-passage-increments",
+      "name": "Independent Stationary Increments of Brownian First-Passage Times",
+      "description": "For a Brownian motion X (IsBrownianReal) with measurable sections and paths continuous everywhere, let τ_c = hittingAfter X [c, ∞) 0 be the first-passage time to c (the infimum of the times when X ≥ c, attained since the paths are continuous). For levels a > 0 and b ≥ 0, every event A of the stopping-time σ-algebra of τ_a (natural filtration) and every time t ≥ 0, P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t): the extra time τ_{a+b} − τ_a is independent of 𝓕_{τ_a} and has the law of τ_b. The increment is stated as τ_{a+b} ≤ τ_a + t in [0, ∞], without subtraction.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFin.Probability.Brownian.FirstPassage\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- The first-passage times of a Brownian motion have independent, stationary increments: the time\n`τ_{a+b} − τ_a` to climb from `a` to `a + b` is independent of `𝓕_{τ_a}` and has the law of `τ_b`,\nstated as `P(A ∩ {τ_{a+b} ≤ τ_a + t}) = P(A) · P(τ_b ≤ t)` for `A ∈ 𝓕_{τ_a}`. -/\ntheorem brownian_first_passage_increments {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) (hcont : ∀ ω, Continuous fun t ↦ X t ω) {a b : ℝ}\n    (ha : 0 < a) (hb : 0 ≤ b) {A : Set Ω}\n    (hA : MeasurableSet[(MathFin.isStoppingTime_hittingAfter_Ici hX hcont a).measurableSpace] A)\n    (t : ℝ≥0) :\n    P (A ∩ {ω | hittingAfter X (Set.Ici (a + b)) 0 ω ≤ hittingAfter X (Set.Ici a) 0 ω + t})\n      = P A * P {ω | hittingAfter X (Set.Ici b) 0 ω ≤ (t : WithTop ℝ≥0)} :=\n  MathFin.measure_inter_hittingAfter_Ici_add_le hB hX hcont ha hb hA t\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 2.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 2.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFin/Probability/Brownian/FirstPassage.lean (measure_inter_hittingAfter_Ici_add_le), an application of the strong Markov property strong_markov_natural. τ_a is a stopping time of the natural filtration (isStoppingTime_hittingAfter_Ici) and is finite almost surely (IsBrownianReal.ae_hittingAfter_Ici_ne_top): by the reflection principle P(τ_a ≤ t) = 2Φ(−a/√t) (measure_hittingAfter_Ici_le_eq), which tends to 2Φ(0) = 1. On a continuous path with X_0 < a, the path is below a before τ_a and equals a at τ_a, so τ_{a+b} ≤ τ_a + t exactly when the path restarted at τ_a reaches b by time t (hittingAfter_Ici_add_le_iff). That event is read through the measurable set of paths reachSet b t (rational times; the hitting time itself is not measurable on the product σ-algebra), and independence of the restarted path from 𝓕_{τ_a} together with its Wiener law gaussianLimit, shared with X, gives the product formula. SCOPE: paths continuous everywhere and the natural filtration; X_0 = 0 is used only almost surely. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-5",
+          "note": "Drafted by Claude (Opus 5.5) under the contributor's direction, following the classical strong Markov argument (Karatzas–Shreve, Section 2.6)."
+        }
+      }
+    },
+    {
       "id": "bm-rmk-5.1.6-square",
       "name": "B_t² - t is a Martingale",
       "description": "Remark 5.1.6: The process X_t = B_t² - t is a martingale w.r.t. the natural filtration of BM",

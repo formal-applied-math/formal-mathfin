@@ -31,6 +31,13 @@
       "input_hash": "5f5f5d2d094dd8cfb87ccb8e149a5f6135f3110a5ad4d2a455e6587117a3f760",
       "verified_at_commit": "972a7e2"
     },
+    "bm-first-passage-increments": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-12",
+      "elapsed_s": 2.5,
+      "input_hash": "c8872c456c1a3fcddae670662307691c5e434272f37fc2eb4cd7988a5d63f743",
+      "verified_at_commit": "e07ce9fc"
+    },
     "bm-joint-reflection-identity": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-10",

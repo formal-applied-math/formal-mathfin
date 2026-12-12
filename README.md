@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1117 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1071 are proved in
+The [corpus](docs/glossary.md#corpus) records 1118 results from the literature in
+[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1072 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 27 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -197,7 +197,7 @@ Raphael Coelho maintains the library, with contributions from:
   the chain ladder with its exact rational evaluation.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, and the strong Markov property of
-  Brownian motion.
+  Brownian motion with the independent increments of its first-passage times.
 
 Each module's header names its authors.
 
