@@ -5658,11 +5658,24 @@ falls below `1` before `T` is `blackCoxPD` with barrier `(B + F)/LT`
 (`mf-aave-health-factor-first-passage-liquidation-probability`, blueprint
 `thm:liquidation-first-passage`; the Dai vault version is `prob_exists_isLiquidatable_eq_blackCoxPD`
 without a corpus entry). Not here: the density of the pair (running maximum, endpoint), the
-first-passage time as a stopping time, bond and equity values under the Black–Cox barrier, the
+density of the first-passage time, bond and equity values under the Black–Cox barrier, the
 multi-asset health factor, and a debt that accrues inside the horizon in the liquidation corollaries
 (the exponential barrier is in `prob_exists_pathAssets_le_eq_blackCoxPD`).
 Down-and-out and lookback prices (#52, #54) are not delivered by this: they need the law of the
 minimum under the pricing measure integrated against a payoff.
+
+### The Black–Cox default time (2026-12-12)
+
+Mathlib's `hittingAfter_le_iff` asks for a well-founded order on time, which `ℝ≥0` is not. For a
+closed set and a process with continuous paths the hitting time is attained instead
+(`hittingAfter_le_iff_of_isClosed`), it is a stopping time for any filtration, with no
+right-continuity (`isStoppingTime_hittingAfter_of_isClosed`), and with paths continuous only almost
+surely its `≤` events are null-measurable (`nullMeasurableSet_hittingAfter_le`); the exit time of
+the localization toolkit is now the case `{x : N ≤ |x|}`. The Black–Cox default time
+`blackCoxDefaultTime`, the first time the firm value is at or below `K e^{γ s}` (`⊤` if never), is
+a stopping time when every path of `B` is continuous, `P(τ ≤ T) = blackCoxPD` and the survival
+probability is `P(T < τ) = 1 − blackCoxPD` (`mf-black-cox-default-time-law`). Not here: the
+density of `τ`, and bond and equity values priced on `τ`.
 
 ### Poisson interarrival times are iid exponential (2026-12-10)
 
