@@ -47,6 +47,17 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The loss law from all real tranche strikes (2026-12-08)
+
+The `full` entry `mf-strip-implied-loss-distribution` proves that two probability models with
+equal tranche-leg values for every real attachment and detachment pair `a < d` have the same
+loss law at the payment date. The loss is measurable and integrable under each model, and the
+deterministic discount factor is positive on that date. `value_trancheLeg` identifies each price
+with a discounted call spread. The shared `measureReal_lt_eq_of_call_spreads_eq` gives equality
+of loss tails, and `Measure.ext_of_Iic` identifies the laws. The result gives uniqueness from
+the entire family of spreads at one maturity. A finite set of quoted tranches has fewer inputs
+than this theorem requires.
+
 ### Sample Sharpe ratio and CAGR identities (2026-12-11)
 
 The `full` entry `mf-sample-sharpe-cagr-annualized-vol` exports two deterministic identities
