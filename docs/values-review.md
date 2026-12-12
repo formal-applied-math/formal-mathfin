@@ -131,6 +131,28 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1122, modules 1081 — one cashflow interpreter for Monte Carlo pricing
+
+The claim pass read both limits against their statements. Almost-sure consistency uses the
+integrable discounted payoff and pairwise independence. The CLT uses square integrability,
+mutual independence, and the variance under the pricing measure. Exact Black–Scholes simulation
+uses the Girsanov terminal law.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | A simulated payoff law identifies the mean and the CLT variance with the model's actual discounted payoff. |
+| Upstream coherence | `IdentDistrib` transports the integrability and variance, and the existing sample mean supplies both limits. |
+| Zero slop | The Black–Scholes calls and puts specialize the same measurable-payoff theorem. |
+| Architecture | `HasCashflows.value` evaluates both a syntactic `Contract` and a `TerminalClaim`. |
+| First principles | A measurable payoff is evaluated from terminal assets, and the Black–Scholes terminal law is derived under the pricing measure. |
+| Lean conventions | The contract instance preserves ordinary constructor elaboration and the public contract valuation equation. |
+| Claim clarity | The theorem uses a true variance and exact draws. Estimating error bars from simulated data requires further work. |
+| Mathematical elegance | The law identity lets the simulation and market use different probability spaces. |
+
+### Ranked backlog
+
+1. Bring an arbitrary measurable European payoff into the shared cashflow pricing functional and derive its two Monte Carlo limits. [done: Pricing/MonteCarlo.lean, #776]
+
 ## 2026-12-12 — corpus 1120, modules 1078 — calibration, jumps, tranche quotes and return samples
 
 The claim pass checked the drift and volatility actually proved for Merton equity, the two
