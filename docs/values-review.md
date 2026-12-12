@@ -131,6 +131,28 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-12 — corpus 1120, modules 1078 — calibration, jumps, tranche quotes and return samples
+
+The claim pass checked the drift and volatility actually proved for Merton equity, the two
+separate Bates independence assumptions, the tranche quantifier over all real strikes, and the
+two identities exported by the backtest benchmark.
+
+| Lens | Work to carry forward |
+| --- | --- |
+| Inspired math | A positive integrating factor makes the scalar Merton calibration residual strictly increasing. |
+| Upstream coherence | The Bates terminal characteristic function combines the Heston state transform and the compound-Poisson jump law. |
+| Zero slop | Tranche spreads and log-return call spreads share the same right-limit argument for equality of tails. |
+| Architecture | The tranche result follows the contract value through the call-spread payoff to the loss law. |
+| First principles | The strict Gaussian tail-moment bound supplies the sign in the calibration proof, and the equity volatility comes from the Itô equation. |
+| Lean conventions | The shared call-spread lemma states tail equality under finite measures at one strike. |
+| Claim clarity | Bates gives a terminal characteristic function. The performance benchmark exposes only the sample Sharpe bridge and the CAGR log identity. |
+| Mathematical elegance | Equality of tranche spreads passes to digital tails as the width shrinks. |
+
+### Ranked backlog
+
+1. Connect the terminal Bates law to option prices through Carr–Madan. [#137]
+2. Share the first-order call-spread law argument across tranche and log-return pricing. [done: CallSpreadDigital.lean, #741]
+
 ## 2026-12-12 — corpus 1116, modules 1072 — credit timing, population stopping and the spot ladder
 
 The independent readers checked the stated payoffs, measures, stopping rules and benchmark scopes.

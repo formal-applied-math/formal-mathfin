@@ -25,7 +25,7 @@ The proof composes two results the library already has. `value_trancheLeg` price
 discounted expected `tranchePayoff`, so each leg value is the discount factor times a bull-call
 spread of the loss over `[a, d]`; equal leg values at every attachment and detachment point (with
 a positive discount factor at the payment date) are equal call spreads of the loss. And
-`measureReal_lt_eq_of_call_spreads_eq` takes the strike-width limit, so equal strips give equal tails
+`measureReal_lt_eq_of_call_spreads_eq` takes the strike-width limit. Equal strips give equal tails
 `Q₁ {a < X () T} = Q₂ {a < X () T}` at every level, and tails determine a finite Borel measure on
 ℝ (`Measure.ext_of_Iic`, the closing step of `measure_eq_of_integral_call_eq`).
 

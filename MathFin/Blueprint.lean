@@ -1985,8 +1985,9 @@ attribute [blueprint "thm:bates-terminal-cf"
   initial variance and mean-reversion parameters, positive volatility of variance and
   $|\rho| \le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum
   of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the
-  sum is independent of the terminal Heston log-price. Subtract the exponential compensator. Its characteristic function is the
-  principal-root Heston trap formula times the compensated Gaussian compound-Poisson factor.
+  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.
+  The resulting characteristic function is the principal-root Heston trap formula times the
+  compensated Gaussian compound-Poisson factor.
   This is a terminal-law result; it does not construct a joint process or prove Fourier
   option pricing. -/)]
   MathFin.Heston.CommonAffineTransform.IsHestonState.charFun_bates
