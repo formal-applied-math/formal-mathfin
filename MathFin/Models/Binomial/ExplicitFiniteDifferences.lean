@@ -29,7 +29,8 @@ differences of the log-space operator `(σ²/2)∂² + ν∂` with an exact disc
 where `v2 = σ²Δt` is the matched second moment and `e = (r − σ²/2)Δt` the matched mean
 offset of one Black–Scholes step. The discount is exact rather than the first-order
 `1 − rΔt` in which the same stencil appears as the coefficients of the textbook explicit
-scheme; with the exact discount the scheme is literally a trinomial tree step (Hull ch. 21:
+scheme; with the exact discount one step of the scheme is literally a trinomial tree step
+(Hull ch. 21:
 the explicit finite difference method is equivalent to the trinomial tree approach; the
 moment-matched weight form is the one transcribed from QuantLib's
 `ql/methods/lattices/trinomialtree.cpp`, instantiated here at the reduced variance
@@ -60,10 +61,11 @@ by the `e^2/(2 dx^2)` terms, as the scope paragraph below discloses).
   the money-market growth (the converse for `τ > 0`, through
   `trinomial_exp_moment_of_isPricingMeasure`).
 * `fdWeight_expMoment`: the step's growth factor of the exponential test function
-  `e^{a·x}` is exactly `1 + v2(cosh(a dx) − 1)/dx² + e·sinh(a dx)/dx`;
-  `tendsto_fdWeight_expMoment` takes `(Δt, dx) → (0, 0)` to the Black–Scholes generator of
-  the exponential, `σ²a²/2 + νa − r` — the one-step consistency of the scheme with the
-  log-space Black–Scholes operator, whose continuum form `bs_pde_holds` verifies on the
+  `e^{a·x}` is exactly `1 + v2(cosh(a dx) − 1)/dx² + e·sinh(a dx)/dx`, and the discounted
+  growth rate `(e^{−rΔt}·(1 + v2(cosh(a dx) − 1)/dx² + e·sinh(a dx)/dx) − 1)/Δt` tends, as
+  `(Δt, dx) → (0, 0)`, to the Black–Scholes generator of the exponential,
+  `σ²a²/2 + νa − r` (`tendsto_fdWeight_expMoment`) — the one-step consistency of the scheme
+  with the log-space Black–Scholes operator, whose continuum form `bs_pde_holds` verifies on the
   closed-form call.
 
 ## Scope

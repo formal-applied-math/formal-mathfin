@@ -1410,7 +1410,8 @@ attribute [blueprint "thm:explicit-fd-trinomial-step"
   one-date trinomial market exactly when its exponential moment equals the money-market
   growth (the converse for $\tau > 0$; the weights positive)
   (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the
-  step's growth factor of the exponential test function converges, as $(\Delta t, dx) \to
+  discounted growth rate $(e^{-r \Delta t}(1 + v2 (\cosh(a\, dx) - 1)/dx^2
+  + e \sinh(a\, dx)/dx) - 1)/\Delta t$ converges, as $(\Delta t, dx) \to
   (0, 0)$, to the Black--Scholes generator of the exponential $\sigma^2 a^2/2 + \nu a - r$
   (`tendsto_fdWeight_expMoment`) -- the one-step consistency of the scheme with the log-space
   Black--Scholes operator, whose continuum form `bs_pde_holds` verifies on the closed-form
