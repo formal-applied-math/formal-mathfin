@@ -89,6 +89,8 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory
 
+open scoped NNReal
+
 /-- Weight of the down neighbour `m − 1` in the explicit stencil: `(v2 − e dx)/(2 dx²)`,
 the central-difference coefficient `Δt(σ²/(2 dx²) − ν/(2 dx))` in the matched variables
 `v2 = σ²Δt`, `e = νΔt`. -/
@@ -166,5 +168,99 @@ theorem fdExplicitStep_eq_trinomial_integral {v2 e D dx : ℝ} (hdx : dx ≠ 0)
   simp only [trinomialWeights, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, h1, h2, h3, add_zero,
     ← sub_eq_add_neg]
+
+/-! ### Stability: monotonicity and the sup-norm contraction -/
+
+/-- **Monotonicity**: where the weights are non-negative, the step preserves the pointwise
+order of grid functions. -/
+theorem fdExplicitStep_mono {v2 e D dx : ℝ} (hd : 0 ≤ fdWeightDown v2 e dx)
+    (hm : 0 ≤ fdWeightMid v2 dx) (hu : 0 ≤ fdWeightUp v2 e dx) (hD : 0 ≤ D)
+    {g₁ g₂ : ℤ → ℝ} (hle : ∀ k, g₁ k ≤ g₂ k) (m : ℤ) :
+    fdExplicitStep v2 e D dx g₁ m ≤ fdExplicitStep v2 e D dx g₂ m := by
+  unfold fdExplicitStep
+  refine mul_le_mul_of_nonneg_left ?_ hD
+  refine add_le_add (add_le_add ?_ ?_) ?_ <;>
+    exact mul_le_mul_of_nonneg_left (hle _) (by assumption)
+
+/-- **Sup-norm contraction**: with non-negative weights, the step maps any bound `s` on
+`|g|` to the discounted bound `D · s`. -/
+theorem abs_fdExplicitStep_le {v2 e D dx : ℝ} (hdx : dx ≠ 0)
+    (hd : 0 ≤ fdWeightDown v2 e dx) (hm : 0 ≤ fdWeightMid v2 dx)
+    (hu : 0 ≤ fdWeightUp v2 e dx) (hD : 0 ≤ D)
+    (g : ℤ → ℝ) (s : ℝ) (hs : ∀ k, |g k| ≤ s) (m : ℤ) :
+    |fdExplicitStep v2 e D dx g m| ≤ D * s := by
+  unfold fdExplicitStep
+  rw [abs_mul, abs_of_nonneg hD]
+  refine mul_le_mul_of_nonneg_left ?_ hD
+  calc |fdWeightDown v2 e dx * g (m - 1) + fdWeightMid v2 dx * g m
+      + fdWeightUp v2 e dx * g (m + 1)|
+      ≤ |fdWeightDown v2 e dx * g (m - 1)| + |fdWeightMid v2 dx * g m|
+        + |fdWeightUp v2 e dx * g (m + 1)| := by
+        have hxy : |fdWeightDown v2 e dx * g (m - 1) + fdWeightMid v2 dx * g m|
+            ≤ |fdWeightDown v2 e dx * g (m - 1)| + |fdWeightMid v2 dx * g m| :=
+          abs_add_le _ _
+        calc |fdWeightDown v2 e dx * g (m - 1) + fdWeightMid v2 dx * g m
+            + fdWeightUp v2 e dx * g (m + 1)|
+              ≤ |fdWeightDown v2 e dx * g (m - 1) + fdWeightMid v2 dx * g m|
+                + |fdWeightUp v2 e dx * g (m + 1)| := abs_add_le _ _
+            _ ≤ |fdWeightDown v2 e dx * g (m - 1)| + |fdWeightMid v2 dx * g m|
+                + |fdWeightUp v2 e dx * g (m + 1)| :=
+              add_le_add hxy (le_refl _)
+    _ = fdWeightDown v2 e dx * |g (m - 1)| + fdWeightMid v2 dx * |g m|
+        + fdWeightUp v2 e dx * |g (m + 1)| := by
+        rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg hd, abs_of_nonneg hm, abs_of_nonneg hu]
+    _ ≤ fdWeightDown v2 e dx * s + fdWeightMid v2 dx * s
+        + fdWeightUp v2 e dx * s := by
+        gcongr <;> exact hs _
+    _ = s := by
+        linear_combination s * fdWeight_sum (v2 := v2) (e := e) (dx := dx) hdx
+
+/-- **The stability window**: on the trinomial non-negativity conditions of the reduced
+variance — `|e| (dx − |e|) ≤ v2 − e²` and `v2 ≤ dx²` — all three weights are non-negative,
+so the step is `D`-contractive in the sup norm there. -/
+theorem abs_fdExplicitStep_le_of_window {v2 e D dx : ℝ} (hdx : 0 < dx)
+    (h1 : |e| * (dx - |e|) ≤ v2 - e ^ 2) (h2 : v2 ≤ dx ^ 2) (hD : 0 ≤ D)
+    (g : ℤ → ℝ) (s : ℝ) (hs : ∀ k, |g k| ≤ s) (m : ℤ) :
+    |fdExplicitStep v2 e D dx g m| ≤ D * s := by
+  obtain ⟨h1', h2', h3'⟩ := fdWeight_eq_trinomialProb (v2 := v2) (e := e) (dx := dx) hdx.ne'
+  have hd : 0 ≤ fdWeightDown v2 e dx ∧ 0 ≤ fdWeightUp v2 e dx := by
+    rw [h1', h3']
+    exact (trinomialProbDownUp_nonneg_iff (v2 := v2 - e ^ 2) hdx).2 h1
+  have hm : 0 ≤ fdWeightMid v2 dx := by
+    rw [h2']
+    exact (trinomialProbMid_nonneg_iff (v2 := v2 - e ^ 2) hdx.ne').2 (by linarith)
+  exact abs_fdExplicitStep_le hdx.ne' hd.1 hm hd.2 hD g s hs m
+
+/-! ### The classical spacing, the pricing socket, and the exponential family -/
+
+/-- **Classical spacing**: at `dx = √3·√v2` and `e = 0` the explicit stencil weights are
+the textbook `(1/6, 2/3, 1/6)` — the scheme is the classical Hull–White/Clewlow trinomial
+step (`trinomialProb_classical` reads the same triple at the same spacing). -/
+theorem fdWeight_classical {v : ℝ} (hv : v ≠ 0) :
+    fdWeightDown (v ^ 2) 0 (√3 * v) = 1 / 6 ∧
+      fdWeightMid (v ^ 2) (√3 * v) = 2 / 3 ∧
+      fdWeightUp (v ^ 2) 0 (√3 * v) = 1 / 6 := by
+  obtain ⟨h1, h2, h3⟩ := fdWeight_eq_trinomialProb (v2 := v ^ 2) (e := 0) (dx := √3 * v)
+    (by exact mul_ne_zero (by positivity) hv)
+  rw [h1, h2, h3]
+  simpa using trinomialProb_classical (v := v) (e := 0) hv
+
+/-- **The pricing socket**: the explicit scheme's step law prices the one-date trinomial
+market of `trinomialNodes` exactly when the lattice reproduces the money-market growth of
+the quote — for the stencil's own weights the exponential-moment equation reads
+`c (1 + v2(cosh dx − 1)/dx² + e sinh dx/dx) = s₀ e^{rτ}` (the reduced variance `v2 − e²`
+cancels against `e²`, leaving the matched second moment `v2`). -/
+theorem isPricingMeasure_fdExplicitLaw {v2 e dx : ℝ} (hdx : dx ≠ 0)
+    (h : ∀ k, 0 < trinomialWeights (v2 - e ^ 2) e dx k) (c s₀ r : ℝ) (τ : ℝ≥0)
+    (hmean : c * (1 + v2 * (Real.cosh dx - 1) / dx ^ 2 + e * Real.sinh dx / dx)
+      = s₀ * Real.exp (r * τ)) :
+    (Market.oneDate (Measure.ofWeights Finset.univ (fun _ : Fin 3 ↦ (3 : ℝ)⁻¹))
+        (measurable_of_finite (trinomialNodes c dx)) s₀ r τ).IsPricingMeasure τ
+      (trinomialLaw (v2 - e ^ 2) e dx) :=
+  isPricingMeasure_trinomialLaw hdx h c s₀ r τ
+    (by show c * (1 + ((v2 - e ^ 2) + e ^ 2) * (Real.cosh dx - 1) / dx ^ 2
+            + e * Real.sinh dx / dx) = s₀ * Real.exp (r * τ)
+        rw [show (v2 - e ^ 2) + e ^ 2 = v2 by ring]
+        exact hmean)
 
 end MathFin
