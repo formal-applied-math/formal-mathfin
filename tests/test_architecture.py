@@ -116,7 +116,8 @@ def test_file_chains_derive_from_the_import_graph() -> None:
         assert any(folder.startswith(r + ".") for r in layers.FOLDER_ORDERS), folder
         stems = {m.removeprefix(folder + ".") for m in mods if m.startswith(folder + ".")}
         assert stems, folder
-        assert set(layers.file_chain(graph, folder)) == stems, (folder, sorted(stems))
+        chain = set(layers.file_chain(graph, folder))
+        assert chain == stems, (folder, sorted(stems ^ chain))
 
 
 def test_every_module_is_connected() -> None:
