@@ -566,10 +566,11 @@ private lemma gsrShortRateVN_nonneg {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
         (max_le ha (min_le_right τ t))
 
 /-- **The `n`-piece short-rate variance is positive**: every breakpoint is positive, so the first
-piece of the window `(0, t]` is live whenever `t > 0`, and its weight `σ₁² > 0` under `σ₁ ≠ 0`
-(the same first-piece argument as `gsrShortRateV_pos`, one induction deeper). -/
+piece of the window `(0, t]` is live whenever `t > 0`, and its weight `σ₁² > 0` when the head
+piece is nonzero — the condition the proof uses; the later pieces may vanish without harming
+positivity (the same first-piece argument as `gsrShortRateV_pos`, one induction deeper). -/
 lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
-    (hσ : ∀ a ∈ σ, a ≠ 0) {t : ℝ} (ht : 0 < t) : 0 < gsrShortRateVN κ t 0 σ ts := by
+    (hσ : σ.headD 0 ≠ 0) {t : ℝ} (ht : 0 < t) : 0 < gsrShortRateVN κ t 0 σ ts := by
   cases ts with
   | nil =>
     cases σ with
@@ -579,7 +580,7 @@ lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : G
       | nil =>
         simp only [gsrShortRateVN_single]
         have h1 : (0:ℝ) < x ^ 2 := by
-          have := pow_pos (abs_pos.2 (hσ x (by simp))) 2
+          have := pow_pos (abs_pos.2 (show x ≠ 0 by simpa using hσ)) 2
           rwa [sq_abs] at this
         exact mul_pos h1 (sub_pos.2 (vasicekKernelSqAntideriv_strictMono hκ ht))
       | cons _ _ => exact absurd hspec.len (by simp)
@@ -593,7 +594,7 @@ lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : G
         ⟨hlen, hspec.incr.tail, fun t' ht' ↦ hspec.pos t' (by simp [ht'])⟩
       have hτ : 0 < τ := hspec.pos τ (by simp)
       have h1 : (0:ℝ) < σ1 ^ 2 := by
-        have := pow_pos (abs_pos.2 (hσ σ1 (by simp))) 2
+        have := pow_pos (abs_pos.2 (show σ1 ≠ 0 by simpa using hσ)) 2
         rwa [sq_abs] at this
       simp only [gsrShortRateVN_cons_cons, max_eq_right (le_min hτ.le ht.le)]
       exact lt_of_lt_of_le
@@ -863,8 +864,9 @@ theorem bondPrice_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B
     / Real.exp (-gsrIntegratedRateN hB r₀ θ hκ σ ts t ω) = _
   rw [h, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
-/-- **The zero-coupon bond put in the `n`-piece GSR model.** With a `GsrVolSpec` volatility, no
-vanishing piece and every breakpoint at or below `T₁`, for `0 < T₀ < T₁`, a put struck at `k`
+/-- **The zero-coupon bond put in the `n`-piece GSR model.** With a `GsrVolSpec` volatility, a
+nonzero head piece (the later pieces may vanish) and every breakpoint at or below `T₁`, for
+`0 < T₀ < T₁`, a put struck at `k`
 expiring at `T₀` on the bond `P(T₀, T₁)` (an underlying `b` that is a.e. the conditional
 expectation `bondPrice` of the n-piece discount factor) is worth
 
@@ -877,7 +879,7 @@ bond `A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `
 The measure is read as the pricing measure. -/
 theorem value_bondPut_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
-    (hσ : ∀ a ∈ σ, a ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T₁ : ℝ))
+    (hσ : σ.headD 0 ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T₁ : ℝ))
     (hb : X b T₀ =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
       (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) T₀ T₁) {k : ℝ} (hk : 0 < k) :
     (bondPut b T₀ k).value μ (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) X
