@@ -24,6 +24,9 @@ equivalent martingale measure, promoted local martingales) are built.
 
 * `martingale_iff_setIntegral_eq`: a process is a martingale iff it is adapted, integrable, and
   for `i ≤ j` its set integrals over `𝒢 i`-measurable sets agree at times `i` and `j`.
+* `integral_indicator_add_indicator_compl_condExp`: a payoff `f` on a `m`-measurable set `A` and
+  `g` off it has the same mean as the conditional values `μ[f | m]`, `μ[g | m]` there — the tower
+  property for a choice made with the information `m`.
 
 ## Tags
 
@@ -52,5 +55,21 @@ theorem martingale_iff_setIntegral_eq [SigmaFiniteFiltration μ 𝒢] :
       (ae_eq_condExp_of_forall_setIntegral_eq (𝒢.le _) (hint _)
         (fun _ _ _ ↦ (hint _).integrableOn) (fun s hs _ ↦ hf hij s hs)
         (hadp _).aestronglyMeasurable).symm⟩⟩
+
+/-- **The tower property for a choice made with the information `m`.** If one is paid `f` on an
+`m`-measurable set `A` and `g` off it, the mean payoff is that of being paid the conditional
+values `μ[f | m]` on `A` and `μ[g | m]` off it. Both sides split over `A` and `Aᶜ`, and each
+set integral over an `m`-measurable set is unchanged by conditioning
+(`setIntegral_condExp`). -/
+theorem integral_indicator_add_indicator_compl_condExp {m : MeasurableSpace Ω} (hm : m ≤ m0)
+    [SigmaFinite (μ.trim hm)] {A : Set Ω} (hA : MeasurableSet[m] A) {f g : Ω → ℝ}
+    (hf : Integrable f μ) (hg : Integrable g μ) :
+    ∫ ω, (A.indicator f ω + Aᶜ.indicator g ω) ∂μ
+      = ∫ ω, (A.indicator (μ[f | m]) ω + Aᶜ.indicator (μ[g | m]) ω) ∂μ := by
+  have hA' : @MeasurableSet Ω m0 A := hm _ hA
+  rw [integral_add (hf.indicator hA') (hg.indicator hA'.compl),
+    integral_add (integrable_condExp.indicator hA') (integrable_condExp.indicator hA'.compl),
+    integral_indicator hA', integral_indicator hA'.compl, integral_indicator hA',
+    integral_indicator hA'.compl, setIntegral_condExp hm hf hA, setIntegral_condExp hm hg hA.compl]
 
 end MeasureTheory

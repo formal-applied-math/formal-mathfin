@@ -49,6 +49,7 @@ Gaussian integral. The second-order form, the lognormal density as the second st
 
 * `tendsto_call_spread`: for a measurable integrable `X` under a finite measure, the bull-call
   spread `(C(K) − C(K + h))/h` tends to `μ {K < X}` as `h ↓ 0`.
+* `measureReal_lt_eq_of_call_spreads_eq`: equal call spreads above a strike give equal tail masses.
 * `tendsto_call_spread_left`: the spread `(C(K − h) − C(K))/h` tends to `μ {K ≤ X}` as `h ↓ 0`.
 * `hasDerivAt_integral_call`: if `μ {X = K} = 0`, the call price `k ↦ ∫ (X − k)⁺` has derivative
   `−μ {K < X}` at `K`.
@@ -118,6 +119,21 @@ theorem tendsto_call_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measur
       rw [max_eq_right (by linarith [not_lt.1 hω]), max_eq_right (by linarith [not_lt.1 hω]),
         sub_self, zero_div]
 
+/-- If two finite measures give the same call spreads from `K` to every `d > K`, they give the
+same mass to the event `K < X`. This follows by taking the right strike-width limit. -/
+theorem measureReal_lt_eq_of_call_spreads_eq {Ω : Type*} [MeasurableSpace Ω]
+    {μ ν : Measure Ω} [IsFiniteMeasure μ] [IsFiniteMeasure ν] {X : Ω → ℝ}
+    (hXm : Measurable X) (hμ : Integrable X μ) (hν : Integrable X ν) (K : ℝ)
+    (h : ∀ d > K,
+      (∫ ω, max (X ω - K) 0 ∂μ) - (∫ ω, max (X ω - d) 0 ∂μ) =
+        (∫ ω, max (X ω - K) 0 ∂ν) - (∫ ω, max (X ω - d) 0 ∂ν)) :
+    μ.real {ω | K < X ω} = ν.real {ω | K < X ω} := by
+  refine tendsto_nhds_unique (tendsto_call_spread hXm hμ K)
+    ((tendsto_call_spread hXm hν K).congr' ?_)
+  filter_upwards [self_mem_nhdsWithin] with δ hδ
+  have hpos : 0 < δ := hδ
+  exact congrArg (· / δ) (h (K + δ) (by linarith)).symm
+
 /-- **Call prices at every strike determine the law** (Breeden–Litzenberger, first order). Two
 probability laws of a log-return, each with `∫ eʸ < ∞`, that give the same undiscounted call
 price `∫ (Seʸ − K)⁺` at every strike `K > 0` (for one `S > 0`) are equal. The call spreads at the
@@ -134,14 +150,12 @@ theorem measure_eq_of_integral_call_eq {μ μ' : Measure ℝ} [IsProbabilityMeas
     have hset : {y | S * Real.exp a < S * Real.exp y} = Ioi a := by
       ext y
       rw [mem_ofPred_eq, mem_Ioi, mul_lt_mul_iff_right₀ hS, Real.exp_lt_exp]
-    have hlim := tendsto_call_spread hX (hμ.const_mul S) (S * Real.exp a)
-    have hlim' := tendsto_call_spread hX (hμ'.const_mul S) (S * Real.exp a)
-    rw [hset] at hlim hlim'
     have hK : 0 < S * Real.exp a := mul_pos hS (Real.exp_pos a)
+    have heq := measureReal_lt_eq_of_call_spreads_eq hX (hμ.const_mul S) (hμ'.const_mul S)
+      (S * Real.exp a) (fun d hd ↦ by rw [h _ hK, h _ (hK.trans hd)])
+    rw [hset] at heq
     refine (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ _) (measure_ne_top μ' _)).1
-      (tendsto_nhds_unique hlim (hlim'.congr' ?_))
-    filter_upwards [self_mem_nhdsWithin] with k hk
-    rw [h _ hK, h _ (add_pos hK hk)]
+      heq
   refine Measure.ext_of_Iic μ μ' fun a ↦ ?_
   rw [← compl_Ioi, prob_compl_eq_one_sub measurableSet_Ioi,
     prob_compl_eq_one_sub measurableSet_Ioi, htail]
