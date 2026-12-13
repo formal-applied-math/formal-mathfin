@@ -29,10 +29,12 @@ differences of the log-space operator `(σ²/2)∂² + ν∂` with an exact disc
 where `v2 = σ²Δt` is the matched second moment and `e = (r − σ²/2)Δt` the matched mean
 offset of one Black–Scholes step. The discount is exact rather than the first-order
 `1 − rΔt` in which the same stencil appears as the coefficients of the textbook explicit
-scheme; with the exact discount the scheme is literally the classical trinomial tree step
-(Hull ch. 21: the explicit finite difference method is equivalent to the trinomial tree
-approach; the same moment-matched weights, at the reduced variance `v2 - e^2`, are
-transcribed from QuantLib's `ql/methods/lattices/trinomialtree.cpp`).
+scheme; with the exact discount the scheme is literally a trinomial tree step (Hull ch. 21:
+the explicit finite difference method is equivalent to the trinomial tree approach; the
+moment-matched weight form is the one transcribed from QuantLib's
+`ql/methods/lattices/trinomialtree.cpp`, instantiated here at the reduced variance
+`v2 - e^2`: the source's tree carries the full process variance `v2`, so the weights differ
+by the `e^2/(2 dx^2)` terms, as the scope paragraph below discloses).
 
 ## Main definitions
 
@@ -69,10 +71,10 @@ transcribed from QuantLib's `ql/methods/lattices/trinomialtree.cpp`).
 One explicit step on an unbounded lattice: no grid object, no boundary conditions, no
 n-step composition, and no convergence of the computed prices. The implicit and
 Crank–Nicolson schemes are not here. The step law's variance is `v2 − e²`, not `v2`: the
-central-difference stencil matches the log-return's mean and second moment exactly, which
-leaves its variance at `σ²Δt − e²` (the moment-matched trinomial weights of variance
-`σ²Δt` differ by the `e²/(2 dx²)` terms; both are consistent one-step laws and the scheme
-uses the stencil's own).
+central-difference stencil matches the log-return's mean exactly and takes the log-return's
+variance `σ²Δt` as its second moment, which leaves its variance at `σ²Δt − e²` (the
+moment-matched trinomial weights of variance `σ²Δt` differ by the `e²/(2 dx²)` terms; both
+are consistent one-step laws and the scheme uses the stencil's own).
 
 ## References
 
