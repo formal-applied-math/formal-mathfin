@@ -3054,6 +3054,35 @@
       }
     },
     {
+      "id": "mf-longstaff-schwartz-empirical",
+      "name": "Empirical Longstaff-Schwartz: Sample Least-Squares Coefficients and Fitted Values Converge Almost Surely",
+      "description": "On a filtered probability space, for a finite basis of square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn from the population measure, the sample Gram matrix and cross vector converge entrywise almost surely to the population normal-equation data, and, when the population Gram matrix is invertible, the empirical least-squares coefficients (the solution of the sample normal equations) converge almost surely to the population coefficients. The fitted continuation value built from the empirical coefficients converges in L2 almost surely to the fitted value built from the population coefficients, and, when the basis functions are measurable at the decision date, to the population regression object the policy machinery consumes. One decision date is covered: the backward coupling of sample errors across dates, regression on in-the-money paths only, the joint limit in the basis size, stopping-time or payoff convergence, and a concrete Markov-state instance are not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Discrete.LongstaffSchwartz.Empirical\n\nopen MeasureTheory ProbabilityTheory Filter Function MathFin MathFin.LongstaffSchwartz\nopen scoped Topology\n\ntheorem longstaff_schwartz_empirical_one_date {Ω Ω' : Type*} [MeasurableSpace Ω]\n    [MeasurableSpace Ω'] {P : Measure Ω} {μ : Measure Ω'} {d : ℕ} {φ : Fin d → Ω → ℝ}\n    {u : Ω → ℝ} {Z : ℕ → Ω' → Ω} {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} (i : ℕ)\n    [IsFiniteMeasure P] (hφ : ∀ j, Measurable[𝓕 i] (φ j) ∧ MemLp (φ j) 2 P)\n    (hu : Measurable u ∧ MemLp u 2 P)\n    [(basisSubmodule P φ fun j ↦ (hφ j).2).HasOrthogonalProjection]\n    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)\n    (hindep : Pairwise ((· ⟂ᵢ[μ] ·) on Z)) (hunit : IsUnit ((gramP P φ).det)) :\n    ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ eLpNorm (fitted φ (coefficientsEmp φ u Z n ω') -\n        regression P 𝓕 i (basisSubmodule P φ fun j ↦ (hφ j).2) (hu.2.toLp u)) 2 P)\n      atTop (𝓝 0) :=\n  regressionEmp_eLpNorm_tendsto_ae 𝓕 i hφ hu hZlaw hid hindep hunit\n"
+      },
+      "metadata": {
+        "reference": "Longstaff and Schwartz (2001), Valuing American Options by Simulation: A Simple Least-Squares Approach; empirical least-squares stage. Clement, Lamberton and Protter (2002), An analysis of a least squares regression method for American option pricing.",
+        "citations": [
+          {
+            "key": "LongstaffSchwartz2001"
+          },
+          {
+            "key": "ClementLambertonProtter2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the stated one-decision-date empirical least-squares convergence: the sample Gram matrix and cross vector converge almost surely entrywise (Etemadi strong law, pairwise independence and a common law), the empirical coefficients converge almost surely to the population Cramer solution under invertibility of the population Gram matrix, the population fit is identified with the L2 orthogonal projection onto the span of the basis (normal equations), and the L2 error of the empirical fit tends to zero almost surely, bridged to MathFin.LongstaffSchwartz.regression through regression_ae_eq_projection. Not proved: several decision dates and the backward recursion's error propagation, regression on in-the-money paths only, growing bases and a joint paths/basis limit, stopping-time or policy-value convergence, and a concrete Markov-state instance. The full issue 616 remains open.",
+        "provenance": {
+          "source": "contributed",
+          "upstream": "https://github.com/formal-applied-math/formal-mathfin/issues/616",
+          "note": "Contributed for the open empirical step of issue 616 with AI-assisted proof development; reuses the population regression module and the Etemadi strong law in MathFin.MonteCarlo.",
+          "model": "ZCode/GLM-5.3"
+        }
+      }
+    },
+    {
       "id": "mf-monte-carlo-european-price",
       "name": "General European Monte Carlo Pricing: Strong Law and Central Limit Theorem",
       "domain": "mathematical_finance",

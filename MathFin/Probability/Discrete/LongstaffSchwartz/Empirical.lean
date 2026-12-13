@@ -108,23 +108,6 @@ noncomputable def fitted (b : Fin d → ℝ) (ω : Ω) : ℝ := ∑ j, b j * φ 
 
 variable {P φ u Z}
 
-/-- A product of two square-integrable real functions is integrable: the `L2` inner product
-is, by definition, the integral of the pointwise product. -/
-private theorem integrable_prod_of_memLp2 {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
-    Integrable (fun ω ↦ f ω * g ω) P := by
-  refine (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
-  simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
-  exact mul_comm (g ω) (f ω)
-
-/-- Sampling a function of a path against the i.i.d. ensemble is identically distributed with
-evaluating it under the population measure. -/
-private theorem identDistrib_comp {H : Ω → ℝ} (hH : Measurable H)
-    (hZlaw : IdentDistrib (Z 0) id μ P) : IdentDistrib (H ∘ Z 0) H μ P := by
-  have h := hZlaw.comp hH
-  refine ⟨h.aemeasurable_fst, ?_, h.map_eq⟩
-  simpa only [Function.comp_id] using h.aemeasurable_snd
-
 /-- One entry of the strong law: the sample mean of a measurable integrable function of the
 drawn paths converges off a null event to its population integral. -/
 private theorem sampleMean_tendsto_of_identDistrib {H : Ω → ℝ} (hH : Measurable H)
@@ -132,7 +115,10 @@ private theorem sampleMean_tendsto_of_identDistrib {H : Ω → ℝ} (hH : Measur
     (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
     (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z)) :
     ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ MonteCarlo.sampleMean H Z n ω') atTop (𝓝 (∫ ω, H ω ∂P)) := by
-  have hidcomp := identDistrib_comp hH hZlaw
+  have hidcomp : IdentDistrib (H ∘ Z 0) H μ P := by
+    have h := hZlaw.comp hH
+    refine ⟨h.aemeasurable_fst, ?_, h.map_eq⟩
+    simpa only [Function.comp_id] using h.aemeasurable_snd
   have hintμ : Integrable (H ∘ Z 0) μ := hidcomp.integrable_iff.2 hint
   rw [← hidcomp.integral_eq]
   exact MonteCarlo.sampleMean_tendsto_ae hH hintμ hid hindep
@@ -148,19 +134,26 @@ theorem gramEmp_crossEmp_tendsto_ae
     ∀ᵐ ω' ∂μ, (∀ i j : Fin d,
         Tendsto (fun n ↦ gramEmp φ Z n ω' i j) atTop (𝓝 (gramP P φ i j))) ∧
       (∀ i : Fin d, Tendsto (fun n ↦ crossEmp φ u Z n ω' i) atTop (𝓝 (crossP P φ u i))) := by
+  have hprod : ∀ f g : Ω → ℝ, MemLp f 2 P → MemLp g 2 P →
+      Integrable (fun ω ↦ f ω * g ω) P := by
+    intro f g hf hg
+    refine (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr ?_
+    filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
+    simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
+    exact mul_comm (g ω) (f ω)
   simp only [gramP, crossP, Matrix.of_apply]
   have hg : ∀ᵐ ω' ∂μ, ∀ p : Fin d × Fin d,
       Tendsto (fun n ↦ gramEmp φ Z n ω' p.1 p.2)
         atTop (𝓝 (∫ ω, φ p.1 ω * φ p.2 ω ∂P)) :=
     ae_all_iff.2 fun p : Fin d × Fin d ↦
       sampleMean_tendsto_of_identDistrib ((hφ p.1).1.mul (hφ p.2).1)
-        (integrable_prod_of_memLp2 (hφ p.1).2 (hφ p.2).2) hZlaw hid hindep
+        (hprod _ _ (hφ p.1).2 (hφ p.2).2) hZlaw hid hindep
   have hc : ∀ᵐ ω' ∂μ, ∀ i : Fin d,
       Tendsto (fun n ↦ crossEmp φ u Z n ω' i)
         atTop (𝓝 (∫ ω, φ i ω * u ω ∂P)) :=
     ae_all_iff.2 fun i : Fin d ↦
       sampleMean_tendsto_of_identDistrib ((hφ i).1.mul hu.1)
-        (integrable_prod_of_memLp2 (hφ i).2 hu.2) hZlaw hid hindep
+        (hprod _ _ (hφ i).2 hu.2) hZlaw hid hindep
   filter_upwards [hg, hc] with ω' hg' hc'
   exact ⟨fun i j ↦ hg' (i, j), hc'⟩
 
@@ -226,16 +219,6 @@ theorem coefficientsEmp_tendsto_ae
     Filter.Eventually.mono h0 fun n hnz ↦ isUnit_iff_ne_zero.2 hnz
   exact Filter.Eventually.mono hev fun n hn ↦ (hcoeff n hn).symm
 
-/-- The inner product of two `L2` representatives is the integral of the pointwise
-product. -/
-private theorem inner_toLp_eq_integral {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
-    inner ℝ ((hf.toLp f)) ((hg.toLp g)) = ∫ ω, f ω * g ω ∂P := by
-  rw [L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
-  simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
-  exact mul_comm (g ω) (f ω)
-
 section Bridge
 
 variable (P φ)
@@ -262,6 +245,14 @@ theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
     fitted φ (coefficientsP P φ u) =ᵐ[P]
       ((basisSubmodule P φ hφ).starProjection (hu.toLp u) : Ω → ℝ) := by
   classical
+  have hinnerL2 : ∀ (f g : Ω → ℝ) (hf : MemLp f 2 P) (hg : MemLp g 2 P),
+      inner ℝ (hf.toLp f) (hg.toLp g) = ∫ ω, f ω * g ω ∂P := by
+    intro f g hf hg
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
+    simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
+    exact mul_comm (g ω) (f ω)
   have hmem : ∀ j : Fin d, ((hφ j).toLp (φ j)) ∈ basisSubmodule P φ hφ :=
     fun j ↦ Submodule.subset_span (Set.mem_range_self j)
   set W : Lp ℝ 2 P := ∑ j, (coefficientsP P φ u) j • ((hφ j).toLp (φ j)) with hW
@@ -271,11 +262,11 @@ theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
     rw [hW, inner_sum Finset.univ, Matrix.mulVec, dotProduct]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [inner_smul_right_eq_smul, smul_eq_mul, mul_comm,
-      inner_toLp_eq_integral (hφ j) (hφ k), gramP, Matrix.of_apply]
+      hinnerL2 _ _ (hφ j) (hφ k), gramP, Matrix.of_apply]
   have hnormal := mulVec_coefficientsP (u := u) hunit
   have horth : ∀ j : Fin d, inner ℝ ((hu.toLp u) - W) ((hφ j).toLp (φ j)) = 0 := by
     intro j
-    rw [inner_sub_left, inner_toLp_eq_integral hu (hφ j), real_inner_comm (y := W), hinnerW j,
+    rw [inner_sub_left, hinnerL2 _ _ hu (hφ j), real_inner_comm (y := W), hinnerW j,
       hnormal, crossP, sub_eq_zero]
     exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ mul_comm (u ω) (φ j ω))
   have hinnerV : ∀ v ∈ basisSubmodule P φ hφ, inner ℝ (hu.toLp u - W) v = 0 := by
@@ -322,18 +313,6 @@ theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
 
 end Bridge
 
-/-- Finite sums of real sequences tending to zero tend to zero. -/
-private theorem tendsto_finset_sum_zero {ι : Type*} {f : ι → ℕ → ℝ} {s : Finset ι}
-    (h : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 0)) :
-    Tendsto (fun n ↦ ∑ i ∈ s, f i n) atTop (𝓝 0) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    simpa using Filter.Tendsto.add (h a (Finset.mem_insert_self a s))
-      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
-
 /-- **Empirical fit converges to the population fit.** Off a null event in the ensemble,
 the empirical least-squares fit converges to the population fit in `L2`. -/
 theorem fittedEmp_eLpNorm_tendsto_ae
@@ -377,10 +356,11 @@ theorem fittedEmp_eLpNorm_tendsto_ae
   have hsumreal : Tendsto (fun n ↦ ∑ j : Fin d,
       |(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j| *
         (eLpNorm (φ j) 2 P).toReal) atTop (𝓝 0) :=
-    tendsto_finset_sum_zero (fun j _ ↦
+    (tendsto_finsetSum (s := Finset.univ) (a := fun _ ↦ (0:ℝ)) fun j _ ↦
       ((Filter.Tendsto.mul_const ((eLpNorm (φ j) 2 P).toReal)
         (Filter.Tendsto.abs ((hcoef j).sub
-          (tendsto_const_nhds (x := coefficientsP P φ u j))))).trans_eq (by simp)))
+          (tendsto_const_nhds (x := coefficientsP P φ u j))))).trans_eq (by simp))).trans_eq
+      (by simp)
   have hle2 : ∀ n : ℕ, (∑ j : Fin d,
       ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j|) *
         eLpNorm (φ j) 2 P) ≤

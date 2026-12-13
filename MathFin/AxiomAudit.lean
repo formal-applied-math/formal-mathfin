@@ -4722,3 +4722,30 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
+
+/-! ### Empirical Longstaff-Schwartz (2026-12-14) -/
+
+/-- info: 'MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.coefficientsEmp_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fitted_coefficientsP_eq_starProjection
+
+/-- info: 'MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae
+
+/-- info: 'MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae

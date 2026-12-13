@@ -5899,6 +5899,28 @@ Conditional policy values converge in L2; stopping-time or realized-payoff conve
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
 
+### Empirical Longstaff-Schwartz regression at one decision date (2026-12-14)
+
+One `full` entry, `mf-longstaff-schwartz-empirical`, in
+`MathFin/Probability/Discrete/LongstaffSchwartz/Empirical.lean`. For a finite basis of
+square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn
+from the population measure, the sample Gram matrix and cross vector converge entrywise
+almost surely to their population counterparts
+(`LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae`); when the population Gram matrix is
+invertible, the empirical least-squares coefficients converge almost surely to the population
+normal-equation coefficients (`LongstaffSchwartz.coefficientsEmp_tendsto_ae`); the population
+fit is the `L2` projection of the target onto the span of the basis
+(`LongstaffSchwartz.fitted_coefficientsP_eq_starProjection`); and the fitted value built from
+the empirical coefficients converges in `L2` almost surely to the fitted value built from the
+population coefficients, hence to the `LongstaffSchwartz.regression` object the policy
+recursion consumes (`LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`,
+`LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`).
+The statement is one decision date: the backward coupling of sample errors across dates,
+regression on in-the-money paths only, the joint limit in the basis size, stopping-time or
+payoff convergence and a concrete Markov-state instance are not proved and stay open under
+the `thm:longstaff-schwartz` frontier node. Corpus counts: 1125 to 1126 results; `full`
+1080 to 1081.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
