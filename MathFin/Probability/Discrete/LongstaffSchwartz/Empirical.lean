@@ -23,8 +23,10 @@ projects onto the regression space with exact expectations. The algorithm as run
 expectations with sample means over simulated paths. This module takes that step: for a finite
 basis of square-integrable basis functions and an i.i.d. ensemble of paths drawn from the
 population measure, the empirical least-squares coefficients (the solution of the sample normal
-equations) converge almost surely to the population coefficients, and the fitted continuation
-value converges in `L2` to the population regression object the policy machinery consumes.
+equations) converge almost surely to the population coefficients when the population Gram
+matrix is invertible, and the fitted continuation value converges in `L2` to the population
+regression object the policy machinery consumes, the latter at a decision date whose
+filtration measures the basis functions, on a finite measure space.
 
 The statement is one decision date. Nothing couples the dates: the backward recursion's sample
 error propagation, regression on in-the-money paths only, and the joint limit in the basis size
@@ -75,10 +77,13 @@ variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {d : ℕ} (φ : Fin 
   (u : Ω → ℝ) {Ω' : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'} (Z : ℕ → Ω' → Ω)
 
 /-- The population least-squares cross vector: the inner product of each basis function with
-the regression target. -/
+the regression target. For basis functions or target outside `L2` the integral is junk: Lean
+totals it to `0`, which solves no normal equation. The consuming theorems carry `MemLp 2`. -/
 noncomputable def crossP : Fin d → ℝ := fun i ↦ ∫ ω, φ i ω * u ω ∂P
 
-/-- The population least-squares Gram matrix of the basis functions. -/
+/-- The population least-squares Gram matrix of the basis functions. Entries are junk where a
+product of basis functions is not integrable: Lean totals the integral to `0`. The consuming
+theorems carry `MemLp 2` for every basis function. -/
 noncomputable def gramP : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ ω, φ i ω * φ j ω ∂P
 
