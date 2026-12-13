@@ -6,6 +6,10 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.Binomial.TrinomialMomentMatching
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Topology.Constructions.SumProd
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
@@ -89,7 +93,7 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory
 
-open scoped NNReal
+open scoped NNReal Topology
 
 /-- Weight of the down neighbour `m − 1` in the explicit stencil: `(v2 − e dx)/(2 dx²)`,
 the central-difference coefficient `Δt(σ²/(2 dx²) − ν/(2 dx))` in the matched variables
@@ -283,4 +287,189 @@ theorem fdWeight_expMoment {v2 e dx : ℝ} (hdx : dx ≠ 0) (a : ℝ) :
   field_simp
   ring
 
+/-- The limit of `sinh y / y` at `0` (from the derivative of `sinh`: `sinh' = cosh`,
+`cosh 0 = 1`). -/
+private theorem tendsto_sinh_div :
+    Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 1) := by
+  have h' : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 (Real.cosh 0)) := by
+    have h := hasDerivAt_iff_tendsto_slope.mp (Real.hasDerivAt_sinh 0)
+    refine h.congr' ?_
+    filter_upwards with y using by
+      rw [slope_def_module]
+      simp only [smul_eq_mul, Real.sinh_zero, sub_zero]
+      field_simp
+  simpa using h'
+
+/-- One-step consistency of the explicit scheme with the log-space Black–Scholes
+operator: discounted by the exact factor `e^{−rΔt}`, the step's exponential growth factor
+`(e^{−rΔt}·(1 + σ²Δt·(cosh(a·dx) − 1)/dx² + νΔt·sinh(a·dx)/dx) − 1)/Δt` tends, as
+`(Δt, dx) → (0, 0)` through positive time steps and non-zero spacings, to the
+Black–Scholes generator of the exponential `e^{a·x}`, `σ²a²/2 + νa − r` (with `ν` the
+log drift `r − σ²/2`). The continuum operator is the one `bs_pde_holds` verifies on the
+closed-form call. -/
+theorem tendsto_fdWeight_expMoment {r ν σ : ℝ} (a : ℝ) :
+    Filter.Tendsto
+      (fun p : ℝ × ℝ => (Real.exp (-r * p.1)
+          * (1 + σ ^ 2 * p.1 * (Real.cosh (a * p.2) - 1) / p.2 ^ 2
+            + ν * p.1 * Real.sinh (a * p.2) / p.2) - 1) / p.1)
+      (nhdsWithin (0, 0) {p : ℝ × ℝ | 0 < p.1 ∧ p.2 ≠ 0})
+      (nhds (σ ^ 2 * a ^ 2 / 2 + ν * a - r)) := by
+  have hseteq : {p : ℝ × ℝ | 0 < p.1 ∧ p.2 ≠ 0}
+      = (Set.Ioi (0 : ℝ)) ×ˢ ({0}ᶜ : Set ℝ) := by
+    ext p
+    simp [Set.mem_prod]
+  rw [hseteq, nhdsWithin_prod_eq]
+  have hLne : ∀ᶠ p : ℝ × ℝ in (𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ)),
+      p.1 ≠ 0 := by
+    have hsub : (Set.Ioi (0 : ℝ)) ×ˢ (Set.univ : Set ℝ) ⊆ {p : ℝ × ℝ | p.1 ≠ 0} := by
+      rintro ⟨q, d⟩ h
+      exact ne_of_gt (Set.mem_prod.mp h).1
+    exact Filter.eventually_of_mem
+      (Filter.prod_mem_prod (eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ)) (a := 0))
+        Filter.univ_mem) hsub
+  have hG : Filter.Tendsto (fun p : ℝ × ℝ => (Real.exp (-r * p.1) - 1) / p.1)
+      ((nhdsWithin (0 : ℝ) (Set.Ioi 0)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))) (𝓝 (-r)) := by
+    have hu : HasDerivAt (fun t : ℝ => -(t * r)) (-r) 0 := by
+      have h := ((hasDerivAt_id (0 : ℝ)).mul_const r).neg
+      rw [show (-(1 * (r : ℝ))) = (-r : ℝ) by ring] at h
+      exact h
+    have h2 : HasDerivAt (fun t : ℝ => Real.exp (-(r * t))) (-r) 0 := by
+      rw [show (fun t : ℝ => Real.exp (-(r * t)))
+          = (fun t : ℝ => Real.exp (-(t * r))) from by funext t; ring]
+      have hc : HasDerivAt (Real.exp ∘ (fun t : ℝ => -(t * r)))
+          (Real.exp (-(0 * (r : ℝ))) * (-r)) 0 :=
+        (Real.hasDerivAt_exp (-(0 * (r : ℝ)))).comp (0 : ℝ) hu
+      rw [show (-(0 * (r : ℝ)) : ℝ) = 0 by ring, Real.exp_zero, one_mul] at hc
+      exact hc
+    have hslope := hasDerivAt_iff_tendsto_slope.mp h2
+    have hfst : Filter.Tendsto (Prod.fst : ℝ × ℝ → ℝ)
+        ((𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))) (𝓝[≠] (0 : ℝ)) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within Prod.fst ?_ ?_
+      · exact (Filter.tendsto_fst).mono_right (nhdsWithin_le_nhds)
+      · exact hLne
+    refine (hslope.comp hfst).congr' ?_
+    filter_upwards [hLne] with p hp using by
+      simp only [Function.comp_apply, slope_def_module, smul_eq_mul, sub_zero]
+      rw [show (-(r * (0 : ℝ)) : ℝ) = 0 by ring, Real.exp_zero]
+      field_simp
+  have hH : Filter.Tendsto
+      (fun p : ℝ × ℝ => σ ^ 2 * (Real.cosh (a * p.2) - 1) / p.2 ^ 2
+        + ν * Real.sinh (a * p.2) / p.2)
+      ((𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ)))
+      (𝓝 (σ ^ 2 * (a ^ 2 / 2) + ν * a)) := by
+    have hC : Filter.Tendsto (fun d : ℝ => (Real.cosh (a * d) - 1) / d ^ 2) (𝓝[{0}ᶜ] 0)
+        (𝓝 (a ^ 2 / 2)) := by
+      rcases eq_or_ne a 0 with ha | ha
+      · subst ha
+        have hf : (fun d : ℝ => (Real.cosh (0 * d) - 1) / d ^ 2) = fun _ => 0 := by
+          funext d
+          simp
+        rw [hf]
+        simp
+      · have hkey : ∀ y : ℝ, Real.cosh y - 1 = 2 * Real.sinh (y / 2) ^ 2 := by
+          intro y
+          have hab : Real.exp (y / 2) * Real.exp (-(y / 2)) = 1 := by
+            rw [← Real.exp_add, show ((y : ℝ) / 2 + -(y / 2)) = 0 by ring, Real.exp_zero]
+          have hsq : Real.exp (y / 2) ^ 2 = Real.exp y := by
+            rw [show Real.exp (y / 2) ^ 2 = Real.exp (y / 2) * Real.exp (y / 2) by ring,
+              ← Real.exp_add, show ((y : ℝ) / 2 + y / 2) = y by ring]
+          have hsq' : Real.exp (-(y / 2)) ^ 2 = Real.exp (-(y : ℝ)) := by
+            rw [show Real.exp (-(y / 2)) ^ 2
+                = Real.exp (-(y / 2)) * Real.exp (-(y / 2)) by ring, ← Real.exp_add,
+              show (-(y / 2) + -(y / 2) : ℝ) = -(y : ℝ) by ring]
+          rw [Real.cosh_eq y, Real.sinh_eq (y / 2), ← hsq, ← hsq', sq]
+          linear_combination hab
+        have hmul2 : Filter.Tendsto (fun d : ℝ => a * d / 2) (𝓝[{0}ᶜ] 0) (𝓝[≠] 0) := by
+          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+            (fun d : ℝ => a * d / 2) ?_ ?_
+          · exact (by
+              have hc : Continuous fun d : ℝ => a * d / 2 := by continuity
+              have h := hc.tendsto (0 : ℝ)
+              rw [mul_zero, zero_div] at h
+              exact h.mono_left (nhdsWithin_le_nhds))
+          · filter_upwards [eventually_mem_nhdsWithin] with d hd using by
+              simp only [Set.mem_compl_singleton_iff] at hd
+              exact div_ne_zero (mul_ne_zero ha hd) (by norm_num)
+        have hrew : (fun d : ℝ => (Real.cosh (a * d) - 1) / d ^ 2)
+            = (fun d : ℝ => (a ^ 2 / 2) * (Real.sinh (a * d / 2) / (a * d / 2)) ^ 2) := by
+          funext d
+          rw [hkey (a * d)]
+          field_simp
+        rw [hrew]
+        exact (by simpa using ((tendsto_sinh_div.comp hmul2).pow 2).const_mul (a ^ 2 / 2))
+    have hS : Filter.Tendsto (fun d : ℝ => Real.sinh (a * d) / d) (𝓝[{0}ᶜ] 0) (𝓝 a) := by
+      rcases eq_or_ne a 0 with ha | ha
+      · subst ha
+        have hf : (fun d : ℝ => Real.sinh (0 * d) / d) = fun _ => 0 := by
+          funext d
+          simp
+        rw [hf]
+        simp
+      · have hmul : Filter.Tendsto (fun d : ℝ => a * d) (𝓝[{0}ᶜ] 0) (𝓝[≠] 0) := by
+          refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+            (fun d : ℝ => a * d) ?_ ?_
+          · exact (by
+              have hc : Continuous fun d : ℝ => a * d := by continuity
+              have h := hc.tendsto (0 : ℝ)
+              rw [mul_zero] at h
+              exact h.mono_left (nhdsWithin_le_nhds))
+          · filter_upwards [eventually_mem_nhdsWithin] with d hd using by
+              simp only [Set.mem_compl_singleton_iff] at hd
+              exact mul_ne_zero ha hd
+        have h1 : Filter.Tendsto (fun d : ℝ => a * (Real.sinh (a * d) / (a * d)))
+            (𝓝[{0}ᶜ] 0) (𝓝 a) := by
+          simpa using (tendsto_sinh_div.comp hmul).const_mul a
+        refine h1.congr' ?_
+        filter_upwards [eventually_mem_nhdsWithin] with d hd using by
+          simp only [Set.mem_compl_singleton_iff] at hd
+          field_simp
+    have hsnd : Filter.Tendsto (Prod.snd : ℝ × ℝ → ℝ)
+        ((𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))) (𝓝[≠] (0 : ℝ)) := by
+      have hsub : (Set.univ : Set ℝ) ×ˢ ({0}ᶜ : Set ℝ) ⊆ {p : ℝ × ℝ | p.2 ≠ 0} := by
+        rintro ⟨q, d⟩ h
+        exact Set.mem_prod.mp h |>.2
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within Prod.snd ?_ ?_
+      · exact (Filter.tendsto_snd).mono_right (nhdsWithin_le_nhds)
+      · exact Filter.eventually_of_mem
+          (Filter.prod_mem_prod Filter.univ_mem
+            (eventually_mem_nhdsWithin (s := {0}ᶜ) (a := 0))) hsub
+    have hHasm : Filter.Tendsto
+        (fun p : ℝ × ℝ => σ ^ 2 * ((fun d => (Real.cosh (a * d) - 1) / d ^ 2) ∘ Prod.snd) p
+          + ν * ((fun d => Real.sinh (a * d) / d) ∘ Prod.snd) p)
+        ((𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ)))
+        (𝓝 (σ ^ 2 * (a ^ 2 / 2) + ν * a)) :=
+      (hC.comp hsnd).const_mul (σ ^ 2) |>.add ((hS.comp hsnd).const_mul ν)
+    exact hHasm.congr' (by
+      show (fun p : ℝ × ℝ => σ ^ 2 * ((fun d => (Real.cosh (a * d) - 1) / d ^ 2) ∘ Prod.snd) p
+            + ν * ((fun d => Real.sinh (a * d) / d) ∘ Prod.snd) p)
+          =ᶠ[(𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))]
+          (fun p : ℝ × ℝ => σ ^ 2 * (Real.cosh (a * p.2) - 1) / p.2 ^ 2
+            + ν * Real.sinh (a * p.2) / p.2)
+      filter_upwards with p using by
+        simp only [Function.comp_apply]
+        ring)
+  have hexp : Filter.Tendsto (fun p : ℝ × ℝ => Real.exp (-r * p.1))
+      ((𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))) (𝓝 1) := by
+    have h := (by
+      continuity : Continuous fun p : ℝ × ℝ => Real.exp (-r * p.1)).tendsto (0, 0)
+    have h1 : Real.exp (-r * (0, 0).1) = (1 : ℝ) := by
+      rw [show ((0 : ℝ), 0).1 = (0 : ℝ) from rfl, mul_zero, Real.exp_zero]
+    rw [h1] at h
+    exact h.mono_left ((Filter.prod_mono (nhdsWithin_le_nhds (a := (0 : ℝ))
+      (s := Set.Ioi (0 : ℝ))) (nhdsWithin_le_nhds (a := (0 : ℝ))
+      (s := ({0}ᶜ : Set ℝ)))).trans (le_of_eq nhds_prod_eq.symm))
+  have hcongr :
+      (fun p : ℝ × ℝ => (Real.exp (-r * p.1)
+          * (1 + σ ^ 2 * p.1 * (Real.cosh (a * p.2) - 1) / p.2 ^ 2
+            + ν * p.1 * Real.sinh (a * p.2) / p.2) - 1) / p.1)
+        =ᶠ[(𝓝[(Set.Ioi (0 : ℝ))] (0 : ℝ)) ×ˢ (𝓝[{0}ᶜ] (0 : ℝ))]
+        (fun p : ℝ × ℝ => (Real.exp (-r * p.1) - 1) / p.1
+          + Real.exp (-r * p.1) * (σ ^ 2 * (Real.cosh (a * p.2) - 1) / p.2 ^ 2
+            + ν * Real.sinh (a * p.2) / p.2)) := by
+    filter_upwards [hLne] with p hp using by
+      rw [div_eq_iff hp, add_mul, div_mul_cancel₀ _ hp]
+      ring
+  rw [show (σ ^ 2 * a ^ 2 / 2 + ν * a - r : ℝ)
+      = -r + (1 : ℝ) * (σ ^ 2 * (a ^ 2 / 2) + ν * a) from by ring]
+  exact (hG.add (hexp.mul hH)).congr' hcongr.symm
 end MathFin
