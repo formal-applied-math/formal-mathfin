@@ -139,7 +139,7 @@ def file_chain(graph: dict[str, Iterable[str]], folder: str) -> tuple[str, ...]:
     inside = {m: [i for i in graph[m] if i in mods] for m in mods}
     stem = {m: m.removeprefix(folder + ".") for m in mods}
     depth: dict[str, int] = {}
-    for root in mods:
+    for root in sorted(mods):
         stack, onstack = [(root, False)], set()
         while stack:
             m, done = stack.pop()
