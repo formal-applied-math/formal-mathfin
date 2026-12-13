@@ -225,4 +225,99 @@ theorem coefficientsEmp_tendsto_ae
   exact Filter.Eventually.mono hev fun n hn ↦ (hcoeff n hn).symm
   exact hunit
 
+/-- The inner product of two `L2` representatives is the integral of the pointwise
+product. -/
+private theorem inner_toLp_eq_integral {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    inner ℝ ((hf.toLp f)) ((hg.toLp g)) = ∫ ω, f ω * g ω ∂P := by
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
+  simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
+  exact mul_comm (g ω) (f ω)
+
+section Bridge
+
+variable (P φ)
+
+/-- The regression space spanned by the basis functions in `Lp ℝ 2 P`. -/
+noncomputable def basisSubmodule (hφ : ∀ i, MemLp (φ i) 2 P) : Submodule ℝ (Lp ℝ 2 P) :=
+  Submodule.span ℝ (Set.range fun i : Fin d ↦ (hφ i).toLp (φ i))
+
+variable {P φ}
+
+/-- The normal equations: the population Gram matrix applied to the population
+coefficients recovers the cross vector. -/
+private theorem mulVec_coefficientsP (hunit : IsUnit ((gramP P φ).det)) :
+    (gramP P φ) *ᵥ coefficientsP P φ u = crossP P φ u := by
+  have hinvertible : Invertible (gramP P φ) := Matrix.invertibleOfIsUnitDet _ hunit
+  rw [coefficientsP, Matrix.mulVec_mulVec, Matrix.mul_inv_of_invertible, Matrix.one_mulVec]
+
+/-- **The population fit is the `L2` projection.** The linear combination of the basis
+functions with the population least-squares coefficients is an orthogonal-projection
+representative of the target onto the span of the basis. -/
+theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
+    (hu : MemLp u 2 P) (hunit : IsUnit ((gramP P φ).det))
+    [(basisSubmodule P φ hφ).HasOrthogonalProjection] :
+    fitted φ (coefficientsP P φ u) =ᵐ[P]
+      ((basisSubmodule P φ hφ).starProjection (hu.toLp u) : Ω → ℝ) := by
+  classical
+  have hmem : ∀ j : Fin d, ((hφ j).toLp (φ j)) ∈ basisSubmodule P φ hφ :=
+    fun j ↦ Submodule.subset_span (Set.mem_range_self j)
+  set W : Lp ℝ 2 P := ∑ j, (coefficientsP P φ u) j • ((hφ j).toLp (φ j)) with hW
+  have hinnerW : ∀ j : Fin d,
+      inner ℝ ((hφ j).toLp (φ j)) W = (gramP P φ *ᵥ coefficientsP P φ u) j := by
+    intro j
+    rw [hW, inner_sum Finset.univ, Matrix.mulVec, dotProduct]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [inner_smul_right_eq_smul, smul_eq_mul, mul_comm,
+      inner_toLp_eq_integral (hφ j) (hφ k), gramP, Matrix.of_apply]
+  have hnormal := mulVec_coefficientsP (u := u) hunit
+  have horth : ∀ j : Fin d, inner ℝ ((hu.toLp u) - W) ((hφ j).toLp (φ j)) = 0 := by
+    intro j
+    rw [inner_sub_left, inner_toLp_eq_integral hu (hφ j), real_inner_comm (y := W), hinnerW j,
+      hnormal, crossP, sub_eq_zero]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ mul_comm (u ω) (φ j ω))
+  have hinnerV : ∀ v ∈ basisSubmodule P φ hφ, inner ℝ (hu.toLp u - W) v = 0 := by
+    intro v hv
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (R := ℝ) (α := Fin d)).mp hv
+    rw [← hc, inner_sum]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    rw [inner_smul_right_eq_smul, smul_eq_mul, horth j, mul_zero]
+  have hinnerSP : ∀ v ∈ basisSubmodule P φ hφ,
+      inner ℝ ((basisSubmodule P φ hφ).starProjection (hu.toLp u) - W) v = 0 := by
+    intro v hv
+    have h1 : inner ℝ (hu.toLp u - (basisSubmodule P φ hφ).starProjection (hu.toLp u)) v = 0 :=
+      Submodule.starProjection_inner_eq_zero (hu.toLp u) v hv
+    have key : (hu.toLp u - W) - (hu.toLp u -
+        (basisSubmodule P φ hφ).starProjection (hu.toLp u)) =
+        (basisSubmodule P φ hφ).starProjection (hu.toLp u) - W := by abel
+    rw [← key, inner_sub_left, hinnerV v hv, h1, sub_zero]
+  have hzero : (basisSubmodule P φ hφ).starProjection (hu.toLp u) = W := by
+    have hsp : (basisSubmodule P φ hφ).starProjection (hu.toLp u) ∈
+        basisSubmodule P φ hφ := (basisSubmodule P φ hφ).starProjection_apply_mem _
+    have hysub : (basisSubmodule P φ hφ).starProjection (hu.toLp u) - W ∈
+        basisSubmodule P φ hφ :=
+      Submodule.sub_mem _ hsp
+        (Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ (hmem j))
+    have hself := hinnerSP _ hysub
+    rw [inner_self_eq_zero, sub_eq_zero] at hself
+    exact hself
+  have hpts2 : ∀ᵐ ω ∂P, ∀ j : Fin d,
+      ⇑((coefficientsP P φ u) j • ((hφ j).toLp (φ j))) ω =
+        (coefficientsP P φ u) j * φ j ω := by
+    refine ae_all_iff.2 fun j ↦ ((Lp.coeFn_smul _ _).trans ?_)
+    filter_upwards [(hφ j).coeFn_toLp] with ω hp
+    rw [Pi.smul_apply, hp, smul_eq_mul]
+  rw [hzero]
+  have hcoe : ⇑W =ᵐ[P] fitted φ (coefficientsP P φ u) := by
+    rw [hW]
+    refine (Lp.coeFn_finsetSum Finset.univ
+      (fun j : Fin d ↦ (coefficientsP P φ u) j • ((hφ j).toLp (φ j)))).trans ?_
+    filter_upwards [hpts2] with ω hp
+    rw [fitted, Finset.sum_apply]
+    exact Finset.sum_congr rfl fun j _ ↦ hp j
+  exact hcoe.symm
+
+end Bridge
+
 end MathFin.LongstaffSchwartz
