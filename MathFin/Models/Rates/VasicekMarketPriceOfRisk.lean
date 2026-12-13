@@ -28,6 +28,9 @@ has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
 
 ## Main results
 
+* `vasicekKernelLp_integral_sq`: the kernel's `L²`-element square integral is the
+  unit-volatility short-rate variance, `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T`.
+* `norm_vasicekKernelLp_sq`: the same fact as the `L²`-norm square of the kernel element.
 * `vasicekSDEMean_physical_eq_riskAdjusted`: an algebraic identity of closed forms
   (`κ ≠ 0`): `vasicekSDEMean` at level `θ` equals `vasicekSDEMean` at the risk-adjusted level
   `θ − λσ/κ` plus `λσ·B(T)`; the analogue of `bsTerminal_physical_eq_riskNeutral`.
@@ -106,11 +109,19 @@ lemma integral_vasicekKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
   rw [vasicekKernelLp, hu]
 
 /-- `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T` for the `L²` element of the kernel. -/
-private lemma vasicekKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+theorem vasicekKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
     ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (vasicekKernelLp κ hκ.le T u) ^ 2
       = vasicekSDEVariance 1 κ T := by
   rw [vasicekSDEVariance, one_pow, one_mul, ← vasicekKernel_integral_sq κ hκ.ne' T]
   exact (vasicekKernel_memLp κ hκ.le T).integral_sq_toLp
+
+/-- The `L²`-norm square of the Vasicek kernel element is the unit-volatility short-rate
+variance: `‖e^{−κ(T−·)}‖²₂ = vasicekSDEVariance 1 κ T`, the variance the kernel's Wiener
+integral carries. -/
+theorem norm_vasicekKernelLp_sq (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
+    ‖(vasicekKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
+      = vasicekSDEVariance 1 κ (t : ℝ) :=
+  lp_two_norm_sq _ ▸ vasicekKernelLp_integral_sq hκ t
 
 /-! ### The short rate and the bond under the Girsanov measure -/
 
