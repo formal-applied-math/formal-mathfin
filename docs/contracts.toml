@@ -940,7 +940,7 @@ status = ["W", "H"]
 lean = ["MathFin.Contracts.treasuryRecoveryBond"]
 library = ["MathFin.survivalFromIntensity", "MathFin.Contracts.value_treasuryRecoveryBond", "MathFin.Contracts.value_treasuryRecoveryAtDefault", "MathFin.Contracts.value_treasuryRecoveryBond_coxDefaultTime"]
 modules = ["MathFin.Models.Credit.HazardBootstrap", "MathFin.Models.Credit.Recovery"]
-have = "`survivalFromIntensity`, `HazardBootstrap`, `value_treasuryRecoveryBond` (the treasury recovery, paid at maturity, worth `D(T)(R + (1 − R)S(T))`; the at-default timing is proven value-equal for a discount curve nonzero on `[0, T]`, `value_treasuryRecoveryBond_coxDefaultTime`; for a constant payment the timing gap is `ρ·E[(D(τ)−D(T))·1{τ≤T}]` (`value_scale_cdsProtectionAtDefault_sub_pay`), which the treasury per-path scale closes"
+have = "`survivalFromIntensity`, `HazardBootstrap`, `value_treasuryRecoveryBond` (the treasury recovery, paid at maturity, worth `D(T)(R + (1 − R)S(T))`), `value_treasuryRecoveryAtDefault` (paying that recovery at the default time has the same value, for a discount curve nonzero on `[0, T]`), `value_treasuryRecoveryBond_coxDefaultTime` (the value under the Cox default time). For a constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ)−D(T))·1{τ≤T}]` (`value_scale_cdsProtectionAtDefault_sub_pay`), which the treasury recovery's per-path scale closes"
 targets = "spread = ∫λ under independence; the recovery conventions (market value, face value, treasury)"
 nodes = ["def:hazard-survival", "thm:intensity-default-model"]
 
