@@ -602,7 +602,7 @@ theorem schwartzSmithLogSpotMean_eq_integral (hB₁ : IsPreBrownianReal B₁ μ)
 `schwartzSmithLogSpotMean` is `ν − κχ₀e^{−κt}` at every `t ∈ ℝ`, by pure calculus — no
 `ℝ≥0` plumbing and no model hypotheses. At `t ≥ 0` that closed form is the mean of the log
 spot (`schwartzSmithLogSpotMean_eq_integral`), so there the statement reads the drift of
-`t ↦ 𝔼[ln S_t]` in the Gibson–Schwartz form `ν − δ_t` with `δ_t := κχ_t`. The change of
+`t ↦ 𝔼[ln S_t]` in the Gibson–Schwartz form `ν − 𝔼[δ_t] = ν − κ𝔼[χ_t]` with `δ_t := κχ_t`. The change of
 variables itself, `ξ_t = ln S_t − χ_t`, holds by `schwartzSmithLogSpot`. -/
 theorem schwartzSmithGsDrift {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
     HasDerivAt (schwartzSmithLogSpotMean κ x₀ ξ₀ ν)
