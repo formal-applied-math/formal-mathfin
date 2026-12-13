@@ -684,10 +684,10 @@
     },
     "mf-american-put-boundary-expiry-limit": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-12",
-      "elapsed_s": 2.7,
-      "input_hash": "2e7325439e4e4b4942a97695c65f1865040ee0a23a45d51860465974dcfe3822",
-      "verified_at_commit": "5a00d216"
+      "date": "2026-12-13",
+      "elapsed_s": 2.4,
+      "input_hash": "2cf13fd763e3c5afa27ad602807c618d590c6df3083dcba6f66ddc2676cd8685",
+      "verified_at_commit": "6c1fe450"
     },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
@@ -712,10 +712,10 @@
     },
     "mf-american-put-log-boundary-convex": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-12",
-      "elapsed_s": 2.4,
-      "input_hash": "599054ebf6f2ca569217a7ef0b153e0b9798f5b68a7706ebf760d4f241e26427",
-      "verified_at_commit": "5a00d216"
+      "date": "2026-12-13",
+      "elapsed_s": 2.7,
+      "input_hash": "884da175651bf738a5a753a598592704eb38b26f5384e1e68043c6508ea7244f",
+      "verified_at_commit": "6c1fe450"
     },
     "mf-american-put-optimal-rule-stopped-martingale": {
       "benchmark_file": "american_options.json",
@@ -740,10 +740,10 @@
     },
     "mf-american-put-stock-boundary-strict-convex": {
       "benchmark_file": "american_options.json",
-      "date": "2026-12-12",
-      "elapsed_s": 2.4,
-      "input_hash": "ae2574fefd752adde8b1a5a2206a549f57a16577777357b7365ba4602021c5e6",
-      "verified_at_commit": "5a00d216"
+      "date": "2026-12-13",
+      "elapsed_s": 2.5,
+      "input_hash": "735517d09b73857cdb7d75dfcdfd574030910c7a7c2574fbba65274ee4c8407a",
+      "verified_at_commit": "6c1fe450"
     },
     "mf-american-sampled-value-snell-envelope": {
       "benchmark_file": "american_options.json",
@@ -5560,6 +5560,13 @@
       "elapsed_s": 2.2,
       "input_hash": "9594f592fa5764ab6555702b96c62cace5bcd034fe240d9b90567a97f0754e97",
       "verified_at_commit": "5a0ae0b"
+    },
+    "mf-perpetual-american-put": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-13",
+      "elapsed_s": 3.0,
+      "input_hash": "6beb3382ebbd4698000f0f4e88a061637b2711d8b482fa794d22aca0d0db5276",
+      "verified_at_commit": "aba3ce0c"
     },
     "mf-phi-le-one": {
       "benchmark_file": "black_scholes.json",

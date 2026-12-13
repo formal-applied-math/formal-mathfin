@@ -928,6 +928,7 @@ public import MathFin.Models.Credit.DefaultTimeAccrual
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 public import MathFin.Models.BlackScholes.American.Stopping.Value.AEHorizonValue
+public import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 public import MathFin.Models.BlackScholes.American.Stopping.UsualFiltration.AugmentedValue
 public import MathFin.Models.BlackScholes.American.Stopping.Localization.LocalPriceIto
 -- The American put exercise boundary tends to the strike at expiry

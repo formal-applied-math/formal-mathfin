@@ -62,6 +62,28 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The perpetual American put in closed form (2026-12-13)
+
+One `full` entry in `benchmarks/american_options.json`, `mf-perpetual-american-put`. The perpetual
+value `brownianPerpetualPut` is the supremum over all stopping times of the usual Brownian
+filtration, finite or not (`τ = ∞` earns nothing), of the expected discounted put payoff
+(`perpetualPutValue`); it equals the supremum over horizons of the finite-horizon value
+(`perpetualPutValue_eq_iSup`, by dominated convergence at `τ ∧ n`). For `r > 0`, `0 ≤ q ≤ r` and
+`σ > 0` it equals `K − S` at or below `S* = K m/(1 + m)` and `(K − S*)(S/S*)^{−m}` above it, with
+`m` the positive root of `m² + (h + 1 − k)m − k = 0`, `k = 2r/σ²`, `h = 2q/σ²`
+(`brownianPerpetualPut_eq`). The upper bound is the existing stationary cap, which bounds the
+finite-horizon value at every horizon (`canonicalPrice_le_stationaryPutCap`); the lower bound
+exercises at the first time the price reaches `S*`, capped at the horizon, through optional
+sampling of the Wald exponential `e^{−rt}S_t^{−m}` (`firstContactBound_le_canonicalPrice`). Above
+`S*` the value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), so `S*` is the
+exercise boundary. The free-boundary conditions hold: smooth pasting `V'(S*) = −1`
+(`brownianPerpetualPut_hasDerivAt_boundary`), and above `S*` the value is smooth and solves
+`½σ²S²V'' + (r − q)SV' − rV = 0` (`brownianPerpetualPut_contDiffAt`, `brownianPerpetualPut_ode`),
+all derived from the closed form. The first time `τ*` the price is at or below `S*` is a
+stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownianPerpetualPut_attained`): it is an optimal
+exercise time. `q > r` is not covered. See
+[`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

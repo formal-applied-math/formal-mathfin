@@ -149,6 +149,7 @@ import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
+import MathFin.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
@@ -1625,8 +1626,29 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
   0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
   tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
-  the early-exercise premium decomposition and the perpetual case are not proved. -/)]
+  the early-exercise premium decomposition is not proved, and the perpetual case is
+  `thm:perpetual-american`. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
+
+attribute [blueprint "thm:perpetual-american"
+  (title := "Perpetual American option")
+  (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
+  (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
+  $0 \le q \le r$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
+  all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
+  (`brownianPerpetualPut`), is $K - S$ for $0 < S \le S^*$ and $(K - S^*)(S/S^*)^{-m}$ for $S > S^*$.
+  Here $m$ is the positive root of $m^2 + (h + 1 - k)m - k = 0$ with $k = 2r/\sigma^2$,
+  $h = 2q/\sigma^2$, and the exercise boundary is the constant $S^* = Km/(1+m)$: above it the
+  value is strictly above the payoff (`payoff_lt_brownianPerpetualPut`), and the first time the
+  price is at or below $S^*$ is an optimal exercise time: a stopping time at which the expected
+  discounted payoff is the value (`brownianPerpetualPut_attained`). The value satisfies
+  smooth pasting, $V'(S^*) = -1$, and above $S^*$ it is smooth and solves the stationary
+  equation $\tfrac12\sigma^2S^2V'' + (r - q)SV' - rV = 0$. The value over stopping times is the
+  supremum over horizons of the finite-horizon value (dominated convergence at $\tau \wedge n$);
+  the upper bound is the stationary cap at every horizon, and the lower bound exercises at the
+  first time the price reaches $S^*$, through optional sampling of the Wald exponential
+  $e^{-rt}S_t^{-m}$. Dividend yields $q > r$ are not covered. -/)]
+  MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")

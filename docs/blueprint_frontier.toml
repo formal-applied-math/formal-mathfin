@@ -59,14 +59,6 @@ area = "valuation/jumps"
 family = "jumps"
 
 [[node]]
-label = "thm:perpetual-american"
-title = "Perpetual American option"
-statement = "The perpetual American option in the Black–Scholes model has a closed-form value and an optimal exercise boundary at a constant level of the asset price."
-uses = ["thm:snell-envelope", "thm:bs-pde"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:two-asset-option-formulas"
 title = "Stulz and Heynen–Kat two-asset formulas"
 statement = "For two correlated lognormal assets, the Stulz price of the call on the maximum and the Heynen–Kat price of the two-asset barrier option equal the discounted expected payoff, for every strike and every correlation."

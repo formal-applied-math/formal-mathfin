@@ -669,8 +669,10 @@ name = "Perpetual American put"
 class = "exercise"
 pays = "(K − S_τ)⁺, τ < ∞"
 status = ["X"]
-targets = "K − S* (S/S*)^{−2r/σ²}"
-nodes = ["frontier:thm:perpetual-american"]
+library = ["MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_attained", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_hasDerivAt_boundary", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_contDiffAt", "MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_ode"]
+have = "`brownianPerpetualPut_eq`: the supremum over all stopping times of the discounted put payoff, in closed form for 0 ≤ q ≤ r, attained at the first hitting time of S*, with smooth pasting and the stationary equation"
+targets = "(K − S*)(S/S*)^{−m}, with S* = Km/(1+m) and m = 2r/σ² when q = 0"
+nodes = ["thm:perpetual-american"]
 
 [[contract]]
 n = 51
