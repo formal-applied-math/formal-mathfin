@@ -3412,6 +3412,13 @@
       "input_hash": "e3a6ddfa982243ccb2ff702d2ce82e9c3ffa7ccd1c6804722071c60ed8e2fb30",
       "verified_at_commit": "e6bfa02"
     },
+    "mf-explicit-finite-differences": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-12-13",
+      "elapsed_s": 4.0,
+      "input_hash": "550edb89026913d7106db9b2c12f03047c839293063af080842d33eb07a65f2f",
+      "verified_at_commit": "bb43f0b"
+    },
     "mf-first-to-default-spread": {
       "benchmark_file": "credit.json",
       "date": "2026-12-05",
