@@ -7608,9 +7608,9 @@
     "sc-ito-process-local-martingale-iff-zero-drift": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-13",
-      "elapsed_s": 2.3,
-      "input_hash": "3b73133d6b357840ff197223edb777ddcdc3e20846801d5b79befd03383b32f7",
-      "verified_at_commit": "b3d0715"
+      "elapsed_s": 3.5,
+      "input_hash": "804edec7ab8bca6001bcc0bf7b97e94f957149538c0aefbde7c3b249b1b8c978",
+      "verified_at_commit": "215cfa0"
     },
     "sc-ito-product-rule": {
       "benchmark_file": "stochastic_calculus.json",
@@ -7706,9 +7706,9 @@
     "sc-local-martingale-iff-zero-drift": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-13",
-      "elapsed_s": 1.9,
-      "input_hash": "6cd8b420280a1ff62e231fdf4ca017e80e6798452774019f934150198945269f",
-      "verified_at_commit": "b3d0715"
+      "elapsed_s": 2.7,
+      "input_hash": "a5dd0ea2f1005d4a61de46c71e458a812f7fdc21b9c205091783e9f250b4dd2b",
+      "verified_at_commit": "215cfa0"
     },
     "sc-memlp-ito-simple-process": {
       "benchmark_file": "stochastic_calculus.json",
