@@ -3846,6 +3846,13 @@
       "input_hash": "e7c90d0f749d274b2871ec457803dab6bd89efeffc813a0a1b5ec1a7d90075c2",
       "verified_at_commit": "365854f"
     },
+    "mf-gsr-bond-price-n-piece": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-13",
+      "elapsed_s": 4.1,
+      "input_hash": "2488fc6730ff15af16114091c386d0f27f50bab85d38c2b6f05e244e09a61266",
+      "verified_at_commit": "9170c7b"
+    },
     "mf-gsr-two-piece-bond-price": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-05",
