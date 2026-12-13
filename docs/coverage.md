@@ -5912,9 +5912,11 @@ normal-equation coefficients (`LongstaffSchwartz.coefficientsEmp_tendsto_ae`); t
 fit is the `L2` projection of the target onto the span of the basis
 (`LongstaffSchwartz.fitted_coefficientsP_eq_starProjection`); and the fitted value built from
 the empirical coefficients converges in `L2` almost surely to the fitted value built from the
-population coefficients, hence to the `LongstaffSchwartz.regression` object the policy
-recursion consumes (`LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`,
-`LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`).
+population coefficients, and, when the basis functions are measurable at the decision date,
+to the `LongstaffSchwartz.regression` object the policy recursion consumes
+(`LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`,
+`LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`; the latter needs the finite-measure
+hypothesis the statement carries).
 The statement is one decision date: the backward coupling of sample errors across dates,
 regression on in-the-money paths only, the joint limit in the basis size, stopping-time or
 payoff convergence and a concrete Markov-state instance are not proved and stay open under
