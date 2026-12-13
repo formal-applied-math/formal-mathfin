@@ -37,7 +37,8 @@ generalizes by one induction over the breakpoint list:
 
 * `GsrVolSpec`: the breakpoint-list hypothesis object (length pairing, strict increase,
   positivity).
-* `gsrSigmaN`, `gsrKernelN`, `gsrShortKernelN`: the n-piece volatility and the two kernels.
+* `gsrSigmaN`, `gsrKernelN`, `gsrShortKernelN`: the n-piece volatility and the two kernels;
+  `gsrKernelNLp`, `gsrShortKernelNLp`: the kernels as `L²` elements of their time window.
 * `gsrBondVN`, `gsrShortRateVN`: the closed-form variances over a window, as recursions over the
   breakpoint list.
 * `gsrIntegratedRateN`, `gsrShortRateN`, `gsrBondAN`: the integrated rate, the short rate and the
@@ -239,7 +240,11 @@ private lemma gsrKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 < κ) (σ ts : Lis
 /-- **The `n`-piece closed-form bond variance over a window `(a, T]`**: the sum over the
 volatility pieces of `σᵢ²·(F(mᵢ) − F(mᵢ₋₁))`, `F = vasicekIntegratedKernelSqAntideriv κ T` the
 antiderivative of `g²`, the window's left end sliding over `max a t` at each breakpoint — a piece
-entirely left of `a` contributes nothing. -/
+entirely left of `a` contributes nothing. Read the value only under `∀ t ∈ ts, t ≤ T`: a
+breakpoint above the horizon makes the recursion junk (it can be negative, unlike the true
+variance); the window theorems carry that hypothesis. The short-side closed form
+`gsrShortRateVN` needs no such window condition — its `min` slide absorbs a breakpoint beyond
+the window. -/
 noncomputable def gsrBondVN (κ T : ℝ) : ℝ → List ℝ → List ℝ → ℝ
   | a, [σ], [] => σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T T
       - vasicekIntegratedKernelSqAntideriv κ T a)
@@ -872,8 +877,12 @@ expectation `bondPrice` of the n-piece discount factor) is worth
 
   `P(0, T₀)·k·Φ(−d₂) − P(0, T₁)·Φ(−d₁)`,   `d₁ = bsd1 F k 0 s 1`,   `d₂ = bsd2 F k 0 s 1`,
 
-with `P(0, T) = zeroCurve` the bond prices of the model (`gsrBondPriceN_eq`, at `t = 0`), the
-bond `A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `r_{T₀}` Gaussian under the
+with forward price `F = P(0, T₁)/P(0, T₀)` and `s = B(T₁ − T₀)·sd(r_{T₀})`
+(`vasicekBondB κ (T₁ − T₀)·√(gsrShortRateVN κ T₀ 0 σ ts)`); `P(0, T) = zeroCurve` are the bond
+prices of the model, whose closed form `gsrBondPriceN_eq` needs every breakpoint at or below the
+horizon in question — the put's `hhi` gives it at `T₁`, while a breakpoint in `(T₀, T₁]` leaves
+the `T₀` price in its conditional-expectation form. Then the bond
+`A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `r_{T₀}` Gaussian under the
 `T₀`-forward measure with variance `gsrShortRateVN κ T₀ 0 σ ts`
 (`gsrShortRateN_hasLaw_forwardMeasure`), so `value_bondPut_wiener` prices the put as a Black put.
 The measure is read as the pricing measure. -/
