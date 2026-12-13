@@ -24,9 +24,10 @@ expectations with sample means over simulated paths. This module takes that step
 basis of square-integrable basis functions and an i.i.d. ensemble of paths drawn from the
 population measure, the empirical least-squares coefficients (the solution of the sample normal
 equations) converge almost surely to the population coefficients when the population Gram
-matrix is invertible, and the fitted continuation value converges in `L2` to the population
-regression object the policy machinery consumes, the latter at a decision date whose
-filtration measures the basis functions, on a finite measure space.
+matrix is invertible, and the fitted continuation value converges in `L2`, off a null event
+of the ensemble, to the population regression object the policy machinery consumes, the
+latter at a decision date whose filtration measures the basis functions, on a finite measure
+space.
 
 The statement is one decision date. Nothing couples the dates: the backward recursion's sample
 error propagation, regression on in-the-money paths only, and the joint limit in the basis size
