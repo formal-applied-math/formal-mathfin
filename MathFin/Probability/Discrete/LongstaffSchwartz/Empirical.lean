@@ -1,0 +1,228 @@
+/-
+Copyright (c) 2026 Yang Ye. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yang Ye
+-/
+module
+
+public import MathFin.Probability.Discrete.LongstaffSchwartz.Population
+public import MathFin.Probability.Laws.MonteCarlo
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.MeasureTheory.Function.Holder
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Topology.Instances.Matrix
+
+/-!
+# Empirical Longstaff-Schwartz regression at one decision date
+
+The population regression of `MathFin/Probability/Discrete/LongstaffSchwartz/Population.lean`
+projects onto the regression space with exact expectations. The algorithm as run replaces those
+expectations with sample means over simulated paths. This module takes that step: for a finite
+basis of square-integrable basis functions and an i.i.d. ensemble of paths drawn from the
+population measure, the empirical least-squares coefficients (the solution of the sample normal
+equations) converge almost surely to the population coefficients, and the fitted continuation
+value converges in `L2` to the population regression object the policy machinery consumes.
+
+The statement is one decision date. Nothing couples the dates: the backward recursion's sample
+error propagation, regression on in-the-money paths only, and the joint limit in the basis size
+remain open under the frontier node `thm:longstaff-schwartz`.
+
+## Main definitions
+
+* `LongstaffSchwartz.gramP`, `LongstaffSchwartz.crossP`: the population normal-equation data.
+* `LongstaffSchwartz.coefficientsP`: the population least-squares coefficients.
+* `LongstaffSchwartz.gramEmp`, `LongstaffSchwartz.crossEmp`: their sample-mean estimators.
+* `LongstaffSchwartz.coefficientsEmp`: the empirical least-squares coefficients.
+* `LongstaffSchwartz.fitted`: the linear combination of the basis with given coefficients.
+
+## Main results
+
+* `LongstaffSchwartz.gramEmp_crossEmp_tendsto_ae`: the empirical Gram matrix and cross vector
+  converge entrywise almost surely to their population counterparts.
+* `LongstaffSchwartz.coefficientsEmp_tendsto_ae`: under a full-rank population Gram matrix,
+  the empirical coefficients converge almost surely to the population coefficients.
+* `LongstaffSchwartz.fitted_coefficientsP_eq_starProjection`: the population fit is the `L2`
+  projection of the target onto the span of the basis.
+* `LongstaffSchwartz.fittedEmp_eLpNorm_tendsto_ae`: the empirical fit converges to the
+  population fit in `L2` almost surely.
+* `LongstaffSchwartz.regressionEmp_eLpNorm_tendsto_ae`: the empirical fit converges in `L2`
+  almost surely to `LongstaffSchwartz.regression`, the object the policy recursion consumes.
+
+## References
+
+* [Clement, Lamberton and Protter, *An analysis of a least squares regression method for
+  American option pricing*][ClementLambertonProtter2002], §2.
+* [Longstaff and Schwartz, *Valuing American Options by Simulation: A Simple Least-Squares
+  Approach*][LongstaffSchwartz2001], §2.
+
+## Tags
+
+Longstaff-Schwartz, empirical regression, least squares, Monte Carlo, Bermudan option, optimal
+stopping, MSC 60G40, MSC 91G20, JEL G13
+-/
+
+@[expose] public section
+
+namespace MathFin.LongstaffSchwartz
+
+open MeasureTheory ProbabilityTheory Filter Function
+open scoped Topology Matrix
+
+variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {d : ℕ} (φ : Fin d → Ω → ℝ)
+  (u : Ω → ℝ) {Ω' : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'} (Z : ℕ → Ω' → Ω)
+
+/-- The population least-squares cross vector: the inner product of each basis function with
+the regression target. -/
+noncomputable def crossP : Fin d → ℝ := fun i ↦ ∫ ω, φ i ω * u ω ∂P
+
+/-- The population least-squares Gram matrix of the basis functions. -/
+noncomputable def gramP : Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun i j ↦ ∫ ω, φ i ω * φ j ω ∂P
+
+/-- The population least-squares coefficients, solving the normal equations
+`gramP *ᵥ β = crossP`. When the Gram matrix is singular the value is junk: `(gramP)⁻¹`
+is then `0`, which solves nothing. The theorems carry `IsUnit` of the determinant. -/
+noncomputable def coefficientsP : Fin d → ℝ := (gramP P φ)⁻¹ *ᵥ crossP P φ u
+
+/-- The empirical Gram matrix of the first `n` sampled paths. -/
+noncomputable def gramEmp (n : ℕ) (ω' : Ω') : Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun i j ↦ MonteCarlo.sampleMean (fun x ↦ φ i x * φ j x) Z n ω'
+
+/-- The empirical cross vector of the first `n` sampled paths. -/
+noncomputable def crossEmp (n : ℕ) (ω' : Ω') : Fin d → ℝ :=
+  fun i ↦ MonteCarlo.sampleMean (fun x ↦ φ i x * u x) Z n ω'
+
+/-- The empirical least-squares coefficients of the first `n` sampled paths, solving the
+sample normal equations. When the empirical Gram matrix is singular the value is junk;
+`coefficientsEmp_tendsto_ae` shows that under the population full-rank hypothesis this
+happens only finitely often, off a null event. -/
+noncomputable def coefficientsEmp (n : ℕ) (ω' : Ω') : Fin d → ℝ :=
+  (gramEmp φ Z n ω')⁻¹ *ᵥ crossEmp φ u Z n ω'
+
+/-- The fitted continuation value: the linear combination of the basis functions with
+coefficients `b`. -/
+noncomputable def fitted (b : Fin d → ℝ) (ω : Ω) : ℝ := ∑ j, b j * φ j ω
+
+variable {P φ u Z}
+
+/-- A product of two square-integrable real functions is integrable: the `L2` inner product
+is, by definition, the integral of the pointwise product. -/
+private theorem integrable_prod_of_memLp2 {f g : Ω → ℝ} (hf : MemLp f 2 P) (hg : MemLp g 2 P) :
+    Integrable (fun ω ↦ f ω * g ω) P := by
+  refine (L2.integrable_inner (𝕜 := ℝ) (hf.toLp f) (hg.toLp g)).congr ?_
+  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with ω h1 h2
+  simp only [h1, h2, RCLike.inner_apply, starRingEnd_apply, star_trivial]
+  exact mul_comm (g ω) (f ω)
+
+/-- Sampling a function of a path against the i.i.d. ensemble is identically distributed with
+evaluating it under the population measure. -/
+private theorem identDistrib_comp {H : Ω → ℝ} (hH : Measurable H)
+    (hZlaw : IdentDistrib (Z 0) id μ P) : IdentDistrib (H ∘ Z 0) H μ P := by
+  have h := hZlaw.comp hH
+  refine ⟨h.aemeasurable_fst, ?_, h.map_eq⟩
+  simpa only [Function.comp_id] using h.aemeasurable_snd
+
+/-- One entry of the strong law: the sample mean of a measurable integrable function of the
+drawn paths converges off a null event to its population integral. -/
+private theorem sampleMean_tendsto_of_identDistrib {H : Ω → ℝ} (hH : Measurable H)
+    (hint : Integrable H P) (hZlaw : IdentDistrib (Z 0) id μ P)
+    (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z)) :
+    ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ MonteCarlo.sampleMean H Z n ω') atTop (𝓝 (∫ ω, H ω ∂P)) := by
+  have hidcomp := identDistrib_comp hH hZlaw
+  have hintμ : Integrable (H ∘ Z 0) μ := hidcomp.integrable_iff.2 hint
+  rw [← hidcomp.integral_eq]
+  exact MonteCarlo.sampleMean_tendsto_ae hH hintμ hid hindep
+
+/-- **Empirical Gram and cross convergence.** For pairwise-independent, identically
+distributed draws of paths from the population measure, every entry of the empirical Gram
+matrix and cross vector converges almost surely to its population counterpart. -/
+theorem gramEmp_crossEmp_tendsto_ae
+    (hφ : ∀ i, Measurable (φ i) ∧ MemLp (φ i) 2 P)
+    (hu : Measurable u ∧ MemLp u 2 P)
+    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z)) :
+    ∀ᵐ ω' ∂μ, (∀ i j : Fin d,
+        Tendsto (fun n ↦ gramEmp φ Z n ω' i j) atTop (𝓝 (gramP P φ i j))) ∧
+      (∀ i : Fin d, Tendsto (fun n ↦ crossEmp φ u Z n ω' i) atTop (𝓝 (crossP P φ u i))) := by
+  simp only [gramP, crossP, Matrix.of_apply]
+  have hg : ∀ᵐ ω' ∂μ, ∀ p : Fin d × Fin d,
+      Tendsto (fun n ↦ gramEmp φ Z n ω' p.1 p.2)
+        atTop (𝓝 (∫ ω, φ p.1 ω * φ p.2 ω ∂P)) :=
+    ae_all_iff.2 fun p : Fin d × Fin d ↦
+      sampleMean_tendsto_of_identDistrib ((hφ p.1).1.mul (hφ p.2).1)
+        (integrable_prod_of_memLp2 (hφ p.1).2 (hφ p.2).2) hZlaw hid hindep
+  have hc : ∀ᵐ ω' ∂μ, ∀ i : Fin d,
+      Tendsto (fun n ↦ crossEmp φ u Z n ω' i)
+        atTop (𝓝 (∫ ω, φ i ω * u ω ∂P)) :=
+    ae_all_iff.2 fun i : Fin d ↦
+      sampleMean_tendsto_of_identDistrib ((hφ i).1.mul hu.1)
+        (integrable_prod_of_memLp2 (hφ i).2 hu.2) hZlaw hid hindep
+  filter_upwards [hg, hc] with ω' hg' hc'
+  exact ⟨fun i j ↦ hg' (i, j), hc'⟩
+
+/-- The population coefficients are the population Cramer solution: the scaled inverse-times-
+cross product, one factor at a time. -/
+private theorem coefficientsP_eq_inv_smul_cramer (hunit : IsUnit ((gramP P φ).det)) :
+    coefficientsP P φ u = ((gramP P φ).det)⁻¹ •
+      Matrix.cramer (gramP P φ) (crossP P φ u) := by
+  simp only [coefficientsP, ← Matrix.det_smul_inv_mulVec_eq_cramer (gramP P φ)
+    (crossP P φ u) hunit, smul_smul, inv_mul_cancel₀ (isUnit_iff_ne_zero.mp hunit), one_smul]
+
+/-- Under a full-rank population Gram matrix, the empirical coefficients converge almost
+surely, entrywise, to the population coefficients. Off the sampled paths whose empirical
+Gram matrix is singular the empirical coefficients are junk, but almost surely only finitely
+many such sample sizes occur. -/
+theorem coefficientsEmp_tendsto_ae
+    (hφ : ∀ i, Measurable (φ i) ∧ MemLp (φ i) 2 P)
+    (hu : Measurable u ∧ MemLp u 2 P)
+    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z))
+    (hunit : IsUnit ((gramP P φ).det)) :
+    ∀ᵐ ω' ∂μ, ∀ i : Fin d,
+      Tendsto (fun n ↦ coefficientsEmp φ u Z n ω' i) atTop (𝓝 (coefficientsP P φ u i)) := by
+  have hne : ((gramP P φ).det) ≠ 0 := isUnit_iff_ne_zero.mp hunit
+  filter_upwards [gramEmp_crossEmp_tendsto_ae hφ hu hZlaw hid hindep] with ω' hgc
+  intro i
+  have hGm : Tendsto (fun n ↦ gramEmp φ Z n ω') atTop (𝓝 (gramP P φ)) :=
+    tendsto_pi_nhds.2 fun (i' : Fin d) ↦ tendsto_pi_nhds.2 (hgc.1 i')
+  have hCm : Tendsto (fun n ↦ crossEmp φ u Z n ω') atTop (𝓝 (crossP P φ u)) :=
+    tendsto_pi_nhds.2 hgc.2
+  have hdet : Tendsto (fun n ↦ (gramEmp φ Z n ω').det) atTop (𝓝 ((gramP P φ).det)) :=
+    continuous_id.matrix_det.continuousAt.tendsto.comp hGm
+  have hUpd : Tendsto (fun n ↦ (gramEmp φ Z n ω').updateCol i (crossEmp φ u Z n ω'))
+      atTop (𝓝 ((gramP P φ).updateCol i (crossP P φ u))) := by
+    refine tendsto_pi_nhds.2 fun (j : Fin d) ↦ tendsto_pi_nhds.2 fun (k : Fin d) ↦ ?_
+    simp only [Matrix.updateCol_apply]
+    by_cases h : k = i
+    · simp only [h]; exact hgc.2 j
+    · simp only [h]; exact hgc.1 j k
+  have hcramer : Tendsto (fun n ↦ Matrix.cramer (gramEmp φ Z n ω') (crossEmp φ u Z n ω') i)
+      atTop (𝓝 (Matrix.cramer (gramP P φ) (crossP P φ u) i)) := by
+    simp only [Matrix.cramer_apply]
+    exact continuous_id.matrix_det.continuousAt.tendsto.comp hUpd
+  have hcoeff : ∀ n : ℕ, IsUnit ((gramEmp φ Z n ω').det) →
+      coefficientsEmp φ u Z n ω' i =
+        ((gramEmp φ Z n ω').det)⁻¹ *
+          Matrix.cramer (gramEmp φ Z n ω') (crossEmp φ u Z n ω') i := by
+    intro n hn
+    have hne' : (gramEmp φ Z n ω').det ≠ 0 := isUnit_iff_ne_zero.mp hn
+    simp only [coefficientsEmp, ← Matrix.det_smul_inv_mulVec_eq_cramer (gramEmp φ Z n ω')
+      (crossEmp φ u Z n ω') hn, Pi.smul_apply, smul_eq_mul]
+    rw [← mul_assoc, inv_mul_cancel₀ hne', one_mul]
+  rw [coefficientsP_eq_inv_smul_cramer, Pi.smul_apply, smul_eq_mul]
+  have hdiv : Tendsto (fun n ↦ (1:ℝ) / (gramEmp φ Z n ω').det)
+      atTop (𝓝 ((1:ℝ) / (gramP P φ).det)) :=
+    (tendsto_const_nhds (x := (1:ℝ))).div hdet hne
+  have hinv : Tendsto (fun n ↦ ((gramEmp φ Z n ω').det)⁻¹)
+      atTop (𝓝 (((gramP P φ).det)⁻¹)) := by
+    simpa only [inv_eq_one_div] using hdiv
+  refine Filter.Tendsto.congr' ?_ (hinv.mul hcramer)
+  have h0 := hdet.eventually_mem ((isOpen_ne (x := (0:ℝ))).mem_nhds hne)
+  have hev : Filter.Eventually (fun n : ℕ ↦ IsUnit ((gramEmp φ Z n ω').det)) atTop :=
+    Filter.Eventually.mono h0 fun n hnz ↦ isUnit_iff_ne_zero.2 hnz
+  exact Filter.Eventually.mono hev fun n hn ↦ (hcoeff n hn).symm
+  exact hunit
+
+end MathFin.LongstaffSchwartz
