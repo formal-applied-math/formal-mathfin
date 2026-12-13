@@ -103,7 +103,7 @@ theorem locallyBoundedVariationOn_driftPath_comp {b : ℝ≥0 → Ω → ℝ} {�
 theorem locallyBoundedVariationOn_driftPath {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hb : Continuous fun s ↦ b s ω) :
     LocallyBoundedVariationOn (fun t ↦ driftPath b t ω) univ :=
-    locallyBoundedVariationOn_driftPath_comp hb monotone_id
+  locallyBoundedVariationOn_driftPath_comp hb monotone_id
 
 /-- **A rate with continuous path has a drift path vanishing up to a horizon iff it vanishes
 there.** The drift path `t ↦ ∫₀ᵗ b` vanishes at every time `t ≤ T` iff the rate vanishes on
