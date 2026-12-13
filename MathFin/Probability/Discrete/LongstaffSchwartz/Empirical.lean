@@ -10,7 +10,9 @@ public import MathFin.Probability.Laws.MonteCarlo
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Basic.ENNReal.BigOperators
 public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 public import Mathlib.Topology.Instances.Matrix
 
 /-!
@@ -67,7 +69,7 @@ stopping, MSC 60G40, MSC 91G20, JEL G13
 namespace MathFin.LongstaffSchwartz
 
 open MeasureTheory ProbabilityTheory Filter Function
-open scoped Topology Matrix
+open scoped Topology Matrix NNReal ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {d : ℕ} (φ : Fin d → Ω → ℝ)
   (u : Ω → ℝ) {Ω' : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'} (Z : ℕ → Ω' → Ω)
@@ -314,10 +316,133 @@ theorem fitted_coefficientsP_eq_starProjection (hφ : ∀ i, MemLp (φ i) 2 P)
     refine (Lp.coeFn_finsetSum Finset.univ
       (fun j : Fin d ↦ (coefficientsP P φ u) j • ((hφ j).toLp (φ j)))).trans ?_
     filter_upwards [hpts2] with ω hp
-    rw [fitted, Finset.sum_apply]
+    simp only [fitted]
+    rw [Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ ↦ hp j
   exact hcoe.symm
 
 end Bridge
+
+/-- Finite sums of real sequences tending to zero tend to zero. -/
+private theorem tendsto_finset_sum_zero {ι : Type*} {f : ι → ℕ → ℝ} {s : Finset ι}
+    (h : ∀ i ∈ s, Tendsto (f i) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∑ i ∈ s, f i n) atTop (𝓝 0) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    simpa using Filter.Tendsto.add (h a (Finset.mem_insert_self a s))
+      (ih fun i hi => h i (Finset.mem_insert_of_mem hi))
+
+/-- **Empirical fit converges to the population fit.** Off a null event in the ensemble,
+the empirical least-squares fit converges to the population fit in `L2`. -/
+theorem fittedEmp_eLpNorm_tendsto_ae
+    (hφ : ∀ i, Measurable (φ i) ∧ MemLp (φ i) 2 P)
+    (hu : Measurable u ∧ MemLp u 2 P)
+    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z))
+    (hunit : IsUnit ((gramP P φ).det)) :
+    ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ eLpNorm
+      (fitted φ (coefficientsEmp φ u Z n ω') - fitted φ (coefficientsP P φ u)) 2 P)
+      atTop (𝓝 0) := by
+  filter_upwards [coefficientsEmp_tendsto_ae hφ hu hZlaw hid hindep hunit] with ω' hcoef
+  have hbdd : ∀ n : ℕ, eLpNorm
+      (fitted φ (coefficientsEmp φ u Z n ω') - fitted φ (coefficientsP P φ u)) 2 P ≤
+      ∑ j : Fin d,
+        ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j|) *
+          eLpNorm (φ j) 2 P := by
+    intro n
+    have hfun : fitted φ (coefficientsEmp φ u Z n ω') - fitted φ (coefficientsP P φ u) =
+        fun ω ↦ ∑ j, ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) * φ j ω := by
+      funext ω
+      simp only [fitted, Pi.sub_apply, sub_mul, ← Finset.sum_sub_distrib]
+    have hperj : ∀ j : Fin d,
+        eLpNorm (fun ω ↦ ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) * φ j ω) 2 P ≤
+          ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j|) *
+            eLpNorm (φ j) 2 P := by
+      intro j
+      have hsmul : (fun ω ↦ ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) * φ j ω) =
+          ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) • φ j := rfl
+      rw [hsmul, eLpNorm_const_smul, Real.eNorm_eq_ofReal_abs]
+    have hsumfn : (∑ j : Fin d,
+        fun ω ↦ ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) * φ j ω) =
+        fun ω ↦ ∑ j : Fin d,
+          ((coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j) * φ j ω := by
+      funext ω
+      simp
+    rw [eLpNorm_congr_ae (Filter.Eventually.of_forall fun ω ↦ by rw [hfun]),
+      ← eLpNorm_congr_ae (Filter.Eventually.of_forall fun ω ↦ congrFun hsumfn ω)]
+    exact le_trans (eLpNorm_sum_le (p := (2:ℝ≥0∞)) (by norm_num))
+      (Finset.sum_le_sum fun j _ ↦ hperj j)
+  have hsumreal : Tendsto (fun n ↦ ∑ j : Fin d,
+      |(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j| *
+        (eLpNorm (φ j) 2 P).toReal) atTop (𝓝 0) :=
+    tendsto_finset_sum_zero (fun j _ ↦
+      ((Filter.Tendsto.mul_const ((eLpNorm (φ j) 2 P).toReal)
+        (Filter.Tendsto.abs ((hcoef j).sub
+          (tendsto_const_nhds (x := coefficientsP P φ u j))))).trans_eq (by simp)))
+  have hle2 : ∀ n : ℕ, (∑ j : Fin d,
+      ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j|) *
+        eLpNorm (φ j) 2 P) ≤
+      ENNReal.ofReal (∑ j : Fin d,
+        |(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j| *
+          (eLpNorm (φ j) 2 P).toReal) := by
+    intro n
+    have hterm : ∀ j : Fin d,
+        ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j|) *
+          eLpNorm (φ j) 2 P =
+        ENNReal.ofReal (|(coefficientsEmp φ u Z n ω') j - coefficientsP P φ u j| *
+          (eLpNorm (φ j) 2 P).toReal) := by
+      intro j
+      nth_rewrite 1 [show eLpNorm (φ j) 2 P =
+          ENNReal.ofReal (eLpNorm (φ j) 2 P).toReal from
+          (ENNReal.ofReal_toReal_eq_iff.mpr (hφ j).2.eLpNorm_lt_top.ne).symm]
+      rw [← ENNReal.ofReal_mul (abs_nonneg _)]
+    rw [Finset.sum_congr rfl fun j _ ↦ hterm j,
+      ENNReal.ofReal_sum_of_nonneg
+        (fun j _ ↦ mul_nonneg (abs_nonneg _) ENNReal.toReal_nonneg)]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    ((ENNReal.tendsto_ofReal hsumreal).trans_eq (by simp))
+    (Filter.Eventually.of_forall fun n ↦ zero_le)
+    (Filter.Eventually.of_forall fun n ↦ le_trans (hbdd n) (hle2 n))
+
+/-- **Empirical regression convergence.** Off a null event in the ensemble, the empirical
+least-squares continuation value converges in `L2` to `regression`, the population
+regression the Longstaff-Schwartz policy recursion consumes. -/
+theorem regressionEmp_eLpNorm_tendsto_ae (𝓕 : Filtration ℕ ‹MeasurableSpace Ω›) (i : ℕ)
+    [IsFiniteMeasure P]
+    (hφ : ∀ j, Measurable[𝓕 i] (φ j) ∧ MemLp (φ j) 2 P)
+    (hu : Measurable u ∧ MemLp u 2 P)
+    [(basisSubmodule P φ (fun j ↦ (hφ j).2)).HasOrthogonalProjection]
+    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z))
+    (hunit : IsUnit ((gramP P φ).det)) :
+    ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ eLpNorm
+      (fitted φ (coefficientsEmp φ u Z n ω') -
+        regression P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2))
+          (hu.2.toLp u)) 2 P)
+      atTop (𝓝 0) := by
+  have hKle : basisSubmodule P φ (fun j ↦ (hφ j).2) ≤ lpMeas ℝ ℝ (𝓕 i) 2 P := by
+    let : Fact (𝓕 i ≤ ‹MeasurableSpace Ω›) := ⟨𝓕.le i⟩
+    refine Submodule.span_le.mpr (Set.range_subset_iff.mpr fun j ↦ ?_)
+    exact mem_lpMeas_iff_aestronglyMeasurable.mpr
+      ((hφ j).1.aestronglyMeasurable.congr (hφ j).2.coeFn_toLp.symm)
+  have hbridge := fitted_coefficientsP_eq_starProjection (fun j ↦ (hφ j).2) hu.2 hunit
+  have hreg := regression_ae_eq_projection P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2))
+    hKle (hu.2.toLp u)
+  have hsame : fitted φ (coefficientsP P φ u)
+      =ᵐ[P] regression P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2)) (hu.2.toLp u) :=
+    hbridge.trans hreg.symm
+  have hconv := fittedEmp_eLpNorm_tendsto_ae
+    (fun j ↦ ⟨(hφ j).1.mono (𝓕.le i) le_rfl, (hφ j).2⟩) hu hZlaw hid hindep hunit
+  filter_upwards [hconv] with ω' hc
+  refine hc.congr' (Filter.Eventually.of_forall fun n ↦ eLpNorm_congr_ae ?_)
+  filter_upwards [hsame] with ω h1
+  show fitted φ (coefficientsEmp φ u Z n ω') ω -
+    fitted φ (coefficientsP P φ u) ω =
+    fitted φ (coefficientsEmp φ u Z n ω') ω -
+      regression P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2)) (hu.2.toLp u) ω
+  rw [h1]
 
 end MathFin.LongstaffSchwartz
