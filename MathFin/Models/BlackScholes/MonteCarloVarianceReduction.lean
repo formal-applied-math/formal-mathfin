@@ -762,10 +762,10 @@ no ensemble and no independence hypothesis. -/
 theorem bs_antithetic_variance_le (h : BSCallHyp μ S_0 K r σ T (Z 0)) :
     Var[fun ω ↦ antitheticPayoff (payoff S_0 K r σ T) (Z 0 ω); μ]
       ≤ Var[fun ω ↦ payoff S_0 K r σ T (Z 0 ω); μ] / 2 := by
-  obtain ⟨hS_0, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩ := h
   exact antithetic_variance_le_antitone (antitone_payoff r hS_0.le hσ.le)
     (by unfold payoff bsTerminal; fun_prop) hZ
-    (memLp2_payoff ⟨hS_0, hK, hσ, hT, hZ⟩)
+    (memLp2_payoff ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩)
 
 /-- **Control-variate consistency for the put, on the canonical ensemble**: no
 ensemble hypotheses, `S₀, K, σ, T > 0` only. -/
@@ -775,7 +775,7 @@ theorem bs_cv_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
       (fun n ↦ cvEstimator β S_0 (payoff S_0 K r σ T)
         (fun z ↦ Real.exp (-r * T) * bsTerminal S_0 r σ T z) (fun i ω ↦ ω i) n ω)
       atTop (𝓝 (bsP K r σ S_0 T)) :=
-  bs_cv_consistency ⟨hS_0, hK, hσ, hT, hasLaw_canonical 0⟩ hasLaw_canonical
+  bs_cv_consistency ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical β
 
 /-- **Antithetic consistency for the put, on the canonical ensemble.** -/
@@ -784,7 +784,7 @@ theorem bs_antithetic_consistency_canonical (hS_0 : 0 < S_0) (hK : 0 < K) (hσ :
     ∀ᵐ ω ∂canonicalEnsemble, Tendsto
       (fun n ↦ antitheticEstimator (payoff S_0 K r σ T) (fun i ω ↦ ω i) n ω) atTop
       (𝓝 (bsP K r σ S_0 T)) :=
-  bs_antithetic_consistency ⟨hS_0, hK, hσ, hT, hasLaw_canonical 0⟩ hasLaw_canonical
+  bs_antithetic_consistency ⟨⟨hS_0, hσ, hT, hasLaw_canonical 0⟩, hK⟩ hasLaw_canonical
     iIndepFun_canonical
 
 /-! ### The variance-positivity instances for the put and the terminal
@@ -930,7 +930,7 @@ theorem bs_payoff_variance_pos (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT 
   have hne : Var[fun ω ↦ payoff S_0 K r σ T (Z ω); μ] ≠ 0 := by
     intro h0
     have hmem : MemLp (fun ω ↦ payoff S_0 K r σ T (Z ω)) 2 μ :=
-      memLp2_payoff ⟨hS_0, hK, hσ, hT, hZ⟩
+      memLp2_payoff ⟨⟨hS_0, hσ, hT, hZ⟩, hK⟩
     have hae : (fun ω ↦ payoff S_0 K r σ T (Z ω)) =ᵐ[μ]
         fun _ ↦ μ[fun ω ↦ payoff S_0 K r σ T (Z ω)] :=
       ae_eq_integral_of_variance_eq_zero hmem h0
