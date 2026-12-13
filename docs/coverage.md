@@ -75,9 +75,10 @@ and are the moment-matched trinomial weights of that reduced variance
 (`fdWeight_eq_trinomialProb`, through `trinomialProb_unique`). Where the weights are non-negative
 the step is monotone and `D`-contractive in the sup norm (`fdExplicitStep_mono`,
 `abs_fdExplicitStep_le`, and `abs_fdExplicitStep_le_of_window` on the trinomial non-negativity
-window of the reduced variance). At the classical spacing the weights are `(1/6, 2/3, 1/6)`
-(`fdWeight_classical`, through `trinomialProb_classical`). The step law prices the one-date
-trinomial market exactly when its exponential moment equals the money-market growth
+window of the reduced variance). At the classical spacing `dx = √(3·v2)`, `e = 0`, the weights
+are `(1/6, 2/3, 1/6)` (`fdWeight_classical`, through `trinomialProb_classical`). With the
+weights positive, the step law prices the one-date trinomial market exactly when its exponential
+moment equals the money-market growth — the converse for `τ > 0`
 (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`). The exponential
 growth factor of the step is exact (`fdWeight_expMoment`) and discounted it tends, as
 `(Δt, dx) → (0, 0)`, to the Black–Scholes generator of the exponential

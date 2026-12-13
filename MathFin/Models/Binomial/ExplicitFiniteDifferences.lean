@@ -31,8 +31,8 @@ offset of one Black–Scholes step. The discount is exact rather than the first-
 `1 − rΔt` in which the same stencil appears as the coefficients of the textbook explicit
 scheme; with the exact discount the scheme is literally the classical trinomial tree step
 (Hull ch. 21: the explicit finite difference method is equivalent to the trinomial tree
-approach; the lattice step of QuantLib's `ql/methods/lattices/trinomialtree.cpp` computes
-the same weights).
+approach; the same moment-matched weights, at the reduced variance `v2 - e^2`, are
+transcribed from QuantLib's `ql/methods/lattices/trinomialtree.cpp`).
 
 ## Main definitions
 
@@ -53,8 +53,10 @@ the same weights).
   sup norm.
 * `fdWeight_classical`: at the classical spacing `dx = √3·√v2`, `e = 0` the weights are
   the textbook `(1/6, 2/3, 1/6)`.
-* `isPricingMeasure_fdExplicitLaw`: the step law prices the one-date trinomial market of
-  `trinomialNodes` exactly when its exponential moment equals the money-market growth.
+* `isPricingMeasure_fdExplicitLaw`: with the weights positive, the step law prices the
+  one-date trinomial market of `trinomialNodes` exactly when its exponential moment equals
+  the money-market growth (the converse for `τ > 0`, through
+  `trinomial_exp_moment_of_isPricingMeasure`).
 * `fdWeight_expMoment`: the step's growth factor of the exponential test function
   `e^{a·x}` is exactly `1 + v2(cosh(a dx) − 1)/dx² + e·sinh(a dx)/dx`;
   `tendsto_fdWeight_expMoment` takes `(Δt, dx) → (0, 0)` to the Black–Scholes generator of
@@ -74,8 +76,8 @@ uses the stencil's own).
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21 (the explicit
-  scheme, eqs. (21.24)/(21.26); the equivalence with the trinomial tree).
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 21 (the difference
+  equations (21.24)/(21.26); the equivalence with the trinomial tree).
 * [The QuantLib contributors, *QuantLib*][QuantLib], `ql/methods/lattices/trinomialtree.cpp`
   (the lattice step weights), `ql/methods/finitedifferences/operators/fdmblackscholesop.cpp`
   (the log-grid Black–Scholes operator: drift `r − q − σ²/2`, diffusion `σ²/2`, potential
@@ -160,8 +162,8 @@ theorem fdWeight_eq_trinomialProb {v2 e dx : ℝ} (hdx : dx ≠ 0) :
 discount factor times the expectation under the trinomial law of the reduced variance
 `v2 − e²`, whose children are the neighbouring grid indices `m − 1, m, m + 1`. Where the
 weights are non-negative this is the trinomial backward induction with the central
-difference's own weights; the brief of the scheme-as-tree reading (Hull ch. 21; QuantLib's
-`trinomialtree.cpp`). -/
+difference's own weights: the scheme-as-tree reading of Hull ch. 21 and QuantLib's
+`trinomialtree.cpp`. -/
 theorem fdExplicitStep_eq_trinomial_integral {v2 e D dx : ℝ} (hdx : dx ≠ 0)
     (h : ∀ k, 0 ≤ trinomialWeights (v2 - e ^ 2) e dx k) (g : ℤ → ℝ) (m : ℤ) :
     fdExplicitStep v2 e D dx g m
@@ -249,11 +251,12 @@ theorem fdWeight_classical {v : ℝ} (hv : v ≠ 0) :
   rw [h1, h2, h3]
   simpa using trinomialProb_classical (v := v) (e := 0) hv
 
-/-- **The pricing socket**: the explicit scheme's step law prices the one-date trinomial
-market of `trinomialNodes` exactly when the lattice reproduces the money-market growth of
-the quote — for the stencil's own weights the exponential-moment equation reads
-`c (1 + v2(cosh dx − 1)/dx² + e sinh dx/dx) = s₀ e^{rτ}` (the reduced variance `v2 − e²`
-cancels against `e²`, leaving the matched second moment `v2`). -/
+/-- **The pricing socket**: with the weights positive, the explicit scheme's step law
+prices the one-date trinomial market of `trinomialNodes` exactly when the lattice
+reproduces the money-market growth of the quote — for the stencil's own weights the
+exponential-moment equation reads `c (1 + v2(cosh dx − 1)/dx² + e sinh dx/dx) = s₀ e^{rτ}`
+(the reduced variance `v2 − e²` cancels against `e²`, leaving the matched second moment
+`v2`; the converse for `τ > 0`, through `trinomial_exp_moment_of_isPricingMeasure`). -/
 theorem isPricingMeasure_fdExplicitLaw {v2 e dx : ℝ} (hdx : dx ≠ 0)
     (h : ∀ k, 0 < trinomialWeights (v2 - e ^ 2) e dx k) (c s₀ r : ℝ) (τ : ℝ≥0)
     (hmean : c * (1 + v2 * (Real.cosh dx - 1) / dx ^ 2 + e * Real.sinh dx / dx)

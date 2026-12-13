@@ -1408,7 +1408,8 @@ attribute [blueprint "thm:explicit-fd-trinomial-step"
   window of the reduced variance), at the classical spacing $dx = \sqrt{3}\sqrt{v2}$ with
   $e = 0$ the weights are $(1/6, 2/3, 1/6)$ (`fdWeight_classical`), the step law prices the
   one-date trinomial market exactly when its exponential moment equals the money-market
-  growth (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the
+  growth (the converse for $\tau > 0$; the weights positive)
+  (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the
   step's growth factor of the exponential test function converges, as $(\Delta t, dx) \to
   (0, 0)$, to the Black--Scholes generator of the exponential $\sigma^2 a^2/2 + \nu a - r$
   (`tendsto_fdWeight_expMoment`) -- the one-step consistency of the scheme with the log-space

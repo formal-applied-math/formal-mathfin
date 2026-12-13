@@ -2554,18 +2554,6 @@
   "label": "def:poisson-random-measure",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Jumps/PoissonRandomMeasure.lean"},
- {"uses": ["thm:trinomial-moment-matching"],
-  "title": "The explicit finite-difference scheme is the trinomial step",
-  "text":
-  "One step of the explicit finite-difference scheme for the Black--Scholes\n  equation on a log-price grid -- central differences of the log-space operator\n  $(\\sigma^2/2)\\partial^2 + \\nu\\partial$ with an exact discount $D$ -- is the exact discount\n  factor times the expectation under the trinomial law of the reduced variance $v2 - e^2$\n  (`fdExplicitStep_eq_trinomial_integral`), the weights being the moment-matched trinomial\n  weights of that variance (`fdWeight_eq_trinomialProb`, through `trinomialProb_unique`).\n  Where the weights are non-negative the step is monotone and $D$-contractive in the sup\n  norm (`fdExplicitStep_mono`, `abs_fdExplicitStep_le`, on the trinomial non-negativity\n  window of the reduced variance), at the classical spacing $dx = \\sqrt{3}\\sqrt{v2}$ with\n  $e = 0$ the weights are $(1/6, 2/3, 1/6)$ (`fdWeight_classical`), the step law prices the\n  one-date trinomial market exactly when its exponential moment equals the money-market\n  growth (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the\n  step's growth factor of the exponential test function converges, as $(\\Delta t, dx) \\to\n  (0, 0)$, to the Black--Scholes generator of the exponential $\\sigma^2 a^2/2 + \\nu a - r$\n  (`tendsto_fdWeight_expMoment`) -- the one-step consistency of the scheme with the log-space\n  Black--Scholes operator, whose continuum form `bs_pde_holds` verifies on the closed-form\n  call. One explicit step on an unbounded lattice: no grid object, no boundary conditions, no\n  convergence of the computed prices; the node's implicit and Crank--Nicolson schemes are not\n  here.",
-  "name": "MathFin.fdExplicitStep_eq_trinomial_integral",
-  "module": "MathFin.Models.Binomial.ExplicitFiniteDifferences",
-  "line": 159,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:explicit-fd-trinomial-step",
-  "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/ExplicitFiniteDifferences.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -2593,22 +2581,18 @@
   "label": "thm:var-not-subadditive",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Risk/VaRSuperadditivity.lean"},
- {"uses":
-  ["def:brownian-motion",
-   "def:common-filtration-ito-integral",
-   "thm:doob-maximal-inequality",
-   "thm:isometry-extension"],
-  "title": "Stochastic Fubini for the integral process",
+ {"uses": ["thm:trinomial-moment-matching"],
+  "title": "The explicit finite-difference scheme is the trinomial step",
   "text":
-  "Let $B$ be a Brownian motion with continuous paths and $T > 0$. For a\n  Bochner-integrable family $\\varphi : A \\to L^2$ of integrands on $[0,T]$ with jointly integrable\n  representatives $\\psi$, the Itô integral processes of $\\varphi_u$ have versions $X_u$, for\n  $\\nu$-almost every $u$, that are jointly measurable in $(u, \\omega)$ and continuous in $t$, such\n  that almost surely, at every $t \\le T$ at once, $\\int X_u(t)\\,d\\nu(u)$ is the continuous\n  modification of the integral process of the integrated integrand $g$. The versions come from\n  making the integral path a continuous linear map into $L^2(\\Omega; C([0,T]))$\n  (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of\n  that $L^2$-valued family (`stochFubini_exists_versions`).",
-  "name": "MathFin.StochasticFubini.stochFubini_exists_versions",
-  "module": "MathFin.Probability.Brownian.Ito.StochasticFubiniProcess",
+  "One step of the explicit finite-difference scheme for the Black--Scholes\n  equation on a log-price grid -- central differences of the log-space operator\n  $(\\sigma^2/2)\\partial^2 + \\nu\\partial$ with an exact discount $D$ -- is the exact discount\n  factor times the expectation under the trinomial law of the reduced variance $v2 - e^2$\n  (`fdExplicitStep_eq_trinomial_integral`), the weights being the moment-matched trinomial\n  weights of that variance (`fdWeight_eq_trinomialProb`, through `trinomialProb_unique`).\n  Where the weights are non-negative the step is monotone and $D$-contractive in the sup\n  norm (`fdExplicitStep_mono`, `abs_fdExplicitStep_le`, on the trinomial non-negativity\n  window of the reduced variance), at the classical spacing $dx = \\sqrt{3}\\sqrt{v2}$ with\n  $e = 0$ the weights are $(1/6, 2/3, 1/6)$ (`fdWeight_classical`), the step law prices the\n  one-date trinomial market exactly when its exponential moment equals the money-market\n  growth (the converse for $\\tau > 0$; the weights positive)\n  (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the\n  step's growth factor of the exponential test function converges, as $(\\Delta t, dx) \\to\n  (0, 0)$, to the Black--Scholes generator of the exponential $\\sigma^2 a^2/2 + \\nu a - r$\n  (`tendsto_fdWeight_expMoment`) -- the one-step consistency of the scheme with the log-space\n  Black--Scholes operator, whose continuum form `bs_pde_holds` verifies on the closed-form\n  call. One explicit step on an unbounded lattice: no grid object, no boundary conditions, no\n  convergence of the computed prices; the node's implicit and Crank--Nicolson schemes are not\n  here.",
+  "name": "MathFin.fdExplicitStep_eq_trinomial_integral",
+  "module": "MathFin.Models.Binomial.ExplicitFiniteDifferences",
   "line": 161,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:stochastic-fubini-process",
+  "label": "thm:explicit-fd-trinomial-step",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/StochasticFubiniProcess.lean"},
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Binomial/ExplicitFiniteDifferences.lean"},
  {"uses":
   ["def:american-put-smooth-solution",
    "def:american-put-free-boundary-problem"],
@@ -2626,6 +2610,22 @@
   "label": "thm:american-put-time-monotonicity",
   "file":
   "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Boundary/Monotonicity/TimeMonotonicity.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "thm:isometry-extension"],
+  "title": "Stochastic Fubini for the integral process",
+  "text":
+  "Let $B$ be a Brownian motion with continuous paths and $T > 0$. For a\n  Bochner-integrable family $\\varphi : A \\to L^2$ of integrands on $[0,T]$ with jointly integrable\n  representatives $\\psi$, the Itô integral processes of $\\varphi_u$ have versions $X_u$, for\n  $\\nu$-almost every $u$, that are jointly measurable in $(u, \\omega)$ and continuous in $t$, such\n  that almost surely, at every $t \\le T$ at once, $\\int X_u(t)\\,d\\nu(u)$ is the continuous\n  modification of the integral process of the integrated integrand $g$. The versions come from\n  making the integral path a continuous linear map into $L^2(\\Omega; C([0,T]))$\n  (Doob's $L^2$ inequality bounds its norm by $2$) and taking a jointly measurable version of\n  that $L^2$-valued family (`stochFubini_exists_versions`).",
+  "name": "MathFin.StochasticFubini.stochFubini_exists_versions",
+  "module": "MathFin.Probability.Brownian.Ito.StochasticFubiniProcess",
+  "line": 161,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:stochastic-fubini-process",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Brownian/Ito/StochasticFubiniProcess.lean"},
  {"uses":
   ["def:expected-shortfall",
    "def:value-at-risk",
