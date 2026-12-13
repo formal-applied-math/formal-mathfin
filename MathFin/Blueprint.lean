@@ -1647,7 +1647,10 @@ attribute [blueprint "thm:perpetual-american"
   supremum over horizons of the finite-horizon value (dominated convergence at $\tau \wedge n$);
   the upper bound is the stationary cap at every horizon, and the lower bound exercises at the
   first time the price reaches $S^*$, through optional sampling of the Wald exponential
-  $e^{-rt}S_t^{-m}$. Dividend yields $q > r$ are not covered. -/)]
+  $e^{-rt}S_t^{-m}$. Without dividends the value is the limit, as $T \to \infty$, of the American
+  put prices of the Black–Scholes market at horizon $T$, each under a pricing measure of that
+  horizon (`tendsto_americanPrice_market_brownianPerpetualPut`). Dividend yields $q > r$ are not
+  covered. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
 
 attribute [blueprint "thm:american-put-boundary-convex"

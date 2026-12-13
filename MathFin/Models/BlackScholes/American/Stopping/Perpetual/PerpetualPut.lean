@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 public import MathFin.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
 public import MathFin.Models.BlackScholes.American.Stopping.Verification.FirstContact
@@ -72,6 +73,9 @@ is continuous), smooth pasting `V'(S*) = −1`, and the stationary Black–Schol
 * `brownianPerpetualPut_attained`: the first time the price falls to `S*` is a stopping time at
   which the expected discounted payoff is the perpetual value, so it is an optimal exercise time.
 * `brownianPerpetualPut_hasDerivAt_boundary`: smooth pasting, `V'(S*) = −1`.
+* `tendsto_americanPrice_market_brownianPerpetualPut`: in the Black–Scholes market without
+  dividends, the American put price at horizon `T` under a pricing measure of horizon `T` tends to
+  the perpetual value.
 * `brownianPerpetualPut_contDiffAt`, `brownianPerpetualPut_ode`: above `S*` the value is smooth
   and solves `½ σ² S² V'' + (r − q) S V' − r V = 0`.
 
@@ -696,11 +700,6 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
 
 /-! ### Smooth pasting and the stationary equation -/
 
-private theorem hasDerivAt_log_div {K S : ℝ} (hK : 0 < K) (hS : 0 < S) :
-    HasDerivAt (fun y ↦ Real.log (y / K)) (1 / S) S := by
-  refine (((hasDerivAt_id' S).div_const K).log (div_pos hS hK).ne').congr_deriv ?_
-  field_simp
-
 /-- **Smooth pasting.** The perpetual put value is differentiable at the exercise boundary `S*`,
 with derivative `−1`, the slope of the payoff `K − S`. -/
 theorem brownianPerpetualPut_hasDerivAt_boundary {K r q σ : ℝ} (hK : 0 < K) (hr : 0 < r)
@@ -723,7 +722,8 @@ theorem brownianPerpetualPut_hasDerivAt_boundary {K r q σ : ℝ} (hK : 0 < K) (
   have hL : d = Real.log (K * Real.exp d / K) := by
     rw [mul_div_cancel_left₀ _ hK.ne', Real.log_exp]
   refine HasDerivAt.congr_of_eventuallyEq (((HasDerivAt.comp_of_eq (K * Real.exp d) hc
-    (hasDerivAt_log_div hK hpos) hL).const_mul K).congr_deriv ?_) heq
+    (((hasDerivAt_id' _).div_const K).log (div_pos hpos hK).ne') hL).const_mul K).congr_deriv ?_)
+    heq
   field_simp
 
 /-- Above the exercise boundary the perpetual put value agrees near `S` with the exponential
@@ -781,7 +781,8 @@ theorem brownianPerpetualPut_ode {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (h
   have hS0 : 0 < S := lt_trans (by positivity) hS
   set F : ℝ → ℝ := fun y ↦ K * stationaryPutTail m d (Real.log (y / K)) with hFdef
   have hF {y : ℝ} (hy : 0 < y) : HasDerivAt F (-m * F y / y) y := by
-    refine (((stationaryPutTail_hasDeriv m d _).comp y (hasDerivAt_log_div hK hy)).const_mul K
+    refine (((stationaryPutTail_hasDeriv m d _).comp y
+      (((hasDerivAt_id' y).div_const K).log (div_pos hy hK).ne')).const_mul K
       ).congr_deriv ?_
     simp only [hFdef]
     field_simp
@@ -800,3 +801,41 @@ theorem brownianPerpetualPut_ode {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < r) (h
   linear_combination (norm := (field_simp; ring)) (-(σ ^ 2 / 2) * F S) * hquad
 
 end MathFin.BlackScholes.AmericanPut.Stopping
+
+/-! ### The perpetual put as a price of the Black–Scholes market -/
+
+namespace MathFin.Contracts.BlackScholes
+
+open Filter MeasureTheory ProbabilityTheory MathFin.BlackScholes.AmericanPut.Stopping
+  MathFin.BlackScholes.AmericanPut.Boundary
+open scoped NNReal Topology
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
+  [IsProbabilityMeasure μ] (hWmeas : ∀ t, Measurable (W t)) (hW : IsPreBrownianReal W μ)
+
+/-- **The perpetual put is the limit of the market's American put prices.** In the Black–Scholes
+market (`BlackScholes.market`, no dividends) over a Brownian motion `W` with continuous paths, for
+`K, r, σ, S₀ > 0`: at every horizon `T` the Girsanov measure of horizon `T` is a pricing measure of
+the market up to `T`, and the market's American put price at horizon `T` under it
+(`Market.americanPrice`) tends, as `T → ∞`, to the perpetual put value
+`brownianPerpetualPut K r 0 σ S₀`. -/
+theorem tendsto_americanPrice_market_brownianPerpetualPut
+    (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {S_0 m r σ K : ℝ} (hσ : 0 < σ) (hK : 0 < K)
+    (hr : 0 < r) (hS : 0 < S_0) :
+    (∀ T : ℝ≥0, (market μ hWmeas S_0 m r σ).IsPricingMeasure T
+        (constGirsanovMeasure hW hWmeas ((m - r) / σ) T)) ∧
+      Tendsto (fun T : ℝ≥0 ↦ (market μ hWmeas S_0 m r σ).americanPrice
+          (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) (europeanPutPayoff K) T)
+        atTop (𝓝 (brownianPerpetualPut K r 0 σ S_0)) := by
+  refine ⟨fun T ↦ isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl, ?_⟩
+  set c : ℝ≥0 := ⟨σ ^ 2 / 2, by positivity⟩
+  have hc : Tendsto (fun T : ℝ≥0 ↦ c * T) atTop atTop :=
+    tendsto_id.const_mul_atTop (NNReal.coe_pos.1 (by positivity : (0 : ℝ) < σ ^ 2 / 2))
+  rw [brownianPerpetualPut_eq_canonical hK hr hσ hS]
+  refine (((tendsto_canonicalPrice_atTop (normalizedRate_pos hr hσ).le _).comp hc).const_mul
+    K).congr fun T ↦ ?_
+  rw [(americanPrice_market_europeanPutPayoff_eq_canonicalPrice hWmeas hW hpaths hσ le_rfl hK
+    hr.le hS).2]
+  rfl
+
+end MathFin.Contracts.BlackScholes

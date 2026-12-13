@@ -81,7 +81,10 @@ exercise boundary. The free-boundary conditions hold: smooth pasting `V'(S*) = �
 `½σ²S²V'' + (r − q)SV' − rV = 0` (`brownianPerpetualPut_contDiffAt`, `brownianPerpetualPut_ode`),
 all derived from the closed form. The first time `τ*` the price is at or below `S*` is a
 stopping time with `E[e^{−rτ*}(K − S_τ*)⁺; τ* < ∞] = V(S)` (`brownianPerpetualPut_attained`): it is an optimal
-exercise time. `q > r` is not covered. See
+exercise time. Without dividends the value is a market price in the limit: the American put
+price of the Black–Scholes market at horizon `T`, under the Girsanov pricing measure of that
+horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
+single pricing measure on the infinite horizon is constructed. `q > r` is not covered. See
 [`PerpetualPut.lean`](../MathFin/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
 
 ### The strong Markov property of Brownian motion (2026-12-12)

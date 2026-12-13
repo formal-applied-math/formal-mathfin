@@ -5565,8 +5565,8 @@
       "benchmark_file": "american_options.json",
       "date": "2026-12-13",
       "elapsed_s": 3.0,
-      "input_hash": "6beb3382ebbd4698000f0f4e88a061637b2711d8b482fa794d22aca0d0db5276",
-      "verified_at_commit": "aba3ce0c"
+      "input_hash": "c0ca2214e837968dcb9e69206e8554662bf79ef1311bd33b0560fb763a1be781",
+      "verified_at_commit": "bfc15307"
     },
     "mf-phi-le-one": {
       "benchmark_file": "black_scholes.json",
