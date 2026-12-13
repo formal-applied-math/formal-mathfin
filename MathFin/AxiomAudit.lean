@@ -4722,3 +4722,13 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
+
+/-! ### The n-piece GSR volatility: the forward-measure law (2026-12-14) -/
+
+/-- info: 'MathFin.gsrShortRateN_hasLaw_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gsrShortRateN_hasLaw_forwardMeasure
+
+/-- info: 'MathFin.gsrBondPriceN_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.gsrBondPriceN_eq

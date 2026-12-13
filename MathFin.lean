@@ -873,6 +873,8 @@ public import MathFin.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price
 public import MathFin.Models.Rates.GSRPiecewiseVol
 public import MathFin.Models.Rates.GSRBondPriceAt
+-- GSR with an n-piece piecewise-constant volatility, its forward-measure law and bond put
+public import MathFin.Models.Rates.GSRPiecewiseVolN
 -- LSV calibration: the leverage-posterior core (L²·E[v | S = K] = σ_loc²)
 public import MathFin.Models.StochVol.LSVLeverage
 -- Upstream (Degenne BrownianMotion) modules consumed ONLY by benchmark

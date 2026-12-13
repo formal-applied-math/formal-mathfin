@@ -96,13 +96,6 @@ structure GsrVolSpec (σ ts : List ℝ) : Prop where
   /-- the breakpoints are positive -/
   pos : ∀ t ∈ ts, 0 < t
 
-/-- The `foldr max 0` of a list of absolute values is nonnegative — the junk-shape bound of
-`abs_gsrSigmaN_le`. -/
-private lemma foldr_abs_max_nonneg (σ : List ℝ) : 0 ≤ (σ.map abs).foldr max 0 := by
-  induction σ with
-  | nil => exact le_refl 0
-  | cons a σs ih => exact le_trans (abs_nonneg a) (le_max_left _ _)
-
 /-- **The `n`-piece piecewise-constant volatility**: `σᵢ` on `(tsᵢ₋₁, tsᵢ]` with `ts₀ = −∞` and
 `tsₙ = ∞`, the pieces consumed one breakpoint at a time. One piece with no breakpoints is the
 constant volatility; list shapes whose lengths do not pair read `0` (junk: the theorems assume
@@ -140,7 +133,8 @@ lemma gsrSigmaN_measurable (σ ts : List ℝ) : Measurable (gsrSigmaN σ ts) := 
     cases σ with
     | nil => exact measurable_const
     | cons a σs =>
-      have h : gsrSigmaN (a :: σs) (t :: ts) = fun u => if u ≤ t then (a:ℝ) else gsrSigmaN σs ts u := by
+      have h : gsrSigmaN (a :: σs) (t :: ts) = fun u => if u ≤ t then (a:ℝ)
+          else gsrSigmaN σs ts u := by
         funext u; simp [gsrSigmaN]
       rw [h]
       exact Measurable.ite measurableSet_Iic measurable_const (ih σs)
@@ -232,7 +226,11 @@ private lemma gsrKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 < κ) (σ ts : Lis
     HasFiniteIntegral.of_bounded (C := ((σ.map abs).foldr max 0 / κ) ^ 2) ?_⟩
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
   rw [Real.norm_eq_abs, abs_pow]
-  have hC : 0 ≤ (σ.map abs).foldr max 0 / κ := div_nonneg (foldr_abs_max_nonneg σ) hκ.le
+  have hfold : 0 ≤ (σ.map abs).foldr max 0 := by
+    induction σ with
+    | nil => exact le_refl 0
+    | cons a σs ih => exact le_trans (abs_nonneg a) (le_max_left _ _)
+  have hC : 0 ≤ (σ.map abs).foldr max 0 / κ := div_nonneg hfold hκ.le
   exact sq_le_sq' (by linarith [hC, abs_nonneg (gsrKernelN σ ts κ T u)])
     (abs_gsrKernelN_le hκ σ ts T u hu.2)
 
@@ -489,7 +487,11 @@ private lemma gsrShortKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 ≤ κ) (σ t
     HasFiniteIntegral.of_bounded (C := (σ.map abs).foldr max 0 ^ 2) ?_⟩
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
   rw [Real.norm_eq_abs, abs_pow]
-  exact sq_le_sq' (by linarith [foldr_abs_max_nonneg σ, abs_nonneg (gsrShortKernelN σ ts κ t u)])
+  have hfold : 0 ≤ (σ.map abs).foldr max 0 := by
+    induction σ with
+    | nil => exact le_refl 0
+    | cons a σs ih => exact le_trans (abs_nonneg a) (le_max_left _ _)
+  exact sq_le_sq' (by linarith [hfold, abs_nonneg (gsrShortKernelN σ ts κ t u)])
     (abs_gsrShortKernelN_le hκ σ ts t u hu.2)
 
 /-! ### The short-rate variance: induction over the breakpoint list -/
@@ -759,8 +761,9 @@ lemma gsrShortRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
 /-! ### The n-piece bond price at a time `t > 0` -/
 
 /-- **The horizon-`T` n-piece kernel seen from time `t`.** On `(0, t]`, `σN(u) g_T(u) =
-σN(u) g_t(u) + B(T − t)·σN(u) e^{−κ(t−u)}`: the Vasicek splitting (`kernelRestrict_vasicekIntegratedKernelLp`)
-weighted by the volatility — the volatility factors cancel pointwise. -/
+σN(u) g_t(u) + B(T − t)·σN(u) e^{−κ(t−u)}`: the Vasicek splitting
+(`kernelRestrict_vasicekIntegratedKernelLp`) weighted by the volatility — the volatility
+factors cancel pointwise. -/
 lemma kernelRestrict_gsrKernelNLp {κ : ℝ} (hκ : 0 < κ) (σ ts : List ℝ) {t T : ℝ≥0}
     (htT : t ≤ T) :
     kernelRestrict htT (gsrKernelNLp hκ σ ts T)
