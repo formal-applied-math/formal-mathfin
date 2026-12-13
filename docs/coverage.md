@@ -5915,9 +5915,9 @@ landed antiderivative computation, the bond-side base case the landed two-piece 
 bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece objects are proved equal to the
 landed two-piece ones (`gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two`).
 
-Not proved: mean reversion stays constant (the piecewise-κ generalization is not combined);
-the bond-side theorems assume every breakpoint at or below the horizon, while the short-rate
-closed form absorbs a breakpoint beyond the window through the `min` slide. The corpus counts
+Not proved: the piecewise-κ model (mean reversion stays constant); the bond-side theorems
+assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a
+breakpoint beyond the window through the `min` slide. The corpus counts
 move from 94 to 95 theorems in `benchmarks/interest_rates.json`.
 
 ## History

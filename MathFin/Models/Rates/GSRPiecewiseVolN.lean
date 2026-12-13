@@ -120,7 +120,8 @@ noncomputable def gsrSigmaN : List ℝ → List ℝ → ℝ → ℝ
     gsrSigmaN (σ :: σs) (t :: ts) u = if u ≤ t then σ else gsrSigmaN σs ts u := by
   simp [gsrSigmaN]
 
-/-- `gsrSigmaN` is measurable: an `ite` on `{u | u ≤ t}` with constant branches at each step. -/
+/-- `gsrSigmaN` is measurable: at each step an `ite` on `{u | u ≤ t}` whose then-branch is
+constant and whose else-branch is the measurable tail. -/
 lemma gsrSigmaN_measurable (σ ts : List ℝ) : Measurable (gsrSigmaN σ ts) := by
   induction ts generalizing σ with
   | nil =>
@@ -240,11 +241,11 @@ private lemma gsrKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 < κ) (σ ts : Lis
 /-- **The `n`-piece closed-form bond variance over a window `(a, T]`**: the sum over the
 volatility pieces of `σᵢ²·(F(mᵢ) − F(mᵢ₋₁))`, `F = vasicekIntegratedKernelSqAntideriv κ T` the
 antiderivative of `g²`, the window's left end sliding over `max a t` at each breakpoint — a piece
-entirely left of `a` contributes nothing. Read the value only under `∀ t ∈ ts, t ≤ T`: a
-breakpoint above the horizon makes the recursion junk (it can be negative, unlike the true
-variance); the window theorems carry that hypothesis. The short-side closed form
-`gsrShortRateVN` needs no such window condition — its `min` slide absorbs a breakpoint beyond
-the window. -/
+entirely left of `a` contributes nothing. Read the value only under `∀ t ∈ ts, t ≤ T` and
+`a ≤ T`: a breakpoint above the horizon, or an empty window, makes the recursion junk (it can
+be negative, unlike the true variance); the window theorems carry both hypotheses. The
+short-side closed form `gsrShortRateVN` needs no breakpoint-against-window condition — its
+`min` slide absorbs a breakpoint beyond the window (only `a ≤ t` is assumed there). -/
 noncomputable def gsrBondVN (κ T : ℝ) : ℝ → List ℝ → List ℝ → ℝ
   | a, [σ], [] => σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T T
       - vasicekIntegratedKernelSqAntideriv κ T a)
@@ -431,7 +432,7 @@ lemma gsrIntegratedRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ :
     (σ1 σ2 : ℝ) (Tstar T : ℝ≥0) :
     gsrIntegratedRateN hB r₀ θ hκ [σ1, σ2] [(Tstar : ℝ)] T
       = gsrIntegratedRate hB r₀ θ σ1 σ2 hκ Tstar T := by
-  show (fun ω ↦ vasicekIntegratedMean r₀ θ κ (T : ℝ)
+  change (fun ω ↦ vasicekIntegratedMean r₀ θ κ (T : ℝ)
       + wienerIntegralLp B hB T (gsrKernelNLp hκ [σ1, σ2] [(Tstar : ℝ)] T) ω)
     = (fun ω ↦ vasicekIntegratedMean r₀ θ κ (T : ℝ)
       + wienerIntegralLp B hB T (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) T) ω)
@@ -504,7 +505,9 @@ private lemma gsrShortKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 ≤ κ) (σ t
 /-- **The `n`-piece closed-form short-rate variance over a window `(a, t]`**: the sum over the
 pieces of `σᵢ²·(G(mᵢ) − G(mᵢ₋₁))`, `G = vasicekKernelSqAntideriv κ t` the antiderivative of
 `e^{−2κ(t−·)}`, the left end sliding over `max a (min τ t)` at each breakpoint `τ` — a piece left
-of `a` or beyond the window contributes nothing. -/
+of `a` or beyond the window contributes nothing. Read the value only under `a ≤ t`: an empty
+window makes the recursion junk (negative, unlike the true variance `0`); the window theorems
+carry that hypothesis. -/
 noncomputable def gsrShortRateVN (κ t : ℝ) : ℝ → List ℝ → List ℝ → ℝ
   | a, [σ], [] => σ ^ 2 * (vasicekKernelSqAntideriv κ t t
       - vasicekKernelSqAntideriv κ t a)
@@ -758,7 +761,7 @@ lemma gsrShortRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
     (σ1 σ2 : ℝ) (Tstar t : ℝ≥0) :
     gsrShortRateN hB r₀ θ hκ [σ1, σ2] [(Tstar : ℝ)] t
       = gsrShortRate hB r₀ θ σ1 σ2 hκ Tstar t := by
-  show (fun ω ↦ vasicekSDEMean r₀ θ κ (t : ℝ)
+  change (fun ω ↦ vasicekSDEMean r₀ θ κ (t : ℝ)
       + wienerIntegralLp B hB t (gsrShortKernelNLp hκ.le [σ1, σ2] [(Tstar : ℝ)] t) ω)
     = (fun ω ↦ vasicekSDEMean r₀ θ κ (t : ℝ)
       + wienerIntegralLp B hB t (gsrShortKernelLp hκ.le σ1 σ2 (Tstar : ℝ) t) ω)
