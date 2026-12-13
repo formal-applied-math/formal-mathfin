@@ -67,9 +67,8 @@ FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
 # import graph as each module's longest-path depth (`file_chain`): a module sits after everything
 # it imports inside the folder, so a new module joins at its depth and no list carries it. The
 # hand-written entry is the chain's stage caption, one sentence on why the stages run that way;
-# the check verifies the caption exists, not the order (`tests/test_architecture.py`). A folder
-# whose modules are independent (`Verification`, `Heat`, `Brownian`, ...) has no entry: no order
-# is forced onto it.
+# the check verifies the caption exists, not the order (`tests/test_architecture.py`). A tower
+# folder without an entry has no caption to check and no order forced on it.
 _SVI = "MathFin.Models.ModelFree.SVI"
 _ST = f"{_AM}.Stopping"
 _BD = f"{_AM}.Boundary"
