@@ -140,20 +140,21 @@ def file_chain(graph: dict[str, Iterable[str]], folder: str) -> tuple[str, ...]:
     inside = {m: [i for i in graph[m] if i in mods] for m in mods}
     stem = {m: m.removeprefix(folder + ".") for m in mods}
     depth: dict[str, int] = {}
-    visiting: set[str] = set()
-
-    def visit(m: str) -> int:
-        if m in depth:
-            return depth[m]
-        if m in visiting:
-            raise ValueError(f"{folder}: the imports have a cycle through {stem[m]}")
-        visiting.add(m)
-        depth[m] = 1 + max((visit(i) for i in inside[m]), default=-1)
-        visiting.discard(m)
-        return depth[m]
-
-    for m in mods:
-        visit(m)
+    for root in mods:
+        stack, onstack = [(root, False)], set()
+        while stack:
+            m, done = stack.pop()
+            if done:
+                depth[m] = 1 + max((depth[i] for i in inside[m]), default=-1)
+                onstack.discard(m)
+                continue
+            if m in depth:
+                continue
+            if m in onstack:
+                raise ValueError(f"{folder}: the imports have a cycle through {stem[m]}")
+            onstack.add(m)
+            stack.append((m, True))
+            stack += [(i, False) for i in inside[m] if i not in depth]
     order = sorted(mods, key=lambda m: (depth[m], stem[m]))
     return tuple(stem[m] for m in order)
 
