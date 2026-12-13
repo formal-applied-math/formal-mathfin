@@ -24,11 +24,12 @@ A coupling is a probability measure `π` on `Fin n → E` whose coordinate margi
 the statement uses no definition the reader has to trust.
 
 * MF-OP-016 (Open Problem 5): the uniform law on a bounded convex body of `ℝᵈ` is `n`-completely
-  mixable for every `n ≥ d + 1`. Known for `d ≤ 1`. The library proves three partial cases
-  (`MathFin/Risk/CompleteMixability.lean` and `CompleteMixability/Parallelotope.lean`): simplices
-  for `n` a multiple of `d + 1` (`MathFin.completelyMixable_simplex`), centrally symmetric sets
-  for even `n` (`MathFin.completelyMixable_of_symmetric`) and parallelotopes for every `n ≥ 2`
-  (`MathFin.completelyMixable_parallelotope`).
+  mixable for every `n ≥ d + 1`. Known for `d ≤ 1`. The library proves four partial cases
+  (`MathFin/Risk/CompleteMixability.lean` and `CompleteMixability/`): simplices for `n` a
+  multiple of `d + 1` (`MathFin.completelyMixable_simplex`), centrally symmetric sets for even
+  `n` (`MathFin.completelyMixable_of_symmetric`), parallelotopes for every `n ≥ 2`
+  (`MathFin.completelyMixable_parallelotope`) and triangles for every `n ≥ 3`
+  (`MathFin.completelyMixable_triangle`).
 
 MF-OP-017 (Open Problem 7, bounded absolutely continuous laws) is solved: its pinned statement is
 `Catedra/MF_OP_017/Challenge.lean`.

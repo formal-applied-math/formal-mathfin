@@ -6380,6 +6380,13 @@
       "input_hash": "b63b4066880e527591ce1203d193a6754cb17329829b35710d1dfc28cd10bcaa",
       "verified_at_commit": "972a7e2"
     },
+    "mf-triangle-complete-mixability": {
+      "benchmark_file": "risk_measures.json",
+      "date": "2026-12-13",
+      "elapsed_s": 2.3,
+      "input_hash": "2270b647e380c9ce2f392ca5b8abf637af8151e80f264d00388ecbd460bbe34e",
+      "verified_at_commit": "9c782e2a"
+    },
     "mf-trinomial-moment-matching": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-10",
