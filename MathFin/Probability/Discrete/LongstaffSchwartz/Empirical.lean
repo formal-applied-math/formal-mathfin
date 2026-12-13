@@ -171,9 +171,9 @@ private theorem coefficientsP_eq_inv_smul_cramer (hunit : IsUnit ((gramP P φ).d
     (crossP P φ u) hunit, smul_smul, inv_mul_cancel₀ (isUnit_iff_ne_zero.mp hunit), one_smul]
 
 /-- Under a full-rank population Gram matrix, the empirical coefficients converge almost
-surely, entrywise, to the population coefficients. Off the sampled paths whose empirical
-Gram matrix is singular the empirical coefficients are junk, but almost surely only finitely
-many such sample sizes occur. -/
+surely, entrywise, to the population coefficients. When the empirical Gram matrix is
+singular the empirical coefficients are junk, but under the same hypothesis this happens
+only finitely often, off a null event. -/
 theorem coefficientsEmp_tendsto_ae
     (hφ : ∀ i, Measurable (φ i) ∧ MemLp (φ i) 2 P)
     (hu : Measurable u ∧ MemLp u 2 P)

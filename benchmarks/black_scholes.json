@@ -3055,7 +3055,7 @@
     },
     {
       "id": "mf-longstaff-schwartz-empirical",
-      "name": "Empirical Longstaff-Schwartz: Sample Least-Squares Coefficients and Fitted Values Converge Almost Surely",
+      "name": "Empirical Longstaff-Schwartz: Sample Least-Squares Coefficients Converge Almost Surely, Fitted Values in L2",
       "description": "On a filtered probability space, for a finite basis of square-integrable basis functions on the path space and an i.i.d. ensemble of paths drawn from the population measure, the sample Gram matrix and cross vector converge entrywise almost surely to the population normal-equation data, and, when the population Gram matrix is invertible, the empirical least-squares coefficients (the solution of the sample normal equations) converge almost surely to the population coefficients. The fitted continuation value built from the empirical coefficients converges in L2 almost surely to the fitted value built from the population coefficients, and, when the basis functions are measurable at the decision date and the measure is finite, to the population regression object the policy machinery consumes. One decision date is covered: the backward coupling of sample errors across dates, regression on in-the-money paths only, the joint limit in the basis size, stopping-time or payoff convergence, and a concrete Markov-state instance are not proved.",
       "domain": "mathematical_finance",
       "code": {
