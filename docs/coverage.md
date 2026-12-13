@@ -502,8 +502,7 @@ the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral 
 `schwartzSmithLogSpotMean_eq_integral` at `t >= 0`) and the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift` (the derivative of the closed form on all of `R`, by pure calculus;
 at `t >= 0` it is the derivative of `t -> E[ln S_t]`). The covariance and the
-log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ` (the issue-737
-normalization); the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
+log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
 are public in `VasicekMarketPriceOfRisk.lean`. The zero-rate market corollary is proved:
 `schwartzSmithMarket` is the one-date market on the log-spot law, `schwartzSmithMarket_isPricingMeasure`
 proves that law a pricing measure, and `schwartzSmithFuturesPrice` is defined as that
