@@ -213,7 +213,7 @@ theorem coefficientsEmp_tendsto_ae
     simp only [coefficientsEmp, ← Matrix.det_smul_inv_mulVec_eq_cramer (gramEmp φ Z n ω')
       (crossEmp φ u Z n ω') hn, Pi.smul_apply, smul_eq_mul]
     rw [← mul_assoc, inv_mul_cancel₀ hne', one_mul]
-  rw [coefficientsP_eq_inv_smul_cramer, Pi.smul_apply, smul_eq_mul]
+  rw [coefficientsP_eq_inv_smul_cramer hunit, Pi.smul_apply, smul_eq_mul]
   have hdiv : Tendsto (fun n ↦ (1:ℝ) / (gramEmp φ Z n ω').det)
       atTop (𝓝 ((1:ℝ) / (gramP P φ).det)) :=
     (tendsto_const_nhds (x := (1:ℝ))).div hdet hne
@@ -225,7 +225,6 @@ theorem coefficientsEmp_tendsto_ae
   have hev : Filter.Eventually (fun n : ℕ ↦ IsUnit ((gramEmp φ Z n ω').det)) atTop :=
     Filter.Eventually.mono h0 fun n hnz ↦ isUnit_iff_ne_zero.2 hnz
   exact Filter.Eventually.mono hev fun n hn ↦ (hcoeff n hn).symm
-  exact hunit
 
 /-- The inner product of two `L2` representatives is the integral of the pointwise
 product. -/
@@ -439,7 +438,7 @@ theorem regressionEmp_eLpNorm_tendsto_ae (𝓕 : Filtration ℕ ‹MeasurableSpa
   filter_upwards [hconv] with ω' hc
   refine hc.congr' (Filter.Eventually.of_forall fun n ↦ eLpNorm_congr_ae ?_)
   filter_upwards [hsame] with ω h1
-  show fitted φ (coefficientsEmp φ u Z n ω') ω -
+  change fitted φ (coefficientsEmp φ u Z n ω') ω -
     fitted φ (coefficientsP P φ u) ω =
     fitted φ (coefficientsEmp φ u Z n ω') ω -
       regression P 𝓕 i (basisSubmodule P φ (fun j ↦ (hφ j).2)) (hu.2.toLp u) ω
