@@ -492,7 +492,7 @@ two-factor parameterization: the χ forcing is zero; κ > 0, ρ² ≤ 1, two ind
 pre-Brownian motions, the short-term deviation `schwartzSmithChi` carried as
 `HullWhite.shortRate` at zero forcing and the equilibrium level `schwartzSmithXi` a drifted
 two-Brownian sum), proved with theorem names: the Gaussian laws of both factors and of the log
-spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpot_mean`; total variance
+spot `schwartzSmithLogSpot_hasLaw` (mean `schwartzSmithLogSpotMean_eq_integral`; total variance
 `schwartzSmithLogSpot_variance`); the factor covariance `schwartzSmithChiXi_covariance`; joint
 Gaussianity `schwartzSmithChiXi_hasGaussianLaw`; the expected spot `schwartzSmithExpectedSpot`;
 the spot mean `schwartzSmithSpotMean` and its identity with `E[S_T]`
