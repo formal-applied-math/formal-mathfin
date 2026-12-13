@@ -263,4 +263,24 @@ theorem isPricingMeasure_fdExplicitLaw {v2 e dx : ℝ} (hdx : dx ≠ 0)
         rw [show (v2 - e ^ 2) + e ^ 2 = v2 by ring]
         exact hmean)
 
+/-! ### The exponential family: exact growth factor and the generator limit -/
+
+/-- **The step's growth factor of the exponential test function** `e^{a·x}`: exact, no
+remainder — the up/down weights fold into `cosh` and `sinh` of `a·dx`:
+`1 + v2(cosh(a dx) − 1)/dx² + e·sinh(a dx)/dx`. This is the one-step residual of the
+scheme on exponentials before discounting. -/
+theorem fdWeight_expMoment {v2 e dx : ℝ} (hdx : dx ≠ 0) (a : ℝ) :
+    fdWeightDown v2 e dx * Real.exp (-(a * dx)) + fdWeightMid v2 dx
+      + fdWeightUp v2 e dx * Real.exp (a * dx)
+      = 1 + v2 * (Real.cosh (a * dx) - 1) / dx ^ 2 + e * Real.sinh (a * dx) / dx := by
+  have hdx2 : dx ^ 2 ≠ 0 := pow_ne_zero 2 hdx
+  have hcosh : Real.cosh (a * dx) = (Real.exp (a * dx) + Real.exp (-(a * dx))) / 2 :=
+    Real.cosh_eq (a * dx)
+  have hsinh : Real.sinh (a * dx) = (Real.exp (a * dx) - Real.exp (-(a * dx))) / 2 :=
+    Real.sinh_eq (a * dx)
+  unfold fdWeightDown fdWeightMid fdWeightUp
+  rw [hcosh, hsinh]
+  field_simp
+  ring
+
 end MathFin
