@@ -112,7 +112,7 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
   ·
     have hind_adapt : CommonPairing.AdaptedAt ℱ t₀ (s.indicator φ) := by
       have h1 : CommonPairing.AdaptedAt ℱ t₀ (s.indicator (1 : Ω → ℝ)) :=
-        CommonL2.adaptedAt_of_measurable hBmeas
+        CommonL2.adaptedAt_of_measurable
           ((measurable_const :
             Measurable[ℱ t₀] (1 : Ω → ℝ)).indicator hs)
       have heq : (fun ω ↦ s.indicator (1 : Ω → ℝ) ω * φ ω) = s.indicator φ := by
@@ -137,9 +137,9 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
     fun t ↦ (memLp_itoSimpleProcess hB hBmeas V t).integrable (by norm_num)
   have hadapt : ∀ p ∈ V.value.support,
       CommonPairing.AdaptedAt ℱ (max p.1 i) (V.value p) := fun p _ ↦
-    (CommonL2.adaptedAt_of_measurable hBmeas
+    (CommonL2.adaptedAt_of_measurable
       (V.measurable_value p)).mono (le_max_left _ _)
-  have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB hBmeas V p
+  have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB V p
   have hle_mM : ∀ p : ℝ≥0 × ℝ≥0,
       max p.1 i ≤ max (max p.1 i) (min p.2 j) := fun _ ↦ le_max_left _ _
   symm
@@ -171,7 +171,7 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
   refine Finset.sum_eq_zero fun p hp ↦ ?_
   have hAadapt : CommonPairing.AdaptedAt ℱ (max p.1 i) (s.indicator (V.value p)) := by
     have h1 : CommonPairing.AdaptedAt ℱ (max p.1 i) (s.indicator (1 : Ω → ℝ)) :=
-      (CommonL2.adaptedAt_of_measurable hBmeas
+      (CommonL2.adaptedAt_of_measurable
         ((measurable_const :
           Measurable[ℱ i] (1 : Ω → ℝ)).indicator hs)).mono
         (le_max_right _ _)
@@ -197,7 +197,7 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
   set a : (ℝ≥0 × ℝ≥0) → Ω → ℝ :=
     fun p ω ↦ V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω) with ha_def
   have ha_L2 : ∀ p ∈ V.value.support, MemLp (a p) 2 μ :=
-    fun p hp ↦ memLp_truncated_term hB hBmeas V t hp
+    fun p hp ↦ memLp_truncated_term hB V t hp
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
       Integrable (fun ω ↦ a p ω * a q ω) μ :=
     fun p hp q hq ↦ (ha_L2 p hp).integrable_mul (ha_L2 q hq)
@@ -222,8 +222,8 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
           ·
             simp only [ha_def, min_eq_left htp, min_eq_left htq]
             exact MathFin.ItoIsometryAdapted.rect_increment_pairing hB
-              (CommonL2.adaptedAt_of_measurable hBmeas (V.measurable_value p))
-              (CommonL2.adaptedAt_of_measurable hBmeas (V.measurable_value q))
+              (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
+              (CommonL2.adaptedAt_of_measurable (V.measurable_value q))
               (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω)
               (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound q ω)
               (le_min (V.le_of_mem_support_value p hp) htp)
@@ -259,9 +259,9 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
         ≤ C * ((t : ℝ) - s) := by
     intro s t hst
     have hadapt : ∀ p, CommonPairing.AdaptedAt ℱ (max p.1 s) (V.value p) := fun p ↦
-      (CommonL2.adaptedAt_of_measurable hBmeas (V.measurable_value p)).mono
+      (CommonL2.adaptedAt_of_measurable (V.measurable_value p)).mono
         (le_max_left _ _)
-    have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB hBmeas V p
+    have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB V p
     have hXL2 : ∀ p, MemLp (fun ω ↦ V.value p ω
         * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) 2 μ := fun p ↦
       MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB (le_max_left _ _) (hadapt p)

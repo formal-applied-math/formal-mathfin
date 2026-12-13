@@ -26,7 +26,7 @@ deflated asset has a drift under `μ`, such as the Black–Scholes market under 
 
 ## The strategy class
 
-Hedges are the **Itô-integrable predictable** integrands `Lp ℝ 2 (trimMeasure T)`, the domain
+Hedges are the **Itô-integrable predictable** integrands `Lp ℝ 2 (trimMeasureT T)`, the domain
 of `itoIntegralCLM` — strictly wider than `ContinuousMarket.SimpleStrategy`. The widening is
 forced, not chosen: the hedge the representation theorem returns is a general predictable
 process, and a general `L²` claim is not the terminal value of any piecewise-constant holding,
@@ -51,7 +51,8 @@ The traded-gains condition is therefore hypothesised, under its own name: `Price
 says every terminal Itô integral is `Q`-integrable with zero `Q`-mean — a fair game for this
 strategy class, and precisely what `∫ φ dS` would deliver from `IsEMM`. Two facts keep that
 hypothesis honest rather than convenient. It is *satisfied*: `pricesGainsAtZero_self` shows `μ`
-itself is such a measure, so nothing here is vacuous. And it is *implied by the textbook
+itself is such a measure, so nothing here is vacuous, and it shows it through the second fact, the
+Itô integral process being a `μ`-martingale from `0`. And it is *implied by the textbook
 condition*: `pricesGainsAtZero_of_gains_martingale` derives it from a gains process that is a
 `Q`-martingale started at `0`.
 
@@ -84,7 +85,7 @@ implies the other.
 
 ## Main definitions
 
-* `Replicates`: the strategy `φ ∈ L²(trimMeasure T)` replicates the claim `H` from initial wealth
+* `Replicates`: the strategy `φ ∈ L²(trimMeasureT T)` replicates the claim `H` from initial wealth
   `x` when `x + ∫₀ᵀ φ dB = H` almost everywhere.
 * `superReplicationPrice`: the least initial wealth from which some Itô-integrable strategy
   dominates `H` at the horizon.
@@ -96,13 +97,16 @@ implies the other.
 * `exists_replicating_strategy` — **completeness**: every `L²` `𝓕ᴮ_T`-claim is replicated from
   its price `𝔼_μ[H]`, by a unique hedge.
 * `superReplication_eq_emm_price` — superreplication duality: that price is `𝔼_μ[H]`.
-* `pricesGainsAtZero_self` — `μ` prices its own traded gains at zero.
+* `pricesGainsAtZero_self` — `μ` prices its own traded gains at zero, derived through
+  `pricesGainsAtZero_of_gains_martingale` from the Itô integral process (`itoProcess`).
 * `pricesGainsAtZero_of_gains_martingale` — the textbook hypothesis implies it.
 * `integral_eq_of_pricesGainsAtZero` — every such measure prices every replicable claim at
   `𝔼_μ[H]`.
 * `measure_eq_of_pricesGainsAtZero` — and agrees with `μ` on `𝓕ᴮ_T`.
-* `emm_unique_of_complete` — **EMM uniqueness from completeness**, on `IsEMM`: two EMMs that both
-  satisfy `PricesGainsAtZero` agree on `𝓕ᴮ_T` (that hypothesis is not derived from `IsEMM`).
+* `emm_unique_of_complete` — **uniqueness of gains-neutral measures from completeness**, stated on
+  `IsEMM`: two EMMs that both satisfy `PricesGainsAtZero` agree on `𝓕ᴮ_T`. That hypothesis is not
+  derived from `IsEMM` (there is no `∫ φ dS` in the library), so the martingale field of `IsEMM`
+  is not used.
 * `Market.IsPricingMeasure.of_pricesGainsAtZero` — on the trunk: in a market on `𝓕ᴮ` for which
   `μ` is a pricing measure up to `T`, so is every measure dominated by `μ` that prices the traded
   gains at zero.
@@ -124,6 +128,8 @@ unique pricing measure, Brownian filtration, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory
@@ -142,7 +148,7 @@ file leaves `S` behind: the discounted price *is* `B` (a Bachelier-type market),
 units held and `∫₀ᵀ φ dB` is what holding them earns — the general `S` returns only in
 `emm_unique_of_complete`, where it is *not* identified with `B`. -/
 def Replicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (x : ℝ)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) (H : Ω → ℝ) : Prop :=
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (H : Ω → ℝ) : Prop :=
   H =ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω
 
 /-- **The Brownian market is complete.** Every square-integrable `𝓕ᴮ_T`-claim is replicated from
@@ -152,7 +158,7 @@ integrand it produces has zero mean, and the integrand *is* the hedge. -/
 theorem exists_replicating_strategy (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (H : Lp ℝ 2 μ)
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
-    ∃! φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+    ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       Replicates hB T hBmeas (∫ ω, H ω ∂μ) φ (⇑H) :=
   exists_itoIntegral_representation hB hBmeas hBcont T H hHmeas
 
@@ -162,13 +168,13 @@ theorem exists_replicating_strategy (hBmeas : ∀ t, Measurable (B t))
 Itô-integrable strategy dominates `H` at the horizon. -/
 noncomputable def superReplicationPrice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (H : Ω → ℝ) : ℝ :=
-  sInf {x : ℝ | ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  sInf {x : ℝ | ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
     H ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω}
 
 /-- **No superreplication cost undercuts the price.** Integrating `H ≤ x + ∫₀ᵀ φ dB` kills the
 Itô integral (`integral_itoIntegralCLM`) and leaves `𝔼_μ[H] ≤ x`. -/
 private theorem integral_le_of_superReplicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (H : Lp ℝ 2 μ) {x : ℝ} {φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
+    (H : Lp ℝ 2 μ) {x : ℝ} {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hφ : (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω) :
     ∫ ω, H ω ∂μ ≤ x := by
   have hgain : Integrable (itoIntegralCLM hB T hBmeas φ) μ :=
@@ -187,11 +193,11 @@ theorem superReplication_eq_emm_price (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (H : Lp ℝ 2 μ)
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
     superReplicationPrice hB T hBmeas (⇑H) = ∫ ω, H ω ∂μ := by
-  have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM hB T hBmeas φ ω) : ∫ ω, H ω ∂μ ≤ x :=
     integral_le_of_superReplicates hB T hBmeas H hx.choose_spec
   obtain ⟨φ, hφ, -⟩ := exists_replicating_strategy hB hBmeas hBcont T H hHmeas
-  have hmem : ∃ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  have hmem : ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑H) ≤ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM hB T hBmeas ψ ω :=
     ⟨φ, Filter.EventuallyEq.le hφ⟩
   exact le_antisymm (csInf_le ⟨_, hlb⟩ hmem) (le_csInf ⟨_, hmem⟩ hlb)
@@ -203,16 +209,9 @@ is `Q`-integrable with zero `Q`-mean. This is what it means for the strategy cla
 game under `Q`, and it is what a stochastic integral against the price process would deliver
 from `IsEMM`. -/
 def PricesGainsAtZero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (Q : Measure Ω) : Prop :=
-  ∀ φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
+  ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
     Integrable (itoIntegralCLM hB T hBmeas φ) Q ∧
       ∫ ω, itoIntegralCLM hB T hBmeas φ ω ∂Q = 0
-
-/-- **The hypothesis has a witness**: the reference measure prices its own traded gains at zero,
-the Itô integral being centered. -/
-theorem pricesGainsAtZero_self (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
-    PricesGainsAtZero hB T hBmeas μ := fun φ ↦
-  ⟨(Lp.memLp (itoIntegralCLM hB T hBmeas φ)).integrable one_le_two,
-    integral_itoIntegralCLM hB T hBmeas φ⟩
 
 /-- A `Q`-martingale started at `0` has zero mean at every time: condition down to time `0`,
 where `integral_condExp` preserves the mean. -/
@@ -229,7 +228,7 @@ construction supplies them — in this repo `itoProcessCLM`, in a theory with `�
 self-financing wealth of the hedge. -/
 theorem pricesGainsAtZero_of_gains_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {Q : Measure Ω} [IsFiniteMeasure Q]
-    {V : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas) → ℝ≥0 → Ω → ℝ}
+    {V : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) → ℝ≥0 → Ω → ℝ}
     (hmart : ∀ φ, Martingale (V φ) (ItoIntegralL2.natFiltration hBmeas) Q)
     (hzero : ∀ φ, V φ 0 =ᵐ[Q] 0)
     (hterm : ∀ φ, V φ T =ᵐ[Q] itoIntegralCLM hB T hBmeas φ) :
@@ -237,6 +236,18 @@ theorem pricesGainsAtZero_of_gains_martingale (T : ℝ≥0) (hBmeas : ∀ t, Mea
   ⟨((hmart φ).integrable T).congr (hterm φ),
     (integral_congr_ae (hterm φ)).symm.trans
       (integral_eq_zero_of_martingale_zero_start (hmart φ) (hzero φ) T)⟩
+
+/-- **The hypothesis has a witness, through the textbook condition**: the reference measure prices
+its own traded gains at zero because the gains process of every integrand, the Itô integral
+process `itoProcess`, is a `μ`-martingale that starts at `0` and ends at `∫₀ᵀ φ dB`. So
+`pricesGainsAtZero_of_gains_martingale` is exhibited with all three hypotheses inhabited. -/
+theorem pricesGainsAtZero_self (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
+    PricesGainsAtZero hB T hBmeas μ :=
+  pricesGainsAtZero_of_gains_martingale hB T hBmeas (V := itoProcess hB T hBmeas)
+    (itoProcess_isMartingale hB T hBmeas)
+    (fun φ ↦ (itoProcess_ae_eq hB T hBmeas φ 0).trans
+      (by rw [itoProcessCLM_zero_time]; exact Lp.coeFn_zero ℝ 2 μ))
+    (fun φ ↦ (itoProcess_ae_eq hB T hBmeas φ T).trans (by rw [itoProcessCLM_terminal_eq]))
 
 /-- **Every gains-neutral measure prices every claim at the reference expectation.** Completeness
 supplies a replicating strategy; the strategy's gains are worth zero under `Q`, so only the
@@ -344,7 +355,9 @@ theorem Market.superReplicationPrice_eq_price (hBmeas : ∀ t, Measurable (B t))
   have hT := hcT.congr hc.coeFn_toLp.symm
   rw [superReplicationPrice_congr_ae hB T hBmeas hc.coeFn_toLp.symm,
     superReplication_eq_emm_price hB hBmeas hBcont T _ hT,
-    ← integral_eq_of_pricesGainsAtZero hB hBmeas hBcont T hQ hg _ hT, Market.price, Contract.value]
+    ← integral_eq_of_pricesGainsAtZero hB hBmeas hBcont T hQ hg _ hT,
+    Market.price_contract]
+  simp only [Contract.value_eq_integral]
   exact integral_congr_ae (hQ.ae_le hc.coeFn_toLp)
 
 end MathFin

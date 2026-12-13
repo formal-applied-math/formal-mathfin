@@ -96,7 +96,7 @@ theorem value_forwardStartCall {Q : Measure Ω} [IsProbabilityMeasure Q]
     simpa using BSCallHyp.of_isPreBrownian Q B hB.toIsPreBrownianReal hS₀ one_pos hσ hT
   have hZ₂ : BSCallHyp Q 1 α r σ ((T : ℝ) - (t₁ : ℝ))
       (fun ω ↦ (B T ω - B t₁ ω) / Real.sqrt ((T : ℝ) - (t₁ : ℝ))) :=
-    ⟨one_pos, hα, hσ, sub_pos.2 hτ, hZlaw⟩
+    ⟨⟨one_pos, hσ, sub_pos.2 hτ, hZlaw⟩, hα⟩
   have hint₁ : Integrable (fun ω ↦ pathAssets S_0 r σ B () t₁ ω) Q := by
     rw [funext fun ω ↦ pathAssets_eq_bsTerminal B ht₁ S_0 r σ ω]
     exact integrable_bsTerminal hZ₁.Z_law S_0 r σ (t₁ : ℝ)
@@ -252,11 +252,10 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
           (fun _ _ ↦ Real.exp (-(r * (T : ℝ))))
           (pathAssets S_0 r σ (constBtheta (μ := μ) hWmeas ((m - r) / σ) H)) := by
-    unfold Contract.value
+    simp only [Contract.value_eq_integral]
     refine integral_congr_ae (.of_forall fun ω ↦ (forwardStartCall α t₁ T).pathPV_congr hfix
       (fun t ht ↦ ?_) fun _ _ ↦ rfl)
     obtain rfl : t = T := by simpa [forwardStartCall, Contract.dates] using ht
-    dsimp only
     rw [neg_mul]
   rw [price_market, value_physical_eq_riskNeutral hW hWmeas hσ.ne' H _ hfix fun p hp ↦ by
     simp only [forwardStartCall, Contract.obsList, Payoff.obsList, List.append_nil,

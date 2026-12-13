@@ -24,7 +24,7 @@ positive strikes (`jumpDiffusionIncrementLaw_price_mem_Ioo_ne_zero`), whatever t
 * `strictConvexOn_jumpDiffusionCallPrice_strike`: with a Gaussian part and `S > 0` it is strictly
   convex on `(0, ∞)`, for any jump law: every butterfly spread with distinct positive strikes has
   a positive price.
-* `bsV_strike_strictConvexOn`: so is the Black–Scholes call price, the jump-diffusion call price
+* `strictConvexOn_bsV_K`: so is the Black–Scholes call price, the jump-diffusion call price
   without jumps (`jumpDiffusionCallPrice_zero`).
 * `mertonCallPrice_strictConvexOn_strike`: so is Merton's series, the jump-diffusion call price
   with Gaussian log-jumps (`jumpDiffusionCallPrice_gaussian_eq_mertonCallPrice`), at every expected
@@ -32,7 +32,7 @@ positive strikes (`jumpDiffusionIncrementLaw_price_mem_Ioo_ne_zero`), whatever t
 
 With `σ = 0` the call price is convex but has a kink at the strike `Se^{bτ}`
 (`not_differentiableAt_jumpDiffusionCallPrice_strike`). No strike derivative is taken here; the
-spot-side counterparts `bsV_spot_strictConvexOn` and `mertonCallPrice_strictConvexOn_spot` come
+spot-side counterparts `strictConvexOn_bsV_S` and `mertonCallPrice_strictConvexOn_spot` come
 from the second spot derivative.
 
 ## Main results
@@ -41,7 +41,7 @@ from the second spot derivative.
   for any drift, any `σ` (`σ = 0` included), any jump law and a finite forward.
 * `strictConvexOn_jumpDiffusionCallPrice_strike`: for `σ ≠ 0`, `τ > 0`, `S > 0` and a finite
   forward, it is strictly convex on `(0, ∞)` for any jump law.
-* `bsV_strike_strictConvexOn`: the Black–Scholes call price is strictly convex in the strike on
+* `strictConvexOn_bsV_K`: the Black–Scholes call price is strictly convex in the strike on
   `(0, ∞)`, for `S, σ, τ > 0`.
 * `mertonCallPrice_strictConvexOn_strike`: Merton's call series is strictly convex in the strike on
   `(0, ∞)`, for `S, σ, T > 0`, `k > −1` and every expected jump count `Λ`.
@@ -94,8 +94,8 @@ theorem strictConvexOn_jumpDiffusionCallPrice_strike {S r b σ : ℝ} (hS : 0 < 
 
 /-- **The Black–Scholes call price is strictly convex in the strike** on `(0, ∞)`, for `S, σ > 0`
 and `τ > 0`: it is the jump-diffusion call price without jumps at the drift `r − σ²/2`
-(`jumpDiffusionCallPrice_zero`). Its convexity is `bsV_strike_convexOn`. -/
-theorem bsV_strike_strictConvexOn {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+(`jumpDiffusionCallPrice_zero`). Its convexity is `convexOn_bsV_K`. -/
+theorem strictConvexOn_bsV_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     StrictConvexOn ℝ (Ioi 0) fun K ↦ bsV K r σ S τ := by
   lift τ to ℝ≥0 using hτ.le
   replace hτ : 0 < τ := NNReal.coe_pos.1 hτ

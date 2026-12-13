@@ -107,8 +107,8 @@ theorem bsCallHyp_powered {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (a : ℕ) (ha : 0 < a) (hK' : 0 < K')
     (h : BSCallHyp Q S_0 K r σ T Z) :
     BSCallHyp Q (bsPowerEffectiveSpot S_0 r σ T a) K' r ((a : ℝ) * σ) T Z := by
-  obtain ⟨hS_0, _hK, hσ, hT, hZ⟩ := h
-  refine ⟨?_, hK', ?_, hT, hZ⟩
+  obtain ⟨⟨hS_0, hσ, hT, hZ⟩, _hK⟩ := h
+  refine ⟨⟨?_, ?_, hT, hZ⟩, hK'⟩
   · unfold bsPowerEffectiveSpot
     exact mul_pos (pow_pos hS_0 a) (Real.exp_pos _)
   · have ha_pos : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha

@@ -35,10 +35,10 @@ and the time-zero value of the corresponding forward-rate agreement is
 
 * `fraValue_forwardRate_eq_discount_difference` expands the FRA value to
   `P(0,T₁) - P(0,T₂) - δ * P(0,T₂) * K`.
-* `fraValue_zcb_eq_discount_difference` instantiates that identity on the
+* `fraValue_zcbFormula_eq_discount_difference` instantiates that identity on the
   library's zero-coupon-bond curve.
-* `fraValue_zcb_eq_zero_iff` proves that the FRA has zero value exactly at the
-  simple forward rate, with denominator nonvanishing derived from `zcb_pos`.
+* `fraValue_zcbFormula_eq_zero_iff` proves that the FRA has zero value exactly at the
+  simple forward rate, with denominator nonvanishing derived from `zcbFormula_pos`.
 
 ## Tags
 
@@ -68,18 +68,19 @@ theorem fraValue_forwardRate_eq_discount_difference (P1 P2 δ K : ℝ)
   field_simp
 
 /-- The FRA value identity on the deterministic zero-coupon-bond curve. -/
-theorem fraValue_zcb_eq_discount_difference (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
-    fraValue δ (zcb r 0 T2) (fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) K =
-      zcb r 0 T1 - zcb r 0 T2 - δ * zcb r 0 T2 * K :=
-  fraValue_forwardRate_eq_discount_difference _ _ _ _ hδ (zcb_pos r 0 T2).ne'
+theorem fraValue_zcbFormula_eq_discount_difference (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
+    fraValue δ (zcbFormula r 0 T2) (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K =
+      zcbFormula r 0 T1 - zcbFormula r 0 T2 - δ * zcbFormula r 0 T2 * K :=
+  fraValue_forwardRate_eq_discount_difference _ _ _ _ hδ (zcbFormula_pos r 0 T2).ne'
 
 /-- On the zero-coupon-bond curve, the FRA has zero value exactly when its
 fixed rate is the simple forward rate. -/
-theorem fraValue_zcb_eq_zero_iff (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
-    fraValue δ (zcb r 0 T2) (fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ) K = 0 ↔
-      K = fraForwardRate (zcb r 0 T1) (zcb r 0 T2) δ := by
+theorem fraValue_zcbFormula_eq_zero_iff (r δ K T1 T2 : ℝ) (hδ : δ ≠ 0) :
+    fraValue δ (zcbFormula r 0 T2)
+      (fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ) K = 0 ↔
+      K = fraForwardRate (zcbFormula r 0 T1) (zcbFormula r 0 T2) δ := by
   unfold fraValue
-  have hscale : δ * zcb r 0 T2 ≠ 0 := mul_ne_zero hδ (zcb_pos r 0 T2).ne'
+  have hscale : δ * zcbFormula r 0 T2 ≠ 0 := mul_ne_zero hδ (zcbFormula_pos r 0 T2).ne'
   constructor
   · intro h
     rcases mul_eq_zero.mp h with h | h

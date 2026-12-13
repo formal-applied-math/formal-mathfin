@@ -64,6 +64,8 @@ Brownian motion, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2 ItoIsometryAdapted
@@ -296,8 +298,8 @@ theorem ito_formula_td_L2_bddDeriv
     (hbd_xx : ∀ t x, |f_xx t x| ≤ C2)
     (hbd_tt : ∀ t x, |f_tt t x| ≤ Ctt) (hbd_tx : ∀ t x, |f_tx t x| ≤ Ctx)
     (hbd_xxx : ∀ t x, |f_xxx t x| ≤ Cxxx) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       (fun ω ↦ f T (B T ω) - f 0 (B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
           + ∫ s in Set.Ioc 0 T,
@@ -404,8 +406,8 @@ integrand whose integral is `c (B_T − B_0)`: the case `f(t, x) = c x` of
 theorem exists_itoIntegral_const
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ B s ω))
     (T : ℝ≥0) (c : ℝ) :
-    ∃ ψ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑ψ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun _ ↦ c) ∧
+    ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑ψ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun _ ↦ c) ∧
       (fun ω ↦ c * (B T ω - B 0 ω)) =ᵐ[μ] fun ω ↦ (itoIntegralCLM hB T hBmeas ψ) ω := by
   obtain ⟨ψ, hψ, h⟩ := ito_formula_td_L2_bddDeriv hB hBmeas hBcont T
     (f := fun _ x ↦ c * x) (f_t := fun _ _ ↦ 0) (f_x := fun _ _ ↦ c) (f_xx := fun _ _ ↦ 0)
@@ -440,8 +442,8 @@ theorem heat_solution_itoIntegral_rep
     (hbd_tt : ∀ t x, |f_tt t x| ≤ Ctt) (hbd_tx : ∀ t x, |f_tx t x| ≤ Ctx)
     (hbd_xxx : ∀ t x, |f_xxx t x| ≤ Cxxx)
     (hheat : ∀ t x, f_t t x + 1 / 2 * f_xx t x = 0) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       (fun ω ↦ f T (B T ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω := by
   obtain ⟨gfx, hgfx, h⟩ := ito_formula_td_L2_bddDeriv hB hBmeas hBcont T hf_t hf_tt hf_tx hf_x
     hf_xx hf_xxx hf_x_cont hf_xx_cont hbd_t hbd_x hbd_xx hbd_tt hbd_tx hbd_xxx

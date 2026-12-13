@@ -250,12 +250,12 @@ theorem tendsto_bsV_sigma_zero {S K r : ℝ} (hS : 0 < S) (hK : 0 < K) {T : ℝ}
 
 /-- **The call price sits strictly above the discounted intrinsic value**: for `K, S, T > 0`
 and `σ > 0`, `(S − K·e^{−rT})⁺ < bsV K r σ S T`. The price is strictly increasing in `σ`
-(`bsV_strictMonoOn_sigma`) and tends to `(S − K·e^{−rT})⁺` as `σ → 0⁺`
+(`strictMonoOn_bsV_sigma`) and tends to `(S − K·e^{−rT})⁺` as `σ → 0⁺`
 (`tendsto_bsV_sigma_zero`), so it exceeds its value at `σ/2`, which is at least the limit. -/
 theorem bsV_gt_intrinsic {K r T S σ : ℝ} (hK : 0 < K) (hT : 0 < T) (hS : 0 < S)
     (hσ : 0 < σ) :
     max (S - K * Real.exp (-(r * T))) 0 < bsV K r σ S T := by
-  have hm := bsV_strictMonoOn_sigma (K := K) (r := r) hK hT hS
+  have hm := strictMonoOn_bsV_sigma (K := K) (r := r) hK hT hS
   have h1 : bsV K r (σ / 2) S T < bsV K r σ S T :=
     hm (Set.mem_Ioi.2 (half_pos hσ)) (Set.mem_Ioi.2 hσ) (half_lt_self hσ)
   have h2 : max (S - K * Real.exp (-(r * T))) 0 ≤ bsV K r (σ / 2) S T :=
@@ -365,7 +365,7 @@ theorem impliedVol_eq_zero_iff_not_mem_Ioo {K r T S C : ℝ} (hK : 0 < K) (hT : 
 /-- **Bisection on the Black–Scholes price at a threshold**: for `S, K, T > 0`, if some
 `σ` with `σ_lo < σ ≤ σ_hi` is the threshold of the price against `C` on the bracket
 (`bsV K r x S T < C ↔ x < σ` on `[σ_lo, σ_hi]` — via
-`bsV_strictMonoOn_sigma`, in particular when the prices at the bracket ends
+`strictMonoOn_bsV_sigma`, in particular when the prices at the bracket ends
 straddle `C`), then the bisection estimates converge to `σ` and `σ` prices
 the option: `bsV K r σ S T = C`. Specializes `bisect_threshold_root` to
 `bsV_continuousOn_sigma`. -/
@@ -395,12 +395,8 @@ theorem tendsto_marketCallPrice_sigma_zero {Ω : Type*} [mΩ : MeasurableSpace �
       (𝓝[>] 0) (𝓝 (max (S_0 - K * Real.exp (-(r * (T : ℝ)))) 0)) := by
   refine (tendsto_bsV_sigma_zero hS₀ hK hT).congr' ?_
   filter_upwards [(self_mem_nhdsWithin : Ioi (0 : ℝ) ∈ 𝓝[>] 0)] with σ hσ
-  have key := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-    (S_0 := S_0) (m := m) (r := r) (σ := σ) (K := K) (T := T) (H := H)
-    hW hWmeas hTH hS₀ hK hσ hT
-  rw [← key.symm]
-  unfold bsV
-  simp only [neg_mul]
+  exact (Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
+    hW hWmeas hTH hS₀ hK hσ hT).symm
 
 /-- **The implied volatility of the market's call price is the model's volatility.** The
 Girsanov pricing measure prices the European call at the formula value
@@ -416,14 +412,9 @@ theorem impliedVol_eq_model_vol {Ω : Type*} [mΩ : MeasurableSpace Ω]
         (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (Contracts.europeanCall K T) = C) :
     impliedVol K r S_0 (T : ℝ) C = σ := by
-  have key := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-    (S_0 := S_0) (m := m) (r := r) (σ := σ) (K := K) (T := T) (H := H)
-    hW hWmeas hTH hS₀ hK hσ hT
-  have hσC : bsV K r σ S_0 (T : ℝ) = C := by
-    rw [← key.symm] at hCprice
-    unfold bsV
-    rw [← hCprice]
-    simp only [neg_mul]
+  have hσC : bsV K r σ S_0 (T : ℝ) = C :=
+    (Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
+      hW hWmeas hTH hS₀ hK hσ hT).symm.trans hCprice
   exact impliedVol_eq_of_existsUnique hσ hσC fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS₀ hσ' hσ (h.trans hσC.symm)
 
@@ -448,13 +439,9 @@ theorem marketCallPrice_bisect_threshold_root {Ω : Type*} [mΩ : MeasurableSpac
   set mp : ℝ → ℝ := fun v : ℝ ↦ (Contracts.BlackScholes.market μ hWmeas S_0 m r v).price
       (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / v) H)
       (Contracts.europeanCall K T) with hmp
-  have hkey : ∀ v ∈ Icc σ_lo σ_hi, mp v = bsV K r v S_0 (T : ℝ) := fun v hv ↦ by
-    have hp := Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
-      (S_0 := S_0) (m := m) (r := r) (σ := v) (K := K) (T := T) (H := H)
+  have hkey : ∀ v ∈ Icc σ_lo σ_hi, mp v = bsV K r v S_0 (T : ℝ) := fun v hv ↦
+    Contracts.BlackScholes.price_europeanCall_eq_bsV (S_0 := S_0) (m := m) (r := r)
       hW hWmeas hTH hS₀ hK (hσlo.trans_le hv.1) hT
-    simp only [neg_mul] at hp
-    unfold bsV
-    rw [← hp]
   have hcont : ContinuousOn (fun v ↦ bsV K r v S_0 (T : ℝ)) (Icc σ_lo σ_hi) :=
     (bsV_continuousOn_sigma hK hT hS₀).mono fun _ hv ↦ hσlo.trans_le hv.1
   exact bisect_threshold_root hloσ hσhi hC (hcont.congr hkey)

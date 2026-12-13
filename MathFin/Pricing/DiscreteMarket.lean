@@ -7,7 +7,7 @@ module
 
 public import MathFin.Pricing.Parity
 public import MathFin.Pricing.FTAP.FTAPDiscrete
-public import MathFin.Pricing.FTAP.OneAssetDMW
+public import MathFin.Pricing.FTAP.DalangMortonWillinger
 public import MathFin.Pricing.Market
 public import MathFin.Probability.Martingales.TimeChange
 
@@ -42,7 +42,7 @@ the information at the horizon, agrees there with an equivalent martingale measu
 arbitrage is equivalent to the existence of a pricing measure
 (`noArbitrage_iff_exists_isPricingMeasure_of_finite`, Harrison–Pliska through `ftap_discrete`); on
 a general space the same holds with no assumption (`noArbitrage_iff_exists_isPricingMeasure`,
-Dalang–Morton–Willinger for one asset, `OneAsset.noArbitrage_iff_exists_isEMM`). The composite
+Dalang–Morton–Willinger at `F = ℝ`, `noArbitrage_iff_exists_isEMM`). The composite
 `exists_isPricingMeasure_parity` adds parity: an arbitrage-free adapted one-asset market has one
 pricing measure `Q` under which, for every strike and maturity, the forward's price is `S₀ − K` and
 the call's price less the put's is `S₀ − K`.
@@ -245,10 +245,10 @@ variable (hS) in
 /-- **The fundamental theorem of asset pricing on the trunk** (Dalang–Morton–Willinger for one
 asset): for an adapted one-asset price on a general probability space, no arbitrage is equivalent
 to the existence of a pricing measure of the discrete market. Only the forward direction is deep
-(`OneAsset.exists_isEMM_of_noArbitrage`). -/
+(`exists_isEMM_le_smul_of_noArbitrage` at `F = ℝ`). -/
 theorem noArbitrage_iff_exists_isPricingMeasure [IsProbabilityMeasure P] :
     NoArbitrage 𝓕 P S T ↔ ∃ Q, (toMarket P 𝓕 S T hS).IsPricingMeasure T Q :=
-  ⟨fun hNA ↦ (OneAsset.exists_isEMM_of_noArbitrage hS hNA).imp
+  ⟨fun hNA ↦ ((MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA).imp
     fun _ ↦ isPricingMeasure_toMarket_of_isEMM, fun ⟨_, hQ⟩ ↦ hQ.noArbitrage_toMarket⟩
 
 variable (hS) in
@@ -262,7 +262,7 @@ theorem exists_isPricingMeasure_parity [IsProbabilityMeasure P] (hNA : NoArbitra
       (toMarket P 𝓕 S T hS).price Q (forward K τ) = S₀ - K ∧
       (toMarket P 𝓕 S T hS).price Q (europeanCall K τ)
         - (toMarket P 𝓕 S T hS).price Q (europeanPut K τ) = S₀ - K := by
-  obtain ⟨Q, hQ⟩ := OneAsset.exists_isEMM_of_noArbitrage hS hNA
+  obtain ⟨Q, hQ⟩ := (MathFin.noArbitrage_iff_exists_isEMM hS).1 hNA
   refine ⟨Q, isPricingMeasure_toMarket_of_isEMM hQ, fun K τ ↦ ?_⟩
   simp only [price_toMarket]
   exact ⟨value_forward hQ hS₀ K τ, value_europeanCall_sub_put hQ hS₀ K τ⟩

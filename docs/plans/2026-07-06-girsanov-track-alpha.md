@@ -124,12 +124,12 @@ Deliverable **shipped**: `full` benchmark `gir-simple-adapted`, AxiomAuditGen gu
 `sorry`'d) infrastructure lemma. Everything else is present and sorry-free.
 
 **Already built + reusable (verified):**
-- `ItoIntegralCLM.itoIntegralCLM_T` (`ItoIntegralCLM.lean:718`) — the `∫₀ᵀ θ dB` machine, a CLM isometry
-  `Lp ℝ 2 (trimMeasure_T μ T) →L[ℝ] Lp ℝ 2 μ`, with `itoIntegralCLM_T_norm` (Itô isometry `:725`).
+- `ItoIntegralCLM.itoIntegralCLMT` (`ItoIntegralCLM.lean:718`) — the `∫₀ᵀ θ dB` machine, a CLM isometry
+  `Lp ℝ 2 (trimMeasureT μ T) →L[ℝ] Lp ℝ 2 μ`, with `itoIntegralCLMT_norm` (Itô isometry `:725`).
   Domain = L² *predictable* integrand classes over the trim product measure.
-- `ItoIntegralCLM.simpleAssembly_T_denseRange` (`:649`) — simple step processes are dense in the integrand
+- `ItoIntegralCLM.simpleAssemblyT_denseRange` (`:649`) — simple step processes are dense in the integrand
   L²; `itoAssembly_T` / `itoIntegralRiemannBridge.itoSimple_stepφ` give the finite-sum `∑ cᵢ(B_{tᵢ₊₁}−B_{tᵢ})`.
-- CLM-continuity ⟹ `∫θⁿdB → ∫θdB` in L² for free; worked template `itoIntegralCLM_T_of_bdd_cont` (Riemann-Itô
+- CLM-continuity ⟹ `∫θⁿdB → ∫θdB` in L² for free; worked template `itoIntegralCLMT_of_bdd_cont` (Riemann-Itô
   sums for a bounded *continuous* integrand `φ∘B`).
 - `Btheta_simple_isQBrownianMotion` (the α3 target to pass to the limit) + the `IsExpQMartingale` abstraction.
 
@@ -137,13 +137,13 @@ Deliverable **shipped**: `full` benchmark `gir-simple-adapted`, AxiomAuditGen gu
 1. **σ-realization ✅ DONE (2026-07-06)** — `MathFin/Foundations/AdaptedProcessToLp.lean`:
    `isStronglyPredictable_of_bdd_adapted_cont` + `memLp_uncurry_of_bdd_adapted_cont` + **`processToLp`**
    (+ `processToLp_coeFn`). Realizes a bounded, adapted, every-`ω`-continuous `σ : ℝ≥0 → Ω → ℝ` as an integrand
-   class in `Lp 2 (trimMeasure_T T)` (the domain of `itoIntegralCLM_T`). **The feared "load-bearing gap" was NOT
+   class in `Lp 2 (trimMeasureT T)` (the domain of `itoIntegralCLMT`). **The feared "load-bearing gap" was NOT
    substantial:** the deep recon (superseding the earlier "predictability as an a.e. limit of simple processes"
    scare) found Degenne's `StronglyAdapted.isStronglyPredictable_of_leftContinuous` (every-`ω` continuity gives
    the left-continuity it wants) and the tower's own `DriftProcessPredictable.driftSimpleProcessLp` recipe. My
    lemma is that recipe with the concrete drift replaced by a general hypothesized `σ` — a ~30-line assembly
    (`isStronglyPredictable_of_leftContinuous` → `.aestronglyMeasurable` → `MemLp.of_bound` on the finite
-   `trimMeasure_T` → `.toLp`), green + axioms-clean on the first pass. (For an *only-a.e.*-continuous `σ` one
+   `trimMeasureT` → `.toLp`), green + axioms-clean on the first pass. (For an *only-a.e.*-continuous `σ` one
    would route through the `limUnder` pattern of `ItoProcessPredictable`; not needed — bounded adapted continuous
    θ is every-`ω`-continuous.)
 2. **L²-exponent → L¹-density** (remaining; a genuine multi-lemma build, fully scoped by two deep recons).
@@ -159,8 +159,8 @@ So `IsPreBrownianReal B μ` gives BOTH the Itô integral (natFiltration) AND the
 charFun/independence chain). Q = `μ.withDensity(Z_T)`, `Z_T = exp(−∫θdB − ½∫θ²ds)` (pointwise-positive `exp` form
 required by `isEquivProbMeasure_withDensity`, `EquivMeasure.lean:33`).
 
-**PRESENT (no gap), with file:line:** CLM convergence `(itoIntegralCLM_T …).continuous.tendsto` (idiom already at
-`ItoIntegralRiemannBridge.lean:288`) + `simpleAssembly_T_denseRange` (`ItoIntegralCLM.lean:649`); Lp→a.e.-subseq
+**PRESENT (no gap), with file:line:** CLM convergence `(itoIntegralCLMT …).continuous.tendsto` (idiom already at
+`ItoIntegralRiemannBridge.lean:288`) + `simpleAssemblyT_denseRange` (`ItoIntegralCLM.lean:649`); Lp→a.e.-subseq
 `tendstoInMeasure_of_tendsto_Lp` (`ConvergenceInMeasure.lean:474`) + `TendstoInMeasure.exists_seq_tendsto_ae` (`:277`);
 Vitali ENDPOINT `tendsto_Lp_finite_of_tendstoInMeasure` (`UniformIntegrable.lean:566`); L¹→integral
 `tendsto_integral_of_L1'` (`Bochner/Basic.lean:390`); withDensity transport `setIntegral_withDensity_eq_setIntegral_toReal_smul`
@@ -175,11 +175,11 @@ ExpMartingaleQBrownian); Lévy fallback `ProbabilityMeasure.tendsto_iff_tendsto_
   reusable, ~60-line ENNReal proof. Unlocks the Vitali endpoint. The uniform L² bound `∫(Z⁽ⁿ⁾)² ≤ exp(K²T)` reuses the
   `Z² = E^{−2c}·exp(∑c²Δτ)` identity already in `integrable_expBthetaSimple_mul_density`.
 - (a) **`unifIntegrable_one_of_sq_integral_le`** ✅ DONE (`UnifIntegrableL2.lean`, commit `6e301c8`).
-- (b) **`itoIntegralCLM_T_of_bdd_adapted_cont`** ✅ DONE (2026-07-08, `ItoIntegralRiemannBridgeAdapted.lean`).
+- (b) **`itoIntegralCLMT_of_bdd_adapted_cont`** ✅ DONE (2026-07-08, `ItoIntegralRiemannBridgeAdapted.lean`).
   The `∫θdB` CLM for a GENERAL bounded adapted continuous θ: the uniform-partition Riemann–Itô sums
-  `∑ θ(tₖ)·ΔBₖ` converge in `L²(μ)` to `itoIntegralCLM_T (processToLp θ)`. Mirrors the φ∘B template
-  (`itoIntegralCLM_T_of_bdd_cont`) line-for-line — new defs `riemannσ`/`stepσ` + lemmas
-  `memLp_riemannσ`/`itoSimple_stepσ`/`itoIntegralCLM_T_stepσ`/`uncurry_stepσ`, reusing `cell_collapse`
+  `∑ θ(tₖ)·ΔBₖ` converge in `L²(μ)` to `itoIntegralCLMT (processToLp θ)`. Mirrors the φ∘B template
+  (`itoIntegralCLMT_of_bdd_cont`) line-for-line — new defs `riemannσ`/`stepσ` + lemmas
+  `memLp_riemannσ`/`itoSimple_stepσ`/`itoIntegralCLMT_stepσ`/`uncurry_stepσ`, reusing `cell_collapse`
   (partition-only, `omit hB`), `processToLp` as the target, and the same DCT L²-convergence.
   ★KEY simplification: **no `AdaptedAt`↔`natFiltration` bridge needed** — `memLp_riemannσ` proves the
   Riemann sum `L²` by plain **domination** (`‖θ·Δ‖ ≤ ‖C·Δ‖`, `MemLp.mono` on `hΔ.const_mul C`) instead of

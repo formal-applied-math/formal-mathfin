@@ -23,8 +23,8 @@ and derive the Greeks via existing call Greeks at effective drift `r − q`.
 ## Main results
 
 * `hasDerivAt_bsVDiv_S` — δ_q = e^{-qT} · Φ(d₁').
-* `hasDerivAt_deriv_bsVDiv_S` — γ_q = e^{-qT} · ϕ(d₁') / (S σ √τ), from the
-  formula-level `hasDerivAt_bsVDiv_SS`.
+* `hasDerivAt_deriv_bsVDiv_S` — γ_q = e^{-qT} · ϕ(d₁') / (S σ √τ), the discount carried through
+  the Black–Scholes gamma at the effective drift `r − q`.
 * `hasDerivAt_bsVDiv_sigma` — vega_q = e^{-qT} · S · ϕ(d₁') · √τ.
 * `bsVDiv_pde` — Hull eq. (19.4) with dividend yield: `Θ + (r−q) S Δ + ½ σ² S² Γ = r V`,
   stated on the Greek formulas.
@@ -64,30 +64,25 @@ lemma hasDerivAt_bsVDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
       (Real.exp (-(q * τ)) * Phi (bsd1 S K (r - q) σ τ)) S :=
   (hasDerivAt_bsV_S (r := r - q) hK hσ hS hτ).const_mul (Real.exp (-(q * τ)))
 
-/-- **The BS-Merton gamma formula**: the S-derivative of the delta `e^{-qτ} · Φ(d₁')` is
-`e^{-qτ} · ϕ(d₁') / (S σ √τ)`. The second derivative of the price itself is
-`hasDerivAt_deriv_bsVDiv_S`. -/
-private lemma hasDerivAt_bsVDiv_SS {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
-    {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
-    HasDerivAt (fun s ↦ Real.exp (-(q * τ)) * Phi (bsd1 s K (r - q) σ τ))
-      (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
-        / (S * σ * Real.sqrt τ)) S := by
-  have h_bs := hasDerivAt_Phi_bsd1_S (r := r - q) hK hσ hS hτ
-  have h := h_bs.const_mul (Real.exp (-(q * τ)))
-  convert h using 1
-  ring
+/-- The dividend-adjusted price is the discount `e^{-qτ}` times a Black–Scholes call at the
+effective drift `r − q`, so its `S`-derivative is the discount times the call's
+(`deriv_const_mul_field'`). -/
+private lemma deriv_bsVDiv_S (K r q σ τ : ℝ) :
+    (deriv fun s ↦ bsVDiv K r q σ s τ)
+      = fun s ↦ Real.exp (-(q * τ)) * deriv (fun s ↦ bsV K (r - q) σ s τ) s :=
+  deriv_const_mul_field' _
 
-/-- **BS-Merton gamma**: `∂²V_q/∂S² = e^{-qτ} · ϕ(d₁') / (S σ √τ)`, for the price itself:
-the delta `e^{-qτ} · Φ(d₁')` is `∂V_q/∂S` on all of `S > 0` (`hasDerivAt_bsVDiv_S`), and its
-derivative is the gamma formula (`hasDerivAt_bsVDiv_SS`). -/
+/-- **BS-Merton gamma**: `∂²V_q/∂S² = e^{-qτ} · ϕ(d₁') / (S σ √τ)`, for the price itself: the
+discount `e^{-qτ}` rides through the derivative (`deriv_bsVDiv_S`) on the genuine gamma of the
+call at the effective drift `r − q` (`hasDerivAt_deriv_bsV_S`). -/
 theorem hasDerivAt_deriv_bsVDiv_S {K r q σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {S τ : ℝ} (hS : 0 < S) (hτ : 0 < τ) :
     HasDerivAt (deriv fun s ↦ bsVDiv K r q σ s τ)
       (Real.exp (-(q * τ)) * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
-        / (S * σ * Real.sqrt τ)) S :=
-  hasDerivAt_deriv_of_eventually
-    ((eventually_gt_nhds hS).mono fun _ hs ↦ hasDerivAt_bsVDiv_S hK hσ hs hτ)
-    (hasDerivAt_bsVDiv_SS hK hσ hS hτ)
+        / (S * σ * Real.sqrt τ)) S := by
+  rw [deriv_bsVDiv_S]
+  exact ((hasDerivAt_deriv_bsV_S (r := r - q) hK hσ hS hτ).const_mul _).congr_deriv
+    (by unfold bsGamma; ring)
 
 /-- **BS-Merton vega**: `∂_σ V_q = e^{-qT} · S · ϕ(d₁') · √τ`. -/
 lemma hasDerivAt_bsVDiv_sigma {K r q : ℝ} (hK : 0 < K)
@@ -96,6 +91,7 @@ lemma hasDerivAt_bsVDiv_sigma {K r q : ℝ} (hK : 0 < K)
       (Real.exp (-(q * τ)) * S * gaussianPDFReal 0 1 (bsd1 S K (r - q) σ τ)
         * Real.sqrt τ) σ := by
   have h_bs := hasDerivAt_bsV_sigma (r := r - q) hK hS hσ hτ
+  unfold bsVega at h_bs
   have h := h_bs.const_mul (Real.exp (-(q * τ)))
   convert h using 1 <;> try rfl
   ring

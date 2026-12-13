@@ -129,6 +129,28 @@
       }
     },
     {
+      "id": "qrm-error-function",
+      "name": "The Error Function and its Inverse",
+      "description": "The error function erf(x) = 2Φ(√2 x) − 1, defined through the standard normal CDF Φ, equals (2/√π)∫₀ˣ e^{-t²} dt; with erfc := 2Φ(−√2 x) one has erf + erfc = 1; and erfinv(y) = Φ⁻¹((y+1)/2)/√2 is a two-sided inverse of erf on (−1, 1). The library also proves erf odd, strictly increasing and continuous with limits ±1 and derivative (2/√π)e^{-x²}.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Gaussian.ErrorFunction\n\nopen Set MathFin\n\n/-- The error function `erf x = 2 Φ(√2 x) − 1` is the integral `(2/√π) ∫₀ˣ e^{-t²} dt`, is\ncomplementary to `erfc`, and `erfinv` is its two-sided inverse on `(-1, 1)`. -/\ntheorem erf_integral_and_inverse :\n    (∀ x : ℝ, erf x = 2 / √Real.pi * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2)) ∧\n      (∀ x : ℝ, erf x + erfc x = 1) ∧\n      (∀ y ∈ Ioo (-1 : ℝ) 1, erf (erfinv y) = y) ∧ (∀ x : ℝ, erfinv (erf x) = x) :=\n  ⟨erf_eq_integral, erf_add_erfc, fun _ hy ↦ erf_erfinv hy, erfinv_erf⟩\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "NIST DLMF §7.2, §7.17",
+        "citations": [
+          {
+            "key": "DLMF",
+            "locator": "§7.2, §7.17"
+          }
+        ],
+        "difficulty": "basic",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, MathFin/Probability/Gaussian/ErrorFunction.lean. erf is defined from the library's Φ (the integral formula is the theorem erf_eq_integral, from the derivative of Φ), not as a separate object; Mathlib has no error function. The entry restates the integral formula, erf + erfc = 1 and the two inverse identities; oddness, monotonicity, limits and the derivative are further lemmas of the module. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-var-comonotone-additive",
       "name": "VaR Is Additive for Monotone Functions of a Common Factor",
       "description": "For a loss factor Z and monotone lower-semicontinuous f, g, VaR_α(f(Z) + g(Z)) = VaR_α(f(Z)) + VaR_α(g(Z)) for every α ∈ (0, 1) (comonotone additivity in its common-factor form).",
@@ -830,6 +852,31 @@
       }
     },
     {
+      "id": "qrm-sklar-general-existence",
+      "name": "Sklar's Theorem: Existence of the Copula for Arbitrary Margins",
+      "description": "For any random vector X on a probability space, with arbitrary marginal CDFs F_i (atoms allowed), there is a copula C (a probability measure on the cube with uniform coordinates) such that P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x. Existence only: uniqueness holds for continuous margins (qrm-sklar-uniqueness) and is not proved for general margins.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Dependence.Sklar\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFin\n\ntheorem exists_isCopula_measureReal_le_eq_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ι → ℝ} (hX : AEMeasurable X P) :\n    ∃ C : Measure (ι → ℝ), IsCopula C ∧ ∀ x : ι → ℝ,\n      P.real {ω | X ω ≤ x} = C.real (Iic fun i ↦ cdf (P.map fun ω ↦ X ω i) (x i)) :=\n  MathFin.exists_isCopula_measureReal_le_eq hX\n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "McNeil, Frey and Embrechts (2015), Theorem 7.3; Sklar (1959)",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "Theorem 7.3"
+          },
+          {
+            "key": "Sklar1959"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the existence half of Sklar's theorem for arbitrary margins. The copula is the law of the distributional transform (1 - V_i) F_i(X_i-) + V_i F_i(X_i) on the product of the law of X with independent uniforms; each coordinate is uniform and X_i = quantile(U_i) almost surely. Uniqueness for non-continuous margins (the copula is unique only on the product of the ranges of the F_i) is not proved. Lives in MathFin/Probability/Dependence/Sklar.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-sklar-uniqueness",
       "name": "Sklar's Theorem: Uniqueness for Continuous Margins",
       "description": "For a random vector X with continuous marginal CDFs, any copula C with P(X ≤ x) = C(F₁(x₁), …, F_d(x_d)) for all x equals the copula of X.",
@@ -1250,6 +1297,50 @@
       }
     },
     {
+      "id": "qrm-quantile-convergence-in-distribution",
+      "name": "Quantiles Converge in Distribution",
+      "description": "If Xₙ converges in distribution to Z (Mathlib's TendstoInDistribution) and the quantile function of the law of Z is continuous at α ∈ (0, 1), then the α-quantiles of the laws of Xₙ converge to the α-quantile of the law of Z. The index set is an arbitrary filter, so sequences are a special case.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.QuantileConvergence\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFin\n\ntheorem tendsto_quantile_of_tendstoInDistribution_thm {ι : Type*} {L : Filter ι} {Ω₀ : Type*} {Ω' : ι → Type*} [∀ i, MeasurableSpace (Ω' i)] [MeasurableSpace Ω₀] {Q : ∀ i, Measure (Ω' i)} [∀ i, IsProbabilityMeasure (Q i)] {X : ∀ i, Ω' i → ℝ} {Z : Ω₀ → ℝ} {P : Measure Ω₀} [IsProbabilityMeasure P] (h : TendstoInDistribution X L Z Q P) {α : ℝ} (hα : α ∈ Ioo 0 1) (hq : ContinuousAt (quantile (P.map Z)) α) :\n    Tendsto (fun i ↦ quantile ((Q i).map (X i)) α) L (𝓝 (quantile (P.map Z) α)) :=\n  MathFin.tendsto_quantile_of_tendstoInDistribution h hα hq\n\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "van der Vaart (1998) Lemma 21.2",
+        "citations": [
+          {
+            "key": "VanDerVaart1998",
+            "locator": "Lemma 21.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the sufficient direction of the textbook lemma: convergence in distribution gives convergence of the quantiles at every continuity point of the limit quantile function. The converse direction (quantile convergence at all continuity points implies convergence in distribution) is not proved. Lives in MathFin/Probability/Laws/QuantileConvergence.lean, through Mathlib's portmanteau theorem. Axioms-clean."
+      }
+    },
+    {
+      "id": "qrm-glivenko-cantelli",
+      "name": "Glivenko–Cantelli Theorem",
+      "description": "For pairwise independent, identically distributed real random variables with law μ (atoms allowed), almost surely the empirical distribution function converges to the CDF of μ uniformly on ℝ. Pairwise independence is weaker than the classical i.i.d. hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Probability.Laws.QuantileConvergence\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFin\n\ntheorem tendstoUniformly_empiricalCDF_ae_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {ε : ℕ → Ω → ℝ} {μ : Measure ℝ} [IsProbabilityMeasure μ] (hε : ∀ i, HasLaw (ε i) μ P) (hind : Pairwise fun i j ↦ ε i ⟂ᵢ[P] ε j) :\n    ∀ᵐ ω ∂P, TendstoUniformly (fun m x ↦ empiricalCDF ε m ω x) (cdf μ) atTop :=\n  MathFin.tendstoUniformly_empiricalCDF_ae hε hind\n\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "van der Vaart (1998) Theorem 19.1",
+        "citations": [
+          {
+            "key": "VanDerVaart1998",
+            "locator": "Theorem 19.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, for pairwise independent identically distributed observations, which includes the i.i.d. case. Lives in MathFin/Probability/Laws/QuantileConvergence.lean: Etemadi's strong law at a finite quantile grid, for the half-lines (-inf, x] and (-inf, x), and monotonicity of the empirical CDF. Axioms-clean."
+      }
+    },
+    {
       "id": "qrm-bernoulli-mixture-moments",
       "name": "Joint Default Probabilities of a Bernoulli Mixture",
       "description": "For defaults Yᵢ = 1{Uᵢ ≤ Q} with Q ∈ [0, 1], Uᵢ iid uniform and independent of Q: the probability that every obligor in a set s defaults is E[Q^|s|].",
@@ -1426,7 +1517,7 @@
       "description": "For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes VaR_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance wᵀΣw over S.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ :=\n  MathFin.isMinOn_valueAtRisk_iff_isMinOn_portfolioVarN hX hα hS hw₀\n\n"
+        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ valueAtRisk (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFin.isMinOn_valueAtRisk_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1452,7 +1543,7 @@
       "description": "For a Gaussian random vector X, α ∈ (1/2, 1) and a set S of weights with a common expected portfolio loss, w₀ minimizes ES_α(∑ wᵢXᵢ) over S if and only if it minimizes the portfolio variance over S.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ portfolioVarN Finset.univ w fun i j ↦ cov[X i, X j; P]) S w₀ :=\n  MathFin.isMinOn_expectedShortfall_iff_isMinOn_portfolioVarN hX hα hS hw₀\n\n"
+        "lean": "import MathFin.Risk.GaussianRiskMarkowitz\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFin\n\ntheorem isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec_thm {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ι → Ω → ℝ} {α : ℝ} (hX : HasGaussianLaw (fun ω ↦ (X · ω)) P) (hα : α ∈ Ioo (1 / 2) 1) {S : Set (ι → ℝ)} {c : ℝ} (hS : ∀ w ∈ S, ∑ i, w i * P[X i] = c) {w₀ : ι → ℝ} (hw₀ : w₀ ∈ S) :\n    IsMinOn (fun w ↦ expectedShortfall (fun ω ↦ ∑ i, w i * X i ω) P α) S w₀ ↔ IsMinOn (fun w ↦ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[X i, X j; P]) *ᵥ w)) S w₀ :=\n  MathFin.isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec hX hα hS hw₀\n\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1493,10 +1584,10 @@
     {
       "id": "qrm-systematic-floor",
       "name": "Systematic Variance Floor of Equicorrelated Portfolios",
-      "description": "For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `portfolioVarN_equicorrelated_of_sum_eq_one`).",
+      "description": "For a covariance kernel with variance v ≥ 0 and common covariance ρv (ρ ≤ 1) and fully invested weights, the portfolio variance is at least ρv (the identity Var(w) = v((1 − ρ)·HHI(w) + ρ) is `dotProduct_mulVec_equicorrelated_of_sum_eq_one`).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFin.Risk.EquicorrelationConcentration\n\nopen Set Filter Topology\nopen MathFin\n\ntheorem mul_le_portfolioVarN_equicorrelated_thm {ι : Type*} [DecidableEq ι] {s : Finset ι} {w : ι → ℝ} {σ : ι → ι → ℝ} {v : ℝ} {ρ : ℝ} (h_var : ∀ i ∈ s, σ i i = v) (h_cov : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → σ i j = ρ * v) (h_sum : ∑ i ∈ s, w i = 1) (hv : 0 ≤ v) (hρ : ρ ≤ 1) :\n    ρ * v ≤ portfolioVarN s w σ :=\n  MathFin.mul_le_portfolioVarN_equicorrelated h_var h_cov h_sum hv hρ\n\n"
+        "lean": "import MathFin.Risk.EquicorrelationConcentration\n\nopen Set Filter Topology Matrix\nopen MathFin\n\ntheorem mul_le_dotProduct_mulVec_equicorrelated_thm {ι : Type*} [Fintype ι] {w : ι → ℝ} {σ : Matrix ι ι ℝ} {v : ℝ} {ρ : ℝ} (h_var : ∀ i, σ i i = v) (h_cov : ∀ i j, i ≠ j → σ i j = ρ * v) (h_sum : ∑ i, w i = 1) (hv : 0 ≤ v) (hρ : ρ ≤ 1) :\n    ρ * v ≤ w ⬝ᵥ (σ *ᵥ w) :=\n  MathFin.mul_le_dotProduct_mulVec_equicorrelated h_var h_cov h_sum hv hρ\n"
       },
       "metadata": {
         "chapter": 6,

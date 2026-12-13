@@ -22,18 +22,16 @@ The per-step remainder splits exactly into time, cross, and space pieces
   `R = [f(t₁,y) − f(t₀,y) − f_t(t₀,y)Δt] + [f_t(t₀,y) − f_t(t₀,x)]·Δt + R_space(t₀; x,y)`,
 
 bounded by `C_tt·Δt² + C_tx·|Δx|·Δt + C_xxx·|Δx|³` — first-order time Taylor at frozen
-space (`abs_taylor1_le`), a mean-value bound on the space-section of `f_t`
-(`abs_sub_le_of_hasDerivAt`), and the 1D cubic bound `abs_discreteTaylorRemainder_le`
-applied to the `t₀`-section. Under Brownian scaling `E[R²] = O(Δt³)` (the Gaussian
-moments `E[ΔB²] = Δt`, `E[ΔB⁶] = 15Δt³`), so Cauchy–Schwarz on the sum gives
+space (`abs_taylor1_le`, in `ItoFormulaRemainder`), a mean-value bound on the space-section of
+`f_t` (`abs_sub_le_of_hasDerivAt`, likewise), and the 1D cubic bound
+`abs_discreteTaylorRemainder_le` applied to the `t₀`-section. Under Brownian scaling
+`E[R²] = O(Δt³)` (the Gaussian moments `E[ΔB²] = Δt`, `E[ΔB⁶] = 15Δt³`), so Cauchy–Schwarz on the
+sum gives
 `E[(∑ₖ Rₖ)²] ≤ n·∑ₖ E[Rₖ²] = O(n⁻¹) → 0`; the time-independent remainder is the case
 `f_t = 0`.
 
 ## Main results
 
-* `abs_sub_le_of_hasDerivAt`: a function with derivative bounded by `M` moves at most
-  `M · |y − x|` between `x` and `y`.
-* `abs_taylor1_le`: for `g ∈ C²` with `|g″| ≤ M`, `|g y − g x − g′(x)(y − x)| ≤ M · |y − x|²`.
 * `abs_discreteTaylorRemainder2D_le`: the 2D discrete remainder is bounded by
   `C_tt Δt² + C_tx |Δx| Δt + C_xxx |Δx|³`.
 * `sq_discreteTaylorRemainder2D_le`: the squared form of that bound, with even powers
@@ -54,54 +52,6 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2
 open scoped NNReal Topology
-
-/-- **Mean-value bound**: a function with derivative bounded by `M` moves at most
-`M·|y − x|` across `[x, y]`. The one-level convex mean-value estimate; the space-section
-of `f_t` consumes it with `M = sup |f_tx|`. -/
-theorem abs_sub_le_of_hasDerivAt {g g' : ℝ → ℝ}
-    (hg : ∀ x, HasDerivAt g (g' x) x) {M : ℝ} (hM : ∀ x, |g' x| ≤ M) (x y : ℝ) :
-    |g y - g x| ≤ M * |y - x| := by
-  have h := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun u _ ↦ (hg u).hasDerivWithinAt) (fun u _ ↦ by rw [Real.norm_eq_abs]; exact hM u)
-    Set.left_mem_uIcc Set.right_mem_uIcc
-  simpa [Real.norm_eq_abs] using h
-
-/-- **Quadratic bound on the order-1 Taylor remainder.** For `g ∈ C²` with `|g″| ≤ M`,
-`|g y − g x − g′(x)(y − x)| ≤ M·|y − x|²`. Two levels of the convex mean-value bound —
-first on `g′ − g′(x)`, then on the primitive defect — each gaining one power of `|y − x|`.
-The time direction of the 2D Itô remainder consumes it with `g = f(·, y)`. -/
-theorem abs_taylor1_le {g g' g'' : ℝ → ℝ}
-    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : ∀ x, HasDerivAt g' (g'' x) x)
-    {M : ℝ} (hM : ∀ x, |g'' x| ≤ M) (x y : ℝ) :
-    |g y - g x - g' x * (y - x)| ≤ M * |y - x| ^ 2 := by
-  have hM0 : 0 ≤ M := le_trans (abs_nonneg _) (hM 0)
-  have hmem : ∀ t ∈ Set.uIcc x y, |t - x| ≤ |y - x| := by
-    intro t ht
-    rcases le_total x y with hxy | hyx
-    · rw [Set.uIcc_of_le hxy] at ht
-      rw [abs_of_nonneg (by linarith [ht.1] : (0 : ℝ) ≤ t - x),
-        abs_of_nonneg (by linarith [hxy] : (0 : ℝ) ≤ y - x)]
-      linarith [ht.2]
-    · rw [Set.uIcc_of_ge hyx] at ht
-      rw [abs_of_nonpos (by linarith [ht.2] : t - x ≤ 0),
-        abs_of_nonpos (by linarith [hyx] : y - x ≤ 0)]
-      linarith [ht.1]
-  -- Level 1: `|g′ t − g′ x| ≤ M·|y−x|` on the segment
-  have hL1 : ∀ t ∈ Set.uIcc x y, |g' t - g' x| ≤ M * |y - x| := fun t ht ↦
-    (abs_sub_le_of_hasDerivAt hg' hM x t).trans
-      (mul_le_mul_of_nonneg_left (hmem t ht) hM0)
-  -- Level 0: the remainder itself
-  have hd0 : ∀ u, HasDerivAt (fun s ↦ g s - g x - g' x * (s - x)) (g' u - g' x) u := fun u ↦ by
-    have h := ((hg u).sub_const (g x)).sub
-      (((hasDerivAt_id u).sub_const x).const_mul (g' x))
-    convert h using 1 <;> first | rfl | ring
-  have h := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun u _ ↦ (hd0 u).hasDerivWithinAt)
-    (fun u hu ↦ by rw [Real.norm_eq_abs]; exact hL1 u hu)
-    Set.left_mem_uIcc Set.right_mem_uIcc
-  simp only [Real.norm_eq_abs, sub_self, mul_zero, sub_zero] at h
-  calc |g y - g x - g' x * (y - x)| ≤ M * |y - x| * |y - x| := h
-    _ = M * |y - x| ^ 2 := by ring
 
 /-- **Time–cross–space bound on the 2D discrete remainder.** For `f(t, x)` with time
 chain `f_t, f_tt`, mixed `f_tx = ∂ₓ f_t`, and space chain `f_x, f_xx, f_xxx`, all with

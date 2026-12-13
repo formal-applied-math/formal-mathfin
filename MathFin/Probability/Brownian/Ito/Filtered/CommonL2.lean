@@ -6,6 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFin.Probability.Brownian.Ito.Filtered.CommonPairing
+public import MathFin.Probability.Brownian.Ito.Filtered.CommonPredictable
 public import MathFin.Probability.Brownian.Ito.IntegralBase
 
 /-!
@@ -29,9 +30,8 @@ Generalized to an arbitrary common filtration for Heston, 2026-10-18.
 
 ## Main results
 
-* `uncurry_coe_add`
-* `uncurry_coe_smul`
 * `assembly_isometry`
+* `itoSimple_iocSPT`: the elementary Itô integral of `𝟙_{(a, b] × F}` is `𝟙_F (B_b − B_a)`
 
 ## References
 
@@ -50,17 +50,40 @@ open MathFin.ItoIntegralL2
   (ae_fst_ne_zero_prod timeMeasure_Ioc_inter timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory
 open MathFin.FilteredIto.CommonNoise
+open MathFin.FilteredIto.CommonPredictable (iocSPT uncurry_coe_add uncurry_coe_smul)
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-theorem adaptedAt_of_measurable (_hBm : ∀ t, Measurable (B t)) {s : ℝ≥0}
+theorem adaptedAt_of_measurable {s : ℝ≥0}
     {f : Ω → ℝ} (hf : Measurable[ℱ s] f) : CommonPairing.AdaptedAt ℱ s f := hf
 
 /-- Terminal Brownian increment sum of a simple process on the supplied filtration. -/
 noncomputable def itoSimple (_hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) : Ω → ℝ :=
   fun ω ↦ V.value.sum fun p v ↦ v ω * (B p.2 ω - B p.1 ω)
+
+/-- **The elementary Itô integral of a rectangle**: the simple process `𝟙_{(a, b] × F}`, `F ∈ ℱ_a`,
+integrates to `𝟙_F (B_b − B_a)`. -/
+lemma itoSimple_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ) (hBmeas : ∀ t, Measurable (B t))
+    {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[ℱ a] F) :
+    itoSimple hBmeas (iocSPT ℱ hab hbT hF).val =
+      F.indicator fun ω ↦ B b ω - B a ω := by
+  funext ω
+  have hI : (ElementaryPredictableSet.IocProd a b hF).I = {(a, b)} := ite_eq_left hab
+  unfold itoSimple
+  have hsub : (iocSPT ℱ hab hbT hF).val.value.support ⊆ {(a, b)} := fun p hp ↦ by
+    by_contra hp_not'
+    have hp_not : p ∉ (ElementaryPredictableSet.IocProd a b hF).I := by rwa [hI]
+    apply Finsupp.mem_support_iff.mp hp
+    change ((ElementaryPredictableSet.IocProd a b hF).indicator (1 : ℝ)).value p = 0
+    simp [ElementaryPredictableSet.indicator, Finsupp.onFinset_apply, hp_not]
+  rw [Finsupp.sum_of_support_subset _ hsub (fun p v ↦ v ω * (B p.2 ω - B p.1 ω))
+    (fun p _ ↦ by simp), Finset.sum_singleton]
+  simp only [iocSPT, ElementaryPredictableSet.indicator, Finsupp.onFinset_apply, hI,
+    Finset.mem_singleton, ite_true]
+  change F.indicator (fun _ ↦ (1 : ℝ)) ω * (B b ω - B a ω) = _
+  by_cases hω : ω ∈ F <;> simp [hω]
 
 lemma itoSimple_apply (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
@@ -79,7 +102,7 @@ theorem memLp_itoSimple (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, M
   refine memLp_finsetSum V.value.support (fun p hp ↦ ?_)
   refine MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
         (V.le_of_mem_support_value p hp)
-    (adaptedAt_of_measurable hBmeas (V.measurable_value p)) ?_
+    (adaptedAt_of_measurable (V.measurable_value p)) ?_
   exact MemLp.of_bound
     ((V.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
     V.valueBound (ae_of_all _ (V.value_le_valueBound p))
@@ -99,7 +122,7 @@ theorem itoSimple_sq_integral (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
   have ha_L2 : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := fun p hp ↦
     MathFin.ItoIsometryAdapted.memLp_adapted_mul_increment hB
           (V.le_of_mem_support_value p hp)
-      (adaptedAt_of_measurable hBmeas (V.measurable_value p))
+      (adaptedAt_of_measurable (V.measurable_value p))
       (MemLp.of_bound
         ((V.measurable_value p).mono (ℱ.le p.1) le_rfl).aestronglyMeasurable
         V.valueBound (ae_of_all _ (V.value_le_valueBound p)))
@@ -122,8 +145,8 @@ theorem itoSimple_sq_integral (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
             * max 0 ((min (p.2 : ℝ) q.2) - (max (p.1 : ℝ) q.1)) := by
         refine Finset.sum_congr rfl fun p hp ↦ Finset.sum_congr rfl fun q hq ↦ ?_
         exact MathFin.ItoIsometryAdapted.rect_increment_pairing hB
-          (adaptedAt_of_measurable hBmeas (V.measurable_value p))
-          (adaptedAt_of_measurable hBmeas (V.measurable_value q))
+          (adaptedAt_of_measurable (V.measurable_value p))
+          (adaptedAt_of_measurable (V.measurable_value q))
           (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω)
           (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound q ω)
           (V.le_of_mem_support_value p hp) (V.le_of_mem_support_value q hq)
@@ -296,16 +319,6 @@ noncomputable def itoAssembly (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : �
     congr 1
     exact itoSimple_smul hBmeas c V
 
-lemma uncurry_coe_add (_hBmeas : ∀ t, Measurable (B t))
-    (V W : SimpleProcess ℝ ℱ) :
-    Function.uncurry ⇑(V + W) = Function.uncurry ⇑V + Function.uncurry ⇑W := by
-  rw [SimpleProcess.coe_add]; rfl
-
-lemma uncurry_coe_smul (_hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
-    (V : SimpleProcess ℝ ℱ) :
-    Function.uncurry ⇑(c • V) = c • Function.uncurry ⇑V := by
-  rw [SimpleProcess.coe_smul]; rfl
-
 /-- Linear embedding of simple processes into the predictable L² space. -/
 noncomputable def simpleAssembly (hBmeas : ∀ t, Measurable (B t)) :
     SimpleProcess ℝ ℱ
@@ -315,12 +328,12 @@ noncomputable def simpleAssembly (hBmeas : ∀ t, Measurable (B t)) :
     rw [simpleProcessL2, simpleProcessL2, simpleProcessL2,
         ← MemLp.toLp_add (memLp_uncurry_trim hBmeas V) (memLp_uncurry_trim hBmeas W)]
     congr 1
-    exact uncurry_coe_add hBmeas V W
+    exact uncurry_coe_add ℱ V W
   map_smul' c V := by
     rw [simpleProcessL2, simpleProcessL2, RingHom.id_apply,
         ← MemLp.toLp_const_smul c (memLp_uncurry_trim hBmeas V)]
     congr 1
-    exact uncurry_coe_smul hBmeas c V
+    exact uncurry_coe_smul ℱ c V
 
 theorem assembly_isometry (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, Measurable (B t))
     (V : SimpleProcess ℝ ℱ) :

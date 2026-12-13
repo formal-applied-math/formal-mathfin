@@ -71,8 +71,7 @@ theorem binomial_replicatingPortfolio_unique
   obtain ⟨h_up, h_down⟩ : Δ * (S₀ * u) + B * Real.exp r = V_u ∧
       Δ * (S₀ * d) + B * Real.exp r = V_d := hp
   have hud : u - d ≠ 0 := (sub_pos.mpr h.d_lt_u).ne'
-  have hexp : Real.exp (-r) * Real.exp r = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  have hexp := exp_neg_mul_exp r
   refine Prod.ext ?_ ?_
   · change Δ = (V_u - V_d) / (S₀ * (u - d))
     rw [eq_div_iff (mul_ne_zero hS₀.ne' hud)]

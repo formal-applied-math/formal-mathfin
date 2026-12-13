@@ -44,6 +44,7 @@ Mathlib's `withDensitySMulLI` does. This is the step at which a naive attempt br
 ## Main results
 
 * `lp_two_norm_sq` — `‖g‖² = ∫ (g a)² ∂ν` for `g : Lp ℝ 2 ν`.
+* `inner_eq_integral_mul` — `⟪f, g⟫_ℝ = ∫ f a * g a ∂ν` for `f g : Lp ℝ 2 ν`.
 * `lintegral_sqWeight` — the change-of-density identity for lower integrals.
 * `eLpNorm_mul_eq` — the norm identity, for a measurable function.
 * `integral_sqWeight`, `setIntegral_sqWeight` — the Bochner transfer, and its set form.
@@ -79,6 +80,13 @@ lemma lp_two_norm_sq {α : Type*} {mα : MeasurableSpace α} {ν : Measure α} (
   filter_upwards with a
   change (g a) * (g a) = (g a) ^ 2
   ring
+
+open MeasureTheory in
+/-- **The real `L²` inner product as an integral of a product**: `⟪f, g⟫_ℝ = ∫ f a * g a ∂ν`. -/
+lemma inner_eq_integral_mul {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
+    (f g : Lp ℝ 2 ν) : inner ℝ f g = ∫ a, f a * g a ∂ν := by
+  rw [L2.inner_def]
+  simp [RCLike.inner_apply, mul_comm]
 
 namespace LpMulIsometry
 

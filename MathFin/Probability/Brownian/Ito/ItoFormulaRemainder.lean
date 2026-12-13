@@ -23,6 +23,9 @@ instance `f_t = 0`.
 
 ## Main results
 
+* `abs_sub_le_of_hasDerivAt`: a function with derivative bounded by `M` moves at most
+  `M · |y − x|` between `x` and `y`.
+* `abs_taylor1_le`: for `g ∈ C²` with `|g″| ≤ M`, `|g y − g x − g′(x)(y − x)| ≤ M · |y − x|²`.
 * `abs_discreteTaylorRemainder_le`: for `f ∈ C³` with `|f‴| ≤ Cf3`, the order-2 Taylor remainder
   satisfies `|R| ≤ Cf3 · |y − x|³`.
 * `integral_increment_pow6`: `E[(B_{t₁} − B_{t₀})⁶] = 15 (t₁ − t₀)³` for `t₀ ≤ t₁`.
@@ -40,6 +43,54 @@ namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter QuadraticVariationL2
 open scoped NNReal Topology
+
+/-- **Mean-value bound**: a function with derivative bounded by `M` moves at most
+`M·|y − x|` across `[x, y]`. The one-level convex mean-value estimate; the space-section
+of `f_t` consumes it with `M = sup |f_tx|`. -/
+theorem abs_sub_le_of_hasDerivAt {g g' : ℝ → ℝ}
+    (hg : ∀ x, HasDerivAt g (g' x) x) {M : ℝ} (hM : ∀ x, |g' x| ≤ M) (x y : ℝ) :
+    |g y - g x| ≤ M * |y - x| := by
+  have h := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun u _ ↦ (hg u).hasDerivWithinAt) (fun u _ ↦ by rw [Real.norm_eq_abs]; exact hM u)
+    Set.left_mem_uIcc Set.right_mem_uIcc
+  simpa [Real.norm_eq_abs] using h
+
+/-- **Quadratic bound on the order-1 Taylor remainder.** For `g ∈ C²` with `|g″| ≤ M`,
+`|g y − g x − g′(x)(y − x)| ≤ M·|y − x|²`. Two levels of the convex mean-value bound —
+first on `g′ − g′(x)`, then on the primitive defect — each gaining one power of `|y − x|`.
+The time direction of the 2D Itô remainder consumes it with `g = f(·, y)`. -/
+theorem abs_taylor1_le {g g' g'' : ℝ → ℝ}
+    (hg : ∀ x, HasDerivAt g (g' x) x) (hg' : ∀ x, HasDerivAt g' (g'' x) x)
+    {M : ℝ} (hM : ∀ x, |g'' x| ≤ M) (x y : ℝ) :
+    |g y - g x - g' x * (y - x)| ≤ M * |y - x| ^ 2 := by
+  have hM0 : 0 ≤ M := le_trans (abs_nonneg _) (hM 0)
+  have hmem : ∀ t ∈ Set.uIcc x y, |t - x| ≤ |y - x| := by
+    intro t ht
+    rcases le_total x y with hxy | hyx
+    · rw [Set.uIcc_of_le hxy] at ht
+      rw [abs_of_nonneg (by linarith [ht.1] : (0 : ℝ) ≤ t - x),
+        abs_of_nonneg (by linarith [hxy] : (0 : ℝ) ≤ y - x)]
+      linarith [ht.2]
+    · rw [Set.uIcc_of_ge hyx] at ht
+      rw [abs_of_nonpos (by linarith [ht.2] : t - x ≤ 0),
+        abs_of_nonpos (by linarith [hyx] : y - x ≤ 0)]
+      linarith [ht.1]
+  -- Level 1: `|g′ t − g′ x| ≤ M·|y−x|` on the segment
+  have hL1 : ∀ t ∈ Set.uIcc x y, |g' t - g' x| ≤ M * |y - x| := fun t ht ↦
+    (abs_sub_le_of_hasDerivAt hg' hM x t).trans
+      (mul_le_mul_of_nonneg_left (hmem t ht) hM0)
+  -- Level 0: the remainder itself
+  have hd0 : ∀ u, HasDerivAt (fun s ↦ g s - g x - g' x * (s - x)) (g' u - g' x) u := fun u ↦ by
+    have h := ((hg u).sub_const (g x)).sub
+      (((hasDerivAt_id u).sub_const x).const_mul (g' x))
+    convert h using 1 <;> first | rfl | ring
+  have h := (convex_uIcc x y).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun u _ ↦ (hd0 u).hasDerivWithinAt)
+    (fun u hu ↦ by rw [Real.norm_eq_abs]; exact hL1 u hu)
+    Set.left_mem_uIcc Set.right_mem_uIcc
+  simp only [Real.norm_eq_abs, sub_self, mul_zero, sub_zero] at h
+  calc |g y - g x - g' x * (y - x)| ≤ M * |y - x| * |y - x| := h
+    _ = M * |y - x| ^ 2 := by ring
 
 /-- **Cubic Taylor bound on the discrete remainder.** For `f ∈ C³` with `|f‴| ≤ Cf3`,
 the order-2 Taylor remainder `R = f y − f x − f′x·(y−x) − ½f″x·(y−x)²` is `O(|y−x|³)`:

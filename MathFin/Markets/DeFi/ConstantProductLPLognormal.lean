@@ -15,7 +15,7 @@ A fee-free constant-product pool that is kept at the external price by arbitrage
 price of X (in Y) moves by the factor `r`, reserves worth `2 y₀ √r` in Y (`lpPortfolioValue_eq`,
 `Markets/DeFi/UniswapMechanics.lean`), against `y₀ (r + 1)` for holding the deposit
 (`hodlPortfolioValue_eq`). The LP position is a square-root claim on the price. When the price
-move is lognormal, `r = bsTerminal 1 μ σ T Z` with `Z` standard normal (`BSCallHyp`), its square
+move is lognormal, `r = bsTerminal 1 μ σ T Z` with `Z` standard normal (`LognormalHyp`), its square
 root is again lognormal, `√r = bsTerminal 1 (μ/2 − σ²/8) (σ/2) T Z`, and the library's forward
 identity `expected_terminal_eq_forward` (`Models/BlackScholes/Forward.lean`) computes its
 expectation.
@@ -56,11 +56,11 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbability
 
 /-- **Expected value of a constant-product LP position under a lognormal price move.** Deposit
 `(x₀, y₀)` at the pool price `y₀ / x₀`; the price of X moves by the factor
-`r_T = bsTerminal 1 μ σ T Z`, lognormal under `Q` (`BSCallHyp`, rate slot read as the drift `μ`).
+`r_T = bsTerminal 1 μ σ T Z`, lognormal under `Q` (`LognormalHyp`, `μ` the drift).
 The LP position at `T` — reserves `impermanentLossReservesX/Y x₀ y₀ r_T` valued at the new price
 `r_T · y₀ / x₀` — has expectation `2 y₀ · exp ((μ/2 − σ²/8) T)`. -/
-theorem integral_lpValue_lognormal {x0 y0 K μ σ T : ℝ} {Z : Ω → ℝ} (hx0 : 0 < x0)
-    (hy0 : 0 < y0) (h : BSCallHyp Q 1 K μ σ T Z) :
+theorem integral_lpValue_lognormal {x0 y0 μ σ T : ℝ} {Z : Ω → ℝ} (hx0 : 0 < x0)
+    (hy0 : 0 < y0) (h : LognormalHyp Q 1 μ σ T Z) :
     ∫ ω, (impermanentLossReservesX x0 y0 (bsTerminal 1 μ σ T (Z ω))
           * (bsTerminal 1 μ σ T (Z ω) * y0 / x0)
         + impermanentLossReservesY x0 y0 (bsTerminal 1 μ σ T (Z ω))) ∂Q
@@ -73,15 +73,15 @@ theorem integral_lpValue_lognormal {x0 y0 K μ σ T : ℝ} {Z : Ω → ℝ} (hx0
       = 2 * y0 * bsTerminal 1 (μ / 2 - σ ^ 2 / 8) (σ / 2) T (Z ω) := by
     rw [lpPortfolioValue_eq x0 y0 _ hx0 hy0 (hr ω), sqrt_bsTerminal zero_le_one, Real.sqrt_one,
       one_mul]
-  have h' : BSCallHyp Q 1 K (μ / 2 - σ ^ 2 / 8) (σ / 2) T Z :=
-    ⟨one_pos, h.K_pos, half_pos h.σ_pos, h.T_pos, h.Z_law⟩
+  have h' : LognormalHyp Q 1 (μ / 2 - σ ^ 2 / 8) (σ / 2) T Z :=
+    ⟨one_pos, half_pos h.σ_pos, h.T_pos, h.Z_law⟩
   simp_rw [hpt]
   rw [integral_const_mul, expected_terminal_eq_forward h', one_mul]
 
 /-- **Expected value of holding the deposit** under the same lognormal price move:
 `E[x₀ · (r_T y₀ / x₀) + y₀] = y₀ · (exp (μ T) + 1)`. -/
-theorem integral_hodlValue_lognormal {x0 y0 K μ σ T : ℝ} {Z : Ω → ℝ} (hx0 : 0 < x0)
-    (h : BSCallHyp Q 1 K μ σ T Z) :
+theorem integral_hodlValue_lognormal {x0 y0 μ σ T : ℝ} {Z : Ω → ℝ} (hx0 : 0 < x0)
+    (h : LognormalHyp Q 1 μ σ T Z) :
     ∫ ω, (x0 * (bsTerminal 1 μ σ T (Z ω) * y0 / x0) + y0) ∂Q
       = y0 * (Real.exp (μ * T) + 1) := by
   have hpt (ω : Ω) : x0 * (bsTerminal 1 μ σ T (Z ω) * y0 / x0) + y0
@@ -95,8 +95,8 @@ theorem integral_hodlValue_lognormal {x0 y0 K μ σ T : ℝ} {Z : Ω → ℝ} (h
 /-- **In expectation the LP position trails holding by the factor `exp (−σ² T / 8)`.** For a
 driftless lognormal price move (`μ = 0`), the expected LP value at `T` is `exp (−σ² T / 8)`
 times the expected buy-and-hold value. -/
-theorem integral_lpValue_eq_exp_mul_integral_hodlValue {x0 y0 K σ T : ℝ} {Z : Ω → ℝ}
-    (hx0 : 0 < x0) (hy0 : 0 < y0) (h : BSCallHyp Q 1 K 0 σ T Z) :
+theorem integral_lpValue_eq_exp_mul_integral_hodlValue {x0 y0 σ T : ℝ} {Z : Ω → ℝ}
+    (hx0 : 0 < x0) (hy0 : 0 < y0) (h : LognormalHyp Q 1 0 σ T Z) :
     ∫ ω, (impermanentLossReservesX x0 y0 (bsTerminal 1 0 σ T (Z ω))
           * (bsTerminal 1 0 σ T (Z ω) * y0 / x0)
         + impermanentLossReservesY x0 y0 (bsTerminal 1 0 σ T (Z ω))) ∂Q

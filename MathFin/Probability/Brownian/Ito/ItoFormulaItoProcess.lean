@@ -45,6 +45,8 @@ stochastic integral, MSC 60H05, MSC 60H10, MSC 60J60
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM
@@ -76,8 +78,8 @@ theorem ito_formula_itoProcess (hBmeas : ∀ t, Measurable (B t))
     (hg' : ∀ x, |f' x| ≤ C * Real.exp (lam * |x|))
     (hg'' : ∀ x, |f'' x| ≤ C * Real.exp (lam * |x|))
     (hg''' : ∀ x, |f''' x| ≤ C * Real.exp (lam * |x|)) :
-    ∃ gfx : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gfx =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦
+    ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gfx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦
         σ * f' (X₀ + b * z.1 + σ * B z.1 z.2)) ∧
       (fun ω ↦ f (X₀ + b * (T : ℝ) + σ * B T ω) - f (X₀ + b * (0 : ℝ) + σ * B 0 ω)) =ᵐ[μ]
         (fun ω ↦ (itoIntegralCLM hB T hBmeas gfx) ω
@@ -244,7 +246,8 @@ theorem ito_formula_itoProcess (hBmeas : ∀ t, Measurable (B t))
   -- reduce off `[0, T]`: the cutoff is the identity, with unit slope
   refine ⟨gfx, ?_, ?_⟩
   · -- the trim charges only `(0, T] × Ω`, where `φₙ = id`, so the cutoff leaves the integrand
-    filter_upwards [hname, ae_fst_mem_Ioc_trimMeasure (μ := μ) T hBmeas] with z hz hmem
+    filter_upwards [hname, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)] with z hz
+        hmem
     have hzn : (z.1 : ℝ) ≤ (n : ℝ) := le_trans (by exact_mod_cast hmem.2) hTn
     rw [hz, S.cut_eq_id_of_abs_le (x := (z.1 : ℝ))
       (by rw [abs_of_nonneg (NNReal.coe_nonneg z.1)]; linarith)]

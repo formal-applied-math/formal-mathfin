@@ -120,8 +120,8 @@ theorem driftSum_expect_tendsto (hBmeas : ∀ t, Measurable (B t))
     (fun n ↦ (hmeasS n).aestronglyMeasurable) (integrable_const _)
     (fun n ↦ Eventually.of_forall fun ω ↦ by
       simpa [Real.norm_eq_abs] using hbound n ω)
-    (hXcont.mono fun ω hω ↦ tendsto_sum_mul_driftPath_sub hβcont hβbdd T ω
-      (g := fun s ↦ g (X s ω)) (hgcont.comp hω).continuousOn fun s ↦ hg1 (X s ω))
+    (hXcont.mono fun ω hω ↦ tendsto_sum_mul_driftPath_sub (hβcont ω) (fun s ↦ hβbdd s ω) T
+      (g := fun s ↦ g (X s ω)) (hgcont.comp hω).continuousOn fun s _ ↦ hg1 (X s ω))
 
 /-- **The drift block** (`driftBlock_tendsto`): for `X` adapted and path-continuous, `g`
 continuous with `|g| ≤ C₁`, and `β` bounded adapted path-continuous, the per-cell drift

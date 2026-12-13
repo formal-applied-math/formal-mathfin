@@ -22,10 +22,10 @@ the bracket, the width after `n` steps is at most `(σ_hi − σ_lo)/2ⁿ`, the 
 is within half the current width of `σ` (an a posteriori bound), and the iterates converge to `σ`.
 
 The Newton case takes as proposal the Newton step of `bsV − C` from the bracket midpoint, with the
-derivative the Black–Scholes vega. `hasDerivAt_bsV_sub_bsVega` (from `hasDerivAt_bsV_sigma`)
-justifies that the proposal is the Newton step with the actual vega; the convergence guarantee
-does not use it. The Newton case is a corollary of the general statement:
-`impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
+derivative the Black–Scholes vega `bsVega` (`PDE.lean`). `hasDerivAt_bsV_sub_bsVega`
+(from `hasDerivAt_bsV_sigma`) justifies that the proposal is the Newton step with the actual
+vega; the convergence guarantee does not use it. The Newton case is a corollary of the general
+statement: `impliedVol_safeguardedNewton_converges` identifies the limit as `impliedVol`.
 Nothing is stated about the speed of Newton's method itself: the local quadratic rate of
 `NewtonConvergence.lean` is not carried over, and the guarantee is that of bisection.
 
@@ -36,7 +36,6 @@ weaker than bisection's.
 ## Main definitions
 
 * `newtonProposal`: the Newton step of `f − C` from the midpoint of a bracket.
-* `bsVega`: the Black–Scholes vega `S · ϕ(d₁) · √T` as a function of the volatility.
 * `impliedVolNewtonBracket`, `impliedVolNewtonPoint`: the `n`-th bracket and iterate of the
   safeguarded iteration with the vega Newton proposal on the Black–Scholes price. The generic
   statement also uses `safeguardedMid`, the midpoint estimate.
@@ -73,10 +72,6 @@ open Filter Set Topology ProbabilityTheory
 derivative `f'`, taken from the midpoint of the bracket. -/
 noncomputable def newtonProposal (f f' : ℝ → ℝ) (C : ℝ) (I : ℝ × ℝ) : ℝ :=
   newtonStep (fun x ↦ f x - C) f' ((I.1 + I.2) / 2)
-
-/-- The Black–Scholes **vega** as a function of the volatility: `S · ϕ(d₁) · √T`. -/
-noncomputable def bsVega (K r S T v : ℝ) : ℝ :=
-  S * gaussianPDFReal 0 1 (bsd1 S K r v T) * Real.sqrt T
 
 /-- The Black–Scholes price minus the level `C` has derivative `bsVega` in the volatility, so
 the Newton step of `bsV − C` uses the actual derivative. The convergence statements below hold for
