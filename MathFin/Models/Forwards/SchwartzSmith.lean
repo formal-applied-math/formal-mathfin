@@ -9,6 +9,7 @@ public import MathFin.Models.Rates.HullWhiteCalibration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFin.Probability.Brownian.Wiener.WienerIntegralIndep
+public import MathFin.Models.BlackScholes.GaussianSmoothing
 public import MathFin.Models.Rates.VasicekMarketPriceOfRisk
 public import MathFin.Pricing.OneDateMarket
 
@@ -38,16 +39,17 @@ The module derives, from that Wiener representation and for $\kappa > 0$, $\rho^
 * the spot mean $\mathbb{E}[S_T]$ = `schwartzSmithSpotMean`, the closed form that the model reads
   as the zero-interest-rate futures price, the long-run intercept of its detrended logarithm, and
   the Gibson–Schwartz change of variables ($\xi_t = \ln S_t - \chi_t$; the convenience-yield
-  reading $\delta_t = \kappa\chi_t$ has the expected log-spot drift
-  $\nu - \kappa\,\mathbb{E}[\chi_t]$, which `schwartzSmithGsDrift` states for the derivative
-  of $t \mapsto \mathbb{E}[\ln S_t]$).
+  reading $\delta_t = \kappa\chi_t$; `schwartzSmithGsDrift` states the derivative of the
+  real-time closed form on all of $\mathbb{R}$, which at $t \ge 0$ is the drift of
+  $t \mapsto \mathbb{E}[\ln S_t]$).
 
-The closed form is named the spot mean for what is proved of it directly. The model's
-zero-interest-rate futures-price reading is stated as a corollary: `schwartzSmithFuturesPrice`
-is the `Market.price` of the spot delivered at $T$ under the log-spot law as a pricing measure
-of the one-date market `schwartzSmithMarket` (the numéraire the unit account, so the rate
-is zero). The identification with a quoted futures price — cost of carry, convenience
-yield — remains the model-level reading, not proved here.
+The model's zero-interest-rate futures-price reading is stated as a price definition:
+`schwartzSmithFuturesPrice` is the `Market.price` of the spot delivered at $T$ under the
+log-spot law as a pricing measure of the one-date market `schwartzSmithMarket` (the numéraire
+the unit account, so the rate is zero), and its closed form is the corollary
+`schwartzSmithFuturesPrice_eq_spotMean` (= `schwartzSmithSpotMean`). The identification with
+a quoted futures price — cost of carry, convenience yield — remains the model-level reading,
+not proved here.
 
 Two Gaussian tools are needed: linear combinations of the two factors are Gaussian, by merging
 the drift-adjusted kernels into one integral per motion (the covariance entering through the
@@ -64,12 +66,13 @@ Wiener integrals against independent motions are independent
 * `schwartzSmithTotalVariance` — the total variance of $\ln S_t$.
 * `schwartzSmithSpotMean` — the closed form $\exp(e^{-\kappa T}\chi_0 + \xi_0
   + \nu T + v_T/2)$ with $v_T$ the total variance; proved to be $\mathbb{E}[S_T]$.
-* `schwartzSmithFuturesPrice` — the spot mean as the zero-interest-rate futures price; proved
-  to be the `Market.price` of the spot delivered at `T` under a pricing measure.
+* `schwartzSmithFuturesPrice` — the zero-interest-rate futures price, defined as the
+  `Market.price` of the spot delivered at `T`; its closed form is
+  `schwartzSmithFuturesPrice_eq_spotMean`.
 * `schwartzSmithMarket` — the one-date zero-rate market whose reference measure is the log-spot
   law and whose asset delivers the spot at `T`.
-* `schwartzSmithLogSpotMean` — the mean of the log spot as a function on all of `ℝ`, the
-  Gibson–Schwartz change-of-variables anchor.
+* `schwartzSmithLogSpotMean` — the closed form of the log-spot mean, on all of `ℝ`; at
+  `t ≥ 0` it is the mean of `schwartzSmithLogSpot`.
 
 ## Main results
 
@@ -87,12 +90,14 @@ Wiener integrals against independent motions are independent
   `ln 𝔼[S_T] − νT − σ_ξ²T/2`.
 * `schwartzSmithLogSpotMean_eq_integral` — the real-time mean is the log spot's mean at
   `t ≥ 0`.
-* `schwartzSmithGsDrift` — the convenience-yield drift reading: the derivative of
-  `t ↦ 𝔼[ln S_t]` on all of `ℝ` is `ν − κχ₀e^{−κt}`, by pure calculus.
+* `schwartzSmithGsDrift` — the Gibson–Schwartz drift reading: the derivative of the
+  closed form `schwartzSmithLogSpotMean` is `ν − κχ₀e^{−κt}` on all of `ℝ`, by pure calculus;
+  at `t ≥ 0` the closed form is `𝔼[ln S_t]`.
 * `schwartzSmithMarket_isPricingMeasure` — the log-spot law is a pricing measure of the
   zero-rate market.
-* `schwartzSmithMarket_price_eq_futuresPrice` — the zero-rate market corollary: the futures
-  price as `Market.price` of the spot delivered at `T` under a pricing measure.
+* `schwartzSmithFuturesPrice_eq_spotMean` — the zero-rate market corollary: the futures
+  price (defined as the `Market.price` of the spot delivered at `T`) is the spot mean closed
+  form, under a pricing measure.
 * `norm_vasicekKernelLp_sq`, `vasicekKernelLp_integral_sq` (in `VasicekMarketPriceOfRisk`) —
   the Vasicek kernel's $L^2$ norm square, public.
 
@@ -178,7 +183,7 @@ private lemma kernelQuad_nonneg (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (A B : �
       + 2 * (A * B) * (vasicekBondB κ (t : ℝ)) + B ^ 2 * (t : ℝ) := by
   have h := norm_smul_add_smul_sq_real A B (vasicekKernelLp κ hκ.le t)
     (stepIndicatorLp t (StepIndex.whole t))
-  rw [norm_vasicekKernelLp_sq κ hκ t, inner_kernel_stepIndicator κ hκ t,
+  rw [norm_vasicekKernelLp_sq hκ t, inner_kernel_stepIndicator κ hκ t,
     norm_stepIndicatorLp_whole_sq t] at h
   rw [← h]
   positivity
@@ -233,7 +238,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
   set C : ℝ := b * Real.sqrt (1 - ρ ^ 2) * σ₂
   set c₀ : ℝ := a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ))
   have hk2 : ‖k‖ ^ 2 = vasicekSDEVariance 1 κ (t : ℝ) := by
-    rw [hkeq]; exact norm_vasicekKernelLp_sq κ hκ t
+    rw [hkeq]; exact norm_vasicekKernelLp_sq hκ t
   have hkw : ⟪k, w⟫_ℝ = vasicekBondB κ (t : ℝ) := by
     rw [hkeq, hweq]; exact inner_kernel_stepIndicator κ hκ t
   have hw2 : ‖w‖ ^ 2 = (t : ℝ) := by rw [hweq]; exact norm_stepIndicatorLp_whole_sq t
@@ -522,9 +527,8 @@ theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
 /-- **The spot mean** `exp(χ₀e^{−κT} + ξ₀ + νT + v_T/2)`, meaningful on the model's parameter
 region `κ > 0, ρ² ≤ 1` where `v_T` is a variance. `schwartzSmithSpotMean_eq_integral` shows it
 is `𝔼[S_T]`. The model reads this expectation as the zero-interest-rate futures price; that
-market reading is stated in `schwartzSmithFuturesPrice` (the zero-rate market corollary
-`schwartzSmithMarket_price_eq_futuresPrice`), while the closed form itself is named for what
-is proved of it directly. -/
+market reading is the price definition `schwartzSmithFuturesPrice` (its closed form is the
+corollary `schwartzSmithFuturesPrice_eq_spotMean`). -/
 noncomputable def schwartzSmithSpotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) : ℝ :=
   Real.exp (x₀ * Real.exp (-(κ * (T : ℝ))) + (ξ₀ + ν * (T : ℝ))
     + schwartzSmithTotalVariance κ σ₁ σ₂ ρ T / 2)
@@ -602,10 +606,11 @@ theorem schwartzSmithLogSpotMean_eq_integral (hB₁ : IsPreBrownianReal B₁ μ)
       = schwartzSmithLogSpotMean κ x₀ ξ₀ ν (t : ℝ) :=
   schwartzSmithLogSpot_mean hB₁ hB₂ h₁m h₂m hind hκ hρ t
 
-/-- **The Gibson–Schwartz drift reading**: with the convenience yield
-`δ_t := κχ_t`, the expected log spot drifts at the Gibson–Schwartz rate `ν − δ_t`:
-`d/dt 𝔼[ln S_t] = ν − κ𝔼[χ_t]` at every `t ∈ ℝ`, with `𝔼[χ_t] = χ₀e^{−κt}` — on real
-time, by pure calculus, no `ℝ≥0` plumbing and no model hypotheses. The change of
+/-- **The Gibson–Schwartz drift reading**: the derivative of the real-time closed form
+`schwartzSmithLogSpotMean` is `ν − κχ₀e^{−κt}` at every `t ∈ ℝ`, by pure calculus — no
+`ℝ≥0` plumbing and no model hypotheses. At `t ≥ 0` that closed form is the mean of the log
+spot (`schwartzSmithLogSpotMean_eq_integral`), so there the statement reads the drift of
+`t ↦ 𝔼[ln S_t]` in the Gibson–Schwartz form `ν − δ_t` with `δ_t := κχ_t`. The change of
 variables itself, `ξ_t = ln S_t − χ_t`, holds by `schwartzSmithLogSpot`. -/
 theorem schwartzSmithGsDrift {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
     HasDerivAt (schwartzSmithLogSpotMean κ x₀ ξ₀ ν)
@@ -621,16 +626,11 @@ theorem schwartzSmithGsDrift {κ x₀ ξ₀ ν : ℝ} (t : ℝ) :
 
 /-! ### The zero-rate market: the spot delivered at `T` -/
 
-/-- The mean of the standard Gaussian law at one: `∫ e^y ∂(gaussianReal m v) = e^{m + v/2}`
-— the exponential moment at `s = 1` (`integral_exp_mul_gaussianReal`). -/
-theorem integral_exp_gaussianReal {m : ℝ} {v : ℝ≥0} :
-    ∫ ω, Real.exp ω ∂(gaussianReal m v) = Real.exp (m + v / 2) := by
-  simpa using integral_exp_mul_gaussianReal 1 m v
-
 /-- **The Schwartz–Smith market at `T`**: the one-date market whose reference measure is the
-law of the log spot at `T` (`schwartzSmithLogSpot_hasLaw`'s Gaussian), whose traded asset
-delivers the spot `exp(ln S_T)` at `T`, and whose numéraire is the unit account — the
-zero-rate reading. The initial asset price is the spot mean
+law of the log spot at `T` (`schwartzSmithLogSpot_hasLaw`'s Gaussian — the law reading exact
+on the model's parameter region `κ > 0, ρ² ≤ 1`, where the total variance is a variance),
+whose traded asset delivers the spot `exp(ln S_T)` at `T`, and whose numéraire is the unit
+account — the zero-rate reading. The initial asset price is the spot mean
 `schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T`, which makes the law itself a pricing measure
 (`schwartzSmithMarket_isPricingMeasure`). -/
 noncomputable def schwartzSmithMarket (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) : Market Unit ℝ :=
@@ -651,10 +651,8 @@ theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : 
     simpa [schwartzSmithTotalVariance] using ssQuadratic_nonneg 1 1 hκ T hρ
   have hint : Integrable (fun ω : ℝ ↦ Real.exp ω)
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
-        (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) := by
-    simpa using integrable_exp_mul_gaussianReal
-      (μ := schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
-      (v := (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) 1
+        (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal) :=
+    integrable_exp_gaussianReal _ _
   refine Market.isPricingMeasure_oneDate (Measure.absolutelyContinuous_refl _)
     (Measure.absolutelyContinuous_refl _) hint ?_
   rw [integral_exp_gaussianReal, Real.coe_toNNReal _ hV, zero_mul, Real.exp_zero, mul_one]
@@ -674,34 +672,31 @@ theorem schwartzSmithMarket_price_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ :
   rw [Market.price_pay_obs_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, neg_zero, zero_mul, Real.exp_zero,
     one_mul]
   simp only [Market.asset_oneDate_self]
-  rw [integral_exp_gaussianReal, Real.coe_toNNReal _ hV]
+  rw [integral_exp_gaussianReal _ _, Real.coe_toNNReal _ hV]
   rfl
 
-/-- **The Schwartz–Smith futures price**: the spot mean closed form
-`schwartzSmithSpotMean`, read as the zero-interest-rate futures price. The one-factor module
-names its closed form `schwartzFuturesPrice` and discloses the $\mathbb{E}^Q[S_T]$
-identification as the textbook reading; here the market half of the reading is proved:
-`schwartzSmithMarket_price_eq_futuresPrice` states the closed form as the `Market.price` of
-the spot delivered at $T$ under a pricing measure. -/
+/-- **The Schwartz–Smith futures price**: the zero-rate `Market.price` of the spot delivered
+at `T` — defined as the functional application, the model's zero-interest-rate futures-price
+reading. The one-factor module names the closed form `schwartzFuturesPrice` and discloses the
+$\mathbb{E}^Q[S_T]$ identification as the textbook reading; here the market half of the
+reading is proved: `schwartzSmithFuturesPrice_eq_spotMean` shows this price is the spot mean
+closed form, under a pricing measure — the log-spot law, proved a pricing measure of the
+Schwartz–Smith market (`schwartzSmithMarket_isPricingMeasure`). -/
 noncomputable def schwartzSmithFuturesPrice (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) : ℝ :=
-  schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T
+  (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).price
+    (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
+      (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
+    (.pay T (.obs () T))
 
-/-- The futures price is the spot mean closed form. -/
-theorem schwartzSmithFuturesPrice_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T : ℝ≥0) :
-    schwartzSmithFuturesPrice κ σ₁ σ₂ x₀ ξ₀ ν ρ T
-      = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T := rfl
-
-/-- **The zero-rate market corollary**: the futures price is the `Market.price` of the spot
-delivered at `T` under the log-spot law, a pricing measure of the Schwartz–Smith market
-(`schwartzSmithMarket_isPricingMeasure`). The futures reading that the closed form's own
-docstring leaves to the market is here: the one-date market's price of the spot delivery,
-by the MGF. -/
-theorem schwartzSmithMarket_price_eq_futuresPrice (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+/-- **The zero-rate market corollary**: the futures price is the spot mean closed form —
+the `Market.price` of the spot delivered at `T` equals its expected value under the log-spot
+law, a pricing measure of the Schwartz–Smith market
+(`schwartzSmithMarket_isPricingMeasure`), with the numéraire the unit account the deflator
+is `1` and the price is the mean, by the MGF. -/
+theorem schwartzSmithFuturesPrice_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
     (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
-    (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).price
-      (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
-        (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
-      (.pay T (.obs () T)) = schwartzSmithFuturesPrice κ σ₁ σ₂ x₀ ξ₀ ν ρ T :=
+    schwartzSmithFuturesPrice κ σ₁ σ₂ x₀ ξ₀ ν ρ T
+      = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T :=
   schwartzSmithMarket_price_eq_spotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ hκ hρ T
 
 end MathFin

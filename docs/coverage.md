@@ -499,15 +499,16 @@ the spot mean `schwartzSmithSpotMean` and its identity with `E[S_T]`
 `schwartzSmithSpotMean_eq_integral`; its logarithm `log_schwartzSmithSpotMean` and the long-run
 intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`, `log_schwartzSmithSpotMean_detrended_tendsto`;
 the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral identity
-`schwartzSmithLogSpotMean_eq_integral`) and the Gibson–Schwartz drift reading `schwartzSmithGsDrift`
-(the derivative of `t -> E[ln S_t]` on all of `R`, by pure calculus). The covariance and the
+`schwartzSmithLogSpotMean_eq_integral` at `t >= 0`) and the Gibson–Schwartz drift reading
+`schwartzSmithGsDrift` (the derivative of the closed form on all of `R`, by pure calculus;
+at `t >= 0` it is the derivative of `t -> E[ln S_t]`). The covariance and the
 log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ` (the issue-737
 normalization); the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
 are public in `VasicekMarketPriceOfRisk.lean`. The zero-rate market corollary is proved:
 `schwartzSmithMarket` is the one-date market on the log-spot law, `schwartzSmithMarket_isPricingMeasure`
-proves that law a pricing measure, and `schwartzSmithMarket_price_eq_futuresPrice` states
-`schwartzSmithFuturesPrice` (the spot mean as the zero-rate futures price, listed in `trunk.toml`
-prices) as the `Market.price` of the spot delivered at `T` under it. Not proved: options on
+proves that law a pricing measure, and `schwartzSmithFuturesPrice` is defined as that
+`Market.price` (listed in `trunk.toml` prices), with `schwartzSmithFuturesPrice_eq_spotMean`
+its closed form — the spot mean — under the pricing measure. Not proved: options on
 futures and the stochastic-convenience-yield SDE system; that `E[S_T]` is the quoted futures
 price (cost of carry) is the textbook identification, not proved (disclosed in the corpus
 `formalization_scope`) — what is proved is the market half, the `Market.price` of the spot

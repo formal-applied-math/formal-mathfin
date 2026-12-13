@@ -118,7 +118,7 @@ theorem vasicekKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
 /-- The `L²`-norm square of the Vasicek kernel element is the unit-volatility short-rate
 variance: `‖e^{−κ(T−·)}‖²₂ = vasicekSDEVariance 1 κ T`, the variance the kernel's Wiener
 integral carries. -/
-theorem norm_vasicekKernelLp_sq (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
+theorem norm_vasicekKernelLp_sq {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
     ‖(vasicekKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
       = vasicekSDEVariance 1 κ (t : ℝ) :=
   lp_two_norm_sq _ ▸ vasicekKernelLp_integral_sq hκ t
