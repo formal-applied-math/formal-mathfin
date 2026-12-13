@@ -37,6 +37,8 @@ MSC 60G07
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -57,11 +59,11 @@ include hB
 agrees almost everywhere with the `L²` process value `itoProcessCLM T t φ`. Two convergences to
 compare: `Fₙ → itoContinuousMod` a.e. (pointwise, above) and `Fₙ → itoProcessCLM T t φ` in measure
 (from the `L²` convergence
-`itoSimpleProcessLp Vₙ t = itoProcessCLM T t (simpleAssemblyHorizon Vₙ) → itoProcessCLM T t φ`, via
+`itoSimpleProcessLp Vₙ t = itoProcessCLM T t (simpleAssemblyT Vₙ) → itoProcessCLM T t φ`, via
 the bridge + CLM continuity). In-measure limits are a.e.-unique. -/
 theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) {t : ℝ≥0} (ht : t ≤ T) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (ht : t ≤ T) :
     (fun ω ↦ itoContinuousMod T hBmeas φ t ω) =ᵐ[μ] itoProcessCLM hB T t hBmeas φ := by
   set V := (approxSeq T hBmeas φ).choose with hVdef
   have hV := (approxSeq T hBmeas φ).choose_spec
@@ -75,7 +77,8 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     filter_upwards [itoContinuousMod_tendsto (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ]
         with ω hω using hω t ht
   -- (b) F → ⇑(itoProcessCLM T t φ) in measure, from L² convergence
-  have hsa : Tendsto (fun n ↦ simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) atTop (𝓝 φ) := by
+  have hsa : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop (𝓝 φ)
+      := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun n ↦ norm_nonneg _) hV
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
@@ -83,7 +86,8 @@ theorem itoContinuousMod_modification (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       (fun n ↦ itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t) atTop
       (𝓝 (itoProcessCLM hB T t hBmeas φ)) := by
     have hrw : (fun n ↦ itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas (V n).val t)
-        = fun n ↦ itoProcessCLM hB T t hBmeas (simpleAssemblyHorizon (μ := μ) T hBmeas (V n)) :=
+        = fun n ↦ itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
+            (V n)) :=
       funext fun n ↦ (itoProcessCLM_simpleAssemblyHorizon hB T t hBmeas (V n)).symm
     rw [hrw]
     exact ((itoProcessCLM hB T t hBmeas).continuous.tendsto φ).comp hsa
@@ -106,7 +110,7 @@ the first pathwise-regularity result for the general integrand, and the
 localization gateway for the unbounded-coefficient Itô calculus. -/
 theorem exists_continuous_modification_itoProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∃ X : ℝ≥0 → Ω → ℝ,
       (∀ t, t ≤ T → X t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ) ∧
       (∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) :=

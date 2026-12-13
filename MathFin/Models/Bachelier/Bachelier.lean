@@ -98,10 +98,8 @@ theorem bachelier_call_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
   obtain ⟨_, hσ, hT, hZ⟩ := h
   have hc : 0 < σ * Real.sqrt T := mul_pos hσ (Real.sqrt_pos.2 hT)
   have hlaw : HasLaw (fun ω ↦ bachelierTerminal S_0 σ T (Z ω))
-      (gaussianReal S_0 (NNReal.mk ((σ * Real.sqrt T) ^ 2) (sq_nonneg _))) Q := by
-    have h := gaussianReal_const_add (gaussianReal_const_mul hZ (σ * Real.sqrt T)) S_0
-    rw [mul_zero, zero_add, mul_one] at h
-    exact h
+      (gaussianReal S_0 (NNReal.mk ((σ * Real.sqrt T) ^ 2) (sq_nonneg _))) Q :=
+    hasLaw_const_add_mul_of_stdNormal hZ S_0 (σ * Real.sqrt T)
   have hv : NNReal.mk ((σ * Real.sqrt T) ^ 2) (sq_nonneg _) ≠ 0 :=
     fun h ↦ (pow_pos hc 2).ne' (congrArg NNReal.toReal h)
   have := gaussian_call_formula hlaw hv K

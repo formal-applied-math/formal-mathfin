@@ -106,6 +106,14 @@ docstring has Mathlib's layout — `# Title`, `## Main definitions` / `## Main r
 `## References` keyed to `docs/references.bib` (`* [Author, *Title*][Key], §2.3`), `## Tags`
 (search terms + JEL/MSC codes from the controlled vocabulary `docs/subjects.toml`; the HF
 dataset exports them as each entry's `subjects`). Missing sections are ratchet counts.
+**Gates on a draft** (`tools/verify/draft_gates.py`, `python3 -m tools.verify.draft_gates Draft.lean`):
+the ratchets above count debt on the built library; this asks the same of a drafted statement,
+in the daemon (or one `lake env lean` with `--direct`, as on a runner), before the proof. Gates: `depth` (the type consumes a declaration of the
+modules/objects it was told to build on), `map` (reaches a blueprint-tagged declaration), `trunk`
+(statement and proof reach no price the pricing functional has not founded), `triviality`
+(`first | rfl | simp` closes it), `vacuity` / `disproof` (a closer sweep proves `False` / the
+negated conclusion; a failed sweep is "not shown", never "sound"). `map` and `trunk` read
+`docs/blueprint_nodes.json` and `trunk.toml`. Exit 0 pass, 1 rejected, 2 no verdict.
 **`MathFin/Init.lean`** is imported by every module (a module importing no library module
 imports it directly; `test_architecture`): it holds the library's attributes, so far the grind
 set `pricing` (`@[pricing =]` on parity and tree identities, `grind [pricing]`, pinned
@@ -262,6 +270,8 @@ versioned:
 git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
 git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks   # pre-push: blocks a red ledger reaching main
+# a worktree or sibling checkout that runs Lean: its own compose project, so its own olean volume
+printf 'COMPOSE_PROJECT_NAME=<tree>\n' > docker/.env   # untracked; the main checkout keeps `docker`
 ```
 
 Without them git falls back to the text merge, so `tests/test_ledger.py` stays the
@@ -308,7 +318,9 @@ Docker notes:
   authoring `MathFin/*.lean` on host (VS Code + Lean LSP) propagates
   without a rebuild. The olean store lives in the `lake_build_cache`
   named volume, shared by `verify` and `lean-repl` (one Lake writer at a
-  time — never run a build in one while the other is up); any host-side
+  time — never run a build in one while the other is up). The volume belongs
+  to the compose project, so two checkouts on the same project name share it
+  too: a worktree that runs Lean names its own project in `docker/.env`. Any host-side
   `.lake/` directory is unused and should not exist.
 - **Single-FILE bind mounts pin the inode** (`MathFin.lean`,
   `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`,

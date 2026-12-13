@@ -15,7 +15,7 @@ public import MathFin.Probability.Brownian.Ito.IntegralBase
 /-! # Cross-horizon consistency of the CLM Itô integral
 
 MathFin constructs the Itô integral per horizon: `itoIntegralCLM` and `itoProcessCLM`
-live over `trimMeasure T`. Each finite horizon is related to the infinite-horizon process
+live over `trimMeasureT T`. Each finite horizon is related to the infinite-horizon process
 (`ItoIntegralProcessL2Infinite.itoProcessL2Inf_eq_itoProcessCLM`), but there is no direct
 lemma between two *finite* horizons. A process `M` that represents the CLM integral at
 horizon `T` should represent it at *every* smaller horizon `τ ≤ T` — this module proves that
@@ -72,6 +72,8 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Filter Topology ItoIntegralProcessGeneral
@@ -106,14 +108,14 @@ private theorem memLp_bandIic (hBmeas : ∀ t, Measurable (B t))
     (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω)
     (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)
     (t σ : ℝ≥0) :
-    MemLp (bandIic δ t) 2 (trimMeasure (μ := μ) σ hBmeas) := by
-  set 𝓕 := natFiltration (mΩ := mΩ) hBmeas with h𝓕
-  have hunc : StronglyMeasurable[𝓕.predictable] (Function.uncurry δ) :=
+    MemLp (bandIic δ t) 2 (trimMeasureT (μ := μ) σ (natFiltration hBmeas)) := by
+  have hunc : StronglyMeasurable[(natFiltration hBmeas).predictable] (Function.uncurry δ) :=
     isStronglyPredictable_of_bdd_adapted_cont hBmeas hδadap hδcont
-  have hband : MeasurableSet[𝓕.predictable] (Set.Iic ↑t ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Iic_prod (𝓕 := 𝓕)
+  have hband : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Iic ↑t ×ˢ (Set.univ : Set Ω))
+      :=
+    MeasureTheory.measurableSet_predictable_Iic_prod (𝓕 := natFiltration hBmeas)
       (s := (Set.univ : Set Ω)) (i := ↑t) MeasurableSet.univ
-  have hsm : StronglyMeasurable[𝓕.predictable] (bandIic δ t) :=
+  have hsm : StronglyMeasurable[(natFiltration hBmeas).predictable] (bandIic δ t) :=
     hunc.indicator hband
   refine MemLp.of_bound hsm.aestronglyMeasurable Dd (ae_of_all _ fun z ↦ ?_)
   rcases le_or_gt z.1 t with hle | hlt
@@ -128,7 +130,7 @@ terminal integral is the process at `T` (`itoProcessCLM_terminal_eq`), hence `�
 hence `𝓕_t`-measurable, so the `𝓕_t`-projection that defines the process fixes it. -/
 theorem itoProcessCLM_eq_terminal_of_ge (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) {T t : ℝ≥0} (hTt : T ≤ t)
-    (φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T t hBmeas φ = itoIntegralCLM hB T hBmeas φ := by
   have : Fact ((natFiltration hBmeas t : MeasurableSpace Ω) ≤ mΩ) :=
     ⟨(natFiltration hBmeas).le t⟩
@@ -145,8 +147,8 @@ class of the same function (`bandExtend_toLp_ae_eq`). -/
 theorem itoIntegralCLM_cross_horizon (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) {τ T : ℝ≥0} (hτT : τ ≤ T)
     {g : ℝ≥0 × Ω → ℝ} (hg0 : ∀ z : ℝ≥0 × Ω, τ < z.1 → g z = 0)
-    (hgmτ : MemLp g 2 (trimMeasure (μ := μ) τ hBmeas))
-    (hgmT : MemLp g 2 (trimMeasure (μ := μ) T hBmeas)) :
+    (hgmτ : MemLp g 2 (trimMeasureT (μ := μ) τ (natFiltration hBmeas)))
+    (hgmT : MemLp g 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoIntegralCLM hB τ hBmeas (hgmτ.toLp g) = itoIntegralCLM hB T hBmeas (hgmT.toLp g) := by
   rw [itoIntegralCLM_apply, itoIntegralCLM_apply]
   congr 1
@@ -170,7 +172,7 @@ theorem itoProcessCLM_consist (hB : IsPreBrownianReal B μ)
     (itoProcessCLM hB T t hBmeas (processToLp T hBmeas hδadap hδcont hδbdd) : Lp ℝ 2 μ)
       = (itoProcessCLM hB τ t hBmeas (processToLp τ hBmeas hδadap hδcont hδbdd) : Lp ℝ 2 μ) := by
   classical
-  have hmemσ : ∀ σ : ℝ≥0, MemLp (bandIic δ t) 2 (trimMeasure (μ := μ) σ hBmeas) :=
+  have hmemσ : ∀ σ : ℝ≥0, MemLp (bandIic δ t) 2 (trimMeasureT (μ := μ) σ (natFiltration hBmeas)) :=
     fun σ ↦ memLp_bandIic hBmeas hδadap hδcont hδbdd t σ
   -- the process value at `t` only sees the `(0,t]` band of the integrand
   have hband : ∀ σ : ℝ≥0, t ≤ σ →
@@ -179,7 +181,7 @@ theorem itoProcessCLM_consist (hB : IsPreBrownianReal B μ)
     intro σ hσ
     have hzero : itoProcessCLM hB σ t hBmeas ((processToLp σ hBmeas hδadap hδcont hδbdd
         - MemLp.toLp (bandIic δ t) (hmemσ σ) :
-          Lp ℝ 2 (trimMeasure (μ := μ) σ hBmeas))) = 0 := by
+          Lp ℝ 2 (trimMeasureT (μ := μ) σ (natFiltration hBmeas)))) = 0 := by
       refine itoProcessCLM_eq_zero_of_vanishes_before hB σ t hσ hBmeas
         (processToLp σ hBmeas hδadap hδcont hδbdd
           - MemLp.toLp (bandIic δ t) (hmemσ σ)) ?_
@@ -191,7 +193,7 @@ theorem itoProcessCLM_consist (hB : IsPreBrownianReal B μ)
     have hsplit := map_sub (itoProcessCLM hB σ t hBmeas)
       (processToLp σ hBmeas hδadap hδcont hδbdd) (MemLp.toLp (bandIic δ t) (hmemσ σ))
     rw [hzero, eq_comm, sub_eq_zero] at hsplit
-    have hvanish : ∀ᵐ p ∂(trimMeasure (μ := μ) σ hBmeas), t < p.1 →
+    have hvanish : ∀ᵐ p ∂(trimMeasureT (μ := μ) σ (natFiltration hBmeas)), t < p.1 →
         MemLp.toLp (bandIic δ t) (hmemσ σ) p = 0 := by
       filter_upwards [MemLp.coeFn_toLp (hmemσ σ)] with p hp hpt
       rw [hp, bandIic_of_gt hpt]

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Yang Ye
+Authors: Raphael Coelho, Yang Ye, Pavel Gusev
 -/
 module
 
@@ -38,10 +38,12 @@ and with it every price in the range has an implied volatility
 
 ## Main results
 
-* `bsV_strictMonoOn_sigma`: the BS call price `σ ↦ V(K, r, σ, S, T)` is
+* `strictMonoOn_bsV_sigma`: the BS call price `σ ↦ V(K, r, σ, S, T)` is
   strictly monotone on `(0, ∞)` for `K, S, T > 0`.
 * `implied_volatility_unique`: as a corollary, the implied volatility is
   unique whenever it exists.
+* `bsd1_eq_neg_sub`: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT` and `v = σ√T`, the
+  log-moneyness form of `d₁`, at any rate.
 * `impliedVol_put_eq_call`: under put-call parity, put and call implied volatilities coincide.
 * `tendsto_bsV_sigma_atTop`: the call price tends to the spot as `σ → ∞`.
 * `exists_impliedVol_gt_of_bsV_lt`: a price strictly between the Black–Scholes
@@ -87,7 +89,7 @@ theorem bsV_continuousOn_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
 
 A direct consequence of positive vega (`hasDerivAt_bsV_sigma` + `bsV_vega_pos`)
 and the mean-value theorem (`strictMonoOn_of_deriv_pos`). -/
-theorem bsV_strictMonoOn_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
+theorem strictMonoOn_bsV_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S : ℝ} (hS : 0 < S) :
     StrictMonoOn (fun σ ↦ bsV K r σ S T) (Set.Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi 0) (bsV_continuousOn_sigma hK hT hS)
@@ -105,7 +107,7 @@ theorem implied_volatility_unique {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     {S : ℝ} (hS : 0 < S) {σ₁ σ₂ : ℝ} (hσ₁ : 0 < σ₁) (hσ₂ : 0 < σ₂)
     (h_eq : bsV K r σ₁ S T = bsV K r σ₂ S T) :
     σ₁ = σ₂ := by
-  exact (bsV_strictMonoOn_sigma hK hT hS).injOn hσ₁ hσ₂ h_eq
+  exact (strictMonoOn_bsV_sigma hK hT hS).injOn hσ₁ hσ₂ h_eq
 
 /-- **Put and call implied volatilities coincide** (Hull §20.1). If market prices `C` and `P`
 satisfy put-call parity `C − P = S − K e^{−rT}`, the call is priced by Black–Scholes at `σ_c`
@@ -141,6 +143,16 @@ lemma bsd1_eq_inv_add (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
     bsd1 S K r σ T = (Real.log (S / K) + r * T) / Real.sqrt T * σ⁻¹ + Real.sqrt T / 2 * σ := by
   have h := bsd1_sq_eq S K r hσ (Real.sqrt_pos.2 hT)
   rwa [Real.sq_sqrt hT.le] at h
+
+/-- **`d₁` in log-moneyness coordinates**: `d₁ = −(k / v − v / 2)` with `k = log (K / S) − rT`
+and `v = σ√T`. -/
+lemma bsd1_eq_neg_sub (S K r : ℝ) {σ T : ℝ} (hσ : σ ≠ 0) (hT : 0 < T) :
+    bsd1 S K r σ T = -((Real.log (K / S) - r * T) / (σ * √T) - σ * √T / 2) := by
+  have hlog : Real.log (S / K) = -Real.log (K / S) := by rw [← Real.log_inv, inv_div]
+  have hs : √T ≠ 0 := (Real.sqrt_pos.2 hT).ne'
+  rw [bsd1_eq_inv_add S K r hσ hT, hlog]
+  field_simp
+  ring
 
 /-- `d₁ → ∞` as `σ → ∞`. -/
 lemma tendsto_bsd1_sigma_atTop (S K r : ℝ) {T : ℝ} (hT : 0 < T) :

@@ -44,9 +44,6 @@ def joints() -> list[dict]:
     return list(load().get("joint", []))
 
 
-def towers() -> list[dict]:
-    return list(load().get("tower", []))
-
 
 def standalones() -> list[dict]:
     return list(load().get("standalone", []))

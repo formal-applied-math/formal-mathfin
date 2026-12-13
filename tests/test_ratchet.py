@@ -42,3 +42,15 @@ def test_trunk_table_names_real_declarations() -> None:
              *(m for g in table["duplicates"] for m in g["members"])]
     missing = sorted({n for n in names if n not in decls})
     assert not missing, f"trunk.toml names no declaration: {missing}"
+
+
+def test_underscore_binders_counts_public_signatures_only() -> None:
+    """A `_`-named binder in a public theorem's signature is a hypothesis the proof never reads;
+    a private lemma, a `_` inside the proof, and a named binder do not count."""
+    from tools.verify.ratchet import underscore_binders
+
+    code = """theorem a (_h : p) {_x _y : ℕ} (h : q) : r := fun _z ↦ h
+private lemma b (_h : p) : r := sorry
+@[simp] lemma c [Fact p] (n : ℕ) : r := by intro _w; exact _w
+"""
+    assert underscore_binders(code) == 3

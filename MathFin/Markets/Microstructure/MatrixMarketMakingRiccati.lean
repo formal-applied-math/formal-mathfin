@@ -8,6 +8,7 @@ module
 public import MathFin.Markets.Microstructure.MarketMakingRiccati
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.Spectrum
 
@@ -23,9 +24,9 @@ system (their Proposition 2). Its closed-form solution is the matrix analogue of
 We work by **spectral reduction**: for a real symmetric (Hermitian) matrix `Â` with
 eigendecomposition `Â = U · diag(λ) · Uᴴ` (`U = hÂ.eigenvectorUnitary`, `λ = hÂ.eigenvalues`), we
 *define* the matrix Riccati coefficient in already-diagonalised form using the scalar
-`riccatiCoeff`. This is the construction behind Mathlib's functional calculus for Hermitian
-matrices, `Matrix.IsHermitian.cfc`, applied to `riccatiCoeff`; it is spelled out here rather than
-taken from `cfc`:
+`riccatiCoeff`. The coefficient is Mathlib's functional calculus for Hermitian matrices,
+`Matrix.IsHermitian.cfc`, applied to `riccatiCoeff`, and `matrixRiccatiCoeff_eq` gives its
+spectral form
 
 `matrixRiccatiCoeff hÂ T t = U · diag (fun i ↦ riccatiCoeff (λ i) T t) · Uᴴ`.
 
@@ -117,20 +118,27 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-! ## §1  Abstract matrix Riccati closed form (spectral reduction) -/
 
-/-- **Matrix Riccati coefficient** `a(t) = U · diag (riccatiCoeff (λᵢ) T t) · Uᴴ`, the spectral
-closed form of the normalised matrix Riccati equation `a' = a·a − Â·Â` with terminal value
-`a(T) = 0`. Here `U = hÂ.eigenvectorUnitary` and `λ = hÂ.eigenvalues` diagonalise the Hermitian
-`Â`, and `riccatiCoeff` is the scalar `Âᵢ · tanh (Âᵢ (T − t))`. -/
+/-- **Matrix Riccati coefficient** `a(t) = hÂ.cfc (riccatiCoeff · T t)`, the Hermitian functional
+calculus of the scalar `Âᵢ · tanh (Âᵢ (T − t))` at `Â`. Its spectral form
+`U · diag (riccatiCoeff (λᵢ) T t) · Uᴴ` (`U = hÂ.eigenvectorUnitary`, `λ = hÂ.eigenvalues`) is
+`matrixRiccatiCoeff_eq`; it is the closed form of the normalised matrix Riccati equation
+`a' = a·a − Â·Â` with terminal value `a(T) = 0`. -/
 noncomputable def matrixRiccatiCoeff {Â : Matrix n n ℝ} (hÂ : Â.IsHermitian) (T t : ℝ) :
     Matrix n n ℝ :=
-  (hÂ.eigenvectorUnitary : Matrix n n ℝ) *
-    diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t) *
-    star (hÂ.eigenvectorUnitary : Matrix n n ℝ)
+  hÂ.cfc fun x => riccatiCoeff x T t
+
+/-- **Spectral form** of `matrixRiccatiCoeff`: `U · diag (riccatiCoeff (λᵢ) T t) · Uᴴ`. -/
+theorem matrixRiccatiCoeff_eq {Â : Matrix n n ℝ} (hÂ : Â.IsHermitian) (T t : ℝ) :
+    matrixRiccatiCoeff hÂ T t = (hÂ.eigenvectorUnitary : Matrix n n ℝ) *
+      diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t) *
+      star (hÂ.eigenvectorUnitary : Matrix n n ℝ) := by
+  simp [matrixRiccatiCoeff, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply,
+    Function.comp_def]
 
 /-- **Terminal condition**: `a(T) = 0`. -/
 theorem matrixRiccatiCoeff_terminal {Â : Matrix n n ℝ} (hÂ : Â.IsHermitian) (T : ℝ) :
     matrixRiccatiCoeff hÂ T T = 0 := by
-  unfold matrixRiccatiCoeff
+  rw [matrixRiccatiCoeff_eq]
   simp [riccatiCoeff_terminal]
 
 /-- **Spectral form of `Â²`**: `Â · Â = U · diag (λᵢ²) · Uᴴ`. The conjugation `M ↦ U · M · Uᴴ` is a
@@ -149,8 +157,7 @@ theorem matrixRiccatiCoeff_spectral_sq {Â : Matrix n n ℝ} (hÂ : Â.IsHermiti
 conjugation by a unitary preserves Hermitian-ness) — the value function's Hessian is symmetric. -/
 theorem matrixRiccatiCoeff_isHermitian {Â : Matrix n n ℝ} (hÂ : Â.IsHermitian) (T t : ℝ) :
     (matrixRiccatiCoeff hÂ T t).IsHermitian := by
-  unfold matrixRiccatiCoeff
-  rw [star_eq_conjTranspose]
+  rw [matrixRiccatiCoeff_eq, star_eq_conjTranspose]
   exact isHermitian_mul_mul_conjTranspose _ (isHermitian_diagonal _)
 
 /-- **Matrix Riccati ODE**: `a'(t) = a(t)·a(t) − Â·Â` (matrix-valued derivative under the `L∞`
@@ -163,6 +170,9 @@ theorem hasDerivAt_matrixRiccatiCoeff {Â : Matrix n n ℝ} (hÂ : Â.IsHermitia
       (matrixRiccatiCoeff hÂ T t * matrixRiccatiCoeff hÂ T t - Â * Â) t := by
   set U : Matrix n n ℝ := (hÂ.eigenvectorUnitary : Matrix n n ℝ) with hU
   -- derivative of the diagonal core (Pi-derivative lifted through `diagonalLinearMap`)
+  have hMat : matrixRiccatiCoeff hÂ T
+      = fun s => U * diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T s) * star U :=
+    funext fun s => matrixRiccatiCoeff_eq hÂ T s
   have hD : HasDerivAt (fun s => diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T s))
       (diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t ^ 2 - (hÂ.eigenvalues i) ^ 2)) t := by
     have hpi : HasDerivAt (fun s => (fun i => riccatiCoeff (hÂ.eigenvalues i) T s : n → ℝ))
@@ -178,14 +188,16 @@ theorem hasDerivAt_matrixRiccatiCoeff {Â : Matrix n n ℝ} (hÂ : Â.IsHermitia
   -- conjugate by the constant unitary; derivative is `U · diag(riccatiCoeff² − λ²) · Uᴴ`
   have hderiv : HasDerivAt (matrixRiccatiCoeff hÂ T)
       (U * diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t ^ 2 - (hÂ.eigenvalues i) ^ 2)
-        * star U) t :=
-    (hD.const_mul U).mul_const (star U)
+        * star U) t := by
+    rw [hMat]
+    exact (hD.const_mul U).mul_const (star U)
   -- rewrite the target derivative into that spectral form
   have hsq : matrixRiccatiCoeff hÂ T t * matrixRiccatiCoeff hÂ T t
       = U * diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t ^ 2) * star U := by
     have e1 : matrixRiccatiCoeff hÂ T t
         = Unitary.conjStarAlgAut ℝ (Matrix n n ℝ) hÂ.eigenvectorUnitary
-            (diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t)) := rfl
+            (diagonal (fun i => riccatiCoeff (hÂ.eigenvalues i) T t)) := by
+      rw [matrixRiccatiCoeff_eq, Unitary.conjStarAlgAut_apply]
     have hfg : (fun i => riccatiCoeff (hÂ.eigenvalues i) T t * riccatiCoeff (hÂ.eigenvalues i) T t)
         = fun i => riccatiCoeff (hÂ.eigenvalues i) T t ^ 2 :=
       funext fun i => (pow_two (riccatiCoeff (hÂ.eigenvalues i) T t)).symm

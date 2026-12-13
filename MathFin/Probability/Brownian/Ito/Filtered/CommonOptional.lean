@@ -145,7 +145,7 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
   have hτ : ∀ k, IsStop ℱ (dyadicUpper T k σ) := fun k => isStop_dyadicUpper hσ T k
   have hrep : ∀ k, (itoIntegralCLMT hB T (stopKernel T (hτ k) φ) : Ω → ℝ) =ᵐ[μ] F k := by
     intro k
-    filter_upwards [itoIntegralCLM_T_stopKernel hB T hB.measurable_eval hBc (hτ k) φ] with ω hω
+    filter_upwards [itoIntegralCLMT_stopKernel hB T hB.measurable_eval hBc (hτ k) φ] with ω hω
     rw [hω, min_eq_right (dyadicUpper_le T k σ ω)]
   have hFmeas : ∀ k, AEStronglyMeasurable (F k) μ := fun k =>
     (Lp.aestronglyMeasurable _).congr (hrep k)
@@ -153,7 +153,7 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
     ((Lp.memLp _).integrable one_le_two).congr (hrep k)
   have hFzero : ∀ k, ∫ ω, F k ω ∂μ = 0 := fun k => by
     rw [← integral_congr_ae (hrep k)]
-    exact integral_itoIntegralCLM_T hB T hB.measurable_eval _
+    exact integral_itoIntegralCLMT hB T hB.measurable_eval _
   have hnorm : ∀ k, ‖stopKernel T (hτ k) φ‖ ≤ ‖φ‖ := fun k => by
     have h := Lp.norm_le_mul_norm_of_ae_le_mul (c := 1) (f := stopKernel T (hτ k) φ) (g := φ)
       (by
@@ -164,7 +164,7 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
   have hFbd : ∀ k, eLpNorm (F k) 2 μ ≤ (‖φ‖₊ : ℝ≥0∞) := fun k => by
     rw [← eLpNorm_congr_ae (hrep k), ← Lp.enorm_def, enorm_eq_nnnorm]
     refine ENNReal.coe_le_coe.2 ?_
-    rw [← NNReal.coe_le_coe, coe_nnnorm, coe_nnnorm, itoIntegralCLM_T_norm]
+    rw [← NNReal.coe_le_coe, coe_nnnorm, coe_nnnorm, itoIntegralCLMT_norm]
     exact hnorm k
   have hlim : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ F k ω) atTop (𝓝 (G ω)) := by
     filter_upwards [itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ] with ω hω

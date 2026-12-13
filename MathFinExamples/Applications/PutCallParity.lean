@@ -126,7 +126,7 @@ theorem parityGap_eq_zero {q : QuoteSheet} {Q : Measure Ω} [IsProbabilityMeasur
     (h : q.IsBSConsistent Q) : q.parityGap = 0 := by
   obtain ⟨σ, hσ, Z, hZ, hC, hP⟩ := h
   have hBS : BSCallHyp Q q.spot q.strike q.rate σ q.maturity Z :=
-    ⟨q.spot_pos, q.strike_pos, hσ, NNReal.coe_pos.mpr q.maturity_pos, hZ⟩
+    ⟨⟨q.spot_pos, hσ, NNReal.coe_pos.mpr q.maturity_pos, hZ⟩, q.strike_pos⟩
   have hX := (integrable_bsTerminal hZ q.spot q.rate σ q.maturity).const_mul
     (Real.exp (-q.rate * q.maturity))
   have hparity := value_europeanCall_eq_put_add_forward Q

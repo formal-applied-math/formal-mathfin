@@ -194,22 +194,15 @@ lemma hasDerivAt_bsCashDigital_tau (S K r σ : ℝ) (hσ : 0 < σ) {τ : ℝ} (h
 
 /-- **Asset-or-nothing vega**: `∂_σ V_asset = -S · ϕ(d₁) · d₂ / σ`.
 
-Chain rule on `Φ ∘ d₁`. The Lean form of `∂_σ d₁` is
-`(σ²τ/2 − log(S/K) − rτ)/(σ²√τ)`, which equals `-d₂/σ` via `bsd2_eq`. -/
+Chain rule on `Φ ∘ d₁` with `∂_σ d₁ = -d₂/σ` (`hasDerivAt_bsd1_sigma_clean`). -/
 lemma hasDerivAt_bsAssetDigital_sigma (S K r : ℝ) {σ τ : ℝ} (hσ : 0 < σ) (hτ : 0 < τ) :
     HasDerivAt (fun σ' ↦ bsAssetDigital K r σ' S τ)
       (-(S * gaussianPDFReal 0 1 (bsd1 S K r σ τ) * bsd2 S K r σ τ / σ)) σ := by
-  have h_sqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ
-  have h_sqrt_ne : Real.sqrt τ ≠ 0 := h_sqrt_pos.ne'
-  have hσ_ne : σ ≠ 0 := hσ.ne'
-  have h_sqrt_sq : Real.sqrt τ ^ 2 = τ := Real.sq_sqrt hτ.le
-  have h_d1_σ := hasDerivAt_bsd1_sigma S K r hσ hτ
+  have h_d1_σ := hasDerivAt_bsd1_sigma_clean S K r hσ hτ
   have h_Phi := (hasDerivAt_Phi (bsd1 S K r σ τ)).comp σ h_d1_σ
   have h := h_Phi.const_mul S
   unfold bsAssetDigital
   convert h using 1 <;> try rfl
-  rw [bsd2_eq hσ hτ]
-  field_simp
   ring
 
 /-- **Cash-or-nothing vega**: `∂_σ V_cash = -e^{-rτ} · ϕ(d₂) · d₁ / σ`.

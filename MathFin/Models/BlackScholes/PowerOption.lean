@@ -66,7 +66,7 @@ theorem powerForward_price
       S_0^n *
         Real.exp (((n : ℝ) - 1) * r * T +
                   (n : ℝ) * ((n : ℝ) - 1) / 2 * σ^2 * T) := by
-  rw [nthMoment_terminal n h, ← mul_assoc, mul_comm (Real.exp _) (S_0^n),
+  rw [nthMoment_terminal n h.toLognormalHyp, ← mul_assoc, mul_comm (Real.exp _) (S_0^n),
       mul_assoc, ← Real.exp_add]
   congr 2
   ring

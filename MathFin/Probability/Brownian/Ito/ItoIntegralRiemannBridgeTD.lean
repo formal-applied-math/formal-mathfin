@@ -34,6 +34,8 @@ MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin
 namespace ItoIntegralRiemannBridgeTD
 
@@ -55,8 +57,8 @@ theorem itoIntegralCLM_of_bdd_cont_td (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ B s ω))
     {φ : ℝ → ℝ → ℝ} (hφ_cont : Continuous fun p : ℝ × ℝ ↦ φ p.1 p.2)
     {C : ℝ} (hφ_bdd : ∀ t x, |φ t x| ≤ C) (T : ℝ≥0) :
-    ∃ gφ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas),
-      (⇑gφ =ᵐ[trimMeasure (μ := μ) T hBmeas] fun z ↦ φ z.1 (B z.1 z.2)) ∧
+    ∃ gφ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑gφ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ φ z.1 (B z.1 z.2)) ∧
       Tendsto (fun n ↦ (memLp_riemannσ (θ := fun s ω ↦ φ s (B s ω)) hB hBmeas
             (fun t ↦ stronglyMeasurable_comp_eval hBmeas
               (hφ_cont.comp (continuous_const.prodMk continuous_id)).measurable t)

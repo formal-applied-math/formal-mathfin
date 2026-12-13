@@ -318,6 +318,7 @@ def cmd_verify(args) -> int:
     print(f"verifying {len(targets)} entries via {via} (HEAD {head})",
           flush=True)
     failures = []
+    verified = attempted = 0
     aborted = False
     # Rows verified by THIS run, written out incrementally so an interrupted or
     # timed-out shard still contributes everything it finished.
@@ -332,6 +333,7 @@ def cmd_verify(args) -> int:
                   "Fix and resume with `verify --stale`.", flush=True)
             aborted = True
             break
+        attempted += 1
         elapsed = round(time.monotonic() - t0, 1)
         if verdict.get("success"):
             ledger["entries"][tid] = {
@@ -342,6 +344,7 @@ def cmd_verify(args) -> int:
                 "benchmark_file": fname,
             }
             save_ledger(ledger)
+            verified += 1
             fragment[tid] = ledger["entries"][tid]
             if args.fragment:
                 Path(args.fragment).write_text(
@@ -353,8 +356,8 @@ def cmd_verify(args) -> int:
             print(f"[{i}/{len(targets)}] FAIL {tid} ({elapsed}s) "
                   f"{verdict.get('errors', [])[:2]}", flush=True)
 
-    print(f"\ndone: {len(targets) - len(failures)} verified, "
-          f"{len(failures)} failed", flush=True)
+    print(f"\ndone: {verified} verified, {len(failures)} failed, "
+          f"{len(targets) - attempted} not attempted", flush=True)
     for fname, tid, errors in failures:
         print(f"  FAIL {fname:32} {tid}")
         for err in errors[:3]:

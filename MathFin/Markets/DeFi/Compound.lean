@@ -33,12 +33,22 @@ affine borrow rate), §3.1 cToken Contracts (exchange rate) and §3.2.1 Market D
   accrual equations give this (`reservesAdded = interest · reserveFactor` with
   `reserveFactor ∈ [0,1]` and `interest ≥ 0`), but it is stated as a standalone
   hypothesis on the accrued amounts rather than re-derived from `reserveFactor`.
-* `borrowIndex_eq_mul_pow`, `borrowIndex_le_inv_zcb`, `tendsto_borrowIndex`: the interest-rate
+* `borrowIndex_eq_mul_pow`, `borrowIndex_le_inv_zcbFormula`, `tendsto_borrowIndex`: the
+  interest-rate
   index of §3.2.1, `Index_n = Index_{n−1} · (1 + r·t)` at a per-block rate `r` over periods of
   length `t`, against the library's zero-coupon bond (`Models/Rates/PeriodicCompounding.lean`):
   at a constant rate it is `Index_0 · (1 + r t)^n`, never above continuous compounding
-  `Index_0 / zcb r 0 (n t)`, and accruing a horizon `T` in `n` equal periods converges to
-  `Index_0 / zcb r 0 T`. Rates that change between periods are not covered.
+  `Index_0 / zcbFormula r 0 (n t)`, and accruing a horizon `T` in `n` equal periods converges to
+  `Index_0 / zcbFormula r 0 T`. Rates that change between periods are not covered.
+
+* `exchangeRate_accrued`, `exchangeRate_accrued_eq_mul_iff`,
+  `exchangeRate_accrued_le_inv_zcbFormula`: the exchange rate against the borrow index. When the
+  borrows accrue at the index growth `g`, the exchange rate moves by the suppliers' share of the
+  interest; it grows exactly like the index (a money-market account at the borrow index) iff
+  `g = 1` or `cash − reserves + φ · borrows = 0` (full utilisation without reserves), otherwise
+  it is the index mixed with idle cash, and at a constant rate it stays below continuous
+  compounding `1 / zcbFormula`. The cToken is thus *not* a money-market account at the borrow
+  rate in general; the statement records exactly where it differs.
 
 ## References
 
@@ -115,6 +125,53 @@ theorem exchangeRate_mono
   rw [div_le_div_iff_of_pos_right htotalSupply]
   linarith
 
+/-- **The exchange rate under index accrual.** Let the pool's borrows accrue at the borrow index,
+`borrows ↦ borrows · g` with `g = Index_n / Index_0` the index growth, while cash and the
+supply of cTokens are unchanged and a fraction `φ` of the accrued interest is cut to reserves:
+`reserves ↦ reserves + φ · borrows · (g − 1)`. The exchange rate then moves by the supplier's
+share of the interest, `(1 − φ) · borrows · (g − 1) / totalSupply`. -/
+theorem exchangeRate_accrued (cash borrows reserves totalSupply φ g : ℝ) :
+    exchangeRate cash (borrows * g) (reserves + φ * borrows * (g - 1)) totalSupply =
+      exchangeRate cash borrows reserves totalSupply +
+        (1 - φ) * borrows * (g - 1) / totalSupply := by
+  unfold exchangeRate
+  ring
+
+/-- **The exchange rate is not the borrow index: where the two differ.** Under the accrual of
+`exchangeRate_accrued`, the exchange rate grows by exactly the index growth `g`
+(`ER' = ER · g`) if and only if `g = 1` or `cash − reserves + φ · borrows = 0`. In particular,
+for a pool without reserves, the cToken is the money-market account at the borrow index only
+at full utilisation (`cash = 0`); otherwise `ER' / ER = 1 + θ (g − 1)`, a mixture of the
+account and idle cash, with `θ = (1 − φ) · borrows / (cash + borrows − reserves)`. -/
+theorem exchangeRate_accrued_eq_mul_iff {cash borrows reserves totalSupply : ℝ}
+    (hS : totalSupply ≠ 0) (φ g : ℝ) :
+    exchangeRate cash (borrows * g) (reserves + φ * borrows * (g - 1)) totalSupply =
+        exchangeRate cash borrows reserves totalSupply * g ↔
+      (g - 1) * (cash - reserves + φ * borrows) = 0 := by
+  unfold exchangeRate
+  rw [div_mul_eq_mul_div, div_left_inj₀ hS]
+  constructor <;> intro h <;> linear_combination (-1 : ℝ) * h
+
+/-- **Constant per-period rate: the exchange rate against the library's compounding.** At a
+constant per-block borrow rate `r` over periods of length `t` (the index recurrence of
+`borrowIndex_eq_mul_pow`), after `n` periods the exchange rate is
+`ER₀ + (1 − φ) · (borrows / totalSupply) · ((1 + r t)ⁿ − 1)`; so for a nonnegative supplier
+share `(1 − φ) · borrows / totalSupply` it never exceeds the same accrual compounded
+continuously, `Index₀ / zcbFormula r 0 (n t)` of `Models/Rates/PeriodicCompounding.lean`,
+with the initial index normalised to `1`. -/
+theorem exchangeRate_accrued_le_inv_zcbFormula {cash borrows reserves totalSupply φ r t : ℝ}
+    (hshare : 0 ≤ (1 - φ) * borrows / totalSupply) (hrt : -1 ≤ r * t) (n : ℕ) :
+    exchangeRate cash (borrows * (1 + r * t) ^ n)
+        (reserves + φ * borrows * ((1 + r * t) ^ n - 1)) totalSupply ≤
+      exchangeRate cash borrows reserves totalSupply +
+        (1 - φ) * borrows / totalSupply * ((zcbFormula r 0 (n * t))⁻¹ - 1) := by
+  rw [exchangeRate_accrued, mul_div_right_comm]
+  have := one_add_mul_pow_le_inv_zcbFormula hrt n
+  have h : (1 - φ) * borrows / totalSupply * ((1 + r * t) ^ n - 1) ≤
+      (1 - φ) * borrows / totalSupply * ((zcbFormula r 0 (n * t))⁻¹ - 1) :=
+    mul_le_mul_of_nonneg_left (by linarith) hshare
+  linarith
+
 /-- **Compound interest-rate index** (whitepaper §3.2.1, Market Dynamics): each transaction
 compounds the index by the interest for the period, `Index_n = Index_{n−1} · (1 + r·t)`. At a
 constant per-block rate `r` and period length `t`, the index is `Index_0 · (1 + r t)^n`. -/
@@ -125,20 +182,21 @@ theorem borrowIndex_eq_mul_pow (index : ℕ → ℝ) (r t : ℝ)
 
 /-- **Per-period accrual never exceeds continuous compounding at the same rate.** At a constant
 rate `r` with `r t ≥ −1` and a nonnegative initial index, after `n` periods of length `t` the
-index is at most `Index_0 / zcb r 0 (n t) = Index_0 · exp (r · n t)`. -/
-theorem borrowIndex_le_inv_zcb (index : ℕ → ℝ) {r t : ℝ} (h0 : 0 ≤ index 0) (hrt : -1 ≤ r * t)
+index is at most `Index_0 / zcbFormula r 0 (n t) = Index_0 · exp (r · n t)`. -/
+theorem borrowIndex_le_inv_zcbFormula (index : ℕ → ℝ) {r t : ℝ} (h0 : 0 ≤ index 0)
+    (hrt : -1 ≤ r * t)
     (hrec : ∀ n, index (n + 1) = index n * (1 + r * t)) (n : ℕ) :
-    index n ≤ index 0 * (zcb r 0 (n * t))⁻¹ := by
+    index n ≤ index 0 * (zcbFormula r 0 (n * t))⁻¹ := by
   rw [borrowIndex_eq_mul_pow index r t hrec n]
-  exact mul_le_mul_of_nonneg_left (one_add_mul_pow_le_inv_zcb hrt n) h0
+  exact mul_le_mul_of_nonneg_left (one_add_mul_pow_le_inv_zcbFormula hrt n) h0
 
 /-- **Accruing ever more often converges to continuous compounding.** Splitting a horizon `T`
 into `n` equal accrual periods at the constant rate `r`, the index `Index_0 · (1 + r (T/n))^n`
-tends to `Index_0 / zcb r 0 T = Index_0 · exp (r T)`. -/
+tends to `Index_0 / zcbFormula r 0 T = Index_0 · exp (r T)`. -/
 theorem tendsto_borrowIndex (index₀ r T : ℝ) :
     Tendsto (fun n : ℕ ↦ index₀ * (1 + r * (T / n)) ^ n) atTop
-      (𝓝 (index₀ * (zcb r 0 T)⁻¹)) := by
-  simpa only [mul_div_assoc] using (tendsto_one_add_div_pow_inv_zcb r T).const_mul index₀
+      (𝓝 (index₀ * (zcbFormula r 0 T)⁻¹)) := by
+  simpa only [mul_div_assoc] using (tendsto_one_add_div_pow_inv_zcbFormula r T).const_mul index₀
 
 end Compound
 

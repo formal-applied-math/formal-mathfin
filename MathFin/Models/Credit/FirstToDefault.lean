@@ -82,7 +82,7 @@ theorem firstToDefault_survival
       (fun i : Fin n ↦ τ i ω)} =
         ENNReal.ofReal (survivalProbability (∑ i, rates i) 0 t) := by
   rw [minimum_survival hrates_pos hexp_law hindep hmeas hn ht]
-  unfold survivalProbability
+  unfold survivalProbability constantRateFactor
   rw [sub_zero]
 
 /-- **First-to-default spread additivity.** The FtD credit spread — read

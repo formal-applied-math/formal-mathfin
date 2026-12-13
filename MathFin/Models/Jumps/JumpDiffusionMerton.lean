@@ -21,7 +21,9 @@ formula for a general jump law
 (`JumpDiffusionHyp.call_poisson_mixture`) averages the Black–Scholes price over the sum of `n`
 log-jumps, which is `N(n(log(1 + k) − δ²/2), nδ²)`. Gaussian smoothing
 (`integral_bsV_mul_exp_gaussianReal_of_sq`) turns each average into the `n`-th term of the
-series.
+series. The put is the same chain with the Black–Scholes put
+(`JumpDiffusionHyp.put_poisson_mixture`, `integral_bsP_mul_exp_gaussianReal_of_sq`), so Merton's
+put–call parity is a corollary of the two formulas and not their input.
 
 The same computation prices the call in the price process. At the compensated drift the call
 price function is the call of the canonical model (`jumpDiffusionCallPrice_eq_canonical`). With
@@ -32,8 +34,11 @@ date before maturity is Merton's 1976 formula at the current price and the remai
 
 * `JumpDiffusionHyp.call_eq_mertonCallPrice`: with Gaussian log-jumps and the compensator `kΛ`,
   the call is `mertonCallPrice`.
-* `JumpDiffusionHyp.put_eq_mertonPutPrice`: the put is `mertonPutPrice`, from the call by
-  put–call parity (`merton_put_call_parity`) at the terminal law.
+* `JumpDiffusionHyp.put_eq_mertonPutPrice`: the put is `mertonPutPrice`, from the put mixing
+  formula (`JumpDiffusionHyp.put_poisson_mixture`) and Gaussian smoothing of the Black–Scholes put
+  (`integral_bsP_mul_exp_gaussianReal_of_sq`), the put's own chain and not put–call parity.
+* `merton_put_call_parity`: `C − P = S₀ − Ke^{−rT}` for the two series, derived from the two
+  formulas above and the parity of discounted payoffs on the canonical model.
 * `JumpDiffusionHyp.discounted_terminal_merton`: with the compensator `kΛ` the discounted
   terminal price has mean `S₀`.
 * Merton's model exists: `jumpDiffusionHyp_canonical` at Merton's jump law
@@ -167,32 +172,82 @@ theorem discounted_terminal_merton (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ
   rw [h.discounted_terminal hJexp S_0 r σ hT (k * Λ), hmean,
     show -(k * (Λ : ℝ)) + Λ * (1 + k - 1) = 0 by ring, Real.exp_zero, mul_one]
 
+/-- The `n`-jump conditional put value is the Black–Scholes put price function at the
+jump-adjusted spot and volatility. -/
+lemma mertonPutTerm_eq_bsP (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) (n : ℕ) :
+    mertonPutTerm S_0 K r σ T k δ Λ n
+      = bsP K r (mertonVol σ δ T n) (mertonSpot S_0 k Λ n) T := by
+  unfold mertonPutTerm bsP
+  simp only [neg_mul]
+
 /-- **Merton's put formula from the general jump-diffusion.** With log-jumps
 `Jᵢ ∼ N(log(1 + k) − δ²/2, δ²)` and the compensator `κ = kΛ`, the put is Merton's series
-`mertonPutPrice`: the put payoff is the call payoff minus the forward and plus the strike
-(`max_zero_sub_max_neg_zero_eq_self`), so the put is the call (`call_eq_mertonCallPrice`)
-minus the discounted forward `S₀` (`discounted_terminal_merton`) plus `Ke^{−rT}`, which is
-`mertonPutPrice` by `merton_put_call_parity`. -/
+`mertonPutPrice`. The same chain as for the call (`call_eq_mertonCallPrice`) with the
+Black–Scholes put: the put mixing formula (`put_poisson_mixture`) averages `P_BS` over the sum of
+`n` log-jumps, which is `N(n(log(1 + k) − δ²/2), nδ²)`, and Gaussian smoothing of the put
+(`integral_bsP_mul_exp_gaussianReal_of_sq`) gives the `n`-th term. Put–call parity is not used. -/
 theorem put_eq_mertonPutPrice (h : JumpDiffusionHyp Q Λ Z N J) {k δ : ℝ} (hk : -1 < k)
     (hJ : HasLaw (J 0) (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal) Q)
     {S_0 K r σ T : ℝ} (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, rexp (-r * T) * max (K - jumpDiffusionTerminal S_0 r σ T (k * Λ) (Z ω) (N ω)
-        (fun i ↦ J i ω)) 0 ∂Q = mertonPutPrice S_0 K r σ T k δ Λ := by
-  have := h.J_indep.isProbabilityMeasure
+        (fun i ↦ J i ω)) 0 ∂Q
+      = mertonPutPrice S_0 K r σ T k δ Λ := by
   have hJexp : Integrable (fun ω ↦ rexp (J 0 ω)) Q := by
     simpa only [one_mul] using hJ.integrable_fun_comp (integrable_exp_mul_gaussianReal 1)
-  have hS : Integrable (fun ω ↦ jumpDiffusionTerminal S_0 r σ T (k * Λ) (Z ω) (N ω)
-      (fun i ↦ J i ω)) Q := by
-    simp_rw [jumpDiffusionTerminal_eq]
-    exact integrable_jumpDiffusion_terminal h.Z_law (h.indepFun_jumpPart _)
-      (h.integrable_exp_jumpPart hJexp _)
-  have hparity := merton_put_call_parity (r := r) δ Λ hS_0 hK hσ hT hk
-  have hcall := h.call_eq_mertonCallPrice hk hJ hS_0 hK hσ hT (r := r)
-  have hfwd := h.discounted_terminal_merton hk hJ S_0 r σ hT.le
-  rw [integral_discounted_put_payoff hS, hcall, hfwd]
-  linarith
+  have h1k : (0 : ℝ) < 1 + k := by linarith
+  rw [h.put_poisson_mixture hJexp hS_0 hK hσ hT (k * Λ), mertonPutPrice]
+  refine integral_congr_ae (ae_of_all _ fun n ↦ ?_)
+  -- with `n` jumps the jump part is Gaussian
+  have hsum : HasLaw (fun ω ↦ ∑ i ∈ Finset.range n, J i ω)
+      (gaussianReal (n * (Real.log (1 + k) - δ ^ 2 / 2)) (n * (δ ^ 2).toNNReal)) Q :=
+    (hasLaw_sum_range_gaussianReal (fun i ↦ (h.J_ident i).symm.hasLaw hJ) h.J_indep n).congr
+      (ae_of_all _ fun ω ↦ (Finset.sum_apply ω _ _).symm)
+  have hvar : mertonVol σ δ T n ^ 2 * T = σ ^ 2 * T + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) := by
+    rw [mertonVol_sq_mul σ δ hT n, NNReal.coe_mul, NNReal.coe_natCast,
+      Real.coe_toNNReal _ (sq_nonneg δ)]
+  have hbs : Measurable fun x ↦ bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T :=
+    (measurable_bsP_spot K r σ T).comp (by fun_prop)
+  calc ∫ ω, bsP K r σ (S_0 * rexp (-(k * Λ) + ∑ i ∈ Finset.range n, J i ω)) T ∂Q
+      = ∫ ω, bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp (∑ i ∈ Finset.range n, J i ω)) T ∂Q := by
+        simp only [Real.exp_add, mul_assoc]
+    _ = ∫ x, bsP K r σ (S_0 * rexp (-(k * Λ)) * rexp x) T
+          ∂(gaussianReal (n * (Real.log (1 + k) - δ ^ 2 / 2)) (n * (δ ^ 2).toNNReal)) :=
+        hsum.integral_comp hbs.aestronglyMeasurable
+    _ = bsP K r (mertonVol σ δ T n) (S_0 * rexp (-(k * Λ))
+          * rexp (n * (Real.log (1 + k) - δ ^ 2 / 2) + ((n * (δ ^ 2).toNNReal : ℝ≥0) : ℝ) / 2))
+          T :=
+        integral_bsP_mul_exp_gaussianReal_of_sq (mul_pos hS_0 (Real.exp_pos _)) hK hσ
+          (mertonVol_pos hσ hT n) hT _ hvar
+    _ = mertonPutTerm S_0 K r σ T k δ Λ n := by
+        rw [mertonPutTerm_eq_bsP, mertonSpot, NNReal.coe_mul, NNReal.coe_natCast,
+          Real.coe_toNNReal _ (sq_nonneg δ),
+          show (n : ℝ) * (Real.log (1 + k) - δ ^ 2 / 2) + n * δ ^ 2 / 2 = n * Real.log (1 + k)
+            by ring,
+          Real.exp_nat_mul, Real.exp_log h1k]
 
 end JumpDiffusionHyp
+
+/-- **Merton put–call parity**: `C − P = S₀ − Ke^{−rT}` for Merton's two series. On the canonical
+model with Merton's jump law, the call and the put are the two series
+(`call_eq_mertonCallPrice`, `put_eq_mertonPutPrice`), and the discounted put payoff is the call
+payoff minus the forward plus the strike (`integral_discounted_put_payoff`), the forward being
+worth `S₀` at the compensator (`discounted_terminal_merton`). Parity survives jump risk because of
+the compensation, and is a theorem about the two payoffs, not an input to the put formula. -/
+theorem merton_put_call_parity {S_0 K r σ T k : ℝ} (δ : ℝ) (Λ : ℝ≥0)
+    (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) (hk : -1 < k) :
+    mertonCallPrice S_0 K r σ T k δ Λ - mertonPutPrice S_0 K r σ T k δ Λ
+      = S_0 - K * rexp (-r * T) := by
+  obtain ⟨h, hJ⟩ := jumpDiffusionHyp_canonical Λ
+    (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal)
+  have hJexp : Integrable (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ rexp (ω.2.2 0))
+      (jumpDiffusionMeasure Λ
+        (gaussianReal (Real.log (1 + k) - δ ^ 2 / 2) (δ ^ 2).toNNReal)) := by
+    simpa only [one_mul] using (hJ 0).integrable_fun_comp (integrable_exp_mul_gaussianReal 1)
+  rw [← h.call_eq_mertonCallPrice hk (hJ 0) hS_0 hK hσ hT (r := r),
+    ← h.put_eq_mertonPutPrice hk (hJ 0) hS_0 hK hσ hT (r := r),
+    integral_discounted_put_payoff (h.integrable_terminal hJexp S_0 r σ T (k * Λ)),
+    h.discounted_terminal_merton hk (hJ 0) S_0 r σ hT.le]
+  ring
 
 /-- **Merton's 1976 formula for the call price function.** With log-jumps
 `N(log(1 + k) − δ²/2, δ²)` and the compensated drift `b = r − σ²/2 − Λk`, the call price

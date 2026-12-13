@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Init
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.Separation.CompletelyRegular
@@ -40,6 +41,8 @@ pricing-free base.
 * `gaussianPDFReal_zero_one_neg` — evenness of the standard-normal density
   `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous.
 * `gaussianReal_Ioi_toReal` — the right tail `Q(Ioi a) = Φ(-a)`.
+* `gaussianReal_Ioi_eq_ofReal_Phi`, `gaussianReal_Ici_eq_ofReal_Phi` — the tails of `N(c, T)`,
+  `N(c, T)((b, ∞)) = Φ((c − b)/√T)`.
 * `exp_mul_gaussianPDFReal_zero_one` — the completing-the-square shift.
 * `integral_exp_mul_gaussianPDFReal_Ioi` — the shifted Gaussian tail integral
   `∫_{Ioi a} exp(c·z)·pdf = exp(c²/2)·Φ(c − a)` (the asset-payoff primitive).
@@ -162,6 +165,35 @@ lemma gaussianReal_Ioi_toReal (a : ℝ) :
         rw [show (1 : ℝ≥0∞) = gaussianReal (0 : ℝ) 1 Set.univ from measure_univ.symm]
         exact measure_mono (Set.subset_univ _)) (by simp)]
   rw [Phi_neg, ENNReal.toReal_one, Phi_def]
+
+/-- **The upper tail of a Gaussian in terms of `Φ`.** For `T ≠ 0`,
+`N(c, T)((b, ∞)) = Φ((c − b)/√T)`. -/
+lemma gaussianReal_Ioi_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
+    gaussianReal c T (Set.Ioi b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+  have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hT))
+  have hlaw : HasLaw (fun x : ℝ ↦ (x - c) / Real.sqrt T) (gaussianReal 0 1) (gaussianReal c T) :=
+    hasLaw_sub_div_of_gaussianReal HasLaw.id hs (Real.sq_sqrt (NNReal.coe_nonneg T)).symm
+  have hset : {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} = Set.Ioi b := by
+    ext x
+    simp only [Set.mem_setOf_eq, Set.mem_Ioi]
+    rw [div_lt_div_iff_of_pos_right hs]
+    constructor <;> intro h <;> linarith
+  calc gaussianReal c T (Set.Ioi b)
+      = gaussianReal c T {x : ℝ | (b - c) / Real.sqrt T < (x - c) / Real.sqrt T} := by
+        rw [hset]
+    _ = gaussianReal 0 1 (Set.Ioi ((b - c) / Real.sqrt T)) :=
+        hlaw.measure_eq (p := fun y ↦ (b - c) / Real.sqrt T < y) measurableSet_Ioi
+    _ = ENNReal.ofReal (Phi (-((b - c) / Real.sqrt T))) := by
+        rw [← gaussianReal_Ioi_toReal, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    _ = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+        rw [← neg_div, neg_sub]
+
+/-- The same for the closed tail, since `N(c, T)` has no atoms. -/
+lemma gaussianReal_Ici_eq_ofReal_Phi {T : ℝ≥0} (hT : T ≠ 0) (c b : ℝ) :
+    gaussianReal c T (Set.Ici b) = ENNReal.ofReal (Phi ((c - b) / Real.sqrt T)) := by
+  haveI := nullSingletonClass_gaussianReal (μ := c) hT
+  rw [← gaussianReal_Ioi_eq_ofReal_Phi hT c b]
+  exact (measure_congr Ioi_ae_eq_Ici).symm
 
 /-! ### Completing the square -/
 

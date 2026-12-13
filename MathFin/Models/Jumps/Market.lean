@@ -47,6 +47,9 @@ not proved here.
 
 * `JumpDiffusion.isPricingMeasure_esscher`: the Esscher law is a pricing measure.
 * `JumpDiffusion.isPricingMeasure_merton`: the Merton measure's law is a pricing measure.
+* `JumpDiffusion.jumpDiffusionCallPrice_eq_price_market`,
+  `JumpDiffusion.jumpDiffusionPutPrice_eq_price_market`: the call and put price functions are the
+  market's prices under the physical law.
 * `JumpDiffusion.price_europeanCall_esscher`: under the Esscher pricing measure the call is worth
   the Poisson mixture of Black–Scholes prices.
 * `JumpDiffusion.exists_isPricingMeasure_price_call_ne`: two pricing measures price some call
@@ -141,6 +144,31 @@ theorem price_europeanCall_market (Q : Measure ℝ) (K : ℝ) :
       = ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0 ∂Q :=
   Market.price_europeanCall_oneDate Q K
 
+omit [IsProbabilityMeasure ν] in
+/-- The price of the European put in the jump-diffusion market under a measure `Q`:
+`𝔼_Q[e^{−rτ} (K − S e^y)⁺]`. -/
+theorem price_europeanPut_market (Q : Measure ℝ) (K : ℝ) :
+    (market b σ Λ ν S r τ).price Q (europeanPut K τ)
+      = ∫ y, rexp (-r * τ) * max (K - S * rexp y) 0 ∂Q :=
+  Market.price_europeanPut_oneDate Q K
+
+omit [IsProbabilityMeasure ν] in
+/-- **The jump-diffusion call price function is the market's price under the physical law.**
+`jumpDiffusionCallPrice` is the market's price of the European call under the reference measure
+`jumpDiffusionIncrementLaw b σ Λ ν τ`: the discounted expected payoff. -/
+theorem jumpDiffusionCallPrice_eq_price_market (K : ℝ) :
+    jumpDiffusionCallPrice S K r b σ Λ ν τ
+      = (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw b σ Λ ν τ) (europeanCall K τ) :=
+  (price_europeanCall_market _ K).symm
+
+omit [IsProbabilityMeasure ν] in
+/-- **The jump-diffusion put price function is the market's price under the physical law**, the
+put twin of `jumpDiffusionCallPrice_eq_price_market`. -/
+theorem jumpDiffusionPutPrice_eq_price_market (K : ℝ) :
+    jumpDiffusionPutPrice S K r b σ Λ ν τ
+      = (market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw b σ Λ ν τ) (europeanPut K τ) :=
+  (price_europeanPut_market _ K).symm
+
 /-- **Esscher pricing of the call, in the market.** Under the Esscher pricing measure
 (`isPricingMeasure_esscher`) the market's price of the European call is Merton's formula for the
 tilted characteristics: the `Poisson(Λm(θ)τ)` mixture of Black–Scholes prices over jumps of law
@@ -165,7 +193,7 @@ drift `c`, at every date `τ > 0` the Esscher law and the Merton measure's law a
 measures of the market, and for every spot `S > 0` some strike `K > 0` gives the European call
 different prices under them. -/
 theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) (hΛ : 0 < Λ)
-    (hν0 : ν ≠ Measure.dirac 0) (h0 : 0 ∈ interior (integrableExpSet id ν))
+    (hν0 : ν ≠ Measure.dirac 0)
     (h1 : Integrable rexp ν) {θ : ℝ} (hθν : θ ∈ interior (integrableExpSet id ν))
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
@@ -175,7 +203,7 @@ theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ �
       (market b σ Λ ν S r τ).price Q (europeanCall K τ)
         ≠ (market b σ Λ ν S r τ).price Q' (europeanCall K τ) := by
   obtain ⟨-, -, K, hK, hne⟩ :=
-    exists_call_esscher_ne_merton hS hσ hΛ hν0 h0 h1 hθν h1θ hθ hc hb hτ
+    exists_call_esscher_ne_merton hS hσ hΛ hν0 h1 hθν h1θ hθ hc hb hτ
   refine ⟨K, hK, _, _, isPricingMeasure_esscher hθν h1θ hθ,
     isPricingMeasure_merton hσ h1 hc hτ, ?_⟩
   rw [price_europeanCall_market, price_europeanCall_market]
@@ -185,14 +213,14 @@ theorem exists_isPricingMeasure_price_call_ne {c : ℝ} (hS : 0 < S) (hσ : σ �
 `exists_isPricingMeasure_price_call_ne`): the set of its pricing measures at the date `τ` is not a
 subsingleton, since two of them price a call differently. -/
 theorem not_subsingleton_isPricingMeasure {c : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) (hΛ : 0 < Λ)
-    (hν0 : ν ≠ Measure.dirac 0) (h0 : 0 ∈ interior (integrableExpSet id ν))
+    (hν0 : ν ≠ Measure.dirac 0)
     (h1 : Integrable rexp ν) {θ : ℝ} (hθν : θ ∈ interior (integrableExpSet id ν))
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
     (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hb : b ≠ c) (hτ : 0 < τ) :
     ¬ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q}.Subsingleton := by
   obtain ⟨K, -, Q, Q', hQ, hQ', hne⟩ :=
-    exists_isPricingMeasure_price_call_ne hS hσ hΛ hν0 h0 h1 hθν h1θ hθ hc hb hτ
+    exists_isPricingMeasure_price_call_ne hS hσ hΛ hν0 h1 hθν h1θ hθ hc hb hτ
   have hQ₁ : Q ∈ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q} := hQ
   have hQ₂ : Q' ∈ {Q | (market b σ Λ ν S r τ).IsPricingMeasure τ Q} := hQ'
   exact fun h ↦ hne (by rw [h hQ₁ hQ₂])

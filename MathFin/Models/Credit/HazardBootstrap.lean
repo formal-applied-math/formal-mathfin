@@ -155,7 +155,7 @@ theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : �
       = hazardSurvival h (t i) * hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
+    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
   have hsplit : cumulativeIntensity h (t (i+1))
       = cumulativeIntensity h (t i) + lam i * (t (i+1) - t i) :=
     cumHazard_step ht0 hh i
@@ -174,7 +174,7 @@ theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ �
       = hazardSurvival h (t i) * (1 - rexp (-(lam i * (t (i+1) - t i)))) := by
   have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, sub_zero]
+    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
   rw [hazardSurvival_segment_mul ht0 hh i, hflat]
   ring
 
@@ -198,45 +198,27 @@ theorem hazardSurvival_twoSegments :
   · intro s hs
     rw [h13, Set.mem_Ioo] at hs
     simp [le_of_lt hs.1]
-  · have hh : ∀ i : ℕ, ∀ s : ℝ,
-        s ∈ Set.uIoo ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i)
-          ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)) →
-        (fun s ↦ if s < 1 then 0.02 else 0.05) s
-          = (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i := by
+  · obtain ⟨t, t0, t1, t2⟩ : ∃ t : ℕ → ℝ, t 0 = 0 ∧ t 1 = 1 ∧ ∀ k, t (k + 2) = 3 :=
+      ⟨fun i ↦ if i = 0 then 0 else if i = 1 then 1 else 3, by simp, by simp, fun k ↦ by simp⟩
+    obtain ⟨l, l0, l1⟩ : ∃ l : ℕ → ℝ, l 0 = 0.02 ∧ l 1 = 0.05 :=
+      ⟨fun i ↦ if i = 0 then 0.02 else 0.05, by simp, by simp⟩
+    have hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) →
+        (fun s : ℝ ↦ if s < 1 then (0.02 : ℝ) else 0.05) s = l i := by
       intro i s hs
       rcases i with _ | _ | k
-      · have e0 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) 0 = 0 := by
-          simp
-        have e1 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (0 + 1) = 1 := by
-          simp
-        rw [e0, e1, h01, Set.mem_Ioo] at hs
-        simp [hs.2]
-      · have e1 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) 1 = 1 := by
-          simp
-        have e2 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (1 + 1) = 3 := by
-          simp
-        rw [e1, e2, h13, Set.mem_Ioo] at hs
-        simp [le_of_lt hs.1]
-      · have h3 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (k + 2) = 3 := by
-          simp
-        have h4 : (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3)
-            (k + 2 + 1) = 3 := by
-          simp
-        rw [h3, h4, Set.uIoo_self] at hs
+      · rw [t0, (t1 : t (0 + 1) = 1), h01, Set.mem_Ioo] at hs
+        simp [l0, hs.2]
+      · rw [t1, (t2 0 : t (1 + 1) = 3), h13, Set.mem_Ioo] at hs
+        simp [l1, hs.1.le]
+      · rw [(t2 k : t (k + 1 + 1) = 3), (t2 (k + 1) : t (k + 1 + 1 + 1) = 3),
+          Set.uIoo_self] at hs
         exact absurd hs (by simp)
-    have hstep : cumulativeIntensity (fun s ↦ if s < 1 then 0.02 else 0.05) 3
-        = ∑ i ∈ Finset.range 2,
-            (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i *
-              ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)
-                - (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i) :=
-      cumHazard_piecewise_const (n := 2) _ rfl _ hh
-    have harg : -(∑ i ∈ Finset.range 2,
-            (fun i : ℕ ↦ if i = 0 then (0.02 : ℝ) else 0.05) i *
-              ((fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) (i + 1)
-                - (fun i : ℕ ↦ if i = 0 then (0 : ℝ) else if i = 1 then 1 else 3) i))
-        = -(0.02 * 1) + -(0.05 * 2) := by
-      norm_num [Finset.sum_range_succ, Finset.sum_range_zero]
-    rw [hazardSurvival, survivalFromIntensity, hstep, harg, Real.exp_add]
+    have hstep : cumulativeIntensity (fun s : ℝ ↦ if s < 1 then (0.02 : ℝ) else 0.05) (t 2)
+        = ∑ i ∈ Finset.range 2, l i * (t (i + 1) - t i) :=
+      cumHazard_piecewise_const (n := 2) t t0 l hh
+    rw [(t2 0 : t 2 = 3)] at hstep
+    rw [hazardSurvival, survivalFromIntensity, hstep, ← Real.exp_add]
+    norm_num [Finset.sum_range_succ, t0, t1, (t2 0 : t 2 = 3), l0, l1]
 
 /-! ### Recovery is not identifiable -/
 

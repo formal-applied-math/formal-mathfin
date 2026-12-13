@@ -129,7 +129,7 @@ theorem BSCallHyp.of_isPreBrownian
     {S_0 K r σ T : ℝ}
     (hS_0 : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     BSCallHyp Q S_0 K r σ T (fun ω ↦ W T.toNNReal ω / Real.sqrt T) :=
-  ⟨hS_0, hK, hσ, hT, scaled_isPreBrownian_eval_law W hW hT⟩
+  ⟨⟨hS_0, hσ, hT, scaled_isPreBrownian_eval_law W hW hT⟩, hK⟩
 
 /-- **`BachelierHyp` from a pre-Brownian motion**. Same scaled `Z := W
 T.toNNReal / √T` works for the Bachelier arithmetic-BM model (no

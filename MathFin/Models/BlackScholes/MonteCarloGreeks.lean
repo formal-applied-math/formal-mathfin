@@ -40,7 +40,7 @@ The two delta estimators of Monte Carlo sensitivity analysis, in the lognormal s
   (`likelihoodRatioDeltaPayoff_mean`).
 * **The market bridge.** `hasDerivAt_marketPrice_S`: the Black–Scholes market's call price
   under the Girsanov pricing measure is differentiable in the initial spot, with derivative
-  `Φ(d₁)` — through `price_europeanCall_constGirsanovMeasure` and `hasDerivAt_bsV_S`. This is
+  `Φ(d₁)` — through `price_europeanCall_eq_bsV` and `hasDerivAt_bsV_S`. This is
   the derivative both estimators estimate.
 
 The one-step Euler–Maruyama scheme for the GBM
@@ -221,7 +221,7 @@ private lemma integral_discountedPayoff_eq_bsV {Q : Measure Ω} [IsProbabilityMe
     {S K r σ T : ℝ} {Z : Ω → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) Q) (hS : 0 < S)
     (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     ∫ ω, Real.exp (-r * T) * max (bsTerminal S r σ T (Z ω) - K) 0 ∂Q = bsV K r σ S T :=
-  integral_bsCall_payoff_eq_bsV ⟨hS, hK, hσ, hT, hZ⟩
+  integral_bsCall_payoff_eq_bsV ⟨⟨hS, hσ, hT, hZ⟩, hK⟩
 
 omit [IsProbabilityMeasure Q] in
 /-- The exercise-region bound in the delta computations: `σ√T − (−d₂) = d₁`. -/
@@ -317,21 +317,6 @@ theorem pathwiseDelta_deriv {Q : Measure Ω} [IsProbabilityMeasure Q]
 /-! ### The likelihood-ratio delta -/
 
 omit [IsProbabilityMeasure Q] in
-/-- The tail mass of `N(m,1)`: `∫_(a,∞) ϕ(m,1,z) dz = Φ(m − a)`. -/
-private lemma integral_gaussianPDFReal_m_Ioi (m a : ℝ) :
-    ∫ z in Set.Ioi a, gaussianPDFReal m 1 z = Phi (m - a) := by
-  rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi m]
-  have hshift : gaussianReal m (1 : ℝ≥0) (Set.Ioi a)
-      = gaussianReal (0 : ℝ) 1 (Set.Ioi (a - m)) := by
-    have hmap : (gaussianReal (0 : ℝ) 1).map (fun y ↦ y + m) = gaussianReal m 1 := by
-      rw [gaussianReal_map_add_const, zero_add]
-    rw [← hmap, Measure.map_apply (by fun_prop) measurableSet_Ioi]
-    congr 1
-    ext y
-    simp [Set.mem_Ioi, sub_lt_iff_lt_add, add_comm]
-  rw [hshift, gaussianReal_Ioi_toReal, neg_sub]
-
-omit [IsProbabilityMeasure Q] in
 /-- The truncated first moment of `N(m,1)`: `∫_(a,∞) z·ϕ(m,1,z) dz = m·Φ(m−a) + ϕ(m,1,a)` —
 the centered moment plus the shifted mass. -/
 private lemma integral_id_mul_gaussianPDFReal_m_Ioi (m a : ℝ) :
@@ -352,7 +337,9 @@ private lemma integral_id_mul_gaussianPDFReal_m_Ioi (m a : ℝ) :
       funext fun z ↦ by ring,
     integral_add hint1 hint2, integral_sub_id_mul_gaussianPDFReal_Ioi, add_comm]
   have hmass : ∫ z in Set.Ioi a, m * gaussianPDFReal m 1 z = m * Phi (m - a) := by
-    rw [integral_const_mul, integral_gaussianPDFReal_m_Ioi]
+    rw [integral_const_mul, setIntegral_gaussianPDFReal_eq_toReal measurableSet_Ioi m,
+      gaussianReal_Ioi_eq_ofReal_Phi one_ne_zero, ENNReal.toReal_ofReal (Phi_nonneg _)]
+    simp
   rw [hmass]
 
 omit [IsProbabilityMeasure Q] in
@@ -388,7 +375,7 @@ first moments of `N(0,1)` and `N(σ√T,1)` reduce the discounted score-weighted
 theorem likelihoodRatioDeltaPayoff_mean {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S K r σ T Z) :
     ∫ ω, likelihoodRatioDeltaPayoff S K r σ T (Z ω) ∂Q = Phi (bsd1 S K r σ T) := by
-  obtain ⟨hS, hK, hσ, hT, hZ⟩ := h
+  obtain ⟨⟨hS, hσ, hT, hZ⟩, hK⟩ := h
   have hsq : (σ * Real.sqrt T) ^ 2 = σ ^ 2 * T := by rw [mul_pow, Real.sq_sqrt hT.le]
   have hmeas : AEStronglyMeasurable (fun z : ℝ ↦ likelihoodRatioDeltaPayoff S K r σ T z)
       (gaussianReal 0 1) := by
@@ -496,9 +483,7 @@ theorem hasDerivAt_marketPrice_S {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : M
         (Contracts.europeanCall K T))
       =ᶠ[nhds S] (fun S' : ℝ ↦ bsV K r σ S' T) := by
     filter_upwards [(eventually_gt_nhds hS)] with S' hS'
-    simp only [bsV]
-    rw [show Real.exp (-(r * (T : ℝ))) = Real.exp (-r * (T : ℝ)) from by rw [neg_mul]]
-    exact Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure (m := m) (r := r)
+    exact Contracts.BlackScholes.price_europeanCall_eq_bsV (m := m) (r := r)
       hW hWmeas hTH hS' hK hσ hT
   exact (hasDerivAt_bsV_S hK hσ hS hT).congr_of_eventuallyEq hEq
 

@@ -76,6 +76,8 @@ market completeness, uniqueness of the pricing measure, European call, MSC 91G20
 
 @[expose] public section
 
+open MathFin.ItoIntegralL2 (natFiltration)
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 open MathFin MathFin.Contracts ItoIntegralL2
@@ -225,7 +227,7 @@ theorem trim_eq_of_isPricingMeasure_withDensity (hWcont : ∀ ω, Continuous fun
     filter_upwards [hψ] with ω h
     rw [← h]
     ring
-  have hψ0 : ∀ᵐ z ∂(ItoIntegralCLM.trimMeasure (μ := μ) T hWmeas), ψ z ≠ 0 := by
+  have hψ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hWmeas)), ψ z ≠ 0 := by
     filter_upwards [hψc] with z hz
     rw [hz]
     exact hσ

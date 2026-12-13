@@ -31,6 +31,7 @@ stochastic integration, predictable processes, MSC 60H05
 
 @[expose] public section
 
+open MathFin.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFin.StochasticIntegralCharacterisation
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFin.ItoIntegralL2 MathFin.ItoIntegralCLM MathFin.ItoIntegralAgainstMartingale
@@ -40,7 +41,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ}
 
 variable {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
-  {φ : Lp ℝ 2 (trimMeasure (μ := μ) T hBmeas)}
+  {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
 
 omit [IsProbabilityMeasure μ] in
 /-- An extension for one integrator also integrates any modification of it. -/

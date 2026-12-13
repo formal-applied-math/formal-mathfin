@@ -101,7 +101,7 @@ private theorem version_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
     rw [coe_stepSP]
     simp [Set.indicator]
   rw [he]
-  exact ⟨V.val.isStronglyPredictable.measurable, memLp_uncurry_trim_T T ℱ V.val, .rfl⟩
+  exact ⟨V.val.isStronglyPredictable.measurable, memLp_uncurry_trimMeasureT T ℱ V.val, .rfl⟩
 
 private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ≥0} (hij : i ≤ j) {X :
       Ω → ℝ}
@@ -114,19 +114,19 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
   · let V := stepSP hB.measurable_eval (le_min hij hi) (min_le_right j T) hm hb
     have hc : hv.2.1.toLp _ = simpleAssemblyT (μ := μ) T ℱ V := by
       apply Lp.ext
-      filter_upwards [hv.2.1.coeFn_toLp, (memLp_uncurry_trim_T (μ := μ) T ℱ V.val).coeFn_toLp,
-        ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with z hz hz' ht
-      change _ = (memLp_uncurry_trim_T (μ := μ) T ℱ V.val).toLp _ z
+      filter_upwards [hv.2.1.coeFn_toLp, (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).coeFn_toLp,
+        ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with z hz hz' ht
+      change _ = (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).toLp _ z
       rw [hz, hz']
       simp [V, Function.uncurry, coe_stepSP, Set.indicator, Set.mem_Ioc, ht.2]
-    rw [hc, itoIntegralCLM_T_simpleAssembly]
+    rw [hc, itoIntegralCLMT_simpleAssembly]
     filter_upwards [(CommonL2.memLp_itoSimple hB hB.measurable_eval V.val).coeFn_toLp] with ω hω
     change (CommonL2.memLp_itoSimple hB hB.measurable_eval V.val).toLp _ ω = _
     rw [hω, itoSimple_stepSP, min_eq_left hi]
     rfl
   · have hc : hv.2.1.toLp _ = 0 := by
       apply Lp.ext
-      filter_upwards [hv.2.1.coeFn_toLp, ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ,
+      filter_upwards [hv.2.1.coeFn_toLp, ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ,
         Lp.coeFn_zero ℝ 2 (trimMeasureT (μ := μ) T ℱ)] with z hz ht h0
       rw [hz,h0]
       simp [Function.uncurry, Set.mem_Ioc, not_lt_of_ge (ht.2.trans (le_of_not_ge hi))]
@@ -176,7 +176,7 @@ theorem sIntegral_bottomBand (hB : IsFilteredPreBrownian B ℱ μ) (i : ℝ≥0)
   have hv' := version_band (μ := μ) (T := T) (ℱ := ℱ) (zero_le : (0 : ℝ≥0) ≤ i) hXm hC
   have hclass : hv.2.1.toLp _ = hv'.2.1.toLp _ := by
     refine MemLp.toLp_congr _ _ ?_
-    filter_upwards [ae_fst_mem_Ioc_trimMeasure_T (μ := μ) T ℱ] with z hz
+    filter_upwards [ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with z hz
     rw [MathFin.StochasticIntegralCharacterisation.uncurry_band,
       MathFin.StochasticIntegralCharacterisation.uncurry_bottomBand_of_ne_zero i
           X hz.1.ne']

@@ -7,6 +7,7 @@ module
 
 public import MathFin.Models.BlackScholes.Call
 public import MathFin.Models.BlackScholes.Forward
+public import MathFin.Probability.Gaussian.GaussianMoments
 public import MathFin.Probability.Laws.Esscher
 public import MathFin.Probability.Martingales.EquivMeasure
 
@@ -22,7 +23,7 @@ EMM stops being an axiom.
 
 The deductive chain:
 
-1. `gaussianReal_withDensity_esscher` — measure level: tilting `N(0,1)` by
+1. `gaussianReal_withDensity_exp` (at `v = 1`) — measure level: tilting `N(0,1)` by
    the Esscher density `exp(c·x − c²/2)` gives `N(c,1)` (mean-shift by `c`,
    variance fixed). It is the case `N(0,1)` of the Gaussian Esscher transform
    `gaussianReal_tilted_const_mul` (`Probability/Laws/Esscher.lean`), whose
@@ -49,8 +50,6 @@ through `Probability/Brownian/Girsanov/GirsanovPredictableTheta.lean`.
 
 ## Main results
 
-* `gaussianReal_withDensity_esscher`: tilting `N(0, 1)` by the density `exp (c x - c²/2)` gives
-  `N(c, 1)`.
 * `map_withDensity_comp`: for measurable `W` and a density `g ∘ W` factoring through it,
   `(P.withDensity (g ∘ W)).map W = (P.map W).withDensity g`.
 * `hasLaw_esscher_tilt`: if `W` is `N(0, 1)` under `P`, it is `N(c, 1)` under `P` tilted by
@@ -82,30 +81,13 @@ namespace MathFin
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 
-/-- **Gaussian Esscher change of measure** (measure level): tilting the
-standard normal `N(0,1)` by the Radon-Nikodym density `exp(c·x − c²/2)`
-produces exactly `N(c, 1)`. The mean shifts by the tilt parameter `c`; the
-variance is unchanged. This is the static (single-Gaussian) Girsanov
-theorem: the case `N(0, 1)` of the Gaussian Esscher transform
-`gaussianReal_tilted_const_mul`, with the normalizing constant
-`𝔼[e^{cZ}] = e^{c²/2}` written into the density. -/
-theorem gaussianReal_withDensity_esscher (c : ℝ) :
-    (gaussianReal 0 1).withDensity
-      (fun x ↦ ENNReal.ofReal (Real.exp (c * x - c ^ 2 / 2))) = gaussianReal c 1 := by
-  have hZ : ∫ x, rexp (c * x) ∂(gaussianReal 0 1) = rexp (c ^ 2 / 2) := by
-    simpa only [mgf, id_eq, zero_mul, zero_add, NNReal.coe_one, one_mul] using
-      congr_fun (mgf_id_gaussianReal (μ := 0) (v := 1)) c
-  have h := gaussianReal_tilted_const_mul 0 1 c
-  rw [Measure.tilted, hZ, NNReal.coe_one, mul_one, zero_add] at h
-  simpa only [← Real.exp_sub] using h
-
 /-- **Pushforward commutes with a density that factors through the map**:
-for measurable `W : Ω → ℝ` and `g : ℝ → ℝ≥0∞`, the law of `W` under
+for measurable `W : Ω → β` and `g : β → ℝ≥0∞`, the law of `W` under
 `P.withDensity (g ∘ W)` is `(law of W under P).withDensity g`. This is the
 plumbing that lets a change of measure defined on `Ω` (via a density in the
 driver `W`) be read entirely at the level of `W`'s law. -/
-theorem map_withDensity_comp {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (P : Measure Ω) {W : Ω → ℝ} (hW : Measurable W) {g : ℝ → ℝ≥0∞}
+theorem map_withDensity_comp {Ω β : Type*} {mΩ : MeasurableSpace Ω} {mβ : MeasurableSpace β}
+    (P : Measure Ω) {W : Ω → β} (hW : Measurable W) {g : β → ℝ≥0∞}
     (hg : Measurable g) :
     (P.withDensity (g ∘ W)).map W = (P.map W).withDensity g := by
   ext s hs
@@ -126,10 +108,13 @@ theorem hasLaw_esscher_tilt {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2)))) where
   aemeasurable := hWmeas.aemeasurable
   map_eq := by
+    have h : (gaussianReal 0 1).withDensity
+        (fun x ↦ ENNReal.ofReal (Real.exp (c * x - c ^ 2 / 2))) = gaussianReal c 1 := by
+      simpa only [NNReal.coe_one, mul_one] using gaussianReal_withDensity_exp 1 c
     rw [show (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2)))
           = (fun x ↦ ENNReal.ofReal (Real.exp (c * x - c ^ 2 / 2))) ∘ W from rfl,
         map_withDensity_comp P hWmeas (by fun_prop), hW.map_eq,
-        gaussianReal_withDensity_esscher]
+        h]
 
 /-- **Shifting a Gaussian driver**: if `W ~ N(m, 1)` then `W − c ~ N(m − c, 1)`.
 Recentering by a constant translates the mean. -/
@@ -201,7 +186,9 @@ theorem BSCallHyp.exists_of_physical {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2))),
     esscherTilt_isProbabilityMeasure c hWmeas hW, rfl,
     @BSCallHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW)
-      _ _ _ _ _ _ hS_0 hK hσ hT h_std⟩
+      _ _ _ _ _ _
+      (@LognormalHyp.mk _ _ _ (esscherTilt_isProbabilityMeasure c hWmeas hW) _ _ _ _ _
+        hS_0 hσ hT h_std) hK⟩
 
 /-- **The change of measure reprices the same asset** — the conceptual heart
 of risk-neutral valuation. The Girsanov shift `c = (r − μ)·√T / σ` is exactly
