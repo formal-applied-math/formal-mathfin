@@ -55,6 +55,36 @@
       }
     },
     {
+      "id": "mf-american-put-boundary-hypertranscendental",
+      "name": "Hypertranscendence of the American Put Option Exercise Boundary",
+      "description": "For positive strike K, risk-free interest rate r and volatility sigma, and constant dividend yield q >= 0, the continuous-time American put option exercise boundary B(tau), defined from the optimal-stopping value on the completed usual filtration of the constructed Brownian motion, lies strictly between 0 and K for tau > 0; B and log(B/K) are real analytic on (0, infinity); and for f either of them, every nonzero complex polynomial P in tau and f, f', ..., f^(n) has P(tau, f(tau), ..., f^(n)(tau)) = 0 at only finitely many points of each compact subset of (0, infinity). Hence, by clearing denominators (a corollary not stated separately in Lean), neither B nor log(B/K) satisfies an algebraic differential equation over C(tau) on any open interval of positive maturities. For q = 0 and 2r = sigma^2 this is the exercise-boundary assertion of Yan's Conjecture 8.2. The result is new and not yet refereed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Models.BlackScholes.American.Hypertranscendence.Statement\n\nopen Set MvPolynomial\nopen MathFin.BlackScholes.AmericanPut.Stopping MathFin.BlackScholes.AmericanPut.Hyper\n\ntheorem american_put_boundary_hypertranscendental {K r q σ : ℝ}\n    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :\n    (∀ τ : ℝ, 0 < τ → 0 < brownianUsualExerciseBoundary K r q σ τ.toNNReal ∧\n      brownianUsualExerciseBoundary K r q σ τ.toNNReal < K) ∧\n    ∀ f : ℝ → ℝ, (f = (fun τ : ℝ => brownianUsualExerciseBoundary K r q σ τ.toNNReal) ∨\n        f = fun τ : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ τ.toNNReal / K)) →\n      AnalyticOnNhd ℝ f (Ioi 0) ∧\n      ∀ (n : ℕ) (P : MvPolynomial (Option (Fin (n + 1))) ℂ), P ≠ 0 →\n        ∀ S : Set ℝ, IsCompact S → S ⊆ Ioi 0 →\n          {t ∈ S | eval (derivativeJet n f t) P = 0}.Finite :=\n  brownianUsualExerciseBoundary_hypertranscendental hK hr hq hσ\n"
+      },
+      "metadata": {
+        "alignment_source": "Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+        "reference": "Robert Martin, Hypertranscendence of the American put exercise boundary; source development https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e. Charlie Yan, The American Put Boundary as a Fixed Point of Inverse First Passage, SSRN 7435319, Conjecture 8.2.",
+        "citations": [
+          {
+            "key": "MartinAmericanPutHypertranscendence"
+          },
+          {
+            "key": "YanInverseFirstPassage"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derived from the concrete stopping-value definition (brownianUsualExerciseBoundary), not from an assumed free-boundary solution, integral equation or analyticity hypothesis. The proof derives time-increment estimates for the price, analyticity of the boundary with a holomorphic extension to a right half-plane, and a signed Laplace representation of the gap above the perpetual boundary, then localizes the inverse transform at multiples of the first spectral threshold and rules out a polynomial relation on the resulting formal series by reduction modulo large primes. The finite-zero statement is the formal content; the absence of an algebraic differential equation over C(tau) follows by clearing denominators and is not separately stated. Polynomials have complex coefficients and the variables are time and the derivatives of order 0 to n. Only positive time-to-expiry is covered. No claim is made about other notions of closed form (integral equations, series).",
+        "provenance": {
+          "source": "american-put-convexity",
+          "revision": "5dabcb0a3c4988d05079d1fe40fc4634218ac69e",
+          "note": "Ported from Robert Martin's Apache-2.0 AmericanPutConvexity development (Lean 4.32) to this library's pins (Lean 4.36), with the imports moved onto the library's existing American put stopping development. The proof and formalization were substantially AI-assisted.",
+          "model": "Source proof and formalization: 6.3 Astra and Fable 5.2. Port to this library's pins: Claude (Anthropic)."
+        }
+      }
+    },
+    {
       "id": "mf-ju-zhong-raw-eq-stable",
       "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
       "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",

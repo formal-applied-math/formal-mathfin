@@ -6,8 +6,11 @@ constant-parameter Black–Scholes model, with strike `K > 0`, risk-free rate `r
 the time to expiry `τ > 0`, in two forms: its logarithm is convex, and the boundary itself is
 strictly convex.
 
-These are chord-inequality statements. The development does not assert classical second
-derivatives of the boundary, strictly positive logarithmic curvature, or convexity when `q > r`.
+These are chord-inequality statements. A later development, described in
+[Analyticity and hypertranscendence](#analyticity-and-hypertranscendence), proves that for every
+`q ≥ 0` the boundary is real analytic at positive times, so it has classical derivatives of every
+order, and that it satisfies no algebraic differential equation. The development does not assert
+strictly positive logarithmic curvature or convexity when `q > r`.
 
 [`open-problems.md`](open-problems.md) (Tier 1, §1) records the case `0 < q < r` as open in the
 literature and these theorems as covering it: convexity was known at `q = 0` (Chen–Chadam–Cheng–Saunders;
@@ -118,6 +121,43 @@ the near-expiry estimate and the monotonicity of the boundary give the chord ine
 logarithm. A separate no-flat-tail barrier gives strict decrease, and strict convexity of the
 exponential gives strict convexity of `B`.
 
+## Analyticity and hypertranscendence
+
+Import `MathFin.Models.BlackScholes.American.Hypertranscendence.Statement` (namespace
+`MathFin.BlackScholes.AmericanPut.Hyper`). With only the hypotheses `0 < K`, `0 < r`, `0 ≤ q` and
+`0 < σ`, so with no upper bound on the dividend yield,
+`brownianUsualExerciseBoundary_hypertranscendental` proves three things about the same boundary
+`B(τ) = brownianUsualExerciseBoundary K r q σ τ.toNNReal` as above:
+
+- `0 < B(τ) < K` for `τ > 0`, so `log (B / K)` is not a junk value;
+- `B` and `log (B / K)` are real analytic on `(0, ∞)`;
+- for `f = B` or `f = log (B / K)`, every `n`, and every nonzero complex polynomial `P` in `n + 2`
+  variables, the function `τ ↦ P(τ, f(τ), f'(τ), …, f⁽ⁿ⁾(τ))` has finitely many zeros on each
+  compact subset of `(0, ∞)`.
+
+The third point is the finite-zero form of hypertranscendence. That neither function satisfies an
+algebraic differential equation over `ℂ(τ)` on an open interval follows by clearing denominators;
+this corollary is not stated separately. The case `q = 0`, `2r = σ²` is the exercise-boundary
+assertion of Conjecture 8.2 of [Yan](references.bib) (`YanInverseFirstPassage`). Corpus entry:
+`mf-american-put-boundary-hypertranscendental`. Blueprint node:
+`thm:american-put-boundary-hypertranscendental`.
+
+The proof lives in three new trees, which hold only what the two headline theorems use:
+
+- `Stopping/Smoothness/` holds time-increment and temporal Lipschitz estimates for the canonical
+  price.
+- `Geometry/` holds late-maturity estimates of the boundary. It also defines the physical
+  boundary and its logarithm (`Geometry/TailUsual.lean`).
+- `Hypertranscendence/` has three parts:
+  - the analytic continuation of the boundary in time;
+  - a Laplace transform representation of the boundary's tail;
+  - an arithmetic argument: a differentially algebraic series has coefficients in a finitely
+    generated field, and the boundary's series escapes every such field by reduction modulo large
+    primes.
+
+One general parabolic tool, a quantitative Hopf lemma, is in
+`Probability/Analysis/Parabolic/QuantitativeHopf.lean`.
+
 ## Scope
 
 A second development in the same directory is conditional. The boundary-geometry modules
@@ -126,7 +166,10 @@ A second development in the same directory is conditional. The boundary-geometry
 `Boundary.DividendPutSolution`. That structure extends `ContinuousBoundaryPutSolution`, which the
 canonical stopping price is proved to satisfy (`canonicalPrice_continuousBoundaryPutSolution`), so the
 one field no declaration shows inhabited is `boundary_smooth`, the smoothness of the boundary at
-positive times. What needs no smoothness is stated on `ContinuousBoundaryPutSolution` and shared by
+positive times. The analyticity proved in `Hypertranscendence/` supplies that smoothness for the
+canonical boundary, but no declaration yet assembles the canonical price into a
+`DividendPutSolution`. Until one does, the conditional track's vacuity stays open. What needs no
+smoothness is stated on `ContinuousBoundaryPutSolution` and shared by
 both tracks: the exercise-boundary calculus (`ExerciseGeometry`) and the near-expiry boundary bound
 (`NearExpiry`). The time increments and their strict positivity (`TimeIncrement`,
 `IncrementPositivity`) and the absence of a flat tail (`StrictBoundarySpeed`) are stated on
@@ -148,7 +191,10 @@ verification principle `value_eq_of_attained`, in which the supermartingale is a
 `brownianUsualStockBoundary_strictConvexOn`, `aeAmericanPutValue_eq` and
 `aeExerciseThreshold_eq` to `[propext, Classical.choice, Quot.sound]`. Some BrownianMotion modules
 carry `sorry` warnings; none is a dependency of these four theorems. This is an axiom audit, not a
-kernel replay of the full closure. The two corpus entries are tracked by the verification ledger.
+kernel replay of the full closure. The generated audit also pins
+`brownianUsualExerciseBoundary_hypertranscendental` to the same three axioms; no `sorry`,
+`native_decide` or raised `maxHeartbeats` occurs in the modules it depends on. The three corpus
+entries are tracked by the verification ledger.
 
 ## Provenance
 
@@ -159,3 +205,10 @@ his name in their headers. The author reports that the proof and formalization w
 AI-assisted (ChatGPT-6 Pro (Astra) for the proof, Fable 5.1 for checking, gpt-6-astra-high in
 Codex for the Lean). Those reports are provenance, not independent review or verification
 evidence. See [`sources.md`](sources.md).
+
+The analyticity and hypertranscendence modules are ported from the same repository at commit
+`5dabcb0`, with the manuscript *Hypertranscendence of the American put exercise boundary*
+(`MartinAmericanPutHypertranscendence`). The proof and the original formalization were also
+substantially AI-assisted, by 6.3 Astra and Fable 5.2. The port to this library's toolchain,
+which covered API renames, Mathlib drift, documentation and pruning to what the headline uses, was
+done with Claude (Anthropic).

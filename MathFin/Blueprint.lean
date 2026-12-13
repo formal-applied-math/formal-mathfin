@@ -147,6 +147,7 @@ import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
+import MathFin.Models.BlackScholes.American.Hypertranscendence.Statement
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFin.Models.BlackScholes.American.AmericanMarketPrice
 import MathFin.Models.Bachelier.BachelierMarket
@@ -1586,6 +1587,19 @@ attribute [blueprint "thm:american-put-boundary-convex"
   Robert Martin's proof of it (catalogue MF-OP-006). Convexity in the chord sense only: no second
   derivative of the boundary is asserted. -/)]
   MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
+
+attribute [blueprint "thm:american-put-boundary-hypertranscendental"
+  (title := "Hypertranscendence of the American put exercise boundary")
+  (statement := /-- For strike $K > 0$, interest rate $r > 0$, volatility $\sigma > 0$ and
+  dividend yield $q \ge 0$, the exercise boundary $B$ of the American put on Wiener space
+  (`brownianUsualExerciseBoundary`, time $\tau$ measured to expiry) lies in $(0, K)$ on
+  $(0,\infty)$, and $B$ and $\log(B/K)$ are real analytic there. For $f$ either of them and any
+  nonzero complex polynomial $P$, the function $\tau \mapsto P(\tau, f(\tau), f'(\tau), \dots,
+  f^{(n)}(\tau))$ has finitely many zeros on each compact subset of $(0,\infty)$, so neither
+  satisfies an algebraic differential equation over $\mathbb C(\tau)$ on an open interval. For
+  $q = 0$, $2r = \sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert
+  Martin's proof, not yet refereed. -/)]
+  MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")

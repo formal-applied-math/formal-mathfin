@@ -4596,4 +4596,38 @@
   "latexEnv": "theorem",
   "label": "thm:feynman-kac-heat-eq",
   "file":
-  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses":
+  ["def:american-put-value",
+   "def:brownian-motion",
+   "thm:american-put-interior-pde",
+   "def:brownian-natural-filtration",
+   "thm:american-put-discounted-supermartingale",
+   "thm:american-put-boundary-continuous",
+   "thm:american-put-waiting-inequality",
+   "def:american-put-free-boundary-problem",
+   "thm:bermudan-snell-envelope",
+   "thm:pricing-equation-dirichlet",
+   "thm:american-put-free-boundary-solution",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:american-put-optimal-exercise",
+   "def:local-martingale",
+   "def:canonical-american-price",
+   "thm:isometry-extension",
+   "def:snell-envelope",
+   "thm:bermudan-approximation",
+   "thm:american-put-boundary-monotone",
+   "thm:american-put-spot-convexity"],
+  "title": "Hypertranscendence of the American put exercise boundary",
+  "text":
+  "For strike $K > 0$, interest rate $r > 0$, volatility $\\sigma > 0$ and\n  dividend yield $q \\ge 0$, the exercise boundary $B$ of the American put on Wiener space\n  (`brownianUsualExerciseBoundary`, time $\\tau$ measured to expiry) lies in $(0, K)$ on\n  $(0,\\infty)$, and $B$ and $\\log(B/K)$ are real analytic there. For $f$ either of them and any\n  nonzero complex polynomial $P$, the function $\\tau \\mapsto P(\\tau, f(\\tau), f'(\\tau), \\dots,\n  f^{(n)}(\\tau))$ has finitely many zeros on each compact subset of $(0,\\infty)$, so neither\n  satisfies an algebraic differential equation over $\\mathbb C(\\tau)$ on an open interval. For\n  $q = 0$, $2r = \\sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert\n  Martin's proof, not yet refereed.",
+  "name":
+  "MathFin.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental",
+  "module": "MathFin.Models.BlackScholes.American.Hypertranscendence.Statement",
+  "line": 87,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:american-put-boundary-hypertranscendental",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/BlackScholes/American/Hypertranscendence/Statement.lean"}]

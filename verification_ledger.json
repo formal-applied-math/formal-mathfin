@@ -675,6 +675,13 @@
       "input_hash": "f2ee3dc8ef82ea87cf5d896757c5cca68002ad8c0f77fb75769c879b48069967",
       "verified_at_commit": "365854f"
     },
+    "mf-american-put-boundary-hypertranscendental": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-13",
+      "elapsed_s": 2.7,
+      "input_hash": "6fc4798169e2c48c284891ddbc45b3004ee348cc4475c23f2683f714b566ae80",
+      "verified_at_commit": "0c39b1ef"
+    },
     "mf-american-put-ge-bsm-european-put": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-10",

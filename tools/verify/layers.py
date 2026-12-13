@@ -49,12 +49,14 @@ FOLDER_ORDERS: dict[str, tuple[tuple[str, ...], str]] = {
         "extended formula use that bridge; the market realisation uses the extended formula"),
     f"{_AM}.Stopping": (
         ("Value", "Grid", "Verification", "Heat", "Brownian", "Classical", "Localization",
-         "UsualFiltration", "Canonical", "HeatPricing", "Bermudan", "Optimality", "Regularity"),
+         "UsualFiltration", "Canonical", "HeatPricing", "Bermudan", "Optimality", "Regularity",
+         "Smoothness"),
         "the stopping value and its grids, the verification toolkit, heat flow and the Brownian "
         "model are the foundations; the classical free-boundary candidate and its local "
         "verification build on them; the usual-filtration value defines the canonical price; the "
         "heat-flow pricing, Bermudan approximation, contact-rule optimality and the regularity "
-        "of the price and its boundary consume it"),
+        "of the price and its boundary consume it; the C1 regularity of the price and the temporal "
+        "bounds behind it come last, from the regularity of the boundary"),
     f"{_AM}.Boundary": (
         ("Problem", "Obstacle", "Monotonicity", "Comparison", "Speed"),
         "the free-boundary problem comes first; the obstacle comparison and the near-expiry "
