@@ -96,9 +96,9 @@ noncomputable def crossEmp (n : ℕ) (ω' : Ω') : Fin d → ℝ :=
   fun i ↦ MonteCarlo.sampleMean (fun x ↦ φ i x * u x) Z n ω'
 
 /-- The empirical least-squares coefficients of the first `n` sampled paths, solving the
-sample normal equations. When the empirical Gram matrix is singular the value is junk;
-`coefficientsEmp_tendsto_ae` shows that under the population full-rank hypothesis this
-happens only finitely often, off a null event. -/
+sample normal equations. When the empirical Gram matrix is singular the value is junk; the
+proof of `coefficientsEmp_tendsto_ae` establishes that under the population full-rank
+hypothesis this happens only finitely often, off a null event. -/
 noncomputable def coefficientsEmp (n : ℕ) (ω' : Ω') : Fin d → ℝ :=
   (gramEmp φ Z n ω')⁻¹ *ᵥ crossEmp φ u Z n ω'
 
@@ -394,7 +394,7 @@ theorem regressionEmp_eLpNorm_tendsto_ae (𝓕 : Filtration ℕ ‹MeasurableSpa
     (hφ : ∀ j, Measurable[𝓕 i] (φ j) ∧ MemLp (φ j) 2 P)
     (hu : Measurable u ∧ MemLp u 2 P)
     [(basisSubmodule P φ (fun j ↦ (hφ j).2)).HasOrthogonalProjection]
-    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ i, IdentDistrib (Z i) (Z 0) μ μ)
+    (hZlaw : IdentDistrib (Z 0) id μ P) (hid : ∀ k, IdentDistrib (Z k) (Z 0) μ μ)
     (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z))
     (hunit : IsUnit ((gramP P φ).det)) :
     ∀ᵐ ω' ∂μ, Tendsto (fun n ↦ eLpNorm
