@@ -148,6 +148,7 @@ import MathFin.Markets.Microstructure.KylePropagator
 import MathFin.Models.Bachelier.Bachelier
 import MathFin.Models.Binomial.American
 import MathFin.Models.Binomial.TrinomialMomentMatching
+import MathFin.Models.Binomial.ExplicitFiniteDifferences
 import MathFin.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity
 import MathFin.Models.BlackScholes.American.AmericanPutMarketBound
@@ -1392,6 +1393,30 @@ attribute [blueprint "thm:trinomial-moment-matching"
   trinomial law has that exponential moment (`trinomial_exp_moment_of_isPricingMeasure`). One step
   only: no multi-period tree and no prices of path-dependent claims are claimed. -/)]
   MathFin.isPricingMeasure_trinomialLaw
+
+attribute [blueprint "thm:explicit-fd-trinomial-step"
+  (title := "The explicit finite-difference scheme is the trinomial step")
+  (uses := ["thm:trinomial-moment-matching"])
+  (statement := /-- One step of the explicit finite-difference scheme for the Black--Scholes
+  equation on a log-price grid -- central differences of the log-space operator
+  $(\sigma^2/2)\partial^2 + \nu\partial$ with an exact discount $D$ -- is the exact discount
+  factor times the expectation under the trinomial law of the reduced variance $v2 - e^2$
+  (`fdExplicitStep_eq_trinomial_integral`), the weights being the moment-matched trinomial
+  weights of that variance (`fdWeight_eq_trinomialProb`, through `trinomialProb_unique`).
+  Where the weights are non-negative the step is monotone and $D$-contractive in the sup
+  norm (`fdExplicitStep_mono`, `abs_fdExplicitStep_le`, on the trinomial non-negativity
+  window of the reduced variance), at the classical spacing $dx = \sqrt{3}\sqrt{v2}$ with
+  $e = 0$ the weights are $(1/6, 2/3, 1/6)$ (`fdWeight_classical`), the step law prices the
+  one-date trinomial market exactly when its exponential moment equals the money-market
+  growth (`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`), and the
+  step's growth factor of the exponential test function converges, as $(\Delta t, dx) \to
+  (0, 0)$, to the Black--Scholes generator of the exponential $\sigma^2 a^2/2 + \nu a - r$
+  (`tendsto_fdWeight_expMoment`) -- the one-step consistency of the scheme with the log-space
+  Black--Scholes operator, whose continuum form `bs_pde_holds` verifies on the closed-form
+  call. One explicit step on an unbounded lattice: no grid object, no boundary conditions, no
+  convergence of the computed prices; the node's implicit and Crank--Nicolson schemes are not
+  here. -/)]
+  MathFin.fdExplicitStep_eq_trinomial_integral
 
 attribute [blueprint "thm:willow-tree-brownian-covariance"
   (title := "The willow tree reproduces Brownian covariance")

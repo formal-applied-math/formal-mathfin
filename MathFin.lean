@@ -1246,6 +1246,7 @@ public import MathFin.Markets.Microstructure.KylePropagator
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFin.Models.Binomial.TrinomialMomentMatching
+public import MathFin.Models.Binomial.ExplicitFiniteDifferences
 public import MathFin.Models.Binomial.WillowTree
 public import MathFin.Models.ModelFree.Knots
 public import MathFin.Models.ModelFree.CallPriceInterpolation

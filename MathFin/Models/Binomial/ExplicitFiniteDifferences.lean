@@ -287,19 +287,6 @@ theorem fdWeight_expMoment {v2 e dx : ℝ} (hdx : dx ≠ 0) (a : ℝ) :
   field_simp
   ring
 
-/-- The limit of `sinh y / y` at `0` (from the derivative of `sinh`: `sinh' = cosh`,
-`cosh 0 = 1`). -/
-private theorem tendsto_sinh_div :
-    Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 1) := by
-  have h' : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 (Real.cosh 0)) := by
-    have h := hasDerivAt_iff_tendsto_slope.mp (Real.hasDerivAt_sinh 0)
-    refine h.congr' ?_
-    filter_upwards with y using by
-      rw [slope_def_module]
-      simp only [smul_eq_mul, Real.sinh_zero, sub_zero]
-      field_simp
-  simpa using h'
-
 /-- One-step consistency of the explicit scheme with the log-space Black–Scholes
 operator: discounted by the exact factor `e^{−rΔt}`, the step's exponential growth factor
 `(e^{−rΔt}·(1 + σ²Δt·(cosh(a·dx) − 1)/dx² + νΔt·sinh(a·dx)/dx) − 1)/Δt` tends, as
@@ -396,7 +383,17 @@ theorem tendsto_fdWeight_expMoment {r ν σ : ℝ} (a : ℝ) :
           rw [hkey (a * d)]
           field_simp
         rw [hrew]
-        exact (by simpa using ((tendsto_sinh_div.comp hmul2).pow 2).const_mul (a ^ 2 / 2))
+        have hsinh0 : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 1) := by
+          have h' : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0)
+              (𝓝 (Real.cosh 0)) := by
+            have h := hasDerivAt_iff_tendsto_slope.mp (Real.hasDerivAt_sinh 0)
+            refine h.congr' ?_
+            filter_upwards with y using by
+              rw [slope_def_module]
+              simp only [smul_eq_mul, Real.sinh_zero, sub_zero]
+              field_simp
+          simpa using h'
+        exact (by simpa using ((hsinh0.comp hmul2).pow 2).const_mul (a ^ 2 / 2))
     have hS : Filter.Tendsto (fun d : ℝ => Real.sinh (a * d) / d) (𝓝[{0}ᶜ] 0) (𝓝 a) := by
       rcases eq_or_ne a 0 with ha | ha
       · subst ha
@@ -416,9 +413,19 @@ theorem tendsto_fdWeight_expMoment {r ν σ : ℝ} (a : ℝ) :
           · filter_upwards [eventually_mem_nhdsWithin] with d hd using by
               simp only [Set.mem_compl_singleton_iff] at hd
               exact mul_ne_zero ha hd
+        have hsinh0 : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0) (𝓝 1) := by
+          have h' : Filter.Tendsto (fun y : ℝ => Real.sinh y / y) (𝓝[≠] 0)
+              (𝓝 (Real.cosh 0)) := by
+            have h := hasDerivAt_iff_tendsto_slope.mp (Real.hasDerivAt_sinh 0)
+            refine h.congr' ?_
+            filter_upwards with y using by
+              rw [slope_def_module]
+              simp only [smul_eq_mul, Real.sinh_zero, sub_zero]
+              field_simp
+          simpa using h'
         have h1 : Filter.Tendsto (fun d : ℝ => a * (Real.sinh (a * d) / (a * d)))
             (𝓝[{0}ᶜ] 0) (𝓝 a) := by
-          simpa using (tendsto_sinh_div.comp hmul).const_mul a
+          simpa using (hsinh0.comp hmul).const_mul a
         refine h1.congr' ?_
         filter_upwards [eventually_mem_nhdsWithin] with d hd using by
           simp only [Set.mem_compl_singleton_iff] at hd

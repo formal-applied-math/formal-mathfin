@@ -62,6 +62,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The explicit finite-difference scheme is the trinomial step (2026-12-14)
+
+Entry `mf-explicit-finite-differences`, module `MathFin/Models/Binomial/ExplicitFiniteDifferences.lean`.
+One step of the explicit finite-difference scheme for the Black–Scholes equation on a log-price
+grid — central differences of the log-space operator `(σ²/2)∂² + ν∂` with an exact discount `D` —
+is proved equal to the exact discount factor times the expectation under the trinomial law of the
+reduced variance `v2 − e²` (`fdExplicitStep_eq_trinomial_integral`, corpus
+`mf-explicit-finite-differences`): the stencil weights `fdWeightDown/Mid/Up` match mass, mean and
+second moment `v2` of one step exactly (`fdWeight_sum`, `fdWeight_mean`, `fdWeight_secondMoment`)
+and are the moment-matched trinomial weights of that reduced variance
+(`fdWeight_eq_trinomialProb`, through `trinomialProb_unique`). Where the weights are non-negative
+the step is monotone and `D`-contractive in the sup norm (`fdExplicitStep_mono`,
+`abs_fdExplicitStep_le`, and `abs_fdExplicitStep_le_of_window` on the trinomial non-negativity
+window of the reduced variance). At the classical spacing the weights are `(1/6, 2/3, 1/6)`
+(`fdWeight_classical`, through `trinomialProb_classical`). The step law prices the one-date
+trinomial market exactly when its exponential moment equals the money-market growth
+(`isPricingMeasure_fdExplicitLaw`, through `isPricingMeasure_trinomialLaw`). The exponential
+growth factor of the step is exact (`fdWeight_expMoment`) and discounted it tends, as
+`(Δt, dx) → (0, 0)`, to the Black–Scholes generator of the exponential
+`σ²a²/2 + νa − r` (`tendsto_fdWeight_expMoment`) — one-step consistency of the scheme with the
+log-space Black–Scholes operator. Corpus counts before: 1125 results, 1080 full; after: 1126,
+1081. Not proved: no grid object or boundary conditions, no n-step composition, no convergence of
+computed prices, and no implicit or Crank–Nicolson scheme — the node
+`thm:finite-difference-scheme` (frontier) keeps its remaining scope, with this entry in its
+`core`. The step law's variance is `v2 − e²`, not `v2` (disclosed); the discount is exact rather
+than the first-order `1 − rΔt` of the textbook stencil (disclosed); `bs_pde_holds` is referenced
+in prose as the continuum form of the operator, not cited by any proof.
+
 ### The strong Markov property of Brownian motion (2026-12-12)
 
 Joint measurability of `X` when the sections are measurable and every path is continuous gives

@@ -4722,3 +4722,37 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.LongstaffSchwartz.integral_rule_payoff_tendsto
+
+/-! ### The explicit finite-difference scheme on the log-price grid (2026-12-14) -/
+
+/-- info: 'MathFin.fdExplicitStep_eq_trinomial_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.fdExplicitStep_eq_trinomial_integral
+
+/-- info: 'MathFin.fdExplicitStep_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.fdExplicitStep_mono
+
+/-- info: 'MathFin.abs_fdExplicitStep_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.abs_fdExplicitStep_le
+
+/-- info: 'MathFin.abs_fdExplicitStep_le_of_window' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.abs_fdExplicitStep_le_of_window
+
+/-- info: 'MathFin.fdWeight_classical' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.fdWeight_classical
+
+/-- info: 'MathFin.isPricingMeasure_fdExplicitLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.isPricingMeasure_fdExplicitLaw
+
+/-- info: 'MathFin.fdWeight_expMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.fdWeight_expMoment
+
+/-- info: 'MathFin.tendsto_fdWeight_expMoment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.tendsto_fdWeight_expMoment

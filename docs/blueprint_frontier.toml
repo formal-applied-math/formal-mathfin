@@ -600,6 +600,7 @@ label = "thm:finite-difference-scheme"
 title = "Finite-difference schemes for the Black–Scholes equation"
 statement = "The implicit and Crank–Nicolson finite-difference schemes for the Black–Scholes equation on a grid are stable and consistent, and so converge to the closed-form price at the order of the scheme as the grid is refined."
 uses = ["thm:bs-pde", "thm:bs-call"]
+core = ["mf-explicit-finite-differences"]
 area = "valuation/diffusions"
 family = "diffusions"
 
