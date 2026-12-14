@@ -31,7 +31,7 @@ condition uses (`blackForm_tendsto_zero_iff_dpl_tendsto_atBot`).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 15, eqs. (15.20)–(15.21)
   (the price formulas; the properties-of-the-formula discussion gives the spot limits and poses
   the maturity limit)
-* [D. Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1 (the Mills
+* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1 (the Mills
   transport the deep-in-the-money rate uses)
 
 ## Tags
