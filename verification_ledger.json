@@ -5724,10 +5724,10 @@
     },
     "mf-rank-correlation-attainable": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-08",
-      "elapsed_s": 3.5,
-      "input_hash": "c725e6d25efd3ca8dc5161ee17333c0a115cba57f83477025230f02a2dbceb94",
-      "verified_at_commit": "ab925df"
+      "date": "2026-12-14",
+      "elapsed_s": 3.4,
+      "input_hash": "3f97bffe809c6548c89f2cb40ecf59e438b40da13e879d322e339a52afcee63c",
+      "verified_at_commit": "74e1a04"
     },
     "mf-reflection-principle-counting": {
       "benchmark_file": "binomial.json",
