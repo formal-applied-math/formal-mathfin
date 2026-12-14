@@ -43,7 +43,8 @@ Greeks evaluated at `r = 0` and post-multiplied by the discount factor `e^{-rT}`
   futures delta, the carry factor in Hull's remark that a futures contract on an asset paying a
   yield `q` has `e^{(r−q)T}` times the delta of a spot contract.
 
-These hold for `K, σ, F, T > 0` (rho for all reals).
+The Greeks hold for `K, σ, F, T > 0` (rho for all reals); `blackV_eq_bsVDiv` for `K, S > 0`
+and `hasDerivAt_blackV_spot` for `K, σ, S, T > 0`.
 
 ## References
 
