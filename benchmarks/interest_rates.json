@@ -743,6 +743,31 @@
       }
     },
     {
+      "id": "mf-cir-forward-curve",
+      "name": "The CIR Forward Curve From the Riccati Loadings",
+      "domain": "mathematical_finance",
+      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondPrice, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; that it is the expectation of exp(-int_0^T r) for the CIR process is not proved.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.CIRRiccati\n\nopen MathFin\n\n/-- The CIR forward curve `f(0, T) = −∂_T log P(0, T)`. -/\ntheorem cir_forward_curve (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :\n    HasDerivAt (fun s ↦ -Real.log (cirBondPrice κ θ σ r₀ s))\n      (κ * θ * cirBondB κ σ T\n        + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T :=\n  hasDerivAt_neg_log_cirBondPrice κ θ hσ r₀ T\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Cox, Ingersoll and Ross 1985, A Theory of the Term Structure of Interest Rates; the forward curve of an affine model (Brigo-Mercurio sec. 3.2.3)",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "sec. 3.2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFin.hasDerivAt_neg_log_cirBondPrice (MathFin/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations, not the expectation of exp(-int_0^T r_s ds) of the CIR process (the Feynman-Kac step is not formalized); the forward curve is the derivative at today's short rate r0."
+      }
+    },
+    {
       "id": "mf-cir-squared-ou-mean",
       "name": "Mean of a Sum of Two Squared OU Fluctuations (Feller-Borderline CIR Mean)",
       "description": "The sum of squares of two OU fluctuations e^{-kt/2}(x_{i0} + s∫₀ᵗ e^{ku/2}dB_i) has mean θ(1−e^{−kt}) + v₀e^{−kt}, θ = 2s²/k, the mean of the Feller-borderline CIR process. That V solves the CIR SDE (which needs B₁, B₂ independent) is not proved.",
@@ -2045,9 +2070,9 @@
       "id": "mf-jarrow-yildirim-zc-inflation-caplet",
       "name": "Jarrow-Yildirim Zero-Coupon Inflation Caplet as P^n(0,T) Times the Black Caplet",
       "domain": "mathematical_finance",
-      "description": "Reduced core: assume the index-linked bond is priced on the real curve (hident: E^Qn[I_T/B_T] = I0 P^r(0,T)) and that I_T = F0 exp(-V/2 + sqrt(V) Z) with Z standard normal under the nominal T-forward measure Q^T (hypothesis hZ), F0, V, K > 0. Then the priced zero-coupon inflation caplet payoff E^Qn[(I_T - K)^+ / B_T] equals P^n(0,T) times the Black caplet on the curve forward F = I0 P^r(0,T)/P^n(0,T) at total variance V: P^n(0,T) [F Phi(d1) - K Phi(d2)], d1,2 = (log(F/K) +- V/2)/sqrt(V). Here B_T is the nominal money-market account at T (positive, measurable), P^n(0,T) = E^Qn[1/B_T] > 0, Qn a probability measure, I_T the price index at T and I0 its time-0 value; the market payoff N[(I_T/I0 - 1) - kappa]^+ is (N/I0)(I_T - K)^+ with K = I0(1 + kappa) (an annual strike k gives K = I0(1 + k)^T). That F0 = F is the separate lemma jyForwardIndex_lognormal_eq_curves. Not derived: hident (the time-0 case of the forward-index martingale, Bagaria eq. 17.6), hZ, its SDE-level derivation, and the real-rate drift shift. V is a free positive input, not identified with jyVariance.",
+      "description": "Reduced core: assume the index-linked bond is priced on the real curve (hident: E^Qn[I_T/B_T] = I0 P^r(0,T)) and that I_T = F0 exp(-V/2 + sqrt(V) Z) with Z standard normal under the nominal T-forward measure Q^T (hypothesis hZ), F0, V, K > 0. Then the priced zero-coupon inflation caplet payoff E^Qn[(I_T - K)^+ / B_T] equals P^n(0,T) times the Black caplet on the curve forward F = I0 P^r(0,T)/P^n(0,T) at total variance V: P^n(0,T) [F Phi(d1) - K Phi(d2)], d1,2 = (log(F/K) +- V/2)/sqrt(V). Here B_T is the nominal money-market account at T (positive, measurable), P^n(0,T) = E^Qn[1/B_T] > 0, I_T the price index at T and I0 its time-0 value; the market payoff N[(I_T/I0 - 1) - kappa]^+ is (N/I0)(I_T - K)^+ with K = I0(1 + kappa) (an annual strike k gives K = I0(1 + k)^T). That F0 = F is the separate lemma jyForwardIndex_lognormal_eq_curves. Not derived: hident (the time-0 case of the forward-index martingale, Bagaria eq. 17.6), hZ, its SDE-level derivation, and the real-rate drift shift. V is a free positive input, not identified with jyVariance.",
       "code": {
-        "lean": "import MathFin.Models.Rates.JarrowYildirim\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Inflation.JarrowYildirim\n\n/-- **The priced zero-coupon inflation caplet is `Pⁿ(0,T)` times the Black caplet on the curve\nforward**. -/\ntheorem jy_zc_inflation_caplet\n    {Ω : Type*} [MeasurableSpace Ω] {Qn : Measure Ω} [IsProbabilityMeasure Qn] (BT : Ω → ℝ)\n    (Pn0T Pr0T I0 F0 V K : ℝ) (Z : Ω → ℝ)\n    (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)\n    (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)\n    (hident : ∫ ω, bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) / BT ω ∂Qn = I0 * Pr0T)\n    (hZ : HasLaw Z (gaussianReal 0 1) (forwardMeasure Qn BT))\n    (hF0 : 0 < F0) (hV : 0 < V) (hK : 0 < K) :\n    ∫ ω, max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0 / BT ω ∂Qn\n      = Pn0T * blackCaplet (I0 * Pr0T / Pn0T) K (Real.sqrt V) 1 1 :=\n  jyZcCaplet_price BT Pn0T Pr0T I0 F0 V K Z hBTpos hBTmeas hPn0T hP hident hZ hF0 hV hK\n"
+        "lean": "import MathFin.Models.Rates.JarrowYildirim\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.Inflation.JarrowYildirim\n\n/-- **The priced zero-coupon inflation caplet is `Pⁿ(0,T)` times the Black caplet on the curve\nforward**. -/\ntheorem jy_zc_inflation_caplet\n    {Ω : Type*} [MeasurableSpace Ω] {Qn : Measure Ω} (BT : Ω → ℝ)\n    (Pn0T Pr0T I0 F0 V K : ℝ) (Z : Ω → ℝ)\n    (hBTpos : ∀ ω, 0 < BT ω) (hBTmeas : Measurable BT) (hPn0T : 0 < Pn0T)\n    (hP : Pn0T = ∫ ω, 1 / BT ω ∂Qn)\n    (hident : ∫ ω, bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) / BT ω ∂Qn = I0 * Pr0T)\n    (hZ : HasLaw Z (gaussianReal 0 1) (forwardMeasure Qn BT))\n    (hF0 : 0 < F0) (hV : 0 < V) (hK : 0 < K) :\n    ∫ ω, max (bsTerminal F0 0 (Real.sqrt V) 1 (Z ω) - K) 0 / BT ω ∂Qn\n      = Pn0T * blackCaplet (I0 * Pr0T / Pn0T) K (Real.sqrt V) 1 1 :=\n  jyZcCaplet_price BT Pn0T Pr0T I0 F0 V K Z hBTpos hBTmeas hPn0T hP hident hZ hF0 hV hK\n"
       },
       "metadata": {
         "reference": "R. Jarrow and Y. Yildirim, Pricing Treasury Inflation Protected Securities and Related Derivatives using an HJM Model, Journal of Financial and Quantitative Analysis 38(2) (2003), 337-358; D. Brigo & F. Mercurio, Interest Rate Models - Theory and Practice, 2nd ed. (Springer, 2006), §15.3 (the JY model), §17.1 (the JY caplet; the zero-coupon caplet is its first-period case); H. Dam, A. Macrina, D. Skovmand and D. Sloth, Rational Models for Inflation-Linked Derivatives, SIAM J. Financial Mathematics 11(4) (2020), 974-1006, §2.2 of the arXiv version 1801.08804; S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), ch. 17 §17.3, eq. 17.6 (the forward index)",
@@ -2071,7 +2096,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "Reduced core. jyZcCaplet_price in MathFin/Models/Rates/JarrowYildirim.lean applies MathFin.Contracts.value_caplet_black76 (the caplet contract with the index as the observed rate and deflator 1/B_T, both time-constant: the contract's dates are placeholders and the payment date T enters through B_T) together with ZCSwap.forwardIndex_eq (through jyForwardIndex_lognormal_eq_curves); the headline adds no Jarrow-Yildirim content beyond these existing results under model hypotheses. Not derived: the index-linked bond pricing hident (the time-0 case of the forward-index martingale, Bagaria eq. 17.6), the lognormality of the index under the nominal T-forward measure (hypothesis hZ), its SDE-level derivation, and the real-rate drift shift. V is a free positive input; this statement does not identify it with jyVariance."
+        "formalization_scope": "Reduced core. jyZcCaplet_price in MathFin/Models/Rates/JarrowYildirim.lean changes numeraire with MathFin.forwardMeasure_price (needing no probability-measure hypothesis on Qn) and prices the call under the forward measure with black_futures_formula, with ZCSwap.forwardIndex_eq (through jyForwardIndex_lognormal_eq_curves) fixing the forward; the headline adds no Jarrow-Yildirim content beyond these existing results under model hypotheses. Not derived: the index-linked bond pricing hident (the time-0 case of the forward-index martingale, Bagaria eq. 17.6), the lognormality of the index under the nominal T-forward measure (hypothesis hZ), its SDE-level derivation, and the real-rate drift shift. V is a free positive input; this statement does not identify it with jyVariance."
       }
     },
     {

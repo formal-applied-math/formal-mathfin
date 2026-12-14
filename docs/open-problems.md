@@ -480,7 +480,7 @@ impact-kernel positive-definiteness question of entry 5.
 
 | Entry | Built code it lands on | What is missing |
 |---|---|---|
-| 5, impact kernels | `Choice/Portfolio/CovariancePSD.covariance_kernel_psd` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
+| 5, impact kernels | `Choice/Portfolio/CovariancePSD.posSemidef_covariance` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
 | 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFin/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
 | 14, Lévy HJM realizations | the Itô–Lévy integral and the Poisson random measure modules in `Probability/` | Lie-algebraic and infinite-dimensional geometry that neither this library nor Mathlib carries |
 

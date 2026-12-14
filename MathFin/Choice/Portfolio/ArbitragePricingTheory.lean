@@ -307,39 +307,38 @@ theorem lam0_eq_of_zeroLoadingAsset {ι κ : Type*}
     add_zero] at h
   exact h.symm
 
+open Matrix in
 /-- The one-factor case prices exactly as the CAPM equilibrium: if the single factor's loading
 is the CAPM beta (`MathFin.beta` of the asset's marginal variance in the market portfolio over
-the market variance `portfolioVarN s w_M Sg`) and the market portfolio satisfies the tangency
+the market variance `w_M ⬝ᵥ (Sg *ᵥ w_M)`) and the market portfolio satisfies the tangency
 first-order condition, the premia of the arbitrage pricing theory, should they exist (the
 exact-factor no-arbitrage condition supplies them at unit prices,
 `exists_premia_of_exactFactorNoArbitrage`), are determined: every pair `lam₀, lam` with
-`μ_excess i = lam₀ + lam * β i` on `s` has `lam₀ = 0` and `lam = portfolioReturn s w_M
-μ_excess`, the market's expected excess return, so the decomposition takes the security
+`μ_excess i = lam₀ + lam * β i` has `lam₀ = 0` and `lam = w_M ⬝ᵥ μ_excess`,
+the market's expected excess return, so the decomposition takes the security
 market line's form `μ i = lam * β i`. The hypotheses include a zero-loading asset and a
-nonzero-loading asset on `s`: they pin the intercept and identify the premium in this proof's
+nonzero-loading asset: they pin the intercept and identify the premium in this proof's
 argument. The decomposition is stated for excess returns `μ_excess`; the bridge from the gross
 payoff `a` of `exists_premia_of_isPricingMeasure` to `μ_excess` is not formalised here (the link
 goes through `lam0_eq_of_zeroLoadingAsset`). The equilibrium relation is
 `CAPM_from_market_equilibrium`. -/
-theorem factorPremium_eq_marketPremium {ι : Type*} {s : Finset ι}
-    {Sg : ι → ι → ℝ} {w_M μ_excess β : ι → ℝ}
-    (h_FOC : ∀ j ∈ s, ∀ k ∈ s, μ_excess k * marginalVariance s Sg w_M j =
-      μ_excess j * marginalVariance s Sg w_M k)
-    (h_var : portfolioVarN s w_M Sg ≠ 0)
-    {i₀ i₁ : ι} (hi₀ : i₀ ∈ s) (hi₁ : i₁ ∈ s)
-    (hβ₀ : β i₀ = 0) (hβ₁ : β i₁ ≠ 0)
-    (hload : ∀ i ∈ s, β i = beta (marginalVariance s Sg w_M i) (portfolioVarN s w_M Sg)) :
-    ∀ lam₀ : ℝ, ∀ lam : ℝ, (∀ i ∈ s, μ_excess i = lam₀ + lam * β i) →
-      lam₀ = 0 ∧ lam = portfolioReturn s w_M μ_excess := by
-  have hcapm : ∀ i ∈ s, μ_excess i = β i * portfolioReturn s w_M μ_excess := fun i hi => by
-    rw [hload i hi]
-    exact CAPM_from_market_equilibrium s w_M μ_excess Sg i hi h_var h_FOC
-  have h0 : μ_excess i₀ = 0 := by rw [hcapm i₀ hi₀, hβ₀, zero_mul]
+theorem factorPremium_eq_marketPremium {ι : Type*} [Fintype ι]
+    {Sg : Matrix ι ι ℝ} {w_M μ_excess β : ι → ℝ}
+    (h_FOC : ∀ j k, μ_excess k * (Sg *ᵥ w_M) j = μ_excess j * (Sg *ᵥ w_M) k)
+    (h_var : w_M ⬝ᵥ (Sg *ᵥ w_M) ≠ 0)
+    {i₀ i₁ : ι} (hβ₀ : β i₀ = 0) (hβ₁ : β i₁ ≠ 0)
+    (hload : ∀ i, β i = beta ((Sg *ᵥ w_M) i) (w_M ⬝ᵥ (Sg *ᵥ w_M))) :
+    ∀ lam₀ : ℝ, ∀ lam : ℝ, (∀ i, μ_excess i = lam₀ + lam * β i) →
+      lam₀ = 0 ∧ lam = w_M ⬝ᵥ μ_excess := by
+  have hcapm : ∀ i, μ_excess i = β i * (w_M ⬝ᵥ μ_excess) := fun i => by
+    rw [hload i]
+    exact CAPM_from_market_equilibrium w_M μ_excess Sg i h_var h_FOC
+  have h0 : μ_excess i₀ = 0 := by rw [hcapm i₀, hβ₀, zero_mul]
   intro lam₀ lam hdec
-  have h1 := hdec i₀ hi₀
+  have h1 := hdec i₀
   rw [hβ₀, mul_zero, add_zero, h0, eq_comm] at h1
-  have h2 := hdec i₁ hi₁
-  rw [h1, zero_add, hcapm i₁ hi₁, mul_comm (β i₁) (portfolioReturn s w_M μ_excess),
+  have h2 := hdec i₁
+  rw [h1, zero_add, hcapm i₁, mul_comm (β i₁) (w_M ⬝ᵥ μ_excess),
     mul_left_inj' hβ₁] at h2
   exact ⟨h1, h2.symm⟩
 

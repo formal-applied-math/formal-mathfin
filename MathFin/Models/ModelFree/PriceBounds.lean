@@ -158,6 +158,12 @@ theorem bsP_nonneg
   exact integral_nonneg fun _ ↦
     mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
 
+/-- The Black–Scholes put price is nonnegative for positive spot, strike, volatility and
+maturity: `bsP_nonneg` on the standard Gaussian space. -/
+lemma bsP_nonneg_of_pos {S K r σ T : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
+    0 ≤ bsP K r σ S T :=
+  bsP_nonneg (Q := gaussianReal 0 1) (Z := id) ⟨⟨hS, hσ, hT, HasLaw.id⟩, hK⟩
+
 /-! ### The two formula-direct upper bounds (Phi-bounds path, no parity)
 
 `Phi_le_one` now lives in `Probability.Gaussian.StandardNormal` (pricing-free). -/

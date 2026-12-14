@@ -122,12 +122,8 @@ lemma kmvDistanceToDefault_add_driftShift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) 
         = kmvDistanceToDefault V_0 F r σ T + (m - r) * Real.sqrt T / σ := by
   have hσT : 0 < σ * Real.sqrt T := mul_pos hσ (Real.sqrt_pos.mpr hT)
   have hlog (a : ℝ) : Real.log (V_0 / (F * Real.exp (-(a * T))))
-      = Real.log (V_0 / F) + a * T := by
-    have hexp : V_0 / (F * Real.exp (-(a * T))) = V_0 / F * Real.exp (a * T) := by
-      rw [Real.exp_neg]
-      field_simp
-    rw [hexp, Real.log_mul (ne_of_gt (div_pos hV hF)) (Real.exp_ne_zero (a * T)),
-      Real.log_div hV.ne' hF.ne', Real.log_exp]
+      = Real.log (V_0 / F) + a * T :=
+    log_div_mul_exp_neg V_0 F a T hV hF
   rw [kmvDistanceToDefault, kmvDistanceToDefault, gbsd2, gbsd2, gbsd1, gbsd1, hlog, hlog]
   field_simp
   rw [Real.sq_sqrt (show (0 : ℝ) ≤ T by linarith)]
@@ -142,7 +138,10 @@ In the paper's notation the displacement is `λ·ρ_M·√T`, with `λ = (µ_M �
 price of risk and `ρ_M` the correlation of the firm asset value with the market; a firm with
 drift `m` has `m − r = λ·ρ_M·σ`, which makes the two forms the same. The displacement is
 positive exactly when the drift `m` exceeds the rate `r`, so the default probability at `r` is
-the larger one. -/
+the larger one. The market-level sibling is
+`Contracts.Merton.real_default_constGirsanovMeasure`, the default probability of Merton's market
+under the Girsanov measure of the constant market price of risk: the same maturity-default
+event, with probability `kmvPD V₀ F r σ T`. -/
 theorem kmvPD_eq_shift (V_0 F m r σ T : ℝ) (hV : 0 < V_0) (hF : 0 < F) (hσ : 0 < σ)
     (hT : 0 < T) :
     kmvPD V_0 F r σ T

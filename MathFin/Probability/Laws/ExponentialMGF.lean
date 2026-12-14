@@ -9,6 +9,8 @@ public import MathFin.Init
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Moments.Basic
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Probability.Moments.IntegrableExpMul
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -23,9 +25,14 @@ Laplace form `𝔼[e^{−a T}] = r / (r + a)` it is `a > −r`.
 ## Main results
 
 * `MathFin.mgf_id_expMeasure`: `mgf id (expMeasure r) t = r / (r - t)` for `0 < r`, `t < r`.
-* `MathFin.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
-* `MathFin.HasLaw.mgf_neg_expMeasure`: the Laplace transform `𝔼[e^{−a T}] = r / (r + a)` for
-  `a > −r`.
+* `ProbabilityTheory.HasLaw.mgf_expMeasure`: the same for a random variable with law `expMeasure r`.
+* `ProbabilityTheory.HasLaw.mgf_neg_expMeasure`: the Laplace transform
+  `𝔼[e^{−a T}] = r / (r + a)` for `a > −r`.
+* `MathFin.hasDerivAt_mgf_id_expMeasure`: its derivative `r / (r − t)²` on `t < r`.
+* `MathFin.integrable_exp_mul_expMeasure`, `MathFin.memLp_id_expMeasure`: `e^{t x}` is integrable
+  against `expMeasure r` for `t < r`, so the identity has all moments.
+* `MathFin.integral_id_expMeasure`, `MathFin.variance_id_expMeasure`: the mean `1/r` and the
+  variance `1/r²` of `expMeasure r`, read off the derivatives of the moment generating function.
 
 ## References
 
@@ -41,6 +48,7 @@ exponential distribution, Laplace transform, moment generating function, MSC 60E
 namespace MathFin
 
 open MeasureTheory ProbabilityTheory Set
+open scoped NNReal
 
 /-- **The moment generating function of the exponential law**:
 `∫ e^{t x} d Exp(r)(x) = r / (r − t)` for `t < r`. -/
@@ -69,6 +77,13 @@ theorem mgf_id_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
     integral_exp_mul_Ioi (sub_neg.2 ht), mul_zero, Real.exp_zero,
     show t - r = -(r - t) by ring, neg_div_neg_eq, mul_one_div]
 
+/-- The exponential law has the exponential moment of every order `t < r`. -/
+theorem integrable_exp_mul_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
+    Integrable (fun x ↦ Real.exp (t * x)) (expMeasure r) :=
+  Integrable.of_integral_ne_zero (by
+    rw [show ∫ x, Real.exp (t * x) ∂(expMeasure r) = r / (r - t) from mgf_id_expMeasure hr ht]
+    exact div_ne_zero hr.ne' (sub_pos.2 ht).ne')
+
 /-- **The moment generating function of a random variable with exponential law.** -/
 theorem _root_.ProbabilityTheory.HasLaw.mgf_expMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {T : Ω → ℝ} {r t : ℝ} (hT : HasLaw T (expMeasure r) P) (hr : 0 < r)
@@ -81,5 +96,50 @@ theorem _root_.ProbabilityTheory.HasLaw.mgf_neg_expMeasure {Ω : Type*} {mΩ : M
     {P : Measure Ω} {T : Ω → ℝ} {r a : ℝ} (hT : HasLaw T (expMeasure r) P) (hr : 0 < r)
     (ha : -r < a) : mgf T P (-a) = r / (r + a) := by
   rw [hT.mgf_expMeasure hr (by linarith), sub_neg_eq_add]
+
+/-- The exponential moment set of the exponential law has `0` in its interior. -/
+theorem zero_mem_interior_integrableExpSet_expMeasure {r : ℝ} (hr : 0 < r) :
+    (0 : ℝ) ∈ interior (integrableExpSet id (expMeasure r)) := by
+  rw [mem_interior_iff_mem_nhds]
+  exact Filter.mem_of_superset (Iio_mem_nhds hr) fun t ht ↦ integrable_exp_mul_expMeasure hr ht
+
+/-- **The exponential law has all moments**: the identity is in `ℒᵖ` for every finite `p`. -/
+theorem memLp_id_expMeasure {r : ℝ} (hr : 0 < r) (p : ℝ≥0) : MemLp id p (expMeasure r) :=
+  memLp_of_mem_interior_integrableExpSet (zero_mem_interior_integrableExpSet_expMeasure hr) p
+
+/-- **The derivative of the exponential law's moment generating function**: on `t < r`, where
+`M(t) = r / (r − t)`, it is `M'(t) = r / (r − t)²`. -/
+theorem hasDerivAt_mgf_id_expMeasure {r t : ℝ} (hr : 0 < r) (ht : t < r) :
+    HasDerivAt (mgf id (expMeasure r)) (r / (r - t) ^ 2) t :=
+  (((hasDerivAt_const t r).div ((hasDerivAt_id t).const_sub r) (sub_pos.2 ht).ne').congr_deriv
+    (by simp)).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (Iio_mem_nhds ht) fun _ hu ↦ mgf_id_expMeasure hr hu)
+
+/-- **The mean of the exponential law**: `∫ x d Exp(r) = 1 / r`, the derivative at `0` of its moment
+generating function `r / (r − t)`. -/
+theorem integral_id_expMeasure {r : ℝ} (hr : 0 < r) : (expMeasure r)[id] = 1 / r := by
+  rw [← deriv_mgf_zero (zero_mem_interior_integrableExpSet_expMeasure hr),
+    (hasDerivAt_mgf_id_expMeasure hr hr).deriv]
+  simp only [sub_zero]
+  field_simp
+
+/-- **The variance of the exponential law**: `Var Exp(r) = 1 / r²`. The second moment is the second
+derivative at `0` of the moment generating function `r / (r − t)`, which is `2 / r²`. -/
+theorem variance_id_expMeasure {r : ℝ} (hr : 0 < r) : Var[id; expMeasure r] = 1 / r ^ 2 := by
+  have h := zero_mem_interior_integrableExpSet_expMeasure hr
+  have hd : deriv (mgf id (expMeasure r)) =ᶠ[nhds 0] fun t ↦ r / (r - t) ^ 2 :=
+    Filter.eventuallyEq_of_mem (Iio_mem_nhds hr) fun _ ht ↦
+      (hasDerivAt_mgf_id_expMeasure hr ht).deriv
+  have h2 : (expMeasure r)[id ^ 2] = 2 / r ^ 2 := by
+    rw [← iteratedDeriv_mgf_zero h 2, iteratedDeriv_succ, iteratedDeriv_one, hd.deriv_eq]
+    have hd2 : HasDerivAt (fun t : ℝ ↦ r / (r - t) ^ 2) (2 / r ^ 2) 0 :=
+      ((hasDerivAt_const (0 : ℝ) r).div (((hasDerivAt_id (0 : ℝ)).const_sub r).pow 2)
+        (by simp [hr.ne'])).congr_deriv (by simp <;> field_simp <;> ring)
+    rw [hd2.deriv]
+  have h1 : (expMeasure r)[id] = 1 / r := integral_id_expMeasure hr
+  have := isProbabilityMeasure_expMeasure hr
+  rw [variance_eq_sub (by simpa using memLp_id_expMeasure hr 2), h2, h1]
+  field_simp
+  ring
 
 end MathFin
