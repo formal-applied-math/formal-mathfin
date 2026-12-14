@@ -3993,12 +3993,19 @@
       "input_hash": "cf6696715306e083a45fde4e74ff77ebfbe6c606dcea07ed72a070b5f365c7af",
       "verified_at_commit": "365854f"
     },
+    "mf-hjm-holee-affine-bond": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-14",
+      "elapsed_s": 2.3,
+      "input_hash": "33257939eb951406b0f42b900e6661b0bbc98f4fe0e184fb4af53e7680e67f64",
+      "verified_at_commit": "7932a03e"
+    },
     "mf-hjm-holee-expected-discount": {
       "benchmark_file": "interest_rates.json",
-      "date": "2026-12-10",
-      "elapsed_s": 2.2,
-      "input_hash": "6f386098ae79a463165cb6f5fbf3b7cb5b0e6939d42ba2ddc188180c246067a9",
-      "verified_at_commit": "dc93cbae"
+      "date": "2026-12-14",
+      "elapsed_s": 2.4,
+      "input_hash": "20551e004a8042271acf92ccf365733c1b07a32be57e688337677ea865cb1503",
+      "verified_at_commit": "7932a03e"
     },
     "mf-hjm-log-bond-dynamics-fixed-time": {
       "benchmark_file": "interest_rates.json",
