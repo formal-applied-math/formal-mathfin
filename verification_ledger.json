@@ -3594,6 +3594,13 @@
       "input_hash": "f0a53eee36a27866389e0b96e9db62770e39aa52bf9023df7f57caf6b08632bd",
       "verified_at_commit": "f73a21c"
     },
+    "mf-gaussian-copula-tail-limits-li": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-14",
+      "elapsed_s": 4.2,
+      "input_hash": "5cf64b1fe0d75a96c6fa8be79bd37d35874de7b366bb8142c6362b8abcd9b92c",
+      "verified_at_commit": "49c9d44"
+    },
     "mf-gaussian-cvar-additive-rho-one": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-10",
