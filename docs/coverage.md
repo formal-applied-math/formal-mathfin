@@ -1495,8 +1495,9 @@ entries, 29 reduced cores).
 
 ### Recovery conventions: market value and treasury (2026-12-01)
 
-One `full` entry in `benchmarks/credit.json`. It adds one entry to the corpus: 1029 entries, 979
-full, 19 library wrappers, 31 reduced cores (the counts of the tree it lands on).
+One `full` entry in `benchmarks/credit.json`. It adds one entry to the corpus: 1125 entries on
+`main` before it, 1126 with it (1081 proved in full, 19 library wrappers, 26 reduced cores —
+the counts of the tree it lands on).
 
 - **`mf-recovery-conventions`** (`MathFin/Models/Credit/Recovery.lean`): the two reduced-form
   recovery conventions whose pricing statements were missing. Fractional recovery of market value
