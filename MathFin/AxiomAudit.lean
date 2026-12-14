@@ -2805,6 +2805,14 @@ bounded-coefficient process class. -/
 #guard_msgs in
 #print axioms MathFin.HJM.HJMModel
 
+/-- info: 'MathFin.Contracts.martingale_forwardLibor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.martingale_forwardLibor
+
+/-- info: 'MathFin.Contracts.BondModel.condExp_libor_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.Contracts.BondModel.condExp_libor_forward
+
 /-- info: 'MathFin.gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MathFin.gaussianFactorCopula

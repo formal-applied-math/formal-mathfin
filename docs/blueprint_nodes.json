@@ -4715,4 +4715,16 @@
   "latexEnv": "theorem",
   "label": "thm:monte-carlo-pricing",
   "file":
-  "MathFin/Pricing/MonteCarlo.lean"}]
+  "MathFin/Pricing/MonteCarlo.lean"},
+ {"uses": ["thm:forward-measure"],
+  "title": "LIBOR market model forward martingale",
+  "text":
+  "The rate $L_t=(P(t,S)/P(t,T)-1)/\\delta$ frozen at fixing $S$\n  is a martingale under the payment-date forward measure. The discount factors at\n  fixing and payment are integrable, the payment discount is measurable, and the\n  discount factors up to fixing and at payment are positive. Conditional payment\n  discounts up to fixing are positive almost surely, and each rate multiplied by the\n  payment discount is integrable. Lognormality is not required.",
+  "name": "MathFin.Contracts.martingale_forwardLibor",
+  "module": "MathFin.Models.Rates.LiborMartingale",
+  "line": 95,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:lmm-forward-martingale",
+  "file":
+  "/home/runner/work/formal-mathfin/formal-mathfin/MathFin/Models/Rates/LiborMartingale.lean"}]

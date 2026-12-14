@@ -5906,3 +5906,13 @@ were removed from this file on 2026-05-30, when the SymPy and Isabelle backends
 were stripped (the project is Lean-only). They remain in git history. The
 2026-05-29 honesty re-audit — the basis for the current counts above — is also
 recorded in `docs/archive/deep-review-2026-05-29.md`.
+
+### Forward LIBOR under the payment-date measure
+
+The `full` entry `mf-libor-payment-martingale` in `benchmarks/interest_rates.json` proves
+the single-period result in [LiborMartingale](../MathFin/Models/Rates/LiborMartingale.lean).
+The two bond prices use the same discount process. Conditional payment discounts are positive
+almost surely before fixing, and the payment discount times the rate is integrable at each
+observation. The rate stays constant after fixing. For a `BondModel` with an adapted fixing
+discount, `condExp_libor_forward` identifies this process with the conditional mean of the
+caplet fixing. Lognormality and the drift under another tenor measure remain separate questions.

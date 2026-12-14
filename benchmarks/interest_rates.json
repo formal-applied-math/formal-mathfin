@@ -1784,6 +1784,33 @@
       }
     },
     {
+      "id": "mf-libor-payment-martingale",
+      "name": "Forward LIBOR Is a Martingale Under the Payment-Date Measure",
+      "domain": "mathematical_finance",
+      "description": "The simply compounded rate from two conditional bond prices, frozen at fixing, is a martingale under the payment-date measure. Assumes positive discount factors up to fixing and at payment, integrable discount factors at fixing and payment, a measurable payment discount, positive conditional payment discounts and integrability of the rate times the payment discount at each time.",
+      "code": {
+        "lean": "import MathFin.Models.Rates.LiborMartingale\n\nopen MathFin MathFin.Contracts MeasureTheory\nopen scoped NNReal\n\n/-- A bond-implied forward frozen at fixing, in the payment-date measure. -/\ntheorem libor_payment_martingale {Ω : Type*} [m : MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 m}\n    {D : ℝ≥0 → Ω → ℝ} {S T : ℝ≥0} {δ : ℝ}\n    (hD : ∀ t, t ≤ S → ∀ ω, 0 < D t ω) (hT : ∀ ω, 0 < D T ω)\n    (hm : Measurable (D T)) (hi : Integrable (D T) Q) (hiS : Integrable (D S) Q)\n    (hp : ∀ t, t ≤ S → ∀ᵐ ω ∂Q, 0 < (Q[D T | 𝓕 t]) ω)\n    (hx : ∀ t, Integrable (fun ω ↦ D T ω * forwardLibor Q 𝓕 D S T δ t ω) Q) :\n    Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 (forwardMeasure Q fun ω ↦ 1 / D T ω) :=\n  MathFin.Contracts.martingale_forwardLibor hD hT hm hi hiS hp hx\n"
+      },
+      "metadata": {
+        "reference": "Brigo and Mercurio, Interest Rate Models, 2nd edition, chapter 6.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "ch. 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof of the single-period martingale property. MathFin.Contracts.martingale_forwardLibor identifies set integrals with a time-independent difference of discounted payments. BondModel.condExp_libor_forward identifies the conditional expectation of the caplet fixing. No lognormal law, multi-tenor construction or adjacent-measure drift is asserted.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFin.Models.Rates.Caplet and MathFin.Pricing.ForwardMeasure",
+          "note": "Developed for Huishu Xue using the existing discount-factor change of measure.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
       "id": "mf-hjm-vasicek-volatility-drift",
       "name": "HJM with Exponential Volatility: the Drift s^2 e^{-k(T-t)} B(T - t)",
       "description": "For an HJM model bundle M, a time t and an outcome omega, suppose the volatility is sigma(t, u) = s exp(-k (u - t)) for all u >= t with k nonzero, the drift alpha(t, .) is continuous in the maturity on [t, infinity), and the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 holds for all T >= t. Then alpha(t, T) = s^2 exp(-k (T - t)) B(T - t) for every T >= t, where B(tau) = (1 - exp(-k tau)) / k is the library's Vasicek affine coefficient vasicekBondB. The proof computes the integrated volatility sigma*(t, T) = s B(T - t) (starVol_of_exp_vol, in the module); the entry states the drift only. A deterministic consequence of the pointwise drift condition; it does not derive the Vasicek or Hull-White bond price from the HJM dynamics.",
