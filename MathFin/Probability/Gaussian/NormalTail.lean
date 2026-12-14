@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Pavel Gusev, Yang Ye
+Authors: Raphael Coelho, Pavel Gusev
 -/
 module
 
@@ -26,8 +26,6 @@ monotonicity of `φ` in `|x|`.
 * `Phi_neg_le_exp`: `Φ(−x) ≤ exp(−x²/2)` for `x ≥ 0`, the Chernoff bound for a standard normal.
 * `gaussianPDFReal_zero_one_le_one`: the standard normal density is at most `1`.
 * `gaussianPDFReal_zero_one_le_of_abs_le`: `φ(y) ≤ φ(x)` when `|x| ≤ |y|`.
-* `antitone_gaussianPDFReal_zero_one`: the standard normal density is antitone on `[0, ∞)`,
-  through the bound above.
 * `Phi_sub_le`: `Φ` is 1-Lipschitz, `Φ(y) − Φ(x) ≤ y − x` for `x ≤ y`.
 
 ## Tags
@@ -49,16 +47,6 @@ theorem tendsto_Phi_atBot : Tendsto Phi atBot (𝓝 0) :=
 /-- `Φ` tends to `1` at `+∞`. -/
 theorem tendsto_Phi_atTop : Tendsto Phi atTop (𝓝 1) :=
   cdf_gaussianReal_zero_one ▸ tendsto_cdf_atTop (gaussianReal 0 1)
-
-/-- The standard normal density is antitone on the nonnegative reals: it decreases away from
-its mode at the origin, through `gaussianPDFReal_zero_one_le_of_abs_le`. -/
-theorem antitone_gaussianPDFReal_zero_one :
-    AntitoneOn (gaussianPDFReal 0 1) (Set.Ici 0) := fun x hx y hy hxy ↦
-  gaussianPDFReal_zero_one_le_of_abs_le (by
-    have hx0 : |x| = x := abs_of_nonneg (Set.mem_Ici.1 hx)
-    have hy0 : |y| = y := abs_of_nonneg (Set.mem_Ici.1 hy)
-    rw [hx0, hy0]
-    exact abs_of_nonneg (le_trans (Set.mem_Ici.1 hx) hxy))
 
 /-- **The Mills bound**, in the form `−x·Φ(x) ≤ φ(x)`: the stop-loss value
 `𝔼[(Z + x)⁺] = φ(x) + x·Φ(x)` of a standard normal `Z` is nonnegative. -/

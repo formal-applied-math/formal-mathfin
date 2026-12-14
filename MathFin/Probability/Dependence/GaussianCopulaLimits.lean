@@ -69,8 +69,9 @@ private lemma gaussianPDFReal_one_add_le_one_sub_Phi {b : ℝ} (hb : 0 ≤ b) :
   have hge := setIntegral_ge_of_const_le (s := Ioc b (b + 1))
     (c := gaussianPDFReal 0 1 (b + 1)) measurableSet_Ioc
     (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
-    (fun z hz ↦ antitone_gaussianPDFReal_zero_one (Set.mem_Ici.2 (hb.trans (le_of_lt hz.1)))
-      (Set.mem_Ici.2 (by linarith)) hz.2)
+    (fun z hz ↦ gaussianPDFReal_zero_one_le_of_abs_le (by
+      rw [abs_of_nonneg (le_trans hb (le_of_lt hz.1)), abs_of_nonneg (by linarith)]
+      exact hz.2))
     ((continuous_gaussianPDFReal 0 1).integrableOn_Ioc)
   rw [hlen, one_smul] at hge
   have hbridge : (gaussianReal 0 1).real (Ioc b (b + 1))
@@ -302,9 +303,9 @@ private theorem tendsto_survival_quadrant_div {r : ℝ} (hr : 0 ≤ r) (hr2 : r 
       rw [Phi_neg b]
       exact gaussianPDFReal_one_add_le_one_sub_Phi hb0
     have hdens : gaussianPDFReal 0 1 ((1 + δ) * b) ≤ gaussianPDFReal 0 1 (b + 1) :=
-      antitone_gaussianPDFReal_zero_one
-        (Set.mem_Ici.2 (by linarith [hb]))
-        (Set.mem_Ici.2 (by linarith [hb0])) hMb1
+      gaussianPDFReal_zero_one_le_of_abs_le (by
+        rw [abs_of_nonneg (by linarith), abs_of_nonneg (by nlinarith [hb, hδb])]
+        exact hMb1)
     have hstep2 : Phi (-((1 + δ) * b)) / Phi (-b) ≤ 1 / ((1 + δ) * b) := by
       calc Phi (-((1 + δ) * b)) / Phi (-b)
           ≤ gaussianPDFReal 0 1 ((1 + δ) * b) / ((1 + δ) * b) / Phi (-b) :=
