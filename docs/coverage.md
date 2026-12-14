@@ -165,8 +165,8 @@ formula at the shifted strike (`price_cumDividendCall_eq_bsShiftedStrike`, by
 `price_europeanCall_constGirsanovMeasure`); and the escrowed model — the lognormal model at the
 spot reduced by the schedule's deterministic-market price — has expected terminal price
 `(S₀ − PV) e^{rT}`, exactly the dividend-adjusted forward
-(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts, post-merge: 1126 results, 1081
-proved in full (this entry is the +1 over main's 1125/1080). Not proved: no closed-form vanilla price under the discrete-dividend model
+(`escrowedTerminal_forward_eq_dividendAdjusted`). Corpus counts on this tree: 1126 results, 1081
+proved in full. Not proved: no closed-form vanilla price under the discrete-dividend model
 is claimed or compared (the piecewise-lognormal model has none; Healy 2021), the strike map's
 evaluated form needs the shifted strike positive, and the escrowed spot must be positive
 (`LognormalHyp`'s `S_0_pos`).
