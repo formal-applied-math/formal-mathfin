@@ -86,9 +86,18 @@ enters, so no hypothesis on `σ` is needed: inside the strip the decomposition
 theorem claims the strip only; it does not locate the full positivity region of the
 decomposition. -/
 theorem bsP_lt_intrinsic_of_deep_in_the_money {K r σ S : ℝ} {T : ℝ≥0}
-    (hK : 0 < K) (hr : 0 < r) (hT : 0 < (T : ℝ)) (hS : 0 < S)
+    (hr : 0 < r) (hT : 0 < (T : ℝ)) (hS : 0 < S)
     (hregion : S < K * (1 - Real.exp (-(r * T)))) :
     bsP K r σ S T < K - S := by
+  have hK : 0 < K := by
+    have hgap0 : 0 < 1 - Real.exp (-(r * T)) := by
+      have hexp : Real.exp (-(r * T)) < 1 :=
+        Real.exp_lt_one_iff.mpr (by linarith [mul_pos hr hT] : -(r * T) < 0)
+      linarith
+    have hprod : 0 < K * (1 - Real.exp (-(r * T))) := lt_trans hS hregion
+    by_contra hle
+    exact absurd hprod
+      (not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hle) hgap0.le))
   have hgap : 0 < 1 - Real.exp (-(r * T)) := by
     have hexp : Real.exp (-(r * T)) < 1 :=
       Real.exp_lt_one_iff.mpr (by linarith [mul_pos hr hT] : -(r * T) < 0)
@@ -233,7 +242,7 @@ theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
     exact price_europeanPut_constGirsanovMeasure (K := K) (T := T) (H := H) (m := m) (r := r)
       hW hWmeas hTH hS hK hσ hT
   have h1 := bsP_lt_intrinsic_of_deep_in_the_money (K := K) (r := r) (σ := σ) (S := S_0)
-    (T := T) hK hr hT hS hregion
+    (T := T) hr hT hS hregion
   have hSK : S_0 < K := by
     have hexp : (0 : ℝ) < Real.exp (-(r * T)) := Real.exp_pos _
     have hgap : 0 < 1 - Real.exp (-(r * T)) := by
