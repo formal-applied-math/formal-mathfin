@@ -65,7 +65,8 @@ future work.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 5, eq. (5.2) (known
-  income); ch. 15, "Dividends" (the escrowed substitution); ch. 21, the dividend tree.
+  income); ch. 15, "Dividends" (slide 31; the escrowed substitution); ch. 21, "Binomial Tree
+  for Stock Paying Known Dividends" (slide 16).
 * [J. Healy, *The Pricing of Vanilla Options with Cash Dividends as a Classic Vanilla Basket
   Option Problem*][Healy2021CashDividends], abstract (no exact closed-form formula), §2 (the
   piecewise-lognormal model), eq. (3) (the terminal value with the dividends compounded at the
@@ -98,7 +99,7 @@ not the dividends) is then `F = (S₀ − I)/DF`.
 
 The proof is `forward_price_from_no_arbitrage` at the spot `S₀ − I`. At `I = 0` it is the
 no-dividend forward. The coupon-income instantiation of the same reduction is
-`Rates.bondForwardPrice_from_no_arbitrage` (the coupon-stripped bond as the spot); this is the
+`bondForwardPrice_from_no_arbitrage` (the coupon-stripped bond as the spot); this is the
 equity-dividend one. -/
 theorem forward_price_dividends_from_no_arbitrage
     (s : Finset ι) (q : ι → ℝ) (S : ι → ℝ)
