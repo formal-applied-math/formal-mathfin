@@ -3226,9 +3226,9 @@
     "mf-discrete-dividend-forward": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 3.0,
-      "input_hash": "39c04f5d1e18ea97669d317ccabcdd151647e0d975af532fa613063f3f53dbc7",
-      "verified_at_commit": "c486bb3"
+      "elapsed_s": 5.0,
+      "input_hash": "8f3ed6667098e6343a579dc6f4b8b5aef2b9ec41e09454477e434ce5b7d99bb5",
+      "verified_at_commit": "d2495a6"
     },
     "mf-discrete-es-vs-tail-mean": {
       "benchmark_file": "risk_measures.json",
