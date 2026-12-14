@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFin.Models.ModelFree.CallPriceFunction
+public import MathFin.Models.ModelFree.Knots
 public import MathFin.Models.ModelFree.RoperConverse
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.RCLike.Basic
@@ -28,6 +29,9 @@ valuation formula with an additive linear term" — shortened in the Quantitativ
 Floc'h, arXiv:2004.08650: "two embedded non-linear minimizations", "not proven ... converges")
 names the shape of the pieces but does not reproduce the equations that pin them down. None of
 that is enough to transcribe faithfully, so this file does not attempt the `C²` scheme.
+The quoted dataset itself is the shared knot structure `MathFin.Knots` (`Knots.lean`), which
+the cubic spline (`CubicSplineSmile.lean`) consumes as well; the quote predicate and the
+knot-consuming theorems below are stated over it.
 
 **What is formalised instead.** The static no-arbitrage conditions Kahalé's interpolant must
 preserve — convexity in the strike (no butterfly arbitrage) and monotonicity (no vertical-spread
@@ -59,10 +63,11 @@ arbitrage-free continuation to all strikes need exist.
 
 * `piecewiseLinear K C n`: the piecewise-linear function through `(K 0, C 0), …, (K n, C n)`,
   defined by recursion on `n` (the number of segments).
-* `IsArbitrageFreeQuotes K C n`: the discrete no-arbitrage hypotheses on the quoted data —
-  `strikes_mono` (strictly increasing strikes), `prices_anti` (non-increasing prices, the
-  discrete no-vertical-spread-arbitrage condition), `no_butterfly` (non-decreasing secant
-  slopes, the discrete no-butterfly-arbitrage condition).
+* `IsArbitrageFreeQuotes q`: the discrete no-arbitrage hypotheses on the quotes carried by
+  the knots `q` — `prices_anti` (non-increasing prices, the discrete no-vertical-spread
+  arbitrage condition) and `no_butterfly` (non-decreasing secant slopes, the discrete
+  no-butterfly-arbitrage condition); the strikes' strict monotonicity is the knot
+  structure's own `node_mono`.
 
 ## Main results
 
@@ -111,17 +116,16 @@ noncomputable def piecewiseLinear (K C : ℕ → ℝ) : ℕ → ℝ → ℝ
       if x ≤ K (m + 1) then piecewiseLinear K C (m + 1) x
       else C (m + 1) + (C (m + 2) - C (m + 1)) / (K (m + 2) - K (m + 1)) * (x - K (m + 1))
 
-/-- The discrete no-static-arbitrage conditions on `n + 1` quoted (strike, price) pairs:
-strictly increasing strikes, non-increasing prices (no vertical-spread arbitrage), and
-non-decreasing secant slopes (no butterfly arbitrage). -/
-structure IsArbitrageFreeQuotes (K C : ℕ → ℝ) (n : ℕ) : Prop where
-  /-- Strikes are strictly increasing across the quoted range. -/
-  strikes_mono : StrictMonoOn K (Iic n)
+/-- The discrete no-static-arbitrage conditions on the quotes carried by the knots `q`:
+non-increasing prices (no vertical-spread arbitrage), and non-decreasing secant slopes (no
+butterfly arbitrage). The strikes' strict monotonicity is the knot structure's `node_mono`. -/
+structure IsArbitrageFreeQuotes {n : ℕ} (q : Knots n) : Prop where
   /-- Prices are non-increasing: no vertical call spread has a negative price. -/
-  prices_anti : AntitoneOn C (Iic n)
+  prices_anti : AntitoneOn q.value (Iic n)
   /-- Secant slopes are non-decreasing: no butterfly spread has a negative price. -/
   no_butterfly : ∀ i, i + 2 ≤ n →
-      (C (i + 1) - C i) / (K (i + 1) - K i) ≤ (C (i + 2) - C (i + 1)) / (K (i + 2) - K (i + 1))
+      (q.value (i + 1) - q.value i) / (q.node (i + 1) - q.node i) ≤
+        (q.value (i + 2) - q.value (i + 1)) / (q.node (i + 2) - q.node (i + 1))
 
 /-! ### Two generic gluing lemmas
 
@@ -194,9 +198,8 @@ lemma convexOn_glue {f : ℝ → ℝ} {a b c s : ℝ} (hab : a < b)
           rw [hay, haz, div_eq_iff (sub_ne_zero.mpr hyz.ne')]; ring
         rw [h3]; exact h2
 
-private lemma IsArbitrageFreeQuotes.restrict {K C : ℕ → ℝ} {n m : ℕ} (hmn : m ≤ n)
-    (h : IsArbitrageFreeQuotes K C n) : IsArbitrageFreeQuotes K C m where
-  strikes_mono := h.strikes_mono.mono (Iic_subset_Iic.2 hmn)
+private lemma IsArbitrageFreeQuotes.restrict {n m : ℕ} {q : Knots n} (hmn : m ≤ n)
+    (h : IsArbitrageFreeQuotes q) : IsArbitrageFreeQuotes (q.restrict hmn) where
   prices_anti := h.prices_anti.mono (Iic_subset_Iic.2 hmn)
   no_butterfly := fun i hi ↦ h.no_butterfly i (hi.trans hmn)
 
@@ -206,126 +209,143 @@ private lemma IsArbitrageFreeQuotes.restrict {K C : ℕ → ℝ} {n m : ℕ} (hm
 piecewise-linear interpolant through `n + 1` arbitrage-free quotes is convex and non-increasing
 on the quoted strike range, reproduces every quote exactly, and on each quoted interval literally
 *is* the straight line through its two endpoint quotes. -/
-private theorem piecewiseLinear_spec (K C : ℕ → ℝ) (n : ℕ) : 1 ≤ n →
-    IsArbitrageFreeQuotes K C n →
-      ConvexOn ℝ (Icc (K 0) (K n)) (piecewiseLinear K C n) ∧
-      AntitoneOn (piecewiseLinear K C n) (Icc (K 0) (K n)) ∧
-      (∀ i ≤ n, piecewiseLinear K C n (K i) = C i) ∧
-      (∀ i, i + 1 ≤ n → ∀ x ∈ Icc (K i) (K (i + 1)),
-        piecewiseLinear K C n x = C i + (C (i + 1) - C i) / (K (i + 1) - K i) * (x - K i)) := by
+private theorem piecewiseLinear_spec (n : ℕ) : 1 ≤ n → ∀ q : Knots n, IsArbitrageFreeQuotes q →
+      ConvexOn ℝ (Icc (q.node 0) (q.node n)) (piecewiseLinear q.node q.value n) ∧
+      AntitoneOn (piecewiseLinear q.node q.value n) (Icc (q.node 0) (q.node n)) ∧
+      (∀ i ≤ n, piecewiseLinear q.node q.value n (q.node i) = q.value i) ∧
+      (∀ i, i + 1 ≤ n → ∀ x ∈ Icc (q.node i) (q.node (i + 1)),
+        piecewiseLinear q.node q.value n x =
+          q.value i + (q.value (i + 1) - q.value i) / (q.node (i + 1) - q.node i) *
+            (x - q.node i)) := by
   induction n with
   | zero => omega
   | succ m ih =>
     match m, ih with
     | 0, _ =>
-      intro _ hq
-      have hK01 : K 0 < K 1 := hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) one_pos
-      have hC01 : C 1 ≤ C 0 := hq.prices_anti (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) one_pos.le
-      set sl : ℝ := (C 1 - C 0) / (K 1 - K 0) with hsl
+      intro _ q hq
+      have hK01 : q.node 0 < q.node 1 :=
+        q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) one_pos
+      have hC01 : q.value 1 ≤ q.value 0 :=
+        hq.prices_anti (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) one_pos.le
+      set sl : ℝ := (q.value 1 - q.value 0) / (q.node 1 - q.node 0) with hsl
       have hslnp : sl ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
-      have hconv : ConvexOn ℝ (Icc (K 0) (K 1)) (piecewiseLinear K C 1) := by
+      have hconv : ConvexOn ℝ (Icc (q.node 0) (q.node 1)) (piecewiseLinear q.node q.value 1) := by
         refine (((sl • LinearMap.id : ℝ →ₗ[ℝ] ℝ).convexOn (convex_Icc _ _)).add_const
-          (C 0 - sl * K 0)).congr fun x _ ↦ ?_
-        show sl • LinearMap.id x + (C 0 - sl * K 0) = C 0 + sl * (x - K 0)
+          (q.value 0 - sl * q.node 0)).congr fun x _ ↦ ?_
+        show sl • LinearMap.id x + (q.value 0 - sl * q.node 0) = q.value 0 + sl * (x - q.node 0)
         simp only [LinearMap.id_apply, smul_eq_mul]
         ring
-      have hanti : AntitoneOn (piecewiseLinear K C 1) (Icc (K 0) (K 1)) :=
-        (((monotone_id.add_const (-(K 0))).const_mul_of_nonpos hslnp).const_add (C 0)).antitoneOn _
-      have hd : K 1 - K 0 ≠ 0 := sub_ne_zero.mpr hK01.ne'
+      have hanti : AntitoneOn (piecewiseLinear q.node q.value 1) (Icc (q.node 0) (q.node 1)) :=
+        (((monotone_id.add_const (-(q.node 0))).const_mul_of_nonpos hslnp).const_add
+          (q.value 0)).antitoneOn _
+      have hd : q.node 1 - q.node 0 ≠ 0 := sub_ne_zero.mpr hK01.ne'
       refine ⟨hconv, hanti, ?_, ?_⟩
       · intro i hi
         rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
-        · show C 0 + sl * (K 0 - K 0) = C 0; ring
-        · show C 0 + sl * (K 1 - K 0) = C 1
+        · show q.value 0 + sl * (q.node 0 - q.node 0) = q.value 0; ring
+        · show q.value 0 + sl * (q.node 1 - q.node 0) = q.value 1
           rw [hsl, div_mul_cancel₀ _ hd]; ring
       · intro i hi x hx
         obtain rfl : i = 0 := by omega
-        show C 0 + sl * (x - K 0) = C 0 + (C 1 - C 0) / (K 1 - K 0) * (x - K 0)
+        show q.value 0 + sl * (x - q.node 0) =
+          q.value 0 + (q.value 1 - q.value 0) / (q.node 1 - q.node 0) * (x - q.node 0)
         rw [hsl]
     | (m' + 1), ih =>
-      intro _ hq
-      obtain ⟨hconv, hanti, hknot, hseg⟩ := ih (by omega) (hq.restrict (by omega))
-      have h0n : K 0 < K (m' + 1) :=
-        hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega)
-      have hKn : K (m' + 1) < K (m' + 2) :=
-        hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) (by omega)
-      have hCn : C (m' + 2) ≤ C (m' + 1) :=
+      intro _ q hq
+      obtain ⟨hconv, hanti, hknot, hseg⟩ := ih (by omega) (q.restrict (by omega))
+        (hq.restrict (by omega))
+      rw [Knots.node_restrict, Knots.value_restrict] at hconv hanti hknot hseg
+      have h0n : q.node 0 < q.node (m' + 1) :=
+        q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega)
+      have hKn : q.node (m' + 1) < q.node (m' + 2) :=
+        q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) (by omega)
+      have hCn : q.value (m' + 2) ≤ q.value (m' + 1) :=
         hq.prices_anti (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) (by omega)
-      set sl : ℝ := (C (m' + 2) - C (m' + 1)) / (K (m' + 2) - K (m' + 1)) with hsl
+      set sl : ℝ := (q.value (m' + 2) - q.value (m' + 1)) /
+        (q.node (m' + 2) - q.node (m' + 1)) with hsl
       have hslnp : sl ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
-      have hdef : ∀ x, piecewiseLinear K C (m' + 2) x =
-          if x ≤ K (m' + 1) then piecewiseLinear K C (m' + 1) x
-          else C (m' + 1) + sl * (x - K (m' + 1)) := fun x ↦ rfl
-      have hfb : piecewiseLinear K C (m' + 2) (K (m' + 1)) = C (m' + 1) := by
+      have hdef : ∀ x, piecewiseLinear q.node q.value (m' + 2) x =
+          if x ≤ q.node (m' + 1) then piecewiseLinear q.node q.value (m' + 1) x
+          else q.value (m' + 1) + sl * (x - q.node (m' + 1)) := fun x ↦ rfl
+      have hfb : piecewiseLinear q.node q.value (m' + 2) (q.node (m' + 1)) =
+          q.value (m' + 1) := by
         rw [hdef, ite_eq_left le_rfl]; exact hknot (m' + 1) le_rfl
-      have haffine (z : ℝ) (hz : z ∈ Icc (K (m' + 1)) (K (m' + 2))) :
-          piecewiseLinear K C (m' + 2) z = C (m' + 1) + sl * (z - K (m' + 1)) := by
+      have haffine (z : ℝ) (hz : z ∈ Icc (q.node (m' + 1)) (q.node (m' + 2))) :
+          piecewiseLinear q.node q.value (m' + 2) z =
+            q.value (m' + 1) + sl * (z - q.node (m' + 1)) := by
         rcases eq_or_lt_of_le hz.1 with hzn | hzn
         · rw [← hzn, hfb]; ring
         · rw [hdef, ite_eq_right (not_le.2 hzn)]
-      have heqOn_old : Set.EqOn (piecewiseLinear K C (m' + 1)) (piecewiseLinear K C (m' + 2))
-          (Icc (K 0) (K (m' + 1))) := fun x hx ↦ by rw [hdef, ite_eq_left hx.2]
-      have hconv' : ConvexOn ℝ (Icc (K 0) (K (m' + 1))) (piecewiseLinear K C (m' + 2)) :=
+      have heqOn_old : Set.EqOn (piecewiseLinear q.node q.value (m' + 1))
+          (piecewiseLinear q.node q.value (m' + 2))
+          (Icc (q.node 0) (q.node (m' + 1))) := fun x hx ↦ by rw [hdef, ite_eq_left hx.2]
+      have hconv' : ConvexOn ℝ (Icc (q.node 0) (q.node (m' + 1)))
+          (piecewiseLinear q.node q.value (m' + 2)) :=
         hconv.congr heqOn_old
-      have hanti' : AntitoneOn (piecewiseLinear K C (m' + 2)) (Icc (K 0) (K (m' + 1))) :=
+      have hanti' : AntitoneOn (piecewiseLinear q.node q.value (m' + 2))
+          (Icc (q.node 0) (q.node (m' + 1))) :=
         hanti.congr heqOn_old
-      have hjump_glue (y : ℝ) (hy : y ∈ Ico (K 0) (K (m' + 1))) :
-          (piecewiseLinear K C (m' + 2) (K (m' + 1)) - piecewiseLinear K C (m' + 2) y) /
-            (K (m' + 1) - y) ≤ sl := by
+      have hjump_glue (y : ℝ) (hy : y ∈ Ico (q.node 0) (q.node (m' + 1))) :
+          (piecewiseLinear q.node q.value (m' + 2) (q.node (m' + 1)) -
+            piecewiseLinear q.node q.value (m' + 2) y) /
+            (q.node (m' + 1) - y) ≤ sl := by
         rw [hfb, ← heqOn_old ⟨hy.1, hy.2.le⟩]
-        have hKmm1 : K m' < K (m' + 1) :=
-          hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega)
-        by_cases hcase : K m' ≤ y
-        · -- y ∈ [K m', K (m'+1)): the IH's own last piece is affine, so the secant is exactly
+        have hKmm1 : q.node m' < q.node (m' + 1) :=
+          q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega)
+        by_cases hcase : q.node m' ≤ y
+        · -- y in the IH's own last piece: that piece is affine, so the secant is exactly
           -- the discrete slope between the last two knots, which no_butterfly bounds by `sl`
           have heq := hseg m' (by omega) y ⟨hcase, hy.2.le⟩
           have hbf := hq.no_butterfly m' (by omega)
-          have hy' : (0 : ℝ) < K (m' + 1) - y := by linarith [hy.2]
-          have hkey : (C (m' + 1) - piecewiseLinear K C (m' + 1) y) / (K (m' + 1) - y) =
-              (C (m' + 1) - C m') / (K (m' + 1) - K m') := by
+          have hy' : (0 : ℝ) < q.node (m' + 1) - y := by linarith [hy.2]
+          have hkey : (q.value (m' + 1) - piecewiseLinear q.node q.value (m' + 1) y) /
+              (q.node (m' + 1) - y) =
+              (q.value (m' + 1) - q.value m') / (q.node (m' + 1) - q.node m') := by
             rw [heq]; field_simp [hy'.ne', (sub_pos.2 hKmm1).ne']; ring
           rw [hkey]; exact hbf
-        · -- y < K m': the IH's convexity gives the secant bound via its own last secant
-          replace hcase : y < K m' := not_le.mp hcase
-          have hmem : y ∈ Icc (K 0) (K (m' + 1)) := ⟨hy.1, hy.2.le⟩
-          have hnmem : K (m' + 1) ∈ Icc (K 0) (K (m' + 1)) :=
-            ⟨(hq.strikes_mono.monotoneOn (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega))
+        · -- y before the IH's last knot: the IH's convexity gives the secant bound
+          replace hcase : y < q.node m' := not_le.mp hcase
+          have hmem : y ∈ Icc (q.node 0) (q.node (m' + 1)) := ⟨hy.1, hy.2.le⟩
+          have hnmem : q.node (m' + 1) ∈ Icc (q.node 0) (q.node (m' + 1)) :=
+            ⟨(q.node_mono.monotoneOn (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega))
               (by omega : (0 : ℕ) ≤ m' + 1)), le_rfl⟩
           have h1 := hconv.secant_mono_aux3 hmem hnmem hcase hKmm1
-          have h2 : (piecewiseLinear K C (m' + 1) (K (m' + 1)) -
-              piecewiseLinear K C (m' + 1) (K m')) / (K (m' + 1) - K m') ≤ sl := by
+          have h2 : (piecewiseLinear q.node q.value (m' + 1) (q.node (m' + 1)) -
+              piecewiseLinear q.node q.value (m' + 1) (q.node m')) /
+              (q.node (m' + 1) - q.node m') ≤ sl := by
             rw [hknot (m' + 1) le_rfl, hknot m' (by omega)]
             exact hq.no_butterfly m' (by omega)
           rw [← hknot (m' + 1) le_rfl]
           exact h1.trans h2
-      have haffine_glue : ∀ z ∈ Icc (K (m' + 1)) (K (m' + 2)),
-          piecewiseLinear K C (m' + 2) z =
-            piecewiseLinear K C (m' + 2) (K (m' + 1)) + sl * (z - K (m' + 1)) :=
+      have haffine_glue : ∀ z ∈ Icc (q.node (m' + 1)) (q.node (m' + 2)),
+          piecewiseLinear q.node q.value (m' + 2) z =
+            piecewiseLinear q.node q.value (m' + 2) (q.node (m' + 1)) +
+              sl * (z - q.node (m' + 1)) :=
         fun z hz ↦ (haffine z hz).trans (by rw [hfb])
       refine ⟨?_, ?_, ?_, ?_⟩
       · exact convexOn_glue h0n hconv' hjump_glue haffine_glue
-      · have hright_anti : AntitoneOn (piecewiseLinear K C (m' + 2))
-            (Icc (K (m' + 1)) (K (m' + 2))) :=
-          (((monotone_id.add_const (-(K (m' + 1)))).const_mul_of_nonpos hslnp).const_add
-            (C (m' + 1))).antitoneOn _ |>.congr (fun z hz ↦ (haffine z hz).symm)
+      · have hright_anti : AntitoneOn (piecewiseLinear q.node q.value (m' + 2))
+            (Icc (q.node (m' + 1)) (q.node (m' + 2))) :=
+          (((monotone_id.add_const (-(q.node (m' + 1)))).const_mul_of_nonpos hslnp).const_add
+            (q.value (m' + 1))).antitoneOn _ |>.congr (fun z hz ↦ (haffine z hz).symm)
         rw [← Icc_union_Icc_eq_Icc h0n.le hKn.le]
         exact hanti'.union_right hright_anti (isGreatest_Icc h0n.le) (isLeast_Icc hKn.le)
       · intro i hi
         rcases Nat.lt_or_ge i (m' + 2) with hi' | hi'
         · have hi'' : i ≤ m' + 1 := by omega
-          rw [hdef, ite_eq_left (hq.strikes_mono.monotoneOn (mem_Iic.2 (by omega))
-            (mem_Iic.2 (by omega)) hi'')]
+          rw [hdef, ite_eq_left (q.node_mono.monotoneOn (mem_Iic.2 (by omega))
+            (mem_Iic.2 (by omega)) (by omega))]
           exact hknot i hi''
         · have hieq : i = m' + 2 := by omega
           subst hieq
           rw [hdef, ite_eq_right (not_le.2 hKn), hsl]
-          have hd : K (m' + 2) - K (m' + 1) ≠ 0 := sub_ne_zero.mpr hKn.ne'
+          have hd : q.node (m' + 2) - q.node (m' + 1) ≠ 0 := sub_ne_zero.mpr hKn.ne'
           field_simp
           ring
       · intro i hi x hx
         rcases Nat.lt_or_ge (i + 1) (m' + 2) with hi' | hi'
-        · have hxle : x ≤ K (m' + 1) := hx.2.trans
-            (hq.strikes_mono.monotoneOn (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
+        · have hxle : x ≤ q.node (m' + 1) := hx.2.trans
+            (q.node_mono.monotoneOn (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
           rw [hdef, ite_eq_left hxle]
           exact hseg i (by omega) x hx
         · have hieq : i = m' + 1 := by omega
@@ -337,30 +357,33 @@ private theorem piecewiseLinear_spec (K C : ℕ → ℝ) (n : ℕ) : 1 ≤ n →
 /-- **A finite arbitrage-free smile admits a piecewise-linear arbitrage-free interpolant.**
 The piecewise-linear function through `n + 1` quoted call prices that are themselves free of
 static arbitrage is convex (no butterfly arbitrage) on the whole quoted strike range. -/
-theorem convexOn_piecewiseLinear (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) : ConvexOn ℝ (Icc (K 0) (K n)) (piecewiseLinear K C n) :=
-  (piecewiseLinear_spec K C n hn hq).1
+theorem convexOn_piecewiseLinear {n : ℕ} (hn : 1 ≤ n) {q : Knots n}
+    (hq : IsArbitrageFreeQuotes q) :
+    ConvexOn ℝ (Icc (q.node 0) (q.node n)) (piecewiseLinear q.node q.value n) :=
+  (piecewiseLinear_spec n hn q hq).1
 
 /-- The interpolant is also non-increasing (no vertical-spread arbitrage) on the whole quoted
 strike range. -/
-theorem antitoneOn_piecewiseLinear (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) : AntitoneOn (piecewiseLinear K C n) (Icc (K 0) (K n)) :=
-  (piecewiseLinear_spec K C n hn hq).2.1
+theorem antitoneOn_piecewiseLinear {n : ℕ} (hn : 1 ≤ n) {q : Knots n}
+    (hq : IsArbitrageFreeQuotes q) :
+    AntitoneOn (piecewiseLinear q.node q.value n) (Icc (q.node 0) (q.node n)) :=
+  (piecewiseLinear_spec n hn q hq).2.1
 
 /-- The interpolant reproduces every quoted price exactly. -/
-theorem piecewiseLinear_eq_knot (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) {i : ℕ} (hi : i ≤ n) :
-    piecewiseLinear K C n (K i) = C i :=
-  (piecewiseLinear_spec K C n hn hq).2.2.1 i hi
+theorem piecewiseLinear_eq_knot {n : ℕ} (hn : 1 ≤ n) {q : Knots n}
+    (hq : IsArbitrageFreeQuotes q) {i : ℕ} (hi : i ≤ n) :
+    piecewiseLinear q.node q.value n (q.node i) = q.value i :=
+  (piecewiseLinear_spec n hn q hq).2.2.1 i hi
 
 /-- On each quoted interval the interpolant *is* the straight line through its two endpoint
 quotes — it is genuinely the piecewise-linear interpolant, not merely some convex, antitone
 function agreeing with the data at the knots. -/
-theorem piecewiseLinear_eq_segment (K C : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) {i : ℕ} (hi : i + 1 ≤ n) {x : ℝ}
-    (hx : x ∈ Icc (K i) (K (i + 1))) :
-    piecewiseLinear K C n x = C i + (C (i + 1) - C i) / (K (i + 1) - K i) * (x - K i) :=
-  (piecewiseLinear_spec K C n hn hq).2.2.2 i hi x hx
+theorem piecewiseLinear_eq_segment {n : ℕ} (hn : 1 ≤ n) {q : Knots n}
+    (hq : IsArbitrageFreeQuotes q) {i : ℕ} (hi : i + 1 ≤ n) {x : ℝ}
+    (hx : x ∈ Icc (q.node i) (q.node (i + 1))) :
+    piecewiseLinear q.node q.value n x =
+      q.value i + (q.value (i + 1) - q.value i) / (q.node (i + 1) - q.node i) * (x - q.node i) :=
+  (piecewiseLinear_spec n hn q hq).2.2.2 i hi x hx
 
 /-! ### The bridge to the continuous no-arbitrage conditions
 
@@ -369,18 +392,21 @@ price function (`IsNormalizedCallPrice`, Roper's Theorem 2.1) leaves on any fini
 positive, increasing strikes satisfies it. Real market quotes sampled from such a surface
 automatically satisfy the hypotheses this file's interpolant needs. -/
 
-/-- Sampling a normalised (arbitrage-free) call price function at finitely many positive,
-increasing strikes produces arbitrage-free quotes. -/
+/-- Sampling a normalised (arbitrage-free) call price function at the nodes of a knot
+structure produces arbitrage-free quotes: if the quoted values are the samples of `Cc` at
+the nodes on the quoted range and the nodes are positive, the quotes are arbitrage-free. -/
 theorem isArbitrageFreeQuotes_of_isNormalizedCallPrice {Cc : ℝ → ℝ} (hCc : IsNormalizedCallPrice Cc)
-    {K : ℕ → ℝ} {n : ℕ} (hK : StrictMonoOn K (Iic n)) (hKpos : ∀ i ≤ n, 0 < K i) :
-    IsArbitrageFreeQuotes K (Cc ∘ K) n where
-  strikes_mono := hK
-  prices_anti := fun i hi j hj hij ↦
-    hCc.antitoneOn (hKpos i hi) (hKpos j hj) (hK.monotoneOn hi hj hij)
-  no_butterfly := fun i hi ↦
-    hCc.convexOn.slope_mono_adjacent (hKpos i (by omega)) (hKpos (i + 2) hi)
-      (hK (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
-      (hK (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
+    {n : ℕ} (q : Knots n) (hKpos : ∀ i ≤ n, 0 < q.node i)
+    (hv : ∀ i ≤ n, q.value i = Cc (q.node i)) :
+    IsArbitrageFreeQuotes q where
+  prices_anti := fun i hi j hj hij ↦ by
+    rw [hv i hi, hv j hj]
+    exact hCc.antitoneOn (hKpos i hi) (hKpos j hj) (q.node_mono.monotoneOn hi hj hij)
+  no_butterfly := fun i hi ↦ by
+    rw [hv i (by omega), hv (i + 1) (by omega), hv (i + 2) hi]
+    exact hCc.convexOn.slope_mono_adjacent (hKpos i (by omega)) (hKpos (i + 2) hi)
+      (q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
+      (q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 (by omega)) (by omega))
 
 /-! ### From arbitrage-free quotes to a market
 
@@ -390,43 +416,43 @@ call prices of a market: the piecewise-linear interpolant, continued by `0` beyo
 is a normalised call price function, and Roper's converse
 (`exists_market_of_isNormalizedCallPrice`) realises it. -/
 
-/-- The piecewise-linear interpolant through `n + 1` quotes, continued by `0` beyond the last
-strike `K n`: the candidate call price function on `(0, ∞)`. -/
-noncomputable def callPriceExtension (K C : ℕ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
-  if x ≤ K n then piecewiseLinear K C n x else 0
+/-- The piecewise-linear interpolant through the `n + 1` quotes carried by `q`, continued by
+`0` beyond the last node `q.node n`: the candidate call price function on `(0, ∞)`. -/
+noncomputable def callPriceExtension {n : ℕ} (q : Knots n) (x : ℝ) : ℝ :=
+  if x ≤ q.node n then piecewiseLinear q.node q.value n x else 0
 
 /-- **Arbitrage-free quotes that reach both ends of the call price function extend to a
-normalised call price function.** The quotes are arbitrage-free (`IsArbitrageFreeQuotes`), start
-at the forward `1` at strike `0`, end at the worthless call `0`, and lie above intrinsic value
-(`max (1 - K i) 0 ≤ C i`). Then the piecewise-linear interpolant continued by `0` is
-`IsNormalizedCallPrice`. -/
-theorem isNormalizedCallPrice_callPriceExtension {K C : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) (h0 : K 0 = 0) (hC0 : C 0 = 1) (hCn : C n = 0)
-    (hint : ∀ i ≤ n, max (1 - K i) 0 ≤ C i) :
-    IsNormalizedCallPrice (callPriceExtension K C n) := by
-  set f := piecewiseLinear K C n with hf
-  set E := callPriceExtension K C n with hE
-  have hK0n : K 0 < K n :=
-    hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) (by omega)
-  have hK01 : K 0 < K 1 :=
-    hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 hn) one_pos
-  have hK1n : K 1 ≤ K n :=
-    hq.strikes_mono.monotoneOn (mem_Iic.2 hn) (mem_Iic.2 le_rfl) hn
-  have hEf : ∀ x ∈ Icc (K 0) (K n), E x = f x := fun x hx ↦ ite_eq_left hx.2
-  have hEgt : ∀ x, K n < x → E x = 0 := fun x hx ↦ ite_eq_right (not_le.2 hx)
-  have hfK : ∀ {i : ℕ}, i ≤ n → f (K i) = C i := fun hi ↦
-    piecewiseLinear_eq_knot K C hn hq hi
-  have hEn : E (K n) = 0 := by rw [hEf _ ⟨hK0n.le, le_rfl⟩, hfK le_rfl, hCn]
-  have hE0 : E (K 0) = 1 := by rw [hEf _ ⟨le_rfl, hK0n.le⟩, hfK (Nat.zero_le _), hC0]
-  have hanti := antitoneOn_piecewiseLinear K C hn hq
-  have hconv : ConvexOn ℝ (Icc (K 0) (K n)) E :=
-    (convexOn_piecewiseLinear K C hn hq).congr fun x hx ↦ (hEf x hx).symm
-  have hEnonneg (x : ℝ) (hx0 : K 0 ≤ x) : 0 ≤ E x := by
-    by_cases hx : x ≤ K n
+normalised call price function.** The quotes are arbitrage-free (`IsArbitrageFreeQuotes`),
+start at the forward `1` at strike `0`, end at the worthless call `0`, and lie above
+intrinsic value (`max (1 - q.node i) 0 ≤ q.value i`). Then the piecewise-linear interpolant
+continued by `0` is `IsNormalizedCallPrice`. -/
+theorem isNormalizedCallPrice_callPriceExtension {n : ℕ} (hn : 1 ≤ n) {q : Knots n}
+    (hq : IsArbitrageFreeQuotes q) (h0 : q.node 0 = 0) (hC0 : q.value 0 = 1)
+    (hCn : q.value n = 0) (hint : ∀ i ≤ n, max (1 - q.node i) 0 ≤ q.value i) :
+    IsNormalizedCallPrice (callPriceExtension q) := by
+  set f := piecewiseLinear q.node q.value n with hf
+  set E := callPriceExtension q with hE
+  have hK0n : q.node 0 < q.node n :=
+    q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 le_rfl) (by omega)
+  have hK01 : q.node 0 < q.node 1 :=
+    q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 hn) one_pos
+  have hK1n : q.node 1 ≤ q.node n :=
+    q.node_mono.monotoneOn (mem_Iic.2 hn) (mem_Iic.2 le_rfl) hn
+  have hEf : ∀ x ∈ Icc (q.node 0) (q.node n), E x = f x := fun x hx ↦ ite_eq_left hx.2
+  have hEgt : ∀ x, q.node n < x → E x = 0 := fun x hx ↦ ite_eq_right (not_le.2 hx)
+  have hfK : ∀ {i : ℕ}, i ≤ n → f (q.node i) = q.value i := fun hi ↦
+    piecewiseLinear_eq_knot hn hq hi
+  have hEn : E (q.node n) = 0 := by rw [hEf _ ⟨hK0n.le, le_rfl⟩, hfK le_rfl, hCn]
+  have hE0 : E (q.node 0) = 1 := by rw [hEf _ ⟨le_rfl, hK0n.le⟩, hfK (Nat.zero_le _), hC0]
+  have hanti := antitoneOn_piecewiseLinear hn hq
+  have hconv : ConvexOn ℝ (Icc (q.node 0) (q.node n)) E :=
+    (convexOn_piecewiseLinear hn hq).congr fun x hx ↦ (hEf x hx).symm
+  have hEnonneg (x : ℝ) (hx0 : q.node 0 ≤ x) : 0 ≤ E x := by
+    by_cases hx : x ≤ q.node n
     · rw [hEf x ⟨hx0, hx⟩, ← hCn, ← hfK le_rfl]
       exact hanti ⟨hx0, hx⟩ ⟨hK0n.le, le_rfl⟩ hx
     · rw [hEgt x (not_le.1 hx)]
-  have hglue : ∀ c, ConvexOn ℝ (Icc (K 0) c) E := fun c ↦
+  have hglue : ∀ c, ConvexOn ℝ (Icc (q.node 0) c) E := fun c ↦
     convexOn_glue (s := 0) hK0n hconv
       (fun y hy ↦ by
         rw [hEn]
@@ -438,33 +464,34 @@ theorem isNormalizedCallPrice_callPriceExtension {K C : ℕ → ℝ} {n : ℕ} (
         · rw [hEgt z hz', hEn]; simp)
   have hconvI : ConvexOn ℝ (Ioi 0) E := by
     refine ⟨convex_Ioi 0, fun x hx y hy a b ha hb hab ↦ ?_⟩
-    exact (hglue (max x (max y (K n)))).2 ⟨h0 ▸ hx.le, le_max_left _ _⟩
+    exact (hglue (max x (max y (q.node n)))).2 ⟨h0 ▸ hx.le, le_max_left _ _⟩
       ⟨h0 ▸ hy.le, (le_max_left _ _).trans (le_max_right _ _)⟩ ha hb hab
   have hup (x : ℝ) (hx : x ∈ Ioi (0 : ℝ)) : E x ≤ 1 := by
-    have hx0 : K 0 ≤ x := h0 ▸ hx.le
-    by_cases hxn : x ≤ K n
+    have hx0 : q.node 0 ≤ x := h0 ▸ hx.le
+    by_cases hxn : x ≤ q.node n
     · rw [hEf x ⟨hx0, hxn⟩, ← hC0, ← hfK (Nat.zero_le _)]
       exact hanti ⟨le_rfl, hK0n.le⟩ ⟨hx0, hxn⟩ hx0
     · rw [hEgt x (not_le.1 hxn)]; exact zero_le_one
   -- the first slope is at least `-1`: the first quote lies above intrinsic value
-  have hslope : -1 ≤ (C 1 - 1) / K 1 := by
+  have hslope : -1 ≤ (q.value 1 - 1) / q.node 1 := by
     rw [le_div_iff₀ (h0 ▸ hK01)]
     have := (le_max_left _ _).trans (hint 1 hn)
     linarith
   have hlow (x : ℝ) (hx : x ∈ Ioi (0 : ℝ)) : max (1 - x) 0 ≤ E x := by
-    have hx0 : K 0 ≤ x := h0 ▸ hx.le
+    have hx0 : q.node 0 ≤ x := h0 ▸ hx.le
     refine max_le ?_ (hEnonneg x hx0)
-    by_cases hxn : x ≤ K n
-    · by_cases hx1 : x ≤ K 1
+    by_cases hxn : x ≤ q.node n
+    · by_cases hx1 : x ≤ q.node 1
       · rw [hEf x ⟨hx0, hxn⟩, hf,
-          piecewiseLinear_eq_segment K C hn hq (i := 0) hn ⟨hx0, hx1⟩]
-        show 1 - x ≤ C 0 + (C 1 - C 0) / (K 1 - K 0) * (x - K 0)
+          piecewiseLinear_eq_segment hn hq (i := 0) hn ⟨hx0, hx1⟩]
+        show 1 - x ≤
+          q.value 0 + (q.value 1 - q.value 0) / (q.node 1 - q.node 0) * (x - q.node 0)
         rw [hC0, h0, sub_zero, sub_zero]
         linarith [mul_le_mul_of_nonneg_right hslope hx.le]
       · replace hx1 := not_le.1 hx1
-        have hsec := hconv.secant_mono (a := K 0) ⟨le_rfl, hK0n.le⟩ (x := K 1)
+        have hsec := hconv.secant_mono (a := q.node 0) ⟨le_rfl, hK0n.le⟩ (x := q.node 1)
           ⟨hK01.le, hK1n⟩ (y := x) ⟨hx0, hxn⟩ hK01.ne' (by rw [h0]; exact hx.ne') hx1.le
-        have hE1 : E (K 1) = C 1 := by rw [hEf _ ⟨hK01.le, hK1n⟩, hfK hn]
+        have hE1 : E (q.node 1) = q.value 1 := by rw [hEf _ ⟨hK01.le, hK1n⟩, hfK hn]
         rw [hE1, hE0, h0, sub_zero, sub_zero] at hsec
         have h2 := hslope.trans hsec
         rw [le_div_iff₀ hx] at h2
@@ -475,26 +502,26 @@ theorem isNormalizedCallPrice_callPriceExtension {K C : ℕ → ℝ} {n : ℕ} (
       linarith [not_le.1 hxn]
   exact IsNormalizedCallPrice.of_convexOn hconvI hlow hup
     (tendsto_const_nhds.congr' (by
-      filter_upwards [eventually_gt_atTop (K n)] with x hx using (hEgt x hx).symm))
+      filter_upwards [eventually_gt_atTop (q.node n)] with x hx using (hEgt x hx).symm))
 
-/-- **Arbitrage-free quotes are the call prices of a market.** Arbitrage-free quotes that start
-at the forward `1` at strike `0`, end at the worthless call `0` and lie above intrinsic value are
-the call prices, at the quoted strikes, of a market with unit numéraire, a nonnegative asset of
-forward one and a pricing measure. By Roper's converse, applied to the piecewise-linear
-interpolant continued by `0` (`isNormalizedCallPrice_callPriceExtension`). -/
-theorem exists_market_of_isArbitrageFreeQuotes {K C : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n)
-    (hq : IsArbitrageFreeQuotes K C n) (h0 : K 0 = 0) (hC0 : C 0 = 1) (hCn : C n = 0)
-    (hint : ∀ i ≤ n, max (1 - K i) 0 ≤ C i) :
+/-- **Arbitrage-free quotes are the call prices of a market.** Arbitrage-free quotes that
+start at the forward `1` at strike `0`, end at the worthless call `0` and lie above intrinsic
+value are the call prices, at the quoted nodes, of a market with unit numéraire, a
+nonnegative asset of forward one and a pricing measure. By Roper's converse, applied to the
+piecewise-linear interpolant continued by `0` (`isNormalizedCallPrice_callPriceExtension`). -/
+theorem exists_market_of_isArbitrageFreeQuotes {n : ℕ} {q : Knots n} (hn : 1 ≤ n)
+    (hq : IsArbitrageFreeQuotes q) (h0 : q.node 0 = 0) (hC0 : q.value 0 = 1)
+    (hCn : q.value n = 0) (hint : ∀ i ≤ n, max (1 - q.node i) 0 ≤ q.value i) :
     ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧
-      ∀ i, 1 ≤ i → i ≤ n → M.price Q (europeanCall (K i) 1) = C i := by
+      ∀ i, 1 ≤ i → i ≤ n → M.price Q (europeanCall (q.node i) 1) = q.value i := by
   obtain ⟨M, Q, hnum, hasset, hQ, hfwd, hcall⟩ :=
     exists_market_of_isNormalizedCallPrice
       (isNormalizedCallPrice_callPriceExtension hn hq h0 hC0 hCn hint)
   refine ⟨M, Q, hnum, hasset, hQ, hfwd, fun i hi1 hin ↦ ?_⟩
-  have hKi : 0 < K i := h0 ▸ hq.strikes_mono (mem_Iic.2 (by omega)) (mem_Iic.2 hin) hi1
-  rw [hcall _ hKi, callPriceExtension, ite_eq_left (hq.strikes_mono.monotoneOn (mem_Iic.2 hin)
-    (mem_Iic.2 le_rfl) hin), piecewiseLinear_eq_knot K C hn hq hin]
+  have hKi : 0 < q.node i := h0 ▸ q.node_mono (mem_Iic.2 (by omega)) (mem_Iic.2 hin) hi1
+  rw [hcall _ hKi, callPriceExtension, ite_eq_left (q.node_mono.monotoneOn (mem_Iic.2 hin)
+    (mem_Iic.2 le_rfl) hin), piecewiseLinear_eq_knot hn hq hin]
 
 end MathFin

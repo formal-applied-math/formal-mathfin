@@ -6,6 +6,7 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFin.Probability.Gaussian.StandardNormal
+public import MathFin.Probability.Laws.MonteCarlo
 public import MathFin.Models.BlackScholes.Put
 public import MathFin.Models.BlackScholes.PutGreeks
 public import Mathlib.Algebra.Order.Star.Real
@@ -61,9 +62,8 @@ and multi-dimensional closed forms are future layers.
 
 * `payoff`: the discounted European put payoff `e^{−rT} · max(K − S_T(z), 0)` as a function of the
   standard-normal draw `z`.
-* `sampleMean`: the sample mean of `n` payoffs `H (Z i)` of standard-normal draws, with its strong
-  law (`sampleMean_tendsto_ae`) and CLT (`sampleMean_clt`) for any measurable payoff `H`.
-* `estimator`: the Monte Carlo estimator, the sample mean of `n` discounted put payoffs.
+* `estimator`: the Monte Carlo estimator, the sample mean (`MathFin.MonteCarlo.sampleMean`, of
+  `Probability/Laws/MonteCarlo.lean`) of `n` discounted put payoffs.
 * `mcCallPayoff`: the discounted European call payoff `e^{−rT} · max(S_T(z) − K, 0)`.
 * `mcCallMean`: the Monte Carlo estimator for the call, the sample mean of `n` discounted call
   payoffs.
@@ -132,11 +132,13 @@ Canonical ensemble:
   call estimators to `bsP K r σ S₀ T` and `bsV K r σ S₀ T`;
 * `mc_call_clt_canonical` — `√n·(mcCallMean n − bsV) ⇒ 𝓝(0, Var(C))` on that space.
 
-Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the law transfer
-through the payoff map is the payoff-generic `identDistrib_comp_of_hasLaw`; the general facts they
-rest on, the integral-linearity workhorse
-`setIntegral_const_mul_sub_const_mul_add_const_mul`, the estimator algebra
-`inv_sqrt_mul_sub_eq` and `aestronglyMeasurable_comp_of_hasLaw`, are public.
+Supporting lemmas (nonnegativity and measurability of the payoffs) are `private`; the general
+facts they rest on, the integral-linearity workhorse
+`setIntegral_const_mul_sub_const_mul_add_const_mul` and `aestronglyMeasurable_comp_of_hasLaw`, are
+public. The strong law and CLT themselves are the payoff- and draw-generic
+`MathFin.MonteCarlo.sampleMean_tendsto_ae`, `sampleMean_clt_library` and `sampleMean_clt`
+(`Probability/Laws/MonteCarlo.lean`); this module reads them at the standard normal draw
+(`HasLaw.identDistrib` supplies the identical distribution).
 
 ## References
 
@@ -186,89 +188,6 @@ theorem payoff_le {S_0 K : ℝ} (hS_0 : 0 < S_0) (hK : 0 ≤ K) (r σ T z : ℝ)
 private lemma measurable_payoff (S_0 K r σ T : ℝ) : Measurable (payoff S_0 K r σ T) := by
   unfold payoff bsTerminal
   fun_prop
-
-section SampleMean
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {Z : ℕ → Ω → ℝ} {H : ℝ → ℝ}
-
-/-- **The Monte Carlo sample mean**: the average of `n` payoffs `H (Z i)` of the draws `Z i`. The
-put estimator (`estimator`) and the call estimator (`mcCallMean`) are its instances at their
-discounted payoffs. -/
-noncomputable def sampleMean (H : ℝ → ℝ) (Z : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
-  (∑ i ∈ Finset.range n, H (Z i ω)) / (n : ℝ)
-
-omit [IsProbabilityMeasure μ] in
-/-- **The sampled payoffs are identically distributed**: the draws are standard normal and `H` is
-measurable, so every `H (Z i)` has the same pushforward law. -/
-theorem identDistrib_comp_of_hasLaw (hH : Measurable H)
-    (hlaw : ∀ i : ℕ, HasLaw (Z i) (gaussianReal 0 1) μ) (i : ℕ) :
-    IdentDistrib (fun ω ↦ H (Z i ω)) (fun ω ↦ H (Z 0 ω)) μ μ :=
-  let hHlaw : HasLaw H ((gaussianReal 0 1).map H) (gaussianReal 0 1) := ⟨hH.aemeasurable, rfl⟩
-  (hHlaw.comp (hlaw i)).identDistrib (hHlaw.comp (hlaw 0))
-
-omit [IsProbabilityMeasure μ] in
-/-- **Monte Carlo consistency, for any payoff** (strong law, Etemadi pairwise form): under only
-pairwise independence of the standard-normal ensemble, the sample mean of an integrable payoff
-`H (Z i)` converges almost surely to its mean. Antithetic pairs, being dependent, are not
-covered. -/
-theorem sampleMean_tendsto_ae (hH : Measurable H) (hint : Integrable (fun ω ↦ H (Z 0 ω)) μ)
-    (hlaw : ∀ i : ℕ, HasLaw (Z i) (gaussianReal 0 1) μ)
-    (hindep : _root_.Pairwise ((· ⟂ᵢ[μ] ·) on Z)) :
-    ∀ᵐ ω ∂μ, Tendsto (fun n ↦ sampleMean H Z n ω) atTop (𝓝 (∫ ω', H (Z 0 ω') ∂μ)) := by
-  have hslln := strong_law_ae_real
-    (X := fun i ↦ fun ω ↦ H (Z i ω)) hint
-    (fun i j hij ↦ (hindep hij).comp hH hH) (fun i ↦ identDistrib_comp_of_hasLaw hH hlaw i)
-  filter_upwards [hslln] with ω hω
-  exact hω.congr fun _ ↦ rfl
-
-/-- **Monte Carlo error bars, for any payoff** — the library-form CLT:
-`(√n)⁻¹ · (∑_{i<n} H(Z i) − n·E H) ⇒ 𝓝(0, Var H)` in distribution, for a square-integrable payoff
-of independent standard-normal draws. The Mathlib CLT consumed here hypothesizes full
-independence; unlike the strong law it does not weaken to pairwise in general, so
-variance-reduction schemes with dependent draws need a CLT of their own. -/
-theorem sampleMean_clt_library (hH : Measurable H) (hL2 : MemLp (fun ω ↦ H (Z 0 ω)) 2 μ)
-    (hlaw : ∀ i : ℕ, HasLaw (Z i) (gaussianReal 0 1) μ) (hindep : iIndepFun Z μ)
-    {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {μ' : Measure Ω'} [IsProbabilityMeasure μ']
-    {Y : Ω' → ℝ}
-    (hY : HasLaw Y (gaussianReal 0 (Var[fun ω ↦ H (Z 0 ω); μ]).toNNReal) μ') :
-    TendstoInDistribution
-      (fun (n : ℕ) (ω : Ω) ↦ (Real.sqrt (n : ℝ))⁻¹ *
-        (∑ i ∈ Finset.range n, H (Z i ω) - (n : ℝ) * ∫ ω', H (Z 0 ω') ∂μ))
-      atTop Y (fun _ ↦ μ) μ' :=
-  tendstoInDistribution_inv_sqrt_mul_sum_sub hY hL2 (hindep.comp (fun _ ↦ H) fun _ ↦ hH)
-    (fun i ↦ identDistrib_comp_of_hasLaw hH hlaw i)
-
-/-- The algebraic identity equating the library CLT integrand with the desk
-estimator: `(√n)⁻¹·(s − n·m) = √n·(s/n − m)`. -/
-lemma inv_sqrt_mul_sub_eq (s m n : ℝ) (hn : 0 ≤ n) :
-    (Real.sqrt n)⁻¹ * (s - n * m) = Real.sqrt n * (s / n - m) := by
-  rcases eq_or_lt_of_le hn with h0 | hpos
-  · subst h0
-    simp
-  have hn0 : n ≠ 0 := ne_of_gt hpos
-  have hnz : Real.sqrt n ≠ 0 := Real.sqrt_ne_zero'.mpr hpos
-  field_simp [Real.mul_self_sqrt hn]
-  rw [Real.sq_sqrt hn]
-
-/-- **Monte Carlo error bars, desk form, for any payoff**: `√n · (sampleMean n − E H) ⇒ 𝓝(0, Var H)`
-in distribution; the limit is `gaussianReal 0 (Var[H ∘ Z 0; μ]).toNNReal`, not the standard
-normal. -/
-theorem sampleMean_clt (hH : Measurable H) (hL2 : MemLp (fun ω ↦ H (Z 0 ω)) 2 μ)
-    (hlaw : ∀ i : ℕ, HasLaw (Z i) (gaussianReal 0 1) μ) (hindep : iIndepFun Z μ) :
-    TendstoInDistribution
-      (fun (n : ℕ) (ω : Ω) ↦ Real.sqrt (n : ℝ) *
-        (sampleMean H Z n ω - ∫ ω', H (Z 0 ω') ∂μ))
-      atTop (id : ℝ → ℝ) (fun _ ↦ μ)
-      (gaussianReal 0 (Var[fun ω ↦ H (Z 0 ω); μ]).toNNReal) := by
-  have hlib := sampleMean_clt_library (μ' := gaussianReal 0
-      (Var[fun ω ↦ H (Z 0 ω); μ]).toNNReal) (Y := (id : ℝ → ℝ))
-    hH hL2 hlaw hindep ⟨by fun_prop, Measure.map_id⟩
-  refine TendstoInDistribution.congr (fun n ↦ ?_) Filter.EventuallyEq.rfl hlib
-  filter_upwards with ω
-  simp only [sampleMean]
-  exact inv_sqrt_mul_sub_eq _ _ _ (by positivity)
-
-end SampleMean
 
 section Ensemble
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -337,7 +256,7 @@ theorem consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
       (𝓝 (K * Real.exp (-r * T) * Phi (-(bsd2 S_0 K r σ T))
         - S_0 * Phi (-(bsd1 S_0 K r σ T)))) := by
   filter_upwards [sampleMean_tendsto_ae (measurable_payoff S_0 K r σ T)
-    (integrable_payoff h) hlaw hindep] with ω hω
+    (integrable_payoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
   rw [← mean_eq_bsPut (Z := Z 0) h]
   exact hω
 
@@ -372,7 +291,8 @@ theorem clt_library (h : BSCallHyp μ S_0 K r σ T (Z 0))
         (∑ i ∈ Finset.range n, payoff S_0 K r σ T (Z i ω)
           - (n : ℝ) * ∫ ω', payoff S_0 K r σ T (Z 0 ω') ∂μ))
       atTop Y (fun _ ↦ μ) μ' :=
-  sampleMean_clt_library (measurable_payoff S_0 K r σ T) (memLp2_payoff h) hlaw hindep hY
+  sampleMean_clt_library (measurable_payoff S_0 K r σ T) (memLp2_payoff h)
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep hY
 
 /-- **Monte Carlo error bars, desk form**: `√n · (estimator n − P) ⇒ 𝓝(0, σ_H²)` in
 distribution, against the 𝓝(0, σ_H²) limit — the law is
@@ -385,7 +305,8 @@ theorem clt (h : BSCallHyp μ S_0 K r σ T (Z 0))
         (estimator S_0 K r σ T Z n ω - ∫ ω', payoff S_0 K r σ T (Z 0 ω') ∂μ))
       atTop (id : ℝ → ℝ) (fun _ ↦ μ)
       (gaussianReal 0 (Var[fun ω ↦ payoff S_0 K r σ T (Z 0 ω); μ]).toNNReal) :=
-  sampleMean_clt (measurable_payoff S_0 K r σ T) (memLp2_payoff h) hlaw hindep
+  sampleMean_clt (measurable_payoff S_0 K r σ T) (memLp2_payoff h)
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep
 
 end Ensemble
 
@@ -806,7 +727,7 @@ theorem mc_call_consistency (h : BSCallHyp μ S_0 K r σ T (Z 0))
       (𝓝 (S_0 * Phi (bsd1 S_0 K r σ T)
         - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T))) := by
   filter_upwards [sampleMean_tendsto_ae (measurable_mcCallPayoff S_0 K r σ T)
-    (integrable_mcCallPayoff h) hlaw hindep] with ω hω
+    (integrable_mcCallPayoff h) (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
   rw [← mean_mcCallPayoff_eq_bsCall (Z := Z 0) h]
   exact hω
 
@@ -838,8 +759,8 @@ theorem mc_call_clt_library (h : BSCallHyp μ S_0 K r σ T (Z 0))
         (∑ i ∈ Finset.range n, mcCallPayoff S_0 K r σ T (Z i ω)
           - (n : ℝ) * ∫ ω', mcCallPayoff S_0 K r σ T (Z 0 ω') ∂μ))
       atTop Y (fun _ ↦ μ) μ' :=
-  sampleMean_clt_library (measurable_mcCallPayoff S_0 K r σ T) (memLp2_mcCallPayoff h) hlaw
-    hindep hY
+  sampleMean_clt_library (measurable_mcCallPayoff S_0 K r σ T) (memLp2_mcCallPayoff h)
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep hY
 
 /-- **Monte Carlo error bars for the call, desk form**:
 `√n · (mcCallMean n − C_BS) ⇒ 𝓝(0, σ_C²)` in distribution, against the
@@ -852,7 +773,8 @@ theorem mc_call_clt (h : BSCallHyp μ S_0 K r σ T (Z 0))
         (mcCallMean S_0 K r σ T Z n ω - ∫ ω', mcCallPayoff S_0 K r σ T (Z 0 ω') ∂μ))
       atTop (id : ℝ → ℝ) (fun _ ↦ μ)
       (gaussianReal 0 (Var[fun ω ↦ mcCallPayoff S_0 K r σ T (Z 0 ω); μ]).toNNReal) :=
-  sampleMean_clt (measurable_mcCallPayoff S_0 K r σ T) (memLp2_mcCallPayoff h) hlaw hindep
+  sampleMean_clt (measurable_mcCallPayoff S_0 K r σ T) (memLp2_mcCallPayoff h)
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep
 
 end CallEnsemble
 
@@ -1094,27 +1016,15 @@ theorem multiD_consistency {W : ℕ → Ω → (Fin d → ℝ)} {H : (Fin d → 
       rw [hl0.map_eq]
       exact hint
     exact (integrable_map_measure hmap.aestronglyMeasurable hl0.aemeasurable).mp hmap
-  have hpair : ∀ i j : ℕ, i ≠ j →
-      (fun ω ↦ H (W i ω)) ⟂ᵢ[μ] (fun ω ↦ H (W j ω)) := by
-    intro i j hij
-    exact (hindep hij).comp hHmeas hHmeas
-  have hident : ∀ i : ℕ, IdentDistrib (fun ω ↦ H (W i ω)) (fun ω ↦ H (W 0 ω)) μ μ := by
-    intro i
-    have hlawH : HasLaw H ((multiGauss d).map H) (multiGauss d) :=
-      ⟨hHmeas.aemeasurable, rfl⟩
-    exact HasLaw.identDistrib (hlawH.comp (hlaw i)) (hlawH.comp (hlaw 0))
-  have hslln := strong_law_ae_real (fun i ↦ fun ω ↦ H (W i ω)) hint0 hpair hident
   have heq : ∫ ω, H (W 0 ω) ∂μ = ∫ w, H w ∂(multiGauss d) := by
     have hAESM : AEStronglyMeasurable H (μ.map (W 0)) := by
       rw [(hlaw 0).map_eq]
       exact hint.aestronglyMeasurable
     rw [← integral_map (hlaw 0).aemeasurable hAESM, (hlaw 0).map_eq]
-  filter_upwards [hslln] with ω hω
-  have hω' : Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, H (W i ω)) / (n : ℝ)) atTop
-      (𝓝 (∫ w, H w ∂(multiGauss d))) := by
-    rw [← heq]
-    exact hω
-  exact hω'
+  filter_upwards [sampleMean_tendsto_ae hHmeas hint0
+    (fun i ↦ (hlaw i).identDistrib (hlaw 0)) hindep] with ω hω
+  rw [← heq]
+  exact hω
 
 omit [IsProbabilityMeasure μ] in
 /-- The i.i.d. specialization of the multi-D seed. -/

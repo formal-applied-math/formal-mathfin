@@ -6,15 +6,15 @@ Authors: Raphael Coelho
 module
 
 public import MathFin.Choice.Portfolio.MarkowitzNAsset
+public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Covariance kernels are positive semidefinite (the self-dot variance identity)
 
-`MarkowitzNAsset.lean` proves `portfolioVarN_nonneg_of_psd` *given* a PSD
-hypothesis on the kernel. This file discharges that hypothesis from first
-principles for the kernel that finance actually uses: the covariance kernel
-`σ_{ij} = cov(R_i, R_j)` of genuine square-integrable random returns.
+The portfolio variance is the quadratic form `w ⬝ᵥ (Σ *ᵥ w)` of the covariance matrix
+(`MarkowitzNAsset.lean`). This file shows that, for the covariance matrix `σ_{ij} = cov(R_i, R_j)`
+of genuine square-integrable random returns, it is positive semidefinite.
 
 The whole argument is the **self-dot identity**: Mathlib's `variance_sum'`
 ("the variance of a sum is the double sum of covariances") read backwards,
@@ -28,11 +28,12 @@ IS a variance* — that is why covariance matrices are PSD.
 
 ## Main results
 
-* `portfolioVarN_covariance_eq_variance`: the Markowitz quadratic form with the
-  genuine covariance kernel equals the variance of the portfolio return.
-* `covariance_kernel_psd`: the covariance kernel satisfies the PSD hypothesis
-  of `portfolioVarN_nonneg_of_psd` — derived, not assumed.
-* `portfolioVarN_covariance_nonneg`: the capstone non-negativity.
+* `dotProduct_mulVec_covariance_eq_variance`: the Markowitz quadratic form with the
+  genuine covariance matrix equals the variance of the portfolio return.
+* `mulVec_covariance_eq_covariance`: the marginal variance `(Σw)ᵢ` is the covariance
+  `cov(Rᵢ, ∑ wₖ Rₖ)` of the asset with the portfolio return.
+* `dotProduct_mulVec_covariance_nonneg`: the capstone non-negativity.
+* `posSemidef_covariance`: the covariance matrix is `Matrix.PosSemidef` — derived, not assumed.
 
 ## References
 
@@ -49,54 +50,53 @@ quadratic form, MSC 91G10, MSC 62H05, JEL G11
 
 namespace MathFin
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Finset Matrix
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsFiniteMeasure μ]
-  {ι : Type*}
+  {ι : Type*} [Fintype ι]
 
 /-- **Self-dot variance identity**: the n-asset Markowitz quadratic form, evaluated
-at the *genuine* covariance kernel `σ_{ij} = cov(R_i, R_j)` of square-integrable
+at the *genuine* covariance matrix `σ_{ij} = cov(R_i, R_j)` of square-integrable
 random returns, is exactly the variance of the portfolio return `∑ wᵢ Rᵢ`:
 
-  `portfolioVarN s w (cov(R_·, R_·)) = Var[∑ i ∈ s, wᵢ • Rᵢ]`.
+  `w ⬝ᵥ (cov(R_·, R_·) *ᵥ w) = Var[∑ i, wᵢ • Rᵢ]`.
 
 Mathlib's `variance_sum'` unfolds the portfolio variance into the double sum
 of covariances; the `smul` lemmas peel the weights. No PSD assumption appears
 anywhere. -/
-theorem portfolioVarN_covariance_eq_variance
-    (s : Finset ι) (w : ι → ℝ) (R : ι → Ω → ℝ)
-    (hR : ∀ i ∈ s, MemLp (R i) 2 μ) :
-    portfolioVarN s w (fun i j ↦ cov[R i, R j; μ]) =
-      Var[∑ i ∈ s, w i • R i; μ] := by
-  have hwR : ∀ i ∈ s, MemLp (w i • R i) 2 μ := fun i hi ↦ (hR i hi).const_smul (w i)
-  rw [variance_sum' hwR]
-  unfold portfolioVarN
-  refine Finset.sum_congr rfl fun i hi ↦ ?_
-  refine Finset.sum_congr rfl fun j hj ↦ ?_
-  rw [covariance_smul_left, covariance_smul_right]
+theorem dotProduct_mulVec_covariance_eq_variance (w : ι → ℝ) (R : ι → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 μ) :
+    w ⬝ᵥ (Matrix.of (fun i j ↦ cov[R i, R j; μ]) *ᵥ w) = Var[∑ i, w i • R i; μ] := by
+  rw [variance_sum' fun i _ ↦ (hR i).const_smul (w i), dotProduct_mulVec_eq_sum]
+  refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+  rw [covariance_smul_left, covariance_smul_right, of_apply]
   ring
 
-/-- **Covariance kernels are PSD** — the hypothesis of
-`portfolioVarN_nonneg_of_psd`, discharged from first principles: for any
-weights `v`, the quadratic form `∑∑ vᵢ vⱼ cov(Rᵢ, Rⱼ)` is the variance of
-`∑ vᵢ Rᵢ`, hence non-negative. -/
-theorem covariance_kernel_psd
-    (s : Finset ι) (R : ι → Ω → ℝ)
-    (hR : ∀ i ∈ s, MemLp (R i) 2 μ) :
-    ∀ v : ι → ℝ, 0 ≤ ∑ i ∈ s, ∑ j ∈ s, v i * v j * cov[R i, R j; μ] := by
-  intro v
-  have h := portfolioVarN_covariance_eq_variance s v R hR
-  unfold portfolioVarN at h
-  rw [h]
-  exact variance_nonneg _ μ
+/-- The marginal variance `(Σ w)_i` of the market portfolio `∑ w_k R_k` is the covariance
+`Cov(R_i, R_m)`, when `Σ` is the covariance matrix of the returns. -/
+lemma mulVec_covariance_eq_covariance (R : ι → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 μ) (w : ι → ℝ) (i : ι) :
+    ((Matrix.of fun j k ↦ cov[R j, R k; μ]) *ᵥ w) i = cov[R i, ∑ k, w k • R k; μ] := by
+  rw [covariance_sum_right' (fun k _ ↦ (hR k).const_smul (w k)) (hR i)]
+  simp only [mulVec, dotProduct, of_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [covariance_smul_right]; ring
 
 /-- **N-asset portfolio variance non-negativity from random returns**: with the
-genuine covariance kernel of square-integrable returns, the Markowitz portfolio
+genuine covariance matrix of square-integrable returns, the Markowitz portfolio
 variance is non-negative — because it *is* the variance `Var[∑ wᵢ Rᵢ] ≥ 0`. -/
-theorem portfolioVarN_covariance_nonneg
-    (s : Finset ι) (w : ι → ℝ) (R : ι → Ω → ℝ)
-    (hR : ∀ i ∈ s, MemLp (R i) 2 μ) :
-    0 ≤ portfolioVarN s w (fun i j ↦ cov[R i, R j; μ]) :=
-  portfolioVarN_nonneg_of_psd s w _ (covariance_kernel_psd s R hR)
+theorem dotProduct_mulVec_covariance_nonneg (w : ι → ℝ) (R : ι → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 μ) :
+    0 ≤ w ⬝ᵥ (Matrix.of (fun i j ↦ cov[R i, R j; μ]) *ᵥ w) :=
+  by rw [dotProduct_mulVec_covariance_eq_variance w R hR]; exact variance_nonneg _ μ
+
+/-- **Covariance matrices are positive semidefinite** (in Mathlib's `Matrix.PosSemidef`
+sense): the covariance matrix of square-integrable returns is symmetric
+(`covariance_comm`) and its quadratic form is the variance of `∑ vᵢ Rᵢ`
+(`dotProduct_mulVec_covariance_eq_variance`), hence non-negative. -/
+theorem posSemidef_covariance (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 μ) :
+    (Matrix.of fun i j ↦ cov[R i, R j; μ]).PosSemidef :=
+  .of_dotProduct_mulVec_nonneg
+    (IsHermitian.ext fun i j ↦ by simp only [of_apply, star_trivial]; exact covariance_comm _ _)
+    fun v ↦ by rw [star_trivial]; exact dotProduct_mulVec_covariance_nonneg v R hR
 
 end MathFin

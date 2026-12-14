@@ -7,6 +7,7 @@ module
 
 public import MathFin.Probability.Laws.Quantile
 public import MathFin.Probability.Gaussian.GaussianCDFDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
 
 /-!
 # The standard normal quantile function `Φ⁻¹`
@@ -32,8 +33,14 @@ equivariance under the affine map `z ↦ m + σ z` (`quantile_gaussianReal`).
   `fun_prop` lemmas, `Phi_lt_Phi` / `Phi_le_Phi` are `gcongr` lemmas, and `positivity` proves
   `0 < Φ x` (`Phi_pos`, `evalPhi`).
 * `Phi_PhiInv`, `PhiInv_Phi`: the two inverse identities.
+* `continuousAt_PhiInv`: `Φ⁻¹` is continuous on `(0, 1)`.
+* `hasDerivAt_PhiInv`: `(Φ⁻¹)'(p) = 1 / φ (Φ⁻¹ p)`, and `gaussianPDFReal_zero_one_add`, the shift of
+  the density by `λ`.
+* `Phi_eq_iff`: `Φ z = p ↔ z = Φ⁻¹ p` for `p ∈ (0, 1)`.
 * `PhiInv_one_sub`: symmetry, `Φ⁻¹(1 − p) = −Φ⁻¹(p)`.
 * `PhiInv_nonneg_iff`, `PhiInv_pos_iff`: `Φ⁻¹(p)` has the sign of `p − 1/2`.
+* `tendsto_PhiInv_nhdsGT_zero`, `tendsto_PhiInv_nhdsLT_one`: `Φ⁻¹` tends to `−∞` at `0⁺` and to
+  `+∞` at `1⁻`.
 * `quantile_gaussianReal`: the `p`-quantile of `N(m, σ²)` is `m + σ Φ⁻¹(p)`.
 
 ## References
@@ -114,9 +121,36 @@ theorem PhiInv_Phi (x : ℝ) : PhiInv (Phi x) = x := by
     (by rw [cdf_gaussianReal_zero_one]; exact Phi_mem_Ioo x)
   rwa [cdf_gaussianReal_zero_one] at h
 
+/-- A point `z` with `Φ z = p` is `Φ⁻¹ p`: `Φ z = p ↔ z = Φ⁻¹ p` for `p ∈ (0, 1)`. -/
+theorem Phi_eq_iff (hp : p ∈ Ioo 0 1) {z : ℝ} : Phi z = p ↔ z = PhiInv p :=
+  ⟨fun h ↦ h ▸ (PhiInv_Phi z).symm, fun h ↦ h ▸ Phi_PhiInv hp⟩
+
 /-- `Φ⁻¹` is strictly increasing on `(0, 1)`. -/
 theorem strictMonoOn_PhiInv : StrictMonoOn PhiInv (Ioo 0 1) := fun _ hp _ hq hpq ↦ by
   rwa [lt_PhiInv_iff hq, Phi_PhiInv hp]
+
+/-- `Φ⁻¹` is continuous on `(0, 1)`: it is strictly increasing there and onto `ℝ`. -/
+theorem continuousAt_PhiInv (hp : p ∈ Ioo 0 1) : ContinuousAt PhiInv p :=
+  strictMonoOn_PhiInv.continuousAt_of_image_mem_nhds (Ioo_mem_nhds hp.1 hp.2) <| by
+    have himg : PhiInv '' Ioo 0 1 = univ :=
+      eq_univ_of_forall fun x ↦ ⟨Phi x, Phi_mem_Ioo x, PhiInv_Phi x⟩
+    rw [himg]
+    exact Filter.univ_mem
+
+/-- The normal quantile function is differentiable on `(0, 1)`, with derivative `1 / φ (Φ⁻¹ p)`. -/
+theorem hasDerivAt_PhiInv (hp : p ∈ Ioo 0 1) :
+    HasDerivAt PhiInv (gaussianPDFReal 0 1 (PhiInv p))⁻¹ p :=
+  HasDerivAt.of_local_left_inverse (continuousAt_PhiInv hp) (hasDerivAt_Phi (PhiInv p))
+    (gaussianPDFReal_pos 0 1 _ one_ne_zero).ne'
+    (by filter_upwards [isOpen_Ioo.mem_nhds hp] with y hy; exact Phi_PhiInv hy)
+
+/-- Shifting the standard normal density by `λ` multiplies it by `exp (−λ x − λ² / 2)`. -/
+lemma gaussianPDFReal_zero_one_add (x lam : ℝ) :
+    gaussianPDFReal 0 1 (x + lam) =
+      Real.exp (-(lam * x) - lam ^ 2 / 2) * gaussianPDFReal 0 1 x := by
+  simp only [gaussianPDFReal_def, NNReal.coe_one, mul_one, sub_zero]
+  rw [show -(x + lam) ^ 2 / 2 = (-(lam * x) - lam ^ 2 / 2) + -x ^ 2 / 2 by ring, Real.exp_add]
+  ring
 
 /-- **Symmetry of the normal quantile**: `Φ⁻¹(1 − p) = −Φ⁻¹(p)`. -/
 theorem PhiInv_one_sub (hp : p ∈ Ioo 0 1) : PhiInv (1 - p) = -PhiInv p := by
@@ -152,6 +186,22 @@ theorem quantile_gaussianReal (m : ℝ) (v : ℝ≥0) (hp : p ∈ Ioo 0 1) :
     ((monotone_id.const_mul (by positivity)).add_const m)
     (by fun_prop : Continuous fun z : ℝ ↦ √(v : ℝ) * z + m).lowerSemicontinuous hp,
         PhiInv, add_comm]
+
+open Filter Topology in
+/-- The normal quantile function tends to `−∞` as its argument approaches `0` from the right. -/
+lemma tendsto_PhiInv_nhdsGT_zero : Tendsto PhiInv (𝓝[>] 0) atBot := by
+  refine tendsto_atBot.2 fun M ↦ ?_
+  have hmem : Ioo 0 (Phi M) ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT (Phi_pos M)
+  filter_upwards [hmem] with p hp
+  exact (PhiInv_le_iff ⟨hp.1, hp.2.trans (Phi_mem_Ioo M).2⟩).2 hp.2.le
+
+open Filter Topology in
+/-- The normal quantile function tends to `+∞` as its argument approaches `1` from the left. -/
+lemma tendsto_PhiInv_nhdsLT_one : Tendsto PhiInv (𝓝[<] 1) atTop := by
+  refine tendsto_atTop.2 fun M ↦ ?_
+  have hmem : Ioo (Phi M) 1 ∈ 𝓝[<] (1 : ℝ) := Ioo_mem_nhdsLT (Phi_mem_Ioo M).2
+  filter_upwards [hmem] with p hp
+  exact ((lt_PhiInv_iff ⟨(Phi_pos M).trans hp.1, hp.2⟩).2 hp.1).le
 
 end MathFin
 

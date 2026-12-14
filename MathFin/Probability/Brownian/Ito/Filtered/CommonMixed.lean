@@ -16,9 +16,9 @@ paths alone is not substituted for independence of random adapted integrals.
 
 ## Main results
 
-* `IndependentPair.integral_itoSimple_mul`
-* `IndependentPair.inner_itoSimpleLp`
-* `IndependentPair.inner_itoIntegral`
+* `IsBrownianFamily.integral_itoSimple_mul`
+* `IsBrownianFamily.inner_itoSimpleLp`
+* `IsBrownianFamily.inner_itoIntegral`
 
 ## References
 
@@ -39,13 +39,7 @@ open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-theorem IndependentPair.swap (h : IndependentPair ℱ B Z μ) : IndependentPair ℱ Z B μ := by
-  refine ⟨h.right_law, h.left_law, h.right_adapted, h.left_adapted,
-    h.paths_independent.symm, ?_⟩
-  intro s f hf
-  exact (h.joint_future_independent s hf).comp measurable_id measurable_swap
-
-private theorem mixed_bounded_integrable (h : IndependentPair ℱ B Z μ)
+private theorem mixed_bounded_integrable (h : IsBrownianFamily ![B, Z] ℱ μ)
     {f : Ω → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ ω, |f ω| ≤ C)
     (a b c d : ℝ≥0) :
     Integrable (fun ω => f ω * ((B b ω - B a ω) * (Z d ω - Z c ω))) μ := by
@@ -55,7 +49,7 @@ private theorem mixed_bounded_integrable (h : IndependentPair ℱ B Z μ)
   exact hp.bdd_mul hf.aestronglyMeasurable
     (Filter.Eventually.of_forall fun ω => by rw [Real.norm_eq_abs]; exact hC ω)
 
-private theorem mixed_rectangle_oriented (h : IndependentPair ℱ B Z μ)
+private theorem mixed_rectangle_oriented (h : IsBrownianFamily ![B, Z] ℱ μ)
     {f g : Ω → ℝ} {s t s' t' : ℝ≥0}
     (hf : Measurable[ℱ s] f) (hg : Measurable[ℱ s'] g)
     {Cf Cg : ℝ} (hfb : ∀ ω, |f ω| ≤ Cf) (hgb : ∀ ω, |g ω| ≤ Cg)
@@ -95,7 +89,7 @@ private theorem mixed_rectangle_oriented (h : IndependentPair ℱ B Z μ)
         _ = 0 := he
     have hindep : IndepFun (fun ω => f ω * g ω)
         (fun ω => (B t ω - B s' ω) * (Z t' ω - Z s' ω)) μ := by
-      have hi := (h.joint_future_independent s' hfg).comp measurable_id
+      have hi := (h.joint_future_independent hfg).comp measurable_id
         (show Measurable (fun p : (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) =>
           p.1 (t-s') * p.2 (t'-s')) by fun_prop)
       simpa only [Function.comp_def, id_eq, add_tsub_cancel_of_le hst,
@@ -116,7 +110,7 @@ private theorem mixed_rectangle_oriented (h : IndependentPair ℱ B Z μ)
       ring
     rw [hsum, hfirst, hsecond, zero_add]
 
-theorem IndependentPair.mixed_rectangle (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.mixed_rectangle (h : IsBrownianFamily ![B, Z] ℱ μ)
     {f g : Ω → ℝ} {s t s' t' : ℝ≥0}
     (hf : Measurable[ℱ s] f) (hg : Measurable[ℱ s'] g)
     {Cf Cg : ℝ} (hfb : ∀ ω, |f ω| ≤ Cf) (hgb : ∀ ω, |g ω| ≤ Cg)
@@ -131,7 +125,7 @@ theorem IndependentPair.mixed_rectangle (h : IndependentPair ℱ B Z μ)
 
 variable [IsProbabilityMeasure μ]
 
-theorem IndependentPair.integral_itoSimple_mul (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
     (∫ ω, CommonL2.itoSimple h.left.measurable_eval V ω *
       CommonL2.itoSimple h.right.measurable_eval W ω ∂μ) = 0 := by
@@ -165,7 +159,7 @@ theorem IndependentPair.integral_itoSimple_mul (h : IndependentPair ℱ B Z μ)
     (V.value_le_valueBound p) (W.value_le_valueBound q)
     (V.le_of_mem_support_value p hp) (W.le_of_mem_support_value q hq)
 
-theorem IndependentPair.inner_itoSimpleLp (h : IndependentPair ℱ B Z μ)
+theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
     ⟪CommonL2.itoSimpleLp h.left h.left.measurable_eval V,
       CommonL2.itoSimpleLp h.right h.right.measurable_eval W⟫_ℝ = 0 := by
@@ -186,7 +180,7 @@ theorem IndependentPair.inner_itoSimpleLp (h : IndependentPair ℱ B Z μ)
 
 /-- The two real integrals are orthogonal for arbitrary random predictable L2
 kernels on the COMMON filtration. No independence of these integrals is claimed. -/
-theorem IndependentPair.inner_itoIntegral (h : IndependentPair ℱ B Z μ) (T : ℝ≥0)
+theorem IsBrownianFamily.inner_itoIntegral (h : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
     (f g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ = 0 := by
   have hv (V : TBoundedSP T ℱ) :

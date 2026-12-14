@@ -26,12 +26,15 @@ maturity `w` switched off after `w`, so that its Itô integral up to `t` is the 
 `w ∧ t` (`itoProcessCLM_sub_restrictAfterCLM`); this is how the moving upper limit `w ∧ t` of the
 stochastic term becomes a parameter family of integrals up to the **fixed** time `t`.
 
-**Hypotheses, none of them proved.** The Itô integrals enter as `L²` classes, so the statement
-needs, as in `stochFubini_ito`: the Bochner integrability of `w ↦ volTrunc w` in `L²(trim_H)`, the
-joint integrability of the representatives `ψ` of the family, and the joint integrability of the
+**Hypotheses.** The Itô integrals enter as `L²` classes, so the statement needs, as in
+`stochFubini_ito`: the Bochner integrability of `w ↦ volTrunc w` in `L²(trim_H)`, the joint
+integrability of the representatives `ψ` of the family, and the joint integrability of the
 stochastic terms `S(w ∧ t, w)(ω)` in `(w, ω)`. The model bundle `HJMModel` gives joint
-measurability of drift and volatility but not these; they are the regularity that the HJM
-literature assumes (`∫∫ σ² < ∞`). The conclusion is an almost-sure identity **at each fixed `t`**,
+measurability of drift and volatility in `(s,u)` for each scenario but not these; they are the
+regularity that the HJM literature assumes (`∫∫ σ² < ∞`). They are hypotheses here and are derived
+for a deterministic volatility in `Models/Rates/HJMDeterministicVol.lean` (one joint measurability
+condition on the stochastic term remains), where the Ho–Lee model satisfies them
+(`Models/Rates/HJMHoLee.lean`). The conclusion is an almost-sure identity **at each fixed `t`**,
 not an identity of processes in `t` (that is `stochFubini_process`, which takes continuous
 versions as hypotheses).
 
@@ -44,6 +47,7 @@ versions as hypotheses).
 
 * `itoProcessCLM_sub_restrictAfterCLM`: `((φ - 𝟙_{(u,H]} φ) ● B)_t = (φ ● B)_{u ∧ t}`.
 * `HJMModel.integral_truncVol`: `∫₀ᵀ truncVol w (v, ω) dw = σ*(v,T)(ω)`.
+* `HJMModel.coeFn_itoProcessCLM_volTrunc`: `(volTrunc w ● B)_t = S(w ∧ t, w)` almost surely.
 * `HJMModel.logBondNoise_ae_eq`: `Ξ(t,T) = (∫ σ*(·,T) dB)_t` almost surely.
 * `HJMModel.log_bond_dynamics`: almost surely,
   `log P(t,T) = log P(0,T) + ∫₀ᵗ (r_s - α*(s,T)) ds - (∫ σ*(·,T) dB)_t`.
@@ -154,6 +158,15 @@ theorem integral_truncVol (T : ℝ≥0) (p : ℝ≥0 × Ω) :
 
 variable {t T : ℝ≥0}
 
+/-- **The Itô integral of the truncated volatility is the stochastic term.** For `t ≤ H`, the
+class `(𝟙_{(0,w]} σ(·,w) ● B)_t` is almost surely `S(w ∧ t, w)`: truncating at `w` stops the
+integral at `w ∧ t` (`itoProcessCLM_sub_restrictAfterCLM`), and `stochTerm_ae_eq` identifies that
+with `S(w ∧ t, w)`. -/
+theorem coeFn_itoProcessCLM_volTrunc (ht : t ≤ H) (w : ℝ≥0) :
+    ⇑(itoProcessCLM hB H t hBmeas (M.volTrunc w)) =ᵐ[μ] M.stochTerm (min w t) w := by
+  rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM hB H t w ht hBmeas]
+  exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans ht)).symm
+
 /-- **The stochastic bracket of the log bond is an Itô integral.** Let `t ≤ T ≤ H`. If the
 truncated volatilities are Bochner integrable in the maturity `w ∈ (0,T]`, with jointly integrable
 representatives `truncVol`, and the stochastic terms `S(w ∧ t, w)` are jointly integrable in
@@ -174,10 +187,8 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
   have h2 := coeFn_integral_ae_eq (m := μ)
     (fun w ↦ itoProcessCLM hB H t hBmeas (M.volTrunc w))
     ((itoProcessCLM hB H t hBmeas).integrable_comp hφ)
-    (fun w ω ↦ M.stochTerm (min w t) w ω) hX fun w ↦ by
-      change ⇑(itoProcessCLM hB H t hBmeas (M.volTrunc w)) =ᵐ[μ] M.stochTerm (min w t) w
-      rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM hB H t w (ht.trans hT) hBmeas]
-      exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans (ht.trans hT))).symm
+    (fun w ω ↦ M.stochTerm (min w t) w ω) hX (ae_of_all _ fun w ↦
+      M.coeFn_itoProcessCLM_volTrunc (ht.trans hT) w)
   rw [← h1]
   exact h2.symm
 
