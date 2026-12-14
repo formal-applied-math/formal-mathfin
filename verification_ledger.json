@@ -5726,8 +5726,8 @@
       "benchmark_file": "credit.json",
       "date": "2026-12-14",
       "elapsed_s": 3.4,
-      "input_hash": "3f97bffe809c6548c89f2cb40ecf59e438b40da13e879d322e339a52afcee63c",
-      "verified_at_commit": "74e1a04"
+      "input_hash": "657d6aab2ba6359cf55ce437ccfc68a272f8caf9a57efd628881b9f7bb1c70e3",
+      "verified_at_commit": "145ad2e"
     },
     "mf-reflection-principle-counting": {
       "benchmark_file": "binomial.json",
