@@ -5387,7 +5387,7 @@ intrinsic `S - K e^{-r*tau}` as `S -> inf` (the deep-in-the-money rate from the 
 transported by `bs_identity`, the same transport as the Black-form tail condition), to `0` as
 `S -> 0+`, and to `S` as `tau -> inf` for `r > 0`; the Black-76 futures call at the
 cost-of-carry forward prices as the dividend-adjusted spot call (`blackV_eq_bsVDiv`), and the
-futures option's spot sensitivity is `e^{(r-q)*T}` times its futures delta
+futures call's spot sensitivity is `e^{(r-q)*T}` times its futures delta
 (`hasDerivAt_blackV_spot`). The corpus counts went 1125 -> 1126; the new entry is one more
 `full` entry, stated on the contract tower for the limit conjunct. Not proved: the
 calendar-theta form of the dividend-put theta (only its negative relation to the d/dtau form

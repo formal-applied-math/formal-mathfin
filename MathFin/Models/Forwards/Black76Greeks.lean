@@ -37,9 +37,9 @@ Greeks evaluated at `r = 0` and post-multiplied by the discount factor `e^{-rT}`
 * `hasDerivAt_blackV_r`: rho, `∂_r V_B = −T · V_B`.
 * `hasDerivAt_blackV_T`: the `T`-derivative of `V_B`, `−r V_B + e^{−rT} σ F ϕ(d₁) / (2√T)`.
 * `blackV_eq_bsVDiv`: at the cost-of-carry forward `F = S e^{(r−q)T}` the futures call prices
-  exactly as the dividend-adjusted spot call — European futures and spot options are equivalent
-  when the futures matures with the option.
-* `hasDerivAt_blackV_spot`: the futures option's spot sensitivity is `e^{(r−q)T}` times its
+  exactly as the dividend-adjusted spot call: the call case of the equivalence of European
+  futures and spot options when the futures matures with the option.
+* `hasDerivAt_blackV_spot`: the futures call's spot sensitivity is `e^{(r−q)T}` times its
   futures delta, the carry factor in Hull's remark that a futures contract on an asset paying a
   yield `q` has `e^{(r−q)T}` times the delta of a spot contract.
 
@@ -153,7 +153,7 @@ lemma hasDerivAt_blackV_T {K σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (r : ℝ)
   simp
   ring
 
-/-! ### The futures option against the spot option -/
+/-! ### The futures call against the spot call -/
 
 /-- The `d₁` argument is invariant under reading the spot through the cost-of-carry forward:
 `d₁(S e^{(r−q)T}, K, 0, σ, T) = d₁(S, K, r−q, σ, T)`, by the log-algebra bridge
@@ -178,7 +178,7 @@ private lemma bsd2_mul_exp {S K r q σ : ℝ} (hK : 0 < K) {T : ℝ} (hS : 0 < S
     bsd2 (S * Real.exp ((r - q) * T)) K 0 σ T = bsd2 S K (r - q) σ T := by
   rw [bsd2, bsd2, bsd1_mul_exp hK hS]
 
-/-- **European futures and spot options are equivalent at a common maturity**: the Black-76
+/-- **European futures and spot calls are equivalent at a common maturity**: the Black-76
 futures call at the cost-of-carry forward `F = S e^{(r−q)T}` prices exactly as the
 dividend-adjusted spot call `bsVDiv K r q σ S T`. -/
 theorem blackV_eq_bsVDiv {K r q σ : ℝ} (hK : 0 < K)
@@ -194,7 +194,7 @@ theorem blackV_eq_bsVDiv {K r q σ : ℝ} (hK : 0 < K)
   linear_combination
     S * Phi (bsd1 S K (r - q) σ T) * he1 + K * Phi (bsd2 S K (r - q) σ T) * he2
 
-/-- **The futures option's spot sensitivity is `e^{(r−q)T}` times its futures delta**:
+/-- **The futures call's spot sensitivity is `e^{(r−q)T}` times its futures delta**:
 differentiating the Black-76 price along the cost-of-carry forward `F = S e^{(r−q)T}` composes
 the futures delta `hasDerivAt_blackV_F` with the carry factor `e^{(r−q)T}`, the ratio of a
 futures contract's delta to a spot contract's for an asset paying a yield `q`. -/
