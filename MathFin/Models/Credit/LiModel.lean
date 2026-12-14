@@ -18,21 +18,21 @@ Li's copula model of default: each name `i` carries a deterministic hazard rate 
 default time is the hazard quantile of the unit-exponential clock read off the latent factor,
 `τᵢ = Λᵢ⁻¹(−log(1 − Φ(Xᵢ)))` with `Λᵢ = cumHazard (h i)` and `X` the latent vector of
 `GaussianCopula`. The clock is genuine: `−log(1 − Φ(Xᵢ))` is `Exp(1)` because `Φ` turns each
-standard normal coordinate into the uniform law (the probability integral transform) and
-`−log(1 − ·)` is the exponential quantile. Since the quantile transform
+standard normal coordinate into the uniform law (`map_Phi_gaussianReal`, the probability
+integral transform) and `−log(1 − ·)` is the exponential quantile. Since the quantile transform
 `u ↦ Λᵢ⁻¹(−log(1 − Φ(u)))` is strictly increasing, the copula of the default-time vector is the
-copula of the latent vector (`copulaOf_comp_strictMono`), i.e. the one-factor Gaussian copula
-(`BagariaFIDP`, ch. 18, Def 18.3; Hull, *Options, Futures, and Other Derivatives*, ch. 24). The
+copula of the latent vector (`copulaOf_comp_strictMono`; the rank-invariance remark of
+`BagariaFIDP` ch. 18 §18.2), i.e. the one-factor Gaussian copula (`Hull`, OFOD 11th ed.,
+ch. 24 lecture slides, slides 43 and 44, the percentile-to-percentile transformation). The
 margins are Cox: each default time has survival `hazardSurvival (h i)`.
 
 ## Main definitions
 
-* `liDefaultTime`: the default time of name `i` at latent level `u`.
+* `liDefaultTime`: the default time of name `i` at latent level `u`, the hazard quantile
+  `Λᵢ⁻¹(−log(1 − Φ(u)))`.
 
 ## Main results
 
-* `liDefaultTime`: name `i`'s default time at latent level `u`, the hazard quantile
-  `Λᵢ⁻¹(−log(1 − Φ(u)))`.
 * `strictMono_liDefaultTime`: the quantile transform is strictly increasing.
 * `map_expClock_stdNormalFactor`: each name's clock `−log(1 − Φ(Xᵢ))` is `Exp(1)`, so the
   default times are genuine Cox default times.
@@ -42,8 +42,10 @@ margins are Cox: each default time has survival `hazardSurvival (h i)`.
 
 ## References
 
-* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 18 (Def 18.3)
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24, slides 43, 44 and 48
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 18 §18.2 (the
+  remark that a strictly increasing map leaves the copula unchanged)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], OFOD 11th ed., ch. 24 lecture
+  slides, slides 43 and 44 (the percentile-to-percentile transformation)
 * [D. X. Li, *On Default Correlation: A Copula Function Approach*][Li2000] (the construction
   follows Hull's statement of the model; the paper itself was not consulted)
 
@@ -70,13 +72,13 @@ noncomputable def liDefaultTime (h : Fin n → ℝ → ℝ) (i : Fin n) (u : ℝ
 /-- The quantile transform `u ↦ Λᵢ⁻¹(−log(1 − Φ(u)))` is strictly increasing: `Φ` is strictly
 increasing, `−log(1 − ·)` is strictly increasing on `(0, 1)`, and the cumulative hazard inverts
 strictly on `[0, ∞)`, where `cumHazard_surjOn_Ici` places the inversion. -/
-theorem strictMono_liDefaultTime (hh : ∀ i, Continuous (h i))
-    (hpos : ∀ (i : Fin n) (s : ℝ), 0 < h i s)
-    (hdiv : ∀ i, Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop) (i : Fin n) :
+theorem strictMono_liDefaultTime {i : Fin n} (hh : Continuous (h i))
+    (hpos : ∀ s : ℝ, 0 < h i s)
+    (hdiv : Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop) :
     StrictMono (liDefaultTime h i) := by
-  have hmono : StrictMono (cumHazard (h i)) := cumHazard_strictMono (hh i) (hpos i)
+  have hmono : StrictMono (cumHazard (h i)) := cumHazard_strictMono hh hpos
   have hsurj : ∀ y ∈ Set.Ici 0, ∃ s, cumHazard (h i) s = y := fun y hy ↦
-    (cumHazard_surjOn_Ici (hh i) (hpos i) (hdiv i) y hy).imp fun _ hs ↦ hs.2
+    (cumHazard_surjOn_Ici hh hpos hdiv y hy).imp fun _ hs ↦ hs.2
   have hclock : StrictMono (fun u : ℝ ↦ -Real.log (1 - Phi u)) := by
     intro x y hxy
     have hΦxy : Phi x < Phi y := strictMono_Phi hxy
@@ -111,26 +113,19 @@ theorem strictMono_liDefaultTime (hh : ∀ i, Continuous (h i))
   linarith
 
 /-- Each latent coordinate is uniform after `Φ`: the probability integral transform applied to
-the standard normal factor, through `hasLaw_cdf`. -/
+the standard normal factor, through `map_Phi_gaussianReal`. -/
 private lemma map_Phi_stdNormalFactor (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) :
     (stdNormalFactors n).map (fun z ↦ Phi (gaussianFactorVec ρ z i))
       = volume.restrict (Ioo (0 : ℝ) 1) := by
-  have hγnull : NullSingletonClass (gaussianReal 0 1) :=
-    nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
-  have hpit : (gaussianReal 0 1).map (fun x : ℝ ↦ cdf (gaussianReal 0 1) x)
-      = volume.restrict (Ioo (0 : ℝ) 1) :=
-    (hasLaw_cdf (μ := gaussianReal 0 1) HasLaw.id continuous_cdf).map_eq
-  have hΦeq : (fun x : ℝ ↦ cdf (gaussianReal 0 1) x) = Phi :=
-    funext fun x ↦ congrFun cdf_gaussianReal_zero_one x
   have hcomp : (fun z ↦ Phi (gaussianFactorVec ρ z i))
       = Phi ∘ (fun z ↦ gaussianFactorVec ρ z i) := rfl
   rw [hcomp, ← Measure.map_map (by fun_prop) (by fun_prop), map_gaussianFactorVec hρ i,
-    ← hpit, hΦeq]
+    map_Phi_gaussianReal]
 
 /-- Each name's clock `−log(1 − Φ(Xᵢ))` is `Exp(1)`: `Φ` turns the standard normal coordinate
-into the uniform law (`map_Phi_stdNormalFactor`) and `−log(1 − ·)` is the `Exp(1)` quantile
+into the uniform law (`map_Phi_gaussianReal`) and `−log(1 − ·)` is the `Exp(1)` quantile
 function (`hasLaw_quantile`, `quantile_expMeasure`). -/
-private lemma map_expClock_stdNormalFactor (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) :
+lemma map_expClock_stdNormalFactor (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) :
     (stdNormalFactors n).map (fun z ↦ -Real.log (1 - Phi (gaussianFactorVec ρ z i)))
       = expMeasure 1 := by
   have hprob : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
@@ -150,24 +145,24 @@ private lemma map_expClock_stdNormalFactor (hρ : ρ ∈ Icc (-1) 1) (i : Fin n)
 
 /-- **Li's survival margin**: name `i`'s default time has the Cox survival law
 `P(τᵢ > t) = e^{−Λᵢ(t)}` for `t ≥ 0`, at the deterministic intensity `h i`. -/
-theorem liDefaultTime_survival (hh : ∀ i, Continuous (h i))
-    (hpos : ∀ (i : Fin n) (s : ℝ), 0 < h i s)
-    (hdiv : ∀ i, Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop)
-    (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) {t : ℝ} (ht : 0 ≤ t) :
+theorem liDefaultTime_survival {i : Fin n} (hh : Continuous (h i))
+    (hpos : ∀ s : ℝ, 0 < h i s)
+    (hdiv : Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop)
+    (hρ : ρ ∈ Icc (-1) 1) {t : ℝ} (ht : 0 ≤ t) :
     (stdNormalFactors n) {z | liDefaultTime h i (gaussianFactorVec ρ z i) > t}
       = ENNReal.ofReal (hazardSurvival (h i) t) :=
-  cox_survival_timeVarying (hh i) (hpos i) (hdiv i) (by fun_prop)
+  cox_survival_timeVarying hh hpos hdiv (by fun_prop)
     (map_expClock_stdNormalFactor hρ i) ht
 
 /-- **Li's CDF margin**: name `i`'s default time has the Cox default law
 `P(τᵢ ≤ t) = 1 − e^{−Λᵢ(t)}` for `t ≥ 0`. -/
-theorem liDefaultTime_cdf (hh : ∀ i, Continuous (h i))
-    (hpos : ∀ (i : Fin n) (s : ℝ), 0 < h i s)
-    (hdiv : ∀ i, Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop)
-    (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) {t : ℝ} (ht : 0 ≤ t) :
+theorem liDefaultTime_cdf {i : Fin n} (hh : Continuous (h i))
+    (hpos : ∀ s : ℝ, 0 < h i s)
+    (hdiv : Filter.Tendsto (cumHazard (h i)) Filter.atTop Filter.atTop)
+    (hρ : ρ ∈ Icc (-1) 1) {t : ℝ} (ht : 0 ≤ t) :
     (stdNormalFactors n) {z | liDefaultTime h i (gaussianFactorVec ρ z i) ≤ t}
       = 1 - ENNReal.ofReal (hazardSurvival (h i) t) :=
-  cox_cdf_timeVarying (hh i) (hpos i) (hdiv i) (by fun_prop)
+  cox_cdf_timeVarying hh hpos hdiv (by fun_prop)
     (map_expClock_stdNormalFactor hρ i) ht
 
 /-- **Li's default times carry the one-factor Gaussian copula**: the copula of the default-time
@@ -181,7 +176,7 @@ theorem copulaOf_liDefaultTime_eq_gaussianFactorCopula (hh : ∀ i, Continuous (
       = gaussianFactorCopula n ρ := by
   rw [copulaOf_comp_strictMono
       (hX := (measurable_gaussianFactorVec ρ).aemeasurable)
-      (fun i ↦ strictMono_liDefaultTime hh hpos hdiv i)]
+      (fun i ↦ strictMono_liDefaultTime (hh i) (hpos i) (hdiv i))]
   rfl
 
 end MathFin

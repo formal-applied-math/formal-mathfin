@@ -5412,22 +5412,24 @@ filtration is complete only for the measurable null sets. The equivalent `ds ⊗
 `thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
 horizon only, and the version is for the null-augmented filtration, not the natural one.
 
-### Gaussian copula remainders: no upper tail dependence, the loading limits, the one-factor representation, Li's default times (2026-12-09)
+### Gaussian copula tail dependence, loading limits, the one-factor representation, Li's default times (2026-12-09)
 
-One new entry, `mf-gaussian-copula-remainders`, with `formalization_status: full`, corpus
-1004 → 1005 (credit 37 → 38). Two new modules. `MathFin/Probability/Dependence/GaussianCopulaLimits.lean`
+One new entry, `mf-gaussian-copula-tail-limits-li`, with `formalization_status: full`, corpus
+1125 → 1126 (credit 51 → 52). Two new modules. `MathFin/Probability/Dependence/GaussianCopulaLimits.lean`
 proves, for the library's symmetric one-factor Gaussian copula
 `MathFin.gaussianFactorCopula` (pairwise correlation `ρ²`): no upper tail dependence
 (`tendsto_gaussianFactorCopula_upperTail`: the joint survival quadrant probability scaled by the
-vanishing marginal survival tends to zero along the copula quantile `q → 1`, for every loading
-with `ρ² < 1`; the factor-level form `tendsto_gaussianFactorVec_upperTail` pulls the quadrant
-back to the Cholesky pair and the bivariate normal law); the loading limits of the distribution
-function, pointwise on `u ∈ (0,1)ⁿ` — independence at loading `0`
+vanishing marginal survival tends to zero along the copula quantile `q → 1⁻`, for every loading
+with `ρ² < 1`; the factor-level form `tendsto_gaussianFactorVec_upperTail` proves the
+quadrant-over-margin ratio at a common threshold `b → +∞`, through the Cholesky pair and the
+bivariate normal law); the loading limits of the distribution function, pointwise on
+`u ∈ (0,1)ⁿ` — independence at loading `0`
 (`tendsto_gaussianFactorCopula_real_Iic_zero`, through the per-factor slice integral and
-dominated convergence) and comonotone at loading `1` and, by the loading symmetry, at `−1`
-(`tendsto_gaussianFactorCopula_real_Iic_one`, `tendsto_gaussianFactorCopula_real_Iic_neg_one`,
-identified through `comonotoneCopula`'s distribution function, the exceptional set being the
-finite set of minimized thresholds); and the one-factor representation of equicorrelation
+dominated convergence) and comonotone at loading `1⁻` and, by the loading symmetry, at `(−1)⁺`
+(`tendsto_gaussianFactorCopula_real_Iic_one` — identified through `comonotoneCopula`'s
+distribution function, the exceptional set being the single point `minᵢ Φ⁻¹(uᵢ)` — and
+`tendsto_gaussianFactorCopula_real_Iic_neg_one`, a corollary through `gaussianFactorCopula_neg`);
+and the one-factor representation of equicorrelation
 (`map_gaussianFactorVec_eq_of_equicorrelated`: an equicorrelated Gaussian law on `ℝⁿ` with zero
 mean, unit variances and pairwise correlation `r ∈ [0,1]` is exactly the latent law of the
 one-factor model at loading `√r`, by `IsGaussian.ext_covarianceBilinDual`).
@@ -5435,19 +5437,23 @@ one-factor model at loading `√r`, by `IsGaussian.ext_covarianceBilinDual`).
 `copulaOf_comp_strictMono` with the Cox default time: `liDefaultTime h i u` is the hazard
 quantile `Λᵢ⁻¹(−log(1 − Φ(u)))`; the quantile transform is strictly increasing
 (`strictMono_liDefaultTime`), the clock `−log(1 − Φ(Xᵢ))` is `Exp(1)` (the probability integral
-transform and the exponential quantile, `map_expClock_stdNormalFactor`), the margins are Cox
-(`liDefaultTime_survival`, `liDefaultTime_cdf`), and the default-time vector carries the
-one-factor Gaussian copula of the latent vector
+transform `map_Phi_gaussianReal` and the exponential quantile, `map_expClock_stdNormalFactor`),
+the margins are Cox (`liDefaultTime_survival`, `liDefaultTime_cdf`), and the default-time vector
+carries the one-factor Gaussian copula of the latent vector
 (`copulaOf_liDefaultTime_eq_gaussianFactorCopula`, restriction-free in the loading). Not derived:
-lower tail dependence (the design's pairwise correlation is `ρ² ≥ 0`, so the Clayton comparison
-is out of scope); uniform versions of the loading limits; the countermonotone copula as a member;
-Li's model beyond deterministic intensities. Sources: Bagaria ch. 18 Thm 18.4 and eq. 18.2, Def
-18.3; Hull ch. 24 slides 43, 44 and 48; Li (2000), *J. Fixed Income* 9(4), 43–54, cited through
-Hull's statement of the model — the paper itself was not consulted.
+lower tail dependence (not addressed here; what the `ρ² ≥ 0` design rules out is negative
+dependence — the countermonotone copula is not a member); uniform versions of the loading
+limits; Li's model beyond deterministic intensities. Sources: Bagaria ch. 18 Thm 18.4 and Def
+18.3 (the tail dependence coefficient), Example 18.1 (the two extreme copulas), and the §18.2
+rank-invariance remark — Bagaria ch. 18 states no loading limits, and the limits here are
+formalized against Example 18.1's two copulas; Hull OFOD 11th ed. ch. 24 lecture slides, slides
+43 and 44 (the percentile-to-percentile transformation) and slide 50 (eq. 24.10, the factor-based
+Gaussian copula model); Li (2000), *J. Fixed Income* 9(4), 43–54, cited through Hull's statement
+of the model — the paper itself was not consulted.
 
 | Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
 |---|---|---|---|
-| `mf-gaussian-copula-remainders` | no upper tail dependence (pinned: `tendsto_gaussianFactorCopula_upperTail`); independence limit at loading 0 (pinned: `tendsto_gaussianFactorCopula_real_Iic_zero`); comonotone limit at loading ±1 (pinned: `tendsto_gaussianFactorCopula_real_Iic_one`); equicorrelated Gaussian law is the one-factor latent law (pinned: `map_gaussianFactorVec_eq_of_equicorrelated`); Li's default times carry the one-factor Gaussian copula (pinned: `liDefaultTimes_carry_gaussianCopula_thm`, through `MathFin.copulaOf_liDefaultTime_eq_gaussianFactorCopula`) | `MathFin/Probability/Dependence/GaussianCopulaLimits.lean` and `MathFin/Models/Credit/LiModel.lean` | `full` |
+| `mf-gaussian-copula-tail-limits-li` | no upper tail dependence (pinned: `tendsto_gaussianFactorCopula_upperTail`); independence limit at loading 0 (pinned: `tendsto_gaussianFactorCopula_real_Iic_zero`); comonotone limit at loading 1⁻ and (−1)⁺ (pinned: `tendsto_gaussianFactorCopula_real_Iic_one`, `tendsto_gaussianFactorCopula_real_Iic_neg_one`); equicorrelated Gaussian law is the one-factor latent law (pinned: `map_gaussianFactorVec_eq_of_equicorrelated`); the Exp(1) clock (pinned: `map_expClock_stdNormalFactor`); the Cox margins (pinned: `liDefaultTime_survival`, `liDefaultTime_cdf`); Li's default times carry the one-factor Gaussian copula (pinned: `liDefaultTimes_carry_gaussianCopula_thm`, through `MathFin.copulaOf_liDefaultTime_eq_gaussianFactorCopula`) | `MathFin/Probability/Dependence/GaussianCopulaLimits.lean` and `MathFin/Models/Credit/LiModel.lean` | `full` |
 
 ### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
 

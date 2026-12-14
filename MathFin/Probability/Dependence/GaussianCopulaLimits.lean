@@ -8,16 +8,19 @@ module
 public import MathFin.Probability.Dependence.GaussianCopula
 public import MathFin.Probability.Gaussian.NormalTail
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Limits of the one-factor Gaussian copula in the loading
 
-Four facts about `gaussianFactorCopula` that the base module does not state, each a limit or an
-extreme in the loading `ρ`: the copula has no upper tail dependence (`BagariaFIDP`, ch. 18,
-Thm 18.4), its distribution function tends to the independence copula as `ρ → 0` and to the
-comonotone copula as `ρ → ±1`, a centred equicorrelated Gaussian vector has the one-factor law,
-and Li's default times carry the copula (in `MathFin/Models/Credit/LiModel.lean`).
+Facts about `gaussianFactorCopula` that the base module does not state: the copula has no upper
+tail dependence — its joint upper tail of two coordinates, relative to the single tail, tends to
+zero (`BagariaFIDP`, ch. 18, Thm 18.4, through Def 18.3's coefficient); its distribution function
+tends to the independence copula of Example 18.1 as `ρ → 0` and to the comonotone copula of that
+example as `ρ → 1⁻` and `ρ → (−1)⁺` (Bagaria ch. 18 states no loading limits; they are
+formalized here); and a centred equicorrelated Gaussian vector with correlations in `[0, 1]` has
+the one-factor law at loading `√r` (`Hull`, OFOD 11th ed., ch. 24 lecture slides, slide 50,
+eq. 24.10). Li's default times carrying the copula are in
+`MathFin/Models/Credit/LiModel.lean`.
 
 ## Main definitions
 
@@ -25,24 +28,31 @@ and Li's default times carry the copula (in `MathFin/Models/Credit/LiModel.lean`
 
 ## Main results
 
-* `tendsto_gaussianFactorVec_pair_upperTail`: the joint upper tail of two latent coordinates,
+* `tendsto_gaussianFactorVec_upperTail`: the joint upper tail of two latent coordinates,
   relative to the single tail, tends to `0` as the common threshold tends to `+∞`.
 * `tendsto_gaussianFactorCopula_upperTail`: the upper tail dependence coefficient of the copula
-  is `0` (`𝓝[(Ioo 0 1)] 1`-limit of the quadrant ratio over `1 − q`).
+  (Def 18.3) is `0` — the quadrant ratio over `1 − q` tends to `0` along `q → 1⁻`.
 * `tendsto_gaussianFactorCopula_real_Iic_zero`: `ρ → 0` gives the independence copula, pointwise
-  on the distribution function.
-* `tendsto_gaussianFactorCopula_real_Iic_one`, `tendsto_gaussianFactorCopula_real_Iic_neg_one`:
-  `ρ → ±1` gives the comonotone copula.
-* `law_eq_gaussianFactorVec_of_equicorrelated`: a centred Gaussian law on `Fin n → ℝ` with unit
+  on the distribution function at `u ∈ (0, 1)ⁿ`.
+* `tendsto_gaussianFactorCopula_real_Iic_one`: `ρ → 1⁻` gives the comonotone copula, pointwise;
+  `tendsto_gaussianFactorCopula_real_Iic_neg_one`: `ρ → (−1)⁺` gives it at `−1` (the copula sees
+  only `ρ²`).
+* `map_gaussianFactorVec_eq_of_equicorrelated`: a centred Gaussian law on `Fin n → ℝ` with unit
   variances and pairwise covariances `r ∈ [0, 1]` is the latent law at loading `√r`.
+* `tendsto_inv_sqrt_sub_sq_atTop`, `cov_dual_eq_coordSum`: the two public helpers the proofs
+  factor through (the loading endpoint's blow-up, and the covariance double-sum for dual
+  functionals).
 
 ## References
 
-* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 18 (Thm 18.4,
-  eq. 18.2, Def 18.3)
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 24, slides 43, 44 and 48
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 18 (Thm 18.4 and
+  Def 18.3 for the tail dependence; Example 18.1 for the two extreme copulas; ch. 18 states no
+  loading limits)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], OFOD 11th ed., ch. 24 lecture
+  slides, slide 50 (eq. 24.10, the factor-based Gaussian copula model)
 * [D. X. Li, *On Default Correlation: A Copula Function Approach*][Li2000] (the default-time
-  reading; the paper itself was not consulted — the construction follows Hull's statement)
+  reading, in `MathFin/Models/Credit/LiModel.lean`; the paper itself was not consulted — the
+  construction follows Hull's statement)
 * [P. Billingsley, *Probability and Measure*][Billingsley1995], §29
 
 ## Tags
@@ -182,7 +192,7 @@ private theorem real_stdNormalPair_survival_quadrant {r : ℝ} (hr2 : r ^ 2 < 1)
 
 /-! ### The no-upper-tail-dependence bound and limit -/
 
-/-- **Split bound for the upper-tail quadrant**: with `0 ≤ r`, `r² < 1`, `0 ≤ b ≤ M`, the
+/-- **Split bound for the upper-tail quadrant**: with `0 ≤ r`, `r² < 1`, `b ≤ M`, the
 probability that both Cholesky coordinates exceed `b` is at most the conditional first-coordinate
 exceedance at `M` times the second margin's tail, plus the second margin's tail at `M`. -/
 private theorem survival_quadrant_le {r : ℝ} (hr : 0 ≤ r) (hr2 : r ^ 2 < 1) {b M : ℝ}
@@ -251,17 +261,11 @@ private theorem survival_quadrant_le {r : ℝ} (hr : 0 ≤ r) (hr2 : r ^ 2 < 1) 
   linarith
 
 
-/-- The inverse standard normal CDF tends to `+∞` as the argument tends to `1` from below. -/
+/-- The inverse standard normal CDF tends to `+∞` as the argument tends to `1` from below,
+through `tendsto_PhiInv_nhdsLT_one` (the one-sided filter is the same, restricted to `(0, 1)`). -/
 private theorem tendsto_PhiInv_nhdsWithin_one_atTop :
-    Tendsto (fun q : ℝ ↦ PhiInv q) (𝓝[Ioo (0 : ℝ) 1] 1) Filter.atTop := by
-  refine tendsto_atTop.mpr fun b ↦ ?_
-  have hS : {q : ℝ | q ∈ Ioo (0 : ℝ) 1 ∧ b ≤ PhiInv q} ∈ 𝓝[Ioo (0 : ℝ) 1] 1 := by
-    refine mem_nhdsWithin.2 ⟨Ioo (Phi b) (1 + 1), isOpen_Ioo, ?_, ?_⟩
-    · exact Set.mem_Ioo.2 ⟨(Phi_mem_Ioo b).2, by norm_num⟩
-    · intro t ht
-      rw [Set.mem_inter_iff] at ht
-      exact Set.mem_ofPred.mpr ⟨ht.2, le_of_lt ((lt_PhiInv_iff ht.2).2 (Set.mem_Ioo.1 ht.1).1)⟩
-  exact Filter.eventually_of_mem hS (fun q hq ↦ (Set.mem_ofPred.mp hq).2)
+    Tendsto (fun q : ℝ ↦ PhiInv q) (𝓝[Ioo (0 : ℝ) 1] 1) Filter.atTop :=
+  tendsto_PhiInv_nhdsLT_one.mono_left (nhdsWithin_mono _ Ioo_subset_Iio_self)
 
 /-- **No upper tail dependence of the Gaussian factor copula**: for `0 ≤ r`, `r² < 1`, the ratio
 of the joint upper-tail probability of the Cholesky pair to the single margin's tail tends to
@@ -364,7 +368,7 @@ private theorem tendsto_survival_quadrant_div {r : ℝ} (hr : 0 ≤ r) (hr2 : r 
 tail of two latent coordinates relative to the single tail tends to `0`,
 `P(Xᵢ > b, Xⱼ > b) / P(Xᵢ > b) → 0` as `b → +∞` (the denominator is `Φ(−b)`). At `ρ² = 1` the
 pair is comonotone and the ratio is identically `1`, so the hypothesis is load-bearing. -/
-public theorem tendsto_gaussianFactorVec_upperTail (hρ2 : ρ ^ 2 < 1) {i j : Fin n} (hij : i ≠ j) :
+theorem tendsto_gaussianFactorVec_upperTail (hρ2 : ρ ^ 2 < 1) {i j : Fin n} (hij : i ≠ j) :
     Tendsto (fun b : ℝ ↦ (stdNormalFactors n).real
           {z | b < gaussianFactorVec ρ z i ∧ b < gaussianFactorVec ρ z j} / Phi (-b))
       Filter.atTop (𝓝 0) := by
@@ -395,10 +399,11 @@ public theorem tendsto_gaussianFactorVec_upperTail (hρ2 : ρ ^ 2 < 1) {i j : Fi
 Thm 18.4): for `ρ² < 1` and `i ≠ j` the upper tail dependence coefficient vanishes,
 `P(Uᵢ > q, Uⱼ > q) / (1 − q) → 0` as `q → 1⁻`. At `ρ² = 1` the copula is comonotone and the
 coefficient is `1`. -/
-public theorem tendsto_gaussianFactorCopula_upperTail (hρ : ρ ∈ Icc (-1) 1) (hρ2 : ρ ^ 2 < 1)
-    {i j : Fin n} (hij : i ≠ j) :
+theorem tendsto_gaussianFactorCopula_upperTail (hρ2 : ρ ^ 2 < 1) {i j : Fin n} (hij : i ≠ j) :
     Tendsto (fun q : ℝ ↦ (gaussianFactorCopula n ρ).real {u | q < u i ∧ q < u j} / (1 - q))
       (𝓝[Ioo (0 : ℝ) 1] 1) (𝓝 0) := by
+  have hρnn : 0 ≤ ρ ^ 2 := sq_nonneg ρ
+  have hρIcc : ρ ∈ Icc (-1) 1 := ⟨by nlinarith, by nlinarith⟩
   have hΦ := tendsto_gaussianFactorVec_upperTail hρ2 hij
   have hgt : ∀ q ∈ Ioo (0 : ℝ) 1, ∀ x : ℝ, PhiInv q < x ↔ q < Phi x := fun q hq x => by
     constructor
@@ -422,7 +427,7 @@ public theorem tendsto_gaussianFactorCopula_upperTail (hρ : ρ ∈ Icc (-1) 1) 
   have hnum : (gaussianFactorCopula n ρ).real {u : Fin n → ℝ | q < u i ∧ q < u j}
       = (stdNormalFactors n).real
           {z | PhiInv q < gaussianFactorVec ρ z i ∧ PhiInv q < gaussianFactorVec ρ z j} := by
-    rw [gaussianFactorCopula_eq_map hρ, map_measureReal_apply hmeas hS]
+    rw [gaussianFactorCopula_eq_map hρIcc, map_measureReal_apply hmeas hS]
     congr 1
     ext z
     simp only [Set.mem_preimage, Set.mem_ofPred_eq]
@@ -582,7 +587,7 @@ private lemma tendsto_Phi_div_atBot_atEnd {c x : ℝ} (hc2 : c ^ 2 = 1) (t : ℝ
 /-- **The independence limit** (`BagariaFIDP`, ch. 18): the one-factor Gaussian copula's
 distribution function tends to the independence copula's, `C_ρ(u) → ∏ᵢ uᵢ`, as the loading
 `ρ → 0`. -/
-public theorem tendsto_gaussianFactorCopula_real_Iic_zero (hu : ∀ i, u i ∈ Ioo (0 : ℝ) 1) :
+theorem tendsto_gaussianFactorCopula_real_Iic_zero (hu : ∀ i, u i ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun r : ℝ ↦ (gaussianFactorCopula n r).real (Iic u)) (𝓝[Ioo (-1) 1] 0)
       (𝓝 ((independenceCopula (Fin n)).real (Iic u))) := by
   have huIcc : ∀ i, u i ∈ Icc 0 1 := fun i ↦ ⟨le_of_lt (hu i).1, le_of_lt (hu i).2⟩
@@ -633,10 +638,11 @@ public theorem tendsto_gaussianFactorCopula_real_Iic_zero (hu : ∀ i, u i ∈ I
 
 /-! ### The comonotone limits -/
 
-/-- **The comonotone limit from above** (`BagariaFIDP`, ch. 18): `C_ρ(u) → M(u) = minᵢ uᵢ`
-pointwise on the distribution function as the loading `ρ → 1`. At `ρ = 1` the copula is
-comonotone, so the limit is the upper Fréchet–Hoeffding bound. -/
-public theorem tendsto_gaussianFactorCopula_real_Iic_one [Nonempty (Fin n)]
+/-- **The comonotone limit at `1`, from below** (Example 18.1's comonotone copula;
+Bagaria ch. 18 states no loading limits): `C_ρ(u) → M(u) = minᵢ uᵢ` pointwise on the
+distribution function as the loading `ρ → 1⁻`. At `ρ = 1` the copula is comonotone, so the
+limit is the upper Fréchet–Hoeffding bound. -/
+theorem tendsto_gaussianFactorCopula_real_Iic_one [Nonempty (Fin n)]
     (hu : ∀ i, u i ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun r : ℝ ↦ (gaussianFactorCopula n r).real (Iic u)) (𝓝[Ioo (-1) 1] 1)
       (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) := by
@@ -651,8 +657,6 @@ public theorem tendsto_gaussianFactorCopula_real_Iic_one [Nonempty (Fin n)]
     have hIio : (gaussianReal (0:ℝ) 1).real (Iio m)
         = Finset.univ.inf' (Finset.univ_nonempty (α := Fin n)) u := by
       have hphi : (gaussianReal (0:ℝ) 1).real (Iio m) = Phi m := by
-        have hNull : NullSingletonClass (gaussianReal (0:ℝ) 1) :=
-          nullSingletonClass_gaussianReal one_ne_zero
         have h0 : (gaussianReal (0:ℝ) 1) {m} = 0 :=
           @NullSingletonClass.measure_singleton (α := ℝ) (m0 := _) (μ := gaussianReal (0:ℝ) 1)
             (nullSingletonClass_gaussianReal one_ne_zero) m
@@ -675,8 +679,6 @@ public theorem tendsto_gaussianFactorCopula_real_Iic_one [Nonempty (Fin n)]
     rw [hIio]
   have hae : ∀ᵐ x : ℝ ∂(gaussianReal 0 1), x ≠ m := by
     rw [MeasureTheory.ae_iff]
-    have hNull : NullSingletonClass (gaussianReal (0:ℝ) 1) :=
-      nullSingletonClass_gaussianReal one_ne_zero
     have hms := @NullSingletonClass.measure_singleton (α := ℝ) (m0 := _) (μ := gaussianReal (0:ℝ) 1)
       (nullSingletonClass_gaussianReal one_ne_zero) m
     simp [hms]
@@ -725,82 +727,34 @@ public theorem tendsto_gaussianFactorCopula_real_Iic_one [Nonempty (Fin n)]
   refine Tendsto.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun r hρ ↦
     (real_gaussianFactorCopula_Iic hρ hu).symm) hdct
 
-/-- **The comonotone limit from below**: `C_ρ(u) → M(u) = minᵢ uᵢ` pointwise on the
-distribution function as the loading `ρ → −1`; the copula sees only `ρ²`. -/
-public theorem tendsto_gaussianFactorCopula_real_Iic_neg_one [Nonempty (Fin n)]
+/-- **The comonotone limit at `−1`, from above**: `C_ρ(u) → M(u) = minᵢ uᵢ` pointwise on the
+distribution function as the loading `ρ → (−1)⁺`; the copula sees only `ρ²`, so this is the
+`ρ → 1⁻` limit read through `gaussianFactorCopula_neg`. -/
+theorem tendsto_gaussianFactorCopula_real_Iic_neg_one [Nonempty (Fin n)]
     (hu : ∀ i, u i ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun r : ℝ ↦ (gaussianFactorCopula n r).real (Iic u)) (𝓝[Ioo (-1) 1] (-1))
       (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) := by
-  have huIcc : ∀ i, u i ∈ Icc 0 1 := fun i ↦ ⟨le_of_lt (hu i).1, le_of_lt (hu i).2⟩
-  rw [comonotoneCopula_real_Iic u huIcc]
-  obtain ⟨i₀, -, hmin⟩ := Finset.exists_mem_eq_inf' (Finset.univ_nonempty (α := Fin n))
-    (fun i : Fin n ↦ PhiInv (u i))
-  set m : ℝ := Finset.univ.inf' (Finset.univ_nonempty (α := Fin n))
-    (fun i : Fin n ↦ PhiInv (u i)) with hm
-  have hval : ∫ x : ℝ, (Ioi (-m)).indicator (fun _ : ℝ ↦ (1:ℝ)) x ∂(gaussianReal 0 1)
-      = Finset.univ.inf' (Finset.univ_nonempty (α := Fin n)) u := by
-    have hIoi : (gaussianReal (0:ℝ) 1).real (Ioi (-m))
-        = Finset.univ.inf' (Finset.univ_nonempty (α := Fin n)) u := by
-      rw [measureReal_def, gaussianReal_Ioi_toReal, neg_neg, hm, Phi_inf_inv_min hu]
-    rw [integral_indicator measurableSet_Ioi,
-      show (∫ x in Ioi (-m), (1:ℝ) ∂(gaussianReal 0 1))
-          = (gaussianReal (0:ℝ) 1).real (Ioi (-m)) from by simp]
-    rw [hIoi]
-  have hae : ∀ᵐ x : ℝ ∂(gaussianReal 0 1), x ≠ -m := by
-    rw [MeasureTheory.ae_iff]
-    have hNull : NullSingletonClass (gaussianReal (0:ℝ) 1) :=
-      nullSingletonClass_gaussianReal one_ne_zero
-    have hms := @NullSingletonClass.measure_singleton (α := ℝ) (m0 := _) (μ := gaussianReal (0:ℝ) 1)
-      (nullSingletonClass_gaussianReal one_ne_zero) (-m)
-    simp [hms]
-  have hlim : ∀ᵐ x : ℝ ∂(gaussianReal 0 1),
-      Tendsto (fun r : ℝ ↦ ∏ i, Phi ((PhiInv (u i) - r * x) / √(1 - r ^ 2)))
-        (𝓝[Ioo (-1) 1] (-1))
-        (𝓝 ((Ioi (-m)).indicator (fun _ : ℝ ↦ (1:ℝ)) x)) := by
-    filter_upwards [hae] with x hx
-    by_cases hxp : -m < x
-    · rw [Set.indicator_of_mem (Set.mem_Ioi.2 hxp)]
-      simpa using tendsto_finsetProd Finset.univ fun i _ ↦
-        tendsto_Phi_div_atTop_atEnd (c := -(1:ℝ)) (by norm_num) (PhiInv (u i))
-          (by linarith [Finset.inf'_le (fun i : Fin n ↦ PhiInv (u i)) (Finset.mem_univ i), hxp])
-    · have hxlt : x < -m := lt_of_le_of_ne (le_of_not_gt hxp) hx
-      rw [Set.indicator_of_notMem (fun hh : x ∈ Ioi (-m) ↦ hxp (Set.mem_Ioi.1 hh))]
-      refine squeeze_zero'
-        (g := fun r : ℝ ↦ Phi ((PhiInv (u i₀) - r * x) / √(1 - r ^ 2)))
-        (Eventually.of_forall fun r ↦ Finset.prod_nonneg fun i _ ↦ Phi_nonneg _) ?_ ?_
-      · filter_upwards with r
-        have hsplit := Finset.mul_prod_erase Finset.univ
-          (fun i ↦ Phi ((PhiInv (u i) - r * x) / √(1 - r ^ 2))) (Finset.mem_univ i₀)
-        rw [← hsplit]
-        exact le_trans (mul_le_mul_of_nonneg_left
-          (Finset.prod_le_one₀ (fun i _ ↦ Phi_nonneg _) fun i _ ↦ Phi_le_one _) (Phi_nonneg _))
-          (by rw [mul_one])
-      · exact tendsto_Phi_div_atBot_atEnd (c := -(1:ℝ)) (by norm_num) (PhiInv (u i₀))
-          (by linarith [hmin, hxlt])
-  have hdct := tendsto_integral_filter_of_dominated_convergence (fun _ : ℝ ↦ (1:ℝ))
-    (Filter.eventually_of_mem self_mem_nhdsWithin fun r hρ ↦
-      ((Continuous.measurable
-          (continuous_finsetProd Finset.univ fun i _ ↦
-            continuous_Phi.comp
-              (Continuous.div (continuous_const.sub (continuous_const.mul continuous_id))
-                continuous_const
-                (fun x ↦ ne_of_gt
-                  (Real.sqrt_pos.2 (by nlinarith [hρ.1, hρ.2]))))))).aestronglyMeasurable)
-    (Filter.eventually_of_mem self_mem_nhdsWithin fun r _ ↦
-      Eventually.of_forall fun x ↦ by
-        change ‖(∏ i, Phi ((PhiInv (u i) - r * x) / √(1 - r ^ 2)) : ℝ)‖ ≤ 1
-        rw [Real.norm_eq_abs, abs_of_nonneg (Finset.prod_nonneg fun i _ ↦ Phi_nonneg _)]
-        exact Finset.prod_le_one₀ (fun i _ ↦ Phi_nonneg _) fun i _ ↦ Phi_le_one _)
-    (integrable_const (1:ℝ)) hlim
-  rw [hval] at hdct
-  refine Tendsto.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun r hρ ↦
-    (real_gaussianFactorCopula_Iic hρ hu).symm) hdct
+  have hnegIcc : ∀ r : ℝ, r ∈ Ioo (-1 : ℝ) 1 → r ∈ Icc (-1 : ℝ) 1 :=
+    fun r hr ↦ ⟨le_of_lt hr.1, le_of_lt hr.2⟩
+  have hmap : Tendsto (fun r : ℝ ↦ -r) (𝓝[Ioo (-1) 1] (-1)) (𝓝[Ioo (-1) 1] 1) := by
+    have hcont : Tendsto (fun r : ℝ ↦ -r) (𝓝 (-(1 : ℝ))) (𝓝 (1 : ℝ)) := by
+      simpa using (continuous_neg (G := ℝ)).tendsto (-(1 : ℝ))
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (hcont.mono_left nhdsWithin_le_nhds) ?_
+    exact Filter.eventually_of_mem self_mem_nhdsWithin fun r hr ↦
+      Set.mem_Ioo.2 ⟨by linarith [hr.2], by linarith [hr.1]⟩
+  have hneg : ∀ r ∈ Ioo (-1) 1, (gaussianFactorCopula n r).real (Iic u)
+      = (gaussianFactorCopula n (-r)).real (Iic u) := fun r hr ↦
+    by rw [gaussianFactorCopula_neg (hnegIcc r hr)]
+  have h1 := tendsto_gaussianFactorCopula_real_Iic_one hu
+  refine Tendsto.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun r hr ↦
+    (hneg r hr).symm) (h1.comp hmap)
 
 /-! ### The equicorrelated law is the latent law -/
 
 /-- The covariance of two dual linear forms is the double sum of the coordinate covariances:
 `cov[L, L'] = ∑ᵢ ∑ⱼ cᵢ cⱼ Cov(Xᵢ, Xⱼ)` with `cᵢ = L(1ᵢ)`. -/
-theorem cov_dual_eq_coordSum {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasure μ] [IsGaussian μ]
+theorem cov_dual_eq_coordSum {μ : Measure (Fin n → ℝ)} [IsGaussian μ]
     (L L' : StrongDual ℝ (Fin n → ℝ)) :
     cov[L, L'; μ] = ∑ i, ∑ j, (L fun k : Fin n => if i = k then 1 else 0) *
       (L' fun k : Fin n => if j = k then 1 else 0) *
@@ -838,12 +792,14 @@ theorem cov_dual_eq_coordSum {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasur
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   rw [covariance_const_mul_left, covariance_const_mul_right, mul_assoc]
 
-set_option linter.style.haveILetI false in
 /-- **The equicorrelated law is the latent law**: a centred Gaussian law on `Fin n → ℝ` with unit
-variances and pairwise covariances `r` is the law of the latent vector at loading `√r`. -/
-public theorem map_gaussianFactorVec_eq_of_equicorrelated (P : Measure (Fin n → ℝ))
-    [IsProbabilityMeasure P] [IsGaussian P] {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1)
-    (hmean : ∫ (x : Fin n → ℝ), (fun w : Fin n → ℝ ↦ w) x ∂P = 0)
+variances and pairwise covariances `r ∈ [0, 1]` is the law of the latent vector at loading `√r`
+(`Hull`, OFOD 11th ed., ch. 24 lecture slides, slide 50, eq. 24.10). The restriction `r ≥ 0` is
+essential: equicorrelated Gaussian laws exist for negative `r` (e.g. `n = 2`, `r = −1/2`), and
+there the loading `√r` is not real. -/
+theorem map_gaussianFactorVec_eq_of_equicorrelated (P : Measure (Fin n → ℝ))
+    [IsGaussian P] {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1)
+    (hmean : ∫ x, x ∂P = 0)
     (hvar : ∀ i, Var[(fun a : Fin n → ℝ ↦ a i); P] = 1)
     (hcov : ∀ i j, i ≠ j → cov[(fun a : Fin n → ℝ ↦ a i), (fun a : Fin n → ℝ ↦ a j); P] = r) :
     P = (stdNormalFactors n).map fun z i ↦ gaussianFactorVec (√r) z i := by
@@ -863,7 +819,7 @@ public theorem map_gaussianFactorVec_eq_of_equicorrelated (P : Measure (Fin n �
   have hgm : Measurable g := by fun_prop
   have hgm2 : Measurable (fun (z : ℝ × (Fin n → ℝ)) (i : Fin n) ↦
       gaussianFactorVec (√r) z i) := by fun_prop
-  haveI : IsGaussian ((stdNormalFactors n).map fun z i ↦ gaussianFactorVec (√r) z i) := by
+  have hGm : IsGaussian ((stdNormalFactors n).map fun z i ↦ gaussianFactorVec (√r) z i) := by
     rw [← hgf]
     exact isGaussian_map_of_measurable hgm
   have hcoordmeas : ∀ i : Fin n, AEStronglyMeasurable
@@ -908,7 +864,7 @@ public theorem map_gaussianFactorVec_eq_of_equicorrelated (P : Measure (Fin n �
     exact integral_gaussianFactorVec hρIcc i
   refine IsGaussian.ext_covarianceBilinDual (μ := P)
     (ν := (stdNormalFactors n).map fun z i ↦ gaussianFactorVec (√r) z i)
-    (by exact hmean.trans hmeanν.symm) ?_
+    (hmean.trans hmeanν.symm) ?_
   refine ContinuousLinearMap.ext fun L ↦ ContinuousLinearMap.ext fun L' ↦ ?_
   rw [covarianceBilinDual_eq_covariance IsGaussian.memLp_two_id,
     covarianceBilinDual_eq_covariance IsGaussian.memLp_two_id, cov_dual_eq_coordSum,
