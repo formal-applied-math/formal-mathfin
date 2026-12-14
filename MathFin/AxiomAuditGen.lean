@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (1424 MathFin constants, 30 upstream). Citations
+corpus (1428 MathFin constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFin namespace is pinned like any other. Statement-position
@@ -817,9 +817,25 @@ namespace MathFin.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.TwoPeriodExample.value_zero
 
+/-- info: 'MathFin.DCF.gordon_growth_iff_transversality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.gordon_growth_iff_transversality
+
+/-- info: 'MathFin.DCF.isEMM_discountedGains_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.isEMM_discountedGains_iff
+
 /-- info: 'MathFin.DCF.valuation_equivalence_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.DCF.valuation_equivalence_finite
+
+/-- info: 'MathFin.DCF.valuation_equivalence_perpetual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_equivalence_perpetual
+
+/-- info: 'MathFin.DCF.valuation_under_subjective_measure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFin.DCF.valuation_under_subjective_measure
 
 /-- info: 'MathFin.DCF.valuation_under_subjective_measure_zero_constRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

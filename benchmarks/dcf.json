@@ -134,6 +134,82 @@
         "formalization_status": "full",
         "formalization_scope": "For globally equivalent subjective and pricing probability measures, ValuationInputs, integrable adapted cash flows with deterministic nonnegative gross growth, positive gross costs, nonzero gross risk-free rates, risk-neutral pricing recursion, and zero terminal value imply almost-sure equality under Q of each discounted conditional expected cash flow at finite dates within the horizon."
       }
+    },
+    {
+      "id": "mf-dcf-theorem-1-1",
+      "name": "Theorem 1.1: market value of the firm",
+      "description": "With deterministic conditional expected returns, the stated integrability and measurability assumptions, and zero terminal ex-payment value, the firm value equals the discounted conditional expected cash flows almost surely under P.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.MarketValue\n\nopen MeasureTheory MathFin MathFin.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n  {F : Filtration ℕ m} {CF V : Process Ω} {k : ℕ → ℝ} {T t : ℕ}\n\ntheorem benchmark_theorem_one_one (h : ValuationInputs P F CF V k T)\n    (hterminal : V T =ᵐ[P] 0) (ht : t ≤ T) :\n    V t =ᵐ[P] fun ω => ∑ s ∈ Finset.Ioc t T, (P[CF s | F t]) ω / discountDenom k t s :=\n  MathFin.DCF.valuation_under_subjective_measure h hterminal ht\n\nend DCFBenchmark\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
+        "citations": [
+          {
+            "key": "KruschwitzLoeffler2027"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "With deterministic conditional expected returns, the stated integrability and measurability assumptions, and zero terminal ex-payment value, the firm value equals the discounted conditional expected cash flows almost surely under P."
+      }
+    },
+    {
+      "id": "mf-dcf-gordon-shapiro",
+      "name": "Gordon-Shapiro valuation and conditional transversality",
+      "description": "For constant conditional expected growth a and constant cost of capital b with positive gross cost and nonnegative gross growth and a below b, Almost-sure Gordon-Shapiro proportionality under P is equivalent to subjective almost-sure conditional transversality, assuming the stated integrability, measurability and pricing recursion.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.GordonGrowth\n\nopen MeasureTheory Filter MathFin MathFin.DCF\nopen scoped Topology\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n  {F : Filtration ℕ m} {CF V : Process Ω} {t : ℕ} {a b : ℝ}\n\ntheorem benchmark_gordon_shapiro\n    (hCF : ∀ i, Integrable (CF i) P) (hV : ∀ i, Integrable (V i) P)\n    (hknownCF : Measurable[F t] (CF t)) (hknownV : Measurable[F t] (V t))\n    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+a) • CF i)\n    (ha : 0 ≤ 1+a) (hb : 0 < 1+b) (hab : a < b)\n    (hstep : ∀ i, (1+b) • V i =ᵐ[P] P[CF (i+1) + V (i+1) | F i]) :\n    (V t =ᵐ[P] ((1+a)/(b-a)) • CF t) ↔\n      (∀ᵐ ω ∂P, Tendsto (fun n =>\n        (P[V (t+n) | F t]) ω / (1+b)^n) atTop (𝓝 0)) :=\n  MathFin.DCF.gordon_growth_iff_transversality hCF hV hknownCF hknownV hg ha hb hab hstep\n\nend DCFBenchmark\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
+        "citations": [
+          {
+            "key": "KruschwitzLoeffler2027"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "For constant conditional expected growth a and constant cost of capital b with positive gross cost and nonnegative gross growth and a below b, Almost-sure Gordon-Shapiro proportionality under P is equivalent to subjective almost-sure conditional transversality, assuming the stated integrability, measurability and pricing recursion."
+      }
+    },
+    {
+      "id": "mf-dcf-theorem-2-3-perpetual",
+      "name": "Theorem 2.3: perpetual termwise equivalence",
+      "description": "With equivalent measures, constant subjective growth and cost of capital, both pricing recursions, the stated analytic hypotheses and subjective conditional transversality at all dates, each discounted conditional expected cash flow agrees under the two measures almost surely under Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.ValuationEquivalence\n\nopen MeasureTheory Filter MathFin MathFin.DCF\nopen scoped Topology\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF V : Process Ω} {r : ℕ → ℝ} {t s : ℕ}\n\ntheorem benchmark_valuation_equivalence_perpetual {a b : ℝ}\n    (hequiv : IsEquivProbMeasure P Q)\n    (hP : ∀ i, Integrable (CF i) P) (hQ : ∀ i, Integrable (CF i) Q)\n    (hV : ∀ i, Integrable (V i) P)\n    (hknown : ∀ i, Measurable[F i] (CF i))\n    (hknownV : ∀ i, Measurable[F i] (V i))\n    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+a) • CF i)\n    (ha : 0 ≤ 1+a) (hb : 0 < 1+b) (hab : a < b)\n    (hr : ∀ i, 1+r i ≠ 0)\n    (hp : ∀ i, (1+b) • V i =ᵐ[P] P[CF (i+1) + V (i+1) | F i])\n    (hq : ∀ i, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i])\n    (htv : ∀ i, ∀ᵐ ω ∂P, Tendsto (fun n =>\n      (P[V (i+n) | F i]) ω / (1+b)^n) atTop (𝓝 0))\n    (hts : t ≤ s) :\n    (fun ω => (P[CF s | F t]) ω / discountDenom (fun _ => b) t s) =ᵐ[Q]\n      fun ω => (Q[CF s | F t]) ω / discountDenom r t s :=\n  MathFin.DCF.valuation_equivalence_perpetual hequiv hP hQ hV hknown hknownV\n    hg ha hb hab hr hp hq htv hts\n\nend DCFBenchmark\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
+        "citations": [
+          {
+            "key": "KruschwitzLoeffler2027"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "With equivalent measures, constant subjective growth and cost of capital, both pricing recursions, the stated analytic hypotheses and subjective conditional transversality at all dates, each discounted conditional expected cash flow agrees under the two measures almost surely under Q."
+      }
+    },
+    {
+      "id": "mf-dcf-emm-discounted-gains",
+      "name": "Equivalent martingale measure and DCF pricing recursion",
+      "description": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFin.Pricing.DCF.DiscountedGains\n\nopen MeasureTheory MathFin MathFin.DCF\nnamespace DCFBenchmark\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n\ntheorem benchmark_discounted_gains {P Q : Measure Ω} {F : Filtration ℕ m}\n    {CF V : Process Ω} {r : ℕ → ℝ} {T : ℕ}\n    (hequiv : IsEquivProbMeasure P Q)\n    (hr : ∀ i < T, 0 < 1+r i)\n    (hCF : ∀ i < T, Integrable (CF (i+1)) Q)\n    (hV : ∀ i ≤ T, Integrable (V i) Q)\n    (hCFknown : ∀ i < T, Measurable[F (i+1)] (CF (i+1)))\n    (hVknown : ∀ i ≤ T, Measurable[F i] (V i)) :\n    IsEMM F P (discountedGains r CF V) T Q ↔\n      ∀ i < T, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i] :=\n  MathFin.DCF.isEMM_discountedGains_iff hequiv hr hCF hV hCFknown hVknown\n\nend DCFBenchmark\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow (2027)",
+        "citations": [
+          {
+            "key": "KruschwitzLoeffler2027"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "For a probability measure Q equivalent to P, deterministic positive gross risk-free rates and adapted integrable payments and values, the discounted gains process admits the given equivalent martingale measure up to the horizon exactly when the one-period risk-neutral pricing recursion holds almost surely under Q."
+      }
     }
   ]
 }

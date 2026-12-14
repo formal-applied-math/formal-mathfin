@@ -131,6 +131,39 @@ Reviews before November 2026 are in [`archive/values-review-2026-05-to-10.md`](a
 
 ## Review log
 
+## 2026-12-14 — corpus 1037, modules 1000 — DCF gains bridge and headline corpus
+
+Three independent source reviewers read the local draft, splitting the lenses
+1+5+8, 2+4+6, and 3+7. Standing first pass: the bridge assumes an equivalent
+probability measure Q (P need not itself be a probability measure), deterministic
+positive gross rates, and adapted integrable cash flows and values. Its conclusion
+is a Q-almost sure recursion, not existence or uniqueness of prices, nor a general
+FTAP converse. The new corpus wrappers preserve every hypothesis of their sources.
+
+- **Inspired math, first principles, elegance:** cancellation of known cumulative
+  payments and the account recurrence explain the bridge; the next upgrade would
+  let the finite-horizon valuation theorem consume an EMM directly.
+- **Coherence, architecture, idiom:** reuse the existing discount denominator,
+  process alias and EMM. The reverse implication now calls
+  `IsEMM.of_condExp_succ` rather than rebuilding the horizon martingale.
+  This links the new module to the existing FTAP.
+- **Zero slop, concept clarity:** the finite version of Theorem 2.3 and constant
+  cost counterexample were already present; no duplicate entries were added.
+  Clarified the probability-measure and almost-sure claims and that payments begin
+  at date one. The new wrappers cite library results directly.
+
+Ranked backlog:
+1. Verify the bridge and all four new snippets in the pinned environment, including
+   axiom guards and the ledger; do not report proof success until then.
+2. Consider a finite-horizon valuation corollary consuming the already established
+   EMM bridge (future DCF session); avoid duplicating the pricing recursion.
+3. Introduce insolvency-free one-period debt separately, with risk-free interest
+   and changes in principal distinguished (future capital structure session).
+
+Executed: prose corrections, canonical EMM constructor and no duplicate corpus
+entries. The source panel is not a pinned Lean check; maintainer adjudication and
+runner verification remain open.
+
 ## 2026-12-10 — corpus 1033, modules 999 — DCF claims and integration
 
 Scope: the DCF contribution on `feat/dcf`, its seven entries in `benchmarks/dcf.json`,
@@ -250,7 +283,7 @@ was not confirmed: the existing finite-horizon martingale change-of-measure API 
 same discrete conditional-expectation identity. The review did not identify a necessary
 mathematical correction. A comment-stripped, whitespace-normalized comparison against the
 starting commit confirms identical existing Lean code, excluding the regenerated audit.
-Verification results and any environment blockers are recorded in `docs/dcf-review-verification.md`.
+Verification evidence is retained in the branch history and pull request #1 discussion.
 This panel record is not a kernel-verification claim or an all-lenses pass grade.
 
 ## 2026-12-09 — corpus 1026, modules 982 — the fourth wave: Kyle uniqueness, the call transform, the Greeks from the payoff, and the zero-drift theorem at the Itô process
