@@ -5392,8 +5392,10 @@ futures option's spot sensitivity is `e^{(r-q)*T}` times its futures delta
 `full` entry, stated on the contract tower for the limit conjunct. Not proved: the
 calendar-theta form of the dividend-put theta (only its negative relation to the d/dtau form
 is noted), the put column of the printed spot-limit table, and the strict (non-limiting)
-versions of the deep-option tail bounds. The sigma -> 0 limit of the same table is on the tree
-as `tendsto_bsV_sigma_zero` (`MathFin/Models/BlackScholes/ImpliedVolExistence.lean`).
+versions of the deep-option tail bounds. The sigma -> infinity limit that the same printed
+discussion poses is on the tree as `tendsto_bsV_sigma_atTop`
+(`MathFin/Models/BlackScholes/ImpliedVolatility.lean`); the sigma -> 0 companion is
+`tendsto_bsV_sigma_zero` (`MathFin/Models/BlackScholes/ImpliedVolExistence.lean`).
 
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
