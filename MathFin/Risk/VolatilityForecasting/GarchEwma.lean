@@ -203,9 +203,11 @@ theorem ewmaVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : V
 /-- **The GARCH(1,1) value-at-risk**: for a standard Gaussian loss `X` (mean zero, variance
 one), the value-at-risk of the loss scaled by the GARCH(1,1) volatility `√σ²ₜ` carries the
 unrolled recursion in the volatility slot,
-`VaR_α(√σ²ₜ · X) = √(βᵗ σ₀² + ω Σₖ βᵏ + α Σₖ βᵏ r²ₜ₋₁₋ₖ) Φ⁻¹(α)`. The identity is algebraic:
-for `ω < 0`, `α < 0`, `β < 0`, negative inputs, or a squared-return sequence with negative
-entries the quantity under the square root need not be a variance. -/
+`VaR_α(√σ²ₜ · X) = √(βᵗ σ₀² + ω Σₖ βᵏ + α Σₖ βᵏ r²ₜ₋₁₋ₖ) Φ⁻¹(α)` — the weight α inside the
+last sum is Hull's GARCH return weight `al`, distinct from the value-at-risk level α of
+`VaR_α` and `Φ⁻¹(α)`. The identity is algebraic: for `ω < 0`, a negative weight `al` or `be`,
+negative inputs, or a squared-return sequence with negative entries the quantity under the
+square root need not be a variance. -/
 theorem garchVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : Var[X; P] = 1)
     (hα : α ∈ Ioo 0 1) (r2 : ℕ → ℝ) (om al be v0 : ℝ) (t : ℕ) :
     valueAtRisk (fun ω ↦ √(garchVar r2 om al be v0 t) * X ω) P α
