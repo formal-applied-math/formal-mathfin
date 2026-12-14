@@ -1329,44 +1329,44 @@
     "mf-black76-delta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.3,
-      "input_hash": "48c60a1e24a10d5a4576007774bad807b27b7d40d105944d2e413027c471bd6b",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.7,
+      "input_hash": "c2d4ce2438accd4ee3158095f8755b5a0376ba86e9a38cacf298e30c4e7b1646",
+      "verified_at_commit": "ea9163b"
     },
     "mf-black76-gamma": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.8,
-      "input_hash": "1591646f309b7946a415a8dc2ddf168ba48c4243438bfb1d2823ac63104922fb",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.7,
+      "input_hash": "266cc6bc61466e31d97c405e6918dcb5a7e93354ecda31a7a765222fc648c232",
+      "verified_at_commit": "ea9163b"
     },
     "mf-black76-rho": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.9,
-      "input_hash": "a68144e22418c96ecc56912dc6081a66356402eb4c50be730d309d86481b1ed3",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.6,
+      "input_hash": "654f9e70dcc97f956ad17410e56f2fee70156703cb00f18d159beabb45e36fc6",
+      "verified_at_commit": "ea9163b"
     },
     "mf-black76-speed": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.4,
-      "input_hash": "b6a302cf440b597d6dbefc926c2ede45bc631d42d440bebf579c4a2e33239bf2",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.7,
+      "input_hash": "27d5feb957e4e4111c45bf489a49c2033280d94ce11b3caffde1bf90a99c0cb7",
+      "verified_at_commit": "ea9163b"
     },
     "mf-black76-theta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.6,
-      "input_hash": "1c42de5f7b72289a5d8dee54e5443dbc8cf629e1d92a2eb2f543ebc5c7f7268d",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.7,
+      "input_hash": "943a442ccd4ac87520088939477dac0e90c30ee77073581f562d0fb18debc24a",
+      "verified_at_commit": "ea9163b"
     },
     "mf-black76-vega": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
-      "elapsed_s": 2.3,
-      "input_hash": "b19e5d11a69fc7519cca7c4213030730142e3e3c30f75c51b2ff12dfb6a8e8f4",
-      "verified_at_commit": "aa7609d"
+      "elapsed_s": 1.7,
+      "input_hash": "9e982479163a9a0ffcd22f4d99e2b151cc573beeadbff9249de9d0984ffe9276",
+      "verified_at_commit": "ea9163b"
     },
     "mf-bond-2nd-deriv": {
       "benchmark_file": "interest_rates.json",
@@ -1540,8 +1540,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-14",
       "elapsed_s": 2.4,
-      "input_hash": "9b4c9c39f5fd92c8cb6c74b8aad317933d8c6c2ae79910c7128fd68af1112e5d",
-      "verified_at_commit": "aa7609d"
+      "input_hash": "010d7fa73786e8376bb3563a4cee04aed9821f06c378398d41e66bd7825167cf",
+      "verified_at_commit": "ea9163b"
     },
     "mf-bs-call-contract-hedge": {
       "benchmark_file": "contracts.json",
