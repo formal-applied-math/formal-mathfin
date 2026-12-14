@@ -51,6 +51,7 @@ theorem costOfCapital_eq_riskFreeRate
     costOfCapital Q F CF V t =ᵐ[Q] fun _ => r t :=
   (return_iff_grossValue hv).mpr hstep
 
+omit [IsProbabilityMeasure Q] in
 /-- Deterministic risk-free rates give deterministic costs of capital under the pricing law. -/
 theorem deterministicCostOfCapital_of_riskNeutral
     (hv : ∀ i < T, ∀ᵐ ω ∂Q, V i ω ≠ 0)
