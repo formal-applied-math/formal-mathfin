@@ -88,6 +88,7 @@ theorem condExp_cashFlow_riskNeutral_eq_subjective
   rw [hc, hv]
   field_simp [hk, hA] <;> ring
 
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 /-- Deterministic subjective growth implies deterministic risk-neutral growth,
 provided next-date value is proportional to cash flow and both one-period
 pricing identities hold. -/
