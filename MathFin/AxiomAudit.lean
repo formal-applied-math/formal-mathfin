@@ -3983,6 +3983,14 @@ and `uncovered_interest_parity` from the risk-neutral expectation. -/
 
 /-! ### The quanto option on the quanto forward (2026-11-29) -/
 
+/-- info: 'MathFin.quantoOption_of_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.quantoOption_of_gaussian
+
+/-- info: 'MathFin.quantoOption_eq_blackOnQuantoForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFin.quantoOption_eq_blackOnQuantoForward
+
 /-! ### Monte Carlo variance reduction: control variates and antithetic payoffs
 (2026-11-30) -/
 
@@ -4035,14 +4043,6 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFin.MonteCarlo.bsP_eq_marketPrice_put
-
-/-- info: 'MathFin.quantoOption_of_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.quantoOption_of_gaussian
-
-/-- info: 'MathFin.quantoOption_eq_blackOnQuantoForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms MathFin.quantoOption_eq_blackOnQuantoForward
 
 /-! ### Hazard curve: recovery is not identifiable, the piecewise-constant bootstrap (2026-12-01) -/
 
