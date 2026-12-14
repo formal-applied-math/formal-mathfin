@@ -63,37 +63,43 @@ that polynomial in `t` (no derivative statement is proved).
   1 + lam_2 · μ` componentwise, then `w` is a constrained-variance critical
   point. *Proof*: direct algebra — substitute the FOC, use the
   perturbation's orthogonality to the constraint normals.
-* `variance_objective_eq_self_dot` / `quadratic_form_perturb_linear_coeff`:
-  the variance objective as a self-dot, and the explicit linear coefficient
-  `(Σw) · δw` of a perturbation of `(1/2) wᵀΣw` for symmetric `Σ` — the
-  directional-derivative content underlying the FOC.
-* `portfolioVarN_le_of_lagrangian_FOC`: for positive semidefinite `Σ`, a portfolio
+* `quadratic_form_perturb_linear_coeff`: the explicit linear coefficient `(Σw) · δw` of a
+  perturbation of `(1/2) wᵀΣw` for symmetric `Σ` — the directional-derivative content
+  underlying the FOC.
+* `lagrangian_FOC_of_isMin`, `isMin_iff_lagrangian_FOC`: necessity. A minimiser of the
+  variance over the budget and return constraints has `Σw ∈ span {1, μ}`
+  (`kkt_necessary_of_eq`, from the finite-dimensional duality
+  `exists_fun_eq_sum_smul_of_dotProduct_eq_zero`), so for positive semidefinite `Σ` the
+  Lagrangian FOC characterises the minimum-variance portfolio.
+* `dotProduct_mulVec_le_of_lagrangian_FOC`: for positive semidefinite `Σ`, a portfolio
   meeting both constraints and the Lagrangian FOC has the least variance among all
   portfolios meeting the same constraints — the KKT sufficiency theorem
   `kkt_sufficient_of_eq` (`Choice/Portfolio/ConvexQPKKT.lean`) for the QP `min ½ wᵀΣw`.
+* `lagrangian_FOC_of_variance_isMin`: necessity for square-integrable random returns, from
+  `lagrangian_FOC_of_isMin` through `dotProduct_mulVec_covariance_eq_variance`.
+* `isTangentPortfolioN_covariance_and_variance_le`: the tangent-portfolio theorem for random
+  returns, from `variance_le_of_lagrangian_FOC`.
 * `posSemidef_covariance`, `variance_le_of_lagrangian_FOC`: the same for the covariance
   matrix of square-integrable random returns, whose positive semidefiniteness is derived
-  (`covariance_kernel_psd`), stated for the variance of the portfolio return itself.
-* `isTangentPortfolioN_and_portfolioVarN_le`: a portfolio with `Σw = λ(μ − r_f)` is a tangent
+  (`posSemidef_covariance`, `Choice/Portfolio/CovariancePSD.lean`), stated for the variance of
+  the portfolio return itself.
+* `isTangentPortfolioN_and_dotProduct_mulVec_le`: a portfolio with `Σw = λ(μ − r_f)` is a tangent
   portfolio and has the least variance at its budget and expected return.
-* `portfolioVarN_minVarWeightTwo_le`: the closed-form two-asset weight minimises `portfolioVarN`.
-* Two assets: `portfolioVarN_covTwo` and `portfolioVarTwo_eq_variance` identify the closed form
-  `portfolioVarTwo` (`Choice/Portfolio/Markowitz.lean`) with the quadratic form `portfolioVarN` and
-  with
-  `Var[w R₁ + (1 − w) R₂]`; `marginalVariance_minVarWeightTwo` shows that at the minimum-variance
-  weight each asset's marginal variance equals `V_min` (for `D ≠ 0`), so
+* `dotProduct_mulVec_minVarWeightTwo_le`: the closed-form two-asset weight minimises the variance
+  `w ⬝ᵥ (covTwo *ᵥ w)`.
+* Two assets: `portfolioVarTwo_eq_variance` identifies the closed form `portfolioVarTwo`
+  (`Choice/Portfolio/Markowitz.lean`) with `Var[w R₁ + (1 − w) R₂]`;
+  `covTwo_mulVec_minVarWeightTwo` shows that at the minimum-variance
+  weight each asset's marginal variance `(Σw)ᵢ` equals `V_min` (for `D ≠ 0`), so
   (`isConstrainedVarianceCriticalPoint_minVarWeightTwo`) that weight satisfies the budget-only
   Lagrangian FOC with multiplier `V_min`.
 
 ## What is *not* in this file
 
-Necessity — "every constrained minimiser (or critical point) satisfies the Lagrangian
-FOC for some multipliers" — is not proved. It requires showing `Σw ∈ span{1, μ}`, which by
-the orthogonal-complement characterization is equivalent to
-`Σw ⊥ {δw : 1·δw = 0 ∧ μ·δw = 0}`; in finite dimensions this needs
-`Submodule.orthogonalComplement` machinery. The file proves the converse direction: every
-weight satisfying the Lagrangian equations is a critical point and, for positive
-semidefinite `Σ`, a global minimiser.
+Necessity is proved for minimisers (`lagrangian_FOC_of_isMin`), not for the weaker notion of a
+critical point: a point with `(Σw)ᵀδw = 0` on the admissible directions is a critical point
+(`IsConstrainedVarianceCriticalPoint`), and for positive semidefinite `Σ` such a point is
+already a minimiser, but that converse of `isCriticalPoint_of_lagrangian_FOC` is not stated.
 
 ## Why this is "first principles"
 
@@ -107,6 +113,7 @@ for N assets with budget and target-return constraints (the standard textbook se
 * [K. Bodie and Marcus, *Investments*][BodieKaneMarcus], ch. 7
 * [Boyd and Vandenberghe, *Convex Optimization*][BoydVandenberghe2004], §5.5.3
 * [H. Markowitz, *Portfolio selection*][Markowitz1952]
+* [Sharpe, *Capital asset prices*][Sharpe1964]
 * [R. C. Merton, *An analytic derivation of the efficient portfolio frontier*][Merton1972], §II
 
 ## Tags
@@ -119,65 +126,47 @@ minimum variance, constrained optimization, MSC 91G10, MSC 90C25, JEL G11
 
 namespace MathFin
 
-open Finset
+open Finset Matrix
 
 /-- **Constrained-variance critical-point property** (variational form):
 `w` is a critical point of `(1/2) w^T Σ w` subject to `1^T w = 1` and
 `μ^T w = m` if, for every admissible perturbation `δw` (orthogonal to
 both constraint normals), the directional derivative `(Σw) · δw` vanishes. -/
-def IsConstrainedVarianceCriticalPoint {ι : Type*} (s : Finset ι)
-    (Sg : ι → ι → ℝ) (μ w : ι → ℝ) : Prop :=
-  ∀ δw : ι → ℝ,
-    (∑ i ∈ s, δw i) = 0 →
-    (∑ i ∈ s, μ i * δw i) = 0 →
-    (∑ i ∈ s, marginalVariance s Sg w i * δw i) = 0
+def IsConstrainedVarianceCriticalPoint {ι : Type*} [Fintype ι] (Sg : Matrix ι ι ℝ)
+    (μ w : ι → ℝ) : Prop :=
+  ∀ δw : ι → ℝ, (∑ i, δw i) = 0 → (∑ i, μ i * δw i) = 0 → (Sg *ᵥ w) ⬝ᵥ δw = 0
 
 /-- **Forward direction of the Lagrangian FOC characterisation**: if there
 exist scalars `lam_1, lam_2` such that `(Σw)_i = lam_1 + lam_2 · μ_i` for every
-asset `i ∈ s`, then `w` is a constrained-variance critical point.
+asset `i`, then `w` is a constrained-variance critical point.
 
 The "Lagrangian FOC" `Σw = lam_1 · 1 + lam_2 · μ` is the textbook
-characterisation of efficient portfolios. Only this direction (FOC ⟹ critical
+characterisation of efficient portfolios. This direction (FOC ⟹ critical
 point) is proved here, together with FOC ⟹ global minimum for positive
-semidefinite `Σ` (`portfolioVarN_le_of_lagrangian_FOC`); that every
-variance-minimising portfolio satisfies the FOC is not proved.
+semidefinite `Σ` (`dotProduct_mulVec_le_of_lagrangian_FOC`); that every
+variance-minimising portfolio satisfies the FOC is `lagrangian_FOC_of_isMin`.
 
 Proof: substitute the FOC into the directional-derivative sum and use the
 perturbation's orthogonality to the constraint normals (`∑ δw = 0` kills
 the `lam_1` term, `∑ μ δw = 0` kills the `lam_2 μ` term). -/
-theorem isCriticalPoint_of_lagrangian_FOC
-    {ι : Type*} (s : Finset ι) (Sg : ι → ι → ℝ) (μ w : ι → ℝ)
-    (lam_1 lam_2 : ℝ)
-    (h_FOC : ∀ i ∈ s, marginalVariance s Sg w i = lam_1 + lam_2 * μ i) :
-    IsConstrainedVarianceCriticalPoint s Sg μ w := by
+theorem isCriticalPoint_of_lagrangian_FOC {ι : Type*} [Fintype ι] (Sg : Matrix ι ι ℝ)
+    (μ w : ι → ℝ) (lam_1 lam_2 : ℝ) (h_FOC : ∀ i, (Sg *ᵥ w) i = lam_1 + lam_2 * μ i) :
+    IsConstrainedVarianceCriticalPoint Sg μ w := by
   intro δw h_sum_zero h_mu_zero
   -- ∑ (Σw)_i · δw_i = ∑ (lam_1 + lam_2 μ_i) · δw_i
   --                 = lam_1 · ∑ δw_i + lam_2 · ∑ μ_i δw_i
   --                 = lam_1 · 0 + lam_2 · 0 = 0
-  have h_subst : ∑ i ∈ s, marginalVariance s Sg w i * δw i =
-                 ∑ i ∈ s, (lam_1 + lam_2 * μ i) * δw i := by
-    refine Finset.sum_congr rfl ?_
-    intros i hi
-    rw [h_FOC i hi]
+  have h_subst : (Sg *ᵥ w) ⬝ᵥ δw = ∑ i, (lam_1 + lam_2 * μ i) * δw i := by
+    unfold dotProduct
+    exact sum_congr rfl fun i _ ↦ by rw [h_FOC i]
   rw [h_subst]
   -- ∑ (lam_1 + lam_2 μ i) · δw i = lam_1 · ∑ δw + lam_2 · ∑ μ δw
-  have h_split : ∑ i ∈ s, (lam_1 + lam_2 * μ i) * δw i =
-                 lam_1 * (∑ i ∈ s, δw i) + lam_2 * (∑ i ∈ s, μ i * δw i) := by
-    rw [Finset.mul_sum, Finset.mul_sum]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun i _ ↦ by ring)
+  have h_split : ∑ i, (lam_1 + lam_2 * μ i) * δw i =
+      lam_1 * (∑ i, δw i) + lam_2 * (∑ i, μ i * δw i) := by
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun i _ ↦ by ring
   rw [h_split, h_sum_zero, h_mu_zero]
   ring
-
-/-- **Self-dot identity for the variance objective**: `(1/2) w^T Σ w` (the
-variance objective, up to constant 1/2) equals `(1/2) · ∑_i w_i · (Σw)_i`.
-This is the same self-dot identity used in `Choice/Portfolio/SharpeFOCDerivation.lean`,
-restated for N assets. -/
-lemma variance_objective_eq_self_dot
-    {ι : Type*} (s : Finset ι) (Sg : ι → ι → ℝ) (w : ι → ℝ) :
-    (1 / 2 : ℝ) * portfolioVarN s w Sg =
-      (1 / 2 : ℝ) * ∑ i ∈ s, w i * marginalVariance s Sg w i := by
-  rw [portfolioVarN_eq_sum_mul_marginalVariance]
 
 /-- **Directional derivative of the variance objective at `w` in direction
 `δw`**, for *symmetric* `Sg`:
@@ -191,70 +180,27 @@ which for symmetric `Σ` equals `(Σw)^T δw`.
 (No `HasDerivAt` statement is proved: the identity below is the linear
 coefficient of the polynomial `t ↦ ½ (w + t δw)ᵀ Σ (w + t δw)`, stated
 algebraically.) -/
-lemma quadratic_form_perturb_linear_coeff
-    {ι : Type*} (s : Finset ι) (Sg : ι → ι → ℝ) (w δw : ι → ℝ)
-    (h_symm : ∀ i ∈ s, ∀ j ∈ s, Sg i j = Sg j i) :
-    (1 / 2 : ℝ) *
-      ((∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j) +
-       (∑ i ∈ s, ∑ j ∈ s, Sg i j * w i * δw j)) =
-      ∑ i ∈ s, marginalVariance s Sg w i * δw i := by
-  -- The cross-terms: ∑_{ij} Sg(i,j) (δw_i w_j + w_i δw_j)
-  -- By symmetry Sg(i,j) = Sg(j,i), this equals 2 ∑_{ij} Sg(i,j) δw_i w_j
-  -- (after relabelling). Then (1/2) · 2 = 1, giving ∑_i δw_i (Σw)_i.
-  have h_swap : ∑ i ∈ s, ∑ j ∈ s, Sg i j * w i * δw j =
-                ∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j := by
-    -- Swap the indices using symmetry of Sg
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl ?_
-    intros i hi
-    refine Finset.sum_congr rfl ?_
-    intros j hj
-    rw [h_symm i hi j hj]
-    ring
-  rw [h_swap]
-  unfold marginalVariance
-  rw [show (1 / 2 : ℝ) * ((∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j) +
-            (∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j)) =
-        ∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j from by ring]
-  -- ∑_i ∑_j Sg(i,j) δw_i w_j = ∑_i δw_i · (∑_j Sg(i,j) w_j) = ∑_i δw_i · (Σw)_i
-  rw [show ∑ i ∈ s, ∑ j ∈ s, Sg i j * δw i * w j =
-        ∑ i ∈ s, δw i * (∑ j ∈ s, Sg i j * w j) from
-      Finset.sum_congr rfl (fun i _ ↦ by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl (fun j _ ↦ by ring))]
-  refine Finset.sum_congr rfl (fun i _ ↦ by ring)
-
-/-- **Sufficient condition for tangency from the Lagrangian FOC**:
-specialising to the case `lam_1 = 0` (no budget constraint, only expected-
-return constraint), the FOC becomes `Σw = lam_2 · μ`, recovering the
-cross-product tangent characterisation `IsTangentPortfolioN` from
-`Choice/Portfolio/TangentPortfolio.lean`. -/
-theorem isTangent_of_lagrangian_no_budget
-    {ι : Type*} (s : Finset ι) (μ w : ι → ℝ) (Sg : ι → ι → ℝ)
-    (lam_2 : ℝ)
-    (h : ∀ i ∈ s, marginalVariance s Sg w i = lam_2 * μ i) :
-    IsTangentPortfolioN s μ Sg w := by
-  intro i hi j hj
-  unfold marginalVariance at h
-  rw [h i hi, h j hj]
+lemma quadratic_form_perturb_linear_coeff {ι : Type*} [Fintype ι] (Sg : Matrix ι ι ℝ)
+    (w δw : ι → ℝ) (h_symm : Sg.IsSymm) :
+    (1 / 2 : ℝ) * (δw ⬝ᵥ (Sg *ᵥ w) + w ⬝ᵥ (Sg *ᵥ δw)) = (Sg *ᵥ w) ⬝ᵥ δw := by
+  have h : w ⬝ᵥ (Sg *ᵥ δw) = (Sg *ᵥ w) ⬝ᵥ δw := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, h_symm.eq]
+  rw [h, dotProduct_comm δw]
   ring
 
 /-! ### Global optimality of the Lagrangian FOC (KKT sufficiency) -/
 
 section Global
 
-open Matrix MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory
 
 variable {ι : Type*} [Fintype ι]
 
-/-- On a finite asset set the marginal-variance vector is the matrix–vector product. -/
-lemma marginalVariance_univ (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
-    marginalVariance Finset.univ Sg w = Sg *ᵥ w := rfl
-
-/-- On a finite asset set the portfolio variance is the quadratic form `w ⬝ᵥ (Σ *ᵥ w)`. -/
-lemma portfolioVarN_univ (Sg : Matrix ι ι ℝ) (w : ι → ℝ) :
-    portfolioVarN Finset.univ w Sg = w ⬝ᵥ (Sg *ᵥ w) :=
-  portfolioVarN_eq_sum_mul_marginalVariance Finset.univ Sg w
+/-- The budget and return constraints as the two linear equations `a k ⬝ᵥ x = b k` of
+`ConvexQP`: `∑ xᵢ = 1` and `∑ xᵢ μᵢ = m`. -/
+lemma forall_dotProduct_budget_return_iff (x μ : ι → ℝ) (m : ℝ) :
+    (∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k) ↔ ∑ i, x i = 1 ∧ x ⬝ᵥ μ = m := by
+  simp [Fin.forall_fin_two, dotProduct, mul_comm]
 
 /-- **The Lagrangian FOC is sufficient for minimum variance.** Let `Σ` be positive
 semidefinite and let `w` meet the budget `∑ wᵢ = 1` and the return target `∑ wᵢ μᵢ = m`.
@@ -262,78 +208,123 @@ If `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset, then `w` has the least vari
 portfolios meeting the same two constraints.
 
 This is `kkt_sufficient_of_eq` for the QP `min ½ wᵀΣw` with the equality constraints
-`1 ⬝ᵥ w = 1`, `μ ⬝ᵥ w = m` and multipliers `(λ₁, λ₂)`. Only sufficiency is proved: that
-every minimiser satisfies the FOC is not. -/
-theorem portfolioVarN_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
-    {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}
-    (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)
-    (h_FOC : ∀ i, marginalVariance Finset.univ Sg w i = lam₁ + lam₂ * μ i)
-    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : portfolioReturn Finset.univ v μ = m) :
-    portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg := by
-  have hfeas (x : ι → ℝ) (h₁ : ∑ i, x i = 1) (hμ : portfolioReturn Finset.univ x μ = m) :
-      ∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k := by
-    intro k
-    fin_cases k
-    · simpa [dotProduct] using h₁
-    · simpa [dotProduct, portfolioReturn, mul_comm] using hμ
+`1 ⬝ᵥ w = 1`, `μ ⬝ᵥ w = m` and multipliers `(λ₁, λ₂)`. That every
+minimiser satisfies the FOC is `lagrangian_FOC_of_isMin`; the two together are
+`isMin_iff_lagrangian_FOC`. -/
+theorem dotProduct_mulVec_le_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
+    {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (h_FOC : ∀ i, (Sg *ᵥ w) i = lam₁ + lam₂ * μ i) {v : ι → ℝ} (hv₁ : ∑ i, v i = 1)
+    (hvμ : v ⬝ᵥ μ = m) :
+    w ⬝ᵥ (Sg *ᵥ w) ≤ v ⬝ᵥ (Sg *ᵥ v) := by
+  have hfeas (x : ι → ℝ) (h₁ : ∑ i, x i = 1) (hμ : x ⬝ᵥ μ = m) :
+      ∀ k, ![fun _ ↦ (1 : ℝ), μ] k ⬝ᵥ x = ![1, m] k :=
+    (forall_dotProduct_budget_return_iff x μ m).2 ⟨h₁, hμ⟩
   have hstat : 0 + Sg *ᵥ w = ∑ k, ![lam₁, lam₂] k • ![fun _ ↦ (1 : ℝ), μ] k := by
-    rw [zero_add, ← marginalVariance_univ]
+    rw [zero_add]
     funext i
     simp [Finset.sum_apply, Fin.sum_univ_two, h_FOC]
   have key := kkt_sufficient_of_eq hSg (hfeas w hw₁ hwμ) hstat v (hfeas v hv₁ hvμ)
   simp only [ConvexQP.obj, zero_dotProduct, zero_add] at key
-  rw [portfolioVarN_univ, portfolioVarN_univ]
   linarith
 
-omit [Fintype ι] in
-/-- **Covariance matrices are positive semidefinite** (in Mathlib's `Matrix.PosSemidef`
-sense): the covariance matrix of square-integrable returns is symmetric
-(`covariance_comm`) and its quadratic form is the variance of `∑ vᵢ Rᵢ`
-(`covariance_kernel_psd`). -/
-theorem posSemidef_covariance [Finite ι] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P) :
-    (Matrix.of fun i j ↦ cov[R i, R j; P]).PosSemidef := by
-  cases nonempty_fintype ι
-  refine PosSemidef.of_dotProduct_mulVec_nonneg (IsHermitian.ext fun i j ↦ by
-    simp only [of_apply, star_trivial]; exact covariance_comm _ _) fun v ↦ ?_
-  refine (covariance_kernel_psd Finset.univ R (fun i _ ↦ hR i) v).trans_eq ?_
-  simp only [Pi.star_apply, star_trivial, dotProduct, mulVec, of_apply, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+/-- **The Lagrangian FOC is necessary for minimum variance.** If `w` meets the budget `∑ wᵢ = 1`
+and the return target `∑ wᵢ μᵢ = m` and has the least variance among the portfolios meeting
+them, then `(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset, for some multipliers `λ₁, λ₂`: that is,
+`Σw ∈ span {1, μ}`. This is `kkt_necessary_of_eq` for the QP `min ½ wᵀΣw`. Only the symmetry of
+`Σ` is used, and no constraint qualification (the constraints are affine). -/
+theorem lagrangian_FOC_of_isMin {Sg : Matrix ι ι ℝ} (hSg : Sg.IsSymm)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m → w ⬝ᵥ (Sg *ᵥ w) ≤ v ⬝ᵥ (Sg *ᵥ v)) :
+    ∃ lam₁ lam₂ : ℝ, ∀ i, (Sg *ᵥ w) i = lam₁ + lam₂ * μ i := by
+  obtain ⟨ν, hν⟩ := kkt_necessary_of_eq (c := 0) (a := ![fun _ ↦ (1 : ℝ), μ]) (b := ![1, m])
+    hSg ((forall_dotProduct_budget_return_iff w μ m).2 ⟨hw₁, hwμ⟩) fun v hv ↦ by
+      obtain ⟨hv₁, hvμ⟩ := (forall_dotProduct_budget_return_iff v μ m).1 hv
+      have := hmin v hv₁ hvμ
+      simp only [ConvexQP.obj, zero_dotProduct, zero_add]
+      linarith
+  refine ⟨ν 0, ν 1, fun i ↦ ?_⟩
+  have := congr_fun hν i
+  simpa [Finset.sum_apply, Fin.sum_univ_two] using this
+
+/-- **Markowitz's first-order conditions characterise the minimum-variance portfolio.** For
+positive semidefinite `Σ` and a portfolio `w` meeting the budget and the return target, `w` has
+the least variance among the portfolios meeting them iff `Σw ∈ span {1, μ}`, that is
+`(Σw)ᵢ = λ₁ + λ₂ μᵢ` for every asset and some `λ₁, λ₂`. The two directions are
+`lagrangian_FOC_of_isMin` and `dotProduct_mulVec_le_of_lagrangian_FOC`. -/
+theorem isMin_iff_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m) :
+    (∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m → w ⬝ᵥ (Sg *ᵥ w) ≤ v ⬝ᵥ (Sg *ᵥ v)) ↔
+      ∃ lam₁ lam₂ : ℝ, ∀ i, (Sg *ᵥ w) i = lam₁ + lam₂ * μ i :=
+  ⟨lagrangian_FOC_of_isMin (isHermitian_iff_isSymm.mp hSg.isHermitian) hw₁ hwμ,
+    fun ⟨_, _, h⟩ _ hv₁ hvμ ↦ dotProduct_mulVec_le_of_lagrangian_FOC hSg hw₁ hwμ h hv₁ hvμ⟩
 
 /-- **Markowitz for random returns.** For square-integrable returns `R`, a portfolio `w`
 meeting the budget and the return target whose covariances with the assets satisfy the
 Lagrangian FOC `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ` minimises the variance of the portfolio
 return `∑ wᵢ Rᵢ` among all portfolios meeting the same constraints. The positive
-semidefiniteness that `portfolioVarN_le_of_lagrangian_FOC` needs is derived
-(`posSemidef_covariance`), not assumed. Sufficiency only. -/
+semidefiniteness that `dotProduct_mulVec_le_of_lagrangian_FOC` needs is derived
+(`posSemidef_covariance`), not assumed. -/
 theorem variance_le_of_lagrangian_FOC {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
-    {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}
-    (hw₁ : ∑ i, w i = 1) (hwμ : portfolioReturn Finset.univ w μ = m)
-    (h_FOC : ∀ i, marginalVariance Finset.univ (fun i j ↦ cov[R i, R j; P]) w i =
-      lam₁ + lam₂ * μ i)
-    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : portfolioReturn Finset.univ v μ = m) :
+    {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (h_FOC : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam₁ + lam₂ * μ i)
+    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : v ⬝ᵥ μ = m) :
     Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] := by
-  have hR' : ∀ i ∈ Finset.univ, MemLp (R i) 2 P := fun i _ ↦ hR i
-  rw [← portfolioVarN_covariance_eq_variance _ w R hR',
-    ← portfolioVarN_covariance_eq_variance _ v R hR']
-  exact portfolioVarN_le_of_lagrangian_FOC (posSemidef_covariance R hR) hw₁ hwμ h_FOC
+  rw [← dotProduct_mulVec_covariance_eq_variance w R hR,
+    ← dotProduct_mulVec_covariance_eq_variance v R hR]
+  exact dotProduct_mulVec_le_of_lagrangian_FOC (posSemidef_covariance R hR) hw₁ hwμ h_FOC
     hv₁ hvμ
+
+/-- **Markowitz's first-order conditions are necessary, for random returns.** For
+square-integrable returns `R`, a portfolio `w` meeting the budget and the return target that
+minimises the variance `Var[∑ wᵢ Rᵢ]` of the portfolio return among the portfolios meeting them
+has covariances with the assets of the form `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ`, for some
+`λ₁, λ₂`.
+This is `lagrangian_FOC_of_isMin` for the covariance matrix, whose quadratic form is the variance
+(`dotProduct_mulVec_covariance_eq_variance`); with `variance_le_of_lagrangian_FOC` the first-order
+condition characterises the minimum-variance portfolio. -/
+theorem lagrangian_FOC_of_variance_isMin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    {μ w : ι → ℝ} {m : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (hmin : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m →
+      Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P]) :
+    ∃ lam₁ lam₂ : ℝ,
+      ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam₁ + lam₂ * μ i :=
+  lagrangian_FOC_of_isMin (isHermitian_iff_isSymm.mp (posSemidef_covariance R hR).isHermitian)
+    hw₁ hwμ fun v hv₁ hvμ ↦ by
+      rw [dotProduct_mulVec_covariance_eq_variance w R hR,
+        dotProduct_mulVec_covariance_eq_variance v R hR]
+      exact hmin v hv₁ hvμ
 
 /-- **The tangent portfolio is mean–variance efficient.** If `Σw = λ(μ − r_f)` and `∑ wᵢ = 1`,
 then `w` is a tangent portfolio, and it has the least variance among the portfolios with the same
 budget and expected return: the tangency condition is the Lagrangian condition with multipliers
 `(−λ r_f, λ)`. Positive semidefiniteness of `Σ` is a hypothesis. -/
-theorem isTangentPortfolioN_and_portfolioVarN_le {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
+theorem isTangentPortfolioN_and_dotProduct_mulVec_le {Sg : Matrix ι ι ℝ} (hSg : Sg.PosSemidef)
     {μ w : ι → ℝ} {rf lam : ℝ} (hw₁ : ∑ i, w i = 1)
-    (h : ∀ i, marginalVariance Finset.univ Sg w i = lam * (μ i - rf)) :
-    IsTangentPortfolioN Finset.univ (fun i ↦ μ i - rf) Sg w ∧
-      ∀ v : ι → ℝ, ∑ i, v i = 1 →
-        portfolioReturn Finset.univ v μ = portfolioReturn Finset.univ w μ →
-        portfolioVarN Finset.univ w Sg ≤ portfolioVarN Finset.univ v Sg :=
-  ⟨isTangent_of_proportional _ _ _ _ lam fun i _ ↦ h i,
-    fun _ hv₁ hvμ ↦ portfolioVarN_le_of_lagrangian_FOC (lam₁ := -(lam * rf)) (lam₂ := lam)
+    (h : ∀ i, (Sg *ᵥ w) i = lam * (μ i - rf)) :
+    IsTangentPortfolioN (fun i ↦ μ i - rf) Sg w ∧
+      ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = w ⬝ᵥ μ → w ⬝ᵥ (Sg *ᵥ w) ≤ v ⬝ᵥ (Sg *ᵥ v) :=
+  ⟨isTangent_of_proportional _ _ _ lam h,
+    fun _ hv₁ hvμ ↦ dotProduct_mulVec_le_of_lagrangian_FOC (lam₁ := -(lam * rf)) (lam₂ := lam)
       hSg hw₁ rfl (fun i ↦ by rw [h i]; ring) hv₁ hvμ⟩
+
+/-- **The tangent portfolio is mean–variance efficient, for random returns.** For
+square-integrable returns `R` and a fully invested portfolio `w` whose covariances with the assets
+are proportional to the excess expected returns, `∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ(μᵢ − r_f)`, `w` is
+a tangent portfolio for the covariance matrix and minimises the variance of the portfolio return
+`∑ wᵢ Rᵢ` among the fully invested portfolios with the same expected return. This is
+`variance_le_of_lagrangian_FOC` with multipliers `(−λ r_f, λ)`. -/
+theorem isTangentPortfolioN_covariance_and_variance_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    {μ w : ι → ℝ} {rf lam : ℝ} (hw₁ : ∑ i, w i = 1)
+    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * (μ i - rf)) :
+    IsTangentPortfolioN (fun i ↦ μ i - rf) (Matrix.of fun i j ↦ cov[R i, R j; P]) w ∧
+      ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = w ⬝ᵥ μ →
+        Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] :=
+  ⟨isTangent_of_proportional _ _ _ lam h,
+    fun _ hv₁ hvμ ↦ variance_le_of_lagrangian_FOC R hR (lam₁ := -(lam * rf)) (lam₂ := lam)
+      hw₁ rfl (fun i ↦ by rw [h i]; ring) hv₁ hvμ⟩
 
 end Global
 
@@ -341,44 +332,40 @@ end Global
 
 section TwoAsset
 
-open Matrix MeasureTheory ProbabilityTheory
-
-/-- The two-asset `portfolioVarN` with the covariance matrix `covTwo` and weights
-`(w, 1 − w)` is the closed form `portfolioVarTwo` of `Choice/Portfolio/Markowitz.lean`. -/
-lemma portfolioVarN_covTwo (σ₁ σ₂ ρ w : ℝ) :
-    portfolioVarN Finset.univ ![w, 1 - w] (covTwo σ₁ σ₂ ρ) = portfolioVarTwo σ₁ σ₂ ρ w := by
-  rw [portfolioVarN_univ, portfolioVarTwo_eq_dotProduct]
+open MeasureTheory ProbabilityTheory
 
 /-- **The two-asset variance formula is the variance of the portfolio return.** For
 square-integrable returns with `Var[R₁] = σ₁²`, `Var[R₂] = σ₂²` and `cov[R₁, R₂] = ρσ₁σ₂`,
 `portfolioVarTwo σ₁ σ₂ ρ w = Var[w R₁ + (1 − w) R₂]`: the closed form of
-`Choice/Portfolio/Markowitz.lean` is derived from the covariance kernel
-(`portfolioVarN_covariance_eq_variance`), not posited. -/
+`Choice/Portfolio/Markowitz.lean` is derived from the covariance matrix
+(`dotProduct_mulVec_covariance_eq_variance`), not posited. -/
 theorem portfolioVarTwo_eq_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsFiniteMeasure P] {R₁ R₂ : Ω → ℝ} (h₁ : MemLp R₁ 2 P) (h₂ : MemLp R₂ 2 P)
     {σ₁ σ₂ ρ : ℝ} (hv₁ : Var[R₁; P] = σ₁ ^ 2) (hv₂ : Var[R₂; P] = σ₂ ^ 2)
     (hc : cov[R₁, R₂; P] = ρ * σ₁ * σ₂) (w : ℝ) :
     portfolioVarTwo σ₁ σ₂ ρ w = Var[w • R₁ + (1 - w) • R₂; P] := by
-  have hR : ∀ i ∈ (Finset.univ : Finset (Fin 2)), MemLp (![R₁, R₂] i) 2 P := by
-    intro i _
+  have hR (i : Fin 2) : MemLp (![R₁, R₂] i) 2 P := by
     fin_cases i
     · exact h₁
     · exact h₂
-  have h := portfolioVarN_covariance_eq_variance Finset.univ ![w, 1 - w] ![R₁, R₂] hR
+  have h := dotProduct_mulVec_covariance_eq_variance ![w, 1 - w] ![R₁, R₂] hR
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
-  rw [← h, portfolioVarN, portfolioVarTwo]
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    covariance_self h₁.aestronglyMeasurable.aemeasurable,
-    covariance_self h₂.aestronglyMeasurable.aemeasurable, covariance_comm R₂ R₁, hv₁, hv₂, hc]
-  ring
+  have hcovTwo : covTwo σ₁ σ₂ ρ = Matrix.of fun i j ↦ cov[(![R₁, R₂] : Fin 2 → Ω → ℝ) i,
+      (![R₁, R₂] : Fin 2 → Ω → ℝ) j; P] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [covTwo, covariance_self h₁.aestronglyMeasurable.aemeasurable,
+        covariance_self h₂.aestronglyMeasurable.aemeasurable, covariance_comm R₂ R₁, hv₁, hv₂,
+        hc]
+  rw [portfolioVarTwo_eq_dotProduct, hcovTwo]
+  exact h
 
 /-- **The minimum-variance mix equalises marginal variances.** At the two-asset
 minimum-variance weight `w* = minVarWeightTwo`, each asset's marginal variance `(Σw*)ᵢ` —
 its covariance with the portfolio — equals the minimum variance `V_min`. -/
-theorem marginalVariance_minVarWeightTwo {σ₁ σ₂ ρ : ℝ} (hD : minVarDenom σ₁ σ₂ ρ ≠ 0)
+theorem covTwo_mulVec_minVarWeightTwo {σ₁ σ₂ ρ : ℝ} (hD : minVarDenom σ₁ σ₂ ρ ≠ 0)
     (i : Fin 2) :
-    marginalVariance Finset.univ (covTwo σ₁ σ₂ ρ)
-        ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ] i =
+    (covTwo σ₁ σ₂ ρ *ᵥ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]) i =
       minPortfolioVarTwo σ₁ σ₂ ρ := by
   have hw : minVarWeightTwo σ₁ σ₂ ρ * minVarDenom σ₁ σ₂ ρ = σ₂ ^ 2 - ρ * σ₁ * σ₂ :=
     div_mul_cancel₀ _ hD
@@ -386,7 +373,6 @@ theorem marginalVariance_minVarWeightTwo {σ₁ σ₂ ρ : ℝ} (hD : minVarDeno
       σ₁ ^ 2 * σ₂ ^ 2 * (1 - ρ ^ 2) :=
     div_mul_cancel₀ _ hD
   have hDdef : minVarDenom σ₁ σ₂ ρ = σ₁ ^ 2 - 2 * ρ * σ₁ * σ₂ + σ₂ ^ 2 := rfl
-  rw [marginalVariance_univ]
   fin_cases i
   · simp only [mulVec, dotProduct, covTwo, Fin.zero_eta, Fin.isValue, of_apply,
       cons_val', cons_val_fin_one, cons_val_zero, Fin.sum_univ_two, cons_val_one]
@@ -402,18 +388,21 @@ multiplier `V_min` (and no return constraint, `μ = 0`), so it is a critical poi
 variance under the budget constraint (`isCriticalPoint_of_lagrangian_FOC`). -/
 theorem isConstrainedVarianceCriticalPoint_minVarWeightTwo {σ₁ σ₂ ρ : ℝ}
     (hD : minVarDenom σ₁ σ₂ ρ ≠ 0) :
-    IsConstrainedVarianceCriticalPoint Finset.univ (covTwo σ₁ σ₂ ρ) 0
+    IsConstrainedVarianceCriticalPoint (covTwo σ₁ σ₂ ρ) 0
       ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ] :=
-  isCriticalPoint_of_lagrangian_FOC _ _ 0 _ (minPortfolioVarTwo σ₁ σ₂ ρ) 0 fun i _ ↦ by
-    rw [marginalVariance_minVarWeightTwo hD, zero_mul, add_zero]
+  isCriticalPoint_of_lagrangian_FOC _ 0 _ (minPortfolioVarTwo σ₁ σ₂ ρ) 0 fun i ↦ by
+    rw [covTwo_mulVec_minVarWeightTwo hD, zero_mul, add_zero]
 
 /-- **The closed-form two-asset weight minimises the portfolio variance.** When
-`D = σ₁² − 2ρσ₁σ₂ + σ₂² > 0`, the weights `(w*, 1 − w*)` have the least `portfolioVarN` under
-`covTwo` among all two-asset budgets `(w, 1 − w)`. -/
-theorem portfolioVarN_minVarWeightTwo_le {σ₁ σ₂ ρ : ℝ} (hD : 0 < minVarDenom σ₁ σ₂ ρ) (w : ℝ) :
-    portfolioVarN Finset.univ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]
-        (covTwo σ₁ σ₂ ρ) ≤ portfolioVarN Finset.univ ![w, 1 - w] (covTwo σ₁ σ₂ ρ) := by
-  rw [portfolioVarN_covTwo, portfolioVarN_covTwo, portfolioVarTwo_at_minVarWeight hD.ne']
+`D = σ₁² − 2ρσ₁σ₂ + σ₂² > 0`, the weights `(w*, 1 − w*)` have the least variance
+`w ⬝ᵥ (covTwo *ᵥ w)` among all two-asset budgets `(w, 1 − w)`. -/
+theorem dotProduct_mulVec_minVarWeightTwo_le {σ₁ σ₂ ρ : ℝ} (hD : 0 < minVarDenom σ₁ σ₂ ρ)
+    (w : ℝ) :
+    ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ] ⬝ᵥ
+        (covTwo σ₁ σ₂ ρ *ᵥ ![minVarWeightTwo σ₁ σ₂ ρ, 1 - minVarWeightTwo σ₁ σ₂ ρ]) ≤
+      ![w, 1 - w] ⬝ᵥ (covTwo σ₁ σ₂ ρ *ᵥ ![w, 1 - w]) := by
+  rw [← portfolioVarTwo_eq_dotProduct, ← portfolioVarTwo_eq_dotProduct,
+    portfolioVarTwo_at_minVarWeight hD.ne']
   exact portfolioVarTwo_ge_min hD w
 
 end TwoAsset

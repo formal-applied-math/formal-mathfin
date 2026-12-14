@@ -5,6 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
+public import MathFin.Probability.Laws.CallTransform
 public import MathFin.Models.ModelFree.CarrMadan
 public import MathFin.Probability.Brownian.SDE.GyongyMimicry
 public import MathFin.Models.ModelFree.CallSpreadDigital
@@ -71,12 +72,13 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
   in the second half of this file (`dupire_pointwise`) carries C²-in-`K` / C¹-in-`T`
   regularity of the call surface (with continuous `C_KK`, jointly continuous `C_T`) plus a
   continuous version of `b̂²` as hypotheses.
-* Lognormal `δ = σ_loc·S`, and the textbook rates form for the discounted surface: the process
+* Lognormal `δ = σ_loc·S`: the process
   class has bounded drift rate and bounded diffusion (`GyongyMimicry.BoundedCoeffData`); the
   lognormal flat-vol check (Ex. 9.2) is therefore outside this module's bounded-coefficient
   class (removing boundedness by localization is not done). Nonzero drift is covered inside
   that class (`dupire_weak_drift`, `dupire_pointwise_drift`, `dupire_pointwise_linearDrift`),
-  for the *undiscounted* call surface `𝔼[(X_T − K)⁺]`.
+  for the *undiscounted* call surface `𝔼[(X_T − K)⁺]` and, in the textbook rates form, for the
+  discounted one (`dupire_pointwise_discounted`, in `DupireDiscounted.lean`).
 * Existence of the local-vol diffusion that reproduces `C` (`GyongyMimicry.gyongy_mimicry_gated`).
 
 ## Main definitions
@@ -610,14 +612,14 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
 
 ## Proved
 
-* `abs_call_payoff_sub_le`, `tendsto_call_spread` — imported from
+* `tendsto_call_spread` — imported from
   `MathFin.Models.ModelFree.CallSpreadDigital` (they live there; this module consumes them).
 * `strikeDeriv_callSurface_eq_neg_tail` — converse Breeden–Litzenberger, first order:
   `∂_K C(s, K) = −P(X_s > K)` wherever the strike derivative exists.
 * `strikeDeriv2_callSurface_nonneg` — `C_KK ≥ 0` on the window.
 * `law_Ioc_eq_ofReal_integral`, `law_restrict_eq_withDensity` — on every `Ioc p q` inside the
   window, `law(X_t)` *is* `C_KK · Leb` (FTC + `Measure.ext_of_Ioc`).
-* `continuous_callSurface` — `K ↦ C(s, K)` is continuous (proved via a `1`-Lipschitz bound).
+* `continuous_callSurface` — `K ↦ C(s, K)` is continuous (`continuous_integral_call`).
 * `hasDerivAt_integral_mul_callSurface` — `d/ds ∫ψ C(s, ·) = ∫ψ C_T(t, ·)` (dominated
   differentiation under the integral).
 * `dupire_ae_window`, **`dupire_ae`** — a.e. on `{X_t ∈ window}`,
@@ -625,7 +627,8 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
   the Dupire ratio is a version of `𝔼[δ_t² | X_t]`. These two and `dupire_pointwise_coeff`
   are stated with drift; `dupire_pointwise` and `dupire_localVol` are their zero-drift cases.
 * **`dupire_pointwise_drift`**, `driftTail_linear`, **`dupire_pointwise_linearDrift`** — the
-  pointwise formula with drift, and with a drift proportional to the state.
+  pointwise formula with drift, and with a drift proportional to the state. Its textbook form on
+  the discounted surface is `DupireDiscounted.lean`.
 * **`dupire_pointwise_coeff`**, **`dupire_pointwise`** (Thm 9.5 proper) — for any version of
   `b̂²(t, ·)` continuous on the window, the identity holds at *every* strike with `C_KK > 0`.
 * **`dupire_localVol`** — Def 9.4's Markov case `δ_s = v(s, X_s)` (carried as `hδloc`;
@@ -749,19 +752,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
   {X : ℝ≥0 → Ω → ℝ}
 
 /-- `K ↦ C(s, K)` is continuous. Proof route: the payoff is `1`-Lipschitz
-(`abs_call_payoff_sub_le`), so the surface is `1`-Lipschitz
-(`LipschitzWith.of_dist_le_mul`); the Lipschitz bound is the proof's engine, not a conclusion
-of this statement, which exposes `Continuous` only. -/
+(`abs_call_payoff_sub_le`), so the surface is Lipschitz in the strike, which is
+`continuous_integral_call` for the time-`s` marginal; only `Continuous` is exposed here. -/
 theorem continuous_callSurface {s : ℝ} (hX : Integrable (X (Real.toNNReal s)) μ) :
-    Continuous (callSurface μ X s) := by
-  have hcall (k : ℝ) : Integrable (fun ω => max (X (Real.toNNReal s) ω - k) 0) μ :=
-    (hX.sub (integrable_const k)).pos_part
-  refine (LipschitzWith.of_dist_le_mul (K := 1) fun K₁ K₂ => ?_).continuous
-  rw [Real.dist_eq, Real.dist_eq, callSurface, callSurface, ← integral_sub (hcall K₁) (hcall K₂)]
-  have h := norm_integral_le_of_norm_le_const (μ := μ) (C := |K₁ - K₂|)
-    (f := fun ω => max (X (Real.toNNReal s) ω - K₁) 0 - max (X (Real.toNNReal s) ω - K₂) 0)
-    (ae_of_all _ fun ω => abs_call_payoff_sub_le (X (Real.toNNReal s) ω) K₁ K₂)
-  simpa using h
+    Continuous (callSurface μ X s) :=
+  continuous_integral_call hX
 
 /-- **Maturity derivative under the strike integral.** If `s ↦ C(s, K)` has derivative
 `C_T(s, K)` on the rectangle `Ioo (t − ε) (t + ε) × Ioo a b`, jointly continuous there, and
@@ -1253,7 +1248,7 @@ theorem driftTail_linear {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [Is
       rw [max_eq_right (by linarith [not_lt.1 h])]
       ring
   have hset : MeasurableSet {ω | K < Y ω} := measurableSet_lt measurable_const hXm
-  have hc : Integrable (fun ω => max (Y ω - K) 0) μ := (hX.sub (integrable_const K)).pos_part
+  have hc : Integrable (fun ω => max (Y ω - K) 0) μ := integrable_call hX K
   have hi : Integrable (fun ω => (if K < Y ω then (1 : ℝ) else 0)) μ :=
     Integrable.of_bound
       (Measurable.ite hset measurable_const measurable_const).aestronglyMeasurable 1
@@ -1280,9 +1275,9 @@ of the window with `C_KK > 0`
 
 i.e. `∂_T C = ½ σloc² K² ∂²_K C + m · (C − K ∂_K C)`, with `C = 𝔼[(X_t − K)⁺]` the *undiscounted*
 call surface (the defined `callSurface`). For the discounted surface `C̃ = e^{-rT} C` with `m = r`
-this is the textbook `∂_T C̃ = ½ σ² K² ∂²_K C̃ − r K ∂_K C̃`; that last algebraic step is not
-formalised here. Proof: `dupire_pointwise_drift`, then `driftTail_linear` and
-`strikeDeriv_callSurface_eq_neg_tail` (`∂_K C = −P(X_t > K)`).
+this is the textbook `∂_T C̃ = ½ σ² K² ∂²_K C̃ − r K ∂_K C̃`, which is
+`dupire_pointwise_discounted` (`DupireDiscounted.lean`). Proof: `dupire_pointwise_drift`, then
+`driftTail_linear` and `strikeDeriv_callSurface_eq_neg_tail` (`∂_K C = −P(X_t > K)`).
 
 **Scope.** The class is that of `dupire_weak_drift` (bounded drift rate `β` and bounded `δ`). The
 linear-drift hypothesis is restrictive inside it: `â(t, x) = 𝔼[β_t | X_t = x]`

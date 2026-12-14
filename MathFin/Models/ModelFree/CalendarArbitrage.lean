@@ -25,7 +25,7 @@ steps, both proved here with zero rates, for maturities `t > 0`.
 2. **Black–Scholes step.** With zero rates the Black–Scholes call depends on volatility and
    maturity only through the total variance `w = σ²T` (for `σ, T > 0`; `totalVarianceCall` is
    the call at unit maturity and volatility `√w`), and for strike and spot `K, S > 0` it is
-   strictly increasing in `w > 0` (positive vega, `bsV_strictMonoOn_sigma`). So call prices are
+   strictly increasing in `w > 0` (positive vega, `strictMonoOn_bsV_sigma`). So call prices are
    non-decreasing in maturity at every strike iff total variance is non-decreasing in maturity
    at every log-moneyness.
 
@@ -116,7 +116,7 @@ and spot `K, S > 0`. -/
 theorem strictMonoOn_totalVarianceCall {K S : ℝ} (hK : 0 < K) (hS : 0 < S) :
     StrictMonoOn (totalVarianceCall K S) (Ioi 0) := by
   intro a ha b hb hab
-  exact bsV_strictMonoOn_sigma hK one_pos hS (Real.sqrt_pos.mpr ha) (Real.sqrt_pos.mpr hb)
+  exact strictMonoOn_bsV_sigma hK one_pos hS (Real.sqrt_pos.mpr ha) (Real.sqrt_pos.mpr hb)
     (Real.sqrt_lt_sqrt (le_of_lt ha) hab)
 
 /-- **Gatheral–Jacquier 2014, Lemma 2.1 (price form).** Let `w(k, t) > 0` be a total-variance

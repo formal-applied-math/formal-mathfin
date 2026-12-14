@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.Ito.DriftPath
+public import MathFin.Probability.Martingales.DriftPath
 
 /-! # The drift of an Itô process with adapted coefficients
 
