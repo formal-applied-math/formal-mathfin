@@ -60,6 +60,7 @@ private theorem condExp_payoff_of_proportional_value
     ring
   exact (condExp_congr_ae (m := F t) he).trans (condExp_smul _ _ _)
 
+omit [IsProbabilityMeasure P] [IsProbabilityMeasure Q] in
 /-- Comparison of conditional cash-flow expectations under the two measures.
 Only the next-date proportionality of firm value is needed. The pricing
 equations concern the same current value; the next payoff multiplier and
