@@ -18,8 +18,8 @@ public import MathFin.Models.BlackScholes.Market
 `AmericanPutEuropeanBound.lean` bounds the American put value below by the Black–Scholes
 European put and discloses strictness as not proved. This file turns the bound strict: with
 `r > 0` the early-exercise premium of the American put over the European put is positive, on
-the parameter sets stated below. At `r = 0` no premium exists, so the positivity hypotheses
-are exact.
+the parameter sets stated below. The region hypotheses become empty at `r = 0`, where
+classically no premium exists.
 
 Three results. First, the closed-form European put is strictly below its intrinsic value
 `K - S` once the spot is below the discount gap `K * (1 - e^{-rT})`
@@ -40,8 +40,9 @@ below the intrinsic value that dominates the tower value
 (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`).
 
 Not proved here: the Carr–Jarrow–Myneni integral decomposition of the premium; strictness at
-spots of the continuation region above the deep-in-the-money strip; and strictness at the
-threshold spot or above, the threshold spot itself being an exercise spot.
+spots of the continuation region above the deep-in-the-money strip; strictness at the
+threshold spot or above, the threshold spot itself being an exercise spot; and that `r > 0`
+is necessary for a premium (the regions named here simply become empty at `r = 0`).
 
 ## Main results
 
