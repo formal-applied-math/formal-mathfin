@@ -74,9 +74,10 @@ Proved:
 - `bsP_lt_intrinsic_of_deep_in_the_money`: the closed-form European put is strictly below its
   intrinsic value `K - S` for `0 < S < K * (1 - e^{-rT})`, `r > 0`, `T > 0` (no hypothesis on
   `sigma`; only `Phi <= 1` enters).
-- `bsP_lt_americanPutValue_of_lt_exerciseThreshold`: for `r > 0`, `sigma > 0`, `T > 0`, the
-  stopping-tower American value is strictly above the closed form at every spot strictly below
-  the exercise threshold, from `exerciseSet_eq_interval` and strict spot-antitonicity of
+- `bsP_lt_americanPutValue_of_lt_exerciseThreshold`: for `K > 0`, `r > 0`, `sigma > 0`, `T > 0`
+  and `S > 0`, the stopping-tower American value is strictly above the closed form at every
+  spot strictly below the exercise threshold, from `exerciseSet_eq_interval` and strict
+  spot-antitonicity of
   `K - S - bsP` (`hasDerivAt_bsP_S`, `Phi_pos`). Instance
   `bsP_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold` on the constructed Brownian model's
   usual filtration; non-vacuous by `brownianUsualExerciseBoundary_canonical_pos`

@@ -124,7 +124,7 @@ variable {P : Measure Ω} [IsProbabilityMeasure P]
 
 /-- **The tower value is strictly above the European closed form at every spot strictly
 below the exercise threshold.**
-For `r > 0`, `σ > 0`, `T > 0`, `S > 0` at any spot below the exercise threshold of the
+For `K > 0`, `r > 0`, `σ > 0`, `T > 0`, `S > 0` at any spot below the exercise threshold of the
 `(K, r, q = 0, σ)` tower, the closed form `bsP K r σ S T` is strictly below the American put
 value. The threshold itself is an exercise spot (`exerciseSet_eq_interval`), so the spot
 monotone `K - s - bsP K r σ s T`, strictly decreasing because its derivative is `-Φ(d₁) < 0`,
