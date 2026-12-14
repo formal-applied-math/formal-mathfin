@@ -63,6 +63,7 @@ label = "thm:perpetual-american"
 title = "Perpetual American option"
 statement = "The perpetual American option in the Black–Scholes model has a closed-form value and an optimal exercise boundary at a constant level of the asset price."
 uses = ["thm:snell-envelope", "thm:bs-pde"]
+lean = "MathFinFrontier.perpetualAmericanPut"
 area = "valuation/american"
 family = "diffusions"
 
